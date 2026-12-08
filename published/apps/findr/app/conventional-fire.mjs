@@ -7,6 +7,7 @@ import {
 } from './conventional-fire-engine.mjs';
 import {cfpStandardFace} from './cfp-standard-face.mjs';
 import {sigmaCPFace} from './sigma-cp-face.mjs';
+import {withSigmaOfflineDiagnostics} from './sigma-cp-offline-diagnostics.mjs';
 import {createHintFeedback} from './emulator-feedback.mjs';
 import {helpBar} from './onsite.mjs';
 
@@ -44,7 +45,7 @@ export function createConventionalFireController({app,db,toast=()=>{},showManual
   async function loadProfile(id,stamp){
     const profile=profiles().find(item=>item.id===id);if(!profile)throw Error('This panel profile is not available.');
     if(profileId===id&&model)return true;await flush();if(stamp!==renderToken||!visible)return false;
-    const candidateModel=buildConventionalModel(data,id);let candidateState=createConventionalState(candidateModel,{scenarioId:'normal'}),candidateCompleted={},candidateHints=true,candidateLoaded=false,candidateError='',saved;
+    const candidateModel=withSigmaOfflineDiagnostics(buildConventionalModel(data,id));let candidateState=createConventionalState(candidateModel,{scenarioId:'normal'}),candidateCompleted={},candidateHints=true,candidateLoaded=false,candidateError='',saved;
     try{saved=await db.setting(storeKey(id));candidateLoaded=true;}catch{candidateError='Saved progress could not be read. Retry before saving this panel.';}
     if(saved){candidateState=restoreConventionalState(candidateModel,saved.state||saved);candidateCompleted=saved.completed&&typeof saved.completed==='object'?clone(saved.completed):{};candidateHints=saved.hints!==false;}
     let sound;try{sound=await db.setting('keypad-hint-sound-v1');}catch{}
