@@ -1,0 +1,21 @@
+/* FINDR cinematic neon manual startup. Scoped to startup only. */
+#findr-startup{position:fixed;inset:0;z-index:2147483647;background:#000;display:grid;place-items:center;color:#fff;overflow:hidden;padding:env(safe-area-inset-top,0px) 20px env(safe-area-inset-bottom,0px);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;transition:opacity .4s ease,visibility .4s ease}
+#findr-startup.is-done{opacity:0;visibility:hidden;pointer-events:none}
+.findr-cinema{width:min(100%,430px);display:flex;align-items:center;flex-direction:column;justify-content:center;gap:0;transform:translateY(-2vh)}
+.findr-cinema-book{width:min(92vw,410px);aspect-ratio:420/310;filter:drop-shadow(0 12px 25px #e4b70022);animation:findrAppear .7s ease both}
+.findr-cinema-book svg{display:block;width:100%;height:100%}
+.findr-neon-outline{stroke-dasharray:650;stroke-dashoffset:650;animation:findrDraw 2.1s cubic-bezier(.2,.7,.2,1) .25s forwards}
+.findr-neon-details{opacity:1;animation:none}
+.findr-neon-lens{opacity:0;transform:translate(-35px,16px) scale(.8);transform-origin:295px 154px;animation:findrLens 1.25s cubic-bezier(.2,.7,.2,1) 2.05s forwards}
+.findr-cinema-title{font-size:clamp(40px,12vw,64px);font-weight:850;letter-spacing:-.075em;line-height:1.05;margin-top:-3px;opacity:0;animation:findrAppear .7s ease 2.25s forwards}
+.findr-cinema-title span{color:#ffdb24}
+.findr-cinema-subtitle{font-size:clamp(9px,2.5vw,12px);font-weight:700;letter-spacing:.18em;color:#d7d5c7;margin-top:14px;text-align:center;opacity:0;animation:findrAppear .6s ease 2.5s forwards}
+.findr-cinema-progress{margin-top:42px;width:min(72vw,250px);height:3px;background:#302b10;border-radius:9px;overflow:hidden}
+.findr-cinema-progress span{display:block;width:100%;height:100%;background:linear-gradient(90deg,#b48c08,#ffe83c,#fff3a2);transform:scaleX(0);transform-origin:left;animation:findrProgress 3.9s linear forwards}
+.findr-cinema-status{font-size:9px;letter-spacing:.18em;color:#888579;margin-top:13px;font-weight:700}
+@keyframes findrDraw{to{stroke-dashoffset:0}}
+@keyframes findrAppear{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes findrLens{from{opacity:0;transform:translate(-35px,16px) scale(.8)}to{opacity:1;transform:translate(0,0) scale(1)}}
+@keyframes findrProgress{to{transform:scaleX(1)}}
+@media(max-height:580px){.findr-cinema-book{width:min(66vw,260px)}.findr-cinema-progress{margin-top:16px}}
+@media(prefers-reduced-motion:reduce){#findr-startup{display:none!important}}

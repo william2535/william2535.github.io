@@ -1,0 +1,550 @@
+/* Shared app chrome and catalogue presentation. Device simulators keep their own skins. */
+/* Allow scrolling but stop iOS double-tap and pinch page zoom. */
+html, body { touch-action: pan-x pan-y; }
+/* Status-bar safe area: mirrored in the HTML while offline stylesheets update. */
+@media screen {
+  :root { --app-safe-top: env(safe-area-inset-top, 0px); }
+  html { scroll-padding-top: var(--app-safe-top); }
+  body { padding-top: var(--app-safe-top); }
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--app-safe-top);
+    background: #000000;
+    z-index: 10001;
+    pointer-events: none;
+  }
+  .skip-link:focus { top: calc(var(--app-safe-top) + 12px); }
+  .onsite-bar, .fess-paper-clockbar { top: var(--app-safe-top); }
+  .gent-coach, .gent-help-nav { top: calc(var(--app-safe-top) + 20px); }
+}
+@media screen and (max-width: 1040px) {
+  .conventional-mobile-cue { top: calc(var(--app-safe-top) + 8px); }
+}
+@media screen and (max-width: 680px) {
+  /* The app now reserves this inset once, above every page's header. */
+  body:has(.terminal-session) > .header { padding-top: 9px; }
+}
+/* End status-bar safe area. */
+:root {
+  --bg: #000000;
+  --surface: #14191f;
+  --surface2: #1b222a;
+  --line: #3b3b3b;
+  --text: #f2f4f6;
+  --muted: #a8b1bc;
+}
+
+body { font-size: 16px; line-height: 1.6; background: var(--bg); }
+/* Transparent Home surfaces: mirrored in the HTML while offline stylesheets update. */
+#home-dashboard {
+  --home-surface: transparent;
+  --home-surface-raised: transparent;
+  --surface: transparent;
+  --surface2: transparent;
+}
+#home-dashboard .home-action-card {
+  background: transparent;
+  border: .5px solid rgba(255, 255, 255, .24);
+  box-shadow: none;
+}
+#home-dashboard :is(.secondary, .subtle),
+#home-dashboard :is(.secondary, .subtle):hover { background: transparent; }
+/* End transparent Home surfaces. */
+/* Small action cues keep the whole transparent workspace card recognisably tappable. */
+#home-dashboard .home-action-card {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-areas: "icon copy" "open copy";
+  gap: 4px 14px;
+  align-content: center;
+  align-items: start;
+}
+#home-dashboard .home-action-card > .home-action-icon { grid-area: icon; }
+#home-dashboard .home-action-card > .home-action-copy { grid-area: copy; align-self: center; }
+#home-dashboard .home-action-card > .home-action-open {
+  grid-area: open;
+  display: grid;
+  place-items: center;
+  justify-self: start;
+  align-self: start;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #000000;
+  pointer-events: none;
+}
+#home-dashboard .home-action-card > .home-action-open svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+@media (max-width: 600px) {
+  #home-dashboard .home-action-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "icon open" "copy copy";
+    gap: 12px 10px;
+    align-content: start;
+  }
+  #home-dashboard .home-action-card > .home-action-open { justify-self: end; align-self: center; }
+}
+@media (max-width: 360px) {
+  #home-dashboard .home-action-card {
+    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-areas: "icon copy" "open copy";
+    gap: 4px 14px;
+    align-content: center;
+  }
+  #home-dashboard .home-action-card > .home-action-open { justify-self: start; align-self: start; }
+}
+/* Glossy brand-yellow update action; keep the surrounding Home UI transparent. */
+#home-dashboard .home-utility-heading > button[data-action="check-app-update"] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #101010;
+  font-weight: 750;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.32), inset 0 -2px 0 rgba(54,39,0,.15);
+}
+#home-dashboard .home-utility-heading > button[data-action="check-app-update"]::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  top: -45%;
+  bottom: -45%;
+  left: -55%;
+  width: 45%;
+  background: linear-gradient(90deg,transparent 0%,rgba(255,255,255,.12) 24%,rgba(255,255,255,.62) 50%,rgba(255,255,255,.12) 76%,transparent 100%);
+  transform: translateX(0) skewX(-18deg);
+  pointer-events: none;
+  opacity: .75;
+}
+#home-dashboard .home-utility-heading > button[data-action="check-app-update"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+#home-dashboard .home-utility-heading > button[data-action="check-app-update"]:not(:disabled):active {
+  box-shadow: inset 0 2px 4px rgba(54,39,0,.22);
+}
+#home-dashboard .home-utility-heading > button[data-action="check-app-update"]:disabled { opacity: .72; }
+@media (hover: hover) and (pointer: fine) {
+  #home-dashboard .home-utility-heading > button[data-action="check-app-update"]:not(:disabled):hover:not(:active) {
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 0 rgba(54,39,0,.17), 0 0 0 1px rgba(255,204,0,.28);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #home-dashboard .home-utility-heading > button[data-action="check-app-update"]:not(:disabled)::after {
+    animation: findr-update-sheen 2.8s linear infinite;
+  }
+}
+@keyframes findr-update-sheen {
+  0% { transform: translateX(0) skewX(-18deg); opacity: .38; }
+  8%, 92% { opacity: .8; }
+  100% { transform: translateX(440%) skewX(-18deg); opacity: .38; }
+}
+
+.header {
+  height: auto;
+  min-height: 100px;
+  gap: 22px;
+  padding: 20px 40px;
+  border-bottom-color: var(--line);
+  background: transparent;
+}
+.header > .brand { flex: none; gap: 10px; letter-spacing: 0; }
+.brand-icon { width: 40px; height: 40px; border-radius: 9px; }
+.brand-type { display: flex; flex-direction: column; gap: 5px; }
+.brand-wordmark { font-size: 34px; line-height: .9; }
+.brand-credit { font-size: 12px; line-height: 1.2; font-weight: 450; color: #eeeeee; letter-spacing: 0; }
+.header .beta { padding: 0 0 0 5px; font-size: 10px; line-height: 1.4; letter-spacing: .08em; font-weight: 600; color: #eeeeee; }
+.header > nav { min-width: 0; gap: 3px; align-items: center; }
+.header > nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--accent);
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.header > nav a.active { color: var(--accent); background: #000000; border-color: var(--accent); font-weight: 650; }
+.header > nav a:not(.active):hover { background: #000000; color: var(--accent); border-color: #61521d; }
+.header > nav a.active #download-count:not(:empty) { background: #ffcc00; color: #15130a; }
+/* A 34px visible circle inside the unchanged 44px tap target. */
+.header > .icon-button { width: 44px; height: 44px; min-width: 44px; flex: none; margin-left: 0; display: grid; place-items: center; padding: 0; border: 5px solid transparent; border-radius: 50%; background: var(--accent); background-clip: padding-box; font-size: 20px; font-weight: 900; line-height: 1; color: #000000; }
+main { padding-top: 40px; }
+.section-head { gap: 24px; margin-bottom: 28px; }
+.section-head h1 { font-size: clamp(30px, 3.5vw, 42px); line-height: 1.15; letter-spacing: -.035em; font-weight: 700; }
+.section-head p { max-width: 720px; font-size: 16px; line-height: 1.65; }
+.section-head .eyebrow { font-size: 12px; letter-spacing: .1em; margin-bottom: 14px; }
+.section-head .eyebrow::before { display: none; }
+.toolbar { gap: 12px; }
+.toolbar input, .toolbar select { font-size: 16px; min-height: 50px; background: #000000; border-color: var(--line); border-radius: 9px; }
+.toolbar input::placeholder { color: var(--muted); }
+.tabs { column-gap: 20px; row-gap: 4px; }
+.tabs button { min-height: 44px; padding: 10px 2px 16px; font-size: 14px; font-weight: 550; }
+.tabs button.active { font-weight: 650; }
+.back { min-height: 44px; font-size: 14px; margin-bottom: 18px; }
+.primary, .secondary { font-weight: 650; }
+.secondary { border-color: #61521d; }
+.secondary:hover { background: #000000; border-color: var(--accent); }
+.panel-card, .pack { border-color: var(--line); box-shadow: none; }
+.panel-card:hover, .pack:hover { border-color: var(--accent); }
+/* Match Home's fine white outlines while letting the OLED backdrop show through. */
+.manual, .storage { background: transparent; border: .5px solid rgba(255, 255, 255, .24); box-shadow: none; }
+.manual:hover { background: transparent; border-color: rgba(255, 255, 255, .24); }
+.manual .file-icon { background: transparent; border: .5px solid rgba(255, 255, 255, .24); }
+.manual .secondary { background: transparent; }
+/* Quiz subjects, revision sources and menu browsing use the same OLED surfaces. */
+.fess-mock-card, .fess-info.fess-resources, .menu-search-panel, .menu-map-card {
+  background: transparent;
+  border: .5px solid rgba(255, 255, 255, .24);
+  box-shadow: none;
+}
+/* Keep revision-card interiors fully clear even when old card skins or motion styles are cached. */
+.fess-page .fess-mock-grid > .fess-mock-card,
+.fess-page .fess-mock-grid > .fess-mock-card:hover,
+.fess-page .fess-mock-grid > .fess-mock-card:focus-within {
+  background: transparent !important;
+  background-image: none !important;
+  border: .5px solid rgba(255, 255, 255, .24);
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.menu-map-card:hover, body[data-interface-motion='on'] .menu-map-card:hover {
+  background: transparent;
+  border-color: rgba(255, 255, 255, .24);
+  box-shadow: none;
+}
+.fess-subject-filter select, .menu-search-row input, .menu-filter-label select,
+.menu-examples .secondary { background: transparent; }
+/* OLED workspace surfaces: mirrored in the HTML while offline stylesheets update. */
+.helper-empty, .helper-card, .helper-choice, .helper-scope, .helper-document-list,
+.helper-download-summary, .helper-settings .helper-customise, .helper-fault-entry,
+.helper-fault-details, .helper-fault-question, .helper-fault-result,
+.helper-fault-observations, .helper-fault-history, .helper-terminal, .helper-sources,
+.panel-pal-support-page > section, .panel-pal-call-timeline article,
+.pl-matrix-wrap, .pl-output-editor, .pl-challenge-brief, .pl-clock,
+.pl-challenge-card, .pl-lesson, .pll-manuals, .pll-current-step,
+.pll-test-controls, .pll-map-panel, .lfl-modes, .lfl-sources, .lfl-create,
+.lfl-panel, .lfl-review-row, .lfl-map-groups > article, .lfl-device-cards > article,
+.lfl-section-cards > article, .lfl-test-list > article, .lfl-coverage,
+.lfl-comparisons article, .emulator-other-tools {
+  background: transparent;
+  border: .5px solid rgba(255, 255, 255, .24);
+  box-shadow: none;
+}
+.helper-card[data-helper-colour] { border-top: 3px solid var(--helper-accent, #ffda3d); }
+.helper-card-main:hover, .helper-choice:hover, .helper-choice:focus-visible,
+.helper-sources > summary:hover,
+.emulator-other-tools .secondary { background: transparent; }
+.helper-document { background: transparent; border-bottom: .5px solid rgba(255, 255, 255, .24); }
+.helper-setup :is(input:not([type=checkbox]):not([type=radio]), select),
+.helper-fields input:not([type=checkbox]):not([type=radio]),
+.helper-settings #helper-rename, .helper-composer textarea,
+.helper-fault-details :is(input, textarea),
+.panel-pal-support-page :is(input, select, textarea),
+.panel-lab :is(input:not([type=checkbox]), select, textarea) {
+  background-color: transparent;
+}
+/* End OLED workspace surfaces. */
+/* OLED Toolbox surfaces: mirrored in the HTML while offline stylesheets update. */
+.toolbox-card, .toolbox-form, .toolbox-result, .toolbox-icon,
+.toolbox-pack-card, .toolbox-pack-banner, .home-toolbox-body,
+.home-dashboard .home-toolbox-grid > a,
+.lab-result, .lab-total, .lab-diagram, .lab-inspector, .lab-add {
+  background: transparent;
+  border: .5px solid rgba(255, 255, 255, .24);
+  box-shadow: none;
+}
+.toolbox-card:hover, .toolbox-pack-card:hover,
+.home-dashboard .home-toolbox-grid > a:hover {
+  background: transparent;
+  border-color: rgba(255, 255, 255, .24);
+  box-shadow: none;
+}
+.toolbox-page :is(input, select, textarea),
+.resistor-lab :is(input, select, textarea) { background-color: transparent; }
+.toolbox-note { background: transparent; }
+.toolbox-page .secondary:not([aria-pressed=true]),
+.resistor-lab .secondary:not([aria-pressed=true]),
+.home-toolbox-body > .secondary { background: transparent; }
+.home-toolbox-secret > summary,
+.home-toolbox-secret > summary:hover,
+.home-toolbox-secret[open] > summary {
+  background: transparent;
+  border: .5px solid rgba(255, 255, 255, .24);
+}
+/* End OLED Toolbox surfaces. */
+.panel-info { padding: 18px; }
+.panel-info h3 { font-size: 18px; line-height: 1.35; font-weight: 650; letter-spacing: -.02em; }
+.panel-info small { font-size: 13px; line-height: 1.5; }
+.panel-info .secondary, .panel-info .compare { min-height: 44px; font-size: 14px; }
+.manual-info h3 { font-size: 16px; line-height: 1.5; font-weight: 600; margin-bottom: 5px; }
+.manual-info small { font-size: 13px; line-height: 1.6; }
+.manual .secondary, .manual .primary { min-height: 44px; padding: 10px 14px; font-size: 14px; }
+.manual-actions .text-button { min-height: 44px; padding: 10px 8px; font-size: 13px; }
+.field-photo, .panel-image, .pack-photos { background: #e8ebe8; }
+.field-photo img, .panel-image img, .pack-photos img { mix-blend-mode: normal; }
+.image-kind { font-size: 11px; line-height: 1.4; }
+footer { font-size: 12px; line-height: 1.6; align-items: center; border-color: var(--line); color: #eeeeee; }
+footer > button { font-size: 12px; font-weight: 450; line-height: 1.6; text-align: left; justify-content: flex-start; background: transparent; padding: 8px 0; }
+footer > .subtle[data-action="assistant-resources"] {
+  background: transparent;
+  border: .5px solid rgba(255, 255, 255, .24);
+  box-shadow: none;
+}
+footer > span { flex: none; }
+
+@media (max-width: 1140px) {
+  .header { flex-wrap: wrap; gap: 16px; padding-top: 18px; padding-bottom: 12px; }
+  .header > .brand { order: 1; }
+  .header > .icon-button { order: 2; margin-left: auto; }
+  .header > nav {
+    order: 3;
+    display: flex;
+    flex: 0 0 100%;
+    width: 100%;
+    margin: 0;
+    gap: 5px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #555555 transparent;
+    padding: 2px 0 7px;
+  }
+  .header > nav a { flex: none; padding: 11px 14px; min-height: 44px; font-size: 14px; white-space: nowrap; flex-wrap: nowrap; }
+  .header > nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+}
+@media (max-width: 600px) {
+  .header { padding: 16px 20px 8px; gap: 14px; }
+  .header > .brand { gap: 9px; }
+  .header .beta { font-size: 10px; padding-left: 3px; }
+  .brand-icon { width: 38px; height: 38px; }
+  .brand-wordmark { font-size: 32px; }
+  .brand-credit { font-size: 12px; }
+  .header > nav { gap: 4px; }
+  .header > nav a { padding: 10px 12px; }
+  main { padding: 28px 20px 36px; }
+  .section-head { gap: 16px; margin-bottom: 22px; }
+  .section-head p { font-size: 15px; }
+  .manual-toolbar #manual-brand { grid-column: 1 / -1; }
+  .manual { padding: 16px; }
+  .manual-actions { padding-left: 0; flex-wrap: wrap; }
+  footer { margin: 0 20px; padding: 18px 0; gap: 14px; align-items: flex-start; flex-direction: column; }
+  footer > button { padding: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .header nav a, .secondary { transition: background-color .18s ease, border-color .18s ease, color .18s ease; }
+}
+
+/* Picture browsing comes first; archive refinements stay out of the way. */
+.manual-library { --library-outline: rgba(255, 255, 255, .24); min-width: 0; }
+.manual-library [hidden] { display: none !important; }
+.manual-library .section-head { gap: 12px; margin-bottom: 16px; }
+.manual-library .section-head .eyebrow { display: none; }
+.manual-library .section-head h1 { margin-bottom: 6px; font-size: clamp(28px, 3vw, 36px); }
+.manual-library .section-head p { font-size: 14px; line-height: 1.5; }
+.manual-library .section-head .library-storage-summary { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; }
+.library-storage-summary span + span::before { content: '·'; margin-right: 12px; }
+.manual-library .download-tabs { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 12px 0 16px; }
+.manual-library .download-tabs button { padding: 10px 0; min-height: 44px; font-size: 13px; }
+.library-section-switch { display: none; margin: 0 0 12px; }
+.library-section-switch > span, .library-filter-field > span { color: var(--muted); font-size: 12px; line-height: 1.4; font-weight: 550; }
+.library-section-switch > select,
+.library-filter-field > select,
+.library-search input {
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+  min-height: 44px;
+  border: .5px solid var(--library-outline);
+  border-radius: 8px;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.4;
+  padding: 9px 12px;
+}
+.library-section-switch > select, .library-filter-field > select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23a8b1bc' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  background-size: 16px;
+}
+.manual-library select :is(option, optgroup) { background: #111; color: var(--text); }
+.library-search-controls { display: grid; gap: 8px; margin-bottom: 12px; }
+.library-search { min-width: 0; }
+.library-search input { padding-left: 40px; }
+.library-search input::placeholder { color: var(--muted); }
+.library-search > svg { left: 13px; top: 13px; width: 18px; height: 18px; }
+.library-filter-panel { min-width: 0; border: .5px solid var(--library-outline); border-radius: 8px; background: transparent; }
+.library-filter-summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 9px 12px; cursor: pointer; list-style: none; color: var(--text); font-size: 14px; }
+.library-filter-summary::-webkit-details-marker { display: none; }
+.library-filter-summary::marker { content: ''; }
+.library-filter-summary > svg { width: 17px; height: 17px; flex: none; color: var(--muted); }
+.library-filter-title { flex: none; font-weight: 600; }
+.library-filter-preview { min-width: 0; margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 12px; font-weight: 400; }
+.library-filter-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; border: .5px solid rgba(255, 218, 61, .4); border-radius: 10px; color: var(--accent); font-size: 11px; font-weight: 650; }
+.library-chevron { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 18px; height: 18px; color: var(--muted); }
+.library-chevron svg { width: 18px; height: 18px; }
+.library-filter-panel[open] .library-chevron { transform: rotate(180deg); }
+.library-filter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px; border-top: .5px solid var(--library-outline); }
+.library-filter-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.library-filter-field > #manual-order { max-width: none; }
+.library-filter-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; color: var(--muted); font-size: 12px; }
+.library-filter-footer > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.library-clear-filters { min-height: 44px; padding: 8px 4px; border: 0; border-radius: 6px; color: var(--accent); background: transparent; font-size: 13px; font-weight: 550; }
+.library-filter-summary:focus-visible,
+.library-clear-filters:focus-visible,
+.library-section-switch > select:focus-visible,
+.library-filter-field > select:focus-visible,
+.library-search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.manual-library :is(#manual-results, #pack-results, #device-pack-results) .result-toolbar { min-height: 0; margin: 12px 0; gap: 8px; }
+.manual-library .result-toolbar p { margin: 0; line-height: 1.5; }
+.manual-library .library-pack-intro { align-items: center; flex-direction: row; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 8px; }
+.manual-library .library-pack-intro p { margin: 0; font-size: 12px; }
+.manual-library .library-pack-intro > a { min-height: 44px; display: inline-flex; align-items: center; padding: 8px 0; border: 0; background: transparent; color: var(--accent); font-size: 13px; }
+.manual-library .pack { background: transparent; border: .5px solid var(--library-outline); box-shadow: none; }
+.manual-library .pack-body { padding: 16px; }
+.manual-library .wiring-library-intro { padding: 12px; margin: 12px 0; border: .5px solid var(--library-outline); background: transparent; }
+@media (max-width: 900px) {
+  .manual-library .section-head { flex-direction: column; align-items: stretch; gap: 8px; }
+  .manual-library .download-tabs { display: none; }
+  .library-section-switch { display: flex; flex-direction: column; gap: 5px; }
+}
+@media (max-width: 380px) {
+  .library-filter-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .library-chevron { transition: transform .18s ease; }
+}
+
+/* Transparent emulator chooser cards: let the ambient gold motes remain visible.
+   Keep the existing borders, panel photos, keypad faces and yellow actions. */
+.emulator-landing .emulator-profile-card,
+.emulator-landing .emulator-profile-card:hover,
+.emulator-landing .emulator-profile-card .practice-profile-body,
+.emulator-landing .emulator-profile-card .practice-profile-visual,
+.emulator-landing .emulator-profile-card[class*="practice-tone-"] .practice-profile-visual {
+  background: transparent;
+  background-image: none;
+}
+
+/* Trainer UI only: the shared gold backdrop should show through app text
+   cards, without altering the simulated fascia, LCD, keys or active states. */
+.gent-root :is(.gent-card, .gent-stat, .gent-lesson-card, .gent-help-card,
+  .gent-source, .gent-map-node, .nano-panel-card, .gent-practice-code,
+  .gent-device-row, .gent-callout, .nano-next-cue),
+.emulator-landing :is(.emulator-intro, .emulator-other-tools),
+.emulator-page :is(.emulator-session-bar, .emulator-reset-confirm,
+  .emulator-keypad-stage, .emulator-feedback, .emulator-current,
+  .emulator-demo-panel, .emulator-detail, .emulator-value,
+  .emulator-source-links a, .emulator-evidence-gap, .emulator-hint-guide,
+  .emulator-hint-next),
+.practice-page :is(.practice-intro-note, .practice-search-section,
+  .practice-omit-callout, .practice-omission-explainer, .practice-session-note,
+  .practice-feedback, .practice-task-card, .practice-reference-card,
+  .practice-demo-inputs, .practice-source-list article),
+.conventional-root :is(.conventional-card, .conventional-hold-note,
+  .conventional-simulation-status, .conventional-mode-helper, .conventional-mobile-cue,
+  .cfp-engineering-card, .sigma-engineering-card, .sigma-callout-intro,
+  .xfp-card, .xfp-message),
+.twinflex-trainer :is(.twinflex-card, .twinflex-notice),
+.minerva-trainer :is(.minerva-card, .minerva-notice, .minerva-actions > details) {
+  background: transparent;
+}
+
+/* Clear picture-library cards, image bays and saved-pack previews.
+   The real product photographs and wiring sheets keep their original pixels. */
+:is(.panel-card, .device-card, .pack, .wiring-brand-card, .wiring-family-card),
+:is(.panel-card, .device-card, .pack, .wiring-brand-card, .wiring-family-card):is(:hover, :focus-within),
+:is(.panel-card, .device-card, .pack) :is(.panel-image, .device-image, .panel-info, .pack-photos, .pack-body),
+:is(.panel-detail, .device-detail) .field-photo,
+.home-dashboard .home-pack-card,
+.home-dashboard .home-pack-card:hover,
+.home-dashboard .home-pack-card img,
+:is(.wiring-brand-card, .wiring-family-card) .wiring-pack-preview {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none;
+}
+/* Drop the tinted overlay behind wiring-pack previews while keeping the
+   illustrated manual pages legible. */
+:is(.wiring-brand-card, .wiring-family-card) .wiring-pack-preview::before {
+  background: transparent !important;
+  opacity: 0;
+}
+/* Brand headings remain visible against the genuine OLED-black backdrop. */
+.wiring-brand-card .wiring-brand-strip {
+  background: transparent !important;
+  color: var(--pack-accent);
+  border-bottom: 1px solid currentColor;
+}
+
+/* OLED card sweep. Target named content surfaces, not the hardware, answer
+   states, controls, diagrams, sticky chrome or the PDF page itself. */
+#app :is(
+  .home-import-callout, .investigation-callout, .home-helper-callout,
+  .field-ready, .resume-session, .imported-session-context,
+  .helper-limits, .helper-mode-banner, .helper-interrupted, .helper-appearance-preview,
+  .assistant-online-setup, .assistant-mode-local,
+  .field-status-note, .field-log-advice,
+  .investigation-context, .investigation-context > div, .investigation-setup,
+  .investigation-loop, .investigation-next, .investigation-check,
+  .investigation-timeline article, .quick-log-context, .quick-log-form, .quick-log-reading,
+  .import-context, .import-lookup, .import-result, .import-evidence,
+  .import-document, .import-manual-quick,
+  .wiring-reader-notice, .wiring-pack-offline-note, .wiring-pack-detail-banner,
+  .menu-scope, .menu-route-note, .menu-practice-link,
+  .fess-info, .fess-paper-brief, .fess-review-question, .fess-results > div,
+  .fess-revision-note, .fess-understanding-summary,
+  .pl-notice, .pll-hint, .pll-survey-pending, .pll-snapshot-stats,
+  .pll-uncertainties, .pll-recorded-conclusion, .lfl-practice-notice, .lfl-outstanding,
+  .diagnostic-manual-card, .diagnostic-evidence, .diagnostic-report, .diagnostic-empty
+) {
+  background: transparent;
+  box-shadow: none;
+}
+#app .investigation-context > div + div { border-inline-start: .5px solid var(--line); }
+
+#app .training-page :is(
+  .training-continue, .training-quiz-card, .training-course-card, .training-stage,
+  .training-library, .training-feedback, .training-hint, .training-finished,
+  .training-context
+) {
+  background: transparent;
+  box-shadow: none;
+}
+#app .training-page :is(.training-continue, .training-quiz-card, .training-course-card,
+  .training-stage, .training-library, .training-context) {
+  border-color: rgba(255, 255, 255, .24);
+}
+#app .training-page :is(.training-continue, .training-quiz-card, .training-course-card):is(:hover, :focus-visible) {
+  border-color: var(--training-gold);
+}
+#app .training-page :is(.training-filter select, #training-pack-url) {
+  background-color: transparent;
+}

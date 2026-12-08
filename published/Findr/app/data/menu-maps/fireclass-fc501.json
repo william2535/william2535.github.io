@@ -1,0 +1,495 @@
+{
+  "profileId": "fireclass-fc501",
+  "title": "FireClass FC501",
+  "baseline": "FireClass FC501 Addressable Fire Control Panels User Manual · 120.615.011, 9.0",
+  "scope": "FC501-L/H/HK common Level 1 Analyze reports. Example sub-loop data, no output changes or real equipment.",
+  "panelModels": [
+    "FC501-L",
+    "FC501-H",
+    "FC501-HK"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "FireClass FC501 Addressable Fire Control Panels User Manual · 120.615.011, 9.0",
+      "publisher": "FireClass / Johnson Controls",
+      "edition": "FireClass FC501 Addressable Fire Control Panels User Manual · 120.615.011, 9.0",
+      "url": "https://www.acornfiresecurity.com/index.php?filename=Fireclass%2FFC501+User+Guide_compressed.pdf&route=extension%2Fmodule%2Fdocument%2Fdownload",
+      "totalPdfPages": 40
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Numbers select an option on its current screen, not an access code. No other configuration is shown.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Up / Down in Loop",
+      "action": "Select the next / previous fictional loop."
+    },
+    {
+      "keys": "Esc",
+      "action": "Return from the displayed report."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "analyze",
+      "parentId": null,
+      "label": "Analyze",
+      "kind": "menu",
+      "order": 1,
+      "simulationStatus": "implemented",
+      "summary": "Read Level 1 reports without changing system settings.",
+      "access": "Fictional Level 1 practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ],
+      "code": "1"
+    },
+    {
+      "id": "loop",
+      "parentId": "analyze",
+      "label": "Loop",
+      "kind": "status",
+      "order": 2,
+      "simulationStatus": "implemented",
+      "summary": "Read fictional loop status, detector and module counts. Up selects the next loop. Down selects the previous loop.",
+      "access": "Fictional Level 1 practice",
+      "aliases": [
+        "loop information",
+        "detector counts"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ],
+      "code": "1"
+    },
+    {
+      "id": "detector-count",
+      "parentId": "loop",
+      "label": "Detector count",
+      "kind": "status",
+      "order": 3,
+      "simulationStatus": "implemented",
+      "summary": "Count shown for the selected example loop.",
+      "access": "Fictional Level 1 practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "module-count",
+      "parentId": "loop",
+      "label": "Module count",
+      "kind": "status",
+      "order": 4,
+      "simulationStatus": "implemented",
+      "summary": "Count shown separately from the detector count.",
+      "access": "Fictional Level 1 practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "devices",
+      "parentId": "analyze",
+      "label": "Device",
+      "kind": "reference",
+      "order": 5,
+      "simulationStatus": "reference-only",
+      "summary": "Documented Level 1 report label. This version does not reproduce its interaction.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ],
+      "code": "2"
+    },
+    {
+      "id": "zones",
+      "parentId": "analyze",
+      "label": "SW zone",
+      "kind": "reference",
+      "order": 6,
+      "simulationStatus": "reference-only",
+      "summary": "Documented Level 1 report label. This version does not reproduce its interaction.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ],
+      "code": "3"
+    },
+    {
+      "id": "outputs",
+      "parentId": "analyze",
+      "label": "Output",
+      "kind": "reference",
+      "order": 7,
+      "simulationStatus": "reference-only",
+      "summary": "Documented Level 1 report label. This version does not reproduce its interaction.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ],
+      "code": "4"
+    },
+    {
+      "id": "network",
+      "parentId": "analyze",
+      "label": "Network",
+      "kind": "reference",
+      "order": 8,
+      "simulationStatus": "reference-only",
+      "summary": "Documented Level 1 report label. This version does not reproduce its interaction.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ],
+      "code": "5"
+    },
+    {
+      "id": "communicator",
+      "parentId": "analyze",
+      "label": "Communic.",
+      "kind": "reference",
+      "order": 9,
+      "simulationStatus": "reference-only",
+      "summary": "Documented Level 1 report label. This version does not reproduce its interaction.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ],
+      "code": "6"
+    },
+    {
+      "id": "options",
+      "parentId": "analyze",
+      "label": "Options",
+      "kind": "reference",
+      "order": 10,
+      "simulationStatus": "reference-only",
+      "summary": "Documented Level 1 report label. This version does not reproduce its interaction.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ],
+      "code": "7"
+    },
+    {
+      "id": "log",
+      "parentId": "analyze",
+      "label": "Log",
+      "kind": "menu",
+      "order": 11,
+      "simulationStatus": "implemented",
+      "summary": "Read sample stored event records. Reachable from Analyze or the main screen shortcut.",
+      "access": "Fictional Level 1 practice",
+      "aliases": [
+        "view event log",
+        "historical events",
+        "log filters"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ],
+      "code": "8"
+    },
+    {
+      "id": "all",
+      "parentId": "log",
+      "label": "All",
+      "kind": "status",
+      "order": 12,
+      "simulationStatus": "implemented",
+      "summary": "Inspect historical sample records in the selected category, or an empty example list. It never starts a current condition.",
+      "access": "Fictional Level 1 practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "alarms",
+      "parentId": "log",
+      "label": "Alarm",
+      "kind": "status",
+      "order": 13,
+      "simulationStatus": "implemented",
+      "summary": "Inspect historical sample records in the selected category, or an empty example list. It never starts a current condition.",
+      "access": "Fictional Level 1 practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ],
+      "code": "1"
+    },
+    {
+      "id": "delayed",
+      "parentId": "log",
+      "label": "Delay-to-alarm",
+      "kind": "status",
+      "order": 14,
+      "simulationStatus": "implemented",
+      "summary": "Inspect historical sample records in the selected category, or an empty example list. It never starts a current condition.",
+      "access": "Fictional Level 1 practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ],
+      "code": "2"
+    },
+    {
+      "id": "warnings",
+      "parentId": "log",
+      "label": "Warning",
+      "kind": "status",
+      "order": 15,
+      "simulationStatus": "implemented",
+      "summary": "Inspect historical sample records in the selected category, or an empty example list. It never starts a current condition.",
+      "access": "Fictional Level 1 practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ],
+      "code": "3"
+    },
+    {
+      "id": "tests",
+      "parentId": "log",
+      "label": "Walk Test",
+      "kind": "status",
+      "order": 16,
+      "simulationStatus": "implemented",
+      "summary": "Inspect historical sample records in the selected category, or an empty example list. It never starts a current condition.",
+      "access": "Fictional Level 1 practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ],
+      "code": "4"
+    },
+    {
+      "id": "faults",
+      "parentId": "log",
+      "label": "Fault",
+      "kind": "status",
+      "order": 17,
+      "simulationStatus": "implemented",
+      "summary": "Inspect historical sample records in the selected category, or an empty example list. It never starts a current condition.",
+      "access": "Fictional Level 1 practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ],
+      "code": "5"
+    },
+    {
+      "id": "restore",
+      "parentId": "log",
+      "label": "Restore",
+      "kind": "status",
+      "order": 18,
+      "simulationStatus": "implemented",
+      "summary": "Inspect historical sample records in the selected category, or an empty example list. It never starts a current condition.",
+      "access": "Fictional Level 1 practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ],
+      "code": "6"
+    },
+    {
+      "id": "generic",
+      "parentId": "log",
+      "label": "Generic",
+      "kind": "status",
+      "order": 19,
+      "simulationStatus": "implemented",
+      "summary": "Inspect historical sample records in the selected category, or an empty example list. It never starts a current condition.",
+      "access": "Fictional Level 1 practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ],
+      "code": "7"
+    },
+    {
+      "id": "event-fields",
+      "parentId": "log",
+      "label": "Event information blocks",
+      "kind": "status",
+      "order": 20,
+      "simulationStatus": "implemented",
+      "summary": "Read the fictional information blocks with Left and Right.",
+      "access": "Fictional Level 1 practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "firmware",
+      "parentId": "analyze",
+      "label": "FW ver.",
+      "kind": "status",
+      "order": 21,
+      "simulationStatus": "implemented",
+      "summary": "Read separate fictional MB, UI, and LC labels for the Main Board.",
+      "access": "Fictional Level 1 practice",
+      "aliases": [
+        "firmware version"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ],
+      "code": "9"
+    },
+    {
+      "id": "panel",
+      "parentId": "analyze",
+      "label": "Panel",
+      "kind": "status",
+      "order": 22,
+      "simulationStatus": "implemented",
+      "summary": "Read fictional controller identification and supply information.",
+      "access": "Fictional Level 1 practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ],
+      "code": "0"
+    }
+  ],
+  "coverage": {
+    "strategy": "Map safe Level 1 reports, with correctly marked reference-only branches.",
+    "mappedAreas": [
+      "Analyze",
+      "Loop",
+      "Event log",
+      "Firmware",
+      "Panel"
+    ],
+    "excludedAreas": [
+      "Live controls and unsupported reports."
+    ],
+    "confidence": "Manufacturer 9.0 guide and simulated behaviour. No hardware verification.",
+    "hardwareVerified": false
+  },
+  "gaps": [
+    {
+      "id": "other-reports",
+      "title": "Other Level 1 readouts",
+      "question": "Which can be reproduced with complete matching evidence?",
+      "reason": "Their labels are documented but interaction is not implemented.",
+      "neededEvidence": "Exact-model display fields and safe sample flows.",
+      "affectedNodeIds": [
+        "devices",
+        "zones",
+        "outputs",
+        "network",
+        "communicator",
+        "options"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,294 @@
+{
+  "format": "zone-sketch-camera-pack",
+  "version": 1,
+  "presets": [
+    {
+      "id": "axis-m1075-l-fixed",
+      "model": "AXIS M1075-L",
+      "lens": "3.16 mm",
+      "angle": 103,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/products/axis-m1075-l/support"
+    },
+    {
+      "id": "axis-m2025-le-fixed",
+      "model": "AXIS M2025-LE",
+      "lens": "2.8 mm",
+      "angle": 115,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/products/axis-m2025-le/support"
+    },
+    {
+      "id": "axis-m2035-3",
+      "model": "AXIS M2035-LE",
+      "lens": "3 mm",
+      "angle": 101,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/products/axis-m2035-le"
+    },
+    {
+      "id": "axis-m2035-8",
+      "model": "AXIS M2035-LE",
+      "lens": "8 mm",
+      "angle": 39,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/products/axis-m2035-le"
+    },
+    {
+      "id": "axis-m3066-v-fixed",
+      "model": "AXIS M3066-V",
+      "lens": "2.4 mm",
+      "angle": 131,
+      "width": 2304,
+      "height": 1728,
+      "source": "https://www.axis.com/products/axis-m3066-v/support"
+    },
+    {
+      "id": "axis-m3085-v-fixed",
+      "model": "AXIS M3085-V",
+      "lens": "3.1 mm",
+      "angle": 102,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/products/axis-m3085-v/support"
+    },
+    {
+      "id": "axis-m3086-v-fixed",
+      "model": "AXIS M3086-V",
+      "lens": "2.4 mm",
+      "angle": 130,
+      "width": 2688,
+      "height": 1512,
+      "source": "https://www.axis.com/products/axis-m3086-v/support"
+    },
+    {
+      "id": "axis-m3088-v-fixed",
+      "model": "AXIS M3088-V",
+      "lens": "2.9 mm",
+      "angle": 109,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.axis.com/products/axis-m3088-v/support"
+    },
+    {
+      "id": "axis-m3115-lve-fixed",
+      "model": "AXIS M3115-LVE",
+      "lens": "2.8 mm",
+      "angle": 105,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/products/axis-m3115-lve/support"
+    },
+    {
+      "id": "axis-m3116-lve-fixed",
+      "model": "AXIS M3116-LVE",
+      "lens": "2.4 mm",
+      "angle": 130,
+      "width": 2688,
+      "height": 1512,
+      "source": "https://www.axis.com/products/axis-m3116-lve/support"
+    },
+    {
+      "id": "axis-p1467-le-wide",
+      "model": "AXIS P1467-LE",
+      "lens": "2.8 mm · wide end",
+      "angle": 106,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://www.axis.com/en-gb/products/axis-p1467-le/support"
+    },
+    {
+      "id": "axis-p1467-le-tele",
+      "model": "AXIS P1467-LE",
+      "lens": "8 mm · tele end",
+      "angle": 38,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://www.axis.com/en-gb/products/axis-p1467-le/support"
+    },
+    {
+      "id": "axis-p1468-le-wide",
+      "model": "AXIS P1468-LE",
+      "lens": "6.2 mm · wide end",
+      "angle": 108,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.axis.com/en-gb/products/axis-p1468-le/support"
+    },
+    {
+      "id": "axis-p1468-le-tele",
+      "model": "AXIS P1468-LE",
+      "lens": "12.9 mm · tele end",
+      "angle": 49,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.axis.com/en-gb/products/axis-p1468-le/support"
+    },
+    {
+      "id": "axis-p3267-lve-wide",
+      "model": "AXIS P3267-LVE",
+      "lens": "3 mm · wide end",
+      "angle": 104,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://www.axis.com/en-gb/products/axis-p3267-lve/support"
+    },
+    {
+      "id": "axis-p3267-lve-tele",
+      "model": "AXIS P3267-LVE",
+      "lens": "8 mm · tele end",
+      "angle": 40,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://www.axis.com/en-gb/products/axis-p3267-lve/support"
+    },
+    {
+      "id": "axis-p3268-lve-wide",
+      "model": "AXIS P3268-LVE",
+      "lens": "4.3 mm · wide end",
+      "angle": 100,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.axis.com/en-gb/products/axis-p3268-lve/support"
+    },
+    {
+      "id": "axis-p3268-lve-tele",
+      "model": "AXIS P3268-LVE",
+      "lens": "8.6 mm · tele end",
+      "angle": 53,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.axis.com/en-gb/products/axis-p3268-lve/support"
+    },
+    {
+      "id": "dahua-3849-pv-28",
+      "model": "Dahua DH-IPC-HDW3849H-AS-PV",
+      "lens": "2.8 mm",
+      "angle": 107,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/DH-IPC-HDW3849H-AS-PV_datasheet_20210113.pdf#page=2"
+    },
+    {
+      "id": "dahua-3849-pv-36",
+      "model": "Dahua DH-IPC-HDW3849H-AS-PV",
+      "lens": "3.6 mm",
+      "angle": 89,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/DH-IPC-HDW3849H-AS-PV_datasheet_20210113.pdf#page=2"
+    },
+    {
+      "id": "dahua-3849-pv-s3-28",
+      "model": "Dahua DH-IPC-HDW3849H-AS-PV-S3",
+      "lens": "2.8 mm",
+      "angle": 106,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HDW3849H-AS-PV-S3_datasheet_20220525.pdf#page=2"
+    },
+    {
+      "id": "dahua-3849-pv-s3-36",
+      "model": "Dahua DH-IPC-HDW3849H-AS-PV-S3",
+      "lens": "3.6 mm",
+      "angle": 85,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HDW3849H-AS-PV-S3_datasheet_20220525.pdf#page=2"
+    },
+    {
+      "id": "dahua-5442-ze-wide",
+      "model": "Dahua DH-IPC-HDW5442T-ZE",
+      "lens": "2.7 mm · wide end",
+      "angle": 114,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HDW5442T-ZE_datasheet_20220715.pdf#page=2"
+    },
+    {
+      "id": "dahua-5442-ze-tele",
+      "model": "Dahua DH-IPC-HDW5442T-ZE",
+      "lens": "12 mm · tele end",
+      "angle": 47,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HDW5442T-ZE_datasheet_20220715.pdf#page=2"
+    },
+    {
+      "id": "hik-2047-c-28",
+      "model": "Hikvision DS-2CD2047G2-LU/SL (C)",
+      "lens": "2.8 mm",
+      "angle": 111.9,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://assets.hikvision.com/prd/normal/all/doc/m000048866/DS-2CD2047G2-LU_SL-C_Datasheet_20260105.pdf#page=2"
+    },
+    {
+      "id": "hik-2047-c-4",
+      "model": "Hikvision DS-2CD2047G2-LU/SL (C)",
+      "lens": "4 mm",
+      "angle": 95.2,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://assets.hikvision.com/prd/normal/all/doc/m000048866/DS-2CD2047G2-LU_SL-C_Datasheet_20260105.pdf#page=2"
+    },
+    {
+      "id": "hik-2047-c-6",
+      "model": "Hikvision DS-2CD2047G2-LU/SL (C)",
+      "lens": "6 mm",
+      "angle": 58.4,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://assets.hikvision.com/prd/normal/all/doc/m000048866/DS-2CD2047G2-LU_SL-C_Datasheet_20260105.pdf#page=2"
+    },
+    {
+      "id": "hik-2343-iu-28",
+      "model": "Hikvision DS-2CD2343G2-IU",
+      "lens": "2.8 mm",
+      "angle": 103,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://assets.hikvision.com/prd/public/all/doc/sm000058930/DS-2CD2343G2-IU_Datasheet_V5.5.113_20230303.pdf#page=2"
+    },
+    {
+      "id": "hik-2343-iu-4",
+      "model": "Hikvision DS-2CD2343G2-IU",
+      "lens": "4 mm",
+      "angle": 84,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://assets.hikvision.com/prd/public/all/doc/sm000058930/DS-2CD2343G2-IU_Datasheet_V5.5.113_20230303.pdf#page=2"
+    },
+    {
+      "id": "hik-2343-li2u-28",
+      "model": "Hikvision DS-2CD2343G2-LI2U",
+      "lens": "2.8 mm",
+      "angle": 104,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://assets.hikvision.com/prd/public/all/doc/sm000064818/DS-2CD2343G2-LI2U_Datasheet_20250715.pdf#page=2"
+    },
+    {
+      "id": "hik-2343-li2u-4",
+      "model": "Hikvision DS-2CD2343G2-LI2U",
+      "lens": "4 mm",
+      "angle": 84,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://assets.hikvision.com/prd/public/all/doc/sm000064818/DS-2CD2343G2-LI2U_Datasheet_20250715.pdf#page=2"
+    },
+    {
+      "id": "hik-2347-b-28",
+      "model": "Hikvision DS-2CD2347G2-LU(B)",
+      "lens": "2.8 mm",
+      "angle": 112,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://www.hikvision.com/content/dam/hikvision/ca-en/product-documents/ds-2cd2347g2-lub_092421na.pdf#page=2"
+    }
+  ]
+}

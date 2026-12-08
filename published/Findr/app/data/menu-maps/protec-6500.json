@@ -1,0 +1,1545 @@
+{
+  "profileId": "protec-6500",
+  "title": "Protec Algo-Tec 6500",
+  "baseline": "Protec Algo-Tec 6500/6600 User Manual · RDM0001/3_2",
+  "scope": "Protec Algo-Tec 6500 touchscreen, using the shared 6500/6600 RDM0001/3_2 manufacturer manual. This is not a 6600 or 6000PLUS repeater map. Current P5.7 firmware parity and installation-specific options are not verified.",
+  "panelModels": [
+    "Protec Algo-Tec 6500 touchscreen"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Protec Algo-Tec 6500/6600 User Manual · RDM0001/3_2",
+      "publisher": "Protec Fire Detection",
+      "edition": "Protec Algo-Tec 6500/6600 User Manual · RDM0001/3_2",
+      "url": "https://www.manualslib.com/manual/1836500/Protec-Algo-Tec-6500.html",
+      "totalPdfPages": 70,
+      "pageNumbering": "Archived manufacturer manual, one-based printed page.",
+      "pageQuery": true
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "This edition uses named touchscreen controls and labelled reports. Printed section numbers are documentation references, not menu codes.",
+    "examples": [],
+    "caveats": [
+      "Display-only guide. The map does not give codes, login sequences or instructions to operate or change a live panel.",
+      "Commissioned labels, optional hardware and installed firmware can affect the actual display."
+    ]
+  },
+  "navigation": [
+    {
+      "keys": "Exit",
+      "action": "Return from the selected fictional report."
+    },
+    {
+      "keys": "Up / Down",
+      "action": "In archived touchscreen lists the arrows scroll with wraparound.",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "keys": "Previous / Next",
+      "action": "The contextual arrows move to a neighbouring item without rebuilding the preceding selection.",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "system-view",
+      "parentId": null,
+      "label": "System View",
+      "kind": "menu",
+      "order": 1,
+      "simulationStatus": "implemented",
+      "summary": "Read the selected configuration reports on the fictional panel.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32,
+          "printedPage": "32"
+        }
+      ]
+    },
+    {
+      "id": "device-detail",
+      "parentId": "system-view",
+      "label": "Device Detail",
+      "kind": "status",
+      "order": 2,
+      "simulationStatus": "implemented",
+      "summary": "Select the sample loop and assigned point to view its summary. Nothing is changed.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 33,
+          "printedPage": "33"
+        }
+      ]
+    },
+    {
+      "id": "loop-card",
+      "parentId": "device-detail",
+      "label": "Loop card selection",
+      "kind": "selection",
+      "order": 3,
+      "simulationStatus": "implemented",
+      "summary": "Choose the sample loop card.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "24"
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "parentId": "loop-card",
+      "label": "Loop selection",
+      "kind": "selection",
+      "order": 4,
+      "simulationStatus": "implemented",
+      "summary": "Choose the populated example loop.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 25,
+          "printedPage": "25"
+        }
+      ]
+    },
+    {
+      "id": "device",
+      "parentId": "loop",
+      "label": "Device selection",
+      "kind": "selection",
+      "order": 5,
+      "simulationStatus": "implemented",
+      "summary": "Choose an assigned fictional device.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 25,
+          "printedPage": "25"
+        }
+      ]
+    },
+    {
+      "id": "panel-summary",
+      "parentId": "system-view",
+      "label": "Panel Summary",
+      "kind": "status",
+      "order": 6,
+      "simulationStatus": "implemented",
+      "summary": "Read the example count of assigned devices on each loop.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 36,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "device-state",
+      "parentId": "system-view",
+      "label": "Device State",
+      "kind": "status",
+      "order": 7,
+      "simulationStatus": "implemented",
+      "summary": "Read example device state tiles, then inspect a point.",
+      "access": "Fictional practice",
+      "aliases": [
+        "current device status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 37,
+          "printedPage": "37"
+        }
+      ]
+    },
+    {
+      "id": "algo-data",
+      "parentId": "system-view",
+      "label": "Algo-Tec Data",
+      "kind": "reference",
+      "order": 8,
+      "simulationStatus": "reference-only",
+      "summary": "Detector-only algorithm data for the selected detector; the archived manual does not offer it for other device types. No algorithm values or controls are simulated by this map.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 35,
+          "printedPage": "35"
+        }
+      ]
+    },
+    {
+      "id": "input-groups",
+      "parentId": "system-view",
+      "label": "Input Groups",
+      "kind": "status",
+      "order": 9,
+      "simulationStatus": "implemented",
+      "summary": "Compare Active and All fictional input groups. The filter does not alter any group.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "38"
+        }
+      ]
+    },
+    {
+      "id": "output-groups",
+      "parentId": "system-view",
+      "label": "Output Groups",
+      "kind": "status",
+      "order": 10,
+      "simulationStatus": "implemented",
+      "summary": "Compare Active and All fictional local output groups. The filter cannot change any outputs.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 39,
+          "printedPage": "39"
+        }
+      ]
+    },
+    {
+      "id": "fault-summary",
+      "parentId": null,
+      "label": "Fault summary",
+      "kind": "status",
+      "order": 11,
+      "simulationStatus": "implemented",
+      "summary": "Read the sample auxiliary supply condition without acting on it. The archived screen lists active faults separately from historic events.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "parentId": null,
+      "label": "Settings",
+      "kind": "menu",
+      "order": 12,
+      "simulationStatus": "implemented",
+      "summary": "Open the fictional Settings area for the clock exercise and read-only configuration and firmware reports.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 47,
+          "printedPage": "47"
+        }
+      ]
+    },
+    {
+      "id": "software-versions",
+      "parentId": "settings",
+      "label": "Software Versions",
+      "kind": "menu",
+      "order": 13,
+      "simulationStatus": "implemented",
+      "summary": "Choose a fictional panel to read its card and firmware report.",
+      "access": "Fictional practice",
+      "aliases": [
+        "firmware version",
+        "card software"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 50,
+          "printedPage": "50"
+        }
+      ]
+    },
+    {
+      "id": "software-panel",
+      "parentId": "software-versions",
+      "label": "Panel Selection",
+      "kind": "selection",
+      "order": 14,
+      "simulationStatus": "implemented",
+      "summary": "Choose the fictional panel only.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "24"
+        }
+      ]
+    },
+    {
+      "id": "firmware-report",
+      "parentId": "software-panel",
+      "label": "Card firmware report",
+      "kind": "status",
+      "order": 15,
+      "simulationStatus": "implemented",
+      "summary": "Read fictional main and loop card firmware. No versions from real equipment.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 50,
+          "printedPage": "50"
+        }
+      ]
+    },
+    {
+      "id": "show-config",
+      "parentId": "settings",
+      "label": "Show Configuration",
+      "kind": "status",
+      "order": 16,
+      "simulationStatus": "implemented",
+      "summary": "View an illustrative fictional site-file summary. No site file is edited, exported or read from real equipment.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 49,
+          "printedPage": "49"
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "parentId": null,
+      "label": "History",
+      "kind": "menu",
+      "order": 17,
+      "simulationStatus": "implemented",
+      "summary": "Read the fictional event history.",
+      "access": "Fictional practice",
+      "aliases": [
+        "view event log",
+        "historic log"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 55,
+          "printedPage": "55"
+        }
+      ]
+    },
+    {
+      "id": "all-fires",
+      "parentId": "history",
+      "label": "View All Fires",
+      "kind": "status",
+      "order": 18,
+      "simulationStatus": "implemented",
+      "summary": "Show previously logged fictional fires only.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 55,
+          "printedPage": "55"
+        }
+      ]
+    },
+    {
+      "id": "all-non-fires",
+      "parentId": "history",
+      "label": "View All Non Fires",
+      "kind": "status",
+      "order": 19,
+      "simulationStatus": "implemented",
+      "summary": "Browse fictional non-fire events.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 56,
+          "printedPage": "56"
+        }
+      ]
+    },
+    {
+      "id": "by-type",
+      "parentId": "history",
+      "label": "View By Type",
+      "kind": "menu",
+      "order": 20,
+      "simulationStatus": "implemented",
+      "summary": "Choose one of the five supported fictional event categories. Date control is a FINDR adaptation.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 57,
+          "printedPage": "57"
+        }
+      ]
+    },
+    {
+      "id": "history-fires",
+      "parentId": "by-type",
+      "label": "Fires",
+      "kind": "status",
+      "order": 21,
+      "simulationStatus": "implemented",
+      "summary": "View the corresponding filtered sample history or an empty fixture list.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 57,
+          "printedPage": "57"
+        }
+      ]
+    },
+    {
+      "id": "history-non-fires",
+      "parentId": "by-type",
+      "label": "All non fire",
+      "kind": "status",
+      "order": 22,
+      "simulationStatus": "implemented",
+      "summary": "View the corresponding filtered sample history or an empty fixture list.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 57,
+          "printedPage": "57"
+        }
+      ]
+    },
+    {
+      "id": "history-faults",
+      "parentId": "by-type",
+      "label": "Faults",
+      "kind": "status",
+      "order": 23,
+      "simulationStatus": "implemented",
+      "summary": "View the corresponding filtered sample history or an empty fixture list.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 57,
+          "printedPage": "57"
+        }
+      ]
+    },
+    {
+      "id": "history-disablements",
+      "parentId": "by-type",
+      "label": "Disablements",
+      "kind": "status",
+      "order": 24,
+      "simulationStatus": "implemented",
+      "summary": "View the corresponding filtered sample history or an empty fixture list.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 57,
+          "printedPage": "57"
+        }
+      ]
+    },
+    {
+      "id": "history-tests",
+      "parentId": "by-type",
+      "label": "Tests",
+      "kind": "status",
+      "order": 25,
+      "simulationStatus": "implemented",
+      "summary": "View the corresponding filtered sample history or an empty fixture list.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 57,
+          "printedPage": "57"
+        }
+      ]
+    },
+    {
+      "id": "count",
+      "parentId": "history",
+      "label": "Historic Alarm Count",
+      "kind": "status",
+      "order": 26,
+      "simulationStatus": "implemented",
+      "summary": "Counts entries into the fire-alarm state since the count was last reset, not the number of historic log rows; the user cannot reset it through this report.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 58,
+          "printedPage": "58"
+        }
+      ]
+    },
+    {
+      "id": "normal-display",
+      "parentId": null,
+      "label": "System Normal",
+      "kind": "status",
+      "order": 27,
+      "simulationStatus": "reference-only",
+      "summary": "The normal touchscreen display is shown when no fire, fault, disablement or test is present. The power indicator can be lit while operating on battery.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "normal status screen",
+        "panel idle"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 21,
+          "printedPage": "21"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "front-indicators",
+      "parentId": null,
+      "label": "Indications and Controls",
+      "kind": "reference",
+      "order": 28,
+      "simulationStatus": "reference-only",
+      "summary": "Recognise the four general indicators and the dedicated status lights. The panel can display simultaneous conditions.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "fascia LEDs",
+        "front panel indicators"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 11,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "general-fire-indication",
+      "parentId": "front-indicators",
+      "label": "General Fire and zone indicators",
+      "kind": "status",
+      "order": 29,
+      "simulationStatus": "reference-only",
+      "summary": "General Fire marks a local or network fire indication. The red zonal lights identify covered zone numbers; the LCD gives the zone even when no corresponding indicator is fitted.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "red zone LED",
+        "fire light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 11,
+          "printedPage": "11"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 12,
+          "printedPage": "12"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": "29"
+        }
+      ]
+    },
+    {
+      "id": "general-fault-indication",
+      "parentId": "front-indicators",
+      "label": "General Fault",
+      "kind": "status",
+      "order": 30,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies a current fault together with a more specific indicator or display message. This is distinct from the event history.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "general trouble light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "system-fault-status",
+      "parentId": "general-fault-indication",
+      "label": "System Fault",
+      "kind": "status",
+      "order": 31,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies a fault detected in the panel’s software operation during its self-checks. This is a recognition entry only.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "software fault"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "alarm-fault-status",
+      "parentId": "general-fault-indication",
+      "label": "Alarm Fault",
+      "kind": "status",
+      "order": 32,
+      "simulationStatus": "reference-only",
+      "summary": "Indicates a fault affecting a loop alarm device or a sounder circuit.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "sounder circuit fault"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "power-fault-status",
+      "parentId": "general-fault-indication",
+      "label": "Power Fault",
+      "kind": "status",
+      "order": 33,
+      "simulationStatus": "reference-only",
+      "summary": "Indicates a problem with the panel power supply, local mains or internal standby supply.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "mains fail indicator",
+        "battery fault indicator"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "aux-supply-fault-status",
+      "parentId": "general-fault-indication",
+      "label": "Aux. Supply Fault",
+      "kind": "status",
+      "order": 34,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies the auxiliary supply indication, separate from the panel’s Power Fault indicator.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "auxiliary 24v fault"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "network-fault-status",
+      "parentId": "general-fault-indication",
+      "label": "Network Fault",
+      "kind": "status",
+      "order": 35,
+      "simulationStatus": "reference-only",
+      "summary": "Indicates a fault on the network joining panels.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "panel communications fault"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 14,
+          "printedPage": "14"
+        }
+      ]
+    },
+    {
+      "id": "fire-link-fault-status",
+      "parentId": "general-fault-indication",
+      "label": "Fire Link Fault",
+      "kind": "status",
+      "order": 36,
+      "simulationStatus": "reference-only",
+      "summary": "Indicates the monitored fire routing path has a fault; it does not identify a confirmed report at the receiving centre.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "fire routing fault"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 14,
+          "printedPage": "14"
+        }
+      ]
+    },
+    {
+      "id": "fire-protection-fault-status",
+      "parentId": "general-fault-indication",
+      "label": "Fire Protection Fault",
+      "kind": "status",
+      "order": 37,
+      "simulationStatus": "reference-only",
+      "summary": "Indicates a fault on the monitored path to fire protection equipment.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "fire protection path fault"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 14,
+          "printedPage": "14"
+        }
+      ]
+    },
+    {
+      "id": "general-disablement-indication",
+      "parentId": "front-indicators",
+      "label": "General Disablement",
+      "kind": "status",
+      "order": 38,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies that at least one disablement is present. A lit indication is a status report, not a control.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "amber disablement indicator"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 11,
+          "printedPage": "11"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 15,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "power-indication",
+      "parentId": "front-indicators",
+      "label": "Power",
+      "kind": "status",
+      "order": 39,
+      "simulationStatus": "reference-only",
+      "summary": "Illuminated while the panel is powered from mains or batteries; the light alone does not establish the active power source.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "power on light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "test-indication",
+      "parentId": "front-indicators",
+      "label": "Test",
+      "kind": "status",
+      "order": 40,
+      "simulationStatus": "reference-only",
+      "summary": "Illuminated when some or all of the panel is in test mode.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "test indicator"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "routing-operated-indication",
+      "parentId": "front-indicators",
+      "label": "Alarm Routing (Fire Link) Operated",
+      "kind": "status",
+      "order": 41,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies activation of the panel’s fire routing path, not proof of receipt without supported and configured confirmation.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "routing operated light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "protection-operated-indication",
+      "parentId": "front-indicators",
+      "label": "Fire Protection Operated",
+      "kind": "status",
+      "order": 42,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies activation of the protection equipment path; receipt is not inferred from the light alone.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "protection operated light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "outputs-delayed-indication",
+      "parentId": "front-indicators",
+      "label": "Outputs Delayed",
+      "kind": "status",
+      "order": 43,
+      "simulationStatus": "reference-only",
+      "summary": "Recognises the light associated with commissioned output delays. No timer or control changes are shown.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "output delay indicator"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "current-fault-list",
+      "parentId": "fault-summary",
+      "label": "Current fault list",
+      "kind": "status",
+      "order": 44,
+      "simulationStatus": "reference-only",
+      "summary": "The active fault summary can reveal individual current entries. These are not the previously recorded rows under History.",
+      "access": "Manual reference · Level 1 status",
+      "aliases": [
+        "live fault list",
+        "view current faults"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "27"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "28"
+        }
+      ]
+    },
+    {
+      "id": "disablement-summary",
+      "parentId": null,
+      "label": "Disablement summary",
+      "kind": "status",
+      "order": 45,
+      "simulationStatus": "reference-only",
+      "summary": "Shows a breakdown of current disablement entries using the same style as the fault summary. This does not select or alter protection.",
+      "access": "Manual reference · Level 1 status",
+      "aliases": [
+        "current disablements",
+        "active disablement report"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 10,
+          "printedPage": "10"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "test-summary",
+      "parentId": null,
+      "label": "Test summary",
+      "kind": "status",
+      "order": 46,
+      "simulationStatus": "reference-only",
+      "summary": "This is the current-tests status view, distinct from the test options menu and logged past tests. It does not start or stop a test.",
+      "access": "Manual reference · Level 1 status",
+      "aliases": [
+        "view current tests",
+        "active tests report"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 10,
+          "printedPage": "10"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "other-info-summary",
+      "parentId": null,
+      "label": "Other information summary",
+      "kind": "status",
+      "order": 47,
+      "simulationStatus": "reference-only",
+      "summary": "When the screen shows Other information, its summary presentation resembles the fault summary in this edition.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "other status information"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "fire-alarm-display",
+      "parentId": null,
+      "label": "Fire Alarm Display",
+      "kind": "status",
+      "order": 48,
+      "simulationStatus": "reference-only",
+      "summary": "The active fire screen supersedes normal or fault views and identifies the first and latest affected zones and the current total of affected zones.",
+      "access": "Manual reference · Level 1 status",
+      "aliases": [
+        "active fire display",
+        "first and latest fire"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": "29"
+        }
+      ]
+    },
+    {
+      "id": "first-latest-fire",
+      "parentId": "fire-alarm-display",
+      "label": "First / latest fire details",
+      "kind": "status",
+      "order": 49,
+      "simulationStatus": "reference-only",
+      "summary": "The first-fire and latest-fire entries have individual read-only details.",
+      "access": "Manual reference · Level 1 status",
+      "aliases": [
+        "first fire detail",
+        "latest fire detail"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 30,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "current-fire-list",
+      "parentId": "fire-alarm-display",
+      "label": "View all fires (current)",
+      "kind": "status",
+      "order": 50,
+      "simulationStatus": "reference-only",
+      "summary": "Lists fire events currently present, not older entries stored in History.",
+      "access": "Manual reference · Level 1 status",
+      "aliases": [
+        "current fires",
+        "active fire list"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 30,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "active-fire-record",
+      "parentId": "current-fire-list",
+      "label": "Current fire event details",
+      "kind": "status",
+      "order": 51,
+      "simulationStatus": "reference-only",
+      "summary": "Shows a selected current fire event. The archived display returns to the main fire screen after inactivity.",
+      "access": "Manual reference · Level 1 status",
+      "aliases": [
+        "active zone fire detail"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 30,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "service-info",
+      "parentId": null,
+      "label": "Service Info",
+      "kind": "status",
+      "order": 52,
+      "simulationStatus": "reference-only",
+      "summary": "The contact display identifies the servicing company configured for that installation. No real contact data is shown.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "service company information",
+        "service contact"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 26,
+          "printedPage": "26"
+        }
+      ]
+    },
+    {
+      "id": "user-menus-reference",
+      "parentId": null,
+      "label": "User main menu",
+      "kind": "menu",
+      "order": 53,
+      "simulationStatus": "reference-only",
+      "summary": "This archived menu groups System View, Settings, History and other authorised-user areas. The practice shortcuts remain separate and do not imitate signing in.",
+      "access": "Manual reference · Level 2 context",
+      "aliases": [
+        "authorised user menus",
+        "level 2 navigation"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 10,
+          "printedPage": "10"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 31,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "device-panel-selector",
+      "parentId": "device-detail",
+      "label": "Panel selection",
+      "kind": "selection",
+      "order": 54,
+      "simulationStatus": "reference-only",
+      "summary": "On networked installations the archived report starts by selecting the panel, before the loop card, loop and assigned device. The trainer’s existing example represents a fictional panel.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "choose panel for device detail"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "24"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 33,
+          "printedPage": "33"
+        }
+      ]
+    },
+    {
+      "id": "device-address-identity",
+      "parentId": "device-detail",
+      "label": "Serial number and assigned address",
+      "kind": "status",
+      "order": 55,
+      "simulationStatus": "reference-only",
+      "summary": "The archived Device Detail text distinguishes the device’s own serial number from the address associated with it on the panel.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "device identity",
+        "assigned address readout"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 33,
+          "printedPage": "33"
+        }
+      ]
+    },
+    {
+      "id": "panel-summary-selection",
+      "parentId": "panel-summary",
+      "label": "Loop device summary",
+      "kind": "status",
+      "order": 56,
+      "simulationStatus": "reference-only",
+      "summary": "The selected panel’s report summarises the loop devices. It is not a history filter.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "device counts per loop",
+        "panel device totals"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "24"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 36,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "device-state-tiles",
+      "parentId": "device-state",
+      "label": "Device state tiles and Help",
+      "kind": "status",
+      "order": 57,
+      "simulationStatus": "reference-only",
+      "summary": "After the panel, loop card and loop selection, the archived view shows up to twenty device tiles at once. Choosing a tile opens Device Detail. This edition does not claim device pre-alarm indication here.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "device state grid",
+        "device icon help"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 37,
+          "printedPage": "37"
+        }
+      ]
+    },
+    {
+      "id": "input-active-only",
+      "parentId": "input-groups",
+      "label": "View Active",
+      "kind": "selection",
+      "order": 58,
+      "simulationStatus": "implemented",
+      "summary": "Shows only active fictional input groups; availability or operation of actual groups is not implied.",
+      "access": "Fictional practice",
+      "aliases": [
+        "active inputs filter"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "38"
+        }
+      ]
+    },
+    {
+      "id": "input-all",
+      "parentId": "input-groups",
+      "label": "View All",
+      "kind": "selection",
+      "order": 59,
+      "simulationStatus": "implemented",
+      "summary": "Displays active and inactive fictional input groups together without changing them.",
+      "access": "Fictional practice",
+      "aliases": [
+        "all input groups filter"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "38"
+        }
+      ]
+    },
+    {
+      "id": "output-active-only",
+      "parentId": "output-groups",
+      "label": "View Active",
+      "kind": "selection",
+      "order": 60,
+      "simulationStatus": "implemented",
+      "summary": "Shows only active fictional local output groups, without changing output operation.",
+      "access": "Fictional practice",
+      "aliases": [
+        "active outputs filter"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 39,
+          "printedPage": "39"
+        }
+      ]
+    },
+    {
+      "id": "output-all",
+      "parentId": "output-groups",
+      "label": "View All",
+      "kind": "selection",
+      "order": 61,
+      "simulationStatus": "implemented",
+      "summary": "Displays active and inactive fictional local output groups together, without changing them.",
+      "access": "Fictional practice",
+      "aliases": [
+        "all output groups filter"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 39,
+          "printedPage": "39"
+        }
+      ]
+    },
+    {
+      "id": "clock-display-reference",
+      "parentId": "settings",
+      "label": "Set Time / Date",
+      "kind": "setting",
+      "order": 62,
+      "simulationStatus": "implemented",
+      "summary": "Edit the fictional clock with the field selector and minus/plus controls. Set saves the demo value for this session; Cancel and Exit leave it unchanged. Seconds, real clocks and history records are not edited.",
+      "access": "Fictional practice",
+      "aliases": [
+        "clock settings menu"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 47,
+          "printedPage": "47"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 48,
+          "printedPage": "48"
+        }
+      ]
+    },
+    {
+      "id": "test-menu-reference",
+      "parentId": null,
+      "label": "Test Menu (reference)",
+      "kind": "reference",
+      "order": 63,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies the documented menu and distinguishes it from the current Test summary. Test operations are not available in this map.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "test menu recognition"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 50,
+          "printedPage": "50"
+        }
+      ]
+    },
+    {
+      "id": "test-options-report",
+      "parentId": "test-menu-reference",
+      "label": "Test Options status",
+      "kind": "status",
+      "order": 64,
+      "simulationStatus": "reference-only",
+      "summary": "The archived view shows configured test-option states. Those are not instructions to change them, and the map does not operate a test.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "read test option states",
+        "show test options"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 53,
+          "printedPage": "53"
+        }
+      ]
+    },
+    {
+      "id": "history-today",
+      "parentId": "by-type",
+      "label": "Today",
+      "kind": "selection",
+      "order": 65,
+      "simulationStatus": "reference-only",
+      "summary": "The archived History filter begins with the current day’s events. This map records the exact label, not simulator parity.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "events from today",
+        "today event filter"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 57,
+          "printedPage": "57"
+        }
+      ]
+    },
+    {
+      "id": "history-date",
+      "parentId": "by-type",
+      "label": "Date",
+      "kind": "selection",
+      "order": 66,
+      "simulationStatus": "reference-only",
+      "summary": "Reports history from a selected date and time. This exact archived control is reference-only, distinct from the trainer’s adapted date control.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "events since date",
+        "date time event filter"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 57,
+          "printedPage": "57"
+        }
+      ]
+    },
+    {
+      "id": "history-recency",
+      "parentId": "by-type",
+      "label": "Most recent first",
+      "kind": "status",
+      "order": 67,
+      "simulationStatus": "reference-only",
+      "summary": "The archived report initially lists the newest events first.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "newest history entries",
+        "event log sort order"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 57,
+          "printedPage": "57"
+        }
+      ]
+    },
+    {
+      "id": "printer-menu",
+      "parentId": null,
+      "label": "Printer Menu (optional)",
+      "kind": "reference",
+      "order": 68,
+      "simulationStatus": "reference-only",
+      "summary": "Only present when a printer is configured. The map explains which reports exist but never prints or exports data.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "fitted printer options"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 59,
+          "printedPage": "59"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 60,
+          "printedPage": "60"
+        }
+      ]
+    },
+    {
+      "id": "printer-status-categories",
+      "parentId": "printer-menu",
+      "label": "Current-status report categories",
+      "kind": "reference",
+      "order": 69,
+      "simulationStatus": "reference-only",
+      "summary": "The optional menu covers current faults, current disablements and current test events as distinct report categories.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "current status reports printer"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 59,
+          "printedPage": "59"
+        }
+      ]
+    },
+    {
+      "id": "printer-recent-events",
+      "parentId": "printer-menu",
+      "label": "Recent history report",
+      "kind": "reference",
+      "order": 70,
+      "simulationStatus": "reference-only",
+      "summary": "The optional printer’s recent-events entry covers the last one hundred records stored by the panel.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "last 100 events report"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 60,
+          "printedPage": "60"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Existing reports plus fictional clock editing, site-file summary and group filters. New practice does not change live equipment or history records.",
+    "mappedAreas": [
+      "Current status and fascia indicators",
+      "Active fire and fault displays",
+      "System View and device/group readouts",
+      "Settings and version reports",
+      "Read-only test-option status",
+      "Historic logs and time filters",
+      "Optional printer menu recognition",
+      "Fictional Set Time / Date with Set and Cancel",
+      "Stateful Active / All group filters"
+    ],
+    "excludedAreas": [
+      "No credentials or login sequences. No controls for real alarms, routing, protection, resets, testing, disablement, device exchange, RVAV or printing."
+    ],
+    "confidence": "Protec manufacturer documentation (archived RDM0001/3_2) and unchanged simulated practice links. No physical panel or P5.7 parity verified.",
+    "hardwareVerified": false
+  },
+  "gaps": [
+    {
+      "id": "firmware-parity",
+      "title": "Installed firmware and commissioned options",
+      "question": "Which labels and optional screens match the exact firmware on the photographed 6500?",
+      "reason": "RDM0001/3_2 is a shared archived 6500/6600 manual and the current P5.7 layout has not been verified against it.",
+      "neededEvidence": "Exact installed-firmware manual or authorised read-only photographs of a bench unit.",
+      "affectedNodeIds": [
+        "software-versions",
+        "show-config",
+        "printer-menu",
+        "test-options-report"
+      ]
+    },
+    {
+      "id": "detector-data-coverage",
+      "title": "Algo-Tec detector data",
+      "question": "What detector-specific field names and units match this archived software?",
+      "reason": "Page 35 identifies a detector-only report, but the exact rendered readouts are not verified in the trainer.",
+      "neededEvidence": "Exact compatible bench screen or documented field definitions.",
+      "affectedNodeIds": [
+        "algo-data"
+      ]
+    }
+  ]
+}

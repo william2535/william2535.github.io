@@ -1,0 +1,2894 @@
+{
+  "schemaVersion": 1,
+  "packId": "findr-gent-vigilon-service",
+  "revision": 2,
+  "title": "FINDR Field Practice · Classic Gent Vigilon",
+  "sources": [
+    {
+      "id": "gent-map105",
+      "title": "Vigilon 4/6 loop and Compact · Generic Commissioning Instructions · 4188-856",
+      "revision": "Issue 7 · July 2015",
+      "publisher": "Gent by Honeywell",
+      "url": "https://docs.facpmanuals.com/manuals/Honeywell_Gent/vigilon_and_vigilon_compact-installation-2015.pdf#page=105",
+      "pdfPage": 105,
+      "printedPage": "105",
+      "section": "Appendix A-1 · EN54 (V4) Test/Eng menus",
+      "sha256": "a08baba300272577485f0dc29dfe0addb65815dca59036369256419d30366998"
+    },
+    {
+      "id": "gent-test81",
+      "title": "Vigilon 4/6 loop and Compact · Generic Commissioning Instructions · 4188-856",
+      "revision": "Issue 7 · July 2015",
+      "publisher": "Gent by Honeywell",
+      "url": "https://docs.facpmanuals.com/manuals/Honeywell_Gent/vigilon_and_vigilon_compact-installation-2015.pdf#page=81",
+      "pdfPage": 81,
+      "printedPage": "81",
+      "section": "Zone Test",
+      "sha256": "a08baba300272577485f0dc29dfe0addb65815dca59036369256419d30366998"
+    },
+    {
+      "id": "gent-ind9",
+      "title": "Vigilon 4/6 loop panel and Network node · Operating instructions · 4188-1025",
+      "revision": "July 2015 · printed issue 4_07-15",
+      "publisher": "Gent by Honeywell",
+      "url": "https://www.midlandfiresecurity.co.uk/wp-content/uploads/2019/05/gent-honeywell-vigilon-Vig-4-6-loops-Oper_2km-4188-1025.pdf#page=9",
+      "pdfPage": 9,
+      "printedPage": "9",
+      "section": "Indicators"
+    },
+    {
+      "id": "gent-history22",
+      "title": "Vigilon 4/6 loop panel and Network node · Operating instructions · 4188-1025",
+      "revision": "July 2015 · printed issue 4_07-15",
+      "publisher": "Gent by Honeywell",
+      "url": "https://www.midlandfiresecurity.co.uk/wp-content/uploads/2019/05/gent-honeywell-vigilon-Vig-4-6-loops-Oper_2km-4188-1025.pdf#page=22",
+      "pdfPage": 22,
+      "printedPage": "22",
+      "section": "How to view the historic events"
+    },
+    {
+      "id": "gent-active23",
+      "title": "Vigilon 4/6 loop panel and Network node · Operating instructions · 4188-1025",
+      "revision": "July 2015 · printed issue 4_07-15",
+      "publisher": "Gent by Honeywell",
+      "url": "https://www.midlandfiresecurity.co.uk/wp-content/uploads/2019/05/gent-honeywell-vigilon-Vig-4-6-loops-Oper_2km-4188-1025.pdf#page=23",
+      "pdfPage": 23,
+      "printedPage": "23",
+      "section": "How to view active events"
+    },
+    {
+      "id": "gent-device29",
+      "title": "Vigilon 4/6 loop panel and Network node · Operating instructions · 4188-1025",
+      "revision": "July 2015 · printed issue 4_07-15",
+      "publisher": "Gent by Honeywell",
+      "url": "https://www.midlandfiresecurity.co.uk/wp-content/uploads/2019/05/gent-honeywell-vigilon-Vig-4-6-loops-Oper_2km-4188-1025.pdf#page=29",
+      "pdfPage": 29,
+      "printedPage": "29",
+      "section": "How to view a device label"
+    },
+    {
+      "id": "gent-install21",
+      "title": "Vigilon VIG1-24 and VIG1-72 installation instructions · 4188-1024",
+      "revision": "Printed issue 4_07-15",
+      "publisher": "Gent by Honeywell",
+      "url": "https://docs.facpmanuals.com/manuals/Honeywell_Gent/vig1-24_and_vig1-72-installation-2015.pdf#page=21",
+      "pdfPage": 21,
+      "printedPage": "21",
+      "section": "Mounting & cable entry points",
+      "sha256": "c64000863faf305f1949a96cc0356576a7bb7229a117424cc1a72bcfe9f439d6"
+    }
+  ],
+  "courses": [
+    {
+      "id": "field-gent-vigilon-service",
+      "version": 1,
+      "manufacturer": "Gent by Honeywell",
+      "model": "Vigilon VIG1-24 / VIG1-72 · classic EN54 V4",
+      "title": "Gent Vigilon: Walk test, logs and device labels",
+      "trainerId": "gent-vigilon-service",
+      "scope": "Classic Gent Vigilon EN 4/6-loop panel, EN54 V4-style Test/Eng menus in the July 2015 manuals. A two-loop fictional site is fitted. This is not the BS commissioning-mode procedure, Vigilon Plus, Nano or SenTRI ONE.",
+      "adaptation": "The exact FINDR classic Vigilon face and engine are used inside this course. The role shortcut enters a fictional engineer session without displaying a credential. Demo sensor and cycle buttons are explicitly simulated inputs, not physical panel buttons. Test-cycle timing advances only when you choose the demo-cycle control; no live equipment, output wiring or external system is connected.",
+      "durationMinutes": 35,
+      "sourceIds": [
+        "gent-map105",
+        "gent-test81",
+        "gent-ind9",
+        "gent-history22",
+        "gent-active23",
+        "gent-device29",
+        "gent-install21"
+      ],
+      "lessons": [
+        {
+          "id": "start",
+          "title": "1 · Open engineer practice and start test",
+          "phase": "intro",
+          "summary": "Work on the panel’s F-keys, then answer five questions about the test state and this model.",
+          "tasks": [
+            {
+              "id": "field-gent-vigilon-service-engage",
+              "skill": "field-gent-vigilon-service:start",
+              "kind": "practical",
+              "required": true,
+              "sourceIds": [
+                "gent-map105"
+              ],
+              "prompt": "Open the fictional engineer session from Test/Eng.",
+              "explanation": "The FINDR role opens engineering practice, not a real system.",
+              "wrongFeedback": "That is not the requested outcome yet. Check the display and the practice task.",
+              "hint": "Use Menu On/Off and choose Test/Eng.",
+              "guide": [
+                "Use Menu On/Off and choose Test/Eng.",
+                "Select UserCode.",
+                "Choose Use FINDR practice engineer role; don’t enter real credentials."
+              ],
+              "simulator": {
+                "id": "gent-vigilon-service",
+                "setupActions": [],
+                "goal": {
+                  "all": [
+                    {
+                      "path": "engineer",
+                      "eq": true
+                    }
+                  ]
+                }
+              },
+              "briefing": "Use the controls on this panel. The result is checked from its actual fictional state; Continue stays in your control."
+            },
+            {
+              "id": "field-gent-vigilon-service-role-q",
+              "skill": "field-gent-vigilon-service:start",
+              "kind": "question",
+              "required": true,
+              "sourceIds": [
+                "gent-map105"
+              ],
+              "prompt": "What is the practice role actually authorising?",
+              "explanation": "The course cannot connect to a Gent panel and does not teach a live credential.",
+              "wrongFeedback": "Compare the exact field or state you read with the meaning of that answer.",
+              "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+              "guide": [
+                "The course cannot connect to a Gent panel and does not teach a live credential."
+              ],
+              "contextTaskId": "field-gent-vigilon-service-engage",
+              "contextLines": [
+                "Test/Eng: fictional practice role"
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Access to a real site"
+                },
+                {
+                  "id": "b",
+                  "text": "A manufacturer default password"
+                },
+                {
+                  "id": "c",
+                  "text": "Fictional engineering practice only"
+                }
+              ],
+              "correctOptionId": "c",
+              "answerFeedback": {
+                "a": "This role cannot reach a real site. It only changes the isolated training panel’s access state.",
+                "b": "No default password is being taught. The labelled shortcut grants a fictional training role."
+              }
+            },
+            {
+              "id": "field-gent-vigilon-service-on",
+              "skill": "field-gent-vigilon-service:start",
+              "kind": "practical",
+              "required": true,
+              "sourceIds": [
+                "gent-map105",
+                "gent-test81",
+                "gent-ind9"
+              ],
+              "prompt": "Start Zone 1 walk test and check that the simulated zone is in test.",
+              "explanation": "The selection takes effect only after you accept the intended zone. The Test indicator concerns test mode, not an alarm or disablement.",
+              "wrongFeedback": "That is not the requested outcome yet. Check the display and the practice task.",
+              "hint": "Use Menu On/Off and choose Test/Eng.",
+              "guide": [
+                "Use Menu On/Off and choose Test/Eng.",
+                "Select UserCode.",
+                "Choose Use FINDR practice engineer role; don’t enter real credentials.",
+                "Page <etc> to the first Test option.",
+                "In the Test submenu choose Test again.",
+                "Choose On, type 1 on the panel and use the displayed F2 Enter."
+              ],
+              "simulator": {
+                "id": "gent-vigilon-service",
+                "setupActions": [],
+                "goal": {
+                  "all": [
+                    {
+                      "path": "phase",
+                      "eq": 1
+                    },
+                    {
+                      "path": "inTest",
+                      "eq": true
+                    }
+                  ]
+                },
+                "continueFromTaskId": "field-gent-vigilon-service-engage"
+              },
+              "briefing": "Stay in the engineer session you just opened. Select Zone 1 and confirm it is actually in test."
+            },
+            {
+              "id": "field-gent-vigilon-service-zone-q",
+              "skill": "field-gent-vigilon-service:start",
+              "kind": "question",
+              "required": true,
+              "sourceIds": [
+                "gent-test81"
+              ],
+              "prompt": "What is the target of this test selection?",
+              "explanation": "This exercise selects one zone on the local fictional panel.",
+              "wrongFeedback": "Compare the exact field or state you read with the meaning of that answer.",
+              "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+              "guide": [
+                "This exercise selects one zone on the local fictional panel."
+              ],
+              "contextTaskId": "field-gent-vigilon-service-on",
+              "contextLines": [
+                "Zone 1: test active"
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "The complete panel network"
+                },
+                {
+                  "id": "b",
+                  "text": "The selected zone"
+                },
+                {
+                  "id": "c",
+                  "text": "Every zone on the loop"
+                }
+              ],
+              "correctOptionId": "b",
+              "answerFeedback": {
+                "a": "The entered zone number is local to this fictional panel; it is not a network-wide selection.",
+                "c": "A loop can contain several zones. The Zone entry selects one zone, not every device on a loop."
+              }
+            },
+            {
+              "id": "field-gent-vigilon-service-lamp-q",
+              "skill": "field-gent-vigilon-service:start",
+              "kind": "question",
+              "required": true,
+              "sourceIds": [
+                "gent-ind9"
+              ],
+              "prompt": "What can the Test indicator tell you here?",
+              "explanation": "The indicator shows a test state; it does not record a pass or represent disablement.",
+              "wrongFeedback": "Compare the exact field or state you read with the meaning of that answer.",
+              "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+              "guide": [
+                "The indicator shows a test state; it does not record a pass or represent disablement."
+              ],
+              "contextTaskId": "field-gent-vigilon-service-on",
+              "contextLines": [
+                "Zone 1: test active"
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "All zones are disabled"
+                },
+                {
+                  "id": "b",
+                  "text": "A zone is in test mode"
+                },
+                {
+                  "id": "c",
+                  "text": "The detector has physically passed"
+                }
+              ],
+              "correctOptionId": "b",
+              "answerFeedback": {
+                "a": "Test and disablement are different states. The Test indicator does not mean all zones are disabled.",
+                "c": "The indicator confirms a mode, not a detector result. You still need to observe and interpret the response."
+              }
+            },
+            {
+              "id": "field-gent-vigilon-service-confirm-q",
+              "skill": "field-gent-vigilon-service:start",
+              "kind": "question",
+              "required": true,
+              "sourceIds": [
+                "gent-map105"
+              ],
+              "prompt": "Which soft key commits the displayed zone entry?",
+              "explanation": "The appendix labels F2 Enter on the zone-number row. Navigation alone does not commit the selection.",
+              "wrongFeedback": "Compare the exact field or state you read with the meaning of that answer.",
+              "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+              "guide": [
+                "The appendix labels F2 Enter on the zone-number row. Navigation alone does not commit the selection."
+              ],
+              "contextTaskId": "field-gent-vigilon-service-on",
+              "contextLines": [
+                "Zone 1: test active"
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "F4 when labelled Quit"
+                },
+                {
+                  "id": "b",
+                  "text": "F2 when labelled Enter"
+                },
+                {
+                  "id": "c",
+                  "text": "F3 when labelled Cancel"
+                }
+              ],
+              "correctOptionId": "b",
+              "answerFeedback": {
+                "a": "Quit leaves the entry. It does not apply the displayed zone number.",
+                "c": "Cancel clears this trainer’s draft. Enter is the labelled commit action."
+              }
+            },
+            {
+              "id": "field-gent-vigilon-service-mount-q",
+              "skill": "field-gent-vigilon-service:start",
+              "kind": "question",
+              "required": true,
+              "sourceIds": [
+                "gent-install21"
+              ],
+              "prompt": "Does this panel guide permit flush mounting with a battery box fitted close beneath it?",
+              "explanation": "The mounting page excludes flush mounting where the battery box is fitted close below the panel. It is a model-specific installation detail.",
+              "wrongFeedback": "Compare the exact field or state you read with the meaning of that answer.",
+              "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+              "guide": [
+                "The mounting page excludes flush mounting where the battery box is fitted close below the panel. It is a model-specific installation detail."
+              ],
+              "contextTaskId": "field-gent-vigilon-service-on",
+              "contextLines": [
+                "Zone 1: test active"
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Yes; the battery box makes flush mounting mandatory"
+                },
+                {
+                  "id": "b",
+                  "text": "Yes; the guide gives no exception"
+                },
+                {
+                  "id": "c",
+                  "text": "No; check the mounting exception"
+                }
+              ],
+              "correctOptionId": "c",
+              "answerFeedback": {
+                "a": "The manufacturer gives the opposite exception: do not flush mount when the battery box is close fitted beneath.",
+                "b": "The exception is explicit on the applicable panel’s mounting page; it cannot be ignored because the usual mounting options include flush."
+              }
+            }
+          ],
+          "briefing": "You are at the fictional training centre. Open Test/Eng, identify the engineer role, then select Zone 1. Read the zone entry before committing it."
+        },
+        {
+          "id": "close",
+          "title": "2 · Observe, restore and finish",
+          "phase": "guided",
+          "summary": "Run the fictional sensor response and finish the same zone before the next five-question round.",
+          "tasks": [
+            {
+              "id": "field-gent-vigilon-service-trip",
+              "skill": "field-gent-vigilon-service:closeout",
+              "kind": "practical",
+              "required": true,
+              "sourceIds": [
+                "gent-test81",
+                "gent-map105"
+              ],
+              "prompt": "Start Zone 1 test and use the fictional reception sensor to observe a test response.",
+              "explanation": "The demo response is only for the test zone. No hardware or sounder circuit is connected.",
+              "wrongFeedback": "That is not the requested outcome yet. Check the display and the practice task.",
+              "hint": "Use Menu On/Off and choose Test/Eng.",
+              "guide": [
+                "Use Menu On/Off and choose Test/Eng.",
+                "Select UserCode.",
+                "Choose Use FINDR practice engineer role; don’t enter real credentials.",
+                "Page <etc> to the first Test option.",
+                "In the Test submenu choose Test again.",
+                "Choose On, type 1 on the panel and use the displayed F2 Enter.",
+                "Trigger the fictional reception sensor using the FINDR practice control."
+              ],
+              "simulator": {
+                "id": "gent-vigilon-service",
+                "setupActions": [],
+                "goal": {
+                  "all": [
+                    {
+                      "path": "phase",
+                      "eq": 2
+                    },
+                    {
+                      "path": "sounders",
+                      "eq": true
+                    }
+                  ]
+                }
+              },
+              "briefing": "Use the controls on this panel. The result is checked from its actual fictional state; Continue stays in your control."
+            },
+            {
+              "id": "field-gent-vigilon-service-pulse-q",
+              "skill": "field-gent-vigilon-service:closeout",
+              "kind": "question",
+              "required": true,
+              "sourceIds": [
+                "gent-test81"
+              ],
+              "prompt": "What did the exercise trigger?",
+              "explanation": "The selected reception sensor is an offline test stimulus, not a live output command.",
+              "wrongFeedback": "Compare the exact field or state you read with the meaning of that answer.",
+              "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+              "guide": [
+                "The selected reception sensor is an offline test stimulus, not a live output command."
+              ],
+              "contextTaskId": "field-gent-vigilon-service-trip",
+              "contextLines": [
+                "Zone 1: fictional reception input in test"
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "A fictional input in Zone 1"
+                },
+                {
+                  "id": "b",
+                  "text": "All field sounder circuits"
+                },
+                {
+                  "id": "c",
+                  "text": "A remote network node"
+                }
+              ],
+              "correctOptionId": "a",
+              "answerFeedback": {
+                "b": "The demo button changes one fictional sensor input. It is not a command to operate all sounder circuits.",
+                "c": "The fictional reception sensor belongs to the local panel; this exercise does not operate a remote node."
+              }
+            },
+            {
+              "id": "field-gent-vigilon-service-brief-q",
+              "skill": "field-gent-vigilon-service:closeout",
+              "kind": "question",
+              "required": true,
+              "sourceIds": [
+                "gent-test81"
+              ],
+              "prompt": "During the documented zone test, is the test response expected to latch like a normal fire indefinitely?",
+              "explanation": "The Gent manual describes a short test response followed by automatic silencing and reset. This is not a claim about every output or site setup.",
+              "wrongFeedback": "Compare the exact field or state you read with the meaning of that answer.",
+              "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+              "guide": [
+                "The Gent manual describes a short test response followed by automatic silencing and reset. This is not a claim about every output or site setup."
+              ],
+              "contextTaskId": "field-gent-vigilon-service-trip",
+              "contextLines": [
+                "Zone 1: fictional reception input in test"
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "No; the test produces a brief response and resets"
+                },
+                {
+                  "id": "b",
+                  "text": "Yes; it is identical to a normal fire"
+                },
+                {
+                  "id": "c",
+                  "text": "No; the panel does not respond at all"
+                }
+              ],
+              "correctOptionId": "a",
+              "answerFeedback": {
+                "b": "The manual distinguishes EN zone test from a normal fire: the test response sounds briefly and then automatically silences and resets.",
+                "c": "A response is expected. A silent screen by itself would not establish that the detector was tested."
+              }
+            },
+            {
+              "id": "field-gent-vigilon-service-off",
+              "skill": "field-gent-vigilon-service:closeout",
+              "kind": "practical",
+              "required": true,
+              "sourceIds": [
+                "gent-test81",
+                "gent-map105",
+                "gent-ind9"
+              ],
+              "prompt": "Restore the fictional reception input, switch Zone 1 out of test, and verify its normal state.",
+              "explanation": "Restoring the sensor isn’t the same as switching Zone 1 Off. This exercise checks that both happened.",
+              "wrongFeedback": "That is not the requested outcome yet. Check the display and the practice task.",
+              "hint": "Use Menu On/Off and choose Test/Eng.",
+              "guide": [
+                "Use Menu On/Off and choose Test/Eng.",
+                "Select UserCode.",
+                "Choose Use FINDR practice engineer role; don’t enter real credentials.",
+                "Page <etc> to the first Test option.",
+                "In the Test submenu choose Test again.",
+                "Choose On, type 1 on the panel and use the displayed F2 Enter.",
+                "Trigger the fictional reception sensor using the FINDR practice control.",
+                "Use Complete demo cycle and restore sensor.",
+                "Return to Test/Eng if the current menu closed and reselect the practice role if needed.",
+                "Follow both Test options, choose Off, type 1 and use the displayed F2 Enter."
+              ],
+              "simulator": {
+                "id": "gent-vigilon-service",
+                "setupActions": [],
+                "goal": {
+                  "all": [
+                    {
+                      "path": "phase",
+                      "eq": 4
+                    },
+                    {
+                      "path": "inTest",
+                      "eq": false
+                    },
+                    {
+                      "path": "input",
+                      "eq": "normal"
+                    }
+                  ]
+                },
+                "continueFromTaskId": "field-gent-vigilon-service-trip"
+              },
+              "followUpId": "field-gent-vigilon-service-off-retry",
+              "briefing": "Continue with the test response you just observed. The input and its zone-test selection must both be restored."
+            },
+            {
+              "id": "field-gent-vigilon-service-restore-q",
+              "skill": "field-gent-vigilon-service:closeout",
+              "kind": "question",
+              "required": true,
+              "sourceIds": [
+                "gent-test81",
+                "gent-map105"
+              ],
+              "prompt": "Has restoring the demo input alone ended the zone test?",
+              "explanation": "A normal input does not remove the test selection. This trainer requires confirmation that the same zone is no longer in test.",
+              "wrongFeedback": "Compare the exact field or state you read with the meaning of that answer.",
+              "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+              "guide": [
+                "A normal input does not remove the test selection. This trainer requires confirmation that the same zone is no longer in test."
+              ],
+              "contextTaskId": "field-gent-vigilon-service-off",
+              "contextLines": [
+                "Zone 1: test off; fictional input normal"
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "No; confirm the test state has been cleared"
+                },
+                {
+                  "id": "b",
+                  "text": "Yes; any normal detector ends the test"
+                },
+                {
+                  "id": "c",
+                  "text": "Yes; the menu disappears"
+                }
+              ],
+              "correctOptionId": "a",
+              "answerFeedback": {
+                "b": "A normal input and an active zone-test selection can coexist. Check and end the selection separately.",
+                "c": "Closing a menu changes navigation, not the zone-test selection."
+              }
+            },
+            {
+              "id": "field-gent-vigilon-service-leave-q",
+              "skill": "field-gent-vigilon-service:closeout",
+              "kind": "question",
+              "required": true,
+              "sourceIds": [
+                "gent-ind9",
+                "gent-map105"
+              ],
+              "prompt": "Is closing the panel menu an adequate finish check?",
+              "explanation": "Leaving a screen does not prove the test state was cleared. The exercise checks the actual state.",
+              "wrongFeedback": "Compare the exact field or state you read with the meaning of that answer.",
+              "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+              "guide": [
+                "Leaving a screen does not prove the test state was cleared. The exercise checks the actual state."
+              ],
+              "contextTaskId": "field-gent-vigilon-service-off",
+              "contextLines": [
+                "Zone 1: test off; fictional input normal"
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Yes; the Test lamp stops meaning anything"
+                },
+                {
+                  "id": "b",
+                  "text": "No; verify test is off"
+                },
+                {
+                  "id": "c",
+                  "text": "Yes; menus control detector power"
+                }
+              ],
+              "correctOptionId": "b",
+              "followUpId": "field-gent-vigilon-service-closeout-retry-q",
+              "answerFeedback": {
+                "a": "The Test indicator still reports the test state after leaving the menu. Read that state before finishing.",
+                "c": "The menu is an interface, not a detector-power switch. Closing it is not restoration."
+              }
+            },
+            {
+              "id": "field-gent-vigilon-service-cancel-q",
+              "skill": "field-gent-vigilon-service:closeout",
+              "kind": "question",
+              "required": true,
+              "sourceIds": [
+                "gent-map105"
+              ],
+              "prompt": "What does F3 Cancel do on the zone entry row in this trainer?",
+              "explanation": "FINDR clears the draft as an editing convention. Cancel is not the same as accepting an Off selection.",
+              "wrongFeedback": "Compare the exact field or state you read with the meaning of that answer.",
+              "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+              "guide": [
+                "FINDR clears the draft as an editing convention. Cancel is not the same as accepting an Off selection."
+              ],
+              "contextTaskId": "field-gent-vigilon-service-off",
+              "contextLines": [
+                "Zone 1: test off; fictional input normal"
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Completes the live test"
+                },
+                {
+                  "id": "b",
+                  "text": "Disables the selected zone"
+                },
+                {
+                  "id": "c",
+                  "text": "Clears an uncommitted draft"
+                }
+              ],
+              "correctOptionId": "c",
+              "answerFeedback": {
+                "a": "Cancel edits an uncommitted entry in this trainer; it does not finish the test.",
+                "b": "Clearing a draft does not disable any zone. The accepted On or Off action and the draft are separate."
+              }
+            }
+          ],
+          "briefing": "A detector returning to normal is only half the job. Observe the test response, restore the fictional input, then deliberately take that same zone out of test."
+        },
+        {
+          "id": "diagnostics",
+          "title": "3 · Logs and device identity",
+          "phase": "practice",
+          "summary": "Compare Historic with Active, identify one point by loop and address, then do another five-question round.",
+          "tasks": [
+            {
+              "id": "field-gent-vigilon-service-historic",
+              "skill": "field-gent-vigilon-service:logs",
+              "kind": "practical",
+              "required": true,
+              "sourceIds": [
+                "gent-history22"
+              ],
+              "prompt": "Find the 09:00 Lost Device record for GROUND FLOOR OFFICE SENSOR in Historic.",
+              "explanation": "Event 1 is newest. The fact that it is in Historic does not establish that the condition is still present.",
+              "wrongFeedback": "Read the point label and time as well as the event number. The earlier reception restoration is a different point.",
+              "hint": "Open Menu On/Off and choose Info.",
+              "guide": [
+                "Open Menu On/Off and choose Info.",
+                "Choose Historic.",
+                "Confirm event 1 with the displayed Enter key."
+              ],
+              "simulator": {
+                "id": "gent-vigilon-service",
+                "setupActions": [],
+                "goal": {
+                  "all": [
+                    {
+                      "path": "viewMode",
+                      "eq": "history"
+                    },
+                    {
+                      "path": "viewIndex",
+                      "eq": 0
+                    },
+                    {
+                      "path": "panel.history.0.device",
+                      "eq": "L1D3"
+                    },
+                    {
+                      "path": "panel.history.0.at",
+                      "eq": "29/10/2026 09:00"
+                    }
+                  ]
+                },
+                "scenarioId": "fault"
+              },
+              "briefing": "Use the controls on this panel. The result is checked from its actual fictional state; Continue stays in your control."
+            },
+            {
+              "id": "field-gent-vigilon-service-newest-q",
+              "skill": "field-gent-vigilon-service:logs",
+              "kind": "question",
+              "required": true,
+              "sourceIds": [
+                "gent-history22"
+              ],
+              "prompt": "Which event number is newest in Historic?",
+              "explanation": "The historic list starts with the most recent event at number 1.",
+              "wrongFeedback": "Compare the exact field or state you read with the meaning of that answer.",
+              "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+              "guide": [
+                "The historic list starts with the most recent event at number 1."
+              ],
+              "contextTaskId": "field-gent-vigilon-service-historic",
+              "contextLines": [
+                "Historic 1",
+                "Newest entry on the fictional panel"
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "255"
+                },
+                {
+                  "id": "b",
+                  "text": "0"
+                },
+                {
+                  "id": "c",
+                  "text": "1"
+                }
+              ],
+              "correctOptionId": "c",
+              "answerFeedback": {
+                "a": "255 is the documented history capacity, not the newest record number.",
+                "b": "The documented event numbering starts at 1, not 0."
+              }
+            },
+            {
+              "id": "field-gent-vigilon-service-historic-q",
+              "skill": "field-gent-vigilon-service:logs",
+              "kind": "question",
+              "required": true,
+              "sourceIds": [
+                "gent-history22",
+                "gent-active23"
+              ],
+              "prompt": "Does an item in Historic prove the condition is still active?",
+              "explanation": "Historic records past events. The Active list is the better check for whether a condition remains present.",
+              "wrongFeedback": "Compare the exact field or state you read with the meaning of that answer.",
+              "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+              "guide": [
+                "Historic records past events. The Active list is the better check for whether a condition remains present."
+              ],
+              "contextTaskId": "field-gent-vigilon-service-historic",
+              "contextLines": [
+                "Historic 1",
+                "Newest entry on the fictional panel"
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Yes; historic events cannot be restored"
+                },
+                {
+                  "id": "b",
+                  "text": "Yes, if it is the newest row"
+                },
+                {
+                  "id": "c",
+                  "text": "No; check Active for the current condition"
+                }
+              ],
+              "correctOptionId": "c",
+              "answerFeedback": {
+                "a": "Historic retains past events, including restorations. Being recorded does not make an event current.",
+                "b": "Even the newest record is evidence of an event at a time. Use Active to assess whether the condition remains."
+              }
+            },
+            {
+              "id": "field-gent-vigilon-service-active",
+              "skill": "field-gent-vigilon-service:logs",
+              "kind": "practical",
+              "required": true,
+              "sourceIds": [
+                "gent-active23"
+              ],
+              "prompt": "View the first current event on the fictional panel.",
+              "explanation": "Active lists conditions that are still present, unlike Historic.",
+              "wrongFeedback": "That is not the requested outcome yet. Check the display and the practice task.",
+              "hint": "Open Menu On/Off and choose Info.",
+              "guide": [
+                "Open Menu On/Off and choose Info.",
+                "Choose Active.",
+                "Use the displayed Enter key to view the current entries."
+              ],
+              "simulator": {
+                "id": "gent-vigilon-service",
+                "setupActions": [],
+                "goal": {
+                  "all": [
+                    {
+                      "path": "viewMode",
+                      "eq": "active"
+                    },
+                    {
+                      "path": "viewIndex",
+                      "eq": 0
+                    }
+                  ]
+                },
+                "scenarioId": "fault"
+              },
+              "briefing": "Use the controls on this panel. The result is checked from its actual fictional state; Continue stays in your control."
+            },
+            {
+              "id": "field-gent-vigilon-service-active-q",
+              "skill": "field-gent-vigilon-service:logs",
+              "kind": "question",
+              "required": true,
+              "sourceIds": [
+                "gent-active23"
+              ],
+              "prompt": "What makes the Active list different?",
+              "explanation": "The operating guide defines an active event as one not yet cleared.",
+              "wrongFeedback": "Compare the exact field or state you read with the meaning of that answer.",
+              "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+              "guide": [
+                "The operating guide defines an active event as one not yet cleared."
+              ],
+              "contextTaskId": "field-gent-vigilon-service-active",
+              "contextLines": [
+                "Active",
+                "Current events on the fictional panel"
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "It is always sorted by date of installation"
+                },
+                {
+                  "id": "b",
+                  "text": "It shows conditions that are still present"
+                },
+                {
+                  "id": "c",
+                  "text": "It holds only installers’ notes"
+                }
+              ],
+              "correctOptionId": "b",
+              "answerFeedback": {
+                "a": "Installation date does not define Active. It is the condition’s current uncleared state that matters.",
+                "c": "Active is a panel event list, not a notes file."
+              }
+            },
+            {
+              "id": "field-gent-vigilon-service-restored-record",
+              "skill": "field-gent-vigilon-service:logs",
+              "kind": "practical",
+              "required": true,
+              "sourceIds": [
+                "gent-history22"
+              ],
+              "prompt": "Find the earlier 08:50 restoration for RECEPTION OPTICAL SENSOR.",
+              "explanation": "Historic Event 3 is an earlier restoration for Loop 1 Device 1. It is not evidence that the 09:00 Lost Device condition at Loop 1 Device 3 is cleared.",
+              "wrongFeedback": "Read the point label and time as well as the event number. The earlier reception restoration is a different point.",
+              "hint": "Event 1 is newest. Look further back and compare both the label and time.",
+              "guide": [
+                "Open Menu On/Off → Info → Historic.",
+                "Select Event 3 and Enter.",
+                "Read Practice device restored, RECEPTION OPTICAL SENSOR and its 08:50 timestamp. Compare it with the newer ground-floor-office record."
+              ],
+              "simulator": {
+                "id": "gent-vigilon-service",
+                "setupActions": [],
+                "goal": {
+                  "all": [
+                    {
+                      "path": "viewMode",
+                      "eq": "history"
+                    },
+                    {
+                      "path": "viewIndex",
+                      "eq": 2
+                    },
+                    {
+                      "path": "panel.history.2.type",
+                      "eq": "restore"
+                    },
+                    {
+                      "path": "panel.history.2.device",
+                      "eq": "L1D1"
+                    }
+                  ]
+                },
+                "scenarioId": "fault"
+              },
+              "briefing": "Use the controls on this panel. The result is checked from its actual fictional state; Continue stays in your control."
+            },
+            {
+              "id": "field-gent-vigilon-service-restored-record-q",
+              "kind": "question",
+              "skill": "field-gent-vigilon-service:logs",
+              "required": true,
+              "sourceIds": [
+                "gent-history22",
+                "gent-active23"
+              ],
+              "prompt": "Does the 08:50 reception restoration clear the 09:00 Lost Device event for the office sensor?",
+              "explanation": "No. They are different points and different times: reception is L1D1, office is L1D3. Read the current Active list for the office condition.",
+              "wrongFeedback": "Compare point identity and time; the word restored alone is not enough.",
+              "hint": "The labels identify different sensors.",
+              "guide": [
+                "Match the loop/address or configured label and timestamp before associating a restoration with a fault. Use Active for what remains now."
+              ],
+              "contextTaskId": "field-gent-vigilon-service-restored-record",
+              "contextLines": [
+                "Historic 3/4",
+                "Practice device restored",
+                "RECEPTION OPTICAL SENSOR",
+                "2026-10-29T08:50:00Z"
+              ],
+              "options": [
+                {
+                  "id": "different",
+                  "text": "No. It is an earlier record for a different sensor; check the office condition in Active."
+                },
+                {
+                  "id": "word",
+                  "text": "Yes. Any restoration clears all older and newer faults."
+                },
+                {
+                  "id": "same-zone",
+                  "text": "Yes. Sharing Loop 1 makes the two records the same point."
+                }
+              ],
+              "correctOptionId": "different",
+              "answerFeedback": {
+                "word": "Restoration applies to its recorded condition or point. The word does not cancel unrelated events.",
+                "same-zone": "Several addresses share a loop. L1D1 and L1D3 are distinct points even on the same loop."
+              }
+            },
+            {
+              "id": "field-gent-vigilon-service-device",
+              "skill": "field-gent-vigilon-service:identify",
+              "kind": "practical",
+              "required": true,
+              "sourceIds": [
+                "gent-device29"
+              ],
+              "prompt": "Look up the label for Device 1 on Loop 2, not Device 1 on Loop 1.",
+              "explanation": "The same device address on different loops can refer to different installed points.",
+              "wrongFeedback": "That is not the requested outcome yet. Check the display and the practice task.",
+              "hint": "Open Info, then page <etc> and choose Label.",
+              "guide": [
+                "Open Info, then page <etc> and choose Label.",
+                "Choose Device and enter 1.",
+                "Select Loop, enter 2, then choose Enter."
+              ],
+              "simulator": {
+                "id": "gent-vigilon-service",
+                "setupActions": [],
+                "goal": {
+                  "all": [
+                    {
+                      "path": "displayHeading",
+                      "eq": "Device label"
+                    },
+                    {
+                      "path": "panel.display.lines.1",
+                      "eq": "Loop 2 Device 1"
+                    }
+                  ]
+                },
+                "scenarioId": "fault"
+              },
+              "briefing": "Use the controls on this panel. The result is checked from its actual fictional state; Continue stays in your control."
+            },
+            {
+              "id": "field-gent-vigilon-service-loop-q",
+              "skill": "field-gent-vigilon-service:identify",
+              "kind": "question",
+              "required": true,
+              "sourceIds": [
+                "gent-device29"
+              ],
+              "prompt": "Which point matches the result from this exercise?",
+              "explanation": "Both the loop and the device address are needed to identify this point.",
+              "wrongFeedback": "Compare the exact field or state you read with the meaning of that answer.",
+              "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+              "guide": [
+                "Both the loop and the device address are needed to identify this point."
+              ],
+              "contextTaskId": "field-gent-vigilon-service-device",
+              "contextLines": [
+                "FIRST FLOOR LANDING SENSOR",
+                "Loop 2 Device 1"
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Loop 2, Device 1"
+                },
+                {
+                  "id": "b",
+                  "text": "Loop 1, Device 1"
+                },
+                {
+                  "id": "c",
+                  "text": "Loop 1, Device 2"
+                }
+              ],
+              "correctOptionId": "a",
+              "answerFeedback": {
+                "b": "Device 1 exists on more than one loop here. Read Loop 2 as well as Device 1.",
+                "c": "Neither the loop nor the address matches the requested point."
+              }
+            },
+            {
+              "id": "field-gent-vigilon-service-label-q",
+              "skill": "field-gent-vigilon-service:identify",
+              "kind": "question",
+              "required": true,
+              "sourceIds": [
+                "gent-device29"
+              ],
+              "prompt": "What does the label establish?",
+              "explanation": "A location label helps identify the point. It is not a test result or commissioning record.",
+              "wrongFeedback": "Compare the exact field or state you read with the meaning of that answer.",
+              "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+              "guide": [
+                "A location label helps identify the point. It is not a test result or commissioning record."
+              ],
+              "contextTaskId": "field-gent-vigilon-service-device",
+              "contextLines": [
+                "FIRST FLOOR LANDING SENSOR",
+                "Loop 2 Device 1"
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "A pass result from a functional test"
+                },
+                {
+                  "id": "b",
+                  "text": "Proof the device is newly commissioned"
+                },
+                {
+                  "id": "c",
+                  "text": "The location description configured on the panel"
+                }
+              ],
+              "correctOptionId": "c",
+              "answerFeedback": {
+                "a": "A configured location label does not prove that the detector operated during a test.",
+                "b": "Labels can remain unchanged for years; they do not establish when a device was commissioned."
+              }
+            }
+          ],
+          "briefing": "A historic record tells you what happened; Active tells you what remains. Find the right event and identify a device using both its loop and its address."
+        }
+      ],
+      "followUps": [
+        {
+          "id": "field-gent-vigilon-service-off-retry",
+          "skill": "field-gent-vigilon-service:closeout",
+          "kind": "practical",
+          "required": false,
+          "sourceIds": [
+            "gent-test81",
+            "gent-map105",
+            "gent-ind9"
+          ],
+          "prompt": "Run the first-floor sensor’s fictional Zone 3 test and leave that same zone out of test.",
+          "explanation": "The first-floor sensor returned to normal and Zone 3 is no longer in test. Zones 1 and 2 stayed unchanged.",
+          "wrongFeedback": "That is not the requested outcome yet. Check the display and the practice task.",
+          "hint": "Use Menu On/Off and choose Test/Eng.",
+          "guide": [
+            "Use Menu On/Off and choose Test/Eng.",
+            "Select UserCode.",
+            "Choose Use FINDR practice engineer role; don’t enter real credentials.",
+            "Page <etc> to the first Test option.",
+            "In the Test submenu choose Test again.",
+            "Choose On, type 1 on the panel and use the displayed F2 Enter.",
+            "Trigger the fictional first-floor sensor using the FINDR practice control.",
+            "Use Complete demo cycle and restore sensor.",
+            "Return to Test/Eng if the current menu closed and reselect the practice role if needed.",
+            "Follow both Test options, choose Off, type 1 and use the displayed F2 Enter."
+          ],
+          "simulator": {
+            "id": "gent-vigilon-service",
+            "setupActions": [],
+            "goal": {
+              "all": [
+                {
+                  "path": "phase",
+                  "eq": 4
+                },
+                {
+                  "path": "inTest",
+                  "eq": false
+                },
+                {
+                  "path": "input",
+                  "eq": "normal"
+                },
+                {
+                  "path": "targetZone",
+                  "eq": "Z3"
+                },
+                {
+                  "path": "unrelatedZonesUnchanged",
+                  "eq": true
+                }
+              ]
+            },
+            "targetZone": "Z3"
+          }
+        },
+        {
+          "id": "field-gent-vigilon-service-closeout-retry-q",
+          "skill": "field-gent-vigilon-service:closeout",
+          "kind": "question",
+          "required": false,
+          "sourceIds": [
+            "gent-test81",
+            "gent-ind9"
+          ],
+          "prompt": "What state would tell you Zone 1 still needs restoration?",
+          "explanation": "A remaining test state is the signal to check closeout, not the menu or label.",
+          "wrongFeedback": "Check what the panel or the exact model guidance actually says.",
+          "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+          "guide": [
+            "A remaining test state is the signal to check closeout, not the menu or label."
+          ],
+          "contextTaskId": "field-gent-vigilon-service-off-retry",
+          "contextLines": [
+            "Zone 3: test off; fictional input normal"
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "The zone is still in test"
+            },
+            {
+              "id": "b",
+              "text": "Historic is open"
+            },
+            {
+              "id": "c",
+              "text": "The device label is longer than expected"
+            }
+          ],
+          "correctOptionId": "a",
+          "answerFeedback": {
+            "b": "Check test mode itself as well as the input; a change of page does not finish a test.",
+            "c": "Check test mode itself as well as the input; a change of page does not finish a test."
+          }
+        },
+        {
+          "id": "field-gent-vigilon-service-handover-retry",
+          "skill": "field-gent-vigilon-service:closeout",
+          "kind": "practical",
+          "required": true,
+          "sourceIds": [
+            "gent-test81",
+            "gent-map105",
+            "gent-history22"
+          ],
+          "prompt": "Complete a new Zone 3 landing-sensor test, then find the Historic record created by that test.",
+          "briefing": "Fictional panel only. Use this selected course’s controls throughout.",
+          "explanation": "The target sensor returned to normal, the same zone is out of test, and the selected history record belongs to the test you just ran. The other zones and their inputs stayed unchanged.",
+          "wrongFeedback": "Check the selected zone, whether its input is normal, whether Test is off, and which Historic entry you opened. A closed menu or an older restoration does not satisfy this handover.",
+          "hint": "Finish the test itself before using Historic to read its record.",
+          "guide": [
+            "Open Menu On/Off → Test/Eng → UserCode and select the labelled FINDR practice engineer role.",
+            "Use <etc> → Test → Zone → On; enter the requested zone number and select Enter.",
+            "Trigger the named fictional sensor, then complete the demo cycle and restore it.",
+            "Return through Test/Eng to Zone → Off; enter the same zone and select Enter.",
+            "Open Menu On/Off → Info → Historic. Select Event 1 and Enter. Read the label and time."
+          ],
+          "simulator": {
+            "id": "gent-vigilon-service",
+            "scenarioId": "handover",
+            "targetZone": "Z3",
+            "setupActions": [],
+            "goal": {
+              "all": [
+                {
+                  "path": "phase",
+                  "eq": 4
+                },
+                {
+                  "path": "targetZone",
+                  "eq": "Z3"
+                },
+                {
+                  "path": "inTest",
+                  "eq": false
+                },
+                {
+                  "path": "input",
+                  "eq": "normal"
+                },
+                {
+                  "path": "unrelatedZonesUnchanged",
+                  "eq": true
+                },
+                {
+                  "path": "viewedTestRecord",
+                  "eq": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "field-gent-vigilon-service-handover-retry-q",
+          "skill": "field-gent-vigilon-service:closeout",
+          "kind": "question",
+          "required": true,
+          "sourceIds": [
+            "gent-test81",
+            "gent-history22"
+          ],
+          "prompt": "Your new Historic entry identifies FIRST FLOOR LANDING SENSOR. Which evidence completes the Zone 3 handover?",
+          "explanation": "That fictional entry identifies the sensor response. Completion also required Zone 3 out of test and its input normal; the historic row alone would not establish restoration.",
+          "wrongFeedback": "Separate the evidence recorded at a time from the panel’s present test state.",
+          "hint": "Read both the event identity and the final zone-test state.",
+          "guide": [
+            "Use the event label and time to identify the response. Confirm restoration separately from the historical entry."
+          ],
+          "contextTaskId": "field-gent-vigilon-service-handover-retry",
+          "contextLines": [
+            "Historic 1/4",
+            "Fire: FIRST FLOOR LANDING SENSOR",
+            "FIRST FLOOR LANDING SENSOR",
+            "29/10/2026 09:00",
+            "Zone 3: test off; fictional input normal"
+          ],
+          "options": [
+            {
+              "id": "record-and-state",
+              "text": "The intended sensor responded; its input is normal and Zone 3 is out of test."
+            },
+            {
+              "id": "log-only",
+              "text": "Any newest Historic entry proves that every zone has been restored."
+            },
+            {
+              "id": "menu-only",
+              "text": "The test ended because the display now shows Historic."
+            }
+          ],
+          "correctOptionId": "record-and-state",
+          "answerFeedback": {
+            "log-only": "One event describes one point at one time. It cannot prove the state of every zone.",
+            "menu-only": "Changing the displayed page does not remove a zone-test selection."
+          }
+        }
+      ],
+      "finalCheck": {
+        "id": "final",
+        "title": "Final check · leave normal and identify the point",
+        "tasks": [
+          {
+            "id": "field-gent-vigilon-service-off-check",
+            "skill": "field-gent-vigilon-service:closeout",
+            "kind": "practical",
+            "required": true,
+            "sourceIds": [
+              "gent-test81",
+              "gent-map105",
+              "gent-ind9"
+            ],
+            "prompt": "Independently complete Zone 1’s fictional walk test and leave the panel out of test.",
+            "explanation": "Restoring the sensor isn’t the same as switching Zone 1 Off. This exercise checks that both happened.",
+            "wrongFeedback": "That is not the requested outcome yet. Check the display and the practice task.",
+            "hint": "Use Menu On/Off and choose Test/Eng.",
+            "guide": [
+              "Use Menu On/Off and choose Test/Eng.",
+              "Select UserCode.",
+              "Choose Use FINDR practice engineer role; don’t enter real credentials.",
+              "Page <etc> to the first Test option.",
+              "In the Test submenu choose Test again.",
+              "Choose On, type 1 on the panel and use the displayed F2 Enter.",
+              "Trigger the fictional reception sensor using the FINDR practice control.",
+              "Use Complete demo cycle and restore sensor.",
+              "Return to Test/Eng if the current menu closed and reselect the practice role if needed.",
+              "Follow both Test options, choose Off, type 1 and use the displayed F2 Enter."
+            ],
+            "simulator": {
+              "id": "gent-vigilon-service",
+              "setupActions": [],
+              "goal": {
+                "all": [
+                  {
+                    "path": "phase",
+                    "eq": 4
+                  },
+                  {
+                    "path": "inTest",
+                    "eq": false
+                  },
+                  {
+                    "path": "input",
+                    "eq": "normal"
+                  }
+                ]
+              }
+            },
+            "briefing": "Use the controls on this panel. The result is checked from its actual fictional state; Continue stays in your control."
+          },
+          {
+            "id": "field-gent-vigilon-service-device-check",
+            "skill": "field-gent-vigilon-service:identify",
+            "kind": "practical",
+            "required": true,
+            "sourceIds": [
+              "gent-device29"
+            ],
+            "prompt": "Look up the label for Device 1 on Loop 2, not Device 1 on Loop 1.",
+            "explanation": "The same device address on different loops can refer to different installed points.",
+            "wrongFeedback": "That is not the requested outcome yet. Check the display and the practice task.",
+            "hint": "Open Info, then page <etc> and choose Label.",
+            "guide": [
+              "Open Info, then page <etc> and choose Label.",
+              "Choose Device and enter 1.",
+              "Select Loop, enter 2, then choose Enter."
+            ],
+            "simulator": {
+              "id": "gent-vigilon-service",
+              "setupActions": [],
+              "goal": {
+                "all": [
+                  {
+                    "path": "displayHeading",
+                    "eq": "Device label"
+                  },
+                  {
+                    "path": "panel.display.lines.1",
+                    "eq": "Loop 2 Device 1"
+                  }
+                ]
+              },
+              "scenarioId": "fault"
+            },
+            "briefing": "Use the controls on this panel. The result is checked from its actual fictional state; Continue stays in your control."
+          },
+          {
+            "id": "field-gent-vigilon-service-check-off",
+            "skill": "field-gent-vigilon-service:closeout",
+            "kind": "question",
+            "required": true,
+            "sourceIds": [
+              "gent-test81",
+              "gent-ind9"
+            ],
+            "prompt": "Which result demonstrates a completed exercise?",
+            "explanation": "The simulation checks restoration of the demo input and test mode itself.",
+            "wrongFeedback": "Compare the exact field or state you read with the meaning of that answer.",
+            "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+            "guide": [
+              "The simulation checks restoration of the demo input and test mode itself."
+            ],
+            "contextTaskId": "field-gent-vigilon-service-off-check",
+            "contextLines": [
+              "Zone 1: test off; fictional input normal"
+            ],
+            "options": [
+              {
+                "id": "a",
+                "text": "Input normal and Zone 1 no longer in test"
+              },
+              {
+                "id": "b",
+                "text": "Menu closed and input still active"
+              },
+              {
+                "id": "c",
+                "text": "Latest log selected and Test still lit"
+              }
+            ],
+            "correctOptionId": "a",
+            "answerFeedback": {
+              "b": "An active input and a closed menu do not show a restored test. The input must be normal and the test selection cleared.",
+              "c": "Reading a log is useful evidence, but a lit Test indication still needs its cause checked."
+            }
+          },
+          {
+            "id": "field-gent-vigilon-service-check-point",
+            "skill": "field-gent-vigilon-service:identify",
+            "kind": "question",
+            "required": true,
+            "sourceIds": [
+              "gent-device29"
+            ],
+            "prompt": "What do you need to identify a device before using its label?",
+            "explanation": "The device-label procedure uses both the loop and address.",
+            "wrongFeedback": "Compare the exact field or state you read with the meaning of that answer.",
+            "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+            "guide": [
+              "The device-label procedure uses both the loop and address."
+            ],
+            "contextTaskId": "field-gent-vigilon-service-device-check",
+            "contextLines": [
+              "FIRST FLOOR LANDING SENSOR",
+              "Loop 2 Device 1"
+            ],
+            "options": [
+              {
+                "id": "a",
+                "text": "Only its displayed zone name"
+              },
+              {
+                "id": "b",
+                "text": "Its loop and address"
+              },
+              {
+                "id": "c",
+                "text": "Only its address"
+              }
+            ],
+            "correctOptionId": "b",
+            "answerFeedback": {
+              "a": "A zone can contain several points. You still need the loop and address.",
+              "c": "Addresses repeat on different loops. Address alone is ambiguous."
+            }
+          },
+          {
+            "id": "field-gent-vigilon-service-handover",
+            "skill": "field-gent-vigilon-service:closeout",
+            "kind": "practical",
+            "required": true,
+            "sourceIds": [
+              "gent-test81",
+              "gent-map105",
+              "gent-history22"
+            ],
+            "prompt": "Complete Zone 2’s fictional office-sensor test, end it, then display the event that test created.",
+            "briefing": "Fictional panel only. Use this selected course’s controls throughout.",
+            "explanation": "The target sensor returned to normal, the same zone is out of test, and the selected history record belongs to the test you just ran. The other zones and their inputs stayed unchanged.",
+            "wrongFeedback": "Check the selected zone, whether its input is normal, whether Test is off, and which Historic entry you opened. A closed menu or an older restoration does not satisfy this handover.",
+            "hint": "Finish the test itself before using Historic to read its record.",
+            "guide": [
+              "Open Menu On/Off → Test/Eng → UserCode and select the labelled FINDR practice engineer role.",
+              "Use <etc> → Test → Zone → On; enter the requested zone number and select Enter.",
+              "Trigger the named fictional sensor, then complete the demo cycle and restore it.",
+              "Return through Test/Eng to Zone → Off; enter the same zone and select Enter.",
+              "Open Menu On/Off → Info → Historic. Select Event 1 and Enter. Read the label and time."
+            ],
+            "simulator": {
+              "id": "gent-vigilon-service",
+              "scenarioId": "handover",
+              "targetZone": "Z2",
+              "setupActions": [],
+              "goal": {
+                "all": [
+                  {
+                    "path": "phase",
+                    "eq": 4
+                  },
+                  {
+                    "path": "targetZone",
+                    "eq": "Z2"
+                  },
+                  {
+                    "path": "inTest",
+                    "eq": false
+                  },
+                  {
+                    "path": "input",
+                    "eq": "normal"
+                  },
+                  {
+                    "path": "unrelatedZonesUnchanged",
+                    "eq": true
+                  },
+                  {
+                    "path": "viewedTestRecord",
+                    "eq": true
+                  }
+                ]
+              }
+            },
+            "followUpId": "field-gent-vigilon-service-handover-retry"
+          },
+          {
+            "id": "field-gent-vigilon-service-handover-q",
+            "skill": "field-gent-vigilon-service:closeout",
+            "kind": "question",
+            "required": true,
+            "sourceIds": [
+              "gent-test81",
+              "gent-history22"
+            ],
+            "prompt": "The newest Historic entry says GROUND FLOOR OFFICE SENSOR at 29/10/2026 09:00. What does your completed exercise establish?",
+            "explanation": "That fictional entry identifies the sensor response. Completion also required Zone 2 out of test and its input normal; the historic row alone would not establish restoration.",
+            "wrongFeedback": "Separate the evidence recorded at a time from the panel’s present test state.",
+            "hint": "Read both the event identity and the final zone-test state.",
+            "guide": [
+              "Use the event label and time to identify the response. Confirm restoration separately from the historical entry."
+            ],
+            "contextTaskId": "field-gent-vigilon-service-handover",
+            "contextLines": [
+              "Historic 1/4",
+              "Fire: GROUND FLOOR OFFICE SENSOR",
+              "GROUND FLOOR OFFICE SENSOR",
+              "29/10/2026 09:00",
+              "Zone 2: test off; fictional input normal"
+            ],
+            "options": [
+              {
+                "id": "record-and-state",
+                "text": "The intended sensor responded; its input is normal and Zone 2 is out of test."
+              },
+              {
+                "id": "log-only",
+                "text": "Any newest Historic entry proves that every zone has been restored."
+              },
+              {
+                "id": "menu-only",
+                "text": "The test ended because the display now shows Historic."
+              }
+            ],
+            "correctOptionId": "record-and-state",
+            "answerFeedback": {
+              "log-only": "One event describes one point at one time. It cannot prove the state of every zone.",
+              "menu-only": "Changing the displayed page does not remove a zone-test selection."
+            },
+            "followUpId": "field-gent-vigilon-service-handover-retry-q"
+          }
+        ],
+        "briefing": "Finish the Zone 1 check and identify the requested point. Then complete a different zone’s full test and find the event created by your own simulated work."
+      },
+      "contentRevision": 2,
+      "previousRevisions": [
+        {
+          "contentRevision": 1,
+          "course": {
+            "id": "field-gent-vigilon-service",
+            "version": 1,
+            "manufacturer": "Gent by Honeywell",
+            "model": "Vigilon VIG1-24 / VIG1-72 · classic EN54 V4",
+            "title": "Gent Vigilon: Walk test, logs and device labels",
+            "trainerId": "gent-vigilon-service",
+            "scope": "Classic 2015 full-size four/six-loop Vigilon. Fictional engineer access, a single Zone 1 demo test, read-only logs and label lookup. Not Vigilon Plus, Compact or Nano.",
+            "adaptation": "Uses the real FINDR Vigilon fascia. The practice role replaces PIN entry. The Test route follows the detailed p105 diagram; the p81 narrative abbreviates the order. Demo trigger, accelerated restore and one local zone are FINDR adaptations. No live device add, disablement or configuration.",
+            "durationMinutes": 35,
+            "sourceIds": [
+              "gent-map105",
+              "gent-test81",
+              "gent-ind9",
+              "gent-history22",
+              "gent-active23",
+              "gent-device29",
+              "gent-install21"
+            ],
+            "lessons": [
+              {
+                "id": "start",
+                "title": "1 · Open engineer practice and start test",
+                "phase": "intro",
+                "summary": "Work on the panel’s F-keys, then answer five questions about the test state and this model.",
+                "tasks": [
+                  {
+                    "id": "field-gent-vigilon-service-engage",
+                    "skill": "field-gent-vigilon-service:start",
+                    "kind": "practical",
+                    "required": true,
+                    "sourceIds": [
+                      "gent-map105"
+                    ],
+                    "prompt": "Open the fictional engineer session from Test/Eng.",
+                    "explanation": "The FINDR role opens engineering practice, not a real system.",
+                    "wrongFeedback": "That is not the requested outcome yet. Check the display and the practice task.",
+                    "hint": "Use Menu On/Off and choose Test/Eng.",
+                    "guide": [
+                      "Use Menu On/Off and choose Test/Eng.",
+                      "Select UserCode.",
+                      "Choose Use FINDR practice engineer role; don’t enter real credentials."
+                    ],
+                    "simulator": {
+                      "id": "gent-vigilon-service",
+                      "setupActions": [],
+                      "goal": {
+                        "all": [
+                          {
+                            "path": "engineer",
+                            "eq": true
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "field-gent-vigilon-service-on",
+                    "skill": "field-gent-vigilon-service:start",
+                    "kind": "practical",
+                    "required": true,
+                    "sourceIds": [
+                      "gent-map105",
+                      "gent-test81",
+                      "gent-ind9"
+                    ],
+                    "prompt": "Start Zone 1 walk test and check that the simulated zone is in test.",
+                    "explanation": "The selection takes effect only after you accept the intended zone. The Test indicator concerns test mode, not an alarm or disablement.",
+                    "wrongFeedback": "That is not the requested outcome yet. Check the display and the practice task.",
+                    "hint": "Use Menu On/Off and choose Test/Eng.",
+                    "guide": [
+                      "Use Menu On/Off and choose Test/Eng.",
+                      "Select UserCode.",
+                      "Choose Use FINDR practice engineer role; don’t enter real credentials.",
+                      "Page <etc> to the first Test option.",
+                      "In the Test submenu choose Test again.",
+                      "Choose On, type 1 on the panel and use the displayed F2 Enter."
+                    ],
+                    "simulator": {
+                      "id": "gent-vigilon-service",
+                      "setupActions": [],
+                      "goal": {
+                        "all": [
+                          {
+                            "path": "phase",
+                            "eq": 1
+                          },
+                          {
+                            "path": "inTest",
+                            "eq": true
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "field-gent-vigilon-service-role-q",
+                    "skill": "field-gent-vigilon-service:start",
+                    "kind": "question",
+                    "required": true,
+                    "sourceIds": [
+                      "gent-map105"
+                    ],
+                    "prompt": "What is the practice role actually authorising?",
+                    "explanation": "The course cannot connect to a Gent panel and does not teach a live credential.",
+                    "wrongFeedback": "Check what the panel or the exact model guidance actually says.",
+                    "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+                    "guide": [
+                      "The course cannot connect to a Gent panel and does not teach a live credential."
+                    ],
+                    "contextTaskId": "field-gent-vigilon-service-engage",
+                    "contextLines": [
+                      "Test/Eng: fictional practice role"
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "Access to a real site"
+                      },
+                      {
+                        "id": "b",
+                        "text": "A manufacturer default password"
+                      },
+                      {
+                        "id": "c",
+                        "text": "Fictional engineering practice only"
+                      }
+                    ],
+                    "correctOptionId": "c"
+                  },
+                  {
+                    "id": "field-gent-vigilon-service-zone-q",
+                    "skill": "field-gent-vigilon-service:start",
+                    "kind": "question",
+                    "required": true,
+                    "sourceIds": [
+                      "gent-test81"
+                    ],
+                    "prompt": "What is the target of this test selection?",
+                    "explanation": "This exercise selects one zone on the local fictional panel.",
+                    "wrongFeedback": "Check what the panel or the exact model guidance actually says.",
+                    "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+                    "guide": [
+                      "This exercise selects one zone on the local fictional panel."
+                    ],
+                    "contextTaskId": "field-gent-vigilon-service-on",
+                    "contextLines": [
+                      "Zone 1: test active"
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "The complete panel network"
+                      },
+                      {
+                        "id": "b",
+                        "text": "The selected zone"
+                      },
+                      {
+                        "id": "c",
+                        "text": "Every zone on the loop"
+                      }
+                    ],
+                    "correctOptionId": "b"
+                  },
+                  {
+                    "id": "field-gent-vigilon-service-lamp-q",
+                    "skill": "field-gent-vigilon-service:start",
+                    "kind": "question",
+                    "required": true,
+                    "sourceIds": [
+                      "gent-ind9"
+                    ],
+                    "prompt": "What can the Test indicator tell you here?",
+                    "explanation": "The indicator shows a test state; it does not record a pass or represent disablement.",
+                    "wrongFeedback": "Check what the panel or the exact model guidance actually says.",
+                    "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+                    "guide": [
+                      "The indicator shows a test state; it does not record a pass or represent disablement."
+                    ],
+                    "contextTaskId": "field-gent-vigilon-service-on",
+                    "contextLines": [
+                      "Zone 1: test active"
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "All zones are disabled"
+                      },
+                      {
+                        "id": "b",
+                        "text": "A zone is in test mode"
+                      },
+                      {
+                        "id": "c",
+                        "text": "The detector has physically passed"
+                      }
+                    ],
+                    "correctOptionId": "b"
+                  },
+                  {
+                    "id": "field-gent-vigilon-service-confirm-q",
+                    "skill": "field-gent-vigilon-service:start",
+                    "kind": "question",
+                    "required": true,
+                    "sourceIds": [
+                      "gent-map105"
+                    ],
+                    "prompt": "Which soft key commits the displayed zone entry?",
+                    "explanation": "The appendix labels F2 Enter on the zone-number row. Navigation alone does not commit the selection.",
+                    "wrongFeedback": "Check what the panel or the exact model guidance actually says.",
+                    "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+                    "guide": [
+                      "The appendix labels F2 Enter on the zone-number row. Navigation alone does not commit the selection."
+                    ],
+                    "contextTaskId": "field-gent-vigilon-service-on",
+                    "contextLines": [
+                      "Zone 1: test active"
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "F4 when labelled Quit"
+                      },
+                      {
+                        "id": "b",
+                        "text": "F2 when labelled Enter"
+                      },
+                      {
+                        "id": "c",
+                        "text": "F3 when labelled Cancel"
+                      }
+                    ],
+                    "correctOptionId": "b"
+                  },
+                  {
+                    "id": "field-gent-vigilon-service-mount-q",
+                    "skill": "field-gent-vigilon-service:start",
+                    "kind": "question",
+                    "required": true,
+                    "sourceIds": [
+                      "gent-install21"
+                    ],
+                    "prompt": "Does this panel guide permit flush mounting with a battery box fitted close beneath it?",
+                    "explanation": "The mounting page excludes flush mounting where the battery box is fitted close below the panel. It is a model-specific installation detail.",
+                    "wrongFeedback": "Check what the panel or the exact model guidance actually says.",
+                    "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+                    "guide": [
+                      "The mounting page excludes flush mounting where the battery box is fitted close below the panel. It is a model-specific installation detail."
+                    ],
+                    "contextTaskId": "field-gent-vigilon-service-on",
+                    "contextLines": [
+                      "Zone 1: test active"
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "Yes; the battery box makes flush mounting mandatory"
+                      },
+                      {
+                        "id": "b",
+                        "text": "Yes; the guide gives no exception"
+                      },
+                      {
+                        "id": "c",
+                        "text": "No; check the mounting exception"
+                      }
+                    ],
+                    "correctOptionId": "c"
+                  }
+                ]
+              },
+              {
+                "id": "close",
+                "title": "2 · Observe, restore and finish",
+                "phase": "guided",
+                "summary": "Run the fictional sensor response and finish the same zone before the next five-question round.",
+                "tasks": [
+                  {
+                    "id": "field-gent-vigilon-service-trip",
+                    "skill": "field-gent-vigilon-service:closeout",
+                    "kind": "practical",
+                    "required": true,
+                    "sourceIds": [
+                      "gent-test81",
+                      "gent-map105"
+                    ],
+                    "prompt": "Start Zone 1 test and use the fictional reception sensor to observe a test response.",
+                    "explanation": "The demo response is only for the test zone. No hardware or sounder circuit is connected.",
+                    "wrongFeedback": "That is not the requested outcome yet. Check the display and the practice task.",
+                    "hint": "Use Menu On/Off and choose Test/Eng.",
+                    "guide": [
+                      "Use Menu On/Off and choose Test/Eng.",
+                      "Select UserCode.",
+                      "Choose Use FINDR practice engineer role; don’t enter real credentials.",
+                      "Page <etc> to the first Test option.",
+                      "In the Test submenu choose Test again.",
+                      "Choose On, type 1 on the panel and use the displayed F2 Enter.",
+                      "Trigger the fictional reception sensor using the FINDR practice control."
+                    ],
+                    "simulator": {
+                      "id": "gent-vigilon-service",
+                      "setupActions": [],
+                      "goal": {
+                        "all": [
+                          {
+                            "path": "phase",
+                            "eq": 2
+                          },
+                          {
+                            "path": "sounders",
+                            "eq": true
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "field-gent-vigilon-service-off",
+                    "skill": "field-gent-vigilon-service:closeout",
+                    "kind": "practical",
+                    "required": true,
+                    "sourceIds": [
+                      "gent-test81",
+                      "gent-map105",
+                      "gent-ind9"
+                    ],
+                    "prompt": "Run the demo from start to finish and confirm the same zone is out of test.",
+                    "explanation": "Restoring the sensor isn’t the same as switching Zone 1 Off. This exercise checks that both happened.",
+                    "wrongFeedback": "That is not the requested outcome yet. Check the display and the practice task.",
+                    "hint": "Use Menu On/Off and choose Test/Eng.",
+                    "guide": [
+                      "Use Menu On/Off and choose Test/Eng.",
+                      "Select UserCode.",
+                      "Choose Use FINDR practice engineer role; don’t enter real credentials.",
+                      "Page <etc> to the first Test option.",
+                      "In the Test submenu choose Test again.",
+                      "Choose On, type 1 on the panel and use the displayed F2 Enter.",
+                      "Trigger the fictional reception sensor using the FINDR practice control.",
+                      "Use Complete demo cycle and restore sensor.",
+                      "Return to Test/Eng if the current menu closed and reselect the practice role if needed.",
+                      "Follow both Test options, choose Off, type 1 and use the displayed F2 Enter."
+                    ],
+                    "simulator": {
+                      "id": "gent-vigilon-service",
+                      "setupActions": [],
+                      "goal": {
+                        "all": [
+                          {
+                            "path": "phase",
+                            "eq": 4
+                          },
+                          {
+                            "path": "inTest",
+                            "eq": false
+                          },
+                          {
+                            "path": "input",
+                            "eq": "normal"
+                          }
+                        ]
+                      }
+                    },
+                    "followUpId": "field-gent-vigilon-service-off-retry"
+                  },
+                  {
+                    "id": "field-gent-vigilon-service-pulse-q",
+                    "skill": "field-gent-vigilon-service:closeout",
+                    "kind": "question",
+                    "required": true,
+                    "sourceIds": [
+                      "gent-test81"
+                    ],
+                    "prompt": "What did the exercise trigger?",
+                    "explanation": "The selected reception sensor is an offline test stimulus, not a live output command.",
+                    "wrongFeedback": "Check what the panel or the exact model guidance actually says.",
+                    "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+                    "guide": [
+                      "The selected reception sensor is an offline test stimulus, not a live output command."
+                    ],
+                    "contextTaskId": "field-gent-vigilon-service-trip",
+                    "contextLines": [
+                      "Zone 1: fictional reception input in test"
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "A fictional input in Zone 1"
+                      },
+                      {
+                        "id": "b",
+                        "text": "All field sounder circuits"
+                      },
+                      {
+                        "id": "c",
+                        "text": "A remote network node"
+                      }
+                    ],
+                    "correctOptionId": "a"
+                  },
+                  {
+                    "id": "field-gent-vigilon-service-brief-q",
+                    "skill": "field-gent-vigilon-service:closeout",
+                    "kind": "question",
+                    "required": true,
+                    "sourceIds": [
+                      "gent-test81"
+                    ],
+                    "prompt": "During the documented zone test, is the test response expected to latch like a normal fire indefinitely?",
+                    "explanation": "The Gent manual describes a short test response followed by automatic silencing and reset. This is not a claim about every output or site setup.",
+                    "wrongFeedback": "Check what the panel or the exact model guidance actually says.",
+                    "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+                    "guide": [
+                      "The Gent manual describes a short test response followed by automatic silencing and reset. This is not a claim about every output or site setup."
+                    ],
+                    "contextTaskId": "field-gent-vigilon-service-trip",
+                    "contextLines": [
+                      "Zone 1: fictional reception input in test"
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "No; the test produces a brief response and resets"
+                      },
+                      {
+                        "id": "b",
+                        "text": "Yes; it is identical to a normal fire"
+                      },
+                      {
+                        "id": "c",
+                        "text": "No; the panel does not respond at all"
+                      }
+                    ],
+                    "correctOptionId": "a"
+                  },
+                  {
+                    "id": "field-gent-vigilon-service-restore-q",
+                    "skill": "field-gent-vigilon-service:closeout",
+                    "kind": "question",
+                    "required": true,
+                    "sourceIds": [
+                      "gent-test81",
+                      "gent-map105"
+                    ],
+                    "prompt": "Has restoring the demo input alone ended the zone test?",
+                    "explanation": "A normal input does not remove the test selection. This trainer requires confirmation that the same zone is no longer in test.",
+                    "wrongFeedback": "Check what the panel or the exact model guidance actually says.",
+                    "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+                    "guide": [
+                      "A normal input does not remove the test selection. This trainer requires confirmation that the same zone is no longer in test."
+                    ],
+                    "contextTaskId": "field-gent-vigilon-service-off",
+                    "contextLines": [
+                      "Zone 1: test off; fictional input normal"
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "No; confirm the test state has been cleared"
+                      },
+                      {
+                        "id": "b",
+                        "text": "Yes; any normal detector ends the test"
+                      },
+                      {
+                        "id": "c",
+                        "text": "Yes; the menu disappears"
+                      }
+                    ],
+                    "correctOptionId": "a"
+                  },
+                  {
+                    "id": "field-gent-vigilon-service-leave-q",
+                    "skill": "field-gent-vigilon-service:closeout",
+                    "kind": "question",
+                    "required": true,
+                    "sourceIds": [
+                      "gent-ind9",
+                      "gent-map105"
+                    ],
+                    "prompt": "Is closing the panel menu an adequate finish check?",
+                    "explanation": "Leaving a screen does not prove the test state was cleared. The exercise checks the actual state.",
+                    "wrongFeedback": "Check what the panel or the exact model guidance actually says.",
+                    "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+                    "guide": [
+                      "Leaving a screen does not prove the test state was cleared. The exercise checks the actual state."
+                    ],
+                    "contextTaskId": "field-gent-vigilon-service-off",
+                    "contextLines": [
+                      "Zone 1: test off; fictional input normal"
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "Yes; the Test lamp stops meaning anything"
+                      },
+                      {
+                        "id": "b",
+                        "text": "No; verify test is off"
+                      },
+                      {
+                        "id": "c",
+                        "text": "Yes; menus control detector power"
+                      }
+                    ],
+                    "correctOptionId": "b",
+                    "followUpId": "field-gent-vigilon-service-closeout-retry-q"
+                  },
+                  {
+                    "id": "field-gent-vigilon-service-cancel-q",
+                    "skill": "field-gent-vigilon-service:closeout",
+                    "kind": "question",
+                    "required": true,
+                    "sourceIds": [
+                      "gent-map105"
+                    ],
+                    "prompt": "What does F3 Cancel do on the zone entry row in this trainer?",
+                    "explanation": "FINDR clears the draft as an editing convention. Cancel is not the same as accepting an Off selection.",
+                    "wrongFeedback": "Check what the panel or the exact model guidance actually says.",
+                    "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+                    "guide": [
+                      "FINDR clears the draft as an editing convention. Cancel is not the same as accepting an Off selection."
+                    ],
+                    "contextTaskId": "field-gent-vigilon-service-off",
+                    "contextLines": [
+                      "Zone 1: test off; fictional input normal"
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "Completes the live test"
+                      },
+                      {
+                        "id": "b",
+                        "text": "Disables the selected zone"
+                      },
+                      {
+                        "id": "c",
+                        "text": "Clears an uncommitted draft"
+                      }
+                    ],
+                    "correctOptionId": "c"
+                  }
+                ]
+              },
+              {
+                "id": "diagnostics",
+                "title": "3 · Logs and device identity",
+                "phase": "practice",
+                "summary": "Compare Historic with Active, identify one point by loop and address, then do another five-question round.",
+                "tasks": [
+                  {
+                    "id": "field-gent-vigilon-service-historic",
+                    "skill": "field-gent-vigilon-service:logs",
+                    "kind": "practical",
+                    "required": true,
+                    "sourceIds": [
+                      "gent-history22"
+                    ],
+                    "prompt": "Open the historic log at its newest entry.",
+                    "explanation": "Event 1 is newest. The fact that it is in Historic does not establish that the condition is still present.",
+                    "wrongFeedback": "That is not the requested outcome yet. Check the display and the practice task.",
+                    "hint": "Open Menu On/Off and choose Info.",
+                    "guide": [
+                      "Open Menu On/Off and choose Info.",
+                      "Choose Historic.",
+                      "Confirm event 1 with the displayed Enter key."
+                    ],
+                    "simulator": {
+                      "id": "gent-vigilon-service",
+                      "setupActions": [],
+                      "goal": {
+                        "all": [
+                          {
+                            "path": "viewMode",
+                            "eq": "history"
+                          },
+                          {
+                            "path": "viewIndex",
+                            "eq": 0
+                          }
+                        ]
+                      },
+                      "scenarioId": "fault"
+                    }
+                  },
+                  {
+                    "id": "field-gent-vigilon-service-active",
+                    "skill": "field-gent-vigilon-service:logs",
+                    "kind": "practical",
+                    "required": true,
+                    "sourceIds": [
+                      "gent-active23"
+                    ],
+                    "prompt": "View the first current event on the fictional panel.",
+                    "explanation": "Active lists conditions that are still present, unlike Historic.",
+                    "wrongFeedback": "That is not the requested outcome yet. Check the display and the practice task.",
+                    "hint": "Open Menu On/Off and choose Info.",
+                    "guide": [
+                      "Open Menu On/Off and choose Info.",
+                      "Choose Active.",
+                      "Use the displayed Enter key to view the current entries."
+                    ],
+                    "simulator": {
+                      "id": "gent-vigilon-service",
+                      "setupActions": [],
+                      "goal": {
+                        "all": [
+                          {
+                            "path": "viewMode",
+                            "eq": "active"
+                          },
+                          {
+                            "path": "viewIndex",
+                            "eq": 0
+                          }
+                        ]
+                      },
+                      "scenarioId": "fault"
+                    }
+                  },
+                  {
+                    "id": "field-gent-vigilon-service-device",
+                    "skill": "field-gent-vigilon-service:identify",
+                    "kind": "practical",
+                    "required": true,
+                    "sourceIds": [
+                      "gent-device29"
+                    ],
+                    "prompt": "Look up the label for Device 1 on Loop 2, not Device 1 on Loop 1.",
+                    "explanation": "The same device address on different loops can refer to different installed points.",
+                    "wrongFeedback": "That is not the requested outcome yet. Check the display and the practice task.",
+                    "hint": "Open Info, then page <etc> and choose Label.",
+                    "guide": [
+                      "Open Info, then page <etc> and choose Label.",
+                      "Choose Device and enter 1.",
+                      "Select Loop, enter 2, then choose Enter."
+                    ],
+                    "simulator": {
+                      "id": "gent-vigilon-service",
+                      "setupActions": [],
+                      "goal": {
+                        "all": [
+                          {
+                            "path": "displayHeading",
+                            "eq": "Device label"
+                          },
+                          {
+                            "path": "panel.display.lines.1",
+                            "eq": "Loop 2 Device 1"
+                          }
+                        ]
+                      },
+                      "scenarioId": "fault"
+                    }
+                  },
+                  {
+                    "id": "field-gent-vigilon-service-newest-q",
+                    "skill": "field-gent-vigilon-service:logs",
+                    "kind": "question",
+                    "required": true,
+                    "sourceIds": [
+                      "gent-history22"
+                    ],
+                    "prompt": "Which event number is newest in Historic?",
+                    "explanation": "The historic list starts with the most recent event at number 1.",
+                    "wrongFeedback": "Check what the panel or the exact model guidance actually says.",
+                    "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+                    "guide": [
+                      "The historic list starts with the most recent event at number 1."
+                    ],
+                    "contextTaskId": "field-gent-vigilon-service-historic",
+                    "contextLines": [
+                      "Historic 1",
+                      "Newest entry on the fictional panel"
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "255"
+                      },
+                      {
+                        "id": "b",
+                        "text": "0"
+                      },
+                      {
+                        "id": "c",
+                        "text": "1"
+                      }
+                    ],
+                    "correctOptionId": "c"
+                  },
+                  {
+                    "id": "field-gent-vigilon-service-historic-q",
+                    "skill": "field-gent-vigilon-service:logs",
+                    "kind": "question",
+                    "required": true,
+                    "sourceIds": [
+                      "gent-history22",
+                      "gent-active23"
+                    ],
+                    "prompt": "Does an item in Historic prove the condition is still active?",
+                    "explanation": "Historic records past events. The Active list is the better check for whether a condition remains present.",
+                    "wrongFeedback": "Check what the panel or the exact model guidance actually says.",
+                    "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+                    "guide": [
+                      "Historic records past events. The Active list is the better check for whether a condition remains present."
+                    ],
+                    "contextTaskId": "field-gent-vigilon-service-historic",
+                    "contextLines": [
+                      "Historic 1",
+                      "Newest entry on the fictional panel"
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "Yes; historic events cannot be restored"
+                      },
+                      {
+                        "id": "b",
+                        "text": "Yes, if it is the newest row"
+                      },
+                      {
+                        "id": "c",
+                        "text": "No; check Active for the current condition"
+                      }
+                    ],
+                    "correctOptionId": "c"
+                  },
+                  {
+                    "id": "field-gent-vigilon-service-active-q",
+                    "skill": "field-gent-vigilon-service:logs",
+                    "kind": "question",
+                    "required": true,
+                    "sourceIds": [
+                      "gent-active23"
+                    ],
+                    "prompt": "What makes the Active list different?",
+                    "explanation": "The operating guide defines an active event as one not yet cleared.",
+                    "wrongFeedback": "Check what the panel or the exact model guidance actually says.",
+                    "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+                    "guide": [
+                      "The operating guide defines an active event as one not yet cleared."
+                    ],
+                    "contextTaskId": "field-gent-vigilon-service-active",
+                    "contextLines": [
+                      "Active",
+                      "Current events on the fictional panel"
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "It is always sorted by date of installation"
+                      },
+                      {
+                        "id": "b",
+                        "text": "It shows conditions that are still present"
+                      },
+                      {
+                        "id": "c",
+                        "text": "It holds only installers’ notes"
+                      }
+                    ],
+                    "correctOptionId": "b"
+                  },
+                  {
+                    "id": "field-gent-vigilon-service-loop-q",
+                    "skill": "field-gent-vigilon-service:identify",
+                    "kind": "question",
+                    "required": true,
+                    "sourceIds": [
+                      "gent-device29"
+                    ],
+                    "prompt": "Which point matches the result from this exercise?",
+                    "explanation": "Both the loop and the device address are needed to identify this point.",
+                    "wrongFeedback": "Check what the panel or the exact model guidance actually says.",
+                    "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+                    "guide": [
+                      "Both the loop and the device address are needed to identify this point."
+                    ],
+                    "contextTaskId": "field-gent-vigilon-service-device",
+                    "contextLines": [
+                      "FIRST FLOOR LANDING SENSOR",
+                      "Loop 2 Device 1"
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "Loop 2, Device 1"
+                      },
+                      {
+                        "id": "b",
+                        "text": "Loop 1, Device 1"
+                      },
+                      {
+                        "id": "c",
+                        "text": "Loop 1, Device 2"
+                      }
+                    ],
+                    "correctOptionId": "a"
+                  },
+                  {
+                    "id": "field-gent-vigilon-service-label-q",
+                    "skill": "field-gent-vigilon-service:identify",
+                    "kind": "question",
+                    "required": true,
+                    "sourceIds": [
+                      "gent-device29"
+                    ],
+                    "prompt": "What does the label establish?",
+                    "explanation": "A location label helps identify the point. It is not a test result or commissioning record.",
+                    "wrongFeedback": "Check what the panel or the exact model guidance actually says.",
+                    "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+                    "guide": [
+                      "A location label helps identify the point. It is not a test result or commissioning record."
+                    ],
+                    "contextTaskId": "field-gent-vigilon-service-device",
+                    "contextLines": [
+                      "FIRST FLOOR LANDING SENSOR",
+                      "Loop 2 Device 1"
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "A pass result from a functional test"
+                      },
+                      {
+                        "id": "b",
+                        "text": "Proof the device is newly commissioned"
+                      },
+                      {
+                        "id": "c",
+                        "text": "The location description configured on the panel"
+                      }
+                    ],
+                    "correctOptionId": "c"
+                  }
+                ]
+              }
+            ],
+            "followUps": [
+              {
+                "id": "field-gent-vigilon-service-off-retry",
+                "skill": "field-gent-vigilon-service:closeout",
+                "kind": "practical",
+                "required": false,
+                "sourceIds": [
+                  "gent-test81",
+                  "gent-map105",
+                  "gent-ind9"
+                ],
+                "prompt": "Run the demo from start to finish and confirm the same zone is out of test.",
+                "explanation": "Restoring the sensor isn’t the same as switching Zone 1 Off. This exercise checks that both happened.",
+                "wrongFeedback": "That is not the requested outcome yet. Check the display and the practice task.",
+                "hint": "Use Menu On/Off and choose Test/Eng.",
+                "guide": [
+                  "Use Menu On/Off and choose Test/Eng.",
+                  "Select UserCode.",
+                  "Choose Use FINDR practice engineer role; don’t enter real credentials.",
+                  "Page <etc> to the first Test option.",
+                  "In the Test submenu choose Test again.",
+                  "Choose On, type 1 on the panel and use the displayed F2 Enter.",
+                  "Trigger the fictional reception sensor using the FINDR practice control.",
+                  "Use Complete demo cycle and restore sensor.",
+                  "Return to Test/Eng if the current menu closed and reselect the practice role if needed.",
+                  "Follow both Test options, choose Off, type 1 and use the displayed F2 Enter."
+                ],
+                "simulator": {
+                  "id": "gent-vigilon-service",
+                  "setupActions": [],
+                  "goal": {
+                    "all": [
+                      {
+                        "path": "phase",
+                        "eq": 4
+                      },
+                      {
+                        "path": "inTest",
+                        "eq": false
+                      },
+                      {
+                        "path": "input",
+                        "eq": "normal"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "field-gent-vigilon-service-closeout-retry-q",
+                "skill": "field-gent-vigilon-service:closeout",
+                "kind": "question",
+                "required": false,
+                "sourceIds": [
+                  "gent-test81",
+                  "gent-ind9"
+                ],
+                "prompt": "What state would tell you Zone 1 still needs restoration?",
+                "explanation": "A remaining test state is the signal to check closeout, not the menu or label.",
+                "wrongFeedback": "Check what the panel or the exact model guidance actually says.",
+                "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+                "guide": [
+                  "A remaining test state is the signal to check closeout, not the menu or label."
+                ],
+                "contextTaskId": "field-gent-vigilon-service-off-retry",
+                "contextLines": [
+                  "Zone 1: test off; fictional input normal"
+                ],
+                "options": [
+                  {
+                    "id": "a",
+                    "text": "The zone is still in test"
+                  },
+                  {
+                    "id": "b",
+                    "text": "Historic is open"
+                  },
+                  {
+                    "id": "c",
+                    "text": "The device label is longer than expected"
+                  }
+                ],
+                "correctOptionId": "a"
+              }
+            ],
+            "finalCheck": {
+              "id": "final",
+              "title": "Final check · leave normal and identify the point",
+              "tasks": [
+                {
+                  "id": "field-gent-vigilon-service-off-check",
+                  "skill": "field-gent-vigilon-service:closeout",
+                  "kind": "practical",
+                  "required": true,
+                  "sourceIds": [
+                    "gent-test81",
+                    "gent-map105",
+                    "gent-ind9"
+                  ],
+                  "prompt": "Independently complete Zone 1’s fictional walk test and leave the panel out of test.",
+                  "explanation": "Restoring the sensor isn’t the same as switching Zone 1 Off. This exercise checks that both happened.",
+                  "wrongFeedback": "That is not the requested outcome yet. Check the display and the practice task.",
+                  "hint": "Use Menu On/Off and choose Test/Eng.",
+                  "guide": [
+                    "Use Menu On/Off and choose Test/Eng.",
+                    "Select UserCode.",
+                    "Choose Use FINDR practice engineer role; don’t enter real credentials.",
+                    "Page <etc> to the first Test option.",
+                    "In the Test submenu choose Test again.",
+                    "Choose On, type 1 on the panel and use the displayed F2 Enter.",
+                    "Trigger the fictional reception sensor using the FINDR practice control.",
+                    "Use Complete demo cycle and restore sensor.",
+                    "Return to Test/Eng if the current menu closed and reselect the practice role if needed.",
+                    "Follow both Test options, choose Off, type 1 and use the displayed F2 Enter."
+                  ],
+                  "simulator": {
+                    "id": "gent-vigilon-service",
+                    "setupActions": [],
+                    "goal": {
+                      "all": [
+                        {
+                          "path": "phase",
+                          "eq": 4
+                        },
+                        {
+                          "path": "inTest",
+                          "eq": false
+                        },
+                        {
+                          "path": "input",
+                          "eq": "normal"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "field-gent-vigilon-service-device-check",
+                  "skill": "field-gent-vigilon-service:identify",
+                  "kind": "practical",
+                  "required": true,
+                  "sourceIds": [
+                    "gent-device29"
+                  ],
+                  "prompt": "Look up the label for Device 1 on Loop 2, not Device 1 on Loop 1.",
+                  "explanation": "The same device address on different loops can refer to different installed points.",
+                  "wrongFeedback": "That is not the requested outcome yet. Check the display and the practice task.",
+                  "hint": "Open Info, then page <etc> and choose Label.",
+                  "guide": [
+                    "Open Info, then page <etc> and choose Label.",
+                    "Choose Device and enter 1.",
+                    "Select Loop, enter 2, then choose Enter."
+                  ],
+                  "simulator": {
+                    "id": "gent-vigilon-service",
+                    "setupActions": [],
+                    "goal": {
+                      "all": [
+                        {
+                          "path": "displayHeading",
+                          "eq": "Device label"
+                        },
+                        {
+                          "path": "panel.display.lines.1",
+                          "eq": "Loop 2 Device 1"
+                        }
+                      ]
+                    },
+                    "scenarioId": "fault"
+                  }
+                },
+                {
+                  "id": "field-gent-vigilon-service-check-off",
+                  "skill": "field-gent-vigilon-service:closeout",
+                  "kind": "question",
+                  "required": true,
+                  "sourceIds": [
+                    "gent-test81",
+                    "gent-ind9"
+                  ],
+                  "prompt": "Which result demonstrates a completed exercise?",
+                  "explanation": "The simulation checks restoration of the demo input and test mode itself.",
+                  "wrongFeedback": "Check what the panel or the exact model guidance actually says.",
+                  "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+                  "guide": [
+                    "The simulation checks restoration of the demo input and test mode itself."
+                  ],
+                  "contextTaskId": "field-gent-vigilon-service-off-check",
+                  "contextLines": [
+                    "Zone 1: test off; fictional input normal"
+                  ],
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "Input normal and Zone 1 no longer in test"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Menu closed and input still active"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Latest log selected and Test still lit"
+                    }
+                  ],
+                  "correctOptionId": "a"
+                },
+                {
+                  "id": "field-gent-vigilon-service-check-point",
+                  "skill": "field-gent-vigilon-service:identify",
+                  "kind": "question",
+                  "required": true,
+                  "sourceIds": [
+                    "gent-device29"
+                  ],
+                  "prompt": "What do you need to identify a device before using its label?",
+                  "explanation": "The device-label procedure uses both the loop and address.",
+                  "wrongFeedback": "Check what the panel or the exact model guidance actually says.",
+                  "hint": "Re-read the displayed context and separate the observation from what it can prove.",
+                  "guide": [
+                    "The device-label procedure uses both the loop and address."
+                  ],
+                  "contextTaskId": "field-gent-vigilon-service-device-check",
+                  "contextLines": [
+                    "FIRST FLOOR LANDING SENSOR",
+                    "Loop 2 Device 1"
+                  ],
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "Only its displayed zone name"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Its loop and address"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Only its address"
+                    }
+                  ],
+                  "correctOptionId": "b"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "shortDescription": "Use the classic EN Vigilon controls: choose a zone, run and finish a fictional test, then read the record you actually created.",
+      "quizRounds": [
+        {
+          "id": "gent-preparation-round",
+          "title": "Before the test · manufacturer check",
+          "afterLessonId": "start",
+          "optional": true,
+          "suggestedSeconds": 120,
+          "tasks": [
+            {
+              "id": "field-gent-vigilon-service-round-other-zones",
+              "skill": "field-gent-vigilon-service:manufacturer-theory",
+              "kind": "question",
+              "theory": true,
+              "required": false,
+              "sourceIds": [
+                "gent-test81"
+              ],
+              "prompt": "What does the EN Vigilon manual say about zones not selected for zone test?",
+              "options": [
+                {
+                  "id": "1",
+                  "text": "They also enter test automatically."
+                },
+                {
+                  "id": "2",
+                  "text": "They continue to operate normally."
+                },
+                {
+                  "id": "3",
+                  "text": "They are all disabled until the menu closes."
+                }
+              ],
+              "correctOptionId": "2",
+              "explanation": "The manual states that zones not in zone-test mode operate normally. A selected zone is not the whole loop or network.",
+              "wrongFeedback": "Selecting one zone does not place all other zones into test or disablement.",
+              "hint": "Use the exact EN Vigilon manual scope and separate panel behaviour from a site plan.",
+              "guide": [
+                "The manual states that zones not in zone-test mode operate normally. A selected zone is not the whole loop or network."
+              ],
+              "answerFeedback": {
+                "1": "Selecting one zone does not place all other zones into test or disablement.",
+                "3": "Selecting one zone does not place all other zones into test or disablement."
+              }
+            },
+            {
+              "id": "field-gent-vigilon-service-round-prepare",
+              "skill": "field-gent-vigilon-service:manufacturer-theory",
+              "kind": "question",
+              "theory": true,
+              "required": false,
+              "sourceIds": [
+                "gent-test81"
+              ],
+              "prompt": "Before real planned testing, which preparation is explicitly described in the commissioning manual?",
+              "options": [
+                {
+                  "id": "1",
+                  "text": "Agree the tests and inform affected personnel through a responsible person."
+                },
+                {
+                  "id": "2",
+                  "text": "Start quietly and explain afterwards."
+                },
+                {
+                  "id": "3",
+                  "text": "Treat an offline course pass as site permission."
+                }
+              ],
+              "correctOptionId": "1",
+              "explanation": "The manual calls for customer consent and communication with affected personnel. A training result is not site authorisation.",
+              "wrongFeedback": "A course completion does not replace site consent or communication.",
+              "hint": "Use the exact EN Vigilon manual scope and separate panel behaviour from a site plan.",
+              "guide": [
+                "The manual calls for customer consent and communication with affected personnel. A training result is not site authorisation."
+              ],
+              "answerFeedback": {
+                "2": "A course completion does not replace site consent or communication.",
+                "3": "A course completion does not replace site consent or communication."
+              }
+            },
+            {
+              "id": "field-gent-vigilon-service-round-mount",
+              "skill": "field-gent-vigilon-service:manufacturer-theory",
+              "kind": "question",
+              "theory": true,
+              "required": false,
+              "sourceIds": [
+                "gent-install21"
+              ],
+              "prompt": "On the applicable VIG1-24/VIG1-72 mounting page, what should happen to removed but unused knockouts?",
+              "options": [
+                {
+                  "id": "1",
+                  "text": "Leave them open for ventilation."
+                },
+                {
+                  "id": "2",
+                  "text": "Hide them behind a cable label."
+                },
+                {
+                  "id": "3",
+                  "text": "Do not leave them open."
+                }
+              ],
+              "correctOptionId": "3",
+              "explanation": "The manufacturer says unused knockouts that have been removed must not be left open. This is the cited panel instruction, not a universal mounting-height rule.",
+              "wrongFeedback": "An open unused entry is specifically excluded by this panel’s mounting instructions.",
+              "hint": "Use the exact EN Vigilon manual scope and separate panel behaviour from a site plan.",
+              "guide": [
+                "The manufacturer says unused knockouts that have been removed must not be left open. This is the cited panel instruction, not a universal mounting-height rule."
+              ],
+              "answerFeedback": {
+                "1": "An open unused entry is specifically excluded by this panel’s mounting instructions.",
+                "2": "An open unused entry is specifically excluded by this panel’s mounting instructions."
+              }
+            }
+          ]
+        },
+        {
+          "id": "gent-finish-round",
+          "title": "Finish and hand over · quick check",
+          "afterLessonId": "close",
+          "optional": true,
+          "suggestedSeconds": 120,
+          "tasks": [
+            {
+              "id": "field-gent-vigilon-service-round-five-seconds",
+              "skill": "field-gent-vigilon-service:manufacturer-theory",
+              "kind": "question",
+              "theory": true,
+              "required": false,
+              "sourceIds": [
+                "gent-test81"
+              ],
+              "prompt": "For the cited EN zone-test mode, what response does the manual describe after a fire event?",
+              "options": [
+                {
+                  "id": "1",
+                  "text": "Five seconds of alarms, followed by automatic silencing and reset."
+                },
+                {
+                  "id": "2",
+                  "text": "No indication or response."
+                },
+                {
+                  "id": "3",
+                  "text": "An indefinite normal fire alarm with no reset."
+                }
+              ],
+              "correctOptionId": "1",
+              "explanation": "The cited manual specifies five seconds, then automatic silencing and panel reset in EN Zone Test. FINDR advances this fictional cycle when you choose its demo-cycle control.",
+              "wrongFeedback": "Use the stated EN Zone Test response; do not substitute normal-fire behaviour or assume no response.",
+              "hint": "Use the exact EN Vigilon manual scope and separate panel behaviour from a site plan.",
+              "guide": [
+                "The cited manual specifies five seconds, then automatic silencing and panel reset in EN Zone Test. FINDR advances this fictional cycle when you choose its demo-cycle control."
+              ],
+              "answerFeedback": {
+                "2": "Use the stated EN Zone Test response; do not substitute normal-fire behaviour or assume no response.",
+                "3": "Use the stated EN Zone Test response; do not substitute normal-fire behaviour or assume no response."
+              }
+            },
+            {
+              "id": "field-gent-vigilon-service-round-test-off",
+              "skill": "field-gent-vigilon-service:manufacturer-theory",
+              "kind": "question",
+              "theory": true,
+              "required": false,
+              "sourceIds": [
+                "gent-test81",
+                "gent-ind9"
+              ],
+              "prompt": "Which two checks belong together at the end of this fictional test?",
+              "options": [
+                {
+                  "id": "1",
+                  "text": "A menu has closed and an old log exists."
+                },
+                {
+                  "id": "2",
+                  "text": "The input is normal and the selected zone is no longer in test."
+                },
+                {
+                  "id": "3",
+                  "text": "The label is readable and the cursor is highlighted."
+                }
+              ],
+              "correctOptionId": "2",
+              "explanation": "A restored input and a cleared zone-test selection are separate conditions. The course verifies both.",
+              "wrongFeedback": "Navigation, labels and old records do not prove the present test state is restored.",
+              "hint": "Use the exact EN Vigilon manual scope and separate panel behaviour from a site plan.",
+              "guide": [
+                "A restored input and a cleared zone-test selection are separate conditions. The course verifies both."
+              ],
+              "answerFeedback": {
+                "1": "Navigation, labels and old records do not prove the present test state is restored.",
+                "3": "Navigation, labels and old records do not prove the present test state is restored."
+              }
+            },
+            {
+              "id": "field-gent-vigilon-service-round-bs-en",
+              "skill": "field-gent-vigilon-service:manufacturer-theory",
+              "kind": "question",
+              "theory": true,
+              "required": false,
+              "sourceIds": [
+                "gent-test81"
+              ],
+              "prompt": "Does this EN zone-test lesson establish the BS-panel Commission mode procedure?",
+              "options": [
+                {
+                  "id": "1",
+                  "text": "Yes; all Vigilon modes mean the same thing."
+                },
+                {
+                  "id": "2",
+                  "text": "Yes; similar keys prove the same scope."
+                },
+                {
+                  "id": "3",
+                  "text": "No; the manual distinguishes the two modes and panel scopes."
+                }
+              ],
+              "correctOptionId": "3",
+              "explanation": "The commissioning manual separately describes Zone Test for EN panels and Commission mode for BS panels. This course teaches the stated EN scope.",
+              "wrongFeedback": "A shared brand or similar keypad does not establish that a different panel mode has identical behaviour.",
+              "hint": "Use the exact EN Vigilon manual scope and separate panel behaviour from a site plan.",
+              "guide": [
+                "The commissioning manual separately describes Zone Test for EN panels and Commission mode for BS panels. This course teaches the stated EN scope."
+              ],
+              "answerFeedback": {
+                "1": "A shared brand or similar keypad does not establish that a different panel mode has identical behaviour.",
+                "2": "A shared brand or similar keypad does not establish that a different panel mode has identical behaviour."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
