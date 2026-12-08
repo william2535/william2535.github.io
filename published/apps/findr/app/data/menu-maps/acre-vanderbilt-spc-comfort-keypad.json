@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "profileId": "acre-vanderbilt-spc-comfort-keypad",
+  "title": "Vanderbilt SPC Comfort · SPCK620 / SPCK623",
+  "baseline": "SPCK620/623 Comfort Keypad Operation Manual · A6V10271018, 01.10.2015, 3.6",
+  "scope": "Read-only User reports for the exact Comfort keypad models, using fictional data. No login or live control.",
+  "panelModels": [
+    "Vanderbilt SPC (Comfort keypad practice only)"
+  ],
+  "keypadModels": [
+    "SPCK620",
+    "SPCK623"
+  ],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "SPCK620/623 Comfort Keypad Operation Manual",
+      "publisher": "Vanderbilt",
+      "edition": "A6V10271018 · 01.10.2015 · 3.6",
+      "url": "https://www.spcsupportinfo.com/connectspcdata/userdata/documentation/SPCK620_623_User_Manual_en.pdf",
+      "totalPdfPages": 48
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Navigate with named menus, not manual section numbers.",
+    "examples": [],
+    "caveats": [
+      "Availability on installed systems depends on the assigned user profile."
+    ]
+  },
+  "navigation": [
+    {
+      "keys": "▲ / ▼",
+      "action": "Move between supported menus and reports."
+    },
+    {
+      "keys": "Select",
+      "action": "Open the highlighted menu or report."
+    },
+    {
+      "keys": "Back",
+      "action": "Return to the preceding practice menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user-menu",
+      "parentId": null,
+      "label": "User menu",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Choose a read-only report in the offline User practice menu.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Local User practice mode",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "system-status",
+      "parentId": "user-menu",
+      "label": "System Status",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Inspect supported system status reports.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Local User practice mode",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "28"
+        }
+      ]
+    },
+    {
+      "id": "battery",
+      "parentId": "system-status",
+      "label": "Battery",
+      "kind": "status",
+      "order": 3,
+      "summary": "Read synthetic battery voltage and current.",
+      "aliases": [
+        "battery status",
+        "battery voltage"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Local User practice mode",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "28"
+        }
+      ]
+    },
+    {
+      "id": "aux",
+      "parentId": "system-status",
+      "label": "AUX",
+      "kind": "status",
+      "order": 4,
+      "summary": "Read synthetic auxiliary supply voltage and current.",
+      "aliases": [
+        "auxiliary supply",
+        "aux power",
+        "auxiliary power status"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Local User practice mode",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "28"
+        }
+      ]
+    },
+    {
+      "id": "event-log",
+      "parentId": "user-menu",
+      "label": "Event Log",
+      "kind": "status",
+      "order": 5,
+      "summary": "Browse synthetic system events by demo date.",
+      "aliases": [
+        "system event history",
+        "view event log"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Local User practice mode",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32,
+          "printedPage": "32"
+        }
+      ]
+    }
+  ],
+  "gaps": [],
+  "coverage": {
+    "mappedAreas": [
+      "System Status · Battery and AUX",
+      "Event Log"
+    ],
+    "excludedAreas": [
+      "Other status reports, credentials, programming and live controls."
+    ],
+    "confidence": "Primary manufacturer manual and offline simulation. No physical-keypad verification.",
+    "hardwareVerified": false
+  }
+}

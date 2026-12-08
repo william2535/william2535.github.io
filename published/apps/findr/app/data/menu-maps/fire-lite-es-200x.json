@@ -1,0 +1,862 @@
+{
+  "profileId": "fire-lite-es-200x",
+  "title": "Fire-Lite ES-200X",
+  "baseline": "ES-200X Series Manual · LS10131-000FL-E Rev D, June 2020",
+  "scope": "Rev D Read Status and a session-only Maintenance clock. FINDR uses fictional values and adapted list displays; no live connection.",
+  "panelModels": [
+    "Fire-Lite ES-200X"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "ES-200X Series Manual · LS10131-000FL-E Rev D, June 2020",
+      "publisher": "Fire-Lite / Honeywell",
+      "edition": "ES-200X Series Manual · LS10131-000FL-E Rev D, June 2020",
+      "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/reference-guides/LS10131-000FL-E.pdf",
+      "totalPdfPages": 168,
+      "sha256": "21ca536531805fa623c9dd8e1a6d19fbee77695e0573a4537b26027ee424cccf"
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Key numbers are local to the displayed page. The manual section numbers are not keypad commands.",
+    "examples": [],
+    "caveats": [
+      "Only the explicitly marked practice branches operate."
+    ]
+  },
+  "navigation": [
+    {
+      "keys": "▲ / ▼",
+      "action": "Move through Read Status pages and the supported lists."
+    },
+    {
+      "keys": "ESC",
+      "action": "Return to the preceding simulated screen."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "read-status",
+      "parentId": null,
+      "label": "Read Status",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Inspect read-only information without changing panel settings.",
+      "simulationStatus": "implemented",
+      "access": "Read Status · fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 114,
+          "printedPage": "114"
+        }
+      ],
+      "code": "1"
+    },
+    {
+      "id": "read-status-1",
+      "parentId": "read-status",
+      "label": "Read Status · screen 1",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Starting page with System Point and Zones.",
+      "simulationStatus": "implemented",
+      "access": "Read Status · fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 114,
+          "printedPage": "114"
+        }
+      ]
+    },
+    {
+      "id": "system-point",
+      "parentId": "read-status-1",
+      "label": "System Point",
+      "kind": "menu",
+      "order": 3,
+      "summary": "Select a detector or module and inspect a fictional point.",
+      "simulationStatus": "implemented",
+      "access": "Read Status · fictional practice",
+      "aliases": [
+        "device status",
+        "point status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 114,
+          "printedPage": "114"
+        }
+      ],
+      "code": "1"
+    },
+    {
+      "id": "detector",
+      "parentId": "system-point",
+      "label": "Detector",
+      "kind": "status",
+      "order": 4,
+      "summary": "Choose the trainer’s sample detector 041; the status reports the point and assigned zone.",
+      "simulationStatus": "implemented",
+      "access": "Read Status · fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 115,
+          "printedPage": "115"
+        }
+      ],
+      "code": "1"
+    },
+    {
+      "id": "module",
+      "parentId": "system-point",
+      "label": "Module",
+      "kind": "status",
+      "order": 5,
+      "summary": "Choose the trainer’s sample module 052 and read its indicated state.",
+      "simulationStatus": "implemented",
+      "access": "Read Status · fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 115,
+          "printedPage": "115"
+        }
+      ],
+      "code": "2"
+    },
+    {
+      "id": "zones",
+      "parentId": "read-status-1",
+      "label": "Zones",
+      "kind": "menu",
+      "order": 6,
+      "summary": "See two documented Zones pages; the first three zone lists work in FINDR.",
+      "simulationStatus": "implemented",
+      "access": "Read Status · fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 115,
+          "printedPage": "115"
+        }
+      ],
+      "code": "2"
+    },
+    {
+      "id": "zones-installed",
+      "parentId": "zones",
+      "label": "Zones Installed",
+      "kind": "status",
+      "order": 7,
+      "summary": "Lists the software zones in the fictional example.",
+      "simulationStatus": "implemented",
+      "access": "Read Status · fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 115,
+          "printedPage": "115"
+        }
+      ],
+      "code": "1"
+    },
+    {
+      "id": "zones-enabled",
+      "parentId": "zones",
+      "label": "Zones Enabled",
+      "kind": "status",
+      "order": 8,
+      "summary": "Lists the example zones that are enabled.",
+      "simulationStatus": "implemented",
+      "access": "Read Status · fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 115,
+          "printedPage": "115"
+        }
+      ],
+      "code": "2"
+    },
+    {
+      "id": "zones-disabled",
+      "parentId": "zones",
+      "label": "Zones Disabled",
+      "kind": "status",
+      "order": 9,
+      "summary": "Lists the fictional disabled zones; viewing does not change them.",
+      "simulationStatus": "implemented",
+      "access": "Read Status · fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 115,
+          "printedPage": "115"
+        }
+      ],
+      "code": "3"
+    },
+    {
+      "id": "special-purpose",
+      "parentId": "zones",
+      "label": "Special Purpose",
+      "kind": "reference",
+      "order": 10,
+      "summary": "Documented special-purpose zone information.",
+      "simulationStatus": "reference-only",
+      "access": "Read Status · manual reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 115,
+          "printedPage": "115"
+        }
+      ]
+    },
+    {
+      "id": "zone-type",
+      "parentId": "zones",
+      "label": "Zone Type",
+      "kind": "reference",
+      "order": 11,
+      "summary": "Documented report for assigned zone types.",
+      "simulationStatus": "reference-only",
+      "access": "Read Status · manual reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 115,
+          "printedPage": "115"
+        }
+      ]
+    },
+    {
+      "id": "zone-message",
+      "parentId": "zones",
+      "label": "Zone Message",
+      "kind": "reference",
+      "order": 12,
+      "summary": "Documented report for programmed zone messages.",
+      "simulationStatus": "reference-only",
+      "access": "Read Status · manual reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 115,
+          "printedPage": "115"
+        }
+      ]
+    },
+    {
+      "id": "read-status-2",
+      "parentId": "read-status",
+      "label": "Read Status · screen 2",
+      "kind": "menu",
+      "order": 13,
+      "summary": "Use the next Read Status page for the trouble reminder and timer reports.",
+      "simulationStatus": "implemented",
+      "access": "Read Status · fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 114,
+          "printedPage": "114"
+        }
+      ]
+    },
+    {
+      "id": "trouble-reminder",
+      "parentId": "read-status-2",
+      "label": "Trouble Reminder",
+      "kind": "status",
+      "order": 14,
+      "summary": "Read the practice reminder interval without altering it.",
+      "simulationStatus": "implemented",
+      "access": "Read Status · fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 116,
+          "printedPage": "116"
+        }
+      ],
+      "code": "1"
+    },
+    {
+      "id": "timers",
+      "parentId": "read-status-2",
+      "label": "Timers",
+      "kind": "status",
+      "order": 15,
+      "summary": "Read the two timer screens. The AC Loss Delay reading is in hours, unlike the others.",
+      "simulationStatus": "implemented",
+      "access": "Read Status · fictional practice",
+      "aliases": [
+        "read delay times",
+        "ac loss delay"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 116,
+          "printedPage": "116"
+        }
+      ],
+      "code": "2"
+    },
+    {
+      "id": "nacs",
+      "parentId": "read-status-2",
+      "label": "NACs",
+      "kind": "reference",
+      "order": 16,
+      "summary": "Documented inspection of notification appliance circuits; not simulated.",
+      "simulationStatus": "reference-only",
+      "access": "Read Status · manual reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 116,
+          "printedPage": "116"
+        }
+      ]
+    },
+    {
+      "id": "read-status-3",
+      "parentId": "read-status",
+      "label": "Read Status · screen 3",
+      "kind": "menu",
+      "order": 17,
+      "summary": "The third Read Status page contains Relays, Program Check and History.",
+      "simulationStatus": "implemented",
+      "access": "Read Status · fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 114,
+          "printedPage": "114"
+        }
+      ]
+    },
+    {
+      "id": "relays",
+      "parentId": "read-status-3",
+      "label": "Relays",
+      "kind": "menu",
+      "order": 18,
+      "summary": "Open the three read-only relay function reports. The practice fixture does not operate any output.",
+      "simulationStatus": "implemented",
+      "access": "Read Status · fictional practice",
+      "aliases": [
+        "relay status",
+        "relay functions",
+        "read output relay"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 116,
+          "printedPage": "116"
+        }
+      ],
+      "code": "1"
+    },
+    {
+      "id": "relay-1",
+      "parentId": "relays",
+      "label": "Relay 1",
+      "kind": "status",
+      "order": 19,
+      "summary": "View the fictional configured Alarm function without switching the relay.",
+      "simulationStatus": "implemented",
+      "access": "Read Status · fictional practice",
+      "aliases": [
+        "alarm relay"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 116,
+          "printedPage": "116"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "27"
+        }
+      ],
+      "code": "1"
+    },
+    {
+      "id": "relay-2",
+      "parentId": "relays",
+      "label": "Relay 2",
+      "kind": "status",
+      "order": 20,
+      "summary": "View the fixed Trouble function without switching the relay.",
+      "simulationStatus": "implemented",
+      "access": "Read Status · fictional practice",
+      "aliases": [
+        "trouble relay"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 116,
+          "printedPage": "116"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "27"
+        }
+      ],
+      "code": "2"
+    },
+    {
+      "id": "relay-3",
+      "parentId": "relays",
+      "label": "Relay 3",
+      "kind": "status",
+      "order": 21,
+      "summary": "View the fictional configured Supervisory function without switching the relay.",
+      "simulationStatus": "implemented",
+      "access": "Read Status · fictional practice",
+      "aliases": [
+        "supervisory relay"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 116,
+          "printedPage": "116"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "27"
+        }
+      ],
+      "code": "3"
+    },
+    {
+      "id": "program-check",
+      "parentId": "read-status-3",
+      "label": "Program Check",
+      "kind": "reference",
+      "order": 22,
+      "summary": "Documented configuration report; not simulated.",
+      "simulationStatus": "reference-only",
+      "access": "Read Status · manual reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 116,
+          "printedPage": "116"
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "parentId": "read-status-3",
+      "label": "History",
+      "kind": "menu",
+      "order": 23,
+      "summary": "Select a historical event category. All records are fictional.",
+      "simulationStatus": "implemented",
+      "access": "Read Status · fictional practice",
+      "aliases": [
+        "view event log",
+        "read event log",
+        "alarm history"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 117,
+          "printedPage": "117"
+        }
+      ],
+      "code": "3"
+    },
+    {
+      "id": "view-all",
+      "parentId": "history",
+      "label": "View All",
+      "kind": "status",
+      "order": 24,
+      "summary": "Browse all sample events, not just alarms.",
+      "simulationStatus": "implemented",
+      "access": "Read Status · fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 117,
+          "printedPage": "117"
+        }
+      ],
+      "code": "1"
+    },
+    {
+      "id": "view-alarms",
+      "parentId": "history",
+      "label": "View Alarms",
+      "kind": "status",
+      "order": 25,
+      "summary": "Browse the fictional alarm records only.",
+      "simulationStatus": "implemented",
+      "access": "Read Status · fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 117,
+          "printedPage": "117"
+        }
+      ],
+      "code": "2"
+    },
+    {
+      "id": "view-other",
+      "parentId": "history",
+      "label": "View Other Events",
+      "kind": "status",
+      "order": 26,
+      "summary": "Browse sample trouble and supervisory records.",
+      "simulationStatus": "implemented",
+      "access": "Read Status · fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 117,
+          "printedPage": "117"
+        }
+      ],
+      "code": "3"
+    },
+    {
+      "id": "annunciators",
+      "parentId": "read-status",
+      "label": "Annunciators",
+      "kind": "reference",
+      "order": 27,
+      "summary": "Listed in the manufacturer’s Read Status section. No interactive route is claimed.",
+      "simulationStatus": "reference-only",
+      "access": "Read Status · manual reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 117,
+          "printedPage": "117"
+        }
+      ]
+    },
+    {
+      "id": "communicator",
+      "parentId": "read-status",
+      "label": "Communicator",
+      "kind": "reference",
+      "order": 28,
+      "summary": "Listed in the manufacturer’s Read Status section. No interactive route is claimed.",
+      "simulationStatus": "reference-only",
+      "access": "Read Status · manual reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 117,
+          "printedPage": "117"
+        }
+      ]
+    },
+    {
+      "id": "print",
+      "parentId": "read-status",
+      "label": "Print",
+      "kind": "reference",
+      "order": 29,
+      "summary": "Listed in the manufacturer’s Read Status section. No interactive route is claimed.",
+      "simulationStatus": "reference-only",
+      "access": "Read Status · manual reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 118,
+          "printedPage": "118"
+        }
+      ]
+    },
+    {
+      "id": "time-date",
+      "parentId": "read-status",
+      "label": "Time/Date",
+      "kind": "reference",
+      "order": 30,
+      "summary": "Read Status daylight-saving readback, as described on page 120; it does not edit the clock. Separate from the playable Maintenance Time/Date controls.",
+      "simulationStatus": "reference-only",
+      "access": "Read Status · manual reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 120,
+          "printedPage": "120"
+        }
+      ]
+    },
+    {
+      "id": "battery-charger",
+      "parentId": "read-status",
+      "label": "Battery Charger",
+      "kind": "reference",
+      "order": 31,
+      "summary": "Listed in the manufacturer’s Read Status section. No interactive route is claimed.",
+      "simulationStatus": "reference-only",
+      "access": "Read Status · manual reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 120,
+          "printedPage": "120"
+        }
+      ]
+    },
+    {
+      "id": "supervision",
+      "parentId": "read-status",
+      "label": "4XTM Supervision",
+      "kind": "reference",
+      "order": 32,
+      "summary": "Listed in the manufacturer’s Read Status section. No interactive route is claimed.",
+      "simulationStatus": "reference-only",
+      "access": "Read Status · manual reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 120,
+          "printedPage": "120"
+        }
+      ]
+    },
+    {
+      "id": "remote-sync",
+      "parentId": "read-status",
+      "label": "Remote Sync",
+      "kind": "reference",
+      "order": 33,
+      "summary": "Listed in the manufacturer’s Read Status section. No interactive route is claimed.",
+      "simulationStatus": "reference-only",
+      "access": "Read Status · manual reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 120,
+          "printedPage": "120"
+        }
+      ]
+    },
+    {
+      "id": "maintenance-screen-2",
+      "parentId": null,
+      "label": "Maintenance · screen 2",
+      "kind": "menu",
+      "order": 34,
+      "simulationStatus": "implemented",
+      "access": "Fictional Maintenance practice",
+      "summary": "The labelled FINDR mode shortcut starts here without a login. Only the System clock route is supported.",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 104,
+          "printedPage": "104"
+        }
+      ]
+    },
+    {
+      "id": "maintenance-system",
+      "parentId": "maintenance-screen-2",
+      "label": "System",
+      "kind": "menu",
+      "order": 35,
+      "simulationStatus": "implemented",
+      "access": "Fictional Maintenance practice",
+      "summary": "Navigate from System Screen 1 to the second screen. Other labels are shown for recognition only.",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 104,
+          "printedPage": "104"
+        }
+      ]
+    },
+    {
+      "id": "maintenance-clock",
+      "parentId": "maintenance-system",
+      "label": "Time/Date (Maintenance)",
+      "kind": "menu",
+      "order": 36,
+      "simulationStatus": "implemented",
+      "access": "Fictional Maintenance practice",
+      "summary": "Opens the simulated editable clock, separate from the Read Status daylight-saving report.",
+      "aliases": [
+        "set clock",
+        "adjust time and date"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 104,
+          "printedPage": "104"
+        }
+      ]
+    },
+    {
+      "id": "maintenance-time",
+      "parentId": "maintenance-clock",
+      "label": "Time",
+      "kind": "setting",
+      "order": 37,
+      "simulationStatus": "implemented",
+      "access": "Fictional Maintenance practice",
+      "summary": "Enter valid 12-hour HHMM and select AM or PM. Escape cancels unfinished entry; it never touches the device clock.",
+      "aliases": [
+        "change demo time"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 104,
+          "printedPage": "104"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 73,
+          "printedPage": "73"
+        }
+      ]
+    },
+    {
+      "id": "maintenance-date",
+      "parentId": "maintenance-clock",
+      "label": "Date",
+      "kind": "setting",
+      "order": 38,
+      "simulationStatus": "implemented",
+      "access": "Fictional Maintenance practice",
+      "summary": "Enter MMDDYY and the trainer validates the calendar date before applying it. Display ordering can differ in 24-hour mode.",
+      "aliases": [
+        "change demo date"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 104,
+          "printedPage": "104"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 73,
+          "printedPage": "73"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 74,
+          "printedPage": "74"
+        }
+      ]
+    },
+    {
+      "id": "maintenance-clock-format",
+      "parentId": "maintenance-clock",
+      "label": "Clock Format",
+      "kind": "setting",
+      "order": 39,
+      "simulationStatus": "implemented",
+      "access": "Fictional Maintenance practice",
+      "summary": "Toggle 12HR/24HR. The guide specifies day-first date display in 24HR format without changing the stored date or time.",
+      "aliases": [
+        "12hr 24hr display"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 104,
+          "printedPage": "104"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 74,
+          "printedPage": "74"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 107,
+          "printedPage": "107"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Exact-edition map with matched offline practice and clearly labelled references.",
+    "mappedAreas": [
+      "System Point",
+      "Zones",
+      "Trouble Reminder",
+      "Timers",
+      "Relays",
+      "History",
+      "Fictional Maintenance Screen 2 clock with time, date and display format"
+    ],
+    "excludedAreas": [
+      "Other programming, real equipment controls, and unverified or reference-only reports."
+    ],
+    "confidence": "Primary manufacturer manual and offline simulation. No physical-panel verification.",
+    "hardwareVerified": false
+  },
+  "gaps": [
+    {
+      "id": "extra-read-status",
+      "title": "Additional read-only screens",
+      "question": "Which other Read Status branches have enough evidence for hands-on practice?",
+      "reason": "Some branches are indexed but are not reproduced in the trainer.",
+      "neededEvidence": "Verify the exact screen sequence and safe demo state.",
+      "affectedNodeIds": [
+        "zone-type",
+        "zone-message",
+        "nacs",
+        "program-check"
+      ]
+    }
+  ]
+}

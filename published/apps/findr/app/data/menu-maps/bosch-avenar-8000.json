@@ -1,0 +1,663 @@
+{
+  "profileId": "bosch-avenar-8000",
+  "title": "Bosch AVENAR panel 8000",
+  "baseline": "AVENAR panel series User Manual · F.01U.378.877 · 9.0 (2025-04)",
+  "scope": "AVENAR panel 8000 only. Fictional diagnostics and history. Not a firmware capture or a generic Bosch panel map.",
+  "panelModels": [
+    "AVENAR panel 8000"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "AVENAR panel series User Manual",
+      "publisher": "Bosch Sicherheitssysteme GmbH",
+      "edition": "F.01U.378.877 · 9.0 (2025-04)",
+      "url": "https://cdn.commerce.boschsecurity.com/public/documents/AVENAR_panel_series_Operation_Manual_enUS_79561169035.pdf",
+      "totalPdfPages": 102
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Touches select labelled options; slot numbers are demo identifiers.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Touch / Back",
+      "action": "Open a labelled branch or go back to the previous list."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "diagnostics",
+      "parentId": null,
+      "label": "Diagnostics",
+      "kind": "menu",
+      "order": 1,
+      "simulationStatus": "implemented",
+      "summary": "Open read-only sample reports and history.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 58,
+          "printedPage": "58"
+        }
+      ]
+    },
+    {
+      "id": "passport",
+      "parentId": "diagnostics",
+      "label": "Panel passport",
+      "kind": "status",
+      "order": 2,
+      "simulationStatus": "implemented",
+      "summary": "Read example licence, production and firmware fields. Identifiers are omitted or fictional.",
+      "access": "Fictional practice",
+      "aliases": [
+        "controller details",
+        "firmware version",
+        "panel serial number"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 61,
+          "printedPage": "61"
+        }
+      ]
+    },
+    {
+      "id": "licence",
+      "parentId": "passport",
+      "label": "License",
+      "kind": "status",
+      "order": 3,
+      "simulationStatus": "implemented",
+      "summary": "Shows the fictional licence tier, not a compatibility judgement.",
+      "access": "Fictional practice",
+      "aliases": [
+        "licence tier"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 61,
+          "printedPage": "61"
+        }
+      ]
+    },
+    {
+      "id": "firmware",
+      "parentId": "passport",
+      "label": "Firmware version",
+      "kind": "status",
+      "order": 4,
+      "simulationStatus": "implemented",
+      "summary": "Sample firmware value in the panel passport.",
+      "access": "Fictional practice",
+      "aliases": [
+        "panel software"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 61,
+          "printedPage": "61"
+        }
+      ]
+    },
+    {
+      "id": "modules",
+      "parentId": "diagnostics",
+      "label": "Modules",
+      "kind": "menu",
+      "order": 5,
+      "simulationStatus": "implemented",
+      "summary": "Open the implemented fictional slot-number list.",
+      "access": "Fictional practice",
+      "aliases": [
+        "module diagnostics"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 59,
+          "printedPage": "59"
+        }
+      ]
+    },
+    {
+      "id": "by-number",
+      "parentId": "modules",
+      "label": "By number",
+      "kind": "menu",
+      "order": 6,
+      "simulationStatus": "implemented",
+      "summary": "Open the fictional slot list.",
+      "access": "Fictional practice",
+      "aliases": [
+        "slot number"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 59,
+          "printedPage": "59"
+        }
+      ]
+    },
+    {
+      "id": "module-status",
+      "parentId": "modules",
+      "label": "Module status",
+      "kind": "status",
+      "order": 8,
+      "simulationStatus": "implemented",
+      "summary": "Read example communication state for the chosen slot.",
+      "access": "Fictional practice",
+      "aliases": [
+        "check module status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 59,
+          "printedPage": "59"
+        }
+      ]
+    },
+    {
+      "id": "module-compatibility",
+      "parentId": "modules",
+      "label": "Module Compatibility",
+      "kind": "status",
+      "order": 9,
+      "simulationStatus": "implemented",
+      "summary": "Read an illustrative result for the chosen slot.",
+      "access": "Fictional practice",
+      "aliases": [
+        "check module compatibility"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 59,
+          "printedPage": "59"
+        }
+      ]
+    },
+    {
+      "id": "module-passport",
+      "parentId": "modules",
+      "label": "Module passport",
+      "kind": "status",
+      "order": 10,
+      "simulationStatus": "implemented",
+      "summary": "Read both fictional module information pages.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 59,
+          "printedPage": "59"
+        }
+      ]
+    },
+    {
+      "id": "module-counters",
+      "parentId": "modules",
+      "label": "Module status and counters",
+      "kind": "status",
+      "order": 11,
+      "simulationStatus": "implemented",
+      "summary": "Read module status and sample counters without resetting them.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 59,
+          "printedPage": "59"
+        }
+      ]
+    },
+    {
+      "id": "element-details",
+      "parentId": "diagnostics",
+      "label": "Element details",
+      "kind": "menu",
+      "order": 12,
+      "simulationStatus": "implemented",
+      "summary": "Choose a fictional LSN module and a read-only report scope.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 58,
+          "printedPage": "58"
+        }
+      ]
+    },
+    {
+      "id": "hardware",
+      "parentId": "diagnostics",
+      "label": "Hardware",
+      "kind": "menu",
+      "order": 13,
+      "simulationStatus": "implemented",
+      "summary": "Open the silent lamp or display colour previews.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 59,
+          "printedPage": "59"
+        }
+      ]
+    },
+    {
+      "id": "diagnostic-history",
+      "parentId": "diagnostics",
+      "label": "History log",
+      "kind": "menu",
+      "order": 14,
+      "simulationStatus": "implemented",
+      "summary": "Open the same fictional records as Maintenance.",
+      "access": "Fictional practice",
+      "aliases": [
+        "diagnostic event history"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 11,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "maintenance",
+      "parentId": null,
+      "label": "Maintenance",
+      "kind": "menu",
+      "order": 15,
+      "simulationStatus": "implemented",
+      "summary": "The read-only practice branch leads to History log.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 63,
+          "printedPage": "63"
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "parentId": "maintenance",
+      "label": "History log",
+      "kind": "menu",
+      "order": 16,
+      "simulationStatus": "implemented",
+      "summary": "Filter and review chronological example records.",
+      "access": "Fictional practice",
+      "aliases": [
+        "view event log",
+        "event history"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 73,
+          "printedPage": "73"
+        }
+      ]
+    },
+    {
+      "id": "event-types",
+      "parentId": "history",
+      "label": "Event types",
+      "kind": "menu",
+      "order": 17,
+      "simulationStatus": "implemented",
+      "summary": "Choose Fault, Alarm or Information then view the matching samples.",
+      "access": "Fictional practice",
+      "aliases": [
+        "filter event history",
+        "fault history"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 73,
+          "printedPage": "73"
+        }
+      ]
+    },
+    {
+      "id": "history-results",
+      "parentId": "history",
+      "label": "Show in history log",
+      "kind": "status",
+      "order": 18,
+      "simulationStatus": "implemented",
+      "summary": "Show the selected sample category, or clear the filter to inspect the full sample list.",
+      "access": "Fictional practice",
+      "aliases": [
+        "show all events"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 74,
+          "printedPage": "74"
+        }
+      ]
+    },
+    {
+      "id": "period",
+      "parentId": "history",
+      "label": "Period",
+      "kind": "reference",
+      "order": 19,
+      "simulationStatus": "reference-only",
+      "summary": "Documented filter, not simulated.",
+      "access": "Manual reference only",
+      "aliases": [
+        "date range"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 73,
+          "printedPage": "73"
+        }
+      ]
+    },
+    {
+      "id": "device-types",
+      "parentId": "history",
+      "label": "Device types",
+      "kind": "reference",
+      "order": 20,
+      "simulationStatus": "reference-only",
+      "summary": "Documented filter, not simulated.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 73,
+          "printedPage": "73"
+        }
+      ]
+    },
+    {
+      "id": "element-lsn-module",
+      "parentId": "element-details",
+      "label": "LSN module selection",
+      "kind": "selection",
+      "order": 20,
+      "simulationStatus": "implemented",
+      "summary": "Select a fitted example module by slot number.",
+      "access": "Manual reference only",
+      "aliases": [
+        "LSN slot",
+        "module slot"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 58,
+          "printedPage": "58"
+        }
+      ]
+    },
+    {
+      "id": "element-one",
+      "parentId": "element-lsn-module",
+      "label": "All info for one element",
+      "kind": "status",
+      "order": 21,
+      "simulationStatus": "implemented",
+      "summary": "Choose one example element for all its sample fields.",
+      "access": "Manual reference only",
+      "aliases": [
+        "individual element diagnostics",
+        "single element"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 58,
+          "printedPage": "58"
+        }
+      ]
+    },
+    {
+      "id": "element-group",
+      "parentId": "element-lsn-module",
+      "label": "Info for element group",
+      "kind": "menu",
+      "order": 22,
+      "simulationStatus": "implemented",
+      "summary": "Mark selected example elements, select a sample data type and Start.",
+      "access": "Manual reference only",
+      "aliases": [
+        "element group diagnostics",
+        "multiple points"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 58,
+          "printedPage": "58"
+        }
+      ]
+    },
+    {
+      "id": "element-all",
+      "parentId": "element-lsn-module",
+      "label": "Info for all elements on the module",
+      "kind": "menu",
+      "order": 23,
+      "simulationStatus": "implemented",
+      "summary": "Sweep all example elements on the selected module.",
+      "access": "Manual reference only",
+      "aliases": [
+        "all element diagnostics",
+        "all module devices"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 58,
+          "printedPage": "58"
+        }
+      ]
+    },
+    {
+      "id": "element-group-select",
+      "parentId": "element-group",
+      "label": "Select elements",
+      "kind": "selection",
+      "order": 24,
+      "simulationStatus": "implemented",
+      "summary": "Toggle individual fictional elements before confirming Yes.",
+      "access": "Manual reference only",
+      "aliases": [
+        "choose group points",
+        "mark device rows"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 59,
+          "printedPage": "59"
+        }
+      ]
+    },
+    {
+      "id": "element-group-data",
+      "parentId": "element-group",
+      "label": "Diagnostic data type",
+      "kind": "selection",
+      "order": 25,
+      "simulationStatus": "implemented",
+      "summary": "Choose a demo data type; cancel or start the sample report.",
+      "access": "Manual reference only",
+      "aliases": [
+        "group diagnostic data"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 59,
+          "printedPage": "59"
+        }
+      ]
+    },
+    {
+      "id": "element-group-results",
+      "parentId": "element-group",
+      "label": "Diagnostic results",
+      "kind": "status",
+      "order": 26,
+      "simulationStatus": "implemented",
+      "summary": "Browse paginated sample results and refresh the same fixture.",
+      "access": "Manual reference only",
+      "aliases": [
+        "group diagnostic results",
+        "refresh diagnostics"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 59,
+          "printedPage": "59"
+        }
+      ]
+    },
+    {
+      "id": "module-passport-pages",
+      "parentId": "module-passport",
+      "label": "Diagnostic pages",
+      "kind": "status",
+      "order": 27,
+      "simulationStatus": "implemented",
+      "summary": "Previous and Next browse the demo passport pages.",
+      "access": "Manual reference only",
+      "aliases": [
+        "module identification",
+        "passport pages"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 59,
+          "printedPage": "59"
+        }
+      ]
+    },
+    {
+      "id": "module-counter-pages",
+      "parentId": "module-counters",
+      "label": "LSN module readout",
+      "kind": "status",
+      "order": 28,
+      "simulationStatus": "implemented",
+      "summary": "Previous and Next browse status and counters; Refresh does not change the fixture.",
+      "access": "Manual reference only",
+      "aliases": [
+        "read counters",
+        "LSN module status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 59,
+          "printedPage": "59"
+        }
+      ]
+    },
+    {
+      "id": "hardware-led",
+      "parentId": "hardware",
+      "label": "LED test",
+      "kind": "status",
+      "order": 29,
+      "simulationStatus": "implemented",
+      "summary": "Show the fictional LED bank lit; no hardware or buzzer.",
+      "aliases": [
+        "lamp preview"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 59,
+          "printedPage": "59"
+        }
+      ]
+    },
+    {
+      "id": "hardware-display",
+      "parentId": "hardware",
+      "label": "Display test",
+      "kind": "status",
+      "order": 30,
+      "simulationStatus": "implemented",
+      "summary": "Step through five static display colour samples and return to Hardware.",
+      "aliases": [
+        "display colour check"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 60,
+          "printedPage": "60"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index the manual-backed offline diagnostic and history panels.",
+    "mappedAreas": [
+      "Panel passport",
+      "Module lists",
+      "Module status",
+      "History filters"
+    ],
+    "excludedAreas": [
+      "Live equipment",
+      "Configuration and controls",
+      "Unverified diagnostic screen details"
+    ],
+    "confidence": "Manufacturer manual only; no physical verification.",
+    "hardwareVerified": false
+  },
+  "gaps": [
+    {
+      "id": "fields",
+      "title": "Additional diagnostic and history views",
+      "question": "Which can be simulated without inferring fields or controls?",
+      "reason": "Manual labels exist; full interaction has not been reproduced.",
+      "neededEvidence": "Matching firmware screen captures and complete safe flows.",
+      "affectedNodeIds": [
+        "module-passport",
+        "module-counters",
+        "element-details",
+        "hardware",
+        "period",
+        "device-types"
+      ]
+    }
+  ]
+}

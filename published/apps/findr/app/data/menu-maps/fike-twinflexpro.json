@@ -1,0 +1,1555 @@
+{
+  "profileId": "fike-twinflexpro",
+  "title": "Fike TWINFLEXpro · original Test Build",
+  "baseline": "Fike TWINFLEXpro Control Panel User Guide · 26-1028 Issue 3",
+  "scope": "Original TWINFLEXpro control panel from V2.00, 4/8-zone fascia documentation and eight-zone fictional Test Build. This is not the TWINFLEXpro² main emulator, a repeater, or a 2-zone fascia mapping. Includes read-only reports, reversible fictional screen/indicator/key checks, and a local demo clock. No connection to equipment.",
+  "panelModels": [
+    "Fike TWINFLEXpro original (4/8-zone fascia; eight-zone training example)"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Fike TWINFLEXpro Control Panel User Guide · 26-1028 Issue 3",
+      "publisher": "Fike",
+      "edition": "26-1028 Issue 3, panels from V2.00",
+      "url": "https://docs.facpmanuals.com/manuals/Fike/twinflexpro-user-guide-rev3.pdf",
+      "totalPdfPages": 32
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Match the displayed report labels in the matching offline role. Reference entries do not establish a physical button sequence.",
+    "examples": [],
+    "caveats": [
+      "Original pro only. Do not reuse pro² or repeater menu labels.",
+      "No access codes, live-panel adjustments, alarm controls or operating procedures are reproduced."
+    ]
+  },
+  "navigation": [
+    {
+      "keys": "▲ / ▼",
+      "action": "Move through the fictional record list."
+    },
+    {
+      "keys": "Esc",
+      "action": "Leave the example read-only report."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "normal",
+      "parentId": null,
+      "label": "Normal (Level 1)",
+      "kind": "menu",
+      "order": 1,
+      "simulationStatus": "implemented",
+      "summary": "The original panel only shows this menu when a fire, fault or disablement is already present. The training route uses a fictional example.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "normal-events",
+      "parentId": "normal",
+      "label": "View Events",
+      "kind": "menu",
+      "order": 2,
+      "simulationStatus": "implemented",
+      "summary": "Read the current readouts. This list is distinct from saved event history.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "active events",
+        "current event log"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "normal-fires",
+      "parentId": "normal-events",
+      "label": "Current Fires",
+      "kind": "status",
+      "order": 3,
+      "simulationStatus": "implemented",
+      "summary": "Read the current active fire records; the report is not a historical log.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "normal-faults",
+      "parentId": "normal-events",
+      "label": "Current Faults",
+      "kind": "status",
+      "order": 4,
+      "simulationStatus": "implemented",
+      "summary": "Read the currently active faults without changing their status.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "normal-disables",
+      "parentId": "normal-events",
+      "label": "Current Disables",
+      "kind": "status",
+      "order": 5,
+      "simulationStatus": "implemented",
+      "summary": "Read the displayed record of existing restrictions. No change action is mapped.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "user",
+      "parentId": null,
+      "label": "User (Level 2A)",
+      "kind": "menu",
+      "order": 6,
+      "simulationStatus": "implemented",
+      "summary": "The documented User role has a read-only current-events list, including warnings. The trainer selects a fictional role, not a real access procedure.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ]
+    },
+    {
+      "id": "user-events",
+      "parentId": "user",
+      "label": "View Current Events",
+      "kind": "menu",
+      "order": 7,
+      "simulationStatus": "implemented",
+      "summary": "Read the current readouts. This list is distinct from saved event history.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "active events",
+        "current event log"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ]
+    },
+    {
+      "id": "user-fires",
+      "parentId": "user-events",
+      "label": "Current Fires",
+      "kind": "status",
+      "order": 8,
+      "simulationStatus": "implemented",
+      "summary": "Read the current active fire records; the report is not a historical log.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ]
+    },
+    {
+      "id": "user-faults",
+      "parentId": "user-events",
+      "label": "Current Faults",
+      "kind": "status",
+      "order": 9,
+      "simulationStatus": "implemented",
+      "summary": "Read the currently active faults without changing their status.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ]
+    },
+    {
+      "id": "user-disables",
+      "parentId": "user-events",
+      "label": "Current Disables",
+      "kind": "status",
+      "order": 10,
+      "simulationStatus": "implemented",
+      "summary": "Read the displayed record of existing restrictions. No change action is mapped.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ]
+    },
+    {
+      "id": "user-warnings",
+      "parentId": "user-events",
+      "label": "Current Warnings",
+      "kind": "status",
+      "order": 11,
+      "simulationStatus": "implemented",
+      "summary": "Read the visible warning list without changing the panel.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "supervisor",
+      "parentId": null,
+      "label": "Supervisor (Level 2B)",
+      "kind": "menu",
+      "order": 12,
+      "simulationStatus": "implemented",
+      "summary": "This map covers existing readouts and read-only history in the fictional Supervisor view.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "supervisor-events",
+      "parentId": "supervisor",
+      "label": "View Current Events",
+      "kind": "menu",
+      "order": 13,
+      "simulationStatus": "implemented",
+      "summary": "Read the current readouts. This list is distinct from saved event history.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "active events",
+        "current event log"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "supervisor-fires",
+      "parentId": "supervisor-events",
+      "label": "Current Fires",
+      "kind": "status",
+      "order": 14,
+      "simulationStatus": "implemented",
+      "summary": "Read the current active fire records; the report is not a historical log.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "supervisor-faults",
+      "parentId": "supervisor-events",
+      "label": "Current Faults",
+      "kind": "status",
+      "order": 15,
+      "simulationStatus": "implemented",
+      "summary": "Read the currently active faults without changing their status.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "supervisor-disables",
+      "parentId": "supervisor-events",
+      "label": "Current Disables",
+      "kind": "status",
+      "order": 16,
+      "simulationStatus": "implemented",
+      "summary": "Read the displayed record of existing restrictions. No change action is mapped.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "supervisor-warnings",
+      "parentId": "supervisor-events",
+      "label": "Current Warnings",
+      "kind": "status",
+      "order": 17,
+      "simulationStatus": "implemented",
+      "summary": "Read the visible warning list without changing the panel.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "view-logs",
+      "parentId": "supervisor",
+      "label": "View Logs",
+      "kind": "menu",
+      "order": 18,
+      "simulationStatus": "implemented",
+      "summary": "History is separate from current-event lists. The four detailed choices display fictional stored records.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "history",
+        "historical events",
+        "event logs"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "19"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "all-logs",
+      "parentId": "view-logs",
+      "label": "All Event Logs",
+      "kind": "status",
+      "order": 19,
+      "simulationStatus": "implemented",
+      "summary": "Read the existing mixed sample history. The manufacturer describes a capacity of 500 in this original-panel guide without specifying independent category quotas.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "all events",
+        "event log capacity"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "fire-logs",
+      "parentId": "view-logs",
+      "label": "Fire Logs",
+      "kind": "status",
+      "order": 20,
+      "simulationStatus": "implemented",
+      "summary": "Only historical fire conditions appear in this list.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "fire event log",
+        "historic fires"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "fault-logs",
+      "parentId": "view-logs",
+      "label": "Fault Logs",
+      "kind": "status",
+      "order": 21,
+      "simulationStatus": "implemented",
+      "summary": "Only historical fault conditions appear in this list.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "fault history",
+        "fault event log"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "panel-logs",
+      "parentId": "view-logs",
+      "label": "Panel Event Logs",
+      "kind": "status",
+      "order": 22,
+      "simulationStatus": "implemented",
+      "summary": "Read historical events generated by the panel itself.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "panel history",
+        "panel event log"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "history-fields",
+      "parentId": "view-logs",
+      "label": "Event readout fields",
+      "kind": "reference",
+      "order": 23,
+      "simulationStatus": "reference-only",
+      "summary": "Field descriptions based on the printed Issue 3 displays, not additional selectable menus.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "entry-number",
+      "parentId": "history-fields",
+      "label": "Event ordinal and total",
+      "kind": "status",
+      "order": 24,
+      "simulationStatus": "reference-only",
+      "summary": "The history example shows the displayed record position and the total in that category.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "entry-zone",
+      "parentId": "history-fields",
+      "label": "Zone identification",
+      "kind": "status",
+      "order": 25,
+      "simulationStatus": "reference-only",
+      "summary": "The sample format can show a numbered zone; a panel event example has no applicable zone.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "entry-description",
+      "parentId": "history-fields",
+      "label": "Event description",
+      "kind": "status",
+      "order": 26,
+      "simulationStatus": "reference-only",
+      "summary": "The text describes the event condition, such as a fire, device fault or panel event.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "entry-time",
+      "parentId": "history-fields",
+      "label": "Event date and time",
+      "kind": "status",
+      "order": 27,
+      "simulationStatus": "reference-only",
+      "summary": "The example includes the stored date and time. It is not a time-setting entry.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "front-panel",
+      "parentId": null,
+      "label": "Original panel fascia",
+      "kind": "reference",
+      "order": 28,
+      "simulationStatus": "reference-only",
+      "summary": "Manufacturer illustration of the 4/8-zone fascia: do not use this to identify a pro² or repeater.",
+      "access": "Manual reference only",
+      "aliases": [
+        "front layout",
+        "front view"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "9"
+        }
+      ]
+    },
+    {
+      "id": "info-window",
+      "parentId": "front-panel",
+      "label": "Control Panel Information Window",
+      "kind": "status",
+      "order": 29,
+      "simulationStatus": "reference-only",
+      "summary": "The panel display can identify the location and type of a fire alarm; the panel and site determine the shown labels.",
+      "access": "Manual reference only",
+      "aliases": [
+        "LCD",
+        "fire display",
+        "event display"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "9"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 11,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "zone-indicators",
+      "parentId": "front-panel",
+      "label": "Numbered zone alarm indicators",
+      "kind": "status",
+      "order": 30,
+      "simulationStatus": "reference-only",
+      "summary": "The red numbered alarm lights are distinct from the separate yellow ZONE status light. The illustration covers 4/8-zone variants; the trainer uses eight zones.",
+      "access": "Manual reference only",
+      "aliases": [
+        "numbered zones",
+        "zone alarm LEDs"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "9"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "call-point-flash",
+      "parentId": "zone-indicators",
+      "label": "Manual call point alarm indication",
+      "kind": "status",
+      "order": 31,
+      "simulationStatus": "reference-only",
+      "summary": "A flashing red numbered zone lamp is documented for an alarm from a call point in the indicated zone.",
+      "access": "Manual reference only",
+      "aliases": [
+        "red flashing zone",
+        "MCP indication"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "detector-steady",
+      "parentId": "zone-indicators",
+      "label": "Detector alarm indication",
+      "kind": "status",
+      "order": 32,
+      "simulationStatus": "reference-only",
+      "summary": "A steady red numbered zone lamp is documented for a detector alarm in that zone.",
+      "access": "Manual reference only",
+      "aliases": [
+        "red steady zone",
+        "detector indication"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "role-lamp",
+      "parentId": "front-panel",
+      "label": "Controls Enabled indication",
+      "kind": "reference",
+      "order": 33,
+      "simulationStatus": "reference-only",
+      "summary": "The guide uses the Controls Enabled lamp to distinguish observed role states. No access procedure is recorded.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "9"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 11,
+          "printedPage": "11"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 16,
+          "printedPage": "16"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "normal-lamp",
+      "parentId": "role-lamp",
+      "label": "Normal: Controls Enabled off",
+      "kind": "status",
+      "order": 34,
+      "simulationStatus": "reference-only",
+      "summary": "The lamp is unlit in the documented Normal role.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "9"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "user-lamp",
+      "parentId": "role-lamp",
+      "label": "User: Controls Enabled steady",
+      "kind": "status",
+      "order": 35,
+      "simulationStatus": "reference-only",
+      "summary": "The User role is indicated by the documented steady-on lamp.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 11,
+          "printedPage": "11"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ]
+    },
+    {
+      "id": "supervisor-lamp",
+      "parentId": "role-lamp",
+      "label": "Supervisor: Controls Enabled slowly flashing",
+      "kind": "status",
+      "order": 36,
+      "simulationStatus": "reference-only",
+      "summary": "The guide distinguishes the Supervisor by a slow flash.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 11,
+          "printedPage": "11"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "general-leds",
+      "parentId": "front-panel",
+      "label": "General indication LEDs",
+      "kind": "reference",
+      "order": 37,
+      "simulationStatus": "reference-only",
+      "summary": "Recognition of the five general indications at the top of the fascia.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "9"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "fire-led",
+      "parentId": "general-leds",
+      "label": "FIRE",
+      "kind": "status",
+      "order": 38,
+      "simulationStatus": "reference-only",
+      "summary": "Steady red identifies the fire state; accompanying indications help identify the source.",
+      "access": "Manual reference only",
+      "aliases": [
+        "general fire"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "fault-led",
+      "parentId": "general-leds",
+      "label": "FAULT",
+      "kind": "status",
+      "order": 39,
+      "simulationStatus": "reference-only",
+      "summary": "Steady yellow identifies the fault state; other indications provide context.",
+      "access": "Manual reference only",
+      "aliases": [
+        "general fault"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "disabled-led",
+      "parentId": "general-leds",
+      "label": "DISABLED",
+      "kind": "status",
+      "order": 40,
+      "simulationStatus": "reference-only",
+      "summary": "Steady yellow indicates an existing restriction. This entry exposes no modifying action.",
+      "access": "Manual reference only",
+      "aliases": [
+        "existing disablement"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "test-led",
+      "parentId": "general-leds",
+      "label": "TEST",
+      "kind": "status",
+      "order": 41,
+      "simulationStatus": "reference-only",
+      "summary": "Steady yellow indicates an active test state. Only the readout is represented.",
+      "access": "Manual reference only",
+      "aliases": [
+        "test indicator"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "power-led",
+      "parentId": "general-leds",
+      "label": "POWER",
+      "kind": "status",
+      "order": 42,
+      "simulationStatus": "reference-only",
+      "summary": "Steady green indicates supply from mains or standby batteries; the lamp alone does not distinguish them.",
+      "access": "Manual reference only",
+      "aliases": [
+        "supply present"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "system-leds",
+      "parentId": "front-panel",
+      "label": "System indication LEDs",
+      "kind": "reference",
+      "order": 43,
+      "simulationStatus": "reference-only",
+      "summary": "Read only the meaning of observed system lamps, not control actions.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "9"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 14,
+          "printedPage": "14"
+        }
+      ]
+    },
+    {
+      "id": "system-fault",
+      "parentId": "system-leds",
+      "label": "SYSTEM FAULT",
+      "kind": "status",
+      "order": 44,
+      "simulationStatus": "reference-only",
+      "summary": "A steady yellow System Fault light indicates a processor or checksum error.",
+      "access": "Manual reference only",
+      "aliases": [
+        "processor fault"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "power-fault",
+      "parentId": "system-leds",
+      "label": "POWER FAULT",
+      "kind": "status",
+      "order": 45,
+      "simulationStatus": "reference-only",
+      "summary": "Flashing yellow denotes a mains-power fault; steady yellow denotes a battery fault.",
+      "access": "Manual reference only",
+      "aliases": [
+        "mains fault"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "earth-fault",
+      "parentId": "system-leds",
+      "label": "EARTH FAULT",
+      "kind": "status",
+      "order": 46,
+      "simulationStatus": "reference-only",
+      "summary": "Flashing yellow indicates an earth fault.",
+      "access": "Manual reference only",
+      "aliases": [
+        "earth leakage"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "zone-fault",
+      "parentId": "system-leds",
+      "label": "ZONE",
+      "kind": "status",
+      "order": 47,
+      "simulationStatus": "reference-only",
+      "summary": "Flashing yellow indicates a zone or device fault. It is not the red numbered zone alarm lamp.",
+      "access": "Manual reference only",
+      "aliases": [
+        "zone fault"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "sounder-status",
+      "parentId": "system-leds",
+      "label": "SOUNDER",
+      "kind": "status",
+      "order": 48,
+      "simulationStatus": "reference-only",
+      "summary": "Flashing yellow indicates an observed fault related to the monitored sounder circuit or loop sounders.",
+      "access": "Manual reference only",
+      "aliases": [
+        "sounder fault"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 14,
+          "printedPage": "14"
+        }
+      ]
+    },
+    {
+      "id": "fire-output",
+      "parentId": "system-leds",
+      "label": "FIRE OUTPUT",
+      "kind": "status",
+      "order": 49,
+      "simulationStatus": "reference-only",
+      "summary": "Flashing yellow indicates an observed fault associated with a monitored fire output.",
+      "access": "Manual reference only",
+      "aliases": [
+        "fire output fault"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 14,
+          "printedPage": "14"
+        }
+      ]
+    },
+    {
+      "id": "day-status",
+      "parentId": "system-leds",
+      "label": "DAY",
+      "kind": "status",
+      "order": 50,
+      "simulationStatus": "reference-only",
+      "summary": "Steady yellow identifies Day mode. No mode changes are represented.",
+      "access": "Manual reference only",
+      "aliases": [
+        "day mode"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 14,
+          "printedPage": "14"
+        }
+      ]
+    },
+    {
+      "id": "routine-service",
+      "parentId": "system-leds",
+      "label": "ROUTINE SERVICE",
+      "kind": "status",
+      "order": 51,
+      "simulationStatus": "reference-only",
+      "summary": "Steady yellow indicates that routine service is due.",
+      "access": "Manual reference only",
+      "aliases": [
+        "service due"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 14,
+          "printedPage": "14"
+        }
+      ]
+    },
+    {
+      "id": "delay-status",
+      "parentId": "system-leds",
+      "label": "DELAY",
+      "kind": "status",
+      "order": 52,
+      "simulationStatus": "reference-only",
+      "summary": "Steady yellow indicates a configured delay is involved in an active event; no changes are shown.",
+      "access": "Manual reference only",
+      "aliases": [
+        "delay indicator"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 14,
+          "printedPage": "14"
+        }
+      ]
+    },
+    {
+      "id": "alarms-status",
+      "parentId": "system-leds",
+      "label": "ALARMS",
+      "kind": "status",
+      "order": 53,
+      "simulationStatus": "reference-only",
+      "summary": "The guide distinguishes the general alarm-state indication by steady or flashing lamp state.",
+      "access": "Manual reference only",
+      "aliases": [
+        "alarm status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 14,
+          "printedPage": "14"
+        }
+      ]
+    },
+    {
+      "id": "buzzer-status",
+      "parentId": "system-leds",
+      "label": "BUZZER SILENCED",
+      "kind": "status",
+      "order": 54,
+      "simulationStatus": "reference-only",
+      "summary": "Steady yellow shows the observed buzzer-silenced state.",
+      "access": "Manual reference only",
+      "aliases": [
+        "buzzer muted"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 14,
+          "printedPage": "14"
+        }
+      ]
+    },
+    {
+      "id": "fault-recognition",
+      "parentId": null,
+      "label": "Fault readout examples",
+      "kind": "reference",
+      "order": 55,
+      "simulationStatus": "reference-only",
+      "summary": "Recognition of typical Issue 3 visual indicators and text. This is not a troubleshooting or reset procedure.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 15,
+          "printedPage": "15"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "mains-readout",
+      "parentId": "fault-recognition",
+      "label": "Mains supply fault",
+      "kind": "status",
+      "order": 56,
+      "simulationStatus": "reference-only",
+      "summary": "The manual ties a flashing Power Fault lamp to mains supply loss. The Power lamp can still show that standby supply is present.",
+      "access": "Manual reference only",
+      "aliases": [
+        "mains supply failed",
+        "power failure",
+        "backup supply"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 15,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "battery-readout",
+      "parentId": "fault-recognition",
+      "label": "Battery fault readout",
+      "kind": "status",
+      "order": 57,
+      "simulationStatus": "reference-only",
+      "summary": "The report example describes low battery voltage and no applicable numbered zone. A steady Power Fault lamp identifies a battery fault.",
+      "access": "Manual reference only",
+      "aliases": [
+        "battery low voltage",
+        "standby fault"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "paper-log",
+      "parentId": null,
+      "label": "Paper event logbook",
+      "kind": "reference",
+      "order": 58,
+      "simulationStatus": "reference-only",
+      "summary": "Separate paper form for time, zone/device, event, action and initials. This is not saved panel history.",
+      "access": "Manual reference only",
+      "aliases": [
+        "read paper record",
+        "written logbook"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "24"
+        }
+      ]
+    },
+    {
+      "id": "user-tests",
+      "parentId": "user",
+      "label": "Test Modes",
+      "kind": "menu",
+      "order": 59,
+      "simulationStatus": "implemented",
+      "summary": "Open the local fictional screen, lamp and keypad exercises. This route does not connect to a panel.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ]
+    },
+    {
+      "id": "user-controls-display",
+      "parentId": "user-tests",
+      "label": "Test Cntrls & Disp",
+      "kind": "menu",
+      "order": 60,
+      "simulationStatus": "implemented",
+      "summary": "Interactive screen, lamp and keyboard checks only. Buzzer operation is not simulated.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "display tests"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ]
+    },
+    {
+      "id": "user-lcd-check",
+      "parentId": "user-controls-display",
+      "label": "Test LCD Display",
+      "kind": "status",
+      "order": 61,
+      "simulationStatus": "implemented",
+      "summary": "View an offline static example of the filled character cells and TEST lamp. Leave to restore the same menu selection.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "LCD fill",
+        "screen check"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "user-lamp-check",
+      "parentId": "user-controls-display",
+      "label": "Test LEDs",
+      "kind": "status",
+      "order": 62,
+      "simulationStatus": "implemented",
+      "summary": "Illuminate the simulated fascia, including all eight zone lamps. Leaving restores the pre-existing sample indications.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "lamp test",
+        "indicator check"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "user-buzzer-label",
+      "parentId": "user-controls-display",
+      "label": "Test Buzzer",
+      "kind": "reference",
+      "order": 63,
+      "simulationStatus": "reference-only",
+      "summary": "The manual lists the buzzer-check label. FINDR does not run or play the buzzer.",
+      "access": "Manual reference only",
+      "aliases": [
+        "buzzer test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "user-keyboard-check",
+      "parentId": "user-controls-display",
+      "label": "Test Keyboard",
+      "kind": "status",
+      "order": 64,
+      "simulationStatus": "implemented",
+      "summary": "The display echoes the safe demo navigation and number keys. Press Esc twice to leave without acting on the panel.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "key check",
+        "button check"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "supervisor-tests",
+      "parentId": "supervisor",
+      "label": "Test Modes",
+      "kind": "menu",
+      "order": 65,
+      "simulationStatus": "implemented",
+      "summary": "Open the local fictional screen, lamp and keypad exercises. This route does not connect to a panel.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "supervisor-controls-display",
+      "parentId": "supervisor-tests",
+      "label": "Test Cntrls & Disp",
+      "kind": "menu",
+      "order": 66,
+      "simulationStatus": "implemented",
+      "summary": "Interactive screen, lamp and keyboard checks only. Buzzer operation is not simulated.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "display tests"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "supervisor-lcd-check",
+      "parentId": "supervisor-controls-display",
+      "label": "Test LCD Display",
+      "kind": "status",
+      "order": 67,
+      "simulationStatus": "implemented",
+      "summary": "View an offline static example of the filled character cells and TEST lamp. Leave to restore the same menu selection.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "LCD fill",
+        "screen check"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "supervisor-lamp-check",
+      "parentId": "supervisor-controls-display",
+      "label": "Test LEDs",
+      "kind": "status",
+      "order": 68,
+      "simulationStatus": "implemented",
+      "summary": "Illuminate the simulated fascia, including all eight zone lamps. Leaving restores the pre-existing sample indications.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "lamp test",
+        "indicator check"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "supervisor-buzzer-label",
+      "parentId": "supervisor-controls-display",
+      "label": "Test Buzzer",
+      "kind": "reference",
+      "order": 69,
+      "simulationStatus": "reference-only",
+      "summary": "The manual lists the buzzer-check label. FINDR does not run or play the buzzer.",
+      "access": "Manual reference only",
+      "aliases": [
+        "buzzer test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 21,
+          "printedPage": "21"
+        }
+      ]
+    },
+    {
+      "id": "supervisor-keyboard-check",
+      "parentId": "supervisor-controls-display",
+      "label": "Test Keyboard",
+      "kind": "status",
+      "order": 70,
+      "simulationStatus": "implemented",
+      "summary": "The display echoes the safe demo navigation and number keys. Press Esc twice to leave without acting on the panel.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "key check",
+        "button check"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 21,
+          "printedPage": "21"
+        }
+      ]
+    },
+    {
+      "id": "demo-clock",
+      "parentId": "supervisor",
+      "label": "Set Time and Date",
+      "kind": "menu",
+      "order": 71,
+      "simulationStatus": "implemented",
+      "summary": "Enter a sample date/time, validate it, and save to this open exercise only. The device clock and prior fictional history are never changed.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "set demo clock",
+        "adjust example time"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Match the exact Issue 3 readouts and menus to the original Test Build. Add safe local simulations only and maintain passive references for the remaining documentation.",
+    "mappedAreas": [
+      "Role-specific active-event lists",
+      "Supervisor history, readout fields and capacity scope",
+      "Fascia and role observations",
+      "Status LED meanings and event-message recognition",
+      "User/Supervisor screen, lamp and keyboard checks",
+      "Supervisor local demo clock"
+    ],
+    "excludedAreas": [
+      "Access credentials and access procedure",
+      "Controls that could actuate, modify or disable the physical system",
+      "Writes, resets, alarms, configuration and tests as operational procedures",
+      "TWINFLEXpro², repeaters and other firmware revisions"
+    ],
+    "confidence": "Exact manufacturer source and software review of the existing offline Test Build; no physical hardware verification.",
+    "hardwareVerified": false
+  },
+  "gaps": [
+    {
+      "id": "normal-visibility",
+      "title": "Normal report visibility",
+      "question": "When is the Normal current-event menu visible?",
+      "reason": "The source only shows the Normal menu with an existing fire, fault or disablement. The simulator demonstrates a fictional example.",
+      "neededEvidence": "No inference beyond the original Issue 3 Normal role.",
+      "affectedNodeIds": [
+        "normal",
+        "normal-events"
+      ]
+    },
+    {
+      "id": "model-firmware",
+      "title": "Fascia and firmware limits",
+      "question": "Does this describe pro² or the repeater?",
+      "reason": "This map and Test Build are the original pro main panel; closely related devices do not prove matching menus.",
+      "neededEvidence": "Variant-specific operator guide and fascia for any other build.",
+      "affectedNodeIds": [
+        "front-panel",
+        "supervisor",
+        "view-logs"
+      ]
+    }
+  ]
+}

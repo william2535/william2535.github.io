@@ -1,0 +1,1090 @@
+{
+  "profileId": "haes-esprit",
+  "title": "Haes Esprit Apollo",
+  "baseline": "Haes Esprit Apollo Installation, Commissioning & Operating Manual · UI-EAP-01 Issue 1.2",
+  "scope": "Esprit Apollo addressable 1–2 loop Test Build fascia. Implemented entries open fictional standalone practice; reference-only entries recognise exact manual screen names. No live controls or real credentials.",
+  "panelModels": [
+    "Haes Esprit Apollo 1–2 loop"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Haes Esprit Apollo Installation, Commissioning & Operating Manual · UI-EAP-01 Issue 1.2",
+      "publisher": "Haes Technologies Ltd",
+      "edition": "Haes Esprit Apollo Installation, Commissioning & Operating Manual · UI-EAP-01 Issue 1.2",
+      "url": "https://haes-tech.com/app/uploads/2022/08/UI-EAP-01-Iss-1_2-ESPRIT-Apollo-Addressable.pdf",
+      "totalPdfPages": 86
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Find entries by the screen label or report wording. Document pages are references, not command sequences.",
+    "examples": [],
+    "caveats": [
+      "Only entries marked implemented are available in fictional practice."
+    ]
+  },
+  "navigation": [],
+  "nodes": [
+    {
+      "id": "indications",
+      "parentId": null,
+      "label": "Panel indications",
+      "kind": "menu",
+      "order": 1,
+      "simulationStatus": "reference-only",
+      "summary": "Identify the front-panel display and status lamps before looking at the report screens.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "fascia"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 26,
+          "printedPage": "25"
+        }
+      ]
+    },
+    {
+      "id": "fire-display",
+      "parentId": "indications",
+      "label": "Fire condition display",
+      "kind": "status",
+      "order": 2,
+      "simulationStatus": "reference-only",
+      "summary": "The fire indication is supported by zone and event details on the display.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "fire event display",
+        "alarm screen"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "fault-display",
+      "parentId": "indications",
+      "label": "Fault condition display",
+      "kind": "status",
+      "order": 3,
+      "simulationStatus": "reference-only",
+      "summary": "The general fault indication and displayed details help distinguish a fault event from an alarm.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "fault screen",
+        "trouble indication"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "main",
+      "parentId": null,
+      "label": "Main Menu",
+      "kind": "menu",
+      "order": 4,
+      "simulationStatus": "implemented",
+      "summary": "The icon row separates User, Config, Report and Eng. This is an orientation entry.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "main icons"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 36,
+          "printedPage": "35"
+        }
+      ]
+    },
+    {
+      "id": "user",
+      "parentId": "main",
+      "label": "User",
+      "kind": "menu",
+      "order": 5,
+      "simulationStatus": "implemented",
+      "summary": "User functions are separate from diagnostics and configuration. Only selected safe labels are indexed here.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "operator menu"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 39,
+          "printedPage": "38"
+        }
+      ]
+    },
+    {
+      "id": "test",
+      "parentId": "user",
+      "label": "Test",
+      "kind": "menu",
+      "order": 6,
+      "simulationStatus": "implemented",
+      "summary": "Start and finish a silent fictional test. No warning outputs operate.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "walk test menu"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 43,
+          "printedPage": "42"
+        }
+      ]
+    },
+    {
+      "id": "test-settings",
+      "parentId": "test",
+      "label": "Settings",
+      "kind": "menu",
+      "order": 7,
+      "simulationStatus": "implemented",
+      "summary": "The manual separates what is included in a test from whether a test is active.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "walk test settings"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 43,
+          "printedPage": "42"
+        }
+      ]
+    },
+    {
+      "id": "test-zones",
+      "parentId": "test-settings",
+      "label": "Zones",
+      "kind": "status",
+      "order": 8,
+      "simulationStatus": "implemented",
+      "summary": "Recognise the zone list and that the test applies to identified zones, not the whole installation by implication.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "walk test zones",
+        "zone list"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 43,
+          "printedPage": "42"
+        }
+      ]
+    },
+    {
+      "id": "test-on-off",
+      "parentId": "test",
+      "label": "On/Off test state",
+      "kind": "status",
+      "order": 9,
+      "simulationStatus": "implemented",
+      "summary": "Choose Without Sounders or Off during silent fictional practice. With Sounders only displays a recognition message.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "start walk test",
+        "end walk test",
+        "finish walk test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 43,
+          "printedPage": "42"
+        }
+      ]
+    },
+    {
+      "id": "scan",
+      "parentId": "user",
+      "label": "Scan",
+      "kind": "status",
+      "order": 10,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies the documented Scan screen. This entry does not initiate any system operation.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "scan menu"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 45,
+          "printedPage": "44"
+        }
+      ]
+    },
+    {
+      "id": "time-date",
+      "parentId": "user",
+      "label": "Time & Date",
+      "kind": "status",
+      "order": 11,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies the time and date display, which is separate from the timestamp stored with a past event.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "clock",
+        "system time"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 46,
+          "printedPage": "45"
+        }
+      ]
+    },
+    {
+      "id": "lamp-test",
+      "parentId": "user",
+      "label": "Lamp Test",
+      "kind": "status",
+      "order": 12,
+      "simulationStatus": "implemented",
+      "summary": "Compare the general indicator bank and the Zones 1–18 bank in two paced visual stages. Returns to User without changing the scenario.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "led test",
+        "lamp check"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 47,
+          "printedPage": "46"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 48,
+          "printedPage": "47"
+        }
+      ]
+    },
+    {
+      "id": "contrast",
+      "parentId": "user",
+      "label": "Contrast",
+      "kind": "status",
+      "order": 13,
+      "simulationStatus": "reference-only",
+      "summary": "Contrast is a display setting, not a system state or event.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "screen contrast"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 48,
+          "printedPage": "47"
+        }
+      ]
+    },
+    {
+      "id": "buzzer",
+      "parentId": "user",
+      "label": "Buzzer",
+      "kind": "status",
+      "order": 14,
+      "simulationStatus": "reference-only",
+      "summary": "Distinguishes the internal buzzer menu from event or sounder reports; no buzzer settings are mapped.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "internal buzzer"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 48,
+          "printedPage": "47"
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "parentId": "main",
+      "label": "Report",
+      "kind": "menu",
+      "order": 15,
+      "simulationStatus": "implemented",
+      "summary": "Readout categories: current events, status, versions, history, and alarm count.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "diagnostics",
+        "read status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 68,
+          "printedPage": "67"
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "parentId": "report",
+      "label": "Events",
+      "kind": "menu",
+      "order": 16,
+      "simulationStatus": "implemented",
+      "summary": "Current events are broken out by category. This is distinct from the historical event log.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "current events",
+        "event list"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 69,
+          "printedPage": "68"
+        }
+      ]
+    },
+    {
+      "id": "events-alarm",
+      "parentId": "events",
+      "label": "Alarm",
+      "kind": "status",
+      "order": 17,
+      "simulationStatus": "reference-only",
+      "summary": "Shows detected fire alarms in the current-events view.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "alarm event report",
+        "active alarm list"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 69,
+          "printedPage": "68"
+        }
+      ]
+    },
+    {
+      "id": "events-fault",
+      "parentId": "events",
+      "label": "Fault",
+      "kind": "status",
+      "order": 18,
+      "simulationStatus": "implemented",
+      "summary": "Shows detected faults in the current-events view, separate from historical records.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "fault list",
+        "active fault report"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 70,
+          "printedPage": "69"
+        }
+      ]
+    },
+    {
+      "id": "events-disable",
+      "parentId": "events",
+      "label": "Disable",
+      "kind": "status",
+      "order": 19,
+      "simulationStatus": "reference-only",
+      "summary": "Shows existing unavailable items. This is a readout, not a means to change any protection.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "existing disabled items",
+        "disablement report"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 71,
+          "printedPage": "70"
+        }
+      ]
+    },
+    {
+      "id": "events-test",
+      "parentId": "events",
+      "label": "Test",
+      "kind": "status",
+      "order": 20,
+      "simulationStatus": "implemented",
+      "summary": "Read the silent-test tally and selected fictional zones, including the demo detector outcome. The report cannot change a zone.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "active test report",
+        "view walk test status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 72,
+          "printedPage": "71"
+        }
+      ]
+    },
+    {
+      "id": "events-other",
+      "parentId": "events",
+      "label": "Other",
+      "kind": "status",
+      "order": 21,
+      "simulationStatus": "reference-only",
+      "summary": "Shows events outside the ordinary fire alarm and fault categories, including non-fire events.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "non fire event report",
+        "other events"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 73,
+          "printedPage": "72"
+        }
+      ]
+    },
+    {
+      "id": "event-totals",
+      "parentId": "events",
+      "label": "Current event category totals",
+      "kind": "status",
+      "order": 22,
+      "simulationStatus": "reference-only",
+      "summary": "The header groups event counts by alarm, fault, disablement, test and other.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "A F D T O",
+        "event category count"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 69,
+          "printedPage": "68"
+        }
+      ]
+    },
+    {
+      "id": "routing-report",
+      "parentId": "events",
+      "label": "Optional routing status line",
+      "kind": "status",
+      "order": 23,
+      "simulationStatus": "reference-only",
+      "summary": "A configured panel may add fire warning or fire alarm routing equipment status to the report. Its presence is conditional.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "FWRE",
+        "FARE",
+        "fire routing status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 69,
+          "printedPage": "68"
+        }
+      ]
+    },
+    {
+      "id": "status",
+      "parentId": "report",
+      "label": "Status",
+      "kind": "menu",
+      "order": 24,
+      "simulationStatus": "implemented",
+      "summary": "Read the loop, device, PSU card and battery categories as distinct diagnostic screens.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "status reports",
+        "hardware status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 74,
+          "printedPage": "73"
+        }
+      ]
+    },
+    {
+      "id": "status-loop",
+      "parentId": "status",
+      "label": "Loop",
+      "kind": "status",
+      "order": 25,
+      "simulationStatus": "implemented",
+      "summary": "Compare two fictional loop records.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "loop status",
+        "loop diagnostics"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 74,
+          "printedPage": "73"
+        }
+      ]
+    },
+    {
+      "id": "status-device",
+      "parentId": "status",
+      "label": "Device",
+      "kind": "status",
+      "order": 26,
+      "simulationStatus": "reference-only",
+      "summary": "The report identifies the selected point by loop, device, type and subtype. Available fields depend on the unit.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "point status",
+        "detector status",
+        "device type"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 75,
+          "printedPage": "74"
+        }
+      ]
+    },
+    {
+      "id": "device-identification",
+      "parentId": "status-device",
+      "label": "Device Type / Subtype",
+      "kind": "status",
+      "order": 27,
+      "simulationStatus": "reference-only",
+      "summary": "Point identity fields are distinct from its condition indications.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "detector subtype",
+        "point identity"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 75,
+          "printedPage": "74"
+        }
+      ]
+    },
+    {
+      "id": "device-condition",
+      "parentId": "status-device",
+      "label": "Device condition fields",
+      "kind": "status",
+      "order": 28,
+      "simulationStatus": "reference-only",
+      "summary": "The readout provides condition fields appropriate to the reported point, separate from its identity.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "point condition",
+        "device alarm status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 75,
+          "printedPage": "74"
+        }
+      ]
+    },
+    {
+      "id": "status-psu-card",
+      "parentId": "status",
+      "label": "PSU Card",
+      "kind": "status",
+      "order": 29,
+      "simulationStatus": "reference-only",
+      "summary": "Shows board supply and auxiliary status information; distinct from the battery readout.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "power supply status",
+        "psu status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 76,
+          "printedPage": "75"
+        }
+      ]
+    },
+    {
+      "id": "status-battery",
+      "parentId": "status",
+      "label": "Battery",
+      "kind": "status",
+      "order": 30,
+      "simulationStatus": "implemented",
+      "summary": "Compare normal and standby scenario battery values. Samples are not pass/fail limits.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "battery status",
+        "battery diagnostics"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 76,
+          "printedPage": "75"
+        }
+      ]
+    },
+    {
+      "id": "versions",
+      "parentId": "report",
+      "label": "Versions",
+      "kind": "status",
+      "order": 31,
+      "simulationStatus": "implemented",
+      "summary": "Separates software revision entries for installed assemblies, including PSU.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "software revision",
+        "firmware versions",
+        "panel version"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 77,
+          "printedPage": "76"
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "parentId": "report",
+      "label": "History",
+      "kind": "status",
+      "order": 32,
+      "simulationStatus": "implemented",
+      "summary": "Shows stored event history, separate from current events and the installation alarm counter.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "event log",
+        "view logs",
+        "historic records"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 78,
+          "printedPage": "77"
+        }
+      ]
+    },
+    {
+      "id": "history-event-time",
+      "parentId": "history",
+      "label": "History event timestamp",
+      "kind": "status",
+      "order": 33,
+      "simulationStatus": "implemented",
+      "summary": "Identifies the date and time attached to a stored event, not the current system clock.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "history timestamp",
+        "record time"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 78,
+          "printedPage": "77"
+        }
+      ]
+    },
+    {
+      "id": "counter",
+      "parentId": "report",
+      "label": "Counter",
+      "kind": "status",
+      "order": 34,
+      "simulationStatus": "implemented",
+      "summary": "Shows how many alarm events were counted and when the last was recorded. No clearing operation is included.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "alarm counter",
+        "alarm count"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 79,
+          "printedPage": "78"
+        }
+      ]
+    },
+    {
+      "id": "last-alarm-time",
+      "parentId": "counter",
+      "label": "Last alarm date and time",
+      "kind": "status",
+      "order": 35,
+      "simulationStatus": "implemented",
+      "summary": "Distinguish the last recorded alarm timestamp from the cumulative count.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "last alarm at",
+        "last alarm timestamp"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 79,
+          "printedPage": "78"
+        }
+      ]
+    },
+    {
+      "id": "config",
+      "parentId": "main",
+      "label": "Config",
+      "kind": "menu",
+      "order": 36,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies the documented divisions Panel, Devices, Network and PSU without mapping edits or access.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "configuration headings",
+        "engineering configuration"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 53,
+          "printedPage": "52"
+        }
+      ]
+    },
+    {
+      "id": "config-panel",
+      "parentId": "config",
+      "label": "Panel",
+      "kind": "menu",
+      "order": 37,
+      "simulationStatus": "reference-only",
+      "summary": "Panel-level configuration headings are separate from individual device settings.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "panel configuration"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54,
+          "printedPage": "53"
+        }
+      ]
+    },
+    {
+      "id": "learn-label",
+      "parentId": "config-panel",
+      "label": "Learn",
+      "kind": "status",
+      "order": 38,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies the learn summary heading in the manual; no discovery, programming or applying changes is described.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "learn system label"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54,
+          "printedPage": "53"
+        }
+      ]
+    },
+    {
+      "id": "config-tones",
+      "parentId": "config-panel",
+      "label": "Tones",
+      "kind": "status",
+      "order": 39,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies the panel tone and volume configuration heading only.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "tone configuration label"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 56,
+          "printedPage": "55"
+        }
+      ]
+    },
+    {
+      "id": "config-zones",
+      "parentId": "config-panel",
+      "label": "Zones",
+      "kind": "status",
+      "order": 40,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies the detection-zone configuration heading; distinct from the user test-zone list.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "detection zone configuration"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 57,
+          "printedPage": "56"
+        }
+      ]
+    },
+    {
+      "id": "config-options",
+      "parentId": "config-panel",
+      "label": "Options",
+      "kind": "status",
+      "order": 41,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies the general panel-options heading without indexing operating changes.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "panel options"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 57,
+          "printedPage": "56"
+        }
+      ]
+    },
+    {
+      "id": "config-device",
+      "parentId": "config",
+      "label": "Devices",
+      "kind": "menu",
+      "order": 42,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies device-level headings, separately from the Report Status Device readout.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "device configuration"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 60,
+          "printedPage": "59"
+        }
+      ]
+    },
+    {
+      "id": "config-device-record",
+      "parentId": "config-device",
+      "label": "Devices list",
+      "kind": "status",
+      "order": 43,
+      "simulationStatus": "reference-only",
+      "summary": "Names and zone assignment are examples of the identity information grouped in this configuration screen. No editing is mapped.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "device name field",
+        "device zone field"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 60,
+          "printedPage": "59"
+        }
+      ]
+    },
+    {
+      "id": "config-sounder-label",
+      "parentId": "config-device",
+      "label": "Sounders",
+      "kind": "status",
+      "order": 44,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies the sounder-object screen label, not a test, output change or procedure.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "sounder configuration label"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 62,
+          "printedPage": "61"
+        }
+      ]
+    },
+    {
+      "id": "config-relay-label",
+      "parentId": "config-device",
+      "label": "Relay",
+      "kind": "status",
+      "order": 45,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies the relay-object screen label only.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "relay configuration label"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 62,
+          "printedPage": "61"
+        }
+      ]
+    },
+    {
+      "id": "config-network",
+      "parentId": "config",
+      "label": "Network",
+      "kind": "menu",
+      "order": 46,
+      "simulationStatus": "reference-only",
+      "summary": "Recognise the two documented network configuration headings: Options and Panel.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "network configuration"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 64,
+          "printedPage": "63"
+        }
+      ]
+    },
+    {
+      "id": "network-options",
+      "parentId": "config-network",
+      "label": "Network Options",
+      "kind": "status",
+      "order": 47,
+      "simulationStatus": "reference-only",
+      "summary": "The heading groups network-wide choices separately from individual panel entries.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "network option label"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 64,
+          "printedPage": "63"
+        }
+      ]
+    },
+    {
+      "id": "network-panel",
+      "parentId": "config-network",
+      "label": "Network Panel",
+      "kind": "status",
+      "order": 48,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies the panel-specific network heading; no setting changes are mapped.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "network panel label"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 64,
+          "printedPage": "63"
+        }
+      ]
+    },
+    {
+      "id": "config-psu",
+      "parentId": "config",
+      "label": "PSU",
+      "kind": "status",
+      "order": 49,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies the configuration heading, distinct from Report Status PSU Card and Battery. No monitoring changes are mapped.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "power supply configuration label"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 66,
+          "printedPage": "65"
+        }
+      ]
+    },
+    {
+      "id": "eng",
+      "parentId": "main",
+      "label": "Eng",
+      "kind": "menu",
+      "order": 50,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies the separate Eng icon without access, controls or operational detail.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "engineer icon"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 82,
+          "printedPage": "81"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Manual-backed operator and configuration-recognition map, separated from real settings and actions.",
+    "mappedAreas": [
+      "Panel indications",
+      "Main Menu",
+      "User recognition",
+      "Report Events",
+      "Report Status",
+      "Versions",
+      "History",
+      "Counter",
+      "Config recognition"
+    ],
+    "excludedAreas": [
+      "Access procedures and credentials; suppression, sounder or relay operation; changes, resets, commissioning and wiring."
+    ],
+    "confidence": "Haes exact model-family manual; no physical-panel verification.",
+    "hardwareVerified": false
+  },
+  "gaps": []
+}

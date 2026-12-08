@@ -1,0 +1,1634 @@
+{
+  "profileId": "notifier-id3000",
+  "title": "NOTIFIER ID3000",
+  "baseline": "NOTIFIER ID3000 Series Operating Manual · 997-505-000-3 Issue 3",
+  "scope": "NOTIFIER ID3000 Series panel display, operating manual 997-505-000-3 Issue 3. General and User Menu references are separate from the existing fictional emulator paths. This operating edition does not document the full commissioning menus. Engineer practice includes a single fictional Sensor 05 comparison; real configuration and other addresses are not supported.",
+  "panelModels": [
+    "NOTIFIER ID3000 Series"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "NOTIFIER ID3000 Series Operating Manual · 997-505-000-3 Issue 3",
+      "publisher": "NOTIFIER / Honeywell",
+      "edition": "NOTIFIER ID3000 Series Operating Manual · 997-505-000-3 Issue 3",
+      "url": "https://www.plpfire.co.uk/wp-content/uploads/2019/12/Notifier-ID3000-Fire-Control-Panel-User-Manual.pdf",
+      "totalPdfPages": 66
+    },
+    {
+      "id": "engineer",
+      "title": "NOTIFIER ID3000 Series Panel Configuration Manual · 997-506-000-3 Issue 3",
+      "publisher": "NOTIFIER by Honeywell",
+      "edition": "NOTIFIER ID3000 Series Panel Configuration Manual · 997-506-000-3 Issue 3",
+      "url": "https://www.notifier.nl/docs/notifierfiresystems/nl/m/997-506-000-3%20ID3000%20Configuration.pdf"
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Use keys shown in the fictional trainer. This map contains no live access or test codes.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "▲ / ▼",
+      "action": "Browse fictional records or device rows."
+    },
+    {
+      "keys": "* in Event log",
+      "action": "Switch the simulated search field."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "parentId": null,
+      "label": "User Menu",
+      "kind": "menu",
+      "order": 1,
+      "simulationStatus": "implemented",
+      "summary": "Read the supported menus in a pre-authorised fictional practice context.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 34,
+          "printedPage": "29"
+        }
+      ]
+    },
+    {
+      "id": "log-display-print",
+      "parentId": "user",
+      "label": "Log/display/print menu",
+      "kind": "menu",
+      "order": 2,
+      "simulationStatus": "implemented",
+      "summary": "Choose the read-only device browser or event history.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54,
+          "printedPage": "49"
+        }
+      ]
+    },
+    {
+      "id": "device-data",
+      "parentId": "log-display-print",
+      "label": "Log/display device data",
+      "kind": "menu",
+      "order": 3,
+      "simulationStatus": "implemented",
+      "summary": "Read a fictional selected device. No storage or control changes.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54,
+          "printedPage": "49"
+        }
+      ]
+    },
+    {
+      "id": "sensor",
+      "parentId": "device-data",
+      "label": "Sensor",
+      "kind": "selection",
+      "order": 4,
+      "simulationStatus": "implemented",
+      "summary": "Choose the documented scope for the fictional list.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54,
+          "printedPage": "49"
+        }
+      ]
+    },
+    {
+      "id": "module",
+      "parentId": "device-data",
+      "label": "Module",
+      "kind": "selection",
+      "order": 5,
+      "simulationStatus": "implemented",
+      "summary": "Choose the documented scope for the fictional list.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54,
+          "printedPage": "49"
+        }
+      ]
+    },
+    {
+      "id": "all-zones",
+      "parentId": "device-data",
+      "label": "All Zones",
+      "kind": "selection",
+      "order": 6,
+      "simulationStatus": "implemented",
+      "summary": "Choose the documented scope for the fictional list.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54,
+          "printedPage": "49"
+        }
+      ]
+    },
+    {
+      "id": "one-zone",
+      "parentId": "device-data",
+      "label": "Select a zone",
+      "kind": "selection",
+      "order": 7,
+      "simulationStatus": "implemented",
+      "summary": "Choose the documented scope for the fictional list.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54,
+          "printedPage": "49"
+        }
+      ]
+    },
+    {
+      "id": "device-list",
+      "parentId": "device-data",
+      "label": "Device list",
+      "kind": "status",
+      "order": 8,
+      "simulationStatus": "implemented",
+      "summary": "Browse the assigned sample points in the selected list.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54,
+          "printedPage": "49"
+        }
+      ]
+    },
+    {
+      "id": "nearest-address",
+      "parentId": "device-list",
+      "label": "Find nearest device address",
+      "kind": "status",
+      "order": 9,
+      "simulationStatus": "implemented",
+      "summary": "Enter a sample loop and point number to highlight the nearest assigned example.",
+      "access": "Fictional User practice",
+      "aliases": [
+        "find device by address",
+        "numeric device search"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54,
+          "printedPage": "49"
+        }
+      ]
+    },
+    {
+      "id": "readings",
+      "parentId": "device-list",
+      "label": "Device type and reading",
+      "kind": "status",
+      "order": 10,
+      "simulationStatus": "implemented",
+      "summary": "Use the read-only value preview for the highlighted fictional point.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54,
+          "printedPage": "49"
+        }
+      ]
+    },
+    {
+      "id": "event-log",
+      "parentId": "log-display-print",
+      "label": "Display/print event log",
+      "kind": "menu",
+      "order": 11,
+      "simulationStatus": "implemented",
+      "summary": "Browse the saved fictional event history. Print is not reproduced.",
+      "access": "Fictional User practice",
+      "aliases": [
+        "view event log",
+        "event history"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 59,
+          "printedPage": "54"
+        }
+      ]
+    },
+    {
+      "id": "event-number",
+      "parentId": "event-log",
+      "label": "Event number",
+      "kind": "status",
+      "order": 12,
+      "simulationStatus": "implemented",
+      "summary": "Browse adjacent sample events.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 59,
+          "printedPage": "54"
+        }
+      ]
+    },
+    {
+      "id": "date",
+      "parentId": "event-log",
+      "label": "Date",
+      "kind": "status",
+      "order": 13,
+      "simulationStatus": "implemented",
+      "summary": "Step between populated sample days.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 59,
+          "printedPage": "54"
+        }
+      ]
+    },
+    {
+      "id": "time",
+      "parentId": "event-log",
+      "label": "Time",
+      "kind": "status",
+      "order": 14,
+      "simulationStatus": "implemented",
+      "summary": "Step between populated sample hourly groups.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 59,
+          "printedPage": "54"
+        }
+      ]
+    },
+    {
+      "id": "print-current",
+      "parentId": "log-display-print",
+      "label": "Print device data",
+      "kind": "reference",
+      "order": 15,
+      "simulationStatus": "reference-only",
+      "summary": "Recognition only; no device data is printed.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 57,
+          "printedPage": "52"
+        }
+      ]
+    },
+    {
+      "id": "reprint",
+      "parentId": "event-log",
+      "label": "History reprint",
+      "kind": "reference",
+      "order": 16,
+      "simulationStatus": "reference-only",
+      "summary": "Recognition only; the trainer has no printer.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 59,
+          "printedPage": "54"
+        }
+      ]
+    },
+    {
+      "id": "alarm-count",
+      "parentId": "user",
+      "label": "View Alarm Count",
+      "kind": "status",
+      "order": 17,
+      "simulationStatus": "implemented",
+      "summary": "Read a fictional historical counter; the trainer retains it until Back.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 62,
+          "printedPage": "57"
+        }
+      ]
+    },
+    {
+      "id": "test",
+      "parentId": "user",
+      "label": "Test",
+      "kind": "menu",
+      "order": 18,
+      "simulationStatus": "implemented",
+      "summary": "Find supported fictional test navigation in the panel simulator.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 37,
+          "printedPage": "32"
+        }
+      ]
+    },
+    {
+      "id": "walk",
+      "parentId": "test",
+      "label": "Zone Walk Test",
+      "kind": "status",
+      "order": 19,
+      "simulationStatus": "implemented",
+      "summary": "Recognise and review the existing offline exercise. No connection to a real panel.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 37,
+          "printedPage": "32"
+        }
+      ]
+    },
+    {
+      "id": "lamp",
+      "parentId": "test",
+      "label": "Lamp Test",
+      "kind": "status",
+      "order": 20,
+      "simulationStatus": "implemented",
+      "summary": "Manual reference only.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 39,
+          "printedPage": "34"
+        }
+      ]
+    },
+    {
+      "id": "fault",
+      "parentId": "general-events",
+      "label": "Fault tab",
+      "kind": "status",
+      "order": 21,
+      "simulationStatus": "implemented",
+      "summary": "Read the preloaded fictional fault description and zone.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 14,
+          "printedPage": "9"
+        }
+      ]
+    },
+    {
+      "id": "general-status",
+      "parentId": null,
+      "label": "Status: Normal",
+      "kind": "status",
+      "order": 22,
+      "simulationStatus": "reference-only",
+      "summary": "Panel normal display and status context.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "general-events",
+      "parentId": null,
+      "label": "Active event tabs",
+      "kind": "menu",
+      "order": 23,
+      "simulationStatus": "reference-only",
+      "summary": "Current conditions appear in their own tabs. These are not past events in the event log.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "active-fire",
+      "parentId": "general-events",
+      "label": "FIRE tab",
+      "kind": "status",
+      "order": 24,
+      "simulationStatus": "reference-only",
+      "summary": "Current fire indications and associated zones or devices.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "active-first-fire",
+      "parentId": "active-fire",
+      "label": "First fire indication",
+      "kind": "status",
+      "order": 25,
+      "simulationStatus": "reference-only",
+      "summary": "The first active fire is distinguished from other events on the display.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "active-prealarm",
+      "parentId": "general-events",
+      "label": "PRE-ALARM tab",
+      "kind": "status",
+      "order": 26,
+      "simulationStatus": "reference-only",
+      "summary": "Current pre-alarm indications, distinct from confirmed fire conditions.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "active-technical",
+      "parentId": "general-events",
+      "label": "Technical alarm display",
+      "kind": "status",
+      "order": 27,
+      "simulationStatus": "reference-only",
+      "summary": "Technical alarm classification for configured points.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "active-disable",
+      "parentId": "general-events",
+      "label": "DISABLE tab",
+      "kind": "status",
+      "order": 28,
+      "simulationStatus": "reference-only",
+      "summary": "Current disablement indications; a readout, not a change function.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 30,
+          "printedPage": "25"
+        }
+      ]
+    },
+    {
+      "id": "active-test",
+      "parentId": "general-events",
+      "label": "TEST tab",
+      "kind": "status",
+      "order": 29,
+      "simulationStatus": "reference-only",
+      "summary": "Current test indications, independent of historical events.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 31,
+          "printedPage": "26"
+        }
+      ]
+    },
+    {
+      "id": "active-evacuate",
+      "parentId": "general-events",
+      "label": "Evacuate event display",
+      "kind": "status",
+      "order": 30,
+      "simulationStatus": "reference-only",
+      "summary": "Recognise the evacuation event indication.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "active-aux",
+      "parentId": "general-events",
+      "label": "Auxiliary event display",
+      "kind": "status",
+      "order": 31,
+      "simulationStatus": "reference-only",
+      "summary": "Configuration-dependent auxiliary event indication.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "test-walk-indication",
+      "parentId": "walk",
+      "label": "Walk test indications",
+      "kind": "status",
+      "order": 32,
+      "simulationStatus": "reference-only",
+      "summary": "Recognise the current zone-test display and panel indicators.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 37,
+          "printedPage": "32"
+        }
+      ]
+    },
+    {
+      "id": "test-output",
+      "parentId": "test",
+      "label": "Control Output / Sounder Test",
+      "kind": "reference",
+      "order": 33,
+      "simulationStatus": "reference-only",
+      "summary": "Protected test menu label. No live instructions.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "33"
+        }
+      ]
+    },
+    {
+      "id": "test-lamps-sequence",
+      "parentId": "lamp",
+      "label": "Lamps Test in Sequence",
+      "kind": "status",
+      "order": 34,
+      "simulationStatus": "implemented",
+      "summary": "Sequential indicator test category.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 39,
+          "printedPage": "34"
+        }
+      ]
+    },
+    {
+      "id": "test-lamps-all",
+      "parentId": "lamp",
+      "label": "All Lamps Lit",
+      "kind": "status",
+      "order": 35,
+      "simulationStatus": "implemented",
+      "summary": "All-lamps view documented separately from sequence testing.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 40,
+          "printedPage": "35"
+        }
+      ]
+    },
+    {
+      "id": "test-auto",
+      "parentId": "test",
+      "label": "Daily/Weekly Auto Test Now",
+      "kind": "reference",
+      "order": 36,
+      "simulationStatus": "reference-only",
+      "summary": "Available where a compatible periodic sensor test is configured.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 41,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "test-replace-view",
+      "parentId": "test",
+      "label": "Replace VIEW Sensors",
+      "kind": "reference",
+      "order": 37,
+      "simulationStatus": "reference-only",
+      "summary": "Protected maintenance label. VIEW is a sensor type, not the panel's view menu.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 41,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "test-smart",
+      "parentId": "test",
+      "label": "Smart Sensors Commissioning",
+      "kind": "reference",
+      "order": 38,
+      "simulationStatus": "reference-only",
+      "summary": "Protected commissioning label shown in the operator menu overview only.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 35,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "disable-enable",
+      "parentId": "user",
+      "label": "Disable/Enable",
+      "kind": "menu",
+      "order": 39,
+      "simulationStatus": "reference-only",
+      "summary": "Manufacturer categories indexed for recognition; no protection-change steps.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 42,
+          "printedPage": "37"
+        }
+      ]
+    },
+    {
+      "id": "disable-indication",
+      "parentId": "disable-enable",
+      "label": "Disablement indications",
+      "kind": "status",
+      "order": 40,
+      "simulationStatus": "reference-only",
+      "summary": "Panel indication reflects current disablements.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 42,
+          "printedPage": "37"
+        }
+      ]
+    },
+    {
+      "id": "disable-input-zone",
+      "parentId": "disable-enable",
+      "label": "Alarm Inputs by Zone",
+      "kind": "menu",
+      "order": 41,
+      "simulationStatus": "reference-only",
+      "summary": "Zone input categories in the operator menu.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 43,
+          "printedPage": "38"
+        }
+      ]
+    },
+    {
+      "id": "disable-inputs",
+      "parentId": "disable-input-zone",
+      "label": "Disable All Inputs",
+      "kind": "reference",
+      "order": 42,
+      "simulationStatus": "reference-only",
+      "summary": "All-input category label only.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 43,
+          "printedPage": "38"
+        }
+      ]
+    },
+    {
+      "id": "disable-sensors",
+      "parentId": "disable-input-zone",
+      "label": "Disable Sensors Only",
+      "kind": "reference",
+      "order": 43,
+      "simulationStatus": "reference-only",
+      "summary": "Sensor-only category differs from all inputs.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 44,
+          "printedPage": "39"
+        }
+      ]
+    },
+    {
+      "id": "enable-inputs",
+      "parentId": "disable-input-zone",
+      "label": "Enable All Inputs",
+      "kind": "reference",
+      "order": 44,
+      "simulationStatus": "reference-only",
+      "summary": "Restoration category label only.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 44,
+          "printedPage": "39"
+        }
+      ]
+    },
+    {
+      "id": "disable-output-zone",
+      "parentId": "disable-enable",
+      "label": "Alarm Outputs by Zone",
+      "kind": "menu",
+      "order": 45,
+      "simulationStatus": "reference-only",
+      "summary": "Zone output categories are separate from the input group.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 45,
+          "printedPage": "40"
+        }
+      ]
+    },
+    {
+      "id": "disable-sounders",
+      "parentId": "disable-output-zone",
+      "label": "Disable Sounders",
+      "kind": "reference",
+      "order": 46,
+      "simulationStatus": "reference-only",
+      "summary": "Sounder category label only.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 45,
+          "printedPage": "40"
+        }
+      ]
+    },
+    {
+      "id": "enable-sounders",
+      "parentId": "disable-output-zone",
+      "label": "Enable Sounders",
+      "kind": "reference",
+      "order": 47,
+      "simulationStatus": "reference-only",
+      "summary": "Sounder restoration category.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 45,
+          "printedPage": "40"
+        }
+      ]
+    },
+    {
+      "id": "disable-control-output",
+      "parentId": "disable-output-zone",
+      "label": "Disable Control Outputs",
+      "kind": "reference",
+      "order": 48,
+      "simulationStatus": "reference-only",
+      "summary": "Control output label, distinct from sounders.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 46,
+          "printedPage": "41"
+        }
+      ]
+    },
+    {
+      "id": "enable-control-output",
+      "parentId": "disable-output-zone",
+      "label": "Enable Control Outputs",
+      "kind": "reference",
+      "order": 49,
+      "simulationStatus": "reference-only",
+      "summary": "Control output restoration category.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 46,
+          "printedPage": "41"
+        }
+      ]
+    },
+    {
+      "id": "disable-individual",
+      "parentId": "disable-enable",
+      "label": "Individual Device",
+      "kind": "menu",
+      "order": 50,
+      "simulationStatus": "reference-only",
+      "summary": "The operator manual distinguishes individual device types.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 47,
+          "printedPage": "42"
+        }
+      ]
+    },
+    {
+      "id": "disable-individual-sensor",
+      "parentId": "disable-individual",
+      "label": "Sensor",
+      "kind": "reference",
+      "order": 51,
+      "simulationStatus": "reference-only",
+      "summary": "Individual sensor category.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 47,
+          "printedPage": "42"
+        }
+      ]
+    },
+    {
+      "id": "disable-individual-module",
+      "parentId": "disable-individual",
+      "label": "Module",
+      "kind": "reference",
+      "order": 52,
+      "simulationStatus": "reference-only",
+      "summary": "Individual module category.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 48,
+          "printedPage": "43"
+        }
+      ]
+    },
+    {
+      "id": "disable-individual-circuit",
+      "parentId": "disable-individual",
+      "label": "Sounder/Relay Circuit",
+      "kind": "reference",
+      "order": 53,
+      "simulationStatus": "reference-only",
+      "summary": "Individual circuit category.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 48,
+          "printedPage": "43"
+        }
+      ]
+    },
+    {
+      "id": "disable-virtual-output",
+      "parentId": "disable-individual",
+      "label": "Virtual Output Point",
+      "kind": "reference",
+      "order": 54,
+      "simulationStatus": "reference-only",
+      "summary": "Configuration-dependent virtual output category.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 49,
+          "printedPage": "44"
+        }
+      ]
+    },
+    {
+      "id": "disable-virtual-input",
+      "parentId": "disable-individual",
+      "label": "Virtual Input Point",
+      "kind": "reference",
+      "order": 55,
+      "simulationStatus": "reference-only",
+      "summary": "Configuration-dependent virtual input category.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 49,
+          "printedPage": "44"
+        }
+      ]
+    },
+    {
+      "id": "delay-mode",
+      "parentId": "disable-enable",
+      "label": "Delayed Sounders Mode",
+      "kind": "reference",
+      "order": 56,
+      "simulationStatus": "reference-only",
+      "summary": "Configurable sounder delay function, not the network zone list.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 49,
+          "printedPage": "44"
+        }
+      ]
+    },
+    {
+      "id": "disable-network",
+      "parentId": "disable-enable",
+      "label": "Network Disable and Enable",
+      "kind": "menu",
+      "order": 57,
+      "simulationStatus": "reference-only",
+      "summary": "Network-enabled category, not available on all installations.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 50,
+          "printedPage": "45"
+        }
+      ]
+    },
+    {
+      "id": "disable-network-zone",
+      "parentId": "disable-network",
+      "label": "Input Zone",
+      "kind": "reference",
+      "order": 58,
+      "simulationStatus": "reference-only",
+      "summary": "Network zone scope category.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 50,
+          "printedPage": "45"
+        }
+      ]
+    },
+    {
+      "id": "disable-network-device",
+      "parentId": "disable-network",
+      "label": "Device",
+      "kind": "reference",
+      "order": 59,
+      "simulationStatus": "reference-only",
+      "summary": "Network device scope category.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 51,
+          "printedPage": "46"
+        }
+      ]
+    },
+    {
+      "id": "disable-time-of-day",
+      "parentId": "disable-enable",
+      "label": "Time-of-Day Control and Override",
+      "kind": "reference",
+      "order": 60,
+      "simulationStatus": "reference-only",
+      "summary": "Installation-dependent timed control label, not a bypass guide.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 52,
+          "printedPage": "47"
+        }
+      ]
+    },
+    {
+      "id": "disable-remote-indication",
+      "parentId": "disable-enable",
+      "label": "Remote switch indication",
+      "kind": "status",
+      "order": 61,
+      "simulationStatus": "reference-only",
+      "summary": "The manual separately identifies remotely controlled device status.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 52,
+          "printedPage": "47"
+        }
+      ]
+    },
+    {
+      "id": "device-data-logging",
+      "parentId": "device-list",
+      "label": "Data Log",
+      "kind": "status",
+      "order": 62,
+      "simulationStatus": "reference-only",
+      "summary": "An optional timed record is separate from the instantaneous device value.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 55,
+          "printedPage": "50"
+        }
+      ]
+    },
+    {
+      "id": "device-data-graph",
+      "parentId": "device-data-logging",
+      "label": "Analog Graphical Display",
+      "kind": "status",
+      "order": 63,
+      "simulationStatus": "reference-only",
+      "summary": "Trend display for sampled sensor data, distinct from the event history.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 56,
+          "printedPage": "51"
+        }
+      ]
+    },
+    {
+      "id": "device-data-graph-scale",
+      "parentId": "device-data-graph",
+      "label": "Graph scale and units",
+      "kind": "status",
+      "order": 64,
+      "simulationStatus": "reference-only",
+      "summary": "Sensor signal over time; graph appearance is model and data dependent.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 56,
+          "printedPage": "51"
+        }
+      ]
+    },
+    {
+      "id": "print-all-types",
+      "parentId": "print-current",
+      "label": "Sensors and Modules",
+      "kind": "reference",
+      "order": 65,
+      "simulationStatus": "reference-only",
+      "summary": "Printer report spans both point classes.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 35,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "print-sensors",
+      "parentId": "print-current",
+      "label": "Sensors",
+      "kind": "reference",
+      "order": 66,
+      "simulationStatus": "reference-only",
+      "summary": "Sensor-only printer category.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 35,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "print-modules",
+      "parentId": "print-current",
+      "label": "Modules",
+      "kind": "reference",
+      "order": 67,
+      "simulationStatus": "reference-only",
+      "summary": "Module-only printer category.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 35,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "printer-control",
+      "parentId": "log-display-print",
+      "label": "Printer Control",
+      "kind": "menu",
+      "order": 68,
+      "simulationStatus": "reference-only",
+      "summary": "Only shown with a compatible configured printer.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 60,
+          "printedPage": "55"
+        }
+      ]
+    },
+    {
+      "id": "printer-normal",
+      "parentId": "printer-control",
+      "label": "Normal",
+      "kind": "reference",
+      "order": 69,
+      "simulationStatus": "reference-only",
+      "summary": "Normal printer operation category.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 60,
+          "printedPage": "55"
+        }
+      ]
+    },
+    {
+      "id": "printer-hold",
+      "parentId": "printer-control",
+      "label": "Hold",
+      "kind": "reference",
+      "order": 70,
+      "simulationStatus": "reference-only",
+      "summary": "Printer hold category.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 60,
+          "printedPage": "55"
+        }
+      ]
+    },
+    {
+      "id": "printer-disable",
+      "parentId": "printer-control",
+      "label": "Disable",
+      "kind": "reference",
+      "order": 71,
+      "simulationStatus": "reference-only",
+      "summary": "Printer-only category, distinct from panel protection modes.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 60,
+          "printedPage": "55"
+        }
+      ]
+    },
+    {
+      "id": "printer-mains-status",
+      "parentId": "printer-control",
+      "label": "Mains failure status",
+      "kind": "status",
+      "order": 72,
+      "simulationStatus": "reference-only",
+      "summary": "Printer status can differ during mains failure.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 60,
+          "printedPage": "55"
+        }
+      ]
+    },
+    {
+      "id": "set-clock",
+      "parentId": "user",
+      "label": "Set Clock",
+      "kind": "menu",
+      "order": 73,
+      "simulationStatus": "implemented",
+      "summary": "Panel clock and calendar window.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 61,
+          "printedPage": "56"
+        }
+      ]
+    },
+    {
+      "id": "clock-date",
+      "parentId": "set-clock",
+      "label": "Date",
+      "kind": "setting",
+      "order": 74,
+      "simulationStatus": "implemented",
+      "summary": "Local date field.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 61,
+          "printedPage": "56"
+        }
+      ]
+    },
+    {
+      "id": "clock-time",
+      "parentId": "set-clock",
+      "label": "Time",
+      "kind": "setting",
+      "order": 75,
+      "simulationStatus": "implemented",
+      "summary": "Local time field.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 61,
+          "printedPage": "56"
+        }
+      ]
+    },
+    {
+      "id": "level-three",
+      "parentId": "user",
+      "label": "Enter Level 3 Passcode",
+      "kind": "reference",
+      "order": 76,
+      "simulationStatus": "reference-only",
+      "summary": "Transition label only. Code and engineering menu contents are not supplied here.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 62,
+          "printedPage": "57"
+        }
+      ]
+    },
+    {
+      "id": "set-language",
+      "parentId": "user",
+      "label": "Set Language",
+      "kind": "setting",
+      "order": 77,
+      "simulationStatus": "reference-only",
+      "summary": "Display language category for the authorised menu.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 62,
+          "printedPage": "57"
+        }
+      ]
+    },
+    {
+      "id": "demo-config",
+      "parentId": "user",
+      "label": "Configuration",
+      "kind": "menu",
+      "order": 78,
+      "simulationStatus": "implemented",
+      "summary": "Enter the offline Engineer practice configuration menu. No real access authentication is provided.",
+      "access": "Fictional Engineer practice",
+      "aliases": [
+        "engineer practice"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 35,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "demo-loop-config",
+      "parentId": "demo-config",
+      "label": "Loop Device Configuration",
+      "kind": "menu",
+      "order": 79,
+      "simulationStatus": "implemented",
+      "summary": "The trainer supports only the one-spare manual comparison; other options remain recognition.",
+      "access": "Fictional Engineer practice",
+      "aliases": [
+        "configure demo loop"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 35,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "demo-manual-learn",
+      "parentId": "demo-loop-config",
+      "label": "Learn Devices on Loops",
+      "kind": "menu",
+      "order": 80,
+      "simulationStatus": "implemented",
+      "summary": "Compare only the fitted and configured state of the fictional Loop 1 Sensor 05. No other addresses, ranges, or bulk learning are available.",
+      "access": "Fictional Engineer practice",
+      "aliases": [
+        "manual learn",
+        "learn demo spare"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 52,
+          "printedPage": "44"
+        }
+      ]
+    },
+    {
+      "id": "demo-spare-difference",
+      "parentId": "demo-manual-learn",
+      "label": "Difference found",
+      "kind": "status",
+      "order": 81,
+      "simulationStatus": "implemented",
+      "summary": "Recognise a newly fitted or missing demo spare and choose a single record outcome.",
+      "access": "Fictional Engineer practice",
+      "aliases": [
+        "compare demo inventory"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 56,
+          "printedPage": "48"
+        }
+      ]
+    },
+    {
+      "id": "demo-spare-accept",
+      "parentId": "demo-spare-difference",
+      "label": "Accept",
+      "kind": "status",
+      "order": 82,
+      "simulationStatus": "implemented",
+      "summary": "Record the single fitted fictional spare. The original demo sensors stay unchanged.",
+      "access": "Fictional Engineer practice",
+      "aliases": [
+        "add device",
+        "accept new spare",
+        "add fictional detector"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 56,
+          "printedPage": "48"
+        }
+      ]
+    },
+    {
+      "id": "demo-spare-unchanged",
+      "parentId": "demo-spare-difference",
+      "label": "Leave Unchanged",
+      "kind": "status",
+      "order": 83,
+      "simulationStatus": "implemented",
+      "summary": "Keep the current demo inventory unchanged, whether the spare is new or missing.",
+      "access": "Fictional Engineer practice",
+      "aliases": [
+        "reject spare",
+        "keep missing device"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 56,
+          "printedPage": "48"
+        }
+      ]
+    },
+    {
+      "id": "demo-spare-delete",
+      "parentId": "demo-spare-difference",
+      "label": "Delete",
+      "kind": "status",
+      "order": 84,
+      "simulationStatus": "implemented",
+      "summary": "Remove only the configured fictional spare when it is missing. The other demo records stay unchanged.",
+      "access": "Fictional Engineer practice",
+      "aliases": [
+        "remove device",
+        "delete fictional spare"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 56,
+          "printedPage": "48"
+        }
+      ]
+    },
+    {
+      "id": "demo-learn-complete",
+      "parentId": "demo-manual-learn",
+      "label": "Learn complete",
+      "kind": "status",
+      "order": 85,
+      "simulationStatus": "implemented",
+      "summary": "Read the simulated outcome and confirm whether the spare is still recorded. The operating manual’s device data can also show the resulting demo inventory.",
+      "access": "Fictional Engineer practice",
+      "aliases": [
+        "verify spare record",
+        "learn result"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 57,
+          "printedPage": "49"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index the documented normal and active displays, User Menu tree and specialised status branches without changing the emulator.",
+    "mappedAreas": [
+      "Device data",
+      "Event log",
+      "Alarm count",
+      "Fault tab",
+      "Active event tabs and normal status",
+      "Operator Test and Disable/Enable categories",
+      "Printer control, clock and language",
+      "Manual Learn on one fictional spare; Accept, Leave Unchanged, Delete"
+    ],
+    "excludedAreas": [
+      "Real authentication, protective actions, external tools and undocumented commissioning-level submenus"
+    ],
+    "confidence": "Primary manual pages and simulator; no physical-panel verification.",
+    "hardwareVerified": false
+  },
+  "gaps": [
+    {
+      "id": "non-read-only",
+      "title": "Out-of-scope actions",
+      "question": "Which additional read-only displays can be verified?",
+      "reason": "Only safe evidence-backed practice is implemented.",
+      "neededEvidence": "Exact source and safe fictional state.",
+      "affectedNodeIds": [
+        "lamp",
+        "reprint"
+      ]
+    }
+  ]
+}

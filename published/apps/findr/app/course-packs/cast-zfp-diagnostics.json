@@ -1,0 +1,1863 @@
+{
+  "schemaVersion": 1,
+  "packId": "findr-field-practice",
+  "revision": 2,
+  "title": "FINDR Field Practice · CAST ZFP",
+  "sources": [
+    {
+      "id": "field-cast-39",
+      "title": "C-TEC CAST ZFP Standard 1 to 4 Loop Panel · DFU5030000",
+      "revision": "Rev 5 · 1 May 2022",
+      "url": "https://c-tec.com/download?wpdmdl=12958#page=39",
+      "publisher": "C-TEC",
+      "pdfPage": 39,
+      "printedPage": "39",
+      "section": "8.5.3 Show PSU Status"
+    },
+    {
+      "id": "field-cast-42",
+      "title": "C-TEC CAST ZFP Standard 1 to 4 Loop Panel · DFU5030000",
+      "revision": "Rev 5 · 1 May 2022",
+      "url": "https://c-tec.com/download?wpdmdl=12958#page=42",
+      "publisher": "C-TEC",
+      "pdfPage": 42,
+      "printedPage": "42",
+      "section": "8.5.8 Show Loop Status"
+    },
+    {
+      "id": "field-cast-44",
+      "title": "C-TEC CAST ZFP Standard 1 to 4 Loop Panel · DFU5030000",
+      "revision": "Rev 5 · 1 May 2022",
+      "url": "https://c-tec.com/download?wpdmdl=12958#page=44",
+      "publisher": "C-TEC",
+      "pdfPage": 44,
+      "printedPage": "44",
+      "section": "8.5.13 Show System Details"
+    },
+    {
+      "id": "field-cast-location",
+      "title": "C-TEC CAST ZFP Standard 1 to 4 Loop Panel · DFU5030000",
+      "revision": "Rev 5 · 1 May 2022",
+      "publisher": "C-TEC",
+      "url": "https://c-tec.com/download?wpdmdl=12958#page=13",
+      "pdfPage": 13,
+      "printedPage": "13",
+      "section": "§5.2 Mounting Location"
+    },
+    {
+      "id": "field-cast-backbox",
+      "title": "C-TEC CAST ZFP Standard 1 to 4 Loop Panel · DFU5030000",
+      "revision": "Rev 5 · 1 May 2022",
+      "publisher": "C-TEC",
+      "url": "https://c-tec.com/download?wpdmdl=12958#page=13",
+      "pdfPage": 13,
+      "printedPage": "13",
+      "section": "§5.5 Wall Mounting the Back Box"
+    }
+  ],
+  "courses": [
+    {
+      "id": "field-cast-zfp-diagnostics",
+      "version": 2,
+      "manufacturer": "C-TEC",
+      "model": "CAST ZFP · Z41/CA",
+      "title": "CAST ZFP: Read the Engineering Reports",
+      "trainerId": "c-tec-cast-zfp",
+      "scope": "Read-only Engineering Functions reports on the standard CAST ZFP practice panel. No commissioning, live equipment or configuration changes.",
+      "adaptation": "FINDR opens a fictional practice role and adapts the three layouts for training. Values, versions and labels are illustrative. This is not a manufacturer course or a substitute for site checks.",
+      "durationMinutes": 30,
+      "sourceIds": [
+        "field-cast-39",
+        "field-cast-42",
+        "field-cast-44",
+        "field-cast-location",
+        "field-cast-backbox"
+      ],
+      "lessons": [
+        {
+          "id": "psu",
+          "title": "1 · Power and siting + quick quiz",
+          "phase": "intro",
+          "summary": "Read the PSU snapshot without inferring battery capacity. Then take a five-question round with short, model-specific manual checks.",
+          "tasks": [
+            {
+              "skill": "field-cast-zfp-diagnostics:psu",
+              "required": true,
+              "sourceIds": [
+                "field-cast-39"
+              ],
+              "id": "field-cast-zfp-diagnostics-psu-lesson-do",
+              "kind": "practical",
+              "prompt": "Read the supply and standby-battery snapshot.",
+              "explanation": "This report shows example supply and standby states. It is not evidence of battery capacity or runtime.",
+              "wrongFeedback": "That isn’t the requested report yet. Match the task to the kind of information it calls for.",
+              "hint": "Look in Engineering Functions for the relevant read-only report.",
+              "guide": [
+                "Open Menu in the supplied practice role.",
+                "Choose Engineering Functions.",
+                "Choose Show PSU Status."
+              ],
+              "followUpId": "field-cast-zfp-diagnostics-psu-retry-do",
+              "simulator": {
+                "id": "c-tec-cast-zfp",
+                "initialRole": 3,
+                "setupActions": [],
+                "goal": {
+                  "all": [
+                    {
+                      "path": "screen",
+                      "eq": "psu-status"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "skill": "field-cast-zfp-diagnostics:psu",
+              "required": true,
+              "sourceIds": [
+                "field-cast-39"
+              ],
+              "id": "field-cast-zfp-diagnostics-psu-lesson-read",
+              "kind": "question",
+              "prompt": "What does the standby-battery line actually say?",
+              "explanation": "This report shows example supply and standby states. It is not evidence of battery capacity or runtime. The correct reading here is: Demo connected; no capacity test is shown.",
+              "wrongFeedback": "Read the field label beside the value and distinguish an observation from an inference.",
+              "hint": "Start with the report heading, then match the field label to your answer.",
+              "guide": [
+                "This report shows example supply and standby states. It is not evidence of battery capacity or runtime.",
+                "Demo connected; no capacity test is shown."
+              ],
+              "followUpId": "field-cast-zfp-diagnostics-psu-retry-read",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "The batteries passed a capacity test."
+                },
+                {
+                  "id": "b",
+                  "text": "Demo connected; no capacity test is shown."
+                },
+                {
+                  "id": "c",
+                  "text": "The batteries have just been replaced."
+                }
+              ],
+              "correctOptionId": "b",
+              "contextTaskId": "field-cast-zfp-diagnostics-psu-lesson-do",
+              "contextLines": [
+                "PSU Status",
+                "Panel supply · Demo available",
+                "Standby batteries · Demo connected",
+                "Active indicators: Power, Access"
+              ]
+            },
+            {
+              "id": "field-cast-zfp-diagnostics-checkpoint-height-lesson",
+              "kind": "question",
+              "skill": "field-cast-zfp-diagnostics:psu",
+              "required": true,
+              "prompt": "Manual check: For this exact CAST ZFP panel, which mounting height does the back-box instruction specify?",
+              "explanation": "C-TEC gives a maximum in this back-box instruction. It also calls for easily accessible positioning; the maximum is not the target height.",
+              "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+              "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+              "guide": [
+                "C-TEC gives a maximum in this back-box instruction. It also calls for easily accessible positioning; the maximum is not the target height."
+              ],
+              "sourceIds": [
+                "field-cast-backbox"
+              ],
+              "followUpId": "field-cast-zfp-diagnostics-checkpoint-height-retry",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "2 m or less"
+                },
+                {
+                  "id": "b",
+                  "text": "Exactly 2 m in every building"
+                },
+                {
+                  "id": "c",
+                  "text": "At least 2 m"
+                }
+              ],
+              "correctOptionId": "a",
+              "contextTaskId": "field-cast-zfp-diagnostics-psu-lesson-do",
+              "contextLines": [
+                "PSU Status",
+                "Panel supply · Demo available",
+                "Standby batteries · Demo connected",
+                "Active indicators: Power, Access"
+              ]
+            },
+            {
+              "id": "field-cast-zfp-diagnostics-checkpoint-wall-lesson",
+              "kind": "question",
+              "skill": "field-cast-zfp-diagnostics:psu",
+              "required": true,
+              "prompt": "Manual check: What should you assess before choosing enclosure fixings?",
+              "explanation": "The fixing choice must suit the wall and the enclosure in service.",
+              "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+              "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+              "guide": [
+                "The fixing choice must suit the wall and the enclosure in service."
+              ],
+              "sourceIds": [
+                "field-cast-backbox"
+              ],
+              "followUpId": "field-cast-zfp-diagnostics-checkpoint-wall-retry",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Panel colour and door swing alone"
+                },
+                {
+                  "id": "b",
+                  "text": "Wall construction and in-service enclosure weight"
+                },
+                {
+                  "id": "c",
+                  "text": "The cable label and time of day"
+                }
+              ],
+              "correctOptionId": "b",
+              "contextTaskId": "field-cast-zfp-diagnostics-psu-lesson-do",
+              "contextLines": [
+                "PSU Status",
+                "Panel supply · Demo available",
+                "Standby batteries · Demo connected",
+                "Active indicators: Power, Access"
+              ]
+            },
+            {
+              "id": "field-cast-zfp-diagnostics-checkpoint-location-lesson",
+              "kind": "question",
+              "skill": "field-cast-zfp-diagnostics:psu",
+              "required": true,
+              "prompt": "Manual check: Which location is most consistent with C-TEC’s guidance?",
+              "explanation": "The location should be prominent, accessible and indoors, with protection from accidental damage.",
+              "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+              "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+              "guide": [
+                "The location should be prominent, accessible and indoors, with protection from accidental damage."
+              ],
+              "sourceIds": [
+                "field-cast-location"
+              ],
+              "followUpId": "field-cast-zfp-diagnostics-checkpoint-location-retry",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "An outdoor wall beside the entrance"
+                },
+                {
+                  "id": "b",
+                  "text": "A concealed cupboard with difficult access"
+                },
+                {
+                  "id": "c",
+                  "text": "A prominent, accessible indoor position protected from accidental damage"
+                }
+              ],
+              "correctOptionId": "c",
+              "contextTaskId": "field-cast-zfp-diagnostics-psu-lesson-do",
+              "contextLines": [
+                "PSU Status",
+                "Panel supply · Demo available",
+                "Standby batteries · Demo connected",
+                "Active indicators: Power, Access"
+              ]
+            },
+            {
+              "id": "field-cast-zfp-diagnostics-checkpoint-backup-lesson",
+              "kind": "question",
+              "skill": "field-cast-zfp-diagnostics:psu",
+              "required": true,
+              "prompt": "Report check: Which two things are shown in this PSU practice snapshot?",
+              "explanation": "Read the supply and standby labels before reaching a conclusion. Neither line documents a capacity test.",
+              "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+              "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+              "guide": [
+                "Read the supply and standby labels before reaching a conclusion. Neither line documents a capacity test."
+              ],
+              "sourceIds": [
+                "field-cast-39"
+              ],
+              "followUpId": "field-cast-zfp-diagnostics-checkpoint-backup-retry",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Panel supply availability and standby connection"
+                },
+                {
+                  "id": "b",
+                  "text": "Loop voltages and isolator positions"
+                },
+                {
+                  "id": "c",
+                  "text": "Two firmware revision strings"
+                }
+              ],
+              "correctOptionId": "a",
+              "contextTaskId": "field-cast-zfp-diagnostics-psu-lesson-do",
+              "contextLines": [
+                "PSU Status",
+                "Panel supply · Demo available",
+                "Standby batteries · Demo connected",
+                "Active indicators: Power, Access"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "loop",
+          "title": "2 · Loop reports and surroundings + quick quiz",
+          "phase": "guided",
+          "summary": "Distinguish a loop report from individual point status. Then take a five-question round with short, model-specific manual checks.",
+          "tasks": [
+            {
+              "skill": "field-cast-zfp-diagnostics:loop",
+              "required": true,
+              "sourceIds": [
+                "field-cast-42"
+              ],
+              "id": "field-cast-zfp-diagnostics-loop-lesson-do",
+              "kind": "practical",
+              "prompt": "Find the fictional Loop 1 voltage and the isolator readout.",
+              "explanation": "Loop Status shows a fictional voltage and isolator condition for one example loop, not a limit or a report on every point.",
+              "wrongFeedback": "That isn’t the requested report yet. Match the task to the kind of information it calls for.",
+              "hint": "Look in Engineering Functions for the relevant read-only report.",
+              "guide": [
+                "Open Menu in the supplied practice role.",
+                "Choose Engineering Functions.",
+                "Choose Show Loop Status."
+              ],
+              "followUpId": "field-cast-zfp-diagnostics-loop-retry-do",
+              "simulator": {
+                "id": "c-tec-cast-zfp",
+                "initialRole": 3,
+                "setupActions": [],
+                "goal": {
+                  "all": [
+                    {
+                      "path": "screen",
+                      "eq": "loop-status"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "skill": "field-cast-zfp-diagnostics:loop",
+              "required": true,
+              "sourceIds": [
+                "field-cast-42"
+              ],
+              "id": "field-cast-zfp-diagnostics-loop-lesson-read",
+              "kind": "question",
+              "prompt": "Which reading belongs to Loop 1 in this scenario?",
+              "explanation": "Loop Status shows a fictional voltage and isolator condition for one example loop, not a limit or a report on every point. The correct reading here is: 36.0 V is displayed for fictional Loop 1.",
+              "wrongFeedback": "Read the field label beside the value and distinguish an observation from an inference.",
+              "hint": "Start with the report heading, then match the field label to your answer.",
+              "guide": [
+                "Loop Status shows a fictional voltage and isolator condition for one example loop, not a limit or a report on every point.",
+                "36.0 V is displayed for fictional Loop 1."
+              ],
+              "followUpId": "field-cast-zfp-diagnostics-loop-retry-read",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "36.0 V is the standby-battery capacity."
+                },
+                {
+                  "id": "b",
+                  "text": "36.0 V is displayed for fictional Loop 1."
+                },
+                {
+                  "id": "c",
+                  "text": "36.0 V appears as a manufacturer pass mark."
+                }
+              ],
+              "correctOptionId": "b",
+              "contextTaskId": "field-cast-zfp-diagnostics-loop-lesson-do",
+              "contextLines": [
+                "Loop Status",
+                "Loop 1 · 36.0 V (fictional)",
+                "Isolators at both ends · Normal (demo)",
+                "Active indicators: Power, Access"
+              ]
+            },
+            {
+              "id": "field-cast-zfp-diagnostics-checkpoint-visibility-lesson",
+              "kind": "question",
+              "skill": "field-cast-zfp-diagnostics:loop",
+              "required": true,
+              "prompt": "Manual check: What does C-TEC ask you to consider about ambient light and sound?",
+              "explanation": "Check whether people can see the display and hear the local buzzer in the proposed location.",
+              "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+              "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+              "guide": [
+                "Check whether people can see the display and hear the local buzzer in the proposed location."
+              ],
+              "sourceIds": [
+                "field-cast-location"
+              ],
+              "followUpId": "field-cast-zfp-diagnostics-checkpoint-visibility-retry",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "The room must be completely dark"
+                },
+                {
+                  "id": "b",
+                  "text": "Indicators and touchscreen must be visible and the internal buzzer audible"
+                },
+                {
+                  "id": "c",
+                  "text": "Ambient noise is irrelevant if the screen is bright"
+                }
+              ],
+              "correctOptionId": "b",
+              "contextTaskId": "field-cast-zfp-diagnostics-loop-lesson-do",
+              "contextLines": [
+                "Loop Status",
+                "Loop 1 · 36.0 V (fictional)",
+                "Isolators at both ends · Normal (demo)",
+                "Active indicators: Power, Access"
+              ]
+            },
+            {
+              "id": "field-cast-zfp-diagnostics-checkpoint-environment-lesson",
+              "kind": "question",
+              "skill": "field-cast-zfp-diagnostics:loop",
+              "required": true,
+              "prompt": "Manual check: Which environment should you flag against the panel guidance?",
+              "explanation": "C-TEC says to avoid excessive dust, conductive or corrosive substances and operation outside stated ranges.",
+              "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+              "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+              "guide": [
+                "C-TEC says to avoid excessive dust, conductive or corrosive substances and operation outside stated ranges."
+              ],
+              "sourceIds": [
+                "field-cast-location"
+              ],
+              "followUpId": "field-cast-zfp-diagnostics-checkpoint-environment-retry",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "A prominent indoor lobby within the operating range"
+                },
+                {
+                  "id": "b",
+                  "text": "A protected indoor spot with a clearly audible buzzer"
+                },
+                {
+                  "id": "c",
+                  "text": "A room with excessive conductive dust"
+                }
+              ],
+              "correctOptionId": "c",
+              "contextTaskId": "field-cast-zfp-diagnostics-loop-lesson-do",
+              "contextLines": [
+                "Loop Status",
+                "Loop 1 · 36.0 V (fictional)",
+                "Isolators at both ends · Normal (demo)",
+                "Active indicators: Power, Access"
+              ]
+            },
+            {
+              "id": "field-cast-zfp-diagnostics-checkpoint-isolators-lesson",
+              "kind": "question",
+              "skill": "field-cast-zfp-diagnostics:loop",
+              "required": true,
+              "prompt": "Report check: Which condition is checked alongside loop voltage in Show Loop Status?",
+              "explanation": "Loop Status groups loop-level voltage and isolator indications; point and battery checks are separate.",
+              "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+              "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+              "guide": [
+                "Loop Status groups loop-level voltage and isolator indications; point and battery checks are separate."
+              ],
+              "sourceIds": [
+                "field-cast-42"
+              ],
+              "followUpId": "field-cast-zfp-diagnostics-checkpoint-isolators-retry",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Loop isolator condition"
+                },
+                {
+                  "id": "b",
+                  "text": "Battery runtime"
+                },
+                {
+                  "id": "c",
+                  "text": "Door retaining screw condition"
+                }
+              ],
+              "correctOptionId": "a",
+              "contextTaskId": "field-cast-zfp-diagnostics-loop-lesson-do",
+              "contextLines": [
+                "Loop Status",
+                "Loop 1 · 36.0 V (fictional)",
+                "Isolators at both ends · Normal (demo)",
+                "Active indicators: Power, Access"
+              ]
+            },
+            {
+              "id": "field-cast-zfp-diagnostics-checkpoint-reading-lesson",
+              "kind": "question",
+              "skill": "field-cast-zfp-diagnostics:loop",
+              "required": true,
+              "prompt": "Report check: Can the 36.0 V in this exercise be used as a universal acceptance threshold?",
+              "explanation": "The manufacturer describes loop voltage as dependent on factors including connected devices; this course supplies a fictional readout.",
+              "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+              "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+              "guide": [
+                "The manufacturer describes loop voltage as dependent on factors including connected devices; this course supplies a fictional readout."
+              ],
+              "sourceIds": [
+                "field-cast-42"
+              ],
+              "followUpId": "field-cast-zfp-diagnostics-checkpoint-reading-retry",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Yes, for every CAST loop."
+                },
+                {
+                  "id": "b",
+                  "text": "No. It is an example and actual loop voltage depends on the installation."
+                },
+                {
+                  "id": "c",
+                  "text": "Yes, but only if the node name is set."
+                }
+              ],
+              "correctOptionId": "b",
+              "contextTaskId": "field-cast-zfp-diagnostics-loop-lesson-do",
+              "contextLines": [
+                "Loop Status",
+                "Loop 1 · 36.0 V (fictional)",
+                "Isolators at both ends · Normal (demo)",
+                "Active indicators: Power, Access"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "system",
+          "title": "3 · System details and mounting + quick quiz",
+          "phase": "mixed",
+          "summary": "Read version fields and identify the example site data. Then take a five-question round with short, model-specific manual checks.",
+          "tasks": [
+            {
+              "skill": "field-cast-zfp-diagnostics:system",
+              "required": true,
+              "sourceIds": [
+                "field-cast-44"
+              ],
+              "id": "field-cast-zfp-diagnostics-system-lesson-do",
+              "kind": "practical",
+              "prompt": "Open the system identification report and find the loop driver and node fields.",
+              "explanation": "System Details identifies the simulated hardware and site data. These sample version strings do not identify a real installation.",
+              "wrongFeedback": "That isn’t the requested report yet. Match the task to the kind of information it calls for.",
+              "hint": "Look in Engineering Functions for the relevant read-only report.",
+              "guide": [
+                "Open Menu in the supplied practice role.",
+                "Choose Engineering Functions.",
+                "Choose Show System Details."
+              ],
+              "followUpId": "field-cast-zfp-diagnostics-system-retry-do",
+              "simulator": {
+                "id": "c-tec-cast-zfp",
+                "initialRole": 3,
+                "setupActions": [],
+                "goal": {
+                  "all": [
+                    {
+                      "path": "screen",
+                      "eq": "system-details"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "skill": "field-cast-zfp-diagnostics:system",
+              "required": true,
+              "sourceIds": [
+                "field-cast-44"
+              ],
+              "id": "field-cast-zfp-diagnostics-system-lesson-read",
+              "kind": "question",
+              "prompt": "Which entry is the loop driver version?",
+              "explanation": "System Details identifies the simulated hardware and site data. These sample version strings do not identify a real installation. The correct reading here is: DEMO-L1",
+              "wrongFeedback": "Read the field label beside the value and distinguish an observation from an inference.",
+              "hint": "Start with the report heading, then match the field label to your answer.",
+              "guide": [
+                "System Details identifies the simulated hardware and site data. These sample version strings do not identify a real installation.",
+                "DEMO-L1"
+              ],
+              "followUpId": "field-cast-zfp-diagnostics-system-retry-read",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "FINDR-DEMO"
+                },
+                {
+                  "id": "b",
+                  "text": "DEMO-B1"
+                },
+                {
+                  "id": "c",
+                  "text": "DEMO-L1"
+                }
+              ],
+              "correctOptionId": "c",
+              "contextTaskId": "field-cast-zfp-diagnostics-system-lesson-do",
+              "contextLines": [
+                "System Details",
+                "Bootloader · DEMO-B1",
+                "Main module · DEMO-M1",
+                "Loop driver · DEMO-L1",
+                "Internal SD card · Demo fitted",
+                "A-Bus devices · 0 (demo)",
+                "Node · FINDR-DEMO / Site data · Demo 1",
+                "Active indicators: Power, Access"
+              ]
+            },
+            {
+              "id": "field-cast-zfp-diagnostics-checkpoint-access-lesson",
+              "kind": "question",
+              "skill": "field-cast-zfp-diagnostics:system",
+              "required": true,
+              "prompt": "Manual check: What is one typical location noted by C-TEC for this panel?",
+              "explanation": "C-TEC gives the entry point as a typical location, not a universal rule for every design.",
+              "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+              "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+              "guide": [
+                "C-TEC gives the entry point as a typical location, not a universal rule for every design."
+              ],
+              "sourceIds": [
+                "field-cast-location"
+              ],
+              "followUpId": "field-cast-zfp-diagnostics-checkpoint-access-retry",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "A seldom-visited rooftop plant area"
+                },
+                {
+                  "id": "b",
+                  "text": "An unprotected external fence"
+                },
+                {
+                  "id": "c",
+                  "text": "A ground-floor entrance foyer or hallway"
+                }
+              ],
+              "correctOptionId": "c",
+              "contextTaskId": "field-cast-zfp-diagnostics-system-lesson-do",
+              "contextLines": [
+                "System Details",
+                "Bootloader · DEMO-B1",
+                "Main module · DEMO-M1",
+                "Loop driver · DEMO-L1",
+                "Internal SD card · Demo fitted",
+                "A-Bus devices · 0 (demo)",
+                "Node · FINDR-DEMO / Site data · Demo 1",
+                "Active indicators: Power, Access"
+              ]
+            },
+            {
+              "id": "field-cast-zfp-diagnostics-checkpoint-lid-lesson",
+              "kind": "question",
+              "skill": "field-cast-zfp-diagnostics:system",
+              "required": true,
+              "prompt": "Manual check: What clearance should be allowed around the fitted panel?",
+              "explanation": "Plan for enough space to fit and remove the lid with the box on the wall.",
+              "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+              "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+              "guide": [
+                "Plan for enough space to fit and remove the lid with the box on the wall."
+              ],
+              "sourceIds": [
+                "field-cast-backbox"
+              ],
+              "followUpId": "field-cast-zfp-diagnostics-checkpoint-lid-retry",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Enough to fit and remove the lid"
+                },
+                {
+                  "id": "b",
+                  "text": "Just enough to see the screen"
+                },
+                {
+                  "id": "c",
+                  "text": "None if a flush bezel is fitted"
+                }
+              ],
+              "correctOptionId": "a",
+              "contextTaskId": "field-cast-zfp-diagnostics-system-lesson-do",
+              "contextLines": [
+                "System Details",
+                "Bootloader · DEMO-B1",
+                "Main module · DEMO-M1",
+                "Loop driver · DEMO-L1",
+                "Internal SD card · Demo fitted",
+                "A-Bus devices · 0 (demo)",
+                "Node · FINDR-DEMO / Site data · Demo 1",
+                "Active indicators: Power, Access"
+              ]
+            },
+            {
+              "id": "field-cast-zfp-diagnostics-checkpoint-cabinet-lesson",
+              "kind": "question",
+              "skill": "field-cast-zfp-diagnostics:system",
+              "required": true,
+              "prompt": "Manual check: Which mounting choices does this manual describe?",
+              "explanation": "The standard cabinet is designed for a wall, with the applicable bezel for a semi-flush finish.",
+              "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+              "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+              "guide": [
+                "The standard cabinet is designed for a wall, with the applicable bezel for a semi-flush finish."
+              ],
+              "sourceIds": [
+                "field-cast-backbox"
+              ],
+              "followUpId": "field-cast-zfp-diagnostics-checkpoint-cabinet-retry",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Free-standing only"
+                },
+                {
+                  "id": "b",
+                  "text": "Surface or semi-flush wall mount; semi-flush uses a bezel"
+                },
+                {
+                  "id": "c",
+                  "text": "Ceiling mounting without a bezel"
+                }
+              ],
+              "correctOptionId": "b",
+              "contextTaskId": "field-cast-zfp-diagnostics-system-lesson-do",
+              "contextLines": [
+                "System Details",
+                "Bootloader · DEMO-B1",
+                "Main module · DEMO-M1",
+                "Loop driver · DEMO-L1",
+                "Internal SD card · Demo fitted",
+                "A-Bus devices · 0 (demo)",
+                "Node · FINDR-DEMO / Site data · Demo 1",
+                "Active indicators: Power, Access"
+              ]
+            },
+            {
+              "id": "field-cast-zfp-diagnostics-checkpoint-identifiers-lesson",
+              "kind": "question",
+              "skill": "field-cast-zfp-diagnostics:system",
+              "required": true,
+              "prompt": "Report check: Which details can be taken from Show System Details for a fictional support note?",
+              "explanation": "System Details identifies the panel configuration and versions; it is not a records export or a performance test.",
+              "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+              "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+              "guide": [
+                "System Details identifies the panel configuration and versions; it is not a records export or a performance test."
+              ],
+              "sourceIds": [
+                "field-cast-44"
+              ],
+              "followUpId": "field-cast-zfp-diagnostics-checkpoint-identifiers-retry",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Real site contact details and live passwords"
+                },
+                {
+                  "id": "b",
+                  "text": "Battery discharge results and measured sound levels"
+                },
+                {
+                  "id": "c",
+                  "text": "Node name, site-data version and component versions"
+                }
+              ],
+              "correctOptionId": "c",
+              "contextTaskId": "field-cast-zfp-diagnostics-system-lesson-do",
+              "contextLines": [
+                "System Details",
+                "Bootloader · DEMO-B1",
+                "Main module · DEMO-M1",
+                "Loop driver · DEMO-L1",
+                "Internal SD card · Demo fitted",
+                "A-Bus devices · 0 (demo)",
+                "Node · FINDR-DEMO / Site data · Demo 1",
+                "Active indicators: Power, Access"
+              ]
+            }
+          ]
+        }
+      ],
+      "followUps": [
+        {
+          "skill": "field-cast-zfp-diagnostics:psu",
+          "required": true,
+          "sourceIds": [
+            "field-cast-39"
+          ],
+          "id": "field-cast-zfp-diagnostics-psu-retry-do",
+          "kind": "practical",
+          "prompt": "Find the report that separates the fictional panel supply from its standby batteries.",
+          "explanation": "This report shows example supply and standby states. It is not evidence of battery capacity or runtime.",
+          "wrongFeedback": "That isn’t the requested report yet. Match the task to the kind of information it calls for.",
+          "hint": "Look in Engineering Functions for the relevant read-only report.",
+          "guide": [
+            "Open Menu in the supplied practice role.",
+            "Choose Engineering Functions.",
+            "Choose Show PSU Status."
+          ],
+          "followUpId": "field-cast-zfp-diagnostics-psu-lesson-do",
+          "simulator": {
+            "id": "c-tec-cast-zfp",
+            "initialRole": 3,
+            "setupActions": [],
+            "goal": {
+              "all": [
+                {
+                  "path": "screen",
+                  "eq": "psu-status"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "skill": "field-cast-zfp-diagnostics:psu",
+          "required": true,
+          "sourceIds": [
+            "field-cast-39"
+          ],
+          "id": "field-cast-zfp-diagnostics-psu-retry-read",
+          "kind": "question",
+          "prompt": "Can this screen establish battery runtime?",
+          "explanation": "This report shows example supply and standby states. It is not evidence of battery capacity or runtime. The correct reading here is: No. The snapshot is not a battery runtime or capacity test.",
+          "wrongFeedback": "Read the field label beside the value and distinguish an observation from an inference.",
+          "hint": "Start with the report heading, then match the field label to your answer.",
+          "guide": [
+            "This report shows example supply and standby states. It is not evidence of battery capacity or runtime.",
+            "No. The snapshot is not a battery runtime or capacity test."
+          ],
+          "followUpId": "field-cast-zfp-diagnostics-psu-lesson-read",
+          "options": [
+            {
+              "id": "a",
+              "text": "No. The snapshot is not a battery runtime or capacity test."
+            },
+            {
+              "id": "b",
+              "text": "Yes, because the batteries are shown as connected."
+            },
+            {
+              "id": "c",
+              "text": "Yes, because the supply is available."
+            }
+          ],
+          "correctOptionId": "a",
+          "contextTaskId": "field-cast-zfp-diagnostics-psu-retry-do",
+          "contextLines": [
+            "PSU Status",
+            "Panel supply · Demo available",
+            "Standby batteries · Demo connected",
+            "Active indicators: Power, Access"
+          ]
+        },
+        {
+          "skill": "field-cast-zfp-diagnostics:loop",
+          "required": true,
+          "sourceIds": [
+            "field-cast-42"
+          ],
+          "id": "field-cast-zfp-diagnostics-loop-retry-do",
+          "kind": "practical",
+          "prompt": "Open the report for voltage and loop isolator state, not an individual point report.",
+          "explanation": "Loop Status shows a fictional voltage and isolator condition for one example loop, not a limit or a report on every point.",
+          "wrongFeedback": "That isn’t the requested report yet. Match the task to the kind of information it calls for.",
+          "hint": "Look in Engineering Functions for the relevant read-only report.",
+          "guide": [
+            "Open Menu in the supplied practice role.",
+            "Choose Engineering Functions.",
+            "Choose Show Loop Status."
+          ],
+          "followUpId": "field-cast-zfp-diagnostics-loop-lesson-do",
+          "simulator": {
+            "id": "c-tec-cast-zfp",
+            "initialRole": 3,
+            "setupActions": [],
+            "goal": {
+              "all": [
+                {
+                  "path": "screen",
+                  "eq": "loop-status"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "skill": "field-cast-zfp-diagnostics:loop",
+          "required": true,
+          "sourceIds": [
+            "field-cast-42"
+          ],
+          "id": "field-cast-zfp-diagnostics-loop-retry-read",
+          "kind": "question",
+          "prompt": "What do the two lines describe?",
+          "explanation": "Loop Status shows a fictional voltage and isolator condition for one example loop, not a limit or a report on every point. The correct reading here is: One simulated loop reading and its example isolator state.",
+          "wrongFeedback": "Read the field label beside the value and distinguish an observation from an inference.",
+          "hint": "Start with the report heading, then match the field label to your answer.",
+          "guide": [
+            "Loop Status shows a fictional voltage and isolator condition for one example loop, not a limit or a report on every point.",
+            "One simulated loop reading and its example isolator state."
+          ],
+          "followUpId": "field-cast-zfp-diagnostics-loop-lesson-read",
+          "options": [
+            {
+              "id": "a",
+              "text": "One simulated loop reading and its example isolator state."
+            },
+            {
+              "id": "b",
+              "text": "The panel software is fully up to date."
+            },
+            {
+              "id": "c",
+              "text": "All fitted detector heads passed individually."
+            }
+          ],
+          "correctOptionId": "a",
+          "contextTaskId": "field-cast-zfp-diagnostics-loop-retry-do",
+          "contextLines": [
+            "Loop Status",
+            "Loop 1 · 36.0 V (fictional)",
+            "Isolators at both ends · Normal (demo)",
+            "Active indicators: Power, Access"
+          ]
+        },
+        {
+          "skill": "field-cast-zfp-diagnostics:system",
+          "required": true,
+          "sourceIds": [
+            "field-cast-44"
+          ],
+          "id": "field-cast-zfp-diagnostics-system-retry-do",
+          "kind": "practical",
+          "prompt": "Locate the record that separates the main module version from the bootloader.",
+          "explanation": "System Details identifies the simulated hardware and site data. These sample version strings do not identify a real installation.",
+          "wrongFeedback": "That isn’t the requested report yet. Match the task to the kind of information it calls for.",
+          "hint": "Look in Engineering Functions for the relevant read-only report.",
+          "guide": [
+            "Open Menu in the supplied practice role.",
+            "Choose Engineering Functions.",
+            "Choose Show System Details."
+          ],
+          "followUpId": "field-cast-zfp-diagnostics-system-lesson-do",
+          "simulator": {
+            "id": "c-tec-cast-zfp",
+            "initialRole": 3,
+            "setupActions": [],
+            "goal": {
+              "all": [
+                {
+                  "path": "screen",
+                  "eq": "system-details"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "skill": "field-cast-zfp-diagnostics:system",
+          "required": true,
+          "sourceIds": [
+            "field-cast-44"
+          ],
+          "id": "field-cast-zfp-diagnostics-system-retry-read",
+          "kind": "question",
+          "prompt": "What does DEMO-M1 identify here?",
+          "explanation": "System Details identifies the simulated hardware and site data. These sample version strings do not identify a real installation. The correct reading here is: The simulated main module version.",
+          "wrongFeedback": "Read the field label beside the value and distinguish an observation from an inference.",
+          "hint": "Start with the report heading, then match the field label to your answer.",
+          "guide": [
+            "System Details identifies the simulated hardware and site data. These sample version strings do not identify a real installation.",
+            "The simulated main module version."
+          ],
+          "followUpId": "field-cast-zfp-diagnostics-system-lesson-read",
+          "options": [
+            {
+              "id": "a",
+              "text": "The bootloader version."
+            },
+            {
+              "id": "b",
+              "text": "The simulated main module version."
+            },
+            {
+              "id": "c",
+              "text": "The node name."
+            }
+          ],
+          "correctOptionId": "b",
+          "contextTaskId": "field-cast-zfp-diagnostics-system-retry-do",
+          "contextLines": [
+            "System Details",
+            "Bootloader · DEMO-B1",
+            "Main module · DEMO-M1",
+            "Loop driver · DEMO-L1",
+            "Internal SD card · Demo fitted",
+            "A-Bus devices · 0 (demo)",
+            "Node · FINDR-DEMO / Site data · Demo 1",
+            "Active indicators: Power, Access"
+          ]
+        },
+        {
+          "id": "field-cast-zfp-diagnostics-checkpoint-height-retry",
+          "kind": "question",
+          "skill": "field-cast-zfp-diagnostics:psu",
+          "required": true,
+          "prompt": "Manual check: A drawing shows this panel at 2.2 m. What should you flag?",
+          "explanation": "C-TEC gives a maximum in this back-box instruction. It also calls for easily accessible positioning; the maximum is not the target height.",
+          "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+          "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+          "guide": [
+            "C-TEC gives a maximum in this back-box instruction. It also calls for easily accessible positioning; the maximum is not the target height."
+          ],
+          "sourceIds": [
+            "field-cast-backbox"
+          ],
+          "followUpId": "field-cast-zfp-diagnostics-checkpoint-height-lesson",
+          "options": [
+            {
+              "id": "a",
+              "text": "It is fine if the touchscreen lights up."
+            },
+            {
+              "id": "b",
+              "text": "It exceeds the back-box mounting height stated for this model."
+            },
+            {
+              "id": "c",
+              "text": "Only the detector heights matter."
+            }
+          ],
+          "correctOptionId": "b",
+          "contextTaskId": "field-cast-zfp-diagnostics-psu-lesson-do",
+          "contextLines": [
+            "PSU Status",
+            "Panel supply · Demo available",
+            "Standby batteries · Demo connected",
+            "Active indicators: Power, Access"
+          ]
+        },
+        {
+          "id": "field-cast-zfp-diagnostics-checkpoint-wall-retry",
+          "kind": "question",
+          "skill": "field-cast-zfp-diagnostics:psu",
+          "required": true,
+          "prompt": "Manual check: A lightweight partition is proposed. What should be checked first?",
+          "explanation": "The fixing choice must suit the wall and the enclosure in service.",
+          "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+          "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+          "guide": [
+            "The fixing choice must suit the wall and the enclosure in service."
+          ],
+          "sourceIds": [
+            "field-cast-backbox"
+          ],
+          "followUpId": "field-cast-zfp-diagnostics-checkpoint-wall-lesson",
+          "options": [
+            {
+              "id": "a",
+              "text": "Whether the display can be dimmed."
+            },
+            {
+              "id": "b",
+              "text": "Whether the panel can be turned sideways."
+            },
+            {
+              "id": "c",
+              "text": "Whether the wall construction and proposed fixings suit the in-service weight."
+            }
+          ],
+          "correctOptionId": "c",
+          "contextTaskId": "field-cast-zfp-diagnostics-psu-lesson-do",
+          "contextLines": [
+            "PSU Status",
+            "Panel supply · Demo available",
+            "Standby batteries · Demo connected",
+            "Active indicators: Power, Access"
+          ]
+        },
+        {
+          "id": "field-cast-zfp-diagnostics-checkpoint-location-retry",
+          "kind": "question",
+          "skill": "field-cast-zfp-diagnostics:psu",
+          "required": true,
+          "prompt": "Manual check: Which concern matters even when electrical supply is available?",
+          "explanation": "The location should be prominent, accessible and indoors, with protection from accidental damage.",
+          "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+          "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+          "guide": [
+            "The location should be prominent, accessible and indoors, with protection from accidental damage."
+          ],
+          "sourceIds": [
+            "field-cast-location"
+          ],
+          "followUpId": "field-cast-zfp-diagnostics-checkpoint-location-lesson",
+          "options": [
+            {
+              "id": "a",
+              "text": "Whether the location is accessible and protects the panel from accidental damage."
+            },
+            {
+              "id": "b",
+              "text": "Whether it is invisible to anyone entering."
+            },
+            {
+              "id": "c",
+              "text": "Whether it is exposed to the weather."
+            }
+          ],
+          "correctOptionId": "a",
+          "contextTaskId": "field-cast-zfp-diagnostics-psu-lesson-do",
+          "contextLines": [
+            "PSU Status",
+            "Panel supply · Demo available",
+            "Standby batteries · Demo connected",
+            "Active indicators: Power, Access"
+          ]
+        },
+        {
+          "id": "field-cast-zfp-diagnostics-checkpoint-backup-retry",
+          "kind": "question",
+          "skill": "field-cast-zfp-diagnostics:psu",
+          "required": true,
+          "prompt": "Report check: If the sample says Demo connected, what has the exercise shown?",
+          "explanation": "Read the supply and standby labels before reaching a conclusion. Neither line documents a capacity test.",
+          "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+          "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+          "guide": [
+            "Read the supply and standby labels before reaching a conclusion. Neither line documents a capacity test."
+          ],
+          "sourceIds": [
+            "field-cast-39"
+          ],
+          "followUpId": "field-cast-zfp-diagnostics-checkpoint-backup-lesson",
+          "options": [
+            {
+              "id": "a",
+              "text": "The full standby duration."
+            },
+            {
+              "id": "b",
+              "text": "A simulated connection observation, not measured battery capacity."
+            },
+            {
+              "id": "c",
+              "text": "Proof that the entire alarm system is healthy."
+            }
+          ],
+          "correctOptionId": "b",
+          "contextTaskId": "field-cast-zfp-diagnostics-psu-lesson-do",
+          "contextLines": [
+            "PSU Status",
+            "Panel supply · Demo available",
+            "Standby batteries · Demo connected",
+            "Active indicators: Power, Access"
+          ]
+        },
+        {
+          "id": "field-cast-zfp-diagnostics-checkpoint-visibility-retry",
+          "kind": "question",
+          "skill": "field-cast-zfp-diagnostics:loop",
+          "required": true,
+          "prompt": "Manual check: A bright reflection obscures the display. What is the relevant concern?",
+          "explanation": "Check whether people can see the display and hear the local buzzer in the proposed location.",
+          "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+          "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+          "guide": [
+            "Check whether people can see the display and hear the local buzzer in the proposed location."
+          ],
+          "sourceIds": [
+            "field-cast-location"
+          ],
+          "followUpId": "field-cast-zfp-diagnostics-checkpoint-visibility-lesson",
+          "options": [
+            {
+              "id": "a",
+              "text": "The loop voltage will automatically change."
+            },
+            {
+              "id": "b",
+              "text": "The backup batteries cannot charge."
+            },
+            {
+              "id": "c",
+              "text": "Poor visibility of the touchscreen and indicators."
+            }
+          ],
+          "correctOptionId": "c",
+          "contextTaskId": "field-cast-zfp-diagnostics-loop-lesson-do",
+          "contextLines": [
+            "Loop Status",
+            "Loop 1 · 36.0 V (fictional)",
+            "Isolators at both ends · Normal (demo)",
+            "Active indicators: Power, Access"
+          ]
+        },
+        {
+          "id": "field-cast-zfp-diagnostics-checkpoint-environment-retry",
+          "kind": "question",
+          "skill": "field-cast-zfp-diagnostics:loop",
+          "required": true,
+          "prompt": "Manual check: Why would a corrosive atmosphere be a concern?",
+          "explanation": "C-TEC says to avoid excessive dust, conductive or corrosive substances and operation outside stated ranges.",
+          "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+          "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+          "guide": [
+            "C-TEC says to avoid excessive dust, conductive or corrosive substances and operation outside stated ranges."
+          ],
+          "sourceIds": [
+            "field-cast-location"
+          ],
+          "followUpId": "field-cast-zfp-diagnostics-checkpoint-environment-lesson",
+          "options": [
+            {
+              "id": "a",
+              "text": "The manual excludes exposure to corrosive gases or liquids."
+            },
+            {
+              "id": "b",
+              "text": "It changes the panel’s serial number."
+            },
+            {
+              "id": "c",
+              "text": "It makes the loop report more accurate."
+            }
+          ],
+          "correctOptionId": "a",
+          "contextTaskId": "field-cast-zfp-diagnostics-loop-lesson-do",
+          "contextLines": [
+            "Loop Status",
+            "Loop 1 · 36.0 V (fictional)",
+            "Isolators at both ends · Normal (demo)",
+            "Active indicators: Power, Access"
+          ]
+        },
+        {
+          "id": "field-cast-zfp-diagnostics-checkpoint-isolators-retry",
+          "kind": "question",
+          "skill": "field-cast-zfp-diagnostics:loop",
+          "required": true,
+          "prompt": "Report check: You need to report the example isolator state. Which report do you use?",
+          "explanation": "Loop Status groups loop-level voltage and isolator indications; point and battery checks are separate.",
+          "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+          "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+          "guide": [
+            "Loop Status groups loop-level voltage and isolator indications; point and battery checks are separate."
+          ],
+          "sourceIds": [
+            "field-cast-42"
+          ],
+          "followUpId": "field-cast-zfp-diagnostics-checkpoint-isolators-lesson",
+          "options": [
+            {
+              "id": "a",
+              "text": "Show PSU Status"
+            },
+            {
+              "id": "b",
+              "text": "Show Loop Status"
+            },
+            {
+              "id": "c",
+              "text": "Show System Details"
+            }
+          ],
+          "correctOptionId": "b",
+          "contextTaskId": "field-cast-zfp-diagnostics-loop-lesson-do",
+          "contextLines": [
+            "Loop Status",
+            "Loop 1 · 36.0 V (fictional)",
+            "Isolators at both ends · Normal (demo)",
+            "Active indicators: Power, Access"
+          ]
+        },
+        {
+          "id": "field-cast-zfp-diagnostics-checkpoint-reading-retry",
+          "kind": "question",
+          "skill": "field-cast-zfp-diagnostics:loop",
+          "required": true,
+          "prompt": "Report check: What should you write beside the 36.0 V reading?",
+          "explanation": "The manufacturer describes loop voltage as dependent on factors including connected devices; this course supplies a fictional readout.",
+          "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+          "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+          "guide": [
+            "The manufacturer describes loop voltage as dependent on factors including connected devices; this course supplies a fictional readout."
+          ],
+          "sourceIds": [
+            "field-cast-42"
+          ],
+          "followUpId": "field-cast-zfp-diagnostics-checkpoint-reading-lesson",
+          "options": [
+            {
+              "id": "a",
+              "text": "Mandatory voltage for every installed loop."
+            },
+            {
+              "id": "b",
+              "text": "This proves battery runtime."
+            },
+            {
+              "id": "c",
+              "text": "Fictional demonstration value; do not treat it as an acceptance limit."
+            }
+          ],
+          "correctOptionId": "c",
+          "contextTaskId": "field-cast-zfp-diagnostics-loop-lesson-do",
+          "contextLines": [
+            "Loop Status",
+            "Loop 1 · 36.0 V (fictional)",
+            "Isolators at both ends · Normal (demo)",
+            "Active indicators: Power, Access"
+          ]
+        },
+        {
+          "id": "field-cast-zfp-diagnostics-checkpoint-access-retry",
+          "kind": "question",
+          "skill": "field-cast-zfp-diagnostics:system",
+          "required": true,
+          "prompt": "Manual check: What makes a ground-floor foyer a reasonable candidate to assess?",
+          "explanation": "C-TEC gives the entry point as a typical location, not a universal rule for every design.",
+          "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+          "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+          "guide": [
+            "C-TEC gives the entry point as a typical location, not a universal rule for every design."
+          ],
+          "sourceIds": [
+            "field-cast-location"
+          ],
+          "followUpId": "field-cast-zfp-diagnostics-checkpoint-access-lesson",
+          "options": [
+            {
+              "id": "a",
+              "text": "It can be a prominent first point of contact for emergency services."
+            },
+            {
+              "id": "b",
+              "text": "It guarantees compliance automatically."
+            },
+            {
+              "id": "c",
+              "text": "The manufacturer allows no other location."
+            }
+          ],
+          "correctOptionId": "a",
+          "contextTaskId": "field-cast-zfp-diagnostics-system-lesson-do",
+          "contextLines": [
+            "System Details",
+            "Bootloader · DEMO-B1",
+            "Main module · DEMO-M1",
+            "Loop driver · DEMO-L1",
+            "Internal SD card · Demo fitted",
+            "A-Bus devices · 0 (demo)",
+            "Node · FINDR-DEMO / Site data · Demo 1",
+            "Active indicators: Power, Access"
+          ]
+        },
+        {
+          "id": "field-cast-zfp-diagnostics-checkpoint-lid-retry",
+          "kind": "question",
+          "skill": "field-cast-zfp-diagnostics:system",
+          "required": true,
+          "prompt": "Manual check: A proposed recess prevents lid removal. What is the issue?",
+          "explanation": "Plan for enough space to fit and remove the lid with the box on the wall.",
+          "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+          "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+          "guide": [
+            "Plan for enough space to fit and remove the lid with the box on the wall."
+          ],
+          "sourceIds": [
+            "field-cast-backbox"
+          ],
+          "followUpId": "field-cast-zfp-diagnostics-checkpoint-lid-lesson",
+          "options": [
+            {
+              "id": "a",
+              "text": "It is acceptable if cable labels are visible."
+            },
+            {
+              "id": "b",
+              "text": "It does not leave the working clearance called for in the mounting guidance."
+            },
+            {
+              "id": "c",
+              "text": "It is a loop voltage issue."
+            }
+          ],
+          "correctOptionId": "b",
+          "contextTaskId": "field-cast-zfp-diagnostics-system-lesson-do",
+          "contextLines": [
+            "System Details",
+            "Bootloader · DEMO-B1",
+            "Main module · DEMO-M1",
+            "Loop driver · DEMO-L1",
+            "Internal SD card · Demo fitted",
+            "A-Bus devices · 0 (demo)",
+            "Node · FINDR-DEMO / Site data · Demo 1",
+            "Active indicators: Power, Access"
+          ]
+        },
+        {
+          "id": "field-cast-zfp-diagnostics-checkpoint-cabinet-retry",
+          "kind": "question",
+          "skill": "field-cast-zfp-diagnostics:system",
+          "required": true,
+          "prompt": "Manual check: A contractor wants a semi-flush fit. Which item should they verify?",
+          "explanation": "The standard cabinet is designed for a wall, with the applicable bezel for a semi-flush finish.",
+          "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+          "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+          "guide": [
+            "The standard cabinet is designed for a wall, with the applicable bezel for a semi-flush finish."
+          ],
+          "sourceIds": [
+            "field-cast-backbox"
+          ],
+          "followUpId": "field-cast-zfp-diagnostics-checkpoint-cabinet-lesson",
+          "options": [
+            {
+              "id": "a",
+              "text": "A special loop voltage threshold."
+            },
+            {
+              "id": "b",
+              "text": "That the back box can be left unsecured."
+            },
+            {
+              "id": "c",
+              "text": "The appropriate bezel for the enclosure."
+            }
+          ],
+          "correctOptionId": "c",
+          "contextTaskId": "field-cast-zfp-diagnostics-system-lesson-do",
+          "contextLines": [
+            "System Details",
+            "Bootloader · DEMO-B1",
+            "Main module · DEMO-M1",
+            "Loop driver · DEMO-L1",
+            "Internal SD card · Demo fitted",
+            "A-Bus devices · 0 (demo)",
+            "Node · FINDR-DEMO / Site data · Demo 1",
+            "Active indicators: Power, Access"
+          ]
+        },
+        {
+          "id": "field-cast-zfp-diagnostics-checkpoint-identifiers-retry",
+          "kind": "question",
+          "skill": "field-cast-zfp-diagnostics:system",
+          "required": true,
+          "prompt": "Report check: What does FINDR-DEMO identify in this display?",
+          "explanation": "System Details identifies the panel configuration and versions; it is not a records export or a performance test.",
+          "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+          "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+          "guide": [
+            "System Details identifies the panel configuration and versions; it is not a records export or a performance test."
+          ],
+          "sourceIds": [
+            "field-cast-44"
+          ],
+          "followUpId": "field-cast-zfp-diagnostics-checkpoint-identifiers-lesson",
+          "options": [
+            {
+              "id": "a",
+              "text": "The fictional node name."
+            },
+            {
+              "id": "b",
+              "text": "The battery condition."
+            },
+            {
+              "id": "c",
+              "text": "The internal buzzer test result."
+            }
+          ],
+          "correctOptionId": "a",
+          "contextTaskId": "field-cast-zfp-diagnostics-system-lesson-do",
+          "contextLines": [
+            "System Details",
+            "Bootloader · DEMO-B1",
+            "Main module · DEMO-M1",
+            "Loop driver · DEMO-L1",
+            "Internal SD card · Demo fitted",
+            "A-Bus devices · 0 (demo)",
+            "Node · FINDR-DEMO / Site data · Demo 1",
+            "Active indicators: Power, Access"
+          ]
+        }
+      ],
+      "finalCheck": {
+        "id": "final-check",
+        "title": "Final check: choose and interpret each report",
+        "phase": "final",
+        "summary": "Use all three reports and apply the installation guidance to a fictional handover.",
+        "tasks": [
+          {
+            "skill": "field-cast-zfp-diagnostics:psu",
+            "required": true,
+            "sourceIds": [
+              "field-cast-39"
+            ],
+            "id": "field-cast-zfp-diagnostics-psu-final-do",
+            "kind": "practical",
+            "prompt": "Read the appropriate report for a handover note about backup power.",
+            "explanation": "This report shows example supply and standby states. It is not evidence of battery capacity or runtime.",
+            "wrongFeedback": "That isn’t the requested report yet. Match the task to the kind of information it calls for.",
+            "hint": "Look in Engineering Functions for the relevant read-only report.",
+            "guide": [
+              "Open Menu in the supplied practice role.",
+              "Choose Engineering Functions.",
+              "Choose Show PSU Status."
+            ],
+            "followUpId": "field-cast-zfp-diagnostics-psu-retry-do",
+            "simulator": {
+              "id": "c-tec-cast-zfp",
+              "initialRole": 3,
+              "setupActions": [],
+              "goal": {
+                "all": [
+                  {
+                    "path": "screen",
+                    "eq": "psu-status"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "skill": "field-cast-zfp-diagnostics:psu",
+            "required": true,
+            "sourceIds": [
+              "field-cast-39"
+            ],
+            "id": "field-cast-zfp-diagnostics-psu-final-read",
+            "kind": "question",
+            "prompt": "Which wording belongs in the practice note?",
+            "explanation": "This report shows example supply and standby states. It is not evidence of battery capacity or runtime. The correct reading here is: The readout shows the simulated backup batteries connected; capacity was not assessed.",
+            "wrongFeedback": "Read the field label beside the value and distinguish an observation from an inference.",
+            "hint": "Start with the report heading, then match the field label to your answer.",
+            "guide": [
+              "This report shows example supply and standby states. It is not evidence of battery capacity or runtime.",
+              "The readout shows the simulated backup batteries connected; capacity was not assessed."
+            ],
+            "followUpId": "field-cast-zfp-diagnostics-psu-retry-read",
+            "options": [
+              {
+                "id": "a",
+                "text": "The loop wiring passed its checks."
+              },
+              {
+                "id": "b",
+                "text": "Backup power passed every test."
+              },
+              {
+                "id": "c",
+                "text": "The readout shows the simulated backup batteries connected; capacity was not assessed."
+              }
+            ],
+            "correctOptionId": "c",
+            "contextTaskId": "field-cast-zfp-diagnostics-psu-final-do",
+            "contextLines": [
+              "PSU Status",
+              "Panel supply · Demo available",
+              "Standby batteries · Demo connected",
+              "Active indicators: Power, Access"
+            ]
+          },
+          {
+            "id": "field-cast-zfp-diagnostics-checkpoint-height-final",
+            "kind": "question",
+            "skill": "field-cast-zfp-diagnostics:psu",
+            "required": true,
+            "prompt": "Final manual check: A drawing shows this panel at 2.2 m. What should you flag?",
+            "explanation": "C-TEC gives a maximum in this back-box instruction. It also calls for easily accessible positioning; the maximum is not the target height.",
+            "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+            "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+            "guide": [
+              "C-TEC gives a maximum in this back-box instruction. It also calls for easily accessible positioning; the maximum is not the target height."
+            ],
+            "sourceIds": [
+              "field-cast-backbox"
+            ],
+            "followUpId": "field-cast-zfp-diagnostics-checkpoint-height-retry",
+            "options": [
+              {
+                "id": "a",
+                "text": "It is fine if the touchscreen lights up."
+              },
+              {
+                "id": "b",
+                "text": "Only the detector heights matter."
+              },
+              {
+                "id": "c",
+                "text": "It exceeds the back-box mounting height stated for this model."
+              }
+            ],
+            "correctOptionId": "c",
+            "contextTaskId": "field-cast-zfp-diagnostics-psu-final-do",
+            "contextLines": [
+              "PSU Status",
+              "Panel supply · Demo available",
+              "Standby batteries · Demo connected",
+              "Active indicators: Power, Access"
+            ]
+          },
+          {
+            "skill": "field-cast-zfp-diagnostics:loop",
+            "required": true,
+            "sourceIds": [
+              "field-cast-42"
+            ],
+            "id": "field-cast-zfp-diagnostics-loop-final-do",
+            "kind": "practical",
+            "prompt": "Locate the report you would use to note an example loop reading for another engineer.",
+            "explanation": "Loop Status shows a fictional voltage and isolator condition for one example loop, not a limit or a report on every point.",
+            "wrongFeedback": "That isn’t the requested report yet. Match the task to the kind of information it calls for.",
+            "hint": "Look in Engineering Functions for the relevant read-only report.",
+            "guide": [
+              "Open Menu in the supplied practice role.",
+              "Choose Engineering Functions.",
+              "Choose Show Loop Status."
+            ],
+            "followUpId": "field-cast-zfp-diagnostics-loop-retry-do",
+            "simulator": {
+              "id": "c-tec-cast-zfp",
+              "initialRole": 3,
+              "setupActions": [],
+              "goal": {
+                "all": [
+                  {
+                    "path": "screen",
+                    "eq": "loop-status"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "skill": "field-cast-zfp-diagnostics:loop",
+            "required": true,
+            "sourceIds": [
+              "field-cast-42"
+            ],
+            "id": "field-cast-zfp-diagnostics-loop-final-read",
+            "kind": "question",
+            "prompt": "What should you not infer from this view?",
+            "explanation": "Loop Status shows a fictional voltage and isolator condition for one example loop, not a limit or a report on every point. The correct reading here is: That each point is healthy or that the reading proves compliance.",
+            "wrongFeedback": "Read the field label beside the value and distinguish an observation from an inference.",
+            "hint": "Start with the report heading, then match the field label to your answer.",
+            "guide": [
+              "Loop Status shows a fictional voltage and isolator condition for one example loop, not a limit or a report on every point.",
+              "That each point is healthy or that the reading proves compliance."
+            ],
+            "followUpId": "field-cast-zfp-diagnostics-loop-retry-read",
+            "options": [
+              {
+                "id": "a",
+                "text": "That the trainer prints an isolator condition."
+              },
+              {
+                "id": "b",
+                "text": "That it is labelled Loop 1."
+              },
+              {
+                "id": "c",
+                "text": "That each point is healthy or that the reading proves compliance."
+              }
+            ],
+            "correctOptionId": "c",
+            "contextTaskId": "field-cast-zfp-diagnostics-loop-final-do",
+            "contextLines": [
+              "Loop Status",
+              "Loop 1 · 36.0 V (fictional)",
+              "Isolators at both ends · Normal (demo)",
+              "Active indicators: Power, Access"
+            ]
+          },
+          {
+            "id": "field-cast-zfp-diagnostics-checkpoint-visibility-final",
+            "kind": "question",
+            "skill": "field-cast-zfp-diagnostics:loop",
+            "required": true,
+            "prompt": "Final manual check: A bright reflection obscures the display. What is the relevant concern?",
+            "explanation": "Check whether people can see the display and hear the local buzzer in the proposed location.",
+            "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+            "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+            "guide": [
+              "Check whether people can see the display and hear the local buzzer in the proposed location."
+            ],
+            "sourceIds": [
+              "field-cast-location"
+            ],
+            "followUpId": "field-cast-zfp-diagnostics-checkpoint-visibility-retry",
+            "options": [
+              {
+                "id": "a",
+                "text": "The loop voltage will automatically change."
+              },
+              {
+                "id": "b",
+                "text": "The backup batteries cannot charge."
+              },
+              {
+                "id": "c",
+                "text": "Poor visibility of the touchscreen and indicators."
+              }
+            ],
+            "correctOptionId": "c",
+            "contextTaskId": "field-cast-zfp-diagnostics-loop-final-do",
+            "contextLines": [
+              "Loop Status",
+              "Loop 1 · 36.0 V (fictional)",
+              "Isolators at both ends · Normal (demo)",
+              "Active indicators: Power, Access"
+            ]
+          },
+          {
+            "skill": "field-cast-zfp-diagnostics:system",
+            "required": true,
+            "sourceIds": [
+              "field-cast-44"
+            ],
+            "id": "field-cast-zfp-diagnostics-system-final-do",
+            "kind": "practical",
+            "prompt": "Find the correct read-only report to prepare a fictional support handover.",
+            "explanation": "System Details identifies the simulated hardware and site data. These sample version strings do not identify a real installation.",
+            "wrongFeedback": "That isn’t the requested report yet. Match the task to the kind of information it calls for.",
+            "hint": "Look in Engineering Functions for the relevant read-only report.",
+            "guide": [
+              "Open Menu in the supplied practice role.",
+              "Choose Engineering Functions.",
+              "Choose Show System Details."
+            ],
+            "followUpId": "field-cast-zfp-diagnostics-system-retry-do",
+            "simulator": {
+              "id": "c-tec-cast-zfp",
+              "initialRole": 3,
+              "setupActions": [],
+              "goal": {
+                "all": [
+                  {
+                    "path": "screen",
+                    "eq": "system-details"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "skill": "field-cast-zfp-diagnostics:system",
+            "required": true,
+            "sourceIds": [
+              "field-cast-44"
+            ],
+            "id": "field-cast-zfp-diagnostics-system-final-read",
+            "kind": "question",
+            "prompt": "Which pair comes from the last line of this screen?",
+            "explanation": "System Details identifies the simulated hardware and site data. These sample version strings do not identify a real installation. The correct reading here is: Node FINDR-DEMO and site data Demo 1.",
+            "wrongFeedback": "Read the field label beside the value and distinguish an observation from an inference.",
+            "hint": "Start with the report heading, then match the field label to your answer.",
+            "guide": [
+              "System Details identifies the simulated hardware and site data. These sample version strings do not identify a real installation.",
+              "Node FINDR-DEMO and site data Demo 1."
+            ],
+            "followUpId": "field-cast-zfp-diagnostics-system-retry-read",
+            "options": [
+              {
+                "id": "a",
+                "text": "Node FINDR-DEMO and site data Demo 1."
+              },
+              {
+                "id": "b",
+                "text": "Panel supply FINDR-DEMO and battery capacity Demo 1."
+              },
+              {
+                "id": "c",
+                "text": "Bootloader FINDR-DEMO and loop driver Demo 1."
+              }
+            ],
+            "correctOptionId": "a",
+            "contextTaskId": "field-cast-zfp-diagnostics-system-final-do",
+            "contextLines": [
+              "System Details",
+              "Bootloader · DEMO-B1",
+              "Main module · DEMO-M1",
+              "Loop driver · DEMO-L1",
+              "Internal SD card · Demo fitted",
+              "A-Bus devices · 0 (demo)",
+              "Node · FINDR-DEMO / Site data · Demo 1",
+              "Active indicators: Power, Access"
+            ]
+          },
+          {
+            "id": "field-cast-zfp-diagnostics-checkpoint-access-final",
+            "kind": "question",
+            "skill": "field-cast-zfp-diagnostics:system",
+            "required": true,
+            "prompt": "Final manual check: What makes a ground-floor foyer a reasonable candidate to assess?",
+            "explanation": "C-TEC gives the entry point as a typical location, not a universal rule for every design.",
+            "wrongFeedback": "Check the exact model’s wording and what this report actually proves.",
+            "hint": "Think about what the manufacturer says for this enclosure or what the report displays.",
+            "guide": [
+              "C-TEC gives the entry point as a typical location, not a universal rule for every design."
+            ],
+            "sourceIds": [
+              "field-cast-location"
+            ],
+            "followUpId": "field-cast-zfp-diagnostics-checkpoint-access-retry",
+            "options": [
+              {
+                "id": "a",
+                "text": "It guarantees compliance automatically."
+              },
+              {
+                "id": "b",
+                "text": "The manufacturer allows no other location."
+              },
+              {
+                "id": "c",
+                "text": "It can be a prominent first point of contact for emergency services."
+              }
+            ],
+            "correctOptionId": "c",
+            "contextTaskId": "field-cast-zfp-diagnostics-system-final-do",
+            "contextLines": [
+              "System Details",
+              "Bootloader · DEMO-B1",
+              "Main module · DEMO-M1",
+              "Loop driver · DEMO-L1",
+              "Internal SD card · Demo fitted",
+              "A-Bus devices · 0 (demo)",
+              "Node · FINDR-DEMO / Site data · Demo 1",
+              "Active indicators: Power, Access"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

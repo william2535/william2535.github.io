@@ -1,0 +1,777 @@
+{
+  "profileId": "advanced-axis-en",
+  "title": "Advanced Axis EN · 5200V",
+  "baseline": "Advanced Axis EN Product Manual · 680-165V Issue 07",
+  "scope": "Two-loop Axis EN 5200V standalone simulator. Includes safe recognisable engineering views, fictional loop and zone records, and existing operator practice. Not Axis AX, AxisGo or other panel families.",
+  "panelModels": [
+    "Advanced Axis EN 5200V"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "engineering",
+      "title": "Advanced Axis EN Product Manual · 680-165V Issue 07",
+      "publisher": "Advanced Electronics",
+      "edition": "Advanced Axis EN Product Manual · 680-165V Issue 07",
+      "url": "https://www.advancedco.com/wp-content/uploads/680-165V-07-Axis-EN-Product-Manual.pdf",
+      "totalPdfPages": 84
+    },
+    {
+      "id": "operator",
+      "title": "Advanced Axis EN User Manual · 680-166 Rev 04",
+      "publisher": "Advanced Electronics",
+      "edition": "Advanced Axis EN User Manual · 680-166 Rev 04",
+      "url": "https://athena-visiotech.s3-eu-west-1.amazonaws.com/DiQQ1msBfQ8M3-hBykzj/680-166-04%20Axis%20EN%20User%20Manual.pdf?ver=62"
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Search exact display labels or practical names; page references are not live instructions.",
+    "examples": [],
+    "caveats": [
+      "Only entries marked supported work with fictional data."
+    ]
+  },
+  "navigation": [],
+  "nodes": [
+    {
+      "id": "commission-one",
+      "parentId": null,
+      "label": "Commission Menu 1",
+      "kind": "menu",
+      "order": 1,
+      "simulationStatus": "implemented",
+      "summary": "First engineering menu page in the fictional practice role.",
+      "access": "Fictional practice",
+      "aliases": [
+        "engineer menu",
+        "first commission menu"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 40,
+          "printedPage": "40"
+        }
+      ]
+    },
+    {
+      "id": "loop-select",
+      "parentId": "commission-one",
+      "label": "Loops",
+      "kind": "menu",
+      "order": 2,
+      "simulationStatus": "implemented",
+      "summary": "The 5200V demo offers two fitted sample loops.",
+      "access": "Fictional practice",
+      "aliases": [
+        "first loop",
+        "second loop",
+        "get loop diagnostics"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 41,
+          "printedPage": "41"
+        }
+      ]
+    },
+    {
+      "id": "loop-menu",
+      "parentId": "loop-select",
+      "label": "Loop options",
+      "kind": "menu",
+      "order": 3,
+      "simulationStatus": "implemented",
+      "summary": "View/Edit, History and Meter work with either fictional loop. Auto Learn is confined to the single Loop 1 spare.",
+      "access": "Fictional practice",
+      "aliases": [
+        "loop menu"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 41,
+          "printedPage": "41"
+        }
+      ]
+    },
+    {
+      "id": "loop-view-edit",
+      "parentId": "loop-menu",
+      "label": "View/Edit",
+      "kind": "status",
+      "order": 4,
+      "simulationStatus": "implemented",
+      "summary": "Read the point list, including state, type, value and location. Editing point settings is not supported.",
+      "access": "Fictional practice",
+      "aliases": [
+        "loop inventory",
+        "view devices",
+        "point details"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 41,
+          "printedPage": "41"
+        }
+      ]
+    },
+    {
+      "id": "loop-history",
+      "parentId": "loop-menu",
+      "label": "History",
+      "kind": "status",
+      "order": 5,
+      "simulationStatus": "implemented",
+      "summary": "Browse timestamps by point, separate from the panel event log.",
+      "access": "Fictional practice",
+      "aliases": [
+        "point history",
+        "last activation",
+        "last test",
+        "device created"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 47,
+          "printedPage": "47"
+        }
+      ]
+    },
+    {
+      "id": "loop-meter",
+      "parentId": "loop-menu",
+      "label": "Meter",
+      "kind": "status",
+      "order": 6,
+      "simulationStatus": "implemented",
+      "summary": "Compare fictional output/input voltage and current load. No physical scan or test is performed.",
+      "access": "Fictional practice",
+      "aliases": [
+        "loop meter",
+        "loop current",
+        "loop voltage"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 48,
+          "printedPage": "48"
+        }
+      ]
+    },
+    {
+      "id": "loop-calibrate",
+      "parentId": "loop-menu",
+      "label": "Calibrate",
+      "kind": "reference",
+      "order": 7,
+      "simulationStatus": "reference-only",
+      "summary": "Recognise the label without starting calibration.",
+      "access": "Manual recognition",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 47,
+          "printedPage": "47"
+        }
+      ]
+    },
+    {
+      "id": "loop-scope",
+      "parentId": "loop-menu",
+      "label": "Scope",
+      "kind": "reference",
+      "order": 8,
+      "simulationStatus": "reference-only",
+      "summary": "Waveform heading only; no capture or operation.",
+      "access": "Manual recognition",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 48,
+          "printedPage": "48"
+        }
+      ]
+    },
+    {
+      "id": "loop-seq-address",
+      "parentId": "loop-menu",
+      "label": "SEQ Address",
+      "kind": "reference",
+      "order": 9,
+      "simulationStatus": "reference-only",
+      "summary": "Sequence addressing label only. No addresses are set or changed.",
+      "access": "Manual recognition",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 48,
+          "printedPage": "48"
+        }
+      ]
+    },
+    {
+      "id": "auto-learn",
+      "parentId": "loop-menu",
+      "label": "Auto Learn",
+      "kind": "menu",
+      "order": 10,
+      "simulationStatus": "implemented",
+      "summary": "Compare a single fictional spare with Loop 1’s stored demo records. No other points can change.",
+      "access": "Fictional practice",
+      "aliases": [
+        "learn demo spare",
+        "compare spare inventory"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 46,
+          "printedPage": "46"
+        }
+      ]
+    },
+    {
+      "id": "auto-learn-accept",
+      "parentId": "auto-learn",
+      "label": "Accept New Device",
+      "kind": "status",
+      "order": 11,
+      "simulationStatus": "implemented",
+      "summary": "Record the newly fitted fictional spare.",
+      "access": "Fictional practice",
+      "aliases": [
+        "add device",
+        "accept fictional spare"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 47,
+          "printedPage": "47"
+        }
+      ]
+    },
+    {
+      "id": "auto-learn-reject",
+      "parentId": "auto-learn",
+      "label": "Reject New Device",
+      "kind": "status",
+      "order": 12,
+      "simulationStatus": "implemented",
+      "summary": "Leave the fitted fictional spare unrecorded.",
+      "access": "Fictional practice",
+      "aliases": [
+        "reject spare"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 47,
+          "printedPage": "47"
+        }
+      ]
+    },
+    {
+      "id": "auto-learn-keep",
+      "parentId": "auto-learn",
+      "label": "Keep This Device",
+      "kind": "status",
+      "order": 13,
+      "simulationStatus": "implemented",
+      "summary": "Keep the missing fictional spare in the demo inventory.",
+      "access": "Fictional practice",
+      "aliases": [
+        "keep missing device"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 46,
+          "printedPage": "46"
+        }
+      ]
+    },
+    {
+      "id": "auto-learn-delete",
+      "parentId": "auto-learn",
+      "label": "Delete This Device",
+      "kind": "status",
+      "order": 14,
+      "simulationStatus": "implemented",
+      "summary": "Remove only the missing fictional spare from demo inventory.",
+      "access": "Fictional practice",
+      "aliases": [
+        "remove device",
+        "delete spare"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 46,
+          "printedPage": "46"
+        }
+      ]
+    },
+    {
+      "id": "commission-zones",
+      "parentId": "commission-one",
+      "label": "Commission Zones",
+      "kind": "menu",
+      "order": 15,
+      "simulationStatus": "implemented",
+      "summary": "Browse the two local demo-zone labels or enter the known demo zone number.",
+      "access": "Fictional practice",
+      "aliases": [
+        "zones in use",
+        "zone naming"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 50,
+          "printedPage": "50"
+        }
+      ]
+    },
+    {
+      "id": "zone-location-text",
+      "parentId": "commission-zones",
+      "label": "Zone Location Text",
+      "kind": "status",
+      "order": 16,
+      "simulationStatus": "implemented",
+      "summary": "Edit, save or cancel a synthetic label. Its scope is the current emulator session.",
+      "access": "Fictional practice",
+      "aliases": [
+        "edit zone label",
+        "rename training zone"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 50,
+          "printedPage": "50"
+        }
+      ]
+    },
+    {
+      "id": "commission-two",
+      "parentId": "commission-one",
+      "label": "Commission Menu 2",
+      "kind": "menu",
+      "order": 17,
+      "simulationStatus": "implemented",
+      "summary": "The next engineering page presents the documented headings; settings are not changed here.",
+      "access": "Fictional practice",
+      "aliases": [
+        "second commission menu"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 40,
+          "printedPage": "40"
+        }
+      ]
+    },
+    {
+      "id": "commission-two-time-date",
+      "parentId": "commission-two",
+      "label": "TIME/DATE",
+      "kind": "reference",
+      "order": 18,
+      "simulationStatus": "reference-only",
+      "summary": "Menu label for recognition; no configuration action, access method or live change is available.",
+      "access": "Manual recognition",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 40,
+          "printedPage": "40"
+        }
+      ]
+    },
+    {
+      "id": "commission-two-pc-config",
+      "parentId": "commission-two",
+      "label": "PC-CONFIG",
+      "kind": "reference",
+      "order": 19,
+      "simulationStatus": "reference-only",
+      "summary": "Menu label for recognition; no configuration action, access method or live change is available.",
+      "access": "Manual recognition",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 40,
+          "printedPage": "40"
+        }
+      ]
+    },
+    {
+      "id": "commission-two-passwords",
+      "parentId": "commission-two",
+      "label": "PASSWORDS",
+      "kind": "reference",
+      "order": 20,
+      "simulationStatus": "reference-only",
+      "summary": "Menu label for recognition; no configuration action, access method or live change is available.",
+      "access": "Manual recognition",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 40,
+          "printedPage": "40"
+        }
+      ]
+    },
+    {
+      "id": "commission-two-en54-13",
+      "parentId": "commission-two",
+      "label": "EN54-13",
+      "kind": "reference",
+      "order": 21,
+      "simulationStatus": "reference-only",
+      "summary": "Menu label for recognition; no configuration action, access method or live change is available.",
+      "access": "Manual recognition",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 40,
+          "printedPage": "40"
+        }
+      ]
+    },
+    {
+      "id": "commission-two-setup",
+      "parentId": "commission-two",
+      "label": "SETUP",
+      "kind": "reference",
+      "order": 22,
+      "simulationStatus": "reference-only",
+      "summary": "Menu label for recognition; no configuration action, access method or live change is available.",
+      "access": "Manual recognition",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 40,
+          "printedPage": "40"
+        }
+      ]
+    },
+    {
+      "id": "commission-two-display",
+      "parentId": "commission-two",
+      "label": "DISPLAY",
+      "kind": "reference",
+      "order": 23,
+      "simulationStatus": "reference-only",
+      "summary": "Menu label for recognition; no configuration action, access method or live change is available.",
+      "access": "Manual recognition",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 40,
+          "printedPage": "40"
+        }
+      ]
+    },
+    {
+      "id": "commission-three",
+      "parentId": "commission-two",
+      "label": "Commission Menu 3",
+      "kind": "menu",
+      "order": 24,
+      "simulationStatus": "implemented",
+      "summary": "The final engineering page opens the fictional Test menu and a read-only Panel circuit list.",
+      "access": "Fictional practice",
+      "aliases": [
+        "third commission menu"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 40,
+          "printedPage": "40"
+        }
+      ]
+    },
+    {
+      "id": "commission-panel",
+      "parentId": "commission-three",
+      "label": "Panel",
+      "kind": "status",
+      "order": 25,
+      "simulationStatus": "implemented",
+      "summary": "Read sample internal circuits without editing their configuration.",
+      "access": "Fictional practice",
+      "aliases": [
+        "commission panel circuits"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 40,
+          "printedPage": "40"
+        }
+      ]
+    },
+    {
+      "id": "commission-outputs",
+      "parentId": "commission-three",
+      "label": "Output Groups",
+      "kind": "reference",
+      "order": 26,
+      "simulationStatus": "reference-only",
+      "summary": "Recognise the label; output groups and operation are not modelled.",
+      "access": "Manual recognition",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 40,
+          "printedPage": "40"
+        }
+      ]
+    },
+    {
+      "id": "commission-test",
+      "parentId": "commission-three",
+      "label": "Test",
+      "kind": "menu",
+      "order": 27,
+      "simulationStatus": "implemented",
+      "summary": "Opens the existing silent fictional exercise. Output operation is not modelled.",
+      "access": "Fictional practice",
+      "aliases": [
+        "engineering walk test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 40,
+          "printedPage": "40"
+        }
+      ]
+    },
+    {
+      "id": "operator",
+      "parentId": null,
+      "label": "Level 2 Menu",
+      "kind": "menu",
+      "order": 28,
+      "simulationStatus": "implemented",
+      "summary": "Select operator Test or View in fictional practice.",
+      "access": "Fictional practice",
+      "aliases": [
+        "authorised user"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "operator-test",
+      "parentId": "operator",
+      "label": "Test",
+      "kind": "menu",
+      "order": 29,
+      "simulationStatus": "implemented",
+      "summary": "Opens operator test categories. Only the quiet fictional zone exercise can change test state.",
+      "access": "Fictional practice",
+      "aliases": [
+        "operator test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 33,
+          "printedPage": "33"
+        }
+      ]
+    },
+    {
+      "id": "operator-walk",
+      "parentId": "operator-test",
+      "label": "Zones",
+      "kind": "status",
+      "order": 30,
+      "simulationStatus": "implemented",
+      "summary": "Start, verify and finish a silent test on a fictional zone.",
+      "access": "Fictional practice",
+      "aliases": [
+        "start walk test",
+        "finish walk test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 33,
+          "printedPage": "33"
+        }
+      ]
+    },
+    {
+      "id": "operator-view",
+      "parentId": "operator",
+      "label": "View",
+      "kind": "menu",
+      "order": 31,
+      "simulationStatus": "implemented",
+      "summary": "Browse to the second report page to reach Panel and Log.",
+      "access": "Fictional practice",
+      "aliases": [
+        "status reports"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "operator-panel",
+      "parentId": "operator-view",
+      "label": "Panel Information",
+      "kind": "menu",
+      "order": 32,
+      "simulationStatus": "implemented",
+      "summary": "Local hardware and software displays use sample data.",
+      "access": "Fictional practice",
+      "aliases": [
+        "panel diagnostics"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "operator-local",
+      "parentId": "operator-panel",
+      "label": "Local Hardware",
+      "kind": "status",
+      "order": 33,
+      "simulationStatus": "implemented",
+      "summary": "Scroll the simulated internal circuits.",
+      "access": "Fictional practice",
+      "aliases": [
+        "local circuits"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "operator-software",
+      "parentId": "operator-panel",
+      "label": "Software",
+      "kind": "menu",
+      "order": 34,
+      "simulationStatus": "implemented",
+      "summary": "Compare the fictional program and display card entries.",
+      "access": "Fictional practice",
+      "aliases": [
+        "software version",
+        "panel firmware"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "operator-log",
+      "parentId": "operator-view",
+      "label": "View Log",
+      "kind": "menu",
+      "order": 35,
+      "simulationStatus": "implemented",
+      "summary": "Read all or fire-only events and find a known fictional record by number.",
+      "access": "Fictional practice",
+      "aliases": [
+        "view logs",
+        "event history"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 24,
+          "printedPage": "24"
+        }
+      ]
+    },
+    {
+      "id": "operator-count",
+      "parentId": "operator-log",
+      "label": "Alarm Counter",
+      "kind": "status",
+      "order": 36,
+      "simulationStatus": "implemented",
+      "summary": "Read the fictional installation alarm total.",
+      "access": "Fictional practice",
+      "aliases": [
+        "alarm count"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 25,
+          "printedPage": "25"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Exact manufacturer pages paired with matching standalone simulator screens.",
+    "mappedAreas": [
+      "Commission menu pages 1–3",
+      "Fitted loops",
+      "View/Edit point list",
+      "Point History",
+      "Meter",
+      "Fictional Zone Text",
+      "Panel circuits",
+      "Single spare Auto Learn",
+      "Silent Zone Test",
+      "Operator Event Log and software reports"
+    ],
+    "excludedAreas": [
+      "Credentials and access procedures; system connectivity, controls, output activation, scope diagnostics and address changes."
+    ],
+    "confidence": "Exact manufacturer guides and standalone simulator; hardware not verified.",
+    "hardwareVerified": false
+  },
+  "gaps": []
+}

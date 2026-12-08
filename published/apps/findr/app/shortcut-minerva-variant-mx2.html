@@ -1,0 +1,128 @@
+<!doctype html><html lang="en" data-emulator-shortcut="shortcut-minerva-variant-mx2"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><style id="ios-gesture-guard">html,body{touch-action:pan-x pan-y}</style><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Find the panel. Follow the evidence. Offline fault finding for fire and security engineers."><title>Tyco Minerva MX2</title><link rel="manifest" href="./shortcut-minerva-variant-mx2.webmanifest"><link rel="icon" href="./icons/icon-48.png" type="image/png"><link rel="apple-touch-icon" href="./icons/icon-180.png"><link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./practice.css"><link rel="stylesheet" href="./menu-map.css"><link rel="stylesheet" href="./emulator.css?findr_release=0.43.173"><link rel="stylesheet" href="./gent.css"><link rel="stylesheet" href="./gent-nano.css"><link rel="stylesheet" href="./devices.css"><link rel="stylesheet" href="./findr-theme.css"><link rel="stylesheet" href="./panel-downloads.css"><link rel="stylesheet" href="./investigation.css"><link rel="stylesheet" href="./field-visit.css"><link rel="stylesheet" href="./conventional-fire.css"><link rel="stylesheet" href="./wiring.css"><link rel="stylesheet" href="./xfp.css"><link rel="stylesheet" href="./twinflex.css"><link rel="stylesheet" href="./minerva-mx.css"><link rel="stylesheet" href="./project.css"><link rel="stylesheet" href="./terminal.css"><link rel="stylesheet" href="./assistant.css"><link rel="stylesheet" href="./motion.css"><link rel="stylesheet" href="./helpers.css"><link rel="stylesheet" href="./assistant-modes.css"><link rel="stylesheet" href="./online-usage.css"><link rel="stylesheet" href="./panel-pal-fault.css"><link rel="stylesheet" href="./toolbox.css">
+<link rel="stylesheet" href="./toolbox-pack.css">
+<link rel="stylesheet" href="./fess-mocks.css?findr_release=0.43.43">
+<link rel="stylesheet" href="./resistor-lab.css">
+<link rel="stylesheet" href="./panel-lab.css">
+<link rel="stylesheet" href="./home-view.css?findr_release=0.43.43"><link rel="stylesheet" href="./touch-input.css?findr_release=0.43.81"><link rel="stylesheet" href="./professional-ui.css?findr_release=0.45.0-oled-surfaces"><meta property="og:type" content="website"><meta property="og:site_name" content="FINDR"><meta property="og:title" content="FINDR — Fire & Security Field Kit"><meta property="og:description" content="Offline panel manuals, guided fault finding and keypad practice. Open on iPhone, Android or desktop."><meta property="og:url" content="https://william2535.github.io/apps/findr/app/"><meta property="og:image" content="https://william2535.github.io/apps/findr/share/findr-release-0.43.22.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="FINDR yellow and black manual-search logo — Find the manual. Follow the evidence."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="FINDR — Fire & Security Field Kit"><meta name="twitter:description" content="Offline panel manuals, guided fault finding and keypad practice."><meta name="twitter:image" content="https://william2535.github.io/apps/findr/share/findr-release-0.43.22.png"><link rel="stylesheet" href="./intro-premium.css"><!-- Keep the workspace outline current while an older external stylesheet is cached. --><style id="home-oled-surfaces">
+/* Transparent Home surfaces: mirrored in the HTML while offline stylesheets update. */
+#home-dashboard {
+  --home-surface: transparent;
+  --home-surface-raised: transparent;
+  --surface: transparent;
+  --surface2: transparent;
+}
+#home-dashboard .home-action-card {
+  background: transparent;
+  border: .5px solid rgba(255, 255, 255, .24);
+  box-shadow: none;
+}
+#home-dashboard :is(.secondary, .subtle),
+#home-dashboard :is(.secondary, .subtle):hover { background: transparent; }
+/* End transparent Home surfaces. */
+</style><!-- Keep manual OLED cards current while an older offline stylesheet updates. --><style id="manual-oled-cards">.manual,.storage{background:transparent;border:.5px solid rgba(255,255,255,.24);box-shadow:none}.manual:hover{background:transparent;border-color:rgba(255,255,255,.24)}.manual .file-icon{background:transparent;border:.5px solid rgba(255,255,255,.24)}.manual .secondary{background:transparent}</style><!-- Apply quiz and menu OLED surfaces immediately while offline stylesheets update. --><style id="learning-oled-cards">.fess-mock-card,.fess-info.fess-resources,.menu-search-panel,.menu-map-card{background:transparent;border:.5px solid rgba(255,255,255,.24);box-shadow:none}.fess-page .fess-mock-grid>.fess-mock-card,.fess-page .fess-mock-grid>.fess-mock-card:hover,.fess-page .fess-mock-grid>.fess-mock-card:focus-within{background:transparent!important;background-image:none!important;border:.5px solid rgba(255,255,255,.24);box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.menu-map-card:hover,body[data-interface-motion='on'] .menu-map-card:hover{background:transparent;border-color:rgba(255,255,255,.24);box-shadow:none}.fess-subject-filter select,.menu-search-row input,.menu-filter-label select,.menu-examples .secondary{background:transparent}</style><!-- Keep Panel Pals, Panel Lab and emulator guidance OLED surfaces current during offline updates. --><style id="workspace-oled-surfaces">
+/* OLED workspace surfaces: mirrored in the HTML while offline stylesheets update. */
+.helper-empty, .helper-card, .helper-choice, .helper-scope, .helper-document-list,
+.helper-download-summary, .helper-settings .helper-customise, .helper-fault-entry,
+.helper-fault-details, .helper-fault-question, .helper-fault-result,
+.helper-fault-observations, .helper-fault-history, .helper-terminal, .helper-sources,
+.panel-pal-support-page > section, .panel-pal-call-timeline article,
+.pl-matrix-wrap, .pl-output-editor, .pl-challenge-brief, .pl-clock,
+.pl-challenge-card, .pl-lesson, .pll-manuals, .pll-current-step,
+.pll-test-controls, .pll-map-panel, .lfl-modes, .lfl-sources, .lfl-create,
+.lfl-panel, .lfl-review-row, .lfl-map-groups > article, .lfl-device-cards > article,
+.lfl-section-cards > article, .lfl-test-list > article, .lfl-coverage,
+.lfl-comparisons article, .emulator-other-tools {
+  background: transparent;
+  border: .5px solid rgba(255, 255, 255, .24);
+  box-shadow: none;
+}
+.helper-card[data-helper-colour] { border-top: 3px solid var(--helper-accent, #ffda3d); }
+.helper-card-main:hover, .helper-choice:hover, .helper-choice:focus-visible,
+.helper-sources > summary:hover,
+.emulator-other-tools .secondary { background: transparent; }
+.helper-document { background: transparent; border-bottom: .5px solid rgba(255, 255, 255, .24); }
+.helper-setup :is(input:not([type=checkbox]):not([type=radio]), select),
+.helper-fields input:not([type=checkbox]):not([type=radio]),
+.helper-settings #helper-rename, .helper-composer textarea,
+.helper-fault-details :is(input, textarea),
+.panel-pal-support-page :is(input, select, textarea),
+.panel-lab :is(input:not([type=checkbox]), select, textarea) {
+  background-color: transparent;
+}
+/* End OLED workspace surfaces. */
+</style><style id="toolbox-oled-surfaces">
+/* OLED Toolbox surfaces: mirrored in the HTML while offline stylesheets update. */
+.toolbox-card, .toolbox-form, .toolbox-result, .toolbox-icon,
+.toolbox-pack-card, .toolbox-pack-banner, .home-toolbox-body,
+.home-dashboard .home-toolbox-grid > a,
+.lab-result, .lab-total, .lab-diagram, .lab-inspector, .lab-add {
+  background: transparent;
+  border: .5px solid rgba(255, 255, 255, .24);
+  box-shadow: none;
+}
+.toolbox-card:hover, .toolbox-pack-card:hover,
+.home-dashboard .home-toolbox-grid > a:hover {
+  background: transparent;
+  border-color: rgba(255, 255, 255, .24);
+  box-shadow: none;
+}
+.toolbox-page :is(input, select, textarea),
+.resistor-lab :is(input, select, textarea) { background-color: transparent; }
+.toolbox-note { background: transparent; }
+.toolbox-page .secondary:not([aria-pressed=true]),
+.resistor-lab .secondary:not([aria-pressed=true]),
+.home-toolbox-body > .secondary { background: transparent; }
+.home-toolbox-secret > summary,
+.home-toolbox-secret > summary:hover,
+.home-toolbox-secret[open] > summary {
+  background: transparent;
+  border: .5px solid rgba(255, 255, 255, .24);
+}
+/* End OLED Toolbox surfaces. */
+</style><style id="app-status-bar">
+/* Status-bar safe area: mirrored in the HTML while offline stylesheets update. */
+@media screen {
+  :root { --app-safe-top: env(safe-area-inset-top, 0px); }
+  html { scroll-padding-top: var(--app-safe-top); }
+  body { padding-top: var(--app-safe-top); }
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--app-safe-top);
+    background: #000000;
+    z-index: 10001;
+    pointer-events: none;
+  }
+  .skip-link:focus { top: calc(var(--app-safe-top) + 12px); }
+  .onsite-bar, .fess-paper-clockbar { top: var(--app-safe-top); }
+  .gent-coach, .gent-help-nav { top: calc(var(--app-safe-top) + 20px); }
+}
+@media screen and (max-width: 1040px) {
+  .conventional-mobile-cue { top: calc(var(--app-safe-top) + 8px); }
+}
+@media screen and (max-width: 680px) {
+  /* The app now reserves this inset once, above every page's header. */
+  body:has(.terminal-session) > .header { padding-top: 9px; }
+}
+/* End status-bar safe area. */
+</style><link rel="stylesheet" href="./text-size.css?findr_release=0.43.43"><script type="module" src="./text-size.mjs?findr_release=0.43.43"></script><link rel="stylesheet" href="./training.css?findr_release=0.46.3"><link rel="stylesheet" href="./training-fire-face.css"></head><body><script>if(!location.hash)history.replaceState(null,"","#minerva/variant/mx2");</script><a class="skip-link" href="#app">Skip to content</a><header class="header"><a href="#home" class="brand" aria-label="FINDR home"><img class="brand-icon" src="./icons/icon-192.png" width="40" height="40" alt=""><span class="brand-type"><span class="brand-wordmark">findr</span><span class="brand-credit">by Will Flood</span></span><span class="beta">PUBLIC BETA</span></a><nav aria-label="Main navigation"><a href="#home" data-nav="home">Home</a><a href="#downloads/packs" data-nav="downloads">Manuals <span id="download-count"></span></a><a href="#emulator" data-nav="emulator">Emulators</a><a href="#panel-lab" data-nav="panel-lab">Panel Lab</a><a href="#helpers" data-nav="helpers">Panel Pals</a><a href="#menus" data-nav="menus">Menu maps</a><a href="#quizzes" data-nav="quizzes">Quizzes</a><a href="#training" data-nav="training">Training courses</a></nav><div class="header-actions"><button class="icon-button" id="larger-text" type="button" aria-label="Increase text size (currently 100%)" title="Increase text size (currently 100%)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="5.5"/><path d="m14 14 5.5 5.5M7.5 10h5"/><path class="zoom-in" d="M10 7.5v5"/></svg></button><button class="icon-button" id="help" aria-label="Install and help">?</button></div></header><aside id="online-usage" class="online-usage" aria-label="Online AI usage and reset times" hidden></aside><aside id="shortcut-install" aria-label="Home Screen shortcut">
+<strong data-shortcut-status role="status">Downloading for offline use…</strong>
+<p data-shortcut-help></p><div>
+<button type="button" class="primary" data-shortcut-prompt hidden>Install shortcut</button>
+<button type="button" class="secondary" data-shortcut-copy>Copy shortcut link</button>
+<button type="button" class="secondary" data-shortcut-retry hidden>Retry download</button>
+<button type="button" class="secondary" data-shortcut-done hidden>Continue to emulator</button>
+</div><input type="url" readonly aria-label="Shortcut address" hidden></aside>
+<script type="module" src="./shortcut-install.mjs"></script>
+<style>
+#shortcut-install{max-width:66rem;margin:10px auto;padding:12px 16px;border:1px solid #d6ad23;border-radius:12px;background:#10100b;color:#fff}
+#shortcut-install strong{color:#ffe34a}
+#shortcut-install p{margin:6px 0 10px}
+#shortcut-install div{display:flex;flex-wrap:wrap;gap:6px}
+#shortcut-install [hidden],#shortcut-install[hidden]{display:none}
+#shortcut-install input{width:100%;margin-top:8px}
+@media(max-width:68rem){#shortcut-install{margin:10px 12px}}
+</style><main id="app" tabindex="-1"><div class="loading">Loading your field kit…</div></main><footer><button class="subtle" data-action="assistant-resources" aria-label="Check local assistant and offline resources"><span class="connection" id="connection">Checking offline readiness…</span></button><span>FINDR <span class="muted">/</span> 0.46.29</span></footer><div id="toast" role="status" aria-live="polite"></div><dialog id="modal"></dialog><input type="file" id="import-pdf" accept="application/pdf,.pdf" hidden><script type="module" src="./app.mjs?findr_release=0.46.29-cabinet-practice"></script></body></html>

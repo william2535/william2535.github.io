@@ -1,0 +1,1207 @@
+{
+  "profileId": "gent-sentri-one",
+  "title": "Gent SenTRI ONE",
+  "baseline": "Gent SenTRI ONE Operating Instructions · 4188-978 Issue 1 (04-10), Version 2.xx",
+  "scope": "Exact single-loop SenTRI ONE five-key panel. Maps documented customer controls and the version readout branch identified in this manual. Not Vigilon, Nano or a complete service-level firmware map.",
+  "panelModels": [
+    "Gent SenTRI ONE"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Gent SenTRI ONE Operating Instructions · 4188-978 Issue 1 (04-10)",
+      "publisher": "Gent by Honeywell",
+      "edition": "Gent SenTRI ONE Operating Instructions · 4188-978 Issue 1 (04-10)",
+      "url": "https://www.bacsecurity.com/wp-content/uploads/2020/10/SENTRI-ONE-Fire-Panel-User-Manual.pdf",
+      "totalPdfPages": 28
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "The simulated labels show the available choices. No user or engineer codes are included.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Cycle and Select",
+      "action": "Highlight then open the selected fictional read-only report."
+    },
+    {
+      "keys": "Quit",
+      "action": "Leave the practice report."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "menu",
+      "parentId": null,
+      "label": "Menu",
+      "kind": "menu",
+      "order": 1,
+      "simulationStatus": "implemented",
+      "summary": "Choose an included read-only menu in offline Customer practice.",
+      "access": "Fictional Customer practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "logs",
+      "parentId": "menu",
+      "label": "Logs",
+      "kind": "menu",
+      "order": 2,
+      "simulationStatus": "implemented",
+      "summary": "Choose current conditions or previous records.",
+      "access": "Fictional Customer practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "historic",
+      "parentId": "logs",
+      "label": "Historic",
+      "kind": "menu",
+      "order": 3,
+      "simulationStatus": "implemented",
+      "summary": "Browse the dated fictional event history.",
+      "access": "Fictional Customer practice",
+      "aliases": [
+        "event log",
+        "view event log",
+        "historical events"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "historic-view",
+      "parentId": "historic",
+      "label": "View",
+      "kind": "status",
+      "order": 4,
+      "simulationStatus": "implemented",
+      "summary": "Select View and use plus or minus to browse example records.",
+      "access": "Fictional Customer practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "historic-print",
+      "parentId": "historic",
+      "label": "Print",
+      "kind": "reference",
+      "order": 5,
+      "simulationStatus": "reference-only",
+      "summary": "Documented printer-dependent entry; no printer or export is simulated.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "active",
+      "parentId": "logs",
+      "label": "Active",
+      "kind": "menu",
+      "order": 6,
+      "simulationStatus": "implemented",
+      "summary": "Choose which active condition list to read.",
+      "access": "Fictional Customer practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "active-fire",
+      "parentId": "active",
+      "label": "Fire",
+      "kind": "menu",
+      "order": 7,
+      "simulationStatus": "implemented",
+      "summary": "Reads a preloaded fictional current fire record, not the history.",
+      "access": "Fictional Customer practice",
+      "aliases": [
+        "active fire events"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "active-fire-view",
+      "parentId": "active-fire",
+      "label": "View",
+      "kind": "status",
+      "order": 8,
+      "simulationStatus": "implemented",
+      "summary": "Reads a preloaded fictional current fire record, not the history.",
+      "access": "Fictional Customer practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "active-fault",
+      "parentId": "active",
+      "label": "Fault",
+      "kind": "menu",
+      "order": 9,
+      "simulationStatus": "implemented",
+      "summary": "Reads currently present fictional device faults.",
+      "access": "Fictional Customer practice",
+      "aliases": [
+        "active fault events"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "active-fault-view",
+      "parentId": "active-fault",
+      "label": "View",
+      "kind": "status",
+      "order": 10,
+      "simulationStatus": "implemented",
+      "summary": "Reads currently present fictional device faults.",
+      "access": "Fictional Customer practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "active-disablement",
+      "parentId": "active",
+      "label": "Disablement",
+      "kind": "menu",
+      "order": 11,
+      "simulationStatus": "implemented",
+      "summary": "Reads preloaded fictional conditions only; it doesn’t change protection.",
+      "access": "Fictional Customer practice",
+      "aliases": [
+        "active disablement events"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "active-disablement-view",
+      "parentId": "active-disablement",
+      "label": "View",
+      "kind": "status",
+      "order": 12,
+      "simulationStatus": "implemented",
+      "summary": "Reads preloaded fictional conditions only; it doesn’t change protection.",
+      "access": "Fictional Customer practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "user",
+      "parentId": "menu",
+      "label": "User",
+      "kind": "menu",
+      "order": 13,
+      "simulationStatus": "implemented",
+      "summary": "Contains the trainer’s fictional zone exercise.",
+      "access": "Fictional Customer practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 21,
+          "printedPage": "21"
+        }
+      ]
+    },
+    {
+      "id": "zone",
+      "parentId": "user",
+      "label": "Zones",
+      "kind": "status",
+      "order": 14,
+      "simulationStatus": "implemented",
+      "summary": "The fictional trainer exercises a sample zone test. No real panel is connected.",
+      "access": "Fictional Customer practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 21,
+          "printedPage": "21"
+        }
+      ]
+    },
+    {
+      "id": "systems",
+      "parentId": "user",
+      "label": "System",
+      "kind": "menu",
+      "order": 15,
+      "simulationStatus": "implemented",
+      "summary": "Open the Customer System menu for the visual Display Test. Other entries are recognition only.",
+      "access": "Customer demo (Level 2)",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "alarms",
+      "parentId": "user",
+      "label": "Alarms",
+      "kind": "menu",
+      "order": 16,
+      "simulationStatus": "implemented",
+      "summary": "Open the two passive fictional alarm readouts. No initiating or protective actions are available.",
+      "access": "Fictional Customer practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22,
+          "printedPage": "22"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "parentId": "user",
+      "label": "Loop",
+      "kind": "menu",
+      "order": 17,
+      "simulationStatus": "implemented",
+      "summary": "Open Devices, Channels and Status during Customer practice. Repair is reference only.",
+      "access": "Fictional Customer practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22,
+          "printedPage": "22"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "status",
+      "parentId": null,
+      "label": "Fault status",
+      "kind": "status",
+      "order": 18,
+      "simulationStatus": "implemented",
+      "summary": "Read the current fictional fault count and location.",
+      "access": "Fictional Customer practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 15,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "zone-test",
+      "parentId": null,
+      "label": "Start a walk test",
+      "kind": "status",
+      "order": 19,
+      "simulationStatus": "implemented",
+      "summary": "In the Customer practice fixture, put one fictional zone on test. The amber Test light shows the saved test state.",
+      "access": "Offline training fixture",
+      "aliases": [
+        "test a zone",
+        "zone walk test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 21,
+          "printedPage": "21"
+        }
+      ]
+    },
+    {
+      "id": "finish-zone-test",
+      "parentId": "zone-test",
+      "label": "Finish the walk test",
+      "kind": "status",
+      "order": 20,
+      "simulationStatus": "implemented",
+      "summary": "End the test on that same demo zone and verify that the simulator’s Test light goes out.",
+      "access": "Offline training fixture",
+      "aliases": [
+        "stop walk test",
+        "restore normal after test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 21,
+          "printedPage": "21"
+        }
+      ]
+    },
+    {
+      "id": "normal",
+      "parentId": null,
+      "label": "Normal condition",
+      "kind": "status",
+      "order": 21,
+      "simulationStatus": "reference-only",
+      "summary": "Normal display and role banner on the SenTRI ONE.",
+      "access": "Manufacturer reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "9"
+        }
+      ]
+    },
+    {
+      "id": "normal-power",
+      "parentId": "normal",
+      "label": "Power indication",
+      "kind": "status",
+      "order": 22,
+      "simulationStatus": "reference-only",
+      "summary": "The power indication accompanies the normal system message.",
+      "access": "Manufacturer reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "9"
+        }
+      ]
+    },
+    {
+      "id": "normal-customer",
+      "parentId": "normal",
+      "label": "Panel in Customer Mode",
+      "kind": "status",
+      "order": 23,
+      "simulationStatus": "reference-only",
+      "summary": "Customer-role display label; no codes or instructions.",
+      "access": "Manufacturer reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "9"
+        }
+      ]
+    },
+    {
+      "id": "system-display",
+      "parentId": "systems",
+      "label": "Display Test",
+      "kind": "status",
+      "order": 24,
+      "simulationStatus": "implemented",
+      "summary": "Run a silent lamp and display check. It automatically returns to the previous status.",
+      "access": "Customer demo (Level 2)",
+      "aliases": [
+        "lamp test",
+        "led test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "system-day-night",
+      "parentId": "systems",
+      "label": "Day Night Mode",
+      "kind": "menu",
+      "order": 25,
+      "simulationStatus": "reference-only",
+      "summary": "Day Mode Control form is distinct from zone settings.",
+      "access": "Manufacturer reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 21,
+          "printedPage": "21"
+        }
+      ]
+    },
+    {
+      "id": "system-mode",
+      "parentId": "system-day-night",
+      "label": "Mode and State",
+      "kind": "status",
+      "order": 26,
+      "simulationStatus": "reference-only",
+      "summary": "Displays configured mode and current state separately.",
+      "access": "Manufacturer reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 21,
+          "printedPage": "21"
+        }
+      ]
+    },
+    {
+      "id": "system-override",
+      "parentId": "system-day-night",
+      "label": "Level 2 Override",
+      "kind": "reference",
+      "order": 27,
+      "simulationStatus": "reference-only",
+      "summary": "Override field listed for recognition only.",
+      "access": "Manufacturer reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 21,
+          "printedPage": "21"
+        }
+      ]
+    },
+    {
+      "id": "weekly-test",
+      "parentId": "systems",
+      "label": "Weekly Test",
+      "kind": "menu",
+      "order": 28,
+      "simulationStatus": "reference-only",
+      "summary": "Dedicated weekly-test branch, distinct from individual Zone settings.",
+      "access": "Manufacturer reference",
+      "aliases": [
+        "weekly fire test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "weekly-start-stop",
+      "parentId": "weekly-test",
+      "label": "Start/Stop",
+      "kind": "reference",
+      "order": 29,
+      "simulationStatus": "reference-only",
+      "summary": "The documented shared entry for start and stop confirmation.",
+      "access": "Manufacturer reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "weekly-start",
+      "parentId": "weekly-start-stop",
+      "label": "Start Weekly Fire Test",
+      "kind": "reference",
+      "order": 30,
+      "simulationStatus": "reference-only",
+      "summary": "Confirmation label for the weekly-test screen.",
+      "access": "Manufacturer reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "weekly-stop",
+      "parentId": "weekly-start-stop",
+      "label": "Stop Weekly Fire Test",
+      "kind": "reference",
+      "order": 31,
+      "simulationStatus": "reference-only",
+      "summary": "Confirmation label for leaving weekly-test mode.",
+      "access": "Manufacturer reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 11,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "weekly-active",
+      "parentId": "weekly-test",
+      "label": "Weekly Fire Test status",
+      "kind": "status",
+      "order": 32,
+      "simulationStatus": "reference-only",
+      "summary": "Current test indication and next manual call point fields.",
+      "access": "Manufacturer reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "test-log",
+      "parentId": "active",
+      "label": "Test",
+      "kind": "menu",
+      "order": 33,
+      "simulationStatus": "reference-only",
+      "summary": "Active test events, distinct from the historical log.",
+      "access": "Manufacturer reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 11,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "test-log-view",
+      "parentId": "test-log",
+      "label": "View",
+      "kind": "status",
+      "order": 34,
+      "simulationStatus": "reference-only",
+      "summary": "Zone in Test records in the active test list.",
+      "access": "Manufacturer reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 11,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "active-fire-print",
+      "parentId": "active-fire",
+      "label": "Print",
+      "kind": "reference",
+      "order": 35,
+      "simulationStatus": "reference-only",
+      "summary": "Optional output of active fire records on printer-equipped panels.",
+      "access": "Manufacturer reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "active-fault-print",
+      "parentId": "active-fault",
+      "label": "Print",
+      "kind": "reference",
+      "order": 36,
+      "simulationStatus": "reference-only",
+      "summary": "Optional output of active fault records.",
+      "access": "Manufacturer reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "active-disable-print",
+      "parentId": "active-disablement",
+      "label": "Print",
+      "kind": "reference",
+      "order": 37,
+      "simulationStatus": "reference-only",
+      "summary": "Optional output of active disablement records.",
+      "access": "Manufacturer reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "zone-readout",
+      "parentId": "zone",
+      "label": "Zone details",
+      "kind": "status",
+      "order": 38,
+      "simulationStatus": "reference-only",
+      "summary": "Zone label and the current state shown on the zone form.",
+      "access": "Manufacturer reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 21,
+          "printedPage": "21"
+        }
+      ]
+    },
+    {
+      "id": "zone-mode",
+      "parentId": "zone",
+      "label": "Zone state selection",
+      "kind": "reference",
+      "order": 39,
+      "simulationStatus": "reference-only",
+      "summary": "Zone-state category; no live change or suppression steps.",
+      "access": "Manufacturer reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 21,
+          "printedPage": "21"
+        }
+      ]
+    },
+    {
+      "id": "alarm-sectors",
+      "parentId": "alarms",
+      "label": "Sectors",
+      "kind": "menu",
+      "order": 40,
+      "simulationStatus": "implemented",
+      "summary": "Browse a fictional sector’s label, activation label and current state without changing its status.",
+      "access": "Fictional Customer practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22,
+          "printedPage": "22"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "alarm-sector-state",
+      "parentId": "alarm-sectors",
+      "label": "Current State",
+      "kind": "status",
+      "order": 41,
+      "simulationStatus": "implemented",
+      "summary": "Read the fictional sector status; no changes are possible.",
+      "access": "Fictional Customer practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "alarm-sector-control",
+      "parentId": "alarm-sectors",
+      "label": "Status Control",
+      "kind": "reference",
+      "order": 42,
+      "simulationStatus": "reference-only",
+      "summary": "Sector control field for recognition only.",
+      "access": "Manufacturer reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "alarm-other",
+      "parentId": "alarms",
+      "label": "Other",
+      "kind": "menu",
+      "order": 43,
+      "simulationStatus": "implemented",
+      "summary": "Read the fictional master alarm, fire relay and evacuate input states in one display.",
+      "access": "Fictional Customer practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "alarm-master",
+      "parentId": "alarm-other",
+      "label": "Master Alarms",
+      "kind": "reference",
+      "order": 44,
+      "simulationStatus": "reference-only",
+      "summary": "Master alarms row.",
+      "access": "Manufacturer reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "alarm-relay",
+      "parentId": "alarm-other",
+      "label": "Fire Relay",
+      "kind": "reference",
+      "order": 45,
+      "simulationStatus": "reference-only",
+      "summary": "Fire relay row.",
+      "access": "Manufacturer reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "alarm-evacuate",
+      "parentId": "alarm-other",
+      "label": "Evacuate Input",
+      "kind": "reference",
+      "order": 46,
+      "simulationStatus": "reference-only",
+      "summary": "Evacuate input row.",
+      "access": "Manufacturer reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "loop-devices",
+      "parentId": "loop",
+      "label": "Devices",
+      "kind": "menu",
+      "order": 47,
+      "simulationStatus": "implemented",
+      "summary": "Open the fictional single-loop map.",
+      "access": "Fictional Customer practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22,
+          "printedPage": "22"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "loop-map",
+      "parentId": "loop-devices",
+      "label": "Loop Map",
+      "kind": "status",
+      "order": 48,
+      "simulationStatus": "implemented",
+      "summary": "Browse sample device addresses and select a read-only device record. The + and indentation are recognition aids.",
+      "access": "Fictional Customer practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "loop-device-detail",
+      "parentId": "loop-devices",
+      "label": "Device details",
+      "kind": "status",
+      "order": 49,
+      "simulationStatus": "implemented",
+      "summary": "Read example label, type, status and optional zone assignment. No controls are recreated.",
+      "access": "Fictional Customer practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "loop-channels",
+      "parentId": "loop",
+      "label": "Channels",
+      "kind": "status",
+      "order": 50,
+      "simulationStatus": "implemented",
+      "summary": "Browse four synthetic channel readouts on one interface. Find, Save and relay outputs are not available.",
+      "access": "Fictional Customer practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "loop-status",
+      "parentId": "loop",
+      "label": "Status",
+      "kind": "status",
+      "order": 51,
+      "simulationStatus": "implemented",
+      "summary": "Read current status, wiring status, fitted device count and last address from a synthetic snapshot.",
+      "access": "Fictional Customer practice only",
+      "aliases": [
+        "loop status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "24"
+        }
+      ]
+    },
+    {
+      "id": "loop-repair",
+      "parentId": "loop",
+      "label": "Repair",
+      "kind": "reference",
+      "order": 52,
+      "simulationStatus": "reference-only",
+      "summary": "Manufacturer label for recognition only; repair procedures are outside this reference.",
+      "access": "Manufacturer reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 25,
+          "printedPage": "25"
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "parentId": "menu",
+      "label": "Settings",
+      "kind": "menu",
+      "order": 53,
+      "simulationStatus": "implemented",
+      "summary": "Open Customer Settings for the local demonstration clock.",
+      "access": "Customer demo (Level 2)",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "settings-system",
+      "parentId": "settings",
+      "label": "System",
+      "kind": "menu",
+      "order": 54,
+      "simulationStatus": "implemented",
+      "summary": "Open the System settings group, separate from User → System.",
+      "access": "Customer demo (Level 2)",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "settings-clock",
+      "parentId": "settings-system",
+      "label": "Clock",
+      "kind": "setting",
+      "order": 55,
+      "simulationStatus": "implemented",
+      "summary": "Edit and validate the fictional time and date. Save or Quit without editing earlier log entries.",
+      "access": "Customer demo (Level 2)",
+      "aliases": [
+        "set demo clock",
+        "change time and date"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "engineering",
+      "parentId": "menu",
+      "label": "Engineering",
+      "kind": "menu",
+      "order": 56,
+      "simulationStatus": "implemented",
+      "summary": "The documented Customer-mode Engineering menu exposes only the fictional version readout branch. This is not Level 3 access.",
+      "access": "Fictional Customer practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "24"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "engineering-system",
+      "parentId": "engineering",
+      "label": "System",
+      "kind": "menu",
+      "order": 57,
+      "simulationStatus": "implemented",
+      "summary": "Select System in the Customer-mode Engineering menu.",
+      "access": "Fictional Customer practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "24"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "engineering-versions",
+      "parentId": "engineering-system",
+      "label": "Versions",
+      "kind": "menu",
+      "order": 58,
+      "simulationStatus": "implemented",
+      "summary": "Choose one of the two documented read-only version reports.",
+      "access": "Fictional Customer practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "24"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "engineering-firmware",
+      "parentId": "engineering-versions",
+      "label": "Firmware",
+      "kind": "status",
+      "order": 59,
+      "simulationStatus": "implemented",
+      "summary": "Read fictional component versions for Main Controller, Loop Driver and PSU. No upgrade is simulated.",
+      "access": "Fictional Customer practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "24"
+        }
+      ]
+    },
+    {
+      "id": "engineering-site",
+      "parentId": "engineering-versions",
+      "label": "Site Data",
+      "kind": "status",
+      "order": 60,
+      "simulationStatus": "implemented",
+      "summary": "Read the fictional site data version and last-updated date, without accessing or changing real data.",
+      "access": "Fictional Customer practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 25,
+          "printedPage": "25"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Document exact Customer-mode menu routes from Issue 1 and distinguish fictional working navigation from unsupported controls, code prompts and Level 3/4 references.",
+    "mappedAreas": [
+      "Historic",
+      "Active fire",
+      "Active fault",
+      "Active disablement",
+      "Zone practice",
+      "Start and finish fictional zone test",
+      "System, weekly test and active Test Log",
+      "Alarm sectors and loop device details",
+      "Settings clock and engineering version readouts",
+      "Customer-only Loop Map, Channels and Loop status reports",
+      "Passive alarm sector/state reports",
+      "Customer Engineering > System > Versions reports"
+    ],
+    "excludedAreas": [
+      "Credentials, live protective operations, and service-level menus outside the operation manual"
+    ],
+    "confidence": "Primary manual and fictional trainer verified. No physical-panel verification.",
+    "hardwareVerified": false
+  },
+  "gaps": []
+}

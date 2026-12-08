@@ -1,0 +1,1387 @@
+{
+  "profileId": "notifier-pearl",
+  "title": "NOTIFIER Pearl 2-loop",
+  "baseline": "NOTIFIER Pearl 2-loop Operating Manual · 997-670-000-2",
+  "scope": "Pearl 2-loop only. Existing fictional User-level reports, LCD test and visual LED practice plus exact-manual display references. No credentials, live equipment controls or commissioning procedures.",
+  "panelModels": [
+    "NOTIFIER Pearl 2-loop"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "NOTIFIER Pearl 2-loop Operating Manual · 997-670-000-2",
+      "publisher": "NOTIFIER / Honeywell",
+      "edition": "NOTIFIER Pearl 2-loop Operating Manual · 997-670-000-2",
+      "url": "https://www.plpfire.co.uk/wp-content/uploads/2019/12/Notifier-Pearl-Fire-Control-Panel-User-Manual.pdf",
+      "totalPdfPages": 34
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Use the labels and keys shown in the matching practice screen. Section numbers are not key sequences.",
+    "examples": [],
+    "caveats": [
+      "Reference-only tests do not work in the simulator.",
+      "Reference-only listings describe screen labels or readout meaning, not controls to use on an installed panel."
+    ]
+  },
+  "navigation": [
+    {
+      "keys": "✓",
+      "action": "Open the selected offline practice entry."
+    },
+    {
+      "keys": "×",
+      "action": "Back or cancel in the fictional trainer."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "main",
+      "parentId": null,
+      "label": "Main Menu",
+      "kind": "menu",
+      "order": 1,
+      "simulationStatus": "implemented",
+      "summary": "Choose an existing fictional User practice mode. No real credentials or panel connection.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "5-8"
+        }
+      ]
+    },
+    {
+      "id": "tests",
+      "parentId": "main",
+      "label": "Start/End Tests",
+      "kind": "menu",
+      "order": 2,
+      "simulationStatus": "implemented",
+      "summary": "Training reproduces a fictional zone exercise and the LCD pattern check.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "5-8"
+        }
+      ]
+    },
+    {
+      "id": "zones",
+      "parentId": "tests",
+      "label": "Zones",
+      "kind": "status",
+      "order": 3,
+      "simulationStatus": "implemented",
+      "summary": "Inspect the two fictional zone-test states and the simulated status tab. This never sends a real test command.",
+      "access": "Fictional User practice",
+      "aliases": [
+        "zone walk test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "5-8"
+        }
+      ]
+    },
+    {
+      "id": "zone-test-status",
+      "parentId": "zones",
+      "label": "TEST tab",
+      "kind": "status",
+      "order": 4,
+      "simulationStatus": "implemented",
+      "summary": "Review tested and not-tested states for the fictional example.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "5-8"
+        }
+      ]
+    },
+    {
+      "id": "lcd",
+      "parentId": "tests",
+      "label": "LCD",
+      "kind": "menu",
+      "order": 5,
+      "simulationStatus": "implemented",
+      "summary": "Open the documented LCD test start screen; no zone state changes.",
+      "access": "Fictional User practice",
+      "aliases": [
+        "lcd test",
+        "pixel test",
+        "display test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "5-12"
+        }
+      ]
+    },
+    {
+      "id": "lcd-pattern",
+      "parentId": "lcd",
+      "label": "LCD pixel patterns",
+      "kind": "status",
+      "order": 6,
+      "simulationStatus": "implemented",
+      "summary": "Select shows pattern 1; Down inverts the checker. Back exits. This does not test physical pixels.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "5-12"
+        }
+      ]
+    },
+    {
+      "id": "auto-high",
+      "parentId": "tests",
+      "label": "Auto High Test",
+      "kind": "reference",
+      "order": 7,
+      "simulationStatus": "reference-only",
+      "summary": "Documented menu section. This trainer does not operate the test under this entry.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 25,
+          "printedPage": "5-10"
+        }
+      ]
+    },
+    {
+      "id": "alarm-devices",
+      "parentId": "tests",
+      "label": "Alarm Devices",
+      "kind": "reference",
+      "order": 8,
+      "simulationStatus": "reference-only",
+      "summary": "Documented menu section. This trainer does not operate the test under this entry.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 25,
+          "printedPage": "5-10"
+        }
+      ]
+    },
+    {
+      "id": "leds",
+      "parentId": "tests",
+      "label": "LEDs",
+      "kind": "reference",
+      "order": 9,
+      "simulationStatus": "implemented",
+      "summary": "Open a silent demo sequence of selected system status indicators. No external outputs operate.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 26,
+          "printedPage": "5-11"
+        }
+      ]
+    },
+    {
+      "id": "buzzer",
+      "parentId": "tests",
+      "label": "Buzzer",
+      "kind": "reference",
+      "order": 10,
+      "simulationStatus": "reference-only",
+      "summary": "Documented menu section. This trainer does not operate the test under this entry.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "5-13"
+        }
+      ]
+    },
+    {
+      "id": "view-status",
+      "parentId": "main",
+      "label": "View Status",
+      "kind": "menu",
+      "order": 11,
+      "simulationStatus": "implemented",
+      "summary": "Read existing fictional status reports.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 30,
+          "printedPage": "5-15"
+        }
+      ]
+    },
+    {
+      "id": "historic-log",
+      "parentId": "view-status",
+      "label": "Historic Log",
+      "kind": "status",
+      "order": 12,
+      "simulationStatus": "implemented",
+      "summary": "Browse time-stamped fictional records. The latest entry is highlighted first.",
+      "access": "Fictional User practice",
+      "aliases": [
+        "view event log",
+        "event history"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 30,
+          "printedPage": "5-15"
+        }
+      ]
+    },
+    {
+      "id": "historic-detail",
+      "parentId": "historic-log",
+      "label": "Historic event details",
+      "kind": "status",
+      "order": 13,
+      "simulationStatus": "implemented",
+      "summary": "Read details for the highlighted sample event; return to the same record.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 30,
+          "printedPage": "5-15"
+        }
+      ]
+    },
+    {
+      "id": "device-status",
+      "parentId": "view-status",
+      "label": "Device Status",
+      "kind": "menu",
+      "order": 14,
+      "simulationStatus": "implemented",
+      "summary": "Inspect a fictional Sensor or Module report. No data changes.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 31,
+          "printedPage": "5-16"
+        }
+      ]
+    },
+    {
+      "id": "select-loop",
+      "parentId": "device-status",
+      "label": "Select Loop",
+      "kind": "selection",
+      "order": 15,
+      "simulationStatus": "implemented",
+      "summary": "Choose one of the two simulated loops.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 31,
+          "printedPage": "5-16"
+        }
+      ]
+    },
+    {
+      "id": "select-type",
+      "parentId": "select-loop",
+      "label": "Select device type",
+      "kind": "selection",
+      "order": 16,
+      "simulationStatus": "implemented",
+      "summary": "Choose a Sensor or Module to inspect.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 31,
+          "printedPage": "5-16"
+        }
+      ]
+    },
+    {
+      "id": "select-address",
+      "parentId": "select-type",
+      "label": "Enter device address",
+      "kind": "selection",
+      "order": 17,
+      "simulationStatus": "implemented",
+      "summary": "Enter only example point references given by the trainer.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 31,
+          "printedPage": "5-16"
+        }
+      ]
+    },
+    {
+      "id": "opal-status",
+      "parentId": "select-address",
+      "label": "OPAL device report",
+      "kind": "status",
+      "order": 18,
+      "simulationStatus": "implemented",
+      "summary": "Fictional OPAL sensor shows a processed value, isolator state and example identity fields.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 31,
+          "printedPage": "5-16"
+        }
+      ]
+    },
+    {
+      "id": "clip-status",
+      "parentId": "select-address",
+      "label": "CLIP device report",
+      "kind": "status",
+      "order": 19,
+      "simulationStatus": "implemented",
+      "summary": "Fictional CLIP module shows its type and sample analogue values.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 31,
+          "printedPage": "5-16"
+        }
+      ]
+    },
+    {
+      "id": "alarm-count",
+      "parentId": "view-status",
+      "label": "Alarm Count",
+      "kind": "status",
+      "order": 20,
+      "simulationStatus": "implemented",
+      "summary": "Read the fictional installation alarm total; no clearing is simulated.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 33,
+          "printedPage": "5-18"
+        }
+      ]
+    },
+    {
+      "id": "clock",
+      "parentId": "main",
+      "label": "Set Clock",
+      "kind": "reference",
+      "order": 21,
+      "simulationStatus": "reference-only",
+      "summary": "Documented option; clock changes are not reproduced.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": "5-14"
+        }
+      ]
+    },
+    {
+      "id": "commission",
+      "parentId": "main",
+      "label": "Commission Tab",
+      "kind": "reference",
+      "order": 22,
+      "simulationStatus": "reference-only",
+      "summary": "Documented label; no commissioning or access procedure is mapped.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 34,
+          "printedPage": "5-19"
+        }
+      ]
+    },
+    {
+      "id": "lcd-status",
+      "parentId": null,
+      "label": "Panel LCD status",
+      "kind": "status",
+      "order": 23,
+      "simulationStatus": "reference-only",
+      "summary": "The LCD is the primary event display. Its appearance changes from the quiet screen when an event is present.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "primary status indicator",
+        "home screen"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 6,
+          "printedPage": "1-3"
+        }
+      ]
+    },
+    {
+      "id": "normal-status",
+      "parentId": "lcd-status",
+      "label": "Status Normal display",
+      "kind": "status",
+      "order": 24,
+      "simulationStatus": "implemented",
+      "summary": "Recognise the manual’s quiet-panel example: the power indication remains on, with no event LEDs or buzzer.",
+      "access": "Fictional User practice",
+      "aliases": [
+        "quiescent display",
+        "normal screen"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 14,
+          "printedPage": "3-1"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 6,
+          "printedPage": "1-3"
+        }
+      ]
+    },
+    {
+      "id": "menu-tab",
+      "parentId": "lcd-status",
+      "label": "MENU tab",
+      "kind": "status",
+      "order": 25,
+      "simulationStatus": "reference-only",
+      "summary": "The LCD shows a MENU tab while the menu interface is present. This reference does not cover gaining access.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "menu screen tab"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "5-2"
+        }
+      ]
+    },
+    {
+      "id": "fire-tab",
+      "parentId": "lcd-status",
+      "label": "Fire tab",
+      "kind": "status",
+      "order": 26,
+      "simulationStatus": "reference-only",
+      "summary": "Shows a fire event summary and the reported zone or device. This is a display-identification reference, not an emergency procedure.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "fire summary",
+        "fire event"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 6,
+          "printedPage": "1-3"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 10,
+          "printedPage": "2-1"
+        }
+      ]
+    },
+    {
+      "id": "fire-zone-summary",
+      "parentId": "fire-tab",
+      "label": "Fire zone summary",
+      "kind": "status",
+      "order": 27,
+      "simulationStatus": "reference-only",
+      "summary": "The summary distinguishes the first and most recent zones in alarm and identifies the first device.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "first and latest zone",
+        "first device in alarm"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 10,
+          "printedPage": "2-1"
+        }
+      ]
+    },
+    {
+      "id": "fault-tab",
+      "parentId": "lcd-status",
+      "label": "Fault tab",
+      "kind": "status",
+      "order": 28,
+      "simulationStatus": "implemented",
+      "summary": "The fault summary distinguishes individual faults, detection zones affected and wiring loops affected.",
+      "access": "Fictional User practice",
+      "aliases": [
+        "fault summary",
+        "loop in fault"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 7,
+          "printedPage": "1-4"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 12,
+          "printedPage": "2-3"
+        }
+      ]
+    },
+    {
+      "id": "fault-location",
+      "parentId": "fault-tab",
+      "label": "Fault detail and location",
+      "kind": "status",
+      "order": 29,
+      "simulationStatus": "implemented",
+      "summary": "Use the displayed category and location to distinguish a point fault from a broader system indication.",
+      "access": "Fictional User practice",
+      "aliases": [
+        "fault device location",
+        "fault type"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 12,
+          "printedPage": "2-3"
+        }
+      ]
+    },
+    {
+      "id": "display-tab-navigation",
+      "parentId": "lcd-status",
+      "label": "Change Tabs control",
+      "kind": "status",
+      "order": 30,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies the front-panel control for moving between displayed tabs. Tab availability depends on current panel state.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "change tab button"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 8,
+          "printedPage": "1-5"
+        }
+      ]
+    },
+    {
+      "id": "status-leds",
+      "parentId": null,
+      "label": "Front-panel status LEDs",
+      "kind": "status",
+      "order": 31,
+      "simulationStatus": "reference-only",
+      "summary": "Fascia indicators supplement the LCD. A zone indication bank is optional, so do not assume it is fitted.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "panel indicator lamps",
+        "led meanings"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "1-6"
+        }
+      ]
+    },
+    {
+      "id": "led-fire",
+      "parentId": "status-leds",
+      "label": "FIRE LED",
+      "kind": "status",
+      "order": 32,
+      "simulationStatus": "reference-only",
+      "summary": "Red indicator for a fire condition.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "fire light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "1-6"
+        }
+      ]
+    },
+    {
+      "id": "led-fault",
+      "parentId": "status-leds",
+      "label": "FAULT LED",
+      "kind": "status",
+      "order": 33,
+      "simulationStatus": "reference-only",
+      "summary": "Yellow indicator for a fault condition.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "general fault light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "1-6"
+        }
+      ]
+    },
+    {
+      "id": "led-test",
+      "parentId": "status-leds",
+      "label": "TEST LED",
+      "kind": "status",
+      "order": 34,
+      "simulationStatus": "reference-only",
+      "summary": "Yellow indicator that a test condition has been entered.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "test light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "1-6"
+        }
+      ]
+    },
+    {
+      "id": "led-prealarm",
+      "parentId": "status-leds",
+      "label": "PRE-ALARM LED",
+      "kind": "status",
+      "order": 35,
+      "simulationStatus": "reference-only",
+      "summary": "Yellow indicator for a pre-alarm condition.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "prealarm light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "1-6"
+        }
+      ]
+    },
+    {
+      "id": "led-system-fault",
+      "parentId": "status-leds",
+      "label": "SYSTEM FAULT LED",
+      "kind": "status",
+      "order": 36,
+      "simulationStatus": "reference-only",
+      "summary": "Yellow indicator of a system failure; it is distinct from the general fault indication.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "system fault light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "1-6"
+        }
+      ]
+    },
+    {
+      "id": "led-delay",
+      "parentId": "status-leds",
+      "label": "DELAY ACTIVE LED",
+      "kind": "status",
+      "order": 37,
+      "simulationStatus": "reference-only",
+      "summary": "Yellow indicator that a programmed delay is currently in effect.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "delay indicator"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "1-6"
+        }
+      ]
+    },
+    {
+      "id": "led-power",
+      "parentId": "status-leds",
+      "label": "POWER LED",
+      "kind": "status",
+      "order": 38,
+      "simulationStatus": "reference-only",
+      "summary": "Green indicator that mains or battery power is available; the light alone does not distinguish the supply.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "green power light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "1-6"
+        }
+      ]
+    },
+    {
+      "id": "led-technical",
+      "parentId": "status-leds",
+      "label": "TECHNICAL ALARM LED",
+      "kind": "status",
+      "order": 39,
+      "simulationStatus": "reference-only",
+      "summary": "Yellow indicator for activation of a configured technical alarm device.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "technical alarm light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "1-6"
+        }
+      ]
+    },
+    {
+      "id": "led-day",
+      "parentId": "status-leds",
+      "label": "DAY MODE LED",
+      "kind": "status",
+      "order": 40,
+      "simulationStatus": "reference-only",
+      "summary": "Yellow indicator that the panel is in Day Mode.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "day mode light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "1-6"
+        }
+      ]
+    },
+    {
+      "id": "led-zone",
+      "parentId": "status-leds",
+      "label": "Zone fire LED banks",
+      "kind": "status",
+      "order": 41,
+      "simulationStatus": "reference-only",
+      "summary": "The optional upper banks identify zone fire indications for zones 1 to 64.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "zone fire lights",
+        "optional zone leds"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "1-6"
+        }
+      ]
+    },
+    {
+      "id": "led-protection",
+      "parentId": "status-leds",
+      "label": "Fire protection output indication",
+      "kind": "status",
+      "order": 42,
+      "simulationStatus": "reference-only",
+      "summary": "The linked LED pair distinguishes active from a fault or unavailable state on a configured protection output.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "fire protection active",
+        "fire protection fault"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "1-6"
+        }
+      ]
+    },
+    {
+      "id": "led-output",
+      "parentId": "status-leds",
+      "label": "Fire output indication",
+      "kind": "status",
+      "order": 43,
+      "simulationStatus": "reference-only",
+      "summary": "The output LED pair distinguishes activation from a fault or unavailable state; check the LCD for context.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "fire output active",
+        "fire relay status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "1-6"
+        }
+      ]
+    },
+    {
+      "id": "led-alarm",
+      "parentId": "status-leds",
+      "label": "Alarm output fault indication",
+      "kind": "status",
+      "order": 44,
+      "simulationStatus": "reference-only",
+      "summary": "The fascia shows an amber alarm-output fault or unavailable indication when applicable; the LCD gives context.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "alarm output fault light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "1-6"
+        }
+      ]
+    },
+    {
+      "id": "zone-display-test-states",
+      "parentId": "zones",
+      "label": "NORMAL / IN TEST zone display",
+      "kind": "status",
+      "order": 45,
+      "simulationStatus": "implemented",
+      "summary": "These are the zone-level labels shown in the walk-test view. They are distinct from the result recorded per device.",
+      "access": "Fictional User practice",
+      "aliases": [
+        "in test zone",
+        "normal zone display"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "5-8"
+        }
+      ]
+    },
+    {
+      "id": "zone-walk-test-finish-display",
+      "parentId": "zones",
+      "label": "Walk test finished display",
+      "kind": "status",
+      "order": 46,
+      "simulationStatus": "implemented",
+      "summary": "Once the documented test has ended, the listed zone returns to NORMAL. This entry documents recognition, not the cancellation procedure.",
+      "access": "Fictional User practice",
+      "aliases": [
+        "end walk test status",
+        "walk test return to normal"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "5-9"
+        }
+      ]
+    },
+    {
+      "id": "multi-zone-test-display",
+      "parentId": "zones",
+      "label": "Multiple zones in test",
+      "kind": "status",
+      "order": 47,
+      "simulationStatus": "implemented",
+      "summary": "The handbook describes more than one zone in test and shows separate zone entries. This does not add multi-zone trainer behaviour.",
+      "access": "Fictional User practice",
+      "aliases": [
+        "multiple zone walk test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "5-9"
+        }
+      ]
+    },
+    {
+      "id": "device-walk-test-result",
+      "parentId": "zone-test-status",
+      "label": "NOT TESTED / TESTED device display",
+      "kind": "status",
+      "order": 48,
+      "simulationStatus": "implemented",
+      "summary": "The per-point result is shown with the device icon and is different from the zone test state.",
+      "access": "Fictional User practice",
+      "aliases": [
+        "walk test device status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "5-8"
+        }
+      ]
+    },
+    {
+      "id": "alarm-test-indicator",
+      "parentId": "alarm-devices",
+      "label": "Alarm Devices test indication",
+      "kind": "status",
+      "order": 49,
+      "simulationStatus": "reference-only",
+      "summary": "The manual distinguishes this test display from the zone walk-test indication: the TEST LED is not a positive indicator for this test. No outputs are exercised in this reference.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "alarm device test indicator"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 25,
+          "printedPage": "5-10"
+        }
+      ]
+    },
+    {
+      "id": "led-test-display",
+      "parentId": "leds",
+      "label": "LED test display sequence",
+      "kind": "status",
+      "order": 50,
+      "simulationStatus": "implemented",
+      "summary": "Compare a paced sample of steady fascia lamps. POWER remains steady and is not included in the test. Physical backlights and zone lamps are not reproduced.",
+      "access": "Fictional User practice",
+      "aliases": [
+        "lamp test power exception",
+        "led flash sequence"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 26,
+          "printedPage": "5-11"
+        }
+      ]
+    },
+    {
+      "id": "lcd-grey-screen",
+      "parentId": "lcd-pattern",
+      "label": "Grey LCD check",
+      "kind": "status",
+      "order": 51,
+      "simulationStatus": "reference-only",
+      "summary": "The first visual stage is shown as a grey field before the alternating pixel display.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "grey lcd",
+        "gray lcd screen"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "5-12"
+        }
+      ]
+    },
+    {
+      "id": "lcd-inverse-pattern",
+      "parentId": "lcd-pattern",
+      "label": "Inverted pixel-pattern check",
+      "kind": "status",
+      "order": 52,
+      "simulationStatus": "implemented",
+      "summary": "The second pattern is the inverse of the first so both pixel states can be inspected. This is visual identification only.",
+      "access": "Fictional User practice",
+      "aliases": [
+        "lcd checkerboard",
+        "inverted checker"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "5-12"
+        }
+      ]
+    },
+    {
+      "id": "historic-newest",
+      "parentId": "historic-log",
+      "label": "Newest historic event selection",
+      "kind": "status",
+      "order": 53,
+      "simulationStatus": "implemented",
+      "summary": "The most recent stored record is highlighted when the combined history list opens.",
+      "access": "Fictional User practice",
+      "aliases": [
+        "latest log entry",
+        "most recent event"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 30,
+          "printedPage": "5-15"
+        }
+      ]
+    },
+    {
+      "id": "historic-counter",
+      "parentId": "historic-log",
+      "label": "Event list count and selected position",
+      "kind": "status",
+      "order": 54,
+      "simulationStatus": "implemented",
+      "summary": "The top line reports the total logged and the current list position. This is different from the installation alarm count.",
+      "access": "Fictional User practice",
+      "aliases": [
+        "event index",
+        "historic log counter",
+        "record number"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 30,
+          "printedPage": "5-15"
+        }
+      ]
+    },
+    {
+      "id": "historic-time",
+      "parentId": "historic-detail",
+      "label": "Historic event date and time",
+      "kind": "status",
+      "order": 55,
+      "simulationStatus": "implemented",
+      "summary": "Recorded changes are date- and time-stamped; the detail screen relates to the selected record.",
+      "access": "Fictional User practice",
+      "aliases": [
+        "historic event timestamp",
+        "event occurrence time"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 30,
+          "printedPage": "5-15"
+        }
+      ]
+    },
+    {
+      "id": "historic-capacity",
+      "parentId": "historic-log",
+      "label": "Historic log coverage",
+      "kind": "status",
+      "order": 56,
+      "simulationStatus": "reference-only",
+      "summary": "A single chronological log covers recorded state and control events, not fire alarms alone. The manual specifies storage for at least 50,000 events.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "log capacity",
+        "combined event history"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 30,
+          "printedPage": "5-15"
+        }
+      ]
+    },
+    {
+      "id": "device-snapshot",
+      "parentId": "device-status",
+      "label": "Device Status snapshot",
+      "kind": "status",
+      "order": 57,
+      "simulationStatus": "implemented",
+      "summary": "Values are a sample taken at the time of interrogation, not a continuous live trend. Minor differences between readings can occur.",
+      "access": "Fictional User practice",
+      "aliases": [
+        "refresh analogue readings",
+        "device value snapshot"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 31,
+          "printedPage": "5-16"
+        }
+      ]
+    },
+    {
+      "id": "clip-pw",
+      "parentId": "clip-status",
+      "label": "CLIP analogue PW fields",
+      "kind": "status",
+      "order": 58,
+      "simulationStatus": "implemented",
+      "summary": "CLIP reports show the device type and snapshot of its analogue pulse-width values.",
+      "access": "Fictional User practice",
+      "aliases": [
+        "pulse width values",
+        "clip analogue readings"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 31,
+          "printedPage": "5-16"
+        }
+      ]
+    },
+    {
+      "id": "opal-identity",
+      "parentId": "opal-status",
+      "label": "OPAL identity fields",
+      "kind": "status",
+      "order": 59,
+      "simulationStatus": "implemented",
+      "summary": "View fictional firmware and serial number in the secondary OPAL panel. The handbook also identifies batch information; this value is not simulated.",
+      "access": "Fictional User practice",
+      "aliases": [
+        "serial number",
+        "batch data",
+        "device version"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 31,
+          "printedPage": "5-16"
+        }
+      ]
+    },
+    {
+      "id": "opal-analogue",
+      "parentId": "opal-status",
+      "label": "OPAL raw and processed values",
+      "kind": "status",
+      "order": 60,
+      "simulationStatus": "implemented",
+      "summary": "Read the fictional OPAL raw and processed values. The source’s drift example is descriptive, not a universal threshold; drift is not simulated.",
+      "access": "Fictional User practice",
+      "aliases": [
+        "raw value",
+        "processed value",
+        "sensor drift"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 31,
+          "printedPage": "5-16"
+        }
+      ]
+    },
+    {
+      "id": "opal-isolator",
+      "parentId": "opal-status",
+      "label": "OPAL isolator state",
+      "kind": "status",
+      "order": 61,
+      "simulationStatus": "implemented",
+      "summary": "The OPAL readout reports the internal isolator state. The reading is not a command to change isolation.",
+      "access": "Fictional User practice",
+      "aliases": [
+        "internal isolator indication"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 31,
+          "printedPage": "5-16"
+        }
+      ]
+    },
+    {
+      "id": "opal-in-clip",
+      "parentId": "device-status",
+      "label": "OPAL device shown in CLIP mode",
+      "kind": "status",
+      "order": 62,
+      "simulationStatus": "reference-only",
+      "summary": "An OPAL device configured in CLIP can show CLIP values first and OPAL-specific information on a secondary screen.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "dual protocol device report",
+        "opal values under clip"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32,
+          "printedPage": "5-17"
+        }
+      ]
+    },
+    {
+      "id": "unconfigured-address",
+      "parentId": "select-address",
+      "label": "No configured device at the address",
+      "kind": "status",
+      "order": 63,
+      "simulationStatus": "implemented",
+      "summary": "The handbook shows a lookup with all PW fields at zero where no configured device is found. This does not diagnose why a device is absent.",
+      "access": "Fictional User practice",
+      "aliases": [
+        "no device found",
+        "empty device address",
+        "000 pw"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32,
+          "printedPage": "5-17"
+        }
+      ]
+    },
+    {
+      "id": "nearby-address-display",
+      "parentId": "select-address",
+      "label": "Adjacent address display",
+      "kind": "status",
+      "order": 64,
+      "simulationStatus": "implemented",
+      "summary": "The manual distinguishes moving between adjacent point addresses from looking up a device on a different loop or of a different type.",
+      "access": "Fictional User practice",
+      "aliases": [
+        "wrong device address",
+        "adjacent point"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32,
+          "printedPage": "5-17"
+        }
+      ]
+    },
+    {
+      "id": "installation-alarm-total",
+      "parentId": "alarm-count",
+      "label": "Alarm total since installation",
+      "kind": "status",
+      "order": 65,
+      "simulationStatus": "implemented",
+      "summary": "Reports how often the panel entered alarm since installation; it is not the total number of events stored in Historic Log.",
+      "access": "Fictional User practice",
+      "aliases": [
+        "alarm occurrence counter",
+        "lifetime alarm count"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 33,
+          "printedPage": "5-18"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Matched exact-manual branches and source-backed examples, with unsupported options clearly marked.",
+    "mappedAreas": [
+      "Test Menu",
+      "LCD test",
+      "Historic Log",
+      "Device Status",
+      "Alarm Count",
+      "Front-panel display and indicators",
+      "Zone test display states and multi-zone recognition",
+      "Historic Log list fields",
+      "OPAL / CLIP report fields and snapshot behaviour",
+      "Silent sample LED sequence"
+    ],
+    "excludedAreas": [
+      "Live access, alarm controls, clock edits and commissioning.",
+      "Real test operations and output controls, live settings changes, access procedures, and separate commissioning documentation."
+    ],
+    "confidence": "Manufacturer manual and offline trainer. No physical-panel verification.",
+    "hardwareVerified": false
+  },
+  "gaps": [
+    {
+      "id": "unsupported-tests",
+      "title": "Remaining reference-only tests",
+      "question": "Can additional visual checks be verified for a safe offline exercise?",
+      "reason": "Other test menu labels are indexed for recognition but no complete behaviour is reproduced.",
+      "neededEvidence": "Exact panel revision, verified key sequence and display example.",
+      "affectedNodeIds": [
+        "buzzer",
+        "auto-high",
+        "alarm-devices"
+      ]
+    }
+  ]
+}

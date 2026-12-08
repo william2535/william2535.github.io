@@ -1,0 +1,95 @@
+const manual='https://www.eaton.com/content/dam/eaton/products/safety-security-emergency-communications/fire/addressable/cf3000-panel/en/eaton-fire-addressable-control-panel-cf3000-manual-25-14682-en.pdf';
+const preAlarms=Object.freeze([Object.freeze({id:'pre-demo',zone:5,point:'Demo east lobby',time:'10:13',detail:'Fictional pre-alarm record'})]);
+const fires=Object.freeze([
+  {id:'fire-demo-east',zone:3,point:'Demo east stair',time:'10:22',detail:'Smoke detector in fire'},
+  {id:'fire-demo-loading',zone:8,point:'Demo loading bay',time:'10:24',detail:'Call point in fire'},
+].map(Object.freeze));
+const faults=Object.freeze([
+  {id:'north',zone:4,point:'Demo north lobby',time:'10:09',detail:'Detector missing'},
+  {id:'store',zone:7,point:'Demo store room',time:'10:14',detail:'Device fault'},
+].map(Object.freeze));
+const log=Object.freeze([
+  {id:'latest',type:'Restore',time:'10:19',zone:2,point:'Demo entrance',detail:'Fault restored'},
+  {id:'store',type:'Fault',...faults[1]},
+  {id:'north',type:'Fault',...faults[0]},
+  {id:'test',type:'Test',time:'10:06',zone:3,point:'Demo workshop',detail:'Historical test record'},
+  {id:'fire',type:'Fire',time:'10:04',zone:2,point:'Demo entrance',detail:'Historical fire record'},
+  {id:'normal',type:'Status',time:'10:00',zone:null,point:'Demo control panel',detail:'System healthy'},
+].map(Object.freeze));
+export const logFilters=Object.freeze([
+  ['all','Show All'],['fire','Show Fires'],['fault','Show Faults'],['test','Show Tests'],
+].map(Object.freeze));
+const init=()=>({scenario:'normal',mode:'public',screen:'status',index:0,filter:'all',newest:true,returnScreen:null,returnIndex:0,logEntry:null});
+function visible(state){
+  if(state.screen==='fires')return state.scenario==='fires'?fires:[];
+  if(state.screen==='pre-alarm')return state.scenario==='pre-alarm'?preAlarms:[];
+  if(state.screen==='faults')return state.scenario==='faults'?faults:[];
+  if(state.screen!=='log')return [];
+  const rows=log.filter(e=>state.filter==='all'||e.type.toLowerCase()===state.filter);
+  return state.newest?rows:rows.reverse();
+}
+function press(state,key){
+  if(['healthy','show-faults','show-pre-alarm','show-fires'].includes(key))return {...init(),mode:state.mode,scenario:({healthy:'normal','show-faults':'faults','show-pre-alarm':'pre-alarm','show-fires':'fires'})[key]};
+  if(state.screen==='log'){
+    if(key==='exit-log')return {...state,screen:state.returnScreen,index:state.returnIndex,returnScreen:null,returnIndex:0,logEntry:null};
+    if(key==='newest'||key==='oldest')return {...state,newest:key==='newest',index:0};
+    if(logFilters.some(([id])=>id===key))return {...state,filter:key,index:0};
+  }else{
+    if(key==='open-log'||(key==='view-log'&&state.mode==='supervisor'&&state.screen==='others')){
+      return {...state,screen:'log',index:0,filter:'all',newest:true,returnScreen:state.screen,returnIndex:state.index,logEntry:key};
+    }
+    if(key==='supervisor-demo')return {...state,screen:'status',mode:state.mode==='supervisor'?'public':'supervisor',index:0};
+    if(key==='others-tab'&&state.mode==='supervisor')return {...state,screen:'others',index:0};
+    if(key==='fires-tab')return {...state,screen:'fires',index:0};
+    if(key==='pre-alarm-tab')return {...state,screen:'pre-alarm',index:0};
+    if(key==='faults-tab')return {...state,screen:'faults',index:0};
+    if(key==='status-tab')return {...state,screen:'status',index:0};
+  }
+  if(!['log','faults','pre-alarm','fires'].includes(state.screen))return state;
+  const rows=visible(state);
+  const index=key==='up'||key==='down'?Math.max(0,Math.min(rows.length-1,state.index+(key==='up'?-1:1))):
+    typeof key==='string'&&key.startsWith('row-')?rows.findIndex(row=>row.id===key.slice(4)):-1;
+  return index<0||index===state.index?state:{...state,index};
+}
+function view(state){
+  const fireCount=state.scenario==='fires'?fires.length:0, active=state.scenario==='faults', preCount=state.scenario==='pre-alarm'?preAlarms.length:0,rows=visible(state),selected=rows[state.index];
+  const title=state.screen==='log'?'View Log':state.screen==='others'?'Others':state.screen==='fires'?'Fires':state.screen==='faults'?'Faults':state.screen==='pre-alarm'?'Pre Alarm':fireCount?'Active fire summary':active?'Active fault summary':preCount?'Active pre-alarm summary':'System Healthy';
+  const lines=state.screen==='status'?(fireCount?['First event: '+fires[0].point,'Last event: '+fires.at(-1).point]:active?['First event: '+faults[0].point,'Last event: '+faults.at(-1).point]:preCount?['First event: '+preAlarms[0].point,'Last event: '+preAlarms[0].point]:['0 active faults']):
+    state.screen==='others'?['Other functions are reference only in this trainer.']:selected?[selected.detail]:
+    [state.screen==='log'?'No sample events in this filter.':state.screen==='fires'?'No active sample fires':state.screen==='pre-alarm'?'No sample pre-alarms':'No sample faults'];
+  return {
+    title,lines,rows,selected,active,preCount,fireCount,fireZones:fireCount?fires.map(row=>row.zone):[],total:active?faults.length:0,
+    logFilters,
+    current:selected?`${selected.time} · ${selected.point} · ${selected.detail}`:'',
+    indicators:[{label:'Power On',active:true,color:'green'},{label:'General Fault',active,color:'amber'},{label:'Fire',active:fireCount>0,color:'red'}],
+    note:'Read-only offline exercise. Events, counts and device names are fictional. The practice role is not a real login.',
+  };
+}
+export const trainer=Object.freeze({
+  id:'eaton-cf3000',title:'Eaton Cooper CF3000',category:'Fire',menuMapId:'eaton-cf3000',packId:'eaton-cooper-fire',fascia:'eaton-cf3000-touch',
+  scope:'UK CF3000 touchscreen practice. Compare active fires, faults and pre-alarms with historical events, and use the simulated Supervisor menu to reach the read-only log.',
+  image:'eaton-cf3000.webp',
+  source:Object.freeze({title:'Eaton CF3000 Installation and Operation Manual · 25-14682-C',url:manual}),
+  controls:Object.freeze([
+    {id:'show-fires',label:'Load two sample fires',demo:true},
+    {id:'show-faults',label:'Show two sample faults',demo:true},
+    {id:'show-pre-alarm',label:'Load a sample pre-alarm',demo:true},
+    {id:'healthy',label:'Show healthy sample',demo:true},
+    {id:'open-log',label:'Open sample View Log',demo:true},
+    {id:'supervisor-demo',label:'Supervisor practice'},{id:'others-tab',label:'Others'},
+    {id:'view-log',label:'View Log'},{id:'exit-log',label:'Exit'},
+    {id:'status-tab',label:'Status'},{id:'fires-tab',label:'Fires'},{id:'faults-tab',label:'Faults'},{id:'pre-alarm-tab',label:'Pre Alarm'},
+    {id:'up',label:'Up'},{id:'down',label:'Down'},
+    {id:'newest',label:'Newest'},{id:'oldest',label:'Oldest'},
+    ...logFilters.map(([id,label])=>({id,label})),
+  ].map(Object.freeze)),
+  workflows:Object.freeze([
+    {mapNode:'active-fires',label:'Read current fires, not the history',description:'Load two fictional fires, touch Fires and use the touchscreen arrows to compare zones. Show Fires in View Log is a separate historical filter.',pdfPage:68},
+    {mapNode:'pre-alarm',label:'Read a pre-alarm without changing the history',description:'Load a fictional pre-alarm and open its touchscreen counter. The detail is separate from historical events. Return to Status when done.',pdfPage:68},
+    {mapNode:'status',label:'Read the status counters',description:'Compare the healthy sample with two faults. Touch Faults to browse them without altering the scenario.',pdfPage:68},
+    {label:'Find first and last conditions',description:'The status shows the first and last fictional faults. Touch Faults, then use the arrows or select a row.',pdfPage:68},
+    {mapNode:'view-log',label:'Open View Log from the touchscreen',description:'Choose Supervisor practice → Others → View Log. Exit returns to Others. The separate sample-log shortcut opens the same records.',pdfPage:78},
+    {mapNode:'filters',label:'Compare historical event types',description:'Choose Show Fires, Show Faults or Show Tests, then Newest or Oldest. Selecting a historical event does not change the active panel status.',pdfPage:78},
+  ].map(Object.freeze)),
+  initialState:init,press,view,
+});

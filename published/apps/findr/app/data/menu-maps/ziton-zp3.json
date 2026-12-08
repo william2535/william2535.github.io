@@ -1,0 +1,1601 @@
+{
+  "profileId": "ziton-zp3",
+  "title": "Ziton ZP3 · main panel",
+  "baseline": "Ziton ZP3 Fire Panel User Guide · 503-1160ZE-U-12, Rev 12.0",
+  "scope": "Ziton ZP3 main panel, operating software 3.12, matched to Rev 12.0. Not the ZP3-RDUB1 repeater and no later-firmware claim. Local fictional reports, clock, archive picker and Help; no real controls.",
+  "panelModels": [
+    "Ziton ZP3 v3.12 main panel"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Ziton ZP3 Fire Panel User Guide · 503-1160ZE-U-12, Rev 12.0",
+      "publisher": "Ziton",
+      "edition": "Ziton ZP3 Fire Panel User Guide · 503-1160ZE-U-12, Rev 12.0",
+      "url": "https://rfsystems.co.za/wp-content/uploads/2024/07/ZP3-V3.12-User-Guide.pdf",
+      "totalPdfPages": 43,
+      "pageNumbering": "Printed user-guide page numbers are eight less than the PDF viewer page numbers for these references."
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Numbers are local choices shown on the simulated display. The source page numbers are not keypad commands.",
+    "examples": [],
+    "caveats": [
+      "Existing simulator choices use local list numbers, not access codes. No new numbers, access procedures or real operating controls are mapped."
+    ]
+  },
+  "navigation": [
+    {
+      "keys": "Number keys",
+      "action": "Select the numbered simulated menu item."
+    },
+    {
+      "keys": "Escape",
+      "action": "Return to the preceding simulated numbered menu."
+    },
+    {
+      "keys": "More ▲ / More ▼",
+      "action": "Identify additional current entries outside the visible window in the archived LCD.",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": "12"
+        }
+      ]
+    },
+    {
+      "keys": "View Points",
+      "action": "Distinguish individual current-device details from the aggregate zone report.",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "20"
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "main",
+      "parentId": null,
+      "label": "Main Menu",
+      "kind": "menu",
+      "order": 1,
+      "simulationStatus": "implemented",
+      "summary": "Open the simulated main-panel menu.",
+      "access": "Fictional Operator practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 36,
+          "printedPage": "28"
+        }
+      ]
+    },
+    {
+      "id": "operator",
+      "parentId": "main",
+      "label": "Operator",
+      "kind": "menu",
+      "order": 2,
+      "simulationStatus": "implemented",
+      "summary": "Numbered menu for operator reports and checks.",
+      "access": "Fictional Operator practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 36,
+          "printedPage": "28"
+        }
+      ],
+      "code": "1"
+    },
+    {
+      "id": "time-date",
+      "parentId": "operator",
+      "label": "Time and date",
+      "kind": "setting",
+      "order": 3,
+      "simulationStatus": "implemented",
+      "summary": "Adjust the fictional clock with the documented date/time entry sequence. The trainer commits both valid fields together after the second Enter, or discards an unfinished draft on Escape/Home.",
+      "access": "Fictional Operator practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 37,
+          "printedPage": "29"
+        }
+      ]
+    },
+    {
+      "id": "reports",
+      "parentId": "operator",
+      "label": "Reports to display",
+      "kind": "menu",
+      "order": 4,
+      "simulationStatus": "implemented",
+      "summary": "Inspect the four documented display reports.",
+      "access": "Fictional Operator practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ],
+      "code": "2"
+    },
+    {
+      "id": "point-status",
+      "parentId": "reports",
+      "label": "Point status",
+      "kind": "status",
+      "order": 5,
+      "simulationStatus": "implemented",
+      "summary": "Read example device type, sensitivity, assigned zone and state.",
+      "access": "Fictional Operator practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ],
+      "code": "1"
+    },
+    {
+      "id": "version",
+      "parentId": "reports",
+      "label": "Software version",
+      "kind": "status",
+      "order": 6,
+      "simulationStatus": "implemented",
+      "summary": "Read documented panel software 3.12 and view the separate peripheral report.",
+      "access": "Fictional Operator practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ],
+      "code": "2"
+    },
+    {
+      "id": "peripheral",
+      "parentId": "version",
+      "label": "Peripheral software",
+      "kind": "status",
+      "order": 7,
+      "simulationStatus": "implemented",
+      "summary": "The F1 report shows a fictional peripheral placeholder; no version is asserted.",
+      "access": "Fictional Operator practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "archives",
+      "parentId": "reports",
+      "label": "Archives",
+      "kind": "status",
+      "order": 8,
+      "simulationStatus": "implemented",
+      "summary": "Browse fictional records for one preselected example date. The source distinguishes archived events from current alarms.",
+      "access": "Fictional Operator practice",
+      "aliases": [
+        "event history",
+        "view event log"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ],
+      "code": "3"
+    },
+    {
+      "id": "archive-date",
+      "parentId": "archives",
+      "label": "Select by date",
+      "kind": "selection",
+      "order": 9,
+      "simulationStatus": "implemented",
+      "summary": "FINDR’s F1 demo picker demonstrates the archived date-selection concept using synthetic dates. The real panel’s date-entry form and shortcut are not asserted.",
+      "access": "Fictional Operator practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "system",
+      "parentId": "reports",
+      "label": "System status",
+      "kind": "menu",
+      "order": 10,
+      "simulationStatus": "implemented",
+      "summary": "Read an output, point, disabled point or ECU report.",
+      "access": "Fictional Operator practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ],
+      "code": "4"
+    },
+    {
+      "id": "outputs",
+      "parentId": "system",
+      "label": "Outputs",
+      "kind": "status",
+      "order": 11,
+      "simulationStatus": "implemented",
+      "summary": "Browse the fictional status list. This report does not operate anything.",
+      "access": "Fictional Operator practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ],
+      "code": "1"
+    },
+    {
+      "id": "points",
+      "parentId": "system",
+      "label": "Points",
+      "kind": "status",
+      "order": 12,
+      "simulationStatus": "implemented",
+      "summary": "Browse the fictional status list. This report does not operate anything.",
+      "access": "Fictional Operator practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ],
+      "code": "2"
+    },
+    {
+      "id": "disabled",
+      "parentId": "system",
+      "label": "Points disabled",
+      "kind": "status",
+      "order": 13,
+      "simulationStatus": "implemented",
+      "summary": "Browse the fictional status list. This report does not operate anything.",
+      "access": "Fictional Operator practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ],
+      "code": "3"
+    },
+    {
+      "id": "ecu",
+      "parentId": "system",
+      "label": "ECUs",
+      "kind": "status",
+      "order": 14,
+      "simulationStatus": "implemented",
+      "summary": "Browse the fictional status list. This report does not operate anything.",
+      "access": "Fictional Operator practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ],
+      "code": "4"
+    },
+    {
+      "id": "printer",
+      "parentId": "operator",
+      "label": "Reports to printer",
+      "kind": "reference",
+      "order": 15,
+      "simulationStatus": "reference-only",
+      "summary": "Documented reporting branch; no printing is simulated.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "printer-archives",
+      "parentId": "printer",
+      "label": "Archives",
+      "kind": "reference",
+      "order": 16,
+      "simulationStatus": "reference-only",
+      "summary": "Documented printer archive report for prior events; printer output is not available in the trainer.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "printer-point",
+      "parentId": "printer",
+      "label": "Point status",
+      "kind": "reference",
+      "order": 17,
+      "simulationStatus": "reference-only",
+      "summary": "Documented status report for an individual Z-loop point; printer output is not available in the trainer.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "printer-stop",
+      "parentId": "printer",
+      "label": "Stop printer",
+      "kind": "reference",
+      "order": 18,
+      "simulationStatus": "reference-only",
+      "summary": "Documentation only; no printer exists in the trainer.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "lamp-test",
+      "parentId": "operator",
+      "label": "Lamp test",
+      "kind": "status",
+      "order": 19,
+      "simulationStatus": "implemented",
+      "summary": "Brief fictional illumination of the displayed fascia indicators; actual timing is not asserted.",
+      "access": "Fictional Operator practice",
+      "aliases": [
+        "indicator test",
+        "led test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ],
+      "code": "4"
+    },
+    {
+      "id": "keypad-test",
+      "parentId": "operator",
+      "label": "Keypad test",
+      "kind": "status",
+      "order": 20,
+      "simulationStatus": "implemented",
+      "summary": "Read the key label and repeat the same key to finish the fictional check.",
+      "access": "Fictional Operator practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ],
+      "code": "5"
+    },
+    {
+      "id": "fault-zones",
+      "parentId": null,
+      "label": "Faults by zone",
+      "kind": "status",
+      "order": 21,
+      "simulationStatus": "implemented",
+      "summary": "Compare first and latest fictional fault zones. The live-layout description is separately identified as a manual reference.",
+      "access": "Fictional Operator practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 26,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "fault-points",
+      "parentId": "fault-zones",
+      "label": "View points",
+      "kind": "status",
+      "order": 22,
+      "simulationStatus": "implemented",
+      "summary": "Read individual example fault points and their zones. The separate point-format reference defines the original display’s fields.",
+      "access": "Fictional Operator practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "maintenance",
+      "parentId": "main",
+      "label": "Maintenance",
+      "kind": "reference",
+      "order": 23,
+      "simulationStatus": "reference-only",
+      "summary": "Documented menu header; no live maintenance controls are simulated.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 36,
+          "printedPage": "28"
+        }
+      ]
+    },
+    {
+      "id": "setup",
+      "parentId": "main",
+      "label": "Setup menu",
+      "kind": "reference",
+      "order": 24,
+      "simulationStatus": "reference-only",
+      "summary": "Documented menu header only; no settings are reproduced.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 36,
+          "printedPage": "28"
+        }
+      ]
+    },
+    {
+      "id": "fascia-reference",
+      "parentId": null,
+      "label": "Main panel fascia",
+      "kind": "reference",
+      "order": 25,
+      "simulationStatus": "reference-only",
+      "summary": "Recognise the LCD, More indicators, View Points button, general alarm row, status indicators and separate zonal lights on the main panel.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "main panel picture explained",
+        "display layout"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 16,
+          "printedPage": "8"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "9"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "common-indicators",
+      "parentId": "fascia-reference",
+      "label": "Common alarm indicators",
+      "kind": "status",
+      "order": 26,
+      "simulationStatus": "reference-only",
+      "summary": "Fire, Fault, Disabled and Other have separate indicators directly above their category buttons.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "common lights",
+        "four alarm categories"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "9"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "alarm-priority",
+      "parentId": "common-indicators",
+      "label": "Current alarm priority",
+      "kind": "status",
+      "order": 27,
+      "simulationStatus": "reference-only",
+      "summary": "When categories coexist, Fire has highest display priority, followed by Fault, Disabled and Other. A lower-priority view returns to the higher-priority active category after a timeout.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "why does the display switch back",
+        "priority order"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "fire-category",
+      "parentId": "common-indicators",
+      "label": "Fire",
+      "kind": "status",
+      "order": 28,
+      "simulationStatus": "reference-only",
+      "summary": "The common Fire indication accompanies fire events. The LCD initially shows active fire events by zone.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "fire category view"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "10"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "11"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "fault-category",
+      "parentId": "common-indicators",
+      "label": "Fault",
+      "kind": "status",
+      "order": 29,
+      "simulationStatus": "reference-only",
+      "summary": "The common Fault indication accompanies the active fault category. The current fault display is not the historical archive.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "fault category view"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "10"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "11"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "disabled-category",
+      "parentId": "common-indicators",
+      "label": "Disabled",
+      "kind": "status",
+      "order": 30,
+      "simulationStatus": "reference-only",
+      "summary": "Indicates an existing disabled condition and shows its details on the LCD. This is recognition of a reported state, not a disable or restore control.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "disabled category display"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "10"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "11"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 25,
+          "printedPage": "17"
+        }
+      ]
+    },
+    {
+      "id": "other-category",
+      "parentId": "common-indicators",
+      "label": "Other",
+      "kind": "status",
+      "order": 31,
+      "simulationStatus": "reference-only",
+      "summary": "Collects active events outside the first three categories, such as prealarm. The information can be grouped by zone or category.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "other events display",
+        "other alarm category"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "10"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "11"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 25,
+          "printedPage": "17"
+        }
+      ]
+    },
+    {
+      "id": "zonal-fire-indicators",
+      "parentId": "fascia-reference",
+      "label": "Zonal fire indicators",
+      "kind": "status",
+      "order": 32,
+      "simulationStatus": "reference-only",
+      "summary": "The separate zonal lights help identify affected configured local zones. The LCD provides the location text.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "local zone lights",
+        "red zone LED"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "11"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": "12"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "lcd-more-indicators",
+      "parentId": "fascia-reference",
+      "label": "More alarms indicators",
+      "kind": "status",
+      "order": 33,
+      "simulationStatus": "reference-only",
+      "summary": "When additional events do not fit the current LCD window, the corresponding More indicator identifies that additional entries can be viewed.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "more arrows",
+        "extra alarms"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": "12"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 26,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "on-screen-help",
+      "parentId": "fascia-reference",
+      "label": "Help display",
+      "kind": "status",
+      "order": 34,
+      "simulationStatus": "implemented",
+      "summary": "Open original FINDR guidance on reading zone and point reports. Arrows browse; Escape restores your earlier fictional report. Not a reproduction of the panel’s exact help text.",
+      "access": "Fictional Operator practice",
+      "aliases": [
+        "panel instructions screen"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 21,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "status-indicator-columns",
+      "parentId": "fascia-reference",
+      "label": "Status indicator columns",
+      "kind": "status",
+      "order": 35,
+      "simulationStatus": "reference-only",
+      "summary": "The status area classifies indications by system, zone, point, sounders, remote alarm and control outputs.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "status lights table"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22,
+          "printedPage": "14"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "power-on-status",
+      "parentId": "status-indicator-columns",
+      "label": "Power On",
+      "kind": "status",
+      "order": 36,
+      "simulationStatus": "reference-only",
+      "summary": "Shows that the panel has power. The indicator alone does not establish whether the source is mains or standby power.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "mains or battery indication"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "active-status",
+      "parentId": "status-indicator-columns",
+      "label": "Active",
+      "kind": "status",
+      "order": 37,
+      "simulationStatus": "reference-only",
+      "summary": "Describes activation of a sounder, remote alarm or extinguishing system as a status indication.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "output active light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "fault-status",
+      "parentId": "status-indicator-columns",
+      "label": "Fault status",
+      "kind": "status",
+      "order": 38,
+      "simulationStatus": "reference-only",
+      "summary": "Distinguishes the indicated device or output fault from a major panel system fault.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "system fault indicator",
+        "output fault light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "disabled-status",
+      "parentId": "status-indicator-columns",
+      "label": "Disabled status",
+      "kind": "status",
+      "order": 39,
+      "simulationStatus": "reference-only",
+      "summary": "Reports that a device or output is already disabled; nothing is changed by this map entry.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "device disabled light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "delayed-status",
+      "parentId": "status-indicator-columns",
+      "label": "Delayed",
+      "kind": "status",
+      "order": 40,
+      "simulationStatus": "reference-only",
+      "summary": "An indicated operation is delayed, rather than proof that the output has already operated.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "delayed output light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "15"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 30,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "prealarm-status",
+      "parentId": "status-indicator-columns",
+      "label": "Prealarm",
+      "kind": "status",
+      "order": 41,
+      "simulationStatus": "reference-only",
+      "summary": "Reports a zone or sensor prealarm. This is distinct from a confirmed fire alarm.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "pre alarm light",
+        "pre-alarm indicator"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "15"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 25,
+          "printedPage": "17"
+        }
+      ]
+    },
+    {
+      "id": "testing-status",
+      "parentId": "status-indicator-columns",
+      "label": "Test status",
+      "kind": "status",
+      "order": 42,
+      "simulationStatus": "reference-only",
+      "summary": "The status light can indicate a test condition or commissioning-key status. No test method is shown.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "panel test light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "current-zone-format",
+      "parentId": null,
+      "label": "Zone screen format",
+      "kind": "status",
+      "order": 43,
+      "simulationStatus": "reference-only",
+      "summary": "The normal active-alarm view groups entries by zone. Its default content shows first and latest entries after temporary scrolling ends.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "alarm by zone LCD layout",
+        "zone display fields"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 26,
+          "printedPage": "18"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "19"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "zone-header",
+      "parentId": "current-zone-format",
+      "label": "Zone header and event total",
+      "kind": "status",
+      "order": 44,
+      "simulationStatus": "reference-only",
+      "summary": "The first line identifies the event category, Zone view and the current number of affected zone entries.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "zone heading",
+        "affected zone total"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "zone-first-row",
+      "parentId": "current-zone-format",
+      "label": "First alarm row",
+      "kind": "status",
+      "order": 45,
+      "simulationStatus": "reference-only",
+      "summary": "The second LCD line normally shows the first received event with its number, zone description and time if configured.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "first zone event row"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "zone-latest-row",
+      "parentId": "current-zone-format",
+      "label": "Latest alarm row",
+      "kind": "status",
+      "order": 46,
+      "simulationStatus": "reference-only",
+      "summary": "The third LCD line normally shows the latest received event; a time can be shown if configured.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "last zone event row",
+        "latest zone"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "19"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "zone-category-footer",
+      "parentId": "current-zone-format",
+      "label": "Zone category footer",
+      "kind": "status",
+      "order": 47,
+      "simulationStatus": "reference-only",
+      "summary": "The bottom line repeats the viewed category above the corresponding common indicator and alarm-view button.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "alarm category bottom row"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "current-point-format",
+      "parentId": null,
+      "label": "Point screen format",
+      "kind": "status",
+      "order": 48,
+      "simulationStatus": "reference-only",
+      "summary": "An active event can be read by individual device rather than by zone. This screen is separate from the Operator Point status report.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "active device event layout",
+        "view points LCD fields"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 21,
+          "printedPage": "13"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "19"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "20"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": "21"
+        }
+      ]
+    },
+    {
+      "id": "point-header",
+      "parentId": "current-point-format",
+      "label": "Point header: category, address and device type",
+      "kind": "status",
+      "order": 49,
+      "simulationStatus": "reference-only",
+      "summary": "The first line identifies the alarm category, Point view, device address and device type.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "current point address field"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "point-location",
+      "parentId": "current-point-format",
+      "label": "Point location message",
+      "kind": "status",
+      "order": 50,
+      "simulationStatus": "reference-only",
+      "summary": "The second line contains the programmed device location message.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "location line",
+        "active device message"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "point-zone-time",
+      "parentId": "current-point-format",
+      "label": "Point zone and time",
+      "kind": "status",
+      "order": 51,
+      "simulationStatus": "reference-only",
+      "summary": "The third line gives the zone number and description, and the time when configured.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "point zone detail"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": "21"
+        }
+      ]
+    },
+    {
+      "id": "point-total-footer",
+      "parentId": "current-point-format",
+      "label": "Point count and category footer",
+      "kind": "status",
+      "order": 52,
+      "simulationStatus": "reference-only",
+      "summary": "The fourth line confirms the category and shows the count of individual points in the event state.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "point event count",
+        "number of points in alarm"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": "21"
+        }
+      ]
+    },
+    {
+      "id": "report-point-fields",
+      "parentId": "point-status",
+      "label": "Point status report fields",
+      "kind": "status",
+      "order": 53,
+      "simulationStatus": "reference-only",
+      "summary": "The source identifies device type, sensitivity, zone and condition as distinct fields. This is an inspection report, not a sensitivity setting.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "detector report sensitivity",
+        "point condition report"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "report-panel-version",
+      "parentId": "version",
+      "label": "Panel software number and version",
+      "kind": "status",
+      "order": 54,
+      "simulationStatus": "reference-only",
+      "summary": "The report shows the panel software identifier and its version. It differs from the F1 board report.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "main panel firmware readout"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "report-peripheral-scope",
+      "parentId": "peripheral",
+      "label": "Peripheral board version readout",
+      "kind": "status",
+      "order": 55,
+      "simulationStatus": "reference-only",
+      "summary": "The source identifies the peripheral report as a separate F1 view. It does not establish the versions installed in any particular panel.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "board software version",
+        "F1 software version"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "report-archive-capacity",
+      "parentId": "archives",
+      "label": "LCD archive and timestamps",
+      "kind": "status",
+      "order": 56,
+      "simulationStatus": "reference-only",
+      "summary": "The guide specifies a display archive of the last 1,000 events, each with a date and time. That is the guide’s stated capacity, not how many records the fictional trainer contains.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "archived event timestamp",
+        "1000 events"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "report-archive-browse",
+      "parentId": "archives",
+      "label": "Archive event position",
+      "kind": "status",
+      "order": 57,
+      "simulationStatus": "reference-only",
+      "summary": "Previous and next archived messages can be viewed separately using the display scroll navigation. Current events are shown elsewhere.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "browse history messages",
+        "previous archive event"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "report-lcd-output-fields",
+      "parentId": "outputs",
+      "label": "Output status scope",
+      "kind": "status",
+      "order": 58,
+      "simulationStatus": "reference-only",
+      "summary": "The LCD System status report can display output information without operating an output.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "status of outputs"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "report-lcd-point-fields",
+      "parentId": "points",
+      "label": "Point status list scope",
+      "kind": "status",
+      "order": 59,
+      "simulationStatus": "reference-only",
+      "summary": "The LCD System status report can include points; the individual Point status route supplies its own diagnostic report.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "system point list"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "report-lcd-disabled-fields",
+      "parentId": "disabled",
+      "label": "Disabled-point report scope",
+      "kind": "status",
+      "order": 60,
+      "simulationStatus": "reference-only",
+      "summary": "The report can narrow the display to points already disabled. It does not allow changes to their protection state.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "read disabled devices"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "report-lcd-ecu-fields",
+      "parentId": "ecu",
+      "label": "ECU status report scope",
+      "kind": "status",
+      "order": 61,
+      "simulationStatus": "reference-only",
+      "summary": "The source describes a status report filtered to Extinguishing Control Units; it does not operate them.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "extinguishing control unit status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "printer-archive-scope",
+      "parentId": "printer-archives",
+      "label": "Printer archive scope",
+      "kind": "reference",
+      "order": 62,
+      "simulationStatus": "reference-only",
+      "summary": "The archived guide describes date selection and event types that depend on printer configuration. It lists a printer archive scope separately from the LCD report; no printing is reproduced.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "archive printer report fields"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "printer-fascia",
+      "parentId": "fascia-reference",
+      "label": "Optional fascia printer",
+      "kind": "reference",
+      "order": 63,
+      "simulationStatus": "reference-only",
+      "summary": "The front-panel drawing shows an optional printer; its presence should not be assumed on every unit.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "fitted printer"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "9"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "lamp-check-scope",
+      "parentId": "lamp-test",
+      "label": "Fascia and LCD visual check",
+      "kind": "reference",
+      "order": 64,
+      "simulationStatus": "reference-only",
+      "summary": "The manufacturer describes a short visual check of the display and fascia lights. The map does not operate real indicators.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "check display and fascia"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "keypad-feedback",
+      "parentId": "keypad-test",
+      "label": "Keypad feedback display",
+      "kind": "status",
+      "order": 65,
+      "simulationStatus": "reference-only",
+      "summary": "The archived check echoes the key label on the LCD. The reference does not provide a real-control workflow.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "key pressed feedback"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "idle-display",
+      "parentId": null,
+      "label": "Normal date and time display",
+      "kind": "status",
+      "order": 66,
+      "simulationStatus": "reference-only",
+      "summary": "The guide’s normal example shows the time and date on the LCD and the green Power On indicator. A lit common Disabled indicator must be interpreted separately.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "idle home display",
+        "normal clock screen"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 41,
+          "printedPage": "33"
+        }
+      ]
+    },
+    {
+      "id": "menu-home-reference",
+      "parentId": "main",
+      "label": "Normal or event display after menu exit",
+      "kind": "status",
+      "order": 67,
+      "simulationStatus": "reference-only",
+      "summary": "The archived Home key returns to the normal system display or to an event display if one is present. It does not clear the event.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "home navigation",
+        "what does home show"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 36,
+          "printedPage": "28"
+        }
+      ]
+    },
+    {
+      "id": "menu-timeout-reference",
+      "parentId": "main",
+      "label": "Menu inactivity timeout",
+      "kind": "reference",
+      "order": 68,
+      "simulationStatus": "reference-only",
+      "summary": "The archived menu-selection and active-function screens have different inactivity behavior. This is a recognition note, not a setting or a claim that the trainer reproduces the timers.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "menu screen timeout"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 36,
+          "printedPage": "28"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 37,
+          "printedPage": "29"
+        }
+      ]
+    },
+    {
+      "id": "logbook-reference",
+      "parentId": null,
+      "label": "Panel logbook records",
+      "kind": "reference",
+      "order": 69,
+      "simulationStatus": "reference-only",
+      "summary": "The guide distinguishes the installation’s maintained logbook (alarms, tests, defects and repairs) from the electronic LCD Archives. This is record recognition, not a maintenance procedure.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "site logbook",
+        "record keeping"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 41,
+          "printedPage": "33"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Documented fictional operator menus, adapted demo clock and date filter, and recognisable real-screen fields. All training inputs stay local to the current session.",
+    "mappedAreas": [
+      "Fascia layout and common indications",
+      "Current alarm priority and report format",
+      "Zone and point screen field-by-field recognition",
+      "Operator display and printer report categories",
+      "Archive evidence",
+      "Main panel menu boundaries",
+      "Session-only date/time draft and save",
+      "Adapted archive date selection",
+      "Original demo Help pages"
+    ],
+    "excludedAreas": [
+      "Live equipment, access codes, resetting or silencing, bypass/disable procedures, maintenance or engineering changes, and real printing."
+    ],
+    "confidence": "Matched manufacturer user guide 503-1160ZE-U-12, Rev 12.0 (software 3.12). No matching engineering revision is pinned in this map; no physical testing.",
+    "hardwareVerified": false
+  },
+  "gaps": [
+    {
+      "id": "date-entry-evidence",
+      "title": "Archive date selection",
+      "question": "What is the exact date entry screen for this firmware?",
+      "reason": "The guide describes date selection but does not show the physical entry form; FINDR’s F1 demo picker is explicitly an adaptation.",
+      "neededEvidence": "Exact version screen capture or documented entry form.",
+      "affectedNodeIds": [
+        "archive-date"
+      ]
+    },
+    {
+      "id": "engineering-revision",
+      "title": "Maintenance and setup scope",
+      "question": "What exact documented readouts match the unit’s engineering menu revision?",
+      "reason": "The pinned operator guide confirms these headers but is not a verified engineering reference for the screenshot firmware.",
+      "neededEvidence": "Exact matching authorised engineering manual or read-only bench screenshots.",
+      "affectedNodeIds": [
+        "maintenance",
+        "setup"
+      ]
+    }
+  ]
+}
