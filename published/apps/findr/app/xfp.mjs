@@ -10,9 +10,10 @@ const printSummary="32-zone only. Print the fictional event log using the option
 const printReference={"sourceId":"xfp-user-publisher","pdfPage":16,"section":"Event log functions"};
 const uid=()=>globalThis.crypto?.randomUUID?.()||String(Date.now());
 // Only the standalone trainer uses this FINDR shortcut, never the course engine.
+const canChangeXfpDemoDevice=s=>s.mode==='home'&&!s.activeTest&&!s.monitorRestore&&!s.walkZones?.length;
 export function changeXfpDemoDevice(model,state,add){
  const f=model.fixture.newDevice;
- if(!f||f.loop>model.loopCount||state.mode!=='home'||state.activeTest||state.monitorRestore)return state;
+ if(!f||f.loop>model.loopCount||!canChangeXfpDemoDevice(state))return state;
  const saved=state.devices.some(d=>d.id===f.id),wired=state.connected.some(d=>d.id===f.id);
  if(add?saved&&wired:!saved&&!wired)return state;
  const s=clone(state);
@@ -109,9 +110,10 @@ export function createXfpController({app,db,toast=()=>{},showManuals=()=>{},show
   const l=lesson(),current=step(),label=guided?model.nodesById[guided].label:l?.title;return `<section class="xfp-card xfp-coach" data-xfp-step="${run?.index||0}" data-hint-key="${esc(h?.key||'')}"><h2>${esc(label)}</h2><p>${run?.done?'✓ Task completed':guided&&h?.done?'You reached the documented option. Changes require your own physical keys.':esc(current?.title||'Follow the physical keys to the selected menu.')}</p>${run?`<p>Step ${Math.min(run.index+1,l.steps.length)} of ${l.steps.length}</p>`:''}${h&&!run?.done?`<p role="status">${esc(h.blocked||h.text||'Use the highlighted physical key.')}${h.key?' · '+esc(h.key.replaceAll('_',' ')):''}</p>${h.input?inputButton(h.input,current?.expectedInput?current.title:h.text||h.blocked):''}`:''}<div class="xfp-actions">${button('hints',hints?'Hide hints':'SHOW HINTS')}${button('sound',feedback.isEnabled()?'Hint sound on':'Hint sound off')}${button('stop','End guided task')}${run?button('restart','Restart fictional task'):''}</div><div class="xfp-refs">${refs(current?.sourceRefs||model.nodesById[guided]?.sourceRefs||[])}</div></section>`;
  }
  function demoDevicesMarkup(){
-  if(state.mode!=='home'||state.activeTest||state.monitorRestore||run&&!run.done||guided)return '';
+  const inGuide=Boolean(guided||run&&!run.done),ready=loaded&&canChangeXfpDemoDevice(state)&&!inGuide;
+  const reason=inGuide?'End the guided task before changing the demo inventory.':state.activeTest||state.monitorRestore||state.walkZones?.length?'Finish the simulated test before changing the demo inventory.':state.mode!=='home'?'Return to the panel home screen to change the demo inventory.':!loaded?'Restore saved practice before changing the demo inventory.':'';
   const f=model.fixture.newDevice,saved=state.devices.some(d=>d.id===f.id),wired=state.connected.some(d=>d.id===f.id);
-  return `<section class="xfp-card" aria-label="Demo devices"><h2>Demo devices</h2><p>Loop ${f.loop}, address ${f.address} · Optical detector · ${saved&&wired?'Fitted':saved||wired?'Partially fitted':'Not fitted'}</p><div class="xfp-actions">${inputButton({type:'demo-device-add'},'Add demo device',saved&&wired)}${inputButton({type:'demo-device-remove'},'Remove demo device',!saved&&!wired)}</div><small>FINDR practice only. This does not change the panel's own menus.</small></section>`;
+  return `<section class="xfp-card" aria-label="Demo devices"><h2>Demo devices</h2><p>Loop ${f.loop}, address ${f.address} · Optical detector · ${saved&&wired?'Fitted':saved||wired?'Partially fitted':'Not fitted'}</p><div class="xfp-actions">${inputButton({type:'demo-device-add'},'Add demo device',!ready||saved&&wired)}${inputButton({type:'demo-device-remove'},'Remove demo device',!ready||!saved&&!wired)}${inGuide?button('stop','End guided task'):''}</div>${reason?`<p>${esc(reason)}</p>`:''}<small>FINDR practice only. This does not change the panel's own menus.</small></section>`;
  }
  function printerMarkup(){
   if(variant!=='32')return '';
