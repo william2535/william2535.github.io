@@ -1,4 +1,4 @@
-name: Stage FINDR browser build
+name: Stage the three live browser builds
 on:
   push:
     branches: [main]
@@ -31,6 +31,67 @@ jobs:
           mkdir -p ../site/.well-known
           printf '%s\n' '{"findr":"0.46.29","delivery":"browser-build-only"}' > ../site/.well-known/public-builds.json
           printf '%s\n' '<!doctype html><html lang="en"><meta charset="utf-8"><title>Fire &amp; Security Apps</title><main><h1>Fire &amp; Security Apps</h1><p><a href="/FIRE-SECURITY-APP-PORTAL/">Open the App Hub</a></p></main></html>' > ../site/index.html
+      - name: Check out the live Jobs release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: william2535/Jobs
+          ref: 8e3f9fd6e23d34d4019aac4254818ccef20095c9
+          path: jobs-release
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Package Jobs using its production build
+        working-directory: jobs-release
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build
+          npm run release:verify
+          test -s dist/sw.js
+          cp -a dist ../site/Jobs
+          cp -a dist ../site/jobs-delivery-preview
+      - name: Check out the published Zone Sketch revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: william2535/FIRE-ZONE-PLAN-APP
+          ref: 9031388cf2ab3d649228d5ab483183942bd874dd
+          path: zone-release
+          persist-credentials: false
+      - name: Copy only Zone Sketch browser assets already served by Pages
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, subprocess, urllib.parse, urllib.request, concurrent.futures
+          root = pathlib.Path('zone-release')
+          dest = pathlib.Path('site/FIRE-ZONE-PLAN-APP')
+          dirs = ('assets/', 'vendor/')
+          suffixes = {'.jpg','.jpeg','.png','.webp','.svg','.gif','.ico','.json','.js','.mjs','.wasm','.woff','.woff2','.ttf','.txt','.css','.avif'}
+          roots = {'index.html','manifest.webmanifest','service-worker.js','sw.js','Zone-Sketch-by-Will.html'}
+          paths = subprocess.check_output(['git','-C',str(root),'ls-files'], text=True).splitlines()
+          selected = [p for p in paths if p in roots or p.startswith(dirs) and pathlib.Path(p).suffix.lower() in suffixes]
+          def copy(p):
+              file = root/p
+              assert file.is_file() and not file.is_symlink(), p
+              url = 'https://william2535.github.io/FIRE-ZONE-PLAN-APP/'+urllib.parse.quote(p)
+              req = urllib.request.Request(url, method='HEAD')
+              with urllib.request.urlopen(req, timeout=30) as res:
+                  assert res.status == 200 and res.url == url, p
+              out = dest/p
+              out.parent.mkdir(parents=True, exist_ok=True)
+              out.write_bytes(file.read_bytes())
+          with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
+              list(pool.map(copy, selected))
+          assert (dest/'index.html').exists() and (dest/'assets/startup/main-logo.png').exists()
+          PY
+          cp -a site/FIRE-ZONE-PLAN-APP site/zone-delivery-preview
+      - name: Add a build-only delivery manifest
+        run: |
+          printf '%s\n' '{"findr":"0.46.29","jobs":"8e3f9fd","zoneSketch":"9031388","delivery":"browser-build-only"}' > site/.well-known/public-builds.json
+          if find site -type l -o -name '*.map' -o -name '.git' -o -name '.env' -o -name '*.keystore' -o -name '*.apk' -o -name '*.aab' | grep -q .; then
+            echo "Unexpected development file or symlink in browser package"
+            exit 1
+          fi
       - name: Upload only the browser builds
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:
