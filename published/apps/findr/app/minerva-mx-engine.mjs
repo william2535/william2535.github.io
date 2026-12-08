@@ -11,16 +11,26 @@ export function minervaAccessRank(value){if(Number.isInteger(value))return Math.
 export function minervaAccessLabel(rank){return rank===9?'Customer Manager 2':rank===8?'Customer Manager 1':rank?'Customer Operator '+rank:'Key OFF';}
 function access(node){return minervaAccessRank(node?.accessLevel??node?.minAccess??node?.minLevel??1);}
 function behavior(n){const b=n?.behavior||n?.action||'reference';return b==='event-log'?'event-view':b==='filter'?'event-filter':b==='season'?'summer':b==='print-log'?'event-print':b==='isolate-all'?'isolate-global-'+n.group:b==='text'?'text-'+n.textType:b==='loop-details'||b==='loop-scan'?'loop-counters-'+b:b;}
-export function buildMinervaModel(data,{variant='mx'}={}){
+export function buildMinervaModel(data,{variant='mx',standaloneDemo=false}={}){
  const menus=Object.fromEntries(Object.entries(data.menus||{}).map(([id,n])=>[id,{...clone(n),id,kind:'menu',title:n.title||n.label||id,entries:list(n.entries)}]));
  const raw=data.screens||{};const screens=Object.fromEntries((Array.isArray(raw)?raw.map(n=>[n.id,n]):Object.entries(raw)).map(([id,n])=>[id,{...clone(n),id,kind:'screen',title:n.title||n.label||id}]));
  const models=list(data.models);const selected=models.find(m=>m.id===variant||m.id==='minerva-'+variant)||{id:variant,title:variant==='mx2'?'Tyco Minerva MX2':'Tyco Minerva MX'};
  const rootId=data.rootId||data.rootMenu||(['main','root','main-menu'].find(id=>menus[id]))||Object.keys(menus)[0];
  if(!menus[rootId])throw Error('The Minerva menu reference is unavailable.');
  const nodes={...menus,...screens};for(const menu of Object.values(menus))for(const entry of menu.entries)if(!nodes[entry.target])throw Error('Minerva reference target is missing: '+entry.target);
- return {...clone(data),variant:selected.id.replace(/^minerva-/,''),selected,rootId,menus,screens,nodes};
+ return {...clone(data),standaloneDemo,variant:selected.id.replace(/^minerva-/,''),selected,rootId,menus,screens,nodes};
 }
 const fixtureDevices=[{id:'A001',loop:'A',address:1,zone:1,type:'801PH',text:'Training reception detector',input:'Normal',output:'Off',kind:'detector'},{id:'A002',loop:'A',address:2,zone:1,type:'CP820',text:'Training entrance callpoint',input:'Normal',output:'Off',kind:'callpoint'},{id:'A003',loop:'A',address:3,zone:2,type:'801PH',text:'Training corridor detector',input:'Normal',output:'Off',kind:'detector'},{id:'B001',loop:'B',address:1,zone:2,type:'801H',text:'Training workshop detector',input:'Normal',output:'Off',kind:'detector'}];
+const demoPoint=Object.freeze({id:'A004',loop:'A',address:4,zone:2,type:'801PH',text:'Demo spare optical detector',input:'Normal',output:'Off',kind:'detector'});
+export const canChangeMinervaDemo=s=>s.mode==='home'&&!s.walk&&!s.testActive&&!s.fire&&!s.sounders&&!s.pendingTexts.length;
+export function changeMinervaDemoDevice(model,input,add){
+ if(!model.standaloneDemo||!canChangeMinervaDemo(input))return input;
+ const present=input.devices.some(d=>d.id===demoPoint.id);if(present===add)return input;
+ const s=clone(input);
+ if(add)s.devices.push(clone(demoPoint));
+ else {s.devices=s.devices.filter(d=>d.id!==demoPoint.id);delete s.isolations[demoPoint.id];delete s.texts.point[demoPoint.id];}
+ return result(s,add?'Added demo detector A004.':'Removed demo detector A004.');
+}
 function record(s,message,category='Information'){s.events.unshift({id:++s.eventSequence,message,category,time:'Training clock '+s.clock.hour.toString().padStart(2,'0')+':'+s.clock.minute.toString().padStart(2,'0')});s.events=s.events.slice(0,150);}
 function result(s,message='',ok=true){s.notice=message;s.lastAction={ok,message};return s;}
 export function createMinervaState(model,{scenarioId='normal'}={}){
@@ -33,6 +43,7 @@ export function restoreMinervaState(model,saved){
  s.accessRank=s.enabled?finite(saved.accessRank,1,9,1):0;s.variant=model.variant;
  for(const key of ['alarmCount','initialisationCount','eventSequence','eventIndex'])s[key]=Math.floor(finite(saved[key],0,100000,0));
  if(saved.clock)for(const [key,max]of Object.entries({year:2099,month:12,day:31,hour:23,minute:59,second:59}))s.clock[key]=Math.floor(finite(saved.clock[key],key==='year'?2000:['month','day'].includes(key)?1:0,max,s.clock[key]));
+ if(model.standaloneDemo&&list(saved.devices).some(d=>d?.id===demoPoint.id))s.devices.push(clone(demoPoint));
  for(const device of s.devices){const old=list(saved.devices).find(d=>d.id===device.id);if(old&&['Normal','Fault','Active','PreAlarm'].includes(old.input))device.input=old.input;}
  for(const [id,v]of Object.entries(saved.isolations||{}))if(s.devices.some(d=>d.id===id)&&v&&typeof v==='object')s.isolations[id]={input:v.input===true,output:v.output===true};
  for(const [key,v]of Object.entries(saved.zoneIsolations||{}))if(/^\d{1,3}:[a-z-]+$/.test(key)&&typeof v==='boolean')s.zoneIsolations[key]=v;
