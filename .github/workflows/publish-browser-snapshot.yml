@@ -1,6 +1,11 @@
 name: Publish saved browser snapshot
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-browser-snapshot.yml'
+      - '.github/public-browser-snapshot.txt'
 permissions:
   contents: read
 concurrency:
@@ -19,6 +24,10 @@ jobs:
           set -euo pipefail
           for app in Findr Jobs FIRE-ZONE-PLAN-APP; do
             test -s "published/$app/index.html"
+          done
+
+          for app in findr jobs zone-sketch; do
+            test -s "published/apps/$app/index.html"
           done
           test -s published/.well-known/public-builds.json
           if find published -type l -o -name '*.map' -o -name '.git' -o -name '.env' -o -name '*.keystore' -o -name '*.apk' -o -name '*.aab' | grep -q .; then
