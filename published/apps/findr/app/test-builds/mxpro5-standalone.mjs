@@ -140,6 +140,15 @@ function movePointer(grid, state, key) {
 function press(previous, key) {
   const state = previous.feedback ? {...previous,feedback:''} : previous;
   const {screen} = state;
+  // These controls belong to the fictional training bench, not the actual panel fascia.
+  if(key==='demo-add-spare'||key==='demo-remove-spare'){
+    if(!['home','main','level1','commission1','loopMenu','loopList'].includes(screen))return state;
+    const adding=key==='demo-add-spare';
+    const same=state.wireSpare===adding&&state.storedSpare===adding;
+    return {...state,wireSpare:adding,storedSpare:adding,feedback:adding
+      ?same?'Demo detector 015 is already in the Loop 1 inventory.':'Added demo detector 015 to Loop 1 and its demo inventory.'
+      :same?'Demo detector 015 is not in the Loop 1 inventory.':'Removed demo detector 015 from Loop 1 and its demo inventory.'};
+  }
   const role=roles.find(r=>key==='practice-role:'+r.id);
   if(role)return role.id===state.role?state:selectMenu({...state,role:role.id,entry:'',draftDigits:'',zoneDraft:''},root({role:role.id}));
   if(screen==='displayTest'){
@@ -440,7 +449,7 @@ function view(state) {
     const matrix=menus[screen];
     const lines = matrix.map((row,r) => row.map((label,c) =>
       label ? cursor(r === state.row && c === state.column,label) : '').join('   ').trim());
-    return output(screen==='loopMenu'?'Loop '+(state.loop+1):viewNames[screen],lines,screen==='loopMenu'&&state.loop===0?'The spare is '+(state.wireSpare?'fitted':'not fitted')+'. Use the fictional spare button, then AUTO LEARN. VIEW/EDIT verifies the inventory.':screen==='main'?'Use the arrows and ✓. VIEW and TEST → ZONES are interactive. Other branches are reference only.'
+    return output(screen==='loopMenu'?'Loop '+(state.loop+1):viewNames[screen],lines,screen==='loopMenu'&&state.loop===0?'The spare is '+(state.wireSpare?'fitted':'not fitted')+'. Use the fictional spare button, then AUTO LEARN. VIEW/EDIT verifies the inventory.':screen==='main'?'Use Add / Remove demo device below for Loop 1. For the panel-style workflow, select Engineer practice and use AUTO LEARN.'
       :'Use the arrow pad to move the highlight and ✓ to select. ESC returns.',{matrix,selected:[state.row,state.column],referenceOnly:Boolean(commissioningReferences[screen]?.has(matrix[state.row][state.column]))});
   }
   if (screen==='browseZones' || screen==='browsePoint' || screen==='browseDetail') {
@@ -490,9 +499,9 @@ function view(state) {
 
 export const trainer = {
   id:'mxpro5',menuMapId:'advanced-mxpro5', title:'Advanced MxPro 5 · MX-5404', category:'Fire', packId:'advanced-fire',
-  scope:'UK MX-5404 fascia, access Levels 1–3, read-only reports, and fictional zone tests and loop records. No live equipment or controls.',
+  scope:'UK MX-5404 fascia, Levels 1–3, and fictional zone tests and loop records. Use Add / Remove demo device to change the Loop 1 spare without opening a menu. No real equipment is connected.',
   fascia:'mxpro5',
-  roles,controlAvailable:(s,key)=>key==='demo-display-idle'?s.screen==='displayTest':key==='sample-detector'?(s.screen==='testZones'&&s.onTest.includes(s.testRow)):key==='demo-loop-spare'?s.role==='al3'&&s.screen==='loopMenu'&&s.loop===0:true,
+  roles,controlAvailable:(s,key)=>['demo-add-spare','demo-remove-spare'].includes(key)?['home','main','level1','commission1','loopMenu','loopList'].includes(s.screen):key==='demo-display-idle'?s.screen==='displayTest':key==='sample-detector'?(s.screen==='testZones'&&s.onTest.includes(s.testRow)):key==='demo-loop-spare'?s.role==='al3'&&s.screen==='loopMenu'&&s.loop===0:true,
   image:'advanced-mxpro5.webp',
   source:{
     title:'Advanced Electronics MxPro 5 user manual 680-166, Rev 04',
@@ -507,6 +516,8 @@ export const trainer = {
   controls:[
     {id:'menu',label:'MENU'}, {id:'up',label:'↑'}, {id:'down',label:'↓'},
     {id:'left',label:'←'}, {id:'right',label:'→'}, {id:'enter',label:'✓'}, {id:'esc',label:'ESC'},
+    {id:'demo-add-spare',label:'Add demo device',demo:true},
+    {id:'demo-remove-spare',label:'Remove demo device',demo:true},
     {id:'demo-display-idle',label:'Simulate one minute idle',demo:true},
     {id:'demo-loop-spare',label:'Fit / remove the fictional spare',demo:true},
     {id:'sample-detector',label:'Trigger selected demo detector',demo:true},
