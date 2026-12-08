@@ -60,37 +60,34 @@ jobs:
           ref: 9031388cf2ab3d649228d5ab483183942bd874dd
           path: zone-release
           persist-credentials: false
-      - name: Copy only Zone Sketch browser assets already served by Pages
+      - name: Copy the production Zone Sketch entry and its explicit runtime assets
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import pathlib, subprocess, urllib.parse, urllib.request, urllib.error, concurrent.futures
+          import pathlib, shutil
           root = pathlib.Path('zone-release')
           dest = pathlib.Path('site/FIRE-ZONE-PLAN-APP')
-          dirs = ('assets/', 'vendor/')
-          suffixes = {'.jpg','.jpeg','.png','.webp','.svg','.gif','.ico','.json','.js','.mjs','.wasm','.woff','.woff2','.ttf','.txt','.css','.avif'}
-          roots = {'index.html','manifest.webmanifest','service-worker.js','sw.js','Zone-Sketch-by-Will.html'}
-          paths = subprocess.check_output(['git','-C',str(root),'ls-files'], text=True).splitlines()
-          selected = [p for p in paths if p in roots or p.startswith(dirs) and pathlib.Path(p).suffix.lower() in suffixes]
-          def copy(p):
-              file = root/p
-              assert file.is_file() and not file.is_symlink(), p
-              url = 'https://william2535.github.io/FIRE-ZONE-PLAN-APP/'+urllib.parse.quote(p)
-              req = urllib.request.Request(url, method='HEAD')
-              try:
-                  with urllib.request.urlopen(req, timeout=30) as res:
-                      assert res.status == 200 and res.url == url, p
-              except urllib.error.HTTPError as exc:
-                  if exc.code == 404 and p not in {'index.html','manifest.webmanifest','assets/startup/main-logo.png','vendor/pdf.min.js','vendor/pdf.worker.min.js','assets/camera-packs/manufacturer-optics-v1.json','assets/detector-packs/intruder-coverage-v1.json'}:
-                      print(f'Skipped asset not served on the existing site: {p}')
-                      return
-                  raise RuntimeError(f'Existing Pages asset check failed for {p}') from exc
-              out = dest/p
-              out.parent.mkdir(parents=True, exist_ok=True)
-              out.write_bytes(file.read_bytes())
-          with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
-              list(pool.map(copy, selected))
-          assert (dest/'index.html').exists() and (dest/'assets/startup/main-logo.png').exists()
+          public_runtime = [
+              'index.html', 'manifest.webmanifest',
+              'assets/on-site-zone-planner-icon.webp',
+              'assets/zone-sketch-complete-house-v2.png',
+              'assets/brand/field-circuit-pattern.svg',
+              'assets/startup/main-logo.png',
+              'assets/startup/four-systems.jpg',
+              'assets/home-system-fire.webp',
+              'assets/home-system-intruder.webp',
+              'assets/home-system-cctv.webp',
+              'assets/home-system-access-control.webp',
+              'assets/camera-packs/manufacturer-optics-v1.json',
+              'assets/detector-packs/intruder-coverage-v1.json',
+              'vendor/pdf.min.js', 'vendor/pdf.worker.min.js',
+          ]
+          for rel in public_runtime:
+              source = root / rel
+              assert source.is_file() and not source.is_symlink(), rel
+              output = dest / rel
+              output.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(source, output)
           PY
           cp -a site/FIRE-ZONE-PLAN-APP site/zone-delivery-preview
       - name: Add a build-only delivery manifest
