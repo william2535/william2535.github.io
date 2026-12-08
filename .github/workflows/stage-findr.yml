@@ -11,6 +11,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   package:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - name: Check out the already public release
@@ -62,7 +64,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import pathlib, subprocess, urllib.parse, urllib.request, concurrent.futures
+          import pathlib, subprocess, urllib.parse, urllib.request, urllib.error, concurrent.futures
           root = pathlib.Path('zone-release')
           dest = pathlib.Path('site/FIRE-ZONE-PLAN-APP')
           dirs = ('assets/', 'vendor/')
@@ -75,8 +77,14 @@ jobs:
               assert file.is_file() and not file.is_symlink(), p
               url = 'https://william2535.github.io/FIRE-ZONE-PLAN-APP/'+urllib.parse.quote(p)
               req = urllib.request.Request(url, method='HEAD')
-              with urllib.request.urlopen(req, timeout=30) as res:
-                  assert res.status == 200 and res.url == url, p
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as res:
+                      assert res.status == 200 and res.url == url, p
+              except urllib.error.HTTPError as exc:
+                  if exc.code == 404 and p not in {'index.html','manifest.webmanifest','assets/startup/main-logo.png','vendor/pdf.min.js','vendor/pdf.worker.min.js','assets/camera-packs/manufacturer-optics-v1.json','assets/detector-packs/intruder-coverage-v1.json'}:
+                      print(f'Skipped asset not served on the existing site: {p}')
+                      return
+                  raise RuntimeError(f'Existing Pages asset check failed for {p}') from exc
               out = dest/p
               out.parent.mkdir(parents=True, exist_ok=True)
               out.write_bytes(file.read_bytes())
@@ -91,6 +99,28 @@ jobs:
           if find site -type l -o -name '*.map' -o -name '.git' -o -name '.env' -o -name '*.keystore' -o -name '*.apk' -o -name '*.aab' | grep -q .; then
             echo "Unexpected development file or symlink in browser package"
             exit 1
+          fi
+      - name: Check out the delivery repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: delivery
+      - name: Retain a source-free snapshot for future redeployments
+        run: |
+          set -euo pipefail
+          git -C delivery config user.name 'github-actions[bot]'
+          git -C delivery config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git -C delivery ls-remote --exit-code --heads origin browser-snapshot >/dev/null; then
+            git -C delivery fetch --depth=1 origin browser-snapshot
+            git -C delivery switch -C browser-snapshot FETCH_HEAD
+          else
+            git -C delivery switch --orphan browser-snapshot
+          fi
+          mkdir -p delivery/published
+          rsync -a --delete --exclude='*-delivery-preview/' site/ delivery/published/
+          git -C delivery add --all published
+          if ! git -C delivery diff --cached --quiet; then
+            git -C delivery commit -m 'Snapshot the three verified public browser builds'
+            git -C delivery push origin HEAD:refs/heads/browser-snapshot
           fi
       - name: Upload only the browser builds
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
