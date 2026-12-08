@@ -1,4 +1,4 @@
-name: Stage the three live browser builds
+name: Publish permanent free app addresses
 on:
   push:
     branches: [main]
@@ -27,9 +27,9 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/build-github-pages.py --output ../site/Findr --site-url https://william2535.github.io/Findr/ --source-revision 38e35eb2d49f88a9e5dcd16e8478e8dc656c5894
-          python3 scripts/build-github-pages.py --output ../site/findr-delivery-preview --site-url https://william2535.github.io/findr-delivery-preview/ --source-revision 38e35eb2d49f88a9e5dcd16e8478e8dc656c5894
+          python3 scripts/build-github-pages.py --output ../site/apps/findr --site-url https://william2535.github.io/apps/findr/ --source-revision 38e35eb2d49f88a9e5dcd16e8478e8dc656c5894
           test -s ../site/Findr/app/index.html
-          test -s ../site/findr-delivery-preview/app/index.html
+          test -s ../site/apps/findr/app/index.html
           mkdir -p ../site/.well-known
           printf '%s\n' '{"findr":"0.46.29","delivery":"browser-build-only"}' > ../site/.well-known/public-builds.json
           printf '%s\n' '<!doctype html><html lang="en"><meta charset="utf-8"><title>Fire &amp; Security Apps</title><main><h1>Fire &amp; Security Apps</h1><p><a href="/FIRE-SECURITY-APP-PORTAL/">Open the App Hub</a></p></main></html>' > ../site/index.html
@@ -52,7 +52,8 @@ jobs:
           npm run release:verify
           test -s dist/sw.js
           cp -a dist ../site/Jobs
-          cp -a dist ../site/jobs-delivery-preview
+          mkdir -p ../site/apps
+          cp -a dist ../site/apps/jobs
       - name: Check out the published Zone Sketch revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -89,7 +90,7 @@ jobs:
               output.parent.mkdir(parents=True, exist_ok=True)
               shutil.copyfile(source, output)
           PY
-          cp -a site/FIRE-ZONE-PLAN-APP site/zone-delivery-preview
+          cp -a site/FIRE-ZONE-PLAN-APP site/apps/zone-sketch
       - name: Add a build-only delivery manifest
         run: |
           printf '%s\n' '{"findr":"0.46.29","jobs":"8e3f9fd","zoneSketch":"9031388","delivery":"browser-build-only"}' > site/.well-known/public-builds.json
