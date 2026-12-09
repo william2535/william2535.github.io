@@ -7,5 +7,13 @@ export const allManuals=()=>tx(['manuals'],'readonly',(s,v)=>{s('manuals').getAl
 export const getFile=id=>tx(['files'],'readonly',(s,v)=>{s('files').get(id).onsuccess=e=>v(e.target.result)});
 export const setting=key=>tx(['settings'],'readonly',(s,v)=>{s('settings').get(key).onsuccess=e=>v(e.target.result)});
 export const setSetting=(key,value)=>tx(['settings'],'readwrite',s=>s('settings').put(value,key));
+// Comparison and replacement share a single IndexedDB write transaction, including across tabs.
+export const compareAndSetSetting=(key,expected,value)=>tx(['settings'],'readwrite',(s,done)=>{
+ const store=s('settings');store.get(key).onsuccess=e=>{
+   const unchanged=JSON.stringify(e.target.result??null)===JSON.stringify(expected??null);
+   if(unchanged)store.put(value,key);
+   done(unchanged);
+ };
+});
 export const saveManual=(record,blob)=>tx(['manuals','files'],'readwrite',s=>{s('manuals').put(record);s('files').put(blob,record.id)});
 export const removeManual=id=>tx(['manuals','files'],'readwrite',s=>{s('manuals').delete(id);s('files').delete(id)});
