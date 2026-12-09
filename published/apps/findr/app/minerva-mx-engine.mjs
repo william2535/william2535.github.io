@@ -1,3 +1,4 @@
+import {applyMinervaBench,fitMinervaBench,readMinervaBench} from './minerva-bench-inventory.mjs';
 // Tyco 17A-05-O Issue 5 / firmware 5.0 training only. No panel transport exists.
 const clone=value=>structuredClone(value);
 const list=value=>Array.isArray(value)?value:[];
@@ -31,6 +32,63 @@ export function changeMinervaDemoDevice(model,input,add){
  else {s.devices=s.devices.filter(d=>d.id!==demoPoint.id);delete s.isolations[demoPoint.id];delete s.texts.point[demoPoint.id];}
  return result(s,add?'Added demo detector A004.':'Removed demo detector A004.');
 }
+const newBenchDetector=point=>({id:point.id,loop:point.loop,address:point.address,zone:2,type:'801PH',text:'FINDR demo optical detector',input:point.fitted?'Normal':'Fault',output:'Off',kind:'detector'});
+const getBench=s=>readMinervaBench(s.demoRows,fixtureDevices,s.devices.some(d=>d.id===demoPoint.id));
+function syncBench(s,rows){
+ const previous=getBench(s),previousIds=new Set(previous.map(d=>d.id)),ids=new Set(rows.filter(r=>r.allocated).map(d=>d.id));
+ s.devices=s.devices.filter(d=>!previousIds.has(d.id)||ids.has(d.id));
+ for(const old of previous)if(!ids.has(old.id)){delete s.isolations[old.id];delete s.texts.point[old.id];}
+ for(const point of rows)if(point.allocated){
+  const device=s.devices.find(d=>d.id===point.id);
+  if(!device){
+   const added=newBenchDetector(point);s.devices.push(added);
+   if(typeof s.texts.point[added.id]!=='string')s.texts.point[added.id]=added.text;
+  }else if(!point.fitted)device.input='Fault';
+ }
+ s.demoRows=rows;
+ return s;
+}
+export function minervaBenchView(model,s){
+ if(!model.standaloneDemo||model.practiceSite)return {rows:[],canFit:{A:false,B:false},canApply:false};
+ const rows=getBench(s);
+ return {rows:rows.map(p=>({...p,label:s.devices.find(d=>d.id===p.id)?.text||'FINDR demo optical detector'})),
+  canFit:Object.fromEntries(['A','B'].map(loop=>[loop,JSON.stringify(fitMinervaBench(rows,fixtureDevices,loop))!==JSON.stringify(rows)])),
+  canApply:rows.some(p=>!p.allocated||!p.fitted)};
+}
+export function changeMinervaBench(model,input,action,value){
+ if(!model.standaloneDemo||model.practiceSite||!canChangeMinervaDemo(input))return input;
+ let rows=getBench(input),s=clone(input),notice='';
+ if(action==='fit'){
+  const updated=fitMinervaBench(rows,fixtureDevices,value);
+  if(JSON.stringify(rows)===JSON.stringify(updated))return input;
+  const refit=rows.find(p=>p.loop===value&&!p.fitted);
+  if(refit?.allocated)s=setMinervaInput(model,s,refit.id,'Normal');
+  rows=updated;notice='Demo detector fitted to Loop '+value+'.';
+ }else if(action==='apply'){
+  if(!rows.some(p=>!p.allocated||!p.fitted))return input;
+  rows=applyMinervaBench(rows,fixtureDevices);notice='FINDR bench configuration applied.';
+ }else if(action==='unfit'){
+  const point=rows.find(p=>p.id===value&&p.fitted);if(!point)return input;
+  if(point.allocated)s=setMinervaInput(model,s,value,'Fault');
+  rows=readMinervaBench(rows.map(p=>p===point?{...p,fitted:false}:p),fixtureDevices);
+  notice='Demo detector '+value+' unfitted.';
+ }else return input;
+ syncBench(s,rows);
+ if(!s.fire&&!s.devices.some(d=>d.input==='Fault'))s.buzzer=false;
+ return result(s,notice);
+}
+export function carryMinervaBench(model,fresh,previous){
+ if(!model.standaloneDemo||model.practiceSite)return fresh;
+ const rows=getBench(previous);
+ syncBench(fresh,rows);
+ for(const d of fresh.devices){
+  const point=rows.find(p=>p.id===d.id&&p.allocated);
+  if(!point)continue;
+  const label=previous.texts.point[d.id];
+  if(typeof label==='string'){d.text=label;fresh.texts.point[d.id]=label;}
+ }
+ return fresh;
+}
 function record(s,message,category='Information'){s.events.unshift({id:++s.eventSequence,message,category,time:'Training clock '+s.clock.hour.toString().padStart(2,'0')+':'+s.clock.minute.toString().padStart(2,'0')});s.events=s.events.slice(0,150);}
 function result(s,message='',ok=true){s.notice=message;s.lastAction={ok,message};return s;}
 export function createMinervaState(model,{scenarioId='normal'}={}){
@@ -43,8 +101,13 @@ export function restoreMinervaState(model,saved){
  s.accessRank=s.enabled?finite(saved.accessRank,1,9,1):0;s.variant=model.variant;
  for(const key of ['alarmCount','initialisationCount','eventSequence','eventIndex'])s[key]=Math.floor(finite(saved[key],0,100000,0));
  if(saved.clock)for(const [key,max]of Object.entries({year:2099,month:12,day:31,hour:23,minute:59,second:59}))s.clock[key]=Math.floor(finite(saved.clock[key],key==='year'?2000:['month','day'].includes(key)?1:0,max,s.clock[key]));
- if(model.standaloneDemo&&list(saved.devices).some(d=>d?.id===demoPoint.id))s.devices.push(clone(demoPoint));
+ if(model.standaloneDemo&&!model.practiceSite){
+  const rows=readMinervaBench(saved.demoRows,fixtureDevices,list(saved.devices).some(d=>d?.id===demoPoint.id));
+  syncBench(s,rows);
+ }
+
  for(const device of s.devices){const old=list(saved.devices).find(d=>d.id===device.id);if(old&&['Normal','Fault','Active','PreAlarm'].includes(old.input))device.input=old.input;}
+ for(const point of s.demoRows||[])if(point.allocated&&!point.fitted){const d=s.devices.find(d=>d.id===point.id);if(d)d.input='Fault';}
  for(const [id,v]of Object.entries(saved.isolations||{}))if(s.devices.some(d=>d.id===id)&&v&&typeof v==='object')s.isolations[id]={input:v.input===true,output:v.output===true};
  for(const [key,v]of Object.entries(saved.zoneIsolations||{}))if(/^\d{1,3}:[a-z-]+$/.test(key)&&typeof v==='boolean')s.zoneIsolations[key]=v;
  for(const [key,v]of Object.entries(saved.globalIsolations||{}))if(['extinguish','fault-signalling','alarm-signalling','sounders'].includes(key)&&typeof v==='boolean')s.globalIsolations[key]=v;

@@ -1,6 +1,6 @@
 import {helpBar} from './onsite.mjs';
 import {createHintFeedback} from './emulator-feedback.mjs';
-import {MINERVA_STORE_KEY,MINERVA_TRAINING_LOGIN,canChangeMinervaDemo,changeMinervaDemoDevice,buildMinervaModel,createMinervaState,restoreMinervaState,pressMinervaKey,setMinervaInput,setMinervaText,minervaView,minervaHint,minervaPath,minervaMenuEntries} from './minerva-mx-engine.mjs';
+import {MINERVA_STORE_KEY,MINERVA_TRAINING_LOGIN,canChangeMinervaDemo,changeMinervaBench,carryMinervaBench,minervaBenchView,buildMinervaModel,createMinervaState,restoreMinervaState,pressMinervaKey,setMinervaInput,setMinervaText,minervaView,minervaHint,minervaPath,minervaMenuEntries} from './minerva-mx-engine.mjs?findr_release=0.46.87';
 import {minervaGallery,galleryStorageKey,makeMinervaGallery,gallerySeed,galleryTransitions,recordGalleryInput} from './minerva-practice-site.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(action,label,attrs='',style='secondary')=>`<button type="button" class="${style}" data-minerva-action="${action}" ${attrs}>${label}</button>`;
@@ -12,13 +12,32 @@ export function minervaPanelFace(model,state,{variant=state.variant,large=false,
  return `<div class="minerva-face-viewport ${large?'minerva-large':''}"><div class="minerva-cabinet minerva-${variant}" aria-label="Tyco Minerva ${variant.toUpperCase()} simulated front panel"><div class="minerva-module"><div class="minerva-upper"><div class="minerva-display-stack"><div class="minerva-lcd" aria-label="Panel LCD"><div class="minerva-lcd-status"><strong>${variant==='mx2'?'MX2':'MX'} PANEL</strong><span>${esc(model.practiceSite?.siteLabel||'FINDR training site')}</span><span>${v.fire?'FIRE':v.fault?'FAULT':'General'}</span><small>${esc(v.access)}</small></div><div class="minerva-lcd-main">${v.lines.map(line=>`<span>${esc(line)||'&nbsp;'}</span>`).join('')}</div><div class="minerva-soft-labels">${v.softkeys.map(label=>`<span>${esc(label)}</span>`).join('')}</div></div><div class="minerva-softkeys">${[1,2,3,4,5].map(i=>key('F'+i)).join('')}</div></div><div class="minerva-keyboard"><div class="minerva-arrows">${key('UP','▲')}${key('DOWN','▼')}</div><div class="minerva-numbers">${digits.map(d=>key(String(d),`<b>${d}</b>${letters[d]?`<small>${letters[d]}</small>`:''}`,d===0?'style="grid-column:2"':'')).join('')}</div></div></div><div class="minerva-lower"><div class="minerva-indications">${groups.map(([title,body])=>`<section><b>${title}</b>${body}</section>`).join('')}</div><div class="minerva-fire-controls">${variant==='mx'?key('ENABLE',`<span class="minerva-keyhole ${state.enabled?'turned':''}"></span><small>0 / I</small>`):''}${controls.flatMap(([id,label])=>id==='EVACUATE'?[variant==='mx2'?key('FUNCTION','Function'):'<span class="minerva-spare-key" aria-label="Unassigned control position"></span>',key(id,esc(label))]:[key(id,esc(label))]).join('')}</div></div>${variant==='mx2'?`<div class="minerva-zone-board"><b>ZONE DISPLAY</b><div>${Array.from({length:80},(_,i)=>`<span><i class="minerva-led minerva-led-red ${state.testActive||v.fire&&i===0?'on':''}"></i>${i+1}</span>`).join('')}</div></div><div class="minerva-mx2-enable">${key('ENABLE',`<span class="minerva-keyhole ${state.enabled?'turned':''}"></span><small>0 / I</small>`)}</div>`:''}</div></div></div>`;
  }
 export function createMinervaController({app,db,toast,showManuals,showFamilyManuals,openSource}){
- let data,model,state,loading,loaded=false,visible=false,token=0,section='panel',variant='mx',guided=null,lessonId=null,hints=true,large=false,mapQuery='',saveChain=Promise.resolve(),saveError='',saving=0,completed={},scenario='normal';
+ let data,model,state,loading,loaded=false,visible=false,token=0,section='panel',variant='mx',guided=null,lessonId=null,hints=true,large=false,mapQuery='',saveChain=Promise.resolve(),saveError='',saving=0,completed={},scenario='normal',savedBaseline,saveConflict=false;
  let galleryBench=null,galleryJournal=null,galleryBusy=false;
  const feedback=createHintFeedback({enabled:true}),active=()=>visible&&location.hash.startsWith('#minerva'),currentLesson=()=>data?.lessons.find(l=>l.id===lessonId);
  function sourceRefs(refs=[]){return `<div class="minerva-refs">${refs.map(ref=>{const source=data.sources.find(s=>s.id===ref.sourceId);return source?button('source',`${esc(source.publication||source.id)} · PDF p${ref.pdfPage}`,`data-source="${esc(source.id)}" data-page="${ref.pdfPage}"`):'';}).join('')}</div>`;}
- async function load(){if(loaded)return;if(loading)return loading;loading=(async()=>{const response=await fetch('./data/minerva-mx.json');if(!response.ok)throw Error('The Minerva reference pack is missing. Finish the offline update and retry.');data=await response.json();const [stored,sound]=await Promise.all([db.setting(MINERVA_STORE_KEY),db.setting('keypad-hint-sound-v1')]);feedback.setEnabled(sound!==false);variant=['mx','mx2'].includes(stored?.variant)?stored.variant:'mx';model=buildMinervaModel(data,{variant,standaloneDemo:true});state=stored?.state?restoreMinervaState(model,stored.state):createMinervaState(model);guided=model.nodes[stored?.guided]?stored.guided:null;lessonId=data.lessons.some(l=>l.id===stored?.lessonId)?stored.lessonId:null;hints=stored?.hints!==false;large=stored?.large===true;completed=stored?.completed&&typeof stored.completed==='object'?stored.completed:{};loaded=true;})();try{await loading;}finally{loading=null;}}
- function saveStatus(){const el=app.querySelector('[data-minerva-save]');if(el)el.textContent=galleryBench?'Fictional Gallery practice site':saveError?'Not saved — retry':saving?'Saving practice…':'Practice saved on this device';const retry=app.querySelector('[data-minerva-action="retry-save"]');if(retry)retry.hidden=!saveError;}
- function save(){if(!loaded||galleryBench)return saveChain;const snapshot=structuredClone({schemaVersion:1,state,variant,guided,lessonId,hints,large,completed});saving++;saveStatus();saveChain=saveChain.catch(()=>{}).then(()=>db.setSetting(MINERVA_STORE_KEY,snapshot)).then(()=>{saveError='';}).catch(error=>{saveError=error.message||'Storage unavailable';toast?.('Minerva practice is still open but could not be saved. Use Retry save.');}).finally(()=>{saving--;saveStatus();});return saveChain;}
+ async function load(){if(loaded)return;if(loading)return loading;loading=(async()=>{const response=await fetch('./data/minerva-mx.json');if(!response.ok)throw Error('The Minerva reference pack is missing. Finish the offline update and retry.');data=await response.json();const [stored,sound]=await Promise.all([db.setting(MINERVA_STORE_KEY),db.setting('keypad-hint-sound-v1')]);feedback.setEnabled(sound!==false);savedBaseline=stored;variant=['mx','mx2'].includes(stored?.variant)?stored.variant:'mx';model=buildMinervaModel(data,{variant,standaloneDemo:true});state=stored?.state?restoreMinervaState(model,stored.state):createMinervaState(model);guided=model.nodes[stored?.guided]?stored.guided:null;lessonId=data.lessons.some(l=>l.id===stored?.lessonId)?stored.lessonId:null;hints=stored?.hints!==false;large=stored?.large===true;completed=stored?.completed&&typeof stored.completed==='object'?stored.completed:{};loaded=true;})();try{await loading;}finally{loading=null;}}
+ function saveStatus(){
+  const el=app.querySelector('[data-minerva-save]');if(el)el.textContent=galleryBench?'Fictional Gallery practice site':saveConflict?'A newer practice save exists':saveError?'Not saved — retry':saving?'Saving practice…':'Practice saved on this device';
+ }
+ function save(){
+  if(!loaded||galleryBench||saveConflict)return saveChain;
+  const snapshot=structuredClone({schemaVersion:1,state,variant,guided,lessonId,hints,large,completed});
+  saving++;saveStatus();
+  saveChain=saveChain.catch(()=>{}).then(async()=>{
+    if(saveConflict||JSON.stringify(snapshot)===JSON.stringify(savedBaseline))return;
+    if(db.compareAndSetSetting){
+     if(!await db.compareAndSetSetting(MINERVA_STORE_KEY,savedBaseline,snapshot)){
+      saveConflict=true;
+      toast?.('A newer Minerva practice save exists. Reload saved practice before repeating changes.');
+      if(active())draw();
+      return;
+     }
+    }else await db.setSetting(MINERVA_STORE_KEY,snapshot);
+    savedBaseline=snapshot;
+  }).then(()=>{saveError='';}).catch(error=>{saveError=error?.message||'Could not save practice.';toast?.('Minerva could not save this practice. Retry when storage is available.');}).finally(()=>{saving--;saveStatus();});
+  return saveChain;
+ }
  function next(){return guided?minervaHint(model,state,guided):{key:null,arrived:false,reason:'Choose a guided task or find a menu. Hints follow the actual panel state.'};}
  function key(id,label=keyLabel(id),extra=''){const h=next(),hint=hints&&h.key===id;return `<button type="button" class="minerva-key ${hint?'minerva-key-hint':''}" data-minerva-key="${id}" ${hint?'aria-describedby="minerva-next-instruction"':''} aria-label="${esc(keyLabel(id)+(id==='ENABLE'?(state.enabled?' ON — turn off':' OFF — turn on'):''))}" ${extra}>${label}</button>`;}
  function press(id){if(galleryBench&&['EVACUATE','DAY_NIGHT','INVESTIGATE_DELAY','SILENCE_RESOUND','FUNCTION'].includes(id))return;feedback.unlock();const before=next();state=pressMinervaKey(model,state,id);const after=next();if(before.key===id&&state.lastAction.ok)feedback.step({runId:guided||'free',completed:1,total:2});if(after.arrived&&!before.arrived&&guided){completed[guided]={at:new Date().toISOString()};feedback.complete({runId:guided});}save();draw();}
@@ -26,8 +45,15 @@ export function createMinervaController({app,db,toast,showManuals,showFamilyManu
  function face(){return minervaPanelFace(model,state,{variant,large,key});}
  function largeKeys(){const v=minervaView(model,state);return `<details class="minerva-card minerva-touch-controls" ${innerWidth<600?'open':''}><summary>Large touch controls</summary><p>These duplicate the labelled physical keys above. They perform the same actions.</p><div class="minerva-readable-display" aria-label="Readable LCD copy">${v.lines.map(line=>`<div>${esc(line)||'&nbsp;'}</div>`).join('')}</div><div class="minerva-touch-soft">${v.softkeys.map((label,i)=>key('F'+(i+1),`F${i+1}<small>${esc(label)||'—'}</small>`)).join('')}</div><div class="minerva-touch-digits">${[1,2,3,4,5,6,7,8,9,'UP',0,'DOWN'].map(id=>key(String(id))).join('')}</div><div class="minerva-actions">${key('ENABLE',state.enabled?'Enable key ON':'Enable key OFF')}${controls.map(([id,label])=>key(id,esc(label))).join('')}</div></details>`;}
  function demoDevices(){
-   const fitted=state.devices.some(d=>d.id==='A004'),ready=canChangeMinervaDemo(state)&&!guided,disabled='disabled';
-   return `<section class="minerva-card" aria-label="Demo devices"><h2>Demo devices</h2><p>Loop A, point 004 · Zone 2 · ${fitted?'Fitted':'Not fitted'}</p><div class="minerva-actions">${button('demo-add','Add demo device',!ready||fitted?disabled:'')}${button('demo-remove','Remove demo device',!ready||!fitted?disabled:'')}${guided?button('free','End guided task'):''}</div>${!ready?`<p>${guided?'End the guided task to change the demo inventory.':'Finish the active simulation and return to the panel home screen.'}</p>`:''}<small>FINDR practice equipment only. No real devices are enrolled.</small></section>`;
+  const v=minervaBenchView(model,state),ready=canChangeMinervaDemo(state)&&!guided&&!saveConflict;
+  const b=(action,label,enabled,extra='')=>button(action,label,extra+' '+(enabled?'':'disabled'));
+  return `<section class="minerva-card" aria-label="Demo devices"><h2>Demo devices</h2>
+   <p>MX and MX2 share this fictional two-loop bench. Fit detectors here, then apply them to the FINDR practice configuration. The real commissioning tool is not reproduced. Once configured, use Point Text on the keypad to name a point.</p>
+   ${saveConflict?'<p role="status">A newer practice save exists. These changes were not saved.</p>'+button('reload-save','Reload saved practice'):''}
+   <div class="minerva-actions">${b('demo-fit','Fit demo detector · Loop A',ready&&v.canFit.A,'data-loop="A"')}${b('demo-fit','Fit demo detector · Loop B',ready&&v.canFit.B,'data-loop="B"')}${b('demo-apply','Apply FINDR bench configuration',ready&&v.canApply)}</div>
+   ${v.rows.length?`<ul aria-label="Fitted demo devices">${v.rows.map(d=>`<li><strong>Loop ${d.loop} · Point ${String(d.address).padStart(3,'0')}</strong> · ${esc(d.label)} · ${d.allocated?(d.fitted?'Configured':'Missing detector'):'Unknown Device · waiting for configuration'} ${d.fitted?b('demo-unfit','Unfit point '+d.id,ready,`data-point="${d.id}"`):''}</li>`).join('')}</ul>`:'<p>No extra demo detectors fitted.</p>'}
+   ${sourceRefs([{sourceId:'mx-operating-issue5',pdfPage:30}])}
+  </section>`;
  }
  function readGallery(){
   try{const raw=localStorage.getItem(galleryStorageKey);if(raw!==null)return recordGalleryInput(JSON.parse(raw),null);}
@@ -105,12 +131,26 @@ export function createMinervaController({app,db,toast,showManuals,showFamilyManu
  if(action==='gallery-fault'&&galleryBench){void changeGallery(el.dataset.fault==='true');return;}
  if(galleryBench&&!['zoom','source','manuals'].includes(action))return;
  feedback.unlock();
- if(action==='demo-add'||action==='demo-remove'){
-  if(el.disabled||!loaded||guided)return;
-  const add=action==='demo-add',s=changeMinervaDemoDevice(model,state,add);
-  if(s!==state){state=s;save();draw();app.querySelector('[data-minerva-action="demo-'+(add?'remove':'add')+'"]')?.focus({preventScroll:true});}
+ if(action==='reload-save'){
+  if(!saveConflict||galleryBench)return;
+  saveChain.then(()=>{
+   if(!active()||!saveConflict)return;
+   loaded=false;saveConflict=false;guided=null;lessonId=null;feedback.cancel();
+   const [route,detail]=location.hash.split('/').slice(1);
+   render(route,detail);
+  });
   return;
- }if(action==='retry'){render();return;}if(!loaded)return;if(action==='guided'){location.hash='#minerva/guided/'+encodeURIComponent(el.dataset.id);return;}if(action==='lesson'){const l=data.lessons.find(l=>l.id===el.dataset.id);if(l)location.hash='#minerva/coach/'+encodeURIComponent(l.id);return;}if(action==='hints')hints=!hints;else if(action==='free'){guided=null;lessonId=null;feedback.cancel();location.hash='#minerva';}else if(action==='sound'){feedback.setEnabled(!feedback.isEnabled());db.setSetting('keypad-hint-sound-v1',feedback.isEnabled()).catch(()=>toast?.('The hint sound preference could not be saved.'));}else if(action==='zoom')large=!large;else if(action==='input')state=setMinervaInput(model,state,el.dataset.point,el.dataset.value);else if(action==='scenario'){state=createMinervaState(model,{scenarioId:scenario});guided=null;lessonId=null;feedback.cancel();}else if(action==='retry-save'){save();return;}else if(action==='manuals'||action==='source'){const source=action==='source'?data.sources.find(s=>s.id===el.dataset.source):data.sources[0];if(source){if(openSource&&el.dataset.page)Promise.resolve(openSource(source.recordId,Number(el.dataset.page),source.title)).catch(error=>toast?.(error.message));else showManuals?.([source.recordId],source.title);}return;}save();draw();});
+ }
+ if(['demo-fit','demo-unfit','demo-apply'].includes(action)){
+  if(el.disabled||!loaded||guided||saveConflict)return;
+  const next=changeMinervaBench(model,state,action.slice(5),el.dataset.point||el.dataset.loop);
+  if(next!==state){
+   state=next;save();draw();
+   (el.dataset.loop?app.querySelector('[data-minerva-action="demo-fit"][data-loop="'+el.dataset.loop+'"]'):app.querySelector('[data-minerva-action="demo-apply"]'))?.focus({preventScroll:true});
+  }
+  return;
+ }
+ if(action==='retry'){render();return;}if(!loaded)return;if(action==='guided'){location.hash='#minerva/guided/'+encodeURIComponent(el.dataset.id);return;}if(action==='lesson'){const l=data.lessons.find(l=>l.id===el.dataset.id);if(l)location.hash='#minerva/coach/'+encodeURIComponent(l.id);return;}if(action==='hints')hints=!hints;else if(action==='free'){guided=null;lessonId=null;feedback.cancel();location.hash='#minerva';}else if(action==='sound'){feedback.setEnabled(!feedback.isEnabled());db.setSetting('keypad-hint-sound-v1',feedback.isEnabled()).catch(()=>toast?.('The hint sound preference could not be saved.'));}else if(action==='zoom')large=!large;else if(action==='input'){if(!minervaBenchView(model,state).rows.some(p=>p.id===el.dataset.point&&!p.fitted))state=setMinervaInput(model,state,el.dataset.point,el.dataset.value);}else if(action==='scenario'){state=carryMinervaBench(model,createMinervaState(model,{scenarioId:scenario}),state);guided=null;lessonId=null;feedback.cancel();}else if(action==='retry-save'){save();return;}else if(action==='manuals'||action==='source'){const source=action==='source'?data.sources.find(s=>s.id===el.dataset.source):data.sources[0];if(source){if(openSource&&el.dataset.page)Promise.resolve(openSource(source.recordId,Number(el.dataset.page),source.title)).catch(error=>toast?.(error.message));else showManuals?.([source.recordId],source.title);}return;}save();draw();});
  app.addEventListener('findr:request-hints',e=>{if(!active()||e.detail?.engineId!=='minerva'||!guided)return;e.preventDefault();hints=true;section='panel';save();draw();app.querySelector('.minerva-coach')?.scrollIntoView({block:'nearest'});});
  document.addEventListener('keydown',e=>{if(!active()||section!=='panel'||e.defaultPrevented||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,button,a,[contenteditable]'))return;const key=/^[0-9]$/.test(e.key)?e.key:({Escape:'F1',Enter:'F5',ArrowUp:'UP',ArrowDown:'DOWN',F1:'F1',F2:'F2',F3:'F3',F4:'F4',F5:'F5'})[e.key];if(key){e.preventDefault();press(key);}});
  return {render,leave(){if(galleryBench)closeGallery();visible=false;token++;feedback.pause();},async flush(){await saveChain;if(saveError)throw Error(saveError);}};
