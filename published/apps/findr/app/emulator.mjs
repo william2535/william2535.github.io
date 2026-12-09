@@ -16,6 +16,7 @@ import {radioStudioStorageKey,radioStudioSnapshot,setRadioStudioStatus,paintRadi
 import {PYRONIX_DEMO_PROFILE,pyronixRows,pyronixInventory,pyronixChange,pyronixDemoModel} from './pyronix-demo-devices.mjs';
 import {accentaDepot,accentaDepotModel,depotStorageKey,depotSnapshot,setDepotStatus,paintDepotSnapshot,testDepotDetector} from './accenta-practice-site.mjs';
 import {ACCENTA_DEMO_PROFILE,accentaRows,accentaZoneByDevice,accentaInventory,accentaChange,accentaDemoModel} from './accenta-demo-devices.mjs';
+import {annexeStorageKey,annexeSnapshot,setAnnexeStatus,paintAnnexeSnapshot,riscoAnnexeModel} from './risco-practice-site.mjs';
 import {RISCO_DEMO_PROFILE,riscoRows,riscoInventory,riscoBlocked,riscoChange,riscoDemoModel} from './risco-demo-devices.mjs';
 import {HKC_DEMO_PROFILE,hkcRows,hkcZoneByDevice,hkcInventory,hkcChange,hkcDemoModel} from './hkc-demo-devices.mjs';
 const demoInventorySpecs={
@@ -258,7 +259,10 @@ export function createEmulatorController({app, profiles, db, toast}) {
       open:'Open Depot practice site',title:'Depot · fictional Accenta G4 LCD',point:'Packing PIR · Zone 6',menus:'Walk Test and LCD Event Log',
       restore:'Repair simulated Packing PIR',simulate:'Reset simulated Packing PIR fault',fault:'Not responding',normal:'Ready to retest',
       restoredFeedback:'repair simulated. Run a fresh detector test to confirm it.',
-      test:testDepotDetector,testPoints:[[accentaDepot.healthy,'Test Store Contact'],[accentaDepot.repaired,'Test Packing PIR']]}]
+      test:testDepotDetector,testPoints:[[accentaDepot.healthy,'Test Store Contact'],[accentaDepot.repaired,'Test Packing PIR']]}],
+    [RISCO_DEMO_PROFILE,{key:annexeStorageKey,snapshot:annexeSnapshot,change:setAnnexeStatus,render:paintAnnexeSnapshot,model:riscoAnnexeModel,
+      open:'Open Annexe practice site',title:'Annexe · fictional RISCO LightSYS2',point:'Side Door · Zone 03',menus:'Trouble, Zone Status and Event Log',
+      restore:'Restore Side Door',simulate:'Simulate Side Door tamper'}]
   ]);
   const practiceBenches = new Map(), practiceSnapshots = new Map(), practicePending = new Set();
   const isPracticeSite = model => practiceBenches.has(model?.id);
