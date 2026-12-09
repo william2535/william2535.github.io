@@ -176,7 +176,7 @@
       "kind": "status",
       "order": 8,
       "simulationStatus": "implemented",
-      "summary": "Use the read-only additional columns to see the synthetic device text.",
+      "summary": "Select the Device Text column and use the simulated keypad to name an enrolled detector.",
       "access": "Fictional practice only",
       "aliases": [],
       "sourceRefs": [
@@ -428,7 +428,7 @@
       "kind": "menu",
       "order": 22,
       "simulationStatus": "implemented",
-      "summary": "Compare the single fictional spare against the stored demo inventory. Only this spare can change.",
+      "summary": "Compare the single fictional detector against the stored demo inventory. Only this spare can change.",
       "access": "Fictional standalone practice",
       "aliases": [],
       "sourceRefs": [
@@ -2181,7 +2181,7 @@
       "kind": "status",
       "order": 118,
       "simulationStatus": "implemented",
-      "summary": "Record the fitted fictional spare.",
+      "summary": "Record the fitted fictional detector.",
       "access": "Fictional standalone practice",
       "aliases": [
         "add device",
