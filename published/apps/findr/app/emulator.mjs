@@ -6,7 +6,13 @@ import {GALAXY_DEMO_PROFILE,galaxyDemoInventory,canEditGalaxyDemo,changeGalaxyDe
 import {TEXECOM_DEMO_PROFILE,texecomRows,texecomDemoInventory,missingTexecomDependency,changeTexecomDemoInventory,texecomDemoModel} from './texecom-demo-devices.mjs';
 import {SCANTRONIC_DEMO_PROFILE,scantronicRows,scantronicDemoInventory,changeScantronicDemoInventory,scantronicDemoModel} from './scantronic-demo-devices.mjs';
 import {ORISEC_DEMO_PROFILE,orisecRows,orisecDemoInventory,orisecBlocked,changeOrisecDemoInventory,orisecDemoModel} from './orisec-demo-devices.mjs';
+import {MENVIER_DEMO_PROFILE,menvierRows,menvierInventory,menvierBlocked,menvierChange,menvierDemoModel} from './menvier-demo-devices.mjs';
 const demoInventorySpecs={
+  [MENVIER_DEMO_PROFILE]:{
+    field:'menvierInventory',board:'FICTIONAL MENVIER M800',inventory:menvierInventory,model:menvierDemoModel,change:menvierChange,
+    rows:menvierRows,blocked:menvierBlocked,radioAddress:'2021',
+    note:'This M800 bench uses network 1 for its keypads and network 2 for its nodes. Fit the demo MRNode before adding the radio detector.',
+  },
   [ORISEC_DEMO_PROFILE]:{
     field:'orisecInventory',board:'FICTIONAL ORISEC CP-50',inventory:orisecDemoInventory,model:orisecDemoModel,change:changeOrisecDemoInventory,
     rows:orisecRows,blocked:orisecBlocked,radioAddress:'11',
