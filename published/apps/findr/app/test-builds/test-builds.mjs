@@ -1,6 +1,6 @@
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.46.26-cabinet-practice';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.46.76';
+import {trainers} from './registry.mjs?findr_release=0.46.77';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.43.131';
 
 const content = document.querySelector('#content');
@@ -90,7 +90,7 @@ async function renderPacks(version) {
 }
 
 function mxproMap() {
-  return `<details class="mx-map" open><summary>Level 2 menu map</summary><p>In the Test Lab selector, Level 2 can practise <b>TEST → ZONES → WITHOUT SOUNDERS</b>. Toggle a demo zone, trigger its fixture, then press <b>ESC → FINISHED TEST</b>. Level 3 can learn or forget one fictional spare in <b>LOOPS → AUTO LEARN</b>; no physical device actions or settings are simulated.</p>
+  return `<details class="mx-map" open><summary>Level 2 menu map</summary><p>In the Test Lab selector, Level 2 can practise <b>TEST → ZONES → WITHOUT SOUNDERS</b>. Toggle a demo zone, trigger its fixture, then press <b>ESC → FINISHED TEST</b>. Level 3 can enrol multiple fitted demo devices in <b>LOOPS → AUTO LEARN</b>, name them in <b>VIEW/EDIT</b> and change a fictional input using <b>DISABLE / ENABLE → ZONE/INPUTS</b>. Nothing connects to real equipment.</p>
     <ul class="mx-tree">
       <li><b>VIEW</b><ul>
         <li><b>View Menu 1</b>: Fires, Faults, Alarms, Disabled, Inputs, Outputs, Next Menu.</li>
@@ -2498,7 +2498,12 @@ function renderTrainer(t) {
       </div>` : ''}
       ${["gent-sentri-one","notifier-pearl","fike-duonet"].includes(t.id)?`<p class="eyebrow">Demo devices</p><div class="demo" role="group" aria-label="Demo devices">${buttons(true,true)}</div>`:''}
       ${mx || mx4 || id3 || dx || zp || st || duo || cpa || cfp || haes || cast || xfp || pearl || pr65 || axis || twin || id2 || p63 || d20 || p61 || xt2 || m690 || s98 || r8p || vr8 || emin || sl10 || t5 || o40 || ag4 || air || pplus || pnano || exg || cf3 || ca104 || se105 || ho108 || sp109 || gf110 || em111 || fc112 || fl120 || vi129 ? `<p class="eyebrow">FINDR SCENARIO CONTROLS</p><div class="demo">${buttons(true)}</div>` : ''}
-      <p class="note" data-screen-note></p><button type="button" data-reset>Reset demo</button>
+      <p class="note" data-screen-note></p>
+      ${t.benchRoster?`<section data-bench-roster aria-label="Fitted and enrolled demo devices">
+        <h2>Demo devices</h2><p>Fit below, then enrol and name on the keypad. Only this fictional bench changes.</p>
+        <div data-bench-device-rows class="demo" aria-live="polite"></div>
+      </section>`:''}
+      <button type="button" data-reset>Reset demo</button>
     </section><div><section class="scope" aria-labelledby="trainer-practice-guide"><h2 class="trainer-practice-guide" id="trainer-practice-guide">What you can try</h2>
       <p><a href="${esc(t.source.url)}" target="_blank" rel="noopener noreferrer">${esc(t.source.title)}</a></p>
       ${t.menuMapId? `<p><a class="secondary" href="../#menus/${encodeURIComponent(t.menuMapId)}">Open this panel’s menu map →</a></p>` : ''}
@@ -2677,6 +2682,22 @@ function renderTrainer(t) {
       const change=content.querySelector('[data-site-change]');
       change.hidden=!active;
       change.textContent=practiceSite.faulted(state)?practiceSite.restoreLabel:practiceSite.faultLabel;
+    }
+    if(t.benchRoster){
+      const list=content.querySelector('[data-bench-roster]'),rows=t.benchRoster(state);
+      list.hidden=rows===null;
+      const box=list.querySelector('[data-bench-device-rows]');
+      const value=JSON.stringify(rows);
+      if(box.dataset.rows!==value){
+        const focus=box.contains(document.activeElement)?document.activeElement.dataset.key:null;
+        box.dataset.rows=value;
+        box.innerHTML=rows?.length?`<ul class="source-list" style="width:100%">${rows.map(row=>`
+          <li><strong>Device ${esc(row.id)} &gt; ${esc(row.address)}</strong>
+          <p>${row.name?esc(row.name)+' · ':''}${esc(row.status)}</p>
+          ${row.canRemove?`<button type="button" data-key="demo-unfit-${esc(row.id)}" aria-label="Unfit Device ${esc(row.id)}">Unfit</button>`:''}
+          </li>`).join('')}</ul>`:'<p>No demo devices fitted.</p>';
+        if(focus)(Array.from(box.querySelectorAll('[data-key]')).find(b=>b.dataset.key===focus)||content.querySelector('[data-key="demo-add-spare"]'))?.focus({preventScroll:true});
+      }
     }
     if(t.controlAvailable)for(const button of content.querySelectorAll('.demo [data-key]'))
       button.hidden=!t.controlAvailable(state,button.dataset.key);
@@ -3549,7 +3570,7 @@ function renderTrainer(t) {
       }
     }
     else if (haes && key?.dataset.haesKey) { state=t.press(state,key.dataset.haesKey);paint(); }
-    else if (key?.hasAttribute('data-reset')) { state=t.initialState();paint(); }
+    else if (key?.hasAttribute('data-reset')) { state=t.reset?.(state)??t.initialState();paint(); }
   });
   if(pplus||pnano){
     lcd.addEventListener('input',event=>{

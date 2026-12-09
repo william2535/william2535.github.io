@@ -1,5 +1,5 @@
 // A build is listed here only after its manual, image scope and interactive tests pass.
-import {trainer as mxpro} from './mxpro5-standalone.mjs?findr_release=0.46.56';
+import {trainer as mxpro} from './mxpro5-standalone.mjs?findr_release=0.46.77';
 import {trainer as id3000} from './notifier-id3000.mjs?findr_release=0.46.20';
 import {trainer as veritas} from './veritas-r8.mjs?findr_release=0.43.95';
 import {trainer as menvier} from './menvier-ts510.mjs?findr_release=0.43.94';

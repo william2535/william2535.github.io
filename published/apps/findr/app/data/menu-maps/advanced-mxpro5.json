@@ -947,8 +947,8 @@
       "label": "Disable",
       "kind": "menu",
       "order": 50,
-      "simulationStatus": "reference-only",
-      "summary": "Label recognition only. Holds the authorised disablement branches described in the manual.",
+      "simulationStatus": "implemented",
+      "summary": "Disable one enrolled fictional input with Zone / Inputs → Selected Inputs. Outputs and groups stay reference-only.",
       "access": "Operator reference",
       "aliases": [],
       "sourceRefs": [
@@ -965,8 +965,8 @@
       "label": "Zone / Inputs",
       "kind": "reference",
       "order": 51,
-      "simulationStatus": "reference-only",
-      "summary": "Zone and input category.",
+      "simulationStatus": "implemented",
+      "summary": "Choose the workshop mode and Selected Inputs to disable one enrolled demo device.",
       "access": "Operator reference",
       "aliases": [],
       "sourceRefs": [
@@ -1055,8 +1055,8 @@
       "label": "Enable",
       "kind": "menu",
       "order": 56,
-      "simulationStatus": "reference-only",
-      "summary": "Authorised restoration categories listed by the manufacturer.",
+      "simulationStatus": "implemented",
+      "summary": "Restore one disabled demo input under Zone / Inputs → Selected Inputs.",
       "access": "Operator reference",
       "aliases": [],
       "sourceRefs": [
@@ -1073,8 +1073,8 @@
       "label": "Zone / Inputs",
       "kind": "reference",
       "order": 57,
-      "simulationStatus": "reference-only",
-      "summary": "Restoration category for zones or inputs.",
+      "simulationStatus": "implemented",
+      "summary": "The displayed zone contains disabled demo inputs; select one and press the tick to re-enable it.",
       "access": "Operator reference",
       "aliases": [],
       "sourceRefs": [
@@ -1680,7 +1680,7 @@
       "kind": "status",
       "order": 89,
       "simulationStatus": "implemented",
-      "summary": "The second fictional View/Edit page displays the point’s location text.",
+      "summary": "Highlight Device Text in View/Edit to name an enrolled demo point using keypad multi-tap; tick saves and Esc cancels.",
       "access": "Fictional standalone practice",
       "aliases": [
         "point text",
@@ -1795,7 +1795,7 @@
       "kind": "menu",
       "order": 95,
       "simulationStatus": "implemented",
-      "summary": "Compare the single fictional spare against the stored demo inventory. Only this spare can change.",
+      "summary": "Compare fitted and enrolled devices on the selected fictional loop. Accept new points or keep/delete missing records, individually or as a group.",
       "access": "Fictional standalone practice",
       "aliases": [],
       "sourceRefs": [
@@ -2005,8 +2005,8 @@
       "label": "Disable",
       "kind": "reference",
       "order": 106,
-      "simulationStatus": "reference-only",
-      "summary": "Commissioning cross-reference to the disable menu family.",
+      "simulationStatus": "implemented",
+      "summary": "The Engineer menu opens the same functional fictional input exercise as the Level 2 menu.",
       "access": "Commissioning reference",
       "aliases": [],
       "sourceRefs": [
@@ -2026,8 +2026,8 @@
       "label": "Enable",
       "kind": "reference",
       "order": 107,
-      "simulationStatus": "reference-only",
-      "summary": "Commissioning cross-reference to the enable menu family.",
+      "simulationStatus": "implemented",
+      "summary": "The Engineer menu re-enables selected fictional inputs and clears the simulated indication when none remain.",
       "access": "Commissioning reference",
       "aliases": [],
       "sourceRefs": [
@@ -2720,7 +2720,7 @@
       "kind": "status",
       "order": 142,
       "simulationStatus": "implemented",
-      "summary": "Save the single fitted fictional spare in the demo roster.",
+      "summary": "Accept all discovered, fitted demo devices on this fictional loop. Other loops and the Library practice site are unchanged.",
       "access": "Fictional standalone practice",
       "aliases": [
         "bulk accept"
