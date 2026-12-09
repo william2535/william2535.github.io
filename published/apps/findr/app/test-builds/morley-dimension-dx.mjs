@@ -1,3 +1,4 @@
+import {fitMorleyBench,learnMorleyBench,readMorleyBench} from './morley-bench-inventory.mjs';
 // Morley-IAS Dimension DX1e-20S, 996-148-000-5 Rev 5 (checked against Rev 4). This catalogue model
 // is not the DX ConneXion. Fictional training fixtures; no panel interface.
 const product='https://fireandelectrical.co.uk/wp-content/uploads/2018/07/DX-1-2-Loop-Product-Manual.pdf';
@@ -22,13 +23,14 @@ const commissionOptions=[['1','Setup'],['2','Local-Outputs'],['3','Loop(s)'],['4
 const commissionMore=[['6','Access'],['7','Advanced']];
 const loopOptions=[['1','Edit Devices'],['2','Learn']];
 const spareKeys=['demo-add-spare','demo-remove-spare'];
+const benchAction=k=>k==='demo-fit-detector'||/^morley-unfit-[0-9]{1,3}$/.test(k);
 const canChangeSpare=s=>!s.onTest.length&&['normal','summary','userMenu','commission','loopMenu','editDevices','devices'].includes(s.screen);
 const isText=s=>s.screen==='deviceTextEdit'||s.screen==='zoneTextEdit';
 const textKeys=[
  ['NORTH','SOUTH','EAST','WEST','WING','ROOM','FLOOR','CORRIDOR','RECEPTION','STAIRCASE','LANDING','BASEMENT','0'],
  [...' -1'],[...'ABC2'],[...'DEF3'],[...'GHI4'],[...'JKL5'],[...'MNO6'],[...'PQRS7'],[...'TUV8'],[...'WXYZ9'],
 ];
-const controlAvailable=(s,key)=>spareKeys.includes(key)?canChangeSpare(s):isText(s)?!key.startsWith('demo-'):key==='nine'?['clockTime','clockDate','setupDate','learnConfirm'].includes(s.screen):
+const controlAvailable=(s,key)=>benchAction(key)?benchAvailable(s,key):spareKeys.includes(key)?canChangeSpare(s):isText(s)?!key.startsWith('demo-'):key==='nine'?['clockTime','clockDate','setupDate','learnConfirm'].includes(s.screen):
   key==='zero'?['clockTime','clockDate'].includes(s.screen):key==='demo-detector'?s.screen==='zoneState'&&s.onTest.includes(s.testZone):
   key==='demo-spare'?s.role==='al3'&&s.screen==='loopMenu':true;
 const points = [
@@ -44,7 +46,7 @@ const log = fault => fault
 const padded = (number,width) => String(number).padStart(width,'0');
 
 function initialState(role='al1') {
-  return {role,readOnly:false,onTest:[],tested:[],learned:false,spareOnLoop:false,testZone:1,testPick:false,screen:'normal',fault:false,index:0,clock:initialClock,dateFormat:0,zoneLabels:{},deviceLabels:{}};
+  return {role,readOnly:false,onTest:[],tested:[],learned:false,spareOnLoop:false,testZone:1,testPick:false,screen:'normal',fault:false,index:0,clock:initialClock,dateFormat:0,zoneLabels:{},deviceLabels:{},benchLabels:{},benchRows:[]};
 }
 const go = (state,screen,index=0) => ({...state,screen,index});
 const status = state => state.fault ? 'summary' : 'normal';
@@ -55,31 +57,66 @@ const pageTwo=[['6','Alarm Count'],['7','Voltages'],['8','Version']];
 const deviceSamples=[['001','OPT','029%'],['012','OPT','035%'],['019','OPT','031%']];
 const voltageSamples=['BATTERY VOLTS = 25.8','CHARGER = 27.1','AC POWER = 236','BATTERY WIRING = 365',
   'MONITORED INPUT 2 = 505','MONITORED INPUT 1 = 501','SOUNDER 2 = 192','SOUNDER 1 = 187','EARTH = 273'];
+const getBench=s=>readMorleyBench(s.benchRows,s.learned,s.spareOnLoop);
+function syncRows(state,rows){
+ const old=getBench(state),s={...state,benchRows:rows,benchLabels:{...state.benchLabels}};
+ const spare=rows.find(p=>p.address===20);s.learned=Boolean(spare?.learned);s.spareOnLoop=Boolean(spare?.fitted);
+ for(const p of old)if(p.learned&&!rows.some(q=>q.address===p.address&&q.learned)){
+  delete s.benchLabels[p.address];if(p.address===20)s.deviceLabels=clearSpareLabel(s);
+ }
+ return s;
+}
+const stored=s=>[...deviceSamples,...getBench(s).filter(p=>p.learned).map(p=>[padded(p.address,3),'OPT','030%'])];
+const editableRows=s=>{const rows=stored(s);return s.learned?rows:[...rows,['020','VAC','—']];};
+const activeRows=s=>s.screen==='devices'?stored(s):editableRows(s);
+const readDevice=s=>activeRows(s)[s.index]||activeRows(s)[0];
 const labelFor=(s,type)=>{
   if(type==='zone')return s.zoneLabels[s.index]??(['DEMO WORKSHOP','DEMO WEST LOBBY','DEMO EAST CORRIDOR'][s.index]||'');
-  return s.deviceLabels[s.index]??(['DEMO WORKSHOP','DEMO STORES DOOR','DEMO OFFICE DOOR','FICTIONAL SPARE'][s.index]||'');
+  const id=readDevice(s)[0],baseline=deviceSamples.findIndex(row=>row[0]===id);
+  if(baseline>=0)return s.deviceLabels[baseline]??['DEMO WORKSHOP','DEMO STORES DOOR','DEMO OFFICE DOOR'][baseline];
+  return s.benchLabels[Number(id)]??(id==='020'?s.deviceLabels[3]??'FICTIONAL SPARE':'FINDR DEMO DETECTOR');
 };
 const clearSpareLabel=s=>Object.fromEntries(Object.entries(s.deviceLabels).filter(([key])=>Number(key)!==deviceSamples.length));
-const readDevice=s=>s.index===deviceSamples.length?['020','OPT','030%']:deviceSamples[s.index];
+function benchAvailable(s,key){
+ if(!canChangeSpare(s))return false;
+ const rows=getBench(s);
+ return key==='demo-fit-detector'?JSON.stringify(rows)!==JSON.stringify(fitMorleyBench(rows)):rows.some(p=>p.fitted&&p.address===Number(key.slice(13)));
+}
+const benchRoster=s=>getBench(s).map(p=>({
+ id:String(p.address),address:'L1A'+padded(p.address,3),
+ name:s.benchLabels[p.address]??(p.address===20?s.deviceLabels[3]:null)??'Demo optical detector',
+ status:p.fitted?(p.learned?'Learned':'Unknown Device · waiting for Learn'):'Missing device · waiting for Learn',
+ canRemove:p.fitted&&canChangeSpare(s),removeKey:'morley-unfit-'+p.address,
+}));
 function press(state,key) {
   if(state.deviceNotice&&!spareKeys.includes(key))state={...state,deviceNotice:''};
   const {screen,fault,index} = state;
   const role=roles.find(r=>key==='practice-role:'+r.id);
   if(role&&role.id!==state.role)return {...go(state,role.id==='al1'?status(state):role.id==='al2'?'userMenu':'commission'),role:role.id,readOnly:false};
   if(!controlAvailable(state,key))return state;
+  if(benchAction(key)){
+    const rows=getBench(state);
+    const fitted=key==='demo-fit-detector';
+    const changed=fitted?fitMorleyBench(rows):readMorleyBench(rows.map(p=>p.address===Number(key.slice(13))?{...p,fitted:false}:p));
+    return {...syncRows(state,changed),deviceNotice:fitted?'FINDR fitted a demo detector on Loop 1.':'FINDR unfitted a demo detector on Loop 1.'};
+  }
   if(spareKeys.includes(key)){
     const added=key==='demo-add-spare';
     const changed=state.learned!==added;
-    return {...state,learned:added,spareOnLoop:added,index:screen==='devices'?Math.min(index,deviceSamples.length-Number(!added)):index,
-      deviceLabels:added?state.deviceLabels:clearSpareLabel(state),
+    const rows=[...getBench(state).filter(p=>p.address!==20),...(added?[{address:20,fitted:true,learned:true}]:[])];
+    return {...syncRows(state,readMorleyBench(rows)),index:screen==='devices'?Math.min(index,stored(state).length-1):index,
       deviceNotice:'Demo detector 020 '+(changed?(added?'added to':'removed from'):(added?'already in':'already absent from'))+' Loop 1.'};
   }
   if(isText(state)){
     const device=screen==='deviceTextEdit',target=device?'deviceText':'zoneText';
     if(key==='back')return go(state,target,index);
     if(key==='enter'){
-      const field=device?'deviceLabels':'zoneLabels';
-      return {...go(state,target,index),[field]:{...state[field],[index]:state.textDraft.trimEnd()}};
+      if(device){
+        const id=readDevice(state)[0],baseline=deviceSamples.findIndex(row=>row[0]===id);
+        if(baseline<0)return {...go(state,target,index),benchLabels:{...state.benchLabels,[Number(id)]:state.textDraft.trimEnd()}};
+        return {...go(state,target,index),deviceLabels:{...state.deviceLabels,[baseline]:state.textDraft.trimEnd()}};
+      }
+      return {...go(state,target,index),zoneLabels:{...state.zoneLabels,[index]:state.textDraft.trimEnd()}};
     }
     if(key==='left'||key==='right')return {...state,textCursor:(state.textCursor+(key==='left'?19:1))%20,lastTextKey:null};
     const choices=textKeys[numKeys.indexOf(key)];
@@ -97,12 +134,18 @@ function press(state,key) {
     const type=screen==='zoneText'?'zone':'device';
     return {...go(state,type==='zone'?'zoneTextEdit':'deviceTextEdit',index),textDraft:labelFor(state,type).padEnd(20,' '),textCursor:0,lastTextKey:null};
   }
-  if(screen==='editDevices'&&index<deviceSamples.length+Number(state.learned)&&(key==='left'||key==='right'))return go(state,'deviceText',index);
+  if(screen==='editDevices'&&index<stored(state).length&&(key==='left'||key==='right'))return go(state,'deviceText',index);
   if(screen==='deviceText'&&(key==='back'||key==='enter'))return go(state,'editDevices',index);
   if(screen==='zoneText'&&(key==='up'||key==='down'))return go(state,'zoneText',(index+(key==='up'?19:1))%20);
-  if(key==='demo-spare')return {...state,spareOnLoop:!state.spareOnLoop,learnNotice:''};
-  if(screen==='learnConfirm'&&state.role==='al3'&&key==='nine')return {...go(state,'learnSummary'),learned:state.spareOnLoop,deviceLabels:state.spareOnLoop?state.deviceLabels:clearSpareLabel(state),
-    added:Number(state.spareOnLoop&&!state.learned),removed:Number(state.learned&&!state.spareOnLoop)};
+  if(key==='demo-spare'){
+    const rows=getBench(state),old=rows.find(p=>p.address===20);
+    const next=readMorleyBench([...rows.filter(p=>p!==old),{address:20,fitted:!old?.fitted,learned:old?.learned===true}]);
+    return {...syncRows(state,next),learnNotice:''};
+  }
+  if(screen==='learnConfirm'&&state.role==='al3'&&key==='nine'){
+    const result=learnMorleyBench(getBench(state));
+    return {...go(syncRows(state,result.rows),'learnSummary'),added:result.added,removed:result.removed};
+  }
   if(screen==='ledTest'||screen==='lcdTest'){
     const count=screen==='ledTest'?commonLamps.length+zoneLamps.length:3;
     if(key==='back')return go(state,'testMenu');
@@ -198,7 +241,7 @@ function press(state,key) {
   if (screen==='viewFaults' && fault && key==='right') return go(state,'viewFaultText',index);
   if (screen==='viewFaultText' && key==='left') return go(state,'viewFaults',index);
   if (key!=='up' && key!=='down') return state;
-  const length=screen==='editDevices'?deviceSamples.length+1:screen==='devices'?deviceSamples.length+Number(state.learned):screen==='volts'?voltageSamples.length:screen==='log'?log(fault).length:(fault && (screen==='zone'||screen==='viewFaults'))?points.length:0;
+  const length=screen==='editDevices'?editableRows(state).length:screen==='devices'?stored(state).length:screen==='volts'?voltageSamples.length:screen==='log'?log(fault).length:(fault && (screen==='zone'||screen==='viewFaults'))?points.length:0;
   if (!length) return state;
   return {...state,index:Math.min(length-1,Math.max(0,index+(key==='up'?-1:1)))};
 }
@@ -254,11 +297,11 @@ function view(state) {
   }
   if(screen==='loopMenu')return {...display('Loop',['1:Edit Devices 2:Learn'],
     [state.learnNotice,'020 is '+(state.spareOnLoop?'staged present':'staged absent')+' · '+(state.learned?'stored':'vacant')+'.',
-      'FINDR’s spare button stages a change; Learn applies it; Edit Devices verifies it.'].filter(Boolean).join(' ')),options:loopOptions};
+      'FINDR bench controls stage changes; Learn applies them; Edit Devices verifies stored points.'].filter(Boolean).join(' ')),options:loopOptions};
   if(screen==='editDevices'){
-    if(index===deviceSamples.length&&!state.learned)return display('Edit Devices',['020 · Vacant','Loop 1 · Stored inventory only'],'A FINDR marker, not a claim about physical equipment.',0);
+    if(readDevice(state)[1]==='VAC')return display('Edit Devices',['020 · Vacant','Loop 1 · Stored inventory only'],'A FINDR marker, not a claim about physical equipment.',0);
     const [id,type]=readDevice(state);
-    return display('Edit Devices',['[Device '+id+' – '+type+'] Zone-'+(['01','02','04','04'][index]),
+    return display('Edit Devices',['[Device '+id+' – '+type+'] Zone-'+(['01','02','04'][index]||'04'),
       labelFor(state,'device'),'↑/↓ Browse · ←/→ Edit · X Exit'],
       'Only the fictional location label can be edited. No circuit settings can change.',0);
   }
@@ -272,12 +315,15 @@ function view(state) {
       ['['+state.textDraft+']',' '+cursor,'2–9 A–Z · 0 Words · ←/→ Move · ✓ Done · X Cancel'],
       'Fictional text only, up to 20 characters. Tap a number again to cycle its letters.'),numericKeys:['zero','nine']};
   }
-  if(screen==='learnConfirm')return {...display('Loop · Learn Devices?',[state.spareOnLoop===state.learned?'No staged inventory change':state.spareOnLoop?'Stage: add fictional 020':'Stage: remove fictional 020','9 Confirm · X Cancel'],
-    'Only the fictional 020 record can change.'),numericKeys:['nine']};
+  if(screen==='learnConfirm'){
+    const r=learnMorleyBench(getBench(state));
+    return {...display('Loop · Learn Devices?',[r.added+r.removed?'Staged: '+r.added+' added · '+r.removed+' removed':'No staged inventory change','9 Confirm · X Cancel'],
+      'Only fictional detector records will change.'),numericKeys:['nine']};
+  }
   if(screen==='learnSummary')return display('LEARN',['Added:'+padded(state.added,3)+' Removed:'+padded(state.removed,3),'Changed:000','↑/↓ Details · X Exit'],
     'Original baseline records are unchanged. Open details to compare the total.');
   if(screen==='learnDetails'){
-    const n=deviceSamples.length+Number(state.learned);
+    const n=stored(state).length;
     return display('Learn Details · '+(index===0?'Modules':'Sensors'),['[Loop1] TOTAL '+n,
       index===0?'MCP 00 · MON 00 · SDR 00 · RLY 00':'ION 00 · OPT '+padded(n,2)+' · TMP 00 · MLT 00',
       '↑/↓ More · X Exit'],'Fictional aggregate counts; Edit Devices verifies the individual stored record.');
@@ -288,7 +334,7 @@ function view(state) {
   if (screen==='viewMore') return {...display('View Mode · more',['[U0 View]   6:Alarm Count','7:Voltages   8:Version'],
     'Press 6, 7 or 8 to view sample data. Up or Down switches back to page one.',0,'View page 2 of 2'),options:pageTwo,page:2};
   if (screen==='devices'){
-    const [id,type,level]=index===deviceSamples.length?['020','OPT','030%']:deviceSamples[index];
+    const [id,type,level]=readDevice(state);
     return display('View Devices',[`[L1 Sensor ${id}] Type ${type}  Level ${level}`,'Fictional analogue value · X:Exit'],
       'This is a one-loop panel, so there is no loop prompt. Up/Down browses sample points.',0,'Loop 1 sensor '+id);
   }
@@ -327,7 +373,7 @@ export const trainer = {
   id:'morley-dimension-dx',menuMapId:'morley-dimension-dx',title:'Morley-IAS Dimension DX · DX1e-20S',category:'Fire',packId:'morley-ias-fire',
   fascia:'morley-dimension-20s',
   image:'morley-ias-dimension-dx-series.webp',
-  scope:'Dimension DX1e-20S (20-zone compact model), operator manual Rev 5 baseline 3.00 or later. Cream 20-zone fascia with green LCD. Practice roles, fictional walk tests and spare-device records; not DX ConneXion.',
+  scope:'Dimension DX1e-20S (20-zone compact model), operator manual Rev 5 baseline 3.00 or later. Cream 20-zone fascia with green LCD. Practice roles, fictional walk tests and Apollo bench device learning; not DX ConneXion.',
   source:{
     title:'Morley-IAS Dimension Series User Manual 996-148-000-5, Rev 5',
     url:'https://www.plpfire.co.uk/wp-content/uploads/2019/12/Morley-IAS-DX-Series-Fire-Control-Panel-User-Guide.pdf',
@@ -337,9 +383,7 @@ export const trainer = {
   controls:[
     {id:'enter',label:'✓'},{id:'nine',label:'9'},{id:'zero',label:'0'},
     {id:'demo-detector',label:'Trigger selected demo detector',demo:true},
-    {id:'demo-add-spare',label:'Add demo device',demo:true},
-    {id:'demo-remove-spare',label:'Remove demo device',demo:true},
-    {id:'demo-spare',label:'Toggle fictional spare on demo loop',demo:true},
+    {id:'demo-fit-detector',label:'Fit demo detector · Loop 1',demo:true},
     {id:'up',label:'↑'},{id:'down',label:'↓'},{id:'left',label:'←'},{id:'right',label:'→'},
     {id:'back',label:'X'},{id:'five',label:'5'},{id:'two',label:'2'},{id:'three',label:'3'},
     ...[['one',1],['four',4],['six',6],['seven',7],['eight',8]].map(([id,label])=>({id,label:String(label)})),
@@ -348,8 +392,8 @@ export const trainer = {
     {id:'demo-menu',label:'Read-only menu exercise',demo:true},
   ],
   workflows:[
-    {mapNode:'learn',label:'Fit or remove the fictional loop spare',description:'In Engineer practice pick 3 Loop(s). Stage the demo spare with the separate FINDR button. Use 2 Learn and 9 to confirm or X to cancel. Read the differences and browse loop totals using the arrows.',pdfPage:64,sourceUrl:product+'#page=64'},
-    {mapNode:'edit-devices',label:'Check the stored loop record',description:'In Engineer practice pick 3 Loop(s), then 1 Edit Devices and browse the fictional addresses. The stored 020 row changes after Learn. Only fictional location text is editable.',pdfPage:55,sourceUrl:product+'#page=55'},
+    {mapNode:'learn',label:'Fit, remove and learn fictional loop devices',description:'In Engineer practice pick 3 Loop(s). Stage test detectors with the separate FINDR bench controls. Use 2 Learn and 9 to confirm or X to cancel. Read the differences and browse loop totals using the arrows.',pdfPage:64,sourceUrl:product+'#page=64'},
+    {mapNode:'edit-devices',label:'Check the stored loop record',description:'In Engineer practice pick 3 Loop(s), then 1 Edit Devices and browse the fictional addresses. Stored rows reflect the result of Learn. Only fictional location text is editable.',pdfPage:55,sourceUrl:product+'#page=55'},
     {mapNode:'edit-device-text',label:'Rename a fictional device location',description:'In Edit Devices, select a stored example and open its Text option. The keypad edits the demo label without changing any circuit setting.',pdfPage:55,sourceUrl:product+'#page=55'},
     {mapNode:'zones-label',label:'Browse and rename fictional zones',description:'Use Commission → Zones to browse the compact panel’s 20 demo zones and practise saving or cancelling a location label.',pdfPage:66,sourceUrl:product+'#page=66'},
     {mapNode:'date-format',label:'Change only the demo date presentation',description:'In Engineer practice pick 1 Setup. Use Left or Right to switch the sample format, then 9 to save or X to cancel. No other settings are simulated.',pdfPage:52,sourceUrl:product+'#page=52'},
@@ -362,5 +406,18 @@ export const trainer = {
     {label:'Start or clear a fictional zone walk test',description:'Choose Level 2, 2 Test → 3 Zones. Use Set-up Zone Tests for the highlighted zone or Stop All Zone Tests to finish; confirm with the tick key.',pdfPage:29},
     {label:'Read newest-first event history',description:'Entry 001 is newest. Use the arrow keys to compare records; X returns to View.',pdfPage:39},
   ],
-  initialState,press,view,
+  initialState,press,view,benchRoster,
+  benchHint:'Fit or unfit detectors below. In the simulated Engineer menu, use Loop(s) → Learn to apply the staged changes. Edit Devices shows the learned points and supports location text.',
+  savedPractice:{
+    key:'findr-morley-dimension-apollo-bench-v1',atomic:true,
+    benchMutation:(key,state)=>benchAction(key)||key==='nine'&&state.screen==='learnConfirm'||key==='enter'&&state.screen==='deviceTextEdit',
+    snapshot:s=>({v:1,rows:getBench(s),benchLabels:s.benchLabels,deviceLabels:s.deviceLabels}),
+    restore:r=>{
+      const s=syncRows(initialState(),readMorleyBench(r?.v===1?r.rows:[]));
+      for(const row of getBench(s))if(row.learned&&typeof r?.benchLabels?.[row.address]==='string')s.benchLabels[row.address]=r.benchLabels[row.address].slice(0,20);
+      for(const idx of [0,1,2,3])if(typeof r?.deviceLabels?.[idx]==='string')s.deviceLabels[idx]=r.deviceLabels[idx].slice(0,20);
+      return s;
+    },
+  },
+  reset:s=>({...initialState(s.role),benchRows:s.benchRows,learned:s.learned,spareOnLoop:s.spareOnLoop,benchLabels:s.benchLabels,deviceLabels:s.deviceLabels}),
 };
