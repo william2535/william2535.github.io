@@ -10,7 +10,13 @@ import {MENVIER_DEMO_PROFILE,menvierRows,menvierInventory,menvierBlocked,menvier
 import {PYRONIX_DEMO_PROFILE,pyronixRows,pyronixInventory,pyronixChange,pyronixDemoModel} from './pyronix-demo-devices.mjs';
 import {ACCENTA_DEMO_PROFILE,accentaRows,accentaZoneByDevice,accentaInventory,accentaChange,accentaDemoModel} from './accenta-demo-devices.mjs';
 import {RISCO_DEMO_PROFILE,riscoRows,riscoInventory,riscoBlocked,riscoChange,riscoDemoModel} from './risco-demo-devices.mjs';
+import {HKC_DEMO_PROFILE,hkcRows,hkcZoneByDevice,hkcInventory,hkcChange,hkcDemoModel} from './hkc-demo-devices.mjs';
 const demoInventorySpecs={
+  [HKC_DEMO_PROFILE]:{
+    field:'hkcInventory',board:'FICTIONAL QUANTUM70 V4 UK BENCH',inventory:hkcInventory,model:hkcDemoModel,change:hkcChange,
+    rows:hkcRows,blocked:()=>false,zoneByDevice:hkcZoneByDevice,
+    note:'The wired detector changes the existing wired practice input. The RF-PIR uses the panel radio. RK1 is the only wireless keypad slot; the separate wired keypad is an inventory item.',
+  },
   [RISCO_DEMO_PROFILE]:{
     field:'riscoInventory',board:'FICTIONAL LIGHTSYS2 UK BENCH',inventory:riscoInventory,model:riscoDemoModel,change:riscoChange,
     rows:riscoRows,blocked:riscoBlocked,radioAddress:'09',
