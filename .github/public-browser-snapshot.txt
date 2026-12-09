@@ -1,2 +1,2 @@
-FINDR 0.46.38
-browser-snapshot 100628de0d6e6367a7d73abf07f6db7df7ae0c60
+FINDR 0.46.39
+browser-snapshot 8b8cf420584f55dd98f51abdaf8c6b195929b185
