@@ -4,6 +4,7 @@ import {RELEASE_BASE_URL} from './deployment-config.mjs';
 import {APP_VERSION} from './version.mjs';
 import {GALAXY_DEMO_PROFILE,galaxyDemoInventory,canEditGalaxyDemo,changeGalaxyDemoInventory,galaxyDemoModel} from './galaxy-demo-devices.mjs';
 import {shopStorageKey,shopSnapshot,setShopStatus,paintShopSnapshot,texecomShopModel} from './texecom-practice-site.mjs';
+import {outpostStorageKey,outpostSnapshot,setOutpostStatus,paintOutpostSnapshot,galaxyOutpostModel} from './galaxy-practice-site.mjs';
 import {TEXECOM_DEMO_PROFILE,texecomRows,texecomDemoInventory,missingTexecomDependency,changeTexecomDemoInventory,texecomDemoModel} from './texecom-demo-devices.mjs';
 import {SCANTRONIC_DEMO_PROFILE,scantronicRows,scantronicDemoInventory,changeScantronicDemoInventory,scantronicDemoModel} from './scantronic-demo-devices.mjs';
 import {ORISEC_DEMO_PROFILE,orisecRows,orisecDemoInventory,orisecBlocked,changeOrisecDemoInventory,orisecDemoModel} from './orisec-demo-devices.mjs';
@@ -228,19 +229,29 @@ export function createEmulatorController({app, profiles, db, toast}) {
 
   const profileById = id => profiles.find(profile => profile.id === id);
   const currentModel = () => models.get(visibleProfile);
-  let texecomBench = null, shopView = shopSnapshot(), shopPending = false;
-  const isShop = model => model?.id === TEXECOM_DEMO_PROFILE && Boolean(texecomBench);
-  const readShop = () => {
-    try { const data=localStorage.getItem(shopStorageKey); if(data!==null)return shopSnapshot(JSON.parse(data)); }
+  const practiceSites = new Map([
+    [TEXECOM_DEMO_PROFILE,{key:shopStorageKey,snapshot:shopSnapshot,change:setShopStatus,render:paintShopSnapshot,model:texecomShopModel,
+      open:'Open Shop practice site',title:'Shop · fictional Premier Elite 48',point:'Stockroom · Zone 003',menus:'Zone Status and Event Log',
+      restore:'Restore Stockroom detector',simulate:'Simulate Stockroom tamper'}],
+    [GALAXY_DEMO_PROFILE,{key:outpostStorageKey,snapshot:outpostSnapshot,change:setOutpostStatus,render:paintOutpostSnapshot,model:galaxyOutpostModel,
+      open:'Open Outpost practice site',title:'Outpost · fictional Galaxy Dimension 48',point:'Parts Store PIR · Zone 1006',menus:'Display Zones and Display Log',
+      restore:'Restore Parts Store PIR',simulate:'Simulate Parts Store PIR tamper'}]
+  ]);
+  const practiceBenches = new Map(), practiceSnapshots = new Map(), practicePending = new Set();
+  const isPracticeSite = model => practiceBenches.has(model?.id);
+  const readPractice = (id,spec) => {
+    try { const data=localStorage.getItem(spec.key); if(data!==null)return spec.snapshot(JSON.parse(data)); }
     catch { /* Keep the simulator usable when browser storage is unavailable. */ }
-    return shopView;
+    return practiceSnapshots.get(id) ?? spec.snapshot();
   };
   window.addEventListener('storage',event=>{
-    if(event.key!==shopStorageKey || !isShop(currentModel()))return;
-    shopView=readShop();
-    const id=TEXECOM_DEMO_PROFILE;
-    sessions.set(id,paintShopSnapshot(sessions.get(id),shopView));
-    paint();
+    const entry=[...practiceSites].find(([id,spec])=>event.key===spec.key && practiceBenches.has(id));
+    if(!entry)return;
+    const [id,spec]=entry;
+    const snap=readPractice(id,spec);
+    practiceSnapshots.set(id,snap);
+    sessions.set(id,spec.render(sessions.get(id),snap));
+    if(id===visibleProfile)paint();
   });
   const isVisible = () => Boolean(app.querySelector('[data-emulator-root]')) && location.hash.startsWith('#emulator');
 
@@ -304,7 +315,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
 
   function save() {
     for (const [id, state] of sessions) {
-      if(id===TEXECOM_DEMO_PROFILE && texecomBench)continue;
+      if(practiceBenches.has(id))continue;
       restored[id] = state;
     }
     const snapshot = JSON.parse(JSON.stringify({version:1, profiles:restored}));
@@ -324,7 +335,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
   function update(state, focus = 'keypad') {
     if (!visibleProfile) return;
     sessions.set(visibleProfile, state);
-    if(!isShop(currentModel()))save();
+    if(!isPracticeSite(currentModel()))save();
     paint(focus);
   }
 
@@ -584,13 +595,14 @@ export function createEmulatorController({app, profiles, db, toast}) {
     return `<details class="emulator-detail emulator-report" data-emulator-details="report"${opened('report',true)}><summary>${icon('book')} Demo print preview <span>Local report</span></summary><div class="emulator-detail-content"><h3>${esc(report.title || 'FINDR demo report')}</h3><p>This printout contains the fictional panel’s current data. You can copy it or save it as a text file.</p><label class="emulator-field-label" for="emulator-report-text">Report text<textarea id="emulator-report-text" rows="9" readonly data-emulator-report-text data-emulator-focus="report-text">${esc(report.text)}</textarea></label><div class="emulator-report-actions">${button('copy-report','Copy report','secondary','data-emulator-focus="copy-report"')}${button('download-report','Download .txt','secondary','data-emulator-focus="download-report"')}</div></div></details>`;
   }
 
-  function texecomPracticePanel(model){
-    if(model.id!==TEXECOM_DEMO_PROFILE)return '';
+  function virtualPracticePanel(model){
+    const spec=practiceSites.get(model.id);
+    if(!spec)return '';
     const bar='<section class="emulator-session-bar" aria-label="Practice site"><div class="emulator-session-copy">';
-    if(!isShop(model))return bar+'<strong>Virtual sites</strong><span>Practise tracing a fault on a separate fictional site.</span></div>'+button('shop-open','Open Shop practice site','secondary','data-emulator-focus="shop-open"')+'</section>';
-    const tamper=shopView.status==='tamper';
-    return bar+'<strong>Shop · fictional Premier Elite 48</strong><span>Stockroom · Zone 003 · '+(tamper?'Tamper simulated':'Secure')+' · Zone Status and Event Log</span></div><div class="emulator-report-actions">'+
-      button('shop-status',tamper?'Restore Stockroom detector':'Simulate Stockroom tamper','secondary','data-emulator-focus="shop-status" data-status="'+(tamper?'secure':'tamper')+'" '+(shopPending?'disabled':''))+
+    if(!isPracticeSite(model))return bar+'<strong>Virtual sites</strong><span>Practise tracing a fault on a separate fictional site.</span></div>'+button('shop-open',esc(spec.open),'secondary','data-emulator-focus="shop-open"')+'</section>';
+    const tamper=practiceSnapshots.get(model.id)?.status==='tamper';
+    return bar+'<strong>'+esc(spec.title)+'</strong><span>'+esc(spec.point)+' · '+(tamper?'Tamper simulated':'Secure')+' · '+esc(spec.menus)+'</span></div><div class="emulator-report-actions">'+
+      button('shop-status',esc(tamper?spec.restore:spec.simulate),'secondary','data-emulator-focus="shop-status" data-status="'+(tamper?'secure':'tamper')+'" '+(practicePending.has(model.id)?'disabled':''))+
       button('shop-close','Back to training bench','secondary','data-emulator-focus="shop-close"')+'</div></section>';
   }
 
@@ -603,10 +615,10 @@ export function createEmulatorController({app, profiles, db, toast}) {
     app.innerHTML = `<section class="emulator-page" data-emulator-root data-emulator-profile="${esc(model.id)}">
       <div class="emulator-topline"><a class="back" href="${href()}">← All emulators</a><span class="emulator-save-state">${storageUnavailable ? 'Demo saved in this tab only' : 'Demo settings remembered on this device'}</span></div>
       <div class="emulator-heading"><div><div class="eyebrow">FREE-USE KEYPAD EMULATOR</div><h1>${esc(shortTitle(profile))}</h1><p>${esc(look.model)} style · ${esc(root?.role || 'Authorised access')} session</p></div><label class="emulator-profile-switch">Keypad<select data-emulator-profile-select data-emulator-focus="profile-select" aria-label="Choose keypad family">${profiles.map(item => `<option value="${esc(item.id)}" ${item.id === profile.id ? 'selected' : ''}>${esc(shortTitle(item))}</option>`).join('')}</select></label></div>
-      <div class="emulator-session-bar"><label for="emulator-access">Access menu<select id="emulator-access" data-emulator-root-select data-emulator-focus="root-select">${model.roots.map(item => `<option value="${esc(item.id)}" ${item.id === state.rootId ? 'selected' : ''}>${esc(item.label)}</option>`).join('')}</select></label><div class="emulator-session-copy"><strong>${esc(root?.edition || 'Manual-based menu')}</strong><span>Authorised access is already granted. Values and events are fictional.</span></div>${isShop(model)?'':button('reset-prompt',icon('reset')+' Reset demo','emulator-reset-button','data-emulator-focus="reset"')}</div>
+      <div class="emulator-session-bar"><label for="emulator-access">Access menu<select id="emulator-access" data-emulator-root-select data-emulator-focus="root-select">${model.roots.map(item => `<option value="${esc(item.id)}" ${item.id === state.rootId ? 'selected' : ''}>${esc(item.label)}</option>`).join('')}</select></label><div class="emulator-session-copy"><strong>${esc(root?.edition || 'Manual-based menu')}</strong><span>Authorised access is already granted. Values and events are fictional.</span></div>${isPracticeSite(model)?'':button('reset-prompt',icon('reset')+' Reset demo','emulator-reset-button','data-emulator-focus="reset"')}</div>
       ${resetPrompt ? `<div class="emulator-reset-confirm" role="alert"><div><strong>Reset this demo panel?</strong><p>This clears this keypad’s fictional settings and events, then starts a fresh session.</p></div><div>${button('confirm-reset','Reset this demo','danger','data-emulator-focus="confirm-reset"')}${button('cancel-reset','Keep my demo','secondary','data-emulator-focus="cancel-reset"')}</div></div>` : ''}
-      ${texecomPracticePanel(model)}
-      ${helpBar(model.id,{trainerScope:profile.scope,edition:profile.edition})}<div class="emulator-workspace"><div class="emulator-console"><section class="emulator-keypad-stage ${hint?'has-hints':''}"><div class="emulator-stage-top"><span>${esc(look.short)}</span><span class="emulator-live-label">SIMULATED PANEL</span></div>${hintPanel(model,state)}${emulatorFace(profile,screen,state,false,view)}<div class="emulator-key-hint">${esc(keypadHint(profile,view))}</div><div class="emulator-feedback" role="status" aria-live="polite" aria-atomic="true">${esc(view.feedback || state.feedback || 'Use the keypad to explore. The display changes as you press its keys.')}</div><details class="emulator-keyboard-help" data-emulator-details="keyboard"${opened('keyboard')}><summary>Keyboard controls</summary><p>${esc(keyboardHelp(profile))}</p></details></section>${reportPanel(state,view)}${searchPanel(model)}${historyPanel(model,state,view)}</div><aside class="emulator-sidebar">${currentScreen(model,state,view)}${isShop(model)?'':intruderDemoInventoryPanel(model,state)+demoPanel(model,state,view)}${evidence(model,view)}</aside></div>
+      ${virtualPracticePanel(model)}
+      ${helpBar(model.id,{trainerScope:profile.scope,edition:profile.edition})}<div class="emulator-workspace"><div class="emulator-console"><section class="emulator-keypad-stage ${hint?'has-hints':''}"><div class="emulator-stage-top"><span>${esc(look.short)}</span><span class="emulator-live-label">SIMULATED PANEL</span></div>${hintPanel(model,state)}${emulatorFace(profile,screen,state,false,view)}<div class="emulator-key-hint">${esc(keypadHint(profile,view))}</div><div class="emulator-feedback" role="status" aria-live="polite" aria-atomic="true">${esc(view.feedback || state.feedback || 'Use the keypad to explore. The display changes as you press its keys.')}</div><details class="emulator-keyboard-help" data-emulator-details="keyboard"${opened('keyboard')}><summary>Keyboard controls</summary><p>${esc(keyboardHelp(profile))}</p></details></section>${reportPanel(state,view)}${searchPanel(model)}${historyPanel(model,state,view)}</div><aside class="emulator-sidebar">${currentScreen(model,state,view)}${isPracticeSite(model)?'':intruderDemoInventoryPanel(model,state)+demoPanel(model,state,view)}${evidence(model,view)}</aside></div>
       <p class="emulator-footer-note">${esc(look.recognition)}. This is a manual-based emulator with a fictional site. It does not connect to alarm hardware. Menus with incomplete key behaviour are identified inside the emulator.</p>
     </section>`;
     renderResults();
@@ -638,9 +650,9 @@ export function createEmulatorController({app, profiles, db, toast}) {
       const model = await loadModel(profile);
       if (token !== renderToken || !location.hash.startsWith('#emulator')) return;
       if (nodeId) {
-        if (model.nodes[nodeId] || (!isShop(model) && model.map._byId.has(nodeId))) {
+        if (model.nodes[nodeId] || (!isPracticeSite(model) && model.map._byId.has(nodeId))) {
           if(options.hints) {startHintRoute(nodeId);return;}
-          sessions.set(profile.id,openEmulatorNode(model,sessions.get(profile.id),nodeId));if(!isShop(model))save();
+          sessions.set(profile.id,openEmulatorNode(model,sessions.get(profile.id),nodeId));if(!isPracticeSite(model))save();
         } else toast?.('That item is not an emulator screen. Its full source entry is in Menu maps.');
       }
       paint();
@@ -663,39 +675,44 @@ export function createEmulatorController({app, profiles, db, toast}) {
     const state = sessions.get(model.id), view = emulatorView(model,state);
     const focus = action === 'key' && event.detail > 0 ? 'keypad' : target.dataset.emulatorFocus;
     try {
-      if(action==='shop-open' && model.id===TEXECOM_DEMO_PROFILE && !texecomBench){
-        const shop=texecomShopModel(model);
+      const practice=practiceSites.get(model.id);
+      if(action==='shop-open' && practice && !isPracticeSite(model)){
+        const siteModel=practice.model(model), snap=readPractice(model.id,practice);
         clearHints();resetPrompt=false;
-        texecomBench={model,state};shopView=readShop();
-        models.set(model.id,shop);
-        sessions.set(model.id,paintShopSnapshot(createEmulatorState(shop),shopView));
+        practiceBenches.set(model.id,{model,state});
+        practiceSnapshots.set(model.id,snap);
+        models.set(model.id,siteModel);
+        sessions.set(model.id,practice.render(createEmulatorState(siteModel),snap));
         paint('shop-status');return;
       }
-      if(action==='shop-close' && isShop(model)){
+      if(action==='shop-close' && isPracticeSite(model)){
         clearHints();resetPrompt=false;
-        models.set(model.id,texecomBench.model);sessions.set(model.id,texecomBench.state);texecomBench=null;
+        const bench=practiceBenches.get(model.id);
+        models.set(model.id,bench.model);sessions.set(model.id,bench.state);practiceBenches.delete(model.id);
         paint('shop-open');return;
       }
-      if(action==='shop-status' && isShop(model) && !shopPending){
-        shopPending=true;clearHints();
+      if(action==='shop-status' && practice && isPracticeSite(model) && !practicePending.has(model.id)){
+        practicePending.add(model.id);clearHints();
         const apply=()=>{
-          shopView=setShopStatus(readShop(),target.dataset.status);
-          try{localStorage.setItem(shopStorageKey,JSON.stringify(shopView));}
+          const snap=practice.change(readPractice(model.id,practice),target.dataset.status);
+          practiceSnapshots.set(model.id,snap);
+          try{localStorage.setItem(practice.key,JSON.stringify(snap));}
           catch{toast?.('This browser could not save the practice-site history. It is available in this tab.');}
         };
         try{
-          if(navigator.locks?.request)await navigator.locks.request(shopStorageKey,apply);
+          if(navigator.locks?.request)await navigator.locks.request(practice.key,apply);
           else apply();
-        }finally{shopPending=false;}
-        if(isShop(currentModel())){
-          const fresh=paintShopSnapshot(sessions.get(model.id),shopView);
-          fresh.feedback='Stockroom · Zone 003: '+(shopView.status==='tamper'?'tamper simulated.':'restored to secure.');
+        }finally{practicePending.delete(model.id);}
+        if(isPracticeSite(model)){
+          const snap=practiceSnapshots.get(model.id);
+          const fresh=practice.render(sessions.get(model.id),snap);
+          fresh.feedback=practice.point+': '+(snap.status==='tamper'?'tamper simulated.':'restored to secure.');
           sessions.set(model.id,fresh);
-          paint('shop-status');
+          if(visibleProfile===model.id)paint('shop-status');
         }
         return;
       }
-      if(isShop(model) && ['reset-prompt','confirm-reset','inventory-device','zone-state','pulse-zone'].includes(action))return;
+      if(isPracticeSite(model) && ['reset-prompt','confirm-reset','inventory-device','zone-state','pulse-zone'].includes(action))return;
       if (action === 'key') {handleKey(model,state,target.dataset.key,focus || 'keypad');return;}
       if (action === 'show-hints') {void hintFeedback.unlock();startHintRoute(target.dataset.node);return;}
       if (action === 'hint-restart') {const targetId=hintTargetId,recordId=hint?.recordId;void hintFeedback.unlock();startHintRoute(targetId,recordId);return;}
@@ -792,7 +809,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
     const model=currentModel();
     if(!model||!sessions.has(model.id))return;
     sessions.set(model.id,pauseEmulator(model,sessions.get(model.id)));
-    if(!isShop(model))save();
+    if(!isPracticeSite(model))save();
   }
 
   function leave() {
