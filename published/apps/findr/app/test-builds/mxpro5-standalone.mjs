@@ -1,3 +1,4 @@
+import {servicePoint,setMx5PracticeFault} from './mxpro5-practice-site.mjs';
 /*
  * FINDR offline fictional trainer. Based on Advanced 680-166 Rev 04,
  * PDF pages 7–8, 10–11, 14, 19–20, 24–25, 33–34 and Advanced 680-165 pp. 38–46. No live equipment interface.
@@ -31,7 +32,8 @@ const loopRecords=[
  [],
 ];
 const sampleSpare={addr:'015.0',type:'HEAT',value:23,zone:'0003',text:'Demo spare',last:'—'};
-const storedPoints=s=>[...loopRecords[s.loop],...(s.loop===0&&s.storedSpare?[sampleSpare]:[])];
+const libraryPoints=[[{addr:'022.0',type:'SMOKE',value:25,zone:servicePoint.zone,text:servicePoint.device,last:'—'}],[],[],[]];
+const storedPoints=s=>s.site==='library'?libraryPoints[s.loop]:[...loopRecords[s.loop],...(s.loop===0&&s.storedSpare?[sampleSpare]:[])];
 const low=(x,max)=>Math.max(0,Math.min(x,max));
 const showClock=(s,i)=>i?s.replace(/^(..)(..)(..)$/,'$1/$2/$3'):s.replace(/^(..)(..)$/,'$1:$2');
 const validClock=(s,i)=>{
@@ -83,7 +85,11 @@ const submenuParents = {
   network:'view2', networkMore:'network',
 };
 const selectMenu = (state, screen, row = 0, column = 0) => ({...state, screen, row, column});
-const listEntries = state => state.fireOnly ? history.filter(item => item.type === 'FIRE ALARM') : history;
+const activeFaults=s=>s.site==='library'?(s.libraryMissing?[servicePoint]:[]):fixtures;
+const listEntries=state=>{
+ const all=state.site==='library'?state.libraryLog:history;
+ return state.fireOnly?all.filter(item=>item.type==='FIRE ALARM'):all;
+};
 const scrollKeys = ['up','down'];
 const viewNames = {tools:'Tools',displayOptions:'Display Options',level1:'Controls Disabled · Level 1',commission1:'Commission Menu 1',commission2:'Commission Menu 2',commission3:'Commission Menu 3',loopSelect:'Select Loop',loopMenu:'Loop 1',learnNew:'Address 015 · New device',learnMissing:'Address 015 · Device missing',
   testMenu:'Test Menu',testSounders:'Test Zones',testExit:'End zone test',main:'Level 2 Menu',view1:'View Menu 1',view2:'View Menu 2',logOptions:'View Log',panelInfo:'Panel Information',software:'Software'};
@@ -101,6 +107,9 @@ const listViews = {
     ['0020','Warning','TRAINING LOBBY','Lobby detector','DRIFT WARNING'],
   ]},
 };
+const viewList=(s,key)=>s.site==='library'&&key==='INPUTS'
+ ? {...listViews.INPUTS,rows:[[servicePoint.zone,s.libraryMissing?'Fault':'Enabled',servicePoint.location,servicePoint.device,servicePoint.type]]}
+ : listViews[key];
 const localCircuits = [
   ['Sounder A','5.6 V'],['Sounder B','5.6 V'],['Sounder C','5.6 V'],['Sounder D','5.6 V'],
   ['Sounder A Load','0 mA'],['Sounder B Load','0 mA'],
@@ -121,9 +130,9 @@ const numbered = value => String(value).padStart(4,'0');
 
 const demoControls=new Set(['demo-add-spare','demo-remove-spare']);
 const demoScreens=new Set(['home','main','level1','commission1','loopMenu','loopList']);
-const canChangeSpare=s=>demoScreens.has(s.screen)&&!s.onTest.length&&!s.pointTest;
+const canChangeSpare=s=>s.site!=='library'&&demoScreens.has(s.screen)&&!s.onTest.length&&!s.pointTest;
 function initialState(role='al2') {
-  return {role,loop:0,pointPage:0,pointIndex:0,zoneLabels:['TRAINING WORKSHOP','TRAINING CORRIDOR','TRAINING LOBBY'],contrast:5,clock:[...clockBase],onTest:[],struck:[],testParent:'main',wireSpare:false,storedSpare:false,screen:'home',row:0,column:0,faultIndex:0,faultReturn:'home',eventIndex:0,fireOnly:false, entry:'', feedback:''};
+  return {role,site:'bench',libraryMissing:false,libraryLog:[],benchSpare:null,loop:0,pointPage:0,pointIndex:0,zoneLabels:['TRAINING WORKSHOP','TRAINING CORRIDOR','TRAINING LOBBY'],contrast:5,clock:[...clockBase],onTest:[],struck:[],testParent:'main',wireSpare:false,storedSpare:false,screen:'home',row:0,column:0,faultIndex:0,faultReturn:'home',eventIndex:0,fireOnly:false, entry:'', feedback:''};
 }
 
 function movePointer(grid, state, key) {
@@ -143,6 +152,15 @@ function movePointer(grid, state, key) {
 function press(previous, key) {
   const state = previous.feedback ? {...previous,feedback:''} : previous;
   const {screen} = state;
+  const faults=activeFaults(state);
+  if(key==='demo-library'||key==='demo-bench'){
+    const site=key==='demo-library'?'library':'bench';
+    if(site===state.site||state.onTest.length||state.pointTest)return state;
+    const benchSpare=state.site==='bench'?[state.wireSpare,state.storedSpare]:state.benchSpare;
+    return {...initialState(state.role),site,benchSpare,libraryMissing:state.libraryMissing,libraryLog:state.libraryLog,
+      wireSpare:site==='bench'&&!!benchSpare?.[0],storedSpare:site==='bench'&&!!benchSpare?.[1]};
+  }
+  if(key==='demo-library-fault'||key==='demo-library-restore')return setMx5PracticeFault(state,key==='demo-library-fault');
   // These controls belong to the fictional training bench, not the actual panel fascia.
   if(demoControls.has(key)){
     if(!canChangeSpare(state))return state;
@@ -248,7 +266,7 @@ function press(previous, key) {
     return state;
   }
   if(screen==='loopMeter'&&key==='esc')return selectMenu(state,'loopMenu',1,1);
-  if(key==='demo-loop-spare'&&state.role==='al3'&&screen==='loopMenu'&&state.loop===0)
+  if(key==='demo-loop-spare'&&state.site!=='library'&&state.role==='al3'&&screen==='loopMenu'&&state.loop===0)
     return {...state,wireSpare:!state.wireSpare,feedback:state.wireSpare?'Fictional spare removed from the simulated loop.':'Fictional spare placed on the simulated loop.'};
   if(screen==='testZones'&&state.role!=='al1'){
     if(key==='esc')return selectMenu(state,state.onTest.length?'testExit':'testMenu');
@@ -297,7 +315,7 @@ function press(previous, key) {
     return {...state,entry:(state.entry+digit).slice(0,4)};
   if (state.entry && key==='enter') {
     const entries = screen === 'events' ? listEntries(state).map(event=>event.entry)
-      : screen === 'faultZones' ? fixtures.map(f=>Number(f.zone)) : listViews[state.browse].rows.map(r=>Number(r[0]));
+      : screen === 'faultZones' ? faults.map(f=>Number(f.zone)) : viewList(state,state.browse).rows.map(r=>Number(r[0]));
     const index=entries.indexOf(Number(state.entry));
     const key = screen==='events'?'eventIndex':screen==='faultZones'?'faultIndex':'index';
     return index<0 ? {...state,entry:'',feedback:'That number is not in this fictional list.'} : {...state,entry:'',[key]:index};
@@ -308,7 +326,12 @@ function press(previous, key) {
     if (key !== 'enter') return movePointer(menu,state,key);
     const selected = menu[state.row][state.column];
     if(selected==='STATUS')return selectMenu(state,'home');
-    if(selected==='EXIT'&&screen==='commission1')return selectMenu({...initialState('al2'),wireSpare:state.wireSpare,storedSpare:state.storedSpare},'main');
+    if(selected==='EXIT'&&screen==='commission1')return selectMenu({...state,role:'al2',entry:'',pointTest:null},'main');
+    if(state.site==='library'&&(
+      (screen==='commission1'&&selected==='ZONES')||(screen==='commission2'&&selected==='SETUP')||
+      (screen==='loopMenu'&&['AUTO LEARN','METER'].includes(selected))||
+      (screen==='testMenu'&&selected==='ZONES')||['OUTPUTS','WARNINGS','PANEL','NETWORK'].includes(selected)
+    ))return {...state,feedback:'This screen uses the training bench fixture. Return to the bench to practise it.'};
     if(selected==='ENABLE CONTROLS'&&screen==='level1')return {...state,feedback:'Choose an authorised practice role above to change access. No code entry.'};
     if((screen==='main'||screen==='commission3')&&selected==='TEST')return selectMenu({...state,testParent:screen},'testMenu');
     if(screen==='testMenu'&&selected==='DISPLAY')return {...selectMenu(state,'displayTest'),displayKey:null};
@@ -362,7 +385,7 @@ function press(previous, key) {
   }
   if (screen === 'browseZones') {
     if (key==='right' && state.browse!=='WARNINGS') return {...state,screen:'browsePoint'};
-    if (scrollKeys.includes(key)) return {...state,index:bound(state.index+(key==='up'?-1:1),listViews[state.browse].rows.length-1)};
+    if (scrollKeys.includes(key)) return {...state,index:bound(state.index+(key==='up'?-1:1),viewList(state,state.browse).rows.length-1)};
   }
   if (screen === 'browsePoint') {
     if (key==='right' && state.browse!=='INPUTS') return {...state,screen:'browseDetail'};
@@ -379,8 +402,8 @@ function press(previous, key) {
     if (key==='left' && screen==='networkCircuits') return {...state,screen:'networkHardware',index:state.nodeIndex};
   }
   if (screen === 'faultZones') {
-    if (key === 'right') return {...state,screen:'faultInputs'};
-    if (scrollKeys.includes(key)) return {...state,faultIndex:bound(state.faultIndex + (key === 'up' ? -1 : 1),fixtures.length-1)};
+    if (key === 'right'&&faults.length) return {...state,screen:'faultInputs'};
+    if (scrollKeys.includes(key)) return {...state,faultIndex:bound(state.faultIndex + (key === 'up' ? -1 : 1),faults.length-1)};
   }
   if (screen === 'faultInputs' && key === 'right') return {...state,screen:'faultDetail'};
   if (screen === 'events' && scrollKeys.includes(key)) {
@@ -397,6 +420,7 @@ const cursor = (flag,label) => flag ? `[${label}]` : label;
 
 function view(state) {
   const {screen} = state;
+  const faults=activeFaults(state);
   const output = (title,lines,note,extra={}) => ({title,lines,indicators:indicators.map(i=>i.label==='Test'?{...i,active:state.onTest.length>0||Boolean(state.pointTest)}:i),note:state.feedback || note,lcdContrast:state.contrast,...extra});
   if(screen==='displayTest')return output('LCD & KEY TEST',[
     state.displayKey===null?'Press an arrow, ✓ or a digit.':'KEY: '+state.displayKey,
@@ -404,7 +428,10 @@ function view(state) {
   ],'Fictional indicators only. No sounders or outputs. ESC returns to Test; the demo idle button reproduces the manual’s normal-screen timeout without waiting.',{
     lcdInverted:true,indicators:indicators.map(i=>({...i,active:true,pattern:undefined})),
   });
-  const fault = fixtures[state.faultIndex];
+  const fault = faults[state.faultIndex];
+  if(screen==='home'&&state.site==='library')return output('FINDR LIBRARY · DEMO',fault?
+    ['ZONE '+fault.zone+'   '+fault.fault,fault.location,fault.device.toUpperCase(),'1 Zone in Fault   More >']:
+    ['FINDR LIBRARY','NORMAL','No active faults'], 'Use the fictional site controls to apply a fault or restore the detector.');
   if (screen === 'home') return output('Level '+state.role.slice(2)+' · Training display', [
     `ZONE ${fixtures[0].zone}   ${fixtures[0].fault}`,
     fixtures[0].location, fixtures[0].device.toUpperCase(),
@@ -461,7 +488,7 @@ function view(state) {
     const points=storedPoints(state);
     const lines=points.map((point,i)=>{
       const testing=point.addr===state.pointTest;
-      const condition=testing?'Fire Test':point===sampleSpare?(state.wireSpare?'Present':'Missing'):'Normal';
+      const condition=testing?'Fire Test':state.site==='library'&&state.libraryMissing?'Missing':point===sampleSpare?(state.wireSpare?'Present':'Missing'):'Normal';
       const fields=state.pointPage===2?(point.type==='MULTI.SENSOR'?'Disco · demo':'XP95 · demo')
         :state.pointPage===1?point.zone+' · '+point.text:point.type+' · '+condition+' · '+(point.value+(testing?5:0));
       return cursor(i===state.pointIndex,point.addr+' '+fields);
@@ -495,13 +522,13 @@ function view(state) {
       :'Use the arrow pad to move the highlight and ✓ to select. ESC returns.',{matrix,selected:[state.row,state.column],referenceOnly:Boolean(commissioningReferences[screen]?.has(matrix[state.row][state.column]))});
   }
   if (screen==='browseZones' || screen==='browsePoint' || screen==='browseDetail') {
-    const mode=listViews[state.browse], [zone,status,location,point,type]=mode.rows[state.index];
+    const mode=viewList(state,state.browse), [zone,status,location,point,type]=mode.rows[state.index];
     if(screen==='browseZones')return output(mode.title,[
       'ZONE    MODE       LOCATION', ...mode.rows.map((row,i)=>cursor(i===state.index,row.slice(0,3).join('  '))),
       ...(state.entry?['# '+state.entry]:[]),
     ],state.browse==='WARNINGS'?'Fictional warning summary; deeper field screens are not inferred.':'Use ↑ or ↓, or type a zone number then ✓. → shows points.');
     if(screen==='browsePoint')return output(`${mode.title} in Zone ${zone}`,[
-      'MLD   MODE      DEVICE TEXT', `/1   ${status}   ${point}`,
+      'MLD   MODE      DEVICE TEXT', `/${state.site==='library'&&state.browse==='INPUTS'?servicePoint.address:'1'}   ${status}   ${point}`,
     ],state.browse==='INPUTS'?'Use ← or ESC to return to zones.':'Use → for point information.');
     return output(`${mode.title} in Zone ${zone}`,[point,type,state.browse==='OUTPUTS'?'STATE: OFF':'Sample device warning'], 'This is a read-only display. ← or ESC returns.');
   }
@@ -520,7 +547,7 @@ function view(state) {
     state.softwareCard==='DISPLAY'?['ADRS  CARD TYPE     VERSION  BUILD','1     Display card  SAMPLE   00']:
     state.softwareCard==='LOOP CARDS'?['ADRS  CARD TYPE     VERSION','1–4   Loop card     SAMPLE']:['ADRS  CARD TYPE     VERSION','NO DEVICES'], 'Software identification format only; values and fitted options are illustrative.');
   if (screen === 'faultZones') return output('Zones in Fault', [
-    'ZONE   LOCATION', ...fixtures.map((item,index)=>cursor(index===state.faultIndex,`${item.zone}   ${item.location}`)), ...(state.entry?['# '+state.entry]:[]),
+    'ZONE   LOCATION', ...(!faults.length?['No active faults']:[]), ...faults.map((item,index)=>cursor(index===state.faultIndex,`${item.zone}   ${item.location}`)), ...(state.entry?['# '+state.entry]:[]),
   ], 'Use ↑ or ↓ to highlight a zone, then → to see its point.');
   if (screen === 'faultInputs') return output(`Faults in Zone ${fault.zone}`, [
     'MLD   DEVICE TEXT', `/${fault.address}   ${fault.device}`, 'More >',
@@ -528,9 +555,10 @@ function view(state) {
   if (screen === 'faultDetail') return output(`Point detail · Zone ${fault.zone}`, [
     fault.fault, fault.device, fault.type, `LOOP ${fault.loop}   ADDRESS ${fault.address}   NODE 1`,
   ], 'All point labels and readings are simulated. ESC returns to the previous screen.');
-  if (screen === 'counter') return output('View Alarm Counter', ['0000000002'],
+  if (screen === 'counter') return output('View Alarm Counter', [state.site==='library'?'0000000000':'0000000002'],
     'Fictional historical counter. It is not an active fire indication. ESC returns to View Menu 2.');
   const event = listEntries(state)[state.eventIndex];
+  if(!event)return output(state.fireOnly?'View Fire Events':'View All Events',['No events in this list'],'Fictional site event history. ESC returns.');
   return output(state.fireOnly ? 'View Fire Events' : 'View All Events', [
     `ENTRY ${numbered(event.entry)}   ${event.time}`,
     `${event.date}   ${event.type}`,
@@ -539,11 +567,32 @@ function view(state) {
   ], '↑ shows newer events and ↓ older ones. Type an entry number then ✓ to jump; timeouts are not simulated. ESC returns to View Menu 2.');
 }
 
+// Persist only the demo site selection and compact synthetic log fields.
+const savedPractice={
+ key:'findr-mxpro5-virtual-site-v1',
+ snapshot:s=>({site:s.site,missing:s.libraryMissing,log:s.libraryLog.map(({entry,time,date,type})=>({entry,time,date,type})),
+   wire:s.site==='library'?!!s.benchSpare?.[0]:s.wireSpare,stored:s.site==='library'?!!s.benchSpare?.[1]:s.storedSpare}),
+ restore:raw=>{
+   const s=initialState(), site=raw?.site==='library'?'library':'bench';
+   const libraryLog=Array.isArray(raw?.log)?raw.log.slice(0,50)
+     .filter(e=>Number.isSafeInteger(e?.entry)&&e.entry>0&&
+       typeof e.time==='string'&&/^\d\d:\d\d:00$/.test(e.time)&&
+       typeof e.date==='string'&&/^\d\d\/\d\d\/\d\d$/.test(e.date)&&['DEVICE MISSING','DEVICE RESTORED'].includes(e.type))
+     .map(({entry,time,date,type})=>({entry,time,date,type,location:servicePoint})):[];
+   const benchSpare=[raw?.wire===true,raw?.stored===true];
+   return {...s,site,libraryMissing:libraryLog[0]?.type==='DEVICE MISSING',libraryLog,benchSpare,
+     wireSpare:site==='bench'&&benchSpare[0],storedSpare:site==='bench'&&benchSpare[1]};
+ },
+};
+
 export const trainer = {
   id:'mxpro5',menuMapId:'advanced-mxpro5', title:'Advanced MxPro 5 · MX-5404', category:'Fire', packId:'advanced-fire',
   scope:'UK MX-5404 fascia, Levels 1–3, and fictional zone tests and loop records. Use Add / Remove demo device to change the Loop 1 spare without opening a menu. No real equipment is connected.',
   fascia:'mxpro5',
-  roles,controlAvailable:(s,key)=>demoControls.has(key)?canChangeSpare(s):key==='demo-display-idle'?s.screen==='displayTest':key==='sample-detector'?(s.screen==='testZones'&&s.onTest.includes(s.testRow)):key==='demo-loop-spare'?s.role==='al3'&&s.screen==='loopMenu'&&s.loop===0:true,
+  roles,controlAvailable:(s,key)=>key==='demo-library'?s.site!=='library'&&!s.onTest.length&&!s.pointTest:
+    key==='demo-bench'?s.site==='library'&&!s.onTest.length&&!s.pointTest:
+    key==='demo-library-fault'||key==='demo-library-restore'?s.site==='library'&&!s.onTest.length&&!s.pointTest&&(s.libraryMissing===(key==='demo-library-restore')):
+    demoControls.has(key)?canChangeSpare(s):key==='demo-display-idle'?s.screen==='displayTest':key==='sample-detector'?(s.screen==='testZones'&&s.onTest.includes(s.testRow)):key==='demo-loop-spare'?s.site!=='library'&&s.role==='al3'&&s.screen==='loopMenu'&&s.loop===0:true,
   image:'advanced-mxpro5.webp',
   source:{
     title:'Advanced Electronics MxPro 5 user manual 680-166, Rev 04',
@@ -558,6 +607,10 @@ export const trainer = {
   controls:[
     {id:'menu',label:'MENU'}, {id:'up',label:'↑'}, {id:'down',label:'↓'},
     {id:'left',label:'←'}, {id:'right',label:'→'}, {id:'enter',label:'✓'}, {id:'esc',label:'ESC'},
+    {id:'demo-library',label:'Open Library practice site',demo:true},
+    {id:'demo-bench',label:'Return to training bench',demo:true},
+    {id:'demo-library-fault',label:'Simulate missing Library detector',demo:true},
+    {id:'demo-library-restore',label:'Restore Library detector',demo:true},
     {id:'demo-add-spare',label:'Add demo device',demo:true},
     {id:'demo-remove-spare',label:'Remove demo device',demo:true},
     {id:'demo-display-idle',label:'Simulate one minute idle',demo:true},
@@ -595,5 +648,5 @@ export const trainer = {
     {label:'Start and finish a fictional zone test',description:'Choose Level 2, then TEST → ZONES → WITHOUT SOUNDERS. Highlight a demo zone and press ✓, trigger a fixture, then press ESC and choose FINISHED TEST.',pdfPage:33},
     {label:'Read the alarm counter',description:'View a fictional historical count without changing anything on the panel.',pdfPage:25},
   ],
-  initialState, press, view,
+  initialState, press, view, savedPractice,
 };

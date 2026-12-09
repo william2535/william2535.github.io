@@ -1,6 +1,6 @@
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.46.26-cabinet-practice';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.46.52';
+import {trainers} from './registry.mjs?findr_release=0.46.56';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.43.131';
 
 const content = document.querySelector('#content');
@@ -2353,6 +2353,11 @@ function euroMiniScreen(screen){
 
 function renderTrainer(t) {
   let state = t.initialState(), lampTimeout, fermax123Timeout, sentriDisplayTimer;
+  const savedPractice=t.savedPractice;
+  let lastPracticeSave='';
+  if(savedPractice){
+    try{const raw=localStorage.getItem(savedPractice.key);if(raw){state=savedPractice.restore(JSON.parse(raw));lastPracticeSave=raw;}}catch{}
+  }
   const insp169 = t.fascia === 'notifier-inspire-e10-history';
   const tak168 = t.fascia === 'kentec-taktis-view-devices';
   const eat167 = t.fascia === 'eaton-xdetect-event-log';
@@ -2647,6 +2652,9 @@ function renderTrainer(t) {
   let abaTimeout, rad157Clock;
   const lcd = content.querySelector('.lcd'), leds = content.querySelector('.leds');
   const paint = ()=>{
+    if(savedPractice){
+      try{const json=JSON.stringify(savedPractice.snapshot(state));if(json!==lastPracticeSave){localStorage.setItem(savedPractice.key,json);lastPracticeSave=json;}}catch{}
+    }
     const screen = t.view(state);
     const role = content.querySelector('[data-lab-role]');
     if(role)role.value=state.role;
