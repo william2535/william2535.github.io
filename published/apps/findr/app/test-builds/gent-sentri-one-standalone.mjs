@@ -1,5 +1,6 @@
 // SenTRI ONE Operating Instructions, Gent by Honeywell, 4188-978 Issue 1 (04-10).
 // Fictional display and saved zone test fixture only. No hardware or access codes.
+import {sentriSiteKey,youthSnapshot,changeYouthStatus,youthReport} from './sentri-practice-site.mjs';
 const pointFaults = [
   {time:'11:16:20',event:'Device lost',device:'Device 023 · Loop 01',zone:'Zone 4 · Demo workshop'},
   {time:'10:42:01',event:'Device lost',device:'Device 008 · Loop 01',zone:'Zone 2 · Demo lobby'},
@@ -16,6 +17,8 @@ const activeCategories={'fire-log':'fire','fault-log':'fault','disablement-log':
 const isLog=screen=>screen==='historic-log'||Object.hasOwn(activeCategories,screen);
 const records = state => {
  const category=activeCategories[state.screen];
+ if(state.youth)return category==='fault'||state.screen==='status'?state.youth.report.active:
+   state.screen==='historic-log'?state.youth.report.entries:[];
  if(category==='test')return testZones(state).map(zone=>({time:shortTime(state.clock)+':00',event:'Zone in Test',device:'',zone:'Zn '+zone+': Zone '+zone}));
  if(category==='fault'||state.screen==='status')return state.fault?pointFaults:[];
  if(category)return state.sampleActive===category?[activeExamples[category]]:[];
@@ -45,7 +48,7 @@ const loopFixtures=[
   {address:23,label:'Demo workshop',type:'Heat sensor',zone:4},
 ];
 const spare={address:24,label:'FINDR demo call point',type:'Manual call point',zone:1};
-const roster=s=>s.demoSpare?[...loopFixtures,spare]:loopFixtures;
+const roster=s=>s.youth?s.youth.report.roster:s.demoSpare?[...loopFixtures,spare]:loopFixtures;
 const inventoryKeys=['demo-add-spare','demo-remove-spare'];
 const editable=s=>!s.weekly&&!s.zoneTests.length&&['status','menu','user','user-loop','loop-map','loop-device','loop-status'].includes(s.screen);
 const testZones=s=>s.weekly?Array.from({length:16},(_,i)=>i+1):s.zoneTests;
@@ -67,7 +70,7 @@ const mainClock=c=>shortTime(c)+' '+weekdays[toDate(c).getUTCDay()].slice(0,3)+'
 const showcaseLamps=['Disablement','Delay','Verify','System Fault','Power Fault','Sounder Fault','Sounder Disablement',
   ...Array.from({length:16},(_,i)=>'Zone '+(i+1))];
 const activeTest=(s,z)=>s.zoneTests.includes(z);
-const controlAvailable=(s,k)=>inventoryKeys.includes(k)?editable(s):k==='demo-weekly-call-point'
+const baseControlAvailable=(s,k)=>inventoryKeys.includes(k)?editable(s):k==='demo-weekly-call-point'
   ?s.role==='al2'&&s.screen==='weekly-active'&&s.weekly&&s.demoSpare&&!s.weeklyTested
   :k==='demo-sentri-detector'?s.screen==='zone-form'&&!s.weekly&&activeTest(s,s.zone)&&!s.tested.includes(s.zone):true;
 const backTargets = {
@@ -87,7 +90,17 @@ function initialState(role='al2') {
   return {role,zone:1,field:0,testDraft:false,clock:initialClock,clockDraft:null,clockField:0,clockError:false,systemOption:0,zoneTests:[],tested:[],userOption:0,menuOption:0,screen:'status',fault:false,type:'active',active:'fire',cursor:0,demoSpare:false,weekly:false,weeklyTested:false};
 }
 
+function controlAvailable(state,key){return state.youth&&key.startsWith('demo-')?false:baseControlAvailable(state,key);}
+
 function press(state,key) {
+  if(state.youth){
+    if(key.startsWith('demo-')||key.startsWith('practice-role:')||key==='force-reset')return state;
+    if(key==='menu-select'){
+      if(state.screen==='menu'&&state.menuOption>1)return state;
+      if(state.screen==='user'&&state.userOption!==3)return state;
+      if(state.screen==='user-loop'&&state.reportPick>0)return state;
+    }
+  }
   if(state.inventoryNotice&&!inventoryKeys.includes(key))state={...state,inventoryNotice:''};
   if(inventoryKeys.includes(key)){
     if(!editable(state))return state;
@@ -320,9 +333,9 @@ function view(state) {
     case 'disablement-log': {
       const entries = records(state);
       const title = ({'historic-log':'Event Log','fault-log':'Fault Log','fire-log':'Fire Log','disablement-log':'Disablement Log','test-log':'Test Log'})[state.screen]+' ('+entries.length+')';
-      if (entries.length===0) return frame(title,['No active '+activeCategories[state.screen]+' events'],'Quit returns to Menu.');
+      if (entries.length===0) return frame(title,[state.screen==='historic-log'?'No historic events':'No active '+activeCategories[state.screen]+' events'],'Quit returns to Menu.');
       const line = entries[state.cursor];
-      return frame(title,[(state.cursor+1)+':   20-Nov '+line.time,line.event,...(line.device?[line.device]:[]),line.zone],
+      return frame(title,[(state.cursor+1)+':   '+(line.date??'20-Nov')+' '+line.time,line.event,...(line.device?[line.device]:[]),line.zone],
         'Use + / − to review the fictional entries. Entry 1 is the most recent in the Historic log. Quit returns to Menu.');
     }
     default: {
@@ -330,14 +343,32 @@ function view(state) {
         'This condition is preloaded for read-only log practice. No panel settings are changed.');
       if (!state.fault) return frame('Normal status',['SenTRI Fire Alarm System','Training panel · '+shortDate(state.clock)+' '+shortTime(state.clock)],
         'Power is present and the training panel has no current faults. Press Menu to view sample history.');
-      const line = pointFaults[state.cursor];
-      return frame('Fault status',['FAULT:2   DISABLE:0   TEST:'+testZones(state).length,state.cursor===0?'LATEST FAULT':'EARLIER FAULT',
-        line.event+' · 20-Nov '+line.time,line.device,line.zone],
-        'Two fictional faults are present. Use + / − to see the other one. The buzzer is not reproduced.');
+      const active=records(state),line=active[state.cursor];
+      return frame('Fault status',['FAULT:'+active.length+'   DISABLE:0   TEST:'+testZones(state).length,state.cursor===0?'LATEST FAULT':'EARLIER FAULT',
+        line.event+' · '+(line.date??'20-Nov')+' '+line.time,line.device,line.zone],
+        state.youth?'One simulated fault. Compare the Active Fault and Historic lists after restoration.':
+          'Two fictional faults are present. Use + / − to see the other one. The buzzer is not reproduced.');
     }
   }
 }
 
+function syncYouth(state,value){
+  if(!state.youth)return state;
+  const journal=youthSnapshot(value),report=youthReport(journal);
+  const id=records(state)[state.cursor]?.id;
+  const next={...state,fault:report.fault,youth:{...state.youth,journal,report}};
+  if(isLog(state.screen)||state.screen==='status')next.cursor=state.cursor>0?Math.max(0,records(next).findIndex(e=>e.id===id)):0;
+  return next;
+}
+const practiceSite={
+  key:sentriSiteKey,title:'Youth Centre · fictional SenTRI ONE',
+  description:'Trace the Hall Store detector using Active Fault, Historic Events and the Loop Map. Only this fictional site changes.',
+  openLabel:'Open Youth Centre practice site',faultLabel:'Simulate Hall Store device lost',restoreLabel:'Restore Hall Store detector',
+  snapshot:youthSnapshot,active:s=>Boolean(s.youth),faulted:s=>s.youth?.journal.status==='lost',
+  open:(bench,journal)=>syncYouth({...initialState(),youth:{bench,report:youthReport(journal)}},journal),
+  close:s=>s.youth?.bench??s,sync:syncYouth,
+  change:(_,latest)=>changeYouthStatus(latest,latest.status==='lost'?'normal':'lost'),
+};
 export const trainer = {
   id:'gent-sentri-one',menuMapId:'gent-sentri-one',title:'Gent SenTRI ONE',category:'Fire',
   scope:'SenTRI ONE control panel with five-key navigation · 4188-978 Issue 1 · Customer zone and weekly test practice, demo clock, logs and read-only reports. FINDR demo device controls change only fictional call point 024, not the reproduced panel fascia.',
@@ -383,5 +414,5 @@ export const trainer = {
     {mapNode:'active-disablement',label:'View active sample disablement events',description:'Load the fictional disablement record. Choose Logs → Active → Disablement → View. No protections are changed.',pdfPage:20},
     {mapNode:'active-fault',label:'View Active Fault Events',description:'In Logs select Active, then Fault, then View. A normal scenario contains no active fault entries.',pdfPage:20},
   ],
-  initialState,press,view,
+  practiceSite,initialState,press,view,
 };
