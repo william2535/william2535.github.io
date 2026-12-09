@@ -1,3 +1,4 @@
+import {fitPearlBench,learnPearlBench,pearlLoops,readPearlBench} from './pearl-bench-inventory.mjs';
 // NOTIFIER Pearl 2-loop fire control panel, Operating Manual 997-670-000-2.
 // The simulated facility, events and clock have no link to any real equipment.
 const sampleEvents = [
@@ -18,10 +19,62 @@ const zones=['Demo office','Demo workshop'];
 // Selected system indicators from 997-670-000-2 §5.2.4. This reduced-motion trainer
 // steps through a subset; it does not reproduce backlight, rapid flashes or outputs.
 const ledSamples=['Fire','Fault','Pre-alarm','Test','System Fault','Technical Alarm','Day Mode'];
-const initialState=(role='al2')=>({role,tests:{},zone:1,testZone:1,choiceMain:0,choiceTest:0,tabReturn:'test-zones',screen:'status',fault:false,cursor:0,choice:0,loop:1,device:'Sensor',digits:'',sample:0,more:false,spare:false,time:'1100',date:'201126',clockInput:'',clockError:false});
+const initialState=(role='al2')=>({role,benchRows:[],benchLoop:1,engCursor:0,tests:{},zone:1,testZone:1,choiceMain:0,choiceTest:0,tabReturn:'test-zones',screen:'status',fault:false,cursor:0,choice:0,loop:1,device:'Sensor',digits:'',sample:0,more:false,spare:false,time:'1100',date:'201126',clockInput:'',clockError:false});
 const spareAddress=21;
 const demoDeviceKey=key=>key==='demo-add-spare'||key==='demo-remove-spare';
 const canChangeSpare=(s,key)=>!Object.keys(s.tests).length&&s.spare!==(key==='demo-add-spare');
+const configManual='https://www.notifier.es/documentacion/notifier/manuales/997-671-007-3_Configuration_PT.pdf';
+const getBench=s=>readPearlBench(s.benchRows,s.spare);
+const benchAction=k=>/^demo-pearl-(?:loop-[12]|fit-(?:sensor|module)|unfit-[12]-[SM][0-9]{1,3})$/.test(k);
+const benchAvailable=(s,k)=>{
+ if(Object.keys(s.tests).length)return false;
+ const rows=getBench(s);
+ if(k.startsWith('demo-pearl-loop-'))return true;
+ if(k.startsWith('demo-pearl-fit-'))return JSON.stringify(rows)!==JSON.stringify(fitPearlBench(rows,s.benchLoop,k.endsWith('sensor')?'Sensor':'Module'));
+ return rows.some(r=>r.id===k.slice(17)&&r.fitted);
+};
+const benchRoster=s=>getBench(s).map(p=>({
+ id:p.id,address:'L'+p.loop+' '+(p.type==='Sensor'?'S':'M')+p.address,
+ name:p.type==='Sensor'?'Demo OPAL optical detector':'Demo OPAL input module',
+ status:p.fitted?(p.learned?'Learned':'Unknown Device · waiting for Auto Learn'):'No reply · still learned',
+ canRemove:p.fitted&&!Object.keys(s.tests).length,removeKey:'demo-pearl-unfit-'+p.id,
+}));
+const engineerMenus={
+ engineer:['Edit Configuration'],
+ 'engineer-config':['Loop Devices'],
+ 'engineer-devices':['Auto Learn'],
+ 'engineer-loop':['All loops','Loop 1','Loop 2'],
+ 'engineer-protocol':['OPAL/CLIP · full','OPAL/CLIP · skip duplicate check','CLIP only · reference'],
+ 'engineer-changes':['Add / Remove / Change','Add new devices only'],
+};
+const engineerTitles={engineer:'Level 3 · Engineer','engineer-config':'Edit Configuration','engineer-devices':'Loop Devices','engineer-loop':'Auto Learn · select loops','engineer-protocol':'Auto Learn · select protocol','engineer-changes':'Auto Learn · select changes'};
+const engineerParent={'engineer-config':'engineer','engineer-devices':'engineer-config','engineer-loop':'engineer-devices','engineer-protocol':'engineer-loop','engineer-changes':'engineer-protocol','engineer-results':'engineer-devices'};
+function pressEngineer(s,k){
+ const menu=engineerMenus[s.screen];
+ if(k==='back'&&engineerParent[s.screen])return {...s,screen:engineerParent[s.screen],engCursor:0,engNotice:''};
+ if(s.screen==='engineer-results'&&s.resultLoops?.length&&['left','right','up','down'].includes(k)){
+  const delta=['left','up'].includes(k)?-1:1;
+  return {...s,engCursor:Math.max(0,Math.min(s.resultLoops.length-1,s.engCursor+delta))};
+ }
+ if(!menu)return s;
+ if(k==='up'||k==='down')return {...s,engCursor:move(s.engCursor,k,menu.length-1),engNotice:''};
+ const digit=/^(?:digit-)?([1-9])$/.exec(({one:'1',two:'2',three:'3'})[k]||k);
+ if(k!=='select'&&!digit)return s;
+ const i=digit?Number(digit[1])-1:s.engCursor;
+ if(i<0||i>=menu.length)return s;
+ const to=(screen,extra={})=>({...s,screen,engCursor:0,engNotice:'',...extra});
+ if(s.screen==='engineer')return to('engineer-config');
+ if(s.screen==='engineer-config')return to('engineer-devices');
+ if(s.screen==='engineer-devices')return to('engineer-loop');
+ if(s.screen==='engineer-loop')return to('engineer-protocol',{resultLoops:i===0?pearlLoops:[i]});
+ if(s.screen==='engineer-protocol')return i===2?{...s,engNotice:'CLIP-only is reference. This bench adds OPAL points.'}:to('engineer-changes');
+ if(s.screen==='engineer-changes'){
+  if(Object.keys(s.tests).length)return {...s,engNotice:'Finish the fictional zone test before Auto Learn.'};
+  const r=learnPearlBench(getBench(s),s.resultLoops||pearlLoops,i===1);
+  return to('engineer-results',{benchRows:r.rows,spare:r.rows.some(p=>p.id==='2-S21'&&p.learned),learnReport:r.report});
+ }
+ return s;
+}
 const clockParts=(value,separator)=>value.match(/.{2}/g).join(separator);
 const validDate=value=>{
   if(!/^\d{6}$/.test(value))return false;
@@ -32,9 +85,22 @@ const validDate=value=>{
 const move=(n,k,max)=>Math.max(0,Math.min(max,n+(k==='down'?1:-1)));
 function press(state,key) {
   const role=roles.find(r=>key==='practice-role:'+r.id);
-  if(role&&role.id!==state.role) return {...state,role:role.id,screen:role.id==='al2'?'main':role.id==='al3'?'engineer':'status',choiceMain:0};
-  if(demoDeviceKey(key))return canChangeSpare(state,key)?{...state,spare:key==='demo-add-spare',sample:0,more:false}:state;
-  if(key==='demo-normal'||key==='demo-fault')return {...initialState(state.role),tests:state.tests,spare:state.spare,time:state.time,date:state.date,fault:key==='demo-fault'};
+  if(role&&role.id!==state.role) return {...state,role:role.id,screen:role.id==='al2'?'main':role.id==='al3'?'engineer':'status',choiceMain:0,engCursor:0,engNotice:''};
+  if(benchAction(key)){
+    if(!benchAvailable(state,key))return state;
+    if(key.startsWith('demo-pearl-loop-'))return {...state,benchLoop:Number(key.at(-1))};
+    const old=getBench(state);
+    const rows=key.startsWith('demo-pearl-fit-')?fitPearlBench(old,state.benchLoop,key.endsWith('sensor')?'Sensor':'Module'):
+      readPearlBench(old.map(p=>p.id===key.slice(17)?{...p,fitted:false}:p));
+    return {...state,benchRows:rows};
+  }
+  if(demoDeviceKey(key)){
+    if(!canChangeSpare(state,key))return state;
+    const added=key==='demo-add-spare';
+    return {...state,spare:added,benchRows:readPearlBench([...getBench(state).filter(p=>p.id!=='2-S21'),...(added?[{loop:2,type:'Sensor',address:21,fitted:true,learned:true}]:[])]),sample:0,more:false};
+  }
+  if(key==='demo-normal'||key==='demo-fault')return {...initialState(state.role),tests:state.tests,spare:state.spare,benchRows:state.benchRows,benchLoop:state.benchLoop,time:state.time,date:state.date,fault:key==='demo-fault'};
+  if(state.role==='al3')return pressEngineer(state,key);
   if(state.role!=='al2')return state;
   if(key==='open-view')return {...state,screen:'view',choice:0};
   const screen=state.screen, digit=/^(?:digit-)?([0-9])$/.exec(({one:'1',two:'2',three:'3'})[key]||key)?.[1];
@@ -115,13 +181,13 @@ function press(state,key) {
   if(screen==='address'){
     if(digit&&state.digits.length<3)return {...state,digits:state.digits+digit};
     if(key==='clear')return {...state,digits:''};
-    if(key==='select'&&+state.digits>0)return {...state,screen:'device',sample:0,more:false};
+    if(key==='select'&&+state.digits>0&&+state.digits<=159)return {...state,screen:'device',sample:0,more:false};
   }
   if(screen==='device'){
     if(key==='refresh')return {...state,sample:(state.sample+1)%3};
     if(key==='down'||key==='up')return {...state,more:key==='down'};
     if(key==='left'||key==='right'){
-      const n=Math.max(1,Math.min(999,+state.digits+(key==='left'?-1:1)));
+      const n=Math.max(1,Math.min(159,+state.digits+(key==='left'?-1:1)));
       return {...state,digits:String(n),sample:0,more:false};
     }
   }
@@ -153,7 +219,17 @@ function view(state) {
       note:time?'24-hour demo clock. C clears; ✓ accepts; × skips to the date.':'Demo date only. C clears; ✓ accepts; × cancels the date edit.'};
   }
   if(screen==='buzzer-test')return {title:'Buzzer Test',indicators,lines:['Rapid pulse · visual simulation','× Cancel test'],note:'No sound or equipment output is produced.'};
-  if(screen==='engineer'||(screen==='status'&&state.role==='al3'))return {title:'Level 3 · Engineer',indicators,lines:['Commissioning not reproduced.'],note:'Use FINDR’s Demo devices below the fascia to change the fictional spare. This is not a native commissioning screen.'};
+  if(engineerMenus[screen]){
+    const menu=engineerMenus[screen];
+    return {title:engineerTitles[screen],indicators,lines:menu.map((label,i)=>(i+1)+': '+label),selectedRow:state.engCursor,current:menu[state.engCursor],
+      note:state.engNotice||'Fictional practice only. English labels follow the documented configuration workflow; no hardware is connected.'};
+  }
+  if(screen==='engineer-results'){
+    const loop=(state.resultLoops||pearlLoops)[state.engCursor]||1, r=state.learnReport?.[loop]||{added:0,removed:0};
+    return {title:'Auto Learn results · Loop '+loop,indicators,
+       lines:['Added: '+r.added+' · Removed: '+r.removed,'Changed: 0','‹ / › next loop · × Back'],
+       note:'FINDR simulates inventory results only. The original sensor and CLIP module remain unchanged.'};
+  }
   if(screen==='main'||screen==='test-menu'){
     const main=screen==='main', menu=main?mainMenu:testMenu, pick=main?state.choiceMain:state.choiceTest;
     return {title:main?'Main Menu':'Test Menu',indicators,lines:menu,selectedRow:pick,current:menu[pick],tab,activeTest:active.length>0,
@@ -180,13 +256,16 @@ function view(state) {
   if(screen==='loop')return {title:'Select Loop',indicators,lines:['1: Loop 1','2: Loop 2'],note:'Use the number keys to choose loop 1 or 2.'};
   if(screen==='type')return {title:'Select device type',indicators,lines:['Loop '+state.loop,'1: Sensors','2: Modules'],note:'Use the number keys to choose a type.'};
   if(screen==='address')return {title:'Enter device address',indicators,lines:[`Loop ${state.loop} ${state.device}: ${state.digits||'___'}`],
-    note:'Try Loop 2, Sensor 20 or Loop 1, Module 52. The fictional spare is Loop 2, Sensor 21.'};
+    note:'Choose address 1–159. Loop 2 Sensor 20 and Loop 1 Module 52 are fixed examples; fitted points appear after Auto Learn.'};
   if(screen==='device'){
     const opal=state.loop===2&&state.device==='Sensor'&&+state.digits===20;
-    const spare=state.spare&&state.loop===2&&state.device==='Sensor'&&+state.digits===spareAddress;
+    const point=getBench(state).find(p=>p.learned&&p.loop===state.loop&&p.type===state.device&&p.address===+state.digits);
     const clip=state.loop===1&&state.device==='Module'&&+state.digits===52;
-    const lines=opal||spare?(state.more?['OPAL OPT (Photo)','Sample firmware: 1.1',spare?'Demo serial: FINDR-021':'Demo serial: FINDR-020','No readings from real equipment.']:
+    const photo=opal||point?.type==='Sensor';
+    const lines=point&&!point.fitted?['No reply','Still configured · Add-only did not remove this point']:
+      photo?(state.more?['OPAL OPT (Photo)','Sample firmware: 1.1','Demo serial: FINDR-'+String(+state.digits).padStart(3,'0'),'No readings from real equipment.']:
       ['OPAL OPT (Photo)',`Processed: ${49+state.sample} · Raw Photo: ${26+state.sample}`,'Isolator: closed','*: Refresh · ↓: Details']):
+      point?.type==='Module'?['OPAL demo input module','Fictional input state: Normal','No hardware readings.']:
       clip?['CLIP MMX (Monitor)',`PW1: 266 · PW2: 297 · PW3: ${297+state.sample}`,'PW4: 1113 · PW5: 311','*: Refresh · ‹›: Adjacent']:
       ['Not configured','PW1–PW5: 000','‹›: Adjacent address'];
     return {title:`Loop ${state.loop} ${state.device} ${+state.digits}`,indicators,lines,
@@ -235,7 +314,7 @@ export const trainer = {
     url:'https://www.plpfire.co.uk/wp-content/uploads/2019/12/Notifier-Pearl-Fire-Control-Panel-User-Manual.pdf',
   },
   roles,
-  controlAvailable:(s,key)=>demoDeviceKey(key)?canChangeSpare(s,key):key==='demo-pearl-detector'?s.screen==='test-tab'&&!s.tests[s.testZone]:key==='change-tab'?s.role==='al2'&&Object.keys(s.tests).length>0:key==='open-view'?s.role==='al2':true,
+  controlAvailable:(s,key)=>benchAction(key)?benchAvailable(s,key):demoDeviceKey(key)?canChangeSpare(s,key):key==='demo-pearl-detector'?s.screen==='test-tab'&&!s.tests[s.testZone]:key==='change-tab'?s.role==='al2'&&Object.keys(s.tests).length>0:key==='open-view'?s.role==='al2':true,
   controls:[
     {id:'change-tab',label:'Change Tabs'},
     {id:'demo-pearl-detector',label:'Trigger this fictional detector',demo:true},
@@ -247,15 +326,18 @@ export const trainer = {
     ...[0,4,5,6,7,8,9].map(n=>({id:'digit-'+n,label:String(n)})),
     ...['left','right','refresh','clear'].map(id=>({id,label:id})),
     {id:'open-view',label:'Open sample View Status menu',demo:true},
-    {id:'demo-add-spare',label:'Add demo sensor · L2 S21',demo:true},
-    {id:'demo-remove-spare',label:'Remove demo sensor · L2 S21',demo:true},
+    {id:'demo-pearl-loop-1',label:'Target Loop 1',demo:true},
+    {id:'demo-pearl-loop-2',label:'Target Loop 2',demo:true},
+    {id:'demo-pearl-fit-sensor',label:'Fit demo OPAL detector',demo:true},
+    {id:'demo-pearl-fit-module',label:'Fit demo OPAL module',demo:true},
     {id:'demo-fault',label:'Simulate point fault',demo:true},
     {id:'demo-normal',label:'Load normal scenario',demo:true},
   ],
   workflows:[
+    {mapNode:'pearl-auto-learn',label:'Learn fictional OPAL points',description:'The simulated Engineer workflow separates loop choice, scan type and whether missing points are removed. Compare the results for each loop.',pdfPage:18,sourceUrl:configManual+'#page=18'},
     {mapNode:'clock',label:'Set the fictional clock and date',description:'In User mode open Set Clock. Edit the time, then date using the keypad. The change is local to the simulator and does not rewrite historic events.',pdfPage:29},
     {mapNode:'buzzer',label:'Start and stop the silent buzzer check',description:'Start/End Tests → Buzzer shows a visual indicator for the rapid pulse. Back cancels. No sounder, physical buzzer or output is connected.',pdfPage:28},
-    {mapNode:'device-status',label:'Check the add/remove result on the panel',description:'Add or remove the demo sensor below the fascia, then inspect Loop 2, Sensor 21 in Device Status. This is a fictional spare and not a commissioning procedure.',pdfPage:31},
+    {mapNode:'device-status',label:'Check the add/remove result on the panel',description:'Fit fictional points, use the simulated Auto Learn workflow, then check their chosen loop, type and address in Device Status.',pdfPage:31},
     {mapNode:'zones',label:'Start, review and end a fictional zone walk test',description:'Choose User mode. Select 2 Start/End Tests, then 1 Zones. Choose a demo zone, press ✓ and use Change Tabs to see TEST. Return to MENU and press ✓ on the same zone to end it. Repeat separately for any other active zone.',pdfPage:23},
     {mapNode:'leds',label:'Inspect the fascia indicator sequence',description:'Open Start/End Tests → LEDs. Press ✓ through the sample lamps or × to return. Power stays steady and is not among the lamps being tested; no outputs or buzzer operate.',pdfPage:26},
     {mapNode:'lcd',label:'Compare both LCD test patterns',description:'Open Start/End Tests → LCD. Select starts the first fictional checker pattern; Down inverts it and Back returns to the Test Menu.',pdfPage:27},
@@ -266,5 +348,14 @@ export const trainer = {
     {mapNode:'alarm-count',label:'Read the installed alarm count',description:'View Status → 3 Alarm Count shows the fictional installation total. No clearing is simulated.',pdfPage:33},
     {label:'Read a historic entry',description:'Select an event to see its time, type and location. Return to the same highlighted entry.',pdfPage:30},
   ],
-  initialState,press,view,
+  initialState,press,view,benchRoster,
+  benchHint:'Choose a fictional loop and fit OPAL detectors or modules. Use simulated Engineer Auto Learn, then check the points in Device Status. The CLIP example stays unchanged.',
+  benchInfo:s=>'FINDR fit target: Loop '+s.benchLoop,
+  savedPractice:{
+    key:'findr-notifier-pearl-opal-bench-v1',atomic:true,
+    benchMutation:(key,state)=>benchAction(key)||state.screen==='engineer-changes'&&(key==='select'||['one','two','digit-1','digit-2'].includes(key)),
+    snapshot:s=>({v:1,rows:getBench(s)}),
+    restore:r=>({...initialState(),benchRows:readPearlBench(r?.v===1?r.rows:[])}),
+  },
+  reset:s=>({...initialState(s.role),benchRows:s.benchRows,spare:s.spare,benchLoop:s.benchLoop}),
 };

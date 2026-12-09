@@ -15,6 +15,14 @@
       "edition": "NOTIFIER Pearl 2-loop Operating Manual · 997-670-000-2",
       "url": "https://www.plpfire.co.uk/wp-content/uploads/2019/12/Notifier-Pearl-Fire-Control-Panel-User-Manual.pdf",
       "totalPdfPages": 34
+    },
+    {
+      "id": "pearl-config-pt",
+      "title": "NOTIFIER Pearl Configuration Manual · 997-671-007-3",
+      "publisher": "NOTIFIER / Honeywell",
+      "edition": "Portuguese edition · Issue 3",
+      "url": "https://www.notifier.es/documentacion/notifier/manuales/997-671-007-3_Configuration_PT.pdf",
+      "totalPdfPages": 75
     }
   ],
   "numbering": {
@@ -1347,6 +1355,95 @@
           "printedPage": "5-18"
         }
       ]
+    },
+    {
+      "id": "pearl-engineer",
+      "parentId": null,
+      "label": "Engineer practice",
+      "kind": "menu",
+      "order": 66,
+      "simulationStatus": "implemented",
+      "summary": "Choose the existing fictional Engineer practice role. No access code or hardware connection.",
+      "access": "Fictional Engineer practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "pearl-config-pt",
+          "pdfPage": 10
+        }
+      ]
+    },
+    {
+      "id": "pearl-edit-config",
+      "parentId": "pearl-engineer",
+      "label": "Edit Configuration",
+      "kind": "menu",
+      "order": 67,
+      "simulationStatus": "implemented",
+      "summary": "English labels follow the Portuguese manufacturer configuration guide.",
+      "access": "Fictional Engineer practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "pearl-config-pt",
+          "pdfPage": 11
+        }
+      ]
+    },
+    {
+      "id": "pearl-loop-devices",
+      "parentId": "pearl-edit-config",
+      "label": "Loop Devices",
+      "kind": "menu",
+      "order": 68,
+      "simulationStatus": "implemented",
+      "summary": "Only the fictional Auto Learn branch is playable here.",
+      "access": "Fictional Engineer practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "pearl-config-pt",
+          "pdfPage": 11
+        }
+      ]
+    },
+    {
+      "id": "pearl-auto-learn",
+      "parentId": "pearl-loop-devices",
+      "label": "Auto Learn",
+      "kind": "menu",
+      "order": 69,
+      "simulationStatus": "implemented",
+      "summary": "Choose all or one fictional loop, OPAL/CLIP scan, and Add only or Add/Remove/Change. CLIP only stays a reference.",
+      "access": "Fictional Engineer practice",
+      "aliases": [
+        "loop learn",
+        "learn devices",
+        "autoconfigure"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "pearl-config-pt",
+          "pdfPage": 18
+        }
+      ]
+    },
+    {
+      "id": "pearl-learn-results",
+      "parentId": "pearl-auto-learn",
+      "label": "Auto Learn results",
+      "kind": "status",
+      "order": 70,
+      "simulationStatus": "implemented",
+      "summary": "Read per-loop added and removed counts. Fictitious OPAL points only.",
+      "access": "Fictional Engineer practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "pearl-config-pt",
+          "pdfPage": 19
+        }
+      ]
     }
   ],
   "coverage": {
@@ -1363,11 +1460,12 @@
       "OPAL / CLIP report fields and snapshot behaviour",
       "Silent sample LED sequence",
       "Fictional clock and date",
-      "Silent buzzer status"
+      "Silent buzzer status",
+      "Fictional OPAL Auto Learn, loop selection, add/remove modes and results"
     ],
     "excludedAreas": [
-      "Live access, alarm controls and commissioning.",
-      "Real test operations and output controls, live settings changes, access procedures, and separate commissioning documentation."
+      "Real access, interventions, alarm outputs, and live commissioning.",
+      "CLIP-only auto-learning, remote devices, unverified location-text keystrokes and other installer options."
     ],
     "confidence": "Manufacturer manual and offline trainer. No physical-panel verification.",
     "hardwareVerified": false
