@@ -6,7 +6,7 @@ import {
   setGentAccess, loadGentScenario, setGentZoneTest, tickGent, gentView,
   restoreGentState, leaveGent, findGentRoute, evaluateGentConditions,
 } from './gent-engine.mjs';
-import {vigilonDemoModels, changeVigilonDemoSpare, canChangeVigilonDemoSpare} from './gent-demo-devices.mjs';
+import {readVigilonBench,fitVigilonBench,allocateVigilonBench,vigilonBenchSource,withVigilonBenchAllocation,vigilonAllocationRefs} from './vigilon-bench-inventory.mjs';
 import {createHintFeedback} from './emulator-feedback.mjs';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -57,7 +57,7 @@ export function gentSearch(items, query) {
 }
 
 export function createGentController({app,db,toast}) {
-  let data,lessonsData,models,model,state,pending,spare=false,visible=false,token=0,section='panel',detail='';
+  let data,lessonsData,model,state,pending,benchRows=[],savedBaseline,saveConflict=false,visible=false,token=0,section='panel',detail='';
   let run=null,routeRun=null,completed={},hints=true,panelZoom='fit',lessonQuery='',helpQuery='',mapQuery='',helpCategory='',mapLimit=30;
   let scenarioChoice='normal',saveChain=Promise.resolve(),saveWarning=false,lastNotice='',completedNow=false,displayTimer=null,timerStartedAt=null;
   let depotModel, benchSession=null, depotJournal=null, depotBusy=false;
@@ -83,21 +83,38 @@ export function createGentController({app,db,toast}) {
     if(model)return;
     if(!pending)pending=(async()=>{
       const files=await Promise.all(['gent-vigilon','gent-lessons'].map(async name=>{const response=await fetch(`./data/${name}.json`);if(!response.ok)throw Error(`Could not load ${name}.`);return response.json();}));
-      [data,lessonsData]=files;data=withGentStandaloneReports(data);models=vigilonDemoModels(data,buildGentModel);
-      let saved=null;
+      [data,lessonsData]=files;data=withGentStandaloneReports(data);
+      let saved;
       try{saved=await db.setting(storeKey);const sound=await db.setting(soundKey);if(typeof sound==='boolean')feedback.setEnabled(sound);}catch{}
-      spare=saved?.demoSpare===true;model=spare?models.withSpare:models.base;
-      state=saved?.state?restoreGentState(model,saved.state):createGentState(model,{scenarioId:'normal',access:2});
-      completed=saved?.completed && typeof saved.completed==='object'?saved.completed:{};
-      hints=saved?.hints!==false;
+      adoptSaved(saved);
     })().catch(error=>{pending=null;model=null;throw error;});
     return pending;
   }
 
+  function makeMainModel(){return buildGentModel(vigilonBenchSource(withVigilonBenchAllocation(data),benchRows));}
+  function syncMissing(){
+    for(const row of benchRows)if(row.allocated&&!row.fitted&&state.inputs[row.id]!=='fault')state=setGentDeviceInput(model,state,row.id,'fault');
+  }
+  function adoptSaved(saved){
+    savedBaseline=saved;benchRows=readVigilonBench(data,saved?.benchRows,saved?.demoSpare===true);
+    model=makeMainModel();
+    state=saved?.state?restoreGentState(model,saved.state):createGentState(model,{scenarioId:'normal',access:2});
+    syncMissing();
+    completed=saved?.completed&&typeof saved.completed==='object'?saved.completed:{};hints=saved?.hints!==false;
+  }
   function save() {
-    if(!state||benchSession)return saveChain;
-    const payload=JSON.parse(JSON.stringify({version:1,state,completed,hints,demoSpare:spare}));
-    saveChain=saveChain.catch(()=>{}).then(()=>db.setSetting(storeKey,payload)).catch(()=>{
+    if(!state||benchSession||saveConflict)return saveChain;
+    const payload=JSON.parse(JSON.stringify({version:1,state,completed,hints,benchRows}));
+    saveChain=saveChain.catch(()=>{}).then(async()=>{
+      if(saveConflict||JSON.stringify(savedBaseline)===JSON.stringify(payload))return;
+      if(db.compareAndSetSetting){
+        if(!await db.compareAndSetSetting(storeKey,savedBaseline,payload)){
+          saveConflict=true;toast?.('A newer Vigilon save exists. Reload saved practice before repeating changes.');
+          if(visible)draw();return;
+        }
+      }else await db.setSetting(storeKey,payload);
+      savedBaseline=payload;
+    }).catch(()=>{
       if(!saveWarning){saveWarning=true;toast?.('GENT still works, but this device could not save your practice progress.');}
     });
     return saveChain;
@@ -233,14 +250,19 @@ export function createGentController({app,db,toast}) {
 
   const guidedActive=()=>Boolean(run&&!run.done||routeRun&&!routeRun.done);
   function demoDevices(v) {
-    const allowed=canChangeVigilonDemoSpare(v,state,guidedActive());
+    const allowed=!saveConflict&&!run&&!routeRun&&!v.status.fireCount&&!v.status.testCount;
+    const controls=data.fixture.loops.map(l=>{
+      const loop=Number(l.id??l.number),canFit=JSON.stringify(fitVigilonBench(data,benchRows,loop))!==JSON.stringify(benchRows);
+      const refit=benchRows.some(r=>r.loop===loop&&!r.fitted);
+      return button('demo-device-add',(refit?'Refit':'Fit')+' demo sensor · Loop '+loop,'secondary gent-compact',`data-loop="${loop}" ${allowed&&canFit?'':'disabled'}`);
+    }).join('');
     return `<section class="gent-card" aria-label="Demo devices"><h3>Demo devices</h3>
-      <p class="gent-note">FINDR practice only · no equipment connection or panel enrolment.</p>
-      <p role="status">${spare?'Demo optical sensor fitted':'Demo optical sensor not fitted'} · Loop 2 · Device 3 · Zone 3</p>
-      <div class="gent-inline">${button('demo-device-add','Add demo sensor','secondary gent-compact',allowed&&!spare?'':'disabled')}
-        ${button('demo-device-remove','Remove demo sensor','secondary gent-compact',allowed&&spare?'':'disabled')}</div>
-      <p class="gent-note">${allowed?'The spare appears in the Loop Map and the fictional device list.':'Finish the guided exercise or return the demo panel to normal before changing the spare.'}</p>
-      ${refs([{sourceId:'gent-vigilon-4188-1025-2015',pages:[31]}])}</section>`;
+      <p>Fit one or more fictional sensors below. Use Allocate on the simulated panel to add them to the selected loop’s map, then use the panel’s label menu to name them.</p>
+      ${saveConflict?'<p role="status">A newer Vigilon save exists. These changes were not saved.</p>'+button('reload-save','Reload saved practice'):''}
+      <div class="gent-inline">${controls}</div>
+      ${benchRows.length?`<ul>${benchRows.map(r=>`<li><p><strong>Loop ${r.loop} · Device ${r.address}</strong> · ${r.allocated?esc(state.labels.devices[r.id]||'Demo optical sensor')+' · '+(r.fitted?'Allocated':'Lost Device'):'Unknown Device · awaiting allocation'}</p>
+        ${r.fitted?button('demo-device-remove','Unfit demo sensor · '+r.id,'secondary gent-compact',`data-unit="${r.id}" ${allowed?'':'disabled'}`):''}</li>`).join('')}</ul>`:'<p>No extra demo sensors fitted.</p>'}
+      ${refs(vigilonAllocationRefs)}</section>`;
   }
 
   function simulator(v) {
@@ -408,7 +430,14 @@ export function createGentController({app,db,toast}) {
 
   function mutate(reducer,actionType='key') {
     pausePanelTimer();
-    const before=state;state=reducer(state);advance(before,actionType);save();draw();
+    const before=state;state=reducer(state);
+    if(!benchSession&&!saveConflict&&state.lastAction?.type==='vigilon-bench-allocate'&&state.lastAction.ok&&state.lastEvent?.sequence!==before.lastEvent?.sequence){
+      const card=state.lastEvent.card;
+      benchRows=allocateVigilonBench(data,benchRows,card);
+      model=makeMainModel();state=restoreGentState(model,state);syncMissing();
+      state.message='Practice loop '+card+' allocated';
+    }
+    advance(before,actionType);save();draw();
   }
 
   function routeTo(id,guided) {
@@ -455,14 +484,30 @@ export function createGentController({app,db,toast}) {
       else if(a.type==='acknowledge')mutate(s=>s,'lesson-action');
       return;
     }
+    if(action==='reload-save'){
+      saveChain.then(async()=>{
+        const latest=await db.setting(storeKey);
+        if(!visible||!saveConflict||benchSession)return;
+        cancelRun();adoptSaved(latest);saveConflict=false;draw();
+      }).catch(()=>toast?.('Could not reload the saved Vigilon practice.'));
+      return;
+    }
     if(action==='demo-device-add'||action==='demo-device-remove'){
-      const add=action==='demo-device-add';
-      if(spare===add||!canChangeVigilonDemoSpare(view(),state,guidedActive()))return;
-      state=changeVigilonDemoSpare(state,add);
-      spare=add;model=spare?models.withSpare:models.base;
+      const status=view().status;
+      if(saveConflict||benchSession||run||routeRun||status.fireCount||status.testCount)return;
+      if(action==='demo-device-add'){
+        const loop=Number(target.dataset.loop),missing=benchRows.find(r=>r.loop===loop&&!r.fitted);
+        benchRows=fitVigilonBench(data,benchRows,loop);
+        if(missing&&benchRows.some(r=>r.id===missing.id&&r.fitted))state=setGentDeviceInput(model,state,missing.id,'normal');
+      }else{
+        const row=benchRows.find(r=>r.id===target.dataset.unit&&r.fitted);
+        if(!row)return;
+        benchRows=readVigilonBench(data,benchRows.map(r=>r.id===row.id?{...r,fitted:false}:r));
+        syncMissing();
+      }
       save();draw();return;
     }
-    if(action==='scenario'||action==='normal'){cancelRun();state=loadGentScenario(model,state,action==='normal'?'normal':scenarioChoice);state=setGentAccess(model,state,2);save();draw();return;}
+    if(action==='scenario'||action==='normal'){cancelRun();state=loadGentScenario(model,state,action==='normal'?'normal':scenarioChoice);state=setGentAccess(model,state,2);if(!benchSession)syncMissing();save();draw();return;}
     if(action==='zone-test'){mutate(s=>setGentZoneTest(model,s,target.dataset.zone,target.dataset.value==='on'),'trainer');return;}
     if(action==='tick'){mutate(s=>tickGent(model,s,5000),'trainer');return;}
     if(action==='help-category'){helpCategory=target.dataset.value||'';draw();return;}
@@ -479,7 +524,7 @@ export function createGentController({app,db,toast}) {
   app.addEventListener('change',event=>{
     if(!visible||!model)return;
     if(event.target.hasAttribute('data-gent-scenario'))scenarioChoice=event.target.value;
-    if(event.target.hasAttribute('data-gent-input'))mutate(s=>setGentDeviceInput(model,s,event.target.dataset.gentInput,event.target.value),'trainer');
+    if(event.target.hasAttribute('data-gent-input')&&(benchSession||!benchRows.some(r=>r.id===event.target.dataset.gentInput&&!r.fitted)))mutate(s=>setGentDeviceInput(model,s,event.target.dataset.gentInput,event.target.value),'trainer');
   });
   document.addEventListener('keydown',event=>{if(document.querySelector('.onsite-dialog[open]'))return;
     if(!visible||section!=='panel'||!model||event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||event.repeat)return;

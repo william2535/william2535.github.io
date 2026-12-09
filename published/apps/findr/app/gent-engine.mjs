@@ -544,11 +544,18 @@ function applyEffect(model, state, name, args = {}, key = '') {
     scrollEvents(model, state, name === 'events-next' ? 1 : -1);
     return true;
   }
+  if (name === 'vigilon-bench-allocate') {
+    const card=Number(state.form.allocationCard);
+    if (!model.fixture.loops.some(loop=>Number(loop.id??loop.number)===card)) return reject(state,key,'Choose a fitted loop card on this fictional site.','invalid-target');
+    event(state,'bench-loop-allocated','FINDR practice loop allocated',{card},{historic:true,origin:'trainer'});
+    state.message='Practice loop '+card+' allocated';
+    return true;
+  }
   if (name === 'view-map') {
     const card = Number(state.form.card || state.form.loop);
     if (!model.fixture.loops.some(loop => Number(loop.id ?? loop.number) === card)) return reject(state, key, 'Choose a loop card from the fictional site.', 'invalid-target');
     const devices = model.fixture.devices.filter(device => Number(device.loop) === card);
-    state.display = {heading: `Loop ${card} map — FINDR fixture`, lines: devices.map(device => `${device.address}: ${state.labels.devices[device.id]}`)};
+    state.display = {heading: `Loop ${card} map — FINDR fixture`, lines: devices.map(device => `${device.address}: ${state.labels.devices[device.id]}`), ...(model.nodes['vigilon-bench-allocate']&&state.form.output!=='print'?{mapOffset:0}:{})};
     if (state.form.output === 'print') {
       state.printer.lastJob = {type: 'map', card, rows: clone(state.display.lines), at: stamp(state)};
       state.display.heading = `FINDR print: Loop ${card} map`;
@@ -783,6 +790,10 @@ export function pressGentKey(model, previous, rawKey) {
   if (node?.confidence === 'reference') {
     sourceOnly(state, key, node.note);
     return state;
+  }
+  if(Number.isInteger(state.display?.mapOffset)&&['PREVIOUS','NEXT'].includes(key)){
+    state.display.mapOffset=Math.max(0,Math.min(Math.max(0,state.display.lines.length-5),state.display.mapOffset+(key==='NEXT'?1:-1)));
+    action(state,key,'practice-map-scroll',true);return state;
   }
   // The operator guide explicitly supplies these soft keys for the Active list.
   if (isGentStandaloneReport(state.viewMode) && ['F2','F3','F4'].includes(key)) {
@@ -1031,7 +1042,13 @@ export function gentView(model, state) {
   let buttons = node && node.confidence !== 'reference' ? softKeys(node).map(button => ({key: button.key, label: button.label, enabled: button.enabled !== false})) : [];
   if (node?.behavior === 'printer') buttons = buttons.filter(button => state.printer.enabled || !['F1', 'F2'].includes(button.key)).map(button => button.key === 'F3' ? {...button, label: state.printer.enabled ? 'Off' : 'On'} : button);
   if (node) screen = {heading: node.title || node.label || node.id, lines: resolveLines(node.lines, state)};
-  if (state.display) screen = clone(state.display);
+  if (state.display) {
+    screen=clone(state.display);
+    if(Number.isInteger(screen.mapOffset)&&screen.lines.length>6){
+      const end=Math.min(screen.lines.length,screen.mapOffset+5);
+      screen.lines=[...screen.lines.slice(screen.mapOffset,end),`${screen.mapOffset+1}–${end} of ${screen.lines.length}  ↑ ↓`];
+    }
+  }
   if (state.clockDraft && node?.behavior === 'clock') screen = {heading: node.title || 'Set Clock', lines: [stamp({...state, clock: state.clockDraft}), `Editing: ${CLOCK_FIELDS[state.clockIndex]}`, 'Next / Retard / Advance / Enter']};
   if (isGentStandaloneReport(state.viewMode)) {
     const rows=gentStandaloneRows(model,state,state.viewMode.slice(11),activeEvents(model,state));
