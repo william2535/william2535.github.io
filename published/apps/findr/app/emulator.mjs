@@ -12,6 +12,7 @@ import {rehearsalStorageKey,rehearsalSnapshot,setRehearsalStatus,paintRehearsalS
 import {ORISEC_DEMO_PROFILE,orisecRows,orisecDemoInventory,orisecBlocked,changeOrisecDemoInventory,orisecDemoModel} from './orisec-demo-devices.mjs';
 import {loadingBayStorageKey,loadingBaySnapshot,setLoadingBayStatus,paintLoadingBaySnapshot,menvierLoadingBayModel} from './menvier-practice-site.mjs';
 import {MENVIER_DEMO_PROFILE,menvierRows,menvierInventory,menvierBlocked,menvierChange,menvierDemoModel} from './menvier-demo-devices.mjs';
+import {radioStudioStorageKey,radioStudioSnapshot,setRadioStudioStatus,paintRadioStudioSnapshot,pyronixStudioModel} from './pyronix-practice-site.mjs';
 import {PYRONIX_DEMO_PROFILE,pyronixRows,pyronixInventory,pyronixChange,pyronixDemoModel} from './pyronix-demo-devices.mjs';
 import {ACCENTA_DEMO_PROFILE,accentaRows,accentaZoneByDevice,accentaInventory,accentaChange,accentaDemoModel} from './accenta-demo-devices.mjs';
 import {RISCO_DEMO_PROFILE,riscoRows,riscoInventory,riscoBlocked,riscoChange,riscoDemoModel} from './risco-demo-devices.mjs';
@@ -248,7 +249,10 @@ export function createEmulatorController({app, profiles, db, toast}) {
       restore:'Restore Store Motion detector',simulate:'Simulate Store Motion tamper'}],
     [MENVIER_DEMO_PROFILE,{key:loadingBayStorageKey,snapshot:loadingBaySnapshot,change:setLoadingBayStatus,render:paintLoadingBaySnapshot,model:menvierLoadingBayModel,
       open:'Open Loading Bay practice site',title:'Loading Bay · fictional Menvier M800',point:'Delivery PIR · Zone 0006',menus:'View Zones and View Log',
-      restore:'Restore Delivery PIR',simulate:'Simulate Delivery PIR tamper'}]
+      restore:'Restore Delivery PIR',simulate:'Simulate Delivery PIR tamper'}],
+    [PYRONIX_DEMO_PROFILE,{key:radioStudioStorageKey,snapshot:radioStudioSnapshot,change:setRadioStudioStatus,render:paintRadioStudioSnapshot,model:pyronixStudioModel,
+      open:'Open Radio Studio practice site',title:'Radio Studio · fictional Pyronix Enforcer V11',point:'Radio Store PIR · Zone 06',menus:'View Inputs and Panel Log',
+      restore:'Restore Radio Store PIR',simulate:'Simulate Radio Store PIR tamper'}]
   ]);
   const practiceBenches = new Map(), practiceSnapshots = new Map(), practicePending = new Set();
   const isPracticeSite = model => practiceBenches.has(model?.id);
