@@ -1,5 +1,6 @@
 import {withGentStandaloneReports} from './gent-standalone-reports.mjs';
 import {helpBar} from './onsite.mjs';
+import {vigilonDepot,vigilonDepotStorageKey,makeVigilonDepotSource,depotTransitions,recordDepotInput} from './gent-vigilon-practice-site.mjs';
 import {
   buildGentModel, createGentState, pressGentKey, setGentDeviceInput, setGentFault,
   setGentAccess, loadGentScenario, setGentZoneTest, tickGent, gentView,
@@ -59,6 +60,7 @@ export function createGentController({app,db,toast}) {
   let data,lessonsData,models,model,state,pending,spare=false,visible=false,token=0,section='panel',detail='';
   let run=null,routeRun=null,completed={},hints=true,panelZoom='fit',lessonQuery='',helpQuery='',mapQuery='',helpCategory='',mapLimit=30;
   let scenarioChoice='normal',saveChain=Promise.resolve(),saveWarning=false,lastNotice='',completedNow=false,displayTimer=null,timerStartedAt=null;
+  let depotModel, benchSession=null, depotJournal=null, depotBusy=false;
   const feedback=createHintFeedback({enabled:true});
   const sourceById=()=>new Map((data?.sources||[]).map(source=>[source.id,source]));
   const currentLesson=()=>lessonsData?.lessons.find(lesson=>lesson.id===run?.lessonId);
@@ -93,7 +95,7 @@ export function createGentController({app,db,toast}) {
   }
 
   function save() {
-    if(!state)return saveChain;
+    if(!state||benchSession)return saveChain;
     const payload=JSON.parse(JSON.stringify({version:1,state,completed,hints,demoSpare:spare}));
     saveChain=saveChain.catch(()=>{}).then(()=>db.setSetting(storeKey,payload)).catch(()=>{
       if(!saveWarning){saveWarning=true;toast?.('GENT still works, but this device could not save your practice progress.');}
@@ -101,8 +103,82 @@ export function createGentController({app,db,toast}) {
     return saveChain;
   }
 
+  function restoreBench(){
+    if(!benchSession)return;
+    cancelRun();
+    ({model,state}=benchSession);
+    benchSession=null;
+  }
+
+  function readDepot(){
+    try {
+      const raw=localStorage.getItem(vigilonDepotStorageKey);
+      if(raw!==null)return JSON.parse(raw);
+    } catch { /* A blocked store does not prevent using this tab. */ }
+    return depotJournal;
+  }
+
+  function replayDepot(data){
+    let fresh=createGentState(depotModel,{scenarioId:'normal',access:2});
+    for(const input of depotTransitions(data))fresh=setGentDeviceInput(depotModel,fresh,vigilonDepot.device,input);
+    return fresh;
+  }
+
+  function openDepot(){
+    if(benchSession||depotBusy||guidedActive())return;
+    depotModel??=buildGentModel(makeVigilonDepotSource(data));
+    cancelRun();
+    benchSession={model,state};model=depotModel;
+    depotJournal=readDepot();state=replayDepot(depotJournal);
+    draw();
+    app.querySelector('[data-gent-action="depot-input"]')?.focus({preventScroll:true});
+  }
+
+  async function changeDepotInput(input){
+    if(!benchSession||depotBusy||!['fault','normal'].includes(input))return;
+    depotBusy=true;
+    const apply=()=>{
+      if(!benchSession)return;
+      const current=readDepot();
+      const next=recordDepotInput(current,input);
+      const previous=depotTransitions(current);
+      const same=JSON.stringify(previous)===JSON.stringify(depotTransitions(depotJournal));
+      if(!same)state=replayDepot(current);
+      if(input!==(previous.at(-1)||'normal'))state=setGentDeviceInput(model,state,vigilonDepot.device,input);
+      depotJournal=next;
+      try{localStorage.setItem(vigilonDepotStorageKey,JSON.stringify(next));}
+      catch{toast?.('This browser could not save the Depot history. It remains available in this tab.');}
+    };
+    try{
+      if(navigator.locks?.request)await navigator.locks.request(vigilonDepotStorageKey,apply);
+      else apply();
+    }catch{toast?.('Could not update the Depot scenario. Try the control again.');}
+    finally{depotBusy=false;}
+    if(benchSession){
+      draw();
+      app.querySelector('[data-gent-action="depot-input"]')?.focus({preventScroll:true});
+    }
+  }
+
+  globalThis.addEventListener?.('storage',event=>{
+    if(event.key!==vigilonDepotStorageKey||!benchSession||depotBusy)return;
+    depotJournal=readDepot();
+    state=replayDepot(depotJournal);
+    draw();
+  });
+
+  function depotControls(){
+    const action='secondary gent-compact';
+    if(!benchSession)return '<section class="gent-card gent-walk-card" aria-label="Practice site"><div><div class="eyebrow">VIRTUAL SITES</div><h2>Trace a lost device at the Depot.</h2><p>Try a fault and restoration without changing your training bench.</p></div>'+button('depot-open','Open Depot practice site',action,guidedActive()?'disabled':'')+'</section>';
+    const fault=state.inputs[vigilonDepot.device]==='fault';
+    return '<section class="gent-card" aria-label="Depot practice site"><div class="eyebrow">FICTIONAL OFFLINE SITE</div><h2>FINDR Depot</h2><p role="status">Stores sensor · Loop 2 · Device 7 · '+(fault?'Lost Device':'Normal')+'</p>'+
+      '<div class="gent-inline">'+button('depot-input',fault?'Restore Stores sensor':'Simulate lost Stores sensor',action,'data-value="'+(fault?'normal':'fault')+'" '+(depotBusy?'disabled':''))+button('depot-close','Back to training centre',action)+'</div>'+
+      '<p class="gent-note">Use the panel’s Loop Map and Historic events menu to trace the change. These site controls do not connect to equipment.</p>'+
+      refs([{sourceId:'gent-vigilon-4188-1025-2015',pages:[22]},{sourceId:'gent-vigilon-4188-1025-2015',pages:[31]}])+'</section>';
+  }
+
   function heading() {
-    return `<div class="gent-family-switch" aria-label="Choose GENT panel"><a href="#gent" aria-current="page">Vigilon · 4/6 loop</a><a href="#nano">Nano · single loop</a></div><header class="gent-heading"><div><div class="eyebrow">FINDR / FIRE PANEL TRAINING</div><h1>Meet the GENT Vigilon.</h1><p>4/6-loop panel with 2 km loop cards · July 2015 operator manual.<br>Learn the controls, practise the routes, understand what the panel is telling you.</p></div><span class="gent-badge">FICTIONAL TRAINING SITE</span></header><nav class="gent-tabs" aria-label="GENT trainer sections">${[['panel','Panel'],['learn','Learn'],['help','Help centre'],['map','Menu map'],['sources','Sources & scope']].map(([id,label])=>`<a href="#gent${id==='panel'?'':'/'+id}" ${section===id?'aria-current="page"':''}>${label}</a>`).join('')}<small>${lessonsData.lessons.length} guided lessons · ${Object.keys(completed).filter(id=>lessonsData.lessons.some(l=>l.id===id)).length} completed</small></nav>`;
+    return `<div class="gent-family-switch" aria-label="Choose GENT panel"><a href="#gent" aria-current="page">Vigilon · 4/6 loop</a><a href="#nano">Nano · single loop</a></div><header class="gent-heading"><div><div class="eyebrow">FINDR / FIRE PANEL TRAINING</div><h1>Meet the GENT Vigilon.</h1><p>4/6-loop panel with 2 km loop cards · July 2015 operator manual.<br>Learn the controls, practise the routes, understand what the panel is telling you.</p></div><span class="gent-badge">${benchSession?'FICTIONAL DEPOT SITE':'FICTIONAL TRAINING SITE'}</span></header><nav class="gent-tabs" aria-label="GENT trainer sections">${[['panel','Panel'],['learn','Learn'],['help','Help centre'],['map','Menu map'],['sources','Sources & scope']].map(([id,label])=>`<a href="#gent${id==='panel'?'':'/'+id}" ${section===id?'aria-current="page"':''}>${label}</a>`).join('')}<small>${lessonsData.lessons.length} guided lessons · ${Object.keys(completed).filter(id=>lessonsData.lessons.some(l=>l.id===id)).length} completed</small></nav>`;
   }
 
   function nextHint() {
@@ -173,7 +249,7 @@ export function createGentController({app,db,toast}) {
 
   function panel() {
     const v=view(),hint=nextHint(),message=v.screen?.message||state.lastAction?.message||lastNotice;
-    return `${!run&&!routeRun?walkTestFeature():''}${helpBar('gent')}<div class="gent-workspace"><div class="gent-console-column"><div class="gent-panel-toolbar"><small>${v.status.accessLevel>=2?(v.status.authenticatedLevel===3?'Demo door open · Engineering practice access':'Demo door open · Operator controls'):'Demo door closed · View only'} · ${v.status.normal?'Panel normal':'Check active indications'}</small><div class="gent-inline">${button('zoom',panelZoom==='fit'?'Larger keys':'Fit whole panel','secondary gent-compact gent-panel-zoom')}${button('door',v.status.accessLevel>=2?'Close demo door':'Open demo door','secondary gent-compact')}</div></div>${(run&&!run.done||routeRun&&!routeRun.done)?`<div class="gent-next-key" id="gent-next-cue"><span>${hints&&hint.key?'Next key':hints?'Next step':'Try it yourself'}<br><small>${esc(hint.recovery?'Return to the lesson screen':currentStep()?.title||titleOf(nodeFor(routeRun?.targetId)))}</small></span>${hints&&hint.key?`<kbd>${esc(keyLabels[hint.key]||hint.key)}</kbd>`:hints?'<span>Read the coach</span>':button('hints','SHOW HINTS','secondary gent-compact')}</div>`:''}${run&&!run.done&&currentStep()?`<section class="gent-mobile-step" aria-label="Current lesson step"><p>${esc(currentStep().explanation)}</p><p><strong>Look for:</strong> ${esc(currentStep().expected)}</p>${currentStep().action?button('lesson-action',lessonActionLabel(currentStep().action),'primary gent-compact'):''}${hint.openDoor?button('door','Open demo door','primary gent-compact'):''}</section>`:''}<div class="gent-panel-scroll" tabindex="0" aria-label="Panel controls; scroll sideways on smaller screens"><div class="gent-panel-stage">${gentPanelFace(v,{hintKey:hints?hint.key:null})}</div></div><p class="gent-panel-caption">Panel layout based on the operating manual, p7. <strong>On a phone, choose Larger keys to zoom in, then slide sideways to reach every control.</strong> The yellow highlight follows the next key.</p>${demoDevices(v)}${panelStatus(v)}<section class="gent-card"><div class="gent-step-count"><span>WHAT THE PANEL IS DOING</span></div><h3>${esc(v.screen?.heading||'Panel status')}</h3>${message?`<p role="status">${esc(message)}</p>`:''}<p>${esc(v.note||'Use Menu On/Off to open the operator menus.')}</p><p class="gent-note"><strong>Panel buzzer:</strong> ${v.status.buzzer?'sounding':'quiet'} · <strong>Alarm sounders:</strong> ${v.status.sounders?'running':'quiet'}. These are simulated output states; lesson sounds are optional feedback.</p>${v.screen?.field?`<p class="gent-callout"><strong>${esc(v.screen.field.label)}:</strong> ${esc(v.screen.field.displayValue??v.screen.field.value)}<br>Use the physical keys to enter or change the value.</p>`:''}<small>${(v.breadcrumb||[]).map(n=>esc(titleOf(n))).join(' › ')}</small>${refs(v.references)}</section>${simulator(v)}<details class="gent-card"><summary>Fictional event history</summary><ul class="gent-event-list">${v.events.slice(0,35).map(event=>`<li>${esc(event.message||event.label||event.type)}<small>${esc(event.time||event.timestamp||'')} ${esc(event.device||event.zone||'')}</small></li>`).join('')||'<li>No events recorded.</li>'}</ul></details></div><aside class="gent-side-column">${coach(v)}<section class="gent-card"><h3>Need the meaning behind a menu?</h3><p>Search common panel phrases, check indications or read why a sequence works.</p><div class="gent-inline"><a class="secondary gent-compact" href="#gent/help">Help centre →</a><a class="secondary gent-compact" href="#gent/map">Menu map →</a></div><p class="gent-note">For a real fire or suspected fire, follow the site emergency procedure. FINDR is an offline practice panel and has no connection to equipment.</p></section></aside></div>`;
+    return `${depotControls()}${!benchSession&&!run&&!routeRun?walkTestFeature():''}${helpBar('gent')}<div class="gent-workspace"><div class="gent-console-column"><div class="gent-panel-toolbar"><small>${v.status.accessLevel>=2?(v.status.authenticatedLevel===3?'Demo door open · Engineering practice access':'Demo door open · Operator controls'):'Demo door closed · View only'} · ${v.status.normal?'Panel normal':'Check active indications'}</small><div class="gent-inline">${button('zoom',panelZoom==='fit'?'Larger keys':'Fit whole panel','secondary gent-compact gent-panel-zoom')}${button('door',v.status.accessLevel>=2?'Close demo door':'Open demo door','secondary gent-compact')}</div></div>${(run&&!run.done||routeRun&&!routeRun.done)?`<div class="gent-next-key" id="gent-next-cue"><span>${hints&&hint.key?'Next key':hints?'Next step':'Try it yourself'}<br><small>${esc(hint.recovery?'Return to the lesson screen':currentStep()?.title||titleOf(nodeFor(routeRun?.targetId)))}</small></span>${hints&&hint.key?`<kbd>${esc(keyLabels[hint.key]||hint.key)}</kbd>`:hints?'<span>Read the coach</span>':button('hints','SHOW HINTS','secondary gent-compact')}</div>`:''}${run&&!run.done&&currentStep()?`<section class="gent-mobile-step" aria-label="Current lesson step"><p>${esc(currentStep().explanation)}</p><p><strong>Look for:</strong> ${esc(currentStep().expected)}</p>${currentStep().action?button('lesson-action',lessonActionLabel(currentStep().action),'primary gent-compact'):''}${hint.openDoor?button('door','Open demo door','primary gent-compact'):''}</section>`:''}<div class="gent-panel-scroll" tabindex="0" aria-label="Panel controls; scroll sideways on smaller screens"><div class="gent-panel-stage">${gentPanelFace(v,{hintKey:hints?hint.key:null})}</div></div><p class="gent-panel-caption">Panel layout based on the operating manual, p7. <strong>On a phone, choose Larger keys to zoom in, then slide sideways to reach every control.</strong> The yellow highlight follows the next key.</p>${benchSession?'':demoDevices(v)}${panelStatus(v)}<section class="gent-card"><div class="gent-step-count"><span>WHAT THE PANEL IS DOING</span></div><h3>${esc(v.screen?.heading||'Panel status')}</h3>${message?`<p role="status">${esc(message)}</p>`:''}<p>${esc(v.note||'Use Menu On/Off to open the operator menus.')}</p><p class="gent-note"><strong>Panel buzzer:</strong> ${v.status.buzzer?'sounding':'quiet'} · <strong>Alarm sounders:</strong> ${v.status.sounders?'running':'quiet'}. These are simulated output states; lesson sounds are optional feedback.</p>${v.screen?.field?`<p class="gent-callout"><strong>${esc(v.screen.field.label)}:</strong> ${esc(v.screen.field.displayValue??v.screen.field.value)}<br>Use the physical keys to enter or change the value.</p>`:''}<small>${(v.breadcrumb||[]).map(n=>esc(titleOf(n))).join(' › ')}</small>${refs(v.references)}</section>${benchSession?'':simulator(v)}<details class="gent-card"><summary>Fictional event history</summary><ul class="gent-event-list">${v.events.slice(0,35).map(event=>`<li>${esc(event.message||event.label||event.type)}<small>${esc(event.time||event.timestamp||'')} ${esc(event.device||event.zone||'')}</small></li>`).join('')||'<li>No events recorded.</li>'}</ul></details></div><aside class="gent-side-column">${benchSession?'':coach(v)}<section class="gent-card"><h3>Need the meaning behind a menu?</h3><p>Search common panel phrases, check indications or read why a sequence works.</p><div class="gent-inline"><a class="secondary gent-compact" href="#gent/help">Help centre →</a><a class="secondary gent-compact" href="#gent/map">Menu map →</a></div><p class="gent-note">For a real fire or suspected fire, follow the site emergency procedure. FINDR is an offline practice panel and has no connection to equipment.</p></section></aside></div>`;
   }
 
   function walkTestFeature() {
@@ -301,6 +377,7 @@ export function createGentController({app,db,toast}) {
 
   function startLesson(id,showHints=true) {
     const lesson=lessonsData.lessons.find(l=>l.id===id);if(!lesson)return;
+    restoreBench();
     cancelRun();state=loadGentScenario(model,state,typeof lesson.scenario==='string'?lesson.scenario:lesson.scenario?.id||'normal');
     state=setGentAccess(model,state,2);hints=showHints;run={id:uid(),lessonId:id,index:0,done:false};
     feedback.start(run.id);save();navigatePanel();
@@ -345,6 +422,7 @@ export function createGentController({app,db,toast}) {
 
   async function render(nextSection,nextDetail) {
     const stamp=++token;visible=true;section=['learn','help','map','sources'].includes(nextSection)?nextSection:'panel';detail=nextDetail?decodeURIComponent(nextDetail):'';
+    if(benchSession&&(section!=='panel'||nextSection==='coach'||nextSection==='guided'))restoreBench();
     if(!model)app.innerHTML='<div class="loading">Opening the GENT fire panel trainer…</div>';
     try{await load();if(stamp!==token||!visible||!location.hash.startsWith('#gent'))return;if(nextSection==='guided'){routeTo(detail,true);return;}if(nextSection==='coach'&&lessonsData.lessons.some(l=>l.id===detail)){startLesson(detail,true);return;}draw();}catch(error){if(stamp===token)app.innerHTML=`<div class="gent-empty"><h2>GENT could not load.</h2><p>${esc(error.message)}</p>${button('retry','Try again')}</div>`;}
   }
@@ -357,6 +435,10 @@ export function createGentController({app,db,toast}) {
     if(action==='retry'){render(section,detail);return;}
     if(!model)return;
     feedback.unlock();
+    if(action==='depot-open'){openDepot();return;}
+    if(action==='depot-close'&&benchSession){restoreBench();draw();app.querySelector('[data-gent-action="depot-open"]')?.focus({preventScroll:true});return;}
+    if(action==='depot-input'&&benchSession){void changeDepotInput(target.dataset.value);return;}
+    if(benchSession&&!['zoom','key','door'].includes(action))return;
     if(action==='zoom'){panelZoom=panelZoom==='fit'?'large':'fit';draw();return;}
     if(action==='key'){mutate(s=>pressGentKey(model,s,target.dataset.key));return;}
     if(action==='door'){mutate(s=>setGentAccess(model,s,view().status.accessLevel>=2?1:2),'trainer');return;}
@@ -409,7 +491,7 @@ export function createGentController({app,db,toast}) {
   document.addEventListener('visibilitychange',()=>{if(document.hidden){feedback.pause();pausePanelTimer();save();}else if(visible)draw();});
 
   function leave() {
-    if(!visible)return;visible=false;token++;cancelRun();if(state){state=leaveGent(model,state);save();}
+    if(!visible)return;visible=false;token++;if(benchSession){restoreBench();return;}cancelRun();if(state){state=leaveGent(model,state);save();}
   }
   async function flush(){if(state)await save();await saveChain;}
   return {render,leave,flush};
