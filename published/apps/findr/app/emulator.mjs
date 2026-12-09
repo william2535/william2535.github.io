@@ -5,7 +5,13 @@ import {APP_VERSION} from './version.mjs';
 import {GALAXY_DEMO_PROFILE,galaxyDemoInventory,canEditGalaxyDemo,changeGalaxyDemoInventory,galaxyDemoModel} from './galaxy-demo-devices.mjs';
 import {TEXECOM_DEMO_PROFILE,texecomRows,texecomDemoInventory,missingTexecomDependency,changeTexecomDemoInventory,texecomDemoModel} from './texecom-demo-devices.mjs';
 import {SCANTRONIC_DEMO_PROFILE,scantronicRows,scantronicDemoInventory,changeScantronicDemoInventory,scantronicDemoModel} from './scantronic-demo-devices.mjs';
+import {ORISEC_DEMO_PROFILE,orisecRows,orisecDemoInventory,orisecBlocked,changeOrisecDemoInventory,orisecDemoModel} from './orisec-demo-devices.mjs';
 const demoInventorySpecs={
+  [ORISEC_DEMO_PROFILE]:{
+    field:'orisecInventory',board:'FICTIONAL ORISEC CP-50',inventory:orisecDemoInventory,model:orisecDemoModel,change:changeOrisecDemoInventory,
+    rows:orisecRows,blocked:orisecBlocked,radioAddress:'11',
+    note:'Fit the demo W-XP before adding either wireless device. Remove both wireless devices before taking out the expander.',
+  },
   [SCANTRONIC_DEMO_PROFILE]:{
     field:'scantronicInventory',board:'FICTIONAL I-ON40H+',inventory:scantronicDemoInventory,model:scantronicDemoModel,change:changeScantronicDemoInventory,
     rows:scantronicRows,blocked:()=>false,radioAddress:'010',
