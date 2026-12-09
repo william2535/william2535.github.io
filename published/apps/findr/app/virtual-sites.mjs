@@ -32,18 +32,26 @@ export function virtualSiteFor(location,shell){
 export function virtualSiteHref(site){
   return (site.shell==='lab'?'./test-builds/index.html':'./')+'?virtual-site='+site.id+site.hash;
 }
-export function renderVirtualSites(root){
+const siteTabs=[
+  {id:'practice',label:'Pick a practice site',mark:'→'},
+  {id:'upload-site',label:'Upload a site',mark:'+',soon:true,detail:'Bring a panel download into FINDR to create a virtual site.'},
+  {id:'upload-zone-sketch',label:'Upload a Zone Sketch',mark:'+',soon:true,detail:'Bring a Zone Sketch plan into FINDR for virtual-site practice.'}
+];
+export function renderVirtualSites(root,id){
+  const current=siteTabs.find(tab=>tab.id===id);
   root.innerHTML=`<article class="virtual-sites"><header><span class="eyebrow">FICTIONAL · OFFLINE PRACTICE</span>
-    <h1>Virtual Sites</h1><p>Pick a site to recreate a fault and work through it on the panel or keypad. Your practice stays on this device.</p>
+    <h1>Virtual Sites</h1>
+    <p>Recreate faults on a practice panel or keypad. Your practice stays on this device.</p>
     <a class="back" href="#emulator">On a call-out? Open Emulators →</a></header>
-    ${['Fire','Intruder'].map(group=>`<section aria-labelledby="virtual-${group.toLowerCase()}"><h2 id="virtual-${group.toLowerCase()}">${group} sites</h2>
-      <ul>${virtualSites.filter(site=>site.group===group).map(site=>`<li><a href="${virtualSiteHref(site)}" data-virtual-card="${site.id}"><span><strong>${site.name}</strong><small>${site.panel}</small></span><span class="virtual-arrow" aria-hidden="true">→</span></a></li>`).join('')}</ul></section>`).join('')}</article>`;
+    <nav class="virtual-site-tabs" aria-label="Virtual Sites tabs">${siteTabs.map(tab=>`<a href="#virtual-sites/${tab.id}" data-virtual-tab="${tab.id}"${tab===current?' aria-current="page"':''}><span class="virtual-tab-icon" aria-hidden="true">${tab.mark}</span><strong>${tab.label}</strong>${tab.soon?'<small>Coming soon</small>':''}</a>`).join('')}</nav>
+    ${current?.id==='practice'?['Fire','Intruder'].map(group=>`<section aria-labelledby="virtual-${group.toLowerCase()}"><h2 id="virtual-${group.toLowerCase()}">${group} sites</h2>
+      <ul>${virtualSites.filter(site=>site.group===group).map(site=>`<li><a href="${virtualSiteHref(site)}" data-virtual-card="${site.id}"><span><strong>${site.name}</strong><small>${site.panel}</small></span><span class="virtual-arrow" aria-hidden="true">→</span></a></li>`).join('')}</ul></section>`).join(''):current?.soon?`<section class="virtual-site-preview" aria-labelledby="virtual-preview-title"><h2 id="virtual-preview-title">${current.label}</h2><p>${current.detail} Import isn’t available yet.</p></section>`:''}</article>`;
 }
 const exits='[data-gent-action="depot-close"],[data-conventional-action="site-close"],[data-xfp-action="college-close"],[data-twinflex-action="studio-close"],[data-minerva-action="gallery-close"],[data-emulator-action="shop-close"],[data-site-close],[data-key="demo-bench"]';
 let observer=null,activateTimer=0;
 export function mountVirtualContext(root,shell){
   observer?.disconnect();observer=null;clearTimeout(activateTimer);
-  const site=virtualSiteFor(location,shell),back=shell==='lab'?'../#virtual-sites':'./#virtual-sites';
+  const site=virtualSiteFor(location,shell),back=shell==='lab'?'../#virtual-sites/practice':'./#virtual-sites/practice';
   const previous=document.querySelector('[data-virtual-context]');
   previous?.remove();
   document.body.classList.toggle('is-virtual-site',Boolean(site));
@@ -73,7 +81,7 @@ export function bindVirtualExit(root,shell){
     if(!event.target.closest(exits)||!virtualSiteFor(location,shell))return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    location.assign(shell==='lab'?'../#virtual-sites':'./#virtual-sites');
+    location.assign(shell==='lab'?'../#virtual-sites/practice':'./#virtual-sites/practice');
   },true);
 }
 export function clearStaleVirtualContext(shell){
