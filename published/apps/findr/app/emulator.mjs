@@ -8,6 +8,7 @@ import {outpostStorageKey,outpostSnapshot,setOutpostStatus,paintOutpostSnapshot,
 import {TEXECOM_DEMO_PROFILE,texecomRows,texecomDemoInventory,missingTexecomDependency,changeTexecomDemoInventory,texecomDemoModel} from './texecom-demo-devices.mjs';
 import {workshopStorageKey,workshopSnapshot,setWorkshopStatus,paintWorkshopSnapshot,scantronicWorkshopModel} from './scantronic-practice-site.mjs';
 import {SCANTRONIC_DEMO_PROFILE,scantronicRows,scantronicDemoInventory,changeScantronicDemoInventory,scantronicDemoModel} from './scantronic-demo-devices.mjs';
+import {rehearsalStorageKey,rehearsalSnapshot,setRehearsalStatus,paintRehearsalSnapshot,orisecRehearsalModel} from './orisec-practice-site.mjs';
 import {ORISEC_DEMO_PROFILE,orisecRows,orisecDemoInventory,orisecBlocked,changeOrisecDemoInventory,orisecDemoModel} from './orisec-demo-devices.mjs';
 import {MENVIER_DEMO_PROFILE,menvierRows,menvierInventory,menvierBlocked,menvierChange,menvierDemoModel} from './menvier-demo-devices.mjs';
 import {PYRONIX_DEMO_PROFILE,pyronixRows,pyronixInventory,pyronixChange,pyronixDemoModel} from './pyronix-demo-devices.mjs';
@@ -66,7 +67,7 @@ import {
   buildEmulatorModel, createEmulatorState, pressEmulatorKey, openEmulatorNode,
   setEmulatorZone, setEmulatorRoot, restoreEmulatorState, emulatorView,
   setEmulatorText, applyEmulatorEdit, leaveEmulator as pauseEmulator,
-} from './emulator-engine.mjs?findr_release=0.46.67';
+} from './emulator-engine.mjs?findr_release=0.46.68';
 import {keypadFace, lookFor, practiceKeyboardKey} from './practice.mjs';
 import {prepareMenuMap, searchMenuMaps, menuBreadcrumbs} from './menu-map-engine.mjs';
 import {startHints, advanceHints} from './emulator-hints.mjs';
@@ -190,6 +191,7 @@ function emulatorFace(profile, screen, state = {}, miniature = false, view = {})
 }
 
 function keypadHint(profile, view) {
+  if (view.node?.practiceLogFilters?.length) return '← / → filters events · ↑ / ↓ browses events · Back returns';
   if (view.editor?.textMode === 'galaxy-picker') return 'A / B choose a character · ent adds · * erases · # changes mode · esc saves';
   if (view.editor?.textMode === 'orisec-picker') return '← / → choose a character · Enter adds · Apply text saves the FINDR draft · Back discards it';
   if (view.editor || view.mode === 'fields') return view.screen?.note || '';
@@ -239,7 +241,10 @@ export function createEmulatorController({app, profiles, db, toast}) {
       restore:'Restore Parts Store PIR',simulate:'Simulate Parts Store PIR tamper'}],
     [SCANTRONIC_DEMO_PROFILE,{key:workshopStorageKey,snapshot:workshopSnapshot,change:setWorkshopStatus,render:paintWorkshopSnapshot,model:scantronicWorkshopModel,
       open:'Open Workshop practice site',title:'Workshop · fictional i-on40H+',point:'Stock room PIR · Zone 006',menus:'Zone Resistances and View Log',
-      restore:'Restore Stock room PIR',simulate:'Simulate Stock room open circuit',fault:'Open circuit simulated'}]
+      restore:'Restore Stock room PIR',simulate:'Simulate Stock room open circuit',fault:'Open circuit simulated'}],
+    [ORISEC_DEMO_PROFILE,{key:rehearsalStorageKey,snapshot:rehearsalSnapshot,change:setRehearsalStatus,render:paintRehearsalSnapshot,model:orisecRehearsalModel,
+      open:'Open Rehearsal Room practice site',title:'Rehearsal Room · fictional Orisec CP-50',point:'Store Motion · Zone 06',menus:'View Zone Status and View Event Log',
+      restore:'Restore Store Motion detector',simulate:'Simulate Store Motion tamper'}]
   ]);
   const practiceBenches = new Map(), practiceSnapshots = new Map(), practicePending = new Set();
   const isPracticeSite = model => practiceBenches.has(model?.id);

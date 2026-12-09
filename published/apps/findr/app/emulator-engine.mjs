@@ -152,7 +152,10 @@ function addEvent(state,label,details='',zone=''){
   state.events.unshift({id:'emulator-'+state.steps+'-'+state.events.length,label,details,zone,time:nowLabel(),simulated:true});
   state.events=state.events.slice(0,state.eventCapacity||150);
 }
+const practiceLogFilter=(state,node)=>node.practiceLogFilters?.[frame(state).practiceLogIndex??0];
 function eventsFor(state,node){
+  const filter=practiceLogFilter(state,node)?.[0];
+  if(filter && filter!=='all')return state.events.filter(e=>e.category===filter);
   if(!node.filter)return state.events;
   if(node.filter==='access')return state.events.filter(e=>e.logs?.includes('access'));
   if(node.filter==='panel')return state.events.filter(e=>!e.logs||e.logs.includes('panel'));
@@ -675,6 +678,10 @@ export function pressEmulatorKey(model,previous,key){
   }
   if(node.mode==='zones'&&(own(node,'detailsKey')?key===node.detailsKey:((node.resistanceIdentity&&node.nameToggleKeys)||['details','left','right','area','chime']).includes(key))){state.details=!state.details;return state;}
   if(node.mode==='log'){
+    if(node.practiceLogFilters?.length && (key==='left'||key==='right')){
+      f.practiceLogIndex=wrap((f.practiceLogIndex??0)+(key==='right'?1:-1),node.practiceLogFilters.length);
+      state.eventIndex=0;return state;
+    }
     if(node.detailsKey?key===node.detailsKey:['details','right','left','area'].includes(key)){state.details=key==='left'&&!node.detailsKey?false:!state.details;return state;}
     const next=node.logNextKey||nav.logNextKey||'next',prev=node.logPreviousKey||nav.logPreviousKey||'previous';
     if(key===next||key===prev){
@@ -829,6 +836,11 @@ export function emulatorView(model,state){
     else if(model.id==='pyronix-enforcer')lines=['Omit Input ['+zone.address+']',zone.name+' '+(zone.omitted?'Yes':'No')];
     else lines=['Omit zones',zone.address+' '+zone.name+' '+(zone.eligible?zone.omitted?'✓':'×':'--')];
     note='Omission affects the fictional zone; it does not power off a device.';
+  }
+  else if(node.mode==='log' && node.practiceLogFilters?.length){
+    const event=eventsFor(state,node)[state.eventIndex], filter=practiceLogFilter(state,node)?.[1]||'All Events';
+    lines=event?[event.label,event.details,event.time,filter+' #'+event.seq]:['No events in this filter','','',filter];
+    note='Fictional event history. Left / right changes filter; up / down browses events.';
   }
   else if(node.mode==='log'){const event=eventsFor(state,node)[state.eventIndex];lines=event?[event.time+' '+event.label,state.details?event.details:event.zone||event.details]:['No demo events',''];note='Fictional event history, including changes made in this emulator.';}
   else if(node.mode==='walk'){
