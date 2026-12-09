@@ -3,6 +3,20 @@ import {helpBar} from './onsite.mjs';
 import {RELEASE_BASE_URL} from './deployment-config.mjs';
 import {APP_VERSION} from './version.mjs';
 import {GALAXY_DEMO_PROFILE,galaxyDemoInventory,canEditGalaxyDemo,changeGalaxyDemoInventory,galaxyDemoModel} from './galaxy-demo-devices.mjs';
+import {TEXECOM_DEMO_PROFILE,texecomRows,texecomDemoInventory,missingTexecomDependency,changeTexecomDemoInventory,texecomDemoModel} from './texecom-demo-devices.mjs';
+const demoInventorySpecs={
+  [GALAXY_DEMO_PROFILE]:{
+    field:'galaxyInventory',board:'FICTIONAL GD-48',inventory:galaxyDemoInventory,model:galaxyDemoModel,change:changeGalaxyDemoInventory,
+    rows:[['keypad','Mk7 wired keypad','RS485 bus'],['receiver','RF RIO receiver','Required for the wireless detector'],['radio','Wireless PIR','RF zone 1021']],
+    blocked:(inv,id)=>(id==='radio'&&!inv.receiver)||(id==='receiver'&&inv.radio),radioAddress:'1021',
+    note:'Fit the demo RF RIO first to add a wireless PIR. Remove that PIR before removing its receiver.',
+  },
+  [TEXECOM_DEMO_PROFILE]:{
+    field:'texecomInventory',board:'FICTIONAL PREMIER ELITE 48',inventory:texecomDemoInventory,model:texecomDemoModel,change:changeTexecomDemoInventory,
+    rows:texecomRows,blocked:missingTexecomDependency,radioAddress:'009',
+    note:'This demo uses panel firmware 2.11.x or later. Fit the 32XP-W first for either wireless device, then remove both wireless devices before removing the expander.',
+  },
+};
 import {
   buildEmulatorModel, createEmulatorState, pressEmulatorKey, openEmulatorNode,
   setEmulatorZone, setEmulatorRoot, restoreEmulatorState, emulatorView,
@@ -219,10 +233,10 @@ export function createEmulatorController({app, profiles, db, toast}) {
         const baseModel = buildEmulatorModel(map, profile);
         await loadSaved();
         const saved = restored[profile.id];
-        const galaxyInventory = profile.id === GALAXY_DEMO_PROFILE ? galaxyDemoInventory(saved?.galaxyInventory) : null;
-        const model = galaxyInventory ? galaxyDemoModel(baseModel, galaxyInventory) : baseModel;
-        let state = saved ? restoreEmulatorState(model, saved) : createEmulatorState(model);
-        if (galaxyInventory) state = {...state,galaxyInventory};
+        const spec=demoInventorySpecs[profile.id], inventory=spec?.inventory(saved?.[spec.field]);
+        const model=spec ? spec.model(baseModel,inventory) : baseModel;
+        const state=saved ? restoreEmulatorState(model,saved) : createEmulatorState(model);
+        if(spec)state[spec.field]=inventory;
         models.set(profile.id, model);
         sessions.set(profile.id, state);
         return model;
@@ -432,19 +446,15 @@ export function createEmulatorController({app, profiles, db, toast}) {
     return view.zone?.address || profile.zones[0]?.address;
   }
 
-  function galaxyDemoPanel(model,state) {
-    if(model.id !== GALAXY_DEMO_PROFILE) return '';
-    const inventory=galaxyDemoInventory(state.galaxyInventory), editable=canEditGalaxyDemo(state,Boolean(hint));
-    const rows=[
-      ['keypad','Mk7 wired keypad','RS485 bus'],
-      ['receiver','RF RIO receiver', 'Required for the wireless detector'],
-      ['radio','Wireless PIR', 'RF zone 1021'],
-    ].map(([id,label,note]) => {
-      const adding=!inventory[id], blocked=!editable || (id==='radio'&&!inventory.receiver) || (id==='receiver'&&inventory.radio);
-      const text=(adding?'Add ':'Remove ')+label;
-      return `<div class="galaxy-demo-device"><span><strong>${label}</strong><small>${note}</small></span>${button('galaxy-device',text,'secondary',`data-device="${id}" data-add="${adding}" data-emulator-focus="galaxy-${id}" ${blocked?'disabled':''}`)}</div>`;
+  function intruderDemoInventoryPanel(model,state) {
+    const spec=demoInventorySpecs[model.id];
+    if(!spec)return '';
+    const inventory=spec.inventory(state[spec.field]),editable=canEditGalaxyDemo(state,Boolean(hint));
+    const rows=spec.rows.map(([id,label,note])=>{
+      const adding=!inventory[id],blocked=!editable||spec.blocked(inventory,id);
+      return `<div class="galaxy-demo-device"><span><strong>${esc(label)}</strong><small>${esc(note)}</small></span>${button('inventory-device',(adding?'Add ':'Remove ')+esc(label),'secondary',`data-device="${id}" data-add="${adding}" data-emulator-focus="inventory-${id}" ${blocked?'disabled':''}`)}</div>`;
     }).join('');
-    return `<section class="emulator-demo-panel" aria-label="Demo devices"><div class="emulator-card-heading"><div><span class="emulator-overline">FICTIONAL GD-48</span><h2>Demo devices</h2></div></div><div class="galaxy-demo-devices">${rows}</div><p class="emulator-small">${!editable?'Return to the starting keypad menu, unset the demo and finish any active guide or test to change devices.':'Fit the demo RF RIO first to add a wireless PIR. Remove that PIR before removing its receiver. These controls do not reproduce hardware enrolment.'}</p></section>`;
+    return `<section class="emulator-demo-panel" aria-label="Demo devices"><div class="emulator-card-heading"><div><span class="emulator-overline">${esc(spec.board)}</span><h2>Demo devices</h2></div></div><div class="galaxy-demo-devices">${rows}</div><p class="emulator-small">${!editable?'Return to the starting keypad menu, unset the demo and finish any active guide or test to change devices.':esc(spec.note)+' These controls do not reproduce hardware enrolment.'}</p></section>`;
   }
 
   function demoPanel(model, state, view) {
@@ -523,7 +533,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
       <div class="emulator-heading"><div><div class="eyebrow">FREE-USE KEYPAD EMULATOR</div><h1>${esc(shortTitle(profile))}</h1><p>${esc(look.model)} style · ${esc(root?.role || 'Authorised access')} session</p></div><label class="emulator-profile-switch">Keypad<select data-emulator-profile-select data-emulator-focus="profile-select" aria-label="Choose keypad family">${profiles.map(item => `<option value="${esc(item.id)}" ${item.id === profile.id ? 'selected' : ''}>${esc(shortTitle(item))}</option>`).join('')}</select></label></div>
       <div class="emulator-session-bar"><label for="emulator-access">Access menu<select id="emulator-access" data-emulator-root-select data-emulator-focus="root-select">${model.roots.map(item => `<option value="${esc(item.id)}" ${item.id === state.rootId ? 'selected' : ''}>${esc(item.label)}</option>`).join('')}</select></label><div class="emulator-session-copy"><strong>${esc(root?.edition || 'Manual-based menu')}</strong><span>Authorised access is already granted. Values and events are fictional.</span></div>${button('reset-prompt',icon('reset')+' Reset demo','emulator-reset-button','data-emulator-focus="reset"')}</div>
       ${resetPrompt ? `<div class="emulator-reset-confirm" role="alert"><div><strong>Reset this demo panel?</strong><p>This clears this keypad’s fictional settings and events, then starts a fresh session.</p></div><div>${button('confirm-reset','Reset this demo','danger','data-emulator-focus="confirm-reset"')}${button('cancel-reset','Keep my demo','secondary','data-emulator-focus="cancel-reset"')}</div></div>` : ''}
-      ${helpBar(model.id,{trainerScope:profile.scope,edition:profile.edition})}<div class="emulator-workspace"><div class="emulator-console"><section class="emulator-keypad-stage ${hint?'has-hints':''}"><div class="emulator-stage-top"><span>${esc(look.short)}</span><span class="emulator-live-label">SIMULATED PANEL</span></div>${hintPanel(model,state)}${emulatorFace(profile,screen,state,false,view)}<div class="emulator-key-hint">${esc(keypadHint(profile,view))}</div><div class="emulator-feedback" role="status" aria-live="polite" aria-atomic="true">${esc(view.feedback || state.feedback || 'Use the keypad to explore. The display changes as you press its keys.')}</div><details class="emulator-keyboard-help" data-emulator-details="keyboard"${opened('keyboard')}><summary>Keyboard controls</summary><p>${esc(keyboardHelp(profile))}</p></details></section>${reportPanel(state,view)}${searchPanel(model)}${historyPanel(model,state,view)}</div><aside class="emulator-sidebar">${currentScreen(model,state,view)}${galaxyDemoPanel(model,state)}${demoPanel(model,state,view)}${evidence(model,view)}</aside></div>
+      ${helpBar(model.id,{trainerScope:profile.scope,edition:profile.edition})}<div class="emulator-workspace"><div class="emulator-console"><section class="emulator-keypad-stage ${hint?'has-hints':''}"><div class="emulator-stage-top"><span>${esc(look.short)}</span><span class="emulator-live-label">SIMULATED PANEL</span></div>${hintPanel(model,state)}${emulatorFace(profile,screen,state,false,view)}<div class="emulator-key-hint">${esc(keypadHint(profile,view))}</div><div class="emulator-feedback" role="status" aria-live="polite" aria-atomic="true">${esc(view.feedback || state.feedback || 'Use the keypad to explore. The display changes as you press its keys.')}</div><details class="emulator-keyboard-help" data-emulator-details="keyboard"${opened('keyboard')}><summary>Keyboard controls</summary><p>${esc(keyboardHelp(profile))}</p></details></section>${reportPanel(state,view)}${searchPanel(model)}${historyPanel(model,state,view)}</div><aside class="emulator-sidebar">${currentScreen(model,state,view)}${intruderDemoInventoryPanel(model,state)}${demoPanel(model,state,view)}${evidence(model,view)}</aside></div>
       <p class="emulator-footer-note">${esc(look.recognition)}. This is a manual-based emulator with a fictional site. It does not connect to alarm hardware. Menus with incomplete key behaviour are identified inside the emulator.</p>
     </section>`;
     renderResults();
@@ -592,22 +602,24 @@ export function createEmulatorController({app, profiles, db, toast}) {
       if (action === 'cancel-reset') {resetPrompt=false;paint('reset');return;}
       if (action === 'confirm-reset') {
         clearHints();resetPrompt=false;demoZones.delete(model.id);
-        const freshModel=model.id===GALAXY_DEMO_PROFILE?galaxyDemoModel(model,null):model;
+        const spec=demoInventorySpecs[model.id],freshModel=spec?spec.model(model,null):model;
         models.set(model.id,freshModel);
         update(createEmulatorState(freshModel,{rootId:state.rootId}),'keypad');return;
       }
-      if (action === 'galaxy-device' && model.id===GALAXY_DEMO_PROFILE && canEditGalaxyDemo(state,Boolean(hint))) {
-        const before=galaxyDemoInventory(state.galaxyInventory), device=target.dataset.device, adding=target.dataset.add==='true';
-        const after=changeGalaxyDemoInventory(before,device,adding);
-        if (JSON.stringify(before)===JSON.stringify(after))return;
-        const nextModel=galaxyDemoModel(model,after);
-        const next=restoreEmulatorState(nextModel,state);
-        next.galaxyInventory=after;
+      if (action === 'inventory-device' && canEditGalaxyDemo(state,Boolean(hint))) {
+        const spec=demoInventorySpecs[model.id];
+        if(!spec)return;
+        const before=spec.inventory(state[spec.field]),device=target.dataset.device,adding=target.dataset.add==='true';
+        const after=spec.change(before,device,adding);
+        if(JSON.stringify(before)===JSON.stringify(after))return;
+        const nextModel=spec.model(model,after),next=restoreEmulatorState(nextModel,state);
+        next[spec.field]=after;
         if(device==='radio') {
-          if(adding)demoZones.set(model.id,'1021');
+          if(adding)demoZones.set(model.id,spec.radioAddress);
           else demoZones.delete(model.id);
         }
-        next.feedback=(adding?'Added ':'Removed ')+({keypad:'the demo Mk7 wired keypad',receiver:'the demo RF RIO receiver',radio:'the demo wireless PIR'}[device])+'.';
+        const label=spec.rows.find(row=>row[0]===device)?.[1];
+        next.feedback=model.id===GALAXY_DEMO_PROFILE?(adding?'Added ':'Removed ')+({keypad:'the demo Mk7 wired keypad',receiver:'the demo RF RIO receiver',radio:'the demo wireless PIR'}[device])+'.':(adding?'Added: ':'Removed: ')+label+'.';
         models.set(model.id,nextModel);update(next,focus);return;
       }
       if(action==='show-report'){
