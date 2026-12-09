@@ -2,6 +2,7 @@
  * FINDR offline fictional trainer. Based on Advanced MxPro 4 user manual 680-015-10A,
  * PDF pages 7–10, 14, 18–19, 22 and 31–32; 680-014-13 pp. 28–37. No live panel or access-control interface.
  */
+import {mx4SiteKey,mx4Snapshot,changeMx4Status,mx4SiteReport} from './mxpro4-practice-site.mjs';
 const fixtures = [
   {zone:'0008', location:'TRAINING ANNEX', device:'Practice office detector', type:'SMOKE', loop:'1', address:'012', fault:'DEVICE MISSING'},
   {zone:'0021', location:'TRAINING LANDING', device:'Upper landing detector', type:'HEAT', loop:'2', address:'026', fault:'DEVICE MISSING'},
@@ -22,9 +23,10 @@ const parseDate=v=>new Date(Date.UTC(2000+Number(v.slice(4)),Number(v.slice(2,4)
 const validDate=v=>/^\d{6}$/.test(v)&&parseDate(v).getUTCDate()===Number(v.slice(0,2))&&parseDate(v).getUTCMonth()+1===Number(v.slice(2,4));
 const clockLabel=v=>sep(v.time,4,':')+' '+sep(v.date,6,'/');
 const spare={...fixtures[0],address:'013',device:'Demo spare heat detector',type:'HEAT'};
-const deviceRoster=s=>[...fixtures,...(s.storedSpare?[{...spare,fault:s.wireSpare?'Present':'Missing'}]:[])];
-const zoneIds=fixtures.map(f=>f.zone);
-const byZone=s=>deviceRoster(s).filter(p=>p.zone===zoneIds[s.reportIndex]);
+const deviceRoster=s=>s.archive?s.archive.report.devices:[...fixtures,...(s.storedSpare?[{...spare,fault:s.wireSpare?'Present':'Missing'}]:[])];
+const zoneIds=s=>deviceRoster(s).filter((p,i,rows)=>rows.findIndex(q=>q.zone===p.zone)===i).map(f=>f.zone);
+const activeFaults=s=>s.archive?s.archive.report.faults:fixtures;
+const byZone=s=>deviceRoster(s).filter(p=>p.zone===zoneIds(s)[s.reportIndex]);
 const loopRoster=s=>deviceRoster(s).filter(p=>p.loop===String(s.loop));
 const panelSamples=[
   ['01.0','Sounder A','5.5 V','Normal'],['01.1','Sounder B','5.6 V','Normal'],
@@ -83,7 +85,10 @@ const submenuParents = {
   main:'home',level1:'home',commission1:'home',commission2:'commission1',loopSelect:'commission1',loopMenu:'loopSelect',loopList:'loopMenu',learnNew:'loopMenu',learnMissing:'loopMenu',learnSummary:'loopMenu',
 };
 const selectMenu = (state, screen, row = 0, column = 0) => ({...state, screen, row, column});
-const listEntries = state => state.fireOnly ? history.filter(item => item.type === 'FIRE ALARM') : history;
+const listEntries = state => {
+  const entries=state.archive?state.archive.report.history:history;
+  return state.fireOnly?entries.filter(item=>item.type==='FIRE ALARM'):entries;
+};
 const scrollKeys = ['up','down'];
 const bound = (value, max) => Math.max(0, Math.min(value, max));
 const numbered = value => String(value).padStart(4,'0');
@@ -111,6 +116,14 @@ const canChangeSpare=s=>s.onTest.length===0&&['home','main','level1','commission
 function press(previous, key) {
   const state = previous.feedback ? {...previous,feedback:''} : previous;
   const {screen} = state;
+  if(state.archive){
+    if(key.startsWith('practice-role:')||key.startsWith('demo-')||key==='sample-detector')return previous;
+    if(key==='enter'){
+      const selected=menus[screen]?.[state.row]?.[state.column];
+      if(screen==='main'&&!['VIEW','STATUS'].includes(selected))return {...state,feedback:'Archive practice uses VIEW. Switch back to the bench for the other exercises.'};
+      if(screen==='viewMenu'&&!['FAULTS','INPUTS','LOG'].includes(selected))return {...state,feedback:'Archive practice uses FAULTS, INPUTS and LOG.'};
+    }
+  }
   if(benchKeys.includes(key)){
     if(!canChangeSpare(state))return previous;
     const adding=key==='demo-add-spare';
@@ -187,7 +200,7 @@ function press(previous, key) {
   }
   if(screen==='commissionZones'&&scrollKeys.includes(key))return selections(state,fixtures,key==='up'?-1:1);
   if(screen==='viewZones'){
-    const z=zoneIds;
+    const z=zoneIds(state);
     if(scrollKeys.includes(key))return selections(state,z,key==='up'?-1:1);
     if(key==='right')return {...state,screen:state.report==='INPUTS'?'viewZoneText':'viewPoints',pointIndex:0};
   }
@@ -196,7 +209,7 @@ function press(previous, key) {
     if(key==='left')return {...state,screen:'viewZones'};
   }
   if(screen==='viewPoints'){
-    const points=state.report==='INPUTS'?byZone(state):outputSamples.filter(p=>p[0]===zoneIds[state.reportIndex]);
+    const points=state.report==='INPUTS'?byZone(state):outputSamples.filter(p=>p[0]===zoneIds(state)[state.reportIndex]);
     if(scrollKeys.includes(key))return {...state,pointIndex:bound(state.pointIndex+(key==='down'?1:-1),points.length-1)};
     if(key==='right'&&state.report==='INPUTS')return {...state,screen:'viewPointDetail'};
     if(key==='left')return {...state,screen:state.report==='INPUTS'?'viewZoneText':'viewZones'};
@@ -238,7 +251,7 @@ function press(previous, key) {
   }
   if (screen === 'home') {
     if (key === 'menu') return selectMenu(state,root(state));
-    if (key === 'right') return {...state,screen:'faultZones',faultReturn:'home',faultIndex:0};
+    if (key === 'right' && activeFaults(state).length) return {...state,screen:'faultZones',faultReturn:'home',faultIndex:0};
     return state;
   }
   const menu = menus[screen];
@@ -280,7 +293,9 @@ function press(previous, key) {
       const target=['INPUTS','OUTPUTS'].includes(selected)?'viewZones':selected==='PANEL'?'panelReport':'viewReport';
       return {...state,screen:target,report:selected,reportIndex:0,pointPage:0,viewRow:state.row,viewColumn:state.column};
     }
-    if (selected === 'FAULTS') return {...state,screen:'faultZones',faultReturn:'viewMenu',faultIndex:0};
+    if (selected === 'FAULTS') return activeFaults(state).length
+      ? {...state,screen:'faultZones',faultReturn:'viewMenu',faultIndex:0}
+      : {...state,feedback:'No active faults; View Menu stays open.'};
     if (selected === 'LOG') return selectMenu(state,'logOptions');
     if (selected === 'ALARM COUNTER') return {...state,screen:'counter'};
     if (selected === 'ALL EVENTS' || selected === 'FIRE EVENTS ONLY') {
@@ -290,7 +305,7 @@ function press(previous, key) {
   }
   if (screen === 'faultZones') {
     if (key === 'right') return {...state,screen:'faultInputs'};
-    if (scrollKeys.includes(key)) return {...state,faultIndex:bound(state.faultIndex + (key === 'up' ? -1 : 1),fixtures.length-1)};
+    if (scrollKeys.includes(key)) return {...state,faultIndex:bound(state.faultIndex + (key === 'up' ? -1 : 1),activeFaults(state).length-1)};
   }
   if (screen === 'faultInputs' && key === 'right') return {...state,screen:'faultDetail'};
   if (screen === 'events' && scrollKeys.includes(key)) {
@@ -308,18 +323,19 @@ const cursor = (flag,label) => flag ? `[${label}]` : label;
 
 function view(state) {
   const {screen} = state;
-  const output = (title,lines,note) => ({title,lines,indicators:indicators.map(i=>i.label==='Test'?{...i,active:state.onTest.length>0}:i),note:state.feedback || note});
+  const output = (title,lines,note) => ({title,lines,indicators:indicators.map(i=>i.label==='Test'?{...i,active:state.onTest.length>0}:i.label==='Fault'&&state.archive?{...i,active:activeFaults(state).length>0}:i),note:state.feedback || note});
   if(screen==='displayTest')return {
     ...output('LCD & KEY TEST',[state.displayKey===null?'Press an arrow, ✓ or a digit.':'KEY: '+state.displayKey,'Indicator and display check'],
       'Fictional indicators only. No sounders or outputs. ESC returns to Test; the demo idle button reproduces the manual’s normal-screen timeout without waiting.'),
     lcdInverted:true,indicators:indicators.map(i=>({...i,active:true,pattern:undefined})),
   };
-  const fault = fixtures[state.faultIndex];
+  const faults=activeFaults(state), fault=faults[state.faultIndex];
+  if(screen==='home'&&state.archive&&!faults.length)return output('Archive · Level 2',['SYSTEM NORMAL','Fictional Archive'], 'Only simulated devices and events are shown.');
   if (screen === 'home') return {...output('Level '+state.role.slice(2)+' · Training display', [
-    `ZONE ${fixtures[0].zone}   ${fixtures[0].fault}`,
-    fixtures[0].location, fixtures[0].device.toUpperCase(),...(state.clock!==baseClock?['DEMO '+clockLabel(state.clock)]:[]),
-    `[${fixtures.length} Zones in Fault   More >]`,
-  ], 'This is a fictional panel. Press Menu for the selected role or use → for the faults summary.'),current:fixtures.length+' zones in fault · More'};
+    `ZONE ${faults[0].zone}   ${faults[0].fault}`,
+    faults[0].location, faults[0].device.toUpperCase(),...(state.clock!==baseClock?['DEMO '+clockLabel(state.clock)]:[]),
+    `[${faults.length} Zones in Fault   More >]`,
+  ], 'This is a fictional panel. Press Menu for the selected role or use → for the faults summary.'),current:faults.length+' zones in fault · More'};
   if(screen==='testZones')return {...output(state.onTest.length+' Zones in Test',[
     'ZONE  TEST STATE  LOCATION',...fixtures.map((f,i)=>cursor(i===state.testRow,f.zone+'  '+(state.onTest.includes(i)?'IN TEST':'—')+(state.tested.includes(i)?' !':'')+'  '+f.location)),
   ],'Highlight a fictional zone and use ✓ to toggle. Trigger the demo detector, then ESC → FINISHED TEST.'),current:'Zone '+fixtures[state.testRow].zone};
@@ -381,18 +397,18 @@ function view(state) {
       'Use ↑/↓ to browse fictional circuits. These sample readouts are not measurements or acceptance limits.');
   }
   if(screen==='viewZoneText'){
-    const zone=fixtures[state.reportIndex];
+    const zone=deviceRoster(state).find(p=>p.zone===zoneIds(state)[state.reportIndex]);
     return output('Zone '+zone.zone+' Location',[zone.location,'Fictional zone label','More >'],
       'This intermediate screen shows the full location. → lists inputs and ESC or ← returns.');
   }
   if(screen==='viewZones')return rowReport(state.report==='INPUTS'?'Zones with Inputs':'Zones with Outputs','ZONE  LOCATION',
-    fixtures.map(p=>p.zone+'  '+p.location),state.reportIndex,'Use ↑/↓ and → to open the selected fictional zone. ESC returns.');
+    zoneIds(state).map(id=>id+'  '+deviceRoster(state).find(p=>p.zone===id).location),state.reportIndex,'Use ↑/↓ and → to open the selected fictional zone. ESC returns.');
   if(screen==='viewPoints'||screen==='viewPointDetail'){
-    const input=state.report==='INPUTS',zoneId=zoneIds[state.reportIndex];
+    const input=state.report==='INPUTS',zoneId=zoneIds(state)[state.reportIndex];
     const items=input?byZone(state):outputSamples.filter(v=>v[0]===zoneId),p=items[state.pointIndex];
     const title=(input?'Inputs':'Outputs')+' in Zone '+zoneId;
     if(screen==='viewPointDetail'){
-      const lines=input?[p.device,'STATE '+p.fault,'TYPE '+p.type+' · VALUE '+(p.type==='HEAT'?'23':'31'),'NODE 1 · LOOP '+p.loop+' · ADDRESS '+p.address]:
+      const lines=input?[p.device,'STATE '+p.fault,'TYPE '+p.type+' · VALUE '+(state.archive&&p.fault==='DEVICE MISSING'?'—':p.type==='HEAT'?'23':'31'),'NODE 1 · LOOP '+p.loop+' · ADDRESS '+p.address]:
         [p[4],'STATE '+p[2],'TYPE '+p[3],'ADDRESS '+p[1]];
       return output('View '+(input?'Input':'Output')+' detail',lines,'Read-only fictional point. No control actions are available. ESC or ← returns.');
     }
@@ -424,7 +440,7 @@ function view(state) {
       current:menus[screen][state.row][state.column],meta:screen==='logOptions'?'':'User 1 Node 1'};
   }
   if (screen === 'faultZones') return {...output('Zones in Fault', [
-    'ZONE   LOCATION', ...fixtures.map((item,index)=>cursor(index===state.faultIndex,`${item.zone}   ${item.location}`)),
+    'ZONE   LOCATION', ...faults.map((item,index)=>cursor(index===state.faultIndex,`${item.zone}   ${item.location}`)),
   ], 'Use ↑ or ↓ to highlight a zone, then → to see its point.'), current:'Zone '+fault.zone};
   if (screen === 'faultInputs') return {...output(`Faults in Zone ${fault.zone}`, [
     'LP   ADRS   STATE', `[${fault.loop}   ${fault.address}.0   ${fault.fault}]`, 'More >',
@@ -432,9 +448,10 @@ function view(state) {
   if (screen === 'faultDetail') return output(`Point detail · Zone ${fault.zone}`, [
     fault.fault, fault.device, fault.type, `LOOP ${fault.loop}   ADDRESS ${fault.address}   NODE 1`,
   ], 'All point labels and readings are simulated. ESC returns to the previous screen.');
-  if (screen === 'counter') return output('View Alarm Counter', ['0000000002'],
+  if (screen === 'counter') return output('View Alarm Counter', [state.archive?'0000000000':'0000000002'],
     'Fictional historical counter. It is not an active fire indication. ESC returns to View Menu.');
   const event = listEntries(state)[state.eventIndex];
+  if(!event)return output(state.fireOnly?'View Fire Events':'View All Events',[state.fireOnly?'No fire events':'No events recorded'],'ESC returns to the View Menu.');
   return {...output(state.fireOnly ? 'View Fire Events' : 'View All Events', [
     `ENTRY ${numbered(event.entry)}   ${event.time}`,
     `${event.date}   ${event.type}`,
@@ -443,6 +460,28 @@ function view(state) {
   ], '↑ shows newer events and ↓ older ones. Type a fictional entry number and press ✓ to jump within the selected log. ESC returns to View Menu.'),numericEntry:true};
 }
 
+function syncArchive(state,journal){
+  if(!state.archive)return state;
+  const prior=listEntries(state)[state.eventIndex]?.entry;
+  let next={...state,archive:{...state.archive,journal:mx4Snapshot(journal),report:mx4SiteReport(journal)}};
+  if(next.screen==='events'&&next.eventIndex>0)next.eventIndex=Math.max(0,listEntries(next).findIndex(e=>e.entry===prior));
+  if(['faultDetail','faultInputs','faultZones'].includes(next.screen)&&!activeFaults(next).length){
+    next=selectMenu(next,next.faultReturn,0,next.faultReturn==='viewMenu'?1:0);
+    next.feedback='Archive aisle detector restored; no active faults.';
+  }
+  return next;
+}
+
+const practiceSite={
+  key:mx4SiteKey,title:'Archive · fictional Mx-4200',description:'Trace a missing detector through Faults, Inputs and the Event Log. Only this fictional site changes.',
+  openLabel:'Open Archive practice site',faultLabel:'Simulate missing Archive detector',restoreLabel:'Restore Archive detector',
+  snapshot:mx4Snapshot,
+  active:s=>Boolean(s.archive),faulted:s=>s.archive?.journal.status==='missing',
+  open:(bench,journal)=>({...initialState(),archive:{bench,journal:mx4Snapshot(journal),report:mx4SiteReport(journal)}}),
+  close:state=>state.archive?.bench??state,sync:syncArchive,
+  change:(state,latest)=>changeMx4Status(latest,latest.status==='missing'?'normal':'missing'),
+  current:s=>s.archive?.journal??mx4Snapshot(),
+};
 export const trainer = {
   id:'mxpro4',menuMapId:'advanced-mxpro4', title:'Advanced MxPro 4 · Mx-4200', category:'Fire', packId:'advanced-fire',
   scope:'Interactive Mx-4200 front, matched to manual 680-015-10A (Mx4200-023 onward). Offline read-only reports, local demo clock, fictional spare records, and a silent simulated walk test. No system controls, codes or live equipment.',
@@ -453,7 +492,7 @@ export const trainer = {
     title:'Advanced Electronics MxPro 4 user manual 680-015-10A',
     url:'https://vitalsystemservices.co.uk/wp-content/uploads/2023/06/MxPro4-User-Manual.pdf',
   },
-  roles,controlAvailable:(s,key)=>benchKeys.includes(key)?canChangeSpare(s)&&(key==='demo-add-spare'?!(s.wireSpare&&s.storedSpare):s.wireSpare||s.storedSpare):key==='demo-display-idle'?s.screen==='displayTest':key==='demo-loop-spare'?s.role==='al3'&&s.screen==='loopMenu'&&s.loop===1:
+  roles,practiceSite,controlAvailable:(s,key)=>s.archive?false:benchKeys.includes(key)?canChangeSpare(s)&&(key==='demo-add-spare'?!(s.wireSpare&&s.storedSpare):s.wireSpare||s.storedSpare):key==='demo-display-idle'?s.screen==='displayTest':key==='demo-loop-spare'?s.role==='al3'&&s.screen==='loopMenu'&&s.loop===1:
     key==='sample-detector'?s.screen==='testZones'&&s.onTest.includes(s.testRow):true,
   sources:[{title:'Advanced MxPro 4 commissioning manual · 680-014-13',url:'https://resources.prairieskyconsulting.com/dorm-03/doc/subFIRE/680-014-13%20MxPro4%20Installation.pdf'}],
   controls:[

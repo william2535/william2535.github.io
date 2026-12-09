@@ -1,6 +1,6 @@
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.46.26-cabinet-practice';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.46.56';
+import {trainers} from './registry.mjs?findr_release=0.46.74';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.43.131';
 
 const content = document.querySelector('#content');
@@ -21,7 +21,7 @@ function indicatorMarker(item) {
   return `<li data-active="${active}"${color ? ` data-color="${color}"` : ''}${flashing ? ' data-flashing="true"' : ''}><b aria-hidden="true"></b>${esc(item.label)}: ${flashing ? 'flashing' : active ? 'on' : 'off'}</li>`;
 }
 
-let packPromise, routeVersion = 0;
+let packPromise, routeVersion = 0, clearPracticeSiteListener;
 try {
   const size = localStorage.getItem('findr-large-text');
   if (size === 'extra-large') document.documentElement.style.fontSize = '160%';
@@ -2353,7 +2353,15 @@ function euroMiniScreen(screen){
 
 function renderTrainer(t) {
   let state = t.initialState(), lampTimeout, fermax123Timeout, sentriDisplayTimer;
-  const savedPractice=t.savedPractice;
+  const savedPractice=t.savedPractice, practiceSite=t.practiceSite;
+  let localPracticeSite=practiceSite?.snapshot();
+  const readPracticeSite=()=>{
+    try{
+      const raw=localStorage.getItem(practiceSite.key);
+      if(raw!==null)return practiceSite.snapshot(JSON.parse(raw));
+    }catch{}
+    return localPracticeSite;
+  };
   let lastPracticeSave='';
   if(savedPractice){
     try{const raw=localStorage.getItem(savedPractice.key);if(raw){state=savedPractice.restore(JSON.parse(raw));lastPracticeSave=raw;}}catch{}
@@ -2471,6 +2479,10 @@ function renderTrainer(t) {
   content.innerHTML = `<div class="nav"><a class="button" href="${isPublishedPanel(t.id)?'../#emulator':'#builds'}">← ${isPublishedPanel(t.id)?'All emulators':'All test builds'}</a><a class="button" href="${packPath(t.packId)}">Open manual pack</a></div>
     <p class="eyebrow">OFFLINE TRAINING · ${esc(t.category.toUpperCase())}</p><h1>${esc(t.title)}</h1>
     <p class="intro">${esc(t.scope)}</p>
+    ${practiceSite?`<section class="demo" aria-label="Fictional practice site">
+      <h2>${esc(practiceSite.title)}</h2><p>${esc(practiceSite.description)}</p>
+      <div class="actions"><button type="button" data-site-open>${esc(practiceSite.openLabel)}</button>
+        <button type="button" data-site-change hidden></button><button type="button" data-site-close hidden>Back to training bench</button></div></section>`:''}
     ${t.roles?.length?`<div class="lab-access-bar"><label for="lab-access-role">Practice access mode</label>
       <select id="lab-access-role" data-lab-role>${t.roles.map(role=>`<option value="${esc(role.id)}"${role.id===state.role?' selected':''}>${esc(role.label)} mode</option>`).join('')}</select>
       <small>Switches the practice menus and actions. No real access code required.</small></div>`:''}
@@ -2657,7 +2669,15 @@ function renderTrainer(t) {
     }
     const screen = t.view(state);
     const role = content.querySelector('[data-lab-role]');
-    if(role)role.value=state.role;
+    if(role){role.value=state.role;if(practiceSite)role.disabled=practiceSite.active(state);}
+    if(practiceSite){
+      const active=practiceSite.active(state);
+      content.querySelector('[data-site-open]').hidden=active;
+      content.querySelector('[data-site-close]').hidden=!active;
+      const change=content.querySelector('[data-site-change]');
+      change.hidden=!active;
+      change.textContent=practiceSite.faulted(state)?practiceSite.restoreLabel:practiceSite.faultLabel;
+    }
     if(t.controlAvailable)for(const button of content.querySelectorAll('.demo [data-key]'))
       button.hidden=!t.controlAvailable(state,button.dataset.key);
     let cursorLabel = mx && screen.matrix ? screen.matrix[screen.selected[0]][screen.selected[1]] : '';
@@ -3762,6 +3782,31 @@ function renderTrainer(t) {
       ||(/^\d$/.test(event.key)?'digit-'+event.key:'');
     if(key){event.preventDefault();state=t.press(state,key);paint();}
   });
+  if(practiceSite){
+    content.querySelector('[data-site-open]').addEventListener('click',()=>{
+      localPracticeSite=readPracticeSite();
+      state=practiceSite.open(state,localPracticeSite);paint();
+      content.querySelector('[data-site-change]').focus({preventScroll:true});
+    });
+    content.querySelector('[data-site-close]').addEventListener('click',()=>{
+      state=practiceSite.close(state);paint();
+      content.querySelector('[data-site-open]').focus({preventScroll:true});
+    });
+    content.querySelector('[data-site-change]').addEventListener('click',()=>{
+      if(!practiceSite.active(state))return;
+      localPracticeSite=practiceSite.change(state,readPracticeSite());
+      try{localStorage.setItem(practiceSite.key,JSON.stringify(localPracticeSite));}catch{}
+      state=practiceSite.sync(state,localPracticeSite);paint();
+    });
+    const sync=event=>{
+      if(event.key!==practiceSite.key)return;
+      localPracticeSite=practiceSite.snapshot();
+      localPracticeSite=readPracticeSite();
+      if(practiceSite.active(state)){state=practiceSite.sync(state,localPracticeSite);paint();}
+    };
+    window.addEventListener('storage',sync);
+    clearPracticeSiteListener=()=>window.removeEventListener('storage',sync);
+  }
   const input = content.querySelector('[data-feedback]'), copied=content.querySelector('[data-copy-status]');
   content.querySelector('[data-copy]').addEventListener('click',async ()=>{
     const screen=t.view(state);
@@ -3774,6 +3819,8 @@ function renderTrainer(t) {
   paint();
 }
 function route() {
+  clearPracticeSiteListener?.();
+  clearPracticeSiteListener=null;
   const version=++routeVersion, hash=location.hash;
   const buildHash=hash==='#build/advanced-mxpro5'?'#build/mxpro5':hash;
   const t=buildHash.startsWith('#build/') && trainers.find(t=>buildHash==='#build/'+t.id);
