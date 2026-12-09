@@ -7512,7 +7512,7 @@ scene.onpointermove=e=>{
   usedGesture=true;if(selected!==heightDrag.id)select(heightDrag.id);
   el('Height').value=(Math.round(restrict(heightDrag.height+(heightDrag.y-e.clientY)*heightDrag.mPerPixel,.01,60)*100)/100).toFixed(2);el('Basis').value='assumed';update();
  }else if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5){
-  usedGesture=true;angle=drag.angle+(e.clientX-drag.x)*.009;draw();
+  usedGesture=true;angle=drag.angle-(e.clientX-drag.x)*.009;draw();
  }
 };
 function finishPointer(e,tap){
