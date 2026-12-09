@@ -39,7 +39,7 @@ import {checkForAppUpdate, describeAppLaunchError} from './app-update.mjs';
 import {createPracticeController} from './practice.mjs';
 import {createMenuMapController} from './menu-map.mjs?findr_release=0.46.32';
 import {createEmulatorController} from './emulator.mjs?findr_release=0.46.32';
-import {createGentController} from './gent.mjs?findr_release=0.46.32';
+import {createGentController} from './gent.mjs?findr_release=0.46.53-demo-spare';
 import {createNanoController} from './gent-nano.mjs?findr_release=0.46.32';
 import {createConventionalFireController} from './conventional-fire.mjs?findr_release=0.46.32';
 import {createXfpController} from './xfp.mjs';

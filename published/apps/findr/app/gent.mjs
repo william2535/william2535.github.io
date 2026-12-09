@@ -5,6 +5,7 @@ import {
   setGentAccess, loadGentScenario, setGentZoneTest, tickGent, gentView,
   restoreGentState, leaveGent, findGentRoute, evaluateGentConditions,
 } from './gent-engine.mjs';
+import {vigilonDemoModels, changeVigilonDemoSpare, canChangeVigilonDemoSpare} from './gent-demo-devices.mjs';
 import {createHintFeedback} from './emulator-feedback.mjs';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -55,7 +56,7 @@ export function gentSearch(items, query) {
 }
 
 export function createGentController({app,db,toast}) {
-  let data,lessonsData,model,state,pending,visible=false,token=0,section='panel',detail='';
+  let data,lessonsData,models,model,state,pending,spare=false,visible=false,token=0,section='panel',detail='';
   let run=null,routeRun=null,completed={},hints=true,panelZoom='fit',lessonQuery='',helpQuery='',mapQuery='',helpCategory='',mapLimit=30;
   let scenarioChoice='normal',saveChain=Promise.resolve(),saveWarning=false,lastNotice='',completedNow=false,displayTimer=null,timerStartedAt=null;
   const feedback=createHintFeedback({enabled:true});
@@ -80,9 +81,10 @@ export function createGentController({app,db,toast}) {
     if(model)return;
     if(!pending)pending=(async()=>{
       const files=await Promise.all(['gent-vigilon','gent-lessons'].map(async name=>{const response=await fetch(`./data/${name}.json`);if(!response.ok)throw Error(`Could not load ${name}.`);return response.json();}));
-      [data,lessonsData]=files;data=withGentStandaloneReports(data);model=buildGentModel(data);
+      [data,lessonsData]=files;data=withGentStandaloneReports(data);models=vigilonDemoModels(data,buildGentModel);
       let saved=null;
       try{saved=await db.setting(storeKey);const sound=await db.setting(soundKey);if(typeof sound==='boolean')feedback.setEnabled(sound);}catch{}
+      spare=saved?.demoSpare===true;model=spare?models.withSpare:models.base;
       state=saved?.state?restoreGentState(model,saved.state):createGentState(model,{scenarioId:'normal',access:2});
       completed=saved?.completed && typeof saved.completed==='object'?saved.completed:{};
       hints=saved?.hints!==false;
@@ -92,7 +94,7 @@ export function createGentController({app,db,toast}) {
 
   function save() {
     if(!state)return saveChain;
-    const payload=JSON.parse(JSON.stringify({version:1,state,completed,hints}));
+    const payload=JSON.parse(JSON.stringify({version:1,state,completed,hints,demoSpare:spare}));
     saveChain=saveChain.catch(()=>{}).then(()=>db.setSetting(storeKey,payload)).catch(()=>{
       if(!saveWarning){saveWarning=true;toast?.('GENT still works, but this device could not save your practice progress.');}
     });
@@ -153,13 +155,25 @@ export function createGentController({app,db,toast}) {
     return `<section class="gent-card"><div class="eyebrow">YOUR OWN PRACTICE PANEL</div><h2>Start with a guided lesson.</h2><p>Learn a complete task with a highlighted next key, an explanation at each step and checks against what the panel actually did.</p><a class="primary gent-compact" href="#gent/learn">Explore ${lessonsData.lessons.length} lessons →</a><div class="gent-practice-code">FINDR customer practice code: <code>${esc(data.fixture?.trainingPin||'2468')}</code><br>Walk-test engineering practice code: <code>${esc(data.fixture?.trainingEngineeringPin||'3917')}</code><br>Both are made up for this emulator. They are not manufacturer or site codes.</div><details class="gent-details"><summary>Keyboard shortcuts</summary><p>Use letters and numbers to type. Enter accepts a PIN or label; use the displayed F1–F4 prompt for numeric selections. Esc toggles Menu On/Off. The on-screen controls show the actual panel labels.</p></details></section>`;
   }
 
+  const guidedActive=()=>Boolean(run&&!run.done||routeRun&&!routeRun.done);
+  function demoDevices(v) {
+    const allowed=canChangeVigilonDemoSpare(v,state,guidedActive());
+    return `<section class="gent-card" aria-label="Demo devices"><h3>Demo devices</h3>
+      <p class="gent-note">FINDR practice only · no equipment connection or panel enrolment.</p>
+      <p role="status">${spare?'Demo optical sensor fitted':'Demo optical sensor not fitted'} · Loop 2 · Device 3 · Zone 3</p>
+      <div class="gent-inline">${button('demo-device-add','Add demo sensor','secondary gent-compact',allowed&&!spare?'':'disabled')}
+        ${button('demo-device-remove','Remove demo sensor','secondary gent-compact',allowed&&spare?'':'disabled')}</div>
+      <p class="gent-note">${allowed?'The spare appears in the Loop Map and the fictional device list.':'Finish the guided exercise or return the demo panel to normal before changing the spare.'}</p>
+      ${refs([{sourceId:'gent-vigilon-4188-1025-2015',pages:[31]}])}</section>`;
+  }
+
   function simulator(v) {
     return `<details class="gent-card gent-sim"><summary>Training controls · fictional site</summary><p>These controls create events for practice. They are FINDR controls, outside the panel face.</p><label for="gent-scenario">Start a scenario</label><select id="gent-scenario" data-gent-scenario>${asArray(data.scenarios).map(s=>`<option value="${esc(s.id)}" ${s.id===scenarioChoice?'selected':''}>${esc(s.title||s.label||s.id)}</option>`).join('')}</select><div class="gent-inline" style="margin-top:10px">${button('scenario','Load scenario','secondary gent-compact')}${button('normal','Fresh normal panel','subtle gent-compact')}</div><p>Loading a scenario starts a fresh fictional panel and ends the current lesson. Completed lessons stay saved.</p><div class="gent-device-list">${v.devices.map(d=>`<div class="gent-device-row"><strong>${esc(d.label||d.name||d.id)}</strong><small>${esc(d.id)} · Zone ${esc(d.zoneId||d.zone||'')}</small>${d.disablementScopeUnknown?'<span class="gent-state-tag">Zone disabled · MCP scope not verified</span>':d.effectivelyDisabled?'<span class="gent-state-tag">Sensing disabled</span>':''}<label for="gent-input-${esc(d.id)}">Simulated input</label><select id="gent-input-${esc(d.id)}" data-gent-input="${esc(d.id)}">${['normal','fire','fault'].map(input=>`<option value="${input}" ${d.input===input?'selected':''}>${input==='normal'?'Normal input':input==='fire'?'Fire stimulus':'Device fault'}</option>`).join('')}</select></div>`).join('')}</div><h3>Zone-test scenario presets</h3><p>These FINDR controls preset a fictional test state. To learn the panel menu sequence, start Walk test with SHOW HINTS.</p><div class="gent-inline">${v.zones.map(z=>button('zone-test',`${esc(z.label||z.id)}: ${z.test?'finish test':'demonstrate test'}`,'secondary gent-compact',`data-zone="${esc(z.id)}" data-value="${z.test?'off':'on'}"`)).join('')}${button('tick','Advance simulated time 5 seconds','subtle gent-compact')}</div><p class="gent-note">Zone tests stop when you leave or reload this trainer. Real panel procedures still require an explicit end-of-test check.</p></details>`;
   }
 
   function panel() {
     const v=view(),hint=nextHint(),message=v.screen?.message||state.lastAction?.message||lastNotice;
-    return `${!run&&!routeRun?walkTestFeature():''}${helpBar('gent')}<div class="gent-workspace"><div class="gent-console-column"><div class="gent-panel-toolbar"><small>${v.status.accessLevel>=2?(v.status.authenticatedLevel===3?'Demo door open · Engineering practice access':'Demo door open · Operator controls'):'Demo door closed · View only'} · ${v.status.normal?'Panel normal':'Check active indications'}</small><div class="gent-inline">${button('zoom',panelZoom==='fit'?'Larger keys':'Fit whole panel','secondary gent-compact gent-panel-zoom')}${button('door',v.status.accessLevel>=2?'Close demo door':'Open demo door','secondary gent-compact')}</div></div>${(run&&!run.done||routeRun&&!routeRun.done)?`<div class="gent-next-key" id="gent-next-cue"><span>${hints&&hint.key?'Next key':hints?'Next step':'Try it yourself'}<br><small>${esc(hint.recovery?'Return to the lesson screen':currentStep()?.title||titleOf(nodeFor(routeRun?.targetId)))}</small></span>${hints&&hint.key?`<kbd>${esc(keyLabels[hint.key]||hint.key)}</kbd>`:hints?'<span>Read the coach</span>':button('hints','SHOW HINTS','secondary gent-compact')}</div>`:''}${run&&!run.done&&currentStep()?`<section class="gent-mobile-step" aria-label="Current lesson step"><p>${esc(currentStep().explanation)}</p><p><strong>Look for:</strong> ${esc(currentStep().expected)}</p>${currentStep().action?button('lesson-action',lessonActionLabel(currentStep().action),'primary gent-compact'):''}${hint.openDoor?button('door','Open demo door','primary gent-compact'):''}</section>`:''}<div class="gent-panel-scroll" tabindex="0" aria-label="Panel controls; scroll sideways on smaller screens"><div class="gent-panel-stage">${gentPanelFace(v,{hintKey:hints?hint.key:null})}</div></div><p class="gent-panel-caption">Panel layout based on the operating manual, p7. <strong>On a phone, choose Larger keys to zoom in, then slide sideways to reach every control.</strong> The yellow highlight follows the next key.</p>${panelStatus(v)}<section class="gent-card"><div class="gent-step-count"><span>WHAT THE PANEL IS DOING</span></div><h3>${esc(v.screen?.heading||'Panel status')}</h3>${message?`<p role="status">${esc(message)}</p>`:''}<p>${esc(v.note||'Use Menu On/Off to open the operator menus.')}</p><p class="gent-note"><strong>Panel buzzer:</strong> ${v.status.buzzer?'sounding':'quiet'} · <strong>Alarm sounders:</strong> ${v.status.sounders?'running':'quiet'}. These are simulated output states; lesson sounds are optional feedback.</p>${v.screen?.field?`<p class="gent-callout"><strong>${esc(v.screen.field.label)}:</strong> ${esc(v.screen.field.displayValue??v.screen.field.value)}<br>Use the physical keys to enter or change the value.</p>`:''}<small>${(v.breadcrumb||[]).map(n=>esc(titleOf(n))).join(' › ')}</small>${refs(v.references)}</section>${simulator(v)}<details class="gent-card"><summary>Fictional event history</summary><ul class="gent-event-list">${v.events.slice(0,35).map(event=>`<li>${esc(event.message||event.label||event.type)}<small>${esc(event.time||event.timestamp||'')} ${esc(event.device||event.zone||'')}</small></li>`).join('')||'<li>No events recorded.</li>'}</ul></details></div><aside class="gent-side-column">${coach(v)}<section class="gent-card"><h3>Need the meaning behind a menu?</h3><p>Search common panel phrases, check indications or read why a sequence works.</p><div class="gent-inline"><a class="secondary gent-compact" href="#gent/help">Help centre →</a><a class="secondary gent-compact" href="#gent/map">Menu map →</a></div><p class="gent-note">For a real fire or suspected fire, follow the site emergency procedure. FINDR is an offline practice panel and has no connection to equipment.</p></section></aside></div>`;
+    return `${!run&&!routeRun?walkTestFeature():''}${helpBar('gent')}<div class="gent-workspace"><div class="gent-console-column"><div class="gent-panel-toolbar"><small>${v.status.accessLevel>=2?(v.status.authenticatedLevel===3?'Demo door open · Engineering practice access':'Demo door open · Operator controls'):'Demo door closed · View only'} · ${v.status.normal?'Panel normal':'Check active indications'}</small><div class="gent-inline">${button('zoom',panelZoom==='fit'?'Larger keys':'Fit whole panel','secondary gent-compact gent-panel-zoom')}${button('door',v.status.accessLevel>=2?'Close demo door':'Open demo door','secondary gent-compact')}</div></div>${(run&&!run.done||routeRun&&!routeRun.done)?`<div class="gent-next-key" id="gent-next-cue"><span>${hints&&hint.key?'Next key':hints?'Next step':'Try it yourself'}<br><small>${esc(hint.recovery?'Return to the lesson screen':currentStep()?.title||titleOf(nodeFor(routeRun?.targetId)))}</small></span>${hints&&hint.key?`<kbd>${esc(keyLabels[hint.key]||hint.key)}</kbd>`:hints?'<span>Read the coach</span>':button('hints','SHOW HINTS','secondary gent-compact')}</div>`:''}${run&&!run.done&&currentStep()?`<section class="gent-mobile-step" aria-label="Current lesson step"><p>${esc(currentStep().explanation)}</p><p><strong>Look for:</strong> ${esc(currentStep().expected)}</p>${currentStep().action?button('lesson-action',lessonActionLabel(currentStep().action),'primary gent-compact'):''}${hint.openDoor?button('door','Open demo door','primary gent-compact'):''}</section>`:''}<div class="gent-panel-scroll" tabindex="0" aria-label="Panel controls; scroll sideways on smaller screens"><div class="gent-panel-stage">${gentPanelFace(v,{hintKey:hints?hint.key:null})}</div></div><p class="gent-panel-caption">Panel layout based on the operating manual, p7. <strong>On a phone, choose Larger keys to zoom in, then slide sideways to reach every control.</strong> The yellow highlight follows the next key.</p>${demoDevices(v)}${panelStatus(v)}<section class="gent-card"><div class="gent-step-count"><span>WHAT THE PANEL IS DOING</span></div><h3>${esc(v.screen?.heading||'Panel status')}</h3>${message?`<p role="status">${esc(message)}</p>`:''}<p>${esc(v.note||'Use Menu On/Off to open the operator menus.')}</p><p class="gent-note"><strong>Panel buzzer:</strong> ${v.status.buzzer?'sounding':'quiet'} · <strong>Alarm sounders:</strong> ${v.status.sounders?'running':'quiet'}. These are simulated output states; lesson sounds are optional feedback.</p>${v.screen?.field?`<p class="gent-callout"><strong>${esc(v.screen.field.label)}:</strong> ${esc(v.screen.field.displayValue??v.screen.field.value)}<br>Use the physical keys to enter or change the value.</p>`:''}<small>${(v.breadcrumb||[]).map(n=>esc(titleOf(n))).join(' › ')}</small>${refs(v.references)}</section>${simulator(v)}<details class="gent-card"><summary>Fictional event history</summary><ul class="gent-event-list">${v.events.slice(0,35).map(event=>`<li>${esc(event.message||event.label||event.type)}<small>${esc(event.time||event.timestamp||'')} ${esc(event.device||event.zone||'')}</small></li>`).join('')||'<li>No events recorded.</li>'}</ul></details></div><aside class="gent-side-column">${coach(v)}<section class="gent-card"><h3>Need the meaning behind a menu?</h3><p>Search common panel phrases, check indications or read why a sequence works.</p><div class="gent-inline"><a class="secondary gent-compact" href="#gent/help">Help centre →</a><a class="secondary gent-compact" href="#gent/map">Menu map →</a></div><p class="gent-note">For a real fire or suspected fire, follow the site emergency procedure. FINDR is an offline practice panel and has no connection to equipment.</p></section></aside></div>`;
   }
 
   function walkTestFeature() {
@@ -358,6 +372,13 @@ export function createGentController({app,db,toast}) {
       else if(a.type==='advance-time')mutate(s=>tickGent(model,s,Math.min(60000,Math.max(0,Number(a.milliseconds)||5000))),'lesson-action');
       else if(a.type==='acknowledge')mutate(s=>s,'lesson-action');
       return;
+    }
+    if(action==='demo-device-add'||action==='demo-device-remove'){
+      const add=action==='demo-device-add';
+      if(spare===add||!canChangeVigilonDemoSpare(view(),state,guidedActive()))return;
+      state=changeVigilonDemoSpare(state,add);
+      spare=add;model=spare?models.withSpare:models.base;
+      save();draw();return;
     }
     if(action==='scenario'||action==='normal'){cancelRun();state=loadGentScenario(model,state,action==='normal'?'normal':scenarioChoice);state=setGentAccess(model,state,2);save();draw();return;}
     if(action==='zone-test'){mutate(s=>setGentZoneTest(model,s,target.dataset.zone,target.dataset.value==='on'),'trainer');return;}
