@@ -2048,13 +2048,14 @@ function checkedCameraPreset(row){
   typeof row.model!=='string'||!row.model.trim()||row.model.length>96||
   typeof row.lens!=='string'||!row.lens.trim()||row.lens.length>56||
   typeof row.angle!=='number'||!Number.isFinite(row.angle)||row.angle<1||row.angle>170||
+  (row.verticalAngle!==undefined&&(!Number.isFinite(row.verticalAngle)||row.verticalAngle<1||row.verticalAngle>170))||
   ![row.width,row.height].every(n=>Number.isInteger(n)&&n>=1&&n<=32768)||
   typeof row.source!=='string'||row.source.length>440)return null;
  try{
   const url=new URL(row.source);
   if(url.protocol!=='https:'||url.username||url.password||!['assets.hikvision.com','www.hikvision.com','material.dahuasecurity.com','www.axis.com'].includes(url.hostname))return null;
  }catch{return null}
- return {id:row.id,model:row.model,lens:row.lens,angle:row.angle,width:row.width,height:row.height,source:row.source};
+ return {id:row.id,model:row.model,lens:row.lens,angle:row.angle,width:row.width,height:row.height,source:row.source,...(row.verticalAngle!==undefined?{verticalAngle:row.verticalAngle}:{})};
 }
 function checkedCameraPack(value){
  if(value?.format!=='zone-sketch-camera-pack'||value.version!==1||!Array.isArray(value.presets)||value.presets.length<1||value.presets.length>500)return null;
@@ -2106,7 +2107,7 @@ function syncCameraPresetHint(){
  hint.hidden=!p;source.hidden=!p;
  if(!p){hint.textContent='';source.removeAttribute('href');return}
  const adjusted=$('propFovAngleMode').value!=='manual'||Math.abs(Number($('propFovAngle').value)-p.angle)>.001;
- hint.textContent=p.model+' · '+p.lens+' · '+p.angle+'° published horizontal FOV. '+p.width+' × '+p.height+' max resolution. '+(adjusted?'Angle edited for this camera. ':'')+'Reach is still yours to set.'+(!$('propFovResetWrap').hidden?' A custom outline is kept unless you restore the standard outline.':'');
+ hint.textContent=p.model+' · '+p.lens+' · '+p.angle+'° horizontal'+(p.verticalAngle?' · '+p.verticalAngle+'° vertical':'')+' published FOV. '+p.width+' × '+p.height+' max resolution. '+(adjusted?'Angle edited for this camera. ':'')+'Reach is still yours to set.'+(!$('propFovResetWrap').hidden?' A custom outline is kept unless you restore the standard outline.':'');
  source.href=p.source;
 }
 $('propCameraPreset').onchange=()=>{$('propCameraPresetApply').disabled=!$('propCameraPreset').value};
@@ -7205,7 +7206,8 @@ function nominalHeight(o){
 }
 const heightOf=o=>valid(o.survey3d?.height,.01,60)?o.survey3d.height:nominalHeight(o);
 const displayPitch=o=>valid(o.survey3d?.tilt,-89,89)?o.survey3d.tilt:20;
-const hasVerticalOptics=o=>!model?.approx&&valid(o.survey3d?.tilt,-89,89)&&valid(o.survey3d?.vfov,1,170);
+const verticalView=o=>valid(o.survey3d?.vfov,1,170)?o.survey3d.vfov:o.presetVertical;
+const hasVerticalOptics=o=>!model?.approx&&valid(o.survey3d?.tilt,-89,89)&&valid(verticalView(o),1,170);
 const basisOf=o=>!valid(o.survey3d?.height,.01,60)?'Estimated, not set':o.survey3d.basis==='measured'?'Measured':'Assumed';
 function planTexture(model,viewDevices=null){
  const c=document.createElement('canvas'), ratio=Math.min(1450/Math.max(img.width,img.height),1);
@@ -7254,7 +7256,7 @@ function buildModel(demo){
  const doors=((state.layers?.building===false?[]:state.doors)||[]).filter(o=>ok(o.a)&&ok(o.b)&&recordState(o)!=='removed').slice(0,300).map(o=>({a:map(o.a),b:map(o.b)}));
  const devices=((state.layers?.symbols===false?[]:state.symbols)||[]).filter(o=>o.id&&o.type!=='you'&&ok(o)&&recordState(o)!=='removed').slice(0,1500).map(o=>{
   const camera=isCameraType(o.type), optics=camera?cctvCoverageEstimate(o):null;
-  return {id:o.id,name:o.systemData?.name||o.reference||symbolNames[o.type]||(camera?'Camera':'Device'),...map(o),type:camera?'camera':o.type,glyph:o.type,color:o.color,scale:o.scale,rotation:Number(o.rotation)||0,angle:optics?.angle,reach:cal?optics?.reachM:optics?.reach*Math.min(w,h)/100,coverageColor:optics?.color,coverageOn:optics?.enabled,corners:optics?cctvDrawCorners(optics):null,survey3d:{...o.survey3d},original:o};
+  return {id:o.id,name:o.systemData?.name||o.reference||symbolNames[o.type]||(camera?'Camera':'Device'),...map(o),type:camera?'camera':o.type,glyph:o.type,color:o.color,scale:o.scale,rotation:Number(o.rotation)||0,angle:optics?.angle,presetVertical:camera?checkedCameraPreset(o.coverage?.cameraPreset)?.verticalAngle:undefined,reach:cal?optics?.reachM:optics?.reach*Math.min(w,h)/100,coverageColor:optics?.color,coverageOn:optics?.enabled,corners:optics?cctvDrawCorners(optics):null,survey3d:{...o.survey3d},original:o};
  });
  const model={name:activeFloor()?.name||'Current floor',demo,w,h,walls,doors,devices,approx:!cal,project:currentProject,floor:state.activeFloor,coverageTexture:null};model.background=planTexture(model);return model;
 }
@@ -7301,14 +7303,14 @@ function draw(){
  });
  if(model.demo)for(const {a,b} of model.doors)shape('polyline',[a,b],{stroke:'#526e90','stroke-width':2});
  for(const o of views){
-  const active=o.id===selected, edgePoints=edges(o), meta=o.survey3d||{},mount=heightOf(o),volumeColor=o.coverageColor||(/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:'#5e8dc5');
+  const active=o.id===selected, edgePoints=edges(o), mount=heightOf(o),volumeColor=o.coverageColor||(/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:'#5e8dc5');
   const pass=svg('g',{'data-visible-camera':o.id});
   const paint=(tag,ps,attrs)=>svg(tag,{points:ps.map(p=>project(p).join(',')).join(' '),...attrs},null,pass);
  if(edgePoints.length===2){
   const calculated=hasVerticalOptics(o), y=o.rotation*rad, pitch=displayPitch(o), tilt=pitch*rad;
   // Use a drawing-only opening when there is no vertical lens value. Nothing
   // here populates the saved device or qualifies it for a framing result.
-  const vfov=valid(meta.vfov,1,170)?meta.vfov:46, v=Math.tan(vfov*rad/2);
+  const vfov=verticalView(o)??46, v=Math.tan(vfov*rad/2);
   const lens=point(o.x,o.y,mount),fallbackReach=Math.min(o.reach||20,Math.hypot(w,h)*.85);
   const mode=calculated?'calculated':'illustrated';
   const corner=(index,b)=>{
@@ -7395,11 +7397,11 @@ function result(o){
  const z=targetHeight-height, yaw=o.rotation*rad;
  msg+=' · '+fmt(Math.hypot(dist,z))+' m from lens · '+(basis==='Estimated, not set'?'Estimated camera height':basis+' camera height')+'.';
  if(Math.hypot(dist,z)<1e-6)return msg+' Target is at the lens.';
- if(!valid(m.tilt,-89,89)||!valid(m.vfov,1,170))return msg+' Illustrative 3D cone; vertical framing not checked.';
+ if(!hasVerticalOptics(o))return msg+' Illustrative 3D cone; vertical framing not checked.';
  const tilt=m.tilt*rad, f=dx*Math.cos(yaw)+dy*Math.sin(yaw), side=-dx*Math.sin(yaw)+dy*Math.cos(yaw), forward=f*Math.cos(tilt)-z*Math.sin(tilt), up=f*Math.sin(tilt)+z*Math.cos(tilt);
  if(forward<=1e-6)return msg+' Target is outside the forward view.';
  if(Math.abs(side)>forward*Math.tan(o.angle*rad/2))return msg+' Outside the side-to-side view.';
- if(Math.abs(up)>forward*Math.tan(m.vfov*rad/2))return msg+(up>0?' Above the vertical view.':' Below the vertical view.');
+ if(Math.abs(up)>forward*Math.tan(verticalView(o)*rad/2))return msg+(up>0?' Above the vertical view.':' Below the vertical view.');
  if(o.reach&&dist>o.reach)return msg+' In frame, beyond the planned range.';
  return msg+' In frame geometrically. Obstructions and image detail not checked.';
 }
@@ -7407,7 +7409,7 @@ function refresh(){const o=model?.devices.find(o=>o.id===selected);const text=re
 function select(id){
  selected=id;syncCameraPicker(); const o=model.devices.find(o=>o.id===id), camera=o?.type==='camera', m=o?.survey3d||{};
  el('Device').value=id||'';el('Controls').hidden=!o;el('Camera').hidden=!camera;el('TargetHeightRow').hidden=!camera;el('Door').hidden=!camera||!model.doors.length;el('Save').hidden=model.demo||!o;
- el('Height').value=m.height??'';el('Height').placeholder=fmt(nominalHeight(o||{}))+' estimated';el('Basis').value=m.basis==='measured'?'measured':'assumed';el('Tilt').value=m.tilt??'';el('Tilt').placeholder=o?.type==='camera'?'20° preview':'';el('VFov').value=m.vfov??'';el('VFov').placeholder=o?.type==='camera'?'Illustrative until set':'';
+ el('Height').value=m.height??'';el('Height').placeholder=fmt(nominalHeight(o||{}))+' estimated';el('Basis').value=m.basis==='measured'?'measured':'assumed';el('Tilt').value=m.tilt??'';el('Tilt').placeholder=o?.type==='camera'?'20° preview':'';el('VFov').value=m.vfov??'';el('VFov').placeholder=camera?(o.presetVertical?fmt(o.presetVertical)+'° from camera preset':'Illustrative until set'):'';
  if(camera&&model.demo&&!target)target=point(9,3);
  refresh();
 }

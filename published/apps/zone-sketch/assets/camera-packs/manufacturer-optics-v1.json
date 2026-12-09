@@ -93,6 +93,26 @@
       "source": "https://www.axis.com/products/axis-m3116-lve/support"
     },
     {
+      "id": "axis-m3128-lve-fixed",
+      "model": "AXIS M3128-LVE",
+      "lens": "2.9 mm",
+      "angle": 110,
+      "verticalAngle": 60,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.axis.com/en-gb/products/axis-m3128-lve/support"
+    },
+    {
+      "id": "axis-m3138-lve-fixed",
+      "model": "AXIS M3138-LVE",
+      "lens": "3.7 mm",
+      "angle": 126,
+      "verticalAngle": 67,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.axis.com/en-gb/products/axis-m3138-lve/support"
+    },
+    {
       "id": "axis-p1467-le-wide",
       "model": "AXIS P1467-LE",
       "lens": "2.8 mm · wide end",
@@ -165,6 +185,66 @@
       "source": "https://www.axis.com/en-gb/products/axis-p3268-lve/support"
     },
     {
+      "id": "dahua-2449-il-s0-28",
+      "model": "Dahua DH-IPC-HDW2449T-S-IL (S0)",
+      "lens": "2.8 mm",
+      "angle": 95,
+      "verticalAngle": 52,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HDW2449T-S-IL_S0_datasheet_20230221.pdf#page=2"
+    },
+    {
+      "id": "dahua-2449-il-s0-36",
+      "model": "Dahua DH-IPC-HDW2449T-S-IL (S0)",
+      "lens": "3.6 mm",
+      "angle": 78,
+      "verticalAngle": 41,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HDW2449T-S-IL_S0_datasheet_20230221.pdf#page=2"
+    },
+    {
+      "id": "dahua-2849-il-s0-28",
+      "model": "Dahua DH-IPC-HDW2849T-S-IL (S0)",
+      "lens": "2.8 mm",
+      "angle": 111,
+      "verticalAngle": 58,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HDW2849T-S-IL_S0_datasheet_20250326.pdf#page=2"
+    },
+    {
+      "id": "dahua-2849-il-s0-36",
+      "model": "Dahua DH-IPC-HDW2849T-S-IL (S0)",
+      "lens": "3.6 mm",
+      "angle": 87,
+      "verticalAngle": 49,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HDW2849T-S-IL_S0_datasheet_20250326.pdf#page=2"
+    },
+    {
+      "id": "dahua-3441-zas-wide",
+      "model": "Dahua DH-IPC-HDW3441T-ZAS",
+      "lens": "2.7 mm · wide end",
+      "angle": 104,
+      "verticalAngle": 55,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HDW3441T-ZAS_datasheet_20210329.pdf#page=2"
+    },
+    {
+      "id": "dahua-3441-zas-tele",
+      "model": "Dahua DH-IPC-HDW3441T-ZAS",
+      "lens": "13.5 mm · tele end",
+      "angle": 27,
+      "verticalAngle": 15,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HDW3441T-ZAS_datasheet_20210329.pdf#page=2"
+    },
+    {
       "id": "dahua-3849-pv-28",
       "model": "Dahua DH-IPC-HDW3849H-AS-PV",
       "lens": "2.8 mm",
@@ -207,7 +287,8 @@
       "angle": 114,
       "width": 2688,
       "height": 1520,
-      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HDW5442T-ZE_datasheet_20220715.pdf#page=2"
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HDW5442T-ZE_datasheet_20220715.pdf#page=2",
+      "verticalAngle": 62
     },
     {
       "id": "dahua-5442-ze-tele",
@@ -216,7 +297,28 @@
       "angle": 47,
       "width": 2688,
       "height": 1520,
-      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HDW5442T-ZE_datasheet_20220715.pdf#page=2"
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HDW5442T-ZE_datasheet_20220715.pdf#page=2",
+      "verticalAngle": 26
+    },
+    {
+      "id": "dahua-5442-ze-s3-wide",
+      "model": "Dahua DH-IPC-HDW5442T-ZE (S3)",
+      "lens": "2.7 mm · wide end",
+      "angle": 115,
+      "verticalAngle": 62,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HDW5442T-ZE_S3_datasheet_20250312.pdf#page=2"
+    },
+    {
+      "id": "dahua-5442-ze-s3-tele",
+      "model": "Dahua DH-IPC-HDW5442T-ZE (S3)",
+      "lens": "12 mm · tele end",
+      "angle": 47,
+      "verticalAngle": 27,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HDW5442T-ZE_S3_datasheet_20250312.pdf#page=2"
     },
     {
       "id": "hik-2047-c-28",
@@ -289,6 +391,76 @@
       "width": 2688,
       "height": 1520,
       "source": "https://www.hikvision.com/content/dam/hikvision/ca-en/product-documents/ds-2cd2347g2-lub_092421na.pdf#page=2"
+    },
+    {
+      "id": "hik-2347h-liu-28",
+      "model": "Hikvision DS-2CD2347G2H-LIU",
+      "lens": "2.8 mm",
+      "angle": 111.1,
+      "verticalAngle": 57.6,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://assets.hikvision.com/prd/public/all/doc/sm000061196/DS-2CD2347G2H-LIU_Datasheet_20240417.pdf#page=2"
+    },
+    {
+      "id": "hik-2347h-liu-4",
+      "model": "Hikvision DS-2CD2347G2H-LIU",
+      "lens": "4 mm",
+      "angle": 95.2,
+      "verticalAngle": 48.3,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://assets.hikvision.com/prd/public/all/doc/sm000061196/DS-2CD2347G2H-LIU_Datasheet_20240417.pdf#page=2"
+    },
+    {
+      "id": "hik-2386-iu-c-28",
+      "model": "Hikvision DS-2CD2386G2-IU (C)",
+      "lens": "2.8 mm",
+      "angle": 111,
+      "verticalAngle": 59,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://assets.hikvision.com/prd/public/all/doc/sm000059270/DS-2CD2386G2-IU-C_Datasheet_V5.5.112_20230217.pdf#page=2"
+    },
+    {
+      "id": "hik-2386-iu-c-4",
+      "model": "Hikvision DS-2CD2386G2-IU (C)",
+      "lens": "4 mm",
+      "angle": 87,
+      "verticalAngle": 47,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://assets.hikvision.com/prd/public/all/doc/sm000059270/DS-2CD2386G2-IU-C_Datasheet_V5.5.112_20230217.pdf#page=2"
+    },
+    {
+      "id": "hik-2386-iu-c-6",
+      "model": "Hikvision DS-2CD2386G2-IU (C)",
+      "lens": "6 mm",
+      "angle": 51,
+      "verticalAngle": 28,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://assets.hikvision.com/prd/public/all/doc/sm000059270/DS-2CD2386G2-IU-C_Datasheet_V5.5.112_20230217.pdf#page=2"
+    },
+    {
+      "id": "hik-2387h-liu-28",
+      "model": "Hikvision DS-2CD2387G2H-LIU",
+      "lens": "2.8 mm",
+      "angle": 108.8,
+      "verticalAngle": 56.4,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://assets.hikvision.com/prd/public/all/doc/sm000052163/DS-2CD2387G2H-LIU_Datasheet_20230719.pdf#page=2"
+    },
+    {
+      "id": "hik-2387h-liu-4",
+      "model": "Hikvision DS-2CD2387G2H-LIU",
+      "lens": "4 mm",
+      "angle": 93.3,
+      "verticalAngle": 47.2,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://assets.hikvision.com/prd/public/all/doc/sm000052163/DS-2CD2387G2H-LIU_Datasheet_20230719.pdf#page=2"
     }
   ]
 }
