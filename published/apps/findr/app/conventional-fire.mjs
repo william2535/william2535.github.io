@@ -1,3 +1,4 @@
+import {cfpBenchPolicy,fitConventionalBench,readConventionalBench} from './conventional-bench-inventory.mjs';
 import {
   buildConventionalModel, createConventionalState, pressConventionalKey,
   releaseConventionalKey, setConventionalInput, loadConventionalScenario,
@@ -21,6 +22,7 @@ const href=(id,section='',detail='')=>'#fire-panel/'+encodeURIComponent(id)+(sec
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 const storeKey=id=>'conventional-fire-trainer-v1:'+id;
 const knownSections=['panel','callouts','learn','sources'];
+const benchPolicyFor=id=>id==='c-tec-cfp-standard'?cfpBenchPolicy:null;
 const familyOf=model=>String(model.family||model.id).toLowerCase().includes('sigma')?'sigma':'cfp';
 const sigmaFaultLabels=[['mains-fail','Mains fail'],['batt-fail','Battery fail'],['cpu','CPU fault'],['aux-24v','Aux 24V'],['batt-low','Battery low'],['earth','Earth fault'],['system-fuse','System fuse'],['s1','Sounder circuit 1'],['s2','Sounder circuit 2'],['comms','Communications']];
 
@@ -32,7 +34,7 @@ export function conventionalPanelFace(model,view,options={}){
 export function createConventionalFireController({app,db,toast=()=>{},showManuals=()=>{}}){
   let data,pending,model,state,profileId='',section='panel',visible=false,renderToken=0,queue=Promise.resolve(),saveError='',saving=0,loaded=false;
   let completed={},run=null,hints=true,faceZoom='fit',scenarioChoice='normal',pressed=null,lastPhysical=null,sequenceIndex=0;
-  let demoZones=[],demoZone='',demoMessage='';
+  let demoZones=[],demoRows=[],demoZone='',demoMessage='',benchSave=null;
   let siteBench=null,siteBusy=false;
   const siteMemory=new Map();
   const siteKeys=new Set(['KEYSWITCH','BUZZER','RESET']);
@@ -67,11 +69,35 @@ export function createConventionalFireController({app,db,toast=()=>{},showManual
     let sound;try{sound=await db.setting('keypad-hint-sound-v1');}catch{}
     if(stamp!==renderToken||!visible)return false;
     model=candidateModel;profileId=id;state=candidateState;completed=candidateCompleted;hints=candidateHints;faceZoom=saved?.faceZoom==='large'?'large':'fit';loaded=candidateLoaded;saveError=candidateError;run=null;sequenceIndex=0;
-    demoZones=restoreDemoZones(saved?.demoZones);demoZone=model.zones[0]?.id||'';demoMessage='';
+    demoZones=restoreDemoZones(saved?.demoZones);
+    const policy=benchPolicyFor(id);
+    benchSave=policy?{baseline:saved,conflict:false}:null;
+    demoRows=policy?readConventionalBench(saved?.demoRows,model.zones.map(z=>z.id),policy,demoZones):[];
+    demoZone=model.zones[0]?.id||'';demoMessage='';
     if(typeof sound==='boolean')feedback.setEnabled(sound);scenarioChoice=state.scenarioId||'normal';return true;
   }
-  function status(){const el=app.querySelector('#conventional-save-status');if(el)el.textContent=siteBench?'Fictional '+siteProfile().label+' practice site':saveError?'Not saved · '+saveError:saving?'Saving practice…':'Practice saved on this device';}
-  function save(){if(!state||!model||siteBench)return queue;if(!loaded){status();return Promise.reject(Error(saveError));}const id=profileId,payload=clone({version:1,profileId:id,state,completed,hints,faceZoom,demoZones});saving++;status();const attempt=queue.catch(()=>{}).then(()=>db.setSetting(storeKey(id),payload));queue=attempt.then(()=>{saveError='';},error=>{saveError=error?.message||'Device storage is unavailable.';toast('Practice is still visible but was not saved. Use Retry save.');}).finally(()=>{saving--;if(visible)status();});return queue;}
+  function status(){const el=app.querySelector('#conventional-save-status');if(el)el.textContent=siteBench?'Fictional '+siteProfile().label+' practice site':benchSave?.conflict?'A newer practice save exists':saveError?'Not saved · '+saveError:saving?'Saving practice…':'Practice saved on this device';}
+  function save(){
+    if(!state||!model||siteBench||benchSave?.conflict)return queue;
+    if(!loaded){status();return Promise.reject(Error(saveError));}
+    const id=profileId,context=benchSave,payload=clone({version:1,profileId:id,state,completed,hints,faceZoom,...(context?{demoRows}:{demoZones})});
+    saving++;status();
+    const attempt=queue.catch(()=>{}).then(async()=>{
+      if(context){
+        if(context.conflict||JSON.stringify(payload)===JSON.stringify(context.baseline))return;
+        if(db.compareAndSetSetting){
+          if(!await db.compareAndSetSetting(storeKey(id),context.baseline,payload)){
+            context.conflict=true;toast('A newer practice save exists. Reload saved practice before repeating changes.');
+            if(isActive()&&benchSave===context)draw();
+            return;
+          }
+        }else await db.setSetting(storeKey(id),payload);
+        context.baseline=payload;
+      }else await db.setSetting(storeKey(id),payload);
+    });
+    queue=attempt.then(()=>{saveError='';},error=>{saveError=error?.message||'Device storage is unavailable.';toast('Practice is still visible but was not saved. Use Retry save.');}).finally(()=>{saving--;if(visible)status();});
+    return queue;
+  }
   function persist(){save().catch(()=>{});}
   function cancelRun(){run=null;sequenceIndex=0;feedback.pause();}
   function isActive(){return visible&&model&&location.hash.startsWith('#fire-panel/'+profileId);}
@@ -89,7 +115,27 @@ export function createConventionalFireController({app,db,toast=()=>{},showManual
   function engineeringMarkup(v){if(familyOf(model)==='sigma')return sigmaEngineeringMarkup(v);const e=v.engineering||{},definition=list(model.engineering?.functions).find(f=>f.id===e.functionId),selection=e.selection;return `<section class="cfp-engineering-card" id="cfp-engineering-status" aria-label="CFP access and engineering status"><small>ACCESS LEVEL ${esc(v.accessLevel||1)} · ${v.coverOpen?'COVER REMOVED':'COVER FITTED'}</small><h3>${e.active?esc(definition?.label||e.label||e.functionId):v.coverOpen?'Internal controls':'Panel controls'}</h3><p class="cfp-engineering-live">${e.active?'Access level 3 is active. Exit access mode leaves programming.':v.coverOpen?'Press the exposed Access Level Three Functions button (SW8) to enter programming.':'Remove the simulated cover to reach the documented main control PCB.'}</p>${definition?`<p>${esc(definition.scope||'')}</p>`:''}${definition?.warning?`<p class="notice">${esc(definition.warning)}</p>`:''}${selection?`<p><strong>Selected: ${esc(selection.option)}</strong> · staged ${selection.draftEnabled?'on':'off'} · confirmed ${selection.committedEnabled?'on':'off'}</p><small>Next Option confirms this selection. The trainer retains confirmed choices; exit/wrap draft handling is a conservative training policy.</small>`:''}${e.kind==='diagnostic'||definition?.kind==='diagnostic'?'<p>Diagnostic indications are read-only. Create or clear a fictional source under FINDR scenario controls.</p>':''}${v.coverOpen?`<label>VR1 · Delay minutes<select id="conventional-delay-minutes" class="${step()?.expectedDelayMinutes!==undefined?'conventional-key-hint':''}" aria-label="VR1 delay minutes">${Array.from({length:10},(_,index)=>index+1).map(value=>`<option value="${value}" ${value===v.settings?.delayMinutes?'selected':''}>${value} minute${value===1?'':'s'}</option>`).join('')}</select></label><small>VR1 sets the shared delay period. It does not by itself assign a delayed zone or output.</small>`:''}${v.walkTestActive?'<p>Fictional walk test running. Time controls below demonstrate its approximate cadence.</p>':v.walkTestSuspended?'<p>Configured test mode is suspended while programming or a normal fire condition is active.</p>':''}${v.delayPending?'<p>Fictional output delay running. The time controls advance simulation time only.</p>':''}<div class="cfp-time-controls"><span>Simulation time: ${esc(v.simulationSeconds||0)}s</span>${[1,5,60].map(seconds=>button('advance-time','+'+seconds+'s','secondary'+(step()?.expectedInput?.type==='advance-time'&&step().expectedInput.seconds===seconds?' conventional-key-hint':''),`data-seconds="${seconds}"`)).join('')}</div><small>These time controls belong to FINDR, not the physical panel.</small></section>`;}
   function sigmaEngineeringMarkup(v){const e=v.engineering||{},codes=list(model.engineering?.configurationCodes),code=e.code??state.engineering?.code,option=e.option||codes.find(item=>item.code===code),configured=list(state.sigmaConfig?.codes),diagnostics=v.sigmaDiagnostics||{};return `<section class="sigma-engineering-card" aria-label="Sigma access and engineering status"><small>ACCESS LEVEL ${esc(v.accessLevel||1)} · ${v.coverOpen?'COVER OPEN':'COVER CLOSED'}</small><h3>${e.active?'Level 3 · configuration':'Write Enable is off'}</h3><p>${e.active?'Write Enable is ON; the documented warning is three buzzer pips. MODE adds 10; SELECT adds 1. ENTER sets the displayed supported option. A flashing units dot identifies an option that is set.':v.coverOpen?'Use Write Enable at the exposed panel-plate aperture to enter level 3.':'Open the simulated cover to reach Write Enable.'}</p>${e.active&&!v.coverOpen?'<p class="notice">Write Enable remains ON under the closed cover. Reopen it to turn the switch OFF.</p>':''}${e.active?`<div class="sigma-configuration-current"><strong>${esc(code||'—')} · ${esc(option?.label||'No documented option selected')}</strong><p>${configured.includes(code)?'Option set · flashing units dot':'Option not set'}</p>${option?.scope?`<p>${esc(option.scope)}</p>`:''}${option?.warning?`<p class="notice">${esc(option.warning)}</p>`:''}${option?.status==='reference-only'?'<p class="notice">Reference only for this training profile. ENTER does not apply this option.</p>':''}<div class="conventional-refs">${refs(option?.sourceRefs)}</div></div><details class="sigma-code-reference" ${step()?.expectedInput?.type==='sigma-configuration-target'?'open':''}><summary>Find a code / training starting point</summary><p>This FINDR chooser positions the display. It is not a panel button sequence; the manual does not establish every starting code, wrap or letter-bank route.</p><label>Documented code<select id="sigma-configuration-code" class="${step()?.expectedInput?.type==='sigma-configuration-target'?'conventional-key-hint':''}" aria-label="Sigma configuration code training starting point"><option value="">Choose a documented code</option>${codes.map(item=>`<option value="${esc(item.code)}" ${item.code===code?'selected':''}>${esc(item.code+' · '+item.label+(item.status==='reference-only'?' · reference only':''))}</option>`).join('')}</select></label></details><details class="sigma-code-reference"><summary>Review configured options (${configured.length})</summary><div class="sigma-code-list">${configured.map(item=>`<span>${esc(item)}</span>`).join('')}</div><p>ENTER sets an option. A second press does not invent an undocumented clear operation. The control below restores this fictional configuration only.</p>${button('sigma-training-reset','Restore training configuration','secondary')}</details>`:''}${v.coverOpen?`<details class="sigma-diagnostic-tools" ${step()?.expectedKeys?.includes('WATCHDOG_RESET')||step()?.expectedInput?.type==='sigma-diagnostic'?'open':''}><summary>Internal fault references</summary><p>These named controls and indicators are documented on page 19. Their physical positions are not mapped onto the aperture figure.</p><div class="sigma-diagnostic-readings">${sigmaFaultLabels.map(([id,label])=>`<span class="${diagnostics.indicators?.some?.(entry=>entry.id===id&&entry.on)?'on':''}">${label}: ${diagnostics.indicators?.some?.(entry=>entry.id===id&&entry.on)?'indicated':'not indicated'}</span>`).join('')}</div>${button('key','Watchdog reset · named training control','conventional-key'+(step()?.expectedKeys?.includes('WATCHDOG_RESET')?' conventional-key-hint':''),'data-key="WATCHDOG_RESET"')}<p>Processor reset remains a manual reference; no undocumented reset behaviour is simulated.</p><div class="conventional-refs">${refs([{sourceId:'sigma-main-25',pdfPage:19,section:'Watchdog reset and internal indications'}])}</div></details>`:''}${v.delayPending?`<p>Fictional sounder delay running. Advance training time:</p><div class="conventional-inline">${[1,30,60].map(seconds=>button('advance-time','+'+seconds+'s','secondary',`data-seconds="${seconds}"`)).join('')}</div>`:''}${e.active?'<p class="small">The training display starts at 00. This does not claim the power-on code of a physical panel.</p>':''}</section>`;}
   function modeChooserMarkup(v){return v.modeChooser?`<section class="conventional-mode-helper" aria-label="FINDR mode starting point"><strong>FINDR training starting point</strong><p>The manual identifies these mode targets; the exact MODE cycling order is not verified. Choose a target here, then practise the documented Select and Enter controls.</p><div class="conventional-inline">${list(v.modeTargets).map(mode=>button('mode',esc(mode),'secondary',`data-mode="${esc(mode)}"`)).join('')}</div></section>`:'';}
+  function multiBenchMarkup(open,policy){
+    const points=demoRows.filter(d=>d.zone===demoZone),detectors=points.filter(d=>d.type!=='call-point').length;
+    const ready=loaded&&!benchSave?.conflict&&(!run||run.done);
+    const title=type=>({smoke:'Smoke detector',heat:'Heat detector','call-point':'Manual call point'})[type];
+    const add=(type,count)=>button('bench-fit', 'Add '+title(type).toLowerCase(),'secondary',`data-type="${type}" ${ready&&points.length<policy.maxTotal&&count?'':'disabled'}`);
+    const labels=z=>'Zone '+(z.number||model.zones.indexOf(z)+1);
+    return `<details class="conventional-card conventional-scenarios conventional-demo-devices" ${open?'open':''}><summary>Demo devices</summary>
+      <p>These are FINDR bench labels. The panel reports the circuit as a zone, not an individual device address.</p>
+      ${benchSave?.conflict?'<p role="status">A newer practice save exists. These changes were not saved.</p>'+button('reload-bench-save','Reload saved practice'):''}
+      <label for="conventional-demo-zone">Demo detector zone</label> <select id="conventional-demo-zone">${model.zones.map(z=>`<option value="${esc(z.id)}" ${z.id===demoZone?'selected':''}>${esc(labels(z))}</option>`).join('')}</select>
+      <p>${esc(labels(model.zones.find(z=>z.id===demoZone)))} · ${detectors} / ${policy.maxDetectors} detectors · ${points.length} / ${policy.maxTotal} combined</p>
+      <div class="conventional-inline">${add('smoke',detectors<policy.maxDetectors)}${add('heat',detectors<policy.maxDetectors)}${add('call-point',true)}${button('bench-clear','Clear demo zone input','secondary',ready&&state.inputs[demoZone]?.alarm?'':'disabled')}</div>
+      <p role="status">${esc(demoMessage)}</p>
+      ${points.length?`<ul aria-label="Fitted demo devices">${points.map(d=>`<li><strong>${esc(labels(model.zones.find(z=>z.id===d.zone)))} · Device ${d.number}</strong> · ${title(d.type)}
+        ${button('bench-trigger','Trigger Device '+d.number,'secondary',`data-unit="${d.number}" ${ready?'':'disabled'}`)}
+        ${button('bench-remove','Remove Device '+d.number,'secondary',`data-unit="${d.number}" ${ready?'':'disabled'}`)}</li>`).join('')}</ul>`:'<p>No extra demo devices fitted in this zone.</p>'}
+      <p>Fictional bench only. Do not use this count to design or certify a site.</p>
+      </details>`;
+  }
   function demoDevicesMarkup(open){
+    const policy=benchPolicyFor(profileId);if(policy)return multiBenchMarkup(open,policy);
     const present=demoZones.includes(demoZone);
     const label=z=>'Zone '+(z.number||model.zones.indexOf(z)+1);
     return `<details class="conventional-card conventional-scenarios conventional-demo-devices" ${open?'open':''}><summary>Demo devices</summary><p>Add or remove a practice detector by zone. This only changes FINDR’s fictional equipment list. The panel still works by zone and does not enrol individual devices.</p><label for="conventional-demo-zone">Demo detector zone</label><select id="conventional-demo-zone">${model.zones.map(z=>`<option value="${esc(z.id)}" ${z.id===demoZone?'selected':''}>${esc(label(z))}${demoZones.includes(z.id)?' · detector fitted':''}</option>`).join('')}</select><div class="conventional-inline">${button('demo-add','Add demo device','secondary',present?'disabled':'')}${button('demo-remove','Remove demo device','secondary',present?'':'disabled')}</div><p role="status">${esc(demoMessage)}</p>${demoZones.length?`<ul aria-label="Fitted demo devices">${model.zones.filter(z=>demoZones.includes(z.id)).map(z=>`<li>${esc(label(z))} · Demo smoke detector</li>`).join('')}</ul>`:'<p>No extra demo detectors fitted.</p>'}</details>`;
@@ -181,6 +227,30 @@ export function createConventionalFireController({app,db,toast=()=>{},showManual
     if(action==='site-close'&&siteBench){closeSite();draw();app.querySelector('[data-conventional-action="site-open"]')?.focus({preventScroll:true});return;}
     if(action==='site-input'&&siteBench){await changeSite(target.dataset.value);return;}
     if(siteBench&&!['key','sound','manuals','face-zoom'].includes(action))return;
+    if(action==='reload-bench-save'){
+      if(!benchSave?.conflict)return;
+      await flush();const id=profileId;model=null;profileId='';await render(id,section);return;
+    }
+    const policy=benchPolicyFor(profileId);
+    if(policy&&['bench-fit','bench-remove','bench-trigger','bench-clear'].includes(action)){
+      if(!loaded||!isActive()||benchSave?.conflict||run&&!run.done)return;
+      const number=Number(target.dataset.unit),device=demoRows.find(d=>d.zone===demoZone&&d.number===number);
+      const zoneNumber=model.zones.findIndex(z=>z.id===demoZone)+1;
+      if(action==='bench-fit'){
+        const rows=fitConventionalBench(demoRows,model.zones.map(z=>z.id),policy,demoZone,target.dataset.type);
+        if(rows.length===demoRows.length)return;
+        demoRows=rows;demoMessage='Demo device added to Zone '+zoneNumber+'.';
+      }else if(action==='bench-remove'){
+        if(!device)return;demoRows=demoRows.filter(d=>d!==device);demoMessage='Demo device '+number+' removed from Zone '+zoneNumber+'.';
+      }else if(action==='bench-trigger'){
+        if(!device)return;state=setConventionalInput(model,state,{zoneId:demoZone,state:'alarm',alarmKind:device.type});
+        demoMessage='Device '+number+' triggered the fictional Zone '+zoneNumber+' input.';
+      }else{
+        if(!state.inputs[demoZone]?.alarm)return;state=setConventionalInput(model,state,{zoneId:demoZone,state:'normal'});
+        demoMessage='Zone '+zoneNumber+' input cleared. The simulated alarm may still require reset.';
+      }
+      persist();draw();(action==='bench-fit'?app.querySelector('[data-conventional-action="bench-fit"][data-type="'+target.dataset.type+'"]'):app.querySelector('#conventional-demo-zone'))?.focus({preventScroll:true});return;
+    }
     feedback.unlock();if(action==='key'){const key=target.dataset.key;if(lastPhysical?.key===key&&actionNow()-lastPhysical.at<800){lastPhysical=null;return;}keyPress(key);if(['LAMP_TEST','TOGGLE'].includes(key)){state=releaseConventionalKey(model,state,key);persist();draw();}return;}if(action==='demo-add'||action==='demo-remove'){
     if(!isActive()||!loaded||!model.zones.some(z=>z.id===demoZone))return;
     const add=action==='demo-add';if(add===demoZones.includes(demoZone))return;
