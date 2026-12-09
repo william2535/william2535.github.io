@@ -1,4 +1,5 @@
 // Duonet original control panel only. No hardware control, configuration or credential simulation.
+import {dispatchKey,dispatchSnapshot,changeDispatch,dispatchPoints,dispatchReport} from './duonet-practice-site.mjs';
 const url='https://my.fike.com/_fike_docs/Fire_Detection/Control_Panels/EN_Panels_FST/Duonet_and_Quadnet/Manuals/DN_UserGuide_V2V3_26-0810-5.pdf';
 const sceneKeys=new Set(['report-sample','normal','zone-fire','loop-fault','mains-fault','battery-fault','event-log']);
 const events=[
@@ -97,7 +98,15 @@ const demoControls={
   'duo-finish-walk':s=>hasWalk(s),
 };
 const initialState=()=>({role:'normal',scene:'normal',cursor:0,screen:null,feedback:'',spare:false,chosenZones:[],activeZones:[],testedZones:[],walkEvents:[],walkComplete:false});
-const records=state=>state.screen==='net-all'?network.map(row=>row.lines):
+const dispatchRows=(report,screen)=>{
+ if(screen==='active')return report.active;
+ if(screen==='all'||screen==='result:local-point:0')return report.entries;
+ if(screen==='faults')return report.entries.filter(e=>e.status==='fault');
+ if(screen==='panel-events')return report.entries.filter(e=>e.status==='normal');
+ return [];
+};
+const menuFor=state=>state.dispatch&&state.screen==='local-point'?dispatchPoints:menus[state.screen];
+const records=state=>state.dispatch?dispatchRows(state.dispatch.report,state.screen).map(e=>e.lines):state.screen==='net-all'?network.map(row=>row.lines):
   state.screen?.startsWith('result:')?selectResult(...resultParts(state.screen).slice(1)):
   state.screen==='schedule'?days:
   state.screen?.startsWith('device-type-')?(deviceRecords[Number(state.screen.slice(12))]||[]):state.screen==='tests'&&hasWalk(state)?state.activeZones.map(zone=>['Zone '+zone+' · '+walkZoneNames[zone],'FINDR silent test · '+testStatus(state,zone)]):
@@ -105,6 +114,12 @@ const records=state=>state.screen==='net-all'?network.map(row=>row.lines):
   Object.hasOwn(sampleEvents,state.screen)?sampleEvents[state.screen]:state.screen==='active'?(activeFaults[state.scene]||[]):state.screen==='fires'?[events[1]]:
   state.screen==='faults'?[events[0],events[2]]:state.screen==='all'?[...state.walkEvents,...events,...sampleEvents['user-actions'],...sampleEvents['panel-events']]:events;
 function press(state,key){
+  if(state.dispatch){
+    if(Object.hasOwn(demoControls,key)||sceneKeys.has(key))return state;
+    if(key.startsWith('practice-role:')&&!['practice-role:supervisor','practice-role:normal'].includes(key))return state;
+    if(key==='enter'&&((state.screen==='supervisor'&&state.cursor!==2)||
+       (state.screen==='filters'&&![0,1,3].includes(state.cursor))))return {...state,feedback:'Use Current Faults or the All Events, Event Type and Loop/Device logs for this practice site.'};
+  }
   if(Object.hasOwn(demoControls,key)){
     if(!demoControls[key](state))return state;
     if(key==='demo-add-spare'||key==='demo-remove-spare'){
@@ -127,7 +142,7 @@ function press(state,key){
   if(role)return {...state,role:role.id,cursor:0,screen:role.id==='normal'?null:role.id,feedback:''};
   if(sceneKeys.has(key))return {...initialState(),scene:key,spare:state.spare,walkEvents:state.walkEvents};
   if(key==='supervisor-demo')return {...state,scene:state.scene==='event-log'?'normal':state.scene,role:'supervisor',screen:'supervisor',cursor:0,feedback:''};
-  const screen=state.screen, menu=menus[screen];
+  const screen=state.screen, menu=menuFor(state);
   if(key==='esc'&&(screen||state.scene==='event-log')){
     const [parent,cursor]=screen?.startsWith('device-type-')?['device-types',Number(screen.slice(12))]:screen?.startsWith('result:')?[resultParts(screen)[1],Number(resultParts(screen)[2])]:parents[screen]||[null,0];
     return {...state,role:parent?state.role:'normal',screen:parent,cursor,scene:state.scene==='event-log'?'normal':state.scene,feedback:''};
@@ -180,7 +195,9 @@ function scenario(state){
 }
 function view(state){
 
-  const base=scenario(state), menu=menus[state.screen];
+  const site=state.dispatch?.report;
+  const base=site?(site.fault?status('Dispatch · current fault',[dispatchPoints[0]+' · Loading door detector','Simulated detector fault'],['POWER','FAULT','LOOP'],['LOOP']):
+    status('Dispatch · normal',['No current faults','Fictional Duonet panel'],['POWER'])):scenario(state), menu=menuFor(state);
   if(hasWalk(state))base.indicators=(base.indicators||lamps.map(([label,color])=>({label,color,active:label==='POWER'})))
     .map(lamp=>lamp.label==='TEST'?{...lamp,active:true}:lamp);
   if(!state.screen)return {...base,note:state.feedback||base.note};
@@ -215,17 +232,35 @@ function view(state){
         'Use ↑ / ↓ or the option number to highlight a choice, then Enter. Esc returns.'};
   }
   const entries=records(state);
-  return {title:state.screen.startsWith('device-type-')?deviceTypes[Number(state.screen.slice(12))]:state.screen.startsWith('result:')?resultLabel(...resultParts(state.screen).slice(1)):titles[state.screen],lines:entries.length?['Entry '+(state.cursor+1)+' of '+entries.length,...entries[state.cursor]]:
+  return {title:state.screen.startsWith('device-type-')?deviceTypes[Number(state.screen.slice(12))]:state.screen.startsWith('result:')?(state.dispatch&&state.screen.startsWith('result:local-point:')?dispatchPoints[Number(resultParts(state.screen)[2])]:resultLabel(...resultParts(state.screen).slice(1))):titles[state.screen],lines:entries.length?['Entry '+(state.cursor+1)+' of '+entries.length,...entries[state.cursor]]:
     [(emptyReports[state.screen]||'No matching records')+' in this sample.'],indicators,accessLabel,
     note:'Use ↑ / ↓ to browse fictional records. Esc returns to the selected menu option.'};
 }
+function syncDispatch(state,value){
+  if(!state.dispatch)return state;
+  const journal=dispatchSnapshot(value),report=dispatchReport(journal);
+  const prior=dispatchRows(state.dispatch.report,state.screen)[state.cursor]?.id;
+  const next={...state,dispatch:{...state.dispatch,journal,report}};
+  if(!menuFor(state))next.cursor=state.cursor>0?Math.max(0,dispatchRows(report,state.screen).findIndex(e=>e.id===prior)):0;
+  return next;
+}
+const practiceSite={
+  key:dispatchKey,title:'Dispatch · fictional Duonet V3',
+  description:'Trace a loading door detector fault through Current Faults and the local Loop/Device history.',
+  openLabel:'Open Dispatch practice site',faultLabel:'Simulate Loading Door detector fault',restoreLabel:'Restore Loading Door detector',
+  snapshot:dispatchSnapshot,active:s=>Boolean(s.dispatch),faulted:s=>s.dispatch?.journal.status==='fault',
+  open:(bench,journal)=>syncDispatch({...initialState(),dispatch:{bench,report:dispatchReport(journal)}},journal),
+  close:s=>s.dispatch?.bench??s,sync:syncDispatch,
+  change:(_,latest)=>changeDispatch(latest,latest.status==='fault'?'normal':'fault'),
+};
 export const trainer={
   id:'fike-duonet',menuMapId:'fike-duonet',title:'Fike Duonet',category:'Fire',
   scope:'Fike Duonet V3 main-panel trainer (26-0810 Issue 5). Manual-based front, reversible screen/lamp exercise, silent walk-test practice, demo devices, and read-only reports using fictional data. Not a Quadnet or repeater.',
   fascia:'fike-duonet',
   image:'fike-duonet.webp',packId:'fike-fire',
   source:{title:'Fike Duonet Control Panel User Guide · 26-0810 Issue 5',url},
-  controlAvailable:(s,key)=>!Object.hasOwn(demoControls,key)||Boolean(demoControls[key](s)),
+  practiceSite,
+  controlAvailable:(s,key)=>s.dispatch?key==='supervisor-demo':!Object.hasOwn(demoControls,key)||Boolean(demoControls[key](s)),
   controls:[
     {id:'up',label:'↑ Up'}, {id:'down',label:'↓ Down'}, {id:'enter',label:'Enter'}, {id:'esc',label:'Esc'},
     ...Array.from({length:9},(_,i)=>({id:'digit-'+(i+1),label:String(i+1)})),
