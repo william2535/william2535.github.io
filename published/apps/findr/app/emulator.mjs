@@ -4,7 +4,13 @@ import {RELEASE_BASE_URL} from './deployment-config.mjs';
 import {APP_VERSION} from './version.mjs';
 import {GALAXY_DEMO_PROFILE,galaxyDemoInventory,canEditGalaxyDemo,changeGalaxyDemoInventory,galaxyDemoModel} from './galaxy-demo-devices.mjs';
 import {TEXECOM_DEMO_PROFILE,texecomRows,texecomDemoInventory,missingTexecomDependency,changeTexecomDemoInventory,texecomDemoModel} from './texecom-demo-devices.mjs';
+import {SCANTRONIC_DEMO_PROFILE,scantronicRows,scantronicDemoInventory,changeScantronicDemoInventory,scantronicDemoModel} from './scantronic-demo-devices.mjs';
 const demoInventorySpecs={
+  [SCANTRONIC_DEMO_PROFILE]:{
+    field:'scantronicInventory',board:'FICTIONAL I-ON40H+',inventory:scantronicDemoInventory,model:scantronicDemoModel,change:changeScantronicDemoInventory,
+    rows:scantronicRows,blocked:()=>false,radioAddress:'010',
+    note:'The demo panel has built-in radio for these devices. The i-RK01 and KEY-RAS are separate arming keypads, not replacement LCD fascia.',
+  },
   [GALAXY_DEMO_PROFILE]:{
     field:'galaxyInventory',board:'FICTIONAL GD-48',inventory:galaxyDemoInventory,model:galaxyDemoModel,change:changeGalaxyDemoInventory,
     rows:[['keypad','Mk7 wired keypad','RS485 bus'],['receiver','RF RIO receiver','Required for the wireless detector'],['radio','Wireless PIR','RF zone 1021']],
