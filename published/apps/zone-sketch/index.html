@@ -2041,7 +2041,7 @@ body.cctvWorkspace .busy{z-index:120}
   </details>
   <div class="zs3dBar"><button type="button" id="zs3dLeft" aria-label="Rotate left">↶ Rotate</button><button type="button" id="zs3dRight" aria-label="Rotate right">Rotate ↷</button><button type="button" id="zs3dDoor" hidden>Check nearest doorway</button></div>
   
-  <p class="zs3dMeta">Drag the drawing to rotate; pinch to zoom. Use ↕ to change height and the curved arrow to tilt a camera up or down. Save device details to keep the change. Camera coverage follows its Plan properties.</p>
+  <p class="zs3dMeta">Drag with one finger to rotate, slide with two to pan, or pinch to zoom. Use ↕ to change height and the curved arrow to tilt a camera up or down. Save device details to keep the change. Camera coverage follows its Plan properties.</p>
   <p class="zs3dMeta" id="zs3dNoDevices" hidden>No devices on this floor. Add one in 2D or try the example.</p>
   <label>Device<select id="zs3dDevice"></select></label>
   <div id="zs3dControls" hidden>
@@ -7182,8 +7182,10 @@ function fitZoom(zoom,anchor,fx=.5,fy=.5){
  const oldZoom=view.zoom;
  view.zoom=restrict(zoom,1,6);
  const width=viewport.w/view.zoom,height=viewport.h/view.zoom;
- view.x=restrict(anchor.x-fx*width,0,viewport.w-width);
- view.y=restrict(anchor.y-fy*height,0,viewport.h-height);
+ // Leave enough room to bring edge details into view, even at Fit.
+ const overX=width*.24,overY=height*.36;
+ view.x=restrict(anchor.x-fx*width,-overX,viewport.w-width+overX);
+ view.y=restrict(anchor.y-fy*height,-overY,viewport.h-height+overY);
  scene.setAttribute('viewBox',[view.x,view.y,width,height].join(' '));
  el('ZoomOut').disabled=view.zoom<=1;
  el('ZoomIn').disabled=view.zoom>=6;
@@ -7197,10 +7199,25 @@ function buttonZoom(multiplier){
   fitZoom(view.zoom*multiplier,dot,(dot.x-view.x)/w,(dot.y-view.y)/h);
  else fitZoom(view.zoom*multiplier,zoomCenter());
 }
+let pinchFrame=0;
 function pinchInfo(){
  const [a,b]=pointers.values();
  if(!a||!b)return null;
  return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,distance:Math.hypot(a.x-b.x,a.y-b.y)};
+}
+function applyPinch(){
+ if(!pinch||pointers.size!==2)return;
+ const p=pinchInfo(), current=atClient(p.x,p.y);
+ if(!current)return;
+ // At the start, ignore small spacing changes when sliding both fingers.
+ // Once a real pinch is detected, zoom and pan can be combined naturally.
+ if(!pinch.scaling){
+  const travel=Math.hypot(p.x-pinch.x,p.y-pinch.y);
+  const spread=Math.abs(p.distance-pinch.distance);
+  pinch.scaling=spread>=Math.max(9,pinch.distance*.08,travel*.62);
+ }
+ fitZoom(pinch.scaling?pinch.zoom*p.distance/pinch.distance:pinch.zoom,pinch.anchor,
+  (current.x-view.x)*view.zoom/viewport.w,(current.y-view.y)*view.zoom/viewport.h);
 }
 const rad=Math.PI/180, fmt=n=>n.toLocaleString('en-GB',{maximumFractionDigits:2}), valid=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max;
 const svg=(tag,attrs={},label,parent=scene)=>{const node=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);if(label!=null)node.textContent=label;parent.append(node);return node;};
@@ -7738,16 +7755,14 @@ scene.onpointerdown=e=>{
   if(personDrag){person=personDrag.previous;personDrag=null;refresh();}
   usedGesture=true;drag=null;
   const p=pinchInfo(),anchor=atClient(p.x,p.y);
-  if(anchor)pinch={distance:Math.max(1,p.distance),zoom:view.zoom,anchor};
+  if(anchor)pinch={x:p.x,y:p.y,distance:Math.max(1,p.distance),zoom:view.zoom,anchor,scaling:false};
  }
 };
 scene.onpointermove=e=>{
  if(!pointers.has(e.pointerId))return;
  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pinch&&pointers.size===2){
-  const p=pinchInfo(), current=atClient(p.x,p.y);
-  if(current)fitZoom(pinch.zoom*p.distance/pinch.distance,pinch.anchor,
-   (current.x-view.x)*view.zoom/viewport.w,(current.y-view.y)*view.zoom/viewport.h);
+  if(!pinchFrame)pinchFrame=requestAnimationFrame(()=>{pinchFrame=0;applyPinch();});
  }else if(personDrag&&(usedGesture||Math.hypot(e.clientX-personDrag.x,e.clientY-personDrag.y)>4)){
   const p=atClient(e.clientX,e.clientY);if(!p)return;
   usedGesture=true;const at=scene._ground(p.x,p.y);
@@ -7766,6 +7781,7 @@ scene.onpointermove=e=>{
 };
 function finishPointer(e,tap){
  if(!pointers.has(e.pointerId))return;
+ if(pinchFrame){cancelAnimationFrame(pinchFrame);pinchFrame=0;if(tap)applyPinch();}
  pointers.delete(e.pointerId);
  const allowTap=tap&&!usedGesture&&pointers.size===0&&(drag||heightDrag)&&!pitchDrag&&scene._ground;
  const cancelled=heightDrag||pitchDrag;
