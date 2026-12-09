@@ -7252,7 +7252,7 @@ function buildModel(demo){
  const doors=((state.layers?.building===false?[]:state.doors)||[]).filter(o=>ok(o.a)&&ok(o.b)&&recordState(o)!=='removed').slice(0,300).map(o=>({a:map(o.a),b:map(o.b)}));
  const devices=((state.layers?.symbols===false?[]:state.symbols)||[]).filter(o=>o.id&&o.type!=='you'&&ok(o)&&recordState(o)!=='removed').slice(0,1500).map(o=>{
   const camera=isCameraType(o.type), optics=camera?cctvCoverageEstimate(o):null;
-  return {id:o.id,name:o.systemData?.name||o.reference||symbolNames[o.type]||(camera?'Camera':'Device'),...map(o),type:camera?'camera':o.type,glyph:o.type,color:o.color,scale:o.scale,rotation:Number(o.rotation)||0,angle:optics?.angle,reach:cal?optics?.reachM:optics?.reach*Math.min(w,h)/100,coverageOn:optics?.enabled,corners:optics?cctvDrawCorners(optics):null,survey3d:{...o.survey3d},original:o};
+  return {id:o.id,name:o.systemData?.name||o.reference||symbolNames[o.type]||(camera?'Camera':'Device'),...map(o),type:camera?'camera':o.type,glyph:o.type,color:o.color,scale:o.scale,rotation:Number(o.rotation)||0,angle:optics?.angle,reach:cal?optics?.reachM:optics?.reach*Math.min(w,h)/100,coverageColor:optics?.color,coverageOn:optics?.enabled,corners:optics?cctvDrawCorners(optics):null,survey3d:{...o.survey3d},original:o};
  });
  const model={name:activeFloor()?.name||'Current floor',demo,w,h,walls,doors,devices,approx:!cal,project:currentProject,floor:state.activeFloor,coverageTexture:null};model.background=planTexture(model);return model;
 }
@@ -7277,12 +7277,19 @@ function draw(){
   const a=(cam.rotation+c.angle)*rad,dx=Math.cos(a),dy=Math.sin(a),L=Math.min(pageLimit(cam,dx,dy),(cam.reach||Math.hypot(w,h))*(c.fraction??1));
   return point(cam.x+dx*L,cam.y+dy*L);
  });
- if(views.length&&!model.demo){
-  const key=JSON.stringify(views.map(c=>c.id));
-  if(model.coverageTexture?.key!==key)model.coverageTexture={key,url:planTexture(model,views)};
-  if(model.coverageTexture.url)svg('image',{href:model.coverageTexture.url,width:w,height:h,'data-camera-coverage':'saved','data-camera-count':views.length,preserveAspectRatio:'none',transform:floorMatrix});
- }else if(model.demo){
-  for(const cam of views){const points=edges(cam);if(points.length===2)shape('polygon',[point(cam.x,cam.y),...points],{fill:cam.color||'#4d83c5','fill-opacity':'.14',stroke:cam.color||'#4d83c5','stroke-opacity':'.52'});}
+ if(!model.demo){
+  const pitched=views.filter(cam=>valid(cam.survey3d?.tilt,-89,89)), flat=views.filter(cam=>!valid(cam.survey3d?.tilt,-89,89));
+  const drawFloorCoverage=(list,key,opacity)=>{
+   if(!list.length)return;
+   const ids=JSON.stringify(list.map(c=>c.id));
+   model.coverageTexture??={};
+   if(model.coverageTexture[key]?.ids!==ids)model.coverageTexture[key]={ids,url:planTexture(model,list)};
+   const texture=model.coverageTexture[key].url;
+   if(texture)svg('image',{href:texture,width:w,height:h,'data-camera-coverage':'saved','data-camera-count':list.length,'data-plan-layer':key,opacity,preserveAspectRatio:'none',transform:floorMatrix});
+  };
+  drawFloorCoverage(flat,'unpitched',1);drawFloorCoverage(pitched,'reference',.22);
+ }else{
+  for(const cam of views){const points=edges(cam), pitched=valid(cam.survey3d?.tilt,-89,89);if(points.length===2)shape('polygon',[point(cam.x,cam.y),...points],{fill:cam.color||'#4d83c5','fill-opacity':pitched?'.035':'.14',stroke:cam.color||'#4d83c5','stroke-opacity':pitched?'.17':'.52'});}
  }
  const depth=p=>p.x*sin+p.y*cos;
  [...model.walls].sort((a,b)=>depth(a[0])+depth(a[1])-depth(b[0])-depth(b[1])).forEach(([a,b])=>{
@@ -7292,11 +7299,22 @@ function draw(){
  });
  if(model.demo)for(const {a,b} of model.doors)shape('polyline',[a,b],{stroke:'#526e90','stroke-width':2});
  for(const o of views){
-  const active=o.id===selected, edgePoints=edges(o), meta=o.survey3d||{},mount=heightOf(o),volumeColor=/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:'#5e8dc5';
+  const active=o.id===selected, edgePoints=edges(o), meta=o.survey3d||{},mount=heightOf(o),volumeColor=o.coverageColor||(/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:'#5e8dc5');
   const pass=svg('g',{'data-visible-camera':o.id});
   const paint=(tag,ps,attrs)=>svg(tag,{points:ps.map(p=>project(p).join(',')).join(' '),...attrs},null,pass);
  if(edgePoints.length===2&&(model.approx||!valid(meta.tilt,-89,89)||!valid(meta.vfov,1,170))){
-  paint('polygon',[point(o.x,o.y,mount),...edgePoints],{fill:volumeColor,'fill-opacity':'.07',stroke:volumeColor,'stroke-opacity':active?'.55':'.38','stroke-dasharray':'3 3','data-saved-outline':'illustrated'});
+  const hasPitch=valid(meta.tilt,-89,89), pitch=(hasPitch?meta.tilt:0)*rad, yaw=o.rotation*rad;
+  const cosP=Math.cos(pitch),sinP=Math.sin(pitch),cosY=Math.cos(yaw),sinY=Math.sin(yaw);
+  // With pitch, rotate the saved plan fan as an illustration, not a guessed vertical lens.
+  const fan=hasPitch?o.corners.map(c=>{
+   const a=restrict(c.angle,-o.angle/2,o.angle/2)*rad,L=(o.reach||Math.hypot(w,h))*(c.fraction??1);
+   const flat=L*Math.cos(a), side=L*Math.sin(a);
+   const forward=flat*cosP-mount*sinP, dz=-flat*sinP-mount*cosP;
+   const dx=forward*cosY-side*sinY,dy=forward*sinY+side*cosY;
+   const t=Math.min(1,pageLimit(o,dx,dy),dz<0?mount/-dz:dz>0?2.4/dz:Infinity);
+   return point(o.x+dx*t,o.y+dy*t,mount+dz*t);
+  }):edgePoints;
+  paint('polygon',[point(o.x,o.y,mount),...fan],{fill:volumeColor,'fill-opacity':hasPitch?(active?'.20':'.13'):'.07',stroke:volumeColor,'stroke-opacity':active?'.72':'.48','stroke-width':1.45/view.zoom,'stroke-dasharray':hasPitch?'none':'3 3','data-saved-outline':'illustrated','data-pitched-view':hasPitch?'illustrated':'plan'});
  }
  if(!model.approx&&valid(meta.tilt,-89,89)&&valid(meta.vfov,1,170)){
   const yaw=o.rotation*rad, tilt=meta.tilt*rad, v=Math.tan(meta.vfov*rad/2), u=Math.tan(o.angle*rad/2), length=Math.min(o.reach||20,Math.hypot(w,h)*.55);
@@ -7307,7 +7325,7 @@ function draw(){
    return point(o.x+dist*dx,o.y+dist*dy,mount+dist*z);
   };
   const cs=[corner(-1,-1),corner(1,-1),corner(1,1),corner(-1,1)];
-  for(let i=0;i<4;i++)paint('polygon',[lens,cs[i],cs[(i+1)%4]],{fill:volumeColor,'fill-opacity':'.09',stroke:volumeColor,'stroke-opacity':active?'.55':'.38'});
+  for(let i=0;i<4;i++)paint('polygon',[lens,cs[i],cs[(i+1)%4]],{fill:volumeColor,'fill-opacity':active?'.13':'.09',stroke:volumeColor,'stroke-opacity':active?'.68':'.43','data-pitched-view':'calculated'});
   const lower=(meta.tilt+meta.vfov/2)*rad;
   if(lower<Math.PI/2){
    const gap=lower>0?mount/Math.tan(lower):Infinity;
@@ -7378,7 +7396,7 @@ function result(o){
  const z=targetHeight-height, yaw=o.rotation*rad;
  msg+=' · '+fmt(Math.hypot(dist,z))+' m from lens · '+(basis==='Estimated, not set'?'Estimated camera height':basis+' camera height')+'.';
  if(Math.hypot(dist,z)<1e-6)return msg+' Target is at the lens.';
- if(!valid(m.tilt,-89,89)||!valid(m.vfov,1,170))return msg+' Plan coverage shown; vertical framing not checked.';
+ if(!valid(m.tilt,-89,89)||!valid(m.vfov,1,170))return msg+(valid(m.tilt,-89,89)?' Tilt shown for illustration; vertical framing not checked.':' Plan coverage shown; vertical framing not checked.');
  const tilt=m.tilt*rad, f=dx*Math.cos(yaw)+dy*Math.sin(yaw), side=-dx*Math.sin(yaw)+dy*Math.cos(yaw), forward=f*Math.cos(tilt)-z*Math.sin(tilt), up=f*Math.sin(tilt)+z*Math.cos(tilt);
  if(forward<=1e-6)return msg+' Target is outside the forward view.';
  if(Math.abs(side)>forward*Math.tan(o.angle*rad/2))return msg+' Outside the side-to-side view.';
