@@ -2,7 +2,7 @@
   "profileId": "notifier-pearl",
   "title": "NOTIFIER Pearl 2-loop",
   "baseline": "NOTIFIER Pearl 2-loop Operating Manual · 997-670-000-2",
-  "scope": "Pearl 2-loop only. Existing fictional User-level reports, LCD test and visual LED practice plus exact-manual display references. No credentials, live equipment controls or commissioning procedures.",
+  "scope": "Pearl 2-loop only. Existing fictional User-level reports, clock and date, LCD, visual LED and silent buzzer practice plus exact-manual display references. No credentials, live equipment controls or commissioning procedures.",
   "panelModels": [
     "NOTIFIER Pearl 2-loop"
   ],
@@ -209,11 +209,11 @@
       "id": "buzzer",
       "parentId": "tests",
       "label": "Buzzer",
-      "kind": "reference",
+      "kind": "menu",
       "order": 10,
-      "simulationStatus": "reference-only",
-      "summary": "Documented menu section. This trainer does not operate the test under this entry.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Start a silent display representation of the internal buzzer pulse; cancel with ×. No sound or outputs.",
+      "access": "Fictional User practice",
       "aliases": [],
       "sourceRefs": [
         {
@@ -410,11 +410,11 @@
       "id": "clock",
       "parentId": "main",
       "label": "Set Clock",
-      "kind": "reference",
+      "kind": "menu",
       "order": 21,
-      "simulationStatus": "reference-only",
-      "summary": "Documented option; clock changes are not reproduced.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Enter or skip the fictional 24-hour clock and date. Changes affect only the demo display.",
+      "access": "Fictional User practice",
       "aliases": [],
       "sourceRefs": [
         {
@@ -1361,10 +1361,12 @@
       "Zone test display states and multi-zone recognition",
       "Historic Log list fields",
       "OPAL / CLIP report fields and snapshot behaviour",
-      "Silent sample LED sequence"
+      "Silent sample LED sequence",
+      "Fictional clock and date",
+      "Silent buzzer status"
     ],
     "excludedAreas": [
-      "Live access, alarm controls, clock edits and commissioning.",
+      "Live access, alarm controls and commissioning.",
       "Real test operations and output controls, live settings changes, access procedures, and separate commissioning documentation."
     ],
     "confidence": "Manufacturer manual and offline trainer. No physical-panel verification.",
@@ -1378,7 +1380,6 @@
       "reason": "Other test menu labels are indexed for recognition but no complete behaviour is reproduced.",
       "neededEvidence": "Exact panel revision, verified key sequence and display example.",
       "affectedNodeIds": [
-        "buzzer",
         "auto-high",
         "alarm-devices"
       ]

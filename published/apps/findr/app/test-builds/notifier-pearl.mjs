@@ -18,17 +18,42 @@ const zones=['Demo office','Demo workshop'];
 // Selected system indicators from 997-670-000-2 §5.2.4. This reduced-motion trainer
 // steps through a subset; it does not reproduce backlight, rapid flashes or outputs.
 const ledSamples=['Fire','Fault','Pre-alarm','Test','System Fault','Technical Alarm','Day Mode'];
-const initialState=(role='al2')=>({role,tests:{},zone:1,testZone:1,choiceMain:0,choiceTest:0,tabReturn:'test-zones',screen:'status',fault:false,cursor:0,choice:0,loop:1,device:'Sensor',digits:'',sample:0,more:false});
+const initialState=(role='al2')=>({role,tests:{},zone:1,testZone:1,choiceMain:0,choiceTest:0,tabReturn:'test-zones',screen:'status',fault:false,cursor:0,choice:0,loop:1,device:'Sensor',digits:'',sample:0,more:false,spare:false,time:'1100',date:'201126',clockInput:'',clockError:false});
+const spareAddress=21;
+const demoDeviceKey=key=>key==='demo-add-spare'||key==='demo-remove-spare';
+const canChangeSpare=(s,key)=>!Object.keys(s.tests).length&&s.spare!==(key==='demo-add-spare');
+const clockParts=(value,separator)=>value.match(/.{2}/g).join(separator);
+const validDate=value=>{
+  if(!/^\d{6}$/.test(value))return false;
+  const [day,month,year]=value.match(/../g).map(Number);
+  const date=new Date(Date.UTC(2000+year,month-1,day));
+  return date.getUTCDate()===day&&date.getUTCMonth()===month-1;
+};
 const move=(n,k,max)=>Math.max(0,Math.min(max,n+(k==='down'?1:-1)));
 function press(state,key) {
   const role=roles.find(r=>key==='practice-role:'+r.id);
   if(role&&role.id!==state.role) return {...state,role:role.id,screen:role.id==='al2'?'main':role.id==='al3'?'engineer':'status',choiceMain:0};
-  if(key==='demo-normal'||key==='demo-fault')return {...initialState(state.role),tests:state.tests,fault:key==='demo-fault'};
+  if(demoDeviceKey(key))return canChangeSpare(state,key)?{...state,spare:key==='demo-add-spare',sample:0,more:false}:state;
+  if(key==='demo-normal'||key==='demo-fault')return {...initialState(state.role),tests:state.tests,spare:state.spare,time:state.time,date:state.date,fault:key==='demo-fault'};
   if(state.role!=='al2')return state;
   if(key==='open-view')return {...state,screen:'view',choice:0};
   const screen=state.screen, digit=/^(?:digit-)?([0-9])$/.exec(({one:'1',two:'2',three:'3'})[key]||key)?.[1];
   const entered=key==='select'||key==='refresh';
   const active=Object.keys(state.tests).map(Number);
+  if(screen==='clock-time'||screen==='clock-date'){
+    const time=screen==='clock-time', width=time?4:6;
+    if(digit!==undefined&&state.clockInput.length<width)return {...state,clockInput:state.clockInput+digit,clockError:false};
+    if(key==='clear')return {...state,clockInput:'',clockError:false};
+    const next={...state,screen:time?'clock-date':'main',clockInput:'',clockError:false};
+    if(key==='back')return next;
+    if(key==='select'){
+      const value=state.clockInput;
+      if(value&&!(time?/^(?:[01]\d|2[0-3])[0-5]\d$/.test(value):validDate(value)))return {...state,clockError:true};
+      return {...next,[time?'time':'date']:value||(time?state.time:state.date)};
+    }
+    return state;
+  }
+  if(screen==='buzzer-test')return key==='back'?{...state,screen:'test-menu',choiceTest:5}:state;
   if(screen==='led-test'){
     if(key==='back'||(key==='select'&&state.ledStep===ledSamples.length-1))
       return {...state,screen:'test-menu',choiceTest:3};
@@ -49,8 +74,8 @@ function press(state,key) {
     if(key==='up'||key==='down')return {...state,[slot]:(state[slot]+size+(key==='down'?1:-1))%size};
     if(key==='back')return {...state,screen:main?'status':'main'};
     const pick=digit?+digit-1:entered?state[slot]:-1;
-    const next=main?({1:'test-menu',3:'view'})[pick]:({0:'test-zones',3:'led-test',4:'lcd-start'})[pick];
-    return pick>=0&&pick<size?{...state,[slot]:pick,...(next?{screen:next,choice:0,choiceTest:0,ledStep:0}:{})}:state;
+    const next=main?({1:'test-menu',2:'clock-time',3:'view'})[pick]:({0:'test-zones',3:'led-test',4:'lcd-start',5:'buzzer-test'})[pick];
+    return pick>=0&&pick<size?{...state,[slot]:pick,...(next?{screen:next,choice:0,choiceTest:0,ledStep:0,clockInput:'',clockError:false}:{})}:state;
   }
   if(screen==='lcd-start'||screen==='lcd-pattern'){
     if(key==='back')return {...state,screen:'test-menu',choiceTest:4};
@@ -120,11 +145,19 @@ function view(state) {
       lines:[name,'Sample indicator '+(state.ledStep+1)+' of '+ledSamples.length],
       note:'Press ✓ to advance or × to stop. The real panel flashes indicators in sequence; this quiet visual demo uses steady lights. Power remains on and is not tested.'};
   }
-  if(screen==='engineer'||(screen==='status'&&state.role==='al3'))return {title:'Level 3 · Engineer',indicators,lines:['Commissioning not reproduced.'],note:'Exact Pearl device add/remove screens are not verified. Choose User mode to practise zone testing.'};
+  if(screen==='clock-time'||screen==='clock-date'){
+    const time=screen==='clock-time', separator=time?':':'/', width=time?4:6;
+    const shown=state.clockInput?state.clockInput.padEnd(width,'_'):time?state.time:state.date;
+    return {title:time?'Enter Time':'Enter Date',indicators,lines:[clockParts(shown,separator),
+      ...(state.clockError?[time?'Enter a valid time (HH:MM).':'Enter a valid date (DD/MM/YY).']:[])],
+      note:time?'24-hour demo clock. C clears; ✓ accepts; × skips to the date.':'Demo date only. C clears; ✓ accepts; × cancels the date edit.'};
+  }
+  if(screen==='buzzer-test')return {title:'Buzzer Test',indicators,lines:['Rapid pulse · visual simulation','× Cancel test'],note:'No sound or equipment output is produced.'};
+  if(screen==='engineer'||(screen==='status'&&state.role==='al3'))return {title:'Level 3 · Engineer',indicators,lines:['Commissioning not reproduced.'],note:'Use FINDR’s Demo devices below the fascia to change the fictional spare. This is not a native commissioning screen.'};
   if(screen==='main'||screen==='test-menu'){
     const main=screen==='main', menu=main?mainMenu:testMenu, pick=main?state.choiceMain:state.choiceTest;
     return {title:main?'Main Menu':'Test Menu',indicators,lines:menu,selectedRow:pick,current:menu[pick],tab,activeTest:active.length>0,
-      note:main?'2 · Start/End Tests, or 4 · View Status. Other choices are shown for recognition only.':'1 · Zones, 4 · LEDs and 5 · LCD are playable. Other tests are recognition only.'};
+      note:main?'2 · Start/End Tests, 3 · Set Clock or 4 · View Status. Other choices are shown for recognition only.':'Zones, LEDs, LCD and the silent buzzer test are playable. Other tests are recognition only.'};
   }
   if(screen==='lcd-start')return {title:'LCD Test',indicators,lines:['Press “✓” to Start Test','Or “×” to Cancel'],note:'Fictional display test only. Press Select to start or Back to cancel.'};
   if(screen==='lcd-pattern')return {title:'LCD Test',indicators,lines:['Pixel pattern '+state.lcdPattern],lcdPattern:state.lcdPattern,
@@ -147,11 +180,12 @@ function view(state) {
   if(screen==='loop')return {title:'Select Loop',indicators,lines:['1: Loop 1','2: Loop 2'],note:'Use the number keys to choose loop 1 or 2.'};
   if(screen==='type')return {title:'Select device type',indicators,lines:['Loop '+state.loop,'1: Sensors','2: Modules'],note:'Use the number keys to choose a type.'};
   if(screen==='address')return {title:'Enter device address',indicators,lines:[`Loop ${state.loop} ${state.device}: ${state.digits||'___'}`],
-    note:'Try Loop 2, Sensor 20 or Loop 1, Module 52. C clears the address and ✓ accepts it.'};
+    note:'Try Loop 2, Sensor 20 or Loop 1, Module 52. The fictional spare is Loop 2, Sensor 21.'};
   if(screen==='device'){
     const opal=state.loop===2&&state.device==='Sensor'&&+state.digits===20;
+    const spare=state.spare&&state.loop===2&&state.device==='Sensor'&&+state.digits===spareAddress;
     const clip=state.loop===1&&state.device==='Module'&&+state.digits===52;
-    const lines=opal?(state.more?['OPAL OPT (Photo)','Sample firmware: 1.1','Demo serial: FINDR-020','No readings from real equipment.']:
+    const lines=opal||spare?(state.more?['OPAL OPT (Photo)','Sample firmware: 1.1',spare?'Demo serial: FINDR-021':'Demo serial: FINDR-020','No readings from real equipment.']:
       ['OPAL OPT (Photo)',`Processed: ${49+state.sample} · Raw Photo: ${26+state.sample}`,'Isolator: closed','*: Refresh · ↓: Details']):
       clip?['CLIP MMX (Monitor)',`PW1: 266 · PW2: 297 · PW3: ${297+state.sample}`,'PW4: 1113 · PW5: 311','*: Refresh · ‹›: Adjacent']:
       ['Not configured','PW1–PW5: 000','‹›: Adjacent address'];
@@ -181,7 +215,7 @@ function view(state) {
     title:state.fault?'Fault summary':'Status Normal', indicators,
     lines:state.fault
       ? ['1 fault · 1 zone affected · 0 wiring loops in fault','Point fault','Zone 4 · Demo workshop']
-      : ['NOTIFIER Pearl','Training panel · 20-Nov 11:00'],
+      : ['NOTIFIER Pearl',`Training panel · ${clockParts(state.date,'/')} ${clockParts(state.time,':')}`],
     note:state.fault
       ? 'The affected zone appears on the LCD. Pearl has no individual zone fault LEDs. The general Fault indicator’s pulse is marked by a ring; the buzzer is not reproduced.'
       : 'Compare the normal and fault screens using FINDR’s separate scenario buttons.',
@@ -193,7 +227,7 @@ export const trainer = {
   title:'NOTIFIER Pearl',
   category:'Fire',
   fascia:'pearl-2loop',
-  scope:'Pearl 2-loop · operating manual 997-670-000-2 · Level 2 fictional zone, LED and LCD tests, fault summary and read-only reports',
+  scope:'Pearl 2-loop · operating manual 997-670-000-2 · fictional zone, LED, LCD and silent buzzer tests, demo clock, device inventory and status reports',
   image:'notifier-pearl.webp',
   packId:'notifier-fire',
   source:{
@@ -201,7 +235,7 @@ export const trainer = {
     url:'https://www.plpfire.co.uk/wp-content/uploads/2019/12/Notifier-Pearl-Fire-Control-Panel-User-Manual.pdf',
   },
   roles,
-  controlAvailable:(s,key)=>key==='demo-pearl-detector'?s.screen==='test-tab'&&!s.tests[s.testZone]:key==='change-tab'?s.role==='al2'&&Object.keys(s.tests).length>0:key==='open-view'?s.role==='al2':true,
+  controlAvailable:(s,key)=>demoDeviceKey(key)?canChangeSpare(s,key):key==='demo-pearl-detector'?s.screen==='test-tab'&&!s.tests[s.testZone]:key==='change-tab'?s.role==='al2'&&Object.keys(s.tests).length>0:key==='open-view'?s.role==='al2':true,
   controls:[
     {id:'change-tab',label:'Change Tabs'},
     {id:'demo-pearl-detector',label:'Trigger this fictional detector',demo:true},
@@ -213,10 +247,15 @@ export const trainer = {
     ...[0,4,5,6,7,8,9].map(n=>({id:'digit-'+n,label:String(n)})),
     ...['left','right','refresh','clear'].map(id=>({id,label:id})),
     {id:'open-view',label:'Open sample View Status menu',demo:true},
+    {id:'demo-add-spare',label:'Add demo sensor · L2 S21',demo:true},
+    {id:'demo-remove-spare',label:'Remove demo sensor · L2 S21',demo:true},
     {id:'demo-fault',label:'Simulate point fault',demo:true},
     {id:'demo-normal',label:'Load normal scenario',demo:true},
   ],
   workflows:[
+    {mapNode:'clock',label:'Set the fictional clock and date',description:'In User mode open Set Clock. Edit the time, then date using the keypad. The change is local to the simulator and does not rewrite historic events.',pdfPage:29},
+    {mapNode:'buzzer',label:'Start and stop the silent buzzer check',description:'Start/End Tests → Buzzer shows a visual indicator for the rapid pulse. Back cancels. No sounder, physical buzzer or output is connected.',pdfPage:28},
+    {mapNode:'device-status',label:'Check the add/remove result on the panel',description:'Add or remove the demo sensor below the fascia, then inspect Loop 2, Sensor 21 in Device Status. This is a fictional spare and not a commissioning procedure.',pdfPage:31},
     {mapNode:'zones',label:'Start, review and end a fictional zone walk test',description:'Choose User mode. Select 2 Start/End Tests, then 1 Zones. Choose a demo zone, press ✓ and use Change Tabs to see TEST. Return to MENU and press ✓ on the same zone to end it. Repeat separately for any other active zone.',pdfPage:23},
     {mapNode:'leds',label:'Inspect the fascia indicator sequence',description:'Open Start/End Tests → LEDs. Press ✓ through the sample lamps or × to return. Power stays steady and is not among the lamps being tested; no outputs or buzzer operate.',pdfPage:26},
     {mapNode:'lcd',label:'Compare both LCD test patterns',description:'Open Start/End Tests → LCD. Select starts the first fictional checker pattern; Down inverts it and Back returns to the Test Menu.',pdfPage:27},
