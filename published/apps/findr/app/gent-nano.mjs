@@ -15,6 +15,28 @@ const nodesOf = data => Array.isArray(data.nodes) ? data.nodes : Object.values(d
 const titleOf = item => item?.title || item?.label || item?.id || '';
 const uid = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+Math.random().toString(36).slice(2);
 const storeKey='gent-nano-trainer-v1', soundKey='keypad-hint-sound-v1';
+// FINDR-only spare for the standalone trainer; the shared model and lessons stay unchanged.
+const demoSensor=Object.freeze({id:'D8',loop:1,address:8,zone:'Z3',sector:'S3',label:'DEMO OPTICAL SENSOR',type:'sensor',model:'S4 Optical',sounder:false,safeAddress:false});
+export function nanoDemoModel(data) {
+  const {devices,zones,sectors}=data.fixture;
+  if(devices.some(d=>d.id===demoSensor.id||Number(d.address)===demoSensor.address)||
+     !zones.some(z=>z.id===demoSensor.zone)||!sectors.some(s=>s.id===demoSensor.sector))return null;
+  return buildNanoModel({...data,fixture:{...data.fixture,devices:[...devices,demoSensor]}});
+}
+export function canChangeNanoDemo(model,state) {
+  const status=nanoView(model,state).status;
+  return state.nodeId==='status'&&!state.menuOpen&&!state.statusOverview&&
+    status.normal&&!status.buzzer&&!status.manualSounders&&
+    (!model.devices[demoSensor.id]||state.inputs[demoSensor.id]==='normal');
+}
+export function setNanoDemoSensor(model,state,fitted) {
+  if(!canChangeNanoDemo(model,state))return state;
+  const inputs={...state.inputs};
+  if(fitted)inputs[demoSensor.id]='normal';
+  else delete inputs[demoSensor.id];
+  return {...state,inputs,selectedDevice:!fitted&&state.selectedDevice===demoSensor.id?model.fixture.devices[0]?.id:state.selectedDevice};
+}
+
 const keyLabels={LEFT_SOFT:'Left selection button',MINUS:'Minus',NEXT:'Next / Verify',PLUS:'Plus',RIGHT_SOFT:'Right selection button',CANCEL_BUZZER:'Cancel Buzzer',RESET:'Reset',SOUND_ALARMS:'Sound Alarms',SILENCE_ALARMS:'Silence Alarms'};
 
 /** Nano's own nine-button face, based on operating instructions 4188-947 p6. */
@@ -51,7 +73,7 @@ export function nanoSearch(items,query) {
 }
 
 export function createNanoController({app,db,toast}) {
-  let data,content,model,state,pending,visible=false,token=0,section='panel',detail='';
+  let data,content,model,baseModel,demoModel,demoFitted=false,state,pending,visible=false,token=0,section='panel',detail='';
   let run=null,routeRun=null,completed={},hints=true,zoom='fit',helpQuery='',mapQuery='',helpCategory='',mapLimit=30;
   let scenarioChoice='normal',saveChain=Promise.resolve(),saveWarning=false,timer=null,timerStarted=0,timerDelay=0;
   const feedback=createHintFeedback({enabled:true});
@@ -75,8 +97,9 @@ export function createNanoController({app,db,toast}) {
     if(model)return;
     if(!pending)pending=(async()=>{
       [data,content]=await Promise.all(['gent-nano','gent-nano-lessons'].map(async name=>{const response=await fetch(`./data/${name}.json`);if(!response.ok)throw Error('Could not load Nano training data.');return response.json();}));
-      data=withNanoPracticePrinter(data);model=buildNanoModel(data);
+      data=withNanoPracticePrinter(data);baseModel=buildNanoModel(data);demoModel=nanoDemoModel(data);
       let saved=null;try{saved=await db.setting(storeKey);const sound=await db.setting(soundKey);if(typeof sound==='boolean')feedback.setEnabled(sound);}catch{}
+      demoFitted=!!demoModel&&saved?.demoFitted===true;model=demoFitted?demoModel:baseModel;
       state=saved?.state?restoreNanoState(model,saved.state):createNanoState(model,{scenarioId:'normal'});
       completed=saved?.completed&&typeof saved.completed==='object'?saved.completed:{};hints=saved?.hints!==false;
     })().catch(error=>{pending=null;model=null;throw error;});
@@ -85,7 +108,7 @@ export function createNanoController({app,db,toast}) {
 
   function save() {
     if(!state)return saveChain;
-    const payload=JSON.parse(JSON.stringify({version:1,state,completed,hints}));
+    const payload=JSON.parse(JSON.stringify({version:1,state,completed,hints,demoFitted}));
     saveChain=saveChain.catch(()=>{}).then(()=>db.setSetting(storeKey,payload)).catch(()=>{if(!saveWarning){saveWarning=true;toast?.('Nano still works, but this device could not save your practice progress.');}});
     return saveChain;
   }
@@ -128,9 +151,15 @@ export function createNanoController({app,db,toast}) {
     return `<details class="gent-card gent-sim nano-sim"><summary>Training controls · fictional site</summary><p>These FINDR controls create practice events. They are outside the real Nano panel controls.</p><label for="nano-scenario">Start a scenario</label><select id="nano-scenario" data-nano-scenario>${list(data.scenarios).map(s=>`<option value="${esc(s.id)}" ${s.id===scenarioChoice?'selected':''}>${esc(s.title||s.label||s.id)}</option>`).join('')}</select><div class="gent-inline" style="margin-top:10px">${button('scenario','Load scenario')}${button('normal','Fresh normal panel','subtle gent-compact')}</div><p>A scenario starts a fresh fictional panel and ends the current lesson. Completed lessons stay saved.</p>${!run?'<div class="gent-inline">'+button('practice-printer',state.printer.fitted?'Disconnect demo printer':'Connect demo printer','secondary gent-compact')+'</div><small>Simulated print jobs in this session: '+state.printer.jobs.length+'. No hardware is connected.</small>':''}<div class="gent-device-list">${(v.devices||[]).map(d=>`<div class="gent-device-row"><strong>${esc(d.label||d.name||d.id)}</strong><small>${esc(d.id)} · Zone ${esc(d.zoneId||d.zone||'')}</small>${d.effectivelyDisabled?'<span class="gent-state-tag">Disabled in this practice site</span>':''}<label for="nano-input-${esc(d.id)}">Simulated input</label><select id="nano-input-${esc(d.id)}" data-nano-input="${esc(d.id)}">${(d.allowedInputs||(['sensor','mcp'].includes(d.type)?['normal','fire','fault']:['normal','fault'])).map(input=>`<option value="${input}" ${d.input===input?'selected':''}>${input}</option>`).join('')}</select></div>`).join('')}</div>${v.status.timerRemainingMs>0?button('tick','Advance training clock 5 seconds'):''}<p>Device/channel disablement is configured for Customer access in this fictional site. A real site may require Engineering access.</p></details>`;
   }
 
+  function demoDevices() {
+    if(!demoModel)return '';
+    const available=!run&&!routeRun&&canChangeNanoDemo(model,state);
+    return `<section class="gent-card" aria-labelledby="nano-demo-devices"><h3 id="nano-demo-devices">Demo devices</h3><p>Practise with a spare optical sensor on the fictional site. Adding or removing it updates the Loop Map. No real panel or commissioning settings are changed.</p><p role="status"><strong>Demo optical sensor ${demoFitted?'fitted':'not fitted'}</strong> · Loop 1 · Address 8 · Zone 3</p><div class="gent-inline">${button('demo-add','Add demo sensor','secondary gent-compact',available&&!demoFitted?'':'disabled')}${button('demo-remove','Remove demo sensor','secondary gent-compact',available&&demoFitted?'':'disabled')}</div>${available?'':'<p class="gent-note">Close the panel menus, end any guided practice and return to normal status to edit the demo inventory.</p>'}</section>`;
+  }
+
   function panel() {
     const v=view(),hint=currentHint(),current=step(),active=lesson();
-    return `${helpBar('nano')}<div class="gent-workspace nano-workspace"><div class="gent-console-column">${summary(v)}<div class="nano-panel-card"><div class="gent-panel-toolbar"><span class="gent-badge">${v.status.accessLevel>=2?'CUSTOMER MODE · ACCESS 2':'NORMAL ACCESS · LEVEL 1'}</span>${button('zoom',zoom==='fit'?'Larger keys':'Fit whole panel','secondary gent-compact nano-panel-zoom')}<small>Practice PIN ${esc(data.fixture?.trainingPin||'2468')} · set each digit with − / +${run&&!run.done?'<br>Practice time paused while you learn. Use the labelled time steps.':''}</small></div>${current||routeRun?`<div class="nano-next-cue" id="nano-next-cue"><div><span>${active?`${run.index+1} / ${active.steps.length}`:'MENU ROUTE'}</span><strong>${esc(current?.title||titleOf(nodeFor(routeRun.targetId)))}</strong></div><p>${hints&&hint.key?`Press <strong>${esc(keyLabels[hint.key]||hint.key)}</strong>`:current?.action?'Use the training action in the lesson coach.':hints?esc(hint.message):'Hints are off. Try the next step yourself.'}</p></div>`:'<p class="nano-panel-intro">Use the five buttons below the screen to navigate. The display tells you what the two outer buttons will do.</p>'}<div class="nano-panel-scroll"><div class="nano-panel-stage">${nanoPanelFace(v,{hintKey:hints?hint.key:null})}</div></div><div class="nano-panel-status"><span>Buzzer: <strong>${v.status.buzzer?'sounding':'quiet'}</strong></span><span>Alarm sounders: <strong>${v.status.sounders?'sounding':'quiet'}</strong></span></div>${v.message?`<p class="gent-callout" role="status">${esc(v.message)}</p>`:''}<p class="gent-note nano-breadcrumb">${esc(list(v.breadcrumb).map(x=>typeof x==='string'?x:titleOf(x)).join(' › '))}</p>${v.note?`<p class="gent-note"><strong>Practice scope:</strong> ${esc(v.note)}</p>`:''}${refs(v.references||v.sourceRefs||nodeFor(v.nodeId)?.sourceRefs)}</div></div><div class="gent-side-column">${coach(v)}${trainingControls(v)}<section class="gent-card"><h3>Why this Nano?</h3><p>V3.xx operator controls, with the issue 9 manual as the baseline. The model, access assumptions and older engineering references are labelled throughout.</p><a class="back" href="#nano/sources">Sources & scope →</a></section></div></div>`;
+    return `${helpBar('nano')}<div class="gent-workspace nano-workspace"><div class="gent-console-column">${summary(v)}<div class="nano-panel-card"><div class="gent-panel-toolbar"><span class="gent-badge">${v.status.accessLevel>=2?'CUSTOMER MODE · ACCESS 2':'NORMAL ACCESS · LEVEL 1'}</span>${button('zoom',zoom==='fit'?'Larger keys':'Fit whole panel','secondary gent-compact nano-panel-zoom')}<small>Practice PIN ${esc(data.fixture?.trainingPin||'2468')} · set each digit with − / +${run&&!run.done?'<br>Practice time paused while you learn. Use the labelled time steps.':''}</small></div>${current||routeRun?`<div class="nano-next-cue" id="nano-next-cue"><div><span>${active?`${run.index+1} / ${active.steps.length}`:'MENU ROUTE'}</span><strong>${esc(current?.title||titleOf(nodeFor(routeRun.targetId)))}</strong></div><p>${hints&&hint.key?`Press <strong>${esc(keyLabels[hint.key]||hint.key)}</strong>`:current?.action?'Use the training action in the lesson coach.':hints?esc(hint.message):'Hints are off. Try the next step yourself.'}</p></div>`:'<p class="nano-panel-intro">Use the five buttons below the screen to navigate. The display tells you what the two outer buttons will do.</p>'}<div class="nano-panel-scroll"><div class="nano-panel-stage">${nanoPanelFace(v,{hintKey:hints?hint.key:null})}</div></div><div class="nano-panel-status"><span>Buzzer: <strong>${v.status.buzzer?'sounding':'quiet'}</strong></span><span>Alarm sounders: <strong>${v.status.sounders?'sounding':'quiet'}</strong></span></div>${v.message?`<p class="gent-callout" role="status">${esc(v.message)}</p>`:''}<p class="gent-note nano-breadcrumb">${esc(list(v.breadcrumb).map(x=>typeof x==='string'?x:titleOf(x)).join(' › '))}</p>${v.note?`<p class="gent-note"><strong>Practice scope:</strong> ${esc(v.note)}</p>`:''}${refs(v.references||v.sourceRefs||nodeFor(v.nodeId)?.sourceRefs)}</div>${demoDevices()}</div><div class="gent-side-column">${coach(v)}${trainingControls(v)}<section class="gent-card"><h3>Why this Nano?</h3><p>V3.xx operator controls, with the issue 9 manual as the baseline. The model, access assumptions and older engineering references are labelled throughout.</p><a class="back" href="#nano/sources">Sources & scope →</a></section></div></div>`;
   }
 
   function learn() {
@@ -255,6 +284,16 @@ export function createNanoController({app,db,toast}) {
     const target=event.target.closest('[data-nano-action]');if(!visible||!target||target.disabled)return;
     const action=target.dataset.nanoAction,id=target.dataset.id;
     if(action==='retry'){render(section,detail);return;}if(!model)return;feedback.unlock();
+    if(action==='demo-add'||action==='demo-remove'){
+      const fitted=action==='demo-add';
+      if(section!=='panel'||run||routeRun||!demoModel||fitted===demoFitted)return;
+      settleTimer();
+      const next=setNanoDemoSensor(model,state,fitted);if(next===state)return;
+      demoFitted=fitted;model=demoFitted?demoModel:baseModel;state=next;
+      save();draw();
+      app.querySelector(`[data-nano-action="demo-${fitted?'remove':'add'}"]`)?.focus({preventScroll:true});
+      return;
+    }
     if(action==='key'){mutate(s=>pressNanoKey(model,s,target.dataset.key));return;}
     if(action==='zoom'){settleTimer();zoom=zoom==='fit'?'large':'fit';draw();return;}
     if(action==='start-lesson'||action==='challenge'){startLesson(id,action==='start-lesson');return;}
