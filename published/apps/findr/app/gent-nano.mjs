@@ -1,3 +1,4 @@
+import {makeNanoWorkshopSource} from './gent-nano-practice-site.mjs';
 import {withNanoPracticePrinter,setNanoPracticePrinter} from './gent-nano-standalone-printer.mjs';
 import {helpBar} from './onsite.mjs';
 import {
@@ -73,7 +74,7 @@ export function nanoSearch(items,query) {
 }
 
 export function createNanoController({app,db,toast}) {
-  let data,content,model,baseModel,demoModel,demoFitted=false,state,pending,visible=false,token=0,section='panel',detail='';
+  let data,content,model,baseModel,demoModel,workshopModel,demoFitted=false,siteId='centre',centreState=null,workshopState=null,state,pending,visible=false,token=0,section='panel',detail='';
   let run=null,routeRun=null,completed={},hints=true,zoom='fit',helpQuery='',mapQuery='',helpCategory='',mapLimit=30;
   let scenarioChoice='normal',saveChain=Promise.resolve(),saveWarning=false,timer=null,timerStarted=0,timerDelay=0;
   const feedback=createHintFeedback({enabled:true});
@@ -97,18 +98,33 @@ export function createNanoController({app,db,toast}) {
     if(model)return;
     if(!pending)pending=(async()=>{
       [data,content]=await Promise.all(['gent-nano','gent-nano-lessons'].map(async name=>{const response=await fetch(`./data/${name}.json`);if(!response.ok)throw Error('Could not load Nano training data.');return response.json();}));
-      data=withNanoPracticePrinter(data);baseModel=buildNanoModel(data);demoModel=nanoDemoModel(data);
+      data=withNanoPracticePrinter(data);baseModel=buildNanoModel(data);demoModel=nanoDemoModel(data);workshopModel=buildNanoModel(makeNanoWorkshopSource(data));
       let saved=null;try{saved=await db.setting(storeKey);const sound=await db.setting(soundKey);if(typeof sound==='boolean')feedback.setEnabled(sound);}catch{}
-      demoFitted=!!demoModel&&saved?.demoFitted===true;model=demoFitted?demoModel:baseModel;
-      state=saved?.state?restoreNanoState(model,saved.state):createNanoState(model,{scenarioId:'normal'});
+      demoFitted=!!demoModel&&saved?.demoFitted===true;
+      centreState=saved?.state||null;workshopState=saved?.workshopState||null;
+      selectSite(saved?.siteId==='workshop'?'workshop':'centre');
       completed=saved?.completed&&typeof saved.completed==='object'?saved.completed:{};hints=saved?.hints!==false;
     })().catch(error=>{pending=null;model=null;throw error;});
     return pending;
   }
 
+  function rememberSite() {
+    if(siteId==='workshop')workshopState=state;
+    else centreState=state;
+  }
+
+  function selectSite(id) {
+    siteId=id;
+    model=id==='workshop'?workshopModel:demoFitted?demoModel:baseModel;
+    const snapshot=id==='workshop'?workshopState:centreState;
+    state=snapshot?restoreNanoState(model,snapshot):createNanoState(model,{scenarioId:'normal'});
+    scenarioChoice='normal';
+  }
+
   function save() {
     if(!state)return saveChain;
-    const payload=JSON.parse(JSON.stringify({version:1,state,completed,hints,demoFitted}));
+    rememberSite();
+    const payload=JSON.parse(JSON.stringify({version:1,state:centreState,workshopState,siteId,completed,hints,demoFitted}));
     saveChain=saveChain.catch(()=>{}).then(()=>db.setSetting(storeKey,payload)).catch(()=>{if(!saveWarning){saveWarning=true;toast?.('Nano still works, but this device could not save your practice progress.');}});
     return saveChain;
   }
@@ -148,18 +164,23 @@ export function createNanoController({app,db,toast}) {
   }
 
   function trainingControls(v) {
-    return `<details class="gent-card gent-sim nano-sim"><summary>Training controls · fictional site</summary><p>These FINDR controls create practice events. They are outside the real Nano panel controls.</p><label for="nano-scenario">Start a scenario</label><select id="nano-scenario" data-nano-scenario>${list(data.scenarios).map(s=>`<option value="${esc(s.id)}" ${s.id===scenarioChoice?'selected':''}>${esc(s.title||s.label||s.id)}</option>`).join('')}</select><div class="gent-inline" style="margin-top:10px">${button('scenario','Load scenario')}${button('normal','Fresh normal panel','subtle gent-compact')}</div><p>A scenario starts a fresh fictional panel and ends the current lesson. Completed lessons stay saved.</p>${!run?'<div class="gent-inline">'+button('practice-printer',state.printer.fitted?'Disconnect demo printer':'Connect demo printer','secondary gent-compact')+'</div><small>Simulated print jobs in this session: '+state.printer.jobs.length+'. No hardware is connected.</small>':''}<div class="gent-device-list">${(v.devices||[]).map(d=>`<div class="gent-device-row"><strong>${esc(d.label||d.name||d.id)}</strong><small>${esc(d.id)} · Zone ${esc(d.zoneId||d.zone||'')}</small>${d.effectivelyDisabled?'<span class="gent-state-tag">Disabled in this practice site</span>':''}<label for="nano-input-${esc(d.id)}">Simulated input</label><select id="nano-input-${esc(d.id)}" data-nano-input="${esc(d.id)}">${(d.allowedInputs||(['sensor','mcp'].includes(d.type)?['normal','fire','fault']:['normal','fault'])).map(input=>`<option value="${input}" ${d.input===input?'selected':''}>${input}</option>`).join('')}</select></div>`).join('')}</div>${v.status.timerRemainingMs>0?button('tick','Advance training clock 5 seconds'):''}<p>Device/channel disablement is configured for Customer access in this fictional site. A real site may require Engineering access.</p></details>`;
+    return `<details class="gent-card gent-sim nano-sim"><summary>Training controls · fictional site</summary><p>These FINDR controls create practice events. They are outside the real Nano panel controls.</p><label for="nano-scenario">Start a scenario</label><select id="nano-scenario" data-nano-scenario>${list(model.scenarios).map(s=>`<option value="${esc(s.id)}" ${s.id===scenarioChoice?'selected':''}>${esc(s.title||s.label||s.id)}</option>`).join('')}</select><div class="gent-inline" style="margin-top:10px">${button('scenario','Load scenario')}${button('normal','Fresh normal panel','subtle gent-compact')}</div><p>A scenario starts a fresh fictional panel and ends the current lesson. Completed lessons stay saved.</p>${!run?'<div class="gent-inline">'+button('practice-printer',state.printer.fitted?'Disconnect demo printer':'Connect demo printer','secondary gent-compact')+'</div><small>Simulated print jobs in this session: '+state.printer.jobs.length+'. No hardware is connected.</small>':''}<div class="gent-device-list">${(v.devices||[]).map(d=>`<div class="gent-device-row"><strong>${esc(d.label||d.name||d.id)}</strong><small>${esc(d.id)} · Zone ${esc(d.zoneId||d.zone||'')}</small>${d.effectivelyDisabled?'<span class="gent-state-tag">Disabled in this practice site</span>':''}<label for="nano-input-${esc(d.id)}">Simulated input</label><select id="nano-input-${esc(d.id)}" data-nano-input="${esc(d.id)}">${(d.allowedInputs||(['sensor','mcp'].includes(d.type)?['normal','fire','fault']:['normal','fault'])).map(input=>`<option value="${input}" ${d.input===input?'selected':''}>${input}</option>`).join('')}</select></div>`).join('')}</div>${v.status.timerRemainingMs>0?button('tick','Advance training clock 5 seconds'):''}<p>Device/channel disablement is configured for Customer access in this fictional site. A real site may require Engineering access.</p></details>`;
   }
 
   function demoDevices() {
-    if(!demoModel)return '';
+    if(!demoModel||siteId==='workshop')return '';
     const available=!run&&!routeRun&&canChangeNanoDemo(model,state);
     return `<section class="gent-card" aria-labelledby="nano-demo-devices"><h3 id="nano-demo-devices">Demo devices</h3><p>Practise with a spare optical sensor on the fictional site. Adding or removing it updates the Loop Map. No real panel or commissioning settings are changed.</p><p role="status"><strong>Demo optical sensor ${demoFitted?'fitted':'not fitted'}</strong> · Loop 1 · Address 8 · Zone 3</p><div class="gent-inline">${button('demo-add','Add demo sensor','secondary gent-compact',available&&!demoFitted?'':'disabled')}${button('demo-remove','Remove demo sensor','secondary gent-compact',available&&demoFitted?'':'disabled')}</div>${available?'':'<p class="gent-note">Close the panel menus, end any guided practice and return to normal status to edit the demo inventory.</p>'}</section>`;
   }
 
+  function sitePicker() {
+    const workshop=siteId==='workshop',name=workshop?'Workshop':'Training Centre';
+    return `<section class="gent-card" aria-labelledby="nano-practice-site"><h3 id="nano-practice-site">Practice site</h3><p role="status"><strong>${name}</strong> · fictional site</p><p>Each site has its own devices, zones and event history. Guided lessons use the Training Centre.</p><div class="gent-inline">${button('site-centre','Open Training Centre','secondary gent-compact',workshop?'':'disabled')}${button('site-workshop','Open Workshop','secondary gent-compact',workshop?'disabled':'')}</div></section>`;
+  }
+
   function panel() {
     const v=view(),hint=currentHint(),current=step(),active=lesson();
-    return `${helpBar('nano')}<div class="gent-workspace nano-workspace"><div class="gent-console-column">${summary(v)}<div class="nano-panel-card"><div class="gent-panel-toolbar"><span class="gent-badge">${v.status.accessLevel>=2?'CUSTOMER MODE · ACCESS 2':'NORMAL ACCESS · LEVEL 1'}</span>${button('zoom',zoom==='fit'?'Larger keys':'Fit whole panel','secondary gent-compact nano-panel-zoom')}<small>Practice PIN ${esc(data.fixture?.trainingPin||'2468')} · set each digit with − / +${run&&!run.done?'<br>Practice time paused while you learn. Use the labelled time steps.':''}</small></div>${current||routeRun?`<div class="nano-next-cue" id="nano-next-cue"><div><span>${active?`${run.index+1} / ${active.steps.length}`:'MENU ROUTE'}</span><strong>${esc(current?.title||titleOf(nodeFor(routeRun.targetId)))}</strong></div><p>${hints&&hint.key?`Press <strong>${esc(keyLabels[hint.key]||hint.key)}</strong>`:current?.action?'Use the training action in the lesson coach.':hints?esc(hint.message):'Hints are off. Try the next step yourself.'}</p></div>`:'<p class="nano-panel-intro">Use the five buttons below the screen to navigate. The display tells you what the two outer buttons will do.</p>'}<div class="nano-panel-scroll"><div class="nano-panel-stage">${nanoPanelFace(v,{hintKey:hints?hint.key:null})}</div></div><div class="nano-panel-status"><span>Buzzer: <strong>${v.status.buzzer?'sounding':'quiet'}</strong></span><span>Alarm sounders: <strong>${v.status.sounders?'sounding':'quiet'}</strong></span></div>${v.message?`<p class="gent-callout" role="status">${esc(v.message)}</p>`:''}<p class="gent-note nano-breadcrumb">${esc(list(v.breadcrumb).map(x=>typeof x==='string'?x:titleOf(x)).join(' › '))}</p>${v.note?`<p class="gent-note"><strong>Practice scope:</strong> ${esc(v.note)}</p>`:''}${refs(v.references||v.sourceRefs||nodeFor(v.nodeId)?.sourceRefs)}</div>${demoDevices()}</div><div class="gent-side-column">${coach(v)}${trainingControls(v)}<section class="gent-card"><h3>Why this Nano?</h3><p>V3.xx operator controls, with the issue 9 manual as the baseline. The model, access assumptions and older engineering references are labelled throughout.</p><a class="back" href="#nano/sources">Sources & scope →</a></section></div></div>`;
+    return `${helpBar('nano')}<div class="gent-workspace nano-workspace"><div class="gent-console-column">${summary(v)}<div class="nano-panel-card"><div class="gent-panel-toolbar"><span class="gent-badge">${v.status.accessLevel>=2?'CUSTOMER MODE · ACCESS 2':'NORMAL ACCESS · LEVEL 1'}</span>${button('zoom',zoom==='fit'?'Larger keys':'Fit whole panel','secondary gent-compact nano-panel-zoom')}<small>Practice PIN ${esc(data.fixture?.trainingPin||'2468')} · set each digit with − / +${run&&!run.done?'<br>Practice time paused while you learn. Use the labelled time steps.':''}</small></div>${current||routeRun?`<div class="nano-next-cue" id="nano-next-cue"><div><span>${active?`${run.index+1} / ${active.steps.length}`:'MENU ROUTE'}</span><strong>${esc(current?.title||titleOf(nodeFor(routeRun.targetId)))}</strong></div><p>${hints&&hint.key?`Press <strong>${esc(keyLabels[hint.key]||hint.key)}</strong>`:current?.action?'Use the training action in the lesson coach.':hints?esc(hint.message):'Hints are off. Try the next step yourself.'}</p></div>`:'<p class="nano-panel-intro">Use the five buttons below the screen to navigate. The display tells you what the two outer buttons will do.</p>'}<div class="nano-panel-scroll"><div class="nano-panel-stage">${nanoPanelFace(v,{hintKey:hints?hint.key:null})}</div></div><div class="nano-panel-status"><span>Buzzer: <strong>${v.status.buzzer?'sounding':'quiet'}</strong></span><span>Alarm sounders: <strong>${v.status.sounders?'sounding':'quiet'}</strong></span></div>${v.message?`<p class="gent-callout" role="status">${esc(v.message)}</p>`:''}<p class="gent-note nano-breadcrumb">${esc(list(v.breadcrumb).map(x=>typeof x==='string'?x:titleOf(x)).join(' › '))}</p>${v.note?`<p class="gent-note"><strong>Practice scope:</strong> ${esc(v.note)}</p>`:''}${refs(v.references||v.sourceRefs||nodeFor(v.nodeId)?.sourceRefs)}</div>${sitePicker()}${demoDevices()}</div><div class="gent-side-column">${coach(v)}${trainingControls(v)}<section class="gent-card"><h3>Why this Nano?</h3><p>V3.xx operator controls, with the issue 9 manual as the baseline. The model, access assumptions and older engineering references are labelled throughout.</p><a class="back" href="#nano/sources">Sources & scope →</a></section></div></div>`;
   }
 
   function learn() {
@@ -242,7 +263,7 @@ export function createNanoController({app,db,toast}) {
   function navigatePanel() {section='panel';detail='';if(location.hash!=='#nano')location.hash='#nano';else draw();}
   function startLesson(id,showHints=true) {
     const item=content.lessons.find(l=>l.id===id);if(!item)return;
-    cancelRun();stopTimer();state=loadNanoScenario(model,state,typeof item.scenario==='string'?item.scenario:item.scenario?.id||'normal');
+    settleTimer();cancelRun();if(siteId!=='centre'){rememberSite();selectSite('centre');}state=loadNanoScenario(model,state,typeof item.scenario==='string'?item.scenario:item.scenario?.id||'normal');
     hints=showHints;run={id:uid(),lessonId:id,index:0,done:false};feedback.start(run.id);save();navigatePanel();
   }
 
@@ -284,9 +305,16 @@ export function createNanoController({app,db,toast}) {
     const target=event.target.closest('[data-nano-action]');if(!visible||!target||target.disabled)return;
     const action=target.dataset.nanoAction,id=target.dataset.id;
     if(action==='retry'){render(section,detail);return;}if(!model)return;feedback.unlock();
+    if(action==='site-centre'||action==='site-workshop'){
+      if(section!=='panel')return;
+      const next=action.slice(5);if(next===siteId)return;
+      settleTimer();cancelRun();rememberSite();selectSite(next);save();draw();
+      app.querySelector('[aria-labelledby="nano-practice-site"] [role="status"]')?.scrollIntoView({block:'nearest'});
+      return;
+    }
     if(action==='demo-add'||action==='demo-remove'){
       const fitted=action==='demo-add';
-      if(section!=='panel'||run||routeRun||!demoModel||fitted===demoFitted)return;
+      if(section!=='panel'||siteId!=='centre'||run||routeRun||!demoModel||fitted===demoFitted)return;
       settleTimer();
       const next=setNanoDemoSensor(model,state,fitted);if(next===state)return;
       demoFitted=fitted;model=demoFitted?demoModel:baseModel;state=next;
