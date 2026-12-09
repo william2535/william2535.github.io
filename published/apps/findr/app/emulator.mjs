@@ -6,6 +6,7 @@ import {GALAXY_DEMO_PROFILE,galaxyDemoInventory,canEditGalaxyDemo,changeGalaxyDe
 import {shopStorageKey,shopSnapshot,setShopStatus,paintShopSnapshot,texecomShopModel} from './texecom-practice-site.mjs';
 import {outpostStorageKey,outpostSnapshot,setOutpostStatus,paintOutpostSnapshot,galaxyOutpostModel} from './galaxy-practice-site.mjs';
 import {TEXECOM_DEMO_PROFILE,texecomRows,texecomDemoInventory,missingTexecomDependency,changeTexecomDemoInventory,texecomDemoModel} from './texecom-demo-devices.mjs';
+import {workshopStorageKey,workshopSnapshot,setWorkshopStatus,paintWorkshopSnapshot,scantronicWorkshopModel} from './scantronic-practice-site.mjs';
 import {SCANTRONIC_DEMO_PROFILE,scantronicRows,scantronicDemoInventory,changeScantronicDemoInventory,scantronicDemoModel} from './scantronic-demo-devices.mjs';
 import {ORISEC_DEMO_PROFILE,orisecRows,orisecDemoInventory,orisecBlocked,changeOrisecDemoInventory,orisecDemoModel} from './orisec-demo-devices.mjs';
 import {MENVIER_DEMO_PROFILE,menvierRows,menvierInventory,menvierBlocked,menvierChange,menvierDemoModel} from './menvier-demo-devices.mjs';
@@ -65,7 +66,7 @@ import {
   buildEmulatorModel, createEmulatorState, pressEmulatorKey, openEmulatorNode,
   setEmulatorZone, setEmulatorRoot, restoreEmulatorState, emulatorView,
   setEmulatorText, applyEmulatorEdit, leaveEmulator as pauseEmulator,
-} from './emulator-engine.mjs';
+} from './emulator-engine.mjs?findr_release=0.46.67';
 import {keypadFace, lookFor, practiceKeyboardKey} from './practice.mjs';
 import {prepareMenuMap, searchMenuMaps, menuBreadcrumbs} from './menu-map-engine.mjs';
 import {startHints, advanceHints} from './emulator-hints.mjs';
@@ -235,7 +236,10 @@ export function createEmulatorController({app, profiles, db, toast}) {
       restore:'Restore Stockroom detector',simulate:'Simulate Stockroom tamper'}],
     [GALAXY_DEMO_PROFILE,{key:outpostStorageKey,snapshot:outpostSnapshot,change:setOutpostStatus,render:paintOutpostSnapshot,model:galaxyOutpostModel,
       open:'Open Outpost practice site',title:'Outpost · fictional Galaxy Dimension 48',point:'Parts Store PIR · Zone 1006',menus:'Display Zones and Display Log',
-      restore:'Restore Parts Store PIR',simulate:'Simulate Parts Store PIR tamper'}]
+      restore:'Restore Parts Store PIR',simulate:'Simulate Parts Store PIR tamper'}],
+    [SCANTRONIC_DEMO_PROFILE,{key:workshopStorageKey,snapshot:workshopSnapshot,change:setWorkshopStatus,render:paintWorkshopSnapshot,model:scantronicWorkshopModel,
+      open:'Open Workshop practice site',title:'Workshop · fictional i-on40H+',point:'Stock room PIR · Zone 006',menus:'Zone Resistances and View Log',
+      restore:'Restore Stock room PIR',simulate:'Simulate Stock room open circuit',fault:'Open circuit simulated'}]
   ]);
   const practiceBenches = new Map(), practiceSnapshots = new Map(), practicePending = new Set();
   const isPracticeSite = model => practiceBenches.has(model?.id);
@@ -601,7 +605,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
     const bar='<section class="emulator-session-bar" aria-label="Practice site"><div class="emulator-session-copy">';
     if(!isPracticeSite(model))return bar+'<strong>Virtual sites</strong><span>Practise tracing a fault on a separate fictional site.</span></div>'+button('shop-open',esc(spec.open),'secondary','data-emulator-focus="shop-open"')+'</section>';
     const tamper=practiceSnapshots.get(model.id)?.status==='tamper';
-    return bar+'<strong>'+esc(spec.title)+'</strong><span>'+esc(spec.point)+' · '+(tamper?'Tamper simulated':'Secure')+' · '+esc(spec.menus)+'</span></div><div class="emulator-report-actions">'+
+    return bar+'<strong>'+esc(spec.title)+'</strong><span>'+esc(spec.point)+' · '+(tamper?(spec.fault||'Tamper simulated'):'Secure')+' · '+esc(spec.menus)+'</span></div><div class="emulator-report-actions">'+
       button('shop-status',esc(tamper?spec.restore:spec.simulate),'secondary','data-emulator-focus="shop-status" data-status="'+(tamper?'secure':'tamper')+'" '+(practicePending.has(model.id)?'disabled':''))+
       button('shop-close','Back to training bench','secondary','data-emulator-focus="shop-close"')+'</div></section>';
   }
@@ -706,7 +710,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
         if(isPracticeSite(model)){
           const snap=practiceSnapshots.get(model.id);
           const fresh=practice.render(sessions.get(model.id),snap);
-          fresh.feedback=practice.point+': '+(snap.status==='tamper'?'tamper simulated.':'restored to secure.');
+          fresh.feedback=practice.point+': '+(snap.status==='tamper'?(practice.fault||'Tamper simulated')+'.':'restored to secure.');
           sessions.set(model.id,fresh);
           if(visibleProfile===model.id)paint('shop-status');
         }

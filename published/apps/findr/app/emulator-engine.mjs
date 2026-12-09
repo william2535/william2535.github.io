@@ -673,7 +673,7 @@ export function pressEmulatorKey(model,previous,key){
   if(node.mode==='zones'&&node.diagnosticOmit&&key==='omit'){
     const address=f.context.zone;state.diagnosticOmissions[address]=!state.diagnosticOmissions[address];state.feedback='Diagnostic '+(state.diagnosticOmissions[address]?'disable':'restore')+' for '+address+'. It is cleared when you leave this screen.';return state;
   }
-  if(node.mode==='zones'&&(own(node,'detailsKey')?key===node.detailsKey:['details','left','right','area','chime'].includes(key))){state.details=!state.details;return state;}
+  if(node.mode==='zones'&&(own(node,'detailsKey')?key===node.detailsKey:((node.resistanceIdentity&&node.nameToggleKeys)||['details','left','right','area','chime']).includes(key))){state.details=!state.details;return state;}
   if(node.mode==='log'){
     if(node.detailsKey?key===node.detailsKey:['details','right','left','area'].includes(key)){state.details=key==='left'&&!node.detailsKey?false:!state.details;return state;}
     const next=node.logNextKey||nav.logNextKey||'next',prev=node.logPreviousKey||nav.logPreviousKey||'previous';
@@ -816,7 +816,8 @@ export function emulatorView(model,state){
   else if(node.mode==='menu'){lines=navigation(model).questionMenus?[selected?.label||node.label,'YES to select']:[model.id==='texecom-premier-elite'?'YES to Select:-':node.label,selected?(selected.code!=null?selected.code+' ':'')+selected.label:'No available options'];}
   else if(editableModes.has(node.mode)){lines=[node.label,displayValue(node,value)];note=(node.changeKey==='change'?'No':model.profile.enterLabel)+' edits this field.';}
   else if(node.mode==='zones'){
-    lines=zone?[zone.address+' '+zone.type,(node.resistanceAlways||state.details)&&node.showResistance!==false&&!wirelessZone?(zone.reading||'Demo reading')+(model.profile.rioVoltage?' / '+model.profile.rioVoltage:''):zone.name+' '+(zone.diagnosticOmitted?'DISABLED':model.profile.statusLabels?.[zone.status]||zone.status)]:['No demo zones',''];
+    if(node.resistanceIdentity && zone)lines=[node.label,(state.details?'Zone '+zone.address:zone.name)+' '+(zone.reading||'—')];
+    else lines=zone?[zone.address+' '+zone.type,(node.resistanceAlways||state.details)&&node.showResistance!==false&&!wirelessZone?(zone.reading||'Demo reading')+(model.profile.rioVoltage?' / '+model.profile.rioVoltage:''):zone.name+' '+(zone.diagnosticOmitted?'DISABLED':model.profile.statusLabels?.[zone.status]||zone.status)]:['No demo zones',''];
     note=wirelessZone?'Fictional wireless input status. No wired resistance reading.':node.showResistance===false?'Fictional input status. No resistance reading is shown for this device.':/^Fictional /i.test(model.profile.circuit||'')?model.profile.circuit:'Fictional '+(model.profile.circuit||'detector circuit')+' readings.';
   }
   else if(node.mode==='omit'){
