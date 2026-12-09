@@ -1,6 +1,7 @@
+import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.46.26-cabinet-practice';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.46.79';
+import {trainers} from './registry.mjs?findr_release=0.46.84';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.43.131';
 
 const content = document.querySelector('#content');
@@ -2363,7 +2364,9 @@ function renderTrainer(t) {
     return localPracticeSite;
   };
   let lastPracticeSave='';
-  if(savedPractice){
+  const atomicPractice=savedPractice?.atomic===true;
+  let atomicBase,atomicState=atomicPractice?'loading':'',atomicQueue=Promise.resolve();
+  if(savedPractice&&!atomicPractice){
     try{const raw=localStorage.getItem(savedPractice.key);if(raw){state=savedPractice.restore(JSON.parse(raw));lastPracticeSave=raw;}}catch{}
   }
   const insp169 = t.fascia === 'notifier-inspire-e10-history';
@@ -2500,7 +2503,8 @@ function renderTrainer(t) {
       ${mx || mx4 || id3 || dx || zp || st || duo || cpa || cfp || haes || cast || xfp || pearl || pr65 || axis || twin || id2 || p63 || d20 || p61 || xt2 || m690 || s98 || r8p || vr8 || emin || sl10 || t5 || o40 || ag4 || air || pplus || pnano || exg || cf3 || ca104 || se105 || ho108 || sp109 || gf110 || em111 || fc112 || fl120 || vi129 ? `<p class="eyebrow">FINDR SCENARIO CONTROLS</p><div class="demo">${buttons(true)}</div>` : ''}
       <p class="note" data-screen-note></p>
       ${t.benchRoster?`<section data-bench-roster aria-label="Fitted and enrolled demo devices">
-        <h2>Demo devices</h2><p>Fit below, then enrol and name on the keypad. Only this fictional bench changes.</p>
+        <h2>Demo devices</h2><p>${esc(t.benchHint||'Fit below, then enrol and name on the keypad. Only this fictional bench changes.')}</p>
+        ${atomicPractice?'<p role="status" data-atomic-note></p><button type="button" data-atomic-reload hidden>Reload saved practice</button>':''}
         <div data-bench-device-rows class="demo" aria-live="polite"></div>
       </section>`:''}
       <button type="button" data-reset>Reset demo</button>
@@ -2668,8 +2672,32 @@ function renderTrainer(t) {
   let lynTrack=-1;
   let abaTimeout, rad157Clock;
   const lcd = content.querySelector('.lcd'), leds = content.querySelector('.leds');
+  const atomicNote=content.querySelector('[data-atomic-note]'),atomicReload=content.querySelector('[data-atomic-reload]');
+  const benchMutation=key=>/^demo-(add-spare|remove-spare|fit-optical|fit-heat|apply-staged|unfit-\d+)$/.test(key);
+  async function loadAtomicPractice(){
+    atomicState='loading';
+    try{
+      const latest=await getBenchSetting(savedPractice.key);
+      if(!atomicNote?.isConnected)return;
+      atomicBase=latest;
+      state=savedPractice.restore(latest);
+      lastPracticeSave=JSON.stringify(savedPractice.snapshot(state));atomicState='ready';
+    }catch{atomicState='unavailable';}
+    if(atomicNote?.isConnected)paint();
+  }
+
   const paint = ()=>{
-    if(savedPractice){
+    if(atomicPractice&&atomicState==='ready'){
+      const payload=savedPractice.snapshot(state),json=JSON.stringify(payload);
+      if(json!==lastPracticeSave){
+        lastPracticeSave=json;
+        atomicQueue=atomicQueue.catch(()=>{}).then(async()=>{
+          if(atomicState!=='ready')return;
+          if(await saveBenchSetting(savedPractice.key,atomicBase,payload))atomicBase=payload;
+          else {atomicState='conflict';if(atomicNote?.isConnected)paint();}
+        }).catch(()=>{atomicState='unavailable';if(atomicNote?.isConnected)paint();});
+      }
+    }else if(savedPractice&&!atomicPractice){
       try{const json=JSON.stringify(savedPractice.snapshot(state));if(json!==lastPracticeSave){localStorage.setItem(savedPractice.key,json);lastPracticeSave=json;}}catch{}
     }
     const screen = t.view(state);
@@ -2701,6 +2729,13 @@ function renderTrainer(t) {
     }
     if(t.controlAvailable)for(const button of content.querySelectorAll('.demo [data-key]'))
       button.hidden=!t.controlAvailable(state,button.dataset.key);
+    if(atomicNote){
+      atomicNote.textContent=({loading:'Opening the saved practice…',conflict:'A newer practice save exists. These changes were not saved.',unavailable:'Could not save practice on this device.'})[atomicState]||'';
+      atomicReload.hidden=atomicState!=='conflict'&&atomicState!=='unavailable';
+      for(const button of content.querySelectorAll('.demo [data-key]')){
+        if(benchMutation(button.dataset.key))button.disabled=atomicState!=='ready';
+      }
+    }
     let cursorLabel = mx && screen.matrix ? screen.matrix[screen.selected[0]][screen.selected[1]] : '';
     const textRows = screen.lines.map(line=>{
       // The MxPro list views mark exactly one current row in brackets.
@@ -3838,6 +3873,7 @@ function renderTrainer(t) {
     catch {input.value=text;input.focus();input.select();copied.textContent='Select and copy the test note from the box.';}
   });
   paint();
+  if(atomicPractice){atomicReload.addEventListener('click',()=>{atomicQueue.then(loadAtomicPractice);});loadAtomicPractice();}
 }
 function route() {
   clearPracticeSiteListener?.();

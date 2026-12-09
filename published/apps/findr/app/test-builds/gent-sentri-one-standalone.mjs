@@ -1,3 +1,4 @@
+import {nextSentriAddress,readSentriBench,sentriBenchPoints} from './sentri-bench-inventory.mjs';
 // SenTRI ONE Operating Instructions, Gent by Honeywell, 4188-978 Issue 1 (04-10).
 // Fictional display and saved zone test fixture only. No hardware or access codes.
 import {sentriSiteKey,youthSnapshot,changeYouthStatus,youthReport} from './sentri-practice-site.mjs';
@@ -48,9 +49,21 @@ const loopFixtures=[
   {address:23,label:'Demo workshop',type:'Heat sensor',zone:4},
 ];
 const spare={address:24,label:'FINDR demo call point',type:'Manual call point',zone:1};
-const roster=s=>s.youth?s.youth.report.roster:s.demoSpare?[...loopFixtures,spare]:loopFixtures;
+const roster=s=>s.youth?s.youth.report.roster:[...loopFixtures,...(s.demoSpare?[spare]:[]),...sentriBenchPoints(s.benchRows,loopFixtures)].sort((a,b)=>a.address-b.address);
 const inventoryKeys=['demo-add-spare','demo-remove-spare'];
 const editable=s=>!s.weekly&&!s.zoneTests.length&&['status','menu','user','user-loop','loop-map','loop-device','loop-status'].includes(s.screen);
+const benchAction=k=>['demo-fit-optical','demo-fit-heat','demo-apply-staged'].includes(k)||/^demo-unfit-\d{1,3}$/.test(k);
+const benchAvailable=(s,k)=>{
+  if(s.youth||!editable(s))return false;
+  const rows=s.benchRows||[];
+  if(k==='demo-apply-staged')return rows.some(r=>!r.allocated);
+  if(k.startsWith('demo-unfit-'))return rows.some(r=>r.address===Number(k.slice(11)));
+  return nextSentriAddress(rows,loopFixtures)!==null;
+};
+const benchRows=s=>s.youth?null:[
+  ...(s.demoSpare?[{id:'24',address:'L1A24',name:spare.label,status:'In Loop Map · Weekly Test',canRemove:editable(s)}]:[]),
+  ...(s.benchRows||[]).map(r=>({id:String(r.address),address:'L1A'+r.address,name:r.type,status:r.allocated?'In Loop Map':'Unknown Device · awaiting application',canRemove:editable(s)})),
+].sort((a,b)=>Number(a.id)-Number(b.id));
 const testZones=s=>s.weekly?Array.from({length:16},(_,i)=>i+1):s.zoneTests;
 const activeKinds=['fire','fault','disablement','test'];
 const channelFixtures=['Demo channel one','Demo channel two','Demo channel three','Demo channel four'];
@@ -87,10 +100,10 @@ const backTargets = {
 };
 
 function initialState(role='al2') {
-  return {role,zone:1,field:0,testDraft:false,clock:initialClock,clockDraft:null,clockField:0,clockError:false,systemOption:0,zoneTests:[],tested:[],userOption:0,menuOption:0,screen:'status',fault:false,type:'active',active:'fire',cursor:0,demoSpare:false,weekly:false,weeklyTested:false};
+  return {role,benchRows:[],zone:1,field:0,testDraft:false,clock:initialClock,clockDraft:null,clockField:0,clockError:false,systemOption:0,zoneTests:[],tested:[],userOption:0,menuOption:0,screen:'status',fault:false,type:'active',active:'fire',cursor:0,demoSpare:false,weekly:false,weeklyTested:false};
 }
 
-function controlAvailable(state,key){return state.youth&&key.startsWith('demo-')?false:baseControlAvailable(state,key);}
+function controlAvailable(state,key){return state.youth&&key.startsWith('demo-')?false:benchAction(key)?key==='demo-unfit-24'?state.demoSpare&&editable(state):benchAvailable(state,key):baseControlAvailable(state,key);}
 
 function press(state,key) {
   if(state.youth){
@@ -100,6 +113,18 @@ function press(state,key) {
       if(state.screen==='user'&&state.userOption!==3)return state;
       if(state.screen==='user-loop'&&state.reportPick>0)return state;
     }
+  }
+  if(key==='demo-unfit-24')return press(state,'demo-remove-spare');
+  if(benchAction(key)){
+    if(!benchAvailable(state,key))return state;
+    const rows=state.benchRows||[];
+    let next;
+    if(key==='demo-apply-staged')next=rows.map(r=>({...r,allocated:true}));
+    else if(key.startsWith('demo-unfit-'))next=rows.filter(r=>r.address!==Number(key.slice(11)));
+    else next=[...rows,{address:nextSentriAddress(rows,loopFixtures),allocated:false,type:key==='demo-fit-heat'?'Heat sensor':'Optical sensor'}];
+    const updated={...state,benchRows:readSentriBench(next,loopFixtures),inventoryNotice:''};
+    if(['loop-map','loop-device'].includes(state.screen))updated.cursor=Math.min(state.cursor,roster(updated).length-1);
+    return updated;
   }
   if(state.inventoryNotice&&!inventoryKeys.includes(key))state={...state,inventoryNotice:''};
   if(inventoryKeys.includes(key)){
@@ -121,7 +146,7 @@ function press(state,key) {
   const role=roles.find(r=>key==='practice-role:'+r.id);
   if(role&&role.id!==state.role)return {...state,role:role.id,screen:role.id==='al2'?'menu':role.id==='al1'?'status':'reference',menuOption:0,clockDraft:null,clockError:false};
   if (['demo-normal','demo-fault','demo-fire','demo-disablement'].includes(key))
-    return {...initialState(state.role),fault:key==='demo-fault',sampleActive:key==='demo-fire'?'fire':key==='demo-disablement'?'disablement':null,zoneTests:state.zoneTests,tested:state.tested,clock:state.clock,demoSpare:state.demoSpare,weekly:state.weekly,weeklyTested:state.weeklyTested};
+    return {...initialState(state.role),fault:key==='demo-fault',sampleActive:key==='demo-fire'?'fire':key==='demo-disablement'?'disablement':null,zoneTests:state.zoneTests,tested:state.tested,clock:state.clock,demoSpare:state.demoSpare,benchRows:state.benchRows,weekly:state.weekly,weeklyTested:state.weeklyTested};
   if(!controlAvailable(state,key))return state;
   if(state.screen==='display-test')return key==='sentri-display-finished'?{...state,screen:'status',cursor:0}:state;
   if(state.screen==='clock'&&state.role==='al2'){
@@ -371,17 +396,27 @@ const practiceSite={
 };
 export const trainer = {
   id:'gent-sentri-one',menuMapId:'gent-sentri-one',title:'Gent SenTRI ONE',category:'Fire',
-  scope:'SenTRI ONE control panel with five-key navigation · 4188-978 Issue 1 · Customer zone and weekly test practice, demo clock, logs and read-only reports. FINDR demo device controls change only fictional call point 024, not the reproduced panel fascia.',
+  scope:'SenTRI ONE control panel with five-key navigation · 4188-978 Issue 1 · Customer zone and weekly test practice, demo clock, logs and read-only reports. FINDR bench controls fit virtual sensors and the weekly-test call point, not the reproduced panel fascia.',
   image:'gent-sentri-one.webp',packId:'gent-fire',fascia:'gent-sentri-one',
   video:{title:'SMS SenTRI ONE panel demonstration',url:'https://www.youtube.com/watch?v=g8cF2DxAQus'},
   source:{
     title:'Gent by Honeywell SenTRI ONE Operating Instructions · 4188-978 Issue 1 (04-10)',
     url:'https://www.bacsecurity.com/wp-content/uploads/2020/10/SENTRI-ONE-Fire-Panel-User-Manual.pdf',
   },
-  roles,controlAvailable,
+  roles,controlAvailable,benchRoster:benchRows,
+  benchHint:'Fit virtual sensors, then apply them to the practice Loop Map from the FINDR controls. Actual engineer allocation is not reproduced.',
+  savedPractice:{
+    key:'findr-sentri-one-bench-v1',
+    atomic:true,
+    snapshot:s=>({v:1,demoSpare:(s.youth?.bench??s).demoSpare===true,rows:readSentriBench((s.youth?.bench??s).benchRows,loopFixtures)}),
+    restore:raw=>({...initialState(),demoSpare:raw?.v===1&&raw.demoSpare===true,benchRows:readSentriBench(raw?.v===1?raw.rows:[],loopFixtures)}),
+  },
   controls:[
     {id:'demo-add-spare',label:'Add demo device',demo:true},
     {id:'demo-remove-spare',label:'Remove demo device',demo:true},
+    {id:'demo-fit-optical',label:'Fit demo optical sensor',demo:true},
+    {id:'demo-fit-heat',label:'Fit demo heat sensor',demo:true},
+    {id:'demo-apply-staged',label:'Apply staged sensors to Loop Map',demo:true},
     {id:'demo-weekly-call-point',label:'Trigger demo call point 024',demo:true},
     {id:'demo-sentri-detector',label:'Trigger this fictional test detector',demo:true},
     {id:'menu-select',label:'Menu / Select'},
@@ -415,4 +450,5 @@ export const trainer = {
     {mapNode:'active-fault',label:'View Active Fault Events',description:'In Logs select Active, then Fault, then View. A normal scenario contains no active fault entries.',pdfPage:20},
   ],
   practiceSite,initialState,press,view,
+  reset:s=>s.youth?s:{...initialState(s.role),demoSpare:s.demoSpare,benchRows:s.benchRows},
 };
