@@ -8,7 +8,13 @@ import {SCANTRONIC_DEMO_PROFILE,scantronicRows,scantronicDemoInventory,changeSca
 import {ORISEC_DEMO_PROFILE,orisecRows,orisecDemoInventory,orisecBlocked,changeOrisecDemoInventory,orisecDemoModel} from './orisec-demo-devices.mjs';
 import {MENVIER_DEMO_PROFILE,menvierRows,menvierInventory,menvierBlocked,menvierChange,menvierDemoModel} from './menvier-demo-devices.mjs';
 import {PYRONIX_DEMO_PROFILE,pyronixRows,pyronixInventory,pyronixChange,pyronixDemoModel} from './pyronix-demo-devices.mjs';
+import {ACCENTA_DEMO_PROFILE,accentaRows,accentaZoneByDevice,accentaInventory,accentaChange,accentaDemoModel} from './accenta-demo-devices.mjs';
 const demoInventorySpecs={
+  [ACCENTA_DEMO_PROFILE]:{
+    field:'accentaInventory',board:'FICTIONAL ACCENTA G4 LCD',inventory:accentaInventory,model:accentaDemoModel,change:accentaChange,
+    rows:accentaRows,blocked:()=>false,zoneByDevice:accentaZoneByDevice,
+    note:'Add a demo device to an existing wired zone, then use Detector input to test it. Removing it restores the original practice input; the panel always has eight zones. The extra keypad is an inventory item, not another control screen.',
+  },
   [PYRONIX_DEMO_PROFILE]:{
     field:'pyronixInventory',board:'FICTIONAL ENFORCER V11.40f BENCH',inventory:pyronixInventory,model:pyronixDemoModel,change:pyronixChange,
     rows:pyronixRows,blocked:()=>false,radioAddress:'05',
@@ -494,7 +500,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
     const armed = view.panel?.armed ?? state.armed ?? state.armState ?? state.panel?.armed;
     const armLabel = typeof armed === 'string' ? armed : armed ? (view.panel?.armingMode || 'Set') : 'Unset';
     return `<section class="emulator-demo-panel"><div class="emulator-card-heading"><div><span class="emulator-overline">FICTIONAL SITE</span><h2>Demo panel</h2></div><span class="emulator-state-pill">${esc(armLabel)}</span></div>
-      ${zone ? `<label class="emulator-field-label" for="emulator-zone">Detector input<select id="emulator-zone" data-emulator-zone-select data-emulator-focus="zone-select">${profile.zones.map(item => `<option value="${esc(item.address)}" ${item.address === address ? 'selected' : ''}>${esc(item.address)} · ${esc(state.zoneNames?.[item.address] || item.name)}</option>`).join('')}</select></label><div class="emulator-zone-buttons">${[['secure','Secure'],['active','Active'],['tamper','Tamper']].map(([id,label]) => button('zone-state',label,`emulator-zone-button ${status === id ? 'is-selected' : ''}`,`data-state="${id}" data-emulator-focus="zone-${id}" aria-pressed="${status === id}"`)).join('')}</div>${button('pulse-zone','Trigger detector, then restore', 'secondary emulator-pulse', 'data-emulator-focus="pulse"')}<p class="emulator-small">Changes the input seen by this simulated panel, including status and active walk tests.</p>` : ''}
+      ${zone ? `<label class="emulator-field-label" for="emulator-zone">Detector input<select id="emulator-zone" data-emulator-zone-select data-emulator-focus="zone-select">${profile.zones.map(item => `<option value="${esc(item.address)}" ${item.address === address ? 'selected' : ''}>${esc(item.address)} · ${esc(state.zoneNames?.[item.address] || item.name)}${item.demoDeviceLabel ? ' · '+esc(item.demoDeviceLabel) : ''}</option>`).join('')}</select></label><div class="emulator-zone-buttons">${[['secure','Secure'],['active','Active'],['tamper','Tamper']].map(([id,label]) => button('zone-state',label,`emulator-zone-button ${status === id ? 'is-selected' : ''}`,`data-state="${id}" data-emulator-focus="zone-${id}" aria-pressed="${status === id}"`)).join('')}</div>${button('pulse-zone','Trigger detector, then restore', 'secondary emulator-pulse', 'data-emulator-focus="pulse"')}<p class="emulator-small">Changes the input seen by this simulated panel, including status and active walk tests.</p>` : ''}
       <div class="emulator-site-summary"><div><span>Omitted zones</span><strong>${omissions.length ? omissions.map(item => esc(item.address)).join(', ') : 'None'}</strong></div><div><span>Walk test</span><strong>${walk ? 'Running · ' + hits.length + ' detected' : 'Stopped'}</strong></div><div><span>Alarm</span><strong class="${view.panel?.alarm ? 'emulator-output-on' : ''}">${view.panel?.alarm ? 'Active in demo' : 'Clear'}</strong></div><div><span>Chime</span><strong>${view.panel?.chime ? 'On' : 'Off'}</strong></div>${outputs.map(([name,on]) => `<div><span>${esc(name)}</span><strong class="${on ? 'emulator-output-on' : ''}">${on ? 'On in demo' : 'Off'}</strong></div>`).join('')}</div>
     </section>`;
   }
@@ -638,9 +644,10 @@ export function createEmulatorController({app, profiles, db, toast}) {
         if(JSON.stringify(before)===JSON.stringify(after))return;
         const nextModel=spec.model(model,after),next=restoreEmulatorState(nextModel,state);
         next[spec.field]=after;
-        if(device==='radio') {
-          if(adding)demoZones.set(model.id,spec.radioAddress);
-          else demoZones.delete(model.id);
+        const affectedZone=spec.zoneByDevice?.[device]||(device==='radio'?spec.radioAddress:null);
+        if(affectedZone){
+          if(adding)demoZones.set(model.id,affectedZone);
+          else if(demoZones.get(model.id)===affectedZone)demoZones.delete(model.id);
         }
         const label=spec.rows.find(row=>row[0]===device)?.[1];
         next.feedback=model.id===GALAXY_DEMO_PROFILE?(adding?'Added ':'Removed ')+({keypad:'the demo Mk7 wired keypad',receiver:'the demo RF RIO receiver',radio:'the demo wireless PIR'}[device])+'.':(adding?'Added: ':'Removed: ')+label+'.';
