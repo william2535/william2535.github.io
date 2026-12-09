@@ -1,3 +1,4 @@
+import {caretakerStorageKey,caretakerSnapshot,setCaretakerStatus,paintCaretakerSnapshot,hkcCaretakerModel} from './hkc-practice-site.mjs';
 import {PUBLISHED_PANELS,isPublishedPanel} from './published-panel-emulators.mjs';
 import {helpBar} from './onsite.mjs';
 import {RELEASE_BASE_URL} from './deployment-config.mjs';
@@ -262,7 +263,10 @@ export function createEmulatorController({app, profiles, db, toast}) {
       test:testDepotDetector,testPoints:[[accentaDepot.healthy,'Test Store Contact'],[accentaDepot.repaired,'Test Packing PIR']]}],
     [RISCO_DEMO_PROFILE,{key:annexeStorageKey,snapshot:annexeSnapshot,change:setAnnexeStatus,render:paintAnnexeSnapshot,model:riscoAnnexeModel,
       open:'Open Annexe practice site',title:'Annexe · fictional RISCO LightSYS2',point:'Side Door · Zone 03',menus:'Trouble, Zone Status and Event Log',
-      restore:'Restore Side Door',simulate:'Simulate Side Door tamper'}]
+      restore:'Restore Side Door',simulate:'Simulate Side Door tamper'}],
+    [HKC_DEMO_PROFILE,{key:caretakerStorageKey,snapshot:caretakerSnapshot,change:setCaretakerStatus,render:paintCaretakerSnapshot,model:hkcCaretakerModel,
+      open:'Open Caretaker practice site',title:'Caretaker · fictional HKC Quantum70',point:'Side Entrance · Zone 001',menus:'Open Inputs and Engineer Log',
+      restore:'Restore Side Entrance',simulate:'Simulate Side Entrance tamper'}]
   ]);
   const practiceBenches = new Map(), practiceSnapshots = new Map(), practicePending = new Set();
   const isPracticeSite = model => practiceBenches.has(model?.id);
