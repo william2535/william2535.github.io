@@ -147,3 +147,11 @@
 .emulator-experimental-category{display:block;font-size:.6875rem;color:var(--muted);margin-bottom:2px}
 .emulator-experimental + .emulator-guide-row{border-top:0;padding-top:0;margin-top:22px}
 @media(max-width:650px){.emulator-experimental-grid{grid-template-columns:1fr}.emulator-experimental-divider{gap:7px}.emulator-experimental-toggle{padding-inline:8px}}
+
+/* Galaxy's local demo inventory has its own stack, not the compact status grid. */
+.galaxy-demo-devices{display:grid;gap:8px}
+.galaxy-demo-device{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px;border:1px solid var(--line, #404040);border-radius:10px}
+.galaxy-demo-device span{display:grid;gap:3px}
+.galaxy-demo-device small{color:var(--muted,#b4b4b4)}
+.galaxy-demo-device button{min-height:44px;white-space:normal;scroll-margin-block:95px 50px}
+.galaxy-demo-device button:disabled{opacity:.48}

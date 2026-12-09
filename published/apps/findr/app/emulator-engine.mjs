@@ -792,7 +792,7 @@ function changesFor(model,state){return Object.entries(state.values).map(([key,v
 
 export function emulatorView(model,state){
   const f=frame(state),base=baseNode(model,state),node=currentNode(model,state),children=childrenFor(model,state,base),scope=f.selectorPending||currentScope(model,state,node),records=recordsFor(model,state,scope,node),record=currentRecord(model,state,scope);
-  const zoneId=f.context.zone||state.records.zone[0]?.id,zone=zoneId?{address:zoneId,name:state.zoneNames[zoneId],type:state.zoneTypes[zoneId],status:state.zoneStates[zoneId],omitted:(state.draftOmissions||state.omittedZones)[zoneId],eligible:state.zoneOmitEnabled[zoneId],reading:model.profile.readings?.[state.zoneStates[zoneId]],diagnosticOmitted:Boolean(state.diagnosticOmissions[zoneId])}:null;
+  const zoneId=f.context.zone||state.records.zone[0]?.id,wirelessZone=model.profile.zones.some(z=>z.address===zoneId&&z.wireless===true),zone=zoneId?{address:zoneId,name:state.zoneNames[zoneId],type:state.zoneTypes[zoneId],status:state.zoneStates[zoneId],omitted:(state.draftOmissions||state.omittedZones)[zoneId],eligible:state.zoneOmitEnabled[zoneId],reading:model.profile.readings?.[state.zoneStates[zoneId]],diagnosticOmitted:Boolean(state.diagnosticOmissions[zoneId])}:null;
   let mode=node.mode,heading=node.label,lines=[],note='Fictional panel · manual-based menu behavior';
   const value=editableModes.has(node.mode)?valueFor(model,state,node):null,selected=children[wrap(f.cursor,children.length)]||null;
   const testScreen=extendedTestScreen(model,state,node,f);
@@ -816,8 +816,8 @@ export function emulatorView(model,state){
   else if(node.mode==='menu'){lines=navigation(model).questionMenus?[selected?.label||node.label,'YES to select']:[model.id==='texecom-premier-elite'?'YES to Select:-':node.label,selected?(selected.code!=null?selected.code+' ':'')+selected.label:'No available options'];}
   else if(editableModes.has(node.mode)){lines=[node.label,displayValue(node,value)];note=(node.changeKey==='change'?'No':model.profile.enterLabel)+' edits this field.';}
   else if(node.mode==='zones'){
-    lines=zone?[zone.address+' '+zone.type,(node.resistanceAlways||state.details)&&node.showResistance!==false?(zone.reading||'Demo reading')+(model.profile.rioVoltage?' / '+model.profile.rioVoltage:''):zone.name+' '+(zone.diagnosticOmitted?'DISABLED':model.profile.statusLabels?.[zone.status]||zone.status)]:['No demo zones',''];
-    note=node.showResistance===false?'Fictional input status. No resistance reading is shown for this device.':/^Fictional /i.test(model.profile.circuit||'')?model.profile.circuit:'Fictional '+(model.profile.circuit||'detector circuit')+' readings.';
+    lines=zone?[zone.address+' '+zone.type,(node.resistanceAlways||state.details)&&node.showResistance!==false&&!wirelessZone?(zone.reading||'Demo reading')+(model.profile.rioVoltage?' / '+model.profile.rioVoltage:''):zone.name+' '+(zone.diagnosticOmitted?'DISABLED':model.profile.statusLabels?.[zone.status]||zone.status)]:['No demo zones',''];
+    note=wirelessZone?'Fictional wireless input status. No wired resistance reading.':node.showResistance===false?'Fictional input status. No resistance reading is shown for this device.':/^Fictional /i.test(model.profile.circuit||'')?model.profile.circuit:'Fictional '+(model.profile.circuit||'detector circuit')+' readings.';
   }
   else if(node.mode==='omit'){
     if(!zone)lines=['No eligible zones',''];
