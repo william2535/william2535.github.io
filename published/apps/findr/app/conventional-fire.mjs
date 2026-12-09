@@ -1,4 +1,4 @@
-import {cfpBenchPolicy,fitConventionalBench,readConventionalBench} from './conventional-bench-inventory.mjs';
+import {cfpBenchPolicy,sigmaBenchPolicy,fitConventionalBench,readConventionalBench} from './conventional-bench-inventory.mjs';
 import {
   buildConventionalModel, createConventionalState, pressConventionalKey,
   releaseConventionalKey, setConventionalInput, loadConventionalScenario,
@@ -22,7 +22,7 @@ const href=(id,section='',detail='')=>'#fire-panel/'+encodeURIComponent(id)+(sec
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 const storeKey=id=>'conventional-fire-trainer-v1:'+id;
 const knownSections=['panel','callouts','learn','sources'];
-const benchPolicyFor=id=>id==='c-tec-cfp-standard'?cfpBenchPolicy:null;
+const benchPolicyFor=id=>id==='c-tec-cfp-standard'?cfpBenchPolicy:id==='kentec-sigma-cp'?sigmaBenchPolicy:null;
 const familyOf=model=>String(model.family||model.id).toLowerCase().includes('sigma')?'sigma':'cfp';
 const sigmaFaultLabels=[['mains-fail','Mains fail'],['batt-fail','Battery fail'],['cpu','CPU fault'],['aux-24v','Aux 24V'],['batt-low','Battery low'],['earth','Earth fault'],['system-fuse','System fuse'],['s1','Sounder circuit 1'],['s2','Sounder circuit 2'],['comms','Communications']];
 
@@ -125,13 +125,14 @@ export function createConventionalFireController({app,db,toast=()=>{},showManual
       <p>These are FINDR bench labels. The panel reports the circuit as a zone, not an individual device address.</p>
       ${benchSave?.conflict?'<p role="status">A newer practice save exists. These changes were not saved.</p>'+button('reload-bench-save','Reload saved practice'):''}
       <label for="conventional-demo-zone">Demo detector zone</label> <select id="conventional-demo-zone">${model.zones.map(z=>`<option value="${esc(z.id)}" ${z.id===demoZone?'selected':''}>${esc(labels(z))}</option>`).join('')}</select>
-      <p>${esc(labels(model.zones.find(z=>z.id===demoZone)))} · ${detectors} / ${policy.maxDetectors} detectors · ${points.length} / ${policy.maxTotal} combined</p>
+      <p>${esc(labels(model.zones.find(z=>z.id===demoZone)))} · ${policy===sigmaBenchPolicy?'':detectors+' / '+policy.maxDetectors+' detectors · '}${points.length} / ${policy.maxTotal} combined</p>
       <div class="conventional-inline">${add('smoke',detectors<policy.maxDetectors)}${add('heat',detectors<policy.maxDetectors)}${add('call-point',true)}${button('bench-clear','Clear demo zone input','secondary',ready&&state.inputs[demoZone]?.alarm?'':'disabled')}</div>
       <p role="status">${esc(demoMessage)}</p>
       ${points.length?`<ul aria-label="Fitted demo devices">${points.map(d=>`<li><strong>${esc(labels(model.zones.find(z=>z.id===d.zone)))} · Device ${d.number}</strong> · ${title(d.type)}
         ${button('bench-trigger','Trigger Device '+d.number,'secondary',`data-unit="${d.number}" ${ready?'':'disabled'}`)}
         ${button('bench-remove','Remove Device '+d.number,'secondary',`data-unit="${d.number}" ${ready?'':'disabled'}`)}</li>`).join('')}</ul>`:'<p>No extra demo devices fitted in this zone.</p>'}
       <p>Fictional bench only. Do not use this count to design or certify a site.</p>
+      ${policy===sigmaBenchPolicy?'<p>Detector-only examples follow the Series 65 compatibility table; other device families can have lower limits.</p><div class="conventional-refs">'+refs([{sourceId:'sigma-main-25',pdfPage:5},{sourceId:'sigma-main-25',pdfPage:6}])+'</div>':''}
       </details>`;
   }
   function demoDevicesMarkup(open){

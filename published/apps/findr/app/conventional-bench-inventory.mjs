@@ -1,5 +1,7 @@
 // Device labels and counts for fictional conventional-zone practice, not panel addresses.
 export const cfpBenchPolicy={maxTotal:32,maxDetectors:25};
+// Kentec MAN-1078 Issue 25 pp.5–6: Apollo Series 65 optical/heat, 32 devices per circuit.
+export const sigmaBenchPolicy={maxTotal:32,maxDetectors:32};
 const types=new Set(['smoke','heat','call-point']);
 export function readConventionalBench(raw,zones,policy,legacy=[]){
  const valid=new Set(zones),seen=new Set(),counts=new Map(),rows=[];
