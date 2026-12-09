@@ -1999,6 +1999,13 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dDialog .zs3dGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:8px 0}
 #zs3dDialog [hidden]{display:none!important}
 #zs3dScene{display:block;width:100%;max-height:65vh;aspect-ratio:5/3;background:#edf2f6;border:1px solid #b9c7d3;border-radius:12px;touch-action:none}
+#zs3dScene[data-person-active]{max-height:52vh}
+#zs3dScene:focus{outline:none}
+#zs3dScene:focus-visible{outline:2px solid #2967a2;outline-offset:1px}
+#zs3dPersonPanel{padding:10px 12px;margin:8px 0;border:1px solid #bdcbd8;background:#fdfefe;border-radius:10px}
+#zs3dPersonPanel summary{cursor:pointer;font-weight:700;padding:7px 0}
+#zs3dFaceFrame{display:block;width:min(100%,280px);height:auto;margin:8px 0 5px;border:1px solid #aebcc9;border-radius:9px;background:#e9f0f6}
+#zs3dPersonPlace[aria-pressed="true"]{outline:2px solid #2a69a3;outline-offset:1px}
 #zs3dResult{background:#e4edf5;padding:9px;border-radius:8px;line-height:1.4;margin-top:8px!important}
 #zs3dDialog button:focus-visible,#zs3dDialog input:focus-visible,#zs3dDialog select:focus-visible{outline:2px solid #2967a2}
 </style>
@@ -2013,8 +2020,25 @@ body.cctvWorkspace .busy{z-index:120}
   <div id="zs3dCameraList"></div>
  </section>
  <div id="zs3dContent">
+  <div id="zs3dPersonTools" class="zs3dBar" hidden>
+   <button type="button" id="zs3dPersonPlace" aria-pressed="false">Place person</button>
+   <button type="button" id="zs3dPersonRemove" hidden>Remove person</button>
+  </div>
   <svg id="zs3dScene" viewBox="0 0 500 300" role="img" aria-label="Rotatable cutaway of the current floor"></svg>
+  <p id="zs3dPersonPrompt" class="zs3dMeta" role="status" hidden></p>
   <p id="zs3dResult" role="status" hidden></p>
+  <div id="zs3dPersonActions" class="zs3dBar" hidden><button type="button" id="zs3dAimPerson">Aim at person</button><button type="button" id="zs3dFaceToward" hidden>Turn person towards camera</button></div>
+  <details id="zs3dPersonPanel" hidden>
+   <summary>Person settings</summary>
+   <div id="zs3dPersonCameraFields" hidden>
+    <div class="zs3dGrid"><label>Face centre height (m)<input id="zs3dFaceHeight" type="number" inputmode="decimal" min=".50" max="2.20" step="any" value="1.6"></label>
+     <label>Facing direction (°)<input id="zs3dFaceHeading" type="number" inputmode="decimal" min="0" max="360" step="any" value="0"></label>
+     <label>Recording width (pixels)<input id="zs3dFaceRecording" type="number" inputmode="numeric" min="1" max="32768" step="1"></label>
+     <label>Detail goal (pixels across face)<input id="zs3dFaceGoal" type="number" inputmode="numeric" min="1" max="1000" step="1" value="40"></label></div>
+    <svg id="zs3dFaceFrame" viewBox="0 0 180 102" role="img" aria-label="Estimated camera framing diagram"></svg>
+    <p class="zs3dMeta">Pixel estimates assume a 16 cm face and a rectilinear lens. Match recording width to your stream. The detail goal is a planning choice, not a compliance check.</p>
+   </div>
+  </details>
   <div class="zs3dBar"><button type="button" id="zs3dLeft" aria-label="Rotate left">↶ Rotate</button><button type="button" id="zs3dRight" aria-label="Rotate right">Rotate ↷</button><button type="button" id="zs3dDoor" hidden>Check nearest doorway</button></div>
   
   <p class="zs3dMeta">Drag the drawing to rotate; pinch to zoom. Use ↕ to change height and the curved arrow to tilt a camera up or down. Save device details to keep the change. Camera coverage follows its Plan properties.</p>
@@ -7142,6 +7166,8 @@ ensureUiState();renderFloors();renderSymbolColors();syncSymbolScale();renderLock
 'use strict';
 const el=id=>document.getElementById('zs3d'+id), d=el('Dialog'), scene=el('Scene'), ns='http://www.w3.org/2000/svg';
 let model, selected, target, angle, markers=[], drag, pinch, heightDrag, pitchDrag, returnFocus, pickedCameras=null, usedGesture=false;
+let person=null,personPlacing=false,personDrag=null,personHit=null;
+const recordingWidths=new Map();
 const pointers=new Map();
 const view={zoom:1,x:0,y:0};
 const viewport={w:500,h:300};
@@ -7200,6 +7226,7 @@ function fillCameraPicker(){
 }
 function nominalHeight(o){
  if(o.type==='camera')return 2.5;
+ if(o.type==='detector')return 2.2;
  if(o.type==='mcp')return 1.2;
  if(['smoke','heat','sounder','beacon','beam'].includes(o.type))return 2.4;
  return 1.2;
@@ -7244,24 +7271,131 @@ function symbolGlyph(o){
 }
 function buildModel(demo){
  if(demo){
+  const intruder=state.systemType==='security'||new URLSearchParams(location.search).get('mode')==='intruder';
   const w=9,h=6, door={a:point(9,2.5),b:point(9,3.5)};
-  return {name:'Example · Office doorway',demo,w,h,walls:[[point(0,0),point(9,0)],[point(9,0),door.a],[door.b,point(9,6)],[point(9,6),point(0,6)],[point(0,6),point(0,0)]],doors:[door],
-   devices:[{id:'call',name:'Call point · Office exit',x:8.85,y:3.85,type:'mcp',color:'#c03835',survey3d:{height:1.25,basis:'measured'}},{id:'cam',name:'Camera · Office doorway',x:1,y:3,type:'camera',glyph:'cctvFixed',color:'#315877',rotation:0,angle:80,reach:13,coverageOn:true,corners:[{angle:-40,fraction:1},{angle:40,fraction:1}],survey3d:{height:3,basis:'assumed',tilt:23,vfov:46}},{id:'cam2',name:'Camera · Opposite wall',x:8.3,y:.75,type:'camera',glyph:'cctvFixed',color:'#8b5a29',rotation:149,angle:60,reach:7,coverageOn:true,corners:[{angle:-30,fraction:1},{angle:30,fraction:1}],survey3d:{height:2.8,basis:'assumed',tilt:25,vfov:42}}]};
+  return {name:intruder?'Example · Intruder walk-test plan':'Example · Office doorway',discipline:intruder?'security':'cctv',demo,w,h,walls:[[point(0,0),point(9,0)],[point(9,0),door.a],[door.b,point(9,6)],[point(9,6),point(0,6)],[point(0,6),point(0,0)]],doors:[door],
+   devices:intruder?[{id:'det',name:'PIR · Office corner',x:1,y:3,type:'detector',glyph:'secPir',color:'#814bab',rotation:0,angle:90,reach:7,coverageOn:true,rounded:true,survey3d:{height:2.2,basis:'assumed'}}]:[{id:'call' ,name:'Call point · Office exit',x:8.85,y:3.85,type:'mcp',color:'#c03835',survey3d:{height:1.25,basis:'measured'}},{id:'cam',name:'Camera · Office doorway',x:1,y:3,type:'camera',glyph:'cctvFixed',color:'#315877',rotation:0,angle:80,reach:13,recordingWidth:2688,coverageOn:true,corners:[{angle:-40,fraction:1},{angle:40,fraction:1}],survey3d:{height:3,basis:'assumed',tilt:23,vfov:46}},{id:'cam2',name:'Camera · Opposite wall',x:8.3,y:.75,type:'camera',glyph:'cctvFixed',color:'#8b5a29',rotation:149,angle:60,reach:7,recordingWidth:3840,coverageOn:true,corners:[{angle:-30,fraction:1},{angle:30,fraction:1}],survey3d:{height:2.8,basis:'assumed',tilt:25,vfov:42}}]};
  }
  const cal=img&&planScaleCalibration();
  if(!img)return {name:activeFloor()?.name||'Current floor',uncalibrated:true,devices:[]};
  const metric=cal?.metresPerPixel||12/img.width,w=img.width*metric,h=img.height*metric, map=p=>point(p.x*w,p.y*h), ok=p=>p&&valid(p.x,0,1)&&valid(p.y,0,1);
- const walls=[];
- for(const wall of (state.layers?.building===false?[]:state.walls)||[]){if((wall.kind&&wall.kind!=='wall')||recordState(wall)==='removed')continue;const ps=wall.points||[wall.a,wall.b];for(let i=1;i<ps.length;i++)if(ok(ps[i-1])&&ok(ps[i])&&walls.length<1200)walls.push([map(ps[i-1]),map(ps[i])]);}
+ const allWalls=[];
+ for(const wall of state.walls||[]){if((wall.kind&&wall.kind!=='wall')||recordState(wall)==='removed')continue;const ps=wall.points||[wall.a,wall.b];for(let i=1;i<ps.length;i++)if(ok(ps[i-1])&&ok(ps[i])&&allWalls.length<1200)allWalls.push([map(ps[i-1]),map(ps[i])]);}
+ const walls=state.layers?.building===false?[]:allWalls;
  const doors=((state.layers?.building===false?[]:state.doors)||[]).filter(o=>ok(o.a)&&ok(o.b)&&recordState(o)!=='removed').slice(0,300).map(o=>({a:map(o.a),b:map(o.b)}));
  const devices=((state.layers?.symbols===false?[]:state.symbols)||[]).filter(o=>o.id&&o.type!=='you'&&ok(o)&&recordState(o)!=='removed').slice(0,1500).map(o=>{
-  const camera=isCameraType(o.type), optics=camera?cctvCoverageEstimate(o):null;
-  return {id:o.id,name:o.systemData?.name||o.reference||symbolNames[o.type]||(camera?'Camera':'Device'),...map(o),type:camera?'camera':o.type,glyph:o.type,color:o.color,scale:o.scale,rotation:Number(o.rotation)||0,angle:optics?.angle,presetVertical:camera?checkedCameraPreset(o.coverage?.cameraPreset)?.verticalAngle:undefined,reach:cal?optics?.reachM:optics?.reach*Math.min(w,h)/100,coverageColor:optics?.color,coverageOn:optics?.enabled,corners:optics?cctvDrawCorners(optics):null,survey3d:{...o.survey3d},original:o};
+  const camera=isCameraType(o.type),detector=state.systemType==='security'&&!!intruderCoverageKind(o.type),optics=camera?cctvCoverageEstimate(o):detector?intruderCoverage(o):null;
+  const preset=camera?checkedCameraPreset(o.coverage?.cameraPreset):null;
+  return {id:o.id,name:o.systemData?.name||o.reference||symbolNames[o.type]||(camera?'Camera':'Device'),...map(o),type:camera?'camera':detector?'detector':o.type,glyph:o.type,color:o.color,scale:o.scale,rotation:Number(o.rotation)||0,angle:optics?.angle,presetVertical:preset?.verticalAngle,recordingWidth:preset?.width,reach:cal?optics?.reachM:optics?.reach*Math.min(w,h)/100,coverageColor:optics?.color,coverageOn:optics?.enabled,customCorners:optics?.corners,corners:camera?cctvDrawCorners(optics):null,radial:!!optics?.radial,rounded:optics?.rounded,survey3d:{...o.survey3d},original:o};
  });
- const model={name:activeFloor()?.name||'Current floor',demo,w,h,walls,doors,devices,approx:!cal,project:currentProject,floor:state.activeFloor,coverageTexture:null};model.background=planTexture(model);return model;
+ const model={name:activeFloor()?.name||'Current floor',demo,w,h,walls,allWalls,doors,devices,discipline:state.systemType,approx:!cal,project:currentProject,floor:state.activeFloor,coverageTexture:null};model.background=planTexture(model);return model;
+}
+function bearing(a,b){return (Math.atan2(b.y-a.y,b.x-a.x)/rad+360)%360}
+function angularDelta(a,b){return ((a-b+540)%360)-180}
+function faceHeight(){const v=el('FaceHeight').valueAsNumber;return valid(v,.5,2.2)?v:1.6}
+function faceHeading(){const v=el('FaceHeading').valueAsNumber;return valid(v,0,360)?v:0}
+function rayWallDistance(source,angle,limit,walls){
+ const ux=Math.cos(angle),uy=Math.sin(angle);
+ let bound=limit;
+ for(const [a,b] of walls){
+  const vx=b.x-a.x,vy=b.y-a.y,dx=a.x-source.x,dy=a.y-source.y,den=ux*vy-uy*vx;
+  if(Math.abs(den)<1e-9)continue;
+  const t=(dx*vy-dy*vx)/den,u=(dx*uy-dy*ux)/den;
+  if(t>1e-5&&t<bound&&u>=-1e-8&&u<=1+1e-8)bound=t;
+ }
+ return bound;
+}
+function outlineDistance(o,world){ // radius where the target's bearing meets the saved outline
+ const corners=o.customCorners;
+ if(!corners?.length)return o.reach;
+ const [a,b]=corners.map(c=>point(o.x+Math.cos((o.rotation+c.angle)*rad)*o.reach*c.fraction,o.y+Math.sin((o.rotation+c.angle)*rad)*o.reach*c.fraction));
+ const ux=Math.cos(world),uy=Math.sin(world),vx=b.x-a.x,vy=b.y-a.y,dx=a.x-o.x,dy=a.y-o.y,den=ux*vy-uy*vx;
+ if(Math.abs(den)<1e-8)return 0;
+ const t=(dx*vy-dy*vx)/den,u=(dx*uy-dy*ux)/den;
+ return t>0&&u>=-1e-7&&u<=1+1e-7?t:0;
+}
+function detectorPlanDistance(o,yaw){
+ if(!o.radial&&Math.abs(angularDelta(yaw,o.rotation))>o.angle/2+1e-6&&!o.customCorners)return 0;
+ return Math.min(o.reach,outlineDistance(o,yaw*rad));
+}
+function personCheck(o){
+ if(!person)return null;
+ if(!o||!['camera','detector'].includes(o.type))return {status:'select',message:'Select a '+(model.discipline==='security'?'motion detector':'camera')+' to check this person.'};
+ if(model.approx)return {status:'scale',message:'Person placed. Calibrate this floor for distance and coverage checks.'};
+ const ground=Math.hypot(person.x-o.x,person.y-o.y),yaw=bearing(o,person),walls=model.allWalls||model.walls;
+ if(ground<.03)return {status:'near',message:'Move the person away from the device to check coverage.'};
+ const metres=fmt(ground)+' m along floor',wall=rayWallDistance(o,yaw*rad,ground,walls)<ground-1e-5;
+ if(!o.coverageOn||!(o.reach>0))return {status:'setup',message:metres+' · Set or enable coverage in this device’s Properties.'};
+ if(o.type==='detector'){
+  const limit=detectorPlanDistance(o,yaw);
+  if(!limit)return {status:'outside',message:metres+' · Outside the detector’s drawn pattern. Change its aim or move the person.'};
+  if(ground>limit+1e-6)return {status:'range',message:metres+' · Beyond the drawn range here ('+fmt(limit)+' m).'};
+  const clear=rayWallDistance(o,yaw*rad,limit,walls);
+  return wall?{status:'blocked',message:metres+' · A traced wall is between the detector and person ('+fmt(clear)+' m from detector).'}:
+   {status:'inside',message:metres+' · Inside the drawn detection pattern ('+fmt(clear)+(clear<limit-1e-5?' m to traced wall':' m drawn reach in this direction')+'). Confirm on site with a walk test.'};
+ }
+ const z=faceHeight(),distance=Math.hypot(ground,z-heightOf(o));
+ const prefix=metres+' · '+fmt(distance)+' m from lens to face'+(basisOf(o)==='Estimated, not set'?' (estimated camera height)':'')+'. ';
+ const notes=[];
+ if(ground>o.reach+1e-6)notes.push('Beyond planned range.');
+ else if(o.customCorners&&ground>outlineDistance(o,yaw*rad)+1e-6)notes.push('Outside your saved outline.');
+ if(wall)notes.push('A traced wall crosses the sightline.');
+ if(!hasVerticalOptics(o))return {status:wall?'blocked':'setup',message:prefix+notes.join(' ')+(notes.length?' ':'')+'Set camera tilt and vertical view angle to check face framing.'};
+ const rotation=o.rotation*rad,tilt=o.survey3d.tilt*rad,tx=Math.tan(o.angle*rad/2),ty=Math.tan(verticalView(o)*rad/2);
+ const heading=faceHeading()*rad,fx=-Math.sin(heading)*.08,fy=Math.cos(heading)*.08;
+ function sample(a,b){
+  const dx=person.x+fx*a-o.x,dy=person.y+fy*a-o.y,dz=z+b-heightOf(o);
+  const f=dx*Math.cos(rotation)+dy*Math.sin(rotation),side=-dx*Math.sin(rotation)+dy*Math.cos(rotation);
+  const forward=f*Math.cos(tilt)-dz*Math.sin(tilt),up=f*Math.sin(tilt)+dz*Math.cos(tilt);
+  return forward>1e-5?{x:side/forward/tx,y:up/forward/ty}:null;
+ }
+ const corners=[sample(-1,-.1),sample(-1,.1),sample(1,-.1),sample(1,.1)];
+ const framed=corners.every(p=>p&&Math.abs(p.x)<=1&&Math.abs(p.y)<=1);
+ const turn=Math.abs(angularDelta(faceHeading(),bearing(person,o)));
+ const high=Math.abs(Math.atan2(heightOf(o)-z,ground)/rad)>40;
+ const facing=turn<=45&&!high;
+ const l=sample(-1,0),r=sample(1,0);
+ let status=wall?'blocked':!framed?'outside':!facing?'away':notes.length?'range':'inside';
+ notes.push(framed?(facing?'Face in frame.':high?'In frame, but the camera angle is steep.':'In frame, but the person’s face is turned away.'):'Face not fully in frame.');
+ const entered=el('FaceRecording').valueAsNumber,width=el('FaceRecording').value?entered:o.recordingWidth;
+ const goal=el('FaceGoal').valueAsNumber;
+ if(valid(width,1,32768)&&valid(goal,1,1000)){
+  if(!wall&&framed&&turn<90&&l&&r){
+   const px=Math.round(width*Math.abs(r.x-l.x)/2);
+   notes.push('≈'+px+' px across face ('+(px>=goal?'meets':'below')+' '+fmt(goal)+' px goal).');
+   if(px<goal&&status==='inside')status='detail';
+  }
+  const ideal=width*.16/(2*tx*goal);
+  notes.push('Ideal centred, front-on detail limit ≈'+fmt(ideal)+' m from lens. Planned reach: '+fmt(o.reach)+' m along floor.');
+ }else if(!valid(width,1,32768))notes.push('Choose a camera preset or enter recording width to estimate detail.');
+ return {status,message:prefix+notes.join(' '),frame:{corners,body:[sample(-1,-.27),sample(1,-.27),sample(1,-.72),sample(-1,-.72)],blocked:wall}};
+}
+function updatePersonUi(){
+ const o=model?.devices.find(o=>o.id===selected), camera=o?.type==='camera', visible=!!model&&!model.uncalibrated&&['cctv','security'].includes(model.discipline);
+ el('PersonTools').hidden=!visible;el('PersonRemove').hidden=!person;
+ el('PersonPlace').textContent=personPlacing?'Tap the floor…':person?'Move person':'Place person';
+ el('PersonPlace').setAttribute('aria-pressed',String(personPlacing));
+ el('PersonPrompt').hidden=!visible||!personPlacing;
+ el('PersonPrompt').textContent=person?'Tap a new spot on the floor. You can also drag the person.':'Tap the floor to place the person.';
+ el('PersonActions').hidden=!visible||!person||!o||!['camera','detector'].includes(o.type)||(o.radial&&o.type==='detector');
+ el('PersonPanel').hidden=!visible||!person||!camera;el('PersonCameraFields').hidden=!camera;el('TargetHeightRow').hidden=!camera||!!person;
+ el('FaceToward').hidden=!camera;
+ el('AimPerson').hidden=!o||(!camera&&o.type!=='detector')||o.radial||(!model.demo&&isRefLocked({type:'symbols',id:o.id}));
+ el('AimPerson').textContent=camera?'Aim camera at face':'Aim detector at person';
+ if(camera)el('FaceRecording').placeholder=o.recordingWidth?o.recordingWidth+' px · preset':'Enter recording width';
+ scene.toggleAttribute('data-person-active',!!person);
+ if(visible&&(person||personPlacing))scene.setAttribute('tabindex','0');
+ else scene.removeAttribute('tabindex');
+}
+function placePerson(at){
+ if(!person){
+  const o=model.devices.find(o=>o.id===selected);
+  el('FaceHeading').value=String(o?Math.round(bearing(at,o)):0);
+ }
+ person=point(at.x,at.y);personPlacing=false;target=null;refresh();
 }
 function draw(){
- scene.replaceChildren();markers=[];
+ scene.replaceChildren();markers=[];personHit=null;
  if(!model||model.uncalibrated)return;
  const {w,h}=model, wallH=2.4, cos=Math.cos(angle),sin=Math.sin(angle);
  const sx=Math.abs(cos)*w+Math.abs(sin)*h, sy=(Math.abs(sin)*w+Math.abs(cos)*h)*.48, s=Math.min(454/Math.max(.01,sx),253/(sy+wallH*.88));
@@ -7285,7 +7419,7 @@ function draw(){
   const pitched=views.filter(cam=>valid(cam.survey3d?.tilt,-89,89)), flat=views.filter(cam=>!valid(cam.survey3d?.tilt,-89,89));
   const drawFloorCoverage=(list,key,opacity)=>{
    if(!list.length)return;
-   const ids=JSON.stringify(list.map(c=>c.id));
+   const ids=JSON.stringify(list.map(c=>[c.id,c.rotation]));
    model.coverageTexture??={};
    if(model.coverageTexture[key]?.ids!==ids)model.coverageTexture[key]={ids,url:planTexture(model,list)};
    const texture=model.coverageTexture[key].url;
@@ -7302,6 +7436,27 @@ function draw(){
   shape('polyline',[point(a.x,a.y,wallH),point(b.x,b.y,wallH)],{stroke:'#607489','stroke-opacity':'.77','stroke-width':1.3});
  });
  if(model.demo)for(const {a,b} of model.doors)shape('polyline',[a,b],{stroke:'#526e90','stroke-width':2});
+ if(o?.type==='detector'&&o.coverageOn&&o.reach>0&&!model.approx){
+  const spread=o.radial?360:Math.max(o.angle,...(o.customCorners||[]).map(c=>2*Math.abs(c.angle))),pts=[];
+  const walls=model.allWalls||model.walls;
+  // Include rays to traced wall endpoints so corners and doorway openings
+  // are not rounded over by the regular samples in the coverage overlay.
+  if(!o.detectorFootprint||o.detectorFootprint.yaw!==o.rotation){
+ const steps=Array.from({length:81},(_,i)=>(i/80-.5)*spread);
+  for(const wall of walls.slice(0,180))for(const v of wall){
+   const b=angularDelta(bearing(o,v),o.rotation);
+   if(Math.abs(b)<spread/2)steps.push(b-.0001,b,b+.0001);
+  }
+  for(const offset of steps.sort((a,b)=>a-b)){
+   const yaw=o.rotation+offset,r=yaw*rad,dx=Math.cos(r),dy=Math.sin(r);
+   const far=Math.min(pageLimit(o,dx,dy),detectorPlanDistance(o,yaw));
+   const dist=rayWallDistance(o,r,far,walls);
+   pts.push(point(o.x+dx*dist,o.y+dy*dist,.01));
+  }
+  o.detectorFootprint={yaw:o.rotation,pts};
+  }
+  shape('polygon',[point(o.x,o.y,.01),...o.detectorFootprint.pts],{fill:'#b891db','fill-opacity':'.22',stroke:'#885eb6','stroke-width':1/view.zoom,'data-detector-pattern':o.id});
+ }
  for(const o of views){
   const active=o.id===selected, edgePoints=edges(o), mount=heightOf(o),volumeColor=o.coverageColor||(/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:'#5e8dc5');
   const pass=svg('g',{'data-visible-camera':o.id});
@@ -7346,7 +7501,7 @@ function draw(){
    svg('circle',{cx:ax,cy:ay,r:2.1/view.zoom,fill:'#784876'});
   }
  }
- if(camera&&target&&o.coverageOn&&!model.approx){
+ if(camera&&!person&&target&&o.coverageOn&&!model.approx){
   const z=el('TargetHeight').valueAsNumber,p=point(target.x,target.y,valid(z,0,60)?z:0),[x,y]=project(p);
   shape('polyline',[point(o.x,o.y,mount),p],{stroke:'#1c5a92','stroke-dasharray':'5 4','stroke-width':2});
   svg('circle',{cx:x,cy:y,r:3.2/view.zoom,fill:'#104a81',stroke:'#fff','stroke-width':1/view.zoom});
@@ -7382,6 +7537,31 @@ function draw(){
   }
   markers.push({x,y,id:obj.id,grip,pitchGrip});
  }
+ if(person){
+  const mode=personCheck(o)?.status, good=mode==='inside', bad=['blocked','outside','away','range','detail'].includes(mode);
+  const color=good?'#067e74':bad?'#a55a1a':'#4a6191', z=model.discipline==='cctv'?faceHeight():1.6, heading=faceHeading()*rad;
+  const fx=Math.cos(heading),fy=Math.sin(heading),local=(side,forward,height)=>point(person.x-fy*side+fx*forward,person.y+fx*side+fy*forward,height);
+  const tip=local(0,.29,0),foot=local(0,0,0),[x,y]=project(foot),[hx,hy]=project(local(0,0,z));
+  const personGroup=svg('g',{'data-3d-person':'','data-person-status':mode||'select'});
+  const poly=(tag,points,attrs)=>svg(tag,{points:points.map(v=>project(v).join(',')).join(' '),...attrs},null,personGroup);
+  const scale=restrict(s*.09,2.8/view.zoom,6.4);
+  const join={stroke:color,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'};
+  if(o&&['detector','camera'].includes(o.type)&&!model.approx){
+   const tz=o.type==='camera'?z:0;
+   poly('polyline',[point(o.x,o.y,heightOf(o)),point(person.x,person.y,tz)],{stroke:color,'stroke-opacity':.8,'stroke-dasharray':(5/view.zoom)+' '+(3/view.zoom),'stroke-width':1.5/view.zoom,fill:'none'});
+  }
+  svg('ellipse',{cx:x,cy:y,rx:scale*1.55,ry:scale*.58,fill:color,'fill-opacity':'.23',stroke:color,'stroke-width':1/view.zoom},null,personGroup);
+  if(model.discipline==='cctv')poly('polyline',[foot,tip],{...join,'stroke-width':1.6/view.zoom});
+  poly('polygon',[local(-.17,0,z*.82),local(.17,0,z*.82),local(.11,0,z*.48),local(-.11,0,z*.48)],{fill:color,stroke:'#fff','stroke-width':.65/view.zoom});
+  for(const side of [-1,1]){
+   poly('polyline',[local(.135*side,0,z*.8),local(.24*side,.03,z*.62),local(.21*side,.055,z*.52)],{...join,'stroke-width':Math.max(1.65/view.zoom,scale*.56)});
+   poly('polyline',[local(.076*side,0,z*.49),local(.08*side,.04,z*.25),local(.105*side,.08,0)],{...join,'stroke-width':Math.max(2/view.zoom,scale*.65)});
+  }
+  svg('circle',{cx:hx,cy:hy,r:scale,fill:'#faf8f1',stroke:color,'stroke-width':1.1/view.zoom},null,personGroup);
+  if(model.discipline==='cctv')poly('polyline',[local(0,0,z),local(0,.14,z-.024)],{...join,'stroke-width':1.2/view.zoom});
+  svg('title',{},'Drag the person to test another spot',personGroup);
+  personHit={x,y,hx,hy};
+ }
  scene._ground=(x,y)=>{const a=(x-250)/s,b=(y-centerY)/(.48*s);return point(a*cos+b*sin+w/2,-a*sin+b*cos+h/2)};
 }
 function result(o){
@@ -7405,16 +7585,41 @@ function result(o){
  if(o.reach&&dist>o.reach)return msg+' In frame, beyond the planned range.';
  return msg+' In frame geometrically. Obstructions and image detail not checked.';
 }
-function refresh(){const o=model?.devices.find(o=>o.id===selected);const text=result(o);el('Result').hidden=!text;el('Result').textContent=text;draw();}
+function drawPersonFrame(check){
+ const frame=el('FaceFrame');frame.replaceChildren();
+ const data=check?.frame;
+ frame.hidden=!data;
+ if(!data)return;
+ const xy=p=>[90+Math.max(-3,Math.min(3,p.x))*90,51-Math.max(-3,Math.min(3,p.y))*51];
+ const t=(tag,a,label)=>svg(tag,a,label,frame);
+ t('path',{d:'M 90 0 V 102 M 0 51 H 180',stroke:'#96aaba','stroke-width':.55,'stroke-dasharray':'2 3'});
+ if(!data.blocked){
+  if(data.body.every(Boolean))t('polygon',{points:data.body.map(xy).join(' '),fill:'#506981','fill-opacity':.64});
+  if(data.corners.every(Boolean)){
+   const c=data.corners.map(xy),x=(c[0][0]+c[3][0])/2,y=(c[0][1]+c[3][1])/2;
+   const face=check.status==='inside'?'#087e72':'#a55a1a';
+   t('ellipse',{cx:x,cy:y,rx:Math.max(.75,Math.abs(c[0][0]-c[3][0])/2),ry:Math.max(.75,Math.abs(c[0][1]-c[3][1])/2),fill:'#f9f5eb',stroke:face,'stroke-width':1.2,'data-face-frame':''});
+  }
+ }
+ t('rect',{x:.5,y:.5,width:179,height:101,fill:'none',stroke:'#8298ac','stroke-width':1});
+ t('text',{x:5,y:12,fill:'#27425c','font-size':8,'font-weight':700,stroke:'#e9f0f6','stroke-width':2,'paint-order':'stroke'},data.blocked?'TRACED WALL IN VIEW':'FRAMING ESTIMATE');
+}
+function refresh(){
+ const o=model?.devices.find(o=>o.id===selected), check=personCheck(o);
+ drawPersonFrame(check);
+ const text=check?.message||(o?.type==='detector'?(o.coverageOn?'Place a person to check the drawn detection pattern.':'Enable coverage in this detector’s Properties, then place a person.'):result(o));
+ updatePersonUi();el('Result').hidden=!text;el('Result').textContent=text;el('Result').dataset.personStatus=check?.status||'';draw();
+}
 function select(id){
  selected=id;syncCameraPicker(); const o=model.devices.find(o=>o.id===id), camera=o?.type==='camera', m=o?.survey3d||{};
+ el('FaceRecording').value=recordingWidths.get(id)||'';
  el('Device').value=id||'';el('Controls').hidden=!o;el('Camera').hidden=!camera;el('TargetHeightRow').hidden=!camera;el('Door').hidden=!camera||!model.doors.length;el('Save').hidden=model.demo||!o;
  el('Height').value=m.height??'';el('Height').placeholder=fmt(nominalHeight(o||{}))+' estimated';el('Basis').value=m.basis==='measured'?'measured':'assumed';el('Tilt').value=m.tilt??'';el('Tilt').placeholder=o?.type==='camera'?'20° preview':'';el('VFov').value=m.vfov??'';el('VFov').placeholder=camera?(o.presetVertical?fmt(o.presetVertical)+'° from camera preset':'Illustrative until set'):'';
  if(camera&&model.demo&&!target)target=point(9,3);
  refresh();
 }
 function open(demo=false){
- model=buildModel(demo);pickedCameras=null;el('CameraPicker').hidden=true;el('PickCameras').setAttribute('aria-expanded','false');target=null;angle=-.61;drag=null;pinch=null;heightDrag=null;pitchDrag=null;pointers.clear();usedGesture=false;
+ model=buildModel(demo);person=null;personPlacing=false;personDrag=null;recordingWidths.clear();el('PersonPanel').open=false;el('FaceHeight').value='1.6';el('FaceHeading').value='0';el('FaceGoal').value='40';pickedCameras=null;el('CameraPicker').hidden=true;el('PickCameras').setAttribute('aria-expanded','false');target=null;angle=-.61;drag=null;pinch=null;heightDrag=null;pitchDrag=null;pointers.clear();usedGesture=false;
  fitZoom(1,{x:250,y:150});
  el('Floor').textContent=model.name;
  el('Empty').hidden=!model.uncalibrated&&!model.approx;
@@ -7425,7 +7630,7 @@ function open(demo=false){
  el('NoDevices').hidden=!!model.devices.length||!!model.uncalibrated;
  el('TargetHeight').value='0'; el('SaveResult').textContent='';fillCameraPicker();
  const marked=!demo&&selection.length===1&&selection[0].type==='symbols'?model.devices.find(o=>o.id===selection[0].id):null;
- select((marked||model.devices.find(o=>o.type==='camera')||model.devices[0])?.id);
+ select((marked||model.devices.find(o=>['camera','detector'].includes(o.type))||model.devices[0])?.id);
  if(!d.open)d.showModal();
 }
 function update(){
@@ -7446,6 +7651,34 @@ el('SingleView').onclick=()=>{pickedCameras=null;syncCameraPicker();draw();};
 el('Device').onchange=e=>{el('SaveResult').textContent='';select(e.target.value);};
 for(const id of ['Height','Basis','Tilt','VFov'])el(id).addEventListener('input',update);
 el('TargetHeight').oninput=refresh;
+el('PersonPlace').onclick=e=>{personPlacing=!personPlacing;updatePersonUi();if(personPlacing&&e.detail===0)scene.focus({preventScroll:true});};
+el('PersonRemove').onclick=()=>{person=null;personPlacing=false;refresh();};
+for(const id of ['FaceHeight','FaceHeading','FaceGoal','FaceRecording'])el(id).addEventListener('input',()=>{
+ if(id==='FaceRecording')recordingWidths.set(selected,el(id).value);
+ refresh();
+});
+el('FaceToward').onclick=()=>{
+ const o=model.devices.find(o=>o.id===selected);
+ if(person&&o?.type==='camera'){el('FaceHeading').value=String(Math.round(bearing(person,o)));refresh();}
+};
+el('AimPerson').onclick=()=>{
+ const o=model.devices.find(o=>o.id===selected);
+ if(!person||!o||!['camera','detector'].includes(o.type)||o.radial||(!model.demo&&isRefLocked({type:'symbols',id:o.id})))return;
+ const metres=Math.hypot(person.x-o.x,person.y-o.y);if(metres<.03)return;
+ o.rotation=bearing(o,person);o.newAim=true;model.coverageTexture=null;
+ if(o.type==='camera'&&!model.approx){
+  el('Tilt').value=String(Math.round(restrict(Math.atan2(heightOf(o)-faceHeight(),metres)/rad,-89,89)*10)/10);update();
+ }else refresh();
+ if(!model.demo)el('SaveResult').textContent='Aim preview. Save device details to keep this direction.';
+};
+scene.addEventListener('keydown',e=>{
+ if(!['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(e.key)||(!person&&!personPlacing)||!model)return;
+ e.preventDefault();
+ if(!person){placePerson(point(model.w/2,model.h/2));return;}
+ const step=e.shiftKey?.5:.15;
+ placePerson(point(restrict(person.x+step*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),0,model.w),
+  restrict(person.y+step*((e.key==='ArrowDown')-(e.key==='ArrowUp')),0,model.h)));
+});
 el('Door').onclick=()=>{const o=model.devices.find(o=>o.id===selected);if(!o)return;
  const mid=model.doors.map(({a,b})=>point((a.x+b.x)/2,(a.y+b.y)/2));
  target=mid.reduce((a,b)=>Math.hypot(a.x-o.x,a.y-o.y)<=Math.hypot(b.x-o.x,b.y-o.y)?a:b);
@@ -7456,7 +7689,10 @@ el('Save').onclick=async()=>{
  if(model.demo||model.project!==currentProject||model.floor!==state.activeFloor)return;
  const dest=state.symbols?.find(o=>o.id===selected), src=model.devices.find(o=>o.id===selected);
  if(!src||!dest)return;
- push();dest.survey3d={...src.survey3d};persist();
+ if(src.newAim&&isRefLocked({type:'symbols',id:src.id})){el('SaveResult').textContent='Unlock devices to save the new direction.';return;}
+ push();dest.survey3d={...src.survey3d};
+ if(src.newAim){dest.rotation=src.rotation;src.newAim=false;}
+ changed();
  el('SaveResult').textContent=await saveNow()?'Saved to this device on the plan.':'Could not save. Export a backup before leaving.';
 };
 for(const [key,offset] of [['Left',-.24],['Right',.24]])el(key).onclick=()=>{angle+=offset;draw();};
@@ -7476,6 +7712,13 @@ scene.onpointerdown=e=>{
  scene.setPointerCapture(e.pointerId);
  if(pointers.size===1){
   usedGesture=false;const p=atClient(e.clientX,e.clientY),r=15/view.zoom;
+  if(personPlacing){drag={x:e.clientX,y:e.clientY,angle};return;}
+  if(person&&p&&personHit){
+   const {x,y,hx,hy}=personHit, span=y-hy, f=span?restrict((y-p.y)/span,0,1):0;
+   if(Math.hypot(p.x-(x+(hx-x)*f),p.y-(y-span*f))<r){
+    const g=scene._ground(p.x,p.y);personDrag={x:e.clientX,y:e.clientY,dx:person.x-g.x,dy:person.y-g.y,previous:person};drag=null;return;
+   }
+  }
   const tilt=p&&markers.find(m=>m.pitchGrip&&Math.hypot(p.x-m.pitchGrip.x,p.y-m.pitchGrip.y)<=r);
   if(tilt){
    const o=model.devices.find(item=>item.id===tilt.id);
@@ -7492,6 +7735,7 @@ scene.onpointerdown=e=>{
   const cancelled=heightDrag||pitchDrag;
   if(cancelled){const prior=model.devices.find(o=>o.id===cancelled.id);if(prior){prior.survey3d=cancelled.initial;select(prior.id);}}
   heightDrag=null;pitchDrag=null;
+  if(personDrag){person=personDrag.previous;personDrag=null;refresh();}
   usedGesture=true;drag=null;
   const p=pinchInfo(),anchor=atClient(p.x,p.y);
   if(anchor)pinch={distance:Math.max(1,p.distance),zoom:view.zoom,anchor};
@@ -7504,6 +7748,10 @@ scene.onpointermove=e=>{
   const p=pinchInfo(), current=atClient(p.x,p.y);
   if(current)fitZoom(pinch.zoom*p.distance/pinch.distance,pinch.anchor,
    (current.x-view.x)*view.zoom/viewport.w,(current.y-view.y)*view.zoom/viewport.h);
+ }else if(personDrag&&(usedGesture||Math.hypot(e.clientX-personDrag.x,e.clientY-personDrag.y)>4)){
+  const p=atClient(e.clientX,e.clientY);if(!p)return;
+  usedGesture=true;const at=scene._ground(p.x,p.y);
+  person=point(restrict(at.x+personDrag.dx,0,model.w),restrict(at.y+personDrag.dy,0,model.h));refresh();
  }else if(pitchDrag&&(usedGesture||Math.abs(e.clientY-pitchDrag.y)>4)){
   usedGesture=true;
   if(selected!==pitchDrag.id)select(pitchDrag.id);
@@ -7522,15 +7770,20 @@ function finishPointer(e,tap){
  const allowTap=tap&&!usedGesture&&pointers.size===0&&(drag||heightDrag)&&!pitchDrag&&scene._ground;
  const cancelled=heightDrag||pitchDrag;
  if(!tap&&cancelled){const prior=model.devices.find(o=>o.id===cancelled.id);if(prior){prior.survey3d=cancelled.initial;select(prior.id);}}
- drag=null;pinch=null;heightDrag=null;pitchDrag=null;
+ if(!tap&&personDrag){person=personDrag.previous;refresh();}
+ drag=null;pinch=null;heightDrag=null;pitchDrag=null;personDrag=null;
  if(!allowTap)return;
  const p=atClient(e.clientX,e.clientY);
  if(!p)return;
  const {x,y}=p;
+ if(personPlacing){
+  const at=scene._ground(x,y);if(valid(at.x,0,model.w)&&valid(at.y,0,model.h))placePerson(at);
+  return;
+ }
  const hitRadius=16/view.zoom;
  const m=markers.find(q=>Math.hypot(q.x-x,q.y-y)<hitRadius||q.grip&&Math.hypot(q.grip.x-x,q.grip.y-y)<hitRadius);
  if(m){el('SaveResult').textContent='';select(m.id);return;}
- if(model.devices.find(o=>o.id===selected)?.type!=='camera')return;
+ if(person||model.devices.find(o=>o.id===selected)?.type!=='camera')return;
  const q=scene._ground(x,y);if(valid(q.x,0,model.w)&&valid(q.y,0,model.h)){target=q;refresh();}
 }
 scene.onpointerup=e=>finishPointer(e,true);
