@@ -7,7 +7,13 @@ import {TEXECOM_DEMO_PROFILE,texecomRows,texecomDemoInventory,missingTexecomDepe
 import {SCANTRONIC_DEMO_PROFILE,scantronicRows,scantronicDemoInventory,changeScantronicDemoInventory,scantronicDemoModel} from './scantronic-demo-devices.mjs';
 import {ORISEC_DEMO_PROFILE,orisecRows,orisecDemoInventory,orisecBlocked,changeOrisecDemoInventory,orisecDemoModel} from './orisec-demo-devices.mjs';
 import {MENVIER_DEMO_PROFILE,menvierRows,menvierInventory,menvierBlocked,menvierChange,menvierDemoModel} from './menvier-demo-devices.mjs';
+import {PYRONIX_DEMO_PROFILE,pyronixRows,pyronixInventory,pyronixChange,pyronixDemoModel} from './pyronix-demo-devices.mjs';
 const demoInventorySpecs={
+  [PYRONIX_DEMO_PROFILE]:{
+    field:'pyronixInventory',board:'FICTIONAL ENFORCER V11.40f BENCH',inventory:pyronixInventory,model:pyronixDemoModel,change:pyronixChange,
+    rows:pyronixRows,blocked:()=>false,radioAddress:'05',
+    note:'The PIR and wireless keypads use the built-in radio. The LCDRKP-WE option represents a V11.40f-compatible bench; it is not a claim about earlier V11 firmware.',
+  },
   [MENVIER_DEMO_PROFILE]:{
     field:'menvierInventory',board:'FICTIONAL MENVIER M800',inventory:menvierInventory,model:menvierDemoModel,change:menvierChange,
     rows:menvierRows,blocked:menvierBlocked,radioAddress:'2021',
