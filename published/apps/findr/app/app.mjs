@@ -33,7 +33,7 @@ import {createWiringController} from './wiring-ui.mjs';
 import {createWiringPackController} from './wiring-packs.mjs';
 import {helpBar,panelHintContext} from './onsite.mjs';
 import * as db from './db.mjs';
-import {APP_VERSION, RELEASE_URL, isNewerRelease} from './version.mjs?findr_release=0.46.84';
+import {APP_VERSION, RELEASE_URL, isNewerRelease} from './version.mjs?findr_release=0.46.85';
 import {apiAddressing} from './deployment.mjs';
 import {checkForAppUpdate, describeAppLaunchError} from './app-update.mjs';
 import {createPracticeController} from './practice.mjs';
@@ -43,7 +43,7 @@ import {createGentController} from './gent.mjs?findr_release=0.46.84-vigilon-ben
 import {createNanoController} from './gent-nano.mjs?findr_release=0.46.84';
 import {createConventionalFireController} from './conventional-fire.mjs?findr_release=0.46.62';
 import {createXfpController} from './xfp.mjs?findr_release=0.46.84';
-import {createTwinflexController} from './twinflex.mjs?findr_release=0.46.64';
+import {createTwinflexController} from './twinflex.mjs?findr_release=0.46.85-twinflex-bench';
 import {createMinervaController} from './minerva-mx.mjs?findr_release=0.46.65';
 import {manualIdsForPanel,serviceManualsForPanel,serviceManualDelivery,serviceTrainerForPanel} from './fire-service-manuals.mjs';
 import {createDeviceController,matchImportedDocument} from './devices.mjs?findr_release=0.43.22';

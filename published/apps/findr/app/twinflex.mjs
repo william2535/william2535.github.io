@@ -1,3 +1,4 @@
+import {fitTwinflexBench,readTwinflexBench,validTwinflexZone,twinflexZoneCapacity} from './twinflex-bench-inventory.mjs';
 import {helpBar} from './onsite.mjs';
 import {createHintFeedback} from './emulator-feedback.mjs';
 import {twinflexPanelFace} from './twinflex-face.mjs';
@@ -13,9 +14,9 @@ function fingerprint(state){const value=clone(state);for(const key of ['notice',
 /** Every hint is user-driven; rendering and global HINTS never press a key. */
 export function createTwinflexController({app,db,toast,showManuals,showFamilyManuals}){
   let model,data,state,pending,visible=false,token=0,section='panel',detail='',run=null,routeId=null,completed={},hints=true,zoom='fit',keypadOpen=true,saveChain=Promise.resolve(),saveError=null,loadError=null,saving=0,savedOnce=false,scenario='normal',mapQuery='';
-  let demoZones=[],demoZone=1,demoMessage='',zonePreview=null;
+  let demoRows=[],demoZone=1,demoMessage='',zonePreview=null,savedBaseline,saveConflict=false;
   let studioBench=null,studioJournal=null,studioBusy=false;
-  const validZone=id=>Number.isInteger(id)&&id>=1&&id<=8;
+  const validZone=validTwinflexZone;
   const feedback=createHintFeedback({enabled:true});
   const lesson=()=>data?.lessons.find(l=>l.id===run?.lessonId);
   const step=()=>lesson()?.steps[run?.index];
@@ -27,12 +28,32 @@ export function createTwinflexController({app,db,toast,showManuals,showFamilyMan
     return v;
   };
   function refs(items=[]){return `<div class="twinflex-refs">${items.map(ref=>{const source=data.sources.find(s=>s.id===ref.sourceId);return source?button('source',`${esc(source.edition)} · PDF p${ref.pdfPage}`,`data-source="${esc(source.id)}" data-page="${ref.pdfPage}"`):'';}).join('')}</div>`;}
-  async function load(){if(model)return;if(!pending)pending=(async()=>{const response=await fetch('./data/twinflex.json');if(!response.ok)throw Error('Could not load the Twinflex source data.');const raw=await response.json();const saved=await db.setting(TWINFLEX_STORE_KEY);savedOnce=Boolean(saved?.state);demoZones=[...new Set(Array.isArray(saved?.demoZones)?saved.demoZones.filter(validZone):[])];data=raw;model=buildTwinflexModel(data);
+  async function load(){if(model)return;if(!pending)pending=(async()=>{const response=await fetch('./data/twinflex.json');if(!response.ok)throw Error('Could not load the Twinflex source data.');const raw=await response.json();const saved=await db.setting(TWINFLEX_STORE_KEY);savedOnce=Boolean(saved?.state);savedBaseline=saved;demoRows=readTwinflexBench(saved?.demoRows,saved?.demoZones);data=raw;model=buildTwinflexModel(data);
     const names=model.nodes.get('zone-description');
     if(names)model.nodes.set(names.id,{...names,kind:'zone-name-preview',options:[''],simulationStatus:'implemented',summary:"Read the selected fictional zone name. Physical text editing remains a reference because the keypad character-entry mapping has not been verified."});
     state=saved?.state?restoreTwinflexState(model,saved.state):createTwinflexState(model);completed=saved?.completed&&typeof saved.completed==='object'?saved.completed:{};hints=saved?.hints!==false;zoom=saved?.zoom==='large'?'large':'fit';keypadOpen=saved?.keypadOpen!==false;if(saved?.run&&data.lessons.some(l=>l.id===saved.run.lessonId)&&Number.isInteger(saved.run.index)&&saved.run.index>=0&&saved.run.index<=data.lessons.find(l=>l.id===saved.run.lessonId).steps.length){run=clone(saved.run);feedback.start(run.id);}loadError=null;})().catch(e=>{pending=null;loadError=e;throw e;});return pending;}
-  function save(){if(!state||loadError||studioBench)return saveChain;const payload=clone({version:1,state,completed,hints,zoom,keypadOpen,run,demoZones});saving++;saveStatus();saveChain=saveChain.catch(()=>{}).then(()=>db.setSetting(TWINFLEX_STORE_KEY,payload)).then(()=>{saving--;savedOnce=true;saveError=null;saveStatus();}).catch(e=>{saving--;saveError=e;saveStatus();toast?.('Twinflex practice remains open, but this device could not save it. Retry saving.');throw e;});saveChain.catch(()=>{});return saveChain;}
-  function saveStatus(){const el=app.querySelector?.('[data-twinflex-save]');if(el)el.textContent=studioBench?'Fictional Studio practice site':saveError?'Not saved — retry below':saving?'Saving practice…':savedOnce?'Practice saved on this device':'New practice — changes save on this device';}
+  function save(){
+    if(!state||loadError||studioBench||saveConflict)return saveChain;
+    const payload=clone({version:1,state,completed,hints,zoom,keypadOpen,run,demoRows});
+    saving++;saveStatus();
+    saveChain=saveChain.catch(()=>{}).then(async()=>{
+      if(saveConflict||JSON.stringify(payload)===JSON.stringify(savedBaseline))return;
+      if(db.compareAndSetSetting){
+        if(!await db.compareAndSetSetting(TWINFLEX_STORE_KEY,savedBaseline,payload)){
+          saveConflict=true;
+          toast?.('A newer Twinflex practice save exists. Reload saved practice before repeating changes.');
+          if(visible)draw();
+          return;
+        }
+      }else await db.setSetting(TWINFLEX_STORE_KEY,payload);
+      savedBaseline=payload;
+    }).then(()=>{saving--;savedOnce=true;saveError=null;saveStatus();}).catch(e=>{saving--;saveError=e;saveStatus();toast?.('Twinflex practice remains open, but this device could not save it. Retry saving.');throw e;});
+    saveChain.catch(()=>{});return saveChain;
+  }
+  function saveStatus(){
+    const el=app.querySelector?.('[data-twinflex-save]');
+    if(el)el.textContent=studioBench?'Fictional Studio practice site':saveConflict?'A newer practice save exists':saveError?'Not saved — retry below':saving?'Saving practice…':savedOnce?'Practice saved on this device':'New practice — changes save on this device';
+  }
   function canonical(){const l=lesson();if(!l)return null;let expected=createTwinflexState(model,{scenarioId:l.scenarioId});for(let i=0;i<run.index;i++){const s=l.steps[i];if(s.action)expected=applyAction(model,expected,s.action);else for(const k of s.expectedKeys)expected=pressTwinflexKey(model,expected,k);}for(const k of (step()?.expectedKeys||[]).slice(0,run.keyIndex||0))expected=pressTwinflexKey(model,expected,k);return expected;}
   function progress(kind,value){if(!run||run.done)return;const s=step();if(!s)return;const expected=canonical();let desired=null;if(kind==='key'&&s.expectedKeys?.[run.keyIndex||0]===value)desired=pressTwinflexKey(model,expected,value);if(kind==='action'&&s.action&&JSON.stringify(s.action)===JSON.stringify(value))desired=applyAction(model,expected,value);
     if(!desired||fingerprint(desired)!==fingerprint(state)){run.deviated=true;return;}
@@ -58,8 +79,24 @@ export function createTwinflexController({app,db,toast,showManuals,showFamilyMan
     return `<div class="twinflex-toolbar"><a class="primary" href="#twinflex/learn">Guided service call-outs →</a><details><summary>Practice access codes</summary><p>User <b>${esc(state.applied.codes.user)}</b> · Supervisor <b>${esc(state.applied.codes.supervisor)}</b> · Engineer <b>${esc(state.applied.codes.engineer)}</b>. Exit to Normal with ESC before entering a higher code.</p></details></div>`;
   }
   function demoDevices(v){
-    const open=app.querySelector('.twinflex-demo-devices')?.open===true,has=demoZones.includes(demoZone);
-    return `<details class="twinflex-card twinflex-demo-devices" ${open?'open':''}><summary>Demo devices</summary><p>Add or remove a fictional detector by zone. This is a FINDR equipment list, not an address or panel enrolment.</p><label for="twinflex-demo-zone">Demo detector zone</label> <select id="twinflex-demo-zone">${v.zones.map(z=>`<option value="${z.id}" ${z.id===demoZone?'selected':''}>Zone ${z.id}${demoZones.includes(z.id)?' · detector fitted':''}</option>`).join('')}</select><div class="twinflex-toolbar">${button('demo-add','Add demo device',has?'disabled':'')}${button('demo-remove','Remove demo device',has?'':'disabled')}</div><p role="status">${esc(demoMessage)}</p>${demoZones.length?`<ul aria-label="Fitted demo devices">${[...demoZones].sort((a,b)=>a-b).map(z=>`<li>Zone ${z} · Demo smoke detector</li>`).join('')}</ul>`:'<p>No extra demo detectors fitted.</p>'}</details>`;
+    const open=app.querySelector('.twinflex-demo-devices')?.open===true;
+    const devices=demoRows.filter(d=>d.zone===demoZone);
+    const allowed=!saveConflict&&!run&&!routeId;
+    const ready=allowed&&devices.length<twinflexZoneCapacity;
+    const name=type=>type==='heat'?'Demo heat detector':'Demo smoke detector';
+    const indicator=v.zones.find(z=>z.id===demoZone);
+    return `<details class="twinflex-card twinflex-demo-devices" ${open?'open':''}><summary>Demo devices</summary>
+      <p>These are FINDR bench labels. The panel reports by zone, not by an individual address.</p>
+      ${saveConflict?'<p role="status">A newer practice save exists. These changes were not saved.</p>'+button('reload-save','Reload saved practice'):''}
+      <label for="twinflex-demo-zone">Demo detector zone</label> <select id="twinflex-demo-zone">${v.zones.map(z=>`<option value="${z.id}" ${z.id===demoZone?'selected':''}>Zone ${z.id} · ${esc(z.name)}</option>`).join('')}</select>
+      <p>Zone ${demoZone} · ${devices.length} / ${twinflexZoneCapacity} demo detectors</p>
+      <div class="twinflex-toolbar">${button('demo-add','Add smoke detector',`data-type="smoke" ${ready?'':'disabled'}`)}${button('demo-add','Add heat detector',`data-type="heat" ${ready?'':'disabled'}`)}${button('demo-clear','Clear demo zone input',allowed&&state.inputs[demoZone-1].alarm?'':'disabled')}</div>
+      <p role="status">${esc(demoMessage)}</p>
+      ${devices.length?`<ul aria-label="Fitted demo devices">${devices.map(d=>`<li><strong>Zone ${d.zone} · Device ${d.number}</strong> · ${name(d.type)}
+      <div class="twinflex-toolbar">${button('demo-trigger','Trigger Device '+d.number,`data-unit="${d.number}" ${allowed&&!indicator?.disabled?'':'disabled'}`)}${button('demo-remove','Remove Device '+d.number,`data-unit="${d.number}" ${allowed?'':'disabled'}`)}</div></li>`).join('')}</ul>`:'<p>No extra demo detectors fitted in this zone.</p>'}
+      <p>Bench capacity is for these fictional detector-only devices, not a site loading or battery calculation.</p>
+      ${refs([{sourceId:'twinflex-pro2-engineer-18',pdfPage:14}])}
+      </details>`;
   }
   function readStudio(){
     try{const saved=localStorage.getItem(twinflexStudioStorageKey);if(saved!==null)return recordStudioInput(JSON.parse(saved),null);}
@@ -121,7 +158,7 @@ export function createTwinflexController({app,db,toast,showManuals,showFamilyMan
   function lessons(){return `<h2>Guided call-outs</h2><p>Starting a lesson resets this trainer’s fictional practice only. Your completed lessons and FINDR’s other saved work remain.</p><div class="twinflex-grid">${data.lessons.map(l=>`<article class="twinflex-card"><div class="eyebrow">${completed[l.id]?'COMPLETED':'GUIDED PRACTICE'} · ${l.steps.length} steps</div><h3>${esc(l.title)}</h3><p>${esc(l.summary)}</p>${button('lesson','Start call-out',`data-id="${esc(l.id)}"`,'primary')}${refs(l.sourceRefs)}</article>`).join('')}</div>`;}
   function sources(){return `<h2>Source edition and simulation scope</h2><p>${esc(data.modelScope)}</p>${button('family-manuals','All verified manuals for this model','','primary')}<div class="twinflex-grid">${data.sources.map(s=>`<article class="twinflex-card"><h3>${esc(s.title)}</h3><p>${esc(s.edition)} · ${s.totalPdfPages} PDF pages</p><p>${esc(s.scope)}</p>${button('source','Open or save this manual',`data-source="${s.id}"`)}<details><summary>Verified source fingerprint</summary><code style="overflow-wrap:anywhere">${s.sha256}</code></details></article>`).join('')}</div><section class="twinflex-card"><h3>What is and is not simulated</h3><ul>${data.knownLimits.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p>Code and date/time editors are functional for this practice fixture. Text names, external wiring/input tests, RDU supervision with conflicting source choice numbers, unavailable networking and printer operations remain references.</p></section>`;}
   function map(){const nodes=data.nodes.filter(n=>!mapQuery||JSON.stringify(n).toLowerCase().includes(mapQuery.toLowerCase()));return `<h2>Installer and operator menu map</h2><p>${data.nodes.length} source-backed entries. Reference-only options remain visible with their limits; physical hints do not confirm settings.</p><label>Find a menu <input data-twinflex-search value="${esc(mapQuery)}" placeholder="Zone status, codes, I/O…"></label><div class="twinflex-grid">${nodes.map(n=>`<article class="twinflex-card"><small>Access ${n.access}${n.requiresWrite?' · 3B to store':''} · ${n.simulationStatus==='reference-only'?'Reference only':'Practice supported'}</small><h3>${esc(n.title)}</h3><p>${esc(n.summary)}</p>${n.hintsRoute?button('route','Show physical route',`data-id="${n.id}"`):''}${refs(n.sourceRefs)}</article>`).join('')}</div>`;}
-  function draw(){if(!visible||!model)return;const previousViewport=app.querySelector?.('.twinflex-face-viewport'),enteringLarge=zoom==='large'&&!previousViewport?.classList?.contains('twinflex-face-large'),scroll=previousViewport?.scrollLeft||0,focus=globalThis.document?.activeElement?.dataset?.twinflexKey;app.innerHTML=`<section class="twinflex-trainer"><a class="back" href="#emulator">← Emulators</a><header><div class="eyebrow">FINDR / SOURCE-BASED FIRE PANEL TRAINING</div><h1>Fike TWINFLEXpro²</h1><p>V3.00+ manual baseline · eight-zone fictional site · installer 3A / 3B</p><p data-twinflex-save>${studioBench?'Fictional Studio practice site':saveError?'Not saved — retry below':saving?'Saving practice…':savedOnce?'Practice saved on this device':'New practice — changes save on this device'}</p>${saveError?button('retry-save','Retry save'):''}</header><nav class="twinflex-tabs" aria-label="Twinflex trainer sections">${[['panel','Panel'],['learn','Call-outs'],['map','Menu map'],['sources','Manuals & sources']].map(([id,title])=>`<a href="#twinflex${id==='panel'?'':'/'+id}"${id===section?' aria-current="page"':''}>${title}</a>`).join('')}</nav>${helpBar('twinflex',{panelId:'fike-twinflexpro2',trainerScope:data.modelScope})}${section==='learn'?lessons():section==='map'?map():section==='sources'?sources():panel()}</section>`;const viewport=app.querySelector?.('.twinflex-face-viewport');if(viewport){viewport.scrollLeft=scroll;const target=viewport.querySelector?.('.twinflex-key-hint')||(enteringLarge?viewport.querySelector?.('[data-twinflex-key="'+(keypadOpen?'ENTER':'SILENCE_ALARMS')+'"]'):null);if(zoom==='large'&&target?.getBoundingClientRect){const box=target.getBoundingClientRect(),frame=viewport.getBoundingClientRect();if(box.left<frame.left||box.right>frame.right)viewport.scrollLeft+=box.left-frame.left-(frame.width-box.width)/2;}}if(focus)app.querySelector?.(`[data-twinflex-key="${focus}"]`)?.focus?.({preventScroll:true});}
+  function draw(){if(!visible||!model)return;const previousViewport=app.querySelector?.('.twinflex-face-viewport'),enteringLarge=zoom==='large'&&!previousViewport?.classList?.contains('twinflex-face-large'),scroll=previousViewport?.scrollLeft||0,focus=globalThis.document?.activeElement?.dataset?.twinflexKey;app.innerHTML=`<section class="twinflex-trainer"><a class="back" href="#emulator">← Emulators</a><header><div class="eyebrow">FINDR / SOURCE-BASED FIRE PANEL TRAINING</div><h1>Fike TWINFLEXpro²</h1><p>V3.00+ manual baseline · eight-zone fictional site · installer 3A / 3B</p><p data-twinflex-save>${studioBench?'Fictional Studio practice site':saveError?'Not saved — retry below':saving?'Saving practice…':savedOnce?'Practice saved on this device':'New practice — changes save on this device'}</p> ${saveError&&!saveConflict?button('retry-save','Retry save'):''}</header><nav class="twinflex-tabs" aria-label="Twinflex trainer sections">${[['panel','Panel'],['learn','Call-outs'],['map','Menu map'],['sources','Manuals & sources']].map(([id,title])=>`<a href="#twinflex${id==='panel'?'':'/'+id}"${id===section?' aria-current="page"':''}>${title}</a>`).join('')}</nav>${helpBar('twinflex',{panelId:'fike-twinflexpro2',trainerScope:data.modelScope})}${section==='learn'?lessons():section==='map'?map():section==='sources'?sources():panel()}</section>`;const viewport=app.querySelector?.('.twinflex-face-viewport');if(viewport){viewport.scrollLeft=scroll;const target=viewport.querySelector?.('.twinflex-key-hint')||(enteringLarge?viewport.querySelector?.('[data-twinflex-key="'+(keypadOpen?'ENTER':'SILENCE_ALARMS')+'"]'):null);if(zoom==='large'&&target?.getBoundingClientRect){const box=target.getBoundingClientRect(),frame=viewport.getBoundingClientRect();if(box.left<frame.left||box.right>frame.right)viewport.scrollLeft+=box.left-frame.left-(frame.width-box.width)/2;}}if(focus)app.querySelector?.(`[data-twinflex-key="${focus}"]`)?.focus?.({preventScroll:true});}
   async function render(next='panel',id=''){const current=++token;visible=true;section=next||'panel';detail=id||'';try{await load();if(!visible||current!==token)return;if(section!=='panel')closeStudio();if(section==='coach'){if(run?.lessonId===detail)section='panel';else startLesson(detail);}else if(section==='guided'){run=null;routeId=model.nodes.has(detail)?detail:null;section='panel';}if(!['panel','learn','sources','map'].includes(section))section='panel';draw();}catch(e){if(visible&&current===token)app.innerHTML=`<section class="twinflex-card"><h1>Twinflex practice could not be loaded</h1><p>${esc(e.message)}</p><p>Existing saved practice has not been overwritten.</p>${button('retry-load','Retry loading')}</section>`;}}
   app.addEventListener('click',event=>{if(!visible)return;const target=event.target.closest?.('[data-twinflex-key],[data-twinflex-action]');if(!target||target.disabled)return;const action=target.dataset.twinflexAction;
     if(action==='retry-load'){render(section,detail);return;}if(!model)return;
@@ -131,11 +168,40 @@ export function createTwinflexController({app,db,toast,showManuals,showFamilyMan
     if(studioBench&&action&&!['zoom','keypad','source','sound'].includes(action))return;
     feedback.unlock();
     const key=target.dataset.twinflexKey;if(key){physicalKey(key);return;}
-    if(action==='demo-add'||action==='demo-remove'){
-      const add=action==='demo-add';if(!validZone(demoZone)||add===demoZones.includes(demoZone))return;
-      demoZones=add?[...demoZones,demoZone]:demoZones.filter(z=>z!==demoZone);
-      demoMessage=add?'Added a demo smoke detector to Zone '+demoZone+'.':'Removed the demo smoke detector from Zone '+demoZone+'.';
-      save();draw();app.querySelector('[data-twinflex-action="'+(add?'demo-remove':'demo-add')+'"]')?.focus({preventScroll:true});return;
+    if(action==='reload-save'){
+      if(!saveConflict||studioBench)return;
+      saveChain.catch(()=>{}).then(()=>{
+        if(!visible||!saveConflict)return;
+        feedback.cancel();model=null;pending=null;run=null;routeId=null;saveConflict=false;demoMessage='';
+        render(section,detail);
+      });
+      return;
+    }
+    if(['demo-add','demo-remove','demo-trigger','demo-clear'].includes(action)){
+      if(!validZone(demoZone)||saveConflict||run||routeId)return;
+      const number=Number(target.dataset.unit),device=demoRows.find(d=>d.zone===demoZone&&d.number===number);
+      if(action==='demo-add'){
+        const before=demoRows;
+        demoRows=fitTwinflexBench(before,demoZone,target.dataset.type);
+        if(demoRows.length===before.length)return;
+        demoMessage='Detector added to Zone '+demoZone+'.';
+      }else if(action==='demo-remove'){
+        if(!device)return;
+        demoRows=demoRows.filter(d=>d!==device);
+        demoMessage='Device '+number+' removed from Zone '+demoZone+'.';
+      }else if(action==='demo-trigger'){
+        if(!device||currentView().zones.find(z=>z.id===demoZone)?.disabled)return;
+        state=setTwinflexInput(model,state,demoZone,'alarm',device.type);
+        demoMessage='Device '+number+' triggered Zone '+demoZone+' on the fictional panel.';
+      }else{
+        if(!state.inputs[demoZone-1].alarm)return;
+        state=setTwinflexInput(model,state,demoZone,'alarm',false);
+        demoMessage='Zone '+demoZone+' input cleared. The panel may still need a simulated reset.';
+      }
+      save();draw();
+      const actionSelector=action==='demo-add'?'[data-twinflex-action="demo-add"][data-type="'+target.dataset.type+'"]':'[data-twinflex-action="demo-trigger"][data-unit="'+number+'"]';
+      (app.querySelector(actionSelector)||app.querySelector('#twinflex-demo-zone'))?.focus({preventScroll:true});
+      return;
     }
     if(action==='lesson'){startLesson(target.dataset.id);return;}if(action==='restart'){if(run)startLesson(run.lessonId);return;}
     if(action==='lesson-action'){const a=step()?.action;if(a)mutate(applyAction(model,state,a),'action',a);return;}
