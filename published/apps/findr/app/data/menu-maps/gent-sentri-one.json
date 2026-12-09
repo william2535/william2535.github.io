@@ -555,9 +555,9 @@
       "label": "Weekly Test",
       "kind": "menu",
       "order": 28,
-      "simulationStatus": "reference-only",
+      "simulationStatus": "implemented",
       "summary": "Dedicated weekly-test branch, distinct from individual Zone settings.",
-      "access": "Manufacturer reference",
+      "access": "Fictional Customer practice only",
       "aliases": [
         "weekly fire test"
       ],
@@ -573,11 +573,11 @@
       "id": "weekly-start-stop",
       "parentId": "weekly-test",
       "label": "Start/Stop",
-      "kind": "reference",
+      "kind": "status",
       "order": 29,
-      "simulationStatus": "reference-only",
+      "simulationStatus": "implemented",
       "summary": "The documented shared entry for start and stop confirmation.",
-      "access": "Manufacturer reference",
+      "access": "Fictional Customer practice only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -591,11 +591,11 @@
       "id": "weekly-start",
       "parentId": "weekly-start-stop",
       "label": "Start Weekly Fire Test",
-      "kind": "reference",
+      "kind": "status",
       "order": 30,
-      "simulationStatus": "reference-only",
-      "summary": "Confirmation label for the weekly-test screen.",
-      "access": "Manufacturer reference",
+      "simulationStatus": "implemented",
+      "summary": "Confirm or cancel placing fictional zones into the practice test state.",
+      "access": "Fictional Customer practice only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -609,11 +609,11 @@
       "id": "weekly-stop",
       "parentId": "weekly-start-stop",
       "label": "Stop Weekly Fire Test",
-      "kind": "reference",
+      "kind": "status",
       "order": 31,
-      "simulationStatus": "reference-only",
-      "summary": "Confirmation label for leaving weekly-test mode.",
-      "access": "Manufacturer reference",
+      "simulationStatus": "implemented",
+      "summary": "Confirm or cancel clearing the fictional test state.",
+      "access": "Fictional Customer practice only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -629,9 +629,9 @@
       "label": "Weekly Fire Test status",
       "kind": "status",
       "order": 32,
-      "simulationStatus": "reference-only",
-      "summary": "Current test indication and next manual call point fields.",
-      "access": "Manufacturer reference",
+      "simulationStatus": "implemented",
+      "summary": "Read the next fictional call point and use the FINDR-only pulse when fitted.",
+      "access": "Fictional Customer practice only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -647,9 +647,9 @@
       "label": "Test",
       "kind": "menu",
       "order": 33,
-      "simulationStatus": "reference-only",
+      "simulationStatus": "implemented",
       "summary": "Active test events, distinct from the historical log.",
-      "access": "Manufacturer reference",
+      "access": "Fictional Customer practice only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -665,9 +665,9 @@
       "label": "View",
       "kind": "status",
       "order": 34,
-      "simulationStatus": "reference-only",
-      "summary": "Zone in Test records in the active test list.",
-      "access": "Manufacturer reference",
+      "simulationStatus": "implemented",
+      "summary": "Review current fictional zones in test; work is not added to the historic log.",
+      "access": "Fictional Customer practice only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -1195,7 +1195,8 @@
       "Settings clock and engineering version readouts",
       "Customer-only Loop Map, Channels and Loop status reports",
       "Passive alarm sector/state reports",
-      "Customer Engineering > System > Versions reports"
+      "Customer Engineering > System > Versions reports",
+      "Weekly Test Start/Stop and active test log (fictional only)"
     ],
     "excludedAreas": [
       "Credentials, live protective operations, and service-level menus outside the operation manual"
