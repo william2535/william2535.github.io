@@ -1,3 +1,4 @@
+import {duonetLoops,fitDuonetBench,numbersForDuonet,readDuonetBench,stdInitDuonetBench} from './duonet-bench-inventory.mjs';
 // Duonet original control panel only. No hardware control, configuration or credential simulation.
 import {dispatchKey,dispatchSnapshot,changeDispatch,dispatchPoints,dispatchReport} from './duonet-practice-site.mjs';
 const url='https://my.fike.com/_fike_docs/Fire_Detection/Control_Panels/EN_Panels_FST/Duonet_and_Quadnet/Manuals/DN_UserGuide_V2V3_26-0810-5.pdf';
@@ -63,12 +64,17 @@ const menus={
   engineer:['View Logs','Test Display','Disable / Enable','Set Time & Date','Test Modes','Day / Night Mode','Engineer Controls'],
   'supervisor-tests':['Silent Test','Local Audible Test','System Test'],
   'engineer-tests':['Silent Test','Local Audible Test','System Test'],
+  'engineer-controls':['Loop Controls','View / Edit Attributes','Direct Commands','Loops','Printer','Clear All OSP Labels'],
+  'engineer-loop':['Stop Loop','Fast Init','Std Init: Autolearn Loop','Get Configuration','Reconfigure Devices'],
+  'engineer-attrs':['Device','Control Panel','Zone','Network','Aux I/O','View No. of Devices Programmed','View No. of Devices in Last Init'],
   supervisor:['Delay On / Off','Test Display','View Logs','Disable / Enable','Set Time & Date','Test Modes','Day / Night Mode','Find Device'],
   logs:['Current Warnings','Current Faults','Current Disablements','Current Tests','Event Logs'],
   filters:['All Events','By Event Type','By Device Type','By Loop No – Device No','By Date','Network Events'],
   types:['User Action','Panel Event','Fire Event','Fault Event'],
 };
 const parents={
+  'engineer-controls':['engineer',6],'engineer-loop':['engineer-controls',0],'engineer-attrs':['engineer-controls',1],
+  'std-result':['engineer-loop',2],'programmed-report':['engineer-attrs',5],'initialised-report':['engineer-attrs',6],
   'display-user':['user',1],'display-supervisor':['supervisor',1],
   'local-point':['filters',3],'local-date':['filters',4],network:['filters',5],
   'net-all':['network',0],'net-type':['network',1],'net-panel':['network',2],'net-date':['network',3],
@@ -97,7 +103,37 @@ const demoControls={
   'duo-test-9':s=>walkScreen(s)&&s.activeZones.includes(9)&&!s.testedZones.includes(9),
   'duo-finish-walk':s=>hasWalk(s),
 };
-const initialState=()=>({role:'normal',scene:'normal',cursor:0,screen:null,feedback:'',spare:false,chosenZones:[],activeZones:[],testedZones:[],walkEvents:[],walkComplete:false});
+const initialState=()=>({role:'normal',scene:'normal',cursor:0,screen:null,feedback:'',spare:false,chosenZones:[],activeZones:[],testedZones:[],walkEvents:[],walkComplete:false,benchLoop:1,benchRows:[],stopped:[],initialised:{}});
+const duoBenchAction=k=>/^demo-duo-(loop-[12]|fit|unfit-[12]-[0-9]{1,3})$/.test(k);
+const benchAllowed=(s,k)=>{
+  if(s.dispatch||hasWalk(s))return false;
+  if(k.startsWith('demo-duo-loop-'))return true;
+  if(k==='demo-duo-fit')return s.stopped.includes(s.benchLoop)&&JSON.stringify(fitDuonetBench(s.benchRows,s.benchLoop))!==JSON.stringify(s.benchRows);
+  const m=/^demo-duo-unfit-([12])-([0-9]{1,3})$/.exec(k);
+  return Boolean(m&&s.stopped.includes(+m[1])&&s.benchRows.some(r=>r.loop===+m[1]&&r.slot===+m[2]&&r.fitted));
+};
+function applyDuoBench(s,k){
+  if(!benchAllowed(s,k))return s;
+  if(k.startsWith('demo-duo-loop-'))return {...s,benchLoop:+k.at(-1),feedback:'FINDR bench target: Loop '+k.at(-1)+'.'};
+  if(k==='demo-duo-fit')return {...s,benchRows:fitDuonetBench(s.benchRows,s.benchLoop),feedback:'Demo detector fitted to Loop '+s.benchLoop+'.'};
+  const [,loop,slot]=/^demo-duo-unfit-([12])-([0-9]{1,3})$/.exec(k);
+  return {...s,benchRows:readDuonetBench(s.benchRows.map(r=>r.loop===+loop&&r.slot===+slot?{...r,fitted:false}:r)),feedback:'Demo detector removed from Loop '+loop+'.'};
+}
+function duoLoopAction(s,option){
+  if(s.dispatch||s.role!=='engineer'||hasWalk(s))return s;
+  const loop=s.benchLoop,changed=s.benchRows.some(r=>r.loop===loop&&(r.address===null||!r.fitted));
+  if(option===0)return {...s,stopped:[...new Set([...s.stopped,loop])],feedback:'Loop '+loop+' stopped on the FINDR bench.'};
+  if(option>2)return {...s,feedback:'Reference only. The FINDR bench does not configure equipment.'};
+  if(!s.stopped.includes(loop))return {...s,feedback:'Stop Loop '+loop+' on the FINDR bench first.'};
+  if(option===1)return changed?{...s,feedback:'Fast Init is for an unchanged loop. Staged device changes are still present.'}:{...s,stopped:s.stopped.filter(n=>n!==loop),feedback:'Loop '+loop+' restarted; the practice map was not changed.'};
+  const rows=stdInitDuonetBench(s.benchRows,loop),numbers=numbersForDuonet(rows,loop,s.spare);
+  return {...s,benchRows:rows,stopped:s.stopped.filter(n=>n!==loop),initialised:{...s.initialised,[loop]:numbers.mapped},screen:'std-result',cursor:0,feedback:''};
+}
+const benchRoster=s=>s.dispatch?null:s.benchRows.map(r=>({
+  id:r.loop+'-'+r.slot,address:r.address?('L'+r.loop+'A'+r.address):'Loop '+r.loop+' · not addressed',
+  name:'Demo ASD detector',status:r.fitted?(r.address?'Found in loop map':'Staged · not in loop map'):'Missing from fitted loop',
+  canRemove:r.fitted&&s.stopped.includes(r.loop)&&!hasWalk(s),removeKey:'demo-duo-unfit-'+r.loop+'-'+r.slot,
+}));
 const dispatchRows=(report,screen)=>{
  if(screen==='active')return report.active;
  if(screen==='all'||screen==='result:local-point:0')return report.entries;
@@ -114,6 +150,7 @@ const records=state=>state.dispatch?dispatchRows(state.dispatch.report,state.scr
   Object.hasOwn(sampleEvents,state.screen)?sampleEvents[state.screen]:state.screen==='active'?(activeFaults[state.scene]||[]):state.screen==='fires'?[events[1]]:
   state.screen==='faults'?[events[0],events[2]]:state.screen==='all'?[...state.walkEvents,...events,...sampleEvents['user-actions'],...sampleEvents['panel-events']]:events;
 function press(state,key){
+  if(duoBenchAction(key))return applyDuoBench(state,key);
   if(state.dispatch){
     if(Object.hasOwn(demoControls,key)||sceneKeys.has(key))return state;
     if(key.startsWith('practice-role:')&&!['practice-role:supervisor','practice-role:normal'].includes(key))return state;
@@ -140,7 +177,7 @@ function press(state,key){
   }
   const role=roles.find(r=>key==='practice-role:'+r.id);
   if(role)return {...state,role:role.id,cursor:0,screen:role.id==='normal'?null:role.id,feedback:''};
-  if(sceneKeys.has(key))return {...initialState(),scene:key,spare:state.spare,walkEvents:state.walkEvents};
+  if(sceneKeys.has(key))return {...initialState(),scene:key,spare:state.spare,walkEvents:state.walkEvents,benchRows:state.benchRows,benchLoop:state.benchLoop,stopped:state.stopped,initialised:state.initialised};
   if(key==='supervisor-demo')return {...state,scene:state.scene==='event-log'?'normal':state.scene,role:'supervisor',screen:'supervisor',cursor:0,feedback:''};
   const screen=state.screen, menu=menuFor(state);
   if(key==='esc'&&(screen||state.scene==='event-log')){
@@ -152,8 +189,9 @@ function press(state,key){
     const digit=/^digit-([1-9])$/.exec(key);
     if(digit && +digit[1]<=menu.length)return {...state,cursor:+digit[1]-1,feedback:''};
     if(key==='enter'){
+      if(screen==='engineer-loop')return duoLoopAction(state,state.cursor);
       const destinations={
-        user:{1:'display-user'}, supervisor:{1:'display-supervisor',2:'logs',5:'supervisor-tests',6:'day-night'}, 'day-night':{3:'schedule'}, engineer:{4:'engineer-tests'}, 'supervisor-tests':{0:'silent-supervisor'}, 'engineer-tests':{0:'silent-engineer'}, logs:{0:'warnings',1:'active',2:'disabled',3:'tests',4:'filters'},
+        user:{1:'display-user'}, supervisor:{1:'display-supervisor',2:'logs',5:'supervisor-tests',6:'day-night'}, 'day-night':{3:'schedule'}, engineer:{4:'engineer-tests',6:'engineer-controls'},'engineer-controls':{0:'engineer-loop',1:'engineer-attrs'},'engineer-attrs':{5:'programmed-report',6:'initialised-report'}, 'supervisor-tests':{0:'silent-supervisor'}, 'engineer-tests':{0:'silent-engineer'}, logs:{0:'warnings',1:'active',2:'disabled',3:'tests',4:'filters'},
         filters:{0:'all',1:'types',2:'device-types',3:'local-point',4:'local-date',5:'network'}, network:{0:'net-all',1:'net-type',2:'net-panel',3:'net-date'}, 'device-types':Object.fromEntries(deviceTypes.map((_,i)=>[i,deviceId(i)])), types:{0:'user-actions',1:'panel-events',2:'fires',3:'faults'},
       };
       const next=(Object.hasOwn(localFilters,screen)||Object.hasOwn(networkFilters,screen))?resultKey(screen,state.cursor):destinations[screen]?.[state.cursor];
@@ -200,9 +238,27 @@ function view(state){
     status('Dispatch · normal',['No current faults','Fictional Duonet panel'],['POWER'])):scenario(state), menu=menuFor(state);
   if(hasWalk(state))base.indicators=(base.indicators||lamps.map(([label,color])=>({label,color,active:label==='POWER'})))
     .map(lamp=>lamp.label==='TEST'?{...lamp,active:true}:lamp);
-  if(!state.screen)return {...base,note:state.feedback||base.note};
-  const indicators=[...(base.indicators||[]),{label:'CONTROLS ENABLED',active:true,color:'yellow',...(state.role==='user'?{}:{pattern:'flashing'})}];
+  if(!state.screen){
+    if(state.stopped.length)base.indicators=base.indicators.map(l=>['LOOP','DISABLED'].includes(l.label)?{...l,active:true}:l);
+    return {...base,note:state.feedback||base.note};
+  }
+  const indicators=[...(base.indicators||[]).map(lamp=>({...lamp})),{label:'CONTROLS ENABLED',active:true,color:'yellow',...(state.role==='user'?{}:{pattern:'flashing'})}];
+  if(state.stopped.length)for(const lamp of indicators)if(['LOOP','DISABLED'].includes(lamp.label))lamp.active=true;
   const accessLabel={user:'USER',supervisor:'SUPR',engineer:'ENG'}[state.role]||'NORM';
+  if(state.screen==='std-result'){
+    const n=numbersForDuonet(state.benchRows,state.benchLoop,state.spare);
+    return {title:'Standard Initialisation',lines:[
+      'Loop '+state.benchLoop+' · '+n.mapped+' found',
+      n.mapped===n.programmed?'Quantity matches this fixture':'DEVICE QUANTITY MISMATCH',
+      'Programmed: '+n.programmed+' · Found: '+n.mapped,
+    ],indicators,accessLabel,note:'Fictional practice only. This replaces the selected demo loop map; it does not change OSP programmed data.'};
+  }
+  if(['programmed-report','initialised-report'].includes(state.screen)){
+    const init=state.screen==='initialised-report';
+    return {title:init?'Devices in Last Init':'Devices Programmed',
+      lines:duonetLoops.map(n=>'Loop '+n+' · '+(init?(state.initialised[n]??'not yet run'):numbersForDuonet(state.benchRows,n,state.spare).programmed)),
+      indicators,accessLabel,note:'FINDR bench counts only. No configuration is sent or downloaded.'};
+  }
   if(state.screen.startsWith('display-'))return {title:'Test Display',displayTest:true,
     lines:['LCD black-fill sample · all fascia lamps on','Esc returns · no sound or equipment'],
     indicators:displayLamps.map(([label,color])=>({label,color,active:true})),accessLabel,
@@ -213,7 +269,7 @@ function view(state){
   const titles={'local-point':'By Loop No – Device No','local-date':'By Date',
     network:'Network Events','net-all':'Network Events · All Events','net-panel':'Network Events · By Panel',
     'net-date':'Network Events · By Date','net-type':'Network Events · By Event Type',
-    'day-night':'Day / Night Mode',user:'User menu',engineer:'Engineer menu reference','supervisor-tests':'Test Modes','engineer-tests':'Test Modes',supervisor:'Supervisor menu',logs:'View Logs',filters:'Event Logs',types:'By Event Type','device-types':'By Device Type',
+    'day-night':'Day / Night Mode',user:'User menu',engineer:'Engineer menu','engineer-controls':'Engineer Controls','engineer-loop':'Loop Controls','engineer-attrs':'View / Edit Attributes','supervisor-tests':'Test Modes','engineer-tests':'Test Modes',supervisor:'Supervisor menu',logs:'View Logs',filters:'Event Logs',types:'By Event Type','device-types':'By Device Type',
     warnings:'Current Warnings',active:'Current Faults',disabled:'Current Disablements',tests:'Current Tests',all:'All Events',
     'user-actions':'User Action','panel-events':'Panel Event',fires:'Fire Event',faults:'Fault Event'};
   if(walkScreen(state)){
@@ -255,16 +311,19 @@ const practiceSite={
 };
 export const trainer={
   id:'fike-duonet',menuMapId:'fike-duonet',title:'Fike Duonet',category:'Fire',
-  scope:'Fike Duonet V3 main-panel trainer (26-0810 Issue 5). Manual-based front, reversible screen/lamp exercise, silent walk-test practice, demo devices, and read-only reports using fictional data. Not a Quadnet or repeater.',
+  scope:'Fike Duonet V3 main-panel trainer (26-0810 Issue 5). Manual-based front, reversible screen/lamp exercise, silent walk-test practice, loop fitting and standard initialisation, and reports using fictional data. Not a Quadnet or repeater.',
   fascia:'fike-duonet',
   image:'fike-duonet.webp',packId:'fike-fire',
   source:{title:'Fike Duonet Control Panel User Guide · 26-0810 Issue 5',url},
   practiceSite,
-  controlAvailable:(s,key)=>s.dispatch?key==='supervisor-demo':!Object.hasOwn(demoControls,key)||Boolean(demoControls[key](s)),
+  controlAvailable:(s,key)=>s.dispatch?key==='supervisor-demo':duoBenchAction(key)?benchAllowed(s,key):!Object.hasOwn(demoControls,key)||Boolean(demoControls[key](s)),
   controls:[
     {id:'up',label:'↑ Up'}, {id:'down',label:'↓ Down'}, {id:'enter',label:'Enter'}, {id:'esc',label:'Esc'},
     ...Array.from({length:9},(_,i)=>({id:'digit-'+(i+1),label:String(i+1)})),
     {id:'demo-add-spare',label:'Add demo detector · Zone 9',demo:true},
+    {id:'demo-duo-loop-1',label:'Target Loop 1',demo:true},
+    {id:'demo-duo-loop-2',label:'Target Loop 2',demo:true},
+    {id:'demo-duo-fit',label:'Fit demo detector to target loop',demo:true},
     {id:'demo-remove-spare',label:'Remove demo detector · Zone 9',demo:true},
     {id:'duo-zone-7',label:'Toggle demo Zone 7',demo:true},
     {id:'duo-zone-9',label:'Toggle demo Zone 9',demo:true},
@@ -282,6 +341,7 @@ export const trainer={
     {id:'event-log',label:'Open sample event log',demo:true},
   ],
   workflows:[
+    {label:'Learn a changed fictional loop',description:'Use the FINDR bench to compare a stopped loop, Fit or Unfit, Fast Init on a changed loop, and Std Init. Compare the found total with the unchanged programmed total. Nothing is sent to equipment.',pdfPage:42,sourceUrl:'https://my.fike.com/_fike_docs/Fire_Detection/Control_Panels/EN_Panels_FST/Duonet_and_Quadnet/Manuals/26-0809_Duonet_Control_Panel_Engineering_and_Comissioning_Manual.pdf#page=42'},
     {mapNode:'test-display',label:'Check the simulated screen and lamps',description:'Open User or Supervisor and enter Test Display. Inspect the black-fill sample and lit fascia, then press Esc to restore the same menu without affecting the sample scenario. No sound is played.',pdfPage:13},
     {mapNode:'network-events',label:'Review fictional network history',description:'From Supervisor → View Logs → Event Logs → Network Events, compare All Events with By Event Type, By Panel or By Date. Results are fictional and local to FINDR.',pdfPage:14},
     {mapNode:'view-day-night-settings',label:'Read fictional Day / Night hours',description:'Open Supervisor → Day / Night Mode → View Day / Night settings. Browse days with ↑ / ↓. No times or mode settings can be changed.',pdfPage:17},
@@ -296,4 +356,13 @@ export const trainer={
     {label:'Browse and filter Event Logs',description:'Open Supervisor demo → View Logs → Event Logs. Choose All Events or filter by User Action, Panel Event, Fire Event or Fault Event; browse with ↑ / ↓.',pdfPage:14},
   ],
   roles,initialState,press,view,
+  benchRoster,
+  benchHint:'The original Zone 9 walk-test spare is separate. Choose a FINDR target loop, stop it in the Engineer practice menu, fit or remove detectors here, then use Std Init to replace the fictional loop map. Programmed counts stay separate.',
+  benchInfo:s=>s.dispatch?'':'Target: Loop '+s.benchLoop+' · '+(s.stopped.includes(s.benchLoop)?'Stopped':'Running')+' · '+numbersForDuonet(s.benchRows,s.benchLoop,s.spare).fitted+' fitted',
+  savedPractice:{
+    key:'findr-duonet-v3-device-bench-v1',atomic:true,benchMutation:(key,state)=>duoBenchAction(key)||['demo-add-spare','demo-remove-spare'].includes(key)||key==='enter'&&state.screen==='engineer-loop',
+    snapshot:s=>{const b=s.dispatch?.bench??s;return {v:1,rows:readDuonetBench(b.benchRows),spare:b.spare===true,initialised:b.initialised};},
+    restore:r=>({...initialState(),spare:r?.v===1&&r.spare===true,benchRows:readDuonetBench(r?.v===1?r.rows:[]),initialised:Object.fromEntries(duonetLoops.filter(n=>Number.isInteger(r?.initialised?.[n])&&r.initialised[n]>=0&&r.initialised[n]<=200).map(n=>[n,r.initialised[n]]))}),
+  },
+  reset:s=>s.dispatch?s:{...initialState(),spare:s.spare,benchRows:s.benchRows,initialised:s.initialised},
 };

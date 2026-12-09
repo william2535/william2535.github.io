@@ -1,7 +1,7 @@
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.46.26-cabinet-practice';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.46.84';
+import {trainers} from './registry.mjs?findr_release=0.46.86';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.43.131';
 
 const content = document.querySelector('#content');
@@ -2476,7 +2476,7 @@ function renderTrainer(t) {
     return `<a href="${esc(source.href)}" target="_blank" rel="noopener noreferrer">Manual PDF p. ${w.pdfPage}</a>`;
   };
   const keyLabels = {'↑':'Up','↓':'Down','←':'Left','→':'Right','✓':'Select'};
-  const groupDeviceKey=k=>["gent-sentri-one","notifier-pearl","fike-duonet"].includes(t.id)&&['demo-add-spare','demo-remove-spare'].includes(k.id);
+  const groupDeviceKey=k=>["gent-sentri-one","notifier-pearl","fike-duonet"].includes(t.id)&&(['demo-add-spare','demo-remove-spare'].includes(k.id)||(t.id==='fike-duonet'&&k.id.startsWith('demo-duo-')));
   const buttons = (demo,deviceGroup=false) => t.controls.filter(k=>Boolean(k.demo)===demo&&!k.hiddenShortcut&&groupDeviceKey(k)===deviceGroup).map(k=>
     `<button type="button" data-key="${esc(k.id)}" aria-label="${esc(keyLabels[k.label] || k.label)}">${esc(k.label)}</button>`).join('');
   content.innerHTML = `<div class="nav"><a class="button" href="${isPublishedPanel(t.id)?'../#emulator':'#builds'}">← ${isPublishedPanel(t.id)?'All emulators':'All test builds'}</a><a class="button" href="${packPath(t.packId)}">Open manual pack</a></div>
@@ -2505,6 +2505,7 @@ function renderTrainer(t) {
       ${t.benchRoster?`<section data-bench-roster aria-label="Fitted and enrolled demo devices">
         <h2>Demo devices</h2><p>${esc(t.benchHint||'Fit below, then enrol and name on the keypad. Only this fictional bench changes.')}</p>
         ${atomicPractice?'<p role="status" data-atomic-note></p><button type="button" data-atomic-reload hidden>Reload saved practice</button>':''}
+        ${t.benchInfo?'<p role="status" data-bench-info></p>':''}
         <div data-bench-device-rows class="demo" aria-live="polite"></div>
       </section>`:''}
       <button type="button" data-reset>Reset demo</button>
@@ -2673,7 +2674,7 @@ function renderTrainer(t) {
   let abaTimeout, rad157Clock;
   const lcd = content.querySelector('.lcd'), leds = content.querySelector('.leds');
   const atomicNote=content.querySelector('[data-atomic-note]'),atomicReload=content.querySelector('[data-atomic-reload]');
-  const benchMutation=key=>/^demo-(add-spare|remove-spare|fit-optical|fit-heat|apply-staged|unfit-\d+)$/.test(key);
+  const benchMutation=key=>savedPractice?.benchMutation?.(key,state)??/^demo-(add-spare|remove-spare|fit-optical|fit-heat|apply-staged|unfit-\d+)$/.test(key);
   async function loadAtomicPractice(){
     atomicState='loading';
     try{
@@ -2714,6 +2715,7 @@ function renderTrainer(t) {
     if(t.benchRoster){
       const list=content.querySelector('[data-bench-roster]'),rows=t.benchRoster(state);
       list.hidden=rows===null;
+      const info=list.querySelector('[data-bench-info]');if(info)info.textContent=t.benchInfo(state);
       const box=list.querySelector('[data-bench-device-rows]');
       const value=JSON.stringify(rows);
       if(box.dataset.rows!==value){
@@ -2722,7 +2724,7 @@ function renderTrainer(t) {
         box.innerHTML=rows?.length?`<ul class="source-list" style="width:100%">${rows.map(row=>`
           <li><strong>Device ${esc(row.id)} &gt; ${esc(row.address)}</strong>
           <p>${row.name?esc(row.name)+' · ':''}${esc(row.status)}</p>
-          ${row.canRemove?`<button type="button" data-key="demo-unfit-${esc(row.id)}" aria-label="Unfit Device ${esc(row.id)}">Unfit</button>`:''}
+          ${row.canRemove?`<button type="button" data-key="${esc(row.removeKey||'demo-unfit-'+row.id)}" aria-label="Unfit Device ${esc(row.id)}">Unfit</button>`:''}
           </li>`).join('')}</ul>`:'<p>No demo devices fitted.</p>';
         if(focus)(Array.from(box.querySelectorAll('[data-key]')).find(b=>b.dataset.key===focus)||content.querySelector('[data-key="demo-add-spare"]'))?.focus({preventScroll:true});
       }
@@ -3446,6 +3448,7 @@ function renderTrainer(t) {
   content.querySelector('.board').addEventListener('click',event=>{
     const key = event.target.closest('button');
     if (key?.dataset.key && key.getAttribute('aria-disabled')!=='true') {
+      if(atomicPractice&&atomicState!=='ready'&&benchMutation(key.dataset.key))return;
       if(insp169){
         const id=key.dataset.key, retain=key===document.activeElement;
         state=t.press(state,id);paint();
