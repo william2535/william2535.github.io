@@ -1,3 +1,4 @@
+import {xfpBenchFault,xfpBenchFaultText} from './xfp-bench-devices.mjs';
 // Source-scoped XFP training. All inputs, readings and connected devices are fictional.
 const copy=v=>structuredClone(v);
 const list=v=>Array.isArray(v)?v:[];
@@ -51,7 +52,7 @@ export function restoreXfpState(model,saved){
  }
  s.message='Saved fictional practice restored; temporary diagnostic outputs are stopped.';return s;
 }
-function visible(model,s,id){const n=model.nodesById[id];if(!n||n.variants&&!n.variants.includes(model.variant))return false;if(id==='access2'&&model.keySwitch)return false;return !n.condition||({fire:s.fireLatched,fault:s.inputs.missing||(s.inputs.earth&&s.settings.earthMonitoring==='Enabled'),disabled:Object.values(s.disabled).some(a=>a.length)||s.settings.faultRelay==='Disabled',test:s.walkZones.length,network:s.networkCard})[n.condition];}
+function visible(model,s,id){const n=model.nodesById[id];if(!n||n.variants&&!n.variants.includes(model.variant))return false;if(id==='access2'&&model.keySwitch)return false;return !n.condition||({fire:s.fireLatched,fault:!!xfpBenchFault(s)||s.inputs.missing||(s.inputs.earth&&s.settings.earthMonitoring==='Enabled'),disabled:Object.values(s.disabled).some(a=>a.length)||s.settings.faultRelay==='Disabled',test:s.walkZones.length,network:s.networkCard})[n.condition];}
 export function xfpMenuItems(model,state,id=state.menuId){return (model.nodesById[id]?.children||[]).filter(n=>visible(model,state,n));}
 function menu(s,id){cleanTemporary(s);s.mode='menu';s.menuId=id;s.nodeId=id;s.selection=0;s.editor=null;}
 function finish(s,text){const id=s.menuId;menu(s,id);return result(s,true,text);}
@@ -180,7 +181,7 @@ export function setXfpInput(model,state,input){const s=copy(state);s.lastAction=
   record(s,pointShort(target)+' '+action+' · Zone '+target.zone);
   return result(s,true,target.location+' · '+pointShort(target)+' '+action+'.');
  }
- if(input.type==='clear-inputs'){s.inputs.fire=false;s.inputs.earth=false;s.inputs.missing=false;s.connected=copy(s.devices);return result(s,true,'Fictional physical inputs restored. Reset any latched fire separately.');}
+ if(input.type==='clear-inputs'){s.inputs.fire=false;s.inputs.earth=false;s.inputs.missing=false;s.connected=[...copy(s.devices.filter(d=>d.benchDevice!==true)),...s.connected.filter(d=>d.benchDevice===true)];return result(s,true,'Fictional physical inputs restored. Reset any latched fire separately.');}
  if(input.type==='test-trigger'){if(!s.walkZones.includes(1))return result(s,false,'Put zone 1 into walk test first.');s.testPulse=true;record(s,'Walk test: fictional 1:1 training reception detector');return result(s,true,'Fictional zone-1 test recorded. Group 1 test pulse; output sets do not operate. Return to access level 1 to view tested devices.');}
  if(input.type==='end-pulse'){s.testPulse=false;return result(s,true,'Fictional test pulse ended. No firmware timing is asserted.');}
  return result(s,false,'Unsupported fictional practice input.');
@@ -209,14 +210,14 @@ function formLines(model,s){const n=model.nodesById[s.nodeId],e=s.editor;if(!n||
  if(n.id==='fire-events')return ['FIRE EVENT',s.fireLatched?'Zone 1 · L1 D1 reception':'No fire event'];
  if(n.id==='fault-events'){
   const point=collegePoint(model,s);
-  return ['FAULT EVENT',s.inputs.missing?'Device missing · '+(point?pointShort(point):'L1 D1'):s.inputs.earth?'Earth fault':'No fault'];
+  return ['FAULT EVENT',s.inputs.missing?'Device missing · '+(point?pointShort(point):'L1 D1'):s.inputs.earth?'Earth fault':xfpBenchFaultText(xfpBenchFault(s))||'No fault'];
  }
  if(n.id==='test-events')return ['ZONES IN TEST',s.walkZones.join(', ')||'None'];
  if(n.id==='disabled-events')return ['DISABLEMENTS',Object.entries(s.disabled).filter(([,v])=>v.length).map(([k,v])=>k+': '+v.join(',')).join(' / ')||'None'];
  return [n.label,n.summary];
 }
-export function xfpView(model,s){const point=collegePoint(model,s);const fault=s.inputs.missing||(s.inputs.earth&&s.settings.earthMonitoring==='Enabled');const disabled=Object.values(s.disabled).some(a=>a.length)||s.settings.faultRelay==='Disabled';let lcdLines;
- if(s.mode==='menu')lcdLines=['ACCESS LEVEL '+s.accessLevel,model.nodesById[xfpMenuItems(model,s)[s.selection]]?.label||'No options'];else if(s.mode==='home')lcdLines=s.fireLatched?['FIRE ZONE 1',s.more?'L1 D1 · Training reception detector':'Training reception · MORE for details']:fault?['FAULT',s.more&&s.inputs.missing?(point?'Loop '+point.loop+' Address '+point.address+' · missing':'Loop 1 Address 1 · device missing'):s.inputs.missing?'Device missing · MORE for details':'Earth fault · fictional input']:['XFP '+model.zoneCount+' ZONE',point?model.fixture.site:'FINDR PRACTICE SITE'];else lcdLines=formLines(model,s);
+export function xfpView(model,s){const point=collegePoint(model,s),bench=xfpBenchFault(s);const fault=!!bench||s.inputs.missing||(s.inputs.earth&&s.settings.earthMonitoring==='Enabled');const disabled=Object.values(s.disabled).some(a=>a.length)||s.settings.faultRelay==='Disabled';let lcdLines;
+ if(s.mode==='menu')lcdLines=['ACCESS LEVEL '+s.accessLevel,model.nodesById[xfpMenuItems(model,s)[s.selection]]?.label||'No options'];else if(s.mode==='home')lcdLines=s.fireLatched?['FIRE ZONE 1',s.more?'L1 D1 · Training reception detector':'Training reception · MORE for details']:fault?['FAULT',s.more&&s.inputs.missing?(point?'Loop '+point.loop+' Address '+point.address+' · missing':'Loop 1 Address 1 · device missing'):s.inputs.missing?'Device missing · MORE for details':s.inputs.earth&&s.settings.earthMonitoring==='Enabled'?'Earth fault · fictional input':xfpBenchFaultText(bench)]:['XFP '+model.zoneCount+' ZONE',point?model.fixture.site:'FINDR PRACTICE SITE'];else lcdLines=formLines(model,s);
  const leds={fire:s.fireLatched?(s.sounders?'flash':'on'):'off',supply:'on',test:s.walkZones.length?'on':'off',accessed:s.accessLevel>1?'on':'off',disablement:disabled?'on':'off',phasedEvacuation:'off',generalFault:fault?'flash':'off',powerFault:'off',systemFault:'off',sounderStatus:s.disabled.sounders.length?'flash':'off',delaysRunning:'off'};if(s.mode==='lamps')for(const k in leds)leds[k]='on';
  const zoneStates=Object.fromEntries(range(model.zoneCount).map(z=>[z,s.mode==='lamps'?'on':s.fireLatched&&z===1?(s.sounders?'flash':'on'):'off']));return {lcdLines,leds,zoneStates,accessLevel:s.accessLevel,coverOpen:s.coverOpen,nvmUnlocked:s.nvmUnlocked,variant:model.variant,keySwitch:s.keySwitch,title:model.title,message:s.message,nodeId:s.nodeId,selectedDevice:s.editor?chooseDevice(s,s.editor):null};
 }

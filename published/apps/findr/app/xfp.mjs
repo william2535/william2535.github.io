@@ -1,4 +1,5 @@
-import {buildXfpModel,createXfpState,restoreXfpState,pressXfpKey,setXfpInput,loadXfpScenario,xfpView,nextXfpHint,findXfpRoute,leaveXfp} from './xfp-engine.mjs?findr_release=0.46.63';
+import {xfpBenchRows,freeXfpAddress,fitXfpBench,unfitXfpBench} from './xfp-bench-devices.mjs';
+import {buildXfpModel,createXfpState,restoreXfpState,pressXfpKey,setXfpInput,loadXfpScenario,xfpView,nextXfpHint,findXfpRoute,leaveXfp} from './xfp-engine.mjs?findr_release=0.46.80';
 import {xfpCollege,xfpCollegeStorageKey,makeXfpCollege,collegeTransitions,recordCollegeInput} from './xfp-apollo-practice-site.mjs';
 import {xfpPanelFace} from './xfp-face.mjs';
 import {createHintFeedback} from './emulator-feedback.mjs';
@@ -12,22 +13,9 @@ const printReference={"sourceId":"xfp-user-publisher","pdfPage":16,"section":"Ev
 const uid=()=>globalThis.crypto?.randomUUID?.()||String(Date.now());
 // Only the standalone trainer uses this FINDR shortcut, never the course engine.
 const canChangeXfpDemoDevice=s=>s.mode==='home'&&!s.activeTest&&!s.monitorRestore&&!s.walkZones?.length;
-export function changeXfpDemoDevice(model,state,add){
- const f=model.fixture.newDevice;
- if(!f||f.loop>model.loopCount||!canChangeXfpDemoDevice(state))return state;
- const saved=state.devices.some(d=>d.id===f.id),wired=state.connected.some(d=>d.id===f.id);
- if(add?saved&&wired:!saved&&!wired)return state;
- const s=clone(state);
- if(add){
-  if(!saved)s.devices.push(clone(f));
-  if(!wired)s.connected.push(clone(f));
- }else{
-  s.devices=s.devices.filter(d=>d.id!==f.id);
-  s.connected=s.connected.filter(d=>d.id!==f.id);
-  s.disabled.devices=s.disabled.devices.filter(id=>id!==f.id);
- }
- s.message=add?'Added demo detector L'+f.loop+' D'+f.address+'.':'Removed demo detector L'+f.loop+' D'+f.address+'.';
- return s;
+export function changeXfpDemoDevice(model,state,add,target){
+ if(!canChangeXfpDemoDevice(state)||model.fixture?.practiceSiteId)return state;
+ return add?fitXfpBench(model,state,target??1):unfitXfpBench(state,target??xfpBenchRows(state).findLast(p=>p.fitted)?.id);
 }
 export function createXfpController({app,db,toast=()=>{},showManuals=()=>{},showFamilyManuals}){
  let data,model,state,variant='32',section='panel',visible=false,token=0,pending,queue=Promise.resolve(),loaded=false,saveError='',saving=0,run=null,guided=null,selectedLoaded=false,completed={},hints=true,zoom='fit',scenarioChoice='normal',lampTimer=null;
@@ -87,10 +75,10 @@ export function createXfpController({app,db,toast=()=>{},showManuals=()=>{},show
   if(value.type==='hold-escape')printJob=null;
   if(value.type==='demo-device-add'||value.type==='demo-device-remove'){
    if(!loaded||run&&!run.done||guided)return;
-   const add=value.type==='demo-device-add',next=changeXfpDemoDevice(model,state,add);
+   const add=value.type==='demo-device-add',next=changeXfpDemoDevice(model,state,add,add?value.loop:value.id);
    if(next!==state){
     state=next;save();draw();
-    app.querySelector('[data-xfp-input="demo-device-'+(add?'remove':'add')+'"]')?.focus({preventScroll:true});
+    app.querySelector('[data-xfp-input="demo-device-add"]:not(:disabled)')?.focus({preventScroll:true});
    }
    return;
   }
@@ -114,8 +102,16 @@ export function createXfpController({app,db,toast=()=>{},showManuals=()=>{},show
  function demoDevicesMarkup(){
   const inGuide=Boolean(guided||run&&!run.done),ready=loaded&&canChangeXfpDemoDevice(state)&&!inGuide;
   const reason=inGuide?'End the guided task before changing the demo inventory.':state.activeTest||state.monitorRestore||state.walkZones?.length?'Finish the simulated test before changing the demo inventory.':state.mode!=='home'?'Return to the panel home screen to change the demo inventory.':!loaded?'Restore saved practice before changing the demo inventory.':'';
-  const f=model.fixture.newDevice,saved=state.devices.some(d=>d.id===f.id),wired=state.connected.some(d=>d.id===f.id);
-  return `<section class="xfp-card" aria-label="Demo devices"><h2>Demo devices</h2><p>Loop ${f.loop}, address ${f.address} · Optical detector · ${saved&&wired?'Fitted':saved||wired?'Partially fitted':'Not fitted'}</p><div class="xfp-actions">${inputButton({type:'demo-device-add'},'Add demo device',!ready||saved&&wired)}${inputButton({type:'demo-device-remove'},'Remove demo device',!ready||!saved&&!wired)}${inGuide?button('stop','End guided task'):''}</div>${reason?`<p>${esc(reason)}</p>`:''}<small>FINDR practice only. This does not change the panel's own menus.</small></section>`;
+  if(collegeBench)return '';
+  const rows=xfpBenchRows(state);
+  const actions=Array.from({length:model.loopCount},(_,i)=>inputButton({type:'demo-device-add',loop:i+1},
+    'Fit demo detector · Loop '+(i+1),!ready||freeXfpAddress(model,state,i+1)===null)).join('');
+  return `<section class="xfp-card" aria-label="Demo devices"><h2>Demo devices</h2>
+    <p>Fit devices here, then use the panel’s <b>Find New Devices</b> to accept and assign them. Device names on this XFP are configured in the PC tool, not on the keypad.</p>
+    <div class="xfp-actions">${actions}${inGuide?button('stop','End guided task'):''}</div>${reason?`<p>${esc(reason)}</p>`:''}
+    ${rows.length?`<ul>${rows.map(p=>`<li><p><b>Loop ${p.loop} · Device ${p.address}</b> · ${esc(p.learned?(p.fitted?'Enrolled · Zone '+p.zone:'Device missing'):'Unknown Device · not enrolled')}</p>
+      ${p.fitted?inputButton({type:'demo-device-remove',id:p.id},'Unfit L'+p.loop+' D'+p.address,!ready):''}</li>`).join('')}</ul>`:'<p>No extra demo detectors fitted.</p>'}
+    <small>Fictional bench only. No connection to a panel or PC tool.</small></section>`;
  }
  function printerMarkup(){
   if(variant!=='32')return '';
