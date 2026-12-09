@@ -9,7 +9,13 @@ import {ORISEC_DEMO_PROFILE,orisecRows,orisecDemoInventory,orisecBlocked,changeO
 import {MENVIER_DEMO_PROFILE,menvierRows,menvierInventory,menvierBlocked,menvierChange,menvierDemoModel} from './menvier-demo-devices.mjs';
 import {PYRONIX_DEMO_PROFILE,pyronixRows,pyronixInventory,pyronixChange,pyronixDemoModel} from './pyronix-demo-devices.mjs';
 import {ACCENTA_DEMO_PROFILE,accentaRows,accentaZoneByDevice,accentaInventory,accentaChange,accentaDemoModel} from './accenta-demo-devices.mjs';
+import {RISCO_DEMO_PROFILE,riscoRows,riscoInventory,riscoBlocked,riscoChange,riscoDemoModel} from './risco-demo-devices.mjs';
 const demoInventorySpecs={
+  [RISCO_DEMO_PROFILE]:{
+    field:'riscoInventory',board:'FICTIONAL LIGHTSYS2 UK BENCH',inventory:riscoInventory,model:riscoDemoModel,change:riscoChange,
+    rows:riscoRows,blocked:riscoBlocked,radioAddress:'09',
+    note:'This bench represents LightSYS2 5.92 compatibility. Fit the demo receiver before adding a radio device, and remove both radio devices before removing it.',
+  },
   [ACCENTA_DEMO_PROFILE]:{
     field:'accentaInventory',board:'FICTIONAL ACCENTA G4 LCD',inventory:accentaInventory,model:accentaDemoModel,change:accentaChange,
     rows:accentaRows,blocked:()=>false,zoneByDevice:accentaZoneByDevice,
