@@ -408,8 +408,9 @@ export function createEmulatorController({app, profiles, db, toast}) {
   }
 
   function landing() {
+    const lowerPriorityFirePanels = new Set(['mxpro4', 'notifier-pearl']);
     const firePanels = [
-      ...PUBLISHED_PANELS,
+      ...PUBLISHED_PANELS.filter(panel => !lowerPriorityFirePanels.has(panel.id)),
       {brand:'GENT',title:'GENT Nano', route:'#nano', image:'gent-nano.webp', scope:'Single loop · V3.xx', description:'Five-button navigation, a scrolling PIN and 16 zone indicators. Practise operator menus with guided lessons, SHOW HINTS and in-depth help.'},
       {brand:'GENT',title:'GENT Vigilon', route:'#gent', image:'gent-vigilon-4-6-loop.webp', scope:'Classic 4/6 loop · 2 km loop cards', description:'A full keyboard and four soft keys. Learn walk tests, fire and fault handling, disablements and restoration with guided lessons, SHOW HINTS and help.'},
       {brand:'C-TEC',title:'CFP Standard', route:'#fire-panel/c-tec-cfp-standard', image:'c-tec-cfp-standard.webp', scope:'Conventional · 8-zone practice', description:'Explore the accurate Standard fascia, remove its simulated cover and use the documented access-level-3 controls with guided lessons.'},
@@ -417,6 +418,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
       {brand:'C-TEC',title:'XFP', route:'#xfp', image:'c-tec-xfp-32-zone.webp', scope:'Addressable · Apollo XP95 practice', variants:[{title:'16-zone plastic',label:'16 zone',route:'#xfp/variant/16'},{title:'32-zone metal',label:'32 zone',route:'#xfp/variant/32'}],description:'Choose the 16-zone plastic or 32-zone metal cabinet. Explore installer level 3, device/zone options and source-linked call-outs; Apollo / Hochiki family manuals remain separately scoped.'},
       {brand:'Fike',title:'TWINFLEXpro²', route:'#twinflex', image:'fike-twinflexpro2.webp', scope:'Two-wire · 8-zone · V3.00+', description:'Practise the real fascia controls, engineer access and Write Enable, with source-backed installer menus, hints and service tasks.'},
       {brand:'Tyco',title:'Minerva MX / MX2', route:'#minerva', image:'tyco-minerva-mx2.webp', scope:'Firmware 5.0 · Issue 5 manual', variants:[{title:'Minerva MX fascia',label:'MX',route:'#minerva/variant/mx'},{title:'Minerva MX2 fascia',label:'MX2',route:'#minerva/variant/mx2'}],description:'Explore the documented MX / MX2 menus, event log, isolations and service options. Find a menu and follow the highlighted next key with HINTS on a fictional training panel.'},
+      ...PUBLISHED_PANELS.filter(panel => lowerPriorityFirePanels.has(panel.id)),
     ];
     app.innerHTML = `<section class="emulator-page emulator-landing" data-emulator-root data-emulator-layout="${landingLayout}">
       <div class="emulator-landing-head"><div><div class="eyebrow">FINDR / EMULATORS</div><h1>Learn the panel.<br><em>Try the controls.</em></h1><p>Choose a fire panel or intruder keypad. Explore the controls on a fictional site. <span class="emulator-shortcut-hint">Use the house + icon to save an emulator to your Home Screen.</span></p></div><div class="emulator-intro"><span class="emulator-live-label">FREE PRACTICE + GUIDED HINTS</span><h2>Your own demo panel.</h2><p>Explore freely or follow a guided task. SHOW HINTS highlights the next button, and you press every key yourself.</p></div></div>
