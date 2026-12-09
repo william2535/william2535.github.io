@@ -1,0 +1,287 @@
+{
+  "format": "zone-sketch-intruder-pack",
+  "version": 1,
+  "presets": [
+    {
+      "id": "ajax-motionprotect",
+      "model": "Ajax MotionProtect Jeweller",
+      "kind": "pir",
+      "angle": 88.5,
+      "reachM": 12,
+      "source": "https://ajax.systems/support/manuals/motionprotect/",
+      "mount": {
+        "min": 2.4,
+        "max": 2.4,
+        "example": 2.4
+      }
+    },
+    {
+      "id": "ajax-motionprotect-plus",
+      "model": "Ajax MotionProtect Plus Jeweller",
+      "kind": "dual",
+      "angle": 88.5,
+      "reachM": 12,
+      "source": "https://ajax.systems/support/manuals/motionprotect-plus/",
+      "mount": {
+        "min": 2.4,
+        "max": 2.4,
+        "example": 2.4
+      }
+    },
+    {
+      "id": "orisec-dt-200",
+      "model": "Orisec DT-200",
+      "kind": "dual",
+      "angle": 90,
+      "reachM": 15,
+      "source": "https://www.orisec.co.uk/internal-detectors/200-series-detectors/",
+      "mount": {
+        "min": 1.8,
+        "max": 3.1,
+        "example": 2.4
+      }
+    },
+    {
+      "id": "orisec-dt-200-am",
+      "model": "Orisec DT-200-AM",
+      "kind": "dual",
+      "angle": 90,
+      "reachM": 15,
+      "source": "https://www.orisec.co.uk/internal-detectors/200-series-detectors/",
+      "mount": {
+        "min": 1.8,
+        "max": 3.1,
+        "example": 2.4
+      }
+    },
+    {
+      "id": "orisec-dt-360",
+      "model": "Orisec DT-360",
+      "kind": "radial",
+      "angle": 360,
+      "reachM": 5,
+      "source": "https://www.orisec.co.uk/internal-detectors/ceiling-detectors/",
+      "mount": {
+        "min": 2.4,
+        "max": 4,
+        "example": 4,
+        "note": "Up to 10 m diameter at 4 m mounting. Check the pattern for other heights."
+      }
+    },
+    {
+      "id": "orisec-ir-200",
+      "model": "Orisec IR-200",
+      "kind": "pir",
+      "angle": 90,
+      "reachM": 15,
+      "source": "https://www.orisec.co.uk/internal-detectors/200-series-detectors/",
+      "mount": {
+        "min": 1.8,
+        "max": 3.1,
+        "example": 2.4
+      }
+    },
+    {
+      "id": "orisec-ir-200-pet",
+      "model": "Orisec IR-200-PET",
+      "kind": "pet",
+      "angle": 90,
+      "reachM": 15,
+      "source": "https://www.orisec.co.uk/internal-detectors/200-series-detectors/",
+      "mount": {
+        "min": 2,
+        "max": 2.2,
+        "example": 2.1
+      }
+    },
+    {
+      "id": "orisec-qd-200",
+      "model": "Orisec QD-200",
+      "kind": "pir",
+      "angle": 90,
+      "reachM": 15,
+      "source": "https://www.orisec.co.uk/internal-detectors/200-series-detectors/",
+      "mount": {
+        "min": 1.8,
+        "max": 3.1,
+        "example": 2.4
+      }
+    },
+    {
+      "id": "orisec-qd-360",
+      "model": "Orisec QD-360",
+      "kind": "radial",
+      "angle": 360,
+      "reachM": 5,
+      "source": "https://www.orisec.co.uk/internal-detectors/ceiling-detectors/",
+      "mount": {
+        "min": 2.4,
+        "max": 4,
+        "example": 4,
+        "note": "Up to 10 m diameter at 4 m mounting. Check the pattern for other heights."
+      }
+    },
+    {
+      "id": "pyronix-kx10dp",
+      "model": "Pyronix KX10DP",
+      "kind": "pet",
+      "angle": 85,
+      "reachM": 10,
+      "source": "https://www.pyronix.com/uk/downloads/uk-roi-product-catalogue#page=36",
+      "mount": {
+        "min": 1.8,
+        "max": 2.4,
+        "example": 2.4
+      }
+    },
+    {
+      "id": "pyronix-kx15dq",
+      "model": "Pyronix KX15DQ",
+      "kind": "pir",
+      "angle": 85,
+      "reachM": 15,
+      "source": "https://www.pyronix.com/uk/downloads/uk-roi-product-catalogue#page=36",
+      "mount": {
+        "min": 1.8,
+        "max": 2.4,
+        "example": 2.4
+      }
+    },
+    {
+      "id": "pyronix-kx15dt",
+      "model": "Pyronix KX15DT",
+      "kind": "dual",
+      "angle": 85,
+      "reachM": 15,
+      "source": "https://www.pyronix.com/uk/downloads/uk-roi-product-catalogue#page=43",
+      "mount": {
+        "min": 1.8,
+        "max": 2.4,
+        "example": 2.4
+      }
+    },
+    {
+      "id": "pyronix-kx15dtam",
+      "model": "Pyronix KX15DTAM",
+      "kind": "dual",
+      "angle": 85,
+      "reachM": 15,
+      "source": "https://www.pyronix.com/uk/downloads/uk-roi-product-catalogue#page=43",
+      "mount": {
+        "min": 1.8,
+        "max": 2.4,
+        "example": 2.4,
+        "note": "UK catalogue standard lens. Check the installation sheet supplied with your unit for its exact lens."
+      }
+    },
+    {
+      "id": "pyronix-tmd15-15",
+      "model": "Pyronix TMD15 · 15 m profile",
+      "kind": "dual",
+      "angle": 90,
+      "reachM": 15,
+      "source": "https://www.pyronix.com/wp-content/uploads/sites/2/2017/10/downloads2/882.pdf#page=1",
+      "mount": {
+        "min": 1.8,
+        "max": 2.4,
+        "example": 2.4,
+        "note": "Dual-tech volumetric lens. For 3 m mounting, choose the 12 m profile."
+      }
+    },
+    {
+      "id": "pyronix-tmd15-12",
+      "model": "Pyronix TMD15 · 3 m mount",
+      "kind": "dual",
+      "angle": 90,
+      "reachM": 12,
+      "source": "https://www.pyronix.com/wp-content/uploads/sites/2/2017/10/downloads2/882.pdf#page=1",
+      "mount": {
+        "min": 3,
+        "max": 3,
+        "example": 3,
+        "note": "12 m at a 3 m mount. Use the separate 15 m profile at 1.8–2.4 m."
+      }
+    },
+    {
+      "id": "capture-d20",
+      "model": "Texecom Capture D20",
+      "kind": "dual",
+      "angle": 85,
+      "reachM": 20,
+      "source": "https://texecom-live.s3.eu-west-2.amazonaws.com/wp-content/uploads/2024/11/04115044/INS878EN-11-Capture-G2-Wired-wall-mount-detectors.pdf#page=47",
+      "mount": {
+        "min": 1.5,
+        "max": 2.5,
+        "example": 2.3,
+        "note": "Wired Grade 2 coverage diagram. Other modes use different patterns."
+      }
+    },
+    {
+      "id": "capture-d20-w",
+      "model": "Texecom Capture D20-W",
+      "kind": "dual",
+      "angle": 85,
+      "reachM": 20,
+      "source": "https://branding.texe.com/uk/uploads/Capture_Grade_2_Wireless_wall_leaflet.pdf#page=2",
+      "mount": {
+        "min": 1.5,
+        "max": 3,
+        "example": 2.3,
+        "note": "Wireless Grade 2 volumetric coverage from the technical table."
+      }
+    },
+    {
+      "id": "capture-p15",
+      "model": "Texecom Capture P15",
+      "kind": "pir",
+      "angle": 90,
+      "reachM": 15,
+      "source": "https://www.texe.com/products/capture-p15/",
+      "mount": {
+        "min": 1.5,
+        "max": 3,
+        "example": 2.3
+      }
+    },
+    {
+      "id": "capture-p15-w",
+      "model": "Texecom Capture P15-W",
+      "kind": "pir",
+      "angle": 90,
+      "reachM": 15,
+      "source": "https://branding.texe.com/uk/uploads/Capture_Grade_2_Wireless_wall_leaflet.pdf#page=2",
+      "mount": {
+        "min": 1.5,
+        "max": 3,
+        "example": 2.3
+      }
+    },
+    {
+      "id": "capture-q20",
+      "model": "Texecom Capture Q20",
+      "kind": "pir",
+      "angle": 90,
+      "reachM": 20,
+      "source": "https://texecom-live.s3.eu-west-2.amazonaws.com/wp-content/uploads/2024/11/04115044/INS878EN-11-Capture-G2-Wired-wall-mount-detectors.pdf#page=40",
+      "mount": {
+        "min": 1.5,
+        "max": 3,
+        "example": 2.3,
+        "note": "Wired Grade 2 volumetric coverage."
+      }
+    },
+    {
+      "id": "capture-q20-w",
+      "model": "Texecom Capture Q20-W",
+      "kind": "pir",
+      "angle": 90,
+      "reachM": 20,
+      "source": "https://branding.texe.com/uk/uploads/Capture_Grade_2_Wireless_wall_leaflet.pdf#page=2",
+      "mount": {
+        "min": 1.5,
+        "max": 3,
+        "example": 2.3
+      }
+    }
+  ]
+}
