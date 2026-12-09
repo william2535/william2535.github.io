@@ -174,7 +174,7 @@ export function twinflexView(model,s){
   const n=model.nodes.get(s.nodeId)||model.nodes.get('root'),level=({'1':'NORM','2A':'USER','2B':'SUPR','3A':'ENGR','3B':'ENGR'})[s.accessLevel];
   const date=s.clock.date.replace(/(..)(..)(..)/,'$1/$2/$3'),time=s.clock.time.replace(/(..)(..)(..)/,'$1:$2:$3');
   let lines=[`${date} ${time.slice(0,5)} ${level}`];
-  if(!s.menuOpen)lines.push(s.pin?'ENTER ACCESS CODE':'FINDR PRACTICE SITE',s.pin?'•'.repeat(s.pin.length):s.latched.some(Boolean)?'FIRE — check zone LEDs':s.writeEnabled&&!engineer(s)?'SYSTEM FAULT':s.inputs.some((input,i)=>input.fault&&activeInput(s,i))?'FAULT — view events':'SYSTEM NORMAL',s.pin?'Code accepted on 4th digit':s.writeEnabled&&!engineer(s)?'WRITE ENABLE ON':'ENTER: current events');
+  if(!s.menuOpen)lines.push(s.pin?'ENTER ACCESS CODE':model.data.fixture.practiceSiteId==='findr-twinflex-studio-v1'?model.data.fixture.label:'FINDR PRACTICE SITE',s.pin?'•'.repeat(s.pin.length):s.latched.some(Boolean)?'FIRE — check zone LEDs':s.writeEnabled&&!engineer(s)?'SYSTEM FAULT':s.inputs.some((input,i)=>input.fault&&activeInput(s,i))?'FAULT — view events':'SYSTEM NORMAL',s.pin?'Code accepted on 4th digit':s.writeEnabled&&!engineer(s)?'WRITE ENABLE ON':'ENTER: current events');
   else if(s.phase==='menu'){const list=children(model,s);lines.push(n.title,...list.slice(s.selection,s.selection+1).map(c=>`${c.code}. ${c.title}`),s.buffer?`Option: ${s.buffer} ENTER`:'UP/DOWN + ENTER · ESC');}
   else if(s.phase==='zone')lines.push(n.title,`ENTER ZONE: ${s.buffer||'00'}`,'Press ENTER · ESC cancels');
   else if(s.phase==='edit')lines.push(`${n.title}${n.zoneSelect?' '+String(s.zone).padStart(2,'0'):''}`,String(s.draft),n.requiresWrite?'ENTER stores · RESET applies':'ENTER confirms · ESC cancels');
