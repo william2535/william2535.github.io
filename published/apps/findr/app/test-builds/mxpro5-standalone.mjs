@@ -241,7 +241,7 @@ function press(previous, key) {
     const fitted=adding?benchInventory.devices.find(r=>!before.some(q=>q.id===r.id)):null;
     const next={...state,benchInventory};
     return {...next,pointIndex:low(state.pointIndex,Math.max(0,storedPoints(next).length-1)),feedback:adding
-      ?fitted?'Fitted Device '+fitted.id+' · '+mx5DeviceKey(fitted.loop,fitted.address)+' · Unknown Device. Accept it in AUTO LEARN.':'The demo loop has no available fitting position.'
+      ?fitted?'Fitted Device '+fitted.id+' · '+mx5DeviceKey(fitted.loop,fitted.address)+' · Unknown Device. Accept it in AUTO LEARN.':'No free Apollo address on this demo loop.'
       :removing?'Removed Device '+removing.id+' from the fictional loop.'+(removing.learned?' AUTO LEARN can keep or delete the missing record.':''):'No fitted demo devices to remove.'};
   }
   const role=roles.find(r=>key==='practice-role:'+r.id);
@@ -503,6 +503,10 @@ const indicators = [
   {label:'Fire',active:false,color:'red'}, {label:'Fault',active:true,color:'yellow'}, {label:'Disable',active:false,color:'yellow'},
   {label:'Test',active:false,color:'yellow'}, {label:'Power',active:true,color:'green'},
 ];
+const listWindow=(rows,index,render)=>{
+ const offset=Math.max(0,Math.min(index-1,rows.length-4));
+ return [...rows.slice(offset,offset+4).map((row,i)=>render(row,i+offset)),...(rows.length>4?['↓ '+(index+1)+' / '+rows.length]:[])];
+};
 const cursor = (flag,label) => flag ? `[${label}]` : label;
 
 function view(state) {
@@ -585,7 +589,7 @@ function view(state) {
   if(screen==='modePoints'||screen==='disabledBenchView'){
     const rows=screen==='disabledBenchView'?disabledBench(state):modeDevices(state);
     return output(screen==='disabledBenchView'?'Disabled Inputs':'Inputs in Zone 0003',
-      rows.length?['INPUT    MODE    DEVICE TEXT',...rows.map((p,i)=>cursor(state.modeIndex===i,
+      rows.length?['INPUT    MODE    DEVICE TEXT',...listWindow(rows,state.modeIndex,(p,i)=>cursor(state.modeIndex===i,
        mx5DeviceKey(p.loop,p.address)+'    '+(p.disabled?'Disabled':'Enabled')+'    '+(p.name||'Device '+p.id)))]:['No disabled demo inputs'],
       screen==='disabledBenchView'?'Read-only disablement report. ESC returns to View.':'Use ↑ / ↓ to choose a simulated input and ✓ to apply the selected action.');
   }
@@ -596,7 +600,7 @@ function view(state) {
   }
   if(screen==='loopList'){
     const points=storedPoints(state);
-    const lines=points.map((point,i)=>{
+    const lines=listWindow(points,state.pointIndex,(point,i)=>{
       const testing=point.addr===state.pointTest;
       const condition=testing?'Fire Test':state.site==='library'&&state.libraryMissing?'Missing':point.bench?(!point.bench.fitted?'Missing':point.bench.disabled?'Disabled':'Normal'):'Normal';
       const fields=state.pointPage===2?(point.type==='MULTI.SENSOR'?'Disco · demo':'XP95 · demo')
@@ -663,7 +667,7 @@ function view(state) {
     'ZONE   LOCATION', ...(!faults.length?['No active faults']:[]), ...faultZoneRows(faults).map((item,index)=>cursor(index===state.faultIndex,`${item.zone}   ${item.location}`)), ...(state.entry?['# '+state.entry]:[]),
   ], 'Use ↑ or ↓ to highlight a zone, then → to see its point.');
   if (screen === 'faultInputs') return output(`Faults in Zone ${fault.zone}`, [
-    'ADDRESS   DEVICE TEXT', ...pointsInFault.map((p,i)=>cursor((state.faultPoint??0)===i,`L${p.loop} A${p.address} · ${p.device} · ${p.fault}`)), 'More >',
+    'ADDRESS   DEVICE TEXT', ...listWindow(pointsInFault,state.faultPoint??0,(p,i)=>cursor((state.faultPoint??0)===i,`L${p.loop} A${p.address} · ${p.device} · ${p.fault}`)), 'More >',
   ], 'Use ↑ / ↓ to choose a point, → for details, or ESC to return.');
   if (screen === 'faultDetail') return output(`Point detail · Zone ${fault.zone}`, [
     fault.fault, fault.device, fault.type, `LOOP ${fault.loop}   ADDRESS ${fault.address}   NODE 1`,
