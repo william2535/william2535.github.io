@@ -733,7 +733,7 @@
       "kind": "status",
       "order": 37,
       "simulationStatus": "implemented",
-      "summary": "Browse the stored sample records and verify whether 020 is fitted. No real settings can be edited.",
+      "summary": "Browse the stored fictional loop records, verify the spare and edit location text only.",
       "access": "Fictional practice only",
       "aliases": [
         "verify stored loop"
@@ -862,17 +862,17 @@
       "id": "zones-label",
       "parentId": "commission",
       "label": "4: Zones",
-      "kind": "reference",
+      "kind": "menu",
       "order": 44,
-      "simulationStatus": "reference-only",
-      "summary": "Documented heading, not interactive; no live setting or access operation.",
-      "access": "Manual recognition only",
+      "simulationStatus": "implemented",
+      "summary": "Browse the compact panel’s 20 fictional zones and open the demo location label.",
+      "access": "Fictional practice only",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "product",
-          "pdfPage": 50,
-          "printedPage": "50"
+          "pdfPage": 66,
+          "printedPage": "66"
         }
       ]
     },
@@ -911,6 +911,58 @@
           "printedPage": "50"
         }
       ]
+    },
+    {
+      "id": "edit-device-text",
+      "parentId": "edit-devices",
+      "label": "Device Location Text",
+      "kind": "setting",
+      "order": 47,
+      "simulationStatus": "implemented",
+      "summary": "Change or cancel the 20-character fictional location label. Device assignments and circuit parameters do not change.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "rename demo detector",
+        "device location"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 55,
+          "printedPage": "55"
+        },
+        {
+          "sourceId": "product",
+          "pdfPage": 43,
+          "printedPage": "43"
+        }
+      ]
+    },
+    {
+      "id": "edit-zone-text",
+      "parentId": "zones-label",
+      "label": "Edit Zone Text",
+      "kind": "setting",
+      "order": 48,
+      "simulationStatus": "implemented",
+      "summary": "Change or cancel a fictional zone location label using the demo keypad.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "rename demo zone",
+        "zone location"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 66,
+          "printedPage": "66"
+        },
+        {
+          "sourceId": "product",
+          "pdfPage": 43,
+          "printedPage": "43"
+        }
+      ]
     }
   ],
   "coverage": {
@@ -919,7 +971,8 @@
       "Status and fault drilldown",
       "Level 2 visual checks / Clock / View reports",
       "Commission date format and read-only Loop verification",
-      "Single fictional spare Learn and readout totals"
+      "Single fictional spare Learn and readout totals",
+      "20-zone and stored-device location labels, including fictional keypad text entry"
     ],
     "excludedAreas": [
       "Credentials, real output controls, disablement, bulk loop changes, protocol changes, calibration and unrelated configuration"

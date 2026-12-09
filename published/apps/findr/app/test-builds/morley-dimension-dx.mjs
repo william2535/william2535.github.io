@@ -1,5 +1,5 @@
 // Morley-IAS Dimension DX1e-20S, 996-148-000-5 Rev 5 (checked against Rev 4). This catalogue model
-// is not the DX ConneXion. Read-only fictional fixtures; no panel interface.
+// is not the DX ConneXion. Fictional training fixtures; no panel interface.
 const product='https://fireandelectrical.co.uk/wp-content/uploads/2018/07/DX-1-2-Loop-Product-Manual.pdf';
 const initialClock={date:'021226',time:'1130'};
 const dateFormat=['dd/mm/yyyy','mm/dd/yyyy'];
@@ -21,7 +21,14 @@ const zoneOptions=[['1','Set-up Zone Tests'],['2','Stop All Zone Tests']];
 const commissionOptions=[['1','Setup'],['2','Local-Outputs'],['3','Loop(s)'],['4','Zones'],['5','Normal']];
 const commissionMore=[['6','Access'],['7','Advanced']];
 const loopOptions=[['1','Edit Devices'],['2','Learn']];
-const controlAvailable=(s,key)=>key==='nine'?['clockTime','clockDate','setupDate','learnConfirm'].includes(s.screen):
+const spareKeys=['demo-add-spare','demo-remove-spare'];
+const canChangeSpare=s=>!s.onTest.length&&['normal','summary','userMenu','commission','loopMenu','editDevices','devices'].includes(s.screen);
+const isText=s=>s.screen==='deviceTextEdit'||s.screen==='zoneTextEdit';
+const textKeys=[
+ ['NORTH','SOUTH','EAST','WEST','WING','ROOM','FLOOR','CORRIDOR','RECEPTION','STAIRCASE','LANDING','BASEMENT','0'],
+ [...' -1'],[...'ABC2'],[...'DEF3'],[...'GHI4'],[...'JKL5'],[...'MNO6'],[...'PQRS7'],[...'TUV8'],[...'WXYZ9'],
+];
+const controlAvailable=(s,key)=>spareKeys.includes(key)?canChangeSpare(s):isText(s)?!key.startsWith('demo-'):key==='nine'?['clockTime','clockDate','setupDate','learnConfirm'].includes(s.screen):
   key==='zero'?['clockTime','clockDate'].includes(s.screen):key==='demo-detector'?s.screen==='zoneState'&&s.onTest.includes(s.testZone):
   key==='demo-spare'?s.role==='al3'&&s.screen==='loopMenu':true;
 const points = [
@@ -37,7 +44,7 @@ const log = fault => fault
 const padded = (number,width) => String(number).padStart(width,'0');
 
 function initialState(role='al1') {
-  return {role,readOnly:false,onTest:[],tested:[],learned:false,spareOnLoop:false,testZone:1,testPick:false,screen:'normal',fault:false,index:0,clock:initialClock,dateFormat:0};
+  return {role,readOnly:false,onTest:[],tested:[],learned:false,spareOnLoop:false,testZone:1,testPick:false,screen:'normal',fault:false,index:0,clock:initialClock,dateFormat:0,zoneLabels:{},deviceLabels:{}};
 }
 const go = (state,screen,index=0) => ({...state,screen,index});
 const status = state => state.fault ? 'summary' : 'normal';
@@ -48,14 +55,53 @@ const pageTwo=[['6','Alarm Count'],['7','Voltages'],['8','Version']];
 const deviceSamples=[['001','OPT','029%'],['012','OPT','035%'],['019','OPT','031%']];
 const voltageSamples=['BATTERY VOLTS = 25.8','CHARGER = 27.1','AC POWER = 236','BATTERY WIRING = 365',
   'MONITORED INPUT 2 = 505','MONITORED INPUT 1 = 501','SOUNDER 2 = 192','SOUNDER 1 = 187','EARTH = 273'];
+const labelFor=(s,type)=>{
+  if(type==='zone')return s.zoneLabels[s.index]??(['DEMO WORKSHOP','DEMO WEST LOBBY','DEMO EAST CORRIDOR'][s.index]||'');
+  return s.deviceLabels[s.index]??(['DEMO WORKSHOP','DEMO STORES DOOR','DEMO OFFICE DOOR','FICTIONAL SPARE'][s.index]||'');
+};
+const clearSpareLabel=s=>Object.fromEntries(Object.entries(s.deviceLabels).filter(([key])=>Number(key)!==deviceSamples.length));
 const readDevice=s=>s.index===deviceSamples.length?['020','OPT','030%']:deviceSamples[s.index];
 function press(state,key) {
+  if(state.deviceNotice&&!spareKeys.includes(key))state={...state,deviceNotice:''};
   const {screen,fault,index} = state;
   const role=roles.find(r=>key==='practice-role:'+r.id);
   if(role&&role.id!==state.role)return {...go(state,role.id==='al1'?status(state):role.id==='al2'?'userMenu':'commission'),role:role.id,readOnly:false};
   if(!controlAvailable(state,key))return state;
+  if(spareKeys.includes(key)){
+    const added=key==='demo-add-spare';
+    const changed=state.learned!==added;
+    return {...state,learned:added,spareOnLoop:added,index:screen==='devices'?Math.min(index,deviceSamples.length-Number(!added)):index,
+      deviceLabels:added?state.deviceLabels:clearSpareLabel(state),
+      deviceNotice:'Demo detector 020 '+(changed?(added?'added to':'removed from'):(added?'already in':'already absent from'))+' Loop 1.'};
+  }
+  if(isText(state)){
+    const device=screen==='deviceTextEdit',target=device?'deviceText':'zoneText';
+    if(key==='back')return go(state,target,index);
+    if(key==='enter'){
+      const field=device?'deviceLabels':'zoneLabels';
+      return {...go(state,target,index),[field]:{...state[field],[index]:state.textDraft.trimEnd()}};
+    }
+    if(key==='left'||key==='right')return {...state,textCursor:(state.textCursor+(key==='left'?19:1))%20,lastTextKey:null};
+    const choices=textKeys[numKeys.indexOf(key)];
+    if(!choices)return state;
+    const now=Date.now();
+    const same=key===state.lastTextKey&&now-state.textAt<2000;
+    const pos=same?state.textCursor:state.lastTextKey?(state.textCursor+state.textSpan)%20:state.textCursor;
+    const pick=same?(state.textPick+1)%choices.length:0,token=choices[pick].slice(0,20-pos);
+    let draft=state.textDraft;
+    if(same&&token.length<state.textSpan)draft=draft.slice(0,pos)+''.padEnd(state.textSpan,' ')+draft.slice(pos+state.textSpan);
+    return {...state,textCursor:pos,lastTextKey:key,textPick:pick,textAt:now,textSpan:token.length,
+      textDraft:draft.slice(0,pos)+token+draft.slice(pos+token.length)};
+  }
+  if((screen==='zoneText'||screen==='deviceText')&&(key==='left'||key==='right')){
+    const type=screen==='zoneText'?'zone':'device';
+    return {...go(state,type==='zone'?'zoneTextEdit':'deviceTextEdit',index),textDraft:labelFor(state,type).padEnd(20,' '),textCursor:0,lastTextKey:null};
+  }
+  if(screen==='editDevices'&&index<deviceSamples.length+Number(state.learned)&&(key==='left'||key==='right'))return go(state,'deviceText',index);
+  if(screen==='deviceText'&&(key==='back'||key==='enter'))return go(state,'editDevices',index);
+  if(screen==='zoneText'&&(key==='up'||key==='down'))return go(state,'zoneText',(index+(key==='up'?19:1))%20);
   if(key==='demo-spare')return {...state,spareOnLoop:!state.spareOnLoop,learnNotice:''};
-  if(screen==='learnConfirm'&&state.role==='al3'&&key==='nine')return {...go(state,'learnSummary'),learned:state.spareOnLoop,
+  if(screen==='learnConfirm'&&state.role==='al3'&&key==='nine')return {...go(state,'learnSummary'),learned:state.spareOnLoop,deviceLabels:state.spareOnLoop?state.deviceLabels:clearSpareLabel(state),
     added:Number(state.spareOnLoop&&!state.learned),removed:Number(state.learned&&!state.spareOnLoop)};
   if(screen==='ledTest'||screen==='lcdTest'){
     const count=screen==='ledTest'?commonLamps.length+zoneLamps.length:3;
@@ -108,7 +154,7 @@ function press(state,key) {
     if(screen==='learnDetails')return go(state,'loopMenu');
     if(screen==='clock')return go(state,'userMenu');
     if(screen==='commissionMore')return go(state,'commission');
-    const parent={loopMenu:'commission',editDevices:'loopMenu',learnConfirm:'loopMenu',learnSummary:'loopMenu',testMenu:'userMenu',zonesMenu:'testMenu',zoneState:'zonesMenu',stopConfirm:'zonesMenu'};
+    const parent={zoneText:'commission',loopMenu:'commission',editDevices:'loopMenu',learnConfirm:'loopMenu',learnSummary:'loopMenu',testMenu:'userMenu',zonesMenu:'testMenu',zoneState:'zonesMenu',stopConfirm:'zonesMenu'};
     if(parent[screen])return go(state,parent[screen]);
     if (readScreens.includes(screen)) return go(state,moreScreens.includes(screen)?'viewMore':'view');
     if (screen==='view' || screen==='viewMore') return go(state,state.readOnly?'readMenu':'userMenu');
@@ -124,6 +170,7 @@ function press(state,key) {
     if(key==='up'||key==='down')return go(state,screen==='commission'?'commissionMore':'commission');
     if(screen==='commission'&&key==='one')return {...go(state,'setupDate'),formatDraft:state.dateFormat};
     if(screen==='commission'&&key==='three')return go(state,'loopMenu');
+    if(screen==='commission'&&key==='four')return go(state,'zoneText');
     if(screen==='commission'&&key==='five')return {...go(state,'userMenu'),role:'al2'};
   }
   if(screen==='loopMenu'&&state.role==='al3'){
@@ -164,7 +211,7 @@ function view(state) {
     {label:'Fault',active:fault,color:'yellow'},
     {label:'Test',active:state.onTest.length>0,color:'yellow'},
   ];
-  const display = (title,lines,note,selectedRow=null,current='') => ({title,lines,note,indicators,selectedRow,current});
+  const display = (title,lines,note,selectedRow=null,current='') => ({title,lines,note:state.deviceNotice||note,indicators,selectedRow,current});
   const clock=state.clock||initialClock;
   const df=dateObject(clock.date), [dd,mm,yy]=split(clock.date);
   const dateOrder=state.dateFormat?[mm,dd]:[dd,mm];
@@ -203,7 +250,7 @@ function view(state) {
   if(screen==='commission'||screen==='commissionMore'){
     const options=screen==='commission'?commissionOptions:commissionMore;
     return {...display('Commission',options.map(([id,label])=>id+':'+label),
-      'Up/Down changes the menu page. Only date presentation and the offline spare exercise open; 5 returns to the Level 2 menu.'),options,page:screen==='commission'?1:2};
+      'Up/Down changes the menu page. Demo date presentation, loop records and zone labels are available. 5 returns to Level 2.'),options,page:screen==='commission'?1:2};
   }
   if(screen==='loopMenu')return {...display('Loop',['1:Edit Devices 2:Learn'],
     [state.learnNotice,'020 is '+(state.spareOnLoop?'staged present':'staged absent')+' · '+(state.learned?'stored':'vacant')+'.',
@@ -212,8 +259,18 @@ function view(state) {
     if(index===deviceSamples.length&&!state.learned)return display('Edit Devices',['020 · Vacant','Loop 1 · Stored inventory only'],'A FINDR marker, not a claim about physical equipment.',0);
     const [id,type]=readDevice(state);
     return display('Edit Devices',['[Device '+id+' – '+type+'] Zone-'+(['01','02','04','04'][index]),
-      id==='020'?'Fictional spare detector':'Read-only demo record','↑/↓ Browse · X Exit'],
-      'This practice exposes the stored identification only. Live parameters are not editable.',0);
+      labelFor(state,'device'),'↑/↓ Browse · ←/→ Edit · X Exit'],
+      'Only the fictional location label can be edited. No circuit settings can change.',0);
+  }
+  if(screen==='deviceText')return display('Device Location Text',['[Add '+readDevice(state)[0]+'] Text = '+labelFor(state,'device'),
+    '←/→ Change · ✓ / X Return'],'Only the demo label changes.');
+  if(screen==='zoneText')return display('Zone Text',['Zone '+(index+1)+' : '+labelFor(state,'zone'),'↑/↓ More Zones · ←/→ Edit Text · X Exit'],
+    'Browse all 20 fictional zones, or edit a location label.');
+  if(isText(state)){
+    const cursor=' '.repeat(state.textCursor)+'^';
+    return {...display(screen==='zoneTextEdit'?'Edit Zone Text':'Edit Device Location Text',
+      ['['+state.textDraft+']',' '+cursor,'2–9 A–Z · 0 Words · ←/→ Move · ✓ Done · X Cancel'],
+      'Fictional text only, up to 20 characters. Tap a number again to cycle its letters.'),numericKeys:['zero','nine']};
   }
   if(screen==='learnConfirm')return {...display('Loop · Learn Devices?',[state.spareOnLoop===state.learned?'No staged inventory change':state.spareOnLoop?'Stage: add fictional 020':'Stage: remove fictional 020','9 Confirm · X Cancel'],
     'Only the fictional 020 record can change.'),numericKeys:['nine']};
@@ -275,10 +332,13 @@ export const trainer = {
     title:'Morley-IAS Dimension Series User Manual 996-148-000-5, Rev 5',
     url:'https://www.plpfire.co.uk/wp-content/uploads/2019/12/Morley-IAS-DX-Series-Fire-Control-Panel-User-Guide.pdf',
   },
+  sources:[{title:'Morley-IAS Dimension Series Product Manual 996-147-000-4, Rev 4',url:product}],
   roles,controlAvailable,
   controls:[
     {id:'enter',label:'✓'},{id:'nine',label:'9'},{id:'zero',label:'0'},
     {id:'demo-detector',label:'Trigger selected demo detector',demo:true},
+    {id:'demo-add-spare',label:'Add demo device',demo:true},
+    {id:'demo-remove-spare',label:'Remove demo device',demo:true},
     {id:'demo-spare',label:'Toggle fictional spare on demo loop',demo:true},
     {id:'up',label:'↑'},{id:'down',label:'↓'},{id:'left',label:'←'},{id:'right',label:'→'},
     {id:'back',label:'X'},{id:'five',label:'5'},{id:'two',label:'2'},{id:'three',label:'3'},
@@ -289,7 +349,9 @@ export const trainer = {
   ],
   workflows:[
     {mapNode:'learn',label:'Fit or remove the fictional loop spare',description:'In Engineer practice pick 3 Loop(s). Stage the demo spare with the separate FINDR button. Use 2 Learn and 9 to confirm or X to cancel. Read the differences and browse loop totals using the arrows.',pdfPage:64,sourceUrl:product+'#page=64'},
-    {mapNode:'edit-devices',label:'Check the stored loop record',description:'In Engineer practice pick 3 Loop(s), then 1 Edit Devices and browse the fictional addresses. The stored 020 row changes after Learn; no settings can be edited.',pdfPage:55,sourceUrl:product+'#page=55'},
+    {mapNode:'edit-devices',label:'Check the stored loop record',description:'In Engineer practice pick 3 Loop(s), then 1 Edit Devices and browse the fictional addresses. The stored 020 row changes after Learn. Only fictional location text is editable.',pdfPage:55,sourceUrl:product+'#page=55'},
+    {mapNode:'edit-device-text',label:'Rename a fictional device location',description:'In Edit Devices, select a stored example and open its Text option. The keypad edits the demo label without changing any circuit setting.',pdfPage:55,sourceUrl:product+'#page=55'},
+    {mapNode:'zones-label',label:'Browse and rename fictional zones',description:'Use Commission → Zones to browse the compact panel’s 20 demo zones and practise saving or cancelling a location label.',pdfPage:66,sourceUrl:product+'#page=66'},
     {mapNode:'date-format',label:'Change only the demo date presentation',description:'In Engineer practice pick 1 Setup. Use Left or Right to switch the sample format, then 9 to save or X to cancel. No other settings are simulated.',pdfPage:52,sourceUrl:product+'#page=52'},
     {mapNode:'clock',label:'Set the in-memory demo clock',description:'In Level 2 pick 3 Clock, then 1 Time or 2 Date. Enter a complete example value, press 9 to confirm or X to discard. No device setting or history changes.',pdfPage:31},
     {mapNode:'led-test',label:'Check the visual fascia indicators',description:'In Level 2 pick 2 Test then 1 LEDs. The tick steps through static simulated frames; X finishes and restores scenario indication.',pdfPage:28},
