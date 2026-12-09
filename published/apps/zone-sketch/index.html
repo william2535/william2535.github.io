@@ -1986,6 +1986,8 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dDialog input,#zs3dDialog select{width:100%;min-width:0;font-size:16px;background:#10261d;color:#effaf1;border:1px solid #3b6353;border-radius:8px;padding:0 8px}
 #zs3dDialog .zs3dMeta{color:#b5d3c5;font-size:.82rem;line-height:1.35}
 #zs3dDialog .zs3dBar{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+#zs3dDialog .zs3dZoom{display:grid;grid-template-columns:44px 1fr 44px;max-width:280px}
+#zs3dDialog .zs3dZoom button:disabled{opacity:.48}
 #zs3dDialog .zs3dGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:8px 0}
 #zs3dDialog [hidden]{display:none!important}
 #zs3dScene{display:block;width:100%;max-height:39vh;background:#091a14;border:1px solid #284a3d;border-radius:12px;touch-action:none}
@@ -2001,7 +2003,8 @@ body.cctvWorkspace .busy{z-index:120}
   <svg id="zs3dScene" viewBox="0 0 500 300" role="img" aria-label="Rotatable cutaway of the current floor"></svg>
   <p id="zs3dResult" role="status" hidden></p>
   <div class="zs3dBar"><button type="button" id="zs3dLeft" aria-label="Rotate left">↶ Rotate</button><button type="button" id="zs3dRight" aria-label="Rotate right">Rotate ↷</button><button type="button" id="zs3dDoor" hidden>Check nearest doorway</button></div>
-  <p class="zs3dMeta">Drag to rotate. With a camera selected, tap a floor point to check it. The orange dash shows the estimated near-camera ground gap along the centre line. Walls use an assumed 2.4 m height for display.</p>
+  <div class="zs3dBar zs3dZoom" aria-label="3D zoom"><button type="button" id="zs3dZoomOut" aria-label="Zoom out" disabled>−</button><button type="button" id="zs3dZoomFit" aria-label="Fit whole floor">100% · Fit</button><button type="button" id="zs3dZoomIn" aria-label="Zoom in">+</button></div>
+  <p class="zs3dMeta">Drag to rotate, pinch to zoom and pan, or use + and −. With a camera selected, tap the floor to check a point. The orange dash shows the estimated near-camera ground gap along the centre line. Walls use an assumed 2.4 m height for display.</p>
   <p class="zs3dMeta" id="zs3dNoDevices" hidden>No call points or cameras on this floor. Add one in 2D or try the example.</p>
   <label>Device<select id="zs3dDevice"></select></label>
   <div id="zs3dControls" hidden>
@@ -7124,7 +7127,39 @@ ensureUiState();renderFloors();renderSymbolColors();syncSymbolScale();renderLock
 (() => {
 'use strict';
 const el=id=>document.getElementById('zs3d'+id), d=el('Dialog'), scene=el('Scene'), ns='http://www.w3.org/2000/svg';
-let model, selected, target, angle, markers=[], drag, didDrag=false;
+let model, selected, target, angle, markers=[], drag, pinch, usedGesture=false;
+const pointers=new Map();
+const view={zoom:1,x:0,y:0};
+const viewport={w:500,h:300};
+const restrict=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+function atClient(x,y){
+ const screen=scene.getScreenCTM();
+ if(!screen)return null;
+ const p=scene.createSVGPoint();p.x=x;p.y=y;
+ return p.matrixTransform(screen.inverse());
+}
+function fitZoom(zoom,anchor,fx=.5,fy=.5){
+ view.zoom=restrict(zoom,1,6);
+ const width=viewport.w/view.zoom,height=viewport.h/view.zoom;
+ view.x=restrict(anchor.x-fx*width,0,viewport.w-width);
+ view.y=restrict(anchor.y-fy*height,0,viewport.h-height);
+ scene.setAttribute('viewBox',[view.x,view.y,width,height].join(' '));
+ el('ZoomOut').disabled=view.zoom<=1;
+ el('ZoomIn').disabled=view.zoom>=6;
+ el('ZoomFit').textContent=Math.round(view.zoom*100)+'% · Fit';
+}
+const zoomCenter=()=>({x:view.x+viewport.w/view.zoom/2,y:view.y+viewport.h/view.zoom/2});
+function buttonZoom(multiplier){
+ const dot=markers.find(m=>m.id===selected), w=viewport.w/view.zoom,h=viewport.h/view.zoom;
+ if(dot&&dot.x>=view.x&&dot.x<=view.x+w&&dot.y>=view.y&&dot.y<=view.y+h)
+  fitZoom(view.zoom*multiplier,dot,(dot.x-view.x)/w,(dot.y-view.y)/h);
+ else fitZoom(view.zoom*multiplier,zoomCenter());
+}
+function pinchInfo(){
+ const [a,b]=pointers.values();
+ if(!a||!b)return null;
+ return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,distance:Math.hypot(a.x-b.x,a.y-b.y)};
+}
 const rad=Math.PI/180, fmt=n=>n.toLocaleString('en-GB',{maximumFractionDigits:2}), valid=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max;
 const svg=(tag,attrs={},label,parent=scene)=>{const node=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);if(label!=null)node.textContent=label;parent.append(node);return node;};
 const point=(x,y,z=0)=>({x,y,z});
@@ -7202,7 +7237,8 @@ function result(o){
  if(!valid(height,.01,60)||!valid(targetHeight,0,60))return msg+' · Enter camera and target heights for lens distance.';
  const z=targetHeight-height, yaw=o.rotation*rad;
  msg+=' · '+fmt(Math.hypot(dist,z))+' m from lens · '+(m.basis==='measured'?'Measured camera height.':'Assumed camera height.');
- if(dist<1e-6||!valid(m.tilt,-89,89)||!valid(m.vfov,1,170))return msg+' Enter tilt and vertical view angle to assess framing.';
+ if(Math.hypot(dist,z)<1e-6)return msg+' Target is at the lens.';
+ if(!valid(m.tilt,-89,89)||!valid(m.vfov,1,170))return msg+' Enter tilt and vertical view angle to assess framing.';
  const tilt=m.tilt*rad, f=dx*Math.cos(yaw)+dy*Math.sin(yaw), side=-dx*Math.sin(yaw)+dy*Math.cos(yaw), forward=f*Math.cos(tilt)-z*Math.sin(tilt), up=f*Math.sin(tilt)+z*Math.cos(tilt);
  if(forward<=1e-6)return msg+' Target is outside the forward view.';
  if(Math.abs(side)>forward*Math.tan(o.angle*rad/2))return msg+' Outside the side-to-side view.';
@@ -7219,7 +7255,8 @@ function select(id){
  refresh();
 }
 function open(demo=false){
- model=buildModel(demo);target=null; angle=-.61;
+ model=buildModel(demo);target=null;angle=-.61;drag=null;pinch=null;pointers.clear();usedGesture=false;
+ fitZoom(1,{x:250,y:150});
  el('Floor').textContent=model.name;
  el('Empty').hidden=!model.uncalibrated;
  el('Content').hidden=!!model.uncalibrated;
@@ -7259,19 +7296,57 @@ el('Save').onclick=async()=>{
  el('SaveResult').textContent=await saveNow()?'Saved to this device on the plan.':'Could not save. Export a backup before leaving.';
 };
 for(const [key,offset] of [['Left',-.24],['Right',.24]])el(key).onclick=()=>{angle+=offset;draw();};
-scene.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;drag={x:e.clientX,angle};didDrag=false;scene.setPointerCapture(e.pointerId);};
-scene.onpointermove=e=>{if(drag&&e.isPrimary&&Math.abs(e.clientX-drag.x)>5){didDrag=true;angle=drag.angle+(e.clientX-drag.x)*.009;draw();}};
-scene.onpointercancel=()=>{drag=null;};
-if(new URLSearchParams(location.search).get('preview')==='3d')open(true);
-scene.onpointerup=e=>{
- if(!drag||!e.isPrimary)return;drag=null;if(didDrag||!scene._ground)return;
- const p=scene.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
- const {x,y}=p.matrixTransform(scene.getScreenCTM().inverse());
- const m=markers.find(q=>Math.hypot(q.x-x,q.y-y)<16);
+el('ZoomIn').onclick=()=>buttonZoom(1.35);
+el('ZoomOut').onclick=()=>buttonZoom(1/1.35);
+el('ZoomFit').onclick=()=>fitZoom(1,{x:250,y:150});
+scene.addEventListener('wheel',e=>{
+ if(!e.ctrlKey&&!e.metaKey)return;
+ const anchor=atClient(e.clientX,e.clientY);
+ if(!anchor)return;
+ e.preventDefault();
+ fitZoom(view.zoom*Math.exp(-restrict(e.deltaY,-100,100)*.006),anchor,(anchor.x-view.x)*view.zoom/viewport.w,(anchor.y-view.y)*view.zoom/viewport.h);
+},{passive:false});
+scene.onpointerdown=e=>{
+ if(e.button!==0||pointers.size>=2)return;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ scene.setPointerCapture(e.pointerId);
+ if(pointers.size===1){drag={x:e.clientX,y:e.clientY,angle};usedGesture=false;}
+ else{
+  usedGesture=true;drag=null;
+  const p=pinchInfo(),anchor=atClient(p.x,p.y);
+  if(anchor)pinch={distance:Math.max(1,p.distance),zoom:view.zoom,anchor};
+ }
+};
+scene.onpointermove=e=>{
+ if(!pointers.has(e.pointerId))return;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinch&&pointers.size===2){
+  const p=pinchInfo(), current=atClient(p.x,p.y);
+  if(current)fitZoom(pinch.zoom*p.distance/pinch.distance,pinch.anchor,
+   (current.x-view.x)*view.zoom/viewport.w,(current.y-view.y)*view.zoom/viewport.h);
+ }else if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5){
+  usedGesture=true;angle=drag.angle+(e.clientX-drag.x)*.009;draw();
+ }
+};
+function finishPointer(e,tap){
+ if(!pointers.has(e.pointerId))return;
+ pointers.delete(e.pointerId);
+ const allowTap=tap&&!usedGesture&&pointers.size===0&&drag&&scene._ground;
+ drag=null;pinch=null;
+ if(!allowTap)return;
+ const p=atClient(e.clientX,e.clientY);
+ if(!p)return;
+ const {x,y}=p;
+ const hitRadius=16/view.zoom;
+ const m=markers.find(q=>Math.hypot(q.x-x,q.y-y)<hitRadius);
  if(m){el('SaveResult').textContent='';select(m.id);return;}
  if(model.devices.find(o=>o.id===selected)?.type!=='camera')return;
  const q=scene._ground(x,y);if(valid(q.x,0,model.w)&&valid(q.y,0,model.h)){target=q;refresh();}
-};
+}
+scene.onpointerup=e=>finishPointer(e,true);
+scene.onpointercancel=e=>finishPointer(e,false);
+scene.onlostpointercapture=e=>finishPointer(e,false);
+if(new URLSearchParams(location.search).get('preview')==='3d')open(true);
 })();
 })();
 </script>
