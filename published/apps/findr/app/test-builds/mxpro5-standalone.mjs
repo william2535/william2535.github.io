@@ -119,6 +119,9 @@ const statusSignals = {
 const bound = (value, max) => Math.max(0, Math.min(value, max));
 const numbered = value => String(value).padStart(4,'0');
 
+const demoControls=new Set(['demo-add-spare','demo-remove-spare']);
+const demoScreens=new Set(['home','main','level1','commission1','loopMenu','loopList']);
+const canChangeSpare=s=>demoScreens.has(s.screen)&&!s.onTest.length&&!s.pointTest;
 function initialState(role='al2') {
   return {role,loop:0,pointPage:0,pointIndex:0,zoneLabels:['TRAINING WORKSHOP','TRAINING CORRIDOR','TRAINING LOBBY'],contrast:5,clock:[...clockBase],onTest:[],struck:[],testParent:'main',wireSpare:false,storedSpare:false,screen:'home',row:0,column:0,faultIndex:0,faultReturn:'home',eventIndex:0,fireOnly:false, entry:'', feedback:''};
 }
@@ -141,16 +144,17 @@ function press(previous, key) {
   const state = previous.feedback ? {...previous,feedback:''} : previous;
   const {screen} = state;
   // These controls belong to the fictional training bench, not the actual panel fascia.
-  if(key==='demo-add-spare'||key==='demo-remove-spare'){
-    if(!['home','main','level1','commission1','loopMenu','loopList'].includes(screen))return state;
+  if(demoControls.has(key)){
+    if(!canChangeSpare(state))return state;
     const adding=key==='demo-add-spare';
     const same=state.wireSpare===adding&&state.storedSpare===adding;
-    return {...state,wireSpare:adding,storedSpare:adding,feedback:adding
+    const inventory={...state,wireSpare:adding,storedSpare:adding};
+    return {...inventory,pointIndex:low(state.pointIndex,Math.max(0,storedPoints(inventory).length-1)),feedback:adding
       ?same?'Demo detector 015 is already in the Loop 1 inventory.':'Added demo detector 015 to Loop 1 and its demo inventory.'
       :same?'Demo detector 015 is not in the Loop 1 inventory.':'Removed demo detector 015 from Loop 1 and its demo inventory.'};
   }
   const role=roles.find(r=>key==='practice-role:'+r.id);
-  if(role)return role.id===state.role?state:selectMenu({...state,role:role.id,entry:'',draftDigits:'',zoneDraft:''},root({role:role.id}));
+  if(role)return role.id===state.role?state:selectMenu({...state,role:role.id,entry:'',draftDigits:'',zoneDraft:'',pointEntry:'',pointTest:null},root({role:role.id}));
   if(screen==='displayTest'){
     if(key==='esc')return selectMenu(state,'testMenu',0,1);
     if(key==='demo-display-idle')return selectMenu(state,'home');
@@ -215,9 +219,31 @@ function press(previous, key) {
     if(key==='right'||key==='left')return {...state,circuitDetail:key==='right'};
     return state;
   }
+  if(screen==='loopPointConfirm'){
+    if(key==='esc')return {...state,screen:'loopList'};
+    if(key==='enter'){
+      const p=storedPoints(state)[state.pointIndex];
+      return {...state,screen:'loopList',pointTest:p.addr,feedback:'Fictional detector LED and chamber response simulated. No output or equipment is connected.'};
+    }
+    return state;
+  }
   if(screen==='loopList'||screen==='loopHistory'){
-    if(key==='esc')return selectMenu(state,'loopMenu',screen==='loopList'?0:1,0);
-    if(scrollKeys.includes(key))return {...state,pointIndex:low(state.pointIndex+(key==='up'?-1:1),Math.max(0,storedPoints(state).length-1))};
+    if(key==='esc'){
+      if(screen==='loopList'&&state.pointEntry)return {...state,pointEntry:''};
+      return selectMenu({...state,pointTest:null},'loopMenu',screen==='loopList'?0:1,0);
+    }
+    if(scrollKeys.includes(key))return {...state,pointEntry:'',pointTest:null,pointIndex:low(state.pointIndex+(key==='up'?-1:1),Math.max(0,storedPoints(state).length-1))};
+    if(screen==='loopList'&&/^digit-[0-9]$/.test(key))return {...state,pointEntry:((state.pointEntry||'')+key.slice(-1)).slice(0,4)};
+    if(screen==='loopList'&&key==='enter'&&(state.pointPage===0||state.pointEntry)){
+      if(state.pointTest)return {...state,pointEntry:''};
+      const points=storedPoints(state);
+      const address=state.pointEntry;
+      const index=address?points.findIndex(p=>Number(address)===Number(address.length===4?p.addr.replace('.',''):p.addr.split('.')[0])):state.pointIndex;
+      if(index<0||!points[index])return {...state,pointEntry:'',feedback:'No matching point on this fictional loop.'};
+      const p=points[index];
+      if(state.onTest.length||p===sampleSpare&&!state.wireSpare)return {...state,pointIndex:index,pointEntry:'',feedback:'Selected point. The demo detector check is not available in this state.'};
+      return {...state,screen:'loopPointConfirm',pointIndex:index,pointEntry:'',pointTest:null};
+    }
     if(screen==='loopList'&&(key==='left'||key==='right'))return {...state,pointPage:low(state.pointPage+(key==='right'?1:-1),2)};
     return state;
   }
@@ -303,15 +329,19 @@ function press(previous, key) {
     if(screen==='commission1'&&selected==='ZONES')return {...selectMenu(state,'zonesConfig'),index:0};
     if(screen==='commission1'&&selected==='LOOPS')return selectMenu(state,'loopSelect');
     if(screen==='loopSelect')return selectMenu({...state,loop:state.column},'loopMenu');
-    if(screen==='loopMenu'&&selected==='VIEW/EDIT')return {...state,screen:'loopList',pointPage:0,pointIndex:0};
+    if(screen==='loopMenu'&&selected==='VIEW/EDIT')return {...state,screen:'loopList',pointPage:0,pointIndex:0,pointEntry:'',pointTest:null};
     if(screen==='loopMenu'&&selected==='HISTORY')return {...state,screen:'loopHistory',pointIndex:0};
     if(screen==='loopMenu'&&selected==='METER')return {...state,screen:'loopMeter'};
     if(screen==='loopMenu'&&selected==='AUTO LEARN'&&state.loop!==0)return {...state,feedback:'Auto Learn practice is only available on the fictional Loop 1 spare.'};
     if(screen==='loopMenu'&&selected==='AUTO LEARN')return selectMenu({...state,learnResult:'No difference in this demo comparison.'},state.wireSpare===state.storedSpare?'learnSummary':state.wireSpare?'learnNew':'learnMissing');
-    if(screen==='learnNew'&&['ACCEPT NEW DEVICE','REJECT NEW DEVICE'].includes(selected))
-      return {...state,screen:'learnSummary',storedSpare:selected==='ACCEPT NEW DEVICE',learnResult:selected==='ACCEPT NEW DEVICE'?'Accepted · recorded':'Rejected · not recorded'};
-    if(screen==='learnMissing'&&['KEEP THIS DEVICE','DELETE THIS DEVICE'].includes(selected))
-      return {...state,screen:'learnSummary',storedSpare:selected==='KEEP THIS DEVICE',learnResult:selected==='KEEP THIS DEVICE'?'Kept · still recorded as missing':'Deleted · removed from demo inventory'};
+    if(screen==='learnNew'){
+      const accept=selected.startsWith('ACCEPT');
+      return {...state,screen:'learnSummary',storedSpare:accept,learnResult:accept?'Accepted · recorded':'Rejected · not recorded'};
+    }
+    if(screen==='learnMissing'){
+      const keep=selected.startsWith('KEEP');
+      return {...state,screen:'learnSummary',storedSpare:keep,learnResult:keep?'Kept · still recorded as missing':'Deleted · removed from demo inventory'};
+    }
     if (['main','level1','commission1'].includes(screen) && selected==='VIEW') return selectMenu(state,'view1');
     if (screen==='view2' && selected==='PANEL') return selectMenu(state,'panelInfo');
     if (screen==='view2' && selected==='NETWORK') return {...state,screen:'network',index:0};
@@ -367,7 +397,7 @@ const cursor = (flag,label) => flag ? `[${label}]` : label;
 
 function view(state) {
   const {screen} = state;
-  const output = (title,lines,note,extra={}) => ({title,lines,indicators:indicators.map(i=>i.label==='Test'?{...i,active:state.onTest.length>0}:i),note:state.feedback || note,lcdContrast:state.contrast,...extra});
+  const output = (title,lines,note,extra={}) => ({title,lines,indicators:indicators.map(i=>i.label==='Test'?{...i,active:state.onTest.length>0||Boolean(state.pointTest)}:i),note:state.feedback || note,lcdContrast:state.contrast,...extra});
   if(screen==='displayTest')return output('LCD & KEY TEST',[
     state.displayKey===null?'Press an arrow, ✓ or a digit.':'KEY: '+state.displayKey,
     'Indicator and display check',
@@ -423,11 +453,23 @@ function view(state) {
       ...commissionCircuits.map(([addr,type,value],i)=>cursor(i===state.index,addr+'  Normal  '+type+'  '+value))],
       'Use ↑ / ↓ to browse, → for the selected record. This screen cannot edit internal circuits.');
   }
+  if(screen==='loopPointConfirm')return output('Test This Device',[
+    storedPoints(state)[state.pointIndex].addr+' · '+storedPoints(state)[state.pointIndex].type,
+    '✓ Confirm · ESC Cancel'
+  ],'The test affects this fictional detector only.');
   if(screen==='loopList'){
     const points=storedPoints(state);
-    return output('Loop '+(state.loop+1)+' Devices',points.length?points.map((point,i)=>cursor(i===state.pointIndex,
-      point.addr+' '+(state.pointPage===2?(point.type==='MULTI.SENSOR'?'Disco · demo':'XP95 · demo'):state.pointPage===1?point.zone+' · '+point.text:point.type+' · '+(point===sampleSpare?(state.wireSpare?'Present':'Missing'):'Normal')+' · '+point.value))):['No stored sample points'],
-      '↑ / ↓ selects a point; ← / → moves between condition, location and Additional Info. No point settings can change.');
+    const lines=points.map((point,i)=>{
+      const testing=point.addr===state.pointTest;
+      const condition=testing?'Fire Test':point===sampleSpare?(state.wireSpare?'Present':'Missing'):'Normal';
+      const fields=state.pointPage===2?(point.type==='MULTI.SENSOR'?'Disco · demo':'XP95 · demo')
+        :state.pointPage===1?point.zone+' · '+point.text:point.type+' · '+condition+' · '+(point.value+(testing?5:0));
+      return cursor(i===state.pointIndex,point.addr+' '+fields);
+    });
+    if(!lines.length)lines.push('No stored sample points');
+    if(state.pointEntry)lines.push('Address: '+state.pointEntry);
+    return output('Loop '+(state.loop+1)+' Devices',lines,
+      state.pointTest?'Demo detector in Fire Test. Scrolling up or down, or exiting, ends the test.':'Use ↑ / ↓ or enter an address and press ✓. ← / → changes the displayed fields. No point settings can change.');
   }
   if(screen==='loopHistory'){
     const p=storedPoints(state)[state.pointIndex];
@@ -501,7 +543,7 @@ export const trainer = {
   id:'mxpro5',menuMapId:'advanced-mxpro5', title:'Advanced MxPro 5 · MX-5404', category:'Fire', packId:'advanced-fire',
   scope:'UK MX-5404 fascia, Levels 1–3, and fictional zone tests and loop records. Use Add / Remove demo device to change the Loop 1 spare without opening a menu. No real equipment is connected.',
   fascia:'mxpro5',
-  roles,controlAvailable:(s,key)=>['demo-add-spare','demo-remove-spare'].includes(key)?['home','main','level1','commission1','loopMenu','loopList'].includes(s.screen):key==='demo-display-idle'?s.screen==='displayTest':key==='sample-detector'?(s.screen==='testZones'&&s.onTest.includes(s.testRow)):key==='demo-loop-spare'?s.role==='al3'&&s.screen==='loopMenu'&&s.loop===0:true,
+  roles,controlAvailable:(s,key)=>demoControls.has(key)?canChangeSpare(s):key==='demo-display-idle'?s.screen==='displayTest':key==='sample-detector'?(s.screen==='testZones'&&s.onTest.includes(s.testRow)):key==='demo-loop-spare'?s.role==='al3'&&s.screen==='loopMenu'&&s.loop===0:true,
   image:'advanced-mxpro5.webp',
   source:{
     title:'Advanced Electronics MxPro 5 user manual 680-166, Rev 04',
@@ -527,6 +569,9 @@ export const trainer = {
     {mapNode:'commission-setup',label:'Inspect the commissioning Setup list',description:'Open SETUP on Commission Menu 2. Scroll the documented fields and compare the read-only Network, Panel Zone, service contact and next-service views. Reference rows have no action.',pdfPage:51,sourceUrl:engineerManual+'#page=51'},
     {mapNode:'commission-setup-config',label:'Compare protocol and checksum',description:'Open Setup → Config Data and press → to compare the sample configuration checksum. There is no protocol switch or erase operation.',pdfPage:53,sourceUrl:engineerManual+'#page=53'},
     {mapNode:'commission-panel',label:'Browse the internal circuit register',description:'Open PANEL on Commission Menu 3. Browse the fictional circuit table and inspect a selected record without making any circuit changes.',pdfPage:54,sourceUrl:engineerManual+'#page=54'},
+    {mapNode:'commission-loop-address',label:'Find a fictional point by address',description:'In View/Edit choose a stored address with the number keys and ✓. The confirmation can be cancelled without running a test.',pdfPage:45,sourceUrl:engineerManual+'#page=45'},
+    {mapNode:'commission-loop-test',label:'Check a fictional detector',description:'Open the point’s Test This Device confirmation. Check the fictional Fire Test state and see it clear on scroll or exit.',pdfPage:45,sourceUrl:engineerManual+'#page=45'},
+    {mapNode:'commission-demo-accept-all',label:'Compare all-new and all-missing choices',description:'Practise the four bulk outcomes with the single fictional spare. No real devices or full-site configuration are changed.',pdfPage:47,sourceUrl:engineerManual+'#page=47'},
     {mapNode:'commission-loop-more',label:'Read loop Additional Info',description:'Open View/Edit on a demo loop and press → twice to compare the Additional Info column. Protocol-family labels are examples.',pdfPage:45,sourceUrl:engineerManual+'#page=45'},
 
     {mapNode:'commission-history',label:'Browse per-point history',description:'Engineer practice → Loops → select a demo loop → History. Compare the activation, test, disable/enable and creation fields on a sample point.',pdfPage:47,sourceUrl:engineerManual+'#page=47'},
