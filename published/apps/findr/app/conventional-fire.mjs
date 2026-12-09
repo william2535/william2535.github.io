@@ -1,3 +1,4 @@
+import {virtualSiteFor} from './virtual-sites.mjs';
 import {cfpBenchPolicy,sigmaBenchPolicy,fitConventionalBench,readConventionalBench} from './conventional-bench-inventory.mjs';
 import {
   buildConventionalModel, createConventionalState, pressConventionalKey,
@@ -152,7 +153,7 @@ export function createConventionalFireController({app,db,toast=()=>{},showManual
   function closeSite(){
     if(!siteBench)return;
     cancelRun();pressed=null;lastPhysical=null;
-    ({model,state}=siteBench);siteBench=null;
+    ({model,state,run,sequenceIndex}=siteBench);siteBench=null;
   }
   function focusSite(action,value){
     const items=[...app.querySelectorAll('[data-conventional-action="'+action+'"]')];
@@ -160,9 +161,9 @@ export function createConventionalFireController({app,db,toast=()=>{},showManual
   }
   function openSite(){
     const spec=siteProfile();
-    if(!spec||siteBench||siteBusy||!loaded||(run&&!run.done))return;
-    cancelRun();pressed=null;lastPhysical=null;
-    siteBench={model,state};model=spec.model(model);
+    if(!spec||siteBench||siteBusy||!loaded||!virtualSiteFor(location,'main')&&(run&&!run.done))return;
+    siteBench={model,state,run,sequenceIndex};cancelRun();pressed=null;lastPhysical=null;
+    model=spec.model(model);
     const stored=readSite(spec);siteMemory.set(spec.key,stored);state=replaySite(spec,stored);
     draw();focusSite('site-input');
   }
@@ -191,9 +192,9 @@ export function createConventionalFireController({app,db,toast=()=>{},showManual
     const stored=readSite(spec);siteMemory.set(spec.key,stored);state=replaySite(spec,stored);draw();
   });
   function hallMarkup(){
-    if(profileId!=='c-tec-cfp-standard')return '';
+    if(profileId!=='c-tec-cfp-standard'||!siteBench&&!virtualSiteFor(location,'main'))return '';
     const start='<section class="conventional-card" aria-label="Hall practice site"><div class="eyebrow">VIRTUAL SITES</div>';
-    if(!siteBench)return start+'<h2>Trace a zone fault in the Hall.</h2><p>Practise on a separate conventional site without changing your training bench.</p>'+button('site-open','Open Hall practice site','secondary',(!loaded||run&&!run.done)?'disabled':'')+'</section>';
+    if(!siteBench)return start+'<h2>Trace a zone fault in the Hall.</h2><p>Practise on a separate conventional site without changing your training bench.</p>'+button('site-open','Open Hall practice site','secondary',!loaded?'disabled':'')+'</section>';
     const active=state.inputs[cfpHall.zone].fault;
     const events=hallTransitions(siteMemory.get(cfpHallStorageKey)).slice(-8).reverse().map(item=>'<li>Zone 4 · Main Hall · '+(item==='fault'?'Simulated circuit fault':'Simulated circuit restored')+'</li>').join('');
     return start+'<h2>FINDR Hall</h2><p role="status">Zone 4 · Main Hall · '+(active?'Circuit fault':'Normal')+'</p>'+
@@ -203,9 +204,9 @@ export function createConventionalFireController({app,db,toast=()=>{},showManual
       '<div class="conventional-refs">'+refs([{sourceId:'cfp-user-rev2',pdfPage:8},{sourceId:'cfp-user-rev2',pdfPage:9}])+'</div></section>';
   }
   function annexMarkup(){
-    if(profileId!=='kentec-sigma-cp')return '';
+    if(profileId!=='kentec-sigma-cp'||!siteBench&&!virtualSiteFor(location,'main'))return '';
     const start='<section class="conventional-card" aria-label="Annex practice site"><div class="eyebrow">VIRTUAL SITES</div>';
-    if(!siteBench)return start+'<h2>Tell two faults apart at the Annex.</h2><p>Practise distinguishing a detection zone from a sounder circuit.</p>'+button('site-open','Open Annex practice site','secondary',(!loaded||run&&!run.done)?'disabled':'')+'</section>';
+    if(!siteBench)return start+'<h2>Tell two faults apart at the Annex.</h2><p>Practise distinguishing a detection zone from a sounder circuit.</p>'+button('site-open','Open Annex practice site','secondary',!loaded?'disabled':'')+'</section>';
     const zone=state.inputs[sigmaAnnex.detectionZone].fault;
     const sounder=state.sigmaDiagnostics.active.includes(sigmaAnnex.sounderCircuit);
     const actions=annexSnapshot(siteMemory.get(sigmaAnnexStorageKey)).events;

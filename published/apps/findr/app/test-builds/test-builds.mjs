@@ -1,3 +1,4 @@
+import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../virtual-sites.mjs';
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.46.26-cabinet-practice';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
@@ -2352,9 +2353,9 @@ function euroMiniScreen(screen){
   return screen.display.map((line,i)=>`<p${screen.selectedRow===i?' aria-current="true"':''}>${esc(line)}</p>`).join('');
 }
 
-function renderTrainer(t) {
+function renderTrainer(t,virtualSite) {
   let state = t.initialState(), lampTimeout, fermax123Timeout, sentriDisplayTimer;
-  const savedPractice=t.savedPractice, practiceSite=t.practiceSite;
+  const savedPractice=t.savedPractice, practiceSite=virtualSite?t.practiceSite:null;
   let localPracticeSite=practiceSite?.snapshot();
   const readPracticeSite=()=>{
     try{
@@ -2368,6 +2369,21 @@ function renderTrainer(t) {
   let atomicBase,atomicState=atomicPractice?'loading':'',atomicQueue=Promise.resolve();
   if(savedPractice&&!atomicPractice){
     try{const raw=localStorage.getItem(savedPractice.key);if(raw){state=savedPractice.restore(JSON.parse(raw));lastPracticeSave=raw;}}catch{}
+  }
+  const openSite=s=>{if(!practiceSite)return s;localPracticeSite=readPracticeSite();return practiceSite.open(s,localPracticeSite);};
+  if(!atomicPractice)state=openSite(state);
+  const selectMx5Site=s=>t.id==='mxpro5'?t.press(s,virtualSite?'demo-library':'demo-bench'):s;
+  if(!atomicPractice){
+    state=selectMx5Site(state);
+    if(t.id==='mxpro5')lastPracticeSave=JSON.stringify(savedPractice.snapshot(state));
+  }
+  function saveLocalPractice(payload){
+    if(t.id==='mxpro5'){
+      // Each route edits only its own records, even with both pages open.
+      const current=savedPractice.snapshot(savedPractice.restore(JSON.parse(localStorage.getItem(savedPractice.key)||'null')));
+      payload=virtualSite?{...current,missing:payload.missing,log:payload.log}:{...current,benchInventory:payload.benchInventory};
+    }
+    localStorage.setItem(savedPractice.key,JSON.stringify(payload));
   }
   const insp169 = t.fascia === 'notifier-inspire-e10-history';
   const tak168 = t.fascia === 'kentec-taktis-view-devices';
@@ -2683,6 +2699,7 @@ function renderTrainer(t) {
       atomicBase=latest;
       state=savedPractice.restore(latest);
       lastPracticeSave=JSON.stringify(savedPractice.snapshot(state));atomicState='ready';
+      state=openSite(selectMx5Site(state));
     }catch{atomicState='unavailable';}
     if(atomicNote?.isConnected)paint();
   }
@@ -2699,7 +2716,7 @@ function renderTrainer(t) {
         }).catch(()=>{atomicState='unavailable';if(atomicNote?.isConnected)paint();});
       }
     }else if(savedPractice&&!atomicPractice){
-      try{const json=JSON.stringify(savedPractice.snapshot(state));if(json!==lastPracticeSave){localStorage.setItem(savedPractice.key,json);lastPracticeSave=json;}}catch{}
+      try{const payload=savedPractice.snapshot(state),json=JSON.stringify(payload);if(json!==lastPracticeSave){saveLocalPractice(payload);lastPracticeSave=json;}}catch{}
     }
     const screen = t.view(state);
     const role = content.querySelector('[data-lab-role]');
@@ -3879,6 +3896,8 @@ function renderTrainer(t) {
   if(atomicPractice){atomicReload.addEventListener('click',()=>{atomicQueue.then(loadAtomicPractice);});loadAtomicPractice();}
 }
 function route() {
+  clearStaleVirtualContext('lab');
+  const virtualSite=mountVirtualContext(content,'lab');
   clearPracticeSiteListener?.();
   clearPracticeSiteListener=null;
   const version=++routeVersion, hash=location.hash;
@@ -3887,9 +3906,10 @@ function route() {
   const published=Boolean(t && isPublishedPanel(t.id));
   document.querySelector('[data-trainer-section]').textContent=published?'EMULATORS':'TEST LAB';
   document.title=t?'FINDR · '+t.title:'FINDR · Manual-based test builds';
-  if (t) renderTrainer(t);
+  if (t) renderTrainer(t,virtualSite);
   else if (hash==='#packs') void renderPacks(version);
   else renderBuilds();
 }
+bindVirtualExit(content,'lab');
 window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0);});
 route();

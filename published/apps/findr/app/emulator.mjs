@@ -1,3 +1,4 @@
+import {virtualSiteFor} from './virtual-sites.mjs';
 import {caretakerStorageKey,caretakerSnapshot,setCaretakerStatus,paintCaretakerSnapshot,hkcCaretakerModel} from './hkc-practice-site.mjs';
 import {PUBLISHED_PANELS,isPublishedPanel} from './published-panel-emulators.mjs';
 import {helpBar} from './onsite.mjs';
@@ -628,7 +629,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
 
   function virtualPracticePanel(model){
     const spec=practiceSites.get(model.id);
-    if(!spec)return '';
+    if(!spec||!isPracticeSite(model)&&!virtualSiteFor(location,'main'))return '';
     const bar='<section class="emulator-session-bar" aria-label="Practice site"><div class="emulator-session-copy">';
     if(!isPracticeSite(model))return bar+'<strong>Virtual sites</strong><span>Practise tracing a fault on a separate fictional site.</span></div>'+button('shop-open',esc(spec.open),'secondary','data-emulator-focus="shop-open"')+'</section>';
     const tamper=practiceSnapshots.get(model.id)?.status==='tamper';
@@ -680,8 +681,11 @@ export function createEmulatorController({app, profiles, db, toast}) {
     if (!profile) {app.innerHTML=`<section class="emulator-page" data-emulator-root><h1>Keypad not found.</h1><p>Choose one of the available panel families.</p><a class="primary" href="${href()}">Choose a keypad</a></section>`;return;}
     app.innerHTML='<section class="emulator-page" data-emulator-root><div class="loading">Opening the keypad emulator…</div></section>';
     try {
-      const model = await loadModel(profile);
+      let model = await loadModel(profile);
       if (token !== renderToken || !location.hash.startsWith('#emulator')) return;
+      if(!virtualSiteFor(location,'main')&&isPracticeSite(model)){
+        const bench=practiceBenches.get(model.id);models.set(model.id,bench.model);sessions.set(model.id,bench.state);practiceBenches.delete(model.id);model=bench.model;
+      }
       if (nodeId) {
         if (model.nodes[nodeId] || (!isPracticeSite(model) && model.map._byId.has(nodeId))) {
           if(options.hints) {startHintRoute(nodeId);return;}
@@ -691,6 +695,9 @@ export function createEmulatorController({app, profiles, db, toast}) {
       paint();
     } catch(error) {
       if (token !== renderToken || !location.hash.startsWith('#emulator')) return;
+      if(!virtualSiteFor(location,'main')&&isPracticeSite(model)){
+        const bench=practiceBenches.get(model.id);models.set(model.id,bench.model);sessions.set(model.id,bench.state);practiceBenches.delete(model.id);model=bench.model;
+      }
       app.innerHTML=`<section class="emulator-page" data-emulator-root><h1>The keypad could not load.</h1><p>${esc(error.message)}</p>${button('retry','Try again','primary')}<a class="back" href="${href()}">Choose another keypad</a></section>`;
     }
   }

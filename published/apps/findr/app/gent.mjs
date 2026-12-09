@@ -1,3 +1,4 @@
+import {virtualSiteFor} from './virtual-sites.mjs';
 import {withGentStandaloneReports} from './gent-standalone-reports.mjs';
 import {helpBar} from './onsite.mjs';
 import {vigilonDepot,vigilonDepotStorageKey,makeVigilonDepotSource,depotTransitions,recordDepotInput} from './gent-vigilon-practice-site.mjs';
@@ -123,7 +124,7 @@ export function createGentController({app,db,toast}) {
   function restoreBench(){
     if(!benchSession)return;
     cancelRun();
-    ({model,state}=benchSession);
+    ({model,state,run,routeRun,completedNow}=benchSession);
     benchSession=null;
   }
 
@@ -142,10 +143,10 @@ export function createGentController({app,db,toast}) {
   }
 
   function openDepot(){
-    if(benchSession||depotBusy||guidedActive())return;
+    if(benchSession||depotBusy||!virtualSiteFor(location,'main')&&guidedActive())return;
     depotModel??=buildGentModel(makeVigilonDepotSource(data));
-    cancelRun();
-    benchSession={model,state};model=depotModel;
+    pausePanelTimer();feedback.pause();
+    benchSession={model,state,run,routeRun,completedNow};run=null;routeRun=null;completedNow=false;model=depotModel;
     depotJournal=readDepot();state=replayDepot(depotJournal);
     draw();
     app.querySelector('[data-gent-action="depot-input"]')?.focus({preventScroll:true});
@@ -185,8 +186,9 @@ export function createGentController({app,db,toast}) {
   });
 
   function depotControls(){
+    if(!benchSession&&!virtualSiteFor(location,'main'))return '';
     const action='secondary gent-compact';
-    if(!benchSession)return '<section class="gent-card gent-walk-card" aria-label="Practice site"><div><div class="eyebrow">VIRTUAL SITES</div><h2>Trace a lost device at the Depot.</h2><p>Try a fault and restoration without changing your training bench.</p></div>'+button('depot-open','Open Depot practice site',action,guidedActive()?'disabled':'')+'</section>';
+    if(!benchSession)return '<section class="gent-card gent-walk-card" aria-label="Practice site"><div><div class="eyebrow">VIRTUAL SITES</div><h2>Trace a lost device at the Depot.</h2><p>Try a fault and restoration without changing your training bench.</p></div>'+button('depot-open','Open Depot practice site',action)+'</section>';
     const fault=state.inputs[vigilonDepot.device]==='fault';
     return '<section class="gent-card" aria-label="Depot practice site"><div class="eyebrow">FICTIONAL OFFLINE SITE</div><h2>FINDR Depot</h2><p role="status">Stores sensor · Loop 2 · Device 7 · '+(fault?'Lost Device':'Normal')+'</p>'+
       '<div class="gent-inline">'+button('depot-input',fault?'Restore Stores sensor':'Simulate lost Stores sensor',action,'data-value="'+(fault?'normal':'fault')+'" '+(depotBusy?'disabled':''))+button('depot-close','Back to training centre',action)+'</div>'+
@@ -451,7 +453,7 @@ export function createGentController({app,db,toast}) {
 
   async function render(nextSection,nextDetail) {
     const stamp=++token;visible=true;section=['learn','help','map','sources'].includes(nextSection)?nextSection:'panel';detail=nextDetail?decodeURIComponent(nextDetail):'';
-    if(benchSession&&(section!=='panel'||nextSection==='coach'||nextSection==='guided'))restoreBench();
+    if(benchSession&&!virtualSiteFor(location,'main'))restoreBench();
     if(!model)app.innerHTML='<div class="loading">Opening the GENT fire panel trainer…</div>';
     try{await load();if(stamp!==token||!visible||!location.hash.startsWith('#gent'))return;if(nextSection==='guided'){routeTo(detail,true);return;}if(nextSection==='coach'&&lessonsData.lessons.some(l=>l.id===detail)){startLesson(detail,true);return;}draw();}catch(error){if(stamp===token)app.innerHTML=`<div class="gent-empty"><h2>GENT could not load.</h2><p>${esc(error.message)}</p>${button('retry','Try again')}</div>`;}
   }

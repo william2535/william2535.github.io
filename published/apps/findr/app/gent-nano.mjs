@@ -1,3 +1,4 @@
+import {virtualSiteFor} from './virtual-sites.mjs';
 import {readNanoBench,nextNanoAddress,nanoBenchSource} from './nano-bench-inventory.mjs';
 import {makeNanoWorkshopSource} from './gent-nano-practice-site.mjs';
 import {withNanoPracticePrinter,setNanoPracticePrinter} from './gent-nano-standalone-printer.mjs';
@@ -204,6 +205,7 @@ export function createNanoController({app,db,toast}) {
   }
 
   function sitePicker() {
+    if(!virtualSiteFor(location,'main'))return '';
     const workshop=siteId==='workshop',name=workshop?'Workshop':'Training Centre';
     return `<section class="gent-card" aria-labelledby="nano-practice-site"><h3 id="nano-practice-site">Practice site</h3><p role="status"><strong>${name}</strong> · fictional site</p><p>Each site has its own devices, zones and event history. Guided lessons use the Training Centre.</p><div class="gent-inline">${button('site-centre','Open Training Centre','secondary gent-compact',workshop?'':'disabled')}${button('site-workshop','Open Workshop','secondary gent-compact',workshop?'disabled':'')}</div></section>`;
   }
@@ -326,7 +328,7 @@ export function createNanoController({app,db,toast}) {
   async function render(nextSection,nextDetail) {
     const stamp=++token;visible=true;section=['learn','help','map','sources'].includes(nextSection)?nextSection:'panel';detail=nextDetail?decodeURIComponent(nextDetail):'';
     if(!model)app.innerHTML='<div class="loading">Opening the Nano trainer…</div>';
-    try{await load();if(stamp!==token||!visible||!location.hash.startsWith('#nano'))return;if(nextSection==='guided'){routeTo(detail,true);return;}if(nextSection==='coach'&&content.lessons.some(l=>l.id===detail)){startLesson(detail,true);return;}draw();}catch(error){if(stamp===token)app.innerHTML=`<div class="gent-empty"><h2>Nano could not load.</h2><p>${esc(error.message)}</p>${button('retry','Try again')}</div>`;}
+    try{await load();if(stamp!==token||!visible||!location.hash.startsWith('#nano'))return;const target=virtualSiteFor(location,'main')?'workshop':'centre';if(siteId!==target){settleTimer();cancelRun();rememberSite();selectSite(target);}if(nextSection==='guided'){routeTo(detail,true);return;}if(nextSection==='coach'&&content.lessons.some(l=>l.id===detail)){startLesson(detail,true);return;}draw();}catch(error){if(stamp===token)app.innerHTML=`<div class="gent-empty"><h2>Nano could not load.</h2><p>${esc(error.message)}</p>${button('retry','Try again')}</div>`;}
   }
 
   app.addEventListener('findr:request-hints',event=>{if(!visible||section!=='panel'||!(run||routeRun)||event.detail?.engineId!=='gent-nano')return;event.preventDefault();hints=true;save();draw();app.querySelector('.gent-coach')?.scrollIntoView?.({block:'nearest'});});
