@@ -106,9 +106,20 @@ function movePointer(grid, state, key) {
   return {...state,column:column+delta};
 }
 
+const benchKeys=['demo-add-spare','demo-remove-spare'];
+const canChangeSpare=s=>s.onTest.length===0&&['home','main','level1','commission1','loopMenu','loopList'].includes(s.screen);
 function press(previous, key) {
   const state = previous.feedback ? {...previous,feedback:''} : previous;
   const {screen} = state;
+  if(benchKeys.includes(key)){
+    if(!canChangeSpare(state))return previous;
+    const adding=key==='demo-add-spare';
+    if(state.wireSpare===adding&&state.storedSpare===adding)return previous;
+    const next={...state,wireSpare:adding,storedSpare:adding,addressDraft:'',
+      feedback:adding?'Added demo detector 013 to Loop 1.':'Removed demo detector 013 from Loop 1.'};
+    if(screen==='loopList')next.reportIndex=bound(state.reportIndex,loopRoster(next).length-1);
+    return next;
+  }
   const role=roles.find(r=>key==='practice-role:'+r.id);
   if(role)return role.id===state.role?state:selectMenu({...initialState(role.id),wireSpare:state.wireSpare,storedSpare:state.storedSpare,clock:state.clock},root({role:role.id}));
   if(screen==='displayTest'){
@@ -147,8 +158,16 @@ function press(previous, key) {
   }
   if(screen==='loopList'){
     const list=loopRoster(state);
-    if(scrollKeys.includes(key))return selections(state,list,key==='up'?-1:1);
-    if(key==='left'||key==='right')return {...state,pointPage:bound(state.pointPage+(key==='right'?1:-1),3)};
+    const digit=/^digit-([0-9])$/.exec(key)?.[1];
+    if(digit!==undefined)return {...state,addressDraft:((state.addressDraft||'')+digit).slice(-3)};
+    if(key==='enter'&&state.addressDraft){
+      const address=state.addressDraft.padStart(3,'0');
+      const index=list.findIndex(point=>point.address===address);
+      return index<0?{...state,addressDraft:'',feedback:'Address '+address+' is not in this demo loop.'}:
+        {...state,addressDraft:'',reportIndex:index,feedback:'Showing demo loop address '+address+'.'};
+    }
+    if(scrollKeys.includes(key))return selections({...state,addressDraft:''},list,key==='up'?-1:1);
+    if(key==='left'||key==='right')return {...state,addressDraft:'',pointPage:bound(state.pointPage+(key==='right'?1:-1),3)};
   }
   if(screen==='commissionSetup'){
     if(scrollKeys.includes(key))return selections(state,setupRows,key==='up'?-1:1);
@@ -240,12 +259,16 @@ function press(previous, key) {
     if(screen==='commission1'&&selected==='ZONES')return {...state,screen:'commissionZones',reportIndex:0};
     if(screen==='commission1'&&selected==='TIME/DATE')return {...state,screen:'clock',clockField:0,clockDraft:{...state.clock},replaceClock:true};
     if(screen==='loopMenu'&&selected==='DRIVER')return {...state,screen:'driverReport'};
-    if(screen==='loopMenu'&&selected==='VIEW/EDIT')return {...state,screen:'loopList',reportIndex:0,pointPage:0};
+    if(screen==='loopMenu'&&selected==='VIEW/EDIT')return {...state,screen:'loopList',reportIndex:0,pointPage:0,addressDraft:''};
     if(screen==='loopMenu'&&selected==='AUTO LEARN'&&state.loop===1)return selectMenu({...state,learnResult:'No difference in this demo comparison.'},state.wireSpare===state.storedSpare?'learnSummary':state.wireSpare?'learnNew':'learnMissing');
-    if(screen==='learnNew'&&['ACCEPT NEW DEVICE','REJECT NEW DEVICE'].includes(selected))
-      return {...state,screen:'learnSummary',storedSpare:selected==='ACCEPT NEW DEVICE',learnResult:selected==='ACCEPT NEW DEVICE'?'Accepted · recorded':'Rejected · not recorded'};
-    if(screen==='learnMissing'&&['KEEP THIS DEVICE','DELETE THIS DEVICE'].includes(selected))
-      return {...state,screen:'learnSummary',storedSpare:selected==='KEEP THIS DEVICE',learnResult:selected==='KEEP THIS DEVICE'?'Kept · still recorded as missing':'Deleted · removed from demo inventory'};
+    if(screen==='learnNew'){
+      const accepts=selected.startsWith('ACCEPT');
+      return {...state,screen:'learnSummary',storedSpare:accepts,learnResult:accepts?'Accepted · recorded':'Rejected · not recorded'};
+    }
+    if(screen==='learnMissing'){
+      const keeps=selected.startsWith('KEEP');
+      return {...state,screen:'learnSummary',storedSpare:keeps,learnResult:keeps?'Kept · still recorded as missing':'Deleted · removed from demo inventory'};
+    }
     if(screen==='main'&&selected==='TEST')return selectMenu({...state,testParent:screen},'testMenu');
     if(screen==='testMenu'&&selected==='DISPLAY')return {...selectMenu(state,'displayTest'),displayKey:null};
     if(screen==='testMenu'&&selected==='ZONES')return selectMenu(state,'testSounders');
@@ -310,9 +333,11 @@ function view(state) {
       p=>p.address==='012'?'XP95 (demo)':p.address==='026'?'Disco (demo)':'— (demo)',
     ];
     const rows=list.map(p=>p.address+'.0  '+rawFields[state.pointPage](p));
-    return rowReport('Loop '+state.loop+' Devices',['ADDRESS  STATE  TYPE  VALUE','ADDRESS  ZONE  DEVICE TEXT',
+    const report=rowReport('Loop '+state.loop+' Devices',['ADDRESS  STATE  TYPE  VALUE','ADDRESS  ZONE  DEVICE TEXT',
       'ADDRESS  ACTION  SENSITIVITY  O/P','ADDRESS  ADDITIONAL INFO'][state.pointPage],rows,state.reportIndex,
-      'Sample inventory only. ↑/↓ selects a device. ←/→ changes report columns. No parameter editing or device activation is available.');
+      'Sample inventory only. Scroll or type an address and press ✓. Arrows change readout columns; no settings are edited.');
+    if(state.addressDraft)report.lines.push('ADDRESS: '+state.addressDraft);
+    return {...report,numericEntry:true};
   }
   if(screen==='commissionSetup'){
     const offset=Math.max(0,Math.min(state.reportIndex-1,setupRows.length-4));
@@ -428,10 +453,12 @@ export const trainer = {
     title:'Advanced Electronics MxPro 4 user manual 680-015-10A',
     url:'https://vitalsystemservices.co.uk/wp-content/uploads/2023/06/MxPro4-User-Manual.pdf',
   },
-  roles,controlAvailable:(s,key)=>key==='demo-display-idle'?s.screen==='displayTest':key==='demo-loop-spare'?s.role==='al3'&&s.screen==='loopMenu'&&s.loop===1:
+  roles,controlAvailable:(s,key)=>benchKeys.includes(key)?canChangeSpare(s)&&(key==='demo-add-spare'?!(s.wireSpare&&s.storedSpare):s.wireSpare||s.storedSpare):key==='demo-display-idle'?s.screen==='displayTest':key==='demo-loop-spare'?s.role==='al3'&&s.screen==='loopMenu'&&s.loop===1:
     key==='sample-detector'?s.screen==='testZones'&&s.onTest.includes(s.testRow):true,
   sources:[{title:'Advanced MxPro 4 commissioning manual · 680-014-13',url:'https://resources.prairieskyconsulting.com/dorm-03/doc/subFIRE/680-014-13%20MxPro4%20Installation.pdf'}],
   controls:[
+    {id:'demo-add-spare',label:'Add demo device',demo:true},
+    {id:'demo-remove-spare',label:'Remove demo device',demo:true},
     {id:'demo-display-idle',label:'Simulate one minute idle',demo:true},
     {id:'demo-loop-spare',label:'Fit / remove the fictional spare',demo:true},
     {id:'sample-detector',label:'Trigger selected demo detector',demo:true},
@@ -439,6 +466,7 @@ export const trainer = {
     {id:'left',label:'←'}, {id:'right',label:'→'}, {id:'enter',label:'✓'}, {id:'esc',label:'ESC'},
   ],
   workflows:[
+    {mapNode:'commission-loop-address',label:'Find a fictional loop device by address',description:'Open the loop inventory and key in a known demo address, then confirm to select that record. Adding the spare from FINDR Scenario Controls makes 013 available on Loop 1.',pdfPage:35,sourceUrl:engineerPdf+'#page=35'},
     {mapNode:'commission-setup-program',label:'Read the offline program identifier and checksum',description:'In Commission choose Next Menu → SETUP. Scroll to Program ID and use right for its fictional checksum. No upload or firmware changes are offered.',pdfPage:46,sourceUrl:engineerPdf+'#page=46'},
     {mapNode:'commission-setup-data',label:'Compare the fictional configuration checksum',description:'In Commission choose Next Menu → SETUP, highlight Config Data and use right for the stored example checksum. No protocol selection or erasure.',pdfPage:47,sourceUrl:engineerPdf+'#page=47'},
     {mapNode:'commission-panel',label:'Inspect Commission Panel readout columns',description:'On Commission Menu 2 choose PANEL. Browse synthetic circuit items and switch to description columns. No settings can change.',pdfPage:43,sourceUrl:engineerPdf+'#page=43'},

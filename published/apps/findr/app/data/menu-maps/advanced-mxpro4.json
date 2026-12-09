@@ -2370,6 +2370,96 @@
           "printedPage": "47"
         }
       ]
+    },
+    {
+      "id": "commission-loop-address",
+      "parentId": "commission-loop-view",
+      "label": "Select by address",
+      "kind": "status",
+      "order": 128,
+      "simulationStatus": "implemented",
+      "summary": "Select a listed fictional address using digits and confirm. No device settings are edited.",
+      "access": "Fictional standalone practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 35,
+          "printedPage": "35"
+        }
+      ]
+    },
+    {
+      "id": "commission-demo-accept-all",
+      "parentId": "commission-learn-added",
+      "label": "Accept All New Devices",
+      "kind": "status",
+      "order": 129,
+      "simulationStatus": "implemented",
+      "summary": "Accept the new record in this one-spare practice comparison.",
+      "access": "Fictional standalone practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 37,
+          "printedPage": "37"
+        }
+      ]
+    },
+    {
+      "id": "commission-demo-reject-all",
+      "parentId": "commission-learn-added",
+      "label": "Reject All New Devices",
+      "kind": "status",
+      "order": 130,
+      "simulationStatus": "implemented",
+      "summary": "Leave the fitted spare unrecorded in this one-spare practice comparison.",
+      "access": "Fictional standalone practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 37,
+          "printedPage": "37"
+        }
+      ]
+    },
+    {
+      "id": "commission-demo-keep-all",
+      "parentId": "commission-learn-missing",
+      "label": "Keep All Missing",
+      "kind": "status",
+      "order": 131,
+      "simulationStatus": "implemented",
+      "summary": "Keep the missing fictional record in this one-spare practice comparison.",
+      "access": "Fictional standalone practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 36,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "commission-demo-delete-all",
+      "parentId": "commission-learn-missing",
+      "label": "Delete All Missing",
+      "kind": "status",
+      "order": 132,
+      "simulationStatus": "implemented",
+      "summary": "Remove the missing fictional record in this one-spare practice comparison.",
+      "access": "Fictional standalone practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 36,
+          "printedPage": "36"
+        }
+      ]
     }
   ],
   "coverage": {
