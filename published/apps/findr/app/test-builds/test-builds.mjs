@@ -1,6 +1,6 @@
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.46.26-cabinet-practice';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.46.51';
+import {trainers} from './registry.mjs?findr_release=0.46.52';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.43.131';
 
 const content = document.querySelector('#content');
@@ -2460,7 +2460,7 @@ function renderTrainer(t) {
     return `<a href="${esc(source.href)}" target="_blank" rel="noopener noreferrer">Manual PDF p. ${w.pdfPage}</a>`;
   };
   const keyLabels = {'↑':'Up','↓':'Down','←':'Left','→':'Right','✓':'Select'};
-  const groupDeviceKey=k=>['gent-sentri-one','notifier-pearl'].includes(t.id)&&['demo-add-spare','demo-remove-spare'].includes(k.id);
+  const groupDeviceKey=k=>["gent-sentri-one","notifier-pearl","fike-duonet"].includes(t.id)&&['demo-add-spare','demo-remove-spare'].includes(k.id);
   const buttons = (demo,deviceGroup=false) => t.controls.filter(k=>Boolean(k.demo)===demo&&!k.hiddenShortcut&&groupDeviceKey(k)===deviceGroup).map(k=>
     `<button type="button" data-key="${esc(k.id)}" aria-label="${esc(keyLabels[k.label] || k.label)}">${esc(k.label)}</button>`).join('');
   content.innerHTML = `<div class="nav"><a class="button" href="${isPublishedPanel(t.id)?'../#emulator':'#builds'}">← ${isPublishedPanel(t.id)?'All emulators':'All test builds'}</a><a class="button" href="${packPath(t.packId)}">Open manual pack</a></div>
@@ -2479,7 +2479,7 @@ function renderTrainer(t) {
       ${haes ? `<div class="haes-touch" role="group" aria-label="Larger Apollo navigation buttons">
         ${t.controls.filter(k=>!k.demo).map(k=>`<button type="button" data-haes-key="${esc(k.id)}">${esc(k.label)}</button>`).join('')}
       </div>` : ''}
-      ${['gent-sentri-one','notifier-pearl'].includes(t.id)?`<p class="eyebrow">Demo devices</p><div class="demo" role="group" aria-label="Demo devices">${buttons(true,true)}</div>`:''}
+      ${["gent-sentri-one","notifier-pearl","fike-duonet"].includes(t.id)?`<p class="eyebrow">Demo devices</p><div class="demo" role="group" aria-label="Demo devices">${buttons(true,true)}</div>`:''}
       ${mx || mx4 || id3 || dx || zp || st || duo || cpa || cfp || haes || cast || xfp || pearl || pr65 || axis || twin || id2 || p63 || d20 || p61 || xt2 || m690 || s98 || r8p || vr8 || emin || sl10 || t5 || o40 || ag4 || air || pplus || pnano || exg || cf3 || ca104 || se105 || ho108 || sp109 || gf110 || em111 || fc112 || fl120 || vi129 ? `<p class="eyebrow">FINDR SCENARIO CONTROLS</p><div class="demo">${buttons(true)}</div>` : ''}
       <p class="note" data-screen-note></p><button type="button" data-reset>Reset demo</button>
     </section><div><section class="scope" aria-labelledby="trainer-practice-guide"><h2 class="trainer-practice-guide" id="trainer-practice-guide">What you can try</h2>

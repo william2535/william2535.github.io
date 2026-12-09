@@ -2,7 +2,7 @@
   "profileId": "fike-duonet",
   "title": "Fike Duonet V3",
   "baseline": "Fike Duonet Control Panel User Guide · 26-0810 Issue 5, V3 menus",
-  "scope": "Original Fike Duonet V3 main panel only; fictional Supervisor reports plus manual-reference screen areas, status meanings, and documented read-only branches. Not Quadnet, a repeater, or an earlier menu-version claim. No live operations.",
+  "scope": "Original Fike Duonet V3 main panel only; fictional Supervisor reports and FINDR silent walk-test practice plus manual-reference screen areas, status meanings, and documented read-only branches. Not Quadnet, a repeater, or an earlier menu-version claim. No live operations.",
   "panelModels": [
     "Fike Duonet V3"
   ],
@@ -134,7 +134,7 @@
       "kind": "status",
       "order": 6,
       "simulationStatus": "implemented",
-      "summary": "Read existing test records in the practice fixture; a test is not started.",
+      "summary": "Inspect active FINDR silent-test zones or the separate sample report; this menu does not start tests.",
       "access": "Fictional Supervisor practice",
       "aliases": [],
       "sourceRefs": [
@@ -587,11 +587,11 @@
       "id": "test-modes",
       "parentId": "supervisor",
       "label": "Test Modes",
-      "kind": "reference",
+      "kind": "menu",
       "order": 31,
-      "simulationStatus": "reference-only",
-      "summary": "Documented menu labels only. The trainer does not start these tests.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Open the documented Test Modes menu. Silent Test links to explicitly labelled FINDR practice.",
+      "access": "Fictional Supervisor practice",
       "aliases": [],
       "sourceRefs": [
         {
@@ -605,17 +605,25 @@
       "id": "silent-test",
       "parentId": "test-modes",
       "label": "Silent Test",
-      "kind": "reference",
+      "kind": "menu",
       "order": 32,
-      "simulationStatus": "reference-only",
-      "summary": "Menu recognition only; no equipment operation is represented.",
-      "access": "Manual reference only",
-      "aliases": [],
+      "simulationStatus": "implemented",
+      "summary": "Use the FINDR-only controls to select zones and log a silent activation, then finish. The exact native zone picker and finish keys are not reproduced.",
+      "access": "Fictional Supervisor practice",
+      "aliases": [
+        "walk test",
+        "silent walk test"
+      ],
       "sourceRefs": [
         {
           "sourceId": "manual",
           "pdfPage": 14,
           "printedPage": "14"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 16,
+          "printedPage": "16"
         }
       ]
     },
@@ -1719,7 +1727,7 @@
     }
   ],
   "coverage": {
-    "strategy": "Keep the original V3 report routes and exact Issue 5 menu labels. Simulate only the display/lamp exercise and sample read-only reports; use clearly fictional filter selectors and record formats where the guide does not show them.",
+    "strategy": "Match exact Issue 5 labels and documented behaviour; clearly identify FINDR-only zone test and history selectors.",
     "mappedAreas": [
       "Current reports",
       "Event Logs and filters",
@@ -1730,13 +1738,14 @@
       "Manual-defined general, numbered-zone and system LED meanings",
       "Read-only Day/Night schedule listing and optional printer status",
       "Event-buffer and paper logbook distinctions",
-      "Reversible silent screen and fascia lamp test"
+      "Reversible silent screen and fascia lamp test",
+      "Silent Test zone selection, active state and sample event results"
     ],
     "excludedAreas": [
       "Configuration and live device operations; unverified filter entry forms.",
-      "Access procedures, actual outputs or buzzer/sounder operation, enabling/disabling, zone/system testing procedures, delay overrides, programming, firmware and adjustment of Day/Night settings."
+      "Access procedures, actual outputs or buzzer/sounder operation, enabling/disabling, real test operation or unverified native picker/finish controls, delay overrides, programming, firmware and adjustment of Day/Night settings."
     ],
-    "confidence": "Fike Duonet User Guide 26-0810 Issue 5; V3 menu examples and observable status descriptions only. No hardware verification.",
+    "confidence": "Fike Duonet User Guide 26-0810 Issue 5, V3. Silent test outcomes verified in the manual; picker and finish are FINDR-only. No hardware verification.",
     "hardwareVerified": false
   },
   "gaps": [

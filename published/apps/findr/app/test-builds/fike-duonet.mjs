@@ -79,17 +79,53 @@ const activeFaults={
   'mains-fault':[['Panel 01','Mains supply failed']],
   'battery-fault':[['Panel 01','Standby supply fault']],
 };
-const initialState=()=>({role:'normal',scene:'normal',cursor:0,screen:null,feedback:''});
+// FINDR-only practice controls; not a reconstruction of the physical zone picker.
+const walkZoneNames={7:'Demo office',9:'Demo workshop'};
+const walkScreen=s=>s.screen?.startsWith('silent-');
+const demoPoint=zone=>zone===7?'Loop 1 · Device 9':'Loop 2 · Device 4';
+const hasWalk=s=>s.activeZones.length>0;
+const testStatus=(s,zone)=>s.testedZones.includes(zone)?'Tested':'Not yet tested';
+const addRecord=(s,lines)=>[lines,...s.walkEvents].slice(0,30);
+const demoControls={
+  'demo-add-spare':s=>!s.spare&&!hasWalk(s),
+  'demo-remove-spare':s=>s.spare&&!hasWalk(s),
+  'duo-zone-7':s=>walkScreen(s)&&!hasWalk(s),
+  'duo-zone-9':s=>walkScreen(s)&&!hasWalk(s)&&s.spare,
+  'duo-start-walk':s=>walkScreen(s)&&!hasWalk(s)&&s.chosenZones.length>0,
+  'duo-test-7':s=>walkScreen(s)&&s.activeZones.includes(7)&&!s.testedZones.includes(7),
+  'duo-test-9':s=>walkScreen(s)&&s.activeZones.includes(9)&&!s.testedZones.includes(9),
+  'duo-finish-walk':s=>hasWalk(s),
+};
+const initialState=()=>({role:'normal',scene:'normal',cursor:0,screen:null,feedback:'',spare:false,chosenZones:[],activeZones:[],testedZones:[],walkEvents:[],walkComplete:false});
 const records=state=>state.screen==='net-all'?network.map(row=>row.lines):
   state.screen?.startsWith('result:')?selectResult(...resultParts(state.screen).slice(1)):
   state.screen==='schedule'?days:
-  state.screen?.startsWith('device-type-')?(deviceRecords[Number(state.screen.slice(12))]||[]):Object.hasOwn(demoReports,state.screen)?(state.scene==='report-sample'?demoReports[state.screen]:[]):
+  state.screen?.startsWith('device-type-')?(deviceRecords[Number(state.screen.slice(12))]||[]):state.screen==='tests'&&hasWalk(state)?state.activeZones.map(zone=>['Zone '+zone+' · '+walkZoneNames[zone],'FINDR silent test · '+testStatus(state,zone)]):
+  Object.hasOwn(demoReports,state.screen)?(state.scene==='report-sample'?demoReports[state.screen]:[]):
   Object.hasOwn(sampleEvents,state.screen)?sampleEvents[state.screen]:state.screen==='active'?(activeFaults[state.scene]||[]):state.screen==='fires'?[events[1]]:
-  state.screen==='faults'?[events[0],events[2]]:state.screen==='all'?[...events,...sampleEvents['user-actions'],...sampleEvents['panel-events']]:events;
+  state.screen==='faults'?[events[0],events[2]]:state.screen==='all'?[...state.walkEvents,...events,...sampleEvents['user-actions'],...sampleEvents['panel-events']]:events;
 function press(state,key){
+  if(Object.hasOwn(demoControls,key)){
+    if(!demoControls[key](state))return state;
+    if(key==='demo-add-spare'||key==='demo-remove-spare'){
+      const spare=key==='demo-add-spare';
+      return {...state,spare,chosenZones:state.chosenZones.filter(z=>z!==9),walkComplete:false,
+        feedback:spare?'Demo detector added to Zone 9 · Loop 2 · Device 4.':'Demo detector removed from Zone 9.'};
+    }
+    if(key==='duo-zone-7'||key==='duo-zone-9'){
+      const zone=+key.at(-1);
+      return {...state,chosenZones:state.chosenZones.includes(zone)?state.chosenZones.filter(z=>z!==zone):[...state.chosenZones,zone].sort((a,b)=>a-b),walkComplete:false,feedback:''};
+    }
+    if(key==='duo-start-walk')return {...state,activeZones:[...state.chosenZones],testedZones:[],walkComplete:false,feedback:'',
+      walkEvents:addRecord(state,['FINDR test selected','Silent test · Zones '+state.chosenZones.join(', ')])};
+    if(key==='duo-finish-walk')return {...state,activeZones:[],chosenZones:[],cursor:0,walkComplete:true,feedback:'FINDR silent walk test finished.'};
+    const zone=+key.at(-1);
+    return {...state,testedZones:[...state.testedZones,zone],
+      walkEvents:addRecord(state,['FINDR test activation','Zone '+zone+' · '+demoPoint(zone)])};
+  }
   const role=roles.find(r=>key==='practice-role:'+r.id);
   if(role)return {...state,role:role.id,cursor:0,screen:role.id==='normal'?null:role.id,feedback:''};
-  if(sceneKeys.has(key))return {...initialState(),scene:key};
+  if(sceneKeys.has(key))return {...initialState(),scene:key,spare:state.spare,walkEvents:state.walkEvents};
   if(key==='supervisor-demo')return {...state,scene:state.scene==='event-log'?'normal':state.scene,role:'supervisor',screen:'supervisor',cursor:0,feedback:''};
   const screen=state.screen, menu=menus[screen];
   if(key==='esc'&&(screen||state.scene==='event-log')){
@@ -143,8 +179,11 @@ function scenario(state){
   }
 }
 function view(state){
+
   const base=scenario(state), menu=menus[state.screen];
-  if(!state.screen) return base;
+  if(hasWalk(state))base.indicators=(base.indicators||lamps.map(([label,color])=>({label,color,active:label==='POWER'})))
+    .map(lamp=>lamp.label==='TEST'?{...lamp,active:true}:lamp);
+  if(!state.screen)return {...base,note:state.feedback||base.note};
   const indicators=[...(base.indicators||[]),{label:'CONTROLS ENABLED',active:true,color:'yellow',...(state.role==='user'?{}:{pattern:'flashing'})}];
   const accessLabel={user:'USER',supervisor:'SUPR',engineer:'ENG'}[state.role]||'NORM';
   if(state.screen.startsWith('display-'))return {title:'Test Display',displayTest:true,
@@ -160,8 +199,16 @@ function view(state){
     'day-night':'Day / Night Mode',user:'User menu',engineer:'Engineer menu reference','supervisor-tests':'Test Modes','engineer-tests':'Test Modes',supervisor:'Supervisor menu',logs:'View Logs',filters:'Event Logs',types:'By Event Type','device-types':'By Device Type',
     warnings:'Current Warnings',active:'Current Faults',disabled:'Current Disablements',tests:'Current Tests',all:'All Events',
     'user-actions':'User Action','panel-events':'Panel Event',fires:'Fire Event',faults:'Fault Event'};
-  if(state.screen.startsWith('silent-'))return {title:'Silent Test reference',lines:['Detection-zone walk test','Zone picker and finish not verified'],
-    indicators,accessLabel,note:'Menu recognition only. No test starts and no change to the panel is simulated.'};
+  if(walkScreen(state)){
+    const active=hasWalk(state);
+    const choices=state.spare?[7,9]:[7];
+    return {title:'FINDR · Silent Test practice',indicators,accessLabel,
+      lines:active?state.activeZones.map(zone=>'Zone '+zone+' · '+testStatus(state,zone)):
+        state.walkComplete?['Practice finished · TEST cleared',state.testedZones.length+' zone(s) tested']:
+          choices.map(zone=>'Zone '+zone+' · '+(state.chosenZones.includes(zone)?'Selected':'Not selected')),
+      note:state.feedback||(active?'Trigger a demo detector below. Each activation is logged without an alarm or sound. This exercise skips the physical reset delay.':
+        'Use the labelled FINDR controls below to select zones and start. This is not the exact panel’s zone picker or finish sequence.')};
+  }
   if(menu){
     return {title:titles[state.screen],lines:menu.map((label,i)=>(i+1)+'. '+label),selectedRow:state.cursor,
       current:menu[state.cursor],indicators,accessLabel,note:state.feedback||
@@ -174,13 +221,22 @@ function view(state){
 }
 export const trainer={
   id:'fike-duonet',menuMapId:'fike-duonet',title:'Fike Duonet',category:'Fire',
-  scope:'Fike Duonet V3 main-panel trainer (26-0810 Issue 5). Manual-based front, reversible screen/lamp exercise, and read-only reports using fictional data. Not a Quadnet or repeater.',
+  scope:'Fike Duonet V3 main-panel trainer (26-0810 Issue 5). Manual-based front, reversible screen/lamp exercise, silent walk-test practice, demo devices, and read-only reports using fictional data. Not a Quadnet or repeater.',
   fascia:'fike-duonet',
   image:'fike-duonet.webp',packId:'fike-fire',
   source:{title:'Fike Duonet Control Panel User Guide · 26-0810 Issue 5',url},
+  controlAvailable:(s,key)=>!Object.hasOwn(demoControls,key)||Boolean(demoControls[key](s)),
   controls:[
     {id:'up',label:'↑ Up'}, {id:'down',label:'↓ Down'}, {id:'enter',label:'Enter'}, {id:'esc',label:'Esc'},
     ...Array.from({length:9},(_,i)=>({id:'digit-'+(i+1),label:String(i+1)})),
+    {id:'demo-add-spare',label:'Add demo detector · Zone 9',demo:true},
+    {id:'demo-remove-spare',label:'Remove demo detector · Zone 9',demo:true},
+    {id:'duo-zone-7',label:'Toggle demo Zone 7',demo:true},
+    {id:'duo-zone-9',label:'Toggle demo Zone 9',demo:true},
+    {id:'duo-start-walk',label:'Start FINDR silent test',demo:true},
+    {id:'duo-test-7',label:'Trigger demo detector · Zone 7',demo:true},
+    {id:'duo-test-9',label:'Trigger demo detector · Zone 9',demo:true},
+    {id:'duo-finish-walk',label:'Finish FINDR silent test',demo:true},
     {id:'supervisor-demo',label:'Open Supervisor demo',demo:true},
     {id:'report-sample',label:'Load sample status reports',demo:true},
     {id:'normal',label:'Show normal status',demo:true},
@@ -194,8 +250,8 @@ export const trainer={
     {mapNode:'test-display',label:'Check the simulated screen and lamps',description:'Open User or Supervisor and enter Test Display. Inspect the black-fill sample and lit fascia, then press Esc to restore the same menu without affecting the sample scenario. No sound is played.',pdfPage:13},
     {mapNode:'network-events',label:'Review fictional network history',description:'From Supervisor → View Logs → Event Logs → Network Events, compare All Events with By Event Type, By Panel or By Date. Results are fictional and local to FINDR.',pdfPage:14},
     {mapNode:'view-day-night-settings',label:'Read fictional Day / Night hours',description:'Open Supervisor → Day / Night Mode → View Day / Night settings. Browse days with ↑ / ↓. No times or mode settings can be changed.',pdfPage:17},
-    {mapNode:'view-logs',label:'Browse all four current logs',description:'Load the sample reports and open Supervisor → View Logs. Warnings, Faults, Disablements and Tests each have their own read-only list. The Tests list reports an existing sample only and never starts a test.',pdfPage:15},
-    {label:'Recognise the Silent Test menu',description:'Switch between Supervisor and Engineer and find Test Modes → Silent Test. The zone-selection and finish screens are not yet verified, so this does not start a test.',pdfPage:16},
+    {mapNode:'view-logs',label:'Browse all four current logs',description:'Load the sample reports and open Supervisor → View Logs. Warnings, Faults, Disablements and Tests each have their own read-only list. The Tests list also shows active FINDR silent test zones without starting a test.',pdfPage:15},
+    {mapNode:'silent-test',label:'Run a fictional Silent Test',description:'Open Test Modes → Silent Test and use the FINDR-labelled controls below the panel to select, start, trigger and finish. Add the optional Zone 9 demo detector to practise with two zones. Look for active zones in Current Tests and recorded activations in All Events. The exercise models the documented result, not the exact panel picker, finish sequence or delay.',pdfPage:16},
     {mapNode:'by-device-type',label:'Filter sample history by device type',description:'Under Supervisor → View Logs → Event Logs, choose By Device Type. Select a category and read the fictional sample or the empty result. Escape returns to the selected category.',pdfPage:14},
     {label:'Identify the Duonet front panel',description:'Find the display, general and numbered zone indications, and direction controls on the Duonet fascia.',pdfPage:8},
     {label:'Read a sample zone fire indication',description:'Compare the steady general fire lamp and the flashing numbered red zone lamp.',pdfPage:19},
