@@ -10,6 +10,7 @@ import {workshopStorageKey,workshopSnapshot,setWorkshopStatus,paintWorkshopSnaps
 import {SCANTRONIC_DEMO_PROFILE,scantronicRows,scantronicDemoInventory,changeScantronicDemoInventory,scantronicDemoModel} from './scantronic-demo-devices.mjs';
 import {rehearsalStorageKey,rehearsalSnapshot,setRehearsalStatus,paintRehearsalSnapshot,orisecRehearsalModel} from './orisec-practice-site.mjs';
 import {ORISEC_DEMO_PROFILE,orisecRows,orisecDemoInventory,orisecBlocked,changeOrisecDemoInventory,orisecDemoModel} from './orisec-demo-devices.mjs';
+import {loadingBayStorageKey,loadingBaySnapshot,setLoadingBayStatus,paintLoadingBaySnapshot,menvierLoadingBayModel} from './menvier-practice-site.mjs';
 import {MENVIER_DEMO_PROFILE,menvierRows,menvierInventory,menvierBlocked,menvierChange,menvierDemoModel} from './menvier-demo-devices.mjs';
 import {PYRONIX_DEMO_PROFILE,pyronixRows,pyronixInventory,pyronixChange,pyronixDemoModel} from './pyronix-demo-devices.mjs';
 import {ACCENTA_DEMO_PROFILE,accentaRows,accentaZoneByDevice,accentaInventory,accentaChange,accentaDemoModel} from './accenta-demo-devices.mjs';
@@ -244,7 +245,10 @@ export function createEmulatorController({app, profiles, db, toast}) {
       restore:'Restore Stock room PIR',simulate:'Simulate Stock room open circuit',fault:'Open circuit simulated'}],
     [ORISEC_DEMO_PROFILE,{key:rehearsalStorageKey,snapshot:rehearsalSnapshot,change:setRehearsalStatus,render:paintRehearsalSnapshot,model:orisecRehearsalModel,
       open:'Open Rehearsal Room practice site',title:'Rehearsal Room · fictional Orisec CP-50',point:'Store Motion · Zone 06',menus:'View Zone Status and View Event Log',
-      restore:'Restore Store Motion detector',simulate:'Simulate Store Motion tamper'}]
+      restore:'Restore Store Motion detector',simulate:'Simulate Store Motion tamper'}],
+    [MENVIER_DEMO_PROFILE,{key:loadingBayStorageKey,snapshot:loadingBaySnapshot,change:setLoadingBayStatus,render:paintLoadingBaySnapshot,model:menvierLoadingBayModel,
+      open:'Open Loading Bay practice site',title:'Loading Bay · fictional Menvier M800',point:'Delivery PIR · Zone 0006',menus:'View Zones and View Log',
+      restore:'Restore Delivery PIR',simulate:'Simulate Delivery PIR tamper'}]
   ]);
   const practiceBenches = new Map(), practiceSnapshots = new Map(), practicePending = new Set();
   const isPracticeSite = model => practiceBenches.has(model?.id);
