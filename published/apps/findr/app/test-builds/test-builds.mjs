@@ -1,3 +1,4 @@
+import {mountMx5MenuFinder,mx5FinderButton} from './mx5-menu-finder.mjs?findr_release=0.46.94';
 import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../virtual-sites.mjs?findr_release=0.46.93';
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.46.26-cabinet-practice';
@@ -2516,7 +2517,7 @@ function renderTrainer(t,virtualSite) {
         ${t.controls.filter(k=>!k.demo).map(k=>`<button type="button" data-haes-key="${esc(k.id)}">${esc(k.label)}</button>`).join('')}
       </div>` : ''}
       ${["gent-sentri-one","notifier-pearl","fike-duonet"].includes(t.id)?`<p class="eyebrow">Demo devices</p><div class="demo" role="group" aria-label="Demo devices">${buttons(true,true)}</div>`:''}
-      ${mx || mx4 || id3 || dx || zp || st || duo || cpa || cfp || haes || cast || xfp || pearl || pr65 || axis || twin || id2 || p63 || d20 || p61 || xt2 || m690 || s98 || r8p || vr8 || emin || sl10 || t5 || o40 || ag4 || air || pplus || pnano || exg || cf3 || ca104 || se105 || ho108 || sp109 || gf110 || em111 || fc112 || fl120 || vi129 ? `<p class="eyebrow">FINDR SCENARIO CONTROLS</p><div class="demo">${buttons(true)}</div>` : ''}
+      ${mx || mx4 || id3 || dx || zp || st || duo || cpa || cfp || haes || cast || xfp || pearl || pr65 || axis || twin || id2 || p63 || d20 || p61 || xt2 || m690 || s98 || r8p || vr8 || emin || sl10 || t5 || o40 || ag4 || air || pplus || pnano || exg || cf3 || ca104 || se105 || ho108 || sp109 || gf110 || em111 || fc112 || fl120 || vi129 ? `${mx?'':'<p class="eyebrow">FINDR SCENARIO CONTROLS</p>'}<div class="demo${mx?' mx5-quick-actions':''}">${buttons(true)}${mx&&!virtualSite?mx5FinderButton:''}</div>` : ''}
       <p class="note" data-screen-note></p>
       ${t.benchRoster?`<section data-bench-roster aria-label="Fitted and enrolled demo devices">
         <h2>Demo devices</h2><p>${esc(t.benchHint||'Fit below, then enrol and name on the keypad. Only this fictional bench changes.')}</p>
@@ -2704,7 +2705,9 @@ function renderTrainer(t,virtualSite) {
     if(atomicNote?.isConnected)paint();
   }
 
+  const refreshMx5Search=mx?mountMx5MenuFinder(content,()=>state.role):()=>{};
   const paint = ()=>{
+    refreshMx5Search();
     if(atomicPractice&&atomicState==='ready'){
       const payload=savedPractice.snapshot(state),json=JSON.stringify(payload);
       if(json!==lastPracticeSave){

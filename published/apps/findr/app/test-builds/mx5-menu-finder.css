@@ -1,0 +1,15 @@
+.mx5-quick-actions{align-items:stretch}
+.mx5-quick-actions button{min-height:44px}
+.mx5-quick-actions .mx5-menu-finder-button{background:#ffd82d;color:#171305;border:1px solid #ffd82d;font-weight:750}
+.mx5-menu-finder{box-sizing:border-box;width:min(calc(100% - 1.5rem),36rem);max-height:85dvh;overflow:auto;background:#090909;color:#fff;border:1px solid #ffd82d;border-radius:14px;padding:1rem}
+.mx5-menu-finder::backdrop{background:#000b}
+.mx5-menu-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.mx5-menu-head h2{margin:0}
+.mx5-menu-finder label{display:block}
+.mx5-menu-finder input{box-sizing:border-box;width:100%;font:inherit;color:#fff;background:#161616;border:1px solid #707070;border-radius:8px;padding:.65rem;min-height:44px}
+.mx5-menu-finder ol{list-style:none;padding:0}
+.mx5-menu-finder li{border:1px solid #fff3;border-radius:8px;padding:.65rem;margin-bottom:.5rem}
+.mx5-menu-finder li small{display:block;margin:.2rem 0;color:#ffd82d}
+.mx5-menu-finder li[data-current-mode=false] small{color:#bdc0c5}
+.mx5-menu-finder li p{margin:.3rem 0}
+.mx5-menu-finder a{color:#ffe46a}
