@@ -14,6 +14,7 @@ import {loadingBayStorageKey,loadingBaySnapshot,setLoadingBayStatus,paintLoading
 import {MENVIER_DEMO_PROFILE,menvierRows,menvierInventory,menvierBlocked,menvierChange,menvierDemoModel} from './menvier-demo-devices.mjs';
 import {radioStudioStorageKey,radioStudioSnapshot,setRadioStudioStatus,paintRadioStudioSnapshot,pyronixStudioModel} from './pyronix-practice-site.mjs';
 import {PYRONIX_DEMO_PROFILE,pyronixRows,pyronixInventory,pyronixChange,pyronixDemoModel} from './pyronix-demo-devices.mjs';
+import {accentaDepot,accentaDepotModel,depotStorageKey,depotSnapshot,setDepotStatus,paintDepotSnapshot,testDepotDetector} from './accenta-practice-site.mjs';
 import {ACCENTA_DEMO_PROFILE,accentaRows,accentaZoneByDevice,accentaInventory,accentaChange,accentaDemoModel} from './accenta-demo-devices.mjs';
 import {RISCO_DEMO_PROFILE,riscoRows,riscoInventory,riscoBlocked,riscoChange,riscoDemoModel} from './risco-demo-devices.mjs';
 import {HKC_DEMO_PROFILE,hkcRows,hkcZoneByDevice,hkcInventory,hkcChange,hkcDemoModel} from './hkc-demo-devices.mjs';
@@ -252,7 +253,12 @@ export function createEmulatorController({app, profiles, db, toast}) {
       restore:'Restore Delivery PIR',simulate:'Simulate Delivery PIR tamper'}],
     [PYRONIX_DEMO_PROFILE,{key:radioStudioStorageKey,snapshot:radioStudioSnapshot,change:setRadioStudioStatus,render:paintRadioStudioSnapshot,model:pyronixStudioModel,
       open:'Open Radio Studio practice site',title:'Radio Studio · fictional Pyronix Enforcer V11',point:'Radio Store PIR · Zone 06',menus:'View Inputs and Panel Log',
-      restore:'Restore Radio Store PIR',simulate:'Simulate Radio Store PIR tamper'}]
+      restore:'Restore Radio Store PIR',simulate:'Simulate Radio Store PIR tamper'}],
+    [ACCENTA_DEMO_PROFILE,{key:depotStorageKey,snapshot:depotSnapshot,change:setDepotStatus,render:paintDepotSnapshot,model:accentaDepotModel,
+      open:'Open Depot practice site',title:'Depot · fictional Accenta G4 LCD',point:'Packing PIR · Zone 6',menus:'Walk Test and LCD Event Log',
+      restore:'Repair simulated Packing PIR',simulate:'Reset simulated Packing PIR fault',fault:'Not responding',normal:'Ready to retest',
+      restoredFeedback:'repair simulated. Run a fresh detector test to confirm it.',
+      test:testDepotDetector,testPoints:[[accentaDepot.healthy,'Test Store Contact'],[accentaDepot.repaired,'Test Packing PIR']]}]
   ]);
   const practiceBenches = new Map(), practiceSnapshots = new Map(), practicePending = new Set();
   const isPracticeSite = model => practiceBenches.has(model?.id);
@@ -618,7 +624,9 @@ export function createEmulatorController({app, profiles, db, toast}) {
     const bar='<section class="emulator-session-bar" aria-label="Practice site"><div class="emulator-session-copy">';
     if(!isPracticeSite(model))return bar+'<strong>Virtual sites</strong><span>Practise tracing a fault on a separate fictional site.</span></div>'+button('shop-open',esc(spec.open),'secondary','data-emulator-focus="shop-open"')+'</section>';
     const tamper=practiceSnapshots.get(model.id)?.status==='tamper';
-    return bar+'<strong>'+esc(spec.title)+'</strong><span>'+esc(spec.point)+' · '+(tamper?(spec.fault||'Tamper simulated'):'Secure')+' · '+esc(spec.menus)+'</span></div><div class="emulator-report-actions">'+
+    const walking=sessions.get(model.id)?.walk?.running===true;
+    const tests=spec.testPoints?.map(([zone,label])=>button('shop-test',esc(label),'secondary','data-zone="'+esc(zone)+'" data-emulator-focus="shop-test-'+esc(zone)+'" '+(walking?'':'disabled'))).join('')||'';
+    return bar+'<strong>'+esc(spec.title)+'</strong><span>'+esc(spec.point)+' · '+(tamper?esc(spec.fault||'Tamper simulated'):esc(spec.normal||'Secure'))+' · '+esc(spec.menus)+'</span>'+(tests?'<span>Start Walk Test on the keypad to test the two fictional inputs.</span>':'')+'</div><div class="emulator-report-actions">'+tests+
       button('shop-status',esc(tamper?spec.restore:spec.simulate),'secondary','data-emulator-focus="shop-status" data-status="'+(tamper?'secure':'tamper')+'" '+(practicePending.has(model.id)?'disabled':''))+
       button('shop-close','Back to training bench','secondary','data-emulator-focus="shop-close"')+'</div></section>';
   }
@@ -708,6 +716,10 @@ export function createEmulatorController({app, profiles, db, toast}) {
         models.set(model.id,bench.model);sessions.set(model.id,bench.state);practiceBenches.delete(model.id);
         paint('shop-open');return;
       }
+      if(action==='shop-test' && practice?.test && isPracticeSite(model)){
+        const repaired=practiceSnapshots.get(model.id)?.status==='secure';
+        update(practice.test(model,state,target.dataset.zone,repaired,setEmulatorZone),target.dataset.emulatorFocus);return;
+      }
       if(action==='shop-status' && practice && isPracticeSite(model) && !practicePending.has(model.id)){
         practicePending.add(model.id);clearHints();
         const apply=()=>{
@@ -723,7 +735,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
         if(isPracticeSite(model)){
           const snap=practiceSnapshots.get(model.id);
           const fresh=practice.render(sessions.get(model.id),snap);
-          fresh.feedback=practice.point+': '+(snap.status==='tamper'?(practice.fault||'Tamper simulated')+'.':'restored to secure.');
+          fresh.feedback=practice.point+': '+(snap.status==='tamper'?(practice.fault||'Tamper simulated')+'.':(practice.restoredFeedback||'restored to secure.'));
           sessions.set(model.id,fresh);
           if(visibleProfile===model.id)paint('shop-status');
         }
