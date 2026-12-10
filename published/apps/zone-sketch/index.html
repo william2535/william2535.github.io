@@ -7602,10 +7602,30 @@ const HORDE_SIZE=12,HORDE_MAX_ROUTES=4;
 const horde={routes:[],actors:[],hits:new Map(),mode:'idle',frame:0,start:null,last:null};
 function resetHorde(clear=false){
  cancelAnimationFrame(horde.frame);horde.frame=0;horde.actors=[];horde.hits.clear();
- horde.mode='idle';horde.start=horde.last=null;
+ horde.mode='idle';horde.start=horde.last=null;demoEntryStates.clear();
  if(clear){horde.routes=[];el('HordeDetails').open=false;}
 }
 const hordeDemoLabels=['Front door','Window 1','Window 2','Window 3','Front door','Window 3'];
+const demoEntryDelay=2000,demoEntryStates=new Map();
+function demoOpenings(){
+ if(!model?.entryDemo)return [];
+ return [{...model.doors[0],label:'FRONT DOOR',kind:'door'},...model.demoWindows.map(w=>({...w,kind:'window'}))];
+}
+function demoEntryWait(from,to,now){
+ if(!model.entryDemo)return false;
+ for(const o of demoOpenings()){
+  const xEdge=o.a.x===o.b.x;
+  const axis=xEdge?'x':'y',across=xEdge?'y':'x',edge=o.a[axis];
+  if(from[axis]<edge||to[axis]>=edge)continue;
+  const offset=from[across]+(to[across]-from[across])*(from[axis]-edge)/(from[axis]-to[axis]);
+  if(offset<=Math.min(o.a[across],o.b[across])||offset>=Math.max(o.a[across],o.b[across]))continue;
+  let entry=demoEntryStates.get(o.label);
+  if(!entry){entry={arrival:now,opened:null};demoEntryStates.set(o.label,entry);}
+  if(now-entry.arrival<demoEntryDelay)return true;
+  if(entry.opened===null)entry.opened=now;
+ }
+ return false;
+}
 function hordePaths(){
  const paths=[...horde.routes,...(walk.points.length>=2?[walk.points]:[])].slice(0,HORDE_MAX_ROUTES);
  if(paths.length||!model.demo)return paths;
@@ -7671,7 +7691,9 @@ function hordeTick(now){
    if(dst<1e-6){a.index++;continue;}
    const step=Math.min(.075,advance,dst),from=a.at,p=point(from.x+(b.x-from.x)*step/dst,from.y+(b.y-from.y)*step/dst);
    if(rayWallDistance(from,bearing(from,p)*rad,step+.0005,walls)<step+.00048){a.state='wall';break;}
-   a.heading=bearing(from,p)*rad;a.at=p;advance-=step;
+   a.heading=bearing(from,p)*rad;
+   if(demoEntryWait(from,p,now)){a.state='waiting';break;}
+   a.at=p;advance-=step;
    if(step>=dst-1e-6)a.index++;
    if(model.entryDemo&&(p.x>=9||p.y>=6))continue;
    for(const o of devices){
@@ -7708,6 +7730,49 @@ el('HordeRoute').onclick=()=>{
  person=null;personPlacing=false;walk.editing=true;refresh();
 };
 el('HordeClear').onclick=()=>{if(horde.mode!=='running'&&walk.mode!=='running'){resetHorde(true);refresh();}};
+function drawDemoEntries(project){
+ const now=performance.now(),reduced=uiReducedMotion||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const line=1/view.zoom;
+ for(const o of demoOpenings()){
+  const e=demoEntryStates.get(o.label),opened=e?.opened!=null,waiting=!!e&&!opened;
+  const age=opened?Math.max(0,now-e.opened):0;
+  const g=svg('g',{'data-demo-entry':o.label,'data-entry-kind':o.kind,'data-entry-state':opened?'open':waiting?'waiting':'closed','pointer-events':'none'});
+  const at=(u,z)=>point(o.a.x+(o.b.x-o.a.x)*u,o.a.y+(o.b.y-o.a.y)*u,z);
+  const poly=(tag,ps,attrs)=>svg(tag,{points:ps.map(p=>project(p).join(',')).join(' '),...attrs},null,g);
+  const range=(l,r,b,t)=>[at(l,b),at(r,b),at(r,t),at(l,t)];
+  if(o.kind==='window'){
+   for(const [bottom,top] of [[0,.92],[1.96,2.4]])poly('polygon',range(0,1,bottom,top),{fill:'#c6d3de','fill-opacity':'.64',stroke:'#6d879a','stroke-width':.8*line});
+   poly('polygon',range(0,1,.92,1.96),{fill:'none',stroke:'#304a63','stroke-width':2.2*line,'data-window-frame':''});
+   if(!opened){
+    poly('polygon',range(.06,.94,.98,1.90),{fill:waiting?'#81c5df':'#9ed9f1','fill-opacity':'.77',stroke:'#537e9c','stroke-width':.7*line,'data-window-glass':''});
+    poly('polyline',[at(.19,1.06),at(.81,1.57)],{fill:'none',stroke:'#e9f9ff','stroke-opacity':'.95','stroke-width':1.15*line});
+    poly('polyline',[at(.26,1.27),at(.77,1.67)],{fill:'none',stroke:'#e9f9ff','stroke-opacity':'.76','stroke-width':.8*line});
+   }
+   poly('polyline',[at(.5,.93),at(.5,1.95)],{fill:'none',stroke:'#42627e','stroke-width':1.25*line});
+   poly('polyline',[at(0,.92),at(1,.92)],{fill:'none',stroke:'#dfe9ee','stroke-width':2.15*line});
+  }else{
+   poly('polyline',[at(0,0),at(0,2.08),at(1,2.08),at(1,0)],{fill:'none',stroke:'#5c4235','stroke-width':2.2*line});
+   const swing=opened?(reduced?1:Math.min(1,age/280))*Math.PI*.43:0;
+   const leaf=(u,z)=>point(o.a.x-u*Math.sin(swing),o.a.y+u*Math.cos(swing),z);
+   const panel=(l,r,b,t)=>[leaf(l,b),leaf(r,b),leaf(r,t),leaf(l,t)];
+   poly('polygon',panel(.035,.965,.035,2.025),{fill:waiting?'#a97252':'#a16a48',stroke:'#5b3828','stroke-width':1.4*line,'data-door-leaf':''});
+   for(const [b,t] of [[.22,.94],[1.12,1.85]])poly('polygon',panel(.13,.83,b,t),{fill:'#895237',stroke:'#bd8863','stroke-width':.85*line});
+   const [x,y]=project(leaf(.81,1.02));svg('circle',{cx:x,cy:y,r:1.45*line,fill:'#f3cf81',stroke:'#593f2e','stroke-width':.5*line},null,g);
+  }
+  if(waiting){
+   const [x,y]=project(at(.5,o.kind==='door'?2.22:2.17)),f=restrict((now-e.arrival)/demoEntryDelay,0,1);
+   svg('rect',{x:x-9*line,y:y-2*line,width:18*line,height:4*line,rx:2*line,fill:'#faf7e9',stroke:'#695e4e','stroke-width':.55*line},null,g);
+   svg('rect',{x:x-9*line,y:y-2*line,width:18*line*f,height:4*line,rx:2*line,fill:'#ba6e36'},null,g);
+  }
+  if(opened&&!reduced&&age<560){
+   const f=age/560,[x,y]=project(at(.5,o.kind==='door'?1.13:1.39));
+   for(let i=0;i<7;i++){
+    const a=i*Math.PI*2/7+.18,r=(5+f*26)*line,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r+f*f*5*line;
+    svg('polygon',{points:[[px-2*line,py],[px+2*line,py-2*line],[px+line,py+3*line]].map(p=>p.join(',')).join(' '),fill:o.kind==='window'?'#b8edf9':'#e6b987',stroke:o.kind==='window'?'#5e91b1':'#b47752','stroke-width':.55*line,opacity:1-f},null,g);
+   }
+  }
+ }
+}
 function drawZombie(at,heading,project,group,active,layer=scene){
  const limb=(side,forward,z)=>project(point(at.x+forward*Math.cos(heading)-side*Math.sin(heading),at.y+forward*Math.sin(heading)+side*Math.cos(heading),z));
  const g=svg('g',group,null,layer);
@@ -7960,6 +8025,7 @@ function draw(){
   }
   markers.push({x,y,id:obj.id,grip,pitchGrip});
  }
+ if(model.entryDemo)drawDemoEntries(project);
  for(const [i,a] of horde.actors.entries())if(a.state!=='queued')drawZombie(a.at,a.heading,project,{'data-horde-zombie':i+1,'data-route':a.route+1,'data-zombie-state':a.state},a.state==='walking'&&horde.mode==='running');
  if(person){
   const mode=walk.mode==='confirmed'?'inside':walk.mode==='running'?'walking':personCheck(o)?.status, good=mode==='inside', bad=['blocked','outside','away','range','detail'].includes(mode);
