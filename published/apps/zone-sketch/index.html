@@ -2016,6 +2016,7 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dDialog #zs3dHordeRun{background:#164b35;color:#fff;border-color:#164b35}
 #zs3dDialog #zs3dHordeRun:disabled{opacity:.46}
 #zs3dHordeStatus{margin:4px 0}
+#zs3dDialog #zs3dHordeSound[aria-pressed="true"]{background:#e9f5ed;border-color:#6e9c7b;color:#154830}
 #zs3dDialog #zs3dHordeEntryRow{display:flex;align-items:center;gap:8px;min-height:44px;font-size:.89rem;width:fit-content;max-width:100%;cursor:pointer}
 #zs3dDialog #zs3dHordeEntry{appearance:auto;width:19px;height:19px;min-height:19px;margin:0;padding:0;flex:none;accent-color:#164b35}
 #zs3dDialog #zs3dStairStartRow{display:flex;align-items:center;gap:8px;width:fit-content;max-width:100%}
@@ -2085,7 +2086,7 @@ body.cctvWorkspace .busy{z-index:120}
   </section>
   <svg id="zs3dScene" viewBox="0 0 500 300" role="img" aria-label="Rotatable cutaway of the current floor"></svg>
   <section id="zs3dHorde" aria-label="Zombie stress test" hidden>
-   <div class="zs3dBar"><button type="button" id="zs3dHordeRun">Start the Apocalypse</button><button type="button" id="zs3dHordeRoute" hidden>Keep route &amp; draw another</button><button type="button" id="zs3dHordeClear" hidden>Clear saved routes</button></div>
+   <div class="zs3dBar"><button type="button" id="zs3dHordeRun">Start the Apocalypse</button><button type="button" id="zs3dHordeSound" aria-pressed="false">Zombie sounds off</button><button type="button" id="zs3dHordeRoute" hidden>Keep route &amp; draw another</button><button type="button" id="zs3dHordeClear" hidden>Clear saved routes</button></div>
    <label id="zs3dHordeEntryRow" hidden><input type="checkbox" id="zs3dHordeEntry"><span>Simulate doors, windows and shutters giving way</span></label>
    <label id="zs3dStairStartRow" hidden>Stair start<select id="zs3dStairStart" aria-label="Stair starting point"></select></label>
    <p id="zs3dHordeSensors" class="zs3dMeta" hidden></p>
@@ -7659,9 +7660,9 @@ function walkTone(confirm=false){
   }catch{}
  }
 }
-function readyWalkAudio(){
- if(!walk.sound)return;
- try{const A=window.AudioContext||window.webkitAudioContext;if(A&&!walk.audio)walk.audio=new A();if(walk.audio?.state==='suspended')walk.audio.resume().catch(()=>{});}catch{}
+function readyWalkAudio(force=false){
+ if(!walk.sound&&!force)return;
+ try{const A=window.AudioContext||window.webkitAudioContext;if(A&&!walk.audio)walk.audio=new A();if(walk.audio&&walk.audio.state!=='running'&&walk.audio.state!=='closed')walk.audio.resume().catch(()=>{});}catch{}
 }
 function addWalkPoint(e,centreOpening=false){
  const p=atClient(e.clientX,e.clientY);if(!p||!scene._ground)return;
@@ -7686,9 +7687,68 @@ function detectorFires(o,at,walls){
  return limit>0&&distance<=limit+1e-6&&rayWallDistance(o,yaw*rad,distance,walls)>=distance-1e-6;
 }
 const HORDE_SIZE=12,HORDE_MAX_ROUTES=6;
+const zombieAudio={on:false,noise:null,voices:new Set(),next:0,turn:0};
+function stopZombieSounds(){
+ for(const v of zombieAudio.voices)v();
+ zombieAudio.voices.clear();
+}
+function playZombieSound(shuffle){
+ const ctx=walk.audio;
+ if(!zombieAudio.on||ctx?.state!=='running'||document.hidden||zombieAudio.voices.size)return;
+ const t=ctx.currentTime,duration=shuffle?.22:.77,tail=t+duration;
+ const sources=[],nodes=[];
+ let cancel;
+ try{
+  if(!zombieAudio.noise){
+   const backing=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.92),ctx.sampleRate),pcm=backing.getChannelData(0);
+   let smooth=0;
+   for(let i=0;i<pcm.length;i++){smooth=smooth*.78+(Math.random()*2-1)*.22;pcm[i]=smooth;}
+   zombieAudio.noise=backing;
+  }
+  const master=ctx.createGain();nodes.push(master);master.connect(ctx.destination);
+  master.gain.setValueAtTime(.0001,t);
+  master.gain.exponentialRampToValueAtTime(shuffle?.071:.106,t+(shuffle?.022:.075));
+  master.gain.exponentialRampToValueAtTime(shuffle?.042:.064,t+duration*.54);
+  master.gain.exponentialRampToValueAtTime(.0001,tail);
+  const breath=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),mix=ctx.createGain();
+  sources.push(breath);nodes.push(breath,filter,mix);breath.buffer=zombieAudio.noise;
+  filter.type='lowpass';filter.Q.value=.75;
+  filter.frequency.setValueAtTime(shuffle?270:730,t);filter.frequency.exponentialRampToValueAtTime(shuffle?95:320,tail);
+  mix.gain.value=shuffle?.92:.58;breath.connect(filter);filter.connect(mix);mix.connect(master);
+  if(!shuffle){
+   const base=[62,76,56,68][zombieAudio.turn%4];
+   for(const [ratio,level,waveform] of [[1,.34,'triangle'],[1.31,.17,'sine']]){
+    const o=ctx.createOscillator(),g=ctx.createGain();sources.push(o);nodes.push(o,g);
+    o.type=waveform;o.frequency.setValueAtTime(base*ratio,t);
+    o.frequency.linearRampToValueAtTime(base*ratio*1.23,t+.20);o.frequency.exponentialRampToValueAtTime(base*ratio*.72,tail);
+    g.gain.value=level;o.connect(g);g.connect(master);
+   }
+  }
+  cancel=()=>{for(const source of sources){try{source.stop();}catch{}}for(const node of nodes){try{node.disconnect();}catch{}}zombieAudio.voices.delete(cancel);};
+  zombieAudio.voices.add(cancel);
+  breath.onended=cancel;
+  for(const source of sources){source.start(t);source.stop(tail);}
+ }catch{if(cancel)cancel();else for(const node of nodes){try{node.disconnect();}catch{}}}
+}
+function stepZombieAudio(now,alerting){
+ if(!zombieAudio.on||document.hidden||!horde.actors.some(a=>a.state==='walking'||a.state==='waiting'||a.state==='emerging'))return;
+ if(alerting&&walk.sound){stopZombieSounds();zombieAudio.next=Math.max(zombieAudio.next,now+380);return;}
+ if(now<zombieAudio.next)return;
+ const shuffle=zombieAudio.turn%3===2;
+ playZombieSound(shuffle);zombieAudio.turn++;
+ zombieAudio.next=now+(shuffle?1800:2700)+Math.random()*900;
+}
+el('HordeSound').onclick=()=>{
+ zombieAudio.on=!zombieAudio.on;
+ if(zombieAudio.on){readyWalkAudio(true);zombieAudio.next=0;}
+ else stopZombieSounds();
+ paintHorde();
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopZombieSounds();});
 const horde={routes:[],actors:[],hits:new Map(),report:null,focusResult:null,simulateEntries:false,stair:null,mode:'idle',frame:0,start:null,last:null};
 function resetHorde(clear=false){
  cancelAnimationFrame(horde.frame);horde.frame=0;horde.actors=[];horde.hits.clear();
+ stopZombieSounds();zombieAudio.next=0;zombieAudio.turn=0;
  horde.mode='idle';horde.report=null;horde.focusResult=null;horde.start=horde.last=null;demoEntryStates.clear();
  if(clear){horde.routes=[];horde.simulateEntries=false;horde.stair=null;el('HordeEntry').checked=false;el('StairStart').value='';el('HordeDetails').open=false;}
 }
@@ -7857,6 +7917,9 @@ function paintHorde(){
  el('StairStart').value=horde.stair?.key||'';
  run.disabled=!busy&&(!paths.length||model.approx||walk.mode==='running'||blockedPlan);
  run.textContent=busy?'Stop apocalypse':'Start the Apocalypse';
+ const fx=el('HordeSound'),fxLabel=zombieAudio.on?'Zombie sounds on':'Zombie sounds off';
+ if(fx.textContent!==fxLabel)fx.textContent=fxLabel;
+ fx.setAttribute('aria-pressed',String(zombieAudio.on));
  el('HordeRoute').hidden=authoredHordePath(walk.points).length<2||horde.routes.length>=HORDE_MAX_ROUTES-1;
  el('HordeRoute').disabled=busy||walk.mode==='running';
  el('HordeClear').hidden=!horde.routes.length;
@@ -7930,17 +7993,18 @@ function hordeTick(now){
   }
  }
  if(horde.soundHit)walkTone();
- if(horde.actors.every(a=>a.state==='wall'||a.state==='finished')){horde.mode='ended';horde.report=hordeOutcome(horde.actors);}
+ stepZombieAudio(now,horde.soundHit);
+ if(horde.actors.every(a=>a.state==='wall'||a.state==='finished')){horde.mode='ended';stopZombieSounds();horde.report=hordeOutcome(horde.actors);}
  paintHorde();if(renderHordeFrame)renderHordeFrame();else draw();
  if(horde.mode==='running')horde.frame=requestAnimationFrame(hordeTick);
  else refresh();
 }
 el('HordeRun').onclick=()=>{
- if(horde.mode==='running'){cancelAnimationFrame(horde.frame);horde.frame=0;horde.mode='stopped';refresh();return;}
+ if(horde.mode==='running'){cancelAnimationFrame(horde.frame);horde.frame=0;horde.mode='stopped';stopZombieSounds();refresh();return;}
  if(!model||model.approx||model.discipline!=='security'||walk.mode==='running'||model.buildingHidden||model.wallLimit)return;
  const paths=hordePaths();if(!paths.length)return;
  const sample=!!model.entryDemo&&!horde.routes.length&&walk.points.length<2;
- readyWalkAudio();resetWalk();resetHorde();
+ readyWalkAudio(zombieAudio.on);resetWalk();resetHorde();
  const structural=model.allWalls||model.walls;
  horde.reportOpenings=model.entryDemo?demoOpenings():(model.siteOpenings||[]);
  horde.motionWalls=model.demo?structural:structural.concat((model.siteShutters||[]).filter(o=>!horde.simulateEntries||!o.key).map(o=>[o.a,o.b]),horde.simulateEntries?[]:(model.siteWindows||[]).map(o=>[o.a,o.b]));
@@ -8452,7 +8516,8 @@ function update(){
 }
 el('Open').onclick=()=>{returnFocus=document.getElementById('surveyMoreBtn');closeToolMenus();open();};
 el('Wide').onclick=()=>{returnFocus=el('Wide');closeToolMenus();open();};
-el('Close').onclick=()=>d.close();
+el('Close').onclick=()=>{stopZombieSounds();d.close();};
+d.addEventListener('cancel',stopZombieSounds);
 d.addEventListener('close',()=>{resetWalk(true);resetHorde(true);if(surveyMode&&returnFocus){const fallback=returnFocus===el('Wide')?document.getElementById('surveyMoreBtn'):el('Wide');(returnFocus.getClientRects().length?returnFocus:fallback)?.focus({preventScroll:true});}returnFocus=null;});
 el('Demo').onclick=()=>open(true);el('Back').onclick=()=>open(false);
 el('PickCameras').onclick=()=>{const panel=el('CameraPicker');panel.hidden=!panel.hidden;el('PickCameras').setAttribute('aria-expanded',String(!panel.hidden));};
