@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "profileId": "ampac-firefinder-plus-en54",
+  "title": "Ampac FireFinder PLUS EN54",
+  "baseline": "MAN2995-11 · §8.4 (printed p.42)",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Ampac FireFinder PLUS EN54"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Ampac FireFinder PLUS EN54 operating documentation",
+      "publisher": "Ampac",
+      "edition": "MAN2995-11 · §8.4 (printed p.42)",
+      "url": "https://ampac.net/wp-content/uploads/2017/05/MAN2995-11-FireFinder-Plus-Inst-Comm-EN-1.pdf",
+      "totalPdfPages": 100
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Previous / Next",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Numeric selection",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Back",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "event-log",
+      "parentId": null,
+      "label": "Event Log Menu",
+      "kind": "menu",
+      "order": 1,
+      "summary": "The trainer starts at the documented log category screen.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 48
+        }
+      ]
+    },
+    {
+      "id": "alarm",
+      "parentId": "event-log",
+      "label": "Alarm",
+      "kind": "status",
+      "order": 2,
+      "summary": "Browse stored fictional entries. Nothing is sent or changed.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 48
+        }
+      ],
+      "code": "0",
+      "codeType": "local"
+    },
+    {
+      "id": "fault",
+      "parentId": "event-log",
+      "label": "Fault",
+      "kind": "status",
+      "order": 3,
+      "summary": "Browse stored fictional entries. Nothing is sent or changed.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 48
+        }
+      ],
+      "code": "1",
+      "codeType": "local"
+    },
+    {
+      "id": "disable",
+      "parentId": "event-log",
+      "label": "Disable history",
+      "kind": "status",
+      "order": 4,
+      "summary": "Browse stored fictional entries. Nothing is sent or changed.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 48
+        }
+      ],
+      "code": "2",
+      "codeType": "local"
+    },
+    {
+      "id": "system",
+      "parentId": "event-log",
+      "label": "System",
+      "kind": "status",
+      "order": 5,
+      "summary": "Browse stored fictional entries. Nothing is sent or changed.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 48
+        }
+      ],
+      "code": "3",
+      "codeType": "local"
+    },
+    {
+      "id": "io",
+      "parentId": "event-log",
+      "label": "I/O",
+      "kind": "status",
+      "order": 6,
+      "summary": "Browse stored fictional entries. Nothing is sent or changed.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 48
+        }
+      ],
+      "code": "4",
+      "codeType": "local"
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Event Log Menu",
+      "Alarm",
+      "Fault",
+      "Disable history",
+      "System",
+      "I/O"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

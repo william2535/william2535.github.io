@@ -3,7 +3,7 @@ import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../v
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.46.26-cabinet-practice';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.46.97';
+import {trainers} from './registry.mjs?findr_release=0.46.98';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.43.131';
 
 const content = document.querySelector('#content');
@@ -1930,7 +1930,7 @@ function ampac115Fascia(t){
     </div>
     <div class="ampac115-controls"><div class="ampac115-step">${k('previous','◀ Previous','Previous entry')}${k('next','Next ▶','Next entry')}</div>
     <div class="ampac115-pad">${[1,2,3,4,5,6,7,8,9,null,0,null].map((n,i)=>{
-      const id='digit-'+n, name={'digit-0':'0 · Alarm history','digit-1':'1 · Fault history','digit-3':'3 · System history'}[id];
+      const id='digit-'+n, name={'digit-0':'0 · Alarm history','digit-1':'1 · Fault history','digit-3':'3 · System history','digit-2':'2 · Disable history','digit-4':'4 · I/O history'}[id];
       return name?k(id,n,name):n===null?'<span aria-hidden="true"></span>':`<span aria-hidden="true">${n}</span>`;
     }).join('')}</div>${k('back','Menu','Back to sample log menu')}</div>
     <small>FINDR · Read-only practice</small><div class="ampac115-photo">${modelPhoto(t)}</div>
@@ -3683,7 +3683,7 @@ function renderTrainer(t,virtualSite) {
   });
   if(ap115)content.querySelector('.ampac115-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
-    const key={ArrowLeft:'previous',ArrowRight:'next',Escape:'back','0':'digit-0','1':'digit-1','3':'digit-3'}[event.key];
+    const key={ArrowLeft:'previous',ArrowRight:'next',Escape:'back','0':'digit-0','1':'digit-1','3':'digit-3','2':'digit-2','4':'digit-4'}[event.key];
     if(key){event.preventDefault();state=t.press(state,key);paint();}
   });
   if(zt114)lcd.addEventListener('keydown',event=>{

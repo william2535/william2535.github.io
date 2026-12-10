@@ -52,7 +52,7 @@ function view(s){
   return {title,lines,selectedRow:s.pick,current:lines[s.pick],note};
 }
 export const trainer={
-  id:'ems-smartcell-control-panel',title:'EMS SmartCell wireless control panel',category:'Fire',packId:'ems-fire',
+  id:'ems-smartcell-control-panel',menuMapId:'ems-smartcell-control-panel',title:'EMS SmartCell wireless control panel',category:'Fire',packId:'ems-fire',
   image:'ems-smartcell-control-panel.webp',fascia:'ems-smartcell-lcd',
   source:{title:'EMS SmartCell Control Panel User Guide · TSD113-0001-99 Issue 5',url:guide},
   scope:'SmartCell front, distinct from EMS FireCell and FirePoint. Level 1 can browse fictional current faults. Level 2 can view filtered sample history, with other menu actions inactive.',

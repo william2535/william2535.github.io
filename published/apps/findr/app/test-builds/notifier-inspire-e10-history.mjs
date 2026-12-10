@@ -60,13 +60,13 @@ function view(s){
   note:'Practice Level 2 opens sample history and system information without signing into anything. All events and addresses are fictional; no equipment is connected.'};
 }
 export const trainer={
- id:'notifier-inspire-e10-history',title:'Notifier INSPIRE E10',category:'Fire',packId:'notifier-fire',
+ id:'notifier-inspire-e10-history',menuMapId:'notifier-inspire-e10-history',title:'Notifier INSPIRE E10',category:'Fire',packId:'notifier-fire',
  fascia:'notifier-inspire-e10-history',image:'notifier-inspire-e10-e15.webp',illustration:'notifier-inspire-e10-training.svg',
  source:{title:'Honeywell Notifier INSPIRE E10/E15 operating instructions',url:guide},
  scope:'Investigate sample events, read panel information, and find a device by loop and address in practice Level 2.',
  controls:[{id:'menu',label:'Menu'},{id:'event-history',label:'Event History'},{id:'filter-fault',label:'Faults'},{id:'event-706',label:'Expand or collapse a sample event'},{id:'search',label:'Search'},{id:'system-information',label:'System Information'},{id:'loop-module',label:'Expand Loop Module'},{id:'loop-2',label:'Loop 2'},{id:'device-009',label:'Open sample stair smoke'},{id:'back',label:'Back'}],
  workflows:[{label:'Filter and open a sample event',description:'Open Menu → Event History in sample Level 2. Tap Faults and use the arrow on a row to expand its details. Search can narrow the list further.',pdfPage:28,sourceUrl:guide+'#page=28'},
- {label:'Find the sample panel identification',description:'In Level 2, open Menu → System Information. Read the sample name and software version under About Panel.',pdfPage:32,sourceUrl:guide+'#page=32'},
- {label:'Identify the stair smoke detector’s zone',description:'In System Information, expand the Loop Module and choose Loop 2. Open the sample stair smoke detector at address 009 to check its detection zone.',pdfPage:33,sourceUrl:guide+'#page=33'}],
+ {label:'Find the sample panel identification',description:'In Level 2, open Menu → System Information. Read the sample name and software version under About Panel.',pdfPage:33,sourceUrl:guide+'#page=33'},
+ {label:'Identify the stair smoke detector’s zone',description:'In System Information, expand the Loop Module and choose Loop 2. Open the sample stair smoke detector at address 009 to check its detection zone.',pdfPage:34,sourceUrl:guide+'#page=34'}],
  initialState,press,view,
 };

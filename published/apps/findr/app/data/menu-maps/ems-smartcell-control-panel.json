@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "profileId": "ems-smartcell-control-panel",
+  "title": "EMS SmartCell wireless control panel",
+  "baseline": "TSD113-0001-99 · Issue 5",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "EMS SmartCell wireless control panel"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "EMS SmartCell wireless control panel operating documentation",
+      "publisher": "EMS",
+      "edition": "TSD113-0001-99 · Issue 5",
+      "url": "https://pim.firesecurityproducts.com/sites/default/files/product_downloads/2024/user_manual/tsd113-0001-99_smartcell_control_panel_user_guide_issue_5.pdf",
+      "totalPdfPages": 28
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "1 / 3",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Select",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "4",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "system-status",
+      "parentId": null,
+      "label": "View System Status",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the status branch in the local practice role.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18
+        }
+      ]
+    },
+    {
+      "id": "event-history",
+      "parentId": "system-status",
+      "label": "Event History",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Choose a category and read sample history newest first.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17
+        }
+      ]
+    },
+    {
+      "id": "filter-fire",
+      "parentId": "event-history",
+      "label": "Fire only",
+      "kind": "selection",
+      "order": 3,
+      "summary": "Read the selected category of sample history.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19
+        }
+      ]
+    },
+    {
+      "id": "filter-info",
+      "parentId": "event-history",
+      "label": "Info only",
+      "kind": "selection",
+      "order": 4,
+      "summary": "Read the selected category of sample history.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19
+        }
+      ]
+    },
+    {
+      "id": "filter-fault",
+      "parentId": "event-history",
+      "label": "Fault only",
+      "kind": "selection",
+      "order": 5,
+      "summary": "Read the selected category of sample history.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19
+        }
+      ]
+    },
+    {
+      "id": "filter-all",
+      "parentId": "event-history",
+      "label": "All events",
+      "kind": "selection",
+      "order": 6,
+      "summary": "Read the selected category of sample history.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "View System Status",
+      "Event History",
+      "Fire only",
+      "Info only",
+      "Fault only",
+      "All events"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

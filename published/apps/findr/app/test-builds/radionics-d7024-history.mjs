@@ -1,5 +1,5 @@
 const instructions='https://cdn.thefirepanel.com/docs/radionics/Radionics%20-%20D7024%20Fire%20Control%20Panel%20Operating%20Instructions.pdf';
-const operation='https://cdn.thefirepanel.com/docs/radionics/Radionics%20-%20D7024%20Reference%20Guide%20Fire%20Control.pdf#page=17';
+const operation='https://cdn.thefirepanel.com/docs/radionics/Radionics%20-%20D7024%20Reference%20Guide%20Fire%20Control.pdf#page=21';
 const records=Object.freeze([
  Object.freeze(['PWR RSTR','15:52  120326']),
  Object.freeze(['LOCAL TRBL','15:47  120326']),
@@ -24,11 +24,11 @@ function view(s){
  return {...s,title,lines:[title,line],note:'Sample records only. Clear goes back to the practice home screen; it does not erase any events. No credential, physical panel or network is used.'};
 }
 export const trainer={
- id:'radionics-d7024-history',title:'Radionics D7024',category:'Fire',packId:'radionics-fire',
+ id:'radionics-d7024-history',menuMapId:'radionics-d7024-history',title:'Radionics D7024',category:'Fire',packId:'radionics-fire',
  fascia:'radionics-d7024-history',image:'radionics-d7024.webp',illustration:'radionics-d7024-training.svg',
  source:{title:'Radionics D7024 Operating Instructions · Built-in Keypad',url:instructions},
  scope:'Review fictional events with the History key and the two numeric scroll keys on the built-in display.',
  controls:[{id:'history',label:'History'},{id:'seven',label:'7 · Back'},{id:'nine',label:'9 · Forward'},{id:'clear',label:'* / Clear (exit view)'}],
- workflows:[{label:'Read and step through a sample event',description:'Press History to see the newest sample. The second line alternates between the timestamp and key reminder. Use 7 and 9 to move between samples and Clear to leave the view.',pdfPage:17,sourceUrl:operation}],
+ workflows:[{label:'Read and step through a sample event',description:'Press History to see the newest sample. The second line alternates between the timestamp and key reminder. Use 7 and 9 to move between samples and Clear to leave the view.',pdfPage:21,sourceUrl:operation}],
  initialState,press,view,
 };

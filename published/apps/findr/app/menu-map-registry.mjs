@@ -47,6 +47,11 @@ const TEST_LAB_MAPS = Object.freeze([
  {id:'notifier-id2000',title:'NOTIFIER ID2000',build:'notifier-id2000'},
  {id:'c-tec-cfp-alarmsense',title:'C-TEC CFP AlarmSense · CFP704-2',build:'c-tec-cfp-alarmsense'},
  {id:'eaton-xdetect-event-log',title:'Eaton xDetect modular',build:'eaton-xdetect-event-log'},
+ {id:'notifier-inspire-e10-history',title:'NOTIFIER INSPIRE E10',build:'notifier-inspire-e10-history'},
+ {id:'ems-smartcell-control-panel',title:'EMS SmartCell wireless control panel',build:'ems-smartcell-control-panel'},
+ {id:'ampac-firefinder-plus-en54',title:'Ampac FireFinder PLUS EN54',build:'ampac-firefinder-plus-en54'},
+ {id:'radionics-d7024-history',title:'Radionics D7024',build:'radionics-d7024-history'},
+ {id:'kentec-sigma-cpa',title:'Kentec Sigma CP-A AlarmSense',build:'kentec-sigma-cpa'},
  {id:'acre-vanderbilt-spc-comfort-keypad',title:'Vanderbilt SPC Comfort · SPCK620 / SPCK623',build:'acre-vanderbilt-spc-comfort-keypad',category:'security'}
 ].map(({id,title,build,category='fire'})=>Object.freeze({id,title,kind:isPublishedPanel(build)?'published-panel':'test-lab',category,mapKind:'menu',route:'./test-builds/index.html#build/'+build})));
 export const MENU_MAP_PUBLISHED=Object.freeze(TEST_LAB_MAPS.filter(map=>map.kind==='published-panel'));

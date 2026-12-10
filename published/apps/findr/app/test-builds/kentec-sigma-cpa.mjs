@@ -45,7 +45,7 @@ const scenarios = {
 };
 
 export const trainer = {
-  id: 'kentec-sigma-cpa',
+  id: 'kentec-sigma-cpa',menuMapId:'kentec-sigma-cpa',
   fascia: 'kentec-sigma-cpa',
   title: 'Kentec Sigma CP-A AlarmSense',
   category: 'Fire',

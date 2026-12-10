@@ -1,0 +1,251 @@
+{
+  "schemaVersion": 1,
+  "profileId": "notifier-inspire-e10-history",
+  "title": "NOTIFIER INSPIRE E10",
+  "baseline": "INSPIRE E10/E15 Operating Instructions",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "NOTIFIER INSPIRE E10"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "NOTIFIER INSPIRE E10 operating documentation",
+      "publisher": "Honeywell NOTIFIER",
+      "edition": "INSPIRE E10/E15 Operating Instructions",
+      "url": "https://www.osec.nl/manuals/downloadpub/3244",
+      "totalPdfPages": 40
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Scroll",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Tap the item",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Back",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "menu",
+      "parentId": null,
+      "label": "Menu",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the touch menu.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28
+        }
+      ]
+    },
+    {
+      "id": "event-history",
+      "parentId": "menu",
+      "label": "Event History",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Open the fictional event list.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28
+        }
+      ]
+    },
+    {
+      "id": "filter-fire",
+      "parentId": "event-history",
+      "label": "Fires",
+      "kind": "selection",
+      "order": 3,
+      "summary": "Narrow the fictional list by event category.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28
+        }
+      ]
+    },
+    {
+      "id": "filter-fault",
+      "parentId": "event-history",
+      "label": "Faults",
+      "kind": "selection",
+      "order": 4,
+      "summary": "Narrow the fictional list by event category.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28
+        }
+      ]
+    },
+    {
+      "id": "filter-disablement",
+      "parentId": "event-history",
+      "label": "Disablements",
+      "kind": "selection",
+      "order": 5,
+      "summary": "Narrow the fictional list by event category.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28
+        }
+      ]
+    },
+    {
+      "id": "filter-test",
+      "parentId": "event-history",
+      "label": "Tests",
+      "kind": "selection",
+      "order": 6,
+      "summary": "Narrow the fictional list by event category.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28
+        }
+      ]
+    },
+    {
+      "id": "event-detail",
+      "parentId": "event-history",
+      "label": "Event details",
+      "kind": "status",
+      "order": 7,
+      "summary": "Expand a row to see more about that sample event.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28
+        }
+      ]
+    },
+    {
+      "id": "system-information",
+      "parentId": "menu",
+      "label": "System Information",
+      "kind": "menu",
+      "order": 8,
+      "summary": "Open the panel and fitted modules summary.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 33
+        }
+      ]
+    },
+    {
+      "id": "about-panel",
+      "parentId": "system-information",
+      "label": "About Panel",
+      "kind": "status",
+      "order": 9,
+      "summary": "Read the illustrated panel and software details.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 33
+        }
+      ]
+    },
+    {
+      "id": "loop-module",
+      "parentId": "system-information",
+      "label": "Loop Module",
+      "kind": "menu",
+      "order": 10,
+      "summary": "Expand a sample loop module.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 34
+        }
+      ]
+    },
+    {
+      "id": "loop-devices",
+      "parentId": "loop-module",
+      "label": "Loop devices",
+      "kind": "status",
+      "order": 11,
+      "summary": "Open a loop and choose a sample address to read its device details.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 34
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Menu",
+      "Event History",
+      "Fires",
+      "Faults",
+      "Disablements",
+      "Tests",
+      "Event details",
+      "System Information",
+      "About Panel",
+      "Loop Module",
+      "Loop devices"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

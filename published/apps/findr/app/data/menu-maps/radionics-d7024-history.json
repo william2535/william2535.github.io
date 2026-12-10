@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "profileId": "radionics-d7024-history",
+  "title": "Radionics D7024",
+  "baseline": "D7024 Reference Guide · P/N 31499B",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Radionics D7024"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Radionics D7024 operating documentation",
+      "publisher": "Radionics",
+      "edition": "D7024 Reference Guide · P/N 31499B",
+      "url": "https://cdn.thefirepanel.com/docs/radionics/Radionics%20-%20D7024%20Reference%20Guide%20Fire%20Control.pdf",
+      "totalPdfPages": 28
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "7 / 9",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "History",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Clear (exit view)",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "history",
+      "parentId": null,
+      "label": "History",
+      "kind": "status",
+      "order": 1,
+      "summary": "Open the local sample event history. Use 7 and 9 to browse.",
+      "aliases": [
+        "event history",
+        "event log"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Authorised history · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 21
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "History"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

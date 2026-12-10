@@ -7,7 +7,7 @@ import {trainer as euroMini} from './pyronix-euro-mini.mjs?findr_release=0.43.96
 import {trainer as id2000} from './notifier-id2000.mjs?findr_release=0.46.97';
 import {trainer as i9851} from './scantronic-9851.mjs?findr_release=0.43.98';
 import {trainer as mxpro4} from './mxpro4-standalone.mjs?findr_release=0.46.78';
-import {trainer as kentec} from './kentec-sigma-cpa.mjs?findr_release=0.43.85';
+import {trainer as kentec} from './kentec-sigma-cpa.mjs?findr_release=0.46.98';
 import {trainer as fike} from './fike-twinflexpro.mjs?findr_release=0.46.17-cabinet-practice';
 import {trainer as cfpAlarmSense} from './c-tec-cfp-alarmsense.mjs?findr_release=0.46.97';
 import {trainer as ts690} from './menvier-ts690.mjs?findr_release=0.43.94';
@@ -52,7 +52,7 @@ import {trainer as spc109} from './acre-vanderbilt-spc-comfort-keypad.mjs?findr_
 
 import {trainer as junior110} from './global-fire-junior-v4.mjs?findr_release=0.43.110';
 
-import {trainer as ems111} from './ems-smartcell-control-panel.mjs?findr_release=0.43.111';
+import {trainer as ems111} from './ems-smartcell-control-panel.mjs?findr_release=0.46.98';
 
 import {trainer as fc112} from './fireclass-fc501.mjs?findr_release=0.43.173-menu-map-fc501-1';
 
@@ -60,7 +60,7 @@ import {trainer as dh113} from './dahua-nvr2108hs-8p-s3.mjs?findr_release=0.43.1
 
 import {trainer as zt114} from './zeta-smartconnect-smart10-64.mjs?findr_release=0.43.114';
 
-import {trainer as ap115} from './ampac-firefinder-plus-en54.mjs?findr_release=0.43.115';
+import {trainer as ap115} from './ampac-firefinder-plus-en54.mjs?findr_release=0.46.98';
 
 import {trainer as ai116} from './aiphone-gt-dmb-n.mjs?findr_release=0.43.116';
 
@@ -140,7 +140,7 @@ import {trainer as far155} from './faraday-mpc6000-history.mjs?findr_release=0.4
 
 import {trainer as aba156} from './abacus-72-lcd-log.mjs?findr_release=0.43.156';
 
-import {trainer as rad157} from './radionics-d7024-history.mjs?findr_release=0.43.157';
+import {trainer as rad157} from './radionics-d7024-history.mjs?findr_release=0.46.98';
 
 import {trainer as nap158} from './napco-firelink-event-history.mjs?findr_release=0.43.158';
 
@@ -164,7 +164,7 @@ import {trainer as eat167} from './eaton-xdetect-event-log.mjs?findr_release=0.4
 
 import {trainer as tak168} from './kentec-taktis-view-devices-standalone.mjs?findr_release=0.46.22';
 
-import {trainer as insp169} from './notifier-inspire-e10-history.mjs?findr_release=0.43.172';
+import {trainer as insp169} from './notifier-inspire-e10-history.mjs?findr_release=0.46.98';
 
 export const trainers = Object.freeze([insp169,tak168,eat167,ven166,pac165,nex164,cas163,sal162,acc161,fen160,tds159,nap158,rad157,aba156,far155,cd154,pa153,lyn152,vs151,esp150,ac149,ultra148,dmp147,apex146,iq145,ats144,gw143,ade142,mir141,sk140,es139,hk138,xt137,po136,vp135,be134,aj133,sv132,ax130,vi129,ty128,hw127,ni126,si124,fm123,kf122,es121,fl120,cy119,ds118,bo117,ai116,ap115,zt114,dh113,fc112,ems111,junior110,spc109,hoch108,hik107,axis106,simplex105,careAssist,cf3000,mxpro,id3000,veritas,menvier,euroMini,id2000,i9851,mxpro4,kentec,fike,cfpAlarmSense,ts690,pearl,veritasPlus,esprit,exgo,morleyDxc,protec6100,protec6300,agility4,axisEn,sterling10,duonet,sentriOne,orisecWcp40k,net2Plus,morleyDimension,protec6500,comelit125,lightsysAir,adventXt2,castZfp,castXfp,net2Nano,zitonZp3].sort((a,b) =>
   b.workflows.length-a.workflows.length || a.title.localeCompare(b.title,'en-GB')));
