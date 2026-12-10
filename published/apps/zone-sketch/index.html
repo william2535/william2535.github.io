@@ -2228,7 +2228,7 @@ body.cctvWorkspace .busy{z-index:120}
       <small>Only for aligned floors. Fire only; this is not a structural or fire-resistance rating.</small>
      </label>
      <p id="zs3dFireBarrierCount" class="zs3dMeta"></p>
-      <p class="zs3dMeta">Marked fire doors shut on the simulated alarm. Fire resistance ratings affect practice fire delay only. Fire and smoke timings are fictional, not an assessment of real spread or safe escape.</p>
+      <p class="zs3dMeta">Marked fire doors shut on the simulated alarm. The practice fire starts very slowly and gradually speeds up. Fire spread speed changes the flames, not smoke or playback. Fire resistance ratings affect practice fire delay only. Fire and smoke timings are fictional, not an assessment of real spread or safe escape.</p>
      </details>
      <details id="zs3dFireSignHelp" class="zs3dFireAssume" hidden><summary>How to mark routes</summary>
       <p class="zs3dMeta">In Site Survey → Fire door &amp; escape tools, drag an Escape arrow from a doorway or mark a door as a Fire exit. Place a Fire sign from Survey devices at a route choice, then drag in the direction it should point. A Fire sign guides the drill; only marked exit doors count as evacuation. Scatter puts starts in available space; check the positions before running.</p>
@@ -8371,15 +8371,21 @@ const fire={origin:null,route:[],edit:'',cursor:null,show:true,run:null,clock:0,
 // Fictional travel-time field for a training visual. These are not fire-resistance parameters.
 // Deliberately fictional growth curve. The first and later phases are drawing
 // effects, not predictions of ignition, smoke, spread rate or bearing capacity.
-const firePracticePhases=[[0,.14],[12,.33],[48,.59],[105,.85],[185,1.04]];
+// Fictional replay tuning. Each knot is a pace target, not a jump in speed.
+const firePracticePhases=[[0,.035],[18,.105],[42,.285],[85,.59],[140,.86],[205,1.04]];
 function fireTravel(time,distance,boost=1){
  let t=time,d=distance/boost;
+ if(d<=0)return 0;
  for(let i=0;i<firePracticePhases.length;i++){
-  const [from,pace]=firePracticePhases[i],to=firePracticePhases[i+1]?.[0]??Infinity;
-  if(t>=to)continue;
-  const available=(to-t)*pace;
-  if(d<=available)return t+d/pace-time;
-  d-=available;t=to;
+  const [from,base]=firePracticePhases[i],next=firePracticePhases[i+1];
+  if(!next)return t+d/base-time;
+  const [until,peak]=next;
+  if(t>=until)continue;
+  const slope=(peak-base)/(until-from),pace=base+(t-from)*slope,span=until-t;
+  const available=span*(pace+peak)*.5;
+  // Integrate the accelerating pace and solve for the time to cover this edge.
+  if(d<=available)return t+2*d/(pace+Math.sqrt(pace*pace+2*slope*d))-time;
+  d-=available;t=until;
  }
  return 0;
 }
@@ -10733,7 +10739,7 @@ function paintFireTimeline(){
  const r=fire.run,clock=el('FireClock'),list=el('FireTimeline');
  if(!r?.completed)el('FireKeyEvents').hidden=true;
  const n=r?.opening?0:r?.impacts.filter(o=>o.at<=fire.clock).length||0;
- const growth=el('FireGrowth');growth.hidden=!r||!!r.opening;if(r&&!r.opening){const phase=r.field.pocket&&fire.clock<r.field.breakout?'Building inside the small room':r.field.pocket&&fire.clock<r.field.breakout+18?'Breakout surge':fire.clock<12?'Slow start':fire.clock<48?'Growing':fire.clock<105?'Intensifying':'Late stage · barriers slow spread less';const msg='Practice fire: '+phase;if(growth.textContent!==msg)growth.textContent=msg;}
+ const growth=el('FireGrowth');growth.hidden=!r||!!r.opening;if(r&&!r.opening){const phase=r.field.pocket&&fire.clock<r.field.breakout?'Building inside the small room':r.field.pocket&&fire.clock<r.field.breakout+18?'Breakout surge':fire.clock<18?'Very slow start':fire.clock<42?'Gradually building':fire.clock<140?'Spreading faster':'Late stage · barriers slow spread less';const msg='Practice fire: '+phase;if(growth.textContent!==msg)growth.textContent=msg;}
  const stat=!r?'':r.opening?'Before the incident · simulation starts at 0 s':r.crowd?Math.floor(fire.clock)+' s simulated · '+fireCrowdSummary(r,fire.clock):r.signs&&r.actors.length>1?(Math.floor(fire.clock)+' s simulated · '+fireGroupStatus(r,fire.clock)):(Math.floor(fire.clock)+' s simulated · '+n+' of '+r.impacts.length+' responses in this run'+(r.exit!==null&&fire.clock>=r.exit?(r.signs?' · Marked exit reached':' · Route endpoint reached'):r.stuck!==null&&fire.clock>=r.stuck?' · No signed route onward':r.start!==null&&fire.clock>=r.start?(r.speed>=2?' · Running':' · Walking'):r.alarm!==null&&fire.clock>=r.alarm?' · Pre-movement delay':''));
  if(clock.textContent!==stat)clock.textContent=stat;
  const prog=el('FireProgress'),cross=el('FireCrossings');prog.hidden=!r;cross.hidden=!r;el('FireResultNote').hidden=!r;
@@ -11306,7 +11312,7 @@ function paintFireRun(){
     svg('path',{d:path,transform:'matrix('+[x1-x0,y1-y0,x2-x0,y2-y0,x0,y0].join(' ')+')',fill,'fill-opacity':opacity,[key]:value,'data-hazard-floor':floor||''},null,layer);
    }
   };
-  paint(r.field,fire.clock,'#dc692c','.24','data-fire-cue');
+  paint(r.field,fire.clock,'#dc692c',String(.12+.12*Math.min(1,fire.clock/90)),'data-fire-cue');
   for(const e of r.field.transfers||[])if(e.kind==='floor'&&e.at<=fire.clock){
    for(const q of [e.fromPoint,e.toPoint]){
     const [cx,cy]=p(point(q.x,q.y,.1)),u=1/view.zoom;
