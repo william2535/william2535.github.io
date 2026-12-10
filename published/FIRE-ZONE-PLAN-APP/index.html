@@ -2000,6 +2000,18 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dDialog [hidden]{display:none!important}
 #zs3dScene{display:block;width:100%;max-height:65vh;aspect-ratio:5/3;background:#edf2f6;border:1px solid #b9c7d3;border-radius:12px;touch-action:none}
 #zs3dScene[data-person-active]{max-height:52vh}
+#zs3dScene[data-walk-drawing]{cursor:crosshair}
+#zs3dWalkPanel{margin:0 0 8px;padding:9px 11px;background:#edf3f8;border:1px solid #becedc;border-radius:10px}
+#zs3dWalkPanel .zs3dBar{margin:5px 0 0}
+#zs3dWalkPanel[data-walk-state="confirmed"]{background:#ddf4ea;border-color:#68b39d}
+#zs3dWalkStatus{font-weight:750;line-height:1.35}
+#zs3dWalkStatus small{display:block}
+#zs3dWalkArm[aria-pressed="true"]{outline:2px solid #326b9e;outline-offset:1px}
+#zs3dDialog #zs3dWalkRun{color:#fff;background:#183650;border-color:#183650}
+#zs3dDialog #zs3dWalkRun:disabled{opacity:.45}
+#zs3dWalkSound{font-size:.86rem}
+#zs3dWalkNames{overflow-wrap:anywhere}
+[data-walk-trigger] circle{pointer-events:none}
 #zs3dScene:focus{outline:none}
 #zs3dScene:focus-visible{outline:2px solid #2967a2;outline-offset:1px}
 #zs3dPersonPanel{padding:10px 12px;margin:8px 0;border:1px solid #bdcbd8;background:#fdfefe;border-radius:10px}
@@ -2048,7 +2060,13 @@ body.cctvWorkspace .busy{z-index:120}
   <div id="zs3dPersonTools" class="zs3dBar" hidden>
    <button type="button" id="zs3dPersonPlace" aria-pressed="false">Place person</button>
    <button type="button" id="zs3dPersonRemove" hidden>Remove person</button>
+   <button type="button" id="zs3dWalkArm" aria-pressed="false" hidden>Draw walk route</button>
   </div>
+  <section id="zs3dWalkPanel" aria-label="Simulated detector walk test" hidden>
+   <p id="zs3dWalkStatus" role="status"></p>
+   <p id="zs3dWalkNames" class="zs3dMeta" hidden></p>
+   <div class="zs3dBar"><button type="button" id="zs3dWalkRun">Start walk</button><button type="button" id="zs3dWalkClear">Clear route</button><button type="button" id="zs3dWalkSound" aria-pressed="false">Sound off</button></div>
+  </section>
   <svg id="zs3dScene" viewBox="0 0 500 300" role="img" aria-label="Rotatable cutaway of the current floor"></svg>
   <p id="zs3dPersonPrompt" class="zs3dMeta" role="status" hidden></p>
   <p id="zs3dResult" role="status" hidden></p>
@@ -7282,6 +7300,8 @@ const el=id=>document.getElementById('zs3d'+id), d=el('Dialog'), scene=el('Scene
 let model, selected, target, angle, markers=[], drag, pinch, heightDrag, pitchDrag, returnFocus, pickedCameras=null, usedGesture=false;
 let person=null,personPlacing=false,personDrag=null,personHit=null;
 const recordingWidths=new Map();
+const walk={points:[],editing:false,stroke:null,mode:'idle',hits:new Map(),frame:0,last:0,index:0,planned:[],visited:[],sound:false,audio:null};
+const walkLocked=()=>walk.mode==='running'||walk.mode==='confirmed';
 const pointers=new Map();
 const view={zoom:1,x:0,y:0};
 const viewport={w:500,h:300};
@@ -7405,7 +7425,7 @@ function buildModel(demo){
   const intruder=state.systemType==='security'||new URLSearchParams(location.search).get('mode')==='intruder';
   const w=9,h=6, door={a:point(9,2.5),b:point(9,3.5)};
   return {name:intruder?'Example · Intruder walk-test plan':'Example · Office doorway',discipline:intruder?'security':'cctv',demo,w,h,walls:[[point(0,0),point(9,0)],[point(9,0),door.a],[door.b,point(9,6)],[point(9,6),point(0,6)],[point(0,6),point(0,0)]],doors:[door],
-   devices:intruder?[{id:'det',name:'PIR · Office corner',x:1,y:3,type:'detector',glyph:'secPir',color:'#814bab',rotation:0,angle:90,reach:7,coverageOn:true,rounded:true,survey3d:{height:2.2,basis:'assumed'}}]:[{id:'call' ,name:'Call point · Office exit',x:8.85,y:3.85,type:'mcp',color:'#c03835',survey3d:{height:1.25,basis:'measured'}},{id:'cam',name:'Camera · Office doorway',x:1,y:3,type:'camera',glyph:'cctvFixed',color:'#315877',rotation:0,angle:80,reach:13,recordingWidth:2688,coverageOn:true,corners:[{angle:-40,fraction:1},{angle:40,fraction:1}],survey3d:{height:3,basis:'assumed',tilt:23,vfov:46}},{id:'cam2',name:'Camera · Opposite wall',x:8.3,y:.75,type:'camera',glyph:'cctvFixed',color:'#8b5a29',rotation:149,angle:60,reach:7,recordingWidth:3840,coverageOn:true,corners:[{angle:-30,fraction:1},{angle:30,fraction:1}],survey3d:{height:2.8,basis:'assumed',tilt:25,vfov:42}}]};
+   devices:intruder?[{id:'det',name:'PIR · Office corner',x:1,y:3,type:'detector',glyph:'secPir',color:'#814bab',rotation:0,angle:90,reach:4,coverageOn:true,rounded:true,survey3d:{height:2.2,basis:'assumed'}},{id:'det2',name:'PIR · Doorway',x:8.2,y:4.8,type:'detector',glyph:'secPir',color:'#814bab',rotation:207,angle:95,reach:3.4,coverageOn:true,rounded:true,survey3d:{height:2.2,basis:'assumed'}}]:[{id:'call' ,name:'Call point · Office exit',x:8.85,y:3.85,type:'mcp',color:'#c03835',survey3d:{height:1.25,basis:'measured'}},{id:'cam',name:'Camera · Office doorway',x:1,y:3,type:'camera',glyph:'cctvFixed',color:'#315877',rotation:0,angle:80,reach:13,recordingWidth:2688,coverageOn:true,corners:[{angle:-40,fraction:1},{angle:40,fraction:1}],survey3d:{height:3,basis:'assumed',tilt:23,vfov:46}},{id:'cam2',name:'Camera · Opposite wall',x:8.3,y:.75,type:'camera',glyph:'cctvFixed',color:'#8b5a29',rotation:149,angle:60,reach:7,recordingWidth:3840,coverageOn:true,corners:[{angle:-30,fraction:1},{angle:30,fraction:1}],survey3d:{height:2.8,basis:'assumed',tilt:25,vfov:42}}]};
  }
  const cal=img&&planScaleCalibration();
  if(!img)return {name:activeFloor()?.name||'Current floor',uncalibrated:true,devices:[]};
@@ -7505,17 +7525,113 @@ function personCheck(o){
  }else if(!valid(width,1,32768))notes.push('Choose a camera preset or enter recording width to estimate detail.');
  return {status,message:prefix+notes.join(' '),frame:{corners,body:[sample(-1,-.27),sample(1,-.27),sample(1,-.72),sample(-1,-.72)],blocked:wall}};
 }
+function resetWalk(clear=false){
+ cancelAnimationFrame(walk.frame);walk.frame=0;walk.mode='idle';walk.last=0;walk.index=0;
+ walk.hits.clear();walk.visited=[];walk.planned=[];walk.stroke=null;
+ if(clear){walk.points=[];walk.editing=false;}
+}
+function paintWalk(){
+ const supported=model?.discipline==='security'&&!model.uncalibrated;
+ const arm=el('WalkArm'),panel=el('WalkPanel'),run=el('WalkRun'),n=walk.hits.size;
+ arm.hidden=!supported;arm.disabled=walkLocked();
+ arm.textContent=walk.editing?'Finish drawing':walk.points.length?'Edit walk route':'Draw walk route';
+ arm.setAttribute('aria-pressed',String(walk.editing));
+ scene.toggleAttribute('data-walk-drawing',!!supported&&walk.editing);
+ panel.hidden=!supported||(!walk.editing&&!walk.points.length&&walk.mode==='idle');
+ panel.dataset.walkState=walk.mode;
+ const messages={running:n+' of 2 detectors triggered',confirmed:'Confirmed · 2 different detectors triggered. Restart to run the route again.',ended:'Route finished · '+n+' of 2 detectors triggered. Not confirmed.',wall:'Stopped at a traced wall. Edit the route through a doorway or restart.',stopped:'Walk stopped · '+n+' of 2 detectors triggered.'};
+ const message=messages[walk.mode]||(model?.approx?'Calibrate the floor to run the route.':walk.editing?'Draw with one finger or tap waypoints. Two fingers still pan and zoom.':'Route ready · the walk stops when two different detectors trigger.');
+ const status=el('WalkStatus');if(status.textContent!==message)status.textContent=message;
+ const names=el('WalkNames'),labels=n?'Triggered: '+[...walk.hits.values()].map(p=>p.name).join(' → '):'';
+ if(names.textContent!==labels)names.textContent=labels;
+ names.hidden=!n;
+ run.disabled=walk.mode!=='running'&&(walk.points.length<2||!!model?.approx);
+ run.textContent=walk.mode==='running'?'Stop walk':walk.mode==='idle'?'Start walk':'Restart walk';
+ el('WalkClear').disabled=walkLocked()||!walk.points.length;
+ el('WalkSound').textContent=walk.sound?'Sound on':'Sound off';el('WalkSound').setAttribute('aria-pressed',String(walk.sound));
+}
+function walkTone(confirm=false){
+ const ctx=walk.audio;if(!walk.sound||!ctx||ctx.state!=='running')return;
+ for(const [freq,delay] of (confirm?[[660,0],[880,.12]]:[[500,0]])){
+  try{
+   const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+delay;
+   o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.0001,t);
+   g.gain.exponentialRampToValueAtTime(.09,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+.16);
+   o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.17);o.onended=()=>{o.disconnect();g.disconnect();};
+  }catch{}
+ }
+}
+function readyWalkAudio(){
+ if(!walk.sound)return;
+ try{const A=window.AudioContext||window.webkitAudioContext;if(A&&!walk.audio)walk.audio=new A();if(walk.audio?.state==='suspended')walk.audio.resume().catch(()=>{});}catch{}
+}
+function addWalkPoint(e){
+ const p=atClient(e.clientX,e.clientY);if(!p||!scene._ground)return;
+ const at=scene._ground(p.x,p.y);if(!valid(at.x,0,model.w)||!valid(at.y,0,model.h))return;
+ const last=walk.points.at(-1), gap=model.approx?.075:.055;
+ if(walk.points.length<650&&(!last||Math.hypot(at.x-last.x,at.y-last.y)>gap))walk.points.push(at);
+}
+function detectorFires(o,at,walls){
+ if(o.type!=='detector'||!o.coverageOn||!(o.reach>0))return false;
+ const distance=Math.hypot(at.x-o.x,at.y-o.y);if(distance<.025||distance>o.reach)return false;
+ const m=o.detectorPreset?.mount;
+ if(m&&finiteDetectorMountMismatch(o,m,o.survey3d?.height))return false;
+ const yaw=bearing(o,at),limit=detectorPlanDistance(o,yaw);
+ return limit>0&&distance<=limit+1e-6&&rayWallDistance(o,yaw*rad,distance,walls)>=distance-1e-6;
+}
+function walkTick(now){
+ walk.frame=0;
+ if(walk.mode!=='running'||!d.open)return;
+ if(!walk.last){walk.last=now;walk.frame=requestAnimationFrame(walkTick);return;}
+ const ms=now-walk.last;
+ if(ms<27){walk.frame=requestAnimationFrame(walkTick);return;}
+ walk.last=now;
+ let advance=Math.min(ms,95)*.001*2.0;
+ const walls=model.allWalls||model.walls;
+ while(advance>1e-6&&walk.mode==='running'){
+  if(walk.index>=walk.planned.length-1){walk.mode='ended';break;}
+  const b=walk.planned[walk.index+1],dst=Math.hypot(b.x-person.x,b.y-person.y);
+  if(dst<1e-6){walk.visited.push(b);walk.index++;continue;}
+  const step=Math.min(.055,advance,dst),from=person,p=point(from.x+(b.x-from.x)*step/dst,from.y+(b.y-from.y)*step/dst);
+  if(rayWallDistance(from,bearing(from,p)*rad,step+.0005,walls)<step+.00048){walk.mode='wall';break;}
+  person=p;advance-=step;
+  if(step>=dst-1e-6){walk.visited.push(b);walk.index++;}
+  for(const o of model.devices){
+   if(walk.hits.has(o.id)||!detectorFires(o,person,walls))continue;
+   walk.hits.set(o.id,{name:o.name,at:now});walkTone(walk.hits.size===2);
+   if(walk.hits.size===2){walk.mode='confirmed';break;}
+  }
+ }
+ refresh();
+ if(walk.mode==='running')walk.frame=requestAnimationFrame(walkTick);
+}
+el('WalkArm').onclick=()=>{
+ if(walkLocked())return;
+ if(!walk.editing)resetWalk();
+ walk.editing=!walk.editing;personPlacing=false;refresh();
+};
+el('WalkRun').onclick=()=>{
+ if(walk.mode==='running'){cancelAnimationFrame(walk.frame);walk.frame=0;walk.mode='stopped';refresh();return;}
+ if(walk.points.length<2||model.approx||model.discipline!=='security')return;
+ readyWalkAudio();resetWalk();
+ walk.editing=false;personPlacing=false;target=null;walk.planned=walk.points.slice();
+ person={...walk.planned[0]};walk.visited=[person];walk.mode='running';refresh();walk.frame=requestAnimationFrame(walkTick);
+};
+el('WalkClear').onclick=()=>{if(!walkLocked()){const remove=walk.mode!=='idle';resetWalk(true);if(remove)person=null;refresh();}};
+el('WalkSound').onclick=()=>{walk.sound=!walk.sound;if(walk.sound)readyWalkAudio();paintWalk();};
 function updatePersonUi(){
  const o=model?.devices.find(o=>o.id===selected), camera=o?.type==='camera', visible=!!model&&!model.uncalibrated&&['cctv','security'].includes(model.discipline);
  el('PersonTools').hidden=!visible;el('PersonRemove').hidden=!person;
  el('PersonPlace').textContent=personPlacing?'Tap the floor…':person?'Move person':'Place person';
  el('PersonPlace').setAttribute('aria-pressed',String(personPlacing));
+ el('PersonPlace').disabled=walkLocked()||walk.editing;el('PersonRemove').disabled=walkLocked()||walk.editing;
+ for(const id of ['Height','Basis','Save'])el(id).disabled=walkLocked();
  el('PersonPrompt').hidden=!visible||!personPlacing;
  el('PersonPrompt').textContent=person?'Tap a new spot on the floor. You can also drag the person.':'Tap the floor to place the person.';
  el('PersonActions').hidden=!visible||!person||!o||!['camera','detector'].includes(o.type)||(o.radial&&o.type==='detector');
  el('PersonPanel').hidden=!visible||!person||!camera;el('PersonCameraFields').hidden=!camera;el('TargetHeightRow').hidden=!camera||!!person;
  el('FaceToward').hidden=!camera;
- el('AimPerson').hidden=!o||(!camera&&o.type!=='detector')||o.radial||(!model.demo&&isRefLocked({type:'symbols',id:o.id}));
+ el('AimPerson').hidden=walkLocked()||walk.editing||!o||(!camera&&o.type!=='detector')||o.radial||(!model.demo&&isRefLocked({type:'symbols',id:o.id}));
  el('AimPerson').textContent=camera?'Aim camera at face':'Aim detector at person';
  if(camera)el('FaceRecording').placeholder=o.recordingWidth?o.recordingWidth+' px · preset':'Enter recording width';
  scene.toggleAttribute('data-person-active',!!person);
@@ -7544,6 +7660,12 @@ function draw(){
  const [ox,oy]=project(floor[0]), floorMatrix='matrix('+[cos*s,sin*.48*s,-sin*s,cos*.48*s,ox,oy].join(' ')+')';
  if(model.background)svg('image',{href:model.background,width:w,height:h,'data-floor-texture':'',preserveAspectRatio:'none',transform:floorMatrix});
  const o=model.devices.find(o=>o.id===selected), camera=o?.type==='camera', meta=o?.survey3d||{},mount=o?heightOf(o):0;
+ if(walk.points.length){
+  const route=walk.points.map(p=>point(p.x,p.y,.018)),start=project(route[0]);
+  if(route.length>1)shape('polyline',route,{stroke:'#375e90','stroke-width':2.15/view.zoom,'stroke-dasharray':(5/view.zoom)+' '+(3/view.zoom),'stroke-linejoin':'round','stroke-linecap':'round',fill:'none','data-walk-route':''});
+  svg('circle',{cx:start[0],cy:start[1],r:4.6/view.zoom,fill:'#fff',stroke:'#375e90','stroke-width':1.65/view.zoom,'data-walk-start':''});
+  if(walk.visited.length&&person)shape('polyline',[...walk.visited,person].map(p=>point(p.x,p.y,.02)),{stroke:'#087b69','stroke-width':3.1/view.zoom,fill:'none','stroke-linejoin':'round','stroke-linecap':'round','data-walk-visited':''});
+ }
  const views=visibleCameras();
  const pageLimit=(cam,dx,dy)=>Math.max(0,Math.min(dx>1e-9?(w-cam.x)/dx:dx< -1e-9?-cam.x/dx:Infinity,dy>1e-9?(h-cam.y)/dy:dy< -1e-9?-cam.y/dy:Infinity));
  const edges=cam=>cam.corners.map(c=>{
@@ -7647,6 +7769,15 @@ function draw(){
   const r=restrict(4.9*(obj.scale||1),3.4,7.1)/Math.pow(view.zoom,.84), line=1/view.zoom;
   if(active)shape('polyline',[point(obj.x,obj.y),p],{stroke:'#325779','stroke-dasharray':known?'none':'3 3','stroke-opacity':'.63','stroke-width':line});
   if(active)svg('circle',{cx:x,cy:y,r:r*1.25,fill:'#ffffff',stroke:'#245987','stroke-width':line});
+  const hit=walk.hits.get(obj.id);
+  if(hit){
+   const age=performance.now()-hit.at;
+   const pulse=walk.mode==='running'&&!uiReducedMotion&&!matchMedia('(prefers-reduced-motion: reduce)').matches?Math.max(0,1-age/630):0;
+   const fresh=pulse>0;
+   const halo=svg('g',{'data-walk-trigger':fresh?'fresh':'latched','data-triggered-detector':obj.id});
+   svg('circle',{cx:x,cy:y,r:r*(1.8+.62*pulse),fill:'#bcebe0','fill-opacity':.75+.18*pulse,stroke:'#087764','stroke-width':2*line},null,halo);
+   svg('title',{},obj.name+' · Triggered',halo);
+  }
   const icon=symbolGlyph(obj);
   if(icon)svg('image',{href:icon,x:x-r*2.9,y:y-r*2.7,width:r*6.7,height:r*5.4,'data-device-id':obj.id});
   else svg('circle',{cx:x,cy:y,r:r*.62,fill:color,stroke:'#fff','stroke-width':line,'data-device-id':obj.id});
@@ -7673,7 +7804,7 @@ function draw(){
   markers.push({x,y,id:obj.id,grip,pitchGrip});
  }
  if(person){
-  const mode=personCheck(o)?.status, good=mode==='inside', bad=['blocked','outside','away','range','detail'].includes(mode);
+  const mode=walk.mode==='confirmed'?'inside':walk.mode==='running'?'walking':personCheck(o)?.status, good=mode==='inside', bad=['blocked','outside','away','range','detail'].includes(mode);
   const color=good?'#067e74':bad?'#a55a1a':'#4a6191', z=model.discipline==='cctv'?faceHeight():1.6, heading=faceHeading()*rad;
   const fx=Math.cos(heading),fy=Math.sin(heading),local=(side,forward,height)=>point(person.x-fy*side+fx*forward,person.y+fx*side+fy*forward,height);
   const tip=local(0,.29,0),foot=local(0,0,0),[x,y]=project(foot),[hx,hy]=project(local(0,0,z));
@@ -7681,7 +7812,7 @@ function draw(){
   const poly=(tag,points,attrs)=>svg(tag,{points:points.map(v=>project(v).join(',')).join(' '),...attrs},null,personGroup);
   const scale=restrict(s*.09,2.8/view.zoom,6.4);
   const join={stroke:color,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'};
-  if(o&&['detector','camera'].includes(o.type)&&!model.approx){
+  if(walk.mode==='idle'&&o&&['detector','camera'].includes(o.type)&&!model.approx){
    const tz=o.type==='camera'?z:0;
    poly('polyline',[point(o.x,o.y,heightOf(o)),point(person.x,person.y,tz)],{stroke:color,'stroke-opacity':.8,'stroke-dasharray':(5/view.zoom)+' '+(3/view.zoom),'stroke-width':1.5/view.zoom,fill:'none'});
   }
@@ -7744,7 +7875,8 @@ function refresh(){
  const note=el('DetectorMount'),mount=o?.type==='detector'?detectorMountMessage(o.detectorPreset,o.survey3d?.height):'';
  note.textContent=mount;note.hidden=!mount;
  drawPersonFrame(check);
- const text=check?.message||(o?.type==='detector'?(o.coverageOn?'Place a person to check the drawn detection pattern.':'Enable coverage in this detector’s Properties, then place a person.'):result(o));
+ paintWalk();
+ const text=(walk.mode==='running'||walk.mode==='confirmed'||walk.editing)?'':check?.message||(o?.type==='detector'?(o.coverageOn?'Place a person to check the drawn detection pattern.':'Enable coverage in this detector’s Properties, then place a person.'):result(o));
  updatePersonUi();el('Result').hidden=!text;el('Result').textContent=text;el('Result').dataset.personStatus=check?.status||'';draw();
 }
 function select(id){
@@ -7756,7 +7888,7 @@ function select(id){
  refresh();
 }
 function open(demo=false){
- model=buildModel(demo);person=null;personPlacing=false;personDrag=null;recordingWidths.clear();el('PersonPanel').open=false;el('FaceHeight').value='1.6';el('FaceHeading').value='0';el('FaceGoal').value='40';pickedCameras=null;el('CameraPicker').hidden=true;el('PickCameras').setAttribute('aria-expanded','false');target=null;angle=-.61;drag=null;pinch=null;heightDrag=null;pitchDrag=null;pointers.clear();usedGesture=false;
+ resetWalk(true);model=buildModel(demo);person=null;personPlacing=false;personDrag=null;recordingWidths.clear();el('PersonPanel').open=false;el('FaceHeight').value='1.6';el('FaceHeading').value='0';el('FaceGoal').value='40';pickedCameras=null;el('CameraPicker').hidden=true;el('PickCameras').setAttribute('aria-expanded','false');target=null;angle=-.61;drag=null;pinch=null;heightDrag=null;pitchDrag=null;pointers.clear();usedGesture=false;
  fitZoom(1,{x:250,y:150});
  el('Floor').textContent=model.name;
  el('Empty').hidden=!model.uncalibrated&&!model.approx;
@@ -7780,7 +7912,7 @@ function update(){
 el('Open').onclick=()=>{returnFocus=document.getElementById('surveyMoreBtn');closeToolMenus();open();};
 el('Wide').onclick=()=>{returnFocus=el('Wide');closeToolMenus();open();};
 el('Close').onclick=()=>d.close();
-d.addEventListener('close',()=>{if(surveyMode&&returnFocus){const fallback=returnFocus===el('Wide')?document.getElementById('surveyMoreBtn'):el('Wide');(returnFocus.getClientRects().length?returnFocus:fallback)?.focus({preventScroll:true});}returnFocus=null;});
+d.addEventListener('close',()=>{resetWalk(true);if(surveyMode&&returnFocus){const fallback=returnFocus===el('Wide')?document.getElementById('surveyMoreBtn'):el('Wide');(returnFocus.getClientRects().length?returnFocus:fallback)?.focus({preventScroll:true});}returnFocus=null;});
 el('Demo').onclick=()=>open(true);el('Back').onclick=()=>open(false);
 el('PickCameras').onclick=()=>{const panel=el('CameraPicker');panel.hidden=!panel.hidden;el('PickCameras').setAttribute('aria-expanded',String(!panel.hidden));};
 el('AllViews').onclick=()=>{pickedCameras=new Set(availableCameras().filter(o=>o.coverageOn).map(o=>o.id));syncCameraPicker();draw();};
@@ -7809,7 +7941,7 @@ el('AimPerson').onclick=()=>{
  if(!model.demo)el('SaveResult').textContent='Aim preview. Save device details to keep this direction.';
 };
 scene.addEventListener('keydown',e=>{
- if(!['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(e.key)||(!person&&!personPlacing)||!model)return;
+ if(walkLocked()||walk.editing||!['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(e.key)||(!person&&!personPlacing)||!model)return;
  e.preventDefault();
  if(!person){placePerson(point(model.w/2,model.h/2));return;}
  const step=e.shiftKey?.5:.15;
@@ -7849,6 +7981,8 @@ scene.onpointerdown=e=>{
  scene.setPointerCapture(e.pointerId);
  if(pointers.size===1){
   usedGesture=false;const p=atClient(e.clientX,e.clientY),r=15/view.zoom;
+  if(walk.editing){walk.stroke={pointer:e.pointerId,prior:walk.points.length};addWalkPoint(e);paintWalk();draw();return;}
+  if(walkLocked()){drag={x:e.clientX,y:e.clientY,angle};return;}
   if(personPlacing){drag={x:e.clientX,y:e.clientY,angle};return;}
   if(person&&p&&personHit){
    const {x,y,hx,hy}=personHit, span=y-hy, f=span?restrict((y-p.y)/span,0,1):0;
@@ -7869,6 +8003,7 @@ scene.onpointerdown=e=>{
   drag={x:e.clientX,y:e.clientY,angle};
  }
  else{
+  if(walk.stroke){walk.points.length=walk.stroke.prior;walk.stroke=null;paintWalk();draw();}
   const cancelled=heightDrag||pitchDrag;
   if(cancelled){const prior=model.devices.find(o=>o.id===cancelled.id);if(prior){prior.survey3d=cancelled.initial;select(prior.id);}}
   heightDrag=null;pitchDrag=null;
@@ -7881,6 +8016,7 @@ scene.onpointerdown=e=>{
 scene.onpointermove=e=>{
  if(!pointers.has(e.pointerId))return;
  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(walk.stroke?.pointer===e.pointerId){addWalkPoint(e);paintWalk();draw();return;}
  if(pinch&&pointers.size===2){
   if(!pinchFrame)pinchFrame=requestAnimationFrame(()=>{pinchFrame=0;applyPinch();});
  }else if(personDrag&&(usedGesture||Math.hypot(e.clientX-personDrag.x,e.clientY-personDrag.y)>4)){
@@ -7903,7 +8039,8 @@ function finishPointer(e,tap){
  if(!pointers.has(e.pointerId))return;
  if(pinchFrame){cancelAnimationFrame(pinchFrame);pinchFrame=0;if(tap)applyPinch();}
  pointers.delete(e.pointerId);
- const allowTap=tap&&!usedGesture&&pointers.size===0&&(drag||heightDrag)&&!pitchDrag&&scene._ground;
+ if(walk.stroke?.pointer===e.pointerId){if(tap)addWalkPoint(e);else walk.points.length=walk.stroke.prior;walk.stroke=null;paintWalk();draw();return;}
+ const allowTap=tap&&!walkLocked()&&!usedGesture&&pointers.size===0&&(drag||heightDrag)&&!pitchDrag&&scene._ground;
  const cancelled=heightDrag||pitchDrag;
  if(!tap&&cancelled){const prior=model.devices.find(o=>o.id===cancelled.id);if(prior){prior.survey3d=cancelled.initial;select(prior.id);}}
  if(!tap&&personDrag){person=personDrag.previous;refresh();}
