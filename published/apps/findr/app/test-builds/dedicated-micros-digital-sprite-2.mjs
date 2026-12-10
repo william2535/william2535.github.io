@@ -29,7 +29,7 @@ function view(s){
   return {title,lines,frame:s.frame,preview:s.mode!=='standby',playing:s.mode==='play'||s.mode==='review',note:'Built-in fictional test frames only. No real camera, archived images, export or live recording.'};
 }
 export const trainer={
- id:'dedicated-micros-digital-sprite-2',title:'Dedicated Micros Digital Sprite 2',category:'CCTV',packId:'dedicated-micros-cctv',
+ id:'dedicated-micros-digital-sprite-2',menuMapId:'dedicated-micros-digital-sprite-2',title:'Dedicated Micros Digital Sprite 2',category:'CCTV',packId:'dedicated-micros-cctv',
  image:'dedicated-micros-digital-sprite2.webp',fascia:'dedicated-sprite2-playback',
  source:{title:'Dedicated Micros Digital Sprite 2 operator card',url:card},
  scope:'16-way recorder front transport controls. Practise Play, Review, Pause, single-frame stepping and Mode with generated frames.',

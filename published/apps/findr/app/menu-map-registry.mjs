@@ -90,6 +90,16 @@ const TEST_LAB_MAPS = Object.freeze([
  {id:'fenwalnet-8000-ml-versions',title:'FenwalNET 8000-ML',build:'fenwalnet-8000-ml-versions',category:'fire'},
  {id:'ventcroft-firetrax-p8-lamps',title:'Ventcroft FireTrax Professional VFT-P8',build:'ventcroft-firetrax-p8-lamps',category:'fire'},
  {id:'napco-firelink-event-history',title:'NAPCO FireLink FACP · Event History',build:'napco-firelink-event-history',category:'fire'},
+ {id:'comelit-ipnvr125a',title:'Comelit IPNVR125A',build:'comelit-ipnvr125a',category:'cctv'},
+ {id:'dahua-nvr2108hs-8p-s3',title:'Dahua NVR2108HS-8P-S3',build:'dahua-nvr2108hs-8p-s3',category:'cctv'},
+ {id:'dedicated-micros-digital-sprite-2',title:'Dedicated Micros Digital Sprite 2',build:'dedicated-micros-digital-sprite-2',category:'cctv'},
+ {id:'fermax-duox-veo-xs-9448',title:'Fermax DUOX PLUS VEO-XS 9448',build:'fermax-duox-veo-xs-9448',category:'access'},
+ {id:'hikvision-ids7208hqhi-k2-4s',title:'Hikvision iDS-7208HQHI-K2/4S',build:'hikvision-ids7208hqhi-k2-4s',category:'cctv'},
+ {id:'honeywell-hrde4x4',title:'Honeywell HRDE4X4',build:'honeywell-hrde4x4',category:'cctv'},
+ {id:'samsung-svr960c',title:'Samsung Techwin SVR-960C',build:'samsung-svr960c',category:'cctv'},
+ {id:'entrotec-apex-type23',title:'CAME Entrotec Apex Type 23 OLED',build:'entrotec-apex-type23',category:'access'},
+ {id:'bell-system-bellagio',title:'Bell System Bellagio BGP-VIDEO',build:'bell-system-bellagio',category:'access'},
+ {id:'comelit-ultra-ut9270-directory',title:'Comelit Ultra UT9270',build:'comelit-ultra-ut9270-directory',category:'access'},
  {id:'acre-vanderbilt-spc-comfort-keypad',title:'Vanderbilt SPC Comfort · SPCK620 / SPCK623',build:'acre-vanderbilt-spc-comfort-keypad',category:'security'}
 ].map(({id,title,build,category='fire'})=>Object.freeze({id,title,kind:isPublishedPanel(build)?'published-panel':'test-lab',category,mapKind:'menu',route:'./test-builds/index.html#build/'+build})));
 export const MENU_MAP_PUBLISHED=Object.freeze(TEST_LAB_MAPS.filter(map=>map.kind==='published-panel'));

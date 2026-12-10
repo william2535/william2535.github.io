@@ -16,7 +16,7 @@ function view(s){
   return {...s,title,lines:[title],rows,note:'Fictional address book. This practice call stays on your screen; no visitor, building, door controls or equipment is connected.'};
 }
 export const trainer={
- id:'comelit-ultra-ut9270-directory',title:'Comelit Ultra UT9270',category:'Access control',packId:'comelit-access-control',
+ id:'comelit-ultra-ut9270-directory',menuMapId:'comelit-ultra-ut9270-directory',title:'Comelit Ultra UT9270',category:'Access control',packId:'comelit-access-control',
  fascia:'comelit-ultra-ut9270-directory',image:'comelit-ultra.webp',illustration:'comelit-ut9270-training.svg',
  source:{title:'Comelit UT9270 Complete Technical Manual',url:guide},
  scope:'Use the pictured touchscreen keyboard to find a name, make a fictional call and cancel it.',

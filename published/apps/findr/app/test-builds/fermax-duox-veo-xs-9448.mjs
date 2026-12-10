@@ -23,7 +23,7 @@ function view(s){
   note:'The preview is a generated picture. Adjustments are temporary demo values only; there is no real camera, call, door release or account.'};
 }
 export const trainer={
- id:'fermax-duox-veo-xs-9448',title:'Fermax DUOX PLUS VEO-XS 9448',category:'Access control',packId:'fermax-access-control',
+ id:'fermax-duox-veo-xs-9448',menuMapId:'fermax-duox-veo-xs-9448',title:'Fermax DUOX PLUS VEO-XS 9448',category:'Access control',packId:'fermax-access-control',
  image:'fermax-cityline.webp',illustration:'fermax-duox-veo-xs-9448-training.svg',fascia:'fermax-veoxs9448-picture',
  source:{title:'Fermax DUOX PLUS VEO-XS user manual · 970157eid',url:pdf},
  scope:'Start a generated picture, then practise changing brightness, contrast or colour through the video shortcut. Values only affect the sample.',

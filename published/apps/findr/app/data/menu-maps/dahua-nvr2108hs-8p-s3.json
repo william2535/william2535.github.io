@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "profileId": "dahua-nvr2108hs-8p-s3",
+  "title": "Dahua NVR2108HS-8P-S3",
+  "baseline": "Network Video Recorder User Manual V2.4.2 §5.12.1",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Dahua NVR2108HS-8P-S3"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Dahua NVR2108HS-8P-S3 operating documentation",
+      "publisher": "Dahua",
+      "edition": "Network Video Recorder User Manual V2.4.2 §5.12.1",
+      "url": "https://www.manual.cr/dahua-technology/nvr2108hs-8p-s3/manual",
+      "pageQuery": true
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Main Menu → Maintenance",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Tap Log or Details",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Close details",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "maintenance",
+      "parentId": null,
+      "label": "Maintenance",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Select Maintenance in the simulated main menu.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 410
+        }
+      ]
+    },
+    {
+      "id": "log",
+      "parentId": "maintenance",
+      "label": "Log",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Open the local recorder log.",
+      "aliases": [
+        "event log",
+        "event history"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 410
+        }
+      ]
+    },
+    {
+      "id": "type",
+      "parentId": "log",
+      "label": "Type",
+      "kind": "selection",
+      "order": 3,
+      "summary": "Choose a log category or include all the sample events.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 410
+        }
+      ]
+    },
+    {
+      "id": "period",
+      "parentId": "log",
+      "label": "Time period",
+      "kind": "selection",
+      "order": 4,
+      "summary": "Choose a sample search period.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 410
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "parentId": "log",
+      "label": "Search",
+      "kind": "command",
+      "order": 5,
+      "summary": "Display the fictional entries matching the active criteria.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 410
+        }
+      ]
+    },
+    {
+      "id": "details",
+      "parentId": "log",
+      "label": "Details",
+      "kind": "status",
+      "order": 6,
+      "summary": "Open the selected entry. Previous and Next browse matching records.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 410
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Maintenance",
+      "Log",
+      "Type",
+      "Time period",
+      "Search",
+      "Details"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "profileId": "dedicated-micros-digital-sprite-2",
+  "title": "Dedicated Micros Digital Sprite 2",
+  "baseline": "16-way Operator Card",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Dedicated Micros Digital Sprite 2"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Dedicated Micros Digital Sprite 2 operating documentation",
+      "publisher": "Dedicated Micros",
+      "edition": "16-way Operator Card",
+      "url": "https://securexsecurity.co.uk/wp-content/uploads/2023/06/dedicated-micros-ds2-operating-instruction.pdf",
+      "totalPdfPages": 2
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Transport keys",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Play or Pause",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Mode",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "play",
+      "parentId": null,
+      "label": "Play Mode",
+      "kind": "command",
+      "order": 1,
+      "summary": "Use the transport keys to start the sample clip.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 1
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "parentId": "play",
+      "label": "Review Mode",
+      "kind": "command",
+      "order": 2,
+      "summary": "Press Play again from Play Mode to review the generated images.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 1
+        }
+      ]
+    },
+    {
+      "id": "pause",
+      "parentId": "play",
+      "label": "Pause",
+      "kind": "command",
+      "order": 3,
+      "summary": "Hold the current sample picture.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 1
+        }
+      ]
+    },
+    {
+      "id": "frame",
+      "parentId": "pause",
+      "label": "Frame advance / rewind",
+      "kind": "command",
+      "order": 4,
+      "summary": "Use the transport keys to step one sample frame at a time.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 1
+        }
+      ]
+    },
+    {
+      "id": "mode",
+      "parentId": "play",
+      "label": "Mode",
+      "kind": "command",
+      "order": 5,
+      "summary": "Leave playback and return to the sample standby display.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 1
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Play Mode",
+      "Review Mode",
+      "Pause",
+      "Frame advance / rewind",
+      "Mode"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

@@ -27,7 +27,7 @@ import {trainer as orisecWcp40k} from './orisec-wcp40k.mjs?findr_release=0.46.16
 import {trainer as net2Plus} from './paxton-net2-plus.mjs?findr_release=0.46.17-cabinet-practice';
 import {trainer as morleyDimension} from './morley-dimension-dx.mjs?findr_release=0.46.90';
 import {trainer as protec6500} from './protec-6500.mjs?findr_release=0.46.16-emulator-practice';
-import {trainer as comelit125} from './comelit-ipnvr125a.mjs?findr_release=0.43.101';
+import {trainer as comelit125} from './comelit-ipnvr125a.mjs?findr_release=0.47.4';
 import {trainer as lightsysAir} from './risco-lightsys-air.mjs?findr_release=0.47.2';
 import {trainer as adventXt2} from './tynetec-advent-xt2-manager.mjs?findr_release=0.46.99';
 import {trainer as castZfp} from './c-tec-cast-zfp-standalone.mjs?findr_release=0.46.21';
@@ -44,7 +44,7 @@ import {trainer as simplex105} from './simplex-4100es.mjs?findr_release=0.43.173
 
 import {trainer as axis106} from './axis-a1001.mjs?findr_release=0.47.0';
 
-import {trainer as hik107} from './hikvision-ids7208hqhi-k2-4s.mjs?findr_release=0.43.107';
+import {trainer as hik107} from './hikvision-ids7208hqhi-k2-4s.mjs?findr_release=0.47.4';
 
 import {trainer as hoch108} from './hochiki-firenet-plus.mjs?findr_release=0.46.96';
 
@@ -56,7 +56,7 @@ import {trainer as ems111} from './ems-smartcell-control-panel.mjs?findr_release
 
 import {trainer as fc112} from './fireclass-fc501.mjs?findr_release=0.43.173-menu-map-fc501-1';
 
-import {trainer as dh113} from './dahua-nvr2108hs-8p-s3.mjs?findr_release=0.43.113';
+import {trainer as dh113} from './dahua-nvr2108hs-8p-s3.mjs?findr_release=0.47.4';
 
 import {trainer as zt114} from './zeta-smartconnect-smart10-64.mjs?findr_release=0.46.99';
 
@@ -66,7 +66,7 @@ import {trainer as ai116} from './aiphone-gt-dmb-n.mjs?findr_release=0.47.1';
 
 import {trainer as bo117} from './bosch-avenar-panel-8000.mjs?findr_release=0.46.23';
 
-import {trainer as ds118} from './dedicated-micros-digital-sprite-2.mjs?findr_release=0.43.118';
+import {trainer as ds118} from './dedicated-micros-digital-sprite-2.mjs?findr_release=0.47.4';
 
 import {trainer as cy119} from './cygnus-smartnet-sn-cie20-a.mjs?findr_release=0.47.1';
 
@@ -76,13 +76,13 @@ import {trainer as es121} from './edwards-est3-3-lcd.mjs?findr_release=0.47.1';
 
 import {trainer as kf122} from './kilsen-kfp-af2.mjs?findr_release=0.47.3';
 
-import {trainer as fm123} from './fermax-duox-veo-xs-9448.mjs?findr_release=0.43.123';
+import {trainer as fm123} from './fermax-duox-veo-xs-9448.mjs?findr_release=0.47.4';
 
 import {trainer as si124} from './siemens-fc361-za.mjs?findr_release=0.47.3';
 
 import {trainer as ni126} from './nittan-evolution-1.mjs?findr_release=0.46.99';
 
-import {trainer as hw127} from './honeywell-hrde4x4.mjs?findr_release=0.43.127';
+import {trainer as hw127} from './honeywell-hrde4x4.mjs?findr_release=0.47.4';
 
 import {trainer as ty128} from './tyco-minerva-mzx125.mjs?findr_release=0.43.128';
 
@@ -90,11 +90,11 @@ import {trainer as vi129} from './videx-6256.mjs?findr_release=0.47.1';
 
 import {trainer as ax130} from './axis-s3008-mk-ii.mjs?findr_release=0.47.1';
 
-import {trainer as sv132} from './samsung-svr960c.mjs?findr_release=0.43.132';
+import {trainer as sv132} from './samsung-svr960c.mjs?findr_release=0.47.4';
 
 import {trainer as aj133} from './ajax-hub-2-jeweller.mjs?findr_release=0.43.133';
 
-import {trainer as be134} from './bell-system-bellagio.mjs?findr_release=0.43.134';
+import {trainer as be134} from './bell-system-bellagio.mjs?findr_release=0.47.4';
 
 import {trainer as vp135} from './visonic-powermax-pro.mjs?findr_release=0.43.135';
 
@@ -118,11 +118,11 @@ import {trainer as ats144} from './aritech-ats1110a-log.mjs?findr_release=0.43.1
 
 import {trainer as iq145} from './qolsys-iq-panel-2-plus-messages.mjs?findr_release=0.43.145';
 
-import {trainer as apex146} from './entrotec-apex-type23.mjs?findr_release=0.43.146';
+import {trainer as apex146} from './entrotec-apex-type23.mjs?findr_release=0.47.4';
 
 import {trainer as dmp147} from './dmp-xr550int-7872-events.mjs?findr_release=0.43.147';
 
-import {trainer as ultra148} from './comelit-ultra-ut9270-directory.mjs?findr_release=0.43.148';
+import {trainer as ultra148} from './comelit-ultra-ut9270-directory.mjs?findr_release=0.47.4';
 
 import {trainer as ac149} from './autocall-4007es-trouble-log.mjs?findr_release=0.46.99';
 

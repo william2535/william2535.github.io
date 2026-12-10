@@ -15,7 +15,7 @@ function view(s){
  return {title,lines:[title],...s,note:'This exercise rings no actual contact. Flat 27 and reception are invented; access, privacy, wiring and door release are not simulated.'};
 }
 export const trainer={
- id:'bell-system-bellagio',title:'Bell System Bellagio BGP-VIDEO',category:'Access control',packId:'bell-system-access-control',
+ id:'bell-system-bellagio',menuMapId:'bell-system-bellagio',title:'Bell System Bellagio BGP-VIDEO',category:'Access control',packId:'bell-system-access-control',
  image:'bell-system-bellagio.webp',illustration:'bell-system-bellagio-training.svg',fascia:'bellagio-video-call',
  source:{title:'Bell System Bellagio Digital Video Door Entry · PD–280 Issue 2A',url:source},
  scope:'Practise calling a fictional flat or reception on the surface-mount Bellagio video entrance panel. There are no access codes, lock actions or live calls.',

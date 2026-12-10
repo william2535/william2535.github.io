@@ -40,7 +40,7 @@ function view(s){
   note:'The timeline and picture are generated for practice. No recording, camera, network, archiving or export.'};
 }
 export const trainer={
- id:'honeywell-hrde4x4',title:'Honeywell HRDE4X4',category:'CCTV',packId:'honeywell-cctv',image:'honeywell-hrde4x4.webp',fascia:'honeywell-hrde4x4-timeline',
+ id:'honeywell-hrde4x4',menuMapId:'honeywell-hrde4x4',title:'Honeywell HRDE4X4',category:'CCTV',packId:'honeywell-cctv',image:'honeywell-hrde4x4.webp',fascia:'honeywell-hrde4x4-timeline',
  source:{title:'Honeywell HRDE4X4 User Guide · 900.0399 Rev 3.01',url:pdf},
  scope:'Local recorder Timeline Search excerpt: choose a demo date, hour, channel and minute. Red underlines mark available sample data; yellow marks the current choice.',
  controls:[{id:'search',label:'Search'},{id:'up',label:'Up'},{id:'down',label:'Down'},{id:'left',label:'Left'},{id:'right',label:'Right'},{id:'sel',label:'SEL'},{id:'esc',label:'ESC'}],

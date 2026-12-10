@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "profileId": "honeywell-hrde4x4",
+  "title": "Honeywell HRDE4X4",
+  "baseline": "900.0399 · Rev 3.01",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Honeywell HRDE4X4"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Honeywell HRDE4X4 operating documentation",
+      "publisher": "Honeywell",
+      "edition": "900.0399 · Rev 3.01",
+      "url": "https://www.ukwatchsecurity.co.uk/engineer-manuals/Manuals/Honeywell%20HRDE4X4%20DVR.pdf",
+      "totalPdfPages": 80
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Search and arrow keys",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "SEL",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "ESC",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "search",
+      "parentId": null,
+      "label": "Search",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the recorder search screen.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 37
+        }
+      ]
+    },
+    {
+      "id": "timeline",
+      "parentId": "search",
+      "label": "Timeline Search",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Use the timeline rather than the event list.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38
+        }
+      ]
+    },
+    {
+      "id": "date",
+      "parentId": "timeline",
+      "label": "Date",
+      "kind": "selection",
+      "order": 3,
+      "summary": "Choose a sample day.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38
+        }
+      ]
+    },
+    {
+      "id": "hour",
+      "parentId": "timeline",
+      "label": "24-hour timeline",
+      "kind": "selection",
+      "order": 4,
+      "summary": "Select an hour on the day timeline.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38
+        }
+      ]
+    },
+    {
+      "id": "channel",
+      "parentId": "timeline",
+      "label": "Channel",
+      "kind": "selection",
+      "order": 5,
+      "summary": "Choose All or one channel with Up and Down.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 39
+        }
+      ]
+    },
+    {
+      "id": "minute",
+      "parentId": "timeline",
+      "label": "60-minute timeline",
+      "kind": "selection",
+      "order": 6,
+      "summary": "Move the marker along the selected hour.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 39
+        }
+      ]
+    },
+    {
+      "id": "preview",
+      "parentId": "minute",
+      "label": "Playback",
+      "kind": "status",
+      "order": 7,
+      "summary": "Press SEL to show a generated frame if the chosen point has a sample clip.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 39
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Search",
+      "Timeline Search",
+      "Date",
+      "24-hour timeline",
+      "Channel",
+      "60-minute timeline",
+      "Playback"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

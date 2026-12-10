@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "profileId": "samsung-svr960c",
+  "title": "Samsung Techwin SVR-960C",
+  "baseline": "SVR Series User Manual §5.2.4",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Samsung Techwin SVR-960C"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Samsung Techwin SVR-960C operating documentation",
+      "publisher": "Samsung Techwin",
+      "edition": "SVR Series User Manual §5.2.4",
+      "url": "https://download.masterbc.co.rs/static/documents/1499_3.pdf",
+      "totalPdfPages": 137
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Search and arrow keys",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Play / Enter",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Func",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "thumbnail",
+      "parentId": null,
+      "label": "Thumbnail Search",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the thumbnail search page.",
+      "aliases": [
+        "thumbnail playback"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 48
+        }
+      ]
+    },
+    {
+      "id": "channel",
+      "parentId": "thumbnail",
+      "label": "Channel",
+      "kind": "selection",
+      "order": 2,
+      "summary": "Select a camera channel from the practice set.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 49
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "parentId": "thumbnail",
+      "label": "Start Time",
+      "kind": "selection",
+      "order": 3,
+      "summary": "Choose the starting date and time.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 49
+        }
+      ]
+    },
+    {
+      "id": "interval",
+      "parentId": "thumbnail",
+      "label": "Interval",
+      "kind": "selection",
+      "order": 4,
+      "summary": "Set the spacing between generated thumbnail examples.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 49
+        }
+      ]
+    },
+    {
+      "id": "results",
+      "parentId": "thumbnail",
+      "label": "View Video",
+      "kind": "command",
+      "order": 5,
+      "summary": "Press Search to show 16 sample thumbnails.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 49
+        }
+      ]
+    },
+    {
+      "id": "select",
+      "parentId": "results",
+      "label": "Select Video",
+      "kind": "command",
+      "order": 6,
+      "summary": "Open a synthetic picture at the chosen thumbnail time.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 49
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Thumbnail Search",
+      "Channel",
+      "Start Time",
+      "Interval",
+      "View Video",
+      "Select Video"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

@@ -34,7 +34,7 @@ function view(s){
     current:match?at+' · Synthetic preview frame':at+' · No sample recording',note};
 }
 export const trainer={
-  id:'hikvision-ids7208hqhi-k2-4s',title:'Hikvision iDS-7208HQHI-K2/4S',category:'CCTV',packId:'hikvision-cctv',
+  id:'hikvision-ids7208hqhi-k2-4s',menuMapId:'hikvision-ids7208hqhi-k2-4s',title:'Hikvision iDS-7208HQHI-K2/4S',category:'CCTV',packId:'hikvision-cctv',
   image:'hikvision-ds7200-huhi-hqhi-shared.webp',fascia:'hikvision-v428-playback',
   source:{title:'Hikvision Turbo HD DVR User Manual · UD25801B V4.28.000',url:guide},
   scope:'Local Playback in the V4.28.000 manual for iDS-7208HQHI-K2/4S. Browse a sample date, channel and timeline; not another firmware or the iDS-7208HUHI-M2/PXT.',

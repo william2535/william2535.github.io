@@ -59,7 +59,7 @@ function view(s){
    note:'Generated pictures, dates and channel names only. The simulated recorder has no real video, device connection or copy controls.'};
 }
 export const trainer={
- id:'samsung-svr960c',title:'Samsung Techwin SVR-960C',category:'CCTV',packId:'samsung-cctv',image:'samsung-svr960c.webp',illustration:'samsung-svr960c-training.svg',fascia:'samsung-svr960c-thumbnails',
+ id:'samsung-svr960c',menuMapId:'samsung-svr960c',title:'Samsung Techwin SVR-960C',category:'CCTV',packId:'samsung-cctv',image:'samsung-svr960c.webp',illustration:'samsung-svr960c-training.svg',fascia:'samsung-svr960c-thumbnails',
  source:{title:'Samsung Techwin SVR Series User Manual · SVR-960C',url:source},
  scope:'Practise thumbnail search on the nine-channel SVR-960C front panel, using synthetic pictures on sample channels 1 and 2 only.',
  controls:[

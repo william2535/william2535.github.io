@@ -41,7 +41,7 @@ function view(s){
     rows:list,types,periods,focus,current:focus?.what||'',note};
 }
 export const trainer={
-  id:'dahua-nvr2108hs-8p-s3',title:'Dahua NVR2108HS-8P-S3',category:'CCTV',packId:'dahua-cctv',
+  id:'dahua-nvr2108hs-8p-s3',menuMapId:'dahua-nvr2108hs-8p-s3',title:'Dahua NVR2108HS-8P-S3',category:'CCTV',packId:'dahua-cctv',
   image:'dahua-nvr-hs-compact.webp',fascia:'dahua-nvr-v242-log',
   source:{title:'Dahua Network Video Recorder User Manual · V2.4.2',url:guide},
   scope:'Local Main Menu → Maintenance → Log. Search sample time ranges, select a result and view details; matching V2.4.2 reference for NVR2108HS-8P-S3.',

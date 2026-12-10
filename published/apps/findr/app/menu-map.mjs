@@ -1,6 +1,6 @@
 import {renderMapTrainingLinks} from './training-menu-map.mjs';
 import {prepareMenuMap,searchMenuMaps,menuBreadcrumbs,menuChildren,menuNodeKind,menuCodeLabel,menuReferenceText,menuSourceLink} from './menu-map-engine.mjs?findr_release=0.46.22';
-import {MENU_MAP_FAMILIES,MENU_MAP_PUBLISHED,MENU_MAP_EXPERIMENTAL,menuMapFamily,menuMapType,menuEntryRoutes,menuSimulationLabel} from './menu-map-registry.mjs?findr_release=0.47.3';
+import {MENU_MAP_FAMILIES,MENU_MAP_PUBLISHED,MENU_MAP_EXPERIMENTAL,menuMapFamily,menuMapType,menuEntryRoutes,menuSimulationLabel} from './menu-map-registry.mjs?findr_release=0.47.4';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const href = (profile='',node='') => '#menus'+(profile?'/'+encodeURIComponent(profile):'')+(node?'/'+encodeURIComponent(node):'');

@@ -18,7 +18,7 @@ function view(s){
  return {...s,title:lines[0],lines,note:s.cancelled?'Sample call cancelled. The panel returned to standby.':'Offline practice only. Flat 27 is fictional. Call progress is illustrative; no call, camera, reader, door or network is connected.'};
 }
 export const trainer={
- id:'entrotec-apex-type23',title:'CAME Entrotec Apex Type 23 OLED',category:'Access control',packId:'entrotec-access-control',
+ id:'entrotec-apex-type23',menuMapId:'entrotec-apex-type23',title:'CAME Entrotec Apex Type 23 OLED',category:'Access control',packId:'entrotec-access-control',
  image:'entrotec-apex.webp',illustration:'entrotec-apex-type23-training.svg',fascia:'entrotec-apex-type23',
  source:{title:'CAME Entrotec Equality Act call panel brochure · Apex Type 23',url:guide},
  scope:'Practice dialling fictional flat 27, checking the sample call-progress display and cancelling. The 4-column Type 23 layout is shown; the Type 17 and Elite DDA are different.',

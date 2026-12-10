@@ -74,7 +74,7 @@ function view(state){
   }
 }
 export const trainer={
-  id:'comelit-ipnvr125a',title:'Comelit IPNVR125A',category:'CCTV',fascia:'comelit-ipnvr125a-rack',
+  id:'comelit-ipnvr125a',menuMapId:'comelit-ipnvr125a',title:'Comelit IPNVR125A',category:'CCTV',fascia:'comelit-ipnvr125a-rack',
   scope:'IPNVR125A rack face and a separate simulated monitor. Search the fictional Device Log by main type, subtype and date/time, or compare sample stream and disk information. Administrator can register one dummy camera channel.',
   image:'comelit-ipnvr125a.webp',packId:'comelit-cctv',
   source:{title:'Comelit IP100 Network Video Recorder User Manual · MT_IPNVR_100_EN_9ED',url},

@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "profileId": "comelit-ipnvr125a",
+  "title": "Comelit IPNVR125A",
+  "baseline": "MT_IPNVR_100_EN_9ED",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Comelit IPNVR125A"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Comelit IPNVR125A operating documentation",
+      "publisher": "Comelit",
+      "edition": "MT_IPNVR_100_EN_9ED",
+      "url": "https://staticpro.comelitgroup.com/storage/2018/11/10004/MT_IPNVR_100_EN_9ED.pdf",
+      "totalPdfPages": 48
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "System tabs and log filters",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Tap the report",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Switch System tab",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "system",
+      "parentId": null,
+      "label": "System",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the supported reports under System.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 33
+        }
+      ]
+    },
+    {
+      "id": "device-log",
+      "parentId": "system",
+      "label": "Device Log",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Browse the generated recorder events.",
+      "aliases": [
+        "event log"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 33
+        }
+      ]
+    },
+    {
+      "id": "main-type",
+      "parentId": "device-log",
+      "label": "Main Type of Log",
+      "kind": "selection",
+      "order": 3,
+      "summary": "Choose all types or limit the sample results to Alarm, Exception or Operation.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 33
+        }
+      ]
+    },
+    {
+      "id": "sub-type",
+      "parentId": "device-log",
+      "label": "Sub Type",
+      "kind": "selection",
+      "order": 4,
+      "summary": "Narrow the demo exception records by subtype.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 33
+        }
+      ]
+    },
+    {
+      "id": "date-range",
+      "parentId": "device-log",
+      "label": "From / To",
+      "kind": "selection",
+      "order": 5,
+      "summary": "Narrow the sample event list by date and time.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 33
+        }
+      ]
+    },
+    {
+      "id": "stream",
+      "parentId": "system",
+      "label": "Stream Info",
+      "kind": "status",
+      "order": 6,
+      "summary": "Read the sample main and sub-stream values for each channel.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 33
+        }
+      ]
+    },
+    {
+      "id": "hdd",
+      "parentId": "system",
+      "label": "HDD Setting",
+      "kind": "status",
+      "order": 7,
+      "summary": "Check the simulated disk capacity and free space. This trainer shows status only.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 34
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "System",
+      "Device Log",
+      "Main Type of Log",
+      "Sub Type",
+      "From / To",
+      "Stream Info",
+      "HDD Setting"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}
