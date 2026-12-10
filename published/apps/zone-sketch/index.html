@@ -2141,6 +2141,7 @@ body.cctvWorkspace .busy{z-index:120}
   <section id="zs3dFireReview" aria-label="Review crowd reactions" hidden style="margin:.65rem 0">
    <div class="zs3dBar">
     <label><span class="zs3dMeta">Follow </span><select id="zs3dFireFollowPerson" aria-label="Follow an occupant"><option value="">Whole plan</option></select></label>
+    <label class="zs3dMeta">People <select id="zs3dFireDisplay" aria-label="People display"><option value="figures" selected>Figures</option><option value="dots">Dots</option></select></label>
     <button type="button" id="zs3dFirePause">Pause</button>
     <label class="zs3dMeta">Replay <select id="zs3dFireReviewRate" aria-label="Crowd playback speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="10">10×</option><option value="30">30×</option><option value="60">60×</option></select></label>
    </div>
@@ -2168,7 +2169,7 @@ body.cctvWorkspace .busy{z-index:120}
       <button type="button" id="zs3dFireScatter">Scatter occupants</button>
       <button type="button" id="zs3dFireRemove" aria-pressed="false">Remove occupants</button>
      </div>
-     <p id="zs3dFireExperimental" class="zs3dMeta" hidden><strong>Experimental crowd (36–100).</strong> The overview uses simple dots for smoother replay. Use Follow for full detail. Practice only, not an occupancy or evacuation assessment.</p>
+     <p id="zs3dFireExperimental" class="zs3dMeta" hidden><strong>Experimental crowd (36–100).</strong> Figures are shown by default. Switch People to Dots if playback slows down, or use Follow for a close-up. Practice only, not an occupancy or evacuation assessment.</p>
      <p id="zs3dFirePlacement" class="zs3dMeta" role="status" hidden></p>
     </div>
     <div class="zs3dBar"><button type="button" id="zs3dFireRun">Start fire drill</button><button type="button" id="zs3dFireClear">Clear scenario</button></div>
@@ -9626,7 +9627,7 @@ function fireStop(reset=true){
 }
 function fireReset(){
  fireCompareStop();fireComparePair=null;el('FireScenarioStair').value='';
- fireStop();fire.origin=null;fire.route=[];fire.edit='';fire.cursor=null;fire.layer=null;fire.sceneProject=null;fire.showRooms=false;fire.trialSeed=null;fire.startUndo=[];fire.placeNote='';fireAssistPlanRestore(null);el('FireExamples').open=false;el('FireCompare').open=false;el('FireKeyEvents').open=false;el('FireReview').hidden=true;el('FireFollowPerson').value='';
+ fireStop();fire.origin=null;fire.route=[];fire.edit='';fire.cursor=null;fire.layer=null;fire.sceneProject=null;fireFigureCache=null;el('FireDisplay').value='figures';fire.showRooms=false;fire.trialSeed=null;fire.startUndo=[];fire.placeNote='';fireAssistPlanRestore(null);el('FireExamples').open=false;el('FireCompare').open=false;el('FireKeyEvents').open=false;el('FireReview').hidden=true;el('FireFollowPerson').value='';
  for(const id of ['FireDrill','FirePlan','FireSettings','FireAssumptions','FireRunDetails','FireSignHelp'])el(id).open=false;el('FireFollowSigns').checked=false;el('FireCrowd').checked=true;el('FireReroute').checked=true;el('FireSmoke').value='advanced';el('FireSmokeLeak').checked=true;el('FirePeopleCount').value='6';el('FireSpeed').value='1';el('FireDelay').value='15';el('FireSpread').value='1';el('FireSlabDelay').value='85';el('FireWall').value='180';el('FireDoor').value='120';el('FireLength').value='300';el('FirePlayback').value='30';fire.show=true;
 }
 const fireT=t=>fmt(Math.round(t))+' s';
@@ -10003,6 +10004,51 @@ function drawEvacProne(f,p,layer,number){
  svg('text',{x:0,y:-7,fill:dark,'font-size':7,'font-weight':850,'text-anchor':'middle'},String(number),g);
  svg('title',{},'Person '+number+' · '+(f.status==='fatal'?'simulated death':f.status==='unresponsive'?'overcome by simulated smoke':'fell in the drill'),g);
 }
+// Reuse full-body silhouettes for large drills instead of rebuilding a
+// separate collection of limb paths for every person on every replay frame.
+let fireFigureCache=null;
+function fireFigureLayer(target,total){
+ if(!fireFigureCache){
+  const layer=svg('g',{'aria-hidden':'true','pointer-events':'none','data-fire-figures-layer':''},null,target);
+  const defs=svg('defs',{},null,layer);
+  function define(name,limbs,head){
+   const g=svg('g',{id:'zs3d-figure-'+name},null,defs);
+   svg('path',{d:limbs,fill:'none',stroke:'currentColor','stroke-width':1.35,'stroke-linecap':'round','stroke-linejoin':'round'},null,g);
+   svg('circle',{cx:head[0],cy:head[1],r:1.9,fill:'#f2bf98',stroke:'currentColor','stroke-width':.48},null,g);
+  }
+  define('still','M0 -10 L0 -5 M0 -9 L-3 -6 M0 -9 L3 -6 M0 -5 L-2 0 M0 -5 L2 0',[0,-12.25]);
+  define('a','M1 -10 L0 -5 M0 -8 L4 -7 L4 -9 M0 -8 L-3 -6 M0 -5 L3 -2 L5 0 M0 -5 L-3 -2 L-4 -1',[1.1,-12.2]);
+  define('b','M1.5 -10 L0 -5 M.5 -8 L-3 -7 L-4 -8 M.5 -8 L4 -6 M0 -5 L-3 -2 L-5 0 M0 -5 L2 -3 L4 -1',[1.7,-12.15]);
+  define('press','M2 -10 L0 -5 M1 -8 L4 -7 L5 -8 M1 -8 L4 -5 M0 -5 L-2 0 M0 -5 L1.5 0',[2,-12]);
+  define('stuck','M0 -10 L0 -5 M0 -9 L-3 -6 M0 -9 L3 -7 M0 -5 L-2 0 M0 -5 L2 0 M5 -13 L5 -10.8 M5 -9 L5 -8.8',[0,-12.25]);
+  define('down','M4 -1 L-1 -1 M-1 -1 L-4 0 M-1 -1 L-5 -2 M3 -1 L1 -3',[5.4,-1.6]);
+  fireFigureCache={layer,nodes:[]};
+ }
+ const {layer,nodes}=fireFigureCache;
+ if(layer.parentNode!==target)target.append(layer);
+ while(nodes.length<total){
+  const i=nodes.length+1;
+  const obj=svg('use',{'data-fire-crowd-full':i,'data-fire-occupant':i},null,layer);
+  nodes.push(obj);
+ }
+ for(let i=total;i<nodes.length;i++)nodes[i].setAttribute('visibility','hidden');
+ return nodes;
+}
+function firePaintFigure(node,f,project,i){
+ const [x,y]=project(point(f.x,f.y,.035));
+ const [aim]=project(point(f.x+Math.cos(f.angle||0),f.y+Math.sin(f.angle||0),.035));
+ const reduced=uiReducedMotion||fireFigureMotionQuery.matches,walk=f.status==='running'||f.reaction==='assisting';
+ const press=['queuing','crowding'].includes(f.reaction);
+ const dying=f.down||f.status==='unresponsive'||f.status==='fatal';
+ const pose=dying?'down':f.status==='stuck'?'stuck':press?'press':walk&&!reduced?(Math.floor(fire.clock*7+i*.63)%2?'a':'b'):'still';
+ const color=f.status==='exit'?'#218253':f.status==='fatal'?'#664041':f.status==='unresponsive'||ordinaryStuck(f)?'#9a4b24':press?'#ae681e':f.reaction==='assisting'?'#633e87':'#224d73';
+ const attrs={href:'#zs3d-figure-'+pose,color,visibility:'visible','data-fire-walker':f.status,'data-fire-reaction':f.reaction,'data-fire-gait':dying?'still':walk?'running':'still'};
+ for(const [k,v] of Object.entries(attrs))if(node.getAttribute(k)!==v)node.setAttribute(k,v);
+ node.setAttribute('transform','translate('+x+' '+y+') scale('+((aim<x?-1:1)/view.zoom)+' '+1/view.zoom+')');
+}
+function ordinaryStuck(f){return f.status==='stuck'||f.reaction==='hesitating'||f.status==='signal';}
+const fireFigureMotionQuery=matchMedia('(prefers-reduced-motion: reduce)');
+
 function drawCrowdDot(f,p,layer,number){
  const [cx,cy]=p(point(f.x,f.y,.045));
  const colour=f.status==='exit'?'#218253':f.status==='fatal'?'#664041':f.status==='signal'?'#367599':f.down||f.status==='unresponsive'||f.status==='stuck'||['hesitating','queuing','crowding'].includes(f.reaction)?'#cf7427':'#224d73';
@@ -10049,7 +10095,7 @@ function paintFireRun(){
    const [x,y]=p(point(o.x,o.y,heightOf(o)));svg('circle',{cx:x,cy:y,r:8/view.zoom,fill:'none',stroke:'#b33925','stroke-width':2.1/view.zoom,'data-fire-response':o.id},null,layer);
   }
   if(r.crowd){
-   const follow=Number(el('FireFollowPerson').value),overview=r.crowd.length>=fireExperimentalFrom;
+   const follow=Number(el('FireFollowPerson').value),dots=el('FireDisplay').value==='dots',large=r.crowd.length>=fireExperimentalFrom,overview=dots||large;
    const offset=(f,x)=>{const [u,v]=p(x);return [u+(f.assistSlot||0)*7/view.zoom,v+Math.abs(f.assistSlot||0)*2/view.zoom];};
    for(const a of r.crowd){
     const f=fireCrowdFrame(a,fire.clock);if(f?.reaction!=='beingAssisted')continue;
@@ -10060,9 +10106,13 @@ function paintFireRun(){
     if(f.status==='fatal'||f.status==='unresponsive'||f.down)drawEvacProne(f,project,layer,i+1);
     else drawEvacRunner(f,f.angle,project,fire.clock*(9+i*.7)+i*.9,(f.status==='running'||f.reaction==='assisting'),['callpoint','escapeCall','earlyEscape'].includes(f.reaction)||r.speed>=2||a.speed>=2,f.status,layer,i+1,true,f.reaction);
    };
+   const figures=!dots&&large?fireFigureLayer(layer,r.crowd.length):null;
    for(const [i,a] of r.crowd.entries()){
-    const f=fireCrowdFrame(a,fire.clock);if(!f||overview&&i+1===follow)continue;
-    if(overview)drawCrowdDot(f,f.assistSlot?(x=>offset(f,x)):p,layer,i+1);else person(i,f);
+    const f=fireCrowdFrame(a,fire.clock);if(!f||overview&&i+1===follow){figures?.[i].setAttribute('visibility','hidden');continue;}
+    const project=f.assistSlot?(x=>offset(f,x)):p;
+    if(dots)drawCrowdDot(f,project,layer,i+1);
+    else if(figures)firePaintFigure(figures[i],f,project,i);
+    else person(i,f);
    }
    if(overview&&follow>0&&follow<=r.crowd.length){const f=fireCrowdFrame(r.crowd[follow-1],fire.clock);if(f)person(follow-1,f);}
   }
@@ -10076,9 +10126,14 @@ function paintFireRun(){
    drawEvacRunner(at,heading,p,fire.clock*(r.speed>=2?8:4)+i*.9,moving,r.speed>=2,finished?(a.exit?(r.signs?'exit':'endpoint'):'stuck'):'route',layer,i+1,false,moving&&step>=a.searchAt&&step<a.foundAt?'searching':'');
   }
  }
- if(!r&&signMode())for(const [i,at] of fire.route.entries()){
-  if(fire.route.length>=fireExperimentalFrom)drawCrowdDot({...at,status:'waiting',reaction:'waiting'},p,layer,i+1);
-  else drawEvacRunner(at,0,p,0,false,false,'waiting',layer,i+1,true);
+ if(!r&&signMode()){
+  const dots=el('FireDisplay').value==='dots',figures=!dots&&fire.route.length>=fireExperimentalFrom?fireFigureLayer(layer,fire.route.length):null;
+  for(const [i,at] of fire.route.entries()){
+   const f={...at,angle:0,status:'waiting',reaction:'waiting'};
+   if(dots)drawCrowdDot(f,p,layer,i+1);
+   else if(figures)firePaintFigure(figures[i],f,p,i);
+   else drawEvacRunner(at,0,p,0,false,false,'waiting',layer,i+1,true);
+  }
  }
  const exitDoors=fire.exitDoors||new Set();
  for(const [i,door] of (model.doors||[]).entries()){
@@ -10229,7 +10284,7 @@ function fireUseBaseline(b,restoreInputs=false){
 }
 // Per-site rehearsal preferences only: never save drawing points or demo settings.
 const fireSiteFlags=['FireCrowd','FireReroute','FireSmokeLeak'];
-const fireSiteValues=['FireSmoke','FirePeopleCount',...fireAssumptions];
+const fireSiteValues=['FireSmoke','FirePeopleCount','FireDisplay',...fireAssumptions];
 function fireSiteSettingKey(){
  return model?.demo||!model?.project?null:'zs3d-fire-settings-v1:'+model.project;
 }
@@ -10442,6 +10497,7 @@ function fireBind(){
   paintFireRun();fireReviewPaint();
  };
  el('FirePause').onclick=firePauseReview;
+ el('FireDisplay').onchange=()=>{fireSaveSiteSettings('FireDisplay');paintFireRun();};
  el('FireReviewRate').onchange=()=>{
   const r=fire.run;if(!r?.crowd)return;r.playback=Number(el('FireReviewRate').value);fire.last=performance.now()-fire.clock*1000/r.playback;fireUi();
  };
@@ -11911,6 +11967,18 @@ function finishPointer(e,tap){
  if(isFire()&&fire.run?.crowd?.flow?.length){
   const hit=(fire.flowHits||[]).map(o=>({...o,d:Math.hypot(o.x-x,o.y-y)})).filter(o=>o.d<12/view.zoom).sort((a,b)=>a.d-b.d)[0];
   if(hit){fireFlowPick(hit.g);return;}
+ }
+ if(isFire()&&fire.run?.crowd&&fire.sceneProject){
+  const dotMode=el('FireDisplay').value==='dots',zoom=view.zoom;
+  let best=11/zoom,which=-1;
+  for(const [i,a] of fire.run.crowd.entries()){
+   const f=fireCrowdFrame(a,fire.clock);if(!f)continue;
+   const [u,v]=fire.sceneProject(point(f.x,f.y,.035)),off=f.assistSlot||0;
+   const dx=u+off*7/zoom-x,dy=v+Math.abs(off)*2/zoom-y;
+   const d=Math.min(Math.hypot(dx,dy),dotMode||f.down||['fatal','unresponsive'].includes(f.status)?Infinity:Math.hypot(dx,dy-10/zoom));
+   if(d<best){best=d;which=i;}
+  }
+  if(which>=0){const pick=el('FireFollowPerson');pick.value=String(which+1);pick.onchange();return;}
  }
  if(cctvOutsideMode()&&horde.outsideStep){pickHordeExterior(scene._ground(x,y));return;}
  if(personPlacing){
