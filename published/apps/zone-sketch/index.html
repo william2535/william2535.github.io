@@ -2242,7 +2242,7 @@ body.cctvWorkspace .busy{z-index:120}
      </details>
      <details id="zs3dFireAssumptions" class="zs3dFireAssume"><summary>Timing and fire spread</summary>
      <div class="zs3dGrid"><label>Occupant speed (m/s)<input id="zs3dFireSpeed" type="number" value="1" min=".2" max="3" step=".1"></label><label>Delay after alarm (s)<input id="zs3dFireDelay" type="number" value="15" min="0" max="120" step="1"></label></div>
-     <div class="zs3dGrid"><label>Wall delay (practice s)<input id="zs3dFireWall" type="number" value="180" min="5" max="900" step="1"></label><label>FD30 base delay (practice s)<input id="zs3dFireDoor" type="number" value="120" min="5" max="900" step="1"></label><label>Fire spread speed<select id="zs3dFireSpread"><option value="0.5">Slow · 0.5×</option><option value="0.75">Gentle · 0.75×</option><option value="1" selected>Standard · 1×</option><option value="1.5">Fast · 1.5×</option><option value="2">Very fast · 2×</option></select></label><label>Run length<select id="zs3dFireLength"><option value="120">2 simulated min</option><option value="300" selected>5 simulated min</option><option value="600">10 simulated min</option></select></label><label>Playback<select id="zs3dFirePlayback"><option value="1" selected>1× · real time</option><option value="2">2×</option><option value="4">4×</option><option value="10">10×</option><option value="30">30×</option><option value="60">60×</option></select></label></div>
+     <div class="zs3dGrid"><label>Wall delay (practice s)<input id="zs3dFireWall" type="number" value="180" min="5" max="900" step="1"></label><label>FD30 base delay (practice s)<input id="zs3dFireDoor" type="number" value="120" min="5" max="900" step="1"></label><label>Fire spread speed<select id="zs3dFireSpread"><option value="0.5">Slow · 0.5×</option><option value="0.75">Gentle · 0.75×</option><option value="1" selected>Standard · 1×</option><option value="1.5">Fast · 1.5×</option><option value="2">Very fast · 2×</option></select></label><p class="zs3dMeta" style="grid-column:1/-1;margin:0">Flames spread more slowly across large open areas than smoke. The sketch does not model actual fuel, ventilation or outdoor surface conditions.</p><label>Run length<select id="zs3dFireLength"><option value="120">2 simulated min</option><option value="300" selected>5 simulated min</option><option value="600">10 simulated min</option></select></label><label>Playback<select id="zs3dFirePlayback"><option value="1" selected>1× · real time</option><option value="2">2×</option><option value="4">4×</option><option value="10">10×</option><option value="30">30×</option><option value="60">60×</option></select></label></div>
       <label id="zs3dFireSlabRow" hidden>Floor burn-through delay (practice s)<input id="zs3dFireSlabDelay" type="number" value="85" min="10" max="600" step="1">
       <small>Only for aligned floors. Fire only; this is not a structural or fire-resistance rating.</small>
      </label>
@@ -8497,7 +8497,20 @@ function fireField(model,origin,wallSeconds,doorSeconds,limit,closeAt=0,smoke=fa
  const pocket=layout.rooms.find(r=>r.area.length*layout.dx*layout.dy<=15&&r.area.includes(originCell));
  const held=pocket?new Set(pocket.area):null;
  const inPocket=q=>!!held?.has(layout.cell(q.x,q.y));
- const boostFor=(a,b)=>!held?1:inPocket(a)&&inPocket(b)?.81:1.36;
+ // Fictional flame-only constraint. The drawing has no fuel map: an open
+ // span should not behave like connected combustible furnishings.
+ const openFactor=new Float32Array(layout.exterior.length);
+ if(!smoke){
+  openFactor.fill(1); // wall raster cells should not add an artificial slow strip at openings
+  for(const room of layout.rooms){
+   const area=room.area.length*layout.dx*layout.dy;
+   const factor=1-.60*Math.max(0,Math.min(1,(area-24)/60));
+   for(const k of room.area)openFactor[k]=factor;
+  }
+  // Edge-connected space is unknown if the sketch does not enclose any rooms.
+  for(let k=0;k<openFactor.length;k++)if(layout.exterior[k])openFactor[k]=layout.rooms.length?.24:.5;
+ }
+ const flameSpace=q=>openFactor[layout.cell(q.x,q.y)]||.5;
  const walls=drawnWalls.map(([a,b],i)=>({a,b,i,kind:'wall',delay:wallSeconds}));
  const doors=(model.doors||[]).map((o,i)=>({...o,i,kind:o.fireDoor?'fire door':'opening',delay:o.fireDoor?fireDoorPracticeDelay(o.fireDoorRating,doorSeconds):0}));
  const bins=Array.from({length:n},()=>[]),dist=new Float64Array(n),events=new Map();dist.fill(Infinity);
@@ -8513,7 +8526,7 @@ function fireField(model,origin,wallSeconds,doorSeconds,limit,closeAt=0,smoke=fa
   return t>1e-9&&t<=1+1e-9&&u>=-1e-9&&u<=1+1e-9?t:null;
  }
  function between(p,q,parts,startAt=0){
-  const rx=q.x-p.x,ry=q.y-p.y,found=[],length=Math.hypot(rx,ry),boost=boostFor(p,q)*rate;
+  const rx=q.x-p.x,ry=q.y-p.y,found=[],length=Math.hypot(rx,ry);
   for(const s of parts){const t=crossing(p,q,s,rx,ry);if(t!==null)found.push([t,s]);}
   if(smoke){
    const travel=length/fireSmokePractice.speed;
@@ -8535,12 +8548,17 @@ function fireField(model,origin,wallSeconds,doorSeconds,limit,closeAt=0,smoke=fa
    }
    return {total:travel+delay,paid:[]};
   }
-  if(!found.length)return {total:fireTravel(startAt,length,boost),paid:[]};
+  const openness=Math.min(flameSpace(p),flameSpace(q)),inOpen=openness<.97;
+  const boost=rate*openness*(!held?1:inPocket(p)&&inPocket(q)?.81:inOpen?1:1.36);
+  // Cap the late front across open/unknown space, even after long acceleration.
+  const cap=rate*(.055+.50*openness);
+  const flameTravel=(at,d)=>Math.max(fireTravel(at,d,boost),inOpen?d/cap:0);
+  if(!found.length)return {total:flameTravel(startAt,length),paid:[]};
   found.sort((a,b)=>a[0]-b[0]);
   let at=startAt,last=0;const paid=[];
   for(let j=0;j<found.length;){
    const [t]=found[j],group=[];while(j<found.length&&Math.abs(found[j][0]-t)<1e-5){group.push(found[j++][1]);}
-   at+=fireTravel(at,length*Math.max(0,t-last),boost);last=t;
+   at+=flameTravel(at,length*Math.max(0,t-last));last=t;
    const active=group.filter(s=>s.delay&&!(s.kind==='fire door'&&at<closeAt)&&!(s.kind==='wall'&&group.some(d=>{
     if(d.kind==='wall')return false;
     const ax=s.b.x-s.a.x,ay=s.b.y-s.a.y,bx=d.b.x-d.a.x,by=d.b.y-d.a.y;
@@ -8549,7 +8567,7 @@ function fireField(model,origin,wallSeconds,doorSeconds,limit,closeAt=0,smoke=fa
    let winner=null,delay=0;for(const s of active){const d=practiceBarrierDelay(s.kind,s.delay,at);if(d>delay){winner=s;delay=d;}}
    if(winner){paid.push({s:winner,arriving:at,delay});at+=delay;}
   }
-  at+=fireTravel(at,length*Math.max(0,1-last),boost);
+  at+=flameTravel(at,length*Math.max(0,1-last));
   return {total:at-startAt,paid};
  }
  const seeds=sources||[{p:origin,at:0}];
