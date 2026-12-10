@@ -2072,6 +2072,14 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dDialog #zs3dFireRun{background:#8d3624;color:#fff;border-color:#8d3624}
 #zs3dFire button:disabled{opacity:.45}
 #zs3dFire button[aria-pressed=true]{background:#fbedde!important;border-color:#956042!important}
+#zs3dFireRoomDebrief{margin:.65rem 0;padding:.65rem .75rem;border:1px solid #d5c19d;border-radius:12px;background:#fffcf6;color:#293d4e}
+#zs3dFireRoomDebrief h3{margin:0 0 .25rem;font-size:1rem}
+#zs3dFireRoomDebriefInfo{margin:.25rem 0 .45rem}
+#zs3dFireRoomDebriefList{list-style:none;padding:0;margin:.4rem 0 0;display:grid;gap:.35rem}
+#zs3dFireRoomDebriefList:empty{display:none}
+#zs3dFireRoomDebriefList button{width:100%;display:grid;gap:.15rem;min-height:44px;text-align:left;background:#fff}
+#zs3dFireRoomDebriefList button[aria-pressed="true"]{border-color:#966321;background:#fff0d6}
+#zs3dFireRoomDebriefList small{font-weight:500;line-height:1.35;color:#465564}
 #zs3dFireTimeline{max-height:11rem;overflow:auto;padding-inline-start:1.5rem}
 #zs3dFireModelBox a{color:#234d75;text-underline-offset:3px;margin-right:7px;font-size:.83rem}
 .fireKey{display:inline-block;width:.62em;height:.62em;border-radius:50%;margin-right:3px;background:#35758a}.fireKey.heat{background:#ad4b28}
@@ -2176,6 +2184,12 @@ body.cctvWorkspace .busy{z-index:120}
    </div>
    <div style="display:flex;gap:.65rem;align-items:center"><input id="zs3dFireSeek" type="range" min="0" max="300" step=".125" value="0" aria-label="Scrub through the simulated drill" style="flex:1;min-width:0"><span class="zs3dMeta" id="zs3dFireSeekTime"></span></div>
    <p class="zs3dMeta" id="zs3dFireReaction"></p>
+   <section id="zs3dFireRoomDebrief" aria-labelledby="zs3dFireRoomDebriefTitle" hidden>
+    <h3 id="zs3dFireRoomDebriefTitle">Rooms to double-check</h3>
+    <p id="zs3dFireRoomDebriefInfo" class="zs3dMeta"></p>
+    <button id="zs3dFireDebriefSlowest" type="button" hidden></button>
+    <ul id="zs3dFireRoomDebriefList" aria-label="Rooms ranked by practice evacuation results"></ul>
+   </section>
    <details id="zs3dFireFlow" hidden><summary>Door and stair queues</summary>
     <p class="zs3dMeta">Choose a door or stair below to highlight it and jump to where the wait started. Passage pacing is a practice setting, not an exit-capacity calculation.</p>
     <p class="zs3dMeta" id="zs3dFireFlowFocus" aria-live="polite"></p>
@@ -10709,6 +10723,106 @@ function paintFirePeople(r){
   return line;
  }));
 }
+function fireRoomDebrief(r,layout){
+ const parts=layout.parts||[{x:0,w:layout.w,h:layout.h,local:layout}];
+ const floors=parts.map((q,floor)=>{
+  const local=q.local;
+  if(local.approx||local.buildingHidden||local.wallLimit)return null;
+  const walls=(local.allWalls||local.walls||[]).concat((local.fireWindows||[]).map(o=>[o.a,o.b]));
+  const grid=local.fireGrowthRooms||findFireRooms(q.w,q.h,walls,local.doors||[]);
+  const lookup=new Map(),rows=grid.rooms.map((room,i)=>{
+   const id=floor+':'+i;
+   for(const c of room.area)lookup.set(c,i);
+   return {id,q,grid,room,name:'Room '+(i+1),named:false,occupants:[],last:null,notOut:0};
+  });
+  const names=new Map();
+  for(const label of local.roomLabels||[]){
+   const i=lookup.get(grid.cell(label.x,label.y));
+   if(i==null||!label.name)continue;
+   const earlier=names.get(i)||[];if(earlier.length<2&&!earlier.includes(label.name)){earlier.push(label.name);names.set(i,earlier);}
+  }
+  for(const [i,name] of names){rows[i].name=name.join(' / ');rows[i].named=true;}
+  return {q,grid,lookup,rows};
+ }).filter(Boolean);
+ let unmapped=0,slowest=null;
+ for(const [i,a] of r.crowd.entries()){
+  const out=a.outcome==='exit'&&Number.isFinite(a.ended)&&a.ended<=r.duration;
+  const person={i:i+1,out,time:out?a.ended:null};
+  const p=r.trial?.starts?.[i]||a.frames[0];
+  const floor=p&&floors.find(f=>p.x>=f.q.x&&p.x<f.q.x+f.q.w&&p.y>=0&&p.y<f.q.h);
+  const row=floor?.rows[floor.lookup.get(floor.grid.cell(p.x-floor.q.x,p.y))];
+  if(out&&(!slowest||person.time>slowest.time))slowest={...person,room:row||null};
+  if(!row){unmapped++;continue;}
+  row.occupants.push(person);
+  if(!out)row.notOut++;else if(!row.last||person.time>row.last.time)row.last=person;
+ }
+ const rows=floors.flatMap(f=>f.rows).filter(row=>row.occupants.length)
+  .sort((a,b)=>b.notOut-a.notOut||(b.last?.time??-1)-(a.last?.time??-1));
+ return {rows,slowest,unmapped};
+}
+function fireDebriefRoomName(row){return row.name+' · '+row.q.local.name;}
+function fireDebriefCache(r){return r.roomDebrief??=fireRoomDebrief(r,model);}
+function fireFocusDebriefRoom(r,row){
+ if(r!==fire.run)return;
+ if(firePOV)firePOVToggle(false);
+ r.roomFocus=row.id;r.flowFocus=null;el('FireFollowPerson').value='';
+ fireSeekTo(0);
+ if(!fire.sceneProject)return;
+ const {grid:{nx,dx,dy},room,q}=row;
+ const x=q.x+(room.center%nx+.5)*dx,y=(Math.floor(room.center/nx)+.5)*dy;
+ const [cx,cy]=fire.sceneProject(point(x,y,.035)),size=Math.sqrt(room.area.length*dx*dy);
+ fitZoom(restrict(Math.max(model.w,model.h)/Math.max(size,2)*.48,1.35,5.2),{x:cx,y:cy});
+ paintFireRun();scene.scrollIntoView({block:'nearest'});
+}
+function paintFireDebriefUi(r){
+ const root=el('FireRoomDebrief'),list=el('FireRoomDebriefList'),slow=el('FireDebriefSlowest'),note=el('FireRoomDebriefInfo');
+ root.hidden=!r?.completed||!r.crowd;
+ if(root.hidden)return;
+ const summary=fireDebriefCache(r);
+ if(root.dataset.run!==r.key){
+  root.dataset.run=r.key;
+  note.textContent=(summary.rows.length?'Grouped by starting room. Times are from the start of the drill. These are practice nudges, not safety ratings.':
+   'No occupants could be matched to an enclosed room. Trace room boundaries to get a room-by-room result.')+
+   (summary.unmapped&&summary.rows.length?' '+summary.unmapped+' '+(summary.unmapped===1?'person was':'people were')+' outside mapped rooms.':'')+
+   (summary.rows.length>6?' Showing the six rooms with most to review.':'');
+  if(summary.slowest){
+   const {i,time,room}=summary.slowest;
+   slow.textContent='Follow the last out · Person '+i+' · '+fireT(time)+(room?' · '+room.name:'');
+   slow.onclick=()=>{if(r!==fire.run)return;if(firePOV)firePOVToggle(false);r.roomFocus=null;r.flowFocus=null;el('FireFollowPerson').value=String(i);fireSeekTo(0);scene.scrollIntoView({block:'nearest'});};
+  }else slow.onclick=null;
+  slow.hidden=!summary.slowest;
+  list.replaceChildren(...summary.rows.slice(0,6).map(row=>{
+   const li=document.createElement('li'),b=document.createElement('button'),title=document.createElement('strong'),meta=document.createElement('small');
+   b.type='button';b.dataset.roomDebriefPick=row.id;title.textContent=fireDebriefRoomName(row);
+   const count=row.occupants.length;
+   meta.textContent=(row.notOut?row.notOut+' of '+count+' didn’t reach a signed exit':(count===1?'1 person reached a signed exit':'All '+count+' reached a signed exit'))+
+    (row.last?' · Last out: Person '+row.last.i+' at '+fireT(row.last.time):'')+'. Tap to show the room.';
+   b.onclick=()=>fireFocusDebriefRoom(r,row);b.append(title,meta);li.append(b);return li;
+  }));
+ }
+ for(const b of list.querySelectorAll('button'))b.setAttribute('aria-pressed',String(r.roomFocus===b.dataset.roomDebriefPick));
+}
+function paintFireDebriefRooms(r,p,layer){
+ if(!r?.completed||!r.crowd||r.opening||(!r.finished&&!r.roomFocus))return;
+ const rows=fireDebriefCache(r).rows;
+ for(const row of r.roomFocus?rows.filter(x=>x.id===r.roomFocus):rows.slice(0,3)){
+  const {grid:{nx,dx,dy},room,q}=row,selected=row.id===r.roomFocus;
+  // Merge contiguous grid cells into strips for an inexpensive highlighted floor shape.
+  const ranges=row.strips??=(()=>{
+   const sorted=room.area.slice().sort((a,b)=>a-b),parts=[];
+   for(const i of sorted){
+    const y=Math.floor(i/nx),x=i%nx,last=parts.at(-1);
+    if(last&&last.y===y&&last.end===x)last.end++;else parts.push({x,y,end:x+1});
+   }
+   return parts;
+  })();
+  if(!ranges.length)continue;
+  const path=ranges.map(({x,y,end})=>'M'+[[x,y],[end,y],[end,y+1],[x,y+1]].map(([u,v])=>p(point(q.x+u*dx,v*dy,.09)).join(',')).join('L')+'Z').join('');
+  const mark=svg('path',{d:path,fill:selected?'#dc8b24':'#dda72f','fill-opacity':selected?.40:.22,
+   'data-fire-debrief-room':row.id,'data-fire-debrief-focus':String(selected),'pointer-events':'none'},null,layer);
+  svg('title',{},fireDebriefRoomName(row)+' · practice run review',mark);
+ }
+}
 function fireFlowPick(g,jump=false){
  const r=fire.run;if(!r?.crowd||!g)return;
  r.flowFocus=g.id;el('FireFlow').open=true;
@@ -10813,7 +10927,7 @@ function paintFireTimeline(){
   const events=doors+(slab?' · '+slab+' simulated floor burn-through'+(slab===1?'':'s'):'')+' · '+w+' wall '+(w===1?'crossing':'crossings')+' · '+d+' delayed fire door '+(d===1?'crossing':'crossings');
   if(cross.textContent!==events)cross.textContent=events;
  }
- paintFirePeople(r);fireReviewPaint();fireSirenSync();if(r?.completed)fireKeyEventsUi(r);paintStairSmoke(r);
+ paintFirePeople(r);fireReviewPaint();paintFireDebriefUi(r);fireSirenSync();if(r?.completed)fireKeyEventsUi(r);paintStairSmoke(r);
  list.hidden=!n;
  if(!n){if(list.children.length)list.replaceChildren();return;}
  if(+list.dataset.count!==n||list.dataset.run!==r.key||!list.children.length){
@@ -10948,7 +11062,7 @@ function fireTick(ts){
  }
  fire.clock=Math.min(r.duration,Math.max(0,(ts-fire.last)/1000*r.playback));
  fireFollowCamera();paintFireRun();paintFireTimeline();
- if(fire.clock>=r.duration){r.running=false;r.finished=true;r.completed=true;fireUi();return;}
+ if(fire.clock>=r.duration){r.running=false;r.finished=true;r.completed=true;fireUi();paintFireRun();return;}
  fire.raf=requestAnimationFrame(fireTick);
 }
 function fireRememberStarts(){
@@ -11388,6 +11502,7 @@ function paintFireRun(){
    paint(r.smoke,fire.clock-age,color,String(alpha),'data-fire-smoke-density',band);
   const warmth=fire.clock>=105?9:fire.clock>=48?17:r.field.pocket&&fire.clock>=r.field.breakout?22:Infinity;
   if(Number.isFinite(warmth)&&fire.clock>warmth)paint(r.field,fire.clock-warmth,'#ab3518','.28','data-fire-core');
+  paintFireDebriefRooms(r,p,layer);
   for(const hit of r.impacts){if(hit.at>fire.clock)break;const o=hit.device;
    const [x,y]=p(point(o.x,o.y,heightOf(o)));svg('circle',{cx:x,cy:y,r:8/view.zoom,fill:'none',stroke:'#b33925','stroke-width':2.1/view.zoom,'data-fire-response':o.id},null,layer);
   }
