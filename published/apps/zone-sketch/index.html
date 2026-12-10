@@ -2001,6 +2001,11 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dFloatContents{padding:.75rem;min-height:0;overflow:auto;overscroll-behavior:contain}
 #zs3dFloatContents > details{margin:0;padding:0;border:0;background:transparent}
 #zs3dFloatContents > details > summary{display:none}
+#zs3dArmGuide{margin:.65rem 0;padding:.65rem;border:1px solid #aebdca;border-radius:10px;background:#edf3f7}
+#zs3dArmGuide[data-state="set"]{background:#e8f4ec;border-color:#94b6a1}
+#zs3dArmGuide .zs3dBar{margin:0}
+#zs3dArmGuide #zs3dArmContinue:not(:disabled){background:#164b35;color:#fff;border-color:#164b35}
+#zs3dArmReadout{display:block;color:#154030;margin:.3rem 0;font-weight:750}
 #zs3dDialog #zs3dFloatContents .zs3dFindrFrame{height:clamp(20rem,51dvh,35rem)}
 
 #zs3dDialog header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px}
@@ -2469,8 +2474,16 @@ body.cctvWorkspace .busy{z-index:120}
    <details id="zs3dIntruderFindrBody" hidden>
     <summary>Practice intruder keypad</summary>
     <label class="zs3dModelSelect">Keypad emulator
-     <select id="zs3dIntruderFindrModel"><option value="generic">Generic · Zone Sketch results only</option></select>
+     <select id="zs3dIntruderFindrModel"><option value="generic">Generic practice keypad</option></select>
     </label>
+    <section id="zs3dArmGuide" aria-labelledby="zs3dArmTitle" hidden>
+     <strong id="zs3dArmTitle">Set the practice alarm</strong>
+     <output id="zs3dArmReadout" role="status" aria-live="polite"></output>
+     <p id="zs3dArmHint" class="zs3dMeta"></p>
+     <p id="zs3dArmTrainerHint" class="zs3dMeta" hidden>For the selected FINDR model, use its practice screen or hints below to try setting it. Set Demo Alarm arms Zone Sketch separately.</p>
+     <p class="zs3dMeta">Simulation only. No real PIN or connected alarm needed.</p>
+     <div class="zs3dBar"><button id="zs3dArmStep" type="button">Check Ready</button><button id="zs3dArmContinue" type="button" disabled>Start the Apocalypse</button><button id="zs3dArmCancel" type="button">Cancel</button></div>
+    </section>
     <section id="zs3dIntruderFindrStation" class="zs3dFindrStation" aria-label="FINDR emulator and menu map" hidden>
      <strong id="zs3dIntruderFindrTitle"></strong>
      <p class="zs3dMeta">FINDR uses a fictional practice site. Your Apocalypse results stay above; they do not change the keypad or send it any site data.</p>
@@ -10630,7 +10643,7 @@ function firePracticePanelFrame(){
   const view=findrViews[which],picker=el(view.picker);
   if(which==='fire')paintPanelType('all');
   else picker.append(...Array.from(view.catalogue,([id,info])=>new Option(info.name,id)));
-  picker.onchange=()=>{if(which==='fire')fireSaveSiteSettings('PracticePanelModel');paintFindrTrainer(which);};
+  picker.onchange=()=>{if(which==='fire')fireSaveSiteSettings('PracticePanelModel');else paintApocalypseArm();paintFindrTrainer(which);};
   el(view.prefix+'Trainer').onclick=()=>{view.tab='trainer';paintFindrTrainer(which);};
   el(view.prefix+'MenuMap').onclick=()=>{view.tab='map';paintFindrTrainer(which);};
   el(view.host).addEventListener('toggle',()=>{if(which==='fire')paintPracticePanel();paintFindrTrainer(which);});
@@ -10678,6 +10691,7 @@ function firePracticePanelFrame(){
   const kind=panelFloatKind,fireMode=kind==='fire',launch=el(fireMode?'FloatFireOpen':'IntruderFindrPanel');
   panelFloatKind=null;el('PanelFloat').hidden=true;floatDrag=null;
   el(findrViews[kind].host).open=false;launch.setAttribute('aria-expanded','false');
+  if(!fireMode&&hordeArmStage){hordeArmStage='';paintHorde();}
   if(returnFocus&&launch.getClientRects().length)launch.focus({preventScroll:true});
  }
  function openFloatingPanel(kind){
@@ -10689,6 +10703,7 @@ function firePracticePanelFrame(){
   el(fireMode?'FloatFireOpen':'IntruderFindrPanel').setAttribute('aria-expanded','true');
   panel.hidden=false;el(findrViews[kind].host).open=true;minimiseFloatingPanel(false);
   el('FloatGrip').focus({preventScroll:true});
+  if(!fireMode){paintApocalypseArm();paintFindrTrainer('intruder');}
  }
  function bindFloatingPanel(){
   const grip=el('FloatGrip');
@@ -12917,7 +12932,25 @@ el('HordeSound').onclick=()=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopZombieSounds();});
 const hordeSupported=()=>!model?.overview&&['security','cctv'].includes(model?.discipline);
 const horde={intruderMode:'routes',count:12,seq:0,cameraSurvey:null,routeMode:'outside',outsideStep:'',outsidePending:null,outdoorDoor:null,outsidePaths:[],outsideNote:'',routes:[],actors:[],hits:new Map(),report:null,focusResult:null,simulateEntries:false,stair:null,mode:'idle',frame:0,start:null,last:null};
+let hordeArmStage='';
+function paintApocalypseArm(){
+ const guide=el('ArmGuide'), running=model?.discipline==='security'&&horde.mode==='running';
+ const stage=running?'running':hordeArmStage;
+ guide.hidden=!stage;
+ if(!stage)return;
+ const set=stage==='set'||running, checking=stage==='check';
+ guide.dataset.state=set?'set':'ready';
+ const readout=running?'Set · Simulation running':set?'Set · Ready to run':checking?'Unset · Not checked':'Unset · Ready to set';
+ if(el('ArmReadout').textContent!==readout)el('ArmReadout').textContent=readout;
+ const hint=running?'The fictional alarm stays set until this run ends.':set?'Demo alarm is set. Start the Apocalypse when you’re ready.':checking?'First, check that the demo system is ready to set.':'Now set the demo alarm, then start the test.';
+ if(el('ArmHint').textContent!==hint)el('ArmHint').textContent=hint;
+ el('ArmTrainerHint').hidden=running||el('IntruderFindrModel').value==='generic';
+ el('ArmStep').hidden=set;el('ArmStep').textContent=checking?'Check Ready':'Set Demo Alarm';
+ el('ArmContinue').hidden=running;el('ArmContinue').disabled=stage!=='set';
+ el('ArmCancel').hidden=running;
+}
 function resetHorde(clear=false){
+ hordeArmStage='';paintApocalypseArm();
  cancelAnimationFrame(horde.frame);horde.frame=0;horde.actors=[];horde.hits.clear();
  stopZombieSounds();zombieAudio.next=0;zombieAudio.turn=0;
  horde.mode='idle';horde.report=null;horde.cameraSurvey=null;horde.focusResult=null;horde.start=horde.last=null;demoEntryStates.clear();
@@ -13216,7 +13249,8 @@ function paintHorde(){
  el('StairStart').disabled=busy||walk.mode==='running'||!!model.approx;
  el('StairStart').value=horde.stair?.key||'';
  run.disabled=!busy&&(!paths.length||model.approx||walk.mode==='running'||blockedPlan||!!horde.outsideStep);
- run.textContent=busy?'Stop apocalypse':'Start the Apocalypse';
+ run.textContent=busy?'Stop apocalypse':hordeArmStage?'Continue alarm setup':'Start the Apocalypse';
+ paintApocalypseArm();
  const fx=el('HordeSound'),fxLabel=zombieAudio.on?'Zombie sounds on':'Zombie sounds off';
  if(fx.textContent!==fxLabel)fx.textContent=fxLabel;
  fx.setAttribute('aria-pressed',String(zombieAudio.on));
@@ -13230,7 +13264,8 @@ function paintHorde(){
  const ringLabel=ring&&!model.approx&&!blockedPlan&&(paths.length?size+' zombies start around the building and move straight inward. Solid walls and closed windows stop them.':'Draw a building outline before using Surround building.');
  const text=horde.mode==='idle'&&(outsideLabel||ringLabel)?outsideLabel||ringLabel:horde.mode==='idle'?(model.approx?'Calibrate the floor to run the stress test.':model.buildingHidden?'Show the Building layout layer to run the stress test.':model.wallLimit?'This floor exceeds the simulation geometry limit. Use a smaller floor layout.':paths.length?paths.length+' '+(paths.length===1?'route':'routes')+(horde.stair?' from '+horde.stair.label:'')+' ready · '+size+' zombies use staggered starts.':horde.stair?'Stair start set. Tap a destination or draw a route from these steps.':model.siteStairs?.length?'Tap the steps for a shared start, or draw a walk route.':'Draw a walk route first. Keep up to six routes for one wave.'):
   (busy?'Apocalypse running':horde.mode==='ended'?'Apocalypse complete':'Apocalypse stopped')+' · '+(camera?(ring?finished+'/'+size+' runs complete'+(!busy?' · '+blocked+' stopped at walls':''):finished+'/12 routes complete'):confirmed+'/'+size+' confirmed · '+horde.actors.filter(a=>a.hits.size===1).length+' first only · '+(busy?finished+'/'+size+' runs complete':blocked+' stopped at walls'))+'.';
- if(el('HordeStatus').textContent!==text)el('HordeStatus').textContent=text;
+ const status=hordeArmStage&&!busy?'Set the practice alarm in the floating keypad to start.':text;
+ if(el('HordeStatus').textContent!==status)el('HordeStatus').textContent=status;
  paintHordeReport();
  const details=el('HordeDetails');
  details.hidden=ring||busy||horde.mode==='idle';
@@ -13306,10 +13341,38 @@ function hordeTick(now){
  if(horde.mode==='running')horde.frame=requestAnimationFrame(hordeTick);
  else refresh();
 }
+function hordeReadyToStart(){
+ return !!model&&!model.approx&&!model.uncalibrated&&hordeSupported()&&walk.mode!=='running'&&!model.buildingHidden&&!model.wallLimit&&!horde.outsideStep;
+}
 el('HordeRun').onclick=()=>{
  if(horde.mode==='running'){cancelAnimationFrame(horde.frame);horde.frame=0;horde.mode='stopped';stopZombieSounds();refresh();return;}
- if(!model||model.approx||!hordeSupported()||walk.mode==='running'||model.buildingHidden||model.wallLimit)return;
- const paths=hordePaths();if(!paths.length||horde.outsideStep)return;
+ if(!hordeReadyToStart()||!hordePaths().length)return;
+ if(model.discipline==='security'){
+  if(!hordeArmStage)hordeArmStage='check';
+  findrViews.intruder.tab='trainer';
+  openFloatingPanel('intruder');fitFloatingPanel();paintHorde();
+  (hordeArmStage==='set'?el('ArmContinue'):el('ArmStep')).focus({preventScroll:true});
+  return;
+ }
+ startPreparedHorde();
+};
+el('ArmStep').onclick=()=>{
+ if(model?.discipline!=='security'||!hordeArmStage||horde.mode==='running')return;
+ if(hordeArmStage==='check')hordeArmStage='ready';
+ else if(hordeArmStage==='ready')hordeArmStage='set';
+ paintApocalypseArm();
+ if(hordeArmStage==='set')el('ArmContinue').focus({preventScroll:true});
+};
+el('ArmCancel').onclick=()=>{closeFloatingPanel(true);};
+el('ArmContinue').onclick=()=>{
+ if(model?.discipline!=='security'||hordeArmStage!=='set'||horde.mode==='running')return;
+ if(!hordeReadyToStart()||!hordePaths().length){closeFloatingPanel(true);return;}
+ hordeArmStage='';closeFloatingPanel();startPreparedHorde();
+ el('HordeRun').focus({preventScroll:true});
+};
+function startPreparedHorde(){
+ if(!hordeReadyToStart())return;
+ const paths=hordePaths();if(!paths.length)return;
  const outside=cctvOutsideMode();
  const ring=hordeSurround(),sample=!ring&&!!model.entryDemo&&!horde.routes.length&&walk.points.length<2;
  readyWalkAudio(zombieAudio.on);resetWalk();resetHorde();horde.seq++;horde.cameraSurvey=buildHordeCameraSurvey();
@@ -13324,7 +13387,7 @@ el('HordeRun').onclick=()=>{
   return {number:i+1,route,entry:sample?hordeDemoLabels[route]:horde.stair?.label||null,points,at:points[0],index:0,heading:0,state:'queued',delay:ring?(i%9)*95:c*370+i*75,speed:1.7+(i%4)*.25,hits:new Set(),distance:0,entryDistance,entryApproaches:new Map(),faceNext:0,firstHitDistance:null,firstHitPoint:null};
  });
  horde.mode='running';refresh();horde.frame=requestAnimationFrame(hordeTick);
-};
+}
 el('HordeIntruderMode').onchange=e=>{
  if(model?.discipline!=='security'||walkLocked())return;
  resetHorde();horde.intruderMode=e.target.value;horde.ringPlan=null;
