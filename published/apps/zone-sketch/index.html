@@ -2018,6 +2018,8 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dHordeStatus{margin:4px 0}
 #zs3dDialog #zs3dHordeEntryRow{display:flex;align-items:center;gap:8px;min-height:44px;font-size:.89rem;width:fit-content;max-width:100%;cursor:pointer}
 #zs3dDialog #zs3dHordeEntry{appearance:auto;width:19px;height:19px;min-height:19px;margin:0;padding:0;flex:none;accent-color:#164b35}
+#zs3dDialog #zs3dStairStartRow{display:flex;align-items:center;gap:8px;width:fit-content;max-width:100%}
+#zs3dDialog #zs3dStairStart{width:auto;max-width:100%;flex:1;font-size:.89rem}
 #zs3dHordeDetails{font-size:.88rem}
 #zs3dHordeResults{padding-inline-start:1.5em}
 [data-walk-trigger] circle{pointer-events:none}
@@ -2079,7 +2081,8 @@ body.cctvWorkspace .busy{z-index:120}
   <svg id="zs3dScene" viewBox="0 0 500 300" role="img" aria-label="Rotatable cutaway of the current floor"></svg>
   <section id="zs3dHorde" aria-label="Zombie stress test" hidden>
    <div class="zs3dBar"><button type="button" id="zs3dHordeRun">Start the Apocalypse</button><button type="button" id="zs3dHordeRoute" hidden>Keep route &amp; draw another</button><button type="button" id="zs3dHordeClear" hidden>Clear saved routes</button></div>
-   <label id="zs3dHordeEntryRow" hidden><input type="checkbox" id="zs3dHordeEntry"><span>Simulate doors and windows giving way</span></label>
+   <label id="zs3dHordeEntryRow" hidden><input type="checkbox" id="zs3dHordeEntry"><span>Simulate doors, windows and shutters giving way</span></label>
+   <label id="zs3dStairStartRow" hidden>Stair start<select id="zs3dStairStart" aria-label="Stair starting point"></select></label>
    <p id="zs3dHordeStatus" class="zs3dMeta" role="status"></p>
    <details id="zs3dHordeDetails" hidden><summary>Route results</summary><ul id="zs3dHordeResults"></ul></details>
   </section>
@@ -7312,7 +7315,7 @@ ensureUiState();renderFloors();renderSymbolColors();syncSymbolScale();renderLock
 (() => {
 'use strict';
 const el=id=>document.getElementById('zs3d'+id), d=el('Dialog'), scene=el('Scene'), ns='http://www.w3.org/2000/svg';
-let model, selected, target, angle, markers=[], drag, pinch, heightDrag, pitchDrag, returnFocus, pickedCameras=null, usedGesture=false;
+let model, selected, target, angle, markers=[],stairMarkers=[],renderHordeFrame=null, drag, pinch, heightDrag, pitchDrag, returnFocus, pickedCameras=null, usedGesture=false;
 let person=null,personPlacing=false,personDrag=null,personHit=null;
 const recordingWidths=new Map();
 const walk={points:[],editing:false,stroke:null,mode:'idle',hits:new Map(),frame:0,last:0,index:0,planned:[],visited:[],sound:false,audio:null};
@@ -7456,7 +7459,7 @@ function buildModel(demo){
  for(const wall of state.walls||[]){if((wall.kind&&wall.kind!=='wall')||recordState(wall)==='removed')continue;const ps=wall.points||[wall.a,wall.b];for(let i=1;i<ps.length;i++)if(ok(ps[i-1])&&ok(ps[i])){if(allWalls.length<1200)allWalls.push([map(ps[i-1]),map(ps[i])]);else wallLimit=true;}}
  const walls=state.layers?.building===false?[]:allWalls;
  const doors=((state.layers?.building===false?[]:state.doors)||[]).filter(o=>ok(o.a)&&ok(o.b)&&recordState(o)!=='removed').slice(0,300).map(o=>({a:map(o.a),b:map(o.b)}));
- const siteOpenings=[],siteWindows=[],siteShutters=[];
+ const siteOpenings=[],siteWindows=[],siteShutters=[],siteStairs=[];
  if(state.systemType==='security'){
   const records=(key,kind,dest)=>{
    const rows=(state[key]||[]).filter(o=>ok(o.a)&&ok(o.b)&&recordState(o)!=='removed');
@@ -7465,18 +7468,24 @@ function buildModel(demo){
     const a=map(o.a),b=map(o.b);
     const gap=Math.hypot(b.x-a.x,b.y-a.y);
     if(gap<.055){if(gap>1e-6)siteShutters.push({a,b});continue;}
-    dest.push({a,b,key:kind+':'+i,kind,side:o.side===-1?-1:1,label:kind==='door'?'Door '+(i+1):'Window '+(i+1)});
+    dest.push({a,b,key:kind+':'+i,kind,side:o.side===-1?-1:1,label:(kind==='door'?'Door ':kind==='window'?'Window ':'Roller shutter ')+(i+1)});
    }
   };
   records('doors','door',siteOpenings);records('windows','window',siteWindows);records('shutters','shutter',siteShutters);
-  siteOpenings.push(...siteWindows);
+  siteOpenings.push(...siteWindows,...siteShutters.filter(o=>o.kind==='shutter'));
+  const stairs=(state.stairs||[]).filter(o=>ok(o.a)&&ok(o.b)&&recordState(o)!=='removed').slice(0,200);
+  for(const [i,o] of stairs.entries()){
+   const p=map(o.a),q=map(o.b),x1=Math.min(p.x,q.x),y1=Math.min(p.y,q.y),x2=Math.max(p.x,q.x),y2=Math.max(p.y,q.y);
+   if(x2-x1<.17||y2-y1<.17)continue;
+   siteStairs.push({key:'stair:'+i,label:'Stairs '+(i+1),x1,y1,x2,y2,start:point((x1+x2)/2,(y1+y2)/2)});
+  }
  }
  const devices=((state.layers?.symbols===false?[]:state.symbols)||[]).filter(o=>o.id&&o.type!=='you'&&ok(o)&&recordState(o)!=='removed').slice(0,1500).map(o=>{
   const camera=isCameraType(o.type),detector=state.systemType==='security'&&!!intruderCoverageKind(o.type),optics=camera?cctvCoverageEstimate(o):detector?intruderCoverage(o):null;
   const preset=camera?checkedCameraPreset(o.coverage?.cameraPreset):null;
   return {id:o.id,name:o.systemData?.name||o.reference||(detector?optics?.preset?.model:null)||symbolNames[o.type]||(camera?'Camera':'Device'),...map(o),type:camera?'camera':detector?'detector':o.type,glyph:o.type,color:o.color,scale:o.scale,rotation:Number(o.rotation)||0,angle:optics?.angle,presetVertical:preset?.verticalAngle,recordingWidth:preset?.width,reach:cal?optics?.reachM:optics?.reach*Math.min(w,h)/100,coverageColor:optics?.color,coverageOn:optics?.enabled,detectorPreset:detector?optics?.preset:null,customCorners:optics?.corners,corners:camera?cctvDrawCorners(optics):null,radial:!!optics?.radial,rounded:optics?.rounded,survey3d:{...o.survey3d},original:o};
  });
- const model={name:activeFloor()?.name||'Current floor',demo,w,h,walls,allWalls,doors,siteOpenings,siteWindows,siteShutters,wallLimit,buildingHidden:state.layers?.building===false,devices,discipline:state.systemType,approx:!cal,project:currentProject,floor:state.activeFloor,coverageTexture:null};model.background=planTexture(model);return model;
+ const model={name:activeFloor()?.name||'Current floor',demo,w,h,walls,allWalls,doors,siteOpenings,siteWindows,siteShutters,siteStairs,wallLimit,buildingHidden:state.layers?.building===false,devices,discipline:state.systemType,approx:!cal,project:currentProject,floor:state.activeFloor,coverageTexture:null};model.background=planTexture(model);return model;
 }
 function bearing(a,b){return (Math.atan2(b.y-a.y,b.x-a.x)/rad+360)%360}
 function angularDelta(a,b){return ((a-b+540)%360)-180}
@@ -7627,14 +7636,14 @@ function detectorFires(o,at,walls){
  return limit>0&&distance<=limit+1e-6&&rayWallDistance(o,yaw*rad,distance,walls)>=distance-1e-6;
 }
 const HORDE_SIZE=12,HORDE_MAX_ROUTES=6;
-const horde={routes:[],actors:[],hits:new Map(),simulateEntries:false,mode:'idle',frame:0,start:null,last:null};
+const horde={routes:[],actors:[],hits:new Map(),simulateEntries:false,stair:null,mode:'idle',frame:0,start:null,last:null};
 function resetHorde(clear=false){
  cancelAnimationFrame(horde.frame);horde.frame=0;horde.actors=[];horde.hits.clear();
  horde.mode='idle';horde.start=horde.last=null;demoEntryStates.clear();
- if(clear){horde.routes=[];horde.simulateEntries=false;el('HordeEntry').checked=false;el('HordeDetails').open=false;}
+ if(clear){horde.routes=[];horde.simulateEntries=false;horde.stair=null;el('HordeEntry').checked=false;el('StairStart').value='';el('HordeDetails').open=false;}
 }
 const hordeDemoLabels=['Front door','Window 1','Window 2','Window 3','Front door','Window 3'];
-const demoEntryDelay=2000,demoEntryStates=new Map();
+const demoEntryDelay=2000,shutterDelay=4500,entryDelay=o=>o.kind==='shutter'?shutterDelay:demoEntryDelay,demoEntryStates=new Map();
 function demoOpenings(){
  if(model?.entryDemo)return [{...model.doors[0],label:'FRONT DOOR',kind:'door'},...model.demoWindows.map(w=>({...w,kind:'window'}))];
  return horde.simulateEntries&&!model?.buildingHidden?model?.siteOpenings||[]:[];
@@ -7648,8 +7657,8 @@ function siteGateCrossing(from,to,now){
   if(!segmentIntersection(from,to,o.a,o.b))continue;
   let e=demoEntryStates.get(o.key);
   if(!e){e={arrival:now,opened:null};demoEntryStates.set(o.key,e);}
-  if(now-e.arrival<demoEntryDelay)wait=true;
-  else if(e.opened===null)e.opened=now;
+  if(now-e.arrival<entryDelay(o))wait=true;
+  else{if(e.opened===null)e.opened=now;if(o.kind==='shutter'&&now-e.opened<430)wait=true;}
  }
  return wait;
 }
@@ -7668,8 +7677,13 @@ function demoEntryWait(from,to,now){
  }
  return false;
 }
+function authoredHordePath(route){
+ if(!horde.stair)return route;
+ const start=horde.stair.start,p=route[0];
+ return !p?[]:Math.hypot(start.x-p.x,start.y-p.y)<=.055?[start,...route.slice(1)]:[start,...route];
+}
 function hordePaths(){
- const paths=[...horde.routes,...(walk.points.length>=2?[walk.points]:[])].slice(0,HORDE_MAX_ROUTES);
+ const paths=[...horde.routes,walk.points].map(authoredHordePath).filter(p=>p.length>=2).slice(0,HORDE_MAX_ROUTES);
  if(paths.length||!model.demo)return paths;
  return [
   [[10.83,2.86],[8.48,2.86],[6.45,2.7],[1.5,2.62]],
@@ -7694,16 +7708,19 @@ function paintHorde(){
  const blockedPlan=!model.demo&&(model.buildingHidden||model.wallLimit);
  el('HordeEntryRow').hidden=!!model.demo||blockedPlan||!model.siteOpenings?.length;
  el('HordeEntry').disabled=busy||walk.mode==='running';
+ el('StairStartRow').hidden=!!model.demo||blockedPlan||!model.siteStairs?.length;
+ el('StairStart').disabled=busy||walk.mode==='running'||!!model.approx;
+ el('StairStart').value=horde.stair?.key||'';
  run.disabled=!busy&&(!paths.length||model.approx||walk.mode==='running'||blockedPlan);
  run.textContent=busy?'Stop apocalypse':'Start the Apocalypse';
- el('HordeRoute').hidden=walk.points.length<2||horde.routes.length>=HORDE_MAX_ROUTES-1;
+ el('HordeRoute').hidden=authoredHordePath(walk.points).length<2||horde.routes.length>=HORDE_MAX_ROUTES-1;
  el('HordeRoute').disabled=busy||walk.mode==='running';
  el('HordeClear').hidden=!horde.routes.length;
  el('HordeClear').disabled=busy||walk.mode==='running';
  const finished=horde.actors.filter(a=>a.state==='finished'||a.state==='wall').length,
   confirmed=horde.actors.filter(a=>a.hits.size>=2).length, blocked=horde.actors.filter(a=>a.state==='wall').length,
   detectors=horde.hits.size;
- const text=horde.mode==='idle'?(model.approx?'Calibrate the floor to run the stress test.':model.buildingHidden?'Show the Building layout layer to run the stress test.':model.wallLimit?'This floor exceeds the simulation geometry limit. Use a smaller floor layout.':paths.length?paths.length+' '+(paths.length===1?'route':'routes')+' ready · 12 zombies use staggered starts.':'Draw a walk route first. Keep up to six routes for one wave.'):
+ const text=horde.mode==='idle'?(model.approx?'Calibrate the floor to run the stress test.':model.buildingHidden?'Show the Building layout layer to run the stress test.':model.wallLimit?'This floor exceeds the simulation geometry limit. Use a smaller floor layout.':paths.length?paths.length+' '+(paths.length===1?'route':'routes')+(horde.stair?' from '+horde.stair.label:'')+' ready · 12 zombies use staggered starts.':horde.stair?'Stair start set. Tap a destination or draw a route from these steps.':model.siteStairs?.length?'Tap the steps for a shared start, or draw a walk route.':'Draw a walk route first. Keep up to six routes for one wave.'):
   (busy?'Apocalypse running':horde.mode==='ended'?'Apocalypse complete':'Apocalypse stopped')+' · '+confirmed+'/12 reached two detectors · '+detectors+' unique '+(detectors===1?'detector':'detectors')+' · '+(busy?finished+'/12 runs complete':blocked+' stopped at walls')+'.';
  if(el('HordeStatus').textContent!==text)el('HordeStatus').textContent=text;
  const details=el('HordeDetails');
@@ -7734,7 +7751,10 @@ function hordeTick(now){
  let sound=false;
  for(const a of horde.actors){
   if(elapsed<a.delay||a.state==='wall'||a.state==='finished')continue;
-  a.state='walking';
+  if(horde.stair&&elapsed<a.delay+420){
+   a.state='emerging';a.rise=(elapsed-a.delay)/420;continue;
+  }
+  a.state='walking';a.rise=1;
   let advance=ms*.001*a.speed;
   while(advance>1e-6&&a.state==='walking'){
    if(a.index>=a.points.length-1){a.state='finished';break;}
@@ -7759,7 +7779,7 @@ function hordeTick(now){
  }
  if(sound)walkTone();
  if(horde.actors.every(a=>a.state==='wall'||a.state==='finished'))horde.mode='ended';
- paintHorde();draw();
+ paintHorde();if(renderHordeFrame)renderHordeFrame();else draw();
  if(horde.mode==='running')horde.frame=requestAnimationFrame(hordeTick);
  else refresh();
 }
@@ -7770,12 +7790,12 @@ el('HordeRun').onclick=()=>{
  const sample=!!model.entryDemo&&!horde.routes.length&&walk.points.length<2;
  readyWalkAudio();resetWalk();resetHorde();
  const structural=model.allWalls||model.walls;
- horde.motionWalls=model.demo?structural:structural.concat((model.siteShutters||[]).map(o=>[o.a,o.b]),horde.simulateEntries?[]:(model.siteWindows||[]).map(o=>[o.a,o.b]));
+ horde.motionWalls=model.demo?structural:structural.concat((model.siteShutters||[]).filter(o=>!horde.simulateEntries||!o.key).map(o=>[o.a,o.b]),horde.simulateEntries?[]:(model.siteWindows||[]).map(o=>[o.a,o.b]));
  walk.editing=false;personPlacing=false;person=null;target=null;
  const shifts=[0,-.16,.16,-.32,.32,-.48,.48,-.64,.64,-.8,.8,.96];
  horde.actors=Array.from({length:HORDE_SIZE},(_,i)=>{
   const route=i%paths.length,c=Math.floor(i/paths.length),points=sample?offsetPath(paths[route],shifts[c]):paths[route];
-  return {route,entry:sample?hordeDemoLabels[route]:null,points,at:points[0],index:0,heading:0,state:'queued',delay:c*370+i*75,speed:1.7+(i%4)*.25,hits:new Set()};
+  return {route,entry:sample?hordeDemoLabels[route]:horde.stair?.label||null,points,at:points[0],index:0,heading:0,state:'queued',delay:c*370+i*75,speed:1.7+(i%4)*.25,hits:new Set()};
  });
  horde.mode='running';refresh();horde.frame=requestAnimationFrame(hordeTick);
 };
@@ -7783,19 +7803,26 @@ el('HordeEntry').onchange=e=>{
  if(horde.mode==='running'||walk.mode==='running'){e.target.checked=horde.simulateEntries;return;}
  resetHorde();horde.simulateEntries=e.target.checked;refresh();
 };
+function chooseHordeStair(stair){
+ if(!model||model.demo||model.approx||model.buildingHidden||horde.mode==='running'||walk.mode==='running')return;
+ resetHorde();resetWalk();horde.stair=stair;
+ if(stair&&!walk.points.length&&horde.routes.length<HORDE_MAX_ROUTES)walk.editing=true;
+ personPlacing=false;person=null;refresh();
+}
+el('StairStart').onchange=e=>chooseHordeStair(model?.siteStairs?.find(o=>o.key===e.target.value)||null);
 el('HordeRoute').onclick=()=>{
- if(horde.mode==='running'||walk.mode==='running'||walk.points.length<2||horde.routes.length>=HORDE_MAX_ROUTES-1)return;
+ if(horde.mode==='running'||walk.mode==='running'||authoredHordePath(walk.points).length<2||horde.routes.length>=HORDE_MAX_ROUTES-1)return;
  const route=walk.points.slice();resetWalk(true);resetHorde();horde.routes.push(route);
  person=null;personPlacing=false;walk.editing=true;refresh();
 };
 el('HordeClear').onclick=()=>{if(horde.mode!=='running'&&walk.mode!=='running'){horde.routes=[];resetHorde();el('HordeDetails').open=false;refresh();}};
-function drawDemoEntries(project){
+function drawDemoEntries(project,entries=demoOpenings(),layer=scene){
  const now=performance.now(),reduced=uiReducedMotion||matchMedia('(prefers-reduced-motion: reduce)').matches;
  const line=1/view.zoom;
- for(const o of demoOpenings()){
+ for(const o of entries){
   const e=demoEntryStates.get(o.key||o.label),opened=e?.opened!=null,waiting=!!e&&!opened;
   const age=opened?Math.max(0,now-e.opened):0;
-  const g=svg('g',{'data-demo-entry':o.label,'data-entry-kind':o.kind,'data-entry-state':opened?'open':waiting?'waiting':'closed','pointer-events':'none'});
+  const g=svg('g',{'data-demo-entry':o.label,'data-entry-kind':o.kind,'data-entry-state':opened?'open':waiting?'waiting':'closed','pointer-events':'none'},null,layer);
   const at=(u,z)=>point(o.a.x+(o.b.x-o.a.x)*u,o.a.y+(o.b.y-o.a.y)*u,z);
   const poly=(tag,ps,attrs)=>svg(tag,{points:ps.map(p=>project(p).join(',')).join(' '),...attrs},null,g);
   const range=(l,r,b,t)=>[at(l,b),at(r,b),at(r,t),at(l,t)];
@@ -7809,6 +7836,12 @@ function drawDemoEntries(project){
    }
    poly('polyline',[at(.5,.93),at(.5,1.95)],{fill:'none',stroke:'#42627e','stroke-width':1.25*line});
    poly('polyline',[at(0,.92),at(1,.92)],{fill:'none',stroke:'#dfe9ee','stroke-width':2.15*line});
+  }else if(o.kind==='shutter'){
+   poly('polyline',[at(0,0),at(0,2.3),at(1,2.3),at(1,0)],{fill:'none',stroke:'#424e58','stroke-width':2*line});
+   const lift=opened?2.19*(reduced?1:Math.min(1,age/430)):0;
+   poly('polygon',range(.025,.975,lift,2.25),{fill:waiting?'#899aa5':'#a7b5bf',stroke:'#465666','stroke-width':line,'data-roller-shutter-panel':''});
+   for(let z=.16;z<2.23;z+=.2)if(z+lift<2.22)poly('polyline',[at(.025,z+lift),at(.975,z+lift)],{fill:'none',stroke:'#516978','stroke-width':.7*line});
+   poly('polygon',range(0,1,2.21,2.4),{fill:'#53636f',stroke:'#384952','stroke-width':.9*line});
   }else{
    poly('polyline',[at(0,0),at(0,2.08),at(1,2.08),at(1,0)],{fill:'none',stroke:'#5c4235','stroke-width':2.2*line});
    const swing=opened?(reduced?1:Math.min(1,age/280))*Math.PI*.43:0;
@@ -7820,11 +7853,11 @@ function drawDemoEntries(project){
    const [x,y]=project(leaf(.81,1.02));svg('circle',{cx:x,cy:y,r:1.45*line,fill:'#f3cf81',stroke:'#593f2e','stroke-width':.5*line},null,g);
   }
   if(waiting){
-   const [x,y]=project(at(.5,o.kind==='door'?2.22:2.17)),f=restrict((now-e.arrival)/demoEntryDelay,0,1);
+   const [x,y]=project(at(.5,o.kind==='door'?2.22:2.17)),f=restrict((now-e.arrival)/entryDelay(o),0,1);
    svg('rect',{x:x-9*line,y:y-2*line,width:18*line,height:4*line,rx:2*line,fill:'#faf7e9',stroke:'#695e4e','stroke-width':.55*line},null,g);
    svg('rect',{x:x-9*line,y:y-2*line,width:18*line*f,height:4*line,rx:2*line,fill:'#ba6e36'},null,g);
   }
-  if(opened&&!reduced&&age<560){
+  if(opened&&!reduced&&age<560&&o.kind!=='shutter'){
    const f=age/560,[x,y]=project(at(.5,o.kind==='door'?1.13:1.39));
    for(let i=0;i<7;i++){
     const a=i*Math.PI*2/7+.18,r=(5+f*26)*line,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r+f*f*5*line;
@@ -7833,8 +7866,8 @@ function drawDemoEntries(project){
   }
  }
 }
-function drawZombie(at,heading,project,group,active,layer=scene){
- const limb=(side,forward,z)=>project(point(at.x+forward*Math.cos(heading)-side*Math.sin(heading),at.y+forward*Math.sin(heading)+side*Math.cos(heading),z));
+function drawZombie(at,heading,project,group,active,layer=scene,baseZ=0){
+ const limb=(side,forward,z)=>project(point(at.x+forward*Math.cos(heading)-side*Math.sin(heading),at.y+forward*Math.sin(heading)+side*Math.cos(heading),z+baseZ));
  const g=svg('g',group,null,layer);
  const color=active?'#246e42':'#526d48',line=1.8/view.zoom;
  function path(...p){svg('polyline',{points:p.map(v=>v.join(',')).join(' '),fill:'none',stroke:color,'stroke-linejoin':'round','stroke-linecap':'round','stroke-width':line},null,g);}
@@ -7915,7 +7948,7 @@ function placePerson(at){
  person=point(at.x,at.y);personPlacing=false;target=null;refresh();
 }
 function draw(){
- scene.replaceChildren();markers=[];personHit=null;
+ scene.replaceChildren();markers=[];stairMarkers=[];personHit=null;renderHordeFrame=null;
  if(!model||model.uncalibrated)return;
  const {w,h}=model, wallH=2.4, cos=Math.cos(angle),sin=Math.sin(angle);
  const sx=Math.abs(cos)*w+Math.abs(sin)*h, sy=(Math.abs(sin)*w+Math.abs(cos)*h)*.48, s=Math.min(454/Math.max(.01,sx),253/(sy+wallH*.88));
@@ -7946,8 +7979,23 @@ function draw(){
   if(walk.visited.length&&person)shape('polyline',[...walk.visited,person].map(p=>point(p.x,p.y,.02)),{stroke:'#087b69','stroke-width':3.1/view.zoom,fill:'none','stroke-linejoin':'round','stroke-linecap':'round','data-walk-visited':''});
  }
  const routeColours=['#246e42','#704b98','#2b6392','#886331','#60744b','#953a71'];
- const routePreviews=horde.actors.length?horde.actors.filter((a,i)=>i<hordePaths().length).map(a=>a.points):horde.routes;
+ const routePreviews=horde.actors.length?horde.actors.filter((a,i)=>i<hordePaths().length).map(a=>a.points):horde.stair?hordePaths():horde.routes;
  routePreviews.forEach((route,i)=>shape('polyline',route.map(p=>point(p.x,p.y,.021)),{stroke:routeColours[i%routeColours.length],'stroke-width':2.15/view.zoom,'stroke-dasharray':(6/view.zoom)+' '+(3/view.zoom),fill:'none','data-horde-path':i+1,'stroke-linejoin':'round'}));
+ if(!model.entryDemo&&!model.buildingHidden)for(const stair of model.siteStairs||[]){
+  const {x1,x2,y1,y2,start,key,label}=stair, chosen=horde.stair?.key===key;
+  const gx=svg('g',{'data-horde-stair':key,'data-stair-selected':String(chosen),'pointer-events':'none'});
+  const mark=(tag,points,attrs)=>svg(tag,{points:points.map(p=>project(p).join(',')).join(' '),...attrs},null,gx);
+  mark('polygon',[point(x1,y1,.025),point(x2,y1,.025),point(x2,y2,.025),point(x1,y2,.025)],{fill:chosen?'#d3eadb':'#e3e9ee',stroke:chosen?'#246741':'#525d70','stroke-width':1.25/view.zoom});
+  const alongX=x2-x1>=y2-y1;
+  for(let i=1;i<=7;i++){
+   const x=x1+(x2-x1)*i/8,y=y1+(y2-y1)*i/8;
+   mark('polyline',alongX?[point(x,y1,.032),point(x,y2,.032)]:[point(x1,y,.032),point(x2,y,.032)],{fill:'none',stroke:chosen?'#387855':'#657287','stroke-width':.8/view.zoom});
+  }
+  const [x,y]=project(point(start.x,start.y,.035));stairMarkers.push({stair,x,y});
+  if(chosen)svg('circle',{cx:x,cy:y,r:5.8/view.zoom,fill:'#f5fff7',stroke:'#25673d','stroke-width':1.9/view.zoom},null,gx);
+  svg('title',{},label+(chosen?' · Wave start':' · Tap to use as a wave start'),gx);
+ }
+ const hitCenters=new Map();
  const views=visibleCameras();
  const pageLimit=(cam,dx,dy)=>Math.max(0,Math.min(dx>1e-9?(w-cam.x)/dx:dx< -1e-9?-cam.x/dx:Infinity,dy>1e-9?(h-cam.y)/dy:dy< -1e-9?-cam.y/dy:Infinity));
  const edges=cam=>cam.corners.map(c=>{
@@ -8051,7 +8099,8 @@ function draw(){
   const r=restrict(4.9*(obj.scale||1),3.4,7.1)/Math.pow(view.zoom,.84), line=1/view.zoom;
   if(active)shape('polyline',[point(obj.x,obj.y),p],{stroke:'#325779','stroke-dasharray':known?'none':'3 3','stroke-opacity':'.63','stroke-width':line});
   if(active)svg('circle',{cx:x,cy:y,r:r*1.25,fill:'#ffffff',stroke:'#245987','stroke-width':line});
-  const hit=horde.hits.get(obj.id)||walk.hits.get(obj.id);
+  if(obj.type==='detector')hitCenters.set(obj.id,{x,y,r});
+  const hit=walk.hits.get(obj.id);
   if(hit){
    const age=performance.now()-hit.at;
    const pulse=(walk.mode==='running'||horde.mode==='running')&&!uiReducedMotion&&!matchMedia('(prefers-reduced-motion: reduce)').matches?Math.max(0,1-age/630):0;
@@ -8085,8 +8134,24 @@ function draw(){
   }
   markers.push({x,y,id:obj.id,grip,pitchGrip});
  }
- if(model.entryDemo||horde.simulateEntries)drawDemoEntries(project);
- for(const [i,a] of horde.actors.entries())if(a.state!=='queued')drawZombie(a.at,a.heading,project,{'data-horde-zombie':i+1,'data-route':a.route+1,'data-zombie-state':a.state},a.state==='walking'&&horde.mode==='running');
+ if(model.discipline==='security'){
+  const layer=svg('g',{'data-horde-layer':'','pointer-events':'none'});
+  renderHordeFrame=()=>{
+   layer.replaceChildren();
+   const reduced=uiReducedMotion||matchMedia('(prefers-reduced-motion: reduce)').matches,now=performance.now();
+   for(const [id,hit] of horde.hits){
+    const pos=hitCenters.get(id);if(!pos)continue;
+    const {x,y,r}=pos, pulse=horde.mode==='running'&&!reduced?Math.max(0,1-(now-hit.at)/630):0;
+    const g=svg('g',{'data-walk-trigger':pulse>0?'fresh':'latched','data-triggered-detector':id},null,layer);
+    svg('circle',{cx:x,cy:y,r:r*(1.8+.62*pulse),fill:'none',stroke:'#087764','stroke-width':(1.8+pulse)/view.zoom},null,g);
+    svg('title',{},hit.name+' · Triggered',g);
+   }
+   if(model.entryDemo||horde.simulateEntries)drawDemoEntries(project,demoOpenings(),layer);
+   else if(!model.buildingHidden)drawDemoEntries(project,(model.siteShutters||[]).filter(o=>o.kind==='shutter'),layer);
+   for(const [i,a] of horde.actors.entries())if(a.state!=='queued')drawZombie(a.at,a.heading,project,{'data-horde-zombie':i+1,'data-route':a.route+1,'data-zombie-state':a.state},a.state==='walking'&&horde.mode==='running',layer,a.state==='emerging'&&!reduced?-.64*(1-a.rise):0);
+  };
+  renderHordeFrame();
+ }
  if(person){
   const mode=walk.mode==='confirmed'?'inside':walk.mode==='running'?'walking':personCheck(o)?.status, good=mode==='inside', bad=['blocked','outside','away','range','detail'].includes(mode);
   const color=good?'#067e74':bad?'#a55a1a':'#4a6191', z=model.discipline==='cctv'?faceHeight():1.6, heading=faceHeading()*rad;
@@ -8190,6 +8255,7 @@ function open(demo=false){
  resetWalk(true);resetHorde(true);model=buildModel(demo);person=null;personPlacing=false;personDrag=null;recordingWidths.clear();el('PersonPanel').open=false;el('FaceHeight').value='1.6';el('FaceHeading').value='0';el('FaceGoal').value='40';pickedCameras=null;el('CameraPicker').hidden=true;el('PickCameras').setAttribute('aria-expanded','false');target=null;angle=-.61;drag=null;pinch=null;heightDrag=null;pitchDrag=null;pointers.clear();usedGesture=false;
  fitZoom(1,{x:250,y:150});
  el('Floor').textContent=model.name;
+ el('StairStart').replaceChildren(new Option('Drawn route starts',''),...(model.siteStairs||[]).map(o=>new Option(o.label,o.key)));
  el('Empty').hidden=!model.uncalibrated&&!model.approx;
  el('Content').hidden=!!model.uncalibrated;el('ZoomFit').parentElement.hidden=!!model.uncalibrated;
  el('Demo').hidden=demo;el('Back').hidden=!demo||!currentProject;
@@ -8358,6 +8424,9 @@ function finishPointer(e,tap){
   return;
  }
  const hitRadius=16/view.zoom;
+ const floorAt=scene._ground(x,y);
+ const stair=stairMarkers.map(o=>({...o,d:Math.hypot(o.x-x,o.y-y)})).filter(o=>o.d<=8/view.zoom||(floorAt.x>=o.stair.x1&&floorAt.x<=o.stair.x2&&floorAt.y>=o.stair.y1&&floorAt.y<=o.stair.y2)).sort((a,b)=>a.d-b.d)[0];
+ if(stair){chooseHordeStair(stair.stair);return;}
  const m=markers.find(q=>Math.hypot(q.x-x,q.y-y)<hitRadius||q.grip&&Math.hypot(q.grip.x-x,q.grip.y-y)<hitRadius);
  if(m){el('SaveResult').textContent='';select(m.id);return;}
  if(person||model.devices.find(o=>o.id===selected)?.type!=='camera')return;
