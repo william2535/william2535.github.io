@@ -1,4 +1,4 @@
-const guide='https://manuals.plus/m/1616866a0696bcb8e0791b40ba5f7a8693e918199a14c620e2a824161ee0_optim.pdf';
+const guide='https://device.report/m/1616866a0696bcb8e0791c199b40ba5f7a8693e918199a14c620e2a824161ee0_optim.pdf';
 const events=Object.freeze([
  Object.freeze(['TROUBLE RESTORED         10:52 12/03/26','Sample intake lobby']),
  Object.freeze(['TROUBLE                  10:47 12/03/26','Sample intake lobby']),
@@ -33,7 +33,7 @@ function view(s){
   note:'Level 1 practice is already authorized. No credential prompt, controls that change settings, or output actions are simulated. Older/Newer below the display are training controls, not mapped hardware keys.'};
 }
 export const trainer={
- id:'gamewell-fci-7100-log',title:'Gamewell-FCI 7100',category:'Fire',packId:'gamewell-fci-fire',
+ id:'gamewell-fci-7100-log',menuMapId:'gamewell-fci-7100-log',title:'Gamewell-FCI 7100',category:'Fire',packId:'gamewell-fci-fire',
  image:'gamewell-fci-7100.webp',illustration:'gamewell-fci-7100-log-training.svg',fascia:'gamewell-fci-7100-log',
  source:{title:'Gamewell-FCI 7100 Series Installation/Operating Manual · 9000-0447:K1',url:guide},
  scope:'Open the numbered Log and Info screens on the 7100 main keypad. Fictional records only, with clearly separate training navigation.',

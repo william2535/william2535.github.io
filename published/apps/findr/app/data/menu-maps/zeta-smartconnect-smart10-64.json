@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "profileId": "zeta-smartconnect-smart10-64",
+  "title": "Zeta Smart Connect Multiloop 10",
+  "baseline": "GLT-261-7-13 · Issue 000",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Zeta Smart Connect Multiloop 10"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Zeta Smart Connect Multiloop 10 operating documentation",
+      "publisher": "Zeta",
+      "edition": "GLT-261-7-13 · Issue 000",
+      "url": "https://www.zetaalarmsystems.com/wp-content/uploads/2024/04/Smart_Connect_Multiloop_-_User_Manual_000.pdf",
+      "totalPdfPages": 42
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Previous / Next",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Tap the item",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Back",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user-menu",
+      "parentId": null,
+      "label": "User Menu",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Choose the User practice role.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17
+        }
+      ]
+    },
+    {
+      "id": "log",
+      "parentId": "user-menu",
+      "label": "Log",
+      "kind": "status",
+      "order": 2,
+      "summary": "Open the colour-coded sample history.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17
+        }
+      ]
+    },
+    {
+      "id": "operation-details",
+      "parentId": "log",
+      "label": "Operational event details",
+      "kind": "status",
+      "order": 3,
+      "summary": "Expand the available detail table on the sample operational record.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17
+        }
+      ]
+    },
+    {
+      "id": "test-entry",
+      "parentId": "log",
+      "label": "Test event record",
+      "kind": "status",
+      "order": 4,
+      "summary": "Recognise a historical test entry and its sample address and zone.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18
+        }
+      ]
+    },
+    {
+      "id": "technical-entry",
+      "parentId": "log",
+      "label": "Technical alarm record",
+      "kind": "status",
+      "order": 5,
+      "summary": "Recognise a technical alarm in the sample history.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18
+        }
+      ]
+    },
+    {
+      "id": "verification-entry",
+      "parentId": "log",
+      "label": "Alarm verification record",
+      "kind": "status",
+      "order": 6,
+      "summary": "Recognise an alarm-verification event in the sample history.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "User Menu",
+      "Log",
+      "Operational event details",
+      "Test event record",
+      "Technical alarm record",
+      "Alarm verification record"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

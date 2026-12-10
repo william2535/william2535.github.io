@@ -34,7 +34,7 @@ function view(s){
   return {title:s.sample?'Sample fault status':'System On',lines:s.sample?['General fault · fictional','Sample controller only']:['System On','Demo panel · Read only'],note};
 }
 export const trainer={
-  id:'global-fire-junior-v4',title:'Global Fire Equipment JUNIOR V4',category:'Fire',packId:'global-fire-equipment-fire',
+  id:'global-fire-junior-v4',menuMapId:'global-fire-junior-v4',title:'Global Fire Equipment JUNIOR V4',category:'Fire',packId:'global-fire-equipment-fire',
   image:'global-fire-junior-v4.webp',fascia:'gfe-junior-v4-lcd',
   source:{title:'Global Fire Equipment JUNIOR V4 manual · software 3.07',url:manual},
   scope:'Original JUNIOR V4 panel with a green four-line display. Read only fictional Historic Log records; permission is simulated, not default user access.',

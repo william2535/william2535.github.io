@@ -1,0 +1,251 @@
+{
+  "schemaVersion": 1,
+  "profileId": "tynetec-advent-xt2-manager",
+  "title": "Tynetec Advent XT2 Manager’s Display Panel",
+  "baseline": "FM0817-6 · January 2026",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Tynetec Advent XT2 Manager’s Display Panel"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Tynetec Advent XT2 Manager’s Display Panel operating documentation",
+      "publisher": "Legrand Care",
+      "edition": "FM0817-6 · January 2026",
+      "url": "https://www.tynetec.co.uk/wp-content/uploads/2026/01/FM0817-6-Managers-Panel-User-Manual.pdf",
+      "totalPdfPages": 36
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Scroll",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Tap the item",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Back to Homepage",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "event-log",
+      "parentId": null,
+      "label": "Event Log",
+      "kind": "status",
+      "order": 1,
+      "summary": "Review fictional call and activity records.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 6
+        }
+      ]
+    },
+    {
+      "id": "date-range",
+      "parentId": "event-log",
+      "label": "From / To",
+      "kind": "selection",
+      "order": 2,
+      "summary": "Narrow the list to a practice date range.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 6
+        }
+      ]
+    },
+    {
+      "id": "flat-id",
+      "parentId": "event-log",
+      "label": "Flat ID",
+      "kind": "selection",
+      "order": 3,
+      "summary": "Narrow the sample list to one fictional flat.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 6
+        }
+      ]
+    },
+    {
+      "id": "sensor",
+      "parentId": "event-log",
+      "label": "Filter Sensor",
+      "kind": "selection",
+      "order": 4,
+      "summary": "Choose a sample sensor category.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 6
+        }
+      ]
+    },
+    {
+      "id": "extra",
+      "parentId": "event-log",
+      "label": "Filter Extra",
+      "kind": "selection",
+      "order": 5,
+      "summary": "Choose a sample activity category.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 6
+        }
+      ]
+    },
+    {
+      "id": "refresh",
+      "parentId": "event-log",
+      "label": "Refresh",
+      "kind": "selection",
+      "order": 6,
+      "summary": "Apply the selected filters.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 6
+        }
+      ]
+    },
+    {
+      "id": "clear-filter",
+      "parentId": "event-log",
+      "label": "Clear Filter",
+      "kind": "selection",
+      "order": 7,
+      "summary": "Restore the complete sample list.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 6
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "parentId": null,
+      "label": "Settings",
+      "kind": "menu",
+      "order": 8,
+      "summary": "Open Manager or Engineer practice settings.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Manager or Engineer · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 11
+        }
+      ]
+    },
+    {
+      "id": "version",
+      "parentId": "settings",
+      "label": "Version",
+      "kind": "status",
+      "order": 9,
+      "summary": "Compare the display and the XT2 controller’s fictional versions.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Manager or Engineer · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 16
+        }
+      ]
+    },
+    {
+      "id": "notes",
+      "parentId": "settings",
+      "label": "Notes",
+      "kind": "status",
+      "order": 10,
+      "summary": "Read the supplied offline exercise note.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Manager or Engineer · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 16
+        }
+      ]
+    },
+    {
+      "id": "flat-activity",
+      "parentId": "settings",
+      "label": "Flat Activity",
+      "kind": "status",
+      "order": 11,
+      "summary": "Compare the per-flat sample activity tallies.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Manager or Engineer · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Event Log",
+      "From / To",
+      "Flat ID",
+      "Filter Sensor",
+      "Filter Extra",
+      "Refresh",
+      "Clear Filter",
+      "Settings",
+      "Version",
+      "Notes",
+      "Flat Activity"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

@@ -25,14 +25,14 @@ function view(s){
  return {title,lines:s.page==='idle'?['Select Full user practice to read the sample log.']:s.page==='user'?['Log']:list.map(x=>x.label),list,current:list[s.selected]?.label||'',note:'Read-only fictional records. A historical test entry is not a live test. This practice has no login, write actions, outputs, or connected equipment.'};
 }
 export const trainer={
- id:'nittan-evolution-1',title:'Nittan Evolution 1',category:'Fire',packId:'nittan-fire',image:'nittan-evolution1.webp',fascia:'nittan-evo1-user-log',
+ id:'nittan-evolution-1',menuMapId:'nittan-evolution-1',title:'Nittan Evolution 1',category:'Fire',packId:'nittan-fire',image:'nittan-evolution1.webp',fascia:'nittan-evo1-user-log',
  source:{title:'Nittan Evolution 1 Manual · NEU-229-7-1 Issue 8',url:pdf},
  scope:'Full user (Level 2b) read-only Event log. Recognise yellow fault, red alarm, and green test-history entries without operating real equipment.',
  roles:[{id:'observer',label:'Observer'},{id:'user',label:'Full user (Level 2b)'}],
  controls:[{id:'log',label:'Log'},{id:'up',label:'Previous sample event'},{id:'down',label:'Next sample event'},{id:'back',label:'Back'}],
  workflows:[
-  {label:'Read a sample event history',description:'Choose Full user practice and open Log. The colours identify fault, alarm and historical test entries; they never start an action.',pdfPage:76,sourceUrl:pdf+'#page=77'},
-  {label:'Leave practice without changing events',description:'Back returns to the example User menu. Switching to Observer closes the log.',pdfPage:52,sourceUrl:pdf+'#page=53'},
+  {label:'Read a sample event history',description:'Choose Full user practice and open Log. The colours identify fault, alarm and historical test entries; they never start an action.',pdfPage:77,sourceUrl:pdf+'#page=77'},
+  {label:'Leave practice without changing events',description:'Back returns to the example User menu. Switching to Observer closes the log.',pdfPage:54,sourceUrl:pdf+'#page=54'},
  ],
  initialState,press,view,
 };

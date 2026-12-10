@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "profileId": "nittan-evolution-1",
+  "title": "Nittan Evolution 1",
+  "baseline": "NEU-229-7-1 · Issue 8 · July 2024",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Nittan Evolution 1"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Nittan Evolution 1 operating documentation",
+      "publisher": "Nittan",
+      "edition": "NEU-229-7-1 · Issue 8 · July 2024",
+      "url": "https://nittan.co.uk/products/wp-content/uploads/2024/07/Nittan-Evolution-1-Install-Manual-Iss8_web.pdf"
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Sample Previous / Next",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Tap the item",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Back",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user-menu",
+      "parentId": null,
+      "label": "User Menu",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Choose the Full user practice role.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Full user (Level 2b) · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54
+        }
+      ]
+    },
+    {
+      "id": "log",
+      "parentId": "user-menu",
+      "label": "Log",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Read the fictional event list.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Full user (Level 2b) · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "parentId": "log",
+      "label": "Event details",
+      "kind": "status",
+      "order": 3,
+      "summary": "Compare alarm, fault and test examples. User practice leaves history unchanged.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Full user (Level 2b) · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 77
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "User Menu",
+      "Log",
+      "Event details"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

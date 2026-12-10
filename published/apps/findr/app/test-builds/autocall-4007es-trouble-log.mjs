@@ -18,7 +18,7 @@ function view(s){
  return {...s,title,lines:s.screen==='history'?[title,history[s.selected][2],history[s.selected][3]]:[title],records:history,note:'Read-only fictional history. Scroll to inspect a sample event and Return to exit. No connection, log clearing, access codes, reset or panel commands.'};
 }
 export const trainer={
- id:'autocall-4007es-trouble-log',title:'Autocall 4007ES',category:'Fire',packId:'autocall-fire',
+ id:'autocall-4007es-trouble-log',menuMapId:'autocall-4007es-trouble-log',title:'Autocall 4007ES',category:'Fire',packId:'autocall-fire',
  fascia:'autocall-4007es-trouble-log',image:'autocall-4007es.webp',illustration:'autocall-4007es-training.svg',
  source:{title:'Autocall AC4007-0004 Rev. 1 · 4007ES Operator interface',url:guide},
  scope:'Browse sample time-stamped faults on the 4.3-inch touchscreen. This is the platinum MX face, not the releasing unit.',

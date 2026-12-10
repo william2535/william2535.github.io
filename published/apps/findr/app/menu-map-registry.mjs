@@ -52,6 +52,12 @@ const TEST_LAB_MAPS = Object.freeze([
  {id:'ampac-firefinder-plus-en54',title:'Ampac FireFinder PLUS EN54',build:'ampac-firefinder-plus-en54'},
  {id:'radionics-d7024-history',title:'Radionics D7024',build:'radionics-d7024-history'},
  {id:'kentec-sigma-cpa',title:'Kentec Sigma CP-A AlarmSense',build:'kentec-sigma-cpa'},
+ {id:'tynetec-advent-xt2-manager',title:'Tynetec Advent XT2 Manager’s Display Panel',build:'tynetec-advent-xt2-manager',category:'warden'},
+ {id:'zeta-smartconnect-smart10-64',title:'Zeta Smart Connect Multiloop 10',build:'zeta-smartconnect-smart10-64',category:'fire'},
+ {id:'autocall-4007es-trouble-log',title:'Autocall 4007ES',build:'autocall-4007es-trouble-log',category:'fire'},
+ {id:'gamewell-fci-7100-log',title:'Gamewell-FCI 7100',build:'gamewell-fci-7100-log',category:'fire'},
+ {id:'nittan-evolution-1',title:'Nittan Evolution 1',build:'nittan-evolution-1',category:'fire'},
+ {id:'global-fire-junior-v4',title:'Global Fire Equipment JUNIOR V4',build:'global-fire-junior-v4',category:'fire'},
  {id:'acre-vanderbilt-spc-comfort-keypad',title:'Vanderbilt SPC Comfort · SPCK620 / SPCK623',build:'acre-vanderbilt-spc-comfort-keypad',category:'security'}
 ].map(({id,title,build,category='fire'})=>Object.freeze({id,title,kind:isPublishedPanel(build)?'published-panel':'test-lab',category,mapKind:'menu',route:'./test-builds/index.html#build/'+build})));
 export const MENU_MAP_PUBLISHED=Object.freeze(TEST_LAB_MAPS.filter(map=>map.kind==='published-panel'));

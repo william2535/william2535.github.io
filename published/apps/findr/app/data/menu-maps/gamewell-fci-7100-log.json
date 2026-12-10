@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "profileId": "gamewell-fci-7100-log",
+  "title": "Gamewell-FCI 7100",
+  "baseline": "9000-0447:K1 · August 2011",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Gamewell-FCI 7100"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Gamewell-FCI 7100 operating documentation",
+      "publisher": "Gamewell-FCI",
+      "edition": "9000-0447:K1 · August 2011",
+      "url": "https://device.report/m/1616866a0696bcb8e0791c199b40ba5f7a8693e918199a14c620e2a824161ee0_optim.pdf",
+      "totalPdfPages": 72
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Training Older / Newer",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Numeric selection",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Menu / Back",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "main",
+      "parentId": null,
+      "label": "Main Menu",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Use Menu/Back to open the practice menu, with practice access already provided.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 51
+        }
+      ]
+    },
+    {
+      "id": "log",
+      "parentId": "main",
+      "label": "Log",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Open the event log branch.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 51
+        }
+      ],
+      "code": "6",
+      "codeType": "local"
+    },
+    {
+      "id": "display-log",
+      "parentId": "log",
+      "label": "Display Log",
+      "kind": "status",
+      "order": 3,
+      "summary": "Read the most recent fictional event, or use the FINDR record browsing controls.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 63
+        }
+      ],
+      "code": "1",
+      "codeType": "local"
+    },
+    {
+      "id": "info",
+      "parentId": "main",
+      "label": "Info",
+      "kind": "status",
+      "order": 4,
+      "summary": "Read sample firmware and last configuration information.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 63
+        }
+      ],
+      "code": "7",
+      "codeType": "local"
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Main Menu",
+      "Log",
+      "Display Log",
+      "Info"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

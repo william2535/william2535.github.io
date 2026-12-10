@@ -6,6 +6,9 @@ const entries=Object.freeze([
   {number:'002',type:'operation',at:'09:34',label:'Sample panel status review',detail:'Fictional panel event · no real equipment connected',expand:true},
   {number:'003',type:'alarm',at:'10:26',label:'Sample detector alarm history',detail:'Demo store room · zone 2 · point 011'},
   {number:'004',type:'fault',at:'10:53',label:'Sample panel power indication',detail:'Fictional panel power status'},
+  {number:'005',type:'test',at:'11:02',label:'Sample test event',detail:'Demo workshop · zone 3 · point 014'},
+  {number:'006',type:'technical',at:'11:20',label:'Sample technical alarm',detail:'Demo plant room · zone 4 · point 018'},
+  {number:'007',type:'verification',at:'11:45',label:'Sample alarm verification',detail:'Demo hallway · zone 5 · point 020'},
 ].map(Object.freeze));
 function press(s,k){
   if(k==='practice-role:observer')return session();
@@ -32,10 +35,10 @@ function view(s){
   if(s.page==='user')return {title:'User',lines:['User','Log'],current:'Log',note};
   const current=entries[s.selected];
   const start=Math.min(s.selected,entries.length-3);
-  return {title:s.details?'Event details':'Log file',lines:[current.label,current.detail],visible:entries.slice(start,start+3).map(v=>({...v})),entry:{...current},current:current.label,note};
+  return {title:s.details?'Event details':'Log file',lines:[current.label,current.detail],visible:entries.slice(start,start+3).map(v=>({...v})),entry:{...current},atEnd:s.selected===entries.length-1,current:current.label,note};
 }
 export const trainer={
-  id:'zeta-smartconnect-smart10-64',title:'Zeta Smart Connect Multiloop 10',category:'Fire',packId:'zeta-fire',
+  id:'zeta-smartconnect-smart10-64',menuMapId:'zeta-smartconnect-smart10-64',title:'Zeta Smart Connect Multiloop 10',category:'Fire',packId:'zeta-fire',
   image:'zeta-smartconnect.webp',illustration:'zeta-smart10-64-training.svg',fascia:'zeta-smart10-log',
   source:{title:'Zeta Smart Connect Multi-loop User Manual · Issue 000',url:manual},
   scope:'SMART10/64 touchscreen practice: browse fictional historical fault, operational and alarm events, including the selected operating event’s detail.',

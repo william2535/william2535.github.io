@@ -122,7 +122,7 @@ function view(state) {
 }
 
 export const trainer = {
-  id: 'tynetec-advent-xt2-manager',
+  id: 'tynetec-advent-xt2-manager',menuMapId:'tynetec-advent-xt2-manager',
   title: 'Tynetec Advent XT2 Manager’s Display Panel',
   category: 'Warden call',
   scope: 'XT2 touchscreen Manager’s Display Panel matched to FM0817-6, not the earlier XT or the XT2 controller. Fictional Alarm Status, Event Log, Flat Status with Manager/Engineer display labels, software version readouts, Notes and Flat Activity. No care system connection.',

@@ -2969,3 +2969,6 @@ button.iq145-tab{cursor:pointer;touch-action:manipulation}
 .bosch117-lamps[data-preview="true"] i{background:#ffd451;box-shadow:0 0 .25rem #f6bd34}
 .bosch117-colour{min-height:5rem;border:1px solid #adbfca;border-radius:6px;margin:.35rem 0}
 .bosch117-colour-white{background:#fff}.bosch117-colour-black{background:#000}.bosch117-colour-red{background:#da2222}.bosch117-colour-green{background:#18a250}.bosch117-colour-blue{background:#2860df}
+
+.zeta114-events [data-type=test] strong,.zeta114-events [data-type=technical] strong{background:#c8a735}
+.zeta114-events [data-type=verification] strong{background:#d4b6f2}

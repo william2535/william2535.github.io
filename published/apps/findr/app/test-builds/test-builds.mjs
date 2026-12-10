@@ -3,7 +3,7 @@ import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../v
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.46.26-cabinet-practice';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.46.98';
+import {trainers} from './registry.mjs?findr_release=0.46.99';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.43.131';
 
 const content = document.querySelector('#content');
@@ -1954,7 +1954,7 @@ function zeta114Screen(s,v){
   if(s.page==='standby')return title+`<p>FINDR sample history</p>${s.role==='user'?k('practice-user','User menu'):'<small>Select User mode above to open the sample menu.</small>'}`;
   if(s.page==='user')return title+`<div class="zeta114-icons">${['Zone','Devices','Log','Local I/O','Indicators','Delays','Alarm Group'].map((x,i)=>i===2?`<button type="button" data-key="log" aria-current="true"><span aria-hidden="true">▤</span>Log</button>`:`<div aria-hidden="true"><span>◇</span>${x}</div>`).join('')}</div><div class="zeta114-nav">${k('back','Back')}</div>`;
   if(s.details)return title+`<article class="zeta114-detail"><b>${esc(v.entry.label)}</b><p>${esc(v.entry.detail)}</p></article><div class="zeta114-nav">${k('back','Back')}</div>`;
-  return title+`<div class="zeta114-events">${v.visible.map(r=>`<article data-type="${esc(r.type)}"${r.number===v.entry.number?' aria-current="true"':''}><b>${esc(r.number)}</b><div><strong>${esc(r.at)} · ${esc(r.type)}</strong><p>${esc(r.label)}</p></div></article>`).join('')}</div>${v.entry.expand?k('event-details','More information'):''}<div class="zeta114-nav">${k('back','Back')}${k('up','↑ Previous',s.selected===0)}${k('down','↓ Next',s.selected===3)}</div>`;
+  return title+`<div class="zeta114-events">${v.visible.map(r=>`<article data-type="${esc(r.type)}"${r.number===v.entry.number?' aria-current="true"':''}><b>${esc(r.number)}</b><div><strong>${esc(r.at)} · ${esc(r.type)}</strong><p>${esc(r.label)}</p>${r.number===v.entry.number&&r.detail?`<small>${esc(r.detail)}</small>`:String()}</div></article>`).join('')}</div>${v.entry.expand?k('event-details','More information'):''}<div class="zeta114-nav">${k('back','Back')}${k('up','↑ Previous',s.selected===0)}${k('down','↓ Next',v.atEnd)}</div>`;
 }
 
 function dahua113Fascia(t){

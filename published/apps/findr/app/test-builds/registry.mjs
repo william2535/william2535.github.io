@@ -29,7 +29,7 @@ import {trainer as morleyDimension} from './morley-dimension-dx.mjs?findr_releas
 import {trainer as protec6500} from './protec-6500.mjs?findr_release=0.46.16-emulator-practice';
 import {trainer as comelit125} from './comelit-ipnvr125a.mjs?findr_release=0.43.101';
 import {trainer as lightsysAir} from './risco-lightsys-air.mjs?findr_release=0.43.99';
-import {trainer as adventXt2} from './tynetec-advent-xt2-manager.mjs?findr_release=0.43.173-menu-depth-1';
+import {trainer as adventXt2} from './tynetec-advent-xt2-manager.mjs?findr_release=0.46.99';
 import {trainer as castZfp} from './c-tec-cast-zfp-standalone.mjs?findr_release=0.46.21';
 import {trainer as net2Nano} from './paxton-net2-nano.mjs?findr_release=0.43.172';
 import {trainer as zitonZp3} from './ziton-zp3.mjs?findr_release=0.46.17-cabinet-practice';
@@ -50,7 +50,7 @@ import {trainer as hoch108} from './hochiki-firenet-plus.mjs?findr_release=0.46.
 
 import {trainer as spc109} from './acre-vanderbilt-spc-comfort-keypad.mjs?findr_release=0.43.109';
 
-import {trainer as junior110} from './global-fire-junior-v4.mjs?findr_release=0.43.110';
+import {trainer as junior110} from './global-fire-junior-v4.mjs?findr_release=0.46.99';
 
 import {trainer as ems111} from './ems-smartcell-control-panel.mjs?findr_release=0.46.98';
 
@@ -58,7 +58,7 @@ import {trainer as fc112} from './fireclass-fc501.mjs?findr_release=0.43.173-men
 
 import {trainer as dh113} from './dahua-nvr2108hs-8p-s3.mjs?findr_release=0.43.113';
 
-import {trainer as zt114} from './zeta-smartconnect-smart10-64.mjs?findr_release=0.43.114';
+import {trainer as zt114} from './zeta-smartconnect-smart10-64.mjs?findr_release=0.46.99';
 
 import {trainer as ap115} from './ampac-firefinder-plus-en54.mjs?findr_release=0.46.98';
 
@@ -80,7 +80,7 @@ import {trainer as fm123} from './fermax-duox-veo-xs-9448.mjs?findr_release=0.43
 
 import {trainer as si124} from './siemens-fc361-za.mjs?findr_release=0.43.125';
 
-import {trainer as ni126} from './nittan-evolution-1.mjs?findr_release=0.43.126';
+import {trainer as ni126} from './nittan-evolution-1.mjs?findr_release=0.46.99';
 
 import {trainer as hw127} from './honeywell-hrde4x4.mjs?findr_release=0.43.127';
 
@@ -112,7 +112,7 @@ import {trainer as mir141} from './mircom-fx-2000-ds.mjs?findr_release=0.46.96';
 
 import {trainer as ade142} from './ade-accenta-gen4-lcd.mjs?findr_release=0.43.142';
 
-import {trainer as gw143} from './gamewell-fci-7100-log.mjs?findr_release=0.43.143';
+import {trainer as gw143} from './gamewell-fci-7100-log.mjs?findr_release=0.46.99';
 
 import {trainer as ats144} from './aritech-ats1110a-log.mjs?findr_release=0.43.144';
 
@@ -124,7 +124,7 @@ import {trainer as dmp147} from './dmp-xr550int-7872-events.mjs?findr_release=0.
 
 import {trainer as ultra148} from './comelit-ultra-ut9270-directory.mjs?findr_release=0.43.148';
 
-import {trainer as ac149} from './autocall-4007es-trouble-log.mjs?findr_release=0.43.149';
+import {trainer as ac149} from './autocall-4007es-trouble-log.mjs?findr_release=0.46.99';
 
 import {trainer as esp150} from './paradox-esprit-646-troubles.mjs?findr_release=0.43.150';
 

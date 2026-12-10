@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "profileId": "autocall-4007es-trouble-log",
+  "title": "Autocall 4007ES",
+  "baseline": "AC4007-0004 Rev. 1 · January 2026",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Autocall 4007ES"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Autocall 4007ES operating documentation",
+      "publisher": "Autocall",
+      "edition": "AC4007-0004 Rev. 1 · January 2026",
+      "url": "https://docs.johnsoncontrols.com/autocall/api/khub/documents/jT5mGpuWhRXu9wXxgCd6IA/content",
+      "totalPdfPages": 10
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Scroll arrows",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Tap the item",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Return",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "main-menu",
+      "parentId": null,
+      "label": "Main Menu",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the sample touchscreen menu.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 2
+        }
+      ]
+    },
+    {
+      "id": "trouble-log",
+      "parentId": "main-menu",
+      "label": "Trouble Log",
+      "kind": "status",
+      "order": 2,
+      "summary": "Review past sample troubles with timestamps and point descriptions. This is not the active System Trouble list.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 2
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Main Menu",
+      "Trouble Log"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}
