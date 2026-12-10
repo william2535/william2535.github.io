@@ -1935,7 +1935,7 @@ body.cctvWorkspace .busy{z-index:120}
 <div class="app" id="drawingWorkspace">
 <header class="top" id="topBar"><div class="topMain" id="topMain"><div class="zsBrandLockup"><button type="button" id="headerHomeBtn" class="zsHeaderHomeBtn" aria-label="Home / Projects" title="Home / Projects"><span class="zsHeaderHomeShine" aria-hidden="true"></span><img src="assets/zone-sketch-complete-house-v2.png" alt="" aria-hidden="true"></button><div class="brand">ZONE SKETCH<small>BY WILL FLOOD · PLAN / ZONE MAKER · BETA v0.64</small></div></div><input id="site" placeholder="Site / building name" aria-label="Site name"><div class="spacer"></div><button id="surveyModeBtn" aria-pressed="false">Survey mode</button><button id="systemToolsBtn" hidden>System tools</button><button id="circuitModeBtn">As-fit mode</button><button id="projectMenuBtn" aria-haspopup="true">Project ▾</button><button id="settingsMenuBtn" aria-haspopup="true">Grid ▾</button><button id="importBtn">Import plan</button><button id="newBtn">New</button><button id="blankBtn">Blank this floor</button><button id="locksMenuBtn">Locks</button><button id="layersMenuBtn">Layers</button><button id="countsMenuBtn">Devices · 0</button><button id="gridBtn">Grid off</button><button id="snapGridBtn">Snap off</button><button id="buildModeBtn" class="toggleItem active" aria-pressed="true" title="Build mode ON keeps zone placement and moving separate"><span>Build mode</span><span>ON · Separate</span></button><label class="wallControl" title="Grid spacing on the plan">Grid <input id="gridSize" type="range" min="2" max="250" step="1" value="100"><output id="gridSizeValue">100</output></label><label class="wallControl" title="Building wall line thickness">Wall <input id="wallSize" type="range" min="0.75" max="5" step="0.25" value="3"><output id="wallSizeValue">3.00</output></label><button class="primary" id="shareBtn">Export</button></div><div class="topEssential" id="topEssential"><button id="moveModeTop" title="When on, the canvas only pans/zooms and cannot edit">Move OFF</button><button type="button" class="iconBtn" id="planTouchLock" aria-label="Unlock Survey-style touch" aria-pressed="true" title="Unlock Survey-style touch"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10V7a4 4 0 0 1 8 0v3"/><rect x="5" y="10" width="14" height="11" rx="2"/><circle cx="12" cy="15" r="1"/><path d="M12 16v2"/></svg></button><button class="iconBtn" id="deleteTop" data-tool="erase" aria-label="Delete" title="Delete">⌫</button><button class="iconBtn" id="undoTop" aria-label="Undo" title="Undo">↶</button><button class="iconBtn" id="redoTop" aria-label="Redo" title="Redo">↷</button><button class="iconBtn" id="topCollapseBtn" aria-label="Close menu" title="Close menu">Close ▲</button></div></header><button id="zonesPanelBtn" hidden aria-hidden="true"></button>
 <div class="backgroundBar" id="floorBar"><button id="floorMenuBtn" class="menuTool">Floor · Ground floor</button><select id="floorSelect" aria-label="Current floor" hidden></select><small class="draftBadge">PLAN / ZONE MAKER</small><span id="saveIndicator" class="saveIndicator" role="status">Ready</span></div>
-<div class="modal" id="floorModal"><div class="box"><h2>Add floor</h2><label>Floor name</label><div id="floorPresets" class="floorPresetList"></div><select id="floorPreset" hidden><option>Ground floor</option><option>First floor</option><option>Second floor</option><option>Third floor</option><option>Fourth floor</option><option>Basement</option><option>Mezzanine</option><option>Custom</option></select><input id="floorName" aria-label="Custom floor name" placeholder="e.g. West wing" maxlength="40" hidden><label for="floorCopy"><input id="floorCopy" type="checkbox" style="width:auto"> Copy current building layout</label><p class="small">Copies walls, doors, double doors, windows, shutters, stairs and room labels onto a blank plan. Zones, notes and the photo stay on the original floor.</p><div class="row"><button id="cancelFloor">Cancel</button><button id="saveFloor" class="primary">Add floor</button></div></div></div>
+<div class="modal" id="floorModal"><div class="box"><h2>Add floor</h2><label>Floor name</label><div id="floorPresets" class="floorPresetList"></div><select id="floorPreset" hidden><option>Ground floor</option><option>First floor</option><option>Second floor</option><option>Third floor</option><option>Fourth floor</option><option>Basement</option><option>Mezzanine</option><option>Custom</option></select><input id="floorName" aria-label="Custom floor name" placeholder="e.g. West wing" maxlength="40" hidden><label for="floorCopy"><input id="floorCopy" type="checkbox" style="width:auto"> Copy current building layout</label><p class="small">Copies the building layout and any valid scale calibration onto a blank plan. Zones, devices, notes and the photo stay on the original floor.</p><div class="row"><button id="cancelFloor">Cancel</button><button id="saveFloor" class="primary">Add floor</button></div></div></div>
 <div class="backgroundBar" id="backgroundBar" hidden><label for="opacity">Picture opacity <input id="opacity" type="range" min="0" max="100" value="100"><output id="opacityValue">100%</output></label><button id="togglePicture">Hide picture</button><button id="cleanupPicture" class="planEdit">Clean up</button><button id="straightenPicture" class="planEdit">Perspective</button><small id="backgroundHelp">Opacity also applies to the exported PNG.</small></div>
 <div class="selectionBar" id="selectionBar" hidden><strong id="selectionText">0 items selected</strong><button class="primary" id="groupSelected">Make group</button><button id="ungroupSelected">Ungroup</button><button id="duplicateSelected">Duplicate</button><button id="rotateSelected">Rotate 90°</button><button id="mirrorSelected">Mirror ↔</button><button id="propertiesSelected">Properties</button><button id="deleteSelected">Delete selected</button><button id="clearSelection">Clear selection</button><small>Select a room/group to move it. Drag a blue camera grip to shape the outline freely; the other corner stays put.</small></div>
 <div class="workspace" id="workspace"><aside class="side" id="zoneSide"><div class="sideHead"><h3>Zones</h3><button id="sideZoneCreate" class="sideZoneCreate" type="button" aria-label="Add zone" title="Add zone">＋ Zone</button><button id="closeZones" aria-label="Hide Zones panel" title="Hide Zones panel">‹</button></div><div id="zones" class="zoneList"></div><p class="help">Zone contains Box, Outline and Fill area. Building layout contains walls, boxes, outlines, circular rooms and room labels. Doors, double doors, windows, shutters and stairs are under Objects.</p></aside><div class="canvasWrap" id="wrap"><aside id="surveyFavouriteRail" aria-label="Survey device favourites"><div class="surveyFavouriteHead"><strong>Favourites</strong><button id="surveyFavouriteManager" aria-haspopup="true" title="Manage survey favourites">★</button></div><div id="surveyFavouriteButtons"></div></aside><canvas id="canvas"></canvas><!-- zone-radius-ui:begin --><aside id="zsRadiusDrawer" aria-labelledby="zsRadiusTitle" hidden><div class="zsRadiusHeader"><strong id="zsRadiusTitle">Detector radius guides</strong><button id="zsRadiusClose" type="button" aria-label="Close radius guides">×</button></div><div id="zsRadiusControls"></div><p id="zsRadiusStatus" role="status" hidden></p></aside><!-- zone-radius-ui:end --><div class="zoomDock" role="group" aria-label="Plan zoom"><button id="viewZoomOut" aria-label="Zoom out">−</button><input id="viewZoom" type="range" min="-1" max="5" step="0.01" value="0" aria-label="Zoom into centre"><button id="viewZoomIn" aria-label="Zoom in">+</button><output id="viewZoomValue" for="viewZoom">100%</output><button id="viewFit" title="Fit the whole plan">Fit</button><button id="canvasOptionsBtn" aria-haspopup="true" aria-label="Canvas options">⋯</button></div><div class="empty" id="empty"><strong>Start your site sketch</strong><p>Import a photo, PNG, JPG or PDF plan, or start a blank canvas and sketch the building yourself.</p><button id="emptyImport">Import floor plan</button><br><button class="secondary" id="emptyBlank">Start blank canvas</button></div><div id="surveyFireDock" role="group" aria-label="Fire door marking" hidden>
@@ -2188,7 +2188,10 @@ body.cctvWorkspace .busy{z-index:120}
      <details id="zs3dFireAssumptions" class="zs3dFireAssume"><summary>Timing and fire spread</summary>
      <div class="zs3dGrid"><label>Occupant speed (m/s)<input id="zs3dFireSpeed" type="number" value="1" min=".2" max="3" step=".1"></label><label>Delay after alarm (s)<input id="zs3dFireDelay" type="number" value="15" min="0" max="120" step="1"></label></div>
      <div class="zs3dGrid"><label>Wall delay (practice s)<input id="zs3dFireWall" type="number" value="180" min="5" max="900" step="1"></label><label>FD30 base delay (practice s)<input id="zs3dFireDoor" type="number" value="120" min="5" max="900" step="1"></label><label>Fire spread speed<select id="zs3dFireSpread"><option value="0.5">Slow · 0.5×</option><option value="0.75">Gentle · 0.75×</option><option value="1" selected>Standard · 1×</option><option value="1.5">Fast · 1.5×</option><option value="2">Very fast · 2×</option></select></label><label>Run length<select id="zs3dFireLength"><option value="120">2 simulated min</option><option value="300" selected>5 simulated min</option><option value="600">10 simulated min</option></select></label><label>Playback<select id="zs3dFirePlayback"><option value="4">4× · watch falls</option><option value="10">10×</option><option value="30" selected>30×</option><option value="60">60×</option></select></label></div>
-      <p id="zs3dFireBarrierCount" class="zs3dMeta"></p>
+      <label id="zs3dFireSlabRow" hidden>Floor burn-through delay (practice s)<input id="zs3dFireSlabDelay" type="number" value="85" min="10" max="600" step="1">
+      <small>Only for aligned floors. Fire only; this is not a structural or fire-resistance rating.</small>
+     </label>
+     <p id="zs3dFireBarrierCount" class="zs3dMeta"></p>
       <p class="zs3dMeta">Marked fire doors shut on the simulated alarm. Fire resistance ratings affect practice fire delay only. Fire and smoke timings are fictional, not an assessment of real spread or safe escape.</p>
      </details>
      <details id="zs3dFireSignHelp" class="zs3dFireAssume" hidden><summary>How to mark routes</summary>
@@ -2505,7 +2508,7 @@ $('floorSelect').onchange=async e=>{const id=e.target.value;push();syncFloor();a
 $('addFloor').onclick=()=>{closeToolMenus();const names=['Ground floor','First floor','Second floor','Third floor','Fourth floor'];$('floorPreset').value=names.find(n=>!state.floors.some(f=>f.name===n))||'Custom';$('floorName').hidden=$('floorPreset').value!=='Custom';$('floorName').value='';$('floorCopy').checked=false;renderFloorPresets();$('floorModal').classList.add('open')};
 $('floorPreset').onchange=()=>{$('floorName').hidden=$('floorPreset').value!=='Custom'};
 $('cancelFloor').onclick=()=>$('floorModal').classList.remove('open');
-$('saveFloor').onclick=async()=>{const name=($('floorPreset').value==='Custom'?$('floorName').value:$('floorPreset').value).trim().slice(0,40);if(!name){alert('Enter a floor name');return}if(state.floors.some(f=>f.name.toLowerCase()===name.toLowerCase())){alert('That floor already exists');return}push();const data=fresh();delete data.site;data.image=blankImage(img?.width||3200,img?.height||2000);data.isBlank=true;if($('floorCopy').checked){const source=floorData();for(const k of ['walls','doors','windows','shutters','stairs','labels','wallWidth','gridVisible','snapGrid','gridSize'])data[k]=source[k];for(const door of data.doors||[]){door.recordState={state:'notRecorded',reviewNote:'Copied to a new floor; check onsite.'};if(door.accessLinks)door.accessLinks={};if(door.accessEvidence)door.accessEvidence=[]}}const id=uid();state.floors.push({id,name,data});$('floorModal').classList.remove('open');await showFloor(id)};
+$('saveFloor').onclick=async()=>{const name=($('floorPreset').value==='Custom'?$('floorName').value:$('floorPreset').value).trim().slice(0,40);if(!name){alert('Enter a floor name');return}if(state.floors.some(f=>f.name.toLowerCase()===name.toLowerCase())){alert('That floor already exists');return}const copying=$('floorCopy').checked,sourceFloor=copying?state.activeFloor:null;if(copying&&state.image&&!img){alert('Wait for the current drawing to load before copying its layout and scale.');return;}push();const data=fresh();delete data.site;data.image=blankImage(img?.width||3200,img?.height||2000);data.isBlank=true;if(copying){const source=floorData();if(planScaleCalibration(source,img?.width,img?.height))data.scaleCalibration=recordCopy(source.scaleCalibration);for(const k of ['walls','doors','windows','shutters','stairs','labels','wallWidth','gridVisible','snapGrid','gridSize'])data[k]=source[k];for(const door of data.doors||[]){door.recordState={state:'notRecorded',reviewNote:'Copied to a new floor; check onsite.'};if(door.accessLinks)door.accessLinks={};if(door.accessEvidence)door.accessEvidence=[]}}const id=uid();state.floors.push({id,name,data,...(sourceFloor?{fireAlignedParentFloor:sourceFloor}:{})});$('floorModal').classList.remove('open');await showFloor(id)};
 $('renameFloor').onclick=()=>{const f=activeFloor(),value=prompt('Floor name:',f.name);if(!value?.trim())return;const name=value.trim().slice(0,40);if(state.floors.some(o=>o.id!==f.id&&o.name.toLowerCase()===name.toLowerCase())){alert('That floor already exists');return}push();f.name=name;changed()};
 $('deleteFloor').onclick=async()=>{const f=activeFloor();if(state.floors.length<2||!confirm('Delete '+f.name+' and its drawing? You can Undo this.'))return;push();state.floors=state.floors.filter(o=>o.id!==f.id);await showFloor(state.floors[0].id)};
 function push(){undo.push(clone());if(undo.length>50)undo.shift();redo=[];updateButtons()}
@@ -2581,7 +2584,7 @@ function planModeLabel(project=state){return isAdditionalWork(project)?'Building
 function surveyModeLabel(project=state){return isAdditionalWork(project)?'Add devices':'Survey mode'}
 function syncAdditionalWorkUi(){const additional=isAdditionalWork();if(!additional&&tool==='existingCable'){tool='wall';drawing=null;poly=[];selection=[]}document.body.classList.toggle('additionalWork',additional);if(additional&&zoneTools.has(tool)){tool='wall';drawing=null;poly=[];selection=[]}if(additional){selected=null;state.activeZoneId=null}$('circuitModeBtn').textContent=additional?'Circuit builder':state.systemType==='cctv'?'Network Designer':'As-fit mode';$('cctvAsFitMenu').hidden=state.systemType!=='cctv';document.querySelector('.brand small').textContent='BY WILL FLOOD · '+(additional?'BUILDING LAYOUT':'PLAN / ZONE MAKER')+' · BETA v0.64';$('buildModeBtn').title=additional?'Building layout tools':'Build mode ON keeps zone placement and moving separate'}
 function syncPlanTerminology(){
- const labels=[['#zoneSide h3','Zones'],['#zoneSide .help','Zone contains Box, Outline and Fill area. Building layout contains walls, boxes, outlines, circular rooms and room labels. Doors, double doors, windows, shutters and stairs are under Objects.'],['#sideZoneCreate','＋ Zone'],['#zoneMenu h4','Zone'],['#zoneCreate','＋ Create zone'],['#modal label:first-of-type','Zone number'],['#modal p.small','The zone number and description stay in the zone index/key rather than covering the drawing.'],['#deleteZone','Delete zone'],['#saveZone','Save zone'],['#exportAllFloors','Zone plan PDF'],['#exportMenu h4:first-of-type','Zone plan'],['#planExportHint','Zone plan export includes the coloured zones, zone legend and zone-plan symbols only.'],['#surveyExportHint','Site survey export removes the zone colours and shows surveyed devices with device counts.'],['#floorModal p.small','Copies walls, doors, double doors, windows, shutters, stairs and room labels onto a blank plan. Zones, notes and the photo stay on the original floor.'],['#cleanupModal p.small','These controls only change the imported background. Your walls, zones and symbols stay sharp.']];
+ const labels=[['#zoneSide h3','Zones'],['#zoneSide .help','Zone contains Box, Outline and Fill area. Building layout contains walls, boxes, outlines, circular rooms and room labels. Doors, double doors, windows, shutters and stairs are under Objects.'],['#sideZoneCreate','＋ Zone'],['#zoneMenu h4','Zone'],['#zoneCreate','＋ Create zone'],['#modal label:first-of-type','Zone number'],['#modal p.small','The zone number and description stay in the zone index/key rather than covering the drawing.'],['#deleteZone','Delete zone'],['#saveZone','Save zone'],['#exportAllFloors','Zone plan PDF'],['#exportMenu h4:first-of-type','Zone plan'],['#planExportHint','Zone plan export includes the coloured zones, zone legend and zone-plan symbols only.'],['#surveyExportHint','Site survey export removes the zone colours and shows surveyed devices with device counts.'],['#floorModal p.small','Copies the building layout and any valid scale calibration onto a blank plan. Zones, devices, notes and the photo stay on the original floor.'],['#cleanupModal p.small','These controls only change the imported background. Your walls, zones and symbols stay sharp.']];
  for(const [selector,text] of labels){const el=document.querySelector(selector);if(el)el.textContent=planTerm(text)}
  $('zoneMenu').setAttribute('aria-label',planTerm('Zone tools'));$('exportMenu').setAttribute('aria-label',planTerm('Export zone plan or site survey'));
  $('sideZoneCreate').title=planTerm('Add zone');$('sideZoneCreate').setAttribute('aria-label',planTerm('Add zone'));
@@ -7886,6 +7889,59 @@ function markBuildingLinks(parts){
  }
  return {linkCount:pairs.length,unmatched:withheld.length,stairPairs:pairs,stairWithheld:withheld};
 }
+// Fictional rehearsal only: matching stairs register floor coordinates.
+// The drawing stays side by side. This never models a structural failure rating.
+function fireSlabInterior(q){
+ if(q.slabInterior)return q.slabInterior;
+ const grid=findFireRooms(q.w,q.h,q.local.walls||[],q.local.doors||[]);
+ const inside=new Set(grid.rooms.flatMap(r=>r.area));
+ const center=k=>point((k%grid.nx+.5)*grid.dx,(Math.floor(k/grid.nx)+.5)*grid.dy);
+ return q.slabInterior={
+  accepts:p=>p.x>.1&&p.y>.1&&p.x<q.w-.1&&p.y<q.h-.1&&inside.has(grid.cell(p.x,p.y)),
+  centers:grid.rooms.map(r=>center(r.center))
+ };
+}
+function fireSlabLinks(parts){
+ const result=[];
+ for(const upper of parts){
+  if(!upper.down?.length)continue;
+  const pairs=upper.down,lower=pairs[0].lower;
+  if(pairs.some(p=>p.lower!==lower))continue;
+  const sorted=pairs.slice().sort((a,b)=>a.from.number-b.from.number),st=sorted[0];
+  const dx=st.to.start.x-st.from.start.x,dy=st.to.start.y-st.from.start.y;
+  const across=p=>point(p.x+dx,p.y+dy),reverse=p=>point(p.x-dx,p.y-dy);
+  const sameScale=Math.abs(upper.w-lower.w)<=Math.max(.12,lower.w*.015)&&Math.abs(upper.h-lower.h)<=Math.max(.12,lower.h*.015);
+  if(!sameScale||sorted.some(s=>Math.hypot(s.to.start.x-s.from.start.x-dx,s.to.start.y-s.from.start.y-dy)>.28))continue;
+  const matchedCopy=upper.alignedParent===lower.local.floor||lower.alignedParent===upper.local.floor;
+  const staircaseAgrees=s=>Math.abs((s.from.x2-s.from.x1)-(s.to.x2-s.to.x1))<.25&&Math.abs((s.from.y2-s.from.y1)-(s.to.y2-s.to.y1))<.25;
+  if(!sorted.every(staircaseAgrees))continue;
+  // Recognise older duplicates without metadata only when several drawn
+  // wall segments still coincide after applying the numbered stair offset.
+  let known=matchedCopy;
+  if(!known){
+   const key=([a,b])=>[a,b].map(p=>Math.round(p.x*5)+':'+Math.round(p.y*5)).sort().join('/');
+   const downWalls=new Set((lower.local.walls||[]).map(key)),upWalls=upper.local.walls||[];
+   const matches=upWalls.reduce((n,p)=>n+Number(downWalls.has(key(p.map(across)))),0);
+   known=matches>=3&&matches>=Math.min(upWalls.length,downWalls.size)*.55;
+  }
+  if(!known)continue;
+  const ui=fireSlabInterior(upper),li=fireSlabInterior(lower);
+  const valid=p=>ui.accepts(p)&&li.accepts(across(p));
+  const step=Math.max(.5,Math.min(upper.w,upper.h)/12);
+  const samples=[...ui.centers,...li.centers.map(reverse)];
+  for(let gy=.5;gy<12;gy++)for(let gx=.5;gx<12;gx++)samples.push(point(gx*upper.w/12,gy*upper.h/12));
+  const seen=new Set(),qualified=[];
+  for(const p of samples){
+   const key=Math.round(p.x/step)+':'+Math.round(p.y/step);
+   if(!valid(p)||seen.has(key))continue;
+   seen.add(key);qualified.push(p);
+  }
+  if(!qualified.length)continue;
+  result.push({upper,lower,no:st.from.number,across,reverse,valid,samples:qualified});
+ }
+ return result;
+}
+
 async function loadFireBuilding(){
  const floors=orderedBuildingFloors(state.floors||[]);
  if(floors.length>16)throw Error('All floors can show up to 16 levels in one practice drill.');
@@ -7902,7 +7958,7 @@ async function loadFireBuilding(){
   edges+=local.walls.length+local.doors.length;
   if(edges>5200)throw Error('This building has too much geometry for the All floors practice view.');
   local.fireBuildingPart=true;
-  const q={local,x:offset,w:local.w,h:local.h,doorStart,landingRoutes:new Map(),stairNav:new Map()};
+  const q={local,alignedParent:floor.fireAlignedParentFloor||null,x:offset,w:local.w,h:local.h,doorStart,landingRoutes:new Map(),stairNav:new Map()};
   parts.push(q);offset+=q.w+Math.max(2.4,q.w*.11);doorStart+=local.doors.length;
  }
  const move=(p,q)=>({...p,x:p.x+q.x});
@@ -7911,10 +7967,10 @@ async function loadFireBuilding(){
  const fireWindows=parts.flatMap(q=>q.local.fireWindows.map(o=>({a:move(o.a,q),b:move(o.b,q)})));
  const devices=parts.flatMap(q=>q.local.devices.map(o=>({...move(o,q),id:JSON.stringify([q.local.floor,o.id])})));
  const siteStairs=parts.flatMap(q=>q.local.siteStairs.map(st=>({...st,key:q.local.floor+':'+st.key,x1:st.x1+q.x,x2:st.x2+q.x,start:move(st.start,q)})));
- const stairReport=markBuildingLinks(parts);
+ const stairReport=markBuildingLinks(parts),slabLinks=fireSlabLinks(parts);
  // Every matched end can start a new spread field. Cap the rehearsal rather than silently ignoring stairs.
  if(stairReport.linkCount>24)throw Error('All floors supports up to 24 matched stair links in one practice drill. Use Current floor for this building.');
- return {name:'All floors',discipline:'fire',project,floor:'building',parts,w:parts.at(-1).x+parts.at(-1).w,h:Math.max(...parts.map(q=>q.h)),walls,allWalls:walls,doors,fireWindows,devices,siteStairs,roomLabels:[],...stairReport};
+ return {name:'All floors',discipline:'fire',project,floor:'building',parts,w:parts.at(-1).x+parts.at(-1).w,h:Math.max(...parts.map(q=>q.h)),walls,allWalls:walls,doors,fireWindows,devices,siteStairs,roomLabels:[],slabLinks,...stairReport};
 }
 function floorAt(p){
  return model.parts?.find(q=>p.x>=q.x&&p.x<=q.x+q.w&&p.y>=0&&p.y<=q.h)||null;
@@ -7922,8 +7978,7 @@ function floorAt(p){
 function inFloor(q,work){const before=model;model=q.local;try{return work();}finally{model=before;}}
 const plotFloor=(p,q)=>({...p,x:p.x+q.x});
 const unplotFloor=(p,q)=>({...p,x:p.x-q.x});
-// Fictional transfer only at explicitly paired stair landings. Solid floors
-// do not propagate the effect, and drawn walls/doors still affect each floor.
+// Rehearsal spread via stairs, plus fire-only through aligned practice floors.
 function sceneFireField(origin,wall,door,limit,closeAt=0,smoke=false,rate=1){
  const args=[wall,door,limit,closeAt,smoke,rate];
  if(!model.parts)return fireField(model,origin,...args);
@@ -7933,13 +7988,23 @@ function sceneFireField(origin,wall,door,limit,closeAt=0,smoke=false,rate=1){
   const a={q,st:from},b={q:lower,st:to};a.other=b;b.other=a;
   ports.get(q).push(a);ports.get(lower).push(b);
  }
- const queue=[{q:start,p:unplotFloor(origin,start),at:0}],best=new Map(),sources=new Map(),fields=new Map(),transfers=[];
+ const startLocal=unplotFloor(origin,start);
+ const queue=[{q:start,p:startLocal,at:0}],best=new Map(),sources=new Map(),fields=new Map(),transfers=[];
+ // One earliest simulated breakthrough per aligned pair, not one per sample.
+ const pendingSlab=new Map(),burntSlab=new Set();
+ const slabDelay=smoke||!parent.slabLinks?.length?null:Number(el('FireSlabDelay').value);
+ const slabs=slabDelay>=10?(parent.slabLinks||[]):[];
  // Practice delays are illustrative, not computed from real stair geometry.
  const delay=smoke?fireSmokePractice.doorAge:26/rate;
  while(queue.length){
   queue.sort((a,b)=>b.at-a.at);
-  const {q,p,at,enter}=queue.pop();
+  const {q,p,at,enter,slab}=queue.pop();
   if(enter&&best.get(enter)!==at)continue;
+  if(slab){
+   if(burntSlab.has(slab.link)||pendingSlab.get(slab.link)!==at)continue;
+   burntSlab.add(slab.link);
+   transfers.push({kind:'floor',at,no:slab.link.no,from:slab.from.local.name,to:q.local.name,floor:q.local.floor,fromPoint:plotFloor(slab.source,slab.from),toPoint:plotFloor(p,q)});
+  }
   const old=fields.get(q);
   if(old&&old.sample(p)<=at)continue;
   if(enter)transfers.push({at,no:enter.st.number,from:enter.other.q.local.name,to:q.local.name,floor:q.local.floor});
@@ -7951,6 +8016,18 @@ function sceneFireField(origin,wall,door,limit,closeAt=0,smoke=false,rate=1){
    if(t>limit||t>=(best.get(link)??Infinity))continue;
    if(fields.get(link.q)?.sample(link.st.start)<=t)continue;
    best.set(link,t);queue.push({q:link.q,p:link.st.start,at:t,enter:link});
+  }
+  for(const link of slabs){
+   if(burntSlab.has(link)||q!==link.upper&&q!==link.lower)continue;
+   const down=q===link.upper,other=down?link.lower:link.upper,fromUpper=down?(p=>p):link.across;
+   const localOrigin=q===start?(down?startLocal:link.reverse(startLocal)):null;
+   const candidates=localOrigin&&link.valid(localOrigin)?[localOrigin,...link.samples]:link.samples;
+   let first=pendingSlab.get(link)??Infinity,spot=null;
+   for(const a of candidates){
+    const t=field.sample(fromUpper(a))+slabDelay;
+    if(t<=limit&&t<first){first=t;spot=a;}
+   }
+   if(spot){pendingSlab.set(link,first);queue.push({q:other,p:down?link.across(spot):spot,at:first,slab:{link,from:q,source:fromUpper(spot)}});}
   }
  }
  const base=fields.get(start),layers=parent.parts.flatMap(q=>fields.has(q)?[{field:fields.get(q),offsetX:q.x,floor:q.local.floor}]:[]);
@@ -8169,7 +8246,7 @@ function fireFieldPath(field,now){
  return out.join('');
 }
 
-const fireAssumptions=['FireSpread','FireSpeed','FireDelay','FireWall','FireDoor','FireLength','FirePlayback'];
+const fireAssumptions=['FireSlabDelay','FireSpread','FireSpeed','FireDelay','FireWall','FireDoor','FireLength','FirePlayback'];
 const isFire=()=>model?.discipline==='fire';
 function fireDetails(o){
  const symbol=fireKinds[o?.type];if(!symbol||symbol==='special')return null;
@@ -8744,19 +8821,20 @@ function fireFlowController(defs,people){
  return {step,result};
 }
 // Fictional social cue: prior visible movement only, never seeing through floors.
-function fireSeenRunner(i,at,people,clock,drillSpeed,blocked){
- if(!at||at.stair)return -1;
+function fireVisibleRunners(i,at,people,clock,drillSpeed,blocked,smokeOnly=false){
+ const seen=[];if(!at||at.stair)return seen;
  for(const [k,a] of people.entries()){
-  if(k===i)continue;
+  if(k===i||(smokeOnly&&!a.earlyEscape&&!a.smokeChain&&a.callPoint?.depart==null))continue;
   const now=a.frames.at(-1),before=a.frames.at(-2);
   if(now?.status!=='running'||!before||now.stair||before.stair||now.down||['queuing','smokeStruggle','assisting','descending'].includes(now.reaction))continue;
   if(drillSpeed<2&&a.speed<2&&!['earlyEscape','escapeCall','callpoint'].includes(now.reaction))continue;
   const stride=deltaFire(now,before);
   if(stride<.09||stride>.8||deltaFire(at,now)>7||blocked(at,now,clock))continue;
-  return k;
+  seen.push(k);if(seen.length===4)break;
  }
- return -1;
+ return seen;
 }
+function fireRunnerChance(count){return Math.min(4,count)*.25;}
 function simulateFireCrowd(actors,field,start,speed,duration,seed,options={}){
  let rng=seed>>>0||1;
  const rand=()=>((rng=(Math.imul(rng,1664525)+1013904223)>>>0)/4294967296);
@@ -8805,8 +8883,7 @@ function simulateFireCrowd(actors,field,start,speed,duration,seed,options={}){
   a.planPhase='approach';a.planSlot=slot;
  }
  const flow=fireFlowController(options.flowGates,people);let flowTime=0;
- const followers=people.map((a,i)=>a.waitForRunner?i:-1).filter(i=>i>=0);
- for(const i of followers)people[i].depart=null;
+ for(const a of people)if(a.waitForRunner)a.depart=null;
  const bumped=new Set();
  const pos=(a,step=a.walked)=>fireActorPosition(a,step);
  const fall=(a,t)=>{
@@ -8818,13 +8895,25 @@ function simulateFireCrowd(actors,field,start,speed,duration,seed,options={}){
   const current=people.map(a=>a.outcome==='exit'||a.outcome==='fatal'?a.frames.at(-1):a.heldAt||callPointPrelude(a.callPoint,t,pos(a)));
   // Check twice a simulated second. The last two finished frames keep a
   // same-tick response from instantaneously propagating through the crowd.
-  if(j%4===0)for(const i of followers){
-   const a=people[i],at=current[i];
-   if(!a.waitForRunner||incapacitated(a)||!at||field.sample(at)<=t)continue;
-   const who=fireSeenRunner(i,at,people,t,speed,options.runnerSight);
-   if(who<0)continue;
-   a.waitForRunner=false;a.depart=t+.35;
-   a.events.push({at:t,reason:'seesRunner',runner:who+1});
+  if(options.runnerSight&&j%4===0){
+   const smokeLed=people.some(a=>(a.earlyEscape||a.smokeChain||a.callPoint)&&a.frames.at(-1)?.status==='running');
+   for(const [i,a] of people.entries()){
+    const at=current[i];
+    const watching=a.waitForRunner,canStartEarly=smokeLed&&!a.callPoint&&!a.smokeChain&&!a.earlyEscape&&a.outcome==='waiting'&&(a.depart===null||t+.35<a.depart);
+    if((!watching&&!canStartEarly)||incapacitated(a)||!at||field.sample(at)<=t)continue;
+    if(!watching&&!fireVisibleRunners(i,at,people,t,speed,options.runnerSight,true).length)continue;
+    const choices=fireVisibleRunners(i,at,people,t,speed,options.runnerSight);
+    if(!choices.length)continue;
+    // One fixed roll per occupant. More simultaneous visible runners
+    // increase the chance; repeated checks of one runner never reroll it.
+    if((a.runnerRoll??=fireSmokeRoll(seed,i,21843))>=fireRunnerChance(choices.length))continue;
+    const signal=choices.find(k=>people[k].earlyEscape||people[k].smokeChain||people[k].callPoint)??choices[0];
+    const leader=people[signal];
+    a.waitForRunner=false;a.depart=t+.35;
+    a.smokeChain=canStartEarly||!!(leader.earlyEscape||leader.smokeChain||leader.callPoint);
+    if(a.smokeChain)a.speed=Math.max(a.speed,2.25);
+    a.events.push({at:t,reason:'seesRunner',runner:signal+1,runners:choices.length});
+   }
   }
   if(options.smoke)for(const [i,a] of people.entries()){
    const at=current[i];
@@ -9403,7 +9492,7 @@ function fireStop(reset=true){
 function fireReset(){
  fireCompareStop();fireComparePair=null;el('FireScenarioStair').value='';
  fireStop();fire.origin=null;fire.route=[];fire.edit='';fire.cursor=null;fire.layer=null;fire.sceneProject=null;fire.showRooms=false;fire.trialSeed=null;fireAssistPlanRestore(null);el('FireCompare').open=false;el('FireKeyEvents').open=false;el('FireReview').hidden=true;el('FireFollowPerson').value='';
- for(const id of ['FireDrill','FirePlan','FireSettings','FireAssumptions','FireRunDetails','FireSignHelp'])el(id).open=false;el('FireFollowSigns').checked=false;el('FireCrowd').checked=true;el('FireReroute').checked=true;el('FireSmoke').value='off';el('FireSmokeLeak').checked=true;el('FirePeopleCount').value='6';el('FireSpeed').value='1';el('FireDelay').value='15';el('FireSpread').value='1';el('FireWall').value='180';el('FireDoor').value='120';el('FireLength').value='300';el('FirePlayback').value='30';fire.show=true;
+ for(const id of ['FireDrill','FirePlan','FireSettings','FireAssumptions','FireRunDetails','FireSignHelp'])el(id).open=false;el('FireFollowSigns').checked=false;el('FireCrowd').checked=true;el('FireReroute').checked=true;el('FireSmoke').value='off';el('FireSmokeLeak').checked=true;el('FirePeopleCount').value='6';el('FireSpeed').value='1';el('FireDelay').value='15';el('FireSpread').value='1';el('FireSlabDelay').value='85';el('FireWall').value='180';el('FireDoor').value='120';el('FireLength').value='300';el('FirePlayback').value='30';fire.show=true;
 }
 const fireT=t=>fmt(Math.round(t))+' s';
 function fireUi(){
@@ -9442,6 +9531,7 @@ function fireUi(){
  }
  el('FireUndo').disabled=!fire.route.length||running;
  for(const id of fireAssumptions)el(id).disabled=running;
+ el('FireSlabRow').hidden=!model.slabLinks?.length;
  const markedDoors=(model.doors||[]).filter(x=>x.fireDoor),graded=new Map();
  for(const door of markedDoors){const grade=fireDoorGrade(door.fireDoorRating)||'Unknown';graded.set(grade,(graded.get(grade)||0)+1);}
  el('FireBarrierCount').textContent=graded.size?[...graded].map(([grade,count])=>count+' × '+grade).join(' · ')+(r?.alarm!==null&&r?.alarm!==undefined&&fire.clock>=r.alarm?' · Fire doors shut on alarm.':' · Fire doors open until alarm.'):'No marked fire doors. In Site Survey, choose Mark fire doors.';
@@ -9551,7 +9641,8 @@ function paintFireTimeline(){
  const prog=el('FireProgress'),cross=el('FireCrossings');prog.hidden=!r;cross.hidden=!r;el('FireResultNote').hidden=!r;
  if(r){prog.max=r.duration;prog.value=fire.clock;let w=0,d=0;for(const e of r.field.events){if(e.at>fire.clock)break;if(e.kind==='wall')w++;else d++;}
   const doors=r.alarm!==null&&fire.clock>=r.alarm?'Fire doors shut on alarm':'Fire doors open';
-  const events=doors+' · '+w+' wall '+(w===1?'crossing':'crossings')+' · '+d+' delayed fire door '+(d===1?'crossing':'crossings');
+  const slab=(r.field.transfers||[]).filter(e=>e.kind==='floor'&&e.at<=fire.clock).length;
+  const events=doors+(slab?' · '+slab+' simulated floor burn-through'+(slab===1?'':'s'):'')+' · '+w+' wall '+(w===1?'crossing':'crossings')+' · '+d+' delayed fire door '+(d===1?'crossing':'crossings');
   if(cross.textContent!==events)cross.textContent=events;
  }
  paintFirePeople(r);fireReviewPaint();fireSirenSync();if(r?.completed)fireKeyEventsUi(r);
@@ -9759,6 +9850,12 @@ function paintFireRun(){
    }
   };
   paint(r.field,fire.clock,'#dc692c','.24','data-fire-cue');
+  for(const e of r.field.transfers||[])if(e.kind==='floor'&&e.at<=fire.clock){
+   for(const q of [e.fromPoint,e.toPoint]){
+    const [cx,cy]=p(point(q.x,q.y,.1)),u=1/view.zoom;
+    svg('circle',{cx,cy,r:6*u,fill:'#fbc266','fill-opacity':.45,stroke:'#a54422','stroke-width':1.65*u,'stroke-dasharray':(2*u)+' '+(1.5*u),'data-fire-slab-breakthrough':'','pointer-events':'none'},null,layer);
+   }
+  }
   paint(r.smoke,fire.clock,'#83909d','.19','data-fire-smoke');
   for(const [age,band,color,alpha] of [[fireSmokePractice.doorAge,'building','#6b7583',.18],[fireSmokePractice.thickAge,'thick','#485260',.27],[fireSmokePractice.darkAge,'dense','#303743',.30]])
    paint(r.smoke,fire.clock-age,color,String(alpha),'data-fire-smoke-density',band);
@@ -10027,7 +10124,7 @@ function fireKeyEventsUi(r){
  list.dataset.run=r.key;
  const events=[],add=(at,title,person=0)=>{if(Number.isFinite(at)&&at>=0&&at<=r.duration)events.push({at,title,person});};
  if(r.manual)add(r.alarm,'Person '+(r.manual.person+1)+' presses '+r.manual.device.name+(r.manual.floor?' ('+r.manual.floor+')':'')+' · alarm',r.manual.person+1);else {const hit=r.impacts.find(h=>h.at===r.alarm&&h.fromSmoke);add(r.alarm,hit?'Alarm · '+hit.name+' responds to thick grey smoke':'Alarm · marked fire doors shut');}add(r.field.breakout,'Fire breaks out of the starting room');
- for(const [label,field] of [['Fire',r.field],['Smoke',r.smoke]])for(const e of field?.transfers||[])add(e.at,label+' reaches '+e.to+' via Stair '+e.no);
+ for(const [label,field] of [['Fire',r.field],['Smoke',r.smoke]])for(const e of field?.transfers||[])add(e.at,e.kind==='floor'?'Fire burns through the floor · '+e.from+' → '+e.to:label+' reaches '+e.to+' via Stair '+e.no);
  for(const [i,a] of r.crowd.entries()){
   for(const e of a.events)add(e.at,'Person '+(i+1)+(e.stair?' takes Stair '+e.stair.no+' to '+e.stair.to:({reroute:e.why==='smoke'?' changes route in low visibility':e.why==='sign'?' finds a different marked route':' changes route because fire blocks the way',needsCue:' waits for a clearer cue',needsRunner:' waits to see someone running',seesRunner:' sees Person '+e.runner+' running and gets moving',smokeObscured:' pauses as dense smoke obscures the way ahead',smokeNoAlternative:' checks for another route; none found',bump:' falls after a bump',blocked:' hesitates at a blocked route',cornered:' pauses to look for another way',signal:' signals at a window · still inside',smoke:' enters simulated smoke',smokeStumble:' stumbles in simulated smoke',smokeFall:' falls in simulated smoke',smokeStop:' is overcome by simulated smoke · still inside',sensitiveStop:' is overcome early by simulated smoke',assistStarts:' starts helping Person '+e.victim,assistJoins:' joins the team helping Person '+e.victim,assistedExit:' is assisted to a marked exit',waitRefuge:' waits at the practice refuge · still inside',helperMeetsRefuge:' reaches the refuge as assigned',plannedEscort:' leaves the refuge with helper '+e.helper,refugeNoExit:' has no available marked route out of the refuge','spots smoke':' spots smoke and runs to a call point','smoke escape call':' spots smoke and heads for the exit via a call point','early escape':' spots smoke and heads for a marked exit','checks haze':' looks toward the smoke'}[e.reason]||'')),i+1);
   if(a.outcome==='exit'&&!a.rescued)add(a.ended,'Person '+(i+1)+' crosses a marked exit',i+1);
@@ -11340,10 +11437,11 @@ function open(demo=false,building=null){
  fitZoom(1,{x:250,y:150});
  el('Floor').textContent=model.name;
  const all=el('AllFloors');all.hidden=!isFire()||demo||!!model.uncalibrated||(state.floors||[]).length<2;all.disabled=false;all.textContent=model.parts?'Current floor':'All floors';all.setAttribute('aria-pressed',String(!!model.parts));
- const info=el('BuildingInfo');info.hidden=!model.parts;info.textContent=model.parts?model.parts.map(p=>p.local.name).join(' · ')+' · '+model.linkCount+' stair '+(model.linkCount===1?'link':'links')+(model.unmatched?' · '+model.unmatched+' unmatched or ambiguous stair '+(model.unmatched===1?'number':'numbers'):'')+'. Practice fire and enabled smoke can pass between linked stairs; not a real spread forecast.':'';
+ const info=el('BuildingInfo');info.hidden=!model.parts;info.textContent=model.parts?model.parts.map(p=>p.local.name).join(' · ')+' · '+model.linkCount+' stair '+(model.linkCount===1?'link':'links')+(model.unmatched?' · '+model.unmatched+' unmatched or ambiguous stair '+(model.unmatched===1?'number':'numbers'):'')+'. Fire and enabled smoke can pass via linked stairs. '+(model.slabLinks?.length?'Fire-only burn-through is available on aligned floors; smoke does not use it. ':'')+'Practice only, not a spread forecast.':'';
  const stairDetails=el('BuildingStairs');stairDetails.hidden=!model.parts;stairDetails.open=false;
  const stairRows=[
   ...(model.stairPairs||[]).map(s=>'Stair '+s.number+': '+s.upper+' ↔ '+s.lower),
+  ...(model.slabLinks||[]).map(s=>'Aligned via Stair '+s.no+': '+s.upper.local.name+' ↔ '+s.lower.local.name+' · Fire can burn through overlapping rooms in the drill.'),
   ...(model.stairWithheld||[]).slice(0,24).map(s=>'Stair '+s.number+' on '+s.floor+' not linked: '+s.reason+'.')
  ];
  if((model.stairWithheld?.length||0)>24)stairRows.push('And '+(model.stairWithheld.length-24)+' other unmatched stair numbers.');
