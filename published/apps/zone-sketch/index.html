@@ -2095,13 +2095,13 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dPracticePanel .zs3dPanelLog[open]>summary:after{content:'▴'}
 #zs3dPracticePanel .zs3dPanelEvents{margin:0;padding:.45rem .45rem .45rem 1.72rem;border-radius:5px;background:#1a222a;color:#ecf0f3;font-size:.82rem;line-height:1.42;overflow-wrap:anywhere}
 #zs3dPracticePanel .zs3dPanelEvents li{margin:.26rem 0}
-#zs3dPracticePanel .zs3dModelSelect{display:block;margin:.15rem 0 .65rem;font-weight:650;font-size:.88rem}
-#zs3dPracticePanel .zs3dModelSelect select{display:block;width:100%;max-width:38rem;margin-top:.3rem}
-#zs3dPracticePanel .zs3dFindrStation{margin:.75rem 0;border:1px solid #aebdca;border-radius:10px;padding:.65rem;background:#edf3f7}
-#zs3dPracticePanel .zs3dFindrStation .zs3dMeta{margin:.38rem 0;font-size:.85rem}
-#zs3dPracticePanel .zs3dFindrFrame{display:block;width:100%;height:clamp(25rem,64vh,47rem);border:1px solid #293844;border-radius:8px;background:#080b0f}
-#zs3dPracticePanel .zs3dFindrFrame[hidden]{display:none}
-#zs3dPracticePanel .zs3dFindrExternal{display:inline-block;padding:.55rem .1rem;font-weight:650}
+#zs3dDialog .zs3dModelSelect{display:block;margin:.15rem 0 .65rem;font-weight:650;font-size:.88rem}
+#zs3dDialog .zs3dModelSelect select{display:block;width:100%;max-width:38rem;margin-top:.3rem}
+#zs3dDialog .zs3dFindrStation{margin:.75rem 0;border:1px solid #aebdca;border-radius:10px;padding:.65rem;background:#edf3f7}
+#zs3dDialog .zs3dFindrStation .zs3dMeta{margin:.38rem 0;font-size:.85rem}
+#zs3dDialog .zs3dFindrFrame{display:block;width:100%;height:clamp(25rem,64vh,47rem);border:1px solid #293844;border-radius:8px;background:#080b0f}
+#zs3dDialog .zs3dFindrFrame[hidden]{display:none}
+#zs3dDialog .zs3dFindrExternal{display:inline-block;padding:.55rem .1rem;font-weight:650}
 @media(max-width:410px){
  #zs3dPracticePanel .zs3dPanelConsole{grid-template-columns:minmax(0,1fr);gap:.32rem}
  #zs3dPracticePanel .zs3dPanelLEDs{display:flex;flex-wrap:wrap;gap:.72rem;margin:0}
@@ -2402,6 +2402,20 @@ body.cctvWorkspace .busy{z-index:120}
     <button type="button" id="zs3dHordeLocate" hidden>Show on plan</button>
    </section>
    <details id="zs3dHordeDetails" hidden><summary>Route results</summary><ul id="zs3dHordeResults"></ul><p id="zs3dHordeEvents" class="zs3dMeta" hidden></p></details>
+   <details id="zs3dIntruderFindrPanel" hidden>
+    <summary>Practice intruder keypad</summary>
+    <label class="zs3dModelSelect">Keypad emulator
+     <select id="zs3dIntruderFindrModel"><option value="generic">Generic · Zone Sketch results only</option></select>
+    </label>
+    <section id="zs3dIntruderFindrStation" class="zs3dFindrStation" aria-label="FINDR emulator and menu map" hidden>
+     <strong id="zs3dIntruderFindrTitle"></strong>
+     <p class="zs3dMeta">FINDR uses a fictional practice site. Your Apocalypse results stay above; they do not change the keypad or send it any site data.</p>
+     <div class="zs3dBar"><button id="zs3dIntruderFindrTrainer" type="button" aria-pressed="true" aria-controls="zs3dIntruderFindrTrainerFrame">Emulator</button><button id="zs3dIntruderFindrMenuMap" type="button" aria-pressed="false" aria-controls="zs3dIntruderFindrMapFrame">Menu map</button></div>
+     <iframe id="zs3dIntruderFindrTrainerFrame" class="zs3dFindrFrame" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups" title="FINDR training emulator" hidden></iframe>
+     <iframe id="zs3dIntruderFindrMapFrame" class="zs3dFindrFrame" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups" title="FINDR confirmed menu map" hidden></iframe>
+     <a id="zs3dIntruderFindrExternal" class="zs3dFindrExternal" target="_blank" rel="noopener noreferrer">Open separately in FINDR ↗</a>
+    </section>
+   </details>
   </section>
   <p id="zs3dPersonPrompt" class="zs3dMeta" role="status" hidden></p>
   <p id="zs3dResult" role="status" hidden></p>
@@ -10557,34 +10571,37 @@ function firePracticePanelFrame(){
  // no programming commands, and no panel actions written back to the plan.
  // Public, mapped fire trainers from FINDR's published emulator inventory.
  // The host never sends device identifiers, names, addresses or drawing data to the embed.
- const findrFireEmulators=new Map([
-  ['mxpro5',{map:'advanced-mxpro5',name:'Advanced MxPro 5 · MX-5404'}],
-  ['mxpro4',{map:'advanced-mxpro4',name:'Advanced MxPro 4 · Mx-4200'}],
-  ['fike-duonet',{map:'fike-duonet',name:'Fike Duonet'}],
-  ['gent-sentri-one',{map:'gent-sentri-one',name:'Gent SenTRI ONE'}],
-  ['morley-dimension-dx',{map:'morley-dimension-dx',name:'Morley-IAS Dimension DX · DX1e-20S'}],
-  ['notifier-pearl',{map:'notifier-pearl',name:'NOTIFIER Pearl'}]
- ]);
+ const findrFireEmulators=new Map([["mxpro5",{"map":"advanced-mxpro5","name":"Advanced MxPro 5 · MX-5404","route":"test-builds/#build/mxpro5"}],["morley-dimension-dx",{"map":"morley-dimension-dx","name":"Morley-IAS Dimension DX · DX1e-20S","route":"test-builds/#build/morley-dimension-dx"}],["gent-sentri-one",{"map":"gent-sentri-one","name":"Gent SenTRI ONE","route":"test-builds/#build/gent-sentri-one"}],["fike-duonet",{"map":"fike-duonet","name":"Fike Duonet","route":"test-builds/#build/fike-duonet"}],["gent-vigilon",{"map":"gent-vigilon","name":"Gent Vigilon 4/6 loop","route":"#gent"}],["gent-nano",{"map":"gent-nano","name":"Gent Nano V3.xx","route":"#nano"}],["c-tec-cfp-standard",{"map":"c-tec-cfp-standard","name":"C-TEC CFP Standard","route":"#fire-panel/c-tec-cfp-standard"}],["kentec-sigma-cp",{"map":"kentec-sigma-cp","name":"Kentec Sigma CP","route":"#fire-panel/kentec-sigma-cp"}],["xfp",{"map":"xfp","name":"C-TEC XFP 16 / 32 zone","route":"#xfp"}],["twinflex",{"map":"twinflex","name":"Fike TWINFLEXpro²","route":"#twinflex"}],["minerva",{"map":"minerva","name":"Tyco Minerva MX / MX2","route":"#minerva"}],["mxpro4",{"map":"advanced-mxpro4","name":"Advanced MxPro 4 · Mx-4200","route":"test-builds/#build/mxpro4"}],["notifier-pearl",{"map":"notifier-pearl","name":"NOTIFIER Pearl","route":"test-builds/#build/notifier-pearl"}]]);
+ const findrIntruderEmulators=new Map([["galaxy-dimension",{"map":"galaxy-dimension","name":"Galaxy Dimension","route":"#emulator/galaxy-dimension"}],["texecom-premier-elite",{"map":"texecom-premier-elite","name":"Texecom Premier Elite","route":"#emulator/texecom-premier-elite"}],["scantronic-ion",{"map":"scantronic-ion","name":"Scantronic i-on","route":"#emulator/scantronic-ion"}],["orisec-cp",{"map":"orisec-cp","name":"Orisec CP","route":"#emulator/orisec-cp"}],["menvier-mseries",{"map":"menvier-mseries","name":"Menvier M750 / M800","route":"#emulator/menvier-mseries"}],["pyronix-enforcer",{"map":"pyronix-enforcer","name":"Pyronix Enforcer V11","route":"#emulator/pyronix-enforcer"}],["ade-accenta-optima",{"map":"ade-accenta-optima","name":"Accenta / Optima G4 LCD","route":"#emulator/ade-accenta-optima"}],["risco-lightsys2",{"map":"risco-lightsys2","name":"Risco LightSYS2","route":"#emulator/risco-lightsys2"}],["hkc-quantum70",{"map":"hkc-quantum70","name":"HKC Quantum70 V4","route":"#emulator/hkc-quantum70"}]]);
  const findrEmulatorRoot='https://william2535.github.io/apps/findr/app/';
- let findrPanelTab='trainer',findrMountedPanel='';
- function paintFindrTrainer(){
-  const selected=el('PracticePanelModel').value,info=findrFireEmulators.get(selected);
-  const station=el('FindrStation'),trainer=el('FindrTrainerFrame'),map=el('FindrMapFrame');
+ const findrViews={fire:{prefix:'Findr',picker:'PracticePanelModel',host:'PracticePanel',catalogue:findrFireEmulators},intruder:{prefix:'IntruderFindr',picker:'IntruderFindrModel',host:'IntruderFindrPanel',catalogue:findrIntruderEmulators}};
+ for(const view of Object.values(findrViews)){view.tab='trainer';view.mounted='';}
+ function paintFindrTrainer(which='fire'){
+  const view=findrViews[which], item=s=>el(view.prefix+s), selected=el(view.picker).value, info=view.catalogue.get(selected);
+  const station=item('Station'),trainer=item('TrainerFrame'),map=item('MapFrame');
   station.hidden=!info;
-  if(findrMountedPanel!==selected){
+  if(view.mounted!==selected){
    for(const node of [trainer,map])node.removeAttribute('src');
-   findrMountedPanel=selected;findrPanelTab='trainer';
+   view.mounted=selected;view.tab='trainer';
   }
-  trainer.hidden=!info||findrPanelTab!=='trainer';
-  map.hidden=!info||findrPanelTab!=='map';
-  if(!info||!el('PracticePanel').open)return;
-  const isMap=findrPanelTab==='map',node=isMap?map:trainer;
-  const url=findrEmulatorRoot+(isMap?'#menus/'+encodeURIComponent(info.map):'test-builds/#build/'+encodeURIComponent(selected));
+  trainer.hidden=!info||view.tab!=='trainer';
+  map.hidden=!info||view.tab!=='map';
+  if(!info||!el(view.host).open)return;
+  const isMap=view.tab==='map',node=isMap?map:trainer;
+  const url=findrEmulatorRoot+(isMap?'#menus/'+encodeURIComponent(info.map):info.route);
   if(!node.hasAttribute('src'))node.src=url;
-  el('FindrTitle').textContent=info.name+' · FINDR';
-  el('FindrTrainer').setAttribute('aria-pressed',String(!isMap));
-  el('FindrMenuMap').setAttribute('aria-pressed',String(isMap));
-  el('FindrExternal').href=url;
+  item('Title').textContent=info.name+' · FINDR';
+  item('Trainer').setAttribute('aria-pressed',String(!isMap));
+  item('MenuMap').setAttribute('aria-pressed',String(isMap));
+  item('External').href=url;
+ }
+ function wireFindrTrainer(which){
+  const view=findrViews[which],picker=el(view.picker);
+  picker.append(...Array.from(view.catalogue,([id,info])=>new Option(info.name,id)));
+  picker.onchange=()=>{if(which==='fire')fireSaveSiteSettings('PracticePanelModel');paintFindrTrainer(which);};
+  el(view.prefix+'Trainer').onclick=()=>{view.tab='trainer';paintFindrTrainer(which);};
+  el(view.prefix+'MenuMap').onclick=()=>{view.tab='map';paintFindrTrainer(which);};
+  el(view.host).addEventListener('toggle',()=>{if(which==='fire')paintPracticePanel();paintFindrTrainer(which);});
  }
  const practicePanelStates=new WeakMap();
  function practicePanelState(r){
@@ -12314,12 +12331,8 @@ function fireSeekTo(t){
  r.running=true;r.finished=false;r.paused=true;r.opening=null;fire.clock=restrict(t,0,r.duration);fireFollowCamera();paintFireRun();fireUi();
 }
 function fireBind(){
- const panelPick=el('PracticePanelModel');
- panelPick.append(...[...findrFireEmulators].map(([id,e])=>new Option(e.name+' · FINDR',id)));
- panelPick.onchange=()=>{fireSaveSiteSettings('PracticePanelModel');paintFindrTrainer();};
- el('FindrTrainer').onclick=()=>{findrPanelTab='trainer';paintFindrTrainer();};
- el('FindrMenuMap').onclick=()=>{findrPanelTab='map';paintFindrTrainer();};
- el('PracticePanel').addEventListener('toggle',()=>{paintPracticePanel();paintFindrTrainer();});
+ wireFindrTrainer('fire');
+ wireFindrTrainer('intruder');
  el('PracticePanelAck').onclick=()=>{
   const r=fire.run,frame=firePracticePanelFrame();
   if(!r||r.opening||!frame?.alarm)return;
@@ -13049,6 +13062,7 @@ function paintHorde(){
  const busy=horde.mode==='running', paths=hordePaths(), run=el('HordeRun');
  const blockedPlan=!model.demo&&(model.buildingHidden||model.wallLimit),outside=cctvOutsideMode(),ring=hordeSurround(),size=camera?HORDE_SIZE:horde.count;
  el('HordeIntruderControls').hidden=camera;
+ el('IntruderFindrPanel').hidden=camera;
  el('HordeIntruderMode').disabled=busy||walk.mode==='running';el('HordeIntruderMode').value=horde.intruderMode;
  el('HordeCount').disabled=busy||walk.mode==='running';
  el('HordeExteriorControls').hidden=!camera;
