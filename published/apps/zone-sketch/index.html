@@ -10672,13 +10672,24 @@ function firePracticePanelFrame(){
   el('PracticePanelTypeHint').textContent=type==='all'?(types.size?'As-fit contains both wiring types. Showing all panels.':'No completed As-fit circuit on this view. Showing all panels.'):'Suggested from completed '+type+' As-fit wiring. This does not check panel compatibility.';
   paintPanelType(type);
  }
- let panelFloatKind=null,floatDrag=null,floatPosition=null,orisecArmSession='';
+ let panelFloatKind=null,floatDrag=null,floatPosition=null,orisecArmSession='',orisecWaveSession='',orisecLastAlert='';
+ function syncOrisecWave(){
+  if(!orisecArmSession||orisecWaveSession!==orisecArmSession)return;
+  const level=horde.actors.some(actor=>actor.hits.size>=2)?'confirmed':horde.hits.size?'first':'none';
+  const phase=horde.mode==='running'?'running':horde.mode==='ended'?'ended':'stopped';
+  const status=level+':'+phase;
+  if(status===orisecLastAlert)return;
+  const frame=el('OrisecArmFrame'),doc=frame.contentDocument;if(!doc)return;
+  orisecLastAlert=status;
+  doc.dispatchEvent(new CustomEvent('zone-simulation-alert',{detail:{session:orisecWaveSession,level,phase}}));
+ }
  function clearOrisecArm(){
   if(!orisecArmSession)return;
-  orisecArmSession='';const frame=el('OrisecArmFrame');frame.hidden=true;frame.removeAttribute('src');
+  orisecArmSession='';orisecWaveSession='';orisecLastAlert='';const frame=el('OrisecArmFrame');frame.hidden=true;frame.removeAttribute('src');
   el('PanelFloat').removeAttribute('data-keypad-only');
  }
  function showOrisecArm(){
+  if(orisecWaveSession)clearOrisecArm();
   if(!orisecArmSession){
    orisecArmSession=globalThis.crypto?.randomUUID?.()||String(Math.random()).slice(2);
    const frame=el('OrisecArmFrame');el('PanelFloat').setAttribute('data-keypad-only','');
@@ -10696,7 +10707,7 @@ function firePracticePanelFrame(){
   }
   if(e.detail.type==='zone-orisec-set'&&el('OrisecArmFrame').contentDocument?.documentElement?.dataset.armStatus==='full-set'&&model?.discipline==='security'&&horde.mode!=='running'){
    if(!hordeReadyToStart()||!hordePaths().length){closeFloatingPanel(true);return;}
-   hordeArmStage='';closeFloatingPanel();startPreparedHorde();el('HordeRun').focus({preventScroll:true});
+   orisecWaveSession=orisecArmSession;hordeArmStage='';startPreparedHorde(true);
   }
  });
  function placeFloatingPanel(x,y){
@@ -12983,8 +12994,8 @@ function paintApocalypseArm(){
  el('ArmContinue').hidden=running;el('ArmContinue').disabled=stage!=='set';
  el('ArmCancel').hidden=running;
 }
-function resetHorde(clear=false){
- if(orisecArmSession)closeFloatingPanel();
+function resetHorde(clear=false,keepOrisec=false){
+ if(orisecArmSession&&!keepOrisec)closeFloatingPanel();
  hordeArmStage='';paintApocalypseArm();
  cancelAnimationFrame(horde.frame);horde.frame=0;horde.actors=[];horde.hits.clear();
  stopZombieSounds();zombieAudio.next=0;zombieAudio.turn=0;
@@ -13285,7 +13296,7 @@ function paintHorde(){
  el('StairStart').value=horde.stair?.key||'';
  run.disabled=!busy&&(!paths.length||model.approx||walk.mode==='running'||blockedPlan||!!horde.outsideStep);
  run.textContent=busy?'Stop apocalypse':hordeArmStage?'Continue alarm setup':'Start the Apocalypse';
- paintApocalypseArm();
+ paintApocalypseArm();syncOrisecWave();
  const fx=el('HordeSound'),fxLabel=zombieAudio.on?'Zombie sounds on':'Zombie sounds off';
  if(fx.textContent!==fxLabel)fx.textContent=fxLabel;
  fx.setAttribute('aria-pressed',String(zombieAudio.on));
@@ -13406,12 +13417,12 @@ el('ArmContinue').onclick=()=>{
  hordeArmStage='';closeFloatingPanel();startPreparedHorde();
  el('HordeRun').focus({preventScroll:true});
 };
-function startPreparedHorde(){
+function startPreparedHorde(keepOrisec=false){
  if(!hordeReadyToStart())return;
  const paths=hordePaths();if(!paths.length)return;
  const outside=cctvOutsideMode();
  const ring=hordeSurround(),sample=!ring&&!!model.entryDemo&&!horde.routes.length&&walk.points.length<2;
- readyWalkAudio(zombieAudio.on);resetWalk();resetHorde();horde.seq++;horde.cameraSurvey=buildHordeCameraSurvey();
+ readyWalkAudio(zombieAudio.on);resetWalk();resetHorde(false,keepOrisec);horde.seq++;horde.cameraSurvey=buildHordeCameraSurvey();
  const structural=model.allWalls||model.walls;
  horde.reportOpenings=model.entryDemo?demoOpenings():outside?(model.outsideCctvDemo?model.doors:horde.outdoorDoor?[horde.outdoorDoor]:[]):(model.siteOpenings||[]);
  horde.motionWalls=ring?structural.concat([...(model.demoWindows||[]),...(model.siteWindows||[]),...(model.siteShutters||[])].map(o=>[o.a,o.b])):model.demo?structural:structural.concat((model.siteShutters||[]).filter(o=>!horde.simulateEntries||!o.key).map(o=>[o.a,o.b]),horde.simulateEntries?[]:(model.siteWindows||[]).map(o=>[o.a,o.b]));

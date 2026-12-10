@@ -12,6 +12,8 @@ body{display:grid;place-items:center}
 #face button[aria-disabled=true]{pointer-events:none}
 #face .practice-keypad:focus{outline:none}
 #face .practice-lcd{font-family:ui-monospace,monospace}
+#face[data-alert="first"] .practice-lcd{color:#fff3dc;background:#855216;border-color:#ffc878}
+#face[data-alert="confirmed"] .practice-lcd{color:#fff2eb;background:#821e29;border-color:#ffaeb3}
 #loading{width:24px;height:24px;border:3px solid #596a75;border-right-color:#ffe47d;border-radius:50%;animation:turn .75s linear infinite}
 #loading[hidden],#face[hidden]{display:none}
 @keyframes turn{to{transform:rotate(360deg)}}
@@ -22,11 +24,17 @@ body{display:grid;place-items:center}
 const base='/apps/findr/app/', target='user-full-arm', token=new URLSearchParams(location.search).get('session');
 const face=document.getElementById('face'),loading=document.getElementById('loading');
 const signal=type=>{const frame=window.frameElement;if(frame)frame.dispatchEvent(new CustomEvent('zone-orisec-practice',{detail:{type,session:token}}));};
-let model,state,hint,paintKeypad,pressKey,getView,advance,profile,expected=null,done=false;
+let model,state,hint,paintKeypad,pressKey,getView,advance,profile,expected=null,done=false,eventState=null;
 const fit=()=>{if(face.hidden)return;const rect=face.offsetHeight;if(rect)face.style.setProperty('--scale',Math.min(1,(innerWidth-24)/460,(innerHeight-24)/rect));};
 function draw(){
  const view=getView(model,state),armed=view.panel.armed&&view.panel.armingMode==='Full set';
- const screen=armed?{heading:'Full set',lines:['Full set','SIMULATION ONLY']}:view.screen;
+ const active=eventState?.phase==='running';
+ const end=eventState?.phase==='stopped'?'Drill stopped':'Drill ended';
+ const level=eventState?.level||'none';
+ const heading=level==='confirmed'?'Confirmed alarm':level==='first'?'Detector activated':'Full set';
+ const detail=eventState?(active?(level==='confirmed'?'2 detectors · simulation':level==='first'?'First alert · simulation':'Simulation running'):end+' · simulated'):'Simulation only';
+ const screen=armed?{heading,lines:[heading,detail]}:view.screen;
+ face.dataset.alert=armed?level:'none';
  // The trainer guides navigation; Enter then follows its native action and confirmation screens.
  const next=hint.status==='active'?hint.nextKey:hint.status==='complete'&&(view.node.id===target||view.mode==='confirm')?'enter':null;
  expected=!armed&&next&&!/^\d+$/.test(next)?next:null;
@@ -46,6 +54,11 @@ face.addEventListener('click',e=>{
  const prev=state;state=pressKey(model,state,expected);
  if(hint.status==='active')hint=advance(model,hint,prev,state,expected);
  draw();
+});
+document.addEventListener('zone-simulation-alert',e=>{
+ const detail=e.detail;
+ if(!done||detail?.session!==token||!['none','first','confirmed'].includes(detail.level)||!['running','ended','stopped'].includes(detail.phase))return;
+ eventState={level:detail.level,phase:detail.phase};draw();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();signal('zone-orisec-close');}});
 window.addEventListener('resize',fit);
