@@ -2067,6 +2067,19 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dFire .zs3dFireAssume summary{font-size:.85rem}
 #zs3dFire .zs3dFireTask + .zs3dFireTask{border-top:1px solid #dce4eb}
 #zs3dFire .zs3dFireTask>summary{padding:11px 0}
+#zs3dPracticePanel .zs3dPanelCase{max-width:37rem;margin:.2rem 0 .75rem;padding:clamp(.65rem,3vw,1.05rem);border-radius:14px;border:1px solid #485b6d;background:#172636;color:#edf4fa;box-shadow:0 3px 8px #11243622}
+#zs3dPracticePanel .zs3dPanelHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.45rem;margin:0 0 .65rem}
+#zs3dPracticePanel .zs3dPanelLEDs{display:flex;flex-wrap:wrap;gap:.7rem;font-size:.82rem}
+#zs3dPracticePanel .zs3dPanelLEDs span:before{content:'';display:inline-block;width:.58rem;height:.58rem;border-radius:50%;margin-right:.32rem;background:#638479}
+#zs3dPracticePanel .zs3dPanelLEDs span:first-child:before{background:#84e2a8}
+#zs3dPracticePanel .zs3dPanelLEDs span:last-child:before{background:#6f4d53}
+#zs3dPracticePanel[data-state="fire"] .zs3dPanelLEDs span:last-child:before{background:#ff8381;box-shadow:0 0 0 3px #ff838133}
+#zs3dPracticePanel .zs3dPanelScreen{padding:.65rem .75rem;border-radius:7px;background:#d9eef0;color:#142d37;border:1px solid #a9cad3;overflow-wrap:anywhere}
+#zs3dPracticePanel[data-state="fire"] .zs3dPanelScreen{background:#ffeeeb;border-color:#ffc1ba}
+#zs3dPracticePanel .zs3dPanelScreen p{margin:.28rem 0 0}
+#zs3dPracticePanel .zs3dPanelCase .zs3dBar{margin:.65rem 0}
+#zs3dPracticePanel .zs3dPanelEvents{margin:.4rem 0 0;padding-left:1.55rem;font-size:.9rem;overflow-wrap:anywhere}
+#zs3dPracticePanel .zs3dPanelEvents li{margin:.26rem 0}
 #zs3dFireSettings label[for]{margin-inline-end:.45rem}
 #zs3dFireSmokeBadge{font-weight:400;margin-inline-start:.4rem}
 #zs3dDialog #zs3dFireRun{background:#8d3624;color:#fff;border-color:#8d3624}
@@ -2278,6 +2291,21 @@ body.cctvWorkspace .busy{z-index:120}
      <p id="zs3dFireCrossings" class="zs3dMeta" hidden></p><p id="zs3dFireGrowth" class="zs3dMeta" hidden></p>
      <ol id="zs3dFireTimeline" aria-label="Simulated detector responses" hidden></ol>
     </details>
+   </details>
+   <details id="zs3dPracticePanel" class="zs3dFireTask" data-state="normal">
+    <summary>Practice fire panel <span id="zs3dPracticePanelBadge" class="zs3dMeta"></span></summary>
+    <div class="zs3dPanelCase">
+     <header class="zs3dPanelHead"><strong>Zone Sketch · Fire panel</strong><div class="zs3dPanelLEDs" aria-hidden="true"><span>Power</span><span>Fire</span></div></header>
+     <div class="zs3dPanelScreen"><strong id="zs3dPracticePanelState" role="status">Normal</strong>
+      <p id="zs3dPracticePanelInput">Start a fire drill to see simulated inputs here.</p>
+      <p id="zs3dPracticePanelClock"></p>
+     </div>
+     <div class="zs3dBar"><button id="zs3dPracticePanelAck" type="button" disabled>Acknowledge</button><button id="zs3dPracticePanelJump" type="button" hidden>Jump to alarm</button></div>
+     <details id="zs3dPracticePanelLog"><summary>Event log <span id="zs3dPracticePanelCount"></span></summary>
+      <ol id="zs3dPracticePanelEvents" class="zs3dPanelEvents" aria-label="Simulated fire panel events"></ol>
+     </details>
+    </div>
+    <p class="zs3dMeta">Simulation only. Acknowledging here changes this display, not the drill or any real equipment.</p>
    </details>
    <details id="zs3dFirePlan" class="zs3dFireTask"><summary>Check the plan</summary>
     <div class="zs3dBar"><button type="button" id="zs3dFireRoomCheck" aria-pressed="false">Check rooms</button></div>
@@ -10397,7 +10425,55 @@ function firePracticePanelReadAt(trace,t){
 function firePracticePanelFrame(){
  return fire.run?.practicePanelTrace?firePracticePanelReadAt(fire.run.practicePanelTrace,fire.clock):null;
 }
-function fireCalc(){
+// The generic trainer reads the local drill replay. No connections to equipment,
+ // no programming commands, and no panel actions written back to the plan.
+ const practicePanelStates=new WeakMap();
+ function practicePanelState(r){
+  let state=practicePanelStates.get(r);if(state)return state;
+  const labels=new Map();
+  const inputs=r.impacts.filter(x=>Number.isFinite(x.at)&&x.at>=0&&x.at<=r.practicePanelTrace.durationS).slice().sort((a,b)=>a.at-b.at);
+  let i=0;
+  for(const event of r.practicePanelTrace.events)if(event.kind!=='practice-alarm'){
+   const hit=inputs[i++],kind=event.kind==='practice-call-point'?'Call point':'Detector';
+   const label=hit?.device?.name||hit?.name||kind,part=hit?.device&&model.parts?floorAt(hit.device):null;
+   labels.set(event.sequence,{kind,label,floor:part?.local.name||(!model.parts?model.name:null)});
+  }
+  state={labels,ackAt:null};practicePanelStates.set(r,state);return state;
+ }
+ function paintPracticePanel(){
+  const root=el('PracticePanel'),r=fire.run;
+  const active=!!(r&&!r.opening&&r.alarm!==null&&fire.clock>=r.alarm);
+  const set=(id,value)=>{const n=el(id);if(n.textContent!==value)n.textContent=value;};
+  if(root.dataset.state!==(active?'fire':'normal'))root.dataset.state=active?'fire':'normal';
+  set('PracticePanelBadge',active?'· Fire':'');
+  if(!root.open)return;
+  const frame=firePracticePanelFrame(),state=frame?practicePanelState(r):null;
+  if(state?.ackAt!=null&&(!active||fire.clock<state.ackAt))state.ackAt=null;
+  const events=r?.opening?[]:frame?.events||[];
+  const alarm=events.find(e=>e.kind==='practice-alarm');
+  const first=alarm&&state.labels.get(alarm.causeSequence),ack=state?.ackAt!=null;
+  const input=first?first.kind+' · '+first.label+(first.floor?' · '+first.floor:''):active?'Fire alarm · no initiating device shown':r?'Watching this drill for a detector or call point response.':'Start a fire drill to see simulated inputs here.';
+  set('PracticePanelState',active?(ack?'Fire · acknowledged':'Fire alarm'):'Normal');
+  set('PracticePanelInput',input);
+  set('PracticePanelClock',r?'Drill clock: '+fireT(fire.clock)+(alarm?' · First alarm: '+fireT(alarm.atS):''):'');
+  el('PracticePanelAck').disabled=!active||ack;
+  el('PracticePanelJump').hidden=!r?.crowd||r.alarm===null||r.alarm>r.duration;
+  set('PracticePanelCount',events.length?'· '+(events.length+(ack?1:0)):'');
+  const list=el('PracticePanelEvents'),logKey=(r?.key||'idle')+':'+events.length+':'+(ack?state.ackAt:'');
+  if(list.dataset.panelLog!==logKey){
+   list.dataset.panelLog=logKey;
+   const rows=events.map(e=>{
+    const loc=state.labels.get(e.sequence);
+    return {t:e.atS,msg:loc?loc.kind+' · '+loc.label+(loc.floor?' · '+loc.floor:''):'Fire alarm raised'};
+   });
+   if(ack)rows.push({t:state.ackAt,msg:'Alarm acknowledged on the practice panel'});
+   rows.sort((a,b)=>a.t-b.t);
+   list.replaceChildren(...(rows.length?rows.slice(-32):[{msg:'No simulated events yet.'}]).map(row=>{
+    const li=document.createElement('li');li.textContent=(row.t==null?'':fireT(row.t)+' · ')+row.msg;return li;
+   }));
+  }
+ }
+ function fireCalc(){
  const duration=Number(el('FireLength').value),playback=Number(el('FirePlayback').value),
   wall=el('FireWall').valueAsNumber,door=el('FireDoor').valueAsNumber;
  const rate=Number(el('FireSpread').value)||1;
@@ -10730,7 +10806,7 @@ function fireStop(reset=true){
 function fireReset(){
  fireCompareStop();fireComparePair=null;el('FireScenarioStair').value='';
  fireStop();fire.origin=null;fire.route=[];fire.edit='';fire.cursor=null;fire.layer=null;fire.sceneProject=null;fireFigureCache=null;el('FireDisplay').value='figures';fire.showRooms=false;fire.trialSeed=null;fire.startUndo=[];fire.placeNote='';fire.started=false;fireAssistPlanRestore(null);el('FireExamples').open=false;el('FireCompare').open=false;el('FireKeyEvents').open=false;el('FireReview').hidden=true;el('FireFollowPerson').value='';
- for(const id of ['FireDrill','FirePlan','FireSettings','FireAssumptions','FireRunDetails','FireSignHelp'])el(id).open=false;el('FireFollowSigns').checked=false;el('FireCrowd').checked=true;el('FireReroute').checked=true;el('FireSmoke').value='advanced';el('FireSmokeLeak').checked=true;el('FirePeopleCount').value='6';el('FireSpeed').value='1';el('FireDelay').value='15';el('FireSpread').value='1';el('FireSlabDelay').value='85';el('FireWall').value='180';el('FireDoor').value='120';el('FireLength').value='300';el('FirePlayback').value='1';fire.show=true;
+ for(const id of ['FireDrill','FirePlan','FireSettings','FireAssumptions','FireRunDetails','FireSignHelp','PracticePanel','PracticePanelLog'])el(id).open=false;el('FireFollowSigns').checked=false;el('FireCrowd').checked=true;el('FireReroute').checked=true;el('FireSmoke').value='advanced';el('FireSmokeLeak').checked=true;el('FirePeopleCount').value='6';el('FireSpeed').value='1';el('FireDelay').value='15';el('FireSpread').value='1';el('FireSlabDelay').value='85';el('FireWall').value='180';el('FireDoor').value='120';el('FireLength').value='300';el('FirePlayback').value='1';fire.show=true;
 }
 const fireT=t=>fmt(Math.round(t))+' s';
 function sync3dCoverage(){
@@ -11011,6 +11087,7 @@ function paintStairSmoke(r){
  list.replaceChildren(...rows);list.hidden=!rows.length;
 }
 function paintFireTimeline(){
+ paintPracticePanel();
  const r=fire.run,clock=el('FireClock'),list=el('FireTimeline');
  if(!r?.completed)el('FireKeyEvents').hidden=true;
  const n=r?.opening?0:r?.impacts.filter(o=>o.at<=fire.clock).length||0;
@@ -12067,6 +12144,13 @@ function fireSeekTo(t){
  r.running=true;r.finished=false;r.paused=true;r.opening=null;fire.clock=restrict(t,0,r.duration);fireFollowCamera();paintFireRun();fireUi();
 }
 function fireBind(){
+ el('PracticePanel').addEventListener('toggle',paintPracticePanel);
+ el('PracticePanelAck').onclick=()=>{
+  const r=fire.run,frame=firePracticePanelFrame();
+  if(!r||r.opening||!frame?.alarm)return;
+  practicePanelState(r).ackAt=fire.clock;paintPracticePanel();
+ };
+ el('PracticePanelJump').onclick=()=>{const r=fire.run;if(r?.crowd&&r.alarm!==null)fireSeekTo(r.alarm);};
  el('FireWarehouse').onclick=openFireWarehouse;
  el('FireDoorDemo').onclick=openFireCrowdDoorDemo;
  el('FireDivider').onchange=()=>{if(!model.crowdDoorDemo||fire.run?.running)return;fireStop();fireCrowdDemoSetDivider(el('FireDivider').checked);fireUi();draw();};
