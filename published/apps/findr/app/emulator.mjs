@@ -4,6 +4,7 @@ import {PUBLISHED_PANELS,isPublishedPanel} from './published-panel-emulators.mjs
 import {helpBar} from './onsite.mjs';
 import {RELEASE_BASE_URL} from './deployment-config.mjs';
 import {APP_VERSION} from './version.mjs';
+import {customSeedLink,mountCustomEmulators} from './custom-emulators.mjs';
 import {GALAXY_DEMO_PROFILE,galaxyDemoInventory,canEditGalaxyDemo,changeGalaxyDemoInventory,galaxyDemoModel} from './galaxy-demo-devices.mjs';
 import {shopStorageKey,shopSnapshot,setShopStatus,paintShopSnapshot,texecomShopModel} from './texecom-practice-site.mjs';
 import {outpostStorageKey,outpostSnapshot,setOutpostStatus,paintOutpostSnapshot,galaxyOutpostModel} from './galaxy-practice-site.mjs';
@@ -96,7 +97,7 @@ const icons = {
   muted:'M11 5 6 9H3v6h3l5 4V5m5 4 5 6m0-6-5 6',
   grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   list:'M3 5h3v3H3zM10 6h11M3 16h3v3H3zM10 17h11',
-  shortcut:'m3 10 9-7 9 7M5 9v11h14V9m-10 5h6m-3-3v6',
+  shortcut:'m3 10 9-7 9 7M5 9v11h14V9m-10 5h6m-3-3v6', pencil:'M4 20l4.4-1 11-11-3.4-3.4-11 11L4 20zm10.4-13.4 3.4 3.4',
 };
 const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name] || icons.keypad}"/></svg>`;
 function shortcut(route, title) {
@@ -106,6 +107,10 @@ function shortcut(route, title) {
   const label = esc('Add ' + title + ' to Home Screen');
   const outside = url.origin !== location.origin;
   return `<a class="emulator-shortcut" data-emulator-shortcut href="${esc(url.href)}" ${outside?'target="_blank" rel="noopener"':''} aria-label="${label}" title="${label}">${icon('shortcut')}</a>`;
+}
+function cardTools(route,title,install=true) {
+ const label=esc('Customise '+title+' emulator');
+ return `<div class="emulator-card-tools">${install?shortcut(route,title):''}<a class="emulator-customise" data-emulator-pencil href="${esc(customSeedLink(route,title))}" aria-label="${label}" title="${label}">${icon('pencil')}</a></div>`;
 }
 const distinct = values => [...new Set(values.filter(Boolean))];
 
@@ -456,15 +461,15 @@ export function createEmulatorController({app, profiles, db, toast}) {
     const screen = {heading:shortTitle(profile), lines:[profile.brand === 'Honeywell' ? 'GALAXY DIMENSION' : profile.brand === 'Texecom' ? 'Premier Elite' : profile.brand === 'Orisec' ? 'Orisec' : profile.id==='menvier-mseries' ? 'MENVIER' : profile.id==='pyronix-enforcer' ? 'PYRONIX ENFORCER' : profile.id==='ade-accenta-optima' ? 'ACCENTA / OPTIMA' : profile.id==='risco-lightsys2' ? 'RISCO LightSYS2' : profile.id==='hkc-quantum70' ? 'HKC QUANTUM 70' : 'EATON', 'Explore the menus']};
     return `<article class="practice-profile practice-tone-${index % 4} emulator-profile-card">
       <a class="practice-profile-visual" href="${href(profile.id)}" aria-label="Open ${esc(shortTitle(profile))} keypad emulator"><span class="practice-visual-caption">${esc(look.short)}</span><div class="practice-mini-holder">${emulatorFace(profile,screen,{},true)}</div></a>
-      ${shortcut(href(profile.id), shortTitle(profile))}<div class="practice-profile-body"><span class="practice-overline">${esc(profile.brand)}</span><h2>${esc(shortTitle(profile))}</h2><p>${esc(look.recognition)}</p><a class="primary" href="${href(profile.id)}" aria-label="Open ${esc(shortTitle(profile))} emulator"><span class="emulator-open-full">Open emulator</span><span class="emulator-open-short" aria-hidden="true">Open</span>${icon('arrow')}</a></div>
+      ${cardTools(href(profile.id), shortTitle(profile))}<div class="practice-profile-body"><span class="practice-overline">${esc(profile.brand)}</span><h2>${esc(shortTitle(profile))}</h2><p>${esc(look.recognition)}</p><a class="primary" href="${href(profile.id)}" aria-label="Open ${esc(shortTitle(profile))} emulator"><span class="emulator-open-full">Open emulator</span><span class="emulator-open-short" aria-hidden="true">Open</span>${icon('arrow')}</a></div>
     </article>`;
   }
 
   function firePanelCard(panel, index) {
     return `<article class="practice-profile practice-tone-${index} emulator-profile-card emulator-fire-card">
-      ${panel.variants || panel.id ? '' : shortcut(panel.route, panel.title)}
+      ${panel.variants?'':cardTools(panel.route,panel.title,!panel.id)}
       <a class="practice-profile-visual" href="${panel.route}" aria-label="Open ${esc(panel.title)} emulator"><span class="practice-visual-caption">FIRE PANEL</span><img class="practice-profile-photo" src="./panels/${panel.image}" alt="${esc(panel.title)} fire alarm control panel" loading="lazy" decoding="async"></a>
-      <div class="practice-profile-body"><span class="practice-overline">${esc(panel.brand)}</span><h2>${esc(panel.title)}</h2><span class="emulator-card-scope">${esc(panel.scope)}</span><p>${esc(panel.description)}</p>${panel.variants?`<div class="emulator-variant-links">${panel.variants.map(variant=>`<div class="emulator-variant-choice"><a class="primary" href="${variant.route}" aria-label="Open ${esc(panel.title)} ${esc(variant.title)} emulator">${esc(variant.label)}</a>${shortcut(variant.route, panel.title + ' ' + variant.label)}</div>`).join('')}</div>`:`<a class="primary" href="${panel.route}" aria-label="Open ${esc(panel.title)} emulator"><span class="emulator-open-full">Open emulator</span><span class="emulator-open-short" aria-hidden="true">Open</span>${icon('arrow')}</a>`}</div>
+      <div class="practice-profile-body"><span class="practice-overline">${esc(panel.brand)}</span><h2>${esc(panel.title)}</h2><span class="emulator-card-scope">${esc(panel.scope)}</span><p>${esc(panel.description)}</p>${panel.variants?`<div class="emulator-variant-links">${panel.variants.map(variant=>`<div class="emulator-variant-choice"><a class="primary" href="${variant.route}" aria-label="Open ${esc(panel.title)} ${esc(variant.title)} emulator">${esc(variant.label)}</a>${cardTools(variant.route,panel.title+' · '+variant.label)}</div>`).join('')}</div>`:`<a class="primary" href="${panel.route}" aria-label="Open ${esc(panel.title)} emulator"><span class="emulator-open-full">Open emulator</span><span class="emulator-open-short" aria-hidden="true">Open</span>${icon('arrow')}</a>`}</div>
     </article>`;
   }
 
@@ -482,8 +487,8 @@ export function createEmulatorController({app, profiles, db, toast}) {
       ...PUBLISHED_PANELS.filter(panel => lowerPriorityFirePanels.has(panel.id)),
     ];
     app.innerHTML = `<section class="emulator-page emulator-landing" data-emulator-root data-emulator-layout="${landingLayout}">
-      <div class="emulator-landing-head"><div><div class="eyebrow">FINDR / EMULATORS</div><h1>Learn the panel.<br><em>Try the controls.</em></h1><p>Choose a fire panel or intruder keypad. Explore the controls on a fictional site. <span class="emulator-shortcut-hint">Use the house + icon to save an emulator to your Home Screen.</span></p></div><div class="emulator-intro"><span class="emulator-live-label">FREE PRACTICE + GUIDED HINTS</span><h2>Your own demo panel.</h2><p>Explore freely or follow a guided task. SHOW HINTS highlights the next button, and you press every key yourself.</p></div></div>
-      <div class="emulator-library-toolbar"><span>${firePanels.length + profiles.length} panel &amp; keypad families</span><div class="emulator-layout-switch" role="group" aria-label="Emulator library layout">${['grid','list'].map(value=>button('layout',icon(value)+(value==='grid'?'Grid':'List'),'emulator-layout-choice',`data-emulator-layout-choice="${value}" aria-pressed="${landingLayout===value}"`)).join('')}</div></div>
+      <div class="emulator-landing-head"><div><div class="eyebrow">FINDR / EMULATORS</div><h1>Learn the panel.<br><em>Try the controls.</em></h1><p>Choose a fire panel or intruder keypad. Explore the controls on a fictional site. <span class="emulator-shortcut-hint">Use the house + icon to save an emulator to your Home Screen.</span> Use the pencil to make a custom copy.</p></div><div class="emulator-intro"><span class="emulator-live-label">FREE PRACTICE + GUIDED HINTS</span><h2>Your own demo panel.</h2><p>Explore freely or follow a guided task. SHOW HINTS highlights the next button, and you press every key yourself.</p></div></div>
+      <div class="emulator-library-toolbar"><span>${firePanels.length + profiles.length} panel &amp; keypad families</span><a class="secondary emulator-custom-library" href="#emulator/custom">My custom emulators</a><div class="emulator-layout-switch" role="group" aria-label="Emulator library layout">${['grid','list'].map(value=>button('layout',icon(value)+(value==='grid'?'Grid':'List'),'emulator-layout-choice',`data-emulator-layout-choice="${value}" aria-pressed="${landingLayout===value}"`)).join('')}</div></div>
       <section class="emulator-family-section" aria-labelledby="emulator-fire-heading"><div class="emulator-choice-heading"><h2 id="emulator-fire-heading">Fire panels</h2><span>${firePanels.length} panel emulators · Offline practice</span></div><div class="practice-profiles emulator-fire-profiles">${firePanels.map(firePanelCard).join('')}</div></section>
       <section class="emulator-family-section" aria-labelledby="emulator-intruder-heading"><div class="emulator-choice-heading"><h2 id="emulator-intruder-heading">Intruder keypads</h2><span>${profiles.length} panel families · UK focus</span></div><div class="practice-profiles">${profiles.map(profileCard).join('')}</div></section>
       ${experimentalDivider()}
@@ -677,6 +682,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
     resetPrompt = false;
     const profile = profileById(profileId);
     visibleProfile = profile?.id || null;
+    if (profileId==='custom'){mountCustomEmulators(app,nodeId);return;}
     if (!profileId) {landing();void loadSaved();return;}
     if (!profile) {app.innerHTML=`<section class="emulator-page" data-emulator-root><h1>Keypad not found.</h1><p>Choose one of the available panel families.</p><a class="primary" href="${href()}">Choose a keypad</a></section>`;return;}
     app.innerHTML='<section class="emulator-page" data-emulator-root><div class="loading">Opening the keypad emulator…</div></section>';

@@ -155,3 +155,33 @@
 .galaxy-demo-device small{color:var(--muted,#b4b4b4)}
 .galaxy-demo-device button{min-height:44px;white-space:normal;scroll-margin-block:95px 50px}
 .galaxy-demo-device button:disabled{opacity:.48}
+
+/* A pencil for a local copy; keep the familiar Home Screen control. */
+.emulator-landing .emulator-card-tools{display:flex;gap:6px;align-items:center;z-index:2;flex:none}
+.emulator-landing .emulator-profile-card>.emulator-card-tools{position:absolute;inset:8px 8px auto auto}
+.emulator-landing .emulator-customise{width:44px;min-width:44px;min-height:44px;display:inline-grid;place-items:center;border:1px solid #65604a;border-radius:10px;background:#161611;color:#ffe45e;text-decoration:none}
+.emulator-landing .emulator-customise svg{width:22px;height:22px}
+.emulator-landing .emulator-customise:hover{color:#161611;background:#ffe45e}
+.emulator-landing .emulator-customise:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.emulator-custom-library{margin-inline:auto;min-height:42px}
+.custom-emulator{max-width:780px;margin-inline:auto}
+.custom-emulator h1{overflow-wrap:anywhere}
+.custom-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.custom-emulator :is(button,a.secondary,a.primary){min-height:42px}
+.custom-field{display:grid;gap:6px;margin:12px 0;max-width:520px;font-weight:700}
+.custom-field input{width:100%;min-width:0;padding:11px;border-radius:9px;background:#151515;color:#fff;border:1px solid #57574d;font:inherit;font-size:16px}
+.custom-list,.custom-choices{padding:0;list-style:none;margin:12px 0;display:grid;gap:6px}
+.custom-list li{display:flex;gap:6px;align-items:stretch;border:1px solid #555247;border-radius:10px;padding:4px;min-width:0}
+.custom-list li>a,.custom-open{flex:1;min-width:0;padding:9px;background:transparent;color:#fff;border:0;text-align:left;overflow-wrap:anywhere}
+.custom-list small{display:block;color:#b9b6ac;margin-top:4px}
+.custom-list li .secondary{font-size:.83rem;padding-inline:7px}
+.custom-section,.custom-panel,.custom-warning{background:rgba(16,16,14,.7);border:1px solid #575247;border-radius:14px;padding:12px;margin-block:12px}
+.custom-lcd{min-height:86px;background:#dbe3cc;color:#142414;border-radius:8px;padding:12px;font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+.custom-lcd strong,.custom-lcd small{display:block}
+.custom-lcd p{margin:3px 0}
+.custom-choices{max-height:270px;overflow:auto}
+.custom-choices button{width:100%;text-align:left;padding:8px 10px;background:#151511;color:#eee;border:1px solid #4f4d40;border-radius:7px}
+.custom-choices [aria-current="true"]{border-color:#ffe254;color:#ffe254}
+.custom-keypad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.custom-keypad button{padding-inline:4px}
+.custom-note:not(:empty){color:#ffe254}
