@@ -8479,11 +8479,11 @@ function practiceBarrierDelay(kind,base,at){
 }
 
 // Scenario tuning only: not toxicity, tenability or any kind of survivability estimate.
-const fireSmokePractice={speed:3.15,doorAge:8,thickAge:24,darkAge:50,leakDelay:73,slowFloor:.35,collapseFrom:112,collapseRange:24,clearRecovery:.4};
+const fireSmokePractice={speed:3.15,doorAge:8,thickAge:42,darkAge:83,leakDelay:73,slowFloor:.35,collapseFrom:112,collapseRange:24,clearRecovery:.4};
 function fireSmokeDensity(arrival,t){
  if(!Number.isFinite(arrival)||t<arrival)return 0;
  const age=t-arrival;
- return .14+.86*(1-Math.exp(-age/24));
+ return .14+.86*(1-Math.exp(-age/fireSmokePractice.thickAge));
 }
 function fireSmokePace(dose,density=1){return Math.max(fireSmokePractice.slowFloor,.98-.24*density-.022*dose);}
 function fireField(model,origin,wallSeconds,doorSeconds,limit,closeAt=0,smoke=false,rate=1,sources=null){
@@ -9464,7 +9464,7 @@ function simulateFireCrowd(actors,field,start,speed,duration,seed,options={}){
  }
  if(options.manual){
   const a=people[options.manual.person];
-  a.callPoint=options.manual;a.depart=options.manual.at; a.events.push({at:options.manual.depart,reason:options.manual.onRoute?'smoke escape call':'spots smoke'});
+  a.callPoint=options.manual;a.depart=options.manual.at; a.events.push({at:options.manual.depart,reason:options.manual.fireLook?'fire call detour':options.manual.onRoute?'smoke escape call':'spots smoke'});
  }
  // These are fictional replay variations, not timings for any diagnosis.
  const assist=options.smoke&&typeof options.assistRoute==='function', carries=new Map();
@@ -9835,7 +9835,7 @@ function simulateFireCrowd(actors,field,start,speed,duration,seed,options={}){
    if(!at){a.frames.push(null);continue;}
    if(a.callPoint&&t<a.callPoint.at&&!incapacitated(a)){
     const c=a.callPoint,running=t>=c.depart,after=callPointPrelude(c,Math.min(c.at-.0001,t+.125),at),before=callPointPrelude(c,Math.max(0,t-.125),at);
-    a.frames.push({x:at.x,y:at.y,angle:!running&&a.look?.heading!=null?a.look.heading:Math.atan2(after.y-before.y,after.x-before.x),status:running?'running':'waiting',down:false,gettingUp:false,reaction:running?(c.onRoute?'escapeCall':'callpoint'):a.look&&t>=a.look.at?'inspectSmoke':'waiting',smoky:!!a.smoky});
+    a.frames.push({x:at.x,y:at.y,angle:!running&&a.look?.heading!=null?a.look.heading:Math.atan2(after.y-before.y,after.x-before.x),status:running?'running':'waiting',down:false,gettingUp:false,reaction:running?(c.fireLook?'fireCallDetour':c.onRoute?'escapeCall':'callpoint'):a.look&&t>=a.look.at?'inspectSmoke':'waiting',smoky:!!a.smoky});
     continue;
    }
    if(a.outcome==='jumping'){
@@ -10150,8 +10150,11 @@ function isPracticeCallPoint(o){return o.type==='mcp';}
 // A rehearsal cue, not a visibility or human-response prediction. Locate the
 // first nearby smoke patch visible from each start, and the shortest clear
 // same-floor approach to a drawn call point.
-function fireManualAlarm(starts,smoke,fireFieldOpen,autoAt,duration){
- const noticed=starts.map(()=>null),looks=starts.map(()=>null);if(!smoke||!starts.length)return {manual:null,noticed,looks};
+function fireManualAlarm(starts,smoke,fireFieldOpen,autoAt,duration,seed=0){
+ const noticed=starts.map(()=>null),looks=starts.map(()=>null);if(!starts.length)return {manual:null,noticed,looks};
+ // A repeatable variation in the fictional crowd. Most people still follow their marked route.
+ const detourGroup=new Set(starts.map((_,i)=>({i,choice:fireSmokeRoll(seed,i,42183)}))
+  .sort((a,b)=>a.choice-b.choice||a.i-b.i).slice(0,Math.max(1,Math.round(starts.length*.3))).map(o=>o.i));
  const limit=Math.min(autoAt??Infinity,duration),pace=2.25,localCache=new Map();
  let best=null;
  for(const [i,start] of starts.entries()){
@@ -10167,23 +10170,29 @@ function fireManualAlarm(starts,smoke,fireFieldOpen,autoAt,duration){
    const clear=(a,b,sight=viewWalls,margin=.005)=>{
     const dist=deltaFire(a,b);return dist<.005||rayWallDistance(a,bearing(a,b)*rad,dist+margin,sight)>=dist-margin;
    };
-   let cue=smoke.sample(start),seen=local;
+   const tryFlame=detourGroup.has(i);
+   if(!smoke&&!tryFlame)return null;
+   let cue=smoke?.sample(start)??Infinity,seen=local,flameAt=Infinity,flameSeen=null;
    for(const radius of [1,2,3.5])for(let k=0;k<8;k++){
     const angle=k*Math.PI/4,p=point(local.x+Math.cos(angle)*radius,local.y+Math.sin(angle)*radius);
-    if(inside(p)&&clear(local,p)){const arrives=smoke.sample(world(p));if(arrives<cue){cue=arrives;seen=p;}}
-
+    if(!inside(p)||!clear(local,p))continue;
+    const q=world(p),arrives=smoke?.sample(q)??Infinity;
+    if(arrives<cue){cue=arrives;seen=p;}
+    if(tryFlame){const hot=fireFieldOpen.sample(q);if(hot<flameAt){flameAt=hot;flameSeen=p;}}
    }
    const glanceAt=Math.ceil(cue/fireCrowdStep)*fireCrowdStep;
-   if(!Number.isFinite(glanceAt)||glanceAt>=limit||fireFieldOpen.sample(start)<=glanceAt)return null;
-   const density=smoke.density?.(world(seen),glanceAt)??.14;
+   const density=smoke&&Number.isFinite(glanceAt)?(smoke.density?.(world(seen),glanceAt)??.14):0;
    const pause=density>=.69?.25:density>=.38?.625:1.125;
-   const depart=glanceAt+pause;
-   looks[i]={at:glanceAt,end:depart,heading:deltaFire(local,seen)>.01?bearing(local,seen)*rad:null};
-   if(depart>=limit||fireFieldOpen.sample(start)<=depart)return null;
-   const escape=floor?inFloor({local:parent},()=>buildingEvacRoute(start,i)):(()=>{const {marks,links}=fireWayfinding();return fireMarkedRoute(start,marks,links);})();
-   if(escape?.exit)noticed[i]=depart;
+   const depart=glanceAt+pause,flameGlance=Math.ceil(flameAt/fireCrowdStep)*fireCrowdStep,flameDepart=flameGlance+.25;
+   const beforeAlarm=t=>t<limit&&fireFieldOpen.sample(start)>t;
+   if(beforeAlarm(glanceAt))looks[i]={at:glanceAt,end:depart,heading:deltaFire(local,seen)>.01?bearing(local,seen)*rad:null};
+   const smokeReady=beforeAlarm(depart),flameReady=beforeAlarm(flameDepart);
+   if(!smokeReady&&!flameReady)return null;
+   const escapeFrom=(p,hazard)=>floor?inFloor({local:parent},()=>buildingEvacRoute(p,i,hazard,!!hazard)):(()=>{const {marks,links}=fireWayfinding();return fireMarkedRoute(p,marks,links,hazard);})();
+   const escape=escapeFrom(start);
+   if(smokeReady&&escape?.exit)noticed[i]=depart;
    const endLimit=Math.min(limit,best?.at??Infinity);
-   if(depart>=endLimit)return null;
+   if(Math.min(smokeReady?depart:Infinity,flameReady?flameDepart:Infinity)>=endLimit)return null;
    const key=floor?.local.floor||'one';
    let callPoints=localCache.get(key);
    if(!callPoints){
@@ -10193,26 +10202,36 @@ function fireManualAlarm(starts,smoke,fireFieldOpen,autoAt,duration){
     });localCache.set(key,callPoints);
    }
    let picked=null;
-   const consider=(o,localPath)=>{
+   const consider=(o,localPath,fromFire=false)=>{
+    const takeOff=fromFire?flameDepart:depart;
     const path=localPath.map(world),length=firePathLength(path),near=path.at(-1);
-    const at=depart+Math.max(fireCrowdStep,Math.ceil(length/pace/fireCrowdStep)*fireCrowdStep);
-    if(at-depart>45||at>=Math.min(endLimit,picked?.at??Infinity))return;
+    const at=takeOff+Math.max(fireCrowdStep,Math.ceil(length/pace/fireCrowdStep)*fireCrowdStep);
+    if((fromFire?length>8:at-takeOff>45)||at>=Math.min(endLimit,picked?.at??Infinity))return;
     let travelled=0;
     for(let j=1;j<path.length;j++){
      const a=path[j-1],b=path[j],size=deltaFire(a,b),n=Math.max(1,Math.ceil(size/.22));
      for(let k=1;k<=n;k++){
       const f=k/n,q=point(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f);
-      if(fireFieldOpen.sample(q)<=depart+(travelled+size*f)/pace)return;
+      if(fireFieldOpen.sample(q)<=takeOff+(travelled+size*f)/pace)return;
      }
      travelled+=size;
     }
     if(fireFieldOpen.sample(near)<=at)return;
     const id=floor?JSON.stringify([floor.local.floor,o.id]):o.id;
-    picked={person:i,floor:floor?.local.name||model.name,at,depart,path,length,near,device:{...world(o),id},onRoute:!!escape?.exit};
+    if(fromFire&&escape?.exit&&!escapeFrom(near,(a,b)=>fireHazardSegment(fireFieldOpen,at,a,b))?.exit)return;
+    const fireLook=fromFire?{at:flameGlance,end:flameDepart,heading:bearing(local,flameSeen)*rad}:null;
+    picked={person:i,floor:floor?.local.name||model.name,at,depart:takeOff,path,length,near,device:{...world(o),id},onRoute:!fromFire&&!!escape?.exit,fireLook};
    };
+   if(flameReady){
+    // Only a short, clear approach. No chasing a call point through a wall or the fire.
+    const options=callPoints.filter(({o})=>deltaFire(local,o)<=8.38)
+     .sort((a,b)=>deltaFire(local,a.o)-deltaFire(local,b.o)||a.o.id.localeCompare(b.o.id));
+    for(const {o,probes} of options.slice(0,8))
+     for(const p of probes)if(!fireSegmentBlocked(local,p))consider(o,[local,p],true);
+   }
+   if(!smokeReady)return picked;
    if(escape?.exit){
-    // Never divert someone from a verified marked exit to a call point.
-    // The occupant can press one they can reach from their current escape path.
+    // For smoke sightings, stick to the existing signed path and press in passing.
     const route=[];
     for(const p of escape.points){
      if(p.stairHop)break;
@@ -10245,6 +10264,7 @@ function fireManualAlarm(starts,smoke,fireFieldOpen,autoAt,duration){
   const candidate=floor?inFloor(floor,check):check();
   if(candidate&&(!best||candidate.at<best.at))best=candidate;
  }
+ if(best?.fireLook)looks[best.person]=best.fireLook;
  return {manual:best,noticed,looks};
 }
 function callPointPrelude(manual,t,fallback){
@@ -10373,7 +10393,8 @@ function fireCalc(){
   return {id:o.id,name:o.name,at:Math.min(byFire,bySmoke),device:o,fromSmoke:bySmoke<byFire};
  }).filter(o=>o.at<=duration).sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
  const openResponses=responses(openField,preSmoke),detectorAlarm=openResponses[0]?.at??null;
- const {manual,noticed,looks}=fireManualAlarm(signMode()&&el('FireCrowd').checked?fire.route:[],preSmoke,openField,detectorAlarm,duration);
+ const crowdCheck=signMode()&&el('FireCrowd').checked;
+ const {manual,noticed,looks}=fireManualAlarm(crowdCheck?fire.route:[],preSmoke,openField,detectorAlarm,duration,crowdCheck?(fire.trialSeed??=fireNewSeed()):0);
  const alarm=manual?.at??detectorAlarm;
  const field=alarm!==null&&model.doors?.some(o=>o.fireDoor)?sceneFireField(fire.origin,wall,door,duration,alarm,false,rate):openField;
  // The response that caused closure is already fixed; only the later arrivals can change.
@@ -10912,7 +10933,7 @@ function paintFireFlow(layer,p,r){
  const group=svg('g',{'data-fire-flow-marker':g.id,'data-fire-flow-active':String(active),'pointer-events':'none'},null,layer);
  svg('circle',{cx:x,cy:y,r:6*u,fill:'none',stroke:'#9c5013','stroke-width':1.45*u},null,group);
 }
-const fireReactionLabels={openingIdle:'Ordinary activity before alarm',working:'Pauses to check their work',chatting:'Stops for a chat',greeting:'Waves to someone nearby',alarmRun:'Runs as soon as the alarm sounds',jumping:'Jumps through a window in the fictional drill',hospitalised:'Hospitalised · fictional outcome, not a signed evacuation',crowding:'Held up by the crowd ahead',runnerWait:'Waiting for a visible runner or smoke',waitingAtRefuge:'Waiting at the marked practice refuge · still inside',queuing:'Waiting at a door or linked stair',cueWait:'Waiting for a clearer cue',visibilityPause:'Dense smoke obscures the way ahead · pauses',visibilityReroute:'Changes route because dense smoke obscures the way',signReroute:'Finds a different marked route',assisting:'Slows down to help another occupant',beingAssisted:'Unresponsive · being assisted toward a marked exit',assistedOut:'Assisted across the marked exit',inspectSmoke:'Stops briefly to look toward the smoke',earlyEscape:'Spots smoke · runs for a marked exit',escapeCall:'Heads for the exit · passing a call point',callpoint:'Spots smoke · running to a call point',descending:'Descending a linked stair',overcome:'Unresponsive in simulated smoke · still inside',smokeCrawl:'Crawls through thick simulated smoke',smokeKnee:'Stumbles to one knee in simulated smoke',smokeStruggle:'Slows down and struggles through simulated smoke',hesitating:'Hesitates when the way out is blocked or unclear',windowbound:'Moves to a window to signal for help',signalling:'Signals at a window · still inside',waiting:'Waiting before the alarm',startled:'Startled by the alarm',looking:'Looking for the way out',ready:'Exit in sight',running:'Running toward the signs',rerouted:'Changing route around the simulated fire',searching:'Running around looking for an evacuation sign',staggering:'Stumbles after a bump',falling:'Losing balance',knocked:'Down after a collision',rising:'Getting back up',lost:'Stopped without an onward route',caught:'Caught by the simulated fire',escaped:'Across the signed exit'};
+const fireReactionLabels={openingIdle:'Ordinary activity before alarm',working:'Pauses to check their work',chatting:'Stops for a chat',greeting:'Waves to someone nearby',alarmRun:'Runs as soon as the alarm sounds',jumping:'Jumps through a window in the fictional drill',hospitalised:'Hospitalised · fictional outcome, not a signed evacuation',crowding:'Held up by the crowd ahead',runnerWait:'Waiting for a visible runner or smoke',waitingAtRefuge:'Waiting at the marked practice refuge · still inside',queuing:'Waiting at a door or linked stair',cueWait:'Waiting for a clearer cue',visibilityPause:'Dense smoke obscures the way ahead · pauses',visibilityReroute:'Changes route because dense smoke obscures the way',signReroute:'Finds a different marked route',assisting:'Slows down to help another occupant',beingAssisted:'Unresponsive · being assisted toward a marked exit',assistedOut:'Assisted across the marked exit',inspectSmoke:'Stops briefly to look toward the smoke',earlyEscape:'Spots smoke · runs for a marked exit',escapeCall:'Heads for the exit · passing a call point',callpoint:'Spots smoke · running to a call point',fireCallDetour:'Spots fire · detours to press a call point',descending:'Descending a linked stair',overcome:'Unresponsive in simulated smoke · still inside',smokeCrawl:'Crawls through thick simulated smoke',smokeKnee:'Stumbles to one knee in simulated smoke',smokeStruggle:'Slows down and struggles through simulated smoke',hesitating:'Hesitates when the way out is blocked or unclear',windowbound:'Moves to a window to signal for help',signalling:'Signals at a window · still inside',waiting:'Waiting before the alarm',startled:'Startled by the alarm',looking:'Looking for the way out',ready:'Exit in sight',running:'Running toward the signs',rerouted:'Changing route around the simulated fire',searching:'Running around looking for an evacuation sign',staggering:'Stumbles after a bump',falling:'Losing balance',knocked:'Down after a collision',rising:'Getting back up',lost:'Stopped without an onward route',caught:'Caught by the simulated fire',escaped:'Across the signed exit'};
 function fireReviewPaint(){
  const r=fire.run;if(!r?.crowd)return;
  fireFlowUi();
@@ -11528,6 +11549,30 @@ function fireDrawSupportedDrag(rows,project,layer,follow){
  });
  return true;
 }
+// Build the shade layers from the same arrival field in one pass. Each space
+// starts with light haze even when the smoke has already darkened elsewhere.
+const fireSmokeShades=[
+ [8,'building','#8a939e',.13],[19,'building','#7b8592',.21],[31,'building','#687485',.29],
+ [fireSmokePractice.thickAge,'thick','#596477',.37],[59,'thick','#4c5869',.46],
+ [fireSmokePractice.darkAge,'dense','#404b5c',.55],[106,'dense','#303947',.63]
+];
+function fireSmokeShadePaths(field,t){
+ const {cols,rows,dx,dy,dist}=field,paths=fireSmokeShades.map(()=>[]);
+ const band=i=>{
+  const age=t-dist[i];let b=fireSmokeShades.length-1;
+  while(b>=0&&age<fireSmokeShades[b][0])b--;
+  return b;
+ };
+ for(let y=0;y<rows;y++){
+  let x=0;
+  while(x<cols){
+   const start=x,b=band(y*cols+x++);
+   while(x<cols&&band(y*cols+x)===b)x++;
+   if(b>=0)paths[b].push('M'+(start*dx).toFixed(3)+' '+(y*dy).toFixed(3)+'h'+((x-start)*dx).toFixed(3)+'v'+dy.toFixed(3)+'h-'+((x-start)*dx).toFixed(3)+'Z');
+  }
+ }
+ return paths.map(p=>p.join(''));
+}
 const fireWindowNodes=new WeakMap();
 const fireWindowKey=p=>Math.round(p.x*10000)+':'+Math.round(p.y*10000);
 function fireWindowBreaks(run){
@@ -11623,9 +11668,15 @@ function paintFireRun(){
     svg('circle',{cx,cy,r:6*u,fill:'#fbc266','fill-opacity':.45,stroke:'#a54422','stroke-width':1.65*u,'stroke-dasharray':(2*u)+' '+(1.5*u),'data-fire-slab-breakthrough':'','pointer-events':'none'},null,layer);
    }
   }
-  paint(r.smoke,fire.clock,'#83909d','.19','data-fire-smoke');
-  for(const [age,band,color,alpha] of [[fireSmokePractice.doorAge,'building','#6b7583',.18],[fireSmokePractice.thickAge,'thick','#485260',.27],[fireSmokePractice.darkAge,'dense','#303743',.30]])
-   paint(r.smoke,fire.clock-age,color,String(alpha),'data-fire-smoke-density',band);
+  paint(r.smoke,fire.clock,'#8997a5','.14','data-fire-smoke');
+  if(r.smoke&&fire.clock>=fireSmokeShades[0][0])for(const {field,offsetX:ox,floor} of r.smoke.layers||[{field:r.smoke,offsetX:0,floor:model.floor}]){
+   const [x0,y0]=p(point(ox,0,.076)),[x1,y1]=p(point(ox+1,0,.076)),[x2,y2]=p(point(ox,1,.076));
+   const transform='matrix('+[x1-x0,y1-y0,x2-x0,y2-y0,x0,y0].join(' ')+')';
+   for(const [i,d] of fireSmokeShadePaths(field,fire.clock).entries())if(d){
+    const [,band,fill,alpha]=fireSmokeShades[i];
+    svg('path',{d,transform,fill,'fill-opacity':alpha,'data-fire-smoke-density':band,'data-hazard-floor':floor||''},null,layer);
+   }
+  }
   const warmth=fire.clock>=105?9:fire.clock>=48?17:r.field.pocket&&fire.clock>=r.field.breakout?22:Infinity;
   if(Number.isFinite(warmth)&&fire.clock>warmth)paint(r.field,fire.clock-warmth,'#ab3518','.28','data-fire-core');
   paintFireDebriefRooms(r,p,layer);
@@ -11643,7 +11694,7 @@ function paintFireRun(){
     if(fireDrawSupportedDrag(members,p,layer,follow))for(const {i} of members)painted.add(i);
    const person=(i,f)=>{const a=r.crowd[i],project=f.assistSlot?(x=>offset(f,x)):p;
     if(f.status==='fatal'||f.status==='unresponsive'||f.down)drawEvacProne(f,project,layer,i+1);
-    else drawEvacRunner(f,f.angle,project,fire.clock*(9+i*.7)+i*.9,(f.status==='running'||f.status==='openingWalk'||f.reaction==='assisting'),!f.ambient&&(['callpoint','escapeCall','earlyEscape'].includes(f.reaction)||r.speed>=2||a.speed>=2),f.status,layer,i+1,true,f.reaction);
+    else drawEvacRunner(f,f.angle,project,fire.clock*(9+i*.7)+i*.9,(f.status==='running'||f.status==='openingWalk'||f.reaction==='assisting'),!f.ambient&&(['callpoint','fireCallDetour','escapeCall','earlyEscape'].includes(f.reaction)||r.speed>=2||a.speed>=2),f.status,layer,i+1,true,f.reaction);
    };
    const figures=!dots&&large?fireFigureLayer(layer,r.crowd.length):null;
    for(const [i,a] of r.crowd.entries()){
@@ -11979,7 +12030,7 @@ function fireKeyEventsUi(r){
  if(r.manual)add(r.alarm,'Person '+(r.manual.person+1)+' presses '+r.manual.device.name+(r.manual.floor?' ('+r.manual.floor+')':'')+' · alarm',r.manual.person+1);else {const hit=r.impacts.find(h=>h.at===r.alarm&&h.fromSmoke);add(r.alarm,hit?'Alarm · '+hit.name+' responds to thick grey smoke':'Alarm · marked fire doors shut');}add(r.field.breakout,'Fire breaks out of the starting room');
  for(const [label,field] of [['Fire',r.field],['Smoke',r.smoke]])for(const e of field?.transfers||[])add(e.at,e.kind==='floor'?'Fire burns through the floor · '+e.from+' → '+e.to:label+' reaches '+e.to+' via Stair '+e.no);
  for(const [i,a] of r.crowd.entries()){
-  for(const e of a.events)add(e.at,'Person '+(i+1)+(e.stair?' takes Stair '+e.stair.no+' to '+e.stair.to:({reroute:e.why==='exitSmoke'?' takes a clearer marked exit':e.why==='exitQueue'?' takes a marked exit with a shorter queue':e.why==='smoke'?' changes route in low visibility':e.why==='sign'?' finds a different marked route':' changes route because fire blocks the way',needsCue:' waits for a clearer cue',searchForExit:' looks around for another marked exit',needsRunner:' waits to see someone running or smoke',alarmRun:' starts running at the alarm',seesOwnSmoke:' spots smoke and starts moving without waiting for another runner',seesRunner:' sees Person '+e.runner+' running and gets moving',smokeObscured:' pauses as dense smoke obscures the way ahead',smokeNoAlternative:' checks for another route; none found',bump:' falls after a bump',blocked:' hesitates at a blocked route',cornered:' pauses to look for another way',signal:' waves for help at a window · still inside',headsToWindow:' heads to a reachable window to signal',stepsAroundCrowd:' finds room to move around the crowd',windowJump:e.why==='smoke'?' jumps through a window before smoke overcomes them (fictional)':' jumps through a window after fire reaches the room (fictional)',hospitalised:' is hospitalised (fictional outcome)',smoke:' enters simulated smoke',smokeCrawl:' drops to a crawl in thick simulated smoke',smokeStumble:' stumbles to one knee in simulated smoke',smokeStop:' is overcome by simulated smoke · still inside',sensitiveStop:' is overcome early by simulated smoke',assistStarts:' starts helping Person '+e.victim,assistJoins:' joins the team helping Person '+e.victim,assistedExit:' is assisted to a marked exit',waitRefuge:' waits at the practice refuge · still inside',helperMeetsRefuge:' reaches the refuge as assigned',plannedEscort:' leaves the refuge with helper '+e.helper,refugeNoExit:' has no available marked route out of the refuge','spots smoke':' spots smoke and runs to a call point','smoke escape call':' spots smoke and heads for the exit via a call point','early escape':' spots smoke and heads for a marked exit','checks haze':' looks toward the smoke'}[e.reason]||'')),i+1);
+  for(const e of a.events)add(e.at,'Person '+(i+1)+(e.stair?' takes Stair '+e.stair.no+' to '+e.stair.to:({reroute:e.why==='exitSmoke'?' takes a clearer marked exit':e.why==='exitQueue'?' takes a marked exit with a shorter queue':e.why==='smoke'?' changes route in low visibility':e.why==='sign'?' finds a different marked route':' changes route because fire blocks the way',needsCue:' waits for a clearer cue',searchForExit:' looks around for another marked exit',needsRunner:' waits to see someone running or smoke',alarmRun:' starts running at the alarm',seesOwnSmoke:' spots smoke and starts moving without waiting for another runner',seesRunner:' sees Person '+e.runner+' running and gets moving',smokeObscured:' pauses as dense smoke obscures the way ahead',smokeNoAlternative:' checks for another route; none found',bump:' falls after a bump',blocked:' hesitates at a blocked route',cornered:' pauses to look for another way',signal:' waves for help at a window · still inside',headsToWindow:' heads to a reachable window to signal',stepsAroundCrowd:' finds room to move around the crowd',windowJump:e.why==='smoke'?' jumps through a window before smoke overcomes them (fictional)':' jumps through a window after fire reaches the room (fictional)',hospitalised:' is hospitalised (fictional outcome)',smoke:' enters simulated smoke',smokeCrawl:' drops to a crawl in thick simulated smoke',smokeStumble:' stumbles to one knee in simulated smoke',smokeStop:' is overcome by simulated smoke · still inside',sensitiveStop:' is overcome early by simulated smoke',assistStarts:' starts helping Person '+e.victim,assistJoins:' joins the team helping Person '+e.victim,assistedExit:' is assisted to a marked exit',waitRefuge:' waits at the practice refuge · still inside',helperMeetsRefuge:' reaches the refuge as assigned',plannedEscort:' leaves the refuge with helper '+e.helper,refugeNoExit:' has no available marked route out of the refuge','fire call detour':' spots fire and detours to press a call point','spots smoke':' spots smoke and runs to a call point','smoke escape call':' spots smoke and heads for the exit via a call point','early escape':' spots smoke and heads for a marked exit','checks haze':' looks toward the smoke'}[e.reason]||'')),i+1);
   if(a.outcome==='exit'&&!a.rescued)add(a.ended,'Person '+(i+1)+' crosses a marked exit',i+1);
   if(a.outcome==='fatal')add(a.ended,'Person '+(i+1)+' is caught by the simulated fire',i+1);
   if(a.outcome==='stuck')add(a.ended,'Person '+(i+1)+' has no onward route',i+1);
