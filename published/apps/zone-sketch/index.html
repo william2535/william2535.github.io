@@ -2025,6 +2025,7 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dDialog #zs3dStairStart{width:auto;max-width:100%;flex:1;font-size:.89rem}
 #zs3dHordeReport{margin:8px 0;padding:9px 11px;border:1px solid #c0d2c4;border-radius:9px;background:#f2f8f4}
 #zs3dHordeReport[data-gap="true"]{border-color:#ccab73;background:#fff6e5}
+#zs3dHordeCount{width:5em;max-width:100%}
 #zs3dHordeReport p{margin:3px 0;overflow-wrap:anywhere}
 #zs3dHordeGap{font-weight:750}
 #zs3dHordeLocate{margin-top:6px}
@@ -2207,12 +2208,22 @@ body.cctvWorkspace .busy{z-index:120}
     <label>Zombie run <select id="zs3dHordeMode"><option value="outside">Outside horde</option><option value="routes">Drawn routes</option></select></label>
     <button type="button" id="zs3dHordePickExterior" hidden>Pick outside entrance</button>
    </div>
+   <div id="zs3dHordeIntruderControls" class="zs3dBar" hidden>
+    <label>Zombie run <select id="zs3dHordeIntruderMode"><option value="routes">Drawn routes</option><option value="ring">Surround building</option></select></label>
+    <label>Zombies <input type="number" id="zs3dHordeCount" min="1" max="100" step="1" value="12" inputmode="numeric"></label>
+   </div>
    <div class="zs3dBar"><button type="button" id="zs3dHordeRun">Start the Apocalypse</button><button type="button" id="zs3dHordeSound" aria-pressed="false">Zombie sounds off</button><button type="button" id="zs3dHordeRoute" hidden>Keep route &amp; draw another</button><button type="button" id="zs3dHordeClear" hidden>Clear saved routes</button></div>
    <label id="zs3dHordeEntryRow" hidden><input type="checkbox" id="zs3dHordeEntry"><span>Simulate doors, windows and shutters giving way</span></label>
    <label id="zs3dStairStartRow" hidden>Stair start<select id="zs3dStairStart" aria-label="Stair starting point"></select></label>
    <p id="zs3dHordeSensors" class="zs3dMeta" hidden></p>
    <p id="zs3dHordeStatus" class="zs3dMeta" role="status"></p>
    <section id="zs3dHordeReport" aria-label="Simulation results" hidden>
+    <div id="zs3dHordeDetectionReport" hidden>
+     <p><strong>Detection map</strong></p>
+     <p id="zs3dHordeDetectionCounts"></p>
+     <p class="zs3dMeta">Blue: first detection barrier. Red: confirmed zone (second distinct detector). Shapes join sampled points only; they do not show continuous coverage.</p>
+     <button type="button" id="zs3dHordeDetectionLocate">View detection map</button>
+    </div>
     <p id="zs3dHordeGap" role="status"></p>
     <p id="zs3dHordeDeepest"></p>
     <p id="zs3dHordeSilent" hidden></p>
@@ -8900,6 +8911,10 @@ function callPointPrelude(manual,t,fallback){
  return fireWalker(progress,manual.path);
 }
 
+function fireLastEscape(crowd,actors,signed,duration){
+ const times=crowd?crowd.map(a=>a.outcome==='exit'?a.ended:null):signed?actors.map(a=>a.exit?a.end:null):[];
+ return times.length&&times.every(t=>Number.isFinite(t)&&t>=0&&t<=duration)?Math.max(...times):null;
+}
 function fireCalc(){
  const duration=Number(el('FireLength').value),playback=Number(el('FirePlayback').value),
   wall=el('FireWall').valueAsNumber,door=el('FireDoor').valueAsNumber;
@@ -8939,7 +8954,8 @@ function fireCalc(){
   if(marks.some(o=>o.type==='fireEvacExit'&&links.has(o.id)))reroute=(at,t)=>fireMarkedRoute(at,marks,links,(a,b)=>fireHazardSegment(field,t,a,b));
  }
  const crowd=signed&&el('FireCrowd').checked?simulateFireCrowd(actors,field,start,speed,duration,(fire.trialSeed??=fireNewSeed()),{alarm,reroute,smoke,manual,noticed,looks,cornered:true,window:(at,t)=>model.parts?buildingWindow(at,t,field):fireWindowSignal(at,t,field)}):null;
- return {trialSeed:fire.trialSeed,impacts,alarm,speed,delay,walk,start,exit,stuck,stuckReason:signed?.stuck,points,signs:!!signed,actors,crowd,routeLength:route.length,duration,playback,field,smoke,manual,running:true};
+ const allEscapedAt=fireLastEscape(crowd,actors,signed,duration);
+ return {trialSeed:fire.trialSeed,impacts,alarm,speed,delay,walk,start,exit,stuck,stuckReason:signed?.stuck,points,signs:!!signed,actors,crowd,routeLength:route.length,duration:allEscapedAt??duration,allEscapedAt,playback,field,smoke,manual,running:true};
 }
 let fireSoundEnabled=true,fireAudio=null,fireSoundBus=null,fireSoundLoop=0;
 function fireSirenSync(){
@@ -9026,7 +9042,7 @@ function fireUi(){
  el('FireRun').disabled=!running&&(pending||!fire.origin||(signs&&!fire.route.length)||!!route.blocked||fireAssumptions.some(id=>!el(id).value||!el(id).checkValidity()));
  el('FireRun').textContent=running?'Stop fire drill':r?'Run again':'Start fire drill';
  el('FireClear').disabled=!fire.origin&&!fire.route.length&&!fire.edit;
- const message=r?.finished?(r.crowd?fireCrowdSummary(r,r.duration):r.signs&&r.actors.length>1&&r.alarm!==null?fireGroupStatus(r,r.duration):r.alarm===null?'No detector triggered in this scenario. No alarm-started route time.':r.stuck!==null&&r.stuck<=r.duration?'Occupant stuck at '+fireT(r.stuck)+' simulated. '+r.stuckReason:r.exit===null?(r.actors.some(a=>a.searchLoop)?'Still searching for an evacuation sign at cutoff.':'Simulated alarm at '+fireT(r.alarm)+'. No route timed.'):r.exit>r.duration?(r.signs?'The marked exit wasn’t reached':'The end of the sketched route wasn’t reached')+' within the simulated run. Try a longer run.':(r.signs?'Reached the marked exit in ':'Reached the end of the sketched route in ')+fireT(r.exit)+' simulated ('+fireT(r.alarm)+' to alarm + '+fireT(r.delay)+' delay + '+fireT(r.walk)+(r.speed>=2?' running).':' walking).')):running?(r.paused?'Paused. Use the replay controls under the plan.':'Running at '+r.playback+'×. All times are simulated.'):model.approx?'Calibrate this floor first, or try the example.':model.buildingHidden?'Show the building layer before running the drill.':model.wallLimit?'This view doesn’t include all walls; use a smaller plan.':route.blocked?'Route leg '+route.blocked+' crosses a drawn wall. Undo that point and mark a doorway.':fire.edit==='origin'?'Tap the floor to set the virtual fire origin.':fire.edit==='route'?(signs?'Tap up to '+firePeopleCount()+' starts on the floor. Tap Start when ready.':'Mark the start, then waypoints and the end of the route on this floor.'):fire.origin?'Virtual origin set'+(signs?(fire.route.length?' · '+fire.route.length+' occupant '+(fire.route.length===1?'start':'starts')+' set.':' · Place an occupant start.'):(route.length?' · '+fmt(route.length)+' m route.':'. Mark an evacuation route to estimate a time.')):'Place a virtual fire to start.';
+ const message=r?.finished?(r.crowd?(r.allEscapedAt==null?'':'All occupants escaped by '+fireT(r.allEscapedAt)+' simulated. ')+fireCrowdSummary(r,r.duration):r.signs&&r.actors.length>1&&r.alarm!==null?fireGroupStatus(r,r.duration):r.alarm===null?'No detector triggered in this scenario. No alarm-started route time.':r.stuck!==null&&r.stuck<=r.duration?'Occupant stuck at '+fireT(r.stuck)+' simulated. '+r.stuckReason:r.exit===null?(r.actors.some(a=>a.searchLoop)?'Still searching for an evacuation sign at cutoff.':'Simulated alarm at '+fireT(r.alarm)+'. No route timed.'):r.exit>r.duration?(r.signs?'The marked exit wasn’t reached':'The end of the sketched route wasn’t reached')+' within the simulated run. Try a longer run.':(r.signs?'Reached the marked exit in ':'Reached the end of the sketched route in ')+fireT(r.exit)+' simulated ('+fireT(r.alarm)+' to alarm + '+fireT(r.delay)+' delay + '+fireT(r.walk)+(r.speed>=2?' running).':' walking).')):running?(r.paused?'Paused. Use the replay controls under the plan.':'Running at '+r.playback+'×. All times are simulated.'):model.approx?'Calibrate this floor first, or try the example.':model.buildingHidden?'Show the building layer before running the drill.':model.wallLimit?'This view doesn’t include all walls; use a smaller plan.':route.blocked?'Route leg '+route.blocked+' crosses a drawn wall. Undo that point and mark a doorway.':fire.edit==='origin'?'Tap the floor to set the virtual fire origin.':fire.edit==='route'?(signs?'Tap up to '+firePeopleCount()+' starts on the floor. Tap Start when ready.':'Mark the start, then waypoints and the end of the route on this floor.'):fire.origin?'Virtual origin set'+(signs?(fire.route.length?' · '+fire.route.length+' occupant '+(fire.route.length===1?'start':'starts')+' set.':' · Place an occupant start.'):(route.length?' · '+fmt(route.length)+' m route.':'. Mark an evacuation route to estimate a time.')):'Place a virtual fire to start.';
  if(el('FireStatus').textContent!==message)el('FireStatus').textContent=message;
  paintFireTimeline();fireCompareUi();
 }
@@ -9413,7 +9429,7 @@ function fireKeyEventsUi(r){
   if(a.outcome==='fatal')add(a.ended,'Person '+(i+1)+' is caught by the simulated fire',i+1);
   if(a.outcome==='stuck')add(a.ended,'Person '+(i+1)+' has no onward route',i+1);
  }
- add(r.duration,'End of the drill');
+ add(r.duration,r.allEscapedAt!=null?'All occupants escaped · drill complete':'End of the drill');
  events.sort((a,b)=>a.at-b.at||a.person-b.person);
  list.replaceChildren(...events.map(e=>{
   const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=fireT(e.at)+' · '+e.title;
@@ -9770,12 +9786,12 @@ el('HordeSound').onclick=()=>{
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopZombieSounds();});
 const hordeSupported=()=>['security','cctv'].includes(model?.discipline);
-const horde={seq:0,cameraSurvey:null,routeMode:'outside',outsideStep:'',outsidePending:null,outdoorDoor:null,outsidePaths:[],outsideNote:'',routes:[],actors:[],hits:new Map(),report:null,focusResult:null,simulateEntries:false,stair:null,mode:'idle',frame:0,start:null,last:null};
+const horde={intruderMode:'routes',count:12,seq:0,cameraSurvey:null,routeMode:'outside',outsideStep:'',outsidePending:null,outdoorDoor:null,outsidePaths:[],outsideNote:'',routes:[],actors:[],hits:new Map(),report:null,focusResult:null,simulateEntries:false,stair:null,mode:'idle',frame:0,start:null,last:null};
 function resetHorde(clear=false){
  cancelAnimationFrame(horde.frame);horde.frame=0;horde.actors=[];horde.hits.clear();
  stopZombieSounds();zombieAudio.next=0;zombieAudio.turn=0;
  horde.mode='idle';horde.report=null;horde.cameraSurvey=null;horde.focusResult=null;horde.start=horde.last=null;demoEntryStates.clear();
- if(clear){horde.routes=[];horde.routeMode='outside';horde.outsideStep='';horde.outsidePending=null;horde.outdoorDoor=null;horde.outsidePaths=[];horde.outsideNote='';horde.simulateEntries=false;horde.stair=null;el('HordeEntry').checked=false;el('StairStart').value='';el('HordeDetails').open=false;}
+ if(clear){horde.intruderMode='routes';horde.count=12;horde.ringPlan=null;el('HordeCount').value='12';horde.routes=[];horde.routeMode='outside';horde.outsideStep='';horde.outsidePending=null;horde.outdoorDoor=null;horde.outsidePaths=[];horde.outsideNote='';horde.simulateEntries=false;horde.stair=null;el('HordeEntry').checked=false;el('StairStart').value='';el('HordeDetails').open=false;}
 }
 const hordeDemoLabels=['Front door','Window 1','Window 2','Window 3','Front door','Window 3'];
 const demoEntryDelay=2000,shutterDelay=4500,entryDelay=o=>o.kind==='shutter'?shutterDelay:demoEntryDelay,demoEntryStates=new Map();
@@ -9784,11 +9800,12 @@ function demoOpenings(){
  return horde.simulateEntries&&!model?.buildingHidden?model?.siteOpenings||[]:[];
 }
 function noteHordeHit(actor,detector,now,event='movement'){
- if(!actor||actor.hits.has(detector.id))return;
+ if(!actor||actor.state==='confirmed'||actor.hits.has(detector.id))return;
  if(actor.firstHitDistance===null){actor.firstHitDistance=actor.distance;actor.firstHitPoint=actor.at;}
  actor.hits.add(detector.id);
  if(!horde.hits.has(detector.id))horde.soundHit=true;
  horde.hits.set(detector.id,{name:detector.name,at:now,event});
+ if(model.discipline==='security'&&actor.hits.size===2){actor.secondHitPoint=actor.at;actor.state='confirmed';}
 }
 function signalOpening(opening,entry,phase,actor,now){
  if(!actor)return;
@@ -9877,10 +9894,16 @@ function paintHordeReport(){
  const box=el('HordeReport'),r=horde.report;
  box.hidden=horde.mode!=='ended'||!r;
  if(box.hidden)return;
- const camera=model.discipline==='cctv';
- for(const id of ['HordeGap','HordeDeepest','HordeSilent','HordeBasis','HordeLocate'])el(id).hidden=camera;
+ const camera=model.discipline==='cctv',ring=intruderRing();
+ for(const id of ['HordeGap','HordeDeepest','HordeSilent','HordeBasis','HordeLocate'])el(id).hidden=camera||ring;
+ el('HordeDetectionReport').hidden=camera;
+ if(!camera){
+  const confirmed=horde.actors.filter(a=>a.secondHitPoint).length, seen=horde.actors.filter(a=>a.firstHitPoint).length;
+  el('HordeDetectionCounts').textContent=seen+' first detections · '+confirmed+' confirmed · '+(seen-confirmed)+' first only · '+(horde.actors.length-seen)+' no detection.';
+  el('HordeDetectionLocate').hidden=!seen;
+ }
  paintCameraHordeReport();
- if(camera){box.dataset.gap='false';return;}
+ if(camera||ring){box.dataset.gap='false';return;}
  box.dataset.gap=String(r.misses.length>0);
  const count=r.misses.length, noun=count===1?'zombie':'zombies';
  el('HordeLocate').hidden=!(r.gapMarker||r.deepest);
@@ -9963,7 +9986,47 @@ function pickHordeExterior(at){
  horde.outdoorDoor=horde.outsidePending;horde.outsidePending=null;horde.outsideStep='';horde.outsideNote='';horde.outsidePaths=paths;refresh();
 }
 
+const intruderRing=()=>model?.discipline==='security'&&horde.intruderMode==='ring';
+const terminalHordeActor=a=>['wall','finished','confirmed'].includes(a.state);
+function perimeterHordePaths(m,count){
+ const corners=(m.allWalls||m.walls).flat().concat((m.doors||[]).flatMap(o=>[o.a,o.b]));
+ if(corners.length<4)return [];
+ const xs=corners.map(p=>p.x),ys=corners.map(p=>p.y);
+ const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+ const a=(maxX-minX)/2,b=(maxY-minY)/2;
+ if(a<.3||b<.3)return [];
+ const centre=point(minX+a,minY+b),margin=Math.min(2,Math.max(.6,Math.min(m.w,m.h)*.08));
+ return Array.from({length:count},(_,i)=>{
+  const angle=(i+.5)/count*Math.PI*2,c=Math.cos(angle),s=Math.sin(angle);
+  return [point(centre.x+c*(a*Math.SQRT2+margin),centre.y+s*(b*Math.SQRT2+margin)),centre];
+ });
+}
+function detectionHull(points){
+ const unique=[...new Map(points.map(p=>[Math.round(p.x*1000)+','+Math.round(p.y*1000),p])).values()].sort((a,b)=>a.x-b.x||a.y-b.y);
+ if(unique.length<3)return unique;
+ const cross=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+ function half(iter){const side=[];for(const p of iter){while(side.length>=2&&cross(side.at(-2),side.at(-1),p)<=1e-7)side.pop();side.push(p);}return side.slice(0,-1);}
+ return half(unique).concat(half([...unique].reverse()));
+}
+function drawHordeDetections(project,layer){
+ const end=horde.mode==='ended',u=1/view.zoom;
+ const sets=[['first','firstHitPoint','#15639d'],['confirmed','secondHitPoint','#bd2739']];
+ for(const [kind,field,color] of sets){
+  const marks=horde.actors.filter(a=>a[field]), points=marks.map(a=>a[field]),xy=p=>project(point(p.x,p.y,.055));
+  if(end&&points.length>=2){
+   const hull=detectionHull(points);
+   if(hull.length>=2)svg(hull.length>2?'polygon':'polyline',{points:hull.map(p=>xy(p).join(',')).join(' '),fill:hull.length>2?color:'none','fill-opacity':.15,stroke:color,'stroke-width':2*u,'stroke-dasharray':kind==='first'?3*u+' '+2*u:'none','data-horde-detection-shape':kind},null,layer);
+  }
+  for(const a of marks){
+   const [x,y]=xy(a[field]);
+   const g=svg('circle',{cx:x,cy:y,r:(kind==='first'?2.75:4)*u,fill:kind==='first'?'#fff':color,stroke:kind==='first'?color:'#fff','stroke-width':u,'data-horde-detection-point':kind,'data-detection-zombie':a.number},null,layer);
+   svg('title',{},'Zombie '+a.number+' · '+(kind==='first'?'First detection':'Second detection · confirmed'),g);
+  }
+ }
+}
+el('HordeDetectionLocate').onclick=()=>scene.scrollIntoView({block:'nearest',inline:'nearest'});
 function hordePaths(){
+ if(intruderRing())return horde.ringPlan||=(perimeterHordePaths(model,horde.count));
  if(cctvOutsideMode())return model.outsideCctvDemo?outsideDemoPaths():horde.outsidePaths;
  const paths=[...horde.routes,walk.points].map(authoredHordePath).filter(p=>p.length>=2).slice(0,HORDE_MAX_ROUTES);
  if(paths.length||!model.demo)return paths;
@@ -9990,12 +10053,15 @@ function paintHorde(){
  const camera=model?.discipline==='cctv',visible=hordeSupported()&&!model.uncalibrated;
  el('Horde').hidden=!visible;if(!visible)return;
  const busy=horde.mode==='running', paths=hordePaths(), run=el('HordeRun');
- const blockedPlan=!model.demo&&(model.buildingHidden||model.wallLimit),outside=cctvOutsideMode();
+ const blockedPlan=!model.demo&&(model.buildingHidden||model.wallLimit),outside=cctvOutsideMode(),ring=intruderRing(),size=camera?HORDE_SIZE:horde.count;
+ el('HordeIntruderControls').hidden=camera;
+ el('HordeIntruderMode').disabled=busy||walk.mode==='running';el('HordeIntruderMode').value=horde.intruderMode;
+ el('HordeCount').disabled=busy||walk.mode==='running';
  el('HordeExteriorControls').hidden=!camera;
  const mode=el('HordeMode');mode.disabled=busy;mode.value=horde.routeMode;
  const pick=el('HordePickExterior');pick.hidden=!outside||!!model.demo;pick.disabled=busy||blockedPlan||!model.siteOpenings?.some(o=>o.kind==='door')||!!model.approx;
  pick.textContent=horde.outsideStep?'Cancel picking':horde.outsidePaths.length?'Change outside entrance':'Pick outside entrance';
- el('HordeEntryRow').hidden=outside||!!model.demo||blockedPlan||!model.siteOpenings?.length;
+ el('HordeEntryRow').hidden=outside||ring||!!model.demo||blockedPlan||!model.siteOpenings?.length;
  el('HordeEntry').disabled=busy||walk.mode==='running';
  const sensors=model.openingSensors, hint=el('HordeSensors');
  hint.hidden=!!model.demo||!sensors||!(sensors.unlinked||sensors.linked);
@@ -10004,7 +10070,7 @@ function paintHorde(){
    (sensors.unlinked?(sensors.linked?' ':'')+sensors.unlinked+' not linked to a marked opening.':'');
   if(hint.textContent!==text)hint.textContent=text;
  }
- el('StairStartRow').hidden=outside||!!model.demo||blockedPlan||!model.siteStairs?.length;
+ el('StairStartRow').hidden=outside||ring||!!model.demo||blockedPlan||!model.siteStairs?.length;
  el('StairStart').disabled=busy||walk.mode==='running'||!!model.approx;
  el('StairStart').value=horde.stair?.key||'';
  run.disabled=!busy&&(!paths.length||model.approx||walk.mode==='running'||blockedPlan||!!horde.outsideStep);
@@ -10012,20 +10078,20 @@ function paintHorde(){
  const fx=el('HordeSound'),fxLabel=zombieAudio.on?'Zombie sounds on':'Zombie sounds off';
  if(fx.textContent!==fxLabel)fx.textContent=fxLabel;
  fx.setAttribute('aria-pressed',String(zombieAudio.on));
- el('HordeRoute').hidden=outside||authoredHordePath(walk.points).length<2||horde.routes.length>=HORDE_MAX_ROUTES-1;
+ el('HordeRoute').hidden=outside||ring||authoredHordePath(walk.points).length<2||horde.routes.length>=HORDE_MAX_ROUTES-1;
  el('HordeRoute').disabled=busy||walk.mode==='running';
- el('HordeClear').hidden=outside||!horde.routes.length;
+ el('HordeClear').hidden=outside||ring||!horde.routes.length;
  el('HordeClear').disabled=busy||walk.mode==='running';
- const finished=horde.actors.filter(a=>a.state==='finished'||a.state==='wall').length,
-  confirmed=horde.actors.filter(a=>a.hits.size>=2).length, blocked=horde.actors.filter(a=>a.state==='wall').length,
-  detectors=horde.hits.size;
+ const finished=horde.actors.filter(terminalHordeActor).length,
+  confirmed=horde.actors.filter(a=>a.hits.size>=2).length, blocked=horde.actors.filter(a=>a.state==='wall').length;
  const outsideLabel=outside&&(horde.outsideNote||(model.approx||blockedPlan?'':paths.length?'Outside horde ready · all 12 start outside the '+(model.demo?'example entrance.':'chosen entrance.'):'Pick a drawn entrance and tap its outside approach.'));
- const text=horde.mode==='idle'&&outsideLabel?outsideLabel:horde.mode==='idle'?(model.approx?'Calibrate the floor to run the stress test.':model.buildingHidden?'Show the Building layout layer to run the stress test.':model.wallLimit?'This floor exceeds the simulation geometry limit. Use a smaller floor layout.':paths.length?paths.length+' '+(paths.length===1?'route':'routes')+(horde.stair?' from '+horde.stair.label:'')+' ready · 12 zombies use staggered starts.':horde.stair?'Stair start set. Tap a destination or draw a route from these steps.':model.siteStairs?.length?'Tap the steps for a shared start, or draw a walk route.':'Draw a walk route first. Keep up to six routes for one wave.'):
-  (busy?'Apocalypse running':horde.mode==='ended'?'Apocalypse complete':'Apocalypse stopped')+' · '+(camera?finished+'/12 routes complete':confirmed+'/12 reached two detectors · '+detectors+' unique '+(detectors===1?'detector':'detectors')+' · '+(busy?finished+'/12 runs complete':blocked+' stopped at walls'))+'.';
+ const ringLabel=ring&&!model.approx&&!blockedPlan&&(paths.length?size+' zombies start around the building and move straight inward. Solid walls and closed windows stop them.':'Draw a building outline before using Surround building.');
+ const text=horde.mode==='idle'&&(outsideLabel||ringLabel)?outsideLabel||ringLabel:horde.mode==='idle'?(model.approx?'Calibrate the floor to run the stress test.':model.buildingHidden?'Show the Building layout layer to run the stress test.':model.wallLimit?'This floor exceeds the simulation geometry limit. Use a smaller floor layout.':paths.length?paths.length+' '+(paths.length===1?'route':'routes')+(horde.stair?' from '+horde.stair.label:'')+' ready · '+size+' zombies use staggered starts.':horde.stair?'Stair start set. Tap a destination or draw a route from these steps.':model.siteStairs?.length?'Tap the steps for a shared start, or draw a walk route.':'Draw a walk route first. Keep up to six routes for one wave.'):
+  (busy?'Apocalypse running':horde.mode==='ended'?'Apocalypse complete':'Apocalypse stopped')+' · '+(camera?finished+'/12 routes complete':confirmed+'/'+size+' confirmed · '+horde.actors.filter(a=>a.hits.size===1).length+' first only · '+(busy?finished+'/'+size+' runs complete':blocked+' stopped at walls'))+'.';
  if(el('HordeStatus').textContent!==text)el('HordeStatus').textContent=text;
  paintHordeReport();
  const details=el('HordeDetails');
- details.hidden=busy||horde.mode==='idle';
+ details.hidden=ring||busy||horde.mode==='idle';
  const events=el('HordeEvents');events.hidden=details.hidden||!horde.hits.size;
  if(!events.hidden){
   const labels={impact:'impact',glass:'glass break',opens:'opening',movement:'motion'};
@@ -10060,7 +10126,7 @@ function hordeTick(now){
  const devices=model.devices.filter(o=>o.type==='detector'&&o.coverageOn&&o.reach>0);
  horde.soundHit=false;
  for(const a of horde.actors){
-  if(elapsed<a.delay||a.state==='wall'||a.state==='finished')continue;
+  if(elapsed<a.delay||terminalHordeActor(a))continue;
   if(horde.stair&&elapsed<a.delay+420){
    a.state='emerging';a.rise=(elapsed-a.delay)/420;continue;
   }
@@ -10073,7 +10139,9 @@ function hordeTick(now){
    const step=Math.min(.075,advance,dst),from=a.at,p=point(from.x+(b.x-from.x)*step/dst,from.y+(b.y-from.y)*step/dst);
    if(rayWallDistance(from,bearing(from,p)*rad,step+.0005,walls)<step+.00048){a.state='wall';break;}
    a.heading=bearing(from,p)*rad;
-   if(model.entryDemo?demoEntryWait(from,p,now):(horde.simulateEntries&&siteGateCrossing(from,p,now,a))){a.wasWaiting=true;a.state='waiting';break;}
+   const waiting=!intruderRing()&&(model.entryDemo?demoEntryWait(from,p,now):(horde.simulateEntries&&siteGateCrossing(from,p,now,a)));
+   if(a.state==='confirmed')break;
+   if(waiting){a.wasWaiting=true;a.state='waiting';break;}
    if(a.wasWaiting){sightWalls=null;}
    a.wasWaiting=false;
    recordHordeOpening(a,from,p,step);
@@ -10084,12 +10152,13 @@ function hordeTick(now){
    for(const o of devices){
     if(a.hits.has(o.id)||!detectorFires(o,p,blockers()))continue;
     noteHordeHit(a,o,now);
+    if(a.state==='confirmed')break;
    }
   }
  }
  if(horde.soundHit)walkTone();
  stepZombieAudio(now,horde.soundHit);
- if(horde.actors.every(a=>a.state==='wall'||a.state==='finished')){horde.mode='ended';stopZombieSounds();horde.report=hordeOutcome(horde.actors);}
+ if(horde.actors.every(terminalHordeActor)){horde.mode='ended';stopZombieSounds();horde.report=hordeOutcome(horde.actors);}
  paintHorde();if(renderHordeFrame)renderHordeFrame();else draw();
  if(horde.mode==='running')horde.frame=requestAnimationFrame(hordeTick);
  else refresh();
@@ -10099,19 +10168,30 @@ el('HordeRun').onclick=()=>{
  if(!model||model.approx||!hordeSupported()||walk.mode==='running'||model.buildingHidden||model.wallLimit)return;
  const paths=hordePaths();if(!paths.length||horde.outsideStep)return;
  const outside=cctvOutsideMode();
- const sample=!!model.entryDemo&&!horde.routes.length&&walk.points.length<2;
+ const ring=intruderRing(),sample=!ring&&!!model.entryDemo&&!horde.routes.length&&walk.points.length<2;
  readyWalkAudio(zombieAudio.on);resetWalk();resetHorde();horde.seq++;horde.cameraSurvey=buildHordeCameraSurvey();
  const structural=model.allWalls||model.walls;
  horde.reportOpenings=model.entryDemo?demoOpenings():outside?(model.outsideCctvDemo?model.doors:horde.outdoorDoor?[horde.outdoorDoor]:[]):(model.siteOpenings||[]);
- horde.motionWalls=model.demo?structural:structural.concat((model.siteShutters||[]).filter(o=>!horde.simulateEntries||!o.key).map(o=>[o.a,o.b]),horde.simulateEntries?[]:(model.siteWindows||[]).map(o=>[o.a,o.b]));
+ horde.motionWalls=ring?structural.concat([...(model.demoWindows||[]),...(model.siteWindows||[]),...(model.siteShutters||[])].map(o=>[o.a,o.b])):model.demo?structural:structural.concat((model.siteShutters||[]).filter(o=>!horde.simulateEntries||!o.key).map(o=>[o.a,o.b]),horde.simulateEntries?[]:(model.siteWindows||[]).map(o=>[o.a,o.b]));
  walk.editing=false;personPlacing=false;person=null;target=null;
  const shifts=[0,-.16,.16,-.32,.32,-.48,.48,-.64,.64,-.8,.8,.96];
- horde.actors=Array.from({length:HORDE_SIZE},(_,i)=>{
+ horde.actors=Array.from({length:model.discipline==='security'?horde.count:HORDE_SIZE},(_,i)=>{
   const route=i%paths.length,c=Math.floor(i/paths.length),points=sample?offsetPath(paths[route],shifts[c]):paths[route];
   const entryDistance=horde.stair||(model.entryDemo&&points[0].x<9&&points[0].y<6)?0:null;
-  return {number:i+1,route,entry:sample?hordeDemoLabels[route]:horde.stair?.label||null,points,at:points[0],index:0,heading:0,state:'queued',delay:c*370+i*75,speed:1.7+(i%4)*.25,hits:new Set(),distance:0,entryDistance,entryApproaches:new Map(),faceNext:hordeFaceSpacing,firstHitDistance:null,firstHitPoint:null};
+  return {number:i+1,route,entry:sample?hordeDemoLabels[route]:horde.stair?.label||null,points,at:points[0],index:0,heading:0,state:'queued',delay:ring?(i%9)*95:c*370+i*75,speed:1.7+(i%4)*.25,hits:new Set(),distance:0,entryDistance,entryApproaches:new Map(),faceNext:hordeFaceSpacing,firstHitDistance:null,firstHitPoint:null};
  });
  horde.mode='running';refresh();horde.frame=requestAnimationFrame(hordeTick);
+};
+el('HordeIntruderMode').onchange=e=>{
+ if(model?.discipline!=='security'||walkLocked())return;
+ resetHorde();horde.intruderMode=e.target.value;horde.ringPlan=null;
+ if(intruderRing()){horde.stair=null;horde.simulateEntries=false;el('HordeEntry').checked=false;walk.editing=false;}
+ refresh();
+};
+el('HordeCount').onchange=e=>{
+ if(model?.discipline!=='security'||walkLocked())return;
+ const count=restrict(Math.round(Number(e.target.value)||HORDE_SIZE),1,100);
+ resetHorde();horde.count=count;horde.ringPlan=null;e.target.value=String(count);refresh();
 };
 el('HordeMode').onchange=e=>{
  if(model?.discipline!=='cctv'||horde.mode==='running')return;
@@ -10132,7 +10212,7 @@ el('HordeEntry').onchange=e=>{
  resetHorde();horde.simulateEntries=e.target.checked;refresh();
 };
 function chooseHordeStair(stair){
- if(!model||model.demo||model.approx||model.buildingHidden||horde.mode==='running'||walk.mode==='running'||cctvOutsideMode())return;
+ if(!model||model.demo||model.approx||model.buildingHidden||horde.mode==='running'||walk.mode==='running'||cctvOutsideMode()||intruderRing())return;
  resetHorde();resetWalk();horde.stair=stair;
  if(stair&&!walk.points.length&&horde.routes.length<HORDE_MAX_ROUTES)walk.editing=true;
  personPlacing=false;person=null;refresh();
@@ -10279,7 +10359,8 @@ function draw(){
  scene.replaceChildren();markers=[];stairMarkers=[];personHit=null;renderHordeFrame=null;scene._project=null;
  if(!model||model.uncalibrated)return;
  const {w,h}=model, wallH=2.4, cos=Math.cos(angle),sin=Math.sin(angle);
- const sx=Math.abs(cos)*w+Math.abs(sin)*h, sy=(Math.abs(sin)*w+Math.abs(cos)*h)*.48, s=Math.min(454/Math.max(.01,sx),253/(sy+wallH*.88));
+ const ring=intruderRing()?hordePaths():[],spanX=Math.max(w,...ring.map(([p])=>2*Math.abs(p.x-w/2)+.6)),spanY=Math.max(h,...ring.map(([p])=>2*Math.abs(p.y-h/2)+.6));
+ const sx=Math.abs(cos)*spanX+Math.abs(sin)*spanY, sy=(Math.abs(sin)*spanX+Math.abs(cos)*spanY)*.48, s=Math.min(454/Math.max(.01,sx),253/(sy+wallH*.88));
  const centerY=150+wallH*.44*s;
  const project=p=>{const x=p.x-w/2,y=p.y-h/2;return [250+(x*cos-y*sin)*s,centerY+((x*sin+y*cos)*.48-(p.z||0)*.88)*s];};
  scene._meters=1/(s*.88);
@@ -10316,7 +10397,7 @@ function draw(){
   if(walk.visited.length&&person)shape('polyline',[...walk.visited,person].map(p=>point(p.x,p.y,.02)),{stroke:'#087b69','stroke-width':3.1/view.zoom,fill:'none','stroke-linejoin':'round','stroke-linecap':'round','data-walk-visited':''});
  }
  const routeColours=['#246e42','#704b98','#2b6392','#886331','#60744b','#953a71'];
- const routePreviews=horde.actors.length?horde.actors.filter((a,i)=>i<hordePaths().length).map(a=>a.points):cctvOutsideMode()?hordePaths():horde.stair?hordePaths():horde.routes;
+ const routePreviews=intruderRing()?[]:horde.actors.length?horde.actors.filter((a,i)=>i<hordePaths().length).map(a=>a.points):cctvOutsideMode()?hordePaths():horde.stair?hordePaths():horde.routes;
  if(cctvOutsideMode()&&(horde.outsidePending||horde.outdoorDoor)){const {a,b}=horde.outsidePending||horde.outdoorDoor;shape('polyline',[point(a.x,a.y,.034),point(b.x,b.y,.034)],{stroke:'#087b69','stroke-width':2.5/view.zoom,'data-horde-nominated-door':''});}
  routePreviews.forEach((route,i)=>shape('polyline',route.map(p=>point(p.x,p.y,.021)),{stroke:routeColours[i%routeColours.length],'stroke-width':2.15/view.zoom,'stroke-dasharray':(6/view.zoom)+' '+(3/view.zoom),fill:'none','data-horde-path':i+1,'stroke-linejoin':'round'}));
  if(!model.entryDemo&&!model.buildingHidden)for(const stair of model.siteStairs||[]){
@@ -10492,10 +10573,18 @@ function draw(){
     svg('circle',{cx:x,cy:y,r:r*(1.8+.62*pulse),fill:'none',stroke:'#087764','stroke-width':(1.8+pulse)/view.zoom},null,g);
     svg('title',{},hit.name+' · '+(hit.event==='impact'?'Simulated impact':hit.event==='glass'?'Simulated glass break':hit.event==='opens'?'Simulated opening':'Triggered'),g);
    }
-   if(model.entryDemo||horde.simulateEntries)drawDemoEntries(project,demoOpenings(),layer);
-   else if(!model.buildingHidden)drawDemoEntries(project,(model.siteShutters||[]).filter(o=>o.kind==='shutter'),layer);
-   for(const [i,a] of horde.actors.entries())if(a.state!=='queued')drawZombie(a.at,a.heading,project,{'data-horde-zombie':i+1,'data-route':a.route+1,'data-zombie-state':a.state},a.state==='walking'&&horde.mode==='running',layer,a.state==='emerging'&&!reduced?-.64*(1-a.rise):0);
-   if(horde.mode==='ended'&&horde.report){
+   if((model.entryDemo&&!intruderRing())||horde.simulateEntries)drawDemoEntries(project,demoOpenings(),layer);
+   else if(!model.buildingHidden)drawDemoEntries(project,intruderRing()&&model.entryDemo?demoOpenings().filter(o=>o.kind==='window'):(model.siteShutters||[]),layer);
+   if(model.discipline==='security')drawHordeDetections(project,layer);
+   for(const [i,a] of horde.actors.entries()){
+    if(a.state==='confirmed'||(a.state==='queued'&&!intruderRing()))continue;
+    const attrs={'data-horde-zombie':i+1,'data-route':a.route+1,'data-zombie-state':a.state};
+    if(model.discipline==='security'&&horde.actors.length>35){
+     const [x,y]=project(point(a.at.x,a.at.y,.13)),u=1/view.zoom;
+     svg('circle',{...attrs,cx:x,cy:y,r:2.6*u,fill:a.hits.size?'#15639d':'#43824f',stroke:'#fff','stroke-width':.65*u},null,layer);
+    }else drawZombie(a.at,a.heading,project,attrs,a.state==='walking'&&horde.mode==='running',layer,a.state==='emerging'&&!reduced?-.64*(1-a.rise):0);
+   }
+   if(horde.mode==='ended'&&horde.report&&!intruderRing()){
     const {deepest,silent,gapMarker}=horde.report;
     if(horde.focusResult){
      const a=horde.actors.find(z=>z.number===horde.focusResult);
@@ -10512,9 +10601,9 @@ function draw(){
      svg('circle',{cx:x,cy:y,r:6*u,fill:'none',stroke:color,'stroke-width':2*u},null,g);
      svg('text',{x,y:y-offset*u,'text-anchor':'middle','font-size':10*u,'font-weight':760,fill:color,stroke:'#fff','stroke-width':3*u,'paint-order':'stroke'},label+' · Z'+item.actor.number,g);
     };
-    badge(deepest,'Furthest','#245b4c',10);
-    const other=gapMarker||silent;
-    if(other&&(!deepest||deepest.actor.number!==other.actor.number||Math.hypot(deepest.point.x-other.point.x,deepest.point.y-other.point.y)>.14))badge(other,gapMarker?'No hit':'Before hit','#865016',22);
+    const other=gapMarker||silent,same=!!(deepest&&other&&deepest.actor.number===other.actor.number&&Math.hypot(deepest.point.x-other.point.x,deepest.point.y-other.point.y)<=.14);
+    if(!same||!gapMarker)badge(deepest,'Furthest','#245b4c',10);
+    if(other&&(!same||gapMarker))badge(other,gapMarker?'No hit':'Before hit','#865016',same?10:22);
    }
   };
   renderHordeFrame();
