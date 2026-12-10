@@ -2306,7 +2306,7 @@ body.cctvWorkspace .busy{z-index:120}
     <p id="zs3dHordeBasis" class="zs3dMeta"></p>
     <div id="zs3dHordeCameraReport" hidden>
      <p><strong>Estimated clear faces</strong></p>
-     <p id="zs3dHordeFaceTotal"></p>
+     <p id="zs3dHordeFaceTotal"></p><p id="zs3dHordeFaceBreakdown" class="zs3dMeta"></p>
      <details open><summary>Camera by camera</summary><ul id="zs3dHordeFaceRows"></ul></details>
      <p id="zs3dHordeFaceBasis" class="zs3dMeta"></p>
     </div>
@@ -2322,7 +2322,6 @@ body.cctvWorkspace .busy{z-index:120}
    <div id="zs3dPersonCameraFields" hidden>
     <div class="zs3dGrid"><label>Face centre height (m)<input id="zs3dFaceHeight" type="number" inputmode="decimal" min=".50" max="2.20" step="any" value="1.6"></label>
      <label>Facing direction (°)<input id="zs3dFaceHeading" type="number" inputmode="decimal" min="0" max="360" step="any" value="0"></label>
-     <label>Recording width (pixels)<input id="zs3dFaceRecording" type="number" inputmode="numeric" min="1" max="32768" step="1"></label>
      <label>Detail goal (pixels across face)<input id="zs3dFaceGoal" type="number" inputmode="numeric" min="1" max="1000" step="1" value="40"></label></div>
     <svg id="zs3dFaceFrame" viewBox="0 0 180 102" role="img" aria-label="Estimated camera framing diagram"></svg>
     <p class="zs3dMeta">Pixel estimates assume a 16 cm face and a rectilinear lens. Match recording width to your stream. The detail goal is a planning choice, not a compliance check.</p>
@@ -2335,7 +2334,7 @@ body.cctvWorkspace .busy{z-index:120}
   <label id="zs3dDeviceRow">Device<select id="zs3dDevice"></select></label>
   <div id="zs3dControls" hidden>
    <div class="zs3dGrid"><label>Mounting height (m)<input id="zs3dHeight" type="number" min=".01" max="60" inputmode="decimal" step="any"></label><label>Height basis<select id="zs3dBasis"><option value="assumed">Assumed</option><option value="measured">Measured</option></select></label></div>
-   <div class="zs3dGrid" id="zs3dCamera" hidden><label>Downward tilt (°) · optional<input id="zs3dTilt" type="number" min="-89" max="89" step="any"></label><label>Vertical view angle (°) · optional<input id="zs3dVFov" type="number" min="1" max="170" inputmode="decimal" step="any"></label></div>
+   <div class="zs3dGrid" id="zs3dCamera" hidden><label>Downward tilt (°) · optional<input id="zs3dTilt" type="number" min="-89" max="89" step="any"></label><label>Vertical view angle (°) · optional<input id="zs3dVFov" type="number" min="1" max="170" inputmode="decimal" step="any"></label><label>Recording width (pixels)<input id="zs3dFaceRecording" type="number" inputmode="numeric" min="1" max="32768" step="1"></label></div>
    <label id="zs3dTargetHeightRow" hidden>Target height above floor (m)<input id="zs3dTargetHeight" type="number" value="0" min="0" max="60" inputmode="decimal" step="any"></label>
    
    <section id="zs3dFireModelBox" hidden aria-label="Fire detector preset">
@@ -11933,7 +11932,7 @@ function personCheck(o){
  const l=sample(-1,0),r=sample(1,0);
  let status=wall?'blocked':!framed?'outside':!facing?'away':notes.length?'range':'inside';
  notes.push(framed?(facing?'Face in frame.':high?'In frame, but the camera angle is steep.':'In frame, but the person’s face is turned away.'):'Face not fully in frame.');
- const entered=el('FaceRecording').valueAsNumber,width=el('FaceRecording').value?entered:o.recordingWidth;
+ const width=cameraRecordingWidth(o);
  const goal=el('FaceGoal').valueAsNumber;
  if(valid(width,1,32768)&&valid(goal,1,1000)){
   if(!wall&&framed&&turn<90&&l&&r){
@@ -11958,31 +11957,43 @@ function faceFrustum(o,at,z,heading){
  const contained=p=>p&&Math.abs(p.x)<=1&&Math.abs(p.y)<=1;
  return {sample,contained,tx};
 }
+function cameraRecordingWidth(o){
+ const stored=recordingWidths.get(o.id)??o.survey3d?.recordingWidth??'';
+ const width=Number(stored===''?o.recordingWidth:stored);
+ return valid(width,1,32768)?width:null;
+}
 function cctvHordeFace(o,width,goal,at,heading,z,walls){
  const d=Math.hypot(at.x-o.x,at.y-o.y);
  if(d<.035||d>o.reach)return null;
  const yaw=bearing(o,at);
  if(o.customCorners&&d>outlineDistance(o,yaw*rad)+1e-6)return null;
  const {sample,contained}=faceFrustum(o,at,z,heading);
- if(!contained(sample(0,0))||rayWallDistance(o,yaw*rad,d,walls)<d-1e-5)return null;
+ const head=contained(sample(0,0)),body=contained(sample(0,-.38));
+ if((!head&&!body)||rayWallDistance(o,yaw*rad,d,walls)<d-1e-5)return null;
+ if(!width)return {clear:false,reason:'width'};
+ if(!head||![sample(-1,-.1),sample(-1,.1),sample(1,-.1),sample(1,.1)].every(contained))return {clear:false,reason:'framing'};
  const turn=Math.abs(angularDelta(heading,bearing(at,o))),steep=Math.abs(Math.atan2(heightOf(o)-z,d)/rad)>40;
- if(steep||turn>45||![sample(-1,-.1),sample(-1,.1),sample(1,-.1),sample(1,.1)].every(contained))return {clear:false};
- const l=sample(-1,0),r=sample(1,0),px=Math.round(width*Math.abs(r.x-l.x)/2);
- return {clear:px>=goal,px};
+ if(steep||turn>45)return {clear:false,reason:steep?'steep':'away'};
+ const l=sample(-1,0),r=sample(1,0),px=width*Math.abs(r.x-l.x)/2;
+ return {clear:px>=goal,px:Math.round(px),reason:px>=goal?null:'detail'};
 }
 function buildHordeCameraSurvey(){
  if(model.discipline!=='cctv')return null;
  const entries=model.devices.filter(o=>o.type==='camera'),cameras=[],unscored=[];
  const goal=valid(el('FaceGoal').valueAsNumber,1,1000)?el('FaceGoal').valueAsNumber:40,z=faceHeight();
  for(const o of entries){
-  const width=Number(recordingWidths.get(o.id)||o.recordingWidth);
-  const why=!o.coverageOn||!(o.reach>0)?'Coverage not enabled':!hasVerticalOptics(o)||!valid(o.angle,1,179)?'Set tilt and view angles':!valid(width,1,32768)?'Set recording width':'';
+  const width=cameraRecordingWidth(o);
+  const why=!o.coverageOn||!(o.reach>0)?'Coverage not enabled':!hasVerticalOptics(o)||!valid(o.angle,1,179)?'Set tilt and view angles':'';
   if(why){unscored.push({name:o.name,why});continue;}
-  cameras.push({device:o,width,passing:new Set(),clear:new Set(),streak:new Map()});
+  cameras.push({device:o,width,passing:new Set(),clear:new Set(),held:new Set(),streak:new Map(),reasons:new Map()});
  }
  return {goal,z,cameras,unscored,cells:new Map()};
 }
-const hordeFaceSpacing=.18;
+// Model brief usable views separately, rather than dropping them because two
+// widely spaced samples were required. A held view still needs continuity.
+const hordeFaceSpacing=.06,hordeFaceHeldDistance=.12;
+const hordeFaceReasons={detail:'below detail goal',away:'face turned away',steep:'steep view',framing:'face cut off'};
+const hordeFaceReasonOrder=['framing','steep','away','detail'];
 function observeHordeFaces(a,from,to,start,step,getWalls){
  const test=horde.cameraSurvey;if(!test?.cameras.length)return;
  const n=a.number;
@@ -11993,43 +12004,61 @@ function observeHordeFaces(a,from,to,start,step,getWalls){
   let candidates=test.cells.get(key);
   if(!candidates){candidates=test.cameras.filter(({device:o})=>Math.hypot(o.x-restrict(o.x,gx*5,(gx+1)*5),o.y-restrict(o.y,gy*5,(gy+1)*5))<=o.reach);test.cells.set(key,candidates);}
   for(const row of candidates){
-   if(row.clear.has(n))continue;
+   if(row.held.has(n)||(!row.width&&row.passing.has(n)))continue;
    const hit=cctvHordeFace(row.device,row.width,test.goal,at,a.heading/rad,test.z,getWalls());
    if(!hit)continue;
    row.passing.add(n);
-   if(hit.clear){const last=row.streak.get(n);if(last!==undefined&&sample-last<=hordeFaceSpacing+.001)row.clear.add(n);row.streak.set(n,sample);}
+   if(hit.clear){
+    row.clear.add(n);row.reasons.delete(n);
+    const prev=row.streak.get(n),first=prev&&sample-prev.last<=hordeFaceSpacing+.001?prev.first:sample;
+    if(sample-first>=hordeFaceHeldDistance-.001){row.held.add(n);row.streak.delete(n);}
+    else row.streak.set(n,{first,last:sample});
+   }else if(!row.clear.has(n)&&hordeFaceReasonOrder.indexOf(hit.reason)>hordeFaceReasonOrder.indexOf(row.reasons.get(n))){
+    row.reasons.set(n,hit.reason);
+   }
   }
  }
 }
 function cctvHordeTotals(test,actors=null){
- const passing=new Set(),clear=new Set(),subset=actors?new Set(actors.map(o=>o.number)):null;
+ const passing=new Set(),scoredPassing=new Set(),clear=new Set(),held=new Set(),subset=actors?new Set(actors.map(o=>o.number)):null;
  for(const row of test.cameras){
-  for(const n of row.passing)if(!subset||subset.has(n))passing.add(n);
+  for(const n of row.passing)if(!subset||subset.has(n)){passing.add(n);if(row.width)scoredPassing.add(n);}
   for(const n of row.clear)if(!subset||subset.has(n))clear.add(n);
+  for(const n of row.held)if(!subset||subset.has(n))held.add(n);
  }
- return {passing:passing.size,clear:clear.size};
+ return {passing:passing.size,scoredPassing:scoredPassing.size,clear:clear.size,held:held.size};
 }
 function paintCameraHordeReport(){
  const test=horde.cameraSurvey,box=el('HordeCameraReport');
  box.hidden=!test;if(!test)return;
  if(box.dataset.run===String(horde.seq))return;
  box.dataset.run=String(horde.seq);
- const {clear,passing}=cctvHordeTotals(test);
- const share=passing?' ('+Math.round(100*clear/passing)+'%)':'';
- const wave=(cctvRing()||cctvOutsideMode())?(cctvRing()?'Surround building':'Outside horde')+' · '+horde.actors.length+' started outside. ':'';
- el('HordeFaceTotal').textContent=wave+(test.cameras.length?
-  clear+' of '+horde.actors.length+' zombies met the face-detail goal on at least one camera. '+(passing?clear+' of '+passing+' that passed in view'+share+'.':'No zombie passed in a scored view.'):'No camera was ready to score.');
+ const {clear,passing,scoredPassing,held}=cctvHordeTotals(test),size=horde.actors.length,canScore=test.cameras.some(c=>c.width);
+ const share=scoredPassing?' ('+Math.round(100*clear/scoredPassing)+'%)':'';
+ const wave=(cctvRing()||cctvOutsideMode())?(cctvRing()?'Surround building':'Outside horde')+' · '+size+' started outside. ':'';
+ el('HordeFaceTotal').textContent=wave+(canScore?
+  clear+' of '+size+' zombies met the face-detail goal on at least one camera. '+(scoredPassing?clear+' of '+scoredPassing+' that passed in a scored view'+share+'.':'No zombie passed in a scored view.'):'No camera was ready to score faces.');
+ el('HordeFaceBreakdown').textContent=test.cameras.length?
+  passing+' in checked view · '+(size-passing)+' not seen in checked views'+(scoredPassing?' · '+(scoredPassing-clear)+' seen but below the clear-face goal':'')+
+  (passing>scoredPassing?' · '+(passing-scoredPassing)+' seen only by cameras missing recording width':'')+
+  (clear?' · '+(clear-held)+' brief clear · '+held+' held clear':'')+'.':
+  'Check that coverage, tilt and view angles are set before rerunning.';
  const rows=[...test.cameras.map(row=>{
   const p=row.passing.size,c=row.clear.size;
-  return {id:row.device.id,name:row.device.name,detail:p?c+' of '+p+' in view · '+Math.round(100*c/p)+'% met the goal':'No zombie passed in view',clear:c,passed:p};
+  if(!row.width)return {id:row.device.id,name:row.device.name,detail:'Not scored · Set recording width. '+p+' in view.',passed:p};
+  const counts={};
+  for(const reason of row.reasons.values())counts[reason]=(counts[reason]||0)+1;
+  const causes=hordeFaceReasonOrder.filter(k=>counts[k]).map(k=>counts[k]+' '+hordeFaceReasons[k]).join(', ');
+  return {id:row.device.id,name:row.device.name,detail:p?c+' of '+p+' in view · '+Math.round(100*c/p)+'% met the goal'+
+   (c>row.held.size?' · '+(c-row.held.size)+' brief':'')+(causes?' · '+causes:''):'No zombie passed in view',clear:c,passed:p};
  }),...test.unscored.map(row=>({name:row.name,detail:'Not scored · '+row.why}))];
  if(!rows.length)rows.push({name:'No cameras',detail:'Place a camera and enable its coverage before running the routes.'});
  el('HordeFaceRows').replaceChildren(...rows.map(r=>{
   const li=document.createElement('li'),label=document.createElement('strong');label.textContent=r.name;li.append(label,document.createTextNode(' · '+r.detail));
-  if(r.id){li.dataset.faceCamera=r.id;li.dataset.faceClear=String(r.clear);li.dataset.facePassed=String(r.passed);}
+  if(r.id){li.dataset.faceCamera=r.id;li.dataset.facePassed=String(r.passed);if(r.clear!==undefined)li.dataset.faceClear=String(r.clear);}
   return li;
  }));
- el('HordeFaceBasis').textContent='Route estimate at '+test.goal+' px across the face, using framing, walking direction and drawn walls. Percentages are shares of these test passes, not real-world capture odds. Lighting and motion blur aren’t modelled.';
+ el('HordeFaceBasis').textContent='Clear means at least one sample met the '+test.goal+' px face-detail goal. Held means the estimated clear view continued for at least 12 cm of the same walk. These are simulation results, not recording odds; lighting and motion blur aren’t modelled.';
 }
 
 function resetWalk(clear=false){
@@ -12559,7 +12588,7 @@ el('HordeRun').onclick=()=>{
  horde.actors=Array.from({length:model.discipline==='security'?horde.count:HORDE_SIZE},(_,i)=>{
   const route=i%paths.length,c=Math.floor(i/paths.length),points=sample?offsetPath(paths[route],shifts[c]):paths[route];
   const entryDistance=horde.stair||(model.entryDemo&&points[0].x<9&&points[0].y<6)?0:null;
-  return {number:i+1,route,entry:sample?hordeDemoLabels[route]:horde.stair?.label||null,points,at:points[0],index:0,heading:0,state:'queued',delay:ring?(i%9)*95:c*370+i*75,speed:1.7+(i%4)*.25,hits:new Set(),distance:0,entryDistance,entryApproaches:new Map(),faceNext:hordeFaceSpacing,firstHitDistance:null,firstHitPoint:null};
+  return {number:i+1,route,entry:sample?hordeDemoLabels[route]:horde.stair?.label||null,points,at:points[0],index:0,heading:0,state:'queued',delay:ring?(i%9)*95:c*370+i*75,speed:1.7+(i%4)*.25,hits:new Set(),distance:0,entryDistance,entryApproaches:new Map(),faceNext:0,firstHitDistance:null,firstHitPoint:null};
  });
  horde.mode='running';refresh();horde.frame=requestAnimationFrame(hordeTick);
 };
@@ -12725,7 +12754,7 @@ function updatePersonUi(){
  el('FaceToward').hidden=!camera;
  el('AimPerson').hidden=walkLocked()||walk.editing||!o||(!camera&&o.type!=='detector')||o.radial||(!model.demo&&isRefLocked({type:'symbols',id:o.id}));
  el('AimPerson').textContent=camera?'Aim camera at face':'Aim detector at person';
- if(camera)el('FaceRecording').placeholder=o.recordingWidth?o.recordingWidth+' px · preset':'Enter recording width';
+ if(camera){el('FaceRecording').disabled=walkLocked();el('FaceRecording').placeholder=o.recordingWidth?o.recordingWidth+' px · preset':'Enter recording width';}
  scene.toggleAttribute('data-person-active',!!person);
  if(visible&&(person||personPlacing))scene.setAttribute('tabindex','0');
  else scene.removeAttribute('tabindex');
@@ -13098,7 +13127,7 @@ function refresh(){
 }
 function select(id){
  selected=id;syncCameraPicker(); const o=model.devices.find(o=>o.id===id), camera=o?.type==='camera', m=o?.survey3d||{};
- el('FaceRecording').value=recordingWidths.get(id)||'';
+ el('FaceRecording').value=recordingWidths.get(id)??m.recordingWidth??'';
  el('Device').value=id||'';el('Controls').hidden=!!model.parts||!o;el('Camera').hidden=!camera;el('TargetHeightRow').hidden=!camera;el('Door').hidden=!camera||!model.doors.length;el('Save').hidden=model.demo||!!model.parts||!o;
  el('Height').value=m.height??'';el('Height').placeholder=fmt(nominalHeight(o||{}))+' estimated';el('Basis').value=m.basis==='measured'?'measured':'assumed';el('Tilt').value=m.tilt??'';el('Tilt').placeholder=o?.type==='camera'?'20° preview':'';el('VFov').value=m.vfov??'';el('VFov').placeholder=camera?(o.presetVertical?fmt(o.presetVertical)+'° from camera preset':'Illustrative until set'):'';
  firePresetPicker(o);
@@ -13220,13 +13249,18 @@ el('Door').onclick=()=>{const o=model.devices.find(o=>o.id===selected);if(!o)ret
  refresh();
 };
 el('Save').onclick=async()=>{
- const fields=['Height','Tilt','VFov',...(isFire()&&!el('FireModelBox').hidden&&!el('FireRangeRow').hidden?['FireRadius']:[])];if(fields.some(id=>el(id).value&&!el(id).checkValidity())){el('SaveResult').textContent='Check the highlighted height or angle.';for(const id of fields)if(el(id).value&&!el(id).checkValidity()){el(id).reportValidity();break;}return;}
+ const fields=['Height','Tilt','VFov',...(!el('Camera').hidden?['FaceRecording']:[]),...(isFire()&&!el('FireModelBox').hidden&&!el('FireRangeRow').hidden?['FireRadius']:[])];if(fields.some(id=>el(id).value&&!el(id).checkValidity())){el('SaveResult').textContent='Check the highlighted device setting.';for(const id of fields)if(el(id).value&&!el(id).checkValidity()){el(id).reportValidity();break;}return;}
  if(model.demo||model.project!==currentProject||model.floor!==state.activeFloor)return;
  const dest=state.symbols?.find(o=>o.id===selected), src=model.devices.find(o=>o.id===selected);
  if(!src||!dest)return;
  if(isFire()&&isRefLocked({type:'symbols',id:src.id})){el('SaveResult').textContent='Unlock this device to save its preset or mounting height.';return;}
  if(src.newAim&&isRefLocked({type:'symbols',id:src.id})){el('SaveResult').textContent='Unlock devices to save the new direction.';return;}
- push();dest.survey3d={...src.survey3d};
+ push();
+ if(src.type==='camera'){
+  const width=el('FaceRecording').valueAsNumber;
+  if(valid(width,1,32768))src.survey3d.recordingWidth=width;else delete src.survey3d.recordingWidth;
+ }
+ dest.survey3d={...src.survey3d};
  if(src.newAim){dest.rotation=src.rotation;src.newAim=false;}
  changed();
  el('SaveResult').textContent=await saveNow()?'Saved to this device on the plan.':'Could not save. Export a backup before leaving.';
