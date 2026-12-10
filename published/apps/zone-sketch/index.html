@@ -2007,6 +2007,10 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dFloatContents{padding:.75rem;min-height:0;overflow:auto;overscroll-behavior:contain}
 #zs3dFloatContents > details{margin:0;padding:0;border:0;background:transparent}
 #zs3dFloatContents > details > summary{display:none}
+#zs3dMxDrillFrame{display:block;width:100%;height:min(285px,42dvh);border:0;border-radius:9px;background:#0f2230}
+#zs3dMxDrillFrame[hidden],#zs3dFindrDrill[hidden],#zs3dMxDrillNote[hidden],#zs3dFindrExternal[hidden]{display:none}
+#zs3dPracticePanel[data-mx-face] .zs3dPanelHead,#zs3dPracticePanel[data-mx-face] .zs3dPanelConsole{display:none}
+#zs3dPracticePanel .zs3dMxNote{margin:6px 0;font-size:.81rem}
 #zs3dArmGuide{margin:.65rem 0;padding:.65rem;border:1px solid #aebdca;border-radius:10px;background:#edf3f7}
 #zs3dArmGuide[data-state="set"]{background:#e8f4ec;border-color:#94b6a1}
 #zs3dArmGuide .zs3dBar{margin:0}
@@ -2451,6 +2455,8 @@ body.cctvWorkspace .busy{z-index:120}
     <label class="zs3dModelSelect">Panel emulator
      <select id="zs3dPracticePanelModel"><option value="generic">Generic fire panel</option></select>
     </label>
+    <iframe id="zs3dMxDrillFrame" title="Advanced MxPro 5 face · practice drill display" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" hidden></iframe>
+    <p id="zs3dMxDrillNote" class="zs3dMeta zs3dMxNote" hidden>FINDR panel face · Zone Sketch drill playback, not panel firmware.</p>
     <div class="zs3dPanelCase">
      <div class="zs3dPanelFascia">
       <header class="zs3dPanelHead"><strong>Fire Alarm Control Panel</strong><small>Zone Sketch · Training</small></header>
@@ -2473,7 +2479,7 @@ body.cctvWorkspace .busy{z-index:120}
     <section id="zs3dFindrStation" class="zs3dFindrStation" aria-label="FINDR emulator and menu map" hidden>
      <strong id="zs3dFindrTitle"></strong>
      <p class="zs3dMeta">The panel above follows your drill. FINDR below uses its own fictional practice site, so try its menus without changing this drawing.</p>
-     <div class="zs3dBar"><button id="zs3dFindrTrainer" type="button" aria-pressed="true" aria-controls="zs3dFindrTrainerFrame">Emulator</button><button id="zs3dFindrMenuMap" type="button" aria-pressed="false" aria-controls="zs3dFindrMapFrame">Menu map</button></div>
+     <div class="zs3dBar"><button id="zs3dFindrDrill" type="button" aria-pressed="false" aria-controls="zs3dMxDrillFrame" hidden>Drill display</button><button id="zs3dFindrTrainer" type="button" aria-pressed="true" aria-controls="zs3dFindrTrainerFrame">Emulator</button><button id="zs3dFindrMenuMap" type="button" aria-pressed="false" aria-controls="zs3dFindrMapFrame">Menu map</button></div>
      <iframe id="zs3dFindrTrainerFrame" class="zs3dFindrFrame" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups" title="FINDR training emulator" hidden></iframe>
      <iframe id="zs3dFindrMapFrame" class="zs3dFindrFrame" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups" title="FINDR confirmed menu map" hidden></iframe>
      <a id="zs3dFindrExternal" class="zs3dFindrExternal" target="_blank" rel="noopener noreferrer">Open separately in FINDR ↗</a>
@@ -10628,6 +10634,13 @@ function firePracticePanelFrame(){
  const findrEmulatorRoot='https://william2535.github.io/apps/findr/app/';
  const findrViews={fire:{prefix:'Findr',picker:'PracticePanelModel',host:'PracticePanel',catalogue:findrFireEmulators},intruder:{prefix:'IntruderFindr',picker:'IntruderFindrModel',host:'IntruderFindrBody',catalogue:findrIntruderEmulators}};
  for(const view of Object.values(findrViews)){view.tab='trainer';view.mounted='';}
+ let mxDrillReady=false,mxDrillFailed=false,mxDrillSnapshot=null,mxDrillLast='';
+ function syncMxDrill(){
+  const data=mxDrillSnapshot,frame=el('MxDrillFrame');
+  if(!data||!mxDrillReady||frame.hidden||!frame.contentDocument)return;
+  const key=JSON.stringify(data);if(key===mxDrillLast)return;mxDrillLast=key;
+  frame.contentDocument.dispatchEvent(new CustomEvent('zone-mx-drill-status',{detail:data}));
+ }
  function paintFindrTrainer(which='fire'){
   const view=findrViews[which], item=s=>el(view.prefix+s), selected=el(view.picker).value, info=view.catalogue.get(selected);
   const station=item('Station');let trainer=item('TrainerFrame'),map=item('MapFrame');
@@ -10635,10 +10648,22 @@ function firePracticePanelFrame(){
   if(view.mounted!==selected){
    const fresh=node=>{if(!node.hasAttribute('src'))return node;const replacement=node.cloneNode(false);replacement.removeAttribute('src');node.replaceWith(replacement);return replacement;};
    trainer=fresh(trainer);map=fresh(map);
-   view.mounted=selected;view.tab='trainer';
+   view.mounted=selected;view.tab=which==='fire'&&selected==='mxpro5'?'drill':'trainer';
   }
   trainer.hidden=!info||view.tab!=='trainer';
   map.hidden=!info||view.tab!=='map';
+  if(which==='fire'){
+   const supported=selected==='mxpro5',drill=supported&&view.tab==='drill',frame=el('MxDrillFrame');
+   el('FindrDrill').hidden=!supported;el('FindrDrill').setAttribute('aria-pressed',String(drill));
+   frame.hidden=!drill||!mxDrillReady;el('MxDrillNote').hidden=frame.hidden;
+   el('PracticePanel').toggleAttribute('data-mx-face',!frame.hidden);
+   el('FindrExternal').hidden=drill;
+   if(drill&&el(view.host).open&&!mxDrillFailed&&!frame.hasAttribute('src'))frame.src='./advanced-drill.html';
+   if(drill){
+    item('Title').textContent=info.name+' · FINDR';
+    item('Trainer').setAttribute('aria-pressed','false');item('MenuMap').setAttribute('aria-pressed','false');syncMxDrill();return;
+   }
+  }
   if(!info||!el(view.host).open)return;
   const isMap=view.tab==='map',node=isMap?map:trainer;
   const url=findrEmulatorRoot+(isMap?'#menus/'+encodeURIComponent(info.map):info.route);
@@ -10650,7 +10675,13 @@ function firePracticePanelFrame(){
  }
  function wireFindrTrainer(which){
   const view=findrViews[which],picker=el(view.picker);
-  if(which==='fire')paintPanelType('all');
+  if(which==='fire'){
+   const frame=el('MxDrillFrame');
+   frame.addEventListener('zone-mx-face-ready',()=>{mxDrillReady=true;mxDrillLast='';paintFindrTrainer();paintPracticePanel();});
+   frame.addEventListener('zone-mx-face-unavailable',()=>{mxDrillFailed=true;mxDrillReady=false;paintFindrTrainer();});
+   el('FindrDrill').onclick=()=>{view.tab='drill';paintFindrTrainer();paintPracticePanel();};
+   paintPanelType('all');
+  }
   else picker.append(...Array.from(view.catalogue,([id,info])=>new Option(info.name,id)));
   picker.onchange=()=>{if(which==='fire')fireSaveSiteSettings('PracticePanelModel');else{paintApocalypseArm();paintHorde();}paintFindrTrainer(which);};
   el(view.prefix+'Trainer').onclick=()=>{view.tab='trainer';paintFindrTrainer(which);};
@@ -10825,6 +10856,10 @@ function firePracticePanelFrame(){
   const events=r?.opening?[]:frame?.events||[];
   const alarm=events.find(e=>e.kind==='practice-alarm');
   const first=alarm&&state.labels.get(alarm.causeSequence),ack=state?.ackAt!=null;
+  const latest=events.reduce((last,e)=>state.labels.get(e.sequence)||last,null);
+  mxDrillSnapshot={active,ack,input:latest?[latest.label,latest.floor].filter(Boolean).join(' · '):'',
+   assignment:latest?.assignment||'',clock:r?'Drill: '+fireT(fire.clock):''};
+  syncMxDrill();
   const input=first?first.kind+' · '+first.label+(first.floor?' · '+first.floor:''):active?'Fire alarm · no initiating device shown':r?'Watching this drill for a detector or call point response.':'Start a fire drill to see simulated inputs here.';
   set('PracticePanelState',active?(ack?'Fire · acknowledged':'Fire alarm'):'Normal');
   set('PracticePanelInput',input);

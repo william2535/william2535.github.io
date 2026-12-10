@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MxPro 5 fire drill display</title>
+<link rel="stylesheet" href="/apps/findr/app/test-builds/test-builds.css">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#0f2230}
+body{display:grid;place-items:center}
+#face{position:absolute;left:50%;top:50%;width:510px;transform:translate(-50%,-50%) scale(var(--scale,1))}
+#face .mx-enclosure{margin:0}
+#face .mx-lcd{min-height:110px;font:14px/1.26 ui-monospace,monospace}
+#face .mx-lcd p{min-height:1em;overflow-wrap:anywhere}
+#face .mx-lcd strong{display:block}
+#face .mx-status{min-height:69px}
+#face button{pointer-events:none}
+#face .mx-leds li{list-style:none;padding:2px;color:#fff}
+#face .mx-leds i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:50%;background:#56272b}
+#face .mx-leds .power{background:#45c783;box-shadow:0 0 6px #68e093}
+#face[data-fire="yes"] .mx-leds .fire{background:#ff565a;box-shadow:0 0 7px #ff5f68}
+#face[data-fire="yes"] .mx-lcd{background:#f4efe4}
+</style></head>
+<body><main id="face" aria-label="Advanced MxPro 5 face with Zone Sketch practice fire readout"></main>
+<script type="module">
+const face=document.getElementById('face');
+const signal=type=>window.frameElement?.dispatchEvent(new CustomEvent(type));
+const fit=()=>{const h=face.offsetHeight;if(h)face.style.setProperty('--scale',Math.min(1,(innerWidth-16)/510,(innerHeight-16)/h));};
+let ready=false;
+document.addEventListener('zone-mx-drill-status',e=>{
+ if(!ready||!e.detail)return;
+ const d=e.detail,active=d.active===true;
+ face.dataset.fire=active?'yes':'no';
+ const lcd=face.querySelector('.mx-lcd');
+ const lines=[active?(d.ack?'FIRE · ACKNOWLEDGED':'FIRE ALARM'):'NORMAL',
+  active?(String(d.input||'').slice(0,82)||'Fire alarm'):(d.clock?'Watching drill inputs':'FIRE DRILL PRACTICE'),
+  active&&d.assignment?String(d.assignment).slice(0,80):'',d.clock?String(d.clock).slice(0,26):''].filter(Boolean);
+ lcd.replaceChildren(...lines.map((s,i)=>{const n=document.createElement(i===0?'strong':'p');n.textContent=s;return n;}));fit();
+});
+window.addEventListener('resize',fit);
+try{
+ const {mxproFascia}=await import('/apps/findr/app/test-builds/panel-faces.mjs');
+ face.innerHTML=mxproFascia();
+ face.querySelector('.mx-enclosure').setAttribute('aria-label','MxPro 5 face · Zone Sketch simulated detector readout');
+ for(const b of face.querySelectorAll('button')){b.tabIndex=-1;b.setAttribute('aria-disabled','true');}
+ face.querySelector('.mx-leds').innerHTML='<li><i class="power"></i>Power</li><li><i class="fire"></i>Fire</li>';
+ ready=true;fit();signal('zone-mx-face-ready');
+}catch{signal('zone-mx-face-unavailable');}
+</script></body></html>
