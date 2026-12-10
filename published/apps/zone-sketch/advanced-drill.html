@@ -11,7 +11,10 @@ body{display:grid;place-items:center}
 #face .mx-lcd p{min-height:1em;overflow-wrap:anywhere}
 #face .mx-lcd strong{display:block}
 #face .mx-status{min-height:69px}
-#face button{pointer-events:none}
+#face button:not(.drill-mute){pointer-events:none}
+#face .drill-mute{font:inherit;border:0;border-radius:4px;padding:2px 6px;background:transparent;color:inherit;min-height:32px}
+#face .drill-mute:not(:disabled){background:#fbbf24;color:#18212b;cursor:pointer}
+#face .drill-mute:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #face .mx-leds li{list-style:none;padding:2px;color:#fff}
 #face .mx-leds i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:50%;background:#56272b}
 #face .mx-leds .power{background:#45c783;box-shadow:0 0 6px #68e093}
@@ -28,6 +31,7 @@ document.addEventListener('zone-mx-drill-status',e=>{
  if(!ready||!e.detail)return;
  const d=e.detail,active=d.active===true;
  face.dataset.fire=active?'yes':'no';
+ face.querySelector('.drill-mute').disabled=!active||d.ack;
  const lcd=face.querySelector('.mx-lcd');
  const lines=[active?(d.ack?'FIRE · ACKNOWLEDGED':'FIRE ALARM'):'NORMAL',
   active?(String(d.input||'').slice(0,82)||'Fire alarm'):(d.clock?'Watching drill inputs':'FIRE DRILL PRACTICE'),
@@ -41,6 +45,11 @@ try{
  face.querySelector('.mx-enclosure').setAttribute('aria-label','MxPro 5 face · Zone Sketch simulated detector readout');
  for(const b of face.querySelectorAll('button')){b.tabIndex=-1;b.setAttribute('aria-disabled','true');}
  face.querySelector('.mx-leds').innerHTML='<li><i class="power"></i>Power</li><li><i class="fire"></i>Fire</li>';
+ const labels=face.querySelector('.mx-printed'),printedMute=labels.children[1];
+ labels.removeAttribute('aria-label');
+ const mute=document.createElement('button');mute.type='button';mute.textContent='MUTE';mute.className='drill-mute';mute.disabled=true;
+ mute.setAttribute('aria-label','Acknowledge practice alarm');mute.onclick=()=>signal('zone-mx-drill-ack');
+ printedMute.replaceWith(mute);
  ready=true;fit();signal('zone-mx-face-ready');
 }catch{signal('zone-mx-face-unavailable');}
 </script></body></html>

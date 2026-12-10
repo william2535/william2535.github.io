@@ -1997,6 +1997,12 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dPanelFloat[data-keypad-only][data-minimised]{width:132px}
 #zs3dPanelFloat[data-keypad-only] #zs3dFloatTitle,#zs3dPanelFloat[data-keypad-only] #zs3dIntruderFindrBody{display:none}
 #zs3dPanelFloat[data-keypad-only] #zs3dFloatContents{padding:0;overflow:hidden;background:#0a151d}
+#zs3dPanelFloat[data-fire-face] #zs3dFloatTitle,#zs3dPanelFloat[data-fire-face] #zs3dPracticePanel > :not(#zs3dMxDrillFrame){display:none}
+#zs3dPanelFloat[data-fire-face] #zs3dFloatContents{padding:0;overflow:hidden;background:#0f2230}
+#zs3dPanelFloat[data-fire-face]:not([data-minimised]){width:min(34rem,calc(100vw - 24px))}
+#zs3dPanelFloat[data-fire-face][data-minimised]{width:132px}
+#zs3dPanelFloat[data-fire-face] #zs3dMxDrillFrame{height:min(380px,calc(67dvh - 51px),calc((100vw - 26px)*.69));border-radius:0}
+#zs3dPanelFloat[data-fire-face] #zs3dFloatAlert,#zs3dFirePanelSettings[hidden]{display:none}
 #zs3dOrisecArmFrame{display:block;width:100%;height:min(380px,calc(67dvh - 51px));border:0}
 #zs3dOrisecArmFrame[hidden]{display:none}
 #zs3dPanelFloat[hidden],#zs3dFloatContents[hidden],#zs3dPanelFloat details[hidden]{display:none}
@@ -2347,6 +2353,7 @@ body.cctvWorkspace .busy{z-index:120}
     </details>
    </details>
    <button id="zs3dFloatFireOpen" type="button" class="zs3dPanelLaunch" aria-controls="zs3dPanelFloat" aria-expanded="false">Practice fire panel</button>
+   <button id="zs3dFirePanelSettings" type="button" aria-controls="zs3dPanelFloat" hidden>Panel settings</button>
    <details id="zs3dFirePlan" class="zs3dFireTask"><summary>Check the plan</summary>
     <div class="zs3dBar"><button type="button" id="zs3dFireRoomCheck" aria-pressed="false">Check rooms</button></div>
     <p class="zs3dMeta" id="zs3dFireRoomInfo" role="status" hidden></p>
@@ -10634,7 +10641,7 @@ function firePracticePanelFrame(){
  const findrEmulatorRoot='https://william2535.github.io/apps/findr/app/';
  const findrViews={fire:{prefix:'Findr',picker:'PracticePanelModel',host:'PracticePanel',catalogue:findrFireEmulators},intruder:{prefix:'IntruderFindr',picker:'IntruderFindrModel',host:'IntruderFindrBody',catalogue:findrIntruderEmulators}};
  for(const view of Object.values(findrViews)){view.tab='trainer';view.mounted='';}
- let mxDrillReady=false,mxDrillFailed=false,mxDrillSnapshot=null,mxDrillLast='';
+ let mxDrillReady=false,mxDrillFailed=false,mxDrillSnapshot=null,mxDrillLast='',mxSettingsOpen=false;
  function syncMxDrill(){
   const data=mxDrillSnapshot,frame=el('MxDrillFrame');
   if(!data||!mxDrillReady||frame.hidden||!frame.contentDocument)return;
@@ -10653,13 +10660,16 @@ function firePracticePanelFrame(){
   trainer.hidden=!info||view.tab!=='trainer';
   map.hidden=!info||view.tab!=='map';
   if(which==='fire'){
-   const supported=selected==='mxpro5',drill=supported&&view.tab==='drill',frame=el('MxDrillFrame');
+   const supported=selected==='mxpro5',drill=supported&&view.tab==='drill'&&!mxDrillFailed,frame=el('MxDrillFrame');
+   const faceOnly=drill&&!mxSettingsOpen&&!mxDrillFailed&&el(view.host).open;
+   el('PanelFloat').toggleAttribute('data-fire-face',faceOnly);
+   el('FirePanelSettings').hidden=!supported;
    el('FindrDrill').hidden=!supported;el('FindrDrill').setAttribute('aria-pressed',String(drill));
    frame.hidden=!drill||!mxDrillReady;el('MxDrillNote').hidden=frame.hidden;
    el('PracticePanel').toggleAttribute('data-mx-face',!frame.hidden);
    el('FindrExternal').hidden=drill;
    if(drill&&el(view.host).open&&!mxDrillFailed&&!frame.hasAttribute('src'))frame.src='./advanced-drill.html';
-   if(drill){
+   if(faceOnly||drill&&!mxDrillFailed){
     item('Title').textContent=info.name+' · FINDR';
     item('Trainer').setAttribute('aria-pressed','false');item('MenuMap').setAttribute('aria-pressed','false');syncMxDrill();return;
    }
@@ -10678,12 +10688,13 @@ function firePracticePanelFrame(){
   if(which==='fire'){
    const frame=el('MxDrillFrame');
    frame.addEventListener('zone-mx-face-ready',()=>{mxDrillReady=true;mxDrillLast='';paintFindrTrainer();paintPracticePanel();});
-   frame.addEventListener('zone-mx-face-unavailable',()=>{mxDrillFailed=true;mxDrillReady=false;paintFindrTrainer();});
-   el('FindrDrill').onclick=()=>{view.tab='drill';paintFindrTrainer();paintPracticePanel();};
+   frame.addEventListener('zone-mx-face-unavailable',()=>{mxDrillFailed=true;mxDrillReady=false;view.tab='trainer';paintFindrTrainer();});
+   frame.addEventListener('zone-mx-drill-ack',()=>el('PracticePanelAck').click());
+   el('FindrDrill').onclick=()=>{view.tab='drill';mxSettingsOpen=false;paintFindrTrainer();paintPracticePanel();fitFloatingPanel();};
    paintPanelType('all');
   }
   else picker.append(...Array.from(view.catalogue,([id,info])=>new Option(info.name,id)));
-  picker.onchange=()=>{if(which==='fire')fireSaveSiteSettings('PracticePanelModel');else{paintApocalypseArm();paintHorde();}paintFindrTrainer(which);};
+  picker.onchange=()=>{if(which==='fire'){mxSettingsOpen=false;fireSaveSiteSettings('PracticePanelModel');}else{paintApocalypseArm();paintHorde();}paintFindrTrainer(which);fitFloatingPanel();};
   el(view.prefix+'Trainer').onclick=()=>{view.tab='trainer';paintFindrTrainer(which);};
   el(view.prefix+'MenuMap').onclick=()=>{view.tab='map';paintFindrTrainer(which);};
   el(view.host).addEventListener('toggle',()=>{if(which==='fire')paintPracticePanel();paintFindrTrainer(which);});
@@ -10770,7 +10781,7 @@ function firePracticePanelFrame(){
  function closeFloatingPanel(returnFocus=false){
   if(!panelFloatKind)return;
   const kind=panelFloatKind,fireMode=kind==='fire',launch=el(fireMode?'FloatFireOpen':'IntruderFindrPanel');
-  panelFloatKind=null;el('PanelFloat').hidden=true;floatDrag=null;el('FloatAlert').hidden=true;clearOrisecArm();
+  panelFloatKind=null;el('PanelFloat').removeAttribute('data-fire-face');el('PanelFloat').hidden=true;floatDrag=null;el('FloatAlert').hidden=true;clearOrisecArm();
   el(findrViews[kind].host).open=false;launch.setAttribute('aria-expanded','false');
   if(!fireMode&&hordeArmStage){hordeArmStage='';paintHorde();}
   if(returnFocus&&launch.getClientRects().length)launch.focus({preventScroll:true});
@@ -10788,7 +10799,14 @@ function firePracticePanelFrame(){
  }
  function bindFloatingPanel(){
   const grip=el('FloatGrip');
-  el('FloatFireOpen').onclick=()=>openFloatingPanel('fire');
+  el('FloatFireOpen').onclick=()=>{
+   mxSettingsOpen=false;
+   if(el('PracticePanelModel').value==='mxpro5'&&!mxDrillFailed)findrViews.fire.tab='drill';
+   openFloatingPanel('fire');paintFindrTrainer();fitFloatingPanel();
+  };
+  el('FirePanelSettings').onclick=()=>{
+   mxSettingsOpen=true;openFloatingPanel('fire');paintFindrTrainer();fitFloatingPanel();
+  };
   el('IntruderFindrPanel').onclick=()=>openFloatingPanel('intruder');
   let lastTouchAction=null;
   d.addEventListener('click',e=>{
