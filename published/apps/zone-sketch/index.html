@@ -2368,6 +2368,7 @@ body.cctvWorkspace .busy{z-index:120}
     <label>Zombie run <select id="zs3dHordeIntruderMode"><option value="routes">Drawn routes</option><option value="ring">Surround building</option></select></label>
     <label>Zombies <input type="number" id="zs3dHordeCount" min="1" max="100" step="1" value="12" inputmode="numeric"></label>
    </div>
+   <p id="zs3dOrisecTrainingNote" class="zs3dMeta" hidden>Orisec practice display · virtual zones only.</p>
    <div class="zs3dBar"><button type="button" id="zs3dHordeRun">Start the Apocalypse</button><button type="button" id="zs3dHordeSound" aria-pressed="false">Zombie sounds off</button><button type="button" id="zs3dHordeRoute" hidden>Keep route &amp; draw another</button><button type="button" id="zs3dHordeClear" hidden>Clear saved routes</button></div>
    <label id="zs3dHordeEntryRow" hidden><input type="checkbox" id="zs3dHordeEntry"><span>Simulate doors, windows and shutters giving way</span></label>
    <label id="zs3dStairStartRow" hidden>Stair start<select id="zs3dStairStart" aria-label="Stair starting point"></select></label>
@@ -10651,7 +10652,7 @@ function firePracticePanelFrame(){
   const view=findrViews[which],picker=el(view.picker);
   if(which==='fire')paintPanelType('all');
   else picker.append(...Array.from(view.catalogue,([id,info])=>new Option(info.name,id)));
-  picker.onchange=()=>{if(which==='fire')fireSaveSiteSettings('PracticePanelModel');else paintApocalypseArm();paintFindrTrainer(which);};
+  picker.onchange=()=>{if(which==='fire')fireSaveSiteSettings('PracticePanelModel');else{paintApocalypseArm();paintHorde();}paintFindrTrainer(which);};
   el(view.prefix+'Trainer').onclick=()=>{view.tab='trainer';paintFindrTrainer(which);};
   el(view.prefix+'MenuMap').onclick=()=>{view.tab='map';paintFindrTrainer(which);};
   el(view.host).addEventListener('toggle',()=>{if(which==='fire')paintPracticePanel();paintFindrTrainer(which);});
@@ -10675,13 +10676,17 @@ function firePracticePanelFrame(){
  let panelFloatKind=null,floatDrag=null,floatPosition=null,orisecArmSession='',orisecWaveSession='',orisecLastAlert='';
  function syncOrisecWave(){
   if(!orisecArmSession||orisecWaveSession!==orisecArmSession)return;
-  const level=horde.actors.some(actor=>actor.hits.size>=2)?'confirmed':horde.hits.size?'first':'none';
+  const confirmed=horde.actors.find(actor=>actor.hits.size>=2);
+  const level=confirmed?'confirmed':horde.hits.size?'first':'none';
   const phase=horde.mode==='running'?'running':horde.mode==='ended'?'ended':'stopped';
-  const status=level+':'+phase;
+  const hit=confirmed?[...confirmed.hits].at(-1):horde.hits.keys().next().value;
+  // A local practice device index is not an address read from a live alarm.
+  const index=hit===undefined?-1:model.devices.findIndex(device=>device.id===hit);
+  const zone=index>=0&&index<99?index+1:null,status=level+':'+phase+':'+zone;
   if(status===orisecLastAlert)return;
   const frame=el('OrisecArmFrame'),doc=frame.contentDocument;if(!doc)return;
   orisecLastAlert=status;
-  doc.dispatchEvent(new CustomEvent('zone-simulation-alert',{detail:{session:orisecWaveSession,level,phase}}));
+  doc.dispatchEvent(new CustomEvent('zone-simulation-alert',{detail:{session:orisecWaveSession,level,phase,zone}}));
  }
  function clearOrisecArm(){
   if(!orisecArmSession)return;
@@ -13276,6 +13281,7 @@ function paintHorde(){
  const blockedPlan=!model.demo&&(model.buildingHidden||model.wallLimit),outside=cctvOutsideMode(),ring=hordeSurround(),size=camera?HORDE_SIZE:horde.count;
  el('HordeIntruderControls').hidden=camera;
  el('IntruderFindrPanel').hidden=camera;
+ el('OrisecTrainingNote').hidden=camera||el('IntruderFindrModel').value!=='orisec-cp';
  el('HordeIntruderMode').disabled=busy||walk.mode==='running';el('HordeIntruderMode').value=horde.intruderMode;
  el('HordeCount').disabled=busy||walk.mode==='running';
  el('HordeExteriorControls').hidden=!camera;
