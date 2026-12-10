@@ -2075,6 +2075,27 @@ body.cctvWorkspace .busy{z-index:120}
 #detectorModelList svg{width:48px;height:53px;background:#edf2f8;border-radius:8px;display:block}
 #propIntruderMountHint{display:block;margin-top:3px}
 </style>
+<style>
+#surveyFireRatingDialog{width:min(390px,calc(100% - 24px));padding:18px;border:1px solid #829e94;border-radius:15px;background:#f7faf8;color:#173129;box-sizing:border-box}
+#surveyFireRatingDialog::backdrop{background:#122c24a8}
+#surveyFireRatingDialog h2{margin:0 0 12px}
+#surveyFireRatingDialog select{width:100%;margin:5px 0 12px;min-height:44px;padding:8px;border:1px solid #6c877e;border-radius:8px;background:#fff;color:#173129;font-size:16px}
+#surveyFireRatingDialog p{font-size:13px;line-height:1.4;margin:0 0 12px}
+#surveyFireRatingDialog a{color:#19593f;text-decoration:underline}
+#surveyFireRatingDialog .fireRatingActions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+#surveyFireRatingDialog button{min-height:44px}
+#surveyFireRatingSave{background:#126044;color:white;border-color:#126044}
+</style>
+<dialog id="surveyFireRatingDialog" aria-labelledby="surveyFireRatingTitle">
+ <form id="surveyFireRatingForm">
+  <h2 id="surveyFireRatingTitle">Fire door rating</h2>
+  <label for="surveyFireRatingValue">Recorded rating</label>
+  <select id="surveyFireRatingValue" aria-describedby="surveyFireRatingHelp" autofocus></select>
+  <p id="surveyFireRatingHelp">Use the door’s documented rating if known. Higher ratings slow the practice spread more; they don’t predict when a real door fails.</p>
+  <p><a href="https://www.gov.uk/government/publications/fire-safety-approved-document-b" target="_blank" rel="noopener noreferrer">About ratings: Approved Document B (England)</a></p>
+  <div class="fireRatingActions"><button type="button" id="surveyFireRatingCancel">Cancel</button><button type="submit" id="surveyFireRatingSave">Save</button></div>
+ </form>
+</dialog>
 <dialog id="detectorModelDialog" aria-labelledby="detectorModelTitle">
  <header><h2 id="detectorModelTitle">Choose a detector</h2><button type="button" id="detectorModelClose">Close</button></header>
  <p class="small" id="detectorModelHelp">Product illustrations. Check the exact model and lens before applying.</p>
@@ -2114,9 +2135,9 @@ body.cctvWorkspace .busy{z-index:120}
     <div class="zs3dBar"><button type="button" id="zs3dFireOrigin" aria-pressed="false">Place virtual fire</button><button type="button" id="zs3dFireRoute" aria-pressed="false">Draw evacuation route</button><button type="button" id="zs3dFireUndo">Undo point</button></div>
     <details class="zs3dFireAssume"><summary>Drill assumptions</summary>
      <div class="zs3dGrid"><label>Occupant speed (m/s)<input id="zs3dFireSpeed" type="number" value="1" min=".2" max="3" step=".1"></label><label>Delay after alarm (s)<input id="zs3dFireDelay" type="number" value="15" min="0" max="120" step="1"></label></div>
-     <div class="zs3dGrid"><label>Wall delay (practice s)<input id="zs3dFireWall" type="number" value="180" min="5" max="900" step="1"></label><label>Fire door delay (practice s)<input id="zs3dFireDoor" type="number" value="120" min="5" max="900" step="1"></label><label>Run length<select id="zs3dFireLength"><option value="120">2 simulated min</option><option value="300" selected>5 simulated min</option><option value="600">10 simulated min</option></select></label><label>Playback<select id="zs3dFirePlayback"><option value="10">10×</option><option value="30" selected>30×</option><option value="60">60×</option></select></label></div>
+     <div class="zs3dGrid"><label>Wall delay (practice s)<input id="zs3dFireWall" type="number" value="180" min="5" max="900" step="1"></label><label>FD30 base delay (practice s)<input id="zs3dFireDoor" type="number" value="120" min="5" max="900" step="1"></label><label>Run length<select id="zs3dFireLength"><option value="120">2 simulated min</option><option value="300" selected>5 simulated min</option><option value="600">10 simulated min</option></select></label><label>Playback<select id="zs3dFirePlayback"><option value="10">10×</option><option value="30" selected>30×</option><option value="60">60×</option></select></label></div>
     <p class="zs3dMeta">Speeds at 2 m/s or higher animate as running for the demo. They are user-set practice values, not real evacuation speeds.</p>
-    <p class="zs3dMeta">Ordinary drawn openings are open in this drill. Marked fire doors start closed. Each barrier adds an invented delay where the cue reaches it. The cue can find another opening first. These values are not FD ratings or real times to failure.</p>
+    <p class="zs3dMeta">All doors start open. At the first simulated detector response, all marked fire doors shut; ordinary doors stay open. An exit door can swing open as people pass. That brief animation doesn’t change the spread model. FD30 and unknown ratings use the base delay. FD60 uses twice that delay; other grades scale the same way. An S suffix doesn’t add time; this drill doesn’t model smoke leakage. The simulated spread can go around a door. These are practice values, not real times to failure.</p>
     <p class="zs3dMeta">The advancing colour is a coarse practice visual, not smoke or flame modelling. Detector timing is an example response, not a manufacturer value. The first simulated response starts the scenario alarm. No crowds, stairs, smoke movement or tenability are modelled.</p>
     </details>
     <div class="zs3dBar"><button type="button" id="zs3dFireRun">Start fire drill</button><button type="button" id="zs3dFireClear">Clear scenario</button></div>
@@ -3185,7 +3206,10 @@ document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{if(navMode)se
 $('zoneMenuBtn').onclick=()=>toggleMenu($('zoneMenu'),$('zoneMenuBtn'));$('locksMenuBtn').onclick=()=>{if($('locksMenu').classList.contains('open'))closeToolMenus();else placeMenuBelow($('locksMenu'),$('locksMenuBtn'))};$('layersMenuBtn').onclick=()=>{if($('layersMenu').classList.contains('open'))closeToolMenus();else placeMenuBelow($('layersMenu'),$('layersMenuBtn'))};$('countsMenuBtn').onclick=()=>{renderDeviceCounts();if($('countsMenu').classList.contains('open'))closeToolMenus();else placeMenuBelow($('countsMenu'),$('countsMenuBtn'))};$('layoutMenuBtn').onclick=()=>{syncRoomLabelSize();toggleMenu($('layoutMenu'),$('layoutMenuBtn'))};$('roomLabelScale').oninput=e=>{e.stopPropagation();setRoomLabelScale(e.target.value)};document.querySelectorAll('[data-room-scale]').forEach(b=>b.onclick=()=>setRoomLabelScale(b.dataset.roomScale));$('applyRoomLabelSize').onclick=applyRoomLabelSize;$('objectMenuBtn').onclick=()=>toggleMenu($('objectMenu'),$('objectMenuBtn'));$('symbolMenuBtn').onclick=()=>{if(cctvBuildingPlan())return;syncSymbolScale();toggleMenu($('symbolMenu'),$('symbolMenuBtn'))};$('symbolStampScale').oninput=e=>{e.stopPropagation();setSymbolStampScale(e.target.value)};$('detailMenuBtn').onclick=()=>toggleMenu($('detailMenu'),$('detailMenuBtn'));$('floorMenuBtn').onclick=()=>{if($('floorMenu').classList.contains('open'))closeToolMenus();else placeMenuBelow($('floorMenu'),$('floorMenuBtn'))};$('zoneCreate').onclick=()=>{closeToolMenus();openModal()};if($('sideZoneCreate'))$('sideZoneCreate').onclick=()=>{closeToolMenus();openModal()};document.querySelectorAll('[data-room-name]').forEach(b=>b.onclick=()=>{let name=b.dataset.roomName;if(name==='Custom')name=prompt('Room name:')?.trim();if(!name)return;roomStamp=name.slice(0,35);setTool('quickLabel')});document.querySelectorAll('[data-symbol]').forEach(b=>b.onclick=()=>{if(!allowedSymbolTypes(surveyMode?'survey':'plan').has(b.dataset.symbol))return;symbolStamp=b.dataset.symbol;setTool('symbol')});document.querySelectorAll('[data-detail-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.detailTool));document.querySelectorAll('[data-lock]').forEach(b=>b.onclick=()=>{const k=b.dataset.lock;state.locks[k]=!state.locks[k];if(state.locks[k]){selection=[];drawing=null;syncSelectionBar()}renderLockMenu();syncBackground();persist();draw()});document.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>{const k=b.dataset.layer;state.layers[k]=state.layers[k]===false;if(state.layers[k]===false){selection=[];drawing=null;syncSelectionBar()}renderLayersMenu();persist();draw()});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('[aria-haspopup]')&&!e.target.closest('.toolPopup')&&!e.target.closest('#zoneMenuBtn')&&!e.target.closest('#layoutMenuBtn')&&!e.target.closest('#objectMenuBtn')&&!e.target.closest('#symbolMenuBtn')&&!e.target.closest('#detailMenuBtn')&&!e.target.closest('#locksMenuBtn')&&!e.target.closest('#layersMenuBtn')&&!e.target.closest('#countsMenuBtn')&&!e.target.closest('#floorMenuBtn'))closeToolMenus()},true);
 function pointInPoly(p,pts){let inside=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j],hit=((a.y>p.y)!=(b.y>p.y))&&(p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y||1e-9)+a.x);if(hit)inside=!inside}return inside}
-let surveyFireMark=false;
+let surveyFireMark=false,fireRatingTarget=null;
+const fireDoorGrades=Object.freeze({FD20:20,FD20S:20,FD30:30,FD30S:30,FD60:60,FD60S:60,FD90:90,FD90S:90,FD120:120,FD120S:120});
+function fireDoorGrade(value){return typeof value==='string'&&Object.hasOwn(fireDoorGrades,value)?value:'';}
+function fireDoorPracticeDelay(rating,base){return base*(fireDoorGrades[fireDoorGrade(rating)]||30)/30;}
 function eligibleFireDoors(){return (state.doors||[]).filter(o=>o.a&&o.b&&recordState(o)!=='removed');}
 function fireSurveyEnabled(){return state.systemType==='fire'&&surveyMode&&!!img&&state.layers?.building!==false;}
 function syncFireDoorTools(){
@@ -3201,9 +3225,26 @@ function markFireDoorAt(e){
  const r=canvas.getBoundingClientRect(),p={x:e.clientX-r.left,y:e.clientY-r.top};
  const hits=eligibleFireDoors().map(o=>({o,d:segDistPx(p,screenPoint(o.a),screenPoint(o.b))})).sort((a,b)=>a.d-b.d);
  if(!hits.length||hits[0].d>23){setHint('Tap the doorway between its two jambs');return;}
- const o=hits[0].o;push();if(o.fireDoor===true)delete o.fireDoor;else o.fireDoor=true;
- changed();setHint(o.fireDoor?'Marked as fire door for the practice drill · tap again to undo':'Fire door mark removed · tap another doorway or Done');
+ const o=hits[0].o,dialog=$('surveyFireRatingDialog'),picker=$('surveyFireRatingValue');
+ fireRatingTarget=o;picker.value=o.fireDoor===true?(fireDoorGrade(o.fireDoorRating)||'unknown'):'ordinary';
+ dialog.showModal();
 }
+for(const [value,label] of [['ordinary','Not marked as a fire door'],['unknown','Fire door · rating unknown'],...Object.keys(fireDoorGrades).map(x=>[x,x])])
+ $('surveyFireRatingValue').add(new Option(label,value));
+$('surveyFireRatingCancel').onclick=()=>$('surveyFireRatingDialog').close();
+$('surveyFireRatingForm').onsubmit=e=>{
+ e.preventDefault();
+ const dialog=$('surveyFireRatingDialog'),o=fireRatingTarget,value=$('surveyFireRatingValue').value,grade=fireDoorGrade(value);
+ if(o&&fireSurveyEnabled()&&eligibleFireDoors().includes(o)&&(grade||value==='ordinary'||value==='unknown')){
+  const marked=value!=='ordinary';
+  if(marked!==(o.fireDoor===true)||grade!==(o.fireDoorRating||'')){
+   push();if(marked)o.fireDoor=true;else delete o.fireDoor;if(grade)o.fireDoorRating=grade;else delete o.fireDoorRating;changed();
+  }
+  setHint(marked?(grade||'Fire door · rating unknown')+' saved · tap another doorway or Done':'Door not marked as fire-rated · tap another doorway or Done');
+ }
+ dialog.close();
+};
+$('surveyFireRatingDialog').addEventListener('close',()=>{fireRatingTarget=null;});
 function paintFireDoorSurvey(c,map){
  if(!fireSurveyEnabled())return;
  c.save();c.lineCap='round';
@@ -3212,14 +3253,14 @@ function paintFireDoorSurvey(c,map){
   const a=map(o.a),b=map(o.b),x=(a.x+b.x)/2,y=(a.y+b.y)/2;
   c.strokeStyle=o.fireDoor===true?'#8a4a27':'#3e657d';c.lineWidth=o.fireDoor===true?4:2;
   c.setLineDash(o.fireDoor===true?[]:[4,3]);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();c.setLineDash([]);
-  if(o.fireDoor===true){c.fillStyle='#fff5df';c.fillRect(x-10,y-18,20,14);c.fillStyle='#71391c';c.textAlign='center';c.font='bold 10px system-ui';c.fillText('FD',x,y-7);}
+  if(o.fireDoor===true){const label=fireDoorGrade(o.fireDoorRating)||'FD';c.font='bold 10px system-ui';const w=c.measureText(label).width+10;c.fillStyle='#fff5df';c.fillRect(x-w/2,y-18,w,14);c.fillStyle='#71391c';c.textAlign='center';c.fillText(label,x,y-7);}
  }
  c.restore();
 }
-$('surveyFireDoors').onclick=()=>{if(!fireSurveyEnabled()||!eligibleFireDoors().length)return;closeToolMenus();surveyFireMark=true;selection=[];syncSelectionBar();syncFireDoorTools();setHint('Fire doors · tap each doorway to mark or unmark it, then Done');draw();};
+$('surveyFireDoors').onclick=()=>{if(!fireSurveyEnabled()||!eligibleFireDoors().length)return;closeToolMenus();surveyFireMark=true;selection=[];syncSelectionBar();syncFireDoorTools();setHint('Fire doors · tap a doorway to choose its rating, then Done');draw();};
 $('surveyFireWide').onclick=$('surveyFireDoors').onclick;
 $('surveyFireDone').onclick=leaveFireDoorMark;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&surveyFireMark)leaveFireDoorMark();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&surveyFireMark&&!$('surveyFireRatingDialog').open)leaveFireDoorMark();});
 function segDistPx(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l2=dx*dx+dy*dy;if(!l2)return Math.hypot(p.x-a.x,p.y-a.y);let t=((p.x-a.x)*dx+(p.y-a.y)*dy)/l2;t=clamp(t);return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
 function doorSideFromPointer(w,q,clientX,clientY){const r=canvas.getBoundingClientRect(),finger={x:clientX-r.left,y:clientY-r.top},a=screenPoint(w.points[0]),b=screenPoint(w.points[1]),m=screenPoint(q.p),cross=(b.x-a.x)*(finger.y-m.y)-(b.y-a.y)*(finger.x-m.x);if(Math.abs(cross)<3)return 1;return cross>=0?1:-1}
 function infiniteLineSegmentHit(a,b,c,d){const r={x:b.x-a.x,y:b.y-a.y},q={x:d.x-c.x,y:d.y-c.y},den=r.x*q.y-r.y*q.x;if(Math.abs(den)<1e-10)return null;const ca={x:c.x-a.x,y:c.y-a.y},t=(ca.x*q.y-ca.y*q.x)/den,u=(ca.x*r.y-ca.y*r.x)/den;if(u<-.0001||u>1.0001)return null;return{t,u,p:{x:a.x+r.x*t,y:a.y+r.y*t}}}
@@ -7606,7 +7647,7 @@ function buildModel(demo){
  const walls=state.layers?.building===false?[]:allWalls;
  const doorRecords=((state.layers?.building===false?[]:state.doors)||[]).filter(o=>ok(o.a)&&ok(o.b)&&recordState(o)!=='removed');
  if(state.systemType==='fire'&&doorRecords.length>1200)wallLimit=true;
- const doors=doorRecords.slice(0,state.systemType==='fire'?1200:300).map(o=>({a:map(o.a),b:map(o.b),side:o.side===-1?-1:1,fireDoor:state.systemType==='fire'&&o.fireDoor===true}));
+ const doors=doorRecords.slice(0,state.systemType==='fire'?1200:300).map(o=>({a:map(o.a),b:map(o.b),side:o.side===-1?-1:1,fireDoor:state.systemType==='fire'&&o.fireDoor===true,fireDoorRating:state.systemType==='fire'&&o.fireDoor===true?fireDoorGrade(o.fireDoorRating):''}));
  const siteOpenings=[],siteWindows=[],siteShutters=[],siteStairs=[];
  if(state.systemType==='security'){
   const records=(key,kind,dest)=>{
@@ -7640,13 +7681,13 @@ const firePresets=new Map(FIRE_DATA.map(([id,brand,label,kind,src,note])=>[id,{b
 const fireKinds={smoke:'smoke',fireOptical:'smoke',fireIon:'smoke',heat:'heat',fireHeat:'heat',fireRateHeat:'heat',fireFixedHeat:'heat',fireMulti:'multi',beam:'special',fireFlame:'special',fireAspirating:'special',fireCo:'special',fireDuct:'special'};
 const fire={origin:null,route:[],edit:'',cursor:null,show:true,run:null,clock:0,raf:0,last:0,layer:null,sceneProject:null};
 // Fictional travel-time field for a training visual. These are not fire-resistance parameters.
-function fireField(model,origin,wallSeconds,doorSeconds,limit){
+function fireField(model,origin,wallSeconds,doorSeconds,limit,closeAt=0){
  const cell=Math.max(.5,Math.sqrt(model.w*model.h/18000),Math.max(model.w,model.h)/176);
  const cols=Math.max(1,Math.ceil(model.w/cell)),rows=Math.max(1,Math.ceil(model.h/cell)),n=cols*rows,dx=model.w/cols,dy=model.h/rows;
  const locate=(x,y)=>Math.min(cols-1,Math.max(0,Math.floor(x/dx)))+cols*Math.min(rows-1,Math.max(0,Math.floor(y/dy)));
  const pos=i=>({x:(i%cols+.500071)*dx,y:(Math.floor(i/cols)+.500119)*dy});
  const walls=(model.allWalls||model.walls||[]).map(([a,b],i)=>({a,b,i,kind:'wall',delay:wallSeconds}));
- const doors=(model.doors||[]).map((o,i)=>({...o,i,kind:o.fireDoor?'fire door':'opening',delay:o.fireDoor?doorSeconds:0}));
+ const doors=(model.doors||[]).map((o,i)=>({...o,i,kind:o.fireDoor?'fire door':'opening',delay:o.fireDoor?fireDoorPracticeDelay(o.fireDoorRating,doorSeconds):0}));
  const bins=Array.from({length:n},()=>[]),dist=new Float64Array(n),events=new Map();dist.fill(Infinity);
  const links=[...walls,...doors].filter(({a,b})=>Math.hypot(b.x-a.x,b.y-a.y)>.01);
  for(const s of links){
@@ -7659,10 +7700,11 @@ function fireField(model,origin,wallSeconds,doorSeconds,limit){
   const t=(ax*sy-ay*sx)/den,u=(ax*ry-ay*rx)/den;
   return t>1e-9&&t<=1+1e-9&&u>=-1e-9&&u<=1+1e-9?t:null;
  }
- function between(p,q,parts){
+ function between(p,q,parts,startAt=0){
   const rx=q.x-p.x,ry=q.y-p.y,found=[];
   for(const s of parts){const t=crossing(p,q,s,rx,ry);if(t!==null)found.push([t,s]);}
-  let total=0;const paid=[];
+  let total=0;const paid=[],travel=Math.hypot(rx,ry)/firePace;
+  if(found.length>1)found.sort((a,b)=>a[0]-b[0]);
   for(const [t,s] of found){
    if(s.kind==='wall'&&found.some(([u,d])=>{
     if(d.kind==='wall'||Math.abs(t-u)>1e-5)return false;
@@ -7670,9 +7712,10 @@ function fireField(model,origin,wallSeconds,doorSeconds,limit){
     return Math.abs(ax*by-ay*bx)<.035*Math.hypot(ax,ay)*Math.hypot(bx,by);
    }))continue;
    if(!s.delay)continue;
-   const existing=paid.find(p=>Math.abs(p.t-t)<1e-5);
-   if(existing){if(s.delay>existing.s.delay){total+=s.delay-existing.s.delay;existing.s=s;}continue;}
-   paid.push({t,s});total+=s.delay;
+   const existing=paid.at(-1),same=existing&&Math.abs(existing.t-t)<1e-5,arriving=same?existing.arriving:startAt+travel*t+total;
+   if(s.kind==='fire door'&&arriving<closeAt)continue;
+   if(same){if(s.delay>existing.s.delay){total+=s.delay-existing.s.delay;existing.s=s;}continue;}
+   paid.push({t,s,arriving});total+=s.delay;
   }
   return {total,paid};
  }
@@ -7690,7 +7733,7 @@ function fireField(model,origin,wallSeconds,doorSeconds,limit){
   const x=i%cols,y=Math.floor(i/cols),p=pos(i),parts=bins[i];
   for(const [j,speed] of [[x?i-1:-1,dx],[x<cols-1?i+1:-1,dx],[y?i-cols:-1,dy],[y<rows-1?i+cols:-1,dy]]){
    if(j<0||closed[j]||t+speed/firePace>=dist[j])continue;
-   const b=parts.length?between(p,pos(j),parts):{total:0,paid:[]};
+   const b=parts.length?between(p,pos(j),parts,t):{total:0,paid:[]};
    const next=t+speed/firePace+b.total;if(next>=dist[j]||next>limit)continue;
    add(j,next);
   }
@@ -7701,12 +7744,10 @@ function fireField(model,origin,wallSeconds,doorSeconds,limit){
   const x=i%cols,y=Math.floor(i/cols),p=pos(i);
   for(const [j,len] of [[x?i-1:-1,dx],[x<cols-1?i+1:-1,dx],[y?i-cols:-1,dy],[y<rows-1?i+cols:-1,dy]]){
    if(j<0||!Number.isFinite(dist[j])||dist[j]<=t+len/firePace+.001)continue;
-   const b=between(p,pos(j),parts);if(Math.abs(t+len/firePace+b.total-dist[j])>.001)continue;
-   let reached=t+len/firePace*.5;
-   for(const {s,t:at} of b.paid.sort((a,b)=>a.t-b.t)){
-    const when=reached+s.delay,key=s.kind+':'+s.i,old=events.get(key);
+   const b=between(p,pos(j),parts,t);if(Math.abs(t+len/firePace+b.total-dist[j])>.001)continue;
+   for(const {s,arriving} of b.paid){
+    const when=arriving+s.delay,key=s.kind+':'+s.i,old=events.get(key);
     if(!old||when<old.at)events.set(key,{kind:s.kind,i:s.i,at:when,delay:s.delay});
-    reached=when;
    }
   }
  }
@@ -7716,7 +7757,7 @@ function fireField(model,origin,wallSeconds,doorSeconds,limit){
   let when=Infinity;const local=bins[j];
   for(let yy=Math.max(0,y-1);yy<=Math.min(rows-1,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(cols-1,x+1);xx++){
    const k=yy*cols+xx;if(!Number.isFinite(dist[k]))continue;const z=pos(k);
-   const b=between(z,p,local);
+   const b=between(z,p,local,dist[k]);
    when=Math.min(when,dist[k]+Math.hypot(p.x-z.x,p.y-z.y)/firePace+b.total);
   }
   return when;
@@ -7899,16 +7940,16 @@ function renderFireSign(svgPoint,world,o){
  svg('title',{},o.name,g);
 }
 function fireCalc(){
- const impacts=[],duration=Number(el('FireLength').value),playback=Number(el('FirePlayback').value),
-  field=fireField(model,fire.origin,el('FireWall').valueAsNumber,el('FireDoor').valueAsNumber,duration);
- for(const o of model.devices){
-  const fd=fireDetails(o);if(!fd)continue;
-  const at=field.sample(o)+ (fd.sense==='heat'?14:4);
-  if(at<=duration)impacts.push({id:o.id,name:o.name,at,device:o});
- }
- impacts.sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
+ const duration=Number(el('FireLength').value),playback=Number(el('FirePlayback').value),
+  wall=el('FireWall').valueAsNumber,door=el('FireDoor').valueAsNumber;
+ const openField=fireField(model,fire.origin,wall,door,duration,Infinity),detectors=model.devices.map(o=>[o,fireDetails(o)]).filter(([,f])=>f);
+ const responses=field=>detectors.map(([o,f])=>({id:o.id,name:o.name,at:field.sample(o)+(f.sense==='heat'?14:4),device:o})).filter(o=>o.at<=duration).sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
+ const openResponses=responses(openField),alarm=openResponses[0]?.at??null;
+ const field=alarm!==null&&model.doors?.some(o=>o.fireDoor)?fireField(model,fire.origin,wall,door,duration,alarm):openField;
+ // The response that caused closure is already fixed; only the later arrivals can change.
+ const impacts=field===openField?openResponses:openResponses.filter(o=>o.at<=alarm).concat(responses(field).filter(o=>o.at>alarm&&!openResponses.some(a=>a.at<=alarm&&a.id===o.id)));
  const group=signMode()?signedFireRoutes():[],signed=group[0]||null,points=signed?.points||fire.route;
- const route=signed?{length:points.reduce((s,o,i)=>i?s+Math.hypot(o.x-points[i-1].x,o.y-points[i-1].y):s,0),blocked:0}:fireRouteCheck(),alarm=impacts[0]?.at??null,speed=el('FireSpeed').valueAsNumber,delay=el('FireDelay').valueAsNumber;
+ const route=signed?{length:points.reduce((s,o,i)=>i?s+Math.hypot(o.x-points[i-1].x,o.y-points[i-1].y):s,0),blocked:0}:fireRouteCheck(),speed=el('FireSpeed').valueAsNumber,delay=el('FireDelay').valueAsNumber;
  const walk=route.length/speed,start=alarm===null?null:alarm+delay;
  const exit=start!==null&&!route.blocked&&(signed?signed.exit:walk>0)?start+walk:null;
  const stuck=signed&&!signed.exit&&start!==null?start+walk:null;
@@ -7943,8 +7984,9 @@ function fireUi(){
  }
  el('FireUndo').disabled=!fire.route.length||running;
  for(const id of fireAssumptions)el(id).disabled=running;
- const doorCount=(model.doors||[]).filter(x=>x.fireDoor).length;
- el('FireBarrierCount').textContent=doorCount?doorCount+' marked fire '+(doorCount===1?'door':'doors')+' · starts closed.':'No marked fire doors. In Site Survey, choose Mark fire doors.';
+ const markedDoors=(model.doors||[]).filter(x=>x.fireDoor),graded=new Map();
+ for(const door of markedDoors){const grade=fireDoorGrade(door.fireDoorRating)||'Unknown';graded.set(grade,(graded.get(grade)||0)+1);}
+ el('FireBarrierCount').textContent=graded.size?[...graded].map(([grade,count])=>count+' × '+grade).join(' · ')+(r?.alarm!==null&&r?.alarm!==undefined&&fire.clock>=r.alarm?' · Fire doors shut on alarm.':' · Fire doors open until alarm.'):'No marked fire doors. In Site Survey, choose Mark fire doors.';
  el('FireRun').disabled=!running&&(pending||!fire.origin||(signs&&!fire.route.length)||!!route.blocked||fireAssumptions.some(id=>!el(id).value||!el(id).checkValidity()));
  el('FireRun').textContent=running?'Stop fire drill':r?'Run again':'Start fire drill';
  el('FireClear').disabled=!fire.origin&&!fire.route.length&&!fire.edit;
@@ -7963,7 +8005,8 @@ function paintFireTimeline(){
  if(clock.textContent!==stat)clock.textContent=stat;
  const prog=el('FireProgress'),cross=el('FireCrossings');prog.hidden=!r;cross.hidden=!r;el('FireResultNote').hidden=!r;
  if(r){prog.max=r.duration;prog.value=fire.clock;let w=0,d=0;for(const e of r.field.events){if(e.at>fire.clock)break;if(e.kind==='wall')w++;else d++;}
-  const events=w+' wall '+(w===1?'crossing':'crossings')+' · '+d+' fire door '+(d===1?'crossing':'crossings')+' in this drill';
+  const doors=r.alarm!==null&&fire.clock>=r.alarm?'Fire doors shut on alarm':'Fire doors open';
+  const events=doors+' · '+w+' wall '+(w===1?'crossing':'crossings')+' · '+d+' delayed fire door '+(d===1?'crossing':'crossings');
   if(cross.textContent!==events)cross.textContent=events;
  }
  list.hidden=!n;
@@ -8043,9 +8086,9 @@ function fireWalker(step,route){
 function fireDoorModel(door,project,layer,crossed=false,marked=false,signed=false,swing=0){
  const u=1/view.zoom,dx=door.b.x-door.a.x,dy=door.b.y-door.a.y;
  const a=(t,z)=>point(door.a.x+dx*t,door.a.y+dy*t,z);
- const span=signed?(swing|| (crossed?.62:0)):(marked?(crossed?.62:0):.58);
+ const span=signed||marked?(swing||(crossed?.62:0)):.58;
  const turn=(t,z)=>point(door.a.x+t*(dx*Math.cos(span)-dy*Math.sin(span)*(door.side||1)),door.a.y+t*(dy*Math.cos(span)+dx*Math.sin(span)*(door.side||1)),z);
- const g=svg('g',{'data-fire-door-model':marked?'fire':'ordinary',...(marked?{'data-fire-door':crossed?'crossed':'closed'}:{}),...(signed?{'data-fire-exit-door':span?'open':'closed'}:{}),'pointer-events':'none'},null,layer);
+ const g=svg('g',{'data-fire-door-model':marked?'fire':'ordinary',...(marked?{'data-fire-door':crossed?'crossed':span?'open':'closed'}:{}),...(signed?{'data-fire-exit-door':span?'open':'closed'}:{}),...(marked?{'data-fire-door-rating':fireDoorGrade(door.fireDoorRating)||'unknown'}:{}),'pointer-events':'none'},null,layer);
  const poly=(tag,ps,attrs)=>svg(tag,{points:ps.map(q=>project(q).join(',')).join(' '),...attrs},null,g);
  const box=(l,r,b,t)=>[turn(l,b),turn(r,b),turn(r,t),turn(l,t)];
  poly('polyline',[a(0,0),a(0,2.08),a(1,2.08),a(1,0)],{fill:'none',stroke:'#5c4235','stroke-width':1.25*u});
@@ -8056,7 +8099,7 @@ function fireDoorModel(door,project,layer,crossed=false,marked=false,signed=fals
  const [x,y]=project(turn(.81,1.02));
  svg('circle',{cx:x,cy:y,r:.80*u,fill:'#f3cf81'},null,g);
  if(signed)svg('title',{},span?'Signed exit door · open in drill':'Signed exit door · closed in drill',g);
- else if(marked)svg('title',{},crossed?'Simulated fire crossed this doorway':'Marked fire door · closed in drill',g);
+ else if(marked)svg('title',{},(fireDoorGrade(door.fireDoorRating)||'Unrated fire door')+' · '+(crossed?'Simulated spread crossed this doorway':span?'Open in drill':'Closed in drill'),g);
 }
 function drawEvacRunner(at,heading,project,phase,moving,running,status,layer,number){
  const [x,y]=project(point(at.x,at.y,.035)),[nx,ny]=project(point(at.x+Math.cos(heading),at.y+Math.sin(heading),0));
@@ -8102,7 +8145,8 @@ function paintFireRun(){
   if(!door.fireDoor&&!signed)continue;
   const event=r?.doorCrossings.get(i);
   const used=r?.actors.some(a=>a.exitDoor===i&&a.end!==null&&fire.clock>=Math.max(r.start,a.end-2.1/r.speed)&&fire.clock<=a.end+1.4);
-  fireDoorModel(door,p,layer,!!event&&event.at<=fire.clock,door.fireDoor,signed,used?1.53:0);
+  const onAlarm=door.fireDoor&&r?.alarm!=null&&fire.clock>=r.alarm;
+  fireDoorModel(door,p,layer,!!event&&event.at<=fire.clock,door.fireDoor,signed,used?1.53:onAlarm?0:1.25);
  }
  if(!o)return;
  const [x,y]=p(point(o.x,o.y,.09)),u=1/view.zoom;
@@ -8112,7 +8156,7 @@ function paintFireRun(){
  svg('path',{d:'M 0 0 Q -3 -2 1 -6 Q 4 -2 0 0 Z',fill:'#ffd391'},null,icon);
 }
 function fireDemo(){
- return {name:'Example · Fire drill',discipline:'fire',demo:true,w:14,h:9,walls:[[point(7,0),point(7,3.1)],[point(7,4.9),point(7,9)],[point(12.65,0),point(12.65,3.6)],[point(12.65,5.3),point(12.65,9)]],doors:[{a:point(7,3.1),b:point(7,4.9),fireDoor:true},{a:point(12.65,3.6),b:point(12.65,5.3),side:-1}],
+ return {name:'Example · Fire drill',discipline:'fire',demo:true,w:14,h:9,walls:[[point(7,0),point(7,3.1)],[point(7,4.9),point(7,9)],[point(12.65,0),point(12.65,3.6)],[point(12.65,5.3),point(12.65,9)]],doors:[{a:point(7,3.1),b:point(7,4.9),fireDoor:true,fireDoorRating:'FD30'},{a:point(12.65,3.6),b:point(12.65,5.3),side:-1}],
   devices:[{id:'sign1',name:'Evacuation sign · west corridor',type:'fireEvacArrow',x:4.4,y:4,rotation:0},{id:'sign2',name:'Evacuation sign · east corridor',type:'fireEvacArrow',x:9.7,y:4,rotation:7},{id:'sign-exit',name:'Evacuation exit',type:'fireEvacExit',x:12.65,y:4.45,rotation:0},{id:'lobby',x:2.1,y:3.1,name:'Lobby smoke',type:'smoke',survey3d:{firePreset:'xp95-optical'}},{id:'store',x:5.5,y:5.9,name:'Store heat',type:'heat',survey3d:{firePreset:'acb-ew'}},{id:'office',x:10.7,y:4,name:'Office multisensor',type:'fireMulti',survey3d:{firePreset:'discovery-multi'}}]};
 }
 function fireBind(){
