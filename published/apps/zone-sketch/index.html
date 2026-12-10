@@ -785,7 +785,7 @@ body{min-width:100%;min-height:100%;background:#020a10}
 .app>.selectionBar{box-shadow:inset 3px 0 #00c2ff,0 3px 10px rgba(16,38,61,.04)}
 .app>.selectionBar strong{color:#164d67;letter-spacing:.015em}
 .app.surveyMode #intruderSelectedCoverage{order:-2;background:#f1e9fa;border-color:#c8ade2;color:#53237d}
-#propertyModal.coverageOnly .box > :not(#propTitle,#propIntruderCoverage,.row:has(> #propSave)),#propertyModal.coverageOnly .row:has(> #propSave) > :not(#propClose,#propSave){display:none!important}
+#propertyModal.coverageOnly .box > :not(#propTitle,#propIntruderCoverage,#propCameraAngleWrap,.row:has(> #propSave)),#propertyModal.coverageOnly .row:has(> #propSave) > :not(#propClose,#propSave){display:none!important}
 #propertyModal.coverageOnly #propIntruderCoverage{border:0!important;padding:0!important;margin-top:8px!important}
 #propertyModal.coverageOnly #propIntruderCoverage > strong{display:none}
 .app>.selectionBar .primary{background:#123f58;color:#fff;border-color:#1c6889}
@@ -1965,7 +1965,7 @@ body.cctvWorkspace .busy{z-index:120}
 <fieldset id="scaleMatchFloors" style="margin:0 0 .75rem;max-height:34dvh;overflow:auto"><legend>Copy scale to</legend></fieldset>
 <p id="scaleMatchStatus" role="status" class="small"></p>
 <div class="row"><button type="button" id="scaleMatchCancel">Cancel</button><button type="button" id="scaleMatchApply" class="primary" disabled>Apply to selected floors</button></div>
-</dialog><div class="modal" id="propertyModal"><div class="box"><h2 id="propTitle">Object properties</h2><div id="propKind" class="propertyReadout"></div><div id="propAccessSummary" hidden></div><div id="propSecuritySummary" hidden></div><img id="propPhoto" class="propertyPhoto" alt="Pinned site photo" hidden><label id="propStairWrap" hidden>Stair number<input id="propStairNumber" type="number" inputmode="numeric" min="1" max="99" step="1" placeholder="e.g. 1"><small>Use the same number on each floor served by this staircase.</small></label><label id="propDeviceWrap">Device reference<input id="propDevice" maxlength="24" placeholder="e.g. L1-025"></label><label id="propTextWrap">Name / note<input id="propText" maxlength="160"></label><label id="propSymbolWrap">Symbol type<select id="propSymbolType"><option value="panel">Panel</option><option value="mcp">MCP</option><option value="smoke">Smoke</option><option value="heat">Heat</option><option value="sounder">Sounder</option><option value="beacon">Beacon</option><option value="beam">Beam detector</option><option value="io">I/O unit</option><option value="repeater">Repeater</option><option value="you">You are here</option></select></label><label id="propColorWrap">Colour<input id="propColor" type="color" value="#172333"></label><label id="propCameraAngleWrap" hidden><span id="propDirectionLabel">Camera direction</span> · <output id="propCameraAngleValue">0°</output><input id="propCameraAngle" type="range" min="0" max="359" step="1" style="min-height:44px"><small id="propDirectionHelp">Triangle shows pointing direction, not measured coverage.</small></label><section id="propCctvCoverageWrap" hidden style="border:1px solid #d4dce6;border-radius:12px;padding:12px;margin-top:12px"><strong style="display:block;font-size:14px">CCTV coverage preview</strong><small style="display:block;color:#607080;margin:4px 0 8px">Approximate drawing overlay, not a verified camera range or pixel-density assessment.</small><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="propFovEnabled"> Show field of view</label><label>Field of view <output id="propFovAngleValue">75°</output><input type="range" id="propFovAngle" min="1" max="170" value="75" step="0.1" style="width:100%;min-height:44px"></label><details id="propFovOptics"><summary>Lens and sensor settings</summary><div id="propCameraPack" hidden><label for="propCameraPreset">Camera and lens preset</label><select id="propCameraPreset"></select><button type="button" id="propCameraPresetApply" disabled>Use preset</button></div><p id="propCameraPresetHint" class="small" role="status" hidden></p><a id="propCameraPresetSource" target="_blank" rel="noopener noreferrer" hidden>Manufacturer specification</a><label for="propFovAngleMode">Viewing angle source</label><select id="propFovAngleMode"><option value="manual">Manual angle</option><option value="lens">Calculate from lens</option></select><label for="propFovSensor">Active sensor width (mm)</label><input id="propFovSensor" type="number" inputmode="decimal" min="0.1" max="100" step="0.1" value="5.6"><label for="propFovFocal">Focal length (mm)</label><input id="propFovFocal" type="number" inputmode="decimal" min="0.5" max="300" step="0.1" value="2.8"><p id="propFovOpticsInfo" class="small">For rectilinear lenses, horizontal FOV = 2 × atan(sensor width / (2 × focal length)). Use the actual active sensor width from the camera specification, not only its sensor-format name.</p></details><label id="propFovPercentWrap">Reach on drawing <output id="propFovReachValue">20%</output><input type="range" id="propFovReach" min="3" max="150" value="20" step="any" style="width:100%;min-height:44px"></label><label id="propFovMetricWrap" hidden>Estimated reach (metres)<input id="propFovReachMetres" type="number" inputmode="decimal" min="0.1" max="10000" step="0.1" value="5"><small>Measured against this floor’s two-point scale. Range is a user estimate, not a camera detection guarantee.</small></label><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="propFovRounded"> Rounded FOV</label><label id="propFovResetWrap" hidden><input type="checkbox" id="propFovReset"> Restore standard outline <small>Removes your drawn corner adjustments when you save.</small></label><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="propFovPtz"> Show PTZ pan range</label><label>Coverage colour <input type="color" id="propFovColor" value="#426be9"></label><small>On the drawing, select a camera and drag the blue edge handles to alter its angle or the gold handle to change its reach. PTZ range is a pan envelope, not a guaranteed optical view.</small></section><section id="propIntruderCoverage" hidden style="border:1px solid #d4dce6;border-radius:12px;padding:12px;margin-top:12px"><strong>Intruder coverage preview</strong><p id="propIntruderScaleHint" class="small"></p><label style="display:flex;align-items:center;gap:8px"><input id="propIntruderEnabled" type="checkbox"> Show detector coverage</label><div id="propIntruderPresetWrap" hidden><button id="propIntruderBrowse" type="button">Browse pictured detectors</button><label for="propIntruderPreset">Detector preset</label><select id="propIntruderPreset"></select><button id="propIntruderPresetApply" type="button" disabled>Use preset</button></div><p class="small" id="propIntruderSpec" role="status" hidden></p><button id="propIntruderManual" type="button" hidden>Clear preset</button><a id="propIntruderSource" target="_blank" rel="noopener noreferrer" hidden>Manufacturer specification</a><label id="propIntruderAngleWrap">Coverage angle <output id="propIntruderAngleValue">90°</output><input type="range" id="propIntruderAngle" min="1" max="170" step="0.1" value="90" style="width:100%;min-height:44px"></label><label><span id="propIntruderReachLabel">Estimated reach (metres)</span><input type="number" id="propIntruderReach" inputmode="decimal" min="0.1" max="1000" step="any" value="10"></label><label>Mounting height above floor (m)<input id="propIntruderHeight" type="number" inputmode="decimal" min="0.01" max="60" step="any" placeholder="Optional"></label><small id="propIntruderMountHint" role="status"></small><label id="propIntruderResetWrap" hidden><input type="checkbox" id="propIntruderReset"> Restore standard outline</label><small>Planning estimate only, not a guarantee of detection. Use the exact detector, lens, mounting height and settings, and verify by walk test. Select a detector on the plan to drag its coverage grips.</small></section><label id="propScaleWrap">Size <output id="propScaleValue">1.00×</output><input id="propScale" type="range" min="0.25" max="4" step="0.05" value="1"></label><div class="row" style="justify-content:flex-start"><button id="propRotate">Rotate 90°</button><button id="propMirror">Mirror ↔</button></div><section id="devicePhotos" class="devicePhotos" hidden aria-labelledby="devicePhotosTitle"><h3 id="devicePhotosTitle">Device photos</h3><p class="devicePhotoHelp">Attach up to 6 photos to this device. Photos and captions save immediately and stay in editable backups. They are not added to plan PNG/PDF exports.</p><div class="devicePhotoActions"><button type="button" id="deviceTakePhoto">Take photo</button><button type="button" id="deviceChoosePhoto">Choose photo</button></div><p id="devicePhotoStatus" class="devicePhotoStatus" role="status"></p><div id="devicePhotoList"></div></section><div class="row"><button id="propSystemDetails" hidden>System setup</button><button id="propDelete">Delete</button><button id="propRecord">Record state / As-Fit</button><button id="propClose">Close</button><button id="propSave" class="primary">Save</button></div></div></div>
+</dialog><div class="modal" id="propertyModal"><div class="box"><h2 id="propTitle">Object properties</h2><div id="propKind" class="propertyReadout"></div><div id="propAccessSummary" hidden></div><div id="propSecuritySummary" hidden></div><img id="propPhoto" class="propertyPhoto" alt="Pinned site photo" hidden><label id="propStairWrap" hidden>Stair number<input id="propStairNumber" type="number" inputmode="numeric" min="1" max="99" step="1" placeholder="e.g. 1"><small>Use the same number on each floor served by this staircase.</small></label><label id="propDeviceWrap">Device reference<input id="propDevice" maxlength="24" placeholder="e.g. L1-025"></label><label id="propTextWrap">Name / note<input id="propText" maxlength="160"></label><label id="propSymbolWrap">Symbol type<select id="propSymbolType"><option value="panel">Panel</option><option value="mcp">MCP</option><option value="smoke">Smoke</option><option value="heat">Heat</option><option value="sounder">Sounder</option><option value="beacon">Beacon</option><option value="beam">Beam detector</option><option value="io">I/O unit</option><option value="repeater">Repeater</option><option value="you">You are here</option></select></label><label id="propColorWrap">Colour<input id="propColor" type="color" value="#172333"></label><label id="propCameraAngleWrap" hidden><span id="propDirectionLabel">Camera direction</span> · <output id="propCameraAngleValue">0°</output><input id="propCameraAngle" type="range" min="0" max="359" step="1" style="min-height:44px"><small id="propDirectionHelp">Triangle shows pointing direction, not measured coverage.</small></label><section id="propCctvCoverageWrap" hidden style="border:1px solid #d4dce6;border-radius:12px;padding:12px;margin-top:12px"><strong style="display:block;font-size:14px">CCTV coverage preview</strong><small style="display:block;color:#607080;margin:4px 0 8px">Approximate drawing overlay, not a verified camera range or pixel-density assessment.</small><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="propFovEnabled"> Show field of view</label><label>Field of view <output id="propFovAngleValue">75°</output><input type="range" id="propFovAngle" min="1" max="170" value="75" step="0.1" style="width:100%;min-height:44px"></label><details id="propFovOptics"><summary>Lens and sensor settings</summary><div id="propCameraPack" hidden><label for="propCameraPreset">Camera and lens preset</label><select id="propCameraPreset"></select><button type="button" id="propCameraPresetApply" disabled>Use preset</button></div><p id="propCameraPresetHint" class="small" role="status" hidden></p><a id="propCameraPresetSource" target="_blank" rel="noopener noreferrer" hidden>Manufacturer specification</a><label for="propFovAngleMode">Viewing angle source</label><select id="propFovAngleMode"><option value="manual">Manual angle</option><option value="lens">Calculate from lens</option></select><label for="propFovSensor">Active sensor width (mm)</label><input id="propFovSensor" type="number" inputmode="decimal" min="0.1" max="100" step="0.1" value="5.6"><label for="propFovFocal">Focal length (mm)</label><input id="propFovFocal" type="number" inputmode="decimal" min="0.5" max="300" step="0.1" value="2.8"><p id="propFovOpticsInfo" class="small">For rectilinear lenses, horizontal FOV = 2 × atan(sensor width / (2 × focal length)). Use the actual active sensor width from the camera specification, not only its sensor-format name.</p></details><label id="propFovPercentWrap">Reach on drawing <output id="propFovReachValue">20%</output><input type="range" id="propFovReach" min="3" max="150" value="20" step="any" style="width:100%;min-height:44px"></label><label id="propFovMetricWrap" hidden>Estimated reach (metres)<input id="propFovReachMetres" type="number" inputmode="decimal" min="0.1" max="10000" step="0.1" value="5"><small>Measured against this floor’s two-point scale. Range is a user estimate, not a camera detection guarantee.</small></label><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="propFovRounded"> Rounded FOV</label><label id="propFovResetWrap" hidden><input type="checkbox" id="propFovReset"> Restore standard outline <small>Removes your drawn corner adjustments when you save.</small></label><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="propFovPtz"> Show PTZ pan range</label><label>Coverage colour <input type="color" id="propFovColor" value="#426be9"></label><small>On the drawing, select a camera and drag the blue edge handles to alter its angle or the gold handle to change its reach. PTZ range is a pan envelope, not a guaranteed optical view.</small></section><section id="propIntruderCoverage" hidden style="border:1px solid #d4dce6;border-radius:12px;padding:12px;margin-top:12px"><strong>Intruder coverage preview</strong><p id="propIntruderScaleHint" class="small"></p><label style="display:flex;align-items:center;gap:8px"><input id="propIntruderEnabled" type="checkbox"> Show detector coverage</label><div id="propIntruderPresetWrap" hidden><button id="propIntruderBrowse" type="button">Browse pictured detectors</button><label for="propIntruderPreset">Detector preset</label><select id="propIntruderPreset"></select><button id="propIntruderPresetApply" type="button" disabled>Use preset</button></div><p class="small" id="propIntruderSpec" role="status" hidden></p><button id="propIntruderManual" type="button" hidden>Clear preset</button><a id="propIntruderSource" target="_blank" rel="noopener noreferrer" hidden>Manufacturer specification</a><label id="propIntruderAngleWrap">Coverage angle <output id="propIntruderAngleValue">90°</output><input type="range" id="propIntruderAngle" min="1" max="170" step="0.1" value="90" style="width:100%;min-height:44px"></label><label><span id="propIntruderReachLabel">Estimated reach (metres)</span><input type="number" id="propIntruderReach" inputmode="decimal" min="0.1" max="1000" step="any" value="10"></label><label id="propIntruderPercentWrap" hidden>Sketch reach (% of short edge)<input type="number" id="propIntruderPercent" inputmode="decimal" min="3" max="10000" step="any" value="20"></label><label id="propIntruderRoundedWrap"><input id="propIntruderRounded" type="checkbox"> Curved edge</label><label>Coverage colour <input type="color" id="propIntruderColor" value="#9651c6"></label><label>Mounting height above floor (m)<input id="propIntruderHeight" type="number" inputmode="decimal" min="0.01" max="60" step="any" placeholder="Optional"></label><small id="propIntruderMountHint" role="status"></small><label id="propIntruderResetWrap" hidden><input type="checkbox" id="propIntruderReset"> Restore standard outline</label><small>Planning estimate only, not a guarantee of detection. Use the exact detector, lens, mounting height and settings, and verify by walk test. Select a detector on the plan to drag its coverage grips.</small></section><label id="propScaleWrap">Size <output id="propScaleValue">1.00×</output><input id="propScale" type="range" min="0.25" max="4" step="0.05" value="1"></label><div class="row" style="justify-content:flex-start"><button id="propRotate">Rotate 90°</button><button id="propMirror">Mirror ↔</button></div><section id="devicePhotos" class="devicePhotos" hidden aria-labelledby="devicePhotosTitle"><h3 id="devicePhotosTitle">Device photos</h3><p class="devicePhotoHelp">Attach up to 6 photos to this device. Photos and captions save immediately and stay in editable backups. They are not added to plan PNG/PDF exports.</p><div class="devicePhotoActions"><button type="button" id="deviceTakePhoto">Take photo</button><button type="button" id="deviceChoosePhoto">Choose photo</button></div><p id="devicePhotoStatus" class="devicePhotoStatus" role="status"></p><div id="devicePhotoList"></div></section><div class="row"><button id="propSystemDetails" hidden>System setup</button><button id="propDelete">Delete</button><button id="propRecord">Record state / As-Fit</button><button id="propClose">Close</button><button id="propSave" class="primary">Save</button></div></div></div>
 <button id="addZone" hidden></button>
 </div>
 <input id="file" type="file" accept="image/*,application/pdf,.pdf" hidden><input id="deviceCameraFile" type="file" accept="image/*" capture="environment" hidden><input id="deviceGalleryFile" type="file" accept="image/*" hidden><input id="pinPhotoFile" type="file" accept="image/*" hidden>
@@ -2090,6 +2090,9 @@ body.cctvWorkspace .busy{z-index:120}
 #detectorModelList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px;margin:9px 0}
 #detectorModelList button{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:9px;text-align:left;padding:8px}
 #detectorModelList button:hover,#detectorModelList button:focus-visible{border-color:#3068a1;outline:2px solid #3068a1;outline-offset:1px}
+#detectorModelList .detectorModelEntry{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px}
+#detectorModelList .detectorModelStar{display:grid;place-items:center;padding:0;color:#8b5800;font-size:1.35rem}
+#detectorModelStatus{min-height:1em}
 #detectorModelList .detectorText{display:grid;gap:3px}
 #detectorModelList small{color:#435b71;line-height:1.25}
 #detectorModelList svg{width:48px;height:53px;background:#edf2f8;border-radius:8px;display:block}
@@ -2120,7 +2123,7 @@ body.cctvWorkspace .busy{z-index:120}
  <header><h2 id="detectorModelTitle">Choose a detector</h2><button type="button" id="detectorModelClose">Close</button></header>
  <p class="small" id="detectorModelHelp">Product illustrations. Check the exact model and lens before applying.</p>
  <label for="detectorModelSearch">Find a model</label><input id="detectorModelSearch" type="search" placeholder="Try Capture, KX15 or Orisec">
- <div id="detectorModelList"></div>
+ <p id="detectorModelStatus" class="small" role="status"></p><div id="detectorModelList"></div>
  <p id="detectorModelEmpty" role="status" hidden></p>
 </dialog>
 <dialog id="zs3dDialog" aria-labelledby="zs3dTitle">
@@ -2514,13 +2517,11 @@ function showIntruderGripHint(){
 $('intruderCoverageQuick').onclick=()=>{
  if(!img||!surveyMode||state.systemType!=='security')return;
  setTool('select');setIntruderCoverageVisibility(true);
- if(!planScaleCalibration()){beginScalePick('calibrate');return}
  showIntruderGripHint();
 };
 $('intruderSelectedCoverage').onclick=()=>{
  const detector=intruderSelectedDetector();if(!detector)return;
  setTool('select');setIntruderCoverageVisibility(true);
- if(!planScaleCalibration()){beginScalePick('calibrate');return}
  openProperties();
  if(!$('propIntruderCoverage').hidden){
   // Settings are only persisted when Save is pressed; closing cancels.
@@ -2701,10 +2702,29 @@ function hasEditableDirection(type){return isDirectionalDevice(type)||!!intruder
 function intruderCoverage(o){
  const d=o?.intruderCoverage||{},radial=o?.type==='sec360';
  const angle=radial?360:clamp(Number.isFinite(d.angle)?d.angle:90,1,170);
- const reachM=Number.isFinite(d.reachM)&&d.reachM>=.1?Math.min(1000,d.reachM):null;
- const corners=radial?null:globalThis.ZoneSketchCoverage?.coverageCorners({angle,corners:d.corners});
- return {enabled:d.enabled===true,angle,reachM,reach:20,rounded:true,color:'#9651c6',radial,...(corners?{corners}:{}),
-  ...(checkedIntruderPreset(d.preset)?{preset:checkedIntruderPreset(d.preset)}:{})};
+ const reachM=Number.isFinite(d.reachM)&&d.reachM>=.1?Math.min(1000,d.reachM):radial?4:10;
+ const corners=radial||!Array.isArray(d.corners)||d.corners.length!==2||
+  !d.corners.every(c=>c&&Number.isFinite(c.angle)&&Number.isFinite(c.fraction))?null:
+  d.corners.map(c=>({angle:clamp(c.angle,-180,180),fraction:clamp(c.fraction,0,1)}));
+ const preset=checkedIntruderPreset(d.preset);
+ return {enabled:!!intruderCoverageKind(o?.type)&&d.enabled!==false,angle,reachM,reach:clamp(Number(d.reach)||(radial?12:20),3,10000),
+  relative:d.relative===true,rounded:radial||(d.rounded??!!o?.intruderCoverage)===true,
+  color:/^#[0-9a-f]{6}$/i.test(d.color||'')?d.color:'#9651c6',radial,...(corners?{corners}:{}),
+  ...(validIntruderPresetFor(o?.type,preset)?{preset}:{})};
+}
+function intruderCoverageEstimate(o,data=state,w=img?.width,h=img?.height){
+ const d=intruderCoverage(o),scale=w&&h?planScaleCalibration(data,w,h):null;
+ return d.relative&&scale?{...d,reachM:Math.min(1000,Math.max(.1,cctvReachPixels(d,w,h,data)*scale.metresPerPixel))}:d;
+}
+function detectorCoverageRecord(d){
+ const {enabled,angle,reachM,reach,rounded,color,corners,preset,relative}=d;
+ return {enabled,angle,reachM,reach,rounded,color,relative,...(corners?{corners}:{}),...(preset?{preset}:{})};
+}
+function detectorTemplate(o){
+ if(!intruderCoverageKind(o?.type))return null;
+ const height=o.survey3d?.height, rotation=Number(o.rotation)||0;
+ return {type:o.type,rotation:((rotation%360)+360)%360,intruderCoverage:detectorCoverageRecord(intruderCoverage(o)),
+  ...(Number.isFinite(height)&&height>=.01&&height<=60?{survey3d:{height,basis:o.survey3d.basis==='measured'?'measured':'assumed'}}:{})};
 }
 function validIntruderPresetFor(type,preset){
  if(!preset)return false;
@@ -2763,10 +2783,13 @@ function presetSymbol(p){
  if(p.id==='orisec-dt-200-am'||p.id==='pyronix-kx15dtam')return 'secAntiMask';
  return p.kind==='dual'?'secDualTech':'secPir';
 }
+function detectorPresetTemplate(p){
+ return detectorTemplate({type:presetSymbol(p),intruderCoverage:{enabled:true,angle:p.angle,reachM:p.reachM,rounded:false,preset:p},
+  ...(p.mount?{survey3d:{height:p.mount.example,basis:'assumed'}}:{})});
+}
 function detectorStampFields(){
- const p=detectorStamp;
- if(!p||!surveyMode||state.systemType!=='security'||presetSymbol(p)!==symbolStamp)return {};
- return {intruderCoverage:{enabled:true,angle:p.angle,reachM:p.reachM,preset:p},...(p.mount?{survey3d:{height:p.mount.example,basis:'assumed'}}:{})};
+ if(!surveyMode||state.systemType!=='security'||!intruderCoverageKind(symbolStamp))return {};
+ return detectorTemplate(detectorStamp?.type===symbolStamp?detectorStamp:{type:symbolStamp});
 }
 function drawDetectorModels(){
  const list=$('detectorModelList'),query=$('detectorModelSearch').value.trim().toLowerCase();
@@ -2781,15 +2804,29 @@ function drawDetectorModels(){
   b.onclick=()=>{
    $('detectorModelDialog').close();
    if(detectorPickerMode==='edit'){$('propIntruderPreset').value=p.id;$('propIntruderPresetApply').disabled=false;applyIntruderPreset(p);return;}
-   symbolStamp=presetSymbol(p);setTool('symbol');detectorStamp=p;
+   symbolStamp=presetSymbol(p);setTool('symbol');detectorStamp=detectorPresetTemplate(p);syncSurveyDeviceFavouriteActive();
    setHint('Tap the floor to place '+p.model+'.');
-  };list.append(b);
+  };
+  const entry=document.createElement('div'),star=document.createElement('button');
+  entry.className='detectorModelEntry';star.type='button';star.className='detectorModelStar';
+  const favourite=normaliseSurveyDeviceFavourite({type:presetSymbol(p),color:symbolColor,scale:symbolStampScale,detector:detectorPresetTemplate(p)});
+  const paintStar=()=>{
+   const saved=surveyDeviceFavourites.some(x=>surveyFavouriteSame(x,favourite));
+   star.textContent=saved?'★':'☆';star.setAttribute('aria-pressed',String(saved));
+   star.setAttribute('aria-label',(saved?'Unfavourite ':'Favourite ')+p.model);
+  };
+  star.onclick=()=>{
+   const i=surveyDeviceFavourites.findIndex(x=>surveyFavouriteSame(x,favourite));
+   if(i>=0){removeSurveyDeviceFavourite(i);$('detectorModelStatus').textContent=p.model+' removed from favourites.';}else $('detectorModelStatus').textContent=saveSurveyFavouriteEntry(favourite)?p.model+' saved to favourites.':'Favourites are full.';
+   paintStar();
+  };
+  paintStar();entry.append(b,star);list.append(entry);
  }
  const empty=$('detectorModelEmpty');empty.hidden=!!match.length;
  empty.textContent=intruderPack?'No matching detectors. Try another model or choose a standard device to set manually.':'Download the Intruder detector pack from App settings. You can still add a standard detector and enter its settings manually.';
 }
 function openDetectorModels(mode){
- detectorPickerMode=mode;$('detectorModelSearch').value='';drawDetectorModels();
+ detectorPickerMode=mode;$('detectorModelSearch').value='';$('detectorModelStatus').textContent='';drawDetectorModels();
  $('detectorModelDialog').showModal();
 }
 $('detectorModelSearch').oninput=drawDetectorModels;
@@ -2803,14 +2840,18 @@ function resetIntruderCoverageEditor(o,type){
  $('propIntruderCoverage').hidden=!enabled;
  intruderPresetDraft=null;intruderPresetApplied=false;
  if(!enabled)return;
- const d=intruderCoverage(type===o?.type?o:{type}),radial=kind==='radial';
+ const d=intruderCoverageEstimate(type===o?.type?o:{type}),radial=kind==='radial',cal=planScaleCalibration();
  $('propIntruderEnabled').checked=d.enabled;$('propIntruderAngleWrap').hidden=radial;
  $('propIntruderAngle').value=radial?90:d.angle;$('propIntruderAngleValue').textContent=$('propIntruderAngle').value+'°';
  $('propIntruderReachLabel').textContent=radial?'Estimated radius (metres)':'Estimated reach (metres)';
- $('propIntruderReach').value=d.reachM??(radial?4:10);
+ $('propIntruderReach').value=d.reachM;
+ $('propIntruderReach').parentElement.hidden=!cal;
+ $('propIntruderPercentWrap').hidden=!!cal;$('propIntruderPercent').value=d.reach;
+ $('propIntruderRoundedWrap').hidden=radial;$('propIntruderRounded').checked=d.rounded;
+ $('propIntruderColor').value=d.color;
  $('propIntruderHeight').value=Number.isFinite(o?.survey3d?.height)?o.survey3d.height:'';
  $('propIntruderResetWrap').hidden=!d.corners;$('propIntruderReset').checked=false;
- $('propIntruderScaleHint').textContent=planScaleCalibration()?'Uses this floor’s measured scale.':'Calibrate this floor before the overlay can be drawn. Settings can still be saved.';
+ $('propIntruderScaleHint').textContent=planScaleCalibration()?'Planning guide on this floor’s measured scale. Generic ranges are estimates.':'Sketch preview only. Calibrate this floor for measured distances.';
  const matches=intruderPack?.presets.filter(p=>validIntruderPresetFor(type,p))||[],select=$('propIntruderPreset');
  select.replaceChildren(new Option('Choose exact detector…',''));
  for(const p of matches)select.add(new Option(p.model+' · '+detectorRangeText(p),p.id));
@@ -2842,11 +2883,12 @@ function saveIntruderCoverage(o,type){
   if(Number.isFinite(height)){o.survey3d.height=height;o.survey3d.basis='assumed';}
   else {delete o.survey3d.height;delete o.survey3d.basis;}
  }
- if(!o.intruderCoverage&&!$('propIntruderEnabled').checked&&!intruderPresetDraft&&
-   Number($('propIntruderReach').value)===(type==='sec360'?4:10)&&Number($('propIntruderAngle').value)===90)return;
- const prior=intruderCoverage(o),radial=type==='sec360',angle=radial?360:Number($('propIntruderAngle').value),reachM=Number($('propIntruderReach').value);
- const corners=!radial&&prior.corners&&!$('propIntruderReset').checked&&(intruderPresetApplied||Math.abs(prior.angle-angle)<.001)?prior.corners:null;
- o.intruderCoverage={enabled:$('propIntruderEnabled').checked,angle,reachM,...(corners?{corners}:{}),
+ const prior=intruderCoverage(o),radial=type==='sec360',angle=radial?360:Number($('propIntruderAngle').value);
+ const cal=planScaleCalibration(),reachM=Number($('propIntruderReach').value),reach=Number($('propIntruderPercent').value);
+ const rounded=radial||$('propIntruderRounded').checked,color=$('propIntruderColor').value;
+ const relative=!cal&&(Math.abs(reach-prior.reach)>.001||(!intruderPresetApplied&&prior.relative));
+ const corners=!radial&&prior.corners&&!$('propIntruderReset').checked&&rounded===prior.rounded&&(intruderPresetApplied||Math.abs(prior.angle-angle)<.001)?prior.corners:null;
+ o.intruderCoverage={enabled:$('propIntruderEnabled').checked,angle,reachM,reach,relative,rounded,color,...(corners?{corners}:{}),
   ...(validIntruderPresetFor(type,intruderPresetDraft)?{preset:intruderPresetDraft}:{})};
 }
 
@@ -2906,7 +2948,7 @@ function scalePointTap(clientX,clientY){
 function cameraAngle(a,b){return(Math.atan2((b.y-a.y)*img.height,(b.x-a.x)*img.width)*180/Math.PI+360)%360}
 function drawCameraTriangle(c,p,type,size,color,rotation=0){if(type==='fireEvacArrow'||type==='fireWayfindingSign')return drawSystemSymbol(c,p,type,size,color,rotation);const r=Math.max(2,size),angle=(Number(rotation)||0)*Math.PI/180;c.save();c.translate(p.x,p.y);c.rotate(angle);drawBeamTriangle(c,{x:0,y:0},{x:r*2.4,y:0},r,color);c.fillStyle=color;c.beginPath();c.arc(0,0,Math.max(1.5,r*.16),0,Math.PI*2);c.fill();c.restore();c.save();const fontSize=Math.max(5,r*.5);c.font=`800 ${fontSize}px system-ui`;c.textAlign='center';c.textBaseline='bottom';const label=SYSTEM_SYMBOLS[type].glyph,width=c.measureText(label).width;c.fillStyle='#fffffff0';c.fillRect(p.x-width/2-2,p.y-r*.85-fontSize*1.1,width+4,fontSize*1.25);c.fillStyle=color;c.fillText(label,p.x,p.y-r*.85);c.restore()}
 function cameraAimHandle(){if(selection.length!==1||selection[0].type!=='symbols'||!refVisible(selection[0])||isRefLocked(selection[0])||!img)return null;const o=getObj(selection[0]);if(!isDirectionalDevice(o?.type)||(state.systemType==='cctv'&&isCameraType(o.type)&&cctvCoverage(o).enabled)||
-  (state.systemType==='security'&&showIntruderCoverage&&planScaleCalibration()&&intruderCoverageKind(o.type)&&intruderCoverage(o).enabled&&intruderCoverage(o).reachM))return null;const p=screenPoint(o),angle=(drawing?.mode==='cameraAim'&&drawing.id===o.id?drawing.rotation:Number(o.rotation)||0)*Math.PI/180,r=Math.min(img.width,img.height)*.018*transform().s*(o.scale||1),reach=Math.max(48,r*2.4+24);return{id:o.id,base:p,x:p.x+Math.cos(angle)*reach,y:p.y+Math.sin(angle)*reach}}
+  (state.systemType==='security'&&surveyMode&&showIntruderCoverage&&intruderCoverageKind(o.type)&&intruderCoverage(o).enabled&&intruderCoverage(o).reachM))return null;const p=screenPoint(o),angle=(drawing?.mode==='cameraAim'&&drawing.id===o.id?drawing.rotation:Number(o.rotation)||0)*Math.PI/180,r=Math.min(img.width,img.height)*.018*transform().s*(o.scale||1),reach=Math.max(48,r*2.4+24);return{id:o.id,base:p,x:p.x+Math.cos(angle)*reach,y:p.y+Math.sin(angle)*reach}}
 function cameraAimHit(x,y){const h=cameraAimHandle(),r=canvas.getBoundingClientRect();return h&&Math.hypot(x-r.left-h.x,y-r.top-h.y)<=22?h:null}
 
 /* Optical estimate for a rectilinear lens; manufacturers' measured FOV takes precedence. */
@@ -2919,7 +2961,7 @@ function cctvCoverage(o){
  const corners=globalThis.ZoneSketchCoverage?.coverageCorners({angle,corners:d.corners});
  return{enabled:d.enabled===true,angle,...(corners?{corners}:{}),reach:clamp(Number(d.reach)||20,3,CCTV_PLAN_REACH_MAX),reachM:Number.isFinite(Number(d.reachM))&&Number(d.reachM)>0?Number(d.reachM):null,sensorWidthMm,focalLengthMm,lensMode,rounded:d.rounded===true,ptz:d.ptz===true,color:/^#[0-9a-f]{6}$/i.test(d.color||'')?d.color:'#426be9'};
 }
-function cctvReachPixels(d,w,h,data=state){const scale=planScaleCalibration(data,w,h);return scale&&Number.isFinite(d.reachM)&&d.reachM>0?d.reachM*scale.pixelsPerMetre:Math.min(w,h)*d.reach/100}
+function cctvReachPixels(d,w,h,data=state){const scale=planScaleCalibration(data,w,h);return scale&&!d.relative&&Number.isFinite(d.reachM)&&d.reachM>0?d.reachM*scale.pixelsPerMetre:Math.min(w,h)*d.reach/100}
 function cctvCoverageEstimate(o,data=state,w=img?.width,h=img?.height){
  const d=cctvCoverage(o),cal=w&&h?planScaleCalibration(data,w,h):null;
  // Older cameras can store their reach as a percentage of the plan. Convert
@@ -2957,7 +2999,7 @@ function clipCoverageAtWalls(c,center,radius,walls){
 function drawCctvCoverage(c,o,map,w,h,preview=null,data=state,walls=coverageOverlayWalls(data,map),distinguishManual=false){
  const detector=data.systemType==='security';if(detector?!intruderCoverageKind(o.type):!isCameraType(o.type))return;
  const d=preview||(detector?intruderCoverage(o):cctvCoverage(o));
- if(detector&&(!d.reachM||!planScaleCalibration(data,w,h))||!d.enabled)return;
+ if(!d.enabled)return;
  const p=map(o),rot=(Number(o.rotation)||0)*Math.PI/180,half=d.angle*Math.PI/360,r=cctvReachPixels(d,w,h,data);
  const outline=()=>{
   c.beginPath();if(d.radial)c.arc(p.x,p.y,r,0,Math.PI*2);else c.moveTo(p.x,p.y);
@@ -2985,7 +3027,7 @@ function drawCctvCoverage(c,o,map,w,h,preview=null,data=state,walls=coverageOver
 function cctvDrawCorners(d){return d.corners||[{angle:-d.angle/2,fraction:1},{angle:d.angle/2,fraction:1}]}
 function cctvCoverageHandles(){
  const detector=state.systemType==='security';
- if(navMode||tool!=='select'||(detector?(!surveyMode||!showIntruderCoverage||!planScaleCalibration()):state.systemType!=='cctv')||selection.length!==1||selection[0].type!=='symbols'||!img||!refVisible(selection[0])||isRefLocked(selection[0]))return null;
+ if(navMode||tool!=='select'||(detector?(!surveyMode||!showIntruderCoverage):state.systemType!=='cctv')||selection.length!==1||selection[0].type!=='symbols'||!img||!refVisible(selection[0])||isRefLocked(selection[0]))return null;
  const o=getObj(selection[0]);if(detector?!intruderCoverageKind(o?.type):!isCameraType(o?.type))return null;
  const v=transform(),p=screenPoint(o),preview=drawing?.mode==='cameraFov'&&drawing.id===o.id?drawing:null;
  const d=preview?.coverage||(detector?intruderCoverage(o):cctvCoverage(o));if(!d.enabled||detector&&!d.reachM)return null;
@@ -3025,7 +3067,7 @@ function cctvCoverageHit(e){
 function cctvResizeForDrag(coverage,radius,v,cal){
  const shortEdge=Math.min(img.width,img.height)*v.s;
  const reach=clamp(100*radius/shortEdge,3,CCTV_PLAN_REACH_MAX);
- return {...coverage,reach,...(cal?{reachM:clamp(radius*cal.metresPerPixel,.1,Object.hasOwn(coverage,'radial')?1000:10000)}:{})};
+ return {...coverage,reach,...(Object.hasOwn(coverage,'radial')?{relative:!cal}:{}),...(cal?{reachM:clamp(radius*cal.metresPerPixel,.1,Object.hasOwn(coverage,'radial')?1000:10000)}:{})};
 }
 function updateCctvTouch(e,d){
  const o=state.symbols.find(s=>s.id===d.id);if(!o)return;
@@ -3318,9 +3360,9 @@ function resizeSelectionFromHandle(d,target){const old=d.bounds,t=snapGridPoint(
 function refSelected(ref){return selection.some(r=>r.type===ref.type&&r.id===ref.id)}
 function refsForGroup(group){return allRefs().filter(r=>getObj(r)?.group===group&&refVisible(r)&&!isRefLocked(r))}
 function selectionState(){const groups=[...new Set(selection.map(r=>getObj(r)?.group).filter(Boolean))],allSame=groups.length===1&&selection.length>0&&selection.every(r=>getObj(r)?.group===groups[0]);return{allSame,canGroup:selection.length>=2&&!allSame,canUngroup:allSame}}
-function syncSelectionBar(){const bar=$('selectionBar');bar.hidden=!selection.length;const st=selectionState();$('makeGroup').disabled=!st.canGroup;$('breakGroup').disabled=!st.canUngroup;$('propertiesSelected').disabled=selection.length!==1;const det=intruderSelectedDetector(),d=det&&intruderCoverage(det),scale=det&&planScaleCalibration(),coverageButton=$('intruderSelectedCoverage');
- coverageButton.hidden=!det;coverageButton.textContent=!scale?'Calibrate for coverage':d.enabled&&d.reachM?'Coverage settings':'Set coverage';
- if(!selection.length)return;$('selectionText').textContent=selection.length+' item'+(selection.length===1?'':'s')+(st.allSame?' · grouped':'')+' selected'+(d&&scale&&d.enabled&&d.reachM&&showIntruderCoverage?(d.radial?' · Gold: resize radius':' · Gold: aim + range · Blue: trim corners'):selection.length===1&&isDirectionalDevice(getObj(selection[0])?.type)?(state.systemType==='cctv'&&isCameraType(getObj(selection[0])?.type)&&cctvCoverage(getObj(selection[0])).enabled?' · Gold: aim + range · Blue: trim corners':' · drag the gold handle to aim'):'');$('groupSelected').disabled=!st.canGroup;$('ungroupSelected').disabled=!st.canUngroup}
+function syncSelectionBar(){const bar=$('selectionBar');bar.hidden=!selection.length;const st=selectionState();$('makeGroup').disabled=!st.canGroup;$('breakGroup').disabled=!st.canUngroup;$('propertiesSelected').disabled=selection.length!==1;const det=intruderSelectedDetector(),d=det&&intruderCoverage(det),coverageButton=$('intruderSelectedCoverage');
+ coverageButton.hidden=!det;coverageButton.textContent=d?.enabled?'Coverage settings':'Set coverage';
+ if(!selection.length)return;$('selectionText').textContent=selection.length+' item'+(selection.length===1?'':'s')+(st.allSame?' · grouped':'')+' selected'+(d&&d.enabled&&showIntruderCoverage?(d.radial?' · Gold: resize radius':' · Gold: aim + range · Blue: trim corners'):selection.length===1&&isDirectionalDevice(getObj(selection[0])?.type)?(state.systemType==='cctv'&&isCameraType(getObj(selection[0])?.type)&&cctvCoverage(getObj(selection[0])).enabled?' · Gold: aim + range · Blue: trim corners':' · drag the gold handle to aim'):'');$('groupSelected').disabled=!st.canGroup;$('ungroupSelected').disabled=!st.canUngroup}
 function groupSelection(){const st=selectionState();if(!st.canGroup)return;push();const g=uid();for(const r of selection){const o=getObj(r);if(o)o.group=g}changed();setHint('Group created · use Select / Move to move it as one');setTimeout(hint,1200)}
 function ungroupSelection(){const st=selectionState();if(!st.canUngroup)return;push();for(const r of selection){const o=getObj(r);if(o)o.group=null}changed();setHint('Group separated');setTimeout(hint,900)}
 $('groupSelected').onclick=groupSelection;$('ungroupSelected').onclick=ungroupSelection;$('makeGroup').onclick=groupSelection;$('breakGroup').onclick=ungroupSelection;
@@ -3346,10 +3388,10 @@ function syncCctvOpticsInputs(){
 }
 for(const id of ['propFovAngleMode','propFovSensor','propFovFocal'])$(id).addEventListener('input',syncCctvOpticsInputs);
 $('propFovReach').oninput=()=>$('propFovReachValue').textContent=Math.round(Number($('propFovReach').value))+'%';
-$('propSave').onclick=()=>{if(selection.length!==1)return;const ref=selection[0],o=getObj(ref);if(!o||isRefLocked(ref))return;if(ref.type==='symbols'&&state.systemType==='security'&&!$('propIntruderCoverage').hidden){const field=$('propIntruderHeight');if(field.value&&!field.checkValidity()){field.reportValidity();return}const r=Number($('propIntruderReach').value);if(!Number.isFinite(r)||r<.1||r>1000){setHint('Enter a valid detector reach or radius in metres');$('propIntruderReach').focus();return}}
+$('propSave').onclick=()=>{if(selection.length!==1)return;const ref=selection[0],o=getObj(ref);if(!o||isRefLocked(ref))return;if(ref.type==='symbols'&&state.systemType==='security'&&!$('propIntruderCoverage').hidden){const field=$('propIntruderHeight');if(field.value&&!field.checkValidity()){field.reportValidity();return}const r=planScaleCalibration()?$('propIntruderReach'):$('propIntruderPercent');if(!r.value||!r.checkValidity()){r.reportValidity();r.focus();return}}
  if($('propertyModal').classList.contains('coverageOnly')){
   if(o!==intruderSelectedDetector())return;
-  push();saveIntruderCoverage(o,o.type);closeProperties();changed();
+  push();saveIntruderCoverage(o,o.type);if(hasEditableDirection(o.type))o.rotation=Number($('propCameraAngle').value)||0;closeProperties();changed();
   if(intruderCoverage(o).enabled)showIntruderGripHint();
   return;
  }
@@ -3541,7 +3583,7 @@ canvas.onpointermove=e=>{if(drawing?.mode==='fireDoorTap'&&drawing.door&&fireMar
 canvas.onpointerup=e=>{if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);if(gesture?.ids.includes(e.pointerId))gesture=null;if(pinchIds.has(e.pointerId)){pinchIds.delete(e.pointerId);drawing=null;return}if(!img)return;if(surveyFireMark&&fireSurveyEnabled()){const q=drawing;drawing=null;fireMarkFinish(q,e);return}if(scalePick){const tap=drawing;drawing=null;if(tap?.mode==='scalePick'&&tap.pointerId===e.pointerId&&Math.hypot(e.clientX-tap.startClient.x,e.clientY-tap.startClient.y)<=16)scalePointTap(e.clientX,e.clientY);else{scalePick.preview=null;setHint('Tap a point without dragging');draw()}return}if(connectionMode&&!navMode){const tap=drawing;drawing=null;if(tap?.mode==='connectionTap'&&Math.hypot(e.clientX-tap.start.x,e.clientY-tap.start.y)<14)connectionTap(e.clientX,e.clientY);return}if(navMode){drawing=null;return}if(toolLockReason(tool)){drawing=null;return}if(drawing?.mode==='planEditTap'){const d=drawing;drawing=null;if(Math.hypot(e.clientX-d.startClient.x,e.clientY-d.startClient.y)<=12)({joinWalls:joinWallTap,splitWall:splitWallAt,trim:trimExtendAt})[d.tool](e.clientX,e.clientY);else draw();return}if(tool==='erase'){if(drawing?.mode==='eraseSwipe'&&drawing.pointerId===e.pointerId)finishEraseSwipe(e.clientX,e.clientY);return}if(tool==='wallEnds'&&drawing?.mode==='wallEnd'){const moved=drawing.moved;drawing=null;if(moved){splitExistingWalls();changed();setHint('Wall end moved · nearby junctions snap automatically');setTimeout(hint,900)}else draw();return}if(drawing?.mode==='cameraFov'){
  const d=drawing,o=state.symbols.find(s=>s.id===d.id);updateCctvTouch(e,d);drawing=null;
  if(o&&(d.original!==d.coverage||d.originalRotation!==d.rotation)){
-  push();if(d.original!==d.coverage){if(d.detector){const {enabled,angle,reachM,corners,preset}=d.coverage;o.intruderCoverage={enabled,angle,reachM,...(corners?{corners}:{}),...(preset?{preset}:{})}}else{const preset=checkedCameraPreset(o.coverage?.cameraPreset);o.coverage={...d.coverage,...(preset?{cameraPreset:preset}:{})}}}if(d.originalRotation!==d.rotation)o.rotation=d.rotation;changed();
+  push();if(d.original!==d.coverage){if(d.detector){o.intruderCoverage=detectorCoverageRecord(d.coverage)}else{const preset=checkedCameraPreset(o.coverage?.cameraPreset);o.coverage={...d.coverage,...(preset?{cameraPreset:preset}:{})}}}if(d.originalRotation!==d.rotation)o.rotation=d.rotation;changed();
  }else draw();
  return
 }if(drawing?.mode==='cameraAim'){const d=drawing,o=state.symbols.find(s=>s.id===d.id);drawing=null;if(o&&Math.abs((Number(o.rotation)||0)-d.rotation)>.01){push();o.rotation=d.rotation;changed()}else draw();return}if(drawing?.mode==='wallSymbol'){const pos=wallSymbolPosition(point(e.clientX,e.clientY),symbolStamp,symbolStampScale);drawing=null;push();state.symbols.push({id:uid(),...pos,type:symbolStamp,color:symbolColor,scale:symbolStampScale,scope:surveyMode?'survey':'plan',group:null,...detectorStampFields()});snapGuide=null;changed();if(surveyMode)surveyPlacementSound(symbolStamp);return}if(drawing?.mode==='cameraSymbol'){const d=drawing,tip=point(e.clientX,e.clientY),a=screenPoint(d.rawStart||d.start),b=screenPoint(tip),rotation=Math.hypot(a.x-b.x,a.y-b.y)>12?cameraAngle(d.start,tip):(d.start.rotation||0);drawing=null;push();state.symbols.push({id:uid(),...d.start,type:symbolStamp,color:symbolColor,scale:symbolStampScale,rotation,...(isCameraType(symbolStamp)?{coverage:{enabled:true,angle:75,reach:20,reachM:planScaleCalibration()?Math.max(.1,Number((Math.min(img.width,img.height)*.2*planScaleCalibration().metresPerPixel).toFixed(2))):null,lensMode:'manual',sensorWidthMm:5.6,focalLengthMm:2.8,rounded:false,ptz:symbolStamp==='cctvPtz',color:'#426be9'}}:{}),scope:surveyMode?'survey':'plan',group:null,...detectorStampFields()});changed();if(surveyMode)surveyPlacementSound(symbolStamp);setHint((isDirectionalIntruder(symbolStamp)?'Detector':'Camera')+' placed · select it and drag the gold handle to aim');setTimeout(hint,1600);return}if(tool==='symbol'&&symbolStamp==='beam'&&drawing?.mode==='beamSymbol'){const d=drawing,tip=inputPoint(e.clientX,e.clientY),a=screenPoint(d.start),b=screenPoint(tip);drawing=null;if(Math.hypot(a.x-b.x,a.y-b.y)<18){setHint('Drag the beam triangle further so its direction is clear');setTimeout(hint,1200);draw();return}push();state.symbols.push({id:uid(),x:d.start.x,y:d.start.y,beamEnd:{x:tip.x,y:tip.y},type:'beam',color:symbolColor,scale:symbolStampScale,rotation:0,scope:surveyMode?'survey':'plan',group:null});changed();if(surveyMode)surveyPlacementSound('beam');setHint('Beam placed · triangle points where your finger finished');setTimeout(hint,1000);return}if(['symbol','quickLabel','label','note','pinNote','pinPhoto','erase','poly','layoutPoly'].includes(tool)&&tapStart&&Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)>12){drawing=null;return}
@@ -4259,14 +4301,37 @@ document.querySelectorAll('[data-menu-tool],[data-symbol],[data-detail-tool]').f
 
 const SURVEY_FAVOURITE_KEY='zoneSketchSurveyDeviceFavouritesV1',MAX_SURVEY_FAVOURITES=9;
 let surveyDeviceFavourites=loadSurveyDeviceFavourites();
-function normaliseSurveyDeviceFavourite(raw){if(!raw||!(raw.type in symbolNames)||raw.type==='you')return null;const color=/^#[0-9a-f]{6}$/i.test(raw.color||'')?raw.color:'#172333',scale=Math.max(.10,Math.min(4,Number(raw.scale)||1));return{type:['fireEvacArrow','fireEvacExit'].includes(raw.type)?'fireWayfindingSign':raw.type,color,scale}}
+function normaliseSurveyDeviceFavourite(raw){
+ if(!raw||!(raw.type in symbolNames)||raw.type==='you')return null;
+ const color=/^#[0-9a-f]{6}$/i.test(raw.color||'')?raw.color:'#172333',scale=Math.max(.10,Math.min(4,Number(raw.scale)||1));
+ const type=['fireEvacArrow','fireEvacExit'].includes(raw.type)?'fireWayfindingSign':raw.type;
+ const detector=raw.detector?.type===type?detectorTemplate(raw.detector):null;
+ return {type,color,scale,...(detector?{detector}:{})};
+}
 function loadSurveyDeviceFavourites(){try{const raw=JSON.parse(localStorage.getItem(SURVEY_FAVOURITE_KEY));if(Array.isArray(raw))return raw.map(normaliseSurveyDeviceFavourite).filter(Boolean).slice(0,MAX_SURVEY_FAVOURITES)}catch(e){}return[]}
-function surveyFavouriteSame(a,b){return!!a&&!!b&&a.type===b.type&&String(a.color).toLowerCase()===String(b.color).toLowerCase()&&Math.abs((Number(a.scale)||1)-(Number(b.scale)||1))<.001}
+function surveyFavouriteSame(a,b){return!!a&&!!b&&a.type===b.type&&String(a.color).toLowerCase()===String(b.color).toLowerCase()&&Math.abs((Number(a.scale)||1)-(Number(b.scale)||1))<.001&&JSON.stringify(a.detector??null)===JSON.stringify(b.detector??null)}
 function persistSurveyDeviceFavourites(){try{localStorage.setItem(SURVEY_FAVOURITE_KEY,JSON.stringify(surveyDeviceFavourites))}catch(e){}if($('favouriteMenu').classList.contains('open'))renderFavouriteSearch('plan');renderSurveyDeviceFavourites();syncFavouriteActive()}
-function surveyFavouriteText(f){return symbolNames[f.type]||f.type}
-function syncSurveyDeviceFavouriteActive(){document.querySelectorAll('.surveyFavouriteQuick').forEach(b=>{const f=surveyDeviceFavourites[Number(b.dataset.favouriteIndex)];b.classList.toggle('active',!!f&&tool==='symbol'&&symbolStamp===f.type&&String(symbolColor).toLowerCase()===String(f.color).toLowerCase()&&Math.abs(symbolStampScale-f.scale)<.001)})}
-function activateSurveyDeviceFavourite(index){const f=surveyDeviceFavourites[index];if(!f||!allowedSymbolTypes('survey').has(f.type))return;symbolStamp=f.type;symbolColor=f.color;setSymbolStampScale(f.scale);renderSymbolColors();setTool('symbol');closeToolMenus();syncSurveyDeviceFavouriteActive();favouriteFeedback(surveyFavouriteText(f)+' ready')}
-function addCurrentSurveyDeviceFavourite(){if(!surveyMode){favouriteFeedback('Switch to Survey mode to save a device favourite');return}const f=normaliseSurveyDeviceFavourite({type:symbolStamp,color:symbolColor,scale:symbolStampScale});if(!f||!allowedSymbolTypes('survey').has(f.type)){favouriteFeedback('Choose a survey device first');return}if(surveyDeviceFavourites.some(x=>surveyFavouriteSame(x,f))){favouriteFeedback('That device, colour and size is already saved');return}if(surveyDeviceFavourites.length>=MAX_SURVEY_FAVOURITES){favouriteFeedback('Maximum 9 survey favourites · remove one first');return}surveyDeviceFavourites.push(f);persistSurveyDeviceFavourites();favouriteFeedback(surveyFavouriteText(f)+' saved to the side')}
+function surveyFavouriteText(f){return f.detector?.intruderCoverage?.preset?.model||symbolNames[f.type]||f.type}
+function currentSurveyFavourite(){
+ return normaliseSurveyDeviceFavourite({type:symbolStamp,color:symbolColor,scale:symbolStampScale,detector:detectorStamp});
+}
+function syncSurveyDeviceFavouriteActive(){const active=tool==='symbol'?currentSurveyFavourite():null;document.querySelectorAll('.surveyFavouriteQuick').forEach(b=>b.classList.toggle('active',surveyFavouriteSame(surveyDeviceFavourites[Number(b.dataset.favouriteIndex)],active)))}
+function activateSurveyDeviceFavourite(index){
+ const f=surveyDeviceFavourites[index];if(!f||!allowedSymbolTypes('survey').has(f.type))return;
+ symbolStamp=f.type;symbolColor=f.color;setSymbolStampScale(f.scale);renderSymbolColors();setTool('symbol');detectorStamp=f.detector||null;
+ closeToolMenus();syncSurveyDeviceFavouriteActive();favouriteFeedback(surveyFavouriteText(f)+' ready');
+}
+function saveSurveyFavouriteEntry(f){
+ if(!f||!allowedSymbolTypes('survey').has(f.type)){favouriteFeedback('Choose a survey device first');return false}
+ if(surveyDeviceFavourites.some(x=>surveyFavouriteSame(x,f))){favouriteFeedback('That device setup is already saved');return true}
+ if(surveyDeviceFavourites.length>=MAX_SURVEY_FAVOURITES){favouriteFeedback('Maximum 9 survey favourites · remove one first');return false}
+ surveyDeviceFavourites.push(f);persistSurveyDeviceFavourites();favouriteFeedback(surveyFavouriteText(f)+' saved to the side');return true;
+}
+function addCurrentSurveyDeviceFavourite(){
+ if(!surveyMode){favouriteFeedback('Switch to Survey mode to save a device favourite');return}
+ const selected=tool==='select'?intruderSelectedDetector():null;
+ saveSurveyFavouriteEntry(selected?normaliseSurveyDeviceFavourite({...selected,detector:detectorTemplate(selected)}):currentSurveyFavourite());
+}
 function removeSurveyDeviceFavourite(index){const f=surveyDeviceFavourites[index];if(!f)return;surveyDeviceFavourites.splice(index,1);persistSurveyDeviceFavourites();favouriteFeedback(surveyFavouriteText(f)+' removed')}
 function renderSurveyDeviceFavourites(){const rail=$('surveyFavouriteButtons'),list=$('surveyFavouriteManagerList');if(!rail||!list)return;rail.textContent='';list.textContent='';surveyDeviceFavourites.forEach((f,index)=>{if(!allowedSymbolTypes('survey').has(f.type))return;const b=document.createElement('button'),sw=document.createElement('span'),label=document.createElement('span');b.className='surveyFavouriteQuick';b.dataset.favouriteIndex=index;b.style.setProperty('--fav-color',f.color);b.title=surveyFavouriteText(f)+' · '+f.color+' · '+f.scale.toFixed(2)+'×';sw.className='surveyFavouriteSwatch';label.className='surveyFavouriteLabel';label.textContent=surveyFavouriteText(f);b.append(sw,label);b.onclick=()=>activateSurveyDeviceFavourite(index);rail.append(b);const row=document.createElement('div'),pick=document.createElement('button'),psw=document.createElement('span'),words=document.createElement('span'),name=document.createElement('strong'),meta=document.createElement('small'),remove=document.createElement('button');row.className='surveyFavouriteManageRow';pick.className='surveyFavouriteManagePick';psw.className='surveyFavouriteSwatch';psw.style.setProperty('--fav-color',f.color);name.textContent=surveyFavouriteText(f);meta.textContent=f.color.toUpperCase()+' · '+f.scale.toFixed(2)+'×';words.append(name,meta);pick.append(psw,words);pick.onclick=()=>activateSurveyDeviceFavourite(index);remove.className='surveyFavouriteRemove';remove.textContent='×';remove.title='Remove favourite';remove.onclick=e=>{e.stopPropagation();removeSurveyDeviceFavourite(index)};row.append(pick,remove);list.append(row)});
  for(const key of favourites){
@@ -4280,7 +4345,7 @@ function renderSurveyDeviceFavourites(){const rail=$('surveyFavouriteButtons'),l
   row.append(run,remove);list.append(row);
  }
  if($('surveyFavouriteMenu').classList.contains('open'))renderFavouriteSearch('survey');
- $('surveyFavouriteManagerCount').textContent=surveyDeviceFavourites.length+' of '+MAX_SURVEY_FAVOURITES+' favourites';const hint=$('surveyFavouriteHint');if(hint)hint.textContent=surveyMode?(surveyDeviceFavourites.length+' of 9 saved · favourites remember device, colour and size'):'Survey mode only · switch to Survey to save device favourites';for(const id of ['saveSurveyFavourite','saveSurveyFavouriteManager'])if($(id))$(id).disabled=!surveyMode||surveyDeviceFavourites.length>=MAX_SURVEY_FAVOURITES;syncSurveyDeviceFavouriteActive()}
+ $('surveyFavouriteManagerCount').textContent=surveyDeviceFavourites.length+' of '+MAX_SURVEY_FAVOURITES+' favourites';const hint=$('surveyFavouriteHint');if(hint)hint.textContent=surveyMode?(surveyDeviceFavourites.length+' of 9 saved · favourites remember model, coverage, colour and size'):'Survey mode only · switch to Survey to save device favourites';for(const id of ['saveSurveyFavourite','saveSurveyFavouriteManager'])if($(id))$(id).disabled=!surveyMode||surveyDeviceFavourites.length>=MAX_SURVEY_FAVOURITES;syncSurveyDeviceFavouriteActive()}
 $('saveSurveyFavourite').onclick=e=>{e.stopPropagation();addCurrentSurveyDeviceFavourite()};
 $('saveSurveyFavouriteManager').onclick=e=>{e.stopPropagation();addCurrentSurveyDeviceFavourite()};
 $('surveyFavouriteManager').onclick=()=>openFavouritePicker('survey',$('surveyFavouriteManager'));
@@ -6869,7 +6934,7 @@ function prepare(){
  const cal=planScaleCalibration(),radii=globalThis.zsCoverageGuideRadii?.()||{smoke:7.5,heat:5.3};
  const installedOnly=!!state.coverageSettings?.installed;
  const devices=symbolsForMode(state.layers?.symbols===false?[]:state.symbols,'survey').filter(o=>recordState(o)!=='removed'&&recordVisible(o)&&(!installedOnly||['existing','installed','verified'].includes(recordState(o)))).map(o=>({id:o.id,type:o.type,x:o.x,y:o.y,rotation:Number(o.rotation)||0,
-  ...(state.systemType==='cctv'?{coverage:cctvCoverageEstimate(o)}:state.systemType==='security'?{coverage:intruderCoverage(o)}:{radiusM:radii[o.type]})}));
+  ...(state.systemType==='cctv'?{coverage:cctvCoverageEstimate(o)}:state.systemType==='security'?{coverage:intruderCoverageEstimate(o)}:{radiusM:radii[o.type]})}));
  const walls=coverageOverlayWalls(state,p=>p,state.systemType==='fire').map(points=>({kind:'wall',points}));
  return {discipline:state.systemType==='security'?'intruder':state.systemType,area:review.area,floor:{width:img.width,height:img.height,metresPerPixel:cal?.metresPerPixel},devices,walls,scope:review.scope};
 }
@@ -8082,9 +8147,9 @@ function buildModel(demo,data=state,image=img,floorInfo=activeFloor()){
   siteStairs.push({key:'stair:'+i,number,label:number?'Stair '+number:'Unnumbered stairs',x1,x2,y1,y2,start:point((x1+x2)/2,(y1+y2)/2)});
  }
  const devices=((data.layers?.symbols===false?[]:data.symbols)||[]).filter(o=>o.id&&o.type!=='you'&&ok(o)&&recordState(o)!=='removed').slice(0,1500).map(o=>{
-  const camera=isCameraType(o.type),detector=data.systemType==='security'&&!!intruderCoverageKind(o.type),optics=camera?cctvCoverageEstimate(o):detector?intruderCoverage(o):null;
+  const camera=isCameraType(o.type),detector=data.systemType==='security'&&!!intruderCoverageKind(o.type),optics=camera?cctvCoverageEstimate(o):detector?intruderCoverageEstimate(o,data,image.width,image.height):null;
   const preset=camera?checkedCameraPreset(o.coverage?.cameraPreset):null;
-  return {id:o.id,name:o.systemData?.name||o.reference||(detector?optics?.preset?.model:null)||symbolNames[o.type]||(camera?'Camera':'Device'),...map(o),type:camera?'camera':detector?'detector':o.type,glyph:o.type,color:o.color,scale:o.scale,rotation:Number(o.rotation)||0,angle:optics?.angle,presetVertical:preset?.verticalAngle,recordingWidth:preset?.width,reach:cal?optics?.reachM:optics?.reach*Math.min(w,h)/100,coverageColor:optics?.color,coverageOn:optics?.enabled,detectorPreset:detector?optics?.preset:null,customCorners:optics?.corners,corners:camera?cctvDrawCorners(optics):null,radial:!!optics?.radial,rounded:optics?.rounded,survey3d:{...o.survey3d},original:o};
+  return {id:o.id,name:o.systemData?.name||o.reference||(detector?optics?.preset?.model:null)||symbolNames[o.type]||(camera?'Camera':'Device'),...map(o),type:camera?'camera':detector?'detector':o.type,glyph:o.type,color:o.color,scale:o.scale,rotation:Number(o.rotation)||0,angle:optics?.angle,presetVertical:preset?.verticalAngle,recordingWidth:preset?.width,reach:cal?optics?.reachM:optics?.reach*Math.min(w,h)/100,coverageColor:optics?.color,coverageOn:optics?.enabled,detectorPreset:detector?optics?.preset:null,customCorners:optics?.corners||(detector&&!optics.radial&&!optics.rounded?cctvDrawCorners(optics):null),corners:camera?cctvDrawCorners(optics):null,radial:!!optics?.radial,rounded:optics?.rounded,survey3d:{...o.survey3d},original:o};
  });
  const fireGuideWalls=data.systemType==='fire'?allWalls.concat(
   ['doors','windows','shutters'].flatMap(k=>(data[k]||[]).filter(o=>ok(o.a)&&ok(o.b)&&recordState(o)!=='removed').slice(0,1200).map(o=>[map(o.a),map(o.b)]))
@@ -12207,7 +12272,16 @@ function paintHordeReport(){
   el('HordeDetectionLocate').hidden=!seen;
  }
  paintCameraHordeReport();
- if(camera||ring){box.dataset.gap='false';return;}
+ if(ring){
+  box.dataset.gap=String(r.misses.length>0);
+  el('HordeSilent').hidden=false;el('HordeBasis').hidden=false;
+  el('HordeSilent').textContent=!r.entered?'No marked opening crossed. No distance inside to report.':
+   r.silent?'Furthest inside before a first detection: '+fmt(r.silent.metres)+' m.':
+   'No undetected distance inside recorded.';
+  el('HordeBasis').textContent='Test distance along a simulated run, measured from a marked opening it crossed. Distance outside is not counted. Use this as a prompt to review placement and confirm on site.';
+  return;
+ }
+ if(camera){box.dataset.gap='false';return;}
  box.dataset.gap=String(r.misses.length>0);
  const count=r.misses.length, noun=count===1?'zombie':'zombies';
  el('HordeLocate').hidden=!(r.gapMarker||r.deepest);
