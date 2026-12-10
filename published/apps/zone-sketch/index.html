@@ -8978,10 +8978,10 @@ function fireRoomUi(){
  const {total,missing,limited}=checkFireRooms();
  n.textContent=!total?'No enclosed rooms detected. Trace room walls and doors first.':(missing.length?missing.length+' of '+total+' checked rooms: no marked route found. '+missing.slice(0,6).map(x=>x.name).join(', ')+(missing.length>6?', …':'.'):'A marked route was found from all '+total+' sampled rooms.')+(limited?' Checked the first 60 rooms.':'')+' Drawing check only, not an assessment of safe escape.';
 }
-function signedFireRoutes(starts=fire.route){
+function signedFireRoutes(starts=fire.route,slotOffset=0){
  const {marks,links}=fireWayfinding(),crossesWall=fireCrossesWall;
  const inside=q=>q.x>=.08&&q.y>=.08&&q.x<=model.w-.08&&q.y<=model.h-.08;
- return starts.map((start,i)=>fireSearchRoute(fireMarkedRoute(start,marks,links),marks,fireSegmentBlocked,links,crossesWall,inside,i));
+ return starts.map((start,i)=>fireSearchRoute(fireMarkedRoute(start,marks,links),marks,fireSegmentBlocked,links,crossesWall,inside,i+slotOffset));
 }
 function renderFireSign(svgPoint,world,o){
  const [x,y]=svgPoint(point(o.x,o.y,heightOf(o))),u=1/view.zoom;
@@ -9388,7 +9388,12 @@ function simulateFireCrowd(actors,field,start,speed,duration,seed,options={}){
  for(let j=0;j<=count;j++){
   const t=Math.min(duration,j*fireCrowdStep),dt=j?Math.min(fireCrowdStep,duration-(j-1)*fireCrowdStep):0;
   const moving=people.map(a=>a.outcome!=='hospitalised'&&a.outcome!=='jumping'&&a.outcome!=='fatal'&&a.outcome!=='exit'&&a.outcome!=='stuck'&&a.outcome!=='signal'&&a.outcome!=='unresponsive'&&a.depart!==null&&t>=a.depart&&t>=a.fallUntil&&t>=(a.hesitateUntil||0)&&a.followCarry==null);
-  const current=people.map(a=>a.outcome==='exit'||a.outcome==='fatal'||a.outcome==='hospitalised'||a.outcome==='jumping'?a.frames.at(-1):a.heldAt||callPointPrelude(a.callPoint,t,pos(a)));
+  const current=people.map((a,i)=>{
+   if(a.outcome==='exit'||a.outcome==='fatal'||a.outcome==='hospitalised'||a.outcome==='jumping')return a.frames.at(-1);
+   const row=options.ordinaryRows?.[i];
+   const ambient=row&&!row.fixed&&a.ordinaryAt==null&&!a.heldAt?fireOrdinaryPose(row,Math.min(t,alarm??Infinity)):null;
+   return a.heldAt||callPointPrelude(a.callPoint,t,ambient||pos(a));
+  });
   // Check twice a simulated second. The last two finished frames keep a
   // same-tick response from instantaneously propagating through the crowd.
   for(const [i,a] of people.entries()){
@@ -9415,6 +9420,24 @@ function simulateFireCrowd(actors,field,start,speed,duration,seed,options={}){
     if(a.smokeChain)a.speed=Math.max(a.speed,2.25);
     a.events.push({at:t,reason:'seesRunner',runner:signal+1,runners:choices.length});
    }
+  }
+  // Commit an occupant's current location once they respond. Ordinary motion
+  // is kept on the same floor; the usual route finder starts at that location.
+  if(options.ordinaryRows)for(const [i,a] of people.entries()){
+   const row=options.ordinaryRows[i],at=current[i];
+   if(!row||row.fixed||a.ordinaryAt!=null||!at)continue;
+   const band=options.smoke&&(options.smoke.density?.(at,t)??(options.smoke.sample(at)<=t?1:0));
+   if(!moving[i]&&!a.smokeChain&&!(alarm!==null&&t>=alarm)&&!band&&field.sample(at)>t)continue;
+   a.ordinaryAt=Math.min(t,alarm??Infinity);
+   a.ordinaryOrigin=point(at.x,at.y);
+   if(deltaFire(a.ordinaryOrigin,a.points[0])<.001)continue;
+   const route=options.ordinaryRoute?.(a.ordinaryOrigin,i,a)||{points:[a.ordinaryOrigin],exit:false};
+   const length=firePathLength(route.points);
+   pathFrom(a,route);
+   a.pathLength=length;a.length=route.searchLoop?Infinity:length;
+   a.searchLoop=route.searchLoop||null;a.loopLength=route.loopLength;
+   a.searchAt=route.searchAt??Infinity;a.foundAt=route.foundAt??0;
+   a.directExit=!!route.directExit;a.guidingSign=route.guidingSign;a.stuck=route.stuck;
   }
   if(options.smoke)for(const [i,a] of people.entries()){
    const at=current[i];
@@ -9629,7 +9652,8 @@ function simulateFireCrowd(actors,field,start,speed,duration,seed,options={}){
    const crew=carries.get(a.helpVictim)?.crew.length||0;
    return (a.smoky?fireSmokePace(a.exposure||0,a.thickness):1)*([1,.34,.62,.79][crew]??1);
   };
-  const future=people.map((a,i)=>moving[i]?pos(a,Math.min(a.length,a.walked+a.speed*pace(a)*dt)):current[i]);
+  const stepTime=a=>a.ordinaryAt==null?dt:Math.min(dt,Math.max(0,t-a.ordinaryAt));
+  const future=people.map((a,i)=>moving[i]?pos(a,Math.min(a.length,a.walked+a.speed*pace(a)*stepTime(a))):current[i]);
   // Keep the collision ordering stable while only testing pairs close enough to bump.
   const buckets=new Map(),nearby=people.length>=fireExperimentalFrom;
   if(nearby&&options.collisions!==false)for(let i=0;i<people.length;i++){
@@ -9664,7 +9688,7 @@ function simulateFireCrowd(actors,field,start,speed,duration,seed,options={}){
    }
   }
   flowTime=t;
-  const advance=people.map((a,i)=>moving[i]?a.speed*pace(a)*dt:0);
+  const advance=people.map((a,i)=>moving[i]?a.speed*pace(a)*stepTime(a):0);
   const gates=flow?.step(t,moving,advance);
   const proposed=gates?.positions??people.map((a,i)=>Math.min(a.length,a.walked+advance[i]));
   const spacing=options.spaceBodies?fireCrowdSpacing(people,current,moving,proposed,pos,plan):null;
@@ -10321,9 +10345,20 @@ function fireCalc(){
   return part?inFloor(part,()=>check(unplotFloor(a,part),unplotFloor(b,part))):check(a,b);
  };
  const gates=fireFlowGates(model);
- const crowd=signed&&el('FireCrowd').checked?simulateFireCrowd(actors,field,start,speed,duration,crowdSeed,{alarm,reroute,smoke,manual,noticed,looks,profiles:true,alarmRunners:true,runnerSight,directSmoke,smokeWayfinding:!!reroute,exitChoice,assistRoute,assistBlocked,assistPlan,flowGates:gates,huddle:fireHuddleLayout(model,gates,field),bypassClear,spaceBodies:true,cornered:true,searchArea,windowExit,window:(at,t)=>model.parts?buildingWindow(at,t,field):fireWindowSignal(at,t,field)}):null;
+ const ordinaryRows=crowdSeed!==null?fireOpeningPlan(actors.map(a=>a.points[0]),model,crowdSeed):null;
+ if(ordinaryRows)for(const [i,row] of ordinaryRows.entries())if(row){
+  // Already-planned pre-alarm detection/call-point and assisted itineraries
+  // retain their precomputed coordinates. Do not animate an approach back to them.
+  row.fixed=uiReducedMotion||fireFigureMotionQuery.matches||manual?.person===i||!!looks[i]||noticed[i]!=null||!!assistPlan?.pair?.includes(i);
+  if(row.fixed)row.from=row.end;
+ }
+ const ordinaryRoute=(at,i,a)=>{
+  const base=model.crowdDoorDemo?fireCrowdDemoRoutes([at])[0]:model.parts?buildingEvacRoute(at,i):signedFireRoutes([at],i)[0];
+  return !model.crowdDoorDemo&&!base.guidingSign&&a.profile==='visitor'?(firePracticeVisitorRoute(at)||base):base;
+ };
+ const crowd=signed&&el('FireCrowd').checked?simulateFireCrowd(actors,field,start,speed,duration,crowdSeed,{alarm,reroute,smoke,manual,noticed,looks,profiles:true,alarmRunners:true,runnerSight,directSmoke,smokeWayfinding:!!reroute,exitChoice,assistRoute,assistBlocked,assistPlan,flowGates:gates,huddle:fireHuddleLayout(model,gates,field),bypassClear,spaceBodies:true,cornered:true,searchArea,windowExit,ordinaryRows,ordinaryRoute,window:(at,t)=>model.parts?buildingWindow(at,t,field):fireWindowSignal(at,t,field)}):null;
  const allEscapedAt=fireLastEscape(crowd,actors,signed,duration);
- return {trialSeed:fire.trialSeed,impacts,alarm,speed,delay,walk,start,exit,stuck,stuckReason:signed?.stuck,points,signs:!!signed,actors,crowd,routeLength:route.length,duration:allEscapedAt??duration,allEscapedAt,playback,field,smoke,manual,assistPlan,running:true};
+ return {trialSeed:fire.trialSeed,ambientRows:ordinaryRows,impacts,alarm,speed,delay,walk,start,exit,stuck,stuckReason:signed?.stuck,points,signs:!!signed,actors,crowd,routeLength:route.length,duration:allEscapedAt??duration,allEscapedAt,playback,field,smoke,manual,assistPlan,running:true};
 }
 let fireSoundEnabled=true,fireAudio=null,fireSoundBus=null,fireSoundLoop=0;
 function fireSirenSync(){
@@ -10719,7 +10754,7 @@ function paintFireTimeline(){
 }
 let fireRunKey=0;
 const fireOpeningMs=2600;
-// Opening animation only. All positions reach the first original engine frame at t=0.
+// Ordinary activity stays within a clear strip of the occupant's own floor.
 function fireOpeningPlan(starts,layout,seed){
  const parts=layout.parts||[{x:0,w:layout.w,h:layout.h,local:layout}];
  const groups=new Map(parts.map(q=>[q,[]]));
@@ -10774,8 +10809,17 @@ function fireOpeningPlan(starts,layout,seed){
  }
  return rows;
 }
+function fireOrdinaryPose(row,t){
+ const {end,from,heading}=row,ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
+ const phase=((t+fireOpeningMs/1000+row.offset)/row.period)%1;
+ const walk=phase<.33||phase>.60,back=phase>.60;
+ const k=phase<.33?ease(phase/.33):back?ease((1-phase)/.40):1;
+ return {x:end.x+(from.x-end.x)*k,y:end.y+(from.y-end.y)*k,angle:heading+(back?Math.PI:0),
+  status:walk&&from!==end?'openingWalk':'waiting',reaction:walk&&from!==end?'openingIdle':'working',ambient:true,
+  wave:phase>=.34&&phase<.46,chat:phase>=.33&&phase<=.60};
+}
 function fireOpeningStart(r){
- r.ambientRows=r.crowd?.length?fireOpeningPlan(r.crowd.map(a=>a.frames[0]),model,r.trialSeed||1):null;
+ if(!r.ambientRows&&r.crowd?.length)r.ambientRows=fireOpeningPlan(r.crowd.map(a=>a.frames[0]),model,r.trialSeed||1).map(row=>row?{...row,fixed:true,from:row.end}:null);
  if(r.ambientRows)for(const [i,row] of r.ambientRows.entries())if(row){
   const actor=r.crowd[i],event=Math.min(r.alarm??Infinity,r.duration,actor.look?.at??Infinity,
    actor.callPoint?.depart??Infinity,actor.depart??Infinity);
@@ -10784,24 +10828,17 @@ function fireOpeningStart(r){
    const v=actor.frames[f];
    if(!v||v.status!=='waiting'||v.smoky||v.down||['inspectSmoke','callpoint','escapeCall','earlyEscape'].includes(v.reaction))stop=f*fireCrowdStep;
   }
-  row.handoff=stop;
+  row.handoff=actor.ordinaryAt??stop;
  }
  r.opening=!firePOV&&r.ambientRows?{rows:r.ambientRows,elapsed:0,last:null}:null;
 }
 function fireOpeningFrames(opening,t=-fireOpeningMs/1000+opening.elapsed/1000){
- const reduced=uiReducedMotion||fireFigureMotionQuery.matches,ease=v=>{v=restrict(v,0,1);return v*v*(3-2*v);};
+ const reduced=uiReducedMotion||fireFigureMotionQuery.matches;
  const frames=opening.rows.map(row=>{
-  if(!row)return null;
-  if(t>=0&&(reduced||t>=row.handoff))return null;
-  const {end,from,heading}=row;
-  const phase=((t+fireOpeningMs/1000+row.offset)/row.period)%1;
-  const walk=phase<.33||phase>.60,back=phase>.60;
-  const at=phase<.33?ease(phase/.33):back?ease((1-phase)/.40):1;
-  const settle=ease(((row.handoff??Infinity)-t)/2.45),k=reduced?0:at*settle;
-  const moving=!reduced&&from!==end&&((walk&&settle>.025)||at>.02&&settle>0&&settle<1);
-  return {x:end.x+(from.x-end.x)*k,y:end.y+(from.y-end.y)*k,angle:heading+(back||settle<.85?Math.PI:0),
-   status:moving?'openingWalk':'waiting',reaction:moving||reduced?'openingIdle':'working',ambient:true,
-   wave:phase>=.34&&phase<.46,chat:phase>=.33&&phase<=.60};
+  if(!row||t>=0&&(reduced&&row.fixed||t>=row.handoff))return null;
+  const pose=fireOrdinaryPose(row,t);
+  if(reduced){pose.status='waiting';pose.reaction='openingIdle';}
+  return pose;
  });
  if(!reduced)for(const row of opening.rows){
   if(!row?.visible)continue;
@@ -10815,11 +10852,15 @@ function fireOpeningFrames(opening,t=-fireOpeningMs/1000+opening.elapsed/1000){
 }
 // Presentation-only overlay. The drawing is never allowed to replace a live engine action.
 function fireAmbientReplay(r,t){
- const reduced=uiReducedMotion||fireFigureMotionQuery.matches;
- const visual=r.opening?fireOpeningFrames(r.opening):!reduced&&r.ambientRows?fireOpeningFrames({rows:r.ambientRows},t):null;
+ const visual=r.opening?fireOpeningFrames(r.opening):r.ambientRows?fireOpeningFrames({rows:r.ambientRows},t):null;
  return r.crowd.map((a,i)=>{
   const real=fireCrowdFrame(a,t),ordinary=visual?.[i];
-  return ordinary&&(r.opening||real?.status==='waiting'&&!real.smoky&&!real.down)?ordinary:real;
+  if(ordinary&&(r.opening||real?.status==='waiting'&&!real.smoky&&!real.down))return ordinary;
+  // The actual alarm may fall between simulation ticks. Keep the exact
+  // handoff point under the figure instead of showing the earlier sample.
+  if(real&&a.ordinaryOrigin&&t>=a.ordinaryAt&&t<Math.ceil(a.ordinaryAt/fireCrowdStep)*fireCrowdStep)
+   return {...real,x:a.ordinaryOrigin.x,y:a.ordinaryOrigin.y};
+  return real;
  });
 }
 function fireTick(ts){
