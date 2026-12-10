@@ -4,7 +4,8 @@ export function menuSourceLink(source,ref){
   try{
     const url=new URL(source.url);
     if(!['https:','http:'].includes(url.protocol))return '';
-    if(source.pageQuery===true)url.searchParams.set('page',ref.pdfPage);
+    if(source.sectionAnchors===true){if(!/^[a-z][a-z0-9-]*$/.test(ref.anchor||''))return '';url.hash=ref.anchor;}
+    else if(source.pageQuery===true)url.searchParams.set('page',ref.pdfPage);
     else url.hash='page='+ref.pdfPage;
     return url.href;
   }catch{return '';}
@@ -177,7 +178,7 @@ export function menuReferenceText(map,node) {
   const path=menuBreadcrumbs(map,node.id);
   const sources=(node.sourceRefs||[]).map(ref=>{
     const source=map.sources.find(s=>s.id===ref.sourceId);
-    return `${source?.title || ref.sourceId} — ${source?.edition || ''}; printed p${ref.printedPage}; PDF p${ref.pdfPage}\n${menuSourceLink(source,ref)}`;
+    return `${source?.title || ref.sourceId} — ${source?.edition || ''}${source?.sectionAnchors===true?`; ${ref.section}`:`; printed p${ref.printedPage}; PDF p${ref.pdfPage}`}\n${menuSourceLink(source,ref)}`;
   });
   const conditions=[...new Set(path.flatMap(part=>part.conditions||[]))];
   const lines=[`${map.title}: ${node.label}`,`Baseline: ${flatText(map.baseline)}`,`Path: ${path.map(n=>(n.code!==null&&n.code!==undefined?`${n.code} `:'')+n.label).join(' → ')}`,`Entry type: ${menuNodeKind(node)}`];
@@ -201,8 +202,12 @@ export function validateMenuMap(map) {
     for(const ref of node.sourceRefs||[]){
       const source=sourceIds.get(ref.sourceId);
       if(!source)errors.push(`${node.id}: unknown source ${ref.sourceId}`);
+      if(source?.sectionAnchors===true){
+        if(!ref.section||!/^[a-z][a-z0-9-]*$/.test(ref.anchor||''))errors.push(`${node.id}: invalid source section`);
+      }else{
       if(!Number.isInteger(ref.pdfPage)||ref.pdfPage<1||source?.totalPdfPages&&ref.pdfPage>source.totalPdfPages)errors.push(`${node.id}: invalid PDF page ${ref.pdfPage}`);
       if(ref.printedPage===undefined||ref.printedPage===null||ref.printedPage==='')errors.push(`${node.id}: missing printed page`);
+      }
     }
   }
   const byId=new Map(map.nodes.map(n=>[n.id,n]));

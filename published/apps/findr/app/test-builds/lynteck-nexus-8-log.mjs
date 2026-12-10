@@ -18,11 +18,11 @@ function view(s){
   note:'Two-character display alternates between the sample entry number and code. YES advances; 0 / Escape returns.'};
 }
 export const trainer={
- id:'lynteck-nexus-8-log',title:'Lynteck Nexus 8',category:'Intruder',packId:'lynteck-security',
+ id:'lynteck-nexus-8-log',menuMapId:'lynteck-nexus-8-log',title:'Lynteck Nexus 8',category:'Intruder',packId:'lynteck-security',
  fascia:'lynteck-nexus-8-log',image:'lynteck-nexus-8-keypad.webp',illustration:'lynteck-nexus8-led-training.svg',
  source:{title:'Lynteck Nexus 8 engineer manual · LY68-030-68',url:guide},
  scope:'Inspect the numbered entries and two-character codes in a fictional local log. Only YES and Escape respond.',
  controls:[{id:'yes',label:'YES'},{id:'escape',label:'0 / Escape'}],
- workflows:[{label:'Read the selected Lo menu',description:'Press YES to open a sample entry. Watch the two-character display switch between its number and code. Press YES for the next entry or 0 / Escape to return.',pdfPage:9,sourceUrl:guide+'#page=9'}],
+ workflows:[{label:'Read the selected Lo menu',description:'Press YES to open a sample entry. Watch the two-character display switch between its number and code. Press YES for the next entry or 0 / Escape to return.',pdfPage:11,sourceUrl:guide+'#page=11'}],
  initialState,press,view,
 };

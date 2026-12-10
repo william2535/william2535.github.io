@@ -1,6 +1,6 @@
 import {renderMapTrainingLinks} from './training-menu-map.mjs';
-import {prepareMenuMap,searchMenuMaps,menuBreadcrumbs,menuChildren,menuNodeKind,menuCodeLabel,menuReferenceText,menuSourceLink} from './menu-map-engine.mjs?findr_release=0.46.22';
-import {MENU_MAP_FAMILIES,MENU_MAP_PUBLISHED,MENU_MAP_EXPERIMENTAL,menuMapFamily,menuMapType,menuEntryRoutes,menuSimulationLabel} from './menu-map-registry.mjs?findr_release=0.47.5';
+import {prepareMenuMap,searchMenuMaps,menuBreadcrumbs,menuChildren,menuNodeKind,menuCodeLabel,menuReferenceText,menuSourceLink} from './menu-map-engine.mjs?findr_release=0.47.6';
+import {MENU_MAP_FAMILIES,MENU_MAP_PUBLISHED,MENU_MAP_EXPERIMENTAL,menuMapFamily,menuMapType,menuEntryRoutes,menuSimulationLabel} from './menu-map-registry.mjs?findr_release=0.47.6';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const href = (profile='',node='') => '#menus'+(profile?'/'+encodeURIComponent(profile):'')+(node?'/'+encodeURIComponent(node):'');
@@ -38,7 +38,7 @@ export function createMenuMapController({app,profiles,toast}) {
   function sourceRefs(map,node){
     return `<div class="menu-source-links">${(node.sourceRefs||[]).map(ref=>{
       const source=map._sourceById.get(ref.sourceId),url=source&&menuSourceLink(source,ref);
-      return `<a ${url?`href="${esc(url)}" target="_blank" rel="noopener noreferrer"`:''}><strong>${esc(source?.edition||source?.title||ref.sourceId)}</strong><span>${ref.printedPage?`Printed p${esc(ref.printedPage)} · `:''}PDF p${esc(ref.pdfPage)} ↗</span></a>`;
+      return `<a ${url?`href="${esc(url)}" target="_blank" rel="noopener noreferrer"`:''}><strong>${esc(source?.edition||source?.title||ref.sourceId)}</strong><span>${source?.sectionAnchors===true&&ref.section?esc(ref.section):`${ref.printedPage?`Printed p${esc(ref.printedPage)} · `:''}PDF p${esc(ref.pdfPage)}`} ↗</span></a>`;
     }).join('')}</div>`;
   }
 

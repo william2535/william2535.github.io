@@ -99,7 +99,7 @@ function view(state) {
 }
 
 export const trainer = Object.freeze({
-  id: 'paxton-net2-plus',
+  id: 'paxton-net2-plus',menuMapId:'paxton-net2-plus',
   title: 'Paxton Net2 Plus',
   category: 'Access control',
   fascia:'paxton-net2-plus-yellow',

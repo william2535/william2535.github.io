@@ -19,7 +19,7 @@ function view(s){
   note:'Synthetic indicator snapshots. Nothing connects to or changes on the controller.'};
 }
 export const trainer={
- id:'pac-511-dci-indicators',title:'PAC 511 DCi DIN-mount',category:'Access control',packId:'pac-access-control',
+ id:'pac-511-dci-indicators',menuMapId:'pac-511-dci-indicators',title:'PAC 511 DCi DIN-mount',category:'Access control',packId:'pac-access-control',
  fascia:'pac-511-dci-indicators',image:'pac-511-dci.webp',illustration:'pac-511-dci-indicators-training.svg',
  source:{title:'PAC 511 DCi installation guide · 17476/9',url:guide},
  scope:'Read the exact DIN controller’s red and green RS-485 indicators and distinguish local transmission from traffic sent by another controller.',

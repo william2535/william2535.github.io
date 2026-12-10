@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "profileId": "lynteck-nexus-8-log",
+  "title": "Lynteck Nexus 8",
+  "baseline": "LY68-030-68 · event log display",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Lynteck Nexus 8"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Lynteck Nexus 8 operating documentation",
+      "publisher": "Lynteck",
+      "edition": "LY68-030-68 · event log display",
+      "url": "https://www.ukwatchsecurity.co.uk/engineer-manuals/Manuals/Nexus%20Engineer%20Manual.pdf",
+      "totalPdfPages": 15
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Already-selected practice log",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "YES",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "0 / Escape",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "log",
+      "parentId": null,
+      "label": "Event log display",
+      "kind": "status",
+      "order": 1,
+      "summary": "Look through the fictional entries in sequence. The trainer starts with the log already selected.",
+      "aliases": [
+        "event log",
+        "event history"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 11
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Event log display"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

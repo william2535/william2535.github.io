@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "profileId": "salto-space-cu4000-audit",
+  "title": "Salto Space (CU4000)",
+  "baseline": "Salto Space User Guide · Operator · Audit trail",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Salto Space (CU4000)"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Salto Space (CU4000) operating documentation",
+      "publisher": "Salto Systems",
+      "edition": "Salto Space User Guide · Operator · Audit trail",
+      "url": "https://support.saltosystems.com/space/user-guide/operator/monitoring/audit-trail/",
+      "sectionAnchors": true
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Monitoring → Audit trail",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Use the column funnel",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Remove a sample filter",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "monitoring",
+      "parentId": null,
+      "label": "Monitoring",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the monitoring section in the fictional console.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "section": "Overview",
+          "anchor": "overview"
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "parentId": "monitoring",
+      "label": "Audit trail",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Review sample events associated with fictional access points and devices.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "section": "Overview",
+          "anchor": "overview"
+        }
+      ]
+    },
+    {
+      "id": "source",
+      "parentId": "audit",
+      "label": "Source filter",
+      "kind": "selection",
+      "order": 3,
+      "summary": "Use the funnel above Source to filter by an invented device name.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "section": "Filtering audit trail data",
+          "anchor": "filtering-audit-trail-data"
+        }
+      ]
+    },
+    {
+      "id": "operation",
+      "parentId": "audit",
+      "label": "Operation filter",
+      "kind": "selection",
+      "order": 4,
+      "summary": "Select a sample operation type using the filter list.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "section": "Filtering audit trail data",
+          "anchor": "filtering-audit-trail-data"
+        }
+      ]
+    },
+    {
+      "id": "remove",
+      "parentId": "audit",
+      "label": "Remove a filter",
+      "kind": "command",
+      "order": 5,
+      "summary": "Use the close icon on a removable green filter chip.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "section": "Filtering audit trail data",
+          "anchor": "filtering-audit-trail-data"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Monitoring",
+      "Audit trail",
+      "Source filter",
+      "Operation filter",
+      "Remove a filter"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

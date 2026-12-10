@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "profileId": "ajax-hub-2-jeweller",
+  "title": "Ajax Hub 2 Jeweller",
+  "baseline": "Hub 2 (2G) / (4G) user manual · 3 Sep 2025",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Ajax Hub 2 Jeweller"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Ajax Hub 2 Jeweller operating documentation",
+      "publisher": "Ajax Systems",
+      "edition": "Hub 2 (2G) / (4G) user manual · 3 Sep 2025",
+      "url": "https://device.report/m/e5d485fcbd62165cffabf2f2d2f4d69b7ba1dfda1053f9ce65e92db4bc5c05d4.pdf",
+      "totalPdfPages": 35
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Devices → Hub 2",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Open Malfunction when present",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Back",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "devices",
+      "parentId": null,
+      "label": "Devices",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the simulated device list.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22
+        }
+      ]
+    },
+    {
+      "id": "hub",
+      "parentId": "devices",
+      "label": "Hub 2 states",
+      "kind": "status",
+      "order": 2,
+      "summary": "Select Hub 2 and read its sample status.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22
+        }
+      ]
+    },
+    {
+      "id": "battery",
+      "parentId": "hub",
+      "label": "Battery charge",
+      "kind": "status",
+      "order": 3,
+      "summary": "Read the sample battery percentage.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23
+        }
+      ]
+    },
+    {
+      "id": "connection",
+      "parentId": "hub",
+      "label": "Connection",
+      "kind": "status",
+      "order": 4,
+      "summary": "Read the sample cloud status. The trainer never connects to Ajax.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23
+        }
+      ]
+    },
+    {
+      "id": "power",
+      "parentId": "hub",
+      "label": "External power",
+      "kind": "status",
+      "order": 5,
+      "summary": "Compare connected and disconnected on two fictional snapshots.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23
+        }
+      ]
+    },
+    {
+      "id": "fault",
+      "parentId": "hub",
+      "label": "Malfunction",
+      "kind": "status",
+      "order": 6,
+      "summary": "Open the synthetic detail when the power-fault sample is active.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 29
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Devices",
+      "Hub 2 states",
+      "Battery charge",
+      "Connection",
+      "External power",
+      "Malfunction"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

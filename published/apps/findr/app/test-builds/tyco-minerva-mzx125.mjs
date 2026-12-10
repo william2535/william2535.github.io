@@ -21,7 +21,7 @@ function view(s){
  note:'Read-only fictional example. F5 changes the displayed event category; the scroll buttons browse records without acknowledging or changing anything.'};
 }
 export const trainer={
- id:'tyco-minerva-mzx125',title:'Tyco MINERVA MZX125',category:'Fire',packId:'tyco-fire',image:'tyco-mzx125.webp',fascia:'tyco-mzx125-event-window',
+ id:'tyco-minerva-mzx125',menuMapId:'tyco-minerva-mzx125',title:'Tyco MINERVA MZX125',category:'Fire',packId:'tyco-fire',image:'tyco-mzx125.webp',fascia:'tyco-mzx125-event-window',
  source:{title:'MINERVA MZX 125/250 User Manual · V1.0 13/11/08',url:pdf},
  scope:'MZX125 event monitoring excerpt with fictional Fault, Warning and Information groups. Use scroll and F5 to read examples without changing live status. Different from the Minerva MX/MX2 original trainers.',
  controls:[{id:'up',label:'Scroll to older event'},{id:'down',label:'Scroll to newer event'},{id:'f5',label:'F5 · Next event category'}],

@@ -110,6 +110,12 @@ const TEST_LAB_MAPS = Object.freeze([
  {id:'honeywell-l5000-messages',title:'Honeywell LYNX Touch L5000',build:'honeywell-l5000-messages',category:'security'},
  {id:'cdvi-atrium-a22-events',title:'CDVI ATRIUM A22 · Events',build:'cdvi-atrium-a22-events',category:'access'},
  {id:'tdsi-gardis-archived-events',title:'TDSi GARDiS · Archived Events',build:'tdsi-gardis-archived-events',category:'access'},
+ {id:'ajax-hub-2-jeweller',title:'Ajax Hub 2 Jeweller',build:'ajax-hub-2-jeweller',category:'security'},
+ {id:'tyco-minerva-mzx125',title:'Tyco MINERVA MZX125',build:'tyco-minerva-mzx125',category:'fire'},
+ {id:'lynteck-nexus-8-log',title:'Lynteck Nexus 8',build:'lynteck-nexus-8-log',category:'security'},
+ {id:'pac-511-dci-indicators',title:'PAC 511 DCi DIN-mount',build:'pac-511-dci-indicators',category:'access'},
+ {id:'paradox-esprit-646-troubles',title:'Paradox Esprit 646',build:'paradox-esprit-646-troubles',category:'security'},
+ {id:'salto-space-cu4000-audit',title:'Salto Space (CU4000)',build:'salto-space-cu4000-audit',category:'access'},
  {id:'acre-vanderbilt-spc-comfort-keypad',title:'Vanderbilt SPC Comfort · SPCK620 / SPCK623',build:'acre-vanderbilt-spc-comfort-keypad',category:'security'}
 ].map(({id,title,build,category='fire'})=>Object.freeze({id,title,kind:isPublishedPanel(build)?'published-panel':'test-lab',category,mapKind:'menu',route:'./test-builds/index.html#build/'+build})));
 export const MENU_MAP_PUBLISHED=Object.freeze(TEST_LAB_MAPS.filter(map=>map.kind==='published-panel'));

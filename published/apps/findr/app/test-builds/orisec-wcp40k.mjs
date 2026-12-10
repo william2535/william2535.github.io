@@ -46,7 +46,7 @@ const entries = (filter,screen='log')=>{
 const limit = (n,max)=>Math.max(0,Math.min(max,n));
 
 export const trainer = {
-  id:'orisec-wcp40k', title:'Orisec W-CP-40K', category:'Intruder',
+  id:'orisec-wcp40k',menuMapId:'orisec-wcp40k', title:'Orisec W-CP-40K', category:'Intruder',
   fascia:'orisec-wcp40k-keyed',
   scope:'Physical-key W-CP-40K. Compare status colours, browse fictional logs and inspect synthetic zone and module readouts. This is not the touchscreen or end-station variant.',
   image:'orisec-w-cp-40k-w-cp-40t-w-cp-40e.webp',packId:'orisec-security',

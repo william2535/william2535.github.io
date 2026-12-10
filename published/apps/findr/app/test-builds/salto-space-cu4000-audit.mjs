@@ -41,7 +41,7 @@ function view(s){
  return {...s,title,rows,ops,lines:[title],note:'Only the sample audit filters respond. No account, live controller, real names, door control, export or purge.'};
 }
 export const trainer={
- id:'salto-space-cu4000-audit',title:'Salto Space (CU4000)',category:'Access control',packId:'salto-access-control',
+ id:'salto-space-cu4000-audit',menuMapId:'salto-space-cu4000-audit',title:'Salto Space (CU4000)',category:'Access control',packId:'salto-access-control',
  fascia:'salto-space-cu4000-audit',image:'salto-cu4000.webp',illustration:'salto-space-audit-training.svg',
  source:{title:'Salto Support · Audit trail in Space',url:guide},
  scope:'Practise the Salto Space companion interface for sample CU4000 doors; the controller itself has no such screen.',

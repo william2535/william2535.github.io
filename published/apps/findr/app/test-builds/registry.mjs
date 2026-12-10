@@ -23,8 +23,8 @@ import {trainer as axisEn} from './advanced-axis-en.mjs?findr_release=0.46.21';
 import {trainer as sterling10} from './pyronix-sterling-10.mjs?findr_release=0.47.2';
 import {trainer as duonet} from './fike-duonet.mjs?findr_release=0.46.86';
 import {trainer as sentriOne} from './gent-sentri-one-standalone.mjs?findr_release=0.46.84';
-import {trainer as orisecWcp40k} from './orisec-wcp40k.mjs?findr_release=0.46.16-emulator-practice';
-import {trainer as net2Plus} from './paxton-net2-plus.mjs?findr_release=0.46.17-cabinet-practice';
+import {trainer as orisecWcp40k} from './orisec-wcp40k.mjs?findr_release=0.47.6';
+import {trainer as net2Plus} from './paxton-net2-plus.mjs?findr_release=0.47.6';
 import {trainer as morleyDimension} from './morley-dimension-dx.mjs?findr_release=0.46.90';
 import {trainer as protec6500} from './protec-6500.mjs?findr_release=0.46.16-emulator-practice';
 import {trainer as comelit125} from './comelit-ipnvr125a.mjs?findr_release=0.47.4';
@@ -84,7 +84,7 @@ import {trainer as ni126} from './nittan-evolution-1.mjs?findr_release=0.46.99';
 
 import {trainer as hw127} from './honeywell-hrde4x4.mjs?findr_release=0.47.4';
 
-import {trainer as ty128} from './tyco-minerva-mzx125.mjs?findr_release=0.43.128';
+import {trainer as ty128} from './tyco-minerva-mzx125.mjs?findr_release=0.47.6';
 
 import {trainer as vi129} from './videx-6256.mjs?findr_release=0.47.1';
 
@@ -92,7 +92,7 @@ import {trainer as ax130} from './axis-s3008-mk-ii.mjs?findr_release=0.47.1';
 
 import {trainer as sv132} from './samsung-svr960c.mjs?findr_release=0.47.4';
 
-import {trainer as aj133} from './ajax-hub-2-jeweller.mjs?findr_release=0.43.133';
+import {trainer as aj133} from './ajax-hub-2-jeweller.mjs?findr_release=0.47.6';
 
 import {trainer as be134} from './bell-system-bellagio.mjs?findr_release=0.47.4';
 
@@ -126,7 +126,7 @@ import {trainer as ultra148} from './comelit-ultra-ut9270-directory.mjs?findr_re
 
 import {trainer as ac149} from './autocall-4007es-trouble-log.mjs?findr_release=0.46.99';
 
-import {trainer as esp150} from './paradox-esprit-646-troubles.mjs?findr_release=0.43.150';
+import {trainer as esp150} from './paradox-esprit-646-troubles.mjs?findr_release=0.47.6';
 
 import {trainer as vs151} from './ge-vigilant-vs2-history.mjs?findr_release=0.47.3';
 
@@ -150,13 +150,13 @@ import {trainer as fen160} from './fenwalnet-8000-ml-versions.mjs?findr_release=
 
 import {trainer as acc161} from './ademco-accord-led-log.mjs?findr_release=0.47.5';
 
-import {trainer as sal162} from './salto-space-cu4000-audit.mjs?findr_release=0.43.162';
+import {trainer as sal162} from './salto-space-cu4000-audit.mjs?findr_release=0.47.6';
 
 import {trainer as cas163} from './castle-care-tech-1600-log.mjs?findr_release=0.47.5';
 
-import {trainer as nex164} from './lynteck-nexus-8-log.mjs?findr_release=0.43.164';
+import {trainer as nex164} from './lynteck-nexus-8-log.mjs?findr_release=0.47.6';
 
-import {trainer as pac165} from './pac-511-dci-indicators.mjs?findr_release=0.43.165';
+import {trainer as pac165} from './pac-511-dci-indicators.mjs?findr_release=0.47.6';
 
 import {trainer as ven166} from './ventcroft-firetrax-p8-lamps.mjs?findr_release=0.47.3';
 

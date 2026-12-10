@@ -25,7 +25,7 @@ function view(state){
   note:'This is a read-only FINDR example. Neither scenario changes a real hub, app account, detector or network.'};
 }
 export const trainer={
- id:'ajax-hub-2-jeweller',title:'Ajax Hub 2 Jeweller',category:'Intruder',packId:'ajax-security',image:'ajax-hub-2-jeweller.webp',illustration:'ajax-hub-2-jeweller-training.svg',fascia:'ajax-hub-2-states',
+ id:'ajax-hub-2-jeweller',menuMapId:'ajax-hub-2-jeweller',title:'Ajax Hub 2 Jeweller',category:'Intruder',packId:'ajax-security',image:'ajax-hub-2-jeweller.webp',illustration:'ajax-hub-2-jeweller-training.svg',fascia:'ajax-hub-2-states',
  source:{title:'Ajax Systems Hub 2 (2G) / (4G) user manual',url:source},
  scope:'Use the simulated Ajax app to open Hub 2 from Devices, read its fictional states and locate the external-power fault without changing anything.',
  controls:[

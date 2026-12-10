@@ -14,7 +14,7 @@ function view(s){
   note:'Practice keypad. The orange AC lamp is on because power has been restored. The old AC event is still in sample memory; only sample low battery is current. The practice exit never erases anything.'};
 }
 export const trainer={
- id:'paradox-esprit-646-troubles',title:'Paradox Esprit 646',category:'Intruder',packId:'paradox-security',
+ id:'paradox-esprit-646-troubles',menuMapId:'paradox-esprit-646-troubles',title:'Paradox Esprit 646',category:'Intruder',packId:'paradox-security',
  fascia:'paradox-esprit-646-troubles',image:'paradox-esprit-616-626-636-646.webp',illustration:'paradox-esprit-646-training.svg',
  source:{title:'Paradox Esprit keypad User’s Manual · K6X6EU-10',url:guide},
  scope:'Read fictional trouble lights on the 24-zone LED keypad. Compare remembered and current sample faults.',
