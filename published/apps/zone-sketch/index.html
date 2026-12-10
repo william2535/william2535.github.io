@@ -2212,6 +2212,12 @@ body.cctvWorkspace .busy{z-index:120}
     <p id="zs3dHordeDeepest"></p>
     <p id="zs3dHordeSilent" hidden></p>
     <p id="zs3dHordeBasis" class="zs3dMeta"></p>
+    <div id="zs3dHordeCameraReport" hidden>
+     <p><strong>Estimated clear faces</strong></p>
+     <p id="zs3dHordeFaceTotal"></p>
+     <details open><summary>Camera by camera</summary><ul id="zs3dHordeFaceRows"></ul></details>
+     <p id="zs3dHordeFaceBasis" class="zs3dMeta"></p>
+    </div>
     <button type="button" id="zs3dHordeLocate" hidden>Show on plan</button>
    </section>
    <details id="zs3dHordeDetails" hidden><summary>Route results</summary><ul id="zs3dHordeResults"></ul><p id="zs3dHordeEvents" class="zs3dMeta" hidden></p></details>
@@ -7755,7 +7761,7 @@ function buildModel(demo,data=state,image=img,floorInfo=activeFloor()){
  if(data.systemType==='fire'&&doorRecords.length>1200)wallLimit=true;
  const doors=doorRecords.slice(0,data.systemType==='fire'?1200:300).map(o=>({a:map(o.a),b:map(o.b),side:o.side===-1?-1:1,fireExit:data.systemType==='fire'&&o.fireExit===true,fireEscape:data.systemType==='fire'&&[1,-1].includes(o.fireEscape)?o.fireEscape:0,fireDoor:data.systemType==='fire'&&o.fireDoor===true,fireDoorRating:data.systemType==='fire'&&o.fireDoor===true?fireDoorGrade(o.fireDoorRating):''}));
  const siteOpenings=[],siteWindows=[],siteShutters=[],siteStairs=[];
- if(data.systemType==='security'){
+ if(['security','cctv'].includes(data.systemType)){
   const records=(key,kind,dest)=>{
    const rows=(data[key]||[]).filter(o=>ok(o.a)&&ok(o.b)&&recordState(o)!=='removed');
    if(rows.length>300)wallLimit=true;
@@ -9302,14 +9308,7 @@ function personCheck(o){
  else if(o.customCorners&&ground>outlineDistance(o,yaw*rad)+1e-6)notes.push('Outside your saved outline.');
  if(wall)notes.push('A traced wall crosses the sightline.');
  if(!hasVerticalOptics(o))return {status:wall?'blocked':'setup',message:prefix+notes.join(' ')+(notes.length?' ':'')+'Set camera tilt and vertical view angle to check face framing.'};
- const rotation=o.rotation*rad,tilt=o.survey3d.tilt*rad,tx=Math.tan(o.angle*rad/2),ty=Math.tan(verticalView(o)*rad/2);
- const heading=faceHeading()*rad,fx=-Math.sin(heading)*.08,fy=Math.cos(heading)*.08;
- function sample(a,b){
-  const dx=person.x+fx*a-o.x,dy=person.y+fy*a-o.y,dz=z+b-heightOf(o);
-  const f=dx*Math.cos(rotation)+dy*Math.sin(rotation),side=-dx*Math.sin(rotation)+dy*Math.cos(rotation);
-  const forward=f*Math.cos(tilt)-dz*Math.sin(tilt),up=f*Math.sin(tilt)+dz*Math.cos(tilt);
-  return forward>1e-5?{x:side/forward/tx,y:up/forward/ty}:null;
- }
+ const {sample,tx}=faceFrustum(o,person,z,faceHeading());
  const corners=[sample(-1,-.1),sample(-1,.1),sample(1,-.1),sample(1,.1)];
  const framed=corners.every(p=>p&&Math.abs(p.x)<=1&&Math.abs(p.y)<=1);
  const turn=Math.abs(angularDelta(faceHeading(),bearing(person,o)));
@@ -9331,26 +9330,112 @@ function personCheck(o){
  }else if(!valid(width,1,32768))notes.push('Choose a camera preset or enter recording width to estimate detail.');
  return {status,message:prefix+notes.join(' '),frame:{corners,body:[sample(-1,-.27),sample(1,-.27),sample(1,-.72),sample(-1,-.72)],blocked:wall}};
 }
+// Use actual movement headings along the tested routes, not the pose of a placed person.
+function faceFrustum(o,at,z,heading){
+ const rotation=o.rotation*rad,tilt=o.survey3d.tilt*rad,tx=Math.tan(o.angle*rad/2),ty=Math.tan(verticalView(o)*rad/2);
+ const a=heading*rad,fx=-Math.sin(a)*.08,fy=Math.cos(a)*.08,cs=Math.cos(rotation),ss=Math.sin(rotation),ct=Math.cos(tilt),st=Math.sin(tilt),mount=heightOf(o);
+ function sample(side,height){
+  const dx=at.x+fx*side-o.x,dy=at.y+fy*side-o.y,dz=z+height-mount;
+  const forward=(dx*cs+dy*ss)*ct-dz*st,up=(dx*cs+dy*ss)*st+dz*ct;
+  return forward>1e-5?{x:(-dx*ss+dy*cs)/forward/tx,y:up/forward/ty}:null;
+ }
+ const contained=p=>p&&Math.abs(p.x)<=1&&Math.abs(p.y)<=1;
+ return {sample,contained,tx};
+}
+function cctvHordeFace(o,width,goal,at,heading,z,walls){
+ const d=Math.hypot(at.x-o.x,at.y-o.y);
+ if(d<.035||d>o.reach)return null;
+ const yaw=bearing(o,at);
+ if(o.customCorners&&d>outlineDistance(o,yaw*rad)+1e-6)return null;
+ const {sample,contained}=faceFrustum(o,at,z,heading);
+ if(!contained(sample(0,0))||rayWallDistance(o,yaw*rad,d,walls)<d-1e-5)return null;
+ const turn=Math.abs(angularDelta(heading,bearing(at,o))),steep=Math.abs(Math.atan2(heightOf(o)-z,d)/rad)>40;
+ if(steep||turn>45||![sample(-1,-.1),sample(-1,.1),sample(1,-.1),sample(1,.1)].every(contained))return {clear:false};
+ const l=sample(-1,0),r=sample(1,0),px=Math.round(width*Math.abs(r.x-l.x)/2);
+ return {clear:px>=goal,px};
+}
+function buildHordeCameraSurvey(){
+ if(model.discipline!=='cctv')return null;
+ const entries=model.devices.filter(o=>o.type==='camera'),cameras=[],unscored=[];
+ const goal=valid(el('FaceGoal').valueAsNumber,1,1000)?el('FaceGoal').valueAsNumber:40,z=faceHeight();
+ for(const o of entries){
+  const width=Number(recordingWidths.get(o.id)||o.recordingWidth);
+  const why=!o.coverageOn||!(o.reach>0)?'Coverage not enabled':!hasVerticalOptics(o)||!valid(o.angle,1,179)?'Set tilt and view angles':!valid(width,1,32768)?'Set recording width':'';
+  if(why){unscored.push({name:o.name,why});continue;}
+  cameras.push({device:o,width,passing:new Set(),clear:new Set(),streak:new Map()});
+ }
+ return {goal,z,cameras,unscored,cells:new Map()};
+}
+const hordeFaceSpacing=.18;
+function observeHordeFaces(a,from,to,start,step,getWalls){
+ const test=horde.cameraSurvey;if(!test?.cameras.length)return;
+ const n=a.number;
+ for(let sample=a.faceNext;sample<=a.distance+1e-6;sample+=hordeFaceSpacing){
+  a.faceNext=sample+hordeFaceSpacing;
+  const f=restrict((sample-start)/step,0,1),at=point(from.x+(to.x-from.x)*f,from.y+(to.y-from.y)*f);
+  const gx=Math.floor(at.x/5),gy=Math.floor(at.y/5),key=gx+':'+gy;
+  let candidates=test.cells.get(key);
+  if(!candidates){candidates=test.cameras.filter(({device:o})=>Math.hypot(o.x-restrict(o.x,gx*5,(gx+1)*5),o.y-restrict(o.y,gy*5,(gy+1)*5))<=o.reach);test.cells.set(key,candidates);}
+  for(const row of candidates){
+   if(row.clear.has(n))continue;
+   const hit=cctvHordeFace(row.device,row.width,test.goal,at,a.heading/rad,test.z,getWalls());
+   if(!hit)continue;
+   row.passing.add(n);
+   if(hit.clear){const last=row.streak.get(n);if(last!==undefined&&sample-last<=hordeFaceSpacing+.001)row.clear.add(n);row.streak.set(n,sample);}
+  }
+ }
+}
+function cctvHordeTotals(test,actors=null){
+ const passing=new Set(),clear=new Set(),subset=actors?new Set(actors.map(o=>o.number)):null;
+ for(const row of test.cameras){
+  for(const n of row.passing)if(!subset||subset.has(n))passing.add(n);
+  for(const n of row.clear)if(!subset||subset.has(n))clear.add(n);
+ }
+ return {passing:passing.size,clear:clear.size};
+}
+function paintCameraHordeReport(){
+ const test=horde.cameraSurvey,box=el('HordeCameraReport');
+ box.hidden=!test;if(!test)return;
+ if(box.dataset.run===String(horde.seq))return;
+ box.dataset.run=String(horde.seq);
+ const {clear,passing}=cctvHordeTotals(test);
+ const share=passing?' ('+Math.round(100*clear/passing)+'%)':'';
+ el('HordeFaceTotal').textContent=test.cameras.length?
+  clear+' of '+horde.actors.length+' zombies met the face-detail goal on at least one camera. '+(passing?clear+' of '+passing+' that passed in view'+share+'.':'No zombie passed in a scored view.'):'No camera was ready to score.';
+ const rows=[...test.cameras.map(row=>{
+  const p=row.passing.size,c=row.clear.size;
+  return {id:row.device.id,name:row.device.name,detail:p?c+' of '+p+' in view · '+Math.round(100*c/p)+'% met the goal':'No zombie passed in view',clear:c,passed:p};
+ }),...test.unscored.map(row=>({name:row.name,detail:'Not scored · '+row.why}))];
+ if(!rows.length)rows.push({name:'No cameras',detail:'Place a camera and enable its coverage before running the routes.'});
+ el('HordeFaceRows').replaceChildren(...rows.map(r=>{
+  const li=document.createElement('li'),label=document.createElement('strong');label.textContent=r.name;li.append(label,document.createTextNode(' · '+r.detail));
+  if(r.id){li.dataset.faceCamera=r.id;li.dataset.faceClear=String(r.clear);li.dataset.facePassed=String(r.passed);}
+  return li;
+ }));
+ el('HordeFaceBasis').textContent='Route estimate at '+test.goal+' px across the face, using framing, walking direction and drawn walls. Percentages are shares of these test passes, not real-world capture odds. Lighting and motion blur aren’t modelled.';
+}
+
 function resetWalk(clear=false){
  cancelAnimationFrame(walk.frame);walk.frame=0;walk.mode='idle';walk.last=0;walk.index=0;
  walk.hits.clear();walk.visited=[];walk.planned=[];walk.stroke=null;
  if(clear){walk.points=[];walk.editing=false;}
 }
 function paintWalk(){
- const supported=model?.discipline==='security'&&!model.uncalibrated;
+ const camera=model?.discipline==='cctv',supported=hordeSupported()&&!model.uncalibrated;
  const arm=el('WalkArm'),panel=el('WalkPanel'),run=el('WalkRun'),n=walk.hits.size;
  arm.hidden=!supported;arm.disabled=walkLocked();
- arm.textContent=walk.editing?'Finish drawing':walk.points.length?'Edit walk route':'Draw walk route';
+ arm.textContent=walk.editing?'Finish drawing':camera?(walk.points.length?'Edit zombie route':'Draw zombie route'):(walk.points.length?'Edit walk route':'Draw walk route');
  arm.setAttribute('aria-pressed',String(walk.editing));
  scene.toggleAttribute('data-walk-drawing',!!supported&&walk.editing);
  panel.hidden=!supported||(!walk.editing&&!walk.points.length&&walk.mode==='idle');
  panel.dataset.walkState=walk.mode;
  const messages={running:n+' of 2 detectors triggered',confirmed:'Confirmed · 2 different detectors triggered. Restart to run the route again.',ended:'Route finished · '+n+' of 2 detectors triggered. Not confirmed.',wall:'Stopped at a traced wall. Edit the route through a doorway or restart.',stopped:'Walk stopped · '+n+' of 2 detectors triggered.'};
- const message=messages[walk.mode]||(model?.approx?'Calibrate the floor to run the route.':walk.editing?(horde.simulateEntries&&!model.demo?'Draw or tap waypoints. Tap near an opening’s centre to line up the route.':'Draw with one finger or tap waypoints. Two fingers still pan and zoom.'):'Route ready · the walk stops when two different detectors trigger.');
+ const message=camera?(model.approx?'Calibrate this floor to run the route.':walk.editing?'Draw or tap waypoints for the zombie route.':'Route ready. Start the Apocalypse to check camera views.'):messages[walk.mode]||(model?.approx?'Calibrate the floor to run the route.':walk.editing?(horde.simulateEntries&&!model.demo?'Draw or tap waypoints. Tap near an opening’s centre to line up the route.':'Draw with one finger or tap waypoints. Two fingers still pan and zoom.'):'Route ready · the walk stops when two different detectors trigger.');
  const status=el('WalkStatus');if(status.textContent!==message)status.textContent=message;
  const names=el('WalkNames'),labels=n?'Triggered: '+[...walk.hits.values()].map(p=>p.name).join(' → '):'';
  if(names.textContent!==labels)names.textContent=labels;
  names.hidden=!n;
+ run.hidden=camera;el('WalkSound').hidden=camera;
  run.disabled=horde.mode==='running'||(walk.mode!=='running'&&(walk.points.length<2||!!model?.approx));
  run.textContent=walk.mode==='running'?'Stop walk':walk.mode==='idle'?'Start walk':'Restart walk';
  el('WalkClear').disabled=walkLocked()||!walk.points.length;
@@ -9452,11 +9537,12 @@ el('HordeSound').onclick=()=>{
  paintHorde();
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopZombieSounds();});
-const horde={routes:[],actors:[],hits:new Map(),report:null,focusResult:null,simulateEntries:false,stair:null,mode:'idle',frame:0,start:null,last:null};
+const hordeSupported=()=>['security','cctv'].includes(model?.discipline);
+const horde={seq:0,cameraSurvey:null,routes:[],actors:[],hits:new Map(),report:null,focusResult:null,simulateEntries:false,stair:null,mode:'idle',frame:0,start:null,last:null};
 function resetHorde(clear=false){
  cancelAnimationFrame(horde.frame);horde.frame=0;horde.actors=[];horde.hits.clear();
  stopZombieSounds();zombieAudio.next=0;zombieAudio.turn=0;
- horde.mode='idle';horde.report=null;horde.focusResult=null;horde.start=horde.last=null;demoEntryStates.clear();
+ horde.mode='idle';horde.report=null;horde.cameraSurvey=null;horde.focusResult=null;horde.start=horde.last=null;demoEntryStates.clear();
  if(clear){horde.routes=[];horde.simulateEntries=false;horde.stair=null;el('HordeEntry').checked=false;el('StairStart').value='';el('HordeDetails').open=false;}
 }
 const hordeDemoLabels=['Front door','Window 1','Window 2','Window 3','Front door','Window 3'];
@@ -9559,6 +9645,10 @@ function paintHordeReport(){
  const box=el('HordeReport'),r=horde.report;
  box.hidden=horde.mode!=='ended'||!r;
  if(box.hidden)return;
+ const camera=model.discipline==='cctv';
+ for(const id of ['HordeGap','HordeDeepest','HordeSilent','HordeBasis','HordeLocate'])el(id).hidden=camera;
+ paintCameraHordeReport();
+ if(camera){box.dataset.gap='false';return;}
  box.dataset.gap=String(r.misses.length>0);
  const count=r.misses.length, noun=count===1?'zombie':'zombies';
  el('HordeLocate').hidden=!(r.gapMarker||r.deepest);
@@ -9589,6 +9679,9 @@ function authoredHordePath(route){
 function hordePaths(){
  const paths=[...horde.routes,walk.points].map(authoredHordePath).filter(p=>p.length>=2).slice(0,HORDE_MAX_ROUTES);
  if(paths.length||!model.demo)return paths;
+ if(model.discipline==='cctv')return [
+  [point(8,3),point(2,3)],[point(2,3.25),point(8,3.25)],[point(5.1,1),point(5.1,5.1)]
+ ];
  return [
   [[10.83,2.86],[8.48,2.86],[6.45,2.7],[1.5,2.62]],
   [[10.75,1.19],[8.25,1.19],[6.55,2.67],[2.1,2.18]],
@@ -9606,7 +9699,7 @@ function offsetPath(route,shift){
  });
 }
 function paintHorde(){
- const visible=model?.discipline==='security'&&!model.uncalibrated;
+ const camera=model?.discipline==='cctv',visible=hordeSupported()&&!model.uncalibrated;
  el('Horde').hidden=!visible;if(!visible)return;
  const busy=horde.mode==='running', paths=hordePaths(), run=el('HordeRun');
  const blockedPlan=!model.demo&&(model.buildingHidden||model.wallLimit);
@@ -9635,7 +9728,7 @@ function paintHorde(){
   confirmed=horde.actors.filter(a=>a.hits.size>=2).length, blocked=horde.actors.filter(a=>a.state==='wall').length,
   detectors=horde.hits.size;
  const text=horde.mode==='idle'?(model.approx?'Calibrate the floor to run the stress test.':model.buildingHidden?'Show the Building layout layer to run the stress test.':model.wallLimit?'This floor exceeds the simulation geometry limit. Use a smaller floor layout.':paths.length?paths.length+' '+(paths.length===1?'route':'routes')+(horde.stair?' from '+horde.stair.label:'')+' ready · 12 zombies use staggered starts.':horde.stair?'Stair start set. Tap a destination or draw a route from these steps.':model.siteStairs?.length?'Tap the steps for a shared start, or draw a walk route.':'Draw a walk route first. Keep up to six routes for one wave.'):
-  (busy?'Apocalypse running':horde.mode==='ended'?'Apocalypse complete':'Apocalypse stopped')+' · '+confirmed+'/12 reached two detectors · '+detectors+' unique '+(detectors===1?'detector':'detectors')+' · '+(busy?finished+'/12 runs complete':blocked+' stopped at walls')+'.';
+  (busy?'Apocalypse running':horde.mode==='ended'?'Apocalypse complete':'Apocalypse stopped')+' · '+(camera?finished+'/12 routes complete':confirmed+'/12 reached two detectors · '+detectors+' unique '+(detectors===1?'detector':'detectors')+' · '+(busy?finished+'/12 runs complete':blocked+' stopped at walls'))+'.';
  if(el('HordeStatus').textContent!==text)el('HordeStatus').textContent=text;
  paintHordeReport();
  const details=el('HordeDetails');
@@ -9649,6 +9742,7 @@ function paintHorde(){
  if(!details.hidden&&!details.querySelector('li')){
   const rows=Array.from({length:Math.max(...horde.actors.map(a=>a.route))+1},(_,route)=>{
    const wave=horde.actors.filter(a=>a.route===route), li=document.createElement('li');
+   if(camera){const result=cctvHordeTotals(horde.cameraSurvey,wave);li.textContent='Route '+(route+1)+': '+result.clear+'/'+wave.length+' estimated clear faces on at least one camera.';return li;}
    li.textContent='Route '+(route+1)+(wave[0]?.entry?' · '+wave[0].entry:'')+': '+wave.filter(a=>a.hits.size>=2).length+'/'+wave.length+' reached two detectors; '+wave.filter(a=>a.state==='wall').length+' stopped at a wall.';
    const missed=horde.report?.misses.filter(a=>a.route===route)||[];
    if(missed.length)li.textContent+=' No detector hit after entry: '+missed.map(a=>'Zombie '+a.number).join(', ')+'.';
@@ -9690,7 +9784,8 @@ function hordeTick(now){
    if(a.wasWaiting){sightWalls=null;}
    a.wasWaiting=false;
    recordHordeOpening(a,from,p,step);
-   a.distance+=step;a.at=p;advance-=step;
+   const priorDistance=a.distance;a.distance+=step;a.at=p;advance-=step;
+   observeHordeFaces(a,from,p,priorDistance,step,blockers);
    if(step>=dst-1e-6)a.index++;
    if(model.entryDemo&&(p.x>=9||p.y>=6))continue;
    for(const o of devices){
@@ -9708,10 +9803,10 @@ function hordeTick(now){
 }
 el('HordeRun').onclick=()=>{
  if(horde.mode==='running'){cancelAnimationFrame(horde.frame);horde.frame=0;horde.mode='stopped';stopZombieSounds();refresh();return;}
- if(!model||model.approx||model.discipline!=='security'||walk.mode==='running'||model.buildingHidden||model.wallLimit)return;
+ if(!model||model.approx||!hordeSupported()||walk.mode==='running'||model.buildingHidden||model.wallLimit)return;
  const paths=hordePaths();if(!paths.length)return;
  const sample=!!model.entryDemo&&!horde.routes.length&&walk.points.length<2;
- readyWalkAudio(zombieAudio.on);resetWalk();resetHorde();
+ readyWalkAudio(zombieAudio.on);resetWalk();resetHorde();horde.seq++;horde.cameraSurvey=buildHordeCameraSurvey();
  const structural=model.allWalls||model.walls;
  horde.reportOpenings=model.entryDemo?demoOpenings():(model.siteOpenings||[]);
  horde.motionWalls=model.demo?structural:structural.concat((model.siteShutters||[]).filter(o=>!horde.simulateEntries||!o.key).map(o=>[o.a,o.b]),horde.simulateEntries?[]:(model.siteWindows||[]).map(o=>[o.a,o.b]));
@@ -9720,7 +9815,7 @@ el('HordeRun').onclick=()=>{
  horde.actors=Array.from({length:HORDE_SIZE},(_,i)=>{
   const route=i%paths.length,c=Math.floor(i/paths.length),points=sample?offsetPath(paths[route],shifts[c]):paths[route];
   const entryDistance=horde.stair||(model.entryDemo&&points[0].x<9&&points[0].y<6)?0:null;
-  return {number:i+1,route,entry:sample?hordeDemoLabels[route]:horde.stair?.label||null,points,at:points[0],index:0,heading:0,state:'queued',delay:c*370+i*75,speed:1.7+(i%4)*.25,hits:new Set(),distance:0,entryDistance,entryApproaches:new Map(),firstHitDistance:null,firstHitPoint:null};
+  return {number:i+1,route,entry:sample?hordeDemoLabels[route]:horde.stair?.label||null,points,at:points[0],index:0,heading:0,state:'queued',delay:c*370+i*75,speed:1.7+(i%4)*.25,hits:new Set(),distance:0,entryDistance,entryApproaches:new Map(),faceNext:hordeFaceSpacing,firstHitDistance:null,firstHitPoint:null};
  });
  horde.mode='running';refresh();horde.frame=requestAnimationFrame(hordeTick);
 };
@@ -10076,7 +10171,7 @@ function draw(){
   const p=svg('text',{x,y,'font-size':12/view.zoom,'font-weight':800,'text-anchor':'middle',stroke:'#fff','stroke-width':3/view.zoom,'paint-order':'stroke',fill:'#25445e','pointer-events':'none','data-fire-floor-label':q.local.floor},q.local.name);
  }
  if(isFire()){fire.sceneProject=project;fire.layer=svg('g',{'data-fire-layer':'','pointer-events':'none'});paintFireRun();}
- if(model.discipline==='security'){
+ if(hordeSupported()){
   const layer=svg('g',{'data-horde-layer':'','pointer-events':'none'});
   renderHordeFrame=()=>{
    layer.replaceChildren();
