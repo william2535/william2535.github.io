@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "profileId": "faraday-mpc6000-history",
+  "title": "Faraday MPC-6000",
+  "baseline": "315-049403FA-1",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Faraday MPC-6000"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Faraday MPC-6000 operating documentation",
+      "publisher": "Faraday",
+      "edition": "315-049403FA-1",
+      "url": "https://cdn.website.thryv.com/456d93318db849758c35063cb2b7b651/MOBILE/pdf/image1b9a.pdf?fn=&i=3656906.pdf",
+      "totalPdfPages": 40
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "More / older / newer",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "LCD-side softkey",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Esc",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "menu",
+      "parentId": null,
+      "label": "User Menu",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the sample menu and page through to the history selection.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "parentId": "menu",
+      "label": "View History",
+      "kind": "status",
+      "order": 2,
+      "summary": "Read fictional event details without selecting other panel functions.",
+      "aliases": [
+        "event history",
+        "event log"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "User Menu",
+      "View History"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

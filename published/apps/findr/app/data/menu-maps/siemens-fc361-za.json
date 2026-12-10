@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "profileId": "siemens-fc361-za",
+  "title": "Siemens FC360 · FC361-ZA",
+  "baseline": "A6V10421795_en--_k",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Siemens FC360 · FC361-ZA"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Siemens FC360 · FC361-ZA operating documentation",
+      "publisher": "Siemens",
+      "edition": "A6V10421795_en--_k",
+      "url": "https://sgnltechsvcprg01stg01.blob.core.windows.net/container01/Branddetectie/Siemens/Cerberus%20Fit%20FC360/Technische_handleiding_FC361_en_FC362_A6V10951489.pdf",
+      "totalPdfPages": 151
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Up / Down",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Right arrow",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Back",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "main",
+      "parentId": null,
+      "label": "Main menu",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the Level 2 practice menu.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 81
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "parentId": "main",
+      "label": "Event memory",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Open the event-memory branch.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 81
+        }
+      ],
+      "code": "3",
+      "codeType": "local"
+    },
+    {
+      "id": "log",
+      "parentId": "memory",
+      "label": "Event log",
+      "kind": "menu",
+      "order": 3,
+      "summary": "Open the event-log submenu.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 81
+        }
+      ],
+      "code": "1",
+      "codeType": "local"
+    },
+    {
+      "id": "show",
+      "parentId": "log",
+      "label": "Show log",
+      "kind": "status",
+      "order": 4,
+      "summary": "Browse date-stamped fictional records. The plus/minus signs distinguish incoming and restored events.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 82
+        }
+      ],
+      "code": "1",
+      "codeType": "local"
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Main menu",
+      "Event memory",
+      "Event log",
+      "Show log"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

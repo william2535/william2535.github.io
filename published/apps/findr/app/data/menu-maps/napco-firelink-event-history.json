@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "profileId": "napco-firelink-event-history",
+  "title": "NAPCO FireLink FACP · Event History",
+  "baseline": "A792 · manufacturer interface screenshots",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "NAPCO FireLink FACP · Event History"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "NAPCO FireLink FACP · Event History operating documentation",
+      "publisher": "NAPCO",
+      "edition": "A792 · manufacturer interface screenshots",
+      "url": "https://napcosecurity.com/media/pdfs/A792-FireLink-Cloud-Program.pdf",
+      "totalPdfPages": 1
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Read sample list",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Touch choice",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Return",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "history",
+      "parentId": null,
+      "label": "Panel Event History",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the illustrated screen with fictional examples only.",
+      "aliases": [
+        "event history",
+        "event log"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Offline portal sample · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 1
+        }
+      ]
+    },
+    {
+      "id": "latest",
+      "parentId": "history",
+      "label": "Get Latest",
+      "kind": "selection",
+      "order": 2,
+      "summary": "Show the recent slice of the sample data. No real portal request.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Offline portal sample · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 1
+        }
+      ]
+    },
+    {
+      "id": "full",
+      "parentId": "history",
+      "label": "Get Full",
+      "kind": "selection",
+      "order": 3,
+      "summary": "Show the full fictional data set. No data transfer.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Offline portal sample · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 1
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Panel Event History",
+      "Get Latest",
+      "Get Full"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Documented interface labels verified against original manufacturer screenshots; authentic cloud behavior is not simulated."
+  },
+  "gaps": []
+}

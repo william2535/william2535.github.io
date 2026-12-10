@@ -23,7 +23,7 @@ function view(s){
   note:'Fictional logs bundled with the training page. Get Latest and Get Full only change which local examples are visible. No panel, account, data transfer, reset or cloud connection.'};
 }
 export const trainer={
- id:'napco-firelink-event-history',title:'Napco FireLink FACP · Event History',category:'Fire',packId:'napco-fire',
+ id:'napco-firelink-event-history',menuMapId:'napco-firelink-event-history',title:'Napco FireLink FACP · Event History',category:'Fire',packId:'napco-fire',
  fascia:'napco-firelink-event-history',image:'napco-firelink.webp',illustration:'napco-firelink-history-training.svg',
  source:{title:'NAPCO FireLink Cloud Programming · A792',url:guide},
  scope:'View recent or full sample events in a training version of the FireLink portal; no cloud account needed.',

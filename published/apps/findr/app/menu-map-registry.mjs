@@ -80,6 +80,16 @@ const TEST_LAB_MAPS = Object.freeze([
  {id:'ade-accenta-gen4-lcd',title:'ADE Accenta Gen4 · 8EP417A LCD',build:'ade-accenta-gen4-lcd',category:'security'},
  {id:'risco-agility-4',title:'RISCO Agility 4 · Panda (RW132V)',build:'risco-agility-4',category:'security'},
  {id:'risco-lightsys-air',title:'RISCO LightSYS Air · Panda',build:'risco-lightsys-air',category:'security'},
+ {id:'protec-6100',title:'Protec Algo-Tec 6100',build:'protec-6100',category:'fire'},
+ {id:'advanced-exgo',title:'Advanced ExGo · Ex-3001',build:'advanced-exgo',category:'fire'},
+ {id:'esser-iq8control-m',title:'ESSER IQ8Control M',build:'esser-iq8control-m',category:'fire'},
+ {id:'kilsen-kfp-af2',title:'Kilsen KFP-AF2',build:'kilsen-kfp-af2',category:'fire'},
+ {id:'siemens-fc361-za',title:'Siemens FC360 · FC361-ZA',build:'siemens-fc361-za',category:'fire'},
+ {id:'ge-vigilant-vs2-history',title:'GE Vigilant VS2',build:'ge-vigilant-vs2-history',category:'fire'},
+ {id:'faraday-mpc6000-history',title:'Faraday MPC-6000',build:'faraday-mpc6000-history',category:'fire'},
+ {id:'fenwalnet-8000-ml-versions',title:'FenwalNET 8000-ML',build:'fenwalnet-8000-ml-versions',category:'fire'},
+ {id:'ventcroft-firetrax-p8-lamps',title:'Ventcroft FireTrax Professional VFT-P8',build:'ventcroft-firetrax-p8-lamps',category:'fire'},
+ {id:'napco-firelink-event-history',title:'NAPCO FireLink FACP · Event History',build:'napco-firelink-event-history',category:'fire'},
  {id:'acre-vanderbilt-spc-comfort-keypad',title:'Vanderbilt SPC Comfort · SPCK620 / SPCK623',build:'acre-vanderbilt-spc-comfort-keypad',category:'security'}
 ].map(({id,title,build,category='fire'})=>Object.freeze({id,title,kind:isPublishedPanel(build)?'published-panel':'test-lab',category,mapKind:'menu',route:'./test-builds/index.html#build/'+build})));
 export const MENU_MAP_PUBLISHED=Object.freeze(TEST_LAB_MAPS.filter(map=>map.kind==='published-panel'));

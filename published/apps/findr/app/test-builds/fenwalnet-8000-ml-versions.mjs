@@ -11,7 +11,7 @@ const transitions={list:{'7':'versions'},versions:{'1':'cpu','4':'modules',back:
 const press=(s,key)=>Object.hasOwn(transitions[s.screen],key)?{screen:transitions[s.screen][key]}:s;
 const view=s=>({...s,...screens[s.screen],note:'A branch of the List menu has been opened for practice. Version numbers are fictional; no real logins, system changes or live controls.'});
 export const trainer={
- id:'fenwalnet-8000-ml-versions',title:'FenwalNET 8000-ML',category:'Fire',packId:'fenwal-fire',
+ id:'fenwalnet-8000-ml-versions',menuMapId:'fenwalnet-8000-ml-versions',title:'FenwalNET 8000-ML',category:'Fire',packId:'fenwal-fire',
  fascia:'fenwalnet-8000-ml-versions',image:'fenwal-fenwalnet-8000-ml.webp',illustration:'fenwalnet-8000-ml-training.svg',
  source:{title:'Kidde-Fenwal FenwalNET 8000-ML IOM · 06-237041-001',url:guide},
  scope:'Read and compare the example application and boot version numbers for the Main CPU and Main Display. The safe List branch is already open.',

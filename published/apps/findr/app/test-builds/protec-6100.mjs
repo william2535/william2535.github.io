@@ -136,7 +136,7 @@ function view(state) {
 }
 
 export const trainer={
-  id:'protec-6100',title:'Protec Algo-Tec 6100',category:'Fire',
+  id:'protec-6100',menuMapId:'protec-6100',title:'Protec Algo-Tec 6100',category:'Fire',
   scope:'UK single-loop 6100, N93-571-87 Issue 5. Blue LCD, fictional zone tests and Engineer allocation of one logged training spare.',
   fascia:'protec-6100-uk',
   image:'protec-6100.webp',packId:'protec-fire',

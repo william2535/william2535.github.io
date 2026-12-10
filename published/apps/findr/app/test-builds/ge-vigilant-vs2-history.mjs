@@ -43,7 +43,7 @@ function view(s){
   note:'Fictional reports only. All and Alarm filters render locally. No live equipment, printer, access codes or operational settings.'};
 }
 export const trainer={
- id:'ge-vigilant-vs2-history',title:'GE Security Vigilant VS2',category:'Fire',packId:'ge-security-fire',
+ id:'ge-vigilant-vs2-history',menuMapId:'ge-vigilant-vs2-history',title:'GE Security Vigilant VS2',category:'Fire',packId:'ge-security-fire',
  fascia:'ge-vigilant-vs2-history',image:'ge-security-vs1-and-vs2.webp',illustration:'ge-vigilant-vs2-training.svg',
  source:{title:'GE Security Vigilant VS1 and VS2 Technical Reference · 3101113 R4',url:guide},
  scope:'View fictional All or Alarm-only history on the 4×20 LCD of the silver VS2. No real panel actions.',

@@ -27,10 +27,10 @@ function view(s){
  return {title,lines,counts:items.map(x=>x.length),rows,current,note:'Public status practice on fictional data only. The jog dial browses existing sample events; no acknowledge, reset, output or access changes.'};
 }
 export const trainer={
- id:'kilsen-kfp-af2',title:'Kilsen KFP-AF2',category:'Fire',packId:'kidde-fire',image:'kidde-fx-64-and-fx-1000.webp',illustration:'kilsen-kfp-af2-training.svg',fascia:'kilsen-kfpaf2-public-events',
+ id:'kilsen-kfp-af2',menuMapId:'kilsen-kfp-af2',title:'Kilsen KFP-AF2',category:'Fire',packId:'kidde-fire',image:'kidde-fx-64-and-fx-1000.webp',illustration:'kilsen-kfp-af2-training.svg',fascia:'kilsen-kfpaf2-public-events',
  source:{title:'Kilsen KFP-A Series Operation Manual',url:pdf},
  scope:'Public display for KFP-AF2: F1 Show events and jog dial selection. Read fictional Alarms, Alerts, Faults and Conditions without changing equipment.',
  controls:[{id:'f1',label:'F1 · Show events'},{id:'up',label:'Jog dial up'},{id:'down',label:'Jog dial down'},{id:'press',label:'Press jog dial'},{id:'back',label:'Practice back'}],
- workflows:[{label:'Browse fictional public-status events',description:'Open Show events with F1, turn the jog dial to Faults and press it to inspect the demo list. Return to the sample categories without changing equipment.',pdfPage:21,sourceUrl:pdf+'#page=27'}],
+ workflows:[{label:'Browse fictional public-status events',description:'Open Show events with F1, turn the jog dial to Faults and press it to inspect the demo list. Return to the sample categories without changing equipment.',pdfPage:27,sourceUrl:pdf+'#page=27'}],
  initialState,press,view,
 };

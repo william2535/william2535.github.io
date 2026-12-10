@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "profileId": "protec-6100",
+  "title": "Protec Algo-Tec 6100",
+  "baseline": "N93-571-87 · Issue 5",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Protec Algo-Tec 6100"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Protec Algo-Tec 6100 operating documentation",
+      "publisher": "Protec",
+      "edition": "N93-571-87 · Issue 5",
+      "url": "https://www.manualslib.com/manual/1853879/Protec-6100.html",
+      "totalPdfPages": 34,
+      "pageQuery": true
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Left / Right and record arrows",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Enter",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Back",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user-menu",
+      "parentId": null,
+      "label": "User menu",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Browse the supported choices in the local demonstration.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17
+        }
+      ]
+    },
+    {
+      "id": "zone-options",
+      "parentId": "user-menu",
+      "label": "Zone Options",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Open the fictional zone selection.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20
+        }
+      ]
+    },
+    {
+      "id": "test",
+      "parentId": "zone-options",
+      "label": "Testing",
+      "kind": "command",
+      "order": 3,
+      "summary": "Start or clear a silent fictional walk test for the selected practice zone.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20
+        }
+      ]
+    },
+    {
+      "id": "fire-log",
+      "parentId": null,
+      "label": "Fire Event Log",
+      "kind": "status",
+      "order": 4,
+      "summary": "Use the FINDR sample shortcut to browse historical fire examples.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22
+        }
+      ]
+    },
+    {
+      "id": "general-log",
+      "parentId": null,
+      "label": "General Event Log",
+      "kind": "status",
+      "order": 5,
+      "summary": "Use the FINDR sample shortcut to browse fictional general events.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "User menu",
+      "Zone Options",
+      "Testing",
+      "Fire Event Log",
+      "General Event Log"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

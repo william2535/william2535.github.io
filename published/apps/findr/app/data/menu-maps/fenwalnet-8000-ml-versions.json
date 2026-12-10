@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "profileId": "fenwalnet-8000-ml-versions",
+  "title": "FenwalNET 8000-ML",
+  "baseline": "06-237041-001 · February 2011",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "FenwalNET 8000-ML"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "FenwalNET 8000-ML operating documentation",
+      "publisher": "Kidde-Fenwal",
+      "edition": "06-237041-001 · February 2011",
+      "url": "https://www.lowvoltageinstaller.com/sites/default/files/2023-11/FenwalNet_8000-ML_Installation_Operation_Manual.pdf",
+      "totalPdfPages": 242
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Numeric selection",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Select number",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Backspace",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "list",
+      "parentId": null,
+      "label": "List",
+      "kind": "menu",
+      "order": 1,
+      "summary": "The trainer starts at the passive List branch.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "List practice · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 113
+        }
+      ]
+    },
+    {
+      "id": "versions",
+      "parentId": "list",
+      "label": "List Versions",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Open the read-only version branch.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "List practice · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 113
+        }
+      ],
+      "code": "7",
+      "codeType": "local"
+    },
+    {
+      "id": "cpu",
+      "parentId": "versions",
+      "label": "Main CPU",
+      "kind": "status",
+      "order": 3,
+      "summary": "Compare the example application and boot versions.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "List practice · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 113
+        }
+      ],
+      "code": "1",
+      "codeType": "local"
+    },
+    {
+      "id": "modules",
+      "parentId": "versions",
+      "label": "Control Modules",
+      "kind": "menu",
+      "order": 4,
+      "summary": "Choose the supported module family.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "List practice · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 113
+        }
+      ],
+      "code": "4",
+      "codeType": "local"
+    },
+    {
+      "id": "display",
+      "parentId": "modules",
+      "label": "Main Display",
+      "kind": "status",
+      "order": 5,
+      "summary": "Compare the example display application and boot versions.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "List practice · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 113
+        }
+      ],
+      "code": "1",
+      "codeType": "local"
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "List",
+      "List Versions",
+      "Main CPU",
+      "Control Modules",
+      "Main Display"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

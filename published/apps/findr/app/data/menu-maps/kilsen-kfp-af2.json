@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "profileId": "kilsen-kfp-af2",
+  "title": "Kilsen KFP-AF2",
+  "baseline": "00-3252-505-0003-07b · March 2023",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Kilsen KFP-AF2"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Kilsen KFP-AF2 operating documentation",
+      "publisher": "Carrier",
+      "edition": "00-3252-505-0003-07b · March 2023",
+      "url": "https://pim.firesecurityproducts.com/sites/default/files/product_downloads/2023/operation_manual/00-3252-505-0003-07_it.b_kfp-a_series_operation_manual_en.pdf",
+      "totalPdfPages": 39
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Turn jog dial",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Press jog dial",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Practice back",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "show-events",
+      "parentId": null,
+      "label": "Show events",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Use the public display softkey for current events, not Reports or history.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Public · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27
+        }
+      ]
+    },
+    {
+      "id": "alarms",
+      "parentId": "show-events",
+      "label": "Alarms",
+      "kind": "status",
+      "order": 2,
+      "summary": "Read the corresponding fictional current status category.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Public · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27
+        }
+      ]
+    },
+    {
+      "id": "alerts",
+      "parentId": "show-events",
+      "label": "Alerts",
+      "kind": "status",
+      "order": 3,
+      "summary": "Read the corresponding fictional current status category.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Public · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27
+        }
+      ]
+    },
+    {
+      "id": "faults",
+      "parentId": "show-events",
+      "label": "Faults",
+      "kind": "status",
+      "order": 4,
+      "summary": "Read the corresponding fictional current status category.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Public · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27
+        }
+      ]
+    },
+    {
+      "id": "conditions",
+      "parentId": "show-events",
+      "label": "Conditions",
+      "kind": "status",
+      "order": 5,
+      "summary": "Read the corresponding fictional current status category.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Public · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Show events",
+      "Alarms",
+      "Alerts",
+      "Faults",
+      "Conditions"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

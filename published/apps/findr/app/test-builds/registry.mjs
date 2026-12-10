@@ -14,9 +14,9 @@ import {trainer as ts690} from './menvier-ts690.mjs?findr_release=0.47.2';
 import {trainer as pearl} from './notifier-pearl.mjs?findr_release=0.46.91';
 import {trainer as veritasPlus} from './veritas-r8-plus.mjs?findr_release=0.47.0';
 import {trainer as esprit} from './haes-esprit.mjs?findr_release=0.46.16-emulator-practice';
-import {trainer as exgo} from './advanced-exgo.mjs?findr_release=0.43.78';
+import {trainer as exgo} from './advanced-exgo.mjs?findr_release=0.47.3';
 import {trainer as morleyDxc} from './morley-dx-connexion.mjs?findr_release=0.46.20';
-import {trainer as protec6100} from './protec-6100.mjs?findr_release=0.43.90';
+import {trainer as protec6100} from './protec-6100.mjs?findr_release=0.47.3';
 import {trainer as protec6300} from './protec-6300.mjs?findr_release=0.46.96';
 import {trainer as agility4} from './risco-agility-4.mjs?findr_release=0.47.2';
 import {trainer as axisEn} from './advanced-axis-en.mjs?findr_release=0.46.21';
@@ -74,11 +74,11 @@ import {trainer as fl120} from './fire-lite-es-200x.mjs?findr_release=0.46.22';
 
 import {trainer as es121} from './edwards-est3-3-lcd.mjs?findr_release=0.47.1';
 
-import {trainer as kf122} from './kilsen-kfp-af2.mjs?findr_release=0.43.122';
+import {trainer as kf122} from './kilsen-kfp-af2.mjs?findr_release=0.47.3';
 
 import {trainer as fm123} from './fermax-duox-veo-xs-9448.mjs?findr_release=0.43.123';
 
-import {trainer as si124} from './siemens-fc361-za.mjs?findr_release=0.43.125';
+import {trainer as si124} from './siemens-fc361-za.mjs?findr_release=0.47.3';
 
 import {trainer as ni126} from './nittan-evolution-1.mjs?findr_release=0.46.99';
 
@@ -104,7 +104,7 @@ import {trainer as xt137} from './came-bpt-xts-7ip.mjs?findr_release=0.47.1';
 
 import {trainer as hk138} from './hkc-securewave-10270-touch.mjs?findr_release=0.47.0';
 
-import {trainer as es139} from './esser-iq8control-m.mjs?findr_release=0.43.139';
+import {trainer as es139} from './esser-iq8control-m.mjs?findr_release=0.47.3';
 
 import {trainer as sk140} from './silent-knight-6808-legacy.mjs?findr_release=0.47.1';
 
@@ -128,7 +128,7 @@ import {trainer as ac149} from './autocall-4007es-trouble-log.mjs?findr_release=
 
 import {trainer as esp150} from './paradox-esprit-646-troubles.mjs?findr_release=0.43.150';
 
-import {trainer as vs151} from './ge-vigilant-vs2-history.mjs?findr_release=0.43.151';
+import {trainer as vs151} from './ge-vigilant-vs2-history.mjs?findr_release=0.47.3';
 
 import {trainer as lyn152} from './honeywell-l5000-messages.mjs?findr_release=0.43.152';
 
@@ -136,17 +136,17 @@ import {trainer as pa153} from './paxton10-video-playback.mjs?findr_release=0.47
 
 import {trainer as cd154} from './cdvi-atrium-a22-events.mjs?findr_release=0.43.154';
 
-import {trainer as far155} from './faraday-mpc6000-history.mjs?findr_release=0.43.155';
+import {trainer as far155} from './faraday-mpc6000-history.mjs?findr_release=0.47.3';
 
 import {trainer as aba156} from './abacus-72-lcd-log.mjs?findr_release=0.43.156';
 
 import {trainer as rad157} from './radionics-d7024-history.mjs?findr_release=0.46.98';
 
-import {trainer as nap158} from './napco-firelink-event-history.mjs?findr_release=0.43.158';
+import {trainer as nap158} from './napco-firelink-event-history.mjs?findr_release=0.47.3';
 
 import {trainer as tds159} from './tdsi-gardis-archived-events.mjs?findr_release=0.43.159';
 
-import {trainer as fen160} from './fenwalnet-8000-ml-versions.mjs?findr_release=0.43.160';
+import {trainer as fen160} from './fenwalnet-8000-ml-versions.mjs?findr_release=0.47.3';
 
 import {trainer as acc161} from './ademco-accord-led-log.mjs?findr_release=0.43.161';
 
@@ -158,7 +158,7 @@ import {trainer as nex164} from './lynteck-nexus-8-log.mjs?findr_release=0.43.16
 
 import {trainer as pac165} from './pac-511-dci-indicators.mjs?findr_release=0.43.165';
 
-import {trainer as ven166} from './ventcroft-firetrax-p8-lamps.mjs?findr_release=0.43.166';
+import {trainer as ven166} from './ventcroft-firetrax-p8-lamps.mjs?findr_release=0.47.3';
 
 import {trainer as eat167} from './eaton-xdetect-event-log.mjs?findr_release=0.46.97';
 

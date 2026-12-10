@@ -29,7 +29,7 @@ function view(s){
  return {...s,title,record,map,lines:record??[title],note:'Read-only practice history. The enclosure, keys and entries are illustrative; this version cannot activate panel functions or change anything.'};
 }
 export const trainer={
- id:'faraday-mpc6000-history',title:'Faraday MPC-6000',category:'Fire',packId:'faraday-fire',
+ id:'faraday-mpc6000-history',menuMapId:'faraday-mpc6000-history',title:'Faraday MPC-6000',category:'Fire',packId:'faraday-fire',
  fascia:'faraday-mpc6000-history',image:'faraday-mpc-6000-and-mpc-7000.webp',illustration:'faraday-mpc6000-training.svg',
  source:{title:'Faraday MPC 6000/7000 programming manual · 315-049403FA-1',url:guide},
  scope:'Open the third User menu page and review fictional entries with the four LCD-side membrane keys.',

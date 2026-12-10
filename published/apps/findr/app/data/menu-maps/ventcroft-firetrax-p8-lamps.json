@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "profileId": "ventcroft-firetrax-p8-lamps",
+  "title": "Ventcroft FireTrax Professional VFT-P8",
+  "baseline": "VI53.1 · FireTrax Professional Manual",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Ventcroft FireTrax Professional VFT-P8"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Ventcroft FireTrax Professional VFT-P8 operating documentation",
+      "publisher": "Ventcroft",
+      "edition": "VI53.1 · FireTrax Professional Manual",
+      "url": "https://www.ukwatchsecurity.co.uk/engineer-manuals/Manuals/FireTrax%20Manual%20and%20Log%20Book.pdf",
+      "totalPdfPages": 24
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Read fascia",
+      "action": "Browse the supported options or sample records."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "lamp-test",
+      "parentId": null,
+      "label": "Test / Toggle / 2",
+      "kind": "command",
+      "order": 1,
+      "summary": "Run the visual-only lamp preview on the eight-zone fascia. No walk test, sounder or control output is active.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "General User Level 1 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Test / Toggle / 2"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

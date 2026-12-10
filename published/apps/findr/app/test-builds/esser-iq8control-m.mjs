@@ -18,7 +18,7 @@ function view(s){
  note:'These example messages and indicators are fixed, fictional training data. Nothing here changes or acknowledges a real panel.'};
 }
 export const trainer={
- id:'esser-iq8control-m',title:'ESSER IQ8Control M',category:'Fire',packId:'esser-fire',
+ id:'esser-iq8control-m',menuMapId:'esser-iq8control-m',title:'ESSER IQ8Control M',category:'Fire',packId:'esser-fire',
  image:'esser-iq8control-c-m.webp',illustration:'esser-iq8control-m-training.svg',fascia:'esser-iq8control-m-overview',
  source:{title:'ESSER by Honeywell IQ8Control C/M Operation Instruction · FB 798950.10.GB0',url:pdf},
  scope:'Find a fictional current trouble in Overview, select Status and use Info for the extra sample detail. This is not the event history.',

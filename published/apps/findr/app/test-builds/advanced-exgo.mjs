@@ -72,7 +72,7 @@ function view(state) {
 }
 
 export const trainer = {
-  id:'advanced-exgo', title:'Advanced ExGo · Ex-3001', category:'Fire', packId:'advanced-fire',
+  id:'advanced-exgo',menuMapId:'advanced-exgo', title:'Advanced ExGo · Ex-3001', category:'Fire', packId:'advanced-fire',
   image:'advanced-exgo.webp',
   fascia:'advanced-exgo-readonly',
   scope:'Recognise the Ex-3001 cabinet and read sample LCD faults or a fictional fault history. Only the two navigation arrows work. No extinguishing functions or safety controls are simulated.',

@@ -31,7 +31,7 @@ function view(s){
  return {title,lines,current:s.page==='idle'?'':lines[0],note:'Fictional events only. The Level 2 selector is a practice shortcut, not authentication. No real equipment, outputs, configuration, or logs can be changed.'};
 }
 export const trainer={
- id:'siemens-fc361-za',title:'Siemens FC360 · FC361-ZA',category:'Fire',packId:'siemens-fire',image:'siemens-fc360.webp',fascia:'siemens-fc360-event-log',
+ id:'siemens-fc361-za',menuMapId:'siemens-fc361-za',title:'Siemens FC360 · FC361-ZA',category:'Fire',packId:'siemens-fire',image:'siemens-fc360.webp',fascia:'siemens-fc360-event-log',
  source:{title:'Siemens FC361/FC362 Technical Manual · A6V10421795_en--_k',url:pdf},
  scope:'FC361-ZA Level 2 read-only Event memory excerpt. Menu, Right to select, and Up/Down browse fictional history. Observer mode cannot use this Level 2 exercise.',
  roles:[{id:'observer',label:'Observer'},{id:'l2',label:'Level 2'}],

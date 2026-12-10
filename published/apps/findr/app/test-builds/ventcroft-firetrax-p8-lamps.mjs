@@ -27,7 +27,7 @@ function view(s){
  return {...s,title,lines:[title],lit,description,groups,examples,note:'General User practice, Level 1. The Test/Toggle/2 button runs a visual-only lamp preview, not a walk test or external sounder test.'};
 }
 export const trainer={
- id:'ventcroft-firetrax-p8-lamps',title:'Ventcroft FireTrax Professional VFT-P8',category:'Fire',packId:'ventcroft-fire',
+ id:'ventcroft-firetrax-p8-lamps',menuMapId:'ventcroft-firetrax-p8-lamps',title:'Ventcroft FireTrax Professional VFT-P8',category:'Fire',packId:'ventcroft-fire',
  fascia:'ventcroft-firetrax-p8-lamps',image:'ventcroft-firetrax-professional.webp',illustration:'ventcroft-firetrax-p8-training.svg',
  source:{title:'Ventcroft FireTrax Professional guide VI53.1',url:guide},
  scope:'Check the eight-zone front panel, compare two fictional fault snapshots and run the Level 1 diagnostic lamp preview.',

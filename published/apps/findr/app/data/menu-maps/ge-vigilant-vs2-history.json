@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "profileId": "ge-vigilant-vs2-history",
+  "title": "GE Vigilant VS2",
+  "baseline": "3101113 · Rev 4.0",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "GE Vigilant VS2"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "GE Vigilant VS2 operating documentation",
+      "publisher": "GE Security",
+      "edition": "3101113 · Rev 4.0",
+      "url": "https://cdn.thefirepanel.com/docs/edwards-est/Edwards%20-%20Vigilant%20Vs1%20Vs2%20Technical%20Referance%20Manual.pdf"
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Up / Down",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Enter",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Cancel",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "reports",
+      "parentId": null,
+      "label": "Reports",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the local report selection.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 180
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "parentId": "reports",
+      "label": "History",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Choose the scope of a fictional report.",
+      "aliases": [
+        "event history",
+        "event log"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 181
+        }
+      ]
+    },
+    {
+      "id": "all",
+      "parentId": "history",
+      "label": "All",
+      "kind": "selection",
+      "order": 3,
+      "summary": "Include all fictional categories.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 181
+        }
+      ]
+    },
+    {
+      "id": "alarm",
+      "parentId": "history",
+      "label": "Alarm",
+      "kind": "selection",
+      "order": 4,
+      "summary": "Limit the fictional report to alarm history.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 181
+        }
+      ]
+    },
+    {
+      "id": "lcd",
+      "parentId": "history",
+      "label": "LCD output",
+      "kind": "status",
+      "order": 5,
+      "summary": "Display the chosen report on the virtual LCD and return to Reports with two Cancel presses.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 180
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Reports",
+      "History",
+      "All",
+      "Alarm",
+      "LCD output"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}
