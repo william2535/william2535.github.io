@@ -100,6 +100,16 @@ const TEST_LAB_MAPS = Object.freeze([
  {id:'entrotec-apex-type23',title:'CAME Entrotec Apex Type 23 OLED',build:'entrotec-apex-type23',category:'access'},
  {id:'bell-system-bellagio',title:'Bell System Bellagio BGP-VIDEO',build:'bell-system-bellagio',category:'access'},
  {id:'comelit-ultra-ut9270-directory',title:'Comelit Ultra UT9270',build:'comelit-ultra-ut9270-directory',category:'access'},
+ {id:'aritech-ats1110a-log',title:'Aritech Advisor Advanced ATS1110A',build:'aritech-ats1110a-log',category:'security'},
+ {id:'dmp-xr550int-7872-events',title:'DMP XR550INT · 7872-BINT',build:'dmp-xr550int-7872-events',category:'security'},
+ {id:'qolsys-iq-panel-2-plus-messages',title:'Qolsys IQ Panel 2 Plus',build:'qolsys-iq-panel-2-plus-messages',category:'security'},
+ {id:'visonic-powermax-pro',title:'Visonic PowerMax Pro',build:'visonic-powermax-pro',category:'security'},
+ {id:'ademco-accord-led-log',title:'Ademco Accord (LED keypad)',build:'ademco-accord-led-log',category:'security'},
+ {id:'castle-care-tech-1600-log',title:'Castle Care-Tech 1600',build:'castle-care-tech-1600-log',category:'security'},
+ {id:'abacus-72-lcd-log',title:'DS Abacus 72 · LCD keypad',build:'abacus-72-lcd-log',category:'security'},
+ {id:'honeywell-l5000-messages',title:'Honeywell LYNX Touch L5000',build:'honeywell-l5000-messages',category:'security'},
+ {id:'cdvi-atrium-a22-events',title:'CDVI ATRIUM A22 · Events',build:'cdvi-atrium-a22-events',category:'access'},
+ {id:'tdsi-gardis-archived-events',title:'TDSi GARDiS · Archived Events',build:'tdsi-gardis-archived-events',category:'access'},
  {id:'acre-vanderbilt-spc-comfort-keypad',title:'Vanderbilt SPC Comfort · SPCK620 / SPCK623',build:'acre-vanderbilt-spc-comfort-keypad',category:'security'}
 ].map(({id,title,build,category='fire'})=>Object.freeze({id,title,kind:isPublishedPanel(build)?'published-panel':'test-lab',category,mapKind:'menu',route:'./test-builds/index.html#build/'+build})));
 export const MENU_MAP_PUBLISHED=Object.freeze(TEST_LAB_MAPS.filter(map=>map.kind==='published-panel'));

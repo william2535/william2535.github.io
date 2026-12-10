@@ -29,7 +29,7 @@ function view(s){
   note:'Optional Events shortcut is already configured in this fictional exercise. Practice access is granted without a code. History only; no actual panel, monitoring, control or account access.'};
 }
 export const trainer={
- id:'dmp-xr550int-7872-events',title:'DMP XR550INT · 7872-BINT',category:'Intruder',packId:'dmp-security',
+ id:'dmp-xr550int-7872-events',menuMapId:'dmp-xr550int-7872-events',title:'DMP XR550INT · 7872-BINT',category:'Intruder',packId:'dmp-security',
  image:'dmp-xr150-xr550.webp',illustration:'dmp-7872-bint-training.svg',fascia:'dmp-xr550int-7872-events',
  source:{title:'DMP XR150/XR550 International System User Guide · LT-1278INT',url:panelGuide},
  keypadSource:{title:'DMP International Graphic Touchscreen Keypad User Guide · LT-1191INT',url:keypadGuide},

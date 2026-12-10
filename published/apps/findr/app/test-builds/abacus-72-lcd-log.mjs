@@ -26,7 +26,7 @@ function view(s){
  return {...s,title,lines,record,note:'Starts in a practice menu with no code entry. Only the synthetic log and zone labels can be read.'};
 }
 export const trainer={
- id:'abacus-72-lcd-log',title:'DS Abacus 72 · LCD keypad',category:'Intruder',packId:'bosch-security',
+ id:'abacus-72-lcd-log',menuMapId:'abacus-72-lcd-log',title:'DS Abacus 72 · LCD keypad',category:'Intruder',packId:'bosch-security',
  fascia:'abacus-72-lcd-log',image:'bosch-abacus-lcd-keypad.webp',illustration:'abacus-lcd-training.svg',
  source:{title:'Detection Systems Abacus LCD User Guide · Reading the Log',url:guide},
  scope:'Read fictional records on the remote 2-line LCD. YES/PART goes older, NO newer.',

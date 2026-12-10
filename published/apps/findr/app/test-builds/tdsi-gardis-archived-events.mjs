@@ -50,7 +50,7 @@ function view(s){
  note:'Offline sample data only. Filters affect the training table after Get Events. This cannot follow real people, change a door or connect to GARDiS.'};
 }
 export const trainer={
- id:'tdsi-gardis-archived-events',title:'TDSi GARDiS · Archived Events',category:'Access control',packId:'tdsi-access-control',
+ id:'tdsi-gardis-archived-events',menuMapId:'tdsi-gardis-archived-events',title:'TDSi GARDiS · Archived Events',category:'Access control',packId:'tdsi-access-control',
  fascia:'tdsi-gardis-archived-events',image:'tdsi-gardis.webp',illustration:'tdsi-gardis-archive-training.svg',
  source:{title:'TDSi GARDiS User Manual · UM0105 Issue 9',url:guide},
  scope:'Use the Dashboard’s archive tab to filter fictional events by category, date, time, or keyword.',

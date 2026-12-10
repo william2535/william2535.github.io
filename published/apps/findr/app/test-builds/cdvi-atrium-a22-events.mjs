@@ -38,7 +38,7 @@ function view(s){
   note:'Mock events only. Category switches filter the sample table and do not operate doors, controllers, alarms, lockdown, settings or credentials.'};
 }
 export const trainer={
- id:'cdvi-atrium-a22-events',title:'CDVI ATRIUM A22 · Events',category:'Access control',packId:'cdvi-access-control',
+ id:'cdvi-atrium-a22-events',menuMapId:'cdvi-atrium-a22-events',title:'CDVI ATRIUM A22 · Events',category:'Access control',packId:'cdvi-access-control',
  fascia:'cdvi-atrium-a22-events',image:'cdvi-a22.webp',illustration:'cdvi-a22-events-training.svg',
  source:{title:'CDVI ATRIUM Software V7 · Events and Event Details',url:source},
  scope:'Open Events, filter the fictional table and read the Object, Event and Instigator details.',

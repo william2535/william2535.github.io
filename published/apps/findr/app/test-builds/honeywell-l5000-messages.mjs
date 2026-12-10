@@ -27,7 +27,7 @@ function view(s){
   note:'Two prerecorded, fictional voice notes. No microphone, real recording, deletion, network or alarm controls.'};
 }
 export const trainer={
- id:'honeywell-l5000-messages',title:'Honeywell LYNX Touch L5000',category:'Intruder',packId:'honeywell-security',
+ id:'honeywell-l5000-messages',menuMapId:'honeywell-l5000-messages',title:'Honeywell LYNX Touch L5000',category:'Intruder',packId:'honeywell-security',
  fascia:'honeywell-l5000-messages',image:'honeywell-lynx-touch-2011.webp',illustration:'honeywell-l5000-training.svg',
  source:{title:'Honeywell LYNX Touch user guide 800-06894 Rev. A',url:guide},
  scope:'Open the Message screen, select a fictional voice note, play it and stop it. The audio is bundled and has captions.',

@@ -36,7 +36,7 @@ function view(s){
  return {...s,title:'Sample system log',lines:[mark],mark,stage,hint};
 }
 export const trainer={
- id:'castle-care-tech-1600-log',title:'Castle Care-Tech 1600',category:'Intruder',packId:'castle-care-tech-security',
+ id:'castle-care-tech-1600-log',menuMapId:'castle-care-tech-1600-log',title:'Castle Care-Tech 1600',category:'Intruder',packId:'castle-care-tech-security',
  fascia:'castle-care-tech-1600-log',image:'castle-care-tech-1600-keypad.webp',illustration:'castle-1600-led-training.svg',
  source:{title:'Castle Care-Tech 1600 operating instructions · Issue 3, February 2000',url:guide},
  scope:'Practise the 1600 remote keypad’s one-character history. Read fictional fault codes, then walk through date and time one digit at a time or skip them.',

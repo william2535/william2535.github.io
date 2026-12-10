@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "profileId": "ademco-accord-led-log",
+  "title": "Ademco Accord (LED keypad)",
+  "baseline": "II1-1200 Issue B",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Ademco Accord (LED keypad)"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Ademco Accord (LED keypad) operating documentation",
+      "publisher": "Ademco Microtech",
+      "edition": "II1-1200 Issue B",
+      "url": "https://www.ukwatchsecurity.co.uk/engineer-manuals/Manuals/Ademco%20Accord%20Installation%20.pdf"
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "0 Log",
+      "action": "Browse the supported options or sample records."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "log",
+      "parentId": null,
+      "label": "Viewing the Log",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Start the LED history playback in the exercise.",
+      "aliases": [
+        "event log",
+        "event history"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9
+        }
+      ]
+    },
+    {
+      "id": "zones",
+      "parentId": "log",
+      "label": "Zone activation history",
+      "kind": "status",
+      "order": 2,
+      "summary": "Watch the sample illuminated zone numbers in playback order.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "parentId": "log",
+      "label": "End of log",
+      "kind": "status",
+      "order": 3,
+      "summary": "Recognise the two end-of-playback indications. FINDR represents them visually.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Viewing the Log",
+      "Zone activation history",
+      "End of log"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

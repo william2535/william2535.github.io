@@ -13,7 +13,7 @@ function view(s){
  return {...s,title,zone,pulse,total:records.length,lines:[title,zone?`Zone ${zone} · ${s.index+1}/${records.length}`:pulse===2?'Two confirmation beeps (shown visually)':'0 Log starts playback'],note:'A sample User session is already open. The keypad advances newest-first. Lights and on-screen pulse marks represent the beeps, so the exercise works without sound.'};
 }
 export const trainer={
- id:'ademco-accord-led-log',title:'Ademco Accord (LED keypad)',category:'Intruder',packId:'ademco-security',
+ id:'ademco-accord-led-log',menuMapId:'ademco-accord-led-log',title:'Ademco Accord (LED keypad)',category:'Intruder',packId:'ademco-security',
  fascia:'ademco-accord-led-log',image:'ademco-accord.webp',illustration:'ademco-accord-led-training.svg',
  source:{title:'Ademco Microtech Accord installation · II1-1200 Issue B',url:guide},
  scope:'Play the last 16 fictional activations from the original Accord keypad. Notice how an immediately repeated zone leaves the same LED lit for the next beep.',

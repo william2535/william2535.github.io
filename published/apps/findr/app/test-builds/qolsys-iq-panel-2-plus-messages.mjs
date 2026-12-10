@@ -20,7 +20,7 @@ function view(s){
   note:'Read-only offline practice. All notices and timestamps are fictional. No setting, acknowledgement, alert clearance or connection to a real provider.'};
 }
 export const trainer={
- id:'qolsys-iq-panel-2-plus-messages',title:'Qolsys IQ Panel 2 Plus',category:'Intruder',packId:'qolsys-security',
+ id:'qolsys-iq-panel-2-plus-messages',menuMapId:'qolsys-iq-panel-2-plus-messages',title:'Qolsys IQ Panel 2 Plus',category:'Intruder',packId:'qolsys-security',
  image:'qolsys-iq-panel-2-family.webp',illustration:'qolsys-iq-panel-2-plus-training.svg',fascia:'qolsys-iq-panel-2-plus-messages',
  source:{title:'Qolsys IQ Panel 2 / 2 Plus User Guide · 2.5.1',url:guide},
  scope:'Read fictional notices in the IQ Panel 2 Plus Message Center. This recreates the 2.5.1 screen from the manual; a provider may use a different message icon.',

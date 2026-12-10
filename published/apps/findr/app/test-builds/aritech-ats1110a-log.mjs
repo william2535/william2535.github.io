@@ -43,7 +43,7 @@ function view(s){
  return {...s,selected,lines,title:lines[0],note:'Fictional Advisor Advanced menu for the configuration documented in the Quick User Guide. Practice access is granted without a PIN or fob. Only Display logs → All is active.'};
 }
 export const trainer={
- id:'aritech-ats1110a-log',title:'Aritech Advisor Advanced ATS1110A',category:'Intruder',packId:'aritech-security',
+ id:'aritech-ats1110a-log',menuMapId:'aritech-ats1110a-log',title:'Aritech Advisor Advanced ATS1110A',category:'Intruder',packId:'aritech-security',
  image:'aritech-ats111xa-keypad.webp',illustration:'aritech-ats1110a-log-training.svg',fascia:'aritech-ats1110a-log',
  source:{title:'Aritech Advisor Advanced Quick User Guide · 466-2526 (EN) Rev C',url:guide},
  scope:'Use the 2×16 LCD to select Display logs, scroll through sample records, and open read-only details. The connected panel and its software determine what menus are present.',

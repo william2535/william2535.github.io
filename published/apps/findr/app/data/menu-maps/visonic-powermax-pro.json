@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "profileId": "visonic-powermax-pro",
+  "title": "Visonic PowerMax Pro",
+  "baseline": "D-302542 · Partition II User Guide",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Visonic PowerMax Pro"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Visonic PowerMax Pro operating documentation",
+      "publisher": "Visonic / Johnson Controls",
+      "edition": "D-302542 · Partition II User Guide",
+      "url": "https://docs.johnsoncontrols.com/visonic/api/khub/documents/_PbOIWrwBGz6MSci6Io65w/content"
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Check the TRBL status indication",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "i OK",
+      "action": "Open the supported option."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "trouble",
+      "parentId": null,
+      "label": "Trouble indication",
+      "kind": "status",
+      "order": 1,
+      "summary": "Recognise the sample Trouble display and indicator.",
+      "aliases": [
+        "active troubles",
+        "active faults"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "parentId": "trouble",
+      "label": "Reviewing trouble information",
+      "kind": "status",
+      "order": 2,
+      "summary": "Use i OK to look at the current fictional trouble records one at a time.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Trouble indication",
+      "Reviewing trouble information"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

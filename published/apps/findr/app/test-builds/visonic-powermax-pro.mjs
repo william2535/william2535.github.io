@@ -23,7 +23,7 @@ function view(s){
  note:'Read-only local example. The panel alternates the code and zone name; they are shown together here for readability. i OK never clears a sample trouble.'};
 }
 export const trainer={
- id:'visonic-powermax-pro',title:'Visonic PowerMax Pro',category:'Intruder',packId:'visonic-security',
+ id:'visonic-powermax-pro',menuMapId:'visonic-powermax-pro',title:'Visonic PowerMax Pro',category:'Intruder',packId:'visonic-security',
  image:'visonic-powermax-pro.webp',illustration:'visonic-powermax-pro-training.svg',fascia:'visonic-powermax-pro-troubles',
  source:{title:'Johnson Controls / Visonic PowerMaxPro User Guide · D-302542',url:pdf},
  scope:'Recognise the amber Trouble lamp and press i OK to read fictional low-battery records on the integrated PowerMax Pro panel. This uses a single-partition display.',

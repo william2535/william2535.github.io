@@ -96,7 +96,7 @@ import {trainer as aj133} from './ajax-hub-2-jeweller.mjs?findr_release=0.43.133
 
 import {trainer as be134} from './bell-system-bellagio.mjs?findr_release=0.47.4';
 
-import {trainer as vp135} from './visonic-powermax-pro.mjs?findr_release=0.43.135';
+import {trainer as vp135} from './visonic-powermax-pro.mjs?findr_release=0.47.5';
 
 import {trainer as po136} from './potter-pfc-6006.mjs?findr_release=0.46.96';
 
@@ -114,13 +114,13 @@ import {trainer as ade142} from './ade-accenta-gen4-lcd.mjs?findr_release=0.47.2
 
 import {trainer as gw143} from './gamewell-fci-7100-log.mjs?findr_release=0.46.99';
 
-import {trainer as ats144} from './aritech-ats1110a-log.mjs?findr_release=0.43.144';
+import {trainer as ats144} from './aritech-ats1110a-log.mjs?findr_release=0.47.5';
 
-import {trainer as iq145} from './qolsys-iq-panel-2-plus-messages.mjs?findr_release=0.43.145';
+import {trainer as iq145} from './qolsys-iq-panel-2-plus-messages.mjs?findr_release=0.47.5';
 
 import {trainer as apex146} from './entrotec-apex-type23.mjs?findr_release=0.47.4';
 
-import {trainer as dmp147} from './dmp-xr550int-7872-events.mjs?findr_release=0.43.147';
+import {trainer as dmp147} from './dmp-xr550int-7872-events.mjs?findr_release=0.47.5';
 
 import {trainer as ultra148} from './comelit-ultra-ut9270-directory.mjs?findr_release=0.47.4';
 
@@ -130,29 +130,29 @@ import {trainer as esp150} from './paradox-esprit-646-troubles.mjs?findr_release
 
 import {trainer as vs151} from './ge-vigilant-vs2-history.mjs?findr_release=0.47.3';
 
-import {trainer as lyn152} from './honeywell-l5000-messages.mjs?findr_release=0.43.152';
+import {trainer as lyn152} from './honeywell-l5000-messages.mjs?findr_release=0.47.5';
 
 import {trainer as pa153} from './paxton10-video-playback.mjs?findr_release=0.47.0';
 
-import {trainer as cd154} from './cdvi-atrium-a22-events.mjs?findr_release=0.43.154';
+import {trainer as cd154} from './cdvi-atrium-a22-events.mjs?findr_release=0.47.5';
 
 import {trainer as far155} from './faraday-mpc6000-history.mjs?findr_release=0.47.3';
 
-import {trainer as aba156} from './abacus-72-lcd-log.mjs?findr_release=0.43.156';
+import {trainer as aba156} from './abacus-72-lcd-log.mjs?findr_release=0.47.5';
 
 import {trainer as rad157} from './radionics-d7024-history.mjs?findr_release=0.46.98';
 
 import {trainer as nap158} from './napco-firelink-event-history.mjs?findr_release=0.47.3';
 
-import {trainer as tds159} from './tdsi-gardis-archived-events.mjs?findr_release=0.43.159';
+import {trainer as tds159} from './tdsi-gardis-archived-events.mjs?findr_release=0.47.5';
 
 import {trainer as fen160} from './fenwalnet-8000-ml-versions.mjs?findr_release=0.47.3';
 
-import {trainer as acc161} from './ademco-accord-led-log.mjs?findr_release=0.43.161';
+import {trainer as acc161} from './ademco-accord-led-log.mjs?findr_release=0.47.5';
 
 import {trainer as sal162} from './salto-space-cu4000-audit.mjs?findr_release=0.43.162';
 
-import {trainer as cas163} from './castle-care-tech-1600-log.mjs?findr_release=0.43.163';
+import {trainer as cas163} from './castle-care-tech-1600-log.mjs?findr_release=0.47.5';
 
 import {trainer as nex164} from './lynteck-nexus-8-log.mjs?findr_release=0.43.164';
 

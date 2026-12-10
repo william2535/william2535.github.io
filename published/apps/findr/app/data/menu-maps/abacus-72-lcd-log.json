@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "profileId": "abacus-72-lcd-log",
+  "title": "DS Abacus 72 · LCD keypad",
+  "baseline": "Abacus LCD User Guide · Reading the Log",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "DS Abacus 72 · LCD keypad"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "DS Abacus 72 · LCD keypad operating documentation",
+      "publisher": "Detection Systems",
+      "edition": "Abacus LCD User Guide · Reading the Log",
+      "url": "https://www.nova-security.co.uk/downloads/Abacus%20LCD%20User%20Guide%20chapter%201%20to%204.pdf"
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "YES/PART or NO",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "View",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "0/ESC",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "log",
+      "parentId": null,
+      "label": "Log",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the trainer’s documented Log option.",
+      "aliases": [
+        "event log",
+        "event history"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28
+        }
+      ]
+    },
+    {
+      "id": "view",
+      "parentId": "log",
+      "label": "View",
+      "kind": "status",
+      "order": 2,
+      "summary": "View the sample history and move to older or newer records.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Log",
+      "View"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}
