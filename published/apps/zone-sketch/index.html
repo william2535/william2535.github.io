@@ -8993,7 +8993,7 @@ function fireFlowController(defs,people){
  if(!defs?.length||people.length<2)return null;
  const gates=new Map(),bins=new Map(),paths=new WeakMap(),waiting=new Map();
  for(const o of defs){
-  const g={...o,next:0,windows:[],peak:0,served:0,maxWait:0};
+  const g={...o,next:0,windows:[],peak:0,served:0,maxWait:0,yieldOnce:null};
   gates.set(g.id,g);if(!g.a)continue;
   for(let x=Math.floor(Math.min(g.a.x,g.b.x)/4);x<=Math.floor(Math.max(g.a.x,g.b.x)/4);x++)
    for(let y=Math.floor(Math.min(g.a.y,g.b.y)/4);y<=Math.floor(Math.max(g.a.y,g.b.y)/4);y++){
@@ -9018,7 +9018,12 @@ function fireFlowController(defs,people){
    if(!requests.has(next.gate))requests.set(next.gate,[]);requests.get(next.gate).push(request);
   }
   for(const [g,group] of requests){
-   group.sort((a,b)=>a.arrived-b.arrived||(a.next.d-a.a.walked)-(b.next.d-b.a.walked)||a.i-b.i);
+   // A person who queued from farther back must not reserve an open gate
+   // while someone physically ahead of them is already able to cross.
+   const lastBlocked=g.yieldOnce;g.yieldOnce=null;
+   group.sort((a,b)=>Number(b.ready)-Number(a.ready)||
+    (a.ready&&b.ready?Number(a.i===lastBlocked)-Number(b.i===lastBlocked):0)||
+    (a.next.d-a.a.walked)-(b.next.d-b.a.walked)||a.arrived-b.arrived||a.i-b.i);
    let count=0;
    for(let k=0;k<group.length;k++){
     const {i,a,route,next,wanted,arrived,ready}=group[k];
@@ -9041,6 +9046,7 @@ function fireFlowController(defs,people){
      g.next=t+g.headway;g.served++;g.maxWait=Math.max(g.maxWait,t-arrived);route.ix++;
     }else{
      waiting.set(i,{gate:g,route,at:arrived});people[i].queueGate=g.id;
+     if(bodyBlocked?.has(i))g.yieldOnce=i;
     }
    }
    const counts=new Map();
