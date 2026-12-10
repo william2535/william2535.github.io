@@ -112,7 +112,7 @@ function view(state) {
 }
 
 export const trainer = Object.freeze({
-  id: 'veritas-r8',
+  id: 'veritas-r8',menuMapId:'veritas-r8',
   title: 'Texecom Veritas R8',
   category: 'Intruder',
   fascia: 'veritas-r8-led',

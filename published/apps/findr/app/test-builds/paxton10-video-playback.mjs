@@ -37,7 +37,7 @@ function view(s){
   note:'Synchronized synthetic views. The green bands mark sample recordings; an uncoloured area has no recording. No real images, cameras, equipment, export, device control or server connection.'};
 }
 export const trainer={
- id:'paxton10-video-playback',title:'Paxton10 Video Report',category:'CCTV',packId:'paxton-cctv',
+ id:'paxton10-video-playback',menuMapId:'paxton10-video-playback',title:'Paxton10 Video Report',category:'CCTV',packId:'paxton-cctv',
  fascia:'paxton10-video-playback',image:'paxton10-video.webp',illustration:'paxton10-video-report-training.svg',
  source:{title:'Paxton10 Video Management · APN-0019',url:guide},
  scope:'Seek into a sample timeline, change the sample date, and play or pause synchronized demo views.',

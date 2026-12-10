@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "profileId": "paxton-net2-nano",
+  "title": "Paxton Net2 Nano · 654-772",
+  "baseline": "ins-30075 · Net2 nano control unit",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Paxton Net2 Nano · 654-772"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Paxton Net2 Nano · 654-772 operating documentation",
+      "publisher": "Paxton",
+      "edition": "ins-30075 · Net2 nano control unit",
+      "url": "https://www.paxton-access.com/wp-content/uploads/2019/03/ins-30075.pdf",
+      "totalPdfPages": 12
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Read fascia labels",
+      "action": "Browse the supported options or sample records."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "board",
+      "parentId": null,
+      "label": "Diagnostic LEDs",
+      "kind": "status",
+      "order": 1,
+      "summary": "Compare the exact Nano board’s training indicators. The board does not have an LCD menu.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Controller recognition · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 2
+        }
+      ]
+    },
+    {
+      "id": "power",
+      "parentId": "board",
+      "label": "12V power",
+      "kind": "status",
+      "order": 2,
+      "summary": "Green indicates power in the simulated reading.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Controller recognition · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 2
+        }
+      ]
+    },
+    {
+      "id": "heartbeat",
+      "parentId": "board",
+      "label": "OK heartbeat",
+      "kind": "status",
+      "order": 3,
+      "summary": "Compare startup and normal running. The green OK heartbeat does not flash during initial setup.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Controller recognition · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 2
+        }
+      ]
+    },
+    {
+      "id": "net2air",
+      "parentId": "board",
+      "label": "Net2Air activity",
+      "kind": "status",
+      "order": 4,
+      "summary": "Blue indicates wireless transmit or receive activity in the example.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Controller recognition · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 2
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Diagnostic LEDs",
+      "12V power",
+      "OK heartbeat",
+      "Net2Air activity"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

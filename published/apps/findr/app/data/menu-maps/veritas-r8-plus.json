@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "profileId": "veritas-r8-plus",
+  "title": "Texecom Veritas R8 Plus · LED keypad",
+  "baseline": "INS046-8",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Texecom Veritas R8 Plus · LED keypad"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Texecom Veritas R8 Plus · LED keypad operating documentation",
+      "publisher": "Texecom",
+      "edition": "INS046-8",
+      "url": "https://texecom-live.s3.eu-west-2.amazonaws.com/wp-content/uploads/2022/02/01102940/INS046-8-Veritas-R8-Plus-User-Guide.pdf",
+      "totalPdfPages": 8
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Numbered LED keypad",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "PROG / zone digits",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "RESET",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "basic-log",
+      "parentId": null,
+      "label": "Display Log Events",
+      "kind": "status",
+      "order": 1,
+      "summary": "Inspect seven fictional alarm activations on the eight-zone LED keypad. Not an LCD text log.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 6
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "parentId": "basic-log",
+      "label": "Recall event",
+      "kind": "selection",
+      "order": 2,
+      "summary": "Choose the sample event and distinguish the first flashing zone from the steady indicators.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 7
+        }
+      ]
+    },
+    {
+      "id": "walk-test",
+      "parentId": null,
+      "label": "Walk Test",
+      "kind": "command",
+      "order": 3,
+      "summary": "Start a local walk test and trigger a fictional zone to light the matching LED.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 7
+        }
+      ],
+      "code": "06",
+      "codeType": "local"
+    },
+    {
+      "id": "end-test",
+      "parentId": "walk-test",
+      "label": "Finish walk test",
+      "kind": "command",
+      "order": 4,
+      "summary": "End the exercise and return the demo keypad to Unset.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 7
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Display Log Events",
+      "Recall event",
+      "Walk Test",
+      "Finish walk test"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

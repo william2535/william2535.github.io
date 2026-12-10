@@ -105,7 +105,7 @@ function view(state) {
 }
 
 export const trainer = Object.freeze({
-  id: 'veritas-r8-plus',
+  id: 'veritas-r8-plus',menuMapId:'veritas-r8-plus',
   title: 'Texecom Veritas R8 Plus',
   category: 'Intruder',
   scope: 'R8 Plus with the eight-zone LED remote. Read the seven-event Basic Log and practise the fictional LED walk test; not the optional LCD Extended Log.',

@@ -29,7 +29,7 @@ function view(s){
     rows,selected:s.selected,doors,topics,current:rows.find(x=>x.id===s.selected)?.topicName||'',note};
 }
 export const trainer={
-  id:'axis-a1001',title:'AXIS A1001 · Entry Manager',category:'Access control',packId:'axis-access-control',
+  id:'axis-a1001',menuMapId:'axis-a1001',title:'AXIS A1001 · Entry Manager',category:'Access control',packId:'axis-access-control',
   image:'axis-a1001.webp',fascia:'axis-entry-manager-a1001',
   source:{title:'AXIS A1001 and AXIS Entry Manager user manual · T10010336',url:guide},
   scope:'AXIS A1001 built-in Entry Manager, not AXIS Camera Station or Secure Entry. Filter and expand independent sample records without touching a door controller.',

@@ -58,6 +58,12 @@ const TEST_LAB_MAPS = Object.freeze([
  {id:'gamewell-fci-7100-log',title:'Gamewell-FCI 7100',build:'gamewell-fci-7100-log',category:'fire'},
  {id:'nittan-evolution-1',title:'Nittan Evolution 1',build:'nittan-evolution-1',category:'fire'},
  {id:'global-fire-junior-v4',title:'Global Fire Equipment JUNIOR V4',build:'global-fire-junior-v4',category:'fire'},
+ {id:'veritas-r8',title:'Texecom Veritas R8 · LED keypad',build:'veritas-r8',category:'security'},
+ {id:'veritas-r8-plus',title:'Texecom Veritas R8 Plus · LED keypad',build:'veritas-r8-plus',category:'security'},
+ {id:'hkc-securewave-10270-touch',title:'HKC SecureWave SW-10270 · Touch keypad',build:'hkc-securewave-10270-touch',category:'security'},
+ {id:'axis-a1001',title:'AXIS A1001 · Entry Manager',build:'axis-a1001',category:'access'},
+ {id:'paxton-net2-nano',title:'Paxton Net2 Nano · 654-772',build:'paxton-net2-nano',category:'access'},
+ {id:'paxton10-video-playback',title:'Paxton10 Video Report',build:'paxton10-video-playback',category:'cctv'},
  {id:'acre-vanderbilt-spc-comfort-keypad',title:'Vanderbilt SPC Comfort · SPCK620 / SPCK623',build:'acre-vanderbilt-spc-comfort-keypad',category:'security'}
 ].map(({id,title,build,category='fire'})=>Object.freeze({id,title,kind:isPublishedPanel(build)?'published-panel':'test-lab',category,mapKind:'menu',route:'./test-builds/index.html#build/'+build})));
 export const MENU_MAP_PUBLISHED=Object.freeze(TEST_LAB_MAPS.filter(map=>map.kind==='published-panel'));
@@ -65,7 +71,7 @@ export const MENU_MAP_EXPERIMENTAL=Object.freeze(TEST_LAB_MAPS.filter(map=>map.k
 export const MENU_MAP_CATALOGUE=Object.freeze([...MENU_MAP_FAMILIES,...MENU_MAP_PUBLISHED,...MENU_MAP_EXPERIMENTAL]);
 const byId=new Map(MENU_MAP_CATALOGUE.map(family=>[family.id,family]));
 export const menuMapFamily = value => byId.get(typeof value==='string'?value:value?.profileId)||null;
-export const menuMapType = map => menuMapFamily(map)?.mapKind==='controls'?'Controls & configuration':menuMapFamily(map)?.kind==='keypad'?'Keypad menus':menuMapFamily(map)?.kind==='test-lab'?(menuMapFamily(map)?.category==='security'?'Experimental keypad menus':menuMapFamily(map)?.category==='access'?'Experimental access-control references':'Experimental panel menus'):'Panel menus';
+export const menuMapType = map => menuMapFamily(map)?.mapKind==='controls'?'Controls & configuration':menuMapFamily(map)?.kind==='keypad'?'Keypad menus':menuMapFamily(map)?.kind==='test-lab'?(menuMapFamily(map)?.category==='security'?'Experimental keypad menus':menuMapFamily(map)?.category==='access'?'Experimental access-control references':menuMapFamily(map)?.category==='cctv'?'Experimental CCTV menus':'Experimental panel menus'):'Panel menus';
 const referenceStates=new Set(['reference-only','conditional','conflict','version-limited']);
 const routeToken='[a-zA-Z0-9][a-zA-Z0-9._~-]*';
 function explicitRoute(family,route){

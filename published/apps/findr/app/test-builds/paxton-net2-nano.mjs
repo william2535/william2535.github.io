@@ -9,6 +9,11 @@ const scenarios = Object.freeze({
     wireless: false,
     explanation: 'The green 12V indicator is off in this example. The snapshot does not diagnose why.',
   },
+  startup: {
+    label: 'Initial startup · software not yet running',
+    powered: true, running: false, wireless: false,
+    explanation: 'Power is present. On a new Nano, the green OK heartbeat does not flash during the initial self-configuration; this is a fictional snapshot, not a diagnosis.',
+  },
   running: {
     label: 'Software running · no activity shown',
     powered: true,
@@ -41,7 +46,7 @@ function press(state, key) {
 }
 
 function view(state) {
-  const {label, powered, wireless, explanation} = scenarios[state.scenario];
+  const {label, powered, wireless, explanation, running=powered} = scenarios[state.scenario];
   const registration=viewRegistration(state,true);
   return {
     ...(registration?{registration}:{}),
@@ -50,7 +55,7 @@ function view(state) {
     lines: [explanation],
     indicators: [
       {label: '12V power', active: powered, color: 'green'},
-      {label: 'OK · software running', active: powered, color: 'green', ...(powered ? {pattern: 'flashing'} : {})},
+      {label: 'OK · software running', active: running, color: 'green', ...(running ? {pattern: 'flashing'} : {})},
       {label: 'Net2Air · wireless activity', active: wireless, color: 'blue'},
     ],
     note: 'The blue activity light is shown at one instant; a dark light in a single snapshot does not prove a fault. This example uses the pictured Net2 Nano controller and does not connect to any hardware.',
@@ -58,7 +63,7 @@ function view(state) {
 }
 
 export const trainer = Object.freeze({
-  id: 'paxton-net2-nano',
+  id: 'paxton-net2-nano',menuMapId:'paxton-net2-nano',
   title: 'Paxton Net2 Nano',
   category: 'Access control',
   fascia:'paxton-net2-nano-cabinet',

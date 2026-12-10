@@ -1,7 +1,7 @@
 // A build is listed here only after its manual, image scope and interactive tests pass.
 import {trainer as mxpro} from './mxpro5-standalone.mjs?findr_release=0.46.79';
 import {trainer as id3000} from './notifier-id3000.mjs?findr_release=0.46.20';
-import {trainer as veritas} from './veritas-r8.mjs?findr_release=0.43.95';
+import {trainer as veritas} from './veritas-r8.mjs?findr_release=0.47.0';
 import {trainer as menvier} from './menvier-ts510.mjs?findr_release=0.43.94';
 import {trainer as euroMini} from './pyronix-euro-mini.mjs?findr_release=0.43.96';
 import {trainer as id2000} from './notifier-id2000.mjs?findr_release=0.46.97';
@@ -12,7 +12,7 @@ import {trainer as fike} from './fike-twinflexpro.mjs?findr_release=0.46.17-cabi
 import {trainer as cfpAlarmSense} from './c-tec-cfp-alarmsense.mjs?findr_release=0.46.97';
 import {trainer as ts690} from './menvier-ts690.mjs?findr_release=0.43.94';
 import {trainer as pearl} from './notifier-pearl.mjs?findr_release=0.46.91';
-import {trainer as veritasPlus} from './veritas-r8-plus.mjs?findr_release=0.43.95';
+import {trainer as veritasPlus} from './veritas-r8-plus.mjs?findr_release=0.47.0';
 import {trainer as esprit} from './haes-esprit.mjs?findr_release=0.46.16-emulator-practice';
 import {trainer as exgo} from './advanced-exgo.mjs?findr_release=0.43.78';
 import {trainer as morleyDxc} from './morley-dx-connexion.mjs?findr_release=0.46.20';
@@ -31,7 +31,7 @@ import {trainer as comelit125} from './comelit-ipnvr125a.mjs?findr_release=0.43.
 import {trainer as lightsysAir} from './risco-lightsys-air.mjs?findr_release=0.43.99';
 import {trainer as adventXt2} from './tynetec-advent-xt2-manager.mjs?findr_release=0.46.99';
 import {trainer as castZfp} from './c-tec-cast-zfp-standalone.mjs?findr_release=0.46.21';
-import {trainer as net2Nano} from './paxton-net2-nano.mjs?findr_release=0.43.172';
+import {trainer as net2Nano} from './paxton-net2-nano.mjs?findr_release=0.47.0';
 import {trainer as zitonZp3} from './ziton-zp3.mjs?findr_release=0.46.17-cabinet-practice';
 
 import {trainer as castXfp} from './c-tec-cast-xfp.mjs?findr_release=0.46.19';
@@ -42,7 +42,7 @@ import {trainer as careAssist} from './tunstall-careassist.mjs?findr_release=0.4
 
 import {trainer as simplex105} from './simplex-4100es.mjs?findr_release=0.43.173-menu-map-simplex-deep-1';
 
-import {trainer as axis106} from './axis-a1001.mjs?findr_release=0.43.106';
+import {trainer as axis106} from './axis-a1001.mjs?findr_release=0.47.0';
 
 import {trainer as hik107} from './hikvision-ids7208hqhi-k2-4s.mjs?findr_release=0.43.107';
 
@@ -102,7 +102,7 @@ import {trainer as po136} from './potter-pfc-6006.mjs?findr_release=0.46.96';
 
 import {trainer as xt137} from './came-bpt-xts-7ip.mjs?findr_release=0.43.137';
 
-import {trainer as hk138} from './hkc-securewave-10270-touch.mjs?findr_release=0.43.138';
+import {trainer as hk138} from './hkc-securewave-10270-touch.mjs?findr_release=0.47.0';
 
 import {trainer as es139} from './esser-iq8control-m.mjs?findr_release=0.43.139';
 
@@ -132,7 +132,7 @@ import {trainer as vs151} from './ge-vigilant-vs2-history.mjs?findr_release=0.43
 
 import {trainer as lyn152} from './honeywell-l5000-messages.mjs?findr_release=0.43.152';
 
-import {trainer as pa153} from './paxton10-video-playback.mjs?findr_release=0.43.153';
+import {trainer as pa153} from './paxton10-video-playback.mjs?findr_release=0.47.0';
 
 import {trainer as cd154} from './cdvi-atrium-a22-events.mjs?findr_release=0.43.154';
 

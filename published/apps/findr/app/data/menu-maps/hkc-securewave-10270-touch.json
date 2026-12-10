@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "profileId": "hkc-securewave-10270-touch",
+  "title": "HKC SecureWave SW-10270 · Touch keypad",
+  "baseline": "SW-10270 User Manual · October 2025 · UK & Ireland",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "HKC SecureWave SW-10270 · Touch keypad"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "HKC SecureWave SW-10270 · Touch keypad operating documentation",
+      "publisher": "HKC",
+      "edition": "SW-10270 User Manual · October 2025 · UK & Ireland",
+      "url": "https://www.hkcsecurity.com/gb/en/documents/alarm-user-/SW-10270%20User%20Manual.pdf",
+      "totalPdfPages": 16
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "# NEXT / * PREV",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "REC YES",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "PLAY QUIT",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user-log",
+      "parentId": null,
+      "label": "View User Log ?",
+      "kind": "status",
+      "order": 1,
+      "summary": "In the User practice role, open and read recent fictional events. Installer-enabled User Menu is assumed.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 11
+        }
+      ]
+    },
+    {
+      "id": "manager-menu",
+      "parentId": null,
+      "label": "Manager Menu",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Choose the local Manager role. The real menu requires permission.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Manager · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 12
+        }
+      ]
+    },
+    {
+      "id": "engineer-log",
+      "parentId": "manager-menu",
+      "label": "View Eng. Log ?",
+      "kind": "status",
+      "order": 3,
+      "summary": "Open the fictional fuller history from the Manager practice menu. No engineer sign-in is simulated.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Manager · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 12
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "View User Log ?",
+      "Manager Menu",
+      "View Eng. Log ?"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

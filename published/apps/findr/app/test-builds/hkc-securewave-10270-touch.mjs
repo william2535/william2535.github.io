@@ -22,7 +22,7 @@ function view(s){
  note:'This read-only sample begins inside the chosen practice menu. The sample browse buttons beneath the keypad are FINDR controls, not firmware keys.'};
 }
 export const trainer={
- id:'hkc-securewave-10270-touch',title:'HKC SecureWave SW-10270 · Touch keypad',category:'Intruder',packId:'hkc-security',
+ id:'hkc-securewave-10270-touch',menuMapId:'hkc-securewave-10270-touch',title:'HKC SecureWave SW-10270 · Touch keypad',category:'Intruder',packId:'hkc-security',
  image:'hkc-securewave-10270-touch.webp',illustration:'hkc-securewave-10270-touch-training.svg',fascia:'hkc-10270-touch-log',
  source:{title:'HKC SW-10270 Touch User Manual · UK & Ireland, October 2025',url:source},
  scope:'Use the white touch keypad to open the fictional User Log or the Manager-only engineer log. No access code or equipment control is required.',
