@@ -7919,7 +7919,7 @@ function fireExitLinks(devices,doors){
    const t=((o.x-a.x)*dx+(o.y-a.y)*dy)/(width*width);
    if(t<-.12||t>1.12)continue;
    const q=point(a.x+dx*restrict(t,0,1),a.y+dy*restrict(t,0,1)),gap=Math.hypot(o.x-q.x,o.y-q.y);
-   if(gap<distance){next=distance;distance=gap;best={i,mid:point((a.x+b.x)/2,(a.y+b.y)/2),nx:-dy/width,ny:dx/width};}
+   if(gap<distance){next=distance;distance=gap;best={i,mid:point((a.x+b.x)/2,(a.y+b.y)/2),nx:-dy/width,ny:dx/width,half:width/2};}
    else if(gap<next)next=gap;
   }
   if(best&&distance<=.75&&next-distance>.075)links.set(o.id,best);
@@ -8041,11 +8041,11 @@ function fireWayfinding(){
   const mid=point((door.a.x+door.b.x)/2,(door.a.y+door.b.y)/2),nx=-dy/d,ny=dx/d;
   if(door.fireExit===true){
    const id='door-exit-'+i;
-   marks.push({id,...mid,type:'fireEvacExit'});links.set(id,{i,mid,nx,ny});
+   marks.push({id,...mid,type:'fireEvacExit'});links.set(id,{i,mid,nx,ny,half:d/2});
   }else if(door.fireEscape===1||door.fireEscape===-1){
    const id='door-arrow-'+i,dir=door.fireEscape;
    marks.push({id,...mid,type:'fireEvacArrow',doorArrow:true,rotation:Math.atan2(ny*dir,nx*dir)*180/Math.PI});
-   links.set(id,{i,mid,nx,ny,arrow:dir});
+   links.set(id,{i,mid,nx,ny,half:d/2,arrow:dir});
   }
  }
  return model.fireWayfinding={marks,links};
@@ -8060,6 +8060,86 @@ function fireCrossesWall(a,b,link){
    const along=Math.abs(dx*link.nx+dy*link.ny)<.035*Math.hypot(dx,dy);
    return !(along&&Math.hypot(hit.p.x-link.mid.x,hit.p.y-link.mid.y)<.035&&segmentIntersection(a,b,door.a,door.b));
   });
+}
+// Connect marked doorway thresholds through open floor space. Unlike the visual
+// sign scan, this can make a short turn after a doorway instead of following
+// the first arrow forever. Only an actual marked exit can finish the path.
+function fireConnectMarked(start,marks,links,walls,blocked,crossWall,inside,intersect,cache){
+ const delta=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ if(!cache.portals){
+  const points=[],gates=new Map();
+  for(const o of marks){
+   const link=links.get(o.id);
+   if(!link||(!link.arrow&&o.type!=='fireEvacExit'))continue;
+   if(!gates.has(link.i))gates.set(link.i,link);
+   for(const side of link.arrow?[-link.arrow]:[-1,1]){
+    const look=point(link.mid.x+link.nx*.72*side,link.mid.y+link.ny*.72*side);
+    const pass=fireExitPassage(look,link,()=>false,crossWall,()=>true);
+    if(pass&&inside(pass.near)&&(o.type==='fireEvacExit'||inside(pass.far))&&!points.some(p=>p.i===link.i&&p.side===side))points.push({...pass,side,exit:o.type==='fireEvacExit'});
+   }
+  }
+  cache.portals=points;cache.edges=new Map();
+  cache.thresholds=[...gates.values()].map(g=>[point(g.mid.x-g.ny*g.half,g.mid.y+g.nx*g.half),point(g.mid.x+g.ny*g.half,g.mid.y-g.nx*g.half)]);
+ }
+ const entries=cache.portals;if(!entries.some(o=>o.exit))return null;
+ const clear=(a,b)=>inside(a)&&inside(b)&&!blocked(a,b)&&!cache.thresholds.some(([c,d])=>{
+  if(Math.max(a.x,b.x)<Math.min(c.x,d.x)||Math.max(c.x,d.x)<Math.min(a.x,b.x)||Math.max(a.y,b.y)<Math.min(c.y,d.y)||Math.max(c.y,d.y)<Math.min(a.y,b.y))return false;
+  return intersect(a,b,c,d);
+ });
+ const leg=(a,b)=>{
+  const d=delta(a,b);
+  if(d<.002)return [b];
+  if(clear(a,b))return [b];
+  if(d>28)return null;
+  // The orthogonal elbows cover corridors and L-shaped lobbies without the
+  // cost of sampling the whole site for every pair of doors.
+  const elbows=[point(a.x,b.y),point(b.x,a.y)],corners=[];
+  const x0=Math.min(a.x,b.x)-2.25,x1=Math.max(a.x,b.x)+2.25,y0=Math.min(a.y,b.y)-2.25,y1=Math.max(a.y,b.y)+2.25;
+  for(const row of walls)for(const p of row){
+   if(p.x<x0||p.x>x1||p.y<y0||p.y>y1)continue;
+   for(const ox of [-.24,.24])for(const oy of [-.24,.24])corners.push(point(p.x+ox,p.y+oy));
+  }
+  const byCost=(a,c)=>delta(a,c)+delta(c,b);
+  const pool=[...elbows,...corners.sort((m,n)=>byCost(a,m)-byCost(a,n)).slice(0,30)];
+  const from=[],to=[],routes=[];
+  for(const c of pool){
+   const ac=clear(a,c),cb=clear(c,b);
+   if(ac&&cb)routes.push([c,b]);
+   else if(ac)from.push(c);
+   else if(cb)to.push(c);
+  }
+  if(!routes.length)for(const c of from.slice(0,9))for(const n of to.slice(0,9))if(clear(c,n))routes.push([c,n,b]);
+  return routes.sort((m,n)=>firePathLength([a,...m])-firePathLength([a,...n]))[0]||null;
+ };
+ const front=[{at:start,path:[start],distance:0,idx:-1}],best=new Map(),visitedDoors=new Set();
+ while(front.length){
+  front.sort((a,b)=>b.distance-a.distance);
+  const pos=front.pop();
+  if(pos.exit!==undefined)return {points:pos.path,exit:true,exitDoor:pos.exit,stuck:'',directExit:false};
+  if(pos.idx>=0&&pos.distance>best.get(pos.idx)+.0001)continue;
+  if(visitedDoors.has(pos.idx))continue;visitedDoors.add(pos.idx);
+  // Very large plans still use the straight signed routes first. Limit extra
+  // search work to nearby doorway approaches when untangling a failed route.
+  const choices=entries.map((o,i)=>({o,i,d:delta(pos.at,o.near)})).filter(q=>q.i!==pos.idx&&(q.d<34||q.o.exit&&q.d<65)).sort((a,b)=>a.d-b.d).slice(0,40);
+  for(const {o,i} of choices){
+   if(pos.idx>=0&&entries[pos.idx].i===o.i)continue;
+   const key=pos.idx+'>'+i;
+   let steps=pos.idx>=0?cache.edges.get(key):undefined;
+   if(steps===undefined){steps=leg(pos.at,o.near);if(pos.idx>=0)cache.edges.set(key,steps);}
+   if(!steps)continue;
+   const extra=[...steps,o.mid,o.far],distance=pos.distance+firePathLength([pos.at,...extra]);
+   if(distance>=(best.get(i)??Infinity))continue;
+   best.set(i,distance);front.push({idx:i,at:o.far,path:[...pos.path,...extra],distance,...(o.exit?{exit:o.i}:{})});
+  }
+ }
+ return null;
+}
+function fireMarkedRoute(start,marks,links){
+ const first=buildSignedRoute(start,marks,fireSegmentBlocked,links,fireCrossesWall);
+ if(first.exit)return first;
+ const inside=q=>q.x>=.025&&q.y>=.025&&q.x<=model.w-.025&&q.y<=model.h-.025;
+ return fireConnectMarked(start,marks,links,fireWalls(),fireSegmentBlocked,fireCrossesWall,inside,
+  (a,b,c,d)=>!!segmentIntersection(a,b,c,d),model.fireDoorNav||(model.fireDoorNav={}))||first;
 }
 function findFireRooms(w,h,walls,doors){
  const step=Math.max(.25,Math.max(w,h)/94),nx=Math.max(1,Math.ceil(w/step)),ny=Math.max(1,Math.ceil(h/step)),dx=w/nx,dy=h/ny,cells=new Uint8Array(nx*ny);
@@ -8088,7 +8168,7 @@ function checkFireRooms(){
  if(model.roomCheck)return model.roomCheck;
  const {marks,links}=fireWayfinding(),{rooms,nx,dx,dy,cell}=findFireRooms(model.w,model.h,fireWalls(),model.doors||[]);
  const spot=k=>point((k%nx+.5)*dx,(Math.floor(k/nx)+.5)*dy);
- const routeFrom=q=>buildSignedRoute(q,marks,fireSegmentBlocked,links,fireCrossesWall).exit;
+ const routeFrom=q=>fireMarkedRoute(q,marks,links).exit;
  const missing=[];
  for(const [i,r] of rooms.slice(0,60).entries()){
   const names=(model.roomLabels||[]).filter(o=>o.name&&r.area.includes(cell(o.x,o.y))).slice(0,2),name=names.map(o=>o.name).join(' / ')||'Room '+(i+1);
@@ -8122,7 +8202,7 @@ function fireRoomUi(){
 function signedFireRoutes(){
  const {marks,links}=fireWayfinding(),crossesWall=fireCrossesWall;
  const inside=q=>q.x>=.08&&q.y>=.08&&q.x<=model.w-.08&&q.y<=model.h-.08;
- return fire.route.map((start,i)=>fireSearchRoute(buildSignedRoute(start,marks,fireSegmentBlocked,links,crossesWall),marks,fireSegmentBlocked,links,crossesWall,inside,i));
+ return fire.route.map((start,i)=>fireSearchRoute(fireMarkedRoute(start,marks,links),marks,fireSegmentBlocked,links,crossesWall,inside,i));
 }
 function renderFireSign(svgPoint,world,o){
  const [x,y]=svgPoint(point(o.x,o.y,heightOf(o))),u=1/view.zoom;
@@ -8321,7 +8401,8 @@ function fireReviewPaint(){
  seek.value=String(t);
  const stamp=fireT(t)+' simulated';el('FireSeekTime').textContent=stamp;seek.setAttribute('aria-valuetext',stamp);
  const button=el('FirePause');button.textContent=r.finished?'Replay':r.paused?'Play':'Pause';
- el('FireReaction').textContent=f?'Person '+follow+' · '+(fireReactionLabels[f.reaction]||''):'Pick a person for a close-up, or drag the timeline to review a moment.';
+ el('FireReaction').textContent=f?'Person '+follow+' · '+(fireReactionLabels[f.reaction]||'')+
+  (['lost','searching'].includes(f.reaction)&&r.crowd[follow-1].stuck?' · '+r.crowd[follow-1].stuck:''):'Pick a person for a close-up, or drag the timeline to review a moment.';
 }
 function fireFollowCamera(){
  const r=fire.run,follow=Number(el('FireFollowPerson').value);
