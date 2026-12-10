@@ -132,7 +132,7 @@ function view(state) {
 }
 
 export const trainer = {
-  id: 'protec-6300',
+  id: 'protec-6300',menuMapId:'protec-6300',
   title: 'Protec Algo-Tec 6300',
   category: 'Fire',
   scope: '6300 1–4 loop panel, 93-518-18 Issue 3 Rev 6, software 4.54. Open-door fascia and a configurable fictional user walk-test scenario; no panel commands.',

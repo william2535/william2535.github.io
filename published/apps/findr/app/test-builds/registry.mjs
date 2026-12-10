@@ -17,7 +17,7 @@ import {trainer as esprit} from './haes-esprit.mjs?findr_release=0.46.16-emulato
 import {trainer as exgo} from './advanced-exgo.mjs?findr_release=0.43.78';
 import {trainer as morleyDxc} from './morley-dx-connexion.mjs?findr_release=0.46.20';
 import {trainer as protec6100} from './protec-6100.mjs?findr_release=0.43.90';
-import {trainer as protec6300} from './protec-6300.mjs?findr_release=0.43.90';
+import {trainer as protec6300} from './protec-6300.mjs?findr_release=0.46.96';
 import {trainer as agility4} from './risco-agility-4.mjs?findr_release=0.43.102';
 import {trainer as axisEn} from './advanced-axis-en.mjs?findr_release=0.46.21';
 import {trainer as sterling10} from './pyronix-sterling-10.mjs?findr_release=0.43.96';
@@ -46,7 +46,7 @@ import {trainer as axis106} from './axis-a1001.mjs?findr_release=0.43.106';
 
 import {trainer as hik107} from './hikvision-ids7208hqhi-k2-4s.mjs?findr_release=0.43.107';
 
-import {trainer as hoch108} from './hochiki-firenet-plus.mjs?findr_release=0.43.108';
+import {trainer as hoch108} from './hochiki-firenet-plus.mjs?findr_release=0.46.96';
 
 import {trainer as spc109} from './acre-vanderbilt-spc-comfort-keypad.mjs?findr_release=0.43.109';
 
@@ -98,7 +98,7 @@ import {trainer as be134} from './bell-system-bellagio.mjs?findr_release=0.43.13
 
 import {trainer as vp135} from './visonic-powermax-pro.mjs?findr_release=0.43.135';
 
-import {trainer as po136} from './potter-pfc-6006.mjs?findr_release=0.43.136';
+import {trainer as po136} from './potter-pfc-6006.mjs?findr_release=0.46.96';
 
 import {trainer as xt137} from './came-bpt-xts-7ip.mjs?findr_release=0.43.137';
 
@@ -108,7 +108,7 @@ import {trainer as es139} from './esser-iq8control-m.mjs?findr_release=0.43.139'
 
 import {trainer as sk140} from './silent-knight-6808-legacy.mjs?findr_release=0.43.140';
 
-import {trainer as mir141} from './mircom-fx-2000-ds.mjs?findr_release=0.43.141';
+import {trainer as mir141} from './mircom-fx-2000-ds.mjs?findr_release=0.46.96';
 
 import {trainer as ade142} from './ade-accenta-gen4-lcd.mjs?findr_release=0.43.142';
 

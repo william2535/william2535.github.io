@@ -26,7 +26,7 @@ function view(s){
   note:s.screen==='event'||s.screen==='list'?item.detail+'. Historical fictional example only.':'Read-only demonstration of sample history. No live status, device menus or outputs.'};
 }
 export const trainer={
- id:'potter-pfc-6006',title:'Potter PFC-6006',category:'Fire',packId:'potter-fire',image:'potter-pfc-6006.webp',
+ id:'potter-pfc-6006',menuMapId:'potter-pfc-6006',title:'Potter PFC-6006',category:'Fire',packId:'potter-fire',image:'potter-pfc-6006.webp',
  illustration:'potter-pfc-6006-training.svg',fascia:'potter-pfc6006-history',
  source:{title:'Potter PFC-6006 Installation, Operation & Programming Manual · Rev H',url:source},
  scope:'Read simulated sprinkler-panel history. View individual past events or browse the list without changing any state on the panel.',

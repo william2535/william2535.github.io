@@ -6,6 +6,8 @@ const log=['View Event Log','Print Event Log','Clear Event Log','View Archived E
 const types=['Fire','Pre-Alarm','Trouble','Disablements','Other Events','All Events'];
 const records=Object.freeze([
   {kind:'Trouble',title:'Demo plant room · Zone 02',point:'Demo point A · Loop 1',at:'14:35 03/12/26',detail:'Sample detector trouble cleared'},
+  {kind:'Fire',title:'Demo foyer · Zone 01',point:'Demo point D · Loop 1',at:'14:22 03/12/26',detail:'Historical fictional fire alarm'},
+  {kind:'Disablements',title:'Demo zone history · Zone 07',point:'Historical record only',at:'14:16 03/12/26',detail:'Past fictional status change; no current state is changed'},
   {kind:'Other Events',title:'Demo panel event',point:'Controller sample',at:'14:10 03/12/26',detail:'Sample panel status changed'},
   {kind:'Trouble',title:'Demo west office · Zone 04',point:'Demo point B · Loop 1',at:'13:42 03/12/26',detail:'Sample detector trouble'},
   {kind:'Pre-Alarm',title:'Demo lobby · Zone 05',point:'Demo point C · Loop 1',at:'13:05 03/12/26',detail:'Historical fictional pre-alarm'},
@@ -50,7 +52,7 @@ function view(s){
   return {title,lines,selectedRow:s.pick,current:lines[s.pick],note};
 }
 export const trainer={
-  id:'hochiki-firenet-plus',title:'Hochiki FireNET Plus 1127',category:'Fire',packId:'hochiki-fire',
+  id:'hochiki-firenet-plus',menuMapId:'hochiki-firenet-plus',title:'Hochiki FireNET Plus 1127',category:'Fire',packId:'hochiki-fire',
   image:'hochiki-firenet-plus.webp',fascia:'hochiki-firenet-plus-lcd',
   source:{title:'Hochiki FireNET Plus Installation and Operation Manual · V1.075',url:manual},
   scope:'FireNET Plus 1127 front, not FireNET 4127 or UK/EN Latitude. Browse fictional Event Log categories under a read-only Level 3 training role.',

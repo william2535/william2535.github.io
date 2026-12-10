@@ -21,7 +21,7 @@ function view(s) {
  return {...s,title,lines,note:'Fictional active examples only, not an event log. Browse using the cyan arrows. No real panel, acknowledgement, output, or reset controls.'};
 }
 export const trainer={
- id:'mircom-fx-2000-ds',title:'Mircom FX-2000 (New DS)',category:'Fire',packId:'mircom-fire',image:'mircom-fx-2000.webp',
+ id:'mircom-fx-2000-ds',menuMapId:'mircom-fx-2000-ds',title:'Mircom FX-2000 (New DS)',category:'Fire',packId:'mircom-fire',image:'mircom-fx-2000.webp',
  illustration:'mircom-fx-2000-ds-training.svg',fascia:'mircom-fx-2000-ds-trouble',
  source:{title:'Mircom FX-2000 User Guide · LT-882',url:manual},
  scope:'Read fictional current troubles on the New DS 4×20 LCD. The older Classic display and FleXNet are not represented.',
