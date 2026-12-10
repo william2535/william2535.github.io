@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "profileId": "pyronix-sterling-10",
+  "title": "Pyronix Sterling 10 · LCD",
+  "baseline": "RINS211-4 · LCD User Guide",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Pyronix Sterling 10 · LCD"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Pyronix Sterling 10 · LCD operating documentation",
+      "publisher": "Pyronix",
+      "edition": "RINS211-4 · LCD User Guide",
+      "url": "https://www.britishsecuritytechnologies.com/wp-content/uploads/manuals/pyronix-user-guide/Sterling%2010%20LCD%20User%20Manual.pdf",
+      "totalPdfPages": 4
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Up / Down",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "FUNC",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "event-log",
+      "parentId": null,
+      "label": "Event Log",
+      "kind": "status",
+      "order": 1,
+      "summary": "Open the fictional read-only log shortcut. Scroll sample entries, then exit with Function.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Master user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 4
+        }
+      ]
+    },
+    {
+      "id": "walk-test",
+      "parentId": null,
+      "label": "Walk Test",
+      "kind": "command",
+      "order": 2,
+      "summary": "Select a practice set and use the FINDR controls to complete the fictional test. No real arm, disarm or access procedures.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Master user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 3
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Event Log",
+      "Walk Test"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

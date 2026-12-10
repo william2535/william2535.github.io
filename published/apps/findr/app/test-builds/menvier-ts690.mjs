@@ -93,7 +93,7 @@ function view(state){
 }
 
 export const trainer={
-  id:'menvier-ts690',title:'Menvier TS690',category:'Intruder',fascia:'ts690-networker-lcd',
+  id:'menvier-ts690',menuMapId:'menvier-ts690',title:'Menvier TS690',category:'Intruder',fascia:'ts690-networker-lcd',
   scope:'TS690 Networker legacy A/B/C/D LCD keypad. Fictional mains indications, Standard/Master circuit test and Master-only sample log.',
   image:'menvier-ts590-ts690-ts2500-networker.webp',packId:'menvier-security',
   source:{title:'Menvier TS690 & TS690ID Operators Manual · 33:2199:00 Issue 02, July 1998 (archived copy)',url},

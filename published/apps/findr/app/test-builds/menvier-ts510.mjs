@@ -42,7 +42,7 @@ const initial=(role='user1')=>({role,scenario:'normal',history:false,slot:null,w
 const controlAvailable=(s,k)=>k==='demo-history'?s.role==='user1':/^demo-ts510-z[1-5]$/.test(k)?s.walk&&s.role==='user1':true;
 
 export const trainer = {
-  id: 'menvier-ts510',
+  id: 'menvier-ts510',menuMapId:'menvier-ts510',
   title: 'Menvier TS510',
   category: 'Intruder',
   fascia: 'menvier-ts510-led',

@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "profileId": "risco-agility-4",
+  "title": "RISCO Agility 4 · Panda (RW132V)",
+  "baseline": "5IN2864 · UK · September 2019",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "RISCO Agility 4 · Panda (RW132V)"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "RISCO Agility 4 · Panda (RW132V) operating documentation",
+      "publisher": "RISCO",
+      "edition": "5IN2864 · UK · September 2019",
+      "url": "https://www.aurumalarms.co.uk/storage/files/shares/support/Agility%204%20User%20Manual.pdf"
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Paired scroll keys",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "OK",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Gear / Back",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "event-log",
+      "parentId": null,
+      "label": "Event Log",
+      "kind": "status",
+      "order": 1,
+      "summary": "Read time-stamped fictional events on the Panda keypad.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 26
+        }
+      ]
+    },
+    {
+      "id": "activities",
+      "parentId": null,
+      "label": "Activities",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Open the sample Activities menu.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32
+        }
+      ]
+    },
+    {
+      "id": "walk-test",
+      "parentId": "activities",
+      "label": "Walk Test",
+      "kind": "command",
+      "order": 3,
+      "summary": "Select Start Walk Test and trigger a fictional detector. End FINDR exercise is a simulator-only control.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Event Log",
+      "Activities",
+      "Walk Test"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

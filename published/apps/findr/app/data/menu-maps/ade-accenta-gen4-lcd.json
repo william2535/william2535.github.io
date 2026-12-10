@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "profileId": "ade-accenta-gen4-lcd",
+  "title": "ADE Accenta Gen4 · 8EP417A LCD",
+  "baseline": "IU1-0040 Rev1 · Accenta / Optima User Guide",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "ADE Accenta Gen4 · 8EP417A LCD"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "ADE Accenta Gen4 · 8EP417A LCD operating documentation",
+      "publisher": "Honeywell",
+      "edition": "IU1-0040 Rev1 · Accenta / Optima User Guide",
+      "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/user-manuals/IU1-0040-Rev1-user%2520pdf.pdf"
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Up / OMIT",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "SET",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "RESET",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "view-log",
+      "parentId": null,
+      "label": "Event Log",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the local LCD log from the authorised training menu.",
+      "aliases": [
+        "event history"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Authorised user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18
+        }
+      ]
+    },
+    {
+      "id": "lcd-log",
+      "parentId": "view-log",
+      "label": "LCD event list",
+      "kind": "status",
+      "order": 2,
+      "summary": "Read recent fictional entries in order.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18
+        }
+      ]
+    },
+    {
+      "id": "number-lookup",
+      "parentId": "lcd-log",
+      "label": "Event Number ?",
+      "kind": "selection",
+      "order": 3,
+      "summary": "Select a fictional record by number and press Set.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18
+        }
+      ]
+    },
+    {
+      "id": "details",
+      "parentId": "lcd-log",
+      "label": "Event details",
+      "kind": "status",
+      "order": 4,
+      "summary": "Show additional context for the selected fictional record.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Event Log",
+      "LCD event list",
+      "Event Number ?",
+      "Event details"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

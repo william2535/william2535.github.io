@@ -1,4 +1,4 @@
-const url = 'https://riscogroup.com/en/downloads-material/17607/';
+const url = 'https://www.aurumalarms.co.uk/storage/files/shares/support/Agility%204%20User%20Manual.pdf';
 const lamps = [['Power','green'],['Full Set / Alarm','red'],['Part Set','red'],['Ready','green'],['Fault','amber']];
 const history = [
   ['AC restored','09/10 10:21'],['AC fault','09/10 10:13'],['System ready','09/10 10:07'],
@@ -17,7 +17,7 @@ const scenarios = {
 };
 
 export const trainer = {
-  id:'risco-agility-4', title:'RISCO Agility 4 (RW132V)', category:'Intruder',
+  id:'risco-agility-4',menuMapId:'risco-agility-4', title:'RISCO Agility 4 (RW132V)', category:'Intruder',
   fascia:'risco-agility-4-panda',
   scope:'UK RW132V cabinet with a separate white wireless Panda keypad. Compare main-panel LED patterns, then use the keypad to browse fictional history and status. Includes a Walk Test start walkthrough; finish is trainer-only.',
   image:'risco-agility-4.webp', packId:'risco-security',

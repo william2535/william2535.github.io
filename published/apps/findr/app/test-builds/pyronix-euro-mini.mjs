@@ -23,7 +23,7 @@ const screens = {
 };
 
 export const trainer = {
-  id: 'pyronix-euro-mini',
+  id: 'pyronix-euro-mini',menuMapId:'pyronix-euro-mini',
   title: 'Pyronix / Castle EURO mini',
   category: 'Intruder',
   scope: 'Castle EURO mini with the green LCD remote shown on the Issue 5 cover. Fictional status, read-only Panel Log and area walk tests.',
@@ -45,7 +45,7 @@ export const trainer = {
     { id:'start-log', label:'Open authorised log exercise', demo:true },
   ],
   workflows: [
-    {label:'Walk-test fictional areas',description:'Choose Standard or Manager, open WALK TEST?, select one or more of A–D and press YES. Trigger the selected area’s fictional detectors. The panel reports completion when none remain.',pdfPage:29},
+    {label:'Walk-test fictional areas',description:'Choose Standard or Manager, open WALK TEST?, select one or more of A–D and press YES. Trigger the selected area’s fictional detectors. The panel reports completion when none remain.',pdfPage:32},
     { label:'Recognise the display and fascia', description:'Compare the catalogue image and display with the user guide’s reference keypad. Other Euro panels can share a similar keypad.', pdfPage:4 },
     { label:'Distinguish Alert from Fault', description:'Compare the two fictional information scenarios. A static ring in FINDR represents the documented flashing Alert indication.', pdfPage:6 },
     { label:'Open and browse Panel Log', description:'Start inside the authorised demo at REVIEW LOG?. Press YES to reach Panel Log and YES again to open it. B and D browse the fictional events.', pdfPage:31 },

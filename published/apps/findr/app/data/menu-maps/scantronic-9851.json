@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "profileId": "scantronic-9851",
+  "title": "Scantronic 9851 · 9930 LCD keypad",
+  "baseline": "496694 · Issue 1",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Scantronic 9851 · 9930 LCD keypad"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Scantronic 9851 · 9930 LCD keypad operating documentation",
+      "publisher": "Scantronic",
+      "edition": "496694 · Issue 1",
+      "url": "https://eaglesecuritysolutions.co.uk/user-manual/scantronic-9851-user-guide.pdf",
+      "totalPdfPages": 32
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Previous / Next",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Select",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Exit",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "log",
+      "parentId": null,
+      "label": "System log",
+      "kind": "status",
+      "order": 1,
+      "summary": "Open the read-only exercise and browse the most recent fictional entry first.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27
+        }
+      ]
+    },
+    {
+      "id": "timestamp",
+      "parentId": "log",
+      "label": "Event date and time",
+      "kind": "status",
+      "order": 2,
+      "summary": "Show the date and time for the selected sample event.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27
+        }
+      ]
+    },
+    {
+      "id": "walk-test",
+      "parentId": null,
+      "label": "Walk Test",
+      "kind": "command",
+      "order": 3,
+      "summary": "Test ordinary simulated detector zones and see their zone number on the LCD.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 31
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "parentId": "walk-test",
+      "label": "Finish walk test",
+      "kind": "command",
+      "order": 4,
+      "summary": "Stop the fictional test and return to the status display.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 31
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "System log",
+      "Event date and time",
+      "Walk Test",
+      "Finish walk test"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

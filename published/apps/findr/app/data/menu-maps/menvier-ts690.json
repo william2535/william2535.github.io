@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "profileId": "menvier-ts690",
+  "title": "Menvier TS690 · Networker LCD",
+  "baseline": "33:2199:00 · Issue 02",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Menvier TS690 · Networker LCD"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Menvier TS690 · Networker LCD operating documentation",
+      "publisher": "Menvier",
+      "edition": "33:2199:00 · Issue 02",
+      "url": "https://www.eaglesecuritysolutions.co.uk/user-manual/menvier-ts690-operators-guide.pdf",
+      "totalPdfPages": 48
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "A / C",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "ENT",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "ESC",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user-menu-two",
+      "parentId": null,
+      "label": "User Menu 2",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the Master practice menu.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Master user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 35
+        }
+      ]
+    },
+    {
+      "id": "view-log",
+      "parentId": "user-menu-two",
+      "label": "View Log",
+      "kind": "status",
+      "order": 2,
+      "summary": "Browse the sample event entries with the A and C keys.",
+      "aliases": [
+        "event history"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Master user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 35
+        }
+      ]
+    },
+    {
+      "id": "circuit-text",
+      "parentId": "view-log",
+      "label": "Circuit text",
+      "kind": "status",
+      "order": 3,
+      "summary": "Inspect the circuit description of an example alarm on the LCD variant.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Master user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 35
+        }
+      ]
+    },
+    {
+      "id": "walk-test",
+      "parentId": null,
+      "label": "Walk Test",
+      "kind": "command",
+      "order": 4,
+      "summary": "Use Standard or Master practice to trigger fictional circuits.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Standard or Master · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 15
+        }
+      ]
+    },
+    {
+      "id": "results",
+      "parentId": "walk-test",
+      "label": "Review walk test",
+      "kind": "status",
+      "order": 5,
+      "summary": "End the fictional test and review the circuits that reported detection.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Standard or Master · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 15
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "User Menu 2",
+      "View Log",
+      "Circuit text",
+      "Walk Test",
+      "Review walk test"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

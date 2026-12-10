@@ -72,6 +72,14 @@ const TEST_LAB_MAPS = Object.freeze([
  {id:'axis-s3008-mk-ii',title:'AXIS S3008 Mk II · Camera Station Edge',build:'axis-s3008-mk-ii',category:'cctv'},
  {id:'edwards-est3-3-lcd',title:'Edwards EST3 · 3-LCD',build:'edwards-est3-3-lcd',category:'fire'},
  {id:'cygnus-smartnet-sn-cie20-a',title:'Cygnus SmartNet SN-Pro 64',build:'cygnus-smartnet-sn-cie20-a',category:'fire'},
+ {id:'scantronic-9851',title:'Scantronic 9851 · 9930 LCD keypad',build:'scantronic-9851',category:'security'},
+ {id:'menvier-ts510',title:'Menvier TS510 · integrated LED keypad',build:'menvier-ts510',category:'security'},
+ {id:'menvier-ts690',title:'Menvier TS690 · Networker LCD',build:'menvier-ts690',category:'security'},
+ {id:'pyronix-euro-mini',title:'Pyronix / Castle EURO mini',build:'pyronix-euro-mini',category:'security'},
+ {id:'pyronix-sterling-10',title:'Pyronix Sterling 10 · LCD',build:'pyronix-sterling-10',category:'security'},
+ {id:'ade-accenta-gen4-lcd',title:'ADE Accenta Gen4 · 8EP417A LCD',build:'ade-accenta-gen4-lcd',category:'security'},
+ {id:'risco-agility-4',title:'RISCO Agility 4 · Panda (RW132V)',build:'risco-agility-4',category:'security'},
+ {id:'risco-lightsys-air',title:'RISCO LightSYS Air · Panda',build:'risco-lightsys-air',category:'security'},
  {id:'acre-vanderbilt-spc-comfort-keypad',title:'Vanderbilt SPC Comfort · SPCK620 / SPCK623',build:'acre-vanderbilt-spc-comfort-keypad',category:'security'}
 ].map(({id,title,build,category='fire'})=>Object.freeze({id,title,kind:isPublishedPanel(build)?'published-panel':'test-lab',category,mapKind:'menu',route:'./test-builds/index.html#build/'+build})));
 export const MENU_MAP_PUBLISHED=Object.freeze(TEST_LAB_MAPS.filter(map=>map.kind==='published-panel'));

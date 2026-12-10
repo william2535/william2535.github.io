@@ -131,7 +131,7 @@ function view(state) {
 }
 
 export const trainer = Object.freeze({
-  id: 'scantronic-9851',
+  id: 'scantronic-9851',menuMapId:'scantronic-9851',
   title: 'Scantronic 9851 / 9930 LCD keypad',
   category: 'Intruder',
   scope: '9851 controller with legacy 9930 LCD remote. Fictional power, event log and ordinary zone walk test; no operating controls.',

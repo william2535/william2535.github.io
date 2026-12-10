@@ -37,7 +37,7 @@ const scenarios={
 };
 
 export const trainer={
-  id:'risco-lightsys-air',title:'RISCO LightSYS Air',category:'Intruder',
+  id:'risco-lightsys-air',menuMapId:'risco-lightsys-air',title:'RISCO LightSYS Air',category:'Intruder',
   fascia:'risco-lightsys-air-panda',
   scope:'LightSYS Air voice-equipped cabinet and separate wireless Panda keypad (RW432KPP2). Compare fictional reports, Full and Quick walk tests, and one simulated Installer allocation.',
   image:'risco-lightsys-air.webp',packId:'risco-security',

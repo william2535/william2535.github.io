@@ -1,4 +1,4 @@
-const guide='https://securexsecurity.co.uk/wp-content/uploads/2023/06/accenta-optima-user-guide.pdf';
+const guide='https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/user-manuals/IU1-0040-Rev1-user%2520pdf.pdf';
 const records=Object.freeze([
  {n:249,name:'User log',at:'10:28:02 03-Dec',detail:'Sample User 2'},
  {n:248,name:'Mains back',at:'10:24:12 03-Dec',detail:'Sample panel'},
@@ -46,7 +46,7 @@ function view(s){
  return {...s,title,lines,note:'Fictional 8EP417A LCD exercise. User programming access is pre-approved in the trainer. Digits only select LCD format or a three-digit sample record; no alarm or access-code inputs exist.'};
 }
 export const trainer={
- id:'ade-accenta-gen4-lcd',title:'ADE Accenta Gen4 (8EP417A LCD)',category:'Intruder',packId:'ade-security',
+ id:'ade-accenta-gen4-lcd',menuMapId:'ade-accenta-gen4-lcd',title:'ADE Accenta Gen4 (8EP417A LCD)',category:'Intruder',packId:'ade-security',
  image:'ade-accenta-optima-lcd-keypad.webp',illustration:'ade-accenta-gen4-lcd-training.svg',fascia:'ade-accenta-gen4-lcd-log',
  source:{title:'Honeywell Accenta/Optima Gen4 User Guide · LCD keypad event log',url:guide},
  scope:'Use the 8EP417A remote LCD keypad to browse, find, and inspect fictional event records. The 8EP416 LED keypad is not represented.',

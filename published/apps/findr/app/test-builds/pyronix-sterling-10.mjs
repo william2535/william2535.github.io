@@ -118,7 +118,7 @@ function view(state) {
 }
 
 export const trainer = Object.freeze({
-  id: 'pyronix-sterling-10',
+  id: 'pyronix-sterling-10',menuMapId:'pyronix-sterling-10',
   title: 'Pyronix Sterling 10 LCD',
   category: 'Intruder',
   fascia: 'sterling-10-legacy-lcd',

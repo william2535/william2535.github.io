@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "profileId": "pyronix-euro-mini",
+  "title": "Pyronix / Castle EURO mini",
+  "baseline": "RINS1209-5 · 2012",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Pyronix / Castle EURO mini"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Pyronix / Castle EURO mini operating documentation",
+      "publisher": "Castle Care-Tech",
+      "edition": "RINS1209-5 · 2012",
+      "url": "https://safeguardfs.co.uk/manuals/euro.pdf",
+      "totalPdfPages": 36
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "B / D",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "YES",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "NO",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "review-log",
+      "parentId": null,
+      "label": "Review Log ?",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the fictional authorised history exercise.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 31
+        }
+      ]
+    },
+    {
+      "id": "panel-log",
+      "parentId": "review-log",
+      "label": "Panel Log",
+      "kind": "status",
+      "order": 2,
+      "summary": "Browse the local sample log.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 31
+        }
+      ]
+    },
+    {
+      "id": "context",
+      "parentId": "panel-log",
+      "label": "Log event context",
+      "kind": "status",
+      "order": 3,
+      "summary": "Read the fictional area or user context of the selected example.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 31
+        }
+      ]
+    },
+    {
+      "id": "walk-test",
+      "parentId": null,
+      "label": "Walk Test ?",
+      "kind": "command",
+      "order": 4,
+      "summary": "Select one or more fictional areas and trigger their sample detectors.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32
+        }
+      ]
+    },
+    {
+      "id": "complete",
+      "parentId": "walk-test",
+      "label": "Walk test complete",
+      "kind": "status",
+      "order": 5,
+      "summary": "The example reports completion once the selected sample detectors have all triggered.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Review Log ?",
+      "Panel Log",
+      "Log event context",
+      "Walk Test ?",
+      "Walk test complete"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}
