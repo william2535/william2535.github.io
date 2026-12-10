@@ -2151,6 +2151,7 @@ body.cctvWorkspace .busy{z-index:120}
      <div class="zs3dBar"><label>Occupants <select id="zs3dFirePeopleCount" aria-label="Number of occupants"></select></label><button type="button" id="zs3dFireScatter">Scatter occupants</button></div>
      <p id="zs3dFirePlacement" class="zs3dMeta" role="status" hidden></p>
      <label class="fireSignOption"><input type="checkbox" id="zs3dFireCrowd" checked>Bumps, falls and fire contact</label>
+     <label class="fireSignOption"><input type="checkbox" id="zs3dFireReroute" checked>Try another marked route when simulated fire blocks the way</label>
      <p class="zs3dMeta">Scatter starts near placed detectors and arrows. Check the positions before running. Or tap your own starts. The moving colour acts as a fictional danger cue; contact counts as a simulated death, not a real-world outcome.</p>
     </div>
     <div class="zs3dBar"><button type="button" id="zs3dFireOrigin" aria-pressed="false">Place virtual fire</button><button type="button" id="zs3dFireRoute" aria-pressed="false">Draw evacuation route</button><button type="button" id="zs3dFireUndo">Undo point</button></div>
@@ -2158,12 +2159,12 @@ body.cctvWorkspace .busy{z-index:120}
      <div class="zs3dGrid"><label>Occupant speed (m/s)<input id="zs3dFireSpeed" type="number" value="1" min=".2" max="3" step=".1"></label><label>Delay after alarm (s)<input id="zs3dFireDelay" type="number" value="15" min="0" max="120" step="1"></label></div>
      <div class="zs3dGrid"><label>Wall delay (practice s)<input id="zs3dFireWall" type="number" value="180" min="5" max="900" step="1"></label><label>FD30 base delay (practice s)<input id="zs3dFireDoor" type="number" value="120" min="5" max="900" step="1"></label><label>Run length<select id="zs3dFireLength"><option value="120">2 simulated min</option><option value="300" selected>5 simulated min</option><option value="600">10 simulated min</option></select></label><label>Playback<select id="zs3dFirePlayback"><option value="4">4× · watch falls</option><option value="10">10×</option><option value="30" selected>30×</option><option value="60">60×</option></select></label></div>
     <p class="zs3dMeta">Speeds at 2 m/s or higher animate as running for the demo. They are user-set practice values, not real evacuation speeds.</p>
-    <p class="zs3dMeta">All doors start open. At the first simulated detector response, all marked fire doors shut; ordinary doors stay open. An exit door can swing open as people pass. That brief animation doesn’t change the spread model. FD30 and unknown ratings use the base delay. FD60 uses twice that delay; other grades scale the same way. An S suffix doesn’t add time; this drill doesn’t model smoke leakage. The simulated spread can go around a door. These are practice values, not real times to failure.</p>
-    <p class="zs3dMeta">The advancing colour is a coarse practice visual, not smoke or flame modelling. Detector timing is an example response, not a manufacturer value. The first simulated response starts the scenario alarm. No real crowd flow, stairs, smoke movement or tenability are modelled.</p>
+    <p class="zs3dMeta">All doors start open. At the first simulated detector response, all marked fire doors shut; ordinary doors stay open. An exit door can swing open as people pass. That brief animation doesn’t change the spread model. FD30 and unknown ratings use the base delay. FD60 uses twice that delay; other grades scale the same way. An S suffix doesn’t add time; this drill doesn’t model smoke leakage. The practice fire starts slowly and gains intensity. Earlier barriers slow it more; later barriers still add a delay. The shaded area can go around a door. These are practice values, not real times to failure.</p>
+    <p class="zs3dMeta">The advancing colour is a coarse practice visual, not smoke or flame modelling. Detector timing is an example response, not a manufacturer value. The first simulated response starts the scenario alarm. Changes of route use the currently shaded practice area, not predictions of where the fire will go. No real crowd flow, stairs, smoke movement or tenability are modelled.</p>
     </details>
-    <div class="zs3dBar"><button type="button" id="zs3dFireRun">Start fire drill</button><button type="button" id="zs3dFireClear">Clear scenario</button></div>
+    <div class="zs3dBar"><button type="button" id="zs3dFireRun">Start fire drill</button><button type="button" id="zs3dFireClear">Clear scenario</button><button type="button" id="zs3dFireSound" aria-pressed="true">Sound on</button></div>
     <p id="zs3dFireStatus" role="status"></p><p id="zs3dFireClock" class="zs3dMeta"></p><p id="zs3dFireResultNote" class="zs3dMeta" hidden>Practice only. The coloured spread doesn’t check whether a route stays safe.</p>
-    <progress id="zs3dFireProgress" value="0" max="300" aria-label="Simulated drill progress" hidden></progress><p id="zs3dFireBarrierCount" class="zs3dMeta"></p><p id="zs3dFireCrossings" class="zs3dMeta" hidden></p>
+    <progress id="zs3dFireProgress" value="0" max="300" aria-label="Simulated drill progress" hidden></progress><p id="zs3dFireBarrierCount" class="zs3dMeta"></p><p id="zs3dFireCrossings" class="zs3dMeta" hidden></p><p id="zs3dFireGrowth" class="zs3dMeta" hidden></p>
     <details id="zs3dFireCrowdResults" hidden><summary>Occupant results</summary>
       <ol id="zs3dFirePeople" aria-label="Fictional occupant outcomes"></ol>
     </details>
@@ -7746,12 +7747,37 @@ const firePresets=new Map(FIRE_DATA.map(([id,brand,label,kind,src,note])=>[id,{b
 const fireKinds={smoke:'smoke',fireOptical:'smoke',fireIon:'smoke',heat:'heat',fireHeat:'heat',fireRateHeat:'heat',fireFixedHeat:'heat',fireMulti:'multi',beam:'special',fireFlame:'special',fireAspirating:'special',fireCo:'special',fireDuct:'special'};
 const fire={origin:null,route:[],edit:'',cursor:null,show:true,run:null,clock:0,raf:0,last:0,layer:null,sceneProject:null};
 // Fictional travel-time field for a training visual. These are not fire-resistance parameters.
+// Deliberately fictional growth curve. The first and later phases are drawing
+// effects, not predictions of ignition, smoke, spread rate or bearing capacity.
+const firePracticePhases=[[0,.14],[12,.33],[48,.59],[105,.85],[185,1.04]];
+function fireTravel(time,distance,boost=1){
+ let t=time,d=distance/boost;
+ for(let i=0;i<firePracticePhases.length;i++){
+  const [from,pace]=firePracticePhases[i],to=firePracticePhases[i+1]?.[0]??Infinity;
+  if(t>=to)continue;
+  const available=(to-t)*pace;
+  if(d<=available)return t+d/pace-time;
+  d-=available;t=to;
+ }
+ return 0;
+}
+function practiceBarrierDelay(kind,base,at){
+ // Keep a nonzero delay and a FIFO arrival curve for the route solver.
+ return Math.max(base*(kind==='fire door'?.48:.20),base-Math.max(0,at-75)*.54);
+}
 function fireField(model,origin,wallSeconds,doorSeconds,limit,closeAt=0){
  const cell=Math.max(.5,Math.sqrt(model.w*model.h/18000),Math.max(model.w,model.h)/176);
  const cols=Math.max(1,Math.ceil(model.w/cell)),rows=Math.max(1,Math.ceil(model.h/cell)),n=cols*rows,dx=model.w/cols,dy=model.h/rows;
  const locate=(x,y)=>Math.min(cols-1,Math.max(0,Math.floor(x/dx)))+cols*Math.min(rows-1,Math.max(0,Math.floor(y/dy)));
  const pos=i=>({x:(i%cols+.500071)*dx,y:(Math.floor(i/cols)+.500119)*dy});
- const walls=(model.allWalls||model.walls||[]).map(([a,b],i)=>({a,b,i,kind:'wall',delay:wallSeconds}));
+ const drawnWalls=model.allWalls||model.walls||[];
+ const layout=model.fireGrowthRooms||(model.fireGrowthRooms=findFireRooms(model.w,model.h,drawnWalls,model.doors||[]));
+ const originCell=layout.cell(origin.x,origin.y);
+ const pocket=layout.rooms.find(r=>r.area.length*layout.dx*layout.dy<=15&&r.area.includes(originCell));
+ const held=pocket?new Set(pocket.area):null;
+ const inPocket=q=>!!held?.has(layout.cell(q.x,q.y));
+ const boostFor=(a,b)=>!held?1:inPocket(a)&&inPocket(b)?.81:1.36;
+ const walls=drawnWalls.map(([a,b],i)=>({a,b,i,kind:'wall',delay:wallSeconds}));
  const doors=(model.doors||[]).map((o,i)=>({...o,i,kind:o.fireDoor?'fire door':'opening',delay:o.fireDoor?fireDoorPracticeDelay(o.fireDoorRating,doorSeconds):0}));
  const bins=Array.from({length:n},()=>[]),dist=new Float64Array(n),events=new Map();dist.fill(Infinity);
  const links=[...walls,...doors].filter(({a,b})=>Math.hypot(b.x-a.x,b.y-a.y)>.01);
@@ -7766,23 +7792,24 @@ function fireField(model,origin,wallSeconds,doorSeconds,limit,closeAt=0){
   return t>1e-9&&t<=1+1e-9&&u>=-1e-9&&u<=1+1e-9?t:null;
  }
  function between(p,q,parts,startAt=0){
-  const rx=q.x-p.x,ry=q.y-p.y,found=[];
+  const rx=q.x-p.x,ry=q.y-p.y,found=[],length=Math.hypot(rx,ry),boost=boostFor(p,q);
   for(const s of parts){const t=crossing(p,q,s,rx,ry);if(t!==null)found.push([t,s]);}
-  let total=0;const paid=[],travel=Math.hypot(rx,ry)/firePace;
-  if(found.length>1)found.sort((a,b)=>a[0]-b[0]);
-  for(const [t,s] of found){
-   if(s.kind==='wall'&&found.some(([u,d])=>{
-    if(d.kind==='wall'||Math.abs(t-u)>1e-5)return false;
+  if(!found.length)return {total:fireTravel(startAt,length,boost),paid:[]};
+  found.sort((a,b)=>a[0]-b[0]);
+  let at=startAt,last=0;const paid=[];
+  for(let j=0;j<found.length;){
+   const [t]=found[j],group=[];while(j<found.length&&Math.abs(found[j][0]-t)<1e-5){group.push(found[j++][1]);}
+   at+=fireTravel(at,length*Math.max(0,t-last),boost);last=t;
+   const active=group.filter(s=>s.delay&&!(s.kind==='fire door'&&at<closeAt)&&!(s.kind==='wall'&&group.some(d=>{
+    if(d.kind==='wall')return false;
     const ax=s.b.x-s.a.x,ay=s.b.y-s.a.y,bx=d.b.x-d.a.x,by=d.b.y-d.a.y;
     return Math.abs(ax*by-ay*bx)<.035*Math.hypot(ax,ay)*Math.hypot(bx,by);
-   }))continue;
-   if(!s.delay)continue;
-   const existing=paid.at(-1),same=existing&&Math.abs(existing.t-t)<1e-5,arriving=same?existing.arriving:startAt+travel*t+total;
-   if(s.kind==='fire door'&&arriving<closeAt)continue;
-   if(same){if(s.delay>existing.s.delay){total+=s.delay-existing.s.delay;existing.s=s;}continue;}
-   paid.push({t,s,arriving});total+=s.delay;
+   })));
+   let winner=null,delay=0;for(const s of active){const d=practiceBarrierDelay(s.kind,s.delay,at);if(d>delay){winner=s;delay=d;}}
+   if(winner){paid.push({s:winner,arriving:at,delay});at+=delay;}
   }
-  return {total,paid};
+  at+=fireTravel(at,length*Math.max(0,1-last),boost);
+  return {total:at-startAt,paid};
  }
  const start=locate(origin.x,origin.y);
  // Seed cell as well as neighbours on the origin side of very near barriers.
@@ -7790,16 +7817,16 @@ function fireField(model,origin,wallSeconds,doorSeconds,limit,closeAt=0){
  function add(i,t){if(t>=dist[i]||t>limit)return;dist[i]=t;let k=heap.length;const node={i,t};heap.push(node);while(k){const par=(k-1)>>1;if(heap[par].t<=t)break;heap[k]=heap[par];k=par;heap[k]=node;}}
  function take(){const a=heap[0],z=heap.pop();if(heap.length){let k=0;for(;;){let j=2*k+1;if(j>=heap.length)break;if(j+1<heap.length&&heap[j+1].t<heap[j].t)j++;if(heap[j].t>=z.t)break;heap[k]=heap[j];k=j;}heap[k]=z;}return a;}
  const closed=new Uint8Array(n);
- const visitSeed=(x,y)=>{if(x<0||x>=cols||y<0||y>=rows)return;const i=y*cols+x,p=pos(i),b=between(origin,p,bins[start]);add(i,Math.hypot(p.x-origin.x,p.y-origin.y)/firePace+b.total);};
+ const visitSeed=(x,y)=>{if(x<0||x>=cols||y<0||y>=rows)return;const i=y*cols+x,p=pos(i),b=between(origin,p,bins[start]);add(i,b.total);};
  for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++)visitSeed(start%cols+x,Math.floor(start/cols)+y);
  // Use four-connected cells so the animation cannot cut across a closed corner.
  while(heap.length){
   const {i,t}=take();if(closed[i]||dist[i]!==t)continue;closed[i]=1;
   const x=i%cols,y=Math.floor(i/cols),p=pos(i),parts=bins[i];
   for(const [j,speed] of [[x?i-1:-1,dx],[x<cols-1?i+1:-1,dx],[y?i-cols:-1,dy],[y<rows-1?i+cols:-1,dy]]){
-   if(j<0||closed[j]||t+speed/firePace>=dist[j])continue;
-   const b=parts.length?between(p,pos(j),parts,t):{total:0,paid:[]};
-   const next=t+speed/firePace+b.total;if(next>=dist[j]||next>limit)continue;
+   if(j<0||closed[j]||t>=dist[j])continue;
+   const b=between(p,pos(j),parts,t);
+   const next=t+b.total;if(next>=dist[j]||next>limit)continue;
    add(j,next);
   }
  }
@@ -7808,11 +7835,11 @@ function fireField(model,origin,wallSeconds,doorSeconds,limit,closeAt=0){
   const t=dist[i],parts=bins[i];if(!Number.isFinite(t)||!parts.length)continue;
   const x=i%cols,y=Math.floor(i/cols),p=pos(i);
   for(const [j,len] of [[x?i-1:-1,dx],[x<cols-1?i+1:-1,dx],[y?i-cols:-1,dy],[y<rows-1?i+cols:-1,dy]]){
-   if(j<0||!Number.isFinite(dist[j])||dist[j]<=t+len/firePace+.001)continue;
-   const b=between(p,pos(j),parts,t);if(Math.abs(t+len/firePace+b.total-dist[j])>.001)continue;
-   for(const {s,arriving} of b.paid){
-    const when=arriving+s.delay,key=s.kind+':'+s.i,old=events.get(key);
-    if(!old||when<old.at)events.set(key,{kind:s.kind,i:s.i,at:when,delay:s.delay});
+   if(j<0||!Number.isFinite(dist[j])||dist[j]<=t+.001)continue;
+   const b=between(p,pos(j),parts,t);if(Math.abs(t+b.total-dist[j])>.001)continue;
+   for(const {s,arriving,delay} of b.paid){
+    const when=arriving+delay,key=s.kind+':'+s.i,old=events.get(key);
+    if(!old||when<old.at)events.set(key,{kind:s.kind,i:s.i,at:when,delay});
    }
   }
  }
@@ -7823,11 +7850,12 @@ function fireField(model,origin,wallSeconds,doorSeconds,limit,closeAt=0){
   for(let yy=Math.max(0,y-1);yy<=Math.min(rows-1,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(cols-1,x+1);xx++){
    const k=yy*cols+xx;if(!Number.isFinite(dist[k]))continue;const z=pos(k);
    const b=between(z,p,local,dist[k]);
-   when=Math.min(when,dist[k]+Math.hypot(p.x-z.x,p.y-z.y)/firePace+b.total);
+   when=Math.min(when,dist[k]+b.total);
   }
   return when;
  };
- return {cols,rows,dx,dy,dist,sample,events:[...events.values()].sort((a,b)=>a.at-b.at)};
+ let breakout=Infinity;if(held)for(let i=0;i<n;i++)if(dist[i]<breakout&&!inPocket(pos(i))&&Math.hypot(pos(i).x-origin.x,pos(i).y-origin.y)>1)breakout=dist[i];
+ return {cols,rows,dx,dy,dist,sample,pocket:!!held,breakout,events:[...events.values()].sort((a,b)=>a.at-b.at)};
 }
 function fireFieldPath(field,now){
  const {cols,rows,dx,dy,dist}=field,out=[];
@@ -7840,7 +7868,6 @@ function fireFieldPath(field,now){
 }
 
 const fireAssumptions=['FireSpeed','FireDelay','FireWall','FireDoor','FireLength','FirePlayback'];
-const firePace=.34; // illustration only, not a fire spread rate
 const isFire=()=>model?.discipline==='fire';
 function fireDetails(o){
  const symbol=fireKinds[o?.type];if(!symbol||symbol==='special')return null;
@@ -8064,7 +8091,34 @@ function fireCrossesWall(a,b,link){
 // Connect marked doorway thresholds through open floor space. Unlike the visual
 // sign scan, this can make a short turn after a doorway instead of following
 // the first arrow forever. Only an actual marked exit can finish the path.
-function fireConnectMarked(start,marks,links,walls,blocked,crossWall,inside,intersect,cache){
+function fireGridLeg(a,b,clear,inside){
+ const step=.36,margin=5,ox=Math.min(a.x,b.x)-margin,oy=Math.min(a.y,b.y)-margin;
+ const cols=Math.ceil((Math.abs(a.x-b.x)+2*margin)/step),rows=Math.ceil((Math.abs(a.y-b.y)+2*margin)/step);
+ const node=(x,y)=>point(ox+x*step,oy+y*step),heap=[],best=new Map(),gap=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+ const push=n=>{let i=heap.push(n)-1;while(i){const k=(i-1)>>1;if(heap[k].f<=n.f)break;heap[i]=heap[k];i=k;}heap[i]=n;};
+ const pop=()=>{const item=heap[0],tail=heap.pop();if(heap.length){let i=0;while(i*2+1<heap.length){let k=i*2+1;if(k+1<heap.length&&heap[k+1].f<heap[k].f)k++;if(heap[k].f>=tail.f)break;heap[i]=heap[k];i=k;}heap[i]=tail;}return item;};
+ const put=(x,y,prev)=>{const p=node(x,y),at=prev?.p||a,k=y*cols+x,g=(prev?.g||0)+gap(at,p);
+  if(g>=(best.get(k)??Infinity)||!inside(p)||!clear(at,p))return;
+  best.set(k,g);push({x,y,k,p,g,f:g+gap(p,b),prev});
+ };
+ const sx=Math.round((a.x-ox)/step),sy=Math.round((a.y-oy)/step);
+ for(let y=sy-1;y<=sy+1;y++)for(let x=sx-1;x<=sx+1;x++)put(x,y,null);
+ for(let attempts=0;heap.length&&attempts<1450;attempts++){
+  const q=pop();if(q.g>best.get(q.k))continue;
+  if(gap(q.p,b)<step*2.1&&clear(q.p,b)){
+   const plot=[b];for(let n=q;n;n=n.prev)plot.push(n.p);plot.reverse();
+   const smooth=[];let from=a;
+   for(let i=0;i<plot.length;){let n=plot.length-1;while(n>i&&!clear(from,plot[n]))n--;smooth.push(plot[n]);from=plot[n];i=n+1;}
+   return smooth;
+  }
+  for(const dy of [-1,0,1])for(const dx of [-1,0,1]){
+   const x=q.x+dx,y=q.y+dy;if((dx||dy)&&x>=0&&x<cols&&y>=0&&y<rows)put(x,y,q);
+  }
+ }
+ return null;
+}
+function fireConnectMarked(start,marks,links,walls,blocked,crossWall,inside,intersect,cache,allowGrid=true){
+ let gridLeft=5;
  const delta=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  if(!cache.portals){
   const points=[],gates=new Map();
@@ -8109,7 +8163,7 @@ function fireConnectMarked(start,marks,links,walls,blocked,crossWall,inside,inte
    else if(cb)to.push(c);
   }
   if(!routes.length)for(const c of from.slice(0,9))for(const n of to.slice(0,9))if(clear(c,n))routes.push([c,n,b]);
-  return routes.sort((m,n)=>firePathLength([a,...m])-firePathLength([a,...n]))[0]||null;
+  return routes.sort((m,n)=>firePathLength([a,...m])-firePathLength([a,...n]))[0]||(allowGrid&&gridLeft-- >0?fireGridLeg(a,b,clear,inside):null);
  };
  const front=[{at:start,path:[start],distance:0,idx:-1}],best=new Map(),visitedDoors=new Set();
  while(front.length){
@@ -8134,12 +8188,14 @@ function fireConnectMarked(start,marks,links,walls,blocked,crossWall,inside,inte
  }
  return null;
 }
-function fireMarkedRoute(start,marks,links){
- const first=buildSignedRoute(start,marks,fireSegmentBlocked,links,fireCrossesWall);
+function fireMarkedRoute(start,marks,links,hazard){
+ const blocked=hazard?(a,b)=>fireSegmentBlocked(a,b)||hazard(a,b):fireSegmentBlocked;
+ const crossing=hazard?(a,b,link)=>fireCrossesWall(a,b,link)||hazard(a,link.arrow?b:link.mid):fireCrossesWall;
+ const first=buildSignedRoute(start,marks,blocked,links,crossing);
  if(first.exit)return first;
  const inside=q=>q.x>=.025&&q.y>=.025&&q.x<=model.w-.025&&q.y<=model.h-.025;
- return fireConnectMarked(start,marks,links,fireWalls(),fireSegmentBlocked,fireCrossesWall,inside,
-  (a,b,c,d)=>!!segmentIntersection(a,b,c,d),model.fireDoorNav||(model.fireDoorNav={}))||first;
+ return fireConnectMarked(start,marks,links,fireWalls(),blocked,crossing,inside,
+  (a,b,c,d)=>!!segmentIntersection(a,b,c,d),hazard?{}:(model.fireDoorNav||(model.fireDoorNav={})),!hazard)||first;
 }
 function findFireRooms(w,h,walls,doors){
  const step=Math.max(.25,Math.max(w,h)/94),nx=Math.max(1,Math.ceil(w/step)),ny=Math.max(1,Math.ceil(h/step)),dx=w/nx,dy=h/ny,cells=new Uint8Array(nx*ny);
@@ -8229,7 +8285,7 @@ function simulateFireCrowd(actors,field,start,speed,duration,seed,options={}){
  const fallChance=options.fallChance??.30;
  const count=Math.ceil(duration/fireCrowdStep);
  const alarm=options.alarm??null;
- const people=actors.map((a,i)=>({...a,speed:speed*(.86+.28*rand()),depart:start===null?null:start+(alarm===null?0:(i*7%11)*.24),walked:0,fallUntil:0,falls:0,collisionAt:-10,staggerUntil:0,ended:null,outcome:'waiting',frames:[],events:[]}));
+ const people=actors.map((a,i)=>({...a,speed:speed*(.86+.28*rand()),depart:start===null?null:start+(alarm===null?0:(i*7%11)*.24),walked:0,fallUntil:0,falls:0,collisionAt:-10,staggerUntil:0,reroutes:0,triedAt:-10,ended:null,outcome:'waiting',frames:[],events:[]}));
  const bumped=new Set();
  const pos=(a,step=a.walked)=>fireActorPosition(a,step);
  const fall=(a,t)=>{
@@ -8238,7 +8294,19 @@ function simulateFireCrowd(actors,field,start,speed,duration,seed,options={}){
  for(let j=0;j<=count;j++){
   const t=Math.min(duration,j*fireCrowdStep),dt=j?Math.min(fireCrowdStep,duration-(j-1)*fireCrowdStep):0;
   const moving=people.map(a=>a.outcome!=='fatal'&&a.outcome!=='exit'&&a.outcome!=='stuck'&&a.depart!==null&&t>=a.depart&&t>=a.fallUntil);
-  const current=people.map(a=>pos(a)),future=people.map((a,i)=>pos(a,moving[i]?Math.min(a.length,a.walked+a.speed*dt):a.walked));
+  const current=people.map(a=>pos(a));
+  if(options.reroute)for(const [i,a] of people.entries()){
+   const at=current[i];
+   if(!moving[i]||!at||t-a.triedAt<3||a.reroutes>=3||a.attempts>=7||field.sample(at)<=t||a.exit&&a.length-a.walked<1.6)continue;
+   let dangerous=false;for(const lead of [.35,.7,1.05,1.35]){const near=pos(a,Math.min(a.length,a.walked+lead));if(near&&deltaFire(at,near)>=.15&&field.sample(near)<=t){dangerous=true;break;}}
+   if(!dangerous)continue;
+   a.triedAt=t;a.attempts=(a.attempts||0)+1;
+   const route=options.reroute(at,t);
+   if(!route?.exit||route.points.length<2)continue;
+   a.reroutes++;a.lastReroute=t;a.searchLoop=null;a.searchAt=Infinity;a.foundAt=0;a.points=route.points;a.pathLength=a.length=firePathLength(route.points);a.exit=true;a.exitDoor=route.exitDoor;a.walked=0;
+   a.events.push({at:t,reason:'reroute',door:a.exitDoor});
+  }
+  const future=people.map((a,i)=>pos(a,moving[i]?Math.min(a.length,a.walked+a.speed*dt):a.walked));
   if(options.collisions!==false)for(let i=0;i<people.length;i++)for(let k=i+1;k<people.length;k++){
    const a=people[i],b=people[k],m=current[i],n=current[k],p=future[i],q=future[k],key=i+':'+k;
    if(!p||!q||!m||!n||!moving[i]||!moving[k]||bumped.has(key)||t-a.collisionAt<1||t-b.collisionAt<1||a.length-a.walked<1.4||b.length-b.walked<1.4)continue;
@@ -8272,7 +8340,7 @@ function simulateFireCrowd(actors,field,start,speed,duration,seed,options={}){
    const angle=Math.atan2(next.y-prior.y,next.x-prior.x);
    const down=a.outcome==='fallen'&&t<a.downUntil;
    const gettingUp=down&&t>=a.downUntil-.45;
-   const reaction=a.outcome==='fatal'?'caught':a.outcome==='exit'?'escaped':a.outcome==='stuck'?'lost':gettingUp?'rising':down?(t-a.fallAt<.25?'falling':'knocked'):t<a.staggerUntil?'staggering':a.outcome==='running'?(a.walked>=a.searchAt&&a.walked<a.foundAt?'searching':'running'):alarm!==null&&t>=alarm?(t-alarm<.55?'startled':a.directExit?'ready':'looking'):'waiting';
+   const reaction=a.outcome==='fatal'?'caught':a.outcome==='exit'?'escaped':a.outcome==='stuck'?'lost':gettingUp?'rising':down?(t-a.fallAt<.25?'falling':'knocked'):t<a.staggerUntil?'staggering':a.outcome==='running'&&a.reroutes&&t-a.lastReroute<1.5?'rerouted':a.outcome==='running'?(a.walked>=a.searchAt&&a.walked<a.foundAt?'searching':'running'):alarm!==null&&t>=alarm?(t-alarm<.55?'startled':a.directExit?'ready':'looking'):'waiting';
    a.frames.push({x:at.x,y:at.y,angle,status:a.outcome,down,gettingUp,reaction});
   }
  }
@@ -8303,6 +8371,12 @@ function fireScatterStarts(model,target){
  }
  return picked;
 }
+const deltaFire=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function fireHazardSegment(field,t,a,b){
+ const n=Math.max(1,Math.ceil(deltaFire(a,b)/.25));
+ for(let i=1;i<=n;i++)if(field.sample(point(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n))<=t)return true;
+ return false;
+}
 function fireCalc(){
  const duration=Number(el('FireLength').value),playback=Number(el('FirePlayback').value),
   wall=el('FireWall').valueAsNumber,door=el('FireDoor').valueAsNumber;
@@ -8321,17 +8395,56 @@ function fireCalc(){
   const pathLength=firePathLength(route.points),length=route.searchLoop?Infinity:pathLength;
   return {...route,pathLength,length,end:start===null||route.searchLoop?null:start+length/speed};
  }):[{points,length:route.length,end:exit,exit:exit!==null,stuck:''}];
- const crowd=signed&&el('FireCrowd').checked?simulateFireCrowd(actors,field,start,speed,duration,Math.floor(Math.random()*4294967296),{alarm}):null;
+ let reroute=null;
+ if(signed&&el('FireReroute').checked){
+  const {marks,links}=fireWayfinding();
+  if(marks.some(o=>o.type==='fireEvacExit'&&links.has(o.id)))reroute=(at,t)=>fireMarkedRoute(at,marks,links,(a,b)=>fireHazardSegment(field,t,a,b));
+ }
+ const crowd=signed&&el('FireCrowd').checked?simulateFireCrowd(actors,field,start,speed,duration,Math.floor(Math.random()*4294967296),{alarm,reroute}):null;
  return {impacts,alarm,speed,delay,walk,start,exit,stuck,stuckReason:signed?.stuck,points,signs:!!signed,actors,crowd,routeLength:route.length,duration,playback,field,running:true};
 }
+let fireSoundEnabled=true,fireAudio=null,fireSoundBus=null,fireSoundLoop=0;
+function fireSirenSync(){
+ const r=fire.run,active=fireSoundEnabled&&!document.hidden&&fireAudio?.state==='running'&&r?.running&&!r.paused&&r.alarm!==null&&fire.clock>=r.alarm;
+ const button=el('FireSound');button.textContent=fireSoundEnabled?'Sound on':'Sound off';button.setAttribute('aria-pressed',String(fireSoundEnabled));
+ if(active&&fireSoundLoop)return;
+ if(!active){
+  if(fireSoundLoop)clearInterval(fireSoundLoop);fireSoundLoop=0;
+  if(fireSoundBus){fireSoundBus.gain.setValueAtTime(0,fireAudio.currentTime);}
+  return;
+ }
+ fireSoundBus.gain.setValueAtTime(.16,fireAudio.currentTime);
+ const pulse=()=>{
+  if(!fireSoundBus||fireAudio.state!=='running')return;
+  const now=fireAudio.currentTime,seq=[[0,810],[.24,585],[.49,810]];
+  for(const [wait,hz] of seq){
+   const tone=fireAudio.createOscillator(),g=fireAudio.createGain(),t=now+wait;
+   tone.type='triangle';tone.frequency.setValueAtTime(hz,t);tone.connect(g);g.connect(fireSoundBus);
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.035);g.gain.linearRampToValueAtTime(.22,t+.15);g.gain.linearRampToValueAtTime(0,t+.20);
+   tone.start(t);tone.stop(t+.205);tone.onended=()=>{tone.disconnect();g.disconnect();};
+  }
+ };
+ pulse();fireSoundLoop=setInterval(pulse,1100);
+}
+async function fireUnlockSound(){
+ if(!fireSoundEnabled)return;
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+  if(!fireAudio){fireAudio=new Audio();fireSoundBus=fireAudio.createGain();fireSoundBus.gain.value=0;fireSoundBus.connect(fireAudio.destination);}
+  await fireAudio.resume();fireSoundEnabled=fireAudio.state==='running';
+ }catch(_){fireSoundEnabled=false;}
+ fireSirenSync();
+}
+function fireToggleSound(){fireSoundEnabled=!fireSoundEnabled;if(fireSoundEnabled)fireUnlockSound();else fireSirenSync();}
 function fireStop(reset=true){
  if(fire.raf)cancelAnimationFrame(fire.raf);fire.raf=0;
  if(reset){fire.run=null;fire.clock=0;}
  else if(fire.run)fire.run.running=false;
+ fireSirenSync();
 }
 function fireReset(){
  fireStop();fire.origin=null;fire.route=[];fire.edit='';fire.cursor=null;fire.layer=null;fire.sceneProject=null;fire.showRooms=false;el('FireReview').hidden=true;el('FireFollowPerson').value='';
- el('FireDrill').open=false;el('FireFollowSigns').checked=false;el('FireCrowd').checked=true;el('FirePeopleCount').value='6';el('FireSpeed').value='1';el('FireDelay').value='15';el('FireWall').value='180';el('FireDoor').value='120';el('FireLength').value='300';el('FirePlayback').value='30';fire.show=true;
+ el('FireDrill').open=false;el('FireFollowSigns').checked=false;el('FireCrowd').checked=true;el('FireReroute').checked=true;el('FirePeopleCount').value='6';el('FireSpeed').value='1';el('FireDelay').value='15';el('FireWall').value='180';el('FireDoor').value='120';el('FireLength').value='300';el('FirePlayback').value='30';fire.show=true;
 }
 const fireT=t=>fmt(Math.round(t))+' s';
 function fireUi(){
@@ -8345,7 +8458,7 @@ function fireUi(){
   el('FireSeek').max=r.duration;el('FireReviewRate').value=String(r.playback);
  }
  el('FireFollowSigns').disabled=running;el('FireSignHelp').hidden=!signs;
- el('FireCrowdControls').hidden=!signs;el('FireCrowd').disabled=running;el('FirePeopleCount').disabled=running;
+ el('FireCrowdControls').hidden=!signs;el('FireCrowd').disabled=running;el('FireReroute').disabled=running||!el('FireCrowd').checked;el('FirePeopleCount').disabled=running;
  const placement=el('FirePlacement');placement.hidden=!signs||!fire.route.length;
  const placed=fire.route.length+' of '+firePeopleCount()+' starts placed';
  if(placement.textContent!==placed)placement.textContent=placed;
@@ -8390,11 +8503,11 @@ function paintFirePeople(r){
  list.replaceChildren(...r.crowd.map((a,i)=>{
   const line=document.createElement('li'),f=fireCrowdFrame(a,r.duration);
   const label=f?.status==='exit'?'Escaped via the signed door':f?.status==='fatal'?'Simulated death on fire contact':f?.status==='stuck'?'Stopped: '+a.stuck:a.searchLoop?'Still searching for an evacuation sign at cutoff':'Not out at cutoff';
-  line.textContent='Person '+(i+1)+' · '+label+(a.ended===null?'':' at '+fireT(a.ended))+' · '+a.falls+(a.falls===1?' fall':' falls');
+  line.textContent='Person '+(i+1)+' · '+label+(a.ended===null?'':' at '+fireT(a.ended))+' · '+a.falls+(a.falls===1?' fall':' falls')+(a.reroutes?' · '+a.reroutes+(a.reroutes===1?' route change':' route changes'):'');
   return line;
  }));
 }
-const fireReactionLabels={waiting:'Waiting before the alarm',startled:'Startled by the alarm',looking:'Looking for the way out',ready:'Exit in sight',running:'Running toward the signs',searching:'Running around looking for an evacuation sign',staggering:'Stumbles after a bump',falling:'Losing balance',knocked:'Down after a collision',rising:'Getting back up',lost:'Stopped without an onward route',caught:'Caught by the simulated fire',escaped:'Across the signed exit'};
+const fireReactionLabels={waiting:'Waiting before the alarm',startled:'Startled by the alarm',looking:'Looking for the way out',ready:'Exit in sight',running:'Running toward the signs',rerouted:'Changing route around the simulated fire',searching:'Running around looking for an evacuation sign',staggering:'Stumbles after a bump',falling:'Losing balance',knocked:'Down after a collision',rising:'Getting back up',lost:'Stopped without an onward route',caught:'Caught by the simulated fire',escaped:'Across the signed exit'};
 function fireReviewPaint(){
  const r=fire.run;if(!r?.crowd)return;
  const seek=el('FireSeek'),t=fire.clock,follow=Number(el('FireFollowPerson').value),f=follow?fireCrowdFrame(r.crowd[follow-1],t):null;
@@ -8417,12 +8530,13 @@ function firePauseReview(){
  if(r.finished){r.finished=false;r.running=true;r.paused=true;fire.clock=0;}
  if(fire.raf)cancelAnimationFrame(fire.raf);fire.raf=0;
  r.paused=!r.paused;
- if(!r.paused){fire.last=performance.now()-fire.clock*1000/r.playback;fire.lastPaint=0;fire.raf=requestAnimationFrame(fireTick);}
+ if(!r.paused){fireUnlockSound();fire.last=performance.now()-fire.clock*1000/r.playback;fire.lastPaint=0;fire.raf=requestAnimationFrame(fireTick);}
  fireUi();
 }
 function paintFireTimeline(){
  const r=fire.run,clock=el('FireClock'),list=el('FireTimeline');
  const n=r?.impacts.filter(o=>o.at<=fire.clock).length||0;
+ const growth=el('FireGrowth');growth.hidden=!r;if(r){const phase=r.field.pocket&&fire.clock<r.field.breakout?'Building inside the small room':r.field.pocket&&fire.clock<r.field.breakout+18?'Breakout surge':fire.clock<12?'Slow start':fire.clock<48?'Growing':fire.clock<105?'Intensifying':'Late stage · barriers slow spread less';const msg='Practice fire: '+phase;if(growth.textContent!==msg)growth.textContent=msg;}
  const stat=!r?'':r.crowd?Math.floor(fire.clock)+' s simulated · '+fireCrowdSummary(r,fire.clock):r.signs&&r.actors.length>1?(Math.floor(fire.clock)+' s simulated · '+fireGroupStatus(r,fire.clock)):(Math.floor(fire.clock)+' s simulated · '+n+' of '+r.impacts.length+' responses in this run'+(r.exit!==null&&fire.clock>=r.exit?(r.signs?' · Marked exit reached':' · Route endpoint reached'):r.stuck!==null&&fire.clock>=r.stuck?' · No signed route onward':r.start!==null&&fire.clock>=r.start?(r.speed>=2?' · Running':' · Walking'):r.alarm!==null&&fire.clock>=r.alarm?' · Pre-movement delay':''));
  if(clock.textContent!==stat)clock.textContent=stat;
  const prog=el('FireProgress'),cross=el('FireCrossings');prog.hidden=!r;cross.hidden=!r;el('FireResultNote').hidden=!r;
@@ -8431,7 +8545,7 @@ function paintFireTimeline(){
   const events=doors+' · '+w+' wall '+(w===1?'crossing':'crossings')+' · '+d+' delayed fire door '+(d===1?'crossing':'crossings');
   if(cross.textContent!==events)cross.textContent=events;
  }
- paintFirePeople(r);fireReviewPaint();
+ paintFirePeople(r);fireReviewPaint();fireSirenSync();
  list.hidden=!n;
  if(!n){if(list.children.length)list.replaceChildren();return;}
  if(+list.dataset.count!==n||list.dataset.run!==r.key||!list.children.length){
@@ -8585,7 +8699,9 @@ function paintFireRun(){
  const layer=fire.layer,p=fire.sceneProject,o=fire.origin,r=fire.run;
  if(r&&o){
   const [x0,y0]=p(point(0,0,.075)),[x1,y1]=p(point(1,0,.075)),[x2,y2]=p(point(0,1,.075));
-  svg('path',{d:fireFieldPath(r.field,fire.clock),transform:'matrix('+[x1-x0,y1-y0,x2-x0,y2-y0,x0,y0].join(' ')+')',fill:'#dc692c','fill-opacity':'.25','data-fire-cue':''},null,layer);
+  svg('path',{d:fireFieldPath(r.field,fire.clock),transform:'matrix('+[x1-x0,y1-y0,x2-x0,y2-y0,x0,y0].join(' ')+')',fill:'#dc692c','fill-opacity':'.24','data-fire-cue':''},null,layer);
+  const warmth=fire.clock>=105?9:fire.clock>=48?17:r.field.pocket&&fire.clock>=r.field.breakout?22:Infinity;
+  if(Number.isFinite(warmth)&&fire.clock>warmth)svg('path',{d:fireFieldPath(r.field,fire.clock-warmth),transform:'matrix('+[x1-x0,y1-y0,x2-x0,y2-y0,x0,y0].join(' ')+')',fill:'#ab3518','fill-opacity':'.28','data-fire-core':''},null,layer);
   for(const hit of r.impacts){if(hit.at>fire.clock)break;const o=hit.device;
    const [x,y]=p(point(o.x,o.y,heightOf(o)));svg('circle',{cx:x,cy:y,r:8/view.zoom,fill:'none',stroke:'#b33925','stroke-width':2.1/view.zoom,'data-fire-response':o.id},null,layer);
   }
@@ -8630,6 +8746,7 @@ function fireDemo(){
   devices:[{id:'sign1',name:'Evacuation sign · west corridor',type:'fireEvacArrow',x:4.4,y:4,rotation:0},{id:'sign2',name:'Evacuation sign · east corridor',type:'fireEvacArrow',x:9.7,y:4,rotation:7},{id:'sign-exit',name:'Evacuation exit',type:'fireEvacExit',x:12.65,y:4.45,rotation:0},{id:'lobby',x:2.1,y:3.1,name:'Lobby smoke',type:'smoke',survey3d:{firePreset:'xp95-optical'}},{id:'store',x:5.5,y:5.9,name:'Store heat',type:'heat',survey3d:{firePreset:'acb-ew'}},{id:'office',x:10.7,y:4,name:'Office multisensor',type:'fireMulti',survey3d:{firePreset:'discovery-multi'}}]};
 }
 function fireBind(){
+ el('FireSound').onclick=fireToggleSound;
  el('FireRoomCheck').onclick=()=>{fire.showRooms=!fire.showRooms;fireRoomUi();draw();};
  el('FireFollowPerson').onchange=()=>{
   if(el('FireFollowPerson').value)fireFollowCamera();
@@ -8653,11 +8770,12 @@ function fireBind(){
  el('FireClear').onclick=()=>{fireStop();fire.origin=null;fire.route=[];fire.edit='';fire.cursor=null;fireUi();draw();};
  el('FireUndo').onclick=()=>{fireStop();fire.route.pop();fireUi();draw();};
  el('FireScatter').onclick=()=>{const starts=fireScatterStarts(model,firePeopleCount());if(!starts.length)return;fireStop();fire.route=starts;fire.edit='';fire.cursor=null;fireUi();draw();};
- el('FireCrowd').onchange=()=>{fireStop();fireUi();draw();};
+ el('FireCrowd').onchange=el('FireReroute').onchange=()=>{fireStop();fireUi();draw();};
  el('FireExample').onclick=()=>{fireStop();fire.origin=point(2,2.4);if(model.demo){if(el('FireSpeed').value==='1')el('FireSpeed').value='2.4';if(el('FireDelay').value==='15')el('FireDelay').value='2';if(['10','30'].includes(el('FirePlayback').value))el('FirePlayback').value='4';}fire.route=signMode()?(el('FireCrowd').checked?(firePeopleCount()<=6?[point(2.8,4),point(1.5,7.2),point(3.3,4.7),point(6,2.4),point(9.1,3.5),point(11.3,5.3)].slice(firePeopleCount()===5?1:0):fireScatterStarts(model,firePeopleCount())):[point(2.8,4),point(2.2,3.4),point(3.3,4.7)]):[point(3,4),point(8,4),point(13.5,4.5)];fire.edit='';fire.cursor=null;el('FireDrill').open=true;fireUi();draw();};
  el('FireRun').onclick=()=>{
   if(fire.run?.running){fireStop();fireUi();draw();return;}
   if(el('FireRun').disabled)return;
+  fireUnlockSound();
   fire.edit='';fire.cursor=null;fire.clock=0;el('FireFollowPerson').value='';const r=fire.run=fireCalc();r.key=String(++fireRunKey);
   r.doorCrossings=new Map(r.field.events.filter(x=>x.kind==='fire door').map(x=>[x.i,x]));
   fire.last=performance.now();fire.lastPaint=0;fireUi();draw();fire.raf=requestAnimationFrame(fireTick);
@@ -9662,6 +9780,7 @@ el('Wide').onclick=()=>{leaveFireDoorMark();returnFocus=el('Wide');closeToolMenu
 el('Close').onclick=()=>{stopZombieSounds();fireStop();d.close();};
 d.addEventListener('cancel',()=>fireStop());
 d.addEventListener('cancel',stopZombieSounds);
+document.addEventListener('visibilitychange',()=>{if(d.open)fireSirenSync();});
 d.addEventListener('close',()=>{resetWalk(true);resetHorde(true);fireReset();if(surveyMode&&returnFocus){const fallback=returnFocus===el('Wide')?document.getElementById('surveyMoreBtn'):el('Wide');(returnFocus.getClientRects().length?returnFocus:fallback)?.focus({preventScroll:true});}returnFocus=null;});
 el('Demo').onclick=()=>open(true);el('Back').onclick=()=>open(false);
 el('PickCameras').onclick=()=>{const panel=el('CameraPicker');panel.hidden=!panel.hidden;el('PickCameras').setAttribute('aria-expanded',String(!panel.hidden));};
