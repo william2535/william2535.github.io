@@ -9487,6 +9487,7 @@ function simulateFireCrowd(actors,field,start,speed,duration,seed,options={}){
    });
    if(released){for(const i of job.crew){people[i].followCarry=null;people[i].helpVictim=null;}carries.delete(k);}
   }
+  if(options.huddle)firePackWaiting(people,j,t,options.huddle);
   if(people.length&&people.every(a=>a.outcome==='exit'))break;
  }
  if(flow)people.flow=flow.result(flowTime);
@@ -9540,7 +9541,104 @@ function fireCrowdSpacing(people,current,moving,requested,position,plan){
  return {steps:stepped,blocked,places};
 }
 
+// Position only the figures waiting at the opening. The tracked route, clearance,
+ // throughput and time are still solved by the existing crowd and flow model.
+function firePackWaiting(people,j,t,layout){
+ const groups=new Map(),placed=people.map(a=>a.frames[j]);
+ const eligible=(f,a)=>f&&!f.stair&&!f.down&&!f.assistSlot&&a.helpVictim==null&&a.followCarry==null&&!['exit','jumping','hospitalised','fatal','unresponsive'].includes(f.status);
+ for(const [i,a] of people.entries()){
+  const f=placed[i],g=layout.gates.get(a.queueGate);
+  if(!eligible(f,a)||!g||!['waiting','running'].includes(f.status)||deltaFire(f,g.point)>4.4)continue;
+  const side=g.a?Math.sign((g.b.x-g.a.x)*(f.y-g.a.y)-(g.b.y-g.a.y)*(f.x-g.a.x)):0;
+  if(g.a&&!side)continue;
+  const key=g.id+':'+side;if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push({i,f,g});
+ }
+ const close=(i,a,b)=>{
+  const dx=b.x-a.x,dy=b.y-a.y,len=dx*dx+dy*dy;
+  return placed.some((p,k)=>{
+   if(!p||k===i||p.stair||['exit','jumping','hospitalised'].includes(p.status))return false;
+   const near=len?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/len)):0;
+   // If the route model already put a pair close, don't move them closer.
+   const old=(p.x-a.x)**2+(p.y-a.y)**2,d=(p.x-a.x-dx*near)**2+(p.y-a.y-dy*near)**2;
+   return d<Math.min(.405**2,old)-1e-6||(p.x-b.x)**2+(p.y-b.y)**2<Math.min(.405**2,old)-1e-6;
+  });
+ };
+ const handled=new Set();
+ const update=(i,f,p)=>{
+  const a=people[i];handled.add(i);
+  if(!p||deltaFire(f,p)<.01)return;
+  (a.huddleFrames??=[])[j]={x:p.x,y:p.y};placed[i]={...f,x:p.x,y:p.y};
+ };
+ for(const group of groups.values()){
+  if(group.length<3)continue;
+  group.sort((a,b)=>deltaFire(a.f,a.g.point)-deltaFire(b.f,b.g.point)||a.i-b.i);
+  const g=group[0].g;
+  for(let rank=1;rank<group.length;rank++){
+   const {i,f}=group[rank],far=deltaFire(f,g.point),a=people[i];
+   if(far<.47)continue;
+   const dx=(g.point.x-f.x)/far,dy=(g.point.y-f.y)/far,side=rank%2?1:-1;
+   const prior=a.huddleFrames?.[j-1],prev=a.frames[j-1];
+   const start=prior&&prev&&deltaFire(prev,f)<.75?point(f.x+prior.x-prev.x,f.y+prior.y-prev.y):f;
+   const advance=Math.min(Math.max(0,far-.55),[.28,.65,.90,.48][(rank-1)%4]);
+   let picked=null;
+   for(const [spread,push] of [[side*.80,advance],[side*1.22,advance],[-side*.82,advance],[side*.80,0],[-side*.80,0],[side*.48,0],[-side*.48,0]]){
+    const target=point(f.x+dx*push-dy*spread,f.y+dy*push+dx*spread);
+    if(!layout.clear(f,target,t)||close(i,f,target))continue;
+    const dist=deltaFire(start,target),k=dist>0?Math.min(1,.17/dist):1;
+    const step=point(start.x+(target.x-start.x)*k,start.y+(target.y-start.y)*k);
+    if(layout.clear(f,step,t)&&!close(i,f,step)){picked=step;break;}
+   }
+   if(picked)update(i,f,picked);
+  }
+ }
+ // Ease back to the traced route as the group clears.
+ for(const [i,a] of people.entries()){
+  if(handled.has(i))continue;
+  const f=a.frames[j],prev=a.frames[j-1],last=a.huddleFrames?.[j-1];
+  if(!last||!prev||!eligible(f,a)||!['waiting','running'].includes(f.status)||deltaFire(prev,f)>.75)continue;
+  const x=last.x-prev.x,y=last.y-prev.y,k=Math.max(0,1-.23/Math.max(.23,Math.hypot(x,y)));
+  const p=point(f.x+x*k,f.y+y*k);
+  if(layout.clear(f,p,t)&&!close(i,f,p))update(i,f,p);
+ }
+}
+function fireHuddleLayout(sceneModel,gates,field){
+ const isValid=(m,p)=>p.x>.05&&p.y>.05&&p.x<m.w-.05&&p.y<m.h-.05;
+ const index=new WeakMap(),bin=3;
+ const nearby=(m,a,b)=>{
+  if(!index.has(m)){
+   const bins=new Map(),wide=[];index.set(m,{bins,wide});
+   for(const pair of fireOccupantBarriers(m)){
+    const [p,q]=pair,x0=Math.floor(Math.min(p.x,q.x)/bin),x1=Math.floor(Math.max(p.x,q.x)/bin),y0=Math.floor(Math.min(p.y,q.y)/bin),y1=Math.floor(Math.max(p.y,q.y)/bin);
+    if((x1-x0+1)*(y1-y0+1)>64){wide.push(pair);continue;}
+    for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){
+     const key=x+':'+y;if(!bins.has(key))bins.set(key,[]);bins.get(key).push(pair);
+    }
+   }
+  }
+  const {bins,wide}=index.get(m),out=new Set(wide);
+  for(let x=Math.floor((Math.min(a.x,b.x)-.33)/bin);x<=Math.floor((Math.max(a.x,b.x)+.33)/bin);x++)
+   for(let y=Math.floor((Math.min(a.y,b.y)-.33)/bin);y<=Math.floor((Math.max(a.y,b.y)+.33)/bin);y++)
+    for(const pair of bins.get(x+':'+y)||[])out.add(pair);
+  return [...out];
+ };
+ return {gates:new Map(gates.map(g=>[g.id,g])),clear(a,b,t){
+  const q=sceneModel.parts?.find(q=>a.x>=q.x&&a.x<=q.x+q.w&&a.y>=0&&a.y<=q.h);
+  if((sceneModel.parts&&!q)||field.sample(b)<=t)return false;
+  const local=q?.local||sceneModel,p=q?unplotFloor(a,q):a,end=q?unplotFloor(b,q):b;
+  if(!isValid(local,end))return false;
+  const walls=nearby(local,p,end);
+  return fireOccupantSpotClear(local,end,walls)&&!walls.some(([u,v])=>!!segmentIntersection(p,end,u,v));
+ }};
+}
 function fireCrowdFrame(a,t){
+ const base=fireRouteFrame(a,t),i=Math.min(a.frames.length-1,Math.floor(t/fireCrowdStep));
+ const first=a.huddleFrames?.[i];
+ if(!first||!base)return base;
+ const following=a.huddleFrames[i+1],k=following?Math.min(1,t/fireCrowdStep-i):0;
+ return {...base,x:first.x+(following?following.x-first.x:0)*k,y:first.y+(following?following.y-first.y:0)*k,huddled:true};
+}
+function fireRouteFrame(a,t){
  const i=Math.min(a.frames.length-1,Math.floor(t/fireCrowdStep)),f=a.frames[i],n=a.frames[i+1];
  if(!f||!n||((f.status!=='running'||n.status!=='running')&&!(f.status==='jumping'&&['jumping','hospitalised'].includes(n.status))&&!(f.reaction==='beingAssisted'&&n.reaction==='beingAssisted')&&!(f.reaction==='assisting'&&n.reaction==='assisting'))||f.stair!==n.stair||f.stairSide!==n.stairSide)return f;
  const k=t/fireCrowdStep-i;
@@ -9906,7 +10004,8 @@ function fireCalc(){
   if(model.parts)return buildingEvacRoute(at,0,hazard,true);
   const {marks,links}=fireWayfinding();return fireMarkedRoute(at,marks,links,hazard);
  };
- const crowd=signed&&el('FireCrowd').checked?simulateFireCrowd(actors,field,start,speed,duration,crowdSeed,{alarm,reroute,smoke,manual,noticed,looks,profiles:true,runnerSight,directSmoke,smokeWayfinding:!!reroute,assistRoute,assistBlocked,assistPlan,flowGates:fireFlowGates(model),spaceBodies:true,cornered:true,searchArea,windowExit,window:(at,t)=>model.parts?buildingWindow(at,t,field):fireWindowSignal(at,t,field)}):null;
+ const gates=fireFlowGates(model);
+ const crowd=signed&&el('FireCrowd').checked?simulateFireCrowd(actors,field,start,speed,duration,crowdSeed,{alarm,reroute,smoke,manual,noticed,looks,profiles:true,runnerSight,directSmoke,smokeWayfinding:!!reroute,assistRoute,assistBlocked,assistPlan,flowGates:gates,huddle:fireHuddleLayout(model,gates,field),spaceBodies:true,cornered:true,searchArea,windowExit,window:(at,t)=>model.parts?buildingWindow(at,t,field):fireWindowSignal(at,t,field)}):null;
  const allEscapedAt=fireLastEscape(crowd,actors,signed,duration);
  return {trialSeed:fire.trialSeed,impacts,alarm,speed,delay,walk,start,exit,stuck,stuckReason:signed?.stuck,points,signs:!!signed,actors,crowd,routeLength:route.length,duration:allEscapedAt??duration,allEscapedAt,playback,field,smoke,manual,assistPlan,running:true};
 }
