@@ -2088,6 +2088,7 @@ body.cctvWorkspace .busy{z-index:120}
    <div class="zs3dBar"><button type="button" id="zs3dHordeRun">Start the Apocalypse</button><button type="button" id="zs3dHordeRoute" hidden>Keep route &amp; draw another</button><button type="button" id="zs3dHordeClear" hidden>Clear saved routes</button></div>
    <label id="zs3dHordeEntryRow" hidden><input type="checkbox" id="zs3dHordeEntry"><span>Simulate doors, windows and shutters giving way</span></label>
    <label id="zs3dStairStartRow" hidden>Stair start<select id="zs3dStairStart" aria-label="Stair starting point"></select></label>
+   <p id="zs3dHordeSensors" class="zs3dMeta" hidden></p>
    <p id="zs3dHordeStatus" class="zs3dMeta" role="status"></p>
    <section id="zs3dHordeReport" aria-label="Simulation results" hidden>
     <p id="zs3dHordeGap" role="status"></p>
@@ -2096,7 +2097,7 @@ body.cctvWorkspace .busy{z-index:120}
     <p id="zs3dHordeBasis" class="zs3dMeta"></p>
     <button type="button" id="zs3dHordeLocate" hidden>Show on plan</button>
    </section>
-   <details id="zs3dHordeDetails" hidden><summary>Route results</summary><ul id="zs3dHordeResults"></ul></details>
+   <details id="zs3dHordeDetails" hidden><summary>Route results</summary><ul id="zs3dHordeResults"></ul><p id="zs3dHordeEvents" class="zs3dMeta" hidden></p></details>
   </section>
   <p id="zs3dPersonPrompt" class="zs3dMeta" role="status" hidden></p>
   <p id="zs3dResult" role="status" hidden></p>
@@ -2923,13 +2924,22 @@ function segDistScreen(p,a,b){const A=screenPoint(a),B=screenPoint(b),P=screenPo
 // Wall placement stores ordinary plan coordinates/rotation, with a grid exemption.
 // It does not bind a device to a wall ID or change any circuit topology.
 function isWallDevice(type){return type==='mcp'||type==='panel'||SYSTEM_SYMBOLS[type]?.system==='security'&&type!=='sec360'}
-function doorDevicePlacement(p,type,scale=1){
- if(!img||type!=='secDoorContact'||state.layers.building===false)return null;
- const W=img.width,H=img.height,v=transform(),r=Math.min(W,H)*.018*(scale||1),offset=r*.82,maxPx=Math.max(24,offset*v.s+12),P={x:p.x*W,y:p.y*H};let best=null;
- for(const door of state.doors){const a={x:door.a.x*W,y:door.a.y*H},b={x:door.b.x*W,y:door.b.y*H},dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);if(L<1)continue;const t=clamp(((P.x-a.x)*dx+(P.y-a.y)*dy)/(L*L)),q={x:a.x+t*dx,y:a.y+t*dy},distance=Math.hypot(P.x-q.x,P.y-q.y)*v.s;if(distance>maxPx||best&&distance>=best.distance)continue;const side=dx*(P.y-a.y)-dy*(P.x-a.x)>=0?1:-1,x=(q.x-dy/L*offset*side)/W,y=(q.y+dx/L*offset*side)/H;if(x<0||x>1||y<0||y>1)continue;best={x,y,rotation:Math.atan2(dy,dx)*180/Math.PI,wallAligned:true,doorAligned:true,anchor:{x:q.x/W,y:q.y/H},distance}}
- if(!best)return null;const {anchor,distance,...position}=best;snapGuide={p:anchor,kind:'DOOR'};return position;
+function openingDeviceSpec(type){
+ if(['secDoorContact','secRecessed','secWirelessContact'].includes(type))return {phase:'opens',kinds:['door','window']};
+ if(type==='secRoller')return {phase:'opens',kinds:['shutter']};
+ if(type==='secShock')return {phase:'impact',kinds:['window']};
+ if(type==='secGlass')return {phase:'glass',kinds:['window']};
+ return null;
 }
-function applyDeviceMount(o,position){const rotation=o.rotation;delete o.doorAligned;delete o.wallAligned;if(position){Object.assign(o,position);if(isDirectionalIntruder(o.type)&&Number.isFinite(rotation))o.rotation=rotation}}
+function doorDevicePlacement(p,type,scale=1){
+ const spec=openingDeviceSpec(type);
+ if(!img||!spec||state.systemType!=='security'||state.layers.building===false)return null;
+ const W=img.width,H=img.height,v=transform(),r=Math.min(W,H)*.018*(scale||1),offset=r*.82,maxPx=Math.max(24,offset*v.s+12),P={x:p.x*W,y:p.y*H};let best=null;
+ const groups={door:state.doors,window:state.windows,shutter:state.shutters};
+ for(const kind of spec.kinds)for(const door of groups[kind]||[]){if(!door.id||recordState(door)==='removed')continue;const a={x:door.a.x*W,y:door.a.y*H},b={x:door.b.x*W,y:door.b.y*H},dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);if(L<1)continue;const t=clamp(((P.x-a.x)*dx+(P.y-a.y)*dy)/(L*L)),q={x:a.x+t*dx,y:a.y+t*dy},distance=Math.hypot(P.x-q.x,P.y-q.y)*v.s;if(distance>maxPx||best&&distance>=best.distance)continue;const side=dx*(P.y-a.y)-dy*(P.x-a.x)>=0?1:-1,x=(q.x-dy/L*offset*side)/W,y=(q.y+dx/L*offset*side)/H;if(x<0||x>1||y<0||y>1)continue;best={x,y,rotation:Math.atan2(dy,dx)*180/Math.PI,wallAligned:true,doorAligned:true,openingLink:{kind,id:door.id},anchor:{x:q.x/W,y:q.y/H},distance}}
+ if(!best)return null;const {anchor,distance,...position}=best;snapGuide={p:anchor,kind:position.openingLink.kind.toUpperCase()};return position;
+}
+function applyDeviceMount(o,position){const rotation=o.rotation;delete o.doorAligned;delete o.wallAligned;delete o.openingLink;if(position){Object.assign(o,position);if(isDirectionalIntruder(o.type)&&Number.isFinite(rotation))o.rotation=rotation}}
 function wallDevicePlacement(p,type,scale=1){
  if(!img||!isWallDevice(type)||state.layers.building===false)return null;
  const door=doorDevicePlacement(p,type,scale);if(door)return door;
@@ -7450,6 +7460,34 @@ function symbolGlyph(o){
  try{drawSymbol(g.getContext('2d'),{x:43,y:51},type,13,o.color||'#18283d',0);}catch{return null;}
  const url=g.toDataURL();glyphCache.set(key,url);return url;
 }
+function placedOpeningSensors(openings,devices,w,h){
+ const byGate=new Map();let unlinked=0;
+ for(const d of devices){
+  const spec=openingDeviceSpec(d.glyph);if(!spec)continue;
+  const eligible=openings.filter(o=>spec.kinds.includes(o.kind));
+  const source=d.original||{};
+  const ref=source.openingLink;
+  const symbolOffset=Math.min(w,h)*.018*(Number(d.scale)||1)*.82;
+  let match;
+  if(ref?.id){
+   // Broken saved references never silently attach to a neighbouring opening.
+   const exact=eligible.filter(o=>o.sourceId===ref.id&&o.kind===ref.kind);
+   if(exact.length===1){
+    const v=proj(d,exact[0].a,exact[0].b).p;
+    if(Math.hypot(d.x-v.x,d.y-v.y)<=Math.min(4,Math.max(.55,symbolOffset+.45)))match=exact[0];
+   }
+  }else{
+   const tolerance=source.doorAligned||source.wallAligned?Math.min(2.25,Math.max(.28,symbolOffset+.22)):.30;
+   const near=eligible.map(o=>{const v=proj(d,o.a,o.b).p;return {o,d:Math.hypot(v.x-d.x,v.y-d.y)};})
+    .filter(({d})=>d<=tolerance).sort((a,b)=>a.d-b.d);
+   if(near.length===1||near.length>1&&near[1].d-near[0].d>.13)match=near[0].o;
+  }
+  if(!match){unlinked++;continue;}
+  if(!byGate.has(match.key))byGate.set(match.key,[]);
+  byGate.get(match.key).push({id:d.id,name:d.name,phase:spec.phase,glyph:d.glyph});
+ }
+ return {byGate,unlinked,linked:[...byGate.values()].reduce((n,list)=>n+list.length,0)};
+}
 function buildModel(demo){
  if(demo){
   const intruder=state.systemType==='security'||new URLSearchParams(location.search).get('mode')==='intruder';
@@ -7480,7 +7518,7 @@ function buildModel(demo){
     const a=map(o.a),b=map(o.b);
     const gap=Math.hypot(b.x-a.x,b.y-a.y);
     if(gap<.055){if(gap>1e-6)siteShutters.push({a,b});continue;}
-    dest.push({a,b,key:kind+':'+i,kind,side:o.side===-1?-1:1,label:(kind==='door'?'Door ':kind==='window'?'Window ':'Roller shutter ')+(i+1)});
+    dest.push({a,b,key:kind+':'+i,sourceId:o.id,kind,side:o.side===-1?-1:1,label:(kind==='door'?'Door ':kind==='window'?'Window ':'Roller shutter ')+(i+1)});
    }
   };
   records('doors','door',siteOpenings);records('windows','window',siteWindows);records('shutters','shutter',siteShutters);
@@ -7497,7 +7535,7 @@ function buildModel(demo){
   const preset=camera?checkedCameraPreset(o.coverage?.cameraPreset):null;
   return {id:o.id,name:o.systemData?.name||o.reference||(detector?optics?.preset?.model:null)||symbolNames[o.type]||(camera?'Camera':'Device'),...map(o),type:camera?'camera':detector?'detector':o.type,glyph:o.type,color:o.color,scale:o.scale,rotation:Number(o.rotation)||0,angle:optics?.angle,presetVertical:preset?.verticalAngle,recordingWidth:preset?.width,reach:cal?optics?.reachM:optics?.reach*Math.min(w,h)/100,coverageColor:optics?.color,coverageOn:optics?.enabled,detectorPreset:detector?optics?.preset:null,customCorners:optics?.corners,corners:camera?cctvDrawCorners(optics):null,radial:!!optics?.radial,rounded:optics?.rounded,survey3d:{...o.survey3d},original:o};
  });
- const model={name:activeFloor()?.name||'Current floor',demo,w,h,walls,allWalls,doors,siteOpenings,siteWindows,siteShutters,siteStairs,wallLimit,buildingHidden:state.layers?.building===false,devices,discipline:state.systemType,approx:!cal,project:currentProject,floor:state.activeFloor,coverageTexture:null};model.background=planTexture(model);return model;
+ const model={name:activeFloor()?.name||'Current floor',demo,w,h,walls,allWalls,doors,siteOpenings,siteWindows,siteShutters,siteStairs,openingSensors:placedOpeningSensors(siteOpenings,devices,w,h),wallLimit,buildingHidden:state.layers?.building===false,devices,discipline:state.systemType,approx:!cal,project:currentProject,floor:state.activeFloor,coverageTexture:null};model.background=planTexture(model);return model;
 }
 function bearing(a,b){return (Math.atan2(b.y-a.y,b.x-a.x)/rad+360)%360}
 function angularDelta(a,b){return ((a-b+540)%360)-180}
@@ -7660,7 +7698,23 @@ function demoOpenings(){
  if(model?.entryDemo)return [{...model.doors[0],label:'FRONT DOOR',kind:'door'},...model.demoWindows.map(w=>({...w,kind:'window'}))];
  return horde.simulateEntries&&!model?.buildingHidden?model?.siteOpenings||[]:[];
 }
-function siteGateCrossing(from,to,now){
+function noteHordeHit(actor,detector,now,event='movement'){
+ if(!actor||actor.hits.has(detector.id))return;
+ if(actor.firstHitDistance===null){actor.firstHitDistance=actor.distance;actor.firstHitPoint=actor.at;}
+ actor.hits.add(detector.id);
+ if(!horde.hits.has(detector.id))horde.soundHit=true;
+ horde.hits.set(detector.id,{name:detector.name,at:now,event});
+}
+function signalOpening(opening,entry,phase,actor,now){
+ if(!actor)return;
+ const sensors=model.openingSensors?.byGate.get(opening.key)||[];
+ for(const sensor of sensors){
+  if(sensor.phase!==phase)continue;
+  noteHordeHit(actor,sensor,now,phase);
+  entry.signalled=true;
+ }
+}
+function siteGateCrossing(from,to,now,actor){
  // Test the drawn segment in either direction; the full traced wall is checked separately.
  let wait=false;
  for(const o of demoOpenings()){
@@ -7668,9 +7722,15 @@ function siteGateCrossing(from,to,now){
      o.a.y>Math.max(from.y,to.y)&&o.b.y>Math.max(from.y,to.y)||o.a.y<Math.min(from.y,to.y)&&o.b.y<Math.min(from.y,to.y))continue;
   if(!segmentIntersection(from,to,o.a,o.b))continue;
   let e=demoEntryStates.get(o.key);
-  if(!e){e={arrival:now,opened:null};demoEntryStates.set(o.key,e);}
+  if(!e){e={arrival:now,opened:null,signalled:false};demoEntryStates.set(o.key,e);signalOpening(o,e,'impact',actor,now);}
   if(now-e.arrival<entryDelay(o))wait=true;
-  else{if(e.opened===null)e.opened=now;if(o.kind==='shutter'&&now-e.opened<430)wait=true;}
+  else{
+   if(e.opened===null){
+    e.opened=now;signalOpening(o,e,'opens',actor,now);
+    if(o.kind==='window')signalOpening(o,e,'glass',actor,now);
+   }
+   if(o.kind==='shutter'&&now-e.opened<430)wait=true;
+  }
  }
  return wait;
 }
@@ -7702,9 +7762,9 @@ function recordHordeOpening(actor,from,to,step){
   if(!after){if(before)actor.entryApproaches.set(key,before);continue;}
   const approached=before||actor.entryApproaches.get(key);
   actor.entryApproaches.delete(key);
-  if(approached&&after!==approached&&(!best||hit.t<best.t))best=hit;
+  if(approached&&after!==approached&&(!best||hit.t<best.t))best={...hit,key};
  }
- if(best)actor.entryDistance=actor.distance+step*best.t;
+ if(best){actor.entryDistance=actor.distance+step*best.t;actor.entryAlreadySignalled=!!demoEntryStates.get(best.key)?.signalled;}
 }
 function hordeOutcome(actors){
  const metric=a=>a.entryDistance!==null&&a.distance-a.entryDistance>=.05;
@@ -7722,10 +7782,11 @@ function hordeOutcome(actors){
   const a=pool.find(b=>b.number===index);
   return {actor:a,metres,ties,point:silent?(a.firstHitPoint||a.at):a.at};
  }
- const misses=entries.filter(a=>!a.hits.size);
+ const misses=entries.filter(a=>!a.hits.size&&!a.entryAlreadySignalled);
+ const followThrough=entries.filter(a=>!a.hits.size&&a.entryAlreadySignalled).length;
  const example=misses.reduce((best,a)=>!best||a.distance-a.entryDistance>best.distance-best.entryDistance+.005?a:best,null);
  const gapMarker=example?{actor:example,point:example.at}:null;
- return {entered:entries.length,misses,gapMarker,unknownMisses:actors.filter(a=>a.entryDistance===null&&!a.hits.size&&a.state==='finished'&&a.distance>=.05).length,deepest:highest(false),silent:highest(true)};
+ return {entered:entries.length,misses,gapMarker,followThrough,unknownMisses:actors.filter(a=>a.entryDistance===null&&!a.hits.size&&a.state==='finished'&&a.distance>=.05).length,deepest:highest(false),silent:highest(true)};
 }
 function paintHordeReport(){
  const box=el('HordeReport'),r=horde.report;
@@ -7736,13 +7797,13 @@ function paintHordeReport(){
  el('HordeLocate').hidden=!(r.gapMarker||r.deepest);
  el('HordeLocate').textContent=r.gapMarker?'Show a missed route on plan':'Show furthest on plan';
  el('HordeGap').textContent=count?'Coverage gap to review · '+count+' '+noun+' passed a marked opening or stair start with no detector hit.':
-  r.entered?'No zero-hit crossings on the tested routes.':'No crossing or stair start recorded on the tested routes.';
+  r.entered?'No unalarmed entry on the tested routes.':'No crossing or stair start recorded on the tested routes.';
  const desc=(item,title)=>item?title+': Zombie '+item.actor.number+' · Route '+(item.actor.route+1)+' · '+fmt(item.metres)+' m'+(item.ties>1?' (tied)':'')+'.':'';
  el('HordeDeepest').textContent=desc(r.deepest,r.entered?'Furthest past entry':'Furthest along a route');
  el('HordeSilent').hidden=!r.silent;
  el('HordeSilent').textContent=desc(r.silent,'Furthest before first detector hit');
  el('HordeBasis').textContent=(r.entered?'Metres along the drawn route, from the first marked opening crossed or the stair start.':'Metres from the drawn start; a zero-hit route alone does not show an undetected entry.')+
-  (r.unknownMisses?' '+r.unknownMisses+' finished with no hit and no recorded crossing.':'')+' Simulation only.';
+  (r.unknownMisses?' '+r.unknownMisses+' finished with no hit and no recorded crossing.':'')+(r.followThrough?' '+r.followThrough+' followed an already-triggered opening without a new hit.':'')+' Simulation only.';
 }
 el('HordeLocate').onclick=()=>{
  const r=horde.mode==='ended'?horde.report:null,item=r?.gapMarker||r?.deepest;
@@ -7784,6 +7845,13 @@ function paintHorde(){
  const blockedPlan=!model.demo&&(model.buildingHidden||model.wallLimit);
  el('HordeEntryRow').hidden=!!model.demo||blockedPlan||!model.siteOpenings?.length;
  el('HordeEntry').disabled=busy||walk.mode==='running';
+ const sensors=model.openingSensors, hint=el('HordeSensors');
+ hint.hidden=!!model.demo||!sensors||!(sensors.unlinked||sensors.linked);
+ if(!hint.hidden){
+  const text=(sensors.linked?sensors.linked+' linked opening '+(sensors.linked===1?'sensor':'sensors')+(horde.simulateEntries?' active in this simulation.':' · turn on opening simulation to include them.'):'')+
+   (sensors.unlinked?(sensors.linked?' ':'')+sensors.unlinked+' not linked to a marked opening.':'');
+  if(hint.textContent!==text)hint.textContent=text;
+ }
  el('StairStartRow').hidden=!!model.demo||blockedPlan||!model.siteStairs?.length;
  el('StairStart').disabled=busy||walk.mode==='running'||!!model.approx;
  el('StairStart').value=horde.stair?.key||'';
@@ -7802,6 +7870,12 @@ function paintHorde(){
  paintHordeReport();
  const details=el('HordeDetails');
  details.hidden=busy||horde.mode==='idle';
+ const events=el('HordeEvents');events.hidden=details.hidden||!horde.hits.size;
+ if(!events.hidden){
+  const labels={impact:'impact',glass:'glass break',opens:'opening',movement:'motion'};
+  const text='Triggered: '+[...horde.hits.values()].slice(0,30).map(o=>o.name+' ('+(labels[o.event]||'detection')+')').join('; ')+(horde.hits.size>30?' · '+(horde.hits.size-30)+' more':'');
+  if(events.textContent!==text)events.textContent=text;
+ }
  if(!details.hidden&&!details.querySelector('li')){
   const rows=Array.from({length:Math.max(...horde.actors.map(a=>a.route))+1},(_,route)=>{
    const wave=horde.actors.filter(a=>a.route===route), li=document.createElement('li');
@@ -7827,7 +7901,7 @@ function hordeTick(now){
   return sightWalls;
  }
  const devices=model.devices.filter(o=>o.type==='detector'&&o.coverageOn&&o.reach>0);
- let sound=false;
+ horde.soundHit=false;
  for(const a of horde.actors){
   if(elapsed<a.delay||a.state==='wall'||a.state==='finished')continue;
   if(horde.stair&&elapsed<a.delay+420){
@@ -7842,7 +7916,7 @@ function hordeTick(now){
    const step=Math.min(.075,advance,dst),from=a.at,p=point(from.x+(b.x-from.x)*step/dst,from.y+(b.y-from.y)*step/dst);
    if(rayWallDistance(from,bearing(from,p)*rad,step+.0005,walls)<step+.00048){a.state='wall';break;}
    a.heading=bearing(from,p)*rad;
-   if(model.entryDemo?demoEntryWait(from,p,now):(horde.simulateEntries&&siteGateCrossing(from,p,now))){a.wasWaiting=true;a.state='waiting';break;}
+   if(model.entryDemo?demoEntryWait(from,p,now):(horde.simulateEntries&&siteGateCrossing(from,p,now,a))){a.wasWaiting=true;a.state='waiting';break;}
    if(a.wasWaiting){sightWalls=null;}
    a.wasWaiting=false;
    recordHordeOpening(a,from,p,step);
@@ -7851,14 +7925,11 @@ function hordeTick(now){
    if(model.entryDemo&&(p.x>=9||p.y>=6))continue;
    for(const o of devices){
     if(a.hits.has(o.id)||!detectorFires(o,p,blockers()))continue;
-    if(a.firstHitDistance===null){a.firstHitDistance=a.distance;a.firstHitPoint=p;}
-    a.hits.add(o.id);
-    if(!horde.hits.has(o.id))sound=true;
-    horde.hits.set(o.id,{name:o.name,at:now});
+    noteHordeHit(a,o,now);
    }
   }
  }
- if(sound)walkTone();
+ if(horde.soundHit)walkTone();
  if(horde.actors.every(a=>a.state==='wall'||a.state==='finished')){horde.mode='ended';horde.report=hordeOutcome(horde.actors);}
  paintHorde();if(renderHordeFrame)renderHordeFrame();else draw();
  if(horde.mode==='running')horde.frame=requestAnimationFrame(hordeTick);
@@ -8183,7 +8254,7 @@ function draw(){
   const r=restrict(4.9*(obj.scale||1),3.4,7.1)/Math.pow(view.zoom,.84), line=1/view.zoom;
   if(active)shape('polyline',[point(obj.x,obj.y),p],{stroke:'#325779','stroke-dasharray':known?'none':'3 3','stroke-opacity':'.63','stroke-width':line});
   if(active)svg('circle',{cx:x,cy:y,r:r*1.25,fill:'#ffffff',stroke:'#245987','stroke-width':line});
-  if(obj.type==='detector')hitCenters.set(obj.id,{x,y,r});
+  if(obj.type==='detector'||openingDeviceSpec(obj.glyph))hitCenters.set(obj.id,{x,y,r});
   const hit=walk.hits.get(obj.id);
   if(hit){
    const age=performance.now()-hit.at;
@@ -8228,7 +8299,7 @@ function draw(){
     const {x,y,r}=pos, pulse=horde.mode==='running'&&!reduced?Math.max(0,1-(now-hit.at)/630):0;
     const g=svg('g',{'data-walk-trigger':pulse>0?'fresh':'latched','data-triggered-detector':id},null,layer);
     svg('circle',{cx:x,cy:y,r:r*(1.8+.62*pulse),fill:'none',stroke:'#087764','stroke-width':(1.8+pulse)/view.zoom},null,g);
-    svg('title',{},hit.name+' · Triggered',g);
+    svg('title',{},hit.name+' · '+(hit.event==='impact'?'Simulated impact':hit.event==='glass'?'Simulated glass break':hit.event==='opens'?'Simulated opening':'Triggered'),g);
    }
    if(model.entryDemo||horde.simulateEntries)drawDemoEntries(project,demoOpenings(),layer);
    else if(!model.buildingHidden)drawDemoEntries(project,(model.siteShutters||[]).filter(o=>o.kind==='shutter'),layer);
