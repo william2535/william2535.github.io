@@ -2265,7 +2265,7 @@ body.cctvWorkspace .busy{z-index:120}
      <ul id="zs3dBuildingStairList"></ul>
      <p id="zs3dStairSmokeInfo"></p><ul id="zs3dStairSmokeList" hidden></ul>
     </details>
-    <p class="zs3dMeta"><span class="fireKey smoke"></span>Smoke detector · <span class="fireKey heat"></span>Heat detector. Guides are drawn up to traced walls and windows. They do not show sensing range.</p>
+    <p class="zs3dMeta"><span class="fireKey" style="background:#1f8866"></span>Combined coverage · <span class="fireKey smoke"></span>Selected smoke · <span class="fireKey heat"></span>Selected heat. Shading stops at traced walls and openings. Spacing guide only, not sensing range.</p>
    </details>
    <details id="zs3dFireExamples" class="zs3dFireAssume">
     <summary>Drill examples</summary>
@@ -8023,7 +8023,10 @@ function buildModel(demo,data=state,image=img,floorInfo=activeFloor()){
   const preset=camera?checkedCameraPreset(o.coverage?.cameraPreset):null;
   return {id:o.id,name:o.systemData?.name||o.reference||(detector?optics?.preset?.model:null)||symbolNames[o.type]||(camera?'Camera':'Device'),...map(o),type:camera?'camera':detector?'detector':o.type,glyph:o.type,color:o.color,scale:o.scale,rotation:Number(o.rotation)||0,angle:optics?.angle,presetVertical:preset?.verticalAngle,recordingWidth:preset?.width,reach:cal?optics?.reachM:optics?.reach*Math.min(w,h)/100,coverageColor:optics?.color,coverageOn:optics?.enabled,detectorPreset:detector?optics?.preset:null,customCorners:optics?.corners,corners:camera?cctvDrawCorners(optics):null,radial:!!optics?.radial,rounded:optics?.rounded,survey3d:{...o.survey3d},original:o};
  });
- const model={name:floorInfo?.name||'Current floor',demo,w,h,walls,allWalls,doors,fireWindows,siteOpenings,siteWindows,siteShutters,siteStairs,stairIssues,openingSensors:placedOpeningSensors(siteOpenings,devices,w,h),wallLimit,buildingHidden:data.layers?.building===false,roomLabels:(data.labels||[]).filter(o=>ok(o)&&recordState(o)!=='removed').slice(0,200).map(o=>({...map(o),name:o.text||o.name||''})),devices,discipline:data.systemType,approx:!cal,project:currentProject,floor:floorInfo?.id,coverageTexture:null};model.background=planTexture(model,null,data,image);return model;
+ const fireGuideWalls=data.systemType==='fire'?allWalls.concat(
+  ['doors','windows','shutters'].flatMap(k=>(data[k]||[]).filter(o=>ok(o.a)&&ok(o.b)&&recordState(o)!=='removed').slice(0,1200).map(o=>[map(o.a),map(o.b)]))
+ ):null;
+ const model={name:floorInfo?.name||'Current floor',demo,w,h,walls,allWalls,doors,fireWindows,fireGuideWalls,siteOpenings,siteWindows,siteShutters,siteStairs,stairIssues,openingSensors:placedOpeningSensors(siteOpenings,devices,w,h),wallLimit,buildingHidden:data.layers?.building===false,roomLabels:(data.labels||[]).filter(o=>ok(o)&&recordState(o)!=='removed').slice(0,200).map(o=>({...map(o),name:o.text||o.name||''})),devices,discipline:data.systemType,approx:!cal,project:currentProject,floor:floorInfo?.id,coverageTexture:null};model.background=planTexture(model,null,data,image);return model;
 }
 const FIRE_DATA=[["xp95-optical","Apollo","XP95 optical \u00b7 55000-600","smoke","/products/xp95/detector/55000-600apo-xp95-optical-smoke-detector/","Optical smoke"],["xp95-heat","Apollo","XP95 heat \u00b7 55000-420","heat","/products/xp95/detector/55000-420apo-xp95-heat-detector-a2s/","Class A2S heat"],["xp95-multi","Apollo","XP95 multisensor \u00b7 55000-885","multi","/products/xp95/detector/55000-885apo-xp95-multi-sensor-detector-optical-heat/","Optical + heat"],["discovery-optical","Apollo","Discovery optical \u00b7 58000-600","smoke","/products/discovery/detector/58000-600apo-discovery-optical-smoke-detector/","Optical smoke"],["discovery-heat","Apollo","Discovery heat \u00b7 58000-400","heat","/products/discovery/detector/58000-400apo-discovery-heat-detector/","Heat modes"],["discovery-multi","Apollo","Discovery multisensor \u00b7 58000-700","multi","/products/discovery/detector/58000-700apo-discovery-multi-sensor-detector-optical-heat/","Optical + heat modes"],["orbis-optical","Apollo","Orbis optical \u00b7 ORB-OP-12001","smoke","/products/orbis/detector/orb-op-12001-apo-orbis-optical-smoke-detector/","Optical smoke"],["orbis-a1r","Apollo","Orbis heat \u00b7 ORB-HT-11001","heat","/products/orbis/detector/orb-ht-11001-apo-orbis-heat-detector-a1r/","Class A1R heat"],["orbis-multi","Apollo","Orbis multisensor \u00b7 ORB-OH-13001","multi","/products/orbis/detector/orb-oh-13001-apo-orbis-multi-sensor-detector-optical-heat/","Optical + heat"],["soteria-heat","Apollo","Soteria heat \u00b7 SA5100-400","heat","/products/soteria/detector/sa5100-400apo-soteria-heat-detector/","Heat modes"],["soteria-multi","Apollo","Soteria multisensor \u00b7 SA5100-700","multi","/products/soteria/detector/sa5100-700apo-soteria-multi-sensor-detector-optical-heat/","Optical + heat modes"],["soteria-dual","Apollo","Soteria dual optical \u00b7 SA5100-710","multi","/products/soteria/detector/sa5100-710apo-soteria-multi-sensor-detector-dual-optical-heat/","Dual optical + heat"],["soteria-co","Apollo","Soteria tri-sensor \u00b7 SA5100-810","multi","/products/soteria/detector/sa5100-810apo-soteria-tri-sensor-detector-dual-optical-heat-co/","Dual optical + heat + CO; CO is not modelled"],["aln-en","Hochiki","ALN-EN optical","smoke","/en-gb/product/aln-en","Optical smoke"],["aln-en-sci","Hochiki","ALN-EN(SCI) optical","smoke","/en-gb/product/aln-en-sci","Optical smoke with isolator"],["acb-ew","Hochiki","ACB-EW waterproof heat","heat","/en-gb/product/acb-ew","Waterproof multi-heat sensor"],["acc-en","Hochiki","ACC-EN multisensor","multi","/en-gb/product/acc-en","Optical + heat"],["acc-en-sci","Hochiki","ACC-EN(SCI) multisensor","multi","/en-gb/product/acc-en-sci","Optical + heat with isolator"],["acd-en","Hochiki","ACD-EN multisensor","multi","/en-gb/product/acd-en","Multi-criteria sensor; CO is not modelled"]];
 let buildingLoad=0;
@@ -8470,7 +8473,7 @@ function firePresetPicker(o){
  el('FireModelBox').hidden=!kind;if(!kind)return;
  const specs=el('FireSpecs'),select=el('FireModel'),link=el('FireSource'),row=el('FireRangeRow');
  row.hidden=kind==='special';if(row.hidden)el('FireArchive').href='https://github.com/william2535/MANUALARCHIVES/blob/main/01-fire/README.md';select.hidden=row.hidden;select.parentElement.hidden=row.hidden;
- if(row.hidden){link.hidden=true;specs.textContent='No spherical model. Beam, flame, duct, CO and aspirating systems need their own manufacturer layout rules and are not included in this drill.';return;}
+ if(row.hidden){link.hidden=true;specs.textContent='No point-detector spacing guide. Beam, flame, duct, CO and aspirating systems need their own manufacturer layout rules and are not included in this drill.';return;}
  select.replaceChildren(new Option('Generic · '+(kind==='multi'?'multisensor':kind),'')); 
  for(const make of ['Apollo','Hochiki']){
   const group=document.createElement('optgroup');group.label=make;
@@ -8488,7 +8491,7 @@ function firePresetNote(o){
  el('FireSenseRow').hidden=kind!=='multi';el('FireSense').value=sense;
  el('FireRadius').placeholder='Guide · '+fmt(guide)+' m';
  const basis=valid(o.survey3d?.fireRadius,.1,60)?fmt(radius)+' m custom radius':fmt(guide)+' m horizontal flat-ceiling guide';
- el('FireSpecs').textContent=(p?p.note+' · ':'')+basis+'. The dome is a spacing visual, not a detector’s sensing range.';
+ el('FireSpecs').textContent=(p?p.note+' · ':'')+basis+'. The floor overlay is a spacing visual, not a detector’s sensing range.';
  link.hidden=!p;if(p)link.href=p.url;
  const archive={ 'xp95-heat':'apollo/55000-420apo-xp95-heat-detector-a2s','xp95-multi':'apollo/55000-885apo-xp95-multi-sensor-detector-optical-heat',
  'discovery-optical':'apollo/58000-600','discovery-heat':'apollo/58000-400apo-discovery-heat-detector','orbis-optical':'apollo/orb-op-12001-apo-orbis-optical-smoke-detector',
@@ -10683,16 +10686,8 @@ function fireAccept(p){
  else if(fire.edit==='route'&&!signMode()&&fire.route.length<40&&(!fire.route.length||Math.hypot(p.x-fire.route.at(-1).x,p.y-fire.route.at(-1).y)>.1))fire.route.push(p);
  fireUi();draw();
 }
-const fireGuideCuts=new WeakMap();
-function fireGuideWallCuts(o,part){
- const own=part?.local||model,prior=fireGuideCuts.get(o);
- if(prior?.own===own)return prior.cuts;
- const walls=(own.allWalls||own.walls||[]).concat((own.fireWindows||[]).map(d=>[d.a,d.b]));
- const origin=part?unplotFloor(o,part):o;
- // Use the owning floor's traced geometry, never the offset overview walls.
- const cuts=Array.from({length:24},(_,j)=>rayWallDistance(origin,j*Math.PI/12,60,walls));
- fireGuideCuts.set(o,{own,cuts});return cuts;
-}
+// Paint one clipped floor texture, not a set of intersecting wireframe domes.
+const fireGuideTextureCache=new WeakMap();
 function fireGuidePicks(byFloor,active,limit=80){
  const flat=byFloor.flat();
  if(flat.length<=limit)return flat;
@@ -10703,49 +10698,71 @@ function fireGuidePicks(byFloor,active,limit=80){
  }
  return show;
 }
-function fireGeometry(o,r,theta,level,bounds,wallCut=Infinity){
- const h=heightOf(o),z=Math.max(0,h-r*Math.sin(level)),len=r*Math.cos(level),
-  dx=Math.cos(theta),dy=Math.sin(theta);
- const spill=Math.max(0,Math.min(len,wallCut,dx>1e-9?(bounds.x+bounds.w-o.x)/dx:dx< -1e-9?(bounds.x-o.x)/dx:Infinity,dy>1e-9?(bounds.h-o.y)/dy:dy< -1e-9?-o.y/dy:Infinity));
- return point(o.x+dx*spill,o.y+dy*spill,z);
+function fireGuideTexture(part,items,key,color){
+ const own=part.local,q=part.x||0,{w,h}=part;
+ if(!items.length||!(w>0&&h>0))return null;
+ const shape=JSON.stringify(items.map(({o,r})=>[o.id,o.x-q,o.y,r]));
+ let cache=fireGuideTextureCache.get(own);
+ if(!cache){cache={};fireGuideTextureCache.set(own,cache);}
+ if(cache[key]?.shape===shape&&cache[key].color===color)return cache[key].href;
+ // Match the existing 2D radius clipping. Non-wall openings in saved drawings
+ // are fitted closed for this visual only; live drill and exit logic are unchanged.
+ const span=Math.min(36,960/Math.max(w,h)),mask=document.createElement('canvas');
+ mask.width=Math.max(1,Math.ceil(w*span));mask.height=Math.max(1,Math.ceil(h*span));
+ const ctx=mask.getContext('2d');
+ if(!ctx)return null;
+ const sx=mask.width/w,sy=mask.height/h;
+ ctx.setTransform(sx,0,0,sy,0,0);
+ const walls=own.fireGuideWalls||(own.allWalls||own.walls||[]).concat(
+  ['doors','fireWindows','siteShutters'].flatMap(k=>(own[k]||[]).map(d=>[d.a,d.b])));
+ ctx.fillStyle=color;
+ // Fill the union fully opaque first; all overlap gets the same tint in the scene.
+ for(const {o,r} of items){
+  const center=point(o.x-q,o.y);
+  ctx.save();clipCoverageAtWalls(ctx,center,r,walls);
+  ctx.beginPath();ctx.arc(center.x,center.y,r,0,2*Math.PI);ctx.fill();ctx.restore();
+ }
+ const href=mask.toDataURL();cache[key]={shape,color,href};
+ return href;
 }
 function drawFireVolumes(project){
  const note=el('FireCoverageFloors');
  note.hidden=true;
  if(!fire.show||model.approx)return;
- const eligible=model.devices.filter(o=>fireDetails(o)),active=eligible.find(o=>o.id===selected);
- const owners=new Map(eligible.map(o=>[o,floorAt(o)]));
- const byFloor=model.parts?model.parts.map(p=>eligible.filter(o=>owners.get(o)===p)):[eligible];
- const visible=fireGuidePicks(byFloor,active);
+ const eligible=model.devices.map(o=>({o,details:fireDetails(o)})).filter(({details})=>details);
+ const active=eligible.find(({o})=>o.id===selected);
+ const parts=model.parts||[{x:0,w:model.w,h:model.h,local:model}];
+ const byFloor=parts.map(part=>eligible.filter(({o})=>model.parts?floorAt(o)===part:true));
+ const shown=new Set(fireGuidePicks(byFloor,active));
  if(model.parts){
-  const show=new Set(visible);
-  const caption='Coverage guides · '+model.parts.map((p,i)=>{
-   const count=byFloor[i].length,shown=byFloor[i].filter(o=>show.has(o)).length;
-   return p.local.name+': '+(shown<count?shown+' of '+count:count);
+  const caption='Coverage guides · '+parts.map((p,i)=>{
+   const count=byFloor[i].length,visible=byFloor[i].filter(item=>shown.has(item)).length;
+   return p.local.name+': '+(visible<count?visible+' of '+count:count);
   }).join(' · ');
   if(note.textContent!==caption)note.textContent=caption;
   note.hidden=false;
  }
- const layer=svg('g',{'aria-label':'Illustrative flat-ceiling spacing domes','pointer-events':'none'});
- for(const o of visible){
-  const spec=fireDetails(o),r=spec.radius,color=spec.sense==='heat'?'#ad4b28':'#35758a',selectedFire=o.id===selected;
-  // The combined scene has empty space between floors. Clip each guide to its
-  // owning floor's drawing bounds, not to the total scene.
-  const part=owners.get(o);
-  if(model.parts&&!part)continue;
-  const bounds=part||{x:0,w:model.w,h:model.h},floor=part?.local.floor||model.floor;
-  const g=svg('g',{'data-fire-dome':o.id,'data-radius':r,'data-dome-floor':floor||'','data-dome-selected':String(selectedFire)},null,layer);
-  const maxLevel=Math.asin(Math.min(1,heightOf(o)/r)),step=Math.PI/12,cuts=fireGuideWallCuts(o,part);
-  const ring=level=>Array.from({length:25},(_,j)=>fireGeometry(o,r,j*step,level,bounds,cuts[j%24]));
-  const poly=(tag,ps,attrs)=>svg(tag,{points:ps.map(p=>project(p).join(',')).join(' '),...attrs},null,g);
-  const rim=ring(0),foot=ring(maxLevel);
-  poly('polygon',rim,{fill:color,'fill-opacity':selectedFire?.08:.03,stroke:color,'stroke-opacity':selectedFire?.9:.42,'stroke-width':(selectedFire?1.3:.8)/view.zoom});
-  poly('polyline',foot,{fill:'none',stroke:color,'stroke-opacity':'.42','stroke-width':.8/view.zoom});
-  for(let s=0;s<24;s+=selectedFire?3:6){
-   const line=Array.from({length:8},(_,j)=>fireGeometry(o,r,s*step,maxLevel*j/7,bounds,cuts[s]));
-   poly('polyline',line,{fill:'none',stroke:color,'stroke-opacity':selectedFire?.58:.30,'stroke-width':.8/view.zoom});
+ const layer=svg('g',{'aria-label':'Illustrative wall-clipped floor coverage guides','pointer-events':'none'});
+ for(const [i,part] of parts.entries()){
+  if(part.local.approx)continue;
+  const items=byFloor[i].filter(item=>shown.has(item)).map(({o,details})=>({o,r:details.radius,sense:details.sense}));
+  if(!items.length)continue;
+  const floor=part.local.floor||model.floor||'',z=.014,
+   [x,y]=project(point(part.x,0,z)),[dx,dy]=project(point(part.x+1,0,z)),[ex,ey]=project(point(part.x,1,z));
+  const transform='matrix('+[dx-x,dy-y,ex-x,ey-y,x,y].join(' ')+')';
+  const base={width:part.w,height:part.h,transform,preserveAspectRatio:'none','data-coverage-floor':floor};
+  const union=fireGuideTexture(part,items,'union','#1f8866');
+  if(union)svg('image',{...base,href:union,opacity:.27,'data-fire-coverage-union':'','data-guide-count':items.length},null,layer);
+  const picked=items.find(({o})=>o.id===selected);
+  if(picked){
+   const focused=fireGuideTexture(part,[picked],'selected',picked.sense==='heat'?'#d2652d':'#327cad');
+   if(focused)svg('image',{...base,href:focused,opacity:.26,'data-fire-coverage-selected':picked.o.id},null,layer);
   }
-  svg('title',{},o.name+' · '+fmt(r)+' m illustrative radius',g);
+  // Keep per-device metadata for guide counts and inspection, without extra wires.
+  for(const {o,r} of items){
+   const g=svg('g',{'data-fire-dome':o.id,'data-radius':r,'data-dome-floor':floor,'data-dome-selected':String(o.id===selected)},null,layer);
+   svg('title',{},o.name+' · '+fmt(r)+' m illustrative radius',g);
+  }
  }
  el('FireVolumes').title=eligible.length>80?'Showing up to 80 guides across the available floors. Select a detector to bring its guide into view.':'Toggle wall-clipped illustrative spacing guides';
 }
