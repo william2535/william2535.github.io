@@ -10465,10 +10465,10 @@ function fireAccept(p){
  else if(fire.edit==='route'&&!signMode()&&fire.route.length<40&&(!fire.route.length||Math.hypot(p.x-fire.route.at(-1).x,p.y-fire.route.at(-1).y)>.1))fire.route.push(p);
  fireUi();draw();
 }
-function fireGeometry(o,r,theta,level){
+function fireGeometry(o,r,theta,level,bounds){
  const h=heightOf(o),z=Math.max(0,h-r*Math.sin(level)),len=r*Math.cos(level),
   dx=Math.cos(theta),dy=Math.sin(theta);
- const spill=Math.min(len,dx>1e-9?(model.w-o.x)/dx:dx< -1e-9?-o.x/dx:Infinity,dy>1e-9?(model.h-o.y)/dy:dy< -1e-9?-o.y/dy:Infinity);
+ const spill=Math.max(0,Math.min(len,dx>1e-9?(bounds.x+bounds.w-o.x)/dx:dx< -1e-9?(bounds.x-o.x)/dx:Infinity,dy>1e-9?(bounds.h-o.y)/dy:dy< -1e-9?-o.y/dy:Infinity));
  return point(o.x+dx*spill,o.y+dy*spill,z);
 }
 function drawFireVolumes(project){
@@ -10478,15 +10478,20 @@ function drawFireVolumes(project){
  const layer=svg('g',{'aria-label':'Illustrative flat-ceiling spacing domes','pointer-events':'none'});
  for(const o of visible){
   const spec=fireDetails(o),r=spec.radius,color=spec.sense==='heat'?'#ad4b28':'#35758a',selectedFire=o.id===selected;
-  const g=svg('g',{'data-fire-dome':o.id,'data-radius':r},null,layer);
+  // The combined scene has empty space between floors. Clip each guide to its
+  // owning floor's drawing bounds, not to the total scene.
+  const part=floorAt(o);
+  if(model.parts&&!part)continue;
+  const bounds=part||{x:0,w:model.w,h:model.h},floor=part?.local.floor||model.floor;
+  const g=svg('g',{'data-fire-dome':o.id,'data-radius':r,'data-dome-floor':floor||'','data-dome-selected':String(selectedFire)},null,layer);
   const maxLevel=Math.asin(Math.min(1,heightOf(o)/r)),step=Math.PI/12;
-  const ring=level=>Array.from({length:25},(_,j)=>fireGeometry(o,r,j*step,level));
+  const ring=level=>Array.from({length:25},(_,j)=>fireGeometry(o,r,j*step,level,bounds));
   const poly=(tag,ps,attrs)=>svg(tag,{points:ps.map(p=>project(p).join(',')).join(' '),...attrs},null,g);
   const rim=ring(0),foot=ring(maxLevel);
   poly('polygon',rim,{fill:color,'fill-opacity':selectedFire?.08:.03,stroke:color,'stroke-opacity':selectedFire?.9:.42,'stroke-width':(selectedFire?1.3:.8)/view.zoom});
   poly('polyline',foot,{fill:'none',stroke:color,'stroke-opacity':'.42','stroke-width':.8/view.zoom});
   for(let s=0;s<24;s+=selectedFire?3:6){
-   const line=Array.from({length:8},(_,j)=>fireGeometry(o,r,s*step,maxLevel*j/7));
+   const line=Array.from({length:8},(_,j)=>fireGeometry(o,r,s*step,maxLevel*j/7,bounds));
    poly('polyline',line,{fill:'none',stroke:color,'stroke-opacity':selectedFire?.58:.30,'stroke-width':.8/view.zoom});
   }
   svg('title',{},o.name+' · '+fmt(r)+' m illustrative radius',g);
@@ -12409,6 +12414,17 @@ function select(id){
  refresh();
 }
 function open(demo=false,building=null){
+ // Retain the selected fire detector on its original level when switching views.
+ const swapping=d.open&&isFire()&&!demo&&model.project===currentProject&&(!!model.parts!==!!building?.parts);
+ const previous=swapping?model.devices.find(o=>o.id===selected):null;
+ let keepDevice=null;
+ if(previous&&fireDetails(previous)){
+  if(building?.parts){
+   keepDevice=building.devices.find(o=>o.id===JSON.stringify([model.floor,previous.id]))?.id;
+  }else if(floorAt(previous)?.local.floor===state.activeFloor){
+   try{const id=JSON.parse(previous.id);if(id[0]===state.activeFloor)keepDevice=id[1];}catch(_){}
+  }
+ }
  const priorCoverage=d.open&&isFire()&&!demo?fire.show:true;
  if(!d.open)showSecurityCoverage=true;
  buildingLoad++;resetWalk(true);resetHorde(true);fireReset();model=building||buildModel(demo);fire.show=priorCoverage;if(isFire()&&fireHasMarks(model)&&!model.demo){el('FireFollowSigns').checked=true;el('FireSpeed').value='2.4';el('FirePlayback').value='10';}if(isFire()){fireCompareUi();fireRestoreBaseline();}person=null;personPlacing=false;personDrag=null;recordingWidths.clear();el('PersonPanel').open=false;el('FaceHeight').value='1.6';el('FaceHeading').value='0';el('FaceGoal').value='40';pickedCameras=null;el('CameraPicker').hidden=true;el('PickCameras').setAttribute('aria-expanded','false');target=null;angle=-.61;elevation=defaultViewElevation;drag=null;pinch=null;heightDrag=null;pitchDrag=null;pointers.clear();usedGesture=false;
@@ -12445,7 +12461,7 @@ function open(demo=false,building=null){
  el('NoDevices').hidden=!!model.overview||!!model.devices.length||!!model.uncalibrated;
  el('TargetHeight').value='0'; el('SaveResult').textContent='';fillCameraPicker();
  const marked=!demo&&selection.length===1&&selection[0].type==='symbols'?model.devices.find(o=>o.id===selection[0].id):null;
- select(model.overview?null:(marked||model.devices.find(o=>['camera','detector'].includes(o.type)||(isFire()&&fireDetails(o)))||model.devices[0])?.id);
+ select(model.overview?null:((keepDevice&&model.devices.find(o=>o.id===keepDevice))||marked||model.devices.find(o=>['camera','detector'].includes(o.type)||(isFire()&&fireDetails(o)))||model.devices[0])?.id);
  if(!d.open)d.showModal();
 }
 function update(){
