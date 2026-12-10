@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "profileId": "protec-6300",
+  "title": "Protec Algo-Tec 6300",
+  "baseline": "93-518-18 · Issue 3 Rev 6",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Protec Algo-Tec 6300"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Protec Algo-Tec 6300 operating documentation",
+      "publisher": "Protec",
+      "edition": "93-518-18 · Issue 3 Rev 6",
+      "url": "https://www.firequeen.co.uk/wp-content/uploads/2021/10/Protec-6300-User-Manual.pdf",
+      "totalPdfPages": 28
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Next / Previous",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Centre key",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Menu",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "main",
+      "parentId": null,
+      "label": "Main Menu",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the User practice menu.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 14
+        }
+      ]
+    },
+    {
+      "id": "advanced",
+      "parentId": "main",
+      "label": "Advanced Options",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Open the documented Advanced Options branch.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 14
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "parentId": "advanced",
+      "label": "Display Event Log",
+      "kind": "status",
+      "order": 3,
+      "summary": "Browse dated fictional events; the centre key switches address and location.",
+      "aliases": [
+        "event history",
+        "event log"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 21
+        }
+      ]
+    },
+    {
+      "id": "analogue",
+      "parentId": "advanced",
+      "label": "Read Analogue Data",
+      "kind": "status",
+      "order": 4,
+      "summary": "Inspect fictional analogue values by loop, address block and channel.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22
+        }
+      ]
+    },
+    {
+      "id": "view-text",
+      "parentId": "advanced",
+      "label": "View Text",
+      "kind": "status",
+      "order": 5,
+      "summary": "Read stored example location text by loop and address.",
+      "aliases": [
+        "device location",
+        "address text"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22
+        }
+      ]
+    },
+    {
+      "id": "walk-test",
+      "parentId": "advanced",
+      "label": "Walk Test",
+      "kind": "menu",
+      "order": 6,
+      "summary": "Start and finish a silent fictional zone walk test only in the configured practice scenario.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23
+        }
+      ],
+      "conditions": [
+        "Only shown when configured for this panel; select the configured FINDR practice scenario."
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Main Menu",
+      "Advanced Options",
+      "Display Event Log",
+      "Read Analogue Data",
+      "View Text",
+      "Walk Test"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "profileId": "hochiki-firenet-plus",
+  "title": "Hochiki FireNET Plus 1127",
+  "baseline": "FireNET Plus I & O · V1.075",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Hochiki FireNET Plus 1127"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Hochiki FireNET Plus 1127 operating documentation",
+      "publisher": "Hochiki America",
+      "edition": "FireNET Plus I & O · V1.075",
+      "url": "https://www.hochikiamerica.com/img/product/description/FireNET_Plus_Install_Manual_V1.075.pdf",
+      "totalPdfPages": 156
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Up / Down",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Right",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Left / Exit",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "main",
+      "parentId": null,
+      "label": "Access Level 3 Menu",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Select the Level 3 practice role. No credentials are needed or accepted.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 3 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 123
+        }
+      ]
+    },
+    {
+      "id": "log-menu",
+      "parentId": "main",
+      "label": "View Print Event Log",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Open the event-log branch. Only viewing is interactive in this emulator.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 3 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 123
+        }
+      ]
+    },
+    {
+      "id": "view-log",
+      "parentId": "log-menu",
+      "label": "View Event Log",
+      "kind": "menu",
+      "order": 3,
+      "summary": "Choose a category of fictional historical events.",
+      "aliases": [
+        "event history"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Level 3 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 123
+        }
+      ]
+    },
+    {
+      "id": "fire",
+      "parentId": "view-log",
+      "label": "Fire",
+      "kind": "status",
+      "order": 4,
+      "summary": "Read fictional fire history; use Up and Down to browse matching entries.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 3 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 123
+        }
+      ]
+    },
+    {
+      "id": "pre-alarm",
+      "parentId": "view-log",
+      "label": "Pre-Alarm",
+      "kind": "status",
+      "order": 5,
+      "summary": "Read fictional pre-alarm history; use Up and Down to browse matching entries.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 3 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 123
+        }
+      ]
+    },
+    {
+      "id": "trouble",
+      "parentId": "view-log",
+      "label": "Trouble",
+      "kind": "status",
+      "order": 6,
+      "summary": "Read fictional trouble history; use Up and Down to browse matching entries.",
+      "aliases": [
+        "fault history"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Level 3 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 123
+        }
+      ]
+    },
+    {
+      "id": "disablements",
+      "parentId": "view-log",
+      "label": "Disablements",
+      "kind": "status",
+      "order": 7,
+      "summary": "Read fictional disablements history; use Up and Down to browse matching entries.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 3 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 123
+        }
+      ]
+    },
+    {
+      "id": "other",
+      "parentId": "view-log",
+      "label": "Other Events",
+      "kind": "status",
+      "order": 8,
+      "summary": "Read fictional other events history; use Up and Down to browse matching entries.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 3 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 123
+        }
+      ]
+    },
+    {
+      "id": "all",
+      "parentId": "view-log",
+      "label": "All Events",
+      "kind": "status",
+      "order": 9,
+      "summary": "Read fictional all events history; use Up and Down to browse matching entries.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 3 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 123
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Access Level 3 Menu",
+      "View Print Event Log",
+      "View Event Log",
+      "Fire",
+      "Pre-Alarm",
+      "Trouble",
+      "Disablements",
+      "Other Events",
+      "All Events"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

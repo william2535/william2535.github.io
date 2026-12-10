@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "profileId": "mircom-fx-2000-ds",
+  "title": "Mircom FX-2000 (New DS)",
+  "baseline": "FX-2000 User Guide · LT-882",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Mircom FX-2000 (New DS)"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Mircom FX-2000 (New DS) operating documentation",
+      "publisher": "Mircom",
+      "edition": "FX-2000 User Guide · LT-882",
+      "url": "https://mircom.com/wp-content/uploads/product_documents/LT-882_FX-2000_User_Guide.pdf",
+      "totalPdfPages": 36
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Cyan cursor arrows",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Trouble Queue",
+      "action": "Open the supported option."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "trouble",
+      "parentId": null,
+      "label": "Trouble Queue",
+      "kind": "status",
+      "order": 1,
+      "summary": "Read current fictional troubles, starting with the latest. This is a fascia key and active queue, not an event log.",
+      "aliases": [
+        "active troubles",
+        "active faults"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 10
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Trouble Queue"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

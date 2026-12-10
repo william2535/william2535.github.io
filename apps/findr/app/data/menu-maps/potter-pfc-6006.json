@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "profileId": "potter-pfc-6006",
+  "title": "Potter PFC-6006",
+  "baseline": "5403559 · Rev H · June 2024",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Potter PFC-6006"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Potter PFC-6006 operating documentation",
+      "publisher": "Potter Electric",
+      "edition": "5403559 · Rev H · June 2024",
+      "url": "https://www.pottersignal.com/product/manual/5403559_PFC-6006.pdf",
+      "totalPdfPages": 84
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Left / Right",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Enter",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "ESC",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "main",
+      "parentId": null,
+      "label": "Main Menu",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Enter opens the Main Menu.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 70
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "parentId": "main",
+      "label": "View History",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Browse individual past fictional events. Up or Down opens the list of events.",
+      "aliases": [
+        "event history",
+        "event log"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 70
+        }
+      ],
+      "code": "1",
+      "codeType": "local"
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Main Menu",
+      "View History"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}
