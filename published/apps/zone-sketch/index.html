@@ -1990,6 +1990,19 @@ body.cctvWorkspace .busy{z-index:120}
 <div id="zsPackDrawBar" hidden><span id="zsPackDrawHint" role="status"></span><button type="button" id="zsPackCancelArea">Cancel</button></div><!-- zone-pack-ui:end --><style>
 #zs3dDialog{width:min(1140px,calc(100% - 14px));max-height:calc(100% - 16px);box-sizing:border-box;border:1px solid #c4d0da;border-radius:17px;background:#f6f8fb;color:#18283d;padding:clamp(12px,3vw,22px);overflow:auto;overscroll-behavior:contain}
 #zs3dDialog::backdrop{background:#000b}
+#zs3dDialog .zs3dPanelLaunch{margin:.35rem 0;font-weight:700}
+#zs3dPanelFloat{position:fixed;z-index:10;inset:auto max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) auto;width:min(34rem,calc(100vw - 24px));max-height:min(67vh,680px);max-height:min(67dvh,680px);display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;border:1px solid #8a9eae;border-radius:12px;background:#f6f8fb;box-shadow:0 12px 36px #071d3f55}
+#zs3dPanelFloat[data-minimised]{width:min(20rem,calc(100vw - 24px))}
+#zs3dPanelFloat[hidden],#zs3dFloatContents[hidden],#zs3dPanelFloat details[hidden]{display:none}
+#zs3dPanelFloat .zs3dFloatBar{display:flex;align-items:center;gap:4px;padding:3px 5px;background:#102e43;color:#fff}
+#zs3dFloatGrip{flex:1;align-self:stretch;display:flex;align-items:center;gap:8px;min-width:0;padding:0 7px;cursor:grab;touch-action:none;user-select:none;outline-offset:-2px}
+#zs3dFloatGrip:active{cursor:grabbing}
+#zs3dDialog .zs3dFloatBar button{width:44px;min-width:44px;padding:0;border-color:#7893a9;background:#173b55;color:#fff;font-size:1.35rem}
+#zs3dFloatContents{padding:.75rem;min-height:0;overflow:auto;overscroll-behavior:contain}
+#zs3dFloatContents > details{margin:0;padding:0;border:0;background:transparent}
+#zs3dFloatContents > details > summary{display:none}
+#zs3dDialog #zs3dFloatContents .zs3dFindrFrame{height:clamp(20rem,51dvh,35rem)}
+
 #zs3dDialog header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px}
 #zs3dDialog h2,#zs3dDialog p{margin:0 0 8px}
 #zs3dDialog header h2{font-size:clamp(20px,4vw,26px);margin:0}
@@ -2318,40 +2331,7 @@ body.cctvWorkspace .busy{z-index:120}
      <ol id="zs3dFireTimeline" aria-label="Simulated detector responses" hidden></ol>
     </details>
    </details>
-   <details id="zs3dPracticePanel" class="zs3dFireTask" data-state="normal">
-    <summary>Practice fire panel <span id="zs3dPracticePanelBadge" class="zs3dMeta"></span></summary>
-    <label class="zs3dModelSelect">Panel emulator
-     <select id="zs3dPracticePanelModel"><option value="generic">Generic fire panel</option></select>
-    </label>
-    <div class="zs3dPanelCase">
-     <div class="zs3dPanelFascia">
-      <header class="zs3dPanelHead"><strong>Fire Alarm Control Panel</strong><small>Zone Sketch · Training</small></header>
-      <div class="zs3dPanelConsole">
-       <div class="zs3dPanelLEDs" aria-hidden="true"><span>Power</span><span>Fire</span></div>
-       <div class="zs3dPanelBezel">
-        <div class="zs3dPanelScreen"><strong id="zs3dPracticePanelState" role="status">Normal</strong>
-         <p id="zs3dPracticePanelInput">Start a fire drill to see simulated inputs here.</p>
-         <p id="zs3dPracticePanelAssignment" hidden></p>
-         <p id="zs3dPracticePanelClock" class="zs3dPanelClock"></p>
-        </div>
-       </div>
-      </div>
-      <div class="zs3dPanelKeys"><button id="zs3dPracticePanelAck" class="zs3dPanelKey" type="button" disabled>Acknowledge</button><button id="zs3dPracticePanelJump" class="zs3dPanelKey" type="button" hidden>Jump to alarm</button></div>
-      <details id="zs3dPracticePanelLog" class="zs3dPanelLog"><summary><span>Event log <span id="zs3dPracticePanelCount"></span></span></summary>
-       <ol id="zs3dPracticePanelEvents" class="zs3dPanelEvents" aria-label="Simulated fire panel events"></ol>
-      </details>
-     </div>
-    </div>
-    <section id="zs3dFindrStation" class="zs3dFindrStation" aria-label="FINDR emulator and menu map" hidden>
-     <strong id="zs3dFindrTitle"></strong>
-     <p class="zs3dMeta">The panel above follows your drill. FINDR below uses its own fictional practice site, so try its menus without changing this drawing.</p>
-     <div class="zs3dBar"><button id="zs3dFindrTrainer" type="button" aria-pressed="true" aria-controls="zs3dFindrTrainerFrame">Emulator</button><button id="zs3dFindrMenuMap" type="button" aria-pressed="false" aria-controls="zs3dFindrMapFrame">Menu map</button></div>
-     <iframe id="zs3dFindrTrainerFrame" class="zs3dFindrFrame" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups" title="FINDR training emulator" hidden></iframe>
-     <iframe id="zs3dFindrMapFrame" class="zs3dFindrFrame" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups" title="FINDR confirmed menu map" hidden></iframe>
-     <a id="zs3dFindrExternal" class="zs3dFindrExternal" target="_blank" rel="noopener noreferrer">Open separately in FINDR ↗</a>
-    </section>
-    <p class="zs3dMeta">Simulation only. Practice addresses come from completed loop order, not actual panel programming. Acknowledging changes this display only.</p>
-   </details>
+   <button id="zs3dFloatFireOpen" type="button" class="zs3dPanelLaunch" aria-controls="zs3dPanelFloat" aria-expanded="false">Practice fire panel</button>
    <details id="zs3dFirePlan" class="zs3dFireTask"><summary>Check the plan</summary>
     <div class="zs3dBar"><button type="button" id="zs3dFireRoomCheck" aria-pressed="false">Check rooms</button></div>
     <p class="zs3dMeta" id="zs3dFireRoomInfo" role="status" hidden></p>
@@ -2402,20 +2382,7 @@ body.cctvWorkspace .busy{z-index:120}
     <button type="button" id="zs3dHordeLocate" hidden>Show on plan</button>
    </section>
    <details id="zs3dHordeDetails" hidden><summary>Route results</summary><ul id="zs3dHordeResults"></ul><p id="zs3dHordeEvents" class="zs3dMeta" hidden></p></details>
-   <details id="zs3dIntruderFindrPanel" hidden>
-    <summary>Practice intruder keypad</summary>
-    <label class="zs3dModelSelect">Keypad emulator
-     <select id="zs3dIntruderFindrModel"><option value="generic">Generic · Zone Sketch results only</option></select>
-    </label>
-    <section id="zs3dIntruderFindrStation" class="zs3dFindrStation" aria-label="FINDR emulator and menu map" hidden>
-     <strong id="zs3dIntruderFindrTitle"></strong>
-     <p class="zs3dMeta">FINDR uses a fictional practice site. Your Apocalypse results stay above; they do not change the keypad or send it any site data.</p>
-     <div class="zs3dBar"><button id="zs3dIntruderFindrTrainer" type="button" aria-pressed="true" aria-controls="zs3dIntruderFindrTrainerFrame">Emulator</button><button id="zs3dIntruderFindrMenuMap" type="button" aria-pressed="false" aria-controls="zs3dIntruderFindrMapFrame">Menu map</button></div>
-     <iframe id="zs3dIntruderFindrTrainerFrame" class="zs3dFindrFrame" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups" title="FINDR training emulator" hidden></iframe>
-     <iframe id="zs3dIntruderFindrMapFrame" class="zs3dFindrFrame" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups" title="FINDR confirmed menu map" hidden></iframe>
-     <a id="zs3dIntruderFindrExternal" class="zs3dFindrExternal" target="_blank" rel="noopener noreferrer">Open separately in FINDR ↗</a>
-    </section>
-   </details>
+   <button id="zs3dIntruderFindrPanel" type="button" class="zs3dPanelLaunch" aria-controls="zs3dPanelFloat" aria-expanded="false" hidden>Practice intruder keypad</button>
   </section>
   <p id="zs3dPersonPrompt" class="zs3dMeta" role="status" hidden></p>
   <p id="zs3dResult" role="status" hidden></p>
@@ -2454,6 +2421,67 @@ body.cctvWorkspace .busy{z-index:120}
   </div>
  </div>
  <p class="zs3dMeta">Planning preview only. Verify mounting, coverage and device behaviour on site.</p>
+ <section id="zs3dPanelFloat" aria-labelledby="zs3dFloatTitle" hidden>
+  <div class="zs3dFloatBar">
+   <div id="zs3dFloatGrip" tabindex="0" role="group" aria-label="Move practice panel with arrow keys or drag" title="Drag to move"><span aria-hidden="true">⠿</span> <strong id="zs3dFloatTitle">Practice panel</strong></div>
+   <button type="button" id="zs3dFloatMin" aria-controls="zs3dFloatContents" aria-expanded="true" aria-label="Minimise panel" title="Minimise panel">−</button>
+   <button type="button" id="zs3dFloatClose" aria-label="Close practice panel" title="Close practice panel">×</button>
+  </div>
+  <div id="zs3dFloatContents">
+   <details id="zs3dPracticePanel" class="zs3dFireTask" data-state="normal">
+    <summary>Practice fire panel <span id="zs3dPracticePanelBadge" class="zs3dMeta"></span></summary>
+    <label class="zs3dModelSelect">Panel type
+     <select id="zs3dPracticePanelType"><option value="all">All types</option><option value="conventional">Conventional</option><option value="addressable">Addressable</option></select>
+    </label>
+    <p id="zs3dPracticePanelTypeHint" class="zs3dMeta"></p>
+    <label class="zs3dModelSelect">Panel emulator
+     <select id="zs3dPracticePanelModel"><option value="generic">Generic fire panel</option></select>
+    </label>
+    <div class="zs3dPanelCase">
+     <div class="zs3dPanelFascia">
+      <header class="zs3dPanelHead"><strong>Fire Alarm Control Panel</strong><small>Zone Sketch · Training</small></header>
+      <div class="zs3dPanelConsole">
+       <div class="zs3dPanelLEDs" aria-hidden="true"><span>Power</span><span>Fire</span></div>
+       <div class="zs3dPanelBezel">
+        <div class="zs3dPanelScreen"><strong id="zs3dPracticePanelState" role="status">Normal</strong>
+         <p id="zs3dPracticePanelInput">Start a fire drill to see simulated inputs here.</p>
+         <p id="zs3dPracticePanelAssignment" hidden></p>
+         <p id="zs3dPracticePanelClock" class="zs3dPanelClock"></p>
+        </div>
+       </div>
+      </div>
+      <div class="zs3dPanelKeys"><button id="zs3dPracticePanelAck" class="zs3dPanelKey" type="button" disabled>Acknowledge</button><button id="zs3dPracticePanelJump" class="zs3dPanelKey" type="button" hidden>Jump to alarm</button></div>
+      <details id="zs3dPracticePanelLog" class="zs3dPanelLog"><summary><span>Event log <span id="zs3dPracticePanelCount"></span></span></summary>
+       <ol id="zs3dPracticePanelEvents" class="zs3dPanelEvents" aria-label="Simulated fire panel events"></ol>
+      </details>
+     </div>
+    </div>
+    <section id="zs3dFindrStation" class="zs3dFindrStation" aria-label="FINDR emulator and menu map" hidden>
+     <strong id="zs3dFindrTitle"></strong>
+     <p class="zs3dMeta">The panel above follows your drill. FINDR below uses its own fictional practice site, so try its menus without changing this drawing.</p>
+     <div class="zs3dBar"><button id="zs3dFindrTrainer" type="button" aria-pressed="true" aria-controls="zs3dFindrTrainerFrame">Emulator</button><button id="zs3dFindrMenuMap" type="button" aria-pressed="false" aria-controls="zs3dFindrMapFrame">Menu map</button></div>
+     <iframe id="zs3dFindrTrainerFrame" class="zs3dFindrFrame" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups" title="FINDR training emulator" hidden></iframe>
+     <iframe id="zs3dFindrMapFrame" class="zs3dFindrFrame" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups" title="FINDR confirmed menu map" hidden></iframe>
+     <a id="zs3dFindrExternal" class="zs3dFindrExternal" target="_blank" rel="noopener noreferrer">Open separately in FINDR ↗</a>
+    </section>
+    <p class="zs3dMeta">Simulation only. Practice addresses come from completed loop order, not actual panel programming. Acknowledging changes this display only.</p>
+   </details>
+   <details id="zs3dIntruderFindrBody" hidden>
+    <summary>Practice intruder keypad</summary>
+    <label class="zs3dModelSelect">Keypad emulator
+     <select id="zs3dIntruderFindrModel"><option value="generic">Generic · Zone Sketch results only</option></select>
+    </label>
+    <section id="zs3dIntruderFindrStation" class="zs3dFindrStation" aria-label="FINDR emulator and menu map" hidden>
+     <strong id="zs3dIntruderFindrTitle"></strong>
+     <p class="zs3dMeta">FINDR uses a fictional practice site. Your Apocalypse results stay above; they do not change the keypad or send it any site data.</p>
+     <div class="zs3dBar"><button id="zs3dIntruderFindrTrainer" type="button" aria-pressed="true" aria-controls="zs3dIntruderFindrTrainerFrame">Emulator</button><button id="zs3dIntruderFindrMenuMap" type="button" aria-pressed="false" aria-controls="zs3dIntruderFindrMapFrame">Menu map</button></div>
+     <iframe id="zs3dIntruderFindrTrainerFrame" class="zs3dFindrFrame" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups" title="FINDR training emulator" hidden></iframe>
+     <iframe id="zs3dIntruderFindrMapFrame" class="zs3dFindrFrame" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups" title="FINDR confirmed menu map" hidden></iframe>
+     <a id="zs3dIntruderFindrExternal" class="zs3dFindrExternal" target="_blank" rel="noopener noreferrer">Open separately in FINDR ↗</a>
+    </section>
+   </details>
+  </div>
+ </section>
 </dialog>
 <script src="vendor/pdf.min.js"></script>
 <script>
@@ -8200,9 +8228,10 @@ const queryModeFire=()=>new URLSearchParams(location.search).get('mode')==='fire
 function practiceAsFitInputs(data,devices){
  const zones=new Map((data.zones||[]).map(z=>[z.id,z]));
  const zoneShapes=(data.shapes||[]).filter(s=>zones.has(s.zone)&&s.points?.length>=3);
- const circuits=new Map();
+ const circuits=new Map(),types=new Set();
  for(const c of data.circuits||[]){
   if(!['addressable','conventional'].includes(c.type)||!c.complete||c.editDraft||c.routeDraft||cbCircuitIssue(c,data)||!cbSequenceReady(c,c.sequence))continue;
+  types.add(c.type);
   const members=new Set(c.deviceIds.filter(id=>id!==c.panelId));
   const order=[...new Set(c.sequence.filter(id=>members.has(id)))];
   for(const [index,id] of order.entries()){
@@ -8223,6 +8252,7 @@ function practiceAsFitInputs(data,devices){
    only?.type==='conventional'?'Conventional circuit':fitted.length>1?'Multiple As-fit circuits':'Not on a completed As-fit circuit';
   o.practiceAsFit=loopText+' · '+zoneText;
  }
+ return [...types];
 }
 function buildModel(demo,data=state,image=img,floorInfo=activeFloor()){
  if(demo){
@@ -8282,11 +8312,11 @@ function buildModel(demo,data=state,image=img,floorInfo=activeFloor()){
   const preset=camera?checkedCameraPreset(o.coverage?.cameraPreset):null;
   return {id:o.id,name:o.systemData?.name||o.reference||(detector?optics?.preset?.model:null)||symbolNames[o.type]||(camera?'Camera':'Device'),...map(o),type:camera?'camera':detector?'detector':o.type,glyph:o.type,color:o.color,scale:o.scale,rotation:Number(o.rotation)||0,angle:optics?.angle,presetVertical:preset?.verticalAngle,recordingWidth:preset?.width,reach:cal?optics?.reachM:optics?.reach*Math.min(w,h)/100,coverageColor:optics?.color,coverageOn:optics?.enabled,detectorPreset:detector?optics?.preset:null,customCorners:optics?.corners||(detector&&!optics.radial&&!optics.rounded?cctvDrawCorners(optics):null),corners:camera?cctvDrawCorners(optics):null,radial:!!optics?.radial,rounded:optics?.rounded,survey3d:{...o.survey3d},original:o};
  });
- if(data.systemType==='fire')practiceAsFitInputs(data,devices);
+ const practiceWiring=data.systemType==='fire'?practiceAsFitInputs(data,devices):[];
  const fireGuideWalls=data.systemType==='fire'?allWalls.concat(
   ['doors','windows','shutters'].flatMap(k=>(data[k]||[]).filter(o=>ok(o.a)&&ok(o.b)&&recordState(o)!=='removed').slice(0,1200).map(o=>[map(o.a),map(o.b)]))
  ):null;
- const model={name:floorInfo?.name||'Current floor',demo,w,h,walls,allWalls,doors,fireWindows,fireGuideWalls,siteOpenings,siteWindows,siteShutters,siteStairs,stairIssues,openingSensors:placedOpeningSensors(siteOpenings,devices,w,h),wallLimit,buildingHidden:data.layers?.building===false,roomLabels:(data.labels||[]).filter(o=>ok(o)&&recordState(o)!=='removed').slice(0,200).map(o=>({...map(o),name:o.text||o.name||''})),devices,discipline:data.systemType,approx:!cal,project:currentProject,floor:floorInfo?.id,coverageTexture:null};model.background=planTexture(model,null,data,image);return model;
+ const model={name:floorInfo?.name||'Current floor',practiceWiring,demo,w,h,walls,allWalls,doors,fireWindows,fireGuideWalls,siteOpenings,siteWindows,siteShutters,siteStairs,stairIssues,openingSensors:placedOpeningSensors(siteOpenings,devices,w,h),wallLimit,buildingHidden:data.layers?.building===false,roomLabels:(data.labels||[]).filter(o=>ok(o)&&recordState(o)!=='removed').slice(0,200).map(o=>({...map(o),name:o.text||o.name||''})),devices,discipline:data.systemType,approx:!cal,project:currentProject,floor:floorInfo?.id,coverageTexture:null};model.background=planTexture(model,null,data,image);return model;
 }
 const FIRE_DATA=[["xp95-optical","Apollo","XP95 optical \u00b7 55000-600","smoke","/products/xp95/detector/55000-600apo-xp95-optical-smoke-detector/","Optical smoke"],["xp95-heat","Apollo","XP95 heat \u00b7 55000-420","heat","/products/xp95/detector/55000-420apo-xp95-heat-detector-a2s/","Class A2S heat"],["xp95-multi","Apollo","XP95 multisensor \u00b7 55000-885","multi","/products/xp95/detector/55000-885apo-xp95-multi-sensor-detector-optical-heat/","Optical + heat"],["discovery-optical","Apollo","Discovery optical \u00b7 58000-600","smoke","/products/discovery/detector/58000-600apo-discovery-optical-smoke-detector/","Optical smoke"],["discovery-heat","Apollo","Discovery heat \u00b7 58000-400","heat","/products/discovery/detector/58000-400apo-discovery-heat-detector/","Heat modes"],["discovery-multi","Apollo","Discovery multisensor \u00b7 58000-700","multi","/products/discovery/detector/58000-700apo-discovery-multi-sensor-detector-optical-heat/","Optical + heat modes"],["orbis-optical","Apollo","Orbis optical \u00b7 ORB-OP-12001","smoke","/products/orbis/detector/orb-op-12001-apo-orbis-optical-smoke-detector/","Optical smoke"],["orbis-a1r","Apollo","Orbis heat \u00b7 ORB-HT-11001","heat","/products/orbis/detector/orb-ht-11001-apo-orbis-heat-detector-a1r/","Class A1R heat"],["orbis-multi","Apollo","Orbis multisensor \u00b7 ORB-OH-13001","multi","/products/orbis/detector/orb-oh-13001-apo-orbis-multi-sensor-detector-optical-heat/","Optical + heat"],["soteria-heat","Apollo","Soteria heat \u00b7 SA5100-400","heat","/products/soteria/detector/sa5100-400apo-soteria-heat-detector/","Heat modes"],["soteria-multi","Apollo","Soteria multisensor \u00b7 SA5100-700","multi","/products/soteria/detector/sa5100-700apo-soteria-multi-sensor-detector-optical-heat/","Optical + heat modes"],["soteria-dual","Apollo","Soteria dual optical \u00b7 SA5100-710","multi","/products/soteria/detector/sa5100-710apo-soteria-multi-sensor-detector-dual-optical-heat/","Dual optical + heat"],["soteria-co","Apollo","Soteria tri-sensor \u00b7 SA5100-810","multi","/products/soteria/detector/sa5100-810apo-soteria-tri-sensor-detector-dual-optical-heat-co/","Dual optical + heat + CO; CO is not modelled"],["aln-en","Hochiki","ALN-EN optical","smoke","/en-gb/product/aln-en","Optical smoke"],["aln-en-sci","Hochiki","ALN-EN(SCI) optical","smoke","/en-gb/product/aln-en-sci","Optical smoke with isolator"],["acb-ew","Hochiki","ACB-EW waterproof heat","heat","/en-gb/product/acb-ew","Waterproof multi-heat sensor"],["acc-en","Hochiki","ACC-EN multisensor","multi","/en-gb/product/acc-en","Optical + heat"],["acc-en-sci","Hochiki","ACC-EN(SCI) multisensor","multi","/en-gb/product/acc-en-sci","Optical + heat with isolator"],["acd-en","Hochiki","ACD-EN multisensor","multi","/en-gb/product/acd-en","Multi-criteria sensor; CO is not modelled"]];
 let buildingLoad=0;
@@ -10569,19 +10599,20 @@ function firePracticePanelFrame(){
 }
 // The generic trainer reads the local drill replay. No connections to equipment,
  // no programming commands, and no panel actions written back to the plan.
- // Public, mapped fire trainers from FINDR's published emulator inventory.
+ // Main published FINDR trainers. Panel types describe the practice family, not compatibility.
  // The host never sends device identifiers, names, addresses or drawing data to the embed.
  const findrFireEmulators=new Map([["mxpro5",{"map":"advanced-mxpro5","name":"Advanced MxPro 5 · MX-5404","route":"test-builds/#build/mxpro5"}],["morley-dimension-dx",{"map":"morley-dimension-dx","name":"Morley-IAS Dimension DX · DX1e-20S","route":"test-builds/#build/morley-dimension-dx"}],["gent-sentri-one",{"map":"gent-sentri-one","name":"Gent SenTRI ONE","route":"test-builds/#build/gent-sentri-one"}],["fike-duonet",{"map":"fike-duonet","name":"Fike Duonet","route":"test-builds/#build/fike-duonet"}],["gent-vigilon",{"map":"gent-vigilon","name":"Gent Vigilon 4/6 loop","route":"#gent"}],["gent-nano",{"map":"gent-nano","name":"Gent Nano V3.xx","route":"#nano"}],["c-tec-cfp-standard",{"map":"c-tec-cfp-standard","name":"C-TEC CFP Standard","route":"#fire-panel/c-tec-cfp-standard"}],["kentec-sigma-cp",{"map":"kentec-sigma-cp","name":"Kentec Sigma CP","route":"#fire-panel/kentec-sigma-cp"}],["xfp",{"map":"xfp","name":"C-TEC XFP 16 / 32 zone","route":"#xfp"}],["twinflex",{"map":"twinflex","name":"Fike TWINFLEXpro²","route":"#twinflex"}],["minerva",{"map":"minerva","name":"Tyco Minerva MX / MX2","route":"#minerva"}],["mxpro4",{"map":"advanced-mxpro4","name":"Advanced MxPro 4 · Mx-4200","route":"test-builds/#build/mxpro4"}],["notifier-pearl",{"map":"notifier-pearl","name":"NOTIFIER Pearl","route":"test-builds/#build/notifier-pearl"}]]);
  const findrIntruderEmulators=new Map([["galaxy-dimension",{"map":"galaxy-dimension","name":"Galaxy Dimension","route":"#emulator/galaxy-dimension"}],["texecom-premier-elite",{"map":"texecom-premier-elite","name":"Texecom Premier Elite","route":"#emulator/texecom-premier-elite"}],["scantronic-ion",{"map":"scantronic-ion","name":"Scantronic i-on","route":"#emulator/scantronic-ion"}],["orisec-cp",{"map":"orisec-cp","name":"Orisec CP","route":"#emulator/orisec-cp"}],["menvier-mseries",{"map":"menvier-mseries","name":"Menvier M750 / M800","route":"#emulator/menvier-mseries"}],["pyronix-enforcer",{"map":"pyronix-enforcer","name":"Pyronix Enforcer V11","route":"#emulator/pyronix-enforcer"}],["ade-accenta-optima",{"map":"ade-accenta-optima","name":"Accenta / Optima G4 LCD","route":"#emulator/ade-accenta-optima"}],["risco-lightsys2",{"map":"risco-lightsys2","name":"Risco LightSYS2","route":"#emulator/risco-lightsys2"}],["hkc-quantum70",{"map":"hkc-quantum70","name":"HKC Quantum70 V4","route":"#emulator/hkc-quantum70"}]]);
  const findrEmulatorRoot='https://william2535.github.io/apps/findr/app/';
- const findrViews={fire:{prefix:'Findr',picker:'PracticePanelModel',host:'PracticePanel',catalogue:findrFireEmulators},intruder:{prefix:'IntruderFindr',picker:'IntruderFindrModel',host:'IntruderFindrPanel',catalogue:findrIntruderEmulators}};
+ const findrViews={fire:{prefix:'Findr',picker:'PracticePanelModel',host:'PracticePanel',catalogue:findrFireEmulators},intruder:{prefix:'IntruderFindr',picker:'IntruderFindrModel',host:'IntruderFindrBody',catalogue:findrIntruderEmulators}};
  for(const view of Object.values(findrViews)){view.tab='trainer';view.mounted='';}
  function paintFindrTrainer(which='fire'){
   const view=findrViews[which], item=s=>el(view.prefix+s), selected=el(view.picker).value, info=view.catalogue.get(selected);
-  const station=item('Station'),trainer=item('TrainerFrame'),map=item('MapFrame');
+  const station=item('Station');let trainer=item('TrainerFrame'),map=item('MapFrame');
   station.hidden=!info;
   if(view.mounted!==selected){
-   for(const node of [trainer,map])node.removeAttribute('src');
+   const fresh=node=>{if(!node.hasAttribute('src'))return node;const replacement=node.cloneNode(false);replacement.removeAttribute('src');node.replaceWith(replacement);return replacement;};
+   trainer=fresh(trainer);map=fresh(map);
    view.mounted=selected;view.tab='trainer';
   }
   trainer.hidden=!info||view.tab!=='trainer';
@@ -10597,11 +10628,112 @@ function firePracticePanelFrame(){
  }
  function wireFindrTrainer(which){
   const view=findrViews[which],picker=el(view.picker);
-  picker.append(...Array.from(view.catalogue,([id,info])=>new Option(info.name,id)));
+  if(which==='fire')paintPanelType('all');
+  else picker.append(...Array.from(view.catalogue,([id,info])=>new Option(info.name,id)));
   picker.onchange=()=>{if(which==='fire')fireSaveSiteSettings('PracticePanelModel');paintFindrTrainer(which);};
   el(view.prefix+'Trainer').onclick=()=>{view.tab='trainer';paintFindrTrainer(which);};
   el(view.prefix+'MenuMap').onclick=()=>{view.tab='map';paintFindrTrainer(which);};
   el(view.host).addEventListener('toggle',()=>{if(which==='fire')paintPracticePanel();paintFindrTrainer(which);});
+ }
+ const conventionalPracticePanels=new Set(['c-tec-cfp-standard','kentec-sigma-cp','twinflex']);
+ function paintPanelType(type){
+  const picker=el('PracticePanelModel'),last=picker.value;
+  el('PracticePanelType').value=type;
+  picker.replaceChildren(new Option('Generic fire panel','generic'),...Array.from(findrFireEmulators)
+   .filter(([id])=>type==='all'||(conventionalPracticePanels.has(id)?'conventional':'addressable')===type)
+   .map(([id,e])=>new Option(e.name+(id==='twinflex'?' · two-wire':''),id)));
+  if(Array.from(picker.options).some(o=>o.value===last))picker.value=last;
+  paintFindrTrainer();
+ }
+ function recommendPanelType(){
+  const types=new Set(model?.parts?.flatMap(p=>p.local.practiceWiring||[])||model?.practiceWiring||[]);
+  const type=types.size===1?[...types][0]:'all';
+  el('PracticePanelTypeHint').textContent=type==='all'?(types.size?'As-fit contains both wiring types. Showing all panels.':'No completed As-fit circuit on this view. Showing all panels.'):'Suggested from completed '+type+' As-fit wiring. This does not check panel compatibility.';
+  paintPanelType(type);
+ }
+ let panelFloatKind=null,floatDrag=null,floatPosition=null;
+ function placeFloatingPanel(x,y){
+  const panel=el('PanelFloat'),vp=window.visualViewport;
+  const left=vp?.offsetLeft||0,top=vp?.offsetTop||0,w=vp?.width||innerWidth,h=vp?.height||innerHeight;
+  const r=panel.getBoundingClientRect();
+  floatPosition={x:Math.max(left+6,Math.min(x,left+w-r.width-6)),y:Math.max(top+6,Math.min(y,top+h-r.height-6))};
+  Object.assign(panel.style,{left:floatPosition.x+'px',top:floatPosition.y+'px',right:'auto',bottom:'auto'});
+ }
+ function fitFloatingPanel(){
+  if(!panelFloatKind)return;
+  const r=el('PanelFloat').getBoundingClientRect(),pos=floatPosition;
+  placeFloatingPanel(pos?.x??r.left,pos?.y??r.top);
+ }
+ function minimiseFloatingPanel(minimise){
+  const panel=el('PanelFloat'),button=el('FloatMin');
+  const before=panel.getBoundingClientRect();
+  panel.toggleAttribute('data-minimised',minimise);el('FloatContents').hidden=minimise;
+  const action=minimise?'Restore panel':'Minimise panel';
+  button.textContent=minimise?'▢':'−';button.setAttribute('aria-label',action);button.title=action;
+  button.setAttribute('aria-expanded',String(!minimise));
+  placeFloatingPanel(before.right-panel.getBoundingClientRect().width,before.top);
+ }
+ function closeFloatingPanel(returnFocus=false){
+  if(!panelFloatKind)return;
+  const kind=panelFloatKind,fireMode=kind==='fire',launch=el(fireMode?'FloatFireOpen':'IntruderFindrPanel');
+  panelFloatKind=null;el('PanelFloat').hidden=true;floatDrag=null;
+  el(findrViews[kind].host).open=false;launch.setAttribute('aria-expanded','false');
+  if(returnFocus&&launch.getClientRects().length)launch.focus({preventScroll:true});
+ }
+ function openFloatingPanel(kind){
+  if(panelFloatKind&&panelFloatKind!==kind)closeFloatingPanel();
+  panelFloatKind=kind;
+  const fireMode=kind==='fire',panel=el('PanelFloat');
+  el('PracticePanel').hidden=!fireMode;el('IntruderFindrBody').hidden=fireMode;
+  el('FloatTitle').textContent=fireMode?'Practice fire panel':'Practice intruder keypad';
+  el(fireMode?'FloatFireOpen':'IntruderFindrPanel').setAttribute('aria-expanded','true');
+  panel.hidden=false;el(findrViews[kind].host).open=true;minimiseFloatingPanel(false);
+  el('FloatGrip').focus({preventScroll:true});
+ }
+ function bindFloatingPanel(){
+  const grip=el('FloatGrip');
+  el('FloatFireOpen').onclick=()=>openFloatingPanel('fire');
+  el('IntruderFindrPanel').onclick=()=>openFloatingPanel('intruder');
+  let lastTouchAction=null;
+  d.addEventListener('click',e=>{
+   const hit=lastTouchAction;
+   if(!hit||!e.detail||performance.now()-hit.at>=650||Math.hypot(e.clientX-hit.x,e.clientY-hit.y)>16)return;
+   e.preventDefault();e.stopImmediatePropagation();
+  },true);
+  const action=(button,run)=>{
+   let touch=null;
+   button.onpointerdown=e=>{if(e.pointerType==='touch')touch={id:e.pointerId,x:e.clientX,y:e.clientY};};
+   button.onpointercancel=()=>{touch=null;};
+   button.onpointerup=e=>{
+    if(e.pointerType!=='touch'||touch?.id!==e.pointerId)return;
+    const start=touch;touch=null;
+    if(Math.hypot(start.x-e.clientX,start.y-e.clientY)>14||!button.contains(document.elementFromPoint(e.clientX,e.clientY)))return;
+    lastTouchAction={at:performance.now(),x:e.clientX,y:e.clientY};run();
+   };
+   button.onclick=run;
+  };
+  action(el('FloatClose'),()=>closeFloatingPanel(true));
+  action(el('FloatMin'),()=>minimiseFloatingPanel(!el('FloatContents').hidden));
+  el('PracticePanelType').onchange=e=>paintPanelType(e.target.value);
+  grip.onpointerdown=e=>{
+   if(e.button!==0||floatDrag)return;
+   e.preventDefault();grip.focus({preventScroll:true});
+   const r=el('PanelFloat').getBoundingClientRect();
+   floatDrag={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top};
+   grip.setPointerCapture(e.pointerId);
+  };
+  grip.onpointermove=e=>{if(floatDrag?.id!==e.pointerId)return;e.preventDefault();placeFloatingPanel(e.clientX-floatDrag.x,e.clientY-floatDrag.y);};
+  grip.onlostpointercapture=()=>{floatDrag=null;};
+  grip.onkeydown=e=>{
+   const dx=e.key==='ArrowRight'?16:e.key==='ArrowLeft'?-16:0,dy=e.key==='ArrowDown'?16:e.key==='ArrowUp'?-16:0;
+   if(!dx&&!dy)return;
+   e.preventDefault();e.stopPropagation();
+   const r=el('PanelFloat').getBoundingClientRect();placeFloatingPanel(r.left+dx,r.top+dy);
+  };
+  window.addEventListener('resize',fitFloatingPanel);
+  window.visualViewport?.addEventListener('resize',fitFloatingPanel);
+  window.visualViewport?.addEventListener('scroll',fitFloatingPanel);
+  d.addEventListener('cancel',e=>{if(panelFloatKind){e.preventDefault();closeFloatingPanel(true);}});
  }
  const practicePanelStates=new WeakMap();
  function practicePanelState(r){
@@ -10987,8 +11119,9 @@ function fireStop(reset=true){
  fireSirenSync();
 }
 function fireReset(){
+ closeFloatingPanel();
  fireCompareStop();fireComparePair=null;el('FireScenarioStair').value='';
- fireStop();fire.origin=null;fire.route=[];fire.edit='';fire.cursor=null;fire.layer=null;fire.sceneProject=null;fireFigureCache=null;el('FireDisplay').value='figures';el('PracticePanelModel').value='generic';paintFindrTrainer();fire.showRooms=false;fire.trialSeed=null;fire.lastRunSeed=null;fire.repeatSeedOnce=false;fire.startUndo=[];fire.placeNote='';fire.started=false;fireAssistPlanRestore(null);el('FireExamples').open=false;el('FireCompare').open=false;el('FireKeyEvents').open=false;el('FireReview').hidden=true;el('FireFollowPerson').value='';
+ fireStop();fire.origin=null;fire.route=[];fire.edit='';fire.cursor=null;fire.layer=null;fire.sceneProject=null;fireFigureCache=null;el('FireDisplay').value='figures';el('PracticePanelModel').value='generic';paintPanelType('all');fire.showRooms=false;fire.trialSeed=null;fire.lastRunSeed=null;fire.repeatSeedOnce=false;fire.startUndo=[];fire.placeNote='';fire.started=false;fireAssistPlanRestore(null);el('FireExamples').open=false;el('FireCompare').open=false;el('FireKeyEvents').open=false;el('FireReview').hidden=true;el('FireFollowPerson').value='';
  for(const id of ['FireDrill','FirePlan','FireSettings','FireAssumptions','FireRunDetails','FireSignHelp','PracticePanel','PracticePanelLog'])el(id).open=false;el('FireFollowSigns').checked=false;el('FireCrowd').checked=true;el('FireReroute').checked=true;el('FireSmoke').value='advanced';el('FireSmokeLeak').checked=true;el('FirePeopleCount').value='6';el('FireSpeed').value='1';el('FireDelay').value='15';el('FireSpread').value='1';el('FireSlabDelay').value='85';el('FireWall').value='180';el('FireDoor').value='120';el('FireLength').value='300';el('FirePlayback').value='1';fire.show=true;
 }
 const fireT=t=>fmt(Math.round(t))+' s';
@@ -12333,6 +12466,7 @@ function fireSeekTo(t){
 function fireBind(){
  wireFindrTrainer('fire');
  wireFindrTrainer('intruder');
+ bindFloatingPanel();
  el('PracticePanelAck').onclick=()=>{
   const r=fire.run,frame=firePracticePanelFrame();
   if(!r||r.opening||!frame?.alarm)return;
@@ -13747,7 +13881,7 @@ function open(demo=false,building=null){
  }
  const priorCoverage=d.open&&isFire()&&!demo?fire.show:true;
  if(!d.open)showSecurityCoverage=true;
- buildingLoad++;resetWalk(true);resetHorde(true);fireReset();model=building||buildModel(demo);fire.show=priorCoverage;if(isFire()&&fireHasMarks(model)&&!model.demo){el('FireFollowSigns').checked=true;el('FireSpeed').value='2.4';}if(isFire()){fireCompareUi();fireRestoreBaseline();}person=null;personPlacing=false;personDrag=null;recordingWidths.clear();el('PersonPanel').open=false;el('FaceHeight').value='1.6';el('FaceHeading').value='0';el('FaceGoal').value='40';pickedCameras=null;el('CameraPicker').hidden=true;el('PickCameras').setAttribute('aria-expanded','false');target=null;if(!swapping){angle=-.61;elevation=defaultViewElevation;}drag=null;pinch=null;heightDrag=null;pitchDrag=null;pointers.clear();usedGesture=false;
+ buildingLoad++;resetWalk(true);resetHorde(true);fireReset();model=building||buildModel(demo);fire.show=priorCoverage;if(isFire()&&fireHasMarks(model)&&!model.demo){el('FireFollowSigns').checked=true;el('FireSpeed').value='2.4';}if(isFire()){fireCompareUi();fireRestoreBaseline();recommendPanelType();}person=null;personPlacing=false;personDrag=null;recordingWidths.clear();el('PersonPanel').open=false;el('FaceHeight').value='1.6';el('FaceHeading').value='0';el('FaceGoal').value='40';pickedCameras=null;el('CameraPicker').hidden=true;el('PickCameras').setAttribute('aria-expanded','false');target=null;if(!swapping){angle=-.61;elevation=defaultViewElevation;}drag=null;pinch=null;heightDrag=null;pitchDrag=null;pointers.clear();usedGesture=false;
  fitZoom(1,{x:250,y:150});
  el('Floor').textContent=model.name;
  const all=el('AllFloors');all.hidden=demo||(isFire()&&!!model.uncalibrated)||(state.floors||[]).length<2;all.disabled=false;all.textContent=model.parts?'Current floor':'All floors';all.setAttribute('aria-pressed',String(!!model.parts));
