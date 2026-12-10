@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orisec CP practice keypad</title>
+<link rel="stylesheet" href="/apps/findr/app/practice.css">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#0a151d}
+body{display:grid;place-items:center}
+#face{position:absolute;left:50%;top:50%;width:460px;margin:0;transform:translate(-50%,-50%) scale(var(--scale,1))}
+#face .practice-keypad{width:460px;margin:0;color:#131d25}
+#face button{font-family:system-ui,sans-serif;touch-action:manipulation;cursor:default}
+#face button[data-next]{cursor:pointer;outline:3px solid #fff39a;box-shadow:0 0 0 6px #f4bf37,0 0 14px 7px #f4ca64;z-index:2}
+#face button[aria-disabled=true]{pointer-events:none}
+#face .practice-keypad:focus{outline:none}
+#face .practice-lcd{font-family:ui-monospace,monospace}
+#loading{width:24px;height:24px;border:3px solid #596a75;border-right-color:#ffe47d;border-radius:50%;animation:turn .75s linear infinite}
+#loading[hidden],#face[hidden]{display:none}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#loading{animation:none}}
+</style></head>
+<body><main id="face" aria-label="Orisec CP simulated practice keypad" hidden></main><div id="loading" role="status" aria-label="Loading keypad"></div>
+<script type="module">
+const base='/apps/findr/app/', target='user-full-arm', token=new URLSearchParams(location.search).get('session');
+const face=document.getElementById('face'),loading=document.getElementById('loading');
+const signal=type=>{const frame=window.frameElement;if(frame)frame.dispatchEvent(new CustomEvent('zone-orisec-practice',{detail:{type,session:token}}));};
+let model,state,hint,paintKeypad,pressKey,getView,advance,profile,expected=null,done=false;
+const fit=()=>{if(face.hidden)return;const rect=face.offsetHeight;if(rect)face.style.setProperty('--scale',Math.min(1,(innerWidth-24)/460,(innerHeight-24)/rect));};
+function draw(){
+ const view=getView(model,state),armed=view.panel.armed&&view.panel.armingMode==='Full set';
+ const screen=armed?{heading:'Full set',lines:['Full set','SIMULATION ONLY']}:view.screen;
+ // The trainer guides navigation; Enter then follows its native action and confirmation screens.
+ const next=hint.status==='active'?hint.nextKey:hint.status==='complete'&&(view.node.id===target||view.mode==='confirm')?'enter':null;
+ expected=!armed&&next&&!/^\d+$/.test(next)?next:null;
+ face.innerHTML=paintKeypad(profile,screen,state);
+ face.querySelector('[data-practice-keyboard]').tabIndex=-1;
+ for(const key of face.querySelectorAll('button[data-key]')){
+  key.tabIndex=-1;
+  if(key.dataset.key!==expected)key.setAttribute('aria-disabled','true');
+  else{key.setAttribute('data-next','');key.setAttribute('aria-label','Enter: highlighted next step');key.tabIndex=0;}
+ }
+ fit();
+ if(expected)face.querySelector('[data-next]').focus({preventScroll:true});
+ if(armed&&!done){done=true;document.documentElement.dataset.armStatus='full-set';setTimeout(()=>signal('zone-orisec-set'),950);}
+}
+face.addEventListener('click',e=>{
+ const key=e.target.closest('button[data-key]');if(!key||key.dataset.key!==expected||done)return;
+ const prev=state;state=pressKey(model,state,expected);
+ if(hint.status==='active')hint=advance(model,hint,prev,state,expected);
+ draw();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();signal('zone-orisec-close');}});
+window.addEventListener('resize',fit);
+async function run(){
+ const [engine,guide,view,pr,m]=await Promise.all([
+  import(base+'emulator-engine.mjs?findr_release=0.46.68'),import(base+'emulator-hints.mjs'),import(base+'practice.mjs'),
+  fetch(base+'data/practice.json').then(r=>{if(!r.ok)throw Error('Profile unavailable');return r.json();}),
+  fetch(base+'data/menu-maps/orisec-cp.json').then(r=>{if(!r.ok)throw Error('Menu unavailable');return r.json();})
+ ]);
+ profile=pr.profiles.find(p=>p.id==='orisec-cp');model=engine.buildEmulatorModel(m,profile);
+ const started=guide.startHints(model,engine.createEmulatorState(model),target);
+ state=started.state;hint=started.hint;advance=guide.advanceHints;getView=engine.emulatorView;pressKey=engine.pressEmulatorKey;paintKeypad=view.keypadFace;
+ if(hint.status!=='active'||hint.nextKey!=='enter')throw Error('Arming hint unavailable');
+ loading.hidden=true;face.hidden=false;draw();
+}
+run().catch(()=>{loading.hidden=true;signal('zone-orisec-unavailable');});
+</script></body></html>

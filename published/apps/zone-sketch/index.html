@@ -1993,6 +1993,12 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dDialog .zs3dPanelLaunch{margin:.35rem 0;font-weight:700}
 #zs3dPanelFloat{position:fixed;z-index:10;inset:auto max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) auto;width:min(34rem,calc(100vw - 24px));max-height:min(67vh,680px);max-height:min(67dvh,680px);display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;border:1px solid #8a9eae;border-radius:12px;background:#f6f8fb;box-shadow:0 12px 36px #071d3f55}
 #zs3dPanelFloat[data-minimised]{width:min(20rem,calc(100vw - 24px))}
+#zs3dPanelFloat[data-keypad-only]{width:min(29rem,calc(100vw - 24px))}
+#zs3dPanelFloat[data-keypad-only][data-minimised]{width:132px}
+#zs3dPanelFloat[data-keypad-only] #zs3dFloatTitle,#zs3dPanelFloat[data-keypad-only] #zs3dIntruderFindrBody{display:none}
+#zs3dPanelFloat[data-keypad-only] #zs3dFloatContents{padding:0;overflow:hidden;background:#0a151d}
+#zs3dOrisecArmFrame{display:block;width:100%;height:min(380px,calc(67dvh - 51px));border:0}
+#zs3dOrisecArmFrame[hidden]{display:none}
 #zs3dPanelFloat[hidden],#zs3dFloatContents[hidden],#zs3dPanelFloat details[hidden]{display:none}
 #zs3dPanelFloat .zs3dFloatBar{display:flex;align-items:center;gap:4px;padding:3px 5px;background:#102e43;color:#fff}
 #zs3dFloatGrip{flex:1;align-self:stretch;display:flex;align-items:center;gap:8px;min-width:0;padding:0 7px;cursor:grab;touch-action:none;user-select:none;outline-offset:-2px}
@@ -2432,7 +2438,9 @@ body.cctvWorkspace .busy{z-index:120}
    <button type="button" id="zs3dFloatMin" aria-controls="zs3dFloatContents" aria-expanded="true" aria-label="Minimise panel" title="Minimise panel">−</button>
    <button type="button" id="zs3dFloatClose" aria-label="Close practice panel" title="Close practice panel">×</button>
   </div>
+  <p id="zs3dFloatAlert" class="zs3dMeta" role="status" hidden></p>
   <div id="zs3dFloatContents">
+   <iframe id="zs3dOrisecArmFrame" title="Orisec CP simulated arming keypad" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" hidden></iframe>
    <details id="zs3dPracticePanel" class="zs3dFireTask" data-state="normal">
     <summary>Practice fire panel <span id="zs3dPracticePanelBadge" class="zs3dMeta"></span></summary>
     <label class="zs3dModelSelect">Panel type
@@ -10664,7 +10672,33 @@ function firePracticePanelFrame(){
   el('PracticePanelTypeHint').textContent=type==='all'?(types.size?'As-fit contains both wiring types. Showing all panels.':'No completed As-fit circuit on this view. Showing all panels.'):'Suggested from completed '+type+' As-fit wiring. This does not check panel compatibility.';
   paintPanelType(type);
  }
- let panelFloatKind=null,floatDrag=null,floatPosition=null;
+ let panelFloatKind=null,floatDrag=null,floatPosition=null,orisecArmSession='';
+ function clearOrisecArm(){
+  if(!orisecArmSession)return;
+  orisecArmSession='';const frame=el('OrisecArmFrame');frame.hidden=true;frame.removeAttribute('src');
+  el('PanelFloat').removeAttribute('data-keypad-only');
+ }
+ function showOrisecArm(){
+  if(!orisecArmSession){
+   orisecArmSession=globalThis.crypto?.randomUUID?.()||String(Math.random()).slice(2);
+   const frame=el('OrisecArmFrame');el('PanelFloat').setAttribute('data-keypad-only','');
+   frame.hidden=false;frame.src='./orisec-keypad.html?session='+encodeURIComponent(orisecArmSession);
+  }
+  openFloatingPanel('intruder');
+ }
+ el('OrisecArmFrame').addEventListener('zone-orisec-practice',e=>{
+  if(!orisecArmSession||e.detail?.session!==orisecArmSession||!hordeArmStage)return;
+  if(e.detail.type==='zone-orisec-close'){closeFloatingPanel(true);return;}
+  if(e.detail.type==='zone-orisec-unavailable'){
+   clearOrisecArm();el('FloatAlert').hidden=false;
+   el('FloatAlert').textContent='Orisec keypad unavailable. Close this window and reconnect to FINDR to try again.';
+   return;
+  }
+  if(e.detail.type==='zone-orisec-set'&&el('OrisecArmFrame').contentDocument?.documentElement?.dataset.armStatus==='full-set'&&model?.discipline==='security'&&horde.mode!=='running'){
+   if(!hordeReadyToStart()||!hordePaths().length){closeFloatingPanel(true);return;}
+   hordeArmStage='';closeFloatingPanel();startPreparedHorde();el('HordeRun').focus({preventScroll:true});
+  }
+ });
  function placeFloatingPanel(x,y){
   const panel=el('PanelFloat'),vp=window.visualViewport;
   const left=vp?.offsetLeft||0,top=vp?.offsetTop||0,w=vp?.width||innerWidth,h=vp?.height||innerHeight;
@@ -10689,7 +10723,7 @@ function firePracticePanelFrame(){
  function closeFloatingPanel(returnFocus=false){
   if(!panelFloatKind)return;
   const kind=panelFloatKind,fireMode=kind==='fire',launch=el(fireMode?'FloatFireOpen':'IntruderFindrPanel');
-  panelFloatKind=null;el('PanelFloat').hidden=true;floatDrag=null;
+  panelFloatKind=null;el('PanelFloat').hidden=true;floatDrag=null;el('FloatAlert').hidden=true;clearOrisecArm();
   el(findrViews[kind].host).open=false;launch.setAttribute('aria-expanded','false');
   if(!fireMode&&hordeArmStage){hordeArmStage='';paintHorde();}
   if(returnFocus&&launch.getClientRects().length)launch.focus({preventScroll:true});
@@ -10698,12 +10732,12 @@ function firePracticePanelFrame(){
   if(panelFloatKind&&panelFloatKind!==kind)closeFloatingPanel();
   panelFloatKind=kind;
   const fireMode=kind==='fire',panel=el('PanelFloat');
-  el('PracticePanel').hidden=!fireMode;el('IntruderFindrBody').hidden=fireMode;
+  el('PracticePanel').hidden=!fireMode;el('IntruderFindrBody').hidden=fireMode||!!orisecArmSession;
   el('FloatTitle').textContent=fireMode?'Practice fire panel':'Practice intruder keypad';
   el(fireMode?'FloatFireOpen':'IntruderFindrPanel').setAttribute('aria-expanded','true');
-  panel.hidden=false;el(findrViews[kind].host).open=true;minimiseFloatingPanel(false);
+  panel.hidden=false;el(findrViews[kind].host).open=!orisecArmSession;minimiseFloatingPanel(false);
   el('FloatGrip').focus({preventScroll:true});
-  if(!fireMode){paintApocalypseArm();paintFindrTrainer('intruder');}
+  if(!fireMode&&!orisecArmSession){paintApocalypseArm();paintFindrTrainer('intruder');}
  }
  function bindFloatingPanel(){
   const grip=el('FloatGrip');
@@ -12950,6 +12984,7 @@ function paintApocalypseArm(){
  el('ArmCancel').hidden=running;
 }
 function resetHorde(clear=false){
+ if(orisecArmSession)closeFloatingPanel();
  hordeArmStage='';paintApocalypseArm();
  cancelAnimationFrame(horde.frame);horde.frame=0;horde.actors=[];horde.hits.clear();
  stopZombieSounds();zombieAudio.next=0;zombieAudio.turn=0;
@@ -13349,6 +13384,7 @@ el('HordeRun').onclick=()=>{
  if(!hordeReadyToStart()||!hordePaths().length)return;
  if(model.discipline==='security'){
   if(!hordeArmStage)hordeArmStage='check';
+  if(el('IntruderFindrModel').value==='orisec-cp'){showOrisecArm();paintHorde();return;}
   findrViews.intruder.tab='trainer';
   openFloatingPanel('intruder');fitFloatingPanel();paintHorde();
   (hordeArmStage==='set'?el('ArmContinue'):el('ArmStep')).focus({preventScroll:true});
