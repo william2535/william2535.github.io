@@ -44,6 +44,9 @@ const TEST_LAB_MAPS = Object.freeze([
  {id:'hochiki-firenet-plus',title:'Hochiki FireNET Plus 1127',build:'hochiki-firenet-plus'},
  {id:'potter-pfc-6006',title:'Potter PFC-6006',build:'potter-pfc-6006'},
  {id:'mircom-fx-2000-ds',title:'Mircom FX-2000 (New DS)',build:'mircom-fx-2000-ds'},
+ {id:'notifier-id2000',title:'NOTIFIER ID2000',build:'notifier-id2000'},
+ {id:'c-tec-cfp-alarmsense',title:'C-TEC CFP AlarmSense · CFP704-2',build:'c-tec-cfp-alarmsense'},
+ {id:'eaton-xdetect-event-log',title:'Eaton xDetect modular',build:'eaton-xdetect-event-log'},
  {id:'acre-vanderbilt-spc-comfort-keypad',title:'Vanderbilt SPC Comfort · SPCK620 / SPCK623',build:'acre-vanderbilt-spc-comfort-keypad',category:'security'}
 ].map(({id,title,build,category='fire'})=>Object.freeze({id,title,kind:isPublishedPanel(build)?'published-panel':'test-lab',category,mapKind:'menu',route:'./test-builds/index.html#build/'+build})));
 export const MENU_MAP_PUBLISHED=Object.freeze(TEST_LAB_MAPS.filter(map=>map.kind==='published-panel'));

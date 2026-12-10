@@ -43,7 +43,7 @@ const scenarios = {
 };
 
 export const trainer = {
-  id: 'c-tec-cfp-alarmsense',
+  id: 'c-tec-cfp-alarmsense',menuMapId:'c-tec-cfp-alarmsense',
   title: 'C-TEC CFP AlarmSense · CFP704-2',
   category: 'Fire',
   fascia: 'cfp704',

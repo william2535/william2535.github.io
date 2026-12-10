@@ -204,7 +204,7 @@ function view(state) {
 }
 
 export const trainer = {
-  id:'notifier-id2000',
+  id:'notifier-id2000',menuMapId:'notifier-id2000',
   title:'NOTIFIER ID2000',
   category:'Fire',
   scope:'ID2000 Series · Issue 4 operating manual · UK fascia · read-only reports and authorised fictional zone walk test',

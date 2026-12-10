@@ -45,7 +45,7 @@ function view(s){
  note:'Level 2 practice unlocks only the read-only history. All records are invented. Viewing a past event never changes the simulated system.'};
 }
 export const trainer={
- id:'eaton-xdetect-event-log',title:'Eaton xDetect modular',category:'Fire',packId:'eaton-cooper-fire',fascia:'eaton-xdetect-event-log',
+ id:'eaton-xdetect-event-log',menuMapId:'eaton-xdetect-event-log',title:'Eaton xDetect modular',category:'Fire',packId:'eaton-cooper-fire',fascia:'eaton-xdetect-event-log',
  image:'eaton-xdetect.webp',illustration:'eaton-xdetect-event-training.svg',
  source:{title:'Eaton xDetect installation and operation · 25-15050-I',url:guide},
  scope:'Use the modular xDetect touchscreen to filter fictional events and step through matching records. Level 1 has no history access in this practice.',

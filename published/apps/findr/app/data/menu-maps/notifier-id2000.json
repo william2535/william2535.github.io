@@ -1,0 +1,267 @@
+{
+  "schemaVersion": 1,
+  "profileId": "notifier-id2000",
+  "title": "NOTIFIER ID2000",
+  "baseline": "997-434-000-4 · Issue 4 · May 2010",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "NOTIFIER ID2000"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "NOTIFIER ID2000 operating documentation",
+      "publisher": "NOTIFIER",
+      "edition": "997-434-000-4 · Issue 4 · May 2010",
+      "url": "https://www.plpfire.co.uk/wp-content/uploads/2019/12/Notifier-ID2000-Fire-Control-Panel-User-Manual.pdf",
+      "totalPdfPages": 55
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Up / Down",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Confirm",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Back",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "top",
+      "parentId": null,
+      "label": "Top Level Display",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the main operator menu in User practice mode.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 11
+        }
+      ]
+    },
+    {
+      "id": "log-display",
+      "parentId": "top",
+      "label": "Log/Display",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Open the display branch for sample device readings or historical events.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32
+        }
+      ],
+      "code": "2",
+      "codeType": "local"
+    },
+    {
+      "id": "events",
+      "parentId": "log-display",
+      "label": "Events",
+      "kind": "status",
+      "order": 3,
+      "summary": "Browse fictional historical events in sequence.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 39
+        }
+      ],
+      "code": "1",
+      "codeType": "local"
+    },
+    {
+      "id": "date-time",
+      "parentId": "events",
+      "label": "Select Date/Time",
+      "kind": "selection",
+      "order": 4,
+      "summary": "Find a point in the fictional event history by date and hour.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 39
+        }
+      ]
+    },
+    {
+      "id": "devices",
+      "parentId": "log-display",
+      "label": "Devices",
+      "kind": "menu",
+      "order": 5,
+      "summary": "Choose the device data branch.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 33
+        }
+      ],
+      "code": "0",
+      "codeType": "local"
+    },
+    {
+      "id": "display",
+      "parentId": "devices",
+      "label": "Display",
+      "kind": "menu",
+      "order": 6,
+      "summary": "Read fictional device data without changing any records.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 33
+        }
+      ],
+      "code": "0",
+      "codeType": "local"
+    },
+    {
+      "id": "sensor",
+      "parentId": "display",
+      "label": "Sensor",
+      "kind": "status",
+      "order": 7,
+      "summary": "Review a sample sensor reading in a selected fictional zone.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 33
+        }
+      ],
+      "code": "0",
+      "codeType": "local"
+    },
+    {
+      "id": "module",
+      "parentId": "display",
+      "label": "Module",
+      "kind": "status",
+      "order": 8,
+      "summary": "Review a sample module reading in a selected fictional zone.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 33
+        }
+      ],
+      "code": "1",
+      "codeType": "local"
+    },
+    {
+      "id": "test",
+      "parentId": "top",
+      "label": "Test",
+      "kind": "menu",
+      "order": 9,
+      "summary": "Open the training zone-test branch.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17
+        }
+      ],
+      "code": "0",
+      "codeType": "local"
+    },
+    {
+      "id": "test-zone",
+      "parentId": "test",
+      "label": "Zone",
+      "kind": "command",
+      "order": 10,
+      "summary": "Start a silent fictional test on a selected practice zone.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19
+        }
+      ],
+      "code": "0",
+      "codeType": "local"
+    },
+    {
+      "id": "cancel-test",
+      "parentId": "test-zone",
+      "label": "Cancel test mode",
+      "kind": "command",
+      "order": 11,
+      "summary": "End the active fictional test and return to panel status.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Top Level Display",
+      "Log/Display",
+      "Events",
+      "Select Date/Time",
+      "Devices",
+      "Display",
+      "Sensor",
+      "Module",
+      "Test",
+      "Zone",
+      "Cancel test mode"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

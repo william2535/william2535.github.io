@@ -4,12 +4,12 @@ import {trainer as id3000} from './notifier-id3000.mjs?findr_release=0.46.20';
 import {trainer as veritas} from './veritas-r8.mjs?findr_release=0.43.95';
 import {trainer as menvier} from './menvier-ts510.mjs?findr_release=0.43.94';
 import {trainer as euroMini} from './pyronix-euro-mini.mjs?findr_release=0.43.96';
-import {trainer as id2000} from './notifier-id2000.mjs?findr_release=0.43.88';
+import {trainer as id2000} from './notifier-id2000.mjs?findr_release=0.46.97';
 import {trainer as i9851} from './scantronic-9851.mjs?findr_release=0.43.98';
 import {trainer as mxpro4} from './mxpro4-standalone.mjs?findr_release=0.46.78';
 import {trainer as kentec} from './kentec-sigma-cpa.mjs?findr_release=0.43.85';
 import {trainer as fike} from './fike-twinflexpro.mjs?findr_release=0.46.17-cabinet-practice';
-import {trainer as cfpAlarmSense} from './c-tec-cfp-alarmsense.mjs?findr_release=0.43.85';
+import {trainer as cfpAlarmSense} from './c-tec-cfp-alarmsense.mjs?findr_release=0.46.97';
 import {trainer as ts690} from './menvier-ts690.mjs?findr_release=0.43.94';
 import {trainer as pearl} from './notifier-pearl.mjs?findr_release=0.46.91';
 import {trainer as veritasPlus} from './veritas-r8-plus.mjs?findr_release=0.43.95';
@@ -160,7 +160,7 @@ import {trainer as pac165} from './pac-511-dci-indicators.mjs?findr_release=0.43
 
 import {trainer as ven166} from './ventcroft-firetrax-p8-lamps.mjs?findr_release=0.43.166';
 
-import {trainer as eat167} from './eaton-xdetect-event-log.mjs?findr_release=0.43.167';
+import {trainer as eat167} from './eaton-xdetect-event-log.mjs?findr_release=0.46.97';
 
 import {trainer as tak168} from './kentec-taktis-view-devices-standalone.mjs?findr_release=0.46.22';
 

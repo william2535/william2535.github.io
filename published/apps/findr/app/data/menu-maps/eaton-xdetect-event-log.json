@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "profileId": "eaton-xdetect-event-log",
+  "title": "Eaton xDetect modular",
+  "baseline": "25-15050-I · January 2026",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Eaton xDetect modular"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Eaton xDetect modular operating documentation",
+      "publisher": "Eaton",
+      "edition": "25-15050-I · January 2026",
+      "url": "https://www.eaton.com/content/dam/eaton/products/safety-security-emergency-communications/fire/addressable/xdetect/en/eaton-fire-systems-xdetect-installation-manual-en.pdf"
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Result arrows",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Touch the named tile",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Back",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "event-log",
+      "parentId": null,
+      "label": "Event Log",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the Event Log branch in Level 2 practice.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 197
+        }
+      ]
+    },
+    {
+      "id": "view-log",
+      "parentId": "event-log",
+      "label": "View Event Log",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Choose a filter for browsing sample historical events.",
+      "aliases": [
+        "event history"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 198
+        }
+      ]
+    },
+    {
+      "id": "filter-fire",
+      "parentId": "view-log",
+      "label": "Filter By Fires",
+      "kind": "selection",
+      "order": 3,
+      "summary": "View historical sample fire events.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 198
+        }
+      ]
+    },
+    {
+      "id": "filter-fault",
+      "parentId": "view-log",
+      "label": "Filter By Faults",
+      "kind": "selection",
+      "order": 4,
+      "summary": "View historical sample fault events.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 198
+        }
+      ]
+    },
+    {
+      "id": "filter-test",
+      "parentId": "view-log",
+      "label": "Filter By Test",
+      "kind": "selection",
+      "order": 5,
+      "summary": "View historical sample test events.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 198
+        }
+      ]
+    },
+    {
+      "id": "filter-disablement",
+      "parentId": "view-log",
+      "label": "Filter By Disablements",
+      "kind": "selection",
+      "order": 6,
+      "summary": "Read past sample records; this does not disable anything.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 198
+        }
+      ]
+    },
+    {
+      "id": "filter-date",
+      "parentId": "view-log",
+      "label": "Filter By Date",
+      "kind": "selection",
+      "order": 7,
+      "summary": "Select a sample date to narrow the history.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 198
+        }
+      ]
+    },
+    {
+      "id": "filter-all",
+      "parentId": "view-log",
+      "label": "No Filter",
+      "kind": "selection",
+      "order": 8,
+      "summary": "Browse all fictional events across categories.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 198
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Event Log",
+      "View Event Log",
+      "Filter By Fires",
+      "Filter By Faults",
+      "Filter By Test",
+      "Filter By Disablements",
+      "Filter By Date",
+      "No Filter"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}
