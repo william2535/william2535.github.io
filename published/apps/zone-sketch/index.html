@@ -9483,6 +9483,14 @@ function simulateFireCrowd(actors,field,start,speed,duration,seed,options={}){
   a.events.push({at:t,reason:'headsToWindow'});
  };
  const alternateWindowExit=(at,t,why)=>options.windowExit?options.windowExit(at,t):options.reroute?.(at,t,why);
+ const canLeaveWindow=a=>a.outcome==='signal'&&a.signalTarget?.far&&a.helpVictim==null&&(!a.planPhase||a.planPhase==='missed');
+ const windowCrossingClear=(at,w,t)=>field.sample(at)>t+.875&&field.sample(w.far)>t+.875&&
+   !fireHazardSegment(field,t+.875,at,w.mid)&&!fireHazardSegment(field,t+.875,w.mid,w.far);
+ const beginWindowJump=(a,at,t,why)=>{
+  const w=a.signalTarget,angle=Math.atan2(w.far.y-at.y,w.far.x-at.x);
+  a.windowJump={at:t,from:at,mid:w.mid,far:w.far,angle};a.outcome='jumping';
+  a.events.push({at:t,reason:'windowJump',why});
+ };
  const plan=options.assistPlan?.pair?options.assistPlan:null;
  const assigned=new Set(plan?.pair||[]);
  if(plan)for(const [slot,i] of plan.pair.entries()){
@@ -9555,6 +9563,7 @@ function simulateFireCrowd(actors,field,start,speed,duration,seed,options={}){
    a.directExit=!!route.directExit;a.guidingSign=route.guidingSign;a.stuck=route.stuck;
   }
   if(options.smoke)for(const [i,a] of people.entries()){
+   if(a.outcome==='jumping'||a.outcome==='hospitalised')continue;
    const at=current[i];
    const visible=!!at&&a.outcome!=='fatal'&&a.outcome!=='exit'&&!(a.exit&&!a.queueGate&&a.walked>=a.length-1.24&&a.walked>0);
    a.thickness=visible?(options.smoke.density?.(at,t)??(options.smoke.sample(at)<=t?1:0)):0;
@@ -9572,6 +9581,13 @@ function simulateFireCrowd(actors,field,start,speed,duration,seed,options={}){
    }
    const dose=a.exposure=(a.exposure||0)+dt*(.38+.62*a.thickness);
    const threshold=(fireSmokePractice.collapseFrom+fireSmokePractice.collapseRange*fireSmokeRoll(seed,i,9001))*(sensitive[i] ? .44 : 1);
+   // Reuse the fictional window sequence just before smoke would stop an occupant who is already signalling.
+   if(canLeaveWindow(a)&&dose+1.25*(.38+.62*a.thickness)>=threshold&&windowCrossingClear(at,a.signalTarget,t)){
+    const alternate=alternateWindowExit(at,t,'sign');
+    if(!alternate?.exit||alternate.points.length<2){
+     beginWindowJump(a,at,t,'smoke');moving[i]=false;continue;
+    }
+   }
    if(dose>=threshold){
     a.outcome='unresponsive';a.ended=t;a.heldAt=at;a.events.push({at:t,reason:sensitive[i]?'sensitiveStop':'smokeStop'});moving[i]=false;continue;
    }
@@ -9851,8 +9867,7 @@ function simulateFireCrowd(actors,field,start,speed,duration,seed,options={}){
    if(a.outcome==='signal'&&a.signalTarget&&a.helpVictim==null&&(!a.planPhase||a.planPhase==='missed')&&field.sample(at)>t){
     const w=a.signalTarget;
     const timeToJump=!!w.far&&t>a.signalSince&&t>=w.fireInRoomAt;
-    const crossingClear=timeToJump&&field.sample(at)>t+.875&&field.sample(w.far)>t+.875&&
-      !fireHazardSegment(field,t+.875,at,w.mid)&&!fireHazardSegment(field,t+.875,w.mid,w.far);
+    const crossingClear=timeToJump&&windowCrossingClear(at,w,t);
     const check=crossingClear||t>=(a.nextWindowExitCheck??0);
     const route=check?alternateWindowExit(at,t,'sign'):null;
     if(check)a.nextWindowExitCheck=t+1.25;
@@ -9861,10 +9876,8 @@ function simulateFireCrowd(actors,field,start,speed,duration,seed,options={}){
      a.reroutes++;a.lastReroute=t;a.lastRerouteWhy='sign';
      a.events.push({at:t,reason:'reroute',why:'sign',door:a.exitDoor});
     }else if(crossingClear){
-     const angle=Math.atan2(w.far.y-at.y,w.far.x-at.x);
-     a.windowJump={at:t,from:at,mid:w.mid,far:w.far,angle};a.outcome='jumping';
-     a.events.push({at:t,reason:'windowJump'});
-     a.frames.push({x:at.x,y:at.y,z:0,angle,status:'jumping',reaction:'jumping',down:false});
+     beginWindowJump(a,at,t,'fire');
+     a.frames.push({x:at.x,y:at.y,z:0,angle:a.windowJump.angle,status:'jumping',reaction:'jumping',down:false});
      continue;
     }
    }
@@ -11966,7 +11979,7 @@ function fireKeyEventsUi(r){
  if(r.manual)add(r.alarm,'Person '+(r.manual.person+1)+' presses '+r.manual.device.name+(r.manual.floor?' ('+r.manual.floor+')':'')+' · alarm',r.manual.person+1);else {const hit=r.impacts.find(h=>h.at===r.alarm&&h.fromSmoke);add(r.alarm,hit?'Alarm · '+hit.name+' responds to thick grey smoke':'Alarm · marked fire doors shut');}add(r.field.breakout,'Fire breaks out of the starting room');
  for(const [label,field] of [['Fire',r.field],['Smoke',r.smoke]])for(const e of field?.transfers||[])add(e.at,e.kind==='floor'?'Fire burns through the floor · '+e.from+' → '+e.to:label+' reaches '+e.to+' via Stair '+e.no);
  for(const [i,a] of r.crowd.entries()){
-  for(const e of a.events)add(e.at,'Person '+(i+1)+(e.stair?' takes Stair '+e.stair.no+' to '+e.stair.to:({reroute:e.why==='exitSmoke'?' takes a clearer marked exit':e.why==='exitQueue'?' takes a marked exit with a shorter queue':e.why==='smoke'?' changes route in low visibility':e.why==='sign'?' finds a different marked route':' changes route because fire blocks the way',needsCue:' waits for a clearer cue',searchForExit:' looks around for another marked exit',needsRunner:' waits to see someone running or smoke',alarmRun:' starts running at the alarm',seesOwnSmoke:' spots smoke and starts moving without waiting for another runner',seesRunner:' sees Person '+e.runner+' running and gets moving',smokeObscured:' pauses as dense smoke obscures the way ahead',smokeNoAlternative:' checks for another route; none found',bump:' falls after a bump',blocked:' hesitates at a blocked route',cornered:' pauses to look for another way',signal:' waves for help at a window · still inside',headsToWindow:' heads to a reachable window to signal',stepsAroundCrowd:' finds room to move around the crowd',windowJump:' jumps through a window after fire reaches the room (fictional)',hospitalised:' is hospitalised (fictional outcome)',smoke:' enters simulated smoke',smokeCrawl:' drops to a crawl in thick simulated smoke',smokeStumble:' stumbles to one knee in simulated smoke',smokeStop:' is overcome by simulated smoke · still inside',sensitiveStop:' is overcome early by simulated smoke',assistStarts:' starts helping Person '+e.victim,assistJoins:' joins the team helping Person '+e.victim,assistedExit:' is assisted to a marked exit',waitRefuge:' waits at the practice refuge · still inside',helperMeetsRefuge:' reaches the refuge as assigned',plannedEscort:' leaves the refuge with helper '+e.helper,refugeNoExit:' has no available marked route out of the refuge','spots smoke':' spots smoke and runs to a call point','smoke escape call':' spots smoke and heads for the exit via a call point','early escape':' spots smoke and heads for a marked exit','checks haze':' looks toward the smoke'}[e.reason]||'')),i+1);
+  for(const e of a.events)add(e.at,'Person '+(i+1)+(e.stair?' takes Stair '+e.stair.no+' to '+e.stair.to:({reroute:e.why==='exitSmoke'?' takes a clearer marked exit':e.why==='exitQueue'?' takes a marked exit with a shorter queue':e.why==='smoke'?' changes route in low visibility':e.why==='sign'?' finds a different marked route':' changes route because fire blocks the way',needsCue:' waits for a clearer cue',searchForExit:' looks around for another marked exit',needsRunner:' waits to see someone running or smoke',alarmRun:' starts running at the alarm',seesOwnSmoke:' spots smoke and starts moving without waiting for another runner',seesRunner:' sees Person '+e.runner+' running and gets moving',smokeObscured:' pauses as dense smoke obscures the way ahead',smokeNoAlternative:' checks for another route; none found',bump:' falls after a bump',blocked:' hesitates at a blocked route',cornered:' pauses to look for another way',signal:' waves for help at a window · still inside',headsToWindow:' heads to a reachable window to signal',stepsAroundCrowd:' finds room to move around the crowd',windowJump:e.why==='smoke'?' jumps through a window before smoke overcomes them (fictional)':' jumps through a window after fire reaches the room (fictional)',hospitalised:' is hospitalised (fictional outcome)',smoke:' enters simulated smoke',smokeCrawl:' drops to a crawl in thick simulated smoke',smokeStumble:' stumbles to one knee in simulated smoke',smokeStop:' is overcome by simulated smoke · still inside',sensitiveStop:' is overcome early by simulated smoke',assistStarts:' starts helping Person '+e.victim,assistJoins:' joins the team helping Person '+e.victim,assistedExit:' is assisted to a marked exit',waitRefuge:' waits at the practice refuge · still inside',helperMeetsRefuge:' reaches the refuge as assigned',plannedEscort:' leaves the refuge with helper '+e.helper,refugeNoExit:' has no available marked route out of the refuge','spots smoke':' spots smoke and runs to a call point','smoke escape call':' spots smoke and heads for the exit via a call point','early escape':' spots smoke and heads for a marked exit','checks haze':' looks toward the smoke'}[e.reason]||'')),i+1);
   if(a.outcome==='exit'&&!a.rescued)add(a.ended,'Person '+(i+1)+' crosses a marked exit',i+1);
   if(a.outcome==='fatal')add(a.ended,'Person '+(i+1)+' is caught by the simulated fire',i+1);
   if(a.outcome==='stuck')add(a.ended,'Person '+(i+1)+' has no onward route',i+1);
