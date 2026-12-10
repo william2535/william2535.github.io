@@ -2108,9 +2108,9 @@ body.cctvWorkspace .busy{z-index:120}
    <div class="zs3dBar"><button type="button" id="zs3dFireVolumes" aria-pressed="true">Coverage on</button><button type="button" id="zs3dFireExample" hidden>Use example route</button></div>
    <p class="zs3dMeta"><span class="fireKey smoke"></span>Smoke · <span class="fireKey heat"></span>Heat. Domes show spacing guidance, not a detector’s sensing range.</p>
    <details id="zs3dFireDrill"><summary>Fire drill · simulation</summary>
-    <p class="zs3dMeta">Place a virtual fire, then mark the route from a person’s start to the exit yourself. Single floor. Training only: no prediction of smoke, detector response, or safe evacuation.</p>
+    <p class="zs3dMeta">Place a virtual fire, then sketch a practice route or use placed evacuation signs. Single floor. Training only: no prediction of smoke, detector response, or safe evacuation.</p>
     <label class="fireSignOption"><input type="checkbox" id="zs3dFireFollowSigns">Follow evacuation signs only</label>
-    <p class="zs3dMeta" id="zs3dFireSignHelp" hidden>Add an Evacuation sign and Evacuation exit in Survey → Devices. Drag the sign to point the arrow. This exercise uses only visible signs and stops if the next one is missing.</p>
+    <p class="zs3dMeta" id="zs3dFireSignHelp" hidden>Add an Evacuation sign and Evacuation exit in Survey → Devices. Drag the sign to point the arrow. An occupant can head straight to a reachable marked exit. Otherwise they follow visible arrows and stop at a gap.</p>
     <div class="zs3dBar"><button type="button" id="zs3dFireOrigin" aria-pressed="false">Place virtual fire</button><button type="button" id="zs3dFireRoute" aria-pressed="false">Draw evacuation route</button><button type="button" id="zs3dFireUndo">Undo point</button></div>
     <details class="zs3dFireAssume"><summary>Drill assumptions</summary>
      <div class="zs3dGrid"><label>Occupant speed (m/s)<input id="zs3dFireSpeed" type="number" value="1" min=".2" max="3" step=".1"></label><label>Delay after alarm (s)<input id="zs3dFireDelay" type="number" value="15" min="0" max="120" step="1"></label></div>
@@ -2120,7 +2120,7 @@ body.cctvWorkspace .busy{z-index:120}
     <p class="zs3dMeta">The advancing colour is a coarse practice visual, not smoke or flame modelling. Detector timing is an example response, not a manufacturer value. The first simulated response starts the scenario alarm. No crowds, stairs, smoke movement or tenability are modelled.</p>
     </details>
     <div class="zs3dBar"><button type="button" id="zs3dFireRun">Start fire drill</button><button type="button" id="zs3dFireClear">Clear scenario</button></div>
-    <p id="zs3dFireStatus" role="status"></p><p id="zs3dFireClock" class="zs3dMeta"></p>
+    <p id="zs3dFireStatus" role="status"></p><p id="zs3dFireClock" class="zs3dMeta"></p><p id="zs3dFireResultNote" class="zs3dMeta" hidden>Practice only. The coloured spread doesn’t check whether a route stays safe.</p>
     <progress id="zs3dFireProgress" value="0" max="300" aria-label="Simulated drill progress" hidden></progress><p id="zs3dFireBarrierCount" class="zs3dMeta"></p><p id="zs3dFireCrossings" class="zs3dMeta" hidden></p>
     <ol id="zs3dFireTimeline" aria-label="Simulated detector responses" hidden></ol>
    </details>
@@ -7891,20 +7891,20 @@ function fireUi(){
  el('FireRun').disabled=!running&&(pending||!fire.origin||(signs&&!fire.route.length)||!!route.blocked||fireAssumptions.some(id=>!el(id).value||!el(id).checkValidity()));
  el('FireRun').textContent=running?'Stop fire drill':r?'Run again':'Start fire drill';
  el('FireClear').disabled=!fire.origin&&!fire.route.length&&!fire.edit;
- const message=r?.finished?(r.signs&&r.actors.length>1&&r.alarm!==null?fireGroupStatus(r,r.duration):r.alarm===null?'No detector triggered in this scenario. No alarm-started exit time.':r.stuck!==null&&r.stuck<=r.duration?'Occupant stuck at '+fireT(r.stuck)+' simulated. '+r.stuckReason:r.exit===null?'Simulated alarm at '+fireT(r.alarm)+'. No exit route timed.':r.exit>r.duration?'The marked exit was not reached within the simulated run. Try a longer run.':'Reached the marked exit in '+fireT(r.exit)+' simulated ('+fireT(r.alarm)+' to alarm + '+fireT(r.delay)+' delay + '+fireT(r.walk)+' walking).'):running?'Running at '+r.playback+'×. All times are simulated.':model.approx?'Calibrate this floor first, or try the example.':model.buildingHidden?'Show the building layer before running the drill.':model.wallLimit?'This view doesn’t include all walls; use a smaller plan.':route.blocked?'Route leg '+route.blocked+' crosses a drawn wall. Undo that point and mark a doorway.':fire.edit==='origin'?'Tap the floor to set the virtual fire origin.':fire.edit==='route'?(signs?'Tap up to six occupant starts on the floor. Tap Start when ready.':'Mark the start, then waypoints and the exit on this floor.'):fire.origin?'Virtual origin set'+(signs?(fire.route.length?' · Occupant start set.':' · Place an occupant start.'):(route.length?' · '+fmt(route.length)+' m route.':'. Mark an evacuation route to estimate a time.')):'Place a virtual fire to start.';
+ const message=r?.finished?(r.signs&&r.actors.length>1&&r.alarm!==null?fireGroupStatus(r,r.duration):r.alarm===null?'No detector triggered in this scenario. No alarm-started route time.':r.stuck!==null&&r.stuck<=r.duration?'Occupant stuck at '+fireT(r.stuck)+' simulated. '+r.stuckReason:r.exit===null?'Simulated alarm at '+fireT(r.alarm)+'. No route timed.':r.exit>r.duration?(r.signs?'The marked exit wasn’t reached':'The end of the sketched route wasn’t reached')+' within the simulated run. Try a longer run.':(r.signs?'Reached the marked exit in ':'Reached the end of the sketched route in ')+fireT(r.exit)+' simulated ('+fireT(r.alarm)+' to alarm + '+fireT(r.delay)+' delay + '+fireT(r.walk)+(r.speed>=2?' running).':' walking).')):running?'Running at '+r.playback+'×. All times are simulated.':model.approx?'Calibrate this floor first, or try the example.':model.buildingHidden?'Show the building layer before running the drill.':model.wallLimit?'This view doesn’t include all walls; use a smaller plan.':route.blocked?'Route leg '+route.blocked+' crosses a drawn wall. Undo that point and mark a doorway.':fire.edit==='origin'?'Tap the floor to set the virtual fire origin.':fire.edit==='route'?(signs?'Tap up to six occupant starts on the floor. Tap Start when ready.':'Mark the start, then waypoints and the end of the route on this floor.'):fire.origin?'Virtual origin set'+(signs?(fire.route.length?' · Occupant start set.':' · Place an occupant start.'):(route.length?' · '+fmt(route.length)+' m route.':'. Mark an evacuation route to estimate a time.')):'Place a virtual fire to start.';
  if(el('FireStatus').textContent!==message)el('FireStatus').textContent=message;
  paintFireTimeline();
 }
 function fireGroupStatus(r,t){
  const done=r.actors.filter(a=>a.end!==null&&a.end<=t),out=done.filter(a=>a.exit).length,stuck=done.length-out;
- return out+' of '+r.actors.length+' reached an exit · '+stuck+' stopped at a sign gap'+(done.length<r.actors.length?' · '+(r.actors.length-done.length)+' not at an endpoint':'');
+ return out+' of '+r.actors.length+' reached a marked exit · '+stuck+' stopped at a sign gap'+(done.length<r.actors.length?' · '+(r.actors.length-done.length)+' not at an endpoint':'');
 }
 function paintFireTimeline(){
  const r=fire.run,clock=el('FireClock'),list=el('FireTimeline');
  const n=r?.impacts.filter(o=>o.at<=fire.clock).length||0;
- const stat=!r?'':r.signs&&r.actors.length>1?(Math.floor(fire.clock)+' s simulated · '+fireGroupStatus(r,fire.clock)):(Math.floor(fire.clock)+' s simulated · '+n+' of '+r.impacts.length+' responses in this run'+(r.exit!==null&&fire.clock>=r.exit?' · Exit reached':r.stuck!==null&&fire.clock>=r.stuck?' · No signed route onward':r.start!==null&&fire.clock>=r.start?(r.speed>=2?' · Running':' · Walking'):r.alarm!==null&&fire.clock>=r.alarm?' · Pre-movement delay':''));
+ const stat=!r?'':r.signs&&r.actors.length>1?(Math.floor(fire.clock)+' s simulated · '+fireGroupStatus(r,fire.clock)):(Math.floor(fire.clock)+' s simulated · '+n+' of '+r.impacts.length+' responses in this run'+(r.exit!==null&&fire.clock>=r.exit?(r.signs?' · Marked exit reached':' · Route endpoint reached'):r.stuck!==null&&fire.clock>=r.stuck?' · No signed route onward':r.start!==null&&fire.clock>=r.start?(r.speed>=2?' · Running':' · Walking'):r.alarm!==null&&fire.clock>=r.alarm?' · Pre-movement delay':''));
  if(clock.textContent!==stat)clock.textContent=stat;
- const prog=el('FireProgress'),cross=el('FireCrossings');prog.hidden=!r;cross.hidden=!r;
+ const prog=el('FireProgress'),cross=el('FireCrossings');prog.hidden=!r;cross.hidden=!r;el('FireResultNote').hidden=!r;
  if(r){prog.max=r.duration;prog.value=fire.clock;let w=0,d=0;for(const e of r.field.events){if(e.at>fire.clock)break;if(e.kind==='wall')w++;else d++;}
   const events=w+' wall '+(w===1?'crossing':'crossings')+' · '+d+' fire door '+(d===1?'crossing':'crossings')+' in this drill';
   if(cross.textContent!==events)cross.textContent=events;
@@ -8035,7 +8035,7 @@ function paintFireRun(){
    const prev=fireWalker(Math.max(0,step-.15),a.points),next=fireWalker(Math.min(a.length,step+.15),a.points);
    const heading=Math.atan2(next.y-prev.y,next.x-prev.x);
    const finished=fire.clock>=a.end,moving=fire.clock>=r.start&&!finished&&a.length>0;
-   drawEvacRunner(at,heading,p,fire.clock*(r.speed>=2?8:4)+i*.9,moving,r.speed>=2,finished?(a.exit?'exit':'stuck'):'route',layer,i+1);
+   drawEvacRunner(at,heading,p,fire.clock*(r.speed>=2?8:4)+i*.9,moving,r.speed>=2,finished?(a.exit?(r.signs?'exit':'endpoint'):'stuck'):'route',layer,i+1);
   }
  }
  for(const [i,door] of (model.doors||[]).entries()){
