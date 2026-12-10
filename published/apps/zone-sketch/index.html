@@ -2020,6 +2020,11 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dDialog #zs3dHordeEntry{appearance:auto;width:19px;height:19px;min-height:19px;margin:0;padding:0;flex:none;accent-color:#164b35}
 #zs3dDialog #zs3dStairStartRow{display:flex;align-items:center;gap:8px;width:fit-content;max-width:100%}
 #zs3dDialog #zs3dStairStart{width:auto;max-width:100%;flex:1;font-size:.89rem}
+#zs3dHordeReport{margin:8px 0;padding:9px 11px;border:1px solid #c0d2c4;border-radius:9px;background:#f2f8f4}
+#zs3dHordeReport[data-gap="true"]{border-color:#ccab73;background:#fff6e5}
+#zs3dHordeReport p{margin:3px 0;overflow-wrap:anywhere}
+#zs3dHordeGap{font-weight:750}
+#zs3dHordeLocate{margin-top:6px}
 #zs3dHordeDetails{font-size:.88rem}
 #zs3dHordeResults{padding-inline-start:1.5em}
 [data-walk-trigger] circle{pointer-events:none}
@@ -2084,6 +2089,13 @@ body.cctvWorkspace .busy{z-index:120}
    <label id="zs3dHordeEntryRow" hidden><input type="checkbox" id="zs3dHordeEntry"><span>Simulate doors, windows and shutters giving way</span></label>
    <label id="zs3dStairStartRow" hidden>Stair start<select id="zs3dStairStart" aria-label="Stair starting point"></select></label>
    <p id="zs3dHordeStatus" class="zs3dMeta" role="status"></p>
+   <section id="zs3dHordeReport" aria-label="Simulation results" hidden>
+    <p id="zs3dHordeGap" role="status"></p>
+    <p id="zs3dHordeDeepest"></p>
+    <p id="zs3dHordeSilent" hidden></p>
+    <p id="zs3dHordeBasis" class="zs3dMeta"></p>
+    <button type="button" id="zs3dHordeLocate" hidden>Show on plan</button>
+   </section>
    <details id="zs3dHordeDetails" hidden><summary>Route results</summary><ul id="zs3dHordeResults"></ul></details>
   </section>
   <p id="zs3dPersonPrompt" class="zs3dMeta" role="status" hidden></p>
@@ -7636,10 +7648,10 @@ function detectorFires(o,at,walls){
  return limit>0&&distance<=limit+1e-6&&rayWallDistance(o,yaw*rad,distance,walls)>=distance-1e-6;
 }
 const HORDE_SIZE=12,HORDE_MAX_ROUTES=6;
-const horde={routes:[],actors:[],hits:new Map(),simulateEntries:false,stair:null,mode:'idle',frame:0,start:null,last:null};
+const horde={routes:[],actors:[],hits:new Map(),report:null,focusResult:null,simulateEntries:false,stair:null,mode:'idle',frame:0,start:null,last:null};
 function resetHorde(clear=false){
  cancelAnimationFrame(horde.frame);horde.frame=0;horde.actors=[];horde.hits.clear();
- horde.mode='idle';horde.start=horde.last=null;demoEntryStates.clear();
+ horde.mode='idle';horde.report=null;horde.focusResult=null;horde.start=horde.last=null;demoEntryStates.clear();
  if(clear){horde.routes=[];horde.simulateEntries=false;horde.stair=null;el('HordeEntry').checked=false;el('StairStart').value='';el('HordeDetails').open=false;}
 }
 const hordeDemoLabels=['Front door','Window 1','Window 2','Window 3','Front door','Window 3'];
@@ -7677,6 +7689,70 @@ function demoEntryWait(from,to,now){
  }
  return false;
 }
+function recordHordeOpening(actor,from,to,step){
+ if(actor.entryDistance!==null)return;
+ let best=null;
+ for(const o of horde.reportOpenings||[]){
+  if(o.a.x>Math.max(from.x,to.x)+1e-6&&o.b.x>Math.max(from.x,to.x)+1e-6||o.a.x<Math.min(from.x,to.x)-1e-6&&o.b.x<Math.min(from.x,to.x)-1e-6||
+     o.a.y>Math.max(from.y,to.y)+1e-6&&o.b.y>Math.max(from.y,to.y)+1e-6||o.a.y<Math.min(from.y,to.y)-1e-6&&o.b.y<Math.min(from.y,to.y)-1e-6)continue;
+  const hit=segmentIntersection(from,to,o.a,o.b);if(!hit)continue;
+  const dx=o.b.x-o.a.x,dy=o.b.y-o.a.y,len=Math.hypot(dx,dy);if(len<=1e-6)continue;
+  const side=p=>{const s=(dx*(p.y-o.a.y)-dy*(p.x-o.a.x))/len;return Math.abs(s)<1e-6?0:Math.sign(s);};
+  const before=side(from),after=side(to),key=o.key||o.label;
+  if(!after){if(before)actor.entryApproaches.set(key,before);continue;}
+  const approached=before||actor.entryApproaches.get(key);
+  actor.entryApproaches.delete(key);
+  if(approached&&after!==approached&&(!best||hit.t<best.t))best=hit;
+ }
+ if(best)actor.entryDistance=actor.distance+step*best.t;
+}
+function hordeOutcome(actors){
+ const metric=a=>a.entryDistance!==null&&a.distance-a.entryDistance>=.05;
+ const entries=actors.filter(metric);
+ const pool=entries.length?entries:actors.filter(a=>a.distance>=.05);
+ const value=(a,silent)=>Math.max(0,(silent?(a.firstHitDistance??a.distance):a.distance)-(entries.length?a.entryDistance:0));
+ function highest(silent){
+  let index=-1,metres=0,ties=0;
+  for(const a of pool){
+   const m=value(a,silent);
+   if(m>metres+.005){index=a.number;metres=m;ties=1;}
+   else if(index>=0&&Math.abs(m-metres)<=.005)ties++;
+  }
+  if(index<0)return null;
+  const a=pool.find(b=>b.number===index);
+  return {actor:a,metres,ties,point:silent?(a.firstHitPoint||a.at):a.at};
+ }
+ const misses=entries.filter(a=>!a.hits.size);
+ const example=misses.reduce((best,a)=>!best||a.distance-a.entryDistance>best.distance-best.entryDistance+.005?a:best,null);
+ const gapMarker=example?{actor:example,point:example.at}:null;
+ return {entered:entries.length,misses,gapMarker,unknownMisses:actors.filter(a=>a.entryDistance===null&&!a.hits.size&&a.state==='finished'&&a.distance>=.05).length,deepest:highest(false),silent:highest(true)};
+}
+function paintHordeReport(){
+ const box=el('HordeReport'),r=horde.report;
+ box.hidden=horde.mode!=='ended'||!r;
+ if(box.hidden)return;
+ box.dataset.gap=String(r.misses.length>0);
+ const count=r.misses.length, noun=count===1?'zombie':'zombies';
+ el('HordeLocate').hidden=!(r.gapMarker||r.deepest);
+ el('HordeLocate').textContent=r.gapMarker?'Show a missed route on plan':'Show furthest on plan';
+ el('HordeGap').textContent=count?'Coverage gap to review · '+count+' '+noun+' passed a marked opening or stair start with no detector hit.':
+  r.entered?'No zero-hit crossings on the tested routes.':'No crossing or stair start recorded on the tested routes.';
+ const desc=(item,title)=>item?title+': Zombie '+item.actor.number+' · Route '+(item.actor.route+1)+' · '+fmt(item.metres)+' m'+(item.ties>1?' (tied)':'')+'.':'';
+ el('HordeDeepest').textContent=desc(r.deepest,r.entered?'Furthest past entry':'Furthest along a route');
+ el('HordeSilent').hidden=!r.silent;
+ el('HordeSilent').textContent=desc(r.silent,'Furthest before first detector hit');
+ el('HordeBasis').textContent=(r.entered?'Metres along the drawn route, from the first marked opening crossed or the stair start.':'Metres from the drawn start; a zero-hit route alone does not show an undetected entry.')+
+  (r.unknownMisses?' '+r.unknownMisses+' finished with no hit and no recorded crossing.':'')+' Simulation only.';
+}
+el('HordeLocate').onclick=()=>{
+ const r=horde.mode==='ended'?horde.report:null,item=r?.gapMarker||r?.deepest;
+ if(!item||!scene._project)return;
+ horde.focusResult=item.actor.number;
+ const [x,y]=scene._project(item.point);
+ fitZoom(view.zoom,{x,y});
+ if(renderHordeFrame)renderHordeFrame();
+ scene.scrollIntoView({block:'nearest',inline:'nearest'});
+};
 function authoredHordePath(route){
  if(!horde.stair)return route;
  const start=horde.stair.start,p=route[0];
@@ -7723,12 +7799,15 @@ function paintHorde(){
  const text=horde.mode==='idle'?(model.approx?'Calibrate the floor to run the stress test.':model.buildingHidden?'Show the Building layout layer to run the stress test.':model.wallLimit?'This floor exceeds the simulation geometry limit. Use a smaller floor layout.':paths.length?paths.length+' '+(paths.length===1?'route':'routes')+(horde.stair?' from '+horde.stair.label:'')+' ready · 12 zombies use staggered starts.':horde.stair?'Stair start set. Tap a destination or draw a route from these steps.':model.siteStairs?.length?'Tap the steps for a shared start, or draw a walk route.':'Draw a walk route first. Keep up to six routes for one wave.'):
   (busy?'Apocalypse running':horde.mode==='ended'?'Apocalypse complete':'Apocalypse stopped')+' · '+confirmed+'/12 reached two detectors · '+detectors+' unique '+(detectors===1?'detector':'detectors')+' · '+(busy?finished+'/12 runs complete':blocked+' stopped at walls')+'.';
  if(el('HordeStatus').textContent!==text)el('HordeStatus').textContent=text;
+ paintHordeReport();
  const details=el('HordeDetails');
  details.hidden=busy||horde.mode==='idle';
  if(!details.hidden&&!details.querySelector('li')){
   const rows=Array.from({length:Math.max(...horde.actors.map(a=>a.route))+1},(_,route)=>{
    const wave=horde.actors.filter(a=>a.route===route), li=document.createElement('li');
    li.textContent='Route '+(route+1)+(wave[0]?.entry?' · '+wave[0].entry:'')+': '+wave.filter(a=>a.hits.size>=2).length+'/'+wave.length+' reached two detectors; '+wave.filter(a=>a.state==='wall').length+' stopped at a wall.';
+   const missed=horde.report?.misses.filter(a=>a.route===route)||[];
+   if(missed.length)li.textContent+=' No detector hit after entry: '+missed.map(a=>'Zombie '+a.number).join(', ')+'.';
    return li;
   });
   el('HordeResults').replaceChildren(...rows);
@@ -7766,11 +7845,13 @@ function hordeTick(now){
    if(model.entryDemo?demoEntryWait(from,p,now):(horde.simulateEntries&&siteGateCrossing(from,p,now))){a.wasWaiting=true;a.state='waiting';break;}
    if(a.wasWaiting){sightWalls=null;}
    a.wasWaiting=false;
-   a.at=p;advance-=step;
+   recordHordeOpening(a,from,p,step);
+   a.distance+=step;a.at=p;advance-=step;
    if(step>=dst-1e-6)a.index++;
    if(model.entryDemo&&(p.x>=9||p.y>=6))continue;
    for(const o of devices){
     if(a.hits.has(o.id)||!detectorFires(o,p,blockers()))continue;
+    if(a.firstHitDistance===null){a.firstHitDistance=a.distance;a.firstHitPoint=p;}
     a.hits.add(o.id);
     if(!horde.hits.has(o.id))sound=true;
     horde.hits.set(o.id,{name:o.name,at:now});
@@ -7778,7 +7859,7 @@ function hordeTick(now){
   }
  }
  if(sound)walkTone();
- if(horde.actors.every(a=>a.state==='wall'||a.state==='finished'))horde.mode='ended';
+ if(horde.actors.every(a=>a.state==='wall'||a.state==='finished')){horde.mode='ended';horde.report=hordeOutcome(horde.actors);}
  paintHorde();if(renderHordeFrame)renderHordeFrame();else draw();
  if(horde.mode==='running')horde.frame=requestAnimationFrame(hordeTick);
  else refresh();
@@ -7790,12 +7871,14 @@ el('HordeRun').onclick=()=>{
  const sample=!!model.entryDemo&&!horde.routes.length&&walk.points.length<2;
  readyWalkAudio();resetWalk();resetHorde();
  const structural=model.allWalls||model.walls;
+ horde.reportOpenings=model.entryDemo?demoOpenings():(model.siteOpenings||[]);
  horde.motionWalls=model.demo?structural:structural.concat((model.siteShutters||[]).filter(o=>!horde.simulateEntries||!o.key).map(o=>[o.a,o.b]),horde.simulateEntries?[]:(model.siteWindows||[]).map(o=>[o.a,o.b]));
  walk.editing=false;personPlacing=false;person=null;target=null;
  const shifts=[0,-.16,.16,-.32,.32,-.48,.48,-.64,.64,-.8,.8,.96];
  horde.actors=Array.from({length:HORDE_SIZE},(_,i)=>{
   const route=i%paths.length,c=Math.floor(i/paths.length),points=sample?offsetPath(paths[route],shifts[c]):paths[route];
-  return {route,entry:sample?hordeDemoLabels[route]:horde.stair?.label||null,points,at:points[0],index:0,heading:0,state:'queued',delay:c*370+i*75,speed:1.7+(i%4)*.25,hits:new Set()};
+  const entryDistance=horde.stair||(model.entryDemo&&points[0].x<9&&points[0].y<6)?0:null;
+  return {number:i+1,route,entry:sample?hordeDemoLabels[route]:horde.stair?.label||null,points,at:points[0],index:0,heading:0,state:'queued',delay:c*370+i*75,speed:1.7+(i%4)*.25,hits:new Set(),distance:0,entryDistance,entryApproaches:new Map(),firstHitDistance:null,firstHitPoint:null};
  });
  horde.mode='running';refresh();horde.frame=requestAnimationFrame(hordeTick);
 };
@@ -7948,13 +8031,14 @@ function placePerson(at){
  person=point(at.x,at.y);personPlacing=false;target=null;refresh();
 }
 function draw(){
- scene.replaceChildren();markers=[];stairMarkers=[];personHit=null;renderHordeFrame=null;
+ scene.replaceChildren();markers=[];stairMarkers=[];personHit=null;renderHordeFrame=null;scene._project=null;
  if(!model||model.uncalibrated)return;
  const {w,h}=model, wallH=2.4, cos=Math.cos(angle),sin=Math.sin(angle);
  const sx=Math.abs(cos)*w+Math.abs(sin)*h, sy=(Math.abs(sin)*w+Math.abs(cos)*h)*.48, s=Math.min(454/Math.max(.01,sx),253/(sy+wallH*.88));
  const centerY=150+wallH*.44*s;
  const project=p=>{const x=p.x-w/2,y=p.y-h/2;return [250+(x*cos-y*sin)*s,centerY+((x*sin+y*cos)*.48-(p.z||0)*.88)*s];};
  scene._meters=1/(s*.88);
+ scene._project=project;
  const shape=(tag,ps,attrs)=>svg(tag,{points:ps.map(p=>project(p).join(',')).join(' '),...attrs});
  const floor=[point(0,0),point(w,0),point(w,h),point(0,h)];
  shape('polygon',floor.map(p=>point(p.x+.08,p.y+.08,-.14)),{fill:'#c4d0d9',stroke:'#9aabba'});
@@ -8149,6 +8233,27 @@ function draw(){
    if(model.entryDemo||horde.simulateEntries)drawDemoEntries(project,demoOpenings(),layer);
    else if(!model.buildingHidden)drawDemoEntries(project,(model.siteShutters||[]).filter(o=>o.kind==='shutter'),layer);
    for(const [i,a] of horde.actors.entries())if(a.state!=='queued')drawZombie(a.at,a.heading,project,{'data-horde-zombie':i+1,'data-route':a.route+1,'data-zombie-state':a.state},a.state==='walking'&&horde.mode==='running',layer,a.state==='emerging'&&!reduced?-.64*(1-a.rise):0);
+   if(horde.mode==='ended'&&horde.report){
+    const {deepest,silent,gapMarker}=horde.report;
+    if(horde.focusResult){
+     const a=horde.actors.find(z=>z.number===horde.focusResult);
+     if(a){
+      const travelled=[...a.points.slice(0,a.index+1),a.at];
+      const pts=travelled.map(p=>project(point(p.x,p.y,.045)).join(',')).join(' ');
+      svg('polyline',{points:pts,fill:'none',stroke:gapMarker?'#ab6826':'#27624d','stroke-width':3/view.zoom,'stroke-linecap':'round','stroke-linejoin':'round','data-horde-result-route':a.number},null,layer);
+     }
+    }
+    const badge=(item,label,color,offset)=>{
+     if(!item)return;
+     const [x,y]=project(point(item.point.x,item.point.y,.28)),u=1/view.zoom;
+     const g=svg('g',{'data-horde-result-marker':label.toLowerCase(),'data-result-actor':item.actor.number},null,layer);
+     svg('circle',{cx:x,cy:y,r:6*u,fill:'none',stroke:color,'stroke-width':2*u},null,g);
+     svg('text',{x,y:y-offset*u,'text-anchor':'middle','font-size':10*u,'font-weight':760,fill:color,stroke:'#fff','stroke-width':3*u,'paint-order':'stroke'},label+' · Z'+item.actor.number,g);
+    };
+    badge(deepest,'Furthest','#245b4c',10);
+    const other=gapMarker||silent;
+    if(other&&(!deepest||deepest.actor.number!==other.actor.number||Math.hypot(deepest.point.x-other.point.x,deepest.point.y-other.point.y)>.14))badge(other,gapMarker?'No hit':'Before hit','#865016',22);
+   }
   };
   renderHordeFrame();
  }
