@@ -2067,19 +2067,38 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dFire .zs3dFireAssume summary{font-size:.85rem}
 #zs3dFire .zs3dFireTask + .zs3dFireTask{border-top:1px solid #dce4eb}
 #zs3dFire .zs3dFireTask>summary{padding:11px 0}
-#zs3dPracticePanel .zs3dPanelCase{max-width:37rem;margin:.2rem 0 .75rem;padding:clamp(.65rem,3vw,1.05rem);border-radius:14px;border:1px solid #485b6d;background:#172636;color:#edf4fa;box-shadow:0 3px 8px #11243622}
-#zs3dPracticePanel .zs3dPanelHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.45rem;margin:0 0 .65rem}
-#zs3dPracticePanel .zs3dPanelLEDs{display:flex;flex-wrap:wrap;gap:.7rem;font-size:.82rem}
-#zs3dPracticePanel .zs3dPanelLEDs span:before{content:'';display:inline-block;width:.58rem;height:.58rem;border-radius:50%;margin-right:.32rem;background:#638479}
-#zs3dPracticePanel .zs3dPanelLEDs span:first-child:before{background:#84e2a8}
-#zs3dPracticePanel .zs3dPanelLEDs span:last-child:before{background:#6f4d53}
-#zs3dPracticePanel[data-state="fire"] .zs3dPanelLEDs span:last-child:before{background:#ff8381;box-shadow:0 0 0 3px #ff838133}
-#zs3dPracticePanel .zs3dPanelScreen{padding:.65rem .75rem;border-radius:7px;background:#d9eef0;color:#142d37;border:1px solid #a9cad3;overflow-wrap:anywhere}
-#zs3dPracticePanel[data-state="fire"] .zs3dPanelScreen{background:#ffeeeb;border-color:#ffc1ba}
-#zs3dPracticePanel .zs3dPanelScreen p{margin:.28rem 0 0}
-#zs3dPracticePanel .zs3dPanelCase .zs3dBar{margin:.65rem 0}
-#zs3dPracticePanel .zs3dPanelEvents{margin:.4rem 0 0;padding-left:1.55rem;font-size:.9rem;overflow-wrap:anywhere}
+#zs3dPracticePanel .zs3dPanelCase{max-width:39rem;margin:.3rem 0 .75rem;padding:.44rem;border:1px solid #939da5;border-radius:11px;background:linear-gradient(160deg,#faf9f5,#d3d9dc 58%,#b1bbc2);box-shadow:inset 0 1px 1px #fff,0 3px 6px #27394938}
+#zs3dPracticePanel .zs3dPanelFascia{min-width:0;padding:clamp(.65rem,2.4vw,1.05rem);border-radius:6px;border:1px solid #182128;background:linear-gradient(165deg,#343e46,#232c33);color:#f2f5f6;box-shadow:inset 0 1px #ffffff38}
+#zs3dPracticePanel .zs3dPanelHead{display:block;margin:0 0 .7rem;padding-left:.6rem;border-left:3px solid #e36365}
+#zs3dPracticePanel .zs3dPanelHead strong{display:block;font-size:.81rem;font-weight:840;letter-spacing:.075em;text-transform:uppercase;line-height:1.28}
+#zs3dPracticePanel .zs3dPanelHead small{display:block;font-size:.59rem;letter-spacing:.13em;color:#d4dde2;text-transform:uppercase;margin-top:.18rem}
+#zs3dPracticePanel .zs3dPanelConsole{display:grid;grid-template-columns:4.15rem minmax(0,1fr);gap:.5rem;align-items:start}
+#zs3dPracticePanel .zs3dPanelLEDs{display:grid;align-content:start;gap:.45rem;margin-top:.18rem;color:#f1f5f6;font-size:.60rem;font-weight:750;line-height:1.2;letter-spacing:.04em;text-transform:uppercase}
+#zs3dPracticePanel .zs3dPanelLEDs span{display:flex;align-items:center;gap:.33rem;white-space:nowrap;min-height:1.3rem}
+#zs3dPracticePanel .zs3dPanelLEDs span:before{content:'';flex:none;width:.65rem;height:.65rem;border-radius:50%;background:#492b30;border:1px solid #171e22;box-shadow:0 0 0 1px #b1b8bc55,inset 0 1px 2px #0008}
+#zs3dPracticePanel .zs3dPanelLEDs span:first-child:before{background:#75da8d;box-shadow:0 0 0 1px #9dcbae,0 0 6px #5fe58b98,inset 0 1px 1px #e6fff6}
+#zs3dPracticePanel[data-state="fire"] .zs3dPanelLEDs span:last-child:before{background:#ff6763;box-shadow:0 0 0 1px #d5a5a1,0 0 8px #ff5b5899,inset 0 1px 1px #fff2ec}
+#zs3dPracticePanel .zs3dPanelBezel{min-width:0;padding:4px;background:#111719;border-radius:5px;border:1px solid #536069;box-shadow:inset 0 1px 3px #000,0 2px 3px #0f1418}
+#zs3dPracticePanel .zs3dPanelScreen{min-height:5rem;min-width:0;padding:.52rem .55rem;border-radius:2px;background:repeating-linear-gradient(0deg,#172e1d09 0 1px,transparent 1px 3px),linear-gradient(145deg,#c7e4ba,#a9cba0);box-shadow:inset 0 1px 4px #3857416e;color:#132b1c;font:clamp(.68rem,1.8vw,.9rem)/1.32 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+#zs3dPracticePanel .zs3dPanelScreen strong{display:block;font-weight:850;font-size:1.12em;letter-spacing:.075em;text-transform:uppercase}
+#zs3dPracticePanel .zs3dPanelScreen p{margin:.25rem 0 0}
+#zs3dPracticePanel .zs3dPanelClock{opacity:.94;padding-top:.12rem}
+#zs3dDialog #zs3dPracticePanel .zs3dPanelFascia .zs3dPanelKeys{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.05rem,1fr));gap:.5rem;margin:.7rem 0 0}
+#zs3dDialog #zs3dPracticePanel .zs3dPanelFascia .zs3dPanelKey{display:block;min-width:0;min-height:44px;padding:.52rem .54rem;border:1px solid #7d8b94;border-bottom-color:#4b5861;border-radius:5px;background:linear-gradient(#f4f6f7,#cad2d8);box-shadow:inset 0 1px #fff,0 2px 0 #111b22; color:#152633;text-align:center;font-size:.72rem;font-weight:820;letter-spacing:.025em;line-height:1.25}
+#zs3dDialog #zs3dPracticePanel .zs3dPanelFascia .zs3dPanelKey[hidden]{display:none}
+#zs3dDialog #zs3dPracticePanel .zs3dPanelFascia .zs3dPanelKey:not(:disabled):active{transform:translateY(1px);box-shadow:inset 0 1px 3px #26333b}
+#zs3dDialog #zs3dPracticePanel .zs3dPanelFascia .zs3dPanelKey:disabled{background:linear-gradient(#b1b9be,#8f9ba3);color:#23313b;opacity:.78}
+#zs3dDialog #zs3dPracticePanel .zs3dPanelFascia .zs3dPanelKey:focus-visible,#zs3dPracticePanel summary:focus-visible{outline:2px solid #72cef3;outline-offset:3px}
+#zs3dPracticePanel .zs3dPanelLog{margin:.64rem 0 0}
+#zs3dPracticePanel .zs3dPanelLog>summary{display:flex;align-items:center;justify-content:space-between;gap:.45rem;min-height:44px;padding:.4rem .1rem;color:#f2f5f6;cursor:pointer;font-size:.78rem}
+#zs3dPracticePanel .zs3dPanelLog>summary:after{content:'▾';color:#b6ccd8}
+#zs3dPracticePanel .zs3dPanelLog[open]>summary:after{content:'▴'}
+#zs3dPracticePanel .zs3dPanelEvents{margin:0;padding:.45rem .45rem .45rem 1.72rem;border-radius:5px;background:#1a222a;color:#ecf0f3;font-size:.82rem;line-height:1.42;overflow-wrap:anywhere}
 #zs3dPracticePanel .zs3dPanelEvents li{margin:.26rem 0}
+@media(max-width:410px){
+ #zs3dPracticePanel .zs3dPanelConsole{grid-template-columns:minmax(0,1fr);gap:.32rem}
+ #zs3dPracticePanel .zs3dPanelLEDs{display:flex;flex-wrap:wrap;gap:.72rem;margin:0}
+}
 #zs3dFireSettings label[for]{margin-inline-end:.45rem}
 #zs3dFireSmokeBadge{font-weight:400;margin-inline-start:.4rem}
 #zs3dDialog #zs3dFireRun{background:#8d3624;color:#fff;border-color:#8d3624}
@@ -2295,16 +2314,23 @@ body.cctvWorkspace .busy{z-index:120}
    <details id="zs3dPracticePanel" class="zs3dFireTask" data-state="normal">
     <summary>Practice fire panel <span id="zs3dPracticePanelBadge" class="zs3dMeta"></span></summary>
     <div class="zs3dPanelCase">
-     <header class="zs3dPanelHead"><strong>Zone Sketch · Fire panel</strong><div class="zs3dPanelLEDs" aria-hidden="true"><span>Power</span><span>Fire</span></div></header>
-     <div class="zs3dPanelScreen"><strong id="zs3dPracticePanelState" role="status">Normal</strong>
-      <p id="zs3dPracticePanelInput">Start a fire drill to see simulated inputs here.</p>
-      <p id="zs3dPracticePanelAssignment" hidden></p>
-      <p id="zs3dPracticePanelClock"></p>
+     <div class="zs3dPanelFascia">
+      <header class="zs3dPanelHead"><strong>Fire Alarm Control Panel</strong><small>Zone Sketch · Training</small></header>
+      <div class="zs3dPanelConsole">
+       <div class="zs3dPanelLEDs" aria-hidden="true"><span>Power</span><span>Fire</span></div>
+       <div class="zs3dPanelBezel">
+        <div class="zs3dPanelScreen"><strong id="zs3dPracticePanelState" role="status">Normal</strong>
+         <p id="zs3dPracticePanelInput">Start a fire drill to see simulated inputs here.</p>
+         <p id="zs3dPracticePanelAssignment" hidden></p>
+         <p id="zs3dPracticePanelClock" class="zs3dPanelClock"></p>
+        </div>
+       </div>
+      </div>
+      <div class="zs3dPanelKeys"><button id="zs3dPracticePanelAck" class="zs3dPanelKey" type="button" disabled>Acknowledge</button><button id="zs3dPracticePanelJump" class="zs3dPanelKey" type="button" hidden>Jump to alarm</button></div>
+      <details id="zs3dPracticePanelLog" class="zs3dPanelLog"><summary><span>Event log <span id="zs3dPracticePanelCount"></span></span></summary>
+       <ol id="zs3dPracticePanelEvents" class="zs3dPanelEvents" aria-label="Simulated fire panel events"></ol>
+      </details>
      </div>
-     <div class="zs3dBar"><button id="zs3dPracticePanelAck" type="button" disabled>Acknowledge</button><button id="zs3dPracticePanelJump" type="button" hidden>Jump to alarm</button></div>
-     <details id="zs3dPracticePanelLog"><summary>Event log <span id="zs3dPracticePanelCount"></span></summary>
-      <ol id="zs3dPracticePanelEvents" class="zs3dPanelEvents" aria-label="Simulated fire panel events"></ol>
-     </details>
     </div>
     <p class="zs3dMeta">Simulation only. Practice addresses come from completed loop order, not actual panel programming. Acknowledging changes this display only.</p>
    </details>
