@@ -7435,8 +7435,8 @@ function symbolGlyph(o){
 function buildModel(demo){
  if(demo){
   const intruder=state.systemType==='security'||new URLSearchParams(location.search).get('mode')==='intruder';
-  const w=9,h=6, door={a:point(9,2.5),b:point(9,3.5)};
-  return {name:intruder?'Example · Intruder walk-test plan':'Example · Office doorway',discipline:intruder?'security':'cctv',demo,w,h,walls:[[point(0,0),point(9,0)],[point(9,0),door.a],[door.b,point(9,6)],[point(9,6),point(0,6)],[point(0,6),point(0,0)]],doors:[door],
+  const w=intruder?11.25:9,h=6, door={a:point(9,2.5),b:point(9,3.5)};
+  return {name:intruder?'Example · Front-door walk test':'Example · Office doorway',discipline:intruder?'security':'cctv',demo,w,h,entryDemo:intruder,walls:[[point(0,0),point(9,0)],[point(9,0),door.a],[door.b,point(9,6)],[point(9,6),point(0,6)],[point(0,6),point(0,0)]],doors:[door],
    devices:intruder?[{id:'det',name:'PIR · Office corner',x:1,y:3,type:'detector',glyph:'secPir',color:'#814bab',rotation:0,angle:90,reach:4,coverageOn:true,rounded:true,survey3d:{height:2.2,basis:'assumed'}},{id:'det2',name:'PIR · Doorway',x:8.2,y:4.8,type:'detector',glyph:'secPir',color:'#814bab',rotation:207,angle:95,reach:3.4,coverageOn:true,rounded:true,survey3d:{height:2.2,basis:'assumed'}}]:[{id:'call' ,name:'Call point · Office exit',x:8.85,y:3.85,type:'mcp',color:'#c03835',survey3d:{height:1.25,basis:'measured'}},{id:'cam',name:'Camera · Office doorway',x:1,y:3,type:'camera',glyph:'cctvFixed',color:'#315877',rotation:0,angle:80,reach:13,recordingWidth:2688,coverageOn:true,corners:[{angle:-40,fraction:1},{angle:40,fraction:1}],survey3d:{height:3,basis:'assumed',tilt:23,vfov:46}},{id:'cam2',name:'Camera · Opposite wall',x:8.3,y:.75,type:'camera',glyph:'cctvFixed',color:'#8b5a29',rotation:149,angle:60,reach:7,recordingWidth:3840,coverageOn:true,corners:[{angle:-30,fraction:1},{angle:30,fraction:1}],survey3d:{height:2.8,basis:'assumed',tilt:25,vfov:42}}]};
  }
  const cal=img&&planScaleCalibration();
@@ -7601,7 +7601,10 @@ function resetHorde(clear=false){
 function hordePaths(){
  const paths=[...horde.routes,...(walk.points.length>=2?[walk.points]:[])].slice(0,HORDE_MAX_ROUTES);
  if(paths.length||!model.demo)return paths;
- return [2.72,3,3.27].map(y=>[point(.48,y),point(7.7,y)]);
+ // The sample begins on the front path. Lanes share the opening and then spread indoors.
+ return [2.88,3,3.12].map((y,i)=>[
+  point(10.87,y),point(8.45,y),point(6.3,2.62+i*.38),point(1.48,2.55+i*.45)
+ ]);
 }
 function offsetPath(route,shift){
  if(!shift)return route;
@@ -7784,6 +7787,11 @@ function draw(){
  const floor=[point(0,0),point(w,0),point(w,h),point(0,h)];
  shape('polygon',floor.map(p=>point(p.x+.08,p.y+.08,-.14)),{fill:'#c4d0d9',stroke:'#9aabba'});
  shape('polygon',floor,{fill:'#fff',stroke:'#91a3b4','stroke-width':.9});
+ if(model.entryDemo){
+  shape('polygon',[point(9,0,.005),point(w,0,.005),point(w,h,.005),point(9,h,.005)],{fill:'#e7ebe6',stroke:'none'});
+  shape('polygon',[point(9,2.5,.012),point(w,2.5,.012),point(w,3.5,.012),point(9,3.5,.012)],{fill:'#cdd9c9',stroke:'#9eafa0','stroke-width':.6});
+  shape('polyline',[point(9,2.5,.027),point(9,3.5,.027)],{stroke:'#546854','stroke-width':1.2,'stroke-dasharray':'3 2'});
+ }
  const [ox,oy]=project(floor[0]), floorMatrix='matrix('+[cos*s,sin*.48*s,-sin*s,cos*.48*s,ox,oy].join(' ')+')';
  if(model.background)svg('image',{href:model.background,width:w,height:h,'data-floor-texture':'',preserveAspectRatio:'none',transform:floorMatrix});
  const o=model.devices.find(o=>o.id===selected), camera=o?.type==='camera', meta=o?.survey3d||{},mount=o?heightOf(o):0;
@@ -7963,6 +7971,13 @@ function draw(){
   }
   svg('title',{},model.discipline==='security'?'Drag the zombie to test another spot':'Drag the person to test another spot',personGroup);
   personHit={x,y,hx,hy};
+ }
+ if(model.entryDemo){
+  const [dx,dy]=project(point(9,3,.07)),[lx,ly]=project(point(9,3,2.2));
+  svg('line',{x1:dx,y1:dy,x2:lx,y2:ly+3/view.zoom,stroke:'#536b59','stroke-width':1/view.zoom,'stroke-dasharray':'2 2','pointer-events':'none'});
+  for(const [[x,y],label] of [[[lx,ly],'FRONT DOOR'],[project(point(10.55,4.75,.04)),'OUTSIDE']]){
+   svg('text',{x,y,'text-anchor':'middle','font-size':11/view.zoom,'font-weight':780,fill:'#2b4436',stroke:'#f0f5f1','stroke-width':3/view.zoom,'paint-order':'stroke','pointer-events':'none','aria-hidden':'true'},label);
+  }
  }
  scene._ground=(x,y)=>{const a=(x-250)/s,b=(y-centerY)/(.48*s);return point(a*cos+b*sin+w/2,-a*sin+b*cos+h/2)};
 }
