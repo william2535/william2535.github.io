@@ -1,5 +1,5 @@
 // AXIS Camera Station Edge playback for S3008 Mk II: fictional generated clips only.
-const base='https://help.axis.com/download/um_camera_station_edge_t10074276_2506.pdf';
+const base='https://help.axis.com/download/um_camera_station_edge_t10074276_2510.pdf';
 const samples=Object.freeze([
  Object.freeze({id:'0',title:'Loading bay',type:'Continuous',from:0,to:4}),
  Object.freeze({id:'1',title:'Delivery trolley',type:'Motion',from:6,to:9}),
@@ -39,7 +39,7 @@ function view(s){
    note:'Generated scenes only. FINDR never makes a device or cloud connection, and nothing is exported or shared.'};
 }
 export const trainer={
- id:'axis-s3008-mk-ii',title:'AXIS S3008 Mk II · Camera Station Edge',category:'CCTV',packId:'axis-cctv',image:'axis-s3008-family.webp',
+ id:'axis-s3008-mk-ii',menuMapId:'axis-s3008-mk-ii',title:'AXIS S3008 Mk II · Camera Station Edge',category:'CCTV',packId:'axis-cctv',image:'axis-s3008-family.webp',
  illustration:'axis-s3008-mk-ii-training.svg',fascia:'axis-edge-sample-playback',
  source:{title:'AXIS Camera Station Edge user manual',url:'https://help.axis.com/en-us/axis-camera-station-edge'},
  scope:'Practice in the Camera Station Edge playback view used with the S3008 Mk II, not on the front of the recorder. Find a fictional recording by date, review the coloured timeline and step through a generated scene.',

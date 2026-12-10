@@ -1,5 +1,5 @@
 // XTS 7IP BK WIFI · local missed-call & video-recording review only.
-const source='https://came-cdn.thron.com/static/JMZIZT__FB01265-EN_VFKTSP.pdf';
+const source='https://came-cdn.thron.com/static/JMZIZT__FB01265-EN_VFKTSP.pdf?response-content-disposition=inline%3Bfilename%3D%22CAME_manual_FB01265-EN.pdf%22&xseo=';
 const calls=Object.freeze([
  Object.freeze({id:'a',name:'Sample reception',when:'14 Sep · 10:47',type:'Missed',clip:false}),
  Object.freeze({id:'b',name:'Sample entry panel',when:'14 Sep · 09:19',type:'Missed',clip:true}),
@@ -28,7 +28,7 @@ function view(s){
   note:'This local demo plays a generated four-second scene. No real door station, video, calling, unlocking, deletion, or account functions.'};
 }
 export const trainer={
- id:'came-bpt-xts-7ip',title:'CAME BPT XTS 7IP BK WIFI',category:'Access control',packId:'came-bpt-access-control',
+ id:'came-bpt-xts-7ip',menuMapId:'came-bpt-xts-7ip',title:'CAME BPT XTS 7IP BK WIFI',category:'Access control',packId:'came-bpt-access-control',
  image:'came-bpt-mtm.webp',illustration:'came-bpt-xts-7ip-training.svg',fascia:'came-xts7ip-recordings',
  source:{title:'CAME XTS 7IP User Manual · FB01265-EN',url:source},
  scope:'Use the XTS 7IP touchscreen from the MTM video kit to review two fictional missed calls and play a generated saved message.',

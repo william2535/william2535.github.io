@@ -21,7 +21,7 @@ function view(s){
     note:'This generated picture and the simulated handset stay in FINDR. No real call, camera, door, or service output is connected.'};
 }
 export const trainer={
-  id:'videx-6256',title:'Videx 6256 Colour Videophone',category:'Access control',packId:'videx-access-control',
+  id:'videx-6256',menuMapId:'videx-6256',title:'Videx 6256 Colour Videophone',category:'Access control',packId:'videx-access-control',
   image:'videx-4000-series.webp',illustration:'videx-6256-training.svg',fascia:'videx-6256-handset',
   source:{title:'Videx 6256 Quick Guide · QG_6256_EN_V2.0',url:guide},
   scope:'Practise answering a fictional call, changing the sample picture brightness and using the three-position call tone switch.',

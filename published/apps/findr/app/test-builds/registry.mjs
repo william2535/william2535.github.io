@@ -38,7 +38,7 @@ import {trainer as castXfp} from './c-tec-cast-xfp.mjs?findr_release=0.46.19';
 
 import {trainer as cf3000} from './eaton-cf3000.mjs?findr_release=0.46.4-cf3000-fires';
 
-import {trainer as careAssist} from './tunstall-careassist.mjs?findr_release=0.43.131';
+import {trainer as careAssist} from './tunstall-careassist.mjs?findr_release=0.47.1';
 
 import {trainer as simplex105} from './simplex-4100es.mjs?findr_release=0.43.173-menu-map-simplex-deep-1';
 
@@ -62,17 +62,17 @@ import {trainer as zt114} from './zeta-smartconnect-smart10-64.mjs?findr_release
 
 import {trainer as ap115} from './ampac-firefinder-plus-en54.mjs?findr_release=0.46.98';
 
-import {trainer as ai116} from './aiphone-gt-dmb-n.mjs?findr_release=0.43.116';
+import {trainer as ai116} from './aiphone-gt-dmb-n.mjs?findr_release=0.47.1';
 
 import {trainer as bo117} from './bosch-avenar-panel-8000.mjs?findr_release=0.46.23';
 
 import {trainer as ds118} from './dedicated-micros-digital-sprite-2.mjs?findr_release=0.43.118';
 
-import {trainer as cy119} from './cygnus-smartnet-sn-cie20-a.mjs?findr_release=0.43.119';
+import {trainer as cy119} from './cygnus-smartnet-sn-cie20-a.mjs?findr_release=0.47.1';
 
 import {trainer as fl120} from './fire-lite-es-200x.mjs?findr_release=0.46.22';
 
-import {trainer as es121} from './edwards-est3-3-lcd.mjs?findr_release=0.43.121';
+import {trainer as es121} from './edwards-est3-3-lcd.mjs?findr_release=0.47.1';
 
 import {trainer as kf122} from './kilsen-kfp-af2.mjs?findr_release=0.43.122';
 
@@ -86,9 +86,9 @@ import {trainer as hw127} from './honeywell-hrde4x4.mjs?findr_release=0.43.127';
 
 import {trainer as ty128} from './tyco-minerva-mzx125.mjs?findr_release=0.43.128';
 
-import {trainer as vi129} from './videx-6256.mjs?findr_release=0.43.129';
+import {trainer as vi129} from './videx-6256.mjs?findr_release=0.47.1';
 
-import {trainer as ax130} from './axis-s3008-mk-ii.mjs?findr_release=0.43.130';
+import {trainer as ax130} from './axis-s3008-mk-ii.mjs?findr_release=0.47.1';
 
 import {trainer as sv132} from './samsung-svr960c.mjs?findr_release=0.43.132';
 
@@ -100,13 +100,13 @@ import {trainer as vp135} from './visonic-powermax-pro.mjs?findr_release=0.43.13
 
 import {trainer as po136} from './potter-pfc-6006.mjs?findr_release=0.46.96';
 
-import {trainer as xt137} from './came-bpt-xts-7ip.mjs?findr_release=0.43.137';
+import {trainer as xt137} from './came-bpt-xts-7ip.mjs?findr_release=0.47.1';
 
 import {trainer as hk138} from './hkc-securewave-10270-touch.mjs?findr_release=0.47.0';
 
 import {trainer as es139} from './esser-iq8control-m.mjs?findr_release=0.43.139';
 
-import {trainer as sk140} from './silent-knight-6808-legacy.mjs?findr_release=0.43.140';
+import {trainer as sk140} from './silent-knight-6808-legacy.mjs?findr_release=0.47.1';
 
 import {trainer as mir141} from './mircom-fx-2000-ds.mjs?findr_release=0.46.96';
 

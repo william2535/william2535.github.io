@@ -39,7 +39,7 @@ function view(s){
   return {title:'CareAssist standby',lines:['CareAssist','14:55:00'],note:'This fictional receiver cannot monitor, acknowledge or change a live alert.'};
 }
 export const trainer={
-  id:'tunstall-careassist',title:'Tunstall CareAssist',category:'Warden call',packId:'tunstall-warden-call',
+  id:'tunstall-careassist',menuMapId:'tunstall-careassist',title:'Tunstall CareAssist',category:'Warden call',packId:'tunstall-warden-call',
   searchAliases:Object.freeze(['68100/01']),
   image:'tunstall-careassist.webp',fascia:'tunstall-careassist',
   source:{title:'Tunstall CareAssist Programming and user guide · D6707281F',url:manual},

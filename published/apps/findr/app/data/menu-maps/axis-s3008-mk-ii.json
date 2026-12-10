@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "profileId": "axis-s3008-mk-ii",
+  "title": "AXIS S3008 Mk II · Camera Station Edge",
+  "baseline": "T10074276 · Camera Station Edge User Manual, 2510",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "AXIS S3008 Mk II · Camera Station Edge"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "AXIS S3008 Mk II · Camera Station Edge operating documentation",
+      "publisher": "Axis Communications",
+      "edition": "T10074276 · Camera Station Edge User Manual, 2510",
+      "url": "https://help.axis.com/download/um_camera_station_edge_t10074276_2510.pdf",
+      "totalPdfPages": 50
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Timeline / recording navigation",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Playback controls",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Video operation",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "playback",
+      "parentId": null,
+      "label": "Playback",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Use Camera Station Edge, not the recorder’s front panel. The trainer uses generated sample footage.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Viewer · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32
+        }
+      ]
+    },
+    {
+      "id": "timeline",
+      "parentId": "playback",
+      "label": "Recording timeline",
+      "kind": "status",
+      "order": 2,
+      "summary": "Compare the continuous and motion colours and a sample period without a recording.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Viewer · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32
+        }
+      ]
+    },
+    {
+      "id": "recording-controls",
+      "parentId": "playback",
+      "label": "Recording controls",
+      "kind": "selection",
+      "order": 3,
+      "summary": "Review the next recording, then pause and step through the sample.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Viewer · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Playback",
+      "Recording timeline",
+      "Recording controls"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

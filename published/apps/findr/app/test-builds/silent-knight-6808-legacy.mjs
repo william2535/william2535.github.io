@@ -1,4 +1,4 @@
-const manual='https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/LS10146-001SK-E_Manual_6808.pdf';
+const manual='https://cdn.adiglobaldistribution.us/adina/Upload_sk-6808_ProductManual.pdf';
 const menu=['1 System Tests','2 Point Functions','3 Event History','4 Set Time and Date','5 Network Diag.','6 Network Program','7 Panel Programming','8 System Information'];
 const events=[
  ['10:42  03 DEC','TROUBLE RESTORED','Sample West Lobby'],
@@ -26,7 +26,7 @@ function view(s){
  return {...s,title,lines,focus:s.screen==='menu'?s.row-first+1:-1,note:'Fictional local records only. This exercise starts with practice access granted and never requests a code. Only Event History opens.'};
 }
 export const trainer={
- id:'silent-knight-6808-legacy',title:'Silent Knight 6808 (legacy 4×20)',category:'Fire',packId:'silent-knight-fire',
+ id:'silent-knight-6808-legacy',menuMapId:'silent-knight-6808-legacy',title:'Silent Knight 6808 (legacy 4×20)',category:'Fire',packId:'silent-knight-fire',
  illustration:'silent-knight-6808-legacy-training.svg',image:'silent-knight-6808-6820.webp',fascia:'silent-knight-6808-legacy-history',
  source:{title:'Honeywell Silent Knight 6808 Installation and Operation Manual · LS10146-001SK-E:C',url:manual},
  scope:'Open and scroll the fictional event history on the original 4×20 built-in keypad. The newer 4×40 display and 6808U are not represented.',

@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "profileId": "tunstall-careassist",
+  "title": "Tunstall CareAssist · 68100/01",
+  "baseline": "D6707281F · Programming and User Guide",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Tunstall CareAssist · 68100/01"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Tunstall CareAssist · 68100/01 operating documentation",
+      "publisher": "Tunstall",
+      "edition": "D6707281F · Programming and User Guide",
+      "url": "https://www.tunstall.co.uk/wp-content/uploads/2026/03/d6707281f1_careassist_programming_and_user_guide.pdf",
+      "totalPdfPages": 24
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Right arrow / Next sample field",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Select",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Close FINDR history",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "alarm-history",
+      "parentId": null,
+      "label": "Alarm History",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Start with the fictional receiver history branch.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Receiver user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17
+        }
+      ]
+    },
+    {
+      "id": "view-locally",
+      "parentId": "alarm-history",
+      "label": "View Locally",
+      "kind": "status",
+      "order": 2,
+      "summary": "Read stored sample events on the receiver display.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Receiver user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "parentId": "view-locally",
+      "label": "Local event details",
+      "kind": "status",
+      "order": 3,
+      "summary": "Compare a raised and cleared entry. The FINDR field button replaces timed scrolling.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Receiver user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Alarm History",
+      "View Locally",
+      "Local event details"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

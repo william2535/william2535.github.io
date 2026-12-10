@@ -26,7 +26,7 @@ function view(s){
   return {title:'UNIT LIST',lines:[...(s.query?['UNIT # '+s.query]:[]),...(match?[match[0],match[1]]:['NO SAMPLE MATCH'])],current:match?.[1]||'',unit:match?.[0],note};
 }
 export const trainer={
-  id:'aiphone-gt-dmb-n',title:'Aiphone GT-DMB-N',category:'Access control',packId:'aiphone-access-control',
+  id:'aiphone-gt-dmb-n',menuMapId:'aiphone-gt-dmb-n',title:'Aiphone GT-DMB-N',category:'Access control',packId:'aiphone-access-control',
   image:'aiphone-gt-dm.webp',illustration:'aiphone-gt-dmb-n-training.svg',fascia:'aiphone-gtdmbn-directory',
   source:{title:'Aiphone GT Entrances & Guard Operation Manual',url:pdf},
   scope:'GT-DMB-N in the documented Unit List standby configuration. Scroll fictional entries or enter their sample unit number; cancel clears the practice view.',

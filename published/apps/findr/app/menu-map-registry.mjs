@@ -64,6 +64,14 @@ const TEST_LAB_MAPS = Object.freeze([
  {id:'axis-a1001',title:'AXIS A1001 · Entry Manager',build:'axis-a1001',category:'access'},
  {id:'paxton-net2-nano',title:'Paxton Net2 Nano · 654-772',build:'paxton-net2-nano',category:'access'},
  {id:'paxton10-video-playback',title:'Paxton10 Video Report',build:'paxton10-video-playback',category:'cctv'},
+ {id:'aiphone-gt-dmb-n',title:'Aiphone GT-DMB-N',build:'aiphone-gt-dmb-n',category:'access'},
+ {id:'videx-6256',title:'Videx 6256 Colour Videophone',build:'videx-6256',category:'access'},
+ {id:'came-bpt-xts-7ip',title:'CAME BPT XTS 7IP BK WIFI',build:'came-bpt-xts-7ip',category:'access'},
+ {id:'tunstall-careassist',title:'Tunstall CareAssist · 68100/01',build:'tunstall-careassist',category:'warden'},
+ {id:'silent-knight-6808-legacy',title:'Silent Knight 6808 · legacy 4×20',build:'silent-knight-6808-legacy',category:'fire'},
+ {id:'axis-s3008-mk-ii',title:'AXIS S3008 Mk II · Camera Station Edge',build:'axis-s3008-mk-ii',category:'cctv'},
+ {id:'edwards-est3-3-lcd',title:'Edwards EST3 · 3-LCD',build:'edwards-est3-3-lcd',category:'fire'},
+ {id:'cygnus-smartnet-sn-cie20-a',title:'Cygnus SmartNet SN-Pro 64',build:'cygnus-smartnet-sn-cie20-a',category:'fire'},
  {id:'acre-vanderbilt-spc-comfort-keypad',title:'Vanderbilt SPC Comfort · SPCK620 / SPCK623',build:'acre-vanderbilt-spc-comfort-keypad',category:'security'}
 ].map(({id,title,build,category='fire'})=>Object.freeze({id,title,kind:isPublishedPanel(build)?'published-panel':'test-lab',category,mapKind:'menu',route:'./test-builds/index.html#build/'+build})));
 export const MENU_MAP_PUBLISHED=Object.freeze(TEST_LAB_MAPS.filter(map=>map.kind==='published-panel'));

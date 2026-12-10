@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "profileId": "silent-knight-6808-legacy",
+  "title": "Silent Knight 6808 · legacy 4×20",
+  "baseline": "LS10146-001SK-E:C · September 2017",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Silent Knight 6808 · legacy 4×20"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Silent Knight 6808 · legacy 4×20 operating documentation",
+      "publisher": "Honeywell Silent Knight",
+      "edition": "LS10146-001SK-E:C · September 2017",
+      "url": "https://cdn.adiglobaldistribution.us/adina/Upload_sk-6808_ProductManual.pdf",
+      "totalPdfPages": 170
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Up / Down",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Enter or Right arrow",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Left arrow",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "main-menu",
+      "parentId": null,
+      "label": "Main Menu",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the standard built-in display menu.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 115
+        }
+      ]
+    },
+    {
+      "id": "event-history",
+      "parentId": "main-menu",
+      "label": "Event History",
+      "kind": "status",
+      "order": 2,
+      "summary": "Read the newest sample event first, then browse older records. Not a multi-site annunciator route.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 116
+        }
+      ],
+      "code": "3",
+      "codeType": "local"
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Main Menu",
+      "Event History"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

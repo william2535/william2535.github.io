@@ -1,5 +1,5 @@
 // Cygnus SmartNet SN-Pro: documented Level 1 status reading with fictional fixtures only.
-const pdf='https://www.cygnus-systems.com/filer/sharing/1711016924/754/';
+const pdf='https://bpl01-live-c3e607532880498b818c81580b02-33a6f85.divio-media.org/filer_public/47/07/47072970-28f3-42e9-b266-114d3e9f9586/2008-man-0002-024_cie_panel_user_manual.pdf';
 const tabs=Object.freeze([['fires','Fires'],['faults','Faults'],['other','Other Events'],['disablements','Disablements'],['on-test','On Test']].map(Object.freeze));
 const fixtures=Object.freeze({
  fires:Object.freeze([]),faults:Object.freeze([
@@ -16,7 +16,7 @@ function view(s){
  return {title:'Level 1 · '+active,lines,rows,tabs:tabs.map(([id,label])=>({id,label,count:fixtures[id].length})),current:active,note:'Read-only status exercise with fictional fixtures. It does not acknowledge, clear, test, or change real or simulated equipment.'};
 }
 export const trainer={
- id:'cygnus-smartnet-sn-cie20-a',title:'Cygnus SmartNet SN-Pro 64',category:'Fire',packId:'cygnus-fire',
+ id:'cygnus-smartnet-sn-cie20-a',menuMapId:'cygnus-smartnet-sn-cie20-a',title:'Cygnus SmartNet SN-Pro 64',category:'Fire',packId:'cygnus-fire',
  image:'cygnus-smartnet-cie.webp',fascia:'cygnus-snpro64-status',
  source:{title:'Cygnus CIE Panel User Manual · 2000-MAN-0001-02.4',url:pdf},
  scope:'SN.CIE20.A. Read the User Level 1 blue-highlighted status tabs and distinguish sample current faults and other events. No equipment controls.',

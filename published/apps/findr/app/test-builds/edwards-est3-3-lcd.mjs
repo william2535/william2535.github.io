@@ -19,7 +19,7 @@ function view(s){
   note:'Fictional U.S./Canadian Local queue is already selected. Scrolling does not acknowledge an event. No output, acknowledgement, or real controls are connected.'};
 }
 export const trainer={
- id:'edwards-est3-3-lcd',title:'Edwards EST3 · 3-LCD',category:'Fire',packId:'edwards-est-fire',
+ id:'edwards-est3-3-lcd',menuMapId:'edwards-est3-3-lcd',title:'Edwards EST3 · 3-LCD',category:'Fire',packId:'edwards-est-fire',
  image:'edwards-est-est3.webp',illustration:'edwards-est3-3-lcd-training.svg',fascia:'edwards-est3-3lcd-trouble',
  source:{title:'Edwards EST3 System Operation Manual · 270382-EN Rev 012',url:pdf},
  scope:'Standard 3-LCD module, U.S./Canadian Local route only; browse a preselected fictional Trouble queue with Previous/Next and Details. Not 3-LCDXL1, European or Proprietary.',
