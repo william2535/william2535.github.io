@@ -43,6 +43,7 @@ export function renderVirtualSites(root,id){
     <h1>Virtual Sites</h1>
     <p>Recreate faults on a practice panel or keypad. Your practice stays on this device.</p>
     <a class="back" href="#emulator">On a call-out? Open Emulators →</a></header>
+    <p><a class="back" data-virtual-cause-effect href="./virtual-site/index.html">Build a fire cause &amp; effect practice site →</a></p>
     <nav class="virtual-site-tabs" aria-label="Virtual Sites tabs">${siteTabs.map(tab=>`<a href="#virtual-sites/${tab.id}" data-virtual-tab="${tab.id}"${tab===current?' aria-current="page"':''}><span class="virtual-tab-icon" aria-hidden="true">${tab.mark}</span><strong>${tab.label}</strong>${tab.soon?'<small>Coming soon</small>':''}</a>`).join('')}</nav>
     ${current?.id==='practice'?['Fire','Intruder'].map(group=>`<section aria-labelledby="virtual-${group.toLowerCase()}"><h2 id="virtual-${group.toLowerCase()}">${group} sites</h2>
       <ul>${virtualSites.filter(site=>site.group===group).map(site=>`<li><a href="${virtualSiteHref(site)}" data-virtual-card="${site.id}"><span><strong>${site.name}</strong><small>${site.panel}</small></span><span class="virtual-arrow" aria-hidden="true">→</span></a></li>`).join('')}</ul></section>`).join(''):current?.soon?`<section class="virtual-site-preview" aria-labelledby="virtual-preview-title"><h2 id="virtual-preview-title">${current.label}</h2><p>${current.detail} Import isn’t available yet.</p></section>`:''}</article>`;

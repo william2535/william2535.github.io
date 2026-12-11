@@ -1,4 +1,4 @@
-import {renderVirtualSites,mountVirtualContext,clearStaleVirtualContext,bindVirtualExit} from './virtual-sites.mjs?findr_release=0.46.93';
+import {renderVirtualSites,mountVirtualContext,clearStaleVirtualContext,bindVirtualExit} from './virtual-sites.mjs?findr_release=0.47.7';
 import {createTrainingController} from './training.mjs?findr_release=0.46.3';
 import {mountOnlineUsage} from './online-usage-view.mjs';
 import {createInterfaceMotion} from './motion.mjs';
@@ -34,7 +34,7 @@ import {createWiringController} from './wiring-ui.mjs';
 import {createWiringPackController} from './wiring-packs.mjs';
 import {helpBar,panelHintContext} from './onsite.mjs';
 import * as db from './db.mjs';
-import {APP_VERSION, RELEASE_URL, isNewerRelease} from './version.mjs?findr_release=0.47.6';
+import {APP_VERSION, RELEASE_URL, isNewerRelease} from './version.mjs?findr_release=0.47.7';
 import {apiAddressing} from './deployment.mjs';
 import {checkForAppUpdate, describeAppLaunchError} from './app-update.mjs';
 import {createPracticeController} from './practice.mjs';
