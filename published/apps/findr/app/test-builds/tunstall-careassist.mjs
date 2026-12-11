@@ -6,12 +6,23 @@ const records=Object.freeze([
   Object.freeze({state:'Cleared',type:'Sample button call',location:'Demo corridor',time:'03/12/26 13:05',id:'Demo A02'}),
   Object.freeze({state:'Raised',type:'Sample button call',location:'Demo corridor',time:'03/12/26 13:02',id:'Demo A02'}),
 ]);
-const init=()=>({screen:'status',pick:0,index:0,field:0});
+const triggers=Object.freeze([
+  Object.freeze({id:'Demo A01',type:'Sample room call',location:'Demo lounge'}),
+  Object.freeze({id:'Demo A02',type:'Sample button call',location:'Demo corridor'}),
+]);
+const init=()=>({screen:'status',pick:0,index:0,field:0,locationPeek:false});
 const option=['View Locally','Send to PC'];
-const enabled=(s,k)=>k==='demo-next-field'?s.screen==='records':k==='demo-close-history'?s.screen!=='status':true;
+const enabled=(s,k)=>k==='demo-next-field'?s.screen==='records':k==='demo-close-history'?['history','records'].includes(s.screen):true;
 function press(s,k){
   if(k==='demo-history')return {...init(),screen:'history'};
-  if(k==='demo-close-history')return init();
+  if(k==='demo-close-history'&&(s.screen==='history'||s.screen==='records'))return init();
+  if(k==='demo-view-triggers')return {...init(),screen:'triggers'};
+  if(s.screen==='triggers'){
+    if(k==='up'||k==='down')return {...s,index:Math.max(0,Math.min(triggers.length,s.index+(k==='down'?1:-1))),locationPeek:false};
+    if(k==='right'&&s.index<triggers.length)return {...s,locationPeek:!s.locationPeek};
+    if(k==='select'&&s.index===triggers.length)return init();
+    return s;
+  }
   if(s.screen==='history'){
     if(k==='up'||k==='down')return {...s,pick:k==='up'?0:1};
     if(k==='select'&&s.pick===0)return {...s,screen:'records'};
@@ -24,6 +35,14 @@ function press(s,k){
   return s;
 }
 function view(s){
+  if(s.screen==='triggers'){
+    const trigger=triggers[s.index];
+    const title='View triggers';
+    if(!trigger)return {title,lines:[title,'Exit'],current:'Exit',selectedRow:1,note:'Select returns to the practice standby screen.'};
+    const detail=s.locationPeek?trigger.location:trigger.type;
+    return {title,lines:[trigger.id,detail],current:trigger.id+': '+detail,selectedRow:0,
+      note:'Use Up or Down to browse. Tap Right to show or hide the location; the real receiver uses a hold. Select Exit when finished.'};
+  }
   if(s.screen==='history'){
     const current=option[s.pick];
     return {title:'Alarm History',lines:['Alarm History',current],current,selectedRow:1,
@@ -43,17 +62,19 @@ export const trainer={
   searchAliases:Object.freeze(['68100/01']),
   image:'tunstall-careassist.webp',fascia:'tunstall-careassist',
   source:{title:'Tunstall CareAssist Programming and user guide · D6707281F',url:manual},
-  scope:'UK CareAssist portable receiver 68100/01. Read local history with fictional recorded events; no call handling or live configuration.',
+  scope:'UK CareAssist portable receiver 68100/01. Browse local history and the configured-trigger list with fictional records; no call handling or live configuration.',
   controls:[
-    {id:'up',label:'Up'},{id:'down',label:'Down'},{id:'right',label:'Next history event'},
+    {id:'up',label:'Up'},{id:'down',label:'Down'},{id:'right',label:'Right'},
     {id:'select',label:'Select'},
     {id:'demo-history',label:'Open sample Alarm History',demo:true},
+    {id:'demo-view-triggers',label:'Open sample View triggers',demo:true},
     {id:'demo-next-field',label:'Next demo field',demo:true},
     {id:'demo-close-history',label:'Close FINDR history practice',demo:true},
   ],
   workflows:[
     {label:'View local alarm history',description:'Open the sample Alarm History and choose View Locally. Compare previously raised and cleared fictional records without handling any calls.',pdfPage:17},
     {label:'Read a local record',description:'Follow the right arrow when another record is available. Identify the record number, total and the event information; Next demo field replaces timed scrolling.',pdfPage:17},
+    {label:'View configured triggers',description:'Open sample View triggers, browse fictional IDs and types, and preview the assigned location. Scroll down to Exit and press Select. The trainer opens directly and does not change any records.',pdfPage:12},
     {label:'Identify the portable receiver controls',description:'Compare directions and Select with the portable receiver. Live programming, switching off and transfer are not part of this trainer.',pdfPage:6},
   ],
   controlAvailable:enabled,initialState:init,press,view,
