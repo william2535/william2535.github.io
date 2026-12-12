@@ -8018,7 +8018,7 @@ let model, selected, target, angle, elevation=defaultViewElevation, markers=[],s
 let person=null,personPlacing=false,personDrag=null,personHit=null;
 const recordingWidths=new Map();
 const walk={points:[],editing:false,stroke:null,mode:'idle',hits:new Map(),frame:0,last:0,index:0,planned:[],visited:[],sound:false,audio:null};
-const walkLocked=()=>walk.mode==='running'||walk.mode==='confirmed'||horde.mode==='running';
+const walkLocked=()=>walk.mode==='running'||horde.mode==='running';
 const pointers=new Map();
 const view={zoom:1,x:0,y:0};
 const viewport={w:500,h:300};
@@ -12101,6 +12101,14 @@ function fireKneeGeometry(d){
   front:[hip,[1.15+4.05*d,-4-.1*d],[3.3+1.4*d,-.7]],
   head:[chest[0]+.7,-17.5+5.25*d]};
 }
+// A party hat is a visual overlay only; it never changes the drill.
+function fireBirthdayHat(parent,x,y,r,index=0){
+ const colours=['#a34cda','#fa7264','#167fb7','#e17a22','#118972'];
+ const group=svg('g',{transform:'translate('+x+' '+y+') scale('+(r/2.65)+')','data-fire-birthday-hat':'','pointer-events':'none','aria-hidden':'true'},null,parent);
+ svg('path',{d:'M -2.65 -1.45 L -.72 -7.05 L 2.7 -2.34 Q .54 -1.06 -2.65 -1.45 Z',fill:colours[index%colours.length],stroke:'#3d235a','stroke-width':.5,'stroke-linejoin':'round'},null,group);
+ svg('path',{d:'M -1.18 -5.02 L .5 -5.02 M -1.93 -3.42 L 1.65 -3.76',fill:'none',stroke:'#fff3ce','stroke-width':.63,'stroke-linecap':'round'},null,group);
+ svg('circle',{cx:-.72,cy:-7.18,r:.92,fill:'#ffdc6d',stroke:'#684316','stroke-width':.37},null,group);
+}
 function drawEvacRunner(at,heading,project,phase,moving,running,status,layer,number,panic=false,reaction=''){
  const [x,y]=project(point(at.x,at.y,.035+(!uiReducedMotion&&!fireFigureMotionQuery.matches?(at.z||0):0))),[nx,ny]=project(point(at.x+Math.cos(heading),at.y+Math.sin(heading),0));
  const greeting=reaction==='greeting',kneeling=reaction==='smokeKnee',crawling=reaction==='smokeCrawl';
@@ -12125,6 +12133,7 @@ function drawEvacRunner(at,heading,project,phase,moving,running,status,layer,num
   limb([[3,-6.5],[4,-3],[7+swing,-.6]],c,1.8);
   limb([[3,-6.5],[2+swing,-.6]],'#4b677c',1.55);
   svg('circle',{cx:5.7,cy:-8,r:2.35,fill:'#ecb38a',stroke:c,'stroke-width':.6},null,b);
+  fireBirthdayHat(b,5.7,-8,2.35,number-1);
   return;
  }
  if(kneeling){
@@ -12136,6 +12145,7 @@ function drawEvacRunner(at,heading,project,phase,moving,running,status,layer,num
   limb([k.chest,[k.chest[0]+2,k.chest[1]+3],k.front[1]],c,1.75);
   limb([k.chest,[k.chest[0]-2,k.chest[1]+2],[k.head[0]+.7,k.head[1]+1.5]],'#4b677c',1.55);
   svg('circle',{cx:k.head[0],cy:k.head[1],r:2.65,fill:'#ecb38a',stroke:c,'stroke-width':.6},null,b);
+  fireBirthdayHat(b,k.head[0],k.head[1],2.65,number-1);
   return;
  }
  limb([[0,-8-bounce],[-stride*.35,-4-bounce],[-stride,-.7-Math.max(0,stride*.32)]],'#4b677c',1.8);
@@ -12181,6 +12191,7 @@ function drawEvacRunner(at,heading,project,phase,moving,running,status,layer,num
   if(lift>=1){
    const held=svg('g',{'data-fire-carried-child':at.familyCarry+1,'pointer-events':'none'},null,b);
    svg('circle',{cx:6.5,cy:-12.5-up-bounce,r:1.85,fill:'#ecb38a',stroke:child,'stroke-width':.55},null,held);
+   fireBirthdayHat(held,6.5,-12.5-up-bounce,1.85,at.familyCarry);
    svg('path',{d:'M 7 '+(-10.8-up-bounce)+' l 1.8 3.5 2.4 1.7 m-2.4 -1.7 l 3.7 -.35',fill:'none',stroke:child,'stroke-width':2,'stroke-linecap':'round'},null,held);
   }
  }else if(frantic){
@@ -12215,6 +12226,7 @@ function drawEvacRunner(at,heading,project,phase,moving,running,status,layer,num
    }
   }
  }
+ fireBirthdayHat(b,lean+.7+scanning,-17.5-bounce,2.65,number-1);
  if(status==='stuck')svg('text',{x:7,y:-16,fill:'#8d3f25','font-size':9,'font-weight':900},'!',g);
  if(status==='exit')svg('path',{d:'M 4 -12 l 2 2 l 4 -4',fill:'none',stroke:'#216949','stroke-width':1.5,'data-fire-relief':'','pointer-events':'none'},null,g);
 }
@@ -12229,6 +12241,7 @@ function drawEvacProne(f,p,layer,number){
  svg('ellipse',{cx:0,cy:2,rx:9,ry:3,fill:'#263540',opacity:'.19'},null,body);
  svg('path',{d:rise?'M 3 0 L -2 3 L -7 3 M -2 3 L -4 7 L -8 7 M 2 0 L 3 4 L 7 4':'M 4 0 H -3 M -3 0 L -9 -2 M -3 0 L -9 2 M 2 0 L 0 -3 L 4 -4',stroke:dark,'stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'},null,body);
  svg('circle',{cx:6.5,cy:0,r:2.25,fill:f.status==='fatal'?'#ab8885':'#ecb38a',stroke:dark,'stroke-width':.7},null,body);
+ fireBirthdayHat(body,6.5,0,2.25,number-1);
  svg('title',{},'Person '+number+' · '+(f.status==='fatal'?'simulated death':f.status==='unresponsive'?'overcome by simulated smoke':'fell in the drill'),g);
 }
 // Reuse full-body silhouettes for large drills instead of rebuilding a
@@ -12242,6 +12255,7 @@ function fireFigureLayer(target,total){
    const g=svg('g',{id:'zs3d-figure-'+name},null,defs);
    svg('path',{d:limbs,fill:'none',stroke:'currentColor','stroke-width':1.35,'stroke-linecap':'round','stroke-linejoin':'round'},null,g);
    svg('circle',{cx:head[0],cy:head[1],r:1.9,fill:'#f2bf98',stroke:'currentColor','stroke-width':.48},null,g);
+   fireBirthdayHat(g,head[0],head[1],1.9);
   }
   define('still','M0 -10 L0 -5 M0 -9 L-3 -6 M0 -9 L3 -6 M0 -5 L-2 0 M0 -5 L2 0',[0,-12.25]);
   define('a','M1 -10 L0 -5 M0 -8 L4 -7 L4 -9 M0 -8 L-3 -6 M0 -5 L3 -2 L5 0 M0 -5 L-3 -2 L-4 -1',[1.1,-12.2]);
@@ -12326,6 +12340,7 @@ function fireDrawSupportedDrag(rows,project,layer,follow){
  path(victim,'M -8 -2.7 L -11 -.85 L -14 0 M -8 -2.7 L -10 .2 L -12 .9','#874924',1.45,{'data-fire-assist-trailing-feet':''});
  path(victim,'M -3 '+(torsoY+.7)+' L -3 '+(torsoY+2.7)+' L -6 '+(torsoY+3.1),'#a96239',1.35);
  svg('circle',{cx:-.7,cy:torsoY-2.25,r:1.95,fill:'#ecb38a',stroke:'#763e26','stroke-width':.6},null,victim);
+ fireBirthdayHat(victim,-.7,torsoY-2.25,1.95,i);
  svg('title',{},'Unresponsive occupant · supported and moved in the fictional drill',victim);
  crew.sort((a,b)=>a.f.assistSlot-b.f.assistSlot).forEach(({f:helper,i:idx},n)=>{
   const ox=n===0?5:n===1?-5:10,layerY=n===0?0:n===1?-.7:.9;
@@ -12340,6 +12355,7 @@ function fireDrawSupportedDrag(rows,project,layer,follow){
   path(g,'M '+ox+' '+(-5.3+dip*.24+layerY)+' L '+(ox+1)+' '+shoulder,fill,2.4);
   path(g,'M '+ox+' '+(shoulder+.6)+' L '+(ox+(n===1?1.1:-2.3))+' '+(shoulder+3)+' L -2.4 '+(torsoY+1.55),fill,1.55,{'data-fire-assist-link':''});
   svg('circle',{cx:ox+1.2,cy:head,r:1.87,fill:'#ecb38a',stroke:fill,'stroke-width':.62},null,g);
+  fireBirthdayHat(g,ox+1.2,head,1.87,idx);
  });
  return true;
 }
