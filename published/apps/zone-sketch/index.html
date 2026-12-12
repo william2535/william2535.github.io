@@ -13703,11 +13703,11 @@ function paintHorde(){
  const ringLabel=ring&&!model.approx&&!blockedPlan&&(paths.length?size+' zombies start around the building and move straight inward. Solid walls and closed windows stop them.':'Draw a building outline before using Surround building.');
  const text=horde.mode==='idle'&&(outsideLabel||ringLabel)?outsideLabel||ringLabel:horde.mode==='idle'?(model.approx?'Calibrate the floor to run the stress test.':model.buildingHidden?'Show the Building layout layer to run the stress test.':model.wallLimit?'This floor exceeds the simulation geometry limit. Use a smaller floor layout.':paths.length?paths.length+' '+(paths.length===1?'route':'routes')+(horde.stair?' from '+horde.stair.label:'')+' ready · '+size+' zombies use staggered starts.':horde.stair?'Stair start set. Tap a destination or draw a route from these steps.':model.siteStairs?.length?'Tap the steps for a shared start, or draw a walk route.':'Draw a walk route first. Keep up to six routes for one wave.'):
   (busy?'Apocalypse running':horde.mode==='ended'?'Apocalypse complete':'Apocalypse stopped')+' · '+(camera?(ring?finished+'/'+size+' runs complete'+(!busy?' · '+blocked+' stopped at walls':''):finished+'/12 routes complete'):confirmed+'/'+size+' confirmed · '+horde.actors.filter(a=>a.hits.size===1).length+' first only · '+(busy?finished+'/'+size+' runs complete':blocked+' stopped at walls'))+'.';
- const status=hordeArmStage&&!busy?'Set the practice alarm in the floating keypad to start.':text;
+ const status=hordeArmStage&&!busy?'Set the practice alarm in the floating keypad to start.':camera&&horde.mode==='stopped'?text+' Finish a run to see the face results.':text;
  if(el('HordeStatus').textContent!==status)el('HordeStatus').textContent=status;
  paintHordeReport();
  const details=el('HordeDetails');
- details.hidden=ring||busy||horde.mode==='idle';
+ details.hidden=ring||(camera?horde.mode!=='ended':busy||horde.mode==='idle');
  const events=el('HordeEvents');events.hidden=details.hidden||!horde.hits.size;
  if(!events.hidden){
   const labels={impact:'impact',glass:'glass break',opens:'opening',movement:'motion'};
