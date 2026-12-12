@@ -3,7 +3,7 @@ import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../v
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.46.26-cabinet-practice';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.47.7-careassist';
+import {trainers} from './registry.mjs?findr_release=0.47.7-ampac-logs';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.43.131';
 
 const content = document.querySelector('#content');
@@ -1922,7 +1922,7 @@ function aip116Screen(s,v){
 
 function ampac115Fascia(t){
   const k=(id,text,name)=>`<button type="button" data-key="${id}" aria-label="${name}">${text}</button>`;
-  return `<div class="ampac115-case"><div class="ampac115-top"><strong>FIREFINDER PLUS</strong><span>EN54 · AMPAC</span></div>
+  return `<div class="ampac115-case" tabindex="0" aria-label="Ampac practice panel"><div class="ampac115-top"><strong>FIREFINDER PLUS</strong><span>EN54 · AMPAC</span></div>
     <div class="ampac115-bezel">
       <div class="ampac115-signals" aria-hidden="true"><span>FIRE</span><span>FAULT</span><span>DISABLED</span></div>
       <div class="lcd ampac115-lcd" aria-label="FireFinder PLUS 8-line LCD"></div>
@@ -1930,14 +1930,13 @@ function ampac115Fascia(t){
     </div>
     <div class="ampac115-controls"><div class="ampac115-step">${k('previous','◀ Previous','Previous entry')}${k('next','Next ▶','Next entry')}</div>
     <div class="ampac115-pad">${[1,2,3,4,5,6,7,8,9,null,0,null].map((n,i)=>{
-      const id='digit-'+n, name={'digit-0':'0 · Alarm history','digit-1':'1 · Fault history','digit-3':'3 · System history','digit-2':'2 · Disable history','digit-4':'4 · I/O history'}[id];
-      return name?k(id,n,name):n===null?'<span aria-hidden="true"></span>':`<span aria-hidden="true">${n}</span>`;
+      return n===null?'<span aria-hidden="true"></span>':k('digit-'+n,n,'Key '+n);
     }).join('')}</div>${k('back','Menu','Back to sample log menu')}</div>
     <small>FINDR · Read-only practice</small><div class="ampac115-photo">${modelPhoto(t)}</div>
   </div><ul class="leds" aria-hidden="true" hidden></ul>`;
 }
 function ampac115Screen(s,v){
-  return `<strong>${esc(v.title)}</strong>${v.lines.map((label,i)=>`<p${s.name&&i===1?' aria-current="true"':''}>${esc(label)}</p>`).join('')}`;
+  return `<strong>${esc(v.title)}</strong>${v.lines.map((label,i)=>`<p${v.current&&i===1?' aria-current="true"':''}>${esc(label)}</p>`).join('')}`;
 }
 
 function zeta114Fascia(t){
@@ -3683,7 +3682,7 @@ function renderTrainer(t,virtualSite) {
   });
   if(ap115)content.querySelector('.ampac115-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
-    const key={ArrowLeft:'previous',ArrowRight:'next',Escape:'back','0':'digit-0','1':'digit-1','3':'digit-3','2':'digit-2','4':'digit-4'}[event.key];
+    const key=/^[0-9]$/.test(event.key)?'digit-'+event.key:{ArrowLeft:'previous',ArrowRight:'next',Escape:'back'}[event.key];
     if(key){event.preventDefault();state=t.press(state,key);paint();}
   });
   if(zt114)lcd.addEventListener('keydown',event=>{
