@@ -58,12 +58,31 @@ export function gentSearch(items, query) {
   return items.filter(item=>terms.every(term=>normalise(textOf(item)).includes(term)));
 }
 
+export function gentKeypadMapHint(map, nodeId, page, target) {
+  if(!target||!map?.byId.has(target))return null;
+  if(nodeId===target)return {done:true};
+  let next=map.byId.get(target);
+  for(let i=0;i<50&&next;i++){
+    if((next.parentId||null)===(nodeId||null)){
+      const children=map.children.get(nodeId)||[];
+      const index=children.findIndex(n=>n.id===next.id);
+      if(index<0)return null;
+      const size=children.length>4?3:4;
+      return Math.floor(index/size)!==page ?
+        {key:'F4',text:'Press <etc> for more options.'} :
+        {key:'F'+(index%size+1),text:'Open '+next.label+'.'};
+    }
+    next=map.byId.get(next.parentId);
+  }
+  return {key:'PREVIOUS',text:'Go back one level to find the right branch.'};
+}
+
 export function createGentController({app,db,toast}) {
   let data,lessonsData,model,state,pending,benchRows=[],savedBaseline,saveConflict=false,visible=false,token=0,section='panel',detail='';
   let run=null,routeRun=null,completed={},hints=true,panelZoom='fit',lessonQuery='',helpQuery='',mapQuery='',helpCategory='',mapLimit=30;
   let scenarioChoice='normal',saveChain=Promise.resolve(),saveWarning=false,lastNotice='',completedNow=false,displayTimer=null,timerStartedAt=null;
   let depotModel, benchSession=null, depotJournal=null, depotBusy=false;
-  let keypadMap, keypadMapLoading, keypadMapError='', keypadNode=null, keypadPage=0;
+  let keypadMap, keypadMapLoading, keypadMapError='', keypadNode=null, keypadPage=0, keypadTarget=null, keypadQuery='';
   async function openKeypadMap(stamp) {
     if(!keypadMapLoading)keypadMapLoading=fetch('./data/menu-maps/gent-vigilon.json').then(r=>{
       if(!r.ok)throw Error('Could not open the saved Vigilon menu map.');
@@ -77,7 +96,12 @@ export function createGentController({app,db,toast}) {
         siblings.push(n);children.set(n.parentId,siblings);
       }
       for(const siblings of children.values())siblings.sort((a,b)=>(a.order||0)-(b.order||0));
-      keypadMap={...map,byId,children};
+      const routes=new Map();
+      for(const nodes of children.values())for(const node of nodes){
+        const path=[];for(let n=node;n&&path.length<50;n=byId.get(n.parentId))path.unshift(n.label);
+        routes.set(node.id,path.join(' › '));
+      }
+      keypadMap={...map,byId,children,routes};
     }).catch(e=>{keypadMapError=e.message||'Menu map unavailable.';}).finally(()=>{keypadMapLoading=null;});
     await keypadMapLoading;
     if(visible&&stamp===token&&section==='keypad-map')draw();
@@ -309,6 +333,17 @@ export function createGentController({app,db,toast}) {
     return `<details class="gent-card gent-sim"><summary>Training controls · fictional site</summary><p>These controls create events for practice. They are FINDR controls, outside the panel face.</p><label for="gent-scenario">Start a scenario</label><select id="gent-scenario" data-gent-scenario>${asArray(data.scenarios).map(s=>`<option value="${esc(s.id)}" ${s.id===scenarioChoice?'selected':''}>${esc(s.title||s.label||s.id)}</option>`).join('')}</select><div class="gent-inline" style="margin-top:10px">${button('scenario','Load scenario','secondary gent-compact')}${button('normal','Fresh normal panel','subtle gent-compact')}</div><p>Loading a scenario starts a fresh fictional panel and ends the current lesson. Completed lessons stay saved.</p><div class="gent-device-list">${v.devices.map(d=>`<div class="gent-device-row"><strong>${esc(d.label||d.name||d.id)}</strong><small>${esc(d.id)} · Zone ${esc(d.zoneId||d.zone||'')}</small>${d.disablementScopeUnknown?'<span class="gent-state-tag">Zone disabled · MCP scope not verified</span>':d.effectivelyDisabled?'<span class="gent-state-tag">Sensing disabled</span>':''}<label for="gent-input-${esc(d.id)}">Simulated input</label><select id="gent-input-${esc(d.id)}" data-gent-input="${esc(d.id)}">${['normal','fire','fault'].map(input=>`<option value="${input}" ${d.input===input?'selected':''}>${input==='normal'?'Normal input':input==='fire'?'Fire stimulus':'Device fault'}</option>`).join('')}</select></div>`).join('')}</div><h3>Zone-test scenario presets</h3><p>These FINDR controls preset a fictional test state. To learn the panel menu sequence, start Walk test with SHOW HINTS.</p><div class="gent-inline">${v.zones.map(z=>button('zone-test',`${esc(z.label||z.id)}: ${z.test?'finish test':'demonstrate test'}`,'secondary gent-compact',`data-zone="${esc(z.id)}" data-value="${z.test?'off':'on'}"`)).join('')}${button('tick','Advance simulated time 5 seconds','subtle gent-compact')}</div><p class="gent-note">Zone tests stop when you leave or reload this trainer. Real panel procedures still require an explicit end-of-test check.</p></details>`;
   }
 
+  function keypadHintResults(){
+    const clean=s=>String(s||'').toLowerCase().replace(/\bsave address\b/g,'safe address').replace(/[^a-z0-9]+/g,' ').trim();
+    const q=clean(keypadQuery),words=q.split(' ').filter(w=>w&&!['how','to','steps','please'].includes(w));
+    if(!words.length)return '';
+    const found=[...keypadMap.routes].map(([id,path])=>({id,path,n:keypadMap.byId.get(id)}))
+      .filter(({n,path})=>words.every(w=>clean([path,n.label,...(n.aliases||[])].join(' ')).includes(w)))
+      .sort((a,b)=>Number(clean(b.n.label)===words.join(' '))-Number(clean(a.n.label)===words.join(' '))||a.path.length-b.path.length);
+    if(!found.length)return '<p class="gent-note" role="status">No matching branch. Try the display wording, e.g. SAFE Address.</p>';
+    return `<p class="gent-note" role="status">${found.length} matching map ${found.length===1?'entry':'entries'}${found.length>12?' · add a word to narrow the list':''}</p><div class="gent-branch-list">${found.slice(0,12).map(({id,path,n})=>button('map-target',`<strong>${esc(n.label)}</strong><br><small>${esc(path)}</small>`,'secondary gent-compact',`data-id="${esc(id)}"`)).join('')}</div>`;
+  }
+
   function keypadMapPanel(){
     if(!keypadMap)return `<section class="gent-card"><h2>Vigilon keypad map</h2><p role="status">${esc(keypadMapError||'Opening the saved menu map…')}</p>${keypadMapError?button('retry-keypad-map','Retry'):''}</section>`;
     const n=keypadMap.byId.get(keypadNode),{items,count}=mapChoices();
@@ -316,14 +351,15 @@ export function createGentController({app,db,toast}) {
     const lines=items.map((child,i)=>'F'+(i+1)+' · '+child.label);
     const path=[];
     for(let entry=n;entry&&path.length<50;entry=keypadMap.byId.get(entry.parentId))path.unshift(entry.label);
+    const hint=gentKeypadMapHint(keypadMap,keypadNode,keypadPage,keypadTarget);
     const disabled=new Set(['MENU_ON_OFF','PREVIOUS','NEXT','LEFT','DELETE',...items.map((_,i)=>'F'+(i+1)),...(count>1?['F4']:[])]);
     const panel=gentPanelFace({status:{accessLevel:2},physicalKeys:view().physicalKeys.map(k=>({...k,enabled:disabled.has(k.id)})),screen:{
       heading:'KEYPAD MAP · '+(n?short(n.label):'Main menu'),
       lines:[...(count>1?['Page '+(keypadPage+1)+' / '+count]:[]),...lines,...(!items.length?['End of this branch.','Previous ↑ to go up.']:[])],
       softKeys:[...items.map((child,i)=>({key:'F'+(i+1),label:short(child.label)})),...(count>1?[{key:'F4',label:'<etc>'}]:[])]
-    }});
+    }},{hintKey:hint?.key});
     const links=n?menuEntryRoutes(keypadMap,n):{};
-    return `<section class="gent-card" aria-label="Vigilon keypad map"><div class="gent-inline"><strong>Keypad map · read only</strong><a class="secondary gent-compact" href="#gent">Back to practice panel →</a>${button('zoom',panelZoom==='fit'?'Larger keys':'Fit whole panel')}</div><p class="gent-note">Use F1–F4 to open a menu, &lt;etc&gt; for more, and Previous to go back. Only the practice panel runs actions. Key grouping here is for browsing, not a claim about firmware.</p><div class="gent-inline" aria-label="Map shortcuts">${button('map-up','↑ Back one level','secondary gent-compact',n?'':'disabled')}${button('map-home','Main menu')}</div><div class="gent-panel-scroll" tabindex="0" aria-label="Keypad map controls"><div class="gent-panel-stage">${panel}</div></div><div class="gent-callout"><small>${esc(path.join(' › ')||'Control · Set Up · Info · Test/Eng')}</small><h3>${esc(n?.label||'Choose a menu')}</h3>${n?`<p><strong>${esc(menuSimulationLabel(n)||'Documented branch')}</strong>${n.access?' · '+esc(n.access):''}</p><p>${esc(n.summary||'')}</p><div class="gent-inline"><a class="secondary gent-compact" href="#menus/gent-vigilon/${encodeURIComponent(n.id)}">Manual pages &amp; full reference →</a>${links.hints?`<a class="primary gent-compact" href="${esc(links.hints)}">Practise this route →</a>`:''}</div>`:'<p>Browse the classic EN54 Vigilon map. Model-specific and configuration-dependent entries keep their source labels.</p>'}</div></section>`;
+    return `<section class="gent-card" aria-label="Vigilon keypad map"><div class="gent-inline"><strong>Keypad map · read only</strong><a class="secondary gent-compact" href="#gent">Back to practice panel →</a>${button('zoom',panelZoom==='fit'?'Larger keys':'Fit whole panel')}</div><p class="gent-note">Use F1–F4 to open a menu, &lt;etc&gt; for more, and Previous to go back. Only the practice panel runs actions. Key grouping here is for browsing, not a claim about firmware.</p><div class="gent-inline" aria-label="Map shortcuts">${button('map-up','↑ Back one level','secondary gent-compact',n?'':'disabled')}${button('map-home','Main menu')}</div>${keypadTarget?`<div class="gent-next-key" id="gent-next-cue" role="status"><span><strong>${hint?.done?'Found it':'Map hint'}</strong><br><small>${esc(keypadMap.routes.get(keypadTarget))}</small><br>${esc(hint?.text||'You reached this entry. Read its manual reference below.')}</span>${hint?.key?`<kbd>${esc(keyLabels[hint.key]||hint.key)}</kbd>`:''}${button('map-clear-target','Clear hint')}</div>`:''}<details class="gent-card" ${!keypadTarget?'open':''}><summary>Find a menu with hints</summary><p class="gent-note">Pick any entry and follow the yellow keys. These hints navigate the map only, not a live panel.</p><label for="vigilon-map-search">Menu name</label><input id="vigilon-map-search" type="search" placeholder="e.g. SAFE Address or Loop Map" value="${esc(keypadQuery)}" autocomplete="off"><div data-vigilon-map-matches>${keypadHintResults()}</div></details><div class="gent-panel-scroll" tabindex="0" aria-label="Keypad map controls"><div class="gent-panel-stage">${panel}</div></div><div class="gent-callout"><small>${esc(path.join(' › ')||'Control · Set Up · Info · Test/Eng')}</small><h3>${esc(n?.label||'Choose a menu')}</h3>${n?`<p><strong>${esc(menuSimulationLabel(n)||'Documented branch')}</strong>${n.access?' · '+esc(n.access):''}</p><p>${esc(n.summary||'')}</p><div class="gent-inline"><a class="secondary gent-compact" href="#menus/gent-vigilon/${encodeURIComponent(n.id)}">Manual pages &amp; full reference →</a>${links.hints?`<a class="primary gent-compact" href="${esc(links.hints)}">Practise this route →</a>`:''}</div>`:'<p>Browse the classic EN54 Vigilon map. Model-specific and configuration-dependent entries keep their source labels.</p>'}</div></section>`;
   }
 
   function panel() {
@@ -524,6 +560,13 @@ export function createGentController({app,db,toast}) {
       if(action==='key')mapPress(target.dataset.key);
       if(action==='map-up')mapPress('PREVIOUS');
       if(action==='map-home')mapPress('MENU_ON_OFF');
+      if(action==='map-target'&&keypadMap?.routes.has(id)){
+        keypadTarget=id;keypadQuery='';draw();
+        const hint=gentKeypadMapHint(keypadMap,keypadNode,keypadPage,keypadTarget);
+        app.querySelector('#gent-next-cue')?.scrollIntoView({block:'nearest'});
+        if(hint?.key)app.querySelector(`.gent-soft-row [data-key="${hint.key}"], .gent-event-scroll [data-key="${hint.key}"]`)?.focus({preventScroll:true});
+      }
+      if(action==='map-clear-target'){keypadTarget=null;draw();app.querySelector('#vigilon-map-search')?.focus();}
       if(action==='retry-keypad-map'){keypadMapError='';draw();void openKeypadMap(token);}
       if(action==='zoom'){panelZoom=panelZoom==='fit'?'large':'fit';draw();}
       return;
@@ -585,6 +628,11 @@ export function createGentController({app,db,toast}) {
     if(kind==='learn'){lessonQuery=event.target.value;app.querySelector('#gent-lesson-results').innerHTML=lessonResults();}
     if(kind==='help'){helpQuery=event.target.value;app.querySelector('#gent-help-results').innerHTML=helpResults();}
     if(kind==='map'){mapQuery=event.target.value;mapLimit=30;app.querySelector('#gent-map-results').innerHTML=mapResults();}
+  });
+  app.addEventListener('input',event=>{
+    if(!visible||section!=='keypad-map'||!keypadMap||event.target.id!=='vigilon-map-search')return;
+    keypadQuery=event.target.value;
+    app.querySelector('[data-vigilon-map-matches]').innerHTML=keypadHintResults();
   });
   app.addEventListener('change',event=>{
     if(!visible||!model)return;
