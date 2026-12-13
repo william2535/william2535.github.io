@@ -3,7 +3,7 @@ import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../v
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.46.26-cabinet-practice';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.47.7-ampac-logs';
+import {trainers} from './registry.mjs?findr_release=0.47.7-siemens-status';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.43.131';
 
 const content = document.querySelector('#content');
@@ -1769,10 +1769,10 @@ function siemens124Fascia(t){
  <div class="siemens124-inset"><div class="siemens124-yellow"><div class="lcd siemens124-lcd" aria-label="FC360 practice LCD"></div>
  <div class="siemens124-dial">${k('up','▲','Previous entry')}${k('back','◀','Back')}${k('right','▶','Right · select')}${k('down','▼','Next entry')}</div></div>
  <div class="siemens124-controls">${k('menu','☰ Menu','Menu')}<div class="siemens124-pins" aria-hidden="true">${[1,2,3,4,5,6,7,8,9,'*',0,'#'].map(x=>`<i>${x}</i>`).join('')}</div></div>
- </div><div class="siemens124-note">FINDR · Historical records practice only</div><div class="siemens124-photo">${modelPhoto(t)}</div></div><ul class="leds" aria-hidden="true" hidden></ul>`;
+ </div><div class="siemens124-note">FINDR · Read-only status and history practice</div><div class="siemens124-photo">${modelPhoto(t)}</div></div><ul class="leds" aria-hidden="true" hidden></ul>`;
 }
 function siemens124Screen(s,v){
- return `<header><strong>${esc(v.title)}</strong><small>${s.role==='l2'?'L2 practice':'Observer'}</small></header>${v.lines.map((l,i)=>`<p${i===0&&v.current?' aria-current="true"':''}>${esc(l)}</p>`).join('')}`;
+ return `<header><strong>${esc(v.title)}</strong><small>${s.role==='l2'?'L2 practice':'L1 practice'}</small></header>${v.lines.map((l,i)=>`<p${i===v.selectedRow?' aria-current="true"':''}>${esc(l)}</p>`).join('')}`;
 }
 
 function fermax123Fascia(t){
