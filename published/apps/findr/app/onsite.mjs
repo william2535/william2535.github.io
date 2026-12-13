@@ -1,4 +1,5 @@
 import {menuMapFamily,menuEntryRoutes,menuSimulationLabel} from './menu-map-registry.mjs';
+import {menuSourceLink} from './menu-map-engine.mjs';
 import {serviceTrainerForPanel} from './fire-service-manuals.mjs';
 
 const list=value=>Array.isArray(value)?value:[];
@@ -40,7 +41,7 @@ function lessonRows(family,lessons,sources,controls=[]){
  return list(lessons).map(lesson=>({id:'lesson:'+lesson.id,title:lesson.title,aliases:[lesson.summary,lesson.description,...list(lesson.aliases)].join(' '),summary:lesson.summary||lesson.description||'',steps:list(lesson.steps),access:list(lesson.prerequisites).join(' '),sources,controlLabels,refs:list(lesson.sourceRefs),kind:'task',route:family.route+'/coach/'+encodeURIComponent(lesson.id),routeLabel:'Start guided task',detail:'#menus/'+family.id}));
 }
 export function menuHintRows(family,map){
- return list(map.nodes).filter(node=>!node.lessonId&&node.id!=='practice-tasks').map(node=>({id:'menu:'+node.id,title:node.label,aliases:[node.code,node.address,...list(node.aliases),node.summary].filter(Boolean).join(' '),summary:node.summary,access:node.access,sources:list(map.sources),refs:list(node.sourceRefs),kind:'menu',status:menuSimulationLabel(node),route:menuEntryRoutes(map,node).hints,routeLabel:family.kind==='conventional'?'Start matching guided task':'Practise this menu route',detail:'#menus/'+family.id+'/'+encodeURIComponent(node.id)}));
+ return list(map.nodes).filter(node=>!node.lessonId&&node.id!=='practice-tasks').map(node=>({id:'menu:'+node.id,title:node.label,aliases:[node.code,node.address,...list(node.aliases),node.summary].filter(Boolean).join(' '),summary:node.summary,steps:list(node.documentedSteps),access:node.access,sources:list(map.sources),refs:list(node.sourceRefs),kind:'menu',status:menuSimulationLabel(node),route:menuEntryRoutes(map,node).hints,routeLabel:family.kind==='conventional'?'Start matching guided task':'Practise this menu route',detail:'#menus/'+family.id+'/'+encodeURIComponent(node.id)}));
 }
 export async function loadHintCatalogue(id,{fetcher=globalThis.fetch}={}){
  const family=menuMapFamily(hintFamilyId(id));if(!family)return [];
@@ -65,6 +66,10 @@ async function catalogue(id){if(cache.has(id))return cache.get(id);const rows=aw
 let dialog,rows=[],selected,step=0,full=false,revision=0,mode='hints',context={};
 function close(){revision++;dialog?.close();}
 function reference(ref,sources){const source=list(sources).find(item=>item.id===ref.sourceId);return esc([source?.title||ref.sourceId,source?.editionLabel||source?.edition||source?.revision,(ref.pages||[ref.pdfPage]).filter(Boolean).join(', ')].filter(Boolean).join(' · '));}
+function referenceLink(ref,sources){
+ const source=list(sources).find(item=>item.id===ref.sourceId),url=source&&menuSourceLink(source,ref);
+ return url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${reference(ref,sources)} ↗</a>`:reference(ref,sources);
+}
 function results(){
  const query=dialog.querySelector('input')?.value||'',eligible=mode==='find'?rows.filter(row=>row.kind==='menu'):rows;
  const hits=searchHintRows(eligible,query),tasks=hits.filter(row=>row.kind==='task'),menus=hits.filter(row=>row.kind==='menu');
@@ -81,7 +86,7 @@ function stepMarkup(value,sources,labels={}){
 }
 function detail(){
  const row={...selected,route:scopedHintRoute(selected.route,context.panelId)},steps=list(row.steps);
- dialog.querySelector('main').innerHTML=`<button type="button" data-back>← Results</button><h2>${esc(row.title)}</h2><p>${esc(row.access||'Check the model, edition and authorised access against the manual.')}</p><p>${esc(row.summary||'')}</p>${steps.length?`${full?steps.map(value=>stepMarkup(value,row.sources,row.controlLabels)).join(''):`<p>Step ${step+1} of ${steps.length}</p>${stepMarkup(steps[step],row.sources,row.controlLabels)}`}<div class="onsite-step-actions"><button type="button" data-prev ${step===0?'disabled':''}>Previous step</button><button type="button" data-next ${step===steps.length-1?'disabled':''}>Next step</button><button type="button" data-full>${full?'Show current step':'Show all steps'}</button></div>`:`<p class="onsite-reference-status">${esc(row.status||'Documented reference')}</p><p>${list(row.refs).map(ref=>reference(ref,row.sources)).join('<br>')}</p>`}<p><a href="${esc(row.detail)}">Full menu/control reference →</a></p>${row.route?`<a class="primary" href="${esc(row.route)}">${esc(row.routeLabel)} →</a><p class="small">${row.kind==='task'||row.route.includes('/coach/')?'Starts a fictional task setup; you perform each action yourself.':'Highlights a supported navigation route. You press the keys; hints stop before changing a setting or activating a command.'}</p>`:'<p>No verified button sequence is linked to this reference. Read the cited source and check the exact installed version.</p>'}`;
+ dialog.querySelector('main').innerHTML=`<button type="button" data-back>← Results</button><h2>${esc(row.title)}</h2><p>${esc(row.access||'Check the model, edition and authorised access against the manual.')}</p><p>${esc(row.summary||'')}</p>${steps.length?`${row.kind==='menu'?'<p class="onsite-reference-status">Manual steps · not simulated</p>':''}${full?steps.map(value=>stepMarkup(value,row.sources,row.controlLabels)).join(''):`<p>Step ${step+1} of ${steps.length}</p>${stepMarkup(steps[step],row.sources,row.controlLabels)}`}<div class="onsite-step-actions"><button type="button" data-prev ${step===0?'disabled':''}>Previous step</button><button type="button" data-next ${step===steps.length-1?'disabled':''}>Next step</button><button type="button" data-full>${full?'Show current step':'Show all steps'}</button></div>`:`<p class="onsite-reference-status">${esc(row.status||'Documented reference')}</p><p>${list(row.refs).map(ref=>reference(ref,row.sources)).join('<br>')}</p>`}<p><a href="${esc(row.detail)}">Full menu/control reference →</a></p>${row.route?`<a class="primary" href="${esc(row.route)}">${esc(row.routeLabel)} →</a><p class="small">${row.kind==='task'||row.route.includes('/coach/')?'Starts a fictional task setup; you perform each action yourself.':'Highlights a supported navigation route. You press the keys; hints stop before changing a setting or activating a command.'}</p>`:steps.length?`<p>No interactive emulator route is linked.</p><p>${list(row.refs).map(ref=>referenceLink(ref,row.sources)).join('<br>')}</p>`:'<p>No verified button sequence is linked to this reference. Read the cited source and check the exact installed version.</p>'}`;
 }
 function unsupported(){
  const hasManuals=context.manualCount>0;
