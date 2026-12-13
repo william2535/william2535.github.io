@@ -156,13 +156,32 @@
 .galaxy-demo-device button{min-height:44px;white-space:normal;scroll-margin-block:95px 50px}
 .galaxy-demo-device button:disabled{opacity:.48}
 
-/* A pencil for a local copy; keep the familiar Home Screen control. */
-.emulator-landing .emulator-card-tools{display:flex;gap:6px;align-items:center;z-index:2;flex:none}
-.emulator-landing .emulator-profile-card>.emulator-card-tools{position:absolute;inset:8px 8px auto auto}
-.emulator-landing .emulator-customise{width:44px;min-width:44px;min-height:44px;display:inline-grid;place-items:center;border:1px solid #65604a;border-radius:10px;background:#161611;color:#ffe45e;text-decoration:none}
-.emulator-landing .emulator-customise svg{width:22px;height:22px}
-.emulator-landing .emulator-customise:hover{color:#161611;background:#ffe45e}
-.emulator-landing .emulator-customise:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* Keep card tools inside the thumbnail, never over the title or description. */
+.emulator-landing .emulator-card-tools{display:flex;gap:3px;align-items:center;z-index:2;flex:none}
+.emulator-landing .emulator-profile-card>.emulator-card-tools{position:absolute;inset:3px 3px auto auto}
+.emulator-landing[data-emulator-layout="list"] .emulator-profile-card>.emulator-card-tools{
+  grid-column:1/2;grid-row:1/2;inset:auto 5px 5px auto;
+}
+.emulator-landing .emulator-customise{
+  position:relative;width:34px;min-width:34px;min-height:44px;display:inline-grid;
+  place-items:center;border-radius:8px;color:#ffe45e;text-decoration:none;
+}
+.emulator-landing .emulator-customise::before{
+  content:"";position:absolute;inset:auto;width:26px;height:26px;border:1px solid #65604a;
+  border-radius:7px;background:#161611;pointer-events:none;
+}
+.emulator-landing .emulator-customise svg{position:relative;width:15px;height:15px;pointer-events:none}
+.emulator-landing .emulator-customise:hover{color:#161611}
+.emulator-landing .emulator-customise:hover::before{background:#ffe45e}
+.emulator-landing .emulator-customise:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.emulator-landing[data-emulator-layout="grid"] .emulator-variant-choice .primary{white-space:normal;overflow-wrap:anywhere;text-align:center}
+@media(max-width:640px){
+  .emulator-landing[data-emulator-layout="list"] .emulator-variant-links{flex-wrap:wrap}
+  .emulator-landing[data-emulator-layout="list"] .emulator-variant-choice{flex:1 1 110px}
+  .emulator-landing[data-emulator-layout="list"] .emulator-variant-choice .primary{white-space:normal;text-align:center}
+  .emulator-landing[data-emulator-layout="grid"] .emulator-variant-choice .emulator-customise{width:28px;min-width:28px}
+  .emulator-landing[data-emulator-layout="grid"] .emulator-variant-choice{gap:2px}
+}
 .emulator-custom-library{margin-inline:auto;min-height:42px}
 .custom-emulator{max-width:780px;margin-inline:auto}
 .custom-emulator h1{overflow-wrap:anywhere}
