@@ -150,6 +150,7 @@ function baseState(model, access = 2) {
     version: VERSION, panelId: model.id, fixtureId: model.fixture.id, mapVersion: model.mapVersion, sourceFingerprint: model.sourceFingerprint, scenarioId: 'normal',
     accessLevel: Number(access) === 1 ? 1 : 2, authenticatedLevel: 0,
     menuOpen: false, nodeId: null, trail: [], form: {}, cursor: 0, insertMode: false, shift: false,
+    safeAddresses: {},
     inputs: Object.fromEntries(model.fixture.devices.map(device => [device.id, 'normal'])),
     disabledDevices: [], disabledZones: [], testZones: [], fireEvents: [], faults: {},
     buzzer: false, sounders: false, alarmSounders: false, manualSounders: false,
@@ -418,12 +419,44 @@ function sourceOnly(state, key, note) {
   return reject(state, key, note || 'This function depends on commissioning or an unresolved source detail. Its reference is available; no simulated panel command was applied.', 'reference');
 }
 
+function safeTarget(model, state, clear = false) {
+  const loop = Number(state.form.safeLoop), address = Number(state.form.safeDevice);
+  const matches = model.fixture.devices.filter(d => d.loop === loop &&
+    (clear ? state.safeAddresses[d.id] === address : d.address === address));
+  return matches.length === 1 ? matches[0] : null;
+}
+
 function applyEffect(model, state, name, args = {}, key = '') {
   if (!name) return true;
   if (['zone-test-on', 'zone-test-off'].includes(name) && state.authenticatedLevel !== 3) {
     return reject(state, key, 'Enter the separate FINDR engineering practice code through Test/Eng > UserCode first.', 'access-required');
   }
   if (needsAuth(name) && state.authenticatedLevel < 2) return reject(state, key, 'Enter the FINDR practice code through UserCode first.', 'access-required');
+  if (['safe-check-device','safe-check-loop','safe-cancel','set-safe-address'].includes(name)) {
+    if (state.authenticatedLevel !== 3) return reject(state,key,'Engineering practice access is required.','access-required');
+    if (name === 'safe-cancel') {
+      state.form.safeAddress = ''; state.cursor = 0;
+      state.message = 'Entry cancelled. No SAFE address was changed.';
+      return true;
+    }
+    if (name === 'safe-check-device') return /^[0-9]{1,3}$/.test(state.form.safeDevice || '') &&
+      Number(state.form.safeDevice) >= 1 && Number(state.form.safeDevice) <= 255 ||
+      reject(state,key,'Enter the practice device address.','invalid-target');
+    if (name === 'safe-check-loop') return model.fixture.loops.some(l=>l.id===Number(state.form.safeLoop)) &&
+      (safeTarget(model,state) || safeTarget(model,state,true)) ? true :
+      reject(state,key,'No matching practice device on that loop.','invalid-target');
+    const raw = state.form.safeAddress;
+    if (!/^[0-9]{1,3}$/.test(raw || '') || Number(raw)>255) return reject(state,key,'Enter a SAFE address from 0 to 255.','invalid-target');
+    const value = Number(raw), device = safeTarget(model,state,value===0);
+    if (!device) return reject(state,key,value===0 ? 'To clear, select the device by its stored SAFE address first.' : 'Select an existing soft address on the chosen loop.','invalid-target');
+    if (value && model.fixture.devices.some(d=>d.id!==device.id && d.loop===device.loop && (d.address===value || state.safeAddresses[d.id]===value)))
+      return reject(state,key,'That address is already in use on this practice loop.','address-in-use');
+    if (value) state.safeAddresses[device.id] = value;
+    else delete state.safeAddresses[device.id];
+    state.message = value ? `SAFE ${value} stored · Loop ${device.loop} Device ${device.address}` : 'Practice SAFE address cleared.';
+    event(state,value?'safe-address-stored':'safe-address-cleared',state.message,{device:device.id,safeAddress:value},{historic:true});
+    return true;
+  }
   if (name === 'standalone-report') {
     const node=model.nodes[state.nodeId];
     if (node?.requiresCustomer && state.authenticatedLevel<2) return reject(state,key,'Use the authorised FINDR Customer practice menu.');
@@ -950,6 +983,11 @@ export function restoreGentState(model, saved) {
   const state = baseState(model, saved.accessLevel);
   state.scenarioId = model.scenarioById[saved.scenarioId] ? saved.scenarioId : 'normal';
   for (const id of Object.keys(state.inputs)) if (INPUTS.has(saved.inputs?.[id])) state.inputs[id] = saved.inputs[id];
+  for (const d of model.fixture.devices) {
+    const n = saved.safeAddresses?.[d.id];
+    if (Number.isInteger(n) && n > 0 && n <= 255 &&
+        !model.fixture.devices.some(other=>other.id!==d.id && other.loop===d.loop && (other.address===n || state.safeAddresses[other.id]===n))) state.safeAddresses[d.id] = n;
+  }
   state.disabledDevices = unique(list(saved.disabledDevices).filter(id => model.devices[id]));
   state.disabledZones = unique(list(saved.disabledZones).filter(id => model.zones[id]));
   state.labels = restoredLabels(model, saved.labels);
@@ -1119,6 +1157,7 @@ export function evaluateGentConditions(model, state, conditions) {
   if (c.type === 'fire') return (status.fireCount > 0) === value;
   if (c.type === 'fault') return (status.faultCount > 0) === value;
   if (c.type === 'event') return state.lastEvent?.type === value && (!c.device || state.lastEvent.device === c.device) && (!c.zone || state.lastEvent.zone === c.zone);
+  if (c.type === 'safeAddress') return !!model.devices[c.device] && (state.safeAddresses[c.device] ?? 0) === value;
   if (c.type === 'access') return state.authenticatedLevel === value;
   if (c.type === 'field') return String(state.form[c.name] ?? '') === String(value);
   if (c.type === 'printer') return state.printer.enabled === value;
