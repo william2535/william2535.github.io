@@ -4,7 +4,7 @@
 <style>
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;background:#0a151d}
-#face{position:absolute;left:50%;top:50%;width:438px;transform:translate(-50%,-50%) scale(var(--scale,1))}
+#face{position:absolute;left:50%;top:calc(50% + 19px);width:438px;transform:translate(-50%,-50%) scale(var(--scale,1))}
 #face .practice-keypad{width:438px;max-width:none;margin:0;color:#131d25}
 #face button{font-family:system-ui,sans-serif;touch-action:manipulation}
 #face button[data-next]{cursor:pointer;outline:3px solid #fff39a;box-shadow:0 0 0 6px #f4bf37;z-index:2}
@@ -18,7 +18,7 @@ const token=new URLSearchParams(location.search).get('session'), face=document.g
 const send=type=>window.frameElement?.dispatchEvent(new CustomEvent('zone-menvier-practice',{detail:{type,session:token}}));
 let mode='ready', level='none', firstZone=null, timer;
 let lcd, lines, zero;
-const fit=()=>{if(face.offsetHeight)face.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-20)/438,(innerHeight-20)/face.offsetHeight)));};
+const fit=()=>{if(face.offsetHeight)face.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-20)/438,(innerHeight-60)/face.offsetHeight)));};
 function enable(button,on){
  if(button.disabled===!on)return;
  button.disabled=!on;
@@ -71,4 +71,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();
 window.addEventListener('resize',fit);
 new ResizeObserver(fit).observe(face);
 run().catch(()=>send('unavailable'));
+</script><script type="module">
+import {keypad} from "./findr-keypad.mjs";
+keypad("menvier-mseries");
 </script></body></html>

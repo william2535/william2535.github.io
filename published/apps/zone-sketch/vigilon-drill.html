@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="/apps/findr/app/gent.css">
 <style>
 *{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#0f2230}
-#face{position:absolute;left:50%;top:50%;width:620px;transform:translate(-50%,-50%) scale(var(--scale,1));touch-action:manipulation}
+#face{position:absolute;left:50%;top:calc(50% + 19px);width:620px;transform:translate(-50%,-50%) scale(var(--scale,1));touch-action:manipulation}
 #face .gent-face{margin:0}
 #face .gent-screen-lines{height:108px;overflow:hidden}
 #face button{touch-action:manipulation}
@@ -16,7 +16,7 @@
 // subsequent fire messages scroll, Cancel Buzzer is not sounder silence.
 const face=document.getElementById('face');
 const signal=type=>window.frameElement?.dispatchEvent(new CustomEvent(type));
-const fit=()=>{const h=face.offsetHeight;if(h)face.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-12)/620,(innerHeight-12)/h)));};
+const fit=()=>{const h=face.offsetHeight;if(h)face.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-12)/620,(innerHeight-50)/h)));};
 let lcd,zones,fireLed,ready=false,snapshot={},current=0;
 const supported=new Set(['NEXT','PREVIOUS','CANCEL_BUZZER']);
 const key=id=>face.querySelectorAll('[data-key="'+id+'"]');
@@ -64,4 +64,15 @@ try{
  }
  ready=true;paint();fit();signal('zone-mx-face-ready');
 }catch{signal('zone-mx-face-unavailable');}
+</script><script type="module">
+import {practice} from "./findr-bench.mjs";
+import * as api from '/apps/findr/app/gent-engine.mjs';
+import {gentPanelFace} from '/apps/findr/app/gent.mjs';
+const data=await (await fetch('/apps/findr/app/data/gent-vigilon.json')).json();
+const model=api.buildGentModel(data);
+practice({initial:api.createGentState(model),key:'data-key',
+ render(s){const v=api.gentView(model,s);return [gentPanelFace(v),v.nodeId]},
+ press:(s,id)=>api.pressGentKey(model,s,id),
+ fixtures:[...data.scenarios.map(x=>[x.title,s=>api.loadGentScenario(model,s,x.id)]),]
+});
 </script></body></html>

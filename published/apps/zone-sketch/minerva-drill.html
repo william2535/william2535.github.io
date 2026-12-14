@@ -67,7 +67,7 @@
 .minerva-lcd-status small,.minerva-lcd-status strong,.minerva-lcd-status span{color:#14200a}
 
 *{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#0f2230;color:#f4f6f7;font:14px system-ui}
-#face{position:absolute;left:50%;top:50%;width:580px;transform:translate(-50%,-50%) scale(var(--scale,1))}
+#face{position:absolute;left:50%;top:calc(50% + 19px);width:580px;transform:translate(-50%,-50%) scale(var(--scale,1))}
 #variant{font:inherit;padding:5px 9px;color:#18232d;background:#f4f7fc;border-radius:4px}
 #face .minerva-face-viewport{padding:3px 0 0;overflow:hidden}
 #face .minerva-cabinet{width:100%;margin:0}
@@ -77,7 +77,7 @@
 #face button:focus-visible,#variant:focus-visible{outline:3px solid #ffda65}
 #face .minerva-lcd-main{font-size:clamp(7px,1.34cqw,11px);line-height:1.12}
 #face .minerva-lcd-main span{height:auto;min-height:1.05em}
-</style></head><body><main id="face" aria-label="Tyco Minerva · Zone Sketch practice"><label for="variant">Practice panel </label><select id="variant"><option value="mx">Minerva MX</option><option value="mx2">Minerva MX2</option></select><section id="hardware"></section></main><script>
+</style><link rel="stylesheet" href="/apps/findr/app/minerva-mx.css"></head><body><main id="face" aria-label="Tyco Minerva · Zone Sketch practice"><label for="variant">Practice panel </label><select id="variant"><option value="mx">Minerva MX</option><option value="mx2">Minerva MX2</option></select><section id="hardware"></section></main><script>
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(action,label,attrs='',style='secondary')=>`<button type="button" class="${style}" data-minerva-action="${action}" ${attrs}>${label}</button>`;
 const controls=[['SILENCE_BUZZER','Silence buzzer'],['SILENCE_RESOUND','Silence / resound'],['RESET','Reset'],['DAY_NIGHT','Day / night'],['INVESTIGATE_DELAY','Investigate delay'],['EVACUATE','Evacuate']];
@@ -93,7 +93,7 @@ const minervaView=()=>({lines:Array(7).fill(''),softkeys:['','','','',''],access
 const host=document.getElementById('face'),picker=document.getElementById('variant');
 const part=document.getElementById('hardware');
 const key=id=>part.querySelector('button[data-key="'+id+'"]');
-const fit=()=>{if(host.offsetHeight)host.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-12)/580,(innerHeight-12)/host.offsetHeight)));};
+const fit=()=>{if(host.offsetHeight)host.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-12)/580,(innerHeight-50)/host.offsetHeight)));};
 const pad=n=>String(n).padStart(3,'0');
 const zone=n=>Number.isInteger(n)&&n>=1&&n<=240;
 const label=d=>d?(zone(d.zone)?'Zone '+pad(d.zone):'Zone not set')+' · '+(d.kind==='Call point'?'MCP':'Detector'):'No initiating input shown';
@@ -145,4 +145,24 @@ picker.onchange=build;
 window.addEventListener('resize',fit);new ResizeObserver(fit).observe(host);
 build();window.frameElement?.dispatchEvent(new CustomEvent('zone-mx-face-ready'));
 
+</script><script type="module">
+import {practice} from "./findr-bench.mjs";
+import {minervaPanelFace as fascia} from '/apps/findr/app/minerva-mx.mjs';
+import * as api from '/apps/findr/app/minerva-mx-engine.mjs';
+import {esc} from './findr-bench.mjs';
+const keyLabel=id=>({ENABLE:'Enable key',UP:'↑',DOWN:'↓',SILENCE_BUZZER:'Silence buzzer',SILENCE_RESOUND:'Silence / resound',RESET:'Reset',DAY_NIGHT:'Day / night',INVESTIGATE_DELAY:'Investigate delay',EVACUATE:'Evacuate',FUNCTION:'Function'}[id]||id);
+const data=await (await fetch('/apps/findr/app/data/minerva-mx.json')).json(),picker=document.getElementById('variant');
+const models={},bank={};
+for(const variant of ['mx','mx2']){
+ models[variant]=api.buildMinervaModel(data,{variant});
+ bank[variant]=api.createMinervaState(models[variant]);
+}
+practice({initial:bank[picker.value],key:'data-minerva-key',className:'minerva-trainer',
+ render(state){
+  const key=(id,label,extra='')=>`<button type="button" class="minerva-key" data-minerva-key="${id}" aria-label="${esc(keyLabel(id)+(id==='ENABLE'?(state.enabled?' ON — turn off':' OFF — turn on'):''))}" ${extra}>${label}</button>`;
+  return [fascia(models[picker.value],state,{variant:picker.value,key}),state.notice];
+ },
+ press:(s,id)=>bank[picker.value]=api.pressMinervaKey(models[picker.value],s,id),
+ bind(face,change){picker.addEventListener('change',()=>change(()=>bank[picker.value]))}
+});
 </script></body></html>

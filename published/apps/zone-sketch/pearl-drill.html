@@ -35,13 +35,13 @@
 .pearl-badge{margin:5% auto 0;width:max-content;background:#f4f5f5;color:#182126;padding:3px 7px;font-size:clamp(7px,2.3cqw,13px);font-weight:800}
 .pearl-badge small{color:inherit}
 @container(max-width:350px){.pearl-zone-band{grid-template-columns:repeat(16,minmax(0,1fr))}.pearl-face{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,.6fr)}}*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#0f2230}
-#face{position:absolute;left:50%;top:50%;width:605px;transform:translate(-50%,-50%) scale(var(--scale,1))}
+#face{position:absolute;left:50%;top:calc(50% + 19px);width:605px;transform:translate(-50%,-50%) scale(var(--scale,1))}
 .pearl-lamps [data-state=on] i,.pearl-zone-band [data-state=on] i{background:#f04348}
 .pearl-lamps [data-pearl-lamp=Power][data-state=on] i{background:#60ce80}
 .pearl-actions button{min-width:0;border:1px solid #63717b;border-radius:2px;background:#edf2ef;color:#182426;font:750 .64rem system-ui;padding:.17rem}
 button:disabled{opacity:.52}button{touch-action:manipulation}button:focus-visible{outline:2px solid #ffd45d;outline-offset:1px}
 #face[data-buzzer=pulsing] button[data-key=mute]{outline:2px dashed #be5d25}
-</style></head><body><main id="face" aria-label="NOTIFIER Pearl · Zone Sketch practice"></main><script>
+</style><link rel="stylesheet" href="/apps/findr/app/test-builds/test-builds.css"></head><body><main id="face" aria-label="NOTIFIER Pearl · Zone Sketch practice"></main><script>
 function pearlFascia(){
   const key=(id,mark,label)=>`<button type="button" data-key="${id}" aria-label="${label}">${mark}</button>`;
   return `<div class="pearl-case" aria-label="Interactive NOTIFIER Pearl two-loop fascia">
@@ -77,7 +77,7 @@ function pearlFascia(){
 document.getElementById('face').innerHTML=pearlFascia();
 const face=document.getElementById('face'),lcd=face.querySelector('.pearl-lcd');
 const key=id=>face.querySelector('button[data-key="'+id+'"]');
-const fit=()=>{if(face.offsetHeight)face.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-12)/605,(innerHeight-12)/face.offsetHeight)));};
+const fit=()=>{if(face.offsetHeight)face.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-12)/605,(innerHeight-50)/face.offsetHeight)));};
 const valid=n=>Number.isInteger(n)&&n>=1&&n<=64;
 const short=s=>String(s||'').slice(0,47);
 let state={},selected=-1;
@@ -121,4 +121,56 @@ document.addEventListener('zone-mx-drill-status',e=>{
 window.addEventListener('resize',fit);new ResizeObserver(fit).observe(face);
 paint();fit();window.frameElement?.dispatchEvent(new CustomEvent('zone-mx-face-ready'));
 
+</script><script type="module">
+import {bench,esc} from "./findr-bench.mjs";
+import {trainer} from "/apps/findr/app/test-builds/notifier-pearl.mjs";
+// Exact FINDR test-builds.mjs fascia and screen (not exported by the standalone engine).
+function pearlFascia(){
+  const key=(id,mark,label)=>`<button type="button" data-key="${id}" aria-label="${label}">${mark}</button>`;
+  return `<div class="pearl-case" aria-label="Interactive NOTIFIER Pearl two-loop fascia">
+    <div class="pearl-face">
+      <div class="pearl-display">
+        <div class="pearl-tab-keys"><span aria-hidden="true">⇲</span>${key('change-tab','⇄','Change Tabs')}</div>
+        <div class="lcd pearl-lcd" role="status" aria-live="polite"></div>
+        <div class="pearl-soft" aria-hidden="true"><span>○</span><span>○</span><span>○</span><span>○</span></div>
+      </div>
+      <div class="pearl-controls">
+        <div class="pearl-arrows" role="group" aria-label="Navigation keys">
+          ${key('up','↑','Up')}${key('left','‹','Left')}${key('refresh','*','Refresh')}${key('right','›','Right')}${key('down','↓','Down')}
+        </div>
+        <div class="pearl-accept">${key('select','✓','Accept')}<span title="For recognition only">i</span>${key('back','×','Back')}</div>
+        <div class="pearl-digits" role="group" aria-label="Numeric keypad">
+          ${Array.from({length:9},(_,i)=>key(['one','two','three'][i]||'digit-'+(i+1),i+1,String(i+1))).join('')}
+          <span title="For recognition only">⇧</span>${key('digit-0','0','0')}${key('clear','C','Clear')}
+        </div>
+      </div>
+      <div class="pearl-actions" aria-hidden="true">${['Mute buzzer','Extend delay','End delay','Silence alarms','Sound alarms','Reset','Fire output','Fire protection','Disable alarms'].map(x=>`<span>${x}</span>`).join('')}</div>
+      <div class="pearl-zone-band" aria-label="Optional fire-zone strip, not active in this fault training example">
+        ${Array.from({length:64},(_,i)=>`<span aria-hidden="true"><i></i>${i+1}</span>`).join('')}
+      </div>
+      <div class="pearl-lamps" aria-hidden="true">${['Fire','Fault','Disable','Test','Pre-alarm','System Fault','Delay Active','Alarm Fault/Disabled',
+        'Fire Protection Active','Fire Protection Fault/Disabled','Fire Output Active','Fire Output Fault/Disabled','Power','Technical Alarm','Day Mode'].map(label=>
+          `<span data-pearl-lamp="${label}"><i></i>${label}</span>`).join('')}
+      </div>
+      <div class="pearl-keymark" aria-hidden="true"><i></i><b>PEARL</b></div>
+    </div><div class="pearl-badge">NOTIFIER <small>by Honeywell</small></div>
+  </div><ul class="leds" role="list" aria-label="Simulated indicator states"></ul>`;
+}
+function pearlScreen(screen){
+  if(screen.lcdPattern===1||screen.lcdPattern===2){
+    const first=screen.lcdPattern===1?0:1;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="96" viewBox="0 0 96 32" preserveAspectRatio="none" role="img" aria-label="LCD pixel pattern ${screen.lcdPattern}" data-pearl-lcd-pattern="${screen.lcdPattern}"><defs><pattern id="pearl-lcd-checker" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="#e5ede0"/><path d="M${first},0h1v1h-1z M${1-first},1h1v1h-1z" fill="#1d2a21"/></pattern></defs><rect width="96" height="32" fill="url(#pearl-lcd-checker)"/></svg>`;
+  }
+  return `<strong>${esc(screen.title)}</strong><div class="pearl-screen-rows">${screen.lines.map((row,i)=>
+    `<p${screen.selectedRow===i?' aria-current="true" class="pearl-chosen"':''}>${esc(row.replace(/^▶ /,''))}</p>`).join('')}</div>
+    <div class="pearl-screen-foot"><div class="pearl-screen-tabs"><span${screen.tab==='TEST'?'':' class="pearl-tab-current"'}>MENU</span>${screen.activeTest?`<span${screen.tab==='TEST'?' class="pearl-tab-current"':''}>TEST</span>`:''}</div><span>DEMO</span></div>`;
+}
+
+bench({trainer,fascia:pearlFascia,screen:pearlScreen,update(panel,v){
+ for(const lamp of panel.querySelectorAll('[data-pearl-lamp]')){
+  const item=v.indicators?.find(i=>i.label===lamp.dataset.pearlLamp);
+  lamp.dataset.active=String(!!item?.active);lamp.dataset.color=item?.color||lamp.dataset.color||'';
+  lamp.dataset.flashing=String(!!item?.active&&item.pattern==='flashing');
+ }
+}});
 </script></body></html>

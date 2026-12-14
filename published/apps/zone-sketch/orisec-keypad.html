@@ -5,7 +5,7 @@
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;background:#0a151d}
 body{display:grid;place-items:center}
-#face{position:absolute;left:50%;top:50%;width:460px;margin:0;transform:translate(-50%,-50%) scale(var(--scale,1))}
+#face{position:absolute;left:50%;top:calc(50% + 19px);width:460px;margin:0;transform:translate(-50%,-50%) scale(var(--scale,1))}
 #face .practice-keypad{width:460px;margin:0;color:#131d25}
 #face button{font-family:system-ui,sans-serif;touch-action:manipulation;cursor:default}
 #face button[data-next]{cursor:pointer;outline:3px solid #fff39a;box-shadow:0 0 0 6px #f4bf37,0 0 14px 7px #f4ca64;z-index:2}
@@ -24,7 +24,7 @@ const base='/apps/findr/app/', target='user-full-arm', token=new URLSearchParams
 const face=document.getElementById('face'),loading=document.getElementById('loading');
 const signal=type=>{const frame=window.frameElement;if(frame)frame.dispatchEvent(new CustomEvent('zone-orisec-practice',{detail:{type,session:token}}));};
 let model,state,hint,paintKeypad,pressKey,getView,advance,profile,expected=null,done=false,eventState=null,screenIndex=0,displayTimer=0;
-const fit=()=>{if(face.hidden)return;const rect=face.offsetHeight;if(rect)face.style.setProperty('--scale',Math.min(1,(innerWidth-24)/460,(innerHeight-24)/rect));};
+const fit=()=>{if(face.hidden)return;const rect=face.offsetHeight;if(rect)face.style.setProperty('--scale',Math.min(1,(innerWidth-24)/460,(innerHeight-60)/rect));};
 function draw(){
  const view=getView(model,state),armed=view.panel.armed&&view.panel.armingMode==='Full set';
  const level=eventState?.level||'none';
@@ -81,4 +81,7 @@ async function run(){
  loading.hidden=true;face.hidden=false;draw();
 }
 run().catch(()=>{loading.hidden=true;signal('zone-orisec-unavailable');});
+</script><script type="module">
+import {keypad} from "./findr-keypad.mjs";
+keypad("orisec-cp");
 </script></body></html>

@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="/apps/findr/app/gent-nano.css">
 <style>
 *{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#0f2230}
-#face{position:absolute;left:50%;top:50%;width:490px;transform:translate(-50%,-50%) scale(var(--scale,1));touch-action:manipulation}
+#face{position:absolute;left:50%;top:calc(50% + 19px);width:490px;transform:translate(-50%,-50%) scale(var(--scale,1));touch-action:manipulation}
 #face .nano-case{margin:0}
 #face .nano-lcd-lines{height:112px;overflow:hidden}
 #face button{touch-action:manipulation}
@@ -16,7 +16,7 @@
 // pinned first fire; +/- browse later events; local buzzer cancel is separate.
 const face=document.getElementById('face');
 const signal=type=>window.frameElement?.dispatchEvent(new CustomEvent(type));
-const fit=()=>{const h=face.offsetHeight;if(h)face.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-12)/490,(innerHeight-12)/h)));};
+const fit=()=>{const h=face.offsetHeight;if(h)face.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-12)/490,(innerHeight-50)/h)));};
 let lcd,zones,fireLed,ready=false,snapshot={},current=0;
 const supported=new Set(['PLUS','MINUS','CANCEL_BUZZER']);
 const key=id=>face.querySelector('[data-key="'+id+'"]');
@@ -68,4 +68,15 @@ try{
  }
  ready=true;paint();fit();signal('zone-mx-face-ready');
 }catch{signal('zone-mx-face-unavailable');}
+</script><script type="module">
+import {practice} from "./findr-bench.mjs";
+import * as api from '/apps/findr/app/gent-nano-engine.mjs';
+import {nanoPanelFace} from '/apps/findr/app/gent-nano.mjs';
+const data=await (await fetch('/apps/findr/app/data/gent-nano.json')).json();
+const model=api.buildNanoModel(data);
+practice({initial:api.createNanoState(model),key:'data-key',
+ render(s){const v=api.nanoView(model,s);return [nanoPanelFace(v),v.nodeId]},
+ press:(s,id)=>api.pressNanoKey(model,s,id),
+ fixtures:[...data.scenarios.map(x=>[x.title,s=>api.loadNanoScenario(model,s,x.id)]),]
+});
 </script></body></html>

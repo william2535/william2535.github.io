@@ -24,14 +24,14 @@
 @container (max-width: 19rem){.mx4-bezel{padding:.38rem;gap:.42rem}.mx4-indicators{grid-template-columns:minmax(0,1fr)}.mx4-matrix span{padding-inline:0}.mx4-lcd.lcd{padding:.3rem}}
 
 *{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#0f2230}
-#face{position:absolute;left:50%;top:50%;width:615px;transform:translate(-50%,-50%) scale(var(--scale,1))}
+#face{position:absolute;left:50%;top:calc(50% + 19px);width:615px;transform:translate(-50%,-50%) scale(var(--scale,1))}
 .mx4-leds li{list-style:none}.mx4-leds i{display:inline-block;width:.53rem;height:.53rem;margin-right:.24rem;border-radius:50%;background:#5a5350}
 .mx4-leds [data-lamp=Fire]:not([data-state=off]) i{background:#ff4244}.mx4-leds [data-lamp=Power] i{background:#34aa69}
 .mx4-leds [data-state=flashing] i{animation:flash .85s step-end infinite;outline:1px dashed #922d30}
 @keyframes flash{50%{background:#5a5350}}@media(prefers-reduced-motion:reduce){.mx4-leds [data-state=flashing] i{animation:none}}
 .mx4-operations button{min-height:1.5rem;background:#d6ccb5;border:1px solid #786c59;border-radius:.17rem;font:700 .65rem system-ui}
 button{touch-action:manipulation}button:disabled{opacity:.5}button:focus-visible{outline:2px solid #232300}
-</style></head><body><main id="face" aria-label="Advanced Mx-4200 · Zone Sketch practice"></main><script>
+</style><link rel="stylesheet" href="/apps/findr/app/test-builds/test-builds.css"></head><body><main id="face" aria-label="Advanced Mx-4200 · Zone Sketch practice"></main><script>
 function mx4Fascia(){
   const key=(id,symbol,label)=>`<button type="button" data-key="${id}" aria-label="${label}">${symbol}</button>`;
   const inert=caption=>`<span title="${caption} (not simulated)">${caption}</span>`;
@@ -65,7 +65,7 @@ for(const name of ['Fire','Fault','Disabled','Test','Power','Fire Routing','Soun
 let snapshot={},cursor=-1,viewing=false,timer;
 const short=x=>String(x||'').replace(/\s+/g,' ').slice(0,47);
 const zn=n=>String(n).padStart(4,'0');
-const fit=()=>{if(host.offsetHeight)host.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-12)/615,(innerHeight-12)/host.offsetHeight)));};
+const fit=()=>{if(host.offsetHeight)host.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-12)/615,(innerHeight-50)/host.offsetHeight)));};
 function found(){
  const seen=new Map();
  for(const input of snapshot.inputs||[]){
@@ -113,4 +113,48 @@ document.addEventListener('zone-mx-drill-status',e=>{
 window.addEventListener('resize',fit);new ResizeObserver(fit).observe(host);
 paint();fit();window.frameElement?.dispatchEvent(new CustomEvent('zone-mx-face-ready'));
 
+</script><script type="module">
+import {bench,esc} from "./findr-bench.mjs";
+import {trainer} from "/apps/findr/app/test-builds/mxpro4-standalone.mjs";
+// Exact FINDR test-builds.mjs fascia and screen (not exported by the standalone engine).
+function mx4Fascia(){
+  const key=(id,symbol,label)=>`<button type="button" data-key="${id}" aria-label="${label}">${symbol}</button>`;
+  const inert=caption=>`<span title="${caption} (not simulated)">${caption}</span>`;
+  return `<div class="mx4-cabinet" aria-label="Interactive Advanced Mx-4200 front">
+    <div class="mx4-bezel">
+      <div class="mx4-plate" aria-hidden="true"><b>Advanced</b><span>FIRE ALARM CONTROL PANEL</span><small>MxPro 4 · Mx-4200</small></div>
+      <div class="lcd mx4-lcd" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div class="mx4-indicators">
+        <ul class="leds mx4-leds" role="list" aria-label="Simulated panel lamps"></ul>
+        <div class="mx4-operations" aria-label="Recognition only">${['Reset','Mute','Silence / Resound','Evacuate'].map(inert).join('')}</div>
+      </div>
+      <div class="mx4-keys">
+        <div class="mx4-arrows" role="group" aria-label="Navigation keys">
+          ${key('up','↑','Up')}${key('left','←','Left')}${key('enter','✓','Select')}${key('right','→','Right')}${key('down','↓','Down')}
+        </div>
+        <div class="mx4-numberpad" role="group" aria-label="Numeric keypad">
+          ${Array.from({length:9},(_,i)=>key('digit-'+(i+1),String(i+1),String(i+1))).join('')}${key('esc','Esc','Escape')}${key('digit-0','0','0')}${key('menu','▤','Menu')}
+        </div>
+      </div>
+    </div>
+    <span class="mx4-lock" aria-hidden="true"></span>
+  </div>`;
+}
+function mx4Display(screen){
+  const selection=' class="mx4-highlight" aria-current="true"';
+  const rows=screen.matrix
+    ? `<div class="mx4-matrix" style="--mx4-cols:${screen.matrix[0].length}">${screen.matrix.flatMap((row,r)=>row.map((cell,c)=>
+        `<span${r===screen.selected[0]&&c===screen.selected[1]?selection:''}>${esc(cell||'')}</span>`)).join('')}</div>`
+    : screen.lines.map(line=>{
+      const selected=line.startsWith('[')&&line.endsWith(']');
+      return `<p${selected?selection:''}>${esc(selected?line.slice(1,-1):line)}</p>`;
+    }).join('');
+  return `<div class="mx4-lcd-heading"><strong>${esc(screen.title)}</strong>${screen.meta?`<span>${esc(screen.meta)}</span>`:''}</div>${rows}`;
+}
+
+bench({trainer,fascia:mx4Fascia,screen:mx4Display,update(panel,v){
+ const lcd=panel.querySelector('.lcd');
+ lcd.style.filter=v.lcdInverted?'invert(1)':Number.isFinite(v.lcdContrast)?'contrast('+(0.75+v.lcdContrast*.05)+')':'';
+ for(const key of panel.querySelectorAll('[data-key^="digit-"]'))key.disabled=!(v.lcdInverted||v.numericEntry);
+}});
 </script></body></html>

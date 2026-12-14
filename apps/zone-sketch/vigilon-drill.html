@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gent Vigilon 4/6-loop fire drill panel</title>
+<link rel="stylesheet" href="/apps/findr/app/gent.css">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#0f2230}
+#face{position:absolute;left:50%;top:calc(50% + 19px);width:620px;transform:translate(-50%,-50%) scale(var(--scale,1));touch-action:manipulation}
+#face .gent-face{margin:0}
+#face .gent-screen-lines{height:108px;overflow:hidden}
+#face button{touch-action:manipulation}
+#face button[disabled]{cursor:default;opacity:.48}
+#face button:focus-visible{outline:3px solid #163d82;outline-offset:2px}
+</style></head>
+<body><main id="face" aria-label="Gent Vigilon 4/6-loop · Zone Sketch practice"></main>
+<script type="module">
+// Gent 4188-1025 issue 2, pp. 7, 13–15: first fire remains at the top,
+// subsequent fire messages scroll, Cancel Buzzer is not sounder silence.
+const face=document.getElementById('face');
+const signal=type=>window.frameElement?.dispatchEvent(new CustomEvent(type));
+const fit=()=>{const h=face.offsetHeight;if(h)face.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-12)/620,(innerHeight-50)/h)));};
+let lcd,zones,fireLed,ready=false,snapshot={},current=0;
+const supported=new Set(['NEXT','PREVIOUS','CANCEL_BUZZER']);
+const key=id=>face.querySelectorAll('[data-key="'+id+'"]');
+const short=(value,n=46)=>String(value||'').replace(/\s+/g,' ').trim().slice(0,n);
+const validZone=n=>Number.isInteger(n)&&n>=1&&n<=32;
+const inputLine=x=>x?(x.kind==='Call point'?'MCP':'Detector')+(validZone(x.zone)?' · Zone '+x.zone:' · Zone not set'):'No initiating device shown';
+function paint(){
+ const active=snapshot.active===true,inputs=active&&Array.isArray(snapshot.inputs)?snapshot.inputs:[];
+ const first=inputs[0],other=inputs[current+1];
+ const zoneSet=new Set(inputs.map(x=>x?.zone).filter(validZone));
+ let lines=['Panel healthy','ZONE SKETCH PRACTICE'];
+ if(active)lines=['1st FIRE: '+inputLine(first),short(first?.name),'',
+  other?'FIRE '+(current+2)+'/'+inputs.length+': '+inputLine(other):'',
+  short(other?.name),snapshot.ack?'Buzzer cancelled':''];
+ const value=lines.join('\n');if(lcd.textContent!==value)lcd.textContent=value;
+ fireLed.classList.toggle('on',active);fireLed.setAttribute('aria-label','Fire: '+(active?'on':'off'));
+ zones.forEach((zone,i)=>zone.classList.toggle('lit',zoneSet.has(i+1)));
+ const enabled={PREVIOUS:active&&current>0,NEXT:active&&current+2<inputs.length,CANCEL_BUZZER:active&&!snapshot.ack};
+ for(const id of supported)for(const button of key(id))button.disabled=!enabled[id];
+}
+document.addEventListener('zone-mx-drill-status',e=>{
+ if(!ready||!e.detail)return;
+ const next=e.detail,newCount=next.inputs?.length||0;
+ if(!next.active||next.run!==snapshot.run)current=0;
+ else current=Math.max(0,Math.min(current,newCount-2));
+ snapshot=next;paint();
+});
+face.addEventListener('click',e=>{
+ const button=e.target.closest('button[data-key]');
+ if(!button||button.disabled)return;
+ if(button.dataset.key==='CANCEL_BUZZER')signal('zone-mx-drill-ack');
+ else if(button.dataset.key==='NEXT'){current++;paint();}
+ else if(button.dataset.key==='PREVIOUS'){current--;paint();}
+});
+window.addEventListener('resize',fit);
+try{
+ const {gentPanelFace}=await import('/apps/findr/app/gent.mjs');
+ const labels={fault:'Fault','power-fault':'Power Fault','system-fault':'System Fault',delay:'Delay',test:'Test',disablement:'Disablement',fire:'Fire',verify:'Verify',sounder:'Sounder','fire-routing-active':'Active','fire-routing-fault':'Fault/Dis',power:'Power'};
+ face.innerHTML=gentPanelFace({status:{accessLevel:1},leds:Object.entries(labels).map(([id,label])=>({id,label,state:id==='power'?'on':'off',color:id==='fire'?'red':id==='power'?'green':'amber'}))});
+ face.querySelector('.gent-face').setAttribute('aria-label','Gent Vigilon 4/6-loop practice panel');
+ lcd=face.querySelector('.gent-screen-lines');zones=[...face.querySelectorAll('.gent-zone-numbers span')];
+ fireLed=face.querySelector('.gent-led[aria-label="Fire: off"]');
+ for(const button of face.querySelectorAll('button[data-key]'))if(!supported.has(button.dataset.key)){
+  button.disabled=true;button.title='Not simulated in this drill';
+ }
+ ready=true;paint();fit();signal('zone-mx-face-ready');
+}catch{signal('zone-mx-face-unavailable');}
+</script><script type="module">
+import {practice} from "./findr-bench.mjs";
+import * as api from '/apps/findr/app/gent-engine.mjs';
+import {gentPanelFace} from '/apps/findr/app/gent.mjs';
+const data=await (await fetch('/apps/findr/app/data/gent-vigilon.json')).json();
+const model=api.buildGentModel(data);
+practice({initial:api.createGentState(model),key:'data-key',
+ render(s){const v=api.gentView(model,s);return [gentPanelFace(v),v.nodeId]},
+ press:(s,id)=>api.pressGentKey(model,s,id),
+ fixtures:[...data.scenarios.map(x=>[x.title,s=>api.loadGentScenario(model,s,x.id)]),]
+});
+</script></body></html>

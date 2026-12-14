@@ -3,7 +3,7 @@
 <title>SenTRI ONE fire drill panel</title><link rel="stylesheet" href="/apps/findr/app/test-builds/test-builds.css">
 <style>
 *{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#0f2230}
-#face{position:absolute;left:50%;top:50%;width:490px;transform:translate(-50%,-50%) scale(var(--scale,1))}
+#face{position:absolute;left:50%;top:calc(50% + 19px);width:490px;transform:translate(-50%,-50%) scale(var(--scale,1))}
 #face .sentri-case{margin:0}
 #face .sentri-lcd{min-height:106px;font-size:14px;overflow-wrap:anywhere}
 #face .sentri-lcd p{margin:.15em 0}
@@ -23,7 +23,7 @@
 // active fire message browsing and internal buzzer acknowledgement only.
 const face=document.getElementById('face');
 const signal=type=>window.frameElement?.dispatchEvent(new CustomEvent(type));
-const fit=()=>{const h=face.offsetHeight;if(h)face.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-12)/490,(innerHeight-12)/h)));};
+const fit=()=>{const h=face.offsetHeight;if(h)face.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-12)/490,(innerHeight-50)/h)));};
 let ready=false,detail={},current=0,lcd,prev,next,mute;
 const clean=(value,n)=>String(value||'').slice(0,n);
 function paint(){
@@ -62,4 +62,14 @@ try{
  face.querySelector('.sentri-leds').innerHTML='<li><i class="power"></i>Power</li><li><i class="fire"></i>Common Fire</li>';
  ready=true;paint();signal('zone-mx-face-ready');
 }catch{signal('zone-mx-face-unavailable');}
+</script><script type="module">
+import {bench} from './findr-bench.mjs';
+import {trainer} from '/apps/findr/app/test-builds/gent-sentri-one-standalone.mjs';
+import {sentriFascia,sentriScreen} from '/apps/findr/app/test-builds/panel-faces.mjs';
+let timer;
+bench({trainer,fascia:sentriFascia,screen:sentriScreen,update(panel,v,press){
+ for(const lamp of panel.querySelectorAll('[data-sentri-lamp]'))
+  lamp.dataset.active=String(!!v.indicators?.find(i=>i.label===lamp.dataset.sentriLamp)?.active);
+ if(v.displayTest&&!timer)timer=setTimeout(()=>{timer=null;press('sentri-display-finished')},8000);
+}});
 </script></body></html>

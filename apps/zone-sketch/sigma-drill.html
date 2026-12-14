@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kentec Sigma CP fire drill panel</title>
+<link rel="stylesheet" href="/apps/findr/app/conventional-fire.css">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#0f2230}
+#face{position:absolute;left:50%;top:calc(50% + 19px);width:680px;transform:translate(-50%,-50%) scale(var(--scale,1))}
+#face .sigma-viewport{padding:0;margin:0;border:0;background:none;overflow:hidden;touch-action:manipulation}
+#face .sigma-cabinet{margin:auto}
+#face .sigma-led.flashing{animation-duration:.5s}
+</style></head>
+<body><main class="conventional-root" id="face" aria-label="Kentec Sigma CP K11080M2 · Zone Sketch practice"></main>
+<script type="module">
+const face=document.getElementById('face');
+const signal=(type,detail)=>window.frameElement?.dispatchEvent(new CustomEvent(type,{detail}));
+const fit=()=>{const h=face.offsetHeight;if(h)face.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-12)/680,(innerHeight-50)/h)));};
+let data={},keyEnabled=false,makeFace,testUntil=0;
+const control=id=>face.querySelector('[data-key="'+id+'"]');
+const lamp=(id,state)=>({id,state});
+function paint(){
+ if(!makeFace)return;
+ const active=data.active===true,silenced=active&&data.silenced===true,ack=active&&data.ack===true;
+ const test=Date.now()<testUntil,slots=(Array.isArray(data.slots)?data.slots:[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=8);
+ const status=['delay','test','disablement','power-fault','sounder-fault','fault','system-fault'].map(id=>lamp(id,test?'on':'off'));
+ const label=data.unmapped&&active?'Fire alarm; some inputs have no unique wired zone 1–8.':active?'Fire alarm':'Normal practice';
+ const labels={SOUNDERS:'Silence/Sound Alarm',BUZZER:'Alarm/Fault Warning Silence',LAMP_TEST:'Lamp Test',RESET:'Reset',MODE:'Mode',SELECT:'Select',ENTER:'Enter'};
+ const configured={SOUNDERS:keyEnabled&&active,BUZZER:active&&!ack,LAMP_TEST:true};
+ const wrapper=document.createElement('div');
+ wrapper.innerHTML=makeFace({physicalKeys:Object.entries(labels).map(([id,label])=>({id,label,enabled:configured[id]===true}))},{
+  zones:Array.from({length:8},(_,i)=>({number:i+1,fireState:test?'on':!active||!slots.includes(i+1)?'off':silenced?'on':'flashing',statusState:test?'on':'off'})),
+  keyEnabled,modeDisplay:test?'88':'',
+  leds:[lamp('power','on'),lamp('fire',test||active?'on':'off'),lamp('buzzer-silenced',test||ack?'on':'off'),...status]
+ },{frontOnly:true});
+ const view=wrapper.querySelector('.sigma-viewport');
+ view.removeAttribute('tabindex');view.setAttribute('aria-label',label);
+ for(const node of wrapper.querySelectorAll('.sigma-face-controls,.cfp-view-note,.cfp-reference-photo'))node.remove();
+ for(const node of wrapper.querySelectorAll('[data-key=RESET],[data-key=MODE],[data-key=SELECT],[data-key=ENTER]'))node.title='Not simulated in this fire drill';
+ // Keep the real keys (and their hit targets) mounted across replay updates.
+ if(!face.firstElementChild)face.append(wrapper.firstElementChild);
+ else{
+  face.querySelector('.sigma-viewport').setAttribute('aria-label',label);
+  for(const next of wrapper.querySelectorAll('[data-sigma-led]')){
+   const led=face.querySelector('[data-sigma-led="'+next.dataset.sigmaLed+'"]');
+   if(led.className!==next.className)led.className=next.className;
+   led.setAttribute('aria-label',next.getAttribute('aria-label'));
+  }
+  const display=face.querySelector('.sigma-seven-segment'),next=wrapper.querySelector('.sigma-seven-segment');
+  if(display.dataset.display!==next.dataset.display)display.replaceWith(next);
+  for(const id of Object.keys(configured))control(id).disabled=!configured[id];
+  const key=control('KEYSWITCH'),newKey=wrapper.querySelector('[data-key=KEYSWITCH]');
+  for(const attr of ['aria-label','aria-pressed'])key.setAttribute(attr,newKey.getAttribute(attr));
+  key.querySelector('i').classList.toggle('turned',keyEnabled);
+ }
+ fit();
+}
+document.addEventListener('zone-mx-drill-status',e=>{if(e.detail){data=e.detail;paint();}});
+window.addEventListener('resize',fit);
+let testTimer;
+face.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-key]');if(!b||b.disabled)return;
+ switch(b.dataset.key){
+  case 'KEYSWITCH':keyEnabled=!keyEnabled;paint();break;
+  case 'SOUNDERS':signal('zone-sigma-drill-sound',data.silenced===true);break;
+  case 'BUZZER':signal('zone-mx-drill-ack');break;
+  case 'LAMP_TEST':clearTimeout(testTimer);testUntil=Date.now()+1200;paint();testTimer=setTimeout(paint,1220);break;
+ }
+});
+// Kentec Man-1078 issue 25, §§ 16.1–16.3 and 16.9. Fictional simulation only.
+try{({sigmaCPFace:makeFace}=await import('/apps/findr/app/sigma-cp-face.mjs'));paint();signal('zone-mx-face-ready');}
+catch{signal('zone-mx-face-unavailable');}
+</script><script type="module">
+import {practice} from "./findr-bench.mjs";
+import * as api from '/apps/findr/app/conventional-fire-engine.mjs';
+import {sigmaCPFace} from '/apps/findr/app/sigma-cp-face.mjs';
+const model=api.buildConventionalModel(await (await fetch('/apps/findr/app/data/conventional-fire.json')).json(),'kentec-sigma-cp');
+let zoom='fit';
+practice({initial:api.createConventionalState(model),className:'conventional-root',
+ render:s=>[sigmaCPFace(model,api.conventionalView(model,s),{zoom})],
+ fixtures:model.scenarios.map(x=>[x.title,s=>api.loadConventionalScenario(model,s,x.id)]),
+ press(s,id,heldMs,change){
+  const next=api.pressConventionalKey(model,s,id,{heldMs});
+  if(next.lampTest)setTimeout(()=>change(current=>api.releaseConventionalKey(model,current,id)),220);
+  return next;
+ },
+ bind(face,change){face.addEventListener('click',e=>{
+  const b=e.target.closest('[data-conventional-action]'),a=b?.dataset.conventionalAction;
+  if(a==='cover')change(s=>api.setConventionalCover(model,s,!s.coverOpen));
+  if(a==='face-zoom'){zoom=b.dataset.value;change(s=>s)}
+ })}
+});
+</script></body></html>

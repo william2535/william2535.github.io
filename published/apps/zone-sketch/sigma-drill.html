@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="/apps/findr/app/conventional-fire.css">
 <style>
 *{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#0f2230}
-#face{position:absolute;left:50%;top:50%;width:680px;transform:translate(-50%,-50%) scale(var(--scale,1))}
+#face{position:absolute;left:50%;top:calc(50% + 19px);width:680px;transform:translate(-50%,-50%) scale(var(--scale,1))}
 #face .sigma-viewport{padding:0;margin:0;border:0;background:none;overflow:hidden;touch-action:manipulation}
 #face .sigma-cabinet{margin:auto}
 #face .sigma-led.flashing{animation-duration:.5s}
@@ -12,7 +12,7 @@
 <script type="module">
 const face=document.getElementById('face');
 const signal=(type,detail)=>window.frameElement?.dispatchEvent(new CustomEvent(type,{detail}));
-const fit=()=>{const h=face.offsetHeight;if(h)face.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-12)/680,(innerHeight-12)/h)));};
+const fit=()=>{const h=face.offsetHeight;if(h)face.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-12)/680,(innerHeight-50)/h)));};
 let data={},keyEnabled=false,makeFace,testUntil=0;
 const control=id=>face.querySelector('[data-key="'+id+'"]');
 const lamp=(id,state)=>({id,state});
@@ -67,4 +67,24 @@ face.addEventListener('click',e=>{
 // Kentec Man-1078 issue 25, §§ 16.1–16.3 and 16.9. Fictional simulation only.
 try{({sigmaCPFace:makeFace}=await import('/apps/findr/app/sigma-cp-face.mjs'));paint();signal('zone-mx-face-ready');}
 catch{signal('zone-mx-face-unavailable');}
+</script><script type="module">
+import {practice} from "./findr-bench.mjs";
+import * as api from '/apps/findr/app/conventional-fire-engine.mjs';
+import {sigmaCPFace} from '/apps/findr/app/sigma-cp-face.mjs';
+const model=api.buildConventionalModel(await (await fetch('/apps/findr/app/data/conventional-fire.json')).json(),'kentec-sigma-cp');
+let zoom='fit';
+practice({initial:api.createConventionalState(model),className:'conventional-root',
+ render:s=>[sigmaCPFace(model,api.conventionalView(model,s),{zoom})],
+ fixtures:model.scenarios.map(x=>[x.title,s=>api.loadConventionalScenario(model,s,x.id)]),
+ press(s,id,heldMs,change){
+  const next=api.pressConventionalKey(model,s,id,{heldMs});
+  if(next.lampTest)setTimeout(()=>change(current=>api.releaseConventionalKey(model,current,id)),220);
+  return next;
+ },
+ bind(face,change){face.addEventListener('click',e=>{
+  const b=e.target.closest('[data-conventional-action]'),a=b?.dataset.conventionalAction;
+  if(a==='cover')change(s=>api.setConventionalCover(model,s,!s.coverOpen));
+  if(a==='face-zoom'){zoom=b.dataset.value;change(s=>s)}
+ })}
+});
 </script></body></html>
