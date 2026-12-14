@@ -2001,7 +2001,10 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dPanelFloat[data-keypad-only][data-minimised]{width:132px}
 #zs3dPanelFloat[data-keypad-only] #zs3dFloatTitle,#zs3dPanelFloat[data-keypad-only] #zs3dIntruderFindrBody{display:none}
 #zs3dPanelFloat[data-keypad-only] #zs3dFloatContents{padding:0;overflow:hidden;background:#0a151d}
-#zs3dPanelFloat[data-fire-face] #zs3dFloatTitle,#zs3dPanelFloat[data-fire-face] #zs3dPracticePanel > :not(#zs3dMxDrillFrame){display:none}
+#zs3dPanelFloat[data-fire-face] #zs3dFloatTitle,#zs3dPanelFloat[data-fire-face] #zs3dPracticePanel > :not(#zs3dMxDrillFrame,#zs3dXfpDrillFrame){display:none}
+#zs3dXfpDrillFrame{display:block;width:100%;height:min(360px,57dvh,calc((100vw - 25px)*.84));border:0;border-radius:0;background:#102334}
+#zs3dPanelFloat[data-resized][data-fire-face] #zs3dXfpDrillFrame{height:100%;min-height:0}
+
 #zs3dPanelFloat[data-fire-face] #zs3dFloatContents{padding:0;overflow:hidden;background:#0f2230}
 #zs3dPanelFloat[data-fire-face]:not([data-minimised]){width:min(34rem,calc(100vw - 24px))}
 #zs3dPanelFloat[data-fire-face][data-minimised]{width:132px}
@@ -2210,6 +2213,22 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dPanelFloat[data-fire-art] #zs3dPracticePanel .zs3dPanelLog>summary{color:#203b52}
 
 #zs3dOtherTools{display:contents}
+#zs3dDialog .zs3dStepCard{padding:8px 9px;margin:7px 0;border:1px solid #c9dbe6;border-radius:5px 11px 5px 11px;background:#edf5fa}
+#zs3dDialog .zs3dStepCard h4{margin:0;color:#1d4b61;font-size:.84rem}
+#zs3dDialog .zs3dStepCard .zs3dMeta{margin:5px 0 2px}
+#zs3dDialog .zs3dQuickLinks{gap:6px}
+#zs3dDialog .zs3dQuickLinks button{min-height:39px;font-size:.8rem}
+#zs3dDialog .zs3dTag{padding:4px 7px;border-radius:5px;color:#1b5848;background:#e1f3ed;font-size:.76rem;align-self:center}
+#zs3dDialog .zs3dRunRail{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:6px;margin:0 0 7px;background:#f5f9fc;border-bottom:1px solid #bcd1dc}
+#zs3dDialog .zs3dRunRail p{margin:0;color:#34516b;font-size:.75rem;line-height:1.24}
+#zs3dDialog #zs3dFireRun{flex:none;background:#18605a;border-color:#15564f;color:#fff;font-weight:800}
+#zs3dDialog #zs3dFireRun:disabled{background:#e2edf3;color:#466178;border-color:#c1d3df;opacity:1}
+#zs3dDialog .zs3dMapTools{display:flex;align-items:center;justify-content:space-between;gap:7px;width:fit-content;max-width:min(94%,710px);margin:0 auto 5px;padding:4px 6px 4px 9px;border:1px solid #89aabb;border-radius:7px;background:#eff8fbeF;pointer-events:auto}
+#zs3dDialog .zs3dMapTools p{margin:0;padding:0;box-shadow:none;border:0;background:transparent}
+#zs3dDialog .zs3dMapTools #zs3dMapDone{min-height:40px;flex:none;background:#185955;color:#fff;font-weight:750}
+#zs3dDialog .zs3dAdvancedView{margin-top:8px;padding:6px 9px;border:1px solid #c9dbe6;border-radius:6px 10px}
+#zs3dDialog .zs3dAdvancedView summary{padding:7px 0;font-weight:750;color:#1d4b61;cursor:pointer}
+@media(max-height:500px){#zs3dDialog .zs3dRunRail{position:static}}
 #zs3dDialog #zs3dBottomDock .zs3dStepStrip{background:#102c40;border-top:1px solid #43718a;box-shadow:none}
 #zs3dDialog .zs3dDrawerTitle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3px 6px 3px 10px;margin:-4px -4px 9px;background:#102c40;color:#e4f5ff;border-radius:4px 10px 4px 10px}
 #zs3dDialog .zs3dDrawerTitle h3{margin:0;font-size:.9rem}
@@ -2315,8 +2334,18 @@ body.cctvWorkspace .busy{z-index:120}
      <label class="fireSignOption"><input type="checkbox" id="zs3dFireDivider">Add a divider to this practice doorway</label>
      <p class="zs3dMeta">Run the open approach first and keep it as a baseline. Then add the divider and rerun the same crowd. Two approaches still share one door. This is a fictional comparison, not advice to put a barrier in a real escape route.</p>
     </div>
-    <div class="zs3dBar" id="zs3dFireRouteTools"><button type="button" id="zs3dFireOrigin" aria-pressed="false">Place virtual fire</button><button type="button" id="zs3dFireRoute" aria-pressed="false">Draw evacuation route</button><button type="button" id="zs3dFireUndo">Undo point</button></div>
-
+    <div class="zs3dRunRail">
+     <button type="button" id="zs3dFireRun">Start fire drill</button>
+     <p id="zs3dFireStatus" role="status"></p>
+    </div>
+    <div class="zs3dStepCard">
+     <h4>1. Place the fire</h4>
+     <div class="zs3dBar"><button type="button" id="zs3dFireOrigin" aria-pressed="false">Place virtual fire</button><span id="zs3dFireOriginReady" class="zs3dTag" hidden>Fire placed</span></div>
+    </div>
+    <div class="zs3dStepCard">
+     <h4 id="zs3dFireRouteStep">2. Draw the evacuation route</h4>
+     <p id="zs3dFireRouteGuide" class="zs3dMeta"></p>
+     <div class="zs3dBar" id="zs3dFireRouteTools"><button type="button" id="zs3dFireRoute" aria-pressed="false">Draw evacuation route</button><button type="button" id="zs3dFireUndo">Undo point</button></div>
     <div id="zs3dFireCrowdControls" hidden>
      <div class="zs3dBar"><label>Occupants <select id="zs3dFirePeopleCount" aria-label="Number of occupants"></select></label></div>
      <div class="zs3dBar" id="zs3dFireOccupantTools">
@@ -2326,10 +2355,13 @@ body.cctvWorkspace .busy{z-index:120}
      <p id="zs3dFireExperimental" class="zs3dMeta" hidden><strong>Experimental crowd (36–100).</strong> Figures are shown by default. Switch People to Dots if playback slows down, or use Follow for a close-up. Practice only, not an occupancy or evacuation assessment.</p>
      <p id="zs3dFirePlacement" class="zs3dMeta" role="status" hidden></p>
     </div>
-    <div class="zs3dBar"><button type="button" id="zs3dFireRun">Start fire drill</button><button type="button" id="zs3dFireClear">Clear scenario</button></div>
-    <p id="zs3dFireStatus" role="status"></p>
+    </div>
+    <div class="zs3dBar zs3dQuickLinks">
+     <button type="button" data-3d-open="Examples">Load an example</button>
+     <button type="button" data-3d-open="Settings">Drill settings</button>
+     <button type="button" id="zs3dFireClear">Clear scenario</button>
+    </div>
     <p id="zs3dFireClock" class="zs3dMeta"></p>
-    
     <details id="zs3dFireCompare" class="zs3dFireAssume" hidden><summary>Compare runs</summary>
      <p class="zs3dMeta">New drills vary the crowd’s reactions. To compare a change, keep a baseline, make the change, then tap Use baseline crowd before starting. The baseline stays on this floor until you refresh or close the app.</p>
      <div class="zs3dBar"><button type="button" id="zs3dFireBaseline">Keep as baseline</button><button type="button" id="zs3dFireSame" hidden>Use baseline crowd</button><button type="button" id="zs3dFireVariation">Try a different run</button><button type="button" id="zs3dFireForget" hidden>Clear baseline</button></div>
@@ -2459,11 +2491,16 @@ body.cctvWorkspace .busy{z-index:120}
   </div>
 </section>
   <section id="zs3dViewDrawer" class="zs3dDrawer" aria-label="3D view controls" hidden><div class="zs3dDrawerTitle"><h3>View</h3><button type="button" data-3d-drawer-done="View">Done</button></div>
-  <div class="zs3dBar"><button type="button" id="zs3dShowDimensions" aria-pressed="true">Show dimensions · On</button></div>
+  <div class="zs3dQuickLinks zs3dBar">
+   <button type="button" id="zs3dShowDimensions" aria-pressed="true">Show dimensions · On</button>
+  </div>
+ <div class="zs3dStepCard"><h4>Floors and coverage</h4>
  <div class="zs3dBar"><button type="button" id="zs3dAllFloors" aria-pressed="false" hidden>All floors</button><button type="button" id="zs3dFireVolumes" hidden aria-pressed="true">Coverage on</button></div>
  <p id="zs3dBuildingInfo" class="zs3dMeta" role="status" hidden></p>
  <p id="zs3dFireCoverageFloors" class="zs3dMeta" hidden></p>
  <p id="zs3dEmpty" hidden>Calibrate this floor in <strong>Canvas ⋯ → Calibrate · 2 points</strong> before using measured distances. You can try the example first.</p>
+ </div>
+ <div class="zs3dStepCard"><h4>Zoom and rotate</h4>
  <div class="zs3dBar zs3dTop"><button type="button" id="zs3dDemo">Try doorway example</button><button type="button" id="zs3dBack" hidden>Back to my floor</button><div class="zs3dBar zs3dZoom" aria-label="3D zoom"><button type="button" id="zs3dZoomOut" aria-label="Zoom out" disabled>−</button><button type="button" id="zs3dZoomFit" aria-label="Fit whole floor">100% · Fit</button><button type="button" id="zs3dZoomIn" aria-label="Zoom in">+</button></div><button type="button" id="zs3dPickCameras" aria-expanded="false" aria-controls="zs3dCameraPicker" hidden>Select cameras</button><button type="button" id="zs3dCameraPov" aria-expanded="false" aria-controls="zs3dCameraPovPanel" hidden>Look through camera</button></div>
  <section id="zs3dCameraPicker" aria-label="Camera views to compare" hidden>
   <p class="zs3dMeta">Choose which views to show. Tap a camera on the model to adjust that camera.</p>
@@ -2481,14 +2518,9 @@ body.cctvWorkspace .busy{z-index:120}
   
   <p id="zs3dGestureHelp" class="zs3dMeta">Drag with one finger: sideways to rotate, up or down to tilt. Slide with two fingers to pan, or pinch to zoom. Use ↕ to change height and the curved arrow to tilt a camera up or down. Save device details to keep the change. Camera coverage follows its Plan properties.</p>
  <p class="zs3dMeta">Planning preview only. Verify mounting, coverage and device behaviour on site.</p>
+ </div>
   </section>
    <section id="zs3dWallsDrawer" class="zs3dDrawer" aria-label="Wall heights" hidden><div class="zs3dDrawerTitle"><h3>Walls</h3><button type="button" data-3d-drawer-done="Walls">Done</button></div>
-   <div class="zs3dWallView">
-    <label for="zs3dWallHeight">Default cutaway height <output id="zs3dWallHeightValue" for="zs3dWallHeight">2.4 m</output></label>
-    <input id="zs3dWallHeight" type="range" min=".4" max="4" step=".1" value="2.4">
-    <button type="button" id="zs3dWallReset">Reset height</button>
-    <small>Changes the 3D view only, not your plan or simulation.</small>
-   </div>
    <section class="zs3dWallSelection" aria-label="One wall">
     <div class="zs3dBar"><button type="button" id="zs3dWallPick" aria-pressed="false">Pick a wall on the plan</button></div>
     <label>Wall <select id="zs3dWallList"></select></label>
@@ -2500,6 +2532,14 @@ body.cctvWorkspace .busy{z-index:120}
     <div class="zs3dBar"><button type="button" id="zs3dWallCamera" aria-pressed="false" hidden>Show camera preview</button></div>
     <div id="zs3dWallCameraSlot"></div>
    </section>
+    <details class="zs3dAdvancedView"><summary>Whole-view cutaway height</summary>
+   <div class="zs3dWallView">
+    <label for="zs3dWallHeight">Default cutaway height <output id="zs3dWallHeightValue" for="zs3dWallHeight">2.4 m</output></label>
+    <input id="zs3dWallHeight" type="range" min=".4" max="4" step=".1" value="2.4">
+    <button type="button" id="zs3dWallReset">Reset height</button>
+    <small>Changes the 3D view only, not your plan or simulation.</small>
+   </div>
+    </details>
    </section>
    <section id="zs3dChecksDrawer" class="zs3dDrawer" aria-label="Plan checks" hidden><div class="zs3dDrawerTitle"><h3>Plan checks</h3><button type="button" data-3d-drawer-done="Checks">Done</button></div>
    <section id="zs3dFirePlan" class="zs3dFireTask">
@@ -2524,7 +2564,7 @@ body.cctvWorkspace .busy{z-index:120}
     <div class="zs3dBar"><button type="button" id="zs3dFireWarehouse" hidden>Try 100-person warehouse</button><button type="button" id="zs3dFireDoorDemo" hidden>Try doorway crowd example</button></div>
    </section>
    </section>
-   <section id="zs3dSettingsDrawer" class="zs3dDrawer" aria-label="Drill settings"><div class="zs3dDrawerTitle"><h3>Drill settings</h3><button type="button" data-3d-drawer-done="Settings">Done</button></div><section id="zs3dFireSettings" class="zs3dFireAssume"><p class="zs3dMeta" id="zs3dFireSmokeBadge"></p>
+   <section id="zs3dSettingsDrawer" class="zs3dDrawer" aria-label="Drill settings" hidden><div class="zs3dDrawerTitle"><h3>Drill settings</h3><button type="button" data-3d-drawer-done="Settings">Done</button></div><section id="zs3dFireSettings" class="zs3dFireAssume"><p class="zs3dMeta" id="zs3dFireSmokeBadge"></p>
      <div class="zs3dBar"><button type="button" id="zs3dFireSound" aria-pressed="true">Sound on</button></div>
      <label class="fireSignOption" id="zs3dFireRouteChoice" hidden><input type="checkbox" id="zs3dFireFollowSigns"><span id="zs3dFireRouteChoiceText">Use marked escape routes</span></label>
      <div id="zs3dFireBehaviour" hidden>
@@ -2574,7 +2614,10 @@ body.cctvWorkspace .busy{z-index:120}
    <button id="zs3dFirePanelSettings" type="button" aria-controls="zs3dPanelFloat" hidden>Panel settings</button>
    </section>
    <p id="zs3dWallPickGuide" class="zs3dMeta" role="status" hidden>Tap the wall you want to adjust.</p>
-   <p id="zs3dInputGuide" class="zs3dMeta" role="status" hidden></p>
+   <div id="zs3dMapTools" class="zs3dMapTools" hidden>
+    <p id="zs3dInputGuide" class="zs3dMeta" role="status"></p>
+    <button type="button" id="zs3dMapDone">Done placing</button>
+   </div>
    <div id="zs3dNavStack">
    <nav class="zs3dChrome zs3dStepStrip" id="zs3dDrillSteps" aria-label="Fire drill steps" hidden>
     <button type="button" id="zs3dDrillTab" aria-expanded="false" aria-controls="zs3dDrillDrawer">Fire drill <span aria-hidden="true">▴</span></button>
@@ -2612,6 +2655,7 @@ body.cctvWorkspace .busy{z-index:120}
     <label class="zs3dModelSelect">Panel emulator
      <select id="zs3dPracticePanelModel"><option value="generic">Generic fire panel</option></select>
     </label>
+    <iframe id="zs3dXfpDrillFrame" title="C-TEC XFP working practice panel" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" hidden></iframe>
     <iframe id="zs3dMxDrillFrame" title="Advanced MxPro 5 face · practice drill display" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" hidden></iframe>
     <p id="zs3dMxDrillNote" class="zs3dMeta zs3dMxNote" hidden>FINDR panel face · Zone Sketch drill playback, not panel firmware.</p>
     <figure id="zs3dFireModelArt" class="zs3dModelArt" hidden>
@@ -8214,6 +8258,10 @@ for(const button of d.querySelectorAll('[data-3d-drawer-done]'))button.onclick=(
  const id=button.dataset['3dDrawerDone']||button.getAttribute('data-3d-drawer-done');
  threeDrawer(null);el(id+'Tab')?.focus({preventScroll:true});if(id==='Walls')draw();
 };
+for(const button of d.querySelectorAll('[data-3d-open]'))button.onclick=()=>{
+ const which=button.getAttribute('data-3d-open');
+ threeDrawer(which);el(which+'Tab')?.focus({preventScroll:true});
+};
 el('DrillGroup').onclick=()=>{
  if(fireToolsExpanded){fireToolsExpanded=false;threeDrawer(null);}
  else threeDrawer(el('ReviewTab').hidden?'Drill':'Replay');
@@ -8339,7 +8387,7 @@ function syncWallControls3d(rebuild=false){
  el('WallList').value=selectedWall3d||'';
  el('WallOneControls').hidden=!selectedWall3d;
  if(selectedWall3d)el('WallOneHeight').value=String(wallPreviewValue(selectedWall3d)??visualWallHeight);
- el('WallHint').textContent=model?.approx?'Floor scale is estimated. Calibrate in 2D before relying on metre values.':!model?.walls?.length?'No traced walls on this view.':selectedWall3d?'Drag the ↕ handle on the wall to change its height. This updates the cutaway and camera preview, not the saved drawing or drill.':'Choose a wall or tap one in the cutaway.';
+ el('WallHint').textContent=model?.approx?'Floor scale is estimated. Calibrate in 2D before relying on metre values.':!model?.walls?.length?'No traced walls on this view.':selectedWall3d?'Drag the ↕ handle on the wall to change its height. This updates the cutaway and camera preview, not the saved drawing or drill.':'Tap a wall in the cutaway or choose one from the list.';
 }
 function updateWallPreview(n){
  if(!selectedWall3d||!wallChoices3d().has(selectedWall3d))return;
@@ -8683,6 +8731,7 @@ function practiceAsFitInputs(data,devices){
   const loopText=only?.type==='addressable'?((only.name||'Addressable loop')+' · Practice address '+String(only.address).padStart(3,'0')):
    only?.type==='conventional'?'Conventional circuit':fitted.length>1?'Multiple As-fit circuits':'Not on a completed As-fit circuit';
   o.practiceAsFit=loopText+' · '+zoneText;
+  const zoneNumber=Number(zone?.number);o.practiceZone=Number.isInteger(zoneNumber)&&zoneNumber>=1&&zoneNumber<=32?zoneNumber:null;
  }
  return [...types];
 }
@@ -11285,6 +11334,19 @@ function firePracticePanelFrame(){
  const findrViews={fire:{prefix:'Findr',picker:'PracticePanelModel',host:'PracticePanel',catalogue:findrFireEmulators},intruder:{prefix:'IntruderFindr',picker:'IntruderFindrModel',host:'IntruderFindrBody',catalogue:findrIntruderEmulators}};
  for(const view of Object.values(findrViews)){view.tab='trainer';view.mounted='';}
  let mxDrillReady=false,mxDrillFailed=false,mxDrillSnapshot=null,mxDrillLast='',mxSettingsOpen=false;
+ let xfpDrillReady=false,xfpDrillFailed=false,xfpDrillSnapshot=null,xfpDrillLast='';
+ function syncXfpDrill(){
+  const frame=el('XfpDrillFrame'), data=xfpDrillSnapshot;
+  if(!xfpDrillReady||!data||frame.hidden||!frame.contentDocument)return;
+  const key=JSON.stringify(data);if(key===xfpDrillLast)return;
+  xfpDrillLast=key;frame.contentDocument.dispatchEvent(new CustomEvent('zone-xfp-drill-status',{detail:data}));
+ }
+ el('XfpDrillFrame').addEventListener('zone-xfp-face-ready',()=>{
+  xfpDrillReady=true;xfpDrillLast='';paintFindrTrainer();paintPracticePanel();fitFloatingPanel();
+ });
+ el('XfpDrillFrame').addEventListener('zone-xfp-face-unavailable',()=>{
+  xfpDrillFailed=true;paintFindrTrainer();paintPracticePanel();fitFloatingPanel();
+ });
  function syncMxDrill(){
   const data=mxDrillSnapshot,frame=el('MxDrillFrame');
   if(!data||!mxDrillReady||frame.hidden||!frame.contentDocument)return;
@@ -11299,25 +11361,28 @@ function firePracticePanelFrame(){
   if(view.mounted!==selected){
    const fresh=node=>{if(!node.hasAttribute('src'))return node;const replacement=node.cloneNode(false);replacement.removeAttribute('src');node.replaceWith(replacement);return replacement;};
    trainer=fresh(trainer);map=fresh(map);
-   view.mounted=selected;view.tab=which==='fire'&&selected==='mxpro5'?'drill':'trainer';
+   view.mounted=selected;view.tab=which==='fire'&&['mxpro5','xfp'].includes(selected)?'drill':'trainer';
   }
   trainer.hidden=!info||view.tab!=='trainer';
   map.hidden=!info||view.tab!=='map';
   if(which==='fire'){
-   const supported=selected==='mxpro5',drill=supported&&view.tab==='drill'&&!mxDrillFailed,frame=el('MxDrillFrame');
-   const faceOnly=drill&&!mxSettingsOpen&&!mxDrillFailed&&el(view.host).open;
+   const isXfp=selected==='xfp',supported=selected==='mxpro5'||isXfp;
+   const failed=isXfp?xfpDrillFailed:mxDrillFailed,ready=isXfp?xfpDrillReady:mxDrillReady;
+   const drill=supported&&view.tab==='drill'&&!failed,frame=el(isXfp?'XfpDrillFrame':'MxDrillFrame');
+   el(isXfp?'MxDrillFrame':'XfpDrillFrame').hidden=true;
+   const faceOnly=drill&&!mxSettingsOpen&&el(view.host).open;
    el('PanelFloat').toggleAttribute('data-fire-face',faceOnly);
-   const artOnly=!!info&&!supported&&!mxSettingsOpen&&el(view.host).open;
-   el('PanelFloat').toggleAttribute('data-fire-art',artOnly||!!info&&supported&&mxDrillFailed&&!mxSettingsOpen);
+   const artOnly=!!info&&(!supported||failed)&&!mxSettingsOpen&&el(view.host).open;
+   el('PanelFloat').toggleAttribute('data-fire-art',artOnly);
    el('FirePanelSettings').hidden=!info||!isFire();
    el('FindrDrill').hidden=!supported;el('FindrDrill').setAttribute('aria-pressed',String(drill));
-   frame.hidden=!drill||!mxDrillReady;el('MxDrillNote').hidden=frame.hidden;
+   frame.hidden=!drill||!ready;el('MxDrillNote').hidden=frame.hidden||isXfp;
    el('PracticePanel').toggleAttribute('data-mx-face',!frame.hidden);
    el('FindrExternal').hidden=drill;
-   if(drill&&el(view.host).open&&!mxDrillFailed&&!frame.hasAttribute('src'))frame.src='./advanced-drill.html';
-   if(faceOnly||drill&&!mxDrillFailed){
+   if(drill&&el(view.host).open&&!frame.hasAttribute('src'))frame.src=isXfp?'./xfp-drill.html':'./advanced-drill.html';
+   if(faceOnly||drill){
     item('Title').textContent=info.name+' · FINDR';
-    item('Trainer').setAttribute('aria-pressed','false');item('MenuMap').setAttribute('aria-pressed','false');syncMxDrill();return;
+    item('Trainer').setAttribute('aria-pressed','false');item('MenuMap').setAttribute('aria-pressed','false');if(isXfp)syncXfpDrill();else syncMxDrill();return;
    }
   }
   if(!info||!el(view.host).open)return;
@@ -11488,7 +11553,7 @@ function firePracticePanelFrame(){
   };
   el('FloatFireOpen').onclick=()=>{
    mxSettingsOpen=false;
-   if(el('PracticePanelModel').value==='mxpro5'&&!mxDrillFailed)findrViews.fire.tab='drill';
+   if((el('PracticePanelModel').value==='mxpro5'&&!mxDrillFailed)||(el('PracticePanelModel').value==='xfp'&&!xfpDrillFailed))findrViews.fire.tab='drill';
    openFloatingPanel('fire');paintFindrTrainer();fitFloatingPanel();
   };
   el('FirePanelSettings').onclick=()=>{
@@ -11539,7 +11604,7 @@ function firePracticePanelFrame(){
   window.addEventListener('resize',fitFloatingPanel);
   window.visualViewport?.addEventListener('resize',fitFloatingPanel);
   window.visualViewport?.addEventListener('scroll',fitFloatingPanel);
-  d.addEventListener('cancel',e=>{if(panelFloatKind){e.preventDefault();closeFloatingPanel(true);}});
+
  }
  const practicePanelStates=new WeakMap();
  function practicePanelState(r){
@@ -11550,7 +11615,7 @@ function firePracticePanelFrame(){
   for(const event of r.practicePanelTrace.events)if(event.kind!=='practice-alarm'){
    const hit=inputs[i++],kind=event.kind==='practice-call-point'?'Call point':'Detector';
    const label=hit?.device?.name||hit?.name||kind,part=hit?.device&&model.parts?floorAt(hit.device):null;
-   labels.set(event.sequence,{kind,label,floor:part?.local.name||(!model.parts?model.name:null),assignment:hit?.device?.practiceAsFit||''});
+   labels.set(event.sequence,{kind,label,floor:part?.local.name||(!model.parts?model.name:null),assignment:hit?.device?.practiceAsFit||'',zone:hit?.device?.practiceZone??null});
   }
   state={labels,ackAt:null};practicePanelStates.set(r,state);return state;
  }
@@ -11570,6 +11635,13 @@ function firePracticePanelFrame(){
   mxDrillSnapshot={active,ack,input:latest?[latest.label,latest.floor].filter(Boolean).join(' · '):'',
    assignment:latest?.assignment||'',clock:r?'Drill: '+fireT(fire.clock):''};
   syncMxDrill();
+  if(el('PracticePanelModel').value==='xfp'){
+   xfpDrillSnapshot={active,run:r?.key||'',inputs:events.filter(e=>e.kind!=='practice-alarm').slice(0,64).map(e=>{
+    const loc=state?.labels.get(e.sequence);
+    return {name:loc?.label||loc?.kind||'Practice input',zone:loc?.zone??null};
+   })};
+   syncXfpDrill();
+  }
   const input=first?first.kind+' · '+first.label+(first.floor?' · '+first.floor:''):active?'Fire alarm · no initiating device shown':r?'Watching this drill for a detector or call point response.':'Start a fire drill to see simulated inputs here.';
   set('PracticePanelState',active?(ack?'Fire · acknowledged':'Fire alarm'):'Normal');
   set('PracticePanelInput',input);
@@ -12011,8 +12083,15 @@ function fireUi(){
  el('FireClear').disabled=!fire.origin&&!fire.route.length&&!fire.edit;
  const message=r?.finished?(r.crowd?(r.allEscapedAt==null?'':'All occupants escaped by '+fireT(r.allEscapedAt)+' simulated. ')+fireCrowdSummary(r,r.duration):r.signs&&r.actors.length>1&&r.alarm!==null?fireGroupStatus(r,r.duration):r.alarm===null?'No detector triggered in this scenario. No alarm-started route time.':r.stuck!==null&&r.stuck<=r.duration?'Occupant stuck at '+fireT(r.stuck)+' simulated. '+r.stuckReason:r.exit===null?(r.actors.some(a=>a.searchLoop)?'Still searching for an evacuation sign at cutoff.':'Simulated alarm at '+fireT(r.alarm)+'. No route timed.'):r.exit>r.duration?(r.signs?'The marked exit wasn’t reached':'The end of the sketched route wasn’t reached')+' within the simulated run. Try a longer run.':(r.signs?'Reached the marked exit in ':'Reached the end of the sketched route in ')+fireT(r.exit)+' simulated ('+fireT(r.alarm)+' to alarm + '+fireT(r.delay)+' delay + '+fireT(r.walk)+(r.speed>=2?' running).':' walking).')):running?(r.paused?'Paused. Use the replay controls under the plan.':'Running at '+r.playback+'×. All times are simulated.'):model.approx?'Calibrate this floor first, or try the example.':model.buildingHidden?'Show the building layer before running the drill.':model.wallLimit?'This view doesn’t include all walls; use a smaller plan.':route.blocked?(route.between?'Draw a route on one floor, or mark exits to use the linked stairs.':'Route leg '+route.blocked+' crosses a drawn wall. Undo that point and mark a doorway.'):fire.edit==='origin'?'Tap the floor to set the virtual fire origin.':fire.edit==='remove'?'Tap an occupant to remove them. Tap Remove occupants again when finished.':fire.edit==='route'?(signs?'Tap open floor to place occupants. Tap Place occupants again when finished.':'Mark the start, then waypoints and the end of the route on this floor.'):fire.origin?'Virtual origin set'+(signs?(fire.route.length?' · '+fire.route.length+' occupant '+(fire.route.length===1?'start':'starts')+' set.':' · Place an occupant start.'):(route.length?' · '+fmt(route.length)+' m route.':'. Mark an evacuation route to estimate a time.')):'Place a virtual fire to start.';
  if(el('FireStatus').textContent!==message)el('FireStatus').textContent=message;
- const guide=el('InputGuide');guide.hidden=!fire.edit;
- if(!guide.hidden)guide.textContent=fire.edit==='refuge'?'Tap the floor to mark a practice refuge.':message;
+ const guide=el('InputGuide');el('MapTools').hidden=!fire.edit;
+ if(fire.edit){
+  guide.textContent=fire.edit==='refuge'?'Tap the floor to mark a practice refuge.':message;
+  el('MapDone').textContent=fire.edit==='route'||fire.edit==='remove'?'Done placing':'Cancel';
+ }
+ el('FireOriginReady').hidden=!fire.origin;
+ el('FireRouteStep').textContent=signs?'2. Set the occupants':'2. Draw the evacuation route';
+ const routeHelp=signs?'Occupants use the marked exits. Place them individually or scatter them.':'Tap the start, any turns and the end point.';
+ if(el('FireRouteGuide').textContent!==routeHelp)el('FireRouteGuide').textContent=routeHelp;
  paintFireTimeline();fireCompareUi();
 }
 function fireGroupStatus(r,t){
@@ -12418,6 +12497,13 @@ function fireStartSpotClear(p){
  const floor=model.parts?floorAt(p):null;
  return model.parts?!!floor&&fireOccupantSpotClear(floor.local,unplotFloor(p,floor)):fireOccupantSpotClear(model,p);
 }
+function end3dMapEdit(){
+ if(!fire.edit)return;
+ const back=fire.edit==='refuge'?'Settings':'Drill';
+ fire.edit='';fire.cursor=null;fire.placeNote='';fireUi();draw();threeDrawer(back);
+ el(back+'Tab').focus({preventScroll:true});
+}
+el('MapDone').onclick=end3dMapEdit;
 function fireAccept(p){
  if(fire.edit==='remove'){
   const i=fire.route.findIndex(q=>Math.hypot(q.x-p.x,q.y-p.y)<.55);fireRemoveStart(i);return;
@@ -12429,11 +12515,12 @@ function fireAccept(p){
   fireStop();fireRememberStarts();fire.route.push(p);fire.placeNote='';fireUi();draw();return;
  }
  if(!valid(p.x,0,model.w)||!valid(p.y,0,model.h)||model.parts&&!floorAt(p))return;
- fireStop();
+ const edited=fire.edit;fireStop();
  if(fire.edit==='origin'){fire.origin=p;fire.edit='';}
  else if(fire.edit==='refuge'){fire.practiceRefuge=point(p.x,p.y);fire.edit='';}
  else if(fire.edit==='route'&&!signMode()&&fire.route.length<40&&(!fire.route.length||Math.hypot(p.x-fire.route.at(-1).x,p.y-fire.route.at(-1).y)>.1))fire.route.push(p);
  fireUi();draw();
+ if(edited==='origin'||edited==='refuge')threeDrawer(edited==='refuge'?'Settings':'Drill');
 }
 // Paint one clipped floor texture, not a set of intersecting wireframe domes.
 const fireGuideTextureCache=new WeakMap();
@@ -13458,7 +13545,7 @@ function fireBind(){
  people.append(experimental);
  people.onchange=()=>{fireSaveSiteSettings('FirePeopleCount');fireStop();if(signMode()&&fire.route.length>firePeopleCount())fire.route=fire.route.slice(0,firePeopleCount());fireUi();draw();};
  for(const [id,mode] of [['FireOrigin','origin'],['FireRoute','route'],['FireRemove','remove']])el(id).onclick=e=>{fireStop();fire.edit=fire.edit===mode?'':mode;fire.placeNote='';fireUi();draw();if(fire.edit){threeDrawer(null);if(e.detail===0)scene.focus({preventScroll:true});}};
- el('FireAssistMark').onclick=()=>{fireStop();fire.edit=fire.edit==='refuge'?'':'refuge';fire.cursor=null;fireUi();draw();if(fire.edit)scene.focus({preventScroll:true});};
+ el('FireAssistMark').onclick=()=>{fireStop();fire.edit=fire.edit==='refuge'?'':'refuge';fire.cursor=null;fireUi();draw();if(fire.edit){threeDrawer(null);scene.focus({preventScroll:true});}};
  for(const id of ['FireAssistUse','FireAssistPerson','FireAssistHelper'])el(id).onchange=()=>{fireStop();if(!el('FireAssistUse').checked&&fire.edit==='refuge')fire.edit='';fireUi();draw();};
  el('FireVolumes').onclick=()=>{if(isFire())fire.show=!fire.show;else showSecurityCoverage=!showSecurityCoverage;sync3dCoverage();const o=model.devices.find(o=>o.id===selected);if(o?.type==='camera'&&!person&&!target)el('Result').textContent=result(o);draw();};
  el('FireClear').onclick=()=>{fireStop();fire.origin=null;fire.route=[];fire.edit='';fire.cursor=null;fire.startUndo=[];fire.placeNote='';fireAssistPlanRestore(null);fireUi();draw();};
@@ -14440,7 +14527,7 @@ function updatePersonUi(){
  el('PersonPlace').disabled=walkLocked()||walk.editing;el('PersonRemove').disabled=walkLocked()||walk.editing;
  for(const id of ['Height','Basis','Save'])el(id).disabled=walkLocked();
  el('PersonPrompt').hidden=!visible||!(personPlacing||walk.editing);
- if(!isFire())el('InputGuide').hidden=true;
+ if(!isFire())el('MapTools').hidden=true;
  el('PersonPrompt').textContent=person?'Tap a new spot or drag the '+actor+'.':'Tap the floor to place the '+actor+'.';
  el('PersonActions').hidden=!visible||!person||!o||!['camera','detector'].includes(o.type)||(o.radial&&o.type==='detector');
  el('PersonPanel').hidden=!visible||!person||!camera;el('PersonCameraFields').hidden=!camera;el('TargetHeightRow').hidden=!camera||!!person;
@@ -14922,8 +15009,21 @@ function update(){
 el('Open').onclick=()=>{leaveFireDoorMark();returnFocus=document.getElementById('surveyMoreBtn');closeToolMenus();open();};
 el('Wide').onclick=()=>{leaveFireDoorMark();returnFocus=el('Wide');closeToolMenus();open();};
 el('Close').onclick=()=>{stopZombieSounds();fireStop();d.close();};
-d.addEventListener('cancel',()=>fireStop());
-d.addEventListener('cancel',stopZombieSounds);
+d.addEventListener('cancel',e=>{
+ if(panelFloatKind){e.preventDefault();closeFloatingPanel(true);return;}
+ if(pickingWall){e.preventDefault();pickingWall=false;syncWallPick();threeDrawer('Walls');el('WallsTab').focus({preventScroll:true});return;}
+ if(isFire()&&fire.edit){e.preventDefault();end3dMapEdit();return;}
+ const which=threeDrawers.find(key=>!el((key==='Replay'?'Review':key)+'Drawer').hidden);
+ if(which){
+  e.preventDefault();
+  const fireSheet=isFire()&&fireToolDrawers.has(which);
+  if(fireSheet)fireToolsExpanded=false;
+  threeDrawer(null);
+  el(fireSheet?'DrillGroup':(which==='Replay'?'Review':which)+'Tab').focus({preventScroll:true});return;
+ }
+ if(fireToolsExpanded){e.preventDefault();fireToolsExpanded=false;threeDrawer(null);el('DrillGroup').focus({preventScroll:true});return;}
+ fireStop();stopZombieSounds();
+});
 document.addEventListener('visibilitychange',()=>{if(d.open)fireSirenSync();});
 d.addEventListener('close',()=>{resetWalk(true);resetHorde(true);fireReset();if(surveyMode&&returnFocus){const fallback=returnFocus===el('Wide')?document.getElementById('surveyMoreBtn'):el('Wide');(returnFocus.getClientRects().length?returnFocus:fallback)?.focus({preventScroll:true});}returnFocus=null;});
 el('Demo').onclick=()=>{open(true);threeDrawer(isFire()?'Drill':null);};el('Back').onclick=()=>{open(false);threeDrawer(model.uncalibrated?'View':null);};
@@ -15108,11 +15208,11 @@ function finishPointer(e,tap){
  if(!tap&&cancelled){const prior=model.devices.find(o=>o.id===cancelled.id);if(prior){prior.survey3d=cancelled.initial;select(prior.id);}}
  if(!tap&&personDrag){person=personDrag.previous;refresh();}
  drag=null;pinch=null;heightDrag=null;pitchDrag=null;personDrag=null;
- if(pickingWall&&tap&&!usedGesture&&!pointers.size){
+ if((pickingWall||allowTap&&!el('WallsDrawer').hidden&&!(isFire()&&fire.edit)&&!walk.editing&&!personPlacing)&&tap&&!usedGesture&&!pointers.size){
   const node=document.elementsFromPoint(e.clientX,e.clientY).find(n=>n.hasAttribute('data-3d-wall')&&scene.contains(n));
   const pair=node?model.walls[Number(node.getAttribute('data-3d-wall'))]:null;
-  if(pair){selectedWall3d=wallPreviewId(pair);pickingWall=false;syncWallPick();threeDrawer('Walls');syncWallControls3d();draw();}
-  return;
+  if(pair){selectedWall3d=wallPreviewId(pair);pickingWall=false;syncWallPick();threeDrawer('Walls');syncWallControls3d();draw();return;}
+  if(pickingWall)return;
  }
  if(!allowTap||model.overview)return;
  const p=atClient(e.clientX,e.clientY);

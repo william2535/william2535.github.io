@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zone Sketch · C-TEC XFP practice panel</title>
+<link rel="stylesheet" href="/apps/findr/app/xfp.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-width:0;background:#102334;color:#eaf3fa;font:13px system-ui}
+main{min-height:100dvh;display:grid;align-content:center;padding:6px}
+#panelChoice{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 5px 5px;font-weight:700}
+#variant{max-width:47%;font:inherit;color:#18384e;border:1px solid #a9baca;border-radius:5px;background:#fff;padding:4px;font-size:14px;min-height:30px}
+#face{width:min(calc((100dvh - 49px)*1.48),100%);margin:0 auto;min-width:0}
+#face .xfp-face-viewport{padding:0;overflow:hidden;border-radius:0}
+#face :is(.xfp-face-note,.xfp-source-reference,.xfp-memory-detail){display:none}
+#face button.xfp-physical-key{touch-action:manipulation}
+#face button.xfp-physical-key:focus-visible{outline:2px solid #66e0ff;outline-offset:1px}
+#modelStatus{margin:4px 0 0;text-align:center;font-size:11px;line-height:1.2;color:#bcd4e5}
+@media(max-height:190px){main{padding:2px}#panelChoice{padding-top:0;padding-bottom:2px}#variant{min-height:24px;padding:1px}#face{width:min(calc((100dvh - 33px)*1.48),100%)}#modelStatus{display:none}}
+</style>
+</head>
+<body>
+<main>
+ <div id="panelChoice"><span>Zone Sketch · Practice</span><select id="variant" aria-label="XFP cabinet"><option value="32">XFP 32-zone</option><option value="16">XFP 16-zone</option></select></div>
+ <div id="face" aria-label="C-TEC XFP simulated panel"></div>
+ <p id="modelStatus" role="status">Loading the FINDR panel…</p>
+</main>
+<script type="module">
+const face=document.getElementById('face'), picker=document.getElementById('variant'), status=document.getElementById('modelStatus');
+const signal=type=>window.frameElement?.dispatchEvent(new CustomEvent(type));
+let data,api,makeFace,model,bank={},snapshot={active:false,inputs:[],run:''},revision='',lampTimer=0;
+function state(){return bank[model.variant];}
+function assign(s){bank[model.variant]=s;}
+function zoneRows(){
+ return [...new Set(snapshot.inputs.map(i=>i.zone).filter(n=>Number.isInteger(n)&&n>0&&n<=model.zoneCount))];
+}
+function render(focus=''){
+ if(!model)return;
+ const s=state(),view=api.xfpView(model,s);
+ if(s.mode==='home'){
+  if(snapshot.active){
+   const hits=snapshot.inputs,entry=hits[0],recent=hits.at(-1)||entry,zones=zoneRows();
+   view.lcdLines=[zones.length===1?'FIRE ZONE '+zones[0]:zones.length>1?'FIRE · '+zones.length+' ZONES':'FIRE · ZONE NOT SET',
+      (s.more?recent:entry)?.name||'Zone Sketch practice input'];
+  }else if(s.fireLatched===false)view.lcdLines=['XFP '+model.zoneCount+' ZONE','ZONE SKETCH PRACTICE'];
+ }
+ if(s.mode!=='lamps')view.zoneStates=Object.fromEntries(Object.keys(view.zoneStates).map(n=>[n,snapshot.active&&zoneRows().includes(Number(n))?(s.sounders?'flash':'on'):'off']));
+ face.innerHTML=makeFace(model,view).replaceAll('src="./','src="/apps/findr/app/');
+ if(focus)face.querySelector('[data-xfp-key="'+focus+'"]')?.focus({preventScroll:true});
+ const text=s.message|| (snapshot.active?'Readout follows the simulated drill.':'Controls are practice only.');
+ if(status.textContent!==text)status.textContent=text;
+}
+function applySnapshot(){
+ if(!model)return;
+ const current=state(),signature=JSON.stringify([snapshot.run,snapshot.active,snapshot.inputs]);
+ if(signature===revision)return;
+ revision=signature;
+ if(snapshot.active!==current.inputs.fire||snapshot.active&&!current.fireLatched){
+  const next={...current,inputs:{...current.inputs,fire:snapshot.active},fireLatched:snapshot.active,sounders:snapshot.active,buzzer:snapshot.active,alarmCounter:current.alarmCounter+(snapshot.active?1:0),message:snapshot.active?'Simulated fire input':'Controls are practice only.'};
+  assign(next);
+ }
+ render(face.contains(document.activeElement)?document.activeElement?.dataset.xfpKey:'');
+}
+function choose(){
+ model=api.buildXfpModel(data,{variant:picker.value});
+ if(!state())assign(api.createXfpState(model));
+ revision='';applySnapshot();render();
+}
+document.addEventListener('zone-xfp-drill-status',e=>{
+ const d=e.detail;if(!d||typeof d.active!=='boolean'||!Array.isArray(d.inputs))return;
+ snapshot={run:String(d.run||'').slice(0,40),active:d.active,inputs:d.inputs.slice(0,64).map(x=>({name:String(x?.name||'').slice(0,70),zone:Number.isInteger(x?.zone)?x.zone:null}))};
+ applySnapshot();
+});
+function press(key){
+ const prev=state();if(!prev)return;
+ assign(api.pressXfpKey(model,prev,key));
+ if(snapshot.active&&key==='RESET'&&prev.accessLevel>=2&&!prev.sounders){
+  const now=state();assign({...now,inputs:{...now.inputs,fire:true},fireLatched:true,sounders:true,buzzer:true,message:'The active drill input reasserted fire.'});
+ }
+ if(state().mode==='lamps'){
+  clearTimeout(lampTimer);lampTimer=setTimeout(()=>{if(state()?.mode==='lamps'){assign(api.setXfpInput(model,state(),{type:'end-lamp-test'}));render();}},1700);
+ }
+ render(key);
+}
+face.addEventListener('click',e=>{const key=e.target.closest('[data-xfp-key]');if(key)press(key.dataset.xfpKey);});
+picker.onchange=choose;
+try{
+ const parts=await Promise.all([import('/apps/findr/app/xfp-engine.mjs'),import('/apps/findr/app/xfp-face.mjs'),fetch('/apps/findr/app/data/xfp.json').then(r=>{if(!r.ok)throw Error('XFP data');return r.json();})]);
+ [api,{xfpPanelFace:makeFace},data]=parts;
+ choose();signal('zone-xfp-face-ready');
+}catch(error){console.error('Zone Sketch XFP face:',error);
+ status.textContent='FINDR’s XFP panel could not load.';
+ signal('zone-xfp-face-unavailable');
+}
+</script>
+</body>
+</html>
