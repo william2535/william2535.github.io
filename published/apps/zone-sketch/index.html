@@ -8755,6 +8755,7 @@ function practiceAsFitInputs(data,devices){
    only?.type==='conventional'?'Conventional circuit':fitted.length>1?'Multiple As-fit circuits':'Not on a completed As-fit circuit';
   const wiredZone=only?.type==='conventional'&&zoneRecords.get(only.zoneId)===1?zones.get(only.zoneId):null;
   o.practiceCfpSlot=practiceCfpSlot(wiredZone?.number);
+  o.practiceWiredZoneName=wiredZone?.name||'';
   o.practiceAsFit=loopText+' · '+zoneText;
   const zoneNumber=Number(zone?.number);o.practiceZone=Number.isInteger(zoneNumber)&&zoneNumber>=1&&zoneNumber<=32?zoneNumber:null;
   o.practiceMxZone=Number.isInteger(zoneNumber)&&zoneNumber>=1&&zoneNumber<=2000?zoneNumber:null;
@@ -11361,7 +11362,7 @@ function firePracticePanelFrame(){
  const findrViews={fire:{prefix:'Findr',picker:'PracticePanelModel',host:'PracticePanel',catalogue:findrFireEmulators},intruder:{prefix:'IntruderFindr',picker:'IntruderFindrModel',host:'IntruderFindrBody',catalogue:findrIntruderEmulators}};
  for(const view of Object.values(findrViews)){view.tab='trainer';view.mounted='';}
  let mxDrillReady=false,mxDrillFailed=false,mxDrillSnapshot=null,mxDrillLast='',mxSettingsOpen=false,mxDrillModel='';
- const mxFaceModels=new Set(['mxpro5','gent-sentri-one','c-tec-cfp-standard']);
+ const mxFaceModels=new Set(['mxpro5','gent-sentri-one','c-tec-cfp-standard','twinflex']);
  let xfpDrillReady=false,xfpDrillFailed=false,xfpDrillSnapshot=null,xfpDrillLast='';
  function syncXfpDrill(){
   const frame=el('XfpDrillFrame'), data=xfpDrillSnapshot;
@@ -11412,7 +11413,7 @@ function firePracticePanelFrame(){
    frame.hidden=!drill||!ready;el('MxDrillNote').hidden=frame.hidden||isXfp;
    el('PracticePanel').toggleAttribute('data-mx-face',!frame.hidden);
    el('FindrExternal').hidden=drill;
-   if(drill&&el(view.host).open&&!frame.hasAttribute('src'))frame.src=isXfp?'./xfp-drill.html':selected==='gent-sentri-one'?'./sentri-drill.html':selected==='c-tec-cfp-standard'?'./cfp-drill.html':'./advanced-drill.html';
+   if(drill&&el(view.host).open&&!frame.hasAttribute('src'))frame.src=isXfp?'./xfp-drill.html':selected==='gent-sentri-one'?'./sentri-drill.html':selected==='c-tec-cfp-standard'?'./cfp-drill.html':selected==='twinflex'?'./twinflex-drill.html':'./advanced-drill.html';
    if(faceOnly||drill){
     item('Title').textContent=info.name+' · FINDR';
     item('Trainer').setAttribute('aria-pressed','false');item('MenuMap').setAttribute('aria-pressed','false');if(isXfp)syncXfpDrill();else syncMxDrill();return;
@@ -11434,6 +11435,12 @@ function firePracticePanelFrame(){
    frame.addEventListener('zone-mx-face-ready',()=>{mxDrillReady=true;mxDrillLast='';paintFindrTrainer();paintPracticePanel();});
    frame.addEventListener('zone-mx-face-unavailable',()=>{mxDrillFailed=true;mxDrillReady=false;view.tab='trainer';paintFindrTrainer();});
    frame.addEventListener('zone-mx-drill-ack',()=>el('PracticePanelAck').click());
+   frame.addEventListener('zone-twinflex-drill-sound',e=>{
+    const r=fire.run;if(mxDrillModel!=='twinflex'||el('PracticePanelModel').value!=='twinflex'||frame.hidden||el('PanelFloat').hidden||!r||r.opening||r.alarm==null||fire.clock<r.alarm)return;
+    const state=practicePanelState(r);
+    state.twinflexSilenceAt=e.detail===false?fire.clock:null;
+    fireSirenSync();paintPracticePanel();
+   });
    el('FindrDrill').onclick=()=>{view.tab='drill';mxSettingsOpen=false;paintFindrTrainer();paintPracticePanel();fitFloatingPanel();};
    paintPanelType('all');
   }
@@ -11656,7 +11663,7 @@ function firePracticePanelFrame(){
   for(const event of r.practicePanelTrace.events)if(event.kind!=='practice-alarm'){
    const hit=inputs[i++],kind=event.kind==='practice-call-point'?'Call point':'Detector';
    const label=hit?.device?.name||hit?.name||kind,part=hit?.device&&model.parts?floorAt(hit.device):null;
-   labels.set(event.sequence,{kind,label,floor:part?.local.name||(!model.parts?model.name:null),assignment:hit?.device?.practiceAsFit||'',zone:hit?.device?.practiceZone??null,mxZone:hit?.device?.practiceMxZone??null,cfpSlot:slotCounts.get(hit?.device?.practiceCfpSlot)===1?hit.device.practiceCfpSlot:null});
+   labels.set(event.sequence,{kind,label,floor:part?.local.name||(!model.parts?model.name:null),assignment:hit?.device?.practiceAsFit||'',zone:hit?.device?.practiceZone??null,mxZone:hit?.device?.practiceMxZone??null,cfpSlot:slotCounts.get(hit?.device?.practiceCfpSlot)===1?hit.device.practiceCfpSlot:null,wiredZoneName:hit?.device?.practiceWiredZoneName||''});
   }
   state={labels,ackAt:null};practicePanelStates.set(r,state);return state;
  }
@@ -11695,6 +11702,11 @@ function firePracticePanelFrame(){
   }
   if(mxDrillModel==='c-tec-cfp-standard'&&el('PracticePanelModel').value===mxDrillModel){
    mxDrillSnapshot={...practiceCfpReplay(active,events,state?.labels||new Map()),ack};
+  }
+  if(mxDrillModel==='twinflex'&&el('PracticePanelModel').value===mxDrillModel){
+   mxDrillSnapshot={...practiceCfpReplay(active,events,state?.labels||new Map()),run:r?.key||'',
+    origin:first?.cfpSlot??null,zoneName:first?.cfpSlot?first.wiredZoneName:'',
+    source:first?.kind||'',silenced:active&&fireTwinflexIsSilenced(r)};
   }
   syncMxDrill();
   if(el('PracticePanelModel').value==='xfp'){
@@ -11877,8 +11889,13 @@ function firePracticePanelFrame(){
  return {trialSeed:fire.trialSeed,crowdStress:crowd?crowdStress:0,visualBeacons,ambientRows:ordinaryRows,impacts,alarm,speed,delay,walk,start,exit,stuck,stuckReason:signed?.stuck,points,signs:!!signed,actors,crowd,routeLength:route.length,duration:allEscapedAt??duration,allEscapedAt,playback,field,smoke,manual,assistPlan,running:true};
 }
 let fireSoundEnabled=true,fireAudio=null,fireSoundBus=null,fireSoundLoop=0;
+function fireTwinflexIsSilenced(r){
+ const state=r&&practicePanelStates.get(r);
+ if(state?.twinflexSilenceAt!=null&&fire.clock<state.twinflexSilenceAt)state.twinflexSilenceAt=null;
+ return state?.twinflexSilenceAt!=null;
+}
 function fireSirenSync(){
- const r=fire.run,active=fireSoundEnabled&&!document.hidden&&fireAudio?.state==='running'&&r?.running&&!r.opening&&!r.paused&&r.alarm!==null&&fire.clock>=r.alarm;
+ const r=fire.run,active=!fireTwinflexIsSilenced(r)&&fireSoundEnabled&&!document.hidden&&fireAudio?.state==='running'&&r?.running&&!r.opening&&!r.paused&&r.alarm!==null&&fire.clock>=r.alarm;
  const button=el('FireSound');button.textContent=fireSoundEnabled?'Sound on':'Sound off';button.setAttribute('aria-pressed',String(fireSoundEnabled));
  if(active&&fireSoundLoop)return;
  if(!active){

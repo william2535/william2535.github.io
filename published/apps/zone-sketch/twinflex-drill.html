@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fike TWINFLEXpro² fire drill panel</title>
+<link rel="stylesheet" href="/apps/findr/app/twinflex.css">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#0f2230}
+#face{height:100%;display:grid;place-items:center}
+.twinflex-face-workspace{width:min(calc(100dvh - 10px),calc(100vw - 10px),690px)}
+#face .twinflex-face-viewport{padding:0;overflow:hidden;border-radius:0;touch-action:manipulation}
+#face button[disabled]{cursor:default}
+#face button[disabled]:hover{filter:none;outline:none}
+#face .twinflex-lcd{font-size:2.35cqw}
+</style></head>
+<body><main id="face" aria-label="Fike TWINFLEXpro² · Zone Sketch practice"></main>
+<script type="module">
+const face=document.getElementById('face');
+const signal=(type,detail)=>window.frameElement?.dispatchEvent(new CustomEvent(type,{detail}));
+let snapshot={},enabled=false,makeFace;
+const wired=n=>Number.isInteger(n)&&n>=1&&n<=8;
+const tw=id=>face.querySelector('[data-twinflex-key="'+id+'"]');
+function paint(){
+ if(!makeFace)return;
+ const active=snapshot.active===true,muted=active&&snapshot.silenced===true;
+ const slots=(Array.isArray(snapshot.slots)?snapshot.slots:[]).filter(wired);
+ const origin=wired(snapshot.origin)?snapshot.origin:null;
+ const source=snapshot.source==='Call point'?'MANUAL CALL POINT':snapshot.source==='Detector'?'DETECTOR':'PRACTICE INPUT';
+ const short=String(snapshot.zoneName||'').replace(/\s+/g,' ').slice(0,20);
+ const lines=[enabled?'                USER':'                NORM'];
+ if(active)lines.push(origin?'FIRE    ZONE '+String(origin).padStart(2,'0'):'FIRE    ZONE NOT SET',origin&&short?short:source,
+   slots.length>1?'FIRE ZONES '+slots.join(','):origin&&short?source:snapshot.unmapped?'CHECK WIRED ZONE':'');
+ else lines.push('TWINFLEXpro2','ZONE SKETCH PRACTICE','SYSTEM NORMAL');
+ const focused=face.contains(document.activeElement)?document.activeElement.dataset.twinflexKey:null;
+ const holder=document.createElement('div');
+ holder.innerHTML=makeFace({},{
+  leds:{power:true,fire:active,access:enabled,alarms:active?(muted?'on':'flash'):'off'},
+  lcdLines:lines,keyEnabled:enabled,keypadOpen:true,zones:slots.map(id=>({id,fire:true}))
+ }).replaceAll('src="./','src="/apps/findr/app/');
+ holder.querySelector('.twinflex-face-viewport').removeAttribute('tabindex');
+ holder.querySelector('.twinflex-face-viewport').setAttribute('aria-label','TWINFLEXpro² eight-zone practice panel');
+ const next=holder.querySelector('.twinflex-face-workspace');next.querySelectorAll('.twinflex-face-note,.twinflex-source-reference').forEach(n=>n.remove());
+ face.replaceChildren(next);
+ for(const b of face.querySelectorAll('button')){
+  const id=b.dataset.twinflexKey;
+  b.disabled=id==='ENABLE_KEY'?false:id==='SILENCE_ALARMS'?(!enabled||!active||muted):id==='SOUND_ALARMS'?(!enabled||!active||!muted):true;
+  if(!['ENABLE_KEY','SILENCE_ALARMS','SOUND_ALARMS'].includes(id))b.title='Not simulated in this fire drill';
+ }
+ if(focused){const b=tw(focused);if(b&&!b.disabled)b.focus({preventScroll:true});else tw(muted?'SOUND_ALARMS':'SILENCE_ALARMS')?.focus({preventScroll:true});}
+}
+document.addEventListener('zone-mx-drill-status',e=>{if(!e.detail)return;snapshot=e.detail;paint();});
+face.addEventListener('click',e=>{
+ const key=e.target.closest('button');if(!key||key.disabled)return;
+ if(key.dataset.twinflexKey==='ENABLE_KEY'){enabled=!enabled;paint();}
+ else if(key.dataset.twinflexKey==='SILENCE_ALARMS')signal('zone-twinflex-drill-sound',false);
+ else if(key.dataset.twinflexKey==='SOUND_ALARMS')signal('zone-twinflex-drill-sound',true);
+});
+// Fike 26-1028 rev.5, pp.5–6 & 10–13. Drill sounders only; no live-system or fault-buzzer controls.
+try{({twinflexPanelFace:makeFace}=await import('/apps/findr/app/twinflex-face.mjs'));paint();signal('zone-mx-face-ready');}
+catch{signal('zone-mx-face-unavailable');}
+</script></body></html>
