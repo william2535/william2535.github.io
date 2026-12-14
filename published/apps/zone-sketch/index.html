@@ -2189,6 +2189,8 @@ body.cctvWorkspace .busy{z-index:120}
 @media(max-height:520px){#zs3dHordeMonitor canvas{top:27px;height:calc(100% - 78px)}}
 @media(max-width:420px){#zs3dDialog #zs3dHordePlayer button{font-size:12px;min-width:45px;padding:8px 7px}#zs3dHordePlayer:not([hidden]){gap:4px}}
 #zs3dHordeMoments>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:10px 0;border-bottom:1px solid #cbdbe4}
+#zs3dHordeMoments [data-vulnerability]{background:#fff4e4;border-left:4px solid #c14a10;border-radius:8px;padding:9px;margin:7px 0}
+#zs3dHordeMoments strong span{display:block;color:#993904;font-size:12px;padding-top:3px}
 #zs3dHordeMoments strong{grid-column:1/-1;font-size:14px}
 #zs3dDialog #zs3dHordeMoments button,#zs3dDialog #zs3dHighlights button{border-left:4px solid var(--tone,#007666);text-align:left;line-height:1.4;padding:7px 8px;font-size:13px;overflow-wrap:anywhere;color:var(--tone,#173b51)}
 #zs3dHordeMoments small,#zs3dHighlights small{display:block;color:#38556b;font-weight:500;font-size:12px}
@@ -2588,7 +2590,7 @@ body.cctvWorkspace .busy{z-index:120}
  <div id="zs3dViewCameraSlot"></div>
  <section id="zs3dCameraPovPanel" aria-label="Simulated camera view" hidden style="margin:.75rem 0">
   <div class="zs3dBar"><label>Camera <select id="zs3dCameraPovSelect"></select></label></div>
-  <canvas id="zs3dCameraPovCanvas" width="384" height="216" role="img" aria-label="Perspective preview of traced floor plan from the selected camera" style="display:block;width:100%;max-width:680px;height:auto;margin:.5rem 0;border-radius:.65rem;background:#253746"></canvas>
+  <canvas id="zs3dCameraPovCanvas" width="640" height="360" role="img" aria-label="Perspective preview of traced floor plan from the selected camera" style="display:block;width:100%;max-width:680px;height:auto;margin:.5rem 0;border-radius:.65rem;background:#253746"></canvas>
   <p class="zs3dMeta" id="zs3dCameraPovDetails"></p>
   <p class="zs3dMeta">Simulated view, not live footage. Based on traced geometry and assumed wall/opening heights. Not a guarantee of recorded image detail.</p>
  </section>
@@ -8656,7 +8658,9 @@ function projectCameraPov(cam,view,primitives,W,H,data,depth=null){
  }
  const screen=([x,y,z])=>[W/2+x*fx/z,H/2-y*fy/z,1/z];
  const cross=(a,b,x,y)=>(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);
- for(const [color,...corners] of primitives){
+ for(const part of primitives){
+  if(part.rounded){shadeInfected(part,transform,fx,fy,W,H,data,zbuffer);continue;}
+  const [color,...corners]=part;
   const polygon=clip(corners.map(transform)).map(screen),a=polygon[0];
   for(let i=1;i<polygon.length-1;i++){
    const b=polygon[i],c=polygon[i+1],area=cross(a,b,c[0],c[1]);
@@ -8710,8 +8714,9 @@ function refreshCameraPov(){
   const hfov=valid(cam.angle,1,170)?cam.angle:80, nativeVfov=verticalView(cam);
   const approxV=!valid(nativeVfov,1,170), vfov=approxV?2*Math.atan(Math.tan(hfov*rad/2)*9/16)/rad:nativeVfov;
   const heading=((cam.rotation%360)+360)%360,pitch=displayPitch(cam),height=heightOf(cam),head=person?faceHeight():null;
-  const actors=horde.review?.pose?[horde.review.pose]:(horde.actors||[]).filter(a=>a.at&&['walking','waiting','emerging'].includes(a.state)).slice(0,12);
-  const view={hfov,vfov,heading,pitch,height},key=JSON.stringify([canvas.id,!!horde.review,wall3dRevision,cam.id,cam.x,cam.y,view,person?.x,person?.y,head,actors.map(a=>[a.number,Math.round(a.at.x*16),Math.round(a.at.y*16),a.facing,a.distance,a.strength,a.rise,a.state])]);
+  const clouds=uiReducedMotion||fireFigureMotionQuery.matches?[]:captureClouds();
+  const actors=horde.review?(horde.review.pose?[horde.review.pose]:[]):(horde.actors||[]).filter(a=>!a.capture&&a.at&&['walking','waiting','emerging'].includes(a.state)).slice(0,12);
+  const view={hfov,vfov,heading,pitch,height},key=JSON.stringify([canvas.id,!!horde.review,clouds.map(o=>[o.m.number,o.t]),wall3dRevision,visualWallHeight,model.buildingHidden,cam.id,cam.x,cam.y,view,person?.x,person?.y,head,actors.map(a=>[a.number,Math.round(a.at.x*16),Math.round(a.at.y*16),a.facing,a.distance,a.strength,a.rise,a.state])]);
   if(key===cameraPovKey)return;
   cameraPovKey=key;
   const details=el('CameraPovDetails');
@@ -8751,21 +8756,15 @@ function refreshCameraPov(){
   }
   for(const a of actors){
    const {x,y}=a.at;
-   for(const [size,tint] of [[.38,[63,79,88]],[.265,[41,53,66]]]){
-    const disk=[tint];
-    for(let i=0;i<10;i++){
-     const theta=i*Math.PI/5;
-     disk.push([x+size*(Math.cos(theta)-.24),y+size*.63*Math.sin(theta),.014-size*.01]);
-    }
-    primitive.push(disk);
-   }
-   infectedMesh(primitive,a);
+   infectedMesh(primitive,{...a,detail:Math.hypot(x-cam.x,y-cam.y)<4});
   }
   canvas.dataset.simulatedActors=String(actors.length);
   canvas.dataset.camera=cam.id;
   const room=cameraRoom;
   room.frame.data.set(room.pixels.data);room.z.set(room.depth);
   projectCameraPov(cam,view,primitive,W,H,room.frame.data,room.z);
+  cameraClouds(clouds,cam,view,W,H,room.frame.data,room.z);
+  canvas.dataset.poofs=String(clouds.length);
   ctx.putImageData(room.frame,0,0);
   ctx.save();ctx.scale(W/384,H/216);
   const light=ctx.createLinearGradient(0,0,0,216);
@@ -15162,6 +15161,9 @@ function observeHordeFaces(a,from,to,start,step,getWalls){
   let candidates=test.cells.get(key);
   if(!candidates){candidates=test.cameras.filter(({device:o})=>Math.hypot(o.x-restrict(o.x,gx*5,(gx+1)*5),o.y-restrict(o.y,gy*5,(gy+1)*5))<=o.reach);test.cells.set(key,candidates);}
   for(const row of candidates){
+   // Complete the existing 12 cm continuity check for cameras already
+   // clear on that sample. A vanished figure cannot produce new camera results.
+   if(a.capture&&sample>a.captureDistance+1e-6&&!row.clear.has(n))continue;
    if(row.held.has(n)||(!row.width&&row.passing.has(n)))continue;
    const hit=cctvHordeFace(row.device,row.width,test.goal,at,a.heading/rad,test.z,getWalls());
    if(!hit)continue;
@@ -15169,7 +15171,7 @@ function observeHordeFaces(a,from,to,start,step,getWalls){
    if(a.moments&&!a.seenMoment){hordeMoment(a,'seen',row.device,at);a.seenMoment=true;}
    if(hit.clear){
     row.clear.add(n);row.reasons.delete(n);
-    if(a.moments&&!a.clearMoment){hordeMoment(a,'clear',row.device,at);a.clearMoment=true;}
+    if(a.moments&&!a.clearMoment){hordeMoment(a,'clear',row.device,at);a.captureDistance=sample;a.clearMoment=true;}
     const prev=row.streak.get(n),first=prev&&sample-prev.last<=hordeFaceSpacing+.001?prev.first:sample;
     if(sample-first>=hordeFaceHeldDistance-.001){row.held.add(n);row.streak.delete(n);}
     else row.streak.set(n,{first,last:sample});
@@ -15380,31 +15382,129 @@ function sceneCaption(title='',detail='',accent='#78e4cf'){
  }
  if(box.lastElementChild.textContent!==detail)box.lastElementChild.textContent=detail;
 }
+// A captured actor has one clock shared by the map and the camera. The
+// exact result frame remains inspectable when paused on a replay button.
+const catchDuration=900;
+function captureClouds(){
+ const v=horde.review,clock=v?v.t:horde.last-horde.start;
+ const clouds=[];
+ if(!v&&horde.mode!=='running')return clouds;
+ for(const a of v?[v.a]:horde.actors){
+  const m=a.capture;if(!m)continue;
+  const age=clock-m.t;
+  if(age<0||age>=catchDuration||v&&age===0)continue;
+  const t=age/catchDuration;
+  clouds.push({m,t});
+ }
+ return clouds;
+}
+function cloudPuffs({m,t},emit){
+ const spread=1-Math.pow(1-t,4),fade=1-t*t*(3-2*t);
+ for(let j=0;j<10;j++){
+  const angle=j*2.4+m.number*1.37+.25*t;
+  const radius=(.15+.055*(j%3))*(1+spread*.84);
+  const reach=(.08+.07*(j%5))*spread;
+  const z=.37+j*.124+t*(.45+.19*Math.cos(angle));
+  emit(m.at.x+Math.cos(angle)*reach+.105*t,m.at.y+Math.sin(angle)*reach,z,radius,fade,j);
+ }
+}
+function drawCatchClouds(project,layer,reduced){
+ const clouds=captureClouds();if(!clouds.length||reduced)return;
+ const gradient=svg('radialGradient',{id:'zsCatchMist',cx:'.46',cy:'.42',r:'.59'},null,layer);
+ for(const [offset,color,opacity] of [[0,'#f6fffd',.96],[.55,'#b7c9d3',.83],[1,'#627684',0]])
+  svg('stop',{offset,'stop-color':color,'stop-opacity':opacity},null,gradient);
+ for(const cloud of clouds){
+  const g=svg('g',{'data-poof':cloud.m.number,'pointer-events':'none'},null,layer);
+  cloudPuffs(cloud,(x,y,z,r,fade)=>{
+   const [cx,cy]=project(point(x,y,z)),u=project(point(x+r,y,z)),v=project(point(x,y+r,z));
+   svg('circle',{cx,cy,r:Math.max(3/view.zoom,Math.hypot(u[0]-cx,v[0]-cx)*1.24),fill:'url(#zsCatchMist)',opacity:fade},null,g);
+  });
+ }
+}
+function cameraClouds(clouds,cam,view,W,H,pixels,depth){
+ const c=Math.cos(view.heading*rad),s=Math.sin(view.heading*rad),ct=Math.cos(view.pitch*rad),st=Math.sin(view.pitch*rad);
+ const fx=W/2/Math.tan(view.hfov*rad/2),fy=H/2/Math.tan(view.vfov*rad/2);
+ for(const cloud of clouds)cloudPuffs(cloud,(x,y,z,r,fade,j)=>{
+  const dx=x-cam.x,dy=y-cam.y,dz=z-view.height,f=dx*c+dy*s,d=f*ct-dz*st;
+  if(d<.08)return;
+  const cx=W/2+(-dx*s+dy*c)*fx/d,cy=H/2-(f*st+dz*ct)*fy/d,rx=fx*r/d,ry=fy*r/d;
+  const left=Math.max(0,Math.floor(cx-rx)),right=Math.min(W-1,Math.ceil(cx+rx));
+  const top=Math.max(0,Math.floor(cy-ry)),bottom=Math.min(H-1,Math.ceil(cy+ry));
+  for(let py=top;py<=bottom;py++)for(let px=left;px<=right;px++){
+   const i=py*W+px;if(depth[i]*d>1)continue;
+   const u=(px-cx)/rx,v=(py-cy)/ry,inside=1-u*u-v*v;
+   if(inside<=0)continue;
+   const noise=smokeEddy(28*u+43*j,28*v+13*cloud.t);
+   const light=169+39*inside-38*v+66*noise;
+   const density=restrict(inside*(1.6+noise)+noise*.37,0,1);
+   const a=fade*density*(.84+.15*noise);
+   for(let q=0;q<3;q++)pixels[4*i+q]+=(light+q*7-pixels[4*i+q])*a;
+  }
+ });
+}
+function flagUncaught(actors,project,layer){
+ const groups=[];
+ for(const a of actors){
+  if(a.capture||!terminalHordeActor(a))continue;
+  const [x,y]=project(point(a.at.x,a.at.y,.12));
+  const group=groups.find(g=>Math.hypot(x-g.x,y-g.y)*view.zoom<27);
+  if(group)group.ids.push(a.number);
+  else groups.push({x,y,ids:[a.number]});
+ }
+ for(const {x,y,ids} of groups){
+  const g=svg('g',{transform:'translate('+x+' '+y+') scale('+1/view.zoom+')','data-uncaught':ids.join(','),'pointer-events':'none'},null,layer);
+  svg('ellipse',{cy:1,rx:12,ry:5,fill:'#ffaf4059',stroke:'#b3400d','stroke-width':1.8},null,g);
+  svg('path',{d:'M0 0L-10 -12A12 12 0 1 1 10 -12Z',stroke:'#fff','stroke-width':1.6,fill:'#ab3709'},null,g);
+  svg('text',{y:-14,'text-anchor':'middle','font-size':12,'font-weight':850,fill:'white'},ids.length===1?'!':ids.length,g);
+  svg('title',{},'Uncaught · '+ids.map(n=>'Z'+n).join(', '),g);
+ }
+}
 function hordeMoment(a,kind,device,at=a.at){
  if(!a.moments||a.moments.some(m=>m.kind===kind))return;
  const m={kind,at,t:horde.last-horde.start,heading:a.heading,number:a.number,id:device?.id,name:device?.name||''};
  a.moments.push(m);
+ if(kind===(horde.cameraSurvey?'clear':'confirmed'))a.capture=m;
  if(device)horde.latest=m;
 }
 function recordHordeMotion(a,t){
  const track=a.track,prev=track.at(-1);
  if(!prev)track.push({t:a.delay,at:a.points[0],heading:a.heading,state:a.state,rise:0,strength:0,distance:0});
+ if(a.capture&&t===a.capture.t){
+  track.push({t,at:a.capture.at,heading:a.facing,state:a.state==='finished'?'walking':a.state,rise:a.rise,strength:a.strength,distance:a.captureDistance??a.distance});
+  return;
+ }
+ if(a.capture)return;
  if(!prev||prev.state!==a.state||Math.abs(prev.heading-a.facing)>.02||t-prev.t>=100){
   track.push({t,at:a.at,heading:a.facing,state:a.state,rise:a.rise,strength:a.strength,distance:a.distance});
   if(track.length>1200) a.track=track.filter((f,i)=>i%2||track[i+1]?.state!==f.state);
  }
- if(terminalHordeActor(a)&&a.state!=='confirmed')hordeMoment(a,a.state);
+ if(terminalHordeActor(a)&&!a.capture)hordeMoment(a,a.state);
 }
+el('ZombieReview').addEventListener('toggle',()=>{
+ if(el('ZombieReview').open&&!horde.review&&!el('DrillDrawer').hidden){
+  const drawer=el('DrillDrawer');
+  drawer.scrollTop+=el('ZombieReview').getBoundingClientRect().top-drawer.getBoundingClientRect().top-8;
+ }
+});
 function hordeResults(){
  const list=el('HordeMoments');
  if(list.dataset.run===String(horde.seq))return;
  list.dataset.run=String(horde.seq);
  const camera=!!horde.cameraSurvey;
- list.replaceChildren(...horde.actors.map(a=>{
+ const count=horde.actors.filter(a=>!a.capture).length;
+ const label=count===1?'1 possible vulnerability':count+' possible vulnerabilities';
+ el('ZombieReview').querySelector('summary').textContent='Replay by zombie'+(count?' · '+label:'');
+ list.replaceChildren(...[...horde.actors].sort((a,b)=>!!a.capture-!!b.capture).map(a=>{
   const row=document.createElement('div'),title=document.createElement('strong');
-  const result=a.moments.find(m=>m.kind===(camera?'clear':'confirmed'));
+  const result=a.capture;
   const outcome=result?momentKinds[result.kind][0]:camera?(a.moments.some(m=>m.kind==='seen')?'Seen only':'Not seen'):(a.hits.size?'First only':'No detection');
   title.textContent='Zombie '+a.number+' · '+outcome;
+  if(!result){
+   row.dataset.vulnerability='true';
+   const tag=document.createElement('span');
+   tag.textContent=a.state==='wall'?'Uncaught · wall stopped route':'Possible vulnerability';
+   title.append(tag);
+  }
   row.append(title);row.dataset.zombieResult=a.number;
   for(const m of a.moments){
    const b=document.createElement('button'),meta=document.createElement('small');
@@ -15443,7 +15543,7 @@ function stopHordeReview(){
 }
 function reviewHorde(a,m,button){
  stopHordeReview();
- const end=a.track.at(-1).t;
+ const end=a.capture?a.capture.t+catchDuration:a.track.at(-1).t;
  const sourceCamera=horde.cameraSurvey?m.id:null;
  horde.review={a,t:m.t,selected:m,end,button,camera:sourceCamera,sourceCamera};
  el('HordeCamera').hidden=!sourceCamera;
@@ -15511,17 +15611,21 @@ function drawHordeReview(project,layer,reduced){
  const {a,t,selected}=horde.review;
  const track=a.track,j=track.findLastIndex(f=>f.t<=t),f=track[Math.max(0,j)],next=track[j+1];
  const k=next?restrict((t-f.t)/Math.max(1,next.t-f.t),0,1):0;
- const at=selected?.at||(next?point(f.at.x+(next.at.x-f.at.x)*k,f.at.y+(next.at.y-f.at.y)*k):f.at);
+ const at=selected?.at||(a.capture&&t>=a.capture.t?a.capture.at:null)||(next?point(f.at.x+(next.at.x-f.at.x)*k,f.at.y+(next.at.y-f.at.y)*k):f.at);
  const m=selected||a.moments.findLast(e=>e.t<=t);
- const recent=m&&(selected||t-m.t<800||terminalHordeActor(f));
- const pts=track.slice(0,j+1).map(b=>project(point(b.at.x,b.at.y,.045)).join(','));
+ const vanished=a.capture&&t>a.capture.t;
+ const recent=m&&(selected||vanished||t-m.t<800||terminalHordeActor(f));
+ const pts=track.slice(0,j+1).filter(f=>!a.capture||f.t<a.capture.t).map(b=>project(point(b.at.x,b.at.y,.045)).join(','));
+ pts.push(project(point(at.x,at.y,.045)).join(','));
  if(pts.length>1)svg('polyline',{points:pts.join(' '),stroke:'#30516a','stroke-width':2.5/view.zoom,fill:'none',opacity:.68},null,layer);
  const blend=key=>(f[key]||0)+((next?.[key]??f[key]??0)-(f[key]||0))*k;
  const facing=f.heading+(next?turnDelta(f.heading,next.heading)*k:0);
- horde.review.pose={number:a.number,at,facing,distance:blend('distance'),rise:blend('rise'),strength:blend('strength'),state:f.state};
+ horde.review.pose=vanished?null:{number:a.number,at,facing,distance:blend('distance'),rise:blend('rise'),strength:blend('strength'),state:f.state};
  refreshCameraPov();
- drawZombie(at,facing,project,{'data-horde-zombie':a.number},f.state==='walking',layer,f.state==='emerging'&&!reduced?-.64*(1-blend('rise')):0,blend('distance'),blend('strength'));
+ if(vanished)drawCatchClouds(project,layer,reduced);
+ else drawZombie(at,facing,project,{'data-horde-zombie':a.number},f.state==='walking',layer,f.state==='emerging'&&!reduced?-.64*(1-blend('rise')):0,blend('distance'),blend('strength'));
  if(recent)drawMomentCue(m,project,layer,t,reduced,true);
+ if(!a.capture&&t>=track.at(-1).t)flagUncaught([a],project,layer);
  sceneCaption('Z'+a.number+'  ·  '+(recent?momentKinds[m.kind][0]:f.state==='waiting'?'Waiting':'Moving')+'  ·  '+stampMs(t),horde.review.feed?'Camera replay · '+(model.devices.find(o=>o.id===horde.review.camera)?.name||'Example'):(recent&&m.name||'Route '+(a.route+1)+' · Individual replay'));
 }
 function hordeCaption(){
@@ -15530,13 +15634,15 @@ function hordeCaption(){
   sceneCaption('Z'+v.number+'  ·  '+momentKinds[v.kind][0]+'  ·  '+stampMs(v.t),v.name);
  }else if(horde.mode==='ended'||horde.mode==='running'){
   const n=k=>horde.actors.filter(a=>a.moments.some(m=>m.kind===k)).length;
+  const missed=horde.mode==='ended'?horde.actors.filter(a=>!a.capture).length:0;
   sceneCaption(horde.cameraSurvey?n('seen')+' seen  ·  '+n('clear')+' clear faces':n('first')+' first detections  ·  '+n('confirmed')+' confirmed',
-    horde.mode==='ended'?'Run complete · Tap a zombie result to replay':'Live · '+horde.actors.length+' zombies');
+    missed?missed+' uncaught · Review possible vulnerabilities':horde.mode==='ended'?'Run complete · Tap a zombie result to replay':'Live · '+horde.actors.length+' zombies',missed?'#ffb55e':'#78e4cf');
  }else sceneCaption();
 }
 function resetHorde(clear=false,keepOrisec=false){
  stopHordeReview();horde.latest=null;
  el('ZombieReview').hidden=true;el('HordeMoments').replaceChildren();
+ el('ZombieReview').querySelector('summary').textContent='Replay by zombie';
  if(orisecArmSession&&!keepOrisec)closeFloatingPanel();
  hordeArmStage='';paintApocalypseArm();
  cancelAnimationFrame(horde.frame);horde.frame=0;horde.actors=[];horde.hits.clear();
@@ -16079,7 +16185,7 @@ function hordeTick(now){
   const prior=a.distance,dt=ms*.001;
   let advance=hordePace(a,dt,elapsed,earlier);
   if(advance===false)continue;
-  earlier.push(a);
+  if(!a.capture)earlier.push(a);
   if(horde.stair&&elapsed<a.delay+420){
    a.state='emerging';a.rise=(elapsed-a.delay)/420;continue;
   }
@@ -16100,6 +16206,7 @@ function hordeTick(now){
    recordHordeOpening(a,from,p,step);
    const priorDistance=a.distance;a.distance+=step;a.at=p;advance-=step;
    observeHordeFaces(a,from,p,priorDistance,step,blockers);
+   if(a.capture&&a.distance>=a.captureDistance+hordeFaceHeldDistance-1e-6){a.state='finished';break;}
    if(step>=dst-1e-6)a.index++;
    if(model.entryDemo&&(p.x>=9||p.y>=6))continue;
    for(const o of devices){
@@ -16110,12 +16217,12 @@ function hordeTick(now){
   }
   hordePose(a,dt,prior);
  }
- for(const a of horde.actors)if(a.state!=='queued'&&(!a.track.length||!terminalHordeActor(a.track.at(-1))))recordHordeMotion(a,elapsed);
+ for(const a of horde.actors)if(a.state!=='queued'&&(!a.capture||a.capture.t===elapsed)&&(!a.track.length||!terminalHordeActor(a.track.at(-1))))recordHordeMotion(a,elapsed);
  if(horde.soundHit)walkTone();
  stepZombieAudio(now,horde.soundHit);
- if(horde.actors.every(terminalHordeActor)){horde.mode='ended';stopZombieSounds();horde.report=hordeOutcome(horde.actors);}
+ if(horde.actors.every(a=>terminalHordeActor(a)&&(!a.capture||elapsed-a.capture.t>=catchDuration))){horde.mode='ended';stopZombieSounds();horde.report=hordeOutcome(horde.actors);}
  paintHorde();if(renderHordeFrame)renderHordeFrame();else draw();
- if(model.discipline==='cctv'&&now-cameraPovLastActors>=125&&!el('CameraPovPanel').hidden){cameraPovLastActors=now;refreshCameraPov();}
+ if(model.discipline==='cctv'&&now-cameraPovLastActors>=65&&!el('CameraPovPanel').hidden){cameraPovLastActors=now;refreshCameraPov();}
  if(horde.mode==='running')horde.frame=requestAnimationFrame(hordeTick);
  else refresh();
 }
@@ -16276,71 +16383,166 @@ const infectedLooks=[
  ['#345960','#1b3540','#9eb791','#354334'],['#825045','#4b3030','#c6ba8d','#443232'],
  ['#54596d','#252f45','#97b39f','#202a32'],['#59673f','#303f30','#a6b282','#333526']
 ];
+// Keep each planted foot stationary along a straight run. Recover the leg
+// with a bent knee and a toe lift during the shorter swing portion.
 function infectedPose(number,distance,moving,strength){
  const style=(number-1)%4,[coat,shade,skin,hair]=infectedLooks[style];
- const phase=distance*(4.9+style*.18)+number*1.7;
  const weight=moving&&!uiReducedMotion&&!fireFigureMotionQuery.matches?Math.sqrt(strength??1):0;
- const step=Math.sin(phase)*weight,rock=Math.cos(phase)*weight;
- const sag=.042*Math.abs(step),sway=.048*rock;
- const lean=.12+.026*style+.03*step,tilt=(style%2?1:-1)*.038;
- const hip=[0,0,.776-sag],chest=[sway,lean,1.247-sag],head=[sway+tilt,lean+.118,1.495-sag];
+ const length=1.34+.143*style,run=restrict((style*.235-.08)/.56,0,1)*weight;
+ const cycle=distance/length+number*.317,phase=cycle*2*Math.PI;
+ const plant=.55-.17*run,sway=.039*Math.sin(phase)*weight;
+ const bob=-Math.cos(2*phase-1.1)*(.022+.022*run)*weight;
+ const lean=.095+.039*(style%2)+.105*run+.022*weight*Math.cos(phase);
+ const twist=.066*Math.cos(phase)*weight;
+ const hip=[sway,0,.804+bob],chest=[sway*.44,lean,1.282+bob*.85-.049*run];
+ const head=[sway*.31+(style%2?-.026:.028),lean+.131+.018*run,chest[2]+.229+.011*weight*Math.sin(2*phase-.45)];
  const arms=[],legs=[];
  for(const side of [-1,1]){
-  const stride=step*side*(side===1?.27:.225),lift=.125*Math.max(0,rock*side);
-  const knee=[side*.113,.105+stride*.53,.413+lift*.55-sag],ankle=[side*.135,stride,.077+lift];
-  legs.push([[side*.086,0,hip[2]],knee,ankle,[side*.135,stride+.119,.054+lift]]);
-  const reach=side===(style%2?1:-1),arm=reach?.26:.075;
-  arms.push([[sway+side*.18,lean,1.25-sag],[side*.244,lean+arm-stride*.24,1.03+arm*.4-sag],
-   [side*.205+sway,lean+arm+.217-stride*.42,(reach?1.18:.88)-stride*.25-sag]]);
+  const t=(cycle+(side===1?.5:0))%1,k=Math.max(0,(t-plant)/(1-plant));
+  const travel=t<=plant?plant/2-t:-plant/2-(1-plant)*k+k*k*(3-2*k);
+  const stride=length*travel*weight,lift=(.14+.17*run)*Math.sin(Math.PI*k)*(1.4-.8*k)*weight;
+  const heel=[side*.115,stride,.084+lift],upper=[hip[0]+side*.09,side*twist*.36,hip[2]];
+  const dy=heel[1]-upper[1],dz=heel[2]-upper[2],d=Math.hypot(dy,dz);
+  const bend=Math.sqrt(Math.max(.002,.407**2-.25*d*d))/d;
+  const knee=[side*.12+sway*.5,upper[1]+dy*.5-dz*bend,upper[2]+dz*.5+dy*bend];
+  legs.push([upper,knee,heel,[side*.117,stride+.134,Math.max(.044,.052+lift*.57)]]);
+  const reach=side===(style%2?1:-1),arm=reach?.165:.01;
+  const shoulder=[chest[0]+side*.173,lean-side*twist,chest[2]+side*sway*.56];
+  const swing=-stride*(.53+.31*run)+arm*(1-run*.52);
+  const elbow=[shoulder[0]+side*.07,shoulder[1]+swing,shoulder[2]-Math.sqrt(Math.max(.017,.105-swing*swing))];
+  arms.push([shoulder,elbow,[elbow[0]-side*.048,elbow[1]+.163+.092*run+.07*(reach?1:0),elbow[2]+(reach?.055:-.19)+.38*swing+.077*run]]);
  }
  return {hip,chest,head,legs,arms,coat,shade,skin,hair,style};
 }
+// Round skin and clothing in the existing camera depth buffer. A ray in
+// each part's local frame intersects a unit sphere, even for tilted limbs.
+function shadeInfected(part,transform,fx,fy,W,H,data,zbuffer){
+ const [color,centre,X,Y,Z]=part;
+ const [cx,cy,cz]=transform(centre);
+ const axes=[X,Y,Z].map(v=>{
+  const [x,y,z]=transform(v),i=x-cx,j=y-cy,k=z-cz,r=1/(i*i+j*j+k*k);
+  return [i*r,j*r,k*r,(cx*i+cy*j+cz*k)*r];
+ });
+ const [[a,b,c,p],[d,e,f,q],[g,h,i,r]]=axes;
+ const bound=axis=>Math.sqrt(axes.reduce((s,v)=>s+(v[axis]/(v[0]**2+v[1]**2+v[2]**2))**2,0));
+ const bz=bound(2);if(cz+bz<=.08)return;
+ const closest=Math.max(.08,cz-bz),far=cz+bz;
+ const span=(x,r)=>[(x-r)/(x<r?closest:far),(x+r)/(x>-r?closest:far)];
+ const [l,u]=span(cx,bound(0)),[t,v]=span(-cy,bound(1));
+ const left=Math.max(0,Math.floor(W/2+l*fx)),right=Math.min(W-1,Math.ceil(W/2+u*fx));
+ const top=Math.max(0,Math.floor(H/2+t*fy)),bottom=Math.min(H-1,Math.ceil(H/2+v*fy));
+ const C=p*p+q*q+r*r-1;
+ for(let y=top;y<=bottom;y++){
+  const sy=(H/2-y-.5)/fy;
+  for(let x=left;x<=right;x++){
+   const j=y*W+x;
+   if(zbuffer[j]*closest>=1)continue;
+   const sx=(x+.5-W/2)/fx,dx=a*sx+b*sy+c,dy=d*sx+e*sy+f,dz=g*sx+h*sy+i;
+   const A=dx*dx+dy*dy+dz*dz,B=dx*p+dy*q+dz*r,D=B*B-A*C;
+   if(D<0)continue;
+   const z=(B-Math.sqrt(D))/A;
+   if(z<.08||z*zbuffer[j]>=1)continue;
+   const m=dx*z-p,n=dy*z-q,o=dz*z-r;
+   if(part.shadow){
+    const opacity=1-part.shadow*Math.max(0,1-m*m-n*n)**2;
+    data[4*j]*=opacity;data[4*j+1]*=opacity;data[4*j+2]*=opacity;continue;
+   }
+   const nx=a*m+d*n+g*o,ny=b*m+e*n+h*o,nz=c*m+f*n+i*o;
+   const norm=1/Math.sqrt(nx*nx+ny*ny+nz*nz);
+   const light=(-.48*nx+.68*ny-.55*nz)*norm;
+   const rim=restrict(1+norm*nz,0,1);
+   const worn=.066*Math.sin(22*m+7*n+13*o)*Math.sin(29*o-12*n);
+   const lum=.53+.63*Math.max(0,light)+.19*rim*rim+worn,fog=Math.min(.32,.014*z);
+   zbuffer[j]=1/z;
+   const k=j*4;
+   data[k]=color[0]*lum*(1-fog)+105*fog;
+   data[k+1]=color[1]*lum*(1-fog)+125*fog;
+   data[k+2]=(color[2]*lum+11*rim)*(1-fog)+137*fog;
+  }
+ }
+}
 function infectedMesh(tris,a){
- const pose=infectedPose(a.number,a.distance,a.state==='walking',a.strength);
- const {hip,chest,head,legs,arms,coat,shade,skin,hair,style}=pose;
+ const {hip,chest,head,legs,arms,coat,shade,skin,hair,style}=infectedPose(a.number,a.distance,a.state==='walking',a.strength);
  const cs=Math.cos(a.facing),sn=Math.sin(a.facing),base=a.state==='emerging'&&!uiReducedMotion&&!fireFigureMotionQuery.matches?-.64*(1-a.rise):0;
- const world=([l,f,z])=>[a.at.x+cs*f-sn*l,a.at.y+sn*f+cs*l,z+base];
- const rgb=(hex,t=1)=>{const n=parseInt(hex.slice(1),16);return [(n>>16)*t,((n>>8)&255)*t,(n&255)*t]};
- const offset=([x,y,z],dx,dy,dz)=>[x+dx,y+dy,z+dz];
- // Join two cross sections normal to the limb. Shading is fixed per facet.
- const tube=(a,b,w,v,color,depth=1)=>{
-  const dy=b[1]-a[1],dz=b[2]-a[2],len=Math.hypot(dy,dz)||1;
-  const round=color===skin||color===hair||color===coat;
-  const section=round?[[-.57,-1],[.57,-1],[1,-.6],[1,.6],[.57,1],[-.57,1],[-1,.6],[-1,-.6]]:[[-1,-1],[1,-1],[1,1],[-1,1]];
-  const lighting=round?[.63,.69,.78,.91,1.08,1,.91,.76]:[.69,.84,1.04,.92];
-  const ring=(o,r)=>section.map(([x,y])=>world(offset(o,x*r,y*r*depth*dz/len,-y*r*depth*dy/len)));
-  const lo=ring(a,w),hi=ring(b,v);
-  for(let i=0;i<lo.length;i++){const j=(i+1)%lo.length;tris.push([rgb(color,lighting[i]),lo[i],lo[j],hi[j],hi[i]])}
-  tris.push([rgb(color,1.13),...hi],[rgb(color,.62),...lo]);
+ const scale=1+.038*Math.cos(a.number*2.3);
+ const world=([l,f,z])=>[a.at.x+(cs*f-sn*l)*scale,a.at.y+(sn*f+cs*l)*scale,z*scale+base];
+ const shift=([x,y,z],i,j,k)=>[x+i,y+j,z+k];
+ const mid=(p,q,k=.5)=>p.map((v,i)=>v+(q[i]-v)*k);
+ const axis=(p,u,r)=>world(p.map((v,i)=>v+u[i]*r));
+ const part=(p,w,d,h,color,z=[0,0,1])=>{
+  const den=Math.hypot(z[1],z[2])||1;
+  const y=[0,z[2]/den,-z[1]/den],x=[den,z[0]*y[2],-z[0]*y[1]];
+  const n=parseInt(color.slice(1),16);
+  const surface=[[n>>16,(n>>8)&255,n&255],world(p),axis(p,x,w),axis(p,y,d),axis(p,z,h)];
+  surface.rounded=true;tris.push(surface);
  };
- const band=(o,w,l,h,y,z,color)=>{
-  tris.push([rgb(color),...[[l-w,z-h],[l+w,z-h],[l+w,z+h],[l-w,z+h]].map(([x,k])=>world(offset(o,x,y,k)))]);
+ const limb=(p,q,w,d,color,extra=.036)=>{
+  const v=q.map((v,i)=>v-p[i]),len=Math.hypot(...v);
+  part(mid(p,q),w,d,len*.5+extra,color,v.map(k=>k/len));
  };
- for(const [h,k,b,t] of legs){tube(k,h,.068,.084,'#313f50');tube(b,k,.048,.067,'#273342');tube(b,t,.06,.061,'#161f2b')}
- tube(hip,chest,.151,.206,coat,.68);
- // Shoulder yoke, collar and belt follow the same body lean as the coat.
- const waist=hip.map((v,i)=>v+(chest[i]-v)*.15);
- tube(hip,waist,.153,.163,shade,.71);
- tube(offset(chest,0,0,-.032),offset(chest,0,0,.024),.185,.145,shade,.75);
- tube(chest,head,.085,.076,skin);
- tube(chest,offset(chest,0,.025,.066),.122,.096,coat,.9);
- if(style===1||style===3){
-  const seam=hip.map((v,i)=>v+(chest[i]-v)*.64);
-  tube(seam,offset(seam,0,.009,.032),.193,.197,style===3?'#baa663':'#b68969',.71);
+ const cloth=['#394858','#433e42','#283343','#383f41'][style];
+ const shadow=(o,w,d,opacity)=>{
+  const surface=[[0,0,0],world(o),world(shift(o,w,0,0)),world(shift(o,0,d,0)),world(shift(o,0,0,.004))];
+  surface.rounded=true;surface.shadow=opacity;tris.push(surface);
+ };
+ shadow([-.07,-.055,.008],.36,.43,.34);
+ for(const [top,knee,heel,toe] of legs){
+  if(heel[2]<.175)shadow([heel[0],heel[1]+.055,.009],.144,.207,.7*(1-(heel[2]-.084)/.091));
+  limb(knee,top,.087,.096,cloth,.076);
+  limb(heel,knee,.059,.071,cloth,.065);
+  part(knee,.07,.074,.087,cloth);
+  limb(heel,toe,.063,.058,'#171c23',.059);
  }
+ part(hip,.174,.124,.124,cloth);
+ limb(hip,chest,.177,.131,coat,.056);
+ const waist=mid(hip,chest,.21);
+ part(waist,.173,.126,.078,shade);
+ const ribs=mid(hip,chest,.78);
+ part(ribs,.214,.149,.196,coat);
+ part(shift(chest,0,-.018,-.013),.218,.127,.116,shade);
+ limb(chest,head,.078,.076,skin);
  for(const [s,e,w] of arms){
-  tube(e,s,.062,.081,shade);tube(e,w,.054,.037,skin);tube(w,offset(w,0,.086,-.062),.04,.044,skin);
+  limb(e,s,.073,.083,shade,.069);
+  limb(mid(s,e,.73),s,.087,.087,coat,.069);
+  limb(e,w,.052,.056,skin,.036);
+  const hand=shift(w,0,.05,-.084);
+  limb(w,hand,.047,.035,skin,.026);
+  if(a.detail)for(let j=-1;j<=1;j++)limb(shift(hand,.028*j,0,.01),shift(hand,.033*j,.026,-.051+.014*Math.abs(j)),.011,.012,skin,.008);
  }
- tube(offset(head,0,0,-.135),offset(head,0,0,.104),.084,.123,skin);
- tube(offset(head,0,-.014,.06),offset(head,0,-.028,.137),.123,.10,hair,.95);
+ for(const sign of [-1,1]){
+  limb(shift(chest,sign*.084,.03,.043),shift(ribs,sign*.028,.137,-.018),.041,.018,shade,.019);
+  if(style%2)limb(shift(ribs,sign*.01,.145,-.046),shift(ribs,sign*.169,.087,-.033),.016,.019,style===3?'#cbb575':'#ca9472',.014);
+ }
+ if(a.detail){
+  // Stained fabric, breast pocket and worn seams.
+  const side=style%2?1:-1;
+  part(shift(ribs,side*.086,.129,.002),.051,.009,.05,shade);
+  for(let j=0;j<5;j++)part(shift(ribs,-side*(.044+.009*Math.sin(j*3)),.134-.003*j,.02-.026*j),.019-.002*j,.011,.028,'#563335');
+ }
+ const tilt=[-.14,.09,.18,-.105][style],roll=Math.cos(tilt),slant=Math.sin(tilt);
+ const face=(x,y,z,w,d,h,color)=>part(shift(head,roll*x+slant*z,y,roll*z-slant*x),w,d,h,color,[slant,0,roll]);
+ face(0,-.015,.012,.108,.126,.143,skin);
+ face(0,.042,-.067,.081,.082,.084,skin);
+ face(0,-.049,.066,.114,.115,.102,hair);
+ if(style===3)face(0,-.01,.095,.096,.106,.058,skin);
+ if(style===1)face(-.025,-.115,.036,.098,.077,.121,hair);
+ if(style!==3)face(-.027,-.004,.111,.087,.099,.061,hair);
  for(const m of [-1,1]){
-  tube(offset(head,m*.102,0,-.037),offset(head,m*.114,0,.029),.024,.027,skin);
-  band(head,.041,m*.055,.03,.12,.005,'#30403a');
-  band(head,.019,m*.05,.011,.124,.002,'#f4ed9e');
+  face(m*.102,-.008,-.018,.021,.022,.039,skin);
+  face(m*.09,-.029,.055,.021,.072,.061,hair);
+  if(a.detail){
+   face(m*.054,.094,-.022,.03,.013,.012,'#655952');
+   face(m*.045,.107,.024,.031,.013,.008,hair);
+   if(m===1)face(.065,.092,-.05,.011,.009,.024,'#774e43');
+  }
+  face(m*.045,.095,.004,.04,.018,.027,'#37423b');
+  face(m*.044,.111,.003,.016,.009,.009,'#eee6b5');
+  face(m*.043,.097,.032,.046,.018,.013,skin);
+  face(m*.059,.084,-.031,.032,.019,.017,skin);
  }
- tube(offset(head,0,.135,-.034),offset(head,0,.105,.018),.023,.012,skin);
- band(head,.054,0,.019,.114,-.069,'#3e302a');
- band(head,.04,0,.005,.116,-.06,'#d8cfad');
+ face(0,.112,-.021,.017,.026,.034,skin);
+ face(0,.119,-.081,.042,.009,.019,'#342527');
+ face(0,.127,-.073,.029,.005,.005,'#c6b99a');
 }
 function drawZombie(at,heading,project,group,active,layer=scene,baseZ=0,distance=0,strength=1,rig=null){
  const number=group['data-horde-zombie']||1;
@@ -16364,12 +16566,13 @@ function drawZombie(at,heading,project,group,active,layer=scene,baseZ=0,distance
   const trousers=[leg('#172336'),leg('#364659')],back=arm(),body=line(shade,.355);
   const detail=compact?null:[line(coat,.287),line('#ffffff36',.032),line('#111b2945',.052),line('#12252b77',.051),line(skin,.135)];
   const near=arm(),skull=svg('g',{},null,root);
-  svg('ellipse',{rx:.135,ry:.162,fill:skin,stroke:'#273633','stroke-width':.023},null,skull);
+  svg('path',{d:'M-.121 -.01Q-.134 -.15 .01 -.156Q.135 -.15 .122 .004L.09 .099Q.069 .162 -.018 .147Q-.089 .135 -.121 -.01Z',fill:skin,stroke:'#273633','stroke-width':.016},null,skull);
+  if(!compact)svg('path',{d:'M-.12 -.04Q-.10 .142 .033 .139L.08 .111Q-.049 .1 -.018 -.068Z',fill:'#152a3645'},null,skull);
   svg('path',{d:'M-.14 .008Q-.17 -.19 .014 -.17Q.14 -.169 .14 -.024L.04 -.076L-.038 -.049L-.066 -.087Z',fill:hair},null,skull);
   const eyes=compact?[]:[-1,1].map(()=>{
    const g=svg('g',{},null,skull);
    svg('ellipse',{cy:.012,rx:.046,ry:.033,fill:'#233335'},null,g);
-   svg('ellipse',{cy:.012,rx:.025,ry:.016,fill:'#fff6a8'},null,g);
+   svg('ellipse',{cy:.012,rx:.017,ry:.011,fill:'#fff6bf'},null,g);
    return g;
   });
   const mouth=!compact&&svg('ellipse',{cy:.084,ry:.019,fill:'#462f31'},null,skull);
@@ -16795,8 +16998,8 @@ function draw(){
      marks.replaceChildren();drawHordeDetections(project,marks);markCount=count;
     }
    }
-   const ordered=horde.actors.filter(a=>a.state!=='queued'&&!terminalHordeActor(a)).sort((a,b)=>depth(a.at)-depth(b.at));
-   for(const [a,rig] of rigs)if(terminalHordeActor(a)){rig.root.remove();rigs.delete(a)}
+   const ordered=horde.actors.filter(a=>!a.capture&&a.state!=='queued'&&!terminalHordeActor(a)).sort((a,b)=>depth(a.at)-depth(b.at));
+   for(const [a,rig] of rigs)if(a.capture||terminalHordeActor(a)){rig.root.remove();rigs.delete(a)}
    let cursor=bodies.firstChild;
    for(const a of ordered){
     const attrs={'data-horde-zombie':a.number,'data-route':a.route+1,'data-zombie-state':a.state};
@@ -16807,6 +17010,8 @@ function draw(){
     else cursor=cursor.nextSibling;
    }
    const elapsed=horde.last-horde.start;
+   drawCatchClouds(project,layer,reduced);
+   if(horde.mode==='ended')flagUncaught(horde.actors,project,layer);
    const lead=horde.mode==='running'&&horde.latest&&elapsed-horde.latest.t<1250?horde.latest:null;
    for(const a of horde.actors){
     const m=a.moments.at(-1);
