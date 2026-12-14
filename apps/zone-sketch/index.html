@@ -8724,9 +8724,9 @@ function practiceCfpReplay(active,events,labels){
  const slots=[...new Set(inputs.filter(n=>Number.isInteger(n)&&n>=1&&n<=8))].sort((a,b)=>a-b);
  return {active,slots,unmapped:active&&(!inputs.length||inputs.some(n=>!slots.includes(n)))};
 }
-function practiceDuonetSlot(value){
+function practiceDuonetSlot(value,limit=128){
  if(typeof value!=='number'&&(typeof value!=='string'||!/^\d+$/.test(value.trim())))return null;
- const n=Number(value);return Number.isInteger(n)&&n>=1&&n<=128?n:null;
+ const n=Number(value);return Number.isInteger(n)&&n>=1&&n<=limit?n:null;
 }
 function practiceAsFitInputs(data,devices){
  const zones=new Map(),zoneRecords=new Map();
@@ -8775,6 +8775,8 @@ function practiceAsFitInputs(data,devices){
   const vigilonZone=vigilonSlot(zone?.number);
   o.practiceVigilonZone=zoneRecords.get(zone?.id)===1&&numbers.get(vigilonZone)===1&&only?.type==='addressable'?vigilonZone:null;
   o.practiceDuonetZone=zoneRecords.get(zone?.id)===1&&only?.type==='addressable'?practiceDuonetSlot(zone?.number):null;
+  o.practiceMx4Zone=zoneRecords.get(zone?.id)===1&&only?.type==='addressable'?practiceDuonetSlot(zone?.number,2000):null;
+  o.practiceMx4ZoneName=zone?.name||'';
  }
  return [...types];
 }
@@ -8851,7 +8853,8 @@ function buildModel(demo,data=state,image=img,floorInfo=activeFloor()){
  ):null;
  const practiceCfpSlots=data.systemType==='fire'?(data.zones||[]).map(z=>practiceCfpSlot(z.number)).filter(n=>n!==null):[];
  const practiceDuonetSlots=data.systemType==='fire'?(data.zones||[]).map(z=>practiceDuonetSlot(z.number)).filter(n=>n!==null):[];
- const model={name:floorInfo?.name||'Current floor',practiceWiring,practiceCfpSlots,practiceDuonetSlots,demo,w,h,walls,allWalls,doors,fireWindows,fireGuideWalls,siteOpenings,siteWindows,siteShutters,siteStairs,stairIssues,openingSensors:placedOpeningSensors(siteOpenings,devices,w,h),wallLimit,buildingHidden:data.layers?.building===false,roomLabels:(data.labels||[]).filter(o=>ok(o)&&recordState(o)!=='removed').slice(0,200).map(o=>({...map(o),name:o.text||o.name||''})),devices,discipline:data.systemType,approx:!cal,project:currentProject,floor:floorInfo?.id,coverageTexture:null};model.background=planTexture(model,null,data,image);return model;
+ const practiceMx4Slots=data.systemType==='fire'?(data.zones||[]).map(z=>practiceDuonetSlot(z.number,2000)).filter(n=>n!==null):[];
+ const model={name:floorInfo?.name||'Current floor',practiceWiring,practiceCfpSlots,practiceDuonetSlots,practiceMx4Slots,demo,w,h,walls,allWalls,doors,fireWindows,fireGuideWalls,siteOpenings,siteWindows,siteShutters,siteStairs,stairIssues,openingSensors:placedOpeningSensors(siteOpenings,devices,w,h),wallLimit,buildingHidden:data.layers?.building===false,roomLabels:(data.labels||[]).filter(o=>ok(o)&&recordState(o)!=='removed').slice(0,200).map(o=>({...map(o),name:o.text||o.name||''})),devices,discipline:data.systemType,approx:!cal,project:currentProject,floor:floorInfo?.id,coverageTexture:null};model.background=planTexture(model,null,data,image);return model;
 }
 const FIRE_DATA=[["xp95-optical","Apollo","XP95 optical \u00b7 55000-600","smoke","/products/xp95/detector/55000-600apo-xp95-optical-smoke-detector/","Optical smoke"],["xp95-heat","Apollo","XP95 heat \u00b7 55000-420","heat","/products/xp95/detector/55000-420apo-xp95-heat-detector-a2s/","Class A2S heat"],["xp95-multi","Apollo","XP95 multisensor \u00b7 55000-885","multi","/products/xp95/detector/55000-885apo-xp95-multi-sensor-detector-optical-heat/","Optical + heat"],["discovery-optical","Apollo","Discovery optical \u00b7 58000-600","smoke","/products/discovery/detector/58000-600apo-discovery-optical-smoke-detector/","Optical smoke"],["discovery-heat","Apollo","Discovery heat \u00b7 58000-400","heat","/products/discovery/detector/58000-400apo-discovery-heat-detector/","Heat modes"],["discovery-multi","Apollo","Discovery multisensor \u00b7 58000-700","multi","/products/discovery/detector/58000-700apo-discovery-multi-sensor-detector-optical-heat/","Optical + heat modes"],["orbis-optical","Apollo","Orbis optical \u00b7 ORB-OP-12001","smoke","/products/orbis/detector/orb-op-12001-apo-orbis-optical-smoke-detector/","Optical smoke"],["orbis-a1r","Apollo","Orbis heat \u00b7 ORB-HT-11001","heat","/products/orbis/detector/orb-ht-11001-apo-orbis-heat-detector-a1r/","Class A1R heat"],["orbis-multi","Apollo","Orbis multisensor \u00b7 ORB-OH-13001","multi","/products/orbis/detector/orb-oh-13001-apo-orbis-multi-sensor-detector-optical-heat/","Optical + heat"],["soteria-heat","Apollo","Soteria heat \u00b7 SA5100-400","heat","/products/soteria/detector/sa5100-400apo-soteria-heat-detector/","Heat modes"],["soteria-multi","Apollo","Soteria multisensor \u00b7 SA5100-700","multi","/products/soteria/detector/sa5100-700apo-soteria-multi-sensor-detector-optical-heat/","Optical + heat modes"],["soteria-dual","Apollo","Soteria dual optical \u00b7 SA5100-710","multi","/products/soteria/detector/sa5100-710apo-soteria-multi-sensor-detector-dual-optical-heat/","Dual optical + heat"],["soteria-co","Apollo","Soteria tri-sensor \u00b7 SA5100-810","multi","/products/soteria/detector/sa5100-810apo-soteria-tri-sensor-detector-dual-optical-heat-co/","Dual optical + heat + CO; CO is not modelled"],["aln-en","Hochiki","ALN-EN optical","smoke","/en-gb/product/aln-en","Optical smoke"],["aln-en-sci","Hochiki","ALN-EN(SCI) optical","smoke","/en-gb/product/aln-en-sci","Optical smoke with isolator"],["acb-ew","Hochiki","ACB-EW waterproof heat","heat","/en-gb/product/acb-ew","Waterproof multi-heat sensor"],["acc-en","Hochiki","ACC-EN multisensor","multi","/en-gb/product/acc-en","Optical + heat"],["acc-en-sci","Hochiki","ACC-EN(SCI) multisensor","multi","/en-gb/product/acc-en-sci","Optical + heat with isolator"],["acd-en","Hochiki","ACD-EN multisensor","multi","/en-gb/product/acd-en","Multi-criteria sensor; CO is not modelled"]];
 let buildingLoad=0;
@@ -11379,7 +11382,7 @@ function firePracticePanelFrame(){
  const findrViews={fire:{prefix:'Findr',picker:'PracticePanelModel',host:'PracticePanel',catalogue:findrFireEmulators},intruder:{prefix:'IntruderFindr',picker:'IntruderFindrModel',host:'IntruderFindrBody',catalogue:findrIntruderEmulators}};
  for(const view of Object.values(findrViews)){view.tab='trainer';view.mounted='';}
  let mxDrillReady=false,mxDrillFailed=false,mxDrillSnapshot=null,mxDrillLast='',mxSettingsOpen=false,mxDrillModel='';
- const mxFaceModels=new Set(['mxpro5','gent-sentri-one','c-tec-cfp-standard','twinflex','kentec-sigma-cp','gent-vigilon','gent-nano','fike-duonet']);
+ const mxFaceModels=new Set(['mxpro5','gent-sentri-one','c-tec-cfp-standard','twinflex','kentec-sigma-cp','gent-vigilon','gent-nano','fike-duonet','mxpro4']);
  let xfpDrillReady=false,xfpDrillFailed=false,xfpDrillSnapshot=null,xfpDrillLast='';
  function syncXfpDrill(){
   const frame=el('XfpDrillFrame'), data=xfpDrillSnapshot;
@@ -11430,7 +11433,7 @@ function firePracticePanelFrame(){
    frame.hidden=!drill||!ready;el('MxDrillNote').hidden=frame.hidden||isXfp;
    el('PracticePanel').toggleAttribute('data-mx-face',!frame.hidden);
    el('FindrExternal').hidden=drill;
-   if(drill&&el(view.host).open&&!frame.hasAttribute('src'))frame.src=isXfp?'./xfp-drill.html':selected==='gent-sentri-one'?'./sentri-drill.html':selected==='c-tec-cfp-standard'?'./cfp-drill.html':selected==='twinflex'?'./twinflex-drill.html':selected==='kentec-sigma-cp'?'./sigma-drill.html':selected==='gent-vigilon'?'./vigilon-drill.html':selected==='gent-nano'?'./nano-drill.html':selected==='fike-duonet'?'./duonet-drill.html':'./advanced-drill.html';
+   if(drill&&el(view.host).open&&!frame.hasAttribute('src'))frame.src=isXfp?'./xfp-drill.html':selected==='gent-sentri-one'?'./sentri-drill.html':selected==='c-tec-cfp-standard'?'./cfp-drill.html':selected==='twinflex'?'./twinflex-drill.html':selected==='kentec-sigma-cp'?'./sigma-drill.html':selected==='gent-vigilon'?'./vigilon-drill.html':selected==='gent-nano'?'./nano-drill.html':selected==='fike-duonet'?'./duonet-drill.html':selected==='mxpro4'?'./mx4-drill.html':'./advanced-drill.html';
    if(faceOnly||drill){
     item('Title').textContent=info.name+' · FINDR';
     item('Trainer').setAttribute('aria-pressed','false');item('MenuMap').setAttribute('aria-pressed','false');if(isXfp)syncXfpDrill();else syncMxDrill();return;
@@ -11452,6 +11455,11 @@ function firePracticePanelFrame(){
    frame.addEventListener('zone-mx-face-ready',()=>{mxDrillReady=true;mxDrillLast='';paintFindrTrainer();paintPracticePanel();});
    frame.addEventListener('zone-mx-face-unavailable',()=>{mxDrillFailed=true;mxDrillReady=false;view.tab='trainer';paintFindrTrainer();});
    frame.addEventListener('zone-mx-drill-ack',()=>el('PracticePanelAck').click());
+   frame.addEventListener('zone-mx4-ack',()=>{
+    const r=fire.run;
+    if(mxDrillModel!=='mxpro4'||el('PracticePanelModel').value!==mxDrillModel||frame.hidden||el('PanelFloat').hidden||!r||r.opening||r.alarm==null||fire.clock<r.alarm)return;
+    practicePanelState(r).mx4AckAt=fire.clock;paintPracticePanel();
+   });
    const practiceSounder=(expected,e)=>{
     const r=fire.run;if(mxDrillModel!==expected||el('PracticePanelModel').value!==expected||frame.hidden||el('PanelFloat').hidden||!r||r.opening||r.alarm==null||fire.clock<r.alarm||typeof e.detail!=='boolean')return;
     const state=practicePanelState(r);
@@ -11701,12 +11709,14 @@ function firePracticePanelFrame(){
   const labels=new Map(),slotCounts=practiceCfpSlotCounts(model),duonetCounts=new Map();
   const duonetSlots=model.parts?model.parts.flatMap(p=>p.local.practiceDuonetSlots||[]):model.practiceDuonetSlots||[];
   for(const n of duonetSlots)duonetCounts.set(n,(duonetCounts.get(n)||0)+1);
+  const mx4Counts=new Map(),mx4Slots=model.parts?model.parts.flatMap(p=>p.local.practiceMx4Slots||[]):model.practiceMx4Slots||[];
+  for(const n of mx4Slots)mx4Counts.set(n,(mx4Counts.get(n)||0)+1);
   const inputs=r.impacts.filter(x=>Number.isFinite(x.at)&&x.at>=0&&x.at<=r.practicePanelTrace.durationS).slice().sort((a,b)=>a.at-b.at);
   let i=0;
   for(const event of r.practicePanelTrace.events)if(event.kind!=='practice-alarm'){
    const hit=inputs[i++],kind=event.kind==='practice-call-point'?'Call point':'Detector';
    const label=hit?.device?.name||hit?.name||kind,part=hit?.device&&model.parts?floorAt(hit.device):null;
-   labels.set(event.sequence,{kind,label,floor:part?.local.name||(!model.parts?model.name:null),assignment:hit?.device?.practiceAsFit||'',zone:hit?.device?.practiceZone??null,mxZone:hit?.device?.practiceMxZone??null,vigilonZone:hit?.device?.practiceVigilonZone??null,duonetZone:duonetCounts.get(hit?.device?.practiceDuonetZone)===1?hit.device.practiceDuonetZone:null,cfpSlot:slotCounts.get(hit?.device?.practiceCfpSlot)===1?hit.device.practiceCfpSlot:null,wiredZoneName:hit?.device?.practiceWiredZoneName||''});
+   labels.set(event.sequence,{kind,label,floor:part?.local.name||(!model.parts?model.name:null),assignment:hit?.device?.practiceAsFit||'',zone:hit?.device?.practiceZone??null,mxZone:hit?.device?.practiceMxZone??null,vigilonZone:hit?.device?.practiceVigilonZone??null,duonetZone:duonetCounts.get(hit?.device?.practiceDuonetZone)===1?hit.device.practiceDuonetZone:null,mx4Zone:mx4Counts.get(hit?.device?.practiceMx4Zone)===1?hit.device.practiceMx4Zone:null,mx4ZoneName:hit?.device?.practiceMx4ZoneName||'',cfpSlot:slotCounts.get(hit?.device?.practiceCfpSlot)===1?hit.device.practiceCfpSlot:null,wiredZoneName:hit?.device?.practiceWiredZoneName||''});
   }
   state={labels,ackAt:null};practicePanelStates.set(r,state);return state;
  }
@@ -11741,6 +11751,14 @@ function firePracticePanelFrame(){
    const duoInput=loc=>({kind:loc.kind,name:[loc.label,loc.floor].filter(Boolean).join(' · '),zone:loc.duonetZone});
    const others=active?events.filter(e=>e.sequence!==alarm?.causeSequence&&state?.labels.has(e.sequence)).slice(0,127).map(e=>duoInput(state.labels.get(e.sequence))):[];
    mxDrillSnapshot={active,ack,run:r?.key||'',inputs:active?[first?duoInput(first):null,...others]:[]};
+  }
+  if(mxDrillModel==='mxpro4'&&el('PracticePanelModel').value===mxDrillModel){
+   const asInput=loc=>({kind:loc.kind,name:[loc.label,loc.floor].filter(Boolean).join(' · '),zone:loc.mx4Zone,zoneName:loc.mx4ZoneName});
+   const otherEvents=active?events.filter(e=>e.sequence!==alarm?.causeSequence&&state?.labels.has(e.sequence)):[];
+   const others=otherEvents.slice(0,127).map(e=>asInput(state.labels.get(e.sequence)));
+   if(state?.mx4AckAt!=null&&(!active||fire.clock<state.mx4AckAt))state.mx4AckAt=null;
+   const newSinceAck=otherEvents.some(e=>e.atS>state?.mx4AckAt);
+   mxDrillSnapshot={active,ack:state?.mx4AckAt!=null&&!newSinceAck,run:r?.key||'',inputs:active?[first?asInput(first):null,...others]:[]};
   }
   if(mxDrillModel==='mxpro5'&&el('PracticePanelModel').value===mxDrillModel){
    const zones=new Map();let unassigned=false;

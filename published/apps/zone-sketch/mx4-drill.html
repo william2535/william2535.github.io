@@ -1,0 +1,116 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Advanced Mx-4200 fire drill panel</title><style>
+.mx4-cabinet{container-type:inline-size;max-width:43rem;margin-inline:auto;padding:clamp(.6rem,3vw,1.5rem);min-width:0;border:1px solid #a19178;border-radius:.35rem;background:linear-gradient(113deg,#d5c9b1,#baad93 58%,#a9977f);box-shadow:inset 0 2px 4px #fffa,inset -5px -4px 8px #59493466,0 8px 18px #0007;color:#211e17}
+.mx4-bezel{display:grid;grid-template-columns:minmax(4.6rem,.8fr) minmax(0,2.4fr) minmax(7.2rem,1fr);grid-template-areas:"lcd lcd keys" "plate lamps keys";gap:.38rem .55rem;padding:.65rem;border:2px ridge #b4a68b;border-radius:.2rem;background:#a8997f;align-items:center}
+.mx4-plate{grid-area:plate;align-self:end;margin-bottom:.35rem;background:#dfd7c4;border:1px solid #786e5a;display:grid;gap:.28rem;padding:.4rem;font-size:.54rem;line-height:1.14}
+.mx4-plate b{font:800 .77rem system-ui}.mx4-plate small{color:#332819;font-size:.55rem}
+.mx4-lcd.lcd{grid-area:lcd;min-width:0;min-height:8.5rem;align-self:start;margin:0;padding:.4rem;background:#b8cf72;color:#142300;line-height:1.3;font:clamp(.59rem,2.55vw,.86rem)/1.28 ui-monospace,monospace;border:3px inset #807960;border-radius:.15rem;box-shadow:inset 0 2px 5px #3c4a327f}
+.mx4-lcd-heading{display:flex;justify-content:space-between;align-items:baseline;gap:.25rem;margin-bottom:.37rem}
+.mx4-lcd-heading span{font-size:.8em;white-space:nowrap}.mx4-lcd p{padding:.07rem .12rem;margin:.06rem 0;overflow-wrap:anywhere}
+.mx4-matrix{display:grid;grid-template-columns:repeat(var(--mx4-cols),max-content);justify-content:space-between;gap:.15rem;font-size:clamp(.48rem,2.35vw,.72rem)}
+.mx4-matrix span{display:block;padding:.12rem .14rem;white-space:nowrap;font-weight:700}
+.mx4-matrix[style="--mx4-cols:1"]{justify-content:start;font-size:inherit}.mx4-lcd .mx4-highlight{background:#172408;color:#f5ffe0;border-radius:.12rem}
+.mx4-indicators{grid-area:lamps;display:grid;grid-template-columns:minmax(0,1fr) minmax(3.4rem,.4fr);gap:.24rem;align-self:start}
+.mx4-leds.leds{display:grid;grid-template-columns:1fr 1.35fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:.15rem;margin:0}
+.mx4-leds.leds li,.mx4-operations span{background:#d5ccb8;border:1px solid #9a9078;border-radius:.13rem;color:#261f16;min-width:0;font-size:.53rem;line-height:1.1;padding:.16rem .18rem;overflow-wrap:anywhere}
+.mx4-operations{display:grid;gap:.13rem;text-align:center;align-content:start}
+.mx4-keys{grid-area:keys;display:grid;gap:.46rem;align-self:center;justify-items:stretch}.mx4-arrows,.mx4-numberpad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.12rem}
+.mx4-arrows{grid-template-areas:". up ." "left select right" ". down .";background:#c1b69d;border-radius:45%;padding:.14rem}
+.mx4-arrows [data-key="up"]{grid-area:up}.mx4-arrows [data-key="left"]{grid-area:left}.mx4-arrows [data-key="enter"]{grid-area:select}.mx4-arrows [data-key="right"]{grid-area:right}.mx4-arrows [data-key="down"]{grid-area:down}
+.mx4-keys button,.mx4-numberpad span{display:grid;place-items:center;min-width:0;border:1px solid #81735b;border-radius:.24rem;background:linear-gradient(#ded5bf,#bdb097);color:#33261a;box-shadow:inset 0 1px 1px #fff9;font:750 .78rem system-ui}
+.mx4-keys button{min-height:2.6rem;padding:0}.mx4-numberpad span{min-height:1.35rem;color:#594d3b}
+.mx4-keys button:focus-visible{outline:3px solid #202111;outline-offset:1px;background:#f2e8cc}
+.mx4-lock{display:block;margin:.65rem .15rem 0 auto;width:.8rem;height:.8rem;border-radius:50%;border:2px ridge #cec3aa;background:#796c54;box-shadow:inset -3px 0 0 #9e8e70}
+@container (max-width: 27rem){.mx4-bezel{grid-template-columns:minmax(0,1fr) minmax(7.2rem,.66fr);grid-template-areas:"lcd lcd" "lamps keys" "plate keys";align-items:start}.mx4-keys{align-self:start}.mx4-plate{width:max-content;max-width:100%;margin:0}.mx4-leds.leds{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}}
+@container (max-width: 19rem){.mx4-bezel{padding:.38rem;gap:.42rem}.mx4-indicators{grid-template-columns:minmax(0,1fr)}.mx4-matrix span{padding-inline:0}.mx4-lcd.lcd{padding:.3rem}}
+
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#0f2230}
+#face{position:absolute;left:50%;top:50%;width:615px;transform:translate(-50%,-50%) scale(var(--scale,1))}
+.mx4-leds li{list-style:none}.mx4-leds i{display:inline-block;width:.53rem;height:.53rem;margin-right:.24rem;border-radius:50%;background:#5a5350}
+.mx4-leds [data-lamp=Fire]:not([data-state=off]) i{background:#ff4244}.mx4-leds [data-lamp=Power] i{background:#34aa69}
+.mx4-leds [data-state=flashing] i{animation:flash .85s step-end infinite;outline:1px dashed #922d30}
+@keyframes flash{50%{background:#5a5350}}@media(prefers-reduced-motion:reduce){.mx4-leds [data-state=flashing] i{animation:none}}
+.mx4-operations button{min-height:1.5rem;background:#d6ccb5;border:1px solid #786c59;border-radius:.17rem;font:700 .65rem system-ui}
+button{touch-action:manipulation}button:disabled{opacity:.5}button:focus-visible{outline:2px solid #232300}
+</style></head><body><main id="face" aria-label="Advanced Mx-4200 · Zone Sketch practice"></main><script>
+function mx4Fascia(){
+  const key=(id,symbol,label)=>`<button type="button" data-key="${id}" aria-label="${label}">${symbol}</button>`;
+  const inert=caption=>`<span title="${caption} (not simulated)">${caption}</span>`;
+  return `<div class="mx4-cabinet" aria-label="Interactive Advanced Mx-4200 front">
+    <div class="mx4-bezel">
+      <div class="mx4-plate" aria-hidden="true"><b>Advanced</b><span>FIRE ALARM CONTROL PANEL</span><small>MxPro 4 · Mx-4200</small></div>
+      <div class="lcd mx4-lcd" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div class="mx4-indicators">
+        <ul class="leds mx4-leds" role="list" aria-label="Simulated panel lamps"></ul>
+        <div class="mx4-operations" aria-label="Practice alarm controls">${inert('Reset')}${key('mute','Mute','Mute local practice buzzer')}${inert('Silence / Resound')}${inert('Evacuate')}</div>
+      </div>
+      <div class="mx4-keys">
+        <div class="mx4-arrows" role="group" aria-label="Navigation keys">
+          ${key('up','↑','Up')}${key('left','←','Left')}${key('enter','✓','Select')}${key('right','→','Right')}${key('down','↓','Down')}
+        </div>
+        <div class="mx4-numberpad" role="group" aria-label="Numeric keypad">
+          ${Array.from({length:9},(_,i)=>key('digit-'+(i+1),String(i+1),String(i+1))).join('')}${key('esc','Esc','Escape')}${key('digit-0','0','0')}${key('menu','▤','Menu')}
+        </div>
+      </div>
+    </div>
+    <span class="mx4-lock" aria-hidden="true"></span>
+  </div>`;
+}
+
+document.getElementById('face').innerHTML=mx4Fascia();
+const host=document.getElementById('face'), key=id=>host.querySelector('button[data-key="'+id+'"]');
+const lcd=host.querySelector('.mx4-lcd'),strip=host.querySelector('.mx4-leds');
+for(const name of ['Fire','Fault','Disabled','Test','Power','Fire Routing','Sounder Status','Pre-alarm','System Fault','Resound']){
+ const item=document.createElement('li');item.dataset.lamp=name;item.innerHTML='<i></i>';item.append(name);strip.append(item);
+}
+let snapshot={},cursor=-1,viewing=false,timer;
+const short=x=>String(x||'').replace(/\s+/g,' ').slice(0,47);
+const zn=n=>String(n).padStart(4,'0');
+const fit=()=>{if(host.offsetHeight)host.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-12)/615,(innerHeight-12)/host.offsetHeight)));};
+function found(){
+ const seen=new Map();
+ for(const input of snapshot.inputs||[]){
+  if(!Number.isInteger(input?.zone))continue;
+  if(!seen.has(input.zone))seen.set(input.zone,input);
+ }
+ return [...seen.values()];
+}
+function paint(){
+ const active=snapshot.active===true,inputs=active?snapshot.inputs||[]:[],first=inputs[0],zones=active?found():[],last=zones.at(-1);
+ cursor=Math.min(cursor,zones.length-1);
+ if(!zones.length)viewing=false;
+ const n=zones.length, i=viewing?zones[Math.max(0,cursor)]:null;
+ const count=n+(n===1?' Zone in Fire':' Zones in Fire')+(last?' · Last Z'+zn(last.zone):'');
+ let rows=!active?['SYSTEM NORMAL','ZONE SKETCH PRACTICE']:
+  viewing&&i?['ZONES IN FIRE',zn(i.zone)+' · '+short(i.zoneName),Math.max(0,cursor)+1+' of '+n,count]:
+  [first?.zone!=null?'FIRE STARTED IN ZONE '+zn(first.zone):'FIRE · FIRST ZONE NOT SET',short(first?.zoneName),first?(first.kind==='Call point'?'Call point: ':'Detector: ')+short(first.name):'No initiating input shown',n?count:'No numbered zone shown'];
+ if(inputs.some(x=>!Number.isInteger(x?.zone))&&n)rows.push('Some inputs have no numbered zone');
+ const signature=rows.join('\n');
+ if(lcd.dataset.text!==signature){lcd.dataset.text=signature;lcd.replaceChildren(...rows.filter(Boolean).map((s,k)=>{const node=document.createElement(k?'p':'strong');node.textContent=s;return node;}));}
+ for(const lamp of strip.children){
+  const name=lamp.dataset.lamp;const state=name==='Power'?'on':name==='Fire'&&active?snapshot.ack?'on':'flashing':'off';
+  lamp.dataset.state=state;lamp.setAttribute('aria-label',name+': '+state);
+ }
+ key('mute').disabled=!active||snapshot.ack===true;
+ key('up').disabled=!n||viewing&&cursor<=0;
+ key('down').disabled=!n||viewing&&cursor>=n-1;
+ key('esc').disabled=!viewing;key('left').disabled=!viewing;
+}
+function browse(delta){
+ if(!viewing){viewing=true;cursor=0;}else cursor=Math.max(0,Math.min(cursor+delta,found().length-1));
+ clearTimeout(timer);timer=setTimeout(back,15000);paint();
+}
+function back(){clearTimeout(timer);viewing=false;cursor=-1;paint();}
+for(const button of host.querySelectorAll('button[data-key]')){
+ if(['mute','up','down','esc','left'].includes(button.dataset.key))continue;
+ button.disabled=true;button.title='Not simulated in this drill';
+}
+for(const [id,fn] of Object.entries({up:()=>browse(-1),down:()=>browse(1),esc:back,left:back,mute:()=>window.frameElement?.dispatchEvent(new CustomEvent('zone-mx4-ack'))}))key(id).onclick=fn;
+document.addEventListener('zone-mx-drill-status',e=>{
+ if(!e.detail)return;
+ if(!e.detail.active||snapshot.run!==e.detail.run){clearTimeout(timer);viewing=false;cursor=-1;}
+ snapshot=e.detail;paint();
+});
+window.addEventListener('resize',fit);new ResizeObserver(fit).observe(host);
+paint();fit();window.frameElement?.dispatchEvent(new CustomEvent('zone-mx-face-ready'));
+
+</script></body></html>
