@@ -9515,7 +9515,7 @@ function loadSiteStarts(){
  fireWardenUi();el('FireWarden').value=saved.warden;fireAssistPlanRestore(saved.assist);
 }
 function prepareSiteCrowd(preferred){
- if(!isFire()||!model.project||model.demo||model.approx||model.uncalibrated||model.buildingHidden||model.wallLimit||fire.run?.running||el('Preparing').open)return false;
+ if(!isFire()||(!model.trainingPlan&&(!model.project||model.demo))||model.approx||model.uncalibrated||model.buildingHidden||model.wallLimit||fire.run?.running||el('Preparing').open)return false;
  chooseEvacuation(true);
  if(!el('FireCrowd').checked){fireStop();el('FireCrowd').checked=true;}
  if(fire.origin&&fire.route.length){fireUi();draw();return true;}
@@ -14099,7 +14099,7 @@ function ceSite(m){
  const items=[],floors=m.parts||[{local:m,x:0,doorStart:0}];
  const bindings=new Map(),areas=new Map();
  for(const q of floors){
-  const f=q.local,id=String(f.floor??'demo'),label=f.name;
+  const f=q.local,id=String(f.floor??'demo'),label=f.trainingPlan?'Ground floor':f.name;
   const area=(zone,name,unmapped=false)=>{
    const key=ceKey('zone',id,zone);
    if(!areas.has(key)){const a={id:key,floor:id,zone,name:label+' · '+name,type:'area',unmapped};areas.set(key,a);items.push(a)}
@@ -15261,7 +15261,7 @@ function ceReceive(){
 }
 function cePaint(){
  const r=fire.run,c=r?.matrix,box=el('CeLive');
- box.hidden=!c;if(!c)return;
+ drillHidden(box,!c);if(!c)return;
  const t=r.opening?-1:fire.clock;
  const tick=Math.floor(t*10);
  if(box._ce===c&&box._tick===tick&&box._pilot===!!pilot&&box._pair===c.comparison&&!c.events.some(e=>e.at>Math.min(box._time,t)&&e.at<=Math.max(box._time,t)))return;
@@ -15276,7 +15276,7 @@ function cePaint(){
  let last=null;
  for(const b of el('CeLog').children)if(+b.dataset.at<=t)last=b;
  if(box._last!==last){box._last?.removeAttribute('aria-current');last?.setAttribute('aria-current','true');box._last=last}
- el('CeNow').textContent=last?.textContent||'Standby · Waiting for a trigger';
+ drillText(el('CeNow'),last?.textContent||'Standby · Waiting for a trigger');
 }
 // Keep a project copy for each distinct floor selection. The editor and the
 // practice drill work on separate copies. Reopening never arms a saved matrix.
@@ -15330,7 +15330,8 @@ function ceInitEditor(){
   const key=ceKey(x.zone,x.name);matches.set(key,(matches.get(key)||0)+1);
  }
  const sourceName=x=>{
-  const z=ce.lookup.get(x.zone),prefix=ce.floors.length===1?z.name.split(' · ').slice(1,2)[0]:z.name.split(' · ')[0];
+  const z=ce.lookup.get(x.zone),floor=ce.floors.find(f=>f.floor===x.floor).name.replace(/ · All areas$/,'');
+  const prefix=ce.floors.length===1?z.name.slice(floor.length+3):floor;
   return (matches.get(ceKey(x.zone,x.name))>1?x.name+' #'+(ce.inputs.indexOf(x)+1):x.name)+' · '+prefix;
  };
  const sources=ce.inputs.map(x=>[x.id,sourceName(x)]);
@@ -15340,8 +15341,9 @@ function ceInitEditor(){
  ceFill('CeClose',[['','No door command'],...doors.map(choice)]);
  ceFill('CeVent',[['','No vent command'],...vents.map(choice)]);
  el('CeCloseRow').hidden=!doors.length;el('CeVentRow').hidden=!vents.length;
- el('CeSite').textContent=[model.demo?'Example':state.site||'My project',model.name,ce.inputs.length+' mapped inputs'].join(' · ');
+ el('CeSite').textContent=[model.demo?'':state.site||'My project',model.name,ce.inputs.length+' mapped inputs'].filter(Boolean).join(' · ');
  const help=[];
+ if(model.trainingPlan)help.push('Try changing the delay below. On your own plan, draw two zones and place a detector inside each one.');
  if(missing.length)help.push(missing.length+' without one clear zone, including '+missing[0].name+'.');
  if(!ce.inputs.length)help.push('Use Panel command in Replay, or draw a zone around a detector or call point in 2D.');
  if(!doors.length||!vents.length)help.push('To add '+[!doors.length?'a fire door':'',!vents.length?'a vent':''].filter(Boolean).join(' or ')+', see the drawing tips below.');
@@ -15350,12 +15352,16 @@ function ceInitEditor(){
  el('CeSaved').textContent='';el('CeExchange').open=el('CeFaults').open=false;
  ceRestore();
  el('CeBuilder').open=!ce.doc.rules.length;el('CeReplace').hidden=true;
- el('CePlan').value='all';el('CeDelay').value='18';ceBuilder();
+ // Suggest an editable sequence in the example only. Rules remain off until enabled.
+ if(model.trainingPlan){
+  el('CeClose').selectedIndex=1;el('CeVent').selectedIndex=1;
+ }
+ el('CePlan').value=model.trainingPlan?'staged':'all';el('CeDelay').value='18';ceBuilder();
 }
 function ceBuilder(){
  const item=ce.lookup.get(el('CeSource').value),zone=ce.lookup.get(item?.zone);
  el('CeSourceInfo').textContent=zone?zone.name:'Send the command from Replay during a drill.';
- el('CeLocate').hidden=!item||model.demo||!ceOnProject();
+ el('CeLocate').hidden=!item||(!ceOnProject()&&!model.trainingPlan);
  const other=ce.site.items.filter(x=>x.type==='area'&&!x.unmapped&&x.zone!=='*'&&x.floor===item?.floor&&x.id!==zone?.id);
  const zoned=zone&&(model.parts||[{local:model}]).some(q=>String(q.local.floor??'demo')===zone.floor&&q.local.ceZones?.some(z=>z.id===zone.zone));
  const stages=!!(zoned&&(other.length||ce.floors.length>1));
@@ -15384,7 +15390,7 @@ function ceBuilder(){
 }
 el('CeLocate').onclick=()=>{
  const source=ce.lookup.get(el('CeSource').value);
- if(!source||fire.run?.running||!ceOnProject())return;
+ if(!source||fire.run?.running||(!ceOnProject()&&!model.trainingPlan))return;
  const device=model.devices.find(x=>x.id===(model.parts?ceKey(source.floor,source.device):source.device));
  if(!device||!scene._project)return;
  select(device.id);
@@ -15423,7 +15429,7 @@ function ceRuleText(r,i){
 function ceGuidance(){
  const on=ce.enabled,missing=!signMode()||!el('FireCrowd').checked||!fire.origin||!fire.route.length;
  const own=ceOnProject(),blocked=model.approx||model.wallLimit||model.buildingHidden;
- el('CeReady').hidden=!own||!missing||!!blocked||!on;
+ el('CeReady').hidden=(!own&&!model.trainingPlan)||!missing||!!blocked||!on;
  el('CeQuick').hidden=!on||!el('CeReady').hidden;
  const msg=!on?'Preview a trigger or enable these rules to use them in the drill.':
   blocked?'Check the floor calibration and visible layers first.':
@@ -18905,8 +18911,8 @@ function fireCrowdSummary(r,t){
 }
 function paintFirePeople(r){
  const box=el('FireCrowdResults'),list=el('FirePeople');
- box.hidden=!r?.crowd||!r.finished;
- if(box.hidden){box.open=false;if(list.children.length)list.replaceChildren();return;}
+ drillHidden(box,!r?.crowd||!r.finished);
+ if(box.hidden){if(box.open)box.open=false;if(list.children.length)list.replaceChildren();return;}
  if(list.dataset.run===r.key&&list.children.length)return;
  list.dataset.run=r.key;
  list.replaceChildren(...r.crowd.map((a,i)=>{
@@ -19252,17 +19258,20 @@ function paintStairSmoke(r){
  }
  list.replaceChildren(...rows);list.hidden=!rows.length;
 }
+// Identical DOM writes can still invalidate styles and trigger accessibility updates.
+function drillHidden(node,value){if(node.hidden!==!!value)node.hidden=!!value;}
+function drillText(node,value){if(node.textContent!==value)node.textContent=value;}
 function paintFireTimeline(){
  cePaint();
  paintPracticePanel();
  const r=fire.run,clock=el('FireClock'),list=el('FireTimeline');
- el('LayerCsv').hidden=!!r?.opening||!r?.smoke?.read;
+ drillHidden(el('LayerCsv'),!!r?.opening||!r?.smoke?.read);
  const readout=el('LayerRead');
  const layerBox=el('LayerBox'),level=el('LayerLevel'),anchor=r?.crowd?el('FireSeek').parentElement:clock;
  if(anchor.nextElementSibling!==layerBox)anchor.after(layerBox);
- readout.hidden=!!r?.opening||!(r?.smoke?.read||r?.smoke?.layerFallback);
- layerBox.hidden=readout.hidden;
- el('LabTiming').hidden=!r?.smoke?.read;
+ drillHidden(readout,!!r?.opening||!(r?.smoke?.read||r?.smoke?.layerFallback));
+ drillHidden(layerBox,readout.hidden);
+ drillHidden(el('LabTiming'),!r?.smoke?.read);
  if(!r?.smoke?.read)el('LabPoint')._lab=null;
  if(!readout.hidden&&el('LabPoint')._lab!==r?.smoke){
   el('LabPoint')._lab=null;
@@ -19273,17 +19282,17 @@ function paintFireTimeline(){
   const z=breathingHeight(f,r.crowd?.[i]);
   const v=r.smoke.read?.(f||fire.origin,fire.clock,z);
   const flow=r.smoke.airflow?.(f||fire.origin,fire.clock),line=el('LabFlow');
-  line.hidden=!flow||!!(f&&(f.stair||['exit','jumping','hospitalised'].includes(f.status)));
+  drillHidden(line,!flow||!!(f&&(f.stair||['exit','jumping','hospitalised'].includes(f.status))));
   if(!line.hidden){
    const fmt=v=>v.toFixed(3);
-   line.textContent=(flow.unresolved?'Pressure unresolved':flow.pressure==null?'No exterior pressure reference':flow.pressure.toFixed(2)+' Pa at floor')+
-    ' · Doors '+fmt(flow.inflow)+' in / '+fmt(flow.outflow)+' out (m³/s) · Plume '+fmt(flow.plume)+' kg/s · Spill '+fmt(flow.spill)+' kg/s'+(v?' · Lower '+v.lowerTemp.toFixed(1)+' °C · Upper O₂ '+v.upperOxygen.toFixed(1)+'% by mass':'');
+   drillText(line,(flow.unresolved?'Pressure unresolved':flow.pressure==null?'No exterior pressure reference':flow.pressure.toFixed(2)+' Pa at floor')+
+    ' · Doors '+fmt(flow.inflow)+' in / '+fmt(flow.outflow)+' out (m³/s) · Plume '+fmt(flow.plume)+' kg/s · Spill '+fmt(flow.spill)+' kg/s'+(v?' · Lower '+v.lowerTemp.toFixed(1)+' °C · Upper O₂ '+v.upperOxygen.toFixed(1)+'% by mass':''));
   }
   if(r.smoke.read&&f&&(f.stair||!r.smoke.mapped(f)||['exit','jumping','hospitalised'].includes(f.status))){
-   level.hidden=true;
-   readout.textContent='Person '+(i+1)+' · '+(f.stair?'On stairs':f.status==='exit'?'Exited':'Outside the sampled area')+' · No local readings.';
+   drillHidden(level,true);
+   drillText(readout,'Person '+(i+1)+' · '+(f.stair?'On stairs':f.status==='exit'?'Exited':'Outside the sampled area')+' · No local readings.');
   }else{
-  level.hidden=!r.smoke.read;
+  drillHidden(level,!r.smoke.read);
   if(!level.hidden){
    const H=r.smoke.inputs.Height;
    level.firstElementChild.style.height=(v?100*(1-v.h/H):0)+'%';
@@ -19291,24 +19300,24 @@ function paintFireTimeline(){
    level.lastElementChild.style.bottom=100*z/H+'%';
   }
   const sight=!v||v.visibility>50?'over 50 m':v.visibility.toFixed(1)+' m';
-  readout.textContent=r.smoke.layerFallback?'Layer model unavailable for these inputs or geometry. Using Enhanced smoke.':
-   'Experimental · '+(model.approx?'unscaled · ':'')+Math.round(r.smoke.totalPower(fire.clock))+' kW total · '+(f?'Person '+(i+1):'Fire origin')+' · '+(v?'layer base '+v.h.toFixed(2)+' m':'clear overhead')+' · visibility at '+z+' m is '+sight+' · '+(v?.temp??20).toFixed(1)+' °C · '+Math.round(v?.ppm??0)+' ppm CO'+(r.smoke.saturated?' · Full layer reached. Beyond model range.':'')+(r.smoke.extrapolated?' · Flame reaches ceiling during run. Extrapolated.':'')+'. Practice only.';
+  drillText(readout,r.smoke.layerFallback?'Layer model unavailable for these inputs or geometry. Using Enhanced smoke.':
+   'Experimental · '+(model.approx?'unscaled · ':'')+Math.round(r.smoke.totalPower(fire.clock))+' kW total · '+(f?'Person '+(i+1):'Fire origin')+' · '+(v?'layer base '+v.h.toFixed(2)+' m':'clear overhead')+' · visibility at '+z+' m is '+sight+' · '+(v?.temp??20).toFixed(1)+' °C · '+Math.round(v?.ppm??0)+' ppm CO'+(r.smoke.saturated?' · Full layer reached. Beyond model range.':'')+(r.smoke.extrapolated?' · Flame reaches ceiling during run. Extrapolated.':'')+'. Practice only.');
   }
  }
- if(!r?.completed)el('FireKeyEvents').hidden=true;
+ if(!r?.completed)drillHidden(el('FireKeyEvents'),true);
  const n=r?.opening?0:r?.impacts.filter(o=>o.at<=fire.clock).length||0;
- const growth=el('FireGrowth');growth.hidden=!r||!!r.opening;if(r&&!r.opening){const phase=r.smoke?.inputs?.travel==='uniform'?(fire.clock>=designSource(r.smoke.inputs,0).cap?'Peak held · spread stopped':'Uniform fuel · constant radial speed'):r.field.pocket&&fire.clock<r.field.breakout?'Building inside the small room':r.field.pocket&&fire.clock<r.field.breakout+18?'Breakout surge':fire.clock<18?'Very slow start':fire.clock<42?'Gradually building':fire.clock<140?'Spreading faster':'Late stage · barriers slow spread less';const msg='Practice fire: '+phase;if(growth.textContent!==msg)growth.textContent=msg;}
+ const growth=el('FireGrowth');drillHidden(growth,!r||!!r.opening);if(r&&!r.opening){const phase=r.smoke?.inputs?.travel==='uniform'?(fire.clock>=designSource(r.smoke.inputs,0).cap?'Peak held · spread stopped':'Uniform fuel · constant radial speed'):r.field.pocket&&fire.clock<r.field.breakout?'Building inside the small room':r.field.pocket&&fire.clock<r.field.breakout+18?'Breakout surge':fire.clock<18?'Very slow start':fire.clock<42?'Gradually building':fire.clock<140?'Spreading faster':'Late stage · barriers slow spread less';const msg='Practice fire: '+phase;if(growth.textContent!==msg)growth.textContent=msg;}
  const stat=!r?'':r.opening?'Before the incident · simulation starts at 0 s':r.crowd?Math.floor(fire.clock)+' s simulated · '+fireCrowdSummary(r,fire.clock):r.signs&&r.actors.length>1?(Math.floor(fire.clock)+' s simulated · '+fireGroupStatus(r,fire.clock)):(Math.floor(fire.clock)+' s simulated · '+n+' of '+r.impacts.length+' responses in this run'+(r.exit!==null&&fire.clock>=r.exit?(r.signs?' · Marked exit reached':' · Route endpoint reached'):r.stuck!==null&&fire.clock>=r.stuck?' · No signed route onward':r.start!==null&&fire.clock>=r.start?(r.speed>=2?' · Running':' · Walking'):r.alarm!==null&&fire.clock>=r.alarm?' · Pre-movement delay':''));
  if(clock.textContent!==stat)clock.textContent=stat;
- const prog=el('FireProgress'),cross=el('FireCrossings');prog.hidden=!r;cross.hidden=!r;el('FireResultNote').hidden=!r;
- if(r){prog.max=r.duration;prog.value=fire.clock;let w=0,d=0;for(const e of r.field.events){if(e.at>fire.clock)break;if(e.kind==='wall')w++;else d++;}
+ const prog=el('FireProgress'),cross=el('FireCrossings');drillHidden(prog,!r);drillHidden(cross,!r);drillHidden(el('FireResultNote'),!r);
+ if(r){if(prog.max!==r.duration)prog.max=r.duration;if(prog.value!==fire.clock)prog.value=fire.clock;let w=0,d=0;for(const e of r.field.events){if(e.at>fire.clock)break;if(e.kind==='wall')w++;else d++;}
   const doors=r.matrix?'Fire doors · see matrix feedback':!r.opening&&r.alarm!==null&&fire.clock>=r.alarm?'Fire doors shut on alarm':'Fire doors open';
   const slab=(r.field.transfers||[]).filter(e=>e.kind==='floor'&&e.at<=fire.clock).length;
   const events=doors+(slab?' · '+slab+' simulated floor burn-through'+(slab===1?'':'s'):'')+' · '+w+' wall '+(w===1?'crossing':'crossings')+' · '+d+' delayed fire door '+(d===1?'crossing':'crossings');
   if(cross.textContent!==events)cross.textContent=events;
  }
  paintFirePeople(r);fireReviewPaint();paintFireDebriefUi(r);fireSirenSync();if(r?.completed)fireKeyEventsUi(r);paintStairSmoke(r);
- list.hidden=!n;
+ drillHidden(list,!n);
  if(!n){if(list.children.length)list.replaceChildren();return;}
  if(+list.dataset.count!==n||list.dataset.run!==r.key||!list.children.length){
   list.dataset.count=String(n);list.dataset.run=r.key;
@@ -19608,9 +19617,8 @@ function fireAmbientReplay(r,t,sample=false){
 function fireTick(ts){
  fire.raf=0;
  if(!isFire()||!d.open||!fire.run?.running||fire.run.paused)return;
- // The old 44 ms threshold skipped two out of three paints on 60 Hz panels.
- // Keep crowd playback on vsync, with a ceiling for high-refresh screens.
- if(!firePOV&&fire.lastPaint&&ts-fire.lastPaint<(fire.run.crowd?15:70)){fire.raf=requestAnimationFrame(fireTick);return;}fire.lastPaint=ts;
+ // Single paths and crowds share the same cadence. Keep headroom for high-refresh panels.
+ if(!firePOV&&fire.lastPaint&&ts-fire.lastPaint<15){fire.raf=requestAnimationFrame(fireTick);return;}fire.lastPaint=ts;
  const r=fire.run;
  if(r.opening){
   const opening=r.opening;
@@ -20040,8 +20048,11 @@ function fireFigureLayer(target,total){
   const obj=svg('use',{'data-fire-crowd-full':i,'data-fire-occupant':i},null,layer);
   nodes.push(obj);
  }
- for(let i=total;i<nodes.length;i++)nodes[i].setAttribute('visibility','hidden');
+ for(let i=total;i<nodes.length;i++)fireHideFigure(nodes[i]);
  return nodes;
+}
+function fireHideFigure(node){
+ if(node&&node.getAttribute('visibility')!=='hidden')node.setAttribute('visibility','hidden');
 }
 function firePaintFigure(node,f,project,i){
  const [x,y]=project(point(f.x,f.y,.035+(!uiReducedMotion&&!fireFigureMotionQuery.matches?(f.z||0):0)));
@@ -20298,7 +20309,7 @@ function paintFireWindows(project,layer,run){
  const windows=model.fireWindows;if(!windows?.length)return;
  const time=run&&!run.opening?fire.clock:-1;
  const breaks=run?(run.windowBreaks??=fireWindowBreaks(run)):null;
- const reduced=uiReducedMotion||matchMedia('(prefers-reduced-motion: reduce)').matches,line=1/view.zoom;
+ const reduced=uiReducedMotion||fireFigureMotionQuery.matches,line=1/view.zoom;
  let nodes=fireWindowNodes.get(layer);
  if(!nodes){nodes=[];fireWindowNodes.set(layer,nodes);}
  const support={fill:'#b9c9d6','fill-opacity':'.72',stroke:'#60778a','stroke-width':.9*line};
@@ -20391,9 +20402,9 @@ function paintFireLayers(p,o,r,dots,figures){
   if(figures)layer=fireFigureCache.above;
   const group=svg('g',{'data-fire-opening':''},null,layer);
   for(const [i,f] of frames.entries()){
-   if(!f){figures?.[i].setAttribute('visibility','hidden');continue;}
+   if(!f){fireHideFigure(figures?.[i]);continue;}
    if(figures&&i+1!==follow){firePaintFigure(figures[i],f,p,i);continue;}
-   figures?.[i].setAttribute('visibility','hidden');
+   fireHideFigure(figures?.[i]);
    if(dots&&i+1!==follow&&f.reaction!=='greeting')drawCrowdDot(f,p,group,i+1);
    else drawEvacRunner(f,f.angle,p,r.opening.elapsed*.007+i*.45,f.status==='openingWalk',false,f.status,group,i+1,true,f.reaction);
   }
@@ -20439,10 +20450,10 @@ function paintFireLayers(p,o,r,dots,figures){
    };
    if(figures)layer=fireFigureCache.above;
    for(const [i,a] of r.crowd.entries()){
-    const f=frames[i];if(!f||f.familyHidden||painted.has(i)||overview&&i+1===follow){figures?.[i].setAttribute('visibility','hidden');continue;}
+    const f=frames[i];if(!f||f.familyHidden||painted.has(i)||overview&&i+1===follow){fireHideFigure(figures?.[i]);continue;}
     const project=f.assistSlot?(x=>offset(f,x)):p;
     if(dots)drawCrowdDot(f,project,layer,i+1);
-    else if(f.familyCarry!=null||figures&&(a.headphones||a.warden)){figures?.[i].setAttribute('visibility','hidden');person(i,f);}
+    else if(f.familyCarry!=null||figures&&(a.headphones||a.warden)){fireHideFigure(figures?.[i]);person(i,f);}
     else if(figures)firePaintFigure(figures[i],f,project,i);
     else person(i,f);
    }
@@ -20631,8 +20642,20 @@ function openFireCrowdDoorDemo(){
  el('FireWall').value='600';fire.show=false;fireUi();draw();
 }
 function fireDemo(){
- return {name:'Example · Fire drill',discipline:'fire',demo:true,w:14,h:9,walls:[[point(7,0),point(7,3.1)],[point(7,4.9),point(7,9)],[point(12.65,0),point(12.65,3.6)],[point(12.65,5.3),point(12.65,9)]],doors:[{a:point(7,3.1),b:point(7,4.9),fireDoor:true,fireDoorRating:'FD30'},{a:point(12.65,3.6),b:point(12.65,5.3),side:-1}],
+ const plan={name:'Example · Fire drill',discipline:'fire',demo:true,trainingPlan:true,w:14,h:9,
+  ceZones:[{id:'west',name:'Lobby and store',polygon:[point(0,0),point(7,0),point(7,9),point(0,9)]},
+   {id:'east',name:'Office',polygon:[point(7,0),point(14,0),point(14,9),point(7,9)]}],
+  fireWindows:[{id:'lobby-window',name:'Lobby window',a:point(1.5,0),b:point(3,0)}],
+  walls:[[point(7,0),point(7,3.1)],[point(7,4.9),point(7,9)],[point(12.65,0),point(12.65,3.6)],[point(12.65,5.3),point(12.65,9)]],doors:[{id:'lobby-door',name:'Lobby fire door',a:point(7,3.1),b:point(7,4.9),fireDoor:true,fireDoorRating:'FD30'},{a:point(12.65,3.6),b:point(12.65,5.3),side:-1}],
   devices:[{id:'sign1',name:'Evacuation sign · west corridor',type:'fireEvacArrow',x:4.4,y:4,rotation:0},{id:'sign2',name:'Evacuation sign · east corridor',type:'fireEvacArrow',x:9.7,y:4,rotation:7},{id:'sign-exit',name:'Evacuation exit',type:'fireEvacExit',x:12.65,y:4.45,rotation:0},{id:'lobby',x:2.1,y:3.1,name:'Lobby smoke',type:'smoke',survey3d:{firePreset:'xp95-optical'}},{id:'store',x:5.5,y:5.9,name:'Store heat',type:'heat',survey3d:{firePreset:'acb-ew'}},{id:'office',x:10.7,y:4,name:'Office multisensor',type:'fireMulti',survey3d:{firePreset:'discovery-multi'}}]};
+ for(const d of plan.devices){
+  if(!fireDetails(d))continue;
+  const idx=plan.ceZones.findIndex(z=>pointInPoly(d,z.polygon)),zone=plan.ceZones[idx];
+  if(!zone)continue;
+  d.ceZone=zone.id;d.practiceZone=d.practiceMxZone=idx+1;
+  d.practiceZoneText=d.practiceAsFit='Zone '+(idx+1)+' · '+zone.name;
+ }
+ return plan;
 }
 function fireNewSeed(){
  return Math.floor(Math.random()*4294967295)+1;
@@ -21602,7 +21625,8 @@ const momentKinds={
 const stampMs=t=>(t/1000).toFixed(2)+' s';
 function sceneCaption(title='',detail='',accent='#78e4cf'){
  const box=el('Moment');
- box.hidden=!title;
+ if(!title&&box.hidden&&!box.classList.contains('hasFace'))return;
+ drillHidden(box,!title);
  box.classList.remove('hasFace');box.querySelector('.warningPortrait')?.remove();
  if(!title)return;
  if(box.firstElementChild.textContent!==title){
