@@ -11,7 +11,10 @@ body{display:grid;place-items:center}
 #face .mx-lcd p{min-height:1em;overflow-wrap:anywhere}
 #face .mx-lcd strong{display:block}
 #face .mx-status{min-height:69px}
-#face button:not(.drill-mute){pointer-events:none}
+#face .mx-printed button{font:inherit;border:0;border-radius:4px;min-height:28px}
+#face .mx-printed button:not(:disabled){cursor:pointer}
+#face button:disabled{opacity:.67}
+#face[data-extra="yes"] .mx-leds .extra{background:#ff565a}
 #face .drill-mute{font:inherit;border:0;border-radius:4px;padding:2px 6px;background:transparent;color:inherit;min-height:32px}
 #face .drill-mute:not(:disabled){background:#fbbf24;color:#18212b;cursor:pointer}
 #face .drill-mute:focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -26,30 +29,49 @@ body{display:grid;place-items:center}
 const face=document.getElementById('face');
 const signal=type=>window.frameElement?.dispatchEvent(new CustomEvent(type));
 const fit=()=>{const h=face.offsetHeight;if(h)face.style.setProperty('--scale',Math.max(.05,Math.min((innerWidth-16)/510,(innerHeight-16)/h)));};
-let ready=false;
+// Advanced MxPro 5 User Manual 680-166, sections 2.4–2.5 & 3.2.
+// Browse only numbered zones from this rehearsal. No live outputs or engineering controls.
+let ready=false,detail={},browse=false,cursor=0,lcd,more,up,down,esc,mute;
+const trim=(x,n)=>String(x||'').slice(0,n);
+const zoneLabel=n=>'Zone '+String(n).padStart(4,'0');
+function paint(){
+ const active=detail.active===true,zones=active&&Array.isArray(detail.zones)?detail.zones:[];
+ face.dataset.fire=active?'yes':'no';face.dataset.extra=zones.length>1?'yes':'no';
+ mute.disabled=!active||detail.ack===true;
+ more.disabled=!active||!zones.length;
+ more.setAttribute('aria-pressed',String(browse));
+ cursor=Math.max(0,Math.min(cursor,zones.length-1));up.disabled=!browse||cursor===0;down.disabled=!browse||cursor>=zones.length-1;esc.disabled=!browse;
+ const zone=zones[cursor],lines=browse&&zone?['ZONES IN FIRE',zoneLabel(zone[0])+' · '+trim(zone[1],75),(cursor+1)+' of '+zones.length,detail.unassigned?'Other inputs have no numbered zone':'']:
+ [active?(detail.ack?'FIRE · ACKNOWLEDGED':'FIRE ALARM'):'NORMAL',
+  active?(trim(detail.input,82)||'Fire alarm'):(detail.clock?'Watching drill inputs':'FIRE DRILL PRACTICE'),
+  active&&detail.assignment?trim(detail.assignment,80):'',detail.clock?trim(detail.clock,26):''];
+ lcd.replaceChildren(...lines.filter(Boolean).map((t,i)=>{const n=document.createElement(i?'p':'strong');n.textContent=t;return n;}));fit();
+}
 document.addEventListener('zone-mx-drill-status',e=>{
  if(!ready||!e.detail)return;
- const d=e.detail,active=d.active===true;
- face.dataset.fire=active?'yes':'no';
- face.querySelector('.drill-mute').disabled=!active||d.ack;
- const lcd=face.querySelector('.mx-lcd');
- const lines=[active?(d.ack?'FIRE · ACKNOWLEDGED':'FIRE ALARM'):'NORMAL',
-  active?(String(d.input||'').slice(0,82)||'Fire alarm'):(d.clock?'Watching drill inputs':'FIRE DRILL PRACTICE'),
-  active&&d.assignment?String(d.assignment).slice(0,80):'',d.clock?String(d.clock).slice(0,26):''].filter(Boolean);
- lcd.replaceChildren(...lines.map((s,i)=>{const n=document.createElement(i===0?'strong':'p');n.textContent=s;return n;}));fit();
+ const d=e.detail;
+ if(!d.active||d.run!==detail.run||!d.zones?.length){browse=false;cursor=0;}
+ detail=d;paint();
 });
 window.addEventListener('resize',fit);
 try{
  const {mxproFascia}=await import('/apps/findr/app/test-builds/panel-faces.mjs');
  face.innerHTML=mxproFascia();
  face.querySelector('.mx-enclosure').setAttribute('aria-label','MxPro 5 face · Zone Sketch simulated detector readout');
- for(const b of face.querySelectorAll('button')){b.tabIndex=-1;b.setAttribute('aria-disabled','true');}
- face.querySelector('.mx-leds').innerHTML='<li><i class="power"></i>Power</li><li><i class="fire"></i>Fire</li>';
+ for(const b of face.querySelectorAll('button')){b.disabled=true;b.title='Not simulated in this drill';}
+ lcd=face.querySelector('.mx-lcd');
+ const bind=(id,handler)=>{const b=face.querySelector('[data-key="'+id+'"]');b.title='';b.onclick=handler;return b;};
+ up=bind('up',()=>{cursor--;paint();});down=bind('down',()=>{cursor++;paint();});
+ esc=bind('esc',()=>{browse=false;paint();more.focus();});
+ face.querySelector('.mx-leds').innerHTML='<li><i class="power"></i>Power</li><li><i class="fire"></i>Fire</li><li><i class="extra"></i>More alarms</li>';
  const labels=face.querySelector('.mx-printed'),printedMute=labels.children[1];
  labels.removeAttribute('aria-label');
- const mute=document.createElement('button');mute.type='button';mute.textContent='MUTE';mute.className='drill-mute';mute.disabled=true;
+ more=document.createElement('button');more.type='button';more.textContent='MORE ALARMS';more.disabled=true;
+ more.onclick=()=>{if(!browse){browse=true;cursor=0;}else cursor=(cursor+1)%detail.zones.length;paint();};
+ labels.children[0].replaceWith(more);
+ mute=document.createElement('button');mute.type='button';mute.textContent='MUTE';mute.className='drill-mute';mute.disabled=true;
  mute.setAttribute('aria-label','Acknowledge practice alarm');mute.onclick=()=>signal('zone-mx-drill-ack');
  printedMute.replaceWith(mute);
- ready=true;fit();signal('zone-mx-face-ready');
+ ready=true;paint();signal('zone-mx-face-ready');
 }catch{signal('zone-mx-face-unavailable');}
 </script></body></html>

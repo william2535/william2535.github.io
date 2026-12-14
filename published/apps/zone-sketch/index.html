@@ -8757,6 +8757,7 @@ function practiceAsFitInputs(data,devices){
   o.practiceCfpSlot=practiceCfpSlot(wiredZone?.number);
   o.practiceAsFit=loopText+' · '+zoneText;
   const zoneNumber=Number(zone?.number);o.practiceZone=Number.isInteger(zoneNumber)&&zoneNumber>=1&&zoneNumber<=32?zoneNumber:null;
+  o.practiceMxZone=Number.isInteger(zoneNumber)&&zoneNumber>=1&&zoneNumber<=2000?zoneNumber:null;
  }
  return [...types];
 }
@@ -11655,7 +11656,7 @@ function firePracticePanelFrame(){
   for(const event of r.practicePanelTrace.events)if(event.kind!=='practice-alarm'){
    const hit=inputs[i++],kind=event.kind==='practice-call-point'?'Call point':'Detector';
    const label=hit?.device?.name||hit?.name||kind,part=hit?.device&&model.parts?floorAt(hit.device):null;
-   labels.set(event.sequence,{kind,label,floor:part?.local.name||(!model.parts?model.name:null),assignment:hit?.device?.practiceAsFit||'',zone:hit?.device?.practiceZone??null,cfpSlot:slotCounts.get(hit?.device?.practiceCfpSlot)===1?hit.device.practiceCfpSlot:null});
+   labels.set(event.sequence,{kind,label,floor:part?.local.name||(!model.parts?model.name:null),assignment:hit?.device?.practiceAsFit||'',zone:hit?.device?.practiceZone??null,mxZone:hit?.device?.practiceMxZone??null,cfpSlot:slotCounts.get(hit?.device?.practiceCfpSlot)===1?hit.device.practiceCfpSlot:null});
   }
   state={labels,ackAt:null};practicePanelStates.set(r,state);return state;
  }
@@ -11680,6 +11681,17 @@ function firePracticePanelFrame(){
     const loc=state.labels.get(e.sequence);
     return {name:[loc.label,loc.floor].filter(Boolean).join(' · '),assignment:loc.assignment};
    });
+  }
+  if(mxDrillModel==='mxpro5'&&el('PracticePanelModel').value===mxDrillModel){
+   const zones=new Map();let unassigned=false;
+   for(const e of active?events:[]){
+    const loc=state?.labels.get(e.sequence);if(!loc)continue;
+    if(loc.mxZone==null){unassigned=true;continue;}
+    if(!zones.has(loc.mxZone))zones.set(loc.mxZone,[loc.label,loc.floor].filter(Boolean).join(' · '));
+   }
+   mxDrillSnapshot.run=r?.key||'';
+   mxDrillSnapshot.zones=[...zones].slice(0,64);
+   mxDrillSnapshot.unassigned=unassigned;
   }
   if(mxDrillModel==='c-tec-cfp-standard'&&el('PracticePanelModel').value===mxDrillModel){
    mxDrillSnapshot={...practiceCfpReplay(active,events,state?.labels||new Map()),ack};
