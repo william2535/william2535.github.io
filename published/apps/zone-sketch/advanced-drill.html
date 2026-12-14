@@ -25,7 +25,7 @@ body{display:grid;place-items:center}
 <script type="module">
 const face=document.getElementById('face');
 const signal=type=>window.frameElement?.dispatchEvent(new CustomEvent(type));
-const fit=()=>{const h=face.offsetHeight;if(h)face.style.setProperty('--scale',Math.min(1,(innerWidth-16)/510,(innerHeight-16)/h));};
+const fit=()=>{const h=face.offsetHeight;if(h)face.style.setProperty('--scale',Math.max(.05,Math.min((innerWidth-16)/510,(innerHeight-16)/h)));};
 let ready=false;
 document.addEventListener('zone-mx-drill-status',e=>{
  if(!ready||!e.detail)return;
