@@ -24,7 +24,6 @@ function paint(){
  const label=data.unmapped&&active?'Fire alarm; some inputs have no unique wired zone 1–8.':active?'Fire alarm':'Normal practice';
  const labels={SOUNDERS:'Silence/Sound Alarm',BUZZER:'Alarm/Fault Warning Silence',LAMP_TEST:'Lamp Test',RESET:'Reset',MODE:'Mode',SELECT:'Select',ENTER:'Enter'};
  const configured={SOUNDERS:keyEnabled&&active,BUZZER:active&&!ack,LAMP_TEST:true};
- const focus=face.contains(document.activeElement)?document.activeElement.dataset.key:null;
  const wrapper=document.createElement('div');
  wrapper.innerHTML=makeFace({physicalKeys:Object.entries(labels).map(([id,label])=>({id,label,enabled:configured[id]===true}))},{
   zones:Array.from({length:8},(_,i)=>({number:i+1,fireState:test?'on':!active||!slots.includes(i+1)?'off':silenced?'on':'flashing',statusState:test?'on':'off'})),
@@ -35,8 +34,22 @@ function paint(){
  view.removeAttribute('tabindex');view.setAttribute('aria-label',label);
  for(const node of wrapper.querySelectorAll('.sigma-face-controls,.cfp-view-note,.cfp-reference-photo'))node.remove();
  for(const node of wrapper.querySelectorAll('[data-key=RESET],[data-key=MODE],[data-key=SELECT],[data-key=ENTER]'))node.title='Not simulated in this fire drill';
- face.replaceChildren(wrapper.firstElementChild);
- if(focus&&!control(focus)?.disabled)control(focus)?.focus({preventScroll:true});
+ // Keep the real keys (and their hit targets) mounted across replay updates.
+ if(!face.firstElementChild)face.append(wrapper.firstElementChild);
+ else{
+  face.querySelector('.sigma-viewport').setAttribute('aria-label',label);
+  for(const next of wrapper.querySelectorAll('[data-sigma-led]')){
+   const led=face.querySelector('[data-sigma-led="'+next.dataset.sigmaLed+'"]');
+   if(led.className!==next.className)led.className=next.className;
+   led.setAttribute('aria-label',next.getAttribute('aria-label'));
+  }
+  const display=face.querySelector('.sigma-seven-segment'),next=wrapper.querySelector('.sigma-seven-segment');
+  if(display.dataset.display!==next.dataset.display)display.replaceWith(next);
+  for(const id of Object.keys(configured))control(id).disabled=!configured[id];
+  const key=control('KEYSWITCH'),newKey=wrapper.querySelector('[data-key=KEYSWITCH]');
+  for(const attr of ['aria-label','aria-pressed'])key.setAttribute(attr,newKey.getAttribute(attr));
+  key.querySelector('i').classList.toggle('turned',keyEnabled);
+ }
  fit();
 }
 document.addEventListener('zone-mx-drill-status',e=>{if(e.detail){data=e.detail;paint();}});

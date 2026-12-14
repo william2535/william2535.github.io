@@ -8730,6 +8730,15 @@ function practiceAsFitInputs(data,devices){
   zones.set(z.id,z);
   zoneRecords.set(z.id,(zoneRecords.get(z.id)||0)+1);
  }
+ const vigilonSlot=value=>{
+  if(typeof value!=='number'&&(typeof value!=='string'||!/^\d+$/.test(value.trim())))return null;
+  const n=Number(value);return Number.isInteger(n)&&n>=1&&n<=32?n:null;
+ };
+ const numbers=new Map();
+ for(const z of data.zones||[]){
+  const n=vigilonSlot(z.number);
+  if(n!=null)numbers.set(n,(numbers.get(n)||0)+1);
+ }
  const zoneShapes=(data.shapes||[]).filter(s=>zones.has(s.zone)&&s.points?.length>=3);
  const circuits=new Map(),types=new Set();
  for(const c of data.circuits||[]){
@@ -8759,6 +8768,8 @@ function practiceAsFitInputs(data,devices){
   o.practiceAsFit=loopText+' · '+zoneText;
   const zoneNumber=Number(zone?.number);o.practiceZone=Number.isInteger(zoneNumber)&&zoneNumber>=1&&zoneNumber<=32?zoneNumber:null;
   o.practiceMxZone=Number.isInteger(zoneNumber)&&zoneNumber>=1&&zoneNumber<=2000?zoneNumber:null;
+  const vigilonZone=vigilonSlot(zone?.number);
+  o.practiceVigilonZone=zoneRecords.get(zone?.id)===1&&numbers.get(vigilonZone)===1&&only?.type==='addressable'?vigilonZone:null;
  }
  return [...types];
 }
@@ -11362,7 +11373,7 @@ function firePracticePanelFrame(){
  const findrViews={fire:{prefix:'Findr',picker:'PracticePanelModel',host:'PracticePanel',catalogue:findrFireEmulators},intruder:{prefix:'IntruderFindr',picker:'IntruderFindrModel',host:'IntruderFindrBody',catalogue:findrIntruderEmulators}};
  for(const view of Object.values(findrViews)){view.tab='trainer';view.mounted='';}
  let mxDrillReady=false,mxDrillFailed=false,mxDrillSnapshot=null,mxDrillLast='',mxSettingsOpen=false,mxDrillModel='';
- const mxFaceModels=new Set(['mxpro5','gent-sentri-one','c-tec-cfp-standard','twinflex','kentec-sigma-cp']);
+ const mxFaceModels=new Set(['mxpro5','gent-sentri-one','c-tec-cfp-standard','twinflex','kentec-sigma-cp','gent-vigilon']);
  let xfpDrillReady=false,xfpDrillFailed=false,xfpDrillSnapshot=null,xfpDrillLast='';
  function syncXfpDrill(){
   const frame=el('XfpDrillFrame'), data=xfpDrillSnapshot;
@@ -11413,7 +11424,7 @@ function firePracticePanelFrame(){
    frame.hidden=!drill||!ready;el('MxDrillNote').hidden=frame.hidden||isXfp;
    el('PracticePanel').toggleAttribute('data-mx-face',!frame.hidden);
    el('FindrExternal').hidden=drill;
-   if(drill&&el(view.host).open&&!frame.hasAttribute('src'))frame.src=isXfp?'./xfp-drill.html':selected==='gent-sentri-one'?'./sentri-drill.html':selected==='c-tec-cfp-standard'?'./cfp-drill.html':selected==='twinflex'?'./twinflex-drill.html':selected==='kentec-sigma-cp'?'./sigma-drill.html':'./advanced-drill.html';
+   if(drill&&el(view.host).open&&!frame.hasAttribute('src'))frame.src=isXfp?'./xfp-drill.html':selected==='gent-sentri-one'?'./sentri-drill.html':selected==='c-tec-cfp-standard'?'./cfp-drill.html':selected==='twinflex'?'./twinflex-drill.html':selected==='kentec-sigma-cp'?'./sigma-drill.html':selected==='gent-vigilon'?'./vigilon-drill.html':'./advanced-drill.html';
    if(faceOnly||drill){
     item('Title').textContent=info.name+' · FINDR';
     item('Trainer').setAttribute('aria-pressed','false');item('MenuMap').setAttribute('aria-pressed','false');if(isXfp)syncXfpDrill();else syncMxDrill();return;
@@ -11665,7 +11676,7 @@ function firePracticePanelFrame(){
   for(const event of r.practicePanelTrace.events)if(event.kind!=='practice-alarm'){
    const hit=inputs[i++],kind=event.kind==='practice-call-point'?'Call point':'Detector';
    const label=hit?.device?.name||hit?.name||kind,part=hit?.device&&model.parts?floorAt(hit.device):null;
-   labels.set(event.sequence,{kind,label,floor:part?.local.name||(!model.parts?model.name:null),assignment:hit?.device?.practiceAsFit||'',zone:hit?.device?.practiceZone??null,mxZone:hit?.device?.practiceMxZone??null,cfpSlot:slotCounts.get(hit?.device?.practiceCfpSlot)===1?hit.device.practiceCfpSlot:null,wiredZoneName:hit?.device?.practiceWiredZoneName||''});
+   labels.set(event.sequence,{kind,label,floor:part?.local.name||(!model.parts?model.name:null),assignment:hit?.device?.practiceAsFit||'',zone:hit?.device?.practiceZone??null,mxZone:hit?.device?.practiceMxZone??null,vigilonZone:hit?.device?.practiceVigilonZone??null,cfpSlot:slotCounts.get(hit?.device?.practiceCfpSlot)===1?hit.device.practiceCfpSlot:null,wiredZoneName:hit?.device?.practiceWiredZoneName||''});
   }
   state={labels,ackAt:null};practicePanelStates.set(r,state);return state;
  }
@@ -11690,6 +11701,11 @@ function firePracticePanelFrame(){
     const loc=state.labels.get(e.sequence);
     return {name:[loc.label,loc.floor].filter(Boolean).join(' · '),assignment:loc.assignment};
    });
+  }
+  if(mxDrillModel==='gent-vigilon'&&el('PracticePanelModel').value===mxDrillModel){
+   const vigilonInput=loc=>({kind:loc.kind,name:[loc.label,loc.floor].filter(Boolean).join(' · '),zone:loc.vigilonZone});
+   const others=active?events.filter(e=>e.sequence!==alarm?.causeSequence&&state?.labels.has(e.sequence)).slice(0,63).map(e=>vigilonInput(state.labels.get(e.sequence))):[];
+   mxDrillSnapshot={active,ack,run:r?.key||'',inputs:active?[first?vigilonInput(first):null,...others]:[]};
   }
   if(mxDrillModel==='mxpro5'&&el('PracticePanelModel').value===mxDrillModel){
    const zones=new Map();let unassigned=false;
