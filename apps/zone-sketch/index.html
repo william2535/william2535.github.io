@@ -11530,9 +11530,9 @@ function firePracticePanelFrame(){
    orisecArmSession=globalThis.crypto?.randomUUID?.()||String(Math.random()).slice(2);
    const frame=el('OrisecArmFrame');el('PanelFloat').setAttribute('data-keypad-only','');
    linkedIntruderFace=selected;
-   const texecom=selected==='texecom-premier-elite',galaxy=selected==='galaxy-dimension',scantronic=selected==='scantronic-ion';
-   frame.title=texecom?'Texecom Premier Elite LCDLP simulated arming keypad':galaxy?'Honeywell Galaxy Dimension simulated arming keypad':scantronic?'Scantronic i-on KEY-KP01 simulated arming keypad':'Orisec CP simulated arming keypad';
-   frame.hidden=false;frame.src=(texecom?'./texecom-keypad.html':galaxy?'./galaxy-keypad.html':scantronic?'./scantronic-keypad.html':'./orisec-keypad.html')+'?session='+encodeURIComponent(orisecArmSession);
+   const texecom=selected==='texecom-premier-elite',galaxy=selected==='galaxy-dimension',scantronic=selected==='scantronic-ion',pyronix=selected==='pyronix-enforcer';
+   frame.title=texecom?'Texecom Premier Elite LCDLP simulated arming keypad':galaxy?'Honeywell Galaxy Dimension simulated arming keypad':scantronic?'Scantronic i-on KEY-KP01 simulated arming keypad':pyronix?'Pyronix Enforcer V11 simulated arming keypad':'Orisec CP simulated arming keypad';
+   frame.hidden=false;frame.src=(texecom?'./texecom-keypad.html':galaxy?'./galaxy-keypad.html':scantronic?'./scantronic-keypad.html':pyronix?'./pyronix-keypad.html':'./orisec-keypad.html')+'?session='+encodeURIComponent(orisecArmSession);
   }
   openFloatingPanel('intruder');
  }
@@ -11549,7 +11549,7 @@ function firePracticePanelFrame(){
    orisecWaveSession=orisecArmSession;hordeArmStage='';startPreparedHorde(true);
   }
  });
- for(const [event,choice,label] of [['zone-texecom-practice','texecom-premier-elite','Texecom'],['zone-galaxy-practice','galaxy-dimension','Galaxy'],['zone-scantronic-practice','scantronic-ion','Scantronic']])el('OrisecArmFrame').addEventListener(event,e=>{
+ for(const [event,choice,label] of [['zone-texecom-practice','texecom-premier-elite','Texecom'],['zone-galaxy-practice','galaxy-dimension','Galaxy'],['zone-scantronic-practice','scantronic-ion','Scantronic'],['zone-pyronix-practice','pyronix-enforcer','Pyronix']])el('OrisecArmFrame').addEventListener(event,e=>{
   if(linkedIntruderFace!==choice||!orisecArmSession||e.detail?.session!==orisecArmSession)return;
   if(e.detail.type==='close'){closeFloatingPanel(true);return;}
   if(!hordeArmStage)return;
@@ -14376,8 +14376,8 @@ function paintHorde(){
  el('HordeIntruderControls').hidden=camera;
  el('IntruderFindrPanel').hidden=model.discipline!=='security';
  const keypadChoice=el('IntruderFindrModel').value,trainingNote=el('OrisecTrainingNote');
- trainingNote.hidden=camera||!['orisec-cp','texecom-premier-elite','galaxy-dimension','scantronic-ion'].includes(keypadChoice);
- const trainingText=keypadChoice==='texecom-premier-elite'?'Texecom practice display · input numbers are demo labels, not wired zone numbers.':keypadChoice==='galaxy-dimension'?'Galaxy practice display · input numbers are demo labels, not wired zone numbers.':keypadChoice==='scantronic-ion'?'Scantronic practice display · input numbers are demo labels, not wired zone numbers.':'Orisec practice display · virtual zones only.';
+ trainingNote.hidden=camera||!['orisec-cp','texecom-premier-elite','galaxy-dimension','scantronic-ion','pyronix-enforcer'].includes(keypadChoice);
+ const trainingText=keypadChoice==='texecom-premier-elite'?'Texecom practice display · input numbers are demo labels, not wired zone numbers.':keypadChoice==='galaxy-dimension'?'Galaxy practice display · input numbers are demo labels, not wired zone numbers.':keypadChoice==='scantronic-ion'?'Scantronic practice display · input numbers are demo labels, not wired zone numbers.':keypadChoice==='pyronix-enforcer'?'Pyronix practice display · input numbers are demo labels, not wired zone numbers.':'Orisec practice display · virtual zones only.';
  if(trainingNote.textContent!==trainingText)trainingNote.textContent=trainingText;
  el('HordeIntruderMode').disabled=busy||walk.mode==='running';el('HordeIntruderMode').value=horde.intruderMode;
  el('HordeCount').disabled=busy||walk.mode==='running';
@@ -14498,7 +14498,7 @@ el('HordeRun').onclick=()=>{
  if(!hordeReadyToStart()||!hordePaths().length)return;
  if(model.discipline==='security'){
   if(!hordeArmStage)hordeArmStage='check';
-  if(['orisec-cp','texecom-premier-elite','galaxy-dimension','scantronic-ion'].includes(el('IntruderFindrModel').value)){showOrisecArm();paintHorde();return;}
+  if(['orisec-cp','texecom-premier-elite','galaxy-dimension','scantronic-ion','pyronix-enforcer'].includes(el('IntruderFindrModel').value)){showOrisecArm();paintHorde();return;}
   findrViews.intruder.tab='trainer';
   openFloatingPanel('intruder');fitFloatingPanel();paintHorde();
   (hordeArmStage==='set'?el('ArmContinue'):el('ArmStep')).focus({preventScroll:true});
