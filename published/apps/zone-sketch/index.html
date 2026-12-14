@@ -11498,7 +11498,7 @@ function firePracticePanelFrame(){
   if(status===orisecLastAlert)return;
   const frame=el('OrisecArmFrame'),doc=frame.contentDocument;if(!doc)return;
   orisecLastAlert=status;
-  doc.dispatchEvent(new CustomEvent('zone-simulation-alert',{detail:{session:orisecWaveSession,level,phase,zone,firstZone:linkedIntruderFace==='texecom-premier-elite'?practiceFirstInput():null}}));
+  doc.dispatchEvent(new CustomEvent('zone-simulation-alert',{detail:{session:orisecWaveSession,level,phase,zone,firstZone:linkedIntruderFace!=='orisec-cp'?practiceFirstInput():null}}));
  }
  function practiceFirstInput(){
   const id=horde.hits.keys().next().value;
@@ -11517,9 +11517,9 @@ function firePracticePanelFrame(){
    orisecArmSession=globalThis.crypto?.randomUUID?.()||String(Math.random()).slice(2);
    const frame=el('OrisecArmFrame');el('PanelFloat').setAttribute('data-keypad-only','');
    linkedIntruderFace=selected;
-   const texecom=selected==='texecom-premier-elite';
-   frame.title=texecom?'Texecom Premier Elite LCDLP simulated arming keypad':'Orisec CP simulated arming keypad';
-   frame.hidden=false;frame.src=(texecom?'./texecom-keypad.html':'./orisec-keypad.html')+'?session='+encodeURIComponent(orisecArmSession);
+   const texecom=selected==='texecom-premier-elite',galaxy=selected==='galaxy-dimension';
+   frame.title=texecom?'Texecom Premier Elite LCDLP simulated arming keypad':galaxy?'Honeywell Galaxy Dimension simulated arming keypad':'Orisec CP simulated arming keypad';
+   frame.hidden=false;frame.src=(texecom?'./texecom-keypad.html':galaxy?'./galaxy-keypad.html':'./orisec-keypad.html')+'?session='+encodeURIComponent(orisecArmSession);
   }
   openFloatingPanel('intruder');
  }
@@ -11536,13 +11536,13 @@ function firePracticePanelFrame(){
    orisecWaveSession=orisecArmSession;hordeArmStage='';startPreparedHorde(true);
   }
  });
- el('OrisecArmFrame').addEventListener('zone-texecom-practice',e=>{
-  if(linkedIntruderFace!=='texecom-premier-elite'||!orisecArmSession||e.detail?.session!==orisecArmSession)return;
+ for(const [event,choice,label] of [['zone-texecom-practice','texecom-premier-elite','Texecom'],['zone-galaxy-practice','galaxy-dimension','Galaxy']])el('OrisecArmFrame').addEventListener(event,e=>{
+  if(linkedIntruderFace!==choice||!orisecArmSession||e.detail?.session!==orisecArmSession)return;
   if(e.detail.type==='close'){closeFloatingPanel(true);return;}
   if(!hordeArmStage)return;
   if(e.detail.type==='unavailable'){
    clearOrisecArm();el('FloatAlert').hidden=false;
-   el('FloatAlert').textContent='Texecom keypad unavailable. Close this window and reconnect to FINDR to try again.';
+   el('FloatAlert').textContent=label+' keypad unavailable. Close this window and reconnect to FINDR to try again.';
    return;
   }
   if(e.detail.type!=='set'||el('OrisecArmFrame').contentDocument?.documentElement?.dataset.armStatus!=='full-set'||model?.discipline!=='security'||horde.mode==='running')return;
@@ -14346,8 +14346,8 @@ function paintHorde(){
  el('HordeIntruderControls').hidden=camera;
  el('IntruderFindrPanel').hidden=model.discipline!=='security';
  const keypadChoice=el('IntruderFindrModel').value,trainingNote=el('OrisecTrainingNote');
- trainingNote.hidden=camera||!['orisec-cp','texecom-premier-elite'].includes(keypadChoice);
- const trainingText=keypadChoice==='texecom-premier-elite'?'Texecom practice display · input numbers are demo labels, not wired zone numbers.':'Orisec practice display · virtual zones only.';
+ trainingNote.hidden=camera||!['orisec-cp','texecom-premier-elite','galaxy-dimension'].includes(keypadChoice);
+ const trainingText=keypadChoice==='texecom-premier-elite'?'Texecom practice display · input numbers are demo labels, not wired zone numbers.':keypadChoice==='galaxy-dimension'?'Galaxy practice display · input numbers are demo labels, not wired zone numbers.':'Orisec practice display · virtual zones only.';
  if(trainingNote.textContent!==trainingText)trainingNote.textContent=trainingText;
  el('HordeIntruderMode').disabled=busy||walk.mode==='running';el('HordeIntruderMode').value=horde.intruderMode;
  el('HordeCount').disabled=busy||walk.mode==='running';
@@ -14468,7 +14468,7 @@ el('HordeRun').onclick=()=>{
  if(!hordeReadyToStart()||!hordePaths().length)return;
  if(model.discipline==='security'){
   if(!hordeArmStage)hordeArmStage='check';
-  if(['orisec-cp','texecom-premier-elite'].includes(el('IntruderFindrModel').value)){showOrisecArm();paintHorde();return;}
+  if(['orisec-cp','texecom-premier-elite','galaxy-dimension'].includes(el('IntruderFindrModel').value)){showOrisecArm();paintHorde();return;}
   findrViews.intruder.tab='trainer';
   openFloatingPanel('intruder');fitFloatingPanel();paintHorde();
   (hordeArmStage==='set'?el('ArmContinue'):el('ArmStep')).focus({preventScroll:true});
