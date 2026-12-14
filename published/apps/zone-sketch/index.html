@@ -2580,7 +2580,7 @@ body.cctvWorkspace .busy{z-index:120}
 <footer>
 <nav id="wbTools"><button data-kit="sofa"></button><button data-kit="chair"></button><button data-kit="table"></button><button data-kit="desk"></button><button data-kit="bed"></button><button data-kit="shelf"></button><button data-kit="wire"><svg viewBox="0 0 40 30" width="42" height="37"><path d="M4 4v18q0 8 9 3L30 6q6-4 6 3v17" stroke="#f59a4b" fill="none" stroke-width="4" stroke-linecap="round"/></svg>Cable</button><button id="wbMore" aria-label="Browse all objects" aria-haspopup="dialog"><b>•••</b>More</button></nav>
 <nav id="wbCable"><button id="wbNext">Next run</button><button id="wbBack">Nearer</button><button id="wbFar">Further</button><button id="wbDown">−10 cm</button><button id="wbUp">+10 cm</button></nav>
-<nav id="wbFoot"><button id="wbRotate">Rotate</button><button id="wbFocus">Centre</button><button id="wbOrigin">Fire here</button><button id="wbRemove">Remove top</button></nav>
+<nav id="wbFoot"><button id="wbRotate">Rotate</button><button id="wbFocus">Centre</button><button id="wbOthers" hidden aria-pressed="false" aria-label="Show other cable runs">Show all</button><button id="wbOrigin">Fire here</button><button id="wbRemove">Remove top</button></nav>
 <div id="wbInfo"></div></footer>
 <dialog id="wbLibrary" aria-label="Object catalogue">
 <div class="wbLine"><strong>Object catalogue</strong><button id="wbDismiss" autofocus>Close</button></div>
@@ -9046,7 +9046,7 @@ function orbitMove(){
   const {w,h}=model,extras=hordeSurround()?hordePaths():[];
   orbitCache={sw:Math.max(w,...extras.map(([a])=>2*Math.abs(a.x-w/2)+.6)),sh:Math.max(h,...extras.map(([a])=>2*Math.abs(a.y-h/2)+.6)),top:scene._wallFitHeight||visualWallHeight,
    walls:model.walls.map(pair=>[...pair,wallPreviewHeight(pair,visualWallHeight)]),
-   runs:!el('WireShow').hidden&&el('WireShow').getAttribute('aria-pressed')==='true'?wireRoutes(model).map(r=>r.points.map(q=>point(q.x*w,q.y*h,q.z))):[]};
+   runs:!el('WireShow').hidden&&el('WireShow').getAttribute('aria-pressed')==='true'?wireRoutes(model).filter(r=>!wirePaired(r)).map(r=>r.points.map(q=>point(q.x*w,q.y*h,q.z))):[]};
  }
  if(!orbitFrame)orbitFrame=requestAnimationFrame(orbitPaint);
 }
@@ -9073,7 +9073,11 @@ function orbitPaint(){
  for(const r of runs)path(r.map(p=>xy(p.x,p.y,p.z)),null,'#d94d24',2);
  const dot=(p,r,col)=>{c.beginPath();c.arc(...p,r/k,0,Math.PI*2);c.fillStyle=col;c.fill();c.strokeStyle='#fff';c.lineWidth=1/k;c.stroke()};
  for(const part of model.parts||[{local:model,x:0,w,h}])for(const b of part.local.fuelBlocks||[])dot(xy(part.x+b.x*part.w,b.y*part.h),7,loadTypes[b.type].color);
- for(const o of model.devices)dot(xy(o.x,o.y,heightOf(o)),o.id===selected?6:3,o.color||'#11597b');
+ for(const o of model.devices){
+  const p=xy(o.x,o.y,heightOf(o)),kind=equipmentKind(o);
+  if(kind)paintEquipment(c,kind,...p,(o.id===selected?28:21)/k);
+  else dot(p,o.id===selected?6:3,o.color||'#11597b');
+ }
  if(isFire()&&fire.origin)dot(xy(fire.origin.x,fire.origin.y),7,'#ff622d');
  if(isFire()&&fire.run?.crowd)for(const p of fire.run.crowd){const q=fireCrowdFrame(p,fire.clock);if(q&&q.status!=='exit')dot(xy(q.x,q.y,1),3,'#d06438')}
  orbitSheet.style.display='block';scene.style.opacity='0';
@@ -9292,6 +9296,12 @@ function refreshCameraPov(){
     for(const {a,b} of model.doors||[])wall(a,b,2.05,2.4);
     for(const {a,b} of model.siteWindows||model.demoWindows||[]){wall(a,b,0,.9);wall(a,b,2.05,2.4);}
     for(const {a,b,kind} of model.siteShutters||[])if(kind==='shutter')quad([132,155,167],a,b,0,2.4);
+   }
+   const emit=equipmentPrimitive(primitive);
+   for(const item of equipmentList(model)){
+    if(item.id===cam.id)continue;
+    const forward=(item.x-cam.x)*Math.cos(heading*rad)+(item.y-cam.y)*Math.sin(heading*rad);
+    if(forward*Math.cos(pitch*rad)-(item.z-height)*Math.sin(pitch*rad)>.08-equipmentMesh(item.kind).radius)equipmentFaces(item,emit);
    }
    const pixels=ctx.createImageData(W,H);
    const depth=projectCameraPov(cam,view,primitive,W,H,pixels.data);
@@ -14850,6 +14860,7 @@ function firePOVLayout(part){
   const side=d.fireEscape===-1?-1:1,rotation=Math.atan2((d.b.x-d.a.x)*side,(d.a.y-d.b.y)*side)*180/Math.PI;
   saved.signs.push({...n,type:d.fireExit?'fireEvacExit':'fireEvacArrow',rotation});
  }
+ saved.fixtures=equipmentList(local).map(global);
  saved.links=[];
  for(const upper of model.parts||[])for(const {lower,from,to} of upper.down||[]){
   if(upper!==part&&lower!==part)continue;
@@ -14929,6 +14940,218 @@ function setWireVisible(on){
  el('WireShow').textContent=on?'Hide as-fit':'Show as-fit';
 }
 el('WireShow').onclick=()=>{setWireVisible(el('WireShow').getAttribute('aria-pressed')!=='true');draw();};
+// Shared illustrative equipment. All dimensions are visual only, in metres.
+// +X is the face, +Y is across the housing, +Z is up.
+function equipmentKind(o){
+ const k=o.glyph||o.type;
+ if(!k||['you','fireEvacExit','fireEvacArrow','fireWayfindingSign'].includes(k))return '';
+ if(['cctvPtz','cctvDome','cctvFisheye','cctvTurret','cctvPanoramic','cctvMulti'].includes(k))return 'dome';
+ if(o.type==='camera'||isCameraType(k))return 'camera';
+ if(k==='sec360'||o.radial&&o.type==='detector')return 'omni';
+ if(o.type==='detector'||intruderCoverageKind(k)||k==='accessExitPir')return 'pir';
+ if(k==='mcp'||/Mcp$/.test(k))return 'call';
+ if(k==='accessBreakGlass'||k==='accessEmergency')return 'release';
+ if(k==='fireMulti')return 'multi';
+ if(fireKinds[k]==='heat')return 'heat';
+ if(fireKinds[k]==='smoke'||k==='fireCo'||k==='fireSampling')return 'smoke';
+ if(/Sounder|^sounder$|Speaker|secInternal/.test(k))return 'sounder';
+ if(/beacon|strobe|remoteindicator/i.test(k))return 'beacon';
+ if(/Contact|secShock|secRecessed|secRoller/.test(k))return 'contact';
+ if(/Keypad|secTouch/.test(k))return 'keypad';
+ if(/secBell|secDummy/.test(k))return 'siren';
+ if(k==='panel'||k==='repeater'||k==='fireVoice')return 'panel';
+ if(/Panel|Psu|Expander|accessAcu|Aspirating/.test(k))return 'cabinet';
+ if(/Nvr|Dvr|Switch|Poe|Router|Patch|Nas/.test(k))return 'network';
+ if(/Reader|Prox|accessSmart|Intercom|Doorbell|accessBio/.test(k))return 'reader';
+ if(/Panic|HoldUp|accessRte/.test(k))return 'button';
+ if(/Maglock|Strike|DoubleMag/.test(k))return 'lock';
+ if(/Beam|^beam$|Flame/.test(k))return 'beam';
+ if(k==='fireSprinkler')return 'sprinkler';
+ if(k==='fireAov'||k==='fireDamper')return 'vent';
+ if(k==='cctvMonitor')return 'monitor';
+ return 'module';
+}
+const equipmentMeshes=new Map(),equipmentImages=new Map();
+function equipmentMesh(kind){
+ if(equipmentMeshes.has(kind))return equipmentMeshes.get(kind);
+ const faces=[],white='#f7fafb',rim='#b9c6d1',silver='#8c9da9',dark='#202f41',black='#081320',red='#ec2827',wine='#951824',led='#ff4934',blue='#69d3ee',mint='#4cffaf';
+ function face(rgb,poly){
+  const [a,b,c]=poly,u=b.map((n,i)=>n-a[i]),v=c.map((n,i)=>n-a[i]);
+  const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],len=Math.hypot(...n);
+  if(!len)return;
+  faces.push({rgb:[1,3,5].map(i=>parseInt(rgb.slice(i,i+2),16)),normal:n.map(q=>q/len),poly});
+ }
+ function block(x,y,z,d,w,h,col){
+  const p=Array.from({length:8},(_,j)=>[x+(j&1?.5:-.5)*d,y+(j&2?.5:-.5)*w,z+(j&4?.5:-.5)*h]);
+  for(const ix of [[0,4,6,2],[1,3,7,5],[0,1,5,4],[2,6,7,3],[0,2,3,1],[4,5,7,6]])face(col,ix.map(i=>p[i]));
+ }
+ // A profile swept around the vertical axis, or the optical axis for lenses.
+ function round(x,y,z,profile,horizontal=false,N=14){
+  let last;
+  for(const [level,radius,col] of profile){
+   const ps=Array.from({length:N},(_,i)=>{
+    const a=2*Math.PI*i/N,u=radius*Math.cos(a),v=radius*Math.sin(a);
+    return horizontal?[x+level,y+u,z+v]:[x+u,y+v,z+level];
+   });
+   if(!last)face(col,ps.slice().reverse());
+   else for(let i=0;i<N;i++){const j=(i+1)%N;face(col,[last[i],last[j],ps[j],ps[i]]);}
+   last=ps;
+  }
+  face(profile.at(-1)[2],last);
+ }
+ const lens=(x,z,r)=>{
+  round(x,0,z,[[0,r,dark],[.012,r,black],[.016,r*.75,silver],[.018,r*.62,'#193a56'],[.022,r*.44,'#071421']],true,12);
+  block(x+.023,-r*.18,z+r*.21,.002,r*.22,r*.17,blue);
+ };
+ if(['smoke','multi','heat','omni'].includes(kind)){
+  const band=kind==='heat'?'#ed6f31':kind==='multi'?'#338cad':dark;
+  round(0,0,0,[[-.045,.072,white],[-.035,.094,white],[-.025,.094,rim],[-.022,.088,band],[.001,.088,band],[.006,.103,white],[.024,.103,white],[.028,.10,silver],[.032,.106,rim],[.052,.106,white]],false,18);
+  for(let i=0;i<18;i++){
+   const a=i*Math.PI/9,u=Math.cos(a),v=Math.sin(a);
+   block(.089*u,.089*v,-.011,.009,.009,.026,white);
+  }
+  if(kind==='heat'){
+   round(0,0,0,[[-.093,.01,red],[-.054,.013,wine],[-.044,.038,dark]],false,8);
+   for(const m of [-1,1]){block(.037*m,0,-.068,.009,.014,.055,rim);block(0,.037*m,-.068,.014,.009,.055,rim);}
+   block(0,0,-.094,.084,.012,.009,white);block(0,0,-.094,.012,.084,.009,white);
+  }else if(kind==='omni')round(0,0,0,[[-.104,.014,white],[-.095,.033,'#d3eaf6'],[-.072,.051,'#b9d8ed'],[-.043,.056,'#ecfaff']]);
+  else round(0,0,0,[[-.057,.047,white],[-.044,.064,rim]]);
+  block(.064,0,-.045,.016,.012,.008,led);
+ }else if(kind==='call'||kind==='release'){
+  const green=kind==='release',shell=green?'#08ab68':red;
+  block(0,0,0,.115,.174,.176,green?'#087048':wine);block(.058,0,0,.027,.183,.18,shell);
+  block(.072,0,.001,.004,.144,.096,dark);block(.076,0,.001,.006,.135,.086,white);
+  block(.08,0,0,.003,.036,.036,shell);block(.082,0,0,.002,.026,.026,white);
+  for(const m of [-1,1]){
+   block(.082,m*.047,0,.003,.031,.006,black);
+   for(const j of [-1,1])face(black,[[.084,m*.022,0],[.084,m*.04,.014*j],[.084,m*.04,0]]);
+  }
+  block(.074,0,.067,.004,.058,.009,white);block(.074,.066,.067,.005,.012,.01,black);
+ }else if(kind==='camera'){
+  block(-.11,0,-.018,.095,.05,.044,silver);block(-.147,0,-.018,.024,.113,.122,rim);
+  round(0,0,0,[[-.091,.054,rim],[-.068,.073,white],[.084,.073,white],[.088,.074,silver],[.105,.074,white],[.108,.066,dark]],true);
+  block(.05,0,.066,.183,.135,.018,white);lens(.108,0,.043);
+  for(const m of [-1,1])block(.11,.049*m,-.014,.008,.012,.018,rim);
+ }else if(kind==='dome'){
+  round(0,0,0,[[-.102,.028,black],[-.086,.056,'#162940'],[-.052,.084,'#314457'],[-.016,.09,dark],[-.009,.11,rim],[.031,.112,white],[.035,.112,silver],[.058,.112,white]]);
+  lens(.079,-.044,.039);block(.11,.02,.012,.006,.016,.008,mint);
+ }else if(kind==='pir'){
+  block(-.012,0,0,.10,.118,.184,rim);block(.044,0,.005,.048,.122,.173,white);
+  block(.07,0,.051,.009,.04,.013,dark);block(.076,0,.051,.004,.019,.008,led);
+  block(.07,0,-.021,.014,.095,.092,silver);
+  for(let i=0;i<6;i++)block(.08+.004*Math.sin(i*.58),0,.014-i*.014,.012,.088,.013,i%2?'#c0d9e7':'#e0f2f9');
+ }else if(kind==='sounder'||kind==='beacon'){
+  round(0,0,0,[[-.061,.102,wine],[-.016,.102,red],[-.01,.089,wine],[.035,.093,red],[.049,.1,wine],[.058,.1,red]],true);
+  if(kind==='beacon')round(.058,0,0,[[0,.084,white],[.04,.08,'#ffb057'],[.071,.055,'#ffd57d']],true);
+  else round(.059,0,0,[[0,.082,wine],[.003,.068,black],[.007,.04,wine],[.019,.032,red]],true);
+ }else if(['panel','keypad','cabinet','monitor'].includes(kind)){
+  const small=kind==='keypad',w=small?.195:.49,h=small?.188:.355;
+  block(0,0,0,.114,w,h,kind==='monitor'?black:rim);
+  block(.06,0,0,.025,w*.98,h*.975,kind==='monitor'?dark:white);
+  if(kind==='monitor')block(.074,0,0,.01,w*.91,h*.88,'#326281');
+  else if(kind==='cabinet'){
+   block(.074,0,h*.27,.012,w*.34,.03,dark);block(.081,.04,h*.27,.008,.01,.01,mint);
+   for(let j=0;j<5;j++)block(.075,-.155,-.04-.014*j,.005,.096,.006,silver);
+  }else{
+   block(.075,0,0,.012,w*.91,h*.86,kind==='panel'?'#354255':dark);
+   block(.083,0,h*.233,.008,w*.62,h*.196,blue);
+   for(let i=0;i<3;i++)for(let j=0;j<4;j++)block(.085,(small?i-1:i+.85)*w*.135,h*(.038-j*.122),.012,w*.092,h*.084,white);
+   if(!small){
+    block(.085,-.116,-.057,.009,.162,.143,wine);
+    for(let j=0;j<4;j++){block(.093,-.172,.001-.035*j,.009,.015,.015,[mint,red,'#ffc13b',rim][j]);block(.093,-.104,.001-.035*j,.009,.08,.009,white);}
+   }
+  }
+ }else if(kind==='network'){
+  block(0,0,0,.18,.45,.105,dark);block(.092,0,0,.014,.446,.095,'#43596b');
+  for(let i=0;i<8;i++){block(.1,-.174+.05*i,0,.008,.04,.032,black);block(.101,-.184+.05*i,.027,.008,.008,.006,i%3?mint:'#ffb125');}
+ }else if(kind==='contact'||kind==='lock'){
+  const large=kind==='lock';
+  for(const m of [-1,1])block(.016,m*(large?.067:.023),0,.094,large?.12:.038,large?.09:.136,large?silver:white);
+  block(.065,-.02,.03,.006,.012,.012,dark);
+ }else if(kind==='siren'){
+  block(0,0,0,.14,.32,.29,white);block(.07,0,-.103,.026,.309,.066,blue);
+  for(let i=-2;i<=2;i++)block(.071,i*.026,.043,.009,.012,.123,dark);
+ }else if(kind==='button'||kind==='reader'){
+  block(.01,0,0,.103,.119,.175,kind==='button'?silver:dark);
+  if(kind==='button')round(.062,0,0,[[0,.045,black],[.015,.041,mint]],true);
+  else{block(.065,0,.062,.01,.068,.008,mint);block(.065,0,-.011,.01,.057,.045,silver);}
+ }else if(kind==='vent'){
+  block(0,0,0,.12,.52,.412,rim);block(.062,0,0,.012,.47,.36,dark);
+  for(let j=0;j<7;j++)block(.081,0,-.154+.051*j,.035,.456,.018,white);
+ }else if(kind==='sprinkler'){
+  round(0,0,0,[[-.081,.048,silver],[-.075,.048,silver],[-.069,.009,red],[.013,.01,red],[.021,.072,white],[.04,.072,rim]]);
+  for(const m of [-1,1])block(0,m*.03,-.028,.009,.008,.096,silver);
+ }else{
+  block(0,0,0,.12,.16,.154,white);block(.061,0,0,.011,.144,.133,rim);
+  if(kind==='beam')lens(.067,0,.061);
+  else{block(.07,0,.01,.013,.083,.028,dark);block(.078,.026,.01,.005,.015,.012,mint);}
+ }
+ const radius=Math.max(...faces.flatMap(f=>f.poly.map(p=>Math.hypot(...p))));
+ const mesh={faces,radius};
+ equipmentMeshes.set(kind,mesh);return mesh;
+}
+const overheadKinds=new Set(['smoke','heat','multi','omni','dome','sprinkler']);
+function equipmentLocation(o,kind,walls,site){
+ let x=o.x,y=o.y,yaw=(Number(o.rotation)||0)*rad;
+ const tilt=kind==='camera'?-displayPitch(o)*rad:0;
+ // Wall-mounted, non-directional enclosures face into the room.
+ if(!overheadKinds.has(kind)&&kind!=='camera'&&kind!=='pir'){
+  let edge=.14;
+  for(const [a,b] of walls||[]){
+   const dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;
+   if(!d2)continue;
+   const t=restrict(((x-a.x)*dx+(y-a.y)*dy)/d2,0,1);
+   const distance=Math.hypot(a.x+t*dx-x,a.y+t*dy-y);
+   if(distance>=edge)continue;
+   const side=dx*(y-a.y)-dy*(x-a.x),inner=dx*(site.h/2-a.y)-dy*(site.w/2-a.x);
+   yaw=Math.atan2(dy,dx)+Math.sign((Math.abs(side)>.002?side:inner)||1)*Math.PI/2;
+   edge=distance;
+  }
+  if(edge<.085){x+=Math.cos(yaw)*(.085-edge);y+=Math.sin(yaw)*(.085-edge);}
+ }
+ return {x,y,z:heightOf(o),kind,yaw,tilt,id:o.id};
+}
+function equipmentList(site){
+ const items=[];
+ for(const o of site.devices||[]){
+  const kind=equipmentKind(o);
+  if(kind)items.push(equipmentLocation(o,kind,site.walls,site));
+ }
+ return items;
+}
+function equipmentFaces(item,emit){
+ const {kind,x,y,z,yaw,tilt}=item,c=Math.cos(yaw),s=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt);
+ const turn=([a,b,d])=>[c*(a*ct-d*st)-s*b,s*(a*ct-d*st)+c*b,a*st+d*ct];
+ for(const f of equipmentMesh(kind).faces){
+  const poly=f.poly.map(p=>{const [a,b,d]=turn(p);return [x+a,y+b,z+d];});
+  emit(f.rgb,turn(f.normal),poly);
+ }
+}
+function equipmentPrimitive(buffer){
+ return (rgb,n,poly)=>{
+  const light=.78+.19*n[0]-.11*n[1]+.21*n[2];
+  buffer.push([rgb.map(v=>Math.min(255,v*light)),...poly]);
+ };
+}
+// Rasterise a small three-quarter view once per family using the camera
+// depth buffer. Full-size WebGL and camera views use the actual polygons.
+function equipmentImage(kind){
+ if(equipmentImages.has(kind))return equipmentImages.get(kind);
+ const N=128,g=document.createElement('canvas');g.width=g.height=N;
+ const ctx=g.getContext('2d'),pixels=ctx.createImageData(N,N),depth=new Float32Array(N*N);
+ const primitive=[],radius=equipmentMesh(kind).radius;
+ equipmentFaces({x:0,y:0,z:0,yaw:0,tilt:0,kind},equipmentPrimitive(primitive));
+ const up=overheadKinds.has(kind)?-.54:.28,yaw=kind==='camera'?-.98:-.5;
+ const fov=2*Math.atan(radius*1.07/2)/rad;
+ projectCameraPov({x:2*Math.cos(yaw)*Math.cos(up),y:2*Math.sin(yaw)*Math.cos(up)},
+  {height:2*Math.sin(up),heading:180+yaw/rad,pitch:up/rad,hfov:fov,vfov:fov},primitive,N,N,pixels.data,depth);
+ for(let j=0;j<depth.length;j++)if(depth[j])pixels.data[4*j+3]=255;
+ ctx.putImageData(pixels,0,0);
+ const result={canvas:g,url:g.toDataURL(),width:2.14*radius};equipmentImages.set(kind,result);return result;
+}
+function paintEquipment(ctx,kind,x,y,size){
+ ctx.drawImage(equipmentImage(kind).canvas,x-size/2,y-size/2,size,size);
+}
 function roomGPU(canvas){
  const gl=canvas.getContext('webgl',{antialias:true,alpha:false});
  if(!gl)return null;
@@ -14939,12 +15162,18 @@ function roomGPU(canvas){
  }
  shader(gl.VERTEX_SHADER,`
  attribute vec3 pos,col,nor;attribute float mode;
+ attribute vec3 mount;attribute vec4 axes;
+ vec3 orient(vec3 p){
+  vec2 a=vec2(axes.z*p.x-axes.w*p.z,p.y);
+  return vec3(a.x*axes.x-a.y*axes.y,a.x*axes.y+a.y*axes.x,axes.w*p.x+axes.z*p.z);
+ }
  uniform vec3 eye;uniform vec4 view;uniform vec2 lens;
  varying vec3 surface,N,C;varying float M;
  void main(){
- vec3 v=pos-eye;float f=dot(v.xy,view.xy),z=f*view.z+v.z*view.w;
+ vec3 world=orient(pos)+mount;
+ vec3 v=world-eye;float f=dot(v.xy,view.xy),z=f*view.z+v.z*view.w;
  gl_Position=vec4(dot(v.xy,vec2(-view.y,view.x))*lens.x,(v.z*view.z-f*view.w)*lens.y,z*1.0005-.06,z);
- surface=pos;N=nor;C=col;M=mode;
+ surface=world;N=orient(nor);C=col;M=mode;
  }`);
  shader(gl.FRAGMENT_SHADER,`
  precision highp float;
@@ -15026,7 +15255,8 @@ function roomGPU(canvas){
   furnitureParts(item,(u,v,z,w,d,h,col,r,mat)=>box(x+u,y+v,z,w,d,h,col,compact||r<.014?0:r,mat));
  }
  function build(site,layout,blocks){
-  const h=2.7;
+  const fixtures=layout.fixtures||[];
+  const h=fixtures.reduce((n,o)=>Math.max(n,o.z+(overheadKinds.has(o.kind)?.056:equipmentMesh(o.kind).radius)),2.7);
   box(site.w/2,site.h/2,-.04,site.w,site.h,.08,'#d8b48e',0,3);
   box(site.w/2,site.h/2,h+.04,site.w,site.h,.08,'#e9ebea',0,4);
   for(const a of layout.walls){
@@ -15042,20 +15272,76 @@ function roomGPU(canvas){
    for(const p of [q.a,q.b])box(p.x,p.y,1.09,.135,.135,2.18,'#906440');
   }
   for(const item of blocks)furnish(item,site,blocks.length>32);
+  for(const item of fixtures){
+   if(overheadKinds.has(item.kind)&&h-item.z>.06&&h-item.z<.8){
+    box(item.x,item.y,(h+item.z)/2,.032,.032,h-item.z,'#b7c4cd');
+   }
+  }
  }
  const buf=gl.createBuffer(),dynamic=gl.createBuffer(),wireBuffer=gl.createBuffer(),shadeBuffer=gl.createBuffer();
  let lastRuns=null,lastActive,wireCount=0;
  function sameRun(run,j){
   const old=lastRuns[j];
-  return run.length===old.length&&run.every((p,i)=>p.x===old[i].x&&p.y===old[i].y&&p.z===old[i].z);
+  return run.ports===old.ports&&run.length===old.length&&run.every((p,i)=>p.x===old[i].x&&p.y===old[i].y&&p.z===old[i].z);
  }
  function upload(b){
   gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mesh),b===buf?gl.STATIC_DRAW:gl.DYNAMIC_DRAW);
   const n=mesh.length/10;mesh=[];return n;
  }
- function show(b,count){
+ function bindMesh(b){
   gl.bindBuffer(gl.ARRAY_BUFFER,b);loc.forEach((l,i)=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,i===3?1:3,gl.FLOAT,false,40,i*12)});
-  gl.drawArrays(gl.TRIANGLES,0,count);
+ }
+ function show(b,count){bindMesh(b);gl.drawArrays(gl.TRIANGLES,0,count);}
+ // Reuse one GPU mesh per device family across all floors and edits.
+ const instanced=gl.getExtension('ANGLE_instanced_arrays'),hardware=new Map();
+ const mount=gl.getAttribLocation(program,'mount'),axes=gl.getAttribLocation(program,'axes');
+ function identity(){
+  gl.vertexAttrib3f(mount,0,0,0);gl.vertexAttrib4f(axes,1,0,1,0);
+ }
+ identity();
+ let deviceLayout;
+ function drawEquipment(layout){
+  if(deviceLayout!==layout){
+   deviceLayout=layout;
+   for(const group of hardware.values())group.items=[];
+   for(const o of layout.fixtures||[]){
+    let group=hardware.get(o.kind);
+    if(!group){
+     for(const {rgb,normal,poly} of equipmentMesh(o.kind).faces){
+      const col=rgb.map(v=>v/255);
+      for(let i=2;i<poly.length;i++)for(const p of [poly[0],poly[i-1],poly[i]])mesh.push(...p,...col,...normal,0);
+     }
+     const shape=gl.createBuffer();
+     group={items:[],shape,count:upload(shape),poses:instanced?gl.createBuffer():null};
+     hardware.set(o.kind,group);
+    }
+    group.items.push(o.x,o.y,o.z,Math.cos(o.yaw),Math.sin(o.yaw),Math.cos(o.tilt),Math.sin(o.tilt));
+   }
+   if(instanced)for(const group of hardware.values())if(group.items.length){
+    gl.bindBuffer(gl.ARRAY_BUFFER,group.poses);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(group.items),gl.STATIC_DRAW);
+   }
+  }
+  if(!layout.fixtures?.length)return;
+  for(const {items,shape,count,poses} of hardware.values()){
+   if(!items.length)continue;
+   bindMesh(shape);
+   if(instanced){
+    gl.bindBuffer(gl.ARRAY_BUFFER,poses);
+    gl.enableVertexAttribArray(mount);gl.vertexAttribPointer(mount,3,gl.FLOAT,false,28,0);
+    gl.enableVertexAttribArray(axes);gl.vertexAttribPointer(axes,4,gl.FLOAT,false,28,12);
+    instanced.vertexAttribDivisorANGLE(mount,1);instanced.vertexAttribDivisorANGLE(axes,1);
+    instanced.drawArraysInstancedANGLE(gl.TRIANGLES,0,count,items.length/7);
+   }else for(let i=0;i<items.length;i+=7){
+    gl.vertexAttrib3f(mount,items[i],items[i+1],items[i+2]);
+    gl.vertexAttrib4f(axes,items[i+3],items[i+4],items[i+5],items[i+6]);
+    gl.drawArrays(gl.TRIANGLES,0,count);
+   }
+  }
+  if(instanced)for(const attr of [mount,axes]){
+   instanced.vertexAttribDivisorANGLE(attr,0);gl.disableVertexAttribArray(attr);
+  }
+  identity();
  }
  return (site,layout,blocks,at,yaw,pitch,w,h,focal,item,runs,active)=>{
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
@@ -15063,10 +15349,10 @@ function roomGPU(canvas){
   gl.uniform3f(uniform('eye'),at.x,at.y,1.55);
   gl.uniform4f(uniform('view'),Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));
   gl.uniform2f(uniform('lens'),2*focal/w,2*focal/h);
-  if(!cache||cache.site!==site||cache.blocks!==blocks||cache.n!==blocks.length){
-   build(site,layout,blocks);cache={site,blocks,n:blocks.length,count:upload(buf)};
+  if(!cache||cache.site!==site||cache.layout!==layout||cache.blocks!==blocks||cache.n!==blocks.length){
+   build(site,layout,blocks);cache={site,layout,blocks,n:blocks.length,count:upload(buf)};
   }
-  show(buf,cache.count);
+  show(buf,cache.count);drawEquipment(layout);
   if(item){
    furnish(item,site);
    const [u,v]=itemSize(item),x=item.x*site.w,y=item.y*site.h;
@@ -15080,7 +15366,11 @@ function roomGPU(canvas){
   if(!lastRuns||lastActive!==active||lastRuns.length!==runs.length||!runs.every(sameRun)){
   for(const [j,r] of runs.entries())for(let i=0;i<r.length;i++){
    const p=r[i],q=r[i+1],on=j===active;
-   if(!i||!q){box(p.x,p.y,p.z,.19,.19,.066,'#f4f4f0',.024);box(p.x,p.y,p.z-.035,.062,.062,.016,'#4a616b');}
+   if(!i||!q){
+    if(!(r.ports&(!i?1:2))){
+     box(p.x,p.y,p.z,.19,.19,.066,'#f4f4f0',.024);box(p.x,p.y,p.z-.035,.062,.062,.016,'#4a616b');
+    }
+   }
    else if(on)box(p.x,p.y,p.z,.066,.066,.066,'#ffbd50',.03);
    if(q){
     const x=q.x-p.x,y=q.y-p.y,z=q.z-p.z,d=on?.034:.018;
@@ -15110,7 +15400,7 @@ function roomGPU(canvas){
  const dlg=$('walk4'),canvas=$('wbScreen'),c=canvas.getContext('2d'),pad=$('wbPad'),keys=new Set();
  let origin,site,rows,blocks,kit,at,yaw,pitch,layout,frame,last,look,stick,sx,sy,dirty,wallHit,target,aim,pick,hand,run,steps,tip,until;
  const btn=id=>$('wb'+id);
- let gpu,rot=1;
+ let gpu,rot=1,showOthers=false;
  const world=btn('World');
  function footprint(b,pad=0){
   const [w,d]=itemSize(b),x=b.x*site.w,y=b.y*site.h;
@@ -15206,7 +15496,7 @@ function roomGPU(canvas){
  const say=s=>{tip=s;until=performance.now()+2200;dirty=true;};
  const distance=(a,b)=>Math.hypot((a.x-b.x)*site.w,(a.y-b.y)*site.h,a.z-b.z);
  const metres=b=>point(b.x*site.w,b.y*site.h,b.z);
- const length=r=>r.points.slice(1).reduce((n,p,i)=>n+distance(p,r.points[i]),0);
+ const length=ps=>ps.slice(1).reduce((n,p,i)=>n+distance(p,ps[i]),0);
  function gap(x,y,w){
   const u=restrict(((x-w.x)*w.dx+(y-w.y)*w.dy)/(w.dx*w.dx+w.dy*w.dy||1),0,1);
   return Math.hypot(x-w.x-u*w.dx,y-w.y-u*w.dy);
@@ -15239,9 +15529,12 @@ function roomGPU(canvas){
   const r=rows[run];if(!r)return;
   let j=0;for(let i=1;i<r.points.length-1;i++)if(distance(r.points[i],r.points[i+1])>distance(r.points[j],r.points[j+1]))j=i;
   const a=metres(r.points[j]),b=metres(r.points[j+1]),x=(a.x+b.x)/2,y=(a.y+b.y)/2,z=(a.z+b.z)/2;
-  for(const reach of [2.4,1.5,.8])for(let i=0;i<16;i++){
+  const ratio=canvas.clientHeight/Math.max(1,canvas.clientWidth);
+  const fit=restrict(distance(r.points[j],r.points[j+1])*Math.max(.91,.71*ratio),2.4,10);
+  for(const reach of new Set([fit,2.4,1.5,.8]))for(let i=0;i<16;i++){
    const angle=Math.atan2(b.y-a.y,b.x-a.x)+Math.PI/2+i*Math.PI/8;
    const dx=Math.cos(angle),dy=Math.sin(angle),p=point(x-dx*reach,y-dy*reach);
+   if(reach>2.4&&Math.abs(Math.sin(angle-Math.atan2(b.y-a.y,b.x-a.x)))<.67)continue;
    if(free(p.x,p.y)&&!firePOVRay(p,dx,dy,layout.walls,reach-.03).kind){
     at=p;yaw=angle;pitch=Math.atan2(z-1.55,reach);dirty=true;return;
    }
@@ -15255,6 +15548,7 @@ function roomGPU(canvas){
   btn('Rotate').hidden=!furnishings[kit];
   for(const b of dlg.querySelectorAll('[data-kit]'))b.setAttribute('aria-pressed',String(b.dataset.kit===type));
   btn('Cable').hidden=kit!=='wire';
+  btn('Others').hidden=kit!=='wire'||rows.length<2;
   if(type==='wire')focus();else if(pitch>-.1)pitch=-.49;
   dlg.style.setProperty('--base',(dlg.querySelector('footer').offsetHeight+5)+'px');
  }
@@ -15319,11 +15613,21 @@ function roomGPU(canvas){
   let nearest=52*scale;
   const dot=(p,r,col)=>{c.beginPath();c.arc(p.x,p.y,r*scale,0,Math.PI*2);c.fillStyle=col;c.fill();};
   const drag=hand?pointLook():null;
+  // Use the same replacement for the preview, length and committed path.
+  const preview=hand?withBend(hand,drag):rows[run]?.points;
+  let activeRun=-1;
   for(const [j,row] of rows.entries()){
-   const list=row.points.slice();
-   if(hand&&row===hand.row)list.splice(hand.index,hand.replace?1:0,drag);
-   const on=kit==='wire'&&j===run;
-   if(gpu){runs.push(list.map(metres));if(!on||hand)continue;}
+   const on=cableMode&&j===run;
+   // A paired return shares the outgoing geometry. Drawing both while
+   // dragging would leave a second line behind the moving bend.
+   if(!on&&(wirePaired(row)||(cableMode&&!showOthers)))continue;
+   if(!on&&cableMode&&wirePaired(rows[run])&&rows[run].c===row.c)continue;
+   const list=on?preview:row.points;
+   if(gpu){
+    if(on)activeRun=runs.length;
+    const path=list.map(metres);path.ports=(row.start.device?1:0)|(row.end.device?2:0);
+    runs.push(path);if(!on||hand)continue;
+   }
    for(let i=1;i<list.length;i++){
     const a=metres(list[i-1]),b=metres(list[i]),n=Math.min(500,Math.max(8,Math.ceil(distance(list[i-1],list[i])/.045)));
     let prev=null;c.beginPath();
@@ -15334,7 +15638,9 @@ function roomGPU(canvas){
      prev=p;
      if(on&&!hand){
       const delta=Math.hypot(p.x-w/2,p.y-h/2),bend=k===0&&i>1||k===n&&i<list.length-1;
-      const score=bend?Math.max(0,delta-scale*16):delta;
+      // Prefer an existing handle over the line beneath it, including
+      // exact hits and very short spans. Keep the closest handle on ties.
+      const score=bend&&delta<=scale*19?delta-scale*20:delta;
       if(score<nearest&&p.d>.05&&!firePOVRay(at,(a.x+f*(b.x-a.x)-at.x)/(p.d||1),(a.y+f*(b.y-a.y)-at.y)/(p.d||1),layout.walls,p.d-.04).kind){nearest=score;pick={row,index:bend&&k===0?i-1:i,replace:bend,reach:p.d,p,height:a.z+f*(b.z-a.z)};}
      }
     }
@@ -15346,11 +15652,15 @@ function roomGPU(canvas){
    for(const [i,q] of list.entries()){
     const p=project(metres(q));if(!p?.visible)continue;
     const end=i===0||i===list.length-1;
-    if(!end&&!on)continue;
+    if(end?(i?row.end.device:row.start.device):!on)continue;
     dot(p,end?10:6,'#0f2234');dot(p,end?8:4,end?'#fdfbf4':'#ffae4c');
    }
   }
-  const cable=kit==='wire';if(gpu)gpu(site,layout,blocks,at,yaw,pitch,w,h,focal,can?target:null,runs,cable?run:-1);
+  if(!gpu)for(const item of layout.fixtures){
+   const p=project(item);if(!p?.visible)continue;
+   paintEquipment(c,item.kind,p.x,p.y,restrict(equipmentImage(item.kind).width*focal/p.d,10*scale,h*.78));
+  }
+  const cable=kit==='wire';if(gpu)gpu(site,layout,blocks,at,yaw,pitch,w,h,focal,can?target:null,runs,activeRun);
   if(cable&&pick)dot(pick.p,6,'#70ffe0');
   if(origin){
    const spot=project(point(origin.x,origin.y,.025));
@@ -15369,18 +15679,23 @@ function roomGPU(canvas){
   for(const id of ['Up','Down','Back','Far'])update(id,'disabled',!hand);
   update('Next','disabled',!!hand);
   const r=rows[run],fuel=loadTypes[kit];
-  update('Tip','textContent',tip|| (cable?(hand?'Look to move the bend, then set it.':'Aim at the orange cable or an existing bend.'):furnishing?'Drag to look · Aim at the floor · Rotate to turn':'Aim at the floor to place or stack.'));
+  update('Tip','textContent',tip|| (cable?(wirePaired(r)?'Editing this return will separate it from the outgoing cable.':hand?'Look to move the bend, then set it.':'Aim at the orange cable or an existing bend.'):furnishing?'Drag to look · Aim at the floor · Rotate to turn':'Aim at the floor to place or stack.'));
   update('Aim','textContent',cable?(hand?'Height '+drag.z.toFixed(2)+' m':pick?'Height '+pick.height.toFixed(2)+' m':'Find the orange run'):
     aim&&!can?loadTypes[aim.type].label+' · Selected':!target?'Aim at the floor':can?(furnishing?fuel.label+' · '+itemSize(target).slice(0,2).join(' × ')+' m':'Top '+((target.level+1)*.5).toFixed(1)+' m'):'Needs more space');
-  update('Info','textContent',cable?(run+1)+' / '+rows.length+' · '+r.start.name+' → '+r.end.name+' · '+length(r).toFixed(2)+' m':
+  update('Info','textContent',cable?(run+1)+' / '+rows.length+' · '+(r.leg.to===r.c.panelId?'Return · ':'')+r.start.name+' → '+r.end.name+' · '+length(preview).toFixed(2)+' m':
    blocks.length+' placed  ·  '+fuel.label+(isFire()?' · '+(fuel.preset?'Sample ':'')+fuel.kw+' kW · Smoke+ only':''));
  }
  btn('Origin').onclick=()=>{
   const q=aim||target;if(!q)return;
   snapshot();origin=point(q.x*site.w,q.y*site.h);say('Drill start set here for this session.');
  };
+ function withBend(hit,p){
+  const list=hit.row.points.slice();
+  list.splice(hit.index,hit.replace?1:0,p);
+  return list;
+ }
  function snapshot(){
-  steps.push({origin,blocks:blocks.slice(),cables:rows.map(r=>r.points.slice())});
+  steps.push({origin,blocks:blocks.slice(),cables:rows.map(r=>wirePaired(r)?null:r.points.slice())});
   if(steps.length>40)steps.splice(1,1);
   dirty=true;
  }
@@ -15414,7 +15729,7 @@ function roomGPU(canvas){
   rows=site.demo?[]:wireRoutes(site);blocks=loadBlocks(site);for(const row of rows)row.initial=JSON.stringify(row.points);
   if(route&&!rows.length){uiToast('Complete an as-fit run first','warn');return;}
   steps=[];origin=null;keys.clear();tip='';sx=sy=0;stick=look=hand=null;run=0;
-  layout=firePOVLayout(null);
+  layout={...firePOVLayout(null),fixtures:equipmentList(site)};
   for(const b of dlg.querySelectorAll('[data-kit]')){
    b.hidden=b.dataset.kit==='wire'&&!rows.length;
    b.onclick=()=>choose(b.dataset.kit);
@@ -15422,6 +15737,7 @@ function roomGPU(canvas){
   dlg.showModal();
   if(gpu===undefined){try{gpu=roomGPU(world)}catch(e){gpu=null;console.warn(e)}}
   world.hidden=!gpu;tools();centre();rot=(Math.round(yaw/(Math.PI/2))+5)%4;pitch=-.47;
+  showOthers=false;btn('Others').textContent='Show all';btn('Others').setAttribute('aria-pressed','false');
   choose(route?'wire':recent[0]||'sofa');
   last=performance.now();canvas.focus();tick(last);
  }
@@ -15431,7 +15747,11 @@ function roomGPU(canvas){
    if(hand){
     const p=pointLook(),{row,index,replace}=hand;
     if(distance(p,row.points[index-1])<.01||distance(p,row.points[index+Number(replace)])<.01){say('Move the bend clear of its neighbour.');return;}
-    snapshot();row.points.splice(index,replace?1:0,p);hand=null;
+    const next=withBend(hand,p);
+    if(JSON.stringify(next)!==JSON.stringify(row.points)){
+     snapshot();row.points=next;syncWireReturns(rows);
+    }
+    hand=null;
    }else if(pick){
     hand=pick;
     const q=hand.row.points[hand.index],p=hand.replace?metres(q):null;
@@ -15445,16 +15765,23 @@ function roomGPU(canvas){
  };
  btn('Undo').onclick=()=>{
   if(!steps.length)return;
-  const snap=steps.pop();hand=null;blocks=snap.blocks;origin=snap.origin;rows.forEach((r,i)=>r.points=snap.cables[i]);dirty=true;
+  const snap=steps.pop();hand=null;blocks=snap.blocks;origin=snap.origin;rows.forEach((r,i)=>r.points=snap.cables[i]??r.auto);syncWireReturns(rows);dirty=true;
  };
  btn('Remove').onclick=()=>{
   if(kit!=='wire'&&aim){snapshot();blocks.splice(blocks.indexOf(aim),1);}
   if(kit==='wire'){
    if(hand){hand=null;dirty=true;}
-   else if(pick?.replace){snapshot();pick.row.points.splice(pick.index,1);}
+   else if(pick?.replace){
+    snapshot();pick.row.points=pick.row.points.filter((_,i)=>i!==pick.index);syncWireReturns(rows);paint();
+   }
   }
  };
- btn('Next').onclick=()=>{run=(run+1)%rows.length;focus();};
+ btn('Others').onclick=()=>{
+  showOthers=!showOthers;
+  btn('Others').textContent=showOthers?'Solo':'Show all';
+  btn('Others').setAttribute('aria-pressed',String(showOthers));dirty=true;
+ };
+ btn('Next').onclick=()=>{if(hand)return;run=(run+1)%rows.length;focus();paint();};
  btn('Focus').onclick=()=>{hand=null;if(kit==='wire')focus();else centre();};
  for(const [id,dz,dr] of [['Up',.1,0],['Down',-.1,0],['Far',0,.2],['Back',0,-.2]]){
   btn(id).onclick=()=>{if(!hand)return;const z=pointLook().z;
@@ -15471,9 +15798,10 @@ function roomGPU(canvas){
     say('The floor changed. Reopen the editor.');return;
    }
    push();state.fuelBlocks=cbEditClone(blocks);
-   for(const {points,leg,c,original,initial} of rows){
-    if(JSON.stringify(points)===initial)continue;
-    if(JSON.stringify(points)===JSON.stringify(original))delete leg.bends3d;
+   for(const row of rows){
+    const {points,leg,c,original,initial}=row;
+    if(wirePaired(row)||JSON.stringify(points)===initial)continue;
+    if(!row.follows&&JSON.stringify(points)===JSON.stringify(original))delete leg.bends3d;
     else leg.bends3d=points.slice(1,-1);
     c.updatedAt=Date.now();
    }
@@ -15511,28 +15839,66 @@ function roomGPU(canvas){
  d.addEventListener('pointerdown',e=>{if(!el('FirstDrawer').hidden&&!el('TopDock').contains(e.target))threeDrawer(null);},true);
 })();
 
+// The addressable builder traces the outgoing legs backwards for the
+// panel return. Only pair that exact trace. A separately drawn or edited
+// return remains an independent cable, even if it shares some of the run.
+function pairWireReturn(legs){
+ const back=legs.at(-1),out=legs.slice(0,-1);
+ if(!out.length||back.c.type!=='addressable'||back.leg.to!==back.c.panelId||
+    out[0].leg.from!==back.c.panelId||Array.isArray(back.leg.bends3d)||
+    legs.length!==back.c.legs.length||out.some((r,i)=>r.leg.to!==legs[i+1].leg.from))return;
+ const trace=cbEditSimplifyBoard(out.flatMap(r=>r.leg.points||[])).reverse();
+ const actual=cbEditSimplifyBoard(back.leg.points);
+ if(trace.length<2||trace.length!==actual.length||!trace.every((p,i)=>cbEditBoardClose(p,actual[i])))return;
+ back.follows=out;
+ back.points=back.auto=wireReturnPoints(out);
+}
+function wireReturnPoints(out){
+ const path=[];
+ for(let i=0;i<out.length;i++){
+  const points=out[i].points;
+  // A local drop to a lower device and straight back up is not
+  // part of the through route. Preserve the first and last mounts.
+  if(i&&path.length>1&&points.length>1){
+   const a=path.at(-2),b=path.at(-1),c=points[1];
+   if(cbEditBoardClose(a,b)&&cbEditBoardClose(a,c)&&Math.abs(a.z-c.z)<1e-7){
+    path.pop();path.push(...points.slice(2));continue;
+   }
+  }
+  path.push(...points.slice(i?1:0));
+ }
+ return path.reverse();
+}
+function wirePaired(row){return !!row.follows&&row.points===row.auto;}
+function syncWireReturns(rows){
+ for(const r of rows)if(wirePaired(r))r.points=r.auto=wireReturnPoints(r.follows);
+}
 function wireRoutes(site){
  const devices=new Map(site.devices.map(o=>[o.id,o])),rows=[];
  function mount(id){
   const o=devices.get(id)||cbPoint(id);
   const measured=valid(o.survey3d?.height,.01,60);
   const z=measured?heightOf(o):fireDetails(o)||o.type==='joint'?2.4:nominalHeight(o);
-  return {z,name:o.name||o.reference||symbolNames[o.type]||o.type,assumed:!measured||o.survey3d?.basis!=='measured'};
+  return {z,device:devices.has(id)&&!!equipmentKind(o),name:o.name||o.reference||symbolNames[o.type]||o.type,assumed:!measured||o.survey3d?.basis!=='measured'};
  }
- for(const c of wireCircuits())for(const leg of c.legs){
-  const path=cbPlanPathForLeg(c,leg);if(path.length<2)continue;
-  const start=mount(leg.from),end=mount(leg.to);
-  const a={x:path[0].x,y:path[0].y,z:start.z},b={x:path[path.length-1].x,y:path[path.length-1].y,z:end.z};
-  // Follow the exact 2D trace at detector level, with drops to lower devices.
-  const original=[a];
-  for(const p of path){
-   const q=original[original.length-1];
-   if(Math.hypot(q.x-p.x,q.y-p.y,q.z-2.4)>1e-7)original.push({x:p.x,y:p.y,z:2.4});
+ for(const c of wireCircuits()){
+  const first=rows.length;
+  for(const leg of c.legs){
+   const path=cbPlanPathForLeg(c,leg);if(path.length<2)continue;
+   const start=mount(leg.from),end=mount(leg.to);
+   const a={x:path[0].x,y:path[0].y,z:start.z},b={x:path[path.length-1].x,y:path[path.length-1].y,z:end.z};
+   // Follow the exact 2D trace at detector level, with drops to lower devices.
+   const original=[a];
+   for(const p of path){
+    const q=original[original.length-1];
+    if(Math.hypot(q.x-p.x,q.y-p.y,q.z-2.4)>1e-7)original.push({x:p.x,y:p.y,z:2.4});
+   }
+   if(b.z!==2.4||original.length===1)original.push(b);
+   const bends=leg.bends3d;
+   const saved=Array.isArray(bends)&&bends.every(p=>p&&valid(p.x,0,1)&&valid(p.y,0,1)&&valid(p.z,0,60));
+   rows.push({c,leg,start,end,original,points:saved?[a,...cbEditClone(bends),b]:original.slice()});
   }
-  if(b.z!==2.4||original.length===1)original.push(b);
-  const bends=leg.bends3d;
-  const saved=Array.isArray(bends)&&bends.every(p=>p&&valid(p.x,0,1)&&valid(p.y,0,1)&&valid(p.z,0,60));
-  rows.push({c,leg,start,end,original,points:saved?[a,...cbEditClone(bends),b]:original.slice()});
+  if(c.type==='addressable')pairWireReturn(rows.slice(first));
  }
  return rows;
 }
@@ -15589,10 +15955,16 @@ function wireRoutes(site){
   projected=[];let total=0;
   for(const row of rows){
    if(!active(row))continue;
+   // Count both cables, but pick and paint shared spans only once.
+   if(wirePaired(row)){
+    const back=wireReturnPoints(row.follows);
+    for(let i=1;i<back.length;i++)total+=length(back[i-1],back[i]);
+    continue;
+   }
    const ps=row.points.map(screen),color=/^#[0-9a-f]{6}$/i.test(row.c.color)?row.c.color:'#268bf1';
    projected.push({row,ps,color});
    row.points.forEach((p,i)=>{if(i)total+=length(row.points[i-1],p);});
-   line(row.points.map(p=>screen({...p,z:0})),'#14344a40',3);
+   if(!enabled())line(row.points.map(p=>screen({...p,z:0})),'#14344a40',3);
    line(ps,'#0d2336',6);line(ps,color,3.6);
   }
   for(const {row,ps,color} of projected){
@@ -15601,6 +15973,11 @@ function wireRoutes(site){
     dot(p,6,'#f7fbff','#173749');dot(p,2.5,color,color);
    }
    if(enabled())for(const p of ps.slice(1,-1))dot(p,4.2,'#112c42','#b2ffe9');
+  }
+  for(const o of site.devices){
+   const kind=equipmentKind(o);if(!kind)continue;
+   const p=map({x:o.x,y:o.y,z:heightOf(o)});
+   paintEquipment(ctx,kind,p.x,p.y,restrict(19*Math.sqrt(zoom),15,38));
   }
   const p=selectedPoint(),info=$('wInfo'),metric=!site.approx;
   info.replaceChildren();
@@ -15616,7 +15993,7 @@ function wireRoutes(site){
    note((row.c.name||'Run')+' · '+label(row.start)+' → '+label(row.end));
    if(document.activeElement!==$('wZ'))$('wZ').value=+p.z.toFixed(3);
    $('wBend').textContent=point?'Remove bend':'+ Bend';
-  }else info.textContent=projected.length+' cable legs';
+  }else info.textContent=rows.filter(active).length+' cable legs';
   note(metric?'Shown length '+total.toFixed(2)+' m · * assumed mount':'Unscaled plan · calibrate for length');
   $('wEdit').hidden=!enabled();$('wEdit').style.visibility=sel?'visible':'hidden';
   $('wUndo').disabled=!undo.length;$('wRedo').disabled=!redo.length;
@@ -16194,6 +16571,12 @@ function firePaintPOV(frames){
  const items=[];
  if(visible){const q=projection(source);if(q)items.push({...q,flame:true});}
  for(const sign of layout.signs){const p=projection(sign);if(p)items.push({...p,sign});}
+ for(const device of layout.fixtures){
+  const p=projection(device);if(!p)continue;
+  const y=mid+(eye-device.z)*focal/p.z;
+  const size=restrict(equipmentImage(device.kind).width*focal/p.z,8,h*.8);
+  if(y>=-size/2&&y<h+size/2)items.push({...p,device,y,size});
+ }
  for(const [i,f] of ambientFrames.entries()){
   if(i===index||!f||f.familyHidden||f.status==='exit'||part&&floorAt(f)!==part)continue;
   const p=projection(f);if(p)items.push({...p,actor:f,i});
@@ -16201,6 +16584,7 @@ function firePaintPOV(frames){
  items.sort((a,b)=>b.z-a.z);
  for(const q of items){
   c.globalAlpha=q.sign?Math.max(.68,q.alpha):q.alpha;
+  if(q.device){paintEquipment(c,q.device.kind,q.x,q.y,q.size);continue;}
   if(q.flame){
    const unit=Math.min(focal*1.7,focal/q.z),y=mid+eye*focal/q.z;
    c.save();c.translate(q.x,y);c.scale(unit,unit);
@@ -20413,7 +20797,7 @@ function draw(){
   }else furnitureParts(b,drawPiece);
  }
  if(!el('WireShow').hidden&&el('WireShow').getAttribute('aria-pressed')==='true'){
-  for(const {points,c} of wireRoutes(model)){
+  for(const {points,c} of wireRoutes(model).filter(r=>!wirePaired(r))){
    const trace=points.map(q=>point(q.x*w,q.y*h,q.z));
    const color=/^#[0-9a-f]{6}$/i.test(c.color)?c.color:'#1675be';
    for(const [stroke,width] of [['#182e40',3.9],[color,2.25]])
@@ -20438,8 +20822,13 @@ function draw(){
    svg('circle',{cx:x,cy:y,r:r*(1.8+.62*pulse),fill:'#bcebe0','fill-opacity':.75+.18*pulse,stroke:'#087764','stroke-width':2*line},null,halo);
    svg('title',{},obj.name+' · Triggered',halo);
   }
-  const icon=symbolGlyph(obj);
-  if(icon)svg('image',{href:icon,x:x-r*2.9,y:y-r*2.7,width:r*6.7,height:r*5.4,'data-device-id':obj.id});
+  const kind=equipmentKind(obj),icon=kind?equipmentImage(kind).url:symbolGlyph(obj);
+  if(kind){
+   const size=r*4.4;
+   const pic=svg('image',{href:icon,x:x-size/2,y:y-size/2,width:size,height:size,'data-device-id':obj.id,'data-device-kind':kind});
+   svg('title',{},obj.name||symbolNames[obj.glyph||obj.type]||kind,pic);
+  }
+  else if(icon)svg('image',{href:icon,x:x-r*2.9,y:y-r*2.7,width:r*6.7,height:r*5.4,'data-device-id':obj.id});
   else svg('circle',{cx:x,cy:y,r:r*.62,fill:color,stroke:'#fff','stroke-width':line,'data-device-id':obj.id});
   let grip=null,pitchGrip=null;
   if(active){
@@ -20756,6 +21145,7 @@ function update(){
  const o=model.devices.find(o=>o.id===selected);if(!o||model.parts)return;
  const val=(id,min,max)=>{const n=el(id).valueAsNumber;return valid(n,min,max)?n:undefined;};
  if(isFire())fireStop();
+ cameraPovKey='';cameraRoom=null;firePOVGeometry.delete(model);
  o.survey3d={...o.survey3d,height:val('Height',.01,60),basis:el('Basis').value,tilt:val('Tilt',-89,89),vfov:val('VFov',1,170)};
  if(demoEquipment.has(o))showTrialDevice();
  el('SaveResult').textContent=model.demo?'':'Preview only until saved.';
