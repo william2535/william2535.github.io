@@ -11382,7 +11382,7 @@ function firePracticePanelFrame(){
  const findrViews={fire:{prefix:'Findr',picker:'PracticePanelModel',host:'PracticePanel',catalogue:findrFireEmulators},intruder:{prefix:'IntruderFindr',picker:'IntruderFindrModel',host:'IntruderFindrBody',catalogue:findrIntruderEmulators}};
  for(const view of Object.values(findrViews)){view.tab='trainer';view.mounted='';}
  let mxDrillReady=false,mxDrillFailed=false,mxDrillSnapshot=null,mxDrillLast='',mxSettingsOpen=false,mxDrillModel='';
- const mxFaceModels=new Set(['mxpro5','gent-sentri-one','c-tec-cfp-standard','twinflex','kentec-sigma-cp','gent-vigilon','gent-nano','fike-duonet','mxpro4']);
+ const mxFaceModels=new Set(['mxpro5','gent-sentri-one','c-tec-cfp-standard','twinflex','kentec-sigma-cp','gent-vigilon','gent-nano','fike-duonet','mxpro4','morley-dimension-dx']);
  let xfpDrillReady=false,xfpDrillFailed=false,xfpDrillSnapshot=null,xfpDrillLast='';
  function syncXfpDrill(){
   const frame=el('XfpDrillFrame'), data=xfpDrillSnapshot;
@@ -11433,7 +11433,7 @@ function firePracticePanelFrame(){
    frame.hidden=!drill||!ready;el('MxDrillNote').hidden=frame.hidden||isXfp;
    el('PracticePanel').toggleAttribute('data-mx-face',!frame.hidden);
    el('FindrExternal').hidden=drill;
-   if(drill&&el(view.host).open&&!frame.hasAttribute('src'))frame.src=isXfp?'./xfp-drill.html':selected==='gent-sentri-one'?'./sentri-drill.html':selected==='c-tec-cfp-standard'?'./cfp-drill.html':selected==='twinflex'?'./twinflex-drill.html':selected==='kentec-sigma-cp'?'./sigma-drill.html':selected==='gent-vigilon'?'./vigilon-drill.html':selected==='gent-nano'?'./nano-drill.html':selected==='fike-duonet'?'./duonet-drill.html':selected==='mxpro4'?'./mx4-drill.html':'./advanced-drill.html';
+   if(drill&&el(view.host).open&&!frame.hasAttribute('src'))frame.src=isXfp?'./xfp-drill.html':selected==='gent-sentri-one'?'./sentri-drill.html':selected==='c-tec-cfp-standard'?'./cfp-drill.html':selected==='twinflex'?'./twinflex-drill.html':selected==='kentec-sigma-cp'?'./sigma-drill.html':selected==='gent-vigilon'?'./vigilon-drill.html':selected==='gent-nano'?'./nano-drill.html':selected==='fike-duonet'?'./duonet-drill.html':selected==='mxpro4'?'./mx4-drill.html':selected==='morley-dimension-dx'?'./morley-drill.html':'./advanced-drill.html';
    if(faceOnly||drill){
     item('Title').textContent=info.name+' · FINDR';
     item('Trainer').setAttribute('aria-pressed','false');item('MenuMap').setAttribute('aria-pressed','false');if(isXfp)syncXfpDrill();else syncMxDrill();return;
@@ -11455,6 +11455,11 @@ function firePracticePanelFrame(){
    frame.addEventListener('zone-mx-face-ready',()=>{mxDrillReady=true;mxDrillLast='';paintFindrTrainer();paintPracticePanel();});
    frame.addEventListener('zone-mx-face-unavailable',()=>{mxDrillFailed=true;mxDrillReady=false;view.tab='trainer';paintFindrTrainer();});
    frame.addEventListener('zone-mx-drill-ack',()=>el('PracticePanelAck').click());
+   frame.addEventListener('zone-morley-ack',()=>{
+    const r=fire.run;
+    if(mxDrillModel!=='morley-dimension-dx'||el('PracticePanelModel').value!==mxDrillModel||frame.hidden||el('PanelFloat').hidden||!r||r.opening||r.alarm==null||fire.clock<r.alarm)return;
+    practicePanelState(r).morleyAckAt=fire.clock;paintPracticePanel();
+   });
    frame.addEventListener('zone-mx4-ack',()=>{
     const r=fire.run;
     if(mxDrillModel!=='mxpro4'||el('PracticePanelModel').value!==mxDrillModel||frame.hidden||el('PanelFloat').hidden||!r||r.opening||r.alarm==null||fire.clock<r.alarm)return;
@@ -11751,6 +11756,13 @@ function firePracticePanelFrame(){
    const duoInput=loc=>({kind:loc.kind,name:[loc.label,loc.floor].filter(Boolean).join(' · '),zone:loc.duonetZone});
    const others=active?events.filter(e=>e.sequence!==alarm?.causeSequence&&state?.labels.has(e.sequence)).slice(0,127).map(e=>duoInput(state.labels.get(e.sequence))):[];
    mxDrillSnapshot={active,ack,run:r?.key||'',inputs:active?[first?duoInput(first):null,...others]:[]};
+  }
+  if(mxDrillModel==='morley-dimension-dx'&&el('PracticePanelModel').value===mxDrillModel){
+   const morleyInput=loc=>({kind:loc.kind,name:[loc.label,loc.floor].filter(Boolean).join(' · '),zone:loc.duonetZone<=20?loc.duonetZone:null});
+   const otherEvents=active?events.filter(e=>e.sequence!==alarm?.causeSequence&&state?.labels.has(e.sequence)):[];
+   const others=otherEvents.slice(0,63).map(e=>morleyInput(state.labels.get(e.sequence)));
+   if(state?.morleyAckAt!=null&&(!active||fire.clock<state.morleyAckAt))state.morleyAckAt=null;
+   mxDrillSnapshot={active,ack:state?.morleyAckAt!=null&&!otherEvents.some(e=>e.atS>state?.morleyAckAt),run:r?.key||'',inputs:active?[first?morleyInput(first):null,...others]:[]};
   }
   if(mxDrillModel==='mxpro4'&&el('PracticePanelModel').value===mxDrillModel){
    const asInput=loc=>({kind:loc.kind,name:[loc.label,loc.floor].filter(Boolean).join(' · '),zone:loc.mx4Zone,zoneName:loc.mx4ZoneName});
