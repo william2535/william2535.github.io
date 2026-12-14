@@ -8707,8 +8707,29 @@ function placedOpeningSensors(openings,devices,w,h){
 const queryModeFire=()=>new URLSearchParams(location.search).get('mode')==='fire',previewShortcut=()=>new URLSearchParams(location.search).get('preview')==='3d';
 // Read the same floor records, route order and validity checks as working As-fit.
 // Never write addresses back to a drawing or present a derived slot as a programmed address.
+function practiceCfpSlot(number){
+ // The Plan editor stores the entered zone number as a string.
+ if(typeof number!=='number'&&(typeof number!=='string'||!/^\d+$/.test(number.trim())))return null;
+ const n=Number(number);
+ return Number.isInteger(n)&&n>=1&&n<=8?n:null;
+}
+function practiceCfpSlotCounts(model){
+ const counts=new Map();
+ const slots=model.parts?model.parts.flatMap(p=>p.local.practiceCfpSlots||[]):model.practiceCfpSlots||[];
+ for(const slot of slots)counts.set(slot,(counts.get(slot)||0)+1);
+ return counts;
+}
+function practiceCfpReplay(active,events,labels){
+ const inputs=active?events.filter(e=>e.kind!=='practice-alarm').map(e=>labels.get(e.sequence)?.cfpSlot):[];
+ const slots=[...new Set(inputs.filter(n=>Number.isInteger(n)&&n>=1&&n<=8))].sort((a,b)=>a-b);
+ return {active,slots,unmapped:active&&(!inputs.length||inputs.some(n=>!slots.includes(n)))};
+}
 function practiceAsFitInputs(data,devices){
- const zones=new Map((data.zones||[]).map(z=>[z.id,z]));
+ const zones=new Map(),zoneRecords=new Map();
+ for(const z of data.zones||[]){
+  zones.set(z.id,z);
+  zoneRecords.set(z.id,(zoneRecords.get(z.id)||0)+1);
+ }
  const zoneShapes=(data.shapes||[]).filter(s=>zones.has(s.zone)&&s.points?.length>=3);
  const circuits=new Map(),types=new Set();
  for(const c of data.circuits||[]){
@@ -8732,6 +8753,8 @@ function practiceAsFitInputs(data,devices){
    zoneIds.size>1?'Multiple drawn zones':'Zone not set';
   const loopText=only?.type==='addressable'?((only.name||'Addressable loop')+' · Practice address '+String(only.address).padStart(3,'0')):
    only?.type==='conventional'?'Conventional circuit':fitted.length>1?'Multiple As-fit circuits':'Not on a completed As-fit circuit';
+  const wiredZone=only?.type==='conventional'&&zoneRecords.get(only.zoneId)===1?zones.get(only.zoneId):null;
+  o.practiceCfpSlot=practiceCfpSlot(wiredZone?.number);
   o.practiceAsFit=loopText+' · '+zoneText;
   const zoneNumber=Number(zone?.number);o.practiceZone=Number.isInteger(zoneNumber)&&zoneNumber>=1&&zoneNumber<=32?zoneNumber:null;
  }
@@ -8808,7 +8831,8 @@ function buildModel(demo,data=state,image=img,floorInfo=activeFloor()){
  const fireGuideWalls=data.systemType==='fire'?allWalls.concat(
   ['doors','windows','shutters'].flatMap(k=>(data[k]||[]).filter(o=>ok(o.a)&&ok(o.b)&&recordState(o)!=='removed').slice(0,1200).map(o=>[map(o.a),map(o.b)]))
  ):null;
- const model={name:floorInfo?.name||'Current floor',practiceWiring,demo,w,h,walls,allWalls,doors,fireWindows,fireGuideWalls,siteOpenings,siteWindows,siteShutters,siteStairs,stairIssues,openingSensors:placedOpeningSensors(siteOpenings,devices,w,h),wallLimit,buildingHidden:data.layers?.building===false,roomLabels:(data.labels||[]).filter(o=>ok(o)&&recordState(o)!=='removed').slice(0,200).map(o=>({...map(o),name:o.text||o.name||''})),devices,discipline:data.systemType,approx:!cal,project:currentProject,floor:floorInfo?.id,coverageTexture:null};model.background=planTexture(model,null,data,image);return model;
+ const practiceCfpSlots=data.systemType==='fire'?(data.zones||[]).map(z=>practiceCfpSlot(z.number)).filter(n=>n!==null):[];
+ const model={name:floorInfo?.name||'Current floor',practiceWiring,practiceCfpSlots,demo,w,h,walls,allWalls,doors,fireWindows,fireGuideWalls,siteOpenings,siteWindows,siteShutters,siteStairs,stairIssues,openingSensors:placedOpeningSensors(siteOpenings,devices,w,h),wallLimit,buildingHidden:data.layers?.building===false,roomLabels:(data.labels||[]).filter(o=>ok(o)&&recordState(o)!=='removed').slice(0,200).map(o=>({...map(o),name:o.text||o.name||''})),devices,discipline:data.systemType,approx:!cal,project:currentProject,floor:floorInfo?.id,coverageTexture:null};model.background=planTexture(model,null,data,image);return model;
 }
 const FIRE_DATA=[["xp95-optical","Apollo","XP95 optical \u00b7 55000-600","smoke","/products/xp95/detector/55000-600apo-xp95-optical-smoke-detector/","Optical smoke"],["xp95-heat","Apollo","XP95 heat \u00b7 55000-420","heat","/products/xp95/detector/55000-420apo-xp95-heat-detector-a2s/","Class A2S heat"],["xp95-multi","Apollo","XP95 multisensor \u00b7 55000-885","multi","/products/xp95/detector/55000-885apo-xp95-multi-sensor-detector-optical-heat/","Optical + heat"],["discovery-optical","Apollo","Discovery optical \u00b7 58000-600","smoke","/products/discovery/detector/58000-600apo-discovery-optical-smoke-detector/","Optical smoke"],["discovery-heat","Apollo","Discovery heat \u00b7 58000-400","heat","/products/discovery/detector/58000-400apo-discovery-heat-detector/","Heat modes"],["discovery-multi","Apollo","Discovery multisensor \u00b7 58000-700","multi","/products/discovery/detector/58000-700apo-discovery-multi-sensor-detector-optical-heat/","Optical + heat modes"],["orbis-optical","Apollo","Orbis optical \u00b7 ORB-OP-12001","smoke","/products/orbis/detector/orb-op-12001-apo-orbis-optical-smoke-detector/","Optical smoke"],["orbis-a1r","Apollo","Orbis heat \u00b7 ORB-HT-11001","heat","/products/orbis/detector/orb-ht-11001-apo-orbis-heat-detector-a1r/","Class A1R heat"],["orbis-multi","Apollo","Orbis multisensor \u00b7 ORB-OH-13001","multi","/products/orbis/detector/orb-oh-13001-apo-orbis-multi-sensor-detector-optical-heat/","Optical + heat"],["soteria-heat","Apollo","Soteria heat \u00b7 SA5100-400","heat","/products/soteria/detector/sa5100-400apo-soteria-heat-detector/","Heat modes"],["soteria-multi","Apollo","Soteria multisensor \u00b7 SA5100-700","multi","/products/soteria/detector/sa5100-700apo-soteria-multi-sensor-detector-optical-heat/","Optical + heat modes"],["soteria-dual","Apollo","Soteria dual optical \u00b7 SA5100-710","multi","/products/soteria/detector/sa5100-710apo-soteria-multi-sensor-detector-dual-optical-heat/","Dual optical + heat"],["soteria-co","Apollo","Soteria tri-sensor \u00b7 SA5100-810","multi","/products/soteria/detector/sa5100-810apo-soteria-tri-sensor-detector-dual-optical-heat-co/","Dual optical + heat + CO; CO is not modelled"],["aln-en","Hochiki","ALN-EN optical","smoke","/en-gb/product/aln-en","Optical smoke"],["aln-en-sci","Hochiki","ALN-EN(SCI) optical","smoke","/en-gb/product/aln-en-sci","Optical smoke with isolator"],["acb-ew","Hochiki","ACB-EW waterproof heat","heat","/en-gb/product/acb-ew","Waterproof multi-heat sensor"],["acc-en","Hochiki","ACC-EN multisensor","multi","/en-gb/product/acc-en","Optical + heat"],["acc-en-sci","Hochiki","ACC-EN(SCI) multisensor","multi","/en-gb/product/acc-en-sci","Optical + heat with isolator"],["acd-en","Hochiki","ACD-EN multisensor","multi","/en-gb/product/acd-en","Multi-criteria sensor; CO is not modelled"]];
 let buildingLoad=0;
@@ -11336,7 +11360,7 @@ function firePracticePanelFrame(){
  const findrViews={fire:{prefix:'Findr',picker:'PracticePanelModel',host:'PracticePanel',catalogue:findrFireEmulators},intruder:{prefix:'IntruderFindr',picker:'IntruderFindrModel',host:'IntruderFindrBody',catalogue:findrIntruderEmulators}};
  for(const view of Object.values(findrViews)){view.tab='trainer';view.mounted='';}
  let mxDrillReady=false,mxDrillFailed=false,mxDrillSnapshot=null,mxDrillLast='',mxSettingsOpen=false,mxDrillModel='';
- const mxFaceModels=new Set(['mxpro5','gent-sentri-one']);
+ const mxFaceModels=new Set(['mxpro5','gent-sentri-one','c-tec-cfp-standard']);
  let xfpDrillReady=false,xfpDrillFailed=false,xfpDrillSnapshot=null,xfpDrillLast='';
  function syncXfpDrill(){
   const frame=el('XfpDrillFrame'), data=xfpDrillSnapshot;
@@ -11387,7 +11411,7 @@ function firePracticePanelFrame(){
    frame.hidden=!drill||!ready;el('MxDrillNote').hidden=frame.hidden||isXfp;
    el('PracticePanel').toggleAttribute('data-mx-face',!frame.hidden);
    el('FindrExternal').hidden=drill;
-   if(drill&&el(view.host).open&&!frame.hasAttribute('src'))frame.src=isXfp?'./xfp-drill.html':selected==='gent-sentri-one'?'./sentri-drill.html':'./advanced-drill.html';
+   if(drill&&el(view.host).open&&!frame.hasAttribute('src'))frame.src=isXfp?'./xfp-drill.html':selected==='gent-sentri-one'?'./sentri-drill.html':selected==='c-tec-cfp-standard'?'./cfp-drill.html':'./advanced-drill.html';
    if(faceOnly||drill){
     item('Title').textContent=info.name+' · FINDR';
     item('Trainer').setAttribute('aria-pressed','false');item('MenuMap').setAttribute('aria-pressed','false');if(isXfp)syncXfpDrill();else syncMxDrill();return;
@@ -11625,13 +11649,13 @@ function firePracticePanelFrame(){
  const practicePanelStates=new WeakMap();
  function practicePanelState(r){
   let state=practicePanelStates.get(r);if(state)return state;
-  const labels=new Map();
+  const labels=new Map(),slotCounts=practiceCfpSlotCounts(model);
   const inputs=r.impacts.filter(x=>Number.isFinite(x.at)&&x.at>=0&&x.at<=r.practicePanelTrace.durationS).slice().sort((a,b)=>a.at-b.at);
   let i=0;
   for(const event of r.practicePanelTrace.events)if(event.kind!=='practice-alarm'){
    const hit=inputs[i++],kind=event.kind==='practice-call-point'?'Call point':'Detector';
    const label=hit?.device?.name||hit?.name||kind,part=hit?.device&&model.parts?floorAt(hit.device):null;
-   labels.set(event.sequence,{kind,label,floor:part?.local.name||(!model.parts?model.name:null),assignment:hit?.device?.practiceAsFit||'',zone:hit?.device?.practiceZone??null});
+   labels.set(event.sequence,{kind,label,floor:part?.local.name||(!model.parts?model.name:null),assignment:hit?.device?.practiceAsFit||'',zone:hit?.device?.practiceZone??null,cfpSlot:slotCounts.get(hit?.device?.practiceCfpSlot)===1?hit.device.practiceCfpSlot:null});
   }
   state={labels,ackAt:null};practicePanelStates.set(r,state);return state;
  }
@@ -11656,6 +11680,9 @@ function firePracticePanelFrame(){
     const loc=state.labels.get(e.sequence);
     return {name:[loc.label,loc.floor].filter(Boolean).join(' · '),assignment:loc.assignment};
    });
+  }
+  if(mxDrillModel==='c-tec-cfp-standard'&&el('PracticePanelModel').value===mxDrillModel){
+   mxDrillSnapshot={...practiceCfpReplay(active,events,state?.labels||new Map()),ack};
   }
   syncMxDrill();
   if(el('PracticePanelModel').value==='xfp'){

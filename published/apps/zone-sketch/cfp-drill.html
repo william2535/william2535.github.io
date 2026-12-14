@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C-TEC CFP Standard fire drill panel</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#0f2230}
+#face{position:absolute;left:50%;top:50%;width:580px;transform:translate(-50%,-50%) scale(var(--scale,1))}
+#face .cfp-viewport{padding:0;margin:0;border:0;background:none;overflow:hidden}
+#face .cfp-drill-readout{margin:6px 4px 0;color:#fff;font:600 23px/1.24 system-ui;text-align:center}
+#face .cfp-drill-readout span:not([hidden]){display:block}
+#face .cfp-drill-readout span+span{font-weight:500;font-size:19px}
+</style><link rel="stylesheet" href="/apps/findr/app/conventional-fire.css"></head>
+<body><main class="conventional-root" id="face" aria-label="CFP Standard · Zone Sketch practice"></main>
+<script type="module">
+const face=document.getElementById('face');
+const signal=type=>window.frameElement?.dispatchEvent(new CustomEvent(type));
+const fit=()=>{const h=face.offsetHeight;if(h)face.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-12)/580,(innerHeight-12)/h)));};
+let paint;
+document.addEventListener('zone-mx-drill-status',e=>{if(e.detail)paint?.(e.detail);});
+window.addEventListener('resize',fit);
+try{
+ const {cfpStandardFace}=await import('/apps/findr/app/cfp-standard-face.mjs');
+ face.innerHTML=cfpStandardFace({physicalKeys:[]},{coverOpen:false,keyEnabled:false,
+   zones:Array.from({length:8},(_,i)=>({number:i+1})),leds:[{id:'power',state:'on'}]},{frontOnly:true});
+ const workspace=face.querySelector('.cfp-face-workspace');
+ for(const node of workspace.querySelectorAll('.cfp-face-controls,.cfp-view-note,.cfp-reference-photo'))node.remove();
+ const viewport=workspace.querySelector('.cfp-viewport');viewport.removeAttribute('tabindex');
+ viewport.setAttribute('aria-label','C-TEC CFP Standard · simulated front panel');
+ const buzzer=face.querySelector('[data-key="BUZZER"]');
+ for(const b of face.querySelectorAll('button')){b.disabled=true;if(b!==buzzer)b.title='Not simulated in this drill';}
+ // DFU7001020 Rev 2 pp.6–8: internal sounder silence does not silence alarm sounders or steady fire LEDs.
+ buzzer.onclick=()=>signal('zone-mx-drill-ack');
+ const lamps=Array.from({length:9},(_,i)=>workspace.querySelector('[data-cfp-led="'+(i?'zone-'+i+'-fire':'general-fire')+'"]'));
+ const status=document.createElement('p');status.className='cfp-drill-readout';status.setAttribute('role','status');
+ const headline=document.createElement('span'),hint=document.createElement('span'),mute=document.createElement('span');
+ status.append(headline,hint,mute);workspace.append(status);
+ paint=d=>{
+  const active=d.active===true,slots=(Array.isArray(d.slots)?d.slots:[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=8);
+  buzzer.disabled=!active||d.ack===true;
+  lamps.forEach((el,i)=>{
+   const on=active&&(i===0||slots.includes(i)),name=i?'Zone '+i+' fire':'Fire';
+   el.classList.toggle('flashing',on);el.classList.toggle('off',!on);
+   el.setAttribute('aria-label',name+': '+(on?'flashing':'off'));
+  });
+  headline.textContent=!active?'Normal · practice':slots.length?'Fire alarm · '+(slots.length===1?'Zone ':'Zones ')+slots.join(', '):'Fire alarm';
+  hint.textContent=active&&d.unmapped?'Some inputs have no unique wired zone 1–8.':'';
+  hint.hidden=!hint.textContent;
+  mute.textContent=active&&d.ack?'Panel buzzer acknowledged':'';
+  mute.hidden=!mute.textContent;
+  fit();
+ };
+ paint({});signal('zone-mx-face-ready');
+}catch{signal('zone-mx-face-unavailable');}
+</script></body></html>
