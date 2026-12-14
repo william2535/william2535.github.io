@@ -2200,6 +2200,8 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dPanelFloat[data-minimised] #zs3dFloatResizeRail{display:none}
 #zs3dDialog #zs3dPanelFloat #zs3dFloatResize{display:grid;place-items:center;width:44px;min-height:32px;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:#d4e8f4;cursor:nwse-resize;touch-action:none;user-select:none}
 #zs3dFloatResize svg{pointer-events:none}
+#zs3dDialog #zs3dFloatFit{margin:0 auto 0 0;padding:0 .75rem;min-height:32px;border:0;border-radius:0;background:transparent;color:#d4e8f4;font-size:.8rem;touch-action:manipulation}
+#zs3dFloatFit[hidden]{display:none!important}
 #zs3dDialog .zs3dModelArt{margin:.45rem 0;padding:.45rem;border:1px solid #405970;border-radius:8px;background:#eef3f7}
 #zs3dDialog .zs3dArtImages{display:flex;justify-content:center;gap:.45rem;min-width:0}
 #zs3dDialog .zs3dArtImages img{object-fit:contain;min-width:0;max-width:100%;max-height:min(226px,30dvh)}
@@ -2716,7 +2718,7 @@ body.cctvWorkspace .busy{z-index:120}
     </section>
    </details>
   </div>
-  <div id="zs3dFloatResizeRail"><button type="button" id="zs3dFloatResize" title="Drag to resize the panel" aria-label="Resize panel: drag or use arrow keys. Home resets the size.">
+  <div id="zs3dFloatResizeRail"><button type="button" id="zs3dFloatFit" title="Restore the default panel size" aria-label="Fit panel to screen" hidden>Fit</button><button type="button" id="zs3dFloatResize" title="Drag to resize the panel" aria-label="Resize panel: drag or use arrow keys. Home resets the size.">
    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15 15 3M8 15l7-7m-2 7 2-2" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></svg>
   </button></div>
  </section>
@@ -11333,7 +11335,8 @@ function firePracticePanelFrame(){
 
  const findrViews={fire:{prefix:'Findr',picker:'PracticePanelModel',host:'PracticePanel',catalogue:findrFireEmulators},intruder:{prefix:'IntruderFindr',picker:'IntruderFindrModel',host:'IntruderFindrBody',catalogue:findrIntruderEmulators}};
  for(const view of Object.values(findrViews)){view.tab='trainer';view.mounted='';}
- let mxDrillReady=false,mxDrillFailed=false,mxDrillSnapshot=null,mxDrillLast='',mxSettingsOpen=false;
+ let mxDrillReady=false,mxDrillFailed=false,mxDrillSnapshot=null,mxDrillLast='',mxSettingsOpen=false,mxDrillModel='';
+ const mxFaceModels=new Set(['mxpro5','gent-sentri-one']);
  let xfpDrillReady=false,xfpDrillFailed=false,xfpDrillSnapshot=null,xfpDrillLast='';
  function syncXfpDrill(){
   const frame=el('XfpDrillFrame'), data=xfpDrillSnapshot;
@@ -11361,12 +11364,17 @@ function firePracticePanelFrame(){
   if(view.mounted!==selected){
    const fresh=node=>{if(!node.hasAttribute('src'))return node;const replacement=node.cloneNode(false);replacement.removeAttribute('src');node.replaceWith(replacement);return replacement;};
    trainer=fresh(trainer);map=fresh(map);
-   view.mounted=selected;view.tab=which==='fire'&&['mxpro5','xfp'].includes(selected)?'drill':'trainer';
+   view.mounted=selected;view.tab=which==='fire'&&(mxFaceModels.has(selected)||selected==='xfp')?'drill':'trainer';
   }
   trainer.hidden=!info||view.tab!=='trainer';
   map.hidden=!info||view.tab!=='map';
   if(which==='fire'){
-   const isXfp=selected==='xfp',supported=selected==='mxpro5'||isXfp;
+   const isXfp=selected==='xfp',supported=mxFaceModels.has(selected)||isXfp;
+   if(mxFaceModels.has(selected)&&mxDrillModel!==selected){
+    const mx=el('MxDrillFrame');mx.removeAttribute('src');mxDrillModel=selected;
+    mxDrillReady=false;mxDrillFailed=false;mxDrillLast='';
+    mx.title=info.name+' · practice drill display';
+   }
    const failed=isXfp?xfpDrillFailed:mxDrillFailed,ready=isXfp?xfpDrillReady:mxDrillReady;
    const drill=supported&&view.tab==='drill'&&!failed,frame=el(isXfp?'XfpDrillFrame':'MxDrillFrame');
    el(isXfp?'MxDrillFrame':'XfpDrillFrame').hidden=true;
@@ -11379,7 +11387,7 @@ function firePracticePanelFrame(){
    frame.hidden=!drill||!ready;el('MxDrillNote').hidden=frame.hidden||isXfp;
    el('PracticePanel').toggleAttribute('data-mx-face',!frame.hidden);
    el('FindrExternal').hidden=drill;
-   if(drill&&el(view.host).open&&!frame.hasAttribute('src'))frame.src=isXfp?'./xfp-drill.html':'./advanced-drill.html';
+   if(drill&&el(view.host).open&&!frame.hasAttribute('src'))frame.src=isXfp?'./xfp-drill.html':selected==='gent-sentri-one'?'./sentri-drill.html':'./advanced-drill.html';
    if(faceOnly||drill){
     item('Title').textContent=info.name+' · FINDR';
     item('Trainer').setAttribute('aria-pressed','false');item('MenuMap').setAttribute('aria-pressed','false');if(isXfp)syncXfpDrill();else syncMxDrill();return;
@@ -11472,7 +11480,9 @@ function firePracticePanelFrame(){
   const panel=el('PanelFloat'),vp=window.visualViewport;
   const left=vp?.offsetLeft||0,top=vp?.offsetTop||0,w=vp?.width||innerWidth,h=vp?.height||innerHeight;
   const r=panel.getBoundingClientRect();
-  floatPosition={x:Math.max(left+6,Math.min(x,left+w-r.width-6)),y:Math.max(top+6,Math.min(y,top+h-r.height-6))};
+  // Leave room to pull the resize corner out when a small panel is near an edge.
+  const resized=panel.hasAttribute('data-resized'), reserve=(extent,size,target)=>resized?Math.max(0,Math.min(64,extent-size-12,target-size)):0;
+  floatPosition={x:Math.max(left+6,Math.min(x,left+w-r.width-6-reserve(w,r.width,350))),y:Math.max(top+6,Math.min(y,top+h-r.height-6-reserve(h,r.height,300)))};
   Object.assign(panel.style,{left:floatPosition.x+'px',top:floatPosition.y+'px',right:'auto',bottom:'auto'});
  }
  function floatResizeLimits(){
@@ -11485,7 +11495,7 @@ function firePracticePanelFrame(){
  }
  function applyFloatSize(){
   const panel=el('PanelFloat'),size=floatSize&&!panel.hasAttribute('data-minimised')?limitFloatSize(floatSize.w,floatSize.h):null;
-  panel.toggleAttribute('data-resized',!!size);
+  panel.toggleAttribute('data-resized',!!size);el('FloatFit').hidden=!size;
   panel.style.width=size?size.w+'px':'';
   panel.style.height=size?size.h+'px':'';
   panel.style.maxHeight=size?size.h+'px':'';
@@ -11526,6 +11536,11 @@ function firePracticePanelFrame(){
  }
  function bindFloatingPanel(){
   const grip=el('FloatGrip'),handle=el('FloatResize');
+  const refitViewport=()=>{
+   // Changing orientation can end a native touch without another move.
+   for(const [node,gesture] of [[handle,floatResize],[grip,floatDrag]])if(gesture&&node.hasPointerCapture(gesture.id))node.releasePointerCapture(gesture.id);
+   floatResize=null;floatDrag=null;fitFloatingPanel();
+  };
   handle.onpointerdown=e=>{
    if(e.button!==0||!e.isPrimary||floatResize||floatDrag||el('FloatContents').hidden)return;
    e.preventDefault();e.stopPropagation();
@@ -11553,7 +11568,7 @@ function firePracticePanelFrame(){
   };
   el('FloatFireOpen').onclick=()=>{
    mxSettingsOpen=false;
-   if((el('PracticePanelModel').value==='mxpro5'&&!mxDrillFailed)||(el('PracticePanelModel').value==='xfp'&&!xfpDrillFailed))findrViews.fire.tab='drill';
+   if((mxFaceModels.has(el('PracticePanelModel').value)&&!mxDrillFailed)||(el('PracticePanelModel').value==='xfp'&&!xfpDrillFailed))findrViews.fire.tab='drill';
    openFloatingPanel('fire');paintFindrTrainer();fitFloatingPanel();
   };
   el('FirePanelSettings').onclick=()=>{
@@ -11583,6 +11598,7 @@ function firePracticePanelFrame(){
    };
    button.onclick=run;
   };
+  action(el('FloatFit'),()=>{floatSize=null;fitFloatingPanel();handle.focus({preventScroll:true});});
   action(el('FloatClose'),()=>closeFloatingPanel(true));
   action(el('FloatMin'),()=>minimiseFloatingPanel(!el('FloatContents').hidden));
   el('PracticePanelType').onchange=e=>paintPanelType(e.target.value);
@@ -11601,8 +11617,8 @@ function firePracticePanelFrame(){
    e.preventDefault();e.stopPropagation();
    const r=el('PanelFloat').getBoundingClientRect();placeFloatingPanel(r.left+dx,r.top+dy);
   };
-  window.addEventListener('resize',fitFloatingPanel);
-  window.visualViewport?.addEventListener('resize',fitFloatingPanel);
+  window.addEventListener('resize',refitViewport);
+  window.visualViewport?.addEventListener('resize',refitViewport);
   window.visualViewport?.addEventListener('scroll',fitFloatingPanel);
 
  }
@@ -11634,6 +11650,13 @@ function firePracticePanelFrame(){
   const latest=events.reduce((last,e)=>state.labels.get(e.sequence)||last,null);
   mxDrillSnapshot={active,ack,input:latest?[latest.label,latest.floor].filter(Boolean).join(' · '):'',
    assignment:latest?.assignment||'',clock:r?'Drill: '+fireT(fire.clock):''};
+  if(mxDrillModel==='gent-sentri-one'&&el('PracticePanelModel').value===mxDrillModel){
+   mxDrillSnapshot.run=r?.key||'';
+   mxDrillSnapshot.inputs=events.filter(e=>state?.labels.has(e.sequence)).slice(0,64).map(e=>{
+    const loc=state.labels.get(e.sequence);
+    return {name:[loc.label,loc.floor].filter(Boolean).join(' · '),assignment:loc.assignment};
+   });
+  }
   syncMxDrill();
   if(el('PracticePanelModel').value==='xfp'){
    xfpDrillSnapshot={active,run:r?.key||'',inputs:events.filter(e=>e.kind!=='practice-alarm').slice(0,64).map(e=>{

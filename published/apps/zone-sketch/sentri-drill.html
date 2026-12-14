@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SenTRI ONE fire drill panel</title><link rel="stylesheet" href="/apps/findr/app/test-builds/test-builds.css">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#0f2230}
+#face{position:absolute;left:50%;top:50%;width:490px;transform:translate(-50%,-50%) scale(var(--scale,1))}
+#face .sentri-case{margin:0}
+#face .sentri-lcd{min-height:106px;font-size:14px;overflow-wrap:anywhere}
+#face .sentri-lcd p{margin:.15em 0}
+#face .sentri-lcd strong{display:block}
+#face .sentri-emergency button{font:inherit;min-height:32px;border:1px solid #18272f;border-radius:4px}
+#face button:focus-visible{outline:3px solid #155da7}
+#face [aria-disabled="true"],#face button:disabled{opacity:.6}
+#face .sentri-leds{margin:.35rem 0 0}
+#face .sentri-leds li{list-style:none;display:inline-flex;align-items:center;gap:.3rem;margin-right:.7rem;color:#15282d}
+#face .sentri-leds i{width:10px;height:10px;border-radius:50%;background:#623435}
+#face .sentri-leds .power{background:#3a9959}
+#face[data-fire="yes"] .sentri-leds .fire{background:#f1343d;box-shadow:0 0 6px #a11d29}
+</style></head>
+<body><main id="face" aria-label="SenTRI ONE simulated fire drill panel"></main>
+<script type="module">
+// Gent / SMS SenTRI ONE Operating Instructions 4188-978, pp. 12–13:
+// active fire message browsing and internal buzzer acknowledgement only.
+const face=document.getElementById('face');
+const signal=type=>window.frameElement?.dispatchEvent(new CustomEvent(type));
+const fit=()=>{const h=face.offsetHeight;if(h)face.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-12)/490,(innerHeight-12)/h)));};
+let ready=false,detail={},current=0,lcd,prev,next,mute;
+const clean=(value,n)=>String(value||'').slice(0,n);
+function paint(){
+ const active=detail.active===true,inputs=active&&Array.isArray(detail.inputs)?detail.inputs:[];
+ current=Math.min(current,Math.max(0,inputs.length-1));
+ face.dataset.fire=active?'yes':'no';
+ mute.disabled=!active||detail.ack===true;prev.disabled=current===0;next.disabled=current>=inputs.length-1;
+ const first=inputs[0],selected=inputs[current];
+ const lines=active?['FIRE ALARM',first?'1st fire: '+clean(first.name,100):'Fire alarm · no initiating device shown',
+  current&&selected?'Fire '+(current+1)+' of '+inputs.length+': '+clean(selected.name,100):'',
+  clean(selected?.assignment,74),detail.ack?'Panel buzzer acknowledged':'']:['NORMAL','FIRE DRILL PRACTICE'];
+ lcd.replaceChildren(...lines.filter(Boolean).map((s,i)=>{const n=document.createElement(i?'p':'strong');n.textContent=s;return n;}));
+ fit();
+}
+document.addEventListener('zone-mx-drill-status',e=>{
+ if(!ready||!e.detail)return;
+ const d=e.detail,oldLen=detail.inputs?.length||0,newLen=d.inputs?.length||0;
+ if(!d.active||d.run!==detail.run||newLen<oldLen)current=0;
+ else if(newLen>oldLen&&newLen>1)current=newLen-1;
+ detail=d;paint();
+});
+window.addEventListener('resize',fit);
+try{
+ const {sentriFascia}=await import('/apps/findr/app/test-builds/panel-faces.mjs');
+ face.innerHTML=sentriFascia();
+ face.firstElementChild.setAttribute('aria-label','SenTRI ONE face · Zone Sketch practice');
+ lcd=face.querySelector('.sentri-lcd');
+ for(const b of face.querySelectorAll('button')){b.disabled=true;b.title='Not simulated in this drill';}
+ prev=face.querySelector('[data-key="minus"]');next=face.querySelector('[data-key="plus"]');
+ prev.title='Previous active fire';next.title='Next active fire';
+ prev.onclick=()=>{current=Math.max(0,current-1);paint();};
+ next.onclick=()=>{current++;paint();};
+ const label=face.querySelector('.sentri-emergency').firstElementChild;
+ mute=document.createElement('button');mute.type='button';mute.textContent='Cancel Buzzer';
+ mute.onclick=()=>signal('zone-mx-drill-ack');label.replaceWith(mute);
+ face.querySelector('.sentri-leds').innerHTML='<li><i class="power"></i>Power</li><li><i class="fire"></i>Common Fire</li>';
+ ready=true;paint();signal('zone-mx-face-ready');
+}catch{signal('zone-mx-face-unavailable');}
+</script></body></html>
