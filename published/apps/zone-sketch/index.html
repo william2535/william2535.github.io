@@ -2197,10 +2197,29 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dPanelFloat[data-minimised] #zs3dFloatResizeRail{display:none}
 #zs3dDialog #zs3dPanelFloat #zs3dFloatResize{display:grid;place-items:center;width:44px;min-height:32px;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:#d4e8f4;cursor:nwse-resize;touch-action:none;user-select:none}
 #zs3dFloatResize svg{pointer-events:none}
+#zs3dDialog .zs3dModelArt{margin:.45rem 0;padding:.45rem;border:1px solid #405970;border-radius:8px;background:#eef3f7}
+#zs3dDialog .zs3dArtImages{display:flex;justify-content:center;gap:.45rem;min-width:0}
+#zs3dDialog .zs3dArtImages img{object-fit:contain;min-width:0;max-width:100%;max-height:min(226px,30dvh)}
+#zs3dDialog .zs3dArtImages img:only-child{width:100%}
+#zs3dDialog .zs3dModelArt figcaption{color:#31506a;text-align:center;font-size:.75rem;margin:.35rem 0 0;overflow-wrap:anywhere}
+#zs3dPanelFloat[data-fire-art] #zs3dPracticePanel > :not(#zs3dFireModelArt,.zs3dPanelCase){display:none}
+#zs3dPanelFloat[data-fire-art] #zs3dPracticePanel .zs3dPanelCase,#zs3dPanelFloat[data-fire-art] #zs3dPracticePanel .zs3dPanelFascia{background:transparent;border:0;box-shadow:none;padding:0}
+#zs3dPanelFloat[data-fire-art] .zs3dPanelHead,#zs3dPanelFloat[data-fire-art] .zs3dPanelLEDs{display:none}
+#zs3dPanelFloat[data-fire-art] #zs3dPracticePanel .zs3dPanelConsole{display:block}
+#zs3dPanelFloat[data-fire-art] #zs3dPracticePanel .zs3dPanelFascia::before{display:block;color:#284963;font-size:.75rem;font-weight:750;margin:.3rem 0;content:"Live practice status"}
+#zs3dPanelFloat[data-fire-art] #zs3dPracticePanel .zs3dPanelLog>summary{color:#203b52}
+
+#zs3dOtherTools{display:contents}
+#zs3dDialog #zs3dBottomDock .zs3dStepStrip{background:#102c40;border-top:1px solid #43718a;box-shadow:none}
+#zs3dDialog .zs3dDrawerTitle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3px 6px 3px 10px;margin:-4px -4px 9px;background:#102c40;color:#e4f5ff;border-radius:4px 10px 4px 10px}
+#zs3dDialog .zs3dDrawerTitle h3{margin:0;font-size:.9rem}
+#zs3dDialog .zs3dDrawerTitle button:not(#zs3dClose){background:#153d50;color:#e4f5ff;border-color:#4d778b;min-height:38px;padding:4px 10px}
+@media(max-width:390px){#zs3dDialog #zs3dBottomDock #zs3dDrillSteps:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 #zs3dDialog #zs3dBottomDock .zs3dChrome{column-gap:5px;row-gap:4px}
 #zs3dDialog #zs3dBottomDock .zs3dChrome button{padding-inline:clamp(6px,2vw,12px)}
 @media(max-width:520px){
- #zs3dDialog #zs3dBottomDock nav:has(#zs3dExamplesTab:not([hidden])){display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+ #zs3dDialog #zs3dBottomDock #zs3dDrillSteps:not([hidden]){display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
  #zs3dDialog #zs3dBottomDock .zs3dChrome button{min-width:0;padding-inline:3px;font-size:clamp(11px,2.8vw,13px);white-space:normal;line-height:1.12}
 }
 #zs3dDialog .zs3dWallSelection{border-top:1px solid #ccd9e2;padding-top:5px}
@@ -2279,7 +2298,7 @@ body.cctvWorkspace .busy{z-index:120}
   </div>
   <div id="zs3dBottomDock">
   <p id="zs3dPersonPrompt" class="zs3dMeta" role="status" hidden></p>
-   <section id="zs3dDrillDrawer" class="zs3dDrawer" aria-label="Simulation controls" hidden>  <div id="zs3dPersonTools" class="zs3dBar" hidden>
+   <section id="zs3dDrillDrawer" class="zs3dDrawer" aria-label="Simulation controls" hidden><div class="zs3dDrawerTitle"><h3>Set up</h3><button type="button" data-3d-drawer-done="Drill">Done</button></div>  <div id="zs3dPersonTools" class="zs3dBar" hidden>
    <button type="button" id="zs3dPersonPlace" aria-pressed="false">Place person</button>
    <button type="button" id="zs3dPersonRemove" hidden>Remove person</button>
    <button type="button" id="zs3dWalkArm" aria-pressed="false" hidden>Draw walk route</button>
@@ -2375,7 +2394,7 @@ body.cctvWorkspace .busy{z-index:120}
    <details id="zs3dHordeDetails" hidden><summary>Route results</summary><ul id="zs3dHordeResults"></ul><p id="zs3dHordeEvents" class="zs3dMeta" hidden></p></details>
   </section>
 </section>
-   <section id="zs3dReviewDrawer" class="zs3dDrawer" aria-label="Drill replay controls" hidden>  <section id="zs3dFireReview" aria-label="Review crowd reactions" hidden style="margin:.65rem 0">
+   <section id="zs3dReviewDrawer" class="zs3dDrawer" aria-label="Drill replay controls" hidden><div class="zs3dDrawerTitle"><h3>Replay</h3><button type="button" data-3d-drawer-done="Review">Done</button></div>  <section id="zs3dFireReview" aria-label="Review crowd reactions" hidden style="margin:.65rem 0">
    <div class="zs3dBar">
     <label><span class="zs3dMeta">Follow </span><select id="zs3dFireFollowPerson" aria-label="Follow an occupant"><option value="">Whole plan</option></select></label>
     <label class="zs3dMeta">People <select id="zs3dFireDisplay" aria-label="People display"><option value="figures" selected>Figures</option><option value="dots">Dots</option></select></label>
@@ -2407,7 +2426,7 @@ body.cctvWorkspace .busy{z-index:120}
    <details id="zs3dFireKeyEvents" hidden><summary>Jump to a key moment</summary><ol id="zs3dFireEventList" aria-label="Drill events"></ol></details>
   </section>
 </section>
-   <section id="zs3dDeviceDrawer" class="zs3dDrawer" aria-label="Device controls" hidden><div class="zs3dBar"><button type="button" id="zs3dDoor" hidden>Check nearest doorway</button></div>  <p id="zs3dResult" role="status" hidden></p>
+   <section id="zs3dDeviceDrawer" class="zs3dDrawer" aria-label="Device controls" hidden><div class="zs3dDrawerTitle"><h3>Devices</h3><button type="button" data-3d-drawer-done="Device">Done</button></div><div class="zs3dBar"><button type="button" id="zs3dDoor" hidden>Check nearest doorway</button></div>  <p id="zs3dResult" role="status" hidden></p>
   <div id="zs3dPersonActions" class="zs3dBar" hidden><button type="button" id="zs3dAimPerson">Aim at person</button><button type="button" id="zs3dFaceToward" hidden>Turn person towards camera</button></div>
   <details id="zs3dPersonPanel" hidden>
    <summary>Person settings</summary>
@@ -2439,7 +2458,7 @@ body.cctvWorkspace .busy{z-index:120}
    <p id="zs3dSaveResult" class="zs3dMeta" role="status"></p>
   </div>
 </section>
-  <section id="zs3dViewDrawer" class="zs3dDrawer" aria-label="3D view controls" hidden>
+  <section id="zs3dViewDrawer" class="zs3dDrawer" aria-label="3D view controls" hidden><div class="zs3dDrawerTitle"><h3>View</h3><button type="button" data-3d-drawer-done="View">Done</button></div>
   <div class="zs3dBar"><button type="button" id="zs3dShowDimensions" aria-pressed="true">Show dimensions · On</button></div>
  <div class="zs3dBar"><button type="button" id="zs3dAllFloors" aria-pressed="false" hidden>All floors</button><button type="button" id="zs3dFireVolumes" hidden aria-pressed="true">Coverage on</button></div>
  <p id="zs3dBuildingInfo" class="zs3dMeta" role="status" hidden></p>
@@ -2463,7 +2482,7 @@ body.cctvWorkspace .busy{z-index:120}
   <p id="zs3dGestureHelp" class="zs3dMeta">Drag with one finger: sideways to rotate, up or down to tilt. Slide with two fingers to pan, or pinch to zoom. Use ↕ to change height and the curved arrow to tilt a camera up or down. Save device details to keep the change. Camera coverage follows its Plan properties.</p>
  <p class="zs3dMeta">Planning preview only. Verify mounting, coverage and device behaviour on site.</p>
   </section>
-   <section id="zs3dWallsDrawer" class="zs3dDrawer" aria-label="Wall heights" hidden>
+   <section id="zs3dWallsDrawer" class="zs3dDrawer" aria-label="Wall heights" hidden><div class="zs3dDrawerTitle"><h3>Walls</h3><button type="button" data-3d-drawer-done="Walls">Done</button></div>
    <div class="zs3dWallView">
     <label for="zs3dWallHeight">Default cutaway height <output id="zs3dWallHeightValue" for="zs3dWallHeight">2.4 m</output></label>
     <input id="zs3dWallHeight" type="range" min=".4" max="4" step=".1" value="2.4">
@@ -2482,7 +2501,7 @@ body.cctvWorkspace .busy{z-index:120}
     <div id="zs3dWallCameraSlot"></div>
    </section>
    </section>
-   <section id="zs3dChecksDrawer" class="zs3dDrawer" aria-label="Plan checks" hidden>
+   <section id="zs3dChecksDrawer" class="zs3dDrawer" aria-label="Plan checks" hidden><div class="zs3dDrawerTitle"><h3>Plan checks</h3><button type="button" data-3d-drawer-done="Checks">Done</button></div>
    <section id="zs3dFirePlan" class="zs3dFireTask">
     <div class="zs3dBar"><button type="button" id="zs3dFireRoomCheck" aria-pressed="false">Check rooms</button></div>
     <p class="zs3dMeta" id="zs3dFireRoomInfo" role="status" hidden></p>
@@ -2495,7 +2514,7 @@ body.cctvWorkspace .busy{z-index:120}
     <p class="zs3dMeta"><span class="fireKey" style="background:#1f8866"></span>Combined coverage · <span class="fireKey smoke"></span>Selected smoke · <span class="fireKey heat"></span>Selected heat. Shading stops at traced walls and openings. Spacing guide only, not sensing range.</p>
    </section>
    </section>
-   <section id="zs3dExamplesDrawer" class="zs3dDrawer" aria-label="Drill examples" hidden>
+   <section id="zs3dExamplesDrawer" class="zs3dDrawer" aria-label="Drill examples" hidden><div class="zs3dDrawerTitle"><h3>Examples</h3><button type="button" data-3d-drawer-done="Examples">Done</button></div>
    <section id="zs3dFireExamples" class="zs3dFireAssume">
     
     <p class="zs3dMeta">Pick a situation, then start the drill. The layout is set; the people and outcomes can vary each run.</p>
@@ -2505,7 +2524,7 @@ body.cctvWorkspace .busy{z-index:120}
     <div class="zs3dBar"><button type="button" id="zs3dFireWarehouse" hidden>Try 100-person warehouse</button><button type="button" id="zs3dFireDoorDemo" hidden>Try doorway crowd example</button></div>
    </section>
    </section>
-   <section id="zs3dSettingsDrawer" class="zs3dDrawer" aria-label="Drill settings"><section id="zs3dFireSettings" class="zs3dFireAssume"><p class="zs3dMeta" id="zs3dFireSmokeBadge"></p>
+   <section id="zs3dSettingsDrawer" class="zs3dDrawer" aria-label="Drill settings"><div class="zs3dDrawerTitle"><h3>Drill settings</h3><button type="button" data-3d-drawer-done="Settings">Done</button></div><section id="zs3dFireSettings" class="zs3dFireAssume"><p class="zs3dMeta" id="zs3dFireSmokeBadge"></p>
      <div class="zs3dBar"><button type="button" id="zs3dFireSound" aria-pressed="true">Sound on</button></div>
      <label class="fireSignOption" id="zs3dFireRouteChoice" hidden><input type="checkbox" id="zs3dFireFollowSigns"><span id="zs3dFireRouteChoiceText">Use marked escape routes</span></label>
      <div id="zs3dFireBehaviour" hidden>
@@ -2549,24 +2568,30 @@ body.cctvWorkspace .busy{z-index:120}
       <p class="zs3dMeta">In Site Survey → Fire door &amp; escape tools, drag an Escape arrow from a doorway or mark a door as a Fire exit. Place a Fire sign from Survey devices at a route choice, then drag in the direction it should point. A Fire sign guides the drill; only marked exit doors count as evacuation. Scatter puts starts in available space; check the positions before running.</p>
      </details>
     </section></section>
-   <section id="zs3dPanelDrawer" class="zs3dDrawer" aria-label="Practice fire panel" hidden>
+   <section id="zs3dPanelDrawer" class="zs3dDrawer" aria-label="Practice fire panel" hidden><div class="zs3dDrawerTitle"><h3>Practice panel</h3><button type="button" data-3d-drawer-done="Panel">Done</button></div>
    <button id="zs3dIntruderFindrPanel" type="button" class="zs3dPanelLaunch" aria-controls="zs3dPanelFloat" aria-expanded="false" hidden>Practice intruder keypad</button>
    <button id="zs3dFloatFireOpen" type="button" class="zs3dPanelLaunch" aria-controls="zs3dPanelFloat" aria-expanded="false">Practice fire panel</button>
    <button id="zs3dFirePanelSettings" type="button" aria-controls="zs3dPanelFloat" hidden>Panel settings</button>
    </section>
    <p id="zs3dWallPickGuide" class="zs3dMeta" role="status" hidden>Tap the wall you want to adjust.</p>
    <p id="zs3dInputGuide" class="zs3dMeta" role="status" hidden></p>
-   <nav class="zs3dChrome" aria-label="3D tool tabs">
-   <button type="button" id="zs3dViewTab" aria-expanded="false" aria-controls="zs3dViewDrawer">View <span aria-hidden="true">▴</span></button>
-    <button type="button" id="zs3dWallsTab" aria-expanded="false" aria-controls="zs3dWallsDrawer" >Walls <span aria-hidden="true">▴</span></button>
-    <button type="button" id="zs3dChecksTab" aria-expanded="false" aria-controls="zs3dChecksDrawer" hidden>Plan checks <span aria-hidden="true">▴</span></button>
-    <button type="button" id="zs3dExamplesTab" aria-expanded="false" aria-controls="zs3dExamplesDrawer" hidden>Examples <span aria-hidden="true">▴</span></button>
-    <button type="button" id="zs3dSettingsTab" aria-expanded="false" aria-controls="zs3dSettingsDrawer" hidden>Settings <span aria-hidden="true">▴</span></button>
-    <button type="button" id="zs3dPanelTab" aria-expanded="false" aria-controls="zs3dPanelDrawer" hidden>Panel <span aria-hidden="true">▴</span></button>
+   <div id="zs3dNavStack">
+   <nav class="zs3dChrome zs3dStepStrip" id="zs3dDrillSteps" aria-label="Fire drill steps" hidden>
     <button type="button" id="zs3dDrillTab" aria-expanded="false" aria-controls="zs3dDrillDrawer">Fire drill <span aria-hidden="true">▴</span></button>
+    <button type="button" id="zs3dSettingsTab" aria-expanded="false" aria-controls="zs3dSettingsDrawer" hidden>Settings <span aria-hidden="true">▴</span></button>
+    <button type="button" id="zs3dExamplesTab" aria-expanded="false" aria-controls="zs3dExamplesDrawer" hidden>Examples <span aria-hidden="true">▴</span></button>
+    <button type="button" id="zs3dChecksTab" aria-expanded="false" aria-controls="zs3dChecksDrawer" hidden>Plan checks <span aria-hidden="true">▴</span></button>
+    <button type="button" id="zs3dPanelTab" aria-expanded="false" aria-controls="zs3dPanelDrawer" hidden>Panel <span aria-hidden="true">▴</span></button>
     <button type="button" id="zs3dReviewTab" aria-expanded="false" aria-controls="zs3dReviewDrawer" hidden>Replay <span aria-hidden="true">▴</span></button>
-    <button type="button" id="zs3dDeviceTab" aria-expanded="false" aria-controls="zs3dDeviceDrawer">Devices <span aria-hidden="true">▴</span></button>
    </nav>
+   <nav class="zs3dChrome" id="zs3dMainTabs" aria-label="3D tool tabs">
+    <button type="button" id="zs3dViewTab" aria-expanded="false" aria-controls="zs3dViewDrawer">View <span aria-hidden="true">▴</span></button>
+    <button type="button" id="zs3dWallsTab" aria-expanded="false" aria-controls="zs3dWallsDrawer" >Walls <span aria-hidden="true">▴</span></button>
+    <button type="button" id="zs3dDeviceTab" aria-expanded="false" aria-controls="zs3dDeviceDrawer">Devices <span aria-hidden="true">▴</span></button>
+    <button type="button" id="zs3dDrillGroup" aria-expanded="false" aria-controls="zs3dDrillSteps" hidden>Fire drill <span aria-hidden="true">▴</span></button>
+    <span id="zs3dOtherTools"></span>
+   </nav>
+   </div>
   </div>
  </div>
  <section id="zs3dPanelFloat" aria-labelledby="zs3dFloatTitle" hidden>
@@ -2589,6 +2614,9 @@ body.cctvWorkspace .busy{z-index:120}
     </label>
     <iframe id="zs3dMxDrillFrame" title="Advanced MxPro 5 face · practice drill display" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" hidden></iframe>
     <p id="zs3dMxDrillNote" class="zs3dMeta zs3dMxNote" hidden>FINDR panel face · Zone Sketch drill playback, not panel firmware.</p>
+    <figure id="zs3dFireModelArt" class="zs3dModelArt" hidden>
+     <div class="zs3dArtImages"></div><figcaption></figcaption>
+    </figure>
     <div class="zs3dPanelCase">
      <div class="zs3dPanelFascia">
       <header class="zs3dPanelHead"><strong>Fire Alarm Control Panel</strong><small>Zone Sketch · Training</small></header>
@@ -2623,6 +2651,9 @@ body.cctvWorkspace .busy{z-index:120}
     <label class="zs3dModelSelect">Keypad emulator
      <select id="zs3dIntruderFindrModel"><option value="generic">Generic practice keypad</option></select>
     </label>
+    <figure id="zs3dIntruderModelArt" class="zs3dModelArt" hidden>
+     <div class="zs3dArtImages"></div><figcaption></figcaption>
+    </figure>
     <section id="zs3dArmGuide" aria-labelledby="zs3dArmTitle" hidden>
      <strong id="zs3dArmTitle">Set the practice alarm</strong>
      <output id="zs3dArmReadout" role="status" aria-live="polite"></output>
@@ -8172,8 +8203,34 @@ ensureUiState();renderFloors();renderSymbolColors();syncSymbolScale();renderLock
 'use strict';
 const el=id=>document.getElementById('zs3d'+id), d=el('Dialog'), scene=el('Scene'), ns='http://www.w3.org/2000/svg';
 const threeDrawers=['View','Walls','Drill','Checks','Examples','Settings','Panel','Replay','Device'];
+const fireToolDrawers=new Set(['Drill','Settings','Examples','Checks','Panel','Replay']);
+let fireToolsExpanded=false;
+function sync3dDrillSteps(){
+ const active=isFire()&&fireToolsExpanded;
+ el('DrillSteps').hidden=!active;
+ el('DrillGroup').setAttribute('aria-expanded',String(active));
+}
+for(const button of d.querySelectorAll('[data-3d-drawer-done]'))button.onclick=()=>{
+ const id=button.dataset['3dDrawerDone']||button.getAttribute('data-3d-drawer-done');
+ threeDrawer(null);el(id+'Tab')?.focus({preventScroll:true});if(id==='Walls')draw();
+};
+el('DrillGroup').onclick=()=>{
+ if(fireToolsExpanded){fireToolsExpanded=false;threeDrawer(null);}
+ else threeDrawer(el('ReviewTab').hidden?'Drill':'Replay');
+};
+function arrange3dDrillTabs(){
+ const fireMode=isFire();
+ for(const id of ['DrillTab','PanelTab']){
+  const tab=el(id);
+  if(fireMode)el('DrillSteps').insertBefore(tab,id==='DrillTab'?el('SettingsTab'):el('ReviewTab'));
+  else el('OtherTools').append(tab);
+ }
+ const tab=el('DrillTab');tab.firstChild.textContent=fireMode?'Set up ':'Test ';
+ el('DrillGroup').hidden=!fireMode||!!model.overview;
+ sync3dDrillSteps();
+}
 function size3dStage(){
- const navHeight=el('BottomDock').querySelector('nav').offsetHeight;if(navHeight)d.style.setProperty('--zs3d-nav-height',navHeight+'px');
+ const navHeight=el('NavStack').offsetHeight;if(navHeight)d.style.setProperty('--zs3d-nav-height',navHeight+'px');
  for(const [dock,edge] of [['TopDock','top'],['BottomDock','bottom']]){
   const h=el(dock).offsetHeight;
   if(h)d.style.setProperty('--zs3d-'+edge+'-offset',h+'px');
@@ -8310,6 +8367,8 @@ el('WallCamera').onclick=()=>setCameraPov(el('CameraPovPanel').hidden);
 
 const wallRise=z=>z*visualWallHeight/2.4;
 function threeDrawer(which){
+ if(which)fireToolsExpanded=isFire()&&fireToolDrawers.has(which);
+ sync3dDrillSteps();
  if(pickingWall&&which){pickingWall=false;syncWallPick();}
  const cameraPanel=el('CameraPovPanel');
  const slot=el(which==='Walls'?'WallCameraSlot':'ViewCameraSlot');
@@ -11200,6 +11259,29 @@ function firePracticePanelFrame(){
  const findrFireEmulators=new Map([["mxpro5",{"map":"advanced-mxpro5","name":"Advanced MxPro 5 · MX-5404","route":"test-builds/#build/mxpro5"}],["morley-dimension-dx",{"map":"morley-dimension-dx","name":"Morley-IAS Dimension DX · DX1e-20S","route":"test-builds/#build/morley-dimension-dx"}],["gent-sentri-one",{"map":"gent-sentri-one","name":"Gent SenTRI ONE","route":"test-builds/#build/gent-sentri-one"}],["fike-duonet",{"map":"fike-duonet","name":"Fike Duonet","route":"test-builds/#build/fike-duonet"}],["gent-vigilon",{"map":"gent-vigilon","name":"Gent Vigilon 4/6 loop","route":"#gent"}],["gent-nano",{"map":"gent-nano","name":"Gent Nano V3.xx","route":"#nano"}],["c-tec-cfp-standard",{"map":"c-tec-cfp-standard","name":"C-TEC CFP Standard","route":"#fire-panel/c-tec-cfp-standard"}],["kentec-sigma-cp",{"map":"kentec-sigma-cp","name":"Kentec Sigma CP","route":"#fire-panel/kentec-sigma-cp"}],["xfp",{"map":"xfp","name":"C-TEC XFP 16 / 32 zone","route":"#xfp"}],["twinflex",{"map":"twinflex","name":"Fike TWINFLEXpro²","route":"#twinflex"}],["minerva",{"map":"minerva","name":"Tyco Minerva MX / MX2","route":"#minerva"}],["mxpro4",{"map":"advanced-mxpro4","name":"Advanced MxPro 4 · Mx-4200","route":"test-builds/#build/mxpro4"}],["notifier-pearl",{"map":"notifier-pearl","name":"NOTIFIER Pearl","route":"test-builds/#build/notifier-pearl"}]]);
  const findrIntruderEmulators=new Map([["galaxy-dimension",{"map":"galaxy-dimension","name":"Galaxy Dimension","route":"#emulator/galaxy-dimension"}],["texecom-premier-elite",{"map":"texecom-premier-elite","name":"Texecom Premier Elite","route":"#emulator/texecom-premier-elite"}],["scantronic-ion",{"map":"scantronic-ion","name":"Scantronic i-on","route":"#emulator/scantronic-ion"}],["orisec-cp",{"map":"orisec-cp","name":"Orisec CP","route":"#emulator/orisec-cp"}],["menvier-mseries",{"map":"menvier-mseries","name":"Menvier M750 / M800","route":"#emulator/menvier-mseries"}],["pyronix-enforcer",{"map":"pyronix-enforcer","name":"Pyronix Enforcer V11","route":"#emulator/pyronix-enforcer"}],["ade-accenta-optima",{"map":"ade-accenta-optima","name":"Accenta / Optima G4 LCD","route":"#emulator/ade-accenta-optima"}],["risco-lightsys2",{"map":"risco-lightsys2","name":"Risco LightSYS2","route":"#emulator/risco-lightsys2"}],["hkc-quantum70",{"map":"hkc-quantum70","name":"HKC Quantum70 V4","route":"#emulator/hkc-quantum70"}]]);
  const findrEmulatorRoot='https://william2535.github.io/apps/findr/app/';
+ const panelReferenceArt={"mxpro5":["advanced-mxpro5.webp"],"morley-dimension-dx":["morley-ias-dimension-dx-series.webp"],"gent-sentri-one":["gent-sentri-one.webp"],"fike-duonet":["fike-duonet.webp"],"gent-vigilon":["gent-vigilon-4-6-loop.webp"],"gent-nano":["gent-nano.webp"],"c-tec-cfp-standard":["c-tec-cfp-standard.webp"],"kentec-sigma-cp":["kentec-sigma-cp.webp"],"xfp":["c-tec-xfp-16-zone.webp","c-tec-xfp-32-zone.webp"],"twinflex":["fike-twinflexpro2.webp"],"minerva":["tyco-minerva-mx.webp","tyco-minerva-mx2.webp"],"mxpro4":["advanced-mxpro-4.webp"],"notifier-pearl":["notifier-pearl.webp"],"galaxy-dimension":["honeywell-galaxy-mk7-keypad.webp"],"texecom-premier-elite":["texecom-premier-elite-lcdlp-keypad.webp"],"scantronic-ion":["eaton-scantronic-i-on-series.webp"],"orisec-cp":["orisec-w-cp-40k-w-cp-40t-w-cp-40e.webp"],"menvier-mseries":["menvier-m750-m800-m800id.webp"],"pyronix-enforcer":["pyronix-enforcer-v11.webp"],"ade-accenta-optima":["ade-accenta-gen4-lcd-training.svg"],"risco-lightsys2":["risco-lightsys-2.webp"],"hkc-quantum70":["hkc-quantum-70.webp"]};
+ for(const key of [...findrFireEmulators.keys(),...findrIntruderEmulators.keys()]){
+  if(!panelReferenceArt[key])console.warn('Missing practice model image:',key);
+ }
+ function paintPanelArt(which,key,info){
+  const figure=el(which==='fire'?'FireModelArt':'IntruderModelArt'),images=panelReferenceArt[key];
+  if(!info||!images?.length){figure.hidden=true;return;}
+  figure.hidden=false;
+  if(figure.dataset.model===key)return;
+  figure.dataset.model=key;
+  const row=figure.querySelector('.zs3dArtImages');
+  const caption=figure.querySelector('figcaption');
+  caption.textContent=info.name+' · FINDR model reference';
+  row.replaceChildren(...images.map((file,index)=>{
+   const picture=document.createElement('img');
+   picture.alt=info.name+(images.length>1?' · variant '+(index+1):'');
+   picture.src=new URL('panels/'+file,findrEmulatorRoot);
+   picture.onerror=()=>{picture.hidden=true;if(!row.querySelector('img:not([hidden])'))caption.textContent=info.name+' · Image unavailable offline';};
+   picture.onload=()=>{if(panelFloatKind===which)fitFloatingPanel();};
+   return picture;
+  }));
+ }
+
  const findrViews={fire:{prefix:'Findr',picker:'PracticePanelModel',host:'PracticePanel',catalogue:findrFireEmulators},intruder:{prefix:'IntruderFindr',picker:'IntruderFindrModel',host:'IntruderFindrBody',catalogue:findrIntruderEmulators}};
  for(const view of Object.values(findrViews)){view.tab='trainer';view.mounted='';}
  let mxDrillReady=false,mxDrillFailed=false,mxDrillSnapshot=null,mxDrillLast='',mxSettingsOpen=false;
@@ -11212,6 +11294,7 @@ function firePracticePanelFrame(){
  function paintFindrTrainer(which='fire'){
   const view=findrViews[which], item=s=>el(view.prefix+s), selected=el(view.picker).value, info=view.catalogue.get(selected);
   const station=item('Station');let trainer=item('TrainerFrame'),map=item('MapFrame');
+  paintPanelArt(which,selected,info);
   station.hidden=!info;
   if(view.mounted!==selected){
    const fresh=node=>{if(!node.hasAttribute('src'))return node;const replacement=node.cloneNode(false);replacement.removeAttribute('src');node.replaceWith(replacement);return replacement;};
@@ -11224,7 +11307,9 @@ function firePracticePanelFrame(){
    const supported=selected==='mxpro5',drill=supported&&view.tab==='drill'&&!mxDrillFailed,frame=el('MxDrillFrame');
    const faceOnly=drill&&!mxSettingsOpen&&!mxDrillFailed&&el(view.host).open;
    el('PanelFloat').toggleAttribute('data-fire-face',faceOnly);
-   el('FirePanelSettings').hidden=!supported||!isFire();
+   const artOnly=!!info&&!supported&&!mxSettingsOpen&&el(view.host).open;
+   el('PanelFloat').toggleAttribute('data-fire-art',artOnly||!!info&&supported&&mxDrillFailed&&!mxSettingsOpen);
+   el('FirePanelSettings').hidden=!info||!isFire();
    el('FindrDrill').hidden=!supported;el('FindrDrill').setAttribute('aria-pressed',String(drill));
    frame.hidden=!drill||!mxDrillReady;el('MxDrillNote').hidden=frame.hidden;
    el('PracticePanel').toggleAttribute('data-mx-face',!frame.hidden);
@@ -11358,7 +11443,7 @@ function firePracticePanelFrame(){
  function closeFloatingPanel(returnFocus=false){
   if(!panelFloatKind)return;
   const kind=panelFloatKind,fireMode=kind==='fire',launch=el(fireMode?'FloatFireOpen':'IntruderFindrPanel');
-  panelFloatKind=null;el('PanelFloat').removeAttribute('data-fire-face');el('PanelFloat').hidden=true;floatDrag=null;floatResize=null;el('FloatAlert').hidden=true;clearOrisecArm();
+  panelFloatKind=null;el('PanelFloat').removeAttribute('data-fire-face');el('PanelFloat').removeAttribute('data-fire-art');el('PanelFloat').hidden=true;floatDrag=null;floatResize=null;el('FloatAlert').hidden=true;clearOrisecArm();
   el(findrViews[kind].host).open=false;launch.setAttribute('aria-expanded','false');
   if(!fireMode&&hordeArmStage){hordeArmStage='';paintHorde();}
   if(returnFocus&&launch.getClientRects().length)launch.focus({preventScroll:true});
@@ -11410,11 +11495,16 @@ function firePracticePanelFrame(){
    mxSettingsOpen=true;openFloatingPanel('fire');paintFindrTrainer();fitFloatingPanel();
   };
   el('IntruderFindrPanel').onclick=()=>openFloatingPanel('intruder');
-  let lastTouchAction=null;
+  let lastTouchAction=null,touchSequence=0;
+  // A delayed compatibility click can follow a manual touch action. Never
+  // mistake the user's next intentional tap near the same spot for that click.
+  d.addEventListener('pointerdown',()=>{touchSequence++;},true);
   d.addEventListener('click',e=>{
    const hit=lastTouchAction;
    if(!hit||!e.detail||performance.now()-hit.at>=650||Math.hypot(e.clientX-hit.x,e.clientY-hit.y)>16)return;
-   e.preventDefault();e.stopImmediatePropagation();
+   const withId=e.pointerType==='touch'&&e.pointerId>0;
+   if(withId?e.pointerId!==hit.id:touchSequence!==hit.sequence)return;
+   lastTouchAction=null;e.preventDefault();e.stopImmediatePropagation();
   },true);
   const action=(button,run)=>{
    let touch=null;
@@ -11424,7 +11514,7 @@ function firePracticePanelFrame(){
     if(e.pointerType!=='touch'||touch?.id!==e.pointerId)return;
     const start=touch;touch=null;
     if(Math.hypot(start.x-e.clientX,start.y-e.clientY)>14||!button.contains(document.elementFromPoint(e.clientX,e.clientY)))return;
-    lastTouchAction={at:performance.now(),x:e.clientX,y:e.clientY};run();
+    lastTouchAction={at:performance.now(),x:e.clientX,y:e.clientY,id:e.pointerId,sequence:touchSequence};run();
    };
    button.onclick=run;
   };
@@ -11439,7 +11529,7 @@ function firePracticePanelFrame(){
    grip.setPointerCapture(e.pointerId);
   };
   grip.onpointermove=e=>{if(floatDrag?.id!==e.pointerId)return;e.preventDefault();placeFloatingPanel(e.clientX-floatDrag.x,e.clientY-floatDrag.y);};
-  grip.onlostpointercapture=()=>{floatDrag=null;};
+  grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=e=>{if(floatDrag?.id===e.pointerId)floatDrag=null;};
   grip.onkeydown=e=>{
    const dx=e.key==='ArrowRight'?16:e.key==='ArrowLeft'?-16:0,dy=e.key==='ArrowDown'?16:e.key==='ArrowUp'?-16:0;
    if(!dx&&!dy)return;
@@ -14804,7 +14894,7 @@ function open(demo=false,building=null){
  el('WallCamera').hidden=model.discipline!=='cctv'||!!model.overview||!availableCameras().length;
  selectedWall3d=null;wallDrag3d=null;pickingWall=false;syncWallPick();syncWallControls3d(true);
  el('DeviceTab').hidden=!!model.overview;
- el('DrillTab').firstChild.textContent=isFire()?'Fire drill ':'Test ';
+ if(entering||!isFire()||model.overview)fireToolsExpanded=false;arrange3dDrillTabs();
  if(entering||model.uncalibrated||model.overview)threeDrawer(model.uncalibrated?'View':null);
 el('ZoomFit').parentElement.hidden=!!model.uncalibrated;
  el('Demo').textContent=isFire()?'Try fire drill example':'Try doorway example';
@@ -14912,7 +15002,14 @@ scene.addEventListener('wheel',e=>{
  e.preventDefault();
  fitZoom(view.zoom*Math.exp(-restrict(e.deltaY,-100,100)*.006),anchor,(anchor.x-view.x)*view.zoom/viewport.w,(anchor.y-view.y)*view.zoom/viewport.h);
 },{passive:false});
+function clear3dPointers(){
+ for(const pointerId of [...pointers.keys()])finishPointer({pointerId},false);
+ wallDrag3d=null;drag=null;pinch=null;heightDrag=null;pitchDrag=null;personDrag=null;
+}
+window.addEventListener('blur',()=>{if(d.open)clear3dPointers();});
+d.addEventListener('close',clear3dPointers);
 scene.onpointerdown=e=>{
+ if(e.isPrimary&&pointers.size&&!pointers.has(e.pointerId))clear3dPointers();
  if(e.button!==0||pointers.size>=2||wallDrag3d)return;
  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  scene.setPointerCapture(e.pointerId);
