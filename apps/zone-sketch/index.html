@@ -2585,6 +2585,52 @@ body.cctvWorkspace .busy{z-index:120}
 #walk4[data-climbing] #wbStairs{top:auto;left:auto;right:12px;transform:none;bottom:52px}
 @media(max-height:570px){#walk4 #wbStairs{top:53px;left:auto;right:12px;transform:none}#walk4 #wbStairs button{font-size:12px}}
 </style>
+<style>
+#zs3dDialog #zs3dBottomDock #zs3dRatingBar{box-sizing:border-box;pointer-events:auto;display:flex;align-items:center;gap:12px;width:100%;max-width:690px;margin:0 auto;min-height:48px;padding:7px max(12px,env(safe-area-inset-left));border:1px solid #376072;border-radius:12px 12px 0 0;background:#0a2536;color:#fff;box-shadow:0 -3px 13px #001d2a22;font:700 14px/1.3 system-ui;text-align:left;white-space:normal}
+#zs3dDialog #zs3dBottomDock #zs3dRatingBar[hidden],#zs3dRating [hidden]{display:none!important}
+#zs3dRatingBar b{font:800 16px/1.15 system-ui;letter-spacing:-.02em;color:#8cf4da}
+#zs3dRatingBar span{flex:1;font-size:12px}
+#zs3dRatingBar::after{content:'View  ›';color:#a2f2e6;font-size:13px}
+#zs3dRating{box-sizing:border-box;color:#183648;background:#f1f6f9;border:0;border-radius:19px;margin:auto;width:min(544px,96vw);padding:0;max-height:91vh;max-height:91dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 22px 95px #04172277;font:500 14px/1.42 system-ui;font-variant-numeric:tabular-nums}
+#zs3dRating::backdrop{background:#071622af}
+#zs3dRating *{box-sizing:border-box}
+#zs3dRating header{display:flex;align-items:center;gap:8px;background:#0b2333;color:white;padding:9px 16px;position:sticky;top:0;z-index:1}
+#zs3dRating h2{font-size:16px;margin:0;flex:1;color:white}
+#zs3dRating button{min-height:42px;background:#123f50;color:white;border:1px solid #3e6370;border-radius:11px;font:700 14px system-ui;padding:7px 13px;touch-action:manipulation}
+#zs3dRating button:disabled{opacity:.55}
+#zs3dRating .rtHero{background:linear-gradient(130deg,#0b2333,#143e51);color:#dfedf2;padding:6px 19px 18px}
+#zs3dRating .rtHero small{color:#90ebdd;font:700 12px/1.5 system-ui;letter-spacing:.09em;text-transform:uppercase}
+#zs3dRating strong{display:block;color:#fff;font:800 clamp(29px,7vw,39px)/1.15 system-ui;letter-spacing:-.035em;margin:5px 0}
+#zs3dRating p{margin:5px 0 0;font-size:14px;line-height:1.45}
+#zs3dRating .rtBody{padding:15px;display:grid;gap:13px}
+#zs3dRating .rtRows,#zs3dRating .rtProbe{background:white;border:1px solid #cddde4;padding:3px 13px;border-radius:13px}
+#zs3dRating .rtRow{display:flex;align-items:center;gap:12px;padding:10px 0;line-height:1.3}
+#zs3dRating .rtRow+.rtRow{border-top:1px solid #e2edf1}
+#zs3dRating .rtRow span{flex:1}
+#zs3dRating .rtRow b{text-align:right;overflow-wrap:anywhere;max-width:52%}
+#zs3dRating .rtRow i{display:block;margin-top:5px;height:5px;background:#dfebef;border-radius:6px;overflow:hidden}
+#zs3dRating .rtRow i::after{content:'';display:block;width:var(--result);background:#078373;height:100%}
+#zs3dRating .rtScale{display:flex;gap:4px;margin:12px 0}
+#zs3dRating .rtScale i{flex:1;height:8px;border-radius:4px;background:linear-gradient(to right,#68f3ce var(--fill),#406475 var(--fill))}
+#zs3dRating small,#zs3dRating .rtNote{color:#415d6e;font-size:12px;line-height:1.5}
+#zs3dRating .rtProbe{padding:12px}
+#zs3dRating .rtControls{display:grid;grid-template-columns:1fr 68px auto;align-items:center;gap:8px}
+#zs3dRating .rtControls label{font:700 14px/1.25 system-ui;color:#183648}
+#zs3dRating .rtControls button{white-space:nowrap;padding-inline:10px}
+#zs3dRating .rtProbe input{width:100%;min-width:0;min-height:42px;border:1px solid #8ca8b8;border-radius:9px;text-align:center;font-size:16px;background:#fff;color:#133a48}
+#zs3dRating .rtProbe button{margin-left:auto}
+#zs3dRating .rtChart{display:block;width:100%;height:76px;overflow:visible;margin-top:9px}
+#zs3dRating #zs3dTimeWindow{width:100%;padding:0;margin:3px 0;accent-color:#65e6d1;cursor:pointer;touch-action:none}
+#zs3dRating .rtAxis{display:flex;justify-content:space-between;gap:5px;align-items:center;font-size:12px;color:#c5eced}
+#zs3dRating .rtAxis output{font-weight:bold;color:#8ff9e4}
+#zs3dRating summary{font-weight:750;cursor:pointer;padding:5px 0}
+#zs3dRating .rtWarn{padding:10px 12px;border-radius:10px;background:#fff1d5;color:#634318;font-size:13px;margin:0}
+@media(max-height:530px){#zs3dDialog #zs3dBottomDock #zs3dRatingBar{min-height:42px}#zs3dRating{max-height:95vh}}
+</style>
+<dialog id="zs3dRating" aria-labelledby="zs3dRatingTitle">
+ <header><h2 id="zs3dRatingTitle">Design review</h2><button type="button" id="zs3dRatingDone" autofocus>Done</button></header>
+ <div id="zs3dRatingContent"></div>
+</dialog>
 <dialog id="walk4" aria-label="Walk and build">
 <header><strong id="wbTitle">Furniture design</strong><button id="wbUndo">Undo</button><button id="wbCancel">Cancel</button><button id="wbSave">Done</button></header>
 <div id="wbView"><canvas id="wbWorld"></canvas><canvas id="wbScreen" tabindex="0" aria-label="First-person editor. Drag to look, use the thumb stick or WASD to walk."></canvas>
@@ -3107,6 +3153,7 @@ body.cctvWorkspace .busy{z-index:120}
     <p id="zs3dInputGuide" class="zs3dMeta" role="status"></p>
     <button type="button" id="zs3dMapDone">Done placing</button>
    </div>
+   <button type="button" id="zs3dRatingBar" aria-haspopup="dialog" aria-controls="zs3dRating" hidden><span id="zs3dRatingLabel"></span><b id="zs3dRatingValue"></b></button>
    <div id="zs3dNavStack">
    <nav class="zs3dChrome zs3dStepStrip" id="zs3dDrillSteps" aria-label="Fire drill steps" hidden>
     <button type="button" id="zs3dDrillTab" aria-expanded="false" aria-controls="zs3dDrillDrawer">Fire drill <span aria-hidden="true">▴</span></button>
@@ -14324,6 +14371,7 @@ function ceCommand(all){
  ceRebuild(old,at,paused);
 }
 function ceRebuild(old,at,paused){
+ clearReview('fire');
  // Rebuild from the original seed and chronological inputs. Never restart the
  // opening animation or use the wall clock to drive the next stage.
  cancelAnimationFrame(fire.raf);fire.raf=0;fire.trialSeed=old.trialSeed;
@@ -14437,7 +14485,7 @@ el('CeApply').onclick=()=>{
  ce.doc=ce.pending;ce.pending=null;ce.enabled=el('CeEnable').checked=false;el('CePreview').hidden=true;ceEdit(true);
 };
 el('PracticePanelModel').addEventListener('change',()=>{if(ce?.model===model){if(!ce.doc.rules.length)ce.doc.panel=el('PracticePanelModel').value;ceEdit(false)}});
- function fireCalc(){
+ function fireCalc(positions=fire.route){
  const duration=Number(el('FireLength').value),playback=Number(el('FirePlayback').value),
   wall=el('FireWall').valueAsNumber,door=el('FireDoor').valueAsNumber;
  const layered=el('FireSmoke').value==='layer',growth=Number(el('LayerGrowth').value);
@@ -14463,7 +14511,7 @@ el('PracticePanelModel').addEventListener('change',()=>{if(ce?.model===model){if
  }).filter(o=>o.at<=duration).sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
  const openResponses=responses(openField,preSmoke),detectorAlarm=openResponses[0]?.at??null;
  const crowdCheck=signMode()&&el('FireCrowd').checked;
- const {manual,noticed,looks}=fireManualAlarm(crowdCheck?fire.route:[],preSmoke,openField,detectorAlarm,duration,crowdCheck?(fire.trialSeed??=fireNewSeed()):0,fire.origin,crowdCheck);
+ const {manual,noticed,looks}=fireManualAlarm(crowdCheck?positions:[],preSmoke,openField,detectorAlarm,duration,crowdCheck?(fire.trialSeed??=fireNewSeed()):0,fire.origin,crowdCheck);
  const alarm=manual?.at??detectorAlarm;
  let field=openField,smoke=preSmoke,impacts,matrix=null;
  const collect=()=>{
@@ -14495,8 +14543,8 @@ el('PracticePanelModel').addEventListener('change',()=>{if(ce?.model===model){if
  impacts.sort((a,b)=>a.at-b.at);
 
  }
- const starts=manual?fire.route.map((p,i)=>i===manual.person?manual.near:p):fire.route;
- const group=signMode()?(model.crowdDoorDemo?fireCrowdDemoRoutes(starts):model.parts?starts.map((p,i)=>buildingEvacRoute(p,i)):signedFireRoutes(starts)):[],signed=group[0]||null,points=signed?.points||fire.route;
+ const starts=manual?positions.map((p,i)=>i===manual.person?manual.near:p):positions;
+ const group=signMode()?(model.crowdDoorDemo?fireCrowdDemoRoutes(starts):model.parts?starts.map((p,i)=>buildingEvacRoute(p,i)):signedFireRoutes(starts)):[],signed=group[0]||null,points=signed?.points||positions;
  const route=signed?{length:firePathLength(points),blocked:0}:fireRouteCheck(),speed=el('FireSpeed').valueAsNumber,delay=el('FireDelay').valueAsNumber;
  const walk=route.length/speed,start=alarm===null?null:alarm+delay;
  const exit=start!==null&&!route.blocked&&(signed?signed.exit:walk>0)?start+walk:null;
@@ -14620,7 +14668,7 @@ el('PracticePanelModel').addEventListener('change',()=>{if(ce?.model===model){if
  };
  const crowd=signed&&el('FireCrowd').checked?simulateFireCrowd(actors,field,start,speed,duration,crowdSeed,{matrix,alarm,reroute,smoke,manual,noticed,looks,crowdStress,profileMode,headphones:true,beaconCue,warden,wardenSight:runnerSight,family,familyApproach:(a,b,t)=>fireFamilyApproach(a,b,field,t),familyExit:(a,t)=>firePracticeStaffRoute(a,field,t),contactBlocked:crowdSightBlocked,profiles:true,alarmRunners:true,runnerSight,directSmoke,smokeWayfinding:!!reroute,exitChoice,assistRoute,assistBlocked,assistPlan,flowGates:gates,huddle:fireHuddleLayout(model,gates,field),bypassClear,spaceBodies:true,cornered:true,searchArea,roomDoor,windowExit,ordinaryRows,ordinaryRoute,window:(at,t)=>model.parts?buildingWindow(at,t,field):fireWindowSignal(at,t,field)}):null;
  const allEscapedAt=fireLastEscape(crowd,actors,signed,duration);
- return {matrix,trialSeed:fire.trialSeed,crowdStress:crowd?crowdStress:0,visualBeacons,ambientRows:ordinaryRows,impacts,alarm,speed,delay,walk,start,exit,stuck,stuckReason:signed?.stuck,points,signs:!!signed,actors,crowd,routeLength:route.length,duration:matrix?duration:allEscapedAt??duration,allEscapedAt,playback,field,smoke,manual,assistPlan,running:true};
+ return {limit:duration,matrix,trialSeed:fire.trialSeed,crowdStress:crowd?crowdStress:0,visualBeacons,ambientRows:ordinaryRows,impacts,alarm,speed,delay,walk,start,exit,stuck,stuckReason:signed?.stuck,points,signs:!!signed,actors,crowd,routeLength:route.length,duration:matrix?duration:allEscapedAt??duration,allEscapedAt,playback,field,smoke,manual,assistPlan,running:true};
 }
 let fireSoundEnabled=true,fireAudio=null,fireSoundBus=null,fireSoundLoop=0;
 function firePracticeSoundersSilenced(r){
@@ -17613,6 +17661,7 @@ function firePaintPOV(frames){
 }
 
 function fireStop(reset=true){
+ if(reset)clearReview('fire');
  if(pilot)pilotLeave(false);
  if(reset){sceneCaption();fire.paintedPeople=null;}
  if(fire.raf)cancelAnimationFrame(fire.raf);fire.raf=0;
@@ -18422,7 +18471,7 @@ function fireTick(ts){
  }
  fire.clock=Math.min(r.duration,Math.max(0,(ts-fire.last)/1000*r.playback));
  fireFollowCamera();paintFireRun();paintFireTimeline();
- if(fire.clock>=r.duration){r.running=false;r.finished=true;r.completed=true;fireUi();paintFireRun();return;}
+ if(fire.clock>=r.duration){r.running=false;r.finished=true;r.completed=true;fireUi();paintFireRun();renderFireReview(r);return;}
  fire.raf=requestAnimationFrame(fireTick);
 }
 function fireRememberStarts(){
@@ -19372,6 +19421,214 @@ function fireSameSetup(a,b){
  const close=(u,v)=>u&&v&&Math.hypot(u.x-v.x,u.y-v.y)<.015;
  return a.seed===b.seed&&(a.profileMode||'mixed')===(b.profileMode||'mixed')&&close(a.origin,b.origin)&&a.starts.length===b.starts.length&&a.starts.every((s,i)=>close(s,b.starts[i]));
 }
+// The score describes one finished test. Never pool results across drawings or runs.
+let designReview=null;
+function clearReview(kind){
+ if(!designReview||kind&&designReview.kind!==kind)return;
+ designReview=null;el('RatingBar').hidden=true;
+ if(el('Rating').open)el('Rating').close();
+ el('RatingContent').replaceChildren();
+}
+function reviewElement(tag,parent,text,klass){
+ const node=document.createElement(tag);if(klass)node.className=klass;
+ if(text!=null)node.textContent=text;parent.append(node);return node;
+}
+function metricRow(parent,name,value,fraction){
+ const row=reviewElement('div',parent,null,'rtRow');
+ const label=reviewElement('span',row,name);
+ if(fraction!=null)reviewElement('i',label).style.setProperty('--result',restrict(fraction*100,0,100)+'%');
+ return reviewElement('b',row,value);
+}
+function reviewLayout(name,kicker){
+ const root=el('RatingContent');root.replaceChildren();el('RatingTitle').textContent=name;
+ const hero=reviewElement('div',root,null,'rtHero');reviewElement('small',hero,kicker);
+ const value=reviewElement('strong',hero),summary=reviewElement('p',hero);
+ const body=reviewElement('div',root,null,'rtBody');
+ return {hero,value,summary,body};
+}
+function reviewBar(label,value){
+ const button=el('RatingBar');
+ el('RatingLabel').textContent=label;el('RatingValue').textContent=value;
+ button.hidden=false;
+}
+el('RatingBar').onclick=()=>{
+ if(!designReview)return;
+ const dlg=el('Rating');dlg.showModal();dlg.scrollTop=0;
+};
+el('RatingDone').onclick=()=>el('Rating').close();
+el('Rating').onkeydown=e=>e.stopPropagation();
+d.addEventListener('close',()=>{if(!d.open)clearReview();});
+const countPeople=n=>n+' '+(n===1?'person':'people');
+function trialScore(f){
+ // One decimal, with the upper endpoint reserved for complete results.
+ return f>=1-1e-9?10:Math.min(9.9,Math.round((1+9*restrict(f,0,1))*10)/10);
+}
+function approachNote(actors){
+ const n=actors.filter(a=>a.state==='wall').length;
+ if(!n)return '';
+ if(n===actors.length)return 'Every route stopped at a wall. This score measures the approaches only.';
+ return n+' of '+actors.length+' routes stopped at a wall. Only the sections travelled were tested.';
+}
+function intruderReview(actors){
+ const considered=actors.filter(a=>a.distance>0||a.hits.size);
+ const n=considered.length,seen=considered.filter(a=>a.hits.size>0).length,confirmed=considered.filter(a=>a.hits.size>1).length;
+ const excluded=actors.length-n;
+ return {rating:n?trialScore((seen+confirmed)/(2*n)):null,n,
+  counts:[['Detected',seen],['Confirmed',confirmed],['No detection',n-seen]],
+  summary:n?confirmed+' of '+n+' '+(n===1?'route':'routes')+' confirmed.'+(seen>confirmed?' '+(seen-confirmed)+' detected once.':''):'No movement recorded. Run the test again.',
+  note:[approachNote(considered),excluded?excluded+' excluded with no movement or detection.':''].filter(Boolean).join(' '),
+  reason:'First detection and confirmation each earn half the points. Confirmation requires two distinct devices. Each tested run counts once. A shared opening event alone does not count as an individual detection.'};
+}
+function cameraReview(test,actors){
+ const n=actors.length,ready=test?.cameras.filter(row=>row.width>0)||[];
+ const {scoredPassing:seen,clear,held}=cctvHordeTotals({cameras:ready},actors);
+ const skipped=(test?.cameras.length||0)+(test?.unscored?.length||0)-ready.length;
+ return {rating:n&&ready.length?trialScore((2*seen+5*clear+3*held)/(10*n)):null,n,
+  counts:[['In a scored view',seen],['Clear face',clear],['Sustained clear face',held],['Outside scored views',n-seen]],
+  summary:ready.length?clear+' of '+n+' met the '+test.goal+' px face goal.'+(clear>held?' '+(clear-held)+' were brief views.':''):'No camera was ready to score. Check coverage, view angles and recording width, then rerun.',
+  note:[ready.length?approachNote(actors):'',skipped?skipped+' of '+(ready.length+skipped)+' cameras excluded for missing settings.':''].filter(Boolean).join(' '),
+  reason:'A scored view earns 20% of the points, meeting the recorded face-detail goal earns 50% and holding that detail for at least 12 cm of continuous travel earns 30%. All runs count, including outside approaches. Each person counts once per measure across all cameras. Image detail is simulated.'};
+}
+function presentRating(kind,report){
+ const camera=kind==='cctv',walk=kind==='walk',label=camera?'CCTV':walk?'Intruder walk':'Intruder';
+ const {rating,n}=report;
+ designReview={kind,rating};
+ const {body,hero,value,summary}=reviewLayout(label+' design review',walk?'Single route test':'Apocalypse test');
+ const score=rating==null?'Unrated':rating+' / 10';
+ value.textContent=score;summary.textContent=report.summary;
+ if(rating!=null){
+  const scale=reviewElement('div',hero,null,'rtScale');scale.setAttribute('aria-hidden','true');
+  for(let j=0;j<10;j++)reviewElement('i',scale).style.setProperty('--fill',restrict((rating-j)*100,0,100)+'%');
+ }
+ if(report.note)reviewElement('p',body,report.note,'rtWarn');
+ if(n&&rating!=null){
+  const rows=reviewElement('div',body,null,'rtRows');
+  for(const [name,count] of report.counts)metricRow(rows,name,count+' / '+n,name==='No detection'||name==='Outside scored views'?null:count/n);
+ }
+ if(walk)reviewElement('p',body,'This score covers one walk. Use the multi-route test to sample more of the design.','rtNote');
+ if(rating!=null){
+  const details=reviewElement('details',body);reviewElement('summary',details,'How the score works');
+  reviewElement('p',details,report.reason);
+  reviewElement('p',details,'The score starts at 1 and adds up to 9 points for the weighted results. Only a complete result scores 10.','rtNote');
+ }
+ reviewElement('small',body,'Zone Sketch practice rating for this test only. Results depend on the routes and settings used. Verify performance on site.');
+ reviewBar(label+' rating',score);
+}
+function fireMeasure(r){
+ const cut=r.limit??r.duration;
+ const people=r.crowd||[],times=people.filter(p=>p.outcome==='exit'&&Number.isFinite(p.ended)&&p.ended>=0&&p.ended<=cut).map(p=>p.ended).sort((a,b)=>a-b);
+ const peak=(people.flow||[]).reduce((a,b)=>b.peak>(a?.peak||0)?b:a,null);
+ return {n:people.length,times,cut,peak:peak?.label,metrics:fireTrialMetrics(r)};
+}
+function fireLoadAt(samples,seconds){
+ const rows=samples.map(row=>({n:row.n,out:row.times.filter(t=>t<=seconds).length})).sort((a,b)=>a.n-b.n);
+ const cleared=rows.filter(row=>row.n>0&&row.out===row.n);
+ const full=cleared.length?cleared[cleared.length-1].n:0;
+ const mixed=rows.some(row=>row.n<full&&row.out<row.n);
+ return {rows,full,mixed};
+}
+function fireCandidate(original,n){
+ const starts=original.slice(0,n).map(p=>point(p.x,p.y));
+ if(starts.length===n)return starts;
+ const extra=model.parts?buildingScatter(fireCrowdLimit):fireScatterStarts(model,fireCrowdLimit);
+ for(const p of extra){
+  if(!starts.some(a=>Math.hypot(a.x-p.x,a.y-p.y)<.65))starts.push(p);
+  if(starts.length===n)return starts;
+ }
+ return null;
+}
+function renderFireReview(r){
+ if(!r?.completed||designReview?.run===r)return;
+ const review=designReview={kind:'fire',run:r};
+ const {body,hero,value,summary}=reviewLayout('Fire drill review',r.crowd?.length?'Simulated evacuation capacity':'Route test');
+ if(!r.crowd?.length){
+  const exits=r.signs?r.actors.filter(a=>a.exit&&Number.isFinite(a.end)&&a.end<=r.duration).length:0;
+  value.textContent=r.signs?exits+' / '+r.actors.length+' exited':r.alarm==null?'No alarm':'Alarm at '+fireT(r.alarm);
+  summary.textContent='Use exit signs and enable the crowd for a capacity estimate.';
+  reviewElement('p',body,'Single routes and detector-only tests do not measure crowd flow.','rtNote');
+  reviewBar('Fire drill review',r.signs?exits+' out':'Route test');return;
+ }
+ const original=fireMeasure(r),samples=[original],{n,times,cut,metrics:m}=original;
+ review.samples=samples;
+ const svg=document.createElementNS(ns,'svg');svg.setAttribute('class','rtChart');svg.setAttribute('viewBox','0 0 420 78');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');hero.append(svg);
+ function path(d,stroke,width,fill='none'){
+  const tag=document.createElementNS(ns,'path');tag.setAttribute('d',d);tag.setAttribute('stroke',stroke);tag.setAttribute('stroke-width',width);tag.setAttribute('fill',fill);svg.append(tag);return tag;
+ }
+ path('M0 3H420M0 39H420M0 75H420','#ffffff42',1);
+ const steps=times.map((t,i)=>'H'+420*t/cut+'V'+(75-72*(i+1)/n)).join('');
+ path('M0 75'+steps+'H420V75Z','none',0,'#61f4d220');
+ path('M0 75'+steps+'H420','#70efcf',2.6);
+ const cursor=path('M420 0V78','#ffd68b',2);
+ const axis=reviewElement('div',hero,null,'rtAxis');
+ reviewElement('span',axis,'Start');const stamp=reviewElement('output',axis);
+ reviewElement('span',axis,fireT(cut));
+ const time=reviewElement('input',hero);time.type='range';time.id='zs3dTimeWindow';time.min=1;time.max=cut;time.step=1;time.value=cut;time.setAttribute('aria-label','Time since ignition in simulated seconds');
+ const estimate=reviewElement('p',body,null,'rtWarn');
+ const results=reviewElement('div',body,null,'rtRows');
+ const probe=reviewElement('div',body,null,'rtProbe');
+ const txt=reviewElement('div',probe,null,'rtControls');
+ reviewElement('label',txt,'Test another crowd').htmlFor='zs3dProbeCount';
+ const size=reviewElement('input',txt);size.type='number';size.inputMode='numeric';size.id='zs3dProbeCount';size.max=fireCrowdLimit;
+ const setup=r.trial,assist=setup.assist;
+ size.min=Math.max(5,setup.warden+1,assist.enabled?assist.person:0,assist.enabled?assist.helper:0);
+ size.value=restrict(times.length===n?n===fireCrowdLimit?n-5:n+5:Math.min(times.length,n-1),+size.min,fireCrowdLimit);
+ const check=reviewElement('button',txt,'Run test');check.type='button';check.id='zs3dProbeRun';
+ const notice=reviewElement('p',probe,null,'rtNote');notice.setAttribute('role','status');
+ const note='Smaller groups use the first occupants. Larger groups add scattered starts. The seed and original replay stay the same.';
+ notice.textContent=note;
+ function refreshCapacity(){
+  const seconds=Number(time.value),out=times.filter(t=>t<=seconds).length;
+  const {rows,full,mixed}=fireLoadAt(samples,seconds);
+  review.full=full;review.seconds=seconds;
+  cursor.setAttribute('d','M'+420*seconds/cut+' 0V78');
+  stamp.textContent='Exits by '+fireT(seconds);
+  value.textContent=full?countPeople(full):out+' / '+n+' out';
+  summary.textContent=full?'Largest tested group fully out by '+fireT(seconds)+'.':'Original drill by '+fireT(seconds)+'. No group cleared in full.';
+  estimate.textContent=(mixed?'A smaller group did not fully clear. Results vary with starts and behaviour. ':'')+
+   (full?'The maximum is unknown. ':'The exit count alone cannot establish a crowd size. ')+
+   'Simulation only. Do not use for occupancy limits or fire safety sign-off.';
+  results.replaceChildren();
+  for(const row of rows)metricRow(results,(row.n===n?'Original · ':'Test · ')+countPeople(row.n),row.out+' / '+row.n+' out',row.out/row.n);
+  reviewBar('Fire drill · '+fireT(seconds),full?countPeople(full)+' cleared':out+' / '+n+' out');
+ }
+ time.oninput=refreshCapacity;refreshCapacity();
+ check.onclick=async()=>{
+  const count=size.valueAsNumber;
+  if(!Number.isInteger(count)||count<+size.min||count>fireCrowdLimit){notice.textContent='Choose a whole number from '+size.min+' to '+fireCrowdLimit+' that keeps any assigned people.';return;}
+  if(samples.some(s=>s.n===count)){notice.textContent='This crowd size is already in the table.';return;}
+  check.disabled=true;notice.textContent='Running a '+count+' person drill…';
+  await new Promise(resolve=>setTimeout(resolve,55));
+  try{
+   if(review!==designReview||r!==fire.run||!el('Rating').open)return;
+   if(r.running&&!r.paused||JSON.stringify(setup)!==JSON.stringify(fireStartingSetup())){
+    notice.textContent='Finish playback and run the current setup again before comparing.';return;
+   }
+   const starts=fireCandidate(setup.starts,count);
+   if(!starts){notice.textContent='Too few clear starting positions. Try a smaller crowd.';return;}
+   const trial=fireCalc(starts);
+   if(trial.crowd?.length!==count||trial.limit!==cut||!!trial.smoke?.layerFallback!==!!r.smoke?.layerFallback){
+    notice.textContent='The same drill conditions could not be reproduced.';return;
+   }
+   const result=fireMeasure(trial);samples.push(result);refreshCapacity();
+   notice.textContent='Test complete. '+result.times.length+' of '+count+' escaped by '+fireT(cut)+'. '+note;
+  }catch(err){console.warn(err);notice.textContent='The extra test could not complete. Original results retained.';}
+  finally{check.disabled=false;}
+ };
+ const stats=reviewElement('div',body,null,'rtRows');
+ const last=times.length?times[times.length-1]:null;
+ metricRow(stats,'Original drill',times.length+' / '+n+' out by '+fireT(cut));
+ metricRow(stats,'Alarm',r.alarm==null?'No alarm':fireT(r.alarm));
+ metricRow(stats,'Last recorded exit',last==null?'None':fireT(last));
+ metricRow(stats,'Peak queue',m.peakQueue?m.peakQueue+' · '+(original.peak||''):'None recorded');
+ metricRow(stats,'Still inside at end',m.inside);
+ metricRow(stats,'Unresponsive inside',m.smoke);
+ metricRow(stats,'Simulated deaths',m.caught);
+ metricRow(stats,'Hospitalised',m.hospitalised);
+ const details=reviewElement('details',body);
+ reviewElement('summary',details,'What this estimate means');
+ reviewElement('p',details,'The chart counts original exit crossings from ignition. Move the slider to compare shorter times. Only groups where every occupant crossed an exit by that time count towards the estimate. A refuge or window outcome does not count as an exit.');
+ reviewElement('p',details,'Each size uses one simulation. Larger crowds above 35 are experimental. Different starts, behaviour, smoke and alarm settings can change the result. The time window is for comparing drills only.');
+}
 function fireTrialMetrics(r){
  const people=r.crowd||[],ended=people.filter(a=>a.outcome==='exit').map(a=>a.ended);
  return {exited:ended.length,caught:people.filter(o=>o.outcome==='fatal').length,hospitalised:people.filter(o=>o.outcome==='hospitalised').length,inside:people.length-ended.length-people.filter(o=>['fatal','hospitalised'].includes(o.outcome)).length,
@@ -19700,7 +19957,7 @@ function fireBind(){
    try{DrillMatrix.validate(ce.doc,ce.site,el('PracticePanelModel').value);if(!signMode()||!el('FireCrowd').checked)throw Error('Enable exit signs and crowd for a matrix drill.')}
    catch(e){el('CeEditor').open=true;el('CeCheck').textContent=e.message;return}
   }
-  ce.commands=[];
+  clearReview('fire');ce.commands=[];
   fireUnlockSound();
   if(signMode()&&el('FireCrowd').checked){
    if(fire.trialSeed==null||!fire.repeatSeedOnce&&fire.trialSeed===fire.lastRunSeed)fire.trialSeed=fireDifferentSeed(fire.lastRunSeed);
@@ -19936,6 +20193,7 @@ function paintCameraHordeReport(){
 }
 
 function resetWalk(clear=false){
+ clearReview('walk');
  cancelAnimationFrame(walk.frame);walk.frame=0;walk.mode='idle';walk.last=0;walk.index=0;
  walk.facing=null;walk.distance=0;
  walk.hits.clear();walk.visited=[];walk.planned=[];walk.stroke=null;
@@ -20353,6 +20611,7 @@ function hordeCaption(){
  }else sceneCaption();
 }
 function resetHorde(clear=false,keepOrisec=false){
+ clearReview('intruder');clearReview('cctv');
  stopHordeReview();horde.latest=null;horde.padEvent=null;
  el('ZombieReview').hidden=true;el('HordeMoments').replaceChildren();
  el('ZombieReview').querySelector('summary').textContent='Replay by zombie';
@@ -20937,7 +21196,10 @@ function hordeTick(now){
  for(const a of horde.actors)if(a.state!=='queued'&&(!a.capture||a.capture.t===elapsed)&&(!a.track.length||!terminalHordeActor(a.track[a.track.length-1])))recordHordeMotion(a,elapsed);
  if(horde.soundHit)walkTone();
  stepZombieAudio(now,horde.soundHit);
- if(horde.actors.every(a=>terminalHordeActor(a)&&(!a.capture||elapsed-a.capture.t>=catchDuration))){horde.mode='ended';stopZombieSounds();horde.report=hordeOutcome(horde.actors);}
+ if(horde.actors.every(a=>terminalHordeActor(a)&&(!a.capture||elapsed-a.capture.t>=catchDuration))){horde.mode='ended';stopZombieSounds();horde.report=hordeOutcome(horde.actors);
+  if(model.discipline==='cctv')presentRating('cctv',cameraReview(horde.cameraSurvey,horde.actors));
+  else presentRating('intruder',intruderReview(horde.actors));
+ }
  paintHorde();if(renderHordeFrame)renderHordeFrame();else draw();
  if(model.discipline==='cctv'&&now-cameraPovLastActors>=65&&!el('CameraPovPanel').hidden){cameraPovLastActors=now;refreshCameraPov();}
  if(horde.mode==='running')horde.frame=requestAnimationFrame(hordeTick);
@@ -21360,6 +21622,7 @@ function walkTick(now){
  }
  refresh();
  if(walk.mode==='running')walk.frame=requestAnimationFrame(walkTick);
+ else if(['confirmed','ended'].includes(walk.mode)&&walk.distance>.001)presentRating('walk',intruderReview([walk]));
 }
 el('WalkArm').onclick=()=>{
  if(walkLocked())return;
