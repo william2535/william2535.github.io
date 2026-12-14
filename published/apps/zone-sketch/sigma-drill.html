@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kentec Sigma CP fire drill panel</title>
+<link rel="stylesheet" href="/apps/findr/app/conventional-fire.css">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#0f2230}
+#face{position:absolute;left:50%;top:50%;width:680px;transform:translate(-50%,-50%) scale(var(--scale,1))}
+#face .sigma-viewport{padding:0;margin:0;border:0;background:none;overflow:hidden;touch-action:manipulation}
+#face .sigma-cabinet{margin:auto}
+#face .sigma-led.flashing{animation-duration:.5s}
+</style></head>
+<body><main class="conventional-root" id="face" aria-label="Kentec Sigma CP K11080M2 · Zone Sketch practice"></main>
+<script type="module">
+const face=document.getElementById('face');
+const signal=(type,detail)=>window.frameElement?.dispatchEvent(new CustomEvent(type,{detail}));
+const fit=()=>{const h=face.offsetHeight;if(h)face.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-12)/680,(innerHeight-12)/h)));};
+let data={},keyEnabled=false,makeFace,testUntil=0;
+const control=id=>face.querySelector('[data-key="'+id+'"]');
+const lamp=(id,state)=>({id,state});
+function paint(){
+ if(!makeFace)return;
+ const active=data.active===true,silenced=active&&data.silenced===true,ack=active&&data.ack===true;
+ const test=Date.now()<testUntil,slots=(Array.isArray(data.slots)?data.slots:[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=8);
+ const status=['delay','test','disablement','power-fault','sounder-fault','fault','system-fault'].map(id=>lamp(id,test?'on':'off'));
+ const label=data.unmapped&&active?'Fire alarm; some inputs have no unique wired zone 1–8.':active?'Fire alarm':'Normal practice';
+ const labels={SOUNDERS:'Silence/Sound Alarm',BUZZER:'Alarm/Fault Warning Silence',LAMP_TEST:'Lamp Test',RESET:'Reset',MODE:'Mode',SELECT:'Select',ENTER:'Enter'};
+ const configured={SOUNDERS:keyEnabled&&active,BUZZER:active&&!ack,LAMP_TEST:true};
+ const focus=face.contains(document.activeElement)?document.activeElement.dataset.key:null;
+ const wrapper=document.createElement('div');
+ wrapper.innerHTML=makeFace({physicalKeys:Object.entries(labels).map(([id,label])=>({id,label,enabled:configured[id]===true}))},{
+  zones:Array.from({length:8},(_,i)=>({number:i+1,fireState:test?'on':!active||!slots.includes(i+1)?'off':silenced?'on':'flashing',statusState:test?'on':'off'})),
+  keyEnabled,modeDisplay:test?'88':'',
+  leds:[lamp('power','on'),lamp('fire',test||active?'on':'off'),lamp('buzzer-silenced',test||ack?'on':'off'),...status]
+ },{frontOnly:true});
+ const view=wrapper.querySelector('.sigma-viewport');
+ view.removeAttribute('tabindex');view.setAttribute('aria-label',label);
+ for(const node of wrapper.querySelectorAll('.sigma-face-controls,.cfp-view-note,.cfp-reference-photo'))node.remove();
+ for(const node of wrapper.querySelectorAll('[data-key=RESET],[data-key=MODE],[data-key=SELECT],[data-key=ENTER]'))node.title='Not simulated in this fire drill';
+ face.replaceChildren(wrapper.firstElementChild);
+ if(focus&&!control(focus)?.disabled)control(focus)?.focus({preventScroll:true});
+ fit();
+}
+document.addEventListener('zone-mx-drill-status',e=>{if(e.detail){data=e.detail;paint();}});
+window.addEventListener('resize',fit);
+let testTimer;
+face.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-key]');if(!b||b.disabled)return;
+ switch(b.dataset.key){
+  case 'KEYSWITCH':keyEnabled=!keyEnabled;paint();break;
+  case 'SOUNDERS':signal('zone-sigma-drill-sound',data.silenced===true);break;
+  case 'BUZZER':signal('zone-mx-drill-ack');break;
+  case 'LAMP_TEST':clearTimeout(testTimer);testUntil=Date.now()+1200;paint();testTimer=setTimeout(paint,1220);break;
+ }
+});
+// Kentec Man-1078 issue 25, §§ 16.1–16.3 and 16.9. Fictional simulation only.
+try{({sigmaCPFace:makeFace}=await import('/apps/findr/app/sigma-cp-face.mjs'));paint();signal('zone-mx-face-ready');}
+catch{signal('zone-mx-face-unavailable');}
+</script></body></html>
