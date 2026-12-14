@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gent Nano V3.xx fire drill panel</title>
+<link rel="stylesheet" href="/apps/findr/app/gent-nano.css">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#0f2230}
+#face{position:absolute;left:50%;top:50%;width:490px;transform:translate(-50%,-50%) scale(var(--scale,1));touch-action:manipulation}
+#face .nano-case{margin:0}
+#face .nano-lcd-lines{height:112px;overflow:hidden}
+#face button{touch-action:manipulation}
+#face button:disabled{opacity:.55;cursor:default}
+#face button:focus-visible{outline:3px solid #ffd24b;outline-offset:2px}
+</style></head>
+<body><main id="face" aria-label="Gent Nano V3.xx · Zone Sketch practice"></main>
+<script type="module">
+// Gent 4188-947 issue 9 (V3.xx), pp. 6, 8, 12–14:
+// pinned first fire; +/- browse later events; local buzzer cancel is separate.
+const face=document.getElementById('face');
+const signal=type=>window.frameElement?.dispatchEvent(new CustomEvent(type));
+const fit=()=>{const h=face.offsetHeight;if(h)face.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-12)/490,(innerHeight-12)/h)));};
+let lcd,zones,fireLed,ready=false,snapshot={},current=0;
+const supported=new Set(['PLUS','MINUS','CANCEL_BUZZER']);
+const key=id=>face.querySelector('[data-key="'+id+'"]');
+const short=(value,n=36)=>String(value||'').replace(/\s+/g,' ').trim().slice(0,n);
+const validZone=n=>Number.isInteger(n)&&n>=1&&n<=16;
+const inputLine=x=>x?(x.kind==='Call point'?'MCP':'Detector')+(validZone(x.zone)?' · Zone '+x.zone:' · Zone not set'):'No initiating device shown';
+function paint(){
+ const active=snapshot.active===true,inputs=active&&Array.isArray(snapshot.inputs)?snapshot.inputs:[];
+ const first=inputs[0],other=inputs[current+1],firstZone=validZone(first?.zone)?first.zone:null;
+ const zonesInFire=new Set(inputs.map(x=>x?.zone).filter(validZone));
+ let lines=['Panel healthy','ZONE SKETCH PRACTICE'];
+ if(active)lines=['1st FIRE: '+inputLine(first),short(first?.name),'',
+  other?'FIRE '+(current+2)+'/'+inputs.length+': '+inputLine(other):'',
+  short(other?.name),snapshot.ack?'Local buzzer cancelled':''];
+ const value=lines.join('\n');if(lcd.textContent!==value)lcd.textContent=value;
+ fireLed.classList.toggle('on',active);fireLed.setAttribute('aria-label','FIRE: '+(active?'on':'off'));
+ zones.forEach((zone,i)=>{
+  const n=i+1,state=n===firstZone?'flashing':zonesInFire.has(n)?'on':'off';
+  zone.classList.toggle('lit',state!=='off');zone.classList.toggle('flashing',state==='flashing');
+  zone.setAttribute('aria-label','Zone '+n+': '+state);
+ });
+ const enabled={MINUS:active&&current>0,PLUS:active&&current+2<inputs.length,CANCEL_BUZZER:active&&!snapshot.ack};
+ for(const id of supported)key(id).disabled=!enabled[id];
+}
+document.addEventListener('zone-mx-drill-status',e=>{
+ if(!ready||!e.detail)return;
+ const next=e.detail,newCount=next.inputs?.length||0,oldCount=snapshot.inputs?.length||0;
+ if(!next.active)current=0;
+ else if(next.run!==snapshot.run||newCount>oldCount)current=Math.max(0,newCount-2);
+ else current=Math.max(0,Math.min(current,newCount-2));
+ snapshot=next;paint();
+});
+face.addEventListener('click',e=>{
+ const button=e.target.closest('button[data-key]');
+ if(!button||button.disabled)return;
+ if(button.dataset.key==='CANCEL_BUZZER')signal('zone-mx-drill-ack');
+ else if(button.dataset.key==='PLUS'){current++;paint();}
+ else if(button.dataset.key==='MINUS'){current--;paint();}
+});
+window.addEventListener('resize',fit);
+try{
+ const {nanoPanelFace}=await import('/apps/findr/app/gent-nano.mjs');
+ face.innerHTML=nanoPanelFace({leds:[{id:'power',state:'on',color:'green'}]});
+ face.querySelector('.nano-face').setAttribute('aria-label','Gent Nano single-loop practice panel');
+ lcd=face.querySelector('.nano-lcd-lines');zones=[...face.querySelectorAll('.nano-zone')];
+ fireLed=face.querySelector('.nano-led[aria-label="FIRE: off"]');
+ for(const button of face.querySelectorAll('button[data-key]'))if(!supported.has(button.dataset.key)){
+  button.disabled=true;button.title='Not simulated in this drill';
+ }
+ ready=true;paint();fit();signal('zone-mx-face-ready');
+}catch{signal('zone-mx-face-unavailable');}
+</script></body></html>
