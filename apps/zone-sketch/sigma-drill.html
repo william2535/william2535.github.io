@@ -7,6 +7,7 @@
 #face .sigma-viewport{padding:0;margin:0;border:0;background:none;overflow:hidden;touch-action:manipulation}
 #face .sigma-cabinet{margin:auto}
 #face .sigma-led.flashing{animation-duration:.5s}
+#practice .sigma-bench-diags{color:#eaf5ff;font:13px system-ui}
 </style></head>
 <body><main class="conventional-root" id="face" aria-label="Kentec Sigma CP K11080M2 · Zone Sketch practice"></main>
 <script type="module">
@@ -71,11 +72,37 @@ catch{signal('zone-mx-face-unavailable');}
 import {practice} from "./findr-bench.mjs";
 import * as api from '/apps/findr/app/conventional-fire-engine.mjs';
 import {sigmaCPFace} from '/apps/findr/app/sigma-cp-face.mjs';
-const model=api.buildConventionalModel(await (await fetch('/apps/findr/app/data/conventional-fire.json')).json(),'kentec-sigma-cp');
+import {sigmaFaultExercises} from '/apps/findr/app/sigma-cp-offline-diagnostics.mjs';
+const data=await fetch('/apps/findr/app/data/conventional-fire.json').then(response=>{
+ if(!response.ok)throw Error('Sigma practice data unavailable');return response.json();
+});
+const model=api.buildConventionalModel(data,'kentec-sigma-cp');
+const zone=(s,n,state,alarmKind)=>api.setConventionalInput(model,s,{zoneId:'Z'+n,state,alarmKind});
+const fixtures=[
+ ['Reset fictional bench',()=>api.createConventionalState(model)],
+ ['Zone disablement · documented start (d)',s=>api.selectConventionalMode(model,s,'d')],
+ ['Zone walk test · documented start (t)',s=>api.selectConventionalMode(model,s,'t')],
+ ['Sounder disablement · documented start (db)',s=>api.selectConventionalMode(model,s,'db')],
+ ['Output delays · documented start (Ad)',s=>api.selectConventionalMode(model,s,'Ad')],
+ ['Open or refit demo cover',s=>api.setConventionalCover(model,s,!s.coverOpen)],
+ ['Advance fictional time · 5 s',s=>api.advanceConventionalTime(model,s,5)]
+];
+for(let n=1;n<=8;n++)fixtures.push(
+ ['Detector alarm · Zone '+n,s=>zone(s,n,'alarm','detector')],
+ ['Call point alarm · Zone '+n,s=>zone(s,n,'alarm','call-point')],
+ ['Circuit fault · Zone '+n,s=>zone(s,n,'fault')],
+ ['Restore input · Zone '+n,s=>zone(s,n,'normal')]
+);
+for(const [fault,label] of sigmaFaultExercises)fixtures.push(
+ [label+' · toggle fictional input',s=>api.setConventionalInput(model,s,{type:'sigma-diagnostic',fault,active:!s.sigmaDiagnostics.active.includes(fault)})]
+);
 let zoom='fit';
 practice({initial:api.createConventionalState(model),className:'conventional-root',
- render:s=>[sigmaCPFace(model,api.conventionalView(model,s),{zoom})],
- fixtures:model.scenarios.map(x=>[x.title,s=>api.loadConventionalScenario(model,s,x.id)]),
+ render:s=>{
+  const view=api.conventionalView(model,s),details=s.coverOpen?`<ul class="sigma-bench-diags" aria-label="Named simulated diagnostics">${sigmaFaultExercises.map(([id,name])=>`<li>${name}: ${view.sigmaDiagnostics.indicators.find(x=>x.id===id)?.on?'ON':'off'}</li>`).join('')}</ul>`:'';
+  return [sigmaCPFace(model,view,{zoom})+details,view.message];
+ },
+ fixtures,
  press(s,id,heldMs,change){
   const next=api.pressConventionalKey(model,s,id,{heldMs});
   if(next.lampTest)setTimeout(()=>change(current=>api.releaseConventionalKey(model,current,id)),220);
