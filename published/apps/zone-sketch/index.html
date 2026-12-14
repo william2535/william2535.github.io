@@ -2528,9 +2528,32 @@ body.cctvWorkspace .busy{z-index:120}
 #walk4 #wbApply:disabled{display:none}
 @media(max-width:420px){#walk4 #wbTools button{font-size:10px}#walk4 #wbFoot button{font-size:11px}}
 @media(max-height:570px){#walk4 #wbGlove{bottom:17px;right:0;width:23vw}#walk4 #wbApply{bottom:8px;padding:10px}}
+#zs3dDialog #zs3dFirstTab{color:#acffdf;padding:5px 8px}
+#zs3dFirstDrawer{position:absolute;left:max(8px,env(safe-area-inset-left));top:calc(100% + 4px);width:min(310px,95vw);border:1px solid #46627a;box-shadow:0 10px 35px #00121b66;border-radius:14px;background:#0c2333;pointer-events:auto;padding:8px;box-sizing:border-box}
+#zs3dDialog #zs3dFirstDrawer button{display:block;width:100%;text-align:left;background:#153448;border:none;color:white;padding:12px;border-radius:9px;font-size:15px;margin:3px 0}
+#zs3dFirstDrawer small{display:block;color:#b7d5e2;font-size:12px;font-weight:400;margin-top:4px}
+#zs3dFirstDrawer button:disabled{opacity:.67}
+@media(max-width:540px){#zs3dDialog #zs3dTopDock .zs3dChrome{flex-wrap:wrap;gap:4px}#zs3dDialog #zs3dTopDock .zs3dHeading{display:flex;align-items:center;gap:10px;flex-basis:100%}#zs3dDialog #zs3dTopDock #zs3dTitle{font-size:14px;white-space:nowrap}#zs3dDialog #zs3dTopDock button{flex:1;padding:4px;font-size:12px}}
+#walk4 #wbTools button{display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+#walk4 #wbTools button span{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#walk4 #wbTools #wbMore{color:#b6ffeb;border-color:#60cbb5;background:#0b333bef}
+#wbMore b{font-size:19px;letter-spacing:1px;height:36px;display:grid;place-items:center}
+#walk4 #wbLibrary{color:#f4f9ff;background:#0c1b2b;border:1px solid #45617a;border-radius:19px;width:min(890px,96vw);height:min(760px,92vh);height:min(760px,92dvh);padding:14px;box-sizing:border-box;overflow:hidden;touch-action:auto}
+#wbLibrary::backdrop{background:#020d1bb8}
+#walk4 #wbLibrary[open]{display:grid;grid-template-rows:auto auto 1fr auto;gap:10px}
+#wbLibrary .wbLine{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#wbLibrary #wbSearch,#wbLibrary #wbGroup{color:white;background:#192e41;border:1px solid #44647c;padding:8px;border-radius:9px;min-width:0;font-size:16px;height:43px}
+#wbSearch{flex:1}#wbSearch::placeholder{color:#b2c6d6}#wbGroup{width:38%;max-width:220px}
+#wbGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));align-content:start;gap:8px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#walk4 #wbGrid button{background:linear-gradient(145deg,#243c53,#112639);display:flex;flex-direction:column;align-items:center;gap:5px;justify-content:flex-start;line-height:1.2;padding:9px 4px;font-weight:600;white-space:normal;min-width:0;touch-action:pan-y;color:#fff}
+#walk4 #wbGrid button[aria-pressed=true],#walk4 #wbGrid button:hover{border-color:#79ebcb;background:#144446}
+#wbGrid small{color:#adc9d7;font-weight:400;margin-top:auto;font-size:11px}
+#wbGrid canvas{width:98px;height:76px;max-width:100%;object-fit:contain}
+#wbCount{font-size:13px;color:#a6dfd2}
+@media(max-width:495px){#walk4 #wbLibrary{padding:9px}#wbGrid{grid-template-columns:repeat(3,1fr);gap:5px}#walk4 #wbGrid button{font-size:12px}#wbGrid small{font-size:10px}#walk4 header strong{font-size:13px;white-space:normal}}
 </style>
 <dialog id="walk4" aria-label="Walk and build">
-<header><strong>Walk &amp; build</strong><button id="wbUndo">Undo</button><button id="wbCancel">Cancel</button><button id="wbSave">Done</button></header>
+<header><strong id="wbTitle">Furniture design</strong><button id="wbUndo">Undo</button><button id="wbCancel">Cancel</button><button id="wbSave">Done</button></header>
 <div id="wbView"><canvas id="wbWorld"></canvas><canvas id="wbScreen" tabindex="0" aria-label="First-person editor. Drag to look, use the thumb stick or WASD to walk."></canvas>
 <svg id="wbGlove" viewBox="0 0 205 218" aria-hidden="true">
 <defs>
@@ -2551,10 +2574,16 @@ body.cctvWorkspace .busy{z-index:120}
 <svg id="wbReticle" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1v8m0 8v8M1 13h8m8 0h8" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="13" cy="13" r="1.5" fill="#fff"/></svg>
 <div id="wbTip"></div><div id="wbAim"></div><div id="wbPad" aria-label="Walk"><i></i></div><button id="wbApply"></button></div>
 <footer>
-<nav id="wbTools"><button data-kit="sofa"></button><button data-kit="chair"></button><button data-kit="table"></button><button data-kit="desk"></button><button data-kit="bed"></button><button data-kit="shelf"></button><button data-kit="timber"><em style="background:#c37a41"></em>Timber</button><button data-kit="paper"><em style="background:#d6c29a"></em>Paper</button><button data-kit="foam"><em style="background:#7986e5"></em>Foam</button><button data-kit="wire"><svg viewBox="0 0 40 30" width="42" height="37"><path d="M4 4v18q0 8 9 3L30 6q6-4 6 3v17" stroke="#f59a4b" fill="none" stroke-width="4" stroke-linecap="round"/></svg>Cable</button></nav>
+<nav id="wbTools"><button data-kit="sofa"></button><button data-kit="chair"></button><button data-kit="table"></button><button data-kit="desk"></button><button data-kit="bed"></button><button data-kit="shelf"></button><button data-kit="wire"><svg viewBox="0 0 40 30" width="42" height="37"><path d="M4 4v18q0 8 9 3L30 6q6-4 6 3v17" stroke="#f59a4b" fill="none" stroke-width="4" stroke-linecap="round"/></svg>Cable</button><button id="wbMore" aria-label="Browse all objects" aria-haspopup="dialog"><b>•••</b>More</button></nav>
 <nav id="wbCable"><button id="wbNext">Next run</button><button id="wbBack">Nearer</button><button id="wbFar">Further</button><button id="wbDown">−10 cm</button><button id="wbUp">+10 cm</button></nav>
-<nav id="wbFoot"><button id="wbMore">Blocks</button><button id="wbRotate">Rotate</button><button id="wbFocus">Centre</button><button id="wbOrigin">Fire here</button><button id="wbRemove">Remove top</button></nav>
+<nav id="wbFoot"><button id="wbRotate">Rotate</button><button id="wbFocus">Centre</button><button id="wbOrigin">Fire here</button><button id="wbRemove">Remove top</button></nav>
 <div id="wbInfo"></div></footer>
+<dialog id="wbLibrary" aria-label="Object catalogue">
+<div class="wbLine"><strong>Object catalogue</strong><button id="wbDismiss" autofocus>Close</button></div>
+<div class="wbLine"><input id="wbSearch" type="search" aria-label="Search objects" placeholder="Search furniture"><select id="wbGroup" aria-label="Category"><option value="">All objects</option></select></div>
+<div id="wbGrid"></div>
+<div class="wbLine"><button id="wbPrev">Previous</button><span id="wbCount" role="status"></span><button id="wbPage">Next</button></div>
+</dialog>
 </dialog>
 <dialog id="wire3" aria-label="3D as-fit cable editor">
  <header>
@@ -2589,9 +2618,14 @@ body.cctvWorkspace .busy{z-index:120}
  <div id="zs3dTopDock">
   <header class="zs3dChrome"><div class="zs3dHeading"><h2 id="zs3dTitle">3D site view</h2> <p id="zs3dFloor"></p>
 </div>
+   <button type="button" id="zs3dFirstTab" aria-expanded="false" aria-controls="zs3dFirstDrawer">First person <span aria-hidden="true">▾</span></button>
    <button type="button" id="zs3dFastMove" aria-pressed="true" aria-label="Simplify 3D while moving" title="Simplify the view while dragging or pinching">Fast move <span>On</span></button>
    <button type="button" id="zs3dClose">Back to 2D</button>
   </header>
+  <div id="zs3dFirstDrawer" hidden>
+   <button type="button" id="zs3dRouteFirst">Cable router<small id="zs3dRouteHint"></small></button>
+   <button type="button" id="zs3dDesignFirst">Furniture design<small id="zs3dDesignHint"></small></button>
+  </div>
  </div>
  <div id="zs3dContent">
   <div id="zs3dStage">  <svg id="zs3dScene" viewBox="0 0 500 300" role="img" aria-label="Rotatable cutaway of the current floor"></svg>
@@ -2847,7 +2881,7 @@ body.cctvWorkspace .busy{z-index:120}
 </section>
   <section id="zs3dViewDrawer" class="zs3dDrawer" aria-label="3D view controls" hidden><div class="zs3dDrawerTitle"><h3>View</h3><button type="button" data-3d-drawer-done="View">Done</button></div>
   <div class="zs3dQuickLinks zs3dBar">
-   <button type="button" id="zs3dWalk4" hidden>Walk &amp; build</button>
+   <button type="button" id="zs3dWalk4" hidden>Furniture design</button>
    <button type="button" id="zs3dWireShow" hidden aria-pressed="false">Show as-fit</button>
    <button type="button" id="zs3dWireOpen" hidden>Edit 3D as-fit</button>
    <button type="button" id="zs3dShowDimensions" aria-pressed="true">Show dimensions · On</button>
@@ -2954,7 +2988,7 @@ body.cctvWorkspace .busy{z-index:120}
       <select id="zs3dFireSmoke" aria-describedby="zs3dFireSmokeHelp"><option value="off">Off</option><option value="basic">Basic smoke</option><option value="advanced" selected>Enhanced smoke</option><option value="layer">Enhanced smoke+</option></select>
       <div id="zs3dLayerOptions" hidden>
        <p class="zs3dMeta"><b>Fire Lab 4 · Enhanced smoke+</b><br>Two air layers, oxygen accounting and heat storage. Walk &amp; build adds fuel to this mode. Results differ from measured fires. Unsuitable for life safety. Reopen 3D to return to Enhanced smoke.</p>
-       <button type="button" id="zs3dWalkLoad" hidden>Walk &amp; build · furniture</button>
+       <button type="button" id="zs3dWalkLoad" hidden>First person · Furniture design</button>
        <label>Thermal boundary<select id="zs3dDfBoard"><option value="board" selected>13 mm insulating board · example</option><option value="fixed">Fixed heat loss · legacy comparison</option></select></label>
        <label>Flame travel<select id="zs3dDfTravel"><option value="uniform">Uniform fuel · design growth</option><option value="practice">Practice · drill speed setting</option></select></label>
        <p class="zs3dMeta">Uniform fuel uses the calculated radial speed along grid paths. Barriers still delay travel. Growth stops at peak time, including on other floors. The grid outline approximates spread. The design fire is prescribed. Applied heat depends on oxygen and any fuel blocks reached by this front. Extra fuel changes heat and smoke, not the travel grid.</p>
@@ -8661,7 +8695,7 @@ ensureUiState();renderFloors();renderSymbolColors();syncSymbolScale();renderLock
 (() => {
 'use strict';
 const el=id=>document.getElementById('zs3d'+id), d=el('Dialog'), scene=el('Scene'), ns='http://www.w3.org/2000/svg';
-const threeDrawers=['View','Walls','Drill','Checks','Examples','Settings','Panel','Replay','Device'];
+const threeDrawers=['First','View','Walls','Drill','Checks','Examples','Settings','Panel','Replay','Device'];
 const fireToolDrawers=new Set(['Drill','Settings','Examples','Checks','Panel','Replay']);
 let fireToolsExpanded=false;
 function sync3dDrillSteps(){
@@ -9034,7 +9068,7 @@ function orbitPaint(){
  for(const o of model.doors||[])path([xy(o.a.x,o.a.y),xy(o.b.x,o.b.y),xy(o.b.x,o.b.y,2),xy(o.a.x,o.a.y,2)],'#43896f','#194937');
  for(const r of runs)path(r.map(p=>xy(p.x,p.y,p.z)),null,'#d94d24',2);
  const dot=(p,r,col)=>{c.beginPath();c.arc(...p,r/k,0,Math.PI*2);c.fillStyle=col;c.fill();c.strokeStyle='#fff';c.lineWidth=1/k;c.stroke()};
- for(const b of model.fuelBlocks||[])dot(xy(b.x*w,b.y*h),7,loadTypes[b.type].color);
+ for(const part of model.parts||[{local:model,x:0,w,h}])for(const b of part.local.fuelBlocks||[])dot(xy(part.x+b.x*part.w,b.y*part.h),7,loadTypes[b.type].color);
  for(const o of model.devices)dot(xy(o.x,o.y,heightOf(o)),o.id===selected?6:3,o.color||'#11597b');
  if(isFire()&&fire.origin)dot(xy(fire.origin.x,fire.origin.y),7,'#ff622d');
  if(isFire()&&fire.run?.crowd)for(const p of fire.run.crowd){const q=fireCrowdFrame(p,fire.clock);if(q&&q.status!=='exit')dot(xy(q.x,q.y,1),3,'#d06438')}
@@ -13644,6 +13678,208 @@ const furnishings={
  shelf:{label:'Shelf',kg:21,kw:145,heat:16,color:'#875235',size:[1.02,.4,1.92]},
  desk:{label:'Desk',kg:16,kw:100,heat:16,color:'#bb8053',size:[1.48,.72,1.18]}
 };
+// Dimensions in cm. The training fuel presets are illustrative, never measured product data.
+const furnitureCollection=[
+ ['Office','station','desk','Compact office desk 110 60 115|Dual monitor desk 165 80 125|Standing desk 140 72 155|Executive desk 190 88 126|Corner workstation 180 145 120|Trading desk 220 85 130'],
+ ['Office','file','shelf','Two drawer filing cabinet 45 60 70|Three drawer filing cabinet 46 62 102|Four drawer filing cabinet 47 62 132|Lateral filing cabinet 92 50 74|Wide archive cabinet 108 52 140|Plan chest 130 94 85'],
+ ['Office','divider','desk','Study carrel 100 72 135|Twin study booth 205 75 145|Call centre pod 130 78 148|Library study desk 118 72 118|Three seat bench desk 330 84 135|High privacy desk 150 88 172'],
+ ['Office','counter','desk','Reception desk 210 85 115|Concierge podium 74 60 110|Service counter 260 92 112|Checkout desk 145 78 104|Hotel reception 310 100 120|Host stand 68 58 107'],
+ ['Seating','swivel','chair','Task chair 62 60 98|Executive chair 72 70 122|Drafting chair 58 58 118|Mesh office chair 64 63 108|Operator chair 56 56 89|Gaming chair 70 68 136'],
+ ['Seating','seat','chair','Dining chair 48 53 90|School chair 41 42 72|High back chair 56 61 112|Cafe chair 45 48 83|Bar chair 50 54 108|Reading chair 63 68 92'],
+ ['Seating','lounge','sofa','Armchair 94 87 96|Loveseat 156 90 88|Three seat sofa 230 96 94|Four seat sofa 285 99 95|Corner sofa 264 164 92|Chaise longue 92 175 85'],
+ ['Seating','bench','chair','Waiting room pair 116 62 85|Airport bench 235 68 90|Cinema row 262 85 110|Waiting room triple 177 62 86|Changing bench 155 40 46|Park bench 185 65 91'],
+ ['Tables','top','table','Coffee table 112 60 42|End table 52 50 54|Dining table 180 90 76|Conference table 320 122 75|Console table 120 36 80|Poseur table 80 78 108'],
+ ['Tables','meeting','table','Two person cafe set 138 78 86|Four seat dining set 165 160 89|Six seat meeting set 230 164 90|Boardroom set 325 199 95|Picnic table 184 155 78|Training table set 182 125 88'],
+ ['Storage','doors','shelf','Single wardrobe 65 60 189|Double wardrobe 122 62 205|Triple wardrobe 182 65 211|Low cupboard 90 44 85|Tall stationery cupboard 96 48 180|Sideboard 178 48 82'],
+ ['Storage','locker','shelf','Single locker 38 46 180|Double locker 72 49 181|Triple locker 105 50 185|Six door locker 108 50 187|Gym lockers 152 55 192|Parcel lockers 192 60 200'],
+ ['Storage','rack','shelf','Low bookshelf 100 30 88|Tall library rack 120 38 220|Open cube shelf 112 39 112|Warehouse racking 245 98 218|Stockroom shelves 180 60 193|Shoe rack 90 32 61'],
+ ['Storage','chest','desk','Bedside cabinet 46 42 58|Chest of drawers 88 48 111|Double dresser 151 54 92|Mobile pedestal 43 58 61|Wide tool chest 120 60 109|Tallboy 62 47 144'],
+ ['Bedroom','sleep','bed','Single bed 96 203 90|Small double bed 125 198 93|King size bed 158 212 102|Super king bed 188 215 112|Day bed 86 194 82|Twin bunk bed 102 208 180'],
+ ['Bedroom','soft','chair','Square footstool 54 54 40|Storage ottoman 119 52 49|Low pouffe 70 70 37|Wide window seat 170 58 55|Upholstered bench 138 49 53|Long bed stool 150 60 44'],
+ ['Kitchen','kitchen','desk','Base unit 60 62 92|Sink cabinet 100 65 113|Double sink 135 66 119|Kitchen island 186 95 94|Breakfast bar 215 78 108|Prep counter 242 72 94'],
+ ['Kitchen','cold','chair','Under counter fridge 60 60 85|Tall refrigerator 65 68 182|Fridge freezer 66 70 200|American fridge 98 78 187|Double drinks cooler 130 76 205|Chest freezer 145 76 90'],
+ ['Kitchen','appliance','chair','Washing machine 60 63 86|Tumble dryer 61 65 88|Washer dryer stack 66 68 174|Electric cooker 62 62 92|Range cooker 112 68 95|Dishwasher 60 60 84'],
+ ['Retail','display','shelf','Magazine stand 92 45 140|Supermarket gondola 190 76 168|Bakery shelves 125 63 154|Bottle display 108 45 183|Pharmacy shelves 135 48 210|Produce stand 158 83 110'],
+ ['Retail','machine','chair','Snack vending machine 100 85 185|Drinks vending machine 89 80 181|Coffee machine 76 70 167|Ticket machine 70 54 163|Self checkout 85 65 147|Water dispenser 38 42 120'],
+ ['Equipment','screen','chair','TV on stand 140 45 132|Information kiosk 66 48 168|Floor sign 58 42 120|Presentation screen 190 73 185|Mobile whiteboard 166 60 175|Digital menu board 81 53 193'],
+ ['Equipment','tower','chair','Server cabinet 60 100 208|Half height data rack 61 88 111|Audio rack 59 60 86|Network cabinet 80 81 162|Control desk tower 62 69 122|Equipment enclosure 85 65 192'],
+ ['Equipment','cart','table','Tea trolley 87 48 92|Cleaning trolley 109 57 112|Medical cart 84 55 108|Workshop cart 92 56 95|Library trolley 115 51 110|Catering trolley 98 59 146'],
+ ['Workshop','work','table','Joinery bench 190 78 95|Repair bench 165 79 162|Packing station 220 92 177|Workbench with vice 177 76 106|Laboratory bench 241 84 100|Potting bench 132 62 144'],
+ ['Workshop','crate','table','Wooden pallet 120 80 15|Loaded pallet 122 82 112|Shipping crate 98 83 87|Archive boxes 86 53 70|Stacked pallets 120 100 76|Storage trunk 109 61 63'],
+ ['Decor','plant','chair','Floor fern 70 70 84|Tall palm 105 94 191|Window planter 123 40 77|Olive tree 93 88 165|Lobby planter 170 60 115|Small houseplant 41 42 54'],
+ ['Decor','light','chair','Reading lamp 45 44 138|Standard lamp 54 54 170|Bedside floor lamp 37 37 95|Twin floor lamp 73 42 161|Tripod lamp 60 60 153|Column light 39 39 187']
+];
+for(const [group,shape,preset,items] of furnitureCollection){
+ items.split('|').forEach((row,i)=>{
+  const fields=row.split(' '),size=fields.splice(-3).map(x=>Number(x)/100),label=fields.join(' ');
+  const color=['#43868b','#bf8052','#677b95','#c99a52','#728a65','#995b52'][i];
+  furnishings[shape+'_'+i]={...furnishings[preset],group,shape,i,label,size,color,preset};
+ });
+}
+function catalogueParts(item,box){
+ const {size:[W,D,H],shape:k,i,color:c}=item;
+ const dark='#253345',steel='#8495a1',white='#ede8d9',oak='#bd895b',walnut='#815337',blue='#68bbcf',gold='#efa94b',ink='#101d2c';
+ const sides=[-1,1],repeat=(n,fn)=>{for(let j=0;j<n;j++)fn((j+.5)/n-.5,j)};
+ // Position and extents are fractions of the object's local bounding box.
+ const b=(x,y,z,w,d,h,col=c,r=.01,m=0)=>box(x*W,y*D,z*H,w*W,d*D,h*H,col,Math.min(r,w*W*.22,d*D*.22,h*H*.22),m);
+ const legs=(h,x=.44,y=.4,col=dark)=>{for(const u of sides)for(const v of sides)b(u*x,v*y,h/2,.05,.072,h,col)};
+ const top=(z=1,col=oak)=>b(0,0,z-.039,1,1,.078,col,.018,1);
+ const panel=(x,y,z,w,h)=>{b(x,y,z,w,.06,h,dark);b(x,y+.034,z,w*.92,.012,h*.86,blue)};
+ const wheels=()=>{for(const u of sides)for(const v of sides)b(.42*u,.39*v,.055,.086,.12,.11,ink,.04)};
+ switch(k){
+ case 'station':case 'divider':case 'counter':{
+  const desk=k==='station',counter=k==='counter',z=counter?.69:desk?[.66,.62,.72,.62,.64,.6][i]:.57;
+  const count=desk?[1,2,1,1,1,3][i]:counter?1:[1,2,1,1,3,1][i];
+  const depth=desk&&i===4?.52:1,y=(depth-1)/2;
+  for(const a of sides)for(const f of sides)b(.45*a,y+.4*f*depth,(z-.04)/2,.042,.063,z-.04,dark);
+  b(0,y,z-.024,1,depth,.048,oak,.012,1);
+  if(counter){b(0,.4,.45,.99,.13,.9,c);b(0,.36,.965,1,.28,.07,white);b(0,.47,.72,.83,.03,.045,gold);b(0,.47,.28,.65,.03,.07,white)}
+  if(k==='divider'){b(0,-.466,.64,1,.065,.72,c);repeat(count+1,(_,j)=>b(.96*(j/count-.5),0,.76,.033,.94,.48,c))}
+  if(desk&&i===4){b(.36,.26,z-.024,.28,.48,.048,oak);b(.36,.46,z/2,.25,.06,z,dark)}
+  if(desk&&i===3){for(const a of sides){b(.365*a,0,.29,.245,.84,.58,walnut);repeat(3,t=>b(.365*a,.43,.29+t*.5,.14,.05,.025,gold))}}
+  const monitorW=Math.min(.65/W,.81/count),monitorH=Math.min((1-z)*.78,monitorW*W*.61/H);
+  repeat(count,x=>{
+   const a=desk&&count>1?x*.84:x,t=y-.21*depth;
+   b(a,t,z+.01,.38*monitorW,.15*depth,.02,dark);
+   b(a,t,(1+z-monitorH)/2,.095*monitorW,.055*depth,1-z-monitorH+.016,dark);
+   b(a,t,1-monitorH/2,monitorW,.055*depth,monitorH,dark);
+   b(a,t+.032*depth,1-monitorH/2,monitorW*.934,.012*depth,monitorH*.89,blue);
+   b(a-monitorW*.36,t+.04*depth,1-monitorH/2,monitorW*.21,.005*depth,monitorH*.88,'#34637a');
+   for(let j=0;j<3;j++)b(a+.05*monitorW,t+.04*depth,1-monitorH*(.31+j*.17),monitorW*(.48-.1*j),.005*depth,monitorH*.055,'#cbe5ed');
+  });
+  repeat(desk?1:count,x=>{
+   const width=Math.min(.42/W,.48/count);
+   b(x,y+.17*depth,z+.01,width,.19*depth,.02,dark);
+   for(let j=0;j<4;j++)b(x,y+(.105+j*.043)*depth,z+.023,width*.94,.025*depth,.006,steel);
+   b(x+width*.74,y+.17*depth,z+.012,width*.16,.14*depth,.024,white,.02);
+  });
+  break;
+ }
+ case 'file':case 'doors':case 'locker':case 'chest':{
+  const locker=k==='locker',door=k==='doors',file=k==='file';
+  const cols=locker?[1,2,3,3,4,5][i]:door?[1,2,3,2,2,4][i]:k==='chest'&&i===2?2:1;
+  const rows=door?1:locker?[1,1,1,2,3,4][i]:file?[2,3,4,2,4,8][i]:[2,4,3,3,6,6][i];
+  const paint=door?oak:locker?c:file?['#b2c0bc','#60758a','#677d75','#ccd0cf','#495b69',oak][i]:c;
+  b(0,-.05,.51,1,.9,.98,door?walnut:dark);b(0,0,.975,1,.97,.05,paint);
+  repeat(cols,x=>repeat(rows,(t,j)=>{
+   const z=.5+.91*t;
+   b(x,.418,z,.96/cols,.096,.87/rows,paint,.012,door?1:0);
+   b(x+(door?.33/cols:0),.483,z,.32/cols,.034,.072/rows,door?gold:dark);
+   if(locker)for(let a=0;a<3;a++)b(x,.47,z+(.26+a*.052)/rows,.57/cols,.014,.018/rows,dark);
+   if(file)b(x,.473,z+.18/rows,.3,.02,.14/rows,white);
+  }));break;
+ }
+ case 'rack':case 'display':case 'cart':{
+  const cart=k==='cart',store=k==='display',rows=cart?[2,3,4,2,3,5][i]:[3,6,3,4,5,3][i],paint=cart?steel:store?white:i===3?gold:oak;
+  if(cart)wheels();
+  for(const x of sides)for(const y of sides)b(.477*x,.45*y,cart?.55:.5,.043,.08,cart?.9:1,cart?dark:paint);
+  if(!cart)b(0,-.47,.5,.94,.04,.96,dark);
+  repeat(rows+1,(_,j)=>b(0,0,(cart?.13:.025)+(cart?.84:.95)*j/rows,.96,.94,.042,paint));
+  if(!store&&i===2&&!cart)for(const x of [-.16,.16])b(x,0,.5,.03,.92,.96,oak);
+  if(store||cart&&i>0||!cart&&[1,3,4].includes(i)){
+   const cols=store?5:3;
+   repeat(rows,(_,j)=>repeat(cols,(x,a)=>{
+    const h=(.46+.12*((a+j)%3))/rows;
+    b(x,0,(cart?.15:.046)+(cart?.84:.95)*j/rows+h/2,.81/cols,.66,h,[c,oak,blue,gold,'#bb5350'][(a+j)%5]);
+   }));
+  }break;
+ }
+ case 'swivel':case 'seat':{
+  const z=i===4?.63:.45;
+  if(k==='swivel'){b(0,0,z/2,.12,.12,z,steel);b(0,0,.09,.92,.09,.06,dark);b(0,0,.09,.09,.92,.06,dark);
+   for(const a of sides){b(a*.42,0,.055,.12,.14,.1,ink);b(0,a*.42,.055,.14,.12,.1,ink)}}
+  else legs(z,.38,.36,walnut);
+  b(0,0,z,.91,.92,.12,c,.06,2);b(0,-.407,(1+z)/2,.84,.18,1-z,c,.065,2);
+  if(k==='swivel'||i===5)for(const a of sides)b(.44*a,0,z+.105,.11,.68,.2,dark,.025);
+  if(k==='swivel'&&[1,5].includes(i))b(0,-.278,.92,.59,.12,.14,dark,.04);
+  break;
+ }
+ case 'lounge':case 'bench':case 'soft':{
+  const soft=k==='soft',bench=k==='bench',count=soft?[1,2,1,3,2,3][i]:bench?[2,4,4,3,3,4][i]:[1,2,3,4,3,1][i];
+  legs(soft?.42:.23,.42,.39,bench?steel:walnut);
+  b(0,0,soft?.5:.28,.98,.94,soft?.5:.24,bench?dark:c);
+  repeat(count,(x,j)=>{
+   const deep=i!==4||bench||j===0;
+   b(x,deep?0:-.18,soft?.84:bench&&i===4?.68:.46,.96/count,deep?.98:.6,soft?.32:bench&&i===4?.64:.2,c,.07,2);
+   if(!soft&&!(bench&&i===4))b(x,-.395,.74,.96/count,.21,.52,c,.065,2);
+  });
+  if(!bench&&!soft)for(const a of sides)b(a*.457,0,.54,.086,.96,.41,c,.05,2);
+  if(!bench&&!soft)b(.26,-.18,.69,.21,.18,.26,white,.05,2);
+  break;
+ }
+ case 'top':case 'meeting':case 'work':{
+  if(k==='meeting'){
+   const count=[1,2,3,4,1,2][i];
+   for(const a of sides){
+    for(const j of sides)b(.42*a,.18*j,.41,.05,.045,.82,dark);
+    repeat(count,x=>{b(x,a*.363,.49,.76/count,.23,.085,c);b(x,a*.36,.24,.56/count,.15,.48,dark);if(i!==4)b(x,a*.46,.74,.76/count,.07,.52,c)});
+   }b(0,0,.81,1,.47,.08,oak);break;
+  }
+  const z=k==='top'?1:[1,.56,.52,.84,1,.64][i];
+  legs(z);top(z,i===4?white:oak);
+  if(k==='work'&&z<.8){b(0,-.45,(z+1)/2,1,.08,1-z,c);b(0,-.3,.975,1,.39,.05,oak);repeat(6,x=>b(x,-.38,z+.15,.044,.06,.2,steel))}
+  if(k==='work'&&i===3)b(.32,.32,.92,.22,.33,.16,dark);
+  if(k==='top'&&i===2||k==='work')b(0,0,.23,.92,.86,.06,walnut);
+  break;
+ }
+ case 'sleep':{
+  const bunk=i===5;
+  for(const a of sides)for(const t of sides)b(a*.46,t*.47,bunk?.5:.2,.065,.045,bunk?1:.4,walnut);
+  b(0,-.47,.55,1,.06,.9,oak);
+  for(const z of bunk?[.18,.74]:[.45]){
+   b(0,0,z-.1,1,1,.13,oak);b(0,0,z,.97,.96,.16,white,.06);
+   b(0,.15,z+.1,.98,.66,.085,c,.05,2);b(0,-.29,z+.12,.78,.22,.12,white,.06,2);
+  }break;
+ }
+ case 'kitchen':case 'cold':case 'appliance':{
+  const sink=k==='kitchen'&&(i===1||i===2),z=sink?.8:1;
+  b(0,-.045,z/2,.99,.91,z,k==='cold'?steel:white);
+  const cols=k==='kitchen'?Math.ceil(W/.66):i===3||i===4?2:1,rows=k==='kitchen'?1:i===2?2:1;
+  repeat(cols,x=>repeat(rows,t=>{
+   const z1=z*(.5+t);
+   b(x,.421,z1,.96/cols,.095,.94*z/rows,k==='cold'&&i===4?blue:white);
+   b(x,.482,z1+.33*z/rows,.65/cols,.036,.046*z/rows,dark);
+   if(k==='appliance'&&i<5){b(x,.472,z1,.75/cols,.04,.53/rows,dark,.15);b(x,.49,z1,.56/cols,.018,.37/rows,steel,.1)}
+  }));
+  top(z,k==='kitchen'?oak:steel);
+  if(sink){repeat(i,x=>b(x,0,.803,.79/i,.63,.021,dark));b(0,-.37,.9,.043,.07,.2,steel);b(0,-.23,.98,.043,.31,.04,steel)}
+  break;
+ }
+ case 'machine':case 'screen':case 'tower':{
+  if(k==='screen'){
+   b(0,0,.045,.98,.94,.09,dark);b(0,0,.37,.095,.13,.71,steel);
+   panel(0,0,.69,1,.62);if(i===4)b(0,.05,.69,.96,.03,.58,white);
+   if(i===0)b(0,0,.16,.83,.85,.17,walnut);
+  }else{
+   b(0,-.025,.5,1,.94,1,k==='tower'?dark:c);b(0,.447,.52,.89,.055,.87,ink);
+   if(k==='tower')repeat(9+i,(_,j)=>{b(0,.478,.15+j*.74/(9+i),.79,.035,.046,steel);b(.3,.496,.15+j*.74/(9+i),.047,.008,.018,'#88fd9a')});
+   else{
+    panel(0,.452,.73,.76,.36);b(0,.48,.26,.57,.04,.16,steel);
+    if(i<2)repeat(3,x=>repeat(3,t=>b(x*.69,.492,.73+t*.32,.156,.015,.074,[gold,c,white][Math.round((x+.34)*3)])));
+   }
+  }break;
+ }
+ case 'crate':{
+  const layers=i===4?5:1;
+  repeat(layers,(_,j)=>{const a=i===0||i===4?1/layers:.14;
+   repeat(3,x=>b(x*1.25,0,(j+.38)*a,.13,.99,.76*a,walnut));repeat(6,y=>b(0,y,(j+.88)*a,1,.14,.24*a,oak))});
+  if(i!==0&&i!==4){const m=i===1?3:i===3?2:1;repeat(m,x=>repeat(m,t=>{b(x,0,.57+t*.85,.98/m,.92,.82/m,c);b(x,.463,.57+t*.85,.13/m,.022,.8/m,white)}))}
+  break;
+ }
+ case 'plant':case 'light':{
+  const lamp=k==='light',width=lamp?.52:.58;
+  b(0,0,.045,width,.54,.09,lamp?dark:walnut);
+  if(!lamp)b(0,0,.18,i===2||i===4?.97:width,.58,.31,c,.06);
+  const count=lamp?(i===3?2:1):[3,1,4,2,6,1][i];
+  repeat(count,(x,j)=>{
+   b(x,0,.42,.052,.05,.76,lamp?steel:walnut);
+   if(lamp){b(x,0,.84,.93/count,.88,.32,'#ffe2a6',.04);b(x,0,.69,.7/count,.65,.05,gold)}
+   else{for(let a=0;a<5;a++){const side=a%2?1:-1;b(x+side*.13/count,(a%3-1)*.16,.48+.1*a,.65/count,.45,.105,['#396e55','#75a961','#548449'][a%3],.05)}b(x,0,.92,.27/count,.27,.16,'#41785b',.04)}
+  });break;
+ }
+ }
+}
+
 function itemSize(b){
  const [w,d,h]=loadTypes[b.type].size||[.5,.5,.5];
  return b.rot%2?[d,w,h]:[w,d,h];
@@ -13651,6 +13887,7 @@ function itemSize(b){
 function furnitureParts(b,draw){
  const theta=(b.rot||0)*Math.PI/2,co=Math.cos(theta),si=Math.sin(theta);
  const box=(x,y,z,w,d,h,col,r=.012,mat=0)=>draw(x*co-y*si,x*si+y*co,z+b.level*.5,b.rot%2?d:w,b.rot%2?w:d,h,col,r,mat);
+ if(furnishings[b.type]?.shape)return catalogueParts(furnishings[b.type],box);
  const oak='#ad7048',dark='#43332e',cream='#f3e5cc',navy='#27374a';
  const legs=(x,y,h,s=.065,col=dark)=>{for(const a of [-x,x])for(const j of [-y,y])box(a,j,h/2,s,s,h,col,.009,1)};
  const wood=(x,y,z,w,d,h,col=oak)=>box(x,y,z,w,d,h,col,.009,1);
@@ -13699,7 +13936,7 @@ const loadTypes={...furnishings,
  foam:{label:'Foam',kg:2,kw:150,heat:24,color:'#7986e5'}
 };
 function loadBlocks(data){
- return (Array.isArray(data?.fuelBlocks)?data.fuelBlocks:[]).filter(b=>b&&Object.hasOwn(loadTypes,b.type)&&valid(b.x,0,1)&&valid(b.y,0,1)&&Number.isInteger(b.level)&&b.level>=0&&b.level<12).slice(0,500).map(b=>({type:b.type,x:b.x,y:b.y,level:b.level,rot:Number.isInteger(b.rot)?b.rot&3:0}));
+ return (Array.isArray(data?.fuelBlocks)?data.fuelBlocks:[]).filter(b=>b&&Object.prototype.hasOwnProperty.call(loadTypes,b.type)&&valid(b.x,0,1)&&valid(b.y,0,1)&&Number.isInteger(b.level)&&b.level>=0&&b.level<12).slice(0,500).map(b=>({type:b.type,x:b.x,y:b.y,level:b.level,rot:Number.isInteger(b.rot)?b.rot&3:0}));
 }
 function roomRelease(r,inputs,t,dt,primary){
  const u=t-r.ignite,age=Math.max(u,(u+dt/2)/2),factor=primary?1:.25;
@@ -14757,9 +14994,9 @@ function roomGPU(canvas){
    }
   }
  }
- function furnish(item,site){
+ function furnish(item,site,compact=false){
   const x=item.x*site.w,y=item.y*site.h;
-  furnitureParts(item,(u,v,z,w,d,h,col,r,mat)=>box(x+u,y+v,z,w,d,h,col,r,mat));
+  furnitureParts(item,(u,v,z,w,d,h,col,r,mat)=>box(x+u,y+v,z,w,d,h,col,compact||r<.014?0:r,mat));
  }
  function build(site,layout,blocks){
   const h=2.7;
@@ -14777,7 +15014,7 @@ function roomGPU(canvas){
    box(q.a.x+x/2,q.a.y+y/2,2.43,Math.hypot(x,y),.13,.54,'#e4e5dd',0,5,Math.atan2(y,x));
    for(const p of [q.a,q.b])box(p.x,p.y,1.09,.135,.135,2.18,'#906440');
   }
-  for(const item of blocks)furnish(item,site);
+  for(const item of blocks)furnish(item,site,blocks.length>32);
  }
  const buf=gl.createBuffer(),dynamic=gl.createBuffer();
  function upload(b){
@@ -14831,7 +15068,7 @@ function roomGPU(canvas){
  const dlg=$('walk4'),canvas=$('wbScreen'),c=canvas.getContext('2d'),pad=$('wbPad'),keys=new Set();
  let origin,site,rows,blocks,kit,at,yaw,pitch,layout,frame,last,look,stick,sx,sy,dirty,wallHit,target,aim,pick,hand,run,steps,tip,until;
  const btn=id=>$('wb'+id);
- let gpu,rot=1,more=false;
+ let gpu,rot=1;
  const world=btn('World');
  function footprint(b,pad=0){
   const [w,d]=itemSize(b),x=b.x*site.w,y=b.y*site.h;
@@ -14868,17 +15105,52 @@ function roomGPU(canvas){
     g.beginPath();for(const i of face)g.lineTo(...pts[i]);g.closePath();g.fillStyle=b.col;g.fill();g.fillStyle=shade;g.fill();
    }
   }
-  el.replaceChildren(cv,document.createTextNode(loadTypes[k].label));
+  const label=document.createElement('span');label.textContent=loadTypes[k].label;el.replaceChildren(cv,label);
  }
+ const library=btn('Library'),grid=btn('Grid'),query=btn('Search'),category=btn('Group');
+ const slots=Array.from(btn('Tools').querySelectorAll('[data-kit]')).filter(b=>b.dataset.kit!=='wire');
+ const types=Object.keys(loadTypes),group=k=>loadTypes[k].group||(!furnishings[k]?'Blocks':'Essentials');
+ for(const name of new Set(types.map(group)))category.add(new Option(name,name));
+ let page=0,recent=[];
  function tools(){
-  for(const b of dlg.querySelectorAll('[data-kit]')){
-   const k=b.dataset.kit;
-   b.hidden=k==='wire'?!rows.length:!isFire()||!!furnishings[k]===more;
-  }
-  btn('More').hidden=!isFire();btn('More').textContent=more?'Furniture':'Blocks';
+  const list=Array.from(new Set([...recent,'sofa','chair','table','desk','bed','shelf'])).slice(0,6);
+  slots.forEach((slot,i)=>{
+   const k=list[i];slot.hidden=!k;if(!k)return;
+   slot.dataset.kit=k;thumb(slot);slot.title=loadTypes[k].label;slot.setAttribute('aria-label',slot.title);
+  });
+  btn('Tools').querySelector('[data-kit=wire]').hidden=!rows.length;
  }
- dlg.querySelectorAll('[data-kit]').forEach(thumb);
- btn('More').onclick=()=>{more=!more;tools();choose(more?'timber':'sofa');};
+ function showItems(){
+  const words=query.value.toLowerCase().trim().split(/\s+/);
+  const found=types.filter(k=>(!category.value||group(k)===category.value)&&words.every(t=>(group(k)+' '+loadTypes[k].label).toLowerCase().includes(t)));
+  const limit=18,offset=page*limit;
+  grid.replaceChildren();
+  for(const k of found.slice(offset,offset+limit)){
+   const item=loadTypes[k],card=document.createElement('button'),size=document.createElement('small');
+   card.dataset.object=k;card.dataset.kit=k;thumb(card);delete card.dataset.kit;
+   card.setAttribute('aria-pressed',String(k===kit));
+   size.textContent=(item.size||[.5,.5,.5]).map(n=>Math.round(n*100)).join(' × ')+' cm';
+   card.append(size);card.onclick=()=>{
+    recent=[k,...recent.filter(id=>id!==k)].slice(0,6);
+    library.close();tools();choose(k);canvas.focus({preventScroll:true});
+   };grid.append(card);
+  }
+  btn('Count').textContent=found.length?(offset+1)+'–'+Math.min(offset+limit,found.length)+' of '+found.length:'No matches';
+  btn('Prev').disabled=!page;btn('Page').disabled=offset+limit>=found.length;
+  if(!found.length)grid.textContent='Try another name or choose All objects.';
+  grid.scrollTop=0;
+ }
+ query.oninput=category.onchange=()=>{page=0;showItems();};
+ btn('Prev').onclick=()=>{page--;showItems()};
+ btn('Page').onclick=()=>{page++;showItems()};
+ btn('Dismiss').onclick=()=>library.close();
+ library.oncancel=e=>e.stopPropagation();
+ library.onkeydown=e=>e.stopPropagation();
+ btn('More').onclick=()=>{
+  if(hand){say('Set or cancel the bend first.');return;}
+  keys.clear();sx=sy=0;look=stick=null;pad.firstChild.style.transform='';
+  page=0;category.value='';query.value='';showItems();library.showModal();btn('Dismiss').focus();
+ };
  btn('Rotate').onclick=()=>{
   if(aim&&furnishings[aim.type]){
    const next={...aim,rot:((aim.rot||0)+1)%4};
@@ -14903,7 +15175,7 @@ function roomGPU(canvas){
    !layout.walls.some(w=>gap(x,y,w)<radius)&&(!walk||!blocks.some(b=>contains(b,x,y,.18)));
  }
  function centre(){
-  const pos=fire.origin||point(site.w*.3,site.h*.48);
+  const pos=isFire()&&fire.origin||point(site.w*.3,site.h*.48);
   at=point(pos.x,pos.y);
   if(!free(at.x,at.y))for(let i=0;i<120;i++){
    const x=site.w*(i%11+.5)/11,y=site.h*(Math.floor(i/11)+.5)/11;
@@ -14937,6 +15209,7 @@ function roomGPU(canvas){
  function choose(type){
   if(hand){hand=null;say('Unplaced bend cancelled.');}
   kit=type;dirty=true;tip='';
+  btn('Title').textContent=kit==='wire'?'Cable router':'Furniture design';
   btn('Rotate').hidden=!furnishings[kit];
   for(const b of dlg.querySelectorAll('[data-kit]'))b.setAttribute('aria-pressed',String(b.dataset.kit===type));
   btn('Cable').hidden=kit!=='wire';
@@ -14989,7 +15262,7 @@ function roomGPU(canvas){
    target={x:tx/site.w,y:ty/site.h,level:0,type:kit,rot:furnishing?rot:0};
    if(aim&&!furnishing&&!furnishings[aim.type])Object.assign(target,{x:aim.x,y:aim.y,level:aim.level+1});
   }
-  const can=target&&target.level<12&&target.level*.5+itemSize(target)[2]<=(el('DfHeight').valueAsNumber||2.4)&&blocks.length<500&&allowed(target);
+  const can=target&&target.level<12&&target.level*.5+itemSize(target)[2]<=(isFire()?el('DfHeight').valueAsNumber||2.4:2.7)&&blocks.length<500&&allowed(target);
   const runs=[];
   if(!gpu){
    const paintItem=(b,ghost)=>{
@@ -15042,10 +15315,10 @@ function roomGPU(canvas){
    if(spot?.visible){dot(spot,10,'#842912');dot(spot,6,'#ffbb75');}
   }
   btn('Apply').disabled=cable?!hand&&!pick:!can;
-  btn('Apply').textContent=cable?(hand?'Set bend':pick?.replace?'Move bend':'Add bend'):furnishing?'Place '+loadTypes[kit].label.toLowerCase():'Place block';
+  btn('Apply').textContent=cable?(hand?'Set bend':pick?.replace?'Move bend':'Add bend'):furnishing?(loadTypes[kit].label.length>12?'Place item':'Place '+loadTypes[kit].label.toLowerCase()):'Place block';
   btn('Remove').disabled=cable?!hand&&!pick?.replace:!aim;
   btn('Remove').textContent=cable?(hand?'Cancel bend':'Remove bend'):'Remove';
-  btn('Rotate').textContent=aim&&furnishings[aim.type]?'Turn item':'Rotate';btn('Origin').hidden=cable;btn('Origin').disabled=!target&&!aim;
+  btn('Rotate').textContent=aim&&furnishings[aim.type]?'Turn item':'Rotate';btn('Origin').hidden=cable||!isFire();btn('Origin').disabled=!target&&!aim;
   btn('Undo').disabled=!steps.length;
   btn('Save').disabled=!!hand;
   for(const id of ['Up','Down','Back','Far'])btn(id).disabled=!hand;
@@ -15055,7 +15328,7 @@ function roomGPU(canvas){
   btn('Aim').textContent=cable?(hand?'Height '+drag.z.toFixed(2)+' m':pick?'Height '+pick.height.toFixed(2)+' m':'Find the orange run'):
     aim&&!can?loadTypes[aim.type].label+' · Selected':!target?'Aim at the floor':can?(furnishing?fuel.label+' · '+itemSize(target).slice(0,2).join(' × ')+' m':'Top '+((target.level+1)*.5).toFixed(1)+' m'):'Needs more space';
   btn('Info').textContent=cable?(run+1)+' / '+rows.length+' · '+r.start.name+' → '+r.end.name+' · '+length(r).toFixed(2)+' m':
-   blocks.length+' placed  ·  '+fuel.label+' '+fuel.kg+' kg / '+fuel.kw+' kW  ·  Smoke+ only';
+   blocks.length+' placed  ·  '+fuel.label+(isFire()?' · '+(fuel.preset?'Sample ':'')+fuel.kw+' kW · Smoke+ only':'');
  }
  btn('Origin').onclick=()=>{
   const q=aim||target;if(!q)return;
@@ -15068,6 +15341,7 @@ function roomGPU(canvas){
  }
  function tick(now){
   if(!dlg.open)return;
+  if(library.open){last=now;frame=requestAnimationFrame(tick);return;}
   const dt=Math.min(.065,(now-last)/1000);last=now;
   const key=k=>Number(keys.has(k));
   const forward=key('w')-key('s')-sy,side=key('d')-key('a')+sx;
@@ -15082,21 +15356,23 @@ function roomGPU(canvas){
   if(dirty){paint();dirty=false;}
   frame=requestAnimationFrame(tick);
  }
- function start(){
-  if(!model||model.parts||model.uncalibrated)return;
+ function start(route=false){
+  if(!model||model.parts||model.uncalibrated||model.approx)return;
+  if(walkLocked()){uiToast('Stop the test before editing','warn');return;}
   if(fire.run?.running){uiToast('Stop the drill before building','warn');return;}
   threeDrawer(null);site=model;
   rows=site.demo?[]:wireRoutes(site);blocks=loadBlocks(site);for(const row of rows)row.initial=JSON.stringify(row.points);
+  if(route&&!rows.length){uiToast('Complete an as-fit run first','warn');return;}
   steps=[];origin=null;keys.clear();tip='';sx=sy=0;stick=look=hand=null;run=0;
   layout=firePOVLayout(null);
   for(const b of dlg.querySelectorAll('[data-kit]')){
-   b.hidden=b.dataset.kit==='wire'?!rows.length:!isFire();
+   b.hidden=b.dataset.kit==='wire'&&!rows.length;
    b.onclick=()=>choose(b.dataset.kit);
   }
   dlg.showModal();
   if(gpu===undefined){try{gpu=roomGPU(world)}catch(e){gpu=null;console.warn(e)}}
-  world.hidden=!gpu;more=false;tools();centre();rot=(Math.round(yaw/(Math.PI/2))+5)%4;pitch=-.47;
-  choose(isFire()?'sofa':'wire');
+  world.hidden=!gpu;tools();centre();rot=(Math.round(yaw/(Math.PI/2))+5)%4;pitch=-.47;
+  choose(route?'wire':recent[0]||'sofa');
   last=performance.now();canvas.focus();tick(last);
  }
  btn('Apply').onclick=()=>{
@@ -15135,7 +15411,7 @@ function roomGPU(canvas){
    hand.reach=restrict(hand.reach+dr,.3,30);pitch=Math.atan2(restrict(z+dz,0,60)-1.55,hand.reach);dirty=true;};
  }
  const leave=()=>{if(!steps.length||confirm('Discard your changes since opening Walk & build?'))dlg.close();};
- btn('Cancel').onclick=leave;dlg.oncancel=e=>{e.preventDefault();leave();};
+ btn('Cancel').onclick=leave;dlg.oncancel=e=>{e.preventDefault();if(library.open)library.close();else leave();};
  dlg.onclose=()=>{cancelAnimationFrame(frame);keys.clear();pad.firstChild.style.transform='';};
  btn('Save').onclick=()=>{
   if(hand)return;
@@ -15177,7 +15453,9 @@ function roomGPU(canvas){
  dlg.onkeyup=e=>{keys.delete(e.key.toLowerCase());e.stopPropagation();};
  window.addEventListener('blur',()=>{keys.clear();sx=sy=0;});
  new ResizeObserver(()=>{dirty=true;dlg.style.setProperty('--base',(dlg.querySelector('footer').offsetHeight+5)+'px');}).observe(canvas);
- el('Walk4').onclick=el('WalkLoad').onclick=start;
+ el('DesignFirst').onclick=el('Walk4').onclick=el('WalkLoad').onclick=()=>start();
+ el('RouteFirst').onclick=()=>start(true);
+ d.addEventListener('pointerdown',e=>{if(!el('FirstDrawer').hidden&&!el('TopDock').contains(e.target))threeDrawer(null);},true);
 })();
 
 function wireRoutes(site){
@@ -15191,11 +15469,11 @@ function wireRoutes(site){
  for(const c of wireCircuits())for(const leg of c.legs){
   const path=cbPlanPathForLeg(c,leg);if(path.length<2)continue;
   const start=mount(leg.from),end=mount(leg.to);
-  const a={x:path[0].x,y:path[0].y,z:start.z},b={x:path.at(-1).x,y:path.at(-1).y,z:end.z};
+  const a={x:path[0].x,y:path[0].y,z:start.z},b={x:path[path.length-1].x,y:path[path.length-1].y,z:end.z};
   // Follow the exact 2D trace at detector level, with drops to lower devices.
   const original=[a];
   for(const p of path){
-   const q=original.at(-1);
+   const q=original[original.length-1];
    if(Math.hypot(q.x-p.x,q.y-p.y,q.z-2.4)>1e-7)original.push({x:p.x,y:p.y,z:2.4});
   }
   if(b.z!==2.4||original.length===1)original.push(b);
@@ -20045,12 +20323,18 @@ function draw(){
   shape('polyline',[point(o.x,o.y,mount),p],{stroke:'#1c5a92','stroke-dasharray':'5 4','stroke-width':2});
   svg('circle',{cx:x,cy:y,r:3.2/view.zoom,fill:'#104a81',stroke:'#fff','stroke-width':1/view.zoom});
  }
- if(isFire())for(const b of model.fuelBlocks||[]){
-  furnitureParts(b,(u,v,z,W,D,H,col)=>{
+ // Bound SVG work in dense rooms. Keep the detailed geometry in first person.
+ const placed=model.parts?model.parts.flatMap(q=>(q.local.fuelBlocks||[]).map(b=>({...b,x:(q.x+b.x*q.w)/w,y:b.y*q.h/h}))):(model.fuelBlocks||[]);
+ for(const b of placed){
+  const drawPiece=(u,v,z,W,D,H,col)=>{
    const ps=Array.from({length:8},(_,i)=>point(b.x*w+u+(i&1?.5:-.5)*W,b.y*h+v+(i&2?.5:-.5)*D,z+(i&4?.5:-.5)*H));
    for(const face of [[0,2,6,4],[1,3,7,5],[0,1,5,4],[2,3,7,6],[4,5,7,6]])
     shape('polygon',face.map(i=>ps[i]),{fill:col,stroke:'#352f4577','stroke-width':.25/view.zoom,'pointer-events':'none','data-load':b.type});
-  });
+  };
+  if(placed.length>40){
+   const [W,D,H]=itemSize(b);
+   drawPiece(0,0,b.level*.5+H/2,W,D,H,loadTypes[b.type].color);
+  }else furnitureParts(b,drawPiece);
  }
  if(!el('WireShow').hidden&&el('WireShow').getAttribute('aria-pressed')==='true'){
   for(const {points,c} of wireRoutes(model)){
@@ -20333,7 +20617,13 @@ function open(demo=false,building=null){
  el('Floor').textContent=model.name;
  el('WireOpen').hidden=!!(demo||model.parts||model.uncalibrated)||!wireCircuits().length;
  el('WireShow').hidden=el('WireOpen').hidden;
- el('Walk4').hidden=!!(model.parts||model.uncalibrated||(!isFire()&&el('WireOpen').hidden));
+ const unavailable=model.parts?'Choose a single floor first':model.uncalibrated||model.approx?'Calibrate this floor first':'';
+ el('FirstTab').hidden=!['fire','security','cctv'].includes(model.discipline);
+ el('DesignFirst').disabled=!!unavailable;
+ el('RouteFirst').disabled=!!unavailable||el('WireOpen').hidden;
+ el('RouteHint').textContent=unavailable||(el('WireOpen').hidden?'Complete an as-fit run first':'Edit bends and cable heights');
+ el('DesignHint').textContent=unavailable||Object.keys(furnishings).length+' objects · Browse with •••';
+ el('Walk4').hidden=!!unavailable||el('FirstTab').hidden;
  el('WalkLoad').hidden=!isFire()||el('Walk4').hidden;
  setWireVisible(false);
  const all=el('AllFloors');all.hidden=demo||(isFire()&&!!model.uncalibrated)||(state.floors||[]).length<2;all.disabled=false;all.textContent=model.parts?'Current floor':'All floors';all.setAttribute('aria-pressed',String(!!model.parts));
