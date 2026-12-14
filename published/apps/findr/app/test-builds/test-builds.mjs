@@ -3,7 +3,7 @@ import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../v
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.46.26-cabinet-practice';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.47.7-siemens-status';
+import {trainers} from './registry.mjs?findr_release=0.47.7-autocall-reports';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.43.131';
 
 const content = document.querySelector('#content');
@@ -1282,12 +1282,18 @@ function ac149Fascia(){
 }
 function ac149Screen(s){
  const k=(id,label,aria=label,disabled=false)=>`<button type="button" data-key="${id}" aria-label="${esc(aria)}" aria-disabled="${disabled}">${label}</button>`;
+ const tiles=(labels,enabled)=>`<div class="ac149-menu">${labels.map(x=>Object.hasOwn(enabled,x)?k(enabled[x],x):`<span aria-disabled="true">${x}</span>`).join('')}</div>`;
+ const arrows=n=>`<div class="ac149-arrows">${k('up','↑','Scroll up',s.selected===0)}${k('down','↓','Scroll down',s.selected+1===n)}</div>`;
  if(s.screen==='standby')return `<div class="ac149-standby"><b>AUTOCALL</b><span>System normal</span>${k('menu','Menu','Open Main Menu')}</div>`;
- return `<div class="ac149-ui"><header><b>${esc(s.title)}</b><small>DEC 03 · 11:30 AM</small></header>
- ${s.screen==='menu'?`<div class="ac149-menu">${['System Info','Panel Setup','Alarm Log','Trouble Log','Search','System Reset','Hardware Reset','Diagnostics','User Access Level','Lamp Test','Report Menu'].map(x=>x==='Trouble Log'?k('trouble-log',x):`<span aria-hidden="true">${x}</span>`).join('')}</div>`:
- `<div class="ac149-history"><ol>${s.records.map((r,i)=>`<li aria-current="${s.selected===i}"><small>${esc(r[0])} · ${esc(r[1])}</small><span>${esc(r[2])}</span><b>${esc(r[3])}</b></li>`).join('')}</ol>
- <div class="ac149-arrows">${k('up','↑','Scroll up',s.selected===0)}${k('down','↓','Scroll down',s.selected+1===s.records.length)}</div></div>`}
- <div class="ac149-footer">${k('return','↶','Return')}</div></div>`;
+ let body='';
+ if(s.screen==='menu')body=tiles(['System Info','Panel Setup','Alarm Log','Trouble Log','Search','System Reset','Hardware Reset','Diagnostics','User Access Level','Lamp Test','Report Menu'],
+  {'System Info':'system-info','Alarm Log':'alarm-log','Trouble Log':'trouble-log'});
+ else if(s.screen==='system-info')body=tiles(['Card Revisions','Software Revisions','Panel Serial Number','Card Status','System Files Info','IP Info'],
+  {'Card Revisions':'card-revisions','Software Revisions':'software-revisions','Panel Serial Number':'panel-serial','Card Status':'card-status'});
+ else if(s.records.length)body=`<div class="ac149-history"><ol>${s.records.map((r,i)=>`<li aria-current="${s.selected===i}"><small>${esc(r[0])} · ${esc(r[1])}</small><span>${esc(r[2])}</span><b>${esc(r[3])}</b></li>`).join('')}</ol>${arrows(s.records.length)}</div>`;
+ else body=`<div class="ac149-history"><ol>${s.rows.map((row,i)=>`<li${s.screen==='card-status'?` aria-current="${s.selected===i}"`:''}><span>${esc(row)}</span></li>`).join('')}</ol>${s.screen==='card-status'?arrows(s.rows.length):''}</div>`;
+ return `<div class="ac149-ui"><header><b tabindex="-1" data-ac149-heading>${esc(s.title)}</b><small>DEC 03 · 11:30 AM</small></header>
+ ${body}<div class="ac149-footer">${s.screen==='card-status'?k('accept','✓','Accept'):''}${k('return','↶','Return')}</div></div>`;
 }
 
 function ultra148Fascia(){
@@ -2818,6 +2824,10 @@ function renderTrainer(t,virtualSite) {
     }
     const tdsFocus=tds159&&lcd.contains(document.activeElement)?document.activeElement.dataset.key:null;
     lcd.innerHTML = insp169 ? insp169Screen(screen) : tak168 ? tak168Screen(screen) : eat167 ? eat167Screen(screen) : ven166 ? ven166Screen(screen) : pac165 ? pac165Screen(screen) : nex164 ? nex164Screen(screen) : cas163 ? cas163Screen(screen) : sal162 ? sal162Screen(screen) : acc161 ? acc161Screen(screen) : fen160 ? fen160Screen(screen) : tds159 ? tds159Screen(screen) : nap158 ? nap158Screen(screen) : rad157 ? rad157Screen(screen) : aba156 ? aba156Screen(screen) : far155 ? far155Screen(screen) : cd154 ? cd154Screen(screen) : pa153 ? pa153Screen(screen) : lyn152 ? lyn152Screen(screen) : vs151 ? vs151Screen(screen) : esp150 ? esp150Screen(screen) : ac149 ? ac149Screen(screen) : ultra148 ? ultra148Screen(screen) : dmp147 ? dmp147Screen(screen) : apex146 ? apex146Screen(screen) : iq145 ? iq145Screen(screen) : ats144 ? ats144Screen(screen) : gw143 ? gw143Screen(screen) : ade142 ? ade142Screen(screen) : mir141 ? mir141Screen(screen) : sk140 ? sk140Screen(screen) : es139 ? ess139Screen(screen) : hk138 ? hkc138Screen(screen) : xt137 ? xts137Screen(screen) : po136 ? pot136Screen(screen) : vp135 ? vis135Screen(screen) : be134 ? bell134Screen(screen) : aj133 ? ajax133Screen(screen) : sv132 ? svr132Screen(screen) : ax130 ? axis130Screen(screen) : vi129 ? videx129Screen(screen) : ty128 ? tyco128Screen(screen) : hw127 ? hrde127Screen(state,screen) : ni126 ? nittan126Screen(state,screen) : si124 ? siemens124Screen(state,screen) : fm123 ? fermax123Screen(state,screen) : kf122 ? kfp122Screen(state,screen) : es121 ? est121Screen(screen) : fl120 ? firelite120Screen(state,screen) : cy119 ? cygnus119Screen(state,screen) : ds118 ? sprite118Screen(screen) : bo117 ? bosch117Screen(state,screen) : ai116 ? aip116Screen(state,screen) : ap115 ? ampac115Screen(state,screen) : zt114 ? zeta114Screen(state,screen) : dh113 ? dahua113Screen(state,screen) : fc112 ? fc112Screen(screen) : em111 ? ems111Screen(screen) : gf110 ? gfe110Screen(screen) : sp109 ? spc109Screen(screen,state) : ho108 ? hoch108Screen(screen) : hk107 ? hik107Screen(state,screen) : ax106 ? axis106Screen(state,screen) : se105 ? simplex105Screen(screen) : ca104 ? careAssistScreen(screen) : cf3 ? cf3000Screen(state,screen,{standalone:true}) : exg ? exgoScreen(screen) : (pplus||pnano) ? net2EventsScreen(state,screen) : co125 ? comelit125Screen(state,screen) : (ag4 || air) ? agility4Screen(screen) : o40 ? orisec40kScreen(screen) : sl10 ? sterlingScreen(screen) : emin ? euroMiniScreen(screen) : (r8p || vr8 || t5) ? veritasR8PlusScreen(screen) : s98 ? scantronic9930Screen(screen) : m690 ? ts690Screen(state,screen) : xt2 ? xt2ManagerScreen(state,screen) : p61 ? protec6100Screen(screen) : d20 ? dimension20Screen(screen) : p63 ? protec6300Screen(screen) : id2 ? id2000Screen(screen) : twin ? twinflexScreen(screen) : axis ? axisEnScreen(screen) : pr65 ? protec6500Screen(screen) : pearl ? pearlScreen(screen) : xfp ? castXfpScreen(screen) : cast ? castZfpScreen(screen) : id3 ? id3000Screen(screen) : zp ? zp3Screen(screen) : st ? sentriScreen(screen) : mx4 ? mx4Display(screen) : duo ? duonetScreen(screen) : haes ? haesScreen(screen) : `<strong>${esc(screen.title)}</strong>${dx?morleyRows(screen):cpa?screen.lines.map((line,i)=>`<p${i===0&&screen.current?' aria-current="true"':''}>${esc(line)}</p>`).join(''):matrix}`;
+    if(ac149&&acFocus){
+      const candidate=[...lcd.querySelectorAll('[data-key]')].find(el=>el.dataset.key===(screen.returnKey||acFocus)&&el.getAttribute('aria-disabled')!=='true');
+      (candidate||lcd.querySelector('[data-ac149-heading]'))?.focus({preventScroll:true});
+    }
     if(co125Focus){
       const target=[...lcd.querySelectorAll('[data-co125-field],[data-pax-field],[data-axis106-field],[data-hik107-field],[data-dahua113-field],[data-key]')].find(el=>(el.dataset.co125Field||el.dataset.paxField||el.dataset.axis106Field||el.dataset.hik107Field||el.dataset.dahua113Field||el.dataset.key)===co125Focus);
       if(ni126&&(!target||target.disabled))lcd.querySelector('[data-nittan126-heading]')?.focus({preventScroll:true});
@@ -3214,10 +3224,6 @@ function renderTrainer(t,virtualSite) {
       if(focused===tbl&&screen.screen==='memory')second.focus({preventScroll:true});
       if(focused===second&&screen.screen==='current')exit.focus({preventScroll:true});
       if(focused===exit&&screen.screen==='standby')tbl.focus({preventScroll:true});
-    }
-    if(acFocus){
-      const fallback=screen.screen==='standby'?'menu':screen.screen==='menu'?'trouble-log':screen.selected+1<screen.records.length?'down':'up';
-      (lcd.querySelector('[data-key="'+acFocus+'"][aria-disabled=false]')||lcd.querySelector('[data-key="'+fallback+'"]'))?.focus({preventScroll:true});
     }
     if(ultraFocus){
       const fallback=screen.screen==='call'?'cancel':screen.rows[0]?.id||'letter-Q';

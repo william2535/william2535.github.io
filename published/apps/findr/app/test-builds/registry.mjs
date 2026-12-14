@@ -124,7 +124,7 @@ import {trainer as dmp147} from './dmp-xr550int-7872-events.mjs?findr_release=0.
 
 import {trainer as ultra148} from './comelit-ultra-ut9270-directory.mjs?findr_release=0.47.4';
 
-import {trainer as ac149} from './autocall-4007es-trouble-log.mjs?findr_release=0.46.99';
+import {trainer as ac149} from './autocall-4007es-trouble-log.mjs?findr_release=0.47.7-autocall-reports';
 
 import {trainer as esp150} from './paradox-esprit-646-troubles.mjs?findr_release=0.47.6';
 
