@@ -11479,7 +11479,7 @@ function firePracticePanelFrame(){
   el('PracticePanelTypeHint').textContent=type==='all'?(types.size?'As-fit contains both wiring types. Showing all panels.':'No completed As-fit circuit on this view. Showing all panels.'):'Suggested from completed '+type+' As-fit wiring. This does not check panel compatibility.';
   paintPanelType(type);
  }
- let panelFloatKind=null,floatDrag=null,floatPosition=null,floatSize=null,floatResize=null,orisecArmSession='',orisecWaveSession='',orisecLastAlert='';
+ let panelFloatKind=null,floatDrag=null,floatPosition=null,floatSize=null,floatResize=null,orisecArmSession='',orisecWaveSession='',orisecLastAlert='',linkedIntruderFace='';
  function syncOrisecWave(){
   if(!orisecArmSession||orisecWaveSession!==orisecArmSession)return;
   const confirmed=horde.actors.find(actor=>actor.hits.size>=2);
@@ -11492,24 +11492,33 @@ function firePracticePanelFrame(){
   if(status===orisecLastAlert)return;
   const frame=el('OrisecArmFrame'),doc=frame.contentDocument;if(!doc)return;
   orisecLastAlert=status;
-  doc.dispatchEvent(new CustomEvent('zone-simulation-alert',{detail:{session:orisecWaveSession,level,phase,zone}}));
+  doc.dispatchEvent(new CustomEvent('zone-simulation-alert',{detail:{session:orisecWaveSession,level,phase,zone,firstZone:linkedIntruderFace==='texecom-premier-elite'?practiceFirstInput():null}}));
+ }
+ function practiceFirstInput(){
+  const id=horde.hits.keys().next().value;
+  const index=id===undefined?-1:model.devices.findIndex(device=>device.id===id);
+  return index>=0&&index<99?index+1:null;
  }
  function clearOrisecArm(){
   if(!orisecArmSession)return;
-  orisecArmSession='';orisecWaveSession='';orisecLastAlert='';const frame=el('OrisecArmFrame');frame.hidden=true;frame.removeAttribute('src');
+  orisecArmSession='';orisecWaveSession='';orisecLastAlert='';linkedIntruderFace='';const frame=el('OrisecArmFrame');frame.hidden=true;frame.removeAttribute('src');
   el('PanelFloat').removeAttribute('data-keypad-only');
  }
  function showOrisecArm(){
-  if(orisecWaveSession)clearOrisecArm();
+  const selected=el('IntruderFindrModel').value;
+  if(orisecWaveSession||(orisecArmSession&&linkedIntruderFace!==selected))clearOrisecArm();
   if(!orisecArmSession){
    orisecArmSession=globalThis.crypto?.randomUUID?.()||String(Math.random()).slice(2);
    const frame=el('OrisecArmFrame');el('PanelFloat').setAttribute('data-keypad-only','');
-   frame.hidden=false;frame.src='./orisec-keypad.html?session='+encodeURIComponent(orisecArmSession);
+   linkedIntruderFace=selected;
+   const texecom=selected==='texecom-premier-elite';
+   frame.title=texecom?'Texecom Premier Elite LCDLP simulated arming keypad':'Orisec CP simulated arming keypad';
+   frame.hidden=false;frame.src=(texecom?'./texecom-keypad.html':'./orisec-keypad.html')+'?session='+encodeURIComponent(orisecArmSession);
   }
   openFloatingPanel('intruder');
  }
  el('OrisecArmFrame').addEventListener('zone-orisec-practice',e=>{
-  if(!orisecArmSession||e.detail?.session!==orisecArmSession||!hordeArmStage)return;
+  if(linkedIntruderFace!=='orisec-cp'||!orisecArmSession||e.detail?.session!==orisecArmSession||!hordeArmStage)return;
   if(e.detail.type==='zone-orisec-close'){closeFloatingPanel(true);return;}
   if(e.detail.type==='zone-orisec-unavailable'){
    clearOrisecArm();el('FloatAlert').hidden=false;
@@ -11520,6 +11529,19 @@ function firePracticePanelFrame(){
    if(!hordeReadyToStart()||!hordePaths().length){closeFloatingPanel(true);return;}
    orisecWaveSession=orisecArmSession;hordeArmStage='';startPreparedHorde(true);
   }
+ });
+ el('OrisecArmFrame').addEventListener('zone-texecom-practice',e=>{
+  if(linkedIntruderFace!=='texecom-premier-elite'||!orisecArmSession||e.detail?.session!==orisecArmSession)return;
+  if(e.detail.type==='close'){closeFloatingPanel(true);return;}
+  if(!hordeArmStage)return;
+  if(e.detail.type==='unavailable'){
+   clearOrisecArm();el('FloatAlert').hidden=false;
+   el('FloatAlert').textContent='Texecom keypad unavailable. Close this window and reconnect to FINDR to try again.';
+   return;
+  }
+  if(e.detail.type!=='set'||el('OrisecArmFrame').contentDocument?.documentElement?.dataset.armStatus!=='full-set'||model?.discipline!=='security'||horde.mode==='running')return;
+  if(!hordeReadyToStart()||!hordePaths().length){closeFloatingPanel(true);return;}
+  orisecWaveSession=orisecArmSession;hordeArmStage='';startPreparedHorde(true);
  });
  function placeFloatingPanel(x,y){
   const panel=el('PanelFloat'),vp=window.visualViewport;
@@ -14310,7 +14332,10 @@ function paintHorde(){
  const blockedPlan=!model.demo&&(model.buildingHidden||model.wallLimit),outside=cctvOutsideMode(),ring=hordeSurround(),size=camera?HORDE_SIZE:horde.count;
  el('HordeIntruderControls').hidden=camera;
  el('IntruderFindrPanel').hidden=model.discipline!=='security';
- el('OrisecTrainingNote').hidden=camera||el('IntruderFindrModel').value!=='orisec-cp';
+ const keypadChoice=el('IntruderFindrModel').value,trainingNote=el('OrisecTrainingNote');
+ trainingNote.hidden=camera||!['orisec-cp','texecom-premier-elite'].includes(keypadChoice);
+ const trainingText=keypadChoice==='texecom-premier-elite'?'Texecom practice display · input numbers are demo labels, not wired zone numbers.':'Orisec practice display · virtual zones only.';
+ if(trainingNote.textContent!==trainingText)trainingNote.textContent=trainingText;
  el('HordeIntruderMode').disabled=busy||walk.mode==='running';el('HordeIntruderMode').value=horde.intruderMode;
  el('HordeCount').disabled=busy||walk.mode==='running';
  el('HordeExteriorControls').hidden=!camera;
@@ -14430,7 +14455,7 @@ el('HordeRun').onclick=()=>{
  if(!hordeReadyToStart()||!hordePaths().length)return;
  if(model.discipline==='security'){
   if(!hordeArmStage)hordeArmStage='check';
-  if(el('IntruderFindrModel').value==='orisec-cp'){showOrisecArm();paintHorde();return;}
+  if(['orisec-cp','texecom-premier-elite'].includes(el('IntruderFindrModel').value)){showOrisecArm();paintHorde();return;}
   findrViews.intruder.tab='trainer';
   openFloatingPanel('intruder');fitFloatingPanel();paintHorde();
   (hordeArmStage==='set'?el('ArmContinue'):el('ArmStep')).focus({preventScroll:true});
