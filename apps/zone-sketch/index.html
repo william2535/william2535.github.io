@@ -1997,6 +1997,8 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dDialog .zs3dPanelLaunch{margin:.35rem 0;font-weight:700}
 #zs3dPanelFloat{position:fixed;z-index:10;inset:auto max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) auto;width:min(34rem,calc(100vw - 24px));max-height:min(67vh,680px);max-height:min(67dvh,680px);display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;border:1px solid #8a9eae;border-radius:12px;background:#f6f8fb;box-shadow:0 12px 36px #071d3f55}
 #zs3dPanelFloat[data-minimised]{width:min(20rem,calc(100vw - 24px))}
+#zs3dLivePad{position:relative;width:calc(min(29rem,100vw - 24px) - 2px);height:350px;height:min(380px,calc(67dvh - 51px),80vw);overflow:hidden}
+#zs3dLivePad[hidden],#zs3dPadChoice[hidden]{display:none}
 #zs3dPanelFloat[data-keypad-only]{width:min(29rem,calc(100vw - 24px))}
 #zs3dPanelFloat[data-keypad-only][data-minimised]{width:132px}
 #zs3dPanelFloat[data-keypad-only] #zs3dFloatTitle,#zs3dPanelFloat[data-keypad-only] #zs3dIntruderFindrBody{display:none}
@@ -3019,6 +3021,9 @@ body.cctvWorkspace .busy{z-index:120}
      </details>
     </section></section>
    <section id="zs3dPanelDrawer" class="zs3dDrawer" aria-label="Practice fire panel" hidden><div class="zs3dDrawerTitle"><h3>Practice panel</h3><button type="button" data-3d-drawer-done="Panel">Done</button></div>
+    <label id="zs3dPadChoice" hidden class="zs3dModelSelect">Simulated keypad
+     <select id="zs3dIntruderFindrModel"><option value="generic">Generic practice keypad</option></select>
+    </label>
    <button id="zs3dIntruderFindrPanel" type="button" class="zs3dPanelLaunch" aria-controls="zs3dPanelFloat" aria-expanded="false" hidden>Practice intruder keypad</button>
    <button id="zs3dFloatFireOpen" type="button" class="zs3dPanelLaunch" aria-controls="zs3dPanelFloat" aria-expanded="false">Practice fire panel</button>
    <button id="zs3dFirePanelSettings" type="button" aria-controls="zs3dPanelFloat" hidden>Panel settings</button>
@@ -3055,6 +3060,7 @@ body.cctvWorkspace .busy{z-index:120}
   </div>
   <p id="zs3dFloatAlert" class="zs3dMeta" role="status" hidden></p>
   <div id="zs3dFloatContents">
+   <div id="zs3dLivePad" hidden></div>
    <iframe id="zs3dOrisecArmFrame" title="Orisec CP simulated arming keypad" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" hidden></iframe>
    <details id="zs3dPracticePanel" class="zs3dFireTask" data-state="normal">
     <summary>Practice fire panel <span id="zs3dPracticePanelBadge" class="zs3dMeta"></span></summary>
@@ -3102,9 +3108,6 @@ body.cctvWorkspace .busy{z-index:120}
    </details>
    <details id="zs3dIntruderFindrBody" hidden>
     <summary>Practice intruder keypad</summary>
-    <label class="zs3dModelSelect">Keypad emulator
-     <select id="zs3dIntruderFindrModel"><option value="generic">Generic practice keypad</option></select>
-    </label>
     <figure id="zs3dIntruderModelArt" class="zs3dModelArt" hidden>
      <div class="zs3dArtImages"></div><figcaption></figcaption>
     </figure>
@@ -3115,14 +3118,6 @@ body.cctvWorkspace .busy{z-index:120}
      <p id="zs3dArmTrainerHint" class="zs3dMeta" hidden>For the selected FINDR model, use its practice screen or hints below to try setting it. Set Demo Alarm arms Zone Sketch separately.</p>
      <p class="zs3dMeta">Simulation only. No real PIN or connected alarm needed.</p>
      <div class="zs3dBar"><button id="zs3dArmStep" type="button">Check Ready</button><button id="zs3dArmContinue" type="button" disabled>Start the Apocalypse</button><button id="zs3dArmCancel" type="button">Cancel</button></div>
-    </section>
-    <section id="zs3dIntruderFindrStation" class="zs3dFindrStation" aria-label="FINDR emulator and menu map" hidden>
-     <strong id="zs3dIntruderFindrTitle"></strong>
-     <p class="zs3dMeta">FINDR uses a fictional practice site. Your Apocalypse results stay above; they do not change the keypad or send it any site data.</p>
-     <div class="zs3dBar"><button id="zs3dIntruderFindrTrainer" type="button" aria-pressed="true" aria-controls="zs3dIntruderFindrTrainerFrame">Emulator</button><button id="zs3dIntruderFindrMenuMap" type="button" aria-pressed="false" aria-controls="zs3dIntruderFindrMapFrame">Menu map</button></div>
-     <iframe id="zs3dIntruderFindrTrainerFrame" class="zs3dFindrFrame" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups" title="FINDR training emulator" hidden></iframe>
-     <iframe id="zs3dIntruderFindrMapFrame" class="zs3dFindrFrame" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups" title="FINDR confirmed menu map" hidden></iframe>
-     <a id="zs3dIntruderFindrExternal" class="zs3dFindrExternal" target="_blank" rel="noopener noreferrer">Open separately in FINDR ↗</a>
     </section>
    </details>
   </div>
@@ -12587,7 +12582,8 @@ function firePracticePanelFrame(){
    paintPanelType('all');
   }
   else picker.append(...Array.from(view.catalogue,([id,info])=>new Option(info.name,id)));
-  picker.onchange=()=>{if(which==='fire'){mxSettingsOpen=false;fireSaveSiteSettings('PracticePanelModel');}else{paintApocalypseArm();paintHorde();}paintFindrTrainer(which);fitFloatingPanel();};
+  picker.onchange=()=>{if(which==='fire'){mxSettingsOpen=false;fireSaveSiteSettings('PracticePanelModel');}else{if(panelFloatKind==='intruder'&&!hordeArmStage)openManualPad();paintApocalypseArm();paintHorde();return;}paintFindrTrainer(which);fitFloatingPanel();};
+  if(which==='intruder')return;
   el(view.prefix+'Trainer').onclick=()=>{view.tab='trainer';paintFindrTrainer(which);};
   el(view.prefix+'MenuMap').onclick=()=>{view.tab='map';paintFindrTrainer(which);};
   el(view.host).addEventListener('toggle',()=>{if(which==='fire')paintPracticePanel();paintFindrTrainer(which);});
@@ -12609,6 +12605,119 @@ function firePracticePanelFrame(){
   paintPanelType(type);
  }
  let panelFloatKind=null,floatDrag=null,floatPosition=null,floatSize=null,floatResize=null,orisecArmSession='',orisecWaveSession='',orisecLastAlert='',linkedIntruderFace='';
+ // A manual display follows the simulated site, independent of guided arming.
+ let cachedPadFace=null;
+ const livePad=el('LivePad'),padRoot=livePad.attachShadow({mode:'open'});
+ padRoot.innerHTML=`<style>
+ *{box-sizing:border-box}button{font:inherit;touch-action:manipulation;cursor:pointer}
+ #mount{width:440px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--scale,1));font:16px system-ui;color:#182635}
+ #mount .practice-keypad{margin:auto;max-width:100%;width:100%}
+ .basic{background:linear-gradient(140deg,#f6f8fa,#b4c2ce);padding:19px 28px 26px;border-radius:17px;box-shadow:inset 0 2px 3px white}
+ header{display:flex;justify-content:space-between;font:bold 15px system-ui;letter-spacing:2px;margin:0 0 12px}
+ output{display:block;color:#11362f;background:#b9e4ce;white-space:pre;text-align:center;font:bold 22px/1.24 monospace;padding:10px;border:5px solid #273645;border-radius:8px;box-shadow:inset 1px 2px 6px #091c2880}
+ nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 20px 0}
+ nav button{background:#273743;color:white;border:0;border-bottom:3px solid #10202c;border-radius:9px;min-height:45px;font-weight:700}
+ nav button:active{background:#546b7e}
+ #mount[data-level=first] :is(output,.practice-lcd){box-shadow:0 0 0 4px #ffb13e}
+ #mount[data-level=confirmed] :is(output,.practice-lcd){box-shadow:0 0 0 4px #ed4747}
+ </style><div id="mount"></div>`;
+ const padMount=padRoot.getElementById('mount');
+ let manualPad=null,padStyle,restoreManual=false;
+ function fitPad(){
+  if(!manualPad||!livePad.clientWidth||!padMount.offsetHeight)return;
+  padMount.style.setProperty('--scale',Math.min((livePad.clientWidth-12)/440,(livePad.clientHeight-12)/padMount.offsetHeight,1));
+ }
+ if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(fitPad);observer.observe(livePad);observer.observe(padMount);}
+ function hideManualPad(){
+  if(!manualPad)return;
+  manualPad=null;livePad.hidden=true;padMount.replaceChildren();el('PanelFloat').removeAttribute('data-keypad-only');
+ }
+ function paintPad(p){
+  if(manualPad!==p)return;
+  const lines=p.lines;
+  padMount.dataset.level=p.level;
+  if(p.engine){
+   const display=p.menu?p.engine.emulatorView(p.model,p.state).screen:{heading:lines[0],lines};
+   padMount.innerHTML=p.render(p.profile,display,p.state);
+  }else{
+   if(!padMount.querySelector('output')){
+    padMount.innerHTML='<div class="basic"><header>ZONE SKETCH <span>SIM</span></header><output aria-live="polite"></output><nav></nav></div>';
+    for(const label of ['1','2','3','4','5','6','7','8','9','Clear','0','View']){
+     const key=document.createElement('button');key.textContent=label;key.dataset.key=label;padMount.querySelector('nav').append(key);
+    }
+   }
+   const entry=p.entry||'';
+   padMount.querySelector('output').textContent=entry?['Event number',entry].join('\n'):lines.join('\n');
+  }
+  fitPad();
+ }
+ padMount.onclick=e=>{
+  const p=manualPad,key=e.target.closest('button[data-key]')?.dataset.key;
+  if(!p||!key)return;
+  if(p.engine){
+   p.state=p.engine.pressEmulatorKey(p.model,p.state,key);
+   p.menu=!['escape','esc','cancel'].includes(key);
+  }else if(/^\d$/.test(key)){p.entry=((p.entry||'')+key).slice(-3);}
+  else{
+   const n=Number(p.entry);p.entry='';
+   p.lines=key==='View'&&n?['Event '+n,p.events[n-1]||'No event']:p.live;
+  }
+  paintPad(p);
+ };
+ function syncManualPad(){
+  const p=manualPad;if(!p||model?.discipline!=='security')return;
+  const wave=horde.mode!=='idle',walking=!wave&&walk.mode!=='idle';
+  const phase=wave?horde.mode:walking?walk.mode:'idle';
+  const hits=wave?horde.hits:walking?walk.hits:null;
+  const confirmed=wave?horde.actors.some(a=>a.hits.size>=2):walking&&walk.mode==='confirmed';
+  const key=[phase,wave,hits?.size,confirmed,wave?horde.seq:0,wave?horde.padEvent?.at:0].join('|');
+  if(hits&&p.last===key)return;
+  p.last=key;
+  const format=(id,name)=>{
+   const i=model.devices.findIndex(o=>o.id===id);
+   return ((i>=0?'Z'+String(i+1).padStart(2,'0')+' ':'')+(name||'Input')).slice(0,21);
+  };
+  const events=hits?Array.from(hits,([id,o])=>format(id,o.name)):[];
+  const device=!hits&&person&&model.devices.find(o=>o.id===selected);
+  const active=device&&personCheck(device)?.status==='inside';
+  const level=confirmed?'confirmed':events.length||active?'first':'none';
+  const heading=confirmed?'Confirmed alarm':events.length?'First activation':active?'Input active':phase==='running'?(wave?'Full set':'Walk test'):phase==='idle'?'System ready':phase==='stopped'?'Test stopped':'Test complete';
+  const lines=[heading,wave&&horde.padEvent?format(horde.padEvent.id,horde.padEvent.name):events[events.length-1]||(active?format(device.id,device.name):phase==='running'?'Monitoring':model.name.slice(0,21))];
+  const signature=JSON.stringify([phase,lines,events.length]);
+  if(p.signature===signature)return;
+  p.signature=signature;p.events=events;p.live=p.lines=lines;p.level=level;p.menu=false;p.entry='';paintPad(p);
+ }
+ async function loadManualFace(p){
+  if(cachedPadFace?.id===p.id){
+   Object.assign(p,cachedPadFace,{state:cachedPadFace.engine.createEmulatorState(cachedPadFace.model)});
+   paintPad(p);return;
+  }
+  const base='/apps/findr/app/';
+  const json=async name=>{const r=await fetch(base+'data/'+name+'.json');if(!r.ok)throw Error('Missing profile');return r.json();};
+  if(!padStyle)padStyle=new Promise((resolve,reject)=>{
+   const css=document.createElement('link');css.rel='stylesheet';css.href=base+'practice.css';css.onload=resolve;css.onerror=()=>{css.remove();padStyle=null;reject(Error('Missing style'));};padRoot.prepend(css);
+  });
+  const [view,api,profiles,map]=await Promise.all([import(base+'practice.mjs'),import(base+'emulator-engine.mjs'),json('practice'),json('menu-maps/'+p.id),padStyle]);
+  if(p!==manualPad)return;
+  const profile=profiles.profiles.find(x=>x.id===p.id),emulator=api.buildEmulatorModel(map,profile);
+  cachedPadFace={id:p.id,profile,model:emulator,engine:api,render:view.keypadFace};
+  Object.assign(p,cachedPadFace,{state:api.createEmulatorState(emulator)});
+  paintPad(p);
+ }
+ function openManualPad(){
+  if(model?.discipline!=='security'||model.overview)return;
+  if(hordeArmStage){openFloatingPanel('intruder');return;}
+  if(panelFloatKind==='fire')closeFloatingPanel();
+  clearOrisecArm();
+  const id=el('IntruderFindrModel').value;
+  if(manualPad?.id!==id)hideManualPad();
+  const fresh=!manualPad;
+  if(fresh)manualPad={id};
+  el('PanelFloat').setAttribute('data-keypad-only','');el('FloatAlert').hidden=true;livePad.hidden=false;
+  openFloatingPanel('intruder');syncManualPad();fitFloatingPanel();fitPad();
+  const p=manualPad;
+  if(fresh&&id!=='generic')loadManualFace(p).catch(()=>{if(manualPad===p){p.engine=null;paintPad(p);}});
+ }
  function syncOrisecWave(){
   if(!orisecArmSession||orisecWaveSession!==orisecArmSession)return;
   const confirmed=horde.actors.find(actor=>actor.hits.size>=2);
@@ -12656,7 +12765,7 @@ function firePracticePanelFrame(){
   }
   if(e.detail.type==='zone-orisec-set'&&el('OrisecArmFrame').contentDocument?.documentElement?.dataset.armStatus==='full-set'&&model?.discipline==='security'&&horde.mode!=='running'){
    if(!hordeReadyToStart()||!hordePaths().length){closeFloatingPanel(true);return;}
-   orisecWaveSession=orisecArmSession;hordeArmStage='';startPreparedHorde(true);
+   orisecWaveSession=orisecArmSession;hordeArmStage='';startPreparedHorde(true);if(restoreManual){restoreManual=false;openManualPad();}
   }
  });
  for(const [event,choice,label] of [['zone-texecom-practice','texecom-premier-elite','Texecom'],['zone-galaxy-practice','galaxy-dimension','Galaxy'],['zone-scantronic-practice','scantronic-ion','Scantronic'],['zone-pyronix-practice','pyronix-enforcer','Pyronix'],['zone-menvier-practice','menvier-mseries','Menvier'],['zone-ade-practice','ade-accenta-optima','ADE'],['zone-risco-practice','risco-lightsys2','RISCO'],['zone-hkc-practice','hkc-quantum70','HKC']])el('OrisecArmFrame').addEventListener(event,e=>{
@@ -12670,7 +12779,7 @@ function firePracticePanelFrame(){
   }
   if(e.detail.type!=='set'||el('OrisecArmFrame').contentDocument?.documentElement?.dataset.armStatus!=='full-set'||model?.discipline!=='security'||horde.mode==='running')return;
   if(!hordeReadyToStart()||!hordePaths().length){closeFloatingPanel(true);return;}
-  orisecWaveSession=orisecArmSession;hordeArmStage='';startPreparedHorde(true);
+  orisecWaveSession=orisecArmSession;hordeArmStage='';startPreparedHorde(true);if(restoreManual){restoreManual=false;openManualPad();}
  });
  function placeFloatingPanel(x,y){
   const panel=el('PanelFloat'),vp=window.visualViewport;
@@ -12715,7 +12824,7 @@ function firePracticePanelFrame(){
   if(!panelFloatKind)return;
   const kind=panelFloatKind,fireMode=kind==='fire',launch=el(fireMode?'FloatFireOpen':'IntruderFindrPanel');
   if(fireMode&&ce?.autoCrop&&floatSize===ce.autoCrop){floatSize=null;floatPosition=null;ce.autoCrop=null}
-  panelFloatKind=null;el('PanelFloat').removeAttribute('data-fire-face');el('PanelFloat').removeAttribute('data-fire-art');el('PanelFloat').hidden=true;floatDrag=null;floatResize=null;el('FloatAlert').hidden=true;clearOrisecArm();
+  hideManualPad();restoreManual=false;panelFloatKind=null;el('PanelFloat').removeAttribute('data-fire-face');el('PanelFloat').removeAttribute('data-fire-art');el('PanelFloat').hidden=true;floatDrag=null;floatResize=null;el('FloatAlert').hidden=true;clearOrisecArm();
   el(findrViews[kind].host).open=false;launch.setAttribute('aria-expanded','false');
   if(!fireMode&&hordeArmStage){hordeArmStage='';paintHorde();}
   if(returnFocus&&launch.getClientRects().length)launch.focus({preventScroll:true});
@@ -12724,12 +12833,12 @@ function firePracticePanelFrame(){
   if(panelFloatKind&&panelFloatKind!==kind)closeFloatingPanel();
   panelFloatKind=kind;
   const fireMode=kind==='fire',panel=el('PanelFloat');
-  el('PracticePanel').hidden=!fireMode;el('IntruderFindrBody').hidden=fireMode||!!orisecArmSession;
+  el('PracticePanel').hidden=!fireMode;el('IntruderFindrBody').hidden=fireMode||!!orisecArmSession||!!manualPad;
   el('FloatTitle').textContent=fireMode?'Practice fire panel':'Practice intruder keypad';
   el(fireMode?'FloatFireOpen':'IntruderFindrPanel').setAttribute('aria-expanded','true');
-  panel.hidden=false;el(findrViews[kind].host).open=!orisecArmSession;minimiseFloatingPanel(false);
+  panel.hidden=false;el(findrViews[kind].host).open=!orisecArmSession&&!manualPad;minimiseFloatingPanel(false);
   el('FloatGrip').focus({preventScroll:true});
-  if(!fireMode&&!orisecArmSession){paintApocalypseArm();paintFindrTrainer('intruder');}
+  if(!fireMode&&!orisecArmSession&&!manualPad)paintApocalypseArm();
  }
  function bindFloatingPanel(){
   const grip=el('FloatGrip'),handle=el('FloatResize');
@@ -12771,7 +12880,7 @@ function firePracticePanelFrame(){
   el('FirePanelSettings').onclick=()=>{
    mxSettingsOpen=true;openFloatingPanel('fire');paintFindrTrainer();fitFloatingPanel();
   };
-  el('IntruderFindrPanel').onclick=()=>openFloatingPanel('intruder');
+  el('IntruderFindrPanel').onclick=openManualPad;
   let lastTouchAction=null,touchSequence=0;
   // A delayed compatibility click can follow a manual touch action. Never
   // mistake the user's next intentional tap near the same spot for that click.
@@ -18662,7 +18771,7 @@ function hordeCaption(){
  }else sceneCaption();
 }
 function resetHorde(clear=false,keepOrisec=false){
- stopHordeReview();horde.latest=null;
+ stopHordeReview();horde.latest=null;horde.padEvent=null;
  el('ZombieReview').hidden=true;el('HordeMoments').replaceChildren();
  el('ZombieReview').querySelector('summary').textContent='Replay by zombie';
  if(orisecArmSession&&!keepOrisec)closeFloatingPanel();
@@ -18685,6 +18794,7 @@ function noteHordeHit(actor,detector,now,event='movement'){
  hordeMoment(actor,actor.hits.size===1?'first':'confirmed',detector);
  if(!horde.hits.has(detector.id))horde.soundHit=true;
  horde.hits.set(detector.id,{name:detector.name,at:now,event});
+ if(actor.hits.size===2||!horde.padEvent?.confirmed)horde.padEvent={id:detector.id,name:detector.name,at:now,confirmed:actor.hits.size===2};
  if(model.discipline==='security'&&actor.hits.size===2){actor.secondHitPoint=actor.at;actor.state='confirmed';}
 }
 function signalOpening(opening,entry,phase,actor,now){
@@ -19081,7 +19191,7 @@ function paintHorde(){
  el('StairStart').value=horde.stair?.key||'';
  run.disabled=!busy&&(!paths.length||model.approx||walk.mode==='running'||blockedPlan||!!horde.outsideStep);
  run.textContent=busy?'Stop apocalypse':hordeArmStage?'Continue alarm setup':'Start the Apocalypse';
- paintApocalypseArm();syncOrisecWave();
+ paintApocalypseArm();syncOrisecWave();syncManualPad();el('IntruderFindrModel').disabled=!!hordeArmStage;
  const fx=el('HordeSound'),fxLabel=zombieAudio.on?'Zombie sounds on':'Zombie sounds off';
  if(fx.textContent!==fxLabel)fx.textContent=fxLabel;
  fx.setAttribute('aria-pressed',String(zombieAudio.on));
@@ -19258,9 +19368,9 @@ el('HordeRun').onclick=()=>{
  if(horde.mode==='running'){cancelAnimationFrame(horde.frame);horde.frame=0;horde.mode='stopped';stopZombieSounds();refresh();return;}
  if(!hordeReadyToStart()||!hordePaths().length)return;
  if(model.discipline==='security'){
-  if(!hordeArmStage)hordeArmStage='check';
+  if(!hordeArmStage){restoreManual=!!manualPad;hideManualPad();hordeArmStage='check';}
   if(['orisec-cp','texecom-premier-elite','galaxy-dimension','scantronic-ion','pyronix-enforcer','menvier-mseries','ade-accenta-optima','risco-lightsys2','hkc-quantum70'].includes(el('IntruderFindrModel').value)){showOrisecArm();paintHorde();return;}
-  findrViews.intruder.tab='trainer';
+
   openFloatingPanel('intruder');fitFloatingPanel();paintHorde();
   (hordeArmStage==='set'?el('ArmContinue'):el('ArmStep')).focus({preventScroll:true});
   return;
@@ -19278,7 +19388,7 @@ el('ArmCancel').onclick=()=>{closeFloatingPanel(true);};
 el('ArmContinue').onclick=()=>{
  if(model?.discipline!=='security'||hordeArmStage!=='set'||horde.mode==='running')return;
  if(!hordeReadyToStart()||!hordePaths().length){closeFloatingPanel(true);return;}
- hordeArmStage='';closeFloatingPanel();startPreparedHorde();
+ const reopen=restoreManual;hordeArmStage='';closeFloatingPanel();startPreparedHorde();if(reopen)openManualPad();
  el('HordeRun').focus({preventScroll:true});
 };
 function startPreparedHorde(keepOrisec=false){
@@ -20255,7 +20365,7 @@ function open(demo=false,building=null){
  el('DrillTab').hidden=!!model.overview||!(isFire()||hordeSupported());
  el('ChecksTab').hidden=el('ExamplesTab').hidden=el('SettingsTab').hidden=!isFire()||!!model.overview;
  el('PanelTab').hidden=!!model.overview||!isFire()&&model.discipline!=='security';
- el('FloatFireOpen').hidden=!isFire();el('IntruderFindrPanel').hidden=model.discipline!=='security';
+ el('PanelDrawer').setAttribute('aria-label',isFire()?'Practice fire panel':'Simulated keypad');el('PadChoice').hidden=model.discipline!=='security'||!!model.overview;el('FloatFireOpen').hidden=!isFire();el('IntruderFindrPanel').hidden=model.discipline!=='security';
  el('WallCamera').hidden=model.discipline!=='cctv'||!!model.overview||!availableCameras().length;
  selectedWall3d=null;wallDrag3d=null;pickingWall=false;syncWallPick();syncWallControls3d(true);
  el('DeviceTab').hidden=!!model.overview;
