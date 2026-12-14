@@ -1941,7 +1941,7 @@ body.cctvWorkspace .busy{z-index:120}
 </main></div></section>
 <nav id="cctvWorkspaceTabs" role="tablist" aria-label="CCTV workspace" hidden><button type="button" role="tab" id="cctvTab-plan" aria-controls="drawingWorkspace" data-cctv-stage="plan" aria-selected="true">Building Plan</button><button type="button" role="tab" id="cctvTab-survey" aria-controls="drawingWorkspace" data-cctv-stage="survey" aria-selected="false">Site Survey</button><button type="button" role="tab" id="cctvTab-network" aria-controls="zsNetWorkspace" data-cctv-stage="network" aria-selected="false">Network Designer</button><button type="button" role="tab" id="cctvTab-asfit" aria-controls="circuitBuilder" data-cctv-stage="asfit" aria-selected="false">As-Fit</button></nav>
 <div class="app" id="drawingWorkspace">
-<header class="top" id="topBar"><div class="topMain" id="topMain"><div class="zsBrandLockup"><button type="button" id="headerHomeBtn" class="zsHeaderHomeBtn" aria-label="Home / Projects" title="Home / Projects"><span class="zsHeaderHomeShine" aria-hidden="true"></span><img src="assets/zone-sketch-complete-house-v2.png" alt="" aria-hidden="true"></button><div class="brand">ZONE SKETCH<small>BY WILL FLOOD · PLAN / ZONE MAKER · BETA v0.64</small></div></div><input id="site" placeholder="Site / building name" aria-label="Site name"><div class="spacer"></div><button id="surveyModeBtn" aria-pressed="false">Survey mode</button><button id="systemToolsBtn" hidden>System tools</button><button id="circuitModeBtn">As-fit mode</button><button id="projectMenuBtn" aria-haspopup="true">Project ▾</button><button id="settingsMenuBtn" aria-haspopup="true">Grid ▾</button><button id="importBtn">Import plan</button><button id="newBtn">New</button><button id="blankBtn">Blank this floor</button><button id="locksMenuBtn">Locks</button><button id="layersMenuBtn">Layers</button><button id="countsMenuBtn">Devices · 0</button><button id="gridBtn">Grid off</button><button id="snapGridBtn">Snap off</button><button id="buildModeBtn" class="toggleItem active" aria-pressed="true" title="Build mode ON keeps zone placement and moving separate"><span>Build mode</span><span>ON · Separate</span></button><label class="wallControl" title="Grid spacing on the plan">Grid <input id="gridSize" type="range" min="2" max="250" step="1" value="100"><output id="gridSizeValue">100</output></label><label class="wallControl" title="Building wall line thickness">Wall <input id="wallSize" type="range" min="0.75" max="5" step="0.25" value="3"><output id="wallSizeValue">3.00</output></label><button class="primary" id="shareBtn">Export</button></div><div class="topEssential" id="topEssential"><button id="moveModeTop" title="When on, the canvas only pans/zooms and cannot edit">Move OFF</button><button type="button" class="iconBtn" id="planTouchLock" aria-label="Unlock Survey-style touch" aria-pressed="true" title="Unlock Survey-style touch"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10V7a4 4 0 0 1 8 0v3"/><rect x="5" y="10" width="14" height="11" rx="2"/><circle cx="12" cy="15" r="1"/><path d="M12 16v2"/></svg></button><button class="iconBtn" id="deleteTop" data-tool="erase" aria-label="Delete" title="Delete">⌫</button><button class="iconBtn" id="undoTop" aria-label="Undo" title="Undo">↶</button><button class="iconBtn" id="redoTop" aria-label="Redo" title="Redo">↷</button><button class="iconBtn" id="topCollapseBtn" aria-label="Close menu" title="Close menu">Close ▲</button></div></header><button id="zonesPanelBtn" hidden aria-hidden="true"></button>
+<header class="top" id="topBar"><div class="topMain" id="topMain"><div class="zsBrandLockup"><button type="button" id="headerHomeBtn" class="zsHeaderHomeBtn" aria-label="Home / Projects" title="Home / Projects"><span class="zsHeaderHomeShine" aria-hidden="true"></span><img src="assets/zone-sketch-complete-house-v2.png" alt="" aria-hidden="true"></button><div class="brand">ZONE SKETCH<small>BY WILL FLOOD · PLAN / ZONE MAKER · BETA v0.64</small></div></div><input id="site" placeholder="Site / building name" aria-label="Site name"><div class="spacer"></div><button id="surveyModeBtn" aria-pressed="false">Survey & Design</button><button id="systemToolsBtn" hidden>System tools</button><button id="circuitModeBtn">As-fit mode</button><button id="projectMenuBtn" aria-haspopup="true">Project ▾</button><button id="settingsMenuBtn" aria-haspopup="true">Grid ▾</button><button id="importBtn">Import plan</button><button id="newBtn">New</button><button id="blankBtn">Blank this floor</button><button id="locksMenuBtn">Locks</button><button id="layersMenuBtn">Layers</button><button id="countsMenuBtn">Devices · 0</button><button id="gridBtn">Grid off</button><button id="snapGridBtn">Snap off</button><button id="buildModeBtn" class="toggleItem active" aria-pressed="true" title="Build mode ON keeps zone placement and moving separate"><span>Build mode</span><span>ON · Separate</span></button><label class="wallControl" title="Grid spacing on the plan">Grid <input id="gridSize" type="range" min="2" max="250" step="1" value="100"><output id="gridSizeValue">100</output></label><label class="wallControl" title="Building wall line thickness">Wall <input id="wallSize" type="range" min="0.75" max="5" step="0.25" value="3"><output id="wallSizeValue">3.00</output></label><button class="primary" id="shareBtn">Export</button></div><div class="topEssential" id="topEssential"><button id="moveModeTop" title="When on, the canvas only pans/zooms and cannot edit">Move OFF</button><button type="button" class="iconBtn" id="planTouchLock" aria-label="Unlock Survey-style touch" aria-pressed="true" title="Unlock Survey-style touch"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10V7a4 4 0 0 1 8 0v3"/><rect x="5" y="10" width="14" height="11" rx="2"/><circle cx="12" cy="15" r="1"/><path d="M12 16v2"/></svg></button><button class="iconBtn" id="deleteTop" data-tool="erase" aria-label="Delete" title="Delete">⌫</button><button class="iconBtn" id="undoTop" aria-label="Undo" title="Undo">↶</button><button class="iconBtn" id="redoTop" aria-label="Redo" title="Redo">↷</button><button class="iconBtn" id="topCollapseBtn" aria-label="Close menu" title="Close menu">Close ▲</button></div></header><button id="zonesPanelBtn" hidden aria-hidden="true"></button>
 <div class="backgroundBar" id="floorBar"><button id="floorMenuBtn" class="menuTool">Floor · Ground floor</button><select id="floorSelect" aria-label="Current floor" hidden></select><small class="draftBadge">PLAN / ZONE MAKER</small><span id="saveIndicator" class="saveIndicator" role="status">Ready</span></div>
 <div class="modal" id="floorModal"><div class="box"><h2>Add floor</h2><label>Floor name</label><div id="floorPresets" class="floorPresetList"></div><select id="floorPreset" hidden><option>Ground floor</option><option>First floor</option><option>Second floor</option><option>Third floor</option><option>Fourth floor</option><option>Basement</option><option>Mezzanine</option><option>Custom</option></select><input id="floorName" aria-label="Custom floor name" placeholder="e.g. West wing" maxlength="40" hidden><label for="floorCopy"><input id="floorCopy" type="checkbox" style="width:auto"> Copy current building layout</label><p class="small">Copies the building layout and any valid scale calibration onto a blank plan. Zones, devices, notes and the photo stay on the original floor.</p><div class="row"><button id="cancelFloor">Cancel</button><button id="saveFloor" class="primary">Add floor</button></div></div></div>
 <div class="backgroundBar" id="backgroundBar" hidden><label for="opacity">Picture opacity <input id="opacity" type="range" min="0" max="100" value="100"><output id="opacityValue">100%</output></label><button id="togglePicture">Hide picture</button><button id="cleanupPicture" class="planEdit">Clean up</button><button id="straightenPicture" class="planEdit">Perspective</button><small id="backgroundHelp">Opacity also applies to the exported PNG.</small></div>
@@ -1954,7 +1954,7 @@ body.cctvWorkspace .busy{z-index:120}
 <div id="layoutMenu" class="toolPopup" aria-label="Building layout tools"><h4>Building layout</h4><div class="menuRow"><button data-menu-tool="wall">Wall</button><button id="existingCableTool" data-menu-tool="existingCable" hidden>Existing cable</button><button data-menu-tool="pen">Pen</button><button data-menu-tool="layoutRect">▭ Box</button><button data-menu-tool="layoutPoly">⬡ Outline</button><button data-menu-tool="layoutEllipse">◯ Circular room</button><button data-menu-tool="corridor">▯ Corridor</button><button data-menu-tool="layoutL">⌞ L-shaped room</button><button data-menu-tool="label">Room label</button><button data-menu-tool="trim">Trim / Extend</button><button data-menu-tool="wallEnds">● Edit wall ends</button><button data-menu-tool="joinWalls">Join wall gap</button><button data-menu-tool="splitWall">Split wall</button></div><div class="menuSep"></div><h4>Quick room names</h4><label class="symbolSizeLine roomLabelSizeLine"><span>Label size</span><input id="roomLabelScale" type="range" min="0.10" max="4" step="0.05" value="1" aria-label="Room label size"><output id="roomLabelScaleValue">100%</output></label><div class="menuRow"><button type="button" data-room-scale="0.25">25%</button><button type="button" data-room-scale="0.5">50%</button><button type="button" data-room-scale="1">100%</button></div><button type="button" id="applyRoomLabelSize">Apply size to this floor</button><div class="menuHint">Size applies to new room names. Apply it to existing room labels on this floor, or select one and use Properties → Size. Undo restores a floor-wide change.</div><div class="menuRow"><button data-room-name="Office">Office</button><button data-room-name="Store">Store</button><button data-room-name="Corridor">Corridor</button><button data-room-name="WC">WC</button><button data-room-name="Plant room">Plant room</button><button data-room-name="Custom">Custom…</button></div><div class="menuHint">Choose once, then tap multiple rooms to repeat the label.</div></div>
 <div id="surveyMorePopup" class="toolPopup" aria-label="More survey tools"><h4>Survey tools</h4><div class="surveyGridActions" id="surveyMoreGrid"></div><div class="menuSep"></div><div class="surveyEditActions" id="surveyMoreEdit"></div><div class="menuSep"></div><button type="button" id="surveyFireDoors" hidden>Fire door &amp; escape tools</button><button id="zs3dOpen" type="button">Enter 3D mode</button><p class="menuHint surveySnapNote">Device snap is always on in Survey.</p></div>
 <div id="objectMenu" class="toolPopup" aria-label="Objects"><h4>Objects</h4><div class="menuRow"><button data-menu-tool="door">Door</button><button data-menu-tool="doubleDoor">Double door</button><button data-menu-tool="window">Window</button><button data-menu-tool="shutter">Roller shutter</button><button data-menu-tool="stairs">Stairway</button></div></div>
-<div id="symbolMenu" class="toolPopup" aria-label="Plan symbols and survey devices"><h4 id="symbolMenuTitle">Zone plan symbols</h4><div id="detectorModelAddRow" class="menuRow" hidden><button id="detectorModelAdd" type="button">＋ Add pictured detector</button></div><div class="menuRow"><button id="batchDeviceOpen" type="button">＋ Add multiple devices</button></div><div class="symbolCategory"><div class="symbolCategoryTitle">Detection</div><div class="symbolGrid"><button data-symbol="mcp" data-symbol-scope="survey">MCP</button><button data-symbol="smoke" data-symbol-scope="survey">Smoke</button><button data-symbol="heat" data-symbol-scope="survey">Heat</button><button data-symbol="beam" data-symbol-scope="survey">Beam detector</button></div></div><div class="symbolCategory"><div class="symbolCategoryTitle">Alarm</div><div class="symbolGrid"><button data-symbol="sounder" data-symbol-scope="survey">Sounder</button><button data-symbol="beacon" data-symbol-scope="survey">Beacon</button></div></div><div class="symbolCategory"><div class="symbolCategoryTitle">Evacuation</div><div class="symbolGrid"><button data-symbol="fireWayfindingSign" data-symbol-scope="survey">→ Fire sign</button></div></div><div class="symbolCategory"><div class="symbolCategoryTitle">Control</div><div class="symbolGrid"><button data-symbol="panel" data-symbol-scope="both">Fire panel</button><button data-symbol="repeater" data-symbol-scope="both">Repeater</button><button data-symbol="io" data-symbol-scope="survey">I/O unit</button></div></div><div class="symbolCategory"><div class="symbolCategoryTitle">Reference</div><div class="symbolGrid"><button data-symbol="you" data-symbol-scope="plan">You are here</button></div></div><div id="systemSymbolGroups" hidden></div><div class="menuRow"><button type="button" id="expandedSymbolsOpen">See more symbols ›</button></div><div id="symbolMenuHint" class="menuHint">Zone plan mode only shows Panel, Repeater and You are here.</div><div class="menuSep"></div><h4>Symbol size</h4><label class="symbolSizeLine"><span>Size</span><input id="symbolStampScale" type="range" min="0.10" max="4" step="0.05" value="1" aria-label="New symbol size"><output id="symbolStampScaleValue">1.00×</output></label><div class="menuHint">Sets the size of new symbols from tiny 0.10× up to 4×. Symbols already on the plan keep their current size.</div><div class="menuSep"></div><h4>Symbol colour</h4><div id="symbolColors" class="colorbar"></div><div class="menuSep"></div><div class="menuRow"><button id="saveSurveyFavourite">☆ Save current to side</button></div><div id="surveyFavouriteHint" class="menuHint">Survey mode: pick a device, colour and size, then save it as a quick favourite.</div></div>
+<div id="symbolMenu" class="toolPopup" aria-label="Plan symbols and survey devices"><h4 id="symbolMenuTitle">Zone plan symbols</h4><div id="detectorModelAddRow" class="menuRow" hidden><button id="detectorModelAdd" type="button">＋ Add pictured detector</button></div><div class="menuRow"><button id="batchDeviceOpen" type="button">＋ Add multiple devices</button></div><div class="symbolCategory"><div class="symbolCategoryTitle">Detection</div><div class="symbolGrid"><button data-symbol="mcp" data-symbol-scope="survey">MCP</button><button data-symbol="smoke" data-symbol-scope="survey">Smoke</button><button data-symbol="heat" data-symbol-scope="survey">Heat</button><button data-symbol="beam" data-symbol-scope="survey">Beam detector</button></div></div><div class="symbolCategory"><div class="symbolCategoryTitle">Alarm</div><div class="symbolGrid"><button data-symbol="sounder" data-symbol-scope="survey">Sounder</button><button data-symbol="beacon" data-symbol-scope="survey">Beacon</button></div></div><div class="symbolCategory"><div class="symbolCategoryTitle">Evacuation</div><div class="symbolGrid"><button data-symbol="fireWayfindingSign" data-symbol-scope="survey">→ Fire sign</button></div></div><div class="symbolCategory"><div class="symbolCategoryTitle">Control</div><div class="symbolGrid"><button data-symbol="panel" data-symbol-scope="both">Fire panel</button><button data-symbol="repeater" data-symbol-scope="both">Repeater</button><button data-symbol="io" data-symbol-scope="survey">I/O unit</button></div></div><div class="symbolCategory"><div class="symbolCategoryTitle">Reference</div><div class="symbolGrid"><button data-symbol="you" data-symbol-scope="plan">You are here</button></div></div><div id="systemSymbolGroups" hidden></div><div class="menuRow"><button type="button" id="expandedSymbolsOpen">See more symbols ›</button></div><div id="symbolMenuHint" class="menuHint">Zone plan mode only shows Panel, Repeater and You are here.</div><div class="menuSep"></div><h4>Symbol size</h4><label class="symbolSizeLine"><span>Size</span><input id="symbolStampScale" type="range" min="0.10" max="4" step="0.05" value="1" aria-label="New symbol size"><output id="symbolStampScaleValue">1.00×</output></label><div class="menuHint">Sets the size of new symbols from tiny 0.10× up to 4×. Symbols already on the plan keep their current size.</div><div class="menuSep"></div><h4>Symbol colour</h4><div id="symbolColors" class="colorbar"></div><div class="menuSep"></div><div class="menuRow"><button id="saveSurveyFavourite">☆ Save current to side</button></div><div id="surveyFavouriteHint" class="menuHint">Survey & Design: pick a device, colour and size, then save it as a quick favourite.</div></div>
 <div id="detailMenu" class="toolPopup" aria-label="Pinned site details"><h4>Site details</h4><div class="menuRow"><button data-detail-tool="pinNote">Pinned note</button><button data-detail-tool="pinPhoto">Pinned photo</button></div><div class="menuHint">Pins stay exactly where you tap and are listed in the office export.</div></div>
 <div id="locksMenu" class="toolPopup" aria-label="Drawing locks"><h4>Locks</h4><button class="toggleItem" data-lock="background" data-lock-label="Background"><span>Background</span><span>Unlocked</span></button><button class="toggleItem" data-lock="building" data-lock-label="Building"><span>Building</span><span>Unlocked</span></button><button class="toggleItem" data-lock="zones" data-lock-label="Zones"><span>Zones</span><span>Unlocked</span></button><div class="menuHint">Locked items cannot be changed, moved or deleted until unlocked.</div></div>
 <div id="layersMenu" class="toolPopup" aria-label="Visible layers"><h4>Layers · view only</h4><button class="toggleItem" data-layer="background" data-layer-label="Background"><span>Background</span><span>Shown</span></button><button class="toggleItem" data-layer="building" data-layer-label="Building"><span>Building</span><span>Shown</span></button><button class="toggleItem" data-layer="zones" data-layer-label="Zones"><span>Zones</span><span>Shown</span></button><button class="toggleItem" data-layer="symbols" data-layer-label="Symbols"><span>Symbols</span><span>Shown</span></button><button class="toggleItem" data-layer="labels" data-layer-label="Labels"><span>Labels</span><span>Shown</span></button><button class="toggleItem" data-layer="notes" data-layer-label="Notes / Pins"><span>Notes / Pins</span><span>Shown</span></button><button class="toggleItem" data-layer="grid" data-layer-label="Grid"><span>Grid</span><span>Shown</span></button><button class="toggleItem" data-layer="accessAssociations" data-layer-label="Door associations" hidden><span>Door associations</span><span>Shown</span></button><button class="toggleItem" data-layer="securityRelationships" data-layer-label="Security labels" hidden><span>Security labels</span><span>Shown</span></button><div class="menuHint">Layer visibility is for working on the plan. Office exports still include the complete drawing.</div></div>
@@ -2273,7 +2273,7 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dDialog #zs3dPilot{position:absolute;inset:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));pointer-events:none;user-select:none}
 #zs3dPilot .pilotBar{display:flex;justify-content:space-between}
 #zs3dDialog[data-pilot] #zs3dFirePOVStatus{top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;text-align:center;max-width:92%;font-variant-numeric:tabular-nums}
-#zs3dDialog #zs3dPilotHint{top:auto;bottom:144px;left:6px}
+#zs3dDialog #zs3dPilotHint{top:auto;bottom:156px;left:6px}
 #zs3dDialog #zs3dPilotStick{position:absolute;bottom:10px;left:6px;width:118px;height:118px;border-radius:100%;background:radial-gradient(#0c203441,#0c203486);border:2px solid #ffffff8c;touch-action:none;pointer-events:auto;display:grid;place-items:center}
 #zs3dPilotStick i{width:48px;height:48px;background:#e3fff5d9;border:2px solid white;box-shadow:0 4px 14px #0b1f344f;border-radius:50%;pointer-events:none}
 #zs3dDialog #zs3dPilotUse{bottom:46px}
@@ -2475,6 +2475,10 @@ body.cctvWorkspace .busy{z-index:120}
 #wbTip,#wbAim{position:absolute;left:50%;transform:translateX(-50%);background:#041422dc;color:white;padding:7px 12px;border-radius:13px;text-align:center;pointer-events:none;max-width:96%;width:max-content;box-sizing:border-box;line-height:1.35}
 #wbTip{top:12px;font-size:13px}#wbAim{top:calc(50% + 26px);font-size:13px;color:#99ffe5}
 #wbPad{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:18px;border-radius:50%;height:106px;width:106px;background:#051b2c99;border:2px solid #fff7;touch-action:none;display:grid;place-items:center}
+#wbPad::before,#zs3dPilotStick::before{content:"";position:absolute;inset:-14px;border:2px dashed #adffe3cf;border-radius:50%;box-shadow:0 0 0 1px #1036416b,inset 0 0 0 1px #1036416b}
+#wbPad::after,#zs3dPilotStick::after{content:"SPRINT";position:absolute;top:-14px;left:50%;transform:translate(-50%,-45%);font:bold 10px/16px system-ui;letter-spacing:1px;background:#102c3e;color:#adffe3;border-radius:9px;padding:0 6px;pointer-events:none}
+#wbPad.sprinting::before,#zs3dPilotStick.sprinting::before{border:3px solid #54ffc1;box-shadow:0 0 12px #17ffc588}
+#wbPad.sprinting::after,#zs3dPilotStick.sprinting::after{color:#082836;background:#54ffc1}
 #wbPad i{background:#d7fff2cc;width:44px;height:44px;border-radius:50%;pointer-events:none;box-shadow:0 2px 8px #06192669}
 #walk4 #wbApply{position:absolute;bottom:28px;right:max(18px,env(safe-area-inset-right));padding:16px 19px;font-size:16px;box-shadow:0 3px 15px #051b2c55}
 #walk4 footer{border-top:1px solid #355365;padding-bottom:max(10px,env(safe-area-inset-bottom))}
@@ -2501,7 +2505,7 @@ body.cctvWorkspace .busy{z-index:120}
 #walk4 #wbInfo{background:#0a1c2cdb;color:#fff;padding:4px 10px;width:auto;border-radius:12px;font-size:12px}
 #walk4 #wbTip{top:calc(max(12px,env(safe-area-inset-top)) + 54px)}
 #walk4 #wbAim{top:calc(50% + 36px);white-space:nowrap}
-#walk4 #wbPad{bottom:var(--base,190px);width:92px;height:92px}
+#walk4 #wbPad{bottom:calc(var(--base,190px) + 11px);width:92px;height:92px}
 #walk4 #wbApply{bottom:calc(var(--base,190px) + 12px)}
 #wbGlove{position:absolute;width:min(43vw,27vh,265px);right:-2%;bottom:calc(var(--base,190px) - 65px);pointer-events:none;filter:drop-shadow(-4px 7px 6px #08182840);transform-origin:bottom right}
 #wbGlove.use{animation:wbReach .32s ease-out}
@@ -2572,7 +2576,7 @@ body.cctvWorkspace .busy{z-index:120}
 <path d="M19 62L31 61M27 14L35 12 64 40M79 40L88 38" stroke="#fff0bc" fill="none" stroke-width="3"/>
 </g></svg>
 <svg id="wbReticle" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1v8m0 8v8M1 13h8m8 0h8" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="13" cy="13" r="1.5" fill="#fff"/></svg>
-<div id="wbTip"></div><div id="wbAim"></div><div id="wbPad" aria-label="Walk"><i></i></div><button id="wbApply"></button></div>
+<div id="wbTip"></div><div id="wbAim"></div><div id="wbPad" aria-label="Walk. Drag to the outer ring to sprint"><i></i></div><button id="wbApply"></button></div>
 <footer>
 <nav id="wbTools"><button data-kit="sofa"></button><button data-kit="chair"></button><button data-kit="table"></button><button data-kit="desk"></button><button data-kit="bed"></button><button data-kit="shelf"></button><button data-kit="wire"><svg viewBox="0 0 40 30" width="42" height="37"><path d="M4 4v18q0 8 9 3L30 6q6-4 6 3v17" stroke="#f59a4b" fill="none" stroke-width="4" stroke-linecap="round"/></svg>Cable</button><button id="wbMore" aria-label="Browse all objects" aria-haspopup="dialog"><b>•••</b>More</button></nav>
 <nav id="wbCable"><button id="wbNext">Next run</button><button id="wbBack">Nearer</button><button id="wbFar">Further</button><button id="wbDown">−10 cm</button><button id="wbUp">+10 cm</button></nav>
@@ -2644,8 +2648,8 @@ body.cctvWorkspace .busy{z-index:120}
    <div id="zs3dPilot" hidden>
     <div class="pilotBar"><button type="button" id="zs3dPilotBack">‹ Replay</button><button type="button" id="zs3dPilotPause">Pause</button></div>
     <div id="zs3dPilotTarget" hidden style="position:absolute;top:56%;left:50%;transform:translateX(-50%);padding:7px 12px;border-radius:10px;color:#ffdf83;background:#102334ed;font-weight:bold;text-align:center"></div>
-    <div id="zs3dPilotHint">Move with the stick · Drag to look</div>
-    <div id="zs3dPilotStick" role="group" aria-label="Movement stick. Drag to walk or use WASD"><i></i></div>
+    <div id="zs3dPilotHint">Outer ring to sprint · Drag to look</div>
+    <div id="zs3dPilotStick" role="group" aria-label="Movement stick. Drag to walk, outer ring to sprint or use Shift with WASD"><i></i></div>
     <button type="button" id="zs3dPilotUse" hidden></button>
     <div id="zs3dPilotResult" hidden><strong></strong><span></span><button type="button" id="zs3dPilotAgain">Try again</button></div>
    </div>
@@ -3464,7 +3468,7 @@ function pickPlanSymbol(raw){
  if(type==='fireWayfindingSign')leaveFireDoorMark();
  symbolStamp=type;setTool('symbol');return true;
 }
-function renderExpandedSymbols(){const system=systemFor(state.systemType).key,allowed=allowedSymbolTypes(surveyMode?'survey':'plan'),q=$('expandedSymbolsQuery').value.trim().toLowerCase(),root=$('expandedSymbolsList');root.replaceChildren();let count=0;const extended=EXTENDED_SYMBOL_PACK[system],base=system==='fire'?{'Core symbols':[['panel'],['repeater'],['you'],['mcp'],['smoke'],['heat'],['sounder'],['beacon'],['beam'],['io']]}:SYSTEM_DEVICE_LIBRARIES[system].groups;for(const groups of [base,extended])for(const [category,entries] of Object.entries(groups)){const visible=entries.filter(([type])=>allowed.has(type)&&(!q||(symbolNames[type]+' '+(SYSTEM_SYMBOLS[type]?.glyph||'')).toLowerCase().includes(q)));if(!visible.length)continue;const h=document.createElement('h3');h.textContent=category;const grid=document.createElement('div');grid.className='expandedSymbolGrid';for(const [type] of visible){const b=document.createElement('button');b.type='button';const c=document.createElement('canvas');c.width=c.height=128;c.setAttribute('aria-hidden','true');drawSymbol(c.getContext('2d'),{x:54,y:64},type,24,system==='fire'?'#172333':systemFor(system).accent);const label=document.createElement('span');label.textContent=symbolNames[type];b.append(c,label);b.onclick=()=>{if(pickPlanSymbol(type))$('expandedSymbolsDialog').close()};grid.append(b);count++}root.append(h,grid)}$('expandedSymbolsCount').textContent=count+' symbols available'+(q?' matching search':'');if(!count){const p=document.createElement('p');p.textContent='No matching symbols. Try another search or switch to Survey mode for devices.';root.append(p)}}
+function renderExpandedSymbols(){const system=systemFor(state.systemType).key,allowed=allowedSymbolTypes(surveyMode?'survey':'plan'),q=$('expandedSymbolsQuery').value.trim().toLowerCase(),root=$('expandedSymbolsList');root.replaceChildren();let count=0;const extended=EXTENDED_SYMBOL_PACK[system],base=system==='fire'?{'Core symbols':[['panel'],['repeater'],['you'],['mcp'],['smoke'],['heat'],['sounder'],['beacon'],['beam'],['io']]}:SYSTEM_DEVICE_LIBRARIES[system].groups;for(const groups of [base,extended])for(const [category,entries] of Object.entries(groups)){const visible=entries.filter(([type])=>allowed.has(type)&&(!q||(symbolNames[type]+' '+(SYSTEM_SYMBOLS[type]?.glyph||'')).toLowerCase().includes(q)));if(!visible.length)continue;const h=document.createElement('h3');h.textContent=category;const grid=document.createElement('div');grid.className='expandedSymbolGrid';for(const [type] of visible){const b=document.createElement('button');b.type='button';const c=document.createElement('canvas');c.width=c.height=128;c.setAttribute('aria-hidden','true');drawSymbol(c.getContext('2d'),{x:54,y:64},type,24,system==='fire'?'#172333':systemFor(system).accent);const label=document.createElement('span');label.textContent=symbolNames[type];b.append(c,label);b.onclick=()=>{if(pickPlanSymbol(type))$('expandedSymbolsDialog').close()};grid.append(b);count++}root.append(h,grid)}$('expandedSymbolsCount').textContent=count+' symbols available'+(q?' matching search':'');if(!count){const p=document.createElement('p');p.textContent='No matching symbols. Try another search or switch to Survey & Design for devices.';root.append(p)}}
 $('expandedSymbolsOpen').onclick=()=>{closeToolMenus();$('expandedSymbolsTitle').textContent=systemFor(state.systemType).name+' symbol library';$('expandedSymbolsQuery').value='';renderExpandedSymbols();$('expandedSymbolsDialog').showModal()};$('expandedSymbolsClose').onclick=()=>$('expandedSymbolsDialog').close();$('expandedSymbolsQuery').oninput=renderExpandedSymbols;
 function isCctvEquipment(type){return typeof type==='string'&&type.startsWith('cctv')&&Object.hasOwn(SYSTEM_SYMBOLS,type)}
 function cctvBuildingPlan(){return state.systemType==='cctv'&&!surveyMode}
@@ -3475,7 +3479,7 @@ function symbolsForMode(list,mode){const scope=mode==='survey'?'survey':'plan';r
 // CCTV uses the shared zone geometry and IDs; only its displayed terminology differs.
 function planTerm(text,project=state){if(isAdditionalWork(project))return text.replace(/zone[ -]plan/gi,word=>word===word.toUpperCase()?'BUILDING LAYOUT':word[0]==='Z'?'Building layout':'building layout');return project.systemType==='cctv'?text.replace(/\bzone(s)?\b/gi,word=>word===word.toUpperCase()?(word.length===5?'NETWORKS':'NETWORK'):word[0]==='Z'?(word.length===5?'Networks':'Network'):(word.length===5?'networks':'network')):text}
 function planModeLabel(project=state){return isAdditionalWork(project)?'Building layout':project.systemType==='cctv'?'Building Plan':'Zone plan mode'}
-function surveyModeLabel(project=state){return isAdditionalWork(project)?'Add devices':'Survey mode'}
+function surveyModeLabel(project=state){return isAdditionalWork(project)?'Add devices':'Survey & Design'}
 function syncAdditionalWorkUi(){const additional=isAdditionalWork();if(!additional&&tool==='existingCable'){tool='wall';drawing=null;poly=[];selection=[]}document.body.classList.toggle('additionalWork',additional);if(additional&&zoneTools.has(tool)){tool='wall';drawing=null;poly=[];selection=[]}if(additional){selected=null;state.activeZoneId=null}$('circuitModeBtn').textContent=additional?'Circuit builder':state.systemType==='cctv'?'Network Designer':'As-fit mode';$('cctvAsFitMenu').hidden=state.systemType!=='cctv';document.querySelector('.brand small').textContent='BY WILL FLOOD · '+(additional?'BUILDING LAYOUT':'PLAN / ZONE MAKER')+' · BETA v0.64';$('buildModeBtn').title=additional?'Building layout tools':'Build mode ON keeps zone placement and moving separate'}
 function syncPlanTerminology(){
  const labels=[['#zoneSide h3','Zones'],['#zoneSide .help','Zone contains Box, Outline and Fill area. Building layout contains walls, boxes, outlines, circular rooms and room labels. Doors, double doors, windows, shutters and stairs are under Objects.'],['#sideZoneCreate','＋ Zone'],['#zoneMenu h4','Zone'],['#zoneCreate','＋ Create zone'],['#modal label:first-of-type','Zone number'],['#modal p.small','The zone number and description stay in the zone index/key rather than covering the drawing.'],['#deleteZone','Delete zone'],['#saveZone','Save zone'],['#exportAllFloors','Zone plan PDF'],['#exportMenu h4:first-of-type','Zone plan'],['#planExportHint','Zone plan export includes the coloured zones, zone legend and zone-plan symbols only.'],['#surveyExportHint','Site survey export removes the zone colours and shows surveyed devices with device counts.'],['#floorModal p.small','Copies the building layout and any valid scale calibration onto a blank plan. Zones, devices, notes and the photo stay on the original floor.'],['#cleanupModal p.small','These controls only change the imported background. Your walls, zones and symbols stay sharp.']];
@@ -3491,7 +3495,7 @@ function allowedSymbolTypes(mode){
  if(state.systemType==='fire')return mode==='survey'?surveyDeviceTypes:zonePlanSymbolTypes;
  return new Set(state.systemType==='cctv'&&mode!=='survey'?[]:deviceCountKeys());
 }
-function syncModeUi(){syncIntruderCoverageUi();recordUpdateLegend();syncAdditionalWorkUi();syncPlanTerminology();syncBuildMode();$('rotateCanvas').disabled=surveyMode;$('expandCanvas').disabled=surveyMode;const mode=surveyMode?'survey':'plan',allowed=allowedSymbolTypes(mode);$('symbolMenuBtn').hidden=cctvBuildingPlan();if(cctvBuildingPlan()&&tool==='symbol')setTool('select');if(allowed.size&&!allowed.has(symbolStamp))symbolStamp=state.systemType==='fire'?(surveyMode?'smoke':'panel'):allowed.values().next().value;const title=$('symbolMenuTitle'),msg=$('symbolMenuHint'),system=systemFor(state.systemType);if(title){title.textContent=system.key==='fire'?(surveyMode?'Survey devices':'Zone plan symbols'):system.key==='cctv'&&!surveyMode?'Network symbols':system.name.toUpperCase()+' DEVICES';title.style.color=system.key==='fire'?'':system.accent}if(isAdditionalWork()&&title)title.textContent=surveyMode?'Add devices':'Building layout symbols';if(msg)msg.textContent=isAdditionalWork()?(surveyMode?'Place devices for the additional section and the existing connection points.':'Draw the building here, then choose Add devices to place the equipment.'):system.key==='fire'?(surveyMode?'Add surveyed devices. Zones stay saved but are hidden in Survey mode.':'Zone plan mode only shows Panel, Repeater and You are here.'):(surveyMode?'Add surveyed '+system.name+' devices.':system.key==='cctv'?'Place CCTV equipment in Site Survey.':'Place '+system.name+' symbols on the plan.');document.querySelectorAll('#symbolMenu [data-symbol]').forEach(b=>b.hidden=!allowed.has(b.dataset.symbol));$('systemSymbolGroups').hidden=system.key==='fire';for(const o of $('propSymbolType').options)o.hidden=!allowed.has(o.value);$('countsMenuBtn').hidden=!surveyMode;syncToolMenus();renderFavourites()}
+function syncModeUi(){syncIntruderCoverageUi();recordUpdateLegend();syncAdditionalWorkUi();syncPlanTerminology();syncBuildMode();$('rotateCanvas').disabled=surveyMode;$('expandCanvas').disabled=surveyMode;const mode=surveyMode?'survey':'plan',allowed=allowedSymbolTypes(mode);$('symbolMenuBtn').hidden=cctvBuildingPlan();if(cctvBuildingPlan()&&tool==='symbol')setTool('select');if(allowed.size&&!allowed.has(symbolStamp))symbolStamp=state.systemType==='fire'?(surveyMode?'smoke':'panel'):allowed.values().next().value;const title=$('symbolMenuTitle'),msg=$('symbolMenuHint'),system=systemFor(state.systemType);if(title){title.textContent=system.key==='fire'?(surveyMode?'Survey devices':'Zone plan symbols'):system.key==='cctv'&&!surveyMode?'Network symbols':system.name.toUpperCase()+' DEVICES';title.style.color=system.key==='fire'?'':system.accent}if(isAdditionalWork()&&title)title.textContent=surveyMode?'Add devices':'Building layout symbols';if(msg)msg.textContent=isAdditionalWork()?(surveyMode?'Place devices for the additional section and the existing connection points.':'Draw the building here, then choose Add devices to place the equipment.'):system.key==='fire'?(surveyMode?'Add surveyed devices. Zones stay saved but are hidden in Survey & Design.':'Zone plan mode only shows Panel, Repeater and You are here.'):(surveyMode?'Add surveyed '+system.name+' devices.':system.key==='cctv'?'Place CCTV equipment in Site Survey.':'Place '+system.name+' symbols on the plan.');document.querySelectorAll('#symbolMenu [data-symbol]').forEach(b=>b.hidden=!allowed.has(b.dataset.symbol));$('systemSymbolGroups').hidden=system.key==='fire';for(const o of $('propSymbolType').options)o.hidden=!allowed.has(o.value);$('countsMenuBtn').hidden=!surveyMode;syncToolMenus();renderFavourites()}
 const symbolColors=['#172333',...colors];
 function renderSymbolColors(){const box=$('symbolColors');if(!box)return;box.textContent='';for(const color of [...new Set([...symbolColors,...(state.systemType==='fire'?[]:[systemFor(state.systemType).accent])])]){const b=document.createElement('button');b.style.background=color;b.className=color===symbolColor?'chosen':'';b.setAttribute('aria-label','Symbol colour '+color);b.onclick=e=>{e.stopPropagation();symbolColor=color;renderSymbolColors();if(typeof syncSurveyDeviceFavouriteActive==='function')syncSurveyDeviceFavouriteActive()};box.append(b)}}
 function symbolInk(color){const hex=/^#[0-9a-f]{6}$/i.test(color)?color:'#172333',rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4),light=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];return light>.179?'#000000':'#ffffff'}
@@ -5185,7 +5189,7 @@ function saveSurveyFavouriteEntry(f){
  surveyDeviceFavourites.push(f);persistSurveyDeviceFavourites();favouriteFeedback(surveyFavouriteText(f)+' saved to the side');return true;
 }
 function addCurrentSurveyDeviceFavourite(){
- if(!surveyMode){favouriteFeedback('Switch to Survey mode to save a device favourite');return}
+ if(!surveyMode){favouriteFeedback('Switch to Survey & Design to save a device favourite');return}
  const selected=tool==='select'?intruderSelectedDetector():null;
  saveSurveyFavouriteEntry(selected?normaliseSurveyDeviceFavourite({...selected,detector:detectorTemplate(selected)}):currentSurveyFavourite());
 }
@@ -5202,7 +5206,7 @@ function renderSurveyDeviceFavourites(){const rail=$('surveyFavouriteButtons'),l
   row.append(run,remove);list.append(row);
  }
  if($('surveyFavouriteMenu').classList.contains('open'))renderFavouriteSearch('survey');
- $('surveyFavouriteManagerCount').textContent=surveyDeviceFavourites.length+' of '+MAX_SURVEY_FAVOURITES+' favourites';const hint=$('surveyFavouriteHint');if(hint)hint.textContent=surveyMode?(surveyDeviceFavourites.length+' of 9 saved · favourites remember model, coverage, colour and size'):'Survey mode only · switch to Survey to save device favourites';for(const id of ['saveSurveyFavourite','saveSurveyFavouriteManager'])if($(id))$(id).disabled=!surveyMode||surveyDeviceFavourites.length>=MAX_SURVEY_FAVOURITES;syncSurveyDeviceFavouriteActive()}
+ $('surveyFavouriteManagerCount').textContent=surveyDeviceFavourites.length+' of '+MAX_SURVEY_FAVOURITES+' favourites';const hint=$('surveyFavouriteHint');if(hint)hint.textContent=surveyMode?(surveyDeviceFavourites.length+' of 9 saved · favourites remember model, coverage, colour and size'):'Survey & Design only · switch to Survey & Design to save device favourites';for(const id of ['saveSurveyFavourite','saveSurveyFavouriteManager'])if($(id))$(id).disabled=!surveyMode||surveyDeviceFavourites.length>=MAX_SURVEY_FAVOURITES;syncSurveyDeviceFavouriteActive()}
 $('saveSurveyFavourite').onclick=e=>{e.stopPropagation();addCurrentSurveyDeviceFavourite()};
 $('saveSurveyFavouriteManager').onclick=e=>{e.stopPropagation();addCurrentSurveyDeviceFavourite()};
 $('surveyFavouriteManager').onclick=()=>openFavouritePicker('survey',$('surveyFavouriteManager'));
@@ -5956,7 +5960,7 @@ let batchReturnFocus=null;
 function batchClose(){ $('batchDeviceModal').classList.remove('open');batchReturnFocus?.focus();batchReturnFocus=null; }
 function batchQuantities(){return [...$('batchDeviceRows').querySelectorAll('input')].map(input=>({type:input.dataset.batchType,count:input.value===''?0:Number(input.value)}));}
 function batchUpdate(){const quantities=batchQuantities(),total=quantities.reduce((n,r)=>n+r.count,0),valid=quantities.every(r=>Number.isInteger(r.count)&&r.count>=0&&r.count<=100)&&total>0&&total<=100;$('batchDeviceAdd').disabled=!valid;$('batchDeviceAdd').textContent='Add '+(Number.isFinite(total)?total:0)+' devices';$('batchDeviceError').textContent=total>100?'Add up to 100 devices per batch.':quantities.some(r=>!Number.isInteger(r.count)||r.count<0)?'Use whole quantities from 0 to 100.':'';}
-function batchOpen(){if(cctvBuildingPlan())return;if(!img){uiToast('Open a floor before adding devices');return}batchReturnFocus=surveyMode?$('surveyDevice'):$('symbolMenuBtn');closeToolMenus();const rows=$('batchDeviceRows');rows.replaceChildren();for(const type of allowedSymbolTypes(surveyMode?'survey':'plan')){const row=document.createElement('div');row.className='batchDeviceRow';const label=document.createElement('label');label.htmlFor='batch-'+type;label.textContent=symbolNames[type];const controls=document.createElement('div');controls.className='batchQuantity';const input=document.createElement('input');Object.assign(input,{id:'batch-'+type,type:'number',min:'0',max:'100',step:'1',value:'0',inputMode:'numeric'});input.dataset.batchType=type;input.oninput=batchUpdate;for(const [text,delta] of [['−',-1],['+',1]]){const button=document.createElement('button');button.type='button';button.textContent=text;button.setAttribute('aria-label',(delta<0?'Fewer ':'More ')+symbolNames[type]);button.onclick=()=>{input.value=String(clamp((Number(input.value)||0)+delta,0,100));batchUpdate()};if(delta<0)controls.append(button,input);else controls.append(button)}row.append(label,controls);rows.append(row)}$('batchDeviceHelp').textContent='Choose quantities. Devices are added separately in a spaced layout, ready to drag into place. Up to 100 per batch.'+(state.systemType==='fire'&&!surveyMode?' Switch to Survey mode for detectors and other survey devices.':'');batchUpdate();$('batchDeviceModal').classList.add('open');$('batchDeviceClose').focus();}
+function batchOpen(){if(cctvBuildingPlan())return;if(!img){uiToast('Open a floor before adding devices');return}batchReturnFocus=surveyMode?$('surveyDevice'):$('symbolMenuBtn');closeToolMenus();const rows=$('batchDeviceRows');rows.replaceChildren();for(const type of allowedSymbolTypes(surveyMode?'survey':'plan')){const row=document.createElement('div');row.className='batchDeviceRow';const label=document.createElement('label');label.htmlFor='batch-'+type;label.textContent=symbolNames[type];const controls=document.createElement('div');controls.className='batchQuantity';const input=document.createElement('input');Object.assign(input,{id:'batch-'+type,type:'number',min:'0',max:'100',step:'1',value:'0',inputMode:'numeric'});input.dataset.batchType=type;input.oninput=batchUpdate;for(const [text,delta] of [['−',-1],['+',1]]){const button=document.createElement('button');button.type='button';button.textContent=text;button.setAttribute('aria-label',(delta<0?'Fewer ':'More ')+symbolNames[type]);button.onclick=()=>{input.value=String(clamp((Number(input.value)||0)+delta,0,100));batchUpdate()};if(delta<0)controls.append(button,input);else controls.append(button)}row.append(label,controls);rows.append(row)}$('batchDeviceHelp').textContent='Choose quantities. Devices are added separately in a spaced layout, ready to drag into place. Up to 100 per batch.'+(state.systemType==='fire'&&!surveyMode?' Switch to Survey & Design for detectors and other survey devices.':'');batchUpdate();$('batchDeviceModal').classList.add('open');$('batchDeviceClose').focus();}
 function batchPositions(count){
  const minSide=Math.min(img.width,img.height),grid=state.snapGrid?gridStep():1,base=Math.ceil(Math.max(minSide*.065*symbolStampScale,minSide*.06,grid)/grid)*grid,margin=Math.ceil(Math.max(grid,minSide*.026*symbolStampScale)/grid)*grid,v=transform(),centre={x:clamp((canvas.clientWidth/2-v.ox)/v.s,margin,img.width-margin),y:clamp((canvas.clientHeight/2-v.oy)/v.s,margin,img.height-margin)};
  // Prefer finger-sized gaps at the current zoom; larger batches can use the plan grid.
@@ -6109,7 +6113,7 @@ function chooseDevicePhoto(camera){const o=selectedPhotoDevice();if(!o||devicePh
 async function attachDevicePhoto(event){const file=event.target.files?.[0],target=pendingDevicePhoto;pendingDevicePhoto=null;event.target.value='';if(!file||!target||devicePhotoBusy)return;const findTarget=()=>currentProject===target.projectId&&state.activeFloor===target.floorId?state.symbols.find(o=>o.id===target.deviceId):null;devicePhotoBusy=true;renderDevicePhotos();try{if(!file.type.startsWith('image/')||file.size>25*1024*1024)throw Error('Choose a photo under 25 MB.');const raw=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error('The photo could not be read.'));r.readAsDataURL(file)});const source=await loadDataImage(raw);const scale=Math.min(1,1200/Math.max(source.width,source.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(source.width*scale));c.height=Math.max(1,Math.round(source.height*scale));c.getContext('2d').drawImage(source,0,0,c.width,c.height);const data=c.toDataURL('image/jpeg',.78);c.width=c.height=1;const o=findTarget();if(!o)throw Error('The project, floor or device changed. Return to the device and attach the photo again.');if((o.photos||[]).length>=6)throw Error('This device already has 6 photos.');push();o.photos=[...(o.photos||[]),{id:uid(),caption:'',createdAt:new Date().toISOString(),image:data}];changed();uiToast('Photo attached to device','success')}catch(e){uiNotice('Could not attach photo',e.message||'Try a JPG or PNG photo.')}finally{devicePhotoBusy=false;renderDevicePhotos()}}
 $('deviceTakePhoto').onclick=()=>chooseDevicePhoto(true);$('deviceChoosePhoto').onclick=()=>chooseDevicePhoto(false);for(const id of ['deviceCameraFile','deviceGalleryFile']){$(id).onchange=attachDevicePhoto;$(id).addEventListener('cancel',()=>pendingDevicePhoto=null)}
 // Single-key shortcuts intentionally avoid browser/OS modifier combinations.
-const KEY_ACTIONS=[['select','Select / move','v'],['wall','Wall (Plan)','w'],['door','Door (Plan)','d'],['room','Room box (Plan)','b'],['zone','Zone box (Plan)','z'],['device','Add device','s'],['note','Pinned note','n'],['move','Toggle Move (Plan)','m'],['fit','Fit drawing','f'],['survey','Toggle Survey mode','q'],['properties','Object properties','p'],['undo','Undo','u'],['redo','Redo','r'],['delete','Delete selection','Delete']];
+const KEY_ACTIONS=[['select','Select / move','v'],['wall','Wall (Plan)','w'],['door','Door (Plan)','d'],['room','Room box (Plan)','b'],['zone','Zone box (Plan)','z'],['device','Add device','s'],['note','Pinned note','n'],['move','Toggle Move (Plan)','m'],['fit','Fit drawing','f'],['survey','Toggle Survey & Design','q'],['properties','Object properties','p'],['undo','Undo','u'],['redo','Redo','r'],['delete','Delete selection','Delete']];
 const KEY_OPTIONS=['',...'abcdefghijklmnopqrstuvwxyz','Delete','Backspace',' '];
 let keybinds=Object.fromEntries(KEY_ACTIONS.map(([id,label,key])=>[id,key])),keybindEnabled=true;
 try{const saved=JSON.parse(localStorage.getItem('zoneSketchKeybinds')||'null');if(saved){keybindEnabled=saved.enabled!==false;const used=new Set();for(const [id] of KEY_ACTIONS){const value=saved.keys?.[id];if(KEY_OPTIONS.includes(value)&&(!value||!used.has(value))){keybinds[id]=value;if(value)used.add(value)}else keybinds[id]=''}}}catch(e){}
@@ -8773,7 +8777,7 @@ function canDragWall3d(){
 function dimensionText(x,y,text,size,kind,layer){
  svg('text',{x,y,'text-anchor':'middle','font-size':size,'font-weight':750,stroke:'#fff','stroke-width':size*.29,'paint-order':'stroke',fill:'#174252','pointer-events':'none','data-3d-dimension':kind},text,layer);
 }
-function drawWallHeightGrip(project){
+function drawWallHeightGrip(project,pixel){
  wallGrip3d=null;
  if(!canDragWall3d())return;
  const pieces=model.walls.filter(pair=>wallPreviewId(pair)===selectedWall3d);
@@ -8782,7 +8786,7 @@ function drawWallHeightGrip(project){
  const pair=pieces.reduce((a,b)=>lengthOf(a)>=lengthOf(b)?a:b);
  const [a,b]=pair,wallHeight=wallPreviewHeight(pair,visualWallHeight),x=(a.x+b.x)/2,y=(a.y+b.y)/2;
  const [hx,hy]=project(point(x,y,wallHeight)),[fx,fy]=project(point(x,y,0));
- const matrix=scene.getScreenCTM(),pixel=Math.abs(matrix?.d||1);
+
  const u=1/pixel,r=11*u;
  wallGrip3d={x:hx,y:hy,height:wallHeight,r:22*u};
  const layer=svg('g',{'data-3d-wall-adjustment':''});
@@ -11010,7 +11014,8 @@ function firePracticeVisitorRoute(at){
 // Compare only exits that can be seen and safely approached in this
 // fictional practice run. Do not rank destinations through walls or floors.
 function fireCompareVisibleExits(at,currentDoor,marks,links,inside,blocked,crossBlocked,density,queue,doorOffset=0,forecast=null){
- const sightRange=9.5,candidates=[],seen=new Set();
+ const pressure=Math.max(queue?.get('door:'+currentDoor)||0,(forecast?.loads?.get(currentDoor)||0)-1);
+ const sightRange=pressure>=3?13:9.5,candidates=[],seen=new Set();
  const startsAtSmoke=density?.(at)||0;
  if(startsAtSmoke>=.68)return null;
  for(const mark of marks){
@@ -11031,19 +11036,18 @@ function fireCompareVisibleExits(at,currentDoor,marks,links,inside,blocked,cross
  if(!current)return null;
  const alternatives=candidates.filter(c=>c!==current&&c.peak<.68);
  if(!alternatives.length)return null;
- alternatives.sort((a,b)=>a.smoke-b.smoke||a.waiting-b.waiting||a.index-b.index);
- const least=alternatives[0].smoke,nearTie=.07;
- const best=alternatives.filter(c=>c.smoke<=least+nearTie).sort((a,b)=>a.waiting-b.waiting||a.smoke-b.smoke||a.index-b.index)[0];
- let target=best,why=current.peak>=.68||current.smoke-best.smoke>nearTie?'exitSmoke':Math.abs(current.smoke-best.smoke)<=nearTie&&current.waiting>best.waiting?'exitQueue':'';
- // A visible, signed alternative can look better before a physical queue
- // has formed. This is just simulated anticipation, not certified capacity.
- // Never trade smoke exposure or a directional sign for a speculative queue.
- if(!why&&forecast?.loads&&!forecast.guided){
-  const count=c=>Math.max(0,(forecast.loads.get(c.index)||0)-(c===current?1:0));
-  const score=c=>c.distance/Math.max(.5,forecast.speed||1)+count(c)*Math.max(.5,1.3/c.width);
-  const contenders=alternatives.filter(c=>c.smoke<=current.smoke+.025&&c.distance<=current.distance+3&&c.distance<=current.distance*1.6+.65)
-   .sort((a,b)=>score(a)-score(b)||a.distance-b.distance||a.index-b.index);
-  if(count(current)>=2&&contenders[0]&&score(current)-score(contenders[0])>=.85){target=contenders[0];why='exitDemand';}
+ // Simulated travel and wait times. Approach counts overlap the physical queue.
+ const demand=c=>Math.max(c.waiting,(forecast?.loads?.get(c.index)||0)-(c===current?1:0));
+ const score=c=>c.distance/Math.max(.5,forecast?.speed||1)+demand(c)*Math.max(.5,1.3/c.width);
+ const rank=(a,b)=>score(a)-score(b)||a.smoke-b.smoke||a.index-b.index;
+ const least=Math.min(...alternatives.map(c=>c.smoke));
+ let target,why;
+ if(current.peak>=.68||current.smoke>least+.07){
+  target=alternatives.filter(c=>c.smoke<=least+.025).sort(rank)[0];why='exitSmoke';
+ }else if(current.waiting||(!forecast?.guided&&demand(current)>=2)){
+  target=alternatives.filter(c=>c.smoke<=current.smoke+.025&&
+   (c.waiting<current.waiting||(!forecast?.guided&&demand(c)<demand(current)))).sort(rank)[0];
+  if(target&&score(current)-score(target)>=.85)why=current.waiting>target.waiting?'exitQueue':'exitDemand';
  }
  return why?{points:[at,target.passage.near,target.passage.mid,target.passage.far],exit:true,exitDoor:target.index,why}:null;
 }
@@ -11127,6 +11131,7 @@ function fireFlowController(defs,people,intensity=0){
    while(route.ix<route.marks.length&&route.marks[route.ix].d<a.walked-1e-5)route.ix++;
    const next=route.marks[route.ix],wanted=Math.min(a.length,a.walked+advances[i]);
    positions[i]=wanted;
+   if(next?.gate.a&&next.d-a.walked<1.1)a.thresholdUntil=t+.48;
    if(!next||a.walked+Math.max(.56,advances[i])<next.d)continue;
    const prior=prevWaiting.get(i),arrived=prior?.gate===next.gate&&prior.route===route?prior.at:t;
    const request={i,a,route,next,wanted,arrived,ready:wanted>=next.d-1e-6};
@@ -11158,7 +11163,11 @@ function fireFlowController(defs,people,intensity=0){
      positions[i]=following&&following.d<wanted?Math.max(a.walked,following.d-1e-5):wanted;
      continue;
     }
-    const limit=next.d-(k===0&&openGate?0:.20+k*.43);
+    // Close the last gap progressively as the previous occupant clears.
+    // Only the grant above may carry a person across the threshold.
+    const remaining=Math.max(g.next,g.jamUntil)-t;
+    const setback=g.a&&!openGate?.045+.205*restrict(remaining/Math.max(.1,g.headway),0,1):.20;
+    const limit=next.d-(k===0&&openGate?0:setback+k*.43);
     positions[i]=Math.min(wanted,Math.max(a.walked,limit));
     if(positions[i]>a.walked+1e-6)continue;
     a.queueGate=g.id;waiting.set(i,{gate:g,route,at:arrived});
@@ -11168,6 +11177,7 @@ function fireFlowController(defs,people,intensity=0){
   return {positions,commit(steps,bodyBlocked){
    for(const {i,g,t,arrived,route,next} of granted){
     if(steps[i]>=next.d-1e-6){
+     if(g.a)people[i].thresholdUntil=t+.65;
      g.next=t+g.headway;g.served++;g.maxWait=Math.max(g.maxWait,t-arrived);route.ix++;
     }else{
      waiting.set(i,{gate:g,route,at:arrived});people[i].queueGate=g.id;
@@ -11657,8 +11667,8 @@ function simulateFireCrowd(actors,field,start,speed,duration,seed,options={}){
    }
    for(let i=j%8;i<people.length;i+=8){
     const a=people[i],at=current[i];
-    if(!moving[i]||!at||at.stair||!a.exit||a.exitDoor==null||a.length-a.walked<=1.45||
-      a.profile==='public'||a.exitChoiceDone||a.corneredPending||a.signalTarget||a.helpVictim!=null||a.planPhase||
+    if(!moving[i]||!at||at.stair||!a.exit||a.exitDoor==null||a.length-a.walked<=1.26||
+      (a.profile==='public'&&!queues.has('door:'+a.exitDoor)&&(loads.get(a.exitDoor)||0)<3)||a.exitChoiceDone||a.corneredPending||a.signalTarget||a.helpVictim!=null||a.planPhase||
       a.callPoint&&t<a.callPoint.at||field.sample(at)<=t)continue;
     const queue=queues;
     if(a.queueGate&&queue.has(a.queueGate))queue.set(a.queueGate,queue.get(a.queueGate)-1);
@@ -11667,6 +11677,8 @@ function simulateFireCrowd(actors,field,start,speed,duration,seed,options={}){
     if(!chosen?.exit||chosen.exitDoor===a.exitDoor||chosen.points.length<2)continue;
     if(loads.has(oldDoor))loads.set(oldDoor,Math.max(0,loads.get(oldDoor)-1));
     loads.set(chosen.exitDoor,(loads.get(chosen.exitDoor)||0)+1);
+    if(a.queueGate&&queues.has(a.queueGate))queues.set(a.queueGate,Math.max(0,queues.get(a.queueGate)-1));
+    a.queueGate=null;
     pathFrom(a,chosen);a.exitChoiceDone=true;a.lastReroute=t;a.lastRerouteWhy=chosen.why;a.routeProblem=null;
     a.events.push({at:t,reason:'reroute',why:chosen.why,door:chosen.exitDoor});
    }
@@ -11940,7 +11952,8 @@ function simulateFireCrowd(actors,field,start,speed,duration,seed,options={}){
     a.alarmMoveAt=t;a.events.push({at:t,reason:'alarmRun'});
    }
    const r=a.helpVictim!=null&&a.followCarry==null&&!incapacitated(a)?'assisting':a.warden&&t<a.wardenSignalUntil&&!incapacitated(a)?'wardenSignal':a.familySearch&&a.outcome==='running'&&['running','smokeStruggle'].includes(reaction)?'familySearching':observing?'inspectSmoke':a.waitForRunner&&a.outcome==='waiting'?'runnerWait':at.stair&&a.outcome==='running'&&reaction!=='smokeKnee'?'descending':a.profile==='public'&&(reaction==='searching'||reaction==='running'&&a.depart!==null&&t-a.depart<2.8)?'publicPanic':a.alarmMoveAt!=null&&t-a.alarmMoveAt<1.35&&reaction==='running'?'alarmRun':a.earlyEscape&&reaction==='running'&&(alarm===null||t<alarm)?'earlyEscape':reaction;
-   a.frames.push(prev&&prev.stair===at.stair&&prev.stairSide===at.stairSide&&prev.x===at.x&&prev.y===at.y&&prev.angle===shownAngle&&prev.status===a.outcome&&prev.reaction===r&&prev.down===down&&prev.gettingUp===gettingUp&&prev.smoky===!!a.smoky&&prev.smokeBand===band?prev:{x:at.x,y:at.y,angle:shownAngle,status:a.outcome,down,gettingUp,reaction:r,stair:at.stair,stairSide:at.stairSide,smoky:!!a.smoky,smokeBand:band,...(r==='smokeKnee'?{kneeAt:a.smokeKneeAt,kneeUntil:a.smokeKneeUntil}:{})});
+   const threshold=t<a.thresholdUntil&&['running','waiting'].includes(a.outcome);
+   a.frames.push(prev&&prev.threshold===threshold&&prev.stair===at.stair&&prev.stairSide===at.stairSide&&prev.x===at.x&&prev.y===at.y&&prev.angle===shownAngle&&prev.status===a.outcome&&prev.reaction===r&&prev.down===down&&prev.gettingUp===gettingUp&&prev.smoky===!!a.smoky&&prev.smokeBand===band?prev:{x:at.x,y:at.y,angle:shownAngle,threshold,status:a.outcome,down,gettingUp,reaction:r,stair:at.stair,stairSide:at.stairSide,smoky:!!a.smoky,smokeBand:band,...(r==='smokeKnee'?{kneeAt:a.smokeKneeAt,kneeUntil:a.smokeKneeUntil}:{})});
   }
   for(const [k,job] of carries){
    const victim=people[k],lead=people[job.crew[0]],f=lead.frames.at(-1);
@@ -14641,11 +14654,21 @@ function pilotAim(p,layout,w,h,focal,mid,px=w/2,py=h/2){
  const door=hit.face,closed=drillClosed(door,p.t);
  return {door,closed,reach:hit.dist*Math.hypot(dx,dy)<=1.75,label:'Interact'};
 }
+// Keep the walk deadband and full walking speed inside the original disc.
+function stickInput(node,e,span){
+ const r=node.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+ const len=Math.hypot(x,y),scale=Math.max(span,len),rim=r.width/2+12;
+ const sprint=len>=rim-(node.classList.contains('sprinting')?9:3);
+ node.classList.toggle('sprinting',sprint);
+ const travel=Math.min(rim,len)/(len||1);
+ node.firstElementChild.style.transform='translate('+x*travel+'px,'+y*travel+'px)';
+ return {sx:x/scale,sy:y/scale,sprint};
+}
 let pilot=null;
 function pilotResetInput(){
  if(!pilot)return;
  pilot.keys.clear();pilot.sx=pilot.sy=pilot.vx=pilot.vy=0;pilot.stick=null;
- firePOVDrag=null;el('PilotStick').firstElementChild.style.transform='';
+ pilot.sprint=false;el('PilotStick').classList.remove('sprinting');firePOVDrag=null;el('PilotStick').firstElementChild.style.transform='';
 }
 function pilotLeave(returnToReplay=true){
  if(!pilot)return;
@@ -14708,7 +14731,7 @@ function pilotFrame(now){
  const key=k=>Number(p.keys.has(k));
  const forward=key('w')-key('s')-p.sy,side=key('d')-key('a')+p.sx;
  const theta=p.angle+firePOVYaw,s=Math.sin(theta),c=Math.cos(theta);
- const pace=2.25/Math.max(1,Math.hypot(forward,side)),accel=1-Math.exp(-dt*15);
+ const pace=2.25*(p.sprint||key('shift')?1.8:1)/Math.max(1,Math.hypot(forward,side)),accel=1-Math.exp(-dt*15);
  p.vx+=((forward*c-side*s)*pace-p.vx)*accel;
  p.vy+=((forward*s+side*c)*pace-p.vy)*accel;
  const alarm=fire.run.alarm!=null&&p.t>=fire.run.alarm;
@@ -14729,8 +14752,11 @@ function pilotFrame(now){
    Math.hypot(x-a.x,y-a.y)<.4&&Math.hypot(x-a.x,y-a.y)<deltaFire(a,p));
  };
  const ox=p.x,oy=p.y;
- if(clear(p.x+p.vx*dt,p.y))p.x+=p.vx*dt;
- if(clear(p.x,p.y+p.vy*dt))p.y+=p.vy*dt;
+ const steps=Math.max(1,Math.ceil(Math.hypot(p.vx,p.vy)*dt/.1)),step=dt/steps;
+ for(let i=0;i<steps;i++){
+  if(clear(p.x+p.vx*step,p.y))p.x+=p.vx*step;
+  if(clear(p.x,p.y+p.vy*step))p.y+=p.vy*step;
+ }
  p.step+=Math.hypot(p.x-ox,p.y-oy);
  let action=null;
  const near=(q,limit)=>{
@@ -14751,10 +14777,7 @@ function pilotBind(canvas){
  const stick=el('PilotStick');
  function move(e){
   if(!pilot||pilot.stick!==e.pointerId)return;
-  const r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
-  const span=Math.max(36,Math.hypot(x,y));
-  pilot.sx=x/span;pilot.sy=y/span;
-  stick.firstElementChild.style.transform='translate('+pilot.sx*36+'px,'+pilot.sy*36+'px)';
+  Object.assign(pilot,stickInput(stick,e,36));
  }
  stick.onpointerdown=e=>{
   if(!pilot||pilot.stick!=null||pilot.paused||pilot.done)return;
@@ -14763,14 +14786,14 @@ function pilotBind(canvas){
  stick.onpointermove=move;
  stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{
   if(pilot?.stick!==e.pointerId)return;
-  pilot.stick=null;pilot.sx=pilot.sy=0;stick.firstElementChild.style.transform='';
+  pilot.stick=null;pilot.sprint=false;stick.classList.remove("sprinting");pilot.sx=pilot.sy=0;stick.firstElementChild.style.transform='';
  };
  d.addEventListener('keydown',e=>{
   if(!pilot)return;
   const key=e.key.toLowerCase();
   if(key==='escape'){e.preventDefault();e.stopPropagation();pilotLeave();}
   else if(key==='e'&&!e.repeat)pilotUse();
-  else if(['a','s','d','w'].includes(key)&&!pilot.paused){e.preventDefault();pilot.keys.add(key);}
+  else if(['a','s','d','w','shift'].includes(key)&&!pilot.paused){e.preventDefault();pilot.keys.add(key);}
  },true);
  window.addEventListener('keyup',e=>pilot?.keys.delete(e.key.toLowerCase()));
  const suspend=()=>{if(pilot&&!pilot.paused)pilotPause();};
@@ -14960,7 +14983,11 @@ function roomGPU(canvas){
  }`);
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.clearColor(.72,.81,.88,1);
- const uniform=k=>gl.getUniformLocation(program,k);
+ const locations=new Map();
+ const uniform=k=>{
+  if(!locations.has(k))locations.set(k,gl.getUniformLocation(program,k));
+  return locations.get(k);
+ };
  const loc=['pos','col','nor','mode'].map(k=>gl.getAttribLocation(program,k));
  let mesh=[],cache=null;
  const shade=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);
@@ -15016,7 +15043,12 @@ function roomGPU(canvas){
   }
   for(const item of blocks)furnish(item,site,blocks.length>32);
  }
- const buf=gl.createBuffer(),dynamic=gl.createBuffer();
+ const buf=gl.createBuffer(),dynamic=gl.createBuffer(),wireBuffer=gl.createBuffer(),shadeBuffer=gl.createBuffer();
+ let lastRuns=null,lastActive,wireCount=0;
+ function sameRun(run,j){
+  const old=lastRuns[j];
+  return run.length===old.length&&run.every((p,i)=>p.x===old[i].x&&p.y===old[i].y&&p.z===old[i].z);
+ }
  function upload(b){
   gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mesh),b===buf?gl.STATIC_DRAW:gl.DYNAMIC_DRAW);
   const n=mesh.length/10;mesh=[];return n;
@@ -15043,6 +15075,9 @@ function roomGPU(canvas){
     box(x,y+i*(v/2+.04),.01,u+.1,.022,.013,'#1bf2b3',0,6);
    }
   }
+  if(item)show(dynamic,upload(dynamic));
+  // Looking around changes the camera, not the cable mesh.
+  if(!lastRuns||lastActive!==active||lastRuns.length!==runs.length||!runs.every(sameRun)){
   for(const [j,r] of runs.entries())for(let i=0;i<r.length;i++){
    const p=r[i],q=r[i+1],on=j===active;
    if(!i||!q){box(p.x,p.y,p.z,.19,.19,.066,'#f4f4f0',.024);box(p.x,p.y,p.z-.035,.062,.062,.016,'#4a616b');}
@@ -15052,16 +15087,23 @@ function roomGPU(canvas){
     box(p.x+x/2,p.y+y/2,p.z+z/2,Math.hypot(x,y,z),d,d,on?'#ff8125':'#1b686d',0,6,Math.atan2(y,x),Math.atan2(z,Math.hypot(x,y)));
    }
   }
-  show(dynamic,upload(dynamic));
+   wireCount=upload(wireBuffer);lastRuns=runs;lastActive=active;
+  }
+  if(wireCount)show(wireBuffer,wireCount);
   const shadow=b=>{
    if(b.level)return;
    const [u,v]=itemSize(b);
    for(const [a,j] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]])
     mesh.push(b.x*site.w+a*(u*.61+.105)+.04,b.y*site.h+j*(v*.61+.105)+.055,.004,0,0,0,a,j,1,7);
   };
-  for(const b of blocks)shadow(b);if(item)shadow(item);
+  if(cache.shadows==null){
+   for(const b of blocks)shadow(b);
+   cache.shadows=upload(shadeBuffer);
+  }
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
-  show(dynamic,upload(dynamic));gl.depthMask(true);gl.disable(gl.BLEND);
+  if(cache.shadows)show(shadeBuffer,cache.shadows);
+  if(item){shadow(item);show(dynamic,upload(dynamic));}
+  gl.depthMask(true);gl.disable(gl.BLEND);
  };
 }
 (()=>{
@@ -15148,7 +15190,7 @@ function roomGPU(canvas){
  library.onkeydown=e=>e.stopPropagation();
  btn('More').onclick=()=>{
   if(hand){say('Set or cancel the bend first.');return;}
-  keys.clear();sx=sy=0;look=stick=null;pad.firstChild.style.transform='';
+  keys.clear();resetPad();look=null;
   page=0;category.value='';query.value='';showItems();library.showModal();btn('Dismiss').focus();
  };
  btn('Rotate').onclick=()=>{
@@ -15314,21 +15356,24 @@ function roomGPU(canvas){
    const spot=project(point(origin.x,origin.y,.025));
    if(spot?.visible){dot(spot,10,'#842912');dot(spot,6,'#ffbb75');}
   }
-  btn('Apply').disabled=cable?!hand&&!pick:!can;
-  btn('Apply').textContent=cable?(hand?'Set bend':pick?.replace?'Move bend':'Add bend'):furnishing?(loadTypes[kit].label.length>12?'Place item':'Place '+loadTypes[kit].label.toLowerCase()):'Place block';
-  btn('Remove').disabled=cable?!hand&&!pick?.replace:!aim;
-  btn('Remove').textContent=cable?(hand?'Cancel bend':'Remove bend'):'Remove';
-  btn('Rotate').textContent=aim&&furnishings[aim.type]?'Turn item':'Rotate';btn('Origin').hidden=cable||!isFire();btn('Origin').disabled=!target&&!aim;
-  btn('Undo').disabled=!steps.length;
-  btn('Save').disabled=!!hand;
-  for(const id of ['Up','Down','Back','Far'])btn(id).disabled=!hand;
-  btn('Next').disabled=!!hand;
+  function update(id,key,value){
+   const node=btn(id);if(node[key]!==value)node[key]=value;
+  }
+  update('Apply','disabled',cable?!hand&&!pick:!can);
+  update('Apply','textContent',cable?(hand?'Set bend':pick?.replace?'Move bend':'Add bend'):furnishing?(loadTypes[kit].label.length>12?'Place item':'Place '+loadTypes[kit].label.toLowerCase()):'Place block');
+  update('Remove','disabled',cable?!hand&&!pick?.replace:!aim);
+  update('Remove','textContent',cable?(hand?'Cancel bend':'Remove bend'):'Remove');
+  update('Rotate','textContent',aim&&furnishings[aim.type]?'Turn item':'Rotate');update('Origin','hidden',cable||!isFire());update('Origin','disabled',!target&&!aim);
+  update('Undo','disabled',!steps.length);
+  update('Save','disabled',!!hand);
+  for(const id of ['Up','Down','Back','Far'])update(id,'disabled',!hand);
+  update('Next','disabled',!!hand);
   const r=rows[run],fuel=loadTypes[kit];
-  btn('Tip').textContent=tip|| (cable?(hand?'Look to move the bend, then set it.':'Aim at the orange cable or an existing bend.'):furnishing?'Drag to look · Aim at the floor · Rotate to turn':'Aim at the floor to place or stack.');
-  btn('Aim').textContent=cable?(hand?'Height '+drag.z.toFixed(2)+' m':pick?'Height '+pick.height.toFixed(2)+' m':'Find the orange run'):
-    aim&&!can?loadTypes[aim.type].label+' · Selected':!target?'Aim at the floor':can?(furnishing?fuel.label+' · '+itemSize(target).slice(0,2).join(' × ')+' m':'Top '+((target.level+1)*.5).toFixed(1)+' m'):'Needs more space';
-  btn('Info').textContent=cable?(run+1)+' / '+rows.length+' · '+r.start.name+' → '+r.end.name+' · '+length(r).toFixed(2)+' m':
-   blocks.length+' placed  ·  '+fuel.label+(isFire()?' · '+(fuel.preset?'Sample ':'')+fuel.kw+' kW · Smoke+ only':'');
+  update('Tip','textContent',tip|| (cable?(hand?'Look to move the bend, then set it.':'Aim at the orange cable or an existing bend.'):furnishing?'Drag to look · Aim at the floor · Rotate to turn':'Aim at the floor to place or stack.'));
+  update('Aim','textContent',cable?(hand?'Height '+drag.z.toFixed(2)+' m':pick?'Height '+pick.height.toFixed(2)+' m':'Find the orange run'):
+    aim&&!can?loadTypes[aim.type].label+' · Selected':!target?'Aim at the floor':can?(furnishing?fuel.label+' · '+itemSize(target).slice(0,2).join(' × ')+' m':'Top '+((target.level+1)*.5).toFixed(1)+' m'):'Needs more space');
+  update('Info','textContent',cable?(run+1)+' / '+rows.length+' · '+r.start.name+' → '+r.end.name+' · '+length(r).toFixed(2)+' m':
+   blocks.length+' placed  ·  '+fuel.label+(isFire()?' · '+(fuel.preset?'Sample ':'')+fuel.kw+' kW · Smoke+ only':''));
  }
  btn('Origin').onclick=()=>{
   const q=aim||target;if(!q)return;
@@ -15348,9 +15393,14 @@ function roomGPU(canvas){
   const dx=key('arrowright')-key('arrowleft'),dy=key('arrowup')-key('arrowdown');
   if(dx||dy){yaw+=dx*dt*1.7;pitch=restrict(pitch+dy*dt,-1.2,1.27);dirty=true;}
   if(side||forward){
-   const speed=dt*2.35/Math.max(1,Math.hypot(side,forward));
-   const x=at.x+speed*(forward*Math.cos(yaw)-side*Math.sin(yaw)),y=at.y+speed*(forward*Math.sin(yaw)+side*Math.cos(yaw));
-   if(free(x,at.y))at.x=x;if(free(at.x,y))at.y=y;dirty=true;
+   const travel=dt*2.35*(sprint||key('shift')?1.8:1),steps=Math.ceil(travel/.1)||1;
+   const speed=travel/steps/Math.max(1,Math.hypot(side,forward));
+   const mx=speed*(forward*Math.cos(yaw)-side*Math.sin(yaw)),my=speed*(forward*Math.sin(yaw)+side*Math.cos(yaw));
+   for(let i=0;i<steps;i++){
+    if(free(at.x+mx,at.y))at.x+=mx;
+    if(free(at.x,at.y+my))at.y+=my;
+   }
+   dirty=true;
   }
   if(tip&&now>=until){tip='';dirty=true;}
   if(dirty){paint();dirty=false;}
@@ -15412,7 +15462,7 @@ function roomGPU(canvas){
  }
  const leave=()=>{if(!steps.length||confirm('Discard your changes since opening Walk & build?'))dlg.close();};
  btn('Cancel').onclick=leave;dlg.oncancel=e=>{e.preventDefault();if(library.open)library.close();else leave();};
- dlg.onclose=()=>{cancelAnimationFrame(frame);keys.clear();pad.firstChild.style.transform='';};
+ dlg.onclose=()=>{cancelAnimationFrame(frame);keys.clear();resetPad();};
  btn('Save').onclick=()=>{
   if(hand)return;
   if(!steps.length){dlg.close();return;}
@@ -15437,21 +15487,24 @@ function roomGPU(canvas){
  canvas.onpointermove=e=>{if(look?.pointerId!==e.pointerId)return;
   yaw+=(e.clientX-look.clientX)*.006;pitch=restrict(pitch-(e.clientY-look.clientY)*.005,-1.2,1.27);look=e;dirty=true;};
  canvas.onlostpointercapture=()=>look=null;
+ let sprint=false;
+ function resetPad(){
+  stick=null;sprint=false;sx=sy=0;pad.classList.remove('sprinting');pad.firstChild.style.transform='';
+ }
  const pushPad=e=>{
   if(e.pointerId!==stick)return;
-  const a=pad.getBoundingClientRect(),dx=e.clientX-a.left-a.width/2,dy=e.clientY-a.top-a.height/2,m=Math.max(a.width*.34,Math.hypot(dx,dy));
-  sx=dx/m;sy=dy/m;pad.firstChild.style.transform='translate('+sx*30+'px,'+sy*30+'px)';
+  ({sx,sy,sprint}=stickInput(pad,e,pad.offsetWidth*.34));
  };
- pad.onpointerdown=e=>{stick=e.pointerId;pad.setPointerCapture(stick);pushPad(e);};
+ pad.onpointerdown=e=>{if(stick!=null)return;stick=e.pointerId;pad.setPointerCapture(stick);pushPad(e);};
  pad.onpointermove=pushPad;
- pad.onlostpointercapture=()=>{stick=null;sx=sy=0;pad.firstChild.style.transform='';};
+ pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(stick===e.pointerId)resetPad();};
  dlg.onkeydown=e=>{
   const k=e.key.toLowerCase();e.stopPropagation();
-  if(['w','a','s','d'].includes(k)||k.startsWith('arrow')){e.preventDefault();keys.add(k);}
+  if(['w','a','s','d','shift'].includes(k)||k.startsWith('arrow')){e.preventDefault();keys.add(k);}
   if(k===' '&&e.target===canvas){e.preventDefault();if(!e.repeat)btn('Apply').click();}
  };
  dlg.onkeyup=e=>{keys.delete(e.key.toLowerCase());e.stopPropagation();};
- window.addEventListener('blur',()=>{keys.clear();sx=sy=0;});
+ window.addEventListener('blur',()=>{keys.clear();resetPad();look=null;});
  new ResizeObserver(()=>{dirty=true;dlg.style.setProperty('--base',(dlg.querySelector('footer').offsetHeight+5)+'px');}).observe(canvas);
  el('DesignFirst').onclick=el('Walk4').onclick=el('WalkLoad').onclick=()=>start();
  el('RouteFirst').onclick=()=>start(true);
@@ -16043,6 +16096,15 @@ function povRoom({at,w,h,focal,cs,sn,eye,mid,cols,rows,depth,rays,c,active,energ
  ctx.putImageData(frame,0,0);
  c.drawImage(surface,0,0,w,h);
 }
+// Use distance along the replay for footfall timing. The bracing pose
+// can shift weight while stopped, without walking in place or moving the feet.
+function doorwayPose(f,i,t,still,side,face){
+ const pressing=!!f.threshold||['crowdPress','queuing','crowding'].includes(f.reaction);
+ const stride=still?0:Math.sin((f.phase||0)+i*1.7)*Math.sqrt(f.gait||0);
+ const effort=pressing?(still?.6:.62+.38*Math.sin(t*6.8+i*2.37)):0;
+ return {pressing,stride,effort,lean:side*(.052*Math.abs(stride)+.115*effort),
+  drop:.042*effort+.022*Math.abs(stride),reach:.08+.105*effort,front:Math.abs(face)};
+}
 function firePaintPOV(frames){
  if(!firePOV)return;
  const r=fire.run,canvas=el('FirePOVCanvas');
@@ -16203,10 +16265,11 @@ function firePaintPOV(frames){
   const relative=(f.angle||0)-baseAngle-Math.atan2(q.x-w/2,focal);
   const expression=fireExpression(r.crowd[q.i],f,q.i,t,still);
   const face=Math.cos(relative),side=Math.sin(relative);
-  const swing=still||down?0:Math.sin((f.phase||0)+q.i*1.7)*(f.gait||0);
+  const pose=doorwayPose(f,q.i,t,still||down,side,face);
+  const swing=pose.stride,brace=pose.pressing&&!down&&!f.assistPose&&!f.familyCarry&&!['smokeKnee','smokeCrawl','assisting'].includes(f.reaction);
   const litSide=energy&&((source.y-f.y)*cs-(source.x-f.x)*sn)<0;
   const warm=energy/(1+(visible?deltaFire(f,source):16)**2*.32);
-  const stride=swing*side*.17,bob=Math.abs(swing)*.015;
+  const stride=swing*side*.17,bob=down?0:brace?pose.drop:Math.abs(swing)*.023;
   const limb=(x,y,u,v,width,tone)=>{c.strokeStyle=tone;c.lineWidth=width;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke();};
   const fabric=c.createLinearGradient(-.14,0,.14,0);
   fabric.addColorStop(0,'#263544');fabric.addColorStop(.36,look.top);fabric.addColorStop(.76,look.top);fabric.addColorStop(1,'#152336');
@@ -16220,15 +16283,18 @@ function firePaintPOV(frames){
   }
   if(f.reaction==='smokeKnee')c.scale(1,.68);
   for(const m of [-1,1]){
-   const knee=m*(.06+stride*.42)+.028*side,foot=m*(.066+stride);
-   const lift=Math.max(0,m*swing*.066);
+   const lift=Math.max(0,m*swing)*(.083+.028*pose.front);
+   const knee=m*(.06+stride*.42)+(.028+lift*.58)*side,foot=m*(.066+stride)+m*lift*.21;
+   const toe=.05*side+m*.027*pose.front;
    limb(m*.05,-.47+bob,knee,-.265-lift,.105,m===1?'#293846':'#25313d');
    limb(m*.068,-.436+bob,knee+.026,-.294-lift,.009,'#364553');
    limb(knee,-.265-lift,foot,-.052-lift,.081,'#23303d');
-   limb(foot,-.034-lift,foot+.05*side,-.028-lift,.052,'#111922');
-   limb(foot-.018,-.013-lift,foot+.05*side+.018,-.011-lift,.012,'#626566');
+   limb(foot,-.034-lift,foot+toe,-.028-lift,.052,'#111922');
+   limb(foot-.018,-.013-lift,foot+toe+.018,-.011-lift,.012,'#626566');
   }
-  c.translate(0,bob);
+  c.translate(0,bob-.47);
+  if(!down)c.rotate(brace?pose.lean+.048*Math.sin(q.i*4)*pose.effort:pose.lean);
+  c.translate(0,.47);
   limb(0,-.79,0,-.885,.078,skin);
   limb(0,-.826,0,-.85,.076,'#30182555');
   c.fillStyle=fabric;c.beginPath();c.moveTo(-.1,-.435);c.lineTo(-.135,-.76);c.quadraticCurveTo(0,-.87,.135,-.76);c.lineTo(.1,-.435);c.closePath();c.fill();
@@ -16237,10 +16303,18 @@ function firePaintPOV(frames){
   if(face<-.3){
    limb(-.05,-.79,0,-.735,.013,'#dae1df');
    limb(.05,-.79,0,-.735,.013,'#dae1df');
-   limb(0,-.73,0,-.5,.005,'#10182454');c.globalAlpha=opacity;
+   limb(0,-.73,0,-.5,.005,'#10182454');
   }
   if(r.crowd[q.i].warden){limb(-.1,-.6,.1,-.6,.055,'#dff391');limb(-.1,-.52,.1,-.52,.028,'#edffe2');}
   for(const m of [-1,1]){
+   if(brace){
+    const ex=m*(.15+.023*pose.effort)+.044*side,ey=-.615+.036*m*swing;
+    const hx=m*(.112+.026*pose.effort)+side*(pose.reach-.04*m*swing),hy=-.72-.06*pose.effort+.036*m*swing;
+    limb(m*.10,-.75,ex,ey,.079,fabric);limb(ex,ey,hx,hy,.056,skin);
+    limb(hx,hy,hx+m*.009,hy-.053,.06,skin);
+    for(let j=-1;j<=1;j++)limb(hx+j*.016,hy-.05,hx+j*.021,hy-.089+.008*Math.abs(j),.014,skin);
+    continue;
+   }
    if(expression){
     const [x,y,u,v]=fireFlail(expression,m),ex=x*.039,ey=-.75+y*.039,hx=u*.039,hy=-.75+v*.039;
     limb(m*.098,-.75,ex,ey,.078,fabric);limb(ex,ey,hx,hy,.056,skin);
@@ -16248,11 +16322,11 @@ function firePaintPOV(frames){
     for(let j=-1;j<=1;j++)limb(hx,hy-.026,hx+.045*j,hy-.085+.015*Math.abs(j),.017,skin);
     continue;
    }
-   const elbow=m*(.14-stride*.5),hand=m*(.13-stride)+.05*side;
+   const elbow=m*(.14-stride*.5),hand=m*(.13-stride)+.05*side+m*.03*Math.abs(swing);
    limb(m*.098,-.75,elbow,-.59,.076,fabric);
    limb(m*.104,-.746,elbow,-.593,.048,look.top);
    if(m===(litSide?-1:1))limb(m*.13,-.757,elbow+m*.03,-.605,.019,rim);
-   const hy=m===1&&f.reaction==='greeting'?-.86:-.415-Math.abs(swing)*.06;
+   const hy=m===1&&f.reaction==='greeting'?-.86:-.415-Math.abs(swing)*.06-Math.max(0,-m*swing)*.175;
    limb(elbow,-.59,hand,hy,.059,skin);limb(hand,hy,hand,hy+.024,.056,skin);
   }
   firePortrait(c,q.i,side,-face,warm,litSide,k,motion,f.reaction,down,expression);
@@ -16950,7 +17024,7 @@ function fireMotion(a,f,t,previous){
    const linked=last&&here&&last.stair===here.stair&&last.stairSide===here.stairSide;
    const prior=turn[j-1]??heading;
    turn[j]=linked?prior+restrict(turnDelta(prior,heading),-.66,.66):heading;
-   const step=linked?deltaFire(here,last):0;
+   const step=linked?deltaFire(a.huddleFrames?.[j]||here,a.huddleFrames?.[j-1]||last):0;
    travel[j]=(travel[j-1]||0)+(step<1?step:0);
   }
   path={turn,travel};fireMotionTracks.set(a,path);
@@ -17086,7 +17160,8 @@ function fireMapFigures(r,frames,p,follow,dots){
  return map;
 }
 function fireAmbientReplay(r,t,sample=false){
- const visual=r.opening&&!sample?fireOpeningFrames(r.opening):r.ambientRows?fireOpeningFrames({rows:r.ambientRows},t):null;
+ const visual=r.opening&&!sample?fireOpeningFrames(r.opening):
+  r.ambientRows?.some(row=>row&&!(t>=row.handoff))?fireOpeningFrames({rows:r.ambientRows},t):null;
  return r.crowd.map((a,i)=>{
   const real=fireCrowdFrame(a,t),ordinary=visual?.[i];
   if(ordinary&&(r.opening&&!sample||real?.status==='waiting'&&!real.smoky&&!real.down)){
@@ -17106,7 +17181,7 @@ function fireAmbientReplay(r,t,sample=false){
 function fireTick(ts){
  fire.raf=0;
  if(!isFire()||!d.open||!fire.run?.running||fire.run.paused)return;
- if(fire.lastPaint&&ts-fire.lastPaint<(fire.run.crowd?44:70)){fire.raf=requestAnimationFrame(fireTick);return;}fire.lastPaint=ts;
+ if(!firePOV&&fire.lastPaint&&ts-fire.lastPaint<(fire.run.crowd?44:70)){fire.raf=requestAnimationFrame(fireTick);return;}fire.lastPaint=ts;
  const r=fire.run;
  if(r.opening){
   const opening=r.opening;
@@ -20117,6 +20192,7 @@ function draw(){
  refreshCameraPov();
  const cutaway=!!model&&!model.uncalibrated&&(isFire()||hordeSupported())&&!model.buildingHidden;
  scene.toggleAttribute('data-drill-cutaway',cutaway||!!model?.overview);
+ const screenScale=(planDimensions||selectedWall3d)?Math.abs(scene.getScreenCTM()?.d||1):1;
  scene.replaceChildren();markers=[];stairMarkers=[];personHit=null;wallGrip3d=null;renderHordeFrame=null;scene._project=null;el('FireCoverageFloors').hidden=true;
  if(!model||model.uncalibrated)return;
  const {w,h}=model, wallH=visualWallHeight, cos=Math.cos(angle),sin=Math.sin(angle);
@@ -20371,7 +20447,7 @@ function draw(){
    svg('line',{x1:x+r*1.3,y1:y,x2:gx-r*.68,y2:gy,stroke:'#245987','stroke-width':line});
    svg('rect',{x:gx-r*.74,y:gy-r*1.2,width:r*1.48,height:r*2.4,rx:r*.44,fill:'#fff',stroke:'#245987','stroke-width':line,'data-height-grip':obj.id});
    if(planDimensions&&!selectedWall3d){
-    const u=1/Math.abs(scene.getScreenCTM()?.d||1);
+    const u=1/screenScale;
     dimensionText(gx,gy-16*u,(model.approx?'≈ ':'')+'H '+dimensionMetres(height),11*u,'device');
    }
    const a=r*.42,b=r*.7;
@@ -20523,7 +20599,7 @@ function draw(){
   svg('text',{x,y,'text-anchor':'middle','font-size':10/view.zoom,'font-weight':780,fill:'#2b4436',stroke:'#f0f5f1','stroke-width':3/view.zoom,'paint-order':'stroke','pointer-events':'none','aria-hidden':'true'},'OUTSIDE');
  }
  if(planDimensions&&!selectedWall3d&&!person&&!firePOV&&!walkLocked()&&!(isFire()&&fire.run?.running)){
-  const pixel=Math.abs(scene.getScreenCTM()?.d||1),u=1/pixel;
+  const u=1/screenScale;
   for(const part of model.parts||[{x:0,w,h,local:model}]){
    const walls=part.local?.walls?.flat()||[];
    if(!walls.length)continue;
@@ -20533,7 +20609,7 @@ function draw(){
   }
  }
  drawResistance(project);
- drawWallHeightGrip(project);
+ drawWallHeightGrip(project,screenScale);
  scene._ground=(x,y)=>{const a=(x-250)/s,b=(y-centerY)/(foreshorten*s);return point(a*cos+b*sin+w/2,-a*sin+b*cos+h/2)};
 }
 function result(o){
