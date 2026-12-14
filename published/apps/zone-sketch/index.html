@@ -2282,7 +2282,11 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dDialog #zs3dFirePOV #zs3dTakeControl,#zs3dDialog #zs3dFirePOV #zs3dPilotUse{background:#b1fbe4;color:#062d2b}
 #zs3dDialog #zs3dFirePOV [hidden]{display:none!important}
 #zs3dTopDock,#zs3dBottomDock{position:absolute;left:0;right:0;z-index:3;pointer-events:none}
-#zs3dTopDock{top:0}#zs3dBottomDock{bottom:0}
+#zs3dTopDock{top:0}
+#zs3dDialog #zs3dTopDock #zs3dFastMove{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:4px 7px}
+#zs3dFastMove span{min-width:2.4em;padding:3px 0;border-radius:6px;background:#345167;color:#fff;font-size:12px}
+#zs3dFastMove[aria-pressed=true] span{color:#102b3b;background:#9bff70}
+@media(max-width:359px){#zs3dDialog #zs3dTopDock .zs3dChrome button{font-size:12px;padding-inline:6px}#zs3dDialog #zs3dTitle{font-size:14px}}#zs3dBottomDock{bottom:0}
 #zs3dTopDock .zs3dChrome{padding-top:calc(5px + env(safe-area-inset-top))}
 #zs3dBottomDock .zs3dChrome{padding-bottom:calc(5px + env(safe-area-inset-bottom));justify-content:center;flex-wrap:wrap;border-top:1px solid #28566d}
 #zs3dDialog .zs3dChrome,#zs3dDialog .zs3dDrawer{pointer-events:auto}
@@ -2583,6 +2587,7 @@ body.cctvWorkspace .busy{z-index:120}
  <div id="zs3dTopDock">
   <header class="zs3dChrome"><div class="zs3dHeading"><h2 id="zs3dTitle">3D site view</h2> <p id="zs3dFloor"></p>
 </div>
+   <button type="button" id="zs3dFastMove" aria-pressed="true" aria-label="Simplify 3D while moving" title="Simplify the view while dragging or pinching">Fast move <span>On</span></button>
    <button type="button" id="zs3dClose">Back to 2D</button>
   </header>
  </div>
@@ -8983,9 +8988,25 @@ function atClient(x,y){
 const orbitSheet=document.createElement('canvas');
 orbitSheet.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none';
 scene.after(orbitSheet);
-let orbitFrame=0,orbitCache=null;
+let orbitFrame=0,orbitCache=null,detailFrame=0;
+const fastMoveButton=el('FastMove'),fastMoveKey='zoneSketchFastMove';
+let fastMove=true;
+try{fastMove=localStorage.getItem(fastMoveKey)!=='off';}catch(_){}
+function showMoveMode(){
+ fastMoveButton.setAttribute('aria-pressed',String(fastMove));
+ fastMoveButton.querySelector('span').textContent=fastMove?'On':'Off';
+}
+showMoveMode();
+fastMoveButton.onclick=()=>{
+ orbitEnd();fastMove=!fastMove;showMoveMode();
+ try{localStorage.setItem(fastMoveKey,fastMove?'on':'off');}catch(_){}
+};
 function orbitMove(){
  if(!model||model.uncalibrated)return;
+ if(!fastMove){
+  if(!detailFrame)detailFrame=requestAnimationFrame(()=>{detailFrame=0;if(d.open)draw();});
+  return;
+ }
  if(!orbitCache){
   const rect=scene.getBoundingClientRect(),ratio=Math.min(1.5,Math.sqrt(800000/Math.max(1,rect.width*rect.height)));
   orbitSheet.width=Math.max(1,Math.round(rect.width*ratio));orbitSheet.height=Math.max(1,Math.round(rect.height*ratio));
@@ -9025,6 +9046,7 @@ function orbitPaint(){
  orbitSheet.style.display='block';scene.style.opacity='0';
 }
 function orbitEnd(){
+ if(detailFrame){cancelAnimationFrame(detailFrame);detailFrame=0;if(d.open)draw();}
  if(!orbitCache)return;
  cancelAnimationFrame(orbitFrame);orbitFrame=0;orbitCache=null;
  orbitSheet.style.display='none';scene.style.opacity='';
@@ -9039,7 +9061,7 @@ function fitZoom(zoom,anchor,fx=.5,fy=.5){
  const overX=width*.24,overY=height*.36;
  view.x=restrict(anchor.x-fx*width,-overX,viewport.w-width+overX);
  view.y=restrict(anchor.y-fy*height,-overY,viewport.h-height+overY);
- if(pinch&&pointers.size===2)orbitMove();
+ if(fastMove&&pinch&&pointers.size===2)orbitMove();
  scene.setAttribute('viewBox',[view.x,view.y,width,height].join(' '));
  el('ZoomOut').disabled=view.zoom<=1;
  el('ZoomIn').disabled=view.zoom>=6;
