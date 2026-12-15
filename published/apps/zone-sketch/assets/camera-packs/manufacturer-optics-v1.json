@@ -2441,6 +2441,126 @@
       "width": 3840,
       "height": 2160,
       "source": "https://boschsecurityq.blob.core.windows.net/public/documents/FLEXIDOME_outdoor_51_Data_sheet_enUS_98577364107.pdf#page=6"
+    },
+    {
+      "id": "avigilon-unity-2p0c-h6sl-bo1-ir-wide",
+      "model": "Avigilon Unity 2.0C-H6SL-BO1-IR",
+      "lens": "3.4 mm wide",
+      "angle": 101,
+      "verticalAngle": 53,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://docs-be.avigilon.com/bundle/h6-sl-camera-datasheet/raw/resource/enus/h6-sl-camera-datasheet.pdf#page=3"
+    },
+    {
+      "id": "avigilon-unity-2p0c-h6sl-bo1-ir-tele",
+      "model": "Avigilon Unity 2.0C-H6SL-BO1-IR",
+      "lens": "10.5 mm tele",
+      "angle": 31,
+      "verticalAngle": 17,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://docs-be.avigilon.com/bundle/h6-sl-camera-datasheet/raw/resource/enus/h6-sl-camera-datasheet.pdf#page=3"
+    },
+    {
+      "id": "avigilon-unity-3p0c-h6sl-bo1-ir-wide",
+      "model": "Avigilon Unity 3.0C-H6SL-BO1-IR",
+      "lens": "3.4 mm wide",
+      "angle": 95,
+      "verticalAngle": 69,
+      "width": 2048,
+      "height": 1536,
+      "source": "https://docs-be.avigilon.com/bundle/h6-sl-camera-datasheet/raw/resource/enus/h6-sl-camera-datasheet.pdf#page=3"
+    },
+    {
+      "id": "avigilon-unity-3p0c-h6sl-bo1-ir-tele",
+      "model": "Avigilon Unity 3.0C-H6SL-BO1-IR",
+      "lens": "10.5 mm tele",
+      "angle": 28,
+      "verticalAngle": 21,
+      "width": 2048,
+      "height": 1536,
+      "source": "https://docs-be.avigilon.com/bundle/h6-sl-camera-datasheet/raw/resource/enus/h6-sl-camera-datasheet.pdf#page=3"
+    },
+    {
+      "id": "avigilon-unity-3p0c-h6sl-bo2-ir-wide",
+      "model": "Avigilon Unity 3.0C-H6SL-BO2-IR",
+      "lens": "10.9 mm wide",
+      "angle": 28,
+      "verticalAngle": 21,
+      "width": 2048,
+      "height": 1536,
+      "source": "https://docs-be.avigilon.com/bundle/h6-sl-camera-datasheet/raw/resource/enus/h6-sl-camera-datasheet.pdf#page=3"
+    },
+    {
+      "id": "avigilon-unity-3p0c-h6sl-bo2-ir-tele",
+      "model": "Avigilon Unity 3.0C-H6SL-BO2-IR",
+      "lens": "29 mm tele",
+      "angle": 10,
+      "verticalAngle": 7,
+      "width": 2048,
+      "height": 1536,
+      "source": "https://docs-be.avigilon.com/bundle/h6-sl-camera-datasheet/raw/resource/enus/h6-sl-camera-datasheet.pdf#page=3"
+    },
+    {
+      "id": "avigilon-unity-5p0c-h6sl-bo1-ir-wide",
+      "model": "Avigilon Unity 5.0C-H6SL-BO1-IR",
+      "lens": "3.4 mm wide",
+      "angle": 95,
+      "verticalAngle": 69,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://docs-be.avigilon.com/bundle/h6-sl-camera-datasheet/raw/resource/enus/h6-sl-camera-datasheet.pdf#page=3"
+    },
+    {
+      "id": "avigilon-unity-5p0c-h6sl-bo1-ir-tele",
+      "model": "Avigilon Unity 5.0C-H6SL-BO1-IR",
+      "lens": "10.5 mm tele",
+      "angle": 28,
+      "verticalAngle": 21,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://docs-be.avigilon.com/bundle/h6-sl-camera-datasheet/raw/resource/enus/h6-sl-camera-datasheet.pdf#page=3"
+    },
+    {
+      "id": "avigilon-unity-5p0c-h6sl-bo2-ir-wide",
+      "model": "Avigilon Unity 5.0C-H6SL-BO2-IR",
+      "lens": "10.9 mm wide",
+      "angle": 28,
+      "verticalAngle": 21,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://docs-be.avigilon.com/bundle/h6-sl-camera-datasheet/raw/resource/enus/h6-sl-camera-datasheet.pdf#page=3"
+    },
+    {
+      "id": "avigilon-unity-5p0c-h6sl-bo2-ir-tele",
+      "model": "Avigilon Unity 5.0C-H6SL-BO2-IR",
+      "lens": "29 mm tele",
+      "angle": 10,
+      "verticalAngle": 7,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://docs-be.avigilon.com/bundle/h6-sl-camera-datasheet/raw/resource/enus/h6-sl-camera-datasheet.pdf#page=3"
+    },
+    {
+      "id": "avigilon-unity-8p0c-h6sl-bo1-ir-b-wide",
+      "model": "Avigilon Unity 8.0C-H6SL-BO1-IR-B",
+      "lens": "4.4 mm wide",
+      "angle": 103,
+      "verticalAngle": 54,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://docs-be.avigilon.com/bundle/h6-sl-camera-datasheet/raw/resource/enus/h6-sl-camera-datasheet.pdf#page=3"
+    },
+    {
+      "id": "avigilon-unity-8p0c-h6sl-bo1-ir-b-tele",
+      "model": "Avigilon Unity 8.0C-H6SL-BO1-IR-B",
+      "lens": "9.3 mm tele",
+      "angle": 47,
+      "verticalAngle": 26,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://docs-be.avigilon.com/bundle/h6-sl-camera-datasheet/raw/resource/enus/h6-sl-camera-datasheet.pdf#page=3"
     }
   ]
 }
