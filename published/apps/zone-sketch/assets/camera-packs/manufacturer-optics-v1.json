@@ -681,6 +681,276 @@
       "width": 3840,
       "height": 2160,
       "source": "https://www.hikvision.com/content/dam/hikvision/products/S000000001/S000000002/S000000003/S000000025/OFR000041/M000057124/SM000059184/Data_Sheet/DS-2CD2T86G2-4IY-C_Datasheet_V5.7.3_20230218.pdf#page=2"
+    },
+    {
+      "id": "axis-p1465-le-9mm-wide",
+      "model": "AXIS P1465-LE (9 mm)",
+      "lens": "3 mm · wide end",
+      "angle": 117,
+      "verticalAngle": 59,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/en-gb/products/axis-p1465-le/support"
+    },
+    {
+      "id": "axis-p1465-le-9mm-tele",
+      "model": "AXIS P1465-LE (9 mm)",
+      "lens": "9 mm · tele end",
+      "angle": 37,
+      "verticalAngle": 20,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/en-gb/products/axis-p1465-le/support"
+    },
+    {
+      "id": "axis-p1465-le-29mm-wide",
+      "model": "AXIS P1465-LE (29 mm)",
+      "lens": "10.9 mm · wide end",
+      "angle": 29,
+      "verticalAngle": 16,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/en-gb/products/axis-p1465-le/support"
+    },
+    {
+      "id": "axis-p1465-le-29mm-tele",
+      "model": "AXIS P1465-LE (29 mm)",
+      "lens": "29 mm · tele end",
+      "angle": 11,
+      "verticalAngle": 6,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/en-gb/products/axis-p1465-le/support"
+    },
+    {
+      "id": "axis-p3265-lve-9mm-wide",
+      "model": "AXIS P3265-LVE (9 mm)",
+      "lens": "3.4 mm · wide end",
+      "angle": 100,
+      "verticalAngle": 53,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/dam/public/e8/ce/cb/datasheet-axis-p3265-lve-dome-camera-en-US-481106.pdf"
+    },
+    {
+      "id": "axis-p3265-lve-9mm-tele",
+      "model": "AXIS P3265-LVE (9 mm)",
+      "lens": "8.9 mm · tele end",
+      "angle": 36,
+      "verticalAngle": 20,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/dam/public/e8/ce/cb/datasheet-axis-p3265-lve-dome-camera-en-US-481106.pdf"
+    },
+    {
+      "id": "axis-p3265-lve-22mm-wide",
+      "model": "AXIS P3265-LVE (22 mm)",
+      "lens": "9 mm · wide end",
+      "angle": 35,
+      "verticalAngle": 19,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/dam/public/e8/ce/cb/datasheet-axis-p3265-lve-dome-camera-en-US-481106.pdf"
+    },
+    {
+      "id": "axis-p3265-lve-22mm-tele",
+      "model": "AXIS P3265-LVE (22 mm)",
+      "lens": "22 mm · tele end",
+      "angle": 15,
+      "verticalAngle": 9,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/dam/public/e8/ce/cb/datasheet-axis-p3265-lve-dome-camera-en-US-481106.pdf"
+    },
+    {
+      "id": "axis-p3275-lve-10mm-wide",
+      "model": "AXIS P3275-LVE (10 mm)",
+      "lens": "3.4 mm · wide end",
+      "angle": 100,
+      "verticalAngle": 52,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/en-gb/products/axis-p3275-lve"
+    },
+    {
+      "id": "axis-p3275-lve-10mm-tele",
+      "model": "AXIS P3275-LVE (10 mm)",
+      "lens": "9.8 mm · tele end",
+      "angle": 32,
+      "verticalAngle": 18,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/en-gb/products/axis-p3275-lve"
+    },
+    {
+      "id": "axis-p3275-lve-29mm-wide",
+      "model": "AXIS P3275-LVE (29 mm)",
+      "lens": "10.8 mm · wide end",
+      "angle": 29.1,
+      "verticalAngle": 16.4,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/en-gb/products/axis-p3275-lve"
+    },
+    {
+      "id": "axis-p3275-lve-29mm-tele",
+      "model": "AXIS P3275-LVE (29 mm)",
+      "lens": "28.2 mm · tele end",
+      "angle": 11,
+      "verticalAngle": 6.2,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/en-gb/products/axis-p3275-lve"
+    },
+    {
+      "id": "axis-p3277-lve-wide",
+      "model": "AXIS P3277-LVE",
+      "lens": "3 mm · wide end",
+      "angle": 104,
+      "verticalAngle": 76,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://www.axis.com/products/axis-p3277-lve"
+    },
+    {
+      "id": "axis-p3277-lve-tele",
+      "model": "AXIS P3277-LVE",
+      "lens": "8.5 mm · tele end",
+      "angle": 34,
+      "verticalAngle": 26,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://www.axis.com/products/axis-p3277-lve"
+    },
+    {
+      "id": "axis-p3278-lve-wide",
+      "model": "AXIS P3278-LVE",
+      "lens": "4.4 mm · wide end",
+      "angle": 103,
+      "verticalAngle": 56,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.axis.com/en-gb/products/axis-p3278-lve/support"
+    },
+    {
+      "id": "axis-p3278-lve-tele",
+      "model": "AXIS P3278-LVE",
+      "lens": "14.6 mm · tele end",
+      "angle": 29,
+      "verticalAngle": 17,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.axis.com/en-gb/products/axis-p3278-lve/support"
+    },
+    {
+      "id": "axis-m3215-lve-fixed",
+      "model": "AXIS M3215-LVE",
+      "lens": "3.1 mm",
+      "angle": 101,
+      "verticalAngle": 55,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/products/axis-m3215-lve"
+    },
+    {
+      "id": "axis-m3216-lve-fixed",
+      "model": "AXIS M3216-LVE",
+      "lens": "2.9 mm",
+      "angle": 102,
+      "verticalAngle": 73,
+      "width": 2688,
+      "height": 1512,
+      "source": "https://www.axis.com/en-gb/products/axis-m3216-lve"
+    },
+    {
+      "id": "axis-m2048-le-fixed",
+      "model": "AXIS M2048-LE",
+      "lens": "3.7 mm",
+      "angle": 126,
+      "verticalAngle": 67,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.axis.com/products/axis-m2048-le"
+    },
+    {
+      "id": "axis-p1385-e-wide",
+      "model": "AXIS P1385-E",
+      "lens": "2.8 mm · wide end",
+      "angle": 121,
+      "verticalAngle": 64,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/products/axis-p1385-e/support"
+    },
+    {
+      "id": "axis-p1385-e-tele",
+      "model": "AXIS P1385-E",
+      "lens": "13 mm · tele end",
+      "angle": 26,
+      "verticalAngle": 15,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/products/axis-p1385-e/support"
+    },
+    {
+      "id": "axis-p1387-le-wide",
+      "model": "AXIS P1387-LE",
+      "lens": "2.8 mm · wide end",
+      "angle": 112,
+      "verticalAngle": 80,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://www.axis.com/products/axis-p1387-le"
+    },
+    {
+      "id": "axis-p1387-le-tele",
+      "model": "AXIS P1387-LE",
+      "lens": "13 mm · tele end",
+      "angle": 24,
+      "verticalAngle": 18,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://www.axis.com/products/axis-p1387-le"
+    },
+    {
+      "id": "axis-p1388-le-wide",
+      "model": "AXIS P1388-LE",
+      "lens": "3.9 mm · wide end",
+      "angle": 122,
+      "verticalAngle": 64,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.axis.com/products/axis-p1388-le/support"
+    },
+    {
+      "id": "axis-p1388-le-tele",
+      "model": "AXIS P1388-LE",
+      "lens": "10 mm · tele end",
+      "angle": 46,
+      "verticalAngle": 26,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.axis.com/products/axis-p1388-le/support"
+    },
+    {
+      "id": "axis-m2036-le-16x9",
+      "model": "AXIS M2036-LE",
+      "lens": "2.4 mm · 16:9",
+      "angle": 130,
+      "verticalAngle": 71,
+      "width": 2688,
+      "height": 1512,
+      "source": "https://www.axis.com/dam/public/ee/d3/cd/datasheet-axis-m2036-le-bullet-camera-en-US-519726.pdf"
+    },
+    {
+      "id": "axis-m2036-le-4x3",
+      "model": "AXIS M2036-LE",
+      "lens": "2.4 mm · 4:3",
+      "angle": 109,
+      "verticalAngle": 81,
+      "width": 2304,
+      "height": 1728,
+      "source": "https://www.axis.com/dam/public/ee/d3/cd/datasheet-axis-m2036-le-bullet-camera-en-US-519726.pdf"
     }
   ]
 }
