@@ -128,7 +128,7 @@ import {trainer as ac149} from './autocall-4007es-trouble-log.mjs?findr_release=
 
 import {trainer as esp150} from './paradox-esprit-646-troubles.mjs?findr_release=0.47.6';
 
-import {trainer as vs151} from './ge-vigilant-vs2-history.mjs?findr_release=0.47.3';
+import {trainer as vs151} from './ge-vigilant-vs2-history.mjs?findr_release=0.47.7-vs2-maintenance';
 
 import {trainer as lyn152} from './honeywell-l5000-messages.mjs?findr_release=0.47.5';
 

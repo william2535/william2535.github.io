@@ -125,6 +125,89 @@
           "pdfPage": 180
         }
       ]
+    },
+    {
+      "id": "device-maintenance",
+      "parentId": "reports",
+      "label": "Device Maintenance",
+      "kind": "menu",
+      "order": 6,
+      "summary": "Open a fictional maintenance report for detectors; this does not test or control the devices.",
+      "aliases": [
+        "dirty detectors",
+        "detector maintenance",
+        "detector contamination",
+        "sensitivity setting"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 183,
+          "printedPage": 171
+        }
+      ]
+    },
+    {
+      "id": "all-devices",
+      "parentId": "device-maintenance",
+      "label": "All Devices",
+      "kind": "selection",
+      "order": 7,
+      "summary": "Show the LCD sample list with no dirty-percentage filter.",
+      "aliases": [
+        "all detector readings"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 183,
+          "printedPage": 171
+        }
+      ]
+    },
+    {
+      "id": "dirty-20",
+      "parentId": "device-maintenance",
+      "label": "Devices ≥ 20% Dirty",
+      "kind": "selection",
+      "order": 8,
+      "summary": "Include sample detectors at 20% or higher.",
+      "aliases": [
+        "20 percent dirty"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 183,
+          "printedPage": 171
+        }
+      ]
+    },
+    {
+      "id": "dirty-80",
+      "parentId": "device-maintenance",
+      "label": "Devices ≥ 80% Dirty",
+      "kind": "selection",
+      "order": 9,
+      "summary": "Include sample detectors at 80% or higher.",
+      "aliases": [
+        "80 percent dirty"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 183,
+          "printedPage": 171
+        }
+      ]
     }
   ],
   "coverage": {
@@ -134,7 +217,11 @@
       "History",
       "All",
       "Alarm",
-      "LCD output"
+      "LCD output",
+      "Device Maintenance",
+      "All Devices",
+      "Devices ≥ 20% Dirty",
+      "Devices ≥ 80% Dirty"
     ],
     "excludedAreas": [
       "Unverified variants and functions outside this fictional practice scope."
