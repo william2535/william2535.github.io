@@ -98,7 +98,7 @@ import {trainer as be134} from './bell-system-bellagio.mjs?findr_release=0.47.4'
 
 import {trainer as vp135} from './visonic-powermax-pro.mjs?findr_release=0.47.5';
 
-import {trainer as po136} from './potter-pfc-6006.mjs?findr_release=0.46.96';
+import {trainer as po136} from './potter-pfc-6006.mjs?findr_release=0.47.7-potter-lamps';
 
 import {trainer as xt137} from './came-bpt-xts-7ip.mjs?findr_release=0.47.1';
 

@@ -2972,3 +2972,7 @@ button.iq145-tab{cursor:pointer;touch-action:manipulation}
 
 .zeta114-events [data-type=test] strong,.zeta114-events [data-type=technical] strong{background:#c8a735}
 .zeta114-events [data-type=verification] strong{background:#d4b6f2}
+
+.pot136-side li:not([data-pot136-lamp="Power on"]) .on{background:#ffc34e;box-shadow:0 0 4px #ffd870}
+.pot136-side li[data-pot136-lamp="Alarm"] .on{background:#ff4a4a;box-shadow:0 0 4px #ff7373}
+.pot136-practice{font:600 12px system-ui;padding:4px 6px;max-width:100%}

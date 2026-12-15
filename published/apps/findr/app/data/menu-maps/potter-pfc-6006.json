@@ -77,13 +77,57 @@
       ],
       "code": "1",
       "codeType": "local"
+    },
+    {
+      "id": "system-tools",
+      "parentId": "main",
+      "label": "System Tools",
+      "kind": "menu",
+      "order": 3,
+      "summary": "Use the emulator’s practice access. No real access code is collected.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "System Tools · simulated access",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 26
+        }
+      ],
+      "code": "5",
+      "codeType": "local"
+    },
+    {
+      "id": "lamp-test",
+      "parentId": "system-tools",
+      "label": "Lamp Test",
+      "kind": "status",
+      "order": 4,
+      "summary": "The fictional cabinet lights all six indicators and fills the LCD segments. Press ESC to end the lamp test.",
+      "aliases": [
+        "indicator test",
+        "LED test",
+        "LCD segments"
+      ],
+      "simulationStatus": "implemented",
+      "access": "System Tools · simulated access",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 26
+        }
+      ],
+      "code": "6",
+      "codeType": "local"
     }
   ],
   "coverage": {
     "strategy": "Index only the routes supported and confirmed for this model.",
     "mappedAreas": [
       "Main Menu",
-      "View History"
+      "View History",
+      "System Tools",
+      "Lamp Test"
     ],
     "excludedAreas": [
       "Unverified variants and functions outside this fictional practice scope."

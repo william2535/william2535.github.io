@@ -3,7 +3,7 @@ import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../v
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.46.26-cabinet-practice';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.47.7-exact-variants';
+import {trainers} from './registry.mjs?findr_release=0.47.7-potter-lamps';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -1550,16 +1550,18 @@ function pot136Fascia(){
    </div>
    <div class="pot136-bottom">
     <div class="pot136-side">
-     <ul aria-label="Sample panel indicators">${lamps.map(l=>`<li><i class="${l==='Power on'?'on':''}" aria-hidden="true"></i>${l}<span class="pot136-sr">: ${l==='Power on'?'on':'off'}</span></li>`).join('')}</ul>
+     <ul aria-label="Sample panel indicators">${lamps.map(l=>`<li data-pot136-lamp="${esc(l)}"><i class="${l==='Power on'?'on':''}" aria-hidden="true"></i>${l}<span class="pot136-sr">: ${l==='Power on'?'on':'off'}</span></li>`).join('')}</ul>
      <div class="pot136-hardware" aria-label="Inactive controls shown for recognition"><span>Signal silence</span><span>Reset</span><span>Acknowledge</span><span>Fire drill</span></div>
     </div>
-    <div class="pot136-pad">${key('one','1')}${[2,3,4,5,6,7,8,9].map(n=>`<span aria-hidden="true">${n}</span>`).join('')}${key('enter','ENTER','Enter')}<span aria-hidden="true">0</span>${key('esc','ESC','Escape')}</div>
+    <div class="pot136-pad">${key('one','1')}${[2,3,4,5,6,7,8,9].map(n=>n===5?key('five','5'):n===6?key('six','6'):`<span aria-hidden="true">${n}</span>`).join('')}${key('enter','ENTER','Enter')}<span aria-hidden="true">0</span>${key('esc','ESC','Escape')}</div>
    </div>
   </div>
   <div class="pot136-lock" aria-hidden="true"></div><footer>POTTER <span>PFC-6006</span></footer>
  </div><ul class="leds" hidden></ul></div>`;
 }
 function pot136Screen(s){
+ if(s.screen==='access')return '<strong>System Tools access</strong><button type="button" data-key="practice-tools" class="pot136-practice">Use practice access</button>';
+ if(s.screen==='lamps')return '<span class="pot136-sr">Simulated lamp test</span><strong aria-hidden="true">'+esc(s.lines[0])+'</strong><small aria-hidden="true">'+esc(s.lines[1])+'</small>';
  return `<strong${s.screen==='event'?' aria-current="true"':''}>${esc(s.lines[0])}</strong><small${s.screen==='menu'||s.screen==='list'?' aria-current="true"':''}>${esc(s.lines[1])}</small>`;
 }
 
@@ -2821,6 +2823,13 @@ function renderTrainer(t,virtualSite) {
     }
     if(fen160)for(const button of content.querySelectorAll('.fen160-box button[data-key]')){
       button.setAttribute('aria-disabled',String(t.press(state,button.dataset.key)===state));
+    }
+    if(po136){
+      for(const row of content.querySelectorAll('[data-pot136-lamp]')){
+        const lamp=row.dataset.pot136Lamp,on=lamp==='Power on'||screen.screen==='lamps';
+        row.querySelector('i').classList.toggle('on',on);
+        row.querySelector('.pot136-sr').textContent=on?': on':': off';
+      }
     }
     const tdsFocus=tds159&&lcd.contains(document.activeElement)?document.activeElement.dataset.key:null;
     lcd.innerHTML = insp169 ? insp169Screen(screen) : tak168 ? tak168Screen(screen) : eat167 ? eat167Screen(screen) : ven166 ? ven166Screen(screen) : pac165 ? pac165Screen(screen) : nex164 ? nex164Screen(screen) : cas163 ? cas163Screen(screen) : sal162 ? sal162Screen(screen) : acc161 ? acc161Screen(screen) : fen160 ? fen160Screen(screen) : tds159 ? tds159Screen(screen) : nap158 ? nap158Screen(screen) : rad157 ? rad157Screen(screen) : aba156 ? aba156Screen(screen) : far155 ? far155Screen(screen) : cd154 ? cd154Screen(screen) : pa153 ? pa153Screen(screen) : lyn152 ? lyn152Screen(screen) : vs151 ? vs151Screen(screen) : esp150 ? esp150Screen(screen) : ac149 ? ac149Screen(screen) : ultra148 ? ultra148Screen(screen) : dmp147 ? dmp147Screen(screen) : apex146 ? apex146Screen(screen) : iq145 ? iq145Screen(screen) : ats144 ? ats144Screen(screen) : gw143 ? gw143Screen(screen) : ade142 ? ade142Screen(screen) : mir141 ? mir141Screen(screen) : sk140 ? sk140Screen(screen) : es139 ? ess139Screen(screen) : hk138 ? hkc138Screen(screen) : xt137 ? xts137Screen(screen) : po136 ? pot136Screen(screen) : vp135 ? vis135Screen(screen) : be134 ? bell134Screen(screen) : aj133 ? ajax133Screen(screen) : sv132 ? svr132Screen(screen) : ax130 ? axis130Screen(screen) : vi129 ? videx129Screen(screen) : ty128 ? tyco128Screen(screen) : hw127 ? hrde127Screen(state,screen) : ni126 ? nittan126Screen(state,screen) : si124 ? siemens124Screen(state,screen) : fm123 ? fermax123Screen(state,screen) : kf122 ? kfp122Screen(state,screen) : es121 ? est121Screen(screen) : fl120 ? firelite120Screen(state,screen) : cy119 ? cygnus119Screen(state,screen) : ds118 ? sprite118Screen(screen) : bo117 ? bosch117Screen(state,screen) : ai116 ? aip116Screen(state,screen) : ap115 ? ampac115Screen(state,screen) : zt114 ? zeta114Screen(state,screen) : dh113 ? dahua113Screen(state,screen) : fc112 ? fc112Screen(screen) : em111 ? ems111Screen(screen) : gf110 ? gfe110Screen(screen) : sp109 ? spc109Screen(screen,state) : ho108 ? hoch108Screen(screen) : hk107 ? hik107Screen(state,screen) : ax106 ? axis106Screen(state,screen) : se105 ? simplex105Screen(screen) : ca104 ? careAssistScreen(screen) : cf3 ? cf3000Screen(state,screen,{standalone:true}) : exg ? exgoScreen(screen) : (pplus||pnano) ? net2EventsScreen(state,screen) : co125 ? comelit125Screen(state,screen) : (ag4 || air) ? agility4Screen(screen) : o40 ? orisec40kScreen(screen) : sl10 ? sterlingScreen(screen) : emin ? euroMiniScreen(screen) : (r8p || vr8 || t5) ? veritasR8PlusScreen(screen) : s98 ? scantronic9930Screen(screen) : m690 ? ts690Screen(state,screen) : xt2 ? xt2ManagerScreen(state,screen) : p61 ? protec6100Screen(screen) : d20 ? dimension20Screen(screen) : p63 ? protec6300Screen(screen) : id2 ? id2000Screen(screen) : twin ? twinflexScreen(screen) : axis ? axisEnScreen(screen) : pr65 ? protec6500Screen(screen) : pearl ? pearlScreen(screen) : xfp ? castXfpScreen(screen) : cast ? castZfpScreen(screen) : id3 ? id3000Screen(screen) : zp ? zp3Screen(screen) : st ? sentriScreen(screen) : mx4 ? mx4Display(screen) : duo ? duonetScreen(screen) : haes ? haesScreen(screen) : `<strong>${esc(screen.title)}</strong>${dx?morleyRows(screen):cpa?screen.lines.map((line,i)=>`<p${i===0&&screen.current?' aria-current="true"':''}>${esc(line)}</p>`).join(''):matrix}`;
