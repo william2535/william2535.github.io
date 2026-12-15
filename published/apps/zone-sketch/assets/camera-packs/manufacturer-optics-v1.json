@@ -1251,6 +1251,186 @@
       "width": 2560,
       "height": 1920,
       "source": "https://supportportal.hanwhavision.com/global/products/XND-8030R-en"
+    },
+    {
+      "id": "ipro-wv-u2532la-169-wide",
+      "model": "i-PRO WV-U2532LA",
+      "lens": "2.9 mm · wide · 16:9",
+      "angle": 97,
+      "verticalAngle": 54,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u2532la"
+    },
+    {
+      "id": "ipro-wv-u2532la-169-tele",
+      "model": "i-PRO WV-U2532LA",
+      "lens": "7.3 mm · tele · 16:9",
+      "angle": 42,
+      "verticalAngle": 23,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u2532la"
+    },
+    {
+      "id": "ipro-wv-u2532la-43-wide",
+      "model": "i-PRO WV-U2532LA",
+      "lens": "2.9 mm · wide · 4:3",
+      "angle": 72,
+      "verticalAngle": 54,
+      "width": 1600,
+      "height": 1200,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u2532la"
+    },
+    {
+      "id": "ipro-wv-u2532la-43-tele",
+      "model": "i-PRO WV-U2532LA",
+      "lens": "7.3 mm · tele · 4:3",
+      "angle": 31,
+      "verticalAngle": 23,
+      "width": 1600,
+      "height": 1200,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u2532la"
+    },
+    {
+      "id": "ipro-wv-u2542la-169-wide",
+      "model": "i-PRO WV-U2542LA",
+      "lens": "2.9 mm · wide · 16:9",
+      "angle": 100,
+      "verticalAngle": 56,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u2542la"
+    },
+    {
+      "id": "ipro-wv-u2542la-169-tele",
+      "model": "i-PRO WV-U2542LA",
+      "lens": "7.3 mm · tele · 16:9",
+      "angle": 43,
+      "verticalAngle": 24,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u2542la"
+    },
+    {
+      "id": "ipro-wv-u1532la-169-wide",
+      "model": "i-PRO WV-U1532LA",
+      "lens": "2.9 mm · wide · 16:9",
+      "angle": 100,
+      "verticalAngle": 56,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u1532la"
+    },
+    {
+      "id": "ipro-wv-u1532la-169-tele",
+      "model": "i-PRO WV-U1532LA",
+      "lens": "7.3 mm · tele · 16:9",
+      "angle": 43,
+      "verticalAngle": 24,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u1532la"
+    },
+    {
+      "id": "ipro-wv-u1532la-43-wide",
+      "model": "i-PRO WV-U1532LA",
+      "lens": "2.9 mm · wide · 4:3",
+      "angle": 74,
+      "verticalAngle": 56,
+      "width": 1600,
+      "height": 1200,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u1532la"
+    },
+    {
+      "id": "ipro-wv-u1532la-43-tele",
+      "model": "i-PRO WV-U1532LA",
+      "lens": "7.3 mm · tele · 4:3",
+      "angle": 32,
+      "verticalAngle": 24,
+      "width": 1600,
+      "height": 1200,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u1532la"
+    },
+    {
+      "id": "ipro-wv-u1542la-169-wide",
+      "model": "i-PRO WV-U1542LA",
+      "lens": "2.9 mm · wide · 16:9",
+      "angle": 103,
+      "verticalAngle": 57,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u1542la"
+    },
+    {
+      "id": "ipro-wv-u1542la-169-tele",
+      "model": "i-PRO WV-U1542LA",
+      "lens": "7.3 mm · tele · 16:9",
+      "angle": 44,
+      "verticalAngle": 25,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u1542la"
+    },
+    {
+      "id": "ipro-wv-s2536l-169-wide",
+      "model": "i-PRO WV-S2536L",
+      "lens": "2.9 mm · wide · 16:9",
+      "angle": 113,
+      "verticalAngle": 60,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://i-pro.com/products_and_solutions/en/surveillance/products/wv-s2536l"
+    },
+    {
+      "id": "ipro-wv-s2536l-169-tele",
+      "model": "i-PRO WV-S2536L",
+      "lens": "9 mm · tele · 16:9",
+      "angle": 36,
+      "verticalAngle": 20,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://i-pro.com/products_and_solutions/en/surveillance/products/wv-s2536l"
+    },
+    {
+      "id": "ipro-wv-s2536l-43-wide",
+      "model": "i-PRO WV-S2536L",
+      "lens": "2.9 mm · wide · 4:3",
+      "angle": 82,
+      "verticalAngle": 60,
+      "width": 2048,
+      "height": 1536,
+      "source": "https://i-pro.com/products_and_solutions/en/surveillance/products/wv-s2536l"
+    },
+    {
+      "id": "ipro-wv-s2536l-43-tele",
+      "model": "i-PRO WV-S2536L",
+      "lens": "9 mm · tele · 4:3",
+      "angle": 26,
+      "verticalAngle": 20,
+      "width": 2048,
+      "height": 1536,
+      "source": "https://i-pro.com/products_and_solutions/en/surveillance/products/wv-s2536l"
+    },
+    {
+      "id": "ipro-wv-s25700-v2l-169-wide",
+      "model": "i-PRO WV-S25700-V2L",
+      "lens": "4.3 mm · wide · 16:9",
+      "angle": 101,
+      "verticalAngle": 55,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-s25700-v2l"
+    },
+    {
+      "id": "ipro-wv-s25700-v2l-169-tele",
+      "model": "i-PRO WV-S25700-V2L",
+      "lens": "8.6 mm · tele · 16:9",
+      "angle": 52,
+      "verticalAngle": 29,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-s25700-v2l"
     }
   ]
 }
