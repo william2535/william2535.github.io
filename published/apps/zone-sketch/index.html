@@ -3605,7 +3605,7 @@ function checkedCameraPreset(row){
   typeof row.source!=='string'||row.source.length>440)return null;
  try{
   const url=new URL(row.source);
-  if(url.protocol!=='https:'||url.username||url.password||!['assets.hikvision.com','www.hikvision.com','material.dahuasecurity.com','www.axis.com','www.hanwhavision.com','supportportal.hanwhavision.com','i-pro.com','global.uniview.com','www.vivotek.com','www.tp-link.com'].includes(url.hostname))return null;
+  if(url.protocol!=='https:'||url.username||url.password||!['assets.hikvision.com','www.hikvision.com','material.dahuasecurity.com','www.axis.com','www.hanwhavision.com','supportportal.hanwhavision.com','i-pro.com','global.uniview.com','www.vivotek.com','www.tp-link.com'].includes(url.hostname)&&!(url.hostname==='boschsecurityq.blob.core.windows.net'&&['/public/documents/FLEXIDOME_micro_3100_Data_sheet_enUS_118298709131.pdf','/public/documents/FLEXIDOME_outdoor_51_Data_sheet_enUS_98577364107.pdf'].includes(url.pathname)))return null;
  }catch{return null}
  return {id:row.id,model:row.model,lens:row.lens,angle:row.angle,width:row.width,height:row.height,source:row.source,...(row.verticalAngle!==undefined?{verticalAngle:row.verticalAngle}:{})};
 }

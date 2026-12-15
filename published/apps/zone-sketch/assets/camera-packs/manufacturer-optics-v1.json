@@ -2321,6 +2321,126 @@
       "width": 2688,
       "height": 1512,
       "source": "https://www.axis.com/products/axis-m3126-lve/support"
+    },
+    {
+      "id": "bosch-nuv-3702-f02",
+      "model": "Bosch NUV-3702-F02",
+      "lens": "2.49 mm",
+      "angle": 137,
+      "verticalAngle": 72.8,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://boschsecurityq.blob.core.windows.net/public/documents/FLEXIDOME_micro_3100_Data_sheet_enUS_118298709131.pdf#page=4"
+    },
+    {
+      "id": "bosch-nuv-3702-f04",
+      "model": "Bosch NUV-3702-F04",
+      "lens": "3.2 mm",
+      "angle": 106,
+      "verticalAngle": 56,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://boschsecurityq.blob.core.windows.net/public/documents/FLEXIDOME_micro_3100_Data_sheet_enUS_118298709131.pdf#page=4"
+    },
+    {
+      "id": "bosch-nuv-3702-f06",
+      "model": "Bosch NUV-3702-F06",
+      "lens": "6 mm",
+      "angle": 58.5,
+      "verticalAngle": 31.3,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://boschsecurityq.blob.core.windows.net/public/documents/FLEXIDOME_micro_3100_Data_sheet_enUS_118298709131.pdf#page=4"
+    },
+    {
+      "id": "bosch-nuv-3703-f02",
+      "model": "Bosch NUV-3703-F02",
+      "lens": "2.49 mm",
+      "angle": 131.2,
+      "verticalAngle": 91.4,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://boschsecurityq.blob.core.windows.net/public/documents/FLEXIDOME_micro_3100_Data_sheet_enUS_118298709131.pdf#page=5"
+    },
+    {
+      "id": "bosch-nuv-3703-f04",
+      "model": "Bosch NUV-3703-F04",
+      "lens": "3.2 mm",
+      "angle": 100.8,
+      "verticalAngle": 69.2,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://boschsecurityq.blob.core.windows.net/public/documents/FLEXIDOME_micro_3100_Data_sheet_enUS_118298709131.pdf#page=5"
+    },
+    {
+      "id": "bosch-nuv-3703-f06",
+      "model": "Bosch NUV-3703-F06",
+      "lens": "6 mm",
+      "angle": 56.1,
+      "verticalAngle": 39.2,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://boschsecurityq.blob.core.windows.net/public/documents/FLEXIDOME_micro_3100_Data_sheet_enUS_118298709131.pdf#page=5"
+    },
+    {
+      "id": "bosch-nde-5702-a-wide",
+      "model": "Bosch NDE-5702-A",
+      "lens": "3.2 mm wide",
+      "angle": 105,
+      "verticalAngle": 57,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://boschsecurityq.blob.core.windows.net/public/documents/FLEXIDOME_outdoor_51_Data_sheet_enUS_98577364107.pdf#page=6"
+    },
+    {
+      "id": "bosch-nde-5702-a-tele",
+      "model": "Bosch NDE-5702-A",
+      "lens": "10.5 mm tele",
+      "angle": 31,
+      "verticalAngle": 18,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://boschsecurityq.blob.core.windows.net/public/documents/FLEXIDOME_outdoor_51_Data_sheet_enUS_98577364107.pdf#page=6"
+    },
+    {
+      "id": "bosch-nde-5703-a-wide",
+      "model": "Bosch NDE-5703-A",
+      "lens": "3.2 mm wide",
+      "angle": 96,
+      "verticalAngle": 71,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://boschsecurityq.blob.core.windows.net/public/documents/FLEXIDOME_outdoor_51_Data_sheet_enUS_98577364107.pdf#page=6"
+    },
+    {
+      "id": "bosch-nde-5703-a-tele",
+      "model": "Bosch NDE-5703-A",
+      "lens": "10.5 mm tele",
+      "angle": 29,
+      "verticalAngle": 22,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://boschsecurityq.blob.core.windows.net/public/documents/FLEXIDOME_outdoor_51_Data_sheet_enUS_98577364107.pdf#page=6"
+    },
+    {
+      "id": "bosch-nde-5704-a-wide",
+      "model": "Bosch NDE-5704-A",
+      "lens": "3.2 mm wide",
+      "angle": 105,
+      "verticalAngle": 57,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://boschsecurityq.blob.core.windows.net/public/documents/FLEXIDOME_outdoor_51_Data_sheet_enUS_98577364107.pdf#page=6"
+    },
+    {
+      "id": "bosch-nde-5704-a-tele",
+      "model": "Bosch NDE-5704-A",
+      "lens": "10.5 mm tele",
+      "angle": 31,
+      "verticalAngle": 18,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://boschsecurityq.blob.core.windows.net/public/documents/FLEXIDOME_outdoor_51_Data_sheet_enUS_98577364107.pdf#page=6"
     }
   ]
 }
