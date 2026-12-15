@@ -108,7 +108,7 @@ import {trainer as es139} from './esser-iq8control-m.mjs?findr_release=0.47.3';
 
 import {trainer as sk140} from './silent-knight-6808-legacy.mjs?findr_release=0.47.1';
 
-import {trainer as mir141} from './mircom-fx-2000-ds.mjs?findr_release=0.46.96';
+import {trainer as mir141} from './mircom-fx-2000-ds.mjs?findr_release=0.47.7-mircom-queues';
 
 import {trainer as ade142} from './ade-accenta-gen4-lcd.mjs?findr_release=0.47.2';
 

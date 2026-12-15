@@ -26,16 +26,20 @@
   },
   "navigation": [
     {
-      "keys": "Right arrow / Next sample field",
-      "action": "Browse the supported options or sample records."
+      "keys": "History · Right / Next demo field",
+      "action": "Advance to the next event or read the next field on the current record."
     },
     {
-      "keys": "Select",
-      "action": "Open the supported option."
+      "keys": "History · Select / Close FINDR history practice",
+      "action": "Open View Locally or return to standby using the demo close button."
     },
     {
-      "keys": "Close FINDR history",
-      "action": "Return from the current menu."
+      "keys": "View triggers · Up / Down",
+      "action": "Browse the sample trigger IDs and types; scroll down to Exit."
+    },
+    {
+      "keys": "View triggers · Right / Select",
+      "action": "Tap Right to show or hide location; Select on Exit returns to standby."
     }
   ],
   "nodes": [
@@ -52,7 +56,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 17
+          "pdfPage": 17,
+          "printedPage": 17
         }
       ]
     },
@@ -69,7 +74,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 17
+          "pdfPage": 17,
+          "printedPage": 17
         }
       ]
     },
@@ -86,7 +92,51 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 17
+          "pdfPage": 17,
+          "printedPage": 17
+        }
+      ]
+    },
+    {
+      "id": "view-triggers",
+      "parentId": null,
+      "label": "View triggers",
+      "kind": "menu",
+      "order": 4,
+      "summary": "In the trainer, choose Open sample View triggers to browse the fictional trigger IDs and types. Use Up and Down to move; select Exit to return to standby.",
+      "aliases": [
+        "configured triggers",
+        "trigger ID"
+      ],
+      "simulationStatus": "implemented",
+      "access": "FINDR offline practice shortcut · no live programming",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 12,
+          "printedPage": 12
+        }
+      ]
+    },
+    {
+      "id": "trigger-location",
+      "parentId": "view-triggers",
+      "label": "View assigned trigger location",
+      "kind": "status",
+      "order": 5,
+      "summary": "Preview the location assigned to the highlighted trigger without changing the record. The trainer uses a Right tap instead of the real receiver’s Right hold.",
+      "aliases": [
+        "trigger location",
+        "where is this trigger assigned",
+        "assigned room"
+      ],
+      "simulationStatus": "implemented",
+      "access": "FINDR offline practice shortcut · no live programming",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 12,
+          "printedPage": 12
         }
       ]
     }
@@ -96,7 +146,9 @@
     "mappedAreas": [
       "Alarm History",
       "View Locally",
-      "Local event details"
+      "Local event details",
+      "View triggers",
+      "Assigned trigger location"
     ],
     "excludedAreas": [
       "Unverified variants and functions outside this fictional practice scope."

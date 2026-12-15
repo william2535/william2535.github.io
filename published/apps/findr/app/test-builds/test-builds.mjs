@@ -3,7 +3,7 @@ import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../v
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.46.26-cabinet-practice';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.47.7-est3-reports';
+import {trainers} from './registry.mjs?findr_release=0.47.7-mircom-queues';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.43.131';
 
 const content = document.querySelector('#content');
@@ -1439,9 +1439,9 @@ function mir141Fascia(){
   <div class="mir141-face">
    <div class="mir141-status" aria-hidden="true"><span class="on">AC</span><span>CPU</span><span>GND</span></div>
    <div class="mir141-screen"><div class="lcd" role="status" aria-label="FX-2000 New DS four-line display"></div></div>
-   <div class="mir141-navigation"><button type="button" data-key="up" aria-label="Previous trouble">△</button><span>M</span><span>◁</span><span>↵</span><span>▷</span><span>X</span><button type="button" data-key="down" aria-label="Next trouble">▽</button><span>?</span></div>
-   <div class="mir141-queues">${labels.map(([one,two,type])=>type==='trouble'?
-    '<button type="button" data-key="trouble-queue" aria-label="Trouble Queue"><i></i><b>TBL<br>QUEUE</b></button>':
+   <div class="mir141-navigation"><button type="button" data-key="up" aria-label="Previous queue item">△</button><span>M</span><span>◁</span><span>↵</span><span>▷</span><span>X</span><button type="button" data-key="down" aria-label="Next queue item">▽</button><span>?</span></div>
+   <div class="mir141-queues">${labels.map(([one,two,type])=>type!=='neutral'?
+    `<button type="button" class="${type}" data-key="${type}-queue" aria-label="${{alarm:'Alarm Queue',sup:'Supervisory Queue',trouble:'Trouble Queue',building:'Building Queue'}[type]}"><i></i><b>${one}<br>${two}</b></button>`:
     `<span class="${type}" aria-hidden="true"><i></i><b>${one}<br>${two}</b></span>`).join('')}</div>
   </div><div class="mir141-brand">MIRCOM <small>FX-2000 · NEW DS</small></div><i class="mir141-latch" aria-hidden="true"></i><ul class="leds" hidden></ul>
  </div>`;
@@ -3283,7 +3283,7 @@ function renderTrainer(t,virtualSite) {
     }
     if(mir141){
       const front=content.querySelector('.mir141-case');
-      front.querySelector('[data-key="trouble-queue"]').setAttribute('aria-pressed',String(screen.screen==='queue'));
+      for(const button of front.querySelectorAll('[data-key$="-queue"]'))button.setAttribute('aria-pressed',String(screen.queue===button.dataset.key));
       for(const key of ['up','down'])front.querySelector('[data-key="'+key+'"]').setAttribute('aria-disabled',String(screen.screen!=='queue'));
     }
     if(sk140){

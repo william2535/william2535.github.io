@@ -52,7 +52,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 48
+          "pdfPage": 48,
+          "printedPage": 42
         }
       ]
     },
@@ -69,7 +70,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 48
+          "pdfPage": 48,
+          "printedPage": 42
         }
       ],
       "code": "0",
@@ -88,7 +90,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 48
+          "pdfPage": 48,
+          "printedPage": 42
         }
       ],
       "code": "1",
@@ -107,7 +110,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 48
+          "pdfPage": 48,
+          "printedPage": 42
         }
       ],
       "code": "2",
@@ -126,7 +130,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 48
+          "pdfPage": 48,
+          "printedPage": 42
         }
       ],
       "code": "3",
@@ -145,10 +150,226 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 48
+          "pdfPage": 48,
+          "printedPage": 42
         }
       ],
       "code": "4",
+      "codeType": "local"
+    },
+    {
+      "id": "alarm-show-options",
+      "parentId": "alarm",
+      "label": "Show Options",
+      "kind": "menu",
+      "order": 7,
+      "summary": "Open the read-only view options for this sample history category.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 48,
+          "printedPage": 42
+        }
+      ],
+      "code": "1",
+      "codeType": "local"
+    },
+    {
+      "id": "alarm-view-by-entry-number",
+      "parentId": "alarm-show-options",
+      "label": "View by Entry Number",
+      "kind": "status",
+      "order": 8,
+      "summary": "Jump to a fictional entry in this category. Single-digit selection is specific to the trainer.",
+      "aliases": [
+        "jump to entry",
+        "entry number"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 48,
+          "printedPage": 42
+        }
+      ],
+      "code": "0",
+      "codeType": "local"
+    },
+    {
+      "id": "fault-show-options",
+      "parentId": "fault",
+      "label": "Show Options",
+      "kind": "menu",
+      "order": 9,
+      "summary": "Open the read-only view options for this sample history category.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 48,
+          "printedPage": 42
+        }
+      ],
+      "code": "1",
+      "codeType": "local"
+    },
+    {
+      "id": "fault-view-by-entry-number",
+      "parentId": "fault-show-options",
+      "label": "View by Entry Number",
+      "kind": "status",
+      "order": 10,
+      "summary": "Jump to a fictional entry in this category. Single-digit selection is specific to the trainer.",
+      "aliases": [
+        "jump to entry",
+        "entry number"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 48,
+          "printedPage": 42
+        }
+      ],
+      "code": "0",
+      "codeType": "local"
+    },
+    {
+      "id": "disable-show-options",
+      "parentId": "disable",
+      "label": "Show Options",
+      "kind": "menu",
+      "order": 11,
+      "summary": "Open the read-only view options for this sample history category.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 48,
+          "printedPage": 42
+        }
+      ],
+      "code": "1",
+      "codeType": "local"
+    },
+    {
+      "id": "disable-view-by-entry-number",
+      "parentId": "disable-show-options",
+      "label": "View by Entry Number",
+      "kind": "status",
+      "order": 12,
+      "summary": "Jump to a fictional entry in this category. Single-digit selection is specific to the trainer.",
+      "aliases": [
+        "jump to entry",
+        "entry number"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 48,
+          "printedPage": 42
+        }
+      ],
+      "code": "0",
+      "codeType": "local"
+    },
+    {
+      "id": "system-show-options",
+      "parentId": "system",
+      "label": "Show Options",
+      "kind": "menu",
+      "order": 13,
+      "summary": "Open the read-only view options for this sample history category.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 48,
+          "printedPage": 42
+        }
+      ],
+      "code": "1",
+      "codeType": "local"
+    },
+    {
+      "id": "system-view-by-entry-number",
+      "parentId": "system-show-options",
+      "label": "View by Entry Number",
+      "kind": "status",
+      "order": 14,
+      "summary": "Jump to a fictional entry in this category. Single-digit selection is specific to the trainer.",
+      "aliases": [
+        "jump to entry",
+        "entry number"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 48,
+          "printedPage": 42
+        }
+      ],
+      "code": "0",
+      "codeType": "local"
+    },
+    {
+      "id": "io-show-options",
+      "parentId": "io",
+      "label": "Show Options",
+      "kind": "menu",
+      "order": 15,
+      "summary": "Open the read-only view options for this sample history category.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 48,
+          "printedPage": 42
+        }
+      ],
+      "code": "1",
+      "codeType": "local"
+    },
+    {
+      "id": "io-view-by-entry-number",
+      "parentId": "io-show-options",
+      "label": "View by Entry Number",
+      "kind": "status",
+      "order": 16,
+      "summary": "Jump to a fictional entry in this category. Single-digit selection is specific to the trainer.",
+      "aliases": [
+        "jump to entry",
+        "entry number"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 48,
+          "printedPage": 42
+        }
+      ],
+      "code": "0",
       "codeType": "local"
     }
   ],
@@ -160,10 +381,13 @@
       "Fault",
       "Disable history",
       "System",
-      "I/O"
+      "I/O",
+      "Show Options",
+      "View by Entry Number"
     ],
     "excludedAreas": [
-      "Unverified variants and functions outside this fictional practice scope."
+      "Unverified variants and functions outside this fictional practice scope.",
+      "Date lookup, printing, and all live operations."
     ],
     "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
   },

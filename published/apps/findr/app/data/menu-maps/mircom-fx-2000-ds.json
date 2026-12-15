@@ -30,8 +30,8 @@
       "action": "Browse the supported options or sample records."
     },
     {
-      "keys": "Trouble Queue",
-      "action": "Open the supported option."
+      "keys": "ALM / SUP / TBL / BLDG QUEUE",
+      "action": "Select the active queue. The latest fictional event is shown first."
     }
   ],
   "nodes": [
@@ -51,7 +51,72 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 10
+          "pdfPage": 10,
+          "printedPage": 7
+        }
+      ]
+    },
+    {
+      "id": "alarm",
+      "parentId": null,
+      "label": "Alarm Queue",
+      "kind": "status",
+      "order": 2,
+      "summary": "Select this fascia key to see the latest fictional item, then use the cyan arrows. This is an active queue, not event history.",
+      "aliases": [
+        "active alarms",
+        "current alarms"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": 6
+        }
+      ]
+    },
+    {
+      "id": "supervisory",
+      "parentId": null,
+      "label": "Supervisory Queue",
+      "kind": "status",
+      "order": 3,
+      "summary": "Select this fascia key to see the latest fictional item, then use the cyan arrows. This is an active queue, not event history.",
+      "aliases": [
+        "sup queue",
+        "current supervisory"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": 6
+        }
+      ]
+    },
+    {
+      "id": "building",
+      "parentId": null,
+      "label": "Building Queue",
+      "kind": "status",
+      "order": 4,
+      "summary": "Select this fascia key to see the latest fictional item, then use the cyan arrows. This is an active queue, not event history.",
+      "aliases": [
+        "monitor queue",
+        "building monitor",
+        "bldg queue"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 10,
+          "printedPage": 7
         }
       ]
     }
@@ -59,7 +124,10 @@
   "coverage": {
     "strategy": "Index only the routes supported and confirmed for this model.",
     "mappedAreas": [
-      "Trouble Queue"
+      "Trouble Queue",
+      "Alarm Queue",
+      "Supervisory Queue",
+      "Building Queue"
     ],
     "excludedAreas": [
       "Unverified variants and functions outside this fictional practice scope."

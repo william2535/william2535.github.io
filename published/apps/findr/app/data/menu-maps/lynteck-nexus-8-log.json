@@ -55,7 +55,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 11
+          "pdfPage": 11,
+          "printedPage": 21
         }
       ]
     }

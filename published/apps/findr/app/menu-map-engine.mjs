@@ -178,7 +178,12 @@ export function menuReferenceText(map,node) {
   const path=menuBreadcrumbs(map,node.id);
   const sources=(node.sourceRefs||[]).map(ref=>{
     const source=map.sources.find(s=>s.id===ref.sourceId);
-    return `${source?.title || ref.sourceId} — ${source?.edition || ''}${source?.sectionAnchors===true?`; ${ref.section}`:`; printed p${ref.printedPage}; PDF p${ref.pdfPage}`}\n${menuSourceLink(source,ref)}`;
+    const printed=String(ref.printedPage??'').trim();
+    const page=Number.isInteger(ref.pdfPage)&&ref.pdfPage>0?(source?.pageQuery?'Viewer p':'PDF p')+ref.pdfPage:'';
+    const location=source?.sectionAnchors===true?[ref.section]:[printed?'printed p'+printed:'',page];
+    const label=[source?.title||ref.sourceId,source?.edition].filter(Boolean).join(' — ');
+    const link=menuSourceLink(source,ref);
+    return [label,...location.filter(Boolean)].join('; ')+(link?'\n'+link:'');
   });
   const conditions=[...new Set(path.flatMap(part=>part.conditions||[]))];
   const lines=[`${map.title}: ${node.label}`,`Baseline: ${flatText(map.baseline)}`,`Path: ${path.map(n=>(n.code!==null&&n.code!==undefined?`${n.code} `:'')+n.label).join(' → ')}`,`Entry type: ${menuNodeKind(node)}`];
