@@ -2301,6 +2301,26 @@
       "width": 3840,
       "height": 2160,
       "source": "https://www.tp-link.com/nordic/business-networking/vigi-network-camera/vigi-c485/v1%20%282.8mm%20lens%29/"
+    },
+    {
+      "id": "axis-m3125-lve-fixed",
+      "model": "AXIS M3125-LVE",
+      "lens": "2.9 mm",
+      "angle": 110,
+      "verticalAngle": 60,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/products/axis-m3125-lve/support"
+    },
+    {
+      "id": "axis-m3126-lve-fixed",
+      "model": "AXIS M3126-LVE",
+      "lens": "2.4 mm",
+      "angle": 130,
+      "verticalAngle": 73,
+      "width": 2688,
+      "height": 1512,
+      "source": "https://www.axis.com/products/axis-m3126-lve/support"
     }
   ]
 }
