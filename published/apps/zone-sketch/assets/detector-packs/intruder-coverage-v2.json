@@ -745,6 +745,272 @@
         "max": 3,
         "example": 2.3
       }
+    },
+    {
+      "id": "optex-flx-s-st",
+      "model": "OPTEX FLX-S-ST",
+      "kind": "pir",
+      "angle": 85,
+      "reachM": 12,
+      "source": "https://www.optex-europe.com/products/intrusion-detection/ranges/flipx-series",
+      "mount": {
+        "min": 2,
+        "max": 3,
+        "example": 2.4,
+        "note": "Wide lens profile."
+      }
+    },
+    {
+      "id": "optex-flx-s-dt",
+      "model": "OPTEX FLX-S-DT",
+      "kind": "dual",
+      "angle": 85,
+      "reachM": 12,
+      "source": "https://www.optex-europe.com/products/intrusion-detection/ranges/flipx-series",
+      "mount": {
+        "min": 2,
+        "max": 3,
+        "example": 2.4,
+        "note": "Wide lens profile."
+      }
+    },
+    {
+      "id": "optex-flx-p-st",
+      "model": "OPTEX FLX-P-ST",
+      "kind": "pir",
+      "angle": 85,
+      "reachM": 15,
+      "source": "https://www.optex-europe.com/products/intrusion-detection/ranges/flipx-series",
+      "mount": {
+        "min": 2,
+        "max": 3,
+        "example": 2.4,
+        "note": "Wide lens profile."
+      }
+    },
+    {
+      "id": "optex-flx-p-dt",
+      "model": "OPTEX FLX-P-DT",
+      "kind": "dual",
+      "angle": 85,
+      "reachM": 15,
+      "source": "https://www.optex-europe.com/products/intrusion-detection/ranges/flipx-series",
+      "mount": {
+        "min": 2,
+        "max": 3,
+        "example": 2.4,
+        "note": "Wide lens profile."
+      }
+    },
+    {
+      "id": "optex-flx-a-am",
+      "model": "OPTEX FLX-A-AM",
+      "kind": "pir",
+      "angle": 85,
+      "reachM": 15,
+      "source": "https://www.optex-europe.com/products/intrusion-detection/ranges/flipx-series",
+      "mount": {
+        "min": 2,
+        "max": 3,
+        "example": 2.4,
+        "note": "Wide lens profile."
+      }
+    },
+    {
+      "id": "optex-flx-a-dam",
+      "model": "OPTEX FLX-A-DAM",
+      "kind": "dual",
+      "angle": 85,
+      "reachM": 15,
+      "source": "https://www.optex-europe.com/products/intrusion-detection/ranges/flipx-series",
+      "mount": {
+        "min": 2,
+        "max": 3,
+        "example": 2.4,
+        "note": "Wide lens profile."
+      }
+    },
+    {
+      "id": "optex-cx-702",
+      "model": "OPTEX CX-702",
+      "kind": "pir",
+      "angle": 85,
+      "reachM": 21,
+      "source": "https://www.optex-europe.com/products/intrusion-detection/cx-702c",
+      "mount": {
+        "min": 1.5,
+        "max": 3.6,
+        "example": 2.4,
+        "note": "Wide lens profile."
+      }
+    },
+    {
+      "id": "optex-cx-702rs",
+      "model": "OPTEX CX-702RS",
+      "kind": "pir",
+      "angle": 90,
+      "reachM": 21,
+      "source": "https://www.optex-europe.com/products/intrusion-detection/cx-702rs",
+      "mount": {
+        "min": 1.5,
+        "max": 3.6,
+        "example": 2.4,
+        "note": "Wide lens profile."
+      }
+    },
+    {
+      "id": "optex-cx-702-mkii",
+      "model": "OPTEX CX-702-MKII",
+      "kind": "pir",
+      "angle": 90,
+      "reachM": 21,
+      "source": "https://www.optex-europe.com/products/intrusion-detection/cx-702-mkii",
+      "mount": {
+        "min": 1.5,
+        "max": 3.6,
+        "example": 2.4,
+        "note": "Wide lens profile."
+      }
+    },
+    {
+      "id": "optex-fx-360",
+      "model": "OPTEX FX-360",
+      "kind": "radial",
+      "angle": 360,
+      "reachM": 6,
+      "source": "https://www.optex-europe.com/products/indoor-intrusion-detection/fx-360",
+      "mount": {
+        "min": 2.4,
+        "max": 3.6,
+        "example": 3.6,
+        "note": "Up to 12 m diameter; pattern depends on mounting height."
+      }
+    },
+    {
+      "id": "optex-sx-360z",
+      "model": "OPTEX SX-360Z",
+      "kind": "radial",
+      "angle": 360,
+      "reachM": 9,
+      "source": "https://www.optex-europe.com/products/intrusion-detection/sx-360z",
+      "mount": {
+        "min": 2.4,
+        "max": 5,
+        "example": 3,
+        "note": "18 m diameter with lens adjusted for mount height."
+      }
+    },
+    {
+      "id": "optex-ap-360b",
+      "model": "OPTEX AP-360B",
+      "kind": "radial",
+      "angle": 360,
+      "reachM": 3,
+      "source": "https://www.optex-europe.com/products/intrusion-detection/ap360b",
+      "mount": {
+        "min": 2.5,
+        "max": 4.5,
+        "example": 4.5,
+        "note": "6 m diameter at 4.5 m mounting."
+      }
+    },
+    {
+      "id": "optex-ap-360br",
+      "model": "OPTEX AP-360BR",
+      "kind": "radial",
+      "angle": 360,
+      "reachM": 3,
+      "source": "https://www.optex-europe.com/products/intrusion-detection/ap360br",
+      "mount": {
+        "min": 2.5,
+        "max": 4.5,
+        "example": 4.5,
+        "note": "6 m diameter at 4.5 m mounting."
+      }
+    },
+    {
+      "id": "optex-vxi-st",
+      "model": "OPTEX VXI-ST",
+      "kind": "pir",
+      "angle": 90,
+      "reachM": 12,
+      "source": "https://www.optex-europe.com/products/intrusion-detection/ranges/vx-infinity-series",
+      "mount": {
+        "min": 0.8,
+        "max": 1.2,
+        "example": 1,
+        "note": "Outdoor maximum coverage profile."
+      }
+    },
+    {
+      "id": "optex-vxi-am",
+      "model": "OPTEX VXI-AM",
+      "kind": "pir",
+      "angle": 90,
+      "reachM": 12,
+      "source": "https://www.optex-europe.com/products/intrusion-detection/ranges/vx-infinity-series",
+      "mount": {
+        "min": 0.8,
+        "max": 1.2,
+        "example": 1,
+        "note": "Outdoor maximum coverage profile."
+      }
+    },
+    {
+      "id": "optex-vxi-r",
+      "model": "OPTEX VXI-R",
+      "kind": "pir",
+      "angle": 90,
+      "reachM": 12,
+      "source": "https://www.optex-europe.com/products/intrusion-detection/ranges/vx-infinity-series",
+      "mount": {
+        "min": 0.8,
+        "max": 1.2,
+        "example": 1,
+        "note": "Outdoor maximum coverage profile."
+      }
+    },
+    {
+      "id": "optex-vxi-ram",
+      "model": "OPTEX VXI-RAM",
+      "kind": "pir",
+      "angle": 90,
+      "reachM": 12,
+      "source": "https://www.optex-europe.com/products/intrusion-detection/ranges/vx-infinity-series",
+      "mount": {
+        "min": 0.8,
+        "max": 1.2,
+        "example": 1,
+        "note": "Outdoor maximum coverage profile."
+      }
+    },
+    {
+      "id": "optex-vxi-dam",
+      "model": "OPTEX VXI-DAM",
+      "kind": "dual",
+      "angle": 90,
+      "reachM": 12,
+      "source": "https://www.optex-europe.com/products/intrusion-detection/ranges/vx-infinity-series",
+      "mount": {
+        "min": 0.8,
+        "max": 1.2,
+        "example": 1,
+        "note": "Outdoor maximum coverage profile."
+      }
+    },
+    {
+      "id": "optex-vxi-rdam",
+      "model": "OPTEX VXI-RDAM",
+      "kind": "dual",
+      "angle": 90,
+      "reachM": 12,
+      "source": "https://www.optex-europe.com/products/intrusion-detection/ranges/vx-infinity-series",
+      "mount": {
+        "min": 0.8,
+        "max": 1.2,
+        "example": 1,
+        "note": "Outdoor maximum coverage profile."
+      }
     }
   ]
 }

@@ -951,6 +951,306 @@
       "width": 2304,
       "height": 1728,
       "source": "https://www.axis.com/dam/public/ee/d3/cd/datasheet-axis-m2036-le-bullet-camera-en-US-519726.pdf"
+    },
+    {
+      "id": "hanwha-qno-c8083r-wide",
+      "model": "Hanwha Vision QNO-C8083R",
+      "lens": "3.2 mm · wide end",
+      "angle": 95,
+      "verticalAngle": 69,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://www.hanwhavision.com/global/products/product-details/QNO-C8083R"
+    },
+    {
+      "id": "hanwha-qno-c8083r-tele",
+      "model": "Hanwha Vision QNO-C8083R",
+      "lens": "10.2 mm · tele end",
+      "angle": 29,
+      "verticalAngle": 21,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://www.hanwhavision.com/global/products/product-details/QNO-C8083R"
+    },
+    {
+      "id": "hanwha-qnv-c8083r-wide",
+      "model": "Hanwha Vision QNV-C8083R",
+      "lens": "3.2 mm · wide end",
+      "angle": 95,
+      "verticalAngle": 69,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://supportportal.hanwhavision.com/us/products/QNV-C8083R-en"
+    },
+    {
+      "id": "hanwha-qnv-c8083r-tele",
+      "model": "Hanwha Vision QNV-C8083R",
+      "lens": "10.2 mm · tele end",
+      "angle": 29,
+      "verticalAngle": 21,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://supportportal.hanwhavision.com/us/products/QNV-C8083R-en"
+    },
+    {
+      "id": "hanwha-qnd-6082r-wide",
+      "model": "Hanwha Vision QND-6082R",
+      "lens": "3.2 mm · wide end",
+      "angle": 109,
+      "verticalAngle": 58,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://supportportal.hanwhavision.com/global/products/QND-6082R-en"
+    },
+    {
+      "id": "hanwha-qnd-6082r-tele",
+      "model": "Hanwha Vision QND-6082R",
+      "lens": "10 mm · tele end",
+      "angle": 33,
+      "verticalAngle": 18,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://supportportal.hanwhavision.com/global/products/QND-6082R-en"
+    },
+    {
+      "id": "hanwha-qno-6082r-wide",
+      "model": "Hanwha Vision QNO-6082R",
+      "lens": "3.2 mm · wide end",
+      "angle": 109,
+      "verticalAngle": 58,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://supportportal.hanwhavision.com/global/products/QNO-6082R-en"
+    },
+    {
+      "id": "hanwha-qno-6082r-tele",
+      "model": "Hanwha Vision QNO-6082R",
+      "lens": "10 mm · tele end",
+      "angle": 33,
+      "verticalAngle": 18,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://supportportal.hanwhavision.com/global/products/QNO-6082R-en"
+    },
+    {
+      "id": "hanwha-qnd-8010r-fixed",
+      "model": "Hanwha Vision QND-8010R",
+      "lens": "2.8 mm",
+      "angle": 105,
+      "verticalAngle": 77,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://supportportal.hanwhavision.com/global/products/QND-8010R-en"
+    },
+    {
+      "id": "hanwha-qnd-8020r-fixed",
+      "model": "Hanwha Vision QND-8020R",
+      "lens": "4 mm",
+      "angle": 80,
+      "verticalAngle": 59,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://www.hanwhavision.com/uk/products/product-details/QND-8020R"
+    },
+    {
+      "id": "hanwha-qno-c9083r-wide",
+      "model": "Hanwha Vision QNO-C9083R",
+      "lens": "3.2 mm · wide end",
+      "angle": 104,
+      "verticalAngle": 55,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://supportportal.hanwhavision.com/mea/products/QNO-C9083R-en"
+    },
+    {
+      "id": "hanwha-qno-c9083r-tele",
+      "model": "Hanwha Vision QNO-C9083R",
+      "lens": "10.2 mm · tele end",
+      "angle": 31,
+      "verticalAngle": 17,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://supportportal.hanwhavision.com/mea/products/QNO-C9083R-en"
+    },
+    {
+      "id": "hanwha-qnv-c9083r-wide",
+      "model": "Hanwha Vision QNV-C9083R",
+      "lens": "3.2 mm · wide end",
+      "angle": 104,
+      "verticalAngle": 55,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://supportportal.hanwhavision.com/ko/products/QNV-C9083R-en"
+    },
+    {
+      "id": "hanwha-qnv-c9083r-tele",
+      "model": "Hanwha Vision QNV-C9083R",
+      "lens": "10.2 mm · tele end",
+      "angle": 31,
+      "verticalAngle": 17,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://supportportal.hanwhavision.com/ko/products/QNV-C9083R-en"
+    },
+    {
+      "id": "hanwha-qno-c6083r-wide",
+      "model": "Hanwha Vision QNO-C6083R",
+      "lens": "3.2 mm · wide end",
+      "angle": 102,
+      "verticalAngle": 55,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://supportportal.hanwhavision.com/global/products/QNO-C6083R-en"
+    },
+    {
+      "id": "hanwha-qno-c6083r-tele",
+      "model": "Hanwha Vision QNO-C6083R",
+      "lens": "10.2 mm · tele end",
+      "angle": 32,
+      "verticalAngle": 18,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://supportportal.hanwhavision.com/global/products/QNO-C6083R-en"
+    },
+    {
+      "id": "hanwha-qnv-c6083r-wide",
+      "model": "Hanwha Vision QNV-C6083R",
+      "lens": "3.2 mm · wide end",
+      "angle": 102,
+      "verticalAngle": 55,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://supportportal.hanwhavision.com/en-ca/products/QNV-C6083R-en"
+    },
+    {
+      "id": "hanwha-qnv-c6083r-tele",
+      "model": "Hanwha Vision QNV-C6083R",
+      "lens": "10.2 mm · tele end",
+      "angle": 32,
+      "verticalAngle": 18,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://supportportal.hanwhavision.com/en-ca/products/QNV-C6083R-en"
+    },
+    {
+      "id": "hanwha-xnv-c6083r-wide",
+      "model": "Hanwha Vision XNV-C6083R",
+      "lens": "2.8 mm · wide end",
+      "angle": 120,
+      "verticalAngle": 63,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://supportportal.hanwhavision.com/global/products/XNV-C6083R-en"
+    },
+    {
+      "id": "hanwha-xnv-c6083r-tele",
+      "model": "Hanwha Vision XNV-C6083R",
+      "lens": "12 mm · tele end",
+      "angle": 27,
+      "verticalAngle": 15,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://supportportal.hanwhavision.com/global/products/XNV-C6083R-en"
+    },
+    {
+      "id": "hanwha-xno-c6083r-wide",
+      "model": "Hanwha Vision XNO-C6083R",
+      "lens": "2.8 mm · wide end",
+      "angle": 120,
+      "verticalAngle": 63,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://supportportal.hanwhavision.com/global/products/XNO-C6083R-en"
+    },
+    {
+      "id": "hanwha-xno-c6083r-tele",
+      "model": "Hanwha Vision XNO-C6083R",
+      "lens": "12 mm · tele end",
+      "angle": 27,
+      "verticalAngle": 15,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://supportportal.hanwhavision.com/global/products/XNO-C6083R-en"
+    },
+    {
+      "id": "hanwha-xno-c9083r-wide",
+      "model": "Hanwha Vision XNO-C9083R",
+      "lens": "4.4 mm · wide end",
+      "angle": 113,
+      "verticalAngle": 58,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://supportportal.hanwhavision.com/us/products/XNO-C9083R-en"
+    },
+    {
+      "id": "hanwha-xno-c9083r-tele",
+      "model": "Hanwha Vision XNO-C9083R",
+      "lens": "9.3 mm · tele end",
+      "angle": 47,
+      "verticalAngle": 26,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://supportportal.hanwhavision.com/us/products/XNO-C9083R-en"
+    },
+    {
+      "id": "hanwha-qne-8011r-fixed",
+      "model": "Hanwha Vision QNE-8011R",
+      "lens": "2.8 mm",
+      "angle": 105,
+      "verticalAngle": 77,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://supportportal.hanwhavision.com/us/products/QNE-8011R-en"
+    },
+    {
+      "id": "hanwha-qne-8021r-fixed",
+      "model": "Hanwha Vision QNE-8021R",
+      "lens": "4 mm",
+      "angle": 81,
+      "verticalAngle": 58,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://supportportal.hanwhavision.com/global/products/QNE-8021R-en"
+    },
+    {
+      "id": "hanwha-qno-8020r-fixed",
+      "model": "Hanwha Vision QNO-8020R",
+      "lens": "4 mm",
+      "angle": 80,
+      "verticalAngle": 59,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://supportportal.hanwhavision.com/global/products/QNO-8020R-en"
+    },
+    {
+      "id": "hanwha-qnv-8020r-fixed",
+      "model": "Hanwha Vision QNV-8020R",
+      "lens": "4 mm",
+      "angle": 80,
+      "verticalAngle": 59,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://supportportal.hanwhavision.com/uk/products/QNV-8020R-en"
+    },
+    {
+      "id": "hanwha-xnd-8020r-fixed",
+      "model": "Hanwha Vision XND-8020R",
+      "lens": "3.7 mm",
+      "angle": 98,
+      "verticalAngle": 72,
+      "width": 2560,
+      "height": 1920,
+      "source": "https://supportportal.hanwhavision.com/global/products/XND-8020R-en"
+    },
+    {
+      "id": "hanwha-xnd-8030r-fixed",
+      "model": "Hanwha Vision XND-8030R",
+      "lens": "4.6 mm",
+      "angle": 77.9,
+      "verticalAngle": 57.9,
+      "width": 2560,
+      "height": 1920,
+      "source": "https://supportportal.hanwhavision.com/global/products/XND-8030R-en"
     }
   ]
 }
