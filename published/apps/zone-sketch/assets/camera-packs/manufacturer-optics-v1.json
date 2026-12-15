@@ -1671,6 +1671,296 @@
       "width": 2560,
       "height": 1440,
       "source": "https://global.uniview.com/de/Uniarch/Cameras/IPC-D114-PF28%2840%29/"
+    },
+    {
+      "id": "vivotek-fd9367-ehtv-v2-wide",
+      "model": "VIVOTEK FD9367-EHTV-V2",
+      "lens": "2.7 mm · wide",
+      "angle": 110,
+      "verticalAngle": 55,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.vivotek.com/products/network-cameras/dome/fd9367-ehtv-v2?tab=spec"
+    },
+    {
+      "id": "vivotek-fd9367-ehtv-v2-tele",
+      "model": "VIVOTEK FD9367-EHTV-V2",
+      "lens": "13.5 mm · tele",
+      "angle": 33,
+      "verticalAngle": 18,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.vivotek.com/products/network-cameras/dome/fd9367-ehtv-v2?tab=spec"
+    },
+    {
+      "id": "vivotek-ib9389-ehtv-v3-wide",
+      "model": "VIVOTEK IB9389-EHTV-V3",
+      "lens": "2.8 mm · wide",
+      "angle": 95.4,
+      "verticalAngle": 68.8,
+      "width": 2560,
+      "height": 1920,
+      "source": "https://www.vivotek.com/en-US/products/network-cameras/bullet/IB9389-EHTV-V3?tab=spec"
+    },
+    {
+      "id": "vivotek-ib9389-ehtv-v3-tele",
+      "model": "VIVOTEK IB9389-EHTV-V3",
+      "lens": "12 mm · tele",
+      "angle": 28.7,
+      "verticalAngle": 21.5,
+      "width": 2560,
+      "height": 1920,
+      "source": "https://www.vivotek.com/en-US/products/network-cameras/bullet/IB9389-EHTV-V3?tab=spec"
+    },
+    {
+      "id": "vivotek-fd9369-fixed",
+      "model": "VIVOTEK FD9369",
+      "lens": "2.8 mm",
+      "angle": 116,
+      "verticalAngle": 65,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.vivotek.com/products/network-cameras/dome/fd9369?tab=spec"
+    },
+    {
+      "id": "vivotek-fd9389-ehtv-v2-wide",
+      "model": "VIVOTEK FD9389-EHTV-V2",
+      "lens": "2.8 mm · wide",
+      "angle": 95,
+      "verticalAngle": 69,
+      "width": 2560,
+      "height": 1920,
+      "source": "https://www.vivotek.com/products/network-cameras/dome/fd9389-ehtv-v2?tab=spec"
+    },
+    {
+      "id": "vivotek-fd9389-ehtv-v2-tele",
+      "model": "VIVOTEK FD9389-EHTV-V2",
+      "lens": "10 mm · tele",
+      "angle": 41,
+      "verticalAngle": 31,
+      "width": 2560,
+      "height": 1920,
+      "source": "https://www.vivotek.com/products/network-cameras/dome/fd9389-ehtv-v2?tab=spec"
+    },
+    {
+      "id": "vivotek-fd9389-ehv-v3-fixed",
+      "model": "VIVOTEK FD9389-EHV-V3",
+      "lens": "2.8 mm",
+      "angle": 103.4,
+      "verticalAngle": 75.3,
+      "width": 2560,
+      "height": 1920,
+      "source": "https://www.vivotek.com/en-US/products/network-cameras/dome/FD9389-EHV-V3?tab=spec"
+    },
+    {
+      "id": "vivotek-ib9367-eht-v2-long-wide",
+      "model": "VIVOTEK IB9367-EHT-V2",
+      "lens": "5 mm · wide · 5–50 mm lens",
+      "angle": 47,
+      "verticalAngle": 26,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.vivotek.com/products/network-cameras/bullet/ib9367-eht-v2_--5-50_mm--?tab=spec"
+    },
+    {
+      "id": "vivotek-ib9367-eht-v2-long-tele",
+      "model": "VIVOTEK IB9367-EHT-V2",
+      "lens": "50 mm · tele · 5–50 mm lens",
+      "angle": 8,
+      "verticalAngle": 5,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.vivotek.com/products/network-cameras/bullet/ib9367-eht-v2_--5-50_mm--?tab=spec"
+    },
+    {
+      "id": "vivotek-ib9367-eht-v2-standard-wide",
+      "model": "VIVOTEK IB9367-EHT-V2",
+      "lens": "2.7 mm · wide",
+      "angle": 105,
+      "verticalAngle": 55,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.vivotek.com/products/network-cameras/bullet/ib9367-eht-v2?tab=spec"
+    },
+    {
+      "id": "vivotek-ib9367-eht-v2-standard-tele",
+      "model": "VIVOTEK IB9367-EHT-V2",
+      "lens": "13.5 mm · tele",
+      "angle": 33,
+      "verticalAngle": 18,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.vivotek.com/products/network-cameras/bullet/ib9367-eht-v2?tab=spec"
+    },
+    {
+      "id": "vivotek-fd9387-ehtv-v3-wide",
+      "model": "VIVOTEK FD9387-EHTV-V3",
+      "lens": "7 mm · wide",
+      "angle": 39.3,
+      "verticalAngle": 28.8,
+      "width": 2560,
+      "height": 1920,
+      "source": "https://www.vivotek.com/en-US/products/network-cameras/dome/fd9387-ehtv-v3_--7-22_mm--?tab=spec"
+    },
+    {
+      "id": "vivotek-fd9387-ehtv-v3-tele",
+      "model": "VIVOTEK FD9387-EHTV-V3",
+      "lens": "22 mm · tele",
+      "angle": 15.5,
+      "verticalAngle": 11.6,
+      "width": 2560,
+      "height": 1920,
+      "source": "https://www.vivotek.com/en-US/products/network-cameras/dome/fd9387-ehtv-v3_--7-22_mm--?tab=spec"
+    },
+    {
+      "id": "vivotek-fd9387-htv-a-wide",
+      "model": "VIVOTEK FD9387-HTV-A",
+      "lens": "2.7 mm · wide",
+      "angle": 100,
+      "verticalAngle": 72,
+      "width": 2560,
+      "height": 1920,
+      "source": "https://www.vivotek.com/products/network-cameras/dome/fd9387-htv-a?tab=spec"
+    },
+    {
+      "id": "vivotek-fd9387-htv-a-tele",
+      "model": "VIVOTEK FD9387-HTV-A",
+      "lens": "13.5 mm · tele",
+      "angle": 30,
+      "verticalAngle": 23,
+      "width": 2560,
+      "height": 1920,
+      "source": "https://www.vivotek.com/products/network-cameras/dome/fd9387-htv-a?tab=spec"
+    },
+    {
+      "id": "vivotek-fd9399-ehtv-wide",
+      "model": "VIVOTEK FD9399-EHTV",
+      "lens": "4.3 mm · wide",
+      "angle": 110.4,
+      "verticalAngle": 57.9,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.vivotek.com/products/network-cameras/dome/fd9399-ehtv?tab=spec"
+    },
+    {
+      "id": "vivotek-fd9399-ehtv-tele",
+      "model": "VIVOTEK FD9399-EHTV",
+      "lens": "9.8 mm · tele",
+      "angle": 45.1,
+      "verticalAngle": 25.4,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.vivotek.com/products/network-cameras/dome/fd9399-ehtv?tab=spec"
+    },
+    {
+      "id": "vivotek-fd9391-ehtv-v2-wide",
+      "model": "VIVOTEK FD9391-EHTV-V2",
+      "lens": "4.4 mm · wide",
+      "angle": 110,
+      "verticalAngle": 57,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.vivotek.com/products/network-cameras/dome/fd9391-ehtv-v2?tab=spec"
+    },
+    {
+      "id": "vivotek-fd9391-ehtv-v2-tele",
+      "model": "VIVOTEK FD9391-EHTV-V2",
+      "lens": "10.2 mm · tele",
+      "angle": 43,
+      "verticalAngle": 24,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.vivotek.com/products/network-cameras/dome/fd9391-ehtv-v2?tab=spec"
+    },
+    {
+      "id": "vivotek-ib9391-ehtv-v2-wide",
+      "model": "VIVOTEK IB9391-EHTV-V2",
+      "lens": "4.4 mm · wide",
+      "angle": 100,
+      "verticalAngle": 50,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.vivotek.com/products/network-cameras/bullet/ib9391-ehtv-v2?tab=spec"
+    },
+    {
+      "id": "vivotek-ib9391-ehtv-v2-tele",
+      "model": "VIVOTEK IB9391-EHTV-V2",
+      "lens": "10.2 mm · tele",
+      "angle": 43,
+      "verticalAngle": 24,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.vivotek.com/products/network-cameras/bullet/ib9391-ehtv-v2?tab=spec"
+    },
+    {
+      "id": "vivotek-fd9399-ehv-fixed",
+      "model": "VIVOTEK FD9399-EHV",
+      "lens": "4.2 mm",
+      "angle": 110.74,
+      "verticalAngle": 59.1,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.vivotek.com/products/network-cameras/dome/fd9399-ehv?tab=spec"
+    },
+    {
+      "id": "vivotek-ib9399-ehtv-wide",
+      "model": "VIVOTEK IB9399-EHTV",
+      "lens": "4.3 mm · wide",
+      "angle": 110.4,
+      "verticalAngle": 57.9,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.vivotek.com/products/network-cameras/bullet/ib9399-ehtv?tab=spec"
+    },
+    {
+      "id": "vivotek-ib9399-ehtv-tele",
+      "model": "VIVOTEK IB9399-EHTV",
+      "lens": "9.8 mm · tele",
+      "angle": 45.1,
+      "verticalAngle": 25.4,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.vivotek.com/products/network-cameras/bullet/ib9399-ehtv?tab=spec"
+    },
+    {
+      "id": "vivotek-it9399-htvw-wide",
+      "model": "VIVOTEK IT9399-HTVW",
+      "lens": "4.3 mm · wide",
+      "angle": 110.4,
+      "verticalAngle": 57.9,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.vivotek.com/products/network-cameras/turret/it9399-htvw?tab=spec"
+    },
+    {
+      "id": "vivotek-it9399-htvw-tele",
+      "model": "VIVOTEK IT9399-HTVW",
+      "lens": "9.8 mm · tele",
+      "angle": 45.1,
+      "verticalAngle": 25.4,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.vivotek.com/products/network-cameras/turret/it9399-htvw?tab=spec"
+    },
+    {
+      "id": "vivotek-it9399-hvw-fixed",
+      "model": "VIVOTEK IT9399-HVW",
+      "lens": "4.2 mm",
+      "angle": 110.74,
+      "verticalAngle": 59.1,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.vivotek.com/products/network-cameras/turret/it9399-hvw?tab=spec"
+    },
+    {
+      "id": "vivotek-fd9199-h-fixed",
+      "model": "VIVOTEK FD9199-H",
+      "lens": "4.2 mm",
+      "angle": 110.74,
+      "verticalAngle": 59.1,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.vivotek.com/en-US/products/network-cameras/dome/fd9199-h?tab=spec"
     }
   ]
 }
