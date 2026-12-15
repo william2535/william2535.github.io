@@ -117,17 +117,27 @@
       "id": "devices",
       "parentId": "analyze",
       "label": "Device",
-      "kind": "reference",
+      "kind": "status",
       "order": 5,
-      "simulationStatus": "reference-only",
-      "summary": "Documented Level 1 report label. This version does not reproduce its interaction.",
-      "access": "Manual reference only",
-      "aliases": [],
+      "simulationStatus": "implemented",
+      "summary": "Select a loop, then type or browse a fictional point address. Angle brackets mark an invalid entry; Enter opens the separately shown nearest enrolled point. Analogue values are shown only for working points.",
+      "access": "Fictional Level 1 practice",
+      "aliases": [
+        "device information",
+        "device address",
+        "analogue value",
+        "nearest enrolled device"
+      ],
       "sourceRefs": [
         {
           "sourceId": "manual",
           "pdfPage": 18,
           "printedPage": "18"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "19"
         }
       ],
       "code": "2"

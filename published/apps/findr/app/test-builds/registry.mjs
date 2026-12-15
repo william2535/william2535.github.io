@@ -54,7 +54,7 @@ import {trainer as junior110} from './global-fire-junior-v4.mjs?findr_release=0.
 
 import {trainer as ems111} from './ems-smartcell-control-panel.mjs?findr_release=0.46.98';
 
-import {trainer as fc112} from './fireclass-fc501.mjs?findr_release=0.43.173-menu-map-fc501-1';
+import {trainer as fc112} from './fireclass-fc501.mjs?findr_release=0.47.7-fc501-devices';
 
 import {trainer as dh113} from './dahua-nvr2108hs-8p-s3.mjs?findr_release=0.47.4';
 

@@ -3,7 +3,7 @@ import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../v
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.7-cf3000-status';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.47.7-xdetect-system';
+import {trainers} from './registry.mjs?findr_release=0.47.7-fc501-devices';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -1995,7 +1995,7 @@ function fc112Fascia(){
       <div class="fc112-inert" aria-label="Other panel controls are inactive">${'<i aria-hidden="true"></i>'.repeat(8)}</div>
       <div class="fc112-panel"><div class="fc112-legend" aria-label="Status indicators"><span><i class="fc112-power"></i>Power</span><span><i data-fc112-fault data-active="false"></i>Fault</span><span><i></i>Warning</span><span><i></i>Alarm</span></div>
       <div class="fc112-num" role="group" aria-label="Number keys">${digits}${k('key-0',0,'Key 0',' class="fc112-zero"')}</div>
-      <div class="fc112-nav" role="group" aria-label="Panel navigation">${k('up','↑','Up')}${k('left','←','Left')}${k('right','→','Right')}${k('down','↓','Down')}${k('escape','Esc','Escape')}</div></div>
+      <div class="fc112-nav" role="group" aria-label="Panel navigation">${k('up','↑','Up')}${k('left','←','Left')}${k('right','→','Right')}${k('down','↓','Down')}${k('escape','Esc','Escape')}${k('enter','↵','Enter')}</div></div>
     </div><div class="fc112-mark"><b>FireClass</b><span>FC501</span></div>
   </div><ul class="leds" role="list" aria-label="Simulated indicators" hidden></ul>`;
 }
@@ -3758,8 +3758,8 @@ function renderTrainer(t,virtualSite) {
     if (physical) {event.preventDefault();state=t.press(state,physical);paint();}
   });
   if(fc112)content.querySelector('.fc112-case').addEventListener('keydown',event=>{
-    if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
-    const key={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Escape:'escape'}[event.key]||(/^[0-9]$/.test(event.key)?'key-'+event.key:'');
+    if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||(event.key==='Enter'&&event.target.closest('button')))return;
+    const key={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Escape:'escape',Enter:'enter'}[event.key]||(/^[0-9]$/.test(event.key)?'key-'+event.key:'');
     if(key){event.preventDefault();state=t.press(state,key);paint();}
   });
   if(em111)content.querySelector('.ems111-case').addEventListener('keydown',event=>{
