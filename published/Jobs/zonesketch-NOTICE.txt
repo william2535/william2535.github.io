@@ -24,3 +24,9 @@ Source asset: assets/zone-sketch-complete-house-v2.png at the same commit above.
 Distributed unchanged as: zone-sketch-logo.png
 SHA-256: 330941de836307d0b0f47d3e9ea49b43805677626110f5d774f7912ea4b782d1
 The original proprietary licence and copyright apply to this branding.
+
+The plan object catalogue, its 2D symbols and both offline preset packs
+come from the same revision of Zone Sketch. Jobs supplies its own object
+editing controls. PDF.js 3.11.174 (pdf.min.js and pdf.worker.min.js)
+is Copyright 2023 Mozilla Foundation, licensed under Apache License 2.0.
+See pdf-runtime-NOTICE.txt for the Apache License 2.0 text.
