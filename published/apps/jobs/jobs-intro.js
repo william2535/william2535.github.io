@@ -5,6 +5,7 @@
   const app = document.getElementById('app');
   const skip = intro?.querySelector('[data-intro-skip]');
   if (!intro || !app || !skip) return;
+  if (new URLSearchParams(location.search).get('demo') === 'zone-sketch') return;
   const status = value => { intro.dataset.introStatus = value; };
   status('controller-loaded');
 
