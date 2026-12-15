@@ -112,6 +112,71 @@
       ],
       "code": "7",
       "codeType": "local"
+    },
+    {
+      "id": "clock",
+      "parentId": "main",
+      "label": "Clock",
+      "kind": "menu",
+      "order": 5,
+      "summary": "Open the read-only practice schedule branch.",
+      "aliases": [
+        "schedule settings"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Level 1 · offline read-only practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 61
+        }
+      ],
+      "code": "4",
+      "codeType": "local"
+    },
+    {
+      "id": "night-hours",
+      "parentId": "clock",
+      "label": "Night Hours",
+      "kind": "status",
+      "order": 6,
+      "summary": "Read fictional night start and end hours in 24-hour notation.",
+      "aliases": [
+        "night schedule",
+        "night start"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Level 1 · offline read-only practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 61
+        }
+      ],
+      "code": "3",
+      "codeType": "local"
+    },
+    {
+      "id": "weekend-days",
+      "parentId": "clock",
+      "label": "Weekend Days",
+      "kind": "status",
+      "order": 7,
+      "summary": "Browse the sample days using the angle keys. Existing values cannot be changed.",
+      "aliases": [
+        "weekend schedule",
+        "weekend mode"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Level 1 · offline read-only practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 61
+        }
+      ],
+      "code": "4",
+      "codeType": "local"
     }
   ],
   "coverage": {
@@ -120,7 +185,10 @@
       "Main Menu",
       "Log",
       "Display Log",
-      "Info"
+      "Info",
+      "Clock",
+      "Night Hours",
+      "Weekend Days"
     ],
     "excludedAreas": [
       "Unverified variants and functions outside this fictional practice scope."

@@ -4,14 +4,20 @@ const events=Object.freeze([
  Object.freeze(['TROUBLE                  10:47 12/03/26','Sample intake lobby']),
  Object.freeze(['SUPERVISORY RESTORED     10:31 12/03/26','Sample plant room']),
 ]);
-const initialState=()=>({screen:'normal',index:0});
+const days=['Saturday','Sunday','Monday','Tuesday','Wednesday','Thursday','Friday'];
+const initialState=()=>({screen:'normal',index:0,day:0});
 function press(s,key){
  if(key==='menu'){
   if(s.screen==='normal')return {...s,screen:'main'};
   if(s.screen==='history')return {...s,screen:'log'};
-  if(s.screen==='log'||s.screen==='info')return {...s,screen:'main'};
+  if(s.screen==='night'||s.screen==='weekend')return {...s,screen:'clock'};
+  if(s.screen==='log'||s.screen==='info'||s.screen==='clock')return {...s,screen:'main'};
   if(s.screen==='main')return initialState();
  }
+ if(s.screen==='main'&&key==='4')return {...s,screen:'clock'};
+ if(s.screen==='clock'&&key==='3')return {...s,screen:'night'};
+ if(s.screen==='clock'&&key==='4')return {...s,screen:'weekend',day:0};
+ if(s.screen==='weekend'&&(key==='‹'||key==='›'))return {...s,day:(s.day+(key==='‹'?6:1))%7};
  if(s.screen==='main'&&key==='6')return {...s,screen:'log'};
  if(s.screen==='main'&&key==='7')return {...s,screen:'info'};
  if(s.screen==='log'&&key==='1')return {...s,screen:'history',index:0};
@@ -26,6 +32,9 @@ function view(s){
   normal:['Normal Condition         11:00 12/03/26','GAMEWELL-FCI 7100 · TRAINING'],
   main:['[MAIN] 1:Config 2:Walk/Drill 3:I/O','4:Clock 5:View 6:Log 7:Info'],
   log:['[VIEW] 1:Display Log 2:Print Log','[LOG]  3:Clear Log   4:Sens. Report'],
+  clock:['[SET ] 1: Time 2: Date 3: Night','[CLOCK] 4: Weekend 5: Holidays'],
+  night:['[SET ] Start 18 End 07','[NIGHT] Read-only sample schedule'],
+  weekend:[`[SET ] ${days[s.day]} (${s.day<2?'YES':'NO'})`,'[WKEND] Read-only sample schedule'],
   info:['[PANEL] Software      Last Cfg. Change','[INFO]  DEMO-1        10:08 12/03/26'],
  };
  const lines=panels[s.screen]??events[s.index];
@@ -36,11 +45,13 @@ export const trainer={
  id:'gamewell-fci-7100-log',menuMapId:'gamewell-fci-7100-log',title:'Gamewell-FCI 7100',category:'Fire',packId:'gamewell-fci-fire',
  image:'gamewell-fci-7100.webp',illustration:'gamewell-fci-7100-log-training.svg',fascia:'gamewell-fci-7100-log',
  source:{title:'Gamewell-FCI 7100 Series Installation/Operating Manual · 9000-0447:K1',url:guide},
- scope:'Open the numbered Log and Info screens on the 7100 main keypad. Fictional records only, with clearly separate training navigation.',
- controls:[{id:'menu',label:'Menu / Back'},{id:'6',label:'6 · Log'},{id:'1',label:'1 · Display Log'},{id:'7',label:'7 · Info'},{id:'sample-older',label:'Older sample event'},{id:'sample-newer',label:'Newer sample event'}],
+ scope:'Open the numbered Log, Info and read-only Clock schedule screens on the 7100 main keypad. Fictional records and hours only.',
+ controls:[{id:'menu',label:'Menu / Back'},{id:'6',label:'6 · Log'},{id:'1',label:'1 · Display Log'},{id:'7',label:'7 · Info'},{id:'4',label:'4 · Clock / Weekend'},{id:'3',label:'3 · Night Hours'},{id:'‹',label:'Previous day'},{id:'›',label:'Next day'},{id:'sample-older',label:'Older sample event'},{id:'sample-newer',label:'Newer sample event'}],
  workflows:[
   {label:'Review the most recent sample history',description:'Press Menu/Back, 6 for Log, then 1 for Display Log. Use the separate training buttons to browse older or newer sample entries.',pdfPage:63,sourceUrl:guide+'#page=63'},
   {label:'Read the sample panel software information',description:'Back out to the main menu and press 7 for Info. The software and configuration date are fictional.',pdfPage:63,sourceUrl:guide+'#page=63'},
+  {label:'Read the sample night schedule',description:'Open Clock (4), then Night (3). Read the fictional start and end hours, then use Menu/Back. The exercise does not change any settings.',pdfPage:61,sourceUrl:guide+'#page=61'},
+  {label:'Browse sample weekend days',description:'From Clock, choose Weekend (4). Use the left or right angle key to browse days. YES and NO are fictional readouts only.',pdfPage:61,sourceUrl:guide+'#page=61'},
  ],
  initialState,press,view,
 };

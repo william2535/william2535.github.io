@@ -3,7 +3,7 @@ import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../v
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.46.26-cabinet-practice';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.47.7-sk6808-info';
+import {trainers} from './registry.mjs?findr_release=0.47.7-gamewell-clock';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -1389,7 +1389,7 @@ function ats144Screen(s){
 
 function gw143Fascia(){
  const digits=[['1','QZ'],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PRS'],['8','TUV'],['9','WXY'],['‹',''],['0',''],['›','']];
- const names={'1':'1 · Display Log','6':'6 · Log','7':'7 · Info'};
+ const names={'1':'1 · Display Log','3':'3 · Night Hours','4':'4 · Clock / Weekend','6':'6 · Log','7':'7 · Info','‹':'Previous day','›':'Next day'};
  return `<div class="gw143-case">
   <div class="gw143-front">
    <div class="gw143-bezel"><div class="lcd" role="status" aria-label="7100 eighty-character training display"></div></div>
@@ -1406,7 +1406,7 @@ function gw143Fascia(){
  </div><div class="gw143-sample" hidden><strong>Training controls</strong><button type="button" data-key="sample-older">Older</button><button type="button" data-key="sample-newer">Newer</button></div>`;
 }
 function gw143Screen(s){
- const active=s.screen==='main'?['6:Log','7:Info']:s.screen==='log'?['1:Display Log']:[];
+ const active=s.screen==='main'?['4:Clock','6:Log','7:Info']:s.screen==='log'?['1:Display Log']:s.screen==='clock'?['3: Night','4: Weekend']:[];
  const decorate=line=>{let out=esc(line);for(const name of active){out=out.replace(name,'<span class="path" aria-current="true">'+name+'</span>');}return out;};
  return `<div class="gw143-lcd">${s.lines.map(x=>`<div>${decorate(x)}</div>`).join('')}</div>`;
 }
@@ -3268,7 +3268,7 @@ function renderTrainer(t,virtualSite) {
     }
     if(gw143){
       const front=content.querySelector('.gw143-case');
-      for(const [key,enabled] of Object.entries({'1':screen.screen==='log','6':screen.screen==='main','7':screen.screen==='main'})){
+      for(const [key,enabled] of Object.entries({'1':screen.screen==='log','3':screen.screen==='clock','4':['main','clock'].includes(screen.screen),'6':screen.screen==='main','7':screen.screen==='main','‹':screen.screen==='weekend','›':screen.screen==='weekend'})){
         front.querySelector('[data-key="'+key+'"]').setAttribute('aria-disabled',String(!enabled));
       }
       const pager=content.querySelector('.gw143-sample');

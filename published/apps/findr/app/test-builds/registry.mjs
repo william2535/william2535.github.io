@@ -112,7 +112,7 @@ import {trainer as mir141} from './mircom-fx-2000-ds.mjs?findr_release=0.47.7-mi
 
 import {trainer as ade142} from './ade-accenta-gen4-lcd.mjs?findr_release=0.47.2';
 
-import {trainer as gw143} from './gamewell-fci-7100-log.mjs?findr_release=0.46.99';
+import {trainer as gw143} from './gamewell-fci-7100-log.mjs?findr_release=0.47.7-gamewell-clock';
 
 import {trainer as ats144} from './aritech-ats1110a-log.mjs?findr_release=0.47.5';
 
