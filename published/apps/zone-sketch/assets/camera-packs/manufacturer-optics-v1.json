@@ -2161,6 +2161,146 @@
       "width": 2592,
       "height": 1944,
       "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u25502-v3l"
+    },
+    {
+      "id": "tplink-vigi-c340-v1-2p8mm",
+      "model": "TP-Link VIGI C340 V1",
+      "lens": "2.8 mm",
+      "angle": 102,
+      "verticalAngle": 55,
+      "width": 2560,
+      "height": 1440,
+      "source": "https://www.tp-link.com/uk/business-networking/vigi-network-camera/vigi-c340/v1%20%284mm%20lens%29/"
+    },
+    {
+      "id": "tplink-vigi-c340-v1-4mm",
+      "model": "TP-Link VIGI C340 V1",
+      "lens": "4 mm",
+      "angle": 79,
+      "verticalAngle": 43,
+      "width": 2560,
+      "height": 1440,
+      "source": "https://www.tp-link.com/uk/business-networking/vigi-network-camera/vigi-c340/v1%20%284mm%20lens%29/"
+    },
+    {
+      "id": "tplink-vigi-c340-v1-6mm",
+      "model": "TP-Link VIGI C340 V1",
+      "lens": "6 mm",
+      "angle": 50,
+      "verticalAngle": 27,
+      "width": 2560,
+      "height": 1440,
+      "source": "https://www.tp-link.com/uk/business-networking/vigi-network-camera/vigi-c340/v1%20%284mm%20lens%29/"
+    },
+    {
+      "id": "tplink-vigi-c340-v2-2p8mm",
+      "model": "TP-Link VIGI C340 V2",
+      "lens": "2.8 mm",
+      "angle": 96.1,
+      "verticalAngle": 52,
+      "width": 2560,
+      "height": 1440,
+      "source": "https://www.tp-link.com/nordic/business-networking/vigi-network-camera/vigi-c340/v2%20%286mm%20lens%29/"
+    },
+    {
+      "id": "tplink-vigi-c340-v2-4mm",
+      "model": "TP-Link VIGI C340 V2",
+      "lens": "4 mm",
+      "angle": 80,
+      "verticalAngle": 43.2,
+      "width": 2560,
+      "height": 1440,
+      "source": "https://www.tp-link.com/nordic/business-networking/vigi-network-camera/vigi-c340/v2%20%286mm%20lens%29/"
+    },
+    {
+      "id": "tplink-vigi-c340-v2-6mm",
+      "model": "TP-Link VIGI C340 V2",
+      "lens": "6 mm",
+      "angle": 49.3,
+      "verticalAngle": 26.8,
+      "width": 2560,
+      "height": 1440,
+      "source": "https://www.tp-link.com/nordic/business-networking/vigi-network-camera/vigi-c340/v2%20%286mm%20lens%29/"
+    },
+    {
+      "id": "tplink-vigi-c440-v1-2p8mm",
+      "model": "TP-Link VIGI C440 V1",
+      "lens": "2.8 mm",
+      "angle": 102,
+      "verticalAngle": 55,
+      "width": 2560,
+      "height": 1440,
+      "source": "https://www.tp-link.com/uk/business-networking/vigi-network-camera/vigi-c440/v1%20%284mm%20lens%29/"
+    },
+    {
+      "id": "tplink-vigi-c440-v1-4mm",
+      "model": "TP-Link VIGI C440 V1",
+      "lens": "4 mm",
+      "angle": 79,
+      "verticalAngle": 43,
+      "width": 2560,
+      "height": 1440,
+      "source": "https://www.tp-link.com/uk/business-networking/vigi-network-camera/vigi-c440/v1%20%284mm%20lens%29/"
+    },
+    {
+      "id": "tplink-vigi-c440-v2-2p8mm",
+      "model": "TP-Link VIGI C440 V2",
+      "lens": "2.8 mm",
+      "angle": 101,
+      "verticalAngle": 57,
+      "width": 2560,
+      "height": 1440,
+      "source": "https://www.tp-link.com/nordic/business-networking/vigi-network-camera/vigi-c440/v2%20%284mm%20lens%29/"
+    },
+    {
+      "id": "tplink-vigi-c440-v2-4mm",
+      "model": "TP-Link VIGI C440 V2",
+      "lens": "4 mm",
+      "angle": 86,
+      "verticalAngle": 48,
+      "width": 2560,
+      "height": 1440,
+      "source": "https://www.tp-link.com/nordic/business-networking/vigi-network-camera/vigi-c440/v2%20%284mm%20lens%29/"
+    },
+    {
+      "id": "tplink-vigi-c385-v1-2p8mm",
+      "model": "TP-Link VIGI C385 V1",
+      "lens": "2.8 mm",
+      "angle": 111.4,
+      "verticalAngle": 58.8,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.tp-link.com/tr/business-networking/vigi-network-camera/vigi-c385/v1%20%281-pack%29/"
+    },
+    {
+      "id": "tplink-vigi-c385-v1-4mm",
+      "model": "TP-Link VIGI C385 V1",
+      "lens": "4 mm",
+      "angle": 91.5,
+      "verticalAngle": 46.1,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.tp-link.com/tr/business-networking/vigi-network-camera/vigi-c385/v1%20%281-pack%29/"
+    },
+    {
+      "id": "tplink-vigi-c485-v1-2p8mm",
+      "model": "TP-Link VIGI C485 V1",
+      "lens": "2.8 mm",
+      "angle": 111.4,
+      "verticalAngle": 58.8,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.tp-link.com/nordic/business-networking/vigi-network-camera/vigi-c485/v1%20%282.8mm%20lens%29/"
+    },
+    {
+      "id": "tplink-vigi-c485-v1-4mm",
+      "model": "TP-Link VIGI C485 V1",
+      "lens": "4 mm",
+      "angle": 91.5,
+      "verticalAngle": 46.1,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.tp-link.com/nordic/business-networking/vigi-network-camera/vigi-c485/v1%20%282.8mm%20lens%29/"
     }
   ]
 }

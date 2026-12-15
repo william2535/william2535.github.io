@@ -1395,6 +1395,62 @@
       "angle": 88.5,
       "reachM": 11,
       "source": "https://www.paradox.com/Products/CAT_MOTIONDETECTORS/AnalogueMotionDetectors.asp?CATID=8&SUBCATID=80"
+    },
+    {
+      "id": "bosch-ds9370e-2p4m",
+      "model": "Bosch DS9370E TriTech · 2.4 m ceiling",
+      "kind": "radial",
+      "angle": 360,
+      "reachM": 6,
+      "source": "https://cdn.commerce.boschsecurity.com/public/documents/TBI_2020_01_06_Ceili_Special_all_75512382859.pdf#page=1",
+      "mount": {
+        "min": 2.4,
+        "max": 2.4,
+        "example": 2.4,
+        "note": "6 m nominal radius at 2.4 m per the Bosch correction bulletin. Actual coverage depends on detector settings and site conditions."
+      }
+    },
+    {
+      "id": "bosch-ds9370e-3m",
+      "model": "Bosch DS9370E TriTech · 3 m ceiling",
+      "kind": "radial",
+      "angle": 360,
+      "reachM": 7,
+      "source": "https://cdn.commerce.boschsecurity.com/public/documents/TBI_2020_01_06_Ceili_Special_all_75512382859.pdf#page=1",
+      "mount": {
+        "min": 3,
+        "max": 3,
+        "example": 3,
+        "note": "7 m nominal radius at 3 m per the Bosch correction bulletin. Actual coverage depends on detector settings and site conditions."
+      }
+    },
+    {
+      "id": "bosch-ds939-2p4m",
+      "model": "Bosch DS939 PIR · 2.4 m ceiling",
+      "kind": "radial",
+      "angle": 360,
+      "reachM": 6,
+      "source": "https://cdn.commerce.boschsecurity.com/public/documents/TBI_2020_01_06_Ceili_Special_all_75512382859.pdf#page=1",
+      "mount": {
+        "min": 2.4,
+        "max": 2.4,
+        "example": 2.4,
+        "note": "6 m nominal radius at 2.4 m per the Bosch correction bulletin. Actual coverage depends on detector settings and site conditions."
+      }
+    },
+    {
+      "id": "bosch-ds939-3m",
+      "model": "Bosch DS939 PIR · 3 m ceiling",
+      "kind": "radial",
+      "angle": 360,
+      "reachM": 7,
+      "source": "https://cdn.commerce.boschsecurity.com/public/documents/TBI_2020_01_06_Ceili_Special_all_75512382859.pdf#page=1",
+      "mount": {
+        "min": 3,
+        "max": 3,
+        "example": 3,
+        "note": "7 m nominal radius at 3 m per the Bosch correction bulletin. Actual coverage depends on detector settings and site conditions."
+      }
     }
   ]
 }
