@@ -3605,7 +3605,7 @@ function checkedCameraPreset(row){
   typeof row.source!=='string'||row.source.length>440)return null;
  try{
   const url=new URL(row.source);
-  if(url.protocol!=='https:'||url.username||url.password||!['assets.hikvision.com','www.hikvision.com','material.dahuasecurity.com','www.axis.com','www.hanwhavision.com','supportportal.hanwhavision.com','i-pro.com'].includes(url.hostname))return null;
+  if(url.protocol!=='https:'||url.username||url.password||!['assets.hikvision.com','www.hikvision.com','material.dahuasecurity.com','www.axis.com','www.hanwhavision.com','supportportal.hanwhavision.com','i-pro.com','global.uniview.com'].includes(url.hostname))return null;
  }catch{return null}
  return {id:row.id,model:row.model,lens:row.lens,angle:row.angle,width:row.width,height:row.height,source:row.source,...(row.verticalAngle!==undefined?{verticalAngle:row.verticalAngle}:{})};
 }
@@ -3678,7 +3678,7 @@ function checkedIntruderPreset(row){
    !Number.isFinite(row.angle)||(row.kind==='radial'?row.angle!==360:row.angle<1||row.angle>170)||!Number.isFinite(row.reachM)||row.reachM<.1||row.reachM>1000||
    typeof row.source!=='string'||row.source.length>440)return null;
  try{const u=new URL(row.source);if(u.protocol!=='https:'||u.username||u.password||
-   !['www.texe.com','www.orisec.co.uk','www.pyronix.com','ajax.systems','support.ajax.systems','branding.texe.com','texecom-live.s3.eu-west-2.amazonaws.com','www.optex-europe.com'].includes(u.hostname))return null}catch{return null}
+   !['www.texe.com','www.orisec.co.uk','www.pyronix.com','ajax.systems','support.ajax.systems','branding.texe.com','texecom-live.s3.eu-west-2.amazonaws.com','www.optex-europe.com','www.visonic.com','riscogroup.com'].includes(u.hostname))return null}catch{return null}
  const m=row.mount;
  if(m!==undefined&&(!m||![m.min,m.max,m.example].every(v=>Number.isFinite(v)&&v>0&&v<=60)||m.min>m.example||m.example>m.max||
   (m.note!==undefined&&(typeof m.note!=='string'||m.note.length>160))))return null;

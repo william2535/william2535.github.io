@@ -1431,6 +1431,246 @@
       "width": 3840,
       "height": 2160,
       "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-s25700-v2l"
+    },
+    {
+      "id": "unv-ipc3234sb-adzk-i0-wide",
+      "model": "Uniview IPC3234SB-ADZK-I0",
+      "lens": "2.7 mm · wide",
+      "angle": 98.26,
+      "verticalAngle": 54.76,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://global.uniview.com/de/Products/Cameras/Prime/IPC3234SB-ADZK-I0/"
+    },
+    {
+      "id": "unv-ipc3234sb-adzk-i0-tele",
+      "model": "Uniview IPC3234SB-ADZK-I0",
+      "lens": "13.5 mm · tele",
+      "angle": 31.35,
+      "verticalAngle": 18.55,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://global.uniview.com/de/Products/Cameras/Prime/IPC3234SB-ADZK-I0/"
+    },
+    {
+      "id": "unv-ipc2324sb-dzk-i0-wide",
+      "model": "Uniview IPC2324SB-DZK-I0",
+      "lens": "2.7 mm · wide",
+      "angle": 98.26,
+      "verticalAngle": 54.76,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://global.uniview.com/de/Products/Cameras/Prime/IPC2324SB-DZK-I0/"
+    },
+    {
+      "id": "unv-ipc2324sb-dzk-i0-tele",
+      "model": "Uniview IPC2324SB-DZK-I0",
+      "lens": "13.5 mm · tele",
+      "angle": 31.35,
+      "verticalAngle": 18.55,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://global.uniview.com/de/Products/Cameras/Prime/IPC2324SB-DZK-I0/"
+    },
+    {
+      "id": "unv-ipc3234ss-dzk-wide",
+      "model": "Uniview IPC3234SS-DZK",
+      "lens": "2.7 mm · wide",
+      "angle": 100.1,
+      "verticalAngle": 52.2,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://global.uniview.com/de/Products/Cameras/Prime/IPC3234SS-DZK/"
+    },
+    {
+      "id": "unv-ipc3234ss-dzk-tele",
+      "model": "Uniview IPC3234SS-DZK",
+      "lens": "13.5 mm · tele",
+      "angle": 28.6,
+      "verticalAngle": 15.9,
+      "width": 2688,
+      "height": 1520,
+      "source": "https://global.uniview.com/de/Products/Cameras/Prime/IPC3234SS-DZK/"
+    },
+    {
+      "id": "unv-ipc3235sb-adzk-i0-wide",
+      "model": "Uniview IPC3235SB-ADZK-I0",
+      "lens": "2.7 mm · wide",
+      "angle": 106.25,
+      "verticalAngle": 56.36,
+      "width": 2880,
+      "height": 1620,
+      "source": "https://global.uniview.com/de/Products/Cameras/Prime/IPC3235SB-ADZK-I0/"
+    },
+    {
+      "id": "unv-ipc3235sb-adzk-i0-tele",
+      "model": "Uniview IPC3235SB-ADZK-I0",
+      "lens": "13.5 mm · tele",
+      "angle": 30.42,
+      "verticalAngle": 17.22,
+      "width": 2880,
+      "height": 1620,
+      "source": "https://global.uniview.com/de/Products/Cameras/Prime/IPC3235SB-ADZK-I0/"
+    },
+    {
+      "id": "unv-ipc3618sb-adf28km-i0",
+      "model": "Uniview IPC3618SB-ADF28KM-I0",
+      "lens": "2.8 mm",
+      "angle": 112.4,
+      "verticalAngle": 60.1,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://global.uniview.com/de/Products/Cameras/Prime/IPC3618SB-ADF28%2840%29KM-I0/"
+    },
+    {
+      "id": "unv-ipc3618sb-adf40km-i0",
+      "model": "Uniview IPC3618SB-ADF40KM-I0",
+      "lens": "4 mm",
+      "angle": 86.5,
+      "verticalAngle": 44.1,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://global.uniview.com/de/Products/Cameras/Prime/IPC3618SB-ADF28%2840%29KM-I0/"
+    },
+    {
+      "id": "unv-ipc3635sb-adzk-i0-wide",
+      "model": "Uniview IPC3635SB-ADZK-I0",
+      "lens": "2.7 mm · wide",
+      "angle": 106.25,
+      "verticalAngle": 56.36,
+      "width": 2880,
+      "height": 1620,
+      "source": "https://global.uniview.com/de/Products/Cameras/Prime/IPC3635SB-ADZK-I0/"
+    },
+    {
+      "id": "unv-ipc3635sb-adzk-i0-tele",
+      "model": "Uniview IPC3635SB-ADZK-I0",
+      "lens": "13.5 mm · tele",
+      "angle": 30.42,
+      "verticalAngle": 17.22,
+      "width": 2880,
+      "height": 1620,
+      "source": "https://global.uniview.com/de/Products/Cameras/Prime/IPC3635SB-ADZK-I0/"
+    },
+    {
+      "id": "unv-ipc3238sb-adzk-i0-wide",
+      "model": "Uniview IPC3238SB-ADZK-I0",
+      "lens": "2.8 mm · wide",
+      "angle": 107.4,
+      "verticalAngle": 54.2,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://global.uniview.com/de/Products/Cameras/Prime/IPC3238SB-ADZK-I0/"
+    },
+    {
+      "id": "unv-ipc3238sb-adzk-i0-tele",
+      "model": "Uniview IPC3238SB-ADZK-I0",
+      "lens": "12 mm · tele",
+      "angle": 29.2,
+      "verticalAngle": 16.3,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://global.uniview.com/de/Products/Cameras/Prime/IPC3238SB-ADZK-I0/"
+    },
+    {
+      "id": "unv-ipc3238ea-dzk-wide",
+      "model": "Uniview IPC3238EA-DZK",
+      "lens": "2.8 mm · wide",
+      "angle": 106.5,
+      "verticalAngle": 56,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://global.uniview.com/de/Products/Cameras/Pro/IPC3238EA-DZK/"
+    },
+    {
+      "id": "unv-ipc3238ea-dzk-tele",
+      "model": "Uniview IPC3238EA-DZK",
+      "lens": "12 mm · tele",
+      "angle": 41.6,
+      "verticalAngle": 24,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://global.uniview.com/de/Products/Cameras/Pro/IPC3238EA-DZK/"
+    },
+    {
+      "id": "unv-ipc-b114-pf28",
+      "model": "Uniarch IPC-B114-PF28",
+      "lens": "2.8 mm",
+      "angle": 112.7,
+      "verticalAngle": 60.1,
+      "width": 2560,
+      "height": 1440,
+      "source": "https://global.uniview.com/us/Uniarch/Cameras/IPC-B114-PF28%2840%29/"
+    },
+    {
+      "id": "unv-ipc-b114-pf40",
+      "model": "Uniarch IPC-B114-PF40",
+      "lens": "4 mm",
+      "angle": 86.5,
+      "verticalAngle": 44.1,
+      "width": 2560,
+      "height": 1440,
+      "source": "https://global.uniview.com/us/Uniarch/Cameras/IPC-B114-PF28%2840%29/"
+    },
+    {
+      "id": "unv-ipc-t124-pf28",
+      "model": "Uniarch IPC-T124-PF28",
+      "lens": "2.8 mm",
+      "angle": 112.7,
+      "verticalAngle": 60.1,
+      "width": 2560,
+      "height": 1440,
+      "source": "https://global.uniview.com/us/Uniarch/Cameras/IPC-T124-PF28%2840%29/"
+    },
+    {
+      "id": "unv-ipc-t124-pf40",
+      "model": "Uniarch IPC-T124-PF40",
+      "lens": "4 mm",
+      "angle": 86.5,
+      "verticalAngle": 44.1,
+      "width": 2560,
+      "height": 1440,
+      "source": "https://global.uniview.com/us/Uniarch/Cameras/IPC-T124-PF28%2840%29/"
+    },
+    {
+      "id": "unv-ipc-t122-pf28",
+      "model": "Uniarch IPC-T122-PF28",
+      "lens": "2.8 mm",
+      "angle": 107.8,
+      "verticalAngle": 56.7,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://global.uniview.com/us/Uniarch/Cameras/IPC-T122-PF28%2840%29/"
+    },
+    {
+      "id": "unv-ipc-t122-pf40",
+      "model": "Uniarch IPC-T122-PF40",
+      "lens": "4 mm",
+      "angle": 82,
+      "verticalAngle": 41.4,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://global.uniview.com/us/Uniarch/Cameras/IPC-T122-PF28%2840%29/"
+    },
+    {
+      "id": "unv-ipc-d114-pf28",
+      "model": "Uniarch IPC-D114-PF28",
+      "lens": "2.8 mm",
+      "angle": 112.7,
+      "verticalAngle": 60.1,
+      "width": 2560,
+      "height": 1440,
+      "source": "https://global.uniview.com/de/Uniarch/Cameras/IPC-D114-PF28%2840%29/"
+    },
+    {
+      "id": "unv-ipc-d114-pf40",
+      "model": "Uniarch IPC-D114-PF40",
+      "lens": "4 mm",
+      "angle": 86.5,
+      "verticalAngle": 44.1,
+      "width": 2560,
+      "height": 1440,
+      "source": "https://global.uniview.com/de/Uniarch/Cameras/IPC-D114-PF28%2840%29/"
     }
   ]
 }
