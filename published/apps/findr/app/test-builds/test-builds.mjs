@@ -3,7 +3,7 @@ import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../v
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.46.26-cabinet-practice';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.47.7-autocall-reports';
+import {trainers} from './registry.mjs?findr_release=0.47.7-est3-reports';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.43.131';
 
 const content = document.querySelector('#content');
@@ -1830,11 +1830,11 @@ function est121Fascia(t){
  <div class="est121-frame"><div class="lcd est121-lcd" aria-label="EST3 3-LCD practice screen"></div></div>
  <div class="est121-queues" role="group" aria-label="Queue indicators"><span>Alarm</span><span>Supervisory</span><span class="est121-queue-active">Trouble</span><span>Monitor</span></div>
  <div class="est121-panel"><div class="est121-keypad" aria-hidden="true">${[1,2,3,4,5,6,7,8,9,'×',0,'↵'].map(x=>`<span>${x}</span>`).join('')}</div>
- <div class="est121-nav">${k('previous','Previous Message')}${k('next','Next Message')}${k('details','Details')}${k('back','Back')}</div></div>
- <small>FINDR · Local mode, trouble queue already selected</small><div class="est121-photo">${modelPhoto(t)}</div></div><ul class="leds" hidden aria-hidden="true"></ul>`;
+ <div class="est121-nav">${k('previous','Previous Message')}${k('next','Next Message')}${k('details','Details')}${k('back','Back')}${k('command','Command Menus')}${k('enter','Enter')}</div></div>
+ <small>FINDR · Local mode · Read-only practice</small><div class="est121-photo">${modelPhoto(t)}</div></div><ul class="leds" hidden aria-hidden="true"></ul>`;
 }
 function est121Screen(v){
- return `<strong>${esc(v.title)}</strong>${v.lines.map((l,i)=>`<p${i===1?' aria-current="true"':''}>${esc(l)}</p>`).join('')}`;
+ return `<strong>${esc(v.title)}</strong>${v.scope?`<p>${esc(v.scope)}</p>`:''}${v.lines.map((l,i)=>`<p${i===v.selectedRow?' aria-current="true"':''}>${esc(l)}</p>`).join('')}`;
 }
 
 function firelite120Fascia(t){
@@ -3673,7 +3673,8 @@ function renderTrainer(t,virtualSite) {
     if(key){event.preventDefault();state=t.press(state,key);paint();}
   });
   if(es121)content.querySelector('.est121-case').addEventListener('keydown',event=>{
-    const key={ArrowUp:'previous',ArrowDown:'next',Escape:'back'}[event.key];
+    if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||(event.key==='Enter'&&event.target.closest('button')))return;
+    const key={ArrowUp:'previous',ArrowDown:'next',Escape:'back',Enter:'enter'}[event.key];
     if(key){event.preventDefault();state=t.press(state,key);paint();}
   });
   if(fl120)content.querySelector('.firelite120-case').addEventListener('keydown',event=>{

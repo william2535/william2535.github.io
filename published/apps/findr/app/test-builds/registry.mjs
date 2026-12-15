@@ -72,7 +72,7 @@ import {trainer as cy119} from './cygnus-smartnet-sn-cie20-a.mjs?findr_release=0
 
 import {trainer as fl120} from './fire-lite-es-200x.mjs?findr_release=0.46.22';
 
-import {trainer as es121} from './edwards-est3-3-lcd.mjs?findr_release=0.47.1';
+import {trainer as es121} from './edwards-est3-3-lcd.mjs?findr_release=0.47.7-est3-reports';
 
 import {trainer as kf122} from './kilsen-kfp-af2.mjs?findr_release=0.47.3';
 
