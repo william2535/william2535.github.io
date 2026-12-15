@@ -74,7 +74,7 @@ import {trainer as fl120} from './fire-lite-es-200x.mjs?findr_release=0.46.22';
 
 import {trainer as es121} from './edwards-est3-3-lcd.mjs?findr_release=0.47.7-est3-reports';
 
-import {trainer as kf122} from './kilsen-kfp-af2.mjs?findr_release=0.47.3';
+import {trainer as kf122} from './kilsen-kfp-af2.mjs?findr_release=0.47.7-kilsen-reports';
 
 import {trainer as fm123} from './fermax-duox-veo-xs-9448.mjs?findr_release=0.47.4';
 

@@ -123,6 +123,168 @@
           "pdfPage": 27
         }
       ]
+    },
+    {
+      "id": "operator-main",
+      "parentId": null,
+      "label": "Operator Main menu",
+      "kind": "menu",
+      "order": 6,
+      "summary": "Choose the local read-only Operator practice role; no login is required or accepted.",
+      "aliases": [
+        "operator practice"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": 23
+        }
+      ]
+    },
+    {
+      "id": "reports",
+      "parentId": "operator-main",
+      "label": "Reports",
+      "kind": "menu",
+      "order": 7,
+      "summary": "Open documented sample operator reports. Other controls remain reference-only.",
+      "aliases": [
+        "system status reports"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32,
+          "printedPage": 26
+        }
+      ]
+    },
+    {
+      "id": "attention",
+      "parentId": "reports",
+      "label": "Attention required",
+      "kind": "status",
+      "order": 8,
+      "summary": "Read the fictional detector fault currently requiring attention.",
+      "aliases": [
+        "faulted devices"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32,
+          "printedPage": 26
+        }
+      ]
+    },
+    {
+      "id": "revision",
+      "parentId": "reports",
+      "label": "Revision",
+      "kind": "menu",
+      "order": 9,
+      "summary": "Choose firmware, configuration, or the serial numbers for the fictional boards.",
+      "aliases": [
+        "software revision"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32,
+          "printedPage": 26
+        }
+      ]
+    },
+    {
+      "id": "firmware",
+      "parentId": "revision",
+      "label": "Firmware revision",
+      "kind": "status",
+      "order": 10,
+      "summary": "Read the sample firmware version.",
+      "aliases": [
+        "firmware version",
+        "software version"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 36,
+          "printedPage": 30
+        }
+      ]
+    },
+    {
+      "id": "configuration",
+      "parentId": "revision",
+      "label": "Configuration revision",
+      "kind": "status",
+      "order": 11,
+      "summary": "Read the sample configuration revision and timestamp.",
+      "aliases": [
+        "configuration version"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 36,
+          "printedPage": 30
+        }
+      ]
+    },
+    {
+      "id": "serials",
+      "parentId": "revision",
+      "label": "Serial numbers",
+      "kind": "status",
+      "order": 12,
+      "summary": "Read fictional board identifiers.",
+      "aliases": [
+        "board serial number"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 36,
+          "printedPage": 30
+        }
+      ]
+    },
+    {
+      "id": "count",
+      "parentId": "operator-main",
+      "label": "Alarm counter",
+      "kind": "status",
+      "order": 13,
+      "summary": "Read the recorded total; this is not the number of current fire alarms.",
+      "aliases": [
+        "historical alarm count",
+        "cumulative fire alarms"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 34,
+          "printedPage": 28
+        }
+      ]
     }
   ],
   "coverage": {
@@ -132,7 +294,15 @@
       "Alarms",
       "Alerts",
       "Faults",
-      "Conditions"
+      "Conditions",
+      "Operator Main menu",
+      "Reports",
+      "Attention required",
+      "Revision",
+      "Firmware revision",
+      "Configuration revision",
+      "Serial numbers",
+      "Alarm counter"
     ],
     "excludedAreas": [
       "Unverified variants and functions outside this fictional practice scope."

@@ -3,7 +3,7 @@ import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../v
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.46.26-cabinet-practice';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.47.7-fenwal-readouts';
+import {trainers} from './registry.mjs?findr_release=0.47.7-kilsen-reports';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -1818,15 +1818,15 @@ function kfp122Fascia(t){
  const k=(id,caption,name)=>`<button type="button" data-key="${id}" aria-label="${name}">${caption}</button>`;
  return `<div class="kfp122-case"><div class="kfp122-bezel">
  <div class="kfp122-brand"><strong>KILSEN</strong><span>KFP-AF2</span></div>
- <div class="lcd kfp122-lcd" aria-label="Kilsen public practice LCD"></div>
+ <div class="lcd kfp122-lcd" role="status" aria-label="Kilsen practice LCD"></div>
  <div class="kfp122-controls"><div>${k('f1','F1','F1 · Show events')}<span aria-hidden="true">F3</span></div>
  <div class="kfp122-jog">${k('up','▲','Jog dial up')}${k('press','Select','Press jog dial')}${k('down','▼','Jog dial down')}</div>
  <div><span aria-hidden="true">F2</span><span aria-hidden="true">F4</span></div></div>
- <div class="kfp122-footer">${k('back','Back','Practice back')}<span>FINDR · Public status practice</span></div>
+ <div class="kfp122-footer">${k('back','Back','Practice back')}<span>FINDR · Read-only practice</span></div>
  </div><div class="kfp122-image">${modelPhoto(t)}</div></div><ul class="leds" aria-hidden="true" hidden></ul>`;
 }
 function kfp122Screen(s,v){
- return `<header><strong>${esc(v.title)}</strong><span>Public view · DEMO</span></header>
+ return `<header><strong>${esc(v.title)}</strong><span>${s.role==='operator'?'Operator':'Public view'} · DEMO</span></header>
  ${v.lines.map((line,i)=>`<p${line===v.current?' aria-current="true"':''}>${esc(v.rows[i]?.at? v.rows[i].at+' · '+line:line)}</p>`).join('')}`;
 }
 
