@@ -146,7 +146,7 @@ import {trainer as nap158} from './napco-firelink-event-history.mjs?findr_releas
 
 import {trainer as tds159} from './tdsi-gardis-archived-events.mjs?findr_release=0.47.5';
 
-import {trainer as fen160} from './fenwalnet-8000-ml-versions.mjs?findr_release=0.47.3';
+import {trainer as fen160} from './fenwalnet-8000-ml-versions.mjs?findr_release=0.47.7-fenwal-readouts';
 
 import {trainer as acc161} from './ademco-accord-led-log.mjs?findr_release=0.47.5';
 

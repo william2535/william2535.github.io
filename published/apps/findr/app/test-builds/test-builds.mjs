@@ -3,7 +3,7 @@ import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../v
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.46.26-cabinet-practice';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.47.7-faraday-lamps';
+import {trainers} from './registry.mjs?findr_release=0.47.7-fenwal-readouts';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -1098,8 +1098,8 @@ function fen160Fascia(){
  <div class="fen160-face"><div class="lcd" role="status" aria-label="FenwalNET character display"></div>
  <div class="fen160-input">
  <div class="fen160-operator" aria-hidden="true">${['ACKNOWLEDGE','SIGNAL SILENCE','SYSTEM RESET','DRILL / LAMP TEST'].map(t=>`<span>${t}</span>`).join('')}</div>
- <div class="fen160-pad">${['1','2','3','4','5','6','7','8','9','SHIFT','0','SPACE'].map(t=>k(t,['1','4','7'].includes(t)?t:null)).join('')}</div>
- <div class="fen160-aux">${k('▲')}${k('▼')}${k('⌫','back','Backspace')}${k('↵')}</div>
+ <div class="fen160-pad">${['1','2','3','4','5','6','7','8','9','SHIFT','0','SPACE'].map(t=>k(t,['1','2','3','4','6','7'].includes(t)?t:null)).join('')}</div>
+ <div class="fen160-aux">${k('▲')}${k('▼')}${k('⌫','back','Backspace')}${k('↵','enter','Enter')}</div>
  </div><div class="fen160-leds" aria-hidden="true">${['POWER ON','ALARM','TROUBLE','SUPERVISORY'].map((t,i)=>`<span><i${i===0?' class="lit"':''}></i>${t}</span>`).join('')}</div></div></div>
  <i class="fen160-lock" aria-hidden="true"></i><ul class="leds" hidden></ul></div>`;
 }

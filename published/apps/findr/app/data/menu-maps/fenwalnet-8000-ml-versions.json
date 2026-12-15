@@ -131,6 +131,68 @@
       ],
       "code": "1",
       "codeType": "local"
+    },
+    {
+      "id": "cpc",
+      "parentId": "versions",
+      "label": "CPC",
+      "kind": "status",
+      "order": 6,
+      "summary": "Choose 2 under List Versions to compare fictional CPC application and boot versions.",
+      "aliases": [
+        "cpc app version",
+        "cpc boot version"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 113
+        }
+      ]
+    },
+    {
+      "id": "voltages",
+      "parentId": "list",
+      "label": "Voltages",
+      "kind": "menu",
+      "order": 7,
+      "summary": "Choose 6 from the offline List menu to find the Battery Charge report.",
+      "aliases": [
+        "battery voltage menu"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 113
+        }
+      ]
+    },
+    {
+      "id": "battery-charge",
+      "parentId": "voltages",
+      "label": "Battery Charge",
+      "kind": "status",
+      "order": 8,
+      "summary": "Choose 3, then Enter to view sample current and voltages. The example assumes battery supervision; it is not a battery test.",
+      "aliases": [
+        "battery data",
+        "charge current",
+        "ocbv",
+        "bcc",
+        "bcv"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 113
+        }
+      ]
     }
   ],
   "coverage": {
@@ -140,7 +202,10 @@
       "List Versions",
       "Main CPU",
       "Control Modules",
-      "Main Display"
+      "Main Display",
+      "CPC",
+      "Voltages",
+      "Battery Charge"
     ],
     "excludedAreas": [
       "Unverified variants and functions outside this fictional practice scope."
