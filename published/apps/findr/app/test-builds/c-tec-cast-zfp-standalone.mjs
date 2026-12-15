@@ -330,6 +330,7 @@ function view(s){
 export const trainer={
   id:'c-tec-cast-zfp',title:'C-TEC CAST ZFP',category:'Fire',menuMapId:'cast-zfp',fascia:'cast-zfp',
   scope:'Standard cabinet with Z41/CA CAST touchscreen (DFU5030050 Rev 3). Practise three access levels, read-only reports and a fictional engineer walk test and device changes. Not Apollo ZFP or CAST XFP.',
+  searchVariant:{code:'Z41/CA',excludes:['Z41']},
   image:'c-tec-zfp-cast.webp',packId:'c-tec-fire',
   source:{title:'C-TEC CAST ZFP User Manual & Log Book · DFU5030050 Rev 3',url:source},
   roles,controlAvailable,

@@ -30,7 +30,7 @@ import {trainer as protec6500} from './protec-6500.mjs?findr_release=0.46.16-emu
 import {trainer as comelit125} from './comelit-ipnvr125a.mjs?findr_release=0.47.4';
 import {trainer as lightsysAir} from './risco-lightsys-air.mjs?findr_release=0.47.2';
 import {trainer as adventXt2} from './tynetec-advent-xt2-manager.mjs?findr_release=0.46.99';
-import {trainer as castZfp} from './c-tec-cast-zfp-standalone.mjs?findr_release=0.46.21';
+import {trainer as castZfp} from './c-tec-cast-zfp-standalone.mjs?findr_release=0.47.7-exact-variants';
 import {trainer as net2Nano} from './paxton-net2-nano.mjs?findr_release=0.47.0';
 import {trainer as zitonZp3} from './ziton-zp3.mjs?findr_release=0.46.17-cabinet-practice';
 
@@ -58,7 +58,7 @@ import {trainer as fc112} from './fireclass-fc501.mjs?findr_release=0.43.173-men
 
 import {trainer as dh113} from './dahua-nvr2108hs-8p-s3.mjs?findr_release=0.47.4';
 
-import {trainer as zt114} from './zeta-smartconnect-smart10-64.mjs?findr_release=0.47.7-zeta-vigilon';
+import {trainer as zt114} from './zeta-smartconnect-smart10-64.mjs?findr_release=0.47.7-exact-variants';
 
 import {trainer as ap115} from './ampac-firefinder-plus-en54.mjs?findr_release=0.47.7-ampac-logs';
 

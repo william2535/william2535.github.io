@@ -45,9 +45,10 @@ function view(s){
 }
 export const trainer={
   id:'zeta-smartconnect-smart10-64',menuMapId:'zeta-smartconnect-smart10-64',title:'Zeta Smart Connect Multiloop 10',category:'Fire',packId:'zeta-fire',
+  searchVariant:{code:'SMART10/64',excludes:['SMART10/P/64']},
   image:'zeta-smartconnect.webp',illustration:'zeta-smart10-64-training.svg',fascia:'zeta-smart10-log',
   source:{title:'Zeta Smart Connect Multi-loop User Manual · Issue 000',url:manual},
-  scope:'SMART10/64 touchscreen practice: browse fictional historical fault, operational and alarm events, including the selected operating event’s detail.',
+  scope:'SMART10/64 without a printer. Touchscreen practice: browse fictional historical fault, operational and alarm events, including the selected operating event’s detail.',
   roles:[{id:'observer',label:'Observer'},{id:'user',label:'User'}],
   controls:[{id:'practice-user',label:'Open practice User menu'},{id:'log',label:'Log'},{id:'up',label:'Previous event'},{id:'down',label:'Next event'},{id:'event-details',label:'More information'},{id:'back',label:'Back'}],
   workflows:[

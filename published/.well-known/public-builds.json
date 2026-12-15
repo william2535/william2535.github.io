@@ -1,5 +1,5 @@
 {
-  "findr": "0.47.7-zeta-vigilon",
+  "findr": "0.47.7-exact-variants",
   "jobs": "8e3f9fd",
   "zoneSketch": "f87a307",
   "delivery": "browser-build-only"

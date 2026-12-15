@@ -2,9 +2,9 @@
   "profileId": "cast-zfp",
   "title": "C-TEC CAST ZFP",
   "baseline": "CAST ZFP installation and programming · DFU5030000 Rev 5",
-  "scope": "CAST ZFP touchscreen only, not the non-CAST ZFP. Documented general, authorised and engineer branches are mapped separately. Existing fictional practice routes remain distinct from recognition-only references.",
+  "scope": "CAST ZFP touchscreen only, not the non-CAST ZFP. Documented general, authorised and engineer branches are mapped separately. Existing fictional practice routes remain distinct from recognition-only references. The CAST touchscreen order code is Z41/CA; Z41 without the suffix is the Apollo module.",
   "panelModels": [
-    "C-TEC CAST ZFP addressable touchscreen"
+    "C-TEC CAST ZFP addressable touchscreen · Z41/CA"
   ],
   "keypadModels": [],
   "sources": [

@@ -3,9 +3,9 @@
   "profileId": "zeta-smartconnect-smart10-64",
   "title": "Zeta Smart Connect Multiloop 10",
   "baseline": "GLT-261-7-13 · Issue 000",
-  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only. This trainer covers the non-printer SMART10/64, not the SMART10/P/64 printer model.",
   "panelModels": [
-    "Zeta Smart Connect Multiloop 10"
+    "Zeta Smart Connect Multiloop 10 · SMART10/64"
   ],
   "keypadModels": [],
   "sources": [
