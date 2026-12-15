@@ -1961,6 +1961,206 @@
       "width": 3840,
       "height": 2160,
       "source": "https://www.vivotek.com/en-US/products/network-cameras/dome/fd9199-h?tab=spec"
+    },
+    {
+      "id": "ipro-wv-u25751-v3l-16x9-wide",
+      "model": "i-PRO WV-U25751-V3L",
+      "lens": "3.2 mm · 16:9 wide",
+      "angle": 110,
+      "verticalAngle": 56,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u25751-v3l"
+    },
+    {
+      "id": "ipro-wv-u25751-v3l-16x9-tele",
+      "model": "i-PRO WV-U25751-V3L",
+      "lens": "10.2 mm · 16:9 tele",
+      "angle": 30,
+      "verticalAngle": 17,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u25751-v3l"
+    },
+    {
+      "id": "ipro-wv-u25551-v3l-16x9-wide",
+      "model": "i-PRO WV-U25551-V3L",
+      "lens": "3.2 mm · 16:9 wide",
+      "angle": 99,
+      "verticalAngle": 52,
+      "width": 2560,
+      "height": 1440,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u25551-v3l"
+    },
+    {
+      "id": "ipro-wv-u25551-v3l-16x9-tele",
+      "model": "i-PRO WV-U25551-V3L",
+      "lens": "10.2 mm · 16:9 tele",
+      "angle": 28,
+      "verticalAngle": 15,
+      "width": 2560,
+      "height": 1440,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u25551-v3l"
+    },
+    {
+      "id": "ipro-wv-u25551-v3l-4x3-wide",
+      "model": "i-PRO WV-U25551-V3L",
+      "lens": "3.2 mm · 4:3 wide",
+      "angle": 100,
+      "verticalAngle": 72,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u25551-v3l"
+    },
+    {
+      "id": "ipro-wv-u25551-v3l-4x3-tele",
+      "model": "i-PRO WV-U25551-V3L",
+      "lens": "10.2 mm · 4:3 tele",
+      "angle": 28,
+      "verticalAngle": 21,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u25551-v3l"
+    },
+    {
+      "id": "ipro-wv-u25351-v3l-16x9-wide",
+      "model": "i-PRO WV-U25351-V3L",
+      "lens": "3.2 mm · 16:9 wide",
+      "angle": 110,
+      "verticalAngle": 56,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u25351-v3l"
+    },
+    {
+      "id": "ipro-wv-u25351-v3l-16x9-tele",
+      "model": "i-PRO WV-U25351-V3L",
+      "lens": "10.2 mm · 16:9 tele",
+      "angle": 30,
+      "verticalAngle": 17,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u25351-v3l"
+    },
+    {
+      "id": "ipro-wv-u25351-v3l-4x3-wide",
+      "model": "i-PRO WV-U25351-V3L",
+      "lens": "3.2 mm · 4:3 wide",
+      "angle": 78,
+      "verticalAngle": 56,
+      "width": 1280,
+      "height": 960,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u25351-v3l"
+    },
+    {
+      "id": "ipro-wv-u25351-v3l-4x3-tele",
+      "model": "i-PRO WV-U25351-V3L",
+      "lens": "10.2 mm · 4:3 tele",
+      "angle": 22,
+      "verticalAngle": 17,
+      "width": 1280,
+      "height": 960,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u25351-v3l"
+    },
+    {
+      "id": "ipro-wv-u15750-v3l-16x9-wide",
+      "model": "i-PRO WV-U15750-V3L",
+      "lens": "3.2 mm · 16:9 wide",
+      "angle": 114,
+      "verticalAngle": 58,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u15750-v3l"
+    },
+    {
+      "id": "ipro-wv-u15750-v3l-16x9-tele",
+      "model": "i-PRO WV-U15750-V3L",
+      "lens": "10.2 mm · 16:9 tele",
+      "angle": 31,
+      "verticalAngle": 17,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u15750-v3l"
+    },
+    {
+      "id": "ipro-wv-u15550-v3l-16x9-wide",
+      "model": "i-PRO WV-U15550-V3L",
+      "lens": "3.2 mm · 16:9 wide",
+      "angle": 102,
+      "verticalAngle": 53,
+      "width": 2560,
+      "height": 1440,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u15550-v3l"
+    },
+    {
+      "id": "ipro-wv-u15550-v3l-16x9-tele",
+      "model": "i-PRO WV-U15550-V3L",
+      "lens": "10.2 mm · 16:9 tele",
+      "angle": 28,
+      "verticalAngle": 16,
+      "width": 2560,
+      "height": 1440,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u15550-v3l"
+    },
+    {
+      "id": "ipro-wv-u15550-v3l-4x3-wide",
+      "model": "i-PRO WV-U15550-V3L",
+      "lens": "3.2 mm · 4:3 wide",
+      "angle": 103,
+      "verticalAngle": 73,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u15550-v3l"
+    },
+    {
+      "id": "ipro-wv-u15550-v3l-4x3-tele",
+      "model": "i-PRO WV-U15550-V3L",
+      "lens": "10.2 mm · 4:3 tele",
+      "angle": 29,
+      "verticalAngle": 21,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u15550-v3l"
+    },
+    {
+      "id": "ipro-wv-u25502-v3l-16x9-wide",
+      "model": "i-PRO WV-U25502-V3L",
+      "lens": "3.2 mm · 16:9 wide",
+      "angle": 99,
+      "verticalAngle": 52,
+      "width": 2560,
+      "height": 1440,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u25502-v3l"
+    },
+    {
+      "id": "ipro-wv-u25502-v3l-16x9-tele",
+      "model": "i-PRO WV-U25502-V3L",
+      "lens": "10.2 mm · 16:9 tele",
+      "angle": 28,
+      "verticalAngle": 15,
+      "width": 2560,
+      "height": 1440,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u25502-v3l"
+    },
+    {
+      "id": "ipro-wv-u25502-v3l-4x3-wide",
+      "model": "i-PRO WV-U25502-V3L",
+      "lens": "3.2 mm · 4:3 wide",
+      "angle": 100,
+      "verticalAngle": 72,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u25502-v3l"
+    },
+    {
+      "id": "ipro-wv-u25502-v3l-4x3-tele",
+      "model": "i-PRO WV-U25502-V3L",
+      "lens": "10.2 mm · 4:3 tele",
+      "angle": 28,
+      "verticalAngle": 21,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://i-pro.com/products_and_solutions/eu-en/surveillance/products/wv-u25502-v3l"
     }
   ]
 }

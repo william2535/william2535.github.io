@@ -1134,11 +1134,73 @@
     },
     {
       "id": "visonic-mp-872-pg2",
-      "model": "Visonic MP-872 PG2",
+      "model": "Visonic MP-872 PG2 · 6 m ceiling",
       "kind": "radial",
       "angle": 360,
       "reachM": 10,
-      "source": "https://www.visonic.com/sensors-and-devices/powerg-sensors-and-devices/mp-872-pg2"
+      "source": "https://docs.johnsoncontrols.com/visonic/api/khub/documents/ur0m0~xNiB09j3AB1z8HoQ/content#page=3",
+      "mount": {
+        "min": 6,
+        "max": 6,
+        "example": 6,
+        "note": "10 m radius at 6 m mounting height. Choose the profile for your ceiling height."
+      }
+    },
+    {
+      "id": "visonic-mp-872-pg2-2m",
+      "model": "Visonic MP-872 PG2 · 2 m ceiling",
+      "kind": "radial",
+      "angle": 360,
+      "reachM": 3.1,
+      "source": "https://docs.johnsoncontrols.com/visonic/api/khub/documents/ur0m0~xNiB09j3AB1z8HoQ/content#page=3",
+      "mount": {
+        "min": 2,
+        "max": 2,
+        "example": 2,
+        "note": "3.1 m radius at 2 m mounting height. Choose the profile for your ceiling height."
+      }
+    },
+    {
+      "id": "visonic-mp-872-pg2-3m",
+      "model": "Visonic MP-872 PG2 · 3 m ceiling",
+      "kind": "radial",
+      "angle": 360,
+      "reachM": 3.75,
+      "source": "https://docs.johnsoncontrols.com/visonic/api/khub/documents/ur0m0~xNiB09j3AB1z8HoQ/content#page=3",
+      "mount": {
+        "min": 3,
+        "max": 3,
+        "example": 3,
+        "note": "3.75 m radius at 3 m mounting height. Choose the profile for your ceiling height."
+      }
+    },
+    {
+      "id": "visonic-mp-872-pg2-4m",
+      "model": "Visonic MP-872 PG2 · 4 m ceiling",
+      "kind": "radial",
+      "angle": 360,
+      "reachM": 4.5,
+      "source": "https://docs.johnsoncontrols.com/visonic/api/khub/documents/ur0m0~xNiB09j3AB1z8HoQ/content#page=3",
+      "mount": {
+        "min": 4,
+        "max": 4,
+        "example": 4,
+        "note": "4.5 m radius at 4 m mounting height. Choose the profile for your ceiling height."
+      }
+    },
+    {
+      "id": "visonic-mp-872-pg2-5m",
+      "model": "Visonic MP-872 PG2 · 5 m ceiling",
+      "kind": "radial",
+      "angle": 360,
+      "reachM": 6.5,
+      "source": "https://docs.johnsoncontrols.com/visonic/api/khub/documents/ur0m0~xNiB09j3AB1z8HoQ/content#page=3",
+      "mount": {
+        "min": 5,
+        "max": 5,
+        "example": 5,
+        "note": "6.5 m radius at 5 m mounting height. Choose the profile for your ceiling height."
+      }
     },
     {
       "id": "risco-rk315dt0000",
@@ -1261,6 +1323,78 @@
         "example": 2.4,
         "note": "Manufacturer pattern: 15 m forward × 24 m total width. Plan shows a simplified sector."
       }
+    },
+    {
+      "id": "paradox-nv500",
+      "model": "Paradox NV500",
+      "kind": "pir",
+      "angle": 102,
+      "reachM": 10,
+      "source": "https://www.paradox.com/Products/CAT_MOTIONDETECTORS/DigitalMotionDetectors.asp?CATID=8&SUBCATID=79"
+    },
+    {
+      "id": "paradox-dg55-plus",
+      "model": "Paradox DG55+",
+      "kind": "pir",
+      "angle": 110,
+      "reachM": 12,
+      "source": "https://www.paradox.com/Products/CAT_MOTIONDETECTORS/DigitalMotionDetectors.asp?CATID=8&SUBCATID=79"
+    },
+    {
+      "id": "paradox-dg65-plus",
+      "model": "Paradox DG65+",
+      "kind": "pir",
+      "angle": 110,
+      "reachM": 12,
+      "source": "https://www.paradox.com/Products/CAT_MOTIONDETECTORS/DigitalMotionDetectors.asp?CATID=8&SUBCATID=79"
+    },
+    {
+      "id": "paradox-dg75-plus",
+      "model": "Paradox DG75+",
+      "kind": "pet",
+      "angle": 90,
+      "reachM": 11,
+      "source": "https://www.paradox.com/Products/CAT_MOTIONDETECTORS/DigitalMotionDetectors.asp?CATID=8&SUBCATID=79"
+    },
+    {
+      "id": "paradox-dg85w",
+      "model": "Paradox DG85W · Pet Array",
+      "kind": "pet",
+      "angle": 90,
+      "reachM": 11,
+      "source": "https://www.paradox.com/Products/CAT_MOTIONDETECTORS/DigitalMotionDetectors.asp?CATID=8&SUBCATID=79"
+    },
+    {
+      "id": "paradox-525dm",
+      "model": "Paradox 525DM",
+      "kind": "dual",
+      "angle": 90,
+      "reachM": 12,
+      "source": "https://www.paradox.com/Products/CAT_MOTIONDETECTORS/DigitalMotionDetectors.asp?CATID=8&SUBCATID=79"
+    },
+    {
+      "id": "paradox-525d",
+      "model": "Paradox 525D",
+      "kind": "dual",
+      "angle": 90,
+      "reachM": 14,
+      "source": "https://www.paradox.com/Products/CAT_MOTIONDETECTORS/DigitalMotionDetectors.asp?CATID=8&SUBCATID=79"
+    },
+    {
+      "id": "paradox-476",
+      "model": "Paradox 476",
+      "kind": "pir",
+      "angle": 110,
+      "reachM": 11,
+      "source": "https://www.paradox.com/Products/CAT_MOTIONDETECTORS/AnalogueMotionDetectors.asp?CATID=8&SUBCATID=80"
+    },
+    {
+      "id": "paradox-476pet",
+      "model": "Paradox 476PET",
+      "kind": "pet",
+      "angle": 88.5,
+      "reachM": 11,
+      "source": "https://www.paradox.com/Products/CAT_MOTIONDETECTORS/AnalogueMotionDetectors.asp?CATID=8&SUBCATID=80"
     }
   ]
 }
