@@ -12,8 +12,11 @@ pointInPoly (2119), cbPlanToBoard (2710), cbBoardToPlan (2711),
 cbEditProjectToSegment (2774). Circuit constants: line 2593.
 
 The function bodies are unchanged. ES-module exports and isolated constants
-were added for integration. Only these geometry helpers and the app logo listed below are reused; the full
-Zone Sketch application, renderer, device symbol artwork and workflows are not bundled.
+were added for integration. Jobs also includes the Zone Sketch 2D drawing workspace, equipment catalogue
+and blank sheet from FIRE-ZONE-PLAN-APP, index.html, revision
+f7237ca80d90d7c914fafa8e7c0b1dc59dc1b880. The editor runs in an isolated
+frame. Jobs supplies the project and handles persistence. The owner's
+proprietary licence applies. Standalone simulations are excluded.
 Jobs' importer remains an independently implemented data reader.
 
 Owner-requested coloured launcher artwork:
