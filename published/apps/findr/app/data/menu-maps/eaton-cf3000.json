@@ -184,17 +184,28 @@
       "id": "disabled-test",
       "parentId": "status",
       "label": "Disabled /Test",
-      "kind": "reference",
+      "kind": "status",
       "order": 8,
-      "simulationStatus": "reference-only",
-      "summary": "Documented status label; this map does not expose controls to change protections.",
-      "access": "Manual reference only",
-      "aliases": [],
+      "simulationStatus": "implemented",
+      "summary": "In Supervisor practice, open Disabled / Test to view sample category counts and details. No change or test actions are available.",
+      "access": "Supervisor · fictional practice only",
+      "aliases": [
+        "disabled devices",
+        "what is isolated",
+        "disabled addresses",
+        "disabled status",
+        "view disabled"
+      ],
       "sourceRefs": [
         {
           "sourceId": "manual",
           "pdfPage": 68,
           "printedPage": "68"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 74,
+          "printedPage": "74"
         }
       ]
     },
@@ -360,25 +371,15 @@
       "View Log",
       "Active pre-alarm",
       "Individual log filters",
-      "Log ordering"
+      "Log ordering",
+      "Active Fires",
+      "Disabled / Test status"
     ],
     "excludedAreas": [
-      "Only status, faults and read-only event history are represented here. The trainer filters are not a copy of every panel filter."
+      "Changing protections, running tests and sending outputs are not simulated."
     ],
     "confidence": "Manufacturer guide checked against the offline simulator. No physical panel verification.",
     "hardwareVerified": false
   },
-  "gaps": [
-    {
-      "id": "coverage-limit",
-      "title": "Remaining routes",
-      "question": "Which additional read-only views are supported on this CF3000 variant?",
-      "reason": "Active pre-alarm is simulated. Active Fires and Disabled /Test are reference-only; no live control procedures are mapped.",
-      "neededEvidence": "Exact display variant, firmware and manufacturer page; then check the path in the trainer.",
-      "affectedNodeIds": [
-        "active-fires",
-        "disabled-test"
-      ]
-    }
-  ]
+  "gaps": []
 }

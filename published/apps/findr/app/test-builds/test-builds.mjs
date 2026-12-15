@@ -1,9 +1,9 @@
 import {mountMx5MenuFinder,mx5FinderButton} from './mx5-menu-finder.mjs?findr_release=0.46.94';
 import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../virtual-sites.mjs?findr_release=0.46.93';
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
-import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.46.26-cabinet-practice';
+import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.7-cf3000-status';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.47.7-kilsen-reports';
+import {trainers} from './registry.mjs?findr_release=0.47.7-cf3000-status';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -3595,7 +3595,9 @@ function renderTrainer(t,virtualSite) {
         paint();
         const focus=action==='exit-log'?(previous.logEntry==='view-log'?lcd.querySelector('[data-key="view-log"]'):content.querySelector('[data-key="open-log"]')):
           state.screen==='log'&&previous.screen!=='log'?lcd.querySelector('[data-key="newest"]'):
-          action==='others-tab'?lcd.querySelector('[data-key="view-log"]'):null;
+          action==='others-tab'?lcd.querySelector('[data-key="view-log"]'):
+          action==='disabled-tab'?lcd.querySelector('[data-key="disabled-zone"]'):
+          action.startsWith('disabled-')?lcd.querySelector('[data-key="'+(action==='disabled-back'?'disabled-'+previous.disabledCategory:action)+'"]'):null;
         focus?.focus({preventScroll:true});
         return;
       }

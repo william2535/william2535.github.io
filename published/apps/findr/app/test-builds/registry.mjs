@@ -36,7 +36,7 @@ import {trainer as zitonZp3} from './ziton-zp3.mjs?findr_release=0.46.17-cabinet
 
 import {trainer as castXfp} from './c-tec-cast-xfp.mjs?findr_release=0.46.19';
 
-import {trainer as cf3000} from './eaton-cf3000.mjs?findr_release=0.46.4-cf3000-fires';
+import {trainer as cf3000} from './eaton-cf3000.mjs?findr_release=0.47.7-cf3000-status';
 
 import {trainer as careAssist} from './tunstall-careassist.mjs?findr_release=0.47.7-careassist';
 
