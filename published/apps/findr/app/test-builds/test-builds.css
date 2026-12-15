@@ -2976,3 +2976,11 @@ button.iq145-tab{cursor:pointer;touch-action:manipulation}
 .pot136-side li:not([data-pot136-lamp="Power on"]) .on{background:#ffc34e;box-shadow:0 0 4px #ffd870}
 .pot136-side li[data-pot136-lamp="Alarm"] .on{background:#ff4a4a;box-shadow:0 0 4px #ff7373}
 .pot136-practice{font:600 12px system-ui;padding:4px 6px;max-width:100%}
+
+.rad157-lamps [data-rad157-lamp="Trouble"] i.on{background:#ffcc65;box-shadow:0 0 5px #ffcc65}
+.rad157-lamps [data-state="flashing"] i{animation:rad157-flash 1s steps(1,end) infinite}
+@keyframes rad157-flash{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.rad157-lamps [data-state="flashing"] i{animation:none;outline:1px dashed #fff}}
+.rad157-samples{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.55rem}
+.rad157-samples button{font-size:.78rem}
+.rad157-samples [aria-pressed=true]{outline:2px solid #b3df9e}

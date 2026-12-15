@@ -140,7 +140,7 @@ import {trainer as far155} from './faraday-mpc6000-history.mjs?findr_release=0.4
 
 import {trainer as aba156} from './abacus-72-lcd-log.mjs?findr_release=0.47.5';
 
-import {trainer as rad157} from './radionics-d7024-history.mjs?findr_release=0.46.98';
+import {trainer as rad157} from './radionics-d7024-history.mjs?findr_release=0.47.7-radionics-status';
 
 import {trainer as nap158} from './napco-firelink-event-history.mjs?findr_release=0.47.3';
 

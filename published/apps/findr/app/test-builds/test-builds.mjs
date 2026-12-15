@@ -3,7 +3,7 @@ import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../v
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.46.26-cabinet-practice';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.47.7-nittan-zones';
+import {trainers} from './registry.mjs?findr_release=0.47.7-radionics-status';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -1140,10 +1140,12 @@ function nap158Screen(s){
 function rad157Fascia(){
  const k=(id,label,name)=>`<button type="button" data-key="${id}" aria-label="${name}">${label}</button>`;
  return `<div class="rad157-face"><b class="rad157-mark">radionics <span>D7024</span></b>
- <div class="rad157-lamps" aria-hidden="true"><span><i class="on"></i>Power</span><span><i></i>Trouble</span><span><i></i>Alarm</span><span><i></i>Silenced</span></div>
+ <div class="rad157-lamps" role="group" aria-label="Sample panel indicators">${['Power','Trouble','Alarm','Silenced'].map(l=>`<span role="img" data-rad157-lamp="${l}" aria-label="${l}"><i aria-hidden="true"></i>${l}</span>`).join('')}</div>
  <div class="rad157-bezel"><div class="lcd" role="status" aria-label="D7024 sample character display"></div></div>
  <div class="rad157-controls"><div class="rad157-keypad">${['1','2','3','Drill','4','5','6','Disable','7','8','9','Test','*','0','#','History'].map(x=>x==='7'?k('seven','7','7 · Back'):x==='9'?k('nine','9','9 · Forward'):x==='*'?k('clear','*<small>Clear</small>','* / Clear (exit view)'):x==='History'?k('history','History','History'):`<span aria-hidden="true">${x}${x==='0'?'<small>Prog</small>':x==='#'?'<small>Cmnd</small>':''}</span>`).join('')}</div>
- <div class="rad157-side" aria-hidden="true"><span>Silence</span><span>Reset</span></div></div><ul class="leds" hidden></ul></div>`;
+ <div class="rad157-side" aria-hidden="true"><span>Silence</span><span>Reset</span></div></div>
+ <div class="rad157-samples" role="group" aria-label="Training samples">${[['normal','Normal'],['ac','AC power loss'],['point','Point trouble']].map(([id,label])=>`<button type="button" data-key="sample-${id}" aria-pressed="false">${label}</button>`).join('')}</div>
+ <ul class="leds" hidden></ul></div>`;
 }
 function rad157Screen(s){
  return s.lines.map((v,i)=>`<div${i===0?' aria-current="true"':''}>${esc(v)}</div>`).join('');
@@ -3156,8 +3158,15 @@ function renderTrainer(t,virtualSite) {
     }
     if(rad157){
       const front=content.querySelector('.rad157-face');
+      for(const lamp of front.querySelectorAll('[data-rad157-lamp]')){
+        const name=lamp.dataset.rad157Lamp, value=screen.lamps[name];
+        lamp.dataset.state=value;
+        lamp.setAttribute('aria-label',name+': '+value);
+        lamp.querySelector('i').classList.toggle('on',value!=='off');
+      }
       for(const button of front.querySelectorAll('[data-key]')){
-        button.setAttribute('aria-disabled',String(t.press(state,button.dataset.key)===state));
+        if(button.dataset.key.startsWith('sample-'))button.setAttribute('aria-pressed',String(button.dataset.key==='sample-'+screen.sample));
+        else button.setAttribute('aria-disabled',String(t.press(state,button.dataset.key)===state));
       }
     }
     if(aba156){
