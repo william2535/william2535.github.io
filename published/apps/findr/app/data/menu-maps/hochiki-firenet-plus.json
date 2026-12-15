@@ -195,6 +195,49 @@
           "pdfPage": 123
         }
       ]
+    },
+    {
+      "id": "level-two-menu",
+      "parentId": null,
+      "label": "Access Level 2 Main Menu",
+      "kind": "menu",
+      "order": 10,
+      "summary": "Choose the local Level 2 practice role, then press any arrow to show the menu.",
+      "aliases": [
+        "level 2 practice"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 93
+        }
+      ]
+    },
+    {
+      "id": "view-devices",
+      "parentId": "level-two-menu",
+      "label": "View Devices",
+      "kind": "status",
+      "order": 11,
+      "summary": "Highlight View Devices and press Right. Browse fictional loop addresses, zones, types, locations and device values without changing anything.",
+      "aliases": [
+        "view loop devices",
+        "analog value",
+        "analogue value",
+        "obscuration",
+        "input status",
+        "output status"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 95
+        }
+      ]
     }
   ],
   "coverage": {
@@ -208,7 +251,9 @@
       "Trouble",
       "Disablements",
       "Other Events",
-      "All Events"
+      "All Events",
+      "Access Level 2 Main Menu",
+      "View Devices"
     ],
     "excludedAreas": [
       "Unverified variants and functions outside this fictional practice scope."

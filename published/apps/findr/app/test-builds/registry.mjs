@@ -46,7 +46,7 @@ import {trainer as axis106} from './axis-a1001.mjs?findr_release=0.47.0';
 
 import {trainer as hik107} from './hikvision-ids7208hqhi-k2-4s.mjs?findr_release=0.47.4';
 
-import {trainer as hoch108} from './hochiki-firenet-plus.mjs?findr_release=0.46.96';
+import {trainer as hoch108} from './hochiki-firenet-plus.mjs?findr_release=0.47.7-hochiki-devices';
 
 import {trainer as spc109} from './acre-vanderbilt-spc-comfort-keypad.mjs?findr_release=0.43.109';
 
