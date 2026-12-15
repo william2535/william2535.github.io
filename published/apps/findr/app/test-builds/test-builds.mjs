@@ -3,7 +3,7 @@ import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../v
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.7-cf3000-status';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.47.7-fc501-devices';
+import {trainers} from './registry.mjs?findr_release=0.47.9-inspire-address';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -946,7 +946,14 @@ function insp169Screen(s){
  <div class="insp169-info" aria-label="Sample loop devices">${s.loopDevices.map(d=>k('device-'+d.address,d.address+' · '+d.name+' ›')).join('')}</div>`
  :s.screen==='device'?`<div class="insp169-title"><h3>Device details</h3>${k('back','Back')}</div>
  <div class="insp169-info"><b>${esc(s.device.name)}</b><dl><dt>Loop</dt><dd>${s.device.loop}</dd><dt>Address</dt><dd>${esc(s.device.address)}</dd><dt>Type</dt><dd>${esc(s.device.kind)}</dd><dt>Detection zone</dt><dd>${s.device.zone}</dd></dl></div>`
- :`<div class="insp169-title"><h3>Event History</h3>${k('back','Back')}${k('search','Search',s.search)}</div>
+ :s.addressOpen?`<div class="insp169-title"><h3>Filter</h3></div>
+ <div class="insp169-info"><b>Address</b><p class="insp169-practice-filter">Simplified practice filter · sample devices only</p>
+ <div class="insp169-address-options" role="group" aria-label="Sample device addresses">
+ ${k('address-any','Any address',s.addressDraft===null)}
+ ${s.addressChoices.map(d=>k('address-pick:'+d.loop+':'+d.address,'Loop '+d.loop+' · Address '+d.address,s.addressDraft===d.loop+':'+d.address)).join('')}</div>
+ <div class="insp169-menu">${k('address-cancel','Cancel')}${k('address-apply','Apply')}</div></div>`
+ :`<div class="insp169-title"><h3>Event History</h3>${k('back','Back')}${k('search','Search',s.search)}${k('address-filter','Filter')}</div>
+ ${s.addressFilter?`<div class="insp169-address-active"><span>Loop ${esc(s.addressFilter.split(':')[0])} · Address ${esc(s.addressFilter.split(':')[1])}</span>${k('address-clear','Clear address filter')}</div>`:''}
  <div class="insp169-filters"><b>Quick Filters</b>${chips}</div>
  ${s.search?`<label class="insp169-search">Search events<input data-insp169-term value="${esc(s.term)}" maxlength="40"></label>`:''}
  <p class="insp169-count" role="status">${s.rows.length} sample event${s.rows.length===1?'':'s'}</p>

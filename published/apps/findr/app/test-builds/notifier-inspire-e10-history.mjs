@@ -1,12 +1,13 @@
 const guide='https://www.osec.nl/manuals/downloadpub/3244';
 const categories=Object.freeze({fire:'Fires',fault:'Faults',disablement:'Disablements',test:'Tests'});
 const rows=Object.freeze([
- ['706','04 Dec 16:09','fault','Device not responding','Sample corridor smoke','Loop 1 · Address 023 · Detection Zone 2'],
- ['705','04 Dec 15:22','fire','Fire alarm','Sample lobby call point','Loop 1 · Address 016 · Detection Zone 1'],
- ['704','04 Dec 14:11','test','Test alarm recorded','Sample hall smoke','Loop 1 · Address 028 · Detection Zone 2'],
+ ['706','04 Dec 16:09','fault','Device not responding','Sample corridor smoke','Loop 1 · Address 023 · Detection Zone 2','1:023'],
+ ['705','04 Dec 15:22','fire','Fire alarm','Sample lobby call point','Loop 1 · Address 016 · Detection Zone 1','1:016'],
+ ['704','04 Dec 14:11','test','Test alarm recorded','Sample hall smoke','Loop 1 · Address 028 · Detection Zone 2','1:028'],
  ['703','03 Dec 11:04','fault','Supply warning','Training panel','Node 1 · Panel Status'],
- ['702','02 Dec 14:25','disablement','Historic status entry','Sample workshop','Loop 2 · Address 012 · Detection Zone 3'],
- ['701','02 Dec 10:45','fire','Fire alarm','Sample stair smoke','Loop 2 · Address 009 · Detection Zone 3'],
+ ['702','02 Dec 14:25','disablement','Historic status entry','Sample workshop','Loop 2 · Address 012 · Detection Zone 3','2:012'],
+ ['707','02 Dec 12:40','fault','Intermittent detector response','Sample loading bay smoke','Loop 2 · Address 023 · Detection Zone 4','2:023'],
+ ['701','02 Dec 10:45','fire','Fire alarm','Sample stair smoke','Loop 2 · Address 009 · Detection Zone 3','2:009'],
 ].map(Object.freeze));
 const devices=Object.freeze([
  {loop:1,address:'016',kind:'Module',zone:1,name:'Sample lobby call point'},
@@ -14,9 +15,10 @@ const devices=Object.freeze([
  {loop:1,address:'028',kind:'Sensor',zone:2,name:'Sample hall smoke'},
  {loop:2,address:'009',kind:'Sensor',zone:3,name:'Sample stair smoke'},
  {loop:2,address:'012',kind:'Module',zone:3,name:'Sample workshop'},
+ {loop:2,address:'023',kind:'Sensor',zone:4,name:'Sample loading bay smoke'},
 ].map(Object.freeze));
-const initialState=(role='l2')=>({role,screen:'home',filter:null,search:false,term:'',expanded:null,moduleOpen:false,loop:null,address:null});
-const matching=s=>rows.filter(r=>(!s.filter||r[2]===s.filter)&&(!s.term||r.join(' ').toLowerCase().includes(s.term.replace(/^\s+|\s+$/g,'').toLowerCase())));
+const initialState=(role='l2')=>({role,screen:'home',filter:null,search:false,term:'',expanded:null,moduleOpen:false,loop:null,address:null,addressFilter:null,addressDraft:null,addressOpen:false});
+const matching=s=>rows.filter(r=>(!s.filter||r[2]===s.filter)&&(!s.addressFilter||r[6]===s.addressFilter)&&(!s.term||r.slice(0,6).join(' ').toLowerCase().includes(s.term.trim().toLowerCase())));
 function press(s,key){
  if(key==='role-l1'||key==='role-l2')return initialState(key.slice(5));
  if(s.screen==='home')return key==='menu'?{...s,screen:'menu'}:s;
@@ -40,6 +42,16 @@ function press(s,key){
  }
  if(s.screen==='device')return key==='back'?{...s,screen:'loop',address:null}:s;
  if(s.screen!=='history')return s;
+ if(s.addressOpen){
+  if(key==='back'||key==='address-cancel')return {...s,addressOpen:false,addressDraft:null};
+  if(key==='address-apply')return {...s,addressFilter:s.addressDraft,addressOpen:false,addressDraft:null,expanded:null};
+  if(key==='address-any')return {...s,addressDraft:null};
+  if(key.startsWith('address-pick:')&&devices.some(d=>d.loop+':'+d.address===key.slice(13)))
+   return {...s,addressDraft:key.slice(13)};
+  return s;
+ }
+ if(key==='address-filter')return {...s,addressOpen:true,addressDraft:s.addressFilter};
+ if(key==='address-clear')return {...s,addressFilter:null,expanded:null};
  if(key==='back')return {...initialState(s.role),screen:'menu'};
  if(key==='search')return {...s,search:!s.search,term:'',expanded:null};
  if(key.startsWith('term:')&&s.search)return {...s,term:key.slice(5,45),expanded:null};
@@ -56,16 +68,17 @@ function press(s,key){
 function view(s){
  const title={home:'SAFE',menu:'Menu',history:'Event History',system:'System Information',loop:'Loop '+s.loop,device:'Device details'}[s.screen];
  const loopDevices=devices.filter(d=>d.loop===s.loop);
- return {...s,title,lines:[title],categories,rows:matching(s),loopDevices,device:loopDevices.find(d=>d.address===s.address),
+ return {...s,title,lines:[title],categories,rows:matching(s),addressChoices:devices,loopDevices,device:loopDevices.find(d=>d.address===s.address),
   note:'Practice Level 2 opens sample history and system information without signing into anything. All events and addresses are fictional; no equipment is connected.'};
 }
 export const trainer={
  id:'notifier-inspire-e10-history',menuMapId:'notifier-inspire-e10-history',title:'Notifier INSPIRE E10',category:'Fire',packId:'notifier-fire',
  fascia:'notifier-inspire-e10-history',image:'notifier-inspire-e10-e15.webp',illustration:'notifier-inspire-e10-training.svg',
  source:{title:'Honeywell Notifier INSPIRE E10/E15 operating instructions',url:guide},
- scope:'Investigate sample events, read panel information, and find a device by loop and address in practice Level 2.',
+ scope:'Investigate sample events, filter by exact fictional address, read panel information, and find a device by loop and address in practice Level 2.',
  controls:[{id:'menu',label:'Menu'},{id:'event-history',label:'Event History'},{id:'filter-fault',label:'Faults'},{id:'event-706',label:'Expand or collapse a sample event'},{id:'search',label:'Search'},{id:'system-information',label:'System Information'},{id:'loop-module',label:'Expand Loop Module'},{id:'loop-2',label:'Loop 2'},{id:'device-009',label:'Open sample stair smoke'},{id:'back',label:'Back'}],
  workflows:[{label:'Filter and open a sample event',description:'Open Menu → Event History in sample Level 2. Tap Faults and use the arrow on a row to expand its details. Search can narrow the list further.',pdfPage:28,sourceUrl:guide+'#page=28'},
+ {mapNode:'history-address',label:'Separate two devices with the same address',description:'In Event History, choose Faults. Search 023 finds two records on different loops. Open Filter, choose Loop 1 · Address 023, and Apply to see only that point. The practice selector is simplified; see the manual for the full filter.',pdfPage:28,sourceUrl:guide+'#page=28'},
  {label:'Find the sample panel identification',description:'In Level 2, open Menu → System Information. Read the sample name and software version under About Panel.',pdfPage:33,sourceUrl:guide+'#page=33'},
  {label:'Identify the stair smoke detector’s zone',description:'In System Information, expand the Loop Module and choose Loop 2. Open the sample stair smoke detector at address 009 to check its detection zone.',pdfPage:34,sourceUrl:guide+'#page=34'}],
  initialState,press,view,

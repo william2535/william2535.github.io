@@ -225,6 +225,68 @@
           "pdfPage": 34
         }
       ]
+    },
+    {
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "28"
+        }
+      ],
+      "id": "history-full-filter",
+      "parentId": "event-history",
+      "label": "Filter",
+      "kind": "menu",
+      "order": 12,
+      "summary": "Open the full filter separately from quick categories and text search. This exercise covers Address only.",
+      "aliases": [
+        "full filter",
+        "funnel"
+      ]
+    },
+    {
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "28"
+        }
+      ],
+      "id": "history-address",
+      "parentId": "history-full-filter",
+      "label": "Address",
+      "kind": "selection",
+      "order": 13,
+      "summary": "Choose one fictional loop and address. Matching uses both values and excludes general panel events.",
+      "aliases": [
+        "address filter",
+        "device history",
+        "exact address",
+        "loop address filter"
+      ]
+    },
+    {
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "28"
+        }
+      ],
+      "id": "history-address-apply",
+      "parentId": "history-address",
+      "label": "Apply",
+      "kind": "selection",
+      "order": 14,
+      "summary": "Apply the chosen sample address to the current history list.",
+      "aliases": []
     }
   ],
   "coverage": {
@@ -240,7 +302,10 @@
       "System Information",
       "About Panel",
       "Loop Module",
-      "Loop devices"
+      "Loop devices",
+      "Filter",
+      "Address",
+      "Apply"
     ],
     "excludedAreas": [
       "Unverified variants and functions outside this fictional practice scope."
