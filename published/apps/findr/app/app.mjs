@@ -1,5 +1,5 @@
 import {renderVirtualSites,mountVirtualContext,clearStaleVirtualContext,bindVirtualExit} from './virtual-sites.mjs?findr_release=0.47.7';
-import {createTrainingController} from './training.mjs?findr_release=0.46.3';
+import {createTrainingController} from './training.mjs?findr_release=0.47.9-creator-tools';
 import {mountOnlineUsage} from './online-usage-view.mjs';
 import {createInterfaceMotion} from './motion.mjs';
 import {createHelpersController} from './helpers.mjs';
@@ -39,7 +39,7 @@ import {apiAddressing} from './deployment.mjs';
 import {checkForAppUpdate, describeAppLaunchError} from './app-update.mjs';
 import {createPracticeController} from './practice.mjs';
 import {createMenuMapController} from './menu-map.mjs?findr_release=0.47.6';
-import {createEmulatorController} from './emulator.mjs?findr_release=0.46.95';
+import {createEmulatorController} from './emulator.mjs?findr_release=0.47.9-creator-tools';
 import {createGentController} from './gent.mjs?findr_release=0.47.7-zeta-vigilon';
 import {createNanoController} from './gent-nano.mjs?findr_release=0.46.92';
 import {createConventionalFireController} from './conventional-fire.mjs?findr_release=0.46.92';

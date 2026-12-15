@@ -204,3 +204,19 @@
 .custom-keypad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
 .custom-keypad button{padding-inline:4px}
 .custom-note:not(:empty){color:#ffe254}
+
+.custom-start{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin:18px 0}
+.custom-start section{padding:16px;border-radius:16px;border:1px solid #ffffff35;background:#ffffff04;min-width:0}
+.custom-start h2,.custom-section h2{margin:0 0 8px;overflow-wrap:anywhere}
+.custom-start small{display:block;margin-top:12px;color:#c4c4be}
+.custom-start button{width:100%}
+.custom-emulator [data-custom-body],.custom-section{scroll-margin-top:100px}
+.custom-emulator .custom-field{min-width:0;grid-template-columns:minmax(0,1fr)}
+.custom-field select{width:100%;font:inherit;font-size:16px;background:#121212;color:white;padding:12px;border:1px solid #ffffff45;border-radius:10px}
+.custom-emulator .custom-finish{border-top:1px solid #ffffff35;padding-top:12px}
+.custom-emulator .custom-lcd :is(p,small,strong){color:#142414}
+.custom-emulator .custom-list{grid-template-columns:minmax(0,1fr)}
+@media(max-width:520px){.custom-emulator .custom-keypad{grid-template-columns:repeat(2,minmax(0,1fr))}.custom-emulator .custom-list li{display:grid;grid-template-columns:1fr 1fr}.custom-emulator .custom-list li :is(.custom-open,a){grid-column:1/-1}.custom-emulator .custom-list li a+button{grid-column:1/-1}}
+.custom-emulator .custom-start h2{font-size:1.35rem;line-height:1.2}
+.custom-emulator .custom-start p{margin:8px 0 12px;line-height:1.4}
+.custom-emulator .custom-start section{padding:14px}

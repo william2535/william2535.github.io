@@ -4,7 +4,7 @@ import {PUBLISHED_PANELS,isPublishedPanel} from './published-panel-emulators.mjs
 import {helpBar} from './onsite.mjs';
 import {RELEASE_BASE_URL} from './deployment-config.mjs';
 import {APP_VERSION} from './version.mjs';
-import {customSeedLink,mountCustomEmulators} from './custom-emulators.mjs';
+import {customSeedLink,mountCustomEmulators} from './custom-emulators.mjs?findr_release=0.47.9-creator-tools';
 import {GALAXY_DEMO_PROFILE,galaxyDemoInventory,canEditGalaxyDemo,changeGalaxyDemoInventory,galaxyDemoModel} from './galaxy-demo-devices.mjs';
 import {shopStorageKey,shopSnapshot,setShopStatus,paintShopSnapshot,texecomShopModel} from './texecom-practice-site.mjs';
 import {outpostStorageKey,outpostSnapshot,setOutpostStatus,paintOutpostSnapshot,galaxyOutpostModel} from './galaxy-practice-site.mjs';
@@ -488,7 +488,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
     ];
     app.innerHTML = `<section class="emulator-page emulator-landing" data-emulator-root data-emulator-layout="${landingLayout}">
       <div class="emulator-landing-head"><div><div class="eyebrow">FINDR / EMULATORS</div><h1>Learn the panel.<br><em>Try the controls.</em></h1><p>Choose a fire panel or intruder keypad. Explore the controls on a fictional site. <span class="emulator-shortcut-hint">Use the house + icon to save an emulator to your Home Screen.</span> Use the pencil to make a custom copy.</p></div><div class="emulator-intro"><span class="emulator-live-label">FREE PRACTICE + GUIDED HINTS</span><h2>Your own demo panel.</h2><p>Explore freely or follow a guided task. SHOW HINTS highlights the next button, and you press every key yourself.</p></div></div>
-      <div class="emulator-library-toolbar"><span>${firePanels.length + profiles.length} panel &amp; keypad families</span><a class="secondary emulator-custom-library" href="#emulator/custom">My custom emulators</a><div class="emulator-layout-switch" role="group" aria-label="Emulator library layout">${['grid','list'].map(value=>button('layout',icon(value)+(value==='grid'?'Grid':'List'),'emulator-layout-choice',`data-emulator-layout-choice="${value}" aria-pressed="${landingLayout===value}"`)).join('')}</div></div>
+      <div class="emulator-library-toolbar"><span>${firePanels.length + profiles.length} panel &amp; keypad families</span><a class="secondary emulator-custom-library" href="#emulator/custom">Build or edit a keypad</a><div class="emulator-layout-switch" role="group" aria-label="Emulator library layout">${['grid','list'].map(value=>button('layout',icon(value)+(value==='grid'?'Grid':'List'),'emulator-layout-choice',`data-emulator-layout-choice="${value}" aria-pressed="${landingLayout===value}"`)).join('')}</div></div>
       <section class="emulator-family-section" aria-labelledby="emulator-fire-heading"><div class="emulator-choice-heading"><h2 id="emulator-fire-heading">Fire panels</h2><span>${firePanels.length} panel emulators · Offline practice</span></div><div class="practice-profiles emulator-fire-profiles">${firePanels.map(firePanelCard).join('')}</div></section>
       <section class="emulator-family-section" aria-labelledby="emulator-intruder-heading"><div class="emulator-choice-heading"><h2 id="emulator-intruder-heading">Intruder keypads</h2><span>${profiles.length} panel families · UK focus</span></div><div class="practice-profiles">${profiles.map(profileCard).join('')}</div></section>
       ${experimentalDivider()}

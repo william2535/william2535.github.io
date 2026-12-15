@@ -87,3 +87,14 @@
 .training-featured{margin:0 0 1.8rem}.training-featured h3{margin:0 0 .75rem}.training-featured-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.training-featured-grid>.training-course-card{min-width:0;margin:0;overflow-wrap:anywhere}@media(max-width:960px){.training-featured-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.training-featured-grid{grid-template-columns:minmax(0,1fr)}}
 
 .training-entry-grid{grid-template-columns:minmax(0,1fr)}.training-library-footer{margin-top:1.5rem}.training-library-footer>.secondary{border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;color:inherit;padding:.55rem 0}.training-library-footer .training-library{margin-bottom:0}
+
+.training-page .coach{max-width:760px;margin:14px auto;padding:16px;border:1px solid #ffffff38;border-radius:18px;overflow-wrap:anywhere;scroll-margin-top:100px}
+.coach .coach-row{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:10px 0}
+.coach article{padding:14px 0;border-top:1px solid #ffffff30}
+.coach label{display:block;font-weight:650;margin:12px 0}
+.coach textarea,.coach select{display:block;width:100%;max-width:100%;font:inherit;font-size:16px;font-weight:400;background:#101010;color:white;padding:10px;border:1px solid #ffffff55;border-radius:10px;margin-top:5px}
+.coach textarea{resize:vertical}
+.coach [role=status],.coach-example summary,.coach-example strong{color:var(--training-gold)}
+.coach-example{margin:12px 0;padding:10px 14px;border-left:3px solid var(--training-gold);background:#ffe02e09}
+.coach-example summary{cursor:pointer;font-weight:700}
+.training-page .training-panel .coach-key{outline:3px solid #ffe02e!important;outline-offset:2px;box-shadow:0 0 0 6px #111,0 0 16px 8px #ffe02e99!important;scroll-margin:100px 12px}
