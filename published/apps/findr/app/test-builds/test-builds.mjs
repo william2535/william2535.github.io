@@ -3,7 +3,7 @@ import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../v
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.46.26-cabinet-practice';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.47.7-gamewell-clock';
+import {trainers} from './registry.mjs?findr_release=0.47.7-nittan-zones';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -1767,7 +1767,10 @@ function nittan126Screen(s,v){
  const k=(id,l,attrs='')=>`<button type="button" data-key="${id}" ${attrs}>${esc(l)}</button>`;
  const head=`<header><strong tabindex="-1" data-nittan126-heading>${esc(v.title)}</strong><span>${s.role==='user'?'Level 2b practice':'Observer'}</span></header>`;
  if(s.page==='idle')return head+`<p>${esc(v.lines[0])}</p>`;
- if(s.page==='user')return head+`<div class="nittan126-menu">${k('log','Log','aria-current="true"')}</div>`;
+ if(s.page==='user')return head+`<div class="nittan126-menu">${k('zones','Zones')}${k('log','Log')}</div>`;
+ if(s.page==='zones')return head+`<div class="nittan126-menu" role="group" aria-label="Zone information views">${k('zone-mode','Zone Mode',s.tab==='mode'?'aria-pressed="true"':'aria-pressed="false"')}${k('zone-dev','Zone Dev',s.tab==='devices'?'aria-pressed="true"':'aria-pressed="false"')}</div>
+ <p>Zone ${v.zone.number}: ${esc(v.zone.label)}</p><p aria-live="polite">${s.tab==='mode'?'Mode: '+esc(v.zone.mode):'Devices: '+v.zone.count}</p>
+ <div class="nittan126-nav">${k('back','Back')}${k('zone-previous','Previous zone',s.zone===0?'disabled':'')}${k('zone-next','Next zone',s.zone===v.zoneCount-1?'disabled':'')}</div>`;
  return head+`<div class="nittan126-events" role="list" aria-label="Sample history">${v.list.map((r,i)=>`<article data-kind="${esc(r.category)}" role="listitem"${i===s.selected?' aria-current="true"':''}><b>${esc(r.id)}</b><div><strong>${esc(r.time)} · ${esc(r.category==='test'?'test history':r.category)}</strong><p>${esc(r.label)}</p><small>${esc(r.site)}</small></div></article>`).join('')}</div><div class="nittan126-nav">${k('back','Back')}${k('up','↑ Previous',s.selected===0?'disabled':'')}${k('down','↓ Next',s.selected===v.list.length-1?'disabled':'')}</div>`;
 }
 

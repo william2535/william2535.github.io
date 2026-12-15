@@ -14,7 +14,16 @@
       "title": "Nittan Evolution 1 operating documentation",
       "publisher": "Nittan",
       "edition": "NEU-229-7-1 · Issue 8 · July 2024",
-      "url": "https://nittan.co.uk/products/wp-content/uploads/2024/07/Nittan-Evolution-1-Install-Manual-Iss8_web.pdf"
+      "url": "https://nittan.co.uk/products/wp-content/uploads/2024/07/Nittan-Evolution-1-Install-Manual-Iss8_web.pdf",
+      "scope": "Issue 8 baseline verified from the indexed manufacturer pages; the direct UK PDF currently returns 404. Use the manufacturer Issue 4 link for the matching User menu and Event Logs sections."
+    },
+    {
+      "id": "manufacturer-issue4",
+      "title": "Nittan Evolution 1 installation manual",
+      "publisher": "Nittan",
+      "edition": "NEU-229-7-1 · Issue 4",
+      "url": "https://www.nittan.com/english/cms/wp-content/uploads/products/files/alarm/manuals/Evo1_Installation_Manual_Iss_4.pdf",
+      "scope": "Working official reference for the same User menu layout and Event Logs."
     }
   ],
   "numbering": {
@@ -50,6 +59,10 @@
       "access": "Full user (Level 2b) · offline practice",
       "sourceRefs": [
         {
+          "sourceId": "manufacturer-issue4",
+          "pdfPage": 52
+        },
+        {
           "sourceId": "manual",
           "pdfPage": 54
         }
@@ -66,6 +79,10 @@
       "simulationStatus": "implemented",
       "access": "Full user (Level 2b) · offline practice",
       "sourceRefs": [
+        {
+          "sourceId": "manufacturer-issue4",
+          "pdfPage": 52
+        },
         {
           "sourceId": "manual",
           "pdfPage": 54
@@ -84,8 +101,83 @@
       "access": "Full user (Level 2b) · offline practice",
       "sourceRefs": [
         {
+          "sourceId": "manufacturer-issue4",
+          "pdfPage": 74
+        },
+        {
           "sourceId": "manual",
           "pdfPage": 77
+        }
+      ]
+    },
+    {
+      "id": "zones",
+      "parentId": "user-menu",
+      "label": "Zones",
+      "kind": "menu",
+      "order": 4,
+      "summary": "Open the fictional zone information screen.",
+      "aliases": [
+        "view zones"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Full user (Level 2b) · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manufacturer-issue4",
+          "pdfPage": 52
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 54
+        }
+      ]
+    },
+    {
+      "id": "zone-mode",
+      "parentId": "zones",
+      "label": "Zone Mode",
+      "kind": "status",
+      "order": 5,
+      "summary": "Read a sample zone’s text label and mode. Editing is unavailable.",
+      "aliases": [
+        "zone label",
+        "zone status"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Full user (Level 2b) · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manufacturer-issue4",
+          "pdfPage": 52
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 54
+        }
+      ]
+    },
+    {
+      "id": "zone-dev",
+      "parentId": "zones",
+      "label": "Zone Dev",
+      "kind": "status",
+      "order": 6,
+      "summary": "Read how many devices are assigned to the selected sample zone.",
+      "aliases": [
+        "devices per zone",
+        "zone device count"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Full user (Level 2b) · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manufacturer-issue4",
+          "pdfPage": 52
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 54
         }
       ]
     }
@@ -95,7 +187,10 @@
     "mappedAreas": [
       "User Menu",
       "Log",
-      "Event details"
+      "Event details",
+      "Zones",
+      "Zone Mode",
+      "Zone Dev"
     ],
     "excludedAreas": [
       "Unverified variants and functions outside this fictional practice scope."

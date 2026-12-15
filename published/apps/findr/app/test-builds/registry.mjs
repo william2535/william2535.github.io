@@ -80,7 +80,7 @@ import {trainer as fm123} from './fermax-duox-veo-xs-9448.mjs?findr_release=0.47
 
 import {trainer as si124} from './siemens-fc361-za.mjs?findr_release=0.47.7-siemens-status';
 
-import {trainer as ni126} from './nittan-evolution-1.mjs?findr_release=0.46.99';
+import {trainer as ni126} from './nittan-evolution-1.mjs?findr_release=0.47.7-nittan-zones';
 
 import {trainer as hw127} from './honeywell-hrde4x4.mjs?findr_release=0.47.4';
 
