@@ -160,7 +160,7 @@ import {trainer as pac165} from './pac-511-dci-indicators.mjs?findr_release=0.47
 
 import {trainer as ven166} from './ventcroft-firetrax-p8-lamps.mjs?findr_release=0.47.3';
 
-import {trainer as eat167} from './eaton-xdetect-event-log.mjs?findr_release=0.46.97';
+import {trainer as eat167} from './eaton-xdetect-event-log.mjs?findr_release=0.47.7-xdetect-system';
 
 import {trainer as tak168} from './kentec-taktis-view-devices-standalone.mjs?findr_release=0.46.22';
 

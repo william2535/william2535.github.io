@@ -2986,3 +2986,5 @@ button.iq145-tab{cursor:pointer;touch-action:manipulation}
 .rad157-samples{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.55rem}
 .rad157-samples button{font-size:.78rem}
 .rad157-samples [aria-pressed=true]{outline:2px solid #b3df9e}
+
+.eat167-cards .eat167-card-scroll{overflow-x:auto;max-width:100%;overscroll-behavior-x:contain}.eat167-cards table{min-width:33rem;table-layout:auto}.eat167-cards th:nth-child(3){width:auto}.eat167-cards th,.eat167-cards td{padding:.32em .4em;white-space:nowrap}

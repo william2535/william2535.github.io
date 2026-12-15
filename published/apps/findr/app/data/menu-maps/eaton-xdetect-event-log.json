@@ -175,6 +175,49 @@
           "pdfPage": 198
         }
       ]
+    },
+    {
+      "id": "view-data",
+      "parentId": null,
+      "label": "View Data",
+      "kind": "menu",
+      "order": 9,
+      "summary": "Open a fictional read-only data menu from the practice touchscreen.",
+      "aliases": [
+        "view panel data"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 147,
+          "printedPage": 147
+        }
+      ]
+    },
+    {
+      "id": "system-details",
+      "parentId": "view-data",
+      "label": "System Details",
+      "kind": "status",
+      "order": 10,
+      "summary": "Inspect fictional modules, addresses and firmware, hardware, network and bootloader versions, without making changes.",
+      "aliases": [
+        "card firmware",
+        "bootloader version",
+        "panel card list",
+        "module version"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 151,
+          "printedPage": 151
+        }
+      ]
     }
   ],
   "coverage": {
@@ -187,7 +230,9 @@
       "Filter By Test",
       "Filter By Disablements",
       "Filter By Date",
-      "No Filter"
+      "No Filter",
+      "View Data",
+      "System Details"
     ],
     "excludedAreas": [
       "Unverified variants and functions outside this fictional practice scope."

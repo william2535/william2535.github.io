@@ -3,7 +3,7 @@ import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../v
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.7-cf3000-status';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.47.7-cf3000-status';
+import {trainers} from './registry.mjs?findr_release=0.47.7-xdetect-system';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -973,8 +973,10 @@ function eat167Screen(s){
  const btn=(id,l,g,disabled=false)=>`<button type="button" data-key="${id}" aria-label="${esc(l)}" aria-disabled="${disabled}"><i aria-hidden="true">${g}</i><span>${esc(l)}</span></button>`;
  const slot=(l,g)=>`<span class="eat167-inert" aria-hidden="true"><i>${g}</i>${esc(l)}</span>`;
  const row=(r)=>`<tr><td><time datetime="${r[0]}">${r[0].slice(8)}/${r[0].slice(5,7)}/26</time></td><td>${r[1]}</td><td>1</td><td>${esc(r[4])}</td><td>${esc(r[3])}</td></tr>`;
- const content=s.screen==='main'? `<div class="eat167-menu">${['Reset','Evacuate','Silence/Resound','Enable/Disable','View Data'].map((l,i)=>slot(l,['↻','!','◖','⊘','≡'][i])).join('')}
- ${btn('event-log','Event Log','☷',s.role!=='l2')}${['Settings','Tests','Computer','Commissioning'].map((l,i)=>slot(l,['⚙','✓','▤','◇'][i])).join('')}</div>${s.role==='l1'?'<p class="eat167-lockmsg">Event Log needs Level 2 practice.</p>':''}`
+ const content=s.screen==='main'? `<div class="eat167-menu">${['Reset','Evacuate','Silence/Resound','Enable/Disable'].map((l,i)=>slot(l,['↻','!','◖','⊘'][i])).join('')}${btn('data-menu','View Data','≡',s.role!=='l2')}
+ ${btn('event-log','Event Log','☷',s.role!=='l2')}${['Settings','Tests','Computer','Commissioning'].map((l,i)=>slot(l,['⚙','✓','▤','◇'][i])).join('')}</div>${s.role==='l1'?'<p class="eat167-lockmsg">Reports and Event Log need Level 2 practice.</p>':''}`
+ :s.screen==='data-menu'?`<div class="eat167-menu">${btn('system-details','System Details','▦')}</div>`
+ :s.screen==='system-details'?`<div class="eat167-result eat167-cards"><div><b>Cards · Sample panel</b><div class="eat167-card-scroll" tabindex="0" role="region" aria-label="Card versions, scroll for more columns"><table aria-label="Sample card versions"><thead><tr>${['Card','Physical address','Firmware','Hardware','Network version','Network address','Bootloader'].map(l=>`<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>${s.cards.map(r=>`<tr><th scope="row">${esc(r[0])}</th>${r.slice(1).map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></div>`
  :s.screen==='event-menu'?`<div class="eat167-menu">${btn('view-log','View Event Log','☷')}${slot('Other options unavailable','–')}</div>`
  :s.screen==='filters'?`<div class="eat167-menu">${Object.entries(s.filters).map(([key,label],i)=>btn('filter-'+key,key==='all'?label:'Filter By '+label,['♨','!','✓','⊘','▦','☷'][i])).join('')}</div>`
  :s.screen==='date'?`<div class="eat167-date"><label>Sample date <select data-eat167-date>${s.dates.map(d=>`<option${d===s.date?' selected':''}>${d}</option>`).join('')}</select></label>${btn('apply-date','Show results','›')}</div>`
