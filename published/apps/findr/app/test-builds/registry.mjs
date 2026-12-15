@@ -106,7 +106,7 @@ import {trainer as hk138} from './hkc-securewave-10270-touch.mjs?findr_release=0
 
 import {trainer as es139} from './esser-iq8control-m.mjs?findr_release=0.47.3';
 
-import {trainer as sk140} from './silent-knight-6808-legacy.mjs?findr_release=0.47.1';
+import {trainer as sk140} from './silent-knight-6808-legacy.mjs?findr_release=0.47.7-sk6808-info';
 
 import {trainer as mir141} from './mircom-fx-2000-ds.mjs?findr_release=0.47.7-mircom-queues';
 

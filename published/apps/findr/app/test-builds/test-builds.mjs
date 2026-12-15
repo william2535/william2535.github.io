@@ -3,7 +3,7 @@ import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../v
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.46.26-cabinet-practice';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.47.7-potter-lamps';
+import {trainers} from './registry.mjs?findr_release=0.47.7-sk6808-info';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -1458,7 +1458,7 @@ function sk140Fascia(){
    <div class="sk140-bezel"><div class="lcd" role="status" aria-label="6808 four-line training display"></div></div>
    <div class="sk140-system" aria-hidden="true"><span>Silence</span><span>ACK</span><span>Reset</span><span>Drill</span></div>
    <div class="sk140-review" aria-hidden="true">${['Alarm','Supervisory','Trouble'].map(x=>`<span><i>▲</i>${x}<i>▼</i></span>`).join('')}</div>
-   <div class="sk140-digits">${['1','2','3','4','5','6','7','8','9','*','0','#'].map(n=>n==='3'?key(n,n,'3 · Event History'):`<span aria-hidden="true">${n}</span>`).join('')}</div>
+   <div class="sk140-digits">${['1','2','3','4','5','6','7','8','9','*','0','#'].map(n=>['1','3','5','8'].includes(n)?key(n,n,({'1':'1 · About Panel','3':'3 · Event History','5':'5 · Ethernet Info','8':'8 · System Information'})[n]):`<span aria-hidden="true">${n}</span>`).join('')}</div>
    <div class="sk140-arrows">${key('up','▲','Up arrow')}${key('left','&#x25C0;&#xFE0E;','Left arrow')}${key('enter','ENTER','Enter')}${key('right','&#x25B6;&#xFE0E;','Right arrow')}${key('down','▼','Down arrow')}</div>
   </div><div class="sk140-badge">SILENT KNIGHT <small>MODEL 6808</small></div><span class="sk140-lock" aria-hidden="true"></span><ul class="leds" hidden></ul>
  </div>`;
@@ -3297,7 +3297,7 @@ function renderTrainer(t,virtualSite) {
     }
     if(sk140){
       const front=content.querySelector('.sk140-case');
-      for(const [key,enabled] of Object.entries({enter:screen.screen==='idle'||(screen.screen==='menu'&&screen.row===2),right:screen.screen==='idle',left:screen.screen!=='idle','3':screen.screen==='menu',up:screen.screen!=='idle',down:screen.screen!=='idle'})){
+      for(const [key,enabled] of Object.entries({enter:screen.screen==='idle'||(screen.screen==='menu'&&[2,7].includes(screen.row)),right:['idle','ethernet-1'].includes(screen.screen),left:screen.screen!=='idle','3':screen.screen==='menu','8':screen.screen==='menu','1':screen.screen==='info','5':screen.screen==='info',up:['menu','history'].includes(screen.screen),down:['menu','history'].includes(screen.screen)})){
         front.querySelector('[data-key="'+key+'"]').setAttribute('aria-disabled',String(!enabled));
       }
     }
