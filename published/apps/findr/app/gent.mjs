@@ -445,12 +445,17 @@ export function createGentController({app,db,toast}) {
     const scroll=app.querySelector('.gent-panel-scroll')?.scrollLeft||0;
     const openSim=app.querySelector('.gent-sim')?.open;
     const focused=document.activeElement?.dataset?.key;
+    const mapControls=section==='keypad-map'&&app.querySelector('.gent-panel-scroll')?.contains(document.activeElement);
     app.innerHTML=`<section class="gent-root" data-gent-root>${heading()}${section==='learn'?learn():section==='help'?help():section==='map'?menuMap():section==='keypad-map'?keypadMapPanel():section==='sources'?sources():panel()}</section>`;
     const scroller=app.querySelector('.gent-panel-scroll');
     fitPanel();
     if(scroller){scroller.scrollLeft=panelZoom==='fit'?0:scroll;const hinted=scroller.querySelector('.gent-key.gent-hint-key');if(hinted&&panelZoom!=='fit'){const box=hinted.getBoundingClientRect(),bounds=scroller.getBoundingClientRect();if(box.left<bounds.left+10||box.right>bounds.right-10)scroller.scrollLeft+=box.left-bounds.left-bounds.width/2+box.width/2;}}
     if(openSim&&app.querySelector('.gent-sim'))app.querySelector('.gent-sim').open=true;
-    if(focused){const key=[...app.querySelectorAll('[data-gent-action="key"]')].find(el=>el.dataset.key===focused);key?.focus({preventScroll:true});}
+    if(mapControls){
+      const next=scroller?.querySelector('button.gent-hint-key:not(:disabled)');
+      const same=focused?[...scroller.querySelectorAll('button[data-key]:not(:disabled)')].find(el=>el.dataset.key===focused):null;
+      (next||same||scroller)?.focus({preventScroll:true});
+    } else if(focused){const key=[...app.querySelectorAll('[data-gent-action="key"]')].find(el=>el.dataset.key===focused);key?.focus({preventScroll:true});}
     scheduleDisplayTest();
   }
 
@@ -641,7 +646,10 @@ export function createGentController({app,db,toast}) {
   });
   document.addEventListener('keydown',event=>{if(document.querySelector('.onsite-dialog[open]'))return;
     if(!visible||!['panel','keypad-map'].includes(section)||!model||event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||event.repeat)return;
-    if(event.target.closest('input,textarea,select,[contenteditable="true"],dialog')||event.target.matches('button,a'))return;
+    if(event.target.closest('input,textarea,select,[contenteditable="true"],dialog'))return;
+    const focusedMapButton=section==='keypad-map'&&event.target.matches('button[data-gent-action="key"]')&&
+      app.querySelector('.gent-panel-scroll')?.contains(event.target);
+    if(event.target.matches('button,a')&&!(focusedMapButton&&/^(?:F[1-4]|Arrow(?:Up|Down|Left)|Escape)$/.test(event.key)))return;
     const key=({Escape:'MENU_ON_OFF',Enter:'ENTER',Backspace:'DELETE',Delete:'DELETE',ArrowUp:'PREVIOUS',ArrowDown:'NEXT',ArrowLeft:'LEFT',ArrowRight:'RIGHT',' ':'SPACE'})[event.key]||(/^F[1-4]$/.test(event.key)?event.key:/^[a-z0-9]$/i.test(event.key)?event.key.toUpperCase():null);
     if(!key)return;event.preventDefault();if(section==='keypad-map'){mapPress(key);return;}feedback.unlock();mutate(s=>pressGentKey(model,s,key));
   });

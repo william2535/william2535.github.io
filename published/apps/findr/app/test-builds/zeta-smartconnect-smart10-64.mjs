@@ -27,6 +27,12 @@ function press(s,k){
     return selected===s.selected?s:{...s,selected};
   }
   if(k==='event-details'&&entries[s.selected].expand)return {...s,details:true};
+  const entryId=typeof k==='string'?k.match(/^operation-details:(\d{3})$/)?.[1]:null;
+  if(entryId){
+    const start=Math.min(s.selected,entries.length-3);
+    const index=entries.findIndex(e=>e.number===entryId&&e.type==='operation'&&e.expand);
+    if(index>=start&&index<start+3)return {...s,selected:index,details:true};
+  }
   return s;
 }
 function view(s){
@@ -46,7 +52,7 @@ export const trainer={
   controls:[{id:'practice-user',label:'Open practice User menu'},{id:'log',label:'Log'},{id:'up',label:'Previous event'},{id:'down',label:'Next event'},{id:'event-details',label:'More information'},{id:'back',label:'Back'}],
   workflows:[
     {label:'Read the colour-coded sample history',description:'Choose User mode in Practice access mode, then open Log. Use the arrows to browse sample entries. Colour and a text label identify each event category.',pdfPage:17,sourceUrl:manual+'#page=17'},
-    {label:'Expand the sample operational event',description:'Select the sample operational row with More information using the arrows, then open its details. Back returns to the log without changing any record.',pdfPage:17,sourceUrl:manual+'#page=17'},
+    {label:'Expand the sample operational event',description:'Tap More information on the sample operational row. Back returns to the same event without changing any record.',pdfPage:17,sourceUrl:manual+'#page=17'},
   ],
   initialState:session,press,view,
 };

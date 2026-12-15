@@ -40,7 +40,7 @@ import {checkForAppUpdate, describeAppLaunchError} from './app-update.mjs';
 import {createPracticeController} from './practice.mjs';
 import {createMenuMapController} from './menu-map.mjs?findr_release=0.47.6';
 import {createEmulatorController} from './emulator.mjs?findr_release=0.46.95';
-import {createGentController} from './gent.mjs?findr_release=0.46.92';
+import {createGentController} from './gent.mjs?findr_release=0.47.7-zeta-vigilon';
 import {createNanoController} from './gent-nano.mjs?findr_release=0.46.92';
 import {createConventionalFireController} from './conventional-fire.mjs?findr_release=0.46.92';
 import {createXfpController} from './xfp.mjs?findr_release=0.46.92';
