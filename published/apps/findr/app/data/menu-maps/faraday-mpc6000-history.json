@@ -75,13 +75,36 @@
           "pdfPage": 19
         }
       ]
+    },
+    {
+      "id": "lamp-test",
+      "parentId": "menu",
+      "label": "Lamp Test",
+      "kind": "status",
+      "order": 3,
+      "summary": "Open Menu, press More twice and select Lamp Test. The fictional indicators light briefly and return to normal with no sound or live output.",
+      "aliases": [
+        "indicator test",
+        "led test",
+        "test panel lights"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": 15
+        }
+      ]
     }
   ],
   "coverage": {
     "strategy": "Index only the routes supported and confirmed for this model.",
     "mappedAreas": [
       "User Menu",
-      "View History"
+      "View History",
+      "Lamp Test"
     ],
     "excludedAreas": [
       "Unverified variants and functions outside this fictional practice scope."

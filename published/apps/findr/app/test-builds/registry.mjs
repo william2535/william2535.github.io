@@ -136,7 +136,7 @@ import {trainer as pa153} from './paxton10-video-playback.mjs?findr_release=0.47
 
 import {trainer as cd154} from './cdvi-atrium-a22-events.mjs?findr_release=0.47.5';
 
-import {trainer as far155} from './faraday-mpc6000-history.mjs?findr_release=0.47.3';
+import {trainer as far155} from './faraday-mpc6000-history.mjs?findr_release=0.47.7-faraday-lamps';
 
 import {trainer as aba156} from './abacus-72-lcd-log.mjs?findr_release=0.47.5';
 

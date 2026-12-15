@@ -3,7 +3,7 @@ import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../v
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.46.26-cabinet-practice';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.47.7-vs2-maintenance';
+import {trainers} from './registry.mjs?findr_release=0.47.7-faraday-lamps';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -1165,7 +1165,7 @@ function far155Fascia(){
  return `<div class="far155-cabinet"><b class="far155-brand">FARADAY</b><div class="far155-vents" aria-hidden="true"></div>
  <div class="far155-inset"><div class="far155-upper"><div class="far155-soft left">${k(1)}${k(2)}</div>
  <div class="lcd" role="status" aria-label="MPC-6000 character display"></div><div class="far155-soft right">${k(3)}${k(4)}</div></div>
- <div class="far155-indicators" aria-hidden="true">${['Alarm Silence','Alarm','Prealarm','Supervisory','Trouble','AC Power'].map((label,i)=>`<span>${label}<i${i===5?' class="on"':''}></i></span>`).join('')}</div>
+ <div class="far155-indicators" role="group" aria-label="Simulator indicators">${['Alarm Silence','Alarm','Prealarm','Supervisory','Trouble','AC Power'].map((label,i)=>`<span role="img" data-far155-indicator="${label}" aria-label="${label}: ${i===5?'on':'off'}">${label}<i aria-hidden="true"${i===5?' class="on"':''}></i></span>`).join('')}</div>
  <div class="far155-panel-controls" aria-hidden="true"><span>Alarm Silence</span><span>Acknowledge</span><span>System Reset</span></div>
  <div class="far155-lower" aria-hidden="true"><span class="far155-lamp">Lamp<br>Test</span><div class="far155-keypad">${['1','2','3','A','4','5','6','B','7','8','9','C','▲','0','▼','D'].map(s=>`<span>${s}</span>`).join('')}</div></div>
  </div><i class="far155-lock" aria-hidden="true"></i><div class="far155-vents bottom" aria-hidden="true"></div>
@@ -2697,7 +2697,7 @@ function renderTrainer(t,virtualSite) {
     state=t.press(state,'practice-role:'+event.target.value);
     paint();
   });
-  let axis130Timer=0, xts137Timer=0, zp3LampTimer=0;
+  let axis130Timer=0, xts137Timer=0, zp3LampTimer=0, far155LampTimer=0;
   const lynAudio=lyn152?content.querySelector('.lyn152-audio'):null;
   let lynTrack=-1;
   let abaTimeout, rad157Clock;
@@ -3177,6 +3177,18 @@ function renderTrainer(t,virtualSite) {
     }
     if(far155){
       const front=content.querySelector('.far155-cabinet');
+      for(const lamp of front.querySelectorAll('[data-far155-indicator]')){
+        const on=screen.lampTest||lamp.dataset.far155Indicator==='AC Power';
+        lamp.querySelector('i').classList.toggle('on',on);
+        lamp.setAttribute('aria-label',lamp.dataset.far155Indicator+': '+(on?'on':'off'));
+      }
+      if(screen.lampTest&&!far155LampTimer)far155LampTimer=setTimeout(()=>{
+        far155LampTimer=0;
+        if(!lcd.isConnected)return;
+        state=t.press(state,'lamp-finished');
+        paint();
+      },2000);
+      else if(!screen.lampTest&&far155LampTimer){clearTimeout(far155LampTimer);far155LampTimer=0;}
       for(const [index,button] of Array.from(front.querySelectorAll('[data-key]')).entries()){
         const name='M'+(index+1);
         button.setAttribute('aria-label',screen.map[index]?name+' · '+screen.map[index]:name);

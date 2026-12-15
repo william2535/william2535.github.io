@@ -2529,6 +2529,8 @@ button.iq145-tab{cursor:pointer;touch-action:manipulation}
 .far155-indicators span{display:grid;justify-items:center;gap:2px}
 .far155-indicators i{width:5px;height:4px;background:#777a70;border-radius:1px}
 .far155-indicators i.on{background:#81d79c;box-shadow:0 0 4px #72da8a}
+.far155-indicators span:nth-child(2) i.on{background:#ff5757;box-shadow:0 0 4px #ff5757}
+.far155-indicators span:nth-child(-n+5):not(:nth-child(2)) i.on{background:#ffcd56;box-shadow:0 0 4px #ffcd56}
 .far155-panel-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-bottom:.28em}
 .far155-panel-controls span,.far155-keypad span,.far155-lamp{background:#929992;color:#222825;border:1px solid #b4bcb1;border-radius:3px;text-align:center;display:grid;min-height:1.7em;place-items:center;font:750 clamp(6px,1.25vw,10px)/1 system-ui}
 .far155-lower{display:grid;grid-template-columns:.7fr 1.05fr;gap:.36rem;align-items:center;margin:.2rem}
