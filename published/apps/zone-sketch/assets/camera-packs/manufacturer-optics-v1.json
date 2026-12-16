@@ -2701,6 +2701,226 @@
       "width": 2880,
       "height": 1620,
       "source": "https://www.axis.com/en-gb/products/axis-q1806-le/support"
+    },
+    {
+      "id": "axis-m4215-lv-wide",
+      "model": "AXIS M4215-LV",
+      "lens": "3.5 mm (wide)",
+      "angle": 93,
+      "verticalAngle": 50,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/products/axis-m4215-lv/support"
+    },
+    {
+      "id": "axis-m4215-lv-tele",
+      "model": "AXIS M4215-LV",
+      "lens": "6.6 mm (tele)",
+      "angle": 47,
+      "verticalAngle": 26,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/products/axis-m4215-lv/support"
+    },
+    {
+      "id": "axis-m4216-lv-wide",
+      "model": "AXIS M4216-LV",
+      "lens": "3 mm (wide)",
+      "angle": 100,
+      "verticalAngle": 72,
+      "width": 2304,
+      "height": 1728,
+      "source": "https://www.axis.com/products/axis-m4216-lv/support"
+    },
+    {
+      "id": "axis-m4216-lv-tele",
+      "model": "AXIS M4216-LV",
+      "lens": "6 mm (tele)",
+      "angle": 45,
+      "verticalAngle": 34,
+      "width": 2304,
+      "height": 1728,
+      "source": "https://www.axis.com/products/axis-m4216-lv/support"
+    },
+    {
+      "id": "axis-m4218-lv-wide",
+      "model": "AXIS M4218-LV",
+      "lens": "3.5 mm (wide)",
+      "angle": 93,
+      "verticalAngle": 50,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.axis.com/products/axis-m4218-lv/support"
+    },
+    {
+      "id": "axis-m4218-lv-tele",
+      "model": "AXIS M4218-LV",
+      "lens": "6.6 mm (tele)",
+      "angle": 47,
+      "verticalAngle": 26,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.axis.com/products/axis-m4218-lv/support"
+    },
+    {
+      "id": "axis-m4225-lve-wide",
+      "model": "AXIS M4225-LVE",
+      "lens": "3.2 mm (wide)",
+      "angle": 100,
+      "verticalAngle": 52,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/products/axis-m4225-lve/support"
+    },
+    {
+      "id": "axis-m4225-lve-tele",
+      "model": "AXIS M4225-LVE",
+      "lens": "7.2 mm (tele)",
+      "angle": 38,
+      "verticalAngle": 20,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/products/axis-m4225-lve/support"
+    },
+    {
+      "id": "axis-m4227-lve-wide",
+      "model": "AXIS M4227-LVE",
+      "lens": "3.2 mm (wide)",
+      "angle": 98,
+      "verticalAngle": 66,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://www.axis.com/products/axis-m4227-lve/support"
+    },
+    {
+      "id": "axis-m4227-lve-tele",
+      "model": "AXIS M4227-LVE",
+      "lens": "7.2 mm (tele)",
+      "angle": 38,
+      "verticalAngle": 26,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://www.axis.com/products/axis-m4227-lve/support"
+    },
+    {
+      "id": "axis-m4228-lve-wide",
+      "model": "AXIS M4228-LVE",
+      "lens": "3.2 mm (wide)",
+      "angle": 100,
+      "verticalAngle": 52,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.axis.com/products/axis-m4228-lve/support"
+    },
+    {
+      "id": "axis-m4228-lve-tele",
+      "model": "AXIS M4228-LVE",
+      "lens": "7.2 mm (tele)",
+      "angle": 38,
+      "verticalAngle": 20,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.axis.com/products/axis-m4228-lve/support"
+    },
+    {
+      "id": "axis-p1475-le-wide",
+      "model": "AXIS P1475-LE",
+      "lens": "3.1 mm (wide)",
+      "angle": 117,
+      "verticalAngle": 61,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/products/axis-p1475-le/support"
+    },
+    {
+      "id": "axis-p1475-le-tele",
+      "model": "AXIS P1475-LE",
+      "lens": "9 mm (tele)",
+      "angle": 36,
+      "verticalAngle": 20,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/products/axis-p1475-le/support"
+    },
+    {
+      "id": "axis-p1485-le-wide",
+      "model": "AXIS P1485-LE",
+      "lens": "10.8 mm (wide)",
+      "angle": 29.4,
+      "verticalAngle": 17,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/dam/public/88/6a/c0/datasheet-axis-p1485%E2%80%93le-bullet-camera-en-US-519591.pdf#page=2"
+    },
+    {
+      "id": "axis-p1485-le-tele",
+      "model": "AXIS P1485-LE",
+      "lens": "28.2 mm (tele)",
+      "angle": 11,
+      "verticalAngle": 6,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/dam/public/88/6a/c0/datasheet-axis-p1485%E2%80%93le-bullet-camera-en-US-519591.pdf#page=2"
+    },
+    {
+      "id": "axis-p1486-le-wide",
+      "model": "AXIS P1486-LE",
+      "lens": "10 mm (wide)",
+      "angle": 42,
+      "verticalAngle": 30,
+      "width": 2048,
+      "height": 1536,
+      "source": "https://www.axis.com/products/axis-p1486-le/support"
+    },
+    {
+      "id": "axis-p1486-le-tele",
+      "model": "AXIS P1486-LE",
+      "lens": "40 mm (tele)",
+      "angle": 11,
+      "verticalAngle": 6,
+      "width": 2048,
+      "height": 1536,
+      "source": "https://www.axis.com/products/axis-p1486-le/support"
+    },
+    {
+      "id": "axis-p1487-le-wide",
+      "model": "AXIS P1487-LE",
+      "lens": "3 mm (wide)",
+      "angle": 106,
+      "verticalAngle": 77,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://www.axis.com/products/axis-p1487-le/support"
+    },
+    {
+      "id": "axis-p1487-le-tele",
+      "model": "AXIS P1487-LE",
+      "lens": "8.5 mm (tele)",
+      "angle": 35,
+      "verticalAngle": 26,
+      "width": 2592,
+      "height": 1944,
+      "source": "https://www.axis.com/products/axis-p1487-le/support"
+    },
+    {
+      "id": "axis-p1488-le-wide",
+      "model": "AXIS P1488-LE",
+      "lens": "5.9 mm (wide)",
+      "angle": 114,
+      "verticalAngle": 62,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.axis.com/products/axis-p1488-le/support"
+    },
+    {
+      "id": "axis-p1488-le-tele",
+      "model": "AXIS P1488-LE",
+      "lens": "13.8 mm (tele)",
+      "angle": 46,
+      "verticalAngle": 26,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.axis.com/products/axis-p1488-le/support"
     }
   ]
 }
