@@ -2700,6 +2700,23 @@ body.cctvWorkspace .busy{z-index:120}
 #wire3 .wireNav button:not([aria-pressed=true]){background:#10283aea}
 #wire3 #wInfo{position:absolute;top:10px;left:9px;padding:6px 9px;border-radius:8px;color:#85ffdf;background:#0b2231ee;font-variant-numeric:tabular-nums;max-width:calc(100% - 70px);pointer-events:none}
 #wire3 #wHint{width:100%;color:#bfdae7;font-size:13px}
+#wire3 #wTrayGroup{flex-wrap:nowrap;min-width:0;max-width:100%}
+#wire3 #wTrayPick{width:min(150px,26vw);min-width:0;flex:auto;text-overflow:ellipsis}
+#wire3 #wTrayGroup button{white-space:nowrap}
+#wire3 #wTraySnap{min-width:108px}
+@media(max-width:375px){
+ #wire3 header #wRun,#wire3 header #wNewLine{min-width:82px;padding-inline:3px}
+}
+#wire3 #wTraySnap[data-action=snap]:enabled{color:#9dfcdf;border-color:#439b91;background:#133d45}
+#wire3 #wTrayGroup button:enabled:hover{border-color:#a2ffeb}
+@media(max-width:420px){
+ #wire3 #wTrayGroup button{font-size:12px;padding-inline:7px}
+ #wire3 #wTrayPick{width:128px;min-width:104px;padding-inline:3px}
+}
+@media(max-height:550px){
+ #wire3 footer{gap:4px;max-height:43dvh;overflow-y:auto}
+ #wire3 #wTrayGroup :is(button,select){min-height:34px}
+}
 #wire3 [hidden]{display:none!important}
 #cbWire,#cbWireHome{background:#12546a;color:white;border:0}
 #cbWireHome{margin-top:8px}
@@ -2822,6 +2839,17 @@ body.cctvWorkspace .busy{z-index:120}
 #walk4[data-overhead] #wbInfo{display:block;max-width:100%;font-size:12px}
 #walk4[data-overhead] #wbScreen{cursor:crosshair}
 #walk4 #wbEndpoint{max-width:94%;width:370px;background:#0e2a3f;color:white;border:1px solid #73dbc4;padding:8px;border-radius:10px;font-size:16px}
+#walk4 #wbLinkRail{max-width:100%;width:510px;display:flex;gap:6px;justify-content:center}
+#walk4 #wbLinkRail #wbEndpoint{min-width:0;width:0;flex:1;max-width:370px;text-overflow:ellipsis}
+#walk4 :is(#wbTray,#wbRunTray){box-sizing:border-box;flex:0 1 142px;min-width:0;max-width:42%;font:600 16px/1.2 system-ui;min-height:39px;background:#0c2f36;color:#adffe9;border:1px solid #73dbc4;border-radius:10px;padding:6px;text-overflow:ellipsis;touch-action:manipulation}
+#walk4 #wbCable[data-has-trays]:not([data-editing]) :is(#wbBack,#wbFar,#wbDown,#wbUp),
+#walk4 #wbCable[data-editing] :is(#wbRunTray,#wbRepeat){display:none}
+#walk4 #wbCable[data-has-trays]:not([data-editing]) button{flex:1 1 84px;min-width:0;max-width:130px}
+#walk4 #wbCable #wbRepeat{color:#adffe9;border-color:#73dbc4}
+@media(max-width:370px){#walk4 :is(#wbTray,#wbRunTray){max-width:41%;padding-inline:3px}#walk4 #wbCable[data-has-trays] button{font-size:11px}}
+#walk4[data-tray-tool] #wbAim{white-space:normal;overflow-wrap:anywhere}
+@media(min-height:571px) and (max-height:730px){#walk4[data-tray-tool] #wbAim{top:calc(50% - 62px)}}
+@media(max-height:570px){#walk4 :is(#wbTray,#wbRunTray,#wbEndpoint){min-height:33px;padding-block:4px}}
 #walk4 #wbMount button{max-width:125px;min-height:34px;padding:5px}
 #walk4 #wbConnect,#walk4 #wbSwitch{color:#a1ffe8;border-color:#5eb4a8}
 #walk4 #wbFoot button{min-width:0;flex-shrink:1}
@@ -2927,10 +2955,10 @@ body.cctvWorkspace .busy{z-index:120}
 <div id="wbTip"></div><div id="wbAim"></div><div id="wbPad" aria-label="Walk. Drag to the outer ring to sprint"><i></i></div><button id="wbApply"></button></div>
 <footer>
 <nav id="wbTools"><button data-kit="sofa"></button><button data-kit="chair"></button><button data-kit="table"></button><button data-kit="desk"></button><button data-kit="bed"></button><button data-kit="shelf"></button><button data-kit="wire"><svg viewBox="0 0 40 30" width="42" height="37"><path d="M4 4v18q0 8 9 3L30 6q6-4 6 3v17" stroke="#f59a4b" fill="none" stroke-width="4" stroke-linecap="round"/></svg>Cable</button><button id="wbMore" aria-label="Browse all objects" aria-haspopup="dialog"><b>•••</b>More</button></nav>
-<nav id="wbCable"><button id="wbNext">Next run</button><button id="wbBack">Nearer</button><button id="wbFar">Further</button><button id="wbDown">−10 cm</button><button id="wbUp">+10 cm</button></nav>
+<nav id="wbCable"><button id="wbNext">Next run</button><select id="wbRunTray" aria-label="Route for this cable" hidden></select><button id="wbRepeat" type="button" hidden>Same start</button><button id="wbBack">Nearer</button><button id="wbFar">Further</button><button id="wbDown">−10 cm</button><button id="wbUp">+10 cm</button></nav>
 <nav id="wbSize" hidden aria-label="Furniture length"><button id="wbShorter" aria-label="Shorten by ten centimetres">−</button><input id="wbLength" aria-label="Length in centimetres" type="range" min="60" max="600" step="1"><button id="wbLonger" aria-label="Extend by ten centimetres">+</button><button id="wbResetSize" title="Reset to original length">Length</button></nav>
 <nav id="wbMount" hidden><input type="text" id="wbSymbolName" placeholder="Name (optional)" maxlength="24" autocomplete="off" aria-label="Optional name" hidden><button id="wbLower">−10 cm</button><button id="wbHigher">+10 cm</button></nav>
-<select id="wbEndpoint" hidden aria-label="Cable endpoint"></select>
+<div id="wbLinkRail" hidden><select id="wbEndpoint" hidden aria-label="Cable endpoint"></select><select id="wbTray" aria-label="Route for new cable" hidden></select></div>
 <nav id="wbFoot"><button id="wbSwitch" hidden>Devices</button><button id="wbConnect" hidden>New cable</button><button id="wbZoomOut" hidden aria-label="Zoom out">−</button><button id="wbZoomIn" hidden aria-label="Zoom in">+</button><button id="wbRotate">Rotate</button><button id="wbFocus">Centre</button><button id="wbOthers" hidden aria-pressed="false" aria-label="Show other cable runs">Show all</button><button id="wbOrigin">Fire here</button><button id="wbRemove">Remove top</button></nav>
 <div id="wbInfo"></div></footer>
 <dialog id="wbLibrary" aria-label="Object catalogue">
@@ -2966,6 +2994,11 @@ body.cctvWorkspace .busy{z-index:120}
    <button id="wLift" aria-pressed="false">Lift / slide</button>
    <button id="wXY" aria-pressed="false">Move on plan</button>
    <button id="wPan" aria-pressed="false">Pan</button>
+  </div>
+  <div class="wireRow" id="wTrayGroup" role="group" aria-label="Route cables on a tray" hidden>
+   <select id="wTrayPick" aria-label="Choose a tray"></select>
+   <button type="button" id="wTraySnap">Snap all to tray</button>
+   <button type="button" id="wTrayDetach" hidden title="Restore previous routes">Detach</button>
   </div>
   <div class="wireRow" id="wEdit" hidden>
    <label>Height <input id="wZ" type="number" min="0" max="60" step="any" inputmode="decimal"> m</label>
@@ -6340,7 +6373,7 @@ function transformAdditionalRoutes(fn,rotate=false){
  for(const joint of state.cableJoints||[])Object.assign(joint,fn(joint));
  for(const c of state.circuits||[]){
   if(!c.bounds)continue;const old=c.bounds,corners=[{x:old.x1,y:old.y1},{x:old.x2,y:old.y1},{x:old.x2,y:old.y2},{x:old.x1,y:old.y2}].map(fn),bounds={x1:Math.min(...corners.map(p=>p.x)),y1:Math.min(...corners.map(p=>p.y)),x2:Math.max(...corners.map(p=>p.x)),y2:Math.max(...corners.map(p=>p.y))},map=p=>cbPlanToBoard(fn(cbBoardToPlan(p,old)),bounds);
-  const legs=items=>{for(const leg of items||[]){leg.points=(leg.points||[]).map(map);if(Array.isArray(leg.bends3d))leg.bends3d=leg.bends3d.map(p=>({...fn(p),z:p.z}))}},bridges=items=>{for(const bridge of items||[]){if(bridge.point)bridge.point=map(bridge.point);if(rotate)bridge.axis=bridge.axis==='v'?'h':'v'}};
+  const legs=items=>{for(const leg of items||[]){leg.points=(leg.points||[]).map(map);if(Array.isArray(leg.bends3d))leg.bends3d=leg.bends3d.map(p=>({...fn(p),z:p.z}));if(Array.isArray(leg.zsTray?.free))leg.zsTray.free=leg.zsTray.free.map(p=>({...fn(p),z:p.z}))}},bridges=items=>{for(const bridge of items||[]){if(bridge.point)bridge.point=map(bridge.point);if(rotate)bridge.axis=bridge.axis==='v'?'h':'v'}};
   legs(c.legs);if(c.routeDraft?.points)c.routeDraft.points=c.routeDraft.points.map(map);bridges(c.bridges);for(const id of Object.keys(c.layout||{}))c.layout[id]=map(c.layout[id]);
   const d=c.editDraft;if(d){legs(d.legs);bridges(d.bridges);for(const gap of d.gaps||[]){if(gap.a)gap.a=map(gap.a);if(gap.b)gap.b=map(gap.b)}const q=d.pending;if(q){q.points=(q.points||[]).map(map);if(q.startPoint)q.startPoint=map(q.startPoint);if(q.endPoint)q.endPoint=map(q.endPoint);bridges(q.bridges)}}
   c.bounds=bounds;
@@ -7330,7 +7363,7 @@ function cbEditPointAtPos(pts,pos){if(!pts.length)return null;if(pos<=0)return{.
 function cbEditBridgePosOnLeg(bridge,pts){const p=bridge?.point;if(!p||!Array.isArray(pts)||pts.length<2)return null;let best=null;for(let si=0;si<pts.length-1;si++){const q=cbEditProjectToSegment(p,pts[si],pts[si+1]);if(q.d<=.00008&&(!best||q.d<best.d))best={pos:si+q.t,d:q.d}}return best?.pos??null}
 function cbEditBridgeTouchesSegment(bridge,a,b){const p=bridge?.point;if(!p||!a||!b)return false;return cbEditProjectToSegment(p,a,b).d<=.00008}
 function cbEditBridgeInsideSpan(bridge,pts,lo,hi){const pos=cbEditBridgePosOnLeg(bridge,pts);return Number.isFinite(pos)&&pos>=lo-.0001&&pos<=hi+.0001}
-function cbEditSplicePending(){const d=cbEditEnsureDraft(),p=d?.pending;if(!p)return false;const leg=d.legs[p.legIndex],pts=leg?.points||[];if(pts.length<2)return false;const lo=Math.min(p.startPos,p.endPos),hi=Math.max(p.startPos,p.endPos),lowPoint=cbEditPointAtPos(pts,lo),highPoint=cbEditPointAtPos(pts,hi);let replacement=cbEditClone(p.points||[]);if(p.startPos>p.endPos)replacement.reverse();replacement[0]=lowPoint;replacement[replacement.length-1]=highPoint;const loFloor=Math.floor(lo),hiFloor=Math.floor(hi),prefix=pts.slice(0,loFloor+1),suffix=Number.isInteger(hi)?pts.slice(hiFloor+1):pts.slice(hiFloor+1),combined=[...prefix];if(!cbEditBoardClose(combined.at(-1),lowPoint))combined.push(lowPoint);for(const q of replacement.slice(1,-1))if(!cbEditBoardClose(combined.at(-1),q))combined.push(q);if(!cbEditBoardClose(combined.at(-1),highPoint))combined.push(highPoint);for(const q of suffix)if(!cbEditBoardClose(combined.at(-1),q))combined.push(q);const keptBridges=d.bridges.filter(b=>!(b.legIndex===p.legIndex&&cbEditBridgeInsideSpan(b,pts,lo,hi)));leg.points=cbEditSimplifyBoard(combined);delete leg.bends3d;d.gaps=d.gaps.filter(g=>!(g.legIndex===p.legIndex&&g.segmentIndex>=Math.floor(lo)&&g.segmentIndex<=Math.floor(hi)));d.bridges=keptBridges;for(const b of p.bridges||[]){const next={legIndex:p.legIndex,point:b.point,axis:b.axis};if(!d.bridges.some(x=>x.legIndex===next.legIndex&&Math.hypot(x.point.x-next.point.x,x.point.y-next.point.y)<=.00008))d.bridges.push(next)}d.pending=null;cbEdit.pending=null;return true}
+function cbEditSplicePending(){const d=cbEditEnsureDraft(),p=d?.pending;if(!p)return false;const leg=d.legs[p.legIndex],pts=leg?.points||[];if(pts.length<2)return false;const lo=Math.min(p.startPos,p.endPos),hi=Math.max(p.startPos,p.endPos),lowPoint=cbEditPointAtPos(pts,lo),highPoint=cbEditPointAtPos(pts,hi);let replacement=cbEditClone(p.points||[]);if(p.startPos>p.endPos)replacement.reverse();replacement[0]=lowPoint;replacement[replacement.length-1]=highPoint;const loFloor=Math.floor(lo),hiFloor=Math.floor(hi),prefix=pts.slice(0,loFloor+1),suffix=Number.isInteger(hi)?pts.slice(hiFloor+1):pts.slice(hiFloor+1),combined=[...prefix];if(!cbEditBoardClose(combined.at(-1),lowPoint))combined.push(lowPoint);for(const q of replacement.slice(1,-1))if(!cbEditBoardClose(combined.at(-1),q))combined.push(q);if(!cbEditBoardClose(combined.at(-1),highPoint))combined.push(highPoint);for(const q of suffix)if(!cbEditBoardClose(combined.at(-1),q))combined.push(q);const keptBridges=d.bridges.filter(b=>!(b.legIndex===p.legIndex&&cbEditBridgeInsideSpan(b,pts,lo,hi)));leg.points=cbEditSimplifyBoard(combined);delete leg.bends3d;delete leg.zsTray;d.gaps=d.gaps.filter(g=>!(g.legIndex===p.legIndex&&g.segmentIndex>=Math.floor(lo)&&g.segmentIndex<=Math.floor(hi)));d.bridges=keptBridges;for(const b of p.bridges||[]){const next={legIndex:p.legIndex,point:b.point,axis:b.axis};if(!d.bridges.some(x=>x.legIndex===next.legIndex&&Math.hypot(x.point.x-next.point.x,x.point.y-next.point.y)<=.00008))d.bridges.push(next)}d.pending=null;cbEdit.pending=null;return true}
 function cbEditDeleteSegment(hit){if(!cbEdit?.active||!hit)return false;const d=cbEditEnsureDraft(),leg=d.legs[hit.legIndex],pts=leg?.points||[],si=hit.segmentIndex;if(si<0||si>=pts.length-1)return false;const pending=d.pending,mid=si+.5;if(pending&&pending.legIndex===hit.legIndex&&mid>=Math.min(pending.startPos,pending.endPos)&&mid<=Math.max(pending.startPos,pending.endPos)){cbEditPush();const ok=cbEditSplicePending();persist();cbEditSyncUi();cbDrawBoard();return ok}if(d.gaps.some(g=>cbEditGapMatches(g,hit.legIndex,pts[si],pts[si+1])))return false;cbEditPush();d.gaps.push({legIndex:hit.legIndex,segmentIndex:si,a:{...pts[si]},b:{...pts[si+1]}});d.bridges=d.bridges.filter(b=>!(b.legIndex===hit.legIndex&&cbEditBridgeTouchesSegment(b,pts[si],pts[si+1])));persist();cbEditSyncUi();cbDrawBoard();return true}
 function cbReprojectHostedJoints(c,legs,apply=false){
  const updates=[];for(const joint of state.cableJoints||[]){const attachment=joint.attachment;if(attachment?.circuitId!==c.id)continue;const leg=legs?.[attachment.legIndex];let best=null;for(let i=0;i<(leg?.points?.length||0)-1;i++){const a=cbBoardToPlan(leg.points[i],c.bounds),b=cbBoardToPlan(leg.points[i+1],c.bounds),hit=cbEditProjectToSegment(joint,a,b);if(!best||hit.d<best.d)best={d:hit.d,segmentIndex:i,t:hit.t}}if(!best||best.d>.0001)return{ok:false,message:'This edit detaches a cable joint. Keep the cable connected at the marked joint.'};updates.push({joint,attachment:{...attachment,segmentIndex:best.segmentIndex,t:best.t}})}
@@ -18626,7 +18659,7 @@ function roomGPU(canvas){
  let lastRuns=null,lastActive,wireCount=0;
  function sameRun(run,j){
   const old=lastRuns[j];
-  return run.zsRoute===old.zsRoute&&run.ports===old.ports&&run.length===old.length&&run.every((p,i)=>p.x===old[i].x&&p.y===old[i].y&&p.z===old[i].z);
+  return run.slot===old.slot&&run.bed===old.bed&&run.zsRoute===old.zsRoute&&run.ports===old.ports&&run.length===old.length&&run.every((p,i)=>p.x===old[i].x&&p.y===old[i].y&&p.z===old[i].z);
  }
  function upload(b){
   gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mesh),b===buf?gl.STATIC_DRAW:gl.DYNAMIC_DRAW);
@@ -18710,14 +18743,25 @@ function roomGPU(canvas){
   if(!lastRuns||lastActive!==active||lastRuns.length!==runs.length||!runs.every(sameRun)){
   for(const [j,r] of runs.entries())for(let i=0;i<r.length;i++){
    const p=r[i],q=r[i+1],on=j===active;
+   if(r.slot!=null){
+    if(q){
+     const dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z,l=Math.hypot(dx,dy,dz);
+     if(l>.00001){
+      const color=on?'#ff831e':zsLaneInk({lane:r.slot});
+      const d=on?.013:.0115;
+      box(p.x+dx/2,p.y+dy/2,p.z+dz/2,l+.003,d,d,color,0,on?6:0,Math.atan2(dy,dx),Math.atan2(dz,Math.hypot(dx,dy)));
+     }
+    }
+    continue;
+   }
    if(!i||!q){
     if(!(r.ports&(!i?1:2))){
      box(p.x,p.y,p.z,.19,.19,.066,'#f4f4f0',.024);box(p.x,p.y,p.z-.035,.062,.062,.016,'#4a616b');
     }
    }
-   else if(on)box(p.x,p.y,p.z,.066,.066,.066,'#ffbd50',.03);
+   else if(on&&!r.bed)box(p.x,p.y,p.z,.066,.066,.066,'#ffbd50',.03);
    if(q){
-    if(r.zsRoute){zsLineMesh(box,p,q,r.zsRoute,on,r.length>100||runs.length>60);continue;}
+    if(r.zsRoute){zsLineMesh(box,p,q,r.zsRoute,on,r.length>100||runs.length>60,r.bed);continue;}
     const x=q.x-p.x,y=q.y-p.y,z=q.z-p.z,d=on?.034:.018;
     box(p.x+x/2,p.y+y/2,p.z+z/2,Math.hypot(x,y,z),d,d,on?'#ff8125':'#1b686d',0,6,Math.atan2(y,x),Math.atan2(z,Math.hypot(x,y)));
    }
@@ -18979,6 +19023,97 @@ function suggestedHeight(k){return zsHeight3d(k)}
    select.add(new Option((i+1)+' · '+(o.name||typeName(o.glyph||o.type)),o.id));
   }
  }
+ // New cables use the last choice on this floor. Existing cables remain untouched
+ // until an engineer selects a route for that specific leg.
+ const trayChoice=btn('Tray'),runChoice=btn('RunTray'),repeat=btn('Repeat');
+ function trayLabel(trays,tray,index=trays.indexOf(tray)){
+  const type=tray.c.zsRoute,kind=type==='routeBasket'?'Basket':type==='routeLadder'?'Ladder':'Tray';
+  const title=tray.surveyLine.name;
+  return kind+' '+(index+1)+(title&&title!==tray.c.name?' · '+title:'');
+ }
+ function trayOptions(select,trays,selected,auto){
+  select.replaceChildren();
+  if(auto)select.add(new Option('Auto tray','auto'));
+  trays.forEach((t,i)=>select.add(new Option(trayLabel(trays,t,i),t.surveyLine.id)));
+  select.add(new Option('Free route','direct'));
+  select.value=selected;
+  if(select.selectedIndex<0)select.value=auto?'auto':'direct';
+  select.title=select.selectedOptions[0]?.textContent||'';
+ }
+ function showTrayGroup(){
+  showOthers=true;
+  btn('Others').textContent='Solo';
+  btn('Others').setAttribute('aria-pressed','true');
+ }
+ function repeatStart(row){
+  if(!row||row.surveyLine)return;
+  const id=row.repeatFrom||row.leg.from;
+  return usableDevices().find(o=>o.id===id);
+ }
+ function updateTrayBar(){
+  const link=kit==='link',wire=kit==='wire',row=rows[run];
+  const trays=(link||wire)&&!site.demo&&!overhead?zsTrays(rows):[];
+  btn('LinkRail').hidden=!link;
+  trayChoice.hidden=!link||!trays.length;
+  if(!trayChoice.hidden)trayOptions(trayChoice,trays,current.trayChoice||'auto',true);
+  const eligible=wire&&trays.length&&row&&!row.surveyLine&&!wirePaired(row);
+  runChoice.hidden=!eligible;
+  repeat.hidden=true;
+  btn('Cable').toggleAttribute('data-has-trays',!!eligible);
+  dlg.toggleAttribute('data-tray-tool',!!eligible||!trayChoice.hidden);
+  if(eligible){
+   trayOptions(runChoice,trays,row.traySnap?.id||'direct',!row.traySnap);
+   const start=repeatStart(row);
+   if(start){
+    repeat.hidden=false;
+    repeat.title='New cable from '+start.name;
+    repeat.setAttribute('aria-label','Same start · '+repeat.title);
+   }
+  }
+  dlg.style.setProperty('--base',(dlg.querySelector('footer').offsetHeight+5)+'px');
+ }
+ function trayMessage(trays,plan){
+  const t=trays.find(o=>o.surveyLine.id===plan.trayId);
+  return (t?trayLabel(trays,t):'Tray')+' · snapped';
+ }
+ function trayEdit(row,points){
+  snapshot();
+  if(row.traySnap)zsTrayUnbind(row,false);
+  row.points=points;
+  if(row.surveyLine)zsTrayRefresh(site,rows);
+  syncWireReturns(rows);
+  updateTrayBar();
+ }
+ trayChoice.onchange=()=>{
+  if(kit!=='link'||trayChoice.hidden)return;
+  current.trayChoice=trayChoice.value;
+  trayChoice.title=trayChoice.selectedOptions[0].textContent;
+  tip='';dirty=true;
+ };
+ runChoice.onchange=()=>{
+  const row=rows[run];
+  if(hand||kit!=='wire'||runChoice.hidden||!row||row.surveyLine||wirePaired(row))return;
+  const id=runChoice.value;
+  if(id==='direct'){
+   if(!row.traySnap)return;
+   snapshot();zsTrayUnbind(row,true);
+   say('Free route restored');
+  }else{
+   const plan=zsTrayPlan(site,rows,row,id);
+   if(!plan){
+    updateTrayBar();say('No clear tray span. Choose another tray or a free route.');return;
+   }
+   snapshot();zsTrayBind(row,plan);showTrayGroup();
+   say(trayMessage(zsTrays(rows),plan));
+  }
+  current.trayChoice=id;
+  syncWireReturns(rows);updateTrayBar();paint();
+ };
+ repeat.onclick=()=>{
+  if(kit!=='wire'||hand||repeat.hidden)return;
+  const start=repeatStart(rows[run]);if(!start)return;
+  choose('link');connectTo(start);paint();
+ };
  function connectTo(o){
   if(!o)return;
   if(!source){source=o;fillEndpoints();dirty=true;return;}
@@ -19010,9 +19145,17 @@ function suggestedHeight(k){return zsHeight3d(k)}
   if(site.discipline==='cctv'&&link){circuit.cctvLinkId=link.id;circuit.cctvEndpoints=[p,q];}
   const port=o=>({name:o.name,device:true,z:heightOf(o),assumed:o.survey3d?.basis!=='measured'});
   const start=port(a),end=port(b),original=wirePath(path,start,end);
+  const row={c:circuit,leg,start,end,original,points:original.slice(),initial:JSON.stringify(original),draft:true,link,repeatFrom:source.id};
+  const choice=trayChoice.hidden?'direct':trayChoice.value;
+  const plan=choice==='direct'?null:zsTrayPlan(site,rows,row,choice);
+  if(!plan&&choice!=='auto'&&choice!=='direct'){
+   say('No clear tray span. Choose another tray or a free route.');return;
+  }
   snapshot();
-  rows.push({c:circuit,leg,start,end,original,points:original.slice(),initial:JSON.stringify(original),draft:true,link});
-  source=null;run=rows.length-1;choose('wire');say('Connected · aim at the cable to add a bend');paint();
+  if(plan){zsTrayBind(row,plan);showTrayGroup();}
+  rows.push(row);
+  source=null;run=rows.length-1;choose('wire');
+  say(plan?trayMessage(zsTrays(rows),plan):choice==='auto'?'No clear tray span · free route used':'Connected · aim at the cable to add a bend');paint();
  }
  btn('Endpoint').onchange=e=>{
   const o=devices.find(p=>p.id===e.target.value);e.target.value='';
@@ -19044,7 +19187,7 @@ function suggestedHeight(k){return zsHeight3d(k)}
    }
    update('Apply','disabled',!pointed);update('Apply','textContent',source?'Connect':'Start cable');
    update('Tip','textContent',tip||'Aim at a device or choose it from the list.');
-   update('Aim','textContent',pointed?.o.name||(source?'Aim at destination':'Aim at start'));
+   update('Aim','textContent',tip&&dlg.clientHeight<=570?tip:pointed?.o.name||(source?'Aim at destination':'Aim at start'));
    update('Info','textContent',source?'From '+source.name+' · choose destination':'Select the first device');
    update('Remove','disabled',!source);update('Remove','textContent','Clear start');
   }else{
@@ -19428,6 +19571,8 @@ function suggestedHeight(k){return zsHeight3d(k)}
   btn('Switch').hidden=overhead;btn('Switch').textContent=deviceMode?'Furniture':'Devices';
   btn('Connect').hidden=overhead||link||(!placing&&!wire)||usableDevices().length<2;
   btn('Mount').hidden=!placing;btn('Endpoint').hidden=!link;
+  if(wire&&rows[run]?.traySnap)showTrayGroup();
+  updateTrayBar();
   btn('More').setAttribute('aria-label',deviceMode?'Browse all symbols':'Browse all objects');
   btn('SymbolName').hidden=!placing||!zsNameable3d(kit.slice(1));
   btn('SymbolName').value='';
@@ -19513,6 +19658,7 @@ function suggestedHeight(k){return zsHeight3d(k)}
  }
  function paint(){
   if(overhead){paintPlan();return;}
+  if(kit==='wire')btn('Cable').toggleAttribute('data-editing',!!hand);
   const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
   const scale=Math.min(2,Math.sqrt(750000/(rect.width*rect.height))),w=Math.round(rect.width*scale),h=Math.round(rect.height*scale);
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
@@ -19574,16 +19720,22 @@ function suggestedHeight(k){return zsHeight3d(k)}
   // Use the same replacement for the preview, length and committed path.
   const preview=hand?withBend(hand,drag):rows[run]?.points;
   let activeRun=-1;
-  for(const [j,row] of rows.entries()){
+  const loadedBeds=new Set(rows.filter(r=>r.traySnap).map(r=>r.traySnap.id));
+  const group=zsBundleId(rows[run]);
+  const walkRows=Array.from(rows.entries());
+  if(loadedBeds.size&&!gpu)walkRows.sort((a,b)=>Number(!!a[1].traySnap)-Number(!!b[1].traySnap));
+  for(const [j,row] of walkRows){
    const on=cableMode&&j===run;
+   const bed=!!row.surveyLine&&loadedBeds.has(row.surveyLine.id);
+   const alongside=loadedBeds.has(group)&&group===zsBundleId(row);
    // A paired return shares the outgoing geometry. Drawing both while
    // dragging would leave a second line behind the moving bend.
-   if(!on&&(wirePaired(row)||(cableMode&&!showOthers)))continue;
+   if(!on&&(wirePaired(row)||(cableMode&&!showOthers&&!alongside)))continue;
    if(!on&&cableMode&&wirePaired(rows[run])&&rows[run].c===row.c)continue;
    const list=on?preview:row.points;
    if(gpu){
     if(on)activeRun=runs.length;
-    const path=list.map(metres);path.zsRoute=row.c.zsRoute;path.ports=(row.start.device?1:0)|(row.end.device?2:0);
+    const path=list.map(metres);path.zsRoute=row.c.zsRoute;path.slot=row.traySnap?.lane;path.bed=bed;path.ports=(row.start.device?1:0)|(row.end.device?2:0);
     runs.push(path);if(!on||hand)continue;
    }
    for(let i=1;i<list.length;i++){
@@ -19603,8 +19755,17 @@ function suggestedHeight(k){return zsHeight3d(k)}
      }
     }
     if(gpu)continue;
-    c.lineJoin='round';c.lineCap='round';c.strokeStyle='#0d1724';c.lineWidth=scale*(on?7:4);c.stroke();
-    c.strokeStyle=on?'#ffae4c':row.surveyLine?row.c.color:'#49d4c6';c.lineWidth=scale*(on?4:2);c.stroke();
+    c.lineJoin='round';c.lineCap='round';
+    if(row.traySnap||bed){
+     const depth=project(point((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2))?.d||2;
+     const ppm=focal/Math.max(.2,depth);
+     c.lineWidth=bed?restrict(.12*ppm,5*scale,96*scale):restrict(.011*ppm,1.1*scale,12*scale);
+     c.strokeStyle=bed?(on?'#b96720':'#173f3d'):(on?'#ff941e':zsLaneInk(row.traySnap));
+     c.stroke();
+    }else{
+     c.strokeStyle='#0d1724';c.lineWidth=scale*(on?7:4);c.stroke();
+     c.strokeStyle=on?'#ffae4c':row.surveyLine?row.c.color:'#49d4c6';c.lineWidth=scale*(on?4:2);c.stroke();
+    }
    }
    if(gpu)continue;
    for(const [i,q] of list.entries()){
@@ -19650,7 +19811,7 @@ function suggestedHeight(k){return zsHeight3d(k)}
   update('Next','disabled',!!hand);
   const r=rows[run],fuel=loadTypes[kit];
   update('Tip','textContent',tip|| (cable?(wirePaired(r)?'Editing this return will separate it from the outgoing cable.':hand?'Look to move the bend, then set it.':'Aim at the orange cable or an existing bend.'):furnishing?'Drag to look · Aim at the floor · Rotate to turn':'Aim at the floor to place or stack.'));
-  update('Aim','textContent',cable?(hand?'Height '+drag.z.toFixed(2)+' m':pick?'Height '+pick.height.toFixed(2)+' m':'Find the orange run'):
+  update('Aim','textContent',cable&&tip&&dlg.clientHeight<=570?tip:cable?(hand?'Height '+drag.z.toFixed(2)+' m':pick?'Height '+pick.height.toFixed(2)+' m':'Find the orange run'):
     aim&&!can?loadTypes[aim.type].label+' · Selected':!target?'Aim at the floor':can?(furnishing?fuel.label+' · '+itemSize(target).slice(0,2).join(' × ')+' m':'Top '+((target.level+1)*.5).toFixed(1)+' m'):'Needs more space');
   update('Info','textContent',cable?(run+1)+' / '+rows.length+' · '+(r.leg.to===r.c.panelId?'Return · ':'')+r.start.name+' → '+r.end.name+' · '+length(preview).toFixed(2)+' m':
    blocks.length+' placed  ·  '+fuel.label+(isFire()?' · '+(fuel.preset?'Sample ':'')+fuel.kw+' kW · Smoke+ only':''));
@@ -19669,7 +19830,7 @@ function suggestedHeight(k){return zsHeight3d(k)}
   return list;
  }
  function snapshot(){
-  steps.push({n:additions.length,count:devices.length,origin,blocks:blocks.slice(),cables:rows.map(r=>wirePaired(r)?null:r.points.slice())});
+  steps.push({n:additions.length,count:devices.length,origin,blocks:blocks.slice(),cables:rows.map(r=>wirePaired(r)?null:r.points.slice()),trayChoice:current.trayChoice,snaps:rows.map(r=>r.traySnap?cbEditClone(r.traySnap):null)});
   if(steps.length>40)steps.splice(1,1);
   dirty=true;
  }
@@ -19744,7 +19905,7 @@ function suggestedHeight(k){return zsHeight3d(k)}
     if(distance(p,row.points[index-1])<.01||distance(p,row.points[index+Number(replace)])<.01){say('Move the bend clear of its neighbour.');return;}
     const next=withBend(hand,p);
     if(JSON.stringify(next)!==JSON.stringify(row.points)){
-     snapshot();row.points=next;syncWireReturns(rows);
+     trayEdit(row,next);
     }
     hand=null;
    }else if(pick){
@@ -19763,11 +19924,16 @@ function suggestedHeight(k){return zsHeight3d(k)}
   if(!steps.length)return;
   const snap=steps.pop();hand=source=aim=null;blocks=snap.blocks;origin=snap.origin;
   additions.length=snap.n;devices.length=snap.count;rows.length=snap.cables.length;
-  rows.forEach((r,i)=>r.points=snap.cables[i]??r.auto);syncWireReturns(rows);
+  current.trayChoice=snap.trayChoice;
+  rows.forEach((r,i)=>{
+   r.points=snap.cables[i]??r.auto;
+   if(snap.snaps[i])r.traySnap=snap.snaps[i];else delete r.traySnap;
+  });
+  zsTrayRefresh(site,rows);syncWireReturns(rows);
   run=Math.max(0,Math.min(run,rows.length-1));tip='';
   if(!overhead)rebuildFixtures();
   if(kit==='wire'&&!rows.length)choose('link');
-  else{if(kit==='link')fillEndpoints();tools();btn('Others').hidden=kit!=='wire'||rows.length<2;}
+  else{if(kit==='link')fillEndpoints();tools();btn('Others').hidden=kit!=='wire'||rows.length<2;updateTrayBar();}
   dirty=true;paint();
  };
  btn('Remove').onclick=()=>{
@@ -19778,7 +19944,7 @@ function suggestedHeight(k){return zsHeight3d(k)}
   if(kit==='wire'){
    if(hand){hand=null;dirty=true;}
    else if(pick?.replace){
-    snapshot();pick.row.points=pick.row.points.filter((_,i)=>i!==pick.index);syncWireReturns(rows);paint();
+    trayEdit(pick.row,pick.row.points.filter((_,i)=>i!==pick.index));paint();
    }
   }
  };
@@ -19787,7 +19953,7 @@ function suggestedHeight(k){return zsHeight3d(k)}
   btn('Others').textContent=showOthers?'Solo':'Show all';
   btn('Others').setAttribute('aria-pressed',String(showOthers));dirty=true;
  };
- btn('Next').onclick=()=>{if(hand)return;run=(run+1)%rows.length;focus();paint();};
+ btn('Next').onclick=()=>{if(hand)return;run=(run+1)%rows.length;updateTrayBar();focus();paint();};
  btn('Focus').onclick=()=>{
   hand=null;if(overhead)resetPlan();else if(kit==='wire')focus();else{centre();if(deviceMode)pitch=deviceTool()?Math.atan2(mountHeight-1.55,3):.08;}
  };
@@ -19800,6 +19966,7 @@ function suggestedHeight(k){return zsHeight3d(k)}
  dlg.onclose=()=>{cancelAnimationFrame(frame);exitWalkLine();keys.clear();resetPad();flight=null;book=[];choices=[];current=walkModel=null;};
  function applyDraft(q){
   const {blocks,rows,additions}=q.draft,data=q.data;
+  zsTrayRefresh(q.local,rows);
   data.fuelBlocks=cbEditClone(blocks);
   if(additions.length){
    (data.symbols??=[]).push(...additions);(data.layers??={}).symbols=true;recordFilter.add('notRecorded');
@@ -19817,7 +19984,8 @@ function suggestedHeight(k){return zsHeight3d(k)}
   for(const row of rows){
    if(row.surveyLine){zsStoreLine(row,q.local,data);continue;}
    const {points,leg,c,original,initial}=row;
-   if(wirePaired(row)||JSON.stringify(points)===initial)continue;
+   if(wirePaired(row)||JSON.stringify(points)===initial&&!zsTrayChanged(row))continue;
+   zsTrayCommit(row);
    if(!row.follows&&JSON.stringify(points)===JSON.stringify(original))delete leg.bends3d;
    else leg.bends3d=points.slice(1,-1);
    c.updatedAt=Date.now();
@@ -20001,15 +20169,30 @@ function enterCutawayRoute(type) {
  openTypedWire(type);
  return true;
 }
+// Slot colours distinguish neighbouring cables in 3D; circuit colours stay intact.
+const zsTrayInks=['#ff5655','#49bbff','#ffe267','#60f5af','#cc93ff','#ff993c','#ecf8ff','#26e6ed','#ff79bb'];
+function zsLaneInk(snap) { return zsTrayInks[snap.lane]||'#5fcdd5'; }
+function zsBundleId(r) { return r?.traySnap?.id??r?.surveyLine?.id; }
+function zsByBed(rows) {
+ const used=new Set(rows.filter(r=>r.traySnap).map(r=>r.traySnap.id));
+ if(!used.size)return rows;
+ const beds=[],other=[];
+ for(const r of rows){
+  if(r.surveyLine&&used.has(r.surveyLine.id))beds.push({...r,trayInUse:true});
+  else other.push(r);
+ }
+ return beds.concat(other);
+}
 function zsCompositeLines(scene) {
- if(!scene.parts)return wireRoutes(scene).filter(r=>!wirePaired(r));
+ if(!scene.parts)return zsByBed(wireRoutes(scene).filter(r=>!wirePaired(r)));
  const result=[];
  for(const q of scene.parts){
   const data=q.local.floor===state.activeFloor?state:state.floors.find(f=>f.id===q.local.floor)?.data;
   if(!data||q.local.approx||q.local.uncalibrated)continue;
-  for(const line of data.existingCables||[]){
-   const row=zsLineRow(q.local,line);
-   if(row)result.push({...row,points:row.points.map(p=>point((q.x+p.x*q.w)/scene.w,p.y*q.h/scene.h,p.z))});
+  if(!zsLineExists(data))continue;
+  const local=wireRoutes(q.local,data).filter(r=>r.surveyLine||r.traySnap&&!wirePaired(r));
+  for(const row of zsByBed(local)){
+   result.push({...row,points:row.points.map(p=>point((q.x+p.x*q.w)/scene.w,p.y*q.h/scene.h,p.z))});
   }
  }
  return result;
@@ -20019,7 +20202,7 @@ function zsSurveySurface(site) {
  return site.parts.some(q=>!q.local.approx&&zsLineExists(q.local.floor===state.activeFloor?state:state.floors.find(f=>f.id===q.local.floor)?.data));
 }
 // Illustrative profiles only. Their dimensions never enter the measured path.
-function zsLineMesh(box,p,q,type,on,compact) {
+function zsLineMesh(box,p,q,type,on,compact,occupied=false) {
  const dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z;
  const length=Math.hypot(dx,dy,dz),az=Math.atan2(dy,dx),tilt=Math.atan2(dz,Math.hypot(dx,dy));
  if(!length)return;
@@ -20027,7 +20210,12 @@ function zsLineMesh(box,p,q,type,on,compact) {
  const segment=(fraction,offset,span,width,height,round=0)=>box(
   p.x+dx*fraction-Math.sin(az)*offset,p.y+dy*fraction+Math.cos(az)*offset,p.z+dz*fraction,
   span,width,height,ink,round,on?6:0,az,tilt);
- if(!compact&&['routeLadder','routeTray','routeBasket'].includes(type)){
+ if(occupied){
+  // Preserve the outer footprint and the vertical profile on risers.
+  for(const side of [-1,1])segment(.5,.078*side,length,.016,.065);
+  const n=compact?1:Math.min(40,Math.ceil(length/(type==='routeBasket'?.22:.4)));
+  for(let i=0;i<n;i++)segment((i+.5)/n,0,Math.min(length,.016),.15,.01);
+ }else if(!compact&&['routeLadder','routeTray','routeBasket'].includes(type)){
   for(const side of [-1,1])segment(.5,.078*side,length,.016,.068);
   if(type==='routeTray')segment(.5,0,length,.145,.014);
   else {
@@ -20038,6 +20226,184 @@ function zsLineMesh(box,p,q,type,on,compact) {
  }else if(zsSurveyTypes.get(type)?.shape==='pipe')segment(.5,0,length,.045,.045,compact?0:.022);
  else segment(.5,0,length,.105,.065);
 }
+// Visual lanes in the existing 3D tray profile. Slot numbers belong to the
+// direction of the tray, so a cable run in reverse keeps its own parallel lane.
+const zsTrayOffsets = Object.freeze([0,-.015,.015,-.030,.030,-.045,.045,-.060,.060]);
+function zsTrays(rows) {
+ return Array.isArray(rows) ? rows.filter(r=>{
+  const s=r?.surveyLine;
+  return s && typeof s.id==='string' && s.id && s.recordState?.state!=='removed' &&
+   ['routeTray','routeBasket','routeLadder'].includes(s.zsRoute) &&
+   Array.isArray(r.points) && r.points.length>=2 && r.points.length<=20000;
+ }) : [];
+}
+function zsTrayPlan(site,rows,row,trayId='auto') {
+ const w=site?.w,h=site?.h;
+ if(!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0||site.approx||site.uncalibrated||
+    row?.surveyLine||(row?.follows&&row.points===row.auto)||!Array.isArray(row?.points)||row.points.length<2)return null;
+ const inside=p=>p&&Number.isFinite(p.x)&&p.x>=0&&p.x<=1&&Number.isFinite(p.y)&&p.y>=0&&p.y<=1&&
+  Number.isFinite(p.z)&&p.z>=0&&p.z<=60;
+ const start=row.points[0],end=row.points.at(-1);
+ if(!inside(start)||!inside(end))return null;
+ // All projections, offsets and tests below are in metres, even on narrow plans.
+ const metres=p=>({x:p.x*w,y:p.y*h,z:p.z});
+ const diff=(a,b)=>({x:a.x-b.x,y:a.y-b.y,z:a.z-b.z});
+ const add=(p,u,s=1)=>({x:p.x+s*u.x,y:p.y+s*u.y,z:p.z+s*u.z});
+ const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
+ const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
+ const a=metres(start),b=metres(end),direct=gap(a,b);
+ if(direct<.01)return null;
+ const auto=trayId==='auto';
+ function project(p,segs) {
+  let best=null;
+  for(let i=0;i<segs.length;i++){
+   const s=segs[i],t=Math.max(0,Math.min(s.len,dot(diff(p,s.p),s.u)));
+   const q=add(s.p,s.u,t),distance=gap(p,q);
+   if(!best||distance<best.distance)best={distance,i,at:s.at+t,q};
+  }
+  return best;
+ }
+ function fit(parts,entry,exit,slot) {
+  const [lo,hi]=entry.at<exit.at?[entry,exit]:[exit,entry];
+  const lateral=zsTrayOffsets[slot];
+  function shift(s) {
+   // Same local axes as zsLineMesh, including sloping sections and risers.
+   const {u}=s,az=Math.atan2(u.y,u.x),co=Math.cos(az),si=Math.sin(az);
+   return {x:-si*lateral-.020*co*u.z,y:co*lateral-.020*si*u.z,z:.020*Math.hypot(u.x,u.y)};
+  }
+  const cable=[];
+  const append=p=>{if(!cable.length||gap(cable.at(-1),p)>1e-7)cable.push(p);};
+  let first=lo.i;
+  // An exact vertex can project to either adjacent segment.
+  if(first<hi.i&&lo.at>=parts[first+1].at-1e-7)first++;
+  let offset=shift(parts[first]);
+  append(add(lo.q,offset));
+  for(let i=first+1;i<=hi.i;i++){
+   const s=parts[i],prev=parts[i-1];
+   if(s.at>=hi.at-1e-7)break;
+   const next=shift(s),delta=diff(next,offset);
+   const c=dot(prev.u,s.u),den=1-c*c;
+   let t=0,u=0;
+   if(den>1e-6){
+    // Intersect the two offset centre lines. On a 3D turn the closest
+    // points may differ; bridge that small change of plane with a bevel.
+    const dx=dot(delta,prev.u),dy=dot(delta,s.u);
+    t=(dx-c*dy)/den;u=(c*dx-dy)/den;
+    const limit=Math.min(.16,.45*prev.len,.45*s.len,s.at-lo.at,hi.at-s.at);
+    const scale=Math.min(1,limit/Math.max(1e-8,Math.abs(t),Math.abs(u)));
+    t*=scale;u*=scale;
+   }
+   append(add(add(s.p,offset),prev.u,t));
+   append(add(add(s.p,next),s.u,u));
+   offset=next;
+  }
+  append(add(hi.q,offset));
+  if(cable.length<2)return null;
+  if(lo===exit)cable.reverse();
+  const from=cable[0],to=cable.at(-1);
+  // Keep the mounts fixed. Rise at the device before crossing to the tray.
+  const points=[start];
+  let length=0,last=a;
+  function push(p){
+   const d=gap(p,last);
+   if(d>1e-7){points.push({x:p.x/w,y:p.y/h,z:p.z});last=p;length+=d;}
+  }
+  push({...a,z:from.z});
+  for(const p of cable)push(p);
+  push({...b,z:to.z});
+  push(b);
+  points[points.length-1]=end;
+  if(points.length>20000||!points.every(inside)||!Number.isFinite(length))return null;
+  return {points,length};
+ }
+ let best=null,score=Infinity;
+ for(const tray of zsTrays(rows)){
+  const id=tray.surveyLine.id;
+  if(!auto&&id!==trayId)continue;
+  if(!tray.points.every(inside))continue;
+  const occupied=new Set();
+  for(const r of rows)if(r!==row&&r?.traySnap?.id===id)occupied.add(r.traySnap.lane);
+  if(zsTrayOffsets.every((_,i)=>occupied.has(i)))continue;
+  const parts=[];
+  let p=metres(tray.points[0]),at=0;
+  for(let i=1;i<tray.points.length;i++){
+   const q=metres(tray.points[i]),len=gap(p,q);
+   if(len<1e-7)continue;
+   parts.push({p,at,len,u:{x:(q.x-p.x)/len,y:(q.y-p.y)/len,z:(q.z-p.z)/len}});
+   p=q;at+=len;
+  }
+  if(!parts.length)continue;
+  const entry=project(a,parts);
+  const exit=project(b,parts);
+  const shared=Math.abs(entry.at-exit.at),leads=entry.distance+exit.distance;
+  if(shared<(auto ? .25 : .02))continue;
+  // Automatic routing stays local. A specific tray can still be chosen to
+  // follow a long detour that the engineer intended.
+  if(auto&&(shared+leads>direct*2+.5 || leads>Math.max(3.5,direct*1.15) ||
+      Math.min(entry.distance,exit.distance)>Math.max(2.5,direct*.4)))continue;
+  const cost=shared+leads*1.8;
+  if(cost>=score)continue;
+  const slots=Array.from(zsTrayOffsets.keys());
+  const prior=row.traySnap;
+  if(prior?.id===id&&slots.includes(prior.lane))slots.unshift(...slots.splice(prior.lane,1));
+  for(const lane of slots){
+   if(occupied.has(lane))continue;
+   const path=fit(parts,entry,exit,lane);
+   if(!path||(auto&&path.length>direct*2.35+.5))continue;
+   best={...path,trayId:id,lane,shared};score=cost;break;
+  }
+ }
+ return best;
+}
+
+// Only the route between the device anchors belongs to the tray. The free
+// bends are kept separately so that detaching is reversible after a reload.
+function zsTrayCleanBends(a) {
+ return Array.isArray(a)&&a.length<=20000&&a.every(p=>p&&
+   Number.isFinite(p.x)&&p.x>=0&&p.x<=1&&Number.isFinite(p.y)&&p.y>=0&&p.y<=1&&
+   Number.isFinite(p.z)&&p.z>=0&&p.z<=60);
+}
+function zsTrayBinding(record) {
+ if(!record||typeof record.id!=='string'||!record.id||record.id.length>256||
+    !Number.isInteger(record.lane)||record.lane<0||record.lane>=zsTrayOffsets.length)return null;
+ return {id:record.id,lane:record.lane,free:zsTrayCleanBends(record.free)?
+    record.free.map(({x,y,z})=>({x,y,z})):null};
+}
+function zsTrayBind(row,plan) {
+ if(!plan||!row||row.surveyLine||wirePaired(row))return false;
+ const free=row.traySnap?row.traySnap.free:JSON.stringify(row.points)===JSON.stringify(row.original)?
+    null:row.points.slice(1,-1).map(({x,y,z})=>({x,y,z}));
+ row.points=plan.points;
+ row.traySnap={id:plan.trayId,lane:plan.lane,free};
+ return true;
+}
+function zsTrayUnbind(row,restore=true) {
+ if(!row?.traySnap)return false;
+ const free=row.traySnap.free;
+ if(restore)row.points=free?[row.points[0],...free,row.points.at(-1)]:row.original.slice();
+ delete row.traySnap;
+ return true;
+}
+function zsTrayRefresh(site,rows) {
+ // Recreate the lanes from the current floor geometry. An invalidated run
+ // retains its last 3D bends as an ordinary free cable.
+ if(!rows?.some(r=>r.traySnap))return;
+ for(const row of rows){
+  if(!row.traySnap)continue;
+  const plan=zsTrayPlan(site,rows,row,row.traySnap.id);
+  if(plan)zsTrayBind(row,plan);else zsTrayUnbind(row,false);
+ }
+ syncWireReturns(rows);
+}
+function zsTrayChanged(row){
+ return JSON.stringify(row.traySnap||null)!==(row.trayInitial||'null');
+}
+function zsTrayCommit(row) {
+ if(row.traySnap)row.leg.zsTray=zsTrayBinding(row.traySnap);
+ else delete row.leg.zsTray;
+}
+
+
 function wireRoutes(site,data=state){
  const devices=new Map(site.devices.map(o=>[o.id,o])),rows=[];
  function mount(id){
@@ -20062,6 +20428,13 @@ function wireRoutes(site,data=state){
   const row=zsLineRow(site,line);
   if(row)rows.push(row);
  }
+ for(const row of rows){
+  if(row.surveyLine||wirePaired(row))continue;
+  const record=zsTrayBinding(row.leg.zsTray);
+  if(record)row.traySnap=record;
+ }
+ zsTrayRefresh(site,rows);
+ for(const row of rows)if(row.traySnap)row.trayInitial=JSON.stringify(row.traySnap);
  return rows;
 }
 (()=>{
@@ -20073,12 +20446,116 @@ function wireRoutes(site,data=state){
  const active=row=>!run.value||row.c.id===run.value;
  const label=p=>p.name+(p.assumed?'*':'');
  const selectedPoint=()=>sel&&(sel.point?sel.row.points[sel.i]:at(sel.row.points[sel.i],sel.row.points[sel.i+1],sel.f));
- const changedWireRows=()=>rows.filter(r=>JSON.stringify(r.points)!==r.initial);
+ const changedWireRows=()=>rows.filter(r=>!wirePaired(r)&&(JSON.stringify(r.points)!==r.initial||zsTrayChanged(r)));
  // Draw on a horizontal plane. Orbit or pinch to check the route, then
  // lift or move any section with the same tools used for circuit wiring.
  let lineDraft=null;
+ // In All runs the tray action is a single undoable change. Isolating a
+ // circuit narrows its scope. A tap on a specific leg takes precedence.
+ const trayPick=$('wTrayPick'),trayAction=$('wTraySnap'),trayGroup=$('wTrayGroup'),trayDetach=$('wTrayDetach');
+ let trayOptions=[],trayView=null,trayNotice='',trayTimer;
+ function clearTrayNotice(){
+  clearTimeout(trayTimer);trayNotice='';
+ }
+ function announceTray(text){
+  clearTrayNotice();trayNotice=text;
+  trayTimer=setTimeout(()=>{trayNotice='';if(dlg.open)display();},4000);
+ }
+ function trayState(row,points=row.points){
+  return {row,points,traySnap:row.traySnap};
+ }
+ function resetTrayTools(){
+  clearTrayNotice();trayView=null;trayOptions=[];
+  trayPick.replaceChildren(new Option('Auto tray','auto'));
+ }
+ function currentTrayScope(){
+  const trays=zsTrays(rows);
+  const hit=sel?.row||rows.find(r=>run.value&&r.c.id===run.value);
+  const target=hit?.surveyLine&&trays.includes(hit)?hit:null;
+  const list=rows.filter(r=>!r.surveyLine&&!wirePaired(r));
+  const cables=sel&&!sel.row.surveyLine?[sel.row]:target?list:list.filter(active);
+  const single=cables.length===1&&!!(sel||run.value)&&!target;
+  const id=target?.surveyLine.id||trayPick.value||'auto';
+  const free=[],bound=[];
+  let manual=0;
+  for(const r of cables){
+   if(r.traySnap){
+    if(single||id==='auto'||r.traySnap.id===id)bound.push(r);
+   }else if(!single&&JSON.stringify(r.points)!==JSON.stringify(r.original)){
+    manual++;
+   }else free.push(r);
+  }
+  return {trays,target,cables,single,id,free,bound,manual};
+ }
+ function drawTrayTools(){
+  if(lineDraft||site.approx||site.uncalibrated){trayGroup.hidden=true;trayView=null;return;}
+  if(trayNotice)$('wHint').textContent=trayNotice;
+  if(trayView&&trayView.sel===sel&&trayView.run===run.value&&trayView.n===rows.length){
+   if(!trayNotice&&trayView.hint)$('wHint').textContent=trayView.hint;
+   return;
+  }
+  trayView={sel,run:run.value,n:rows.length};
+  const {trays,target,cables,single,free,bound,manual}=currentTrayScope();
+  if(!trays.length||!cables.length){trayGroup.hidden=true;return;}
+  trayGroup.hidden=false;
+  if(trays.length!==trayOptions.length||trays.some((r,i)=>r!==trayOptions[i])){
+   const last=trayPick.value;
+   trayOptions=trays;
+   trayPick.replaceChildren(new Option('Auto tray','auto'));
+   const counts=new Map();
+   for(const r of trays){
+    const type=r.c.zsRoute,kind=type==='routeBasket'?'Basket':type==='routeLadder'?'Ladder':'Tray';
+    const title=r.surveyLine.name,n=(counts.get(kind)||0)+1;counts.set(kind,n);
+    trayPick.add(new Option(kind+' '+n+(title&&title!==r.c.name?' · '+title:''),r.surveyLine.id));
+   }
+   if(trays.some(r=>r.surveyLine.id===last))trayPick.value=last;
+   trayView.n=-1;
+  }
+  trayPick.hidden=!!target||trays.length<2||!!(single&&bound.length);
+  const detach=!free.length&&bound.length;
+  trayAction.textContent=detach?(single?'Detach cable':'Detach '+bound.length):
+   single?'Snap cable':target?'Snap here':run.value?'Snap circuit':manual||bound.length?'Snap '+free.length+' to tray':'Snap all to tray';
+  trayAction.title=detach?'Restore the previous route for each snapped cable':
+   single?'Follow a tray between the fixed device ends':'Snap available runs and keep hand-edited 3D bends';
+  trayAction.disabled=!free.length&&!bound.length;
+  trayAction.setAttribute('data-action',detach?'detach':'snap');
+  if(trayAction.disabled)trayAction.textContent=manual?'Select a cable':'No free cables';
+  trayDetach.hidden=!(free.length&&bound.length);
+  trayDetach.textContent='Detach '+bound.length;
+  if(manual&&!single&&!free.length&&!bound.length){
+   trayView.hint='Manual bends kept. Select a cable in Lift / slide or Move on plan to snap just that leg.';
+   if(!trayNotice)$('wHint').textContent=trayView.hint;
+  }
+ }
+ function applyTrayTools(detach){
+  if(!dlg.open||lineDraft||drag||pinch)return;
+  const {id,free,bound,manual}=currentTrayScope();
+  const before=[],after=[];
+  for(const row of detach?bound:free){
+   const plan=detach?null:zsTrayPlan(site,rows,row,id);
+   if(!detach&&!plan)continue;
+   before.push(trayState(row));
+   if(detach)zsTrayUnbind(row);
+   else zsTrayBind(row,plan);
+   after.push(trayState(row));
+  }
+  const n=after.length;
+  if(n){
+   undo.push({trayBatch:true,before,after});redo.length=0;
+   syncWireReturns(rows);sel=null;
+   if(run.value&&rows.some(r=>r.c.id===run.value&&r.surveyLine))run.value='';
+   const left=detach?0:free.length-n;
+   announceTray(n+(n===1?' cable':' cables')+(detach?' detached':' snapped to tray')+
+    (left?' · '+left+' did not fit':'')+(!detach&&manual?' · '+manual+(manual===1?' manual route kept':' manual routes kept'):''));
+  }else announceTray('No suitable space on this route. Check the tray path or choose another tray.');
+  trayView=null;display();
+ }
+ trayPick.onchange=()=>{clearTrayNotice();trayView=null;display();};
+ trayAction.onclick=()=>applyTrayTools(trayAction.dataset.action==='detach');
+ trayDetach.onclick=()=>applyTrayTools(true);
  const wireType=$('wNewLine');
  function setTrace(type) {
+  clearTrayNotice();trayView=null;
   sel=drag=null;run.value='';
   lineDraft=type?{type,points:[],redo:[]}:null;
   $('wTrace').hidden=!lineDraft;$('wModes').hidden=!!lineDraft;
@@ -20134,6 +20611,7 @@ function wireRoutes(site,data=state){
   display();
  }
  function toggleLine(row,add) {
+  clearTrayNotice();trayView=null;
   sel=null;run.value='';
   if(add){
    rows.push(row);run.add(new Option(row.c.name,row.c.id));run.value=row.c.id;
@@ -20141,6 +20619,7 @@ function wireRoutes(site,data=state){
    rows.splice(rows.indexOf(row),1);
    Array.from(run.options).find(o=>o.value===row.c.id)?.remove();
   }
+  zsTrayRefresh(site,rows);syncWireReturns(rows);
   display();
  }
  wireType.onchange=()=>{
@@ -20198,8 +20677,13 @@ function wireRoutes(site,data=state){
    ctx.setLineDash([6,5]);line([...bounds,bounds[0]].map(p=>map({...p,z:2.4})),'#b5eaf2ad',1);ctx.setLineDash([]);
   }
   projected=[];let total=0;
+  const loaded=new Set(rows.filter(r=>r.traySnap).map(r=>r.traySnap.id));
+  const groups=new Set(rows.filter(active).map(zsBundleId));
+  const bundles=[];
   for(const row of rows){
-   if(!active(row))continue;
+   const bed=row.surveyLine&&loaded.has(row.surveyLine.id);
+   const included=active(row);
+   if(!included&&(!(bed||row.traySnap)||!groups.has(zsBundleId(row))))continue;
    // Count both cables, but pick and paint shared spans only once.
    if(wirePaired(row)){
     const back=wireReturnPoints(row.follows);
@@ -20207,17 +20691,31 @@ function wireRoutes(site,data=state){
     continue;
    }
    const ps=row.points.map(screen),color=/^#[0-9a-f]{6}$/i.test(row.c.color)?row.c.color:'#268bf1';
-   projected.push({row,ps,color});
-   row.points.forEach((p,i)=>{if(i)total+=length(row.points[i-1],p);});
-   if(!enabled())line(row.points.map(p=>screen({...p,z:0})),'#14344a40',3);
-   line(ps,'#0d2336',6);line(ps,color,3.6);
+   const ink=row.traySnap?zsLaneInk(row.traySnap):color;
+   if(included){
+    projected.push({row,ps,color:ink});
+    row.points.forEach((p,i)=>{if(i)total+=length(row.points[i-1],p);});
+    if(!enabled()&&!row.traySnap)line(row.points.map(p=>screen({...p,z:0})),'#14344a40',3);
+   }
+   if(row.traySnap)bundles.push({ps,ink,included});
+   else if(bed){
+    const d=Math.max(8,.15*S);
+    line(ps,'#102636',d+2);line(ps,'#235450',d);
+   }else{line(ps,'#0d2336',6);line(ps,color,3.6);}
+  }
+  bundles.sort((a,b)=>Number(a.included)-Number(b.included));
+  for(const {ps,ink,included} of bundles){
+   ctx.save();ctx.globalAlpha=included?1:.62;
+   const d=Math.max(1.35,.011*S);
+   line(ps,'#15283c',d+Math.min(1.1,.003*S));line(ps,ink,d);
+   ctx.restore();
   }
   for(const {row,ps,color} of projected){
    for(const i of [0,ps.length-1]){
     const p=ps[i];line([p,screen({...row.points[i],z:0})],'#1a43546b',1);
     dot(p,6,'#f7fbff','#173749');dot(p,2.5,color,color);
    }
-   if(enabled())for(const p of ps.slice(1,-1))dot(p,4.2,'#112c42','#b2ffe9');
+   if(enabled()&&(!row.traySnap||sel?.row===row||run.value===row.c.id))for(const p of ps.slice(1,-1))dot(p,4.2,'#112c42','#b2ffe9');
   }
   for(const o of site.devices){
    const kind=equipmentKind(o);if(!kind)continue;
@@ -20249,6 +20747,7 @@ function wireRoutes(site,data=state){
   if(lineDraft)paintWireDraft(screen,line,dot);
   else if(enabled()&&!sel&&projected.length&&projected.every(r=>r.row.surveyLine))
    $('wHint').textContent=mode==='Lift'?'Drag a point or section up or down to set its height.':'Drag a point or section to move it on the plan.';
+  drawTrayTools();
  }
  function fit(){
   site.wireTop=2.4;for(const [,z] of site.wireWalls)site.wireTop=Math.max(site.wireTop,z);
@@ -20256,12 +20755,13 @@ function wireRoutes(site,data=state){
   az=-.54;tilt=.66;zoom=1;panX=panY=0;display();
  }
  function setMode(next){
-  mode=next;$('wEdit').hidden=!enabled();for(const m of ['View','Lift','XY','Pan'])$('w'+m).setAttribute('aria-pressed',String(mode===m));
+  mode=next;clearTrayNotice();trayView=null;$('wEdit').hidden=!enabled();for(const m of ['View','Lift','XY','Pan'])$('w'+m).setAttribute('aria-pressed',String(mode===m));
   if(mode==='Lift'&&rise<.25)tilt=.66;
   cv.style.cursor=enabled()?'crosshair':'grab';display();
  }
  function openWire(){
   if(!img)return false;
+  resetTrayTools();
   site=buildModel(false);rows=wireRoutes(site);
   if(!rows.length&&site.approx){uiToast('Calibrate this floor first','warn');return false;}
   site.wireWalls=site.walls.map(pair=>[pair,wallPreviewValue(wallPreviewId(pair,site))??visualWallHeight]);
@@ -20281,21 +20781,42 @@ function wireRoutes(site,data=state){
  $('wFit').onclick=fit;
  $('wWalls').onclick=e=>{showWalls=!showWalls;e.currentTarget.setAttribute('aria-pressed',String(showWalls));display();};
  $('wPlan').onclick=()=>{az=0;tilt=Math.PI/2;panX=panY=0;setMode(lineDraft?'View':'XY');};
- run.onchange=()=>{sel=null;display();};
+ run.onchange=()=>{sel=null;clearTrayNotice();trayView=null;display();};
  new ResizeObserver(display).observe(cv);
  function store(row,before){
   if(JSON.stringify(before)===JSON.stringify(row.points))return;
-  undo.push({row,before,after:row.points});redo.length=0;
+  clearTrayNotice();trayView=null;
+  // A hand-edited bend releases this cable only. Moving the tray
+  // carries linked legs along as part of the same undo step.
+  const linked=row.surveyLine?rows.filter(r=>r.traySnap?.id===row.surveyLine.id):[];
+  const previous=[trayState(row,before),...linked.map(r=>trayState(r))];
+  if(row.traySnap)zsTrayUnbind(row,false);
+  if(row.surveyLine)zsTrayRefresh(site,rows);
+  syncWireReturns(rows);
+  const next=[trayState(row),...linked.map(r=>trayState(r))];
+  undo.push({trayBatch:true,before:previous,after:next});redo.length=0;
  }
  function restoreStep(from,to,key){
   const item=from.pop();if(!item)return;
   if(item.added){to.push(item);toggleLine(item.row,key==='after');return;}
+  if(item.trayBatch){
+   const entries=item[key];
+   for(const {row,points,traySnap} of entries){
+    row.points=points;
+    if(traySnap)row.traySnap=traySnap;else delete row.traySnap;
+   }
+   zsTrayRefresh(site,rows);syncWireReturns(rows);
+   to.push(item);sel=null;
+   if(!entries.some(({row})=>active(row)))run.value=entries.length===1?entries[0].row.c.id:'';
+   clearTrayNotice();trayView=null;display();return;
+  }
   item.row.points=item[key];to.push(item);sel=null;if(!active(item.row))run.value=item.row.c.id;display();
  }
  $('wUndo').onclick=()=>lineDraft?undoLinePoint(false):restoreStep(undo,redo,'before');
  $('wRedo').onclick=()=>lineDraft?undoLinePoint(true):restoreStep(redo,undo,'after');
  function close(save){
   if(save&&lineDraft&&!finishWireLine())return;
+  if(save)zsTrayRefresh(site,rows);
   const edits=changedWireRows();
   if(!save&&(edits.length||lineDraft?.points.length)&&!confirm('Discard unsaved 3D cable edits?'))return;
   if(save&&edits.length){
@@ -20306,6 +20827,7 @@ function wireRoutes(site,data=state){
    for(const row of edits){
     if(row.surveyLine){zsStoreLine(row,site,state);continue;}
     const {c,leg,points,original}=row;
+    zsTrayCommit(row);
     if(JSON.stringify(points)===JSON.stringify(original))delete leg.bends3d;
     else leg.bends3d=points.slice(1,-1);
     c.updatedAt=Date.now();
@@ -20380,12 +20902,13 @@ function wireRoutes(site,data=state){
   return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
  }
  function cancelDrag(){
-  if(drag?.hit){drag.hit.row.points=drag.old;sel=drag.hit;}
+  if(drag?.hit){drag.hit.row.points=drag.old;sel=drag.hit;zsTrayRefresh(site,rows);syncWireReturns(rows);}
   drag=null;
  }
  cv.onpointerdown=e=>{
   if(e.button!==0)return;
   const p=loc(e);cv.setPointerCapture(e.pointerId);pointers.set(e.pointerId,p);
+  clearTrayNotice();
   if(pointers.size>=2){cancelDrag();pinch=fingers();display();return;}
   const hit=enabled()?selectAt(p):null;
   drag={p,hit,old:hit?.row.points,az,tilt,panX,panY};
@@ -25520,10 +26043,13 @@ function draw(){
   }else furnitureParts(b,drawPiece);
  }
  if(!el('WireShow').hidden&&el('WireShow').getAttribute('aria-pressed')==='true'){
-  for(const {points,c} of zsCompositeLines(model)){
+  for(const {points,c,traySnap,trayInUse} of zsCompositeLines(model)){
    const trace=points.map(q=>point(q.x*w,q.y*h,q.z));
    const color=/^#[0-9a-f]{6}$/i.test(c.color)?c.color:'#1675be';
-   for(const [stroke,width] of [['#182e40',3.9],[color,2.25]])
+   const d=s*view.zoom;
+   const strokes=traySnap?[['#102336',Math.max(.93,d*.014)],[zsLaneInk(traySnap),Math.max(.68,d*.011)]]:
+    trayInUse?[['#172c38',Math.max(5.2,d*.16)+.7],['#234e4a',Math.max(5.2,d*.16)]]:[['#182e40',3.9],[color,2.25]];
+   for(const [stroke,width] of strokes)
     shape('polyline',trace,{fill:'none',stroke,'stroke-width':width/view.zoom,'stroke-linejoin':'round','pointer-events':'none','data-asfit-leg':c.id});
    if(c.zsRoute&&planDimensions&&trace.length>1){
     const [x,y]=project(trace[0]);
