@@ -2994,3 +2994,14 @@ button.iq145-tab{cursor:pointer;touch-action:manipulation}
 .insp169-address-options button,.insp169-address-active button{min-height:2rem}
 .insp169-row .insp169-practice-filter{margin:.1rem 0;color:#c3cbd0}
 .insp169-address-active{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.35em;padding:.25rem .42rem;background:#293943}
+
+.taktis-case{margin-block:1rem;background:#13120b;max-width:44rem}
+.taktis-case details{margin-block:0 1rem}
+.taktis-case details p{margin:.45rem 0}
+.taktis-case summary{cursor:pointer;color:var(--yellow)}
+.taktis-case [hidden],.taktis-case-answer[hidden]{display:none}
+.taktis-case-answer{margin-block:.9rem;background:#15140d}
+.taktis-choices{display:grid;grid-template-columns:minmax(0,1fr)}
+.taktis-choices button{text-align:left;justify-content:flex-start}
+.taktis-case-answer p:empty{display:none}
+.taktis-case-answer p{margin:.65rem 0 0}

@@ -78,6 +78,7 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
   catch{storageError=true;saved=[];}
  }
  function reset(){serial++;busy=false;page='';message='';task=null;starter=false;starterFocus=false;challengeRead=null;challengeHint=null;challengeChoice=null;incoming=false;handoff=false;read();}
+ const taktisCaseLink='<a class="secondary" href="./test-builds/index.html#practice/taktis-then-now">Try Kentec Taktis · Then and now</a>';
  const canStart=list=>list.some(c=>c.id==='cast-zfp'&&!c.authorSupplied&&scenarios(c).some(t=>t.id===exampleCourse.questions[0].task&&t.simulator.id===exampleCourse.questions[0].panel));
  function starterChallenge(){
   const source=courses.find(c=>c.id==='cast-zfp'),all=source?.followUps||[];
@@ -160,10 +161,10 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
     row(btn('try-skip','Skip this case'));
   }else if(page==='try-done'){
    body=viewPrompt('You read a different fault','You found the reception record and matched its wording to the address. This was practice, not a course score.')+
-    `<p>${esc(challengeRead.explanation)}</p><div class="coach-row"><a class="primary" href="#training/cast-zfp">Open the C-TEC course</a>${btn('try-restart','Try again')}${btn('preview','Replay guided start')}</div>`;
+    `<p>${esc(challengeRead.explanation)}</p><div class="coach-row"><a class="primary" href="#training/cast-zfp">Open the C-TEC course</a>${btn('try-restart','Try again')}${btn('preview','Replay guided start')}${taktisCaseLink}</div>`;
   }else if(page==='done'){
    const n=draft.questions.filter(item=>item.steps.length).length;
-   body=starter?`<h1 id="training-starter-title" tabindex="-1">You’ve finished the guided start</h1><p>You found a fault, opened its details and read the location. This practice hasn’t changed your course score.</p><div class="coach-row">${starterChallenge()?btn('try-restart','Try a different fault',true):''}<a class="secondary" href="#training/cast-zfp">Open the C-TEC course</a>${btn('preview','Practise again')}</div>`:`<h1>Practice complete</h1><p>${n} ${n===1?'demo':'demos'} completed · ${assists} with hints · ${draft.questions.length-n} self-checks</p><p>Try explaining what changed on the display to a colleague.</p>${row(btn('preview','Practise again',true)+btn('return','Back to trainer'))}`;
+   body=starter?`<h1 id="training-starter-title" tabindex="-1">You’ve finished the guided start</h1><p>You found a fault, opened its details and read the location. This practice hasn’t changed your course score.</p><div class="coach-row">${starterChallenge()?btn('try-restart','Try a different fault',true):''}<a class="secondary" href="#training/cast-zfp">Open the C-TEC course</a>${btn('preview','Practise again')}${taktisCaseLink}</div>`:`<h1>Practice complete</h1><p>${n} ${n===1?'demo':'demos'} completed · ${assists} with hints · ${draft.questions.length-n} self-checks</p><p>Try explaining what changed on the display to a colleague.</p>${row(btn('preview','Practise again',true)+btn('return','Back to trainer'))}`;
   }
   return heading+body+'</div>'+(!busy&&task&&['record','play','try-panel'].includes(page)?board(task,state,{locked:page==='play'&&step===q.steps.length}):'');
  }

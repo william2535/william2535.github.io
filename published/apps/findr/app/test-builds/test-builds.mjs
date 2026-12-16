@@ -2376,7 +2376,22 @@ function euroMiniScreen(screen){
   return screen.display.map((line,i)=>`<p${screen.selectedRow===i?' aria-current="true"':''}>${esc(line)}</p>`).join('');
 }
 
-function renderTrainer(t,virtualSite) {
+function renderTrainer(t,virtualSite,thenNow=false) {
+  let comparedLog=false, comparedStatus=false, lastEvidence='';
+  const caseHint = (screen) => {
+    if(screen.role!=='l2')return 'Switch to Level 2 practice on the pictured touchscreen. No code is needed.';
+    if(!comparedLog){
+      if(screen.screen==='controls')return 'Open View Event Log.';
+      if(screen.screen==='events')return 'Choose Fault, then open More Details beside Sample plant monitor.';
+      if(screen.screen==='event-detail')return 'Use Back to find Sample plant monitor. Check the address in More Details.';
+      return 'Use Back to get to User Controls, then open View Event Log.';
+    }
+    if(screen.screen==='controls')return 'Open View Devices.';
+    if(screen.screen==='devices')return 'Choose Loop, select 2, select Sample plant monitor, then tap More Details.';
+    if(screen.screen==='details')return 'Use Back and choose the same address you saw in the log.';
+    return 'Use Back until you reach User Controls, then open View Devices.';
+  };
+
   let state = t.initialState(), lampTimeout, fermax123Timeout, sentriDisplayTimer;
   const savedPractice=t.savedPractice, practiceSite=virtualSite?t.practiceSite:null;
   let localPracticeSite=practiceSite?.snapshot();
@@ -2520,7 +2535,15 @@ function renderTrainer(t,virtualSite) {
     `<button type="button" data-key="${esc(k.id)}" aria-label="${esc(keyLabels[k.label] || k.label)}">${esc(k.label)}</button>`).join('');
   content.innerHTML = `<div class="nav"><a class="button" href="${isPublishedPanel(t.id)?'../#emulator':'#builds'}">← ${isPublishedPanel(t.id)?'All emulators':'All test builds'}</a><a class="button" href="${packPath(t.packId)}">Open manual pack</a></div>
     <p class="eyebrow">OFFLINE TRAINING · ${esc(t.category.toUpperCase())}</p><h1>${esc(t.title)}</h1>
-    <p class="intro">${esc(t.scope)}</p>
+    ${thenNow?`<section class="scope taktis-case" aria-labelledby="taktis-case-title">
+      <p class="eyebrow">SHORT PRACTICE · NO TIMER OR SCORE</p>
+      <h2 id="taktis-case-title">Is the fault still showing?</h2>
+      <p>A colleague saw a fault for <b>Sample plant monitor</b>. On the pictured panel, open its details in the event log and in the current device list. Check that both records are for the same loop and address.</p>
+      <p data-taktis-progress role="status" aria-live="polite">0 of 2 records checked.</p>
+      <details><summary>Show a hint</summary><p data-taktis-hint></p></details>
+      <button class="primary" type="button" data-taktis-to-answer hidden>Answer the question</button>
+      <a class="button" href="../#training">Back to Training</a>
+    </section>`:`<p class="intro">${esc(t.scope)}</p>`}
     ${practiceSite?`<section class="demo" aria-label="Fictional practice site">
       <h2>${esc(practiceSite.title)}</h2><p>${esc(practiceSite.description)}</p>
       <div class="actions"><button type="button" data-site-open>${esc(practiceSite.openLabel)}</button>
@@ -2547,7 +2570,16 @@ function renderTrainer(t,virtualSite) {
         ${t.benchInfo?'<p role="status" data-bench-info></p>':''}
         <div data-bench-device-rows class="demo" aria-live="polite"></div>
       </section>`:''}
-      <button type="button" data-reset>Reset demo</button>
+      ${thenNow?`<section class="scope taktis-case-answer" data-taktis-answer aria-labelledby="taktis-answer-title" hidden>
+        <h2 id="taktis-answer-title" tabindex="-1">What would you tell your colleague?</h2>
+        <div class="actions taktis-choices">
+          <button type="button" data-taktis-choice="old">Loop 2, address 202 still shows No reply.</button>
+          <button type="button" data-taktis-choice="match">Loop 2, address 202 logged No reply at 08:59:42; it now shows Normal.</button>
+          <button type="button" data-taktis-choice="cause">Normal proves the monitor was repaired.</button>
+        </div>
+        <p data-taktis-feedback role="status" aria-live="polite"></p>
+      </section>`:''}
+      <button type="button" data-reset>${thenNow?'Restart practice':'Reset demo'}</button>
     </section><div><section class="scope" aria-labelledby="trainer-practice-guide"><h2 class="trainer-practice-guide" id="trainer-practice-guide">What you can try</h2>
       <p><a href="${esc(t.source.url)}" target="_blank" rel="noopener noreferrer">${esc(t.source.title)}</a></p>
       ${t.menuMapId? `<p><a class="secondary" href="../#menus/${encodeURIComponent(t.menuMapId)}">Open this panel’s menu map →</a></p>` : ''}
@@ -2847,6 +2879,23 @@ function renderTrainer(t,virtualSite) {
       }
     }
     const tdsFocus=tds159&&lcd.contains(document.activeElement)?document.activeElement.dataset.key:null;
+    if(thenNow){
+      const log=screen.eventDetail, current=screen.detail;
+      if(log){
+        if(log[5]===2&&log[7]==='202'){comparedLog=true;lastEvidence='';}
+        else lastEvidence='That log entry is for a different address. Find Sample plant monitor.';
+      }else if(current){
+        if(current[1]===2&&current[0]==='202'){comparedStatus=true;lastEvidence='';}
+        else lastEvidence='That device is a different address. Find Sample plant monitor.';
+      }else lastEvidence='';
+      const both=comparedLog&&comparedStatus;
+      const progress=content.querySelector('[data-taktis-progress]');
+      const note=(Number(comparedLog)+Number(comparedStatus))+' of 2 records checked. '+(both?'You can answer below the panel.':lastEvidence|| (comparedLog?'Next: check the current device list.':comparedStatus?'Next: check the event log.':''));
+      if(progress.textContent!==note)progress.textContent=note;
+      content.querySelector('[data-taktis-answer]').hidden=!both;
+      content.querySelector('[data-taktis-to-answer]').hidden=!both;
+      content.querySelector('[data-taktis-hint]').textContent=both?'Compare what was logged with what is displayed now. Avoid guessing why they differ.':caseHint(screen);
+    }
     lcd.innerHTML = insp169 ? insp169Screen(screen) : tak168 ? tak168Screen(screen) : eat167 ? eat167Screen(screen) : ven166 ? ven166Screen(screen) : pac165 ? pac165Screen(screen) : nex164 ? nex164Screen(screen) : cas163 ? cas163Screen(screen) : sal162 ? sal162Screen(screen) : acc161 ? acc161Screen(screen) : fen160 ? fen160Screen(screen) : tds159 ? tds159Screen(screen) : nap158 ? nap158Screen(screen) : rad157 ? rad157Screen(screen) : aba156 ? aba156Screen(screen) : far155 ? far155Screen(screen) : cd154 ? cd154Screen(screen) : pa153 ? pa153Screen(screen) : lyn152 ? lyn152Screen(screen) : vs151 ? vs151Screen(screen) : esp150 ? esp150Screen(screen) : ac149 ? ac149Screen(screen) : ultra148 ? ultra148Screen(screen) : dmp147 ? dmp147Screen(screen) : apex146 ? apex146Screen(screen) : iq145 ? iq145Screen(screen) : ats144 ? ats144Screen(screen) : gw143 ? gw143Screen(screen) : ade142 ? ade142Screen(screen) : mir141 ? mir141Screen(screen) : sk140 ? sk140Screen(screen) : es139 ? ess139Screen(screen) : hk138 ? hkc138Screen(screen) : xt137 ? xts137Screen(screen) : po136 ? pot136Screen(screen) : vp135 ? vis135Screen(screen) : be134 ? bell134Screen(screen) : aj133 ? ajax133Screen(screen) : sv132 ? svr132Screen(screen) : ax130 ? axis130Screen(screen) : vi129 ? videx129Screen(screen) : ty128 ? tyco128Screen(screen) : hw127 ? hrde127Screen(state,screen) : ni126 ? nittan126Screen(state,screen) : si124 ? siemens124Screen(state,screen) : fm123 ? fermax123Screen(state,screen) : kf122 ? kfp122Screen(state,screen) : es121 ? est121Screen(screen) : fl120 ? firelite120Screen(state,screen) : cy119 ? cygnus119Screen(state,screen) : ds118 ? sprite118Screen(screen) : bo117 ? bosch117Screen(state,screen) : ai116 ? aip116Screen(state,screen) : ap115 ? ampac115Screen(state,screen) : zt114 ? zeta114Screen(state,screen) : dh113 ? dahua113Screen(state,screen) : fc112 ? fc112Screen(screen) : em111 ? ems111Screen(screen) : gf110 ? gfe110Screen(screen) : sp109 ? spc109Screen(screen,state) : ho108 ? hoch108Screen(screen) : hk107 ? hik107Screen(state,screen) : ax106 ? axis106Screen(state,screen) : se105 ? simplex105Screen(screen) : ca104 ? careAssistScreen(screen) : cf3 ? cf3000Screen(state,screen,{standalone:true}) : exg ? exgoScreen(screen) : (pplus||pnano) ? net2EventsScreen(state,screen) : co125 ? comelit125Screen(state,screen) : (ag4 || air) ? agility4Screen(screen) : o40 ? orisec40kScreen(screen) : sl10 ? sterlingScreen(screen) : emin ? euroMiniScreen(screen) : (r8p || vr8 || t5) ? veritasR8PlusScreen(screen) : s98 ? scantronic9930Screen(screen) : m690 ? ts690Screen(state,screen) : xt2 ? xt2ManagerScreen(state,screen) : p61 ? protec6100Screen(screen) : d20 ? dimension20Screen(screen) : p63 ? protec6300Screen(screen) : id2 ? id2000Screen(screen) : twin ? twinflexScreen(screen) : axis ? axisEnScreen(screen) : pr65 ? protec6500Screen(screen) : pearl ? pearlScreen(screen) : xfp ? castXfpScreen(screen) : cast ? castZfpScreen(screen) : id3 ? id3000Screen(screen) : zp ? zp3Screen(screen) : st ? sentriScreen(screen) : mx4 ? mx4Display(screen) : duo ? duonetScreen(screen) : haes ? haesScreen(screen) : `<strong>${esc(screen.title)}</strong>${dx?morleyRows(screen):cpa?screen.lines.map((line,i)=>`<p${i===0&&screen.current?' aria-current="true"':''}>${esc(line)}</p>`).join(''):matrix}`;
     if(ac149&&acFocus){
       const candidate=[...lcd.querySelectorAll('[data-key]')].find(el=>el.dataset.key===(screen.returnKey||acFocus)&&el.getAttribute('aria-disabled')!=='true');
@@ -3678,7 +3727,11 @@ function renderTrainer(t,virtualSite) {
       }
     }
     else if (haes && key?.dataset.haesKey) { state=t.press(state,key.dataset.haesKey);paint(); }
-    else if (key?.hasAttribute('data-reset')) { state=t.reset?.(state)??t.initialState();paint(); }
+    else if (key?.hasAttribute('data-reset')) {
+      comparedLog=comparedStatus=false;lastEvidence='';
+      if(thenNow)content.querySelector('[data-taktis-feedback]').textContent='';
+      state=t.reset?.(state)??t.initialState();paint();
+    }
   });
   if(pplus||pnano){
     lcd.addEventListener('input',event=>{
@@ -3937,6 +3990,18 @@ function renderTrainer(t,virtualSite) {
     window.addEventListener('storage',sync);
     clearPracticeSiteListener=()=>window.removeEventListener('storage',sync);
   }
+  if(thenNow){
+    const answer=content.querySelector('[data-taktis-answer]'),feedback=answer.querySelector('[data-taktis-feedback]');
+    content.querySelector('[data-taktis-to-answer]').addEventListener('click',()=>answer.querySelector('h2').focus());
+    answer.addEventListener('click',event=>{
+      const choice=event.target.closest('[data-taktis-choice]')?.dataset.taktisChoice;
+      if(!choice||!(comparedLog&&comparedStatus))return;
+      feedback.textContent=choice==='match'
+        ? 'That’s it. The log shows what was reported earlier; the device list shows what the panel displays now. Neither entry proves why it changed or that a repair took place.'
+        : choice==='old'?'Not quite. “No reply” is in the history for 202. Compare it with the current status of that same address and try again.'
+        : 'Not quite. A current Normal display does not prove a repair. Report what you saw in each record and try again.';
+    });
+  }
   const input = content.querySelector('[data-feedback]'), copied=content.querySelector('[data-copy-status]');
   content.querySelector('[data-copy]').addEventListener('click',async ()=>{
     const screen=t.view(state);
@@ -3955,12 +4020,13 @@ function route() {
   clearPracticeSiteListener?.();
   clearPracticeSiteListener=null;
   const version=++routeVersion, hash=location.hash;
-  const buildHash=hash==='#build/advanced-mxpro5'?'#build/mxpro5':hash;
+  const thenNow=hash==='#practice/taktis-then-now';
+  const buildHash=thenNow?'#build/kentec-taktis-view-devices':hash==='#build/advanced-mxpro5'?'#build/mxpro5':hash;
   const t=buildHash.startsWith('#build/') && trainers.find(t=>buildHash==='#build/'+t.id);
   const published=Boolean(t && isPublishedPanel(t.id));
   document.querySelector('[data-trainer-section]').textContent=published?'EMULATORS':'TEST LAB';
   document.title=t?'FINDR · '+t.title:'FINDR · Manual-based test builds';
-  if (t) renderTrainer(t,virtualSite);
+  if (t) renderTrainer(t,thenNow?false:virtualSite,thenNow);
   else if (hash==='#packs') void renderPacks(version);
   else renderBuilds();
 }
