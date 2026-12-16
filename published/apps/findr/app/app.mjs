@@ -1,5 +1,5 @@
 import {renderVirtualSites,mountVirtualContext,clearStaleVirtualContext,bindVirtualExit} from './virtual-sites.mjs?findr_release=0.47.7';
-import {createTrainingController} from './training.mjs?findr_release=0.47.9-training-then-now';
+import {createTrainingController} from './training.mjs?findr_release=0.47.9-training-practice';
 import {mountOnlineUsage} from './online-usage-view.mjs';
 import {createInterfaceMotion} from './motion.mjs';
 import {createHelpersController} from './helpers.mjs';

@@ -66,7 +66,7 @@ export function replay(task,steps){
 
 export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
  let page='',courses=[],saved=[],draft,q,index,task,state,labels=[],step=0,tip=false,helped=false,assists=0;
- let message='',busy=false,serial=0,editing=-1,storageError=false,starter=false,starterFocus=false,challengeRead=null,challengeHint=null,challengeChoice=null,incoming=false,handoff=false;
+ let message='',busy=false,serial=0,editing=-1,storageError=false,starter=false,starterFocus=false,challengeRead=null,challengeHint=null,challengeChoice=null,incoming=false,handoff=false,directPractice=false;
  const btn=(action,label,primary=false,i='')=>`<button type="button" class="${primary?'primary':'secondary'}" data-coach="${action}" data-i="${i}" ${busy?'disabled':''}>${label}</button>`;
  const field=(name,label,value,max,placeholder='')=>`<label>${label}<textarea rows="${name==='title'?1:2}" data-field="${name}" maxlength="${max}" placeholder="${esc(placeholder)}">${esc(value)}</textarea></label>`;
  const row=html=>`<div class="coach-row">${html}</div>`;
@@ -77,11 +77,11 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
   try{saved=JSON.parse(localStorage.getItem(storageKey)||'[]').map(parseTrainer);storageError=false;}
   catch{storageError=true;saved=[];}
  }
- function reset(){serial++;busy=false;page='';message='';task=null;starter=false;starterFocus=false;challengeRead=null;challengeHint=null;challengeChoice=null;incoming=false;handoff=false;read();}
+ function reset(){serial++;busy=false;page='';message='';task=null;starter=false;starterFocus=false;challengeRead=null;challengeHint=null;challengeChoice=null;incoming=false;handoff=false;directPractice=false;read();}
  const taktisCaseLink='<a class="secondary" href="./test-builds/index.html#practice/taktis-then-now">Try Kentec Taktis · Then and now</a>';
  const canStart=list=>list.some(c=>c.id==='cast-zfp'&&!c.authorSupplied&&scenarios(c).some(t=>t.id===exampleCourse.questions[0].task&&t.simulator.id===exampleCourse.questions[0].panel));
- function starterChallenge(){
-  const source=courses.find(c=>c.id==='cast-zfp'),all=source?.followUps||[];
+ function starterChallenge(list=courses){
+  const source=list.find(c=>c.id==='cast-zfp'&&!c.authorSupplied),all=source?.followUps||[];
   const practical=all.find(t=>t.id==='cast-zfp-active-point-follow-up-do'&&t.kind==='practical'&&t.simulator?.id===exampleCourse.questions[0].panel);
   const reading=all.find(t=>t.id==='cast-zfp-active-point-follow-up-read'&&t.kind==='question'&&t.contextTaskId===practical?.id);
   return practical&&reading?{practical,reading}:null;
@@ -117,9 +117,11 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
  }
  function view(){
   const back=btn('home','All courses');
-  const heading=`<div class="coach">${row(back+'<span class="training-kicker">'+(starter?'GUIDED START · NO SCORE':'FINDR / PRACTICE')+'</span>')}<p role="status" data-coach-share-status>${busy?'Preparing demo…':esc(message)}</p>${handoffBox()}`;
+  const heading=`<div class="coach">${row(back+'<span class="training-kicker">'+(directPractice?'QUICK PRACTICE · NO SCORE':starter?'GUIDED START · NO SCORE':'FINDR / PRACTICE')+'</span>')}<p role="status" data-coach-share-status>${busy?'Preparing demo…':esc(message)}</p>${handoffBox()}`;
   let body='';
-  if(page==='edit'||page==='review'){
+  if(page==='start-error'){
+   body='<h1>Couldn’t open the practice panel</h1><p>Return to Training and try again after FINDR has finished preparing offline files.</p>';
+  }else if(page==='edit'||page==='review'){
    const review=page==='review';
    body=`${review?'<h1>'+esc(draft.title)+'</h1>':field('title','Course title',draft.title,90,'First visit • Reception')}
    <p>${review?'Shared practice · Check the questions before saving to this device.':'Use made-up details only. Every press and hint goes in the shared file. Never include real codes or customer details.'}</p>
@@ -151,7 +153,7 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
    else body+=`<progress value="${step}" max="${q.steps.length}"></progress>${row('<strong>Press '+(step+1)+' of '+q.steps.length+'</strong>'+btn('hint','Show hint')+btn('again','Restart'))}
     <div role="status">${tip?'<p class="training-hint">'+esc(q.steps[step].hint)+' <strong>Press '+esc(labels[step])+'</strong></p>':'Follow the recorded route. Ask for a clue whenever you need one.'}</div>`;
   }else if(page==='try-panel'){
-   body=viewPrompt('Try a different fault','Open the fault details for Demo reception. Leave the workshop record behind this time.')+
+   body=viewPrompt(directPractice?'Find the reception fault':'Try a different fault',directPractice?'A colleague needs the device address for Demo reception. Open that fault on the panel below, then read what it says.':'Open the fault details for Demo reception. Leave the workshop record behind this time.')+
      row(btn('try-hint','Show the next key')+btn('try-restart','Restart')+btn('try-skip','Skip this case'))+
      (challengeHint?`<p class="training-hint" role="status">Next: choose <strong>${esc(challengeHint.label)}</strong>.</p>`:'');
   }else if(page==='try-read'){
@@ -161,7 +163,7 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
     row(btn('try-skip','Skip this case'));
   }else if(page==='try-done'){
    body=viewPrompt('You read a different fault','You found the reception record and matched its wording to the address. This was practice, not a course score.')+
-    `<p>${esc(challengeRead.explanation)}</p><div class="coach-row"><a class="primary" href="#training/cast-zfp">Open the C-TEC course</a>${btn('try-restart','Try again')}${btn('preview','Replay guided start')}${taktisCaseLink}</div>`;
+    `<p>${esc(challengeRead.explanation)}</p><div class="coach-row"><a class="primary" href="#training/cast-zfp">Open the C-TEC course</a>${btn('try-restart','Try again')}${btn(directPractice?'starter':'preview',directPractice?'Try the guided start':'Replay guided start')}${taktisCaseLink}</div>`;
   }else if(page==='done'){
    const n=draft.questions.filter(item=>item.steps.length).length;
    body=starter?`<h1 id="training-starter-title" tabindex="-1">You’ve finished the guided start</h1><p>You found a fault, opened its details and read the location. This practice hasn’t changed your course score.</p><div class="coach-row">${starterChallenge()?btn('try-restart','Try a different fault',true):''}<a class="secondary" href="#training/cast-zfp">Open the C-TEC course</a>${btn('preview','Practise again')}${taktisCaseLink}</div>`:`<h1>Practice complete</h1><p>${n} ${n===1?'demo':'demos'} completed · ${assists} with hints · ${draft.questions.length-n} self-checks</p><p>Try explaining what changed on the display to a colleague.</p>${row(btn('preview','Practise again',true)+btn('return','Back to trainer'))}`;
@@ -239,7 +241,15 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
   const token=serial;
   message='';
   try{
+   if(a==='start-reception'){
+    const item=starterChallenge();if(!item)return;
+    directPractice=true;starter=true;origin='starter';busy=true;page='loading-starter';paint();
+    await prepareTrainingSimulators([item.practical],fetcher);
+    if(token!==serial)return;
+    tryAgain();
+   }
    if(a==='starter'&&canStart(courses)){
+    directPractice=false;
     starter=true;origin='starter';editing=-1;busy=true;page='loading-starter';paint();
     draft=structuredClone(exampleCourse);await check(draft);if(token!==serial)return;
     assists=0;begin(0);
@@ -247,7 +257,7 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
    if(a==='open'){app.querySelector('#coach-file').click();return;}
    if(a==='home'){if((['edit','record','question'].includes(page)||(['play','done'].includes(page)&&origin==='edit'&&editing<0))&&!confirm('Leave without saving this draft?'))return;if(incoming){location.hash='#training';return;}reset();paint();app.querySelector('[data-coach=starter]')?.focus({preventScroll:true});return;}
    if(a==='try-restart'&&starter&&['done','try-panel','try-done'].includes(page))tryAgain();
-   if(a==='try-skip'&&starter&&['try-panel','try-read'].includes(page)){page='done';task=null;challengeChoice=null;challengeHint=null;}
+   if(a==='try-skip'&&starter&&['try-panel','try-read'].includes(page)){if(directPractice){reset();paint();app.querySelector('[data-coach=start-reception]')?.focus();return;}page='done';task=null;challengeChoice=null;challengeHint=null;}
    if(a==='try-hint'&&starter&&page==='try-panel'){
     busy=true;
     const next=await findSimulationHint(task,state);
@@ -325,10 +335,10 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
     if(helped)assists++;
     if(index+1===draft.questions.length){page='done';task=null;}else begin(index+1);
    }
-  }catch(e){if(page==='loading-starter'){starter=false;page='';}message=e instanceof SyntaxError?'This file is not valid JSON.':e.message;}
+  }catch(e){if(page==='loading-starter'){directPractice=false;starter=false;page='start-error';}message=e instanceof SyntaxError?'This file is not valid JSON.':e.message;}
   finally{if(token===serial&&a!=='open'){busy=false;paint();
    if(!['hint','undo','clear','send','download','open','export','show-starter-key','try-hint','try-answer'].includes(a))app.querySelector('.coach')?.scrollIntoView({block:'start'});
-   if(starter&&(['starter','next','preview','try-restart','try-skip'].includes(a)||a==='try-answer'&&page==='try-done'))app.querySelector('#training-starter-title')?.focus({preventScroll:true});
+   if(starter&&(['starter','start-reception','next','preview','try-restart','try-skip'].includes(a)||a==='try-answer'&&page==='try-done'))app.querySelector('#training-starter-title')?.focus({preventScroll:true});
    if(a==='try-answer'&&page==='try-read')app.querySelector('[data-coach="try-answer"][data-i="'+challengeChoice+'"]')?.focus({preventScroll:true});
   }}
  }
@@ -381,5 +391,5 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
   const el=e.target.closest('[data-coach]');
   if(el&&!el.disabled)void action(el.dataset.coach,Number(el.dataset.i));
  });
- return {entry,view,reset,decorate,press,canStart,active:()=>!!page,keyboard:key=>task&&simulatorKey(task,key)};
+ return {entry,view,reset,decorate,press,canStart,canTry:list=>!!starterChallenge(list),active:()=>!!page,keyboard:key=>task&&simulatorKey(task,key)};
 }
