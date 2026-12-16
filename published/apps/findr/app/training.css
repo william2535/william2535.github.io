@@ -113,3 +113,8 @@
 #training-manufacturers{scroll-margin-top:100px}
 .training-first-task-note{max-width:42rem;border-left:3px solid #987e30;padding:.55rem .7rem;background:#ffe02e0b;line-height:1.4}
 @media(max-width:550px){.training-catalogue-controls{grid-template-columns:minmax(0,1fr)}.coach-library>summary small{display:block;margin:.25rem 0 0 1rem}}
+
+.training-shared-entry{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px;color:#ffe184;text-wrap:balance}
+.training-page .coach-receive{margin-inline:0}
+.coach .coach-handoff{margin:12px 0;padding:9px 12px;border:1px solid #66552f;border-radius:10px;background:#171309}
+.coach .coach-handoff textarea{margin-bottom:.5rem;resize:vertical;overflow-wrap:anywhere}

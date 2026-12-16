@@ -20,6 +20,8 @@ export function explain(task){
 }
 
 const storageKey='findr.practice.v1';
+const sharedTrainerUrl='https://william2535.github.io/apps/findr/app/#training/shared';
+const openingInstructions='Save the attached .findr.json file. Open '+sharedTrainerUrl+' and choose the saved file. No login is needed.';
 const format='findr-practice-v1';
 const maxSteps=64;
 const exampleCourse={format,title:'C-TEC CAST ZFP • A call from reception',questions:[
@@ -64,7 +66,7 @@ export function replay(task,steps){
 
 export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
  let page='',courses=[],saved=[],draft,q,index,task,state,labels=[],step=0,tip=false,helped=false,assists=0;
- let message='',busy=false,serial=0,editing=-1,storageError=false,starter=false,starterFocus=false,challengeRead=null,challengeHint=null,challengeChoice=null;
+ let message='',busy=false,serial=0,editing=-1,storageError=false,starter=false,starterFocus=false,challengeRead=null,challengeHint=null,challengeChoice=null,incoming=false,handoff=false;
  const btn=(action,label,primary=false,i='')=>`<button type="button" class="${primary?'primary':'secondary'}" data-coach="${action}" data-i="${i}" ${busy?'disabled':''}>${label}</button>`;
  const field=(name,label,value,max,placeholder='')=>`<label>${label}<textarea rows="${name==='title'?1:2}" data-field="${name}" maxlength="${max}" placeholder="${esc(placeholder)}">${esc(value)}</textarea></label>`;
  const row=html=>`<div class="coach-row">${html}</div>`;
@@ -75,7 +77,7 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
   try{saved=JSON.parse(localStorage.getItem(storageKey)||'[]').map(parseTrainer);storageError=false;}
   catch{storageError=true;saved=[];}
  }
- function reset(){serial++;busy=false;page='';message='';task=null;starter=false;starterFocus=false;challengeRead=null;challengeHint=null;challengeChoice=null;read();}
+ function reset(){serial++;busy=false;page='';message='';task=null;starter=false;starterFocus=false;challengeRead=null;challengeHint=null;challengeChoice=null;incoming=false;handoff=false;read();}
  const canStart=list=>list.some(c=>c.id==='cast-zfp'&&!c.authorSupplied&&scenarios(c).some(t=>t.id===exampleCourse.questions[0].task&&t.simulator.id===exampleCourse.questions[0].panel));
  function starterChallenge(){
   const source=courses.find(c=>c.id==='cast-zfp'),all=source?.followUps||[];
@@ -90,17 +92,31 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
  function viewPrompt(title,description){
   return `<h1 id="training-starter-title" tabindex="-1">${esc(title)}</h1><p>${esc(description)}</p>`;
  }
- function entry(list){
+ function savedCards(){
+  return saved.map((d,i)=>`<article><strong>${esc(d.title)}</strong>${row(btn('run','Practise',true,i)+btn('edit','Edit',false,i)+btn('send','Share',false,i)+btn('download','Download',false,i)+btn('remove','Delete',false,i))}</article>`).join('');
+ }
+ function handoffBox(){
+  return handoff?`<div class="coach-handoff"><label>Opening instructions<textarea data-coach-instructions rows="3" readonly>${esc(openingInstructions)}</textarea></label>${btn('copy-directions','Copy opening instructions')}</div>`:'';
+ }
+ function entry(list,{shared=false}={}){
   courses=list.filter(c=>!c.authorSupplied&&scenarios(c).length);
-  read();
-  return `<details class="training-continue coach coach-library"${saved.length||message||storageError?' open':''}><summary>My trainers <small>Create a practice run or open a file</small></summary><p>Write a question, record the panel keys and share a practice run. Received a trainer? Open the file here.</p>
-  ${row(btn('new','Create course',true)+btn('open','Open trainer file')+(courses.some(c=>c.id==='cast-zfp')?btn('example','Use example course'):''))}<input hidden type="file" accept=".json,application/json" id="coach-file">
-  <p role="status">${esc(message)}</p>${storageError?'<p>Saved trainers can’t be read. You can still practise or download a copy.</p>':''}
-  ${saved.map((d,i)=>`<article><strong>${esc(d.title)}</strong>${row(btn('run','Practise',true,i)+btn('edit','Edit',false,i)+btn('send','Share',false,i)+btn('download','Download',false,i)+btn('remove','Delete',false,i))}</article>`).join('')}</details>`;
+  read();incoming=shared;
+  const picker='<input hidden type="file" accept=".json,application/json" id="coach-file">';
+  const status=`<p role="status" data-coach-share-status>${esc(message)}</p>`;
+  if(shared)return `<a class="training-back" href="#training">All courses</a><section class="coach coach-receive">
+   <span class="training-kicker">FINDR / SHARED PRACTICE</span><h1>Open a shared trainer</h1>
+   <p>Save the .findr.json attachment from the person who sent it. Choose that file here to preview the trainer before saving it.</p>
+   ${row(btn('open','Choose trainer file',true))}${picker}
+   <p>No login or upload. The file is read on this device; opening this link does not import anything.</p>
+   ${status}${handoffBox()}${saved.length?`<h2>Trainers on this device</h2>${savedCards()}`:''}</section>`;
+  return `<details class="training-continue coach coach-library"${saved.length||message||storageError?' open':''}><summary>My trainers <small>Create a practice run or open a file</small></summary><p>Write a question, record the panel keys and share a practice run.</p>
+  ${row(btn('new','Create course',true)+btn('open','Open trainer file')+(courses.some(c=>c.id==='cast-zfp')?btn('example','Use example course'):''))}${picker}
+  ${status}${handoffBox()}${storageError?'<p>Saved trainers can’t be read. You can still practise or download a copy.</p>':''}
+  ${savedCards()}</details>`;
  }
  function view(){
   const back=btn('home','All courses');
-  const heading=`<div class="coach">${row(back+'<span class="training-kicker">'+(starter?'GUIDED START · NO SCORE':'FINDR / PRACTICE')+'</span>')}<p role="status">${busy?'Preparing demo…':esc(message)}</p>`;
+  const heading=`<div class="coach">${row(back+'<span class="training-kicker">'+(starter?'GUIDED START · NO SCORE':'FINDR / PRACTICE')+'</span>')}<p role="status" data-coach-share-status>${busy?'Preparing demo…':esc(message)}</p>${handoffBox()}`;
   let body='';
   if(page==='edit'||page==='review'){
    const review=page==='review';
@@ -187,18 +203,37 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
   try{localStorage.setItem(storageKey,JSON.stringify(next));saved=next;}
   catch{throw Error('Could not save on this device. Download the trainer to keep your work.');}
  }
- function send(d,share){
+ async function send(d,share,token){
   const filename=d.title.replace(/[^a-z0-9-]+/ig,'-')+'.findr.json';
   const file=new File([JSON.stringify(d)],filename,{type:'application/json'});
-  if(share&&navigator.share&&navigator.canShare?.({files:[file]})){
-   navigator.share({title:d.title,text:'In FINDR choose Training courses → My trainers → Open trainer file.',files:[file]}).catch(e=>{
-    if(e.name!=='AbortError')downloadJSON(d,filename);
-   });
-  }else downloadJSON(d,filename);
+  if(share&&navigator.share&&navigator.canShare){
+   const complete={title:d.title,text:'Save the attached .findr.json and choose it in FINDR. No login needed.',url:sharedTrainerUrl,files:[file]};
+   const fileWithDirections={title:d.title,text:openingInstructions,files:[file]};
+   try{
+    const payload=navigator.canShare(complete)?complete:navigator.canShare({files:[file]})?fileWithDirections:null;
+    if(payload){await navigator.share(payload);return;}
+   }catch(e){if(e.name==='AbortError')return;}
+  }
+  if(token!==serial)return;
+  downloadJSON(d,filename);
+  handoff=true;
+  message='Download started. Send the file with these opening instructions.';
+ }
+ async function copyDirections(){
+  const field=app.querySelector('[data-coach-instructions]'),status=app.querySelector('[data-coach-share-status]');
+  if(!field||!status)return;
+  try{
+   if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');
+   await navigator.clipboard.writeText(openingInstructions);
+   status.textContent='Opening instructions copied.';
+  }catch{
+   field.focus();field.select();status.textContent='Copy the selected instructions and send them with the trainer file.';
+  }
  }
  let origin='edit';
  async function action(a,i,file){
   if(busy)return;
+  if(a==='copy-directions'){await copyDirections();return;}
   if(a==='show-starter-key'){starterFocus=true;decorate();return;}
   const token=serial;
   message='';
@@ -209,7 +244,7 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
     assists=0;begin(0);
    }
    if(a==='open'){app.querySelector('#coach-file').click();return;}
-   if(a==='home'){if((['edit','record','question'].includes(page)||(['play','done'].includes(page)&&origin==='edit'&&editing<0))&&!confirm('Leave without saving this draft?'))return;reset();paint();app.querySelector('[data-coach=starter]')?.focus({preventScroll:true});return;}
+   if(a==='home'){if((['edit','record','question'].includes(page)||(['play','done'].includes(page)&&origin==='edit'&&editing<0))&&!confirm('Leave without saving this draft?'))return;if(incoming){location.hash='#training';return;}reset();paint();app.querySelector('[data-coach=starter]')?.focus({preventScroll:true});return;}
    if(a==='try-restart'&&starter&&['done','try-panel','try-done'].includes(page))tryAgain();
    if(a==='try-skip'&&starter&&['try-panel','try-read'].includes(page)){page='done';task=null;challengeChoice=null;challengeHint=null;}
    if(a==='try-hint'&&starter&&page==='try-panel'){
@@ -228,9 +263,10 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
    if(a==='new'){draft={format,title:'',questions:[]};editing=-1;page='edit';}
    if(a==='edit'){editing=i;draft=structuredClone(saved[i]);page='edit';}
    if(a==='remove'&&confirm('Delete this trainer from this device?'))persist(saved.filter((_,j)=>j!==i));
-   if(a==='send'||a==='download')send(saved[i],a==='send');
-   if(a==='export')send(parseTrainer(draft),false);
+   if(a==='send'||a==='download'){handoff=false;await send(saved[i],a==='send',token);}
+   if(a==='export'){handoff=false;await send(parseTrainer(draft),false,token);}
    if(a==='import'||a==='run'||a==='preview'||a==='save'){
+    handoff=false;
     if(a==='import'&&file.size>512*1024)invalid();
     if(a!=='import'&&a!=='run'&&!draft.title.trim())throw Error('Give your course a title first.');
     busy=true;paint();

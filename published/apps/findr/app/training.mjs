@@ -1,4 +1,4 @@
-import {createCoach,explain} from './training-coach.mjs?findr_release=0.47.9-training-second-fault';
+import {createCoach,explain} from './training-coach.mjs?findr_release=0.47.9-training-share-link';
 import {renderCourseMenuDrills,renderCoursePriorityPractice,prepareCourseMenuMap} from './training-menu-map.mjs';
 import {createTrainingFeedback} from './training-feedback.mjs';
 import {renderFireFace,applyTrainingFaceZoom} from './training-fire-face.mjs';
@@ -96,12 +96,14 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  }
  function landing(){
   if(coach.active())return coach.view();
+  if(detail==='shared')return coach.entry(bank.courses,{shared:true});
   const last=bank.courses.find(c=>c.id===state().activeCourseId),session=last&&getSession(state(),last),parked=last&&getResumableLesson(state(),last);
   const allBrands=[...new Set(bank.courses.map(c=>c.manufacturer))].sort();
 
   return `<header class="training-hero"><div class="eyebrow">FINDR / LEARN BY DOING</div><h1>Training courses</h1><p>Get to know a panel. Find your way around it. Make the meaning of each display stick.</p><span class="training-pill">${bank.courses.length} courses · short, practical lessons</span></header>
   <div class="training-entry-grid">${last&&(session||parked)?`<section class="training-continue"><span class="training-kicker">YOUR NEXT STEP</span><h2>Continue training</h2>${parked&&(!session||session.phase==='complete')?`<p>${esc(last.title)} · ${esc(parked.title)}</p>${button('resume-course','Resume lesson',`data-course-id="${esc(last.id)}" data-lesson-id="${esc(parked.lessonId)}"`,true)}`:`<p>${esc(last.title)} · ${esc(session.title)}</p><a class="primary" href="#training/${esc(last.id)}/${session.phase==='complete'?'':'session'}">${session.phase==='complete'?'Choose the next lesson':'Resume lesson'}</a>`}</section>`:''}
  ${coach.canStart(bank.courses)?`<section class="training-continue training-welcome"><span class="training-kicker">FIRST TIME HERE?</span><h2>Start with one guided task</h2><p>Find a fault on a practice panel. We highlight each key and show what to look for on the display.</p><div class="training-welcome-actions"><button type="button" class="${last&&(session||parked)?'secondary':'primary'}" data-coach="starter">Try the guided start</button><a class="secondary" href="#training" data-training-action="browse">Find my panel</a></div><small>Fictional panel · No timer or score</small></section>`:'<section class="training-continue"><h2>Choose a panel to get started</h2><a class="primary" href="#training" data-training-action="browse">Find my panel</a></section>'}</div>
+  <a class="training-shared-entry" href="#training/shared">Received a file? Open a shared trainer</a>
   ${coach.entry(bank.courses)}
   ${library.bundledUnavailable?.()?'<p class="training-library-note" role="status">Some included courses are unavailable. Refresh FINDR to try again.</p>':''}<section id="training-manufacturers"><div class="training-section-title"><h2>Find your panel</h2></div><div class="training-catalogue-controls"><label class="training-filter">Search by make or model<input id="training-course-query" type="search" maxlength="80" autocomplete="off" placeholder="e.g. Gent, Texecom or MxPro 5" value="${esc(courseQuery)}"></label><label class="training-filter">Manufacturer<select id="training-manufacturer-filter"><option value="">All manufacturers</option>${allBrands.map(b=>`<option ${b===manufacturerFilter?'selected':''}>${esc(b)}</option>`).join('')}</select></label></div><div id="training-course-results">${catalogueResults()}</div></section><div class="training-library-footer">${libraryOpen?libraryPanel():button('library-open','Manage course packs','aria-expanded="false"')}</div><p class="training-disclaimer">Fictional sites and devices only. Use fictional equipment and clearly labelled training roles. Nothing connects to a live installation. Independent passes and work completed with help are recorded separately.</p>`;
  }
@@ -225,7 +227,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  }
  app.addEventListener('keydown',e=>{if(!active()||!e.target.closest('.training-panel')||e.altKey||e.ctrlKey||e.metaKey||e.key==='Tab'||(e.key==='Enter'&&e.target.closest('button')))return;if(coach.active()){const key=coach.keyboard(e.key);if(key){e.preventDefault();coach.press(key);}return;}const c=course(),task=c&&currentTask(state(),c);if(task?.kind!=='practical')return;const key=simulatorKey(task,e.key);if(key){e.preventDefault();press(key).catch(err=>{error=err.message;paint();});}});
  async function render(id='',view=''){
-  coach.reset();courseId=id;detail=view;guideText='';guideKey='';resetConfirm=false;const token=++epoch;
+  coach.reset();courseId=id==='shared'?'':id;detail=id==='shared'?'shared':view;guideText='';guideKey='';resetConfirm=false;const token=++epoch;
   app.innerHTML='<section class="training-page"><h1>Training courses</h1><p role="status">Opening your courses…</p></section>';
   try{if(!loading)loading=(async()=>{bank=await library.load();progress=await store.load();try{await feedbackSound.load();}catch(e){preferenceError='Sound stays off: your preference could not be opened.';}})();await loading;const c=course();if(c){const sessionCourse=getSessionCourse(state(),c);await prepareTrainingSimulators([...new Set([...courseSimulatorIds(c),...tasks(sessionCourse).filter(t=>t.kind==='practical').map(t=>t.simulator.id)])],fetcher);await prepareCourseMenuMap(c,fetcher).catch(()=>{});}if(token===epoch)paint();}catch(e){loading=null;error=e.message;if(token===epoch&&active())app.innerHTML=`<section class="training-page"><h1>Training courses</h1><p role="alert">${esc(error)}</p><button class="primary" data-training-action="retry-load">Try again</button><a class="secondary" href="#quizzes">Quiz practice</a></section>`;}
  }
