@@ -2929,7 +2929,7 @@ body.cctvWorkspace .busy{z-index:120}
 <nav id="wbTools"><button data-kit="sofa"></button><button data-kit="chair"></button><button data-kit="table"></button><button data-kit="desk"></button><button data-kit="bed"></button><button data-kit="shelf"></button><button data-kit="wire"><svg viewBox="0 0 40 30" width="42" height="37"><path d="M4 4v18q0 8 9 3L30 6q6-4 6 3v17" stroke="#f59a4b" fill="none" stroke-width="4" stroke-linecap="round"/></svg>Cable</button><button id="wbMore" aria-label="Browse all objects" aria-haspopup="dialog"><b>•••</b>More</button></nav>
 <nav id="wbCable"><button id="wbNext">Next run</button><button id="wbBack">Nearer</button><button id="wbFar">Further</button><button id="wbDown">−10 cm</button><button id="wbUp">+10 cm</button></nav>
 <nav id="wbSize" hidden aria-label="Furniture length"><button id="wbShorter" aria-label="Shorten by ten centimetres">−</button><input id="wbLength" aria-label="Length in centimetres" type="range" min="60" max="600" step="1"><button id="wbLonger" aria-label="Extend by ten centimetres">+</button><button id="wbResetSize" title="Reset to original length">Length</button></nav>
-<nav id="wbMount" hidden><button id="wbLower">−10 cm</button><button id="wbHigher">+10 cm</button></nav>
+<nav id="wbMount" hidden><input type="text" id="wbSymbolName" placeholder="Name (optional)" maxlength="24" autocomplete="off" aria-label="Optional name" hidden><button id="wbLower">−10 cm</button><button id="wbHigher">+10 cm</button></nav>
 <select id="wbEndpoint" hidden aria-label="Cable endpoint"></select>
 <nav id="wbFoot"><button id="wbSwitch" hidden>Devices</button><button id="wbConnect" hidden>New cable</button><button id="wbZoomOut" hidden aria-label="Zoom out">−</button><button id="wbZoomIn" hidden aria-label="Zoom in">+</button><button id="wbRotate">Rotate</button><button id="wbFocus">Centre</button><button id="wbOthers" hidden aria-pressed="false" aria-label="Show other cable runs">Show all</button><button id="wbOrigin">Fire here</button><button id="wbRemove">Remove top</button></nav>
 <div id="wbInfo"></div></footer>
@@ -2944,7 +2944,8 @@ body.cctvWorkspace .busy{z-index:120}
  <header>
   <div class="grow"><strong>3D as-fit</strong><small id="wFloor"></small></div>
   <button id="wBack">Back</button><button id="wApply">Save 3D</button>
-  <select aria-label="Isolate circuit" id="wRun"></select>
+  <select aria-label="Isolate a cable or survey route" id="wRun"></select>
+  <select id="wNewLine" aria-label="Draw survey route"></select>
   <button id="wUndo">Undo</button><button id="wRedo">Redo</button>
  </header>
  <div class="wireStage">
@@ -2956,7 +2957,11 @@ body.cctvWorkspace .busy{z-index:120}
   </div>
  </div>
  <footer>
-  <div class="wireRow">
+  <div class="wireRow" id="wTrace" hidden>
+   <label>Height <input type="number" id="wPlane" inputmode="decimal" min="0" max="60" step="any"> m</label>
+   <button id="wTraceCancel">Cancel</button><button id="wTraceFinish">Finish</button>
+  </div>
+  <div class="wireRow" id="wModes">
    <button id="wView" aria-pressed="true">View</button>
    <button id="wLift" aria-pressed="false">Lift / slide</button>
    <button id="wXY" aria-pressed="false">Move on plan</button>
@@ -3119,6 +3124,60 @@ body.cctvWorkspace .busy{z-index:120}
  #zs3dDialog[data-side] #zs3dHordePlayer input{flex:1 1 46px;width:46px}
 }
 </style>
+<style>#zs3dDialog #zs3dStampOpen{width:100%;min-height:44px;margin:0 0 8px;border:0;border-radius:10px;background:#123b52;color:#fff;font-weight:700}
+#zs3dDialog[data-stamping] :is(#zs3dTopDock,#zs3dBottomDock){visibility:hidden!important;pointer-events:none!important}
+#zs3dDialog[data-stamping] #zs3dScene{cursor:crosshair}
+#zs3dDialog #zs3dStampMode[hidden],#zs3dDialog #zs3dStampMode [hidden],#walk4 #wbMount [hidden]{display:none!important}
+#zs3dStampMode{position:absolute;inset:0;pointer-events:none;z-index:110;color:#f4faff}
+#zs3dStampHeader,#zs3dStampFoot{position:absolute;left:0;right:0;display:flex;gap:8px;justify-content:center;align-items:center;background:#102739;pointer-events:auto;padding:6px 10px}
+#zs3dStampHeader{top:0;padding-top:max(6px,env(safe-area-inset-top))}
+#zs3dStampFoot{bottom:0;padding-bottom:max(6px,env(safe-area-inset-bottom));flex-direction:column;gap:4px}
+#zs3dStampFoot>div{display:flex;width:min(100%,440px);gap:8px}
+#zs3dDialog #zs3dStampMode :is(button,input),#walk4 #wbSymbolName{font:600 14px/1.25 system-ui;color:#eef9ff;background:#193d54;border-radius:8px;border:1px solid #45667c;min-height:44px;min-width:0;flex:1;margin:0;padding:6px 10px;text-transform:none}
+#zs3dDialog #zs3dStampMode button:disabled{opacity:.48}
+#zs3dDialog #zs3dStampMode #zs3dStampSave{background:#80edcc;color:#072d31}
+#zs3dDialog #zs3dStampMode #zs3dStampHeightRow{display:flex;align-items:center;font-size:14px;gap:5px;margin:0;color:#c1d9e8}
+#zs3dDialog #zs3dStampMode #zs3dStampPick{display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;max-width:420px}
+#zs3dDialog #zs3dStampMode input,#walk4 #wbSymbolName{font-size:16px;background:#f6fafc;color:#102739;max-width:160px}
+#zs3dDialog #zs3dStampMode #zs3dStampHeight{width:74px}
+#zs3dStampHint{font-size:13px;line-height:1.3;text-align:center;color:#d4ecef}
+#walk4 #wbSymbolName{max-width:184px}
+#walk4 #wbGrid .zsWalkIcon{display:grid;place-items:center;height:76px}
+#walk4 #wbGrid .zsWalkIcon svg{width:42px;height:42px}
+#walk4 #wbGrid button[data-equipment]{background:#162e43;border:1px solid #314d64;font-size:13px;overflow-wrap:anywhere}
+#walk4 #wbGrid button[data-equipment][aria-pressed=true],#walk4 #wbGrid button[data-equipment]:hover{background:#164749;border-color:#87dfc6}
+#walk4 #wbGrid button[data-equipment] span{white-space:normal;line-height:1.24}
+#walk4 #wbGrid button[data-equipment] canvas{width:86px;height:64px}
+#walk4 #wbAim{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:495px){
+ #walk4 #wbGrid button[data-equipment]{font-size:12px}
+ #walk4 #wbLibrary #wbGroup{width:44%}
+ #walk4 #wbGrid button[data-equipment] canvas{width:74px;height:53px}
+}
+@media(max-height:480px){
+ #zs3dStampFoot{flex-direction:row}
+ #zs3dStampFoot>div{width:min(54%,360px)}
+}
+/* The catalogue scrolls within its dialog. Long device names determine row height. */
+#walk4 #wbLibrary #wbGrid{min-height:0;grid-auto-rows:max-content}
+#walk4 #wbGrid button[data-equipment]{min-height:min-content}
+#walk4 #wbGrid button[data-equipment]>*{flex-shrink:0}
+#walk4 #wbLibrary .wbLine{min-width:0}
+#walk4 #wbLibrary #wbCatalogueName{min-width:0;white-space:normal}</style>
+<div id="zs3dStampMode" hidden>
+ <div id="zs3dStampHeader">
+  <button type="button" id="zs3dStampPick" aria-haspopup="dialog" title="Change symbol"></button>
+  <label id="zs3dStampHeightRow"><input type="number" min="0.01" max="60" step="any" inputmode="decimal" aria-label="Mounting height in metres" id="zs3dStampHeight">m</label>
+  <input type="text" id="zs3dStampLabel" maxlength="24" aria-label="Optional name" placeholder="Name (optional)" autocomplete="off" hidden>
+ </div>
+ <div id="zs3dStampFoot">
+  <span id="zs3dStampHint" role="status"></span>
+  <div><button type="button" id="zs3dStampCancel">Cancel</button>
+   <button type="button" id="zs3dStampUndo">Undo</button>
+   <button type="button" id="zs3dStampSave">Save</button>
+  </div>
+ </div>
+</div>
  <div id="zs3dTopDock">
   <header class="zs3dChrome"><div class="zs3dHeading"><h2 id="zs3dTitle">3D site view</h2> <p id="zs3dFloor"></p>
 </div>
@@ -3418,7 +3477,7 @@ body.cctvWorkspace .busy{z-index:120}
    <details id="zs3dFireKeyEvents" hidden><summary>Jump to a key moment</summary><ol id="zs3dFireEventList" aria-label="Drill events"></ol></details>
   </section>
 </section>
-   <section id="zs3dDeviceDrawer" class="zs3dDrawer" aria-label="Device controls" hidden><div class="zs3dDrawerTitle"><h3>Devices</h3><button type="button" data-3d-drawer-done="Device">Done</button></div><div class="zs3dBar"><button type="button" id="zs3dDoor" hidden>Check nearest doorway</button></div>  <p id="zs3dResult" role="status" hidden></p>
+   <section id="zs3dDeviceDrawer" class="zs3dDrawer" aria-label="Device controls" hidden><div class="zs3dDrawerTitle"><h3>Devices</h3><button type="button" data-3d-drawer-done="Device">Done</button></div><div class="zs3dBar"><button type="button" id="zs3dStampOpen" aria-haspopup="dialog">+ Place symbols</button><button type="button" id="zs3dDoor" hidden>Check nearest doorway</button></div>  <p id="zs3dResult" role="status" hidden></p>
   <div id="zs3dPersonActions" class="zs3dBar" hidden><button type="button" id="zs3dAimPerson">Aim at person</button><button type="button" id="zs3dFaceToward" hidden>Turn person towards camera</button></div>
   <details id="zs3dPersonPanel" hidden>
    <summary>Person settings</summary>
@@ -3430,7 +3489,7 @@ body.cctvWorkspace .busy{z-index:120}
     <p class="zs3dMeta">Pixel estimates assume a 16 cm face and a rectilinear lens. Match recording width to your stream. The detail goal is a planning choice, not a compliance check.</p>
    </div>
   </details>
-  <p class="zs3dMeta" id="zs3dNoDevices" hidden>No devices on this floor. Add one in 2D or try the example.</p>
+  <p class="zs3dMeta" id="zs3dNoDevices" hidden>No symbols on this floor. Choose Place symbols to add one.</p>
   <label id="zs3dDeviceRow">Device<select id="zs3dDevice"></select></label><div class="zs3dBar"><button type="button" id="zs3dSave" hidden>Save device details</button></div>
   <div id="zs3dControls" hidden>
    <div class="zs3dGrid"><label>Mounting height (m)<input id="zs3dHeight" type="number" min=".01" max="60" inputmode="decimal" step="any"></label><label>Height basis<select id="zs3dBasis"><option value="assumed">Assumed</option><option value="measured">Measured</option></select></label></div>
@@ -4565,7 +4624,7 @@ const zsPick=(()=>{
  const groupOrder=Object.keys(hints);
  const common={fire:['smoke','heat','mcp'],access:['accessReader','accessDoorContact','accessMaglock'],security:['secPir','secDoorContact','secKeypad'],cctv:['cctvDome','cctvTurret','cctvBullet']};
  const recent=[]; // Never save browsing history or searches to the plan or to disk.
- let items=[],path=[],savedOnly=false,editing=false;
+ let items=[],path=[],savedOnly=false,editing=false,three=null;
  const mode=()=>surveyMode?'survey':'plan';
  const fold=s=>String(s||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
  function describe(type){
@@ -4610,6 +4669,10 @@ const zsPick=(()=>{
  const star='<svg viewBox="0 0 24 24"><path d="m12 2 3.1 6.5 7.1 1-5.2 5 1.2 7L12 18l-6.2 3.5 1.2-7-5.2-5 7.1-1Z"/></svg>';
  starFilter.prepend(svg(star));
  function pick(item){
+  if(three){
+   const active=three;
+   library.close();active.choose(item.type);return;
+  }
   if(editing){
    const select=$('propSymbolType');select.value=item.type;
    select.dispatchEvent(new Event('change',{bubbles:true}));
@@ -4627,6 +4690,7 @@ const zsPick=(()=>{
   library.close();
  }
  function favouriteButton(item){
+  if(three)return null;
   const key='symbol:'+item.type,entry=favouriteCatalogue[key];
   if(!entry||item.kind==='route')return null;
   const active=()=>item.preset!==undefined||(surveyMode?surveySearchIndex(entry)>=0:favourites.includes(key));
@@ -4663,7 +4727,7 @@ const zsPick=(()=>{
   const row=element('div','zsPickLine'),label=element('span','zsPickLabel',title);
   if(!path.length&&hints[title]){
    let text=hints[title];
-   if(title==='Fire alarm'&&!surveyMode)text='Panels and repeaters';
+   if(title==='Fire alarm'&&!surveyMode&&!three)text='Panels and repeaters';
    if(title==='Cable routes'&&!entries.some(x=>x.kind==='route'))text=entries.every(x=>x.kind==='marker')?'Cable rises and drops':'Route markers and installation points';
    label.append(element('small','',text));
   }
@@ -4677,7 +4741,7 @@ const zsPick=(()=>{
  }
  function quickPicks(){
   const last=recent.map(id=>items.find(i=>i.type===id)).filter(Boolean).slice(0,3);
-  const defaults=state.systemType==='fire'&&!surveyMode?['panel','repeater','you']:common[state.systemType];
+  const defaults=three?common[three.discipline]:state.systemType==='fire'&&!surveyMode?['panel','repeater','you']:common[state.systemType];
   const picks=last.length?last:defaults.map(id=>items.find(i=>i.type===id)).filter(Boolean);
   if(!picks.length)return;
   const block=element('div','zsQuick');
@@ -4745,8 +4809,14 @@ const zsPick=(()=>{
   render();list.scrollTop=parent.offset;
   [...list.querySelectorAll('.zsPickBranch')].find(el=>el.querySelector('.zsPickLabel')?.firstChild?.textContent===parent.title)?.focus({preventScroll:true});
  }
- function open(changeType){
+ function open(changeType,context=null){
+  three=context;starFilter.hidden=!!three;
   editing=!!changeType;path=[];savedOnly=false;query.value='';
+  if(three){
+   items=three.ids.map(describe);
+   $('zsPickScope').textContent=systemFor(three.discipline).name+' / 3D site view';
+   render();library.showModal();return;
+  }
   const allowed=allowedSymbolTypes(mode());
   items=Array.from(allowed,describe).filter(i=>i.kind!=='route');
   if(surveyMode&&!editing)for(const spec of catalogue.values()){
@@ -4824,7 +4894,7 @@ const zsPick=(()=>{
    else buttons[0]?.focus();
   }
  };
- return {render,open,lookup:type=>catalogue.get(type),groupOptions,batch};
+ return {render,open,lookup:type=>catalogue.get(type),groupOptions,batch,describe,by,matches,fold};
 })();
 function renderExpandedSymbols(){zsPick.render()}
 function isCctvEquipment(type){return typeof type==='string'&&type.startsWith('cctv')&&Object.hasOwn(SYSTEM_SYMBOLS,type)}
@@ -4855,6 +4925,12 @@ function renderSymbolColors(){const box=$('symbolColors');if(!box)return;box.tex
 function symbolInk(color){const hex=/^#[0-9a-f]{6}$/i.test(color)?color:'#172333',rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4),light=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];return light>.179?'#000000':'#ffffff'}
 function drawBeamTriangle(c,a,tip,size,color='#172333',preview=false){const dx=tip.x-a.x,dy=tip.y-a.y,L=Math.hypot(dx,dy);if(L<1)return;const nx=-dy/L,ny=dx/L,half=Math.max(3,Math.min(Math.max(4,size*.72),L*.32));c.save();c.strokeStyle=color;c.fillStyle=color;c.lineWidth=Math.max(1,size*.12);c.lineJoin='round';c.beginPath();c.moveTo(a.x+nx*half,a.y+ny*half);c.lineTo(tip.x,tip.y);c.lineTo(a.x-nx*half,a.y-ny*half);c.closePath();c.globalAlpha=preview?.18:.11;c.fill();c.globalAlpha=preview?.9:1;c.stroke();c.beginPath();c.arc(tip.x,tip.y,Math.max(2,size*.15),0,Math.PI*2);c.fill();c.restore()}
 function drawSymbol(c,p,type,size,color='#172333',rotation=0){if(SYSTEM_SYMBOLS[type])return drawSystemSymbol(c,p,type,size,color,rotation);const r=Math.max(2,size),label={panel:'FAP',mcp:'MCP',smoke:'SD',heat:'HD',sounder:'S',beacon:'VAD',beam:'BEAM',io:'I/O',repeater:'REP',you:'YOU'}[type]||'?';c.save();c.translate(p.x,p.y);c.rotate((Number(rotation)||0)*Math.PI/180);c.strokeStyle=color;c.fillStyle=color;c.lineWidth=Math.max(.45,r*.09);c.textAlign='center';c.textBaseline='middle';if(type==='beam'){c.beginPath();c.moveTo(-r*.7,-r*.65);c.lineTo(r*1.15,0);c.lineTo(-r*.7,r*.65);c.closePath();c.globalAlpha=.12;c.fill();c.globalAlpha=1;c.stroke();c.restore();return}if(type==='panel'||type==='mcp'||type==='repeater'||type==='io'){const w=r*2.15,h=r*1.55;c.fillRect(-w/2,-h/2,w,h);c.strokeRect(-w/2,-h/2,w,h)}else if(type==='you'){c.beginPath();c.moveTo(0,-r*1.1);c.lineTo(r*.78,r*.45);c.lineTo(0,r*.12);c.lineTo(-r*.78,r*.45);c.closePath();c.fill();c.stroke()}else{c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fill();c.stroke()}c.fillStyle=type==='you'?'#172333':symbolInk(color);c.font=`800 ${Math.max(2.5,r*.64)}px system-ui`;if(type==='you'){const tw=c.measureText(label).width;c.fillStyle='#fff';c.fillRect(-tw/2-2,r*.7-r*.4,tw+4,r*.8);c.fillStyle='#172333'}c.fillText(label,0,type==='you'?r*.7:0);c.restore()}
+const zsPointKinds=Object.freeze({fireSmokeSounder:'smoke',fireSmokeSounderBeacon:'smoke',fireSmokeIndicator:'smoke',fireSmokeOther:'smoke',fireHeatSounder:'heat',fireHeatSounderBeacon:'heat',fireHeatIndicator:'heat',});
+const zsGuideType=t=>Object.hasOwn(zsPointKinds,t)?zsPointKinds[t]:t;
+function zsGuidePoint(o){
+ const type=zsGuideType(o.type);
+ return type===o.type?o:{...o,type};
+}
 function isCameraType(type){return ['cctvFixed','cctvDome','cctvTurret','cctvPtz','cctvAnpr'].includes(type)||SYSTEM_SYMBOLS[type]?.system==='cctv'&&SYSTEM_SYMBOLS[type]?.shape==='camera'}
 function isDirectionalIntruder(type){return type==='secPir'||type==='secDualTech'||type==='secOutdoorDual'||type==='secPerimeter'}
 function intruderCoverageKind(type){
@@ -5409,10 +5485,15 @@ function surveyLineType(cable) {
 function surveyLineRef(ref) {
  return ref.type === 'existingCables' && ref.id && surveyLineType(getObj(ref));
 }
-function surveyLineLength(points) {
- if (points.length < 2 || !planScaleCalibration()) return null;
- let total = 0;
- for (let i=1; i<points.length; i++) total += planDistanceMetres(points[i-1],points[i]);
+function surveyLineLength(points,levels,data=state,w=img?.width,h=img?.height) {
+ const cal=planScaleCalibration(data,w,h);
+ if(points.length<2||!cal)return null;
+ if(levels!==undefined&&(!Array.isArray(levels)||levels.length!==points.length||!levels.every(z=>Number.isFinite(z)&&z>=0&&z<=60)))return null;
+ let total=0;
+ for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i],flat=Math.hypot((b.x-a.x)*w,(b.y-a.y)*h)*cal.metresPerPixel;
+  total+=levels?Math.hypot(flat,levels[i]-levels[i-1]):flat;
+ }
  return total;
 }
 function resetSurveyRun() {
@@ -5550,7 +5631,7 @@ function showSurveyLineFields(ref,o) {
  let panel=$('zsRouteRates');
  if (!spec) { if(panel) panel.hidden=true; return; }
  $('propRecord').hidden=false;
- const length=surveyLineLength(o.points);
+ const length=surveyLineLength(o.points,o.zsHeights);
  $('propKind').textContent=spec.name+' · '+(length==null?'Set floor scale to measure':distanceText(length));
  if(!panel){
   panel=document.createElement('div');panel.id='zsRouteRates';
@@ -5602,10 +5683,11 @@ function segDistScreen(p,a,b){const A=screenPoint(a),B=screenPoint(b),P=screenPo
 // It does not bind a device to a wall ID or change any circuit topology.
 function isWallDevice(type){return type==='mcp'||type==='panel'||SYSTEM_SYMBOLS[type]?.system==='security'&&type!=='sec360'}
 function openingDeviceSpec(type){
- if(['secDoorContact','secRecessed','secWirelessContact'].includes(type))return {phase:'opens',kinds:['door','window']};
+ if(['secDoorContact','secRecessed','secWirelessContact','secDoubleContact','secShockContact'].includes(type))return {phase:'opens',kinds:['door','window']};
+ if(type==='secIndustrialContact')return {phase:'opens',kinds:['door','shutter']};
  if(type==='secRoller')return {phase:'opens',kinds:['shutter']};
  if(type==='secShock')return {phase:'impact',kinds:['window']};
- if(type==='secGlass')return {phase:'glass',kinds:['window']};
+ if(type==='secGlass'||type==='secAcousticGlass')return {phase:'glass',kinds:['window']};
  return null;
 }
 function doorDevicePlacement(p,type,scale=1){
@@ -5779,7 +5861,7 @@ const zsAssetMirror={brand:'manufacturer',model:'model',description:'description
 let zsEditing=null;
 function zsDisplaySpec(point,key){
  const mapped=zsAssetMirror[key];
- const v=point.zsSpec?.[key]??(mapped?(point.jobsAsset?.[mapped]??point.systemData?.[mapped]):undefined);
+ const v=point.zsSpec?.[key]??(key==="height"?point.survey3d?.height:undefined)??(mapped?(point.jobsAsset?.[mapped]??point.systemData?.[mapped]):undefined);
  if(key.endsWith('Pence'))return Number.isSafeInteger(v)&&v>=0?(v/100).toFixed(2):'';
  if(key==='height')return Number.isFinite(v)&&v>=0?String(v):'';
  return typeof v==='string'?v:'';
@@ -5817,7 +5899,7 @@ function zsValidateAsset(){
 }
 function zsStoreAsset(o,type){
  if(zsEditing!==o)return;
- const changedType=type!==o.type;
+ const priorMount=o.zsSpec?.height;const changedType=type!==o.type;
  if(changedType)delete o.zsSpec;
  if(changedType&&o.jobsAsset)for(const k of Object.values(zsAssetMirror))delete o.jobsAsset[k];
  if($('zsAssetDetails').hidden)return;
@@ -5832,6 +5914,14 @@ function zsStoreAsset(o,type){
  }
  if(Object.keys(spec).length)o.zsSpec=spec;
  else delete o.zsSpec;
+ if(o.survey3d&&priorMount!==spec.height){
+  // Do not silently turn a mounting assumption into a site measurement.
+  o.survey3d={...o.survey3d,basis:'assumed'};
+  if(Number.isFinite(spec.height)&&spec.height>=0&&spec.height<=60)o.survey3d.height=Math.max(.01,spec.height);
+  else delete o.survey3d.height;
+ }else if(o.survey3d&&!$('zsHeight').value&&Number.isFinite(o.survey3d.height)&&!changedType){
+  o.survey3d={...o.survey3d,basis:'assumed'};delete o.survey3d.height;
+ }
  if(!$('zsBatchSpec').checked)return;
  for(const p of zsBatchTargets(o,type)){
   const same=k=>!zsDisplaySpec(p,k)||zsDisplaySpec(p,k)===zsDisplaySpec(o,k);
@@ -7715,12 +7805,12 @@ function securityZoneControllers(zone,project=state){if(zone.controllerId||zone.
 function securityDeviceControllers(device,project=state){return [...new Set([...securityDeviceZones(device,project).map(z=>securityZoneControllers(z,project)),...securityDeviceRuns(device,project).map(r=>securityController(r,project))].filter(Boolean))].join('; ');}
 function securityRefLabel(ref,project=state){const r=securityResolve(ref.deviceId,ref.floorId,project);return r?accessLabel(r)+' · '+RECORD_STATES[recordState(r.item)].label:'Missing / ambiguous device '+ref.deviceId+' · floor '+(ref.floorId||'not recorded');}
 function securityWarnings(project=state){const warnings=[],zones=securityZones(project),runs=securityRuns(project),seen=new Map(),canonical=n=>/^\d+$/.test(n)?n.replace(/^0+(?=\d)/,''):n.toLowerCase();for(const z of zones){const number=String(z.number||'').trim(),n=canonical(number),name='Zone '+(number||'?')+' ['+z.id+']';if(!number)warnings.push(name+': zone number not recorded');else if(seen.has(n))warnings.push('Duplicate zone number '+number+' · '+seen.get(n)+' and '+z.id+' · review panel numbering');else seen.set(n,z.id);const refs=securityZoneRefs(z,project);if(!refs.length)warnings.push(name+': assign a device or document the arrangement');for(const ref of refs)if(!securityResolve(ref.deviceId,ref.floorId,project))warnings.push(name+': '+securityRefLabel(ref,project));if(!runs.some(r=>securityRunZoneIds(r).includes(z.id)))warnings.push(name+': no documented circuit/run; record wiring or wireless arrangement');}
-for(const [kind,list] of [['Zone',zones],['Run',runs]])for(const r of list){const name=kind+' '+(r.name||r.number||r.id);if(r.controllerId){const c=securityResolve(r.controllerId,r.controllerFloorId,project);if(!c)warnings.push(name+': '+securityController(r,project));else if(!['secPanel','secExpander'].includes(c.item.type))warnings.push(name+': assigned controller type needs review');}for(const ref of r.securityEvidence||[])if(!accessResolve(ref,project,'pins'))warnings.push(name+': missing evidence pin '+ref.pinId);}
+for(const [kind,list] of [['Zone',zones],['Run',runs]])for(const r of list){const name=kind+' '+(r.name||r.number||r.id);if(r.controllerId){const c=securityResolve(r.controllerId,r.controllerFloorId,project);if(!c)warnings.push(name+': '+securityController(r,project));else if(!['secPanel','secExpander','secRadioExpander'].includes(c.item.type))warnings.push(name+': assigned controller type needs review');}for(const ref of r.securityEvidence||[])if(!accessResolve(ref,project,'pins'))warnings.push(name+': missing evidence pin '+ref.pinId);}
 for(const r of runs){for(const id of securityRunZoneIds(r))if(!zones.some(z=>z.id===id))warnings.push('Run '+(r.name||r.id)+': missing zone '+id);for(const ref of r.deviceRefs||[])if(!securityResolve(ref.deviceId,ref.floorId,project))warnings.push('Run '+(r.name||r.id)+': '+securityRefLabel(ref,project));if(!securityRunConnections(r,project).length)warnings.push('Run '+(r.name||r.id)+': no documented cable path; add a connection or explain the arrangement in notes');}
 for(const d of securityDevices(project)){const zs=securityDeviceZones(d,project),rs=securityDeviceRuns(d,project),isController=zones.some(z=>securityResolve(z.controllerId,z.controllerFloorId,project)?.key===d.key);if(SECURITY_ZONE_TYPES.has(d.item.type)&&!zs.length)warnings.push(accessLabel(d)+': no zone assignment');else if(!zs.length&&!rs.length&&!isController)warnings.push(accessLabel(d)+': no documented run / equipment assignment');for(const ref of d.item.securityEvidence||[])if(!accessResolve(ref,project,'pins'))warnings.push(accessLabel(d)+': missing evidence pin '+ref.pinId);}
 for(const c of accessItems('connections',project).filter(r=>r.item.systemType==='security')){const data=project===state&&c.floorId===state.activeFloor?state:project.floors.find(f=>f.id===c.floorId)?.data;if(!connectionEndpoint(c.item.sourceId,data)||!connectionEndpoint(c.item.targetId,data))warnings.push(c.floor+' · Connection '+c.id+': referenced equipment is missing');if(c.item.metadata?.runId&&!runs.some(r=>r.id===c.item.metadata.runId))warnings.push(c.floor+' · Connection '+c.id+': referenced run is missing');if(!c.item.metadata?.runId)warnings.push(c.floor+' · Connection '+c.id+': no run assignment');if(c.item.metadata?.comparesToId&&!accessItems('connections',project).some(r=>r.floorId===c.floorId&&r.id===c.item.metadata.comparesToId))warnings.push(c.floor+' · Connection '+c.id+': comparison route is missing');}return [...new Set(warnings)];}
 function securityWarningSummary(root){const warnings=securityWarnings();if(!warnings.length)return;const details=systemNode('details','','securityPrompts');details.append(systemNode('summary',warnings.length+' documentation prompts · review'));for(const warning of warnings)systemWarning(details,warning);root.append(details);}
-function securityDeviceOptions(sourceId='',floorId='',controllers=false){const records=securityDevices().filter(r=>!controllers||['secPanel','secExpander'].includes(r.item.type)),all=securityDevices(),value=r=>all.filter(x=>x.id===r.id).length===1?r.id:r.key;const options=[['','Not recorded'],...records.map(r=>[value(r),accessLabel(r)])],resolved=securityResolve(sourceId,floorId),found=resolved&&records.find(r=>r.key===resolved.key);let selected=sourceId?(found?value(found):floorId?accessKey(floorId,sourceId):sourceId):'';if(sourceId&&!options.some(o=>o[0]===selected))options.push([selected,'Missing / ambiguous '+sourceId]);return{options,selected};}
+function securityDeviceOptions(sourceId='',floorId='',controllers=false){const records=securityDevices().filter(r=>!controllers||['secPanel','secExpander','secRadioExpander'].includes(r.item.type)),all=securityDevices(),value=r=>all.filter(x=>x.id===r.id).length===1?r.id:r.key;const options=[['','Not recorded'],...records.map(r=>[value(r),accessLabel(r)])],resolved=securityResolve(sourceId,floorId),found=resolved&&records.find(r=>r.key===resolved.key);let selected=sourceId?(found?value(found):floorId?accessKey(floorId,sourceId):sourceId):'';if(sourceId&&!options.some(o=>o[0]===selected))options.push([selected,'Missing / ambiguous '+sourceId]);return{options,selected};}
 function securityDecode(value){if(!value)return{deviceId:'',floorId:''};try{const [floorId,deviceId]=JSON.parse(value);if(typeof floorId==='string'&&typeof deviceId==='string')return{floorId,deviceId}}catch{}const record=securityResolve(value);return{deviceId:value,floorId:record?.floorId||''};}
 function securityControllerFields(source){return[['controllerRef','Placed panel / expander (optional)',securityDeviceOptions(source.controllerId,source.controllerFloorId,true).options],['panel','Panel / expander notes (legacy text)']];}
 function securitySaveController(target,values){const ref=securityDecode(values.controllerRef);delete values.controllerRef;Object.assign(target,values,{controllerId:ref.deviceId,controllerFloorId:ref.floorId});}
@@ -7743,7 +7833,7 @@ function securityValidate(project){const refs=(value,key)=>value===undefined||Ar
 // End Intruder maps Stage 3.
 
 // Access Control Stage 2: door records reference existing placed objects by floor and item IDs.
-const ACCESS_ROLES=Object.freeze({entryReaders:{label:'Entry readers',types:['accessReader','accessKeypad']},exitReaders:{label:'Exit readers',types:['accessReader','accessKeypad']},readers:{label:'Readers · side not recorded',types:['accessReader','accessKeypad']},locks:{label:'Locks',types:['accessMaglock','accessStrike']},rte:{label:'RTE buttons',types:['accessRte']},emergency:{label:'Emergency releases',types:['accessBreakGlass']},contacts:{label:'Door contacts',types:['accessDoorContact']},controllers:{label:'Controllers / ACUs',types:['accessAcu']},psus:{label:'PSUs',types:['accessPsu']}});
+const ACCESS_ROLES=Object.freeze({entryReaders:{label:'Entry readers',types:['accessReader','accessKeypad']},exitReaders:{label:'Exit readers',types:['accessReader','accessKeypad']},readers:{label:'Readers · side not recorded',types:['accessReader','accessKeypad']},locks:{label:'Locks',types:['accessMaglock','accessStrike','accessMonMag','accessMonStrike']},rte:{label:'RTE buttons',types:['accessRte']},emergency:{label:'Emergency releases',types:['accessBreakGlass']},contacts:{label:'Door contacts',types:['accessDoorContact','accessPosition']},controllers:{label:'Controllers / ACUs',types:['accessAcu']},psus:{label:'PSUs',types:['accessPsu']}});
 let accessFocus=null,accessRouteDraft=null;
 const accessKey=(floorId,id)=>JSON.stringify([floorId,id]);
 function accessItems(kind,project=state){return(project.floors||[]).flatMap(f=>((project===state&&f.id===state.activeFloor?state:f.data)?.[kind]||[]).map(item=>({item,id:item.id,floorId:f.id,floor:f.name,key:accessKey(f.id,item.id)})));}
@@ -8238,8 +8328,8 @@ document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.isComposing||e.
   // never mutate devices, presets, room records or the saved project.
   // Match the app's isCameraType library. Fisheye has no supported plan-view
   // footprint yet, so its nominal 360 symbol is deliberately not a view.
-  const CAMERA_TYPES=new Set(['cctvFixed','cctvDome','cctvTurret','cctvPtz','cctvAnpr','cctvBullet','cctvBox','cctvMulti','cctvThermal','cctvPinhole','cctvCovert','cctvPanoramic','cctvWireless','cctvDoorbell','cctvLpr','cctvExplosion']);
-  const INTRUDER_TYPES=new Set(['secPir','secDualTech','secAntiMask','secPet','secOutdoor','secCurtain','secMicrowave','sec360']);
+  const CAMERA_TYPES=new Set(['cctvDualLens','cctvMulti360','cctvFixed','cctvDome','cctvTurret','cctvPtz','cctvAnpr','cctvBullet','cctvBox','cctvMulti','cctvThermal','cctvPinhole','cctvCovert','cctvPanoramic','cctvWireless','cctvDoorbell','cctvLpr','cctvExplosion']);
+  const INTRUDER_TYPES=new Set(['secOutdoorDual','secPerimeter','secPir','secDualTech','secAntiMask','secPet','secOutdoor','secCurtain','secMicrowave','sec360']);
   const GAP_MESSAGES=Object.freeze({
     area:'Choose a bounded room or drag a rectangle on this floor.',
     scale:'Calibrate this floor before checking coverage.',
@@ -8556,7 +8646,7 @@ async function takeSnapshot(project=state){
     const values=(item.legs||[]).map(leg=>distance(cbPlanPathForLeg(item,leg,d)));
     return values.length&&values.every(Number.isFinite)?values.reduce((a,b)=>a+b,0):null;
    }
-   if(kind==='existingCables'&&surveyLineType(item))return distance(item.points);
+   if(kind==='existingCables'&&surveyLineType(item))return surveyLineLength(item.points,item.zsHeights,d,w,h);
    // A default connection diagram is not a measured cable run.
    if(kind==='connections'){const traced=item.systemType==='cctv'?cbCctvPath(item,d):null;return traced?distance(traced):item.route?.length?distance(connectionPath(item,d)):null;}
    return null;
@@ -8733,7 +8823,7 @@ function checkCoverage(data=state, image=img, system=state.systemType, forceInst
  const survey=symbolsForMode(data.symbols,'survey').filter(o=>forceInstalled||settings.installed?installed(o):usable(o));
  const applicable=list.filter(a=>a.key===key);
  const results=new Map();
- if(isFire&&settings.fire)for(const r of Coverage.checkFire({areas:applicable,detectors:survey.filter(o=>['smoke','heat'].includes(o.type)),floor,profile}))results.set(r.id,r);
+ if(isFire&&settings.fire)for(const r of Coverage.checkFire({areas:applicable,detectors:survey.map(zsGuidePoint).filter(o=>['smoke','heat'].includes(o.type)),floor,profile}))results.set(r.id,r);
  if(isCctv)for(const r of Coverage.checkCctv({areas:applicable,cameras:survey.filter(o=>isCameraType(o.type)).map(o=>({...o,rotation:Number(o.rotation)||0,coverage:cctvCoverageEstimate(o,data,image?.width,image?.height)})),walls:data.walls,floor}))results.set(r.id,r);
  return list.map(a=>({area:a,result:results.get(a.id)||{status:a.key===key?'not-assessed':'needs-review',reason:a.key===key?'Detector layout checking is off.':'The plan or scale changed. Re-mark the area before relying on a check.',point:{x:a.x+a.width/2,y:a.y+a.height/2},markers:[]}}));
 }
@@ -8746,9 +8836,9 @@ const radiusActive=type=>state.coverageSettings?.radiusGuides?.[type]===true;
 function radiusDevices(){
  const visible=[],eligible=[];
  for(const o of symbolsForMode(state.symbols,'survey')){
-  if(!radiusActive(o.type)||!usable(o)||!recordVisible(o)||!Number.isFinite(o.x)||!Number.isFinite(o.y))continue;
-  visible.push(o);
-  if(!state.coverageSettings?.installed||installed(o))eligible.push(o);
+  if(!radiusActive(zsGuideType(o.type))||!usable(o)||!recordVisible(o)||!Number.isFinite(o.x)||!Number.isFinite(o.y))continue;
+  const point=zsGuidePoint(o);visible.push(point);
+  if(!state.coverageSettings?.installed||installed(o))eligible.push(point);
  }
  return {visible,eligible};
 }
@@ -9203,7 +9293,13 @@ qpOpen.onclick=()=>{
  if(state.layers?.symbols===false||state.locks?.symbols){uiNotice('Show and unlock devices','Turn on the Symbols layer and unlock it before placing detectors.');return}
  if(draft)stopArea();
  shutRadius(false);
- quickPlace={project:currentProject,floor:state.activeFloor,type:['smoke','heat'].includes(symbolStamp)?symbolStamp:'smoke',scale:symbolStampScale,color:symbolColor};
+ qpPick.querySelector('[data-combined]')?.remove();
+ const guide=zsGuideType(symbolStamp);
+ if(guide!==symbolStamp){
+  const option=add(qpPick,'option',symbolNames[symbolStamp]+' · '+profile[guide].maxDistanceM+' m radius');
+  option.value=symbolStamp;option.dataset.combined='1';
+ }
+ quickPlace={project:currentProject,floor:state.activeFloor,type:['smoke','heat'].includes(guide)?symbolStamp:'smoke',scale:symbolStampScale,color:symbolColor};
  qpPick.value=quickPlace.type;qpBar.hidden=false;resetQuickPlace();
 };
 qpCancel.onclick=()=>closeQuickPlace();
@@ -9215,18 +9311,18 @@ function quickBox(d){
 }
 const qpErrors={scale:'Set the floor scale before using Quick Place.',area:'Drag a larger rectangle inside the plan (at least 1 m wide and long).',walls:'Some traced boundaries need review. Check the walls before using Quick Place.',partition:'A traced boundary crosses the selection. Draw one clear room at a time.',detectors:'This area already has a detector. Use the radius guides to check the existing layout.',limit:'That area needs more than 100 detectors. Select a smaller area.'};
 function quickProposal(d){
- const cal=planScaleCalibration(),radiusM=profile[d.type]?.maxDistanceM;
+ const cal=planScaleCalibration(),radiusM=profile[zsGuideType(d.type)]?.maxDistanceM;
  const walls=[...(state.walls||[]),...['doors','windows','shutters'].flatMap(k=>(state[k]||[]).map(o=>({a:o.a,b:o.b})))];
- const detectorType=t=>['smoke','heat','beam','fireMulti','fireOptical','fireHeat','fireFixedHeat','fireRateHeat','fireIon','fireFlame','fireDuct','fireCo','fireAspirating'].includes(t)||/detector|multi.sensor|aspirat/i.test(symbolNames[t]||'');
+ const detectorType=t=>zsSurveyTypes.has(t)?Object.hasOwn(zsPointKinds,t):['smoke','heat','beam','fireMulti','fireOptical','fireHeat','fireFixedHeat','fireRateHeat','fireIon','fireFlame','fireDuct','fireCo','fireAspirating'].includes(t)||/detector|multi.sensor|aspirat/i.test(symbolNames[t]||'');
  const detectors=symbolsForMode(state.symbols,'survey').filter(o=>usable(o)&&detectorType(o.type));
  return Coverage.layoutFireDetectors({area:quickBox(d),floor:{width:img.width,height:img.height,metresPerPixel:cal?.metresPerPixel},radiusM,walls,detectors});
 }
 function reviewQuickPlace(){
  if(!quickIsCurrent())return closeQuickPlace();const d=quickPlace;
  d.proposal=quickProposal(d);qpActions.hidden=false;
- const r=d.proposal,label=d.type==='heat'?'heat':'smoke';
+ const r=d.proposal,label=zsGuideType(d.type)==='heat'?'heat':'smoke';
  qpConfirm.disabled=!r.ok;
- qpHint.textContent=r.ok?r.points.length+' '+label+' detector'+(r.points.length===1?'':'s')+' · '+r.cols+' × '+r.rows+' · '+profile[d.type].maxDistanceM+' m radius.':qpErrors[r.reason];
+ qpHint.textContent=r.ok?r.points.length+' '+label+' detector'+(r.points.length===1?'':'s')+' · '+r.cols+' × '+r.rows+' · '+profile[zsGuideType(d.type)].maxDistanceM+' m radius.':qpErrors[r.reason];
  draw();
 }
 qpConfirm.onclick=()=>{
@@ -9238,7 +9334,7 @@ qpConfirm.onclick=()=>{
  const now=new Date().toISOString();
  state.symbols.push(...r.points.map(p=>({...p,id:uid(),type:d.type,scope:'survey',color:d.color,scale:d.scale,rotation:0,quickPlaceExact:true,group:null,recordState:{state:'proposed',updatedAt:now,updatedBy:''}})));
  const settings=state.coverageSettings||{};
- state.coverageSettings={...settings,radiusGuides:{...settings.radiusGuides,[d.type]:true}};
+ state.coverageSettings={...settings,radiusGuides:{...settings.radiusGuides,[zsGuideType(d.type)]:true}};
  closeQuickPlace(false);changed();setHint(r.points.length+' proposed detectors added. '+(settings.installed?'Turn off Installed only in Coverage to show their radius guides.':'Radius guides are on for review.'));
 };
 function quickPointer(e){
@@ -9271,7 +9367,7 @@ function paintQuickPlace(ctx,map){
  ctx.fillRect(a.x,a.y,w,h);ctx.strokeRect(a.x,a.y,w,h);
  if(r?.ok){
   ctx.beginPath();ctx.rect(a.x,a.y,w,h);ctx.clip();
-  const radius=planScaleCalibration()?.pixelsPerMetre*transform().s*profile[d.type].maxDistanceM;
+  const radius=planScaleCalibration()?.pixelsPerMetre*transform().s*profile[zsGuideType(d.type)].maxDistanceM;
   for(const dot of r.points){
    const p=map(dot);ctx.setLineDash([5,4]);ctx.strokeStyle='#067846a8';ctx.lineWidth=1.25;ctx.beginPath();if(Number.isFinite(radius)&&radius>0)ctx.arc(p.x,p.y,radius,0,Math.PI*2);ctx.stroke();
    ctx.setLineDash([]);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.fillStyle='#087844';ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fill();ctx.stroke();
@@ -9531,8 +9627,8 @@ function startPick(kind){
 function prepare(){
  const cal=planScaleCalibration(),radii=globalThis.zsCoverageGuideRadii?.()||{smoke:7.5,heat:5.3};
  const installedOnly=!!state.coverageSettings?.installed;
- const devices=symbolsForMode(state.layers?.symbols===false?[]:state.symbols,'survey').filter(o=>recordState(o)!=='removed'&&recordVisible(o)&&(!installedOnly||['existing','installed','verified'].includes(recordState(o)))).map(o=>({id:o.id,type:o.type,x:o.x,y:o.y,rotation:Number(o.rotation)||0,
-  ...(state.systemType==='cctv'?{coverage:cctvCoverageEstimate(o)}:state.systemType==='security'?{coverage:intruderCoverageEstimate(o)}:{radiusM:radii[o.type]})}));
+ const devices=symbolsForMode(state.layers?.symbols===false?[]:state.symbols,'survey').filter(o=>recordState(o)!=='removed'&&recordVisible(o)&&(!installedOnly||['existing','installed','verified'].includes(recordState(o)))).map(o=>({id:o.id,type:zsGuideType(o.type),x:o.x,y:o.y,rotation:Number(o.rotation)||0,
+  ...(state.systemType==='cctv'?{coverage:cctvCoverageEstimate(o)}:state.systemType==='security'?{coverage:intruderCoverageEstimate(o)}:{radiusM:radii[zsGuideType(o.type)]})}));
  const walls=coverageOverlayWalls(state,p=>p,state.systemType==='fire').map(points=>({kind:'wall',points}));
  return {discipline:state.systemType==='security'?'intruder':state.systemType,area:review.area,floor:{width:img.width,height:img.height,metresPerPixel:cal?.metresPerPixel},devices,walls,scope:review.scope};
 }
@@ -10911,6 +11007,7 @@ function toolRows(){
   add('Drill','WalkArm','Draw a test route','Set waypoints on the floor.','walk path');
  }
  if(!el('Objects').disabled&&!walkLocked()&&!fire.run?.running)rows.push({title:'Objects',hint:'Place and resize furniture from above.',terms:'top down plan',open:()=>el('Objects').click()});
+ add('Device','StampOpen','Place symbols','3D · Tap the floor to place symbols.','markers routes equipment devices');
  add('First','DeviceFirst','Place devices','First person · Aim, place and connect.','equipment call point cameras pir detectors smoke');
  add('First','DesignFirst','Furniture design',el('DesignHint').textContent,'objects desk chairs bed shelves build fuel');
  add('First','RouteFirst','Cable router',el('RouteHint').textContent,'as fit asfit wires bend run connect devices');
@@ -11074,9 +11171,9 @@ function orbitUnits(w,h){
 const iconText=document.createElement('canvas').getContext('2d');
 function deviceLabel(marker,obj){
  const type=obj.glyph||obj.type;
- const label=symbolNames[type]||({camera:'Camera',detector:'PIR'})[type]||obj.name||'Device';
+ const label=zsSurveyTypes.has(type)?zs3dCaption(obj):symbolNames[type]||({camera:'Camera',detector:'PIR'})[type]||obj.name||'Device';
  const name=label.length>24?label.slice(0,23)+'…':label;
- const value=(model.approx?'≈ ':'')+'H '+dimensionMetres(heightOf(obj));
+ const value=zsPlanMarkers.has(type)?'Plan label':(model.approx?'≈ ':'')+'H '+dimensionMetres(heightOf(obj));
  iconText.font='bold 11px Arial';
  const a=Math.ceil(iconText.measureText(name).width),b=Math.ceil(iconText.measureText(value).width);
  const w=a+b+36,g=svg('g',{'data-device-label':obj.id,'pointer-events':'none','font-family':'Arial, sans-serif','font-weight':700,'font-size':11});
@@ -11131,7 +11228,7 @@ function orbitMove(){
   const {w,h}=model,extras=hordeSurround()?hordePaths():[];
   orbitCache={sw:Math.max(w,...extras.map(([a])=>2*Math.abs(a.x-w/2)+.6)),sh:Math.max(h,...extras.map(([a])=>2*Math.abs(a.y-h/2)+.6)),top:scene._wallFitHeight||visualWallHeight,
    walls:model.walls.map(pair=>[...pair,wallPreviewHeight(pair,visualWallHeight)]),
-   runs:!el('WireShow').hidden&&el('WireShow').getAttribute('aria-pressed')==='true'?wireRoutes(model).filter(r=>!wirePaired(r)).map(r=>r.points.map(q=>point(q.x*w,q.y*h,q.z))):[]};
+   runs:!el('WireShow').hidden&&el('WireShow').getAttribute('aria-pressed')==='true'?zsCompositeLines(model).map(r=>r.points.map(q=>point(q.x*w,q.y*h,q.z))):[]};
  }
  if(!orbitFrame)orbitFrame=requestAnimationFrame(orbitPaint);
 }
@@ -11261,6 +11358,9 @@ function fillCameraPicker(){
  syncCameraPicker();
 }
 function nominalHeight(o){
+ if(zsPlanMarkers.has(o.glyph||o.type))return 1.55;
+ const assumed=zsModelHeight(o.glyph||o.type);
+ if(assumed!=null)return assumed;
  if(o.type==='camera')return 2.5;
  if(o.type==='detector')return 2.2;
  if(o.type==='mcp')return 1.2;
@@ -11628,9 +11728,9 @@ function buildModel(demo,data=state,image=img,floorInfo=activeFloor(),exampleSys
   siteStairs.push({key:'stair:'+i,ceId:o.id,number,label:number?'Stair '+number:'Unnumbered stairs',x1,x2,y1,y2,start:point((x1+x2)/2,(y1+y2)/2)});
  }
  const devices=((data.layers?.symbols===false?[]:data.symbols)||[]).filter(o=>o.id&&o.type!=='you'&&ok(o)&&recordState(o)!=='removed').slice(0,1500).map(o=>{
-  const camera=isCameraType(o.type),detector=data.systemType==='security'&&!!intruderCoverageKind(o.type),optics=camera?cctvCoverageEstimate(o):detector?intruderCoverageEstimate(o,data,image.width,image.height):null;
+  const camera=isCameraType(o.type),detector=data.systemType==='security'&&!!intruderCoverageKind(o.type),optics=camera?cctvCoverageEstimate(o,data,image.width,image.height):detector?intruderCoverageEstimate(o,data,image.width,image.height):null;
   const preset=camera?checkedCameraPreset(o.coverage?.cameraPreset):null;
-  return {id:o.id,name:o.systemData?.name||o.reference||(detector?optics?.preset?.model:null)||symbolNames[o.type]||(camera?'Camera':'Device'),...map(o),type:camera?'camera':detector?'detector':o.type,glyph:o.type,color:o.color,scale:o.scale,rotation:Number(o.rotation)||0,angle:optics?.angle,presetVertical:preset?.verticalAngle,recordingWidth:preset?.width,reach:cal?optics?.reachM:optics?.reach*Math.min(w,h)/100,coverageColor:optics?.color,coverageOn:optics?.enabled,detectorPreset:detector?optics?.preset:null,customCorners:optics?.corners||(detector&&!optics.radial&&!optics.rounded?cctvDrawCorners(optics):null),corners:camera?cctvDrawCorners(optics):null,radial:!!optics?.radial,rounded:optics?.rounded,survey3d:{...o.survey3d},original:o};
+  return {id:o.id,name:o.systemData?.name||o.reference||(/Other$/.test(o.type)&&typeof o.zsSpec?.variant==='string'&&o.zsSpec.variant.trim())||(detector?optics?.preset?.model:null)||symbolNames[o.type]||(camera?'Camera':'Device'),...map(o),type:camera?'camera':detector?'detector':o.type,glyph:o.type,color:o.color,scale:o.scale,rotation:Number(o.rotation)||0,angle:optics?.angle,presetVertical:preset?.verticalAngle,recordingWidth:preset?.width,reach:cal?optics?.reachM:optics?.reach*Math.min(w,h)/100,coverageColor:optics?.color,coverageOn:optics?.enabled,detectorPreset:detector?optics?.preset:null,customCorners:optics?.corners||(detector&&!optics.radial&&!optics.rounded?cctvDrawCorners(optics):null),corners:camera?cctvDrawCorners(optics):null,radial:!!optics?.radial,rounded:optics?.rounded,survey3d:zsPointSurvey3D(o),original:o};
  });
  const practiceWiring=data.systemType==='fire'?practiceAsFitInputs(data,devices):[];
  const fireGuideWalls=data.systemType==='fire'?allWalls.concat(
@@ -11640,7 +11740,7 @@ function buildModel(demo,data=state,image=img,floorInfo=activeFloor(),exampleSys
  const practiceDuonetSlots=data.systemType==='fire'?(data.zones||[]).map(z=>practiceDuonetSlot(z.number)).filter(n=>n!==null):[];
  const practiceMx4Slots=data.systemType==='fire'?(data.zones||[]).map(z=>practiceDuonetSlot(z.number,1000)).filter(n=>n!==null):[];
  const ceZones=data.systemType==='fire'?(data.shapes||[]).filter(s=>s.zone&&s.points?.length>=3&&s.points.every(ok)).map(s=>({id:s.zone,name:devices.find(o=>o.ceZone===s.zone)?.practiceZoneText||data.zones?.find(z=>z.id===s.zone)?.name||String(s.zone),polygon:s.points.map(map)})):[];
- const model={ceZones,name:floorInfo?.name||'Current floor',drillAreas:resistanceAreas(data),fuelBlocks:loadBlocks(data),practiceWiring,practiceCfpSlots,practiceDuonetSlots,practiceMx4Slots,demo,w,h,walls,allWalls,doors,fireWindows,fireGuideWalls,siteOpenings,siteWindows,siteShutters,siteStairs,stairIssues,openingSensors:placedOpeningSensors(siteOpenings,devices,w,h),wallLimit,buildingHidden:data.layers?.building===false,roomLabels:(data.labels||[]).filter(o=>ok(o)&&recordState(o)!=='removed').slice(0,200).map(o=>({...map(o),name:o.text||o.name||''})),devices,discipline:data.systemType,approx:!cal,project:currentProject,floor:floorInfo?.id,coverageTexture:null};model.background=planTexture(model,null,data,image);return model;
+ const model={ceZones,zsRouteWidth:image.width,zsRouteHeight:image.height,name:floorInfo?.name||'Current floor',drillAreas:resistanceAreas(data),fuelBlocks:loadBlocks(data),practiceWiring,practiceCfpSlots,practiceDuonetSlots,practiceMx4Slots,demo,w,h,walls,allWalls,doors,fireWindows,fireGuideWalls,siteOpenings,siteWindows,siteShutters,siteStairs,stairIssues,openingSensors:placedOpeningSensors(siteOpenings,devices,w,h),wallLimit,buildingHidden:data.layers?.building===false,roomLabels:(data.labels||[]).filter(o=>ok(o)&&recordState(o)!=='removed').slice(0,200).map(o=>({...map(o),name:o.text||o.name||''})),devices,discipline:data.systemType,approx:!cal,project:currentProject,floor:floorInfo?.id,coverageTexture:null};model.background=planTexture(model,null,data,image);return model;
 }
 const FIRE_DATA=[["xp95-optical","Apollo","XP95 optical \u00b7 55000-600","smoke","/products/xp95/detector/55000-600apo-xp95-optical-smoke-detector/","Optical smoke"],["xp95-heat","Apollo","XP95 heat \u00b7 55000-420","heat","/products/xp95/detector/55000-420apo-xp95-heat-detector-a2s/","Class A2S heat"],["xp95-multi","Apollo","XP95 multisensor \u00b7 55000-885","multi","/products/xp95/detector/55000-885apo-xp95-multi-sensor-detector-optical-heat/","Optical + heat"],["discovery-optical","Apollo","Discovery optical \u00b7 58000-600","smoke","/products/discovery/detector/58000-600apo-discovery-optical-smoke-detector/","Optical smoke"],["discovery-heat","Apollo","Discovery heat \u00b7 58000-400","heat","/products/discovery/detector/58000-400apo-discovery-heat-detector/","Heat modes"],["discovery-multi","Apollo","Discovery multisensor \u00b7 58000-700","multi","/products/discovery/detector/58000-700apo-discovery-multi-sensor-detector-optical-heat/","Optical + heat modes"],["orbis-optical","Apollo","Orbis optical \u00b7 ORB-OP-12001","smoke","/products/orbis/detector/orb-op-12001-apo-orbis-optical-smoke-detector/","Optical smoke"],["orbis-a1r","Apollo","Orbis heat \u00b7 ORB-HT-11001","heat","/products/orbis/detector/orb-ht-11001-apo-orbis-heat-detector-a1r/","Class A1R heat"],["orbis-multi","Apollo","Orbis multisensor \u00b7 ORB-OH-13001","multi","/products/orbis/detector/orb-oh-13001-apo-orbis-multi-sensor-detector-optical-heat/","Optical + heat"],["soteria-heat","Apollo","Soteria heat \u00b7 SA5100-400","heat","/products/soteria/detector/sa5100-400apo-soteria-heat-detector/","Heat modes"],["soteria-multi","Apollo","Soteria multisensor \u00b7 SA5100-700","multi","/products/soteria/detector/sa5100-700apo-soteria-multi-sensor-detector-optical-heat/","Optical + heat modes"],["soteria-dual","Apollo","Soteria dual optical \u00b7 SA5100-710","multi","/products/soteria/detector/sa5100-710apo-soteria-multi-sensor-detector-dual-optical-heat/","Dual optical + heat"],["soteria-co","Apollo","Soteria tri-sensor \u00b7 SA5100-810","multi","/products/soteria/detector/sa5100-810apo-soteria-tri-sensor-detector-dual-optical-heat-co/","Dual optical + heat + CO; CO is not modelled"],["aln-en","Hochiki","ALN-EN optical","smoke","/en-gb/product/aln-en","Optical smoke"],["aln-en-sci","Hochiki","ALN-EN(SCI) optical","smoke","/en-gb/product/aln-en-sci","Optical smoke with isolator"],["acb-ew","Hochiki","ACB-EW waterproof heat","heat","/en-gb/product/acb-ew","Waterproof multi-heat sensor"],["acc-en","Hochiki","ACC-EN multisensor","multi","/en-gb/product/acc-en","Optical + heat"],["acc-en-sci","Hochiki","ACC-EN(SCI) multisensor","multi","/en-gb/product/acc-en-sci","Optical + heat with isolator"],["acd-en","Hochiki","ACD-EN multisensor","multi","/en-gb/product/acd-en","Multi-criteria sensor; CO is not modelled"]];
 let buildingLoad=0;
@@ -11932,7 +12032,7 @@ function buildingEvacRoute(at,slot=0,hazard=null,onlyExit=false,trained=false){
 }
 
 const firePresets=new Map(FIRE_DATA.map(([id,brand,label,kind,src,note])=>[id,{brand,label,kind,url:(brand==='Apollo'?'https://apollo-fire.co.uk':'https://www.hochikieurope.com')+src,note}]));
-const fireKinds={fireSmokeSounder:'smoke',fireSmokeSounderBeacon:'smoke',fireSmokeIndicator:'smoke',fireSmokeOther:'smoke',fireHeatSounder:'heat',fireHeatSounderBeacon:'heat',fireHeatIndicator:'heat',smoke:'smoke',fireOptical:'smoke',fireIon:'smoke',heat:'heat',fireHeat:'heat',fireRateHeat:'heat',fireFixedHeat:'heat',fireMulti:'multi',beam:'special',fireFlame:'special',fireAspirating:'special',fireCo:'special',fireDuct:'special'};
+const fireKinds={...zsPointKinds,smoke:'smoke',fireOptical:'smoke',fireIon:'smoke',heat:'heat',fireHeat:'heat',fireRateHeat:'heat',fireFixedHeat:'heat',fireMulti:'multi',beam:'special',fireFlame:'special',fireAspirating:'special',fireCo:'special',fireDuct:'special'};
 const fire={origin:null,route:[],edit:'',cursor:null,show:true,run:null,clock:0,raf:0,last:0,layer:null,sceneProject:null};
 // Fictional travel-time field for a training visual. These are not fire-resistance parameters.
 // Deliberately fictional growth curve. The first and later phases are drawing
@@ -15419,9 +15519,13 @@ function ceSite(m){
   }
   if(grouped.length)items.push({id:ceKey('group',id),floor:id,type:'doors',name:label+' · All fire doors',members:grouped});
   const vents=[...(f.siteStairs||[]).map(o=>({key:o.ceId!=null?'stair-id:'+o.ceId:o.key,name:o.label||'Stair '+o.number,at:o.start})),...(f.fireWindows||[]).filter(o=>o.id!=null).map((o,i)=>({key:'window:'+o.id,name:o.name||'Window '+(i+1),at:point((o.a.x+o.b.x)/2,(o.a.y+o.b.y)/2)}))];
+  for(const device of f.devices){
+   if(!['fireAovWindow','fireAovHatch'].includes(device.type)||!device.id)continue;
+   vents.push({key:'device:'+device.id,name:device.name||symbolNames[device.type],at:point(device.x,device.y),equipment:true});
+  }
   for(const o of vents)if(o.key!=null&&o.at){
    const key=ceKey('vent',id,o.key);
-   items.push({id:key,type:'vent',floor:id,name:label+' · '+o.name+' AOV'});
+   items.push({id:key,type:'vent',floor:id,name:label+' · '+o.name+(o.equipment?'':' AOV')});
    bindings.set(key,{at:plotFloor(o.at,q),q});
   }
  }
@@ -16646,7 +16750,7 @@ function ceInitEditor(){
  if(!ce.inputs.length)help.push('Use Panel command in Replay, or draw a zone around a detector or call point in 2D.');
  if(!doors.length||!vents.length)help.push('To add '+[!doors.length?'a fire door':'',!vents.length?'a vent':''].filter(Boolean).join(' or ')+', see the drawing tips below.');
  el('CeMapping').textContent=help.join(' ');
- el('CeTips').textContent='In 2D, show the device and building layers. Place a detector or manual call point in one zone. Overlapping zones can make its input unclear.\n\nMark a door as a fire door, or draw a window or stairs for a practice vent. Reopen 3D. Choose All floors before building a sequence across levels.';
+ el('CeTips').textContent='In 2D, show the device and building layers. Place a detector or manual call point in one zone. Overlapping zones can make its input unclear.\n\nMark a door as a fire door. For a practice vent, place an AOV window or roof hatch, or use a drawn window or stairs. Reopen 3D. Choose All floors before building a sequence across levels.';
  el('CeSaved').textContent='';el('CeExchange').open=el('CeFaults').open=false;
  ceRestore();
  el('CeBuilder').open=!ce.doc.rules.length;el('CeReplace').hidden=true;
@@ -16966,7 +17070,7 @@ el('PracticePanelModel').addEventListener('change',()=>{if(ce?.model===model){if
  }:null;
  const assistBlocked=(a,b,t)=>fireHazardSegment(field,t,a,b)||crowdSightBlocked(a,b,t);
  const directSmoke=smoke?(at)=>fireWaitingSmokeCue(at,smoke,(a,b,t)=>b.x<0||b.y<0||b.x>model.w||b.y>model.h||crowdSightBlocked(a,b,t),duration):null;
- const visualBeacons=model.devices.filter(o=>o.type==='beacon'||o.type==='fireSounderBeacon');
+ const visualBeacons=model.devices.filter(o=>['beacon','fireSounderBeacon','fireSmokeSounderBeacon','fireHeatSounderBeacon'].includes(o.type));
  const beaconCue=(at,t)=>visualBeacons.some(o=>{
   if(deltaFire(at,o)>9.5||crowdSightBlocked(at,o,t))return false;
   return !smoke?.density||[0,.25,.5,.75,1].every(u=>smoke.density(point(at.x+(o.x-at.x)*u,at.y+(o.y-at.y)*u),t)<.66);
@@ -17562,7 +17666,537 @@ function setWireVisible(on){
 el('WireShow').onclick=()=>{setWireVisible(el('WireShow').getAttribute('aria-pressed')!=='true');draw();};
 // Shared illustrative equipment. All dimensions are visual only, in metres.
 // +X is the face, +Y is across the housing, +Z is up.
+// Match the survey library, excluding only entries without a 3D representation.
+// Routes are always separate from points and must never enter the equipment deck.
+const zsMarker3d=type=>zsPlanMarkers.has(type);
+const zsNameable3d=type=>zsMarker3d(type)||/Other$/.test(type);
+function zsPointTypes3d(system){
+ const source=system==='fire'?surveyDeviceTypes:SYSTEM_DEVICE_LIBRARIES[system]?.devices||[];
+ return [...new Set([...source,...zsPlanMarkers])].filter(k=>k!=='cctvPost'&&(zsMarker3d(k)||equipmentKind({type:k})));
+}
+function zsRouteTypes3d(system){
+ return surveyCatalogue.filter(i=>i.kind==='route'&&(i.system===system||i.system==='all')).map(i=>i.type);
+}
+function zsHeight3d(type){
+ if(zsMarker3d(type))return 1.55;
+ const guess=typeof zsModelHeight==='function'?zsModelHeight(type):null;
+ if(guess!=null)return guess;
+ const kind=equipmentKind({type});
+ return kind==='pir'?2.2:overheadKinds.has(kind)||['sounder','sounderBeacon','speaker','voice','indicator','siren','camera','beacon','vent'].includes(kind)?2.4:kind==='contact'||kind==='lock'?2:1.2;
+}
+function zsMount3d(type){
+ if(zsMarker3d(type))return 'wall';
+ const surface=typeof zsModelMount==='function'?zsModelMount(type):'';
+ return surface||(overheadKinds.has(equipmentKind({type}))?'ceiling':'wall');
+}
+function zsNewSymbol3d(site,devices,p,label){
+ const type=p.type,marker=zsMarker3d(type),custom=zsNameable3d(type)?String(label||'').trim().slice(0,24):'';
+ const base=symbolNames[type]||type,used=new Set(devices.map(o=>o.name));let n=1;
+ const reference=i=>(base.length+1+String(i).length<=24?base:(zsSurveyTypes.get(type)?.code||base.slice(0,17)))+' '+i;
+ while(used.has(reference(n)))n++;
+ const name=custom||reference(n);
+ const scope=marker&&!surveyMode&&site.discipline!=='cctv'?'plan':'survey';
+ const color=marker?'#172333':site.discipline==='fire'?'#d74e36':systemFor(site.discipline).accent||'#237a99';
+ const sym={id:uid(),type,x:p.x/site.w,y:p.y/site.h,scope,quickPlaceExact:true,reference:name,rotation:p.rotation||0,scale:1,color,
+  group:null,...zsCameraFields(type),systemData:{},recordState:{state:'notRecorded'}};
+ sym.survey3d={height:p.z,basis:'assumed'};
+ if(custom&&!marker)sym.zsSpec={variant:custom};
+ return {sym,preview:{...sym,name,x:p.x,y:p.y,glyph:type,original:sym}};
+}
+// Preview dimensions and mounting assumptions, never installation specifications.
+// A stored survey height always takes precedence. Keep the asset ID independent
+// of the physical housing so related fittings can share the same GPU buffer.
+const zsModelSpecs=new Map(),zsModelKinds=new Map();
+function zsRegisterModels(mount,rows){
+ for(const [height,kind,types] of rows){
+  const shape=kind.startsWith('=')?kind.slice(1):'zs:'+kind;
+  const spec={height,kind:shape,mount};
+  for(const type of types.split(' '))zsModelSpecs.set(type,spec);
+  if(kind[0]!=='=')zsModelKinds.set(shape,spec);
+ }
+}
+zsRegisterModels('ceiling',[
+ [2.4,'smokeSounder','fireSmokeSounder'],[2.4,'smokeFlash','fireSmokeSounderBeacon'],
+ [2.4,'smokeRemote','fireSmokeIndicator'],[2.4,'=smoke','fireSmokeOther'],
+ [2.4,'heatSounder','fireHeatSounder'],[2.4,'heatFlash','fireHeatSounderBeacon'],[2.4,'heatRemote','fireHeatIndicator'],
+ [2.4,'cap','fireSamplingCap'],[2.4,'base','fireIsolatorBase'],
+ [2.4,'downlight','fireLightDown'],[2.4,'tube','fireLightTube'],[2.4,'tile','fireLightLed'],
+ [2.24,'blade','fireLightBlade'],[2.4,'=sprinkler','fireSprinklerHead'],
+ [1.34,'pull','fireWcPull'],[2.4,'skylight','fireAovHatch'],[2.4,'damper','fireSmokeDamper'],
+ [2.4,'cameraArray','cctvMulti360'],[2.4,'wifi','cctvMesh']
+]);
+zsRegisterModels('floor',[
+ [.39,'stand','fireExtStand'],[.49,'hydrant','fireHydrant'],[.30,'pump','firePump'],
+ [.54,'chair','fireEvacChair'],[.45,'ahu','fireAirHandler'],
+ [1.04,'autoDoors','accessSlider'],[.55,'pedGate','accessWalkGate'],[.63,'slideGate','accessSlideGate'],
+ [.63,'swingGate','accessSwingGate'],[.44,'bollard','accessBollard'],
+ [.92,'rack','cctvRack'],[.1,'floorBore','routeFloor'],[.1,'chamber','routeChamber']
+]);
+zsRegisterModels('wall',[
+ [2.32,'reflector','fireBeamReflector'],[1.4,'spur','fireFusedSpur'],[1.6,'eol','fireEndOfLine'],
+ [2.12,'junction','fireJunction'],[1.42,'node','fireNetworkNode'],[1.65,'dialler','fireCommunicator'],
+ [1.26,'keySwitch','fireTestSwitch fireLightTest'],[1.43,'=panel','fireHearing fireEvc fireLightPanel'],
+ [1.48,'interface','fireToiletInterface fireLiftInterface fireSprinklerInterface fireOther'],
+ [2.18,'bulkhead','fireLightBulkhead fireLightOther'],[2.2,'outdoor','fireLightExternal'],
+ [2.22,'twin','fireLightTwin'],[2.32,'flood','fireLightFlood'],[2.2,'exit','fireLightExit'],
+ [1.24,'battery','fireLightBattery'],[1.4,'distribution','fireLightDb'],[1.42,'=keypad','fireLightAutoTest'],
+ [.72,'water','fireExtWater'],[.72,'mist','fireExtMist'],[.72,'foam','fireExtFoam'],[.72,'co2','fireExtCo2'],
+ [.72,'powder','fireExtPowder'],[.72,'wet','fireExtWet'],[.72,'ext','fireExtOther'],
+ [1.4,'blanket','fireBlanket'],[1.12,'reel','fireHoseReel'],[.76,'extBox','fireExtCabinet'],
+ [.92,'dryIn','fireDryIn'],[.94,'dryOut','fireDryOut'],[.92,'wetIn','fireWetIn'],[.94,'wetOut','fireWetOut'],
+ [1.04,'valves','fireSprinklerSet'],[1.1,'testValve','fireSprinklerTest'],
+ [1.18,'refuge','fireRefuge'],[1.28,'telephone','firePhone'],[1.2,'jack','firePhoneSocket'],
+ [1.12,'reset','fireWcReset'],[2.06,'toiletLamp','fireWcLight'],[1.4,'assistance','fireWcController fireHelpRepeat'],
+ [1.08,'assist','fireHelpButton'],[1.44,'loop','fireHearingLoop'],
+ [1.89,'window','fireAovWindow'],[2.04,'drive','fireAovActuator'],[2.08,'=vent','fireShaftVent'],
+ [2.15,'fan','fireExtractFan'],[1.32,'override','fireAovOverride'],[1.2,'aovCall','fireAovCall'],
+ [2.26,'rain','fireRainSensor'],[2.32,'wind','fireWindSensor'],
+ [2.23,'smokeCurtain','fireSmokeCurtain'],[2.23,'curtain','fireCurtain'],[2.19,'shutter','fireMotorShutter'],
+ [1.1,'gas','fireGasValve'],
+ [2.02,'=lock','accessMonMag'],[1.04,'strike','accessMonStrike'],[1,'bar','accessPanicBar accessMotorBar'],
+ [1.05,'cylinder','accessCylinder'],[2.02,'coordinator','accessCoordinator'],
+ [1.64,'doorLoop','accessDoorLoop'],[1.64,'transfer','accessTransfer'],
+ [2,'=contact','accessPosition accessStatus secDoubleContact'],[1.03,'push','accessPush'],[1.02,'pad','accessPad'],
+ [.92,'edge','accessEdge'],[1.36,'controller','accessOther'],
+ [1.64,'radioNode','secRadioExpander secSurveyRx'],[1.54,'bus','secBusIsolator secBusSplitter secOther'],
+ [2.12,'antenna','secAerial cctvAntenna'],[1.56,'signal','secSignal'],[1.38,'=indicator','secSetIndicator'],
+ [2.1,'glass','secAcousticGlass'],[1.75,'shock','secShockContact'],[.21,'armour','secIndustrialContact'],
+ [2.22,'=pir','secOutdoorDual secPerimeter'],[1.02,'panic','secFlushPanic'],[1.08,'pendant','secPendant'],
+ [2.05,'fog','secFog'],[1.34,'safe','secSafe'],
+ [2.43,'dual','cctvDualLens'],[2.29,'ir','cctvLprLight'],[2.29,'flood','cctvWhiteLight'],
+ [2.24,'bracket','cctvBracket'],[1.7,'=cabinet','cctvCabinet'],[1.6,'wallRack','cctvWallRack'],
+ [.39,'socket','cctvRj45'],[.39,'doubleSocket','cctvDoubleRj'],[1.3,'fibre','cctvFibreEnd'],
+ [1.4,'splice','cctvFibreSplice'],[1.35,'surge','cctvSurge'],[.52,'ups','cctvRackUps'],
+ [1.62,'display','cctvWallDisplay'],[1.28,'hdmi','cctvHdmi'],[1.48,'router','cctvCellRouter'],[1.34,'=network','cctvOther'],
+ [1.72,'wallBore','routeWall'],[1.72,'seal','routeSeal'],[1.83,'joint','routeJoint'],[1.5,'tag','routeId']
+]);
+function zsModelHeight(k){return zsModelSpecs.get(k)?.height??null}
+function zsModelMount(k){return zsModelSpecs.get(k)?.mount||''}
+
+// Small physical studies for the model picker, orbit, camera rasteriser and
+// first-person instancing. Approximate scale, no added collision or drill rules.
+function zsSurveyHousing(k,g){
+ const {block:b,round,face,faces,white,rim,silver,dark,black,red,wine,blue,mint}=g;
+ const yellow='#ffbf34',glass='#9cd3eb',lamp='#fff6c8',jade='#078358',navy='#2469ac',amber='#eb8528';
+ const both=fn=>{fn(-1);fn(1)};
+ const copy=kind=>{for(const f of equipmentMesh(kind).faces)faces.push(f)};
+ const drum=(x,y,z,d,r,c,side=false,n=12)=>round(x,y,z,[[-d/2,r,c],[d/2,r,c]],side,n);
+ const disc=(x,y,z,d,r,c,n=12)=>drum(x,y,z,d,r,c,true,n);
+ const bar=(a,e,w,col)=>{
+  const [x,y,z]=a,dx=e[0]-x,dy=e[1]-y,dz=e[2]-z;
+  const len=Math.hypot(dx,dy,dz);if(!len)return;
+  const flat=Math.hypot(dx,dy),i=flat?-dy/flat:0,j=flat?dx/flat:1,
+   u=[i,j,0],v=[-dz*j/len,dz*i/len,(dx*j-dy*i)/len];
+  const p=Array.from({length:8},(_,m)=>(m&1?e:a).map((r,n)=>r+w*.5*((m&2?1:-1)*u[n]+(m&4?1:-1)*v[n])));
+  for(const ix of [[0,4,6,2],[1,3,7,5],[0,1,5,4],[2,6,7,3],[0,2,3,1],[4,5,7,6]])face(col,ix.map(i=>p[i]));
+ };
+ const stripe=(x,y,z,w,h,c)=>b(x,y,z,.006,w,h,c);
+ const box=(w,h,d,front,body=rim)=>{
+  b(0,0,0,d,w,h,body);b(d*.5+.005,0,0,.014,w*.97,h*.97,front);
+  return d*.5+.015;
+ };
+ const grille=(x,y,z,w,h,n,c=dark)=>{for(let i=0;i<n;i++)stripe(x,y,z+(i-(n-1)/2)*h/n,w,.48*h/n,c)};
+ const status=(x,y,z,color=mint)=>stripe(x,y,z,.015,.009,color);
+ const antenna=(x,y,z,r=.011)=>{drum(x,y,z+.09,.19,r,dark,false,7);drum(x,y,z+.03,.05,r*1.35,black,false,7)};
+ const key=(x,y,z,r=.028)=>{disc(x,y,z,.016,r,silver);stripe(x+.01,y,z,.006,r,black)};
+ const button=(x,y,z,r,c)=>{disc(x,y,z,.012,r,dark);disc(x+.01,y,z,.022,.8*r,c)};
+ const valve=(x,y,z,r,c)=>{
+  disc(x,y,z,.04,r,silver);disc(x+.03,y,z,.03,r*.65,dark);
+  b(x+.05,y,z,.018,r*2.25,.022,c);b(x+.05,y,z,.018,.022,r*2.25,c);
+  disc(x+.06,y,z,.018,r*.28,silver,8);
+ };
+ const ring=(x,y,z,r,c)=>{
+  for(let i=0;i<12;i++){
+   const p=j=>[x,y+r*Math.cos(j*Math.PI/6),z+r*Math.sin(j*Math.PI/6)];
+   bar(p(i),p(i+1),r*.226,c);
+  }
+ };
+ if(['smokeSounder','smokeFlash','smokeRemote','heatSounder','heatFlash','heatRemote'].includes(k)){
+  copy(k.startsWith('heat')?'heat':'smoke');
+  round(0,0,0,[[.022,.102,rim],[.026,.118,white],[.045,.118,k.endsWith('Flash')?amber:k.endsWith('Remote')?silver:red],[.055,.12,white]],false,14);
+  if(k.endsWith('Remote')){b(0,.127,.027,.068,.10,.026,rim);drum(0,.149,.008,.019,.025,red);}
+  return;
+ }
+ const bands={water:red,mist:white,foam:'#f7deb2',co2:black,powder:'#1961cb',wet:yellow,ext:silver};
+ if(Object.hasOwn(bands,k)){
+  const r=k==='co2'?.077:.091,band=bands[k];
+  round(0,0,0,[[-.30,r,black],[-.276,r,black],[-.258,r,red],[.08,r,red],[.133,r,band],[.201,r,red],[.244,.048,red],[.25,.025,wine]],false,12);
+  b(0,0,.267,.058,.064,.045,silver);b(0,.045,.294,.037,.163,.019,black);
+  bar([0,.002,.289],[0,.118,.324],.015,red);disc(.033,0,.271,.026,.021,white,9);
+  stripe(r+.003,0,-.022,r*1.36,.154,white);stripe(r+.007,0,.025,r,.024,band);
+  grille(r+.007,0,-.045,r,.048,3,silver);
+  bar([0,-.024,.27],[0,-.123,.215],.022,black);b(0,-.123,.076,.024,.024,.294,black);
+  if(k==='co2')round(0,-.123,-.092,[[-.08,.046,black],[.08,.017,dark]],false,10);
+  else b(0,-.123,-.11,.028,.032,.088,dark);
+  b(-r,0,.096,.034,.11,.11,wine);
+  return;
+ }
+ switch(k){
+ case 'cap':
+  drum(0,0,0,.084,.032,white);drum(0,0,-.036,.026,.042,red);drum(0,0,-.05,.008,.016,black);break;
+ case 'base':
+  drum(0,0,.024,.049,.099,rim);drum(0,0,0,.012,.103,white);drum(0,0,-.009,.012,.075,dark);
+  both(m=>b(.035,m*.042,-.017,.034,.016,.009,yellow));break;
+ case 'reflector':
+  b(0,0,0,.035,.188,.188,dark);
+  both(m=>both(n=>{stripe(.019,m*.043,n*.043,.078,.078,glass);bar([.024,m*.043-.03,n*.043-.03],[.024,m*.043+.03,n*.043+.03],.009,white)}));break;
+ case 'keySwitch':case 'spur':case 'override':case 'aovCall':{
+  const x=box(.133,.145,.062,k==='override'||k==='aovCall'?amber:k==='spur'?red:white);
+  if(k==='aovCall'){stripe(x,0,0,.105,.073,white);stripe(x+.004,0,0,.024,.024,dark)}
+  else if(k==='spur'){stripe(x,-.026,0,.029,.072,white);b(x,.019,.003,.024,.034,.044,white)}
+  else key(x,0,0);
+  stripe(x,0,.055,.078,.011,k==='keySwitch'?red:white);break;
+ }
+ case 'junction':case 'eol':case 'node':case 'interface':case 'bus':case 'controller':case 'dialler':case 'radioNode':case 'signal':{
+  const small=k==='eol'||k==='signal',w=small?.127:.227,h=small?.118:.182;
+  const x=box(w,h,.084,k==='junction'?red:white);
+  if(k==='junction'||k==='eol'){stripe(x,0,0,w*.66,h*.32,k==='eol'?red:white);both(m=>both(n=>stripe(x,m*w*.37,n*h*.34,.009,.009,dark)));break}
+  stripe(x,0,h*.18,w*.76,h*.29,dark);
+  for(let i=0;i<3;i++)stripe(x+.004,(i-1)*w*.194,h*.18,.011,k==='signal'?.006+i*.009:.01,[mint,yellow,blue][i]);
+  if(k==='dialler'||k==='radioNode')antenna(0,-.055,.075);
+  grille(x,0,-.033,w*.64,.046,3,k==='interface'||k==='node'?wine:silver);break;
+ }
+ case 'bulkhead':case 'outdoor':case 'flood':case 'ir':{
+  const spot=k==='ir'||k==='flood',w=spot?.256:.362,h=spot?.21:.148;
+  const x=box(w,h,.092,spot?dark:white,k==='outdoor'||spot?dark:rim);
+  if(spot){
+   both(m=>both(n=>disc(x,m*.054,n*.045,.014,.036,k==='ir'?wine:lamp,8)));
+   both(m=>b(0,m*w*.53,-.067,.033,.018,.19,silver));b(0,0,-.162,.036,w*1.12,.019,silver)
+  }else{
+   b(x+.018,0,0,.042,w*.88,h*.78,lamp);
+   if(k==='outdoor')both(m=>b(x+.041,m*.098,0,.012,.011,h*.91,dark));
+   status(x+.04,.124,-.042,jade);
+  }break;
+ }
+ case 'downlight':
+  round(0,0,0,[[-.035,.047,lamp],[-.017,.075,lamp],[-.016,.097,white],[.004,.097,silver],[.04,.066,rim]]);break;
+ case 'tube':case 'tile':{
+  const tile=k==='tile',w=tile?.60:1.1,d=tile?.60:.144;
+  b(0,0,.01,d,w,.073,rim);b(0,0,-.025,d*.99,w*.99,.024,white);
+  if(tile)b(0,0,-.038,d-.055,w-.055,.015,lamp);
+  else both(m=>b(m*.03,0,-.049,.046,w-.06,.039,lamp));
+  b(0,w/2-.016,-.041,.018,.012,.009,jade);break;
+ }
+ case 'twin':{
+  const x=box(.29,.136,.117,white);status(x,.095,-.03,jade);grille(x,-.036,0,.122,.064,4,silver);
+  both(m=>{bar([0,m*.085,.045],[0,m*.133,.126],.028,dark);disc(0,m*.14,.143,.111,.065,dark);disc(.059,m*.14,.143,.02,.058,white);disc(.072,m*.14,.143,.012,.048,lamp)});break;
+ }
+ case 'exit':case 'blade':{
+  const blade=k==='blade',d=blade?.028:.12;
+  b(0,0,0,d,.378,.167,white);
+  if(blade){b(0,0,.105,.063,.40,.044,silver);both(m=>b(0,m*.145,.16,.009,.009,.082,silver))}
+  // A neutral exit pictogram avoids inventing a direction of travel.
+  both(m=>{
+   const x=m*(d/2+.009);
+   stripe(x,0,0,.354,.147,jade);stripe(x+m*.005,-.069,0,.07,.112,white);
+   disc(x+m*.008,.018,.041,.007,.014,white,8);
+   for(const p of [[.018,.025,.032,-.008],[.026,.014,.075,.002],[.022,.019,-.016,.006],[.03,-.006,-.009,-.046],[.031,-.004,.083,-.037]])
+    bar([x+m*.008,p[0],p[1]],[x+m*.008,p[2],p[3]],.014,white);
+  });break;
+ }
+ case 'battery':case 'distribution':{
+  const x=box(.437,.418,.185,white);
+  stripe(x,0,.097,.347,.064,dark);
+  if(k==='distribution')for(let i=-3;i<=3;i++)b(x+.009,i*.046,.097,.019,.028,.047,i===3?red:white);
+  else{stripe(x+.004,0,.097,.072,.041,blue);status(x+.005,.114,.097)}
+  grille(x,0,-.075,.32,.103,5,silver);break;
+ }
+ case 'blanket':{
+  const x=box(.239,.365,.064,red,wine);stripe(x,0,.086,.18,.073,white);grille(x,0,-.019,.15,.071,3,white);
+  both(m=>b(0,m*.052,-.223,.01,.03,.112,black));break;
+ }
+ case 'reel':
+  disc(0,0,0,.182,.32,wine,20);disc(.093,0,0,.017,.301,black,20);
+  disc(.108,0,0,.014,.225,red,18);disc(.122,0,0,.034,.087,white);
+  bar([.018,-.292,.009],[.027,-.344,-.303],.029,black);b(.03,-.344,-.314,.044,.045,.122,red);break;
+ case 'extBox':{
+  const x=box(.463,.829,.262,red,wine);stripe(x,0,.025,.357,.453,dark);
+  stripe(x+.005,0,.318,.298,.059,white);
+  both(m=>{stripe(x+.006,m*.081,.006,.109,.325,red);stripe(x+.011,m*.081,.054,.109,.062,white)});break;
+ }
+ case 'stand':
+  b(0,0,-.355,.35,.33,.07,wine);b(-.12,0,.017,.073,.316,.73,red);
+  drum(.018,0,-.31,.035,.127,red);drum(.018,0,-.29,.011,.093,dark);stripe(-.08,0,.221,.235,.13,white);break;
+ case 'hydrant':
+  round(0,0,0,[[-.49,.21,wine],[-.421,.21,wine],[-.408,.148,red],[.295,.148,red],[.31,.176,wine],[.346,.176,red],[.439,.097,red],[.448,.055,silver],[.49,.055,silver]]);
+  disc(.11,0,.101,.23,.083,wine);disc(.23,0,.101,.04,.097,silver);
+  both(m=>{b(0,m*.185,.084,.124,.152,.133,red);b(0,m*.254,.084,.143,.029,.152,silver)});break;
+ case 'wetIn':case 'wetOut':case 'dryIn':case 'dryOut':case 'valves':case 'gas':case 'testValve':{
+  const inlet=k.endsWith('In'),c=k==='gas'?yellow:k.startsWith('wet')?navy:red;
+  if(inlet){
+   const x=box(.607,.44,.18,wine,red);stripe(x,0,.135,.393,.065,white);
+   both(m=>{disc(x+.043,m*.142,-.031,.091,.089,silver);disc(x+.101,m*.142,-.031,.036,.067,c)});
+  }else{
+   const h=k==='valves'?.88:.437;
+   drum(0,0,0,h,.064,c);both(m=>drum(0,0,m*(h*.5-.046),.039,.086,silver));
+   disc(.06,0,0,.131,.083,c);valve(.14,0,0,.076,k==='gas'?black:silver);
+   if(k==='valves')both(m=>{disc(.067,0,m*.227,.079,.068,dark);disc(.109,0,m*.227,.012,.056,white)});
+  }break;
+ }
+ case 'pump':
+  b(0,0,-.269,.61,.74,.062,dark);b(0,0,-.173,.32,.49,.152,navy);
+  disc(0,0,0,.514,.181,red);disc(.156,0,0,.166,.228,red);disc(.255,0,0,.084,.111,silver);
+  for(let j=-3;j<=0;j++)disc(j*.059,0,0,.017,.198,wine);
+  drum(.15,0,.22,.19,.078,red);drum(.15,0,.31,.033,.097,silver);break;
+ case 'refuge':case 'loop':case 'assistance':{
+  const x=box(.183,.251,.084,k==='loop'?navy:k==='assistance'?white:jade);
+  grille(x,0,.049,.117,.082,5,k==='loop'?white:dark);
+  if(k==='loop'){stripe(x,0,-.031,.07,.011,white);stripe(x,0,-.058,.012,.056,white)}
+  else button(x+.005,0,-.057,.034,k==='refuge'?white:amber);
+  status(x,.06,-.10);break;
+ }
+ case 'telephone':{
+  const x=box(.165,.317,.111,red,wine);stripe(x,0,0,.095,.266,dark);
+  b(x+.057,0,0,.053,.057,.241,red);
+  both(m=>b(x+.044,0,m*.1,.089,.079,.056,red));bar([x,0,-.125],[x,-.063,-.228],.013,black);break;
+ }
+ case 'pull':
+  b(0,0,1.06,.153,.153,.087,white);b(0,0,.025,.032,.032,2.037,red);
+  ring(0,0,-1.106,.124,red);ring(0,0,-.414,.124,red);break;
+ case 'toiletLamp':{
+  const x=box(.172,.117,.084,white);grille(x,-.036,0,.061,.076,4);
+  round(x,.039,0,[[0,.04,wine],[.035,.039,red],[.051,.023,'#ff6a4a']],true,10);break;
+ }
+ case 'reset':case 'assist':case 'push':case 'panic':case 'pad':case 'pendant':{
+  const pad=k==='pad',pend=k==='pendant',w=pad?.216:pend?.075:.129;
+  const x=box(w,w*1.12,.044,k==='reset'?yellow:k==='push'?silver:white);
+  button(x,0,0,w*.33,pad?navy:k==='push'?jade:k==='reset'?black:red);
+  if(pend){bar([0,-.018,.04],[0,0,.127],.008,black);bar([0,.018,.04],[0,0,.127],.008,black)}
+  else stripe(x,0,w*.428,w*.52,.011,pad?navy:dark);
+  break;
+ }
+ case 'chair':
+  b(0,0,-.021,.163,.403,.825,navy);b(0,0,.426,.191,.419,.214,yellow);
+  both(m=>{
+   b(.086,m*.186,-.037,.056,.036,.974,yellow);
+   disc(.097,m*.181,-.477,.062,.062,black);bar([.1,m*.176,-.352],[.18,m*.176,-.066],.031,silver);
+   stripe(.092,0,m*.164,.351,.048,black);
+  });break;
+ case 'window':case 'skylight':case 'damper':{
+  const roof=k!=='window',w=roof?.79:.932;
+  if(roof){
+   b(0,0,0,.68,w,.074,silver);b(0,0,-.036,.584,w-.097,.022,k==='damper'?black:glass);
+   if(k==='damper')for(let j=-3;j<=3;j++)b(.074*j,0,-.057,.045,w-.12,.034,rim);
+   else both(m=>b(m*.172,0,-.058,.028,w,.016,white));
+  }else{
+   const x=box(w,.693,.083,white,silver);stripe(x,0,0,w-.083,.599,glass);
+   b(x+.009,0,.084,.029,w,.034,white);b(x+.024,0,.279,.065,.393,.067,silver);
+  }break;
+ }
+ case 'drive':case 'coordinator':
+  b(0,0,0,.061,.381,.066,silver);b(.028,.119,0,.037,.156,.085,dark);
+  bar([.038,.11,0],[.16,-.115,.043],.028,rim);b(.157,-.121,.04,.052,.074,.024,silver);break;
+ case 'fan':{
+  const x=box(.541,.533,.124,rim);
+  disc(x,0,0,.026,.229,dark,20);
+  for(let j=0;j<6;j++){
+   const a=Math.PI*j/3;
+   bar([x+.025,0,0],[x+.025,.184*Math.cos(a),.184*Math.sin(a)],.059,white);
+  }
+  disc(x+.053,0,0,.067,.064,silver);break;
+ }
+ case 'rain':
+  b(0,0,0,.068,.176,.154,white);stripe(.036,0,0,.143,.127,navy);grille(.04,0,0,.126,.114,6,silver);break;
+ case 'wind':
+  b(0,0,-.108,.068,.119,.139,white);drum(0,0,0,.159,.013,dark);
+  for(let j=0;j<3;j++){
+   const y=.117*Math.cos(j*Math.PI*2/3),x=.117*Math.sin(j*Math.PI*2/3);
+   bar([0,0,.072],[x,y,.072],.015,rim);drum(x,y,.072,.042,.039,white,false,8);
+  }break;
+ case 'smokeCurtain':case 'curtain':case 'shutter':{
+  const shutter=k==='shutter',c=k==='curtain'?wine:k==='smokeCurtain'?dark:silver;
+  b(0,0,.092,.201,1.51,.177,c);b(0,0,-.105,.047,1.4,.259,rim);
+  b(0,0,-.232,.078,1.435,.035,c);
+  if(shutter)grille(.025,0,-.112,1.399,.221,5,silver);
+  both(m=>b(0,m*.72,-.124,.073,.045,.306,c));break;
+ }
+ case 'ahu':{
+  const x=box(1.03,.90,.622,rim,silver);
+  both(m=>{stripe(x,m*.248,.11,.432,.468,dark);grille(x+.004,m*.248,.11,.395,.418,7,rim)});
+  stripe(x,0,-.237,.615,.105,silver);break;
+ }
+ case 'strike':case 'transfer':case 'cylinder':{
+  const x=box(.074,.204,.047,silver);
+  if(k==='cylinder')key(x,0,0);
+  else{stripe(x,0,0,.047,.117,dark);b(x+.013,0,0,.037,.034,k==='strike'?.047:.108,rim)}
+  break;
+ }
+ case 'bar':
+  b(0,0,0,.065,.773,.088,black);
+  both(m=>b(.023,m*.329,0,.102,.112,.129,dark));
+  b(.071,0,0,.046,.631,.071,silver);stripe(.096,0,0,.192,.041,jade);break;
+ case 'doorLoop':
+  both(m=>{b(0,0,.176*m,.042,.048,.084,silver);bar([0,0,.175*m],[.117,0,.083*m],.028,dark)});
+  b(.117,0,0,.028,.028,.18,dark);break;
+ case 'autoDoors':
+  both(m=>{
+   b(0,m*.47,0,.056,.87,2.07,glass);b(0,m*.914,0,.087,.065,2.08,silver);
+   b(0,m*.044,0,.083,.041,2.08,dark);b(0,m*.49,-.023,.067,.83,.049,rim);
+  });
+  b(0,0,.99,.143,1.94,.159,silver);b(.07,0,.99,.078,.226,.061,black);break;
+ case 'pedGate':case 'slideGate':case 'swingGate':{
+  const w=k==='pedGate'?1.12:2.13,h=k==='pedGate'?1.1:1.26;
+  both(m=>{b(0,m*(w/2-.04),0,.104,.08,h,dark);b(0,0,m*h*.344,.071,w,.053,silver)});
+  for(let j=-4;j<=4;j++)b(0,j*w*.097,0,.039,.036,h*.734,dark);
+  if(k==='slideGate')b(0,0,-h*.46,.174,w,.081,silver);
+  if(k==='swingGate')both(m=>bar([.029,m*.024,-.4],[.029,m*.95,.4],.039,silver));
+  break;
+ }
+ case 'bollard':
+  round(0,0,0,[[-.44,.161,dark],[-.394,.161,dark],[-.377,.11,silver],[.257,.11,silver],[.319,.11,yellow],[.408,.11,silver],[.441,.073,dark]]);break;
+ case 'edge':
+  b(0,0,0,.083,.104,1.74,dark);stripe(.043,0,0,.048,1.69,yellow);break;
+ case 'antenna':
+  b(0,0,-.14,.074,.072,.079,silver);drum(0,0,.018,.316,.019,dark,false,8);drum(0,0,.174,.033,.024,white,false,8);break;
+ case 'glass':
+  disc(0,0,0,.067,.086,white);disc(.035,0,0,.009,.049,silver);disc(.042,0,0,.007,.027,black);
+  grille(.047,0,0,.046,.04,4,rim);status(.037,0,-.059,red);break;
+ case 'shock':case 'armour':
+  copy('contact');
+  if(k==='armour'){b(.054,0,0,.049,.083,.153,silver);bar([0,0,.067],[0,.086,.173],.018,dark)}
+  else stripe(.066,.026,.022,.019,.016,red);break;
+ case 'fog':case 'safe':{
+  const fog=k==='fog',x=box(fog?.311:.195,fog?.383:.235,fog?.183:.097,fog?white:dark);
+  if(fog){disc(x,0,.041,.042,.043,silver);disc(x+.024,0,.041,.018,.023,black);grille(x,0,-.093,.214,.091,5)}
+  else{stripe(x,0,0,.128,.154,silver);for(let i=-1;i<=1;i++)grille(x+.004,i*.03,0,.016,.104,4)}
+  break;
+ }
+ case 'dual':{
+  b(-.071,0,0,.127,.058,.053,silver);b(-.124,0,0,.028,.111,.089,white);
+  const x=box(.281,.126,.098,dark,white);
+  both(m=>{disc(x,m*.068,0,.034,.049,black);disc(x+.021,m*.068,0,.024,.034,'#19405c');disc(x+.038,m*.068,0,.012,.022,black);status(x+.045,m*.068+.008,.009,blue)});
+  b(0,0,.063,.154,.285,.01,white);break;
+ }
+ case 'cameraArray':
+  drum(0,0,.021,.061,.16,white,false,18);drum(0,0,-.028,.05,.148,dark,false,18);
+  both(m=>both(n=>{drum(m*.066,n*.066,-.061,.039,.049,silver,false,10);drum(m*.066,n*.066,-.081,.016,.038,black,false,10);b(m*.066,n*.066,-.091,.016,.012,.006,blue)}));break;
+ case 'bracket':
+  b(0,0,0,.019,.103,.194,rim);b(.123,0,.048,.261,.083,.04,white);
+  bar([0,0,-.067],[.155,0,.044],.033,silver);drum(.221,0,.079,.029,.066,silver);break;
+ case 'rack':case 'wallRack':{
+  const h=k==='rack'?1.84:.597,d=k==='rack'?.695:.416;
+  const x=box(.605,h,d,black,dark);
+  stripe(x,0,0,.523,h-.094,'#24394b');
+  for(let i=0;i<(h>1?10:5);i++){
+   const z=h/2-.105-i*.081;stripe(x+.004,0,z,.483,.062,i%3?black:silver);
+   stripe(x+.009,-.067,z,.217,.016,i%3?silver:dark);status(x+.009,.173,z,i%4?mint:amber);
+  }
+  b(x+.011,.272,0,.025,.02,.122,silver);break;
+ }
+ case 'jack':case 'socket':case 'doubleSocket':{
+  const dual=k==='doubleSocket',x=box(dual?.178:.103,.113,.049,white);
+  if(k==='jack'){disc(x,0,0,.012,.032,silver);disc(x+.009,0,0,.01,.018,black)}
+  else for(const y of dual?[-.038,.038]:[0]){
+   stripe(x,y,.024,.048,.013,rim);stripe(x,y,-.009,.037,.031,dark);stripe(x,y,-.026,.018,.009,dark);
+  }break;
+ }
+ case 'fibre':case 'splice':case 'surge':case 'hdmi':case 'ups':case 'router':{
+  const ups=k==='ups',w=ups?.436:.229,h=ups?.142:.134,x=box(w,h,ups?.346:.092,k==='fibre'||k==='splice'?white:dark);
+  if(ups){stripe(x,-.11,0,.128,.056,blue);grille(x,.08,0,.18,.086,5,silver)}
+  else if(k==='router'){both(m=>antenna(0,m*.086,.059));for(let i=-2;i<=2;i++)status(x,i*.029,0,i===2?amber:mint)}
+  else if(k==='splice'){both(m=>b(0,m*.109,0,.079,.026,.039,dark));stripe(x,0,0,.084,.048,yellow)}
+  else both(m=>{stripe(x,.048*m,0,.061,.041,silver);stripe(x+.005,.048*m,0,.046,.028,k==='fibre'?jade:black)});
+  break;
+ }
+ case 'display':{
+  const x=box(.854,.497,.057,black,dark);stripe(x,0,0,.817,.455,'#255277');
+  both(m=>both(n=>stripe(x+.005,m*.202,n*.112,.393,.214,m===n?'#6699ab':'#4f7c8d')));break;
+ }
+ case 'wifi':
+  round(0,0,0,[[-.048,.044,white],[-.043,.074,white],[-.026,.086,blue],[-.024,.115,white],[.009,.13,white],[.033,.117,rim]]);break;
+ case 'wallBore':case 'seal':
+  disc(0,0,0,.041,.123,silver);disc(.024,0,0,.018,.103,k==='seal'?red:black);
+  if(k==='seal')both(m=>disc(.05,m*.037,0,.061,.031,dark));break;
+ case 'floorBore':
+  drum(0,0,-.057,.08,.113,silver);drum(0,0,-.015,.009,.089,black);break;
+ case 'chamber':
+  b(0,0,-.056,.485,.485,.084,silver);b(0,0,-.011,.411,.411,.012,dark);
+  for(let i=-2;i<=2;i++)b(i*.078,0,0,.023,.396,.017,silver);break;
+ case 'joint':
+  b(0,0,0,.033,.31,.033,dark);b(0,0,0,.064,.124,.072,silver);both(m=>b(0,m*.064,0,.071,.021,.076,black));break;
+ case 'tag':
+  b(0,0,.056,.025,.237,.025,dark);b(0,0,0,.009,.16,.085,yellow);grille(.007,0,0,.111,.044,3,black);break;
+ }
+}
+
+// Site information is drawn as two-sided signs. The sign artwork comes from
+// the same local paths as the survey legend. None of these are wired devices.
+function zsPlate(type,block,face){
+ const item=zsSurveyTypes.get(type);
+ if(!item||item.kind!=='marker')return;
+ const hazard=item.family==='Utilities and hazards', safety=item.family==='Safety information';
+ const bg=hazard?'#ffd056':safety?'#007350':item.family==='Route markers'?'#235682':'#124052';
+ const ink=hazard?'#1a232a':'#ffffff';
+ const W=.34,H=.35;
+ block(0,0,0,.021,W+.022,H+.022,'#e2ecef');
+ block(0,0,0,.025,W,H,bg);
+ const cv=document.createElement('canvas');const cols=72,rowsN=76;cv.width=cols;cv.height=rowsN;
+ const brush=cv.getContext('2d',{willReadFrequently:true});
+ brush.scale(2,2);brush.save();brush.translate(5,.5);brush.scale(26/24,26/24);
+ brush.lineJoin=brush.lineCap='round';brush.lineWidth=1.85;
+ brush.stroke(new Path2D(surveyIconPath(type)));brush.restore();
+ brush.font='bold 9px Arial, sans-serif';brush.textAlign='center';brush.fillText(item.code,18,35,33);
+ const rgba=brush.getImageData(0,0,cols,rowsN).data;
+ // Merge equal scan-line spans. Cached once per symbol, instanced per floor.
+ const rows=[],open=new Map();
+ for(let j=0;j<rowsN;j++){
+  for(let i=0;i<cols;){
+   if(rgba[4*(j*cols+i)+3]<95){i++;continue;}
+   const a=i++;
+   while(i<cols&&rgba[4*(j*cols+i)+3]>=95)i++;
+   const id=a*128+i,prior=open.get(id);
+   if(prior?.b===j){prior.b++;continue;}
+   const span={a,e:i,t:j,b:j+1};rows.push(span);open.set(id,span);
+  }
+ }
+ for(const {a,e,t,b} of rows){
+  const left=(a/cols-.5)*W,right=(e/cols-.5)*W,top=(.5-t/rowsN)*H,bottom=(.5-b/rowsN)*H;
+  for(const s of [-1,1]){
+   const x=s*.0135;
+   face(ink,[[x,-s*left,bottom],[x,-s*right,bottom],[x,-s*right,top],[x,-s*left,top]].reverse());
+  }
+ }
+}
+function zsPointSurvey3D(o){
+ const value={...o.survey3d},height=o.zsSpec?.height;
+ if(!valid(value.height,.01,60)&&valid(height,0,60)){
+  value.height=Math.max(.01,height);value.basis='assumed';
+ }
+ return value;
+}
+function zs3dCaption(o){
+ const k=o.glyph||o.type,raw=o.original||o,spec=raw.zsSpec;
+ const name=(/Other$/.test(k)&&typeof spec?.variant==='string'&&spec.variant.trim())||symbolNames[k]||o.name||'Symbol';
+ const ref=String(raw.reference||raw.systemData?.name||'');
+ return (ref&&ref!==name&&!ref.startsWith(name+' ')?ref+' · '+name:ref||name).slice(0,128);
+}
+function zs3dSaveHeight(dest){
+ const item=zsSurveyTypes.get(dest.type);
+ if(item&&item.kind!=='asset')return;
+ const height=dest.survey3d?.height;
+ if(valid(height,.01,60))dest.zsSpec={...dest.zsSpec,height};
+ else if(dest.zsSpec){delete dest.zsSpec.height;if(!Object.keys(dest.zsSpec).length)delete dest.zsSpec;}
+}
+function zs3dFocus(layout,project,at,w,h,scale){
+ let best=22*scale,chosen;
+ for(const fixture of layout.fixtures||[]){
+  if(!fixture.caption)continue;
+  const dx=fixture.x-at.x,dy=fixture.y-at.y;
+  if(dx*dx+dy*dy>81)continue;
+  const p=project(fixture);if(!p?.visible)continue;
+  const offset=Math.hypot(p.x-w*.5,p.y-h*.5);
+  if(offset>=best)continue;
+  const dist=Math.hypot(dx,dy);
+  if(dist>.15&&firePOVRay(at,dx/dist,dy/dist,layout.walls,dist-.1).kind)continue;
+  best=offset;chosen=fixture;
+ }
+ return chosen?.caption;
+}
+
 function equipmentKind(o){
+ if(zsPlanMarkers.has(o.glyph||o.type))return 'map:'+(o.glyph||o.type);
+ const survey=zsModelSpecs.get(o.glyph||o.type);
+ if(survey)return survey.kind;
  const k=o.glyph||o.type;
  if(!k||['you','fireEvacExit','fireEvacArrow','fireWayfindingSign'].includes(k))return '';
  if(['cctvPtz','cctvDome','cctvFisheye','cctvTurret','cctvPanoramic','cctvMulti'].includes(k))return 'dome';
@@ -17628,7 +18262,9 @@ function equipmentMesh(kind){
   round(x,0,z,[[0,r,dark],[.012,r,black],[.016,r*.75,silver],[.018,r*.62,'#193a56'],[.022,r*.44,'#071421']],true,12);
   block(x+.023,-r*.18,z+r*.21,.002,r*.22,r*.17,blue);
  };
- if(['smoke','multi','heat','omni'].includes(kind)){
+ if(kind.startsWith('zs:'))zsSurveyHousing(kind.slice(3),{block,round,face,faces,white,rim,silver,dark,black,red,wine,blue,mint});
+ else if(kind.startsWith('map:'))zsPlate(kind.slice(4),block,face);
+ else if(['smoke','multi','heat','omni'].includes(kind)){
   const band=kind==='heat'?'#ed6f31':kind==='multi'?'#338cad':dark;
   round(0,0,0,[[-.045,.072,white],[-.035,.094,white],[-.025,.094,rim],[-.022,.088,band],[.001,.088,band],[.006,.103,white],[.024,.103,white],[.028,.10,silver],[.032,.106,rim],[.052,.106,white]],false,18);
   for(let i=0;i<18;i++){
@@ -17732,15 +18368,28 @@ function equipmentMesh(kind){
  }
  const radius=Math.max(...faces.flatMap(f=>f.poly.map(p=>Math.hypot(...p))));
  const mesh={faces,radius};
+ if(zsModelKinds.has(kind)){
+  // Position housings in front of the physical wall without moving plan
+  // coordinates. Reuse the bounds for every instance and every view.
+  mesh.back=0;mesh.top=0;
+  for(const f of faces)for(const p of f.poly){
+   mesh.back=Math.max(mesh.back,-p[0]);mesh.top=Math.max(mesh.top,p[2]);
+  }
+ }
  equipmentMeshes.set(kind,mesh);return mesh;
 }
 const overheadKinds=new Set(['smoke','heat','multi','omni','dome','sprinkler','sounderBase']);
+for(const [kind,spec] of zsModelKinds)if(spec.mount==='ceiling')overheadKinds.add(kind);
+function zsModelClearance(kind){
+ return zsModelKinds.has(kind)?equipmentMesh(kind).back+.055:.085;
+}
 function equipmentLocation(o,kind,walls,site){
  let x=o.x,y=o.y,yaw=(Number(o.rotation)||0)*rad;
- const tilt=kind==='camera'?-displayPitch(o)*rad:0;
+ const tilt=(kind==='camera'||kind==='zs:dual')?-displayPitch(o)*rad:0;
  // Wall-mounted, non-directional enclosures face into the room.
- if(!overheadKinds.has(kind)&&kind!=='camera'&&kind!=='pir'){
-  let edge=.14;
+ if(!overheadKinds.has(kind)&&kind!=='camera'&&kind!=='pir'&&kind!=='zs:dual'&&zsModelKinds.get(kind)?.mount!=='floor'){
+  const gap=zsModelClearance(kind);
+  let edge=Math.max(.14,gap+.015);
   for(const [a,b] of walls||[]){
    const dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;
    if(!d2)continue;
@@ -17751,7 +18400,7 @@ function equipmentLocation(o,kind,walls,site){
    yaw=Math.atan2(dy,dx)+Math.sign((Math.abs(side)>.002?side:inner)||1)*Math.PI/2;
    edge=distance;
   }
-  if(edge<.085){x+=Math.cos(yaw)*(.085-edge);y+=Math.sin(yaw)*(.085-edge);}
+  if(edge<gap){x+=Math.cos(yaw)*(gap-edge);y+=Math.sin(yaw)*(gap-edge);}
  }
  return {x,y,z:heightOf(o),kind,yaw,tilt,id:o.id};
 }
@@ -17759,7 +18408,11 @@ function equipmentList(site){
  const items=[];
  for(const o of site.devices||[]){
   const kind=equipmentKind(o);
-  if(kind)items.push(equipmentLocation(o,kind,site.walls,site));
+  if(kind){
+   const fixture=equipmentLocation(o,kind,site.walls,site);
+   fixture.caption=zs3dCaption(o);
+   items.push(fixture);
+  }
  }
  return items;
 }
@@ -17782,13 +18435,14 @@ function equipmentPrimitive(buffer){
 function equipmentImage(kind){
  if(equipmentImages.has(kind))return equipmentImages.get(kind);
  const N=128,g=document.createElement('canvas');g.width=g.height=N;
- const ctx=g.getContext('2d'),pixels=ctx.createImageData(N,N),depth=new Float32Array(N*N);
+ const ctx=g.getContext('2d',{willReadFrequently:true}),pixels=ctx.createImageData(N,N),depth=new Float32Array(N*N);
  const primitive=[],radius=equipmentMesh(kind).radius;
  equipmentFaces({x:0,y:0,z:0,yaw:0,tilt:0,kind},equipmentPrimitive(primitive));
- const up=overheadKinds.has(kind)?-.54:.28,yaw=kind==='camera'?-.98:-.5;
- const fov=2*Math.atan(radius*1.07/2)/rad;
- projectCameraPov({x:2*Math.cos(yaw)*Math.cos(up),y:2*Math.sin(yaw)*Math.cos(up)},
-  {height:2*Math.sin(up),heading:180+yaw/rad,pitch:up/rad,hfov:fov,vfov:fov},primitive,N,N,pixels.data,depth);
+ const up=kind==='zs:pull'?-.12:overheadKinds.has(kind)?-.54:zsModelKinds.get(kind)?.mount==='floor'?.50:.28,yaw=kind==='camera'?-.98:-.5;
+ const distance=zsModelKinds.has(kind)?Math.max(2,3.7*radius):2;
+ const fov=2*Math.atan(radius*1.07/distance)/rad;
+ projectCameraPov({x:distance*Math.cos(yaw)*Math.cos(up),y:distance*Math.sin(yaw)*Math.cos(up)},
+  {height:distance*Math.sin(up),heading:180+yaw/rad,pitch:up/rad,hfov:fov,vfov:fov},primitive,N,N,pixels.data,depth);
  for(let j=0;j<depth.length;j++)if(depth[j])pixels.data[4*j+3]=255;
  ctx.putImageData(pixels,0,0);
  // Normalise the painted silhouette once. A common square alone would leave
@@ -17799,7 +18453,7 @@ function equipmentImage(kind){
   left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
  }
  const canvas=document.createElement('canvas');canvas.width=canvas.height=N;
- const ink=canvas.getContext('2d'),w=right-left+1,h=bottom-top+1;
+ const ink=canvas.getContext('2d',{willReadFrequently:true}),w=right-left+1,h=bottom-top+1;
  // 106 px is the existing smoke detector's diameter in the 128 px atlas.
  if(w>0&&h>0){
   const scale=106/Math.max(w,h),dx=(N-w*scale)/2,dy=(N-h*scale)/2;
@@ -17921,7 +18575,7 @@ function roomGPU(canvas){
  }
  function build(site,layout,blocks){
   const fixtures=layout.fixtures||[];
-  const h=fixtures.reduce((n,o)=>Math.max(n,o.z+(overheadKinds.has(o.kind)?.056:equipmentMesh(o.kind).radius)),2.7);
+  const h=fixtures.reduce((n,o)=>Math.max(n,o.z+(zsModelKinds.has(o.kind)?equipmentMesh(o.kind).top:overheadKinds.has(o.kind)?.056:equipmentMesh(o.kind).radius)),2.7);
   box(site.w/2,site.h/2,-.04,site.w,site.h,.08,'#d8b48e',0,3);
   box(site.w/2,site.h/2,h+.04,site.w,site.h,.08,'#e9ebea',0,4);
   for(const a of layout.walls){
@@ -17957,8 +18611,14 @@ function roomGPU(canvas){
   }
   for(const item of blocks)furnish(item,site,blocks.length>32);
   for(const item of fixtures){
-   if(overheadKinds.has(item.kind)&&h-item.z>.06&&h-item.z<.8){
-    box(item.x,item.y,(h+item.z)/2,.032,.032,h-item.z,'#b7c4cd');
+   if(overheadKinds.has(item.kind)){
+    const top=item.z+(zsModelKinds.has(item.kind)?equipmentMesh(item.kind).top:0);
+    const blade=item.kind==='zs:blade';
+    if(h-top>(zsModelKinds.has(item.kind)?.001:.06)&&h-top<.8){
+     const size=blade?.011:.032;
+     for(const dy of blade?[-.145,.145]:[0])
+      box(item.x-dy*Math.sin(item.yaw),item.y+dy*Math.cos(item.yaw),(h+top)/2,size,size,h-top,'#b7c4cd');
+    }
    }
   }
  }
@@ -17966,7 +18626,7 @@ function roomGPU(canvas){
  let lastRuns=null,lastActive,wireCount=0;
  function sameRun(run,j){
   const old=lastRuns[j];
-  return run.ports===old.ports&&run.length===old.length&&run.every((p,i)=>p.x===old[i].x&&p.y===old[i].y&&p.z===old[i].z);
+  return run.zsRoute===old.zsRoute&&run.ports===old.ports&&run.length===old.length&&run.every((p,i)=>p.x===old[i].x&&p.y===old[i].y&&p.z===old[i].z);
  }
  function upload(b){
   gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mesh),b===buf?gl.STATIC_DRAW:gl.DYNAMIC_DRAW);
@@ -18057,6 +18717,7 @@ function roomGPU(canvas){
    }
    else if(on)box(p.x,p.y,p.z,.066,.066,.066,'#ffbd50',.03);
    if(q){
+    if(r.zsRoute){zsLineMesh(box,p,q,r.zsRoute,on,r.length>100||runs.length>60);continue;}
     const x=q.x-p.x,y=q.y-p.y,z=q.z-p.z,d=on?.034:.018;
     box(p.x+x/2,p.y+y/2,p.z+z/2,Math.hypot(x,y,z),d,d,on?'#ff8125':'#1b686d',0,6,Math.atan2(y,x),Math.atan2(z,Math.hypot(x,y)));
    }
@@ -18183,7 +18844,7 @@ function roomGPU(canvas){
   }
   choices=nearFlights(layout.links,at,layout.walls);
   if(!choices.some(a=>a.number===arrived))arrived=null;
-  const show=!!choices.length&&!hand&&!source;
+  const show=!!choices.length&&!hand&&!source&&!walkLine;
   if(btn('Stairs').hidden===show)btn('Stairs').hidden=!show;
   if(!show)return;
   for(const [i,b] of [one,two].entries()){
@@ -18208,14 +18869,15 @@ function roomGPU(canvas){
  const typeName=k=>symbolNames[k]||k;
  const devicePart=k=>equipmentKind({type:k});
  const deviceOrder={
+  access:['accessReader','accessDoorContact','accessMaglock','accessRte','accessAcu','accessKeypad'],
   fire:['smoke','heat','mcp','sounder','beacon','panel'],
   security:['secPir','secDualTech','secDoorContact','secKeypad','secPanel','secExpander'],
   cctv:['cctvDome','cctvFixed','cctvTurret','cctvPtz','cctvPoe','cctvNvr']
  };
  function prepareDevices(){
   const system=site.discipline,preferred=deviceOrder[system]||[];
-  const all=system==='fire'?[...surveyDeviceTypes]:SYSTEM_DEVICE_LIBRARIES[system]?.devices||[];
-  deviceTypes=Array.from(new Set([...preferred,...all])).filter(k=>k!=='cctvPost'&&!zsPlanMarkers.has(k)&&devicePart(k));
+  const all=zsPointTypes3d(system);
+  deviceTypes=Array.from(new Set([...preferred,...all])).filter(k=>all.includes(k));
   deviceRecent=deviceRecent.filter(k=>deviceTypes.includes(k));
   devices=site.devices.slice();additions=[];source=pointed=ghost=null;
  }
@@ -18223,40 +18885,78 @@ function roomGPU(canvas){
   layout={...layout,fixtures:equipmentList({...site,devices})};
   dirty=true;
  }
- function suggestedHeight(k){
-  const kind=devicePart(k);
-  return kind==='pir'?2.2:overheadKinds.has(kind)||['sounder','sounderBeacon','speaker','voice','indicator','siren','camera','beacon','vent'].includes(kind)?2.4:kind==='contact'||kind==='lock'?2:1.2;
- }
+function suggestedHeight(k){return zsHeight3d(k)}
  function deviceThumb(card,k){
-  const pic=document.createElement('canvas');pic.width=132;pic.height=102;
-  paintEquipment(pic.getContext('2d'),devicePart(k),66,51,100);
-  const label=document.createElement('span');label.textContent=typeName(k);
-  card.replaceChildren(pic,label);card.title=label.textContent;card.setAttribute('aria-label',label.textContent);
+  const label=document.createElement('span'),spec=zsSurveyTypes.get(k);
+  const title=spec?.name||typeName(k);
+  const slot=card.hasAttribute('data-kit');
+  label.textContent=slot&&spec?spec.code:title;
+  if(spec?.kind==='route'){
+   const icon=document.createElement('span');icon.className='zsWalkIcon';
+   icon.innerHTML=surveySymbolIcon(k);card.replaceChildren(icon,label);
+  }else{
+   const pic=document.createElement('canvas');pic.width=132;pic.height=102;
+   paintEquipment(pic.getContext('2d'),devicePart(k),66,51,100);
+   card.replaceChildren(pic,label);
+  }
+  card.title=title;card.setAttribute('aria-label',title);
+ }
+ function zsWalkGroups(){
+  const furniture=Array.from(category.options).filter(o=>!o.closest('optgroup')&&!o.dataset.surveyGroup);
+  category.replaceChildren(...furniture);
+  category.options[0].textContent=deviceMode?'All groups':'All objects';
+  for(const option of furniture.slice(1))option.hidden=option.disabled=deviceMode;
+  category.hidden=false;
+  if(!deviceMode)return;
+  const entries=[...deviceTypes,...zsRouteTypes3d(site.discipline)].map(zsPick.describe);
+  for(const [title,members] of zsPick.by(entries,'group')){
+   const option=new Option(title,title);option.dataset.surveyGroup='';category.append(option);
+   const families=zsPick.by(members,'family');
+   if(families.size<2)continue;
+   const opt=document.createElement('optgroup');opt.label=title;
+   for(const family of families.keys())opt.append(new Option(family,title+' / '+family));
+   category.append(opt);
+  }
  }
  function deviceCards(){
-  const words=query.value.toLowerCase().trim().split(/\s+/);
-  const found=deviceTypes.filter(k=>words.every(t=>(typeName(k)+' '+k+' '+(zsSurveyTypes.get(k)?.terms||'')+' '+(zsSurveyTypes.get(k)?.group||'')+' '+devicePart(k)+(k==='mcp'?' manual call point':'')).toLowerCase().includes(t)));
+  const q=zsPick.fold(query.value),group=category.value;
+  const keys=[...deviceTypes,...zsRouteTypes3d(site.discipline)];
+  const found=keys.map(zsPick.describe).filter(item=>
+   (!group||item.group===group||item.group+' / '+item.family===group)&&
+   (!q||zsPick.matches(item,q)||zsPick.fold(item.type).includes(q)));
+  if(q){
+   const rank=item=>zsPick.fold(item.code)===q||zsPick.fold(item.name)===q?0:zsPick.fold(item.name).startsWith(q)?1:2;
+   found.sort((a,b)=>rank(a)-rank(b));
+  }
   const offset=page*18;grid.replaceChildren();
-  for(const k of found.slice(offset,offset+18)){
-   const b=document.createElement('button');b.dataset.equipment=k;deviceThumb(b,k);
-   const hint=document.createElement('small');hint.textContent=suggestedHeight(k).toFixed(2)+' m';b.append(hint);
-   b.onclick=()=>{library.close();deviceRecent=[k,...deviceRecent.filter(s=>s!==k)].slice(0,6);choose('@'+k);canvas.focus({preventScroll:true});};
+  for(const entry of found.slice(offset,offset+18)){
+   const k=entry.type,b=document.createElement('button');b.type='button';
+   b.dataset.equipment=k;b.setAttribute('aria-pressed',String('@'+k===kit));deviceThumb(b,k);
+   const hint=document.createElement('small');
+   hint.textContent=entry.kind==='route'?'Draw route':entry.kind==='marker'?'Plan marker':suggestedHeight(k).toFixed(2)+' m';
+   b.append(hint);
+   b.onclick=()=>{
+    library.close();
+    if(entry.kind==='route'){enterWalkRoute(k);return}
+    deviceRecent=[k,...deviceRecent.filter(s=>s!==k)].slice(0,6);
+    choose('@'+k);canvas.focus({preventScroll:true});
+   };
    grid.append(b);
   }
   btn('Count').textContent=found.length?(offset+1)+'–'+Math.min(found.length,offset+18)+' of '+found.length:'No matches';
   btn('Prev').disabled=!page;btn('Page').disabled=offset+18>=found.length;
-  if(!found.length)grid.textContent='Try another device name.';
+  if(!found.length)grid.textContent='Try another name or choose All groups.';
   grid.scrollTop=0;
  }
  function mountPoint(ray,cs,sn){
-  const type=kit.slice(1),kind=devicePart(type),ceiling=overheadKinds.has(kind);
+  const type=kit.slice(1),kind=devicePart(type),surface=zsMount3d(type),ceiling=surface==='ceiling';
   // Aim into the mounting plane for ceiling devices, or along the wall
   // face for wall equipment. A free-standing preview covers blank plans.
-  let reach=ceiling&&pitch>.06?(mountHeight-1.55)/Math.tan(pitch):3;
+  let reach=(ceiling||surface==='floor')&&Math.abs(pitch)>.04?(mountHeight-1.55)/Math.tan(pitch):3;
   if(!Number.isFinite(reach)||reach<.25)reach=3;
   reach=restrict(reach,.38,6.4);
-  const wall=ray.kind&&!ceiling;
-  if(wall)reach=Math.max(.05,ray.dist-.085);
+  const wall=ray.kind&&surface==='wall';
+  if(wall)reach=Math.max(.05,ray.dist-(typeof zsModelClearance==='function'?zsModelClearance(kind):.085));
   else if(ray.kind)reach=Math.min(reach,ray.dist-.18);
   const x=at.x+cs*reach,y=at.y+sn*reach;
   if(reach<.05||x<.02||y<.02||x>site.w-.02||y>site.h-.02)return null;
@@ -18266,16 +18966,11 @@ function roomGPU(canvas){
  }
  function placeDevice(){
   const p=ghost;if(!p?.clear||devices.length>=1500)return;
-  let n=1;const label=typeName(p.type),used=new Set(devices.map(o=>o.name));
-  while(used.has(label+' '+n))n++;
-  const name=label+' '+n,color=site.discipline==='fire'?'#d74e36':systemFor(site.discipline).accent||'#237a99';
-  const sym={id:uid(),type:p.type,x:p.x/site.w,y:p.y/site.h,scope:'survey',quickPlaceExact:true,reference:name,rotation:p.rotation,scale:1,color,
-   group:null,systemData:{},recordState:{state:'notRecorded'},survey3d:{height:p.z,basis:'assumed'}};
-  snapshot();additions.push(sym);
-  devices.push({...sym,name,x:p.x,y:p.y,glyph:p.type,original:sym});
-  rebuildFixtures();say(name+' placed');paint();
+  const {sym,preview}=zsNewSymbol3d(site,devices,p,btn('SymbolName').value);
+  snapshot();additions.push(sym);devices.push(preview);
+  rebuildFixtures();say(preview.name+' placed');paint();
  }
- const usableDevices=()=>devices.filter(o=>equipmentKind(o)&&o.glyph!=='cctvPost'&&o.type!=='cctvPost'&&(!site.demo||o.id));
+ const usableDevices=()=>devices.filter(o=>!zsMarker3d(o.glyph||o.type)&&equipmentKind(o)&&o.glyph!=='cctvPost'&&o.type!=='cctvPost'&&(!site.demo||o.id));
  function fillEndpoints(){
   const select=btn('Endpoint');
   select.replaceChildren(new Option(source?'Choose destination…':'Choose start…',''));
@@ -18324,10 +19019,10 @@ function roomGPU(canvas){
   if(kit==='link')connectTo(o);
  };
  btn('Switch').onclick=()=>choose(deviceMode?(recent[0]||'sofa'):'@'+(deviceRecent[0]||deviceTypes[0]));
- btn('Connect').onclick=()=>choose('link');
+ btn('Connect').onclick=()=>walkLine?finishWalkLine():choose('link');
  for(const [id,dz] of [['Lower',-.1],['Higher',.1]])btn(id).onclick=()=>{
-  mountHeight=restrict(Math.round((mountHeight+dz)*10)/10,.1,60);
-  if(deviceTool()&&overheadKinds.has(devicePart(kit.slice(1))))pitch=Math.atan2(mountHeight-1.55,3);
+  mountHeight=restrict(Math.round((mountHeight+dz)*100)/100,walkLine?0:.1,60);if(walkLine)pitch=Math.atan2(mountHeight-1.55,3);
+  if(deviceTool()&&zsMount3d(kit.slice(1))!=='wall')pitch=Math.atan2(mountHeight-1.55,3);
   dirty=true;
  };
  function paintDesign(project,ray,cs,sn,w,h,scale,update){
@@ -18335,7 +19030,7 @@ function roomGPU(canvas){
   pointed=null;ghost=null;
   let best=50*scale;
   if(link)for(const o of devices){
-   if(!equipmentKind(o)||o.glyph==='cctvPost')continue;
+   if(zsMarker3d(o.glyph||o.type)||!equipmentKind(o)||o.glyph==='cctvPost')continue;
    const p=project({x:o.x,y:o.y,z:heightOf(o)});if(!p?.visible)continue;
    const dist=Math.hypot(o.x-at.x,o.y-at.y),delta=Math.hypot(p.x-w/2,p.y-h/2);
    if(!dist||dist>25||delta>best&&o!==source)continue;
@@ -18362,10 +19057,10 @@ function roomGPU(canvas){
      c.strokeStyle=ghost.clear?'#67ffd9':'#ff645b';c.lineWidth=2*scale;c.beginPath();c.arc(p.x,p.y,size*.54,0,Math.PI*2);c.stroke();
     }else ghost=null;
    }
-   update('Apply','disabled',!ghost?.clear||devices.length>=1500);update('Apply','textContent','Place device');
-   update('Tip','textContent',tip||(devices.length===1?'Place a second device to start a cable':'Drag to aim · adjust height with − / +'));
+   update('Apply','disabled',!ghost?.clear||devices.length>=1500);update('Apply','textContent',zsMarker3d(type)?'Place marker':'Place device');
+   update('Tip','textContent',tip||(zsMarker3d(type)?'Aim at a wall or a clear spot':usableDevices().length===1?'Place a second device to start a cable':'Drag to aim · adjust height with − / +'));
    update('Aim','textContent',!ghost?'Look towards the room':!ghost.clear?'Occupied':typeName(type)+' · '+mountHeight.toFixed(2)+' m');
-   update('Info','textContent',devices.length+' devices · '+(ghost?.wall?'Wall':overheadKinds.has(devicePart(type))?'Ceiling':'Free placement')+' · '+(ghost?.rotation||0)+'°');
+   update('Info','textContent',devices.length+' symbols · '+(ghost?.wall?'Wall':zsMount3d(type)==='ceiling'?'Ceiling':zsMount3d(type)==='floor'?'Floor':'Free placement')+' · '+(ghost?.rotation||0)+'°');
    update('Remove','disabled',true);
   }
   update('Rotate','textContent','Turn 45°');update('Undo','disabled',!steps.length);
@@ -18642,13 +19337,19 @@ function roomGPU(canvas){
  btn('Page').onclick=()=>{page++;showItems()};
  btn('Dismiss').onclick=()=>library.close();
  library.oncancel=e=>e.stopPropagation();
- library.onkeydown=e=>e.stopPropagation();
+ library.onkeydown=e=>{
+  e.stopPropagation();
+  if(e.target===query&&e.key==='Enter'&&!e.isComposing){
+   e.preventDefault();if(grid.children.length===1)grid.firstElementChild.click();else query.blur();
+  }
+ };
  btn('More').onclick=()=>{
   if(hand){say('Set or cancel the bend first.');return;}
   keys.clear();resetPad();look=null;
-  category.hidden=deviceMode;
+  zsWalkGroups();
   btn('CatalogueName').textContent=deviceMode?'Device catalogue':'Object catalogue';
-  query.placeholder=deviceMode?'Search devices':'Search furniture';
+  query.placeholder=deviceMode?'Search symbols':'Search furniture';
+  query.setAttribute('aria-label',query.placeholder);library.setAttribute('aria-label',btn('CatalogueName').textContent);
   page=0;category.value='';query.value='';showItems();library.showModal();btn('Dismiss').focus();
  };
  btn('Rotate').onclick=()=>{
@@ -18711,6 +19412,7 @@ function roomGPU(canvas){
   say('Walk closer to the run or choose Next run.');
  }
  function choose(type){
+  exitWalkLine();
   if(hand){hand=null;say('Unplaced bend cancelled.');}
   if(type==='wire'&&!rows.length)type='link';
   const wasPlacing=deviceMode&&deviceTool();
@@ -18726,6 +19428,10 @@ function roomGPU(canvas){
   btn('Switch').hidden=overhead;btn('Switch').textContent=deviceMode?'Furniture':'Devices';
   btn('Connect').hidden=overhead||link||(!placing&&!wire)||usableDevices().length<2;
   btn('Mount').hidden=!placing;btn('Endpoint').hidden=!link;
+  btn('More').setAttribute('aria-label',deviceMode?'Browse all symbols':'Browse all objects');
+  btn('SymbolName').hidden=!placing||!zsNameable3d(kit.slice(1));
+  btn('SymbolName').value='';
+
   btn('ZoomIn').hidden=btn('ZoomOut').hidden=!overhead;
   btn('Origin').hidden=deviceMode||wire||overhead||!isFire();
   if(placing){
@@ -18734,6 +19440,72 @@ function roomGPU(canvas){
   else if(wire)focus();else if(pitch>-.1)pitch=-.49;
   if(overhead){btn('Focus').textContent='Fit';btn('Rotate').textContent='Rotate';}else btn('Focus').textContent='Centre';
   dlg.style.setProperty('--base',(dlg.querySelector('footer').offsetHeight+5)+'px');
+ }
+ // The walk editor keeps one unfinished trace outside the saved row list.
+ // Finishing adds one undo step, even when the trace contains many bends.
+ let walkLine=null;
+ function exitWalkLine() {
+  if(!walkLine)return;
+  walkLine=null;
+  btn('Tools').hidden=false;btn('Connect').textContent='New cable';btn('Connect').disabled=false;
+  btn('Save').disabled=false;btn('Focus').hidden=false;
+ }
+ function enterWalkRoute(type) {
+  if(overhead||!zsLineTypes(site.discipline).some(o=>o.type===type))return false;
+  choose('surveyTrace');
+  deviceMode=true;
+  walkLine={type,points:[],next:null};
+  mountHeight=zsLineHeight(type);pitch=Math.atan2(mountHeight-1.55,3);
+  btn('Title').textContent=zsSurveyTypes.get(type).name;
+  btn('Tools').hidden=btn('Switch').hidden=btn('Origin').hidden=btn('Focus').hidden=true;
+  btn('Mount').hidden=btn('Connect').hidden=false;
+  btn('Connect').textContent='Finish line';
+  btn('Remove').textContent='Cancel line';
+  dlg.style.setProperty('--base',(dlg.querySelector('footer').offsetHeight+5)+'px');
+  dirty=true;paint();return true;
+ }
+ function paintWalkLine(project,ray,cs,sn,scale,update) {
+  const {points}=walkLine;
+  const ratio=(mountHeight-1.55)/Math.tan(pitch);
+  let ahead=restrict(ratio>0&&Number.isFinite(ratio)?ratio:3,.3,6.4);
+  if(ray.kind)ahead=Math.min(ahead,ray.dist-.04);
+  const next={x:(at.x+cs*ahead)/site.w,y:(at.y+sn*ahead)/site.h,z:mountHeight};
+  const inside=ahead>.02&&valid(next.x,0,1)&&valid(next.y,0,1);
+  const available=inside&&points.length<20000&&(!points.length||distance(points.at(-1),next)>=.02);
+  walkLine.next=available?next:null;
+  const projected=points.map(q=>project(metres(q)));
+  if(inside)projected.push(project(metres(next)));
+  c.save();c.lineCap='round';c.lineJoin='round';
+  for(let i=0;i<projected.length;i++){
+   const p=projected[i],prev=projected[i-1];
+   if(!p)continue;
+   if(prev&&(p.visible||prev.visible)){
+    c.beginPath();c.moveTo(prev.x,prev.y);c.lineTo(p.x,p.y);
+    c.strokeStyle='#10283a';c.lineWidth=scale*5;c.stroke();
+    c.strokeStyle=i===points.length?'#ffb453':'#72ffdf';c.lineWidth=scale*2.5;c.stroke();
+   }
+   if(p.visible){
+    c.beginPath();c.arc(p.x,p.y,scale*(i===points.length?7:4),0,Math.PI*2);
+    c.fillStyle=i===points.length?'#ffb453':'#72ffdf';c.fill();c.lineWidth=scale*1.5;c.strokeStyle='#10283a';c.stroke();
+   }
+  }
+  c.restore();
+  update('Apply','disabled',!available);
+  update('Apply','textContent',points.length?'Add point':'Start line');
+  update('Connect','disabled',!zsLineHasSpan(points));
+  update('Remove','disabled',false);
+  update('Undo','disabled',!points.length);
+  update('Save','disabled',!!points.length&&!zsLineHasSpan(points));
+  update('Aim','textContent',inside?mountHeight.toFixed(2)+' m high · '+length(points).toFixed(2)+' m drawn':'Look inside the floor');
+  update('Tip','textContent','Drag to aim the orange point. Use ±10 cm to adjust its height.');
+  update('Info','textContent',zsSurveyTypes.get(walkLine.type).name+' · '+points.length+' points');
+ }
+ function finishWalkLine(edit=true) {
+  if(!walkLine||!zsLineHasSpan(walkLine.points))return false;
+  snapshot();rows.push(createLineRow(site,walkLine.type,walkLine.points));run=rows.length-1;
+  exitWalkLine();
+  if(edit){choose('wire');say('Line added · aim at it to edit bends.');paint();}
+  return true;
  }
  function pointLook(){
   const d=hand.reach;
@@ -18811,7 +19583,7 @@ function roomGPU(canvas){
    const list=on?preview:row.points;
    if(gpu){
     if(on)activeRun=runs.length;
-    const path=list.map(metres);path.ports=(row.start.device?1:0)|(row.end.device?2:0);
+    const path=list.map(metres);path.zsRoute=row.c.zsRoute;path.ports=(row.start.device?1:0)|(row.end.device?2:0);
     runs.push(path);if(!on||hand)continue;
    }
    for(let i=1;i<list.length;i++){
@@ -18832,7 +19604,7 @@ function roomGPU(canvas){
     }
     if(gpu)continue;
     c.lineJoin='round';c.lineCap='round';c.strokeStyle='#0d1724';c.lineWidth=scale*(on?7:4);c.stroke();
-    c.strokeStyle=on?'#ffae4c':'#49d4c6';c.lineWidth=scale*(on?4:2);c.stroke();
+    c.strokeStyle=on?'#ffae4c':row.surveyLine?row.c.color:'#49d4c6';c.lineWidth=scale*(on?4:2);c.stroke();
    }
    if(gpu)continue;
    for(const [i,q] of list.entries()){
@@ -18857,9 +19629,15 @@ function roomGPU(canvas){
    const node=btn(id);if(node[key]!==value)node[key]=value;
   }
   showSize();
+  if(walkLine){paintWalkLine(project,ray,cs,sn,scale,update);return;}
   if(deviceMode){
    update('Connect','hidden',kit==='link'||usableDevices().length<2);
-   paintDesign(project,ray,cs,sn,w,h,scale,update);return;
+   paintDesign(project,ray,cs,sn,w,h,scale,update);
+   if(!tip&&kit!=='link'){
+    const caption=zs3dFocus(layout,project,at,w,h,scale);
+    if(caption)update('Tip','textContent',caption);
+   }
+   return;
   }
   update('Apply','disabled',cable?!hand&&!pick:!can);
   update('Apply','textContent',cable?(hand?'Set bend':pick?.replace?'Move bend':'Add bend'):furnishing?(loadTypes[kit].label.length>12?'Place item':'Place '+loadTypes[kit].label.toLowerCase()):'Place block');
@@ -18876,6 +19654,10 @@ function roomGPU(canvas){
     aim&&!can?loadTypes[aim.type].label+' · Selected':!target?'Aim at the floor':can?(furnishing?fuel.label+' · '+itemSize(target).slice(0,2).join(' × ')+' m':'Top '+((target.level+1)*.5).toFixed(1)+' m'):'Needs more space');
   update('Info','textContent',cable?(run+1)+' / '+rows.length+' · '+(r.leg.to===r.c.panelId?'Return · ':'')+r.start.name+' → '+r.end.name+' · '+length(preview).toFixed(2)+' m':
    blocks.length+' placed  ·  '+fuel.label+(isFire()?' · '+(fuel.preset?'Sample ':'')+fuel.kw+' kW · Smoke+ only':''));
+  if(!tip&&!cable&&!aim){
+   const caption=zs3dFocus(layout,project,at,w,h,scale);
+   if(caption)update('Tip','textContent',caption);
+  }
  }
  btn('Origin').onclick=()=>{
   const q=aim||target;if(!q)return;
@@ -18911,7 +19693,7 @@ function roomGPU(canvas){
    }
    dirty=true;
   }
-  if(!overhead&&!flight&&forward>.15&&!hand&&!source&&layout.links.length){
+  if(!overhead&&!flight&&forward>.15&&!hand&&!source&&!walkLine&&layout.links.length){
    const near=nearFlights(layout.links,at,layout.walls);
    if(near.length===1&&near[0].number!==arrived&&entersFlight(near[0],at,ox,oy))walkFlight(near[0],false);
   }
@@ -18953,6 +19735,7 @@ function roomGPU(canvas){
   if(overhead||flight)return;
   const glove=btn('Glove');glove.classList.remove('use');void glove.getBoundingClientRect();glove.classList.add('use');
   if(dirty){paint();dirty=false;}
+  if(walkLine){if(walkLine.next)walkLine.points.push(walkLine.next);paint();return;}
   if(deviceTool()){placeDevice();return;}
   if(kit==='link'){connectTo(pointed?.o);return;}
   if(kit==='wire'){
@@ -18976,6 +19759,7 @@ function roomGPU(canvas){
   paint();
  };
  btn('Undo').onclick=()=>{
+  if(walkLine){walkLine.points.pop();paint();return;}
   if(!steps.length)return;
   const snap=steps.pop();hand=source=aim=null;blocks=snap.blocks;origin=snap.origin;
   additions.length=snap.n;devices.length=snap.count;rows.length=snap.cables.length;
@@ -18987,6 +19771,7 @@ function roomGPU(canvas){
   dirty=true;paint();
  };
  btn('Remove').onclick=()=>{
+  if(walkLine){choose('@'+(deviceRecent[0]||deviceTypes[0]));paint();return;}
   if(kit==='link'){source=null;fillEndpoints();dirty=true;return;}
   if(deviceTool())return;
   if(kit!=='wire'&&aim&&blocks.includes(aim)){snapshot();blocks.splice(blocks.indexOf(aim),1);aim=null;dirty=true;}
@@ -19010,9 +19795,9 @@ function roomGPU(canvas){
   btn(id).onclick=()=>{if(!hand)return;const z=pointLook().z;
    hand.reach=restrict(hand.reach+dr,.3,30);pitch=Math.atan2(restrict(z+dz,0,60)-1.55,hand.reach);dirty=true;};
  }
- const leave=()=>{if(!pendingEdits()||confirm('Discard your changes since opening Walk & build?'))dlg.close();};
+ const leave=()=>{if(!pendingEdits()&&!walkLine?.points.length||confirm('Discard your changes since opening Walk & build?'))dlg.close();};
  btn('Cancel').onclick=leave;dlg.oncancel=e=>{e.preventDefault();if(library.open)library.close();else leave();};
- dlg.onclose=()=>{cancelAnimationFrame(frame);keys.clear();resetPad();flight=null;book=[];choices=[];current=walkModel=null;};
+ dlg.onclose=()=>{cancelAnimationFrame(frame);exitWalkLine();keys.clear();resetPad();flight=null;book=[];choices=[];current=walkModel=null;};
  function applyDraft(q){
   const {blocks,rows,additions}=q.draft,data=q.data;
   data.fuelBlocks=cbEditClone(blocks);
@@ -19030,6 +19815,7 @@ function roomGPU(canvas){
    }
   }
   for(const row of rows){
+   if(row.surveyLine){zsStoreLine(row,q.local,data);continue;}
    const {points,leg,c,original,initial}=row;
    if(wirePaired(row)||JSON.stringify(points)===initial)continue;
    if(!row.follows&&JSON.stringify(points)===JSON.stringify(original))delete leg.bends3d;
@@ -19041,10 +19827,11 @@ function roomGPU(canvas){
   if(!state.floors.includes(q.floor)||q.local.project!==currentProject||
      (q.floor.id===state.activeFloor?state:q.floor.data)!==q.data)return false;
   const existing=wireCircuits(q.data);
-  return q.draft.rows.every(r=>r.draft||existing.includes(r.c)&&r.c.legs.includes(r.leg));
+  return q.draft.rows.every(r=>r.surveyLine?zsCanStoreLine(r,q.data):r.draft||existing.includes(r.c)&&r.c.legs.includes(r.leg));
  }
  btn('Save').onclick=()=>{
   if(hand||flight)return;
+  if(walkLine?.points.length&&!finishWalkLine(false))return;
   if(!pendingEdits()){dlg.close();return;}
   storeFloor();
   const edits=book.filter(q=>q.draft?.steps.length),home=book.find(q=>q.data===state)?.draft;
@@ -19056,9 +19843,9 @@ function roomGPU(canvas){
    for(const q of edits)applyDraft(q);
    changed();
    if(fromPlan){dlg.close();return;}
-   if(model.parts||edits.some(q=>q.draft.additions.length||q.draft.rows.some(r=>r.draft))){
+   if(model.parts||edits.some(q=>q.draft.additions.length||q.draft.rows.some(r=>r.draft||r.created))){
     dlg.close();open(false);
-    if(home?.rows.length)setWireVisible(true);
+    if(home?.rows.length&&!model.parts){el('WireShow').hidden=false;setWireVisible(true);}
     if(home?.origin){fire.origin=home.origin;fire.edit='';fireUi();}
     draw();return;
    }
@@ -19090,7 +19877,7 @@ function roomGPU(canvas){
  pad.onpointermove=pushPad;
  pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(stick===e.pointerId)resetPad();};
  dlg.onkeydown=e=>{
-  const k=e.key.toLowerCase();e.stopPropagation();if(e.target===range&&k.startsWith('arrow'))return;
+  const k=e.key.toLowerCase();e.stopPropagation();if(e.target===btn('SymbolName'))return;if(e.target===range&&k.startsWith('arrow'))return;
   if(['w','a','s','d','shift'].includes(k)||k.startsWith('arrow')){e.preventDefault();keys.add(k);}
   if(k==='e'&&!e.repeat&&!btn('Stairs').hidden)btn('StairA').click();
   if(k===' '&&e.target===canvas){e.preventDefault();if(!e.repeat)btn('Apply').click();}
@@ -19099,7 +19886,14 @@ function roomGPU(canvas){
  window.addEventListener('blur',()=>{keys.clear();resetPad();look=null;});
  new ResizeObserver(()=>{dirty=true;dlg.style.setProperty('--base',(dlg.querySelector('footer').offsetHeight+5)+'px');}).observe(canvas);
  el('DesignFirst').onclick=el('Walk4').onclick=el('WalkLoad').onclick=()=>start();
- el('RouteFirst').onclick=()=>start(true);
+ el('RouteFirst').onclick=()=>{
+  start(true);
+  if(!dlg.open||rows.length||usableDevices().length>=2)return;
+  btn('More').click();
+  if(Array.from(category.options).some(o=>o.value==='Cable routes')){
+   category.value='Cable routes';showItems();
+  }
+ };
  el('DeviceFirst').onclick=()=>start('devices');
  el('Objects').onclick=()=>start('top');
  $('surveyObjects').onclick=()=>{closeToolMenus();start('survey');};
@@ -19151,6 +19945,99 @@ function wirePath(path,start,end){
    if(b.z!==2.4||original.length===1)original.push(b);
    return original;
 }
+// Survey routes and device circuits share projection, selection and bend tools.
+// Survey routes remain separate from circuit legs and preserve their own rates.
+function zsLineTypes(system) {
+ return surveyCatalogue.filter(s=>s.kind==='route'&&(s.system==='all'||s.system===system));
+}
+function zsLineHeight(type) {
+ return type==='routeDuct'?0:2.4;
+}
+function zsLineColour(type) {
+ return type==='fireSamplingPipe'?'#216a88':
+  ['routeTray','routeLadder','routeBasket'].includes(type)?'#267655':
+  ['routePvc','routeMetal','routeTrunking','routeFlex'].includes(type)?'#86542c':'#515982';
+}
+function zsLineExists(data) {
+ return (data?.existingCables||[]).some(o=>surveyLineType(o)&&recordState(o)!=='removed');
+}
+function zsLineRow(site,line,created=false) {
+ const spec=surveyLineType(line);
+ if(!spec||recordState(line)==='removed'||!Array.isArray(line.points)||line.points.length<2)return null;
+ const levels=line.zsHeights, hasLevels=Array.isArray(levels)&&levels.length===line.points.length&&levels.every(z=>valid(z,0,60));
+ const original=line.points.map((p,i)=>point(p.x,p.y,hasLevels?levels[i]:zsLineHeight(spec.type)));
+ const port=(p,name)=>({name,z:p.z,device:true,assumed:!hasLevels});
+ const c={id:'survey:'+line.id,name:spec.name,color:zsLineColour(spec.type),zsRoute:spec.type};
+ return {surveyLine:line,created,c,leg:{from:c.id+'/a',to:c.id+'/b'},
+   start:port(original[0],spec.name),end:port(original.at(-1),spec.code),
+   original,points:original.slice(),initial:created?'':JSON.stringify(original)};
+}
+function createLineRow(site,type,points) {
+ const status=type==='routeExisting'?'existing':type==='routeProposed'?'proposed':'notRecorded';
+ return zsLineRow(site,{id:uid(),zsRoute:type,name:zsSurveyTypes.get(type).name,scope:'survey',
+  recordState:{state:status},points,zsHeights:points.map(p=>p.z)},true);
+}
+function zsLineHasSpan(points) {
+ return points.length>=2&&points.length<=20000&&points.some((p,i)=>i>0&&Math.hypot(p.x-points[i-1].x,p.y-points[i-1].y)>1e-6);
+}
+function zsCanStoreLine(row,data) {
+ const lines=data.existingCables||[];
+ return (row.created?!lines.some(o=>o.id===row.surveyLine.id):lines.includes(row.surveyLine))&&zsLineHasSpan(row.points);
+}
+function zsStoreLine(row,site,data) {
+ if(!row.created&&JSON.stringify(row.points)===row.initial)return;
+ const line=row.surveyLine;
+ line.points=row.points.map(({x,y})=>({x,y}));
+ line.zsRouteWidth=site.zsRouteWidth;line.zsRouteHeight=site.zsRouteHeight;
+ line.zsHeights=row.points.map(p=>p.z);
+ if(row.created)(data.existingCables??=[]).push(line);
+ (data.layers??={}).symbols=true;
+ recordFilter.add(recordState(line));
+}
+let openTypedWire;
+function enterCutawayRoute(type) {
+ if(!model||model.demo||model.parts||model.approx||model.uncalibrated)return false;
+ if(!zsLineTypes(model.discipline).some(s=>s.type===type))return false;
+ openTypedWire(type);
+ return true;
+}
+function zsCompositeLines(scene) {
+ if(!scene.parts)return wireRoutes(scene).filter(r=>!wirePaired(r));
+ const result=[];
+ for(const q of scene.parts){
+  const data=q.local.floor===state.activeFloor?state:state.floors.find(f=>f.id===q.local.floor)?.data;
+  if(!data||q.local.approx||q.local.uncalibrated)continue;
+  for(const line of data.existingCables||[]){
+   const row=zsLineRow(q.local,line);
+   if(row)result.push({...row,points:row.points.map(p=>point((q.x+p.x*q.w)/scene.w,p.y*q.h/scene.h,p.z))});
+  }
+ }
+ return result;
+}
+function zsSurveySurface(site) {
+ if(!site.parts)return zsLineExists(state);
+ return site.parts.some(q=>!q.local.approx&&zsLineExists(q.local.floor===state.activeFloor?state:state.floors.find(f=>f.id===q.local.floor)?.data));
+}
+// Illustrative profiles only. Their dimensions never enter the measured path.
+function zsLineMesh(box,p,q,type,on,compact) {
+ const dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z;
+ const length=Math.hypot(dx,dy,dz),az=Math.atan2(dy,dx),tilt=Math.atan2(dz,Math.hypot(dx,dy));
+ if(!length)return;
+ const ink=on?'#ff8125':zsLineColour(type);
+ const segment=(fraction,offset,span,width,height,round=0)=>box(
+  p.x+dx*fraction-Math.sin(az)*offset,p.y+dy*fraction+Math.cos(az)*offset,p.z+dz*fraction,
+  span,width,height,ink,round,on?6:0,az,tilt);
+ if(!compact&&['routeLadder','routeTray','routeBasket'].includes(type)){
+  for(const side of [-1,1])segment(.5,.078*side,length,.016,.068);
+  if(type==='routeTray')segment(.5,0,length,.145,.014);
+  else {
+   const n=Math.min(48,Math.ceil(length/(type==='routeBasket'?.16:.35)));
+   for(let j=0;j<n;j++)segment((j+.5)/n,0,.018,.15,.018);
+   if(type==='routeBasket')segment(.5,0,length,.009,.009);
+  }
+ }else if(zsSurveyTypes.get(type)?.shape==='pipe')segment(.5,0,length,.045,.045,compact?0:.022);
+ else segment(.5,0,length,.105,.065);
+}
 function wireRoutes(site,data=state){
  const devices=new Map(site.devices.map(o=>[o.id,o])),rows=[];
  function mount(id){
@@ -19171,6 +20058,10 @@ function wireRoutes(site,data=state){
   }
   if(c.type==='addressable')pairWireReturn(rows.slice(first));
  }
+ if(!site.demo&&!site.approx&&!site.uncalibrated)for(const line of data.existingCables||[]){
+  const row=zsLineRow(site,line);
+  if(row)rows.push(row);
+ }
  return rows;
 }
 (()=>{
@@ -19182,7 +20073,90 @@ function wireRoutes(site,data=state){
  const active=row=>!run.value||row.c.id===run.value;
  const label=p=>p.name+(p.assumed?'*':'');
  const selectedPoint=()=>sel&&(sel.point?sel.row.points[sel.i]:at(sel.row.points[sel.i],sel.row.points[sel.i+1],sel.f));
- const changed=()=>rows.filter(r=>JSON.stringify(r.points)!==r.initial);
+ const changedWireRows=()=>rows.filter(r=>JSON.stringify(r.points)!==r.initial);
+ // Draw on a horizontal plane. Orbit or pinch to check the route, then
+ // lift or move any section with the same tools used for circuit wiring.
+ let lineDraft=null;
+ const wireType=$('wNewLine');
+ function setTrace(type) {
+  sel=drag=null;run.value='';
+  lineDraft=type?{type,points:[],redo:[]}:null;
+  $('wTrace').hidden=!lineDraft;$('wModes').hidden=!!lineDraft;
+  run.hidden=!!lineDraft;
+  wireType.value=type||'';
+  if(type)$('wPlane').value=zsLineHeight(type);
+  setMode('View');
+ }
+ function lineHit(p) {
+  const z=$('wPlane').valueAsNumber;
+  if(!valid(z,0,60))return null;
+  const across=(p.x-W/2-panX)/S;
+  const along=((p.y-H/2-14-panY)/S-(site.wireTop/2-z)*rise)/foreshorten;
+  const x=.5+(across*cos+along*sin)/site.w;
+  const y=.5+(-across*sin+along*cos)/site.h;
+  if(!valid(x,0,1)||!valid(y,0,1))return null;
+  return {x,y,z};
+ }
+ function tapWirePoint(p) {
+  const next=lineHit(p),{points,redo}=lineDraft;
+  if(!next||points.length>=20000||points.length&&length(next,points.at(-1))<.01)return;
+  points.push(next);redo.length=0;
+ }
+ function paintWireDraft(screen,line,dot) {
+  const {points,type,redo}=lineDraft;
+  const projected=points.map(screen);
+  let metres=0;
+  if(points.length){
+   for(let i=1;i<points.length;i++)metres+=length(points[i-1],points[i]);
+   line(projected,'#10283a',6);line(projected,'#70ffdb',3.5);
+   for(const p of projected)dot(p,4,'#70ffdb','#10283a');
+  }
+  const complete=zsLineHasSpan(points);
+  $('wInfo').textContent=zsSurveyTypes.get(type).name+' · '+(points.length?metres.toFixed(2)+' m':'Tap the start');
+  $('wUndo').disabled=!points.length;$('wRedo').disabled=!redo.length;
+  $('wTraceFinish').disabled=$('wApply').disabled=!complete;
+  $('wHint').textContent='Tap a point at the chosen height. Drag to orbit or pinch to zoom.';
+ }
+ function finishWireLine() {
+  if(!lineDraft||!zsLineHasSpan(lineDraft.points))return false;
+  const row=createLineRow(site,lineDraft.type,lineDraft.points);
+  rows.push(row);run.add(new Option(row.c.name,row.c.id));
+  undo.push({row,added:true});redo.length=0;
+  setTrace(null);run.value=row.c.id;
+  site.wireTop=Math.max(site.wireTop,...row.points.map(p=>p.z));
+  setMode('Lift');
+  return true;
+ }
+ function undoLinePoint(forward) {
+  const {points,redo}=lineDraft;
+  if(forward&&redo.length)points.push(redo.pop());
+  if(!forward&&points.length)redo.push(points.pop());
+  display();
+ }
+ function toggleLine(row,add) {
+  sel=null;run.value='';
+  if(add){
+   rows.push(row);run.add(new Option(row.c.name,row.c.id));run.value=row.c.id;
+  }else{
+   rows.splice(rows.indexOf(row),1);
+   Array.from(run.options).find(o=>o.value===row.c.id)?.remove();
+  }
+  display();
+ }
+ wireType.onchange=()=>{
+  const type=wireType.value;
+  if(!type)return;
+  if(lineDraft){lineDraft.type=type;display();}
+  else setTrace(type);
+ };
+ $('wTraceCancel').onclick=()=>setTrace(null);
+ $('wTraceFinish').onclick=finishWireLine;
+ $('wPlane').onchange=()=>{
+  const z=$('wPlane').valueAsNumber;
+  if(!valid(z,0,60))$('wPlane').value=zsLineHeight(lineDraft.type);
+  else if(z>site.wireTop){site.wireTop=z;display();}
+ };
+ openTypedWire=type=>{if(openWire())setTrace(type);};
  const enabled=()=>mode==='Lift'||mode==='XY';
  function display(){
   if(!dlg.open)return;
@@ -19264,13 +20238,17 @@ function wireRoutes(site,data=state){
    note((row.c.name||'Run')+' · '+label(row.start)+' → '+label(row.end));
    if(document.activeElement!==$('wZ'))$('wZ').value=+p.z.toFixed(3);
    $('wBend').textContent=point?'Remove bend':'+ Bend';
-  }else info.textContent=rows.filter(active).length+' cable legs';
+   $('wBend').disabled=!!(point&&row.surveyLine&&(i===0||i===ps.length-1));
+  }else {const n=rows.filter(active).length;info.textContent=n?n+(n===1?' run':' runs'):'Choose + Route';}
   note(metric?'Shown length '+total.toFixed(2)+' m · * assumed mount':'Unscaled plan · calibrate for length');
   $('wEdit').hidden=!enabled();$('wEdit').style.visibility=sel?'visible':'hidden';
   $('wUndo').disabled=!undo.length;$('wRedo').disabled=!redo.length;
   $('wApply').disabled=!undo.length;
   $('wHint').textContent=mode==='View'?'Drag to orbit · pinch to zoom or pan · select Lift / slide to edit. Dashed plane at 2.4 m.':mode==='Pan'?'Drag to pan the floor. Pinch or use + and − to zoom.':
    (mode==='Lift'?'Drag up or down for height, sideways to slide.':'Drag in the floor plane at constant height.')+' '+(!sel?'Tap cable to add a bend. Device ends stay fixed.':sel.point?'Drag the highlighted bend.':'Add a bend at the ring or drag the whole section.');
+  if(lineDraft)paintWireDraft(screen,line,dot);
+  else if(enabled()&&!sel&&projected.length&&projected.every(r=>r.row.surveyLine))
+   $('wHint').textContent=mode==='Lift'?'Drag a point or section up or down to set its height.':'Drag a point or section to move it on the plan.';
  }
  function fit(){
   site.wireTop=2.4;for(const [,z] of site.wireWalls)site.wireTop=Math.max(site.wireTop,z);
@@ -19283,22 +20261,26 @@ function wireRoutes(site,data=state){
   cv.style.cursor=enabled()?'crosshair':'grab';display();
  }
  function openWire(){
-  if(!img||!wireCircuits().length){uiToast('Complete a cable run on this floor first','warn');return;}
+  if(!img)return false;
   site=buildModel(false);rows=wireRoutes(site);
-  if(!rows.length){uiToast('Check the device connections on this floor','warn');return;}
+  if(!rows.length&&site.approx){uiToast('Calibrate this floor first','warn');return false;}
   site.wireWalls=site.walls.map(pair=>[pair,wallPreviewValue(wallPreviewId(pair,site))??visualWallHeight]);
   for(const r of rows)r.initial=JSON.stringify(r.points);
   $('wFloor').textContent=site.name+(site.approx?' · illustrative scale':' · calibrated');
-  run.replaceChildren(new Option('All circuits',''));
+  lineDraft=null;run.hidden=false;$('wTrace').hidden=true;$('wModes').hidden=false;
+  wireType.hidden=!!site.approx;wireType.replaceChildren(new Option('+ Route',''));
+  wireType.firstChild.disabled=true;
+  for(const spec of zsLineTypes(site.discipline))wireType.add(new Option(spec.name,spec.type));
+  run.replaceChildren(new Option('All runs',''));
   for(const c of new Set(rows.map(r=>r.c)))run.add(new Option(c.name||'Circuit '+run.length,c.id));
   pointers.clear();drag=pinch=sel=null;undo.length=redo.length=0;
-  dlg.showModal();fit();setMode('View');
+  dlg.showModal();fit();setMode('View');return true;
  }
  $('cbWire').onclick=$('cbWireHome').onclick=el('WireOpen').onclick=openWire;
  for(const m of ['View','Lift','XY','Pan'])$('w'+m).onclick=()=>setMode(m);
  $('wFit').onclick=fit;
  $('wWalls').onclick=e=>{showWalls=!showWalls;e.currentTarget.setAttribute('aria-pressed',String(showWalls));display();};
- $('wPlan').onclick=()=>{az=0;tilt=Math.PI/2;panX=panY=0;setMode('XY');};
+ $('wPlan').onclick=()=>{az=0;tilt=Math.PI/2;panX=panY=0;setMode(lineDraft?'View':'XY');};
  run.onchange=()=>{sel=null;display();};
  new ResizeObserver(display).observe(cv);
  function store(row,before){
@@ -19307,27 +20289,31 @@ function wireRoutes(site,data=state){
  }
  function restoreStep(from,to,key){
   const item=from.pop();if(!item)return;
+  if(item.added){to.push(item);toggleLine(item.row,key==='after');return;}
   item.row.points=item[key];to.push(item);sel=null;if(!active(item.row))run.value=item.row.c.id;display();
  }
- $('wUndo').onclick=()=>restoreStep(undo,redo,'before');
- $('wRedo').onclick=()=>restoreStep(redo,undo,'after');
+ $('wUndo').onclick=()=>lineDraft?undoLinePoint(false):restoreStep(undo,redo,'before');
+ $('wRedo').onclick=()=>lineDraft?undoLinePoint(true):restoreStep(redo,undo,'after');
  function close(save){
-  const edits=changed();
-  if(!save&&edits.length&&!confirm('Discard unsaved 3D cable edits?'))return;
+  if(save&&lineDraft&&!finishWireLine())return;
+  const edits=changedWireRows();
+  if(!save&&(edits.length||lineDraft?.points.length)&&!confirm('Discard unsaved 3D cable edits?'))return;
   if(save&&edits.length){
-   if(site.floor!==state.activeFloor||site.project!==currentProject||edits.some(r=>!state.circuits.includes(r.c)||!r.c.legs.includes(r.leg)||cbCircuitIssue(r.c))){
+   if(site.floor!==state.activeFloor||site.project!==currentProject||edits.some(r=>r.surveyLine?!zsCanStoreLine(r,state):!state.circuits.includes(r.c)||!r.c.legs.includes(r.leg)||cbCircuitIssue(r.c))){
     $('wHint').textContent='The floor changed. Reopen the 3D as-fit to review the current cables.';return;
    }
    push();
-   for(const {c,leg,points,original} of edits){
+   for(const row of edits){
+    if(row.surveyLine){zsStoreLine(row,site,state);continue;}
+    const {c,leg,points,original}=row;
     if(JSON.stringify(points)===JSON.stringify(original))delete leg.bends3d;
     else leg.bends3d=points.slice(1,-1);
     c.updatedAt=Date.now();
    }
-   syncFloor();persist();
+   changed();
   }
-  dlg.close();site=rows=projected=drag=pinch=sel=null;pointers.clear();undo.length=redo.length=0;
-  if(save&&edits.length){if(d.open){setWireVisible(true);draw();}else uiToast('3D cable route saved','success');}
+  lineDraft=null;dlg.close();site=rows=projected=drag=pinch=sel=null;pointers.clear();undo.length=redo.length=0;
+  if(save&&edits.length){if(d.open){el('WireShow').hidden=false;el('RouteFirst').disabled=false;el('RouteHint').textContent='Connect devices or edit cable bends';setWireVisible(true);draw();}else uiToast('3D cable route saved','success');}
  }
  dlg.oncancel=e=>{e.preventDefault();close(false);};
  dlg.onkeydown=e=>e.stopPropagation();
@@ -19339,7 +20325,7 @@ function wireRoutes(site,data=state){
     const hit=cbEditProjectToSegment(p,ps[i],ps[i+1]);
     if(hit.d<score){score=hit.d;best={row,i,point:false,f:restrict(hit.t,.03,.97)};}
    }
-   for(let i=1;i<ps.length-1;i++){
+   for(let i=row.surveyLine?0:1;i<ps.length-(row.surveyLine?0:1);i++){
     const gap=Math.hypot(ps[i].x-p.x,ps[i].y-p.y);
     if(gap<=12&&gap-13<score){score=gap-13;best={row,i,point:true};}
    }
@@ -19354,7 +20340,8 @@ function wireRoutes(site,data=state){
   dx=limit('x',dx,1);dy=limit('y',dy,1);dz=limit('z',dz,60);
   if(Math.hypot(dx,dy,dz)<1e-8){s.row.points=points;sel=s;return;}
   const moved=part.map(p=>({x:p.x+dx,y:p.y+dy,z:p.z+dz}));
-  const left=points.slice(0,Math.max(1,s.i)),right=points.slice(Math.min(end+1,points.length-1));
+  const fixed=s.row.surveyLine?0:1;
+  const left=points.slice(0,Math.max(fixed,s.i)),right=points.slice(Math.min(end+1,points.length-fixed));
   s.row.points=[...left,...moved,...right];sel={...s,i:left.length};
  }
  $('wZ').onchange=e=>{
@@ -19430,6 +20417,7 @@ function wireRoutes(site,data=state){
   if(drag){
    if(drag.moved&&drag.hit)store(drag.hit.row,drag.old);
    if(!drag.moved&&mode!=='Pan')sel=drag.hit||selectAt(drag.p);
+   if(!drag.moved&&lineDraft){sel=null;tapWirePoint(drag.p);}
    drag=null;
   }
   display();
@@ -24532,11 +25520,17 @@ function draw(){
   }else furnitureParts(b,drawPiece);
  }
  if(!el('WireShow').hidden&&el('WireShow').getAttribute('aria-pressed')==='true'){
-  for(const {points,c} of wireRoutes(model).filter(r=>!wirePaired(r))){
+  for(const {points,c} of zsCompositeLines(model)){
    const trace=points.map(q=>point(q.x*w,q.y*h,q.z));
    const color=/^#[0-9a-f]{6}$/i.test(c.color)?c.color:'#1675be';
    for(const [stroke,width] of [['#182e40',3.9],[color,2.25]])
     shape('polyline',trace,{fill:'none',stroke,'stroke-width':width/view.zoom,'stroke-linejoin':'round','pointer-events':'none','data-asfit-leg':c.id});
+   if(c.zsRoute&&planDimensions&&trace.length>1){
+    const [x,y]=project(trace[0]);
+    svg('text',{x,y:y-4/view.zoom,'text-anchor':'middle','font-size':9/view.zoom,'font-weight':'700',
+     fill:color,stroke:'#fff','stroke-width':2.4/view.zoom,'paint-order':'stroke','pointer-events':'none',
+     'data-survey-line':c.zsRoute},zsSurveyTypes.get(c.zsRoute).code);
+   }
   }
  }
  let activeIcon;
@@ -24763,6 +25757,7 @@ function draw(){
 function result(o){
  if(!o)return '';
  const m=o.survey3d||{}, height=heightOf(o), basis=basisOf(o);
+ if(zsPlanMarkers.has(o.glyph||o.type))return 'Plan marker · excluded from equipment checks and quotes.';
  if(o.type!=='camera')return fmt(height)+' m above finished floor · '+basis+'.';
  if(!o.coverageOn)return fmt(height)+' m mounting height · '+basis+'. Turn on coverage in the camera’s Properties to show its view.';
  if(model.approx)return 'Illustrative 3D cone. Calibrate this floor to measure distances and check framing.';
@@ -24839,20 +25834,23 @@ function open(demo=false,building=null){
  buildingLoad++;resetWalk(true);resetHorde(true);fireReset();model=building||buildModel(demo);fire.show=priorCoverage;if(isFire()&&fireHasMarks(model)&&!model.demo){el('FireFollowSigns').checked=true;el('FireSpeed').value='2.4';}if(isFire()){fireCompareUi();fireRestoreBaseline();loadSiteStarts();recommendPanelType();}person=null;personPlacing=false;personDrag=null;recordingWidths.clear();el('PersonPanel').open=false;el('FaceHeight').value='1.6';el('FaceHeading').value='0';el('FaceGoal').value='40';pickedCameras=null;el('CameraPicker').hidden=true;el('PickCameras').setAttribute('aria-expanded','false');target=null;if(!swapping){angle=-.61;elevation=defaultViewElevation;}drag=null;pinch=null;heightDrag=null;pitchDrag=null;pointers.clear();usedGesture=false;
  fitZoom(1,{x:250,y:150});
  el('Floor').textContent=model.name;
- el('WireOpen').hidden=!!(demo||model.parts||model.uncalibrated)||!wireCircuits().length;
- el('WireShow').hidden=el('WireOpen').hidden;
+ el('WireOpen').hidden=!!(demo||model.parts||model.uncalibrated||model.approx);
+ const traced=!demo&&!model.uncalibrated&&!model.approx&&zsSurveySurface(model);
+ el('WireShow').hidden=!traced&&(el('WireOpen').hidden||!wireCircuits().length);
  const unavailable=model.parts?'Choose a single floor first':model.uncalibrated||model.approx?'Calibrate this floor first':'';
- el('FirstTab').hidden=!['fire','security','cctv'].includes(model.discipline);
+ el('FirstTab').hidden=!['fire','security','cctv','access'].includes(model.discipline);
+ el('StampOpen').hidden=!!unavailable;
  const single=model.parts?.find(p=>p.local.floor===state.activeFloor)?.local;
  const canWalk=!!single&&!model.demo&&!single.approx&&!single.uncalibrated;
  el('DesignFirst').disabled=el('DeviceFirst').disabled=!!unavailable&&!canWalk;
  el('Objects').disabled=!!unavailable;
- el('RouteFirst').disabled=!!unavailable||el('WireOpen').hidden&&!model.walkRows?.length&&model.devices.filter(o=>equipmentKind(o)).length<2;
- el('RouteHint').textContent=unavailable||(el('RouteFirst').disabled?'Place two devices first':'Connect devices or edit cable bends');
+ const startWithLine=!unavailable&&!demo&&el('WireShow').hidden&&!model.walkRows?.length&&model.devices.filter(o=>equipmentKind(o)&&!zsMarker3d(o.glyph||o.type)).length<2;
+ el('RouteFirst').disabled=!!unavailable;
+ el('RouteHint').textContent=unavailable||(startWithLine?'Draw containment or sampling pipe':'Connect devices or edit cable bends');
  el('DesignHint').textContent=canWalk?'Start on '+single.name+' · walk between linked floors':unavailable||Object.keys(furnishings).length+' objects · Browse with •••';
  el('Walk4').hidden=!!unavailable||el('FirstTab').hidden;
  el('WalkLoad').hidden=!isFire()||el('Walk4').hidden;
- setWireVisible(false);
+ setWireVisible(traced);
  const all=el('AllFloors');all.hidden=demo||(isFire()&&!!model.uncalibrated)||(state.floors||[]).length<2;all.disabled=false;all.textContent=model.parts?'Current floor':'All floors';all.setAttribute('aria-pressed',String(!!model.parts));
  const choices=el('FloorChoices');choices.replaceChildren();choices.hidden=!model.overview;
  if(model.overview)for(const q of model.parts){
@@ -24897,7 +25895,7 @@ el('ZoomFit').parentElement.hidden=!!model.uncalibrated;
  el('Demo').hidden=demo||!!model.overview;el('Back').hidden=!!homeDemoLauncher||!demo||!currentProject;
  el('GestureHelp').textContent=model.overview?'Drag with one finger: sideways to rotate, up or down to tilt. Slide with two fingers to pan, or pinch to zoom.':'Drag with one finger: sideways to rotate, up or down to tilt. Slide with two fingers to pan, or pinch to zoom. Use ↕ to change height and the curved arrow to tilt a camera up or down. Save device details to keep the change. Camera coverage follows its Plan properties.';
  el('DeviceRow').hidden=!!model.overview;
- el('Device').replaceChildren(new Option('Choose a device',''),...model.devices.map(o=>new Option(o.name,o.id)));
+ el('Device').replaceChildren(new Option('Choose a device',''),...model.devices.map(o=>new Option(zsSurveyTypes.has(o.glyph||o.type)?zs3dCaption(o):o.name,o.id)));
  el('Device').disabled=!model.devices.length;
  el('NoDevices').hidden=!!model.overview||!!model.devices.length||!!model.uncalibrated;
  el('TargetHeight').value='0'; el('SaveResult').textContent='';fillCameraPicker();prepareTrial();
@@ -24906,6 +25904,89 @@ el('ZoomFit').parentElement.hidden=!!model.uncalibrated;
  if(!d.open)d.showModal();
  size3dStage();
 }
+// Cutaway placement is a per-floor draft. The floor receives a single undoable
+// edit only on Save. A camera move, pinch, drawer change or Cancel cannot stamp.
+let zsCutDraft=null;
+function zsStampStatus(text){
+ const n=zsCutDraft.points.length;
+ el('StampUndo').disabled=el('StampSave').disabled=n===0;
+ el('StampSave').textContent=n?'Save ('+n+')':'Save';
+ el('StampHint').textContent=text||'Tap the floor to place · Drag to rotate';
+}
+function zsStampDiscard(redraw=true){
+ if(!zsCutDraft)return;
+ const {site,points}=zsCutDraft,ids=new Set(points.map(o=>o.id));
+ site.devices=site.devices.filter(o=>!ids.has(o.id));
+ zsCutDraft=null;el('StampMode').hidden=true;d.removeAttribute('data-stamping');
+ if(redraw&&model===site)draw();
+}
+function zsPickCutaway(){
+ if(!model||model.overview||model.parts||model.approx||model.uncalibrated)return;
+ if(walkLocked()||fire.run?.running){uiToast('Stop the test before placing symbols','warn');return}
+ const site=model,discipline=site.discipline,allowLines=!site.demo&&!zsCutDraft?.points.length;
+ const ids=zsPointTypes3d(discipline);
+ if(allowLines)ids.push(...zsRouteTypes3d(discipline));
+ zsPick.open(false,{discipline,ids,choose:type=>{
+  if(!d.open||model!==site)return;
+  if(zsSurveyTypes.get(type)?.kind==='route'){zsStampDiscard();enterCutawayRoute(type);return}
+  if(!zsCutDraft){
+   threeDrawer(null);clear3dPointers();orbitEnd();
+   zsCutDraft={site,points:[],type};
+   el('StampMode').hidden=false;d.setAttribute('data-stamping','');
+  }
+  zsCutDraft.type=type;
+  el('StampPick').textContent=(symbolNames[type]||type)+' ▾';
+  el('StampHeightRow').hidden=false;
+  el('StampHeight').value=String(zsHeight3d(type));
+  el('StampLabel').value='';el('StampLabel').hidden=!zsNameable3d(type);
+  zsStampStatus();scene.focus({preventScroll:true});
+ }});
+}
+function zsStampAt(pos){
+ const {site,points,type}=zsCutDraft;
+ if(model!==site||!pos||!valid(pos.x,0,site.w)||!valid(pos.y,0,site.h)){zsStampStatus('Tap inside the floor.');return}
+ if(site.devices.length>=1500){zsStampStatus('This floor has reached its symbol limit.');return}
+ const height=el('StampHeight');
+ if(!valid(height.valueAsNumber,.01,60)){zsStampStatus('Choose a height from 0.01 to 60 m.');height.focus();return}
+ const z=height.valueAsNumber;
+ if(site.devices.some(o=>Math.hypot(o.x-pos.x,o.y-pos.y)<.10&&Math.abs(heightOf(o)-z)<.10)){
+  zsStampStatus('Occupied · choose another spot.');return;
+ }
+ const {sym,preview}=zsNewSymbol3d(site,site.devices,{x:pos.x,y:pos.y,z,type},el('StampLabel').value);
+ points.push(sym);site.devices.push(preview);
+ zsStampStatus(preview.name+' placed · tap for another');draw();
+}
+el('StampPick').onclick=el('StampOpen').onclick=zsPickCutaway;
+el('StampCancel').onclick=()=>zsStampDiscard();
+el('StampUndo').onclick=()=>{
+ if(!zsCutDraft?.points.length)return;
+ const {site,points}=zsCutDraft,last=points.pop();
+ site.devices=site.devices.filter(o=>o.id!==last.id);zsStampStatus();draw();
+};
+el('StampSave').onclick=()=>{
+ if(!zsCutDraft?.points.length)return;
+ const {site,points}=zsCutDraft;
+ if(site!==model||!site.demo&&(currentProject!==site.project||site.floor!==state.activeFloor||site.discipline!==state.systemType)){
+  zsStampStatus('The floor changed. Cancel and reopen the library.');return;
+ }
+ if(site.demo){
+  zsCutDraft=null;el('StampMode').hidden=true;d.removeAttribute('data-stamping');
+  el('Device').disabled=false;el('NoDevices').hidden=true;
+  for(const item of points)el('Device').add(new Option(item.reference,item.id));
+  select(points.at(-1).id);return;
+ }
+ const oldView={...view};
+ zsStampDiscard(false);push();
+ (state.symbols??=[]).push(...points);state.layers.symbols=true;recordFilter.add('notRecorded');
+ changed();open(false);Object.assign(view,oldView);select(points.at(-1).id);
+ saveNow().then(ok=>{if(!ok)uiToast('Save failed. Export a backup before leaving.','warn')});
+};
+d.addEventListener('close',()=>{if(!d.open)zsStampDiscard(false)});
+d.addEventListener('cancel',e=>{
+ if(!zsCutDraft)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(!zsCutDraft.points.length||confirm('Discard changes to these symbols?'))zsStampDiscard();
+},true);
 function invalidateDeviceTest(){
  if(walkLocked())return;
  if(horde.mode!=='idle')resetHorde();
@@ -24943,7 +26024,7 @@ function dismiss3dMenu(e){
 }
 d.addEventListener('cancel',dismiss3dMenu);
 d.addEventListener('keydown',e=>{
- if(e.defaultPrevented||e.isComposing||pilot)return;
+ if(e.defaultPrevented||e.isComposing||pilot||zsCutDraft)return;
  if(e.key==='Escape'){
   if(e.repeat)e.preventDefault();else dismiss3dMenu(e);
   if(e.defaultPrevented)e.stopPropagation();
@@ -25025,7 +26106,7 @@ el('Save').onclick=async()=>{
   const width=el('FaceRecording').valueAsNumber;
   if(valid(width,1,32768))src.survey3d.recordingWidth=width;else delete src.survey3d.recordingWidth;
  }
- dest.survey3d={...src.survey3d};
+ dest.survey3d={...src.survey3d};zs3dSaveHeight(dest);
  if(src.newAim){dest.rotation=src.rotation;src.newAim=false;}
  changed();
  el('SaveResult').textContent=await saveNow()?'Saved to this device on the plan.':'Could not save. Export a backup before leaving.';
@@ -25064,7 +26145,7 @@ scene.onpointerdown=e=>{
  scene.setPointerCapture(e.pointerId);
  if(pointers.size===1){
   usedGesture=false;const p=atClient(e.clientX,e.clientY),r=15/view.zoom;
-  if(pickingWall||marking){drag={x:e.clientX,y:e.clientY,angle,elevation};return;}
+  if(zsCutDraft||pickingWall||marking){drag={x:e.clientX,y:e.clientY,angle,elevation};return;}
   const grip=wallGrip3d;
   if(p&&grip&&canDragWall3d()&&Math.hypot(p.x-grip.x,p.y-grip.y)<=grip.r&&scene._meters){
    wallDrag3d={key:selectedWall3d,y:e.clientY,start:grip.height,height:grip.height,mPerPixel:scene._meters/Math.abs(scene.getScreenCTM()?.d||1),fitHeight:scene._wallFitHeight};
@@ -25157,6 +26238,9 @@ function finishPointer(e,tap){
  if(!tap&&cancelled){const prior=model.devices.find(o=>o.id===cancelled.id);if(prior){prior.survey3d=cancelled.initial;select(prior.id);}}
  if(!tap&&personDrag){person=personDrag.previous;refresh();}
  drag=null;pinch=null;heightDrag=null;pitchDrag=null;personDrag=null;
+ if(zsCutDraft){
+  const p=allowTap&&atClient(e.clientX,e.clientY);if(p)zsStampAt(scene._ground(p.x,p.y));return;
+ }
  if(marking){
   const p=allowTap&&atClient(e.clientX,e.clientY);if(p)areaTap(scene._ground(p.x,p.y));return;
  }
