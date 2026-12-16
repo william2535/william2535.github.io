@@ -2561,6 +2561,146 @@
       "width": 3840,
       "height": 2160,
       "source": "https://docs-be.avigilon.com/bundle/h6-sl-camera-datasheet/raw/resource/enus/h6-sl-camera-datasheet.pdf#page=3"
+    },
+    {
+      "id": "axis-q3536-lve-9mm-wide",
+      "model": "AXIS Q3536-LVE (9 mm)",
+      "lens": "4.3 mm · wide end",
+      "angle": 103,
+      "verticalAngle": 56,
+      "width": 2688,
+      "height": 1512,
+      "source": "https://www.axis.com/dam/public/3a/26/64/datasheet-axis-q3536-lve-dome-camera-en-US-426991.pdf#page=2"
+    },
+    {
+      "id": "axis-q3536-lve-9mm-tele",
+      "model": "AXIS Q3536-LVE (9 mm)",
+      "lens": "8.6 mm · tele end",
+      "angle": 53,
+      "verticalAngle": 30,
+      "width": 2688,
+      "height": 1512,
+      "source": "https://www.axis.com/dam/public/3a/26/64/datasheet-axis-q3536-lve-dome-camera-en-US-426991.pdf#page=2"
+    },
+    {
+      "id": "axis-q3536-lve-29mm-wide",
+      "model": "AXIS Q3536-LVE (29 mm)",
+      "lens": "11.3 mm · wide end",
+      "angle": 40,
+      "verticalAngle": 22,
+      "width": 2688,
+      "height": 1512,
+      "source": "https://www.axis.com/dam/public/3a/26/64/datasheet-axis-q3536-lve-dome-camera-en-US-426991.pdf#page=2"
+    },
+    {
+      "id": "axis-q3536-lve-29mm-tele",
+      "model": "AXIS Q3536-LVE (29 mm)",
+      "lens": "29.4 mm · tele end",
+      "angle": 15,
+      "verticalAngle": 9,
+      "width": 2688,
+      "height": 1512,
+      "source": "https://www.axis.com/dam/public/3a/26/64/datasheet-axis-q3536-lve-dome-camera-en-US-426991.pdf#page=2"
+    },
+    {
+      "id": "axis-q3538-lve-wide",
+      "model": "AXIS Q3538-LVE",
+      "lens": "6.2 mm · wide end",
+      "angle": 103,
+      "verticalAngle": 56.4,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.axis.com/en-gb/products/axis-q3538-lve/support"
+    },
+    {
+      "id": "axis-q3538-lve-tele",
+      "model": "AXIS Q3538-LVE",
+      "lens": "12.9 mm · tele end",
+      "angle": 48,
+      "verticalAngle": 27.4,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://www.axis.com/en-gb/products/axis-q3538-lve/support"
+    },
+    {
+      "id": "axis-q1656-le-wide",
+      "model": "AXIS Q1656-LE",
+      "lens": "3.9 mm · wide end",
+      "angle": 113,
+      "verticalAngle": 60,
+      "width": 2688,
+      "height": 1512,
+      "source": "https://www.axis.com/en-gb/products/axis-q1656-le/support"
+    },
+    {
+      "id": "axis-q1656-le-tele",
+      "model": "AXIS Q1656-LE",
+      "lens": "10 mm · tele end",
+      "angle": 47,
+      "verticalAngle": 27,
+      "width": 2688,
+      "height": 1512,
+      "source": "https://www.axis.com/en-gb/products/axis-q1656-le/support"
+    },
+    {
+      "id": "axis-q1808-le-48mm-wide",
+      "model": "AXIS Q1808-LE (12–48 mm)",
+      "lens": "12 mm · wide end",
+      "angle": 90,
+      "verticalAngle": 49,
+      "width": 3712,
+      "height": 2784,
+      "source": "https://www.axis.com/en-gb/products/axis-q1808-le/support"
+    },
+    {
+      "id": "axis-q1808-le-48mm-tele",
+      "model": "AXIS Q1808-LE (12–48 mm)",
+      "lens": "48 mm · tele end",
+      "angle": 21,
+      "verticalAngle": 12,
+      "width": 3712,
+      "height": 2784,
+      "source": "https://www.axis.com/en-gb/products/axis-q1808-le/support"
+    },
+    {
+      "id": "axis-q1808-le-150mm-wide",
+      "model": "AXIS Q1808-LE (150 mm)",
+      "lens": "50 mm · wide end",
+      "angle": 21,
+      "verticalAngle": 12,
+      "width": 3712,
+      "height": 2784,
+      "source": "https://www.axis.com/en-gb/products/axis-q1808-le/support"
+    },
+    {
+      "id": "axis-q1808-le-150mm-tele",
+      "model": "AXIS Q1808-LE (150 mm)",
+      "lens": "150 mm · tele end",
+      "angle": 7,
+      "verticalAngle": 4,
+      "width": 3712,
+      "height": 2784,
+      "source": "https://www.axis.com/en-gb/products/axis-q1808-le/support"
+    },
+    {
+      "id": "axis-q1806-le-wide",
+      "model": "AXIS Q1806-LE",
+      "lens": "4.3 mm · wide end",
+      "angle": 60,
+      "verticalAngle": 39,
+      "width": 2880,
+      "height": 1620,
+      "source": "https://www.axis.com/en-gb/products/axis-q1806-le/support"
+    },
+    {
+      "id": "axis-q1806-le-tele",
+      "model": "AXIS Q1806-LE",
+      "lens": "137 mm · tele end",
+      "angle": 2.3,
+      "verticalAngle": 1.3,
+      "width": 2880,
+      "height": 1620,
+      "source": "https://www.axis.com/en-gb/products/axis-q1806-le/support"
     }
   ]
 }

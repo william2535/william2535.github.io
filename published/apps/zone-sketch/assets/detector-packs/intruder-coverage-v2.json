@@ -1481,6 +1481,76 @@
         "example": 2.7,
         "note": "Nominal 15 m profile uses the 2.7 m mounting row in the DSC range table. Shorter ranges have separate mounting and adjustment guidance."
       }
+    },
+    {
+      "id": "ajax-motioncam",
+      "model": "Ajax MotionCam Jeweller",
+      "kind": "pir",
+      "angle": 88.5,
+      "reachM": 12,
+      "source": "https://ajax.systems/products/specs/motioncam/",
+      "mount": {
+        "min": 2.4,
+        "max": 2.4,
+        "example": 2.4,
+        "note": "Indoor PIR motion only; photo verification is not modelled."
+      }
+    },
+    {
+      "id": "ajax-combiprotect",
+      "model": "Ajax CombiProtect Jeweller",
+      "kind": "pir",
+      "angle": 88.5,
+      "reachM": 12,
+      "source": "https://ajax.systems/support/manuals/combiprotect/",
+      "mount": {
+        "min": 2.4,
+        "max": 2.4,
+        "example": 2.4,
+        "note": "PIR motion only; glass-break coverage is not modelled."
+      }
+    },
+    {
+      "id": "ajax-superior-motionprotect-fibra",
+      "model": "Ajax Superior MotionProtect Fibra",
+      "kind": "pir",
+      "angle": 88.5,
+      "reachM": 12,
+      "source": "https://ajax.systems/products/specs/superior-motionprotect-fibra/",
+      "mount": {
+        "min": 2.4,
+        "max": 2.4,
+        "example": 2.4,
+        "note": "Wired indoor PIR. Manufacturer maximum profile; check project configuration."
+      }
+    },
+    {
+      "id": "ajax-superior-motionprotect-plus-fibra",
+      "model": "Ajax Superior MotionProtect Plus Fibra",
+      "kind": "dual",
+      "angle": 88.5,
+      "reachM": 12,
+      "source": "https://ajax.systems/products/specs/superior-motionprotect-plus-fibra/",
+      "mount": {
+        "min": 2.4,
+        "max": 2.4,
+        "example": 2.4,
+        "note": "Wired indoor PIR + microwave. Manufacturer maximum profile; check project configuration."
+      }
+    },
+    {
+      "id": "ajax-superior-motioncam-fibra",
+      "model": "Ajax Superior MotionCam Fibra",
+      "kind": "pir",
+      "angle": 88.5,
+      "reachM": 12,
+      "source": "https://ajax.systems/products/specs/superior-motioncam-fibra/",
+      "mount": {
+        "min": 2.4,
+        "max": 2.4,
+        "example": 2.4,
+        "note": "Wired indoor PIR. Manufacturer maximum profile; check project configuration."
+      }
     }
   ]
 }
