@@ -109,6 +109,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
     <div class="training-quick-grid">
      ${coach.canTry(bank.courses)?`<article><span class="training-kicker">C-TEC CAST ZFP · HINTS ON REQUEST</span><h3>Find the reception fault</h3><p>Go straight to the fault list, find the right device and read its address.</p><button type="button" class="secondary" data-coach="start-reception">Practise finding a fault</button></article>`:''}
      <article><span class="training-kicker">KENTEC TAKTIS · TWO RECORDS</span><h3>Is the fault still showing?</h3><p>Compare an earlier log entry with the same device’s current status.</p><a class="secondary" href="./test-builds/index.html#practice/taktis-then-now">Practise reading the log</a></article>
+     <article><span class="training-kicker">KENTEC TAKTIS · CALLOUT CHALLENGE</span><h3>Check a dodgy handover</h3><p>Someone says they fixed it. Check what the pictured panel actually shows, then build a handover from the evidence.</p><a class="secondary" href="./test-builds/index.html#practice/taktis-handover">Try the callout challenge</a></article>
     </div>
   </section>
   ${coach.entry(bank.courses)}

@@ -2376,8 +2376,8 @@ function euroMiniScreen(screen){
   return screen.display.map((line,i)=>`<p${screen.selectedRow===i?' aria-current="true"':''}>${esc(line)}</p>`).join('');
 }
 
-function renderTrainer(t,virtualSite,thenNow=false) {
-  let comparedLog=false, comparedStatus=false, lastEvidence='';
+function renderTrainer(t,virtualSite,thenNow=false,handover=false) {
+  let comparedLog=false, comparedStatus=false, lastEvidence='', handoverLog=null, handoverDevice=null;
   const caseHint = (screen) => {
     if(screen.role!=='l2')return 'Switch to Level 2 practice on the pictured touchscreen. No code is needed.';
     if(!comparedLog){
@@ -2537,11 +2537,14 @@ function renderTrainer(t,virtualSite,thenNow=false) {
     <p class="eyebrow">OFFLINE TRAINING · ${esc(t.category.toUpperCase())}</p><h1>${esc(t.title)}</h1>
     ${thenNow?`<section class="scope taktis-case" aria-labelledby="taktis-case-title">
       <p class="eyebrow">SHORT PRACTICE · NO TIMER OR SCORE</p>
-      <h2 id="taktis-case-title">Is the fault still showing?</h2>
-      <p>A colleague saw a fault for <b>Sample plant monitor</b>. On the pictured panel, open its details in the event log and in the current device list. Check that both records are for the same loop and address.</p>
+      <h2 id="taktis-case-title">${handover?'Check a dodgy handover':'Is the fault still showing?'}</h2>
+      ${handover?`<blockquote>“Plant monitor fault at breakfast. The screen looks normal now, so I reckon it’s fixed.”</blockquote>
+      <p>Before you pass that on, open the <b>Sample plant monitor</b> in the event log and in the current device list. FINDR saves each matching reading to your evidence below.</p>
+      <dl class="taktis-evidence"><dt>Earlier event</dt><dd data-handover-log>Not checked</dd><dt>Current device</dt><dd data-handover-device>Not checked</dd></dl>`:
+      '<p>A colleague saw a fault for <b>Sample plant monitor</b>. On the pictured panel, open its details in the event log and in the current device list. Check that both records are for the same loop and address.</p>'}
       <p data-taktis-progress role="status" aria-live="polite">0 of 2 records checked.</p>
       <details><summary>Show a hint</summary><p data-taktis-hint></p></details>
-      <button class="primary" type="button" data-taktis-to-answer hidden>Answer the question</button>
+      <button class="primary" type="button" data-taktis-to-answer hidden>${handover?'Build the handover':'Answer the question'}</button>
       <a class="button" href="../#training">Back to Training</a>
     </section>`:`<p class="intro">${esc(t.scope)}</p>`}
     ${practiceSite?`<section class="demo" aria-label="Fictional practice site">
@@ -2572,11 +2575,22 @@ function renderTrainer(t,virtualSite,thenNow=false) {
       </section>`:''}
       ${thenNow?`<section class="scope taktis-case-answer" data-taktis-answer aria-labelledby="taktis-answer-title" hidden>
         <h2 id="taktis-answer-title" tabindex="-1">What would you tell your colleague?</h2>
-        <div class="actions taktis-choices">
+        ${handover?`<form data-handover-form>
+          <fieldset class="taktis-handover-checks"><legend>Tick only what you can back up from these two screens.</legend>
+            <label><input type="checkbox" name="claim" value="past"> <span data-handover-past></span></label>
+            <label><input type="checkbox" name="claim" value="repaired"> The monitor has definitely been repaired.</label>
+            <label><input type="checkbox" name="claim" value="now"> <span data-handover-now></span></label>
+            <label><input type="checkbox" name="claim" value="site"> There are no faults anywhere else on site.</label>
+            <label><input type="checkbox" name="claim" value="unknown"> These readings don’t tell us why the status changed.</label>
+          </fieldset>
+          <button type="submit">Check my handover</button>
+        </form>
+        <div data-handover-result hidden><label>Fictional handover note<textarea data-handover-note rows="5" readonly></textarea></label>
+          <button type="button" data-handover-copy>Copy practice note</button><p role="status" data-handover-copied></p></div>`:`<div class="actions taktis-choices">
           <button type="button" data-taktis-choice="old">Loop 2, address 202 still shows No reply.</button>
           <button type="button" data-taktis-choice="match">Loop 2, address 202 logged No reply at 08:59:42; it now shows Normal.</button>
           <button type="button" data-taktis-choice="cause">Normal proves the monitor was repaired.</button>
-        </div>
+        </div>`}
         <p data-taktis-feedback role="status" aria-live="polite"></p>
       </section>`:''}
       <button type="button" data-reset>${thenNow?'Restart practice':'Reset demo'}</button>
@@ -2882,15 +2896,22 @@ function renderTrainer(t,virtualSite,thenNow=false) {
     if(thenNow){
       const log=screen.eventDetail, current=screen.detail;
       if(log){
-        if(log[5]===2&&log[7]==='202'){comparedLog=true;lastEvidence='';}
+        if(log[5]===2&&log[7]==='202'){comparedLog=true;handoverLog=log;lastEvidence='';}
         else lastEvidence='That log entry is for a different address. Find Sample plant monitor.';
       }else if(current){
-        if(current[1]===2&&current[0]==='202'){comparedStatus=true;lastEvidence='';}
+        if(current[1]===2&&current[0]==='202'){comparedStatus=true;handoverDevice=current;lastEvidence='';}
         else lastEvidence='That device is a different address. Find Sample plant monitor.';
       }else lastEvidence='';
       const both=comparedLog&&comparedStatus;
+      if(handover){
+        const tell=(key,value)=>{const node=content.querySelector('[data-handover-'+key+']');if(node.textContent!==value)node.textContent=value;};
+        const earlier=handoverLog&&`Loop ${handoverLog[5]}, address ${handoverLog[7]} logged ${handoverLog[4]} at ${handoverLog[1]}.`;
+        const now=handoverDevice&&`Loop ${handoverDevice[1]}, address ${handoverDevice[0]} currently shows ${handoverDevice[5]}.`;
+        tell('log',earlier||'Not checked');tell('device',now||'Not checked');
+        tell('past',earlier||'');tell('now',now||'');
+      }
       const progress=content.querySelector('[data-taktis-progress]');
-      const note=(Number(comparedLog)+Number(comparedStatus))+' of 2 records checked. '+(both?'You can answer below the panel.':lastEvidence|| (comparedLog?'Next: check the current device list.':comparedStatus?'Next: check the event log.':''));
+      const note=(Number(comparedLog)+Number(comparedStatus))+' of 2 records checked. '+(both?(handover?'You can build your handover below the panel.':'You can answer below the panel.'):lastEvidence|| (comparedLog?'Next: check the current device list.':comparedStatus?'Next: check the event log.':''));
       if(progress.textContent!==note)progress.textContent=note;
       content.querySelector('[data-taktis-answer]').hidden=!both;
       content.querySelector('[data-taktis-to-answer]').hidden=!both;
@@ -3728,7 +3749,13 @@ function renderTrainer(t,virtualSite,thenNow=false) {
     }
     else if (haes && key?.dataset.haesKey) { state=t.press(state,key.dataset.haesKey);paint(); }
     else if (key?.hasAttribute('data-reset')) {
-      comparedLog=comparedStatus=false;lastEvidence='';
+      comparedLog=comparedStatus=false;lastEvidence='';handoverLog=handoverDevice=null;
+      if(handover){
+        content.querySelector('[data-handover-form]').reset();
+        content.querySelector('[data-handover-result]').hidden=true;
+        content.querySelector('[data-handover-note]').value='';
+        content.querySelector('[data-handover-copied]').textContent='';
+      }
       if(thenNow)content.querySelector('[data-taktis-feedback]').textContent='';
       state=t.reset?.(state)??t.initialState();paint();
     }
@@ -3993,7 +4020,33 @@ function renderTrainer(t,virtualSite,thenNow=false) {
   if(thenNow){
     const answer=content.querySelector('[data-taktis-answer]'),feedback=answer.querySelector('[data-taktis-feedback]');
     content.querySelector('[data-taktis-to-answer]').addEventListener('click',()=>answer.querySelector('h2').focus());
-    answer.addEventListener('click',event=>{
+    if(handover){
+      const form=answer.querySelector('[data-handover-form]'),result=answer.querySelector('[data-handover-result]'),note=answer.querySelector('[data-handover-note]'),copied=answer.querySelector('[data-handover-copied]');
+      const clear=()=>{result.hidden=true;note.value='';copied.textContent='';};
+      form.addEventListener('change',()=>{clear();feedback.textContent='';});
+      form.addEventListener('submit',event=>{
+        event.preventDefault();
+        if(!(comparedLog&&comparedStatus))return;
+        clear();
+        const picked=new Set(new FormData(form).getAll('claim'));
+        if(picked.has('repaired')||picked.has('site')){
+          feedback.textContent='An assumption slipped in. Normal for this device doesn’t confirm a repair or tell you about the rest of the site.';
+        }else if(!['past','now','unknown'].every(claim=>picked.has(claim))){
+          feedback.textContent='Include the earlier event, the current reading, and what those two screens can’t tell you.';
+        }else{
+          const earlier=answer.querySelector('[data-handover-past]').textContent, now=answer.querySelector('[data-handover-now]').textContent;
+          note.value=`FINDR practice · ${handoverDevice[4]}\n${earlier} ${now} Cause and repair not confirmed by these readings.`;
+          result.hidden=false;
+          feedback.textContent='Handover ready. You’ve distinguished the old report, the current reading and what’s still unknown.';
+        }
+      });
+      answer.querySelector('[data-handover-copy]').addEventListener('click',async()=>{
+        if(result.hidden)return;
+        const text=note.value;
+        try{await navigator.clipboard.writeText(text);if(!result.hidden&&note.value===text)copied.textContent='Practice note copied.';}
+        catch{if(!result.hidden&&note.value===text){note.focus();note.select();copied.textContent='Copy the selected note.';}}
+      });
+    }else answer.addEventListener('click',event=>{
       const choice=event.target.closest('[data-taktis-choice]')?.dataset.taktisChoice;
       if(!choice||!(comparedLog&&comparedStatus))return;
       feedback.textContent=choice==='match'
@@ -4020,13 +4073,14 @@ function route() {
   clearPracticeSiteListener?.();
   clearPracticeSiteListener=null;
   const version=++routeVersion, hash=location.hash;
-  const thenNow=hash==='#practice/taktis-then-now';
+  const handover=hash==='#practice/taktis-handover';
+  const thenNow=handover||hash==='#practice/taktis-then-now';
   const buildHash=thenNow?'#build/kentec-taktis-view-devices':hash==='#build/advanced-mxpro5'?'#build/mxpro5':hash;
   const t=buildHash.startsWith('#build/') && trainers.find(t=>buildHash==='#build/'+t.id);
   const published=Boolean(t && isPublishedPanel(t.id));
   document.querySelector('[data-trainer-section]').textContent=published?'EMULATORS':'TEST LAB';
   document.title=t?'FINDR · '+t.title:'FINDR · Manual-based test builds';
-  if (t) renderTrainer(t,thenNow?false:virtualSite,thenNow);
+  if (t) renderTrainer(t,thenNow?false:virtualSite,thenNow,handover);
   else if (hash==='#packs') void renderPacks(version);
   else renderBuilds();
 }
