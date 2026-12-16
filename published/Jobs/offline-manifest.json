@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "version": "1.4.0",
-  "buildId": "c4eadecda86292f5b24c",
-  "cacheId": "ff0a4f3031bc7dd3442b",
-  "cacheName": "jobs-v3-ff0a4f3031bc7dd3442b",
+  "buildId": "5675efc108e85d36ed3b",
+  "cacheId": "b67667fb459355863abb",
+  "cacheName": "jobs-v3-b67667fb459355863abb",
   "files": [
     {
       "path": "appearance-init.js",
@@ -16,9 +16,9 @@
       "bytes": 1408095
     },
     {
-      "path": "assets/_virtual_jobs-zone-editor-BnsVXjZE.js",
-      "sha256": "f2988c260144504018a790a4a945ad26b237dc11d153ceee1cdd098f6c8c1575",
-      "bytes": 981356
+      "path": "assets/_virtual_jobs-zone-editor-RRmXLI9i.js",
+      "sha256": "f5cb4e5c8bc699e2224b691b4358016dbaab8ced091b1b39fbcd3c1baee5befb",
+      "bytes": 1059972
     },
     {
       "path": "assets/html2canvas.esm-DXEQVQnt.js",
@@ -26,18 +26,18 @@
       "bytes": 201041
     },
     {
-      "path": "assets/index-C7OGsTUM.css",
-      "sha256": "aa5de3b01b2489d34d0779f59ba292e66ab3f3a9fe00e7b06065d9531d7aa726",
-      "bytes": 330369
+      "path": "assets/index-DqgIzfgt.js",
+      "sha256": "50beeb01c880a13337f4b3132c16fa3844c21cc9d768ebde8412f3e252e358ef",
+      "bytes": 2097827
     },
     {
-      "path": "assets/index-DMnvO08X.js",
-      "sha256": "2b6d48e9de64d46322e7c3106a099fe41dbc1e69357f505ce39988b071db5fd7",
-      "bytes": 2034718
+      "path": "assets/index-Gw7YYWDp.css",
+      "sha256": "ec239c577b4048c592e81c6be2dcf484580211f8af78ca6021aaff0c6dc80e90",
+      "bytes": 333626
     },
     {
-      "path": "assets/index.es-D-fGKiLU.js",
-      "sha256": "1027ebb23a6796a5eee14bab4d9ce0dc48b3164a975a9b823bcbf653d8d7af77",
+      "path": "assets/index.es-DLGpARm4.js",
+      "sha256": "2769e1aed74779f5eba743d7e9bbea9043c7203998fdca5aaaea73b7aabcedbe",
       "bytes": 159128
     },
     {
@@ -46,8 +46,8 @@
       "bytes": 31200
     },
     {
-      "path": "assets/toolbox-CFcp3LrX.js",
-      "sha256": "dfa494542b461fd470f01dcbda2923ea470cb15ac07010308fb2040c99c3c250",
+      "path": "assets/toolbox-B98dWrLx.js",
+      "sha256": "4ea4c82c642d188d2f6df57f81a648b84a4be26522b46cd3f8b7ecd91b071a69",
       "bytes": 403487
     },
     {
@@ -82,7 +82,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "a2dd02144ae4e9263fd345688d9915de7d4d69cae008752fa5dd7fc4d122a1bb",
+      "sha256": "87528dc88c90c2edbffe3c35f25aca4e1a8584fda4ad3971222486816078efc1",
       "bytes": 5990
     },
     {

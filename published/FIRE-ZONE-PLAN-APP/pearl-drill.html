@@ -1,0 +1,176 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NOTIFIER Pearl fire drill panel</title><style>.pearl-case{container-type:inline-size;width:min(100%,39rem);margin:0 auto 1rem;padding:9% 9% 6%;border:1px solid #595e61;border-radius:4px;
+  background:linear-gradient(130deg,#8b8f91,#6b7073);box-shadow:inset 2px 2px #a7acad,inset -4px -4px #505457,0 7px 14px #0008}
+.pearl-face{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1.05fr) minmax(0,1.25fr);column-gap:3%;row-gap:5px;
+  background:linear-gradient(#b6bbbd,#d6dadb);border-top:4px solid #313538;padding:4% 3%;color:#1c2529;font:650 clamp(6px,1.7cqw,10px)/1.12 system-ui}
+.pearl-display{display:grid;grid-template-columns:minmax(17px,.2fr) minmax(0,1fr);column-gap:2px;min-width:0}
+.pearl-tab-keys{grid-row:1;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:2px;padding:5px 0;text-align:center}
+.pearl-tab-keys span,.pearl-tab-keys button{min-width:0;min-height:20px;border:1px solid #3e4749;border-radius:2px;background:#535b5e;color:#fff;font:800 clamp(10px,3cqw,15px)/1 system-ui;padding:0;display:grid;place-content:center}
+.pearl-tab-keys button:disabled{opacity:.55}
+.pearl-lcd.lcd{min-height:clamp(88px,24cqw,160px);margin:0;padding:0;border:2px solid #3e4446;border-radius:3px;background:#e1ede2;color:#17291e;
+  font:700 clamp(7px,2.4cqw,13px)/1.16 ui-monospace,monospace;display:grid;grid-template-rows:auto 1fr auto}
+.pearl-lcd>strong,.pearl-screen-rows{padding:3px 4px}
+.pearl-lcd>strong{border-bottom:1px solid #61766b}
+.pearl-screen-rows p{padding:2px}
+.pearl-screen-rows .pearl-chosen{background:#253b31;color:#f8fff9;font-weight:800}
+.pearl-screen-foot{display:flex;justify-content:space-between;gap:2px;background:#58655e;color:#fff;padding:3px;font-size:.8em}
+.pearl-soft,.pearl-accept,.pearl-digits,.pearl-arrows{display:grid;gap:2px;text-align:center}
+.pearl-screen-tabs{display:flex;gap:2px;align-items:center;flex:none}.pearl-screen-tabs>span{white-space:nowrap;overflow-wrap:normal}.pearl-tab-current{background:#e1ede2;color:#14241a;font-weight:900}
+.pearl-screen-foot>span{text-align:right}.pearl-soft{grid-column:2;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:4px}.pearl-accept,.pearl-digits,.pearl-arrows{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pearl-controls button,.pearl-controls span,.pearl-soft span{min-width:0;min-height:20px;display:grid;place-content:center;padding:1px 0;border:1px solid #3e4749;border-radius:1px;
+  background:#696f72;color:white;font:700 clamp(9px,2.7cqw,14px)/1 system-ui}
+.pearl-accept,.pearl-digits{margin-top:3px}
+.pearl-accept button:first-child{color:#e7ff90}.pearl-accept button:last-child{color:#ffb5b3}.pearl-accept span{color:#b4e5ff}
+.pearl-arrows button:nth-child(1){grid-area:1/2}.pearl-arrows button:nth-child(2){grid-area:2/1}.pearl-arrows button:nth-child(3){grid-area:2/2}.pearl-arrows button:nth-child(4){grid-area:2/3}.pearl-arrows button:nth-child(5){grid-area:3/2}
+.pearl-actions{display:grid;align-content:start;gap:2px;text-align:left}
+.pearl-actions span{background:#c1c7ca;border-left:5px solid #676d71;padding:2px;overflow-wrap:anywhere}
+.pearl-zone-band{grid-column:1/3;display:grid;grid-template-columns:repeat(32,minmax(0,1fr));gap:1px;border:1px solid #97a1a2;border-radius:3px;padding:2px;background:#c1c8ca;text-align:center}
+.pearl-zone-band span,.pearl-lamps span{display:grid;justify-items:center;min-width:0}
+.pearl-zone-band i,.pearl-lamps i{width:clamp(3px,1.3cqw,7px);aspect-ratio:1;border-radius:50%;background:#7e888c;border:1px solid #495759}
+.pearl-lamps{grid-column:1/3;display:grid;grid-template-rows:repeat(4,auto);grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:column;gap:3px;text-align:center;font-size:.85em}
+.pearl-lamps i{display:inline-block;flex:none}
+.pearl-lamps [data-active=true] i{background:#ffe44a;border-color:#59450a}.pearl-lamps [data-active=true][data-color=green] i{background:#52ec7c;border-color:#116028}
+.pearl-lamps [data-flashing=true] i{outline:1px solid #26383d;outline-offset:1px}
+.pearl-keymark{display:grid;gap:4px;justify-items:center;align-content:end;color:#212629;grid-column:3;grid-row:2/4}
+.pearl-keymark i{width:35%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#262b31 22%,#bac3c5 35%,#2b3038 58%,#f6f7f7 70%)}
+.pearl-badge{margin:5% auto 0;width:max-content;background:#f4f5f5;color:#182126;padding:3px 7px;font-size:clamp(7px,2.3cqw,13px);font-weight:800}
+.pearl-badge small{color:inherit}
+@container(max-width:350px){.pearl-zone-band{grid-template-columns:repeat(16,minmax(0,1fr))}.pearl-face{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,.6fr)}}*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#0f2230}
+#face{position:absolute;left:50%;top:calc(50% + 19px);width:605px;transform:translate(-50%,-50%) scale(var(--scale,1))}
+.pearl-lamps [data-state=on] i,.pearl-zone-band [data-state=on] i{background:#f04348}
+.pearl-lamps [data-pearl-lamp=Power][data-state=on] i{background:#60ce80}
+.pearl-actions button{min-width:0;border:1px solid #63717b;border-radius:2px;background:#edf2ef;color:#182426;font:750 .64rem system-ui;padding:.17rem}
+button:disabled{opacity:.52}button{touch-action:manipulation}button:focus-visible{outline:2px solid #ffd45d;outline-offset:1px}
+#face[data-buzzer=pulsing] button[data-key=mute]{outline:2px dashed #be5d25}
+</style><link rel="stylesheet" href="/apps/findr/app/test-builds/test-builds.css"></head><body><main id="face" aria-label="NOTIFIER Pearl · Zone Sketch practice"></main><script>
+function pearlFascia(){
+  const key=(id,mark,label)=>`<button type="button" data-key="${id}" aria-label="${label}">${mark}</button>`;
+  return `<div class="pearl-case" aria-label="Interactive NOTIFIER Pearl two-loop fascia">
+    <div class="pearl-face">
+      <div class="pearl-display">
+        <div class="pearl-tab-keys">${key('more-fire','⇲','Show more zones in fire')}${key('change-tab','⇄','Change Tabs')}</div>
+        <div class="lcd pearl-lcd" role="status" aria-live="polite"></div>
+        <div class="pearl-soft" aria-hidden="true"><span>○</span><span>○</span><span>○</span><span>○</span></div>
+      </div>
+      <div class="pearl-controls">
+        <div class="pearl-arrows" role="group" aria-label="Navigation keys">
+          ${key('up','↑','Up')}${key('left','‹','Left')}${key('refresh','*','Refresh')}${key('right','›','Right')}${key('down','↓','Down')}
+        </div>
+        <div class="pearl-accept">${key('select','✓','Accept')}<span title="For recognition only">i</span>${key('back','×','Back')}</div>
+        <div class="pearl-digits" role="group" aria-label="Numeric keypad">
+          ${Array.from({length:9},(_,i)=>key(['one','two','three'][i]||'digit-'+(i+1),i+1,String(i+1))).join('')}
+          <span title="For recognition only">⇧</span>${key('digit-0','0','0')}${key('clear','C','Clear')}
+        </div>
+      </div>
+      <div class="pearl-actions" aria-label="Practice controls">${['Mute buzzer','Extend delay','End delay','Silence alarms','Sound alarms','Reset','Fire output','Fire protection','Disable alarms'].map(x=>x==='Mute buzzer'?key('mute','Mute buzzer','Mute local practice buzzer'):`<span>${x}</span>`).join('')}</div>
+      <div class="pearl-zone-band" aria-label="Optional zone indicators fitted in this practice model">
+        ${Array.from({length:64},(_,i)=>`<span data-pearl-zone="${i+1}"><i></i>${i+1}</span>`).join('')}
+      </div>
+      <div class="pearl-lamps">${['Fire','Fault','Disable','Test','Pre-alarm','System Fault','Delay Active','Alarm Fault/Disabled',
+        'Fire Protection Active','Fire Protection Fault/Disabled','Fire Output Active','Fire Output Fault/Disabled','Power','Technical Alarm','Day Mode'].map(label=>
+          `<span data-pearl-lamp="${label}"><i></i>${label}</span>`).join('')}
+      </div>
+      <div class="pearl-keymark" aria-hidden="true"><i></i><b>PEARL</b></div>
+    </div><div class="pearl-badge">NOTIFIER <small>by Honeywell</small></div>
+  </div>`;
+}
+
+document.getElementById('face').innerHTML=pearlFascia();
+const face=document.getElementById('face'),lcd=face.querySelector('.pearl-lcd');
+const key=id=>face.querySelector('button[data-key="'+id+'"]');
+const fit=()=>{if(face.offsetHeight)face.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-12)/605,(innerHeight-50)/face.offsetHeight)));};
+const valid=n=>Number.isInteger(n)&&n>=1&&n<=64;
+const short=s=>String(s||'').slice(0,47);
+let state={},selected=-1;
+function zones(){
+ const m=new Map();
+ for(const d of state.inputs||[])if(valid(d?.zone)&&!m.has(d.zone))m.set(d.zone,d);
+ return [...m.values()];
+}
+function paint(){
+ const active=state.active===true,inputs=active?state.inputs||[]:[],z=active?zones():[],first=inputs[0],last=z.at(-1),current=z[selected];
+ const label=n=>valid(n)?'Zone '+String(n).padStart(2,'0'):'Zone not set';
+ const rows=!active?['STATUS NORMAL','NOTIFIER PEARL · PRACTICE']:
+  ['FIRE · '+z.length+(z.length===1?' zone':' zones'),'First fire: '+label(first?.zone)+(first?' · '+(first.kind==='Call point'?'MCP':'Detector'):''),
+   short(first?.name),last?'Latest zone: '+label(last.zone):'No numbered zone shown',current?'Showing '+label(current.zone)+' · '+short(current.name):'',state.ack?'Local buzzer muted':''];
+ const content=rows.join('\n');
+ if(lcd.dataset.text!==content){
+  lcd.dataset.text=content;
+  lcd.replaceChildren(...rows.filter(Boolean).map((s,i)=>{const n=document.createElement(i?'p':'strong');n.textContent=s;return n;}));
+ }
+ const on=new Set(z.map(d=>d.zone));
+ for(const n of face.querySelectorAll('[data-pearl-zone],[data-pearl-lamp]')){
+  const id=n.dataset.pearlLamp||'Zone '+n.dataset.pearlZone;
+  const lit=n.dataset.pearlZone?on.has(+n.dataset.pearlZone):id==='Power'||id==='Fire'&&active;
+  n.dataset.state=lit?'on':'off';n.setAttribute('aria-label',id+': '+n.dataset.state);
+ }
+ key('mute').disabled=!active||state.ack;key('more-fire').disabled=z.length<2;
+ key('back').disabled=selected<0;
+ face.dataset.buzzer=active&&!state.ack?'pulsing':'quiet';
+}
+for(const b of face.querySelectorAll('button[data-key]'))if(!['mute','more-fire','back'].includes(b.dataset.key)){
+ b.disabled=true;b.title='Not simulated in this drill';
+}
+key('mute').onclick=()=>window.frameElement?.dispatchEvent(new CustomEvent('zone-pearl-ack'));
+key('more-fire').onclick=()=>{const n=zones().length;selected=(selected+1)%(n+1);if(selected===n)selected=-1;paint();};
+key('back').onclick=()=>{selected=-1;paint();};
+document.addEventListener('zone-mx-drill-status',e=>{
+ if(!e.detail)return;
+ if(!e.detail.active||state.run!==e.detail.run||(e.detail.inputs?.length||0)<(state.inputs?.length||0))selected=-1;
+ state=e.detail;paint();
+});
+window.addEventListener('resize',fit);new ResizeObserver(fit).observe(face);
+paint();fit();window.frameElement?.dispatchEvent(new CustomEvent('zone-mx-face-ready'));
+
+</script><script type="module">
+import {bench,esc} from "./findr-bench.mjs";
+import {trainer} from "/apps/findr/app/test-builds/notifier-pearl.mjs";
+// Exact FINDR test-builds.mjs fascia and screen (not exported by the standalone engine).
+function pearlFascia(){
+  const key=(id,mark,label)=>`<button type="button" data-key="${id}" aria-label="${label}">${mark}</button>`;
+  return `<div class="pearl-case" aria-label="Interactive NOTIFIER Pearl two-loop fascia">
+    <div class="pearl-face">
+      <div class="pearl-display">
+        <div class="pearl-tab-keys"><span aria-hidden="true">⇲</span>${key('change-tab','⇄','Change Tabs')}</div>
+        <div class="lcd pearl-lcd" role="status" aria-live="polite"></div>
+        <div class="pearl-soft" aria-hidden="true"><span>○</span><span>○</span><span>○</span><span>○</span></div>
+      </div>
+      <div class="pearl-controls">
+        <div class="pearl-arrows" role="group" aria-label="Navigation keys">
+          ${key('up','↑','Up')}${key('left','‹','Left')}${key('refresh','*','Refresh')}${key('right','›','Right')}${key('down','↓','Down')}
+        </div>
+        <div class="pearl-accept">${key('select','✓','Accept')}<span title="For recognition only">i</span>${key('back','×','Back')}</div>
+        <div class="pearl-digits" role="group" aria-label="Numeric keypad">
+          ${Array.from({length:9},(_,i)=>key(['one','two','three'][i]||'digit-'+(i+1),i+1,String(i+1))).join('')}
+          <span title="For recognition only">⇧</span>${key('digit-0','0','0')}${key('clear','C','Clear')}
+        </div>
+      </div>
+      <div class="pearl-actions" aria-hidden="true">${['Mute buzzer','Extend delay','End delay','Silence alarms','Sound alarms','Reset','Fire output','Fire protection','Disable alarms'].map(x=>`<span>${x}</span>`).join('')}</div>
+      <div class="pearl-zone-band" aria-label="Optional fire-zone strip, not active in this fault training example">
+        ${Array.from({length:64},(_,i)=>`<span aria-hidden="true"><i></i>${i+1}</span>`).join('')}
+      </div>
+      <div class="pearl-lamps" aria-hidden="true">${['Fire','Fault','Disable','Test','Pre-alarm','System Fault','Delay Active','Alarm Fault/Disabled',
+        'Fire Protection Active','Fire Protection Fault/Disabled','Fire Output Active','Fire Output Fault/Disabled','Power','Technical Alarm','Day Mode'].map(label=>
+          `<span data-pearl-lamp="${label}"><i></i>${label}</span>`).join('')}
+      </div>
+      <div class="pearl-keymark" aria-hidden="true"><i></i><b>PEARL</b></div>
+    </div><div class="pearl-badge">NOTIFIER <small>by Honeywell</small></div>
+  </div><ul class="leds" role="list" aria-label="Simulated indicator states"></ul>`;
+}
+function pearlScreen(screen){
+  if(screen.lcdPattern===1||screen.lcdPattern===2){
+    const first=screen.lcdPattern===1?0:1;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="96" viewBox="0 0 96 32" preserveAspectRatio="none" role="img" aria-label="LCD pixel pattern ${screen.lcdPattern}" data-pearl-lcd-pattern="${screen.lcdPattern}"><defs><pattern id="pearl-lcd-checker" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="#e5ede0"/><path d="M${first},0h1v1h-1z M${1-first},1h1v1h-1z" fill="#1d2a21"/></pattern></defs><rect width="96" height="32" fill="url(#pearl-lcd-checker)"/></svg>`;
+  }
+  return `<strong>${esc(screen.title)}</strong><div class="pearl-screen-rows">${screen.lines.map((row,i)=>
+    `<p${screen.selectedRow===i?' aria-current="true" class="pearl-chosen"':''}>${esc(row.replace(/^▶ /,''))}</p>`).join('')}</div>
+    <div class="pearl-screen-foot"><div class="pearl-screen-tabs"><span${screen.tab==='TEST'?'':' class="pearl-tab-current"'}>MENU</span>${screen.activeTest?`<span${screen.tab==='TEST'?' class="pearl-tab-current"':''}>TEST</span>`:''}</div><span>DEMO</span></div>`;
+}
+
+bench({trainer,fascia:pearlFascia,screen:pearlScreen,update(panel,v){
+ for(const lamp of panel.querySelectorAll('[data-pearl-lamp]')){
+  const item=v.indicators?.find(i=>i.label===lamp.dataset.pearlLamp);
+  lamp.dataset.active=String(!!item?.active);lamp.dataset.color=item?.color||lamp.dataset.color||'';
+  lamp.dataset.flashing=String(!!item?.active&&item.pattern==='flashing');
+ }
+}});
+</script></body></html>
