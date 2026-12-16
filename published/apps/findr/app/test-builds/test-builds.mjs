@@ -3,7 +3,7 @@ import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../v
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.7-cf3000-status';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.47.9-inspire-address';
+import {trainers} from './registry.mjs?findr_release=0.47.9-morley-readouts';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -170,7 +170,8 @@ function morleyMenuMap(t){
       <li><b>Status → 5: Actions → 4: View</b><ul>
         <li><b>1: Devices</b> opens Loop 1 directly on the DXc1. Select a demo address to read its details.</li>
         <li><b>2: Log</b> starts with the latest entry. <b>3: Faults</b> starts with the first active fault.</li>
-        <li><b>4: Disabled</b> shows the status only. <b>6: Alarm Count</b> displays the fictional count.</li></ul></li>
+        <li><b>4: Disabled</b> shows the status only. <b>6: Alarm Count</b> displays the fictional count.</li>
+        <li><b>7: Voltages</b> includes fictional voltage, analogue counts and battery-wiring resistance. Use the arrows to scroll.</li></ul></li>
       <li><b>Level 2 → 1: Run Test → 4: Zones.</b> Edit the fictional zone range and state, then OK. Choose NOT IN TEST and confirm to clear.</li>
       <li><b>Level 3 → 2: Loop → 2: Learn.</b> Confirm the single fictional loop and check Added/Removed counts. <a href="https://www.acornfiresecurity.com/index.php?filename=Morley+DX+Product+Manual.pdf&amp;route=extension%2Fmodule%2Fdocument%2Fdownload#page=44">DX ConneXion product manual</a>.</li>
       <li>Remaining labels are for recognition only. No access codes or connection to equipment.</li></ul></details>`;

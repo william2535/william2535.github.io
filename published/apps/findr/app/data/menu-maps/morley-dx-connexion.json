@@ -855,11 +855,13 @@
       "kind": "status",
       "order": 40,
       "simulationStatus": "implemented",
-      "summary": "Compare three fictional diagnostic values. Not service limits or a maintenance procedure.",
+      "summary": "Browse fictional readings for voltage, analogue counts and battery-wiring resistance. Not service limits or a diagnosis.",
       "access": "Fictional emulator practice",
       "aliases": [
         "view voltages",
-        "power measurements"
+        "power measurements",
+        "analogue readings",
+        "readout units"
       ],
       "sourceRefs": [
         {
@@ -924,11 +926,133 @@
       ]
     },
     {
+      "id": "voltage-earth",
+      "parentId": "voltages",
+      "label": "Earth (analogue)",
+      "kind": "status",
+      "order": 44,
+      "simulationStatus": "implemented",
+      "summary": "Earth indication in sample analogue counts.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "earth counts"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "25"
+        }
+      ]
+    },
+    {
+      "id": "voltage-sounder-1",
+      "parentId": "voltages",
+      "label": "Sounder 1 (analogue)",
+      "kind": "status",
+      "order": 45,
+      "simulationStatus": "implemented",
+      "summary": "First sounder circuit indication in sample counts, not volts.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "sounder 1 counts"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "25"
+        }
+      ]
+    },
+    {
+      "id": "voltage-sounder-2",
+      "parentId": "voltages",
+      "label": "Sounder 2 (analogue)",
+      "kind": "status",
+      "order": 46,
+      "simulationStatus": "implemented",
+      "summary": "Second sounder circuit indication in sample counts, not volts.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "sounder 2 counts"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "25"
+        }
+      ]
+    },
+    {
+      "id": "voltage-input-1",
+      "parentId": "voltages",
+      "label": "Monitored Input 1",
+      "kind": "status",
+      "order": 47,
+      "simulationStatus": "implemented",
+      "summary": "First monitored input indication in sample counts, not volts.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "monitored input 1 counts"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "25"
+        }
+      ]
+    },
+    {
+      "id": "voltage-input-2",
+      "parentId": "voltages",
+      "label": "Monitored Input 2",
+      "kind": "status",
+      "order": 48,
+      "simulationStatus": "implemented",
+      "summary": "Second monitored input indication in sample counts, not volts.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "monitored input 2 counts"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "25"
+        }
+      ]
+    },
+    {
+      "id": "voltage-battery-wiring",
+      "parentId": "voltages",
+      "label": "Battery Wiring",
+      "kind": "status",
+      "order": 49,
+      "simulationStatus": "implemented",
+      "summary": "This sample is wiring resistance in milliohms (mΩ), not battery voltage.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "battery wiring resistance",
+        "milliohms",
+        "mΩ"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "25"
+        }
+      ]
+    },
+    {
       "id": "system-info",
       "parentId": "view",
       "label": "System Info",
       "kind": "status",
-      "order": 44,
+      "order": 50,
       "simulationStatus": "implemented",
       "summary": "View example panel identity fields, not hardware data.",
       "access": "Fictional emulator practice",
@@ -950,7 +1074,7 @@
       "parentId": "actions",
       "label": "Commission",
       "kind": "menu",
-      "order": 45,
+      "order": 51,
       "simulationStatus": "implemented",
       "summary": "Recognise the fictional Commission screen and its linked Loop demo. No real credentials, changes to live equipment, or protective controls.",
       "access": "Fictional emulator practice",
@@ -971,7 +1095,7 @@
       "parentId": "commission",
       "label": "General Options",
       "kind": "status",
-      "order": 46,
+      "order": 52,
       "simulationStatus": "reference-only",
       "summary": "Identifies the panel-wide options category.",
       "access": "Manual reference · display recognition only",
@@ -989,7 +1113,7 @@
       "parentId": "commission",
       "label": "Loop",
       "kind": "menu",
-      "order": 47,
+      "order": 53,
       "simulationStatus": "implemented",
       "summary": "On the single-loop DXc1, the ordinary Commission Loop menu opens the offline Edit Devices list and Learn exercise. No live device settings are changed.",
       "access": "Fictional emulator practice",
@@ -1012,7 +1136,7 @@
       "parentId": "commission",
       "label": "Local Inputs",
       "kind": "status",
-      "order": 48,
+      "order": 54,
       "simulationStatus": "reference-only",
       "summary": "Identifies the local input category.",
       "access": "Manual reference · display recognition only",
@@ -1030,7 +1154,7 @@
       "parentId": "commission",
       "label": "Local Outputs",
       "kind": "status",
-      "order": 49,
+      "order": 55,
       "simulationStatus": "reference-only",
       "summary": "Identifies the local output category without mapping actions.",
       "access": "Manual reference · display recognition only",
@@ -1048,7 +1172,7 @@
       "parentId": "commission",
       "label": "Zone",
       "kind": "status",
-      "order": 50,
+      "order": 56,
       "simulationStatus": "reference-only",
       "summary": "Identifies the zone heading; the Test Build renders this as Zone Text.",
       "access": "Manual reference · display recognition only",
@@ -1066,7 +1190,7 @@
       "parentId": "commission",
       "label": "Logic",
       "kind": "status",
-      "order": 51,
+      "order": 57,
       "simulationStatus": "reference-only",
       "summary": "Identifies a logic configuration category, with no editing details.",
       "access": "Manual reference · display recognition only",
@@ -1084,7 +1208,7 @@
       "parentId": "commission",
       "label": "Detection Modes",
       "kind": "status",
-      "order": 52,
+      "order": 58,
       "simulationStatus": "reference-only",
       "summary": "Identifies the configuration category without describing any setting changes.",
       "access": "Manual reference · display recognition only",
@@ -1102,7 +1226,7 @@
       "parentId": "commission",
       "label": "7 Day Timers",
       "kind": "status",
-      "order": 53,
+      "order": 59,
       "simulationStatus": "reference-only",
       "summary": "Identifies the timer category without describing edits.",
       "access": "Manual reference · display recognition only",
@@ -1120,7 +1244,7 @@
       "parentId": "commission",
       "label": "Panel",
       "kind": "status",
-      "order": 54,
+      "order": 60,
       "simulationStatus": "reference-only",
       "summary": "Identifies the panel category inside Commission, distinct from View System Info.",
       "access": "Manual reference · display recognition only",
@@ -1138,7 +1262,7 @@
       "parentId": "commission",
       "label": "Exit Commission",
       "kind": "status",
-      "order": 55,
+      "order": 61,
       "simulationStatus": "implemented",
       "summary": "Identifies the exit label displayed in the example.",
       "access": "Fictional emulator practice",
@@ -1156,7 +1280,7 @@
       "parentId": "commission-loop",
       "label": "Edit Devices",
       "kind": "menu",
-      "order": 56,
+      "order": 62,
       "simulationStatus": "implemented",
       "summary": "Verify the stored sample inventory and open one read-only record. The live device settings are not offered.",
       "access": "Fictional emulator practice",
@@ -1178,7 +1302,7 @@
       "parentId": "commission-loop",
       "label": "Learn",
       "kind": "menu",
-      "order": 57,
+      "order": 63,
       "simulationStatus": "implemented",
       "summary": "Normal Commission → Loop branch, not Quick Start. FINDR stages only its own fictional spare S024. Confirm updates the stored example; Back cancels without changing it.",
       "access": "Fictional emulator practice",
@@ -1202,7 +1326,7 @@
       "parentId": "commission-loop-learn",
       "label": "Learn summary",
       "kind": "status",
-      "order": 58,
+      "order": 64,
       "simulationStatus": "implemented",
       "summary": "Compare total, added, removed and changed counts plus sensor subtotals in the fictional one-loop example. Baseline records are protected.",
       "access": "Fictional emulator practice",

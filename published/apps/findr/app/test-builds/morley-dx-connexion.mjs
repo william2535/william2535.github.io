@@ -53,6 +53,11 @@ function gridFor(state) {
   if (state.screen==='view') return [viewMenu,'choice','View Menu'];
   return null;
 }
+// Fictional readings in the manual's screen order, not its table order.
+const voltageRows=Object.freeze(['DC VOLT: 24.1 V','CHARGER: 27.1 V','BATTERY VOLTS: 25.6 V',
+  'Earth (analogue): 267 counts','Sounder 1 (analogue): 183 counts','Sounder 2 (analogue): 192 counts',
+  'Monitored input 1: 253 counts','Monitored input 2: 245 counts','Battery wiring: 364 mΩ']);
+const voltageWindow=5;
 const detailSources = ['devices','log','faults','alarm-count','disabled','voltages','system-info'];
 const toView = state => ({...state,screen:'view',choice:state.viewIndex,reference:false});
 
@@ -73,7 +78,10 @@ function press(state,key) {
     return state;
   }
   if(screen==='voltages'&&(key==='up'||key==='down'||key==='select')){
-    return {...state,cursor:Math.max(0,Math.min(2,state.cursor+(key==='up'?-1:1)))};
+    const cursor=Math.max(0,Math.min(voltageRows.length-1,state.cursor+(key==='up'?-1:1)));
+    const start=state.voltageStart??0;
+    const voltageStart=Math.min(cursor,Math.max(start,cursor-voltageWindow+1));
+    return {...state,cursor,voltageStart};
   }
   if(screen==='zone-test'){
     if(key==='left'||key==='right')return {...state,testField:Math.max(0,Math.min(2,state.testField+(key==='right'?1:-1)))};
@@ -142,7 +150,7 @@ function press(state,key) {
     if (screen==='actions'&&choice===3) return {...s,screen:'view',fromView:'actions',choice:0};
     if (screen==='view'){
       const destination={0:'devices',1:'log',2:'faults',3:'disabled',5:'alarm-count',6:'voltages',7:'system-info'}[choice];
-      if(destination) return {...s,screen:destination,cursor:0,viewIndex:choice,faultFrom:'view'};
+      if(destination) return {...s,screen:destination,cursor:0,voltageStart:0,viewIndex:choice,faultFrom:'view'};
     }
     return {...s,reference:true};
   }
@@ -168,9 +176,10 @@ function view(state) {
       note:'Static character samples instead of flashing. OK advances the sample; Back finishes. The real test cycles automatically and stops after 60 seconds.'};
   }
   if(state.screen==='voltages'){
-    const sample=['DC VOLT: 24.1 V','CHARGER: 27.1 V','BATTERY VOLTS: 25.6 V'];
-    return {title:'Voltages',indicators,lines:sample,rows:sample,selectedRow:state.cursor,
-      note:'Fictional readings, not service limits or a maintenance procedure. Use ▲ / ▼ to browse; Back returns to View.'};
+    const start=state.voltageStart??0;
+    const sample=voltageRows.slice(start,start+voltageWindow);
+    return {title:'Voltages',indicators,lines:sample,rows:sample,selectedRow:state.cursor-start,
+      note:'Use ▲ / ▼ to browse fictional readings; Back returns to View. Counts are not volts. Battery wiring is resistance (mΩ), not a diagnosis or service limit.'};
   }
   if(state.screen==='system-info')return {title:'System Info',indicators,lines:['PANEL: DXc1 · DEMO','SERIAL: FINDR-DEMO','PART: DXc1 fictional profile'],
     note:'Sample identifiers only. No hardware data is read.'};
@@ -266,7 +275,7 @@ export const trainer = {
     {mapNode:'commission-loop-edit',label:'Verify the stored loop list',description:'After Learn, go Back to Loop and open Edit Devices. Find the stored S024 or its not-stored marker. OK opens a read-only record for fitted sample devices.',pdfPage:45,sourceUrl:productManual+'#page=45'},
     {mapNode:'led-test',label:'Inspect the fascia lamp sequence',description:'In the fictional authorised role choose Run Test → LEDs. Step each lamp with OK; Back stops the visual demo and restores the scenario lights.',pdfPage:19},
     {mapNode:'lcd-test',label:'Check the LCD character patterns',description:'Choose Run Test → LCD. Use OK to compare static character samples; Back returns to the test menu. The demo never flashes.',pdfPage:19},
-    {mapNode:'voltages',label:'Compare the three sample voltage readings',description:'Open View → Voltages. Distinguish the DC, charger and battery values in the fictional fixture.',pdfPage:28},
+    {mapNode:'voltages',label:'Distinguish voltage, analogue counts and wiring resistance',description:'Open View → Voltages. Start at DC Volts, then scroll down to the earth, sounder and monitored input counts. Compare Battery Volts with Battery Wiring (mΩ). These samples are not service limits.',pdfPage:28},
     {mapNode:'system-info',label:'Locate the panel identity readout',description:'View → System Info shows synthetic identifiers; it does not query a real panel.',pdfPage:28},
     {label:'Recognise Power and Fault indicators',description:'Compare the green Power lamp and yellow Fault lamp in fictional states.',pdfPage:7},
     {label:'Read the latest fault',description:'Load two sample faults. The latest appears first on the status display; use the arrows to review the other fault.',pdfPage:13},
