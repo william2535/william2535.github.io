@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "version": "1.4.0",
-  "buildId": "74c0ca674c8df4dae80a",
-  "cacheId": "8fe8aa4617e7b02cb5ba",
-  "cacheName": "jobs-v3-8fe8aa4617e7b02cb5ba",
+  "buildId": "672c7b1bdc250926817b",
+  "cacheId": "033e41383cbcf7c92929",
+  "cacheName": "jobs-v3-033e41383cbcf7c92929",
   "files": [
     {
       "path": "appearance-init.js",
@@ -21,24 +21,34 @@
       "bytes": 981356
     },
     {
-      "path": "assets/index-8f879a0aca92.css",
-      "sha256": "8f879a0aca92e366d926032dac1542cc20cba1791093ccc50fc322d7dddf01b0",
-      "bytes": 281912
+      "path": "assets/html2canvas.esm-DXEQVQnt.js",
+      "sha256": "7b07a9ca175c614e8e7de447198d35b0d161dd50db2c63b5f7fd6ea0e1e876f2",
+      "bytes": 201041
     },
     {
-      "path": "assets/index-f00a56ef.js",
-      "sha256": "69cb3be5612cd9c0358e3ced429fcaea7ac0a2198dc583257a1ea59a7affe423",
-      "bytes": 1380095
+      "path": "assets/index-CJ-_adXx.js",
+      "sha256": "f2f305559da00778bf7c4c917c88104a040f3671d54a2ebc67cc7995406a2354",
+      "bytes": 1783782
     },
     {
-      "path": "assets/jspdf-0537038a6347.js",
-      "sha256": "0537038a63476c79f4377186f37108ca20da505157576e8ad44959dc1176a9d4",
-      "bytes": 420124
+      "path": "assets/index-ea8TMmBp.css",
+      "sha256": "e853e09d74188ccaf4d4d9f44dc7bfed8b3ec706e8346281bb96e93cfbd00802",
+      "bytes": 294831
     },
     {
-      "path": "assets/toolbox-e84d5629.js",
-      "sha256": "f0ea9428aaf2a070a8c60d5956ee606e58c43b1ac6a8968ac7e5834ace19408d",
-      "bytes": 394561
+      "path": "assets/index.es-BmMCvtaE.js",
+      "sha256": "e5887818541b7779b1e24197ca6a2b7a5c39e879c6224a65b78e4a3db9776f88",
+      "bytes": 159128
+    },
+    {
+      "path": "assets/purify.es-DxdA0B9h.js",
+      "sha256": "d47511346960b1210a33e678ff8cdb15777bc462404cb2c3a4eb6996f4e9ada2",
+      "bytes": 31200
+    },
+    {
+      "path": "assets/toolbox-3o3O-gKs.js",
+      "sha256": "ccab7ad8c59b64f4fca434da88ab352a573f87ab4219e6d20d3381117af018f3",
+      "bytes": 403221
     },
     {
       "path": "demo.zonesketch.json",
@@ -72,8 +82,8 @@
     },
     {
       "path": "index.html",
-      "sha256": "16ff9876f7156e8c2fad5a6bc62e1dc3a279562a7f839fcbc0c2a945ba41096b",
-      "bytes": 6034
+      "sha256": "7818ac4a7e6ac7548807a5241dbf4aaed99d701098572243f8351596b02aac23",
+      "bytes": 5990
     },
     {
       "path": "jobs-about-banner.png",
