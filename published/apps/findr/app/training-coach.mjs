@@ -64,7 +64,7 @@ export function replay(task,steps){
 
 export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
  let page='',courses=[],saved=[],draft,q,index,task,state,labels=[],step=0,tip=false,helped=false,assists=0;
- let message='',busy=false,serial=0,editing=-1,storageError=false;
+ let message='',busy=false,serial=0,editing=-1,storageError=false,starter=false,starterFocus=false;
  const btn=(action,label,primary=false,i='')=>`<button type="button" class="${primary?'primary':'secondary'}" data-coach="${action}" data-i="${i}" ${busy?'disabled':''}>${label}</button>`;
  const field=(name,label,value,max,placeholder='')=>`<label>${label}<textarea rows="${name==='title'?1:2}" data-field="${name}" maxlength="${max}" placeholder="${esc(placeholder)}">${esc(value)}</textarea></label>`;
  const row=html=>`<div class="coach-row">${html}</div>`;
@@ -75,18 +75,19 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
   try{saved=JSON.parse(localStorage.getItem(storageKey)||'[]').map(parseTrainer);storageError=false;}
   catch{storageError=true;saved=[];}
  }
- function reset(){serial++;busy=false;page='';message='';task=null;read();}
+ function reset(){serial++;busy=false;page='';message='';task=null;starter=false;starterFocus=false;read();}
+ const canStart=list=>list.some(c=>c.id==='cast-zfp'&&!c.authorSupplied&&scenarios(c).some(t=>t.id===exampleCourse.questions[0].task&&t.simulator.id===exampleCourse.questions[0].panel));
  function entry(list){
   courses=list.filter(c=>!c.authorSupplied&&scenarios(c).length);
   read();
-  return `<section class="training-continue coach"><span class="training-kicker">BEFORE YOUR VISIT</span><h2>My trainers</h2><p>Write a question, record the panel keys and share a practice run. Received a trainer? Open the file here.</p>
+  return `<details class="training-continue coach coach-library"${saved.length||message||storageError?' open':''}><summary>My trainers <small>Create a practice run or open a file</small></summary><p>Write a question, record the panel keys and share a practice run. Received a trainer? Open the file here.</p>
   ${row(btn('new','Create course',true)+btn('open','Open trainer file')+(courses.some(c=>c.id==='cast-zfp')?btn('example','Use example course'):''))}<input hidden type="file" accept=".json,application/json" id="coach-file">
   <p role="status">${esc(message)}</p>${storageError?'<p>Saved trainers can’t be read. You can still practise or download a copy.</p>':''}
-  ${saved.map((d,i)=>`<article><strong>${esc(d.title)}</strong>${row(btn('run','Practise',true,i)+btn('edit','Edit',false,i)+btn('send','Share',false,i)+btn('download','Download',false,i)+btn('remove','Delete',false,i))}</article>`).join('')}</section>`;
+  ${saved.map((d,i)=>`<article><strong>${esc(d.title)}</strong>${row(btn('run','Practise',true,i)+btn('edit','Edit',false,i)+btn('send','Share',false,i)+btn('download','Download',false,i)+btn('remove','Delete',false,i))}</article>`).join('')}</details>`;
  }
  function view(){
   const back=btn('home','All courses');
-  const heading=`<div class="coach">${row(back+'<span class="training-kicker">FINDR / PRACTICE</span>')}<p role="status">${busy?'Preparing demo…':esc(message)}</p>`;
+  const heading=`<div class="coach">${row(back+'<span class="training-kicker">'+(starter?'GUIDED START · NO SCORE':'FINDR / PRACTICE')+'</span>')}<p role="status">${busy?'Preparing demo…':esc(message)}</p>`;
   let body='';
   if(page==='edit'||page==='review'){
    const review=page==='review';
@@ -113,14 +114,15 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
    <p>${labels.map(esc).join(' → ')}</p>`;
   }else if(page==='play'){
    const complete=step>0&&step>=q.steps.length;
-   body=`<span class="training-kicker">QUESTION ${index+1} OF ${draft.questions.length} · ${esc(draft.title)}</span><h2>${esc(q.prompt)}</h2>`;
-   if(complete)body+=`<strong>${q.steps.length?(helped?'Sequence complete with help':'Sequence complete without hints'):'Compare your answer'}</strong><p>${esc(q.answer)}</p>${row(btn('next',index+1===draft.questions.length?'Finish':'Next question',true)+btn('again','Try again'))}`;
+   body=starter?`<h1 id="training-starter-title" tabindex="-1">${index===0?'Find a fault on the demo panel':'Read the result'}</h1><p>${esc(q.prompt)}</p>`:`<span class="training-kicker">QUESTION ${index+1} OF ${draft.questions.length} · ${esc(draft.title)}</span><h2>${esc(q.prompt)}</h2>`;
+   if(complete)body+=`<strong>${q.steps.length?(starter?'You found the second fault.':helped?'Sequence complete with help':'Sequence complete without hints'):'Compare your answer'}</strong><p>${esc(q.answer)}</p>${row(btn('next',index+1===draft.questions.length?'Finish':'Next question',true)+btn('again','Try again'))}`;
    else if(!q.steps.length)body+='<p>Say your answer out loud, then check it.</p>'+btn('reveal','Show answer',true);
+   else if(starter)body+=`<progress aria-label="Guided panel steps completed" value="${step}" max="${q.steps.length}"></progress><div class="training-hint" role="status"><strong>Step ${step+1} of ${q.steps.length} · ${esc(labels[step])}</strong><p>${esc(q.steps[step].hint)} Tap the highlighted control yourself.</p></div>${row(btn('show-starter-key','Go to highlighted key',true)+btn('again','Restart'))}`;
    else body+=`<progress value="${step}" max="${q.steps.length}"></progress>${row('<strong>Press '+(step+1)+' of '+q.steps.length+'</strong>'+btn('hint','Show hint')+btn('again','Restart'))}
     <div role="status">${tip?'<p class="training-hint">'+esc(q.steps[step].hint)+' <strong>Press '+esc(labels[step])+'</strong></p>':'Follow the recorded route. Ask for a clue whenever you need one.'}</div>`;
   }else if(page==='done'){
    const n=draft.questions.filter(item=>item.steps.length).length;
-   body=`<h1>Practice complete</h1><p>${n} ${n===1?'demo':'demos'} completed · ${assists} with hints · ${draft.questions.length-n} self-checks</p><p>Try explaining what changed on the display to a colleague.</p>${row(btn('preview','Practise again',true)+btn('return','Back to trainer'))}`;
+   body=starter?`<h1 id="training-starter-title" tabindex="-1">You’ve finished the guided start</h1><p>You found a fault, opened its details and read the location. This practice hasn’t changed your course score.</p><div class="coach-row"><a class="primary" href="#training/cast-zfp">Open the C-TEC course</a>${btn('preview','Practise again')}</div>`:`<h1>Practice complete</h1><p>${n} ${n===1?'demo':'demos'} completed · ${assists} with hints · ${draft.questions.length-n} self-checks</p><p>Try explaining what changed on the display to a colleague.</p>${row(btn('preview','Practise again',true)+btn('return','Back to trainer'))}`;
   }
   return heading+body+'</div>'+(!busy&&task&&['record','play'].includes(page)?board(task,state,{locked:page==='play'&&step===q.steps.length}):'');
  }
@@ -128,13 +130,14 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
   if(!task||!['play','record'].includes(page))return;
   const panel=app.querySelector('.training-panel');
   if(!panel)return;
-  const key=page==='play'&&tip?q.steps[step]?.key:null;
+  const key=page==='play'&&(tip||starter)?q.steps[step]?.key:null;
   const target=key?.startsWith('value:')?panel.querySelector('[data-training-select]'):[...panel.querySelectorAll('[data-training-key]')].find(el=>el.dataset.trainingKey===key);
   if(target){
    const details=target.closest('details');
    if(details)details.open=true;
    target.classList.add('coach-key');
-   target.scrollIntoView({block:'nearest',inline:'center'});
+   if(!starter||starterFocus){target.scrollIntoView({block:'nearest',inline:'center'});if(starter)target.focus({preventScroll:true});}
+   starterFocus=false;
   }
  }
  function locate(item){
@@ -163,7 +166,7 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
   const filename=d.title.replace(/[^a-z0-9-]+/ig,'-')+'.findr.json';
   const file=new File([JSON.stringify(d)],filename,{type:'application/json'});
   if(share&&navigator.share&&navigator.canShare?.({files:[file]})){
-   navigator.share({title:d.title,text:'In FINDR choose Training courses → Open trainer file.',files:[file]}).catch(e=>{
+   navigator.share({title:d.title,text:'In FINDR choose Training courses → My trainers → Open trainer file.',files:[file]}).catch(e=>{
     if(e.name!=='AbortError')downloadJSON(d,filename);
    });
   }else downloadJSON(d,filename);
@@ -171,12 +174,18 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
  let origin='edit';
  async function action(a,i,file){
   if(busy)return;
+  if(a==='show-starter-key'){starterFocus=true;decorate();return;}
   const token=serial;
   message='';
   try{
+   if(a==='starter'&&canStart(courses)){
+    starter=true;origin='starter';editing=-1;busy=true;page='loading-starter';paint();
+    draft=structuredClone(exampleCourse);await check(draft);if(token!==serial)return;
+    assists=0;begin(0);
+   }
    if(a==='open'){app.querySelector('#coach-file').click();return;}
    if(a==='home'){if((['edit','record','question'].includes(page)||(['play','done'].includes(page)&&origin==='edit'&&editing<0))&&!confirm('Leave without saving this draft?'))return;reset();}
-   if(a==='example'){draft=structuredClone(exampleCourse);editing=-1;page='edit';}
+   if(a==='example'){starter=false;draft=structuredClone(exampleCourse);editing=-1;page='edit';}
    if(a==='new'){draft={format,title:'',questions:[]};editing=-1;page='edit';}
    if(a==='edit'){editing=i;draft=structuredClone(saved[i]);page='edit';}
    if(a==='remove'&&confirm('Delete this trainer from this device?'))persist(saved.filter((_,j)=>j!==i));
@@ -240,9 +249,10 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
     if(helped)assists++;
     if(index+1===draft.questions.length){page='done';task=null;}else begin(index+1);
    }
-  }catch(e){message=e instanceof SyntaxError?'This file is not valid JSON.':e.message;}
+  }catch(e){if(page==='loading-starter'){starter=false;page='';}message=e instanceof SyntaxError?'This file is not valid JSON.':e.message;}
   finally{if(token===serial&&a!=='open'){busy=false;paint();
-   if(!['hint','undo','clear','send','download','open','export'].includes(a))app.querySelector('.coach')?.scrollIntoView({block:'start'});
+   if(!['hint','undo','clear','send','download','open','export','show-starter-key'].includes(a))app.querySelector('.coach')?.scrollIntoView({block:'start'});
+   if(starter&&['starter','next','preview'].includes(a))app.querySelector('#training-starter-title')?.focus({preventScroll:true});
   }}
  }
  function press(key){
@@ -258,8 +268,12 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
    if(key!==q.steps[step].key){message='Still on the same step. Try the highlighted key.';tip=helped=true;}
    else{state=advance(task,state,key).state;step++;tip=false;}
   }
+  if(starter&&step<q.steps.length)starterFocus=true;
   paint();
-  if(page==='play'&&step===q.steps.length)app.querySelector('.coach')?.scrollIntoView({block:'start'});
+  if(page==='play'&&step===q.steps.length){
+   app.querySelector('.coach')?.scrollIntoView({block:'start'});
+   if(starter)app.querySelector('[data-coach=next]')?.focus({preventScroll:true});
+  }
  }
  app.addEventListener('input',e=>{
   const name=e.target.dataset.field;
@@ -276,5 +290,5 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
   const el=e.target.closest('[data-coach]');
   if(el&&!el.disabled)void action(el.dataset.coach,Number(el.dataset.i));
  });
- return {entry,view,reset,decorate,press,active:()=>!!page,keyboard:key=>task&&simulatorKey(task,key)};
+ return {entry,view,reset,decorate,press,canStart,active:()=>!!page,keyboard:key=>task&&simulatorKey(task,key)};
 }
