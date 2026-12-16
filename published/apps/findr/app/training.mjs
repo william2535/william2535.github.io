@@ -1,4 +1,4 @@
-import {createCoach,explain} from './training-coach.mjs?findr_release=0.47.9-training-start';
+import {createCoach,explain} from './training-coach.mjs?findr_release=0.47.9-training-second-fault';
 import {renderCourseMenuDrills,renderCoursePriorityPractice,prepareCourseMenuMap} from './training-menu-map.mjs';
 import {createTrainingFeedback} from './training-feedback.mjs';
 import {renderFireFace,applyTrainingFaceZoom} from './training-fire-face.mjs';

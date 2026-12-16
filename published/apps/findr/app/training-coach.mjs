@@ -1,4 +1,4 @@
-import {createSimulation,controlsFor,transitionSimulation,prepareTrainingSimulators,simulatorKey} from './training-simulator.mjs';
+import {createSimulation,controlsFor,transitionSimulation,prepareTrainingSimulators,simulatorKey,checkSimulation,findSimulationHint} from './training-simulator.mjs';
 
 const examples=[
  [/walk|start|closeout|finish|restore/, 'A walk test lets you check one area at a time.', 'You’re practising in the lobby. If the screen says “Lobby • Test”, you’re still in the exercise. Look for the change in status when you finish.'],
@@ -64,7 +64,7 @@ export function replay(task,steps){
 
 export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
  let page='',courses=[],saved=[],draft,q,index,task,state,labels=[],step=0,tip=false,helped=false,assists=0;
- let message='',busy=false,serial=0,editing=-1,storageError=false,starter=false,starterFocus=false;
+ let message='',busy=false,serial=0,editing=-1,storageError=false,starter=false,starterFocus=false,challengeRead=null,challengeHint=null,challengeChoice=null;
  const btn=(action,label,primary=false,i='')=>`<button type="button" class="${primary?'primary':'secondary'}" data-coach="${action}" data-i="${i}" ${busy?'disabled':''}>${label}</button>`;
  const field=(name,label,value,max,placeholder='')=>`<label>${label}<textarea rows="${name==='title'?1:2}" data-field="${name}" maxlength="${max}" placeholder="${esc(placeholder)}">${esc(value)}</textarea></label>`;
  const row=html=>`<div class="coach-row">${html}</div>`;
@@ -75,8 +75,21 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
   try{saved=JSON.parse(localStorage.getItem(storageKey)||'[]').map(parseTrainer);storageError=false;}
   catch{storageError=true;saved=[];}
  }
- function reset(){serial++;busy=false;page='';message='';task=null;starter=false;starterFocus=false;read();}
+ function reset(){serial++;busy=false;page='';message='';task=null;starter=false;starterFocus=false;challengeRead=null;challengeHint=null;challengeChoice=null;read();}
  const canStart=list=>list.some(c=>c.id==='cast-zfp'&&!c.authorSupplied&&scenarios(c).some(t=>t.id===exampleCourse.questions[0].task&&t.simulator.id===exampleCourse.questions[0].panel));
+ function starterChallenge(){
+  const source=courses.find(c=>c.id==='cast-zfp'),all=source?.followUps||[];
+  const practical=all.find(t=>t.id==='cast-zfp-active-point-follow-up-do'&&t.kind==='practical'&&t.simulator?.id===exampleCourse.questions[0].panel);
+  const reading=all.find(t=>t.id==='cast-zfp-active-point-follow-up-read'&&t.kind==='question'&&t.contextTaskId===practical?.id);
+  return practical&&reading?{practical,reading}:null;
+ }
+ function tryAgain(){
+  const item=starterChallenge();if(!item)return;
+  task=item.practical;state=createSimulation(task);challengeRead=item.reading;challengeChoice=null;challengeHint=null;starterFocus=false;page='try-panel';
+ }
+ function viewPrompt(title,description){
+  return `<h1 id="training-starter-title" tabindex="-1">${esc(title)}</h1><p>${esc(description)}</p>`;
+ }
  function entry(list){
   courses=list.filter(c=>!c.authorSupplied&&scenarios(c).length);
   read();
@@ -120,17 +133,29 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
    else if(starter)body+=`<progress aria-label="Guided panel steps completed" value="${step}" max="${q.steps.length}"></progress><div class="training-hint" role="status"><strong>Step ${step+1} of ${q.steps.length} · ${esc(labels[step])}</strong><p>${esc(q.steps[step].hint)} Tap the highlighted control yourself.</p></div>${row(btn('show-starter-key','Go to highlighted key',true)+btn('again','Restart'))}`;
    else body+=`<progress value="${step}" max="${q.steps.length}"></progress>${row('<strong>Press '+(step+1)+' of '+q.steps.length+'</strong>'+btn('hint','Show hint')+btn('again','Restart'))}
     <div role="status">${tip?'<p class="training-hint">'+esc(q.steps[step].hint)+' <strong>Press '+esc(labels[step])+'</strong></p>':'Follow the recorded route. Ask for a clue whenever you need one.'}</div>`;
+  }else if(page==='try-panel'){
+   body=viewPrompt('Try a different fault','Open the fault details for Demo reception. Leave the workshop record behind this time.')+
+     row(btn('try-hint','Show the next key')+btn('try-restart','Restart')+btn('try-skip','Skip this case'))+
+     (challengeHint?`<p class="training-hint" role="status">Next: choose <strong>${esc(challengeHint.label)}</strong>.</p>`:'');
+  }else if(page==='try-read'){
+   body=viewPrompt('What does the reception record say?',challengeRead.prompt)+
+    `<div class="training-context" aria-label="Fictional reception panel reading"><strong>Panel reading</strong>${challengeRead.contextLines.map(l=>`<p>${esc(l)}</p>`).join('')}</div>
+    <div class="training-answer-options">${challengeRead.options.map((choice,i)=>btn('try-answer',esc(choice.text),false,i)).join('')}</div>`+
+    row(btn('try-skip','Skip this case'));
+  }else if(page==='try-done'){
+   body=viewPrompt('You read a different fault','You found the reception record and matched its wording to the address. This was practice, not a course score.')+
+    `<p>${esc(challengeRead.explanation)}</p><div class="coach-row"><a class="primary" href="#training/cast-zfp">Open the C-TEC course</a>${btn('try-restart','Try again')}${btn('preview','Replay guided start')}</div>`;
   }else if(page==='done'){
    const n=draft.questions.filter(item=>item.steps.length).length;
-   body=starter?`<h1 id="training-starter-title" tabindex="-1">You’ve finished the guided start</h1><p>You found a fault, opened its details and read the location. This practice hasn’t changed your course score.</p><div class="coach-row"><a class="primary" href="#training/cast-zfp">Open the C-TEC course</a>${btn('preview','Practise again')}</div>`:`<h1>Practice complete</h1><p>${n} ${n===1?'demo':'demos'} completed · ${assists} with hints · ${draft.questions.length-n} self-checks</p><p>Try explaining what changed on the display to a colleague.</p>${row(btn('preview','Practise again',true)+btn('return','Back to trainer'))}`;
+   body=starter?`<h1 id="training-starter-title" tabindex="-1">You’ve finished the guided start</h1><p>You found a fault, opened its details and read the location. This practice hasn’t changed your course score.</p><div class="coach-row">${starterChallenge()?btn('try-restart','Try a different fault',true):''}<a class="secondary" href="#training/cast-zfp">Open the C-TEC course</a>${btn('preview','Practise again')}</div>`:`<h1>Practice complete</h1><p>${n} ${n===1?'demo':'demos'} completed · ${assists} with hints · ${draft.questions.length-n} self-checks</p><p>Try explaining what changed on the display to a colleague.</p>${row(btn('preview','Practise again',true)+btn('return','Back to trainer'))}`;
   }
-  return heading+body+'</div>'+(!busy&&task&&['record','play'].includes(page)?board(task,state,{locked:page==='play'&&step===q.steps.length}):'');
+  return heading+body+'</div>'+(!busy&&task&&['record','play','try-panel'].includes(page)?board(task,state,{locked:page==='play'&&step===q.steps.length}):'');
  }
  function decorate(){
-  if(!task||!['play','record'].includes(page))return;
+  if(!task||!['play','record','try-panel'].includes(page))return;
   const panel=app.querySelector('.training-panel');
   if(!panel)return;
-  const key=page==='play'&&(tip||starter)?q.steps[step]?.key:null;
+  const key=page==='try-panel'?challengeHint?.key:page==='play'&&(tip||starter)?q.steps[step]?.key:null;
   const target=key?.startsWith('value:')?panel.querySelector('[data-training-select]'):[...panel.querySelectorAll('[data-training-key]')].find(el=>el.dataset.trainingKey===key);
   if(target){
    const details=target.closest('details');
@@ -184,7 +209,21 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
     assists=0;begin(0);
    }
    if(a==='open'){app.querySelector('#coach-file').click();return;}
-   if(a==='home'){if((['edit','record','question'].includes(page)||(['play','done'].includes(page)&&origin==='edit'&&editing<0))&&!confirm('Leave without saving this draft?'))return;reset();}
+   if(a==='home'){if((['edit','record','question'].includes(page)||(['play','done'].includes(page)&&origin==='edit'&&editing<0))&&!confirm('Leave without saving this draft?'))return;reset();paint();app.querySelector('[data-coach=starter]')?.focus({preventScroll:true});return;}
+   if(a==='try-restart'&&starter&&['done','try-panel','try-done'].includes(page))tryAgain();
+   if(a==='try-skip'&&starter&&['try-panel','try-read'].includes(page)){page='done';task=null;challengeChoice=null;challengeHint=null;}
+   if(a==='try-hint'&&starter&&page==='try-panel'){
+    busy=true;
+    const next=await findSimulationHint(task,state);
+    if(token!==serial)return;
+    challengeHint=next;starterFocus=!!next;
+    if(!next)message='Look for the reception record in Faults, or restart this case.';
+   }
+   if(a==='try-answer'&&starter&&page==='try-read'){
+    const choice=challengeRead.options[i];if(!choice)return;
+    if(choice.id===challengeRead.correctOptionId){page='try-done';task=null;challengeChoice=null;}
+    else{challengeChoice=i;message=challengeRead.wrongFeedback;}
+   }
    if(a==='example'){starter=false;draft=structuredClone(exampleCourse);editing=-1;page='edit';}
    if(a==='new'){draft={format,title:'',questions:[]};editing=-1;page='edit';}
    if(a==='edit'){editing=i;draft=structuredClone(saved[i]);page='edit';}
@@ -204,7 +243,7 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
      if(editing<0)next.unshift(d);else next[editing]=d;
      persist(next);page='';message='Saved on this device. Practise it or share the file with a colleague.';
     }else{
-     if(page!=='done')origin=page;
+     if(page!=='done'&&page!=='try-done')origin=page;
      if(a==='run'){editing=i;origin='edit';}
      draft=d;assists=0;begin(0);
     }
@@ -251,13 +290,28 @@ export function createCoach({board,esc,paint,fetcher,downloadJSON,app}){
    }
   }catch(e){if(page==='loading-starter'){starter=false;page='';}message=e instanceof SyntaxError?'This file is not valid JSON.':e.message;}
   finally{if(token===serial&&a!=='open'){busy=false;paint();
-   if(!['hint','undo','clear','send','download','open','export','show-starter-key'].includes(a))app.querySelector('.coach')?.scrollIntoView({block:'start'});
-   if(starter&&['starter','next','preview'].includes(a))app.querySelector('#training-starter-title')?.focus({preventScroll:true});
+   if(!['hint','undo','clear','send','download','open','export','show-starter-key','try-hint','try-answer'].includes(a))app.querySelector('.coach')?.scrollIntoView({block:'start'});
+   if(starter&&(['starter','next','preview','try-restart','try-skip'].includes(a)||a==='try-answer'&&page==='try-done'))app.querySelector('#training-starter-title')?.focus({preventScroll:true});
+   if(a==='try-answer'&&page==='try-read')app.querySelector('[data-coach="try-answer"][data-i="'+challengeChoice+'"]')?.focus({preventScroll:true});
   }}
  }
  function press(key){
-  if(!task||busy||!['record','play'].includes(page))return;
+  if(!task||busy||!['record','play','try-panel'].includes(page))return;
   message='';
+  if(page==='try-panel'){
+   const next=transitionSimulation(task,state,key);
+   if(JSON.stringify(next)===JSON.stringify(state))return;
+   state=next;challengeHint=null;starterFocus=false;
+   if(checkSimulation(task,state)){
+    page='try-read';paint();const h=app.querySelector('#training-starter-title');h?.focus({preventScroll:true});h?.scrollIntoView({block:'start'});
+   }else{
+    if(state.screen==='fault-detail')message='That’s the workshop record. Go back and look for Demo reception.';
+    paint();const panel=app.querySelector('.training-panel');
+    const keep=[...(panel?.querySelectorAll('[data-training-key]:not([disabled])')||[])].find(n=>n.dataset.trainingKey===key);
+    (keep||panel)?.focus({preventScroll:true});
+   }
+   return;
+  }
   if(page==='record'){
    if(step>=maxSteps)message='Recording full. Continue in another question.';
    else{
