@@ -1,5 +1,5 @@
 {
-  "findr": "0.47.9-training-handover",
+  "findr": "0.47.10-notifier-readback",
   "jobs": "a1278d7",
   "zoneSketch": "3339536",
   "delivery": "browser-build-only"

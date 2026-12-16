@@ -2376,7 +2376,8 @@ function euroMiniScreen(screen){
   return screen.display.map((line,i)=>`<p${screen.selectedRow===i?' aria-current="true"':''}>${esc(line)}</p>`).join('');
 }
 
-function renderTrainer(t,virtualSite,thenNow=false,handover=false) {
+function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false) {
+  let readbackLog=null,readbackDevice=null,readbackFeedback='';
   let comparedLog=false, comparedStatus=false, lastEvidence='', handoverLog=null, handoverDevice=null;
   const caseHint = (screen) => {
     if(screen.role!=='l2')return 'Switch to Level 2 practice on the pictured touchscreen. No code is needed.';
@@ -2535,7 +2536,15 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false) {
     `<button type="button" data-key="${esc(k.id)}" aria-label="${esc(keyLabels[k.label] || k.label)}">${esc(k.label)}</button>`).join('');
   content.innerHTML = `<div class="nav"><a class="button" href="${isPublishedPanel(t.id)?'../#emulator':'#builds'}">← ${isPublishedPanel(t.id)?'All emulators':'All test builds'}</a><a class="button" href="${packPath(t.packId)}">Open manual pack</a></div>
     <p class="eyebrow">OFFLINE TRAINING · ${esc(t.category.toUpperCase())}</p><h1>${esc(t.title)}</h1>
-    ${thenNow?`<section class="scope taktis-case" aria-labelledby="taktis-case-title">
+    ${readback?`<section class="scope taktis-case" aria-labelledby="readback-title">
+      <p class="eyebrow">SHORT PRACTICE · FICTIONAL SITE</p><h2 id="readback-title">Which 023?</h2>
+      <blockquote>“Loading bay smoke, 023. It was intermittent on the last visit. Can you confirm which one they meant?”</blockquote>
+      <p>Find the matching fault in Event History, then confirm the same detector in System Information.</p>
+      <p data-readback-progress role="status">0 of 2 records checked.</p>
+      <dl class="taktis-evidence"><dt>Matching event</dt><dd data-readback-log>Not checked</dd><dt>Device identity</dt><dd data-readback-device>Not checked</dd></dl>
+      <details><summary>Show a hint</summary><p>In Event History, select Faults and search 023. Expand a row to read the loop and location. Then return to Menu → System Information → Loop Module and open the matching detector.</p></details>
+<a class="button" href="../#training">Back to Training</a>
+    </section>`:thenNow?`<section class="scope taktis-case" aria-labelledby="taktis-case-title">
       <p class="eyebrow">SHORT PRACTICE · NO TIMER OR SCORE</p>
       <h2 id="taktis-case-title">${handover?'Check a dodgy handover':'Is the fault still showing?'}</h2>
       ${handover?`<blockquote>“Plant monitor fault at breakfast. The screen looks normal now, so I reckon it’s fixed.”</blockquote>
@@ -2573,6 +2582,15 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false) {
         ${t.benchInfo?'<p role="status" data-bench-info></p>':''}
         <div data-bench-device-rows class="demo" aria-live="polite"></div>
       </section>`:''}
+      ${readback?`<section class="scope taktis-case-answer"><h2>Read it back</h2>
+      <form data-readback-form hidden>
+        <fieldset class="taktis-handover-checks"><legend>What can you hand back?</legend>
+          <label><input type="radio" name="claim" value="address" required> Any detector with address 023 will do.</label>
+          <label><input type="radio" name="claim" value="identity"> I’ve confirmed which detector the note refers to, not whether the fault is still present.</label>
+          <label><input type="radio" name="claim" value="fixed"> I’ve confirmed that the detector is now working.</label>
+        </fieldset>
+        <button type="submit">Check my answer</button><p role="status" data-readback-answer></p>
+      </form></section>`: ''}
       ${thenNow?`<section class="scope taktis-case-answer" data-taktis-answer aria-labelledby="taktis-answer-title" hidden>
         <h2 id="taktis-answer-title" tabindex="-1">What would you tell your colleague?</h2>
         ${handover?`<form data-handover-form>
@@ -2891,6 +2909,22 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false) {
         row.querySelector('i').classList.toggle('on',on);
         row.querySelector('.pot136-sr').textContent=on?': on':': off';
       }
+    }
+    if(readback){
+      if(screen.screen==='history'&&screen.expanded){
+        const event=screen.rows.find(row=>row[0]===screen.expanded);
+        if(event?.[6]==='2:023'){readbackLog=event;readbackFeedback='';}
+        else readbackFeedback='That is a different event. Check both the device address and the location.';
+      }else if(screen.screen==='device'&&screen.device){
+        const d=screen.device;
+        if(d.loop===2&&d.address==='023'){readbackDevice=d;readbackFeedback='';}
+        else readbackFeedback='That is a different device. An address on its own is not enough.';
+      }else readbackFeedback='';
+      const tell=(key,value)=>{const node=content.querySelector('[data-readback-'+key+']');if(node.textContent!==value)node.textContent=value;};
+      tell('log',readbackLog?`Event ${readbackLog[0]} · ${readbackLog[1]} · ${readbackLog[3]} · ${readbackLog[5]}`:'Not checked');
+      tell('device',readbackDevice?`${readbackDevice.name} · Loop ${readbackDevice.loop} · Address ${readbackDevice.address} · Detection Zone ${readbackDevice.zone}`:'Not checked');
+      tell('progress',`${Number(!!readbackLog)+Number(!!readbackDevice)} of 2 records checked.${readbackFeedback?' '+readbackFeedback:''}`);
+      content.querySelector('[data-readback-form]').hidden=!(readbackLog&&readbackDevice);
     }
     const tdsFocus=tds159&&lcd.contains(document.activeElement)?document.activeElement.dataset.key:null;
     if(thenNow){
@@ -3749,6 +3783,11 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false) {
     }
     else if (haes && key?.dataset.haesKey) { state=t.press(state,key.dataset.haesKey);paint(); }
     else if (key?.hasAttribute('data-reset')) {
+      if(readback){
+        readbackLog=readbackDevice=null;readbackFeedback='';
+        content.querySelector('[data-readback-form]').reset();
+        content.querySelector('[data-readback-answer]').textContent='';
+      }
       comparedLog=comparedStatus=false;lastEvidence='';handoverLog=handoverDevice=null;
       if(handover){
         content.querySelector('[data-handover-form]').reset();
@@ -4017,6 +4056,18 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false) {
     window.addEventListener('storage',sync);
     clearPracticeSiteListener=()=>window.removeEventListener('storage',sync);
   }
+  if(readback){
+    const form=content.querySelector('[data-readback-form]'),answer=form.querySelector('[data-readback-answer]');
+    form.addEventListener('change',()=>{answer.textContent='';});
+    form.addEventListener('submit',e=>{
+      e.preventDefault();
+      if(!(readbackLog&&readbackDevice))return;
+      const claim=new FormData(form).get('claim');
+      answer.textContent=claim==='identity'
+        ?`Read-back: ${readbackDevice.name}, Loop ${readbackDevice.loop} / ${readbackDevice.address}, Zone ${readbackDevice.zone}. The intermittent response was logged ${readbackLog[1]}; current condition not confirmed.`
+        :claim==='fixed'?'System Information confirms the identity. It does not prove the fault cleared.':'Check the loop as well as the address. Both loops have a 023.';
+    });
+  }
   if(thenNow){
     const answer=content.querySelector('[data-taktis-answer]'),feedback=answer.querySelector('[data-taktis-feedback]');
     content.querySelector('[data-taktis-to-answer]').addEventListener('click',()=>answer.querySelector('h2').focus());
@@ -4075,12 +4126,13 @@ function route() {
   const version=++routeVersion, hash=location.hash;
   const handover=hash==='#practice/taktis-handover';
   const thenNow=handover||hash==='#practice/taktis-then-now';
-  const buildHash=thenNow?'#build/kentec-taktis-view-devices':hash==='#build/advanced-mxpro5'?'#build/mxpro5':hash;
+  const readback=hash==='#practice/inspire-readback';
+  const buildHash=readback?'#build/notifier-inspire-e10-history':thenNow?'#build/kentec-taktis-view-devices':hash==='#build/advanced-mxpro5'?'#build/mxpro5':hash;
   const t=buildHash.startsWith('#build/') && trainers.find(t=>buildHash==='#build/'+t.id);
   const published=Boolean(t && isPublishedPanel(t.id));
   document.querySelector('[data-trainer-section]').textContent=published?'EMULATORS':'TEST LAB';
   document.title=t?'FINDR · '+t.title:'FINDR · Manual-based test builds';
-  if (t) renderTrainer(t,thenNow?false:virtualSite,thenNow,handover);
+  if (t) renderTrainer(t,(thenNow||readback)?false:virtualSite,thenNow,handover,readback);
   else if (hash==='#packs') void renderPacks(version);
   else renderBuilds();
 }
