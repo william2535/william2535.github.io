@@ -2037,11 +2037,6 @@ body.cctvWorkspace .busy{z-index:120}
 #projectsHome .homeStart .homeActions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin:0}
 #projectsHome .homeStart .homeActions button{font-size:14px;padding:8px 5px;line-height:1.3;min-height:48px}
 #projectsHome .homeStart p{font-size:13px;line-height:1.45;margin:8px 0 0}
-#projectsHome .homeExamples{grid-column:1/-1;border-top:1px solid #2a4d62;display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,16%));align-items:center;gap:10px;padding-top:16px}
-#projectsHome .homeExamples strong{font-size:17px;color:#e3f5ff}
-#projectsHome .homeExamples small{display:block;font-size:12px;line-height:1.45;margin-top:3px;color:#afccdb}
-#projectsHome .homeExamples button{display:flex;gap:8px;align-items:center;justify-content:center;padding:5px;font-size:14px;color:#e1f6ff;border-color:#35768e}
-#projectsHome .homeExamples button:before{content:"";width:0;height:0;border:5px solid transparent;border-left:8px solid #65d9f6;border-right:none}
 #projectsHome .homeHeading{padding:4px 0;gap:6px}
 #projectsHome .homeHeading h2{margin:0;font-size:22px}
 #projectsHome #resumeProject{font-size:13px;padding:6px 11px}
@@ -2065,9 +2060,6 @@ body.cctvWorkspace .busy{z-index:120}
 .app:not(.surveyMode)>#topBar .topEssential #topCollapseBtn:after{content:none}
 @media(max-width:720px){
  #projectsHome .homeProductHero{grid-template-columns:minmax(0,1fr);gap:14px}
- #projectsHome .homeExamples{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:12px}
- #projectsHome .homeExamples>div{grid-column:1/-1}
- #projectsHome .homeExamples button{font-size:13px;gap:6px}
  #projectsHome .homeSystemTile{gap:7px;padding:6px}
  #projectsHome .homeSystemTile b{font-size:13px}
  #siteStartTools button:not(#siteStartDismiss){flex:1 1 0;padding:3px;font-size:12px}
@@ -2075,7 +2067,7 @@ body.cctvWorkspace .busy{z-index:120}
 @media(max-width:380px){
  #projectsHome .homeHeading h2{font-size:19px}
  #projectsHome .homeSystemTile img{width:29px;height:29px}
- #projectsHome .homeStart .homeActions button,#projectsHome .homeExamples button{font-size:12px}
+ #projectsHome .homeStart .homeActions button{font-size:12px}
  #newProjectPanel .newProjectChoice img{width:28px;height:28px}
  #newProjectPanel .newProjectChoice strong{font-size:12px}
  #newProjectPanel .newProjectChoice{padding:5px;gap:5px}
@@ -2108,12 +2100,7 @@ body.cctvWorkspace .busy{z-index:120}
   <div class="homeActions"><button id="homeNew" class="primary" disabled>New project</button><button id="homeImport" disabled>Import backup</button></div>
   <p>Start a project to draw a floor plan or import a photo or PDF.</p>
  </div>
- <section class="homeExamples" aria-label="3D examples">
-  <div><strong>Try 3D</strong><small>Practise on an example site. Changes are temporary.</small></div>
-  <button type="button" data-site-example="fire">Fire drill</button>
-  <button type="button" data-site-example="security">Intruder</button>
-  <button type="button" data-site-example="cctv">CCTV</button>
- </section></div>
+</div>
  <div class="homeHeading"><h2 id="homeListTitle">Your projects</h2><button id="resumeProject" hidden>Back to drawing</button></div>
  <div class="homeFilters"><span>Filter by system</span><button id="homeShowAll" type="button" aria-pressed="true">Show all</button></div>
  <div class="homeSystemPreview" role="group" aria-label="Filter projects by system">
@@ -2816,6 +2803,8 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dDialog #zs3dFirstDrawer button{display:block;width:100%;text-align:left;background:#153448;border:none;color:white;padding:12px;border-radius:9px;font-size:15px;margin:3px 0}
 #zs3dFirstDrawer small{display:block;color:#b7d5e2;font-size:12px;font-weight:400;margin-top:4px}
 #zs3dFirstDrawer button:disabled{opacity:.67}
+#zs3dFirstDrawer .interiorChoice{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 1px 0 10px;font:600 14px system-ui;color:#d9e9ee}
+#zs3dFirstDrawer #zs3dInterior{min-width:0;min-height:42px;max-width:75%;margin:0;padding:5px 8px;border-radius:9px;border:1px solid #3e6276;background:#102c3d;color:#a1f4df;font:600 16px system-ui}
 @media(max-width:540px){#zs3dDialog #zs3dTopDock .zs3dChrome{flex-wrap:wrap;gap:4px}#zs3dDialog #zs3dTopDock .zs3dHeading{display:flex;align-items:center;gap:10px;flex-basis:100%}#zs3dDialog #zs3dTopDock #zs3dTitle{font-size:14px;white-space:nowrap}#zs3dDialog #zs3dTopDock button{flex:1;padding:4px;font-size:12px}}
 #walk4 #wbTools button{display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
 #walk4 #wbTools button span{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2838,6 +2827,53 @@ body.cctvWorkspace .busy{z-index:120}
 #walk4[data-overhead] header,#walk4[data-overhead] footer{background:#0b2030}
 #walk4[data-overhead] #wbInfo{display:block;max-width:100%;font-size:12px}
 #walk4[data-overhead] #wbScreen{cursor:crosshair}
+#walk4 #wbMulti{color:#80ffdf;border-color:#69c9b9;background:#0b353b;max-width:140px}
+#walk4 #wbBundle{
+ padding:15px;margin:auto;border:1px solid #3c5a69;background:#0a1925;color:#ecf5ff;color-scheme:dark;
+ border-radius:19px;width:min(95vw,700px);height:min(89dvh,624px);max-width:100vw;max-height:100dvh;
+ box-sizing:border-box;touch-action:auto;overflow:hidden;font:500 14px/1.3 system-ui}
+#wbBundle::backdrop{background:#020911ad}
+#wbBundle[open]{display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:12px}
+#wbBundle .wbPair{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+#wbBundle .wbPair>div{min-width:0;flex:1}
+#walk4 #wbBundleTitle{display:block;font-size:19px;white-space:normal;letter-spacing:-.025em}
+#wbBundle small,#wbBundleBed{display:block;font-size:12px;color:#b1c9d6;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:2px}
+#wbBundle input,#wbBundle select{width:0;min-width:0;flex:1;height:42px;font:500 16px system-ui;border-radius:10px;border:1px solid #35505e;background:#112938;color:#fff;padding:5px 9px;margin:0;text-overflow:ellipsis}
+#wbBundle #wbBundleTray{max-width:46%}
+#walk4 #wbBundle button{min-height:40px;border-radius:10px;font-size:14px;padding:7px 11px}
+#wbBundle #wbBundleLanes{display:flex;gap:3px;margin-top:6px;width:100%}
+#wbBundleLanes i{flex:1;min-width:0;height:6px;border-radius:2px;background:#314857}
+#wbBundleList{min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-content:start;gap:5px 8px;padding:2px 2px 5px;scroll-padding:6px}
+#walk4 #wbBundleList button{display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:54px;text-align:left;background:#122838;border:1px solid transparent;touch-action:pan-y}
+#walk4 #wbBundleList button[aria-pressed=true]{border-color:#549e97;background:#143938;color:#f2fffe}
+#wbBundleList button>span{flex:1;min-width:0}
+#wbBundleList b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:inherit}
+#wbBundleList button:before{content:'';box-sizing:border-box;border-radius:6px;width:21px;height:21px;border:1px solid #557082;display:grid;place-items:center}
+#wbBundleList button[aria-pressed=true]:before{content:'✓';background:#79f2d7;color:#0a2128;border-color:#79f2d7}
+#walk4 #wbBundleList button em{width:auto;height:auto;flex:none;margin:0;font:600 12px system-ui;color:#93e7da;white-space:nowrap}
+#walk4 #wbBundle button:focus-visible,#walk4 #wbBundle input:focus-visible{outline:2px solid #8bddff;outline-offset:0}
+#wbBundle .wbSummary{border-top:1px solid #284554;padding-top:12px}
+#wbBundleFeedback{font-size:13px;color:#ccdae1}
+#walk4 #wbBundle #wbBundleApply{background:#79f2d7;color:#05251f;min-height:44px}
+#walk4 #wbBundle #wbBundleAll{color:#98f1dc}
+@media(max-width:420px),(max-height:540px){
+ #walk4 #wbBundle{padding:12px;height:94dvh}
+ #wbBundle[open]{gap:9px}
+ #walk4 #wbBundle button{font-size:13px;padding-inline:8px}
+ #wbBundle .wbPair{gap:7px}
+ #walk4 #wbBundleTitle{font-size:17px}
+ #wbBundle .wbSummary{padding-top:8px}
+ #wbBundleFeedback{font-size:12px}
+}
+@media(max-height:500px){
+ #walk4 #wbBundle{padding:6px 12px;height:98dvh}
+ #wbBundle[open]{gap:5px}
+ #walk4 #wbBundle button,#walk4 #wbBundle #wbBundleApply{min-height:34px}
+ #wbBundle .wbPair input,#wbBundle .wbPair select{height:34px}
+ #walk4 #wbBundleList button{min-height:46px;padding-block:5px}
+ #wbBundle .wbSummary{padding-top:5px}
+}
+
 #walk4 #wbEndpoint{max-width:94%;width:370px;background:#0e2a3f;color:white;border:1px solid #73dbc4;padding:8px;border-radius:10px;font-size:16px}
 #walk4 #wbLinkRail{max-width:100%;width:510px;display:flex;gap:6px;justify-content:center}
 #walk4 #wbLinkRail #wbEndpoint{min-width:0;width:0;flex:1;max-width:370px;text-overflow:ellipsis}
@@ -2959,8 +2995,15 @@ body.cctvWorkspace .busy{z-index:120}
 <nav id="wbSize" hidden aria-label="Furniture length"><button id="wbShorter" aria-label="Shorten by ten centimetres">−</button><input id="wbLength" aria-label="Length in centimetres" type="range" min="60" max="600" step="1"><button id="wbLonger" aria-label="Extend by ten centimetres">+</button><button id="wbResetSize" title="Reset to original length">Length</button></nav>
 <nav id="wbMount" hidden><input type="text" id="wbSymbolName" placeholder="Name (optional)" maxlength="24" autocomplete="off" aria-label="Optional name" hidden><button id="wbLower">−10 cm</button><button id="wbHigher">+10 cm</button></nav>
 <div id="wbLinkRail" hidden><select id="wbEndpoint" hidden aria-label="Cable endpoint"></select><select id="wbTray" aria-label="Route for new cable" hidden></select></div>
-<nav id="wbFoot"><button id="wbSwitch" hidden>Devices</button><button id="wbConnect" hidden>New cable</button><button id="wbZoomOut" hidden aria-label="Zoom out">−</button><button id="wbZoomIn" hidden aria-label="Zoom in">+</button><button id="wbRotate">Rotate</button><button id="wbFocus">Centre</button><button id="wbOthers" hidden aria-pressed="false" aria-label="Show other cable runs">Show all</button><button id="wbOrigin">Fire here</button><button id="wbRemove">Remove top</button></nav>
+<nav id="wbFoot"><button type="button" id="wbMulti" aria-haspopup="dialog" hidden>Run several</button><button id="wbSwitch" hidden>Devices</button><button id="wbConnect" hidden>New cable</button><button id="wbZoomOut" hidden aria-label="Zoom out">−</button><button id="wbZoomIn" hidden aria-label="Zoom in">+</button><button id="wbRotate">Rotate</button><button id="wbFocus">Centre</button><button id="wbOthers" hidden aria-pressed="false" aria-label="Show other cable runs">Show all</button><button id="wbOrigin">Fire here</button><button id="wbRemove">Remove top</button></nav>
 <div id="wbInfo"></div></footer>
+<dialog id="wbBundle" aria-labelledby="wbBundleTitle">
+ <div class="wbPair"><div><strong id="wbBundleTitle">Run several cables</strong><small id="wbBundleStart"></small></div><button type="button" id="wbBundleCancel" autofocus>Cancel</button></div>
+ <div class="wbPair wbArrange"><select id="wbBundleTray" aria-label="Tray for all cables"></select><div><span id="wbBundleBed"></span><div id="wbBundleLanes" aria-hidden="true"></div></div></div>
+ <div class="wbPair"><input type="search" placeholder="Find a device" aria-label="Find a destination device" id="wbBundleSearch" maxlength="100" autocomplete="off"><button id="wbBundleAll" type="button">Select matching</button></div>
+ <div id="wbBundleList" role="group" aria-label="Destinations"></div>
+ <div class="wbPair wbSummary"><span id="wbBundleFeedback" role="status"></span><button id="wbBundleApply" disabled type="button">Run cables</button></div>
+</dialog>
 <dialog id="wbLibrary" aria-label="Object catalogue">
 <div class="wbLine"><strong id="wbCatalogueName">Object catalogue</strong><button id="wbDismiss" autofocus>Close</button></div>
 <div class="wbLine"><input id="wbSearch" type="search" aria-label="Search objects" placeholder="Search furniture"><select id="wbGroup" aria-label="Category"><option value="">All objects</option></select></div>
@@ -3021,6 +3064,7 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dDialog #zs3dTopDock #zs3dFind{color:#9ee8e0;background:#0e2738}
 #zs3dDialog #zs3dTopDock #zs3dClose{background:#17394c;color:#fff}
 #zs3dDialog #zs3dTopDock #zs3dFirstTab{color:#b5ffe5}
+#zs3dDialog #zs3dTopDock .zs3dChrome #zs3dFirstTab[aria-expanded=true]{background:#b0f5df!important;color:#092f32}
 #zs3dDialog #zs3dBottomDock #zs3dNavStack .zs3dChrome button[aria-expanded=true],#zs3dDialog #zs3dTopDock #zs3dFirstTab[aria-expanded=true]{background:#b0f5df;color:#092f32;border-color:#a8f2dd;box-shadow:none}
 #zs3dDialog #zs3dMainTabs button span,#zs3dDialog #zs3dDrillSteps button span,#zs3dDialog #zs3dDrillSteps svg{display:none!important}
 #zs3dDialog #zs3dBottomDock #zs3dDrillSteps:not([hidden]){display:flex;flex-wrap:nowrap;background:#132f42;padding-bottom:5px}
@@ -3225,6 +3269,14 @@ body.cctvWorkspace .busy{z-index:120}
    <button type="button" id="zs3dDeviceFirst">Place devices<small>Aim, place and connect equipment</small></button>
    <button type="button" id="zs3dRouteFirst">Cable router<small id="zs3dRouteHint"></small></button>
    <button type="button" id="zs3dDesignFirst">Furniture design<small id="zs3dDesignHint"></small></button>
+   <label class="interiorChoice" for="zs3dInterior">Interior
+    <select id="zs3dInterior">
+     <option value="random">Random each visit</option>
+     <option value="cabin">Wood cabin</option>
+     <option value="office">Office</option>
+     <option value="warehouse">Warehouse</option>
+    </select>
+   </label>
   </div>
  </div>
  <section id="zs3dStartHere" hidden>
@@ -10594,7 +10646,7 @@ function arrange3dDrillTabs(){
  el('Title').textContent=({security:'Intruder',fire:'Fire',cctv:'CCTV',access:'Access'})[model.discipline]||'Site view';
  el('Floor').title=model.name;
  d.dataset.system=model.discipline;
- el('Close').textContent=homeDemoLauncher?'Projects':model.demo&&!currentProject?'Back home':'Back to 2D';
+ el('Close').textContent=model.demo&&!currentProject?'Back home':'Back to 2D';
  el('DrillGroup').hidden=!fireMode||!!model.overview;
  sync3dDrillSteps();
 }
@@ -10947,7 +10999,7 @@ el('SiteExit').onclick=()=>{
 };
 el('SiteReturn').onclick=()=>{
  if(!model.demo)return;
- if(currentProject&&!homeDemoLauncher){open(false);threeDrawer(model.uncalibrated?null:'Drill');}
+ if(currentProject){open(false);threeDrawer(model.uncalibrated?null:'Drill');}
  else el('Close').click();
 };
 function siteDrillUi(signs,running,pending){
@@ -10959,7 +11011,7 @@ function siteDrillUi(signs,running,pending){
  exit.hidden=running||!own||!!pending||!!exits||!eligibleFireDoors().length||!signs&&!!fire.route.length;
  b.hidden=running||!own||!!pending||!!ready||!signs&&!!fire.route.length;
  b.textContent=!el('FireCrowd').checked?'Enable and set up crowd':!fire.origin&&!fire.route.length?'Set up crowd drill':!fire.origin?'Suggest fire location':'Fill in crowd starts';
- back.hidden=!demo||running;back.textContent=currentProject&&!homeDemoLauncher?'Set up on my floor':'Open my projects';
+ back.hidden=!demo||running;back.textContent=currentProject?'Set up on my floor':'Open my projects';
  const count=firePeopleCount(),suggest=!fire.origin&&!fire.route.length?'Place a virtual fire and up to '+count+' people on this plan.':!fire.origin?'Suggest a fire on this plan without moving your occupants.':!fire.route.length?'Suggest up to '+count+' people around your virtual fire.':'Switch on crowd movement.';
  const text=running?'':demo?'On your own fire project, use Canvas ⋯ → 3D fire drill. Mark final exits in Survey & Design.':
   model.approx?'Choose two points a known distance apart in 2D, then reopen the drill.':
@@ -11621,7 +11673,10 @@ function placedOpeningSensors(openings,devices,w,h){
  }
  return {byGate,unlinked,linked:[...byGate.values()].reduce((n,list)=>n+list.length,0)};
 }
-const queryModeFire=()=>new URLSearchParams(location.search).get('mode')==='fire',previewShortcut=()=>new URLSearchParams(location.search).get('preview')==='3d';
+// Retired tray links should land on Projects, never the unrelated CCTV example.
+const previewParams=new URLSearchParams(location.search);
+const queryModeFire=()=>previewParams.get('mode')==='fire';
+const previewShortcut=()=>previewParams.get('preview')==='3d'&&previewParams.get('example')!=='tray';
 // Read the same floor records, route order and validity checks as working As-fit.
 // Never write addresses back to a drawing or present a derived slot as a programmed address.
 function practiceCfpSlot(number){
@@ -11697,10 +11752,10 @@ function practiceAsFitInputs(data,devices){
  }
  return [...types];
 }
-function buildModel(demo,data=state,image=img,floorInfo=activeFloor(),exampleSystem=null){
+function buildModel(demo,data=state,image=img,floorInfo=activeFloor()){
  if(demo){
-  if(exampleSystem?exampleSystem==='fire':queryModeFire()||(state.systemType==='fire'&&!previewShortcut()))return fireDemo();
-  const intruder=exampleSystem?exampleSystem==='security':state.systemType==='security'||new URLSearchParams(location.search).get('mode')==='intruder';
+  if(queryModeFire()||(state.systemType==='fire'&&!previewShortcut()))return fireDemo();
+  const intruder=state.systemType==='security'||new URLSearchParams(location.search).get('mode')==='intruder';
   const w=11.25,h=intruder?8.05:6, door={a:point(9,2.5),b:point(9,3.5)};
   // Only the fictional demo has these open crossing markers. Saved plans are untouched.
   const demoWindows=intruder?[{a:point(9,.7),b:point(9,1.7),label:'WINDOW 1'},
@@ -16290,7 +16345,7 @@ function furnitureParts(b,draw){
   for(let i=0,n=Math.ceil(L/1.35);i<=n;i++)wood((i/n-.5)*(L-.064),0,.96,.06,.4,1.92);
   for(let j=0;j<=5;j++){
    wood(0,0,.04+.37*j,L-.08,.39,.046);if(j===5)break;
-   for(let i=0;i<7;i++){const ht=.19+.03*((i*3+j)%5);wood((-.385+i*.1+(j%2)*.13)*Math.min(1,L/1.02),.01,.063+ht/2,.088,.258,ht,['#c87a49',cream,'#47767d',navy,'#a84938'][(i+j)%5]);}
+   for(let i=0;i<7;i++){const ht=.19+.03*((i*3+j)%5);wood((-.385+i*.1+(j%2)*.13)*Math.min(1,L/1.02),.01,.063+.37*j+ht/2,.088,.258,ht,['#c87a49',cream,'#47767d',navy,'#a84938'][(i+j)%5]);}
   }break;
  default:box(0,0,.25,.49,.49,.49,loadTypes[b.type].color,.016,b.type==='timber'?1:2);
  }
@@ -17308,7 +17363,9 @@ function advanceFlight(f,dt,forward,sprint){
 }
 // A self-contained perspective flight bridges two drawings with independent scales
 // and origins. The 4.2 m walking distance matches the crowd's stair hop.
-function paintFlight(c,w,h,f,smoke=0){
+function paintFlight(c,w,h,f,smoke=0,style='office'){
+ const cabin=style==='cabin',warehouse=style==='warehouse';
+ const frame=cabin?'#704630':warehouse?'#344352':'#31696b';
  const a=f.link,t=f.t,sign=a.down?-1:1,n=16,L=4.2,run=L/n,rise=.17*sign;
  const eye=1.55+rise*t*n+(uiReducedMotion?0:.022*Math.sin(t*n*2*Math.PI));
  const pos=t*L-.83,focal=Math.max(.66*w,.61*h),angle=a.down?-.69:.045;
@@ -17330,15 +17387,15 @@ function paintFlight(c,w,h,f,smoke=0){
  function endPanel(x,y,width,height,col){
   face(col,[x,far,y],[x+width,far,y],[x+width,far,y+height],[x,far,y+height]);
  }
- face('#bdced0',[-2,far,bottom],[2,far,bottom],[2,far,bottom+3],[-2,far,bottom+3]);
- face('#31696b',[-.62,far,bottom],[.62,far,bottom],[.62,far,bottom+2.16],[-.62,far,bottom+2.16]);
+ face(cabin?'#c59162':warehouse?'#a5acae':'#bdced0',[-2,far,bottom],[2,far,bottom],[2,far,bottom+3],[-2,far,bottom+3]);
+ face(frame,[-.62,far,bottom],[.62,far,bottom],[.62,far,bottom+2.16],[-.62,far,bottom+2.16]);
  face('#b3e0df',[-.45,far,bottom+.9],[.45,far,bottom+.9],[.45,far,bottom+1.94],[-.45,far,bottom+1.94]);
  endPanel(-.024,bottom+.9,.048,1.04,'#73999e');
  endPanel(-.45,bottom+1.44,.9,.038,'#769ba0');
  endPanel(.4,bottom+.79,.17,.03,'#e8ecee');
  endPanel(.55,bottom+.74,.026,.12,'#d4dedf');
  endPanel(-.62,bottom+2.17,1.24,.044,'#f7fffd');
- face('#879ca3',[-1.12,L,bottom],[1.12,L,bottom],[1.12,far,bottom],[-1.12,far,bottom]);
+ face(cabin?'#956040':'#879ca3',[-1.12,L,bottom],[1.12,L,bottom],[1.12,far,bottom],[-1.12,far,bottom]);
  for(let j=0;j<4;j++){
   const u=L+.75*j;
   face('#647c83',[-1.12,u,bottom],[1.12,u,bottom],[1.12,u+.016,bottom],[-1.12,u+.016,bottom]);
@@ -17349,7 +17406,7 @@ function paintFlight(c,w,h,f,smoke=0){
   if(end<=pos+.015)continue;
   const front=Math.max(y,pos+.015);
   if(a.down&&i>=0)face('#546977',[-1.1,y,z-rise],[1.1,y,z-rise],[1.1,y,z],[-1.1,y,z]);
-  face(i%2?'#9eaeb0':'#aab8b9',[-1.1,front,z],[1.1,front,z],[1.1,end,z],[-1.1,end,z]);
+  face(cabin?(i%2?'#a56c45':'#bc865a'):i%2?'#9eaeb0':'#aab8b9',[-1.1,front,z],[1.1,front,z],[1.1,end,z],[-1.1,end,z]);
   for(const k of [-.55,0,.55])face('#84989d',[k,front,z],[k+.006,front,z],[k+.006,end,z],[k,end,z]);
   const edge=a.down?end-.033:front;
   face('#ffcf64',[-1.1,edge,z],[1.1,edge,z],[1.1,edge+.032,z],[-1.1,edge+.032,z]);
@@ -17365,14 +17422,21 @@ function paintFlight(c,w,h,f,smoke=0){
     const u=x-offset*side;
     face(col,[u,y,z+low],[u,q,r+low],[u,q,r+high],[u,y,z+high]);
    }
-   band(0,-.25,3.8,side<0?'#dbe6e5':'#c8d7d8');
-   band(0,-.25,.87,side<0?'#52757a':'#426268');band(0,.86,.906,'#9ae2d5');
+   if(cabin){
+    band(0,-.25,3.8,'#784127');
+    for(let j=-1;j<19;j++)band(0,j*.2,j*.2+.19,j%2?'#bf8657':'#cf9b6c');
+   }else if(warehouse){
+    band(0,-.25,3.8,'#a9b0b3');band(0,-.25,.5,frame);band(0,.5,.58,'#f8bd38');
+   }else{
+    band(0,-.25,3.8,side<0?'#dbe6e5':'#c8d7d8');
+    band(0,-.25,.87,side<0?'#52757a':'#426268');band(0,.86,.906,'#9ae2d5');
+   }
    if(i>=0&&i%3===0)face('#304450',[x,y,z+.72],[x-.14*side,y,z+.72],[x-.14*side,y,z+.99],[x,y,z+.78]);
    band(.012,.045,.12,'#314b52');
    if(i===6||i===13||i===n){
     band(.024,1.97,2.13,'#526975');band(.044,1.99,2.11,'#fffae4');
    }
-   band(.15,.94,1.025,'#27414c');band(.15,1.013,1.035,'#d3e7e5');
+   band(.15,.94,1.025,frame);band(.15,1.013,1.035,'#d3e7e5');
   }
  }
  const shade=c.createRadialGradient(cx,h*.36,h*.11,cx,h*.36,Math.hypot(w*.55,h*.68));
@@ -17573,6 +17637,26 @@ function pilotBind(canvas){
  d.addEventListener('close',()=>{if(!d.open)pilotLeave(false);});
  if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(firePOV)firePaintPOV();}).observe(canvas);
 }
+// One finish per visit, including floor changes and graphics context recovery.
+// Preferences belong to the local viewer and never travel with a survey.
+const interiorHalfWall=.11;
+const interiorStyles=['cabin','office','warehouse'];
+const interiorSelect=el('Interior');
+let lastInterior='',drillInterior='office';
+try{
+ const saved=localStorage.getItem('zs.interior');
+ if(interiorStyles.includes(saved))interiorSelect.value=saved;
+ lastInterior=localStorage.getItem('zs.lastInterior');
+}catch{}
+interiorSelect.addEventListener('change',()=>{
+ try{localStorage.setItem('zs.interior',interiorSelect.value);}catch{}
+});
+function chooseInterior(){
+ const pool=interiorStyles.filter(s=>s!==lastInterior);
+ lastInterior=interiorStyles.includes(interiorSelect.value)?interiorSelect.value:pool[Math.floor(Math.random()*pool.length)];
+ try{localStorage.setItem('zs.lastInterior',lastInterior);}catch{}
+ return lastInterior;
+}
 let firePOVPixels=null,firePOVSample=2,firePOVCost=15;
 let firePOV=false,firePOVYaw=0,firePOVPitch=0,firePOVDrag=null,firePOVGeometry=new WeakMap();
 const firePOVPitchLimit=Math.PI/4;
@@ -17581,6 +17665,7 @@ function firePOVLimitPitch(angle){return restrict(angle,-firePOVPitchLimit,fireP
 function firePOVToggle(next){
  if(pilot)pilotLeave(false);
  const r=fire.run;
+ if(next&&!firePOV&&isFire()&&r?.crowd?.length)drillInterior=chooseInterior();
  firePOV=!!(next&&isFire()&&r?.crowd?.length);
  if(firePOV&&!Number(el('FireFollowPerson').value))el('FireFollowPerson').value='1';
  if(!firePOV)firePOVResetLook();
@@ -17606,7 +17691,7 @@ function firePOVLayout(part,building=model){
  const row=(a,b,kind)=>{const u=global(a),v=global(b);return {x:u.x,y:u.y,dx:v.x-u.x,dy:v.y-u.y,kind};};
  // Wall faces and window locations stay local to the viewed floor.
  const walls=(local.walls||local.allWalls||[]).map(([a,b])=>row(a,b,'wall'));
- const glass=(local.fireWindows||[]).map(({a,b},i)=>{
+ const glass=(local.fireWindows?.length?local.fireWindows:local.siteWindows?.length?local.siteWindows:local.demoWindows||[]).map(({a,b},i)=>{
   const face=row(a,b,'glass');
   return {...face,window:i+1,key:fireWindowKey(point(face.x+face.dx/2,face.y+face.dy/2))};
  });
@@ -17621,7 +17706,7 @@ function firePOVLayout(part,building=model){
   const side=d.fireEscape===-1?-1:1,rotation=Math.atan2((d.b.x-d.a.x)*side,(d.a.y-d.b.y)*side)*180/Math.PI;
   saved.signs.push({...n,type:d.fireExit?'fireEvacExit':'fireEvacArrow',rotation});
  }
- saved.fixtures=equipmentList(local).map(global);
+ saved.fixtures=equipmentList(local,true).map(global);
  saved.part=part;
  saved.links=part?walkingLinks(model.parts,part):[];
  for(const link of saved.links)if(link.down||!saved.links.some(l=>l.down&&l.number===link.number))
@@ -18400,29 +18485,30 @@ function equipmentMesh(kind){
   else{block(.07,0,.01,.013,.083,.028,dark);block(.078,.026,.01,.005,.015,.012,mint);}
  }
  const radius=Math.max(...faces.flatMap(f=>f.poly.map(p=>Math.hypot(...p))));
- const mesh={faces,radius};
- if(zsModelKinds.has(kind)){
-  // Position housings in front of the physical wall without moving plan
-  // coordinates. Reuse the bounds for every instance and every view.
-  mesh.back=0;mesh.top=0;
-  for(const f of faces)for(const p of f.poly){
-   mesh.back=Math.max(mesh.back,-p[0]);mesh.top=Math.max(mesh.top,p[2]);
-  }
+ // Share mounting bounds between instances, without moving survey points.
+ const mesh={faces,radius,back:0,top:0};
+ for(const f of faces)for(const p of f.poly){
+  mesh.back=Math.max(mesh.back,-p[0]);mesh.top=Math.max(mesh.top,p[2]);
  }
  equipmentMeshes.set(kind,mesh);return mesh;
 }
 const overheadKinds=new Set(['smoke','heat','multi','omni','dome','sprinkler','sounderBase']);
 for(const [kind,spec] of zsModelKinds)if(spec.mount==='ceiling')overheadKinds.add(kind);
+function interiorClearance(kind){
+ return interiorHalfWall+.004+equipmentMesh(kind).back;
+}
 function zsModelClearance(kind){
  return zsModelKinds.has(kind)?equipmentMesh(kind).back+.055:.085;
 }
-function equipmentLocation(o,kind,walls,site){
+function equipmentLocation(o,kind,walls,site,interior=false){
  let x=o.x,y=o.y,yaw=(Number(o.rotation)||0)*rad;
  const tilt=(kind==='camera'||kind==='zs:dual')?-displayPitch(o)*rad:0;
- // Wall-mounted, non-directional enclosures face into the room.
- if(!overheadKinds.has(kind)&&kind!=='camera'&&kind!=='pir'&&kind!=='zs:dual'&&zsModelKinds.get(kind)?.mount!=='floor'){
-  const gap=zsModelClearance(kind);
-  let edge=Math.max(.14,gap+.015);
+ // Move the rendered housing clear of the finished face, without changing
+ // a measured survey position or re-aiming directional cameras and PIRs.
+ const directional=kind==='camera'||kind==='pir'||kind==='zs:dual';
+ if(!overheadKinds.has(kind)&&(!directional||interior)&&zsModelKinds.get(kind)?.mount!=='floor'){
+  const gap=interior?interiorClearance(kind):zsModelClearance(kind);
+  let edge=Math.max(.14,gap+.015),normal=yaw;
   for(const [a,b] of walls||[]){
    const dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;
    if(!d2)continue;
@@ -18430,19 +18516,21 @@ function equipmentLocation(o,kind,walls,site){
    const distance=Math.hypot(a.x+t*dx-x,a.y+t*dy-y);
    if(distance>=edge)continue;
    const side=dx*(y-a.y)-dy*(x-a.x),inner=dx*(site.h/2-a.y)-dy*(site.w/2-a.x);
-   yaw=Math.atan2(dy,dx)+Math.sign((Math.abs(side)>.002?side:inner)||1)*Math.PI/2;
+   const facing=directional?dx*Math.sin(yaw)-dy*Math.cos(yaw):inner;
+   normal=Math.atan2(dy,dx)+Math.sign((Math.abs(side)>.002?side:facing)||1)*Math.PI/2;
    edge=distance;
   }
-  if(edge<gap){x+=Math.cos(yaw)*(gap-edge);y+=Math.sin(yaw)*(gap-edge);}
+  if(!directional)yaw=normal;
+  if(edge<gap){x+=Math.cos(normal)*(gap-edge);y+=Math.sin(normal)*(gap-edge);}
  }
  return {x,y,z:heightOf(o),kind,yaw,tilt,id:o.id};
 }
-function equipmentList(site){
+function equipmentList(site,interior=false){
  const items=[];
  for(const o of site.devices||[]){
   const kind=equipmentKind(o);
   if(kind){
-   const fixture=equipmentLocation(o,kind,site.walls,site);
+   const fixture=equipmentLocation(o,kind,site.walls,site,interior);
    fixture.caption=zs3dCaption(o);
    items.push(fixture);
   }
@@ -18504,6 +18592,166 @@ function paintEquipment(ctx,kind,x,y,size,perspective=false){
  const image=equipmentImage(kind);
  ctx.drawImage(perspective?image.perspective:image.canvas,x-size/2,y-size/2,size,size);
 }
+// Bake at a power-of-two size. Maps wrap at 2.4 m, so cut walls share courses
+// and the renderer can filter fine grain with the GPU's mip chain.
+function interiorMap(style,surface,size){
+ const canvas=document.createElement('canvas');
+ canvas.width=canvas.height=size;
+ const ctx=canvas.getContext('2d'),image=ctx.createImageData(size,size),rgba=image.data;
+ const wall=surface==='wall',floor=surface==='floor',office=style==='office';
+ let seed=(wall?7021:floor?2937:9181)+(office?31:0);
+ function rand(){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  return seed/4294967296;
+ }
+ let at=0;
+ function paint(r,g,b){
+  rgba[at++]=r;rgba[at++]=g;rgba[at++]=b;rgba[at++]=255;
+ }
+ if(style==='cabin'){
+  // Flat-sawn boards. Bend grain around a different knot on each board.
+  const count=wall?12:floor?16:10;
+  const [r,g,b]=wall?[196,143,96]:floor?[152,97,63]:[205,166,125];
+  const sine=Float32Array.from({length:2048},(_,i)=>Math.sin(Math.PI*i/1024));
+  const wave=x=>sine[(x*2048)&2047];
+  const fibres=Float32Array.from({length:4096},()=>rand()-.5);
+  const boards=Array.from({length:count},()=>({
+   tint:(rand()-.5)*26,phase:rand(),slope:rand()-.5,
+   kx:rand(),ky:.24+rand()*.52,knot:rand()<.28?0:.06+.09*rand(),
+   seam:rand(),offset:Math.floor(rand()*4096)
+  }));
+  for(let y=0;y<size;y++){
+   const row=(y+.5)*count/size,i=Math.floor(row),v=row-i;
+   const {tint,phase,slope,kx,ky,knot,seam,offset}=boards[i];
+   const edge=Math.min(v,1-v),bevel=Math.max(wall?.041:.019,1.1*count/size);
+   const seamDark=wall?92:59;
+   const joint=edge<bevel*.5?-seamDark:edge<bevel*1.1?v<.5?23:-29:edge<bevel*1.7?-7:0;
+   for(let x=0;x<size;x++){
+    const u=(x+.5)/size,dx=(u-kx-Math.round(u-kx))*count*.62,dy=v-ky+Math.max(-.23,Math.min(.23,dx))*.55*slope;
+    const radius=dx*dx+dy*dy*(1+wave(5*dy+phase)*.13),deflect=knot*knot/(radius+.004);
+    const bend=wave(u+phase),fine=wave(4*u+phase);
+    const t=v-.46+slope+.14*bend+.019*fine;
+    const line=v+.048*bend+.008*fine+.002*wave(13*u)+dy*deflect*1.65;
+    const cut=7*t*t+6*line+phase+.075*wave(4*line+u);
+    const ring=wave(cut),vein=wave(3.1*cut+line*18+wave(cut)*.15);
+    let grain=8*wave(2.4*line+.7*t+.04*fine)+5*ring+4*vein-15*Math.max(0,ring-.7)*3;
+    grain+=fibres[(offset+line*172)&4095]*11+(rand()-.5)*12;
+    if(deflect>.58)grain-=deflect>1.52?66+11*vein:23+20*wave(radius*94);
+    const dxCut=Math.abs(u-seam);
+    if(floor&&Math.min(dxCut,1-dxCut)*size<.83)grain-=50;
+    const l=tint+grain+joint+5*wave(line+phase);
+    paint(r+l,g+l*.91,b+l*.8);
+   }
+  }
+ }else{
+  // Periodic midpoint subdivision for plaster, cast stone and mill scale.
+  const field=new Float32Array(size*size),mask=size-1;
+  for(let step=size,amp=1;step>1;step>>=1,amp*=.81){
+   const mid=step>>1;
+   for(let y=0;y<size;y+=step){
+    const a=y*size,b=((y+step)&mask)*size,c=(y+mid)*size;
+    for(let x=0;x<size;x+=step){
+     const x1=(x+step)&mask,tl=field[a+x],tr=field[a+x1],bl=field[b+x],br=field[b+x1];
+     field[a+x+mid]=(tl+tr)*.5+(rand()-.5)*amp;
+     field[c+x]=(tl+bl)*.5+(rand()-.5)*amp;
+     field[c+x+mid]=(tl+tr+bl+br)*.25+(rand()-.5)*amp;
+    }
+   }
+  }
+  const tones=Float32Array.from({length:72},()=>rand()-.5);
+  const yarn=Float32Array.from({length:size},()=>rand()-.5);
+  for(let y=0;y<size;y++){
+   const v=(y+.5)/size,cy=v*(office?4:wall?12:2),j=Math.floor(cy),fy=cy-j;
+   const ey=Math.min(fy,1-fy);
+   for(let x=0;x<size;x++){
+    const u=(x+.5)/size,cloud=field[y*size+x],speckle=rand()-.5;
+    if(office&&wall){
+     const l=cloud*8+speckle*12;
+     paint(228+l,227+l,219+l);
+    }else if(office){
+     const cx=u*4,i=Math.floor(cx),fx=cx-i,edge=Math.min(fx,1-fx,ey);
+     if(floor){
+      // Quarter-turn carpet tiles with alternating nap.
+      const turn=(i+j)%2,k=turn?x:y;
+      const stripe=yarn[k]+yarn[k>>2]*1.1+yarn[k>>4]*.7;
+      const l=tones[j*4+i]*7+turn*4+stripe*13+speckle*31+cloud*10-(edge<.004?14:0);
+      paint(78+l,93+l,110+l);
+     }else{
+      const l=edge<.018?13:edge<.027?-53:edge<.04?-11:speckle<-.43?-33:cloud*7+speckle*13;
+      paint(228+l,230+l,229+l);
+     }
+    }else if(wall){
+     // Staggered blockwork. Light the top lip of the recessed mortar.
+     const cx=u*6+(j%2)*.5,i=Math.floor(cx),fx=cx-i;
+     const edge=Math.min(2*fx,2-2*fx,ey)+speckle*.009+cloud*.012;
+     let l=tones[j*6+i%6]*14+cloud*28+speckle*24;
+     if(edge<.024)l=cloud*16+speckle*17-(edge<.015?28:51);
+     else if(edge<.036)l+=fy>.96||fx>.98?16:-17;
+     else if(speckle<-.483)l-=35;
+     paint(182+l,182+l,178+l);
+    }else if(floor){
+     const edge=Math.min(u,1-u,v,1-v)*size+speckle*.6;
+     let l=cloud*39+speckle*14;
+     if(edge<1.1)l-=50;
+     else if(edge<2.4)l+=14;
+     else if(speckle<-.493)l-=30;
+     paint(149+l,148+l,144+l);
+    }else{
+     const rib=u*10%1;
+     const fold=rib<.07?27:rib<.19?5:rib<.26?-45:rib<.32?-18:rib<.93?0:12;
+     const l=fold+cloud*16+speckle*10-(ey<.007?39:0);
+     const bolt=((rib-.13)*51.2)**2+((fy-.046)*256)**2;
+     const cap=bolt<2.56?28:bolt<7.84?-43:0;
+     paint(135+l+cap,145+l+cap,155+l+cap);
+    }
+   }
+  }
+ }
+ ctx.putImageData(image,0,0);
+ if(style==='warehouse'&&floor){
+  // Fine, irregular arcs left by power trowelling.
+  ctx.save();ctx.scale(size/1024,size/1024);
+  for(let i=0;i<48;i++){
+   const x=220+rand()*584,y=220+rand()*584,r=120+rand()*74,from=rand()*6;
+   ctx.strokeStyle=i%2?'rgba(63,50,45,.065)':'rgba(234,229,219,.09)';
+   for(let n=0;n<5;n++){
+    ctx.lineWidth=.6+rand()*1.6;
+    ctx.beginPath();ctx.arc(x,y,r+rand()*16,from+rand()*.5,from+1+rand()*.7);ctx.stroke();
+   }
+  }
+  ctx.restore();
+ }
+ return canvas;
+}
+
+// A small plan-space light map. R records wall contact and G records
+// diffuse daylight near glazing. Both stay fixed while the viewer moves.
+function interiorLight(site,walls){
+ const map=document.createElement('canvas');
+ const scale=Math.min(48,1024/Math.max(site.w,site.h));
+ map.width=Math.max(1,Math.ceil(site.w*scale));map.height=Math.max(1,Math.ceil(site.h*scale));
+ const ctx=map.getContext('2d',{alpha:false});
+ ctx.scale(map.width/site.w,map.height/site.h);ctx.lineCap='round';
+ ctx.beginPath();
+ for(const {x,y,dx,dy} of walls){
+  ctx.moveTo(x,y);ctx.lineTo(x+dx,y+dy);
+ }
+ for(const [width,opacity] of [[1.05,.065],[.8,.09],[.61,.13],[.48,.18],[.38,.25],[.31,.36],[.27,.65]]){
+  ctx.lineWidth=width;ctx.strokeStyle='rgba(255,0,0,'+opacity+')';ctx.stroke();
+ }
+ ctx.globalCompositeOperation='lighter';
+ for(const {x,y,dx,dy,kind} of walls)if(kind==='glass'){
+  const length=Math.hypot(dx,dy);
+  ctx.save();ctx.translate(x+dx/2,y+dy/2);ctx.rotate(Math.atan2(dy,dx));
+  ctx.scale(length*.5+1.25,2.8);
+  const ink=ctx.createRadialGradient(0,0,0,0,0,1);
+  ink.addColorStop(0,'#00ff00');ink.addColorStop(.55,'#004a00');ink.addColorStop(1,'#000000');
+  ctx.fillStyle=ink;ctx.fillRect(-1,-1,2,2);
+  ctx.restore();
+ }
+ return map;
+}
+
 function roomGPU(canvas){
  const gl=canvas.getContext('webgl',{antialias:true,alpha:false});
  if(!gl)return null;
@@ -18530,37 +18778,86 @@ function roomGPU(canvas){
  shader(gl.FRAGMENT_SHADER,`
  precision highp float;
  varying vec3 surface,N,C;varying float M;
- uniform vec3 eye;
+ uniform vec3 eye,room;
+ uniform sampler2D floorMap,ceilingMap,wallMap,lightMap;
+ uniform float finish;
  void main(){
  vec3 p=surface,n=normalize(N),c=C;
- if(M>6.5){
+ if(M>6.5&&M<7.5){
   float fade=1.-smoothstep(.54,1.,max(abs(N.x),abs(N.y)));
-  gl_FragColor=vec4(.08,.04,.018,.38*fade);return;
+  gl_FragColor=vec4(.035,.024,.017,.49*fade);return;
  }
- vec2 light=fract(p.xy/3.)-.5;
- float nearLamp=1./(1.+10.*dot(light,light));
- float shade=.82+.26*n.z+.14*dot(n.xy,vec2(-.62,.72))+.19*nearLamp;
- shade*=.78+.22*smoothstep(0.,.42,p.z);
- float noise=fract(sin(dot(floor(p.xy*433.+p.z*423.),vec2(12.9898,78.233)))*43758.545);
+ bool cabin=finish<.5,office=finish>.5&&finish<1.5;
+ vec2 grid=abs(fract(p.xy/3.)-.5)*3.;
+ float lamp=1./(1.+1.28*dot(grid,grid));
+ float distanceToEye=length(eye-p);
+ vec3 v=(eye-p)/max(.001,distanceToEye);
+ vec2 light=texture2D(lightMap,p.xy/room.xy).rg;
+ float head=room.z-p.z;
+ float shade=.79+.20*n.z+.13*dot(n.xy,vec2(-.62,.72))+.27*lamp;
+ shade*=.72+.28*smoothstep(0.,.4,p.z);
+ vec3 glow=vec3(0.);
+ vec3 tint=cabin?vec3(1.07,.982,.874):(office?vec3(1.,1.01,1.028):vec3(.97,.995,1.04));
+ vec3 bulb=cabin?vec3(1.,.88,.65):vec3(.90,.966,1.);
+ // Metric UVs continue across split walls, lintels and window sills.
+ float along=dot(p.xy,vec2(-n.y,n.x));
  if(M>2.5&&M<3.5){
- float row=floor(p.y*5.);
- vec2 uv=fract(vec2(p.x*.56+row*.378,p.y*5.));
- float edge=min(min(uv.x,1.-uv.x)*8.,min(uv.y,1.-uv.y));
- c*=.91+.12*fract(row*12.32+floor(p.x*.56+row*.378)*.49)+.026*sin(uv.y*93.+4.*sin(p.x*3.+row));
- c*=.78+.22*smoothstep(0.,.013,edge);
- shade=.88+.17*nearLamp;
+  c=texture2D(floorMap,p.xy/2.4).rgb;
+  shade=(.74+.43*lamp)*(1.-.63*light.r);
+  // A soft reflected footprint of the nearest fitting on sealed surfaces.
+  vec2 mirrored=p.xy+(p.xy-eye.xy)*room.z/eye.z;
+  vec2 delta=abs(fract(mirrored/3.)-.5)*3.;
+  delta=max(vec2(0.),delta-(cabin?vec2(.05):vec2(.10,.47)));
+  float gloss=(office?.015:(cabin?.145:.16))/(1.+6.*dot(delta,delta));
+  glow=bulb*gloss*(1.-light.r)*(.3+.85*(1.-v.z));
  }else if(M>3.5&&M<4.5){
- shade=.75+.24*nearLamp;
- if(abs(light.x)<.092&&abs(light.y)<.047)c=vec3(1.4);
- if(min(fract(p.x*2.),fract(p.y*2.))<.008)c*=.83;
+  c=texture2D(ceilingMap,p.xy/2.4).rgb;
+  shade=(.64+.34*lamp)*(1.-.46*light.r);
+  float edge=cabin?length(grid)-.115:(office?max(grid.x,grid.y)-.29:max(grid.x-.13,grid.y-.61));
+  float soft=clamp(distanceToEye*.00085,.001,.028);
+  float border=cabin?.03:.019;
+  vec3 rim=cabin?vec3(.18,.13,.092):vec3(.31,.36,.39);
+  float channel=(!office&&!cabin&&grid.x<.014)?.44:1.;
+  c=mix(c,rim,1.-smoothstep(-soft,soft,edge));
+  glow=bulb*(channel*1.13*(1.-smoothstep(-border-soft,-border+soft,edge))+.17/(1.+22.*max(0.,edge)));
  }else if(M>4.5&&M<5.5){
- shade*=.83+.17*smoothstep(0.,.68,2.7-p.z);
- c+=.06*nearLamp;
- }else if(M>5.5)shade=1.;
- else if(M>.5&&M<1.5)c*=.97+.04*sin(142.*(p.y+p.z)+sin(12.*p.x)*1.4);
- else if(M>1.5)c+=.044*(noise-.5);
- float mist=smoothstep(3.,25.,length(eye-p))*.48;
- gl_FragColor=vec4(mix(c*shade,vec3(.74,.78,.81),mist),1.);
+  c=texture2D(wallMap,vec2(along,p.z)/2.4).rgb;
+  float spot=1./(1.+1.75*dot(grid,grid)+1.42*(head-.48)*(head-.48));
+  shade=(.72+.18*dot(n.xy,vec2(-.67,.62))+.16*lamp+.43*spot+.058*p.z/room.z);
+  shade*=.61+.39*smoothstep(.095,.56,p.z);
+  shade*=.62+.38*smoothstep(.035,.34,head);
+  if(office){
+   if(p.z<.91)c*=vec3(.20,.405,.45);
+   if(p.z<.91&&p.z>.83)shade*=.75+.25*smoothstep(0.,.06,.91-p.z);
+  }else if(!cabin&&p.z<.58){
+   c*=p.z>.50?vec3(1.36,.98,.24):vec3(.38,.47,.53);
+  }
+  glow=bulb*spot*.051;
+ }else if(M>7.5&&M<8.5){
+  // Sky tint and soft reflected highlights sit behind the physical reveals.
+  float grazing=1.-abs(dot(v,n));
+  float streak=abs(fract(along*.39+p.z*.20+.17*v.x)-.5);
+  c=mix(vec3(.47,.68,.76),vec3(.87,.945,.99),smoothstep(.94,2.06,p.z));
+  c+=vec3(.26,.22,.19)*grazing*grazing+.083*(1.-smoothstep(.19,.21,streak));
+  shade=1.;tint=vec3(1.);
+ }else if(M>8.5||M>.5&&M<1.5){
+  vec2 uv=abs(n.z)>.5?p.xy:vec2(along,p.z);
+  vec3 grain=texture2D(floorMap,uv/2.4).rgb;
+  float fine=sin(148.*uv.y+sin(7.*uv.x)*1.4);
+  c*=cabin?.45+.98*grain.r:.98+.025*fine;
+ }else if(M>5.5){
+  shade=1.;tint=vec3(1.);
+ }else if(M>1.5){
+  vec2 cloth=vec2(p.x+p.y,p.y+p.z)*217.;
+  c*=1.+.04*sin(cloth.x)*sin(cloth.y);
+ }
+ if(M<5.5||M>8.5)glow+=light.g*vec3(.13,.17,.206)*(.24+c);
+ // Compress bright plaster and trim gently to retain their surface detail.
+ vec3 rgb=c*shade*tint+glow;
+ vec3 excess=max(rgb-.82,0.);
+ if(M<3.5||M>4.5)rgb=min(rgb,vec3(.82))+excess/(1.+5.5*excess);
+ float mist=smoothstep(5.,35.,distanceToEye)*.385;
+ gl_FragColor=vec4(mix(rgb,vec3(.74,.79,.83),mist),1.);
  }`);
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.clearColor(.72,.81,.88,1);
@@ -18602,27 +18899,170 @@ function roomGPU(canvas){
    }
   }
  }
+ function interiorPlant(item,site,compact){
+  const x=item.x*site.w,y=item.y*site.h,z=(item.level||0)*.5,[w,d,h]=itemSize(item);
+  const kind=furnishings[item.type].i,tall=kind===1||kind===3,long=kind===2||kind===4;
+  const rx=w*(long?.43:.265),ry=d*(long?.43:.265),rim=tall?.22:.32;
+  const clay=kind===5?[.77,.42,.25]:kind===0?[.25,.42,.41]:[.87,.84,.76];
+  const scale=(c,t)=>c.map(n=>n*t);
+  const vertex=(u,v,q,c,n)=>[x+u,y+v,z+h*q,...c,...n,0];
+  const tri=(a,b,c)=>mesh.push(...a,...b,...c);
+  // Tapered ceramic, glazed lip and recessed soil.
+  const soil=[.19,.12,.075],up=[0,0,1],sides=compact?6:10;
+  function ring(a){
+   const u=Math.cos(a),v=Math.sin(a),n=[u,v,-.16];
+   return [vertex(u*rx*.74,v*ry*.74,0,scale(clay,.61),n),
+    vertex(u*rx,v*ry,rim,clay,n),vertex(u*rx,v*ry,rim,clay,up),
+    vertex(u*rx*.88,v*ry*.88,rim-.016,clay,up),
+    vertex(u*rx*.88,v*ry*.88,rim-.016,soil,up)];
+  }
+  let a=ring(0);
+  for(let j=1;j<=sides;j++){
+   const b=ring(j*2*Math.PI/sides);
+   tri(a[0],b[0],a[1]);tri(a[1],b[0],b[1]);
+   tri(a[2],b[2],a[3]);tri(a[3],b[2],b[3]);
+   tri(a[4],b[4],vertex(0,0,rim-.016,soil,up));
+   tri(a[0],b[0],vertex(0,0,0,clay,[0,0,-1]));a=b;
+  }
+  const crown=tall?.55:rim-.016;
+  if(tall)box(x,y,z+h*(crown+rim-.016)/2,.052,.052,h*(crown-rim+.016),'#735134');
+  // Spiral phyllotaxis, with lower leaves spreading out and tips arching down.
+  const blades=compact?9:15;
+  for(let j=0;j<blades;j++){
+   const t=j/(blades-1),angle=j*2.4+x*7+y*3+(item.rot||0)*Math.PI/2;
+   const u=Math.cos(angle),v=Math.sin(angle),spread=(.46-.34*t*t)*(.95+.05*Math.sin(j*4));
+   const ox=long&&w>d?(j%3-1)*.25:0,oy=long&&d>w?(j%3-1)*.25:0;
+   const green=scale(kind===3?[.37,.53,.21]:[.21+.10*Math.sin(j*4),.46,.27-.09*t],.72+.29*t+.16*Math.cos(j*5));
+   function blade(s,side){
+    const width=side*(kind===1?.062:.095)*(s<.5?.8:1);
+    const r=s*spread;
+    const q=crown+(1-crown)*((tall?-.13:.11)*s*(1-t)+t*s+.37*4*s*(1-s)*(1-t));
+    return vertex(w*(ox+u*r*(long&&w>d?.49:1)-v*width),d*(oy+v*r*(long&&d>w?.49:1)+u*width),
+     q+Math.abs(width)*.31,scale(green,s===0?.37:side<0?.85:side>0?1.12:1.24),
+     [u*(s-.67)+v*side*.55,v*(s-.67)-u*side*.55,.64]);
+   }
+   const base=blade(0,0),tip=blade(1,0);
+   const p=compact?.61:.35,m=blade(p,0),n=blade(.72,0);
+   for(const side of [-1,1]){
+    const l=blade(p,side);
+    tri(base,m,l);
+    if(compact)tri(l,m,tip);
+    else{
+     const r=blade(.72,side);
+     tri(l,m,r);tri(m,r,n);tri(n,r,tip);
+    }
+   }
+  }
+ }
  function furnish(item,site,compact=false){
+  if(furnishings[item.type]?.shape==='plant')return interiorPlant(item,site,compact);
   const x=item.x*site.w,y=item.y*site.h;
   furnitureParts(item,(u,v,z,w,d,h,col,r,mat)=>box(x+u,y+v,z,w,d,h,col,compact||r<.014?0:r,mat));
  }
- function build(site,layout,blocks){
+ // Reuse GPU allocations across scenes. Only the active finish is resident.
+ const filter=gl.getExtension('EXT_texture_filter_anisotropic');
+ const textures=['wallMap','floorMap','ceilingMap','lightMap'].map((name,i)=>{
+  gl.uniform1i(uniform(name),i);
+  return gl.createTexture();
+ });
+ let loadedStyle,litWalls;
+ function uploadMap(unit,map,tile){
+  const t=gl.TEXTURE_2D;
+  gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(t,textures[unit]);
+  gl.texImage2D(t,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,map);
+  gl.texParameteri(t,gl.TEXTURE_MIN_FILTER,tile?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);
+  if(tile){
+   gl.generateMipmap(t);
+   if(filter)gl.texParameterf(t,filter.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,gl.getParameter(filter.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  }else{
+   gl.texParameteri(t,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+   gl.texParameteri(t,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  }
+  map.width=map.height=1;
+ }
+ function build(site,layout,blocks,style){
   const fixtures=layout.fixtures||[];
   const h=fixtures.reduce((n,o)=>Math.max(n,o.z+(zsModelKinds.has(o.kind)?equipmentMesh(o.kind).top:overheadKinds.has(o.kind)?.056:equipmentMesh(o.kind).radius)),2.7);
-  box(site.w/2,site.h/2,-.04,site.w,site.h,.08,'#d8b48e',0,3);
-  box(site.w/2,site.h/2,h+.04,site.w,site.h,.08,'#e9ebea',0,4);
-  for(const a of layout.walls){
-   const x=a.x+a.dx/2,y=a.y+a.dy/2,L=Math.hypot(a.dx,a.dy),t=Math.atan2(a.dy,a.dx);
-   box(x,y,h/2,L,.105,h,a.kind==='glass'?'#85b7cd':Math.abs(a.dx)>Math.abs(a.dy)?'#b0cbca':'#f1ece0',0,5,t);
-   box(x,y,.065,L,.14,.13,'#ffffff',0,0,t);
-   box(x,y,h-.055,L,.133,.11,'#f9f6ee',0,0,t);
-   if(a.kind==='glass')box(x,y,1.5,L,.13,.05,'#426878',0,0,t);
+  const cabin=style==='cabin',office=style==='office';
+  if(loadedStyle!==style){
+   ['wall','floor','ceiling'].forEach((key,i)=>uploadMap(i,interiorMap(style,key,i===2?512:1024),true));
+   gl.uniform1f(uniform('finish'),interiorStyles.indexOf(style));
+   loadedStyle=style;
   }
-  for(const q of site.doors){
-   const x=q.b.x-q.a.x,y=q.b.y-q.a.y;
-   box(q.a.x+x/2,q.a.y+y/2,2.43,Math.hypot(x,y),.13,.54,'#e4e5dd',0,5,Math.atan2(y,x));
-   for(const p of [q.a,q.b])box(p.x,p.y,1.09,.135,.135,2.18,'#906440');
+  if(litWalls!==layout.walls){
+   uploadMap(3,interiorLight(site,layout.walls),false);
+   litWalls=layout.walls;
   }
+  gl.uniform3f(uniform('room'),site.w,site.h,h);
+  const depth=2*interiorHalfWall,frame=cabin?'#89502e':office?'#38505a':'#4b5865';
+  const edge=cabin?'#c08a54':office?'#bcc8c9':'#e7a92a';
+  const trim=cabin?'#6e4027':office?'#243941':'#293740';
+  const wood=cabin?9:0;
+  box(site.w/2,site.h/2,-.04,site.w,site.h,.08,'#ffffff',0,3);
+  box(site.w/2,site.h/2,h+.04,site.w,site.h,.08,'#ffffff',0,4);
+  // Exposed timber joists or steel sections. Skip any that would swallow
+  // a ceiling-mounted device. Keep the suspended office grid flush.
+  if(!office){
+   const span=cabin?site.w:site.h;
+   const step=3*Math.max(1,Math.ceil(span/240));
+   for(let pos=step;pos<span-.12;pos+=step){
+    if(fixtures.some(o=>o.z>h-.28&&Math.abs((cabin?o.x:o.y)-pos)<.24))continue;
+    if(cabin)box(pos,site.h/2,h-.062,.155,site.h,.124,frame,0,wood);
+    else{
+     box(site.w/2,pos,h-.063,site.w,.046,.126,trim);
+     box(site.w/2,pos,h-.132,site.w,.155,.024,frame);
+    }
+   }
+  }
+  // Close the outside of corners, leaving opening jambs and free ends
+  // at their surveyed positions. Slabs and trims share one local axis.
+  const ends=new Map(),key=(x,y)=>Math.round(x*1000)+':'+Math.round(y*1000);
+  for(const a of layout.walls)if(a.kind==='wall'){
+   for(const k of [key(a.x,a.y),key(a.x+a.dx,a.y+a.dy)])ends.set(k,(ends.get(k)||0)+1);
+  }
+  function section(x,y,dx,dy,kind){
+   const length=Math.hypot(dx,dy),t=Math.atan2(dy,dx);
+   if(length<.001)return;
+   const ux=dx/length,uy=dy/length;
+   function part(s,z,w,d,r,col,mode=0){
+    if(w>.0001&&r>.0001)box(x+ux*s,y+uy*s,z,w,d,r,col,0,mode,t);
+   }
+   const strip=(bottom,top,d,col,mode=0)=>part(length/2,(bottom+top)/2,length,d,top-bottom,col,mode);
+   if(kind==='door'){
+    strip(2.16,h,depth,'#ffffff',5);
+    strip(h-(cabin?.129:.062),h,depth+.042,frame,wood);
+    strip(2.10,2.18,depth+.048,frame,wood);
+    strip(2.085,2.10,depth+.014,trim);
+    strip(.001,.012,depth+.075,edge);
+    for(const s of [0,length]){
+     part(s,1.09,.104,depth+.05,2.18,frame,wood);
+     part(s+(s===0?.047:-.047),1.048,.022,depth+.055,2.096,edge,wood);
+    }
+    return;
+   }
+   if(kind==='glass'){
+    strip(0,.89,depth,'#ffffff',5);
+    strip(2.14,h,depth,'#ffffff',5);
+    strip(.89,2.14,.022,'#d6e9ee',8);
+    strip(.85,.918,depth+.062,cabin?edge:frame,wood);
+    strip(.918,.97,.106,frame,wood);
+    strip(2.065,2.14,depth+.017,frame,wood);
+    for(const s of [0,length])part(s,1.504,.076,depth+.014,1.272,frame,wood);
+    const panes=Math.min(24,Math.ceil(length/1.12));
+    for(let i=1;i<panes;i++)part(length*i/panes,1.515,.044,.086,1.15,frame,wood);
+    if(cabin)strip(1.67,1.706,.069,frame,wood);
+   }else{
+    const start=ends.get(key(x,y))>1?interiorHalfWall:0;
+    const end=ends.get(key(x+dx,y+dy))>1?interiorHalfWall:0;
+    part((length+end-start)/2,h/2,length+start+end,depth,h,'#ffffff',5);
+    if(office)strip(.898,.931,depth+.023,'#526e76');
+   }
+   strip(0,cabin?.147:.116,depth+.032,trim,wood);
+   strip(cabin?.125:.098,cabin?.15:.118,depth+.04,frame,wood);
+   strip(h-(cabin?.129:.062),h,depth+.042,frame,wood);
+  }
+  for(const a of layout.walls)section(a.x,a.y,a.dx,a.dy,a.kind);
+  for(const q of site.doors)section(q.a.x,q.a.y,q.b.x-q.a.x,q.b.y-q.a.y,'door');
   // Draw the first treads, contrasting edges and balusters at the mapped landing.
   const seen=new Set();
   for(const st of layout.links||[]){
@@ -18720,14 +19160,14 @@ function roomGPU(canvas){
   }
   identity();
  }
- return (site,layout,blocks,at,yaw,pitch,w,h,focal,item,runs,active)=>{
+ return (site,layout,blocks,at,yaw,pitch,w,h,focal,item,runs,active,style)=>{
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniform3f(uniform('eye'),at.x,at.y,1.55);
   gl.uniform4f(uniform('view'),Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));
   gl.uniform2f(uniform('lens'),2*focal/w,2*focal/h);
-  if(!cache||cache.site!==site||cache.layout!==layout||cache.blocks!==blocks||cache.n!==blocks.length){
-   build(site,layout,blocks);cache={site,layout,blocks,n:blocks.length,count:upload(buf)};
+  if(!cache||cache.site!==site||cache.layout!==layout||cache.blocks!==blocks||cache.n!==blocks.length||cache.style!==style){
+   build(site,layout,blocks,style);cache={site,layout,blocks,style,n:blocks.length,count:upload(buf)};
   }
   show(buf,cache.count);drawEquipment(layout);
   if(item){
@@ -18741,7 +19181,9 @@ function roomGPU(canvas){
   if(item)show(dynamic,upload(dynamic));
   // Looking around changes the camera, not the cable mesh.
   if(!lastRuns||lastActive!==active||lastRuns.length!==runs.length||!runs.every(sameRun)){
-  for(const [j,r] of runs.entries())for(let i=0;i<r.length;i++){
+  for(const [j,r] of runs.entries()){
+   const headings=['routeTray','routeBasket','routeLadder'].includes(r.zsRoute)?zsTrayHeadings(r):null;
+   for(let i=0;i<r.length;i++){
    const p=r[i],q=r[i+1],on=j===active;
    if(r.slot!=null){
     if(q){
@@ -18761,9 +19203,10 @@ function roomGPU(canvas){
    }
    else if(on&&!r.bed)box(p.x,p.y,p.z,.066,.066,.066,'#ffbd50',.03);
    if(q){
-    if(r.zsRoute){zsLineMesh(box,p,q,r.zsRoute,on,r.length>100||runs.length>60,r.bed);continue;}
+    if(r.zsRoute){zsLineMesh(box,p,q,r.zsRoute,on,r.length>100||runs.length>60,r.bed,headings?.[i]);continue;}
     const x=q.x-p.x,y=q.y-p.y,z=q.z-p.z,d=on?.034:.018;
     box(p.x+x/2,p.y+y/2,p.z+z/2,Math.hypot(x,y,z),d,d,on?'#ff8125':'#1b686d',0,6,Math.atan2(y,x),Math.atan2(z,Math.hypot(x,y)));
+   }
    }
   }
    wireCount=upload(wireBuffer);lastRuns=runs;lastActive=active;
@@ -18836,9 +19279,13 @@ function roomGPU(canvas){
  function pendingEdits(){
   return steps.length||book.some(q=>q!==current&&q.draft?.steps.length);
  }
+ function fixtureLayout(){
+  const fixtures=equipmentList({...site,devices},true);
+  return {fixtures,byId:new Map(fixtures.map(o=>[o.id,o]))};
+ }
  function floorLayout(){
   if(overhead)return {walls:site.walls.map(([a,b])=>({x:a.x,y:a.y,dx:b.x-a.x,dy:b.y-a.y}))};
-  return {...firePOVLayout(null,site),fixtures:equipmentList({...site,devices}),links:[]};
+  return {...firePOVLayout(null,site),...fixtureLayout(),links:[]};
  }
  function findLanding(link){
   const q=link.dest,m=q.local,items=q.draft?.blocks||m.fuelBlocks||[],walls=firePOVLayout(null,m).walls;
@@ -18926,7 +19373,7 @@ function roomGPU(canvas){
   devices=site.devices.slice();additions=[];source=pointed=ghost=null;
  }
  function rebuildFixtures(){
-  layout={...layout,fixtures:equipmentList({...site,devices})};
+  layout={...layout,...fixtureLayout()};
   dirty=true;
  }
 function suggestedHeight(k){return zsHeight3d(k)}
@@ -18992,6 +19439,11 @@ function suggestedHeight(k){return zsHeight3d(k)}
   if(!found.length)grid.textContent='Try another name or choose All groups.';
   grid.scrollTop=0;
  }
+ // Project the perpendicular mounting depth onto an oblique sightline.
+ function interiorReach(ray,cs,sn,gap){
+  const {dx,dy}=ray.face;
+  return gap*Math.hypot(dx,dy)/Math.max(.00001,Math.abs(cs*dy-sn*dx));
+ }
  function mountPoint(ray,cs,sn){
   const type=kit.slice(1),kind=devicePart(type),surface=zsMount3d(type),ceiling=surface==='ceiling';
   // Aim into the mounting plane for ceiling devices, or along the wall
@@ -19000,7 +19452,7 @@ function suggestedHeight(k){return zsHeight3d(k)}
   if(!Number.isFinite(reach)||reach<.25)reach=3;
   reach=restrict(reach,.38,6.4);
   const wall=ray.kind&&surface==='wall';
-  if(wall)reach=Math.max(.05,ray.dist-(typeof zsModelClearance==='function'?zsModelClearance(kind):.085));
+  if(wall)reach=Math.max(.05,ray.dist-interiorReach(ray,cs,sn,interiorClearance(kind)));
   else if(ray.kind)reach=Math.min(reach,ray.dist-.18);
   const x=at.x+cs*reach,y=at.y+sn*reach;
   if(reach<.05||x<.02||y<.02||x>site.w-.02||y>site.h-.02)return null;
@@ -19016,6 +19468,7 @@ function suggestedHeight(k){return zsHeight3d(k)}
  }
  const usableDevices=()=>devices.filter(o=>!zsMarker3d(o.glyph||o.type)&&equipmentKind(o)&&o.glyph!=='cctvPost'&&o.type!=='cctvPost'&&(!site.demo||o.id));
  function fillEndpoints(){
+  multiVisible();
   const select=btn('Endpoint');
   select.replaceChildren(new Option(source?'Choose destination…':'Choose start…',''));
   for(const [i,o] of usableDevices().entries()){
@@ -19029,7 +19482,8 @@ function suggestedHeight(k){return zsHeight3d(k)}
  function trayLabel(trays,tray,index=trays.indexOf(tray)){
   const type=tray.c.zsRoute,kind=type==='routeBasket'?'Basket':type==='routeLadder'?'Ladder':'Tray';
   const title=tray.surveyLine.name;
-  return kind+' '+(index+1)+(title&&title!==tray.c.name?' · '+title:'');
+  const number=1+trays.slice(0,index).filter(t=>t.c.zsRoute===type).length;
+  return kind+' '+number+(title&&title!==tray.c.name?' · '+title:'');
  }
  function trayOptions(select,trays,selected,auto){
   select.replaceChildren();
@@ -19055,6 +19509,7 @@ function suggestedHeight(k){return zsHeight3d(k)}
   const trays=(link||wire)&&!site.demo&&!overhead?zsTrays(rows):[];
   btn('LinkRail').hidden=!link;
   trayChoice.hidden=!link||!trays.length;
+  multiVisible();
   if(!trayChoice.hidden)trayOptions(trayChoice,trays,current.trayChoice||'auto',true);
   const eligible=wire&&trays.length&&row&&!row.surveyLine&&!wirePaired(row);
   runChoice.hidden=!eligible;
@@ -19114,19 +19569,17 @@ function suggestedHeight(k){return zsHeight3d(k)}
   const start=repeatStart(rows[run]);if(!start)return;
   choose('link');connectTo(start);paint();
  };
- function connectTo(o){
-  if(!o)return;
-  if(!source){source=o;fillEndpoints();dirty=true;return;}
-  if(o===source){say('Choose a different device.');return;}
+ function makeWalkLink(o,candidateRows){
+  if(o===source||o.id===source.id)return {error:'Choose a different device.'};
   let a=source,b=o;
   const joins=(p,q)=>p===a.id&&q===b.id||p===b.id&&q===a.id;
-  if(rows.some(r=>joins(r.leg.from,r.leg.to))){say('These devices already have a cable.');return;}
-  if(Math.hypot((a.x-b.x)/site.w,(a.y-b.y)/site.h)<=.0001){say('Choose a different plan position.');return;}
+  if(candidateRows.some(r=>joins(r.leg.from,r.leg.to)))return {error:'These devices already have a cable.'};
+  if(Math.hypot((a.x-b.x)/site.w,(a.y-b.y)/site.h)<=.0001)return {error:'Choose a different plan position.'};
   let link=null;
   if(!site.demo&&['security','cctv'].includes(site.discipline)){
    const data=book.find(q=>q.local===site).data;
    const current=(data.connections||[]).find(l=>l.systemType===site.discipline&&recordState(l)!=='removed'&&joins(l.sourceId,l.targetId));
-   if(current?.systemType==='cctv'&&cbCctvRun(current,data)){say('Finish this existing run in Network Designer.');return;}
+   if(current?.systemType==='cctv'&&cbCctvRun(current,data))return {error:'Finish this existing run in Network Designer.'};
    if(current?.sourceId===b.id)[a,b]=[b,a];
    if(!current&&['secPanel','secExpander','cctvPoe','cctvSwitch','cctvNvr'].includes(b.glyph||b.type))[a,b]=[b,a];
    const poe=[a,b].some(p=>(p.glyph||p.type)==='cctvPoe');
@@ -19141,11 +19594,195 @@ function suggestedHeight(k){return zsHeight3d(k)}
   const leg={from:a.id,to:b.id,points:path.map(v=>cbPlanToBoard(v,bounds))};
   const circuit={id:uid(),type:'conventional',firstPersonLink:true,zoneId:null,panelId:a.id,deviceIds:[b.id],
    name:a.name+' → '+b.name,bounds,layout:{[a.id]:leg.points[0],[b.id]:leg.points.at(-1)},sequence:[a.id,b.id],
-   legs:[leg],bridges:[],complete:true,eolId:null,color:CB_COLORS[rows.length%CB_COLORS.length],updatedAt:Date.now()};
+   legs:[leg],bridges:[],complete:true,eolId:null,color:CB_COLORS[candidateRows.length%CB_COLORS.length],updatedAt:Date.now()};
   if(site.discipline==='cctv'&&link){circuit.cctvLinkId=link.id;circuit.cctvEndpoints=[p,q];}
   const port=o=>({name:o.name,device:true,z:heightOf(o),assumed:o.survey3d?.basis!=='measured'});
   const start=port(a),end=port(b),original=wirePath(path,start,end);
   const row={c:circuit,leg,start,end,original,points:original.slice(),initial:JSON.stringify(original),draft:true,link,repeatFrom:source.id};
+  return {row};
+ }
+ // A batch stays on one tray. Build its proposed rows in isolation, so
+ // Cancel is a no-op and the final Add is a single undoable operation.
+ const batch=btn('Bundle'),batchTray=btn('BundleTray'),batchList=btn('BundleList');
+ const batchFind=btn('BundleSearch'),batchAll=btn('BundleAll'),batchGo=btn('BundleApply');
+ const batchNote=btn('BundleFeedback');
+ let batchStart=null,batchChoices=[],batchPicks=new Map(),batchBeds=[],batchLocked='',batchLimit=60;
+ // Survey-only equipment can still be picked individually in the original tool.
+ // Never auto-wire passive symbols when selecting a group of devices.
+ const passiveTypes=new Set(['fireBeamReflector','fireSamplingCap','fireSprinklerHead','fireEvacChair',
+  'accessCylinder','accessCoordinator','cctvBracket','secDummy','routeId','routeSeal','routeChamber']);
+ function batchDevice(o){
+  const type=o.glyph||o.type;
+  return !passiveTypes.has(type)&&!['Extinguishers','Portable equipment','Hydrants and risers'].includes(zsSurveyTypes.get(type)?.family);
+ }
+ function multiVisible(){
+  btn('Multi').hidden=!(source&&batchDevice(source)&&kit==='link'&&!overhead&&!trayChoice.hidden);
+ }
+ function batchPool(){
+  const q=batchFind.value.trim().toLowerCase().split(/\s+/);
+  return batchChoices.filter(item=>q.every(term=>item.key.includes(term)));
+ }
+ function occupiedLanes(id){
+  return new Set(rows.filter(r=>r.traySnap?.id===id).map(r=>r.traySnap.lane));
+ }
+ function proposeBundleItem(entry){
+  const trial=rows.concat(Array.from(batchPicks.values(),v=>v.row));
+  const proposed=makeWalkLink(entry.o,trial);
+  if(proposed.error)return proposed;
+  const {row}=proposed;
+  const plan=zsTrayPlan(site,trial,row,batchLocked||batchTray.value,batchTray.value==='auto');
+  if(!plan)return {error:'No suitable tray section'};
+  zsTrayBind(row,plan);
+  return {row,plan};
+ }
+ function putBundleItem(entry){
+  if(entry.reason||batchPicks.has(entry.o.id))return false;
+  const part=proposeBundleItem(entry);
+  if(part.error){entry.issue=part.error;return false;}
+  entry.issue='';
+  if(!batchLocked)batchLocked=part.plan.trayId;
+  batchPicks.set(entry.o.id,part);
+  return true;
+ }
+ function removeBundleItem(id){
+  batchPicks.delete(id);
+  for(const entry of batchChoices)entry.issue='';
+  if(!batchPicks.size){batchLocked='';return;}
+  // Repack the preview in tap order without shifting any saved cables.
+  const keep=new Map(batchPicks);
+  batchPicks.clear();
+  for(const key of keep.keys()){
+   if(!putBundleItem(batchChoices.find(e=>e.o.id===key))){
+    batchPicks=keep;
+    break;
+   }
+  }
+ }
+ function drawBundle(msg='',retain=null){
+  const n=batchPicks.size,all=batchPool(),hits=all.filter(x=>!x.reason&&!x.issue);
+  const bed=batchLocked||(batchTray.value!=='auto'?batchTray.value:batchBeds.length===1?batchBeds[0].surveyLine.id:'');
+  const used=bed?occupiedLanes(bed):new Set();
+  const spare=bed?zsTrayOffsets.length-used.size-n:Math.max(0,...batchBeds.map(r=>zsTrayOffsets.length-occupiedLanes(r.surveyLine.id).size));
+  const picked=new Set(Array.from(batchPicks.values(),x=>x.plan.lane));
+  const laneBox=btn('BundleLanes');
+  laneBox.replaceChildren();
+  const order=Array.from(zsTrayOffsets.keys()).sort((a,b)=>zsTrayOffsets[a]-zsTrayOffsets[b]);
+  for(const lane of order){
+   const bar=document.createElement('i');
+   if(picked.has(lane))bar.style.background=zsTrayInks[lane];
+   else if(used.has(lane))bar.style.background='#849bad';
+   laneBox.append(bar);
+  }
+  const chosen=batchBeds.find(t=>t.surveyLine.id===bed);
+  const label=chosen?trayLabel(batchBeds,chosen).split(' · ')[0]:'Auto';
+  btn('BundleBed').textContent=label+' · '+(bed?spare+' free':('up to '+spare+' free'));
+  laneBox.hidden=!bed;
+  const scroll=batchList.scrollTop;
+  batchList.replaceChildren();
+  let focusNode;
+  for(const entry of all.slice(0,batchLimit)){
+   const {o,title,detail,reason}=entry,part=batchPicks.get(o.id);
+   const card=document.createElement('button'),lines=document.createElement('span');
+   const heading=document.createElement('b'),sub=document.createElement('small');
+   card.type='button';card.dataset.to=o.id;card.setAttribute('aria-pressed',String(!!part));
+   card.disabled=!!reason||!!entry.issue||(!part&&spare<=0);
+   heading.textContent=title;sub.textContent=reason||entry.issue||detail;lines.append(heading,sub);card.append(lines);
+   if(part){
+    const len=document.createElement('em');len.textContent=part.plan.length.toFixed(2)+' m';card.append(len);
+   }
+   card.onclick=()=>{
+    if(part)removeBundleItem(o.id);
+    else if(!putBundleItem(entry)){drawBundle(entry.issue+'. Try another tray.');return;}
+    drawBundle('',o.id);
+   };
+   batchList.append(card);if(o.id===retain)focusNode=card;
+  }
+  if(!all.length)batchList.textContent='No matching devices.';
+  if(all.length>batchLimit){
+   const next=document.createElement('button');next.type='button';next.textContent='Show more';
+   next.onclick=()=>{batchLimit+=60;drawBundle()};batchList.append(next);
+  }
+  batchList.scrollTop=scroll;focusNode?.focus({preventScroll:true});
+  const canAdd=hits.some(x=>!batchPicks.has(x.o.id))&&spare>0;
+  batchAll.dataset.action=canAdd?'add':'clear';
+  batchAll.textContent=canAdd||!n?'Select matching':'Clear selection';
+  batchAll.disabled=!canAdd&&!n;
+  batchGo.disabled=!n;batchGo.textContent=n?'Run '+n+(n===1?' cable':' cables'):'Run cables';
+  const total=Array.from(batchPicks.values()).reduce((sum,x)=>sum+x.plan.length,0);
+  const empty=!spare?'No free lanes. Choose another tray.':!batchChoices.some(x=>!x.reason)?'No new connections.':'Choose destinations for one tray.';
+  const info=msg||(!spare?'Tray full':'');
+  batchNote.textContent=n?total.toFixed(2)+' m total'+(info?' · '+info:''):msg||empty;
+ }
+ function closeBundle(){
+  batchPicks.clear();batchLocked='';batchChoices=[];batchBeds=[];batchStart=null;
+  batchList.replaceChildren();
+ }
+ btn('Multi').onclick=()=>{
+  if(!source||kit!=='link'||batch.open||btn('Multi').hidden)return;
+  closeBundle();
+  batchBeds=zsTrays(rows);if(!batchBeds.length)return;
+  batchStart=source;batchFind.value='';batchLimit=60;
+  batchTray.replaceChildren(new Option('Auto tray','auto'));
+  batchBeds.forEach((t,i)=>batchTray.add(new Option(trayLabel(batchBeds,t,i),t.surveyLine.id)));
+  if(trayChoice.value!=='direct')batchTray.value=trayChoice.value;
+  btn('BundleStart').textContent='From '+(source.name||typeName(source.glyph||source.type));
+  const wired=new Set();
+  for(const r of rows)if(!r.surveyLine){
+   if(r.leg.from===source.id)wired.add(r.leg.to);
+   if(r.leg.to===source.id)wired.add(r.leg.from);
+  }
+  batchChoices=usableDevices().filter(o=>o!==source&&o.id&&o.id!==source.id&&batchDevice(o)).map(o=>{
+   const detail=typeName(o.glyph||o.type),title=o.name||detail;
+   const reason=wired.has(o.id)?'Already connected':
+    Math.hypot((source.x-o.x)/site.w,(source.y-o.y)/site.h)<=.0001?'Same plan position':'';
+   return {o,detail,title,key:(title+' '+detail).toLowerCase(),reason,issue:''};
+  });
+  batchChoices.sort((a,b)=>Number(!!a.reason)-Number(!!b.reason));
+  keys.clear();resetPad();look=null;
+  drawBundle();batch.showModal();batchList.scrollTop=0;
+ };
+ batch.onkeydown=e=>e.stopPropagation();
+ batch.oncancel=e=>{e.preventDefault();batch.close()};
+ batch.onclose=()=>{if(!batch.open)closeBundle()};
+ btn('BundleCancel').onclick=()=>batch.close();
+ batchFind.oninput=()=>{batchLimit=60;batchList.scrollTop=0;drawBundle()};
+ batchTray.onchange=()=>{
+  const keep=Array.from(batchPicks.keys(),key=>batchChoices.find(e=>e.o.id===key));
+  batchPicks.clear();batchLocked='';
+  for(const entry of batchChoices)entry.issue='';
+  for(const entry of keep)putBundleItem(entry);
+  drawBundle(batchPicks.size<keep.length?(keep.length-batchPicks.size)+' no longer fit':'');
+ };
+ batchAll.onclick=()=>{
+  if(batchAll.dataset.action==='clear'){
+   batchPicks.clear();batchLocked='';
+   for(const entry of batchChoices)entry.issue='';
+   drawBundle();return;
+  }
+  let skipped=0;
+  for(const entry of batchPool()){
+   if(entry.reason||batchPicks.has(entry.o.id))continue;
+   if(batchPicks.size>=zsTrayOffsets.length||batchLocked&&occupiedLanes(batchLocked).size+batchPicks.size>=zsTrayOffsets.length)break;
+   if(entry.issue||!putBundleItem(entry))skipped++;
+  }
+  drawBundle(skipped?(batchPicks.size?skipped+' skipped':'No suitable section. Try another tray.'):'');
+ };
+ batchGo.onclick=()=>{
+  if(!batch.open||!batchPicks.size||!batchStart||kit!=='link'||batchStart!==source)return;
+  const adds=Array.from(batchPicks.values(),v=>v.row);
+  const label=trayLabel(batchBeds,batchBeds.find(t=>t.surveyLine.id===batchLocked));
+  snapshot();current.trayChoice=batchTray.value;
+  rows.push(...adds);run=rows.length-1;
+  batch.close();source=null;choose('wire');showTrayGroup();
+  say(adds.length+(adds.length===1?' cable':' cables')+' snapped to '+label);
+  paint();
+ };
+
+ function connectTo(o){
+  if(!o)return;
+  if(!source){source=o;fillEndpoints();dirty=true;return;}
+  const {error,row}=makeWalkLink(o,rows);
+  if(error){say(error);return;}
   const choice=trayChoice.hidden?'direct':trayChoice.value;
   const plan=choice==='direct'?null:zsTrayPlan(site,rows,row,choice);
   if(!plan&&choice!=='auto'&&choice!=='direct'){
@@ -19174,10 +19811,11 @@ function suggestedHeight(k){return zsHeight3d(k)}
   let best=50*scale;
   if(link)for(const o of devices){
    if(zsMarker3d(o.glyph||o.type)||!equipmentKind(o)||o.glyph==='cctvPost')continue;
-   const p=project({x:o.x,y:o.y,z:heightOf(o)});if(!p?.visible)continue;
-   const dist=Math.hypot(o.x-at.x,o.y-at.y),delta=Math.hypot(p.x-w/2,p.y-h/2);
+   const mount=layout.byId.get(o.id)||{x:o.x,y:o.y,z:heightOf(o)};
+   const p=project(mount);if(!p?.visible)continue;
+   const dist=Math.hypot(mount.x-at.x,mount.y-at.y),delta=Math.hypot(p.x-w/2,p.y-h/2);
    if(!dist||dist>25||delta>best&&o!==source)continue;
-   if(firePOVRay(at,(o.x-at.x)/dist,(o.y-at.y)/dist,layout.walls,dist-.14).kind)continue;
+   if(firePOVRay(at,(mount.x-at.x)/dist,(mount.y-at.y)/dist,layout.walls,dist-.04).kind)continue;
    if(o===source){c.strokeStyle='#ffb149';c.lineWidth=3*scale;c.beginPath();c.arc(p.x,p.y,17*scale,0,Math.PI*2);c.stroke();}
    else if(delta<best){best=delta;pointed={o,p};}
   }
@@ -19405,10 +20043,11 @@ function suggestedHeight(k){return zsHeight3d(k)}
  function allowed(b,exclude=null){
   const [l,t,r,f]=footprint(b,.015);
   if(l<0||t<0||r>site.w||f>site.h||!overhead&&contains(b,at.x,at.y,.23))return false;
-  const ps=[point(l,t),point(r,t),point(r,f),point(l,f)];
+  const pad=overhead?0:interiorHalfWall;
+  const ps=[point(l-pad,t-pad),point(r+pad,t-pad),point(r+pad,f+pad),point(l-pad,f+pad)];
   for(const w of layout.walls){
    const a=point(w.x,w.y),z=point(w.x+w.dx,w.y+w.dy);
-   if(contains(b,w.x,w.y,.015)||ps.some((q,i)=>segmentIntersection(a,z,q,ps[(i+1)%4])))return false;
+   if(contains(b,w.x,w.y,pad+.015)||ps.some((q,i)=>segmentIntersection(a,z,q,ps[(i+1)%4])))return false;
   }
   return !blocks.some(o=>{
    if(o===exclude)return false;
@@ -19541,7 +20180,7 @@ function suggestedHeight(k){return zsHeight3d(k)}
  function focus(){
   const r=rows[run];if(!r)return;
   let j=0;for(let i=1;i<r.points.length-1;i++)if(distance(r.points[i],r.points[i+1])>distance(r.points[j],r.points[j+1]))j=i;
-  const a=metres(r.points[j]),b=metres(r.points[j+1]),x=(a.x+b.x)/2,y=(a.y+b.y)/2,z=(a.z+b.z)/2;
+  const path=displayPath(r,r.points),a=path[j],b=path[j+1],x=(a.x+b.x)/2,y=(a.y+b.y)/2,z=(a.z+b.z)/2;
   const ratio=canvas.clientHeight/Math.max(1,canvas.clientWidth);
   const fit=restrict(distance(r.points[j],r.points[j+1])*Math.max(.91,.71*ratio),2.4,10);
   for(const reach of new Set([fit,2.4,1.5,.8]))for(let i=0;i<16;i++){
@@ -19613,7 +20252,7 @@ function suggestedHeight(k){return zsHeight3d(k)}
   const {points}=walkLine;
   const ratio=(mountHeight-1.55)/Math.tan(pitch);
   let ahead=restrict(ratio>0&&Number.isFinite(ratio)?ratio:3,.3,6.4);
-  if(ray.kind)ahead=Math.min(ahead,ray.dist-.04);
+  if(ray.kind)ahead=Math.min(ahead,ray.dist-interiorReach(ray,cs,sn,interiorHalfWall+.04));
   const next={x:(at.x+cs*ahead)/site.w,y:(at.y+sn*ahead)/site.h,z:mountHeight};
   const inside=ahead>.02&&valid(next.x,0,1)&&valid(next.y,0,1);
   const available=inside&&points.length<20000&&(!points.length||distance(points.at(-1),next)>=.02);
@@ -19652,6 +20291,20 @@ function suggestedHeight(k){return zsHeight3d(k)}
   if(edit){choose('wire');say('Line added · aim at it to edit bends.');paint();}
   return true;
  }
+ // Keep vertical drops attached to the visible equipment. Never move tray
+ // lanes, stored cable vertices or the survey points used for measurements.
+ function displayPath(row,list){
+  const path=list.map(metres);
+  if(row.surveyLine||row.traySnap)return path;
+  for(const [id,index,step] of [[row.leg.from,0,1],[row.leg.to,list.length-1,-1]]){
+   const fixture=layout.byId.get(id),base=list[index];
+   if(!fixture||!base)continue;
+   for(let i=index;list[i]&&list[i].x===base.x&&list[i].y===base.y;i+=step){
+    path[i].x=fixture.x;path[i].y=fixture.y;
+   }
+  }
+  return path;
+ }
  function pointLook(){
   const d=hand.reach;
   return {x:restrict((at.x+d*Math.cos(yaw))/site.w,0,1),y:restrict((at.y+d*Math.sin(yaw))/site.h,0,1),z:restrict(Math.round((1.55+d*Math.tan(pitch))*100)/100,0,60)};
@@ -19660,13 +20313,17 @@ function suggestedHeight(k){return zsHeight3d(k)}
   if(overhead){paintPlan();return;}
   if(kit==='wire')btn('Cable').toggleAttribute('data-editing',!!hand);
   const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
-  const scale=Math.min(2,Math.sqrt(750000/(rect.width*rect.height))),w=Math.round(rect.width*scale),h=Math.round(rect.height*scale);
+  // Keep a bounded colour/depth buffer on small tablets, with more detail
+  // for close-up work on higher-density screens.
+  const compact=navigator.deviceMemory<=4||(!navigator.deviceMemory&&navigator.maxTouchPoints>0);
+  const pixels=gpu?(compact?1050000:1750000):750000;
+  const scale=Math.min(2,Math.sqrt(pixels/(rect.width*rect.height))),w=Math.round(rect.width*scale),h=Math.round(rect.height*scale);
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
   stairControls();
-  if(flight){paintFlight(c,w,h,flight);return;}
+  if(flight){paintFlight(c,w,h,flight,0,dlg.dataset.interior);return;}
   const focal=gpu?Math.max(.67*w,.55*h):Math.min(w,h*1.55)*.84,cs=Math.cos(yaw),sn=Math.sin(yaw),eye=1.55,mid=h/2+focal*Math.tan(pitch);
-  const cols=Math.ceil(w/2),depth=[],rays=[];
-  c.clearRect(0,0,w,h);if(!gpu)povRoom({at,w,h,focal,cs,sn,eye,mid,cols,rows:Math.ceil(h/2),depth,rays,c,active:layout.walls,energy:0,localSmoke:0,contact:false,visible:false,obscurity:()=>.016});
+  const step=Math.max(1,Math.sqrt(w*h/300000)),cols=Math.ceil(w/step),depth=[],rays=[];
+  c.clearRect(0,0,w,h);if(!gpu)povRoom({style:dlg.dataset.interior,at,w,h,focal,cs,sn,eye,mid,cols,rows:Math.ceil(h/step),depth,rays,c,active:layout.walls,energy:0,localSmoke:0,contact:false,visible:false,obscurity:()=>.016});
   const project=({x,y,z})=>{
    const u=x-at.x,v=y-at.y,d=u*cs+v*sn;
    if(gpu){
@@ -19732,14 +20389,14 @@ function suggestedHeight(k){return zsHeight3d(k)}
    // dragging would leave a second line behind the moving bend.
    if(!on&&(wirePaired(row)||(cableMode&&!showOthers&&!alongside)))continue;
    if(!on&&cableMode&&wirePaired(rows[run])&&rows[run].c===row.c)continue;
-   const list=on?preview:row.points;
+   const list=on?preview:row.points,path=displayPath(row,list);
    if(gpu){
     if(on)activeRun=runs.length;
-    const path=list.map(metres);path.zsRoute=row.c.zsRoute;path.slot=row.traySnap?.lane;path.bed=bed;path.ports=(row.start.device?1:0)|(row.end.device?2:0);
+    path.zsRoute=row.c.zsRoute;path.slot=row.traySnap?.lane;path.bed=bed;path.ports=(row.start.device?1:0)|(row.end.device?2:0);
     runs.push(path);if(!on||hand)continue;
    }
    for(let i=1;i<list.length;i++){
-    const a=metres(list[i-1]),b=metres(list[i]),n=Math.min(500,Math.max(8,Math.ceil(distance(list[i-1],list[i])/.045)));
+    const a=path[i-1],b=path[i],n=Math.min(500,Math.max(8,Math.ceil(distance(list[i-1],list[i])/.045)));
     let prev=null;c.beginPath();
     for(let k=0;k<=n;k++){
      const f=k/n,p=project(point(a.x+f*(b.x-a.x),a.y+f*(b.y-a.y),a.z+f*(b.z-a.z)));
@@ -19769,7 +20426,7 @@ function suggestedHeight(k){return zsHeight3d(k)}
    }
    if(gpu)continue;
    for(const [i,q] of list.entries()){
-    const p=project(metres(q));if(!p?.visible)continue;
+    const p=project(path[i]);if(!p?.visible)continue;
     const end=i===0||i===list.length-1;
     if(end?(i?row.end.device:row.start.device):!on)continue;
     dot(p,end?10:6,'#0f2234');dot(p,end?8:4,end?'#fdfbf4':'#ffae4c');
@@ -19779,7 +20436,7 @@ function suggestedHeight(k){return zsHeight3d(k)}
    const p=project(item);if(!p?.visible)continue;
    paintEquipment(c,item.kind,p.x,p.y,restrict(equipmentImage(item.kind).width*focal/p.d,10*scale,h*.78),true);
   }
-  const cable=kit==='wire';if(gpu)gpu(site,layout,blocks,at,yaw,pitch,w,h,focal,can?target:null,runs,activeRun);
+  const cable=kit==='wire';if(gpu)gpu(site,layout,blocks,at,yaw,pitch,w,h,focal,can?target:null,runs,activeRun,dlg.dataset.interior);
   if(layout.links.length)stairBadges(c,layout.links,at,layout.walls,project,w,h);
   if(cable&&pick)dot(pick.p,6,'#70ffe0');
   if(origin){
@@ -19836,7 +20493,7 @@ function suggestedHeight(k){return zsHeight3d(k)}
  }
  function tick(now){
   if(!dlg.open)return;
-  if(library.open){last=now;frame=requestAnimationFrame(tick);return;}
+  if(library.open||batch.open){last=now;frame=requestAnimationFrame(tick);return;}
   const dt=Math.min(.065,(now-last)/1000);last=now;
   const key=k=>Number(keys.has(k));
   const forward=key('w')-key('s')-sy,side=key('d')-key('a')+sx;
@@ -19876,6 +20533,8 @@ function suggestedHeight(k){return zsHeight3d(k)}
   blocks=loadBlocks(site);for(const row of rows)row.initial=JSON.stringify(row.points);
   steps=[];origin=null;keys.clear();tip='';resetPad();look=hand=null;run=0;aim=target=null;
   startBook();prepareDevices();resetPlan();deviceMode=false;
+  if(overhead)delete dlg.dataset.interior;
+  else dlg.dataset.interior=chooseInterior();
   dlg.toggleAttribute('data-overhead',overhead);
   canvas.setAttribute('aria-label',overhead?'Top down. Tap to place objects and drag them to move.':'First-person editor. Drag to look and use the stick to walk.');
   layout=floorLayout();
@@ -19910,7 +20569,7 @@ function suggestedHeight(k){return zsHeight3d(k)}
     hand=null;
    }else if(pick){
     hand=pick;
-    const q=hand.row.points[hand.index],p=hand.replace?metres(q):null;
+    const p=hand.replace?displayPath(hand.row,hand.row.points)[hand.index]:null;
     if(p){hand.reach=Math.hypot(p.x-at.x,p.y-at.y);yaw=Math.atan2(p.y-at.y,p.x-at.x);}
     pitch=Math.atan2(hand.height-1.55,hand.reach);dirty=true;
    }
@@ -19962,8 +20621,8 @@ function suggestedHeight(k){return zsHeight3d(k)}
    hand.reach=restrict(hand.reach+dr,.3,30);pitch=Math.atan2(restrict(z+dz,0,60)-1.55,hand.reach);dirty=true;};
  }
  const leave=()=>{if(!pendingEdits()&&!walkLine?.points.length||confirm('Discard your changes since opening Walk & build?'))dlg.close();};
- btn('Cancel').onclick=leave;dlg.oncancel=e=>{e.preventDefault();if(library.open)library.close();else leave();};
- dlg.onclose=()=>{cancelAnimationFrame(frame);exitWalkLine();keys.clear();resetPad();flight=null;book=[];choices=[];current=walkModel=null;};
+ btn('Cancel').onclick=leave;dlg.oncancel=e=>{e.preventDefault();if(batch.open)batch.close();else if(library.open)library.close();else leave();};
+ dlg.onclose=()=>{if(batch.open)batch.close();cancelAnimationFrame(frame);exitWalkLine();keys.clear();resetPad();flight=null;book=[];choices=[];current=walkModel=null;};
  function applyDraft(q){
   const {blocks,rows,additions}=q.draft,data=q.data;
   zsTrayRefresh(q.local,rows);
@@ -20202,9 +20861,9 @@ function zsSurveySurface(site) {
  return site.parts.some(q=>!q.local.approx&&zsLineExists(q.local.floor===state.activeFloor?state:state.floors.find(f=>f.id===q.local.floor)?.data));
 }
 // Illustrative profiles only. Their dimensions never enter the measured path.
-function zsLineMesh(box,p,q,type,on,compact,occupied=false) {
+function zsLineMesh(box,p,q,type,on,compact,occupied=false,bearing) {
  const dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z;
- const length=Math.hypot(dx,dy,dz),az=Math.atan2(dy,dx),tilt=Math.atan2(dz,Math.hypot(dx,dy));
+ const length=Math.hypot(dx,dy,dz),az=bearing??Math.atan2(dy,dx),tilt=Math.atan2(dz,Math.hypot(dx,dy));
  if(!length)return;
  const ink=on?'#ff8125':zsLineColour(type);
  const segment=(fraction,offset,span,width,height,round=0)=>box(
@@ -20237,7 +20896,24 @@ function zsTrays(rows) {
    Array.isArray(r.points) && r.points.length>=2 && r.points.length<=20000;
  }) : [];
 }
-function zsTrayPlan(site,rows,row,trayId='auto') {
+// A vertical riser has no horizontal bearing. Carry the width axis of
+// the preceding span through it, or use the next span for a leading rise.
+// Use the same orientation for the mesh and its individual cable lanes.
+function zsTrayHeadings(points,w=1,h=1) {
+ const angles=[];
+ let bearing,first;
+ for(let i=1;i<points.length;i++){
+  const p=points[i-1],q=points[i],dx=(q.x-p.x)*w,dy=(q.y-p.y)*h;
+  if(Math.hypot(dx,dy)>1e-7){
+   bearing=Math.atan2(dy,dx);
+   first??=bearing;
+  }
+  angles.push(bearing);
+ }
+ for(let i=0;i<angles.length&&angles[i]==null;i++)angles[i]=first??0;
+ return angles;
+}
+function zsTrayPlan(site,rows,row,trayId='auto',auto=trayId==='auto') {
  const w=site?.w,h=site?.h;
  if(!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0||site.approx||site.uncalibrated||
     row?.surveyLine||(row?.follows&&row.points===row.auto)||!Array.isArray(row?.points)||row.points.length<2)return null;
@@ -20253,7 +20929,6 @@ function zsTrayPlan(site,rows,row,trayId='auto') {
  const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
  const a=metres(start),b=metres(end),direct=gap(a,b);
  if(direct<.01)return null;
- const auto=trayId==='auto';
  function project(p,segs) {
   let best=null;
   for(let i=0;i<segs.length;i++){
@@ -20268,7 +20943,7 @@ function zsTrayPlan(site,rows,row,trayId='auto') {
   const lateral=zsTrayOffsets[slot];
   function shift(s) {
    // Same local axes as zsLineMesh, including sloping sections and risers.
-   const {u}=s,az=Math.atan2(u.y,u.x),co=Math.cos(az),si=Math.sin(az);
+   const {u,az}=s,co=Math.cos(az),si=Math.sin(az);
    return {x:-si*lateral-.020*co*u.z,y:co*lateral-.020*si*u.z,z:.020*Math.hypot(u.x,u.y)};
   }
   const cable=[];
@@ -20319,17 +20994,17 @@ function zsTrayPlan(site,rows,row,trayId='auto') {
  let best=null,score=Infinity;
  for(const tray of zsTrays(rows)){
   const id=tray.surveyLine.id;
-  if(!auto&&id!==trayId)continue;
+  if(trayId!=='auto'&&id!==trayId)continue;
   if(!tray.points.every(inside))continue;
   const occupied=new Set();
   for(const r of rows)if(r!==row&&r?.traySnap?.id===id)occupied.add(r.traySnap.lane);
   if(zsTrayOffsets.every((_,i)=>occupied.has(i)))continue;
-  const parts=[];
+  const parts=[],headings=zsTrayHeadings(tray.points,w,h);
   let p=metres(tray.points[0]),at=0;
   for(let i=1;i<tray.points.length;i++){
    const q=metres(tray.points[i]),len=gap(p,q);
    if(len<1e-7)continue;
-   parts.push({p,at,len,u:{x:(q.x-p.x)/len,y:(q.y-p.y)/len,z:(q.z-p.z)/len}});
+   parts.push({p,at,len,az:headings[i-1],u:{x:(q.x-p.x)/len,y:(q.y-p.y)/len,z:(q.z-p.z)/len}});
    p=q;at+=len;
   }
   if(!parts.length)continue;
@@ -21176,18 +21851,65 @@ function paintDrillMist(c,w,h,rays,at,eye,mid,focal,field,t,motion,source,energy
  c.save();c.globalAlpha=.92;c.drawImage(surface,0,0,w,h);c.restore();
 }
 
-function povRoom({at,w,h,focal,cs,sn,eye,mid,cols,rows,depth,rays,c,active,energy,localSmoke,contact,visible,obscurity,source,motion}){
- const frac=v=>v-Math.floor(v);
+// The software renderer keeps only the current set of finishes. A few
+// smaller, filtered copies prevent the grain shimmering across distant rows.
+let povFinish;
+function povSurfaces(style){
+ if(povFinish?.style===style)return povFinish;
+ function maps(surface){
+  const full=interiorMap(style,surface,512),sample=document.createElement('canvas');
+  return [512,128,32,8].map(size=>{
+   sample.width=sample.height=size;
+   const ctx=sample.getContext('2d',{willReadFrequently:true});
+   ctx.imageSmoothingQuality='high';ctx.drawImage(full,0,0,size,size);
+   return {size,scale:size/2.4,mask:size-1,data:ctx.getImageData(0,0,size,size).data};
+  });
+ }
+ return povFinish={style,wall:maps('wall'),floor:maps('floor'),ceiling:maps('ceiling')};
+}
+function povMip(maps,footprint){
+ return maps[footprint<.013?0:footprint<.05?1:footprint<.2?2:3];
+}
+// Render only the near side of a slab and its visible end. Retain the
+// original door reference for the interact overlay and keep the simulation
+// and all movement/visibility tests on the original surveyed lines.
+function povFaces(at,active){
+ const faces=[];
+ for(const original of active){
+  const {x,y,dx,dy,kind}=original,span=Math.hypot(dx,dy);
+  if(span<.0001)continue;
+  const tx=dx/span,ty=dy/span,along=(at.x-x)*tx+(at.y-y)*ty,side=(at.y-y)*tx-(at.x-x)*ty;
+  const half=kind==='door'?.025:interiorHalfWall;
+  // An occupant's replay path can run closer to a centreline than the
+  // thickness of the new finish, especially when moving through a window.
+  const offset=Math.sign(side)*Math.min(half,Math.max(0,Math.abs(side)-.05));
+  faces.push({x:x-ty*offset,y:y+tx*offset,dx,dy,kind,original,span,tx,ty,offset});
+  if(along<0||along>span){
+   const end=along>span?span:0;
+   faces.push({x:x+tx*end+ty*half,y:y+ty*end-tx*half,dx:-ty*2*half,dy:tx*2*half,
+    kind:'jamb',original,span:2*half,tx:-ty,ty:tx});
+  }
+ }
+ return faces;
+}
+function povRoom({at,w,h,focal,cs,sn,eye,mid,cols,rows,depth,rays,c,active,energy,localSmoke,contact,visible,obscurity,source,motion,style}){
+ const frac=v=>v-Math.floor(v),maps=povSurfaces(style),faces=povFaces(at,active);
+ const cabin=style==='cabin',office=style==='office';
+ const stepX=w/(cols*focal),stepY=h/(rows*focal);
  for(let i=0;i<cols;i++){
   const u=((i+.5)*w/cols-w/2)/focal,n=Math.hypot(1,u),x=cs-sn*u,y=sn+cs*u;
-  const hit=firePOVRay(at,x/n,y/n,active,23*n),z=depth[i]=Math.max(.055,hit.dist/n);
+  const hit=firePOVRay(at,x/n,y/n,faces,23*n),z=depth[i]=Math.max(.055,hit.dist/n);
   const wx=at.x+x*z,wy=at.y+y*z;
-  const wall=hit.face,span=wall?Math.hypot(wall.dx,wall.dy):1;
+  const {span=1,tx=1,ty=0,original,offset=0}=hit.face||{};
   const lamp=1/(1+((frac(wx/3)-.5)**2+(frac(wy/3)-.5)**2)*6);
   const light=energy?energy/(1+.24*((wx-source.x)**2+(wy-source.y)**2)):0;
-  const facing=wall?Math.abs(wall.dx)/span:0;
-  rays.push({face:hit.face,x,y,z,kind:hit.kind,u:hit.u,edge:Math.min(hit.u,1-hit.u)*span,
-   coord:Math.abs(facing)>.5?wx:wy,light,lit:.45+lamp*.47+facing*.14,
+  const incidence=Math.abs(x*ty-y*tx),coord=(wx*tx+wy*ty)*Math.sign(Math.abs(tx)>Math.abs(ty)?tx:ty);
+  const map=povMip(maps.wall,z*Math.max(stepY,stepX/Math.max(incidence,.01)));
+  // Project the opening on the outer skin back to the recessed glass.
+  const setback=hit.kind==='glass'?Math.max(0,Math.abs(offset)-.018)/Math.max(.001,incidence):0;
+  rays.push({face:original,x,y,z,kind:hit.kind,u:hit.u,edge:Math.min(hit.u,1-hit.u)*span,
+   map,column:Math.floor(coord*map.scale)&map.mask,setback,pane:hit.u+setback*(tx*x+ty*y)/span,
+   light,lit:.59+lamp*.48+Math.abs(tx)*.105,
    // The reflection must stay in the same sightline as the visible flame.
    fireZ:visible?((source.x-at.x)*x+(source.y-at.y)*y)/(n*n):0,
    across:visible?((source.x-at.x)*y-(source.y-at.y)*x)/n:0,
@@ -21204,6 +21926,7 @@ function povRoom({at,w,h,focal,cs,sn,eye,mid,cols,rows,depth,rays,c,active,energ
   const j=(row+.5)*h/rows;
   const up=j<mid,slope=(mid-j)/focal,plane=Math.min(23,(up?2.4-eye:eye)/Math.max(.0001,Math.abs(slope)));
   const overhead=.96+Math.min(.32,Math.max(-.32,slope*.96))-(eye<1?.16:0);
+  const flat=povMip(up?maps.ceiling:maps.floor,Math.max(plane*stepX,plane*plane*stepY/Math.max(.01,up?2.4-eye:eye)));
   for(let i=0;i<cols;i++){
    const ray=rays[i],z=Math.min(ray.z,plane);
    let red,green,blue,light=0;
@@ -21212,19 +21935,29 @@ function povRoom({at,w,h,focal,cs,sn,eye,mid,cols,rows,depth,rays,c,active,energ
     red=84+91*sky;green=102+95*sky;blue=114+96*sky;
    }else if(ray.kind&&ray.z<plane){
     const v=eye+slope*z,u=ray.u;
-    // Light coves, wall panels, recessed skirting and a continuous rail.
-    const trim=v<.105||v>2.34,rail=v>.82&&v<.93;
     const corner=Math.min(1,ray.edge*3.2);
-    const wash=ray.lit*(.74+.26*corner)*(.72+.28*Math.min(1,v*2.5,Math.max(.1,2.4-v)*5));
-    let tone=trim?45:rail?(v>.91?203:v<.845?41:88):v<.82?124:207;
-    const spot=frac(ray.coord/3)-.5;
-    tone+=41/(1+43*spot*spot+3*(2.27-v)**2);
-    if(v>2.28&&v<=2.34)tone+=47;
-    if(frac(ray.coord/1.2)<.009||v<.82&&v>.79)tone*=.85;
-    red=(tone-13)*wash;green=(tone+4)*wash;blue=(tone+17)*wash;
+    const wash=ray.lit*(.77+.23*corner)*(.71+.29*Math.min(1,v*3,Math.max(.1,2.4-v)*5));
+    const {map,column}=ray,k=4*((Math.floor(v*map.scale)&map.mask)*map.size+column);
+    red=map.data[k]*wash;green=map.data[k+1]*wash;blue=map.data[k+2]*wash;
+    if(ray.kind==='jamb'){
+     const bevel=ray.edge<.012?1.35:ray.edge<.023?.64:1;
+     if(cabin){red*=bevel*.78;green*=bevel*.69;blue*=bevel*.6;}
+     else{red=72*wash*bevel;green=87*wash*bevel;blue=95*wash*bevel;}
+    }else if(cabin){
+     if(v<.14||v>2.29){const stain=v>.126&&v<.14?1.13:.63;red*=stain;green*=stain*.84;blue*=stain*.69;}
+    }else if(office){
+     if(v<.115||v>2.35||v>.88&&v<.93){red=48*wash;green=65*wash;blue=73*wash;}
+     else if(v<.88){red*=.19;green*=.4;blue*=.43;}
+    }else if(v<.58){
+     if(v>.5){red*=1.36;green*=.98;blue*=.24;}
+     else{red*=.38;green*=.47;blue*=.53;}
+    }
     if(ray.kind==='glass'&&v>.92&&v<1.96){
-     if(ray.edge<.06||Math.abs(u-.5)<.014||v<.98||v>1.9){red=36;green=55;blue=65;}
-     else{const a=102*(v-.9)+44/(1+280*(frac(u+v*.36)-.2)**2);
+     const pane=ray.pane,level=v+slope*ray.setback;
+     if(ray.edge<.04||v<.96||v>1.92){red=39;green=54;blue=64;}
+     else if(pane<.03||pane>.97||level<.98||level>1.9){red=99*wash;green=125*wash;blue=135*wash;}
+     else if(Math.abs(pane-.5)<.015){red=31;green=50;blue=61;}
+     else{const a=102*(level-.9)+44/(1+280*(frac(pane+level*.36)-.2)**2);
       red=60+a;green=127+a;blue=155+a;}
     }
     if(ray.kind==='door'&&v<2.16){
@@ -21241,31 +21974,27 @@ function povRoom({at,w,h,focal,cs,sn,eye,mid,cols,rows,depth,rays,c,active,energ
    }else{
     const x=at.x+ray.x*z,y=at.y+ray.y*z;
     const a=Math.abs(frac(x/3)-.5),b=Math.abs(frac(y/3)-.5);
-    const pool=1/(1+10*(a*a+b*b)),detail=Math.max(0,1-z/12);
-    const line=Math.min(Math.abs(frac(x/.6+.5)-.5),Math.abs(frac(y/.6+.5)-.5));
-    const seam=Math.max(0,1-line/Math.max(.012,z*2/focal));
-    let level;
+    const pool=1/(1+10*(a*a+b*b)),edge=.65+.35*Math.min(1,(ray.z-z)*3);
+    const k=4*((Math.floor(y*flat.scale)&flat.mask)*flat.size+(Math.floor(x*flat.scale)&flat.mask));
+    const shade=(up?.62+.39*pool:.74+.43*pool)*edge;
+    red=flat.data[k]*shade;green=flat.data[k+1]*shade;blue=flat.data[k+2]*shade;
     if(up){
-     level=54+117*pool-28*seam*detail+58/(1+65*a*a+38*b*b);
-     if(a<.096&&b<.192)level=a<.087&&b<.181?263:94;
-    }else{
-     const joint=Math.min(Math.abs(frac(x/1.2+.5)-.5),Math.abs(frac(y/1.2+.5)-.5));
-     const fleck=frac(x*187+y*241+frac(y*99)*14)*5;
-     // Reflect the ceiling fittings through the floor plane, softening
-     // the footprint with distance and breaking it up at tile seams.
+     const lamp=cabin?370*(a*a+b*b):office?10*Math.max(a,b):Math.max(27*a,4.7*b);
+     if(lamp<1){
+      if(lamp>.87){red=60;green=67;blue=69;}
+      else{red=280;green=cabin?235:280;blue=cabin?167:280;}
+     }else{
+      const spill=68/(1+41*a*a+37*b*b);red+=spill;green+=spill*.94;blue+=spill*(cabin?.58:1);
+     }
+    }else if(!office){
+     // Reflections soften on the sealed concrete and varnished timber.
      const reflected=z*(eye+2.4)/eye;
-     const ra=Math.max(0,Math.abs(frac((at.x+ray.x*reflected)/3)-.5)-.075);
-     const rb=Math.max(0,Math.abs(frac((at.y+ray.y*reflected)/3)-.5)-.13);
-     const spec=reflected<ray.z?Math.min(1,(ray.z-reflected)*1.7)*69/(1+235*(ra*ra+rb*rb)):0;
-     const tile=smokeEddy(x*14,y*14);
-     level=26+61*pool+tile*12+detail*(fleck-16*Math.max(0,1-joint/Math.max(.006,z/focal)))+29/(1+115*a*a+52*b*b)+spec*(.87+tile*.38);
-     level*=.68+.32*Math.min(1,(ray.z-z)*2.8);
+     if(reflected<ray.z){
+      const ra=frac((at.x+ray.x*reflected)/3)-.5,rb=frac((at.y+ray.y*reflected)/3)-.5;
+      const spec=Math.min(1,(ray.z-reflected)*1.7)*48/(1+164*ra*ra+(cabin?123:44)*rb*rb);
+      red+=spec;green+=spec*.94;blue+=spec*(cabin?.62:1);
+     }
     }
-    // The last few rows cover several metres apiece. Fade to the
-    // average tile tone as the projected footprint exceeds panel size.
-    const footprint=z*z*h/(rows*focal*(up?2.4-eye:eye));
-    if(footprint>.32)level+=((up?123:59)-level)*Math.min(1,(footprint-.32)*.46);
-    red=level-10;green=level+5;blue=level+19;
     if(energy){
      light=energy*(up?.74:1.28)/(1+.67*((x-source.x)**2+(y-source.y)**2));
      if(!up&&ray.fireZ>0){
@@ -21284,6 +22013,7 @@ function povRoom({at,w,h,focal,cs,sn,eye,mid,cols,rows,depth,rays,c,active,energ
  ctx.putImageData(frame,0,0);
  c.drawImage(surface,0,0,w,h);
 }
+
 // Use distance along the replay for footfall timing. The bracing pose
 // can shift weight while stopped, without walking in place or moving the feet.
 function doorwayPose(f,i,t,still,side,face){
@@ -21349,7 +22079,7 @@ function firePaintPOV(frames){
  const flight=pilot?.flight||(!pilot&&at.stair&&followFlight(r.crowd[index],t,at.stair));
  if(flight){
   const haze=r.smoke?.read?r.smoke.density(at,t,1.55):firePOVHaze(r.smoke,at.x,at.y,t);
-  paintFlight(c,w,h,flight,haze);
+  paintFlight(c,w,h,flight,haze,drillInterior);
   canvas.dataset.stair=String(flight.link.number||at.stair?.no);
   canvas.dataset.smoke=String(Math.round(haze*100));
   el('FirePOVStatus').textContent=flight.link.label+' · '+Math.round(100*flight.t)+'% · '+fireT(t);
@@ -21377,15 +22107,14 @@ function firePaintPOV(frames){
   focal=Math.max(w*.71,h*.55),standing=r.smoke?.read&&r.crowd?.[index]?.child?1.1:1.55,
   eye=firePOVEye(r.crowd[index],at,t,standing,!!pilot||sequence||uiReducedMotion||fireFigureMotionQuery.matches)+lift,
   localSmoke=r.smoke?.read?r.smoke.density(at,t,eye):firePOVHaze(r.smoke,at.x,at.y,t);
- // Keep the existing column renderer. Cast one depth ray per two pixels,
- // then light world-anchored floor, ceiling and wall surfaces in one buffer.
+ // Cast one depth ray per sampled column, then light all three surfaces in one buffer.
  const still=uiReducedMotion||fireFigureMotionQuery.matches;
  const motion=still?0:t;
  const mid=h*.47+focal*Math.tan(firePOVPitch)+(pilot&&!still?Math.sin(pilot.step*9)*focal*.006:0);
  // Keep HUD, people and signs at full canvas resolution. Reduce only
  // surface sampling on slow frames, with stable full detail while paused.
  const live=pilot?!pilot.paused:(r.running&&!r.paused);
- const step=live?firePOVSample:2;
+ const step=live?firePOVSample:1;
  const cols=Math.ceil(w/step),rows=Math.ceil(h/step),depth=[],rays=[];
  const began=performance.now();
  const faces=layout.walls.filter(w=>!w.key||!(t>=breaks.get(w.key)));
@@ -21404,7 +22133,7 @@ function firePaintPOV(frames){
   const b=firePOVHaze(r.smoke,at.x+dx*len*.72,at.y+dy*len*.72,t);
   return .016+localSmoke*.14+a*.13+b*.12;
  }
- povRoom({at,w,h,focal,cs,sn,eye,mid,cols,rows,depth,rays,c,active,energy,localSmoke,contact,visible,obscurity,source,motion});
+ povRoom({style:drillInterior,at,w,h,focal,cs,sn,eye,mid,cols,rows,depth,rays,c,active,energy,localSmoke,contact,visible,obscurity,source,motion});
  if(live){
   const cost=performance.now()-began;
   firePOVCost=.85*firePOVCost+.15*cost;
@@ -21415,13 +22144,16 @@ function firePaintPOV(frames){
   const g=c.createRadialGradient(x,y,0,x,y,radius);
   g.addColorStop(0,hot);g.addColorStop(1,cold);c.fillStyle=g;c.fillRect(x-radius,y-radius,radius*2,radius*2);
  }
- function projection(p,radius=0){
+ function projection(p,radius=0,sign=false){
   const x=p.x-at.x,y=p.y-at.y,z=x*cs+y*sn;
   if(z<.16||z>23)return null;
   const px=w/2+(-x*sn+y*cs)*focal/z,pad=radius*focal/z;
   if(px+pad<0||px-pad>=w)return null;
-  if(!radius&&z>depth[Math.min(cols-1,Math.floor(px/w*cols))]+.12)return null;
   const dist=Math.hypot(x,y);
+  // A wall sign is still anchored to its surveyed line. At a glancing
+  // angle its own finish can be closer than the normal depth tolerance.
+  if(!radius&&z>depth[Math.min(cols-1,Math.floor(px/w*cols))]+.12&&
+     (!sign||firePOVRay(at,x/dist,y/dist,active,dist-.04).kind))return null;
   return {x:px,z,alpha:Math.exp(-dist*obscurity(x/dist,y/dist,dist))};
  }
  // Tread markings show the walkable landing in rehearsal and replay.
@@ -21442,7 +22174,7 @@ function firePaintPOV(frames){
  }
  const items=[];
  if(visible){const q=projection(source);if(q)items.push({...q,flame:true});}
- for(const sign of layout.signs){const p=projection(sign);if(p)items.push({...p,sign});}
+ for(const sign of layout.signs){const p=projection(sign,0,true);if(p)items.push({...p,sign});}
  for(const device of layout.fixtures){
   const p=projection(device);if(!p)continue;
   const y=mid+(eye-device.z)*focal/p.z;
@@ -26418,7 +27150,7 @@ function open(demo=false,building=null){
 el('ZoomFit').parentElement.hidden=!!model.uncalibrated;
  el('Demo').textContent=isFire()?'Try fire drill example':'Try doorway example';
  el('Scene').setAttribute('aria-label',isFire()?'Rotatable 3D floor. During drill setup, use arrows and Enter to place points.':'Rotatable cutaway of the current floor');
- el('Demo').hidden=demo||!!model.overview;el('Back').hidden=!!homeDemoLauncher||!demo||!currentProject;
+ el('Demo').hidden=demo||!!model.overview;el('Back').hidden=!demo||!currentProject;
  el('GestureHelp').textContent=model.overview?'Drag with one finger: sideways to rotate, up or down to tilt. Slide with two fingers to pan, or pinch to zoom.':'Drag with one finger: sideways to rotate, up or down to tilt. Slide with two fingers to pan, or pinch to zoom. Use ↕ to change height and the curved arrow to tilt a camera up or down. Save device details to keep the change. Camera coverage follows its Plan properties.';
  el('DeviceRow').hidden=!!model.overview;
  el('Device').replaceChildren(new Option('Choose a device',''),...model.devices.map(o=>new Option(zsSurveyTypes.has(o.glyph||o.type)?zs3dCaption(o):o.name,o.id)));
@@ -26811,25 +27543,10 @@ function finishPointer(e,tap){
 scene.onpointerup=e=>finishPointer(e,true);
 scene.onpointercancel=e=>finishPointer(e,false);
 scene.onlostpointercapture=e=>finishPointer(e,false);
-let homeDemoLauncher=null;
-const returnLabel=el('Close').textContent;
-d.addEventListener('close',()=>{
- if(!homeDemoLauncher||d.open)return;
- el('Close').textContent=returnLabel;
- homeDemoLauncher.focus({preventScroll:true});homeDemoLauncher=null;
-});
-for(const launch of document.querySelectorAll('[data-site-example]')){
- launch.onclick=()=>{
-  if(d.open||$('projectsHome').hidden)return;
-  open(true,buildModel(true,null,null,null,launch.dataset.siteExample));
-  homeDemoLauncher=launch;threeDrawer('Drill');
-  el('Close').textContent='Projects';
-  el('Back').hidden=true;
- };
-}
 fireBind();
-if(new URLSearchParams(location.search).get('preview')==='3d'){
- if(new URLSearchParams(location.search).get('matrix')==='northbank')ceReceive();else open(true);
+if(previewShortcut()){
+ if(previewParams.get('matrix')==='northbank')ceReceive();
+ else open(true);
 }
 })();
 })();
