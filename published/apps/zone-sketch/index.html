@@ -2156,7 +2156,7 @@ body.cctvWorkspace .busy{z-index:120}
  #leanRoot{--left:7px;--right:7px}
  #leanRoot :is(button,select){font-size:12px;padding:8px}
  #leanRoot #leanBack{gap:3px}#leanBack svg{width:14px}
- #leanRoot #leanZoom{min-width:38px}
+ #leanRoot #leanZoom{min-width:44px;min-height:41px;font-size:14px}
  #leanRoot #leanStatus,#leanRoot #leanHint{font-size:12px}
  #leanRoot #leanBottom{flex-wrap:wrap}
  #leanRoot #leanStatus{max-width:100%;white-space:normal;text-align:center}
@@ -15840,7 +15840,8 @@ function createLiveSystem(fire,saved,notify){
   if(fire){
    if(action==='evacuate'){
     system.alarm=true;system.test=false;system.silenced=false;
-    if(!system.cause)system.cause='Manual evacuation';
+    // A manual evacuation has no originating zone, even after a walk test.
+    if(!system.cause){system.cause='Manual evacuation';system.last=null;}
     return publish('Sounders on');
    }
    if(action==='silence'){
@@ -16015,13 +16016,73 @@ function createLiveSystem(fire,saved,notify){
     doc[load]?.(seeds);
    }
   }else if(kind==='fire'){
-   // On the MxPro 5, FINDR prints these legends without active switches.
-   // Give just those legends local buttons while this 3D panel is linked.
+   // On these faces FINDR renders the alarm controls as legends. Keep
+   // their actual positions and use the trainer's current access level.
    const switches=[];
+   const practice=doc.querySelector('#practice');
    function access(state){
-    const role=state?.role||doc.querySelector('.mx-bench-tools select')?.value;
-    const allowed=(role==='al2'||role==='al3')&&state?.screen!=='displayTest';
+    const role=id==='mxpro5'?state?.role||doc.querySelector('.mx-bench-tools select')?.value:practice?.dataset.access;
+    const allowed=['al2','al3','al4','user','supervisor','engineer'].includes(role)
+     &&state?.screen!=='displayTest'&&!practice?.hasAttribute('data-lamp-test');
     for(const b of switches)b.disabled=!allowed;
+   }
+   function control(button,action){
+    button.type='button';
+    button.dataset.building=action;
+    button.title='3D building · '+(button.getAttribute('aria-label')||button.textContent);
+    button.onclick=e=>{
+     // Morley also has an inert key in the delegated menu handler.
+     e.stopPropagation();
+     if(!button.disabled&&doc[stop]===disconnect)emit(action);
+    };
+    switches.push(button);
+   }
+   const legend={
+    'gent-sentri-one':'.sentri-emergency',
+    'fike-duonet':'.duo-fire-controls > div',
+    'notifier-pearl':'.pearl-actions',
+    'morley-dimension-dx':'.d20-controls',
+    mxpro4:'.mx4-operations'
+   }[id];
+   const strip=legend&&practice?.querySelector(legend);
+   if(strip){
+    const group=strip.closest('[aria-hidden=true],[aria-label*="recognition" i]')||strip;
+    const old=group.cloneNode(false);
+    group.removeAttribute('aria-hidden');group.setAttribute('aria-label','Fire alarm controls');
+    restore.push(()=>{
+     group.removeAttribute('aria-label');
+     for(const name of ['aria-label','aria-hidden'])if(old.hasAttribute(name))group.setAttribute(name,old.getAttribute(name));
+    });
+    const actions={'silence alarms':'silence','silence / resound':'silence',silence:'silence',
+     'sound alarms':'evacuate',sound:'evacuate',evacuate:'evacuate','reset system':'reset',reset:'reset'};
+    for(const label of Array.from(strip.children)){
+     const action=actions[label.dataset.key||label.textContent.trim().toLowerCase()];
+     if(!action)continue;
+     if(label.matches('button')){
+      const b=label.cloneNode(true);
+      b.removeAttribute('aria-disabled');b.removeAttribute('tabindex');
+      control(b,action);label.replaceWith(b);restore.push(()=>b.replaceWith(label));
+     }else{
+      // Preserve the grid, typography and spacing of each manufacturer's fascia.
+      const shell=label.cloneNode(false),b=doc.createElement('button');
+      shell.removeAttribute('title');shell.classList.add('zs-alarm-key');
+      b.textContent=label.textContent;control(b,action);
+      shell.append(b);label.replaceWith(shell);restore.push(()=>shell.replaceWith(label));
+     }
+    }
+    const style=doc.createElement('style');
+    style.textContent=`
+     #practice span.zs-alarm-key{display:grid;align-content:stretch;place-items:stretch;min-width:0;padding:0}
+     #practice .zs-alarm-key button{margin:0;min-width:0;min-height:0;box-sizing:border-box;cursor:pointer;
+      font:inherit;font-weight:700;line-height:1.1;padding:3px 2px;border:1px solid #ecf6ff88;border-radius:inherit;
+      background:linear-gradient(#36556a,#233746);box-shadow:inset 0 -2px #0004;color:white;text-align:center}
+     #practice .zs-alarm-key button[data-building=evacuate]{background:linear-gradient(#b94b41,#86272a)}
+     #practice .sentri-emergency button{min-height:32px;border-radius:4px}
+     #practice .mx4-operations button{min-height:1.65rem}
+     #practice button[data-building]:disabled{opacity:.52;cursor:default}
+    `;
+    doc.head.append(style);restore.push(()=>style.remove());
+    access();
    }
    if(id==='mxpro5'){
     const style=doc.createElement('style');
@@ -16038,11 +16099,8 @@ function createLiveSystem(fire,saved,notify){
     for(const label of doc.querySelectorAll('#face .mx-printed span,#face .mx-aux span')){
      const name=label.textContent.trim().toLowerCase();
      if(!['silence','reset','evacuate'].includes(name))continue;
-     const button=doc.createElement('button');button.type='button';
-     button.dataset.building=name;button.textContent=label.textContent;
-     button.title='3D building · '+label.textContent;
-     button.onclick=()=>{if(!button.disabled&&doc[stop]===disconnect)emit(name)};
-     switches.push(button);label.replaceWith(button);
+     const button=doc.createElement('button');button.textContent=label.textContent;
+     control(button,name);label.replaceWith(button);
      restore.push(()=>button.replaceWith(label));
     }
     access();
@@ -16054,7 +16112,7 @@ function createLiveSystem(fire,saved,notify){
     s.testZones?.some(Boolean)||s.activeZones?.length);
    doc[step]=(a,b,key)=>{
     if(initialising||!a||!b||!key)return;
-    if(id==='mxpro5')access(b);
+    if(switches.length)access(b);
     if(key.startsWith('demo-')||key.startsWith('practice-role:')||key==='sample-detector')return;
     if(testing(a)!==testing(b))emit(testing(b)?'test':'testOff');
     const action=b.lastAction;
@@ -16695,10 +16753,28 @@ function linkedStationKey(k,data,fromTrainer=false){
   if(b.revision===start)stationFeedback();
  }
 }
+// A trainer may redraw its own outputs while processing a key. Feed the
+// resulting building state back after the command, including refused resets.
 function syncFrameStatus(entry){
- if(!liveWalk||liveWalk.fire||!entry.ready)return;
- const apply=entry.frame.contentDocument?.[Symbol.for('zoneSketch.findrStatus')];
- apply?.(liveWalk.armed,liveWalk.alarm);
+ if(!entry?.ready||entry.failed||entry.frame.hidden||!walkStation?.linked)return;
+ const doc=entry.frame.contentDocument;
+ const apply=doc?.[Symbol.for('zoneSketch.findrStatus')];
+ if(!apply)return;
+ if(walkStation.kind==='intruder'){
+  if(liveWalk&&!liveWalk.fire)apply(liveWalk.armed,liveWalk.alarm);
+  return;
+ }
+ const pilot=walkStation.pilot;
+ const b=pilot?walkPilotCommand('status'):liveWalk;
+ if(!b||!pilot&&!b.fire)return;
+ // Leave the independent practice fixtures alone until a building alarm
+ // has actually reached this frame. Clear it even after a Quick keys reset.
+ if(!b.alarm&&!entry.buildingAlarm)return;
+ entry.buildingAlarm=b.alarm;
+ const device=b.last?.device;
+ const zone=device?.practiceMxZone??device?.practiceZone;
+ apply({alarm:b.alarm,silenced:b.silenced,cause:b.cause||(pilot?'Fire drill':'Manual evacuation'),
+  zone:Number.isInteger(zone)&&zone>0?zone:null});
 }
 function bindStationFrame(entry){
  if(!entry.ready||entry.failed||!walkStation?.linked)return;
@@ -16708,7 +16784,12 @@ function bindStationFrame(entry){
  entry.bound=true;
  entry.dispose=connectFindrBuilding(frame.contentDocument,walkStation.kind,id,(action,details)=>{
   if(walkStation?.device===device&&stationFrames.get(device)===entry&&!frame.hidden&&!liveFace&&(leaning||stationDialog.open)){
+   if(action==='silence'&&(id==='mxpro4'||id==='morley-dimension-dx')){
+    const b=walkStation.pilot?walkPilotCommand('status'):liveWalk;
+    if(b?.alarm&&b.silenced)action='evacuate';
+   }
    linkedStationKey(action,details,true);
+   if(walkStation.kind==='fire'&&['silence','evacuate','reset'].includes(action))syncFrameStatus(entry);
    if(action==='zone')entry.linkedVersion=liveWalk?.programmeVersion;
   }
  },points);syncFrameStatus(entry);
@@ -16747,6 +16828,16 @@ function fitLeanFace(entry){
   ${cabinet} button{touch-action:none!important;-webkit-tap-highlight-color:transparent}
   ${cabinet} *{scrollbar-width:none}
   .mx-bench-rows{position:relative}
+  /* Give the two densest fascia layouts more usable key pitch on phones.
+     Keep each group in its original order on the live cabinet. */
+  body[data-zs-compact] .minerva-mx .minerva-module{width:66%}
+  body[data-zs-compact] .minerva-mx .minerva-keyboard button{width:4.2cqw;height:4.2cqw}
+  body[data-zs-compact] .minerva-mx .minerva-keyboard button b{font-size:1.95cqw}
+  body[data-zs-compact] .minerva-mx .minerva-keyboard button small{font-size:.73cqw}
+  body[data-zs-compact] .pearl-case{padding:4% 5%}
+  body[data-zs-compact] .pearl-case .pearl-display{grid-template-rows:1fr auto}
+  body[data-zs-compact] .pearl-case .pearl-controls :is(button,span){min-height:42px;font-size:19px}
+  body[data-zs-compact] .pearl-case .pearl-actions{grid-auto-rows:1fr;align-content:stretch}
   #practice .sigma-internal-panel{display:none!important}
   #practice .sigma-cabinet-art .sigma-write-switch{position:absolute;right:7%;top:11%;width:40%;z-index:1}
   #face [data-zs-bare]>img,#face [data-zs-bare]+.cfp-board-caption{display:none}
@@ -16762,9 +16853,12 @@ function fitLeanFace(entry){
  let writeSwitch=null,delayPicker=null;
  // The practice engine may replace an entire keypad on a single keystroke.
  // Measure the current DOM, retaining all original listeners and menu state.
+ const compact=window.matchMedia('(max-width:610px), (max-height:520px)');
+ compact.addEventListener('change',fit);
  const size=new win.ResizeObserver(fit);
  function fit(){
   if(dead||frame.hidden||!frame.isConnected)return;
+  doc.body.toggleAttribute('data-zs-compact',compact.matches);
   const root=doc.querySelector(cabinet);
   if(!root)return;
   if(root!==target){
@@ -16853,6 +16947,7 @@ function fitLeanFace(entry){
  function destroy(){
   if(dead)return;
   dead=true;size.disconnect();observer.disconnect();win.removeEventListener('resize',fit);
+  compact.removeEventListener('change',fit);doc.body.removeAttribute('data-zs-compact');
   doc.removeEventListener('load',fit,true);
   doc.removeEventListener('error',fit,true);
   if(writeSwitch?.isConnected)doc.querySelector('.sigma-internal-panel .sigma-internal-note')?.before(writeSwitch);
@@ -16923,7 +17018,7 @@ function beginLean({host,paint,refresh,keySound},quick){
  const events=new AbortController(),listen=(node,type,fn,capture=false)=>node.addEventListener(type,fn,{capture,signal:events.signal});
  const state=leaning={frames,feedback,notice,mount,leave,finish};
  let surface=null,api=null,projection=null,corners=null,t=0,zoom=1,x=.5,y=.5;
- let target=null,drag=null,closing=false,raf=0,redraw=0,hideHint=0,editorNode=null;
+ let target=null,drag=null,pinch=null,closing=false,raf=0,redraw=0,hideHint=0,editorNode=null;
  let down=null,lastTime=0;
  host.setAttribute('data-lean','');root.hidden=false;
  root.removeAttribute('data-ready');root.focus({preventScroll:true});
@@ -16933,9 +17028,9 @@ function beginLean({host,paint,refresh,keySound},quick){
  const touch=navigator.maxTouchPoints>0;
  function instructions(){
   clearTimeout(hideHint);
-  hint.textContent=zoom>1?'Drag to look around · Tap a key':touch?'Tap a key or drag to aim, then press':'Click a key or aim and press Space';
+  hint.textContent=zoom>1?'Drag to pan · Tap a key · − to fit':touch?'Tap a key · Drag to aim · Pinch to zoom':'Click a key or aim and press Space';
   hint.hidden=!!editorNode;
-  hideHint=setTimeout(()=>hint.hidden=true,5400);
+  hideHint=setTimeout(()=>hint.hidden=true,zoom>1?2500:5400);
  }
  function feedback(){
   const caption=el('StationCaption');status.textContent=caption.textContent;
@@ -16951,6 +17046,7 @@ function beginLean({host,paint,refresh,keySound},quick){
  }
  function setZoom(k){
   zoom=k;x=y=.5;
+  if((zoomButton.getAttribute('aria-pressed')==='true')===(k>1))return;
   zoomButton.textContent=k===1?'＋':'−';
   zoomButton.setAttribute('aria-pressed',String(k!==1));
   zoomButton.setAttribute('aria-label',k===1?'Zoom in':'Zoom out');
@@ -16962,7 +17058,7 @@ function beginLean({host,paint,refresh,keySound},quick){
   }
  }
  function display(simple){
-  stopHold();drag=null;clearAim();hand.hide();setZoom(1);
+  stopHold();drag=pinch=null;clearAim();hand.hide();setZoom(1);
   root.removeAttribute('data-ready');
   liveFace?.destroy();liveFace=null;
   if(surface)surface.hidden=true;
@@ -16995,6 +17091,10 @@ function beginLean({host,paint,refresh,keySound},quick){
   if(leaning!==state||liveFace||closing)return;
   api=entry.leanFace??=fitLeanFace(entry);
   api.fit();surface=entry.frame;
+  if(surface.contentDocument.querySelector('button[data-building=silence]:disabled')){
+   const level=entry.id==='fike-duonet'?'Level 2A User':'Level 2';
+   stationFeedback('Choose '+level+' in practice options to unlock alarm keys');
+  }
   surface.style.visibility='hidden';
   controls();
   apply();
@@ -17010,6 +17110,7 @@ function beginLean({host,paint,refresh,keySound},quick){
     node.selectedIndex=copy.selectedIndex;
     const win=node.ownerDocument.defaultView;
     for(const event of ['input','change'])node.dispatchEvent(new win.Event(event,{bubbles:true}));
+    if(copy.value.startsWith('practice-role:')||node.matches('.mx-bench-tools select'))stationFeedback();
     controls();clearAim();root.focus({preventScroll:true});
    };
    return copy;
@@ -17061,7 +17162,7 @@ function beginLean({host,paint,refresh,keySound},quick){
  function leave(){
   if(closing||leaning!==state)return;
   closing=true;root.removeAttribute('data-ready');
-  stopHold();clearAim();hand.hide();drag=null;
+  stopHold();clearAim();hand.hide();drag=pinch=null;
   clearTimeout(hideHint);hint.hidden=message.hidden=editor.hidden=true;
   recordScreen(stationFrames.get(session.device));
   cancelAnimationFrame(raf);lastTime=performance.now();raf=requestAnimationFrame(move);
@@ -17092,7 +17193,10 @@ function beginLean({host,paint,refresh,keySound},quick){
   for(const k of keys()){
    const dx=Math.abs(k.x-X),dy=Math.abs(k.y-Y);
    if(dx>k.w*.5+7||dy>k.h*.5+7)continue;
-   const rank=Math.max(dx-k.w*.5,dy-k.h*.5,0)*10+Math.hypot(dx/k.w,dy/k.h);
+   // Overlapping hit boxes on a navigation ring should not let the large
+   // centre key steal a tap that's closer to one of the four arrows.
+   const gap=Math.max(dx-k.w*.5,dy-k.h*.5);
+   const rank=gap<=0?Math.hypot(dx,dy)/(innerWidth+innerHeight):1+gap*10+Math.hypot(dx/k.w,dy/k.h);
    if(rank<score){score=rank;best=k;}
   }
   return best;
@@ -17134,12 +17238,28 @@ function beginLean({host,paint,refresh,keySound},quick){
   root.focus({preventScroll:true});
  }
  function ready(){return root.hasAttribute('data-ready')&&!closing;}
+ // Cancel a possible held key as soon as a second finger lands. Track the
+ // point on the cabinet under the gesture, not just the centre of the screen.
+ function gesture(a,b){
+  return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,
+          span:Math.max(12,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))};
+ }
  listen(glass,'pointerdown',e=>{
-  if(!e.isPrimary||e.button||!ready())return;
-  e.preventDefault();root.focus({preventScroll:true});
+  if(e.button||!ready()||pinch)return;
+  if(!e.isPrimary){
+   if(!drag?.finger||e.pointerType!=='touch'||!corners)return;
+   e.preventDefault();glass.setPointerCapture(e.pointerId);
+   stopHold();clearAim();hand.hide();hint.hidden=true;
+   const a=drag.finger,start=gesture(a,e);
+   const w=corners[1].x-corners[0].x,h=corners[3].y-corners[0].y;
+   pinch={a,b:e,start,zoom,w:w/zoom,h:h/zoom,
+          u:(start.x-corners[0].x)/w,v:(start.y-corners[0].y)/h};
+   drag=null;return;
+  }
+  e.preventDefault();root.focus({preventScroll:true});hint.hidden=true;
   const {clientX:X,clientY:Y}=e;
   setAim(X,Y);
-  drag={id:e.pointerId,X,Y,start:target,x,y,moved:false};
+  drag={id:e.pointerId,X,Y,start:target,x,y,moved:false,finger:e.pointerType==='touch'?e:null};
   glass.setPointerCapture(e.pointerId);
   if(target&&api){
    down=target.node;
@@ -17147,10 +17267,25 @@ function beginLean({host,paint,refresh,keySound},quick){
   }
  });
  listen(glass,'pointermove',e=>{
-  if(!ready()||!e.isPrimary)return;
+  if(!ready())return;
+  if(pinch){
+   const p=pinch;
+   if(e.pointerId===p.a.pointerId)p.a=e;
+   else if(e.pointerId===p.b.pointerId)p.b=e;
+   else return;
+   const g=gesture(p.a,p.b),k=Math.min(4,p.zoom*g.span/p.start.span);
+   setZoom(k<1.03?1:k);
+   if(zoom>1){
+    x=restrict(p.u+(innerWidth/2-g.x)/(p.w*zoom),.12,.88);
+    y=restrict(p.v+(innerHeight/2-g.y)/(p.h*zoom),.12,.88);
+   }
+   requestPaint();return;
+  }
+  if(!e.isPrimary)return;
   const X=e.clientX,Y=e.clientY;
   if(!drag){if(e.pointerType==='mouse')setAim(X,Y);return;}
   if(drag.id!==e.pointerId)return;
+  if(drag.finger)drag.finger=e;
   const dx=X-drag.X,dy=Y-drag.Y;
   if(!drag.moved&&Math.hypot(dx,dy)<9)return;
   stopHold();drag.moved=true;
@@ -17161,13 +17296,16 @@ function beginLean({host,paint,refresh,keySound},quick){
   }else setAim(X,Y-(e.pointerType==='touch'?36:0));
  });
  listen(glass,'pointerup',e=>{
+  if(pinch&&(e.pointerId===pinch.a.pointerId||e.pointerId===pinch.b.pointerId)){
+   pinch=null;render();instructions();setAim(innerWidth/2,innerHeight/2);return;
+  }
   if(!drag||e.pointerId!==drag.id)return;
   const a=drag;drag=null;
   if(!a.moved&&a.start&&a.start.node===closest(e.clientX,e.clientY)?.node)activate(a.start);
   else if(a.moved&&zoom>1){render();setAim(innerWidth/2,innerHeight/2);}
   stopHold();
  });
- const reset=()=>{drag=null;stopHold();};
+ const reset=()=>{drag=pinch=null;stopHold();};
  listen(glass,'pointercancel',reset);listen(glass,'lostpointercapture',reset);listen(window,'blur',reset);
  listen(glass,'contextmenu',e=>e.preventDefault());
  listen(root,'keydown',e=>{
@@ -17198,18 +17336,20 @@ function beginLean({host,paint,refresh,keySound},quick){
  },true);
  listen(root,'keyup',e=>e.stopPropagation());
  listen(host,'cancel',e=>{e.preventDefault();e.stopImmediatePropagation();leave();},true);
- listen(window,'resize',()=>{clearAim();hand.hide();requestPaint();});
+ listen(window,'resize',()=>{reset();clearAim();hand.hide();requestPaint();});
  listen(q('Back'),'click',leave);
  listen(press,'click',()=>activate(target));
  listen(q('Retry'),'click',()=>{if(!closing)showStationModel(true);});
  listen(zoomButton,'click',()=>{
   if(!ready())return;
-  const key=target;setZoom(zoom===1?2.1:1);
+  reset();const key=target;setZoom(zoom===1?2.1:1);
   if(key&&zoom>1){
    x=restrict((key.x-corners[0].x)/(corners[1].x-corners[0].x),.24,.76);
    y=restrict((key.y-corners[0].y)/(corners[3].y-corners[0].y),.24,.76);
   }
-  clearAim();hand.hide();render();instructions();setAim(innerWidth/2,innerHeight/2);
+  clearAim();hand.hide();render();instructions();
+  const same=key&&keys().find(k=>k.node===key.node);
+  setAim(innerWidth/2,innerHeight/2,same||undefined);
   root.focus({preventScroll:true});
  });
  listen(mode,'click',()=>{if(!closing){display(!liveFace);root.focus({preventScroll:true});}});
@@ -17286,9 +17426,8 @@ el('StationMode').onclick=()=>{
   const {device,kind}=walkStation,id=stationPicker.value,info=findrViews[kind].catalogue.get(id);
   if(!info)return;
   if(walkStation.linked)walkStation.caption=stationBusyText();
-  const practiceAccess=id==='fike-duonet'?'Level 2A User':id==='morley-dimension-dx'?'Level 2':'';
-  el('StationCaption').textContent=practiceAccess?
-   (walkStation.pilot?'Drill paused · ':'')+'Choose '+practiceAccess+' in FINDR practice options to use the keys':walkStation.caption;
+  if(walkStation.linked)stationFeedback();
+  else el('StationCaption').textContent=walkStation.caption;
   stationChoices.set(device,id);
   stationZoom(false);
   let current=stationFrames.get(device);
@@ -20116,7 +20255,7 @@ function pilotLeanView(lean,at,w,h,focal,direction,eye,mid){
  // the panel corresponds to looking at a key further right on the face.
  const nx=Math.cos(m.yaw),ny=Math.sin(m.yaw),side=(x-.5)*width;
  const px=m.x+ny*side*t,py=m.y-nx*side*t;
- const pixels=Math.min(w*.86/width,h*.72/height)*zoom;
+ const pixels=Math.min(w*(w<h&&innerWidth<=610 ? .95 : .86)/width,h*.72/height)*zoom;
  const distance=restrict(focal/pixels,.29,.56);
  const start=Math.atan2(m.y-at.y,m.x-at.x);
  // Walking limits sprite sizes near the wall. Blend the capped starting
@@ -25255,7 +25394,7 @@ function liveDeviceLights(project,w,h,focal){
    const width=part?.width||generic[4],height=part?.height||generic[5];
    const face=gpu?(part?part.depth/2+.001:.073):0;
    const u=Math.cos(m.yaw),v=Math.sin(m.yaw),side=(x-.5)*width;
-   const fit=Math.min(.855*w/width,.72*h/height);
+   const fit=Math.min(w*(w<h&&innerWidth<=610 ? .95 : .855)/width,.72*h/height);
    const initial=gpu?Math.max(w*.67,h*.55):Math.min(w,h*1.55)*.84;
    const distance=restrict(initial/fit,.27,.56);
    const mix=(a,b)=>a+(b-a)*t;

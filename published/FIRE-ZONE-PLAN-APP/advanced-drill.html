@@ -77,6 +77,11 @@ function pressBench(id){
  document[Symbol.for('zoneSketch.findrStep')]?.(before,benchState,id);
 }
 function setText(node,value){if(node.textContent!==value)node.textContent=value;}
+let buildingFire=false;
+document[Symbol.for('zoneSketch.findrStatus')]=snapshot=>{
+ buildingFire=snapshot.alarm;
+ if(showBench&&engine)paintBench();
+};
 function paintBench(){
  const v=engine.view(benchState);hint.hidden=true;benchBar.title=v.note||'FINDR fictional training controls';
  setText(backLive,detail.active?'Drill · FIRE':'Drill display');
@@ -102,7 +107,7 @@ function paintBench(){
  for(const [id,n] of physical)n.disabled=!benchKeys.has(id);
  mute.disabled=true;more.disabled=true;
  const indicatorNodes=face.querySelectorAll('.mx-leds li');
- const active=name=>v.indicators?.some(x=>x.label===name&&x.active);
+ const active=name=>name==='Fire'&&buildingFire||v.indicators?.some(x=>x.label===name&&x.active);
  const labels=['Power','Fire','More alarms','Fault','Disable','Test'];
  indicatorNodes.forEach((n,i)=>{
   const name=labels[i];if(!name)return;

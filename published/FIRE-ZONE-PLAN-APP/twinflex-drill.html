@@ -22,9 +22,27 @@ const face=document.getElementById('face');
 const signal=(type,detail)=>window.frameElement?.dispatchEvent(new CustomEvent(type,{detail}));
 const mode=document.getElementById('mode'), fixtures=document.getElementById('fixtures');
 let snapshot={},enabled=false,makeFace,api,model,bench,inBench=false;
+let building=null;
+document[Symbol.for('zoneSketch.findrStatus')]=status=>{
+ if(!inBench||!bench)return;
+ building=status.alarm?status:null;
+ bench={...bench,silenced:!!building?.silenced,evacuate:!!building&&!building.silenced};
+ paintBench();
+};
 const displayMode=()=>{mode.textContent=inBench?(snapshot.active?'Drill · FIRE':'Drill display'):'FINDR practice';};
 function paintBench(focus){
  const v=api.twinflexView(model,bench);
+ if(building&&!bench.diagnostic){
+  const {zone,cause,silenced}=building;
+  v.leds.fire=true;
+  v.leds.alarms=silenced?'on':'flash';
+  if(wired(zone))v.zones[zone-1].fire=true;
+  if(!bench.menuOpen&&!bench.pin)v.lcdLines=[v.lcdLines[0],zone?'FIRE    ZONE '+zone:'FIRE',
+   String(cause||'').replace(/\s+/g,' ').slice(0,20),silenced?'Sounders silenced':'Sounders active'];
+  // Turning the enable key opens the menu. Keep its prompts and access level.
+  else if(bench.menuOpen&&bench.phase==='menu')
+   v.lcdLines[0]=(silenced?'FIRE SILENCED':'FIRE SOUNDING').padEnd(15)+v.lcdLines[0].slice(-4);
+ }
  face.innerHTML=makeFace(model,v).replaceAll('src="./','src="/apps/findr/app/');
  face.querySelectorAll('.twinflex-face-note,.twinflex-source-reference').forEach(n=>n.remove());
  face.querySelector('.twinflex-face-viewport').removeAttribute('tabindex');

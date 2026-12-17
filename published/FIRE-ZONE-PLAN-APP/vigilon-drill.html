@@ -70,8 +70,29 @@ import * as api from '/apps/findr/app/gent-engine.mjs';
 import {gentPanelFace} from '/apps/findr/app/gent.mjs';
 const data=await (await fetch('/apps/findr/app/data/gent-vigilon.json')).json();
 const model=api.buildGentModel(data);
+let building=null;
 practice({initial:api.createGentState(model),key:'data-key',
- render(s){const v=api.gentView(model,s);return [gentPanelFace(v),v.nodeId]},
+ bind(face,change){
+  document[Symbol.for('zoneSketch.findrStatus')]=status=>{
+   building=status.alarm?status:null;
+   const sounding=!!building&&!building.silenced;
+   change(s=>({...s,manualSounders:false,alarmSounders:sounding,sounders:sounding}),'sync-3d');
+  };
+ },
+ render(s){
+  const v=api.gentView(model,s);
+  // Project addresses need not exist on the fictional training loop.
+  if(building&&!s.displayTestRemainingMs){
+   const {zone,cause,silenced}=building;
+   v.leds.find(l=>l.id==='fire').state='on';
+   if(Number.isInteger(zone)&&zone>=1&&zone<=32)v.zones.push({number:zone,fire:true});
+   if(!s.menuOpen&&!s.display&&!s.viewMode){
+    v.screen.heading='FIRE'+(zone?' · Zone '+zone:'');
+    v.screen.lines=[String(cause||'').replace(/\s+/g,' ').slice(0,40),silenced?'Sounders silenced':'Sounders active'];
+   }
+  }
+  return [gentPanelFace(v),v.nodeId];
+ },
  press:(s,id)=>api.pressGentKey(model,s,id),
  fixtures:[...data.scenarios.map(x=>[x.title,s=>api.loadGentScenario(model,s,x.id)]),]
 });

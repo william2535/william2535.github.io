@@ -157,12 +157,39 @@ for(const variant of ['mx','mx2']){
  models[variant]=api.buildMinervaModel(data,{variant});
  bank[variant]=api.createMinervaState(models[variant]);
 }
+let building=null;
 practice({initial:bank[picker.value],key:'data-minerva-key',className:'minerva-trainer',
  render(state){
   const key=(id,label=id,extra='')=>`<button type="button" class="minerva-key" data-minerva-key="${id}" aria-label="${esc(keyLabel(id)+(id==='ENABLE'?(state.enabled?' ON — turn off':' OFF — turn on'):''))}" ${extra}>${label}</button>`;
-  return [fascia(models[picker.value],state,{variant:picker.value,key}),state.notice];
+  const markup=fascia(models[picker.value],state,{variant:picker.value,key});
+  if(!building||state.testActive||!state.fire)return [markup,state.notice];
+  // The demo face hard-codes zone 1. Project the walk onto the rendered
+  // display only, keeping the trainer's programmed labels and menus intact.
+  const template=document.createElement('template');
+  template.innerHTML=markup;
+  const {zone,cause}=building;
+  template.content.querySelectorAll('.minerva-zone-board .minerva-led').forEach((led,i)=>led.classList.toggle('on',i+1===zone));
+  if(state.mode==='home'){
+   const lines=template.content.querySelectorAll('.minerva-lcd-main span');
+   lines[0].textContent=Number.isInteger(zone)&&zone>0?'FIRE ZONE '+zone:'FIRE ALARM';
+   lines[1].textContent=cause||'Zone Sketch';
+   lines[2].textContent=state.sounders?'Sounders active':'Sounders silenced';
+  }
+  return [template.innerHTML,state.notice];
  },
  press:(s,id)=>bank[picker.value]=api.pressMinervaKey(models[picker.value],s,id),
- bind(face,change){picker.addEventListener('change',()=>change(()=>bank[picker.value]))}
+ bind(face,change){
+  picker.addEventListener('change',()=>change(()=>bank[picker.value],'sync-3d'));
+  document[Symbol.for('zoneSketch.findrStatus')]=status=>{
+   building=status.alarm?status:null;
+   for(const variant of Object.keys(bank)){
+    const s=bank[variant];
+    bank[variant]={...s,fire:status.alarm,sounders:status.alarm&&!status.silenced,
+     buzzer:status.alarm?(!s.fire||s.buzzer):s.devices.some(d=>d.input==='Fault'),
+     alarmCount:s.alarmCount+(status.alarm&&!s.fire?1:0)};
+   }
+   change(()=>bank[picker.value],'sync-3d');
+  };
+ }
 });
 </script></body></html>

@@ -96,19 +96,33 @@ for(let n=1;n<=8;n++)fixtures.push(
 for(const [fault,label] of sigmaFaultExercises)fixtures.push(
  [label+' · toggle fictional input',s=>api.setConventionalInput(model,s,{type:'sigma-diagnostic',fault,active:!s.sigmaDiagnostics.active.includes(fault)})]
 );
-let zoom='fit';
+let zoom='fit',building=null;
+function linkedOutputs(s){
+ const sounding=!!building&&!building.silenced;
+ return {...s,evacuation:!!building,soundersRequested:sounding,sigmaLocalRelayRequested:sounding,
+  buzzerSilenced:!!building&&(building.silenced||s.soundersRequested&&s.buzzerSilenced)};
+}
 practice({initial:api.createConventionalState(model),className:'conventional-root',
  render:s=>{
   const view=api.conventionalView(model,s),details=s.coverOpen?`<ul class="sigma-bench-diags" aria-label="Named simulated diagnostics">${sigmaFaultExercises.map(([id,name])=>`<li>${name}: ${view.sigmaDiagnostics.indicators.find(x=>x.id===id)?.on?'ON':'off'}</li>`).join('')}</ul>`:'';
+  if(building&&!s.lampTest){
+   const zone=view.zones.find(z=>z.number===building.zone);
+   if(zone)zone.fireState=building.silenced?'on':'flashing';
+  }
   return [sigmaCPFace(model,view,{zoom})+details,view.message];
  },
  fixtures,
  press(s,id,heldMs,change){
-  const next=api.pressConventionalKey(model,s,id,{heldMs});
+  const next=api.pressConventionalKey(model,building?linkedOutputs(s):s,id,{heldMs});
   if(next.lampTest)setTimeout(()=>change(current=>api.releaseConventionalKey(model,current,id)),220);
   return next;
  },
- bind(face,change){face.addEventListener('click',e=>{
+ bind(face,change){
+  document[Symbol.for('zoneSketch.findrStatus')]=status=>{
+   building=status.alarm?status:null;
+   change(linkedOutputs,'sync-3d');
+  };
+  face.addEventListener('click',e=>{
   const b=e.target.closest('[data-conventional-action]'),a=b?.dataset.conventionalAction;
   if(a==='cover')change(s=>api.setConventionalCover(model,s,!s.coverOpen));
   if(a==='face-zoom'){zoom=b.dataset.value;change(s=>s)}

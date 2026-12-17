@@ -38,11 +38,32 @@ function shell(fascia,channel){
 }
 export function bench({trainer,fascia,screen,update}){
  const {panel,choices,note}=shell(fascia,'zone-mx-drill-status');
- let state=trainer.initialState();
+ let state=trainer.initialState(),building=null;
+ // Only a linked wall unit receives these snapshots. Keep the current menu,
+ // access level and edits intact when sounders change or the user steps back.
+ document[Symbol.for('zoneSketch.findrStatus')]=snapshot=>{
+  building=snapshot.alarm?snapshot:null;
+  paint();
+ };
  const controls=new Map(trainer.controls.map(k=>[k.id,k]));
  function press(key){const before=state;state=trainer.press(state,key)||state;paint();document[Symbol.for('zoneSketch.findrStep')]?.(before,state,key)}
  function paint(){
-  const v=trainer.view(state);
+  const v={...trainer.view(state)};
+  panel.dataset.access=state.role;
+  panel.toggleAttribute('data-lamp-test',!!v.displayTest||state.screen==='displayTest'||v.title==='LED Test');
+  if(building&&!panel.hasAttribute('data-lamp-test')){
+   const quiet=building.silenced;
+   const on=new Set(['Fire','FIRE','Common Fire',quiet?'Alarms Silenced':'ALARMS']);
+   if(quiet)on.add('Sounder silenced');
+   if(building.zone)on.add('Zone '+building.zone);
+   v.indicators=(v.indicators||[]).map(i=>on.has(i.label)?{...i,active:true,
+    pattern:!quiet&&i.label.startsWith('Zone ')?'flashing':''}:i);
+   // Keep menus navigable while giving idle displays the real input name.
+   if(state.screen==='status'||!state.screen){
+    v.title='FIRE ALARM';
+    v.lines=[building.cause,quiet?'Sounders silenced':'Sounders active'];
+   }
+  }
   panel.querySelector('.lcd').innerHTML=screen(v);
   note.textContent=v.note||'Fictional practice';
   choices.replaceChildren(new Option('FINDR practice options',''));

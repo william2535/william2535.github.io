@@ -74,8 +74,30 @@ import * as api from '/apps/findr/app/gent-nano-engine.mjs';
 import {nanoPanelFace} from '/apps/findr/app/gent-nano.mjs';
 const data=await (await fetch('/apps/findr/app/data/gent-nano.json')).json();
 const model=api.buildNanoModel(data);
+let building=null;
 practice({initial:api.createNanoState(model),key:'data-key',
- render(s){const v=api.nanoView(model,s);return [nanoPanelFace(v),v.nodeId]},
+ bind(face,change){
+  document[Symbol.for('zoneSketch.findrStatus')]=status=>{
+   building=status.alarm?status:null;
+   const sounding=!!building&&!building.silenced;
+   change(s=>({...s,manualSounders:false,alarmSounders:sounding,sounders:sounding,
+    masterAlarmsActive:sounding&&!s.disabledOutputs.includes('masterAlarms')}),'sync-3d');
+  };
+ },
+ render(s){
+  const v=api.nanoView(model,s);
+  if(building&&!s.displayTestRemainingMs){
+   const {zone,cause,silenced}=building;
+   v.leds.find(l=>l.id==='fire').state='on';
+   if(Number.isInteger(zone)&&zone>=1&&zone<=16)v.zones.push({number:zone,state:'flashing'});
+   // Keep the access prompt and soft keys available during an alarm.
+   if(s.nodeId==='status'){
+    v.screen.heading='FIRE'+(zone?' · Zone '+zone:'');
+    v.screen.lines=[String(cause||'').replace(/\s+/g,' ').slice(0,36),silenced?'Sounders silenced':'Sounders active'];
+   }
+  }
+  return [nanoPanelFace(v),v.nodeId];
+ },
  press:(s,id)=>api.pressNanoKey(model,s,id),
  fixtures:[...data.scenarios.map(x=>[x.title,s=>api.loadNanoScenario(model,s,x.id)]),]
 });

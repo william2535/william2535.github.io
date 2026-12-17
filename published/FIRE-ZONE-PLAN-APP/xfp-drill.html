@@ -37,7 +37,26 @@ const modeButton=document.getElementById('practiceMode'), fixture=document.getEl
 let data,api,benchApi,makeFace,model,bank={},bench={},inBench=false,snapshot={active:false,inputs:[],run:''},revision='',lampTimers=new Map();
 function state(){return bank[model.variant];}
 function assign(s){bank[model.variant]=s;}
-function benchState(){return bench[model.variant]??=api.createXfpState(model);}
+// Only the bench follows a linked walk. Leave the drill bank and the
+// fictional point inputs alone so the building owns restoration and re-alarm.
+let building=null;
+function linkedOutputs(s){
+ const alarm=!!building,sounding=alarm&&!building.silenced;
+ return {...s,fireLatched:alarm,sounders:sounding,buzzer:alarm&&(!s.fireLatched||s.buzzer),
+  alarmCounter:s.alarmCounter+(alarm&&!s.fireLatched?1:0)};
+}
+function benchState(){
+ if(!bench[model.variant]){
+  const s=api.createXfpState(model);
+  bench[model.variant]=building?linkedOutputs(s):s;
+ }
+ return bench[model.variant];
+}
+document[Symbol.for('zoneSketch.findrStatus')]=status=>{
+ building=status.alarm?status:null;
+ for(const variant of Object.keys(bench))bench[variant]=linkedOutputs(bench[variant]);
+ if(inBench)render();
+};
 function toolsUi(){
  modeButton.textContent=inBench?(snapshot.active?'Drill · FIRE':'Drill display'):'FINDR practice';
  fixture.hidden=!inBench;
@@ -63,7 +82,7 @@ fixture.onchange=()=>{
  if(value.startsWith('unfit:'))next=benchApi.unfitXfpBench(s,value.slice(6));
  const event=({clear:{type:'clear-inputs'},test:{type:'test-trigger'},cover:{type:'cover',open:!s.coverOpen},memory:{type:'nvm',enabled:!s.nvmUnlocked},network:{type:'network-card',fitted:!s.networkCard}})[value];
  if(event)next=api.setXfpInput(model,s,event);
- bench[model.variant]=next;
+ bench[model.variant]=building?linkedOutputs(next):next;
  toolsUi();render();
  if(next.testPulse){const m=model;setTimeout(()=>{const s=bench[m.variant];if(s?.testPulse){bench[m.variant]=api.setXfpInput(m,s,{type:'end-pulse'});if(inBench&&model===m)render();}},1200);}
 };
@@ -73,6 +92,15 @@ function zoneRows(){
 function render(focus=''){
  if(!model)return;
  const s=inBench?benchState():state(),view=api.xfpView(model,s);
+ if(inBench&&building&&s.mode!=='lamps'){
+  const zone=building.zone;
+  // FINDR's demo readout normally assumes a Zone 1 reception detector.
+  for(const n of Object.keys(view.zoneStates))view.zoneStates[n]=Number(n)===zone?(s.sounders?'flash':'on'):'off';
+  if(s.mode==='home'||s.nodeId==='fire-events'&&s.mode!=='menu'){
+   const title=Number.isInteger(zone)&&zone>0?'FIRE ZONE '+zone:'FIRE ALARM';
+   view.lcdLines=[s.sounders?title:'FIRE · SILENCED',building.cause||title];
+  }
+ }
  if(!inBench&&s.mode==='home'){
   if(snapshot.active){
    const hits=snapshot.inputs,entry=hits[0],recent=hits.at(-1)||entry,zones=zoneRows();

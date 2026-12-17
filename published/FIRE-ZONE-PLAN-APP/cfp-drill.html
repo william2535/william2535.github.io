@@ -35,12 +35,28 @@ try{
   fetch('/apps/findr/app/data/conventional-fire.json').then(r=>{if(!r.ok)throw Error('CFP trainer data unavailable');return r.json();})
  ]);
  const model=api.buildConventionalModel(data,'c-tec-cfp-standard');
- let state=api.createConventionalState(model);
+ let state=api.createConventionalState(model),building=null;
+ // The walk owns the call point. A latched output makes SOUNDERS a silence
+ // key on first contact without creating a second, fictional zone input.
+ function applyBuilding(){
+  const sounding=!!building&&!building.silenced;
+  state={...state,evacuation:!!building,soundersRequested:sounding,
+   buzzerSilenced:!!building&&(building.silenced||state.soundersRequested&&state.buzzerSilenced)};
+ }
+ document[Symbol.for('zoneSketch.findrStatus')]=status=>{
+  building=status.alarm?status:null;
+  applyBuilding();
+  if(inBench)paintBench();
+ };
  const benchChoices=[['','Fictional bench fixtures'],['normal','Reset demo bench'],['fire-zone-1','Fire · Zone 1'],['zone-fault','Fault · Zone 1'],['power-fault','Power supply fault'],['sounder-fault','Sounder fault'],['disabled-zone','Disabled · Zone 1'],['cover','Remove demo cover'],['restore','Restore demo inputs'],['test','Advance demo test'],['time','Advance demo time · 60 s']];
  for(let n=1;n<=8;n++)benchChoices.push(['open:'+n,'Open circuit · Zone '+n],['short:'+n,'Short circuit · Zone '+n]);
  fixture.replaceChildren(...benchChoices.map(([v,t])=>new Option(t,v)));
  paintBench=focus=>{
   const view=api.conventionalView(model,state);
+  if(building&&!state.lampTest){
+   const zone=view.zones.find(z=>z.number===building.zone);
+   if(zone)zone.fireState=building.silenced?'on':'flashing';
+  }
   face.innerHTML=cfpStandardFace(model,view,{frontOnly:true}).replaceAll('src="./','src="/apps/findr/app/');
   for(const node of face.querySelectorAll('.cfp-face-controls,.cfp-view-note,.cfp-reference-photo'))node.remove();
   const p=document.createElement('p');p.className='cfp-drill-readout';p.setAttribute('role','status');p.textContent=state.lastAction?.message||'FINDR · fictional CFP bench';face.append(p);
@@ -65,6 +81,7 @@ try{
   else if(value==='time')state=api.advanceConventionalTime(model,state,60);
   else if(value.includes(':')){const [faultType,n]=value.split(':');state=api.setConventionalInput(model,state,{zoneId:'Z'+n,state:'fault',faultType});}
   else if(value)state=api.loadConventionalScenario(model,state,value);
+  if(building)applyBuilding();
   paintBench();
  };
  delay.onchange=()=>{state=api.setConventionalDelay(model,state,delay.valueAsNumber);paintBench();};
