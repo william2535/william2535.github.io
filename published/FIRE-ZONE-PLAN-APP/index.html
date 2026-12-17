@@ -8729,10 +8729,10 @@ function cbEditDraft(c=cbCircuit){return c?.editDraft||null}
 function cbEditVisibleSegments(c=cbCircuit){const d=c?.editDraft,out=[],legs=d?.legs||c?.legs||[],gaps=d?.gaps||[];for(let li=0;li<legs.length;li++){const pts=legs[li]?.points||[];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(gaps.some(g=>cbEditGapMatches(g,li,a,b)))continue;out.push({a,b,color:c.color||'#2675db',legIndex:li,segmentIndex:i-1})}}return out}
 function cbEditEnsureDraft(c=cbCircuit){if(!c)return null;if(!c.editDraft)c.editDraft={legs:cbEditClone(c.legs||[]),gaps:[],pending:null,bridges:cbEditClone(c.bridges||[]),cleanup:45};if(!Array.isArray(c.editDraft.gaps))c.editDraft.gaps=[];if(!Array.isArray(c.editDraft.bridges))c.editDraft.bridges=[];if(!Number.isFinite(c.editDraft.cleanup))c.editDraft.cleanup=45;return c.editDraft}
 function cbEditSnapshot(){return cbCircuit?.editDraft?cbEditClone(cbCircuit.editDraft):null}
-function cbEditPush(){if(!cbEdit?.active)return;const snap=cbEditSnapshot();if(!snap)return;cbEdit.undo.push(snap);if(cbEdit.undo.length>50)cbEdit.undo.shift();cbEdit.redo=[]}
+function cbEditPush(snap=cbEditSnapshot()){if(!cbEdit?.active||!snap)return;cbEdit.undo.push(snap);if(cbEdit.undo.length>50)cbEdit.undo.shift();cbEdit.redo=[]}
 function cbEditRestore(snap){if(!cbCircuit||!snap)return;cbCircuit.editDraft=cbEditClone(snap);cbEdit.pending=cbCircuit.editDraft.pending||null;cbEdit.stroke=null;persist();cbEditSyncUi();cbDrawBoard()}
-function cbEditUndo(){if(!cbEdit?.active||!cbEdit.undo.length)return false;cbCheckpointDrag();const now=cbEditSnapshot(),snap=cbEdit.undo.pop();if(now)cbEdit.redo.push(now);cbEditRestore(snap);return true}
-function cbEditRedo(){if(!cbEdit?.active||!cbEdit.redo.length)return false;cbCheckpointDrag();const now=cbEditSnapshot(),snap=cbEdit.redo.pop();if(now)cbEdit.undo.push(now);cbEditRestore(snap);return true}
+function cbEditUndo(){if(!cbEdit?.active)return false;if(cbEditDraft()?.pending){cbFlatResolve(false);return true}if(!cbEdit.undo.length)return false;cbCheckpointDrag();const now=cbEditSnapshot(),snap=cbEdit.undo.pop();if(now)cbEdit.redo.push(now);cbEditRestore(snap);return true}
+function cbEditRedo(){if(!cbEdit?.active||cbEditDraft()?.pending||!cbEdit.redo.length)return false;cbCheckpointDrag();const now=cbEditSnapshot(),snap=cbEdit.redo.pop();if(now)cbEdit.undo.push(now);cbEditRestore(snap);return true}
 function cbEditRouteOpen(){return !!cbCircuit?.editDraft?.gaps?.length}
 function cbEditCleanupLabel(v){return v<25?'Light':v<70?'Normal':'Strong'}
 function cbEditSyncUi(){const active=!!(cbEdit?.active&&cbCircuit&&cbEdit.circuitId===cbCircuit.id),bar=$('cbEditBar'),toggle=$('cbEditToggle'),status=$('cbEditStatus');if(bar)bar.hidden=!active;
@@ -8745,7 +8745,7 @@ function cbEditSyncUi(){const active=!!(cbEdit?.active&&cbCircuit&&cbEdit.circui
  $('cbEditMove').hidden=$('cbEditPencil').hidden=$('cbEditOptions').hidden=pending;
  $('cbEditMove').disabled=$('cbEditBin').disabled=open;
  $('cbEditDone').disabled=open||pending;
- if(status){status.textContent=cbEditHint();status.classList.toggle('open',open);status.classList.toggle('ready',pending&&!open)}for(const [id,on] of [['cbEditMove',cbEdit.mode==='move'],['cbEditPencil',cbEdit.mode==='pencil'],['cbEditBin',cbEdit.mode==='bin'],['cbEditBridge',!!cbEdit.bridge]]){$(id)?.classList.toggle('active',on);$(id)?.setAttribute('aria-pressed',String(on))}if($('cbEditBridge')){$('cbEditBridge').hidden=cbSecurityCrossings();$('cbEditBridge').setAttribute('aria-pressed',String(!!cbEdit.bridge));}if($('cbEditUndo'))$('cbEditUndo').disabled=!cbEdit.undo.length;if($('cbEditRedo'))$('cbEditRedo').disabled=!cbEdit.redo.length;if($('cbEditClean'))$('cbEditClean').value=String(d.cleanup);if($('cbEditCleanValue'))$('cbEditCleanValue').textContent=cbEditCleanupLabel(d.cleanup);if($('cbUndoLeg'))$('cbUndoLeg').hidden=true;if($('cbReset'))$('cbReset').hidden=true;if($('cbComplete'))$('cbComplete').hidden=true;cbUpdateGame()}
+ if(status){status.textContent=cbEditHint();status.classList.toggle('open',open);status.classList.toggle('ready',pending&&!open)}for(const [id,on] of [['cbEditMove',cbEdit.mode==='move'],['cbEditPencil',cbEdit.mode==='pencil'],['cbEditBin',cbEdit.mode==='bin'],['cbEditBridge',!!cbEdit.bridge]]){$(id)?.classList.toggle('active',on);$(id)?.setAttribute('aria-pressed',String(on))}if($('cbEditBridge')){$('cbEditBridge').hidden=cbSecurityCrossings();$('cbEditBridge').setAttribute('aria-pressed',String(!!cbEdit.bridge));}if($('cbEditUndo'))$('cbEditUndo').disabled=!pending&&!cbEdit.undo.length;if($('cbEditRedo'))$('cbEditRedo').disabled=pending||!cbEdit.redo.length;if($('cbEditClean'))$('cbEditClean').value=String(d.cleanup);if($('cbEditCleanValue'))$('cbEditCleanValue').textContent=cbEditCleanupLabel(d.cleanup);if($('cbUndoLeg'))$('cbUndoLeg').hidden=true;if($('cbReset'))$('cbReset').hidden=true;if($('cbComplete'))$('cbComplete').hidden=true;cbUpdateGame()}
 function cbEnterEdit(c=cbCircuit){if(!c||!c.legs?.length){uiToast('Build some cable before editing the route','warn');return false}cbCheckpointDrag(true);cbBuildBridge=false;cbCircuit=c;const d=cbEditEnsureDraft(c);cbEdit={active:true,circuitId:c.id,mode:d.gaps.length?'pencil':'move',bridge:cbSecurityCrossings(c),pending:d.pending||null,stroke:null,undo:[],redo:[]};persist();cbEditSyncUi();cbDrawBoard();return true}
 function cbLeaveEditRuntime(){cbEdit=null;cbEditSyncUi();cbDrawBoard()}
 function cbEditProjectToSegment(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l2=dx*dx+dy*dy;if(!l2)return{t:0,p:{...a},d:Math.hypot(p.x-a.x,p.y-a.y)};const t=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/l2),q={x:a.x+dx*t,y:a.y+dy*t};return{t,p:q,d:Math.hypot(p.x-q.x,p.y-q.y)}}
@@ -8780,7 +8780,7 @@ function cbEditCrossingsForPath(path,legIndex,startPos,endPos,w,h){const segs=[]
 function cbEditFinishStroke(endAnchor,w,h){const stroke=cbEdit?.stroke;if(!stroke||!endAnchor){if(cbEdit)cbEdit.stroke=null;if(stroke)uiToast('Finish on the cable or a device. The original route is unchanged.','warn');cbDrawBoard();return false}const pair=cbEditResolveAnchors(stroke.start,endAnchor);if(!pair){cbEdit.stroke=null;uiToast('Start and finish on the same cable between two devices.','warn');cbDrawBoard();return false}if(cbEditRouteOpen()&&!cbCircuit.editDraft.gaps.some(g=>g.legIndex===pair.legIndex&&g.segmentIndex>=Math.min(pair.startPos,pair.endPos)&&g.segmentIndex+1<=Math.max(pair.startPos,pair.endPos))){
   cbEdit.stroke=null;uiToast('Connect the two orange rings to close the gap.','warn');cbDrawBoard();return false
  }
- const startPx=cbBoardPx(pair.startPoint,w,h),endPx=cbBoardPx(pair.endPoint,w,h),d=cbEditEnsureDraft(),path=cbEditCleanStroke(stroke.raw,startPx,endPx,w,h,d.cleanup),conflict=cbEditCrossingsForPath(path,pair.legIndex,pair.startPos,pair.endPos,w,h);cbEdit.stroke=null;if(conflict.overlaps.length&&!cbSecurityCrossings()){uiToast('Replacement overlaps existing cable · choose a separate lane','warn');cbDrawBoard();return false}if(conflict.crossings.length&&!cbEdit.bridge){uiToast('To cross another cable, turn on Bridge crossings in More.','warn');cbDrawBoard();return false}cbEditPush();const bridges=cbEdit.bridge?conflict.crossings.map(hit=>({point:cbPxBoard(hit.point,w,h),axis:hit.axis||'h'})):[];const pending={legIndex:pair.legIndex,startPos:pair.startPos,endPos:pair.endPos,startPoint:pair.startPoint,endPoint:pair.endPoint,points:path.map(p=>cbPxBoard(p,w,h)),bridges};d.pending=pending;cbEdit.pending=pending;persist();cbEditSyncUi();cbDrawBoard();return true}
+ const startPx=cbBoardPx(pair.startPoint,w,h),endPx=cbBoardPx(pair.endPoint,w,h),d=cbEditEnsureDraft(),path=cbEditCleanStroke(stroke.raw,startPx,endPx,w,h,d.cleanup),conflict=cbEditCrossingsForPath(path,pair.legIndex,pair.startPos,pair.endPos,w,h);cbEdit.stroke=null;if(conflict.overlaps.length&&!cbSecurityCrossings()){uiToast('Replacement overlaps existing cable · choose a separate lane','warn');cbDrawBoard();return false}if(conflict.crossings.length&&!cbEdit.bridge){uiToast('To cross another cable, turn on Bridge crossings in More.','warn');cbDrawBoard();return false}const bridges=cbEdit.bridge?conflict.crossings.map(hit=>({point:cbPxBoard(hit.point,w,h),axis:hit.axis||'h'})):[];const pending={legIndex:pair.legIndex,startPos:pair.startPos,endPos:pair.endPos,startPoint:pair.startPoint,endPoint:pair.endPoint,points:path.map(p=>cbPxBoard(p,w,h)),bridges};d.pending=pending;cbEdit.pending=pending;persist();cbEditSyncUi();cbDrawBoard();return true}
 function cbEditPointAtPos(pts,pos){if(!pts.length)return null;if(pos<=0)return{...pts[0]};if(pos>=pts.length-1)return{...pts.at(-1)};const i=Math.floor(pos),t=pos-i,a=pts[i],b=pts[i+1];return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}}
 function cbEditBridgePosOnLeg(bridge,pts){const p=bridge?.point;if(!p||!Array.isArray(pts)||pts.length<2)return null;let best=null;for(let si=0;si<pts.length-1;si++){const q=cbEditProjectToSegment(p,pts[si],pts[si+1]);if(q.d<=.00008&&(!best||q.d<best.d))best={pos:si+q.t,d:q.d}}return best?.pos??null}
 function cbEditBridgeTouchesSegment(bridge,a,b){const p=bridge?.point;if(!p||!a||!b)return false;return cbEditProjectToSegment(p,a,b).d<=.00008}
@@ -8843,14 +8843,15 @@ function cbFlatResolve(accept){
  if(!cbEdit?.active||!d?.pending)return;
  cbCheckpointDrag(true);
  if(accept){
-  // A redraw and its acceptance form a single undo step.
-  if(!cbEdit.undo.length){const snap=cbEditSnapshot();snap.pending=null;cbEdit.undo.push(snap)}
+  // Only an accepted redraw becomes an undo step. A discarded preview
+  // must not come back on Undo or destroy the redo history.
+  const snap=cbEditSnapshot();snap.pending=null;
   if(!cbEditSplicePending())return;
-  cbEdit.mode='move';
+  cbEditPush(snap);cbEdit.mode='move';
  }else{
-  cbEditPush();d.pending=cbEdit.pending=null;cbEdit.mode='pencil';
+  d.pending=cbEdit.pending=null;cbEdit.mode='pencil';
  }
- cbEdit.redo=[];persist();cbEditSyncUi();cbDrawBoard();
+ persist();cbEditSyncUi();cbDrawBoard();
 }
 function cbFlatGapHit(gaps,p,w,h){
  let best=null;
