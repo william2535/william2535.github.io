@@ -29046,7 +29046,9 @@ function wireRoutes(site,data=state){
   const list=rows.filter(r=>!r.surveyLine&&!wirePaired(r));
   const cables=sel&&!sel.row.surveyLine?[sel.row]:target?list:list.filter(active);
   const single=cables.length===1&&!!(sel||run.value)&&!target;
-  const id=target?.surveyLine.id||trayPick.value||'auto';
+  // One isolated cable and one visible tray is an explicit choice.
+  // Keep automatic distance limits for batch routing.
+  const id=target?.surveyLine.id||(single&&trays.length===1?trays[0].surveyLine.id:trayPick.value)||'auto';
   const free=[],bound=[];
   let manual=0;
   for(const r of cables){
