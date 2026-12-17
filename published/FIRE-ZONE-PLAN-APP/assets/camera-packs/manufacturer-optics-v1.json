@@ -2921,6 +2921,116 @@
       "width": 3840,
       "height": 2160,
       "source": "https://www.axis.com/products/axis-p1488-le/support"
+    },
+    {
+      "id": "hikvision-ds-2ce16h0t-ite-c-28",
+      "model": "Hikvision DS-2CE16H0T-ITE (C) · TVI",
+      "lens": "2.8 mm",
+      "angle": 93,
+      "verticalAngle": 75,
+      "width": 2560,
+      "height": 1944,
+      "source": "https://assets.hikvision.com/prd/public/all/doc/m000050742/DS-2CE16H0T-ITEC_Datasheet_20240407.pdf#page=2"
+    },
+    {
+      "id": "hikvision-ds-2ce16h0t-ite-c-36",
+      "model": "Hikvision DS-2CE16H0T-ITE (C) · TVI",
+      "lens": "3.6 mm",
+      "angle": 77,
+      "verticalAngle": 57,
+      "width": 2560,
+      "height": 1944,
+      "source": "https://assets.hikvision.com/prd/public/all/doc/m000050742/DS-2CE16H0T-ITEC_Datasheet_20240407.pdf#page=2"
+    },
+    {
+      "id": "hikvision-ds-2ce19h0t-it3ze-c-wide",
+      "model": "Hikvision DS-2CE19H0T-IT3ZE (C) · TVI",
+      "lens": "2.7 mm wide",
+      "angle": 95,
+      "verticalAngle": 72,
+      "width": 2560,
+      "height": 1944,
+      "source": "https://assets.hikvision.com/prd/public/all/doc/m000050749/DS-2CE19H0T-IT3ZEC_Datasheet_20230605.pdf#page=2"
+    },
+    {
+      "id": "hikvision-ds-2ce19h0t-it3ze-c-tele",
+      "model": "Hikvision DS-2CE19H0T-IT3ZE (C) · TVI",
+      "lens": "13.5 mm tele",
+      "angle": 26,
+      "verticalAngle": 20,
+      "width": 2560,
+      "height": 1944,
+      "source": "https://assets.hikvision.com/prd/public/all/doc/m000050749/DS-2CE19H0T-IT3ZEC_Datasheet_20230605.pdf#page=2"
+    },
+    {
+      "id": "dahua-hac-hdw1200tmq-z-a-poc-s5-wide",
+      "model": "Dahua HAC-HDW1200TMQ-Z-A-POC S5 · HDCVI",
+      "lens": "2.7 mm wide",
+      "angle": 102,
+      "verticalAngle": 53,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/HAC-HDW1200TMQ-Z-A-POC_S5_datasheet_20221205.pdf#page=2"
+    },
+    {
+      "id": "dahua-hac-hdw1200tmq-z-a-poc-s5-tele",
+      "model": "Dahua HAC-HDW1200TMQ-Z-A-POC S5 · HDCVI",
+      "lens": "12 mm tele",
+      "angle": 33,
+      "verticalAngle": 19,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/HAC-HDW1200TMQ-Z-A-POC_S5_datasheet_20221205.pdf#page=2"
+    },
+    {
+      "id": "dahua-hac-hdw1500t-z-a-poc-s2-wide",
+      "model": "Dahua HAC-HDW1500T-Z-A-POC S2 · HDCVI",
+      "lens": "2.7 mm wide",
+      "angle": 107,
+      "verticalAngle": 55,
+      "width": 2880,
+      "height": 1620,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/HAC-HDW1500T-Z-A-POC_S2_datasheet_20230220.pdf#page=2"
+    },
+    {
+      "id": "dahua-hac-hdw1500t-z-a-poc-s2-tele",
+      "model": "Dahua HAC-HDW1500T-Z-A-POC S2 · HDCVI",
+      "lens": "12 mm tele",
+      "angle": 34,
+      "verticalAngle": 19,
+      "width": 2880,
+      "height": 1620,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/HAC-HDW1500T-Z-A-POC_S2_datasheet_20230220.pdf#page=2"
+    },
+    {
+      "id": "dahua-hac-hfw1500th-i8-a-poc-s2-36",
+      "model": "Dahua HAC-HFW1500TH-I8-A-POC S2 · HDCVI",
+      "lens": "3.6 mm",
+      "angle": 92,
+      "verticalAngle": 48,
+      "width": 2880,
+      "height": 1620,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/HAC-HFW1500TH-I8-A-POC_S2_datasheet_20230220.pdf#page=2"
+    },
+    {
+      "id": "dahua-hac-hfw1500th-i8-a-poc-s2-60",
+      "model": "Dahua HAC-HFW1500TH-I8-A-POC S2 · HDCVI",
+      "lens": "6 mm",
+      "angle": 57,
+      "verticalAngle": 30,
+      "width": 2880,
+      "height": 1620,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/HAC-HFW1500TH-I8-A-POC_S2_datasheet_20230220.pdf#page=2"
+    },
+    {
+      "id": "dahua-hac-hfw1500th-i8-a-poc-s2-80",
+      "model": "Dahua HAC-HFW1500TH-I8-A-POC S2 · HDCVI",
+      "lens": "8 mm",
+      "angle": 43,
+      "verticalAngle": 24,
+      "width": 2880,
+      "height": 1620,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/HAC-HFW1500TH-I8-A-POC_S2_datasheet_20230220.pdf#page=2"
     }
   ]
 }

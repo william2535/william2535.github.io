@@ -1551,6 +1551,62 @@
         "example": 2.4,
         "note": "Wired indoor PIR. Manufacturer maximum profile; check project configuration."
       }
+    },
+    {
+      "id": "bosch-ds936-3m",
+      "model": "Bosch DS936 PIR · 3 m ceiling",
+      "kind": "radial",
+      "angle": 360,
+      "reachM": 3,
+      "source": "https://cdn.commerce.boschsecurity.com/public/documents/DS936_Series_Installation_Manual_enUS_2628657547.pdf#page=2",
+      "mount": {
+        "min": 3,
+        "max": 3,
+        "example": 3,
+        "note": "Approximate radius at the 3 m reference height. This preset does not recalculate the radius at other heights."
+      }
+    },
+    {
+      "id": "bosch-ds938z-high",
+      "model": "Bosch DS938Z PIR · High Gain",
+      "kind": "radial",
+      "angle": 360,
+      "reachM": 9.15,
+      "source": "https://cdn.commerce.boschsecurity.com/public/documents/DS938Z_InGuide_Installation_Manual_enUS_2629796875.pdf#page=8",
+      "mount": {
+        "min": 2.4,
+        "max": 5.5,
+        "example": 3,
+        "note": "Nominal radius derived from the 18.3 m High Gain diameter. Actual coverage varies with mounting height, optics and site conditions."
+      }
+    },
+    {
+      "id": "bosch-ds938z-low",
+      "model": "Bosch DS938Z PIR · Low Gain",
+      "kind": "radial",
+      "angle": 360,
+      "reachM": 6.1,
+      "source": "https://cdn.commerce.boschsecurity.com/public/documents/DS938Z_InGuide_Installation_Manual_enUS_2629796875.pdf#page=8",
+      "mount": {
+        "min": 2.4,
+        "max": 5.5,
+        "example": 3,
+        "note": "Nominal radius derived from the 12.2 m Low Gain diameter. Actual coverage varies with mounting height, optics and site conditions."
+      }
+    },
+    {
+      "id": "bosch-ds9360",
+      "model": "Bosch DS9360 TriTech · Ceiling",
+      "kind": "radial",
+      "angle": 360,
+      "reachM": 9,
+      "source": "https://cdn.commerce.boschsecurity.com/public/documents/DS9360_datasheet_Data_sheet_enUS_2630175499.pdf#page=2",
+      "mount": {
+        "min": 2.4,
+        "max": 5.5,
+        "example": 3,
+        "note": "Approximate nominal radius based on the 18 m coverage diameter. Actual coverage depends on mounting height, optics and site conditions."
+      }
     }
   ]
 }
