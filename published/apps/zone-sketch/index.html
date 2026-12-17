@@ -2091,6 +2091,99 @@ body.cctvWorkspace .busy{z-index:120}
 #propertyModal.coverageOnly #zsAssetDetails{display:none!important}
 #zsAssetDetails textarea{border:1px solid #8faebc88;border-radius:9px;background:inherit;color:inherit;resize:vertical}
 </style>
+<style>
+/* Only the existing first-person view stays on screen. The live controls
+   inherit the four projected corners of their own mounting plate. */
+#walk4[data-lean]>:not(#wbView,#leanRoot),#walk4[data-lean] #wbView>:not(#wbWorld,#wbScreen){visibility:hidden!important;pointer-events:none!important}
+#leanRoot[hidden],#leanRoot [hidden]{display:none!important}
+#leanRoot{
+ position:fixed;inset:0;z-index:2600;isolation:isolate;overflow:hidden;
+ font:600 14px/1.2 system-ui,sans-serif;color:#fff;outline:none;touch-action:none;
+ -webkit-touch-callout:none;user-select:none;-webkit-user-select:none;
+ --bottom:max(10px,env(safe-area-inset-bottom));--top:max(10px,env(safe-area-inset-top));--light:#88ffe1;
+ --left:max(12px,env(safe-area-inset-left));--right:max(12px,env(safe-area-inset-right));
+}
+#leanFrames,#leanHand,#leanGlass{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#leanFrames iframe,#leanQuick{
+ position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;
+ background:transparent;border:0;max-width:none;max-height:none;color-scheme:dark;
+ filter:drop-shadow(0 5px 8px #101c2538);will-change:transform
+}
+#leanQuick{width:900px;height:666px}
+#leanQuick .lf-stage,#leanQuick .lf-view{background:none;perspective:none!important;display:block;width:100%;height:100%}
+#leanQuick .lf-hint,#leanQuick .lf-aim,#leanQuick .lf-rear,#leanQuick .lf-edge{display:none}
+#leanQuick .lf-layout{transform:none;height:100%!important;width:100%!important;transform-style:flat}
+#leanQuick .lf-case{transform:none}
+#leanGlass{pointer-events:auto;touch-action:none;cursor:none}
+#leanAim{position:absolute;left:0;top:0;width:26px;height:26px;transform:translate(-50%,-50%);color:white;
+ filter:drop-shadow(0 0 1.6px #000) drop-shadow(0 1px 2px #09111d);pointer-events:none}
+#leanAim[data-locked]{color:var(--light)}
+#leanHit{position:absolute;top:0;left:0;box-sizing:border-box;transform:translate(-50%,-50%);pointer-events:none;
+ box-shadow:0 0 0 1px #081e2ea6,0 3px 15px #15f5c26b,inset 0 0 0 1px #09302e77;
+ border:2px solid var(--light);border-radius:9px}
+#leanTop,#leanBottom,#leanOptions,#leanEditor{position:absolute;display:flex;align-items:center;justify-content:center;gap:7px;pointer-events:none;left:var(--left);right:var(--right)}
+#leanTop{top:var(--top);justify-content:space-between}
+#leanRoot :is(button,select,input),#leanStatus,#leanHint,#leanMessage{
+ box-sizing:border-box;pointer-events:auto;border:1px solid #d6faff40;border-radius:14px;
+ padding:8px 14px;min-width:0;min-height:41px;height:auto;width:auto;margin:0;line-height:1.2;
+ font:650 14px/1.2 system-ui,sans-serif;color:#f4fbff;background:#071d2df2;
+ box-shadow:0 2px 8px #15263028;text-shadow:none;cursor:pointer;touch-action:manipulation;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-tap-highlight-color:transparent
+}
+#leanRoot button:active{transform:scale(.97)}
+#leanRoot button{flex-shrink:0}
+#leanRoot :is(button,select,input):focus-visible{outline:3px solid var(--light);outline-offset:2px}
+#leanRoot select{appearance:auto;max-width:min(49vw,328px);padding-right:5px;color-scheme:dark}
+#leanRoot #leanModel{margin-right:auto}
+#leanRoot #leanBack{display:flex;align-items:center;gap:6px}
+#leanRoot #leanZoom{min-width:48px}
+#leanRoot #leanPress,#leanRoot #leanEditor button,#leanRoot #leanRetry{background:var(--light);border-color:var(--light);color:#062b29;font-weight:750}
+#leanRoot #leanPress{min-width:100px;max-width:44vw}
+#leanRoot #leanPress:disabled{opacity:.88;color:#d4e4eb;background:#1e3543;border-color:#fff3}
+#leanRoot #leanOptions{top:calc(var(--top) + 47px);justify-content:flex-end}
+#leanRoot #leanOptions select{font-size:12px;min-height:34px;max-width:min(40vw,240px)}
+#leanRoot #leanBottom{bottom:var(--bottom)}
+#leanRoot #leanEditor{bottom:calc(var(--bottom) + 82px)}
+#leanEditor input{font-size:16px;max-width:50%;user-select:text;-webkit-user-select:text}
+#leanRoot #leanStatus,#leanRoot #leanHint,#leanRoot #leanMessage{min-height:0;cursor:default;pointer-events:none;padding:7px 12px;font-size:13px}
+#leanRoot #leanStatus{color:var(--light)}
+#leanStatus[data-signal=alarm]{background:#a52226!important;color:white!important}
+#leanStatus[data-signal=quiet]{color:#ffcf7d!important}
+#leanRoot #leanHint,#leanRoot #leanMessage{position:absolute;bottom:calc(var(--bottom) + 48px);left:50%;transform:translateX(-50%);max-width:93%;white-space:normal;text-align:center;width:max-content}
+#leanRoot #leanMessage{pointer-events:auto;margin:0;bottom:calc(var(--bottom) + 92px)}
+#leanRoot #leanMessage button{margin-left:8px}
+@media(max-width:610px){
+ #leanRoot{--left:7px;--right:7px}
+ #leanRoot :is(button,select){font-size:12px;padding:8px}
+ #leanRoot #leanBack{gap:3px}#leanBack svg{width:14px}
+ #leanRoot #leanZoom{min-width:38px}
+ #leanRoot #leanStatus,#leanRoot #leanHint{font-size:12px}
+ #leanRoot #leanBottom{flex-wrap:wrap}
+ #leanRoot #leanStatus{max-width:100%;white-space:normal;text-align:center}
+ #leanRoot #leanHint{bottom:calc(var(--bottom) + 88px)}
+ #leanRoot #leanEditor,#leanRoot #leanMessage{bottom:calc(var(--bottom) + 96px)}
+ #leanRoot #leanEditor~#leanMessage{max-width:92%}
+ #leanPress{order:-1}
+}
+@media(max-height:520px){
+ #leanRoot{--top:max(4px,env(safe-area-inset-top));--bottom:max(5px,env(safe-area-inset-bottom))}
+ #leanRoot :is(button,select){min-height:34px;font-size:12px;padding:6px 10px}
+ #leanRoot #leanOptions{top:calc(var(--top) + 39px);flex-direction:column;align-items:end}
+ #leanRoot #leanOptions select{max-width:24vw}
+ #leanRoot #leanHint{display:none}
+ #leanRoot #leanStatus{font-size:12px;padding:5px 9px}
+ #leanRoot #leanEditor{bottom:calc(var(--bottom) + 43px)}
+}
+@media(max-width:610px) and (min-height:521px){
+ #leanRoot #leanMode{position:absolute;top:46px;left:0;min-height:34px}
+ #leanRoot #leanOptions{left:104px;top:calc(var(--top) + 46px);gap:5px}
+ #leanRoot #leanOptions select{max-width:55vw}
+ #leanRoot #leanModel{flex:1;max-width:none}
+ #leanRoot #leanBottom{flex-wrap:nowrap}
+ #leanRoot #leanHint{bottom:calc(var(--bottom) + 50px)}
+ #leanRoot #leanStatus{padding:5px 8px;max-height:43px}
+}
+</style>
 </head>
 <body>
 <div id="zsSplash" role="region" aria-label="Zone Sketch opening animation"><div class="zsSplashInner"><div class="zsSplashStage" aria-hidden="true"><canvas class="zsSplashCanvas"></canvas><div class="zsSplashMain"><img src="assets/startup/main-logo.png" width="1254" height="1254" alt="" fetchpriority="high"></div></div><div class="zsSplashName">ZONE SKETCH</div><div class="zsSplashSub">FIRE · INTRUDER · ACCESS CONTROL · CCTV</div><div class="zsSplashBy">By Will Flood</div></div></div>
@@ -2522,7 +2615,9 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dDialog #zs3dPilot{position:absolute;inset:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));pointer-events:none;user-select:none}
 #zs3dPilot .pilotBar{display:flex;justify-content:space-between}
 #zs3dDialog[data-pilot] #zs3dFirePOVStatus{top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;text-align:center;max-width:92%;font-variant-numeric:tabular-nums}
-#zs3dDialog[data-pilot] #zs3dPanelFloat{display:none}
+#zs3dDialog[data-pilot] #zs3dPanelFloat,
+#zs3dDialog[data-pilot-lean] :is(#zs3dPilot,#zs3dFirePOVStatus){display:none}
+#zs3dDialog[data-pilot-lean] #zs3dFirePOVCanvas{outline:none}
 #zs3dDialog[data-pilot] #zs3dFirePOVStatus[data-alarm="active"]{background:#8b1e26f5}
 #zs3dDialog[data-pilot] #zs3dFirePOVStatus[data-alarm="silenced"]{background:#744000f5}
 #zs3dDialog #zs3dPilotHint{top:auto;bottom:156px;left:6px}
@@ -3589,6 +3684,61 @@ body.cctvWorkspace .busy{z-index:120}
   <button type="button" id="zs3dPressKey" aria-label="Press the key under the crosshair" disabled>Press</button></div>
  <div id="zs3dPressHand" aria-hidden="true"></div><div id="zs3dKeyAim" aria-hidden="true" hidden></div>
 </dialog>
+<style>
+/* The quick shelf takes the place of the walk buttons, leaving the room in view. */
+#walk4[data-lean] :is(#wbExploreBar,#wbFitMore,#wbFitChange){visibility:hidden!important;pointer-events:none!important}
+#walk4[data-fit-list] :is(#wbExploreBar > button,#wbUseStation,#wbTip,#wbPad),
+#walk4[data-quick-fit] :is(#wbUseStation,#wbAim,#wbTools,#wbInfo,#wbSymbolName,#wbCancel),
+#walk4[data-quick-fit] #wbFoot > :not(#wbExplore,#wbFitMore,#wbFitChange){display:none!important}
+#walk4[data-explore][data-fit-undo]:not([data-lean],[data-climbing]) #wbUndo{display:block!important}
+#walk4 #wbExploreBar #wbFit{background:#84f4d7;color:#082d34;border-color:#c5fff0;display:flex;align-items:center;justify-content:center;gap:4px}
+#walk4 #wbFit span{font:500 20px/1 system-ui}
+#walk4 #wbFitShelf{width:min(100%,670px);box-sizing:border-box;border:1px solid #badfe54d;border-radius:20px;background:#0a1c2bef;padding:9px;box-shadow:0 7px 24px #02101d44}
+#walk4 #wbFitShelf > div:first-child{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px 7px}
+#walk4 #wbFitShelf #wbFitBack{flex:none;border:1px solid #9ac9da45;color:#aff6e5;background:#254255;min-height:38px}
+#walk4 #wbFitChoices{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#walk4 #wbFitChoices button,#walk4 #wbFitChoices button:first-child{display:grid;justify-items:center;gap:2px;min-width:0;padding:5px 1px 8px;background:linear-gradient(#244156,#132d40);color:#f6fcff;border-color:#a2d6e73b;box-shadow:inset 0 1px #ffffff12}
+#walk4 #wbFitChoices button[data-suggested]{color:#a8ffdf;border-color:#79ead6}
+#walk4 #wbFitChoices canvas{display:block;width:62px;height:48px;filter:drop-shadow(0 3px 5px #010f1b80)}
+#walk4 #wbFitChoices small{font:500 11px/1.2 system-ui;color:#aac9d8}
+#walk4 #wbFitShelf button:is(:focus-visible,:hover){background:#1e524f;border-color:#80f7d6;outline:none}
+#walk4 #wbFitShelf button:active{background:#28746c}
+#walk4[data-quick-fit] #wbFoot button,#walk4[data-quick-fit] #wbMount button{min-height:40px;font-size:13px;background:#0a2133ef}
+#walk4[data-quick-fit] #wbFoot #wbExplore::before{content:'‹ ';font-size:16px}
+#walk4[data-quick-fit] #wbMount #wbInstallModel{min-width:0}
+#walk4[data-quick-fit] #wbMount:has(#wbInstallModel:not([hidden])) button{flex:0 0 64px;font-size:12px}
+#walk4[data-explore][data-fit-undo] header{flex-wrap:nowrap}
+#walk4[data-explore][data-fit-undo] #wbSignal{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal}
+#walk4[data-quick-fit]:not([data-climbing],[data-lean]) #wbTip{display:block!important}
+#walk4[data-fit-undo] #wbTip{color:#aeffe7}
+@media(max-width:560px){
+ #walk4 #wbFitChoices{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #walk4 #wbExploreBar > button{padding-inline:4px;font-size:12px}
+ #walk4 #wbExploreBar{gap:5px}
+}
+@media(max-height:570px){
+ #walk4[data-fit-list] footer{left:4px;right:4px}
+ #walk4 #wbFitChoices canvas{width:46px;height:35px}
+ #walk4[data-quick-fit] #wbTip{top:53px}
+ #walk4[data-explore] #wbTip{top:56px}
+ #walk4[data-quick-fit] #wbApply{bottom:8px;right:7px;max-width:15vw;padding-inline:4px}
+}
+@media(max-height:570px) and (max-aspect-ratio:1/1){
+ #walk4[data-quick-fit] #wbApply{bottom:calc(var(--base) + 5px);max-width:none;padding-inline:12px}
+ #walk4:is([data-explore],[data-quick-fit]) #wbPad{bottom:calc(var(--base) + 13px)}
+}
+@media(max-width:365px){
+ #walk4[data-quick-fit] #wbFoot button{font-size:12px}
+ #walk4[data-quick-fit] #wbMount:has(#wbInstallModel:not([hidden])) button{flex-basis:56px;padding-inline:1px}
+ #walk4[data-quick-fit] #wbMount #wbInstallModel{padding-inline:5px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #walk4[data-fit-list] #wbFitShelf{animation:wbShelfIn .15s ease-out}
+ #walk4[data-fit-undo] #wbTip{animation:wbFitDone .52s ease-out}
+ @keyframes wbShelfIn{from{opacity:.7;transform:translateY(6px)}}
+ @keyframes wbFitDone{from{box-shadow:0 0 0 4px #78f7d4b3}to{box-shadow:0 0 0 7px transparent}}
+}
+</style>
 <dialog id="walk4" aria-label="Walk and build">
 <header><div id="wbLive"><span id="wbSignal" role="status"></span><button type="button" id="wbAudio" aria-label="Mute simulation" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5z"/><path class="on" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m15 9 6 6m0-6-6 6"/></svg></button></div><strong id="wbTitle">Furniture design</strong><button id="wbUndo">Undo</button><button id="wbCancel">Cancel</button><button id="wbSave">Done</button></header>
 <div id="wbView"><canvas id="wbWorld"></canvas><canvas id="wbScreen" tabindex="0" aria-label="First-person editor. Drag to look, use the thumb stick or WASD to walk."></canvas>
@@ -3601,10 +3751,15 @@ body.cctvWorkspace .busy{z-index:120}
  <div id="wbHint" role="status" aria-live="polite"></div>
 </div>
 <canvas id="wbCharge" width="1" height="1" aria-hidden="true" hidden></canvas>
-<button id="wbUseStation" type="button" aria-haspopup="dialog" hidden><span id="wbUseLabel">Use panel</span><kbd aria-hidden="true">E</kbd></button>
+<button id="wbUseStation" type="button" hidden><span id="wbUseLabel">Use panel</span><kbd aria-hidden="true">E</kbd></button>
 <div id="wbTip"></div><div id="wbAim"></div><div id="wbPad" aria-label="Walk. Drag to the outer ring to sprint"><i></i></div><button id="wbApply"></button></div>
 <footer>
-<nav id="wbExploreBar"><button type="button" id="wbFindStation">Find panel</button><button type="button" id="wbAddStation">Place devices</button></nav>
+<nav id="wbExploreBar"><button type="button" id="wbFindStation">Find panel</button><button type="button" id="wbAddStation">Place devices</button>
+<button id="wbFit" type="button" aria-controls="wbFitShelf" aria-expanded="false" hidden><span aria-hidden="true">+</span> Fit device</button>
+<div id="wbFitShelf" hidden>
+ <div><b id="wbFitPrompt">Choose a device</b><button type="button" id="wbFitBack">Back to walk</button></div>
+ <div role="group" id="wbFitChoices" aria-labelledby="wbFitPrompt"></div>
+</div></nav>
 <nav id="wbTools"><button data-kit="sofa"></button><button data-kit="chair"></button><button data-kit="table"></button><button data-kit="desk"></button><button data-kit="bed"></button><button data-kit="shelf"></button><button data-kit="wire"><svg viewBox="0 0 40 30" width="42" height="37"><path d="M4 4v18q0 8 9 3L30 6q6-4 6 3v17" stroke="#f59a4b" fill="none" stroke-width="4" stroke-linecap="round"/></svg>Cable</button><button id="wbMore" aria-label="Browse all objects" aria-haspopup="dialog"><b>•••</b>More</button></nav>
 <nav id="wbSplice" hidden aria-label="Replace a cable section"><button id="wbFromStart">From start</button><button id="wbSurface">Auto depth</button><button id="wbToEnd">To end</button><button id="wbDropEdit">Cancel edit</button></nav>
 <nav id="wbCable"><button id="wbPencil" aria-label="Edit cable with pencil"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>Pencil</button><button id="wbNext">Next run</button><select id="wbRunTray" aria-label="Route for this cable" hidden></select><button id="wbRepeat" type="button" hidden>Same start</button><button id="wbBack">Nearer</button><button id="wbFar">Further</button><button id="wbDown">−10 cm</button><button id="wbUp">+10 cm</button></nav>
@@ -3618,7 +3773,7 @@ body.cctvWorkspace .busy{z-index:120}
 <button type="button" id="wbLines" hidden>Trays</button>
 <button type="button" id="wbRuns" aria-haspopup="dialog" hidden>Runs</button>
 <button type="button" id="wbAdjust" hidden>Edit</button>
-<button type="button" id="wbMulti" aria-haspopup="dialog" hidden>Run several</button><button id="wbSwitch" hidden>Devices</button><button id="wbConnect" hidden>New cable</button><button id="wbZoomOut" hidden aria-label="Zoom out">−</button><button id="wbZoomIn" hidden aria-label="Zoom in">+</button><button id="wbRotate">Rotate</button><button id="wbExplore" hidden>Walk</button><button id="wbFocus">Centre</button><button id="wbOthers" hidden aria-pressed="false" aria-label="Show other cable runs">Show all</button><button id="wbOrigin">Fire here</button><button id="wbRemove">Remove top</button></nav>
+<button type="button" id="wbMulti" aria-haspopup="dialog" hidden>Run several</button><button id="wbSwitch" hidden>Devices</button><button id="wbConnect" hidden>New cable</button><button id="wbZoomOut" hidden aria-label="Zoom out">−</button><button id="wbZoomIn" hidden aria-label="Zoom in">+</button><button id="wbRotate">Rotate</button><button id="wbExplore" hidden>Walk</button><button id="wbFitChange" type="button" hidden>Change device</button><button id="wbFitMore" type="button" hidden>More tools</button><button id="wbFocus">Centre</button><button id="wbOthers" hidden aria-pressed="false" aria-label="Show other cable runs">Show all</button><button id="wbOrigin">Fire here</button><button id="wbRemove">Remove top</button></nav>
 <div id="wbInfo"></div></footer>
 <dialog id="wbMap" aria-label="Cable map">
  <div class="wmTop">
@@ -16513,9 +16668,10 @@ function stationFeedback(message){
  caption.textContent=message||stationBusyText();
  const hot=walkStation.pilot?walkPilotCommand('status'):liveWalk;
  caption.dataset.signal=hot?.alarm?(hot.silenced?'quiet':'alarm'):hot?.armed?'armed':'';
+ leaning?.feedback();
 }
 function linkedStationKey(k,data,fromTrainer=false){
- if(!walkStation||!stationDialog.open)return;
+ if(!walkStation||!leaning&&!stationDialog.open)return;
  const u=walkStation;
  if(u.pilot){
   if(k==='menu'||k==='back'||k==='up'||k==='down'||k==='enter'||/^[123]$/.test(k)){
@@ -16551,12 +16707,523 @@ function bindStationFrame(entry){
  const points=liveWalk?.points.filter(p=>p.learned).map(p=>({id:p.id,label:liveWalk.name(p),omitted:p.omitted,type:p.type}))||[];
  entry.bound=true;
  entry.dispose=connectFindrBuilding(frame.contentDocument,walkStation.kind,id,(action,details)=>{
-  if(walkStation?.device===device&&stationFrames.get(device)===entry&&!frame.hidden&&!liveFace&&stationDialog.open){
+  if(walkStation?.device===device&&stationFrames.get(device)===entry&&!frame.hidden&&!liveFace&&(leaning||stationDialog.open)){
    linkedStationKey(action,details,true);
    if(action==='zone')entry.linkedVersion=liveWalk?.programmeVersion;
   }
  },points);syncFrameStatus(entry);
 }
+// Crop the live FINDR practice view to the same cabinet as the wall artwork.
+// The outer projection maps this fixed viewport to the device's physical
+// proportions. A stable desktop breakpoint keeps the native key layout intact.
+function fitLeanFace(entry){
+ const {frame,id}=entry,doc=frame.contentDocument,win=doc.defaultView;
+ const cabinet={
+  xfp:'#face .xfp-cabinet',
+  'gent-sentri-one':'#practice .sentri-case',
+  'c-tec-cfp-standard':'#face .cfp-cabinet',
+  twinflex:'#face .twinflex-cabinet',
+  'kentec-sigma-cp':'#practice .sigma-cabinet',
+  'gent-vigilon':'#practice .gent-face',
+  'gent-nano':'#practice .nano-case',
+  'fike-duonet':'#practice .duo-case',
+  mxpro4:'#practice .mx4-cabinet',
+  'morley-dimension-dx':'#practice .d20-case',
+  'notifier-pearl':'#practice .pearl-case',
+  minerva:'#practice .minerva-cabinet',
+  mxpro5:'#face .mx-enclosure'
+ }[id]||'#practice .practice-keypad';
+ const width=900,height=1320;
+ const oldWidth=frame.style.width,oldHeight=frame.style.height,oldScheme=frame.style.colorScheme;
+ // Chromium paints an opaque backdrop if the child and host schemes disagree.
+ frame.style.width=width+'px';frame.style.height=height+'px';frame.style.colorScheme='dark';
+ const style=doc.createElement('style');
+ style.textContent=`
+  html,body{background:transparent!important;color-scheme:dark!important;
+   width:100%!important;height:100%!important;margin:0!important;overflow:clip!important}
+  body{visibility:hidden!important;transform-origin:0 0!important;transform:var(--zs-face,none)!important}
+  #practice{overflow:visible!important}
+  ${cabinet}{visibility:visible!important;filter:none!important}
+  ${cabinet} button{touch-action:none!important;-webkit-tap-highlight-color:transparent}
+  ${cabinet} *{scrollbar-width:none}
+  .mx-bench-rows{position:relative}
+  #practice .sigma-internal-panel{display:none!important}
+  #practice .sigma-cabinet-art .sigma-write-switch{position:absolute;right:7%;top:11%;width:40%;z-index:1}
+  #face [data-zs-bare]>img,#face [data-zs-bare]+.cfp-board-caption{display:none}
+  #face .cfp-control-pcb[data-zs-bare]{background:linear-gradient(120deg,#336650,#1d463e);border:2px solid #284338}
+  #face .cfp-control-pcb[data-zs-bare] button{display:grid;place-items:center;border:.25cqw solid #d9d5c1;
+   background:#242e31;box-shadow:0 .5cqw 0 #101914;color:#fff;font:700 1.4cqw system-ui}
+  #face .cfp-control-pcb[data-zs-bare] button:disabled{opacity:.6}
+  #face .cfp-control-pcb[data-zs-bare] button::after{content:attr(data-zs-mark);position:absolute}
+  #face .cfp-control-pcb[data-zs-bare] .cfp-pcb-switch span{position:static;color:white}
+ `;
+ doc.head.append(style);
+ let dead=false,target=null,scaleX=1,scaleY=1,tx=0,ty=0;
+ let writeSwitch=null,delayPicker=null;
+ // The practice engine may replace an entire keypad on a single keystroke.
+ // Measure the current DOM, retaining all original listeners and menu state.
+ const size=new win.ResizeObserver(fit);
+ function fit(){
+  if(dead||frame.hidden||!frame.isConnected)return;
+  const root=doc.querySelector(cabinet);
+  if(!root)return;
+  if(root!==target){
+   size.disconnect();target=root;size.observe(root);
+   // The Sigma trainer draws its open-cover switch beside the cabinet.
+   // Keep that same live control in reach over the unused top of the case.
+   if(id==='kentec-sigma-cp'){
+    writeSwitch=doc.querySelector('#practice .sigma-internal-panel .sigma-write-switch');
+    if(writeSwitch)root.querySelector('.sigma-cabinet-art')?.append(writeSwitch);
+   }
+  }
+  if(id==='mxpro5'){
+   // The native scroll calculation uses screen pixels. Correct it to
+   // unscaled LCD units so the selected row stays visible at all zooms.
+   const row=root.querySelector('.mx-bench-rows [aria-current=true]');
+   if(row){
+    const rows=row.parentElement,top=row.offsetTop,bottom=top+row.offsetHeight;
+    if(top<rows.scrollTop)rows.scrollTop=top;
+    else if(bottom>rows.scrollTop+rows.clientHeight)rows.scrollTop=bottom-rows.clientHeight;
+   }
+  }
+  // Some offline installs omit the reference photos under removable covers.
+  // Leave the native switches legible and usable if an image fails to load.
+  if(id==='c-tec-cfp-standard'||id==='twinflex'){
+   const img=root.querySelector('.cfp-control-pcb>img,.twinflex-switch-detail>img');
+   if(img?.complete&&!img.naturalWidth&&!img.parentElement.hasAttribute('data-zs-bare')){
+    img.parentElement.setAttribute('data-zs-bare','');
+    const marks={KEY_1:'1',EXIT:'2',NEXT_OPTION:'3',TOGGLE:'4',BUZZER:'BZR',SOUNDERS:'SND',RESET:'RST',ENGINEER:'SW8'};
+    for(const b of img.parentElement.querySelectorAll('.cfp-pcb-key,.cfp-delay-hotspot'))b.dataset.zsMark=marks[b.dataset.key]||'VR1';
+   }
+  }
+  const r=root.getBoundingClientRect();
+  if(!r.width||!r.height)return;
+  if(Math.abs(r.x)+Math.abs(r.y)+Math.abs(width-r.width)+Math.abs(height-r.height)<.02)return;
+  const sx=width/r.width,sy=height/r.height;
+  tx=(tx-r.left)*sx;ty=(ty-r.top)*sy;
+  scaleX*=sx;scaleY*=sy;
+  doc.body.style.setProperty('--zs-face',`matrix(${scaleX},0,0,${scaleY},${tx},${ty})`);
+ }
+ const observer=new win.MutationObserver(fit);
+ observer.observe(doc.body,{childList:true,subtree:true});
+ doc.addEventListener('load',fit,true);
+ doc.addEventListener('error',fit,true);
+ win.addEventListener('resize',fit);
+ doc.fonts?.ready.then(fit);
+ fit();
+ function keys(){
+  if(dead||frame.hidden)return [];
+  if(!target?.isConnected)fit();
+  const out=[];
+  for(const node of target?.querySelectorAll('button:enabled:not([aria-disabled="true"])')||[]){
+   const r=node.getBoundingClientRect();
+   if(!r.width||!r.height||win.getComputedStyle(node).visibility!=='visible')continue;
+   const left=Math.max(0,r.left),top=Math.max(0,r.top),right=Math.min(width,r.right),bottom=Math.min(height,r.bottom);
+   if(right<=left||bottom<=top)continue;
+   const name=node.getAttribute('aria-label')||node.innerText.trim().split('\n')[0]||node.title||node.dataset.key||'Key';
+   const label=name.split(/[:;] /)[0].trim();
+   out.push({node,x:(left+right)/2/width,y:(top+bottom)/2/height,w:(right-left)/width,h:(bottom-top)/height,label});
+  }
+  return out;
+ }
+ function options(){
+  if(dead)return [];
+  const list=[...doc.querySelectorAll('select:enabled')].filter(n=>!n.closest('[hidden],[inert]')&&n.options.length);
+  // The CFP's open PCB exposes VR1 via a numeric helper outside the face.
+  // Offer the same ten native values alongside the practice options.
+  const delay=id==='c-tec-cfp-standard'&&doc.querySelector('#delay:not([hidden])');
+  if(delay){
+   if(!delayPicker){
+    delayPicker=doc.createElement('select');delayPicker.setAttribute('aria-label','VR1 delay');
+    for(let n=+delay.min;n<=+delay.max;n++)delayPicker.add(new win.Option('VR1 · '+n+' min',n));
+    delayPicker.onchange=()=>{
+     if(dead||delay.hidden)return;
+     delay.value=delayPicker.value;delay.dispatchEvent(new win.Event('change',{bubbles:true}));
+    };
+   }
+   delayPicker.value=delay.value;list.push(delayPicker);
+  }
+  return list;
+ }
+ function editor(){
+  if(dead)return null;
+  const input=doc.querySelector('#practice input[aria-label="Zone name"]');
+  return input&&!input.closest('[hidden]')?{input,save:input.nextElementSibling}:null;
+ }
+ function destroy(){
+  if(dead)return;
+  dead=true;size.disconnect();observer.disconnect();win.removeEventListener('resize',fit);
+  doc.removeEventListener('load',fit,true);
+  doc.removeEventListener('error',fit,true);
+  if(writeSwitch?.isConnected)doc.querySelector('.sigma-internal-panel .sigma-internal-note')?.before(writeSwitch);
+  if(delayPicker)delayPicker.onchange=null;
+  target?.querySelector('[data-zs-bare]')?.removeAttribute('data-zs-bare');
+  for(const b of target?.querySelectorAll('[data-zs-mark]')||[])delete b.dataset.zsMark;
+  doc.body.style.removeProperty('--zs-face');
+  style.remove();frame.style.width=oldWidth;frame.style.height=oldHeight;frame.style.colorScheme=oldScheme;
+ }
+ return {keys,options,editor,fit,destroy};
+}
+// A homography ties both artwork and hit tests to the wall. Perspective
+// division is the same for a moving camera and for a flat software view.
+function leanProjection([p,q,r,s],W,H){
+ const a=q.x-r.x,b=s.x-r.x,c=p.x-q.x+r.x-s.x,d=q.y-r.y,e=s.y-r.y,f=p.y-q.y+r.y-s.y;
+ const det=a*e-b*d;
+ if(!Number.isFinite(det)||Math.abs(det)<.01)return null;
+ const g=(c*e-b*f)/det,h=(a*f-c*d)/det;
+ const A=q.x*(1+g)-p.x,B=s.x*(1+h)-p.x,D=q.y*(1+g)-p.y,E=s.y*(1+h)-p.y;
+ return {
+  css:'matrix3d('+[A/W,D/W,0,g/W,B/H,E/H,0,h/H,0,0,1,0,p.x,p.y,0,1].join(',')+')',
+  point:(x,y)=>({x:(A*x+B*y+p.x)/(g*x+h*y+1),y:(D*x+E*y+p.y)/(g*x+h*y+1)})
+ };
+}
+let leaning=null,leanRoot=null;
+function beginLeanPilot(device,p,fixture,onClose){
+ return openWalkStation(device,{pilot:true,onClose,leanView:{host:d,paint:paintLeanPilot,refresh(){
+  const fresh=firePOVLayout(floorAt(p)).fixtures.find(o=>o.id===device.id);
+  if(p.lean&&fresh){p.lean.fixture=fresh;p.lean.front=null;}
+ }}});
+}
+function beginLean({host,paint,refresh,keySound},quick){
+ const session=walkStation;
+ const still=uiReducedMotion||fireFigureMotionQuery.matches;
+ // Keep the same frame parent between visits. Moving a loaded iframe would
+ // reset FINDR's actual practice session and discard partially entered codes.
+ if(!leanRoot){
+  leanRoot=document.createElement('div');
+  leanRoot.id='leanRoot';leanRoot.tabIndex=-1;
+  leanRoot.innerHTML=`
+   <div id="leanFrames"></div><div id="leanQuick" hidden></div>
+   <div id="leanGlass"><div id="leanHit" hidden></div>
+    <svg id="leanAim" aria-hidden="true" viewBox="0 0 26 26" hidden>
+     <path d="M13 1v6m0 12v6M1 13h6m12 0h6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+     <circle cx="13" cy="13" r="1.8" fill="currentColor"/></svg>
+   </div>
+   <div id="leanHand" aria-hidden="true"></div>
+   <div id="leanTop">
+    <button type="button" id="leanBack"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M11 5l-7 7 7 7M4 12h16"/></svg>Step back</button>
+    <select id="leanModel" aria-label="Choose wall model"></select>
+    <button type="button" id="leanMode"></button>
+    <button type="button" id="leanZoom" aria-label="Zoom in" aria-pressed="false">＋</button>
+   </div>
+   <div id="leanOptions"></div>
+   <div id="leanHint"></div>
+   <div id="leanBottom"><div role="status" id="leanStatus"></div>
+    <button type="button" id="leanPress" disabled>Press</button>
+   </div>
+   <form id="leanEditor" hidden><input aria-label="Zone name"><button type="submit">Save name</button></form>
+   <div id="leanMessage" hidden><span></span><button type="button" id="leanRetry">Retry</button></div>`;
+ }
+ if(leanRoot.parentNode!==host)host.append(leanRoot);
+ const root=leanRoot,q=id=>root.querySelector('#lean'+id);
+ const frames=q('Frames'),glass=q('Glass'),aim=q('Aim'),hit=q('Hit'),press=q('Press'),mode=q('Mode'),model=q('Model');
+ const hint=q('Hint'),status=q('Status'),generic=q('Quick'),options=q('Options'),editor=q('Editor'),message=q('Message');
+ const zoomButton=q('Zoom'),name=editor.querySelector('input');
+ const hand=createKeyHand(q('Hand'));
+ const events=new AbortController(),listen=(node,type,fn,capture=false)=>node.addEventListener(type,fn,{capture,signal:events.signal});
+ const state=leaning={frames,feedback,notice,mount,leave,finish};
+ let surface=null,api=null,projection=null,corners=null,t=0,zoom=1,x=.5,y=.5;
+ let target=null,drag=null,closing=false,raf=0,redraw=0,hideHint=0,editorNode=null;
+ let down=null,lastTime=0;
+ host.setAttribute('data-lean','');root.hidden=false;
+ root.removeAttribute('data-ready');root.focus({preventScroll:true});
+ modelOptions(model,session.kind,stationPicker.value);
+ model.hidden=mode.hidden=!session.linked;
+ name.value='';editor.hidden=message.hidden=true;
+ const touch=navigator.maxTouchPoints>0;
+ function instructions(){
+  clearTimeout(hideHint);
+  hint.textContent=zoom>1?'Drag to look around · Tap a key':touch?'Tap a key or drag to aim, then press':'Click a key or aim and press Space';
+  hint.hidden=!!editorNode;
+  hideHint=setTimeout(()=>hint.hidden=true,5400);
+ }
+ function feedback(){
+  const caption=el('StationCaption');status.textContent=caption.textContent;
+  status.dataset.signal=caption.dataset.signal||'';
+ }
+ function notice(text,retry){
+  message.hidden=!text;message.firstElementChild.textContent=text;
+  q('Retry').hidden=!retry;
+  if(text)hint.hidden=true;
+ }
+ function clearAim(){
+  target=null;hit.hidden=true;aim.setAttribute('hidden','');press.disabled=true;press.textContent='Press';
+ }
+ function setZoom(k){
+  zoom=k;x=y=.5;
+  zoomButton.textContent=k===1?'＋':'−';
+  zoomButton.setAttribute('aria-pressed',String(k!==1));
+  zoomButton.setAttribute('aria-label',k===1?'Zoom in':'Zoom out');
+ }
+ function stopHold(){
+  if(down){
+   const n=down;down=null;
+   n.dispatchEvent(new n.ownerDocument.defaultView.PointerEvent('pointercancel',{bubbles:true}));
+  }
+ }
+ function display(simple){
+  stopHold();drag=null;clearAim();hand.hide();setZoom(1);
+  root.removeAttribute('data-ready');
+  liveFace?.destroy();liveFace=null;
+  if(surface)surface.hidden=true;
+  surface=api=projection=editorNode=null;
+  options.replaceChildren();editor.hidden=hint.hidden=message.hidden=true;
+  mode.textContent=simple?'FINDR':'Quick keys';
+  for(const item of stationFrames.values())item.frame.hidden=true;
+  stationFeedback();
+  if(simple){
+   const hardware=wallModelId(session.device);
+   const part=hardware&&wallPart('findr:'+hardware);
+   const tall=part?part.height>part.width*.96:session.kind==='intruder'&&session.device.type!=='secPanel';
+   // Keep the controls square on narrow vertical keypads as well as panels.
+   generic.style.width=tall?'560px':'900px';
+   generic.style.height=tall?Math.round(560*(part?part.height/part.width:1.05))+'px':'666px';
+   generic.hidden=false;
+   session.menu=false;session.cursor=0;
+   liveWalk?.home();
+   liveFace=mountLiveFace(generic,session.kind,k=>linkedStationKey(k));
+   linkedStationKey('status');surface=generic;
+  }else{
+   if(!wallModelId(session.device)&&session.linked){
+    rememberHardware(session.device,stationPicker.value);refreshWallModels();refresh?.();
+   }
+   showStationModel();
+  }
+  requestPaint();
+ }
+ function mount(entry){
+  if(leaning!==state||liveFace||closing)return;
+  api=entry.leanFace??=fitLeanFace(entry);
+  api.fit();surface=entry.frame;
+  surface.style.visibility='hidden';
+  controls();
+  apply();
+ }
+ function controls(){
+  const list=api?.options()||[];
+  const substitutes=list.map(node=>{
+   const copy=document.createElement('select');
+   copy.setAttribute('aria-label',node.getAttribute('aria-label')||node.title||'Practice options');
+   for(const o of node.options){const n=new Option(o.text,o.value);n.disabled=o.disabled;copy.add(n);}
+   copy.selectedIndex=node.selectedIndex;
+   copy.onchange=()=>{
+    node.selectedIndex=copy.selectedIndex;
+    const win=node.ownerDocument.defaultView;
+    for(const event of ['input','change'])node.dispatchEvent(new win.Event(event,{bubbles:true}));
+    controls();clearAim();root.focus({preventScroll:true});
+   };
+   return copy;
+  });
+  options.replaceChildren(...substitutes);
+  const field=api?.editor();
+  if(field&&editorNode!==field.input){
+   name.value=field.input.value;name.maxLength=field.input.maxLength>0?field.input.maxLength:128;
+   hint.hidden=true;
+  }
+  editorNode=field?.input;editor.hidden=!editorNode;
+ }
+ listen(editor,'submit',e=>{
+  e.preventDefault();const field=api?.editor();if(!field)return;
+  field.input.value=name.value;
+  field.input.dispatchEvent(new field.input.ownerDocument.defaultView.Event('input',{bubbles:true}));
+  field.save.click();controls();root.focus({preventScroll:true});
+ });
+ function apply(){
+  if(!surface||!corners)return;
+  projection=leanProjection(corners,surface.offsetWidth,surface.offsetHeight);
+  if(!projection)return;
+  surface.style.transform=projection.css;
+  surface.style.visibility='visible';
+  surface.style.opacity=String(restrict((t-.44)*3.5,0,1));
+  if(t===1&&!closing&&!root.hasAttribute('data-ready')){
+   root.setAttribute('data-ready','');instructions();controls();
+   setAim(innerWidth/2,innerHeight/2);
+  }
+ }
+ function render(){
+  if(leaning!==state)return;
+  corners=paint(t,x,y,zoom);
+  apply();
+ }
+ function requestPaint(){
+  if(!redraw)redraw=requestAnimationFrame(()=>{redraw=0;render();});
+ }
+ function move(now){
+  if(leaning!==state)return;
+  const delta=lastTime?Math.min(85,Math.max(0,now-lastTime)):0;
+  lastTime=now;
+  state.progress=still?(closing?0:1):restrict((state.progress||0)+delta/(closing?-325:455),0,1);
+  const k=state.progress;
+  t=k*k*(3-2*k);render();
+  if(closing?t>0:t<1)raf=requestAnimationFrame(move);
+  else if(closing)finish();
+ }
+ function leave(){
+  if(closing||leaning!==state)return;
+  closing=true;root.removeAttribute('data-ready');
+  stopHold();clearAim();hand.hide();drag=null;
+  clearTimeout(hideHint);hint.hidden=message.hidden=editor.hidden=true;
+  recordScreen(stationFrames.get(session.device));
+  cancelAnimationFrame(raf);lastTime=performance.now();raf=requestAnimationFrame(move);
+ }
+ function finish(force=false){
+  if(leaning!==state)return;
+  cancelAnimationFrame(raf);cancelAnimationFrame(redraw);clearTimeout(hideHint);
+  stopHold();events.abort();hand.destroy();liveFace?.destroy();liveFace=null;
+  if(surface)surface.hidden=true;
+  options.replaceChildren();
+  root.hidden=true;root.removeAttribute('data-ready');host.removeAttribute('data-lean');
+  leaning=walkStation=null;
+  if(!force){refreshWallModels();session.onClose?.();}
+ }
+ function keys(){
+  if(!surface||!projection)return [];
+  if(liveFace)return [...generic.querySelectorAll('[data-live-key]')].map(node=>{
+   const {x,y,width:w,height:h}=node.getBoundingClientRect();
+   return {node,x:x+w/2,y:y+h/2,w,h,label:node.getAttribute('aria-label')};
+  });
+  return api.keys().map(k=>{
+   const p=projection.point(k.x,k.y),a=projection.point(k.x-k.w/2,k.y-k.h/2),b=projection.point(k.x+k.w/2,k.y+k.h/2);
+   return {...k,...p,w:Math.abs(b.x-a.x),h:Math.abs(b.y-a.y)};
+  });
+ }
+ function closest(X,Y){
+  let score=Infinity,best=null;
+  for(const k of keys()){
+   const dx=Math.abs(k.x-X),dy=Math.abs(k.y-Y);
+   if(dx>k.w*.5+7||dy>k.h*.5+7)continue;
+   const rank=Math.max(dx-k.w*.5,dy-k.h*.5,0)*10+Math.hypot(dx/k.w,dy/k.h);
+   if(rank<score){score=rank;best=k;}
+  }
+  return best;
+ }
+ function setAim(X,Y,k=closest(X,Y)){
+  if(closing||t!==1||!surface)return;
+  const place=(node,a,b)=>{node.style.left=a+'px';node.style.top=b+'px';};
+  aim.removeAttribute('hidden');aim.toggleAttribute('data-locked',!!k);
+  place(aim,k?.x??X,k?.y??Y);
+  if(k){
+   place(hit,k.x,k.y);
+   hit.style.width=(k.w+4)+'px';hit.style.height=(k.h+4)+'px';
+  }
+  hit.hidden=!k;
+  if(k?.node!==target?.node){
+   press.disabled=!k;press.textContent=k?'Press '+k.label.slice(0,22):'Press';
+   if(k&&!still)hand.aim(k.x,k.y,k.w,k.h);
+  }
+  target=k;
+ }
+ function activate(k){
+  if(!k||closing||!surface||t!==1)return;
+  const node=k.node;
+  if(!node.isConnected||node.disabled||node.getAttribute('aria-disabled')==='true'){clearAim();return;}
+  setAim(k.x,k.y,k);
+  keySound?.();
+  if(!still)hand.press(k.x,k.y,k.w,k.h);
+  if(!still)hit.animate?.([{background:'#63ffe95e',transform:'translate(-50%,-50%) scale(.87)'},{background:'transparent',transform:'translate(-50%,-50%) scale(1)'}],{duration:190});
+  if(down===node){
+   node.dispatchEvent(new node.ownerDocument.defaultView.PointerEvent('pointerup',{bubbles:true}));
+   down=null;
+  }
+  node.click();
+  if(api)controls();
+  if(!node.isConnected||node.disabled){
+   const next=closest(k.x,k.y);
+   if(next)setAim(k.x,k.y,next);else clearAim();
+  }
+  root.focus({preventScroll:true});
+ }
+ function ready(){return root.hasAttribute('data-ready')&&!closing;}
+ listen(glass,'pointerdown',e=>{
+  if(!e.isPrimary||e.button||!ready())return;
+  e.preventDefault();root.focus({preventScroll:true});
+  const {clientX:X,clientY:Y}=e;
+  setAim(X,Y);
+  drag={id:e.pointerId,X,Y,start:target,x,y,moved:false};
+  glass.setPointerCapture(e.pointerId);
+  if(target&&api){
+   down=target.node;
+   down.dispatchEvent(new down.ownerDocument.defaultView.PointerEvent('pointerdown',{bubbles:true,pointerType:e.pointerType}));
+  }
+ });
+ listen(glass,'pointermove',e=>{
+  if(!ready()||!e.isPrimary)return;
+  const X=e.clientX,Y=e.clientY;
+  if(!drag){if(e.pointerType==='mouse')setAim(X,Y);return;}
+  if(drag.id!==e.pointerId)return;
+  const dx=X-drag.X,dy=Y-drag.Y;
+  if(!drag.moved&&Math.hypot(dx,dy)<9)return;
+  stopHold();drag.moved=true;
+  if(zoom>1){
+   x=restrict(drag.x-dx/(corners[1].x-corners[0].x),.12,.88);
+   y=restrict(drag.y-dy/(corners[3].y-corners[0].y),.12,.88);
+   clearAim();requestPaint();
+  }else setAim(X,Y-(e.pointerType==='touch'?36:0));
+ });
+ listen(glass,'pointerup',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const a=drag;drag=null;
+  if(!a.moved&&a.start&&a.start.node===closest(e.clientX,e.clientY)?.node)activate(a.start);
+  else if(a.moved&&zoom>1){render();setAim(innerWidth/2,innerHeight/2);}
+  stopHold();
+ });
+ const reset=()=>{drag=null;stopHold();};
+ listen(glass,'pointercancel',reset);listen(glass,'lostpointercapture',reset);listen(window,'blur',reset);
+ listen(glass,'contextmenu',e=>e.preventDefault());
+ listen(root,'keydown',e=>{
+  e.stopPropagation();
+  if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='Escape'){e.preventDefault();leave();return;}
+  if(e.target.matches('select,input')||e.key==='Tab'||!ready())return;
+  if(e.target.matches('button')&&['Enter',' '].includes(e.key))return;
+  if(e.key===' '||e.key.toLowerCase()==='e'){
+   e.preventDefault();if(!e.repeat)activate(target);return;
+  }
+  const list=keys().filter(k=>k.x>0&&k.y>0&&k.x<innerWidth&&k.y<innerHeight),id=e.key;
+  if(id.startsWith('Arrow')){
+   e.preventDefault();
+   const X=target?.x??innerWidth/2,Y=target?.y??innerHeight/2;
+   const horizontal=id==='ArrowRight'||id==='ArrowLeft',sign=id==='ArrowLeft'||id==='ArrowUp'?-1:1;
+   const rank=k=>{
+    const a=k.x-X,b=k.y-Y,along=(horizontal?a:b)*sign,cross=Math.abs(horizontal?b:a);
+    return along>3?along+cross*2.4:Infinity;
+   };
+   const next=list.filter(k=>rank(k)<Infinity).sort((a,b)=>rank(a)-rank(b))[0];
+   if(next)setAim(next.x,next.y,next);
+   return;
+  }
+  const key=/^\d$/.test(id)?id:({Enter:'enter',Backspace:'back','*':'star','#':stationPicker.value==='galaxy-dimension'?'details':'hash',a:'next',b:'previous',l:'learn',m:'menu'})[id.length===1?id.toLowerCase():id];
+  const k=key&&list.find(({node})=>(node.dataset.liveKey||node.dataset.key||node.dataset.building)===key);
+  if(k&&!e.repeat){e.preventDefault();activate(k);}
+ },true);
+ listen(root,'keyup',e=>e.stopPropagation());
+ listen(host,'cancel',e=>{e.preventDefault();e.stopImmediatePropagation();leave();},true);
+ listen(window,'resize',()=>{clearAim();hand.hide();requestPaint();});
+ listen(q('Back'),'click',leave);
+ listen(press,'click',()=>activate(target));
+ listen(q('Retry'),'click',()=>{if(!closing)showStationModel(true);});
+ listen(zoomButton,'click',()=>{
+  if(!ready())return;
+  const key=target;setZoom(zoom===1?2.1:1);
+  if(key&&zoom>1){
+   x=restrict((key.x-corners[0].x)/(corners[1].x-corners[0].x),.24,.76);
+   y=restrict((key.y-corners[0].y)/(corners[3].y-corners[0].y),.24,.76);
+  }
+  clearAim();hand.hide();render();instructions();setAim(innerWidth/2,innerHeight/2);
+  root.focus({preventScroll:true});
+ });
+ listen(mode,'click',()=>{if(!closing){display(!liveFace);root.focus({preventScroll:true});}});
+ listen(model,'change',()=>{
+  if(closing||!findrViews[session.kind].catalogue.has(model.value))return;
+  stationPicker.value=model.value;
+  rememberHardware(session.device,model.value);
+  refreshWallModels();refresh?.();
+  display(false);root.focus({preventScroll:true});
+ });
+ display(quick);
+ raf=requestAnimationFrame(move);
+}
+
 function stationPresentation(mode3d){
  handOff();
  liveFace?.destroy();liveFace=null;
@@ -16594,18 +17261,22 @@ el('StationMode').onclick=()=>{
   if(on)well.scrollTop=Math.max(0,(well.scrollHeight-well.clientHeight)*.32);
  }
  function stationNotice(message,retry=false){
+  leaning?.notice(message,retry);
   const wait=el('StationWait');
   wait.hidden=!message;wait.firstElementChild.textContent=message;
   el('StationRetry').hidden=!retry;el('StationZoom').disabled=!!message;
  }
  function dropStationFrame(entry){
   if(!entry)return;
+  entry.leanFace?.destroy();
   entry.resizer?.disconnect();entry.resizeKeys?.disconnect();entry.dispose?.();clearTimeout(entry.timer);entry.watch?.disconnect();entry.frame.remove();
   stationFrames.delete(entry.device);
  }
  function clearStations(){
+  leaning?.finish(true);
   if(stationDialog.open)stationDialog.close();
   for(const entry of stationFrames.values())dropStationFrame(entry);
+  leanRoot?.remove();leanRoot=null;
  }
  // The two most recently visited stations retain their own in-memory
  // menu and key state during a walk. Never transfer keystrokes between units.
@@ -16630,7 +17301,7 @@ el('StationMode').onclick=()=>{
    stationFrames.delete(device);stationFrames.set(device,current);
    current.frame.hidden=false;current.frame.id='zs3dStationFrame';
    bindStationFrame(current);
-   if(walkStation.linked&&current.ready)mountNative(current);
+   if(leaning&&current.ready)leaning.mount(current);else if(walkStation.linked&&current.ready)mountNative(current);
    stationNotice(current.ready?'':'Loading '+info.name+'…');
    return;
   }
@@ -16646,7 +17317,7 @@ el('StationMode').onclick=()=>{
    entry.ready=ready;entry.failed=!ready;entry.watch?.disconnect();clearTimeout(entry.timer);
    if(ready&&visible()){
     bindStationFrame(entry);
-    if(walkStation.linked)mountNative(entry);
+    if(leaning)leaning.mount(entry);else if(walkStation.linked)mountNative(entry);
    }
    if(visible())stationNotice(ready?'':'Couldn’t load the FINDR practice controls. Check your connection or choose another model.',!ready);
   }
@@ -16672,7 +17343,7 @@ el('StationMode').onclick=()=>{
     `;
    doc.head.append(style);
    doc.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&visible()){e.preventDefault();stationDialog.close();}
+    if(e.key==='Escape'&&visible()){e.preventDefault();if(leaning)leaning.leave();else stationDialog.close();}
    },true);
    function activate(){
     if(entry.failed||entry.ready||stationFrames.get(device)!==entry)return;
@@ -16689,9 +17360,10 @@ el('StationMode').onclick=()=>{
   };
   entry.timer=setTimeout(()=>finish(false),14000);
   frame.src=kind==='fire'?fireFaceUrl(id):keypadFaceUrl(id);
-  el('StationStage').append(frame);
+  if(leaning){frame.style.visibility='hidden';frame.tabIndex=-1;}
+  (leaning?.frames||el('StationStage')).append(frame);
  }
- function openWalkStation(device,{pilot=false,time=0,onClose}={}){
+ function openWalkStation(device,{pilot=false,time=0,onClose,leanView}={}){
   const kind=walkStationKind(device);
   if(!kind||stationDialog.open||walkStation)return false;
   const view=findrViews[kind],selected=el(view.picker).value;
@@ -16708,7 +17380,8 @@ el('StationMode').onclick=()=>{
   const linked=!!(pilot||liveWalk);
   walkStation={device,kind,onClose,pilot,linked,caption:linked?'':el('StationCaption').textContent};
   if(linked)walkStation.caption=stationBusyText();
-  stationDialog.showModal();stationPresentation(linked&&!modelId);
+  if(leanView)beginLean(leanView,linked&&!modelId);
+  else{stationDialog.showModal();stationPresentation(linked&&!modelId);}
   return true;
  }
  stationPicker.onchange=chooseHardware;
@@ -19387,7 +20060,7 @@ function pilotLeave(returnToReplay=true){
  clearStations();cancelAnimationFrame(pilot.raf);pilotResetInput();
  firePOVYaw=pilot.yaw;firePOVPitch=pilot.pitch;pilot=null;
  delete el('FirePOVStatus').dataset.alarm;fireSirenSync();
- d.removeAttribute('data-pilot');el('Pilot').hidden=true;el('TakeControl').hidden=false;
+ d.removeAttribute('data-pilot-lean');d.removeAttribute('data-pilot');el('Pilot').hidden=true;el('TakeControl').hidden=false;
  if(returnToReplay){size3dStage();firePaintPOV();fireReviewPaint();el('TakeControl').focus({preventScroll:true});}
 }
 function pilotStart(){
@@ -19414,23 +20087,90 @@ function pilotStart(){
  el('FirePOVCanvas').focus({preventScroll:true});pilotFrame(performance.now());
 }
 function pilotPause(){
- if(!pilot||pilot.done)return;
+ if(!pilot||pilot.done||pilot.atStation&&pilot.paused)return;
  pilot.paused=!pilot.paused;pilot.last=0;pilotResetInput();fireSirenSync();
  el('PilotPause').textContent=pilot.paused?'Resume':'Pause';
  if(!pilot.paused)pilotFrame(performance.now());else{cancelAnimationFrame(pilot.raf);firePaintPOV();}
 }
+// Only the drill camera moves. Keep the route playhead, the walker's
+// position and their look controls exactly where they were on approach.
+function paintLeanPilot(t,x=.5,y=.5,zoom=1){
+ const lean=pilot?.lean;
+ if(!lean||!firePOV)return null;
+ const rect=el('FirePOVCanvas').getBoundingClientRect();
+ if(!rect.width||!rect.height)return null;
+ if(!lean.front||lean.t!==t||lean.x!==x||lean.y!==y||lean.zoom!==zoom||
+    rect.width!==lean.rect.width||rect.height!==lean.rect.height||
+    rect.left!==lean.rect.left||rect.top!==lean.rect.top){
+  Object.assign(lean,{t,x,y,zoom,front:null});
+  firePaintPOV();
+ }
+ return lean.front;
+}
+function pilotLeanView(lean,at,w,h,focal,direction,eye,mid){
+ const {fixture:m,t,x,y,zoom}=lean;
+ const [,,a,b,generic]=stationPrint.fireStation;
+ const {width,height}=wallPart(m.kind)||{width:generic,height:generic*b/a};
+ const mix=(a,b)=>a+(b-a)*t;
+ // Work in the local basis of this particular mount. Moving right along
+ // the panel corresponds to looking at a key further right on the face.
+ const nx=Math.cos(m.yaw),ny=Math.sin(m.yaw),side=(x-.5)*width;
+ const px=m.x+ny*side*t,py=m.y-nx*side*t;
+ const pixels=Math.min(w*.86/width,h*.72/height)*zoom;
+ const distance=restrict(focal/pixels,.29,.56);
+ const start=Math.atan2(m.y-at.y,m.x-at.x);
+ // Walking limits sprite sizes near the wall. Blend the capped starting
+ // focal length in perspective so even a tall cabinet moves smoothly.
+ const z=Math.max(.05,(m.x-at.x)*Math.cos(direction)+(m.y-at.y)*Math.sin(direction));
+ const diameter=equipmentImage(m.kind).width;
+ const cap=restrict(diameter*focal/z,8,h*.8)/diameter;
+ const scale=mix(cap*z,pixels*distance)/mix(z,distance);
+ at.x=mix(at.x,m.x+nx*distance)+ny*side*t;
+ at.y=mix(at.y,m.y+ny*distance)-nx*side*t;
+ // A tapped panel can begin off-centre. Follow it through the turn.
+ const bearing=Math.atan2(py-at.y,px-at.x);
+ const yaw=bearing+turnDelta(start,direction)*(1-t);
+ const turn=turnDelta(m.yaw,bearing+Math.PI);
+ const tilt=restrict((mix(1.55,m.z)-m.z)/Math.max(.15,Math.hypot(px-at.x,py-at.y)),-.65,.65);
+ return {yaw,turn,tilt,scale,diameter,mid:mix(mid,h*.5),eye:mix(eye,m.z+(.5-y)*height),focal:mix(focal,pixels*distance)};
+}
+function paintPilotHousing(c,lean,view,at,rect,w,h){
+ const m=lean.fixture,{yaw,focal,mid,eye,turn,tilt,scale,diameter}=view;
+ const dx=m.x-at.x,dy=m.y-at.y,cs=Math.cos(yaw),sn=Math.sin(yaw);
+ const k=focal/Math.max(.05,dx*cs+dy*sn);
+ const x=w/2+(-dx*sn+dy*cs)*k,y=mid+(eye-m.z)*k;
+ let face;
+ if(wallPart(m.kind)){
+  face=drawWallFace(c,m,x,y,scale,turn,tilt,wallSignal(pilot));
+ }else{
+  const [,,a,b,width]=stationPrint.fireStation;
+  const fw=width*scale,fh=fw*b/a;
+  c.save();paintPilotPanel(c,{device:m,x,y,size:scale*diameter},pilot);c.restore();
+  face={l:x-fw/2,t:y-fh/2,w:fw,h:fh,skew:0};
+ }
+ // Read the very same front corners as the painter, including foreshortening.
+ // Canvas pixels differ from CSS pixels on both high-DPI and wide screens.
+ const point=(u,v)=>({x:rect.left+u*rect.width/w,y:rect.top+v*rect.height/h});
+ const {l,t,w:a,h:b,skew}=face;
+ lean.rect=rect;
+ lean.front=[point(l,t),point(l+a,t+skew),point(l+a,t+b+skew),point(l,t+b)];
+}
 function pilotAtPanel(p,device){
  // The person being controlled has a separate playhead. Inspecting a
  // simulated panel must never seek the stored replay or advance this walk.
+ const fixture=firePOVLayout(floorAt(p)).fixtures.find(m=>m.id===device.id);
+ if(!fixture)return;
+ const lean=p.lean={fixture,t:0,x:.5,y:.5,zoom:1};
+ d.setAttribute('data-pilot-lean','');
  p.atStation=true;pilotPause();
  const onClose=()=>{
-  if(p!==pilot||!p.atStation)return;
-  p.atStation=false;
+  if(p!==pilot||p.lean!==lean)return;
+  p.atStation=false;p.lean=null;d.removeAttribute('data-pilot-lean');
   if(!d.open||!firePOV||document.hidden){fireSirenSync();return;}
   el('FirePOVCanvas').focus({preventScroll:true});
   if(p.paused)pilotPause();
  };
- if(!openWalkStation(device,{pilot:true,time:p.t,onClose}))onClose();
+ if(beginLeanPilot(device,p,fixture,onClose)===false)onClose();
 }
 function pilotUse(tapped){
  const p=pilot,a=tapped?.door||tapped?.station?tapped:p?.action;
@@ -20509,7 +21249,7 @@ function wallSurface(item,signal){
  g.drawImage(image,0,0,w,h);
  const alert=signal==='alarm'||signal==='quiet',lamp=alert?(signal==='quiet'?'#ffc636':'#ff2424'):'#38fbaa';
  const lines=alert?[fire?'FIRE ALARM':'ALARM',signal==='quiet'?'Sounders silenced':'Sounders active']:
-  item.wallLines||(signal==='armed'?['SYSTEM SET']:signal==='test'?['WALK TEST']:null);
+  signal==='armed'?['SYSTEM SET']:signal==='test'?['WALK TEST']:item.wallLines;
  const screen=art.display;
  if(lines?.length&&screen&&id!=='c-tec-cfp-standard'){
   const [x,y,a,b]=screen.map((v,i)=>v*(i%2?h:w));
@@ -20553,6 +21293,7 @@ function drawWallFace(c,item,x,y,scale,angle,elevation,signal){
   else{c.fillStyle='#75818e';c.fillRect(0,0,w,h);}
  }
  c.restore();
+ return {l,t,w,h,skew};
 }
 function drawWallUnit(c,item,x,y,size,viewer,signal){
  const angle=Math.atan2(viewer.y-item.y,viewer.x-item.x)-item.yaw;
@@ -22836,6 +23577,7 @@ function suggestedHeight(k){
   if(walkStationKind(preview)&&installModel&&(installModel.id||stationDefault(installModel.kind)))rememberHardware(preview,installModel.id||'generic',site);
   const before=layout;
   rebuildFixtures();installation.begin(sym.id,p,before);say(preview.name+' placed');paint();
+  if(quickFit)finishQuickFit(preview);
  }
  const usableDevices=()=>devices.filter(o=>!zsMarker3d(o.glyph||o.type)&&equipmentKind(o)&&o.glyph!=='cctvPost'&&o.type!=='cctvPost'&&(!site.demo||o.id));
  function fillEndpoints(){
@@ -23938,9 +24680,12 @@ function suggestedHeight(k){
      c.strokeStyle='#67ffd9';c.lineWidth=2*scale;c.beginPath();c.arc(p.x,p.y,size*.54,0,Math.PI*2);c.stroke();
     }
    }
+   if(quickFit)guideQuickFit(update,type);
+   else{
    update('Apply','disabled',!ghost?.clear||devices.length>=1500);update('Apply','textContent',zsMarker3d(type)?'Place marker':'Place device');
    update('Tip','textContent',tip||(zsMarker3d(type)?'Aim at a wall or a clear spot':usableDevices().length===1?'Place a second device to start a cable':'Drag to aim · adjust height with − / +'));
    update('Aim','textContent',!ghost?'Look towards the room':!ghost.clear?'Occupied':typeName(type)+' · '+mountHeight.toFixed(2)+' m');
+   }
    update('Info','textContent',devices.length+' symbols · '+(ghost?.wall?'Wall':zsMount3d(type)==='ceiling'?'Ceiling':zsMount3d(type)==='floor'?'Floor':'Free placement')+' · '+(ghost?.rotation||0)+'°');
    update('Remove','disabled',true);
   }
@@ -24355,7 +25100,7 @@ function liveNotify(b,message){
  if(!b.alarm||b.silenced)quietLiveTones();
  if(!b.alarm&&!b.silenced)liveTone(b.test?1250:740,1010,.106,.022);
  if(!b.armed&&!b.test||b.armed&&!b.alarm&&!b.entry)liveHeld.clear();
- if(stationDialog.open)stationFeedback(message);
+ if(leaning||stationDialog.open)stationFeedback(message);
  else if(message)say(message);
  liveStatus();dirty=true;
 }
@@ -24495,6 +25240,98 @@ function liveDeviceLights(project,w,h,focal){
   if(x*Math.cos(m.yaw)+y*Math.sin(m.yaw)<d*.12)return;
   return {o,m,dist,near:dist<=1.75};
  }
+ // Move the viewer, never the installer's collision body. Use the same room,
+ // cable mesh, light and wall mount as walking, including in software mode.
+ let leanRuns=[];
+ function leanWalkView(device){
+  return (t,x,y,zoom)=>{
+   const m=layout.byId.get(device.id);if(!m)return;
+   const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
+   const scale=Math.min(2,Math.sqrt((gpu?1450000:750000)/(rect.width*rect.height)));
+   const w=Math.round(rect.width*scale),h=Math.round(rect.height*scale);
+   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+   c.clearRect(0,0,w,h);
+   const part=wallPart(m.kind),generic=stationPrint[m.kind]||stationPrint.fireStation;
+   const width=part?.width||generic[4],height=part?.height||generic[5];
+   const face=gpu?(part?part.depth/2+.001:.073):0;
+   const u=Math.cos(m.yaw),v=Math.sin(m.yaw),side=(x-.5)*width;
+   const fit=Math.min(.855*w/width,.72*h/height);
+   const initial=gpu?Math.max(w*.67,h*.55):Math.min(w,h*1.55)*.84;
+   const distance=restrict(initial/fit,.27,.56);
+   const mix=(a,b)=>a+(b-a)*t;
+   const cam={
+    x:mix(at.x,m.x+u*(face+distance)+v*side),
+    y:mix(at.y,m.y+v*(face+distance)-u*side),
+    eyeHeight:mix(1.55,m.z+(.5-y)*height)
+   };
+   const a=Math.atan2(m.y-at.y,m.x-at.x);
+   const bearing=Math.atan2(m.y+v*face*t-u*side*t-cam.y,m.x+u*face*t+v*side*t-cam.x);
+   const angle=bearing+(1-t)*turnDelta(a,yaw),slope=pitch*(1-t);
+   const cs=Math.cos(angle),sn=Math.sin(angle),eye=cam.eyeHeight;
+   const focal=initial*Math.pow(distance*fit*zoom/initial,t);
+   const mid=h/2+focal*Math.tan(slope);
+   const screen=(X,Y)=>({x:rect.left+X*rect.width/w,y:rect.top+Y*rect.height/h});
+   if(gpu){
+    gpu(site,layout,blocks,cam,angle,slope,w,h,focal,null,leanRuns,-1,dlg.dataset.interior);
+    const F=(x,y)=>{
+     const dx=m.x+u*face-v*(.5-x)*width-cam.x,dy=m.y+v*face+u*(.5-x)*width-cam.y;
+     const dz=m.z+(.5-y)*height-eye,d=dx*cs+dy*sn;
+     const k=focal/Math.max(.035,d*Math.cos(slope)+dz*Math.sin(slope));
+     return screen(w/2+(dy*cs-dx*sn)*k,h/2-(dz*Math.cos(slope)-d*Math.sin(slope))*k);
+    };
+    return [F(0,0),F(1,0),F(1,1),F(0,1)];
+   }
+   const step=Math.max(1,Math.sqrt(w*h/(t===1?490000:245000))),cols=Math.ceil(w/step),depth=[],rays=[];
+   povRoom({design:true,closeUp:true,style:dlg.dataset.interior,layout,site,at:cam,w,h,focal,cs,sn,eye,mid,cols,rows:Math.ceil(h/step),depth,rays,c,active:layout.walls,energy:0,localSmoke:0,contact:false,visible:false,obscurity:()=>.016});
+   const project=({x,y,z})=>{
+    const dx=x-cam.x,dy=y-cam.y,d=dx*cs+dy*sn;
+    if(d<=.04)return null;
+    const X=w/2+(dy*cs-dx*sn)*focal/d,Y=mid+(eye-z)*focal/d;
+    return {x:X,y:Y,d,visible:d<=depth[Math.floor(X*cols/w)]+.05};
+   };
+   paintLeanSurroundings(project,m,w,h,cam,focal,scale);
+   const p=project(m);if(!p)return;
+   const diameter=equipmentImage(m.kind).width;
+   const k=mix(restrict(diameter*focal/p.d,10*scale,.78*h)/diameter,focal/p.d);
+   let box;
+   if(part)box=drawWallFace(c,m,p.x,p.y,k,turnDelta(m.yaw,angle+Math.PI),restrict((mix(1.55,m.z)-m.z)/p.d,-.65,.65),wallSignal(liveWalk));
+   else{
+    paintEquipment(c,m.kind,p.x,p.y,k*diameter,true);
+    box={l:p.x-k*width/2,t:p.y-k*height/2,w:k*width,h:k*height,skew:0};
+   }
+   const {l,t:top,w:b,h:r,skew}=box;
+   return [screen(l,top),screen(l+b,top+skew),screen(l+b,top+r+skew),screen(l,top+r)];
+  };
+ }
+ function paintLeanSurroundings(project,m,w,h,cam,focal,scale){
+  for(const b of blocks)furnitureParts(b,(u,v,z,bw,bd,bh,col)=>{
+   const ps=Array.from({length:8},(_,i)=>project(point(b.x*site.w+u+(i&1?.5:-.5)*bw,b.y*site.h+v+(i&2?.5:-.5)*bd,z+(i&4?.5:-.5)*bh)));
+   if(ps.some(p=>!p)||!ps.some(p=>p.visible))return;
+   for(const face of [[0,2,6,4],[1,3,7,5],[0,1,5,4],[2,3,7,6],[4,5,7,6]]){
+    c.beginPath();for(const i of face)c.lineTo(ps[i].x,ps[i].y);
+    c.closePath();c.fillStyle=col;c.fill();
+   }
+  });
+  for(const {path,row,bed} of leanRuns){
+   for(let i=1;i<path.length;i++){
+    const a=project(path[i-1]),b=project(path[i]);
+    if(!a||!b||!a.visible&&!b.visible)continue;
+    const ppm=focal/Math.max(.2,(a.d+b.d)*.5);
+    c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.lineCap='round';
+    c.lineWidth=restrict(ppm*(row.surveyLine?(bed?.12:.058):(row.traySnap?.0114:.018)),1.35*scale,96*scale);
+    c.strokeStyle=row.surveyLine?row.c.color:row.traySnap?zsLaneInk(row.traySnap):site.discipline==='fire'?'#d33528':'#196575';
+    c.stroke();
+   }
+  }
+  for(const item of layout.fixtures){
+   if(m===item||m.id===item.id)continue;
+   const p=project(item);if(!p?.visible)continue;
+   const size=restrict(equipmentImage(item.kind).width*focal/p.d,10*scale,h*.78);
+   if(wallPart(item.kind))drawWallUnit(c,item,p.x,p.y,size,cam,wallSignal(liveWalk));
+   else paintEquipment(c,item.kind,p.x,p.y,size,true);
+  }
+ }
+
  function locateStation(initial){
   const units=layout.units;
   if(!units.length){pitch=0;return;}
@@ -24531,10 +25368,11 @@ function liveDeviceLights(project,w,h,focal){
     if(score<=1&&score<best){stationAim=hit;best=score;}
    }
   }
+  if(quickFit){stationAim=null;nearbyStations=[];}
   const ready=!!stationAim?.near;
   update('UseStation','hidden',!ready);
   dlg.toggleAttribute('data-near-station',ready);
-  if(ready)update('UseLabel','textContent',stationAim.live?liveButton(stationAim.live):stationIsPad(stationAim.o)?'Use keypad':'Use panel');
+  if(ready)update('UseLabel','textContent',stationAim.live?liveButton(stationAim.live):stationIsPad(stationAim.o)?'Lean in · Keypad':'Lean in · Panel');
   if(!exploring)return;
   update('Save','disabled',false);update('Apply','disabled',true);
   update('FindStation','hidden',!layout.units.length);
@@ -24547,7 +25385,7 @@ function liveDeviceLights(project,w,h,focal){
   if(!o||stationDialog.open||!dlg.open||flight||overhead||kit==='link'||kit==='wire'||walkLine||dlg.hasAttribute('data-fitting')||!stationFace(o)?.near)return;
   keys.clear();resetPad();look=stationDown=null;workGlove.apply();
   if(!walkStationKind(o)){liveWalk?.trigger(liveByDevice.get(o));dirty=true;return;}
-  openWalkStation(o,{onClose(){
+  openWalkStation(o,{leanView:{host:dlg,paint:leanWalkView(o),keySound:()=>liveTone(1260,940,.045,.013)},onClose(){
    if(!dlg.open)return;
    keys.clear();resetPad();last=performance.now();dirty=true;
    if(kit!=='explore'&&liveWalk&&(liveWalk.armed||liveWalk.test||liveWalk.alarm))choose('explore',true);
@@ -24579,7 +25417,114 @@ function liveDeviceLights(project,w,h,focal){
   if(stationFace(down.o)?.near)useStation(down.o);
   else say('Move closer to '+down.o.name);
  });
+ // The walk shelf reuses the normal type, model picker, ghost and undo history.
+ const fitKits={
+  security:{secKeypad:'Keypad',secPir:'Motion PIR',secDoorContact:'Contact',secDualTech:'Dual tech',secPanel:'Panel',secExpander:'Expander'},
+  fire:{panel:'Panel',mcp:'Call point',smoke:'Smoke',heat:'Heat',sounder:'Sounder',beacon:'Beacon'}
+ };
+ let quickFit='',fittedDevice=null;
+ function fitBase(){
+  dlg.style.setProperty('--base',(dlg.querySelector('footer').offsetHeight+5)+'px');
+ }
+ function fitShelf(open){
+  btn('FitShelf').hidden=!open;
+  btn('Fit').setAttribute('aria-expanded',String(open));
+  dlg.toggleAttribute('data-fit-list',open);
+  if(open){
+   const choices=btn('FitChoices'),list=fitKits[site.discipline];
+   resetPad();keys.clear();
+   const fire=site.discipline==='fire';
+   const suggested=!layout.units.length?(fire?'panel':'secKeypad'):!liveWalk?.points.length?(fire?'mcp':'secPir'):'';
+   btn('FitPrompt').textContent=({panel:'Start with a panel',secKeypad:'Start with a keypad',mcp:'Try a call point',secPir:'Try a PIR'})[suggested]||'Choose a device';
+   choices.replaceChildren();
+   for(const [type,name] of Object.entries(list)){
+    if(!deviceTypes.includes(type))continue;
+    const card=document.createElement('button');
+    card.type='button';card.dataset.fitSymbol=type;
+    card.toggleAttribute('data-suggested',type===suggested);
+    deviceThumb(card,type);
+    card.querySelector('span').textContent=name;
+    const surface=document.createElement('small');
+    surface.textContent=zsMount3d(type)==='ceiling'?'Ceiling':'Wall';
+    card.append(surface);choices.append(card);
+    card.onclick=()=>{
+     choose('@'+type,true);
+     quickFit=name;dlg.dataset.quickFit=type;
+     btn('FitChange').hidden=btn('FitMore').hidden=false;
+     btn('Title').textContent='Fit '+name;
+     centreQuickPreview();
+     fitBase();paint();canvas.focus({preventScroll:true});
+    };
+   }
+   (choices.querySelector('[data-suggested]')||choices.firstElementChild)?.focus({preventScroll:true});
+  }
+  fitBase();
+ }
+ function resetQuickFit(){
+  if(!btn('FitShelf').hidden)fitShelf(false);
+  fittedDevice=null;quickFit='';
+  delete dlg.dataset.quickFit;delete dlg.dataset.fitUndo;
+  btn('FitChange').hidden=btn('FitMore').hidden=true;
+ }
+ // Suggested height is fixed. Line up the first view with the actual
+ // preview even when a nearby wall shortens the mounting distance.
+ function centreQuickPreview(){
+  if(!quickFit)return;
+  const cs=Math.cos(yaw),sn=Math.sin(yaw);
+  const p=mountPoint(firePOVRay(at,cs,sn,layout.walls,6.5),cs,sn);
+  if(p)pitch=restrict(Math.atan2(p.z-1.55,Math.hypot(p.x-at.x,p.y-at.y)),-1.2,1.27);
+ }
+ function guideQuickFit(update,type){
+  const surface=zsMount3d(type)==='ceiling'?'Ceiling':ghost?.wall?'Wall':'Free placement';
+  const guide=devices.length>=1500?'Device limit reached':!ghost?'Look towards the room':
+   !ghost.clear?'Occupied · Aim at a clear spot':surface+' · '+mountHeight.toFixed(2)+' m · Drag to aim';
+  update('Apply','disabled',!!fittedDevice||!ghost?.clear||devices.length>=1500);
+  update('Apply','textContent','Fit here');
+  update('Tip','textContent',tip||guide);
+ }
+ function finishQuickFit(o){
+  // The animation may end early on movement or be skipped for reduced motion.
+  fittedDevice=o;
+  btn('Apply').disabled=true;
+  function finish(){
+   if(fittedDevice!==o||!dlg.open)return;
+   if(flight||dlg.hasAttribute('data-lean')){fittedDevice=null;return;}
+   if(dlg.hasAttribute('data-fitting')){requestAnimationFrame(finish);return;}
+   const name=quickFit,station=walkStationKind(o);
+   choose('explore',true);
+   dlg.dataset.fitUndo='';
+   btn('Undo').disabled=false;
+   const face=station&&stationFace(o);
+   if(face)aimAtDevice(o);
+   const next=station?(face?.near?'Try the keys':'Walk up to use it'):
+    !layout.units.length?(liveWalk?.fire?'Fit a panel':'Fit a keypad'):liveWalk?.pending?'Try Auto learn':'';
+   say('✓ '+name+' fitted'+(next?' · '+next:''));
+   paint();canvas.focus({preventScroll:true});
+  }
+  requestAnimationFrame(finish);
+ }
+ for(const name of ['Lower','Higher','InstallModel'])btn(name).addEventListener(name==='InstallModel'?'change':'click',centreQuickPreview);
+ btn('Fit').onclick=()=>fitShelf(true);
+ btn('FitBack').onclick=()=>{fitShelf(false);canvas.focus({preventScroll:true});};
+ btn('FitChange').onclick=()=>{choose('explore',true);fitShelf(true);};
+ btn('FitMore').onclick=()=>{
+  resetQuickFit();btn('Title').textContent='Devices';
+  fitBase();dirty=true;canvas.focus({preventScroll:true});
+ };
+ // Dismiss only the shelf or the preview before offering to leave the project.
+ dlg.addEventListener('cancel',e=>{
+  if(dlg.hasAttribute('data-lean')||flight||(!quickFit&&btn('FitShelf').hidden))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(quickFit)choose('explore',true);
+  else fitShelf(false);
+  canvas.focus({preventScroll:true});
+ },true);
+ dlg.addEventListener('close',resetQuickFit);
+ canvas.addEventListener('pointerdown',()=>{if(!btn('FitShelf').hidden)fitShelf(false);});
+ btn('UseStation').addEventListener('click',()=>{if(!btn('FitShelf').hidden)fitShelf(false);});
  function choose(type,keepView=false){
+  resetQuickFit();
+  btn('Fit').hidden=overhead||type!=='explore'||!fitKits[site.discipline];
   resetCabling();
   installation.clear();endPencil();exitWalkLine();
   if(hand){hand=null;say('Unplaced bend cancelled.');}
@@ -24981,7 +25926,7 @@ function liveDeviceLights(project,w,h,focal){
    if(aim&&!furnishing&&!furnishings[aim.type])Object.assign(target,{x:aim.x,y:aim.y,level:aim.level+1});
   }
   const can=target&&!(aim&&canLengthen(aim.type))&&target.level<12&&target.level*.5+itemSize(target)[2]<=(isFire()?el('DfHeight').valueAsNumber||2.4:2.7)&&blocks.length<500&&allowed(target);
-  const runs=[];
+  const runs=leanRuns=[];
   if(!gpu){
    const paintItem=(b,ghost)=>{
     furnitureParts(b,(u,v,z,w,d,h,col)=>{
@@ -25011,6 +25956,7 @@ function liveDeviceLights(project,w,h,focal){
    if(!on&&(wirePaired(row)||(cableMode&&!linked&&!showOthers&&!alongside)))continue;
    if(!on&&cableMode&&wirePaired(rows[run])&&rows[run].c===row.c)continue;
    const list=on?preview:row.points,path=displayPath(row,list);
+   if(!gpu)runs.push({path,row,bed});
    if(gpu){
     if(on)activeRun=runs.length;
     path.zsRoute=row.c.zsRoute;path.slot=row.traySnap?.lane;path.bed=bed;path.ports=(row.start.device?1:0)|(row.end.device?2:0);
@@ -25093,7 +26039,7 @@ function liveDeviceLights(project,w,h,focal){
   if(deviceMode){
    update('Connect','hidden',kit==='link'||usableDevices().length<2);
    paintDesign(project,ray,cs,sn,w,h,scale,update);
-   if(!tip&&kit!=='link'){
+   if(!tip&&!quickFit&&kit!=='link'){
     const caption=zs3dFocus(layout,project,at,w,h,scale);
     if(caption)update('Tip','textContent',caption);
    }
@@ -25135,7 +26081,7 @@ function liveDeviceLights(project,w,h,focal){
  }
  function tick(now){
   if(!dlg.open)return;
-  if(stationDialog.open||library.open||batch.open||btn('Map').open){liveTick(now,0,0,0,false);last=now;frame=requestAnimationFrame(tick);return;}
+  if(leaning||stationDialog.open||library.open||batch.open||btn('Map').open){liveTick(now,0,0,0,false);last=now;frame=requestAnimationFrame(tick);return;}
   const dt=Math.min(.065,(now-last)/1000);last=now;
   const key=k=>Number(keys.has(k));
   const forward=key('w')-key('s')-sy,side=key('d')-key('a')+sx;
@@ -25232,6 +26178,7 @@ function liveDeviceLights(project,w,h,focal){
  };
  btn('Undo').onclick=()=>{
   installation.clear();
+  fittedDevice=null;delete dlg.dataset.fitUndo;
   if(pencil){undoPencil();return;}
 
   if(walkLine){walkLine.points.pop();paint();return;}
@@ -26860,7 +27807,7 @@ function povFaces(at,active,frames,runs,cs,sn,fov){
  }
  return faces;
 }
-function povRoom({design=false,at,w,h,focal,cs,sn,eye,mid,cols,rows,depth,rays,c,active,energy,localSmoke,contact,visible,obscurity,source,motion,style,layout,site}){
+function povRoom({design=false,closeUp=false,at,w,h,focal,cs,sn,eye,mid,cols,rows,depth,rays,c,active,energy,localSmoke,contact,visible,obscurity,source,motion,style,layout,site}){
  const frac=v=>v-Math.floor(v),maps=povSurfaces(style);
  const {byFace,az}=interiorGlazing(site,layout);
  // Match the hardware renderer in tall or long rooms. Keep the replay
@@ -26915,7 +27862,7 @@ function povRoom({design=false,at,w,h,focal,cs,sn,eye,mid,cols,rows,depth,rays,c
   }
   rays.push({passages,horizon,invLength:1/n,face:original,x,y,z,kind:hit.kind,u:hit.u,edge:Math.min(hit.u,1-hit.u)*span,
    mix,coarse,nextColumn:mix?Math.floor(coord*coarse.scale)&coarse.mask:0,
-   map,column:Math.floor(coord*map.scale)&map.mask,setback,pane:hit.u+setback*(tx*x+ty*y)/span,
+   map,sub:closeUp?frac(coord*map.scale):0,column:Math.floor(coord*map.scale)&map.mask,setback,pane:hit.u+setback*(tx*x+ty*y)/span,
    light,lit:.59+lamp*.48+Math.abs(tx)*.105,
    // The reflection must stay in the same sightline as the visible flame.
    fireZ:visible?((source.x-at.x)*x+(source.y-at.y)*y)/(n*n):0,
@@ -26972,6 +27919,17 @@ function povRoom({design=false,at,w,h,focal,cs,sn,eye,mid,cols,rows,depth,rays,c
     const wash=ray.lit*(.77+.23*corner)*(.71+.29*Math.min(1,v*3,Math.max(.1,ceiling-v)*5));
     const {map,column}=ray,k=4*((Math.floor(v*map.scale)&map.mask)*map.size+column);
     red=map.data[k]*wash;green=map.data[k+1]*wash;blue=map.data[k+2]*wash;
+    // At fingertip distance a single texel can span several phone pixels.
+    // Smooth just the close wall, without adding work to normal walking.
+    if(closeUp&&map.size===512&&ray.z<1.45){
+     const dx=ray.sub,dy=frac(v*map.scale),stride=map.size*4;
+     const r=k+(column===map.mask?4-stride:4),size=map.data.length;
+     const l2=(k+stride)%size,r2=(r+stride)%size;
+     const w0=(1-dx)*(1-dy),w1=dx*(1-dy),w2=(1-dx)*dy,w3=dx*dy,D=map.data;
+     red=(D[k]*w0+D[r]*w1+D[l2]*w2+D[r2]*w3)*wash;
+     green=(D[k+1]*w0+D[r+1]*w1+D[l2+1]*w2+D[r2+1]*w3)*wash;
+     blue=(D[k+2]*w0+D[r+2]*w1+D[l2+2]*w2+D[r2+2]*w3)*wash;
+    }
     if(ray.mix){
      const {coarse,mix,nextColumn}=ray;
      const i2=4*((Math.floor(v*coarse.scale)&coarse.mask)*coarse.size+nextColumn);
@@ -27142,7 +28100,8 @@ function firePaintPOV(frames){
  const r=fire.run,canvas=el('FirePOVCanvas');
  if(!r?.crowd){firePOV=false;firePOVVisibility();return;}
  const index=pilot?.index??Math.max(0,Number(el('FireFollowPerson').value)-1);
- const t=pilot?.t??fire.clock,ambientFrames=frames||fireAmbientReplay(r,t),at=pilot||ambientFrames[index];
+ const t=pilot?.t??fire.clock,ambientFrames=frames||fireAmbientReplay(r,t),lean=pilot?.lean;
+ const at=lean?{...pilot}:pilot||ambientFrames[index];
  if(!at)return;
  const rect=canvas.getBoundingClientRect();
  if(!rect.width||!rect.height)return;
@@ -27188,18 +28147,20 @@ function firePaintPOV(frames){
  }
  const lift=sequence&&animate?.38*(at.z||0):0;
  const direction=(at.angle??0)+firePOVYaw;
- const baseAngle=sequence?direction+turnDelta(direction,jump.angle)*restrict(sceneTime/.24,0,1):direction,cs=Math.cos(baseAngle),sn=Math.sin(baseAngle),
-  focal=Math.max(w*.71,h*.55),standing=r.smoke?.read&&r.crowd?.[index]?.child?1.1:1.55,
-  eye=firePOVEye(r.crowd[index],at,t,standing,!!pilot||sequence||uiReducedMotion||fireFigureMotionQuery.matches)+lift,
-  localSmoke=r.smoke?.read?r.smoke.density(at,t,eye):firePOVHaze(r.smoke,at.x,at.y,t);
+ const still=uiReducedMotion||fireFigureMotionQuery.matches,motion=still?0:t;
+ const standing=r.smoke?.read&&r.crowd?.[index]?.child?1.1:1.55;
+ let baseAngle=sequence?direction+turnDelta(direction,jump.angle)*restrict(sceneTime/.24,0,1):direction;
+ let focal=Math.max(w*.71,h*.55),eye=firePOVEye(r.crowd[index],at,t,standing,!!pilot||sequence||still)+lift;
+ let mid=h*.47+focal*Math.tan(firePOVPitch)+(pilot&&!still?Math.sin(pilot.step*9)*focal*.006:0);
+ const view=lean&&pilotLeanView(lean,at,w,h,focal,direction,eye,mid);
+ if(view)({yaw:baseAngle,focal,eye,mid}=view);
+ const cs=Math.cos(baseAngle),sn=Math.sin(baseAngle);
+ const localSmoke=r.smoke?.read?r.smoke.density(at,t,eye):firePOVHaze(r.smoke,at.x,at.y,t);
  // Cast one depth ray per sampled column, then light all three surfaces in one buffer.
- const still=uiReducedMotion||fireFigureMotionQuery.matches;
- const motion=still?0:t;
- const mid=h*.47+focal*Math.tan(firePOVPitch)+(pilot&&!still?Math.sin(pilot.step*9)*focal*.006:0);
  // Keep HUD, people and signs at full canvas resolution. Reduce only
  // surface sampling on slow frames, with stable full detail while paused.
  const live=pilot?!pilot.paused:(r.running&&!r.paused);
- const step=live?firePOVSample:1;
+ const step=live?firePOVSample:lean&&lean.t>0&&lean.t<1?2:1;
  const cols=Math.ceil(w/step),rows=Math.ceil(h/step),depth=[],rays=[];
  const began=performance.now();
  const faces=layout.walls.filter(w=>!w.key||!(t>=breaks.get(w.key)));
@@ -27218,7 +28179,7 @@ function firePaintPOV(frames){
   const b=firePOVHaze(r.smoke,at.x+dx*len*.72,at.y+dy*len*.72,t);
   return .016+localSmoke*.14+a*.13+b*.12;
  }
- povRoom({style:drillInterior,layout,site:part?.local||model,at,w,h,focal,cs,sn,eye,mid,cols,rows,depth,rays,c,active,energy,localSmoke,contact,visible,obscurity,source,motion});
+ povRoom({closeUp:!!lean,style:drillInterior,layout,site:part?.local||model,at,w,h,focal,cs,sn,eye,mid,cols,rows,depth,rays,c,active,energy,localSmoke,contact,visible,obscurity,source,motion});
  if(live){
   const cost=performance.now()-began;
   firePOVCost=.85*firePOVCost+.15*cost;
@@ -27261,6 +28222,7 @@ function firePaintPOV(frames){
  if(visible){const q=projection(source);if(q)items.push({...q,flame:true});}
  for(const sign of layout.signs){const p=projection(sign,0,true);if(p)items.push({...p,sign});}
  for(const device of layout.fixtures){
+  if(lean&&device.id===lean.fixture.id)continue;
   const p=projection(device);if(!p)continue;
   const y=mid+(eye-device.z)*focal/p.z;
   const size=restrict(equipmentImage(device.kind).width*focal/p.z,8,h*.8);
@@ -27436,11 +28398,12 @@ function firePaintPOV(frames){
   c.restore();
  }
  c.globalAlpha=1;
+ if(lean)paintPilotHousing(c,lean,view,at,rect,w,h);
  if(r.smoke&&t>0&&!r.opening)paintDrillMist(c,w,h,rays,at,eye,mid,focal,r.smoke,t,motion,source,energy);
  const vignette=c.createRadialGradient(w*.5,h*.47,.14*Math.min(w,h),w*.5,h*.47,.7*Math.max(w,h));
  vignette.addColorStop(0,'rgba(7,17,29,0)');vignette.addColorStop(1,'rgba(7,17,29,.38)');
  c.fillStyle=vignette;c.fillRect(0,0,w,h);
- if(pilot){
+ if(pilot&&!lean){
   const p=pilot;
   p.pick=(x=w/2,y=h/2)=>{
    const door=pilotAim(p,layout,w,h,focal,mid,x,y);
@@ -29855,7 +30818,7 @@ function fireBind(){
  const pov=el('FirePOVCanvas');
  pilotBind(pov);
  const keys={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]};
- pov.onkeydown=e=>{const step=keys[e.key];if(step){e.preventDefault();turn(step[0]*Math.PI/12,step[1]*Math.PI/12);}};
+ pov.onkeydown=e=>{if(pilot?.atStation)return;const step=keys[e.key];if(step){e.preventDefault();turn(step[0]*Math.PI/12,step[1]*Math.PI/12);}};
  pov.onpointerdown=e=>{
   if(!firePOV||firePOVDrag||pilot?.done||pilot?.paused||pilot?.flight||e.button!==0)return;
   if(pilot)pilot.panelTap=null;
