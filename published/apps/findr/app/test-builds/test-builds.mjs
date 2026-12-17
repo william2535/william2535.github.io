@@ -3,7 +3,7 @@ import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../v
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.7-cf3000-status';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.47.9-morley-readouts';
+import {trainers} from './registry.mjs?findr_release=0.47.11-mzx125-log';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -1741,9 +1741,15 @@ function tyco128Fascia(t){
  <div class="tyco128-soft" aria-label="Soft keys"><span>F1</span><span>F2</span><span>F3</span><span>F4</span><button type="button" data-key="f5" aria-label="F5 · Next event category">F5</button></div></div>
  <div class="tyco128-scroll"><button type="button" data-key="up">▲ Older</button><button type="button" data-key="down">▼ Newer</button></div>
  <div class="tyco128-zones" aria-hidden="true">${Array.from({length:16},(_,i)=>`<i>${i+1}</i>`).join('')}</div></div>
- <div class="tyco128-photo">${modelPhoto(t)}</div></div><ul class="leds" hidden aria-hidden="true"></ul>`;
+ <div class="tyco128-demo"><button type="button" data-key="demo-main">Demo Main Menu</button></div><div class="tyco128-photo">${modelPhoto(t)}</div></div><ul class="leds" hidden aria-hidden="true"></ul>`;
 }
 function tyco128Screen(v){
+ const key=(id,label)=>`<button type="button" data-key="${id}">${label}</button>`;
+ if(v.page==='main'||v.page==='event-menu')return `<header><strong>${esc(v.title)}</strong><span>Practice</span></header>
+ <div class="tyco128-log-controls">${v.page==='main'?key('5','5 Event Log'):key('1','1 View Event Log')}${key('back','Back')}</div>`;
+ if(v.page==='history')return `<header><strong>View Event Log</strong><span>${esc(v.record)}/${esc(v.total)}</span></header>
+ ${v.lines.map((line,i)=>`<p${i===0?' aria-current="true"':''}>${esc(line)}</p>`).join('')}
+ <div class="tyco128-log-controls">${key('oldest','Oldest')}${key('newest','Newest')}${key('back','Back')}</div>`;
  return `<header><strong>${esc(v.group)}</strong><span>${v.record}/${v.total}</span></header>
  <div class="tyco128-counts">Fault ${v.counts[0]} · Warning ${v.counts[1]} · Info ${v.counts[2]}</div>
  ${v.lines.map((line,i)=>`<p${i===0?' aria-current="true"':''}>${esc(line)}</p>`).join('')}
@@ -3621,6 +3627,15 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     const key = event.target.closest('button');
     if (key?.dataset.key && key.getAttribute('aria-disabled')!=='true') {
       if(atomicPractice&&atomicState!=='ready'&&benchMutation(key.dataset.key))return;
+      if(ty128){
+        const retain=key===document.activeElement&&(lcd.contains(key)||key.dataset.key==='demo-main');
+        const next=t.press(state,key.dataset.key);
+        if(next===state)return;
+        state=next;paint();
+        if(retain)(Array.from(lcd.querySelectorAll('button')).find(el=>el.dataset.key===key.dataset.key)
+          ||lcd.querySelector('button')||content.querySelector('.tyco128-case [data-key="demo-main"]'))?.focus({preventScroll:true});
+        return;
+      }
       if(insp169){
         const id=key.dataset.key, retain=key===document.activeElement;
         state=t.press(state,id);paint();
@@ -3818,8 +3833,15 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
   }
   if(ty128)content.querySelector('.tyco128-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
-    const key={ArrowUp:'up',ArrowDown:'down'}[event.key];
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    const key={ArrowUp:'up',ArrowDown:'down',Escape:'back','5':'5','1':'1'}[event.key];
+    if(key){
+      event.preventDefault();
+      const next=t.press(state,key);
+      if(next===state)return;
+      const retain=lcd.contains(event.target);
+      state=next;paint();
+      if(retain)(lcd.querySelector('button')||content.querySelector('.tyco128-case [data-key="demo-main"]'))?.focus({preventScroll:true});
+    }
   });
   if(hw127)content.querySelector('.hrde127-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||(event.key==='Enter'&&event.target.closest('button')))return;

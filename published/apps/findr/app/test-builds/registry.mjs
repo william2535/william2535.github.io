@@ -84,7 +84,7 @@ import {trainer as ni126} from './nittan-evolution-1.mjs?findr_release=0.47.7-ni
 
 import {trainer as hw127} from './honeywell-hrde4x4.mjs?findr_release=0.47.4';
 
-import {trainer as ty128} from './tyco-minerva-mzx125.mjs?findr_release=0.47.6';
+import {trainer as ty128} from './tyco-minerva-mzx125.mjs?findr_release=0.47.11-mzx125-log';
 
 import {trainer as vi129} from './videx-6256.mjs?findr_release=0.47.1';
 

@@ -3016,3 +3016,6 @@ button.iq145-tab{cursor:pointer;touch-action:manipulation}
 [data-handover-note]{display:block;width:100%;box-sizing:border-box;margin:.4rem 0;min-height:7rem;font:inherit}
 [data-handover-result]{padding-top:.8rem}[data-handover-result][hidden]{display:none}
 [data-readback-answer]{overflow-wrap:anywhere}
+
+.tyco128-inset .tyco128-log-controls{display:flex;gap:.25rem;flex-wrap:wrap}
+.tyco128-inset .tyco128-log-controls button,.tyco128-demo button{padding-inline:.45rem;min-height:44px}
