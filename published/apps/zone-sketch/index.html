@@ -3015,6 +3015,143 @@ body.cctvWorkspace .busy{z-index:120}
  <header><h2 id="zs3dRatingTitle">Design review</h2><button type="button" id="zs3dRatingDone" autofocus>Done</button></header>
  <div id="zs3dRatingContent"></div>
 </dialog>
+<style>
+#wbGuide,#wbCharge{position:absolute;pointer-events:none}
+#wbCharge{inset:0;width:100%;height:100%}
+#wbGuide{top:calc(max(12px, env(safe-area-inset-top)) + 48px);left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:6px;width:min(96%,550px);font:650 14px/1.32 system-ui;color:#fff}
+#wbSteps,#wbHint{width:fit-content;max-width:100%;box-sizing:border-box;background:#061929ee;border:1px solid #bacde535;box-shadow:0 2px 9px #07192826}
+#wbSteps{display:flex;align-items:center;border-radius:30px;padding:5px 10px;gap:8px;font-size:12px}
+#wbSteps span{display:flex;gap:5px;align-items:center;color:#b6c9db}
+#walk4 #wbSteps b{display:grid;place-content:center;border-radius:50%;width:20px;height:20px;background:#283f51;color:#bfd2e0;font:800 12px/1 system-ui}
+#wbSteps i{width:18px;height:2px;background:#436074;border-radius:3px}
+#walk4 #wbSteps .wbDone b{background:#85f0d2;color:#082c32}
+#walk4 #wbSteps .wbDone{color:#91fadc}
+#walk4 #wbSteps .wbStep{color:#fff}
+#walk4 #wbSteps .wbStep b{background:#ffca75;color:#132435}
+#walk4 #wbSteps .wbDone+i{background:#91e7d1}
+#wbHint{padding:7px 13px;border-radius:12px;text-align:center;overflow-wrap:anywhere;text-wrap:balance}
+#wbHint[data-alert]{color:#ffda94}
+#walk4:is([data-routing],[data-linked]) :is(#wbTip,#wbTools,#wbSwitch,#wbRotate,#wbOrigin),
+#walk4[data-routing] #wbInfo,#walk4[data-linked] :is(#wbApply,#wbAim,#wbRemove,#wbOthers,#wbReticle),
+#walk4[data-climbing] :is(#wbGuide,#wbCharge),#walk4[data-linked] #wbCable{display:none!important}
+#walk4[data-routing] #wbAim:empty{display:none}
+#walk4[data-routing] #wbAim{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:72vw;top:calc(50% + 32px);background:#061825e6;font-size:13px}
+#walk4:is([data-linked],[data-routing]) footer{flex-direction:column;align-items:center;gap:6px;flex-wrap:nowrap;background:linear-gradient(transparent,#071626b3)}
+#walk4:is([data-linked],[data-routing]) footer :is(#wbFoot,#wbLinkRail,#wbOptions){max-width:535px;box-sizing:border-box;gap:5px;align-items:stretch;justify-content:center;width:100%}
+#walk4:is([data-routing],[data-linked]) footer button,#walk4 #wbLinkRail #wbOpenMap{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:0;max-width:172px;min-height:43px;font:680 13px/1.16 system-ui;flex:1 1 auto;padding:7px 5px;background:#091c2eec;color:#f2f7fc;border:1px solid #bed6eb66;border-radius:12px;white-space:normal}
+#walk4 #wbLinkRail #wbOpenMap,#walk4[data-linked] #wbContinue,#walk4[data-empty] #wbPlace{background:#86f6d8;color:#032b32;border-color:#c1ffeb}
+#walk4 #wbLinkRail #wbOpenMap{min-width:77px;flex:0 0 auto;padding:6px 12px}
+#walk4[data-routing] #wbLinkRail #wbEndpoint{font:650 16px/1.2 system-ui;border-radius:12px;min-height:43px;flex:1 1 170px}
+#walk4[data-routing] :is(#wbTray,#wbEndpoint){background:#0b2235f5;color:#edfffa;border-color:#99c4d5aa}
+#walk4[data-routing] #wbTray{flex:1 1 115px;max-width:34%}
+#walk4 #wbOptions button{min-height:36px;font-size:12px;max-width:220px;color:#b1ffe7}
+#walk4[data-linked] #wbInfo{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(100%,510px);box-sizing:border-box;font:700 13px/1.35 system-ui;padding:6px 12px;order:-1}
+#walk4[data-linked] #wbFoot{order:2}
+#walk4[data-linked] #wbFocus{display:none}
+#walk4[data-empty] :is(#wbLinkRail,#wbSteps,#wbFocus,#wbAim,#wbReticle){display:none!important}
+#walk4[data-empty] #wbGuide{top:39%}
+#walk4[data-routing] #wbRemove{color:#ffdab2}
+#walk4[data-routing] #wbMulti{color:#adffe0}
+#walk4[data-routing] #wbApply{font-size:15px;max-width:43%}
+#walk4[data-routing] #wbReticle{opacity:.88}
+#walk4:is([data-linked],[data-routing]) #wbGlove{bottom:0;width:min(34vw,38vh,380px)}
+#walk4[data-linked] #wbGlove{opacity:.94}
+#walk4[data-routing] #wbApply{right:max(15px,env(safe-area-inset-right))}
+#walk4:is([data-linked],[data-routing]) #wbTitle{overflow:hidden;min-width:0;text-overflow:ellipsis}
+#walk4:is([data-linked],[data-routing]) header{flex-wrap:nowrap;gap:5px}
+@media(max-width:430px){
+ #walk4:is([data-linked],[data-routing]) footer{padding-inline:8px}
+ #walk4:is([data-linked],[data-routing]) footer button{font-size:12px}
+ #walk4[data-routing] #wbLinkRail #wbOpenMap{min-width:68px;padding-inline:6px}
+ #walk4:is([data-linked],[data-routing]) #wbTitle{font-size:14px}
+ #walk4:is([data-linked],[data-routing]) header{padding-inline:9px}
+}
+@media(max-height:570px){
+ #walk4 #wbGuide{top:47px;font-size:12px;gap:3px}
+ #walk4 #wbHint{padding:4px 9px}
+ #walk4 #wbSteps{display:none}
+ #walk4:is([data-linked],[data-routing]) footer{left:max(108px,16%);right:max(108px,16%);padding:3px;gap:4px}
+ #walk4:is([data-linked],[data-routing]) footer button,#walk4[data-routing] #wbLinkRail :is(#wbOpenMap,#wbTray,#wbEndpoint){min-height:35px;padding-block:4px;font-size:12px}
+ #walk4[data-routing] #wbLinkRail #wbEndpoint{font-size:16px}
+ #walk4[data-linked] #wbInfo{display:none}
+ #walk4[data-routing] #wbAim{top:calc(50% + 19px);font-size:12px;padding:4px 9px}
+ #walk4[data-routing] #wbApply{font-size:12px;right:6px;padding:9px 6px}
+}
+@media(max-height:570px) and (max-width:560px){
+ #walk4:is([data-linked],[data-routing]) footer{left:5px;right:5px}
+ #walk4:is([data-linked],[data-routing]) :is(#wbPad,#wbApply){bottom:calc(var(--base,120px) + 5px)}
+}
+#walk4[data-editing-run] #wbTools{display:none}
+#walk4[data-editing-run] #wbFoot button{min-height:38px}
+#walk4[data-editing-run] #wbFoot #wbRuns{color:#a2ffe7}
+#walk4[data-routing]:not([data-empty]) #wbFoot button{min-width:0}
+@media(min-height:571px) and (max-width:804px), (max-aspect-ratio:1/1) {
+ #walk4:is([data-linked],[data-routing]) #wbGlove{bottom:calc(var(--base,120px) + 15px);width:min(44vw,38vh)}
+}
+@media(min-width:805px) and (min-height:571px){
+ #walk4[data-routing] #wbApply{right:min(26vw,26vh,244px)}
+}
+#walk4 #wbMap{
+ --sea:#78f3d4;--sun:#ffc475;--sub:#acc8d6;
+ padding:14px;margin:auto;width:min(96vw,980px);height:min(92vh,680px);height:min(94dvh,680px);
+ max-width:100vw;max-height:100dvh;box-sizing:border-box;border:1px solid #3e6277;border-radius:20px;
+ background:#0a1a29;color:#f4fbff;color-scheme:dark;font:500 14px/1.3 system-ui;touch-action:auto;overflow:hidden
+}
+#wbMap::backdrop{background:#010c18ba}
+#wbMap[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px}
+#walk4 #wbMap button{border-radius:11px;min-width:0;min-height:42px;padding:8px 12px;font-size:14px;box-shadow:none}
+#walk4 #wbMap button:focus-visible,#walk4 #wbMap input:focus-visible{outline:2px solid #9bdaff;outline-offset:0}
+#wbMap :is(.wmTop,.wmGuide,.wmTop>div,.wmScale){display:flex;align-items:center;gap:6px;min-width:0}
+#wbMap .wmTop{justify-content:space-between}
+#wbMap .wmTop>div{gap:2px;padding:3px;background:#05111c;border-radius:13px}
+#wbMap .wmTop>div button{background:none;color:var(--sub);border:none}
+#wbMap .wmTop>div button[aria-pressed=true]{background:#1b414b;color:var(--sea)}
+#wbMap .wmGuide{gap:10px;min-height:46px}
+#wbMap .wmGuide>div,#wbMapList button>span:last-child{min-width:0;flex:1}
+#wbMap :is(b,small){display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#wbMap b{font-size:15px;font-weight:680}
+#wbMap small{color:var(--sub);font-size:12px;font-weight:500;margin-top:2px}
+#wbMap #wbMapHint[data-error]{color:#ffb090;white-space:normal;overflow-wrap:anywhere}
+#wbMap #wbMapChange{color:var(--sun);border-color:#a68351}
+#wbMap #wbMapStep,#wbMap #wbMapList .wmNumber{display:grid;place-items:center;min-width:30px;height:30px;padding:0 4px;box-sizing:border-box;border-radius:20px;background:var(--sea);color:#082433;font:750 14px system-ui}
+#wbMap[data-from] #wbMapStep,#wbMap #wbMapList button[data-linked] .wmNumber,#wbMap #wbMapList button[data-run-index] .wmNumber{background:var(--sun)}
+#wbMap .wmBody{display:grid;min-height:0;min-width:0;grid-template-columns:minmax(0,1.55fr) minmax(216px,1fr);gap:12px}
+#wbMap .wmChart{position:relative;background:#091625;border:1px solid #284759;border-radius:13px;overflow:hidden}
+#wbMapPlan{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#wbMapPlan:active{cursor:grabbing}
+#wbMap .wmScale{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);gap:3px}
+#wbMap .wmScale button{min-width:40px;min-height:36px;background:#112b3cee;font-size:17px;padding:3px 8px}
+#wbMap .wmScale #wbMapFit{font-size:13px}
+#wbMap .wmMenu{display:grid;min-width:0;min-height:0;grid-template-rows:auto minmax(0,1fr);gap:7px}
+#wbMap #wbMapSearch{display:block;box-sizing:border-box;width:100%;min-width:0;height:43px;margin:0;padding:7px 11px;background:#102838;border:1px solid #35566a;border-radius:11px;color:white;font:500 16px system-ui;touch-action:manipulation;user-select:text;-webkit-user-select:text}
+#wbMapSearch::placeholder{color:#9eb7c9}
+#wbMapList{min-height:0;overflow:auto;padding:2px;overscroll-behavior:contain;touch-action:pan-y;display:flex;gap:5px;flex-direction:column;scroll-padding:4px;color:var(--sub)}
+#walk4 #wbMapList button{display:flex;flex:none;width:100%;align-items:center;gap:10px;text-align:left;min-height:56px;background:#122a3c;border:1px solid transparent;touch-action:pan-y;padding:7px 10px}
+#wbMapList button::after{content:'';width:7px;height:7px;border:2px solid var(--sub);border-left:0;border-bottom:0;transform:rotate(45deg);margin-right:4px}
+#wbMap #wbMapList button[data-linked]{background:#282f34}
+#wbMap #wbMapList button[data-highlight]{background:#154248;border-color:#66d9cb}
+#wbMap #wbMapList button[data-highlight] .wmNumber{background:var(--sea)}
+@media(max-width:640px) and (orientation:portrait){
+ #wbMap .wmBody{grid-template-columns:minmax(0,1fr);grid-template-rows:48% minmax(0,1fr);gap:8px}
+}
+@media(max-width:520px),(max-height:515px){
+ #walk4 #wbMap{padding:9px;height:96dvh;gap:6px}
+ #walk4 #wbMap button{font-size:13px;padding:6px 9px;min-height:38px}
+ #walk4 #wbMap #wbMapList button{min-height:50px;padding:6px 8px;gap:7px}
+ #wbMap .wmGuide{gap:7px;min-height:41px}
+ #wbMap b{font-size:14px}
+ #wbMap .wmMenu{gap:4px}
+ #wbMap #wbMapSearch{height:39px}
+ #wbMap .wmScale button{min-width:40px;font-size:16px;padding:4px}
+ #wbMap .wmTop>div{padding:2px}
+}
+@media(max-height:390px){
+ #walk4 #wbMap{height:98dvh;padding-block:5px;gap:3px}
+ #wbMap .wmBody{gap:6px}
+ #walk4 #wbMap button{min-height:34px;padding-block:5px}
+ #wbMap #wbMapSearch{height:36px}
+}
+</style>
 <dialog id="walk4" aria-label="Walk and build">
 <header><strong id="wbTitle">Furniture design</strong><button id="wbUndo">Undo</button><button id="wbCancel">Cancel</button><button id="wbSave">Done</button></header>
 <div id="wbView"><canvas id="wbWorld"></canvas><canvas id="wbScreen" tabindex="0" aria-label="First-person editor. Drag to look, use the thumb stick or WASD to walk."></canvas>
@@ -3022,16 +3159,56 @@ body.cctvWorkspace .busy{z-index:120}
 <canvas id="wbHands" width="1" height="1" aria-hidden="true" hidden></canvas>
 <svg id="wbReticle" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1v8m0 8v8M1 13h8m8 0h8" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="13" cy="13" r="1.5" fill="#fff"/></svg>
 <div id="wbLevel" hidden></div><div id="wbStairs" hidden><button id="wbStairA" hidden></button><button id="wbStairB" hidden></button></div>
+<div id="wbGuide" hidden>
+ <div id="wbSteps" aria-hidden="true"><span><b>1</b>Start</span><i></i><span><b>2</b>Finish</span><i></i><span><b>✓</b>Linked</span></div>
+ <div id="wbHint" role="status" aria-live="polite"></div>
+</div>
+<canvas id="wbCharge" width="1" height="1" aria-hidden="true" hidden></canvas>
 <div id="wbTip"></div><div id="wbAim"></div><div id="wbPad" aria-label="Walk. Drag to the outer ring to sprint"><i></i></div><button id="wbApply"></button></div>
 <footer>
 <nav id="wbTools"><button data-kit="sofa"></button><button data-kit="chair"></button><button data-kit="table"></button><button data-kit="desk"></button><button data-kit="bed"></button><button data-kit="shelf"></button><button data-kit="wire"><svg viewBox="0 0 40 30" width="42" height="37"><path d="M4 4v18q0 8 9 3L30 6q6-4 6 3v17" stroke="#f59a4b" fill="none" stroke-width="4" stroke-linecap="round"/></svg>Cable</button><button id="wbMore" aria-label="Browse all objects" aria-haspopup="dialog"><b>•••</b>More</button></nav>
 <nav id="wbSplice" hidden aria-label="Replace a cable section"><button id="wbFromStart">From start</button><button id="wbSurface">Auto depth</button><button id="wbToEnd">To end</button><button id="wbDropEdit">Cancel edit</button></nav>
-<nav id="wbCable"><button id="wbPencil" aria-label="Edit cable with pencil"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>Edit</button><button id="wbNext">Next run</button><select id="wbRunTray" aria-label="Route for this cable" hidden></select><button id="wbRepeat" type="button" hidden>Same start</button><button id="wbBack">Nearer</button><button id="wbFar">Further</button><button id="wbDown">−10 cm</button><button id="wbUp">+10 cm</button></nav>
+<nav id="wbCable"><button id="wbPencil" aria-label="Edit cable with pencil"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>Pencil</button><button id="wbNext">Next run</button><select id="wbRunTray" aria-label="Route for this cable" hidden></select><button id="wbRepeat" type="button" hidden>Same start</button><button id="wbBack">Nearer</button><button id="wbFar">Further</button><button id="wbDown">−10 cm</button><button id="wbUp">+10 cm</button></nav>
 <nav id="wbSize" hidden aria-label="Furniture length"><button id="wbShorter" aria-label="Shorten by ten centimetres">−</button><input id="wbLength" aria-label="Length in centimetres" type="range" min="60" max="600" step="1"><button id="wbLonger" aria-label="Extend by ten centimetres">+</button><button id="wbResetSize" title="Reset to original length">Length</button></nav>
 <nav id="wbMount" hidden><input type="text" id="wbSymbolName" placeholder="Name (optional)" maxlength="24" autocomplete="off" aria-label="Optional name" hidden><button id="wbLower">−10 cm</button><button id="wbHigher">+10 cm</button></nav>
-<div id="wbLinkRail" hidden><select id="wbEndpoint" hidden aria-label="Cable endpoint"></select><select id="wbTray" aria-label="Route for new cable" hidden></select></div>
-<nav id="wbFoot"><button type="button" id="wbMulti" aria-haspopup="dialog" hidden>Run several</button><button id="wbSwitch" hidden>Devices</button><button id="wbConnect" hidden>New cable</button><button id="wbZoomOut" hidden aria-label="Zoom out">−</button><button id="wbZoomIn" hidden aria-label="Zoom in">+</button><button id="wbRotate">Rotate</button><button id="wbFocus">Centre</button><button id="wbOthers" hidden aria-pressed="false" aria-label="Show other cable runs">Show all</button><button id="wbOrigin">Fire here</button><button id="wbRemove">Remove top</button></nav>
+<div id="wbLinkRail" hidden><button type="button" id="wbOpenMap" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M2 5 9 2l6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg> Map</button>
+<select id="wbEndpoint" hidden aria-label="Cable endpoint"></select><select id="wbTray" aria-label="Route for new cable" hidden></select></div>
+<nav id="wbOptions" hidden><button type="button" id="wbSwap">Try another route</button><button type="button" id="wbAgain">Same start</button></nav>
+<nav id="wbFoot"><button type="button" id="wbContinue" hidden>Carry on</button>
+<button type="button" id="wbPlace" hidden>Add devices</button>
+<button type="button" id="wbLines" hidden>Trays</button>
+<button type="button" id="wbRuns" aria-haspopup="dialog" hidden>Runs</button>
+<button type="button" id="wbAdjust" hidden>Edit</button>
+<button type="button" id="wbMulti" aria-haspopup="dialog" hidden>Run several</button><button id="wbSwitch" hidden>Devices</button><button id="wbConnect" hidden>New cable</button><button id="wbZoomOut" hidden aria-label="Zoom out">−</button><button id="wbZoomIn" hidden aria-label="Zoom in">+</button><button id="wbRotate">Rotate</button><button id="wbFocus">Centre</button><button id="wbOthers" hidden aria-pressed="false" aria-label="Show other cable runs">Show all</button><button id="wbOrigin">Fire here</button><button id="wbRemove">Remove top</button></nav>
 <div id="wbInfo"></div></footer>
+<dialog id="wbMap" aria-label="Cable map">
+ <div class="wmTop">
+  <div role="group" aria-label="Choose from the map">
+   <button type="button" id="wbMapDevices">Devices</button>
+   <button type="button" id="wbMapRuns">Existing runs</button>
+  </div>
+  <button type="button" id="wbMapClose" autofocus>Close</button>
+ </div>
+ <div class="wmGuide">
+  <span id="wbMapStep" aria-hidden="true">1</span>
+  <div role="status"><b id="wbMapTitle"></b><small id="wbMapHint"></small></div>
+  <button type="button" id="wbMapChange" hidden>Change start</button>
+ </div>
+ <div class="wmBody">
+  <div class="wmChart">
+   <canvas id="wbMapPlan" aria-label="Tap a numbered device or choose from the list. Drag to pan and pinch to zoom."></canvas>
+   <div class="wmScale">
+    <button type="button" id="wbMapOut" aria-label="Zoom out">−</button>
+    <button type="button" id="wbMapFit">Fit</button>
+    <button type="button" id="wbMapIn" aria-label="Zoom in">+</button>
+   </div>
+  </div>
+  <div class="wmMenu">
+   <input id="wbMapSearch" type="search" autocapitalize="none" autocomplete="off" aria-label="Search by name or number">
+   <div id="wbMapList"></div>
+  </div>
+ </div>
+</dialog>
 <dialog id="wbBundle" aria-labelledby="wbBundleTitle">
  <div class="wbPair"><div><strong id="wbBundleTitle">Run several cables</strong><small id="wbBundleStart"></small></div><button type="button" id="wbBundleCancel" autofocus>Cancel</button></div>
  <div class="wbPair wbArrange"><select id="wbBundleTray" aria-label="Tray for all cables"></select><div><span id="wbBundleBed"></span><div id="wbBundleLanes" aria-hidden="true"></div></div></div>
@@ -3306,7 +3483,7 @@ body.cctvWorkspace .busy{z-index:120}
   <div id="zs3dFirstDrawer" hidden>
    <div class="firstHeading">First person</div>
    <button type="button" id="zs3dDeviceFirst">Place devices<small>Aim, place and connect equipment</small></button>
-   <button type="button" id="zs3dRouteFirst">Cable router<small id="zs3dRouteHint"></small></button>
+   <button type="button" id="zs3dRouteFirst">Run cables<small id="zs3dRouteHint"></small></button>
    <button type="button" id="zs3dDesignFirst">Furniture design<small id="zs3dDesignHint"></small></button>
    <label class="interiorChoice" for="zs3dInterior">Interior
     <select id="zs3dInterior">
@@ -7275,7 +7452,8 @@ function cbCctvEnds(link,data=state){
  const usable=new Set(SYSTEM_DEVICE_LIBRARIES.cctv.devices);
  const device=id=>(data.symbols||[]).find(o=>o.id===id&&usable.has(o.type)&&o.type!=='cctvPost'&&recordState(o)!=='removed');
  const a=device(link.sourceId),b=device(link.targetId);
- return a&&b&&(Math.hypot(a.x-b.x,a.y-b.y)>.0001)?[a,b]:null;
+ const vertical=a&&b&&Number.isFinite(a.survey3d?.height)&&Number.isFinite(b.survey3d?.height)&&Math.abs(a.survey3d.height-b.survey3d.height)>=.01;
+ return a&&b&&(vertical||Math.hypot(a.x-b.x,a.y-b.y)>.0001)?[a,b]:null;
 }
 function cbCctvLabel(link,data=state){
  const title=id=>{const o=(data.symbols||[]).find(s=>s.id===id);return o?(o.systemData?.name||o.reference||symbolNames[o.type]||'Device'):'Missing equipment'};
@@ -11134,7 +11312,7 @@ function toolRows(){
  add('Device','StampOpen','Place symbols','3D · Tap the floor to place symbols.','markers routes equipment devices');
  add('First','DeviceFirst','Place devices','First person · Aim, place and connect.','equipment call point cameras pir detectors smoke');
  add('First','DesignFirst','Furniture design',el('DesignHint').textContent,'objects desk chairs bed shelves build fuel');
- add('First','RouteFirst','Cable router',el('RouteHint').textContent,'as fit asfit wires bend run connect devices');
+ add('First','RouteFirst','Run cables',el('RouteHint').textContent,'as fit asfit wires bend run connect devices');
  add('View','WireOpen','Edit 3D as-fit','Adjust existing cable routes.','asfit wire height');
  add('View','AllFloors','Switch floors',el('AllFloors').textContent,'levels stairs storey');
  add('View','FloorChoices','Choose a floor','Open a level for editing.','levels stairs');
@@ -19012,6 +19190,58 @@ function interiorCeiling(fixtures){
  return fixtures.reduce((n,o)=>Math.max(n,o.z+
   (overheadKinds.has(o.kind)||zsModelKinds.has(o.kind)?equipmentMesh(o.kind).top:equipmentMesh(o.kind).radius)),2.7);
 }
+// Join only the display geometry. Survey segments, collision checks,
+// device mounts and the individual gaps for openings keep their IDs.
+const interiorRunCache=new WeakMap();
+function interiorWallRuns(walls){
+ const cached=interiorRunCache.get(walls);
+ if(cached)return cached;
+ const lines=new Map(),runs=[],ends=new Map();
+ const mm=v=>Math.round(v*1000);
+ function endpoint(run,x,y,ux,uy,property){
+  const key=mm(x)+':'+mm(y);
+  if(!ends.has(key))ends.set(key,[]);
+  ends.get(key).push({run,property,x,y,ux,uy});
+ }
+ // Use a canonical direction so a split seam can also be joined when
+ // adjacent rooms trace the same partition in opposite directions.
+ for(const {x,y,dx,dy,kind} of walls){
+  if(kind!=='wall')continue;
+  const span=Math.hypot(dx,dy);
+  if(span<.0001)continue;
+  const reverse=Math.abs(dx)>1e-8?dx<0:dy<0;
+  const ux=(reverse?-dx:dx)/span,uy=(reverse?-dy:dy)/span;
+  const key=Math.round(ux*1e7)+':'+Math.round(uy*1e7)+':'+mm(y*ux-x*uy);
+  const a=reverse?x+dx:x,b=reverse?y+dy:y;
+  if(!lines.has(key))lines.set(key,[]);
+  lines.get(key).push({x:a,y:b,ux,uy,s:a*ux+b*uy,span});
+ }
+ for(const parts of lines.values()){
+  parts.sort((a,b)=>a.s-b.s);
+  for(let i=0;i<parts.length;){
+   const {x,y,ux,uy,s,span}=parts[i++];
+   let end=s+span;
+   while(i<parts.length&&parts[i].s<=end+.0005){
+    const next=parts[i++];
+    end=Math.max(end,next.s+next.span);
+   }
+   const length=end-s,dx=ux*length,dy=uy*length;
+   const run={x,y,dx,dy,kind:'wall',startJoin:null,endJoin:null};
+   endpoint(run,x,y,ux,uy,'startJoin');
+   endpoint(run,x+dx,y+dy,-ux,-uy,'endJoin');
+   runs.push(run);
+  }
+ }
+ for(const pair of ends.values())if(pair.length===2){
+  const [a,b]=pair;
+  const limit=.45*Math.min(Math.hypot(a.run.dx,a.run.dy),Math.hypot(b.run.dx,b.run.dy));
+  const x=(a.x+b.x)/2,y=(a.y+b.y)/2;
+  a.run[a.property]={x,y,ux:b.ux,uy:b.uy,limit,first:true};
+  b.run[b.property]={x,y,ux:a.ux,uy:a.uy,limit,first:false};
+ }
+ interiorRunCache.set(walls,runs);
+ return runs;
+}
 function roomGPU(canvas){
  const gl=canvas.getContext('webgl',{antialias:true,alpha:false});
  if(!gl)return null;
@@ -19032,7 +19262,9 @@ function roomGPU(canvas){
  void main(){
  vec3 world=orient(pos)+mount;
  vec3 v=world-eye;float f=dot(v.xy,view.xy),z=f*view.z+v.z*view.w;
- gl_Position=vec4(dot(v.xy,vec2(-view.y,view.x))*lens.x,(v.z*view.z-f*view.w)*lens.y,z*1.0005-.06,z);
+ // Keep the 30 mm near plane. An infinite far plane keeps long
+ // warehouse walls in view when turning across the old 120 m limit.
+ gl_Position=vec4(dot(v.xy,vec2(-view.y,view.x))*lens.x,(v.z*view.z-f*view.w)*lens.y,z-.06,z);
  surface=world;N=orient(nor);C=col;M=mode;
  if(mode>10.5){
   vec2 q=pos.xy/lens;
@@ -19584,20 +19816,54 @@ function roomGPU(canvas){
     }
    }
   }
-  // Close the outside of corners, leaving opening jambs and free ends
-  // at their surveyed positions. Slabs and trims share one local axis.
-  const ends=new Map(),key=(x,y)=>Math.round(x*1000)+':'+Math.round(y*1000);
-  for(const a of layout.walls)if(a.kind==='wall'){
-   for(const k of [key(a.x,a.y),key(a.x+a.dx,a.y+a.dy)])ends.set(k,(ends.get(k)||0)+1);
+  // Give both sides of a turn the same mitre. Carry it through the
+  // skirting, chair rail and cornice at their own respective depths.
+  function slab(run,bottom,top,d,col,mode){
+   const {x,y,dx,dy,startJoin,endJoin}=run;
+   const len=Math.hypot(dx,dy),tx=dx/len,ty=dy/len;
+   const half=d/2,rgb=shade(col);
+   function face(a,b,nx,ny){
+    for(const [p,z] of [[a,bottom],[b,bottom],[b,top],[a,bottom],[b,top],[a,top]])
+     mesh.push(p[0],p[1],z,...rgb,nx,ny,0,mode);
+   }
+   function cap(a,b,c){
+    for(const s of [-1,1])for(const p of [a,b,c])
+     mesh.push(p[0],p[1],s>0?top:bottom,...rgb,0,0,s,mode);
+   }
+   function cut(px,py,ux,uy,join){
+    if(join){px=join.x;py=join.y;}
+    let k=0;
+    if(join)k=(ux*join.uy-uy*join.ux)/Math.max(1e-10,1-ux*join.ux-uy*join.uy);
+    // At acute turns a full mitre could protrude through the near
+    // plane, or invert a short return. Put a bevel across the tip.
+    const bevel=join&&(Math.abs(k)>1.000001||Math.abs(k)*half>join.limit);
+    const slope=bevel?0:k;
+    const vx=(ux*slope-uy)*half,vy=(uy*slope+ux)*half;
+    const left=[px+vx,py+vy],right=[px-vx,py-vy];
+    if(!join)face(left,right,-ux,-uy);
+    else if(bevel&&join.first){
+     const s=Math.sign(k),a=k>0?right:left;
+     const b=[px-s*join.uy*half,py+s*join.ux*half];
+     const n=Math.hypot(ux+join.ux,uy+join.uy);
+     face(a,b,-(ux+join.ux)/n,-(uy+join.uy)/n);
+     cap([px,py],a,b);
+    }
+    return [left,right];
+   }
+   const [a,b]=cut(x,y,tx,ty,startJoin);
+   const [c,e]=cut(x+dx,y+dy,-tx,-ty,endJoin);
+   face(a,e,-ty,tx);face(b,c,ty,-tx);
+   cap(a,b,c);cap(a,c,e);
   }
-  function section(x,y,dx,dy,kind){
+  function section(x,y,dx,dy,kind,run){
    const length=Math.hypot(dx,dy),t=Math.atan2(dy,dx);
    if(length<.001)return;
    const ux=dx/length,uy=dy/length;
    function part(s,z,w,d,r,col,mode=0){
     if(w>.0001&&r>.0001)box(x+ux*s,y+uy*s,z,w,d,r,col,0,mode,t);
    }
-   const strip=(bottom,top,d,col,mode=0)=>part(length/2,(bottom+top)/2,length,d,top-bottom,col,mode);
+   const strip=(bottom,top,d,col,mode=0)=>run?slab(run,bottom,top,d,col,mode):
+    part(length/2,(bottom+top)/2,length,d,top-bottom,col,mode);
    if(kind==='door'){
     strip(2.16,h,depth,'#ffffff',5);
     strip(h-(cabin?.129:.062),h,depth+.042,frame,wood);
@@ -19621,16 +19887,15 @@ function roomGPU(canvas){
     for(let i=1;i<panes;i++)part(length*i/panes,1.515,.044,.086,1.15,frame,wood);
     if(cabin)strip(1.67,1.706,.069,frame,wood);
    }else{
-    const start=ends.get(key(x,y))>1?interiorHalfWall:0;
-    const end=ends.get(key(x+dx,y+dy))>1?interiorHalfWall:0;
-    part((length+end-start)/2,h/2,length+start+end,depth,h,'#ffffff',5);
+    strip(0,h,depth,'#ffffff',5);
     if(office)strip(.898,.931,depth+.023,'#526e76');
    }
    strip(0,cabin?.147:.116,depth+.032,trim,wood);
    strip(cabin?.125:.098,cabin?.15:.118,depth+.04,frame,wood);
    strip(h-(cabin?.129:.062),h,depth+.042,frame,wood);
   }
-  for(const a of layout.walls)section(a.x,a.y,a.dx,a.dy,a.kind);
+  for(const a of interiorWallRuns(layout.walls))section(a.x,a.y,a.dx,a.dy,a.kind,a);
+  for(const a of layout.walls)if(a.kind==='glass')section(a.x,a.y,a.dx,a.dy,a.kind);
   for(const q of site.doors)section(q.a.x,q.a.y,q.b.x-q.a.x,q.b.y-q.a.y,'door');
   // Draw the first treads, contrasting edges and balusters at the mapped landing.
   const seen=new Set();
@@ -20565,12 +20830,188 @@ function suggestedHeight(k){
   const start=repeatStart(rows[run]);if(!start)return;
   choose('link');connectTo(start);paint();
  };
+ // Suggest routes for a new device link only. Search in metres on the
+ // finished faces, then retain the exact survey endpoints and riser bases.
+ function smartWalkPaths(row){
+  const a=row.points[0],b=row.points.at(-1),[A,B]=displayPath(row,[a,b]);
+  const options=[],seen=new Set(),high=Math.max(a.z,b.z),ceiling=row.start.ceiling||row.end.ceiling;
+  const level=ceiling?(row.start.ceiling&&row.end.ceiling?high:row.start.ceiling?a.z:b.z):Math.max(2.4,high);
+  const sep=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+  const pad=interiorHalfWall+.009,face=interiorHalfWall+.014,walls=[];
+  for(const edge of [...layout.walls,...(layout.openings||[])]){
+   const {x,y,dx,dy,kind}=edge,d=Math.hypot(dx,dy);
+   if(d<.001)continue;
+   const u=dx/d,v=dy/d,r=pad+.015;
+   walls.push({x,y,u,v,d,kind,loX:Math.min(x,x+dx)-r,hiX:Math.max(x,x+dx)+r,
+    loY:Math.min(y,y+dy)-r,hiY:Math.max(y,y+dy)+r});
+  }
+  // Clip the span to both axes of the solid wall footprint. A centre-line
+  // test alone misses a bend buried just inside the face or jamb.
+  function clear(p,q,z){
+   const x0=Math.min(p.x,q.x),x1=Math.max(p.x,q.x),y0=Math.min(p.y,q.y),y1=Math.max(p.y,q.y);
+   for(const w of walls){
+    if(x1<w.loX||x0>w.hiX||y1<w.loY||y0>w.hiY||w.kind==='opening'&&z>2.16)continue;
+    const x=p.x-w.x,y=p.y-w.y,dx=q.x-p.x,dy=q.y-p.y;
+    let lo=0,hi=1;
+    const slab=(s,d,a,b)=>{
+     if(Math.abs(d)<1e-9)return a<=s&&s<=b;
+     const u=(a-s)/d,v=(b-s)/d;
+     lo=Math.max(lo,Math.min(u,v));hi=Math.min(hi,Math.max(u,v));
+     return lo<=hi;
+    };
+    if(slab(x*w.u+y*w.v,dx*w.u+dy*w.v,-.012,w.d+.012)&&
+       slab(y*w.u-x*w.v,dy*w.u-dx*w.v,-pad,pad))return false;
+   }
+   return true;
+  }
+  // Stacked equipment needs only the rise or drop, even on a plan where
+  // one housing projects further from the wall than the other.
+  if(Math.abs(a.z-b.z)>1e-6&&(Math.hypot(a.x-b.x,a.y-b.y)<=.0001||sep(A,B)<.025)){
+   return clear(A,B,Math.min(a.z,b.z))?[{name:'Vertical',points:[a,b]}]:[{name:'Check route',points:[a,b],review:true}];
+  }
+  // Adjacent pieces of the same wall can be separate plan strokes.
+  // Require continuous backing for a low run, including at inside corners.
+  function supported(p,q){
+   const d=sep(p,q);if(d<.045)return false;
+   const u=(q.x-p.x)/d,v=(q.y-p.y)/d,parts=[];
+   for(const w of walls){
+    if(w.kind!=='wall'||Math.abs(u*w.v-v*w.u)>.012)continue;
+    const x=w.x-p.x,y=w.y-p.y,k=u*y-v*x;
+    if(Math.abs(Math.abs(k)-face)>.02||Math.abs(Math.abs((w.y-q.y)*w.u-(w.x-q.x)*w.v)-face)>.02)continue;
+    const s=x*u+y*v,t=s+w.d*(u*w.u+v*w.v);
+    parts.push([Math.min(s,t),Math.max(s,t)]);
+   }
+   let until=0;
+   for(const [lo,hi] of parts.sort((a,b)=>a[0]-b[0])){
+    if(lo>until+.025)break;
+    until=Math.max(until,hi);if(until>=d-.025)return true;
+   }
+   return false;
+  }
+  // An axis-aligned elbow shares one survey coordinate with its device.
+  // On an angled face that substitution would skew an orthogonal span.
+  const coord=(x,k,size)=>{
+   const other=k==='x'?'y':'x',span=k==='x'?site.h:site.w;
+   if(Math.abs(x-A[k])<1e-7&&Math.abs(A[other]-a[other]*span)<1e-7)return a[k];
+   if(Math.abs(x-B[k])<1e-7&&Math.abs(B[other]-b[other]*span)<1e-7)return b[k];
+   return x/size;
+  };
+  function offer(name,turns,z){
+   if(options.length>=3)return;
+   const points=[a];
+   if(Math.abs(a.z-z)>1e-6)points.push(point(a.x,a.y,z));
+   for(const p of turns){
+    if(!(p.x>=0&&p.y>=0&&p.x<=site.w&&p.y<=site.h))return;
+    points.push(point(coord(p.x,'x',site.w),coord(p.y,'y',site.h),z));
+   }
+   if(Math.abs(b.z-z)>1e-6)points.push(point(b.x,b.y,z));
+   points.push(b);
+   const shown=displayPath(row,points);
+   for(let i=1;i<shown.length;i++){
+    const p=shown[i-1],q=shown[i];
+    if(Math.abs(p.z-q.z)<1e-6&&sep(p,q)<.025)return;
+    if(!clear(p,q,Math.min(p.z,q.z)))return;
+   }
+   const key=shown.map(p=>[p.x,p.y,p.z].map(x=>x.toFixed(3)).join(',')).join('/');
+   if(seen.has(key))return;
+   seen.add(key);options.push({name,points});
+  }
+  const corners=[point(B.x,A.y),point(A.x,B.y)];
+  const straight=Math.min(Math.abs(B.x-A.x),Math.abs(B.y-A.y))<.025;
+  let wallTurns;
+  if(!ceiling){
+   if(supported(A,B))wallTurns=[];
+   else{
+    // Intersect the two offset mounting lines, including non-square rooms.
+    const faces=p=>walls.filter(w=>{
+     const x=p.x-w.x,y=p.y-w.y,t=x*w.u+y*w.v;
+     return w.kind==='wall'&&t>=-.025&&t<=w.d+.025&&Math.abs(Math.abs(y*w.u-x*w.v)-face)<.02;
+    }).slice(0,4);
+    const first=faces(A),last=faces(B),candidates=[];
+    for(const s of first)for(const t of last){
+     const den=s.u*t.v-s.v*t.u;if(Math.abs(den)<.45)continue;
+     const k=((B.x-A.x)*t.v-(B.y-A.y)*t.u)/den;
+     const p=point(A.x+s.u*k,A.y+s.v*k),d=sep(A,p)+sep(p,B);
+     if(d>1.65*sep(A,B)||d>14||!supported(A,p)||!supported(p,B))continue;
+     candidates.push({p,d});
+    }
+    if(candidates.length)wallTurns=[candidates.sort((x,y)=>x.d-y.d)[0].p];
+   }
+   if(wallTurns)offer(wallTurns.length?'Inside corner':'Along wall',wallTurns,high);
+  }
+  const before=options.length;
+  if(wallTurns)offer('Overhead',wallTurns,level);
+  if(!wallTurns||wallTurns.length){
+   const backed=p=>(supported(A,p)?sep(A,p):0)+(supported(p,B)?sep(p,B):0);
+   const plans=straight?[[]]:corners.sort((p,q)=>backed(q)-backed(p)).map(p=>[p]);
+   for(const via of plans)offer(options.length>before||wallTurns?'Other corner':'Overhead',via,level);
+  }
+  if(wallTurns&&options.length<3&&Math.abs(a.z-b.z)>.15)offer('Lower run',wallTurns,Math.min(a.z,b.z));
+  // If both simple elbows are blocked, search a small grid through door
+  // openings and just beyond wall ends. Costs favour fewer, longer spans.
+  if(!options.length&&walls.length){
+   const axes=(k,size)=>{
+    const lo=Math.min(A[k],B[k]),hi=Math.max(A[k],B[k]);
+    const values=new Set(),result=[...new Set([lo,hi])];
+    for(const w of walls){
+     values.add(k==='x'?w.loX-.025:w.loY-.025);
+     values.add(k==='x'?w.hiX+.025:w.hiY+.025);
+     if(w.kind==='opening')values.add(w[k]+(k==='x'?w.u:w.v)*w.d/2);
+    }
+    const rank=n=>Math.max(0,lo-n,n-hi)+.02*Math.abs(n-(lo+hi)/2);
+    for(const v of [...values].sort((a,b)=>rank(a)-rank(b))){
+     if(v>.012&&v<size-.012&&result.every(t=>Math.abs(t-v)>.11))result.push(v);
+     if(result.length>=22)break;
+    }
+    return result.sort((x,y)=>x-y);
+   };
+   const xs=axes('x',site.w),ys=axes('y',site.h),nx=xs.length;
+   const nodes=ys.flatMap(y=>xs.map(x=>point(x,y)));
+   const index=p=>ys.indexOf(p.y)*nx+xs.indexOf(p.x),start=index(A),goal=index(B);
+   const pass=new Int8Array(2*nodes.length);
+   function detour(first){
+    const cost=new Float64Array(pass.length).fill(Infinity),prev=new Int32Array(pass.length).fill(-1);
+    const seed=start*2+first,queue=[{id:seed,f:0,g:0}];
+    cost[seed]=0;
+    while(queue.length){
+     queue.sort((a,b)=>b.f-a.f);
+     const {id,g}=queue.pop(),i=id>>1,axis=id&1,p=nodes[i];
+     if(g>cost[id])continue;
+     if(i===goal){
+      const turns=[];
+      for(let k=id;prev[k]>=0;k=prev[k])if((k&1)!==(prev[k]&1))turns.unshift(nodes[prev[k]>>1]);
+      if(turns.length<=7&&g<sep(A,B)*3+8)offer(options.length?'Other way':'Around wall',turns,level);
+      return;
+     }
+     for(const d of [0,1]){
+      if(i===start&&d!==first)continue;
+      for(const sign of [-1,1]){
+       const j=i+sign*(d?nx:1),q=nodes[j];
+       if(!q||!d&&q.y!==p.y||j===start)continue;
+       const edge=Math.min(i,j)*2+d,next=j*2+d;
+       const total=g+Math.abs(q.x-p.x)+Math.abs(q.y-p.y)+(d===axis?0:.32);
+       if(total>=cost[next])continue;
+       if(!pass[edge])pass[edge]=clear(p,q,level)?1:-1;
+       if(pass[edge]<0)continue;
+       cost[next]=total;prev[next]=id;
+       queue.push({id:next,g:total,f:total+Math.abs(B.x-q.x)+Math.abs(B.y-q.y)});
+      }
+     }
+    }
+   }
+   detour(0);detour(1);
+   const score=p=>length(p.points)+.32*p.points.length;
+   options.sort((p,q)=>score(p)-score(q));
+   options.forEach((p,i)=>{p.name=i?'Other way':'Around wall';});
+  }
+  return options.length?options:[{name:'Check route',points:row.points.slice(),review:true}];
+ }
  function makeWalkLink(o,candidateRows){
   if(o===source||o.id===source.id)return {error:'Choose a different device.'};
   let a=source,b=o;
   const joins=(p,q)=>p===a.id&&q===b.id||p===b.id&&q===a.id;
   if(candidateRows.some(r=>joins(r.leg.from,r.leg.to)))return {error:'These devices already have a cable.'};
-  if(Math.hypot((a.x-b.x)/site.w,(a.y-b.y)/site.h)<=.0001)return {error:'Choose a different plan position.'};
+  if(Math.hypot((a.x-b.x)/site.w,(a.y-b.y)/site.h)<=.0001&&Math.abs(heightOf(a)-heightOf(b))<.01)return {error:'Choose a different position or height.'};
   let link=null;
   if(!site.demo&&['security','cctv'].includes(site.discipline)){
    const data=book.find(q=>q.local===site).data;
@@ -20774,28 +21215,597 @@ function suggestedHeight(k){
   paint();
  };
 
- function connectTo(o){
-  if(!o)return;
-  if(!source){source=o;fillEndpoints();dirty=true;return;}
-  const {error,row}=makeWalkLink(o,rows);
-  if(error){say(error);return;}
+ // A first tap holds one device. A second makes a single undoable run.
+ // Keep the proposal separate from the floor until the second tap.
+ let cableTargets=[],pressTarget=null,hoverTarget=null,proposal=null,linked=null,charge=null;
+ const chargeLayer=btn('Charge'),light=chargeLayer.getContext('2d');
+ const routeName=o=>o.name||typeName(o.glyph||o.type);
+ const guideSteps=Array.from(btn('Steps').querySelectorAll('span'));
+ const cableLabel=n=>n+(n===1?' run':' runs');
+ function cableFeedback(done){
+  try{
+   if(uiHaptics&&navigator.vibrate)navigator.vibrate(done?18:8);
+   if(!cbSound)return;
+   if(!done)cbBellTone(535,0,.095,.035);
+   else{
+    const tone=520*Math.pow(2,Math.min(7,rows.filter(r=>r.draft).length-1)/12);
+    cbBellTone(tone,0,.17,.053);cbBellTone(tone*1.5,.085,.24,.042);
+   }
+  }catch{}
+ }
+ function cableGuide(hint,alert=false){
+  const n=linked?2:source?1:0;
+  if(btn('Steps').dataset.phase!==String(n)){
+   btn('Steps').dataset.phase=n;
+   guideSteps.forEach((s,i)=>{s.classList.toggle('wbDone',i<n||n===2);s.classList.toggle('wbStep',i===n&&n!==2);});
+  }
+  if(btn('Hint').textContent!==hint)btn('Hint').textContent=hint;
+  btn('Hint').toggleAttribute('data-alert',alert);
+ }
+ function resetCabling(){
+  linked=proposal=hoverTarget=pressTarget=charge=null;cableTargets=[];
+  chargeLayer.hidden=true;
+  delete dlg.dataset.editingRun;delete dlg.dataset.linked;delete dlg.dataset.routing;delete dlg.dataset.empty;
+  for(const id of ['Adjust','Continue','Place','Lines','Guide','Options','Runs'])btn(id).hidden=true;
+ }
+ function setupCabling(){
+  if(kit==='wire'&&!linked){
+   dlg.dataset.editingRun='';
+   btn('Runs').textContent='Runs ('+rows.length+')';
+   btn('Runs').hidden=rows.length<2;
+   pencilSize();return;
+  }
+  if(kit!=='link'&&!linked)return;
+  delete dlg.dataset.editingRun;
+  const empty=usableDevices().length<2;
+  btn('Guide').hidden=false;
+  btn('Runs').hidden=!rows.length;
+  btn('Runs').textContent='Runs ('+rows.length+')';
+  btn('Title').textContent='Run cables';
+  if(linked){
+   dlg.dataset.linked='';
+   btn('Adjust').hidden=false;
+   const available=o=>{const taken=attachedDevices(o);return usableDevices().some(b=>o!==b&&!taken.has(b.id));};
+   btn('Continue').hidden=!available(linked.end);btn('Connect').hidden=false;
+   btn('Again').hidden=!available(linked.start);
+   btn('Continue').title='New cable from '+routeName(linked.end);
+   btn('Swap').hidden=linked.choices.length<2;
+   btn('Options').hidden=btn('Swap').hidden&&btn('Again').hidden;
+   btn('Again').title='New cable from '+routeName(linked.start);
+  }else{
+   dlg.dataset.routing='';
+   dlg.toggleAttribute('data-empty',empty);
+   btn('Lines').hidden=!!source;
+   btn('Place').hidden=!!source;
+   btn('Focus').textContent='Find next';
+  }
+  pencilSize();
+ }
+ function proposedCable(o){
+  if(!o||!source||o===source)return;
   const choice=trayChoice.hidden?'direct':trayChoice.value;
+  if(proposal&&proposal.o===o&&proposal.start===source&&proposal.choice===choice)return proposal;
+  const {error,row}=makeWalkLink(o,rows);
+  const result=proposal={choice,start:source,o,error,row,choices:[]};
+  if(error)return result;
   const plan=choice==='direct'?null:zsTrayPlan(site,rows,row,choice);
   if(!plan&&choice!=='auto'&&choice!=='direct'){
-   say('No clear tray span. Choose another tray or a free route.');return;
+   result.error='No tray space here. Choose a different tray or Free route.';return result;
   }
-  snapshot();
-  if(plan){zsTrayBind(row,plan);showTrayGroup();}
-  rows.push(row);
-  source=null;run=rows.length-1;choose('wire');
-  say(plan?trayMessage(zsTrays(rows),plan):choice==='auto'?'No clear tray span · free route used':'Connected · aim at the cable to add a bend');paint();
+  if(plan){
+   zsTrayBind(row,plan);
+   result.choices=[{name:trayLabel(zsTrays(rows),zsTrays(rows).find(t=>t.surveyLine.id===plan.trayId)),points:row.points}];
+  }else{
+   result.choices=smartWalkPaths(row);
+   row.points=result.choices[0].points;
+  }
+  return result;
  }
+ function pickCableRun(i){
+  if(!rows[i])return;
+  run=i;choose('wire');paint();
+ }
+ function aimAtDevice(o){
+  const m=layout.byId.get(o.id)||{x:o.x,y:o.y,z:heightOf(o)};
+  const dx=m.x-at.x,dy=m.y-at.y;
+  yaw=Math.atan2(dy,dx);pitch=restrict(Math.atan2(m.z-1.55,Math.hypot(dx,dy)),-1.2,1.27);
+  dirty=true;
+ }
+ // Projecting to screen alone can show a detector through the lintel of
+ // an open doorway. Check the beam at each opening, including the frame.
+ function cableHidden(m,d){
+  const u=(m.x-at.x)/d,v=(m.y-at.y)/d;
+  if(firePOVRay(at,u,v,layout.walls,d-.025).kind)return true;
+  for(const door of layout.openings||[]){
+   const den=u*door.dy-v*door.dx;
+   if(Math.abs(den)<1e-8)continue;
+   const x=door.x-at.x,y=door.y-at.y;
+   const t=(x*door.dy-y*door.dx)/den,s=(x*v-y*u)/den;
+   if(t<=.025||t>=d-.025||s<0||s>1)continue;
+   const width=Math.hypot(door.dx,door.dy);
+   const z=1.55+((m.z??heightOf(m))-1.55)*Math.min(d,t+povFrameHalf*width/Math.abs(den))/d;
+   if(z>povHead||z<povSill||Math.min(s,1-s)*width<Math.min(.052,width*.15))return true;
+  }
+  return false;
+ }
+ // A map pick can be across a partition. Keep the player's current position
+ // whenever possible and only turn towards a visible, unobstructed fixture.
+ function attachedDevices(start){
+  const connected=new Set();
+  if(start)for(const {leg} of rows){
+   if(leg.from===start.id)connected.add(leg.to);
+   if(leg.to===start.id)connected.add(leg.from);
+  }
+  return connected;
+ }
+ function findCableDevice(next=false){
+  const choices=[],connected=attachedDevices(source);
+  for(const o of usableDevices()){
+   if(o===source||connected.has(o.id))continue;
+   const m=layout.byId.get(o.id)||o,dx=m.x-at.x,dy=m.y-at.y,d=Math.hypot(dx,dy);
+   if(d<.23||d>25||cableHidden(m,d))continue;
+   const delta=Math.abs(Math.atan2(dy*Math.cos(yaw)-dx*Math.sin(yaw),dx*Math.cos(yaw)+dy*Math.sin(yaw)));
+   choices.push({o,d,score:d+.9*delta});
+  }
+  if(!choices.length){
+   if(next)btn('OpenMap').click();
+   return false;
+  }
+  if(next){
+   choices.sort((a,b)=>a.d-b.d);
+   const i=choices.findIndex(it=>it.o===pointed?.o);
+   aimAtDevice(choices[(i+1)%choices.length].o);
+  }else{
+   choices.sort((a,b)=>a.score-b.score);aimAtDevice(choices[0].o);
+  }
+  return true;
+ }
+ function pickCableDevice(o,direct=false){
+  if(!o||!usableDevices().includes(o))return false;
+  if(kit!=='link')choose('link',true);
+  if(!source){
+   if(usableDevices().length<2){say('Add another device first');return false;}
+   source=o;proposal=null;tip='';fillEndpoints();setupCabling();cableFeedback(false);
+   dirty=true;paint();return false;
+  }
+  if(o===source){say('Tap another device or change the start.');return false;}
+  const {error,row,choices,choice}=proposedCable(o);
+  if(error){say(error);return false;}
+  const start=source;
+  snapshot();steps.at(-1).cableStart=start.id;
+  rows.push(row);run=rows.length-1;
+  choose('wire',direct);linked={start,end:o,row,choices,index:0,choice};
+  if(row.traySnap)showTrayGroup();
+  setupCabling();tip='';
+  if(!choices[0].review){cableFeedback(true);startCharge();}
+  dirty=true;paint();return true;
+ }
+ function connectTo(o){return pickCableDevice(o);}
+ function carryCable(o){
+  const bearing=yaw,lookUp=pitch;
+  choose('link',true);yaw=bearing;pitch=lookUp;pickCableDevice(o);
+ }
+ btn('Again').onclick=()=>{if(linked)carryCable(linked.start);};
+ btn('Continue').onclick=()=>{if(linked)carryCable(linked.end);};
+ btn('Swap').onclick=()=>{
+  if(!linked||linked.choices.length<2)return;
+  snapshot();steps.at(-1).routeIndex=linked.index;
+  linked.index=(linked.index+1)%linked.choices.length;
+  linked.row.points=linked.choices[linked.index].points;
+  focus();tip='';startCharge();cableFeedback(false);paint();
+ };
+ btn('Adjust').onclick=()=>{if(linked)pickCableRun(run);};
+ btn('Place').onclick=()=>choose('@'+(deviceRecent[0]||deviceTypes[0]));
+ btn('Lines').onclick=()=>{
+  btn('More').click();
+  if(Array.from(category.options).some(o=>o.value==='Cable routes')){category.value='Cable routes';showItems();}
+ };
+ btn('OpenMap').onclick=()=>{keys.clear();resetPad();look=pressTarget=hoverTarget=null;openCableMap(false);};
+ btn('Runs').onclick=()=>{keys.clear();resetPad();look=pressTarget=hoverTarget=null;openCableMap(true);};
+ function linkedHud(update){
+  const {row,choices,index,start,end,choice}=linked,model=choices[index];
+  const count=rows.filter(r=>!r.surveyLine&&r.draft).length;
+  const name=choice==='auto'&&!row.traySnap?'Free route':model.name;
+  const len=length(row.points).toFixed(2)+' m';
+  const message=model.review?'Wall crossing · check the route in Edit':name+' · '+len+'  •  '+cableLabel(count)+' added';
+  cableGuide(tip||message,!!model.review);
+  update('Info','textContent',routeName(start)+' → '+routeName(end));
+  update('Undo','disabled',false);update('Save','disabled',false);
+  update('Swap','textContent','Try route '+((index+1)%choices.length+1)+' of '+choices.length);
+  update('Apply','disabled',true);update('Remove','disabled',true);
+ }
+ function startCharge(){
+  if(uiReducedMotion||fireFigureMotionQuery.matches)return;
+  charge={start:performance.now(),parts:null};
+ }
+ // Project only when the view changes. The travelling light uses its own
+ // transparent layer so it never needs to re-render the room each frame.
+ function chargePath(project,w,h,scale){
+  if(!charge||!linked)return;
+  const path=displayPath(linked.row,linked.row.points);
+  if(linked.start.id!==linked.row.leg.from)path.reverse();
+  charge.parts=cableTrace(path,project);charge.scale=scale;
+  if(chargeLayer.width!==w||chargeLayer.height!==h){chargeLayer.width=w;chargeLayer.height=h;}
+ }
+ function animateCharge(now){
+  if(!charge)return;
+  const t=restrict((now-charge.start)/830,0,1);
+  if(flight||!linked||t>=1||uiReducedMotion||fireFigureMotionQuery.matches){
+   charge=null;chargeLayer.hidden=true;return;
+  }
+  if(!charge.parts)return;
+  chargeLayer.hidden=false;light.clearRect(0,0,chargeLayer.width,chargeLayer.height);
+  const {parts,scale}=charge,u=Math.min(1,t*1.3);
+  light.lineCap='round';light.lineJoin='round';
+  light.globalAlpha=Math.min(1,(1-t)*5);
+  light.shadowBlur=8*scale;light.shadowColor='#3dffd9';
+  light.beginPath();let head=null;
+  for(const {p,q,a,b} of parts){
+   if(a>u)break;
+   const k=Math.min(1,(u-a)/(b-a));
+   head={x:p.x+(q.x-p.x)*k,y:p.y+(q.y-p.y)*k};
+   light.moveTo(p.x,p.y);light.lineTo(head.x,head.y);
+  }
+  light.lineWidth=3*scale;light.strokeStyle='#75fddb';light.stroke();
+  if(head){
+   light.beginPath();light.arc(head.x,head.y,scale*(4+Math.max(0,t-.77)*44),0,Math.PI*2);
+   light.fillStyle='#edfffa';light.fill();light.stroke();
+  }
+ }
+ // Clip marker and route overlays to the visible side of each partition.
+ function cableTrace(path,project){
+  const spans=[];let total=0;
+  for(let i=1;i<path.length;i++){
+   const a=path[i-1],b=path[i];total+=Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);spans.push(total);
+  }
+  const parts=[];
+  for(let i=1;i<path.length;i++){
+   const a=path[i-1],b=path[i],base=spans[i-2]||0,span=spans[i-1]-base;
+   const n=restrict(Math.ceil(span/.16),1,54);
+   let prev=null;
+   for(let k=0;k<=n;k++){
+    const t=k/n,m=point(a.x+t*(b.x-a.x),a.y+t*(b.y-a.y),a.z+t*(b.z-a.z)),p=project(m);
+    if(!p?.visible){prev=null;continue;}
+    const d=Math.hypot(m.x-at.x,m.y-at.y);
+    if(d<.04||cableHidden(m,d)){prev=null;continue;}
+    if(prev&&span>0)parts.push({p:prev,q:p,a:(base+span*(k-1)/n)/total,b:(base+span*t)/total});
+    prev=p;
+   }
+  }
+  return parts;
+ }
+ function cableHit(x,y){
+  let best=null,d=29;
+  for(const p of cableTargets){
+   const n=Math.hypot(x-p.x,y-p.y);
+   if(n<d){d=n;best=p;}
+  }
+  return best;
+ }
+ function cablePointer(e){
+  const r=canvas.getBoundingClientRect();
+  return cableHit(e.clientX-r.x,e.clientY-r.y);
+ }
+ function drawLink(project,w,h,scale,update){
+  const options=usableDevices(),joined=attachedDevices(source);cableTargets=[];pointed=null;
+  let best=49;
+  for(const [i,o] of options.entries()){
+   const mount=layout.byId.get(o.id)||{x:o.x,y:o.y,z:heightOf(o)};
+   const p=project(mount);if(!p?.visible)continue;
+   const d=Math.hypot(mount.x-at.x,mount.y-at.y);
+   if(!d||d>25||cableHidden(mount,d))continue;
+   const hit={o,p,x:p.x/scale,y:p.y/scale,number:i+1,d,used:joined.has(o.id)};
+   cableTargets.push(hit);
+   const delta=Math.hypot(p.x-w/2,p.y-h/2)/scale;
+   if(delta<best&&!hit.used&&o!==source){best=delta;pointed=hit;}
+  }
+  const hover=cableTargets.find(t=>t.o===hoverTarget&&t.o!==source&&!t.used);
+  const active=hover||pointed;
+  const preview=active&&source?proposedCable(active.o):null;
+  c.save();
+  if(preview?.row&&!preview.error){
+   const path=displayPath(preview.row,preview.row.points);
+   const spans=cableTrace(path,project);let last;
+   c.beginPath();
+   for(const {p,q} of spans){
+    if(last?.x!==p.x||last?.y!==p.y)c.moveTo(p.x,p.y);
+    c.lineTo(q.x,q.y);last=q;
+   }
+   c.lineJoin=c.lineCap='round';c.lineWidth=4*scale;c.strokeStyle='#001621b0';c.stroke();
+   c.setLineDash([7*scale,5*scale]);c.lineWidth=2.5*scale;c.strokeStyle=preview.choices[0].review?'#ffbe70':'#8affdd';c.stroke();c.setLineDash([]);
+  }
+  const placed=[];
+  const ranked=cableTargets.slice().sort((a,b)=>Number(b===active||b.o===source)-Number(a===active||a.o===source)||a.d-b.d);
+  for(const t of ranked){
+   const selected=t.o===source,hot=t===active;
+   if(!selected&&!hot&&placed.some(p=>Math.hypot(t.x-p.x,t.y-p.y)<34))continue;
+   if(placed.length>=26)break;
+   placed.push(t);
+   const r=hot||selected?21:15,col=selected?'#ffbf67':t.used?'#bfcbd4':hot?'#a1ffea':'#68ffda';
+   c.save();c.translate(t.p.x,t.p.y);c.scale(scale,scale);
+   c.beginPath();c.arc(0,0,r,0,Math.PI*2);
+   c.strokeStyle='#081c2ce0';c.lineWidth=4.5;c.stroke();
+   c.lineWidth=hot?2.75:1.85;c.strokeStyle=col;c.stroke();
+   c.fillStyle=selected?'#ffcc7920':'#79ffe516';c.fill();
+   const number=String(t.number),wide=number.length>2?14:10;
+   c.beginPath();c.ellipse(r*.78,-r*.8,wide,10,0,0,Math.PI*2);
+   c.fillStyle=selected?col:'#091c30';c.fill();c.lineWidth=1.35;c.stroke();
+   c.fillStyle=selected?'#0b1c28':col;c.font='bold 11px system-ui';c.textBaseline='middle';c.textAlign='center';c.fillText(number,r*.78,-r*.8,25);
+   c.restore();
+  }
+  c.restore();
+  // Hit-test only numbered targets. The map provides every device including
+  // stacked fixtures and dense groups which share a few screen pixels.
+  cableTargets=placed;
+  const empty=options.length<2;
+  const freeTarget=placed.some(t=>!t.used&&t.o!==source);
+  const hint=empty?(options.length?'Add one more device to run a cable':'Add two devices to run a cable'):
+    source?(joined.size>=options.length-1?'All linked here · change the start':freeTarget?'From '+routeName(source)+' · Tap the next device':'From '+routeName(source)+' · Tap Find next or Map'):
+    cableTargets.length?'Tap a numbered device to start':'Choose Map or tap Find next';
+  const hintText=tip||hint;
+  cableGuide(hintText,!!tip);
+  let name=active?routeName(active.o):'';
+  if(preview?.error)name=preview.error;
+  else if(preview?.row)name+=' · '+length(preview.row.points).toFixed(2)+' m';
+  update('Apply','disabled',empty||!pointed||!!(!hover&&preview?.error));
+  update('Apply','textContent',source?'Connect':'Start here');
+  update('Aim','textContent',name);update('Info','textContent','');
+  update('Remove','disabled',!source);update('Remove','textContent','Change start');
+
+ }
+ // A second way to pick the same 3D endpoints. List entries and pins always
+ // keep their original number, even when the search narrows the list.
+ const openCableMap=(()=>{
+  const map=btn('Map'),plan=btn('MapPlan'),ctx=plan.getContext('2d'),list=btn('MapList'),query=btn('MapSearch');
+  const deviceTab=btn('MapDevices'),runTab=btn('MapRuns'),hint=btn('MapHint');
+  let cables=false,items=[],shown=[],active=null,preview=null,pins=[],view=null;
+  let zoom=1,panX=0,panY=0,scheduled=0;
+  const pointers=new Map();
+  const name=o=>o.name||typeName(o.glyph||o.type);
+  const mint='#78f3d4',gold='#ffc475';
+  function guide(error=''){
+   map.toggleAttribute('data-from',!cables&&!!source);
+   btn('MapChange').hidden=cables||!source;
+   btn('MapStep').textContent=cables?String(rows.length):source?'2':'1';
+   btn('MapTitle').textContent=cables?'Choose a run to edit':source?'Tap the other end':'Tap the first device';
+   hint.toggleAttribute('data-error',!!error);
+   hint.textContent=error||(cables?'Pick a line or a name to see it in 3D':source?'From '+name(source):'Choose a number on the map or in the list');
+  }
+  function highlight(item){
+   if(item===active)return;
+   active?.button.removeAttribute('data-highlight');
+   active=item;active?.button.setAttribute('data-highlight','');
+   const route=!cables&&active&&source&&kit==='link'&&active.o!==source?proposedCable(active.o):null;
+   preview=route?.error?null:route?.row?.points;
+   refresh();
+  }
+  function pick(item){
+   if(!item)return;
+   if(cables){pickCableRun(item.i);map.close();return;}
+   if(item.o===source){guide('Choose a different device to finish');return;}
+   if(pickCableDevice(item.o)){map.close();return;}
+   if(source!==item.o){guide(tip||'Choose a different device');return;}
+   query.blur();populate(false);
+  }
+  function filter(){
+   highlight(null);
+   const words=query.value.trim().toLowerCase().split(/\s+/);
+   shown=items.filter(item=>words.every(s=>item.key.includes(s)));
+   if(shown.length)list.replaceChildren(...shown.map(o=>o.button));
+   else list.textContent=items.length?'No matches. Try a name or number.':cables?'No runs yet. Choose Devices to start.':'Place devices on this floor first.';
+   list.scrollTop=0;
+   if(cables)highlight(shown.find(o=>o.i===run)||shown[0]);
+   refresh();
+  }
+  function populate(showRuns){
+   cables=showRuns;query.value='';
+   query.placeholder=cables?'Find a run':'Find a device';
+   deviceTab.setAttribute('aria-pressed',String(!cables));runTab.setAttribute('aria-pressed',String(cables));
+   const linked=new Set();
+   if(source)for(const {leg} of rows){
+    if(leg.from===source.id)linked.add(leg.to);
+    if(leg.to===source.id)linked.add(leg.from);
+   }
+   items=(cables?rows:usableDevices()).map((o,i)=>{
+    const index=String(i+1),button=document.createElement('button');
+    button.type='button';button.dataset[cables?'runIndex':'deviceId']=cables?i:o.id;
+    const number=document.createElement('span'),text=document.createElement('span');
+    number.className='wmNumber';number.textContent=index;
+    const title=document.createElement('b'),desc=document.createElement('small');
+    if(cables){
+     title.textContent=o.surveyLine?(o.surveyLine.name||o.c.name):o.start.name+' → '+o.end.name;
+     desc.textContent=length(o.points).toFixed(2)+' m'+(o.traySnap?' · In tray':'');
+    }else{
+     title.textContent=name(o);
+     const type=typeName(o.glyph||o.type);
+     desc.textContent=o===source?'Start':linked.has(o.id)?'Already connected':(type===title.textContent?'':type+' · ')+heightOf(o).toFixed(2)+' m';
+     button.toggleAttribute('data-linked',o===source||linked.has(o.id));
+    }
+    text.append(title,desc);button.append(number,text);
+    const key=[index,title.textContent,desc.textContent,cables?o.c.name:typeName(o.glyph||o.type)].join(' ').toLowerCase();
+    const item={i,o,button,key};
+    button.onclick=()=>pick(item);
+    button.onfocus=()=>highlight(item);
+    button.onpointerenter=e=>{if(e.pointerType==='mouse')highlight(item);};
+    return item;
+   });
+   guide();filter();
+  }
+  function refresh(){
+   if(map.open&&!scheduled)scheduled=requestAnimationFrame(()=>{scheduled=0;if(map.open)draw();});
+  }
+  function draw(){
+   const w=plan.clientWidth,h=plan.clientHeight,dpr=Math.min(2,devicePixelRatio||1);
+   if(!w||!h)return;
+   const W=Math.round(w*dpr),H=Math.round(h*dpr);
+   if(plan.width!==W||plan.height!==H){plan.width=W;plan.height=H;}
+   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+   const pitch=Math.max(.01,Math.min((w-44)/site.w,(h-80)/site.h))*zoom;
+   const width=site.w*pitch,height=site.h*pitch,cx=w/2,cy=h/2-19;
+   panX=restrict(panX,-width/2,width/2);panY=restrict(panY,-height/2,height/2);
+   const x=cx+panX-width/2,y=cy+panY-height/2;
+   view={x,y,width,height,pitch,cx,cy};
+   btn('MapOut').disabled=zoom<=1;btn('MapIn').disabled=zoom>=16;
+   ctx.fillStyle='#112b3d';ctx.fillRect(x,y,width,height);
+   const step=Math.max(1,Math.ceil(18/pitch))*pitch;
+   ctx.beginPath();ctx.lineWidth=1;ctx.strokeStyle='#8cb8d51b';
+   for(let u=x;u<x+width;u+=step){ctx.moveTo(u,y);ctx.lineTo(u,y+height);}
+   for(let v=y;v<y+height;v+=step){ctx.moveTo(x,v);ctx.lineTo(x+width,v);}
+   ctx.stroke();ctx.strokeStyle='#6190ad77';ctx.strokeRect(x,y,width,height);
+   ctx.lineCap=ctx.lineJoin='round';
+   function edge(a,b){
+    ctx.moveTo(x+a.x*pitch,y+a.y*pitch);ctx.lineTo(x+b.x*pitch,y+b.y*pitch);
+   }
+   ctx.beginPath();ctx.lineWidth=restrict(.13*pitch,2.5,10);ctx.strokeStyle='#d3e2e8';
+   for(const [a,b] of site.walls)edge(a,b);
+   ctx.stroke();
+   ctx.beginPath();ctx.strokeStyle='#57b6e5';for(const {a,b} of site.fireWindows||[])edge(a,b);ctx.stroke();
+   ctx.beginPath();ctx.strokeStyle='#61bfa5';ctx.lineWidth=2;ctx.setLineDash([3,4]);
+   for(const {a,b} of site.doors)edge(a,b);
+   ctx.stroke();ctx.setLineDash([]);
+   function trace(points,tint,size){
+    ctx.beginPath();ctx.lineWidth=size;ctx.strokeStyle=tint;
+    for(const p of points)ctx.lineTo(x+p.x*width,y+p.y*height);
+    ctx.stroke();
+   }
+   for(const row of rows)trace(row.points,cables?'#ffbc76aa':'#ffbc7677',2.5);
+   if(cables&&active){trace(active.o.points,'#051421',7);trace(active.o.points,mint,4);}
+   if(preview){ctx.setLineDash([6,5]);trace(preview,mint,3);ctx.setLineDash([]);}
+   // The player's arrow gives the plan a fixed orientation when turning in 3D.
+   ctx.save();ctx.translate(x+at.x*pitch,y+at.y*pitch);ctx.rotate(yaw);
+   ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-6,-6);ctx.lineTo(-3,0);ctx.lineTo(-6,6);ctx.closePath();
+   ctx.fillStyle='#72cbff';ctx.strokeStyle='#061722';ctx.lineWidth=2;ctx.stroke();ctx.fill();ctx.restore();
+   pins=[];
+   if(cables){
+    for(const item of shown){
+     const points=item.o.points;
+     const mid=points[Math.floor((points.length-1)/2)],next=points[Math.ceil((points.length-1)/2)];
+     pins.push({item,X:x+(mid.x+next.x)*width/2,Y:y+(mid.y+next.y)*height/2});
+    }
+   }else{
+    for(const item of items){
+     if(!item.button.isConnected&&item.o!==source)continue;
+     item.label=null;
+     pins.push({item,X:x+item.o.x*pitch,Y:y+item.o.y*pitch});
+    }
+   }
+   // Spread neighbouring pins while keeping a leader to the exact location.
+   const nearby=(x,y)=>placed.some(p=>Math.abs(p.X-x)<34&&Math.abs(p.Y-y)<34),placed=[];
+   for(const pin of pins){
+    const {X,Y}=pin;
+    if(X< -20||X>w+20||Y< -20||Y>h+20)continue;
+    if(pins.length<=180&&nearby(X,Y)){
+     for(const [dx,dy] of [[36,0],[-36,0],[0,36],[0,-36],[36,36],[-36,36],[36,-36],[-36,-36]]){
+      const a=X+dx,b=Y+dy;
+      if(a<18||b<18||a>w-18||b>h-45||nearby(a,b))continue;
+      pin.X=a;pin.Y=b;
+      ctx.beginPath();ctx.moveTo(X,Y);ctx.lineTo(a,b);ctx.strokeStyle=mint;ctx.lineWidth=1.5;ctx.stroke();break;
+     }
+    }
+    placed.push(pin);
+   }
+   pins=placed;ctx.textAlign='center';ctx.textBaseline='middle';
+   if(!cables&&pins.length<45){
+    const labels=[{X:x+at.x*pitch,v:y+at.y*pitch,r:10}];
+    ctx.font='650 12px system-ui';
+    for(const {item,X,Y} of pins){
+     const text=name(item.o),r=Math.ceil(ctx.measureText(text).width/2)+5;
+     if(r>70)continue;
+     for(const v of [Y+29,Y-29]){
+      if(X-r<2||X+r>w-2||v<11||v>h-45)continue;
+      if(pins.some(p=>Math.abs(p.X-X)<r+19&&Math.abs(p.Y-v)<27)||
+         labels.some(p=>Math.abs(p.X-X)<r+p.r+3&&Math.abs(p.v-v)<22))continue;
+      item.label={X,v,r};labels.push(item.label);ctx.fillStyle='#051726ee';ctx.fillRect(X-r,v-9,r*2,18);
+      ctx.fillStyle='#ebf5ff';ctx.fillText(text,X,v);break;
+     }
+    }
+   }
+   ctx.font='750 13px system-ui';
+   for(const {item,X,Y} of pins){
+    const chosen=item===active,start=!cables&&item.o===source;
+    const number=String(item.i+1),r=number.length>2?17:14;
+    if(chosen||start){
+     ctx.beginPath();ctx.arc(X,Y,r+4,0,Math.PI*2);ctx.lineWidth=2;ctx.strokeStyle=start?gold:'#fff';ctx.stroke();
+    }
+    ctx.beginPath();ctx.arc(X,Y,r,0,Math.PI*2);
+    ctx.fillStyle=start||!chosen&&(cables||item.button.hasAttribute('data-linked'))?gold:mint;ctx.strokeStyle='#04172a';ctx.lineWidth=2.5;ctx.fill();ctx.stroke();
+    ctx.fillStyle='#082433';ctx.fillText(number,X,Y+.35,2*r-5);
+   }
+  }
+  function hit(x,y){
+   let best=22,result=null;
+   function accept(item,d){if(d<=best){result=item;best=d;}}
+   for(const p of pins)accept(p.item,Math.hypot(x-p.X,y-p.Y));
+   if(!cables&&!result)for(const {item} of pins){
+    const p=item.label;
+    if(p&&Math.abs(x-p.X)<=p.r&&Math.abs(y-p.v)<=10)return item;
+   }
+   if(cables&&!result&&view){
+    best=13;
+    for(const item of shown){
+     const points=item.o.points;
+     for(let i=1;i<points.length;i++){
+      const a=points[i-1],b=points[i],dx=(b.x-a.x)*view.width,dy=(b.y-a.y)*view.height;
+      const u=x-view.x-a.x*view.width,v=y-view.y-a.y*view.height;
+      const t=restrict((u*dx+v*dy)/(dx*dx+dy*dy||1),0,1);
+      accept(item,Math.hypot(u-dx*t,v-dy*t));
+     }
+    }
+   }
+   return result;
+  }
+  function fit(){zoom=1;panX=panY=0;refresh();}
+  function scale(f,x=view?.cx,y=view?.cy){
+   if(!view)return;
+   const z=restrict(zoom*f,1,16),ratio=z/zoom;
+   panX=(panX+view.cx-x)*ratio+x-view.cx;panY=(panY+view.cy-y)*ratio+y-view.cy;
+   zoom=z;if(z===1)fit();else refresh();
+  }
+  plan.onwheel=e=>{e.preventDefault();scale(Math.exp(-.002*e.deltaY),e.offsetX,e.offsetY);};
+  plan.onpointerdown=e=>{
+   if(pointers.size>=2)return;
+   plan.setPointerCapture(e.pointerId);
+   pointers.set(e.pointerId,{x:e.offsetX,y:e.offsetY,tap:true});
+   if(pointers.size>1)for(const p of pointers.values())p.tap=false;
+  };
+  plan.onpointermove=e=>{
+   const p=pointers.get(e.pointerId),x=e.offsetX,y=e.offsetY;
+   if(!p){if(!pointers.size&&e.pointerType==='mouse')highlight(hit(x,y));return;}
+   const q=Array.from(pointers.values()).find(r=>r!==p);
+   if(p.tap&&Math.hypot(x-p.x,y-p.y)<7)return;
+   p.tap=false;
+   if(q)scale(Math.hypot(x-q.x,y-q.y)/Math.max(1,Math.hypot(p.x-q.x,p.y-q.y)),q.x,q.y);
+   else{panX+=x-p.x;panY+=y-p.y;refresh();}
+   p.x=x;p.y=y;
+  };
+  plan.onpointerup=e=>{
+   const p=pointers.get(e.pointerId);pointers.delete(e.pointerId);
+   if(p?.tap&&Math.hypot(e.offsetX-p.x,e.offsetY-p.y)<7)pick(hit(e.offsetX,e.offsetY));
+  };
+  plan.onpointercancel=plan.onlostpointercapture=e=>pointers.delete(e.pointerId);
+  query.oninput=filter;
+  query.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&shown.length===1){e.preventDefault();pick(shown[0]);}};
+  btn('MapFit').onclick=fit;btn('MapIn').onclick=()=>scale(1.5);btn('MapOut').onclick=()=>scale(1/1.5);
+  btn('MapChange').onclick=()=>{if(kit==='link'){source=null;proposal=null;tip='';fillEndpoints();setupCabling();dirty=true;}populate(false);};
+  btn('MapClose').onclick=()=>map.close();
+  deviceTab.onclick=()=>populate(false);runTab.onclick=()=>populate(true);
+  map.onkeydown=map.onkeyup=map.oncancel=e=>e.stopPropagation();
+  map.onclose=()=>{
+   if(map.open)return;
+   pointers.clear();pins=[];items=[];shown=[];active=preview=view=null;list.replaceChildren();dirty=true;
+  };
+  new ResizeObserver(refresh).observe(plan);
+  return function(showRuns=false){
+   if(map.open||!dlg.open||flight||hand||pencil)return;
+   keys.clear();resetPad();look=null;map.showModal();populate(showRuns);fit();
+  };
+ })();
  btn('Endpoint').onchange=e=>{
   const o=devices.find(p=>p.id===e.target.value);e.target.value='';
   if(kit==='link')connectTo(o);
  };
  btn('Switch').onclick=()=>choose(deviceMode?(recent[0]||'sofa'):'@'+(deviceRecent[0]||deviceTypes[0]));
- btn('Connect').onclick=()=>walkLine?finishWalkLine():choose('link');
+ btn('Connect').onclick=()=>walkLine?finishWalkLine():choose('link',true);
  for(const [id,dz] of [['Lower',-.1],['Higher',.1]])btn(id).onclick=()=>{
   mountHeight=restrict(Math.round((mountHeight+dz)*100)/100,walkLine?0:.1,60);if(walkLine)pitch=Math.atan2(mountHeight-1.55,3);
   if(deviceTool()&&zsMount3d(kit.slice(1))!=='wall')pitch=Math.atan2(mountHeight-1.55,3);
@@ -20804,26 +21814,8 @@ function suggestedHeight(k){
  function paintDesign(project,ray,cs,sn,w,h,scale,update){
   const link=kit==='link',type=kit.slice(1);
   pointed=null;ghost=null;
-  let best=50*scale;
-  if(link)for(const o of devices){
-   if(zsMarker3d(o.glyph||o.type)||!equipmentKind(o)||o.glyph==='cctvPost')continue;
-   const mount=layout.byId.get(o.id)||{x:o.x,y:o.y,z:heightOf(o)};
-   const p=project(mount);if(!p?.visible)continue;
-   const dist=Math.hypot(mount.x-at.x,mount.y-at.y),delta=Math.hypot(p.x-w/2,p.y-h/2);
-   if(!dist||dist>25||delta>best&&o!==source)continue;
-   if(firePOVRay(at,(mount.x-at.x)/dist,(mount.y-at.y)/dist,layout.walls,dist-.04).kind)continue;
-   if(o===source){c.strokeStyle='#ffb149';c.lineWidth=3*scale;c.beginPath();c.arc(p.x,p.y,17*scale,0,Math.PI*2);c.stroke();}
-   else if(delta<best){best=delta;pointed={o,p};}
-  }
   if(link){
-   if(pointed){
-    const {p}=pointed;c.strokeStyle='#68ffda';c.lineWidth=3*scale;c.beginPath();c.arc(p.x,p.y,18*scale,0,Math.PI*2);c.stroke();
-   }
-   update('Apply','disabled',!pointed);update('Apply','textContent',source?'Connect':'Start cable');
-   update('Tip','textContent',tip||'Aim at a device or choose it from the list.');
-   update('Aim','textContent',tip&&dlg.clientHeight<=570?tip:pointed?.o.name||(source?'Aim at destination':'Aim at start'));
-   update('Info','textContent',source?'From '+source.name+' · choose destination':'Select the first device');
-   update('Remove','disabled',!source);update('Remove','textContent','Clear start');
+   drawLink(project,w,h,scale,update);
   }else{
    ghost=mountPoint(ray,cs,sn);
    if(ghost){
@@ -21028,7 +22020,15 @@ function suggestedHeight(k){
   snapshot();if(drag.b)blocks=blocks.map(q=>q===drag.b?b:q);else blocks.push(b);
   aim=b;tip='';
  }
- canvas.onpointerup=canvas.onpointercancel=e=>{if(overhead)endTop(e);};
+ canvas.onpointerup=e=>{
+  if(overhead){endTop(e);return;}
+  if(!pressTarget||e.pointerId!==pressTarget.id)return;
+  const held=pressTarget;pressTarget=null;
+  if(Math.hypot(e.clientX-held.x,e.clientY-held.y)>10||kit!=='link'||flight)return;
+  const hit=cablePointer(e);
+  if(hit?.o===held.o){workGlove.apply();pickCableDevice(hit.o,true);}
+ };
+ canvas.onpointercancel=e=>{if(overhead)endTop(e);if(pressTarget?.id===e.pointerId)pressTarget=null;};
  canvas.onwheel=e=>{if(overhead&&plan){e.preventDefault();const p=planPointer(e);planZoom(Math.exp(-e.deltaY*.0015),p.x,p.y);}};
  btn('ZoomIn').onclick=()=>planZoom(1.4);btn('ZoomOut').onclick=()=>planZoom(1/1.4);
 
@@ -21190,7 +22190,8 @@ function suggestedHeight(k){
   }
   say('Walk closer to the run or choose Next run.');
  }
- function choose(type){
+ function choose(type,keepView=false){
+  resetCabling();
   installation.clear();endPencil();exitWalkLine();
   if(hand){hand=null;say('Unplaced bend cancelled.');}
   if(type==='wire'&&!rows.length)type='link';
@@ -21217,9 +22218,10 @@ function suggestedHeight(k){
   btn('Origin').hidden=deviceMode||wire||overhead||!isFire();
   if(placing){
    const k=kit.slice(1);mountHeight=suggestedHeight(k);turn=0;pitch=Math.atan2(mountHeight-1.55,3);
-  }else if(link){fillEndpoints();if(!wasPlacing)pitch=.08;}
-  else if(wire)focus();else if(pitch>-.1)pitch=-.49;
+  }else if(link){fillEndpoints();if(!wasPlacing&&!keepView){pitch=.08;findCableDevice();}}
+  else if(wire){if(!keepView)focus();}else if(pitch>-.1)pitch=-.49;
   if(overhead){btn('Focus').textContent='Fit';btn('Rotate').textContent='Rotate';}else btn('Focus').textContent='Centre';
+  setupCabling();
   dlg.style.setProperty('--base',(dlg.querySelector('footer').offsetHeight+5)+'px');
  }
  // The walk editor keeps one unfinished trace outside the saved row list.
@@ -21523,7 +22525,10 @@ function suggestedHeight(k){
  }
  function paint(){
   if(overhead){paintPlan();return;}
-  if(kit==='wire')btn('Cable').toggleAttribute('data-editing',!!hand||!!pencil);
+  if(kit==='wire'){
+   btn('Cable').toggleAttribute('data-editing',!!hand||!!pencil);
+   btn('Runs').hidden=!!hand||!!pencil||!linked&&rows.length<2;
+  }
   const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
   // Keep a bounded colour/depth buffer on small tablets, with more detail
   // for close-up work on higher-density screens.
@@ -21535,7 +22540,7 @@ function suggestedHeight(k){
   if(flight){paintFlight(c,w,h,flight,0,dlg.dataset.interior);return;}
   const focal=gpu?Math.max(.67*w,.55*h):Math.min(w,h*1.55)*.84,cs=Math.cos(yaw),sn=Math.sin(yaw),eye=1.55,mid=h/2+focal*Math.tan(pitch);
   const step=Math.max(1,Math.sqrt(w*h/300000)),cols=Math.ceil(w/step),depth=[],rays=[];
-  c.clearRect(0,0,w,h);if(!gpu)povRoom({style:dlg.dataset.interior,layout,site,at,w,h,focal,cs,sn,eye,mid,cols,rows:Math.ceil(h/step),depth,rays,c,active:layout.walls,energy:0,localSmoke:0,contact:false,visible:false,obscurity:()=>.016});
+  c.clearRect(0,0,w,h);if(!gpu)povRoom({design:true,style:dlg.dataset.interior,layout,site,at,w,h,focal,cs,sn,eye,mid,cols,rows:Math.ceil(h/step),depth,rays,c,active:layout.walls,energy:0,localSmoke:0,contact:false,visible:false,obscurity:()=>.016});
   const project=({x,y,z})=>{
    const u=x-at.x,v=y-at.y,d=u*cs+v*sn;
    if(gpu){
@@ -21601,7 +22606,7 @@ function suggestedHeight(k){
    const alongside=loadedBeds.has(group)&&group===zsBundleId(row);
    // A paired return shares the outgoing geometry. Drawing both while
    // dragging would leave a second line behind the moving bend.
-   if(!on&&(wirePaired(row)||(cableMode&&!showOthers&&!alongside)))continue;
+   if(!on&&(wirePaired(row)||(cableMode&&!linked&&!showOthers&&!alongside)))continue;
    if(!on&&cableMode&&wirePaired(rows[run])&&rows[run].c===row.c)continue;
    const list=on?preview:row.points,path=displayPath(row,list);
    if(gpu){
@@ -21666,7 +22671,7 @@ function suggestedHeight(k){
   const cable=kit==='wire';
   if(!installation.frame(project,w,h,focal,runs)&&gpu)gpu(site,layout,blocks,at,yaw,pitch,w,h,focal,can?target:null,runs,activeRun,dlg.dataset.interior);
   if(layout.links.length)stairBadges(c,layout.links,at,layout.walls,project,w,h);
-  if(cable&&pick&&pencil?.to==null)dot(pick.p,6,'#70ffe0');
+  if(cable&&!linked&&pick&&pencil?.to==null)dot(pick.p,6,'#70ffe0');
   if(origin){
    const spot=project(point(origin.x,origin.y,.025));
    if(spot?.visible){dot(spot,10,'#842912');dot(spot,6,'#ffbb75');}
@@ -21675,6 +22680,7 @@ function suggestedHeight(k){
    const node=btn(id);if(node[key]!==value)node[key]=value;
   }
   showSize();
+  if(linked){linkedHud(update);chargePath(project,w,h,scale);return;}
   if(pencil){paintPencil(project,ray,cs,sn,w,h,scale,update);return;}
   if(walkLine){paintWalkLine(project,ray,cs,sn,scale,update);return;}
   if(deviceMode){
@@ -21722,7 +22728,7 @@ function suggestedHeight(k){
  }
  function tick(now){
   if(!dlg.open)return;
-  if(library.open||batch.open){last=now;frame=requestAnimationFrame(tick);return;}
+  if(library.open||batch.open||btn('Map').open){last=now;frame=requestAnimationFrame(tick);return;}
   const dt=Math.min(.065,(now-last)/1000);last=now;
   const key=k=>Number(keys.has(k));
   const forward=key('w')-key('s')-sy,side=key('d')-key('a')+sx;
@@ -21748,6 +22754,7 @@ function suggestedHeight(k){
   if(dirty){paint();dirty=false;}
   if(!overhead&&!flight){
    const travel=Math.hypot(at.x-ox,at.y-oy);
+   animateCharge(now);
    workGlove.draw(now,dt,travel);
    installation.draw(now,travel);
   }
@@ -21782,17 +22789,17 @@ function suggestedHeight(k){
   if(overhead){rot=0;at=point(-5,-5);yaw=0;}else{centre();rot=(Math.round(yaw/(Math.PI/2))+5)%4;}
   pitch=-.47;
   showOthers=false;btn('Others').textContent='Show all';btn('Others').setAttribute('aria-pressed','false');
-  choose(mode===true?'wire':mode==='devices'?'@'+(deviceRecent[0]||deviceTypes[0]):recent[0]||'sofa');
+  choose(mode===true?'link':mode==='devices'?'@'+(deviceRecent[0]||deviceTypes[0]):recent[0]||'sofa');
   refreshLinks();last=performance.now();canvas.focus();tick(last);
  }
  btn('Apply').onclick=()=>{
-  if(overhead||flight)return;
+  if(overhead||flight||linked)return;
   workGlove.apply();
   if(dirty){paint();dirty=false;}
   if(pencil){applyPencil();return;}
   if(walkLine){if(walkLine.next)walkLine.points.push(walkLine.next);paint();return;}
   if(deviceTool()){placeDevice();return;}
-  if(kit==='link'){connectTo(pointed?.o);return;}
+  if(kit==='link'){pickCableDevice(pointed?.o,true);return;}
   if(kit==='wire'){
    if(hand){
     const p=pointLook(),{row,index,replace}=hand;
@@ -21816,6 +22823,7 @@ function suggestedHeight(k){
  btn('Undo').onclick=()=>{
   installation.clear();
   if(pencil){undoPencil();return;}
+
   if(walkLine){walkLine.points.pop();paint();return;}
   if(!steps.length)return;
   const snap=steps.pop();hand=source=aim=null;blocks=snap.blocks;origin=snap.origin;
@@ -21828,13 +22836,21 @@ function suggestedHeight(k){
   zsTrayRefresh(site,rows);syncWireReturns(rows);
   run=Math.max(0,Math.min(run,rows.length-1));tip='';
   if(!overhead)rebuildFixtures();
-  if(kit==='wire'&&!rows.length)choose('link');
+  if(snap.cableStart){
+   choose('link',true);
+   source=usableDevices().find(o=>o.id===snap.cableStart)||null;
+   fillEndpoints();setupCabling();say('Cable removed · choose another end');
+  }else if(linked&&snap.routeIndex!=null){
+   linked.index=snap.routeIndex;charge=null;chargeLayer.hidden=true;focus();setupCabling();
+  }else if(kit==='wire'&&!rows.length)choose('link');
+  else if(linked)choose('wire');
+  else if(kit==='link'){fillEndpoints();tools();updateTrayBar();setupCabling();}
   else{if(kit==='link')fillEndpoints();tools();btn('Others').hidden=kit!=='wire'||rows.length<2;updateTrayBar();}
   dirty=true;paint();
  };
  btn('Remove').onclick=()=>{
   if(walkLine){choose('@'+(deviceRecent[0]||deviceTypes[0]));paint();return;}
-  if(kit==='link'){source=null;fillEndpoints();dirty=true;return;}
+  if(kit==='link'){source=proposal=null;tip='';fillEndpoints();setupCabling();dirty=true;paint();return;}
   if(deviceTool())return;
   if(kit!=='wire'&&aim&&blocks.includes(aim)){snapshot();blocks.splice(blocks.indexOf(aim),1);aim=null;dirty=true;}
   if(kit==='wire'){
@@ -21851,15 +22867,15 @@ function suggestedHeight(k){
  };
  btn('Next').onclick=()=>{if(hand)return;run=(run+1)%rows.length;updateTrayBar();focus();paint();};
  btn('Focus').onclick=()=>{
-  hand=null;if(overhead)resetPlan();else if(kit==='wire')focus();else{centre();if(deviceMode)pitch=deviceTool()?Math.atan2(mountHeight-1.55,3):.08;}
+  hand=null;if(kit==='link'){findCableDevice(true);return;}if(overhead)resetPlan();else if(kit==='wire')focus();else{centre();if(deviceMode)pitch=deviceTool()?Math.atan2(mountHeight-1.55,3):.08;}
  };
  for(const [id,dz,dr] of [['Up',.1,0],['Down',-.1,0],['Far',0,.2],['Back',0,-.2]]){
   btn(id).onclick=()=>{if(pencil){adjustPencil(dz,dr);return;}if(!hand)return;const z=pointLook().z;
    hand.reach=restrict(hand.reach+dr,.3,30);pitch=Math.atan2(restrict(z+dz,0,60)-1.55,hand.reach);dirty=true;};
  }
  const leave=()=>{if(pencil){endPencil();paint();return;}if(!pendingEdits()&&!walkLine?.points.length||confirm('Discard your changes since opening Walk & build?'))dlg.close();};
- btn('Cancel').onclick=leave;dlg.oncancel=e=>{e.preventDefault();if(batch.open)batch.close();else if(library.open)library.close();else leave();};
- dlg.onclose=()=>{workGlove.clear();installation.clear(true);endPencil();if(batch.open)batch.close();cancelAnimationFrame(frame);exitWalkLine();keys.clear();resetPad();flight=null;book=[];choices=[];current=walkModel=null;};
+ btn('Cancel').onclick=leave;dlg.oncancel=e=>{e.preventDefault();if(btn('Map').open)btn('Map').close();else if(batch.open)batch.close();else if(library.open)library.close();else leave();};
+ dlg.onclose=()=>{resetCabling();if(btn('Map').open)btn('Map').close();workGlove.clear();installation.clear(true);endPencil();if(batch.open)batch.close();cancelAnimationFrame(frame);exitWalkLine();keys.clear();resetPad();flight=null;book=[];choices=[];current=walkModel=null;};
  function applyDraft(q){
   const {blocks,rows,additions}=q.draft,data=q.data;
   zsTrayRefresh(q.local,rows);
@@ -21880,6 +22896,12 @@ function suggestedHeight(k){
   for(const row of rows){
    if(row.surveyLine){zsStoreLine(row,q.local,data);continue;}
    const {points,leg,c,original,initial}=row;
+   // Keep the plan projection of a fresh link in step with the chosen
+   // route. The 3D bends below retain every measured rise and drop.
+   if(row.draft&&c.firstPersonLink&&!row.traySnap&&JSON.stringify(points)!==initial){
+    const xy=points.filter((p,i)=>!i||Math.hypot(p.x-points[i-1].x,p.y-points[i-1].y)>1e-7);
+    if(xy.length>1)leg.points=xy.map(p=>cbPlanToBoard(p,c.bounds));
+   }
    if(wirePaired(row)||JSON.stringify(points)===initial&&!zsTrayChanged(row))continue;
    zsTrayCommit(row);
    if(!row.follows&&JSON.stringify(points)===JSON.stringify(original))delete leg.bends3d;
@@ -21915,7 +22937,7 @@ function suggestedHeight(k){
    }
   }else{
    site.devices=devices;site.walkRows=rows;firePOVGeometry.delete(site);cameraRoom=null;cameraPovKey='';
-   el('RouteFirst').disabled=!rows.length&&usableDevices().length<2;
+   el('RouteFirst').disabled=false;
   }
   if(fire.run){fireStop();fireUi();}
   if(home){
@@ -21925,10 +22947,24 @@ function suggestedHeight(k){
   }
   dlg.close();draw();
  };
- canvas.onpointerdown=e=>{if(flight)return;if(overhead){beginTop(e);return;}if(!look){canvas.setPointerCapture(e.pointerId);look=e;}};
- canvas.onpointermove=e=>{if(overhead){moveTop(e);return;}if(look?.pointerId!==e.pointerId)return;
+ canvas.onpointerdown=e=>{if(flight)return;if(overhead){beginTop(e);return;}if(!look){
+   canvas.setPointerCapture(e.pointerId);look=e;hoverTarget=null;
+   const h=kit==='link'&&e.button===0&&cablePointer(e);
+   if(h)pressTarget={x:e.clientX,y:e.clientY,id:e.pointerId,o:h.o};
+  }};
+ canvas.onpointerleave=()=>{if(hoverTarget){hoverTarget=null;dirty=true;}};
+ canvas.onpointermove=e=>{if(overhead){moveTop(e);return;}
+  if(kit==='link'&&!look&&e.pointerType==='mouse'){
+   const o=cablePointer(e)?.o;
+   if(o!==hoverTarget){hoverTarget=o;dirty=true;}
+  }
+  if(look?.pointerId!==e.pointerId)return;
+  if(pressTarget){
+   if(Math.hypot(e.clientX-pressTarget.x,e.clientY-pressTarget.y)<=10)return;
+   pressTarget=null;
+  }
   yaw+=(e.clientX-look.clientX)*.006;pitch=restrict(pitch-(e.clientY-look.clientY)*.005,-1.2,1.27);look=e;dirty=true;};
- canvas.onlostpointercapture=e=>{look=null;if(overhead)endTop(e);};
+ canvas.onlostpointercapture=e=>{if(look?.pointerId===e.pointerId)look=pressTarget=null;if(overhead)endTop(e);};
  let sprint=false;
  function resetPad(){
   stick=null;sprint=false;sx=sy=0;pad.classList.remove('sprinting');pad.firstChild.style.transform='';
@@ -21941,7 +22977,7 @@ function suggestedHeight(k){
  pad.onpointermove=pushPad;
  pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(stick===e.pointerId)resetPad();};
  dlg.onkeydown=e=>{
-  const k=e.key.toLowerCase();e.stopPropagation();if(e.target===btn('SymbolName'))return;if(e.target===range&&k.startsWith('arrow'))return;
+  const k=e.key.toLowerCase();e.stopPropagation();if(e.target===btn('SymbolName')||e.target.tagName==='SELECT')return;if(e.target===range&&k.startsWith('arrow'))return;
   if(['w','a','s','d','shift'].includes(k)||k.startsWith('arrow')){e.preventDefault();keys.add(k);}
   if(k==='e'&&!e.repeat&&!btn('Stairs').hidden)btn('StairA').click();
   if(k===' '&&e.target===canvas){e.preventDefault();if(!e.repeat)btn('Apply').click();}
@@ -21950,14 +22986,7 @@ function suggestedHeight(k){
  window.addEventListener('blur',()=>{keys.clear();resetPad();look=null;});
  new ResizeObserver(()=>{dirty=true;dlg.style.setProperty('--base',(dlg.querySelector('footer').offsetHeight+5)+'px');}).observe(canvas);
  el('DesignFirst').onclick=el('Walk4').onclick=el('WalkLoad').onclick=()=>start();
- el('RouteFirst').onclick=()=>{
-  start(true);
-  if(!dlg.open||rows.length||usableDevices().length>=2)return;
-  btn('More').click();
-  if(Array.from(category.options).some(o=>o.value==='Cable routes')){
-   category.value='Cable routes';showItems();
-  }
- };
+ el('RouteFirst').onclick=()=>start(true);
  el('DeviceFirst').onclick=()=>start('devices');
  el('Objects').onclick=()=>start('top');
  $('surveyObjects').onclick=()=>{closeToolMenus();start('survey');};
@@ -22044,6 +23073,7 @@ function wireWallFace(site,p,q=p,limit=.24){
 }
 function wirePath(path,start,end,site,firstPerson){
  const a=point(path[0].x,path[0].y,start.z),b=point(path.at(-1).x,path.at(-1).y,end.z);
+ if(firstPerson&&path.length===2&&a.x===b.x&&a.y===b.y&&a.z!==b.z)return [a,b];
  // Keep a device-level connection along a wall. A ceiling fixture defines
  // the overhead level. Only a crossing between separate wall runs needs
  // the nominal high-level route. Saved 3D bends bypass this generated path.
@@ -22942,7 +23972,7 @@ function wireRoutes(site,data=state){
    changed();
   }
   lineDraft=null;dlg.close();site=rows=projected=drag=pinch=sel=null;pointers.clear();undo.length=redo.length=0;
-  if(save&&edits.length){if(d.open){el('WireShow').hidden=false;el('RouteFirst').disabled=false;el('RouteHint').textContent='Connect devices or edit cable bends';setWireVisible(true);draw();}else uiToast('3D cable route saved','success');}
+  if(save&&edits.length){if(d.open){el('WireShow').hidden=false;el('RouteFirst').disabled=false;el('RouteHint').textContent='Tap two devices or pick them on the map';setWireVisible(true);draw();}else uiToast('3D cable route saved','success');}
  }
  dlg.oncancel=e=>{e.preventDefault();close(false);};
  dlg.onkeydown=e=>e.stopPropagation();
@@ -23312,7 +24342,7 @@ function povMip(maps,footprint){
 // uses the real door object, while a clear opening only blocks the head
 // and sill. Cull frames outside the camera frustum before casting columns.
 const povHead=2.085,povSill=.012,povFrameHalf=interiorHalfWall+.025;
-function povFrames(at,openings,cs,sn,fov){
+function povFrames(at,openings,cs,sn,fov,far){
  const frames=[];
  for(const {x,y,dx,dy} of openings){
   const span=Math.hypot(dx,dy);
@@ -23321,7 +24351,7 @@ function povFrames(at,openings,cs,sn,fov){
   const front=ax*cs+ay*sn,back=front+dx*cs+dy*sn;
   const left=ay*cs-ax*sn,right=left+dy*cs-dx*sn;
   const limit=Math.max(front,back)*fov+.25*(1+fov);
-  if(Math.max(front,back)<-.2||Math.min(front,back)>23.2||Math.min(left,right)>limit||Math.max(left,right)<-limit)continue;
+  if(Math.max(front,back)<-.2||Math.min(front,back)>far+.2||Math.min(left,right)>limit||Math.max(left,right)<-limit)continue;
   const rim=Math.min(.052,span*.15);
   frames.push({x,y,dx,dy,span,tx,ty,rim,along:-(ax*tx+ay*ty),side:ax*ty-ay*tx});
  }
@@ -23356,7 +24386,7 @@ function povAperture(ray,depth){
 // Render only the near side of a slab and its visible end. Retain the
 // original door reference for the interact overlay and keep the simulation
 // and all movement/visibility tests on the original surveyed lines.
-function povFaces(at,active,frames){
+function povFaces(at,active,frames,runs,cs,sn,fov){
  const faces=[];
  function add(original){
   const {x,y,dx,dy,kind}=original,span=Math.hypot(dx,dy);
@@ -23366,36 +24396,70 @@ function povFaces(at,active,frames){
   // An occupant's replay path can run closer to a centreline than the
   // thickness of the new finish, especially when moving through a window.
   const offset=Math.sign(side)*Math.min(half,Math.max(0,Math.abs(side)-.05));
-  faces.push({x:x-ty*offset,y:y+tx*offset,dx,dy,kind,original,span,tx,ty,offset});
-  if(along<0||along>span){
+  // Extend the visible outside face to the mitre. The nearer of the
+  // two slabs already gives the right silhouette in an inside corner.
+  const before=extension(original.startJoin,tx,ty,offset);
+  const after=extension(original.endJoin,-tx,-ty,-offset);
+  const length=span+before+after;
+  faces.push({x:x-ty*offset-tx*before,y:y+tx*offset-ty*before,dx:tx*length,dy:ty*length,
+   kind,original,span:length,tx,ty,offset});
+  if(along<0&&!before||along>span&&!after){
    const end=along>span?span:0;
    faces.push({x:x+tx*end+ty*half,y:y+ty*end-tx*half,dx:-ty*2*half,dy:tx*2*half,
     kind:kind==='casing'?'reveal':'jamb',original,span:2*half,tx:-ty,ty:tx});
   }
  }
- for(const original of active)add(original);
+ function extension(join,ux,uy,offset){
+  if(!join)return 0;
+  const turn=ux*join.uy-uy*join.ux,dot=ux*join.ux+uy*join.uy;
+  // A very acute angle is better finished with a short end cap.
+  const reach=-offset*turn/Math.max(1e-8,1-dot);
+  return reach>0&&reach<=4*interiorHalfWall?reach+.0005:0;
+ }
+ // The cached strips only replace the static walls in design mode.
+ // Glazing, door leaves and replay sight lines keep their source objects.
+ if(runs)for(const wall of runs){
+  const x=wall.x-at.x,y=wall.y-at.y;
+  const z=x*cs+y*sn,u=y*cs-x*sn;
+  const end=z+wall.dx*cs+wall.dy*sn,v=u+wall.dy*cs-wall.dx*sn;
+  const limit=Math.max(z,end)*fov+.6*(1+fov);
+  if(Math.max(z,end)<-.6||Math.min(u,v)>limit||Math.max(u,v)<-limit)continue;
+  add(wall);
+ }
+ for(const original of active)if(!runs||original.kind!=='wall')add(original);
  for(const {x,y,span,tx,ty,rim} of frames){
   for(const t of [-rim,span-rim])add({x:x+tx*t,y:y+ty*t,dx:tx*rim*2,dy:ty*rim*2,kind:'casing'});
  }
  return faces;
 }
-function povRoom({at,w,h,focal,cs,sn,eye,mid,cols,rows,depth,rays,c,active,energy,localSmoke,contact,visible,obscurity,source,motion,style,layout,site}){
+function povRoom({design=false,at,w,h,focal,cs,sn,eye,mid,cols,rows,depth,rays,c,active,energy,localSmoke,contact,visible,obscurity,source,motion,style,layout,site}){
  const frac=v=>v-Math.floor(v),maps=povSurfaces(style);
  const {byFace,az}=interiorGlazing(site,layout);
- const frames=povFrames(at,layout.openings,cs,sn,w/(2*focal)),faces=povFaces(at,active,frames);
+ // Match the hardware renderer in tall or long rooms. Keep the replay
+ // volume in sync with its separate smoke and occupant depth passes.
+ const far=design?Math.max(48,Math.hypot(site.w,site.h)+1):23;
+ const ceiling=design?interiorCeiling(layout.fixtures):2.4;
+ const fov=w/(2*focal),frames=povFrames(at,layout.openings,cs,sn,fov,far);
+ const faces=povFaces(at,active,frames,design?interiorWallRuns(active):null,cs,sn,fov);
  const cabin=style==='cabin',office=style==='office';
  const casing=cabin?[139,81,46]:office?[55,78,87]:[74,88,101];
  const trim=cabin?[198,137,86]:office?[185,204,206]:[238,174,42];
  const stepX=w/(cols*focal),stepY=h/(rows*focal);
  for(let i=0;i<cols;i++){
   const u=((i+.5)*w/cols-w/2)/focal,n=Math.hypot(1,u),x=cs-sn*u,y=sn+cs*u;
-  const hit=firePOVRay(at,x/n,y/n,faces,23*n),z=depth[i]=Math.max(.055,hit.dist/n);
+  const hit=firePOVRay(at,x/n,y/n,faces,far*n),z=depth[i]=Math.max(.055,hit.dist/n);
   const wx=at.x+x*z,wy=at.y+y*z;
   const {span=1,tx=1,ty=0,original,offset=0}=hit.face||{};
   const lamp=1/(1+((frac(wx/3)-.5)**2+(frac(wy/3)-.5)**2)*6);
   const light=energy?energy/(1+.24*((wx-source.x)**2+(wy-source.y)**2)):0;
   const incidence=Math.abs(x*ty-y*tx),coord=(wx*tx+wy*ty)*Math.sign(Math.abs(tx)>Math.abs(ty)?tx:ty);
-  const map=povMip(maps.wall,z*Math.max(stepY,stepX/Math.max(incidence,.01)));
+  // A whole flat wall can change mip level at once while walking.
+  // Only sample two finishes in a short band around each transition.
+  const footprint=z*Math.max(stepY,stepX/Math.max(incidence,.01));
+  const map=povMip(maps.wall,footprint/1.32);
+  const limit=map.size===512?.013:map.size===128?.05:map.size===32?.2:Infinity;
+  const mix=Math.max(0,(footprint/limit-.68)/.64);
+  const coarse=mix?povMip(maps.wall,limit):null;
   // Project the opening on the outer skin back to the recessed glass.
   const setback=hit.kind==='glass'?Math.max(0,Math.abs(offset)-.018)/Math.max(.001,incidence):0;
   // Retain the depth of the glass for people and smoke. Only an external
@@ -23422,6 +24486,7 @@ function povRoom({at,w,h,focal,cs,sn,eye,mid,cols,rows,depth,rays,c,active,energ
    p.light=energy?energy/(1+.24*((px-source.x)**2+(py-source.y)**2)):0;
   }
   rays.push({passages,horizon,invLength:1/n,face:original,x,y,z,kind:hit.kind,u:hit.u,edge:Math.min(hit.u,1-hit.u)*span,
+   mix,coarse,nextColumn:mix?Math.floor(coord*coarse.scale)&coarse.mask:0,
    map,column:Math.floor(coord*map.scale)&map.mask,setback,pane:hit.u+setback*(tx*x+ty*y)/span,
    light,lit:.59+lamp*.48+Math.abs(tx)*.105,
    // The reflection must stay in the same sightline as the visible flame.
@@ -23438,10 +24503,10 @@ function povRoom({at,w,h,focal,cs,sn,eye,mid,cols,rows,depth,rays,c,active,energ
  const hazeR=152-101*localSmoke,hazeG=163-107*localSmoke,hazeB=172-110*localSmoke;
  for(let row=0,idx=0;row<rows;row++){
   const j=(row+.5)*h/rows;
-  const up=j<mid,slope=(mid-j)/focal,plane=Math.min(23,(up?2.4-eye:eye)/Math.max(.0001,Math.abs(slope)));
+  const up=j<mid,slope=(mid-j)/focal,plane=Math.min(far,(up?ceiling-eye:eye)/Math.max(.0001,Math.abs(slope)));
   const cross=up?(povHead-eye)/slope:slope<0?(povSill-eye)/slope:Infinity;
   const overhead=.96+Math.min(.32,Math.max(-.32,slope*.96))-(eye<1?.16:0);
-  const flat=povMip(up?maps.ceiling:maps.floor,Math.max(plane*stepX,plane*plane*stepY/Math.max(.01,up?2.4-eye:eye)));
+  const flat=povMip(up?maps.ceiling:maps.floor,Math.max(plane*stepX,plane*plane*stepY/Math.max(.01,up?ceiling-eye:eye)));
   for(let i=0;i<cols;i++){
    const ray=rays[i];
    let z=Math.min(ray.z,plane),red,green,blue,light=0,fog=ray.fog,section=null;
@@ -23463,11 +24528,11 @@ function povRoom({at,w,h,focal,cs,sn,eye,mid,cols,rows,depth,rays,c,active,energ
      const grain=cabin?1+.09*Math.sin(v*253+p.axis*4):1;
      const gain=shade*bevel*grain;
      red=casing[0]*gain;green=casing[1]*gain;blue=casing[2]*gain;
-    }else if(v>(cabin?2.27:2.34)){
+    }else if(v>ceiling-(cabin?.13:.06)){
      red=casing[0]*shade;green=casing[1]*shade;blue=casing[2]*shade;
     }else{
      const {map,column}=p,k=4*((Math.floor(v*map.scale)&map.mask)*map.size+column);
-     const gain=shade*(.68+.32*Math.min(1,(v-2.18)*24,(2.4-v)*10));
+     const gain=shade*(.68+.32*Math.min(1,(v-2.18)*24,(ceiling-v)*10));
      red=map.data[k]*gain;green=map.data[k+1]*gain;blue=map.data[k+2]*gain;
     }
    }else if(contact&&!ray.kind){
@@ -23476,9 +24541,16 @@ function povRoom({at,w,h,focal,cs,sn,eye,mid,cols,rows,depth,rays,c,active,energ
    }else if(ray.kind&&ray.z<plane){
     const v=eye+slope*z,u=ray.u;
     const corner=Math.min(1,ray.edge*3.2);
-    const wash=ray.lit*(.77+.23*corner)*(.71+.29*Math.min(1,v*3,Math.max(.1,2.4-v)*5));
+    const wash=ray.lit*(.77+.23*corner)*(.71+.29*Math.min(1,v*3,Math.max(.1,ceiling-v)*5));
     const {map,column}=ray,k=4*((Math.floor(v*map.scale)&map.mask)*map.size+column);
     red=map.data[k]*wash;green=map.data[k+1]*wash;blue=map.data[k+2]*wash;
+    if(ray.mix){
+     const {coarse,mix,nextColumn}=ray;
+     const i2=4*((Math.floor(v*coarse.scale)&coarse.mask)*coarse.size+nextColumn);
+     red+=(coarse.data[i2]*wash-red)*mix;
+     green+=(coarse.data[i2+1]*wash-green)*mix;
+     blue+=(coarse.data[i2+2]*wash-blue)*mix;
+    }
     if((ray.kind==='casing'||ray.kind==='reveal')&&v<2.18){
      const front=ray.kind==='casing';
      const bevel=front?(ray.edge<.008?1.26:ray.edge<.017?.64:1):(ray.edge<.015?1:.67);
@@ -23491,9 +24563,9 @@ function povRoom({at,w,h,focal,cs,sn,eye,mid,cols,rows,depth,rays,c,active,energ
      if(cabin){red*=bevel*.78;green*=bevel*.69;blue*=bevel*.6;}
      else{red=72*wash*bevel;green=87*wash*bevel;blue=95*wash*bevel;}
     }else if(cabin){
-     if(v<.14||v>2.29){const stain=v>.126&&v<.14?1.13:.63;red*=stain;green*=stain*.84;blue*=stain*.69;}
+     if(v<.14||v>ceiling-.11){const stain=v>.126&&v<.14?1.13:.63;red*=stain;green*=stain*.84;blue*=stain*.69;}
     }else if(office){
-     if(v<.115||v>2.35||v>.88&&v<.93){red=48*wash;green=65*wash;blue=73*wash;}
+     if(v<.115||v>ceiling-.05||v>.88&&v<.93){red=48*wash;green=65*wash;blue=73*wash;}
      else if(v<.88){red*=.19;green*=.4;blue*=.43;}
     }else if(v<.58){
      if(v>.5){red*=1.36;green*=.98;blue*=.24;}
@@ -23549,7 +24621,7 @@ function povRoom({at,w,h,focal,cs,sn,eye,mid,cols,rows,depth,rays,c,active,energ
      }
     }else if(!office){
      // Reflections soften on the sealed concrete and varnished timber.
-     const reflected=z*(eye+2.4)/eye;
+     const reflected=z*(eye+ceiling)/eye;
      if(reflected<ray.z){
       const ra=frac((at.x+ray.x*reflected)/3)-.5,rb=frac((at.y+ray.y*reflected)/3)-.5;
       const spec=Math.min(1,(ray.z-reflected)*1.7)*48/(1+164*ra*ra+(cabin?123:44)*rb*rb);
@@ -23566,7 +24638,7 @@ function povRoom({at,w,h,focal,cs,sn,eye,mid,cols,rows,depth,rays,c,active,energ
      }
     }
    }
-   const veil=z*fog*overhead*(.50+.46*localSmoke),air=1/(1+veil+.53*veil*veil);
+   const veil=z*fog*overhead*(.50+.46*localSmoke),air=(design&&!ray.kind&&!section?Math.min(1,(far-z)*.08):1)/(1+veil+.53*veil*veil);
    const rr=(red+light*172)*air+hazeR*(1-air),gg=(green+light*58)*air+hazeG*(1-air),bb=(blue-light*20)*air+hazeB*(1-air);
    pixels[idx++]=rr;pixels[idx++]=gg;pixels[idx++]=bb;pixels[idx++]=255;
   }
@@ -28680,7 +29752,7 @@ function open(demo=false,building=null){
  el('Objects').disabled=!!unavailable;
  const startWithLine=!unavailable&&!demo&&el('WireShow').hidden&&!model.walkRows?.length&&model.devices.filter(o=>equipmentKind(o)&&!zsMarker3d(o.glyph||o.type)).length<2;
  el('RouteFirst').disabled=!!unavailable;
- el('RouteHint').textContent=unavailable||(startWithLine?'Draw containment or sampling pipe':'Connect devices or edit cable bends');
+ el('RouteHint').textContent=unavailable||(startWithLine?'Place devices or draw a tray':'Tap two devices or pick them on the map');
  el('DesignHint').textContent=canWalk?'Start on '+single.name+' · walk between linked floors':unavailable||Object.keys(furnishings).length+' objects · Browse with •••';
  el('Walk4').hidden=!!unavailable||el('FirstTab').hidden;
  el('WalkLoad').hidden=!isFire()||el('Walk4').hidden;
