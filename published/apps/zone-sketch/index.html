@@ -26765,7 +26765,9 @@ function suggestedHeight(k){
  }
  function endTop(e){
   if(!touch.delete(e.pointerId))return;
-  const drag=slide;slide=null;dirty=true;if(touch.size<2)pinch=null;
+  const drag=slide;slide=null;dirty=true;
+  // When a finger leaves a three-finger pinch, rebase to the remaining pair.
+  pinch=touch.size>=2?spread():null;
   if(e.type!=='pointerup'||!drag)return;
   if(drag.b)aim=drag.b;
   if(drag.moved&&!drag.ghost||!drag.moved&&drag.b)return;
