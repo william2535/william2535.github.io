@@ -21444,6 +21444,72 @@ function stationHousing(kind,face,faces){
   skin(hi,col,shine);
  });
 }
+// Small, reusable hardware meshes. Local X follows the cable, Z points
+// away from the backing surface. All dimensions are illustrative metres.
+function wireFitting(kind,face,block,round){
+ const simple=kind.endsWith(':lite'),steel='#aab4be',bright='#e3e9ed',edge='#616e78',rubber='#27343c';
+ if(kind.startsWith('fit:gland')){
+  // Flat hexagonal locknut against the case, ridged compression cap
+  // and a narrow rubber seal around the entering jacket.
+  round(0,0,0,[[-.004,.0135,edge],[.002,.0135,steel],[.004,.0125,bright]],true,6);
+  round(0,0,0,[[.003,.011,edge],[.009,.011,edge],[.01,.013,steel],[.019,.013,steel],
+   [.021,.011,bright],[.022,.0105,rubber]],true,simple?6:12);
+  if(!simple)for(let i=0;i<12;i++){
+   const a=i*Math.PI/6;
+   const at=(x,t)=>[x,.0131*Math.cos(a+t),.0131*Math.sin(a+t)];
+   face(edge,[at(.011,-.035),at(.011,.035),at(.018,.035),at(.018,-.035)]);
+  }
+  return;
+ }
+ const suspended=kind.startsWith('fit:drop');
+ const steps=simple?6:12;
+ // Sweep a folded steel band around the jacket. The straps terminate
+ // in flared feet. On a hanger the strap closes around the underside.
+ let last;
+ function strip(y,z,colour){
+  const next=[[-.009,y,z],[.009,y,z]];
+  if(last)face(colour,[last[0],last[1],next[1],next[0]]);
+  last=next;
+ }
+ const sweep=suspended?steps*2:steps;
+ if(!suspended){strip(-.014,-.012,edge);strip(-.011,-.01,steel);}
+ for(let j=0;j<=sweep;j++){
+  const a=j*Math.PI/steps;
+  strip(-.011*Math.cos(a),.011*Math.sin(a),j===2||j===steps-2?bright:steel);
+ }
+ if(suspended){
+  block(0,0,-.013,.014,.016,.008,edge);
+  // The support stem and cap stretch to the real ceiling during placement.
+  block(0,0,-.036,.005,.005,.044,steel);
+  block(0,0,-.058,.037,.027,.004,steel);
+  if(!simple)round(0,0,0,[[-.056,.006,edge],[-.052,.006,steel]],false,6);
+ }else{
+  strip(.011,-.01,steel);strip(.014,-.012,bright);
+  for(const side of [-1,1]){
+   const y=.0205*side;
+   block(0,y,-.013,.018,.017,.002,steel);
+   if(simple)continue;
+   round(0,y,0,[[-.0121,.005,edge],[-.0112,.005,edge],[-.0096,.0046,steel],[-.009,.0034,bright]],false,10);
+   block(0,y,-.0089,.0056,.001,.0003,rubber);
+   block(0,y,-.0089,.001,.0056,.0003,rubber);
+  }
+ }
+ if(simple)return;
+ // Rolled edges and dark inner lining stay visible from a glancing angle.
+ for(const x of [-.009,.009]){
+  let prev;
+  for(let j=0;j<=sweep;j++){
+   const a=j*Math.PI/steps;
+   const radial=r=>[x,-r*Math.cos(a),r*Math.sin(a)];
+   const cur=[radial(.009),radial(.0103),radial(.011)];
+   if(prev)for(let i=0;i<2;i++){
+    const ps=[prev[i],prev[i+1],cur[i+1],cur[i]];
+    face(i?bright:rubber,x<0?ps:ps.reverse());
+   }
+   prev=cur;
+  }
+ }
+}
 const equipmentMeshes=new Map(),equipmentImages=new Map();
 function equipmentMesh(kind){
  if(equipmentMeshes.has(kind))return equipmentMeshes.get(kind);
@@ -21489,7 +21555,8 @@ function equipmentMesh(kind){
   round(x,0,z,[[0,r,dark],[.012,r,black],[.016,r*.75,silver],[.018,r*.62,'#193a56'],[.022,r*.44,'#071421']],true,12);
   block(x+.023,-r*.18,z+r*.21,.002,r*.22,r*.17,blue);
  };
- if(wallPart(kind))wallHousing(wallPart(kind),face,faces);
+ if(kind.startsWith('fit:'))wireFitting(kind,face,block,round);
+ else if(wallPart(kind))wallHousing(wallPart(kind),face,faces);
  else if(Object.hasOwn(stationPrint,kind))stationHousing(kind,face,faces);
  else if(kind.startsWith('zs:'))zsSurveyHousing(kind.slice(3),{block,round,face,faces,white,rim,silver,dark,black,red,wine,blue,mint});
  else if(kind.startsWith('map:'))zsPlate(kind.slice(4),block,face);
@@ -21861,7 +21928,7 @@ function fixtureView({c,w,h,at,cs,sn,eye,focal,mid,depth,rays,signal,ceiling,slo
   }
   project(a);project(b);
   const dx=b.px-a.px,dy=b.py-a.py,den=dx*dx+dy*dy;
-  const width=inv=>restrict(radius*focal*inv,.675*scale,17*scale);
+  const width=inv=>restrict(radius*focal*inv,.675*scale,Math.min(w,h)*.14);
   const pad=width(a.inv)+.5;
   const x0=Math.max(0,Math.floor(Math.min(a.px,b.px)-pad)),x1=Math.min(w-1,Math.ceil(Math.max(a.px,b.px)+pad));
   const y0=Math.max(0,Math.floor(Math.min(a.py,b.py)-pad)),y1=Math.min(h-1,Math.ceil(Math.max(a.py,b.py)+pad));
@@ -21876,6 +21943,9 @@ function fixtureView({c,w,h,at,cs,sn,eye,focal,mid,depth,rays,signal,ceiling,slo
   const u0=vertical?y0:x0,u1=vertical?y1:x1,v0=vertical?x0:y0,v1=vertical?x1:y1;
   const u=vertical?a.py:a.px,v=vertical?a.px:a.py,du=vertical?dy:dx,dv=vertical?dx:dy;
   const slope=du?dv/du:0,limit=pad*Math.hypot(1,slope);
+  // Light across the cylinder, including a narrow, off-centre highlight.
+  const crossLight=den>1e-8?(.46*dy-.84*dx)/Math.sqrt(den):0;
+  const invLength=den>1e-8?1/Math.sqrt(den):0;
   for(let i=u0;i<=u1;i++){
    const centre=v+(i+.5-u)*slope;
    const lo=Math.max(v0,Math.floor(centre-limit)),hi=Math.min(v1,Math.ceil(centre+limit));
@@ -21888,7 +21958,13 @@ function fixtureView({c,w,h,at,cs,sn,eye,focal,mid,depth,rays,signal,ceiling,slo
     const j=y*stride+x,bulge=Math.sqrt(1-r2),front=inv/(1-inv*radius*bulge);
     if(front<=z[j]||!roomVisible(x,y,front))continue;
     z[j]=front;
-    const n=j*4,shade=.51+.55*bulge,shine=36*Math.max(0,1-r2*12);
+    const side=(sy*dx-sx*dy)*invLength/r;
+    const gleam=side-.41*crossLight;
+    // Cap depth keeps the joints closed. Light overlapping caps by
+    // their distance across the cable so the jacket stays continuous.
+    const roundness=t>0&&t<1?bulge:Math.sqrt(Math.max(0,1-side*side));
+    const n=j*4,shade=.37+.62*roundness+.22*side*crossLight;
+    const shine=roundness*(11+51/(1+80*gleam*gleam));
     out[n]=red*shade+shine;out[n+1]=green*shade+shine;out[n+2]=blue*shade+shine;out[n+3]=255;
     left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
    }
@@ -21910,16 +21986,40 @@ function fixtureView({c,w,h,at,cs,sn,eye,focal,mid,depth,rays,signal,ceiling,slo
   const u=dx*a+dy*b;
   boxFaces(pts,u*ct+up*st,dy*a-dx*b,up*ct-u*st,length/2,width/2,height/2,colour,false);
  }
+ function fixing(f){
+  const dx=f.p.x-at.x,dy=f.p.y-at.y,d=dx*cs+dy*sn;
+  const radius=Math.max(f.gap+.004,.033);
+  if(!inView(dy*cs-dx*sn,f.p.z-eye,d,radius))return;
+  const mm=.001*focal/Math.max(.03,d);
+  if(mm<.037&&f.gap<.04)return;
+  start();
+  const {vertices,faces}=indexedFixture(equipmentMesh(f.kind+(mm<.45?':lite':'')));
+  for(const p of vertices){
+   const [x,y,z]=wirePartVertex(f,p.x,p.y,p.z);
+   p.X=(y-at.y)*cs-(x-at.x)*sn;p.Y=z-eye;
+   p.d=(x-at.x)*cs+(y-at.y)*sn;
+   if(p.d>=.03)project(p);
+  }
+  const distance=Math.max(.001,Math.hypot(dx,dy,f.p.z-eye));
+  for(const {points,normal,rgb} of faces){
+   const [nx,ny,nz]=wirePartVertex(f,...normal,true);
+   const reflect=Math.abs((nx*dx+ny*dy+nz*(f.p.z-eye))/distance);
+   const shade=.77+.24*nz-.13*nx+.12*ny+.32*Math.pow(reflect,9);
+   polygon(points,rgb,shade,null);
+  }
+ }
  function cable(path,row,bed,active,site,scale,compact){
   const type=row.c.zsRoute,profile=row.surveyLine&&type&&type!=='routeExisting'&&type!=='routeProposed';
   const headings=profile&&['routeTray','routeLadder','routeBasket'].includes(type)?zsTrayHeadings(path):null;
   const colour=active?'#ff8524':row.traySnap?zsLaneInk(row.traySnap):row.surveyLine?row.c.color:site.discipline==='fire'?'#d33528':'#196575';
-  const ink=parseInt(colour.slice(1),16);
+  const ink=parseInt(colour.slice(1),16),fittings=wirePlans.get(path);
+  if(fittings)path=fittings.curve;
   for(let i=1;i<path.length;i++){
    const p=path[i-1],q=path[i];
    if(profile)zsLineMesh(conduit,p,q,type,active,compact,bed,headings?.[i-1]);
    else jacket(p,q,row.traySnap ? .0057 : .009,ink,scale);
   }
+  if(fittings)for(const f of fittings.parts)fixing(f);
  }
  function markerVisible(p,margin=.014){
   if(!p?.visible||p.x<0||p.y<0||p.x>=w||p.y>=h||p.d<.03)return false;
@@ -22514,6 +22614,131 @@ function interiorWallRuns(walls){
  interiorRunCache.set(walls,runs);
  return runs;
 }
+// The surveyed path and its handles remain exact. Both renderers use
+// this separate centre line for the jacket and hardware.
+const wirePlans=new WeakMap(),wireDressing=new WeakMap(),wireBacking=new WeakMap();
+function wireDot(a,b){return a.x*b.x+a.y*b.y+a.z*b.z;}
+function wireCross(a,b){return point(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);}
+function wireStep(a,t,d){return point(a.x+t.x*d,a.y+t.y*d,a.z+t.z*d);}
+function wireSupport(layout,p,t,head){
+ let walls=wireBacking.get(layout.walls);
+ if(!walls){
+  walls=interiorWallRuns(layout.walls).map(r=>{
+   const length=Math.hypot(r.dx,r.dy);
+   return {x:r.x,y:r.y,u:r.dx/length,v:r.dy/length,length};
+  });
+  wireBacking.set(layout.walls,walls);
+ }
+ // Check each saddle independently so a run can span wall joins and
+ // openings without fixing screws into the empty part of a doorway.
+ let closest=.040001,n=null;
+ for(const w of walls){
+  const dx=p.x-w.x,dy=p.y-w.y,k=dx*w.u+dy*w.v;
+  if(k<.03||k>w.length-.03||Math.abs(t.x*w.v-t.y*w.u)>.045)continue;
+  const offset=dy*w.u-dx*w.v,gap=Math.abs(offset)-interiorHalfWall;
+  if(gap<.008||gap>=closest)continue;
+  closest=gap;n=point(-w.v*Math.sign(offset),w.u*Math.sign(offset));
+ }
+ if(n)return {n,gap:closest};
+ const drop=head-p.z;
+ if(drop>=.008&&drop<.75&&Math.abs(t.z)<.055)return {n:point(0,0,-1),gap:drop};
+}
+function wireDress(row,path,layout,head,compact){
+ const lane=!!row.traySnap,old=wireDressing.get(row);
+ if(old&&old.layout===layout&&old.head===head&&old.lane===lane&&old.compact===compact&&old.source.length===path.length&&
+    path.every((p,i)=>{const q=old.source[i];return p.x===q.x&&p.y===q.y&&p.z===q.z;}))return old;
+ const parts=[],curve=[],legs=[];
+ const plan={source:path,layout,head,compact,lane,parts,curve};
+ wireDressing.set(row,plan);
+ if(path.length<2)return plan;
+ let p=path[0];
+ for(let i=1;i<path.length;i++){
+  const q=path[i],dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z,d=Math.hypot(dx,dy,dz);
+  if(d<1e-6)continue;
+  const t=point(dx/d,dy/d,dz/d),prev=legs.at(-1);
+  if(prev&&wireDot(prev.t,t)>1-1e-10){
+   prev.d+=d;prev.q=q;
+  }else legs.push({p,q,d,t,start:0,end:0});
+  p=q;
+ }
+ if(!legs.length)return plan;
+ curve.push(legs[0].p);
+ // Tangent circular fillets. Limit both trims independently of their
+ // neighbours, leaving a straight section even on a very short dogleg.
+ for(let i=1;i<legs.length;i++){
+  const a=legs[i-1],b=legs[i],c=restrict(wireDot(a.t,b.t),-1,1),s=Math.sqrt(1-c*c);
+  if(c>.99995||c<-.94){curve.push(a.q);continue;}
+  const tan=s/(1+c),cut=Math.min((lane ? .012 : .054)*tan,a.d*.38,b.d*.38);
+  if(cut<.001){curve.push(a.q);continue;}
+  const radius=cut/tan,theta=Math.acos(c);
+  const steps=Math.max(2,Math.ceil(theta/(compact ? .55 : .17)));
+  const start=wireStep(a.q,a.t,-cut);
+  const inward=point((b.t.x-a.t.x*c)/s,(b.t.y-a.t.y*c)/s,(b.t.z-a.t.z*c)/s);
+  a.end=b.start=cut;
+  curve.push(start);
+  for(let j=1;j<steps;j++){
+   const angle=theta*j/steps;
+   curve.push(wireStep(wireStep(start,a.t,radius*Math.sin(angle)),inward,radius*(1-Math.cos(angle))));
+  }
+  curve.push(wireStep(a.q,b.t,cut));
+ }
+ curve.push(legs.at(-1).q);
+ if(lane)return plan;
+ function fit(kind,p,t,normal,gap=0){
+  const cross=wireCross(normal,t),len=Math.hypot(cross.x,cross.y,cross.z);
+  if(len<.001)return;
+  const v=point(cross.x/len,cross.y/len,cross.z/len),n=wireCross(t,v);
+  parts.push({kind:'fit:'+kind,p,t,v,n,gap});
+ }
+ // Put a compression fitting at a real case edge, not at the centre of
+ // the device. Leave front-facing entries and unsupported shapes alone.
+ function termination(leg,id,reverse){
+  const m=layout.byId.get(id);
+  if(!m)return 0;
+  const face=wallPart(m.kind),call=m.kind==='call'||m.kind==='release';
+  if(!face&&!call)return equipmentMesh(m.kind).radius;
+  const u=Math.cos(m.yaw),v=Math.sin(m.yaw),n=point(u,v);
+  const t=reverse?point(-leg.t.x,-leg.t.y,-leg.t.z):leg.t;
+  const width=call ? .174 : face.width,height=call ? .176 : face.height;
+  if(Math.abs(wireDot(t,n))>.08)return 0;
+  const exit=Math.min(width*.5/Math.max(1e-6,Math.abs(t.y*u-t.x*v)),height*.5/Math.max(1e-6,Math.abs(t.z)));
+  if(exit+.04<leg.d-leg.start-leg.end)fit('gland',wireStep(reverse?leg.q:leg.p,t,exit),t,n);
+  return exit+.027;
+ }
+ const from=termination(legs[0],row.leg.from,false),to=termination(legs.at(-1),row.leg.to,true);
+ for(const [i,leg] of legs.entries()){
+  const {p,t,d}=leg;
+  const start=i?leg.start:from,end=i<legs.length-1?leg.end:to,span=d-start-end;
+  if(span<.135)continue;
+  const inset=Math.min(.103,span*.5);
+  const count=span<.32?1:Math.min(48,1+Math.ceil((span-2*inset)/.38));
+  let hanger=-Infinity;
+  for(let j=0;j<count;j++){
+   if(parts.length>=(compact?48:168))return plan;
+   const at=start+(count===1?span*.5:inset+j*(span-2*inset)/(count-1));
+   const q=wireStep(p,t,at);
+   const support=wireSupport(layout,q,t,head);
+   if(!support)continue;
+   const {n,gap}=support;
+   if(gap>.040001){
+    if(at-hanger<.65)continue;
+    hanger=at;
+   }
+   fit(gap>.040001?'drop':'saddle',q,t,n,gap);
+  }
+ }
+ return plan;
+}
+// Transform the shared metalwork. Only the standoff changes with the
+// distance to the surface. Never stretch the band or the screw heads.
+function wirePartVertex(f,x,y,z,normal=false){
+ const {p,t,v,n,gap}=f;
+ if(!normal){
+  if(gap>.040001){if(z<-.025)z+=.06-gap;}
+  else if(gap&&z<=-.0085)z+=.014-gap;
+ }
+ return [(normal?0:p.x)+x*t.x+y*v.x+z*n.x,(normal?0:p.y)+x*t.y+y*v.y+z*n.y,(normal?0:p.z)+x*t.z+y*v.z+z*n.z];
+}
 function roomGPU(canvas){
  const gl=canvas.getContext('webgl',{antialias:true,alpha:false});
  if(!gl)return null;
@@ -22524,7 +22749,7 @@ function roomGPU(canvas){
  }
  shader(gl.VERTEX_SHADER,`
  attribute vec3 pos,col,nor;attribute float mode;
- attribute vec3 mount;attribute vec4 axes;
+ attribute vec3 mount,across;attribute vec4 axes;
  vec3 orient(vec3 p){
   vec2 a=vec2(axes.z*p.x-axes.w*p.z,p.y);
   return vec3(a.x*axes.x-a.y*axes.y,a.x*axes.y+a.y*axes.x,axes.w*p.x+axes.z*p.z);
@@ -22532,12 +22757,24 @@ function roomGPU(canvas){
  uniform vec3 eye;uniform vec4 view;uniform vec2 lens;
  varying vec3 surface,N,C;varying float M;
  void main(){
- vec3 world=orient(pos)+mount;
+ vec3 world;
+ if(mode<-3.5){
+  // Cable hardware can roll around any run, including a vertical one.
+  // Match the two standoff adjustments in wirePartVertex.
+  mat3 frame=mat3(axes.xyz,across,cross(axes.xyz,across));
+  vec3 p=pos;
+  if(axes.w>.040001){
+   if(p.z<-.025)p.z+=.06-axes.w;
+  }else if(axes.w>0.&&p.z<=-.0085)p.z+=.014-axes.w;
+  world=frame*p+mount;N=frame*nor;
+ }else{
+  world=orient(pos)+mount;N=orient(nor);
+ }
  vec3 v=world-eye;float f=dot(v.xy,view.xy),z=f*view.z+v.z*view.w;
  // Keep the 30 mm near plane. An infinite far plane keeps long
  // warehouse walls in view when turning across the old 120 m limit.
  gl_Position=vec4(dot(v.xy,vec2(-view.y,view.x))*lens.x,(v.z*view.z-f*view.w)*lens.y,z-.06,z);
- surface=world;N=orient(nor);C=col;M=mode;
+ surface=world;C=col;M=mode;
  if(mode>10.5){
   vec2 q=pos.xy/lens;
   surface=vec3(view.xy*(view.z-q.y*view.w)+vec2(-view.y,view.x)*q.x,view.w+q.y*view.z);
@@ -22594,7 +22831,11 @@ function roomGPU(canvas){
  vec3 bulb=cabin?vec3(1.,.88,.65):vec3(.90,.966,1.);
  // Metric UVs continue across split walls, lintels and window sills.
  float along=dot(p.xy,vec2(-n.y,n.x));
- if(M<-2.5){
+ if(M<-3.5){
+  float spec=pow(abs(dot(n,normalize(v+vec3(-.22,.32,.37)))),18.);
+  shade=.80+.15*n.z+.12*lamp;
+  glow+=c*spec*.42;
+ }else if(M<-2.5){
   c=texture2D(stationAtlas,C.xy).rgb;
   shade=mix(.84+.17*lamp+.12*n.z,1.12,C.z);
   float rim=1.-min(1.,abs(dot(n,v)));
@@ -22722,12 +22963,12 @@ function roomGPU(canvas){
    }
   }
  }
- // Sweep a round jacket along the same centre line used by the editor.
+ // Sweep the round jacket along the filleted display route.
  // Transport one radial axis through each elbow to avoid twists at risers.
- function cableMesh(run,active,site,head,compact){
-  const lane=run.slot!=null,rad=lane?.0057:.009;
+ function cableMesh(run,active,site,compact){
+  const lane=run.slot!=null,rad=lane ? .0057 : .009;
   const tint=shade(active?'#ff8320':run.zsRoute?zsLineColour(run.zsRoute):lane?zsLaneInk({lane:run.slot}):site.discipline==='fire'?'#d33528':'#196575');
-  const sides=compact?6:10;
+  const sides=compact?8:16;
   const diff=(a,b)=>point(a.x-b.x,a.y-b.y,a.z-b.z);
   const len=v=>Math.hypot(v.x,v.y,v.z);
   const unit=v=>{const d=len(v)||1;return point(v.x/d,v.y/d,v.z/d);};
@@ -22752,48 +22993,15 @@ function roomGPU(canvas){
    }
    last=edge;
   }
-  function clips(p,q,t,d){
-   if(compact||lane||d<.48)return;
-   const face=wireWallFace(site,p,q,interiorHalfWall+.022);
-   const drop=head-p.z;
-   const hung=!face&&Math.abs(t.z)<.001&&drop>.008&&drop<.75;
-   if(!face&&!hung)return;
-   const count=Math.min(28,Math.max(1,Math.floor(d/(hung?.94:.48))));
-   const az=Math.atan2(t.y,t.x),tilt=Math.asin(restrict(t.z,-1,1));
-   for(let j=0;j<count;j++){
-    const c=move(p,t,d*(j+.5)/count);
-    const before=last,oldAxis=u,steel=[.42,.48,.51];
-    last=null;ring(move(c,t,-.009),t,-1,.0125,steel);ring(move(c,t,.009),t,1,.0125,steel);
-    last=before;u=oldAxis;
-    if(hung){
-     box(c.x,c.y,c.z+drop/2,.007,.007,drop,'#a1aeb4');
-     box(c.x,c.y,head-.004,.042,.024,.008,'#7f8d95',0,0,az);
-    }else{
-     box(c.x-face.x*.01,c.y-face.y*.01,c.z,.014,.023,.023,'#abb7b9',0,0,az,tilt);
-    }
-   }
-  }
-  let p=run[0],prev,d0;
-  for(let i=1;i<run.length;i++){
-   const q=run[i],delta=diff(q,p),d=len(delta);
-   if(d<1e-6)continue;
+  const finish=wirePlans.get(run),path=finish?.curve||run;
+  let p=path[0],prev;
+  for(let i=1;i<path.length;i++){
+   const q=path[i],delta=diff(q,p);
+   if(len(delta)<1e-6)continue;
    const t=unit(delta);
    if(!prev)ring(p,t,-1);
-   else{
-    const dot=prev.x*t.x+prev.y*t.y+prev.z*t.z;
-    // Keep the original bend inside the jacket at right-angle turns. Short
-    // spans, reversals and dense tray runs retain their exact centre lines.
-    if(!compact&&dot<.999&&dot>-.92){
-     const cut=Math.min(rad*2,.32*d0,.32*d);
-     for(let j=0;j<=4;j++){
-      const f=j/4,g=1-f;
-      const pos=move(move(p,prev,-cut*g*g),t,cut*f*f);
-      ring(pos,unit(point(prev.x*g+t.x*f,prev.y*g+t.y*f,prev.z*g+t.z*f)));
-     }
-    }else ring(p,dot<-.92?t:unit(move(prev,t,1)));
-   }
-   clips(p,q,t,d);
-   prev=t;d0=d;p=q;
+   else ring(p,wireDot(prev,t)<-.92?t:unit(move(prev,t,1)));
+   prev=t;p=q;
   }
   if(prev)ring(p,prev,1);
  }
@@ -23324,6 +23532,38 @@ function roomGPU(canvas){
   gl.vertexAttrib3f(mount,0,0,0);gl.vertexAttrib4f(axes,1,0,1,0);
  }
  identity();
+ // Reuse the same shapes for hundreds of clips. A new cable route only
+ // uploads a position, a pair of axes and a standoff per fitting.
+ const fittings=new Map(),across=gl.getAttribLocation(program,'across');
+ function newGroup(kind,mode){
+  for(const {rgb,normal,poly,print} of equipmentMesh(kind).faces){
+   const col=rgb.map(v=>v/255);
+   for(let i=2;i<poly.length;i++)for(const j of [0,i-1,i])mesh.push(...poly[j],...(print?print[j]:col),...normal,print?-3:mode);
+  }
+  const shape=gl.createBuffer();
+  return {items:[],shape,count:upload(shape),poses:instanced?gl.createBuffer():null};
+ }
+ function uploadPoses(groups){
+  if(instanced)for(const group of groups.values())if(group.items.length){
+   gl.bindBuffer(gl.ARRAY_BUFFER,group.poses);
+   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(group.items),gl.STATIC_DRAW);
+  }
+ }
+ function placeFittings(runs){
+  for(const group of fittings.values())group.items=[];
+  const total=runs.reduce((sum,r)=>sum+(wirePlans.get(r)?.parts.length||0),0);
+  for(const run of runs){
+   const plan=wirePlans.get(run);
+   if(!plan)continue;
+   const simple=plan.compact||total>320;
+   for(const {kind,t,v,p,gap} of plan.parts){
+    const key=kind+(simple?':lite':'');
+    if(!fittings.has(key))fittings.set(key,newGroup(key,-4));
+    fittings.get(key).items.push(p.x,p.y,p.z,t.x,t.y,t.z,gap,v.x,v.y,v.z);
+   }
+  }
+  uploadPoses(fittings);
+ }
  let deviceLayout;
  function drawEquipment(layout){
   if(deviceLayout!==layout){
@@ -23333,12 +23573,7 @@ function roomGPU(canvas){
     const key=o.wallLines?o.kind+':'+o.id:o.kind;
     let group=hardware.get(key);
     if(!group){
-     for(const {rgb,normal,poly,print} of equipmentMesh(o.kind).faces){
-      const col=rgb.map(v=>v/255);
-      for(let i=2;i<poly.length;i++)for(const j of [0,i-1,i])mesh.push(...poly[j],...(print?print[j]:col),...normal,print?-3:0);
-     }
-     const shape=gl.createBuffer();
-     group={items:[],shape,count:upload(shape),poses:instanced?gl.createBuffer():null};
+     group=newGroup(o.kind,0);
      hardware.set(key,group);
     }
     if(wallPart(o.kind))group.wall=o;
@@ -23350,14 +23585,14 @@ function roomGPU(canvas){
     if(g.poses)gl.deleteBuffer(g.poses);
     gl.deleteBuffer(g.shape);hardware.delete(key);
    }
-   if(instanced)for(const group of hardware.values())if(group.items.length){
-    gl.bindBuffer(gl.ARRAY_BUFFER,group.poses);
-    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(group.items),gl.STATIC_DRAW);
-   }
+   uploadPoses(hardware);
   }
-  if(!layout.fixtures?.length)return;
+  if(layout.fixtures?.length)drawGroups(hardware,false);
+ }
+ function drawGroups(groups,fitting){
+  const size=fitting?10:7;
   let lastPlate=textures[7];
-  for(const group of hardware.values()){
+  for(const group of groups.values()){
    const {items,shape,count,poses,wall}=group;
    if(!items.length)continue;
    if(wall){
@@ -23377,20 +23612,25 @@ function roomGPU(canvas){
    bindMesh(shape);
    if(instanced){
     gl.bindBuffer(gl.ARRAY_BUFFER,poses);
-    gl.enableVertexAttribArray(mount);gl.vertexAttribPointer(mount,3,gl.FLOAT,false,28,0);
-    gl.enableVertexAttribArray(axes);gl.vertexAttribPointer(axes,4,gl.FLOAT,false,28,12);
+    gl.enableVertexAttribArray(mount);gl.vertexAttribPointer(mount,3,gl.FLOAT,false,size*4,0);
+    gl.enableVertexAttribArray(axes);gl.vertexAttribPointer(axes,4,gl.FLOAT,false,size*4,12);
+    if(fitting){
+     gl.enableVertexAttribArray(across);gl.vertexAttribPointer(across,3,gl.FLOAT,false,size*4,28);
+     instanced.vertexAttribDivisorANGLE(across,1);
+    }
     instanced.vertexAttribDivisorANGLE(mount,1);instanced.vertexAttribDivisorANGLE(axes,1);
-    instanced.drawArraysInstancedANGLE(gl.TRIANGLES,0,count,items.length/7);
-   }else for(let i=0;i<items.length;i+=7){
+    instanced.drawArraysInstancedANGLE(gl.TRIANGLES,0,count,items.length/size);
+   }else for(let i=0;i<items.length;i+=size){
     gl.vertexAttrib3f(mount,items[i],items[i+1],items[i+2]);
     gl.vertexAttrib4f(axes,items[i+3],items[i+4],items[i+5],items[i+6]);
+    if(fitting)gl.vertexAttrib3f(across,items[i+7],items[i+8],items[i+9]);
     gl.drawArrays(gl.TRIANGLES,0,count);
    }
   }
   if(lastPlate!==textures[7]){
    gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,textures[7]);
   }
-  if(instanced)for(const attr of [mount,axes]){
+  if(instanced)for(const attr of fitting?[mount,axes,across]:[mount,axes]){
    instanced.vertexAttribDivisorANGLE(attr,0);gl.disableVertexAttribArray(attr);
   }
   identity();
@@ -23426,7 +23666,7 @@ function roomGPU(canvas){
   for(const [j,r] of runs.entries()){
    const on=j===active,compact=r.length>100||runs.length>60;
    if(!r.zsRoute||r.zsRoute==='routeExisting'||r.zsRoute==='routeProposed'){
-    cableMesh(r,on,site,cache.height,compact);
+    cableMesh(r,on,site,compact);
     continue;
    }
    // Surveyed containment is separate hardware. Keep its actual profile
@@ -23434,9 +23674,11 @@ function roomGPU(canvas){
    const headings=['routeTray','routeBasket','routeLadder'].includes(r.zsRoute)?zsTrayHeadings(r):null;
    for(let i=1;i<r.length;i++)zsLineMesh(box,r[i-1],r[i],r.zsRoute,on,compact,r.bed,headings?.[i-1]);
   }
-   wireCount=upload(wireBuffer);lastRuns=runs;lastActive=active;
+   wireCount=upload(wireBuffer);placeFittings(runs);
+   lastRuns=runs;lastActive=active;
   }
   if(wireCount)show(wireBuffer,wireCount);
+  if(wireCount&&fittings.size)drawGroups(fittings,true);
   const shadow=b=>{
    if(b.level)return;
    const [u,v]=itemSize(b);
@@ -26381,8 +26623,9 @@ function liveDeviceLights(project,w,h,focal){
    if(aim&&!furnishing&&!furnishings[aim.type])Object.assign(target,{x:aim.x,y:aim.y,level:aim.level+1});
   }
   const can=target&&!(aim&&canLengthen(aim.type))&&target.level<12&&target.level*.5+itemSize(target)[2]<=(isFire()?el('DfHeight').valueAsNumber||2.4:2.7)&&blocks.length<500&&allowed(target);
+  const head=interiorCeiling(layout.fixtures);
   const hardware=!gpu?fixtureView({c,w,h,at,cs,sn,eye,mid,focal,depth,rays,
-   signal:wallSignal(liveWalk),ceiling:interiorCeiling(layout.fixtures)}):null;
+   signal:wallSignal(liveWalk),ceiling:head}):null;
   // Keep transient strokes, picks and the connection pulse behind the
   // same surfaces as the installed run. Device labels use project itself.
   const wirePoint=m=>{
@@ -26416,6 +26659,9 @@ function liveDeviceLights(project,w,h,focal){
    if(!on&&(wirePaired(row)||(cableMode&&!linked&&!showOthers&&!alongside)))continue;
    if(!on&&cableMode&&wirePaired(rows[run])&&rows[run].c===row.c)continue;
    const list=on?preview:row.points,path=displayPath(row,list);
+   if(!row.surveyLine||row.c.zsRoute==='routeExisting'||row.c.zsRoute==='routeProposed'){
+    wirePlans.set(path,wireDress(row,path,layout,head,path.length>100||rows.length>60));
+   }
    if(!gpu)runs.push({path,row,bed,on});
    if(gpu){
     if(on)activeRun=runs.length;
