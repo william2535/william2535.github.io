@@ -21756,16 +21756,14 @@ function fixtureView({c,w,h,at,cs,sn,eye,focal,mid,depth,rays,signal,ceiling,slo
  function triangle(a,b,d,rgb,light,tex){
   const ax=a.px,ay=a.py,bx=b.px,by=b.py,dx=d.px,dy=d.py;
   const det=(bx-ax)*(dy-ay)-(by-ay)*(dx-ax);
-  if(Math.abs(det)<1e-8||(!rgb&&det<0))return;
+  if(Math.abs(det)<1e-8)return;
   const x0=Math.max(0,Math.ceil(Math.min(ax,bx,dx)-.5)),x1=Math.min(w-1,Math.floor(Math.max(ax,bx,dx)-.5));
   const y0=Math.max(0,Math.ceil(Math.min(ay,by,dy)-.5)),y1=Math.min(h-1,Math.floor(Math.max(ay,by,dy)-.5));
   if(x0>x1||y0>y1)return;
   const stride=layer.w,z=layer.z,out=layer.image.data;
   const ux=(by-dy)/det,uy=(dx-bx)/det,vx=(dy-ay)/det,vy=(ax-dx)/det;
-  const rr=rgb&&rgb[0]*light,gg=rgb&&rgb[1]*light,bb=rgb&&rgb[2]*light;
-  if(rgb){
-   left=Math.min(left,x0);right=Math.max(right,x1);top=Math.min(top,y0);bottom=Math.max(bottom,y1);
-  }
+  const rr=rgb[0]*light,gg=rgb[1]*light,bb=rgb[2]*light;
+  left=Math.min(left,x0);right=Math.max(right,x1);top=Math.min(top,y0);bottom=Math.max(bottom,y1);
   for(let y=y0;y<=y1;y++){
    let u=(x0+.5-dx)*ux+(y+.5-dy)*uy,v=(x0+.5-dx)*vx+(y+.5-dy)*vy;
    for(let x=x0;x<=x1;x++,u+=ux,v+=vx){
@@ -21773,7 +21771,6 @@ function fixtureView({c,w,h,at,cs,sn,eye,focal,mid,depth,rays,signal,ceiling,slo
     if(u<-.000001||v<-.000001||t<-.000001)continue;
     const inv=a.inv*u+b.inv*v+d.inv*t,j=y*stride+x;
     if(inv<=z[j])continue;
-    if(!rgb){z[j]=inv;continue;}
     if(cols){
      const col=Math.floor((x+.5)*cols/w);
      if(inv*(depth[col]+.002)<1)continue;
@@ -21803,16 +21800,47 @@ function fixtureView({c,w,h,at,cs,sn,eye,focal,mid,depth,rays,signal,ceiling,slo
   }
   for(let i=2;i<ps.length;i++)triangle(ps[0],ps[i-1],ps[i],rgb,light,tex);
  }
- // Furniture is painted by the room pass. Write just its depth here.
- function block(ps){
-  start();
-  const pts=ps.map(p=>({px:p.x,py:p.y,inv:1/p.d}));
-  // Wind closed boxes outwards to skip their rear surfaces in the depth pass.
-  // Equipment also includes open surfaces and is drawn from both directions.
-  for(const face of [[0,4,6,2],[1,3,7,5],[0,1,5,4],[2,6,7,3],[0,2,3,1],[4,5,7,6]]){
-   const [a,b,d,e]=face;
-   triangle(pts[a],pts[b],pts[d],null);triangle(pts[a],pts[d],pts[e],null);
+ function inView(side,up,dist,radius){
+  if(dist+radius<.03||Math.abs(side)*focal>dist*half+radius*Math.hypot(focal,half)||
+    up*focal>mid*dist+radius*Math.hypot(focal,mid)||
+    -up*focal>(h-mid)*dist+radius*Math.hypot(focal,h-mid))return false;
+  if(cols&&dist>radius){
+   // Skip a hidden object before projecting its faces.
+   const centre=half+side*focal/dist;
+   const pad=radius*(focal+Math.abs(centre-half))/(dist-radius);
+   let i=Math.max(0,Math.floor((centre-pad)*cols/w));
+   const end=Math.min(cols-1,Math.floor((centre+pad)*cols/w));
+   for(;i<=end&&depth[i]+.002<dist-radius;i++);
+   if(i>end)return false;
   }
+  return true;
+ }
+ // A desktop can straddle a doorway even when none of its corners are
+ // visible. Rasterise each face against the same walls, jambs, lintels and
+ // depth buffer as the devices. The room camera uses mid for vertical look.
+ function furnish(b,site,preview=false){
+  const dx=b.x*site.w-at.x,dy=b.y*site.h-at.y;
+  const [W,D,H]=itemSize(b);
+  if(!inView(dy*cs-dx*sn,b.level*.5+H/2-eye,dx*cs+dy*sn,.5*Math.hypot(W,D,H)+.1))return;
+  furnitureParts(b,(u,v,z,width,length,height,colour)=>{
+   const x=dx+u,y=dy+v,up=z-eye,side=y*cs-x*sn,dist=x*cs+y*sn;
+   if(!inView(side,up,dist,.5*Math.hypot(width,length,height)))return;
+   start();
+   const X=width/2,Y=length/2,Z=height/2;
+   const pts=Array.from({length:8},(_,i)=>{
+    const a=i&1?X:-X,b=i&2?Y:-Y;
+    const p={X:side+b*cs-a*sn,Y:up+(i&4?Z:-Z),d:dist+a*cs+b*sn,u:0,v:0};
+    return p.d>=.03?project(p):p;
+   });
+   const ink=parseInt(colour.slice(1),16),rgb=[ink>>16,(ink>>8)&255,ink&255];
+   if(preview)for(let j=0;j<3;j++)rgb[j]=rgb[j]*.48+[39,250,198][j]*.52;
+   // furnitureParts already rotates the boxes into the building axes.
+   // Only the face towards the eye on each axis can be visible.
+   const face=(a,b,c,d,shade)=>polygon([pts[a],pts[b],pts[c],pts[d]],rgb,shade);
+   if(x>X)face(0,4,6,2,.82);else if(x<-X)face(1,3,7,5,.89);
+   if(y>Y)face(0,1,5,4,.92);else if(y<-Y)face(2,6,7,3,.97);
+   if(up>Z)face(0,2,3,1,.62);else if(up<-Z)face(4,5,7,6,1.08);
+  });
  }
  function draw(item){
   const {kind,x,y,z,yaw,tilt}=item,mesh=equipmentMesh(kind);
@@ -21821,18 +21849,7 @@ function fixtureView({c,w,h,at,cs,sn,eye,focal,mid,depth,rays,signal,ceiling,slo
   const gap=ceiling&&overheadKinds.has(kind)?ceiling-z-mesh.top:0;
   const rod=gap>.001&&gap<.8;
   const radius=rod?mesh.radius+gap:mesh.radius;
-  if(dist+radius<.03||Math.abs(side)*focal>dist*half+radius*Math.hypot(focal,half)||
-    up*focal>mid*dist+radius*Math.hypot(focal,mid)||
-    -up*focal>(h-mid)*dist+radius*Math.hypot(focal,h-mid))return;
-  if(cols&&dist>radius){
-   // Skip completely hidden equipment before touching any vertices.
-   const centre=half+side*focal/dist;
-   const pad=radius*(focal+Math.abs(centre-half))/(dist-radius);
-   let i=Math.max(0,Math.floor((centre-pad)*cols/w));
-   const end=Math.min(cols-1,Math.floor((centre+pad)*cols/w));
-   for(;i<=end&&depth[i]+.002<dist-radius;i++);
-   if(i>end)return;
-  }
+  if(!inView(side,up,dist,radius))return;
   start();
   const co=Math.cos(yaw),si=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt);
   const along=co*cs+si*sn,across=si*cs-co*sn;
@@ -21860,7 +21877,7 @@ function fixtureView({c,w,h,at,cs,sn,eye,focal,mid,depth,rays,signal,ceiling,slo
    }
   }
  }
- return {draw,flush,block};
+ return {draw,flush,furnish};
 }
 // The emulator surface follows the same physical front plane as the case.
 function cabinetPlane(item){
@@ -25678,15 +25695,8 @@ function liveDeviceLights(project,w,h,focal){
   };
  }
  function paintLeanSurroundings(project,focal,scale,hardware){
-  for(const b of blocks)furnitureParts(b,(u,v,z,bw,bd,bh,col)=>{
-   const ps=Array.from({length:8},(_,i)=>project(point(b.x*site.w+u+(i&1?.5:-.5)*bw,b.y*site.h+v+(i&2?.5:-.5)*bd,z+(i&4?.5:-.5)*bh)));
-   if(ps.some(p=>!p)||!ps.some(p=>p.visible))return;
-   hardware.block(ps);
-   for(const face of [[0,2,6,4],[1,3,7,5],[0,1,5,4],[2,3,7,6],[4,5,7,6]]){
-    c.beginPath();for(const i of face)c.lineTo(ps[i].x,ps[i].y);
-    c.closePath();c.fillStyle=col;c.fill();
-   }
-  });
+  for(const b of blocks)hardware.furnish(b,site);
+  hardware.flush();
   for(const {path,row,bed} of leanRuns){
    for(let i=1;i<path.length;i++){
     const a=project(path[i-1]),b=project(path[i]);
@@ -26271,9 +26281,6 @@ function liveDeviceLights(project,w,h,focal){
    return {x:px,y:mid+(eye-z)*focal/d,d,visible:px>=0&&px<w&&d<=depth[col]+.045&&
     eye+(z-eye)*povAperture(rays[col],d)/d<=povHead};
   };
-  const poly=(ps,color,stroke,size=1)=>{
-   c.beginPath();for(const p of ps)c.lineTo(p.x,p.y);c.closePath();c.fillStyle=color;c.fill();c.strokeStyle=stroke;c.lineWidth=size*scale;c.stroke();
-  };
   const ray=firePOVRay(at,cs,sn,layout.walls,pencil?12:6.5),cableMode=kit==='wire';
   const range=pitch<-.08?eye/-Math.tan(pitch):Infinity;
   const furnishing=!!furnishings[kit],grid=furnishing?.1:.5;
@@ -26296,19 +26303,13 @@ function liveDeviceLights(project,w,h,focal){
    if(aim&&!furnishing&&!furnishings[aim.type])Object.assign(target,{x:aim.x,y:aim.y,level:aim.level+1});
   }
   const can=target&&!(aim&&canLengthen(aim.type))&&target.level<12&&target.level*.5+itemSize(target)[2]<=(isFire()?el('DfHeight').valueAsNumber||2.4:2.7)&&blocks.length<500&&allowed(target);
-  const hardware=!gpu&&layout.fixtures.length?fixtureView({c,w,h,at,cs,sn,eye,mid,focal,depth,rays,
+  const hardware=!gpu?fixtureView({c,w,h,at,cs,sn,eye,mid,focal,depth,rays,
    signal:wallSignal(liveWalk),ceiling:interiorCeiling(layout.fixtures)}):null;
   const runs=leanRuns=[];
-  if(!gpu){
-   const paintItem=(b,ghost)=>{
-    furnitureParts(b,(u,v,z,w,d,h,col)=>{
-     const ps=Array.from({length:8},(_,i)=>project(point(b.x*site.w+u+(i&1?.5:-.5)*w,b.y*site.h+v+(i&2?.5:-.5)*d,z+(i&4?.5:-.5)*h)));
-     if(ps.some(p=>!p)||!ps.some(p=>p.visible))return;
-     if(!ghost)hardware?.block(ps);
-     for(const face of [[0,2,6,4],[1,3,7,5],[0,1,5,4],[2,3,7,6],[4,5,7,6]])poly(face.map(i=>ps[i]),col,ghost?'#4ff0c7':'#15243555',.6);
-    });
-   };
-   for(const b of blocks)paintItem(b,false);if(can)paintItem(target,true);
+  if(hardware){
+   for(const b of blocks)hardware.furnish(b,site);
+   if(can)hardware.furnish(target,site,true);
+   hardware.flush();
   }
   let nearest=52*scale;
   const dot=(p,r,col)=>{c.beginPath();c.arc(p.x,p.y,r*scale,0,Math.PI*2);c.fillStyle=col;c.fill();};
