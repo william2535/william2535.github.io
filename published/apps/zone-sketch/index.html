@@ -17903,7 +17903,34 @@ el('StationMode').onclick=()=>{
   el('FloatGrip').focus({preventScroll:true});
   if(!fireMode&&!orisecArmSession&&!manualPad)paintApocalypseArm();
  }
- function bindFloatingPanel(){
+ // Some touch browsers omit the click on a quick tap after dragging
+ // the view. Share one gesture handler across replay and panel controls.
+ function makeTouchAction(){
+  let lastTouchAction=null,touchSequence=0;
+  // A delayed compatibility click can follow a manual touch action. Never
+  // mistake the user's next intentional tap near the same spot for that click.
+  d.addEventListener('pointerdown',()=>{touchSequence++;},true);
+  d.addEventListener('click',e=>{
+   const hit=lastTouchAction;
+   if(!hit||!e.detail||performance.now()-hit.at>=650||Math.hypot(e.clientX-hit.x,e.clientY-hit.y)>16)return;
+   const withId=e.pointerType==='touch'&&e.pointerId>0;
+   if(withId?e.pointerId!==hit.id:touchSequence!==hit.sequence)return;
+   lastTouchAction=null;e.preventDefault();e.stopImmediatePropagation();
+  },true);
+  return (button,run)=>{
+   let touch=null;
+   button.onpointerdown=e=>{if(e.pointerType==='touch')touch={id:e.pointerId,x:e.clientX,y:e.clientY};};
+   button.onpointercancel=()=>{touch=null;};
+   button.onpointerup=e=>{
+    if(e.pointerType!=='touch'||touch?.id!==e.pointerId)return;
+    const start=touch;touch=null;
+    if(Math.hypot(start.x-e.clientX,start.y-e.clientY)>14||!button.contains(document.elementFromPoint(e.clientX,e.clientY)))return;
+    lastTouchAction={at:performance.now(),x:e.clientX,y:e.clientY,id:e.pointerId,sequence:touchSequence};run();
+   };
+   button.onclick=run;
+  };
+ }
+ function bindFloatingPanel(action){
   const grip=el('FloatGrip'),handle=el('FloatResize');
   const refitViewport=()=>{
    // Changing orientation can end a native touch without another move.
@@ -17944,29 +17971,6 @@ el('StationMode').onclick=()=>{
    mxSettingsOpen=true;openFloatingPanel('fire');paintFindrTrainer();fitFloatingPanel();
   };
   el('IntruderFindrPanel').onclick=openManualPad;
-  let lastTouchAction=null,touchSequence=0;
-  // A delayed compatibility click can follow a manual touch action. Never
-  // mistake the user's next intentional tap near the same spot for that click.
-  d.addEventListener('pointerdown',()=>{touchSequence++;},true);
-  d.addEventListener('click',e=>{
-   const hit=lastTouchAction;
-   if(!hit||!e.detail||performance.now()-hit.at>=650||Math.hypot(e.clientX-hit.x,e.clientY-hit.y)>16)return;
-   const withId=e.pointerType==='touch'&&e.pointerId>0;
-   if(withId?e.pointerId!==hit.id:touchSequence!==hit.sequence)return;
-   lastTouchAction=null;e.preventDefault();e.stopImmediatePropagation();
-  },true);
-  const action=(button,run)=>{
-   let touch=null;
-   button.onpointerdown=e=>{if(e.pointerType==='touch')touch={id:e.pointerId,x:e.clientX,y:e.clientY};};
-   button.onpointercancel=()=>{touch=null;};
-   button.onpointerup=e=>{
-    if(e.pointerType!=='touch'||touch?.id!==e.pointerId)return;
-    const start=touch;touch=null;
-    if(Math.hypot(start.x-e.clientX,start.y-e.clientY)>14||!button.contains(document.elementFromPoint(e.clientX,e.clientY)))return;
-    lastTouchAction={at:performance.now(),x:e.clientX,y:e.clientY,id:e.pointerId,sequence:touchSequence};run();
-   };
-   button.onclick=run;
-  };
   action(el('FloatFit'),()=>{floatSize=null;fitFloatingPanel();handle.focus({preventScroll:true});});
   action(el('FloatClose'),()=>closeFloatingPanel(true));
   action(el('FloatMin'),()=>minimiseFloatingPanel(!el('FloatContents').hidden));
@@ -20172,23 +20176,6 @@ function walkPilotCommand(action){
  return {alarm:p.alarm,silenced:p.silenced,message:message||
   (p.silenced?'Sounders silenced · Alarm still active':p.alarm?'Fire alarm active':'System normal')};
 }
-// Use the same printed fascia as the 3D housing. Keep the LCD and fire
-// lamp local to this drawing so other views never inherit a drill alarm.
-function paintPilotPanel(c,q,p){
- const [ox,oy,w,h,width]=stationPrint.fireStation;
- const scale=q.size*width/(equipmentImage(q.device.kind).width*w);
- c.translate(q.x,q.y);c.scale(scale,scale);c.translate(-w/2,-h/2);
- c.fillStyle='#758b9b';c.fillRect(-8,-8,w+15,h+23);
- c.fillStyle='#c8d5db';c.fillRect(-6,-6,w+12,h+12);
- c.drawImage(p.panelFace??=stationMap(),ox,oy,w,h,0,0,w,h);
- if(!p.alarm)return;
- c.fillStyle=p.silenced?'#ffd881':'#ffb6aa';c.fillRect(54,109,303,98);
- c.fillStyle='#381619';c.textAlign='left';c.textBaseline='middle';
- c.font='bold 27px monospace';c.fillText(p.evacuating?'EVACUATE':'FIRE ALARM',68,139);
- c.font='bold 22px monospace';c.fillText(p.silenced?'Sounders silenced':'Sounders on',68,178);
- c.shadowColor='#ff2418';c.shadowBlur=Math.max(3,q.size*.04);c.fillStyle='#ff3627';
- c.beginPath();c.arc(413,137,9,0,Math.PI*2);c.fill();
-}
 function pilotResetInput(){
  if(!pilot)return;
  pilot.keys.clear();pilot.sx=pilot.sy=pilot.vx=pilot.vy=0;pilot.stick=null;
@@ -20248,51 +20235,21 @@ function paintLeanPilot(t,x=.5,y=.5,zoom=1){
 }
 function pilotLeanView(lean,at,w,h,focal,direction,eye,mid){
  const {fixture:m,t,x,y,zoom}=lean;
- const [,,a,b,generic]=stationPrint.fireStation;
- const {width,height}=wallPart(m.kind)||{width:generic,height:generic*b/a};
+ const {width,height,face}=cabinetPlane(m);
  const mix=(a,b)=>a+(b-a)*t;
  // Work in the local basis of this particular mount. Moving right along
  // the panel corresponds to looking at a key further right on the face.
  const nx=Math.cos(m.yaw),ny=Math.sin(m.yaw),side=(x-.5)*width;
- const px=m.x+ny*side*t,py=m.y-nx*side*t;
+ const px=m.x+(nx*face+ny*side)*t,py=m.y+(ny*face-nx*side)*t;
  const pixels=Math.min(w*(w<h&&innerWidth<=610 ? .95 : .86)/width,h*.72/height)*zoom;
  const distance=restrict(focal/pixels,.29,.56);
  const start=Math.atan2(m.y-at.y,m.x-at.x);
- // Walking limits sprite sizes near the wall. Blend the capped starting
- // focal length in perspective so even a tall cabinet moves smoothly.
- const z=Math.max(.05,(m.x-at.x)*Math.cos(direction)+(m.y-at.y)*Math.sin(direction));
- const diameter=equipmentImage(m.kind).width;
- const cap=restrict(diameter*focal/z,8,h*.8)/diameter;
- const scale=mix(cap*z,pixels*distance)/mix(z,distance);
- at.x=mix(at.x,m.x+nx*distance)+ny*side*t;
- at.y=mix(at.y,m.y+ny*distance)-nx*side*t;
+ at.x=mix(at.x,m.x+nx*(face+distance)+ny*side);
+ at.y=mix(at.y,m.y+ny*(face+distance)-nx*side);
  // A tapped panel can begin off-centre. Follow it through the turn.
  const bearing=Math.atan2(py-at.y,px-at.x);
  const yaw=bearing+turnDelta(start,direction)*(1-t);
- const turn=turnDelta(m.yaw,bearing+Math.PI);
- const tilt=restrict((mix(1.55,m.z)-m.z)/Math.max(.15,Math.hypot(px-at.x,py-at.y)),-.65,.65);
- return {yaw,turn,tilt,scale,diameter,mid:mix(mid,h*.5),eye:mix(eye,m.z+(.5-y)*height),focal:mix(focal,pixels*distance)};
-}
-function paintPilotHousing(c,lean,view,at,rect,w,h){
- const m=lean.fixture,{yaw,focal,mid,eye,turn,tilt,scale,diameter}=view;
- const dx=m.x-at.x,dy=m.y-at.y,cs=Math.cos(yaw),sn=Math.sin(yaw);
- const k=focal/Math.max(.05,dx*cs+dy*sn);
- const x=w/2+(-dx*sn+dy*cs)*k,y=mid+(eye-m.z)*k;
- let face;
- if(wallPart(m.kind)){
-  face=drawWallFace(c,m,x,y,scale,turn,tilt,wallSignal(pilot));
- }else{
-  const [,,a,b,width]=stationPrint.fireStation;
-  const fw=width*scale,fh=fw*b/a;
-  c.save();paintPilotPanel(c,{device:m,x,y,size:scale*diameter},pilot);c.restore();
-  face={l:x-fw/2,t:y-fh/2,w:fw,h:fh,skew:0};
- }
- // Read the very same front corners as the painter, including foreshortening.
- // Canvas pixels differ from CSS pixels on both high-DPI and wide screens.
- const point=(u,v)=>({x:rect.left+u*rect.width/w,y:rect.top+v*rect.height/h});
- const {l,t,w:a,h:b,skew}=face;
- lean.rect=rect;
- lean.front=[point(l,t),point(l+a,t+skew),point(l+a,t+b+skew),point(l,t+b)];
+ return {yaw,mid:mix(mid,h*.5),eye:mix(eye,m.z+(.5-y)*height),focal:mix(focal,pixels*distance)};
 }
 function pilotAtPanel(p,device){
  // The person being controlled has a separate playhead. Inspecting a
@@ -21370,6 +21327,14 @@ function wallHousing(part,face,faces){
  if(art.display&&part.id!=='c-tec-cfp-standard')raised(art.display,true);
  for(const rect of art.keys)raised(rect,false);
 }
+// Indicator positions share the mount basis rather than a screen offset.
+function fixtureLamp(m){
+ const [x,y,z]=({call:[.076,-.066,.067],pir:[.078,0,.051],heat:[.064,0,-.045],
+  smoke:[.064,0,-.045],multi:[.064,0,-.045],beacon:[.122,0,0],
+  sounderBeacon:[.078,0,0],sounder:[.073,0,0]})[m.kind]||[0,0,0];
+ const f=x*Math.cos(m.tilt)-z*Math.sin(m.tilt),u=Math.cos(m.yaw),v=Math.sin(m.yaw);
+ return {x:m.x+f*u-y*v,y:m.y+f*v+y*u,z:m.z+x*Math.sin(m.tilt)+z*Math.cos(m.tilt)};
+}
 function wallSignal(b){
  return b?.alarm?(b.silenced?'quiet':'alarm'):b?.armed?'armed':b?.test?'test':'';
 }
@@ -21407,8 +21372,7 @@ function wallSurface(item,signal){
  }
  return map;
 }
-// Canvas and the hand animation use the same artwork, with a visible back
-// box whose side follows the approach angle and settles as the unit seats.
+// The inventory and hand animation use the same manufacturer artwork.
 function drawWallFace(c,item,x,y,scale,angle,elevation,signal){
  const part=wallPart(item.kind),{width,height,depth,dark}=part;
  const sn=Math.sin(angle),cs=Math.cos(angle),dx=scale*depth*sn,dy=scale*depth*elevation;
@@ -21434,17 +21398,12 @@ function drawWallFace(c,item,x,y,scale,angle,elevation,signal){
  c.restore();
  return {l,t,w,h,skew};
 }
-function drawWallUnit(c,item,x,y,size,viewer,signal){
- const angle=Math.atan2(viewer.y-item.y,viewer.x-item.x)-item.yaw;
- const elevation=restrict((1.55-item.z)/Math.max(.15,Math.hypot(item.x-viewer.x,item.y-viewer.y)),-.65,.65);
- drawWallFace(c,item,x,y,size/(2.14*equipmentMesh(item.kind).radius),angle,elevation,signal);
-}
 function wallIcon(kind,N,seated){
  const part=wallPart(kind),width=2.14*equipmentMesh(kind).radius;
  const canvas=document.createElement('canvas');canvas.width=canvas.height=N;
  const scale=N*.81/Math.max(part.width,part.height);
  drawWallFace(canvas.getContext('2d',{willReadFrequently:true}),{kind},N/2,N/2,scale,-.37*(1-seated),.22*(1-seated),'');
- const result={canvas,perspective:canvas,url:N===128?canvas.toDataURL():'',width};
+ const result={canvas,url:N===128?canvas.toDataURL():'',width};
  if(N===128)equipmentImages.set(kind,result);
  return result;
 }
@@ -21513,6 +21472,19 @@ function equipmentMesh(kind){
   }
   face(profile.at(-1)[2],last);
  }
+ // Chamfered shells run from the back plate towards +X. The width
+ // and height of each cross-section are half-extents in metres.
+ function shell(z,profile){
+  let prev;
+  for(const [x,w,h,r,col] of profile){
+   const ring=[[w-r,h],[-w+r,h],[-w,h-r],[-w,r-h],[r-w,-h],[w-r,-h],[w,r-h],[w,h-r]]
+    .map(([a,b])=>[x,a,z+b]);
+   if(!prev)face(col,ring.slice().reverse());
+   else for(let i=0;i<8;i++){const j=(i+1)%8;face(col,[prev[i],prev[j],ring[j],ring[i]]);}
+   prev=ring;
+  }
+  face(profile.at(-1)[4],prev);
+ }
  const lens=(x,z,r)=>{
   round(x,0,z,[[0,r,dark],[.012,r,black],[.016,r*.75,silver],[.018,r*.62,'#193a56'],[.022,r*.44,'#071421']],true,12);
   block(x+.023,-r*.18,z+r*.21,.002,r*.22,r*.17,blue);
@@ -21522,42 +21494,92 @@ function equipmentMesh(kind){
  else if(kind.startsWith('zs:'))zsSurveyHousing(kind.slice(3),{block,round,face,faces,white,rim,silver,dark,black,red,wine,blue,mint});
  else if(kind.startsWith('map:'))zsPlate(kind.slice(4),block,face);
  else if(['smoke','multi','heat','omni'].includes(kind)){
-  const band=kind==='heat'?'#ed6f31':kind==='multi'?'#338cad':dark;
-  round(0,0,0,[[-.045,.072,white],[-.035,.094,white],[-.025,.094,rim],[-.022,.088,band],[.001,.088,band],[.006,.103,white],[.024,.103,white],[.028,.10,silver],[.032,.106,rim],[.052,.106,white]],false,18);
+  const band=kind==='heat'?'#d7642b':kind==='multi'?'#338cad':dark;
+  round(0,0,0,[[-.045,.072,white],[-.035,.094,white],[-.025,.094,rim],[-.022,.081,band],[.001,.081,band],
+   [.006,.1,white],[.009,.103,white],[.024,.103,white],[.028,.1,silver],[.032,.106,rim],[.052,.106,white]],false,18);
+  // Recessed chamber with individual radial vanes. Both ends of a vane
+  // terminate inside the casing, so only its three exposed walls are needed.
   for(let i=0;i<18;i++){
    const a=i*Math.PI/9,u=Math.cos(a),v=Math.sin(a);
-   block(.089*u,.089*v,-.011,.009,.009,.026,white);
+   const vane=(r,t)=>[-.025,.005].map(h=>[u*r-v*t,v*r+u*t,h]);
+   const [l,r,s,t]=[vane(.079,-.006),vane(.094,-.004),vane(.094,.004),vane(.079,.006)];
+   for(const [p,q,col] of [[l,r,rim],[r,s,white],[s,t,rim]])face(col,[p[0],q[0],q[1],p[1]]);
   }
   if(kind==='heat'){
    round(0,0,0,[[-.093,.01,red],[-.054,.013,wine],[-.044,.038,dark]],false,8);
    for(const m of [-1,1]){block(.037*m,0,-.068,.009,.014,.055,rim);block(0,.037*m,-.068,.014,.009,.055,rim);}
    block(0,0,-.094,.084,.012,.009,white);block(0,0,-.094,.012,.084,.009,white);
   }else if(kind==='omni')round(0,0,0,[[-.104,.014,white],[-.095,.033,'#d3eaf6'],[-.072,.051,'#b9d8ed'],[-.043,.056,'#ecfaff']]);
-  else round(0,0,0,[[-.057,.047,white],[-.044,.064,rim]]);
+  else round(0,0,0,[[-.057,.041,white],[-.054,.052,white],[-.05,.056,rim],[-.047,.057,white],[-.044,.064,white]],false,16);
   block(.064,0,-.045,.016,.012,.008,led);
  }else if(kind==='call'||kind==='release'){
-  const green=kind==='release',shell=green?'#08ab68':red;
-  block(0,0,0,.115,.174,.176,green?'#087048':wine);block(.058,0,0,.027,.183,.18,shell);
-  block(.072,0,.001,.004,.144,.096,dark);block(.076,0,.001,.006,.135,.086,white);
-  block(.08,0,0,.003,.036,.036,shell);block(.082,0,0,.002,.026,.026,white);
+  const green=kind==='release',col=green?'#08ab68':red,back=green?'#087048':wine;
+  shell(0,[[-.0575,.085,.086,.006,back],[.038,.087,.088,.006,back],[.042,.087,.088,.006,green?'#06392f':'#570c19'],
+   [.045,.0915,.09,.008,col],[.065,.0915,.09,.008,col],[.0715,.085,.0835,.006,col]]);
+  shell(.001,[[.071,.073,.05,.004,back],[.075,.071,.047,.003,dark],[.078,.067,.043,.002,white]]);
+  // Replaceable centre element, opposing arrows and the reset-key recess.
+  const print=(x,y,z,w,h,ink)=>face(ink,[[x,y+w,z+h],[x,y-w,z+h],[x,y-w,z-h],[x,y+w,z-h]]);
+  block(.08,0,0,.005,.036,.036,col);print(.084,0,0,.013,.013,white);
   for(const m of [-1,1]){
-   block(.082,m*.047,0,.003,.031,.006,black);
-   for(const j of [-1,1])face(black,[[.084,m*.022,0],[.084,m*.04,.014*j],[.084,m*.04,0]]);
+   print(.079,m*.048,0,.0145,.003,black);
+   face(black,[[.079,m*.022,0],[.079,m*.04,-.014*m],[.079,m*.04,.014*m]]);
+   print(.0725,m*.062,-.068,.004,.0015,back);
   }
-  block(.074,0,.067,.004,.058,.009,white);block(.074,.066,.067,.005,.012,.01,black);
+  block(.072,0,-.067,.003,.04,.013,back);print(.0745,0,-.069,.013,.002,black);
+  // Flush white lettering on the upper lip.
+  const mark=(y,z,w,h)=>print(.0725,y,z,w,h,white);
+  if(green){
+   mark(.024,.066,.002,.011);mark(.014,.074,.008,.002);
+   mark(.014,.057,.008,.002);mark(.008,.07,.002,.006);
+   mark(-.007,.066,.017,.002);
+   face(white,[[.0725,-.032,.066],[.0725,-.02,.057],[.0725,-.02,.075]]);
+  }else{
+   for(const y of [.031,.012,-.001,-.021])mark(y,.066,.002,.01);
+   for(const y of [.025,-.007,-.027]){mark(y,.074,.006,.002);mark(y,.066,.006,.002);}
+   mark(-.013,.07,.002,.004);mark(-.027,.058,.006,.002);
+   face(white,[[.073,-.008,.066],[.073,-.016,.056],[.073,-.011,.056],[.073,-.003,.066]]);
+  }
+  block(.073,-.066,.067,.004,.015,.011,black);print(.076,-.066,.067,.005,.003,'#9f1f27');
  }else if(kind==='camera'){
-  block(-.11,0,-.018,.095,.05,.044,silver);block(-.147,0,-.018,.024,.113,.122,rim);
-  round(0,0,0,[[-.091,.054,rim],[-.068,.073,white],[.084,.073,white],[.088,.074,silver],[.105,.074,white],[.108,.066,dark]],true);
-  block(.05,0,.066,.183,.135,.018,white);lens(.108,0,.043);
-  for(const m of [-1,1])block(.11,.049*m,-.014,.008,.012,.018,rim);
+  // Articulated collar, weather seal and a curved hood above the glass.
+  round(0,0,-.018,[[-.159,.061,rim],[-.14,.061,white],[-.13,.025,silver],[-.089,.025,rim],[-.078,.034,white]],true,8);
+  round(0,0,0,[[-.091,.054,rim],[-.068,.071,white],[.08,.071,white],[.085,.074,silver],
+   [.103,.074,white],[.108,.062,dark]],true,14);
+  let prev;
+  for(let i=0;i<=6;i++){
+   const a=Math.PI*(i+1)/8,u=Math.cos(a),v=Math.sin(a);
+   const hood=[[-.043,.068],[.119+.0204*v,.068],[.119+.0225*v,.075],[-.043,.075]].map(([x,r])=>[x,r*u,r*v]);
+   if(prev)for(let j=0;j<4;j++){const k=(j+1)%4;face(j===0?rim:white,[prev[j],prev[k],hood[k],hood[j]]);}
+   else face(rim,hood.slice().reverse());
+   prev=hood;
+  }
+  face(rim,prev);
+  lens(.108,0,.043);
+  for(const m of [-1,1])round(.107,.051*m,-.01,[[0,.009,silver],[.005,.009,silver],[.006,.006,'#304763']],true,6);
  }else if(kind==='dome'){
   round(0,0,0,[[-.102,.028,black],[-.086,.056,'#162940'],[-.052,.084,'#314457'],[-.016,.09,dark],[-.009,.11,rim],[.031,.112,white],[.035,.112,silver],[.058,.112,white]]);
   lens(.079,-.044,.039);block(.11,.02,.012,.006,.016,.008,mint);
  }else if(kind==='pir'){
-  block(-.012,0,0,.10,.118,.184,rim);block(.044,0,.005,.048,.122,.173,white);
-  block(.07,0,.051,.009,.04,.013,dark);block(.076,0,.051,.004,.019,.008,led);
-  block(.07,0,-.021,.014,.095,.092,silver);
-  for(let i=0;i<6;i++)block(.08+.004*Math.sin(i*.58),0,.014-i*.014,.012,.088,.013,i%2?'#c0d9e7':'#e0f2f9');
+  shell(0,[[-.062,.051,.084,.011,silver],[-.044,.059,.092,.013,rim],[.011,.061,.092,.015,white],
+   [.014,.06,.091,.014,silver],[.017,.061,.092,.015,rim],[.049,.059,.089,.016,white],
+   [.063,.052,.082,.014,white],[.066,.046,.078,.011,white]]);
+  block(.069,0,.051,.008,.042,.013,dark);block(.075,0,.051,.006,.02,.008,led);
+  // Curved Fresnel window. Each band has a different outward slope.
+  const rows=[[-.068,.066],[-.062,.076],[-.048,.084],[-.032,.089],[-.016,.08994],[0,.088],[.014,.084],[.024,.075],[.028,.066]];
+  const cols=[[-.048,.018],[-.039,.01],[-.021,.003],[0,0],[.021,.003],[.039,.01],[.048,.018]];
+  let last;
+  for(const [row,[z,peak]] of rows.entries()){
+   const ring=cols.map(([y,drop])=>[peak-drop,y,z]);
+   if(last)for(let i=1;i<ring.length;i++){
+    const tint=row===1||row===8?silver:row%2?'#d6edf5':'#c3dce9';
+    face(tint,[last[i-1],last[i],ring[i],ring[i-1]]);
+   }
+   last=ring;
+  }
+  for(const m of [-1,1]){
+   const side=rows.map(([z,x])=>[x-.018,.048*m,z]);
+   face(rim,m===1?side.slice().reverse():side);
+  }
  }else if(kind==='sounder'||kind==='sounderBeacon'||kind==='beacon'){
   const combined=kind==='sounderBeacon';
   // Recessed horn, with a bright lens ring on the combined unit.
@@ -21630,6 +21652,230 @@ function equipmentMesh(kind){
   mesh.back=Math.max(mesh.back,-p[0]);mesh.top=Math.max(mesh.top,p[2]);
  }
  equipmentMeshes.set(kind,mesh);return mesh;
+}
+// Shared first-person equipment pass for the CPU room, fire replay and preview.
+// Retain the manufacturer's texture coordinates and index common mesh vertices
+// once. The only per-frame transform is from the fixed mount into the camera.
+const fixtureTextures=new WeakMap();
+let fixtureLayer,fixtureAtlas;
+function fixtureTexture(item,signal,pixels){
+ let map;
+ if(wallPart(item.kind))map=wallSurface(item,signal);
+ else{
+  const key=[liveWalk?.status(),signal,pilot?.evacuating].join('/');
+  if(fixtureAtlas?.key!==key){
+   map=stationMap();
+   if(signal==='alarm'||signal==='quiet'){
+    const g=map.getContext('2d'),[x,y]=stationPrint.fireStation;
+    g.save();g.translate(x,y);
+    g.fillStyle=signal==='quiet'?'#ffd881':'#ffb6aa';g.fillRect(54,109,303,98);
+    g.fillStyle='#381619';g.textAlign='left';g.textBaseline='middle';
+    g.font='bold 27px monospace';g.fillText(pilot?.evacuating?'EVACUATE':'FIRE ALARM',68,139);
+    g.font='bold 22px monospace';g.fillText(signal==='quiet'?'Sounders silenced':'Sounders on',68,178);
+    g.fillStyle='#ff3627';g.beginPath();g.arc(413,137,9,0,2*Math.PI);g.fill();g.restore();
+   }
+   fixtureAtlas={key,map};
+  }
+  map=fixtureAtlas.map;
+ }
+ let levels=fixtureTextures.get(map);
+ if(!levels){levels=[];fixtureTextures.set(map,levels);}
+ let width=map.width,height=map.height,l=0;
+ while(width>128&&width>pixels*2){width>>=1;height>>=1;l++;}
+ if(!levels[l]){
+  let src=map;
+  if(l){
+   src=document.createElement('canvas');src.width=width;src.height=height;
+   const g=src.getContext('2d',{willReadFrequently:true});
+   g.imageSmoothingQuality='high';g.drawImage(map,0,0,width,height);
+  }
+  levels[l]=src.getContext('2d').getImageData(0,0,width,height);
+ }
+ return levels[l];
+}
+function indexedFixture(mesh){
+ if(mesh.indexed)return mesh.indexed;
+ const lookup=new Map(),vertices=[];
+ const faces=mesh.faces.map(({normal,rgb,print,poly})=>{
+  const points=poly.map(([x,y,z],i)=>{
+   const u=print?.[i][0]||0,v=print?.[i][1]||0,key=[x,y,z,u,v].join(',');
+   if(!lookup.has(key)){
+    const point={x,y,z,u,v};
+    vertices.push(point);lookup.set(key,point);
+   }
+   return lookup.get(key);
+  });
+  return {normal,rgb,print,points};
+ });
+ return mesh.indexed={vertices,faces};
+}
+// Intersections are in eye space. Clipping a close corner must not discard
+// the entire housing or stretch the artwork behind the viewer.
+function clipFixtureFace(points){
+ const result=[];
+ let a=points.at(-1);
+ for(const b of points){
+  if((a.d>=.03)!==(b.d>=.03)){
+   const t=(.03-a.d)/(b.d-a.d),mix=(x,y)=>x+(y-x)*t;
+   result.push({d:.03,X:mix(a.X,b.X),Y:mix(a.Y,b.Y),u:mix(a.u,b.u),v:mix(a.v,b.v)});
+  }
+  if(b.d>=.03)result.push(b);
+  a=b;
+ }
+ return result;
+}
+function fixtureView({c,w,h,at,cs,sn,eye,focal,mid,depth,rays,signal,ceiling,slope=0}){
+ const cp=Math.cos(slope),sp=Math.sin(slope),cols=depth?.length||0;
+ const half=w/2;
+ let layer=null,left=w,top=h,right=-1,bottom=-1;
+ // Reuse the colour and depth buffers across frames. Only copy the visible
+ // rectangle to the room. Replay may composite a person between two devices.
+ function start(){
+  if(layer)return;
+  if(!fixtureLayer||fixtureLayer.w<w||fixtureLayer.h<h){
+   const canvas=document.createElement('canvas');
+   canvas.width=w;canvas.height=h;
+   const ink=canvas.getContext('2d'),image=ink.createImageData(w,h);
+   fixtureLayer={w,h,canvas,ink,image,colour:new Uint32Array(image.data.buffer),z:new Float32Array(w*h)};
+  }
+  layer=fixtureLayer;layer.z.fill(0);
+ }
+ function flush(){
+  if(right<left)return;
+  const W=right-left+1,H=bottom-top+1;
+  layer.ink.putImageData(layer.image,0,0,left,top,W,H);
+  c.drawImage(layer.canvas,left,top,W,H,left,top,W,H);
+  for(let y=top;y<=bottom;y++)layer.colour.fill(0,y*layer.w+left,y*layer.w+right+1);
+  left=w;top=h;right=bottom=-1;
+ }
+ function project(p){
+  p.inv=1/p.d;p.px=half+p.X*focal*p.inv;p.py=mid-p.Y*focal*p.inv;
+  p.U=p.u*p.inv;p.V=p.v*p.inv;
+  return p;
+ }
+ function triangle(a,b,d,rgb,light,tex){
+  const ax=a.px,ay=a.py,bx=b.px,by=b.py,dx=d.px,dy=d.py;
+  const det=(bx-ax)*(dy-ay)-(by-ay)*(dx-ax);
+  if(Math.abs(det)<1e-8||(!rgb&&det<0))return;
+  const x0=Math.max(0,Math.ceil(Math.min(ax,bx,dx)-.5)),x1=Math.min(w-1,Math.floor(Math.max(ax,bx,dx)-.5));
+  const y0=Math.max(0,Math.ceil(Math.min(ay,by,dy)-.5)),y1=Math.min(h-1,Math.floor(Math.max(ay,by,dy)-.5));
+  if(x0>x1||y0>y1)return;
+  const stride=layer.w,z=layer.z,out=layer.image.data;
+  const ux=(by-dy)/det,uy=(dx-bx)/det,vx=(dy-ay)/det,vy=(ax-dx)/det;
+  const rr=rgb&&rgb[0]*light,gg=rgb&&rgb[1]*light,bb=rgb&&rgb[2]*light;
+  if(rgb){
+   left=Math.min(left,x0);right=Math.max(right,x1);top=Math.min(top,y0);bottom=Math.max(bottom,y1);
+  }
+  for(let y=y0;y<=y1;y++){
+   let u=(x0+.5-dx)*ux+(y+.5-dy)*uy,v=(x0+.5-dx)*vx+(y+.5-dy)*vy;
+   for(let x=x0;x<=x1;x++,u+=ux,v+=vx){
+    const t=1-u-v;
+    if(u<-.000001||v<-.000001||t<-.000001)continue;
+    const inv=a.inv*u+b.inv*v+d.inv*t,j=y*stride+x;
+    if(inv<=z[j])continue;
+    if(!rgb){z[j]=inv;continue;}
+    if(cols){
+     const col=Math.floor((x+.5)*cols/w);
+     if(inv*(depth[col]+.002)<1)continue;
+     if(rays[col].passages){
+      const gate=povAperture(rays[col],1/inv);
+      const level=eye+(mid-y-.5)*gate/focal;
+      if(gate&&(level>povHead||level<povSill))continue;
+     }
+    }
+    z[j]=inv;
+    const i=j*4;
+    if(tex){
+     // Interpolate u/depth and v/depth, then divide by inverse depth.
+     const X=restrict(Math.floor(tex.width*(u*a.U+v*b.U+t*d.U)/inv),0,tex.width-1);
+     const Y=restrict(Math.floor(tex.height*(u*a.V+v*b.V+t*d.V)/inv),0,tex.height-1);
+     const k=(X+Y*tex.width)*4;
+     out[i]=tex.data[k]*light;out[i+1]=tex.data[k+1]*light;out[i+2]=tex.data[k+2]*light;
+    }else{out[i]=rr;out[i+1]=gg;out[i+2]=bb;}
+    out[i+3]=255;
+   }
+  }
+ }
+ function polygon(ps,rgb,light,tex){
+  if(ps.some(p=>p.d<.03)){
+   ps=clipFixtureFace(ps);
+   for(const p of ps)if(p.inv==null)project(p);
+  }
+  for(let i=2;i<ps.length;i++)triangle(ps[0],ps[i-1],ps[i],rgb,light,tex);
+ }
+ // Furniture is painted by the room pass. Write just its depth here.
+ function block(ps){
+  start();
+  const pts=ps.map(p=>({px:p.x,py:p.y,inv:1/p.d}));
+  // Wind closed boxes outwards to skip their rear surfaces in the depth pass.
+  // Equipment also includes open surfaces and is drawn from both directions.
+  for(const face of [[0,4,6,2],[1,3,7,5],[0,1,5,4],[2,6,7,3],[0,2,3,1],[4,5,7,6]]){
+   const [a,b,d,e]=face;
+   triangle(pts[a],pts[b],pts[d],null);triangle(pts[a],pts[d],pts[e],null);
+  }
+ }
+ function draw(item){
+  const {kind,x,y,z,yaw,tilt}=item,mesh=equipmentMesh(kind);
+  const dx=x-at.x,dy=y-at.y,dz=z-eye,f=dx*cs+dy*sn;
+  const side=dy*cs-dx*sn,up=dz*cp-f*sp,dist=f*cp+dz*sp;
+  const gap=ceiling&&overheadKinds.has(kind)?ceiling-z-mesh.top:0;
+  const rod=gap>.001&&gap<.8;
+  const radius=rod?mesh.radius+gap:mesh.radius;
+  if(dist+radius<.03||Math.abs(side)*focal>dist*half+radius*Math.hypot(focal,half)||
+    up*focal>mid*dist+radius*Math.hypot(focal,mid)||
+    -up*focal>(h-mid)*dist+radius*Math.hypot(focal,h-mid))return;
+  if(cols&&dist>radius){
+   // Skip completely hidden equipment before touching any vertices.
+   const centre=half+side*focal/dist;
+   const pad=radius*(focal+Math.abs(centre-half))/(dist-radius);
+   let i=Math.max(0,Math.floor((centre-pad)*cols/w));
+   const end=Math.min(cols-1,Math.floor((centre+pad)*cols/w));
+   for(;i<=end&&depth[i]+.002<dist-radius;i++);
+   if(i>end)return;
+  }
+  start();
+  const co=Math.cos(yaw),si=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt);
+  const along=co*cs+si*sn,across=si*cs-co*sn;
+  function transform(p){
+   const a=p.x*ct-p.z*st,b=p.x*st+p.z*ct,forward=a*along-p.y*across;
+   p.X=side+a*across+p.y*along;p.Y=up+b*cp-forward*sp;p.d=dist+forward*cp+b*sp;
+   if(p.d>=.03)project(p);
+   return p;
+  }
+  const {vertices,faces}=indexedFixture(mesh);
+  for(const p of vertices)transform(p);
+  const texture=wallPart(kind)||Object.hasOwn(stationPrint,kind)?fixtureTexture(item,signal,2*mesh.radius*focal/Math.max(.03,dist)):null;
+  for(const {points,rgb,normal:[nx,ny,nz],print} of faces){
+   // Key light and ceiling bounce stay fixed in room coordinates.
+   const a=ct*nx-st*nz;
+   const shade=.80+.19*(co*a-si*ny)-.12*(si*a+co*ny)+.23*(st*nx+ct*nz);
+   const light=print?restrict(.92+print[0][2]+(shade-.8)*.18,.83,1.08):shade;
+   polygon(points,rgb,light,print&&texture);
+  }
+  if(rod){
+   const blade=kind==='zs:blade',r=blade?.0055:.016;
+   for(const v of blade?[-.145,.145]:[0]){
+    const ps=Array.from({length:8},(_,i)=>transform({x:i&1?r:-r,y:v+(i&2?r:-r),z:mesh.top+(i&4?gap:0)}));
+    for(const [i,j] of [[0,1],[1,3],[3,2],[2,0]])polygon([ps[i],ps[j],ps[j+4],ps[i+4]],[183,196,205],i%2?.78:.94);
+   }
+  }
+ }
+ return {draw,flush,block};
+}
+// The emulator surface follows the same physical front plane as the case.
+function cabinetPlane(item){
+ const part=wallPart(item.kind),generic=stationPrint[item.kind]||stationPrint.fireStation;
+ return {width:part?.width||generic[4],height:part?.height||generic[5],face:part?part.depth/2+.001:.073};
+}
+function cabinetCorners(m,at,eye,angle,mid,focal,w,screen,slope=0){
+ const {width,height,face}=cabinetPlane(m),u=Math.cos(m.yaw),v=Math.sin(m.yaw);
+ const cs=Math.cos(angle),sn=Math.sin(angle),cp=Math.cos(slope),sp=Math.sin(slope);
+ function corner(x,y){
+  const dx=m.x+u*face-v*x-at.x,dy=m.y+v*face+u*x-at.y,dz=m.z+y-eye;
+  const d=dx*cs+dy*sn,k=focal/Math.max(.03,d*cp+dz*sp);
+  return screen(w/2+(dy*cs-dx*sn)*k,mid-(dz*cp-d*sp)*k);
+ }
+ return [corner(width/2,height/2),corner(-width/2,height/2),corner(-width/2,-height/2),corner(width/2,-height/2)];
 }
 const overheadKinds=new Set(['smoke','heat','multi','omni','dome','sprinkler','sounderBase']);
 for(const [kind,spec] of zsModelKinds)if(spec.mount==='ceiling')overheadKinds.add(kind);
@@ -21734,13 +21980,12 @@ function equipmentImage(kind,N=128,seated=0){
   ink.shadowColor='rgba(6,29,45,.92)';ink.shadowBlur=4;ink.shadowOffsetY=2;
   ink.drawImage(g,left,top,w,h,dx,dy,w*scale,h*scale);
  }
- const result={canvas,url:N===128?canvas.toDataURL():'',perspective:g,width:2.14*radius};
+ const result={canvas,url:N===128?canvas.toDataURL():'',width:2.14*radius};
  if(N===128)equipmentImages.set(kind,result);
  return result;
 }
-function paintEquipment(ctx,kind,x,y,size,perspective=false){
- const image=equipmentImage(kind);
- ctx.drawImage(perspective?image.perspective:image.canvas,x-size/2,y-size/2,size,size);
+function paintEquipment(ctx,kind,x,y,size){
+ ctx.drawImage(equipmentImage(kind).canvas,x-size/2,y-size/2,size,size);
 }
 // Bake at a power-of-two size. Maps wrap at 2.4 m, so cut walls share courses
 // and the renderer can filter fine grain with the GPU's mip chain.
@@ -24803,7 +25048,7 @@ function suggestedHeight(k){
   if(deviceTool()&&zsMount3d(kit.slice(1))!=='wall')pitch=Math.atan2(mountHeight-1.55,3);
   dirty=true;
  };
- function paintDesign(project,ray,cs,sn,w,h,scale,update){
+ function paintDesign(project,ray,cs,sn,w,h,scale,update,focal,preview){
   const link=kit==='link',type=kit.slice(1);
   pointed=null;ghost=null;
   if(link){
@@ -24811,11 +25056,14 @@ function suggestedHeight(k){
   }else{
    ghost=mountPoint(ray,cs,sn);
    if(ghost){
-    const p=project(ghost);
+    const mount=equipmentLocation({...ghost,survey3d:{height:ghost.z}},ghost.kind,site.walls,site,true);
+    const part=wallPart(mount.kind);if(part)wallMountCorner(mount,site.walls,part);
+    const p=project(mount);
     if(!p?.visible)ghost=null;
     else if(ghost.clear){
-     const size=restrict(equipmentImage(ghost.kind).width*Math.max(.67*w,.55*h)/Math.max(.1,p.d),32*scale,115*scale);
-     c.save();c.globalAlpha=.83;paintEquipment(c,ghost.kind,p.x,p.y,size,true);c.restore();
+     const dist=gpu?p.d*Math.cos(pitch)+(mount.z-1.55)*Math.sin(pitch):p.d;
+     const size=Math.max(32*scale,2.14*equipmentMesh(mount.kind).radius*focal/Math.max(.03,dist));
+     c.save();c.globalAlpha=.83;preview.draw(mount);preview.flush();c.restore();
      c.strokeStyle='#67ffd9';c.lineWidth=2*scale;c.beginPath();c.arc(p.x,p.y,size*.54,0,Math.PI*2);c.stroke();
     }
    }
@@ -25345,8 +25593,11 @@ function liveDeviceLights(project,w,h,focal){
  for(const id of b.active){const p=b.point(id);if(p&&p!==recent&&p.floor===site.floor)lamps.push(p);}
  for(const p of lamps){
   const m=layout.byId.get(p.device.id);if(!m)continue;
-  const q=project(m);if(!q?.visible||q.d>16||cableHidden(m,Math.hypot(m.x-at.x,m.y-at.y))||!stationSight(at,m))continue;
-  const size=restrict((p.role==='output'?.24:.085)*focal/q.d,4,90);
+  const lamp=fixtureLamp(m);
+  if(!overheadKinds.has(m.kind)&&(at.x-lamp.x)*Math.cos(m.yaw)+(at.y-lamp.y)*Math.sin(m.yaw)<0)continue;
+  const q=project(lamp);if(!q?.visible||q.d>16||cableHidden(lamp,Math.hypot(lamp.x-at.x,lamp.y-at.y))||!stationSight(at,lamp))continue;
+  const dist=gpu?q.d*Math.cos(pitch)+(lamp.z-1.55)*Math.sin(pitch):q.d;
+  const size=restrict((p.role==='output'?.24:.085)*focal/Math.max(.03,dist),4,90);
   const glow=c.createRadialGradient(q.x,q.y,0,q.x,q.y,size);
   glow.addColorStop(0,b.test?'#29ffcb':'#ff3626');glow.addColorStop(.3,b.test?'#16efb548':'#ff120864');glow.addColorStop(1,'#fe180000');
   c.globalAlpha=pulse;c.fillStyle=glow;c.fillRect(q.x-size,q.y-size,size*2,size*2);
@@ -25390,9 +25641,7 @@ function liveDeviceLights(project,w,h,focal){
    const w=Math.round(rect.width*scale),h=Math.round(rect.height*scale);
    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
    c.clearRect(0,0,w,h);
-   const part=wallPart(m.kind),generic=stationPrint[m.kind]||stationPrint.fireStation;
-   const width=part?.width||generic[4],height=part?.height||generic[5];
-   const face=gpu?(part?part.depth/2+.001:.073):0;
+   const {width,height,face}=cabinetPlane(m);
    const u=Math.cos(m.yaw),v=Math.sin(m.yaw),side=(x-.5)*width;
    const fit=Math.min(w*(w<h&&innerWidth<=610 ? .95 : .855)/width,.72*h/height);
    const initial=gpu?Math.max(w*.67,h*.55):Math.min(w,h*1.55)*.84;
@@ -25412,13 +25661,7 @@ function liveDeviceLights(project,w,h,focal){
    const screen=(X,Y)=>({x:rect.left+X*rect.width/w,y:rect.top+Y*rect.height/h});
    if(gpu){
     gpu(site,layout,blocks,cam,angle,slope,w,h,focal,null,leanRuns,-1,dlg.dataset.interior);
-    const F=(x,y)=>{
-     const dx=m.x+u*face-v*(.5-x)*width-cam.x,dy=m.y+v*face+u*(.5-x)*width-cam.y;
-     const dz=m.z+(.5-y)*height-eye,d=dx*cs+dy*sn;
-     const k=focal/Math.max(.035,d*Math.cos(slope)+dz*Math.sin(slope));
-     return screen(w/2+(dy*cs-dx*sn)*k,h/2-(dz*Math.cos(slope)-d*Math.sin(slope))*k);
-    };
-    return [F(0,0),F(1,0),F(1,1),F(0,1)];
+    return cabinetCorners(m,cam,eye,angle,h/2,focal,w,screen,slope);
    }
    const step=Math.max(1,Math.sqrt(w*h/(t===1?490000:245000))),cols=Math.ceil(w/step),depth=[],rays=[];
    povRoom({design:true,closeUp:true,style:dlg.dataset.interior,layout,site,at:cam,w,h,focal,cs,sn,eye,mid,cols,rows:Math.ceil(h/step),depth,rays,c,active:layout.walls,energy:0,localSmoke:0,contact:false,visible:false,obscurity:()=>.016});
@@ -25428,24 +25671,17 @@ function liveDeviceLights(project,w,h,focal){
     const X=w/2+(dy*cs-dx*sn)*focal/d,Y=mid+(eye-z)*focal/d;
     return {x:X,y:Y,d,visible:d<=depth[Math.floor(X*cols/w)]+.05};
    };
-   paintLeanSurroundings(project,m,w,h,cam,focal,scale);
-   const p=project(m);if(!p)return;
-   const diameter=equipmentImage(m.kind).width;
-   const k=mix(restrict(diameter*focal/p.d,10*scale,.78*h)/diameter,focal/p.d);
-   let box;
-   if(part)box=drawWallFace(c,m,p.x,p.y,k,turnDelta(m.yaw,angle+Math.PI),restrict((mix(1.55,m.z)-m.z)/p.d,-.65,.65),wallSignal(liveWalk));
-   else{
-    paintEquipment(c,m.kind,p.x,p.y,k*diameter,true);
-    box={l:p.x-k*width/2,t:p.y-k*height/2,w:k*width,h:k*height,skew:0};
-   }
-   const {l,t:top,w:b,h:r,skew}=box;
-   return [screen(l,top),screen(l+b,top+skew),screen(l+b,top+r+skew),screen(l,top+r)];
+   const hardware=fixtureView({c,w,h,at:cam,cs,sn,eye,mid,focal,depth,rays,
+    signal:wallSignal(liveWalk),ceiling:interiorCeiling(layout.fixtures)});
+   paintLeanSurroundings(project,focal,scale,hardware);
+   return cabinetCorners(m,cam,eye,angle,mid,focal,w,screen);
   };
  }
- function paintLeanSurroundings(project,m,w,h,cam,focal,scale){
+ function paintLeanSurroundings(project,focal,scale,hardware){
   for(const b of blocks)furnitureParts(b,(u,v,z,bw,bd,bh,col)=>{
    const ps=Array.from({length:8},(_,i)=>project(point(b.x*site.w+u+(i&1?.5:-.5)*bw,b.y*site.h+v+(i&2?.5:-.5)*bd,z+(i&4?.5:-.5)*bh)));
    if(ps.some(p=>!p)||!ps.some(p=>p.visible))return;
+   hardware.block(ps);
    for(const face of [[0,2,6,4],[1,3,7,5],[0,1,5,4],[2,3,7,6],[4,5,7,6]]){
     c.beginPath();for(const i of face)c.lineTo(ps[i].x,ps[i].y);
     c.closePath();c.fillStyle=col;c.fill();
@@ -25462,13 +25698,8 @@ function liveDeviceLights(project,w,h,focal){
     c.stroke();
    }
   }
-  for(const item of layout.fixtures){
-   if(m===item||m.id===item.id)continue;
-   const p=project(item);if(!p?.visible)continue;
-   const size=restrict(equipmentImage(item.kind).width*focal/p.d,10*scale,h*.78);
-   if(wallPart(item.kind))drawWallUnit(c,item,p.x,p.y,size,cam,wallSignal(liveWalk));
-   else paintEquipment(c,item.kind,p.x,p.y,size,true);
-  }
+  for(const item of layout.fixtures)hardware.draw(item);
+  hardware.flush();
  }
 
  function locateStation(initial){
@@ -26065,12 +26296,15 @@ function liveDeviceLights(project,w,h,focal){
    if(aim&&!furnishing&&!furnishings[aim.type])Object.assign(target,{x:aim.x,y:aim.y,level:aim.level+1});
   }
   const can=target&&!(aim&&canLengthen(aim.type))&&target.level<12&&target.level*.5+itemSize(target)[2]<=(isFire()?el('DfHeight').valueAsNumber||2.4:2.7)&&blocks.length<500&&allowed(target);
+  const hardware=!gpu&&layout.fixtures.length?fixtureView({c,w,h,at,cs,sn,eye,mid,focal,depth,rays,
+   signal:wallSignal(liveWalk),ceiling:interiorCeiling(layout.fixtures)}):null;
   const runs=leanRuns=[];
   if(!gpu){
    const paintItem=(b,ghost)=>{
     furnitureParts(b,(u,v,z,w,d,h,col)=>{
      const ps=Array.from({length:8},(_,i)=>project(point(b.x*site.w+u+(i&1?.5:-.5)*w,b.y*site.h+v+(i&2?.5:-.5)*d,z+(i&4?.5:-.5)*h)));
      if(ps.some(p=>!p)||!ps.some(p=>p.visible))return;
+     if(!ghost)hardware?.block(ps);
      for(const face of [[0,2,6,4],[1,3,7,5],[0,1,5,4],[2,3,7,6],[4,5,7,6]])poly(face.map(i=>ps[i]),col,ghost?'#4ff0c7':'#15243555',.6);
     });
    };
@@ -26151,11 +26385,9 @@ function liveDeviceLights(project,w,h,focal){
     dot(p,end?10:6,'#0f2234');dot(p,end?8:4,end?'#fdfbf4':'#ffae4c');
    }
   }
-  if(!gpu)for(const item of layout.fixtures){
-   const p=project(item);if(!p?.visible)continue;
-   const size=restrict(equipmentImage(item.kind).width*focal/p.d,10*scale,h*.78);
-   if(wallPart(item.kind))drawWallUnit(c,item,p.x,p.y,size,at,wallSignal(liveWalk));
-   else paintEquipment(c,item.kind,p.x,p.y,size,true);
+  if(hardware){
+   for(const item of layout.fixtures)hardware.draw(item);
+   hardware.flush();
   }
   const cable=kit==='wire';
   if(!installation.frame(project,w,h,focal,runs)&&gpu)gpu(site,layout,blocks,at,yaw,pitch,w,h,focal,can?target:null,runs,activeRun,dlg.dataset.interior);
@@ -26177,7 +26409,8 @@ function liveDeviceLights(project,w,h,focal){
   if(walkLine){paintWalkLine(project,ray,cs,sn,scale,update);return;}
   if(deviceMode){
    update('Connect','hidden',kit==='link'||usableDevices().length<2);
-   paintDesign(project,ray,cs,sn,w,h,scale,update);
+   paintDesign(project,ray,cs,sn,w,h,scale,update,focal,hardware||
+    fixtureView({c,w,h,at,cs,sn,eye,mid:gpu?h/2:mid,focal,depth,rays,slope:gpu?pitch:0}));
    if(!tip&&!quickFit&&kit!=='link'){
     const caption=zs3dFocus(layout,project,at,w,h,scale);
     if(caption)update('Tip','textContent',caption);
@@ -28358,14 +28591,19 @@ function firePaintPOV(frames){
   c.restore();
  }
  const items=[],stations=[];
+ const hardware=fixtureView({c,w,h,at,cs,sn,eye,mid,focal,depth,rays,ceiling:2.4,
+  signal:pilot?wallSignal(pilot):alarm?'alarm':''});
  if(visible){const q=projection(source);if(q)items.push({...q,flame:true});}
  for(const sign of layout.signs){const p=projection(sign,0,true);if(p)items.push({...p,sign});}
  for(const device of layout.fixtures){
-  if(lean&&device.id===lean.fixture.id)continue;
-  const p=projection(device);if(!p)continue;
-  const y=mid+(eye-device.z)*focal/p.z;
-  const size=restrict(equipmentImage(device.kind).width*focal/p.z,8,h*.8);
-  if(y>=-size/2&&y<h+size/2)items.push({...p,device,y,size});
+  const dx=device.x-at.x,dy=device.y-at.y,z=dx*cs+dy*sn;
+  const radius=equipmentMesh(device.kind).radius;
+  if(z+radius<.03||z-radius>23)continue;
+  const side=dy*cs-dx*sn;
+  if(Math.abs(side)*focal>w*.5*z+radius*Math.hypot(focal,w*.5))continue;
+  const d=Math.max(.03,z),x=w/2+side*focal/d,y=mid+(eye-device.z)*focal/d;
+  const len=Math.max(.001,Math.hypot(dx,dy));
+  items.push({x,y,z,device,size:2.14*radius*focal/d,alpha:Math.exp(-len*obscurity(dx/len,dy/len,len))});
  }
  for(const [i,f] of ambientFrames.entries()){
   if(i===index||!f||f.familyHidden||f.status==='exit'||part&&floorAt(f)!==part)continue;
@@ -28376,27 +28614,26 @@ function firePaintPOV(frames){
  for(const q of items){
   c.globalAlpha=q.sign?Math.max(.68,q.alpha):q.alpha;
   if(q.device){
-   if(!povSilhouette(c,rays,depth,w,h,eye,mid,focal,q.x,q.z,q.size/2,.12))continue;
-   c.save();c.clip();
-   if(wallPart(q.device.kind))drawWallUnit(c,q.device,q.x,q.y,q.size,at,pilot?wallSignal(pilot):alarm?'alarm':'');
-   else if(pilot&&layout.stations.has(q.device.id))paintPilotPanel(c,q,pilot);
-   else{
-    paintEquipment(c,q.device.kind,q.x,q.y,q.size,true);
-    if(pilot&&alarm&&!pilot.silenced&&(q.device.kind==='beacon'||q.device.kind==='sounderBeacon')){
-     c.globalAlpha*=still?.8:.58+.24*Math.cos(motion*5.7);
-     c.fillStyle='#fff4c2';c.shadowColor='#ffad32';c.shadowBlur=q.size*.24;
-     c.beginPath();c.arc(q.x+q.size*.07,q.y+q.size*.05,q.size*.15,0,2*Math.PI);c.fill();
+   hardware.draw(q.device);hardware.flush();
+   if(pilot&&alarm&&!pilot.silenced&&(q.device.kind==='beacon'||q.device.kind==='sounderBeacon')){
+    const lens=fixtureLamp(q.device),u=lens.x-at.x,v=lens.y-at.y,d=u*cs+v*sn;
+    if(d>.04&&u*Math.cos(q.device.yaw)+v*Math.sin(q.device.yaw)<0){
+     const x=w/2+(v*cs-u*sn)*focal/d,y=mid+(eye-lens.z)*focal/d;
+     if(povSilhouette(c,rays,depth,w,h,eye,mid,focal,x,d,q.size*.2)){
+      c.save();c.clip();c.globalAlpha*=still?.8:.58+.24*Math.cos(motion*5.7);
+      c.fillStyle='#fff4c2';c.shadowColor='#ffad32';c.shadowBlur=q.size*.24;
+      c.beginPath();c.arc(x,y,q.size*.13,0,2*Math.PI);c.fill();c.restore();
+     }
     }
    }
-   c.restore();
-   if(pilot&&layout.stations.has(q.device.id)&&q.alpha>.18&&q.y>=0&&q.y<h){
+   if(pilot&&layout.stations.has(q.device.id)&&q.alpha>.18&&q.z>.03&&q.x>=0&&q.x<w&&q.y>=0&&q.y<h){
     // Only offer the housing that actually passed the renderer's depth,
     // door-frame and smoke checks. Test its centre against the same walls.
     const m=q.device,range=Math.hypot(m.x-at.x,m.y-at.y),dist=Math.hypot(range,m.z-eye);
     const col=Math.floor(q.x/w*cols),gate=povAperture(rays[col],q.z);
     const height=eye+(m.z-eye)*gate/q.z;
     const front=(at.x-m.x)*Math.cos(m.yaw)+(at.y-m.y)*Math.sin(m.yaw);
-    if(dist<=4&&front>=.12*range&&height<=povHead&&height>=povSill&&
+    if(dist<=4&&front>=.12*range&&q.z<=depth[col]+.002&&height<=povHead&&height>=povSill&&
        !firePOVRay(at,(m.x-at.x)/range,(m.y-at.y)/range,active,range-.015).kind){
      stations.push({station:layout.stations.get(m.id),fixture:m,x:q.x,y:q.y,r:Math.max(24*scale,.43*q.size),
       reach:dist<=1.75,label:'Use panel'});
@@ -28537,7 +28774,10 @@ function firePaintPOV(frames){
   c.restore();
  }
  c.globalAlpha=1;
- if(lean)paintPilotHousing(c,lean,view,at,rect,w,h);
+ if(lean){
+  const screen=(x,y)=>({x:rect.left+x*rect.width/w,y:rect.top+y*rect.height/h});
+  lean.rect=rect;lean.front=cabinetCorners(lean.fixture,at,eye,baseAngle,mid,focal,w,screen);
+ }
  if(r.smoke&&t>0&&!r.opening)paintDrillMist(c,w,h,rays,at,eye,mid,focal,r.smoke,t,motion,source,energy);
  const vignette=c.createRadialGradient(w*.5,h*.47,.14*Math.min(w,h),w*.5,h*.47,.7*Math.max(w,h));
  vignette.addColorStop(0,'rgba(7,17,29,0)');vignette.addColorStop(1,'rgba(7,17,29,.38)');
@@ -30894,7 +31134,8 @@ function fireSeekTo(t){
 function fireBind(){
  wireFindrTrainer('fire');
  wireFindrTrainer('intruder');
- bindFloatingPanel();
+ const onAction=makeTouchAction();
+ bindFloatingPanel(onAction);
  el('PracticePanelAck').onclick=()=>{
   const r=fire.run,frame=firePracticePanelFrame();
   if(!r||r.opening||!frame?.alarm)return;
@@ -30948,12 +31189,12 @@ function fireBind(){
  el('FireDisplay').onchange=()=>{fireSaveSiteSettings('FireDisplay');paintFireRun();};
  el('FirePOVButton').onclick=()=>{firePOVToggle(!firePOV);if(firePOV)el('FirePOVCanvas').scrollIntoView({block:'nearest'});};
  const turn=(yaw,pitch=0)=>{firePOVYaw+=yaw;firePOVPitch=firePOVLimitPitch(firePOVPitch+pitch);firePaintPOV();};
- el('FirePOVLeft').onclick=()=>turn(-Math.PI/7);
- el('FirePOVRight').onclick=()=>turn(Math.PI/7);
- el('FirePOVUp').onclick=()=>turn(0,Math.PI/12);
- el('FirePOVDown').onclick=()=>turn(0,-Math.PI/12);
+ onAction(el('FirePOVLeft'),()=>turn(-Math.PI/7));
+ onAction(el('FirePOVRight'),()=>turn(Math.PI/7));
+ onAction(el('FirePOVUp'),()=>turn(0,Math.PI/12));
+ onAction(el('FirePOVDown'),()=>turn(0,-Math.PI/12));
  el('WindowScene').onchange=()=>firePaintPOV();
- el('FirePOVFace').onclick=()=>{firePOVResetLook();firePaintPOV();};
+ onAction(el('FirePOVFace'),()=>{firePOVResetLook();firePaintPOV();});
  const pov=el('FirePOVCanvas');
  pilotBind(pov);
  const keys={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]};
