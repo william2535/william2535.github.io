@@ -36842,7 +36842,11 @@ const roofCorners=(r,z)=>[point(r.x1,r.y1,z),point(r.x2,r.y1,z),point(r.x2,r.y2,
   if(e.button!==0||!ground)return;
   e.preventDefault();cv.setPointerCapture(e.pointerId);
   const p=local(e);fingers.set(e.pointerId,p);
-  if(fingers.size===2){pinch={...two(),zoom,off};grab=null;return;}
+  if(fingers.size===2){
+   // Cancel the single-finger preview before switching to a pinch.
+   if(grab?.lift){groups=grab.initial.groups;edited=grab.initial.edited;}
+   box=null;grab=null;pinch={...two(),zoom,off};sync();return;
+  }
   if(fingers.size>2)return;
   const lift=grip&&Math.hypot(grip.x-p.x,grip.y-p.y)<26;
   grab={id:e.pointerId,p,azimuth,off,lift,move:false,initial:snap(),pick:hit(p),base:groups.find(g=>g.id===active)?.height,start:drawArea?bounded(p):null};
