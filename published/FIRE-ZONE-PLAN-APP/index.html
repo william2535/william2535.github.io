@@ -2522,6 +2522,9 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dDialog #zs3dPilot{position:absolute;inset:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));pointer-events:none;user-select:none}
 #zs3dPilot .pilotBar{display:flex;justify-content:space-between}
 #zs3dDialog[data-pilot] #zs3dFirePOVStatus{top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;text-align:center;max-width:92%;font-variant-numeric:tabular-nums}
+#zs3dDialog[data-pilot] #zs3dPanelFloat{display:none}
+#zs3dDialog[data-pilot] #zs3dFirePOVStatus[data-alarm="active"]{background:#8b1e26f5}
+#zs3dDialog[data-pilot] #zs3dFirePOVStatus[data-alarm="silenced"]{background:#744000f5}
 #zs3dDialog #zs3dPilotHint{top:auto;bottom:156px;left:6px}
 #zs3dDialog #zs3dPilotStick{position:absolute;bottom:10px;left:6px;width:118px;height:118px;border-radius:100%;background:radial-gradient(#0c203441,#0c203486);border:2px solid #ffffff8c;touch-action:none;pointer-events:auto;display:grid;place-items:center}
 #zs3dPilotStick i{width:48px;height:48px;background:#e3fff5d9;border:2px solid white;box-shadow:0 4px 14px #0b1f344f;border-radius:50%;pointer-events:none}
@@ -3211,23 +3214,315 @@ body.cctvWorkspace .busy{z-index:120}
 #walk4:is([data-routing],[data-linked],[data-editing-run],[data-pencilling],[data-overhead],[data-climbing]) #wbExplore{display:none!important}
 @media(max-width:520px){#walk4[data-explore] #wbUseStation{left:auto;right:16px;transform:none}}
 </style>
+<style>
+#zs3dStation[data-physical][open]{
+ position:fixed;inset:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;
+ border:0;border-radius:0;box-shadow:none;background:linear-gradient(#071523a6,transparent 32%,transparent 68%,#061521ab);
+ grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
+}
+#zs3dStation[data-physical]::backdrop{background:#02101d48;backdrop-filter:blur(3px)}
+#zs3dStation[data-physical] .stationTop{
+ padding:max(7px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 4px max(10px,env(safe-area-inset-left));text-shadow:0 1px 4px #000
+}
+#zs3dStation[data-physical] :is(.stationModelBar,#zs3dStationWell),#zs3dStation:not([data-physical]) #zs3dLiveFace{display:none}
+#zs3dStation #zs3dLiveFace{overflow:hidden;min-height:0;height:100%;min-width:0}
+#zs3dStation[data-physical] #zs3dStationCaption{
+ color:white;background:#061c2bd9;justify-self:center;border:1px solid #ffffff48;margin:2px 12px max(8px,env(safe-area-inset-bottom));border-radius:16px;padding:6px 16px;font:650 13px/1.24 system-ui
+}
+#zs3dStation #zs3dStationCaption[data-signal=alarm]{color:#fff;background:#9b2726}
+#zs3dStation #zs3dStationCaption[data-signal=quiet]{color:#ffdfa2;background:#623809}
+#zs3dStation #zs3dStationCaption[data-signal=armed]{color:#9affe2;background:#103c37}
+#zs3dStation:not([data-physical]) #zs3dStationMode{padding-inline:8px;color:#98ffde}
+#walk4 #wbLive{display:none}
+#walk4[data-explore][data-signal]:not([data-climbing]) #wbTitle{display:none}
+#walk4[data-explore][data-signal]:not([data-climbing]) #wbLive{
+ display:flex;align-items:center;gap:6px;min-width:0;max-width:calc(100% - 86px);background:#0a1c2bee;box-shadow:0 2px 12px #02152338;
+ color:#c9fff6;border:1px solid #88e4ce70;border-radius:14px;font:bold 14px/1.25 system-ui;padding-left:12px;
+}
+#walk4 #wbSignal{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#walk4 #wbSignal::before{content:'';display:inline-block;background:currentColor;box-shadow:0 0 8px currentColor;border-radius:50%;width:7px;height:7px;margin:0 8px 1px 0}
+#walk4 #wbLive #wbAudio{padding:6px;background:none;color:inherit;border:0;min-height:38px;min-width:38px;display:grid;place-items:center}
+#wbAudio svg{height:21px;width:21px}
+#wbAudio[aria-pressed=true] .off,#wbAudio[aria-pressed=false] .on{display:none}
+#walk4[data-explore][data-signal=alarm]:not([data-climbing]) #wbLive{background:#a01f28f7;color:white;border-color:#fba090}
+#walk4[data-explore][data-signal=quiet]:not([data-climbing]) #wbLive{background:#693e0afb;color:#ffe7b0;border-color:#ffd494}
+#walk4[data-explore][data-signal=armed]:not([data-climbing]) #wbLive{background:#15385bee;color:#bcf0ff;border-color:#8deaff}
+@media(max-height:520px){
+ #zs3dStation[data-physical] #zs3dStationCaption{font-size:11px;margin-bottom:max(2px,env(safe-area-inset-bottom));padding:3px 10px}
+ #zs3dStation[data-physical] .stationTop{padding-block:max(3px,env(safe-area-inset-top)) 0}
+ #walk4[data-explore] #wbTip{top:55px}
+}
+@media(max-width:540px){#walk4[data-explore] #wbLive #wbSignal{font-size:12px}}
+
+/* The outer case, side wall, inset plate and key caps occupy separate depth planes. */
+.lf-stage,.lf-stage *{box-sizing:border-box}
+.lf-stage{
+ position:relative;isolation:isolate;display:grid;grid-template-rows:minmax(0,1fr) auto;
+ width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;
+ background:radial-gradient(ellipse at center,#07101b55,#07121d40 65%,#07121d75);
+ font:600 15px/1.15 system-ui,sans-serif;color:#f8fbfc;outline:none;
+ touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+}
+.lf-view{display:grid;place-items:center;min-width:0;min-height:0;cursor:none}
+.lf-layout{
+ --depth:3.8em;--radius:1.2em;--pad:1em;--gap:.62em;
+ position:relative;transform-style:preserve-3d;transform:rotateX(-6deg) rotateY(-11deg);
+ font:600 16px/1.1 Arial,Helvetica,sans-serif;
+}
+.lf-security .lf-layout{--radius:2.35em;--depth:2.9em;--pad:1.08em}
+.lf-layout *{min-width:0;min-height:0}
+.lf-rear,.lf-edge,.lf-case{position:absolute;inset:0;border-radius:var(--radius);transform-style:preserve-3d}
+.lf-rear{
+ background:#717b84;box-shadow:0 .85em 2.3em .8em #0008,0 1.4em 3.6em #0a0f18da;
+ transform:translateZ(calc(-1 * var(--depth)));
+}
+.lf-edge{
+ transform:translateZ(0);
+}
+.lf-edge::before,.lf-edge::after{
+ content:"";position:absolute;display:block;
+ background:linear-gradient(to right,#a7b2ba,#8a979f 36%,#5b6870 37%,#37464e 41%,#78838b 42%,#626d78);
+}
+.lf-edge::before{
+ height:calc(100% - var(--radius) * 1.32);width:var(--depth);top:calc(var(--radius)*.66);left:calc(100% - 1px);
+ transform-origin:0 50%;transform:rotateY(90deg);
+}
+.lf-edge::after{
+ height:var(--depth);width:calc(100% - var(--radius) * 1.5);top:1px;left:calc(var(--radius)*.75);
+ transform-origin:50% 0;transform:rotateX(-90deg);
+ background:linear-gradient(to bottom,#f8f9f9,#d5dcdf 36%,#909ca4 37%,#646f78 41%,#c3ccd2 42%,#b8c3cc);
+}
+.lf-case{
+ padding:var(--pad);background:linear-gradient(125deg,#eef0ee 10%,#fbfcf9 30%,#bac4c8 90%);
+ border:1px solid #fff9ec;
+ box-shadow:inset .06em .11em .1em white,inset -.14em -.24em .16em #4c596962,inset 0 0 .06em .08em #89939e88,0 .13em .17em #263642ac;
+}
+.lf-deck{
+ position:relative;display:grid;height:100%;padding:1.27em 1.48em 1.52em;
+ grid-template-columns:1fr 1.12fr 1.2fr;grid-template-rows:41fr 59fr;gap:1.57em 1.23em;
+ grid-template-areas:"display display display" "actions wheel digits";border-radius:.7em;
+ background:linear-gradient(110deg,#ffffff10,transparent 35%,#060d1c1f 65%,#ffffff05),
+  repeating-linear-gradient(170deg,transparent 0 2px,#ffffff02 2px 3px),linear-gradient(175deg,#344659,#1c2a3b);
+ box-shadow:0 .08em .12em white,0 -.12em .08em #293443,inset 0 0 0 .11em #14212e,inset 0 .2em .22em #ffffff32;
+ transform-style:preserve-3d;
+}
+.lf-security .lf-case{
+ background:linear-gradient(145deg,#f2f3f0,#fffefa 36%,#d4d9da 86%,#c2c9ca);
+ box-shadow:inset .17em .18em .18em #fff,inset -.16em -.33em .3em #59616e70,inset 0 0 .06em .08em #9aa8b188,0 .13em .17em #263642ac;
+}
+.lf-security .lf-deck{grid-template-columns:1.17fr 1fr .96fr;grid-template-areas:"display display display" "digits wheel actions";padding:0 .45em .81em;gap:1.27em 1em;background:none;box-shadow:none}
+.lf-instrument{
+ grid-area:display;display:grid;grid-template-areas:"mast mast mast" "lcd lamps detail";
+ grid-template-rows:1.35em 1fr;grid-template-columns:minmax(0,1fr) 6.18em 4.8em;gap:.91em 1.34em;position:relative;
+}
+.lf-fire .lf-instrument::after{
+ content:"";position:absolute;bottom:-.78em;width:100%;height:1px;background:#101c2eba;box-shadow:0 1px #e8f8ff3a;
+}
+.lf-security .lf-instrument{
+ margin:0 -.4em;
+ background:linear-gradient(126deg,#ffffff14 28%,transparent 28.2%),linear-gradient(165deg,#263449,#111928);
+ border-radius:1.55em 1.55em 1.05em 1.05em;padding:.9em 1.2em 1.17em;
+ box-shadow:0 .12em .06em #fff,0 -.09em .12em #61697c,inset 0 .18em .09em #ffffff26;
+}
+.lf-mast{display:flex;align-items:center;justify-content:space-between;grid-area:mast}
+.lf-mast span{
+ letter-spacing:.05em;font-size:1.13em;font-weight:700;display:flex;align-items:center;gap:.53em;
+ text-shadow:0 .08em .04em #0004;
+}
+.lf-mast span::before{content:"";display:block;width:.39em;height:.98em;border-radius:.06em;background:#ff5459;box-shadow:0 1px 1px #08182588}
+.lf-security .lf-mast span::before{background:#71e3e4}
+.lf-mast b{font-size:1.05em;font-weight:900;font-style:italic;letter-spacing:.05em;color:#e3e8eb;text-shadow:0 .08em .06em #060b1777}
+.lf-window{
+ grid-area:lcd;padding:.42em;border-radius:.43em;background:linear-gradient(172deg,#0c1925 20%,#223042 74%,#64778a);
+ box-shadow:0 .07em .07em #cfefff66,0 -.07em .07em #031526;
+}
+.lf-lcd{
+ position:relative;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));height:100%;
+ background:linear-gradient(120deg,#ffffff29,transparent 45%),linear-gradient(180deg,#7cd5dc,#aefff4 70%,#9eeae7);
+ border-radius:.12em;padding:.14em .36em .16em;overflow:hidden;
+ font:700 18px/1.04 'SFMono-Regular',Consolas,'Liberation Mono',monospace;color:#0b343a;
+ box-shadow:inset .08em .17em .36em #0c333e70,inset 0 0 0 1px #021c23bf,0 0 .36em #77faff45;
+}
+.lf-security .lf-lcd{background:linear-gradient(170deg,#8dd6ef,#c3f8ff 75%,#b8eef9);color:#123554}
+.lf-lcd::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:repeating-linear-gradient(0deg,#003b5214 0 .45px,transparent .5px 3px),linear-gradient(170deg,#ffffff18 35%,transparent 35.5%);
+}
+.lf-lcd>div{display:flex;align-items:center;white-space:pre;overflow:hidden;padding:0 3px}
+.lf-lcd span{display:block;flex:none;transform-origin:left center}
+.lf-lcd .lf-selected{background-color:#0c3c47;color:#c6fff9}
+.lf-status{grid-area:lamps;display:flex;flex-direction:column;justify-content:space-evenly;gap:.25em}
+.lf-status>div{display:flex;align-items:center;gap:.65em;font-size:.88em;text-shadow:0 1px 1px #0b141ddd;--led:#5bf0a9}
+.lf-status>div:nth-child(2){--led:#ff3848}
+.lf-status>div:nth-child(3){--led:#ffba49}
+.lf-status>div:nth-child(4){--led:#8bebfb}
+.lf-status i{
+ display:block;width:.78em;height:.78em;border-radius:50%;
+ box-shadow:0 -.08em .04em #101725,0 .07em .06em #7f8e98,inset 0 0 0 .09em #081221cc;
+ background:radial-gradient(circle at 36% 32%,#88919d,#475462 30%,#2f394a 70%);
+}
+.lf-status .lf-lit i{
+ background:radial-gradient(circle at 42% 36%,#fff 5%,var(--led) 40%,#12384d 95%);
+ box-shadow:0 0 .48em var(--led),0 -.06em .08em #041521,inset 0 -.06em .12em #151f2b;
+}
+.lf-detail{grid-area:detail;display:grid;place-items:center}
+.lf-lock{
+ width:3.67em;aspect-ratio:1;position:relative;border-radius:50%;border:.15em solid #1e2b36;
+ background:conic-gradient(from -58deg,#efede6,#b5bdc9,#545c62,#fffcf2,#e7ebed,#77838c,#efede6);
+ box-shadow:0 .14em .21em #050e15aa,inset .06em .06em .1em #fff;
+}
+.lf-lock::before,.lf-lock::after{content:"";position:absolute}
+.lf-lock::before{
+ inset:17%;border-radius:50%;background:linear-gradient(162deg,#7e888c,#ecefef 70%,#9ea3a3);
+ box-shadow:0 0 0 .07em #151f24,0 .1em .03em .06em #fffeef;
+}
+.lf-lock::after{inset:44% 23%;transform:rotate(-19deg);background:#182128;border-radius:.08em;box-shadow:0 .1em .05em #fff,inset 0 .11em .04em #0008}
+.lf-grille{
+ width:3.7em;aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle at 50% 45%,#020916 21%,transparent 25%) 0 0/.48em .48em,
+  radial-gradient(circle at 50% 60%,#ffffff50 18%,transparent 26%) 0 0/.48em .48em;
+}
+.lf-controls,.lf-digits,.lf-navigation,.lf-wheel{display:grid;gap:var(--gap);transform-style:preserve-3d}
+.lf-controls{grid-area:actions;grid-template-rows:repeat(4,minmax(0,1fr))}
+.lf-digits{grid-area:digits;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+.lf-navigation{grid-area:wheel;place-items:center;container-type:size}
+.lf-wheel{
+ position:relative;width:100%;max-height:100%;aspect-ratio:1;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+ background:radial-gradient(closest-side,#0c1723 65%,#27394a 67%,#414c5b 97%);
+ border-radius:50%;box-shadow:0 .09em .1em #a5b6c486,inset 0 .13em .23em #0b1926b0,inset 0 0 0 .06em #06162366;gap:.28em;
+}
+@supports (width:1cqw){.lf-wheel{width:min(100cqw,100cqh)}}
+.lf-security .lf-wheel{background:radial-gradient(circle,#182532,#586879);box-shadow:0 .1em .09em #fff,inset 0 .18em .24em #071017bd}
+:is(#zs3dStation,.lf-stage) .lf-layout button.lf-key{
+ --face:#fcfcf6;--base:#d1d4d2;--foot:#7c8993;--ink:#172532;--curve:.6em;--lift:.23em;
+ appearance:none;position:relative;display:block;width:100%;height:100%;margin:0;padding:0;cursor:none;
+ background:#0a1620;border:0;border-radius:var(--curve);min-width:0;min-height:0;
+ font:inherit;color:var(--ink);touch-action:none;
+ box-shadow:0 -.1em .07em #0e1720,0 .1em .1em #deefff40,0 .2em .35em #050e1870;
+ transform-style:preserve-3d;
+}
+.lf-cap{
+ pointer-events:none;position:absolute;inset:.05em .08em calc(var(--lift) + .07em);
+ display:flex;align-items:center;justify-content:center;gap:.47em;border-radius:var(--curve);
+ background:linear-gradient(165deg,#ffffff16 20%,transparent 62%),linear-gradient(0deg,var(--base),var(--face));
+ border:1px solid #26363d5c;
+ box-shadow:inset .05em .07em .1em #ffffffcd,inset -.09em -.08em .09em #15263721,
+  0 var(--lift) .06em var(--foot),0 calc(var(--lift) + .07em) .1em #090f189e;
+ transform:translateZ(var(--lift));transition:transform 70ms,box-shadow 70ms;
+}
+.lf-controls .lf-cap{justify-content:flex-start;padding-left:1em;font-weight:700}
+.lf-controls svg{width:1.25em;height:1.25em}
+.lf-layout .lf-digits .lf-cap{font-size:1.45em;font-weight:700;border-radius:.4em;inset:.02em .07em .22em;--lift:.14em}
+.lf-layout .lf-key:is([data-live-key=menu],[data-live-key=back]) .lf-cap{font-size:.88em;border-radius:.68em;inset:.07em .12em .34em;--lift:.22em}
+.lf-layout .lf-key:is([data-live-key=menu],[data-live-key=back],[data-live-key=learn]) .lf-cap{
+ --face:#607688;--base:#384b5c;--foot:#1b2634;color:#f6f9ff;
+}
+.lf-security .lf-digits .lf-key{--curve:.99em}
+.lf-security .lf-digits .lf-cap{border-radius:.64em}
+.lf-security .lf-layout .lf-digits [data-live-key=menu] .lf-cap,.lf-security .lf-layout .lf-digits [data-live-key=back] .lf-cap{border-radius:1em}
+.lf-layout .lf-key:is([data-live-key=silence],[data-live-key=unset]) .lf-cap{--face:#ffe197;--base:#ffb641;--foot:#bb741b;color:#372509}
+.lf-layout .lf-key[data-live-key=evacuate] .lf-cap{--face:#ed5150;--base:#ca242d;--foot:#911627;color:white;text-shadow:0 1px #6e0a0d76}
+.lf-layout .lf-key:is([data-live-key=enter],[data-live-key=set]) .lf-cap{--face:#90f0db;--base:#50cdc1;--foot:#279296}
+.lf-wheel [data-live-key=up]{grid-area:1/2}
+.lf-wheel [data-live-key=left]{grid-area:2/1}
+.lf-wheel [data-live-key=enter]{grid-area:2/2}
+.lf-wheel [data-live-key=right]{grid-area:2/3}
+.lf-wheel [data-live-key=down]{grid-area:3/2}
+.lf-wheel .lf-key,.lf-wheel .lf-cap{border-radius:50%!important}
+.lf-wheel .lf-cap{font-size:.86em;font-weight:700}
+.lf-wheel .lf-cap svg{width:50%;height:50%;stroke-width:3}
+:is(#zs3dStation,.lf-stage) .lf-layout button.lf-key:is(.lf-down,.lf-held):active{filter:none}
+.lf-stage .lf-layout .lf-key:is(.lf-down,.lf-held) .lf-cap{
+ transform:translateY(calc(var(--lift) * .85)) translateZ(.01em);
+ box-shadow:inset 0 .06em .2em #18273b69,0 .03em .03em var(--foot);filter:brightness(.93);transition-duration:32ms;
+}
+.lf-key.lf-aimed .lf-cap{outline:max(2px,.1em) solid #68f7ff;outline-offset:.06em}
+.lf-aim{
+ position:absolute;top:-12px;left:-12px;width:24px;height:24px;pointer-events:none;
+ border:2px solid #b6fffe;border-radius:50%;box-shadow:0 0 0 1px #073845,inset 0 0 0 1px #073845;z-index:10;
+}
+.lf-aim::before,.lf-aim::after{content:"";position:absolute;top:8px;left:-7px;width:34px;height:4px;background:linear-gradient(90deg,#103c50 0 26%,transparent 26% 74%,#103c50 74%)}
+.lf-aim::after{transform:rotate(90deg)}
+.lf-hint{
+ display:flex;align-items:center;justify-content:center;gap:12px;justify-self:center;
+ margin:0 auto 5px;padding:3px 4px 3px 15px;color:#e5f6ff;
+ font:600 13px/1.2 system-ui,sans-serif;background:#091927de;border:1px solid #94bad650;border-radius:30px;
+}
+:is(#zs3dStation,.lf-stage) .lf-hint .lf-press{
+ background:#9df4df;color:#0d3839;border:0;border-radius:20px;cursor:pointer;
+ padding:5px 13px;min-width:128px;min-height:35px;white-space:nowrap;font:750 13px/1 system-ui,sans-serif;
+}
+:is(#zs3dStation,.lf-stage) .lf-hint .lf-press:disabled{background:#22374a;color:#c3d5e5;cursor:default}
+/* In portrait keep the numeric bank and direction pad together. On a short
+   landscape phone the display sits by the keys so neither bank is cramped. */
+.lf-stage[data-shape=tall] .lf-layout{--pad:.71em;--gap:.51em;--depth:2.65em;transform:rotateX(-3.5deg) rotateY(-7deg)}
+.lf-stage[data-shape=tall] .lf-deck{
+ grid-template-areas:"display display" "wheel digits" "actions actions";grid-template-columns:.95fr 1.05fr;
+ grid-template-rows:37fr 39fr 24fr;gap:1.1em .83em;padding:1em;
+}
+.lf-stage[data-shape=tall].lf-security .lf-deck{
+ grid-template-areas:"display display" "digits wheel" "actions actions";grid-template-columns:1.05fr .95fr;
+ padding:.03em .27em .62em;
+}
+.lf-stage[data-shape=tall] .lf-controls{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr 1fr}
+.lf-stage[data-shape=tall].lf-fire .lf-instrument::after,.lf-stage[data-shape=tall] .lf-detail{display:none}
+.lf-stage[data-shape=tall] .lf-instrument{
+ grid-template-areas:"mast" "lcd" "lamps";grid-template-columns:1fr;grid-template-rows:1.35em minmax(0,1fr) 1em;gap:.55em;
+}
+.lf-stage[data-shape=tall].lf-security .lf-instrument{padding:.75em .87em .74em;margin:0 -.2em}
+.lf-stage[data-shape=tall] .lf-status{flex-direction:row;justify-content:space-between;gap:.1em}
+.lf-stage[data-shape=tall] .lf-status>div{gap:.37em;font-size:.83em}
+.lf-stage[data-shape=tall] .lf-layout button.lf-key{--curve:.53em}
+.lf-stage[data-shape=tall] .lf-wheel .lf-cap{font-size:.84em}
+.lf-stage[data-shape=tall] .lf-digits .lf-key:is([data-live-key=menu],[data-live-key=back]) .lf-cap{font-size:.8em}
+.lf-stage[data-shape=wide] .lf-layout{--pad:.7em;--gap:.53em;--depth:2.9em;transform:rotateX(-4deg) rotateY(-7deg)}
+.lf-stage[data-shape=wide] .lf-deck{
+ grid-template-areas:"display actions wheel digits";grid-template-columns:1.65fr 1fr 1.04fr 1.11fr;grid-template-rows:1fr;
+ gap:.92em;padding:.92em;
+}
+.lf-stage[data-shape=wide].lf-security .lf-deck{
+ grid-template-areas:"display digits wheel actions";grid-template-columns:1.65fr 1.1fr 1fr .91fr;
+ padding:.24em .64em .34em .26em;gap:.85em;
+}
+.lf-stage[data-shape=wide] .lf-detail,.lf-stage[data-shape=wide] .lf-instrument::after{display:none}
+.lf-stage[data-shape=wide] .lf-instrument{grid-template-areas:"mast" "lcd" "lamps";grid-template-columns:1fr;grid-template-rows:1.2em 1fr 2.5em;gap:.6em}
+.lf-stage[data-shape=wide].lf-security .lf-instrument{margin:0;padding:.78em .84em}
+.lf-stage[data-shape=wide] .lf-status{display:grid;grid-template-columns:1fr 1fr;padding:0 .42em;gap:.38em .7em}
+.lf-stage[data-shape=wide] .lf-status>div{font-size:.87em}
+.lf-stage[data-shape=wide] .lf-controls .lf-cap{padding-left:.65em;gap:.34em;font-size:.94em}
+.lf-stage[data-shape=wide] .lf-layout .lf-digits .lf-key:is([data-live-key=menu],[data-live-key=back]) .lf-cap{font-size:.8em}
+@media(max-width:460px),(max-height:460px){
+ .lf-hint{gap:6px;margin-bottom:2px;padding:2px 3px 2px 10px;font-size:11px}
+ :is(#zs3dStation,.lf-stage) .lf-hint .lf-press{font-size:12px;min-width:116px;min-height:33px;padding:4px 10px}
+}
+@media(prefers-reduced-motion:reduce){.lf-cap{transition:none!important}}
+/* Separate the interactive planes from the nested 3D casings. */
+.lf-layout{pointer-events:none}
+.lf-case{transform:translateZ(1px);isolation:isolate}
+.lf-deck{transform:translateZ(1px)}
+.lf-instrument,.lf-wheel{transform:translateZ(1px)}
+.lf-view .lf-layout button.lf-key{pointer-events:auto;transform:translateZ(2px)}
+
+.lf-stage .lf-view.lf-pinned,.lf-stage .lf-view.lf-pinned .lf-layout .lf-key{cursor:pointer}
+
+</style>
 <dialog id="zs3dStation" aria-labelledby="zs3dStationName">
  <div class="stationTop">
   <button type="button" autofocus id="zs3dStationBack" aria-label="Back to room"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Back</button>
   <span id="zs3dStationName"></span>
-  <button type="button" id="zs3dStationZoom" aria-pressed="false">Enlarge</button>
+  <button type="button" id="zs3dStationMode" hidden>FINDR</button><button type="button" id="zs3dStationZoom" aria-pressed="false">Enlarge</button>
  </div>
  <div class="stationModelBar">
   <b>FINDR</b><select id="zs3dStationModel" aria-label="Choose a practice model"></select>
  </div>
- <div id="zs3dStationWell">
+ <div id="zs3dLiveFace"></div><div id="zs3dStationWell">
   <div id="zs3dStationStage"></div>
   <div id="zs3dStationWait" role="status"><span></span><button type="button" id="zs3dStationRetry" hidden>Try again</button></div>
  </div>
  <div id="zs3dStationCaption">Practice controls · Changes stay in the emulator</div>
 </dialog>
 <dialog id="walk4" aria-label="Walk and build">
-<header><strong id="wbTitle">Furniture design</strong><button id="wbUndo">Undo</button><button id="wbCancel">Cancel</button><button id="wbSave">Done</button></header>
+<header><div id="wbLive"><span id="wbSignal" role="status"></span><button type="button" id="wbAudio" aria-label="Mute simulation" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5z"/><path class="on" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m15 9 6 6m0-6-6 6"/></svg></button></div><strong id="wbTitle">Furniture design</strong><button id="wbUndo">Undo</button><button id="wbCancel">Cancel</button><button id="wbSave">Done</button></header>
 <div id="wbView"><canvas id="wbWorld"></canvas><canvas id="wbScreen" tabindex="0" aria-label="First-person editor. Drag to look, use the thumb stick or WASD to walk."></canvas>
 <canvas id="wbGlove" width="640" height="800" aria-hidden="true"></canvas>
 <canvas id="wbHands" width="1" height="1" aria-hidden="true" hidden></canvas>
@@ -3558,7 +3853,7 @@ body.cctvWorkspace .busy{z-index:120}
   </header>
   <div id="zs3dFirstDrawer" hidden>
    <div class="firstHeading">First person</div>
-   <button type="button" id="zs3dExplore">Walk around<small>Walk up to a panel or keypad to use FINDR</small></button>
+   <button type="button" id="zs3dExplore">Walk around<small>Operate panels, set alarms and test detectors</small></button>
    <button type="button" id="zs3dDeviceFirst">Place devices<small>Aim, place and connect equipment</small></button>
    <button type="button" id="zs3dRouteFirst">Run cables<small id="zs3dRouteHint"></small></button>
    <button type="button" id="zs3dDesignFirst">Furniture design<small id="zs3dDesignHint"></small></button>
@@ -15185,8 +15480,613 @@ function firePracticePanelFrame(){
  for(const view of Object.values(findrViews)){view.tab='trainer';view.mounted='';}
  const fireFaceUrl=selected=>selected==='xfp'?'./xfp-drill.html?xfp=full-practice':selected==='gent-sentri-one'?'./sentri-drill.html':selected==='c-tec-cfp-standard'?'./cfp-drill.html?cfp=full-practice':selected==='twinflex'?'./twinflex-drill.html?twinflex=full-practice':selected==='kentec-sigma-cp'?'./sigma-drill.html?sigma=full-practice':selected==='gent-vigilon'?'./vigilon-drill.html':selected==='gent-nano'?'./nano-drill.html':selected==='fike-duonet'?'./duonet-drill.html':selected==='mxpro4'?'./mx4-drill.html':selected==='morley-dimension-dx'?'./morley-drill.html':selected==='notifier-pearl'?'./pearl-drill.html':selected==='minerva'?'./minerva-drill.html':'./advanced-drill.html?mx5=full-practice';
  const keypadFaceUrl=selected=>selected==='texecom-premier-elite'?'./texecom-keypad.html':selected==='galaxy-dimension'?'./galaxy-keypad.html':selected==='scantronic-ion'?'./scantronic-keypad.html':selected==='pyronix-enforcer'?'./pyronix-keypad.html':selected==='menvier-mseries'?'./menvier-keypad.html':selected==='ade-accenta-optima'?'./ade-keypad.html':selected==='risco-lightsys2'?'./risco-keypad.html':selected==='hkc-quantum70'?'./hkc-keypad.html':'./orisec-keypad.html';
- // Walk-up emulators use the same published FINDR practice engines as the
- // floating console. Their drill inputs and the saved plan stay separate.
+
+// One simulated installation per walk. The saved programme only contains
+// point identities, labels and options. No codes, alarms or active tests persist.
+let liveWalk=null;
+function liveRole(o,fire){
+ const k=o.glyph||o.type;
+ if(!k||walkStationKind(o))return '';
+ if(!fire){
+  if(o.type==='detector'||intruderCoverageKind(k))return 'pir';
+  if(/^(secDoorContact|secContact|secRoller|secRecessed|secShock)/.test(k))return 'contact';
+  return '';
+ }
+ if(k==='mcp'||/Mcp$/.test(k))return 'call';
+ if(Object.hasOwn(fireKinds,k))return 'sensor';
+ if(/sounder|beacon|fireVoice|fireSpeaker|fireRemoteIndicator/i.test(k))return 'output';
+ return '';
+}
+function livePointId(floor,o){return JSON.stringify([floor||'',o.id]);}
+function createLiveSystem(fire,saved,notify){
+ const known=new Map(),active=new Set(),tested=new Set(),history=[];
+ const options=['Guard','Entry/Exit','Not Used'];
+ const system={fire,alarm:false,silenced:false,armed:false,test:false,active,tested,history,
+   changed:false,programmeVersion:0,unseen:[],points:[],pending:0,entry:null,last:null,cause:'',revision:0};
+ // Validate imported programming. Never trust an imported system to be armed.
+ if(saved?.version===1&&saved.fire===fire&&Array.isArray(saved.points)){
+  for(const p of saved.points.slice(0,30000)){
+   if(typeof p?.id!=='string'||p.id.length>512)continue;
+   let key;
+   try{key=JSON.parse(p.id);}catch{continue;}
+   if(!Array.isArray(key)||key.length!==2||!key.every(k=>typeof k==='string'))continue;
+   known.set(p.id,{id:p.id,alias:typeof p.alias==='string'?p.alias.slice(0,32):'',
+    type:options.includes(p.type)?p.type:'Guard',omitted:p.omitted===true,learned:p.learned===true});
+  }
+ }
+ system.unseen=Array.from(known.values(),p=>({floor:JSON.parse(p.id)[0],data:{...p}}));
+ let firstScan=!known.size,selected=null,menu='',cursor=0,notice='';
+ const name=p=>p?.alias||p?.name||'Point';
+ const tag=p=>(fire?'D':'Z')+String(p.number).padStart(2,'0')+' '+name(p);
+ function publish(message,log=true){
+  notice=message;system.revision++;
+  if(log&&message){history.unshift(message);if(history.length>40)history.pop();}
+  notify(system,message);
+ }
+ function scan(floors){
+  const seen=new Set();
+  for(const {devices,floor} of floors){
+   for(const o of devices||[]){
+    const role=liveRole(o,fire);if(!role||!o.id)continue;
+    const id=livePointId(floor,o);if(seen.has(id))continue;seen.add(id);
+    let p=known.get(id);
+    if(!p){
+     p={id,alias:'',type:'Guard',omitted:false,learned:firstScan};
+     known.set(id,p);
+    }
+    p.role=role;p.name=String(o.name||o.reference||'Point').slice(0,48);p.device=o;p.floor=floor;
+
+   }
+  }
+  // Preserve the original address order if a floor is revisited.
+  system.points=Array.from(known.values()).filter(p=>seen.has(p.id));
+  system.points.forEach((p,i)=>p.number=i+1);
+  firstScan=false;system.programmeVersion++;
+  for(const set of [active,tested])for(const id of set)if(!seen.has(id))set.delete(id);
+  if(system.entry&&!seen.has(system.entry.p.id))system.entry=null;
+  if(selected&&!seen.has(selected.id))selected=null;
+  recount();system.revision++;
+ }
+ function recount(){
+  system.pending=system.points.filter(p=>!p.learned).length;
+  system.count=system.points.length-system.pending;
+  system.omitted=system.points.filter(p=>p.learned&&!enabled(p)).length;
+  system.inputs=system.points.filter(p=>p.role!=='output'&&enabled(p)).length;
+ }
+ function save(){
+  return {version:1,fire,points:system.points.map(({id,alias,type,omitted,learned})=>({id,alias,type,omitted,learned}))};
+ }
+ function enabled(p){return p.learned&&!p.omitted&&p.type!=='Not Used';}
+ function remember(p){
+  system.last=p;tested.add(p.id);
+  publish('Test '+tested.size+'/'+system.inputs+' · '+tag(p));
+ }
+ function trigger(p){
+  if(!p||p.role==='output')return;
+  if(fire&&p.role==='call'&&active.delete(p.id)){
+   publish('Restored · '+tag(p));return;
+  }
+  if(!enabled(p)){publish((p.learned?'Omitted · ':'Auto learn first · ')+tag(p),false);return;}
+  if(system.test){remember(p);return;}
+  if(fire&&p.role==='call')active.add(p.id);
+  if(!fire&&!system.armed){publish('Open · '+tag(p),false);return;}
+  if(!fire&&p.type==='Entry/Exit'&&!system.alarm){
+   if(!system.entry){system.entry={p,seconds:10};publish('Entry · '+tag(p));}
+   return;
+  }
+  system.entry=null;system.alarm=true;system.silenced=false;system.cause=tag(p);system.last=p;
+  publish((fire?'Fire · ':'Intruder · ')+system.cause);
+ }
+ function advance(dt){
+  if(!system.entry)return;
+  const entry=system.entry,before=Math.ceil(entry.seconds);entry.seconds-=dt;
+  if(entry.seconds<=0){
+   system.entry=null;system.alarm=true;system.silenced=false;system.last=entry.p;system.cause=tag(entry.p);
+   publish('Intruder · '+system.cause);
+  }else if(before!==Math.ceil(entry.seconds))publish('Unset in '+Math.ceil(entry.seconds)+'s',false);
+ }
+ function program(p,details){
+  if(!p||!p.learned)return publish('Auto learn first',false);
+  if(system.armed||system.alarm||system.test)return publish('Stop or reset first',false);
+  if(details.type&&!options.includes(details.type))return publish('3D supports Guard, Entry/Exit and Not Used',false);
+  if(typeof details.label==='string')p.alias=details.label.trim().slice(0,32);
+  if(typeof details.omitted==='boolean')p.omitted=details.omitted;
+  if(!fire&&options.includes(details.type))p.type=details.type;
+  system.changed=true;system.programmeVersion++;recount();
+  publish((p.omitted?'Omitted':fire?'Enabled':p.type)+' · '+tag(p));
+ }
+ function command(action,details={}){
+  if(action==='zone'){
+   const p=details.id?known.get(details.id):system.points.filter(o=>o.learned)[details.index-1];
+   return program(p,details);
+  }
+  menu='';cursor=0;
+  if(action==='learn'){
+   if(system.armed||system.alarm||system.test)return publish('Stop or reset first',false);
+   const n=system.pending;
+   for(const p of system.points)p.learned=true;
+   system.changed=true;system.programmeVersion++;recount();
+   return publish('Learned '+system.count+' · '+n+' new');
+  }
+  if(action==='test'||action==='testOff'){
+   if(system.alarm||system.armed)return publish('Clear alarm or unset',false);
+   system.test=action==='test';
+   if(system.test){tested.clear();system.last=null;}
+   return publish(system.test?'Walk test started':'Test ended · '+tested.size+' seen');
+  }
+  if(fire){
+   if(action==='evacuate'){
+    system.alarm=true;system.test=false;system.silenced=false;
+    if(!system.cause)system.cause='Manual evacuation';
+    return publish('Sounders on');
+   }
+   if(action==='silence'){
+    if(!system.alarm)return publish('No alarm to silence',false);
+    system.silenced=true;return publish('Sounders silenced');
+   }
+   if(action==='reset'){
+    system.test=false;
+    if(active.size){
+     system.alarm=true;system.silenced=false;system.last=known.get(active.values().next().value);
+     system.cause=tag(system.last);
+     return publish('Restore call point first');
+    }
+    system.alarm=system.silenced=false;system.cause='';system.last=null;
+    return publish('System reset');
+   }
+  }else{
+   if(action==='reset'){
+    system.alarm=false;system.entry=null;system.cause='';system.last=null;
+    return publish('Alarm reset');
+   }
+   if(action==='set'){
+    if(/part|stay|night/i.test(details.mode||''))return publish('Choose Full set for 3D',false);
+    if(system.armed)return publish('Already set',false);
+    if(system.pending)return publish('Auto learn first',false);
+    system.test=false;system.armed=true;system.last=null;system.cause='';
+    return publish(system.inputs?'Set · walk past a PIR':'Set · no active zones');
+   }
+   if(action==='unset'){
+    system.armed=system.alarm=system.test=system.silenced=false;system.entry=null;system.cause='';
+    return publish('System unset');
+   }
+  }
+ }
+ function status(){
+  if(system.alarm)return system.silenced?'Fire silenced':fire?'Fire alarm':'Intruder alarm';
+  if(system.entry)return 'Entry · '+Math.ceil(system.entry.seconds)+'s';
+  if(system.test)return 'Walk test · '+tested.size+'/'+system.inputs;
+  if(system.armed)return 'System set';
+  if(system.pending)return system.pending+' to learn';
+  return fire?'System normal':'System unset';
+ }
+ const main=()=>['Auto learn',fire?'Devices':'Zones',system.test?'End walk test':'Walk test','Event log',...(fire?['Evacuate','Silence','Reset']:[system.armed?'Unset':'Set'])];
+ function list(){
+  if(menu==='main')return main();
+  if(menu==='points')return system.points.map(p=>(!p.learned?'+ ':!enabled(p)?'× ':'')+tag(p));
+  if(menu==='log')return history;
+  if(menu==='point'&&selected)return [selected.omitted?'Enable':'Omit',...(!fire?['Type · '+selected.type]:[]),'Back'];
+  return [];
+ }
+ function key(k){
+  if(k==='test')k=system.test?'testOff':'test';
+  if(['evacuate','reset','silence','learn','set','unset','test','testOff'].includes(k))return command(k);
+  notice='';
+  if(k==='menu'){menu=menu?'':'main';cursor=0;return;}
+  if(k==='back'){menu=menu==='point'?'points':!menu||menu==='main'?'':'main';cursor=menu==='points'?Math.max(0,system.points.indexOf(selected)):0;return;}
+  if(!menu){menu='main';cursor=0;if(!/^[1-9]$/.test(k))return;}
+  const rows=list();
+  if(!rows.length){if(k==='enter')menu='main';return;}
+  if(k==='up'||k==='left'||k==='down'||k==='right'){
+   cursor=(cursor+rows.length+(['up','left'].includes(k)?-1:1))%rows.length;return;
+  }
+  if(/^[1-9]$/.test(k)){if(+k>rows.length)return;cursor=+k-1;}
+  else if(k!=='enter')return;
+  if(menu==='main'){
+   const act=['learn','points',system.test?'testOff':'test','log',...(fire?['evacuate','silence','reset']:[system.armed?'unset':'set'])][cursor];
+   if(act==='points'||act==='log'){menu=act;cursor=0;}
+   else command(act);
+  }else if(menu==='points'){
+   selected=system.points[cursor];
+   if(!selected.learned)return command('learn');
+   menu='point';cursor=0;
+  }else if(menu==='point'){
+   if(cursor===0)program(selected,{omitted:!selected.omitted});
+   else if(cursor===1&&!fire)program(selected,{type:options[(options.indexOf(selected.type)+1)%options.length]});
+   else {menu='points';cursor=system.points.indexOf(selected);}
+  }
+ }
+ function info(){
+  let lines,highlight=-1;
+  if(menu){
+   const rows=list(),start=Math.max(0,cursor-2);
+   const header=menu==='point'?tag(selected):menu==='log'?'Event log':menu==='main'?'Programme':fire?'Devices':'Zones';
+   lines=[header,...rows.slice(start,start+3).map((s,i)=>menu==='main'?(i+start+1)+' '+s:s)];
+   if(rows.length)highlight=cursor-start+1;
+   else lines.push(menu==='log'?'No events':'No points on this site');
+  }else{
+   const n=system.count+' '+(fire?'device':'zone')+(system.count===1?'':'s')+(system.omitted?' · '+system.omitted+' off':'');
+   const hint=system.alarm?(system.silenced?'Sounders off':'Sounders on'):system.pending?'Press Auto learn':system.test?'Walk the building':fire?'Menu for devices':system.armed?'Walk past a PIR':'Set or walk test';
+   lines=[status().toUpperCase(),system.cause||(system.test&&system.last?tag(system.last):n),notice||hint,
+    system.alarm?(fire?(active.size?'Restore call point':system.silenced?'Reset to clear':'Silence to mute'):'Unset to clear'):'Menu · '+(fire?'Fire':'Intruder')];
+  }
+  return {lines:lines.map(s=>String(s).slice(0,30)),alarm:system.alarm,silenced:system.silenced,armed:system.armed,pending:!!system.pending||!!system.entry||system.test,selected:highlight};
+ }
+ function home(){menu='';cursor=0;notice='';}
+ return Object.assign(system,{scan,save,command,trigger,enabled,name,tag,advance,key,status,home,info,point:id=>known.get(id)});
+}
+ // The local trainer adapters call this document's hook after FINDR has
+ // evaluated a control. Only accepted simulation outputs cross into the walk.
+ function connectFindrBuilding(doc,kind,id,emit,points=[]){
+  const step=Symbol.for('zoneSketch.findrStep'),load=Symbol.for('zoneSketch.findrPoints');
+  const stop=Symbol.for('zoneSketch.findrStop');
+  doc[stop]?.();
+  const restore=[];
+  let initialising=true;
+  function disconnect(){
+   if(doc[stop]!==disconnect)return;
+   delete doc[step];delete doc[stop];
+   for(const dispose of restore)dispose();
+   if(kind==='intruder'&&inputs.length)doc[load]?.(null);
+  }
+  doc[stop]=disconnect;
+  // Native displayed addresses are distinct from project IDs. Their order is
+  // stable for this connection, including Galaxy's four-digit RIO addresses.
+  const inputs=Array.isArray(points)?points:[];
+  if(kind==='intruder'){
+   const types={
+    'texecom-premier-elite':['Entry/Exit 1','Guard','Not used',3],
+    'galaxy-dimension':['Final','Intruder','Spare',4],
+    'scantronic-ion':['Final Exit','Normal Alarm','Not Used',3],
+    'orisec-cp':['Final Exit 1','Intruder','Not Used',2],
+    'menvier-mseries':['Final Exit','Normal Alm','Not Used',4],
+    'pyronix-enforcer':['Final Exit','Intruder','Unused',2],
+    'ade-accenta-optima':['Timed','Intruder','Unused',1],
+    'risco-lightsys2':['Exit/Entry 1','Instant','Not Used',2],
+    'hkc-quantum70':['Ent/Exit','Alarm','Unused',3]
+   }[id];
+   if(!types)return disconnect;
+   const labels=['Entry/Exit','Guard','Not Used'];
+   const toNative=value=>{
+    const i=labels.findIndex(label=>label.toLowerCase()===String(value).toLowerCase());
+    return i<0?String(value||types[1]):types[i];
+   };
+   const toPlan=value=>labels[types.indexOf(value)]||value;
+   const count=id==='texecom-premier-elite'?48:id==='ade-accenta-optima'?8:99;
+   const mapped=inputs.slice(0,count).map((p,i)=>{
+    const n=id==='galaxy-dimension'?1001+10*Math.floor(i/8)+i%8:i+1;
+    return {id:p.id,address:String(n).padStart(types[3],'0'),type:toNative(p.type),
+     label:String(p.label||'Zone '+(i+1)).slice(0,64),omitted:!!p.omitted};
+   });
+   const deferred=['scantronic-ion','menvier-mseries','pyronix-enforcer','risco-lightsys2'].includes(id);
+   const saved=mapped.map(p=>({...p}));
+   doc[step]=(a,b)=>{
+    if(initialising||!a||!b||a.profileId!==id||b.profileId!==id)return;
+    const event=b.events?.[0],added=event&&event.id!==a.events?.[0]?.id;
+    if(!b.armed&&(a.armed||added&&event.label==='Unset'))emit('unset');
+    // Compare applied values, never an editor draft, selector or key legend.
+    if(typeof doc[load]==='function')mapped.forEach((p,i)=>{
+     const address=p.address,record=saved[i],delta={id:p.id,address,index:i+1};
+     if(!Object.hasOwn(b.zoneNames,address))return;
+     if(!deferred||b.loggedOut){
+      if(record.label!==b.zoneNames[address])delta.label=record.label=b.zoneNames[address];
+      if(record.type!==b.zoneTypes[address]){
+       record.type=b.zoneTypes[address];delta.type=toPlan(record.type);
+      }
+     }
+     if(record.omitted!==!!b.omittedZones[address])delta.omitted=record.omitted=!!b.omittedZones[address];
+     if('label' in delta||'type' in delta||'omitted' in delta)emit('zone',delta);
+    });
+    if(b.armed&&(!a.armed||b.armingMode!==a.armingMode||added&&event.label===b.armingMode))
+     emit('set',{mode:b.armingMode});
+    if(added&&event.label==='Alarm reset')emit('reset');
+    if(!!a.walk?.running!==!!b.walk?.running)
+     emit(b.walk.running?'test':'testOff',{zones:[...(b.walk.allowed||[])]});
+   };
+   if(mapped.length){
+    const seeds=mapped.slice();
+    // The Accenta programming mask always references all eight inputs.
+    // Spares must exist and be secure, but are never mapped to project points.
+    if(id==='ade-accenta-optima')while(seeds.length<8)
+     seeds.push({address:String(seeds.length+1),label:'Unused',type:'Unused',omitted:false});
+    doc[load]?.(seeds);
+   }
+  }else if(kind==='fire'){
+   // On the MxPro 5, FINDR prints these legends without active switches.
+   // Give just those legends local buttons while this 3D panel is linked.
+   const switches=[];
+   function access(state){
+    const role=state?.role||doc.querySelector('.mx-bench-tools select')?.value;
+    const allowed=(role==='al2'||role==='al3')&&state?.screen!=='displayTest';
+    for(const b of switches)b.disabled=!allowed;
+   }
+   if(id==='mxpro5'){
+    const style=doc.createElement('style');
+    style.textContent=`
+     #face .mx-printed,#face .mx-aux{align-items:center}
+     #face button[data-building]{cursor:pointer;min-height:28px;border-radius:5px;border:1px solid #9bdde0;padding:3px 6px;font:bold 10px system-ui;background:#245164;color:white}
+     #face button[data-building=evacuate]{background:#94332c;border-color:#ffb8a8}
+     #face button[data-building]:disabled{opacity:.5;cursor:default}
+     #face button[data-building]:focus-visible{outline:2px solid #ffdf68}
+    `;
+    doc.head.append(style);restore.push(()=>style.remove());
+    const line=doc.querySelector('.mx-aux'),description=line?.getAttribute('aria-label');
+    if(description){line.removeAttribute('aria-label');restore.push(()=>line.setAttribute('aria-label',description));}
+    for(const label of doc.querySelectorAll('#face .mx-printed span,#face .mx-aux span')){
+     const name=label.textContent.trim().toLowerCase();
+     if(!['silence','reset','evacuate'].includes(name))continue;
+     const button=doc.createElement('button');button.type='button';
+     button.dataset.building=name;button.textContent=label.textContent;
+     button.title='3D building · '+label.textContent;
+     button.onclick=()=>{if(!button.disabled&&doc[stop]===disconnect)emit(name)};
+     switches.push(button);label.replaceWith(button);
+     restore.push(()=>button.replaceWith(label));
+    }
+    access();
+    doc.defaultView?.dispatchEvent(new doc.defaultView.Event('resize'));
+   }
+   const testing=s=>!!(s.weeklyTest||s.onTest?.length||s.walkZones?.length||
+    (id==='gent-sentri-one'&&(s.weekly||s.zoneTests?.length))||
+    (id==='notifier-pearl'&&Object.keys(s.tests||{}).length)||
+    s.testZones?.some(Boolean)||s.activeZones?.length);
+   doc[step]=(a,b,key)=>{
+    if(initialising||!a||!b||!key)return;
+    if(id==='mxpro5')access(b);
+    if(key.startsWith('demo-')||key.startsWith('practice-role:')||key==='sample-detector')return;
+    if(testing(a)!==testing(b))emit(testing(b)?'test':'testOff');
+    const action=b.lastAction;
+    if(id==='mxpro5'||id==='mxpro4'){
+     if(key==='enter'&&a.role==='al3'&&(
+      a.screen==='loopMenu'&&b.screen==='learnSummary'||
+      a.screen==='learnNew'&&(a.row===0||a.row===2)&&b.scan?.length<a.scan?.length))
+      emit('learn',{loop:a.loop+(id==='mxpro5'?1:0)});
+    }else if(id==='morley-dimension-dx'){
+     if(key==='nine'&&a.role==='al3'&&a.screen==='learnConfirm'&&b.screen==='learnSummary')emit('learn');
+    }else if(id==='notifier-pearl'){
+     if(a.role==='al3'&&a.screen==='engineer-changes'&&b.screen==='engineer-results'&&b.learnReport)emit('learn');
+    }else if(id==='fike-duonet'){
+     if(key==='enter'&&a.role==='engineer'&&a.screen==='engineer-loop'&&a.cursor===2&&b.screen==='std-result')
+      emit('learn',{loop:a.benchLoop});
+    }else if(id==='twinflex'){
+     if(a.eventSequence===b.eventSequence||b.events?.[0]?.type!=='panel')return;
+     if(key==='SILENCE_ALARMS')emit('silence');
+     if(key==='SOUND_ALARMS')emit('evacuate');
+     if(key==='RESET')emit('reset');
+    }else if(action?.ok){
+     if(id==='gent-vigilon'||id==='gent-nano'){
+      if(action.key!==key)return;
+      if(key==='SOUND_ALARMS'&&['sound','sound-alarms'].includes(action.type))emit('evacuate');
+      if(key==='SILENCE_ALARMS'&&['silence','silence-alarms'].includes(action.type))emit('silence');
+      if(key==='RESET'&&action.type==='reset')emit('reset');
+     }else if(id==='c-tec-cfp-standard'||id==='kentec-sigma-cp'){
+      if(action.key!==key||action.kind!=='key')return;
+      if(key==='SOUNDERS')emit(b.soundersRequested?'evacuate':'silence');
+      if(key==='RESET'&&!b.fireZones?.length)emit('reset');
+     }else if(id==='minerva'||id==='xfp'){
+      if(key==='EVACUATE'&&b.fire&&b.sounders)emit('evacuate');
+      if(key==='SILENCE_RESOUND'&&a.sounders!==b.sounders)emit(b.sounders?'evacuate':'silence');
+      if(key==='RESET'&&!b.fireLatched&&!b.fire&&!b.sounders)emit('reset');
+      if(id==='xfp'&&a.eventSequence!==b.eventSequence&&/^Loop learn (erased|preserved) fictional data$/.test(b.history?.[0]?.text))emit('learn');
+     }
+    }
+   };
+  }
+  initialising=false;
+  return disconnect;
+ }
+// Full-size, tactile practice hardware. Training state and actions stay with the host.
+function mountLiveFace(host,kind,onKey){
+ const doc=host.ownerDocument,win=doc.defaultView,fire=kind==='fire';
+ const icons={
+  silence:'M3 9h4l6-5v16l-6-5H3z M17 9l5 6m0-6-5 6',
+  reset:'M5 9a8 8 0 1 1 0 7M5 4v5h5',
+  evacuate:'M4 17h16l-2-3V9a6 6 0 0 0-12 0v5zM10 20a2.5 2.5 0 0 0 4 0M2 8q0-3 3-6m17 6q0-3-3-6',
+  learn:'M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+  set:'M5 10h14v11H5zM8 10V6a4 4 0 1 1 8 0v4M12 14v3',
+  unset:'M5 10h14v11H5zM8 10V6a4 4 0 0 1 8 0M12 14v3',
+  test:'M2 12h4l4-8 4 16 4-8h4',
+  up:'m5 16 7-8 7 8',down:'m5 8 7 8 7-8',left:'m16 5-8 7 8 7',right:'m8 5 8 7-8 7',
+
+ };
+ const icon=id=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[id]+'"/></svg>';
+ const labels={
+  set:'Set',unset:'Unset',test:'Test',learn:'Auto learn',silence:'Silence',reset:'Reset',evacuate:'Evacuate',
+  up:'Up',down:'Down',left:'Left',right:'Right',enter:'Enter',menu:'Menu',back:'Back'
+ };
+ const key=id=>{
+  const name=labels[id]||id,arrow=['up','down','left','right'].includes(id);
+  return '<button type="button" class="lf-key" data-live-key="'+id+'" aria-label="'+name+'"><span class="lf-cap">'+
+   (icons[id]&&id!=='back'?icon(id):'')+(arrow?'':name)+'</span></button>';
+ };
+ const lights=['Power',fire?'Fire':'Alarm',fire?'Silenced':'Armed','Pending'];
+ const stage=doc.createElement('div');
+ stage.className='lf-stage '+(fire?'lf-fire':'lf-security');
+ stage.tabIndex=-1;
+ stage.setAttribute('role','group');
+ stage.setAttribute('aria-label',fire?'Fire alarm controls':'Security keypad');
+ stage.innerHTML=`
+  <div class="lf-view">
+   <div class="lf-layout">
+    <div class="lf-rear"></div><div class="lf-edge"></div>
+    <div class="lf-case">
+     <div class="lf-deck">
+      <div class="lf-instrument">
+       <div class="lf-mast"><span>${fire?'FIRE ALARM':'SECURITY'}</span><b>FINDR</b></div>
+       <div class="lf-window">
+        <div class="lf-lcd" role="status" aria-atomic="true">${'<div><span></span></div>'.repeat(4)}</div>
+       </div>
+       <div class="lf-status">${lights.map(l=>'<div><i></i>'+l+'</div>').join('')}</div>
+       <div class="lf-detail">${fire?'<div class="lf-lock"></div>':'<div class="lf-grille"></div>'}</div>
+      </div>
+      <div class="lf-controls">${(fire?['silence','reset','evacuate','learn']:['set','unset','test','learn']).map(key).join('')}</div>
+      <div class="lf-navigation"><div class="lf-wheel">${['up','left','enter','right','down'].map(key).join('')}</div></div>
+      <div class="lf-digits">${['1','2','3','4','5','6','7','8','9','back','0','menu'].map(key).join('')}</div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div class="lf-aim" aria-hidden="true" hidden></div>
+  <div class="lf-hint"><span></span><button type="button" class="lf-press" disabled>Press</button></div>`;
+ host.replaceChildren(stage);
+ const q=selector=>stage.querySelector(selector),view=q('.lf-view'),layout=q('.lf-layout'),
+       lcd=q('.lf-lcd'),rows=Array.from(lcd.children),leds=q('.lf-status').children,
+       press=q('.lf-press'),aim=q('.lf-aim'),hint=q('.lf-hint span');
+ const keys=new Map(Array.from(stage.querySelectorAll('[data-live-key]'),b=>[b.dataset.liveKey,b]));
+ const timers=new Map();
+ let target=null,drag=null,alive=true;
+ const feedback=win.matchMedia('(pointer:coarse)').matches;
+ hint.textContent=feedback?'Tap a key or drag to aim':'Click a key or aim and press Space';
+ function fitText(){
+  for(const row of rows){
+   const text=row.firstElementChild;
+   text.style.transform='scaleX('+Math.min(1,(row.clientWidth-8)/Math.max(1,text.offsetWidth))+')';
+  }
+ }
+ function update(info){
+  if(!alive)return;
+  let changed=false;
+  rows.forEach((row,i)=>{
+   const text=String(info.lines?.[i]??'');
+   if(row.firstElementChild.textContent!==text){row.firstElementChild.textContent=text;changed=true;}
+   row.classList.toggle('lf-selected',i===info.selected);
+  });
+  const state=[true,!!info.alarm,fire?!!info.silenced:!!info.armed,!!info.pending];
+  state.forEach((v,i)=>leds[i].classList.toggle('lf-lit',v));
+  if(changed)fitText();
+ }
+ function resize(){
+  const w=view.clientWidth,h=view.clientHeight;
+  if(!w||!h)return;
+  const wide=w/h>2||h<333&&w/h>1.43;
+  const tall=!wide&&(w/h<1.05||w<516&&h>=w*.94);
+  stage.dataset.shape=tall?'tall':wide?'wide':'regular';
+  const width=Math.min(w*(wide?.955:.935),h*(wide?3.8:tall?.88:1.68),wide?1180:tall?570:fire?932:814);
+  const height=Math.min(h*.919,width*(wide?.49:tall?1.6:fire?.728:.789));
+  const size=Math.min(width/(wide?51:tall?25:45),height/(wide?15.5:tall?40:30));
+  layout.style.width=width+'px';layout.style.height=height+'px';
+  layout.style.fontSize=Math.max(8,size)+'px';
+  view.style.perspective=Math.max(720,width*4.65)+'px';
+  const screen=lcd.clientHeight;
+  lcd.style.fontSize=Math.max(8,Math.min(screen*.209,lcd.clientWidth/14.7))+'px';
+  fitText();
+  if(target&&!drag)showAim(target);
+ }
+ function mark(button){
+  if(button===target)return;
+  if(target)target.classList.remove('lf-aimed');
+  target=button;
+  if(target)target.classList.add('lf-aimed');
+  press.disabled=!target;
+  press.textContent=target?'Press '+target.getAttribute('aria-label'):'Press';
+ }
+ function point(x,y,button){
+  const r=stage.getBoundingClientRect();
+  aim.style.transform='translate3d('+(x-r.left)+'px,'+(y-r.top)+'px,0)';
+  aim.hidden=false;
+  mark(button);
+ }
+ function showAim(button){
+  const r=button.getBoundingClientRect();
+  point(r.x+r.width*.5,r.y+r.height*.5,button);
+ }
+ function hit(x,y){
+  const b=doc.elementFromPoint(x,y)?.closest('[data-live-key]');
+  return b&&stage.contains(b)?b:null;
+ }
+ function push(b){
+  if(!b||!alive)return;
+  win.clearTimeout(timers.get(b));
+  b.classList.add('lf-down');
+  timers.set(b,win.setTimeout(()=>{timers.delete(b);b.classList.remove('lf-down');},134));
+  onKey(b.dataset.liveKey);
+ }
+ function aimPress(){if(target)push(target);}
+ function cancel(){
+  if(!drag)return;
+  drag.start?.classList.remove('lf-held');
+  drag=null;
+ }
+ function down(e){
+  if(e.button!==0||drag||!e.isPrimary)return;
+  e.preventDefault();
+  view.classList.remove('lf-pinned');
+  stage.focus({preventScroll:true});
+  const start=hit(e.clientX,e.clientY);
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,start,moved:false};
+  view.setPointerCapture(e.pointerId);
+  start?.classList.add('lf-held');
+  point(e.clientX,e.clientY,start);
+ }
+ function move(e){
+  if(!e.isPrimary||drag&&drag.id!==e.pointerId||view.classList.contains('lf-pinned'))return;
+  let x=e.clientX,y=e.clientY;
+  if(drag){
+   if(!drag.moved&&Math.hypot(x-drag.x,y-drag.y)>10){
+    drag.moved=true;
+    drag.start?.classList.remove('lf-held');
+   }
+   if(drag.moved&&e.pointerType==='touch')y-=39;
+  }else if(e.pointerType==='touch')return;
+  point(x,y,hit(x,y));
+ }
+ function up(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const {start,moved}=drag;
+  cancel();
+  if(moved&&target){
+   showAim(target);
+   if(e.pointerType==='mouse')view.classList.add('lf-pinned');
+  }else if(!moved&&start&&hit(e.clientX,e.clientY)===start){
+   if(e.pointerType==='touch')showAim(start);
+   push(start);
+  }
+ }
+ function click(e){
+  // Pointer release has already done the work. Keep native keyboard and AT clicks.
+  if(e.detail!==0)return;
+  const b=e.target.closest('[data-live-key]');
+  if(b){showAim(b);push(b);}
+ }
+ function shortcut(e){
+  if(!alive||e.defaultPrevented||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||!stage.getClientRects().length)return;
+  const focus=doc.activeElement;
+  if(focus!==doc.body&&!host.contains(focus))return;
+  if(focus?.matches('button')&&['Enter',' '].includes(e.key))return;
+  const id=/^[0-9]$/.test(e.key)?e.key:({ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Enter:'enter',Backspace:'back',m:'menu',l:'learn'})[e.key]||({'M':'menu','L':'learn'})[e.key];
+  const b=e.key===' '?target:keys.get(id);
+  if(!b)return;
+  e.stopPropagation();e.preventDefault();
+  if(e.repeat&&!e.key.startsWith('Arrow'))return;
+  view.classList.remove('lf-pinned');
+  if(e.key!==' ')showAim(b);
+  push(b);
+ }
+ function leave(){
+  if(!drag&&target)showAim(target);
+  else if(!drag)aim.hidden=true;
+ }
+ view.addEventListener('pointerdown',down);
+ view.addEventListener('pointermove',move);
+ view.addEventListener('pointerup',up);
+ view.addEventListener('pointerleave',leave);
+ view.addEventListener('pointercancel',cancel);
+ view.addEventListener('lostpointercapture',cancel);
+ view.addEventListener('click',click);
+ press.addEventListener('click',()=>{view.classList.remove('lf-pinned');stage.focus({preventScroll:true});aimPress();});
+ doc.addEventListener('keydown',shortcut,true);
+ win.addEventListener('blur',cancel);
+ const observer=new win.ResizeObserver(resize);
+ observer.observe(view);
+ resize();
+ return {update,aimPress,aimName:()=>target?.getAttribute('aria-label')||'',destroy(){
+  if(!alive)return;
+  alive=false;cancel();observer.disconnect();
+  doc.removeEventListener('keydown',shortcut,true);
+  win.removeEventListener('blur',cancel);
+  timers.forEach(t=>win.clearTimeout(t));timers.clear();stage.remove();
+ }};
+}
+
  function walkStationKind(o){
   const k=o?.glyph||o?.type;
   if(k==='panel'||k==='repeater')return 'fire';
@@ -15196,6 +16096,89 @@ function firePracticePanelFrame(){
  const stationDialog=el('Station'),stationPicker=el('StationModel');
  const stationFrames=new Map(),stationChoices=new WeakMap();
  let walkStation=null;
+let liveFace=null;
+function stationBusyText(){
+ const current=walkStation;
+ if(!current)return '';
+ if(current.pilot)return 'Drill paused · '+walkPilotCommand('status').message;
+ const b=liveWalk;
+ if(!b)return current.caption;
+ return [b.status(),b.cause||b.pending&&'Press Auto learn'||b.test&&'Walk the building'||b.count+(b.fire?' device':' zone')+(b.count===1?'':'s')].join(' · ');
+}
+function stationFeedback(message){
+ if(!walkStation)return;
+ const caption=el('StationCaption');
+ caption.textContent=message||stationBusyText();
+ const hot=walkStation.pilot?walkPilotCommand('status'):liveWalk;
+ caption.dataset.signal=hot?.alarm?(hot.silenced?'quiet':'alarm'):hot?.armed?'armed':'';
+}
+function linkedStationKey(k,data,fromTrainer=false){
+ if(!walkStation||!stationDialog.open)return;
+ const u=walkStation;
+ if(u.pilot){
+  if(k==='menu'||k==='back'||k==='up'||k==='down'||k==='enter'||/^[123]$/.test(k)){
+   if(k==='menu'||k==='back')u.menu=!u.menu;
+   else if(k==='up'||k==='down'){u.menu=true;u.cursor=(u.cursor+(k==='up'?2:1))%3;}
+   else if(k==='enter'&&!u.menu)u.menu=true;
+   else {k=['silence','reset','evacuate'][k==='enter'?u.cursor:+k-1];u.menu=false;}
+  }
+  const command=['silence','reset','evacuate'].includes(k);
+  if(command)u.menu=false;
+  const status=walkPilotCommand(command?k:'status');
+  const text=k==='learn'?'Auto learn in Walk around':status.message;
+  const lines=[status.alarm?'FIRE ALARM':'SYSTEM NORMAL',status.silenced?'Sounders silenced':status.alarm?'Sounders active':'Ready',(text.includes(' · ')?text.split(' · ')[1]:text==='Fire alarm active'?'Check the fire input':text),'Drill paused'];
+  liveFace?.update({...status,lines:u.menu?['Fire drill','1 Silence','2 Reset','3 Evacuate']:lines,selected:u.menu?u.cursor+1:-1});
+  stationFeedback('Drill paused · '+text);
+ }else if(liveWalk){
+  const b=liveWalk,start=b.revision;
+  if(fromTrainer)b.command(k,data);
+  else if(k!=='status')b.key(k);
+  liveFace?.update(b.info());
+  if(b.revision===start)stationFeedback();
+ }
+}
+function syncFrameStatus(entry){
+ if(!liveWalk||liveWalk.fire||!entry.ready)return;
+ const apply=entry.frame.contentDocument?.[Symbol.for('zoneSketch.findrStatus')];
+ apply?.(liveWalk.armed,liveWalk.alarm);
+}
+function bindStationFrame(entry){
+ if(!entry.ready||entry.failed||!walkStation?.linked)return;
+ if(entry.bound){syncFrameStatus(entry);return;}
+ const {id,frame,device}=entry;
+ const points=liveWalk?.points.filter(p=>p.learned).map(p=>({id:p.id,label:liveWalk.name(p),omitted:p.omitted,type:p.type}))||[];
+ entry.bound=true;
+ entry.dispose=connectFindrBuilding(frame.contentDocument,walkStation.kind,id,(action,details)=>{
+  if(walkStation?.device===device&&stationFrames.get(device)===entry&&!frame.hidden&&!liveFace&&stationDialog.open){
+   linkedStationKey(action,details,true);
+   if(action==='zone')entry.linkedVersion=liveWalk?.programmeVersion;
+  }
+ },points);syncFrameStatus(entry);
+}
+function stationPresentation(mode3d){
+ liveFace?.destroy();liveFace=null;
+ const u=walkStation,button=el('StationMode');
+ button.hidden=!u.linked;
+ button.textContent=mode3d?'FINDR':'3D controls';
+ stationDialog.toggleAttribute('data-physical',mode3d);
+ el('StationZoom').hidden=mode3d;
+ if(!mode3d){
+  if(u.linked)u.caption=stationBusyText();
+  showStationModel();
+  if(u.linked&&!['fike-duonet','morley-dimension-dx'].includes(stationPicker.value))stationFeedback();
+  return;
+ }
+ stationDialog.removeAttribute('data-zoom');
+ for(const item of stationFrames.values())item.frame.hidden=true;
+ u.menu=false;u.cursor=0;
+ liveWalk?.home();
+ liveFace=mountLiveFace(el('LiveFace'),u.kind,key=>linkedStationKey(key));
+ linkedStationKey('status');
+ el('LiveFace').querySelector('.lf-stage')?.focus({preventScroll:true});
+}
+el('StationMode').onclick=()=>stationPresentation(!liveFace);
+
+
  function stationZoom(on){
   stationDialog.toggleAttribute('data-zoom',on);
   const zoom=el('StationZoom'),well=el('StationWell');
@@ -15210,7 +16193,7 @@ function firePracticePanelFrame(){
  }
  function dropStationFrame(entry){
   if(!entry)return;
-  clearTimeout(entry.timer);entry.watch?.disconnect();entry.frame.remove();
+  entry.dispose?.();clearTimeout(entry.timer);entry.watch?.disconnect();entry.frame.remove();
   stationFrames.delete(entry.device);
  }
  function clearStations(){
@@ -15223,12 +16206,14 @@ function firePracticePanelFrame(){
   if(!walkStation)return;
   const {device,kind}=walkStation,id=stationPicker.value,info=findrViews[kind].catalogue.get(id);
   if(!info)return;
+  if(walkStation.linked)walkStation.caption=stationBusyText();
   const practiceAccess=id==='fike-duonet'?'Level 2A User':id==='morley-dimension-dx'?'Level 2':'';
   el('StationCaption').textContent=practiceAccess?
    (walkStation.pilot?'Drill paused · ':'')+'Choose '+practiceAccess+' in FINDR practice options to use the keys':walkStation.caption;
   stationChoices.set(device,id);
   stationZoom(false);
   let current=stationFrames.get(device);
+  if(walkStation.linked&&current?.linkedVersion!==liveWalk?.programmeVersion&&kind==='intruder')refresh=true;
   if(current&&(refresh||current.id!==id||current.failed)){dropStationFrame(current);current=null;}
   for(const entry of stationFrames.values()){
    entry.frame.removeAttribute('id');entry.frame.hidden=true;
@@ -15236,6 +16221,7 @@ function firePracticePanelFrame(){
   if(current){
    stationFrames.delete(device);stationFrames.set(device,current);
    current.frame.hidden=false;current.frame.id='zs3dStationFrame';
+   bindStationFrame(current);
    stationNotice(current.ready?'':'Loading '+info.name+'…');
    return;
   }
@@ -15243,12 +16229,13 @@ function firePracticePanelFrame(){
   const frame=document.createElement('iframe');
   frame.id='zs3dStationFrame';frame.title=info.name+' · FINDR practice';
   frame.referrerPolicy='no-referrer';frame.setAttribute('sandbox','allow-scripts allow-same-origin');
-  const entry={device,id,frame};stationFrames.set(device,entry);
+  const entry={device,id,frame,linkedVersion:liveWalk?.programmeVersion};stationFrames.set(device,entry);
   const visible=()=>walkStation?.device===device&&stationFrames.get(device)===entry&&!frame.hidden;
   stationNotice('Loading '+info.name+'…');
   function finish(ready){
    if(entry.ready||entry.failed||stationFrames.get(device)!==entry)return;
    entry.ready=ready;entry.failed=!ready;entry.watch?.disconnect();clearTimeout(entry.timer);
+   if(ready&&visible())bindStationFrame(entry);
    if(visible())stationNotice(ready?'':'Couldn’t load the FINDR practice controls. Check your connection or choose another model.',!ready);
   }
   frame.onerror=()=>finish(false);
@@ -15256,8 +16243,7 @@ function firePracticePanelFrame(){
    if(entry.failed||entry.ready||stationFrames.get(device)!==entry)return;
    const doc=frame.contentDocument;
    if(!doc?.body||!doc.getElementById('face')){finish(false);return;}
-   // Only the independent practice side of each local face is offered
-   // here. The older drill toggle has no live feed in this isolated frame.
+   // Use the practice engine for key evaluation. Keep the replay feed separate.
    const style=doc.createElement('style');
    style.textContent=`
     html,body{background:#0b1c29!important}
@@ -15302,14 +16288,14 @@ function firePracticePanelFrame(){
   stationPicker.replaceChildren(...Array.from(view.catalogue,([id,o])=>new Option(o.name,id)));
   stationPicker.value=initial;
   el('StationName').textContent=device.name||(kind==='fire'?'Fire panel':'Intruder keypad');
-  const drill=pilot&&firePracticePanelReadAt(fire.run?.practicePanelTrace,time);
-  el('StationCaption').textContent=pilot?
-   'Drill paused · '+drillTime(time)+(drill?.alarm?' · Alarm active':'')+' · Separate FINDR practice':
-   'FINDR practice · Changes stay in the emulator';
+
+  el('StationCaption').textContent='FINDR practice';
   stationDialog.toggleAttribute('data-pad',kind==='intruder');
   stationDialog.toggleAttribute('data-still',uiReducedMotion||fireFigureMotionQuery.matches);
-  walkStation={device,kind,onClose,pilot,caption:el('StationCaption').textContent};
-  stationDialog.showModal();showStationModel();
+  const linked=!!(pilot||liveWalk);
+  walkStation={device,kind,onClose,pilot,linked,caption:linked?'':el('StationCaption').textContent};
+  if(linked)walkStation.caption=stationBusyText();
+  stationDialog.showModal();stationPresentation(linked);
   return true;
  }
  stationPicker.onchange=()=>showStationModel();
@@ -15318,6 +16304,7 @@ function firePracticePanelFrame(){
  el('StationBack').onclick=()=>stationDialog.close();
  stationDialog.onkeydown=stationDialog.onkeyup=stationDialog.oncancel=e=>e.stopPropagation();
  stationDialog.onclose=()=>{
+  liveFace?.destroy();liveFace=null;
   const closed=walkStation;walkStation=null;
   closed?.onClose?.();
  };
@@ -17664,7 +18651,10 @@ function firePracticeSoundersSilenced(r){
  return state?.panelSoundersSilencedAt!=null;
 }
 function fireSirenSync(){
- const r=fire.run,active=!firePracticeSoundersSilenced(r)&&fireSoundEnabled&&!document.hidden&&fireAudio?.state==='running'&&r?.running&&!r.opening&&!r.paused&&r.alarm!==null&&fire.clock>=r.alarm;
+ const r=fire.run;
+ const sounding=pilot?pilot.alarm&&!pilot.silenced&&!pilot.done&&(!pilot.paused||pilot.atStation):
+  !firePracticeSoundersSilenced(r)&&r?.running&&!r.opening&&!r.paused&&r.alarm!==null&&fire.clock>=r.alarm;
+ const active=sounding&&fireSoundEnabled&&!document.hidden&&fireAudio?.state==='running';
  const button=el('FireSound');button.textContent=fireSoundEnabled?'Sound on':'Sound off';button.setAttribute('aria-pressed',String(fireSoundEnabled));
  if(active&&fireSoundLoop)return;
  if(!active){
@@ -17735,7 +18725,7 @@ function drillDoorUse(r,index,t,exclude=-1){
 }
 function drillClosed(w,t){
  const r=fire.run;
- return (r.matrix?t>=(r.matrix.doorTime.get(w.index)??Infinity):r.alarm!=null&&t>=r.alarm)&&!pilot?.doors.has(w)&&
+ return (r.matrix?t>=(r.matrix.doorTime.get(w.index)??Infinity):pilot?pilot.alarm:r.alarm!=null&&t>=r.alarm)&&!pilot?.doors.has(w)&&
   drillDoorUse(r,w.index,t,pilot?.index)<.5&&!(r.doorCrossings?.get(w.index)?.at<=t);
 }
 function pilotAim(p,layout,w,h,focal,mid,px=w/2,py=h/2){
@@ -17915,6 +18905,60 @@ function pilotFlight(p,link,auto){
  el('PilotOther').hidden=el('PilotTarget').hidden=el('PilotHint').hidden=true;
 }
 let pilot=null;
+// The replay owns the timeline and the crowd. A practice walk only reads
+// the event trace, and owns its sounder state until the walk finishes.
+function pilotReadInputs(p){
+ const r=fire.run,events=r.practicePanelTrace?.events;
+ const before=p.alarm,quiet=p.silenced;
+ p.alarm=p.evacuating||(r.alarm!=null&&p.t>=r.alarm);
+ // Consume an input only once. A new input after Silence can sound again,
+ // without the previous, still active detector sounding every frame.
+ while(events&&p.nextInput<events.length&&events[p.nextInput].atS<=p.t){
+  p.nextInput++;
+  p.silenced=false;
+ }
+ if(before!==p.alarm||quiet!==p.silenced)fireSirenSync();
+}
+function walkPilotCommand(action){
+ const p=pilot;
+ if(!p||p.done||!fire.run)return {alarm:false,silenced:false,message:'No active practice walk'};
+ let message='';
+ if(action==='evacuate'){
+  if(!p.alarm)p.evacuating=true;
+  message=p.silenced?'Sounders restarted':'Evacuation alarm active';
+  p.silenced=false;
+ }else if(action==='silence'){
+  p.silenced=p.alarm;
+  message=p.alarm?'Sounders silenced · Alarm still active':'No active alarm';
+ }else if(action==='reset'){
+  p.evacuating=false;p.silenced=false;
+  message=fire.run.alarm!=null&&p.t>=fire.run.alarm?'Active fire input · Alarm restarted':'Panel reset';
+ }
+ if(message){
+  pilotReadInputs(p);
+  if(p.alarm&&!p.silenced&&fireSoundEnabled&&fireAudio?.state!=='running')fireUnlockSound();
+  fireSirenSync();firePaintPOV();
+ }
+ return {alarm:p.alarm,silenced:p.silenced,message:message||
+  (p.silenced?'Sounders silenced · Alarm still active':p.alarm?'Fire alarm active':'System normal')};
+}
+// Use the same printed fascia as the 3D housing. Keep the LCD and fire
+// lamp local to this drawing so other views never inherit a drill alarm.
+function paintPilotPanel(c,q,p){
+ const [ox,oy,w,h,width]=stationPrint.fireStation;
+ const scale=q.size*width/(equipmentImage(q.device.kind).width*w);
+ c.translate(q.x,q.y);c.scale(scale,scale);c.translate(-w/2,-h/2);
+ c.fillStyle='#758b9b';c.fillRect(-8,-8,w+15,h+23);
+ c.fillStyle='#c8d5db';c.fillRect(-6,-6,w+12,h+12);
+ c.drawImage(p.panelFace??=stationMap(),ox,oy,w,h,0,0,w,h);
+ if(!p.alarm)return;
+ c.fillStyle=p.silenced?'#ffd881':'#ffb6aa';c.fillRect(54,109,303,98);
+ c.fillStyle='#381619';c.textAlign='left';c.textBaseline='middle';
+ c.font='bold 27px monospace';c.fillText(p.evacuating?'EVACUATE':'FIRE ALARM',68,139);
+ c.font='bold 22px monospace';c.fillText(p.silenced?'Sounders silenced':'Sounders on',68,178);
+ c.shadowColor='#ff2418';c.shadowBlur=Math.max(3,q.size*.04);c.fillStyle='#ff3627';
+ c.beginPath();c.arc(413,137,9,0,Math.PI*2);c.fill();
+}
 function pilotResetInput(){
  if(!pilot)return;
  pilot.keys.clear();pilot.sx=pilot.sy=pilot.vx=pilot.vy=0;pilot.stick=null;
@@ -17924,6 +18968,7 @@ function pilotLeave(returnToReplay=true){
  if(!pilot)return;
  clearStations();cancelAnimationFrame(pilot.raf);pilotResetInput();
  firePOVYaw=pilot.yaw;firePOVPitch=pilot.pitch;pilot=null;
+ delete el('FirePOVStatus').dataset.alarm;fireSirenSync();
  d.removeAttribute('data-pilot');el('Pilot').hidden=true;el('TakeControl').hidden=false;
  if(returnToReplay){size3dStage();firePaintPOV();fireReviewPaint();el('TakeControl').focus({preventScroll:true});}
 }
@@ -17941,7 +18986,9 @@ function pilotStart(){
  }
  if(!f)return;
  pilot={index,start:t,t,x:f.x,y:f.y,angle:f.angle||0,yaw:firePOVYaw,pitch:firePOVPitch,keys:new Set(),
-  step:0,doors:new Set(),last:0,elapsed:0,paused:false};
+  step:0,doors:new Set(),last:0,elapsed:0,paused:false,
+  alarm:false,evacuating:false,silenced:false,nextInput:0};
+ if(fireSoundEnabled&&fireAudio?.state!=='running')fireUnlockSound();
  if(t!==fire.clock)firePOVResetLook();
  pilotResetInput();d.setAttribute('data-pilot','');
  el('TakeControl').hidden=true;el('Pilot').hidden=false;el('PilotResult').hidden=true;
@@ -17950,20 +18997,20 @@ function pilotStart(){
 }
 function pilotPause(){
  if(!pilot||pilot.done)return;
- pilot.paused=!pilot.paused;pilot.last=0;pilotResetInput();
+ pilot.paused=!pilot.paused;pilot.last=0;pilotResetInput();fireSirenSync();
  el('PilotPause').textContent=pilot.paused?'Resume':'Pause';
  if(!pilot.paused)pilotFrame(performance.now());else{cancelAnimationFrame(pilot.raf);firePaintPOV();}
 }
 function pilotAtPanel(p,device){
  // The person being controlled has a separate playhead. Inspecting a
  // simulated panel must never seek the stored replay or advance this walk.
- pilotPause();p.atStation=true;
+ p.atStation=true;pilotPause();
  const onClose=()=>{
   if(p!==pilot||!p.atStation)return;
   p.atStation=false;
-  if(!d.open||!firePOV)return;
+  if(!d.open||!firePOV||document.hidden){fireSirenSync();return;}
   el('FirePOVCanvas').focus({preventScroll:true});
-  if(p.paused&&!document.hidden)pilotPause();
+  if(p.paused)pilotPause();
  };
  if(!openWalkStation(device,{pilot:true,time:p.t,onClose}))onClose();
 }
@@ -17977,7 +19024,7 @@ function pilotUse(tapped){
   return;
  }
  if(a.exit){
-  p.done=true;pilotResetInput();
+  p.done=true;pilotResetInput();fireSirenSync();
   el('PilotResult').hidden=false;
   el('PilotResult').querySelector('strong').textContent='Exit reached';
   el('PilotResult').querySelector('span').textContent='Person '+(p.index+1)+' · '+p.elapsed.toFixed(1)+' s of practice. Replay results unchanged.';
@@ -17996,6 +19043,7 @@ function pilotFrame(now){
  if(!p||p.done||p.paused||!d.open)return;
  const dt=p.last?restrict((now-p.last)/1000,0,.08):0;
  p.last=now;p.elapsed+=dt;p.t=Math.min(fire.run.duration,p.start+p.elapsed);
+ pilotReadInputs(p);
  const part=floorAt(p),layout=firePOVLayout(part),left=part?.x||0,area=part?.local||model;
  const key=k=>Number(p.keys.has(k));
  const forward=key('w')-key('s')-p.sy,side=key('d')-key('a')+p.sx;
@@ -18012,7 +19060,7 @@ function pilotFrame(now){
  const pace=2.25*(p.sprint||key('shift')?1.8:1)/Math.max(1,Math.hypot(forward,side)),accel=1-Math.exp(-dt*15);
  p.vx+=((forward*c-side*s)*pace-p.vx)*accel;
  p.vy+=((forward*s+side*c)*pace-p.vy)*accel;
- const alarm=fire.run.alarm!=null&&p.t>=fire.run.alarm;
+ const alarm=p.alarm;
  const closed=alarm?layout.doors.filter(w=>drillClosed(w,p.t)):[];
  const obstacles=layout.walls.concat(closed);
  const dist=(w,x,y)=>{
@@ -18884,7 +19932,7 @@ function stationDetails(kind,g,relief){
   ink(46,45,8,25,2,'#f44549');
   text('FIRE ALARM',67,58,23);text('CONTROL',536,58,14,'#becfd4','center');
   ink(44,84,546,2,0,'#6a8092');
-  display(54,109,303,98,'FIRE SYSTEM','Main menu  >',22);
+  display(54,109,303,98,liveWalk?.fire?liveWalk.status().toUpperCase():'FIRE SYSTEM',liveWalk?.fire&&liveWalk.alarm?(liveWalk.silenced?'Silenced':'Sounders on'):'Main menu  >',22);
   const labels=['Power','Fire','Fault','Disabled','Test'];
   for(let i=0;i<labels.length;i++){
    const y=115+i*22;
@@ -18913,7 +19961,7 @@ function stationDetails(kind,g,relief){
  }else if(kind==='securityPad'){
   ink(8,8,160,154,8,panel,dark);
   layer(8,8,160,154,6,.075,panel);
-  display(23,20,109,37,'SECURITY','Menu  >',12);
+  display(23,20,109,37,liveWalk&&!liveWalk.fire?(liveWalk.alarm?'ALARM':liveWalk.armed?'SYSTEM SET':liveWalk.test?'WALK TEST':'SYSTEM UNSET'):'SECURITY','Menu  >',12);
   led(149,29,4,true);led(149,46,4,false);
   for(let j=0;j<4;j++)for(let i=0;i<3;i++)key(19+i*29,71+j*22,23,17,'123456789*0#'[3*j+i],paper,dark,11);
   for(const [j,s] of ['▲','▼','OK','ESC'].entries())key(114,71+j*22,42,17,s,j===2?'#78dfcd':steel,j===2?dark:paper,10);
@@ -20168,7 +21216,7 @@ function roomGPU(canvas){
   gl.uniform1i(uniform(name),i);
   return gl.createTexture();
  });
- let loadedStyle,litWalls,stationReady=false;
+ let loadedStyle,litWalls,stationReady=false,plateStatus;
  // All eight WebGL 1 sampler slots have a valid binding, even on floors
  // without practice equipment. Upload the plate graphics only on first use.
  gl.uniform1i(uniform('stationAtlas'),0);
@@ -20193,7 +21241,7 @@ function roomGPU(canvas){
   const cabin=style==='cabin',office=style==='office';
   if(!stationReady&&fixtures.some(o=>Object.hasOwn(stationPrint,o.kind))){
    uploadMap(7,stationMap(),true);
-   gl.uniform1i(uniform('stationAtlas'),7);stationReady=true;
+   gl.uniform1i(uniform('stationAtlas'),7);stationReady=true;plateStatus=liveWalk?.status();
   }
   if(!loadedStyle)uploadMap(6,interiorMap('cabin','floor',512),true);
   if(loadedStyle!==style){
@@ -20508,6 +21556,9 @@ function roomGPU(canvas){
    cache={site,layout,blocks,style,n:blocks.length,...info,count:upload(buf)};
    lastRuns=null;
    bakeSun(site,cache,w,h);
+  }
+  if(stationReady&&plateStatus!==liveWalk?.status()){
+   uploadMap(7,stationMap(),true);plateStatus=liveWalk?.status();
   }
   show(buf,cache.count);drawEquipment(layout);
   if(item){
@@ -20935,7 +21986,7 @@ function roomGPU(canvas){
   }
   if(list!==book||q!==current||!dlg.open)return;
   markBuildingLinks(book);
-  layout={...layout,links:walkingLinks(book,current,true)};
+  layout={...layout,links:walkingLinks(book,current,true)};scanLiveDevices();
   btn('Level').textContent=site.name;btn('Level').hidden=false;
   if(site.siteStairs?.length&&!layout.links.length)say('Match stair numbers on calibrated adjacent floors');
   dirty=true;
@@ -20944,7 +21995,7 @@ function roomGPU(canvas){
   current.draft={site,steps,blocks,rows,devices,additions,origin,run};
  }
  function pendingEdits(){
-  return steps.length||book.some(q=>q!==current&&q.draft?.steps.length);
+  return steps.length||liveWalk?.changed||book.some(q=>q!==current&&q.draft?.steps.length);
  }
  function fixtureLayout(){
   const fixtures=equipmentList({...site,devices},true);
@@ -20987,7 +22038,7 @@ function roomGPU(canvas){
    for(const row of rows)row.initial=JSON.stringify(row.points);
    steps=[];origin=null;run=0;
   }
-  layout=floorLayout();at=landing;pick=target=aim=hand=source=null;tip='';
+  layout=floorLayout();scanLiveDevices();at=landing;pick=target=aim=hand=source=null;tip='';
   const bearing=yaw;
   choose(kit==='wire'||kit==='link'?'@'+(deviceRecent[0]||deviceTypes[0]):kit);
   yaw=bearing;if(!deviceMode)pitch=-.47;
@@ -21041,7 +22092,7 @@ function roomGPU(canvas){
  }
  function rebuildFixtures(){
   layout={...layout,...fixtureLayout()};
-  dirty=true;
+  scanLiveDevices();dirty=true;
  }
 function suggestedHeight(k){
   if(!overhead&&gpu&&zsMount3d(k)==='ceiling'&&layout?.fixtures)
@@ -22607,6 +23658,164 @@ function suggestedHeight(k){
   }
   say('Walk closer to the run or choose Next run.');
  }
+// The walking simulation reads the very same metric coverage cones and wall
+// segments as the survey walk test. A camera pan or a jump to a keypad is
+// never treated as a walk through a zone.
+let liveByDevice=new Map(),liveMotion=[],liveOutputs=[],liveAudible=true,liveAudio=null;
+let liveLastTone=0,liveTones=new Set(),liveHeld=new Set(),liveLightAt=0;
+function liveUnlock(){
+ if(!liveWalk||!liveAudible)return;
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(Audio&&!liveAudio)liveAudio=new Audio();
+  if(liveAudio?.state==='suspended')liveAudio.resume().catch(()=>{});
+ }catch{}
+}
+function quietLiveTones(){
+ for(const node of liveTones)try{node.stop();}catch{}
+ liveTones.clear();liveLastTone=0;
+}
+function liveTone(freq,end,len,volume){
+ const a=liveAudio;
+ if(!liveAudible||a?.state!=='running'||document.hidden||liveTones.size>=3)return;
+ const osc=a.createOscillator(),gain=a.createGain(),t=a.currentTime;
+ osc.frequency.setValueAtTime(freq,t);osc.frequency.linearRampToValueAtTime(end,t+len);
+ gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(volume,t+.018);
+ gain.gain.setValueAtTime(volume,t+len*.78);gain.gain.linearRampToValueAtTime(0,t+len);
+ osc.connect(gain);gain.connect(a.destination);liveTones.add(osc);
+ osc.onended=()=>{liveTones.delete(osc);osc.disconnect();gain.disconnect();};osc.start(t);osc.stop(t+len);
+}
+function liveStatus(){
+ const b=liveWalk;if(!b)return;
+ const status=b.status(),detail=b.cause||b.test&&b.last&&b.tag(b.last)||
+  (b.armed?'Walk past a detector':b.pending?b.fire?'Auto learn at panel':'Auto learn at keypad':b.test?'Check each point':'');
+ const label=status+(detail?' · '+detail:'');
+ if(btn('Signal').textContent!==label)btn('Signal').textContent=label;
+ const signal=b.alarm?(b.silenced?'quiet':'alarm'):b.test?'test':b.entry?'quiet':b.armed?'armed':'normal';
+ if(dlg.dataset.signal!==signal)dlg.dataset.signal=signal;
+ btn('Audio').setAttribute('aria-pressed',String(liveAudible));
+ btn('Audio').setAttribute('aria-label',liveAudible?'Mute simulation':'Enable simulation audio');
+}
+function liveNotify(b,message){
+ if(!b.alarm||b.silenced)quietLiveTones();
+ if(!b.alarm&&!b.silenced)liveTone(b.test?1250:740,1010,.106,.022);
+ if(!b.armed&&!b.test||b.armed&&!b.alarm&&!b.entry)liveHeld.clear();
+ if(stationDialog.open)stationFeedback(message);
+ else if(message)say(message);
+ liveStatus();dirty=true;
+}
+function scanLiveDevices(){
+ if(!liveWalk||!current)return;
+ const b=liveWalk;
+ b.scan(book.map(q=>({devices:q===current?devices:q.draft?.devices||q.local.devices,floor:q.local.floor})));
+ liveByDevice=new Map();liveMotion=[];liveOutputs=[];
+ for(const p of b.points){
+  if(p.floor!==site.floor)continue;
+  const o=p.device;liveByDevice.set(o,p);
+  if(p.role==='pir'){
+   // Newly screwed-on units are raw survey symbols until the floor is saved.
+   // Apply the same default range, angle and direction immediately.
+   const a=o.type==='detector'&&Number.isFinite(o.reach)?null:intruderCoverage(o.original||o);
+   const detector=a?{...o,type:'detector',coverageOn:a.enabled,reach:a.reachM,angle:a.angle,rotation:Number(o.rotation)||0,
+    radial:a.radial,rounded:a.rounded,detectorPreset:a.preset,customCorners:a.corners||(!a.radial&&!a.rounded?cctvDrawCorners(a):null)}:o;
+   liveMotion.push({p,detector});
+  }
+  if(p.role==='output')liveOutputs.push(p);
+ }
+ liveHeld.clear();liveStatus();dirty=true;
+}
+function startLive(){
+ liveWalk=null;delete dlg.dataset.signal;
+ if(overhead||!['fire','security'].includes(site.discipline))return;
+ const saved=site.demo?null:state.zsWalkProgramme;
+ liveWalk=createLiveSystem(site.discipline==='fire',saved,liveNotify);
+ scanLiveDevices();
+}
+function finishLive(){
+ quietLiveTones();liveWalk=null;delete dlg.dataset.signal;
+ liveByDevice.clear();liveHeld.clear();liveMotion=[];liveOutputs=[];
+ if(liveAudio&&liveAudio.state!=='closed')liveAudio.close().catch(()=>{});
+ liveAudio=null;
+}
+btn('Audio').onclick=()=>{
+ liveAudible=!liveAudible;
+ if(!liveAudible)quietLiveTones();else liveUnlock();
+ liveStatus();canvas.focus({preventScroll:true});
+};
+dlg.addEventListener('pointerdown',liveUnlock,true);
+dlg.addEventListener('keydown',liveUnlock,true);
+stationDialog.addEventListener('pointerdown',liveUnlock,true);
+stationDialog.addEventListener('keydown',liveUnlock,true);
+function soundActive(b){
+ return b.alarm&&!b.silenced&&(!b.fire||!liveOutputs.length||liveOutputs.some(b.enabled));
+}
+function liveTick(now,dt,ox,oy,walking){
+ const b=liveWalk;if(!b)return;
+ if(b.entry&&walking&&!document.hidden)b.advance(dt);
+ if(walking&&kit==='explore'&&!flight&&!b.fire&&((b.armed&&!b.alarm)||b.test)){
+  const d=Math.hypot(at.x-ox,at.y-oy);
+  if(d>.0001&&d<.4){
+   const count=Math.ceil(d/.06);
+   for(let i=1;i<=count;i++){
+    const spot=i===count?at:point(ox+(at.x-ox)*i/count,oy+(at.y-oy)*i/count);
+    for(const {p,detector} of liveMotion){
+     if(!b.enabled(p))continue;
+     if(!detectorFires(detector,spot,site.allWalls||site.walls)){liveHeld.delete(p.id);continue;}
+     if(!liveHeld.has(p.id)){liveHeld.add(p.id);b.trigger(p);}
+     if(b.alarm)break;
+    }
+    if(b.alarm)break;
+   }
+  }
+ }
+ if(soundActive(b)){
+  if(now-liveLastTone>630){
+   liveLastTone=now;
+   liveTone(b.fire?850:550,b.fire?965:1230,b.fire?.42:.56,.027);
+  }
+  if(now-liveLightAt>160&&walking&&!uiReducedMotion&&!fireFigureMotionQuery.matches){liveLightAt=now;dirty=true;}
+ }else if(b.entry&&now-liveLastTone>900){liveLastTone=now;liveTone(750,750,.13,.023);}
+}
+function liveHit(o){
+ const p=liveByDevice.get(o);
+ if(!p||p.role==='output'||p.role==='pir'||kit!=='explore')return;
+ const m=layout.byId.get(o.id);if(!m)return;
+ const x=at.x-m.x,y=at.y-m.y,d=Math.hypot(x,y),dist=Math.hypot(d,m.z-1.55);
+ if(dist>4.5||cableHidden(m,Math.max(.001,d))||!stationSight(at,m))return;
+ if(p.role==='call'&&x*Math.cos(m.yaw)+y*Math.sin(m.yaw)<d*.05)return;
+ return {o,m,dist,near:dist<=(p.role==='sensor'?3.5:1.75),live:p};
+}
+function liveButton(p){
+ return p.role==='sensor'?'Test detector':p.role==='call'?(liveWalk.active.has(p.id)?'Restore call point':'Press call point'):'Test contact';
+}
+function liveDeviceLights(project,w,h,focal){
+ const b=liveWalk;
+ if(!b||kit!=='explore'||flight||overhead)return;
+ const loud=soundActive(b);
+ const pulse=uiReducedMotion||fireFigureMotionQuery.matches ? .82 : .76+.18*Math.sin(performance.now()*.005);
+ if(loud){
+  const glow=c.createRadialGradient(w/2,h/2,h*.17,w/2,h/2,Math.hypot(w,h)*.54);
+  glow.addColorStop(0,'rgba(255,36,18,0)');glow.addColorStop(1,'rgba(255,35,12,'+(.38*pulse)+')');
+  c.fillStyle=glow;c.fillRect(0,0,w,h);
+ }
+ if(!b.alarm&&!b.test&&!b.entry&&!b.active.size)return;
+ c.save();c.globalCompositeOperation='lighter';
+ const lamps=loud?[...liveOutputs.filter(b.enabled)]:[];
+ const recent=b.entry?.p||b.last;
+ if(recent&&recent.floor===site.floor)lamps.push(recent);
+ for(const id of b.active){const p=b.point(id);if(p&&p!==recent&&p.floor===site.floor)lamps.push(p);}
+ for(const p of lamps){
+  const m=layout.byId.get(p.device.id);if(!m)continue;
+  const q=project(m);if(!q?.visible||q.d>16||cableHidden(m,Math.hypot(m.x-at.x,m.y-at.y))||!stationSight(at,m))continue;
+  const size=restrict((p.role==='output'?.24:.085)*focal/q.d,4,90);
+  const glow=c.createRadialGradient(q.x,q.y,0,q.x,q.y,size);
+  glow.addColorStop(0,b.test?'#29ffcb':'#ff3626');glow.addColorStop(.3,b.test?'#16efb548':'#ff120864');glow.addColorStop(1,'#fe180000');
+  c.globalAlpha=pulse;c.fillStyle=glow;c.fillRect(q.x-size,q.y-size,size*2,size*2);
+ }
+ c.restore();
+}
+
+
  let nearbyStations=[],stationAim=null,stationDown=null,stationIndex=-1;
  const stationIsPad=o=>['secKeypad','secTouch'].includes(o.glyph||o.type);
  function stationSight(at,m){
@@ -22624,6 +23833,7 @@ function suggestedHeight(k){
   return true;
  }
  function stationFace(o){
+  if(!walkStationKind(o))return liveHit(o);
   const m=layout.byId.get(o.id);if(!m)return;
   const x=at.x-m.x,y=at.y-m.y,d=Math.hypot(x,y),dist=Math.hypot(d,m.z-1.55);
   if(dist>4||d<.035||cableHidden(m,d)||!stationSight(at,m))return;
@@ -22654,10 +23864,10 @@ function suggestedHeight(k){
   nearbyStations=[];stationAim=null;
   if(!overhead&&!flight&&kit!=='link'&&kit!=='wire'&&!walkLine&&!dlg.hasAttribute('data-fitting')){
    let best=Infinity;
-   for(const o of layout.units){
+   for(const o of (exploring&&liveWalk?devices:layout.units)){
     const hit=stationFace(o);if(!hit)continue;
     const p=project(hit.m);if(!p?.visible)continue;
-    const size=stationIsPad(o)?.098:.24;
+    const size=hit.live?.08:stationIsPad(o)?.098:.24;
     const rx=Math.max(30,size*focal/(hit.dist*scale)),ry=Math.max(30,rx*(stationIsPad(o)?.96:.75));
     hit.x=p.x/scale;hit.y=p.y/scale;hit.rx=rx;hit.ry=ry;
     nearbyStations.push(hit);
@@ -22668,7 +23878,7 @@ function suggestedHeight(k){
   const ready=!!stationAim?.near;
   update('UseStation','hidden',!ready);
   dlg.toggleAttribute('data-near-station',ready);
-  if(ready)update('UseLabel','textContent',stationIsPad(stationAim.o)?'Use keypad':'Use panel');
+  if(ready)update('UseLabel','textContent',stationAim.live?liveButton(stationAim.live):stationIsPad(stationAim.o)?'Use keypad':'Use panel');
   if(!exploring)return;
   update('Save','disabled',false);update('Apply','disabled',true);
   update('FindStation','hidden',!layout.units.length);
@@ -22680,9 +23890,11 @@ function suggestedHeight(k){
  function useStation(o){
   if(!o||stationDialog.open||!dlg.open||flight||overhead||kit==='link'||kit==='wire'||walkLine||dlg.hasAttribute('data-fitting')||!stationFace(o)?.near)return;
   keys.clear();resetPad();look=stationDown=null;workGlove.apply();
+  if(!walkStationKind(o)){liveWalk?.trigger(liveByDevice.get(o));dirty=true;return;}
   openWalkStation(o,{onClose(){
    if(!dlg.open)return;
    keys.clear();resetPad();last=performance.now();dirty=true;
+   if(kit!=='explore'&&liveWalk&&(liveWalk.armed||liveWalk.test||liveWalk.alarm))choose('explore',true);
    canvas.focus({preventScroll:true});
   }});
  }
@@ -23208,6 +24420,7 @@ function suggestedHeight(k){
    const node=btn(id);if(node[key]!==value)node[key]=value;
   }
   showSize();
+  liveDeviceLights(project,w,h,focal);
   scanStations(project,w,h,focal,scale,update);
   if(kit==='explore')return;
   if(linked){linkedHud(update);chargePath(project,w,h,scale);return;}
@@ -23258,7 +24471,7 @@ function suggestedHeight(k){
  }
  function tick(now){
   if(!dlg.open)return;
-  if(stationDialog.open||library.open||batch.open||btn('Map').open){last=now;frame=requestAnimationFrame(tick);return;}
+  if(stationDialog.open||library.open||batch.open||btn('Map').open){liveTick(now,0,0,0,false);last=now;frame=requestAnimationFrame(tick);return;}
   const dt=Math.min(.065,(now-last)/1000);last=now;
   const key=k=>Number(keys.has(k));
   const forward=key('w')-key('s')-sy,side=key('d')-key('a')+sx;
@@ -23280,6 +24493,7 @@ function suggestedHeight(k){
    const near=nearFlights(layout.links,at,layout.walls);
    if(near.length===1&&near[0].number!==arrived&&entersFlight(near[0],at,ox,oy))walkFlight(near[0],false);
   }
+  liveTick(now,dt,ox,oy,true);
   if(tip&&now>=until){tip='';dirty=true;}
   if(dirty){paint();dirty=false;}
   if(!overhead&&!flight){
@@ -23308,7 +24522,7 @@ function suggestedHeight(k){
   else dlg.dataset.interior=chooseInterior();
   dlg.toggleAttribute('data-overhead',overhead);
   canvas.setAttribute('aria-label',overhead?'Top down. Tap to place objects and drag them to move.':'First-person editor. Drag to look and use the stick to walk.');
-  layout=floorLayout();
+  layout=floorLayout();startLive();
   for(const b of dlg.querySelectorAll('[data-kit]')){
    b.hidden=b.dataset.kit==='wire'&&!rows.length;
    b.onclick=()=>choose(b.dataset.kit);
@@ -23407,7 +24621,7 @@ function suggestedHeight(k){
  }
  const leave=()=>{if(pencil){endPencil();paint();return;}if(!pendingEdits()&&!walkLine?.points.length||confirm('Discard your changes since opening Walk & build?'))dlg.close();};
  btn('Cancel').onclick=leave;dlg.oncancel=e=>{e.preventDefault();if(btn('Map').open)btn('Map').close();else if(batch.open)batch.close();else if(library.open)library.close();else leave();};
- dlg.onclose=()=>{clearStations();resetCabling();if(btn('Map').open)btn('Map').close();workGlove.clear();installation.clear(true);endPencil();if(batch.open)batch.close();cancelAnimationFrame(frame);exitWalkLine();keys.clear();resetPad();flight=null;book=[];choices=[];current=walkModel=null;};
+ dlg.onclose=()=>{finishLive();clearStations();resetCabling();if(btn('Map').open)btn('Map').close();workGlove.clear();installation.clear(true);endPencil();if(batch.open)batch.close();cancelAnimationFrame(frame);exitWalkLine();keys.clear();resetPad();flight=null;book=[];choices=[];current=walkModel=null;};
  function applyDraft(q){
   const {blocks,rows,additions}=q.draft,data=q.data;
   zsTrayRefresh(q.local,rows);
@@ -23459,6 +24673,13 @@ function suggestedHeight(k){
    }
    push();
    for(const q of edits)applyDraft(q);
+   if(liveWalk&&(liveWalk.changed||edits.some(q=>q.draft.additions.length))){
+    const updated=liveWalk.save(),ids=new Set(updated.points.map(p=>p.id));
+    // Keep programmes on floors outside this walk.
+    const seen=new Set(book.filter(q=>q.local.devices).map(q=>q.local.floor));
+    for(const p of liveWalk.unseen||[])if(!ids.has(p.id)&&!seen.has(p.floor))updated.points.push(p.data);
+    state.zsWalkProgramme=updated;
+   }
    changed();
    if(fromPlan){dlg.close();return;}
    if(model.parts||edits.some(q=>q.draft.additions.length||q.draft.rows.some(r=>r.draft||r.created))){
@@ -25270,13 +26491,18 @@ function firePaintPOV(frames){
  const c=canvas.getContext('2d',{alpha:false}),part=model.parts?floorAt(sequence?jump.from:at):null;
  el('TakeControl').hidden=!!pilot||sequence;
  delete canvas.dataset.windowEvent;delete canvas.dataset.glazing;
+ const pilotStatus=pilot?.alarm?(pilot.silenced?'Alarm · Sounders silenced':pilot.evacuating?'Evacuation alarm':'Fire alarm'):'';
+ if(pilot){
+  const status=el('FirePOVStatus'),level=pilot.alarm?(pilot.silenced?'silenced':'active'):'normal';
+  if(status.dataset.alarm!==level)status.dataset.alarm=level;
+ }
  const flight=pilot?.flight||(!pilot&&at.stair&&followFlight(r.crowd[index],t,at.stair));
  if(flight){
   const haze=r.smoke?.read?r.smoke.density(at,t,1.55):firePOVHaze(r.smoke,at.x,at.y,t);
   paintFlight(c,w,h,flight,haze,drillInterior);
   canvas.dataset.stair=String(flight.link.number||at.stair?.no);
   canvas.dataset.smoke=String(Math.round(haze*100));
-  el('FirePOVStatus').textContent=flight.link.label+' · '+Math.round(100*flight.t)+'% · '+fireT(t);
+  el('FirePOVStatus').textContent=(pilotStatus?pilotStatus+' · ':'')+flight.link.label+' · '+Math.round(100*flight.t)+'% · '+fireT(t);
   if(pilot){el('PilotUse').hidden=flight.auto;el('PilotUse').textContent='Continue';}
   return;
  }
@@ -25284,10 +26510,10 @@ function firePaintPOV(frames){
  if(model.parts&&!part){
   c.fillStyle='#283948';c.fillRect(0,0,w,h);
   c.textAlign='center';c.textBaseline='middle';c.fillStyle='#eef5f7';c.font='600 25px system-ui';c.fillText('On the linked stairs',w/2,h/2);
-  el('FirePOVStatus').textContent='Person '+(index+1)+' · Between floors · '+fireT(t);
+  el('FirePOVStatus').textContent=(pilotStatus?pilotStatus+' · ':'')+'Person '+(index+1)+' · Between floors · '+fireT(t);
   delete canvas.dataset.smoke;return;
  }
- const layout=firePOVLayout(part),alarm=r.alarm!=null&&t>=r.alarm;
+ const layout=firePOVLayout(part),alarm=pilot?pilot.alarm:r.alarm!=null&&t>=r.alarm;
  const breaks=r.windowBreaks??=fireWindowBreaks(r);
  const pane=sequence&&layout.walls.find(w=>w.key===fireWindowKey(jump.mid));
  const contact=pane&&t>=breaks.get(pane.key);
@@ -25385,7 +26611,17 @@ function firePaintPOV(frames){
   c.globalAlpha=q.sign?Math.max(.68,q.alpha):q.alpha;
   if(q.device){
    if(!povSilhouette(c,rays,depth,w,h,eye,mid,focal,q.x,q.z,q.size/2,.12))continue;
-   c.save();c.clip();paintEquipment(c,q.device.kind,q.x,q.y,q.size,true);c.restore();
+   c.save();c.clip();
+   if(pilot&&layout.stations.has(q.device.id))paintPilotPanel(c,q,pilot);
+   else{
+    paintEquipment(c,q.device.kind,q.x,q.y,q.size,true);
+    if(pilot&&alarm&&!pilot.silenced&&(q.device.kind==='beacon'||q.device.kind==='sounderBeacon')){
+     c.globalAlpha*=still?.8:.58+.24*Math.cos(motion*5.7);
+     c.fillStyle='#fff4c2';c.shadowColor='#ffad32';c.shadowBlur=q.size*.24;
+     c.beginPath();c.arc(q.x+q.size*.07,q.y+q.size*.05,q.size*.15,0,2*Math.PI);c.fill();
+    }
+   }
+   c.restore();
    if(pilot&&layout.stations.has(q.device.id)&&q.alpha>.18&&q.y>=0&&q.y<h){
     // Only offer the housing that actually passed the renderer's depth,
     // door-frame and smoke checks. Test its centre against the same walls.
@@ -25595,7 +26831,7 @@ function firePaintPOV(frames){
  }
  const air=localSmoke>=.68?'Dense smoke':localSmoke>=.38?'Thickening smoke':localSmoke>0?'Light haze':'Clear';
  const message=[pilot?'Practice':'','Person '+(index+1),part?.local.name||(!pilot&&layout.floor),
-  pane?'Window '+pane.window+(finish?' · Hospitalised':''):at.stair?'On a linked stair':'',pilot&&alarm?'Alarm':'',air,fireT(t),pilot&&t>=r.duration?'End frame':''].filter(Boolean).join(' · ');
+  pane?'Window '+pane.window+(finish?' · Hospitalised':''):at.stair?'On a linked stair':'',pilotStatus,air,fireT(t),pilot&&t>=r.duration?'End frame':''].filter(Boolean).join(' · ');
  if(el('FirePOVStatus').textContent!==message)el('FirePOVStatus').textContent=message;
  canvas.dataset.smoke=String(Math.round(localSmoke*100));
 }

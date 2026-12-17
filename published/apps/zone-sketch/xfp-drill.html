@@ -112,6 +112,7 @@ function press(key,hold=false){
  const banks=inBench?bench:bank,variant=model.variant,m=model;
  const prev=inBench?benchState():state();if(!prev)return;
  banks[variant]=api.pressXfpKey(model,prev,key,{hold});
+ if(inBench)document[Symbol.for('zoneSketch.findrStep')]?.(prev,banks[variant],key);
  if(!inBench&&snapshot.active&&key==='RESET'&&prev.accessLevel>=2&&!prev.sounders){
   const now=state();assign({...now,inputs:{...now.inputs,fire:true},fireLatched:true,sounders:true,buzzer:true,message:'The active drill input reasserted fire.'});
  }

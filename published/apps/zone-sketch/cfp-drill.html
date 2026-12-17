@@ -76,7 +76,8 @@ try{
   if(e.target.closest('[data-conventional-action="focus-delay"]')){delay.focus();return;}
   const key=e.target.closest('[data-key]')?.dataset.key;if(!key)return;
   const heldMs=press?.key===key?performance.now()-press.at:0;press=null;
-  state=api.pressConventionalKey(model,state,key,{heldMs});paintBench(key);
+  const before=state;state=api.pressConventionalKey(model,state,key,{heldMs});paintBench(key);
+  document[Symbol.for('zoneSketch.findrStep')]?.(before,state,key);
   if(state.lampTest)setTimeout(()=>{if(state.lampTest){state=api.releaseConventionalKey(model,state,key);if(inBench)paintBench(key);}},170);
  });
  showDrill=()=>{

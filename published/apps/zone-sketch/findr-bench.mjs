@@ -40,7 +40,7 @@ export function bench({trainer,fascia,screen,update}){
  const {panel,choices,note}=shell(fascia,'zone-mx-drill-status');
  let state=trainer.initialState();
  const controls=new Map(trainer.controls.map(k=>[k.id,k]));
- function press(key){state=trainer.press(state,key)||state;paint()}
+ function press(key){const before=state;state=trainer.press(state,key)||state;paint();document[Symbol.for('zoneSketch.findrStep')]?.(before,state,key)}
  function paint(){
   const v=trainer.view(state);
   panel.querySelector('.lcd').innerHTML=screen(v);
@@ -72,14 +72,18 @@ export function practice({initial,render,press,fixtures=[],key='data-key',channe
   face.innerHTML=markup.replaceAll('src="./','src="/apps/findr/app/');
   note.textContent=status||state.lastAction?.message||'Fictional practice';
  }
- function change(action){state=action(state);paint()}
+ function change(action,control){
+  const before=state;
+  state=action(state);paint();
+  if(control!=='sync-3d')document[Symbol.for('zoneSketch.findrStep')]?.(before,state,channel==='zone-simulation-alert'?undefined:control);
+ }
  choices.onchange=()=>{const row=fixtures[choices.selectedIndex-1];choices.selectedIndex=0;if(row)change(row[1])};
  const button=e=>e.target.closest('['+key+']')?.getAttribute(key);
  face.onpointerdown=e=>{down={id:button(e),time:performance.now()}};
  face.onpointercancel=()=>down=null;
  face.onclick=e=>{
   const id=button(e),held=id&&down?.id===id?performance.now()-down.time:0;down=null;
-  if(id)change(s=>press(s,id,held,change));
+  if(id)change(s=>press(s,id,held,change),id);
  };
  bind?.(face,change);paint();
 }

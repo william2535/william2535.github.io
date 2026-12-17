@@ -71,8 +71,10 @@ function showDrill(){
 function pressBench(id){
  if(!engine)return;
  if(!showBench){if(id!=='menu')return;showBench=true;face.setAttribute('data-emulator','');benchBar.hidden=false;}
+ const before=benchState;
  benchState=engine.press(benchState,id)||benchState;
  paintBench();
+ document[Symbol.for('zoneSketch.findrStep')]?.(before,benchState,id);
 }
 function setText(node,value){if(node.textContent!==value)node.textContent=value;}
 function paintBench(){

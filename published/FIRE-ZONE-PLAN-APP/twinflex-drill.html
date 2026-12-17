@@ -100,7 +100,7 @@ function paint(){
 document.addEventListener('zone-mx-drill-status',e=>{if(!e.detail)return;snapshot=e.detail;if(inBench)displayMode();else paint();});
 face.addEventListener('click',e=>{
  const key=e.target.closest('[data-twinflex-key]');if(!key||key.disabled)return;
- if(inBench){bench=api.pressTwinflexKey(model,bench,key.dataset.twinflexKey);paintBench(key.dataset.twinflexKey);return;}
+ if(inBench){const before=bench,id=key.dataset.twinflexKey;bench=api.pressTwinflexKey(model,bench,id);paintBench(id);document[Symbol.for('zoneSketch.findrStep')]?.(before,bench,id);return;}
  if(key.dataset.twinflexKey==='ENABLE_KEY'){enabled=!enabled;paint();}
  else if(key.dataset.twinflexKey==='SILENCE_ALARMS')signal('zone-twinflex-drill-sound',false);
  else if(key.dataset.twinflexKey==='SOUND_ALARMS')signal('zone-twinflex-drill-sound',true);
