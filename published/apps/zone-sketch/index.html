@@ -2526,6 +2526,8 @@ body.cctvWorkspace .busy{z-index:120}
 #zs3dDialog #zs3dPilotStick{position:absolute;bottom:10px;left:6px;width:118px;height:118px;border-radius:100%;background:radial-gradient(#0c203441,#0c203486);border:2px solid #ffffff8c;touch-action:none;pointer-events:auto;display:grid;place-items:center}
 #zs3dPilotStick i{width:48px;height:48px;background:#e3fff5d9;border:2px solid white;box-shadow:0 4px 14px #0b1f344f;border-radius:50%;pointer-events:none}
 #zs3dDialog #zs3dPilotUse{bottom:46px}
+#zs3dPilotTarget{max-width:min(80%,24rem);width:max-content;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;pointer-events:none}
+#zs3dPilotTarget[data-panel]{top:68%!important}
 #zs3dPilotResult:not([hidden]){position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);background:#091f30ef;padding:22px;display:grid;gap:12px;border-radius:20px;width:min(92%,340px);text-align:center;color:#fff;font-size:14px}
 #zs3dPilotResult strong{font-size:23px;color:#b1fbe4}
 @media(max-height:440px){#zs3dDialog #zs3dPilotHint{display:none}#zs3dDialog[data-pilot] #zs3dFirePOVStatus{top:calc(14px + env(safe-area-inset-top));max-width:48%}}
@@ -3152,6 +3154,78 @@ body.cctvWorkspace .busy{z-index:120}
  #wbMap #wbMapSearch{height:36px}
 }
 </style>
+<style>
+#zs3dStation{position:fixed;inset:0;margin:auto;padding:0;box-sizing:border-box;border:1px solid #9fb6bf6e;border-radius:21px;color:#eefaff;background:linear-gradient(145deg,#193244,#0a1723 65%);overflow:hidden;width:min(800px,96vw);height:min(778px,94vh);height:min(778px,94dvh);max-width:100vw;max-height:100dvh;box-shadow:0 20px 80px #06172590;font:600 15px/1.3 system-ui;color-scheme:dark}
+#zs3dStation[open]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
+#zs3dStation::backdrop{background:#030c1759;backdrop-filter:blur(3px)}
+#zs3dStation[data-pad]{width:min(550px,96vw);height:min(686px,94dvh)}
+#zs3dStation :is(.stationTop,.stationModelBar){min-width:0;display:flex;align-items:center;gap:10px;padding:9px 12px}
+#zs3dStationName{font-size:15px;text-align:center;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#zs3dStation :is(button,select){font:650 14px/1.2 system-ui;padding:8px 12px;border-radius:12px;color:#e7fbff;background:#163348;border:1px solid #638192;min-width:0;min-height:41px;touch-action:manipulation;cursor:pointer}
+#zs3dStation :is(button,select):focus-visible{outline:2px solid #94ffe7;outline-offset:1px}
+#zs3dStation #zs3dStationBack,#zs3dStation button[aria-pressed=true]{display:flex;align-items:center;gap:5px;background:#84f5da;color:#092b34;border-color:#84f5da}
+#zs3dStation :is(button,select):active{filter:brightness(.87)}
+#zs3dStation .stationModelBar{padding-top:0}
+#zs3dStation .stationModelBar b{color:#93ffe2;letter-spacing:.1em;font-size:13px}
+#zs3dStation select{flex:1;font-size:16px;background:#0c1d29;text-overflow:ellipsis}
+#zs3dStationWell{position:relative;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;background:#0b1c29;box-shadow:inset 0 8px 28px #030e1980}
+#zs3dStationStage{width:100%;height:100%;display:grid;place-items:center}
+#zs3dStation[data-zoom] #zs3dStationStage{width:max(110%,840px);height:max(115%,738px)}
+#zs3dStation[data-zoom][data-pad] #zs3dStationStage{width:max(115%,610px);height:max(115%,560px)}
+#zs3dStationFrame{display:block;border:0;width:100%;height:100%;min-width:0;min-height:0;background:transparent;grid-area:1/1}
+#zs3dStationWait:not([hidden]){position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;background:#102737;gap:16px;padding:22px;color:#d8f3ff}
+#zs3dStationWait:has(button[hidden])::before{content:"";display:block;width:24px;height:24px;border:3px solid #395768;border-top-color:#7de3ce;border-radius:50%;animation:stationTurn .95s linear infinite}
+#zs3dStationCaption{font-size:12px;text-align:center;padding:9px 8px;color:#bdd5e3;overflow-wrap:anywhere}
+@keyframes stationTurn{to{transform:rotate(360deg)}}
+@keyframes stationApproach{from{opacity:.4;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:no-preference){#zs3dStation[open]:not([data-still]){animation:stationApproach .2s ease-out}}
+@media(max-width:540px){#zs3dStation,#zs3dStation[data-pad]{width:98vw;border-radius:15px}#zs3dStation :is(.stationTop,.stationModelBar){padding-inline:8px;gap:7px}}
+@media(max-height:550px){
+ #zs3dStation[open],#zs3dStation[data-pad][open]{width:min(96vw,880px);height:98dvh;max-height:98dvh;grid-template-columns:1fr minmax(155px,44%);grid-template-rows:auto minmax(0,1fr) auto;border-radius:14px}
+ #zs3dStation :is(.stationTop,.stationModelBar){padding:4px 6px;gap:6px;min-width:0}
+ #zs3dStation :is(button,select){min-height:35px;padding:6px}
+ #zs3dStation :is(.stationModelBar b){display:none}
+ #zs3dStationWell,#zs3dStationCaption{grid-column:1/-1}
+ #zs3dStationCaption{padding-block:3px;font-size:11px}
+}
+#walk4 #wbUseStation{display:flex;align-items:center;justify-content:center;gap:8px;position:absolute;left:50%;transform:translateX(-50%);top:calc(50% + 40px);font:700 15px/1.2 system-ui;background:#82f5d3;color:#052a31;border-color:#defff7;min-height:46px;padding:11px 17px;border-radius:15px;box-shadow:0 3px 16px #03182154;z-index:2}
+#walk4 #wbUseStation kbd{padding:2px 6px;background:#19554f;color:#fff;border-radius:5px;font:700 12px/1.3 system-ui}
+#walk4[data-near-station] #wbAim,#walk4[data-explore] :is(#wbGlove,#wbAim,#wbUndo,#wbCancel,#wbApply,#wbInfo,#wbTools,#wbFoot,#wbMount,#wbSize),
+#walk4:not([data-explore]) #wbExploreBar,#walk4[data-fitting] #wbUseStation,#walk4[data-climbing] #wbUseStation{display:none!important}
+#walk4[data-explore] #wbTip{display:block;max-width:min(90vw,540px);text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#walk4[data-explore] #wbExploreBar{display:flex;gap:8px}
+#walk4 #wbExploreBar button{flex:0 1 170px;background:#0a2133e8;color:#eafffa;min-height:43px;padding:7px 10px;}
+#walk4 #wbExploreBar button:first-child{border-color:#79ead6;color:#a8ffdf}
+#walk4[data-explore] footer{background:none}
+#walk4[data-explore] #wbPad{bottom:calc(var(--base) + 26px)}
+#walk4[data-explore] #wbStairs{z-index:2}
+#walk4[data-near-station] #wbReticle{color:#adffe5}
+@media(pointer:coarse){#walk4 #wbUseStation kbd{display:none}}
+@media(max-height:570px){
+ #walk4[data-explore] #wbTip{top:48px}
+ #walk4[data-explore] #wbPad{bottom:17px}
+ #walk4 #wbUseStation{top:calc(50% + 25px);min-height:38px;padding:7px 13px}
+}
+#walk4[data-explore] #wbUseStation{top:auto;bottom:calc(var(--base,64px) + 34px)}
+#walk4 #wbExplore{color:#b4ffec}
+#walk4:is([data-routing],[data-linked],[data-editing-run],[data-pencilling],[data-overhead],[data-climbing]) #wbExplore{display:none!important}
+@media(max-width:520px){#walk4[data-explore] #wbUseStation{left:auto;right:16px;transform:none}}
+</style>
+<dialog id="zs3dStation" aria-labelledby="zs3dStationName">
+ <div class="stationTop">
+  <button type="button" autofocus id="zs3dStationBack" aria-label="Back to room"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Back</button>
+  <span id="zs3dStationName"></span>
+  <button type="button" id="zs3dStationZoom" aria-pressed="false">Enlarge</button>
+ </div>
+ <div class="stationModelBar">
+  <b>FINDR</b><select id="zs3dStationModel" aria-label="Choose a practice model"></select>
+ </div>
+ <div id="zs3dStationWell">
+  <div id="zs3dStationStage"></div>
+  <div id="zs3dStationWait" role="status"><span></span><button type="button" id="zs3dStationRetry" hidden>Try again</button></div>
+ </div>
+ <div id="zs3dStationCaption">Practice controls · Changes stay in the emulator</div>
+</dialog>
 <dialog id="walk4" aria-label="Walk and build">
 <header><strong id="wbTitle">Furniture design</strong><button id="wbUndo">Undo</button><button id="wbCancel">Cancel</button><button id="wbSave">Done</button></header>
 <div id="wbView"><canvas id="wbWorld"></canvas><canvas id="wbScreen" tabindex="0" aria-label="First-person editor. Drag to look, use the thumb stick or WASD to walk."></canvas>
@@ -3164,8 +3238,10 @@ body.cctvWorkspace .busy{z-index:120}
  <div id="wbHint" role="status" aria-live="polite"></div>
 </div>
 <canvas id="wbCharge" width="1" height="1" aria-hidden="true" hidden></canvas>
+<button id="wbUseStation" type="button" aria-haspopup="dialog" hidden><span id="wbUseLabel">Use panel</span><kbd aria-hidden="true">E</kbd></button>
 <div id="wbTip"></div><div id="wbAim"></div><div id="wbPad" aria-label="Walk. Drag to the outer ring to sprint"><i></i></div><button id="wbApply"></button></div>
 <footer>
+<nav id="wbExploreBar"><button type="button" id="wbFindStation">Find panel</button><button type="button" id="wbAddStation">Place devices</button></nav>
 <nav id="wbTools"><button data-kit="sofa"></button><button data-kit="chair"></button><button data-kit="table"></button><button data-kit="desk"></button><button data-kit="bed"></button><button data-kit="shelf"></button><button data-kit="wire"><svg viewBox="0 0 40 30" width="42" height="37"><path d="M4 4v18q0 8 9 3L30 6q6-4 6 3v17" stroke="#f59a4b" fill="none" stroke-width="4" stroke-linecap="round"/></svg>Cable</button><button id="wbMore" aria-label="Browse all objects" aria-haspopup="dialog"><b>•••</b>More</button></nav>
 <nav id="wbSplice" hidden aria-label="Replace a cable section"><button id="wbFromStart">From start</button><button id="wbSurface">Auto depth</button><button id="wbToEnd">To end</button><button id="wbDropEdit">Cancel edit</button></nav>
 <nav id="wbCable"><button id="wbPencil" aria-label="Edit cable with pencil"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>Pencil</button><button id="wbNext">Next run</button><select id="wbRunTray" aria-label="Route for this cable" hidden></select><button id="wbRepeat" type="button" hidden>Same start</button><button id="wbBack">Nearer</button><button id="wbFar">Further</button><button id="wbDown">−10 cm</button><button id="wbUp">+10 cm</button></nav>
@@ -3179,7 +3255,7 @@ body.cctvWorkspace .busy{z-index:120}
 <button type="button" id="wbLines" hidden>Trays</button>
 <button type="button" id="wbRuns" aria-haspopup="dialog" hidden>Runs</button>
 <button type="button" id="wbAdjust" hidden>Edit</button>
-<button type="button" id="wbMulti" aria-haspopup="dialog" hidden>Run several</button><button id="wbSwitch" hidden>Devices</button><button id="wbConnect" hidden>New cable</button><button id="wbZoomOut" hidden aria-label="Zoom out">−</button><button id="wbZoomIn" hidden aria-label="Zoom in">+</button><button id="wbRotate">Rotate</button><button id="wbFocus">Centre</button><button id="wbOthers" hidden aria-pressed="false" aria-label="Show other cable runs">Show all</button><button id="wbOrigin">Fire here</button><button id="wbRemove">Remove top</button></nav>
+<button type="button" id="wbMulti" aria-haspopup="dialog" hidden>Run several</button><button id="wbSwitch" hidden>Devices</button><button id="wbConnect" hidden>New cable</button><button id="wbZoomOut" hidden aria-label="Zoom out">−</button><button id="wbZoomIn" hidden aria-label="Zoom in">+</button><button id="wbRotate">Rotate</button><button id="wbExplore" hidden>Walk</button><button id="wbFocus">Centre</button><button id="wbOthers" hidden aria-pressed="false" aria-label="Show other cable runs">Show all</button><button id="wbOrigin">Fire here</button><button id="wbRemove">Remove top</button></nav>
 <div id="wbInfo"></div></footer>
 <dialog id="wbMap" aria-label="Cable map">
  <div class="wmTop">
@@ -3482,6 +3558,7 @@ body.cctvWorkspace .busy{z-index:120}
   </header>
   <div id="zs3dFirstDrawer" hidden>
    <div class="firstHeading">First person</div>
+   <button type="button" id="zs3dExplore">Walk around<small>Walk up to a panel or keypad to use FINDR</small></button>
    <button type="button" id="zs3dDeviceFirst">Place devices<small>Aim, place and connect equipment</small></button>
    <button type="button" id="zs3dRouteFirst">Run cables<small id="zs3dRouteHint"></small></button>
    <button type="button" id="zs3dDesignFirst">Furniture design<small id="zs3dDesignHint"></small></button>
@@ -11117,6 +11194,7 @@ const navGlyphs={
  DrillGroup:'M13 2c0 6-6 6-5 11-2-1-3-3-3-3-3 6 1 12 7 12 7 0 11-7 6-13 0 3-2 4-2 4 1-5-1-9-3-11Z',
  DrillTab:'M7 4v16l13-8Z',
  PanelTab:'M5 3h14v18H5zM8 7h8v3H8zm1 7h.1m3 0h.1m3 0h.1M9 17h.1m3 0h.1m3 0h.1',
+ Explore:'M14 4a2 2 0 1 1-4 0 2 2 0 1 1 4 0M5 12l3-4 5-1 3 5 4 1M12 8l-2 6 5 3 1 5M10 14l-2 5-4 2',
  DeviceFirst:'M12 3v18M3 12h18M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0',
  RouteFirst:'M3 4h5v5H3zM16 15h5v5h-5zM8 6.5h9a3 3 0 0 1 0 6H8a2.5 2.5 0 1 0 0 5h8',
  DesignFirst:'M5 11V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4M6 20v-2m12 2v-2M5 18a2 2 0 0 1-2-2v-4a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v4a2 2 0 0 1-2 2Z'
@@ -11310,6 +11388,7 @@ function toolRows(){
  }
  if(!el('Objects').disabled&&!walkLocked()&&!fire.run?.running)rows.push({title:'Objects',hint:'Place and resize furniture from above.',terms:'top down plan',open:()=>el('Objects').click()});
  add('Device','StampOpen','Place symbols','3D · Tap the floor to place symbols.','markers routes equipment devices');
+ if(!el('Explore').hidden)add('First','Explore','Walk around','Use your panel or keypad in first person.','FINDR use emulator panel keypad walk practice intruder');
  add('First','DeviceFirst','Place devices','First person · Aim, place and connect.','equipment call point cameras pir detectors smoke');
  add('First','DesignFirst','Furniture design',el('DesignHint').textContent,'objects desk chairs bed shelves build fuel');
  add('First','RouteFirst','Run cables',el('RouteHint').textContent,'as fit asfit wires bend run connect devices');
@@ -15104,6 +15183,145 @@ function firePracticePanelFrame(){
 
  const findrViews={fire:{prefix:'Findr',picker:'PracticePanelModel',host:'PracticePanel',catalogue:findrFireEmulators},intruder:{prefix:'IntruderFindr',picker:'IntruderFindrModel',host:'IntruderFindrBody',catalogue:findrIntruderEmulators}};
  for(const view of Object.values(findrViews)){view.tab='trainer';view.mounted='';}
+ const fireFaceUrl=selected=>selected==='xfp'?'./xfp-drill.html?xfp=full-practice':selected==='gent-sentri-one'?'./sentri-drill.html':selected==='c-tec-cfp-standard'?'./cfp-drill.html?cfp=full-practice':selected==='twinflex'?'./twinflex-drill.html?twinflex=full-practice':selected==='kentec-sigma-cp'?'./sigma-drill.html?sigma=full-practice':selected==='gent-vigilon'?'./vigilon-drill.html':selected==='gent-nano'?'./nano-drill.html':selected==='fike-duonet'?'./duonet-drill.html':selected==='mxpro4'?'./mx4-drill.html':selected==='morley-dimension-dx'?'./morley-drill.html':selected==='notifier-pearl'?'./pearl-drill.html':selected==='minerva'?'./minerva-drill.html':'./advanced-drill.html?mx5=full-practice';
+ const keypadFaceUrl=selected=>selected==='texecom-premier-elite'?'./texecom-keypad.html':selected==='galaxy-dimension'?'./galaxy-keypad.html':selected==='scantronic-ion'?'./scantronic-keypad.html':selected==='pyronix-enforcer'?'./pyronix-keypad.html':selected==='menvier-mseries'?'./menvier-keypad.html':selected==='ade-accenta-optima'?'./ade-keypad.html':selected==='risco-lightsys2'?'./risco-keypad.html':selected==='hkc-quantum70'?'./hkc-keypad.html':'./orisec-keypad.html';
+ // Walk-up emulators use the same published FINDR practice engines as the
+ // floating console. Their drill inputs and the saved plan stay separate.
+ function walkStationKind(o){
+  const k=o?.glyph||o?.type;
+  if(k==='panel'||k==='repeater')return 'fire';
+  if(k==='secKeypad'||k==='secPanel'||k==='secTouch')return 'intruder';
+  return '';
+ }
+ const stationDialog=el('Station'),stationPicker=el('StationModel');
+ const stationFrames=new Map(),stationChoices=new WeakMap();
+ let walkStation=null;
+ function stationZoom(on){
+  stationDialog.toggleAttribute('data-zoom',on);
+  const zoom=el('StationZoom'),well=el('StationWell');
+  zoom.setAttribute('aria-pressed',String(on));zoom.textContent=on?'Fit':'Enlarge';
+  well.scrollLeft=(well.scrollWidth-well.clientWidth)/2;well.scrollTop=0;
+  if(on)well.scrollTop=Math.max(0,(well.scrollHeight-well.clientHeight)*.32);
+ }
+ function stationNotice(message,retry=false){
+  const wait=el('StationWait');
+  wait.hidden=!message;wait.firstElementChild.textContent=message;
+  el('StationRetry').hidden=!retry;el('StationZoom').disabled=!!message;
+ }
+ function dropStationFrame(entry){
+  if(!entry)return;
+  clearTimeout(entry.timer);entry.watch?.disconnect();entry.frame.remove();
+  stationFrames.delete(entry.device);
+ }
+ function clearStations(){
+  if(stationDialog.open)stationDialog.close();
+  for(const entry of stationFrames.values())dropStationFrame(entry);
+ }
+ // The two most recently visited stations retain their own in-memory
+ // menu and key state during a walk. Never transfer keystrokes between units.
+ function showStationModel(refresh=false){
+  if(!walkStation)return;
+  const {device,kind}=walkStation,id=stationPicker.value,info=findrViews[kind].catalogue.get(id);
+  if(!info)return;
+  const practiceAccess=id==='fike-duonet'?'Level 2A User':id==='morley-dimension-dx'?'Level 2':'';
+  el('StationCaption').textContent=practiceAccess?
+   (walkStation.pilot?'Drill paused · ':'')+'Choose '+practiceAccess+' in FINDR practice options to use the keys':walkStation.caption;
+  stationChoices.set(device,id);
+  stationZoom(false);
+  let current=stationFrames.get(device);
+  if(current&&(refresh||current.id!==id||current.failed)){dropStationFrame(current);current=null;}
+  for(const entry of stationFrames.values()){
+   entry.frame.removeAttribute('id');entry.frame.hidden=true;
+  }
+  if(current){
+   stationFrames.delete(device);stationFrames.set(device,current);
+   current.frame.hidden=false;current.frame.id='zs3dStationFrame';
+   stationNotice(current.ready?'':'Loading '+info.name+'…');
+   return;
+  }
+  if(stationFrames.size>=2)dropStationFrame(stationFrames.values().next().value);
+  const frame=document.createElement('iframe');
+  frame.id='zs3dStationFrame';frame.title=info.name+' · FINDR practice';
+  frame.referrerPolicy='no-referrer';frame.setAttribute('sandbox','allow-scripts allow-same-origin');
+  const entry={device,id,frame};stationFrames.set(device,entry);
+  const visible=()=>walkStation?.device===device&&stationFrames.get(device)===entry&&!frame.hidden;
+  stationNotice('Loading '+info.name+'…');
+  function finish(ready){
+   if(entry.ready||entry.failed||stationFrames.get(device)!==entry)return;
+   entry.ready=ready;entry.failed=!ready;entry.watch?.disconnect();clearTimeout(entry.timer);
+   if(visible())stationNotice(ready?'':'Couldn’t load the FINDR practice controls. Check your connection or choose another model.',!ready);
+  }
+  frame.onerror=()=>finish(false);
+  frame.onload=()=>{
+   if(entry.failed||entry.ready||stationFrames.get(device)!==entry)return;
+   const doc=frame.contentDocument;
+   if(!doc?.body||!doc.getElementById('face')){finish(false);return;}
+   // Only the independent practice side of each local face is offered
+   // here. The older drill toggle has no live feed in this isolated frame.
+   const style=doc.createElement('style');
+   style.textContent=`
+    html,body{background:#0b1c29!important}
+    #practiceMode,#mode,.mx-bench-tools>button{display:none!important}
+    #practiceMode+select{max-width:96%!important;min-height:32px}
+    #practice{background:transparent!important;display:flex;flex-direction:column;align-items:center;overscroll-behavior:contain}
+    #practice[hidden]{display:none!important}
+    #practice>*{flex:none;max-width:100%;box-sizing:border-box}
+    #practice>:first-child{margin-block:auto;width:100%}
+    #practice>p:last-child{margin:8px auto;text-align:center}
+    #practice .practice-keypad{margin:0 auto}
+    *{touch-action:pan-x pan-y!important;overscroll-behavior:auto!important}
+    button:active:not(:disabled){filter:brightness(.79)}
+    `;
+   doc.head.append(style);
+   doc.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&visible()){e.preventDefault();stationDialog.close();}
+   },true);
+   function activate(){
+    if(entry.failed||entry.ready||stationFrames.get(device)!==entry)return;
+    const key=doc.querySelector(id==='mxpro5'?'#face [data-key=menu]':'#practiceMode,#mode');
+    if(!key||key.disabled)return;
+    entry.watch?.disconnect();
+    key.click();
+    const root=doc.querySelector('#practice')||doc.getElementById('face');
+    finish(!!root&&!root.hidden&&!!root.querySelector('button'));
+   }
+   entry.watch=new MutationObserver(activate);
+   entry.watch.observe(doc.body,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
+   activate();
+  };
+  entry.timer=setTimeout(()=>finish(false),14000);
+  frame.src=kind==='fire'?fireFaceUrl(id):keypadFaceUrl(id);
+  el('StationStage').append(frame);
+ }
+ function openWalkStation(device,{pilot=false,time=0,onClose}={}){
+  const kind=walkStationKind(device);
+  if(!kind||stationDialog.open||walkStation)return false;
+  const view=findrViews[kind],selected=el(view.picker).value;
+  const fallback=kind==='fire'?'mxpro5':'texecom-premier-elite';
+  const initial=stationChoices.get(device)||(view.catalogue.has(selected)?selected:fallback);
+  stationPicker.replaceChildren(...Array.from(view.catalogue,([id,o])=>new Option(o.name,id)));
+  stationPicker.value=initial;
+  el('StationName').textContent=device.name||(kind==='fire'?'Fire panel':'Intruder keypad');
+  const drill=pilot&&firePracticePanelReadAt(fire.run?.practicePanelTrace,time);
+  el('StationCaption').textContent=pilot?
+   'Drill paused · '+drillTime(time)+(drill?.alarm?' · Alarm active':'')+' · Separate FINDR practice':
+   'FINDR practice · Changes stay in the emulator';
+  stationDialog.toggleAttribute('data-pad',kind==='intruder');
+  stationDialog.toggleAttribute('data-still',uiReducedMotion||fireFigureMotionQuery.matches);
+  walkStation={device,kind,onClose,pilot,caption:el('StationCaption').textContent};
+  stationDialog.showModal();showStationModel();
+  return true;
+ }
+ stationPicker.onchange=()=>showStationModel();
+ el('StationRetry').onclick=()=>showStationModel(true);
+ el('StationZoom').onclick=()=>stationZoom(!stationDialog.hasAttribute('data-zoom'));
+ el('StationBack').onclick=()=>stationDialog.close();
+ stationDialog.onkeydown=stationDialog.onkeyup=stationDialog.oncancel=e=>e.stopPropagation();
+ stationDialog.onclose=()=>{
+  const closed=walkStation;walkStation=null;
+  closed?.onClose?.();
+ };
+ d.addEventListener('close',clearStations);
  let mxDrillReady=false,mxDrillFailed=false,mxDrillSnapshot=null,mxDrillLast='',mxSettingsOpen=false,mxDrillModel='';
  const mxFaceModels=new Set(['mxpro5','gent-sentri-one','c-tec-cfp-standard','twinflex','kentec-sigma-cp','gent-vigilon','gent-nano','fike-duonet','mxpro4','morley-dimension-dx','notifier-pearl','minerva']);
  let xfpDrillReady=false,xfpDrillFailed=false,xfpDrillSnapshot=null,xfpDrillLast='';
@@ -15156,7 +15374,7 @@ function firePracticePanelFrame(){
    frame.hidden=!drill||!ready;el('MxDrillNote').hidden=frame.hidden||isXfp;
    el('PracticePanel').toggleAttribute('data-mx-face',!frame.hidden);
    el('FindrExternal').hidden=drill;
-   if(drill&&el(view.host).open&&!frame.hasAttribute('src'))frame.src=isXfp?'./xfp-drill.html?xfp=full-practice':selected==='gent-sentri-one'?'./sentri-drill.html':selected==='c-tec-cfp-standard'?'./cfp-drill.html?cfp=full-practice':selected==='twinflex'?'./twinflex-drill.html?twinflex=full-practice':selected==='kentec-sigma-cp'?'./sigma-drill.html?sigma=full-practice':selected==='gent-vigilon'?'./vigilon-drill.html':selected==='gent-nano'?'./nano-drill.html':selected==='fike-duonet'?'./duonet-drill.html':selected==='mxpro4'?'./mx4-drill.html':selected==='morley-dimension-dx'?'./morley-drill.html':selected==='notifier-pearl'?'./pearl-drill.html':selected==='minerva'?'./minerva-drill.html':'./advanced-drill.html?mx5=full-practice';
+   if(drill&&el(view.host).open&&!frame.hasAttribute('src'))frame.src=fireFaceUrl(selected);
    if(faceOnly||drill){
     item('Title').textContent=info.name+' · FINDR';
     item('Trainer').setAttribute('aria-pressed','false');item('MenuMap').setAttribute('aria-pressed','false');if(isXfp)syncXfpDrill();else syncMxDrill();return;
@@ -15379,7 +15597,7 @@ function firePracticePanelFrame(){
    linkedIntruderFace=selected;
    const texecom=selected==='texecom-premier-elite',galaxy=selected==='galaxy-dimension',scantronic=selected==='scantronic-ion',pyronix=selected==='pyronix-enforcer',menvier=selected==='menvier-mseries',ade=selected==='ade-accenta-optima',risco=selected==='risco-lightsys2',hkc=selected==='hkc-quantum70';
    frame.title=texecom?'Texecom Premier Elite LCDLP simulated arming keypad':galaxy?'Honeywell Galaxy Dimension simulated arming keypad':scantronic?'Scantronic i-on KEY-KP01 simulated arming keypad':pyronix?'Pyronix Enforcer V11 simulated arming keypad':menvier?'Menvier MKP3 simulated arming keypad':ade?'ADE Accenta/Optima G4 LCD simulated arming keypad':risco?'RISCO LightSYS 2 simulated arming keypad':hkc?'HKC Quantum 70 simulated arming keypad':'Orisec CP simulated arming keypad';
-   frame.hidden=false;frame.src=(texecom?'./texecom-keypad.html':galaxy?'./galaxy-keypad.html':scantronic?'./scantronic-keypad.html':pyronix?'./pyronix-keypad.html':menvier?'./menvier-keypad.html':ade?'./ade-keypad.html':risco?'./risco-keypad.html':hkc?'./hkc-keypad.html':'./orisec-keypad.html')+'?session='+encodeURIComponent(orisecArmSession);
+   frame.hidden=false;frame.src=keypadFaceUrl(selected)+'?session='+encodeURIComponent(orisecArmSession);
   }
   openFloatingPanel('intruder');
  }
@@ -17704,7 +17922,7 @@ function pilotResetInput(){
 }
 function pilotLeave(returnToReplay=true){
  if(!pilot)return;
- cancelAnimationFrame(pilot.raf);pilotResetInput();
+ clearStations();cancelAnimationFrame(pilot.raf);pilotResetInput();
  firePOVYaw=pilot.yaw;firePOVPitch=pilot.pitch;pilot=null;
  d.removeAttribute('data-pilot');el('Pilot').hidden=true;el('TakeControl').hidden=false;
  if(returnToReplay){size3dStage();firePaintPOV();fireReviewPaint();el('TakeControl').focus({preventScroll:true});}
@@ -17736,10 +17954,28 @@ function pilotPause(){
  el('PilotPause').textContent=pilot.paused?'Resume':'Pause';
  if(!pilot.paused)pilotFrame(performance.now());else{cancelAnimationFrame(pilot.raf);firePaintPOV();}
 }
+function pilotAtPanel(p,device){
+ // The person being controlled has a separate playhead. Inspecting a
+ // simulated panel must never seek the stored replay or advance this walk.
+ pilotPause();p.atStation=true;
+ const onClose=()=>{
+  if(p!==pilot||!p.atStation)return;
+  p.atStation=false;
+  if(!d.open||!firePOV)return;
+  el('FirePOVCanvas').focus({preventScroll:true});
+  if(p.paused&&!document.hidden)pilotPause();
+ };
+ if(!openWalkStation(device,{pilot:true,time:p.t,onClose}))onClose();
+}
 function pilotUse(tapped){
- const p=pilot,a=tapped?.door?tapped:p?.action;
+ const p=pilot,a=tapped?.door||tapped?.station?tapped:p?.action;
  if(p?.flight&&!p.paused){p.flight.direction=1;p.flight.auto=true;return;}
- if(!a||p.paused||p.done)return;
+ if(!a||!p||p.paused||p.done)return;
+ if(a.station){
+  const hit=tapped?.station?a:p.pick?.();
+  if(hit?.station===a.station&&hit.reach)pilotAtPanel(p,a.station);
+  return;
+ }
  if(a.exit){
   p.done=true;pilotResetInput();
   el('PilotResult').hidden=false;
@@ -17784,7 +18020,14 @@ function pilotFrame(now){
   return Math.hypot(dx-u*w.dx,dy-u*w.dy);
  };
  const frames=fireAmbientReplay(fire.run,p.t);
+ const panel=p.action?.fixture;
  const clear=(x,y)=>{
+  // Let the user walk right up without putting the camera inside the
+  // housing. Looking away clears this stop, including in narrow passages.
+  if(panel){
+   const gap=Math.hypot(panel.x-x,panel.y-y);
+   if(gap<.48&&gap<Math.hypot(panel.x-p.x,panel.y-p.y))return false;
+  }
   if(x<left+.18||x>left+area.w-.18||y<.18||y>area.h-.18)return false;
   for(const w of obstacles){
    const next=dist(w,x,y);
@@ -17841,7 +18084,7 @@ function pilotBind(canvas){
   pilot.stick=null;pilot.sprint=false;stick.classList.remove("sprinting");pilot.sx=pilot.sy=0;stick.firstElementChild.style.transform='';
  };
  d.addEventListener('keydown',e=>{
-  if(!pilot)return;
+  if(!pilot||pilot.atStation)return;
   const key=e.key.toLowerCase();
   if(key==='escape'){e.preventDefault();e.stopPropagation();pilotLeave();}
   else if(key==='e'&&!e.repeat)pilotUse();
@@ -17926,6 +18169,9 @@ function firePOVLayout(part,building=model){
  saved.centre=global(point(local.w/2,local.h/2));
  saved.openings=(local.doors||[]).map(d=>row(d.a,d.b,'opening'));
  saved.fixtures=equipmentList(local,true).map(global);
+ // A fixture is projected into the composite building. Its device and
+ // emulator still belong to the particular floor on which it was drawn.
+ saved.stations=new Map((local.devices||[]).filter(o=>walkStationKind(o)==='fire').map(o=>[o.id,o]));
  saved.part=part;
  saved.links=part?walkingLinks(model.parts,part):[];
  for(const link of saved.links)if(link.down||!saved.links.some(l=>l.down&&l.number===link.number))
@@ -18553,9 +18799,13 @@ function equipmentKind(o){
  if(/Sounder|^sounder$|Speaker|secInternal/.test(k))return 'sounder';
  if(/beacon|strobe|remoteindicator/i.test(k))return 'beacon';
  if(/Contact|secShock|secRecessed|secRoller/.test(k))return 'contact';
- if(/Keypad|secTouch/.test(k))return 'keypad';
+ if(k==='panel'||k==='repeater')return 'fireStation';
+ if(k==='secPanel')return 'securityStation';
+ if(k==='secKeypad')return 'securityPad';
+ if(k==='secTouch')return 'securityTouch';
+ if(/Keypad/.test(k))return 'keypad';
  if(/secBell|secDummy/.test(k))return 'siren';
- if(k==='panel'||k==='repeater')return 'panel';
+
  if(/Panel|Psu|Expander|accessAcu|Aspirating/.test(k))return 'cabinet';
  if(/Nvr|Dvr|Switch|Poe|Router|Patch|Nas/.test(k))return 'network';
  if(/Reader|Prox|accessSmart|Intercom|Doorbell|accessBio/.test(k))return 'reader';
@@ -18566,6 +18816,155 @@ function equipmentKind(o){
  if(['fireAovWindow','fireAovHatch','fireShaftVent','fireSmokeDamper','fireExtractFan','fireAov','fireDamper'].includes(k))return 'vent';
  if(k==='cctvMonitor')return 'monitor';
  return 'module';
+}
+// Each front has one printed face in the shared 1024 × 512 equipment map.
+// The same layout also places the raised keys and bezels in the 3D mesh.
+// Coordinates are from top left as seen standing in front of the unit.
+const stationPrint={
+ fireStation:[6,6,636,461,.49,.355],
+ securityStation:[655,6,356,258,.49,.355],
+ securityPad:[654,301,176,170,.195,.188],
+ securityTouch:[841,301,176,170,.195,.188]
+};
+function stationDetails(kind,g,relief){
+ const [ox,oy,w,h]=stationPrint[kind],small=w===176;
+ const paper='#ecf0ed',dark='#152133',steel='#5e7183',shell='#dce2e4',panel='#2d3b4c',lcd='#8fe4ec';
+ if(g){g.save();g.translate(ox,oy);g.fillStyle=paper;g.fillRect(-4,-4,w+8,h+8);}
+ function ink(x,y,w,h,r,top,bottom){
+  if(!g)return;
+  if(bottom){
+   const gradient=g.createLinearGradient(x,y,x,y+h);
+   gradient.addColorStop(0,top);gradient.addColorStop(1,bottom);g.fillStyle=gradient;
+  }else g.fillStyle=top;
+  g.beginPath();
+  if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);
+  g.fill();
+ }
+ function text(s,x,y,n,c=paper,align='left',font='sans-serif'){
+  if(!g)return;
+  g.fillStyle=c;g.font='bold '+n+'px '+font;g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y);
+ }
+ function layer(x,y,w,h,r,d,colour,shine=0){
+  if(relief)relief(x,y,w,h,r,d,colour,shine);
+ }
+ function led(x,y,r,on){
+  ink(x-r-1,y-r-1,r*2+2,r*2+2,r+1,'#0b1821','#708088');
+  if(g&&on){g.shadowBlur=r*1.5;g.shadowColor='#73ffca';}
+  ink(x-r+1,y-r+1,r*2-2,r*2-2,r-1,on?'#d7ffe2':'#69757c',on?'#56e6a1':'#1e293a');
+  if(g)g.shadowBlur=0;
+  layer(x-r,y-r,r*2,r*2,r*.45,.083,on?'#55ffb2':dark,on?.55:0);
+ }
+ function key(x,y,w,h,s,col=paper,inkCol=dark,n=13){
+  const r=small?3:6;
+  ink(x-2,y-2,w+4,h+5,r+1,'#080f19');ink(x,y,w,h,r,col);
+  ink(x,y+h-3,w,3,1,'#05183136');
+  ink(x+3,y+1,w-6,1,0,'#ffffff90');
+  text(s,x+w/2,y+h*.49,n,inkCol,'center');
+  layer(x,y,w,h,r*.65,small?.089:.091,col);
+ }
+ function display(x,y,w,h,s,t,n){
+  ink(x-6,y-6,w+12,h+12,4,'#0b141c','#435160');
+  ink(x-3,y-3,w+6,h+6,2,'#08131f');
+  ink(x,y,w,h,1,'#5bb6cb','#b3fff4');
+  text(s,x+w*.055,y+h*.32,n,dark,'left','monospace');
+  text(t,x+w*.055,y+h*.7,n*.85,'#27536b','left','monospace');
+  ink(x,y,w,h*.47,0,'#ffffff2d','#ffffff08');
+  layer(x,y,w,h,1,.081,lcd,.27);
+ }
+ function lock(x,y,r){
+  for(const [a,c,b] of [[1,'#132432','#ffffff'],[.86,'#fcffff','#596979'],[.64,'#697882','#eaf1f6']])
+   ink(x-r*a,y-r*a,r*a*2,r*a*2,r*a,c,b);
+  ink(x-r*.48,y-2,r*.96,4,1,dark);
+  layer(x-r,y-r,2*r,2*r,.58*r,.085,'#8195a5');
+ }
+ ink(0,0,w,h,4,'#f9fcfb','#cad4d8');
+ if(kind==='fireStation'){
+  ink(22,22,592,418,12,'#101d2e');ink(25,25,586,411,10,'#354759','#1d2a3c');
+  layer(22,22,592,418,7,.077,panel);
+  ink(46,45,8,25,2,'#f44549');
+  text('FIRE ALARM',67,58,23);text('CONTROL',536,58,14,'#becfd4','center');
+  ink(44,84,546,2,0,'#6a8092');
+  display(54,109,303,98,'FIRE SYSTEM','Main menu  >',22);
+  const labels=['Power','Fire','Fault','Disabled','Test'];
+  for(let i=0;i<labels.length;i++){
+   const y=115+i*22;
+   led(413,y,6,i===0);text(labels[i],431,y,13);
+  }
+  lock(559,156,22);
+  ink(43,232,345,2,0,'#556776');
+  for(let i=0;i<4;i++){
+   const y=249+42*i;
+   ink(45,y,192,33,6,'#152432');
+   text(['Silence buzzer','Silence alarms','Resound','Reset'][i],60,y+17,13);
+   key(196,y+4,30,25,'',[shell,'#ffcd62','#ec4651',shell][i]);
+  }
+  for(const [i,j,s] of [[1,0,'▲'],[0,1,'◄'],[1,1,'OK'],[2,1,'►'],[1,2,'▼']])
+   key(268+39*i,268+40*j,32,31,s,i===1&&j===1?'#66e5d5':shell);
+  for(let j=0;j<4;j++)for(let i=0;i<3;i++)key(427+i*54,247+j*43,45,34,'123456789*0#'[3*j+i],paper,dark,18);
+ }else if(kind==='securityStation'){
+  ink(14,14,w-28,h-28,5,'#89959d');ink(16,16,w-32,h-32,4,'#f7f9f7','#cdd6dc');
+  layer(15,15,w-30,h-30,4,.076,shell);
+  ink(32,32,227,50,5,panel,dark);
+  layer(32,32,227,50,4,.08,dark);
+  text('SECURITY',47,57,16);led(218,57,5,true);led(236,57,5,false);
+  lock(305,128,13);
+  for(let i=0;i<6;i++)ink(37,151+11*i,94,5,2,'#404e5e','#8493a0');
+  for(let i=0;i<2;i++)ink(196,182+18*i,60,5,2,'#9cabb3');
+ }else if(kind==='securityPad'){
+  ink(8,8,160,154,8,panel,dark);
+  layer(8,8,160,154,6,.075,panel);
+  display(23,20,109,37,'SECURITY','Menu  >',12);
+  led(149,29,4,true);led(149,46,4,false);
+  for(let j=0;j<4;j++)for(let i=0;i<3;i++)key(19+i*29,71+j*22,23,17,'123456789*0#'[3*j+i],paper,dark,11);
+  for(const [j,s] of ['▲','▼','OK','ESC'].entries())key(114,71+j*22,42,17,s,j===2?'#78dfcd':steel,j===2?dark:paper,10);
+ }else{
+  ink(5,5,w-10,h-10,9,'#2e3641','#121b28');layer(5,5,w-10,h-10,7,.075,dark);
+  ink(13,22,150,126,4,'#184c61','#152a3d');layer(13,22,150,126,4,.079,'#23576b',.18);
+  ink(83,12,10,3,1,'#789095');text('SECURITY',24,41,13);led(148,40,4,true);
+  for(let i=0;i<6;i++){
+   const x=23+i%3*45,y=57+Math.floor(i/3)*40;
+   ink(x,y,39,34,4,i?'#39647c':'#75e8d5');text(['SET','PART','HELP','INFO','LOG','EXIT'][i],x+19,y+17,10,i?paper:dark,'center');
+  }
+  ink(69,140,38,2,1,'#acd1db');
+ }
+ if(g)g.restore();
+}
+function stationMap(){
+ const map=document.createElement('canvas');map.width=1024;map.height=512;
+ const g=map.getContext('2d');
+ for(const k of Object.keys(stationPrint))stationDetails(k,g);
+ return map;
+}
+function stationHousing(kind,face,faces){
+ const [ox,oy,w,h,width,height]=stationPrint[kind];
+ const xy=(x,y,d)=>[d,(.5-x/w)*width,(.5-y/h)*height];
+ // Forward-facing polygons carry a texture coordinate and an emissive
+ // component. Cameras and software previews reuse their solid colours.
+ function skin(points,rgb,shine=0){
+  face(rgb,points);
+  faces.at(-1).print=points.map(([,y,z])=>[(ox+(.5-y/width)*w)/1024,(oy+(.5-z/height)*h)/512,shine]);
+ }
+ function shape(x,y,a,b,r,d){
+  return [[r,0],[a-r,0],[a,r],[a,b-r],[a-r,b],[r,b],[0,b-r],[0,r]].map(([u,v])=>xy(x+u,y+v,d));
+ }
+ function band(lo,hi,col){
+  for(let i=0;i<lo.length;i++){
+   const j=(i+1)%lo.length;
+   face(col,[lo[i],lo[j],hi[j],hi[i]]);
+  }
+ }
+ const edge=w===176?6:5;
+ const section=(k,d)=>shape(k,k,w-2*k,h-2*k,edge,d);
+ const base=section(0,-.057),back=section(0,.044),seam=section(1,.048),lip=section(0,.052),front=section(0,.066),top=section(3,.072);
+ face('#6f8493',base.slice().reverse());band(base,back,'#a3b2be');band(back,seam,'#48576b');
+ band(seam,lip,'#70818d');band(lip,front,'#d0d9e1');band(front,top,'#e7eef3');
+ skin(top,'#e8eef2');
+ stationDetails(kind,null,(x,y,a,b,r,d,col,shine)=>{
+  const padDepth=w===176?.075:kind==='securityStation'?.076:.077;
+  const hi=shape(x,y,a,b,r,d),lo=shape(x,y,a,b,r,d<=padDepth?.072:padDepth);
+  band(lo,hi,'#485662');
+  skin(hi,col,shine);
+ });
 }
 const equipmentMeshes=new Map(),equipmentImages=new Map();
 function equipmentMesh(kind){
@@ -18599,7 +18998,8 @@ function equipmentMesh(kind){
   round(x,0,z,[[0,r,dark],[.012,r,black],[.016,r*.75,silver],[.018,r*.62,'#193a56'],[.022,r*.44,'#071421']],true,12);
   block(x+.023,-r*.18,z+r*.21,.002,r*.22,r*.17,blue);
  };
- if(kind.startsWith('zs:'))zsSurveyHousing(kind.slice(3),{block,round,face,faces,white,rim,silver,dark,black,red,wine,blue,mint});
+ if(Object.hasOwn(stationPrint,kind))stationHousing(kind,face,faces);
+ else if(kind.startsWith('zs:'))zsSurveyHousing(kind.slice(3),{block,round,face,faces,white,rim,silver,dark,black,red,wine,blue,mint});
  else if(kind.startsWith('map:'))zsPlate(kind.slice(4),block,face);
  else if(['smoke','multi','heat','omni'].includes(kind)){
   const band=kind==='heat'?'#ed6f31':kind==='multi'?'#338cad':dark;
@@ -19279,7 +19679,7 @@ function roomGPU(canvas){
  uniform sampler2D floorMap,ceilingMap,wallMap,lightMap;
  uniform float finish,skyRotation,sunPixel;
  uniform vec2 sunSlope;
- uniform sampler2D skyMap,sunMap,grainMap;
+ uniform sampler2D skyMap,sunMap,grainMap,stationAtlas;
  vec3 outdoor(vec3 dir){
   vec2 uv=vec2(.5+atan(dir.y,dir.x)/6.2831853-skyRotation,
                .5-asin(clamp(dir.z,-1.,1.))*.63662);
@@ -19322,7 +19722,12 @@ function roomGPU(canvas){
  vec3 bulb=cabin?vec3(1.,.88,.65):vec3(.90,.966,1.);
  // Metric UVs continue across split walls, lintels and window sills.
  float along=dot(p.xy,vec2(-n.y,n.x));
- if(M<-.5){
+ if(M<-2.5){
+  c=texture2D(stationAtlas,C.xy).rgb;
+  shade=mix(.84+.17*lamp+.12*n.z,1.12,C.z);
+  float rim=1.-min(1.,abs(dot(n,v)));
+  glow=vec3(.07,.10,.12)*rim*rim+c*C.z*.42;
+ }else if(M<-.5){
   // A broad reflection on the jacket makes its cylindrical section readable
   // even against dark wood. The selected run stays bright in the shade.
   float face=max(0.,dot(n,v));
@@ -19759,11 +20164,14 @@ function roomGPU(canvas){
  }
  // Reuse GPU allocations across scenes. Only the active finish is resident.
  const filter=gl.getExtension('EXT_texture_filter_anisotropic');
- const textures=['wallMap','floorMap','ceilingMap','lightMap','skyMap','sunMap','grainMap'].map((name,i)=>{
+ const textures=['wallMap','floorMap','ceilingMap','lightMap','skyMap','sunMap','grainMap','stationAtlas'].map((name,i)=>{
   gl.uniform1i(uniform(name),i);
   return gl.createTexture();
  });
- let loadedStyle,litWalls;
+ let loadedStyle,litWalls,stationReady=false;
+ // All eight WebGL 1 sampler slots have a valid binding, even on floors
+ // without practice equipment. Upload the plate graphics only on first use.
+ gl.uniform1i(uniform('stationAtlas'),0);
  function uploadMap(unit,map,tile){
   const t=gl.TEXTURE_2D;
   gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(t,textures[unit]);
@@ -19783,6 +20191,10 @@ function roomGPU(canvas){
   const fixtures=layout.fixtures||[];
   const h=interiorCeiling(fixtures);
   const cabin=style==='cabin',office=style==='office';
+  if(!stationReady&&fixtures.some(o=>Object.hasOwn(stationPrint,o.kind))){
+   uploadMap(7,stationMap(),true);
+   gl.uniform1i(uniform('stationAtlas'),7);stationReady=true;
+  }
   if(!loadedStyle)uploadMap(6,interiorMap('cabin','floor',512),true);
   if(loadedStyle!==style){
    uploadMap(4,interiorSky(style),true);
@@ -20048,9 +20460,9 @@ function roomGPU(canvas){
    for(const o of layout.fixtures||[]){
     let group=hardware.get(o.kind);
     if(!group){
-     for(const {rgb,normal,poly} of equipmentMesh(o.kind).faces){
+     for(const {rgb,normal,poly,print} of equipmentMesh(o.kind).faces){
       const col=rgb.map(v=>v/255);
-      for(let i=2;i<poly.length;i++)for(const p of [poly[0],poly[i-1],poly[i]])mesh.push(...p,...col,...normal,0);
+      for(let i=2;i<poly.length;i++)for(const j of [0,i-1,i])mesh.push(...poly[j],...(print?print[j]:col),...normal,print?-3:0);
      }
      const shape=gl.createBuffer();
      group={items:[],shape,count:upload(shape),poses:instanced?gl.createBuffer():null};
@@ -20536,7 +20948,7 @@ function roomGPU(canvas){
  }
  function fixtureLayout(){
   const fixtures=equipmentList({...site,devices},true);
-  return {fixtures,byId:new Map(fixtures.map(o=>[o.id,o]))};
+  return {fixtures,byId:new Map(fixtures.map(o=>[o.id,o])),units:devices.filter(walkStationKind)};
  }
  function floorLayout(){
   if(overhead)return {walls:site.walls.map(([a,b])=>({x:a.x,y:a.y,dx:b.x-a.x,dy:b.y-a.y}))};
@@ -21852,7 +22264,7 @@ function suggestedHeight(k){
   return next;
  }
  function showSize(){
-  const item=sizeSubject(),bar=btn('Size'),range=btn('Length');
+  const item=kit==='explore'?null:sizeSubject(),bar=btn('Size'),range=btn('Length');
   if(bar.hidden===!!item){
    bar.hidden=!item;
    if(!overhead)dlg.style.setProperty('--base',(dlg.querySelector('footer').offsetHeight+5)+'px');
@@ -22022,6 +22434,7 @@ function suggestedHeight(k){
  }
  canvas.onpointerup=e=>{
   if(overhead){endTop(e);return;}
+  if(stationDown?.id===e.pointerId)stationDown.up=Math.hypot(e.clientX-stationDown.x,e.clientY-stationDown.y)<=9;
   if(!pressTarget||e.pointerId!==pressTarget.id)return;
   const held=pressTarget;pressTarget=null;
   if(Math.hypot(e.clientX-held.x,e.clientY-held.y)>10||kit!=='link'||flight)return;
@@ -22153,7 +22566,11 @@ function suggestedHeight(k){
  function free(x,y,walk=true){
   const radius=walk?.19:.35;
   return x>=radius&&y>=radius&&x<=site.w-radius&&y<=site.h-radius&&
-   !layout.walls.some(w=>gap(x,y,w)<radius)&&(!walk||!blocks.some(b=>contains(b,x,y,.18)));
+   !layout.walls.some(w=>gap(x,y,w)<radius)&&(!walk||!blocks.some(b=>contains(b,x,y,.18)))&&
+   (!walk||!layout.units?.some(o=>{
+    const m=layout.byId.get(o.id);
+    return m&&Math.hypot(m.x-x,m.y-y)<.38;
+   }));
  }
  function centre(){
   const pos=site===model&&isFire()&&fire.origin||point(site.w*.3,site.h*.48);
@@ -22190,6 +22607,110 @@ function suggestedHeight(k){
   }
   say('Walk closer to the run or choose Next run.');
  }
+ let nearbyStations=[],stationAim=null,stationDown=null,stationIndex=-1;
+ const stationIsPad=o=>['secKeypad','secTouch'].includes(o.glyph||o.type);
+ function stationSight(at,m){
+  const vx=m.x-at.x,vy=m.y-at.y,vz=m.z-1.55;
+  for(const b of blocks){
+   const [x,y,X,Y]=footprint(b),z=b.level*.5;
+   let lo=0,hi=.98;
+   for(const [v,s,min,max] of [[at.x,vx,x,X],[at.y,vy,y,Y],[1.55,vz,z,z+itemSize(b)[2]]]){
+    const a=(min-v)/(s||1e-9),u=(max-v)/(s||1e-9);
+    lo=Math.max(lo,Math.min(a,u));hi=Math.min(hi,Math.max(a,u));
+    if(lo>hi)break;
+   }
+   if(lo<=hi)return false;
+  }
+  return true;
+ }
+ function stationFace(o){
+  const m=layout.byId.get(o.id);if(!m)return;
+  const x=at.x-m.x,y=at.y-m.y,d=Math.hypot(x,y),dist=Math.hypot(d,m.z-1.55);
+  if(dist>4||d<.035||cableHidden(m,d)||!stationSight(at,m))return;
+  if(x*Math.cos(m.yaw)+y*Math.sin(m.yaw)<d*.12)return;
+  return {o,m,dist,near:dist<=1.75};
+ }
+ function locateStation(initial){
+  const units=layout.units;
+  if(!units.length){pitch=0;return;}
+  const view=at;
+  for(let j=0;j<units.length;j++){
+   stationIndex=(stationIndex+1)%units.length;
+   const o=units[stationIndex],m=layout.byId.get(o.id);
+   if(!m)continue;
+   for(const distance of (initial?[2.65,2.1,1.5,1,.6]:[1.38,1,.7,2.3,3]))
+    for(const turn of [0,.34,-.34,.7,-.7,1.02,-1.02]){
+     const a=m.yaw+turn,x=m.x+distance*Math.cos(a),y=m.y+distance*Math.sin(a);
+     if(!free(x,y))continue;
+     at=point(x,y);
+     if(stationFace(o)){aimAtDevice(o);tip='';return;}
+     at=view;
+    }
+  }
+  pitch=0;say('No clear space in front of this unit');
+ }
+ function scanStations(project,w,h,focal,scale,update){
+  const exploring=kit==='explore';
+  nearbyStations=[];stationAim=null;
+  if(!overhead&&!flight&&kit!=='link'&&kit!=='wire'&&!walkLine&&!dlg.hasAttribute('data-fitting')){
+   let best=Infinity;
+   for(const o of layout.units){
+    const hit=stationFace(o);if(!hit)continue;
+    const p=project(hit.m);if(!p?.visible)continue;
+    const size=stationIsPad(o)?.098:.24;
+    const rx=Math.max(30,size*focal/(hit.dist*scale)),ry=Math.max(30,rx*(stationIsPad(o)?.96:.75));
+    hit.x=p.x/scale;hit.y=p.y/scale;hit.rx=rx;hit.ry=ry;
+    nearbyStations.push(hit);
+    const score=Math.hypot((p.x-w/2)/scale/(rx+20),(p.y-h/2)/scale/(ry+19));
+    if(score<=1&&score<best){stationAim=hit;best=score;}
+   }
+  }
+  const ready=!!stationAim?.near;
+  update('UseStation','hidden',!ready);
+  dlg.toggleAttribute('data-near-station',ready);
+  if(ready)update('UseLabel','textContent',stationIsPad(stationAim.o)?'Use keypad':'Use panel');
+  if(!exploring)return;
+  update('Save','disabled',false);update('Apply','disabled',true);
+  update('FindStation','hidden',!layout.units.length);
+  update('FindStation','textContent',layout.units.length>1?'Next unit':stationIsPad(layout.units[0]||{})?'Find keypad':'Find panel');
+  const text=stationAim?stationAim.o.name+' · '+stationAim.dist.toFixed(1)+' m'+(ready?'':' · Move closer'):
+   layout.units.length?'Walk up and tap a panel or keypad':'Place a panel or keypad to use it here';
+  update('Tip','textContent',tip||text);
+ }
+ function useStation(o){
+  if(!o||stationDialog.open||!dlg.open||flight||overhead||kit==='link'||kit==='wire'||walkLine||dlg.hasAttribute('data-fitting')||!stationFace(o)?.near)return;
+  keys.clear();resetPad();look=stationDown=null;workGlove.apply();
+  openWalkStation(o,{onClose(){
+   if(!dlg.open)return;
+   keys.clear();resetPad();last=performance.now();dirty=true;
+   canvas.focus({preventScroll:true});
+  }});
+ }
+ btn('UseStation').onclick=()=>{if(dirty)paint();useStation(stationAim?.o);};
+ btn('FindStation').onclick=()=>{locateStation(false);dirty=true;};
+ btn('AddStation').onclick=()=>{
+  const type=site.discipline==='security'?'secKeypad':'panel';
+  choose('@'+(deviceTypes.includes(type)?type:deviceTypes[0]),true);
+ };
+ btn('Explore').onclick=()=>{choose('explore',true);dirty=true;};
+ function hitStation(e){
+  const r=canvas.getBoundingClientRect();
+  const x=e.clientX-r.left,y=e.clientY-r.top;
+  let best=1,unit;
+  for(const hit of nearbyStations){
+   const score=Math.max(Math.abs(x-hit.x)/hit.rx,Math.abs(y-hit.y)/hit.ry);
+   if(score<=best){best=score;unit=hit.o;}
+  }
+  return unit;
+ }
+ // Use click, after pointerup, so mobile compatibility clicks never go
+ // through the new dialog to the first button under the finger.
+ canvas.addEventListener('click',e=>{
+  const down=stationDown;stationDown=null;
+  if(!down||!down.up||hitStation(e)!==down.o)return;
+  if(stationFace(down.o)?.near)useStation(down.o);
+  else say('Move closer to '+down.o.name);
+ });
  function choose(type,keepView=false){
   resetCabling();
   installation.clear();endPencil();exitWalkLine();
@@ -22197,10 +22718,15 @@ function suggestedHeight(k){
   if(type==='wire'&&!rows.length)type='link';
   const wasPlacing=deviceMode&&deviceTool();
   kit=type;dirty=true;tip='';source=null;pointed=ghost=aim=target=null;
+  stationAim=stationDown=null;nearbyStations=[];
+  btn('UseStation').hidden=true;delete dlg.dataset.nearStation;
+  dlg.toggleAttribute('data-explore',kit==='explore');
+  btn('Explore').hidden=overhead||!['fire','security'].includes(site.discipline)||!deviceTool()&&kit!=='explore';
+  btn('AddStation').textContent=site.discipline==='security'?'Place keypad':'Place panel';
   const placing=deviceTool(),link=kit==='link',wire=kit==='wire';
   deviceMode=placing||link;
   tools();
-  btn('Title').textContent=overhead?'Objects':placing?'Devices':link?'New cable':wire?'Cable router':'Furniture design';
+  btn('Title').textContent=kit==='explore'?'Walk around':overhead?'Objects':placing?'Devices':link?'New cable':wire?'Cable router':'Furniture design';
   btn('Rotate').hidden=!placing&&!furnishings[kit]&&!overhead;
   for(const b of dlg.querySelectorAll('[data-kit]'))b.setAttribute('aria-pressed',String(b.dataset.kit===type));
   btn('Cable').hidden=!wire;
@@ -22219,7 +22745,9 @@ function suggestedHeight(k){
   if(placing){
    const k=kit.slice(1);mountHeight=suggestedHeight(k);turn=0;pitch=Math.atan2(mountHeight-1.55,3);
   }else if(link){fillEndpoints();if(!wasPlacing&&!keepView){pitch=.08;findCableDevice();}}
-  else if(wire){if(!keepView)focus();}else if(pitch>-.1)pitch=-.49;
+  else if(wire){if(!keepView)focus();}
+  else if(kit==='explore'){if(!keepView)pitch=0;}
+  else if(pitch>-.1)pitch=-.49;
   if(overhead){btn('Focus').textContent='Fit';btn('Rotate').textContent='Rotate';}else btn('Focus').textContent='Centre';
   setupCabling();
   dlg.style.setProperty('--base',(dlg.querySelector('footer').offsetHeight+5)+'px');
@@ -22415,7 +22943,7 @@ function suggestedHeight(k){
   mountHeight=zsLineHeight(type);pitch=Math.atan2(mountHeight-1.55,3);
   btn('Title').textContent=zsSurveyTypes.get(type).name;
   btn('Tools').hidden=btn('Switch').hidden=btn('Origin').hidden=btn('Focus').hidden=true;
-  btn('Mount').hidden=btn('Connect').hidden=false;
+  btn('Explore').hidden=true;btn('Mount').hidden=btn('Connect').hidden=false;
   btn('Connect').textContent='Finish line';
   btn('Remove').textContent='Cancel line';
   dlg.style.setProperty('--base',(dlg.querySelector('footer').offsetHeight+5)+'px');
@@ -22574,7 +23102,7 @@ function suggestedHeight(k){
    if(lo<=hi){aim=b;near=lo;}
   }
   if(aim)aim=blocks.filter(b=>b.x===aim.x&&b.y===aim.y).sort((a,b)=>b.level-a.level)[0];
-  if(!deviceMode&&!cableMode&&range<=ray.dist){
+  if(!deviceMode&&!cableMode&&kit!=='explore'&&range<=ray.dist){
    target=sized({x:tx/site.w,y:ty/site.h,level:0,type:kit,rot:furnishing?rot:0});
    if(aim&&!furnishing&&!furnishings[aim.type])Object.assign(target,{x:aim.x,y:aim.y,level:aim.level+1});
   }
@@ -22680,6 +23208,8 @@ function suggestedHeight(k){
    const node=btn(id);if(node[key]!==value)node[key]=value;
   }
   showSize();
+  scanStations(project,w,h,focal,scale,update);
+  if(kit==='explore')return;
   if(linked){linkedHud(update);chargePath(project,w,h,scale);return;}
   if(pencil){paintPencil(project,ray,cs,sn,w,h,scale,update);return;}
   if(walkLine){paintWalkLine(project,ray,cs,sn,scale,update);return;}
@@ -22728,7 +23258,7 @@ function suggestedHeight(k){
  }
  function tick(now){
   if(!dlg.open)return;
-  if(library.open||batch.open||btn('Map').open){last=now;frame=requestAnimationFrame(tick);return;}
+  if(stationDialog.open||library.open||batch.open||btn('Map').open){last=now;frame=requestAnimationFrame(tick);return;}
   const dt=Math.min(.065,(now-last)/1000);last=now;
   const key=k=>Number(keys.has(k));
   const forward=key('w')-key('s')-sy,side=key('d')-key('a')+sx;
@@ -22789,11 +23319,13 @@ function suggestedHeight(k){
   if(overhead){rot=0;at=point(-5,-5);yaw=0;}else{centre();rot=(Math.round(yaw/(Math.PI/2))+5)%4;}
   pitch=-.47;
   showOthers=false;btn('Others').textContent='Show all';btn('Others').setAttribute('aria-pressed','false');
-  choose(mode===true?'link':mode==='devices'?'@'+(deviceRecent[0]||deviceTypes[0]):recent[0]||'sofa');
+  choose(mode==='explore'?'explore':mode===true?'link':mode==='devices'?'@'+(deviceRecent[0]||deviceTypes[0]):recent[0]||'sofa');
+  stationIndex=-1;
+  if(kit==='explore')locateStation(true);
   refreshLinks();last=performance.now();canvas.focus();tick(last);
  }
  btn('Apply').onclick=()=>{
-  if(overhead||flight||linked)return;
+  if(overhead||flight||linked||kit==='explore')return;
   workGlove.apply();
   if(dirty){paint();dirty=false;}
   if(pencil){applyPencil();return;}
@@ -22875,7 +23407,7 @@ function suggestedHeight(k){
  }
  const leave=()=>{if(pencil){endPencil();paint();return;}if(!pendingEdits()&&!walkLine?.points.length||confirm('Discard your changes since opening Walk & build?'))dlg.close();};
  btn('Cancel').onclick=leave;dlg.oncancel=e=>{e.preventDefault();if(btn('Map').open)btn('Map').close();else if(batch.open)batch.close();else if(library.open)library.close();else leave();};
- dlg.onclose=()=>{resetCabling();if(btn('Map').open)btn('Map').close();workGlove.clear();installation.clear(true);endPencil();if(batch.open)batch.close();cancelAnimationFrame(frame);exitWalkLine();keys.clear();resetPad();flight=null;book=[];choices=[];current=walkModel=null;};
+ dlg.onclose=()=>{clearStations();resetCabling();if(btn('Map').open)btn('Map').close();workGlove.clear();installation.clear(true);endPencil();if(batch.open)batch.close();cancelAnimationFrame(frame);exitWalkLine();keys.clear();resetPad();flight=null;book=[];choices=[];current=walkModel=null;};
  function applyDraft(q){
   const {blocks,rows,additions}=q.draft,data=q.data;
   zsTrayRefresh(q.local,rows);
@@ -22949,6 +23481,8 @@ function suggestedHeight(k){
  };
  canvas.onpointerdown=e=>{if(flight)return;if(overhead){beginTop(e);return;}if(!look){
    canvas.setPointerCapture(e.pointerId);look=e;hoverTarget=null;
+   const unit=e.button===0&&hitStation(e);
+   stationDown=unit?{id:e.pointerId,o:unit,x:e.clientX,y:e.clientY}:null;
    const h=kit==='link'&&e.button===0&&cablePointer(e);
    if(h)pressTarget={x:e.clientX,y:e.clientY,id:e.pointerId,o:h.o};
   }};
@@ -22959,6 +23493,10 @@ function suggestedHeight(k){
    if(o!==hoverTarget){hoverTarget=o;dirty=true;}
   }
   if(look?.pointerId!==e.pointerId)return;
+  if(stationDown&&stationDown.id===e.pointerId){
+   if(Math.hypot(e.clientX-stationDown.x,e.clientY-stationDown.y)<=9)return;
+   stationDown=null;
+  }
   if(pressTarget){
    if(Math.hypot(e.clientX-pressTarget.x,e.clientY-pressTarget.y)<=10)return;
    pressTarget=null;
@@ -22979,7 +23517,10 @@ function suggestedHeight(k){
  dlg.onkeydown=e=>{
   const k=e.key.toLowerCase();e.stopPropagation();if(e.target===btn('SymbolName')||e.target.tagName==='SELECT')return;if(e.target===range&&k.startsWith('arrow'))return;
   if(['w','a','s','d','shift'].includes(k)||k.startsWith('arrow')){e.preventDefault();keys.add(k);}
-  if(k==='e'&&!e.repeat&&!btn('Stairs').hidden)btn('StairA').click();
+  if(k==='e'&&!e.repeat){
+   if(!btn('UseStation').hidden)btn('UseStation').click();
+   else if(!btn('Stairs').hidden)btn('StairA').click();
+  }
   if(k===' '&&e.target===canvas){e.preventDefault();if(!e.repeat)btn('Apply').click();}
  };
  dlg.onkeyup=e=>{keys.delete(e.key.toLowerCase());e.stopPropagation();};
@@ -22987,6 +23528,7 @@ function suggestedHeight(k){
  new ResizeObserver(()=>{dirty=true;dlg.style.setProperty('--base',(dlg.querySelector('footer').offsetHeight+5)+'px');}).observe(canvas);
  el('DesignFirst').onclick=el('Walk4').onclick=el('WalkLoad').onclick=()=>start();
  el('RouteFirst').onclick=()=>start(true);
+ el('Explore').onclick=()=>start('explore');
  el('DeviceFirst').onclick=()=>start('devices');
  el('Objects').onclick=()=>start('top');
  $('surveyObjects').onclick=()=>{closeToolMenus();start('survey');};
@@ -24824,7 +25366,7 @@ function firePaintPOV(frames){
   }
   c.restore();
  }
- const items=[];
+ const items=[],stations=[];
  if(visible){const q=projection(source);if(q)items.push({...q,flame:true});}
  for(const sign of layout.signs){const p=projection(sign,0,true);if(p)items.push({...p,sign});}
  for(const device of layout.fixtures){
@@ -24843,7 +25385,21 @@ function firePaintPOV(frames){
   c.globalAlpha=q.sign?Math.max(.68,q.alpha):q.alpha;
   if(q.device){
    if(!povSilhouette(c,rays,depth,w,h,eye,mid,focal,q.x,q.z,q.size/2,.12))continue;
-   c.save();c.clip();paintEquipment(c,q.device.kind,q.x,q.y,q.size,true);c.restore();continue;
+   c.save();c.clip();paintEquipment(c,q.device.kind,q.x,q.y,q.size,true);c.restore();
+   if(pilot&&layout.stations.has(q.device.id)&&q.alpha>.18&&q.y>=0&&q.y<h){
+    // Only offer the housing that actually passed the renderer's depth,
+    // door-frame and smoke checks. Test its centre against the same walls.
+    const m=q.device,range=Math.hypot(m.x-at.x,m.y-at.y),dist=Math.hypot(range,m.z-eye);
+    const col=Math.floor(q.x/w*cols),gate=povAperture(rays[col],q.z);
+    const height=eye+(m.z-eye)*gate/q.z;
+    const front=(at.x-m.x)*Math.cos(m.yaw)+(at.y-m.y)*Math.sin(m.yaw);
+    if(dist<=4&&front>=.12*range&&height<=povHead&&height>=povSill&&
+       !firePOVRay(at,(m.x-at.x)/range,(m.y-at.y)/range,active,range-.015).kind){
+     stations.push({station:layout.stations.get(m.id),fixture:m,x:q.x,y:q.y,r:Math.max(24*scale,.43*q.size),
+      reach:dist<=1.75,label:'Use panel'});
+    }
+   }
+   continue;
   }
   if(q.flame){
    const unit=Math.min(focal*1.7,focal/q.z),y=mid+eye*focal/q.z;
@@ -24984,10 +25540,25 @@ function firePaintPOV(frames){
  c.fillStyle=vignette;c.fillRect(0,0,w,h);
  if(pilot){
   const p=pilot;
-  p.pick=(x,y)=>pilotAim(p,layout,w,h,focal,mid,x,y);
+  p.pick=(x=w/2,y=h/2)=>{
+   const door=pilotAim(p,layout,w,h,focal,mid,x,y);
+   if(door?.closed)return door;
+   let target=null,best=1;
+   for(const hit of stations){
+    const score=Math.hypot(x-hit.x,(y-hit.y)*1.16)/hit.r;
+    if(score<=best){target=hit;best=score;}
+   }
+   return target||door;
+  };
   const aim=p.pick(),notice=p.opened&&p.elapsed-p.opened.at<1.4;
   const caption=el('PilotTarget');
-  caption.textContent=notice?p.opened.name+' · Opened':aim?aim.door.name+' · '+(aim.closed?(aim.reach?'Closed':'Closed · Move closer'):'Open'):'';
+  const station=aim?.station;
+  caption.toggleAttribute('data-panel',!!station);
+  caption.textContent=station?(station.name||'Fire panel')+(aim.reach?'':' · Move closer'):
+   notice?p.opened.name+' · Opened':aim?aim.door.name+' · '+(aim.closed?(aim.reach?'Closed':'Closed · Move closer'):'Open'):'';
+  if(station&&aim.reach&&!p.done&&!p.action?.to){
+   p.action=aim;el('PilotUse').hidden=false;el('PilotUse').textContent=aim.label;
+  }
   caption.hidden=!caption.textContent;
   if(aim?.closed&&!p.action?.to){
    p.action=aim.reach?aim:null;el('PilotUse').hidden=!p.action;el('PilotUse').textContent='Interact';
@@ -24998,7 +25569,7 @@ function firePaintPOV(frames){
    }
   }
   c.beginPath();c.arc(w/2,h/2,5,0,2*Math.PI);c.strokeStyle='#142f41';c.lineWidth=4;c.stroke();
-  c.strokeStyle=aim?'#ffdb69':'#fff';c.lineWidth=2;c.stroke();
+  c.strokeStyle=station&&aim.reach?'#90ffdb':aim?'#ffdb69':'#fff';c.lineWidth=2;c.stroke();
  }
  if(sequence){
   const phase=restrict((sceneTime-.4375)/.4375,0,1);
@@ -27385,11 +27956,13 @@ function fireBind(){
  pov.onkeydown=e=>{const step=keys[e.key];if(step){e.preventDefault();turn(step[0]*Math.PI/12,step[1]*Math.PI/12);}};
  pov.onpointerdown=e=>{
   if(!firePOV||firePOVDrag||pilot?.done||pilot?.paused||pilot?.flight||e.button!==0)return;
+  if(pilot)pilot.panelTap=null;
   firePOVDrag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:firePOVYaw,pitch:firePOVPitch};
   pov.setPointerCapture?.(e.pointerId);
  };
  pov.onpointermove=e=>{
   const d=firePOVDrag;if(d?.id!==e.pointerId)return;
+  if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>7)d.moved=true;
   firePOVYaw=d.yaw+(e.clientX-d.x)*.008;
   firePOVPitch=firePOVLimitPitch(d.pitch-(e.clientY-d.y)*.006);
   if(!pilot)firePaintPOV();
@@ -27401,6 +27974,14 @@ function fireBind(){
   const rect=pov.getBoundingClientRect();
   const tap=pilot.pick?.((e.clientX-rect.left)*pov.width/rect.width,(e.clientY-rect.top)*pov.height/rect.height);
   if(tap?.closed&&tap.reach)pilotUse(tap);
+  else if(tap?.station&&tap.reach&&!start.moved)pilot.panelTap=tap;
+ };
+ // A mobile compatibility click follows pointerup. Open on that click
+ // so the same finger cannot press a newly displayed emulator key.
+ pov.onclick=()=>{
+  if(!pilot?.panelTap)return;
+  const target=pilot.panelTap;pilot.panelTap=null;
+  pilotUse(target);
  };
  pov.onpointercancel=pov.onlostpointercapture=e=>{if(firePOVDrag?.id===e.pointerId)firePOVDrag=null;};
  el('FireReviewRate').onchange=()=>{
@@ -29748,7 +30329,8 @@ function open(demo=false,building=null){
  el('StampOpen').hidden=!!unavailable;
  const single=model.parts?.find(p=>p.local.floor===state.activeFloor)?.local;
  const canWalk=!!single&&!model.demo&&!single.approx&&!single.uncalibrated;
- el('DesignFirst').disabled=el('DeviceFirst').disabled=!!unavailable&&!canWalk;
+ el('Explore').hidden=!['fire','security'].includes(model.discipline);
+ el('Explore').disabled=el('DesignFirst').disabled=el('DeviceFirst').disabled=!!unavailable&&!canWalk;
  el('Objects').disabled=!!unavailable;
  const startWithLine=!unavailable&&!demo&&el('WireShow').hidden&&!model.walkRows?.length&&model.devices.filter(o=>equipmentKind(o)&&!zsMarker3d(o.glyph||o.type)).length<2;
  el('RouteFirst').disabled=!!unavailable;

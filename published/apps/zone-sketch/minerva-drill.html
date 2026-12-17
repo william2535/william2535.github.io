@@ -159,7 +159,7 @@ for(const variant of ['mx','mx2']){
 }
 practice({initial:bank[picker.value],key:'data-minerva-key',className:'minerva-trainer',
  render(state){
-  const key=(id,label,extra='')=>`<button type="button" class="minerva-key" data-minerva-key="${id}" aria-label="${esc(keyLabel(id)+(id==='ENABLE'?(state.enabled?' ON — turn off':' OFF — turn on'):''))}" ${extra}>${label}</button>`;
+  const key=(id,label=id,extra='')=>`<button type="button" class="minerva-key" data-minerva-key="${id}" aria-label="${esc(keyLabel(id)+(id==='ENABLE'?(state.enabled?' ON — turn off':' OFF — turn on'):''))}" ${extra}>${label}</button>`;
   return [fascia(models[picker.value],state,{variant:picker.value,key}),state.notice];
  },
  press:(s,id)=>bank[picker.value]=api.pressMinervaKey(models[picker.value],s,id),
