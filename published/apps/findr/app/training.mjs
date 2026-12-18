@@ -1,5 +1,5 @@
-import {renderXpWalkBonus,createXpWalkBonusController} from './xp-walk-bonus.mjs?findr_release=bonus-countdown';
-import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotAward,settleArcadeSpin} from './xp-arcade.mjs?findr_release=paid-only';
+import {renderXpWalkBonus,createXpWalkBonusController,BONUS_SCENARIOS} from './xp-walk-bonus.mjs?findr_release=random-bonus';
+import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotAward,settleArcadeSpin,uniformDraw} from './xp-arcade.mjs?findr_release=paid-only';
 import {setting as readRankSetting,openDB as openRankDB} from './db.mjs';
 import {FESS_STORE_KEY,validateFessStore} from './fess-mock-engine.mjs';
 import {renderFieldRank,renderXpGuide,lessonRankXP,fieldRank,fieldRankTitle,courseRankXP,renderXpRosette,quizRankIds,paperRankIds,revisionRankCredits,rotateOffers,courseOfferRows,courseFire,lockCourseOffer,backupCourseAwards,restoreCourseAwards,quickMockRankIds,savedRevisionXP,rankCycle,validRankCycle,romanPrestige} from './training-ranks.mjs?findr_release=paid-only';
@@ -207,6 +207,8 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   const status=app.querySelector('.training-prestige');
   if(status&&!prestigeAsk)status.outerHTML=renderPrestige();
  }
+ const bonusScenarios=Object.keys(BONUS_SCENARIOS);
+ const assignBonus=()=>bonusScenarios[uniformDraw(bonusScenarios.length)];
  async function playXp({stake,payout,game,kind,panelId}){
   if(detail!=='profile'||stake!==ARCADE_STAKE||game!=='slot'||slotAward(kind,panelId)!==payout)throw Error('This XP action is not available.');
   const expected=quizCredits.rankMeta?.season??'';
@@ -219,7 +221,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    if(balance<stake)throw Error(`You need ${ARCADE_STAKE} XP. Complete a lesson or practise a quiz to earn more.`);
    const newBonus=kind==='logo'&&!meta.walk;
    const settled=settleArcadeSpin(kind,panelId,meta.boost??0);
-   const next={...meta,arcadeSeq:meta.arcadeSeq+1,arcadeDelta:meta.arcadeDelta+settled.paid-stake,boost:settled.boost,...(newBonus?{walk:{unlocked:true,claimed:false,deadline:0}}:{})};
+   const next={...meta,arcadeSeq:meta.arcadeSeq+1,arcadeDelta:meta.arcadeDelta+settled.paid-stake,boost:settled.boost,...(newBonus?{walk:{unlocked:true,claimed:false,deadline:0,scenario:assignBonus()}}:{})};
    if(!validRankCycle(next))throw Error('This run can’t save another arcade result.');
    return {practice:{...practice,rankMeta:next},revisionAdded:1,balance:balance+settled.paid-stake,newBonus,...settled,snapshot:saved,credits:{...credits,rankMeta:next}};
   });
@@ -235,8 +237,8 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   const result=await rankFileTransaction((saved,practice)=>{
    const credits=revisionRankCredits(practice,quizBank),meta=rankCycle(practice),current=meta.walk,now=Date.now();
    if(meta.season!==expected||!current?.unlocked||current.claimed)throw Error('This bonus is locked or already claimed.');
-   if(action==='claim'&&(!current.deadline||now>=current.deadline||scenario&&current.scenario&&current.scenario!==scenario))throw Error('Time is up. Try the challenge again.');
-   const walk=action==='claim'?{...current,claimed:true}:current.deadline>now?current:{...current,deadline:now+60000,...(scenario?{scenario}:{})};
+   if(action==='claim'&&(!current.deadline||now>=current.deadline||current.scenario!==scenario))throw Error('Time is up. Try the challenge again.');
+   const walk=action==='claim'?{...current,claimed:true}:current.deadline>now?current:{...current,deadline:now+60000,scenario:Object.hasOwn(BONUS_SCENARIOS,current.scenario)?current.scenario:assignBonus()};
    if(walk===current)return {practice,credits,walk};
    const next={...meta,walk,arcadeSeq:meta.arcadeSeq+1,arcadeDelta:meta.arcadeDelta+(action==='claim'?10000:0)};
    if(!validRankCycle(next))throw Error('The bonus could not be saved.');
@@ -245,7 +247,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   quizCredits=result.credits;
   return result.walk;
  }
- const bonus=createXpWalkBonusController({app,getState:walkState,start:scenario=>updateWalk('start',scenario),claim:scenario=>updateWalk('claim',scenario),onRankChange:()=>{paintRankBoard();onRankChange();arcade.update(fieldRank(progress,bank.courses,quizCredits).earned);}});
+ const bonus=createXpWalkBonusController({app,getState:walkState,start:()=>updateWalk('start'),claim:scenario=>updateWalk('claim',scenario),onRankChange:()=>{paintRankBoard();onRankChange();arcade.update(fieldRank(progress,bank.courses,quizCredits).earned);}});
  const arcade=createXpArcadeController({app,transact:playXp,onRankChange:receipt=>{
   paintRankBoard();onRankChange();
   if(receipt?.newBonus){

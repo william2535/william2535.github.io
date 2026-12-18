@@ -41,8 +41,10 @@ function body(state, panel, now) {
   if (!state.unlocked) return '<p class="findr-walk-bonus__message">Locked. Match three FINDR logos to unlock this challenge.</p>';
   if (state.expired || !(state.deadline > now)) {
     const expired = state.expired || state.deadline > 0;
-    return `<p class="findr-walk-bonus__message">${expired ? 'Time’s up. Pick a challenge and try again without another spin.' : 'Pick a challenge. You have 60 seconds to solve it and earn 10,000 XP. One reward per Prestige run.'} The timer keeps running if you leave.</p>
-    <div class="findr-walk-bonus__choices">${Object.entries(BONUS_SCENARIOS).map(([id,[title]]) => `<button type="button" data-walk-bonus-action="start" data-walk-bonus-scenario="${id}">${title}</button>`).join('')}</div>`;
+    const assigned = Object.hasOwn(BONUS_SCENARIOS,state.scenario) ? BONUS_SCENARIOS[state.scenario] : null;
+    return `${assigned?`<p class="findr-walk-bonus__mission">Your draw: <strong>${assigned[0]}</strong></p>`:''}
+    <p class="findr-walk-bonus__message">${expired ? 'Time’s up. Retry the same challenge without another spin.' : 'You have 60 seconds once you start, with 10,000 XP for a clear. One reward per Prestige run.'} The timer keeps running if you leave.</p>
+    <div class="findr-walk-bonus__choices"><button type="button" data-walk-bonus-action="start">${expired?'Retry challenge':assigned?'Start challenge':'Draw and start challenge'}</button></div>`;
   }
   const scenario = Object.hasOwn(BONUS_SCENARIOS,state.scenario) ? state.scenario : 'walk-test';
   const menu = menuFor(panel.screen,scenario);
@@ -156,7 +158,7 @@ export function createXpWalkBonusController({app,getState,start,claim,onRankChan
         const state = getState();
         if (state.claimed || !state.unlocked) { refresh(state); return true; }
         const live = !state.expired && state.deadline > clock();
-        if (action === 'start') { const scenario = button.dataset.walkBonusScenario; if (Object.hasOwn(BONUS_SCENARIOS, scenario)) { const next = live ? state : (await start(scenario)) || getState(); if (stageFor()?.getClientRects().length && next.deadline>clock()) fullscreen=true; refresh(next,'enter'); } return true; }
+        if (action === 'start') { const next = live ? state : (await start()) || getState(); if (stageFor()?.getClientRects().length && next.deadline>clock()) fullscreen=true; refresh(next,'enter'); return true; }
         if (!live) { refresh(state); return true; }
         if (action==='expand') { fullscreen=true; refresh(state,'enter'); return true; }
         if (state.deadline !== attempt) { attempt = state.deadline; panel = initialPanel(); }
