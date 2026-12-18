@@ -256,5 +256,5 @@ export function renderFieldRank(progress,courses,{open=false,quizzes=0,papers=0,
     '<div class="training-rank-body"><p><strong>'+cleared+' / '+total+'</strong> lessons complete · <strong>'+quizzes+'</strong> quiz '+(quizzes===1?'section':'sections')+' complete · <strong>'+papers+'</strong> full '+(papers===1?'paper':'papers')+' passed · <strong>'+mocks+'</strong> quick '+(mocks===1?'mock':'mocks')+' complete'+(until===undefined?' · Top rank reached':' · '+xp(until*LESSON_XP-earned)+' to '+names[index+1])+'</p>'+
     '<progress value="'+fill+'" max="100" aria-label="Progress to next rank"></progress>'+
     '<ol>'+names.map((name,i)=>i>0&&i<names.length-1&&marks[i]===0?'':'<li'+(i===index?' aria-current="step"':'')+'>'+icon(i,26)+'<span>'+name+'</span><small>'+xp(marks[i]*LESSON_XP)+'</small></li>').join('')+'</ol>'+
-    '<p>'+(rankMeta?.arcadeDelta?'XP Arcade net: '+(rankMeta.arcadeDelta>0?'+':'−')+xp(Math.abs(rankMeta.arcadeDelta))+'. ':'')+'Practice rank, not a qualification.</p></div>'+(headerless?'</section>':'</details>');
+    '<p>Practice rank, not a qualification.</p></div>'+(headerless?'</section>':'</details>');
 }

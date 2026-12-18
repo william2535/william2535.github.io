@@ -94,14 +94,13 @@ async function animateReels(scope,reels){
  }));
 }
 const describe=(roll,receipt)=>{
- const net=receipt.paid-ARCADE_STAKE;
  const boosted=receipt.multiplier===2?'2× boost · ':'';
  if(roll.kind==='pair')return 'Two matching panels: 15 XP refunded. 2× winnings for the next five spins.';
  if(roll.kind==='logo')return receipt.newBonus?'Three FINDR logos! Bonus Lab unlocked. 15 XP returned.':'Three FINDR logos. 15 XP returned. Bonus Lab unlocks once per Prestige run.';
  if(roll.kind==='combo')return 'Same maker, three different emulators. 15 XP returned.';
- if(roll.kind==='jackpot')return boosted+'Jackpot: '+fmt(receipt.paid)+' XP paid (+'+fmt(net)+' XP net).';
- if(roll.kind==='menu')return boosted+panelsById.get(roll.panelId).title+' match: '+fmt(receipt.paid)+' XP paid ('+(net===0?'break even':(net>0?'+':'−')+fmt(Math.abs(net))+' XP net')+').';
- return 'No match. −15 XP.';
+ if(roll.kind==='jackpot')return boosted+'Jackpot: '+fmt(receipt.paid)+' XP paid.';
+ if(roll.kind==='menu')return boosted+panelsById.get(roll.panelId).title+' match: '+fmt(receipt.paid)+' XP paid.';
+ return 'No match.';
 };
 const boostLabel=n=>n>0?'2× winnings · '+n+' spin'+(n===1?'':'s')+' left':'';
 export function renderXpArcade(balance,boost=0){
