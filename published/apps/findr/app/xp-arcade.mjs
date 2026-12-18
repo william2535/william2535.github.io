@@ -48,12 +48,18 @@ const sample=(source,draw)=>{
  const available=[...source];
  return [0,1,2].map(()=>available.splice(draw(available.length),1)[0]);
 };
-export function slotResult(draw=uniformDraw){
- const spin=draw(10000);
+const maxLogoOdds=69;
+const logoOddsSteps=n=>Number.isInteger(n)?Math.max(0,Math.min(maxLogoOdds,n)):0;
+const oddsDisplay=(count)=>{
+ const n=logoOddsSteps(count);
+ return {bonus:(.7+n).toFixed(1)+'%',panel:(69.3-n).toFixed(1)+'%'};
+};
+export function slotResult(draw=uniformDraw,logoOddsCount=0,forcedLoss=false){
+ const spin=forcedLoss?9999:draw(10000),extra=logoOddsSteps(logoOddsCount)*100;
  let kind,panel,reels,pickup;
  if(spin<bands[0]){kind='jackpot';panel=JACKPOT;}
- else if(spin<bands[1]){kind='logo';panel=LOGO;}
- else if(spin<bands[2]){kind='combo';reels=sample(combos[draw(combos.length)],draw);}
+ else if(spin<bands[1]+extra){kind='logo';panel=LOGO;}
+ else if(spin<bands[2]+extra){kind='combo';reels=sample(combos[draw(combos.length)],draw);}
  else if(spin<bands[3]){
   kind='menu';
   let pick=draw(total);
@@ -79,7 +85,7 @@ export function slotResult(draw=uniformDraw){
    if(row===1)reels[column]=tool;
   }
  }
- return {game:'slot',stake:ARCADE_STAKE,kind,panelId:panel?.id,pickup,reels:reels??[panel,panel,panel],payout:slotAward(kind,panel?.id)};
+ return {game:'slot',stake:ARCADE_STAKE,kind,forcedLoss,panelId:panel?.id,pickup,reels:reels??[panel,panel,panel],payout:slotAward(kind,panel?.id)};
 }
 const panelFace=panel=>panel.face?'<b class="findr-reel__jackpot">'+esc(panel.face)+'</b>'
  : '<img src="'+(panel.icon??'./panels/'+encodeURIComponent(panel.image))+'" alt="" width="96" height="52">';
@@ -282,10 +288,10 @@ const describe=(roll,receipt)=>{
  if(roll.kind==='combo')return 'Same maker, three different emulators. 15 XP returned.';
  if(roll.kind==='jackpot')return boosted+'Jackpot: '+fmt(receipt.paid)+' XP paid.';
  if(roll.kind==='menu')return boosted+panelsById.get(roll.panelId).title+' match: '+fmt(receipt.paid)+' XP paid.';
- return 'No match.';
+ return roll.forcedLoss?'Streak rule: 15 XP lost. Normal odds have resumed.':'No match.';
 };
 const boostLabel=(n,n10=0)=>n10>0?'5× panel & jackpot prizes · '+n10+' spin'+(n10===1?'':'s')+' left':n>0?'2× panel & jackpot prizes · '+n+' spin'+(n===1?'':'s')+' left':'';
-export function renderXpArcade(balance,boost=0,collectorXP=0,collectorCount=0,boost5=0){
+export function renderXpArcade(balance,boost=0,collectorXP=0,collectorCount=0,boost5=0,logoOddsCount=0,arcadeWinStreak=0){
  const amount=Math.max(0,Number(balance)||0),broke=amount<ARCADE_STAKE;
  return `<section class="findr-arcade" aria-labelledby="findr-arcade-title">
  <header class="findr-arcade__head"><div class="findr-arcade__brand"><img src="./icons/icon-192.png" alt="" width="23" height="23">FINDR</div><h2 id="findr-arcade-title">XP Arcade</h2><p>3 reels · 1 payline</p></header>
@@ -293,14 +299,16 @@ export function renderXpArcade(balance,boost=0,collectorXP=0,collectorCount=0,bo
  ${reelRow()}
  <div class="findr-arcade__deck">${collector(collectorXP,collectorCount)}<div class="findr-arcade__wallet"><small>XP BALANCE</small><span class="findr-arcade__balance" data-arcade-balance aria-label="Rank XP balance">${fmt(amount)} XP</span></div></div>
  <p class="findr-arcade__boost" data-arcade-boost ${boost||boost5?"":"hidden"}>${boostLabel(boost,boost5)}</p>
- <button class="findr-arcade__spin" type="button" data-xp-arcade="slot" aria-label="Spin for 15 XP"${broke?' disabled':''}><span>Spin</span><small>15 XP</small></button><p class="findr-arcade__low" data-arcade-low ${broke?'':'hidden'}>You need at least 15 XP to play.</p>
+ <p class="findr-arcade__boost">Next spin bonus chance: <strong data-arcade-logo-next>${arcadeWinStreak===5?"0%":oddsDisplay(logoOddsCount).bonus}</strong></p>
+ <p id="findr-streak-warning" class="findr-arcade__boost" data-arcade-streak-warning role="status" ${arcadeWinStreak===5?"":"hidden"}>Five wins in a row. The next spin is a guaranteed 15 XP loss.</p>
+ <button class="findr-arcade__spin" type="button" data-xp-arcade="slot" aria-label="Spin for 15 XP"${arcadeWinStreak===5?' aria-describedby="findr-streak-warning"':''}${broke?' disabled':''}><span>Spin</span><small>15 XP</small></button><p class="findr-arcade__low" data-arcade-low ${broke?'':'hidden'}>You need at least 15 XP to play.</p>
  <div class="findr-arcade__result" data-arcade-result="slot" role="status" aria-live="polite"></div>
  <button class="findr-shop-trigger" type="button" data-shop-open>Credit Shop</button>
  <details class="findr-arcade__paytable"><summary>Paytable &amp; odds</summary>
- <p>One linked draw across three reels. The centre row is the only payline. Each spin costs 15 XP. Single logos and hand tools grow the toolbag without paying immediately. The size of the toolbag doesn’t change the odds of matching three logos.</p>
- <ul><li><strong>69.3% Panel match:</strong> three of the same emulator pay 1 XP for each entry in its published Menu Map. Smaller maps land more often. Some matches pay less than the 15 XP stake.</li>
+ <p>One linked draw across three reels. The centre row is the only payline. Each spin costs 15 XP. Single logos and hand tools grow the toolbag without paying immediately. Each FINDR logo caught adds 1 percentage point to the next spin’s three-logo odds, capped at 69.7%. The right-side pair adds 2 points. Hand tools and banked XP don’t affect the odds. Three FINDR logos reset the chance to 0.7%. The extra chance comes from ordinary panel matches. After five consecutive spins that pay more than 15 XP each, the following spin always loses its 15 XP stake, regardless of the normal odds below. You’re warned before spinning. Refunds, catches and losses break the streak.</p>
+ <ul><li><strong><span data-arcade-panel-odds>${oddsDisplay(logoOddsCount).panel}</span> Panel match:</strong> three of the same emulator pay 1 XP for each entry in its published Menu Map. Smaller maps land more often. Some matches pay less than the 15 XP stake.</li>
  <li><strong>8% Maker combo:</strong> three different models from one maker return 15 XP.</li>
- <li><strong>0.7% Three FINDR logos:</strong> three logos return 15 XP, pay out the toolbag, and can unlock the Bonus Lab. Another match can restart an unfinished challenge after time runs out, but the reward can only be claimed once per level.</li>
+ <li><strong><span data-arcade-logo-odds>${oddsDisplay(logoOddsCount).bonus}</span> Three FINDR logos:</strong> three logos return 15 XP, pay out the toolbag, and can unlock the Bonus Lab. Another match can restart an unfinished challenge after time runs out, but the reward can only be claimed once per level.</li>
  <li><strong>0.05% Jackpot:</strong> three gold 5K tiles pay 5,000 XP total.</li><li><strong>5% Pair:</strong> exactly two identical panels refund 15 XP and give 2× panel and jackpot prizes on the next five spins. A new pair refreshes the boost to five; it doesn’t stack. Boosts count down on each spin, never multiply together, and don’t apply to refunds, the toolbag or Bonus Lab XP.</li><li><strong>4% Single FINDR logo:</strong> 2.3% left, 1% middle, 0.7% right (single-logo outcomes only). Bank 500–750 XP in the toolbag. It pays out only when three FINDR logos land.</li><li><strong>1% Right-side FINDR pair:</strong> get 200 XP, bank both logos and get 5× panel and jackpot prizes on the next three spins.</li><li><strong>10% Hand tool:</strong> one tool can land in any of the nine squares and banks 200 XP. Tools cannot form a match. Banked XP pays out with three FINDR logos.</li><li><strong>1.95% No match:</strong> lose the 15 XP stake without adding to the toolbag.</li></ul>
  <details><summary>All panel payouts</summary><ul>${ARCADE_PANELS.map(p=>'<li>'+esc(p.title)+' · '+fmt(p.menus)+' XP</li>').join('')}</ul></details>
  </details>
@@ -328,8 +336,8 @@ export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=
   void (async()=>{
    let saved;
    try{
-    const {reels,pickup,...receipt}=slotResult(draw);
-    saved=await transact(receipt);
+    saved=await transact(draw);
+    const {reels,pickup,...receipt}=saved.roll;
     if(!Number.isSafeInteger(saved?.balance)||saved.balance<0)throw Error('Could not display the updated balance. Reopen your profile.');
     if(app.contains(scope)){
      outlet.textContent='Reels spinning…';
@@ -385,6 +393,12 @@ export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=
     if(app.contains(scope)){
      if(saved&&Number.isSafeInteger(saved.balance)&&saved.balance>=0){
       updateControls(scope,saved.balance,saved.boost,saved.boost5);
+      const shown=oddsDisplay(saved.logoOddsCount),forcedNext=saved.arcadeWinStreak===5;
+      scope.querySelector('[data-arcade-logo-next]').textContent=forcedNext?'0%':shown.bonus;
+      scope.querySelector('[data-arcade-streak-warning]').hidden=!forcedNext;
+      if(forcedNext)button.setAttribute('aria-describedby','findr-streak-warning');else button.removeAttribute('aria-describedby');
+      for(const odds of scope.querySelectorAll('[data-arcade-logo-odds]'))odds.textContent=shown.bonus;
+      scope.querySelector('[data-arcade-panel-odds]').textContent=shown.panel;
       const score=scope.querySelector('[data-sack-score]'),label=scope.querySelector('[data-sack-count]');
       if(score&&label&&Number.isInteger(saved.collectorXP)){
        score.textContent=fmt(saved.collectorXP)+' XP';label.textContent=sackLabel(saved.collectorCount);

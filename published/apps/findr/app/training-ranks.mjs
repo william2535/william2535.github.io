@@ -102,6 +102,8 @@ export function validRankCycle(m){
  Number.isSafeInteger(m.arcadeDelta)&&Math.abs(m.arcadeDelta)<=m.arcadeSeq*25000&&
  (m.boost===undefined||Number.isInteger(m.boost)&&m.boost>=0&&m.boost<=5)&&
  (m.boost5===undefined||Number.isInteger(m.boost5)&&m.boost5>=0&&m.boost5<=3)&&
+ (m.arcadeWinStreak===undefined||Number.isInteger(m.arcadeWinStreak)&&m.arcadeWinStreak>=0&&m.arcadeWinStreak<=5)&&
+ (m.logoOddsCount===undefined||Number.isInteger(m.logoOddsCount)&&m.logoOddsCount>=0&&m.logoOddsCount<=69)&&
  (m.collectorXP===undefined||Number.isSafeInteger(m.collectorXP)&&m.collectorXP>=0&&m.collectorXP<=1000000000)&&
  (m.collectorCount===undefined||Number.isSafeInteger(m.collectorCount)&&m.collectorCount>=0&&m.collectorCount<=2000000)&&
  (m.restoreEpoch===undefined||typeof m.restoreEpoch==='string'&&/^[a-z0-9-]{8,80}$/i.test(m.restoreEpoch))&&
