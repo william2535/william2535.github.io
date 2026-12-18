@@ -68,6 +68,8 @@ export function validateProgress(progress) {
     for (const [taskId,result] of Object.entries(state.results)) if (!validId(taskId) || !result || !validId(result.skill) || !['question','practical'].includes(result.kind) || !Array.isArray(result.attempts) || !result.attempts.every(validAttempt) || result.passed!==result.attempts.some(attempt=>attempt.correct) || result.independent!==result.attempts.some(attempt=>attempt.independent) || result.helped!==result.attempts.some(attempt=>attempt.correct&&!attempt.independent)) throw new Error('Saved training results are unreadable.');
     for (const [taskId,level] of Object.entries(state.helpSeen)) if (!validId(taskId)||!Number.isInteger(level)||level<1||level>3) throw new Error('Saved training help history is unreadable.');
     if (state.pendingReviews.some(review=>!validId(review.taskId)||!validId(review.fromTaskId)||!validId(review.skill)||!Number.isInteger(review.dueAfter)||review.dueAfter<0)) throw new Error('Saved training review queue is unreadable.');
+    if(state.retakes!==undefined&&(!Number.isInteger(state.retakes)||state.retakes<0||state.retakes>8))throw new Error('The saved course repeat count is invalid.');
+    if(state.retake!==undefined&&(!validId(state.retake?.token)||!Number.isInteger(state.retake.step)||state.retake.step<0||state.retake.step>3))throw new Error('The saved course retake is invalid.');
     if(state.courseRevisions!==undefined){if(!state.courseRevisions||typeof state.courseRevisions!=='object'||Array.isArray(state.courseRevisions))throw new Error('Saved course editions are unreadable.');for(const [rev,content]of Object.entries(state.courseRevisions)){if(!/^[1-9]\d*$/.test(rev)||content.id!==id||content.version!==state.version||revision(content)!==Number(rev)||content.previousRevisions?.length)throw new Error('Saved course edition identity is invalid.');validateCourse(content);}}
     if(state.lessonSessions!==undefined&&(!state.lessonSessions||typeof state.lessonSessions!=='object'||Array.isArray(state.lessonSessions)||Object.entries(state.lessonSessions).some(([key,session])=>!validId(key)||session?.lessonId!==key)))throw new Error('Saved suspended lessons are unreadable.');
     for(const session of [state.session,...Object.values(state.lessonSessions||{})]){
@@ -306,6 +308,12 @@ export function setSessionClock(progress,course,command,{now,durationSeconds}={}
 /** Reopening a saved lesson is paused. Time away from the app is never a penalty. */
 export function pauseRestoredClocks(progress){validateProgress(progress);const next=copy(progress);for(const state of Object.values(next.courses)){for(const session of [state.session,...Object.values(state.lessonSessions||{})])if(session?.clock?.running){session.clock.running=false;session.clock.lastStartedAt=null;}}return next;}
 
+export function creditedTrainingTaskIds(progress,course){
+ const state=progress?.courses?.[course.id];
+ return state?.version===course.version
+  ?new Set(Object.entries(creditedResults(state,course)).filter(([,result])=>result.passed).map(([id])=>id))
+  :new Set();
+}
 export function lessonSummary(progress,course,lessonId) {
   const lesson=allLessons(course).find(item=>item.id===lessonId);
   if (!lesson) return null;

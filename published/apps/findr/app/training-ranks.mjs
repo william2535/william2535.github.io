@@ -1,5 +1,5 @@
 import {paperScore} from './fess-paper-engine.mjs';
-import {lessonSummary} from './training-engine.mjs';
+import {lessonSummary,creditedTrainingTaskIds,getQuizRounds} from './training-engine.mjs?findr_release=course-task-xp';
 // Original FINDR Training artwork. This ladder is separate from Hub video XP.
 const names = ["Menu Tourist", "Keypad Rookie", "Menu Mapper", "Log Lurker", "Zone Sleuth", "Loop Wrangler", "Test Mode Ranger", "Reset Runner", "Callout Cadet", "Keypad Ninja", "Fault Ferret", "Event Hunter", "Signal Scout", "Commission Commander", "Panel Oracle"];
 const milestones = [0, 1, 3, 5, 8, 12, 17, 23, 30, 38, 48, 59, 71, 85];
@@ -192,7 +192,7 @@ export function courseOfferRows(progress,courses){
  return courses.filter(included).map(c=>{
   const row=courseState(progress,c),list=lessons(c);
   const bounds=list.map(l=>{
-   const base=weight(c,l),fixed=validCourseOffer(row?.rankOffer?.[l.id],c,l)||row&&lessonSummary(progress,c,l.id)?.complete;
+   const base=weight(c,l),fixed=validCourseOffer(row?.rankOffer?.[l.id],c,l)||row&&lessonSummary(progress,c,l.id)?.passed;
    return fixed?[lessonAmount(progress,c,l),lessonAmount(progress,c,l)]:[minRoll(base),maxRoll(base)];
   });
   return {key:'course:'+c.id,base:list.reduce((n,l)=>n+weight(c,l),0),title:c.includedCourse?c.title:c.model,
@@ -213,7 +213,7 @@ export function courseOffer(progress,c,deck){
  const row=courseState(progress,c);
  const amounts=list.map(l=>{
   const base=weight(c,l),stored=row?.rankOffer?.[l.id];
-  const fixed=validCourseOffer(stored,c,l)||row&&lessonSummary(progress,c,l.id)?.complete;
+  const fixed=validCourseOffer(stored,c,l)||row&&lessonSummary(progress,c,l.id)?.passed;
   const min=minRoll(base),max=courseFire(progress,c,deck)?Math.ceil(maxRoll(base)*110/100):maxRoll(base);
   const amount=fixed?lessonAmount(progress,c,l):Math.max(min,Math.min(max,Math.round(base*target/total)));
   return {id:l.id,fixed,min,max,amount};
@@ -245,6 +245,24 @@ export function restoreCourseAwards(progress,c,previouslyComplete,amounts={}){
   (row.rankOffer??={})[l.id]=validCourseOffer(amount,c,l)?amount:legacyWeight(c,l);
  }
 }
+export const OPTIONAL_TASK_XP=20,COURSE_ROUND_XP=50;
+const requiredIn=l=>l.tasks.filter(t=>t.required!==false);
+const share=(total,n,i)=>Math.floor(total*(i+1)/n)-Math.floor(total*i/n);
+export function courseTaskXP(progress,c,lessonId,taskId,deck,known){
+ if(!included(c))return null;
+ const lesson=lessons(c).find(l=>l.id===lessonId),task=lesson?.tasks.find(t=>t.id===taskId);
+ if(!task)return null;
+ const tasks=requiredIn(lesson),i=tasks.findIndex(t=>t.id===taskId);
+ const amount=i<0?OPTIONAL_TASK_XP:share(courseOffer(progress,c,deck)[lesson.id],tasks.length,i);
+ return {amount,earned:(known??creditedTrainingTaskIds(progress,c)).has(taskId)};
+}
+export function courseRoundXP(progress,c,roundId,known){
+ if(!included(c))return null;
+ const round=getQuizRounds(c).find(r=>r.id===roundId);
+ if(!round)return null;
+ const passed=known??creditedTrainingTaskIds(progress,c);
+ return {amount:COURSE_ROUND_XP,earned:round.tasks.every(t=>passed.has(t.id))};
+}
 export function fieldRank(progress,courses,revision={}) {
   let cleared=0,total=0,courseXP=0;
   const seen=new Set();
@@ -253,7 +271,16 @@ export function fieldRank(progress,courses,revision={}) {
     seen.add(c.id);
     const list=lessons(c);
     total+=list.length;
-    if(progress?.courses?.[c.id])for(const l of list)if(lessonSummary(progress,c,l.id)?.complete){cleared++;courseXP+=lessonAmount(progress,c,l);}
+    if(progress?.courses?.[c.id]){
+     const passed=creditedTrainingTaskIds(progress,c);
+     for(const l of list){
+      const req=requiredIn(l),amount=lessonAmount(progress,c,l);
+      if(req.every(t=>passed.has(t.id)))cleared++;
+      for(const [i,t] of req.entries())if(passed.has(t.id))courseXP+=share(amount,req.length,i);
+      for(const t of l.tasks)if(t.required===false&&passed.has(t.id))courseXP+=OPTIONAL_TASK_XP;
+     }
+     for(const r of getQuizRounds(c))if(courseRoundXP(progress,c,r.id,passed)?.earned)courseXP+=COURSE_ROUND_XP;
+    }
   }
   // Keep the training XP milestones; completed revision sections are another way to reach them. Extra intermediate
   // tiers that cannot fit a partial catalogue are not duplicated in the ladder.
@@ -273,7 +300,7 @@ export function fieldRank(progress,courses,revision={}) {
 }
 export function renderXpRosette(amount,earned=false,kind='quiz',boosted=false,hot=false){
   if(!Number.isSafeInteger(amount)||amount<1)return '';
-  const labels={quiz:'for getting every quiz question right first time',paper:'on your first pass',mock:'for completing this mock',lesson:'for completing this lesson',course:'across all required lessons'};
+  const labels={quiz:'for getting every quiz question right first time',paper:'on your first pass',mock:'for completing this mock',lesson:'across the required tasks in this lesson',task:'when you pass this task for the first time',round:'when you pass all questions in this practice round',course:'across all required lessons'};
   hot=hot&&!earned;
   const label=earned?xp(amount)+' earned':'Earn '+xp(amount)+' '+labels[kind]+(hot?' · Fire bonus included (+10%)':boosted?' · Bonus XP':'');
   const flames=hot?'<svg class="findr-xp-fire" viewBox="0 0 40 45" aria-hidden="true" focusable="false"><path fill="#ef4924" d="M5 36C-1 30 1 24 6 18c1 5 1 8 4 9-2-9 6-14 10-24 5 7 1 10 6 17 2-2 3-5 2-8 6 5 11 14 8 22-3 6-9 9-16 9C14 43 8 41 5 36Z"/><path fill="#ff9638" d="M6 38c0-7 3-12 6-15 0 4 1 6 3 6-1-5 4-11 5-15 4 5 7 10 6 15 2 0 5-3 6-6 3 7 3 12 0 15-6 5-20 5-26 0Z"/><path fill="#ffd87e" d="M13 38c0-4 4-6 5-10 2 2 2 5 4 6 1-2 2-4 2-6 4 4 6 7 4 10-4 4-12 4-15 0Z"/></svg>':'';
@@ -315,7 +342,7 @@ export function renderXpGuide(){
    <div><dt>5-minute quiz</dt><dd>Get every answer right first time · ${LESSON_XP} base · ${range(LESSON_XP)} before fire</dd></div>
    <div><dt>Quick mock</dt><dd>Finish the mock · ${base} base · ${range(base)} before fire</dd></div>
    <div><dt>Full mock paper</dt><dd>Pass ${FULL_PAPER_PASS}/60 · ${base} base · ${range(base)} before fire</dd></div>
-   <div><dt>Built-in panel course</dt><dd>A standard full course starts at 1,500 XP (${range(1500)} before fire). Longer courses have a higher base. The course badge adds up the lesson and final-check rewards, not a separate payout. Previously locked offers and earned XP are kept.</dd></div>
+   <div><dt>Built-in panel course</dt><dd>A standard full course starts at 1,500 XP (${range(1500)} before fire). Longer courses have a higher base. The course badge totals the required tasks. First-time optional tasks add 20 XP each and optional quiz rounds add 50 XP when complete. Repeating a passed task does not pay again. Previously locked offers and earned XP are kept.</dd></div>
   </dl>
   <p class="training-xp-fine">Offers rotate when you reopen a list. The three highest available in each list get fire; ties go alphabetically. Accepted ranks can’t drop. Spending XP in the arcade can lower your level, and every level-up clears your spendable balance. A Bonus Lab win pays 10,000 XP and can advance at most one level; its level credit tapers at higher levels. A fresh repeat quiz can earn base XP once a day if every answer is right first time. A fresh mock repeat can also earn base XP once a day. Each accepted rank raises the next level targets. Imported courses and App Hub videos don’t count towards FINDR rank.</p>
  </aside>`;
