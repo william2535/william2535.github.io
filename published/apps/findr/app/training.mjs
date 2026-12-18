@@ -1,5 +1,6 @@
+import {createXpBreakShop,SHOP_ITEMS} from './xp-break-shop.mjs?findr_release=break-shop';
 import {renderXpWalkBonus,createXpWalkBonusController,BONUS_SCENARIOS} from './xp-walk-bonus.mjs?findr_release=bonus-rematch';
-import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotAward,settleArcadeSpin,uniformDraw} from './xp-arcade.mjs?findr_release=tools-anywhere';
+import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotAward,settleArcadeSpin,uniformDraw} from './xp-arcade.mjs?findr_release=break-shop';
 import {setting as readRankSetting,openDB as openRankDB} from './db.mjs';
 import {FESS_STORE_KEY,validateFessStore,emptyFessStore} from './fess-mock-engine.mjs?findr_release=first-shot';
 import {renderFieldRank,renderXpGuide,lessonRankXP,fieldRank,fieldRankTitle,courseRankXP,renderXpRosette,quizRankIds,paperRankIds,revisionRankCredits,rotateOffers,courseOfferRows,courseFire,lockCourseOffer,backupCourseAwards,restoreCourseAwards,quickMockRankIds,savedRevisionXP,rankCycle,validRankCycle,romanPrestige,MAX_FIELD_LEVEL,MAX_ACCEPTED_RANK,isPrestigeReady,legacyArcadeEarned,bonusLevelAward,settleLevelWallet} from './training-ranks.mjs?findr_release=right-pair';
@@ -297,6 +298,24 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   progress=result.snapshot;
   return {balance:result.balance,newBonus:result.newBonus,retryBonus:result.retryBonus,paid:result.paid,boost:result.boost,boost5:result.boost5,rightBoost:result.rightBoost,multiplier:result.multiplier,levelUp:result.levelUp,catchXP:result.catchXP,sackPaid:result.sackPaid,collectorXP:result.collectorXP,collectorCount:result.collectorCount};
  }
+ async function buyShopItem(item){
+  if(detail!=='profile'||!active()||!Object.hasOwn(SHOP_ITEMS,item))throw Error('This item is not available.');
+  const {cost}=SHOP_ITEMS[item],expected=quizCredits.rankMeta?.season??'',expectedRank=quizCredits.rankMeta?.rank??0,epoch=quizCredits.rankMeta?.restoreEpoch;
+  const quizBank=await getRankQuizBank();
+  if(!quizBank)throw Error('FINDR could not read your XP. Nothing was spent.');
+  const result=await rankFileTransaction((saved,practice)=>{
+   const credits=revisionRankCredits(practice,quizBank),meta=rankCycle(practice);
+   if(meta.restoreEpoch!==epoch||meta.season!==expected||(meta.rank??0)!==expectedRank)throw Error('Your rank changed. Reopen the shop.');
+   const before=fieldRank(saved,bank.courses,credits);
+   if(before.earned<cost)throw Error('Not enough spendable XP. Nothing was spent.');
+   const rankMeta={...meta,arcadeSeq:meta.arcadeSeq+1,arcadeEarned:legacyArcadeEarned(meta),arcadeDelta:meta.arcadeDelta-cost};
+   if(!validRankCycle(rankMeta))throw Error('This purchase could not be saved.');
+   return {practice:{...practice,rankMeta},revisionAdded:1,snapshot:saved,credits:{...credits,rankMeta}};
+  });
+  quizCredits=result.credits;progress=result.snapshot;
+  arcade.update(fieldRank(progress,bank.courses,quizCredits).earned,quizCredits.rankMeta.boost??0,quizCredits.rankMeta.boost5??0);
+  paintRankBoard();onRankChange();
+ }
  const walkState=()=>quizCredits.rankMeta?.walk??{unlocked:false,claimed:false,deadline:0};
  async function updateWalk(action,scenario){
   const expected=quizCredits.rankMeta?.season??'',expectedRank=quizCredits.rankMeta?.rank??0,restoreEpoch=quizCredits.rankMeta?.restoreEpoch;
@@ -325,6 +344,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    if(host){host.innerHTML=renderXpWalkBonus(walkState());if(receipt.autoBonus&&active()&&detail==='profile'&&!document.hidden)void bonus.launch();else bonus.announce?.();}
   }
  }});
+ const shop=createXpBreakShop({app,canOpen:()=>detail==='profile'&&!arcade.isBusy(),balance:()=>fieldRank(progress,bank.courses,quizCredits).earned,purchase:buyShopItem});
  async function advanceOrPrestige(prestige){
   if(!(prestige?prestigeAsk:advanceAsk)||disabled())return;
   const expected=quizCredits.rankMeta?.season??'',expectedRank=quizCredits.rankMeta?.rank??0,restoreEpoch=quizCredits.rankMeta?.restoreEpoch;
@@ -630,7 +650,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   if(action==='next'){guideText='';guideKey='';await commit(await ensureSnapshot(nextTask(state(),c),c),{focusTask:true});return;}
   if(['hint','guide','solution'].includes(action)){const contextEpoch=epoch,taskId=task.id;await commit(recordHelp(state(),c,action));if(action==='guide'&&task.kind==='practical'&&!pending&&epoch===contextEpoch&&currentTask(state(),c)?.id===taskId){busy=true;paint();try{const hint=await findSimulationHint(task,attempt.simulatorState||createSimulation(task));if(epoch===contextEpoch&&currentTask(state(),c)?.id===taskId){guideKey=hint?.key||'';guideText=hint?`Next, choose “${hint.label}”. Then look at what changed.`:'Check the selected record against the task, or open the documented route below.';}}finally{busy=false;paint();const target=markGuidedKey();if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'nearest',inline:'nearest'});}}}}
  }
- app.addEventListener('click',e=>{if(!active()||arcade.handle(e)||bonus.handle(e))return;const zoom=e.target.closest('[data-training-face-action]');if(zoom&&!zoom.disabled){e.preventDefault();applyTrainingFaceZoom(zoom.closest('.training-fire-face'),zoom.dataset.trainingFaceAction);return;}const target=e.target.closest('[data-training-action],[data-training-key]');if(!target||target.disabled)return;e.preventDefault();const run=target.dataset.trainingKey?press(target.dataset.trainingKey):handle(target.dataset.trainingAction,target);Promise.resolve(run).catch(err=>{error=err.message;paint();});});
+ app.addEventListener('click',e=>{if(!active()||shop.handle(e)||arcade.handle(e)||bonus.handle(e))return;const zoom=e.target.closest('[data-training-face-action]');if(zoom&&!zoom.disabled){e.preventDefault();applyTrainingFaceZoom(zoom.closest('.training-fire-face'),zoom.dataset.trainingFaceAction);return;}const target=e.target.closest('[data-training-action],[data-training-key]');if(!target||target.disabled)return;e.preventDefault();const run=target.dataset.trainingKey?press(target.dataset.trainingKey):handle(target.dataset.trainingAction,target);Promise.resolve(run).catch(err=>{error=err.message;paint();});});
  async function press(key){
   if(coach.active())return coach.press(key);
   if(disabled())return;

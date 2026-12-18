@@ -1,0 +1,36 @@
+.findr-shop-trigger{display:block;margin:10px auto 0;border:1px solid #a98236;border-radius:10px;background:#100d07;color:#ffe6a3;font:inherit;font-weight:800;min-height:44px;padding:.5rem 1.1rem;cursor:pointer}
+.findr-shop{border:1px solid #987431;border-radius:16px;background:#050505;color:#fff5de;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;box-shadow:0 20px 80px #000b;overscroll-behavior:contain}
+.findr-shop::backdrop{background:#000c}
+.findr-shop__shell{padding:clamp(12px,4vw,22px)}
+.findr-shop__head,.findr-shop__balance{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.findr-shop__head small{font-size:.67rem;letter-spacing:.16em;color:#ecc55b;font-weight:800}
+.findr-shop h2{margin:3px 0 0}
+.findr-shop__close,.findr-shop__back{border:1px solid #6d572a;background:#151009;color:#ffe6ab;font:inherit;border-radius:9px;min-height:44px;min-width:44px;cursor:pointer}
+.findr-shop__close{font-size:1.5rem;line-height:1}
+.findr-shop__balance{margin:10px 0;padding:10px;border-radius:8px;background:#161207;color:#efd894;font-size:.91rem}
+.findr-shop__menu p{margin:.75rem 0}
+.findr-shop__menu small{display:block;margin-top:.75rem;color:#c6bfae}
+.findr-shop__shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.findr-shop__item{color:#fff2cb;background:linear-gradient(#1a1309,#080705);border:1px solid #745826;border-radius:12px;text-align:left;padding:.7rem;min-height:104px;display:grid;gap:3px;cursor:pointer;overflow-wrap:anywhere}
+.findr-shop__item span:last-child{color:#ffce52;font-weight:800;font-size:.82rem}
+.findr-shop__icon{font-size:1.65rem;line-height:1.25}
+.findr-shop :disabled{opacity:.46;cursor:not-allowed}
+.findr-shop [data-shop-status]{min-height:2.3em;margin:.6rem 0 0;color:#f2cf75;font-size:.87rem}
+.findr-shop__back{display:block;margin:8px auto 0;padding:4px 1rem}
+.findr-shop__scene{position:relative;isolation:isolate;aspect-ratio:10/9;max-height:54dvh;overflow:hidden;background:#111219;border:1px solid #584621;border-radius:11px}
+.findr-shop__place{position:absolute;width:100%;height:100%;inset:0}
+.findr-shop__dashlight{position:absolute;top:61%;left:51%;width:12%;height:3%;border-radius:4px;background:#53431c;box-shadow:0 0 14px #ba862540}
+.findr-shop__tag{position:absolute;z-index:1;top:.6rem;left:.6rem;border-radius:4px;background:#08090de8;color:#ffe3a5;padding:.33rem .48rem;font:bold .62rem monospace;letter-spacing:.08em}
+.findr-shop__tag b{color:#73e994}
+.findr-shop__hand{position:absolute;right:-3%;bottom:-14%;width:65%;transform-origin:75% 81%;transform:translate(0,8%)}
+.findr-shop__hand svg{display:block;width:100%;height:auto}
+.findr-shop__puff{display:none;position:absolute;left:36%;top:46%;width:22%;aspect-ratio:1;border-radius:50%;background:radial-gradient(ellipse,#e3e4ea83,transparent 70%);opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .findr-shop__scene[data-shop-scene=beer] .findr-shop__hand{animation:findr-raise-pint 2.65s cubic-bezier(.39,.01,.26,.99) both}
+ .findr-shop__scene[data-shop-scene=cigs] .findr-shop__hand{animation:findr-raise-cig 2.65s cubic-bezier(.39,.01,.26,.99) both}
+ .findr-shop__scene[data-shop-scene=cigs] .findr-shop__puff{display:block;animation:findr-drift 1.13s 1.40s ease-out both}
+ .findr-shop__scene[data-shop-scene=cigs] .findr-shop__puff.second{left:47%;top:43%;animation-delay:1.57s}
+ @keyframes findr-raise-pint{0%{transform:translate(12%,62%) rotate(5deg)}25%{transform:translate(-14%,-3%)}45%,63%{transform:translate(-36%,-25%) rotate(-33deg) scale(1.32)}85%{transform:translate(-6%,8%) rotate(0)}100%{transform:translate(12%,73%) rotate(5deg)}}
+ @keyframes findr-raise-cig{0%{transform:translate(16%,54%) rotate(4deg)}28%{transform:translate(-14%,1%) rotate(-8deg)}43%,55%{transform:translate(-29%,-20%) rotate(-19deg) scale(1.19)}78%{transform:translate(-3%,16%)}100%{transform:translate(12%,68%)}}
+ @keyframes findr-drift{0%{opacity:0;transform:translateY(30%) scale(.5)}32%{opacity:.64}100%{opacity:0;transform:translate(25%,-100%) scale(1.72)}}
+}

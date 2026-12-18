@@ -295,6 +295,7 @@ export function renderXpArcade(balance,boost=0,collectorXP=0,collectorCount=0,bo
  <p class="findr-arcade__boost" data-arcade-boost ${boost||boost5?"":"hidden"}>${boostLabel(boost,boost5)}</p>
  <button class="findr-arcade__spin" type="button" data-xp-arcade="slot" aria-label="Spin for 15 XP"${broke?' disabled':''}><span>Spin</span><small>15 XP</small></button><p class="findr-arcade__low" data-arcade-low ${broke?'':'hidden'}>You need at least 15 XP to play.</p>
  <div class="findr-arcade__result" data-arcade-result="slot" role="status" aria-live="polite"></div>
+ <button class="findr-shop-trigger" type="button" data-shop-open>Credit Shop</button>
  <details class="findr-arcade__paytable"><summary>Paytable &amp; odds</summary>
  <p>One linked draw across three reels. The centre row is the only payline. Each spin costs 15 XP. Single logos and hand tools grow the toolbag without paying immediately. The size of the toolbag doesn’t change the odds of matching three logos.</p>
  <ul><li><strong>69.3% Panel match:</strong> three of the same emulator pay 1 XP for each entry in its published Menu Map. Smaller maps land more often. Some matches pay less than the 15 XP stake.</li>
@@ -396,5 +397,5 @@ export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=
   })();
   return true;
  }
- return {handle,update(balance){const scope=app.querySelector('.findr-arcade');if(scope)updateControls(scope,balance);}};
+ return {handle,isBusy:()=>busy,update(balance,boost=0,boost5=0){const scope=app.querySelector('.findr-arcade');if(scope)updateControls(scope,balance,boost,boost5);}};
 }
