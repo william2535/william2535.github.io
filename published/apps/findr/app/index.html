@@ -190,6 +190,8 @@
 }
 .findr-xp-rosette:not(.is-earned) .findr-xp-rosette__text::before{top:6px;left:5px}
 .findr-xp-rosette:not(.is-earned) .findr-xp-rosette__text::after{bottom:5px;right:5px;animation-delay:-.85s;animation-duration:2s}
+.findr-xp-rosette:not(.is-earned) .findr-xp-rosette__flare{animation:findr-star-drift 1.55s ease-in-out -.48s infinite alternate}
+@media(prefers-reduced-motion:reduce){.findr-xp-rosette:not(.is-earned) .findr-xp-rosette__flare{animation:none}}
 @keyframes findr-star-drift{from{transform:translate(-1px,1px);opacity:.55}to{transform:translate(1px,-1px);opacity:.95}}
 @media(prefers-reduced-motion:reduce){
  .findr-xp-rosette:not(.is-earned) .findr-xp-rosette__text::before,
