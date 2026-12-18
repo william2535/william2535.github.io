@@ -67,31 +67,40 @@ export function slotResult(draw=uniformDraw){
 }
 const panelFace=panel=>panel.face?'<b class="findr-reel__jackpot">'+esc(panel.face)+'</b>'
  : '<img src="'+(panel.icon??'./panels/'+encodeURIComponent(panel.image))+'" alt="" width="96" height="52">';
-const cell=panel=>'<span class="findr-reel__symbol">'+panelFace(panel)+'<span>'+esc(panel.title)+'</span></span>';
-const reelRow=()=>`<div class="findr-reels" aria-label="Three emulator reels and one payline"><span class="findr-reels__label">PAYLINE</span>
- <div class="findr-reels__row">${ARCADE_PANELS.slice(0,3).map((panel,i)=>`<div class="findr-reel" data-arcade-reel="${i}" aria-label="Reel ${i+1}"><div class="findr-reel__track">${cell(panel)}</div></div>`).join('')}</div></div>`;
+// Adjacent rows are scenery only: six distinct panels, excluding the actual payline.
+const windowFaces=reels=>{
+ const scenery=ARCADE_PANELS.filter(p=>!reels.includes(p));
+ return reels.map((panel,i)=>{
+  const seed=[...panel.id].reduce((n,c)=>n+c.charCodeAt(0),0);
+  const take=s=>scenery.splice(s%scenery.length,1)[0];
+  return [take(seed+i*17),panel,take(seed+i*31+19)];
+ });
+};
+const cell=(panel,kind='')=>'<span class="findr-reel__symbol '+kind+'" data-face="'+esc(panel.id)+'"'+(kind==='is-preview'?' aria-hidden="true"':'')+'>'+panelFace(panel)+'<span>'+esc(panel.title.split(' · ').at(-1))+'</span></span>';
+const settled=column=>column.map((p,i)=>cell(p,i===1?'is-centre':'is-preview')).join('');
+const reelRow=()=>`<div class="findr-reels" aria-label="Three reels; only the centre row counts">
+ <div class="findr-reels__numbers" aria-hidden="true"><span>01</span><span>02</span><span>03</span></div>
+ <div class="findr-reels__row">${windowFaces(ARCADE_PANELS.slice(0,3)).map((column,i)=>`<div class="findr-reel" data-arcade-reel="${i}" role="group" aria-label="Reel ${i+1}: ${esc(column[1].title)}"><div class="findr-reel__track">${settled(column)}</div></div>`).join('')}<div class="findr-reels__line" aria-hidden="true"></div></div><div class="findr-reels__label">Centre row pays</div></div>`;
 async function animateReels(scope,reels){
- const rack=scope.querySelector('.findr-reels'),windows=[...rack.querySelectorAll('[data-arcade-reel]')];
+ const rack=scope.querySelector('.findr-reels'),windows=[...rack.querySelectorAll('[data-arcade-reel]')],columns=windowFaces(reels);
  rack.dataset.result='rolling';
  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
- const faces=[...ARCADE_PANELS,JACKPOT];
  await Promise.all(windows.map(async(win,i)=>{
   win.removeAttribute('data-sack-caught');
-  const track=win.firstElementChild;
+  const track=win.firstElementChild, final=settled(columns[i]);
   if(!reduced&&typeof track.animate==='function'){
-   const index=faces.indexOf(reels[i]);
-   const route=Array.from({length:8},(_,step)=>faces[(index+i*29+step*7+4)%faces.length]);
-   const height=win.clientHeight;
+   const height=track.firstElementChild?.getBoundingClientRect().height;
    if(height>0){
-    track.innerHTML=route.concat(reels[i]).map(cell).join('');
-    for(const item of track.children)item.style.height=height+'px';
-    const ride=track.animate([{transform:'translateY(0)'},{transform:'translateY(-'+(route.length*height)+'px)'}],
-     {duration:650+i*190,easing:'cubic-bezier(.33,0,.25,1)',fill:'forwards'});
+    const route=Array.from({length:7},(_,step)=>ARCADE_PANELS[(i*29+step*7+4)%ARCADE_PANELS.length]);
+    const offset=(track.children.length+route.length)*height;
+    track.insertAdjacentHTML('beforeend',route.map(p=>cell(p,'is-preview')).join('')+final);
+    const ride=track.animate([{transform:'translateY(0)'},{transform:`translateY(-${offset}px)`}],
+     {duration:650+i*165,easing:'cubic-bezier(.3,0,.27,1)',fill:'forwards'});
     await ride.finished.catch(()=>{});
     ride.cancel();
    }
   }
-  track.innerHTML=cell(reels[i]);
+  track.innerHTML=final;
   win.dataset.symbol=reels[i].id;
   win.setAttribute('aria-label','Reel '+(i+1)+': '+reels[i].title);
  }));
@@ -108,24 +117,31 @@ const collector=(xp,count)=>`<aside class="findr-sack" aria-label="Logo collecto
  <path d="M50 34q1-13 12-14 12 0 14 12l-6 3-13-2-6 3" fill="#f9c64f" stroke="#574010" stroke-width="2"/>
  <path d="M57 22q5-5 13-1m-19 13h24" stroke="#ffec95" stroke-width="2" stroke-linecap="round"/>
  <path d="M56 38h1m10 0h1m-10 5 7 1" stroke="#4e2d20" stroke-width="1.6" stroke-linecap="round"/>
- <path d="M37 56Q26 35 7 30l-4 21q0 6 6 4" fill="none" stroke="#e3c579" stroke-width="1.5" stroke-linecap="round"/>
+ <path d="M42 68 19 30" stroke="#35232b" stroke-width="6" stroke-linecap="round"/>
+ <path d="M40 66 19 30" stroke="#cf5054" stroke-width="3" stroke-linecap="round"/>
+ <path d="m31 51 3 5m-10-16 3 5" stroke="#f8d8cf" stroke-width="1.3"/>
+ <path d="M5 14h24l-3 15q-2 3-9 3t-9-3z" fill="#c73340" stroke="#72202b" stroke-width="2"/>
+ <ellipse cx="17" cy="14" rx="12" ry="4.2" fill="#160f14" stroke="#ff7f78" stroke-width="2.3"/>
+ <path d="M10 18l2 7m3-6 1 7" stroke="#fba195" stroke-width="1.3"/>
+ <circle cx="17" cy="14" r="1" fill="transparent" data-sack-cup=""/>
+ <path d="m40 63-3-5" stroke="#cf875f" stroke-width="4" stroke-linecap="round"/>
  <path d="M79 70q8 3 13 0v8q11 13 4 21-11 8-26 0-6-7 5-21z" fill="#9b713f" stroke="#e1ab5f" stroke-width="2"/>
  <path d="M75 77h16m-7-1-4 21m7-19 4 19" stroke="#54361f" stroke-width="1.1" opacity=".8"/>
  <path data-sack-anchor d="M83 78h2" stroke="transparent" stroke-width="4"/>
  <path d="M81 88h6m-3-3v6" stroke="#ffdf91" stroke-width="1.5" stroke-linecap="round"/>
  </svg>
- <strong data-sack-score>${fmt(xp)} XP</strong><small data-sack-count>${sackLabel(count)}</small></aside>`;
+ <div><small>LOGO SACK</small><strong data-sack-score>${fmt(xp)} XP</strong><small data-sack-count>${sackLabel(count)}</small></div></aside>`;
 async function fish(scope){
- const symbol=scope.querySelector('[data-symbol="findr-logo"] img'),anchor=scope.querySelector('[data-sack-anchor]');
- if(!symbol||!anchor)return;
- const from=symbol.getBoundingClientRect(),to=anchor.getBoundingClientRect();
+ const symbol=scope.querySelector('[data-symbol="findr-logo"] .is-centre img'),anchor=scope.querySelector('[data-sack-anchor]'),cup=scope.querySelector('[data-sack-cup]');
+ if(!symbol||!anchor||!cup)return;
+ const from=symbol.getBoundingClientRect(),to=anchor.getBoundingClientRect(),bucket=cup.getBoundingClientRect();
  if(from.width<=0||!symbol.animate||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
  const chip=symbol.cloneNode();
  chip.className='findr-sack__chip';
  Object.assign(chip.style,{left:(from.left+from.width/2-14)+'px',top:(from.top+from.height/2-14)+'px'});
  document.body.append(chip);
- const x=to.left+to.width/2-from.left-from.width/2,y=to.top+to.height/2-from.top-from.height/2;
- try{await chip.animate([{transform:'translate(0,0)'},{transform:'translate('+x*.48+'px,'+(y*.35-55)+'px) rotate(18deg)'},{transform:'translate('+x+'px,'+y+'px) scale(.18)',opacity:.65}],{duration:520,easing:'ease-in-out'}).finished.catch(()=>{});}
+ const dx=r=>r.left+r.width/2-from.left-from.width/2,dy=r=>r.top+r.height/2-from.top-from.height/2;
+ try{await chip.animate([{transform:'translate(0,0)'},{transform:'translate('+dx(bucket)+'px,'+dy(bucket)+'px) scale(.55)',offset:.57},{transform:'translate('+dx(to)+'px,'+dy(to)+'px) scale(.18)',opacity:.65}],{duration:520,easing:'ease-in-out'}).finished.catch(()=>{});}
  finally{chip.remove();}
 }
 const describe=(roll,receipt)=>{
@@ -145,22 +161,22 @@ const boostLabel=n=>n>0?'2× winnings · '+n+' spin'+(n===1?'':'s')+' left':'';
 export function renderXpArcade(balance,boost=0,collectorXP=0,collectorCount=0){
  const amount=Math.max(0,Number(balance)||0),broke=amount<ARCADE_STAKE;
  return `<section class="findr-arcade" aria-labelledby="findr-arcade-title">
- <header class="findr-arcade__head"><div><p class="eyebrow">OPTIONAL · FINDR TRAINING PROFILE</p><h2 id="findr-arcade-title">XP Arcade</h2></div><span class="findr-arcade__balance" data-arcade-balance aria-label="Rank XP balance">${fmt(amount)} XP</span></header>
- <p class="findr-arcade__notice">In-app rank XP only. No purchases, trading or cash-out. Spins don’t change course completions or badges.</p>
- <article class="findr-arcade__card">
- <div class="findr-arcade__with-collector">${reelRow()}${collector(collectorXP,collectorCount)}</div>
+ <header class="findr-arcade__head"><div class="findr-arcade__brand"><img src="./icons/icon-192.png" alt="" width="23" height="23">FINDR</div><h2 id="findr-arcade-title">XP Arcade</h2><p>3 reels · 1 payline</p></header>
+ <div class="findr-arcade__card">
+ ${reelRow()}
+ <div class="findr-arcade__deck">${collector(collectorXP,collectorCount)}<div class="findr-arcade__wallet"><small>XP BALANCE</small><span class="findr-arcade__balance" data-arcade-balance aria-label="Rank XP balance">${fmt(amount)} XP</span></div></div>
  <p class="findr-arcade__boost" data-arcade-boost ${boost?"":"hidden"}>${boostLabel(boost)}</p>
- <div class="findr-arcade__cardfooter"><span>${ARCADE_PANELS.length} emulators · one linked draw across three reels</span><button class="secondary" type="button" data-xp-arcade="slot"${broke?' disabled':''}>Spin for 15 XP</button></div>
+ <button class="findr-arcade__spin" type="button" data-xp-arcade="slot" aria-label="Spin for 15 XP"${broke?' disabled':''}><span>Spin</span><small>15 XP</small></button><p class="findr-arcade__low" data-arcade-low ${broke?'':'hidden'}>You need at least 15 XP to play.</p>
  <div class="findr-arcade__result" data-arcade-result="slot" role="status" aria-live="polite"></div>
  <details class="findr-arcade__paytable"><summary>Paytable &amp; odds</summary>
- <p>Each spin costs 15 XP. Single logos grow the sack without paying immediately. The size of the sack doesn’t change the odds of matching three logos.</p>
+ <p>One linked draw across three reels. The centre row is the only payline. Each spin costs 15 XP. Single logos grow the sack without paying immediately. The size of the sack doesn’t change the odds of matching three logos.</p>
  <ul><li><strong>73% Panel match:</strong> three of the same emulator pay 1 XP for each entry in its published Menu Map. Smaller maps land more often. Some matches pay less than the 15 XP stake.</li>
  <li><strong>8% Maker combo:</strong> three different models from one maker return 15 XP.</li>
  <li><strong>1% Three FINDR logos:</strong> three logos return 15 XP, pay out the sack, and can unlock the Bonus Lab once per level.</li>
  <li><strong>0.05% Jackpot:</strong> three gold 5K tiles pay 5,000 XP total.</li><li><strong>5% Pair:</strong> exactly two identical panels refund 15 XP and give 2× panel and jackpot prizes on the next five spins. A new pair refreshes the boost to five; it doesn’t stack. Refunds and Bonus Lab XP aren’t doubled.</li><li><strong>10% Single FINDR logo:</strong> bank 500–750 XP in the sack. It pays out only when three FINDR logos land.</li><li><strong>2.95% No match:</strong> lose the 15 XP stake without adding to the sack.</li></ul>
  <details><summary>All panel payouts</summary><ul>${ARCADE_PANELS.map(p=>'<li>'+esc(p.title)+' · '+fmt(p.menus)+' XP</li>').join('')}</ul></details>
  </details>
- </article><p class="findr-arcade__low" data-arcade-low ${broke?'':'hidden'}>You need at least 15 XP to play.</p></section>`;
+ <p class="findr-arcade__notice">In-app XP only. No purchases, trading or cash-out.</p></div></section>`;
 }
 export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=uniformDraw}={}){
  let busy=false;
@@ -192,7 +208,7 @@ export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=
      if(receipt.kind==='catch'){
       await fish(scope);
       const caught=scope.querySelector('[data-symbol=findr-logo]');
-      if(caught){caught.setAttribute('data-sack-caught','');caught.setAttribute('aria-label','FINDR logo collected');caught.querySelector('.findr-reel__symbol>span').textContent='Caught';}
+      if(caught){caught.setAttribute('data-sack-caught','');caught.setAttribute('aria-label','FINDR logo collected');caught.querySelector('.is-centre>span').textContent='Caught';}
      }
      scope.querySelector('.findr-reels').dataset.result=receipt.kind;
      outlet.textContent=describe(receipt,saved)+(saved.levelUp?' Level '+saved.levelUp+' reached. Spendable XP reset.':'');
