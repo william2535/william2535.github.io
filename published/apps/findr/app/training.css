@@ -151,3 +151,15 @@
 .training-field-rank li[aria-current]{color:#ffe27a}
 .training-lesson-xp{display:inline-flex;margin:.25rem .4rem;padding:.12rem .38rem;border:1px solid #5c5130;border-radius:.3rem}
 .training-lesson-xp.is-earned{color:#a7ed9e;border-color:#33522d}
+
+.training-profile-link{display:inline-flex;align-items:center;min-height:44px;margin:0 0 1rem}
+.training-badge-shelf{margin:1.15rem 0 0}
+.training-badge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));gap:.65rem;margin:.7rem 0}
+.training-page .training-badge-card{display:grid;align-content:start;justify-items:center;gap:.3rem;padding:.58rem;text-align:center;color:#f7f2e0;text-decoration:none;border:1px solid #49422b;border-radius:10px;background:#0a0a09;min-width:0;overflow-wrap:anywhere}
+.training-badge-card small{font-size:.72rem;color:#c8c2b3}
+.training-panel-badge{display:grid;place-items:center;width:min(100%,120px);padding:.35rem .4rem;gap:.2rem;border:1px solid #57564b;border-radius:12px 12px 20px 20px;background:#151511}
+.training-panel-badge.is-earned{color:#ffe285;border-color:#987133;background:linear-gradient(145deg,#322410,#131009)}
+.training-panel-badge:not(.is-earned) .training-cover{filter:grayscale(1);opacity:.55}
+.training-panel-badge-status{font-size:.7rem;font-weight:750}
+.training-page .training-badge-earned{color:#ffe285;border:1px solid #725a29;border-radius:6px;padding:.2rem .45rem;display:inline-block;font-size:.78rem;font-weight:750}
+.training-badge-shelf>details>summary{padding:.7rem 0;cursor:pointer}
