@@ -50,7 +50,7 @@ import {trainer as hoch108} from './hochiki-firenet-plus.mjs?findr_release=0.47.
 
 import {trainer as spc109} from './acre-vanderbilt-spc-comfort-keypad.mjs?findr_release=0.43.109';
 
-import {trainer as junior110} from './global-fire-junior-v4.mjs?findr_release=0.46.99';
+import {trainer as junior110} from './global-fire-junior-v4.mjs?findr_release=0.47.12-junior-queues';
 
 import {trainer as ems111} from './ems-smartcell-control-panel.mjs?findr_release=0.46.98';
 

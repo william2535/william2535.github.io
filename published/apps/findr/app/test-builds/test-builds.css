@@ -3019,3 +3019,10 @@ button.iq145-tab{cursor:pointer;touch-action:manipulation}
 
 .tyco128-inset .tyco128-log-controls{display:flex;gap:.25rem;flex-wrap:wrap}
 .tyco128-inset .tyco128-log-controls button,.tyco128-demo button{padding-inline:.45rem;min-height:44px}
+
+/* JUNIOR V4 review keys: solid training highlights replace physical flash. */
+.gfe110-queue button{display:flex;align-items:center;gap:.3em;min-height:44px;min-width:0;padding:.25em .45em;border:1px solid #53685a;border-radius:.2rem;background:#f3f6ef;color:#182c22;font:inherit;text-align:left;touch-action:manipulation}
+.gfe110-queue button::before{content:"";width:.65em;height:.65em;flex:none;border-radius:50%;background:#8d9995}
+.gfe110-queue [data-queue-status="pending"]::before,.gfe110-queue [data-queue-status="reviewed"]::before{background:#d18c20}
+.gfe110-queue [data-key="review-fire"]:is([data-queue-status="pending"],[data-queue-status="reviewed"])::before{background:#c7353d}
+.gfe110-queue [data-queue-status="pending"]::before{outline:1px dotted currentColor;outline-offset:2px}

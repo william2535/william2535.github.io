@@ -3,7 +3,7 @@ import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../v
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.7-cf3000-status';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.47.11-mzx125-log';
+import {trainers} from './registry.mjs?findr_release=0.47.12-junior-queues';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -2041,7 +2041,7 @@ function gfe110Fascia(){
       <div class="gfe110-status" aria-label="Reference indicators"><b>Status</b>${['Fire','Fault','Pre-alarm','Test','Disabled','System On'].map(x=>`<span><i class="${x==='System On'?'gfe110-power':''}"></i>${esc(x)}</span>`).join('')}</div>
       <div class="gfe110-center"><div class="gfe110-zones" aria-label="Numbered zone indicators">${zones}</div><div class="gfe110-title">JUNIOR <small>FIRE ALARM CONTROL PANEL</small></div>
         <div class="lcd gfe110-lcd" role="status" aria-live="polite" aria-atomic="true"></div></div>
-      <div class="gfe110-queue" aria-label="Queue review buttons are reference only"><b>Queue review</b><span>Fire</span><span>Fault</span><span>Test</span><span>Disabled</span></div>
+      <div class="gfe110-queue" aria-label="Queue Review"><b>Queue review</b><button type="button" data-key="review-fire" aria-label="Queue Review: Fire">Fire</button><button type="button" data-key="review-fault" aria-label="Queue Review: Fault">Fault</button><span title="Reference only">Test</span><span title="Reference only">Disabled</span></div>
       <div class="gfe110-keys" role="group" aria-label="Historic Log navigation"><span aria-hidden="true">▲</span><button type="button" data-key="back" aria-label="Escape">Esc</button><button type="button" data-key="enter" aria-label="Enter">Enter</button><span aria-hidden="true">▼</span></div>
       <div class="gfe110-static" aria-label="Other controls are inactive"><i></i><i></i><i></i><span>Reference controls</span></div>
     </div>
@@ -2985,6 +2985,13 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     if (dx) cursorLabel=screen.matrix ? screen.matrix[screen.selected[0]][screen.selected[1]]
       : screen.rows?.[screen.selectedRow] || screen.current || '';
     if (zp || st || mx4 || duo || cpa || haes || cast || xfp || pearl || pr65 || axis || twin || id2 || p63 || d20 || p61 || xt2 || m690 || s98 || r8p || vr8 || emin || sl10 || t5 || o40 || ag4 || air || exg || cf3 || ca104 || se105 || ax106 || hk107 || ho108 || sp109 || gf110 || em111 || fc112 || dh113 || zt114 || ap115 || ai116 || bo117) cursorLabel=screen.current || '';
+    if(gf110)for(const kind of ['fire','fault']){
+      const button=content.querySelector('.gfe110-queue [data-key="review-'+kind+'"]');
+      const status=screen.queueIndicators?.[kind]||'inactive';
+      button.dataset.queueStatus=status;
+      button.setAttribute('aria-label','Queue Review: '+(kind==='fire'?'Fire':'Fault'));
+      button.title={inactive:'No queued sample',pending:'Unread samples',reviewed:'All samples reviewed; events remain active'}[status];
+    }
     if (mx || mx4) {
       const value=Number.isFinite(screen.lcdContrast)?Math.max(0,Math.min(10,screen.lcdContrast)):null;
       lcd.style.filter=screen.lcdInverted?'invert(1)':value!==null&&value!==5?'contrast('+(0.75+value*0.05).toFixed(2)+')':'';
