@@ -25441,6 +25441,15 @@ function suggestedHeight(k){
   const {dx,dy}=ray.face;
   return gap*Math.hypot(dx,dy)/Math.max(.00001,Math.abs(cs*dy-sn*dx));
  }
+ // Fixed fittings use the same wall-parallel symbol angle as 2D placement.
+ // Coverage devices and directional markers keep the engineer's chosen aim.
+ function walkWallSymbolAngle(type,face){
+  if(face?.kind!=='wall'||isCameraType(type)||isDirectionalIntruder(type)||intruderCoverageKind(type)||
+     zsMarker3d(type)||['fireEvacExit','fireEvacArrow','fireWayfindingSign','beam','fireBeamReflector'].includes(type))return null;
+  const {dx,dy}=face;
+  if(Math.abs(dx)<1e-9)return Math.abs(dy)<1e-9?null:90;
+  return Math.atan2(dx<0?-dy:dy,Math.abs(dx))*180/Math.PI;
+ }
  function mountPoint(ray,cs,sn){
   const type=kit.slice(1),kind=devicePart(type),surface=zsMount3d(type),ceiling=surface==='ceiling';
   const roof=ceiling&&walkRoof(site,layout);
@@ -25464,9 +25473,10 @@ function suggestedHeight(k){
   const x=at.x+cs*reach,y=at.y+sn*reach;
   if(reach<.05||x<.02||y<.02||x>site.w-.02||y>site.h-.02)return null;
   if(roof)mountHeight=Math.max(.1,roof.at(x,y)-equipmentMesh(kind).top-roofDrop);
-  const rotation=((Math.round((yaw/Math.PI*180+180)/5)*5+turn*45)%360+360)%360;
+  const wallAngle=wall?walkWallSymbolAngle(type,ray.face):null;
+  const rotation=wallAngle??((Math.round((yaw/Math.PI*180+180)/5)*5+turn*45)%360+360)%360;
   const clear=!devices.some(o=>Math.hypot(o.x-x,o.y-y)<.16&&Math.abs((layout.byId?.get(o.id)?.z??heightOf(o))-mountHeight)<.16);
-  return {type,x,y,z:mountHeight,rotation,kind,wall,clear};
+  return {type,x,y,z:mountHeight,rotation,kind,wall,clear,alignedToWall:wallAngle!==null};
  }
  btn('InstallModel').onchange=()=>{
   if(!installModel||!deviceTool())return;
@@ -26617,7 +26627,7 @@ function suggestedHeight(k){
    update('Info','textContent',devices.length+(devices.length===1?' device · ':' devices · ')+(ghost?.wall?'Wall':zsMount3d(type)==='ceiling'?'Ceiling':zsMount3d(type)==='floor'?'Floor':'Free placement')+' · '+(ghost?.rotation||0)+'°');
    update('Remove','disabled',true);
   }
-  update('Rotate','textContent','Turn 45°');update('Undo','disabled',!steps.length);
+  update('Rotate','textContent',ghost?.alignedToWall?'Wall aligned':'Turn 45°');update('Undo','disabled',!steps.length);
   update('Origin','hidden',true);update('Save','disabled',false);
  }
  // The overhead editor uses exactly the same normalised footprints as the walk editor.
@@ -26926,7 +26936,10 @@ function suggestedHeight(k){
   page=0;category.value='';query.value='';showItems();library.showModal();btn('Dismiss').focus();
  };
  btn('Rotate').onclick=()=>{
-  if(deviceTool()){turn=(turn+1)%8;dirty=true;return;}
+  if(deviceTool()){
+   if(ghost?.alignedToWall){say('This fitting follows the wall angle.');return;}
+   turn=(turn+1)%8;dirty=true;return;
+  }
   if(aim&&furnishings[aim.type]){
    const next={...aim,rot:((aim.rot||0)+1)%4};
    if(!allowed(next,aim)){say('No space to turn this item.');return;}
