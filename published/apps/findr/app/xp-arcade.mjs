@@ -7,7 +7,7 @@ const panelsById=new Map(ARCADE_PANELS.map(panel=>[panel.id,panel]));
 const LOGO={id:'findr-logo',title:'FINDR',icon:'./icons/icon-192.png'};
 const JACKPOT={id:'findr-jackpot',title:'JACKPOT',face:'5K'};
 // Cumulative boundaries out of 10,000: jackpot, logo trio, maker, panel, pair, single logo.
-const bands=Object.freeze([5,105,905,8205,8705,9705]);
+const bands=Object.freeze([5,105,905,8205,8705,9705,9805]);
 const weights=ARCADE_PANELS.map(p=>Math.max(1,Math.floor(5000/(p.menus+3)**.9)));
 const total=weights.reduce((a,b)=>a+b,0);
 const brand=p=>p.title.split(' ')[0].toLowerCase();
@@ -28,14 +28,15 @@ export function slotAward(kind,panelId){
  if(kind==='jackpot')return SLOT_PAYOUT;
  if(kind==='logo'||kind==='combo'||kind==='pair')return ARCADE_STAKE;
  if(kind==='menu')return panelsById.get(panelId)?.menus??null;
+ if(kind==='right-logo')return 200;
  if(kind==='miss'||kind==='catch')return 0;
  return null;
 }
-export function settleArcadeSpin(kind,panelId,remaining=0){
+export function settleArcadeSpin(kind,panelId,remaining=0,remaining5=0,rightBoost=false){
  const award=slotAward(kind,panelId);
- if(award===null||!Number.isInteger(remaining)||remaining<0||remaining>5)throw Error('Invalid arcade outcome');
- const multiplier=remaining>0&&(kind==='jackpot'||kind==='menu')?2:1;
- return {paid:award*multiplier,multiplier,boost:kind==='pair'?5:Math.max(0,remaining-1)};
+ if(award===null||!Number.isInteger(remaining)||remaining<0||remaining>5||!Number.isInteger(remaining5)||remaining5<0||remaining5>3)throw Error('Invalid arcade outcome');
+ const multiplier=(kind==='jackpot'||kind==='menu')?(remaining5>0?5:remaining>0?2:1):1;
+ return {paid:award*multiplier,multiplier,boost:kind==='pair'?5:Math.max(0,remaining-1),boost5:kind==='right-logo'&&rightBoost?3:Math.max(0,remaining5-1)};
 }
 const sample=(source,draw)=>{
  const available=[...source];
@@ -58,10 +59,11 @@ export function slotResult(draw=uniformDraw){
   reels=[match,match,match];
   reels[draw(3)]=other;
  }else{
-  kind=spin<bands[5]?'catch':'miss';
+  kind=spin<bands[5]?'catch':spin<bands[6]?'right-logo':'miss';
   const pool=[...groups.values()];
   reels=sample(pool,draw).map(g=>g[draw(g.length)]);
   if(kind==='catch')reels[draw(3)]=LOGO;
+  if(kind==='right-logo')reels[1]=reels[2]=LOGO;
  }
  return {game:'slot',stake:ARCADE_STAKE,kind,panelId:panel?.id,reels:reels??[panel,panel,panel],payout:slotAward(kind,panel?.id)};
 }
@@ -104,6 +106,26 @@ function spinAudio(){
   const now=ctx.currentTime;
   gain.gain.cancelScheduledValues(now);
   if(cue==='quiet'){gain.gain.setTargetAtTime(0,now,.035);return;}
+  if(cue==='roll'){
+   tone.frequency.setValueAtTime(95,now);
+   second.frequency.setValueAtTime(153,now);
+   for(let i=0;i<7;i++){
+    gain.gain.setTargetAtTime(.022,now+i*.085,.010);
+    gain.gain.setTargetAtTime(.003,now+i*.085+.032,.013);
+   }
+   gain.gain.setTargetAtTime(0,now+.62,.04);
+   return;
+  }
+  if(cue==='catch'||cue==='win'){
+   const notes=cue==='win'?[292,392,523]:[235,298];
+   gain.gain.setTargetAtTime(.044,now,.018);
+   for(const [i,hz] of notes.entries()){
+    tone.frequency.setValueAtTime(hz,now+i*.075);
+    second.frequency.setValueAtTime(hz*1.5,now+i*.075);
+   }
+   gain.gain.setTargetAtTime(0,now+notes.length*.075,.065);
+   return;
+  }
   if(cue==='bonus'){
    gain.gain.setTargetAtTime(.06,now,.025);
    for(const [i,hz] of [196,247,294,392,494].entries()){
@@ -120,7 +142,7 @@ function spinAudio(){
 }
 async function animateReels(scope,reels,cue){
  const rack=scope.querySelector('.findr-reels'),windows=[...rack.querySelectorAll('[data-arcade-reel]')],columns=windowFaces(reels);
- const reduced=reducedMotion(),first=reels[0]===LOGO,second=first&&reels[1]===LOGO;
+ const reduced=reducedMotion(),first=reels[0]===LOGO,second=reels[1]===LOGO;
  const durations=[650,first?2300:815,second?4350:first?2450:980];
  rack.dataset.result='rolling';
  const suspense=(step)=>{
@@ -148,7 +170,7 @@ async function animateReels(scope,reels,cue){
    win.setAttribute('aria-label','Reel '+(i+1)+': '+reels[i].title);
    if(!scope.isConnected||reduced)return;
    if(i===0&&first)suspense(1);
-   if(i===1&&first)suspense(second?2:0);
+   if(i===1&&(first||second))suspense(second?2:0);
    if(i===2)suspense(0);
   }));
  }finally{suspense(0);}
@@ -183,8 +205,8 @@ const collector=(xp,count)=>`<aside class="findr-sack" aria-label="Logo collecto
  <circle data-sack-anchor cx="84" cy="81" r="1" fill="transparent"/>
  </svg>
  <div><small>LOGO TOOLBAG</small><strong data-sack-score>${fmt(xp)} XP</strong><small data-sack-count>${sackLabel(count)}</small></div></aside>`;
-async function collectLogo(scope){
- const symbol=scope.querySelector('[data-symbol="findr-logo"] .is-centre img'),anchor=scope.querySelector('[data-sack-anchor]'),cup=scope.querySelector('[data-sack-cup]'),engineer=scope.querySelector('.findr-sack__engineer');
+async function collectLogo(scope,win){
+ const symbol=win.querySelector('.is-centre img'),anchor=scope.querySelector('[data-sack-anchor]'),cup=scope.querySelector('[data-sack-cup]'),engineer=scope.querySelector('.findr-sack__engineer');
  if(!symbol||!anchor||!cup||!engineer||reducedMotion()||!symbol.animate||document.hidden)return;
  const pole=engineer.querySelector('[data-collector-pole]'),arm=engineer.querySelector('[data-collector-arm]');
  const from=symbol.getBoundingClientRect(),bag=anchor.getBoundingClientRect(),mouth=cup.getBoundingClientRect(),rect=engineer.getBoundingClientRect();
@@ -232,9 +254,10 @@ async function collectLogo(scope){
  }finally{svg.remove();pole.removeAttribute('data-pole-lifted');arm?.classList.remove('is-reaching');symbol.style.removeProperty('visibility');}
 }
 const describe=(roll,receipt)=>{
- const boosted=receipt.multiplier===2?'2× boost · ':'';
+ const boosted=receipt.multiplier>1?receipt.multiplier+'× boost · ':'';
  if(roll.kind==='pair')return 'Two matching panels: 15 XP refunded. 2× winnings for the next five spins.';
  if(roll.kind==='catch')return 'Logo caught! '+fmt(receipt.catchXP)+' XP added to the toolbag.';
+ if(roll.kind==='right-logo')return 'Right pair caught! '+fmt(receipt.catchXP)+' XP banked, 200 XP paid. 5× panel and jackpot prizes for your next three spins.';
  if(roll.kind==='logo'){
   const fill=receipt.retryBonus?'Three FINDR logos. Bonus Lab rematch!':receipt.newBonus?'Three FINDR logos! Bonus Lab unlocked.':'Three FINDR logos.';
   return fill+' 15 XP returned.'+(receipt.sackPaid?' Toolbag prize: '+fmt(receipt.sackPaid)+' XP.':'');
@@ -244,15 +267,15 @@ const describe=(roll,receipt)=>{
  if(roll.kind==='menu')return boosted+panelsById.get(roll.panelId).title+' match: '+fmt(receipt.paid)+' XP paid.';
  return 'No match.';
 };
-const boostLabel=n=>n>0?'2× winnings · '+n+' spin'+(n===1?'':'s')+' left':'';
-export function renderXpArcade(balance,boost=0,collectorXP=0,collectorCount=0){
+const boostLabel=(n,n10=0)=>n10>0?'5× panel & jackpot prizes · '+n10+' spin'+(n10===1?'':'s')+' left':n>0?'2× panel & jackpot prizes · '+n+' spin'+(n===1?'':'s')+' left':'';
+export function renderXpArcade(balance,boost=0,collectorXP=0,collectorCount=0,boost5=0){
  const amount=Math.max(0,Number(balance)||0),broke=amount<ARCADE_STAKE;
  return `<section class="findr-arcade" aria-labelledby="findr-arcade-title">
  <header class="findr-arcade__head"><div class="findr-arcade__brand"><img src="./icons/icon-192.png" alt="" width="23" height="23">FINDR</div><h2 id="findr-arcade-title">XP Arcade</h2><p>3 reels · 1 payline</p></header>
  <div class="findr-arcade__card">
  ${reelRow()}
  <div class="findr-arcade__deck">${collector(collectorXP,collectorCount)}<div class="findr-arcade__wallet"><small>XP BALANCE</small><span class="findr-arcade__balance" data-arcade-balance aria-label="Rank XP balance">${fmt(amount)} XP</span></div></div>
- <p class="findr-arcade__boost" data-arcade-boost ${boost?"":"hidden"}>${boostLabel(boost)}</p>
+ <p class="findr-arcade__boost" data-arcade-boost ${boost||boost5?"":"hidden"}>${boostLabel(boost,boost5)}</p>
  <button class="findr-arcade__spin" type="button" data-xp-arcade="slot" aria-label="Spin for 15 XP"${broke?' disabled':''}><span>Spin</span><small>15 XP</small></button><p class="findr-arcade__low" data-arcade-low ${broke?'':'hidden'}>You need at least 15 XP to play.</p>
  <div class="findr-arcade__result" data-arcade-result="slot" role="status" aria-live="polite"></div>
  <details class="findr-arcade__paytable"><summary>Paytable &amp; odds</summary>
@@ -260,18 +283,18 @@ export function renderXpArcade(balance,boost=0,collectorXP=0,collectorCount=0){
  <ul><li><strong>73% Panel match:</strong> three of the same emulator pay 1 XP for each entry in its published Menu Map. Smaller maps land more often. Some matches pay less than the 15 XP stake.</li>
  <li><strong>8% Maker combo:</strong> three different models from one maker return 15 XP.</li>
  <li><strong>1% Three FINDR logos:</strong> three logos return 15 XP, pay out the toolbag, and can unlock the Bonus Lab. Another match can restart an unfinished challenge after time runs out, but the reward can only be claimed once per level.</li>
- <li><strong>0.05% Jackpot:</strong> three gold 5K tiles pay 5,000 XP total.</li><li><strong>5% Pair:</strong> exactly two identical panels refund 15 XP and give 2× panel and jackpot prizes on the next five spins. A new pair refreshes the boost to five; it doesn’t stack. Refunds and Bonus Lab XP aren’t doubled.</li><li><strong>10% Single FINDR logo:</strong> bank 500–750 XP in the toolbag. It pays out only when three FINDR logos land.</li><li><strong>2.95% No match:</strong> lose the 15 XP stake without adding to the toolbag.</li></ul>
+ <li><strong>0.05% Jackpot:</strong> three gold 5K tiles pay 5,000 XP total.</li><li><strong>5% Pair:</strong> exactly two identical panels refund 15 XP and give 2× panel and jackpot prizes on the next five spins. A new pair refreshes the boost to five; it doesn’t stack. Boosts count down on each spin, never multiply together, and don’t apply to refunds, the toolbag or Bonus Lab XP.</li><li><strong>10% Single FINDR logo:</strong> bank 500–750 XP in the toolbag. It pays out only when three FINDR logos land.</li><li><strong>1% Right-side FINDR pair:</strong> get 200 XP, bank both logos and get 5× panel and jackpot prizes on the next three spins.</li><li><strong>1.95% No match:</strong> lose the 15 XP stake without adding to the toolbag.</li></ul>
  <details><summary>All panel payouts</summary><ul>${ARCADE_PANELS.map(p=>'<li>'+esc(p.title)+' · '+fmt(p.menus)+' XP</li>').join('')}</ul></details>
  </details>
  <p class="findr-arcade__notice">In-app XP only. No purchases, trading or cash-out.</p></div></section>`;
 }
 export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=uniformDraw}={}){
  let busy=false;
- const updateControls=(scope,balance,boost)=>{
+ const updateControls=(scope,balance,boost,boost5=0)=>{
   scope.querySelector('[data-xp-arcade]').disabled=busy||balance<ARCADE_STAKE;
   scope.querySelector('[data-arcade-balance]').textContent=fmt(balance)+' XP';
   scope.querySelector('[data-arcade-low]').hidden=balance>=ARCADE_STAKE;
-  if(Number.isInteger(boost)){const label=scope.querySelector('[data-arcade-boost]');label.hidden=boost<=0;label.textContent=boostLabel(boost);}
+  if(Number.isInteger(boost)){const label=scope.querySelector('[data-arcade-boost]');label.hidden=boost<=0&&boost5<=0;label.textContent=boostLabel(boost,boost5);}
  };
  function handle(event){
   const button=event.target.closest?.('button[data-xp-arcade]');
@@ -292,11 +315,16 @@ export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=
     if(!Number.isSafeInteger(saved?.balance)||saved.balance<0)throw Error('Could not display the updated balance. Reopen your profile.');
     if(app.contains(scope)){
      outlet.textContent='Reels spinning…';
+     cue('roll');
      await animateReels(scope,reels,cue);
-     if(receipt.kind==='catch'){
-      await collectLogo(scope);
-      const caught=scope.querySelector('[data-symbol=findr-logo]');
-      if(caught){caught.setAttribute('data-sack-caught','');caught.setAttribute('aria-label','FINDR logo collected');caught.querySelector('.is-centre>span').textContent='Caught';}
+     if(receipt.kind==='catch'||receipt.kind==='right-logo'){
+      for(const caught of scope.querySelectorAll('[data-symbol=findr-logo]')){
+       cue('catch');
+       await collectLogo(scope,caught);
+       caught.setAttribute('data-sack-caught','');
+       caught.setAttribute('aria-label','FINDR logo collected');
+       caught.querySelector('.is-centre>span').textContent='Caught';
+      }
      }
      scope.querySelector('.findr-reels').dataset.result=receipt.kind;
      if((saved.newBonus||saved.retryBonus)&&scope.isConnected&&!document.hidden){
@@ -307,6 +335,17 @@ export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=
       try{await pause(reducedMotion()?300:720);}finally{banner.remove();}
       saved.autoBonus=scope.isConnected&&!document.hidden;
      }
+     if(saved.rightBoost&&scope.isConnected&&!document.hidden){
+      cue('bonus');
+      const banner=document.createElement('div');banner.className='findr-arcade__bonus-reveal';
+      banner.setAttribute('aria-hidden','true');banner.textContent='5× BOOST!';
+      scope.append(banner);outlet.textContent='5× prizes for the next three spins.';
+      try{await pause(reducedMotion()?300:900);}finally{banner.remove();}
+     }
+     if(!saved.middleBoost&&!saved.rightBoost&&!saved.newBonus&&!saved.retryBonus&&saved.paid>ARCADE_STAKE&&!document.hidden){
+      cue('win');
+      await pause(330);
+     }
      outlet.textContent=describe(receipt,saved)+(saved.levelUp?' Level '+saved.levelUp+' reached. Spendable XP reset.':'');
     }
    }catch(e){if(app.contains(scope))outlet.textContent=e?.message||'Could not save the spin.';}
@@ -315,7 +354,7 @@ export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=
     busy=false;
     if(app.contains(scope)){
      if(saved&&Number.isSafeInteger(saved.balance)&&saved.balance>=0){
-      updateControls(scope,saved.balance,saved.boost);
+      updateControls(scope,saved.balance,saved.boost,saved.boost5);
       const score=scope.querySelector('[data-sack-score]'),label=scope.querySelector('[data-sack-count]');
       if(score&&label&&Number.isInteger(saved.collectorXP)){
        score.textContent=fmt(saved.collectorXP)+' XP';label.textContent=sackLabel(saved.collectorCount);
