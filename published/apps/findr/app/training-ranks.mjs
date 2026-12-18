@@ -88,8 +88,25 @@ export function paperRankIds(state,bank){
  const completed=(Array.isArray(state?.runs)?state.runs:[]).filter(r=>allowed.has(r.paperId)&&paperRankPass(r)).map(r=>r.paperId);
  return [...new Set([...saved,...completed].filter(id=>allowed.has(id)))];
 }
+const virginCycle=Object.freeze({prestige:0,season:'',arcadeSeq:0,arcadeDelta:0});
+export function validRankCycle(m){
+ return !!m&&Number.isSafeInteger(m.prestige)&&m.prestige>=0&&m.prestige<=3999&&
+ typeof m.season==='string'&&(m.prestige===0?m.season==='':/^[a-z0-9-]{8,80}$/i.test(m.season))&&
+ Number.isSafeInteger(m.arcadeSeq)&&m.arcadeSeq>=0&&m.arcadeSeq<=10000000&&
+ Number.isSafeInteger(m.arcadeDelta)&&Math.abs(m.arcadeDelta)<=m.arcadeSeq*10000&&
+ (m.badges===undefined||Array.isArray(m.badges)&&m.badges.length<=500&&new Set(m.badges.map(b=>b?.id)).size===m.badges.length&&m.badges.every(b=>typeof b?.id==='string'&&/^[a-z0-9][a-z0-9._:-]{0,159}$/i.test(b.id)&&Number.isSafeInteger(b.at)&&b.at>=0&&b.at<=8640000000000000))&&
+ (m.walk===undefined||m.walk?.unlocked===true&&typeof m.walk.claimed==='boolean'&&Number.isSafeInteger(m.walk.deadline)&&m.walk.deadline>=0&&m.walk.deadline<=8640000000000000&&(m.walk.scenario===undefined||typeof m.walk.scenario==='string'&&/^[a-z0-9-]{1,40}$/.test(m.walk.scenario)));
+}
+export const rankCycle=practice=>validRankCycle(practice?.rankMeta)?practice.rankMeta:virginCycle;
+export function romanPrestige(n){
+ let out='';
+ for(const [value,glyph] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]){
+  while(n>=value){n-=value;out+=glyph;}
+ }
+ return out;
+}
 export function revisionRankCredits(state,bank){
- const result={xp:0};
+ const result={xp:0,rankMeta:rankCycle(state),engaged:!!state?.runs?.some(r=>Object.keys(r.answers??{}).length>0)};
  for(const [kind,[name]] of Object.entries(kinds)){
   const ids=rankBucketIds(state,bank,kind);result[name]=ids.length;
   result.xp+=ids.reduce((sum,id)=>sum+savedRevisionXP(state,kind,id),0);
@@ -177,7 +194,7 @@ export function fieldRank(progress,courses,revision={}) {
   // tiers that cannot fit a partial catalogue are not duplicated in the ladder.
   const marks=milestones.map((m,i)=>i ? Math.min(m,Math.max(0,total-(milestones.length-i))) : 0);
   marks.push(total);
-  const earned=courseXP+revisionRankXP(revision),credits=earned/LESSON_XP;
+  const earned=Math.max(0,courseXP+revisionRankXP(revision)+(revision.rankMeta?.arcadeDelta??0)),credits=earned/LESSON_XP;
   let index=0;
   if(total>0)for(let i=1;i<marks.length;i++)if(marks[i]>0 && credits>=marks[i])index=i;
   return {cleared,total,credits,index,marks,earned};
@@ -199,7 +216,8 @@ export function lessonRankXP(progress,c,lessonId,deck) {
 export function renderHeaderRank(progress,courses,revision) {
  const {index,earned,total}=fieldRank(progress,courses,revision);
  if(!total)return null;
- return {index,earned,name:names[index],icon:icons[index],label:xp(earned)};
+ const prestige=revision?.rankMeta?.prestige??0;
+ return {index,earned,name:names[index],icon:icons[index],label:xp(earned),prestige,roman:romanPrestige(prestige)};
 }
 export function renderXpGuide(){
  const base=FULL_PAPER_XP,top=maxRoll(base),fire=withFire(top);
@@ -223,11 +241,11 @@ export function renderXpGuide(){
    <div><dt>Full mock paper</dt><dd>Pass ${FULL_PAPER_PASS}/60 · ${base} base · ${range(base)} before fire</dd></div>
    <div><dt>Built-in panel course</dt><dd>${LESSON_XP}–${LESSON_XP+50} base per required lesson or final check: start at 50, add 5 per required task after the first 2 (first 6 for the final check), cap at 100. The course badge adds those rewards together.</dd></div>
   </dl>
-  <p class="training-xp-fine">Offers rotate when you reopen a list. The three highest available in each list get fire; ties go alphabetically. Each reward pays once. Imported courses and App Hub videos don’t count towards FINDR rank.</p>
+  <p class="training-xp-fine">Offers rotate when you reopen a list. The three highest available in each list get fire; ties go alphabetically. Each reward pays once per Prestige run. Imported courses and App Hub videos don’t count towards FINDR rank.</p>
  </aside>`;
 }
-export function renderFieldRank(progress,courses,{open=false,quizzes=0,papers=0,mocks=0,xp:stored,headerless=false}={}) {
-  const {cleared,total,credits,index,marks,earned}=fieldRank(progress,courses,{quizzes,papers,mocks,xp:stored});
+export function renderFieldRank(progress,courses,{open=false,quizzes=0,papers=0,mocks=0,xp:stored,rankMeta,headerless=false}={}) {
+  const {cleared,total,credits,index,marks,earned}=fieldRank(progress,courses,{quizzes,papers,mocks,xp:stored,rankMeta});
   if(!total)return '';
   const icon=(i,size)=>'<img width="'+size+'" height="'+size+'" alt="" src="'+icons[i]+'">';
   const until=marks[index+1];
@@ -237,5 +255,5 @@ export function renderFieldRank(progress,courses,{open=false,quizzes=0,papers=0,
     '<div class="training-rank-body"><p><strong>'+cleared+' / '+total+'</strong> lessons complete · <strong>'+quizzes+'</strong> quiz '+(quizzes===1?'section':'sections')+' complete · <strong>'+papers+'</strong> full '+(papers===1?'paper':'papers')+' passed · <strong>'+mocks+'</strong> quick '+(mocks===1?'mock':'mocks')+' complete'+(until===undefined?' · Top rank reached':' · '+xp(until*LESSON_XP-earned)+' to '+names[index+1])+'</p>'+
     '<progress value="'+fill+'" max="100" aria-label="Progress to next rank"></progress>'+
     '<ol>'+names.map((name,i)=>i>0&&i<names.length-1&&marks[i]===0?'':'<li'+(i===index?' aria-current="step"':'')+'>'+icon(i,26)+'<span>'+name+'</span><small>'+xp(marks[i]*LESSON_XP)+'</small></li>').join('')+'</ol>'+
-    '<p>Practice rank, not a qualification.</p></div>'+(headerless?'</section>':'</details>');
+    '<p>'+(rankMeta?.arcadeDelta?'XP Arcade net: '+(rankMeta.arcadeDelta>0?'+':'−')+xp(Math.abs(rankMeta.arcadeDelta))+'. ':'')+'Practice rank, not a qualification.</p></div>'+(headerless?'</section>':'</details>');
 }

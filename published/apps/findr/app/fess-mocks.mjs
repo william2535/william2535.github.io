@@ -1,6 +1,6 @@
 import {createCourseLibrary} from './training-catalogue.mjs';
 import {createTrainingStore} from './training-store.mjs';
-import {quizRankIds,paperRankIds,paperRankPass,revisionRankCredits,revisionRankXP,fieldRank,fieldRankTitle,renderXpRosette,rotateOffers,rankBucketIds,savedRevisionXP,captureRevisionAwards,validOffer,FULL_PAPER_XP} from './training-ranks.mjs?findr_release=xp-guide';
+import {quizRankIds,paperRankIds,paperRankPass,revisionRankCredits,revisionRankXP,fieldRank,fieldRankTitle,renderXpRosette,rotateOffers,rankBucketIds,savedRevisionXP,captureRevisionAwards,rankCycle,validOffer,FULL_PAPER_XP} from './training-ranks.mjs?findr_release=prestige-slot';
 import {setting,setSetting,compareAndSetSetting} from './db.mjs';
 import {validateFessBank,createFessPersistence,createFessRun,answerFessQuestion,advanceFessQuestion,fessScore,retryFessMissed,markFessUnderstood,confirmFessUnderstanding,fessUnderstanding} from './fess-mock-engine.mjs?findr_release=weighted-xp';
 import {createFessPaper,answerFessPaper,navigateFessPaper,finishFessPaper,paperRemainingMs,paperScore} from './fess-paper-engine.mjs';
@@ -108,6 +108,7 @@ export function createFessMocksController({app,toast=()=>{},read=setting,write=s
   for(const [id,value] of newById)if(!oldById.has(id))edits.set(id,{old:undefined,value});
   const soundChanged=before.soundEnabled!==next.soundEnabled;
   return latest=>{
+   if(rankCycle(latest).season!==rankCycle(before).season)return null;
    const rows=new Map(latest.runs.map(r=>[r.id,r]));
    let activeRunId=latest.activeRunId;
    for(const [id,{old,value}] of edits){
