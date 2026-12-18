@@ -1,3 +1,4 @@
+import {ARCADE_DEPTH} from './xp-arcade-depth.mjs?findr_release=reel-depth';
 import {ARCADE_PANELS} from './xp-arcade-catalogue.mjs?findr_release=bonus-countdown';
 export const ARCADE_STAKE=15;
 export const SLOT_PAYOUT=5000;
@@ -24,6 +25,19 @@ for(const p of ARCADE_PANELS){
  groups.get(key).push(p);
 }
 const combos=[...groups.values()].filter(g=>g.length>=3);
+const payoutBands=new Map();
+const depth=p=>Math.min(12,Math.max(1,Math.round(Math.sqrt(ARCADE_DEPTH[p.id]??1))));
+for(const p of ARCADE_PANELS){
+ const rows=payoutBands.get(p.menus)||[];rows.push(p);payoutBands.set(p.menus,rows);
+}
+const groupDepth=g=>Math.max(1,Math.round(g.reduce((sum,p)=>sum+depth(p),0)/g.length));
+const cosmeticDraw=n=>Math.floor(Math.random()*n);
+function weighted(items,draw,weight=depth){
+ if(items.length===1)return items[0];
+ const w=items.map(weight);
+ let ticket=draw(w.reduce((a,b)=>a+b,0));
+ return items[w.findIndex(n=>(ticket-=n)<0)];
+}
 export function uniformDraw(size,fill=word=>globalThis.crypto.getRandomValues(word)){
  if(!Number.isSafeInteger(size)||size<1||size>2**32)throw new RangeError('Invalid draw size');
  const bound=Math.floor(2**32/size)*size,word=new Uint32Array(1);
@@ -44,9 +58,12 @@ export function settleArcadeSpin(kind,panelId,remaining=0,remaining5=0,rightBoos
  const multiplier=(kind==='jackpot'||kind==='menu')?(remaining5>0?5:remaining>0?2:1):1;
  return {paid:award*multiplier,multiplier,boost:kind==='pair'?5:Math.max(0,remaining-1),boost5:kind==='right-logo'&&rightBoost?3:Math.max(0,remaining5-1)};
 }
-const sample=(source,draw)=>{
+const sample=(source,draw,weight=depth)=>{
  const available=[...source];
- return [0,1,2].map(()=>available.splice(draw(available.length),1)[0]);
+ return [0,1,2].map(()=>{
+  const item=weighted(available,draw,weight);
+  available.splice(available.indexOf(item),1);return item;
+ });
 };
 const maxLogoOdds=69;
 const logoOddsSteps=n=>Number.isInteger(n)?Math.max(0,Math.min(maxLogoOdds,n)):0;
@@ -59,12 +76,14 @@ export function slotResult(draw=uniformDraw,logoOddsCount=0,forcedLoss=false){
  let kind,panel,reels,pickup;
  if(spin<bands[0]){kind='jackpot';panel=JACKPOT;}
  else if(spin<bands[1]+extra){kind='logo';panel=LOGO;}
- else if(spin<bands[2]+extra){kind='combo';reels=sample(combos[draw(combos.length)],draw);}
+ else if(spin<bands[2]+extra){kind='combo';reels=sample(weighted(combos,draw,groupDepth),draw);}
  else if(spin<bands[3]){
   kind='menu';
   let pick=draw(total);
   const index=weights.findIndex(w=>(pick-=w)<0);
-  panel=ARCADE_PANELS[index];
+  // Draw the same payout as before, then favour the richer emulator among
+  // panels with that exact payout. The appearance update cannot inflate XP.
+  panel=weighted(payoutBands.get(ARCADE_PANELS[index].menus),draw);
  }else if(spin<bands[4]){
   kind='pair';
   const [match,other]=sample(ARCADE_PANELS,draw);
@@ -73,7 +92,7 @@ export function slotResult(draw=uniformDraw,logoOddsCount=0,forcedLoss=false){
  }else{
   kind=spin<bands[5]?'catch':spin<bands[6]?'right-logo':spin<bands[7]?'tool':'miss';
   const pool=[...groups.values()];
-  reels=sample(pool,draw).map(g=>g[draw(g.length)]);
+  reels=sample(pool,draw,groupDepth).map(g=>weighted(g,draw));
   if(kind==='catch'){
    const oneLogo=spin-bands[4];
    reels[oneLogo<230?0:oneLogo<330?1:2]=LOGO;
@@ -93,9 +112,11 @@ const panelFace=panel=>panel.face?'<b class="findr-reel__jackpot">'+esc(panel.fa
 const windowFaces=(reels,pickup)=>{
  const scenery=ARCADE_PANELS.filter(p=>!reels.includes(p));
  return reels.map((panel,i)=>{
-  const seed=[...panel.id].reduce((n,c)=>n+c.charCodeAt(0),0);
-  const take=s=>scenery.splice(s%scenery.length,1)[0];
-  const column=[take(seed+i*17),panel,take(seed+i*31+19)];
+  const take=()=>{
+   const picked=weighted(scenery,cosmeticDraw);
+   scenery.splice(scenery.indexOf(picked),1);return picked;
+  };
+  const column=[take(),panel,take()];
   if(pickup?.column===i)column[pickup.row]=pickup.tool;
   return column;
  });
@@ -179,7 +200,7 @@ async function animateReels(scope,reels,cue,pickup){
    if(!reduced&&typeof track.animate==='function'){
     const height=track.firstElementChild?.getBoundingClientRect().height;
     if(height>0){
-     const route=Array.from({length:Math.min(16,Math.round(durations[i]/95))},(_,step)=>ARCADE_PANELS[(i*29+step*7+4)%ARCADE_PANELS.length]);
+     const route=Array.from({length:Math.min(16,Math.round(durations[i]/95))},(_,step)=>weighted(ARCADE_PANELS,cosmeticDraw));
      const offset=(track.children.length+route.length)*height;
      track.insertAdjacentHTML('beforeend',route.map(p=>cell(p,'is-preview')).join('')+final);
      const ride=track.animate([{transform:'translateY(0)'},{transform:`translateY(-${offset}px)`}],
@@ -305,7 +326,7 @@ export function renderXpArcade(balance,boost=0,collectorXP=0,collectorCount=0,bo
  <div class="findr-arcade__result" data-arcade-result="slot" role="status" aria-live="polite"></div>
  <button class="findr-shop-trigger" type="button" data-shop-open>Credit Shop</button>
  <details class="findr-arcade__paytable"><summary>Paytable &amp; odds</summary>
- <p>One linked draw across three reels. The centre row is the only payline. Each spin costs 15 XP. Single logos and hand tools grow the toolbag without paying immediately. Each FINDR logo caught adds 1 percentage point to the next spin’s three-logo odds, capped at 69.7%. The right-side pair adds 2 points. Hand tools and banked XP don’t affect the odds. Three FINDR logos reset the chance to 0.7%. The extra chance comes from ordinary panel matches. After five consecutive spins that pay more than 15 XP each, the following spin always loses its 15 XP stake, regardless of the normal odds below. You’re warned before spinning. Refunds, catches and losses break the streak.</p>
+ <p>One linked draw across three reels. The centre row is the only payline. More interactive emulators are favoured on the reels without changing the odds of each XP payout. Each spin costs 15 XP. Single logos and hand tools grow the toolbag without paying immediately. Each FINDR logo caught adds 1 percentage point to the next spin’s three-logo odds, capped at 69.7%. The right-side pair adds 2 points. Hand tools and banked XP don’t affect the odds. Three FINDR logos reset the chance to 0.7%. The extra chance comes from ordinary panel matches. After five consecutive spins that pay more than 15 XP each, the following spin always loses its 15 XP stake, regardless of the normal odds below. You’re warned before spinning. Refunds, catches and losses break the streak.</p>
  <ul><li><strong><span data-arcade-panel-odds>${oddsDisplay(logoOddsCount).panel}</span> Panel match:</strong> three of the same emulator pay 1 XP for each entry in its published Menu Map. Smaller maps land more often. Some matches pay less than the 15 XP stake.</li>
  <li><strong>8% Maker combo:</strong> three different models from one maker return 15 XP.</li>
  <li><strong><span data-arcade-logo-odds>${oddsDisplay(logoOddsCount).bonus}</span> Three FINDR logos:</strong> three logos return 15 XP, pay out the toolbag, and can unlock the Bonus Lab. Another match can restart an unfinished challenge after time runs out, but the reward can only be claimed once per level.</li>

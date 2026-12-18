@@ -1,10 +1,10 @@
 import {SURPRISE_ID,SURPRISE_LESSON,SURPRISE_XP,createSurprise,savedSurprise,eligibleSurprise,surprisePool} from './training-surprise.mjs?findr_release=surprise-round';
 import {createXpBreakShop,SHOP_ITEMS} from './xp-break-shop.mjs?findr_release=break-shop';
 import {renderXpWalkBonus,createXpWalkBonusController,BONUS_SCENARIOS} from './xp-walk-bonus.mjs?findr_release=bonus-rematch';
-import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotResult,settleArcadeSpin,uniformDraw} from './xp-arcade.mjs?findr_release=banked-odds';
+import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotResult,settleArcadeSpin,uniformDraw} from './xp-arcade.mjs?findr_release=reel-depth';
 import {setting as readRankSetting,openDB as openRankDB} from './db.mjs';
 import {FESS_STORE_KEY,validateFessStore,emptyFessStore} from './fess-mock-engine.mjs?findr_release=first-shot';
-import {renderFieldRank,renderXpGuide,lessonRankXP,fieldRank,fieldRankTitle,courseRankXP,renderXpRosette,quizRankIds,paperRankIds,revisionRankCredits,rotateOffers,courseOfferRows,courseFire,lockCourseOffer,backupCourseAwards,restoreCourseAwards,quickMockRankIds,savedRevisionXP,rankCycle,validRankCycle,romanPrestige,MAX_FIELD_LEVEL,MAX_ACCEPTED_RANK,isPrestigeReady,legacyArcadeEarned,bonusLevelAward,settleLevelWallet} from './training-ranks.mjs?findr_release=surprise-round';
+import {renderFieldRank,renderXpGuide,lessonRankXP,fieldRank,fieldRankTitle,courseRankXP,renderXpRosette,quizRankIds,paperRankIds,revisionRankCredits,rotateOffers,courseOfferRows,courseFire,lockCourseOffer,backupCourseAwards,restoreCourseAwards,quickMockRankIds,savedRevisionXP,rankCycle,validRankCycle,romanPrestige,MAX_FIELD_LEVEL,MAX_ACCEPTED_RANK,isPrestigeReady,legacyArcadeEarned,bonusLevelAward,settleLevelWallet} from './training-ranks.mjs?findr_release=reel-depth';
 import {createCoach,explain} from './training-coach.mjs?findr_release=0.47.9-training-practice';
 import {renderCourseMenuDrills,renderCoursePriorityPractice,prepareCourseMenuMap} from './training-menu-map.mjs';
 import {createTrainingFeedback} from './training-feedback.mjs';
@@ -416,12 +416,12 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
     if(meta.restoreEpoch!==restoreEpoch||meta.season!==expected||rank.rank!==expectedRank)throw Error('Your rank or run changed in another tab. Nothing changed.');
     if(prestige){
      if(!isPrestigeReady(credits)||meta.prestige>=3999)throw Error('Complete every quiz and mock and pass all full papers first.');
-     const nextMeta={...(meta.restoreEpoch?{restoreEpoch:meta.restoreEpoch}:{}),prestige:meta.prestige+1,season:crypto.randomUUID(),rank:rank.rank,arcadeSeq:0,arcadeDelta:0,arcadeEarned:0,walletBase:rank.courseXP,walletLevel:1,levelBase:rank.courseXP,...(meta.badges?{badges:meta.badges}:{})};
+     const nextMeta={...(meta.restoreEpoch?{restoreEpoch:meta.restoreEpoch}:{}),prestige:meta.prestige+1,season:crypto.randomUUID(),rank:rank.rank,arcadeSeq:0,arcadeDelta:0,arcadeEarned:0,walletBase:rank.courseXP,walletLevel:1,levelCurve:0,levelBase:rank.courseXP,...(meta.badges?{badges:meta.badges}:{})};
      const nextPractice={...practice,activeRunId:null,runs:[],rankQuizCredits:[],rankQuizDone:[],rankPaperCredits:[],rankMockCredits:[],rankAwards:{},rankMeta:nextMeta};
      return {practice:nextPractice,revisionAdded:1,archiveKey:'findr-prestige-archive:'+nextMeta.season,archive:{saved,practice,archivedAt:Date.now()}};
     }
     if(rank.level<MAX_FIELD_LEVEL||rank.rank+1>=MAX_ACCEPTED_RANK)throw Error('Reach Level 15 to accept the next rank.');
-    const {walk,boost,boost5,...keep}=meta,rankMeta={...keep,rank:rank.rank+1,walletBase:rank.walletGross,walletLevel:1,levelBase:rank.levelGross,arcadeEarned:legacyArcadeEarned(meta),arcadeSeq:meta.arcadeSeq+1};
+    const {walk,boost,boost5,...keep}=meta,rankMeta={...keep,rank:rank.rank+1,walletBase:rank.walletGross,walletLevel:1,levelCurve:0,levelBase:rank.levelGross,arcadeEarned:legacyArcadeEarned(meta),arcadeSeq:meta.arcadeSeq+1};
     if(!validRankCycle(rankMeta))throw Error('FINDR could not save the new rank. Nothing changed.');
     return {practice:{...practice,rankMeta},revisionAdded:1};
    });
@@ -568,7 +568,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    const credits=revisionRankCredits(practice,quizBank),meta=rankCycle(practice);
    const oldField=fieldRank(before,bank.courses,credits),newField=fieldRank(saved,bank.courses,credits);
    const settled=settleLevelWallet(meta,oldField,newField);
-   if(settled.walletLevel===meta.walletLevel&&settled.walletBase===meta.walletBase)return {credits};
+   if(settled.walletLevel===meta.walletLevel&&settled.walletBase===meta.walletBase&&settled.levelCurve===meta.levelCurve)return {credits};
    const rankMeta={...settled,arcadeSeq:meta.arcadeSeq+1};
    if(!validRankCycle(rankMeta))throw Error('The course is saved but the wallet update needs to be retried.');
    return {practice:{...practice,rankMeta},revisionAdded:1,credits:{...credits,rankMeta}};

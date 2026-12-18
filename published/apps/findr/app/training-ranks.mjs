@@ -108,6 +108,7 @@ export function validRankCycle(m){
  (m.collectorXP===undefined||Number.isSafeInteger(m.collectorXP)&&m.collectorXP>=0&&m.collectorXP<=1000000000)&&
  (m.collectorCount===undefined||Number.isSafeInteger(m.collectorCount)&&m.collectorCount>=0&&m.collectorCount<=2000000)&&
  (m.restoreEpoch===undefined||typeof m.restoreEpoch==='string'&&/^[a-z0-9-]{8,80}$/i.test(m.restoreEpoch))&&
+ (m.levelCurve===undefined||Number.isInteger(m.levelCurve)&&m.levelCurve>=0&&m.levelCurve<15)&&
  (m.walletLevel===undefined||Number.isInteger(m.walletLevel)&&m.walletLevel>=1&&m.walletLevel<=15)&&
  (m.rank===undefined||Number.isInteger(m.rank)&&m.rank>=0&&m.rank<names.length)&&
  ['walletBase','levelBase','arcadeEarned','replayXP','bonusProgress'].every(k=>m[k]===undefined||Number.isSafeInteger(m[k])&&Math.abs(m[k])<=100000000000)&&
@@ -127,9 +128,9 @@ export function romanPrestige(n){
 export const MAX_FIELD_LEVEL=15;
 export const MAX_ACCEPTED_RANK=names.length;
 export function settleLevelWallet(meta,before,after){
- const prior=meta.walletLevel??before.level;
- if(after.level>prior)return {...meta,walletLevel:after.level,walletBase:after.walletGross};
- return {...meta,walletLevel:after.level};
+ const prior=meta.walletLevel??before.level,levelCurve=meta.levelCurve??before.levelCurve;
+ if(after.level>prior)return {...meta,levelCurve,walletLevel:after.level,walletBase:after.walletGross};
+ return {...meta,levelCurve,walletLevel:after.level};
 }
 export function bonusLevelAward(field){
  const remaining=Math.max(0,(field.marks[field.index+1]??field.levelXP)-field.levelXP);
@@ -257,14 +258,18 @@ export function fieldRank(progress,courses,revision={}) {
   // Keep the training XP milestones; completed revision sections are another way to reach them. Extra intermediate
   // tiers that cannot fit a partial catalogue are not duplicated in the ladder.
   const meta=revision.rankMeta,rank=meta?.rank??0,scale=1+rank*.1;
-  const marks=Array.from({length:MAX_FIELD_LEVEL},(_,i)=>Math.round(i*(i+1)*25*scale));
+  // Lock existing levels to the last saved level's original threshold. New
+  // ranks use the harder curve from Level 1. Persist the anchor on settlement.
+  const oldMarks=Array.from({length:MAX_FIELD_LEVEL},(_,i)=>Math.round(i*(i+1)*25*scale));
+  const levelCurve=meta?.levelCurve??Math.max(0,(meta?.walletLevel??1)-1);
+  const marks=oldMarks.map((p,i)=>i<=levelCurve?p:oldMarks[levelCurve]+3*(p-oldMarks[levelCurve]));
   const learningXP=courseXP+revisionRankXP(revision);
   const walletGross=learningXP+(meta?.arcadeDelta??0);
   const levelGross=learningXP+legacyArcadeEarned(meta)+(meta?.bonusProgress??0);
   const earned=Math.max(0,walletGross-(meta?.walletBase??0)),levelXP=Math.max(0,levelGross-(meta?.levelBase??0));
   let index=0;
   for(let i=1;i<marks.length;i++)if(levelXP>=marks[i])index=i;
-  return {cleared,total,rank,index,level:index+1,marks,earned,levelXP,walletGross,levelGross,courseXP};
+  return {cleared,total,rank,index,level:index+1,levelCurve,marks,earned,levelXP,walletGross,levelGross,courseXP};
 }
 export function renderXpRosette(amount,earned=false,kind='quiz',boosted=false,hot=false){
   if(!Number.isSafeInteger(amount)||amount<1)return '';
