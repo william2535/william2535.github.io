@@ -81,29 +81,77 @@ const settled=column=>column.map((p,i)=>cell(p,i===1?'is-centre':'is-preview')).
 const reelRow=()=>`<div class="findr-reels" aria-label="Three reels; only the centre row counts">
  <div class="findr-reels__numbers" aria-hidden="true"><span>01</span><span>02</span><span>03</span></div>
  <div class="findr-reels__row">${windowFaces(ARCADE_PANELS.slice(0,3)).map((column,i)=>`<div class="findr-reel" data-arcade-reel="${i}" role="group" aria-label="Reel ${i+1}: ${esc(column[1].title)}"><div class="findr-reel__track">${settled(column)}</div></div>`).join('')}<div class="findr-reels__line" aria-hidden="true"></div></div><div class="findr-reels__label">Centre row pays</div></div>`;
-async function animateReels(scope,reels){
- const rack=scope.querySelector('.findr-reels'),windows=[...rack.querySelectorAll('[data-arcade-reel]')],columns=windowFaces(reels);
- rack.dataset.result='rolling';
- const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
- await Promise.all(windows.map(async(win,i)=>{
-  win.removeAttribute('data-sack-caught');
-  const track=win.firstElementChild, final=settled(columns[i]);
-  if(!reduced&&typeof track.animate==='function'){
-   const height=track.firstElementChild?.getBoundingClientRect().height;
-   if(height>0){
-    const route=Array.from({length:7},(_,step)=>ARCADE_PANELS[(i*29+step*7+4)%ARCADE_PANELS.length]);
-    const offset=(track.children.length+route.length)*height;
-    track.insertAdjacentHTML('beforeend',route.map(p=>cell(p,'is-preview')).join('')+final);
-    const ride=track.animate([{transform:'translateY(0)'},{transform:`translateY(-${offset}px)`}],
-     {duration:650+i*165,easing:'cubic-bezier(.3,0,.27,1)',fill:'forwards'});
-    await ride.finished.catch(()=>{});
-    ride.cancel();
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const reducedMotion=()=>!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+function spinAudio(){
+ // Open in the Spin gesture; unsupported or blocked audio never blocks a spin.
+ const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;
+ if(!Audio)return ()=>{};
+ let ctx,tone,second,gain;
+ const stop=()=>{document.removeEventListener('visibilitychange',hidden);globalThis.removeEventListener('hashchange',stop);if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{});};
+ const hidden=()=>{if(document.hidden)stop();};
+ try{
+  ctx=new Audio();ctx.resume().catch(()=>{});
+  gain=ctx.createGain();gain.gain.value=0;gain.connect(ctx.destination);
+  tone=ctx.createOscillator();second=ctx.createOscillator();
+  tone.type='sine';second.type='triangle';tone.frequency.value=48;second.frequency.value=73;
+  tone.connect(gain);second.connect(gain);tone.start();second.start();
+  document.addEventListener('visibilitychange',hidden);globalThis.addEventListener('hashchange',stop,{once:true});
+ }catch{stop();return ()=>{};}
+ return cue=>{
+  if(cue==='stop'){stop();return;}
+  if(ctx.state!=='running'||document.hidden)return;
+  const now=ctx.currentTime;
+  gain.gain.cancelScheduledValues(now);
+  if(cue==='quiet'){gain.gain.setTargetAtTime(0,now,.035);return;}
+  if(cue==='bonus'){
+   gain.gain.setTargetAtTime(.06,now,.025);
+   for(const [i,hz] of [196,247,294,392,494].entries()){
+    tone.frequency.setValueAtTime(hz,now+i*.09);
+    second.frequency.setValueAtTime(hz*1.5,now+i*.09);
    }
+   gain.gain.setTargetAtTime(0,now+.43,.10);
+   return;
   }
-  track.innerHTML=final;
-  win.dataset.symbol=reels[i].id;
-  win.setAttribute('aria-label','Reel '+(i+1)+': '+reels[i].title);
- }));
+  tone.frequency.setTargetAtTime(cue===2?61:44,now,.28);
+  second.frequency.setTargetAtTime(cue===2?100:70,now,.28);
+  gain.gain.setTargetAtTime(cue===2?.048:.033,now,.20);
+ };
+}
+async function animateReels(scope,reels,cue){
+ const rack=scope.querySelector('.findr-reels'),windows=[...rack.querySelectorAll('[data-arcade-reel]')],columns=windowFaces(reels);
+ const reduced=reducedMotion(),first=reels[0]===LOGO,second=first&&reels[1]===LOGO;
+ const durations=[650,first?2300:815,second?4350:first?2450:980];
+ rack.dataset.result='rolling';
+ const suspense=(step)=>{
+  if(step)rack.dataset.focusReel=String(step);
+  else delete rack.dataset.focusReel;
+  cue(step||'quiet');
+ };
+ try{
+  await Promise.all(windows.map(async(win,i)=>{
+   win.removeAttribute('data-sack-caught');delete win.dataset.symbol;
+   const track=win.firstElementChild, final=settled(columns[i]);
+   if(!reduced&&typeof track.animate==='function'){
+    const height=track.firstElementChild?.getBoundingClientRect().height;
+    if(height>0){
+     const route=Array.from({length:Math.min(16,Math.round(durations[i]/95))},(_,step)=>ARCADE_PANELS[(i*29+step*7+4)%ARCADE_PANELS.length]);
+     const offset=(track.children.length+route.length)*height;
+     track.insertAdjacentHTML('beforeend',route.map(p=>cell(p,'is-preview')).join('')+final);
+     const ride=track.animate([{transform:'translateY(0)'},{transform:`translateY(-${offset}px)`}],
+      {duration:durations[i],easing:'cubic-bezier(.3,0,.27,1)',fill:'forwards'});
+     await ride.finished.catch(()=>{});ride.cancel();
+    }
+   }
+   track.innerHTML=final;
+   win.dataset.symbol=reels[i].id;
+   win.setAttribute('aria-label','Reel '+(i+1)+': '+reels[i].title);
+   if(!scope.isConnected||reduced)return;
+   if(i===0&&first)suspense(1);
+   if(i===1&&first)suspense(second?2:0);
+   if(i===2)suspense(0);
+  }));
+ }finally{suspense(0);}
 }
 const sackLabel=n=>n?(n+' logo'+(n===1?'':'s')+' banked'):'Toolbag empty';
 const collector=(xp,count)=>`<aside class="findr-sack" aria-label="Logo collector">
@@ -112,18 +160,18 @@ const collector=(xp,count)=>`<aside class="findr-sack" aria-label="Logo collecto
  <path d="M53 73l-4 21-9 5v4h19l5-15 7 13h15v-4l-9-4-4-20" fill="#292633" stroke="#62523d" stroke-width="2"/>
  <path d="M53 47q9-6 19 0l6 27H51z" fill="#ecb740" stroke="#3e2c0f" stroke-width="2"/>
  <path d="M57 49l3 22m8-22 2 22m-17-9h23" stroke="#fff0a0" stroke-width="2" opacity=".85"/>
- <path d="M53 52l-9 8-9-4m39-2 5 13" fill="none" stroke="#cf875f" stroke-width="6" stroke-linecap="round"/>
+ <path data-collector-arm d="M53 52l-9 8-9-4m39-2 5 13" fill="none" stroke="#cf875f" stroke-width="6" stroke-linecap="round"/>
  <circle cx="63" cy="35" r="11" fill="#cf875f" stroke="#412518" stroke-width="2"/>
  <path d="M50 34q1-13 12-14 12 0 14 12l-6 3-13-2-6 3" fill="#f9c64f" stroke="#574010" stroke-width="2"/>
  <path d="M57 22q5-5 13-1m-19 13h24" stroke="#ffec95" stroke-width="2" stroke-linecap="round"/>
  <path d="M56 38h1m10 0h1m-10 5 7 1" stroke="#4e2d20" stroke-width="1.6" stroke-linecap="round"/>
- <path d="M42 68 19 30" stroke="#35232b" stroke-width="6" stroke-linecap="round"/>
+ <g data-collector-pole><path d="M42 68 19 30" stroke="#35232b" stroke-width="6" stroke-linecap="round"/>
  <path d="M40 66 19 30" stroke="#cf5054" stroke-width="3" stroke-linecap="round"/>
  <path d="m31 51 3 5m-10-16 3 5" stroke="#f8d8cf" stroke-width="1.3"/>
  <path d="M5 14h24l-3 15q-2 3-9 3t-9-3z" fill="#c73340" stroke="#72202b" stroke-width="2"/>
  <ellipse cx="17" cy="14" rx="12" ry="4.2" fill="#160f14" stroke="#ff7f78" stroke-width="2.3"/>
  <path d="M10 18l2 7m3-6 1 7" stroke="#fba195" stroke-width="1.3"/>
- <circle cx="17" cy="14" r="1" fill="transparent" data-sack-cup=""/>
+ <circle cx="17" cy="14" r="1" fill="transparent" data-sack-cup=""/></g>
  <path d="m40 63-3-5" stroke="#cf875f" stroke-width="4" stroke-linecap="round"/>
  <path d="M75 78v-7q0-5 6-5h4q6 0 6 5v7" fill="none" stroke="#e8b457" stroke-width="2.8" stroke-linecap="round"/>
  <path d="M68 81h29l2 19q0 4-4 4H70q-4 0-4-4z" fill="#25252a" stroke="#a78451" stroke-width="2"/>
@@ -136,17 +184,52 @@ const collector=(xp,count)=>`<aside class="findr-sack" aria-label="Logo collecto
  </svg>
  <div><small>LOGO TOOLBAG</small><strong data-sack-score>${fmt(xp)} XP</strong><small data-sack-count>${sackLabel(count)}</small></div></aside>`;
 async function collectLogo(scope){
- const symbol=scope.querySelector('[data-symbol="findr-logo"] .is-centre img'),anchor=scope.querySelector('[data-sack-anchor]'),cup=scope.querySelector('[data-sack-cup]');
- if(!symbol||!anchor||!cup)return;
- const from=symbol.getBoundingClientRect(),to=anchor.getBoundingClientRect(),bucket=cup.getBoundingClientRect();
- if(from.width<=0||!symbol.animate||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
- const chip=symbol.cloneNode();
- chip.className='findr-sack__chip';
- Object.assign(chip.style,{left:(from.left+from.width/2-14)+'px',top:(from.top+from.height/2-14)+'px'});
- document.body.append(chip);
- const dx=r=>r.left+r.width/2-from.left-from.width/2,dy=r=>r.top+r.height/2-from.top-from.height/2;
- try{await chip.animate([{transform:'translate(0,0)'},{transform:'translate('+dx(bucket)+'px,'+dy(bucket)+'px) scale(.55)',offset:.57},{transform:'translate('+dx(to)+'px,'+dy(to)+'px) scale(.18)',opacity:.65}],{duration:520,easing:'ease-in-out'}).finished.catch(()=>{});}
- finally{chip.remove();}
+ const symbol=scope.querySelector('[data-symbol="findr-logo"] .is-centre img'),anchor=scope.querySelector('[data-sack-anchor]'),cup=scope.querySelector('[data-sack-cup]'),engineer=scope.querySelector('.findr-sack__engineer');
+ if(!symbol||!anchor||!cup||!engineer||reducedMotion()||!symbol.animate||document.hidden)return;
+ const pole=engineer.querySelector('[data-collector-pole]'),arm=engineer.querySelector('[data-collector-arm]');
+ const from=symbol.getBoundingClientRect(),bag=anchor.getBoundingClientRect(),mouth=cup.getBoundingClientRect(),rect=engineer.getBoundingClientRect();
+ if(!pole||!rect.width||!from.width)return;
+ const mid=r=>({x:r.left+r.width/2,y:r.top+r.height/2});
+ const src=mid(from),base=mid(mouth),drop=mid(bag);
+ // Extend the tester from the engineer's hand to the symbol. Keep one end fixed to the hand.
+ const svgNS='http://www.w3.org/2000/svg',svg=document.createElementNS(svgNS,'svg');
+ svg.setAttribute('aria-hidden','true');svg.classList.add('findr-grab-stage');
+ const shaft=document.createElementNS(svgNS,'line'),cupG=document.createElementNS(svgNS,'g');
+ shaft.setAttribute('stroke','#df5a60');shaft.setAttribute('stroke-width','3');shaft.setAttribute('stroke-linecap','round');
+ const chip=document.createElementNS(svgNS,'image');
+ chip.setAttribute('href',symbol.getAttribute('src'));chip.setAttribute('width','20');chip.setAttribute('height','20');chip.setAttribute('x','-10');chip.setAttribute('y','-10');
+ cupG.innerHTML='<path d="M-9 0H9L6 10Q0 13-6 10Z" fill="#c73340" stroke="#ff9690" stroke-width="1.5"/><ellipse cx="0" cy="0" rx="9" ry="3" fill="#291318" stroke="#ff9690" stroke-width="1.4"/>';
+ svg.append(shaft,chip,cupG);document.body.append(svg);pole.setAttribute('data-pole-lifted','');
+ const hand={x:rect.left+rect.width*.40,y:rect.top+rect.height*.55};
+ shaft.setAttribute('x1',hand.x);shaft.setAttribute('y1',hand.y);
+ const place=(pos,size,held)=>{
+  shaft.setAttribute('x2',pos.x);shaft.setAttribute('y2',pos.y+8*size);
+  cupG.setAttribute('transform',`translate(${pos.x} ${pos.y}) scale(${size})`);
+  chip.setAttribute('transform',`translate(${pos.x} ${pos.y-5*size}) scale(${size*.75})`);
+  chip.style.visibility=held?'visible':'hidden';
+ };
+ const tween=(a,b,ms,held,arc=0)=>new Promise(resolve=>{
+  let began;
+  const step=now=>{
+   if(!scope.isConnected||document.hidden){resolve();return;}
+   began??=now;
+   const f=Math.min(1,(now-began)/ms),e=f*f*(3-2*f);
+   place({x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e-Math.sin(f*Math.PI)*arc},.66,held);
+   if(f<1)requestAnimationFrame(step);else resolve();
+  };
+  requestAnimationFrame(step);
+ });
+ try{
+  arm?.classList.add('is-reaching');place(base,.66,false);
+  await tween(base,src,310,false,12);
+  if(!scope.isConnected||document.hidden)return;
+  symbol.style.visibility='hidden';
+  await tween(src,drop,400,true,21);
+  if(!scope.isConnected||document.hidden)return;
+  chip.setAttribute('transform',`translate(${drop.x} ${drop.y}) scale(.44)`);
+  await chip.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'}).finished.catch(()=>{});
+  await tween(drop,base,190,false,10);
+ }finally{svg.remove();pole.removeAttribute('data-pole-lifted');arm?.classList.remove('is-reaching');symbol.style.removeProperty('visibility');}
 }
 const describe=(roll,receipt)=>{
  const boosted=receipt.multiplier===2?'2× boost · ':'';
@@ -196,6 +279,7 @@ export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=
   event.preventDefault();
   const scope=button.closest('.findr-arcade');
   if(!scope||busy||button.disabled)return true;
+  const cue=spinAudio();
   const outlet=scope.querySelector('[data-arcade-result="slot"]');
   busy=true;
   button.disabled=true;
@@ -208,17 +292,26 @@ export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=
     if(!Number.isSafeInteger(saved?.balance)||saved.balance<0)throw Error('Could not display the updated balance. Reopen your profile.');
     if(app.contains(scope)){
      outlet.textContent='Reels spinning…';
-     await animateReels(scope,reels);
+     await animateReels(scope,reels,cue);
      if(receipt.kind==='catch'){
       await collectLogo(scope);
       const caught=scope.querySelector('[data-symbol=findr-logo]');
       if(caught){caught.setAttribute('data-sack-caught','');caught.setAttribute('aria-label','FINDR logo collected');caught.querySelector('.is-centre>span').textContent='Caught';}
      }
      scope.querySelector('.findr-reels').dataset.result=receipt.kind;
+     if(saved.newBonus&&scope.isConnected&&!document.hidden){
+      cue('bonus');
+      const banner=document.createElement('div');banner.className='findr-arcade__bonus-reveal';
+      banner.setAttribute('aria-hidden','true');banner.textContent='BONUS!';
+      scope.append(banner);outlet.textContent='Bonus unlocked.';
+      try{await pause(reducedMotion()?300:720);}finally{banner.remove();}
+      saved.autoBonus=scope.isConnected&&!document.hidden;
+     }
      outlet.textContent=describe(receipt,saved)+(saved.levelUp?' Level '+saved.levelUp+' reached. Spendable XP reset.':'');
     }
    }catch(e){if(app.contains(scope))outlet.textContent=e?.message||'Could not save the spin.';}
    finally{
+    cue('stop');
     busy=false;
     if(app.contains(scope)){
      if(saved&&Number.isSafeInteger(saved.balance)&&saved.balance>=0){

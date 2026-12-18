@@ -1,5 +1,5 @@
-import {renderXpWalkBonus,createXpWalkBonusController,BONUS_SCENARIOS} from './xp-walk-bonus.mjs?findr_release=rank-levels';
-import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotAward,settleArcadeSpin,uniformDraw} from './xp-arcade.mjs?findr_release=toolbag';
+import {renderXpWalkBonus,createXpWalkBonusController,BONUS_SCENARIOS} from './xp-walk-bonus.mjs?findr_release=tester-reveal';
+import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotAward,settleArcadeSpin,uniformDraw} from './xp-arcade.mjs?findr_release=tester-reveal';
 import {setting as readRankSetting,openDB as openRankDB} from './db.mjs';
 import {FESS_STORE_KEY,validateFessStore,emptyFessStore} from './fess-mock-engine.mjs?findr_release=first-shot';
 import {renderFieldRank,renderXpGuide,lessonRankXP,fieldRank,fieldRankTitle,courseRankXP,renderXpRosette,quizRankIds,paperRankIds,revisionRankCredits,rotateOffers,courseOfferRows,courseFire,lockCourseOffer,backupCourseAwards,restoreCourseAwards,quickMockRankIds,savedRevisionXP,rankCycle,validRankCycle,romanPrestige,MAX_FIELD_LEVEL,MAX_ACCEPTED_RANK,isPrestigeReady,legacyArcadeEarned,bonusLevelAward,settleLevelWallet} from './training-ranks.mjs?findr_release=course-xp';
@@ -320,7 +320,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   paintRankBoard();onRankChange();
   if(receipt?.newBonus){
    const host=app.querySelector('.training-walk-host');
-   if(host){host.innerHTML=renderXpWalkBonus(walkState());bonus.announce?.();}
+   if(host){host.innerHTML=renderXpWalkBonus(walkState());if(receipt.autoBonus&&active()&&detail==='profile'&&!document.hidden)void bonus.launch();else bonus.announce?.();}
   }
  }});
  async function advanceOrPrestige(prestige){

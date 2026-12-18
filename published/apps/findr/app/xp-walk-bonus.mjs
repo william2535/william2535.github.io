@@ -134,7 +134,18 @@ export function createXpWalkBonusController({app,getState,start,claim,onRankChan
       updateClock(stageFor(),current.deadline);
     }, 100);
   };
+  const enter=async state=>{
+    const next=state.deadline>clock()?state:(await start())||getState();
+    if(stageFor()?.getClientRects().length&&next.deadline>clock())fullscreen=!document.hidden;
+    refresh(next,'enter');
+  };
   return {
+    async launch() {
+      const state=getState();
+      if(busy||document.hidden||!stageFor()?.getClientRects().length||!state.unlocked||state.claimed||state.deadline)return;
+      busy=true;
+      try{await enter(state);}catch{refresh(getState());}finally{busy=false;}
+    },
     sync() { refresh(getState()); },
     destroy: stop,
     announce() {
@@ -158,7 +169,7 @@ export function createXpWalkBonusController({app,getState,start,claim,onRankChan
         const state = getState();
         if (state.claimed || !state.unlocked) { refresh(state); return true; }
         const live = !state.expired && state.deadline > clock();
-        if (action === 'start') { const next = live ? state : (await start()) || getState(); if (stageFor()?.getClientRects().length && next.deadline>clock()) fullscreen=true; refresh(next,'enter'); return true; }
+        if (action === 'start') { await enter(state); return true; }
         if (!live) { refresh(state); return true; }
         if (action==='expand') { fullscreen=true; refresh(state,'enter'); return true; }
         if (state.deadline !== attempt) { attempt = state.deadline; panel = initialPanel(); }
