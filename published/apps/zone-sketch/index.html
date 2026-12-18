@@ -5645,6 +5645,11 @@ function surveyIconPath(type) {
   return Object.hasOwn(zsSurveyPaths,shape) ? zsSurveyPaths[shape] : zsSurveyPaths.module;
 }
 function surveySymbolIcon(type) {
+  const ext=zsExtPlanMarks[type];
+  if(ext){
+   const [ink,art]=ext,code=zsExtLabels[type][0];
+   return '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="24" height="24"><rect x="1" y="1" width="22" height="22" rx="4" fill="white" stroke="'+ink+'" stroke-width="1.5"/><path d="'+art+'" transform="translate(2 0) scale(.84 .73)" fill="none" stroke="'+ink+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 13h20v7l-2 2H4l-2-2Z" fill="'+ink+'"/><text x="12" y="19.6" fill="white" text-anchor="middle" font-size="7.4" font-weight="900">'+code+'</text></svg>';
+  }
   return '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="' + surveyIconPath(type) + '"/></svg>';
 }
 
@@ -5655,12 +5660,36 @@ const zsExtLabels=Object.freeze({
  fireExtWater:['W','Water'],fireExtMist:['WM','Water mist'],fireExtFoam:['F','Foam'],fireExtCo2:['CO₂','CO₂'],
  fireExtPowder:['P','Powder'],fireExtWet:['WC','Wet chemical'],fireExtOther:['?','Type unknown']
 });
-function zsExtPlanLabel(c,p,type,size){
- const label=zsExtLabels[type];if(!label)return;
- const r=Math.max(2.5,size);c.save();
- c.font='800 '+Math.max(5.5,r*.67)+'px system-ui';c.textAlign='center';c.textBaseline='middle';
- const w=Math.max(r, c.measureText(label[0]).width+r*.42),y=p.y+r*1.27;
- c.fillStyle='#111923';c.fillRect(p.x-w/2,y-r*.51,w,r*1.02);c.fillStyle='#fff';c.fillText(label[0],p.x,y);
+// Map accents are a visual key, not a claim about the label on site.
+const zsExtPlanMarks=Object.freeze({
+ fireExtWater:['#a21f32','M12 3C11 6 7.5 9 7.5 12A4.5 4.5 0 0 0 16.5 12C16.5 9 13 6 12 3Z'],
+ fireExtMist:['#17678c','M6 8h.01M12 4h.01M18 8h.01M9 13h.01M15 13h.01'],
+ fireExtFoam:['#775126','M10 12a3.4 3.4 0 1 0-6.8 0A3.4 3.4 0 0 0 10 12ZM18.8 11a3.7 3.7 0 1 0-7.4 0 3.7 3.7 0 0 0 7.4 0ZM13.2 4h.01'],
+ fireExtCo2:['#242c39','M5 13h4l9 3V4l-9 3H5zM9 7v6'],
+ fireExtPowder:['#243e96','M12 3l2.4 4.6 5.2.8-3.8 3.6.9 5.2-4.7-2.4-4.7 2.4.9-5.2-3.8-3.6 5.2-.8Z'],
+ fireExtWet:['#76550a','M5 8h14l-2 6H7zM10 5h.01M14 3h.01'],
+ fireExtOther:['#514d61','M8 6c.7-4 8-4 8 .1 0 2.3-4 2.6-4 5M12 15h.01']
+});
+const zsExtPlanPaths=new Map();
+function zsExtPlanStamp(c,p,type,size){
+ const [ink,mark]=zsExtPlanMarks[type],code=zsExtLabels[type][0];
+ const r=Math.max(8,size),w=r*1.17,h=r*1.12;
+ c.save();c.translate(p.x,p.y);
+ c.fillStyle='#fff';c.strokeStyle=ink;c.lineWidth=Math.max(.65,r*.13);
+ c.beginPath();c.moveTo(-w,-h*.64);c.quadraticCurveTo(-w,-h,-w*.68,-h);
+ c.lineTo(w*.68,-h);c.quadraticCurveTo(w,-h,w,-h*.64);c.lineTo(w,h*.64);
+ c.quadraticCurveTo(w,h,w*.68,h);c.lineTo(-w*.68,h);
+ c.quadraticCurveTo(-w,h,-w,h*.64);c.closePath();c.fill();c.stroke();
+ c.fillStyle=ink;c.fillRect(-w*.943,-h*.01,w*1.886,h*.69);
+ c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';
+ c.font='900 '+Math.max(5.8,r*(code.length>2?.69:.77))+'px system-ui';
+ c.fillText(code,0,h*.35,w*1.78);
+ if(typeof Path2D==='function'&&r>=4.5){
+  let path=zsExtPlanPaths.get(type);
+  if(!path){path=new Path2D(mark);zsExtPlanPaths.set(type,path);}
+  const scale=r/19;c.translate(-12*scale,-.92*h);c.scale(scale,scale);
+  c.strokeStyle=ink;c.lineWidth=type==='fireExtMist'?3.1:2.05;c.lineJoin='round';c.lineCap='round';c.stroke(path);
+ }
  c.restore();
 }
 function zsPaintSurveyStamp(c,p,type,size,color,rotation){
@@ -6773,7 +6802,8 @@ function drawCctvCoverageHandles(c){
 }
 function drawCameraAim(c){const h=cameraAimHandle();if(!h)return;c.save();c.strokeStyle='#b77908';c.fillStyle='#fff1be';c.lineWidth=2;c.setLineDash([3,4]);c.beginPath();c.moveTo(h.base.x,h.base.y);c.lineTo(h.x,h.y);c.stroke();c.setLineDash([]);c.beginPath();c.arc(h.x,h.y,10,0,Math.PI*2);c.fill();c.stroke();c.beginPath();c.moveTo(h.x-4,h.y);c.lineTo(h.x+4,h.y);c.moveTo(h.x,h.y-4);c.lineTo(h.x,h.y+4);c.stroke();c.restore()}
 function drawSystemSymbol(c,p,type,size,color,rotation){
- if(zsPaintSurveyStamp(c,p,type,size,color,rotation)){if(Object.hasOwn(zsExtLabels,type))zsExtPlanLabel(c,p,type,size);return;}
+ if(Object.hasOwn(zsExtPlanMarks,type)){zsExtPlanStamp(c,p,type,size);return;}
+ if(zsPaintSurveyStamp(c,p,type,size,color,rotation))return;
  if(type==='fireEvacArrow'||type==='fireEvacExit'||type==='fireWayfindingSign'){
   const r=Math.max(6,size),exit=type==='fireEvacExit';
   c.save();c.translate(p.x,p.y);if(!exit)c.rotate((Number(rotation)||0)*Math.PI/180);
@@ -31269,11 +31299,19 @@ function blazeStillTexture(id,t){
  }
  ctx.putImageData(frame,0,0);return surface;
 }
+const blazeGlowStamps=new Map();
 function blazeGlow(c,x,y,w,h,hot,edge){
- c.save();c.translate(x,y);c.scale(w,h);
- const g=c.createRadialGradient(0,0,0,0,0,1);
- g.addColorStop(0,hot);g.addColorStop(1,edge);
- c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
+ if(!(w>0&&h>0))return;
+ const key=hot+'|'+edge;
+ let stamp=blazeGlowStamps.get(key);
+ if(!stamp){
+  stamp=document.createElement('canvas');stamp.width=stamp.height=72;
+  const out=stamp.getContext('2d'),g=out.createRadialGradient(36,36,0,36,36,35.5);
+  g.addColorStop(0,hot);g.addColorStop(1,edge);
+  out.fillStyle=g;out.fillRect(0,0,72,72);
+  if(blazeGlowStamps.size<20)blazeGlowStamps.set(key,stamp);
+ }
+ c.drawImage(stamp,x-w,y-h,w*2,h*2);
 }
 function blazeColumn(c,s,t,smoke,map,still,bed=false,detail=2){
  const {seed,power:p,kind}=s,phase=seed*41;
