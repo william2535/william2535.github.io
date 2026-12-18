@@ -7859,9 +7859,15 @@ function cancelGesture(){
  drawing=null;gesture=null;pointers.clear();pinchIds.clear();draw();
 }
 canvas.onpointercancel=cancelGesture;
-canvas.addEventListener('lostpointercapture',()=>{if(drawing?.mode==='eraseSwipe'||drawing?.mode==='resizeStair')cancelGesture()});
-window.addEventListener('blur',()=>{if(drawing?.mode==='eraseSwipe')cancelGesture()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&drawing?.mode==='eraseSwipe')cancelGesture()});
+// A normal pointerup removes its contact before implicit capture release. If a
+// live contact loses capture, roll back the uncommitted edit instead.
+canvas.addEventListener('lostpointercapture',e=>{if(pointers.has(e.pointerId))cancelGesture()});
+function cancelInterruptedPlanGesture(){
+ if(drawing||gesture||pointers.size)cancelGesture();
+}
+window.addEventListener('blur',cancelInterruptedPlanGesture);
+// Capture phase runs before the autosave listener on the document.
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelInterruptedPlanGesture()},true);
 // Project tools and occasional settings are grouped into two compact dropdowns.
 $('zsNewSlot').replaceWith($('newBtn'));
 for(const id of ['importBtn','blankBtn'])$('projectActions').append($(id));
