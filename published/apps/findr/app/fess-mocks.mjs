@@ -30,6 +30,7 @@ export function createFessMocksController({app,toast=()=>{},read=setting,write=s
   return latest?.status==='active'&&validOffer(latest.rankOffer,baseXP(kind))?latest:null;
  }
  function lockedOrOffered(kind,id){
+  if(kind==='quiz'&&quizRankIds(state,bank).includes(id))return {rankOffer:50,rankHot:false};
   const latest=activeOffer(kind,id);
   return {rankOffer:latest?.rankOffer??offer(kind,id),rankHot:latest?latest.rankHot===true:deck.hot.has(kind+':'+id)};
  }
@@ -82,7 +83,19 @@ export function createFessMocksController({app,toast=()=>{},read=setting,write=s
   const q=current.questions[current.cursor],answer=current.answers[q.id],score=fessScore(current),revealed=!!answer?.attempts.length,first=answer?.attempts[0],last=answer?.attempts.at(-1),waiting=!!(current.firstShot&&first&&!first.correct&&!answer.whyOpened),complete=answer?.completed&&!waiting;
   return `<div class="eyebrow">${esc(current.title)} · ${esc(q.topic||'FESS')}</div><div class="fess-progress-heading"><span>Question ${current.cursor+1} of ${score.total}</span><strong>${score.completionPercent}% complete</strong></div><progress class="fess-progress" value="${score.completed}" max="${score.total}" aria-label="Questions completed correctly"></progress><p class="fess-first-score">First try: ${score.firstCorrect} / ${score.answered} answered</p><h1 id="fess-question" class="fess-question" tabindex="-1">${esc(q.question)}</h1><div class="fess-options" role="group" aria-labelledby="fess-question">${q.options.map((option,index)=>{const correct=revealed&&!waiting&&option.id===q.correctOptionId,wrong=last?.optionId===option.id&&!last.correct,locked=disabled()||!!answer?.completed||revealed&&!correct;return `<button type="button" data-fess-action="answer" data-option="${esc(option.id)}" class="fess-option${correct?' is-correct':''}${wrong?' is-wrong':''}" ${locked?'disabled':''}><span class="fess-option-letter" aria-hidden="true">${String.fromCharCode(65+index)}</span><span>${esc(option.text)}</span>${correct?'<strong class="fess-answer-mark">✓ Correct answer</strong>':wrong?'<strong class="fess-answer-mark">✕ Not this one</strong>':''}</button>`;}).join('')}</div><div id="fess-feedback" class="fess-feedback${revealed&&!complete?' is-wrong':''}" role="status" aria-live="polite">${!revealed?'Choose the best answer.':complete?first.correct?'Nice one. That’s correct.':current.firstShot?'Wrong answer recorded. Review the explanation, then continue.':'Got it. Corrected — your first attempt is still recorded.':waiting?'Not quite. Your answer is locked. Tap Why? before moving on.':'Not quite. Tap the highlighted correct answer to continue.'}</div> ${waiting?button('why','Why?','','secondary'):revealed?info(q,current,!!(current.firstShot&&!first.correct&&answer.whyOpened)):''}${complete?understandingControl(current,q):''}<div class="fess-next-row">${complete?button('next',current.cursor===score.total-1?'See my review':'Next question →','','primary'):waiting?'<span>Read why before continuing.</span>':'<span>Choose an answer to continue.</span>'}<a href="${menuRoute()}" class="subtle">Back to quizzes & mocks</a></div>`;
  }
- function review(current){const score=fessScore(current),understanding=fessUnderstanding(current);return `<div class="eyebrow">${esc(current.title)} · REVIEW</div><h1>All done. ${score.completionPercent}% complete.</h1>${current.firstShot&&!perfectQuiz(current)?'<p>No XP this run. Get every question right first time to earn XP.</p>':!current.parentRunId&&rankBucketIds(state,bank,current.kind??'mock').includes(current.mockId)?reward(current.kind??'mock',current.mockId,current):''}<div class="fess-results"><div><strong>${score.firstCorrect}/${score.total}</strong><span>Correct first time · ${score.firstAttemptPercent}%</span></div><div><strong>${score.completed}/${score.total}</strong><span>${current.firstShot?'Questions answered':'Completed after corrections'}</span></div></div><p class="fess-lead">${score.missedIds.length?'The corrections are part of learning. Review any question below, or give the missed ones another go.':'You got every question right first time. Open any explanation to check the reasoning.'}</p>${disclaimer()}<div class="fess-understanding-summary">${circle(current,score.total)}<div><strong>✓ All questions completed</strong><p>${understanding.understood}/${score.total} marked “I understand”. ${understanding.confirmed?"You’ve confirmed your understanding.":"Review each answer below, then confirm when you’re happy."}</p>${action("confirm-understanding",understanding.confirmed?"✓ Section understood":"I understand this section",`${disabled()||understanding.confirmed||understanding.understood!==score.total?"disabled":""}`,"primary")}</div></div><div class="fess-review-actions">${!current.firstShot&&score.missedIds.length?button('retry-missed','Retry missed questions','','primary'):''}<a class="secondary" href="${menuRoute()}">Choose another</a></div><h2>Every question, explained</h2><div class="fess-review-list">${current.questions.map((q,index)=>{const a=current.answers[q.id],first=a.attempts[0],selected=q.options.find(o=>o.id===first.optionId),correct=q.options.find(o=>o.id===q.correctOptionId);return `<article class="fess-review-question"><div class="fess-review-label"><span>Question ${index+1} · ${esc(q.topic||'FESS')}</span><strong>${first.correct?'✓ First time':'↺ Corrected'}</strong></div><h3>${esc(q.question)}</h3><p><span>Your first answer:</span> ${esc(selected.text)}</p>${first.correct?'':`<p class="fess-correct-text"><span>Correct answer:</span> ${esc(correct.text)}</p>`}${info(q,current)}${understandingControl(current,q)}</article>`;}).join('')}</div><p class="fess-small">Question bank ${esc(current.bankVersion)} · completed ${esc(stamp(current.finishedAt))}. This saved review retains the questions and explanations used for this run.</p>`;}
+ function quizReceipt(current){
+  if(pending&&!current.quizXPReceipt)return '<p data-quiz-xp-receipt>XP result pending. Wait for the save to finish or retry if prompted.</p>';
+  const receipt=current.quizXPReceipt;
+  if(!perfectQuiz(current)&&current.firstShot)return '<p data-quiz-xp-receipt>No XP this run. Get every question right first time to earn XP.</p>';
+  if(receipt?.earned>0&&Number.isSafeInteger(receipt.earned)&&receipt.earned<=73){
+   const detail=receipt.reset&&Number.isInteger(receipt.level)?' Level '+esc(receipt.level)+' unlocked. Your spendable XP reset for the new level.':' Added to your spendable XP.';
+   return '<p data-quiz-xp-receipt><strong>+'+receipt.earned+' XP earned on this run.</strong>'+detail+'</p>';
+  }
+  if(receipt?.reason==='claimed')return '<p data-quiz-xp-receipt>No extra XP. This quiz already paid out today. Its repeat reward resets at midnight UTC.</p>';
+  if(receipt?.reason==='ineligible')return '<p data-quiz-xp-receipt>No XP on this run. Try a current five-minute quiz.</p>';
+  return '<p data-quiz-xp-receipt>This is a saved review. Older runs don’t have an XP receipt for each attempt.</p>';
+ }
+ function review(current){const score=fessScore(current),understanding=fessUnderstanding(current);return `<div class="eyebrow">${esc(current.title)} · REVIEW</div><h1>${current.kind==='quiz'&&pending&&!current.quizXPReceipt?'Saving your quiz result…':'All done. '+score.completionPercent+'% complete.'}</h1>${current.kind==='quiz'&&!current.parentRunId?quizReceipt(current):!current.parentRunId&&rankBucketIds(state,bank,current.kind??'mock').includes(current.mockId)?reward(current.kind??'mock',current.mockId,current):''}<div class="fess-results"><div><strong>${score.firstCorrect}/${score.total}</strong><span>Correct first time · ${score.firstAttemptPercent}%</span></div><div><strong>${score.completed}/${score.total}</strong><span>${current.firstShot?'Questions answered':'Completed after corrections'}</span></div></div><p class="fess-lead">${score.missedIds.length?'The corrections are part of learning. Review any question below, or give the missed ones another go.':'You got every question right first time. Open any explanation to check the reasoning.'}</p>${disclaimer()}<div class="fess-understanding-summary">${circle(current,score.total)}<div><strong>✓ All questions completed</strong><p>${understanding.understood}/${score.total} marked “I understand”. ${understanding.confirmed?"You’ve confirmed your understanding.":"Review each answer below, then confirm when you’re happy."}</p>${action("confirm-understanding",understanding.confirmed?"✓ Section understood":"I understand this section",`${disabled()||understanding.confirmed||understanding.understood!==score.total?"disabled":""}`,"primary")}</div></div><div class="fess-review-actions">${!current.firstShot&&score.missedIds.length?button('retry-missed','Retry missed questions','','primary'):''}<a class="secondary" href="${menuRoute()}">Choose another</a></div><h2>Every question, explained</h2><div class="fess-review-list">${current.questions.map((q,index)=>{const a=current.answers[q.id],first=a.attempts[0],selected=q.options.find(o=>o.id===first.optionId),correct=q.options.find(o=>o.id===q.correctOptionId);return `<article class="fess-review-question"><div class="fess-review-label"><span>Question ${index+1} · ${esc(q.topic||'FESS')}</span><strong>${first.correct?'✓ First time':'↺ Corrected'}</strong></div><h3>${esc(q.question)}</h3><p><span>Your first answer:</span> ${esc(selected.text)}</p>${first.correct?'':`<p class="fess-correct-text"><span>Correct answer:</span> ${esc(correct.text)}</p>`}${info(q,current)}${understandingControl(current,q)}</article>`;}).join('')}</div><p class="fess-small">Question bank ${esc(current.bankVersion)} · completed ${esc(stamp(current.finishedAt))}. This saved review retains the questions and explanations used for this run.</p>`;}
  function paint({focus=false}={}){if(!active()||!bank||!displayed())return;const current=run(),openQuestions=[...app.querySelectorAll('.fess-info[open][data-question-id]')].map(el=>el.dataset.questionId);app.innerHTML=`<section class="fess-page">${toolbar()}${storageStatus()}${viewId&&!current?'<h1>Practice run not found</h1><p>Choose a saved run or start a new mock.</p><a class="primary" href="#fess-mocks">Your mocks</a>':current?(current.kind==='paper'?(current.status==='completed'?paperReview(current,{esc,info,stamp,passed:paperRankPass(current),rank:paperRankPass(current)?reward('paper',current.paperId,current):''}):paperQuestion(current,{esc,button,disabled:disabled(),now:paperNow(),confirmSubmit})):(current.status==='completed'?review(current):questionPage(current))):home()}</section>`;armPaperTimer();for(const el of app.querySelectorAll('.fess-info[data-question-id]'))if(openQuestions.includes(el.dataset.questionId))el.open=true;if(focus){const heading=app.querySelector('.fess-page h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:'instant'});}}}
  async function render(id=''){
   stopPaperTimer();confirmSubmit=false;clockOrigin=Date.now();perfOrigin=performance.now();
@@ -101,7 +114,7 @@ export function createFessMocksController({app,toast=()=>{},read=setting,write=s
  }
  // Capture only what the current click changed. Unrelated runs, preference
  // values and earned section credit always come from the latest saved record.
- function changeFrom(before,next){
+ function changeFrom(before,next,context){
   const oldById=new Map(before.runs.map(r=>[r.id,r]));
   const newById=new Map(next.runs.map(r=>[r.id,r]));
   const edits=new Map();
@@ -131,19 +144,42 @@ export function createFessMocksController({app,toast=()=>{},read=setting,write=s
    if(passed.length)result.rankPaperCredits=passed;
    result.rankMockCredits=rankBucketIds(result,bank,'mock');
    result.rankAwards=captureRevisionAwards(latest,result,bank);
-   const updated=registerRevisionReplay(latest,result,bank,[...edits.values()].filter(e=>e.value?.status==='completed'&&e.old?.status!=='completed').map(e=>e.value));
-   if(updated===result||!rankContext)return updated;
-   const oldField=fieldRank(rankContext.progress,rankContext.courses,revisionRankCredits(latest,bank));
-   const newField=fieldRank(rankContext.progress,rankContext.courses,revisionRankCredits(updated,bank));
-   updated.rankMeta=settleLevelWallet(updated.rankMeta,oldField,newField);
+   const finished=[...edits.values()].filter(e=>e.value?.status==='completed'&&e.old?.status!=='completed').map(e=>e.value);
+   const now=Date.now();
+   const updated=registerRevisionReplay(latest,result,bank,finished,now);
+   const beforeCredits=revisionRankCredits(latest,bank),afterCredits=revisionRankCredits(updated,bank);
+   let level=null,reset=false;
+   if(updated!==result&&context){
+    const beforeRank=fieldRank(context.progress,context.courses,beforeCredits),afterRank=fieldRank(context.progress,context.courses,afterCredits);
+    const settled=settleLevelWallet(updated.rankMeta,beforeRank,afterRank);
+    updated.rankMeta=settled;level=afterRank.level;reset=afterRank.level>(beforeCredits.rankMeta.walletLevel??beforeRank.level);
+   }
+   const quiz=finished.find(run=>run.kind==='quiz'&&!run.parentRunId);
+   if(quiz){
+    const earned=Math.max(0,revisionRankXP(afterCredits)-revisionRankXP(beforeCredits));
+    const day=new Date(now).toISOString().slice(0,10);
+    const claimed=beforeCredits.rankMeta.replayDays?.['quiz:'+quiz.mockId]===day;
+    const reason=earned?'earned':!perfectQuiz(quiz)&&quiz.firstShot?'first-try':claimed?'claimed':'ineligible';
+    updated.runs=updated.runs.map(run=>run.id===quiz.id?{...run,quizXPReceipt:{earned,reason,reset,level}}:run);
+   }
    return updated;
   };
  }
  async function commit(next,{destination}={}){
   if(destination){pendingDestination=destination;pendingOrigin=viewId;}
-  if(!pendingChange){pendingChange=changeFrom(state,next);pending=structuredClone(next);}
+  if(busy)return false;
+  const fresh=!pendingChange;
+  if(fresh)pending=structuredClone(next);
   busy=true;error='';conflictNotice=false;paint();
   try{
+   if(fresh){
+    // Reward and level settlement are one write. Don't race the background rank read.
+    const known=new Map(state.runs.map(r=>[r.id,r.status]));
+    const finishesQuiz=next.runs.some(r=>r.kind==='quiz'&&!r.parentRunId&&r.status==='completed'&&known.get(r.id)!=='completed');
+    const context=finishesQuiz?await prepareRank().catch(()=>rankContext):rankContext;
+    if(context)rankContext=context;
+    pendingChange=changeFrom(state,next,context);
+   }
    const result=await persistence.update(pendingChange);
    pending=null;pendingChange=null;
    if(result.conflict){
@@ -158,7 +194,7 @@ export function createFessMocksController({app,toast=()=>{},read=setting,write=s
    if(award>0&&active()){
     const oldRank=rankContext&&fieldRank(rankContext.progress,rankContext.courses,before);
     const newRank=rankContext&&fieldRank(rankContext.progress,rankContext.courses,earned);
-    toast(newRank&&newRank.index>oldRank.index?'Level '+newRank.level+' unlocked':'+'+award+' FINDR XP');
+    toast('+'+award+' FINDR XP'+(newRank&&newRank.index>oldRank.index?' · Level '+newRank.level+' unlocked':''));
    }
    if(pendingDestination){const destination=pendingDestination;pendingDestination=null;if(active()&&viewId===pendingOrigin)location.hash=destination;}
    return true;
