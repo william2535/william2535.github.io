@@ -105,7 +105,7 @@ async function animateReels(scope,reels){
   win.setAttribute('aria-label','Reel '+(i+1)+': '+reels[i].title);
  }));
 }
-const sackLabel=n=>n?(n+' logo'+(n===1?'':'s')+' banked'):'Sack empty';
+const sackLabel=n=>n?(n+' logo'+(n===1?'':'s')+' banked'):'Toolbag empty';
 const collector=(xp,count)=>`<aside class="findr-sack" aria-label="Logo collector">
  <svg viewBox="0 0 100 112" class="findr-sack__engineer" aria-hidden="true" focusable="false">
  <ellipse cx="67" cy="103" rx="31" ry="6" fill="#0008"/>
@@ -125,13 +125,17 @@ const collector=(xp,count)=>`<aside class="findr-sack" aria-label="Logo collecto
  <path d="M10 18l2 7m3-6 1 7" stroke="#fba195" stroke-width="1.3"/>
  <circle cx="17" cy="14" r="1" fill="transparent" data-sack-cup=""/>
  <path d="m40 63-3-5" stroke="#cf875f" stroke-width="4" stroke-linecap="round"/>
- <path d="M79 70q8 3 13 0v8q11 13 4 21-11 8-26 0-6-7 5-21z" fill="#9b713f" stroke="#e1ab5f" stroke-width="2"/>
- <path d="M75 77h16m-7-1-4 21m7-19 4 19" stroke="#54361f" stroke-width="1.1" opacity=".8"/>
- <path data-sack-anchor d="M83 78h2" stroke="transparent" stroke-width="4"/>
- <path d="M81 88h6m-3-3v6" stroke="#ffdf91" stroke-width="1.5" stroke-linecap="round"/>
+ <path d="M75 78v-7q0-5 6-5h4q6 0 6 5v7" fill="none" stroke="#e8b457" stroke-width="2.8" stroke-linecap="round"/>
+ <path d="M68 81h29l2 19q0 4-4 4H70q-4 0-4-4z" fill="#25252a" stroke="#a78451" stroke-width="2"/>
+ <path d="m68 81 5-5h19l5 5-5 5H74z" fill="#110f12" stroke="#edb65b" stroke-width="1.6"/>
+ <path d="M81 77v-7m8 7 4-9" stroke="#afbcc3" stroke-width="2.2" stroke-linecap="round"/>
+ <path d="M77 89h13v9H77z" fill="#70451e" stroke="#d9994a" stroke-width="1.4"/>
+ <path d="M70 87v12m24-12v12" stroke="#a27946" stroke-width="1.4"/>
+ <path d="M82 92h4" stroke="#ffe3a2" stroke-width="1.8" stroke-linecap="round"/>
+ <circle data-sack-anchor cx="84" cy="81" r="1" fill="transparent"/>
  </svg>
- <div><small>LOGO SACK</small><strong data-sack-score>${fmt(xp)} XP</strong><small data-sack-count>${sackLabel(count)}</small></div></aside>`;
-async function fish(scope){
+ <div><small>LOGO TOOLBAG</small><strong data-sack-score>${fmt(xp)} XP</strong><small data-sack-count>${sackLabel(count)}</small></div></aside>`;
+async function collectLogo(scope){
  const symbol=scope.querySelector('[data-symbol="findr-logo"] .is-centre img'),anchor=scope.querySelector('[data-sack-anchor]'),cup=scope.querySelector('[data-sack-cup]');
  if(!symbol||!anchor||!cup)return;
  const from=symbol.getBoundingClientRect(),to=anchor.getBoundingClientRect(),bucket=cup.getBoundingClientRect();
@@ -147,10 +151,10 @@ async function fish(scope){
 const describe=(roll,receipt)=>{
  const boosted=receipt.multiplier===2?'2× boost · ':'';
  if(roll.kind==='pair')return 'Two matching panels: 15 XP refunded. 2× winnings for the next five spins.';
- if(roll.kind==='catch')return 'Logo caught! '+fmt(receipt.catchXP)+' XP added to the sack.';
+ if(roll.kind==='catch')return 'Logo caught! '+fmt(receipt.catchXP)+' XP added to the toolbag.';
  if(roll.kind==='logo'){
   const fill=receipt.newBonus?'Three FINDR logos! Bonus Lab unlocked.':'Three FINDR logos.';
-  return fill+' 15 XP returned.'+(receipt.sackPaid?' Sack prize: '+fmt(receipt.sackPaid)+' XP.':'');
+  return fill+' 15 XP returned.'+(receipt.sackPaid?' Toolbag prize: '+fmt(receipt.sackPaid)+' XP.':'');
  }
  if(roll.kind==='combo')return 'Same maker, three different emulators. 15 XP returned.';
  if(roll.kind==='jackpot')return boosted+'Jackpot: '+fmt(receipt.paid)+' XP paid.';
@@ -169,11 +173,11 @@ export function renderXpArcade(balance,boost=0,collectorXP=0,collectorCount=0){
  <button class="findr-arcade__spin" type="button" data-xp-arcade="slot" aria-label="Spin for 15 XP"${broke?' disabled':''}><span>Spin</span><small>15 XP</small></button><p class="findr-arcade__low" data-arcade-low ${broke?'':'hidden'}>You need at least 15 XP to play.</p>
  <div class="findr-arcade__result" data-arcade-result="slot" role="status" aria-live="polite"></div>
  <details class="findr-arcade__paytable"><summary>Paytable &amp; odds</summary>
- <p>One linked draw across three reels. The centre row is the only payline. Each spin costs 15 XP. Single logos grow the sack without paying immediately. The size of the sack doesn’t change the odds of matching three logos.</p>
+ <p>One linked draw across three reels. The centre row is the only payline. Each spin costs 15 XP. Single logos grow the toolbag without paying immediately. The size of the toolbag doesn’t change the odds of matching three logos.</p>
  <ul><li><strong>73% Panel match:</strong> three of the same emulator pay 1 XP for each entry in its published Menu Map. Smaller maps land more often. Some matches pay less than the 15 XP stake.</li>
  <li><strong>8% Maker combo:</strong> three different models from one maker return 15 XP.</li>
- <li><strong>1% Three FINDR logos:</strong> three logos return 15 XP, pay out the sack, and can unlock the Bonus Lab once per level.</li>
- <li><strong>0.05% Jackpot:</strong> three gold 5K tiles pay 5,000 XP total.</li><li><strong>5% Pair:</strong> exactly two identical panels refund 15 XP and give 2× panel and jackpot prizes on the next five spins. A new pair refreshes the boost to five; it doesn’t stack. Refunds and Bonus Lab XP aren’t doubled.</li><li><strong>10% Single FINDR logo:</strong> bank 500–750 XP in the sack. It pays out only when three FINDR logos land.</li><li><strong>2.95% No match:</strong> lose the 15 XP stake without adding to the sack.</li></ul>
+ <li><strong>1% Three FINDR logos:</strong> three logos return 15 XP, pay out the toolbag, and can unlock the Bonus Lab once per level.</li>
+ <li><strong>0.05% Jackpot:</strong> three gold 5K tiles pay 5,000 XP total.</li><li><strong>5% Pair:</strong> exactly two identical panels refund 15 XP and give 2× panel and jackpot prizes on the next five spins. A new pair refreshes the boost to five; it doesn’t stack. Refunds and Bonus Lab XP aren’t doubled.</li><li><strong>10% Single FINDR logo:</strong> bank 500–750 XP in the toolbag. It pays out only when three FINDR logos land.</li><li><strong>2.95% No match:</strong> lose the 15 XP stake without adding to the toolbag.</li></ul>
  <details><summary>All panel payouts</summary><ul>${ARCADE_PANELS.map(p=>'<li>'+esc(p.title)+' · '+fmt(p.menus)+' XP</li>').join('')}</ul></details>
  </details>
  <p class="findr-arcade__notice">In-app XP only. No purchases, trading or cash-out.</p></div></section>`;
@@ -206,7 +210,7 @@ export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=
      outlet.textContent='Reels spinning…';
      await animateReels(scope,reels);
      if(receipt.kind==='catch'){
-      await fish(scope);
+      await collectLogo(scope);
       const caught=scope.querySelector('[data-symbol=findr-logo]');
       if(caught){caught.setAttribute('data-sack-caught','');caught.setAttribute('aria-label','FINDR logo collected');caught.querySelector('.is-centre>span').textContent='Caught';}
      }
