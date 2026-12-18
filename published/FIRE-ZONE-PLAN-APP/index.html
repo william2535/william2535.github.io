@@ -4593,6 +4593,8 @@ body.cctvWorkspace .busy{z-index:120}
     <div id="zs3dPilotStick" role="group" aria-label="Movement stick. Drag to walk, outer ring to sprint or use Shift with WASD"><i></i></div>
     <button type="button" id="zs3dPilotOther" style="position:absolute;right:16px;bottom:98px" hidden></button>
     <button type="button" id="zs3dPilotUse" hidden></button>
+    <button type="button" id="zs3dPilotExtUse" hidden style="position:absolute;right:16px;bottom:144px">Discharge (practice)</button>
+    <button type="button" id="zs3dPilotExtReturn" hidden style="position:absolute;right:16px;bottom:96px">Return to bracket</button>
     <div id="zs3dPilotResult" hidden><strong></strong><span></span><button type="button" id="zs3dPilotAgain">Try again</button></div>
    </div>
   </section>
@@ -4979,6 +4981,7 @@ body.cctvWorkspace .busy{z-index:120}
     <p id="zs3dFireStoryNote" class="zs3dMeta" hidden></p>
     <p><a href="/apps/zone-sketch/virtual-site/" target="_blank" rel="noopener">Open FINDR Virtual Site replay ↗</a></p>
     <p><button type="button" id="zs3dFireSprinklerExample">Try sprinkler example</button></p>
+    <p><button type="button" id="zs3dFireExtExample">Try first-person extinguisher practice</button></p>
     <div class="zs3dBar"><button type="button" id="zs3dFireWarehouse" hidden>Try 100-person warehouse</button><button type="button" id="zs3dFireDoorDemo" hidden>Try doorway crowd example</button></div>
    </section>
    </section>
@@ -5645,6 +5648,18 @@ function surveySymbolIcon(type) {
 // One compiled path per pictogram. The same paths feed stamped symbols,
 // scale-independent controls, circuit views, the print key and PDF canvases.
 const zsSurveyCanvasPaths = new Map();
+const zsExtLabels=Object.freeze({
+ fireExtWater:['W','Water'],fireExtMist:['WM','Water mist'],fireExtFoam:['F','Foam'],fireExtCo2:['CO₂','CO₂'],
+ fireExtPowder:['P','Powder'],fireExtWet:['WC','Wet chemical'],fireExtOther:['?','Type unknown']
+});
+function zsExtPlanLabel(c,p,type,size){
+ const label=zsExtLabels[type];if(!label)return;
+ const r=Math.max(2.5,size);c.save();
+ c.font='800 '+Math.max(5.5,r*.67)+'px system-ui';c.textAlign='center';c.textBaseline='middle';
+ const w=Math.max(r, c.measureText(label[0]).width+r*.42),y=p.y+r*1.27;
+ c.fillStyle='#111923';c.fillRect(p.x-w/2,y-r*.51,w,r*1.02);c.fillStyle='#fff';c.fillText(label[0],p.x,y);
+ c.restore();
+}
 function zsPaintSurveyStamp(c,p,type,size,color,rotation){
  const entry=zsSurveyEntry(type);
  if(!entry || typeof Path2D!=='function' || !c.scale)return false;
@@ -6755,7 +6770,7 @@ function drawCctvCoverageHandles(c){
 }
 function drawCameraAim(c){const h=cameraAimHandle();if(!h)return;c.save();c.strokeStyle='#b77908';c.fillStyle='#fff1be';c.lineWidth=2;c.setLineDash([3,4]);c.beginPath();c.moveTo(h.base.x,h.base.y);c.lineTo(h.x,h.y);c.stroke();c.setLineDash([]);c.beginPath();c.arc(h.x,h.y,10,0,Math.PI*2);c.fill();c.stroke();c.beginPath();c.moveTo(h.x-4,h.y);c.lineTo(h.x+4,h.y);c.moveTo(h.x,h.y-4);c.lineTo(h.x,h.y+4);c.stroke();c.restore()}
 function drawSystemSymbol(c,p,type,size,color,rotation){
- if(zsPaintSurveyStamp(c,p,type,size,color,rotation))return;
+ if(zsPaintSurveyStamp(c,p,type,size,color,rotation)){if(Object.hasOwn(zsExtLabels,type))zsExtPlanLabel(c,p,type,size);return;}
  if(type==='fireEvacArrow'||type==='fireEvacExit'||type==='fireWayfindingSign'){
   const r=Math.max(6,size),exit=type==='fireEvacExit';
   c.save();c.translate(p.x,p.y);if(!exit)c.rotate((Number(rotation)||0)*Math.PI/180);
@@ -21086,7 +21101,7 @@ function pilotLeave(returnToReplay=true){
  if(!pilot)return;
  clearStations();cancelAnimationFrame(pilot.raf);pilotResetInput();
  firePOVYaw=pilot.yaw;firePOVPitch=pilot.pitch;pilot=null;
- delete el('FirePOVStatus').dataset.alarm;fireSirenSync();
+ delete el('FirePOVStatus').dataset.alarm;extTakeButtons(null);fireSirenSync();
  d.removeAttribute('data-pilot-lean');d.removeAttribute('data-pilot');el('Pilot').hidden=true;el('TakeControl').hidden=false;
  if(returnToReplay){size3dStage();firePaintPOV();fireReviewPaint();el('TakeControl').focus({preventScroll:true});}
 }
@@ -21106,6 +21121,10 @@ function pilotStart(){
  pilot={index,start:t,t,x:f.x,y:f.y,angle:f.angle||0,yaw:firePOVYaw,pitch:firePOVPitch,keys:new Set(),
   step:0,doors:new Set(),last:0,elapsed:0,paused:false,
   alarm:false,evacuating:false,silenced:false,nextInput:0};
+ if(model.extTraining){
+  const units=model.devices.filter(o=>Object.hasOwn(zsExtLabels,o.glyph||o.type)).map(o=>[o.id,{object:o,label:zsExtLabels[o.glyph||o.type][1],charge:100,status:'bracket'}]);
+  pilot.extPractice={units:new Map(units),held:null,effect:0,burst:-Infinity,note:'Use the marked exit at any time. This is a fictional extinguisher exercise.',events:[]};
+ }
  if(fireSoundEnabled&&fireAudio?.state!=='running')fireUnlockSound();
  if(t!==fire.clock)firePOVResetLook();
  pilotResetInput();d.setAttribute('data-pilot','');
@@ -21115,7 +21134,7 @@ function pilotStart(){
 }
 function pilotPause(){
  if(!pilot||pilot.done||pilot.atStation&&pilot.paused)return;
- pilot.paused=!pilot.paused;pilot.last=0;pilotResetInput();fireSirenSync();
+ pilot.paused=!pilot.paused;pilot.last=0;pilotResetInput();fireSirenSync();extTakeButtons(pilot);
  el('PilotPause').textContent=pilot.paused?'Resume':'Pause';
  if(!pilot.paused)pilotFrame(performance.now());else{cancelAnimationFrame(pilot.raf);firePaintPOV();}
 }
@@ -21169,10 +21188,57 @@ function pilotAtPanel(p,device){
  };
  if(beginLeanPilot(device,p,fixture,onClose)===false)onClose();
 }
+// A take has its own finite instrument states and never edits the drawing or the replay.
+function extTake(p){return p?.extPractice;}
+function extTakeButtons(p){
+ const ext=extTake(p),unit=ext?.units.get(ext.held),available=unit&&unit.status==='carried'&&!p.paused&&!p.done&&!p.flight;
+ const use=el('PilotExtUse'),ret=el('PilotExtReturn');
+ drillHidden(use,!available||!unit.charge);
+ drillHidden(ret,!available||Math.hypot(p.x-unit.object.x,p.y-unit.object.y)>1.4);
+ if(available&&unit.charge)drillText(use,'Discharge (practice) · '+unit.charge+'%');
+}
+function extTakeChanged(p,message){
+ const ext=extTake(p);if(ext.events.at(-1)?.message!==message&&ext.events.length<96)ext.events.push({at:p.t,message});ext.note=message;
+ extTakeButtons(p);firePaintPOV();
+}
+function extTakeReturn(){
+ const p=pilot, ext=extTake(p),unit=ext?.units.get(ext.held);
+ if(!unit||p.done||p.paused||p.flight||Math.hypot(p.x-unit.object.x,p.y-unit.object.y)>1.4)return;
+ unit.status=unit.charge?'bracket':'spent';ext.held=null;
+ extTakeChanged(p,unit.label+' returned · '+unit.charge+'% remaining');
+}
+function extTakeUse(){
+ const p=pilot, ext=extTake(p),unit=ext?.units.get(ext.held),o=fire.origin;
+ if(!unit?.charge||p.done||p.paused||p.flight)return;
+ if(!p.alarm){extTakeChanged(p,'This practice exercise starts after the alarm.');return;}
+ if(unit.object.id!==model.extTraining.unit){
+  extTakeChanged(p,'That is not the labelled training unit for this exercise. Return it or use the exit.');return;
+ }
+ const delta=Math.hypot(o.x-p.x,o.y-p.y),yaw=p.angle+firePOVYaw;
+ const smoke=fire.run.smoke?.density?.(p,p.t)||0;
+ const obstacles=firePOVLayout(floorAt(p)).walls;
+ const blocked=q=>{const n=Math.hypot(q.x-p.x,q.y-p.y);return n>.05&&firePOVRay(p,(q.x-p.x)/n,(q.y-p.y)/n,obstacles,n-.02).kind;};
+ if(smoke>.4||p.t-(fire.run.alarm??p.t)>model.extTraining.window||blocked(model.extTraining.exit)){
+  ext.abandoned=true;extTakeChanged(p,'Practice attempt aborted · use the exit.');return;
+ }
+ if(ext.abandoned){extTakeChanged(p,'Practice attempt ended · use the exit.');return;}
+ if(delta<.3||delta>3.6||blocked(o)||Math.cos(yaw)*(o.x-p.x)+Math.sin(yaw)*(o.y-p.y)<delta*.86){
+  extTakeChanged(p,'Aim at the marked practice fire, or use the exit.');return;
+ }
+ unit.charge=Math.max(0,unit.charge-25);
+ ext.burst=p.t;ext.effect=Math.min(.83,(ext.effect||0)+.22);
+ extTakeChanged(p,unit.charge?'Practice spray · '+unit.charge+'% remaining':'Training unit discharged · leave by the exit');
+}
 function pilotUse(tapped){
- const p=pilot,a=tapped?.door||tapped?.station?tapped:p?.action;
+ const p=pilot,a=tapped?.door||tapped?.station||tapped?.ext?tapped:p?.action;
  if(p?.flight&&!p.paused){p.flight.direction=1;p.flight.auto=true;return;}
  if(!a||!p||p.paused||p.done)return;
+ if(a.ext){
+  const ext=extTake(p),unit=ext?.units.get(a.ext.id);
+  if(!unit||unit.status!=='bracket'||ext.held||!a.reach||deltaFire(p,unit.object)>1.5)return;
+  unit.status='carried';ext.held=unit.object.id;
+  extTakeChanged(p,unit.label+' picked up · '+unit.charge+'% remaining');return;
+ }
  if(a.station){
   const hit=tapped?.station?a:p.pick?.();
   if(hit?.station===a.station&&hit.reach)pilotAtPanel(p,a.station);
@@ -21183,7 +21249,7 @@ function pilotUse(tapped){
   el('PilotResult').hidden=false;
   el('PilotResult').querySelector('strong').textContent='Exit reached';
   el('PilotResult').querySelector('span').textContent='Person '+(p.index+1)+' · '+p.elapsed.toFixed(1)+' s of practice. Replay results unchanged.';
-  for(const id of ['PilotPause','PilotUse','PilotStick','PilotHint'])el(id).hidden=true;
+  for(const id of ['PilotPause','PilotUse','PilotStick','PilotHint'])el(id).hidden=true;extTakeButtons(p);
  }else if(a.door){
   const target=tapped?.door?a:p.pick?.();
   if(target?.door!==a.door||!target.reach||!target.closed)return;
@@ -21264,6 +21330,7 @@ function pilotFrame(now){
  if(p.other)el('PilotOther').textContent=p.other.label;
  p.action=action;el('PilotUse').hidden=!action;
  if(action&&el('PilotUse').textContent!==action.label)el('PilotUse').textContent=action.label;
+ extTakeButtons(p);
  el('PilotHint').hidden=p.elapsed>5||p.step>1.6;
  firePaintPOV(frames);
  p.raf=requestAnimationFrame(pilotFrame);
@@ -21272,6 +21339,7 @@ function pilotBind(canvas){
  el('TakeControl').onclick=pilotStart;el('PilotBack').onclick=()=>pilotLeave();
  el('PilotOther').onclick=()=>{if(pilot?.other&&!pilot.paused&&!pilot.done)pilotFlight(pilot,pilot.other,true);};
  el('PilotAgain').onclick=pilotStart;el('PilotPause').onclick=pilotPause;el('PilotUse').onclick=pilotUse;
+ el('PilotExtUse').onclick=extTakeUse;el('PilotExtReturn').onclick=extTakeReturn;
  const stick=el('PilotStick');
  function move(e){
   if(!pilot||pilot.stick!==e.pointerId)return;
@@ -31203,6 +31271,9 @@ function firePaintPOV(frames){
  // Cast to actual burning positions, including secondary ignitions. Only
  // light this room from sources with a line of sight through its apertures.
  const flames=blazeSites(r,t,part,at),lit=[];
+ const ext=extTake(pilot);
+ if(ext?.effect)for(const f of flames)if(deltaFire(f,fire.origin)<1.55)f.power*=1-ext.effect;
+
  for(const s of flames){
   const x=s.x-at.x,y=s.y-at.y;
   s.distance=Math.hypot(x,y);
@@ -31350,7 +31421,14 @@ function firePaintPOV(frames){
    hardware.flush({air:q.alpha,dusk,rim,smoke:localSmoke,side:dy*cs-dx*sn});continue;
   }
   if(q.device){
+   const unit=ext?.units.get(q.device.id);
+   if(unit&&unit.status!=='bracket')continue;
    hardware.draw(q.device);hardware.flush();
+   if(unit&&!ext.held&&q.alpha>.18&&q.z>.03){
+    const m=q.device,hit=projection(m),range=deltaFire(at,m);
+    if(hit&&range<2.8)stations.push({ext:unit.object,x:q.x,y:q.y,r:Math.max(30*scale,.47*q.size),
+      reach:range<=1.45,label:'Pick up '+unit.label});
+   }
    if(pilot&&alarm&&!pilot.silenced&&(q.device.kind==='beacon'||q.device.kind==='sounderBeacon')){
     const lens=fixtureLamp(q.device),u=lens.x-at.x,v=lens.y-at.y,d=u*cs+v*sn;
     if(d>.04&&u*Math.cos(q.device.yaw)+v*Math.sin(q.device.yaw)<0){
@@ -31509,6 +31587,15 @@ function firePaintPOV(frames){
   c.restore();
  }
  c.globalAlpha=1;
+ if(ext?.held){
+  const unit=ext.units.get(ext.held),x=w*.8,y=h*.92,u=Math.min(w,h)*.15;
+  c.save();c.translate(x,y);c.rotate(.18);
+  c.fillStyle='#9e2830';c.fillRect(-u*.27,-u*.74,u*.54,u*1.02);c.fillStyle='#171c24';c.fillRect(-u*.23,-u*.92,u*.38,u*.2);
+  c.fillStyle='#f1f2eb';c.fillRect(-u*.25,-u*.50,u*.5,u*.27);c.fillStyle='#121921';c.font='800 '+Math.max(9,u*.18)+'px system-ui';c.textAlign='center';
+  c.fillText(zsExtLabels[unit.object.glyph||unit.object.type][0],0,-u*.31);
+  c.restore();
+  if(t-ext.burst<.62){c.save();c.strokeStyle='#d9eef7c0';c.lineWidth=2*scale;for(let j=0;j<8;j++){c.beginPath();c.moveTo(x-u*.19,y-u*.83);c.quadraticCurveTo(w*.64,h*.49,w*.5+Math.sin(j*2.3)*u,h*.62+Math.cos(j*1.4)*u*.15);c.stroke();}c.restore();}
+ }
  if(lean){
   const screen=(x,y)=>({x:rect.left+x*rect.width/w,y:rect.top+y*rect.height/h});
   lean.rect=rect;lean.front=cabinetCorners(lean.fixture,at,eye,baseAngle,mid,focal,w,screen);
@@ -31531,11 +31618,13 @@ function firePaintPOV(frames){
   };
   const aim=p.pick(),notice=p.opened&&p.elapsed-p.opened.at<1.4;
   const caption=el('PilotTarget');
-  const station=aim?.station;
+  const station=aim?.station,extTarget=aim?.ext;
   caption.toggleAttribute('data-panel',!!station);
-  caption.textContent=station?(station.name||'Fire panel')+(aim.reach?'':' · Move closer'):
+  caption.textContent=extTarget?(zsExtLabels[extTarget.glyph||extTarget.type]?.[1]||'Type unknown')+' extinguisher'+(aim.reach?'':' · Move closer'):
+   ext?.held&&!aim?ext.units.get(ext.held).label+' · '+ext.units.get(ext.held).charge+'% · '+ext.note:
+   station?(station.name||'Fire panel')+(aim.reach?'':' · Move closer'):
    notice?p.opened.name+' · Opened':aim?aim.door.name+' · '+(aim.closed?(aim.reach?'Closed':'Closed · Move closer'):'Open'):'';
-  if(station&&aim.reach&&!p.done&&!p.action?.to){
+  if((station||extTarget)&&aim.reach&&!p.done&&!p.action?.to&&!p.action?.exit){
    p.action=aim;el('PilotUse').hidden=false;el('PilotUse').textContent=aim.label;
   }
   caption.hidden=!caption.textContent;
@@ -33414,6 +33503,24 @@ function openDrillSprinklerExample(){
  fireUi();draw();threeDrawer('Drill');
 }
 el('FireSprinklerExample').onclick=openDrillSprinklerExample;
+function openDrillExtExample(){
+ const p=point,line=(a,b,c,d)=>[p(a,b),p(c,d)];
+ const walls=[line(1,1,10,1),line(1,7,10,7),line(1,1,1,7),line(10,1,10,3.5),line(10,4.5,10,7)];
+ const ext=(id,type,name,x,y)=>({id,type,name,x,y,survey3d:{height:1.15}});
+ const devices=[ext('practice-water','fireExtWater','Water · marked training unit',6.8,1.16),ext('practice-unknown','fireExtOther','Unlabelled practice unit',5.7,1.16),
+  {id:'practice-det',name:'Training heat detector',type:'heat',x:4.5,y:2.8,survey3d:{height:2.4}},
+  {id:'practice-exit',name:'Practice exit',type:'fireEvacExit',x:10,y:4,rotation:0}];
+ open(true,{name:'Example · Extinguisher handling',discipline:'fire',demo:true,w:12,h:8,walls,allWalls:walls,devices,doors:[{a:p(10,3.5),b:p(10,4.5),side:1,fireExit:true}],siteStairs:[],fireWindows:[],
+  extTraining:{unit:'practice-water',window:48,exit:p(9.7,4)}});
+ fire.origin=p(4.5,2.8);fire.route=[p(6.5,2),p(8.6,4),p(8.4,4.7),p(7,5.2),p(7.9,6)];
+ fire.trialSeed=73;fire.repeatSeedOnce=true;fire.show=false;
+ el('FireFollowSigns').checked=el('FireCrowd').checked=true;el('FirePeopleCount').value='5';el('FireLength').value='120';el('FireProfile').value='staff';
+ el('FireSmoke').value='basic';el('FireDelay').value='4';
+ fireUi();draw();threeDrawer('Drill');
+ el('FireStatus').textContent='Run the drill, select Person 1 in Replay, then choose First person → Take control. Practice only, not emergency instructions.';
+}
+el('FireExtExample').onclick=openDrillExtExample;
+
 function fireCrowdDemoModel(){
  const p=point,wall=(x,y,u,v)=>[p(x,y),p(u,v)];
  const fixed=[wall(2,2,24,2),wall(2,16,24,16),wall(2,2,2,16),wall(24,2,24,8.45),wall(24,9.55,24,16),
@@ -33985,7 +34092,7 @@ function fireBind(){
   if(!pilot||pilot.flight||Math.hypot(start.x-e.clientX,start.y-e.clientY)>7)return;
   const rect=pov.getBoundingClientRect();
   const tap=pilot.pick?.((e.clientX-rect.left)*pov.width/rect.width,(e.clientY-rect.top)*pov.height/rect.height);
-  if(tap?.closed&&tap.reach)pilotUse(tap);
+  if((tap?.closed||tap?.ext)&&tap.reach)pilotUse(tap);
   else if(tap?.station&&tap.reach&&!start.moved)pilot.panelTap=tap;
  };
  // A mobile compatibility click follows pointerup. Open on that click
