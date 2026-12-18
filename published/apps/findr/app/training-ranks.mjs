@@ -95,6 +95,8 @@ export function validRankCycle(m){
  Number.isSafeInteger(m.arcadeSeq)&&m.arcadeSeq>=0&&m.arcadeSeq<=10000000&&
  Number.isSafeInteger(m.arcadeDelta)&&Math.abs(m.arcadeDelta)<=m.arcadeSeq*10000&&
  (m.boost===undefined||Number.isInteger(m.boost)&&m.boost>=0&&m.boost<=5)&&
+ (m.collectorXP===undefined||Number.isSafeInteger(m.collectorXP)&&m.collectorXP>=0&&m.collectorXP<=1000000000)&&
+ (m.collectorCount===undefined||Number.isSafeInteger(m.collectorCount)&&m.collectorCount>=0&&m.collectorCount<=2000000)&&
  (m.walletLevel===undefined||Number.isInteger(m.walletLevel)&&m.walletLevel>=1&&m.walletLevel<=15)&&
  (m.rank===undefined||Number.isInteger(m.rank)&&m.rank>=0&&m.rank<names.length)&&
  ['walletBase','levelBase','arcadeEarned','replayXP','bonusProgress'].every(k=>m[k]===undefined||Number.isSafeInteger(m[k])&&Math.abs(m[k])<=100000000000)&&

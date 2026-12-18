@@ -43,3 +43,13 @@
 
 .findr-arcade__boost:not([hidden]){padding:.45rem .65rem;border-radius:7px;background:#31230c;border:1px solid #a27936;color:#ffe8a8;font-weight:800;font-variant-numeric:tabular-nums}
 .findr-reels[data-result=pair] .findr-reel{border-color:#be9571}
+
+.findr-arcade__with-collector{display:grid;grid-template-columns:minmax(0,1fr) clamp(59px,17vw,112px);gap:7px;align-items:stretch}
+.findr-sack{min-width:0;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:3px 2px 6px;background:#100d09;border:1px solid #563e23;border-radius:8px;text-align:center}
+.findr-sack__engineer{display:block;width:100%;max-width:92px;height:auto}
+.findr-sack strong{color:#ffdc85;font-size:clamp(.64rem,2.5vw,.86rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.findr-sack small{color:#d8c8aa;font-size:clamp(.54rem,1.9vw,.69rem);line-height:1.1}
+.findr-sack__chip{position:fixed;z-index:2000;width:28px;height:28px;border-radius:5px;pointer-events:none;filter:drop-shadow(0 0 6px #dab54a70)}
+.findr-reels[data-result=catch] [data-symbol=findr-logo]{border-color:#b39041}
+@media(max-width:350px){.findr-arcade__with-collector{gap:4px;grid-template-columns:minmax(0,1fr) 51px}.findr-reels{padding:5px}.findr-reels__row{gap:3px}}
+.findr-reel[data-sack-caught] img{visibility:hidden}
