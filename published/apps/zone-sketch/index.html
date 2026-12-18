@@ -7851,6 +7851,7 @@ function boundedDelta(snaps,dx,dy){const pts=snaps.flatMap(s=>{const o=s.orig;re
 function beginCanvasEdit(){drawing.history={undo:undo.slice(),redo:redo.slice()};push();drawing.moved=true}
 function cancelGesture(){
  const d=drawing;if(d?.mode==='eraseSwipe')hint();
+ if(d?.mode==='scalePick'&&scalePick)scalePick.preview=null;
  if(d?.moved&&(d.snap||d.mode==='wallEnd')){
   if(d.snap)for(const s of d.snap){const o=getObj(s.ref);if(o){if(!Object.hasOwn(s.orig,'wallAligned'))delete o.wallAligned;if(!Object.hasOwn(s.orig,'doorAligned'))delete o.doorAligned;Object.assign(o,s.orig)}}
   else{const wall=state.walls.find(w=>w.id===d.wallId);if(wall)wall.points[d.end]={...d.orig}}
