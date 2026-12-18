@@ -16,7 +16,51 @@ export function quizRankIds(state,bank) {
   const runs=Array.isArray(state?.runs)?state.runs:[];
   return [...new Set([...ledger,...runs.filter(r=>r.kind==='quiz'&&r.status==='completed'&&!r.parentRunId&&r.questions?.length&&r.questions.every(q=>r.answers?.[q.id]?.completed)).map(r=>r.mockId)].filter(id=>allowed.has(id)))];
 }
-export const FULL_PAPER_XP=150;
+export const FULL_PAPER_XP=100;
+const kinds={quiz:['quizzes',50,50],mock:['mocks',100,0],paper:['papers',100,150]};
+export const validOffer=(amount,base)=>Number.isSafeInteger(amount)&&amount>=Math.ceil(base*.75)&&amount<=Math.floor(base*1.25);
+export function rotateOffers(scope){
+ const storageKey='findr:xp-offers:'+scope;
+ let previous={};
+ try{previous=JSON.parse(globalThis.sessionStorage?.getItem(storageKey)||'{}')||{};}catch{}
+ const next=new Map(),used=new Map();
+ return {next,offer(key,base){
+  if(next.has(key))return next.get(key);
+  const values=used.get(base)??new Set();used.set(base,values);
+  const all=Array.from({length:Math.floor(base*1.25)-Math.ceil(base*.75)+1},(_,i)=>Math.ceil(base*.75)+i);
+  const fresh=all.filter(x=>x!==previous[key]&&!values.has(x));
+  const choices=fresh.length?fresh:all.filter(x=>x!==previous[key]);
+  const amount=choices[Math.floor(Math.random()*choices.length)]??base;
+  values.add(amount);next.set(key,amount);
+  try{globalThis.sessionStorage?.setItem(storageKey,JSON.stringify({...previous,...Object.fromEntries(next)}));}catch{}
+  return amount;
+ }};
+}
+export function quickMockRankIds(state,bank){
+ const allowed=new Set((bank?.mocks||[]).map(q=>q.id));
+ return [...new Set([...(Array.isArray(state?.rankMockCredits)?state.rankMockCredits:[]),...(state?.runs??[]).filter(r=>r.kind==='mock'&&!r.parentRunId&&r.status==='completed'&&validOffer(r.rankOffer,100)).map(r=>r.mockId)].filter(id=>allowed.has(id)))];
+}
+export function rankBucketIds(state,bank,kind){
+ return kind==='paper'?paperRankIds(state,bank):kind==='quiz'?quizRankIds(state,bank):quickMockRankIds(state,bank);
+}
+export function savedRevisionXP(state,kind,id){
+ const [,base,legacy]=kinds[kind],value=state?.rankAwards?.[kind]?.[id];
+ return validOffer(value,base)||value===legacy?value:legacy;
+}
+export function captureRevisionAwards(previous,next,bank){
+ const awards={};
+ for(const [kind,[,base,legacy]] of Object.entries(kinds)){
+  const old=new Set(rankBucketIds(previous,bank,kind)),ids=rankBucketIds(next,bank,kind);
+  const runs=new Map();
+  for(const r of next.runs??[]){
+   const id=kind==='paper'?r.paperId:r.mockId;
+   if(r.kind!==kind||r.parentRunId||r.status!=='completed'||kind==='mock'&&!validOffer(r.rankOffer,base)||kind==='paper'&&!paperRankPass(r)||runs.has(id))continue;
+   runs.set(id,r.rankOffer);
+  }
+  awards[kind]=Object.fromEntries(ids.map(id=>[id,old.has(id)?savedRevisionXP(previous,kind,id):validOffer(runs.get(id),base)?runs.get(id):legacy]));
+ }
+ return awards;
+}
 export const FULL_PAPER_PASS=42;
 export function paperRankPass(run){
  return run?.kind==='paper'&&run.status==='completed'&&paperScore(run).correct>=FULL_PAPER_PASS;
@@ -28,17 +72,63 @@ export function paperRankIds(state,bank){
  return [...new Set([...saved,...completed].filter(id=>allowed.has(id)))];
 }
 export function revisionRankCredits(state,bank){
- return {quizzes:quizRankIds(state,bank).length,papers:paperRankIds(state,bank).length};
+ const result={xp:0};
+ for(const [kind,[name]] of Object.entries(kinds)){
+  const ids=rankBucketIds(state,bank,kind);result[name]=ids.length;
+  result.xp+=ids.reduce((sum,id)=>sum+savedRevisionXP(state,kind,id),0);
+ }
+ return result;
 }
-export function revisionRankXP({quizzes=0,papers=0}={}){
- return quizzes*LESSON_XP+papers*FULL_PAPER_XP;
+export function revisionRankXP({quizzes=0,papers=0,mocks=0,xp:stored}={}){
+ return stored??(quizzes*LESSON_XP+papers*150+mocks*100);
 }
 function weight(c,l){
  const required=l.tasks.filter(t=>t.required!==false).length;
  // The old 50 XP stays as the floor, so past completions never lose credit.
  return LESSON_XP+Math.min(50,5*Math.max(0,required-(l.id===c.finalCheck?.id?6:2)));
 }
-export const courseRankXP=c=>included(c)?lessons(c).reduce((sum,l)=>sum+weight(c,l),0):0;
+const courseState=(p,c)=>p?.courses?.[c.id]?.version===c.version?p.courses[c.id]:null;
+const lessonAmount=(p,c,l)=>{const base=weight(c,l),value=courseState(p,c)?.rankOffer?.[l.id];return validOffer(value,base)?value:base;};
+export function courseOffer(progress,c,deck){
+ if(!included(c))return {};
+ const list=lessons(c),total=list.reduce((n,l)=>n+weight(c,l),0);
+ if(!total)return {};
+ const target=deck?.offer('course:'+c.id,total)??total;
+ const row=courseState(progress,c);
+ const amounts=list.map(l=>{
+  const base=weight(c,l),stored=row?.rankOffer?.[l.id];
+  const fixed=validOffer(stored,base)||row&&lessonSummary(progress,c,l.id)?.complete;
+  const min=Math.ceil(base*.75),max=Math.floor(base*1.25);
+  const amount=fixed?lessonAmount(progress,c,l):Math.max(min,Math.min(max,Math.round(base*target/total)));
+  return {id:l.id,fixed,min,max,amount};
+ });
+ // The advertised course total is the sum of its lesson rewards, not a second award.
+ let difference=target-amounts.reduce((sum,row)=>sum+row.amount,0);
+ for(const item of amounts){
+  if(item.fixed||!difference)continue;
+  const change=Math.max(item.min-item.amount,Math.min(item.max-item.amount,difference));
+  item.amount+=change;difference-=change;
+ }
+ return Object.fromEntries(amounts.map(({id,amount})=>[id,amount]));
+}
+export function lockCourseOffer(before,next,c,deck){
+ const row=courseState(next,c);
+ if(row&&included(c))row.rankOffer=courseOffer(before,c,deck);
+ return next;
+}
+export const courseRankXP=(c,progress,deck)=>Object.values(courseOffer(progress,c,deck)).reduce((a,b)=>a+b,0);
+export function backupCourseAwards(progress,c){
+ return Object.fromEntries(lessons(c).filter(l=>lessonSummary(progress,c,l.id)?.complete).map(l=>[l.id,lessonAmount(progress,c,l)]));
+}
+export function restoreCourseAwards(progress,c,previouslyComplete,amounts={}){
+ const row=courseState(progress,c);
+ if(!row)return;
+ for(const l of lessons(c)){
+  if(Object.hasOwn(previouslyComplete,l.id)||!lessonSummary(progress,c,l.id)?.complete)continue;
+  const base=weight(c,l),amount=amounts[l.id];
+  (row.rankOffer??={})[l.id]=validOffer(amount,base)?amount:base;
+ }
+}
 export function fieldRank(progress,courses,revision={}) {
   let cleared=0,total=0,courseXP=0;
   const seen=new Set();
@@ -47,7 +137,7 @@ export function fieldRank(progress,courses,revision={}) {
     seen.add(c.id);
     const list=lessons(c);
     total+=list.length;
-    if(progress?.courses?.[c.id])for(const l of list)if(lessonSummary(progress,c,l.id)?.complete){cleared++;courseXP+=weight(c,l);}
+    if(progress?.courses?.[c.id])for(const l of list)if(lessonSummary(progress,c,l.id)?.complete){cleared++;courseXP+=lessonAmount(progress,c,l);}
   }
   // Keep the training XP milestones; completed revision sections are another way to reach them. Extra intermediate
   // tiers that cannot fit a partial catalogue are not duplicated in the ladder.
@@ -58,33 +148,33 @@ export function fieldRank(progress,courses,revision={}) {
   if(total>0)for(let i=1;i<marks.length;i++)if(marks[i]>0 && credits>=marks[i])index=i;
   return {cleared,total,credits,index,marks,earned};
 }
-export function renderXpRosette(amount,earned=false,kind='quiz'){
+export function renderXpRosette(amount,earned=false,kind='quiz',boosted=false){
   if(!Number.isSafeInteger(amount)||amount<1)return '';
-  const labels={quiz:'for completing this quiz',paper:'on your first pass',lesson:'for completing this lesson',course:'across all required lessons'};
-  const label=earned?xp(amount)+' earned':'Earn '+xp(amount)+' '+labels[kind];
-  return '<span class="findr-xp-rosette'+(earned?' is-earned':'')+(kind==='paper'?' is-paper':'')+'" role="img" aria-label="'+label+'" title="'+label+'"><span class="findr-xp-rosette__flare" aria-hidden="true">'+(earned?'✓':'✦')+'</span><span class="findr-xp-rosette__text" aria-hidden="true"><span class="findr-xp-rosette__amount">'+(earned||kind==='course'?'':'+')+amount+'</span><span class="findr-xp-rosette__unit">XP</span></span></span>';
+  const labels={quiz:'for completing this quiz',paper:'on your first pass',mock:'for completing this mock',lesson:'for completing this lesson',course:'across all required lessons'};
+  const label=earned?xp(amount)+' earned':'Earn '+xp(amount)+' '+labels[kind]+(boosted?' · Bonus XP':'');
+  return '<span class="findr-xp-rosette'+(earned?' is-earned':'')+(kind==='paper'?' is-paper':'')+(boosted&&!earned?' is-boosted':'')+'" role="img" aria-label="'+label+'" title="'+label+'"><span class="findr-xp-rosette__flare" aria-hidden="true">'+(earned?'✓':'✦')+'</span><span class="findr-xp-rosette__text" aria-hidden="true"><span class="findr-xp-rosette__amount">'+(earned||kind==='course'?'':'+')+amount+'</span><span class="findr-xp-rosette__unit">XP</span></span></span>';
 }
-export function lessonRankXP(progress,c,lessonId) {
+export function lessonRankXP(progress,c,lessonId,deck) {
   if(!included(c)||!lessons(c).some(l=>l.id===lessonId))return '';
-  const amount=weight(c,lessons(c).find(l=>l.id===lessonId));
+  const amount=courseOffer(progress,c,deck)[lessonId];
   const complete=!!lessonSummary(progress,c,lessonId)?.complete;
-  return renderXpRosette(amount,complete,'lesson');
+  return renderXpRosette(amount,complete,'lesson',amount>weight(c,lessons(c).find(l=>l.id===lessonId)));
 }
 export function renderHeaderRank(progress,courses,revision) {
  const {index,earned,total}=fieldRank(progress,courses,revision);
  if(!total)return null;
  return {index,earned,name:names[index],icon:icons[index],label:xp(earned)};
 }
-export function renderFieldRank(progress,courses,{open=false,quizzes=0,papers=0,headerless=false}={}) {
-  const {cleared,total,credits,index,marks,earned}=fieldRank(progress,courses,{quizzes,papers});
+export function renderFieldRank(progress,courses,{open=false,quizzes=0,papers=0,mocks=0,xp:stored,headerless=false}={}) {
+  const {cleared,total,credits,index,marks,earned}=fieldRank(progress,courses,{quizzes,papers,mocks,xp:stored});
   if(!total)return '';
   const icon=(i,size)=>'<img width="'+size+'" height="'+size+'" alt="" src="'+icons[i]+'">';
   const until=marks[index+1];
   const span=Math.max(1,(until??total)-marks[index]);
   const fill=until===undefined?100:Math.min(100,100*(credits-marks[index])/span);
   return (headerless?'<section class="training-field-rank" aria-label="Rank progress">':'<details class="training-field-rank"'+(open?' open':'')+'><summary>'+icon(index,40)+'<span><small>FINDR TRAINING · RANK '+(index+1)+'</small><strong>'+names[index]+'</strong></span><span class="training-rank-total">'+xp(earned)+'</span></summary>')+
-    '<div class="training-rank-body"><p><strong>'+cleared+' / '+total+'</strong> lessons complete · <strong>'+quizzes+'</strong> quiz '+(quizzes===1?'section':'sections')+' complete · <strong>'+papers+'</strong> full '+(papers===1?'paper':'papers')+' passed'+(until===undefined?' · Top rank reached':' · '+xp(until*LESSON_XP-earned)+' to '+names[index+1])+'</p>'+
+    '<div class="training-rank-body"><p><strong>'+cleared+' / '+total+'</strong> lessons complete · <strong>'+quizzes+'</strong> quiz '+(quizzes===1?'section':'sections')+' complete · <strong>'+papers+'</strong> full '+(papers===1?'paper':'papers')+' passed · <strong>'+mocks+'</strong> quick '+(mocks===1?'mock':'mocks')+' complete'+(until===undefined?' · Top rank reached':' · '+xp(until*LESSON_XP-earned)+' to '+names[index+1])+'</p>'+
     '<progress value="'+fill+'" max="100" aria-label="Progress to next rank"></progress>'+
     '<ol>'+names.map((name,i)=>i>0&&i<names.length-1&&marks[i]===0?'':'<li'+(i===index?' aria-current="step"':'')+'>'+icon(i,26)+'<span>'+name+'</span><small>'+xp(marks[i]*LESSON_XP)+'</small></li>').join('')+'</ol>'+
-    '<p>Shorter courses earn less: required lessons and final checks start at 50 XP, with more for longer ones. Earn 50 XP per completed five-minute section and 150 XP per passed full paper (42/60). Each reward counts once. Quick mocks and imported courses don’t add XP. Separate from App Hub video XP. Practice rank, not a qualification.</p></div>'+(headerless?'</section>':'</details>');
+    '<p>XP offers rotate when you reopen a list and lock when you start. Courses vary by length. Five-minute quizzes start from a 50 XP base; quick mocks and full papers start from 100 XP. Full papers require 42/60. Earn each reward once. Imported courses don’t add XP. Separate from App Hub video XP. Practice rank, not a qualification.</p></div>'+(headerless?'</section>':'</details>');
 }
