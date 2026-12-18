@@ -201,6 +201,31 @@ export function renderHeaderRank(progress,courses,revision) {
  if(!total)return null;
  return {index,earned,name:names[index],icon:icons[index],label:xp(earned)};
 }
+export function renderXpGuide(){
+ const base=FULL_PAPER_XP,top=maxRoll(base),fire=withFire(top);
+ const range=n=>minRoll(n)+'–'+maxRoll(n)+' XP';
+ const sample=(icon,title,note)=>'<li>'+icon+'<span><strong>'+title+'</strong><small>'+note+'</small></span></li>';
+ return `<aside class="training-xp-guide" aria-labelledby="training-xp-guide-title">
+  <h2 id="training-xp-guide-title">How XP works</h2>
+  <p class="training-xp-intro">The badge shows the XP you can earn. The offer locks when you start.</p>
+  <ul class="training-xp-symbols" aria-label="XP badge examples">
+   ${sample(renderXpRosette(LESSON_XP),'Standard','At the base amount')}
+   ${sample(renderXpRosette(60,false,'quiz',true),'Boosted','Above the base')}
+   ${sample(renderXpRosette(fire,false,'paper',true,true),'Fire bonus','Top three · extra 10%')}
+   ${sample(renderXpRosette(fire,true,'paper'),'Earned','Already added to rank')}
+  </ul>
+  <h3>The maths</h3>
+  <div class="training-xp-math"><p><strong>${base} base XP → ${range(base)}</strong> before fire (up to ±33%).</p><p><strong>${top} + ${fire-top} = ${fire} XP.</strong> A top offer gets another 10% of the rolled XP, rounded to the nearest whole XP.</p></div>
+  <h3>What earns XP?</h3>
+  <dl class="training-xp-rate">
+   <div><dt>5-minute quiz</dt><dd>Finish the section · ${LESSON_XP} base · ${range(LESSON_XP)} before fire</dd></div>
+   <div><dt>Quick mock</dt><dd>Finish the mock · ${base} base · ${range(base)} before fire</dd></div>
+   <div><dt>Full mock paper</dt><dd>Pass ${FULL_PAPER_PASS}/60 · ${base} base · ${range(base)} before fire</dd></div>
+   <div><dt>Built-in panel course</dt><dd>${LESSON_XP}–${LESSON_XP+50} base per required lesson or final check: start at 50, add 5 per required task after the first 2 (first 6 for the final check), cap at 100. The course badge adds those rewards together.</dd></div>
+  </dl>
+  <p class="training-xp-fine">Offers rotate when you reopen a list. The three highest available in each list get fire; ties go alphabetically. Each reward pays once. Imported courses and App Hub videos don’t count towards FINDR rank.</p>
+ </aside>`;
+}
 export function renderFieldRank(progress,courses,{open=false,quizzes=0,papers=0,mocks=0,xp:stored,headerless=false}={}) {
   const {cleared,total,credits,index,marks,earned}=fieldRank(progress,courses,{quizzes,papers,mocks,xp:stored});
   if(!total)return '';
@@ -212,5 +237,5 @@ export function renderFieldRank(progress,courses,{open=false,quizzes=0,papers=0,
     '<div class="training-rank-body"><p><strong>'+cleared+' / '+total+'</strong> lessons complete · <strong>'+quizzes+'</strong> quiz '+(quizzes===1?'section':'sections')+' complete · <strong>'+papers+'</strong> full '+(papers===1?'paper':'papers')+' passed · <strong>'+mocks+'</strong> quick '+(mocks===1?'mock':'mocks')+' complete'+(until===undefined?' · Top rank reached':' · '+xp(until*LESSON_XP-earned)+' to '+names[index+1])+'</p>'+
     '<progress value="'+fill+'" max="100" aria-label="Progress to next rank"></progress>'+
     '<ol>'+names.map((name,i)=>i>0&&i<names.length-1&&marks[i]===0?'':'<li'+(i===index?' aria-current="step"':'')+'>'+icon(i,26)+'<span>'+name+'</span><small>'+xp(marks[i]*LESSON_XP)+'</small></li>').join('')+'</ol>'+
-    '<p>XP offers rotate up to 33% above or below base on reopening. Each section’s top three offers get a 10% fire bonus. Your offer locks when you start. Courses vary by length. Five-minute quizzes start from a 50 XP base; quick mocks and full papers start from 100 XP. Full papers require 42/60. Earn each reward once. Imported courses don’t add XP. Separate from App Hub video XP. Practice rank, not a qualification.</p></div>'+(headerless?'</section>':'</details>');
+    '<p>Practice rank, not a qualification.</p></div>'+(headerless?'</section>':'</details>');
 }
