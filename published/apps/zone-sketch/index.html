@@ -25829,7 +25829,7 @@ function suggestedHeight(k){
   if(proposed.error)return proposed;
   const {row}=proposed;
   const plan=zsTrayPlan(site,trial,row,batchLocked||batchTray.value,batchTray.value==='auto');
-  if(!plan)return {error:'No suitable tray section'};
+  if(!plan)return {error:'This cable won’t fit on the remaining lanes'};
   zsTrayBind(row,plan);
   return {row,plan};
  }
@@ -25873,7 +25873,7 @@ function suggestedHeight(k){
   }
   const chosen=batchBeds.find(t=>t.surveyLine.id===bed);
   const label=chosen?trayLabel(batchBeds,chosen).split(' · ')[0]:'Auto';
-  btn('BundleBed').textContent=label+' · '+(bed?spare+' free':('up to '+spare+' free'));
+  btn('BundleBed').textContent=label+' · '+(bed?'':'up to ')+spare+' unused plan '+(spare===1?'slot':'slots')+(spare?' (fit varies)':'');
   laneBox.hidden=!bed;
   const scroll=batchList.scrollTop;
   batchList.replaceChildren();
