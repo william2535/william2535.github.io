@@ -62,8 +62,7 @@ export function renderXpRosette(amount,earned=false,kind='quiz'){
   if(!Number.isSafeInteger(amount)||amount<1)return '';
   const labels={quiz:'for completing this quiz',paper:'on your first pass',lesson:'for completing this lesson',course:'across all required lessons'};
   const label=earned?xp(amount)+' earned':'Earn '+xp(amount)+' '+labels[kind];
-  const caption=earned?'XP EARNED':kind==='course'?'XP TOTAL':'XP';
-  return '<span class="findr-xp-rosette'+(earned?' is-earned':'')+(kind==='paper'?' is-paper':'')+'" role="img" aria-label="'+label+'" title="'+label+'"><span class="findr-xp-rosette__flare" aria-hidden="true">'+(earned?'✓':'✦')+'</span><span class="findr-xp-rosette__text" aria-hidden="true"><strong>'+(earned||kind==='course'?'':'+')+amount+'</strong><small>'+caption+'</small></span></span>';
+  return '<span class="findr-xp-rosette'+(earned?' is-earned':'')+(kind==='paper'?' is-paper':'')+'" role="img" aria-label="'+label+'" title="'+label+'"><span class="findr-xp-rosette__flare" aria-hidden="true">'+(earned?'✓':'✦')+'</span><span class="findr-xp-rosette__text" aria-hidden="true"><span class="findr-xp-rosette__amount">'+(earned||kind==='course'?'':'+')+amount+'</span><span class="findr-xp-rosette__unit">XP</span></span></span>';
 }
 export function lessonRankXP(progress,c,lessonId) {
   if(!included(c)||!lessons(c).some(l=>l.id===lessonId))return '';
