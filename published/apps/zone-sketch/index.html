@@ -4754,6 +4754,8 @@ body.cctvWorkspace .busy{z-index:120}
      <progress id="zs3dFireProgress" value="0" max="300" aria-label="Simulated drill progress" hidden></progress>
      <p id="zs3dFireCrossings" class="zs3dMeta" hidden></p><p id="zs3dFireGrowth" class="zs3dMeta" hidden></p>
      <ol id="zs3dFireTimeline" aria-label="Simulated detector responses" hidden></ol>
+     <p class="zs3dMeta" id="zs3dFireSprinklerRead" hidden></p>
+     <ol id="zs3dFireSprinklerEvents" aria-label="Simulated sprinkler head operations" hidden></ol>
     </details>
    </section>
   </section>
@@ -4976,6 +4978,7 @@ body.cctvWorkspace .busy{z-index:120}
     <div class="zs3dBar" id="zs3dFireStories"><button type="button" id="zs3dFireWardenStory">Visitor lobby · warden on duty</button><button type="button" id="zs3dFireFamilyStory">Family at a community hall</button><button type="button" id="zs3dFirePublicStory">Busy venue · one narrow exit</button></div>
     <p id="zs3dFireStoryNote" class="zs3dMeta" hidden></p>
     <p><a href="/apps/zone-sketch/virtual-site/" target="_blank" rel="noopener">Open FINDR Virtual Site replay ↗</a></p>
+    <p><button type="button" id="zs3dFireSprinklerExample">Try sprinkler example</button></p>
     <div class="zs3dBar"><button type="button" id="zs3dFireWarehouse" hidden>Try 100-person warehouse</button><button type="button" id="zs3dFireDoorDemo" hidden>Try doorway crowd example</button></div>
    </section>
    </section>
@@ -4997,6 +5000,8 @@ body.cctvWorkspace .busy{z-index:120}
      <label class="fireSignOption"><input type="checkbox" id="zs3dFireFamily" aria-describedby="zs3dFireFamilyHelp">Separated parent and child</label>
      <p id="zs3dFireFamilyHelp" class="zs3dMeta">With Visitors, Public or Mixed, a fictional parent may turn back for a child in smoke. In some runs the child bolts at the alarm and the parent tries to catch and carry them. Practice only, not evacuation advice.</p>
      </details>
+      <label class="fireSignOption"><input type="checkbox" id="zs3dFireSprinklers" aria-describedby="zs3dFireSprinklerHelp">Simulate sprinklers</label>
+      <p class="zs3dMeta" id="zs3dFireSprinklerHelp"></p>
       <label for="zs3dFireSmoke">Smoke model</label>
       <select id="zs3dFireSmoke" aria-describedby="zs3dFireSmokeHelp"><option value="off">Off</option><option value="basic">Basic smoke</option><option value="advanced" selected>Enhanced smoke</option><option value="layer">Enhanced smoke+</option></select>
       <div id="zs3dLayerOptions" hidden>
@@ -13805,7 +13810,56 @@ function fireSmokeDensity(arrival,t){
  return .14+.86*(1-Math.exp(-age/fireSmokePractice.thickAge));
 }
 function fireSmokePace(dose,density=1){return Math.max(fireSmokePractice.slowFloor,.98-.24*density-.022*dose);}
-function fireField(model,origin,wallSeconds,doorSeconds,limit,closeAt=0,smoke=false,rate=1,sources=null){
+// Fictional rehearsal inputs only, not sprinkler spacing, temperatures or performance.
+const drillSprinklerMax=8,drillSprayReach=1.9,drillWetSpeed=.52;
+function drillSprinklerHeads(site){
+ return (site.devices||[]).filter(o=>(o.glyph||o.type)==='fireSprinklerHead'&&Number.isFinite(o.x)&&Number.isFinite(o.y)&&o.x>0&&o.y>0&&o.x<site.w&&o.y<site.h);
+}
+function drillSprinklerInfo(site,layered=false){
+ if(site.parts||site.overview)return 'Choose one floor for this first sprinkler model.';
+ if(site.approx)return 'Calibrate this floor to try simulated sprinklers.';
+ if(layered)return 'This first sprinkler model uses Basic or Enhanced smoke, not Enhanced smoke+.';
+ const heads=drillSprinklerHeads(site);
+ if(!heads.length)return 'Place a Sprinkler head in Survey or First person to try this.';
+ if(heads.length>drillSprinklerMax)return 'Sprinkler practice supports up to '+drillSprinklerMax+' heads on one floor.';
+ return '';
+}
+function drillSprinklerWet(site,flowing){
+ const barriers=(site.allWalls||site.walls||[]).concat((site.fireWindows||[]).map(o=>[o.a,o.b]),(site.doors||[]).map(o=>[o.a,o.b]));
+ const clear=(head,p)=>!barriers.some(([a,b])=>segmentIntersection(head,p,a,b));
+ const inSpray=(h,p)=>Math.hypot(p.x-h.x,p.y-h.y)<=drillSprayReach&&clear(h,p);
+ return {
+  // The solver's radial shortcuts must not jump over a slowed edge.
+  near:(a,b)=>flowing.some(h=>{
+   const dx=b.x-a.x,dy=b.y-a.y,d=dx*dx+dy*dy,t=d?restrict(((h.x-a.x)*dx+(h.y-a.y)*dy)/d,0,1):0;
+   return Math.hypot(a.x+t*dx-h.x,a.y+t*dy-h.y)<=drillSprayReach;
+  }),
+  at:(a,b)=>{
+   const p={x:(a.x+b.x)*.5,y:(a.y+b.y)*.5},h=flowing.find(h=>inSpray(h,p));
+   return h&&!barriers.some(([u,v])=>segmentIntersection(a,b,u,v))?h.at:Infinity;
+  }
+ };
+}
+function drillSprinklerField(site,origin,wall,door,limit,closeAt,rate){
+ const remaining=drillSprinklerHeads(site),flowing=[];
+ let field=fireField(site,origin,wall,door,limit,closeAt,false,rate);
+ // Recompute after each heat-triggered head. Earlier activations are latched;
+ // a later one cannot rely on the unsuppressed flame front passing a wet area.
+ while(remaining.length){
+  let next=null;
+  for(const o of remaining){
+   const at=Math.max(flowing.at(-1)?.at??0,field.sample(o)+8+Math.max(0,heightOf(o)-1.8)*4);
+   if(at<=limit&&(!next||at<next.at||at===next.at&&String(o.id)<String(next.o.id)))next={o,at};
+  }
+  if(!next)break;
+  remaining.splice(remaining.indexOf(next.o),1);
+  const {o,at}=next;
+  flowing.push({id:o.id,name:o.name||'Sprinkler head',x:o.x,y:o.y,z:heightOf(o),at});
+  field=fireField(site,origin,wall,door,limit,closeAt,false,rate,null,drillSprinklerWet(site,flowing.slice()));
+ }
+ return {...field,sprinklers:{heads:remaining.length+flowing.length,events:flowing}};
+}
+function fireField(model,origin,wallSeconds,doorSeconds,limit,closeAt=0,smoke=false,rate=1,sources=null,wet=null){
  const uniform=rate?.speed;if(uniform){limit=Math.min(limit,rate.cap);rate=1;}
  const closedAt=i=>typeof closeAt==='function'?closeAt(model,i):closeAt;
  const cell=Math.max(.5,Math.sqrt(model.w*model.h/18000),Math.max(model.w,model.h)/176);
@@ -13873,7 +13927,17 @@ function fireField(model,origin,wallSeconds,doorSeconds,limit,closeAt=0,smoke=fa
   const boost=rate*openness*(!held?1:inPocket(p)&&inPocket(q)?.81:inOpen?1:1.36);
   // Cap the late front across open/unknown space, even after long acceleration.
   const cap=rate*(.055+.50*openness);
-  const flameTravel=(at,d)=>uniform?d/uniform:Math.max(fireTravel(at,d,boost),inOpen?d/cap:0);
+  const dryTravel=(at,d)=>uniform?d/uniform:Math.max(fireTravel(at,d,boost),inOpen?d/cap:0);
+  const wetAt=wet?.at(p,q)??Infinity;
+  const flameTravel=(at,d)=>{
+   const dry=dryTravel(at,d);
+   if(at+dry<=wetAt||d<=0)return dry;
+   if(at>=wetAt)return dryTravel(at,d/drillWetSpeed);
+   // Finish the dry fraction first; only then reduce the remaining edge speed.
+   let lo=0,hi=d;
+   for(let k=0;k<13;k++){const mid=(lo+hi)*.5;if(at+dryTravel(at,mid)<wetAt)lo=mid;else hi=mid;}
+   return wetAt-at+dryTravel(wetAt,(d-(lo+hi)*.5)/drillWetSpeed);
+  };
   if(!found.length)return {total:flameTravel(startAt,length),paid:[]};
   found.sort((a,b)=>a[0]-b[0]);
   let at=startAt,last=0;const paid=[];
@@ -13923,7 +13987,7 @@ function fireField(model,origin,wallSeconds,doorSeconds,limit,closeAt=0,smoke=fa
   }
   return true;
  }
- const samePace=(p,q)=>smoke||uniform||flameSpace(p)===flameSpace(q)&&inPocket(p)===inPocket(q);
+ const samePace=(p,q)=>(!wet||!wet.near(p,q))&&(smoke||uniform||flameSpace(p)===flameSpace(q)&&inPocket(p)===inPocket(q));
  const straight=(a,q)=>a.at+between(a.p,q,[],a.at).total;
  // Seed cell as well as neighbours on the origin side of very near barriers.
  let heap=[];
@@ -13944,7 +14008,7 @@ function fireField(model,origin,wallSeconds,doorSeconds,limit,closeAt=0,smoke=fa
   for(const [j,speed] of [[x?i-1:-1,dx],[x<cols-1?i+1:-1,dx],[y?i-cols:-1,dy],[y<rows-1?i+cols:-1,dy]]){
    if(j<0||closed[j]||t>=dist[j])continue;
    const q=pos(j),a=via[i];
-   if(via[j]===a)continue;
+   if(via[j]===a&&(!wet||!wet.near(p,q)))continue;
    if(samePace(a.p,q)){
     const radial=straight(a,q);
     if(radial<dist[j]&&radial<=limit&&clearRun(a.p,q)){
@@ -20533,7 +20597,9 @@ el('PracticePanelModel').addEventListener('change',()=>{if(ce?.model===model){if
   wall=el('FireWall').valueAsNumber,door=el('FireDoor').valueAsNumber;
  const layered=el('FireSmoke').value==='layer',growth=Number(el('LayerGrowth').value);
  const rate=layered&&el('DfTravel').value==='uniform'?designSource(designInputs(),0):Number(el('FireSpread').value)||1;
- const openField=sceneFireField(fire.origin,wall,door,duration,Infinity,false,rate),detectors=model.devices.map(o=>[o,fireDetails(o)]).filter(([,f])=>f);
+ const sprinklers=el('FireSprinklers').checked&&!drillSprinklerInfo(model,layered);
+ const flameField=close=>sprinklers?drillSprinklerField(model,fire.origin,wall,door,duration,close,rate):sceneFireField(fire.origin,wall,door,duration,close,false,rate);
+ const openField=flameField(Infinity),detectors=model.devices.map(o=>[o,fireDetails(o)]).filter(([,f])=>f);
  const smokeMode=el('FireSmoke').value,smokeOn=smokeMode!=='off';
  const smokeSettings={mode:layered?'advanced':smokeMode,leak:(layered||smokeMode==='advanced')&&el('FireSmokeLeak').checked};
  const smokeField=(close,flames,c)=>{
@@ -20569,7 +20635,7 @@ el('PracticePanelModel').addEventListener('change',()=>{if(ce?.model===model){if
   // equipment history stabilises. A rule can fire only once per run.
   for(let pass=0;matrix&&matrix.units.size;pass++){
    const prev=matrix.signature;
-   if(matrix.doorTime.size||field!==openField)field=sceneFireField(fire.origin,wall,door,duration,matrix.closeAt,false,rate);
+   if(matrix.doorTime.size||field!==openField)field=flameField(matrix.closeAt);
    if(preSmoke){
     smoke=smokeField(matrix.closeAt,field,matrix);
    }
@@ -20578,7 +20644,7 @@ el('PracticePanelModel').addEventListener('change',()=>{if(ce?.model===model){if
    if(pass>matrix.doc.rules.length)throw Error('Unstable practice matrix. Review the input sequence.');
   }
  }else{
- field=alarm!==null&&model.doors?.some(o=>o.fireDoor)?sceneFireField(fire.origin,wall,door,duration,alarm,false,rate):openField;
+ field=alarm!==null&&model.doors?.some(o=>o.fireDoor)?flameField(alarm):openField;
  // The response that caused closure is already fixed; only the later arrivals can change.
  smoke=alarm!==null&&preSmoke&&smokeSettings.mode==='advanced'&&model.doors?.some(o=>o.fireDoor)?smokeField(alarm,field,null):preSmoke;
  impacts=field===openField&&smoke===preSmoke?openResponses:openResponses.filter(o=>o.at<=alarm).concat(responses(field,smoke).filter(o=>o.at>alarm&&!openResponses.some(a=>a.at<=alarm&&a.id===o.id)));
@@ -20711,7 +20777,7 @@ el('PracticePanelModel').addEventListener('change',()=>{if(ce?.model===model){if
  };
  const crowd=signed&&el('FireCrowd').checked?simulateFireCrowd(actors,field,start,speed,duration,crowdSeed,{matrix,alarm,reroute,smoke,manual,noticed,looks,crowdStress,profileMode,headphones:true,beaconCue,warden,wardenSight:runnerSight,family,familyApproach:(a,b,t)=>fireFamilyApproach(a,b,field,t),familyExit:(a,t)=>firePracticeStaffRoute(a,field,t),contactBlocked:crowdSightBlocked,profiles:true,alarmRunners:true,runnerSight,directSmoke,smokeWayfinding:!!reroute,exitChoice,assistRoute,assistBlocked,assistPlan,flowGates:gates,huddle:fireHuddleLayout(model,gates,field),bypassClear,spaceBodies:true,cornered:true,searchArea,roomDoor,windowExit,ordinaryRows,ordinaryRoute,window:(at,t)=>model.parts?buildingWindow(at,t,field):fireWindowSignal(at,t,field)}):null;
  const allEscapedAt=fireLastEscape(crowd,actors,signed,duration);
- return {limit:duration,matrix,trialSeed:fire.trialSeed,crowdStress:crowd?crowdStress:0,visualBeacons,ambientRows:ordinaryRows,impacts,alarm,speed,delay,walk,start,exit,stuck,stuckReason:signed?.stuck,points,signs:!!signed,actors,crowd,routeLength:route.length,duration:matrix?duration:allEscapedAt??duration,allEscapedAt,playback,field,smoke,manual,assistPlan,running:true};
+ return {limit:duration,matrix,trialSeed:fire.trialSeed,crowdStress:crowd?crowdStress:0,visualBeacons,ambientRows:ordinaryRows,impacts,alarm,speed,delay,walk,start,exit,stuck,stuckReason:signed?.stuck,points,signs:!!signed,actors,crowd,routeLength:route.length,duration:matrix||sprinklers?duration:allEscapedAt??duration,allEscapedAt,playback,field,smoke,manual,assistPlan,running:true};
 }
 let fireSoundEnabled=true,fireAudio=null,fireSoundBus=null,fireSoundLoop=0;
 function firePracticeSoundersSilenced(r){
@@ -31206,6 +31272,12 @@ function firePaintPOV(frames){
   c.restore();
  }
  const items=[],stations=[];
+ if(!r.opening)for(const water of r.field.sprinklers?.events||[]){
+  if(water.at>t)break;
+  if(part&&floorAt(water)!==part)continue;
+  const q=projection(water);
+  if(q)items.push({...q,water});
+ }
  const hardware=fixtureView({c,w,h,at,cs,sn,eye,mid,focal,depth,rays,ceiling:walkRoof(part?.local||model,layout)||2.4,
   signal:pilot?wallSignal(pilot):alarm?'alarm':''});
  // Budget by projected coverage. A dense cluster of nearly full-screen
@@ -31256,6 +31328,18 @@ function firePaintPOV(frames){
  items.sort((a,b)=>b.z-a.z);
  for(const q of items){
   c.globalAlpha=q.sign?Math.max(.68,q.alpha):q.alpha;
+  if(q.water){
+   const head=q.water,top=mid+(eye-head.z)*focal/q.z;
+   c.save();c.strokeStyle='#a8e7ff';c.lineWidth=restrict(focal/q.z*.008,1,2.4);
+   c.setLineDash([3,4]);if(!still)c.lineDashOffset=-motion*37;
+   for(let i=0;i<5;i++){
+    const a=i*Math.PI*2/5,p=point(head.x+Math.cos(a)*.55,head.y+Math.sin(a)*.55,Math.max(.1,head.z-1.15)),tip=projection(p);
+    if(!tip)continue;
+    c.beginPath();c.moveTo(q.x,top);const end=mid+(eye-p.z)*focal/tip.z;
+    c.quadraticCurveTo(tip.x,top+(end-top)*.37,tip.x,end);c.stroke();
+   }
+   c.restore();continue;
+  }
   if(q.furniture){
    if(q.age<0)hardware.furnish(q.furniture.placed,model);
    else hardware.scorched(q.furniture,q.age,still);
@@ -31506,6 +31590,7 @@ function fireStop(reset=true){
 }
 function fireReset(){
  keepSiteStarts();
+ el('FireSprinklers').checked=false;
  for(const id of designIds)el(id).value=el(id).defaultValue;
  el('DfTravel').value='uniform';el('DfBoard').value='board';el('LayerGrowth').value='300';el('Design').open=false;el('LabBench').open=false;el('LabTiming').open=false;el('Resist').open=false;
  closeFloatingPanel();
@@ -31540,6 +31625,10 @@ function fireUi(){
  el('FireRunDetails').hidden=!r;el('FireCrowd').disabled=running;el('FireReroute').disabled=running||!el('FireCrowd').checked;el('FireStress').disabled=el('FireReroute').disabled;el('FireProfile').disabled=el('FireReroute').disabled;fireWardenUi();el('FireWarden').disabled=el('FireReroute').disabled||!fire.route.length;el('FireFamily').disabled=el('FireReroute').disabled||el('FireProfile').value==='staff';el('FireSmoke').disabled=running;
  const stressLabel=fireStressLabels[fireStressValue()];el('FireStressLevel').textContent=stressLabel;el('FireStress').setAttribute('aria-valuetext',stressLabel);
  const mode=el('FireSmoke').value;
+ const sprinklerReason=drillSprinklerInfo(model,mode==='layer'),sprinklerOption=el('FireSprinklers');
+ sprinklerOption.disabled=running||!!sprinklerReason;
+ if(sprinklerReason&&!r)sprinklerOption.checked=false;
+ drillText(el('FireSprinklerHelp'),sprinklerReason||'Training only · heat opens nearby heads individually. Local water slows spread; existing smoke and alarms remain.');
  el('LayerOptions').hidden=mode!=='layer';
  el('FireSmokeLeakRow').hidden=!['advanced','layer'].includes(mode);el('FireSmokeLeak').disabled=el('FireSmoke').disabled||el('FireSmokeLeakRow').hidden;
  const help=mode==='layer'?'Experimental for this session. Adds pressure, two-way door flows, plume entrainment and exposure review. For practice only. Returns to Enhanced smoke on reopening.':mode==='basic'?'All drawn walls, doors and windows block smoke. Smoke slows occupants and can make them stumble.':mode==='advanced'?'Haze thickens before spilling through open doors. By default, marked fire doors shut on the alarm; walls and windows still block smoke. If enabled, closed-door leakage is much slower than spread through an opening. Timings are fictional and do not use the fire rating.':'With practice smoke on, someone who spots it can run to a reachable call point on their floor and raise the alarm before a detector.';
@@ -31965,6 +32054,15 @@ function paintFireTimeline(){
  cePaint();
  paintPracticePanel();
  const r=fire.run,clock=el('FireClock'),list=el('FireTimeline');
+ const wet=el('FireSprinklerRead'),rows=el('FireSprinklerEvents'),data=r?.field?.sprinklers;
+ const active=data&&!r.opening?data.events.filter(event=>event.at<=fire.clock):[];
+ drillHidden(wet,!data||!!r.opening);drillHidden(rows,!active.length);
+ if(data)drillText(wet,active.length+' of '+data.heads+' sprinkler heads flowing · simulated, no panel input linked');
+ if(rows._run!==r||rows.childElementCount!==active.length){
+  rows._run=r;
+  rows.replaceChildren(...active.map(event=>Object.assign(document.createElement('li'),{textContent:fireT(event.at)+' · '+event.name+' began flowing'})));
+ }
+
  drillHidden(el('LayerCsv'),!!r?.opening||!r?.smoke?.read);
  const readout=el('LayerRead');
  const layerBox=el('LayerBox'),level=el('LayerLevel'),anchor=r?.crowd?el('FireSeek').parentElement:clock;
@@ -33113,6 +33211,17 @@ function paintFireLayers(p,o,r,dots,figures){
   paintReactions(r,frames,p,layer);
  }
  if(r&&o&&!r.opening){
+  for(const head of r.field.sprinklers?.events||[]){
+   if(head.at>fire.clock)break;
+   const u=1/view.zoom, [x,y]=p(point(head.x,head.y,head.z));
+   const g=svg('g',{'data-fire-sprinkler-flow':head.id,'pointer-events':'none'},null,layer);
+   for(let i=0;i<5;i++){
+    const a=i*Math.PI*2/5,tip=p(point(head.x+Math.cos(a)*.6,head.y+Math.sin(a)*.6,Math.max(.08,head.z-1.1)));
+    svg('path',{d:'M'+x+' '+y+' Q'+tip[0]+' '+(y+2*u)+' '+tip.join(' '),fill:'none',stroke:'#1886ba',opacity:.73,'stroke-width':1.5*u,'stroke-dasharray':(3*u)+' '+(2*u)},null,g);
+   }
+   svg('circle',{cx:x,cy:y,r:3*u,fill:'#dbf9ff',stroke:'#167aa8','stroke-width':1.4*u},null,g);
+   svg('title',{},head.name+' · water flowing since '+fireT(head.at),g);
+  }
   if(r.alarm!==null&&fire.clock>=r.alarm)for(const beacon of r.visualBeacons||[]){
    const [cx,cy]=p(point(beacon.x,beacon.y,heightOf(beacon))),u=1/view.zoom;
    const steady=uiReducedMotion||fireFigureMotionQuery.matches;
@@ -33293,6 +33402,18 @@ function openFireStory(key){
  fireWardenUi();el('FireWarden').value=item.warden==null?'':String(item.warden);
  fire.show=false;fireUi();draw();threeDrawer('Drill');
 }
+function openDrillSprinklerExample(){
+ const wall=(x,y,u,v)=>[point(x,y),point(u,v)];
+ const walls=[wall(.02,.02,11.98,.02),wall(.02,7.98,11.98,7.98),wall(.02,.02,.02,7.98),wall(11.98,.02,11.98,7.98),wall(5,0,5,8)];
+ const head=(id,name,x,y)=>({id,name,type:'fireSprinklerHead',x,y,survey3d:{height:2.4}});
+ const devices=[head('spr-near','Fire room head',2.3,3),head('spr-away','Other room head',8,3),
+  {id:'spr-heat',name:'Practice heat detector',type:'heat',x:2,y:3,survey3d:{height:2.4}}];
+ open(true,{name:'Example · Two sprinkler heads',discipline:'fire',demo:true,w:12,h:8,walls,allWalls:walls,devices,doors:[],roomLabels:[{x:2.5,y:6.8,name:'Fire room'},{x:8,y:6.8,name:'Separate room'}],siteStairs:[],fireWindows:[]});
+ fire.origin=point(2,3);fire.route=[point(1,5),point(3,5)];fire.show=false;
+ el('FireWall').value='600';el('FireLength').value='120';el('FireSprinklers').checked=true;
+ fireUi();draw();threeDrawer('Drill');
+}
+el('FireSprinklerExample').onclick=openDrillSprinklerExample;
 function fireCrowdDemoModel(){
  const p=point,wall=(x,y,u,v)=>[p(x,y),p(u,v)];
  const fixed=[wall(2,2,24,2),wall(2,16,24,16),wall(2,2,2,16),wall(24,2,24,8.45),wall(24,9.55,24,16),
@@ -33911,6 +34032,7 @@ function fireBind(){
  };
  el('FireStress').oninput=()=>{fireSaveSiteSettings('FireStress');fireStop();fireUi();draw();};
  for(const id of [...fireSiteFlags,'FireProfile'])el(id).onchange=()=>{fireSaveSiteSettings(id);fireStop();fireUi();draw();};
+ el('FireSprinklers').onchange=()=>{fireStop();fireUi();draw();};
  el('FireSmoke').onchange=()=>{if(el('FireSmoke').value==='advanced')el('FireSmokeLeak').checked=true;fireSaveSiteSettings('FireSmoke','FireSmokeLeak');fireStop();fireUi();draw();};
  el('FireExample').onclick=()=>{fireStop();fire.origin=point(2,2.4);if(model.demo){if(el('FireSpeed').value==='1')el('FireSpeed').value='2.4';if(el('FireDelay').value==='15')el('FireDelay').value='2';}fire.route=signMode()?(el('FireCrowd').checked?(firePeopleCount()<=6?[point(2.8,4),point(1.5,7.2),point(3.3,4.7),point(6,2.4),point(9.1,3.5),point(11.3,5.3)].slice(firePeopleCount()===5?1:0):fireScatterStarts(model,firePeopleCount())):[point(2.8,4),point(2.2,3.4),point(3.3,4.7)]):[point(3,4),point(8,4),point(13.5,4.5)];fire.edit='';fire.cursor=null;fireUi();draw();};
  const preparing=el('Preparing');
