@@ -1,6 +1,6 @@
 import {createCourseLibrary} from './training-catalogue.mjs';
 import {createTrainingStore} from './training-store.mjs';
-import {quizRankIds,quizCompletionIds,perfectQuiz,paperRankIds,paperRankPass,revisionRankCredits,revisionRankXP,fieldRank,fieldRankTitle,renderXpRosette,rotateOffers,rankBucketIds,savedRevisionXP,captureRevisionAwards,nextCreditQuiz,registerRevisionReplay,rankCycle,settleLevelWallet,validOffer,FULL_PAPER_XP} from './training-ranks.mjs?findr_release=banked-odds';
+import {quizRankIds,quizCompletionIds,perfectQuiz,paperRankIds,paperRankPass,revisionRankCredits,revisionRankXP,fieldRank,fieldRankTitle,renderXpRosette,rotateOffers,rankBucketIds,savedRevisionXP,captureRevisionAwards,nextCreditQuiz,registerRevisionReplay,rankCycle,settleLevelWallet,validOffer,FULL_PAPER_XP} from './training-ranks.mjs?findr_release=surprise-round';
 import {setting,setSetting,compareAndSetSetting} from './db.mjs';
 import {validateFessBank,createFessPersistence,createFessRun,answerFessQuestion,advanceFessQuestion,openFessWhy,fessScore,retryFessMissed,markFessUnderstood,confirmFessUnderstanding,fessUnderstanding} from './fess-mock-engine.mjs?findr_release=first-shot';
 import {createFessPaper,answerFessPaper,navigateFessPaper,finishFessPaper,paperRemainingMs,paperScore} from './fess-paper-engine.mjs';
@@ -89,7 +89,7 @@ export function createFessMocksController({app,toast=()=>{},read=setting,write=s
   if(!perfectQuiz(current)&&current.firstShot)return '<p data-quiz-xp-receipt>No XP this run. Get every question right first time to earn XP.</p>';
   if(receipt?.earned>0&&Number.isSafeInteger(receipt.earned)&&receipt.earned<=73){
    const detail=receipt.reset&&Number.isInteger(receipt.level)?' Level '+esc(receipt.level)+' unlocked. Your spendable XP reset for the new level.':' Added to your spendable XP.';
-   return '<p data-quiz-xp-receipt><strong>+'+receipt.earned+' XP earned on this run.</strong>'+detail+'</p>';
+   return '<p data-quiz-xp-receipt><strong>+'+receipt.earned+' XP earned on this run.</strong>'+detail+'</p><p><a class="primary" href="#training/@profile/arcade">Spend my XP</a></p>';
   }
   if(receipt?.reason==='claimed')return '<p data-quiz-xp-receipt>No extra XP. This quiz already paid out today. Its repeat reward resets at midnight UTC.</p>';
   if(receipt?.reason==='ineligible')return '<p data-quiz-xp-receipt>No XP on this run. Try a current five-minute quiz.</p>';
