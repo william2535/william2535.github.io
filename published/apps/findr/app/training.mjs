@@ -1,5 +1,5 @@
 import {renderXpWalkBonus,createXpWalkBonusController,BONUS_SCENARIOS} from './xp-walk-bonus.mjs?findr_release=bonus-rematch';
-import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotAward,settleArcadeSpin,uniformDraw} from './xp-arcade.mjs?findr_release=right-pair';
+import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotAward,settleArcadeSpin,uniformDraw} from './xp-arcade.mjs?findr_release=toolbag-tools';
 import {setting as readRankSetting,openDB as openRankDB} from './db.mjs';
 import {FESS_STORE_KEY,validateFessStore,emptyFessStore} from './fess-mock-engine.mjs?findr_release=first-shot';
 import {renderFieldRank,renderXpGuide,lessonRankXP,fieldRank,fieldRankTitle,courseRankXP,renderXpRosette,quizRankIds,paperRankIds,revisionRankCredits,rotateOffers,courseOfferRows,courseFire,lockCourseOffer,backupCourseAwards,restoreCourseAwards,quickMockRankIds,savedRevisionXP,rankCycle,validRankCycle,romanPrestige,MAX_FIELD_LEVEL,MAX_ACCEPTED_RANK,isPrestigeReady,legacyArcadeEarned,bonusLevelAward,settleLevelWallet} from './training-ranks.mjs?findr_release=right-pair';
@@ -282,7 +282,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    const retryBonus=kind==='logo'&&!newBonus&&!!meta.walk?.unlocked&&!meta.walk.claimed&&!(meta.walk.deadline>Date.now());
    const rightBoost=kind==='right-logo';
    const basic=settleArcadeSpin(kind,panelId,meta.boost??0,meta.boost5??0,rightBoost);
-   const caught=rightBoost?2:kind==='catch'?1:0,catchXP=Array.from({length:caught},()=>500+uniformDraw(251)).reduce((a,b)=>a+b,0),sackPaid=kind==='logo'?(meta.collectorXP??0):0;
+   const tool=kind==='tool',caught=rightBoost?2:kind==='catch'||tool?1:0,catchXP=tool?200:Array.from({length:caught},()=>500+uniformDraw(251)).reduce((a,b)=>a+b,0),sackPaid=kind==='logo'?(meta.collectorXP??0):0;
    const collectorXP=kind==='logo'?0:(meta.collectorXP??0)+catchXP;
    const collectorCount=kind==='logo'?0:(meta.collectorCount??0)+caught;
    const settled={...basic,paid:basic.paid+sackPaid,catchXP,sackPaid,collectorXP,collectorCount};
