@@ -103,12 +103,21 @@ export function retryFessMissed(run,{id=globalThis.crypto.randomUUID(),now=Date.
  return {...clone(run),id,parentRunId:run.id,title:'Retry · '+run.title,questions:run.questions.filter(q=>ids.includes(q.id)).map(clone),cursor:0,answers:{},understoodQuestionIds:[],understandingConfirmedAt:null,status:'active',startedAt:now,updatedAt:now,finishedAt:null};
 }
 
-/** Write one replacement snapshot only after validation. A failed transaction
- * leaves the previous persisted state intact; UI can retry the same snapshot. */
-export function createFessPersistence({read,write}){
- let saved=null,loading=null;
+/** Apply one quiz action to the latest saved state. Built-in storage uses an
+ * IndexedDB compare-and-set so a second tab cannot overwrite this write. */
+export function createFessPersistence({read,write,compareAndSet}){
  return {
-  async load(){if(saved)return clone(saved);if(!loading)loading=Promise.resolve().then(()=>read(FESS_STORE_KEY)).then(validateFessStore).then(value=>(saved=value,clone(value))).finally(()=>{loading=null;});return loading;},
-  async save(next){const valid=validateFessStore(next);await write(FESS_STORE_KEY,valid);saved=valid;return clone(saved);},
+  async load(){return validateFessStore(await read(FESS_STORE_KEY));},
+  async update(mutate){
+   for(let attempt=0;attempt<8;attempt++){
+    const raw=await read(FESS_STORE_KEY),previous=validateFessStore(raw);
+    const next=mutate(previous);
+    if(next===null)return {conflict:true,previous};
+    const state=validateFessStore(next);
+    if(!compareAndSet){await write(FESS_STORE_KEY,state);return {state,previous};}
+    if(await compareAndSet(FESS_STORE_KEY,raw,state))return {state,previous};
+   }
+   throw new Error('Practice storage is busy in another tab.');
+  },
  };
 }

@@ -1,3 +1,4 @@
+import {paperScore} from './fess-paper-engine.mjs';
 import {lessonSummary} from './training-engine.mjs';
 // Original FINDR Training artwork. This ladder is separate from Hub video XP.
 const names = ["Menu Tourist", "Keypad Rookie", "Menu Mapper", "Log Lurker", "Zone Sleuth", "Loop Wrangler", "Test Mode Ranger", "Reset Runner", "Callout Cadet", "Keypad Ninja", "Fault Ferret", "Event Hunter", "Signal Scout", "Commission Commander", "Panel Oracle"];
@@ -15,40 +16,64 @@ export function quizRankIds(state,bank) {
   const runs=Array.isArray(state?.runs)?state.runs:[];
   return [...new Set([...ledger,...runs.filter(r=>r.kind==='quiz'&&r.status==='completed'&&!r.parentRunId&&r.questions?.length&&r.questions.every(q=>r.answers?.[q.id]?.completed)).map(r=>r.mockId)].filter(id=>allowed.has(id)))];
 }
-export function fieldRank(progress,courses,quizzes=0) {
-  let cleared=0,total=0;
+export const FULL_PAPER_XP=150;
+export const FULL_PAPER_PASS=42;
+export function paperRankPass(run){
+ return run?.kind==='paper'&&run.status==='completed'&&paperScore(run).correct>=FULL_PAPER_PASS;
+}
+export function paperRankIds(state,bank){
+ const allowed=new Set((bank?.papers||[]).map(p=>p.id));
+ const saved=Array.isArray(state?.rankPaperCredits)?state.rankPaperCredits:[];
+ const completed=(Array.isArray(state?.runs)?state.runs:[]).filter(r=>allowed.has(r.paperId)&&paperRankPass(r)).map(r=>r.paperId);
+ return [...new Set([...saved,...completed].filter(id=>allowed.has(id)))];
+}
+export function revisionRankCredits(state,bank){
+ return {quizzes:quizRankIds(state,bank).length,papers:paperRankIds(state,bank).length};
+}
+export function revisionRankXP({quizzes=0,papers=0}={}){
+ return quizzes*LESSON_XP+papers*FULL_PAPER_XP;
+}
+function weight(c,l){
+ const required=l.tasks.filter(t=>t.required!==false).length;
+ // The old 50 XP stays as the floor, so past completions never lose credit.
+ return LESSON_XP+Math.min(50,5*Math.max(0,required-(l.id===c.finalCheck?.id?6:2)));
+}
+export const courseRankXP=c=>included(c)?lessons(c).reduce((sum,l)=>sum+weight(c,l),0):0;
+export function fieldRank(progress,courses,revision={}) {
+  let cleared=0,total=0,courseXP=0;
   const seen=new Set();
   for(const c of courses) {
     if(!included(c)||seen.has(c.id))continue;
     seen.add(c.id);
     const list=lessons(c);
     total+=list.length;
-    if(progress?.courses?.[c.id]) cleared+=list.filter(l=>lessonSummary(progress,c,l.id)?.complete).length;
+    if(progress?.courses?.[c.id])for(const l of list)if(lessonSummary(progress,c,l.id)?.complete){cleared++;courseXP+=weight(c,l);}
   }
   // Keep the training XP milestones; completed revision sections are another way to reach them. Extra intermediate
   // tiers that cannot fit a partial catalogue are not duplicated in the ladder.
   const marks=milestones.map((m,i)=>i ? Math.min(m,Math.max(0,total-(milestones.length-i))) : 0);
   marks.push(total);
-  const credits=cleared+Math.max(0,Number.isInteger(quizzes)?quizzes:0);
+  const earned=courseXP+revisionRankXP(revision),credits=earned/LESSON_XP;
   let index=0;
   if(total>0)for(let i=1;i<marks.length;i++)if(marks[i]>0 && credits>=marks[i])index=i;
-  return {cleared,total,credits,index,marks,earned:credits*LESSON_XP};
+  return {cleared,total,credits,index,marks,earned};
 }
 export function lessonRankXP(progress,c,lessonId) {
   if(!included(c)||!lessons(c).some(l=>l.id===lessonId))return '';
+  const amount=weight(c,lessons(c).find(l=>l.id===lessonId));
   const complete=!!lessonSummary(progress,c,lessonId)?.complete;
-  return '<span class="training-lesson-xp'+(complete?' is-earned':'')+'">'+(complete?'50 XP earned':'+50 XP')+'</span>';
+  return '<span class="training-lesson-xp'+(complete?' is-earned':'')+'">'+(complete?xp(amount)+' earned':'+'+xp(amount))+'</span>';
 }
-export function renderFieldRank(progress,courses,{open=false,quizzes=0}={}) {
-  const {cleared,total,credits,index,marks,earned}=fieldRank(progress,courses,quizzes);
+export function renderFieldRank(progress,courses,{open=false,quizzes=0,papers=0}={}) {
+  const {cleared,total,credits,index,marks,earned}=fieldRank(progress,courses,{quizzes,papers});
   if(!total)return '';
   const icon=(i,size)=>'<img width="'+size+'" height="'+size+'" alt="" src="'+icons[i]+'">';
   const until=marks[index+1];
   const span=Math.max(1,(until??total)-marks[index]);
   const fill=until===undefined?100:Math.min(100,100*(credits-marks[index])/span);
   return '<details class="training-field-rank"'+(open?' open':'')+'><summary>'+icon(index,40)+'<span><small>FINDR TRAINING · RANK '+(index+1)+'</small><strong>'+names[index]+'</strong></span><span class="training-rank-total">'+xp(earned)+'</span></summary>'+
-    '<div class="training-rank-body"><p><strong>'+cleared+' / '+total+'</strong> lessons complete · <strong>'+quizzes+'</strong> quiz '+(quizzes===1?'section':'sections')+' complete'+(until===undefined?' · Top rank reached':' · '+xp((until-credits)*LESSON_XP)+' to '+names[index+1])+'</p>'+
+    '<div class="training-rank-body"><p><strong>'+cleared+' / '+total+'</strong> lessons complete · <strong>'+quizzes+'</strong> quiz '+(quizzes===1?'section':'sections')+' complete · <strong>'+papers+'</strong> full '+(papers===1?'paper':'papers')+' passed'+(until===undefined?' · Top rank reached':' · '+xp(until*LESSON_XP-earned)+' to '+names[index+1])+'</p>'+
     '<progress value="'+fill+'" max="100" aria-label="Progress to next rank"></progress>'+
     '<ol>'+names.map((name,i)=>i>0&&i<names.length-1&&marks[i]===0?'':'<li'+(i===index?' aria-current="step"':'')+'>'+icon(i,26)+'<span>'+name+'</span><small>'+xp(marks[i]*LESSON_XP)+'</small></li>').join('')+'</ol>'+
-    '<p>Earn 50 XP once per included FINDR lesson or final check and once per completed five-minute quiz section. Repeats, quick mocks, timed papers and imported courses don’t add XP. Separate from App Hub video XP. Practice rank, not a qualification.</p></div></details>';
+    '<p>Shorter courses earn less: required lessons and final checks start at 50 XP, with more for longer ones. Earn 50 XP per completed five-minute section and 150 XP per passed full paper (42/60). Each reward counts once. Quick mocks and imported courses don’t add XP. Separate from App Hub video XP. Practice rank, not a qualification.</p></div></details>';
 }

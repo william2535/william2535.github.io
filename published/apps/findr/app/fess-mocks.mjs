@@ -1,29 +1,30 @@
 import {createCourseLibrary} from './training-catalogue.mjs';
 import {createTrainingStore} from './training-store.mjs';
-import {renderFieldRank,quizRankIds,fieldRank,fieldRankTitle} from './training-ranks.mjs?findr_release=quiz-ranks';
-import {setting,setSetting} from './db.mjs';
-import {validateFessBank,createFessPersistence,createFessRun,answerFessQuestion,advanceFessQuestion,fessScore,retryFessMissed,markFessUnderstood,confirmFessUnderstanding,fessUnderstanding} from './fess-mock-engine.mjs';
+import {renderFieldRank,quizRankIds,paperRankIds,paperRankPass,revisionRankCredits,revisionRankXP,fieldRank,fieldRankTitle} from './training-ranks.mjs?findr_release=weighted-xp';
+import {setting,setSetting,compareAndSetSetting} from './db.mjs';
+import {validateFessBank,createFessPersistence,createFessRun,answerFessQuestion,advanceFessQuestion,fessScore,retryFessMissed,markFessUnderstood,confirmFessUnderstanding,fessUnderstanding} from './fess-mock-engine.mjs?findr_release=weighted-xp';
 import {createFessPaper,answerFessPaper,navigateFessPaper,finishFessPaper,paperRemainingMs,paperScore} from './fess-paper-engine.mjs';
-import {paperClock,revisionTabs,paperHome,paperQuestion,paperReview} from './fess-papers-view.mjs';
+import {paperClock,revisionTabs,paperHome,paperQuestion,paperReview} from './fess-papers-view.mjs?findr_release=weighted-xp';
 import {createFessAudio} from './fess-audio.mjs';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stamp=value=>new Date(value).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'});
 const action=(id,label,extra='',style='secondary')=>`<button type="button" class="${style}" data-fess-action="${id}" ${extra}>${label}</button>`;
 
-export function createFessMocksController({app,toast=()=>{},read=setting,write=setSetting,fetcher=globalThis.fetch,audio=createFessAudio(),loadTrainingRank}={}){
- const persistence=createFessPersistence({read,write});
+export function createFessMocksController({app,toast=()=>{},read=setting,write=setSetting,compareAndSet=read===setting&&write===setSetting?compareAndSetSetting:undefined,fetcher=globalThis.fetch,audio=createFessAudio(),loadTrainingRank}={}){
+ const persistence=createFessPersistence({read,write,compareAndSet});
  const prepareRank=loadTrainingRank??(async()=>{
   const [catalogue,progress]=await Promise.all([createCourseLibrary({fetcher}).load(),createTrainingStore().load()]);
   return {courses:catalogue.courses,progress};
  });
+ const rankRoute=()=>/^#(?:quizzes|fess-papers)(?:\/|$)/.test(location.hash);
  let rankContext=null;
  const quizCredits=()=>quizRankIds(state,bank);
- function quizRankPanel(){return rankContext&&location.hash.startsWith('#quizzes')?
-  renderFieldRank(rankContext.progress,rankContext.courses,{quizzes:quizCredits().length})+'<a class="training-profile-link secondary" href="#training/@profile">Open Training Profile →</a>':'';}
+ function quizRankPanel(){return rankContext&&rankRoute()?
+  renderFieldRank(rankContext.progress,rankContext.courses,revisionRankCredits(state,bank))+'<a class="training-profile-link secondary" href="#training/@profile">Open Training Profile →</a>':'';}
  function quizReward(id){return quizCredits().includes(id)?'<span class="training-lesson-xp is-earned">50 XP earned</span>':'<span class="training-lesson-xp">+50 XP</span>';}
 
- let bank=null,state=null,pending=null,error='',busy=false,viewId='',renderEpoch=0,deleteId='',soundBlocked=false,mockLimit=6,pendingDestination=null,pendingOrigin='',sectionFilter='',confirmSubmit=false,paperTimer=null,clockOrigin=Date.now(),perfOrigin=performance.now();
+ let bank=null,state=null,pending=null,pendingChange=null,conflictNotice=false,error='',busy=false,viewId='',renderEpoch=0,deleteId='',soundBlocked=false,mockLimit=6,pendingDestination=null,pendingOrigin='',sectionFilter='',confirmSubmit=false,paperTimer=null,clockOrigin=Date.now(),perfOrigin=performance.now();
  const active=()=>/^#(?:fess-mocks|quizzes|fess-papers)(?:\/|$)/.test(location.hash);
  const routeFor=r=>r.kind==='paper'?'#fess-papers':r.kind==='quiz'?'#quizzes':'#fess-mocks';
  const menuRoute=()=>run()?routeFor(run()):location.hash.startsWith('#fess-papers')?'#fess-papers':location.hash.startsWith('#quizzes')?'#quizzes':'#fess-mocks';
@@ -38,14 +39,14 @@ export function createFessMocksController({app,toast=()=>{},read=setting,write=s
  function sourceLinks(question,current){return `<ul class="fess-source-list">${question.sourceIds.map(id=>{const source=current.sources[id];const url=new URL(source.url);if(Number.isInteger(source.pdfPage))url.hash='page='+source.pdfPage;return `<li><a href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">${esc(source.title)}</a>${source.section?`<span> · ${esc(source.section)}</span>`:''}${Number.isInteger(source.pdfPage)?`<span> · PDF page ${source.pdfPage}</span>`:''}${source.edition?`<span> · ${esc(source.edition)}</span>`:''}</li>`;}).join('')}</ul>`;}
  function info(question,current){return `<details class="fess-info" data-question-id="${esc(question.id)}"><summary aria-label="Explain question: ${esc(question.question)}"><span aria-hidden="true">ⓘ</span> Why this answer?</summary><div class="fess-explanation">${question.sourceQuestionNumber?`<p class="fess-small">Revision guide question ${esc(question.sourceQuestionNumber)}${question.sourcePdfPage?` · PDF page ${esc(question.sourcePdfPage)}`:''}</p>`:''}${question.revisionNote?`<p class="fess-revision-note"><strong>Revision note</strong> ${esc(question.revisionNote)}</p>`:''}<p>${esc(question.explanation)}</p><ul>${question.options.map(option=>`<li><strong>${option.id===question.correctOptionId?'✓ Correct: ':''}${esc(option.text)}</strong><p>${esc(option.explanation)}</p></li>`).join('')}</ul>${sourceLinks(question,current)}<p class="fess-small">Explanations are saved in FINDR. External source links need a connection.</p></div></details>`;}
  function toolbar(){const enabled=displayed()?.soundEnabled!==false;return `<div class="fess-toolbar"><a class="back" href="${viewId?menuRoute():'#home'}">← ${viewId?'Quizzes & mocks':'Home'}</a>${action('sound',enabled?'Sound on':'Sound off',`aria-pressed="${enabled}" ${disabled()?'disabled':''}`,'subtle')}</div><p class="fess-audio-status" role="status">${!audio.isAvailable()?'Sound isn’t supported here. Correct and wrong answers still show on screen.':soundBlocked&&enabled?'Your browser hasn’t enabled sound. Tap “Test sound”; visual feedback still works.':''}</p>${soundBlocked&&enabled?action('test-sound','Test sound','','subtle'):''}`;}
- function storageStatus(){return `<div id="fess-save-status" class="fess-save-status${error?' fess-save-error':''}" role="status">${busy?'Saving your progress…':error?`${esc(error)} ${pending?action('retry-save','Retry save','','primary'):action('retry-load','Try again','','primary')}`:'Progress saved on this device.'}</div>`;}
+ function storageStatus(){return `<div id="fess-save-status" class="fess-save-status${error?' fess-save-error':''}" role="status">${busy?'Saving your progress…':error?`${esc(error)} ${pending?action('retry-save','Retry save','','primary'):conflictNotice?'':action('retry-load','Try again','','primary')}`:'Progress saved on this device.'}</div>`;}
  function disclaimer(){return '<p class="fess-small">FINDR practice based on the supplied revision question set and checked against published sources. Unofficial practice — not a Highfield paper or an exam pass prediction. Corrections count towards completion, not your first-attempt score.</p>';}
  function resources(){const rows=Array.isArray(bank.resources)?bank.resources:[];if(!rows.length)return '';return `<details class="fess-info fess-resources"><summary>How it works & revision sources</summary><div class="fess-explanation">${disclaimer()}<p>Tap “I understand” as each answer clicks. Completing the questions earns a tick. Confirm the whole section when you’re happy to turn its circle fully green. This records your own confidence, not an exam result.</p><p>Use the resources for your apprenticeship version. Links need a connection; the practice questions and explanations are stored in FINDR.</p><ul>${rows.map(row=>{let url;try{url=new URL(row.url);}catch{return '';}if(url.protocol!=='https:'||url.username||url.password)return '';return `<li><a href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">${esc(row.title)}</a>${row.edition?` · ${esc(row.edition)}`:''}<p>${esc(row.description||'')}${row.scope?' '+esc(row.scope):''}</p></li>`;}).join('')}</ul></div></details>`;}
  function understandingControl(current,q){const marked=(current.understoodQuestionIds||[]).includes(q.id);return `<div class="fess-understand">${action('understand',marked?'✓ I understand':'I understand',`data-question="${esc(q.id)}" ${disabled()||marked?'disabled':''} aria-pressed="${marked}"`,'secondary')}<span>${marked?'Understanding saved.':'Ready to remember this one?'}</span></div>`;}
  function circle(current,total){const progress=current?fessUnderstanding(current):{understood:0,percent:0,confirmed:false},completed=current?.status==='completed',hue=progress.confirmed?132:48+progress.percent*.5,fill=progress.confirmed?100:Math.min(97,progress.percent);return `<div class="fess-ring${progress.confirmed?' is-understood':''}" style="--ring-hue:${hue}" role="img" aria-label="${progress.understood} of ${total} understood${completed?', questions completed':''}${progress.confirmed?', section confirmed understood':''}"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="fess-ring-track" cx="22" cy="22" r="18"/><circle class="fess-ring-fill" cx="22" cy="22" r="18" pathLength="100" stroke-dasharray="${fill} 100"/></svg><span>${completed?'✓':progress.understood+'/'+total}</span></div>`;}
  function history(){const saved=displayed();if(!saved.runs.length)return '';return `<section class="fess-history"><h2>Your practice</h2>${[...saved.runs].reverse().map(r=>{const isPaper=r.kind==='paper',score=isPaper?paperScore(r):fessScore(r),label=isPaper?(r.status==='completed'?`Review · ${score.correct}/${score.total} correct · ${score.unanswered} unanswered`:`${paperRemainingMs(r,paperNow())?'Resume':'Time ended — view results'} · ${score.answered}/${score.total} answered`):`${r.status==='completed'?'Review':'Resume'} · ${score.completed}/${score.total} completed · first try ${score.firstCorrect}/${score.answered||score.total}`;return `<article class="fess-history-row"><a href="${routeFor(r)}/${encodeURIComponent(r.id)}"><strong>${esc(r.title)}</strong><span>${label}</span><small>${esc(stamp(r.updatedAt))}</small></a>${button('delete-request','Remove',`data-id="${esc(r.id)}"`,'subtle')}${deleteId===r.id?`<div class="fess-remove-confirm"><p>Remove this practice run? Your manuals and fault logs are kept.</p>${button('delete','Remove this run',`data-id="${esc(r.id)}"`,'danger')}${button('keep','Keep it')}</div>`:''}</article>`;}).join('')}</section>`;}
  function home(){
-  if(location.hash.startsWith('#fess-papers'))return paperHome(bank,displayed(),{esc,button,now:paperNow()})+history();
+  if(location.hash.startsWith('#fess-papers'))return paperHome(bank,displayed(),{esc,button,now:paperNow(),earned:paperRankIds(state,bank)})+quizRankPanel()+history();
   const s=displayed(),quizzes=location.hash.startsWith('#quizzes'),sets=quizzes?(bank.quizzes||[]).filter(q=>!sectionFilter||q.section===sectionFilter):bank.mocks;
   const cards=sets.slice(0,mockLimit).map(mock=>{const attempts=s.runs.filter(r=>r.mockId===mock.id&&!r.parentRunId&&r.bankVersion===bank.version),latest=attempts.at(-1),best=[...attempts].sort((a,b)=>Number(fessUnderstanding(b).confirmed)-Number(fessUnderstanding(a).confirmed)||fessUnderstanding(b).understood-fessUnderstanding(a).understood||Number(b.status==='completed')-Number(a.status==='completed')||b.updatedAt-a.updatedAt)[0],progress=best?fessUnderstanding(best):null;return `<article class="fess-mock-card">${quizzes?`<div class="fess-card-progress">${circle(best,mock.questionIds.length)}<span>${best?.status==='completed'?'✓ Questions completed':mock.questionIds.length+' questions'}<small>${progress?.confirmed?'You’ve confirmed this section':(progress?.understood||0)+' / '+mock.questionIds.length+' understood'}</small></span></div>`:`<span class="fess-count">${mock.questionIds.length} questions</span>`}<h2>${esc(mock.title)}</h2>${quizzes?quizReward(mock.id):''}<p>${esc(mock.description||'A quick practice round.')}</p>${quizzes&&latest?`<a class="primary" href="#quizzes/${encodeURIComponent(latest.id)}">${latest.status==='completed'?'Review section':'Continue quiz'}</a>`:button('start',quizzes?'Start quiz':'Start mock',`data-id="${esc(mock.id)}"`,'primary')}${quizzes&&latest?button('start','Try again',`data-id="${esc(mock.id)}"`,'subtle'):''}</article>`;}).join('');
   return `<div class="eyebrow">FINDR / REVISION</div><h1>${quizzes?'Five-minute quizzes':'FESS quick mocks'}</h1>${revisionTabs(quizzes?'quiz':'mock')}${quizzes?quizRankPanel():''}<p class="fess-lead">${quizzes?'Pick a subject. A few questions, about five minutes. Build your green circle as it clicks.':bank.questions.length+' questions in the original '+bank.mocks.length+' quick mocks. A little ding when you nail it. Miss one? Tap the highlighted answer and keep going.'}</p>${quizzes?`<label class="fess-subject-filter">Subject<select data-fess-section><option value="">All subjects</option>${[...new Set((bank.quizzes||[]).map(q=>q.section))].map(section=>`<option value="${esc(section)}" ${section===sectionFilter?'selected':''}>${esc(section)}</option>`).join('')}</select></label>`:''}${resources()}<div class="fess-mock-grid">${cards}</div>${mockLimit<sets.length?button('more-mocks',quizzes?'Show more sections':'Show more quick mocks',`aria-label="Show more, ${sets.length-mockLimit} remaining"`):''}${history()}`;
@@ -55,13 +56,15 @@ export function createFessMocksController({app,toast=()=>{},read=setting,write=s
   return `<div class="eyebrow">${esc(current.title)} · ${esc(q.topic||'FESS')}</div><div class="fess-progress-heading"><span>Question ${current.cursor+1} of ${score.total}</span><strong>${score.completionPercent}% complete</strong></div><progress class="fess-progress" value="${score.completed}" max="${score.total}" aria-label="Questions completed correctly"></progress><p class="fess-first-score">First try: ${score.firstCorrect} / ${score.answered} answered</p><h1 id="fess-question" class="fess-question" tabindex="-1">${esc(q.question)}</h1><div class="fess-options" role="group" aria-labelledby="fess-question">${q.options.map((option,index)=>{const correct=revealed&&option.id===q.correctOptionId,wrong=last?.optionId===option.id&&!last.correct,locked=disabled()||complete||revealed&&!correct;return `<button type="button" data-fess-action="answer" data-option="${esc(option.id)}" class="fess-option${correct?' is-correct':''}${wrong?' is-wrong':''}" ${locked?'disabled':''}><span class="fess-option-letter" aria-hidden="true">${String.fromCharCode(65+index)}</span><span>${esc(option.text)}</span>${correct?'<strong class="fess-answer-mark">✓ Correct answer</strong>':wrong?'<strong class="fess-answer-mark">✕ Not this one</strong>':''}</button>`;}).join('')}</div><div id="fess-feedback" class="fess-feedback${revealed&&!complete?' is-wrong':''}" role="status" aria-live="polite">${!revealed?'Choose the best answer.':complete?first.correct?'Nice one. That’s correct.':'Got it. Corrected — your first attempt is still recorded.':'Not quite. Tap the highlighted correct answer to continue.'}</div>${revealed?info(q,current):''}${complete?understandingControl(current,q):''}<div class="fess-next-row">${complete?button('next',current.cursor===score.total-1?'See my review':'Next question →','','primary'):'<span>Choose an answer to continue.</span>'}<a href="${menuRoute()}" class="subtle">Back to quizzes & mocks</a></div>`;
  }
  function review(current){const score=fessScore(current),understanding=fessUnderstanding(current);return `<div class="eyebrow">${esc(current.title)} · REVIEW</div><h1>All done. ${score.completionPercent}% complete.</h1>${current.kind==='quiz'&&!current.parentRunId&&quizCredits().includes(current.mockId)?quizReward(current.mockId):''}${quizRankPanel()}<div class="fess-results"><div><strong>${score.firstCorrect}/${score.total}</strong><span>Correct first time · ${score.firstAttemptPercent}%</span></div><div><strong>${score.completed}/${score.total}</strong><span>Completed after corrections</span></div></div><p class="fess-lead">${score.missedIds.length?'The corrections are part of learning. Review any question below, or give the missed ones another go.':'You got every question right first time. Open any explanation to check the reasoning.'}</p>${disclaimer()}<div class="fess-understanding-summary">${circle(current,score.total)}<div><strong>✓ All questions completed</strong><p>${understanding.understood}/${score.total} marked “I understand”. ${understanding.confirmed?"You’ve confirmed your understanding.":"Review each answer below, then confirm when you’re happy."}</p>${action("confirm-understanding",understanding.confirmed?"✓ Section understood":"I understand this section",`${disabled()||understanding.confirmed||understanding.understood!==score.total?"disabled":""}`,"primary")}</div></div><div class="fess-review-actions">${score.missedIds.length?button('retry-missed','Retry missed questions','','primary'):''}<a class="secondary" href="${menuRoute()}">Choose another</a></div><h2>Every question, explained</h2><div class="fess-review-list">${current.questions.map((q,index)=>{const a=current.answers[q.id],first=a.attempts[0],selected=q.options.find(o=>o.id===first.optionId),correct=q.options.find(o=>o.id===q.correctOptionId);return `<article class="fess-review-question"><div class="fess-review-label"><span>Question ${index+1} · ${esc(q.topic||'FESS')}</span><strong>${first.correct?'✓ First time':'↺ Corrected'}</strong></div><h3>${esc(q.question)}</h3><p><span>Your first answer:</span> ${esc(selected.text)}</p>${first.correct?'':`<p class="fess-correct-text"><span>Correct answer:</span> ${esc(correct.text)}</p>`}${info(q,current)}${understandingControl(current,q)}</article>`;}).join('')}</div><p class="fess-small">Question bank ${esc(current.bankVersion)} · completed ${esc(stamp(current.finishedAt))}. This saved review retains the questions and explanations used for this run.</p>`;}
- function paint({focus=false}={}){if(!active()||!bank||!displayed())return;const current=run(),openQuestions=[...app.querySelectorAll('.fess-info[open][data-question-id]')].map(el=>el.dataset.questionId);app.innerHTML=`<section class="fess-page">${toolbar()}${storageStatus()}${viewId&&!current?'<h1>Practice run not found</h1><p>Choose a saved run or start a new mock.</p><a class="primary" href="#fess-mocks">Your mocks</a>':current?(current.kind==='paper'?(current.status==='completed'?paperReview(current,{esc,info,stamp}):paperQuestion(current,{esc,button,disabled:disabled(),now:paperNow(),confirmSubmit})):(current.status==='completed'?review(current):questionPage(current))):home()}</section>`;armPaperTimer();for(const el of app.querySelectorAll('.fess-info[data-question-id]'))if(openQuestions.includes(el.dataset.questionId))el.open=true;if(focus){const heading=app.querySelector('.fess-page h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:'instant'});}}}
+ function paint({focus=false}={}){if(!active()||!bank||!displayed())return;const current=run(),openQuestions=[...app.querySelectorAll('.fess-info[open][data-question-id]')].map(el=>el.dataset.questionId);app.innerHTML=`<section class="fess-page">${toolbar()}${storageStatus()}${viewId&&!current?'<h1>Practice run not found</h1><p>Choose a saved run or start a new mock.</p><a class="primary" href="#fess-mocks">Your mocks</a>':current?(current.kind==='paper'?(current.status==='completed'?paperReview(current,{esc,info,stamp,passed:paperRankPass(current),rank:quizRankPanel()}):paperQuestion(current,{esc,button,disabled:disabled(),now:paperNow(),confirmSubmit})):(current.status==='completed'?review(current):questionPage(current))):home()}</section>`;armPaperTimer();for(const el of app.querySelectorAll('.fess-info[data-question-id]'))if(openQuestions.includes(el.dataset.questionId))el.open=true;if(focus){const heading=app.querySelector('.fess-page h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:'instant'});}}}
  async function render(id=''){
   stopPaperTimer();confirmSubmit=false;clockOrigin=Date.now();perfOrigin=performance.now();
   try{viewId=decodeURIComponent(String(id||''));}catch{viewId=String(id||'');}const epoch=++renderEpoch;audio.pause();app.innerHTML='<section class="fess-page"><a class="back" href="#home">← Home</a><h1>FESS quick mocks</h1><p role="status">Opening your practice…</p></section>';
-  try{if(!bank){const response=await fetcher('./data/fess-mocks.json');if(!response.ok)throw new Error('The question pack isn’t available. Finish downloading the app update, then retry.');bank=validateFessBank(await response.json());}if(!state)state=await persistence.load();audio.setEnabled(displayed().soundEnabled);if(epoch===renderEpoch){
+  try{if(!bank){const response=await fetcher('./data/fess-mocks.json');if(!response.ok)throw new Error('The question pack isn’t available. Finish downloading the app update, then retry.');bank=validateFessBank(await response.json());}const latest=disabled()?null:await persistence.load();if(epoch===renderEpoch){
+  if(latest&&!disabled())state=latest;
+  audio.setEnabled(displayed().soundEnabled);
   paint();
-  if(location.hash.startsWith('#quizzes'))void prepareRank().then(context=>{
+  if(rankRoute())void prepareRank().then(context=>{
    if(epoch!==renderEpoch||!active())return;
    rankContext=context;
    if(!disabled()&&(!run()||run().status==='completed'))paint();
@@ -69,16 +72,64 @@ export function createFessMocksController({app,toast=()=>{},read=setting,write=s
  }}
   catch(err){if(epoch!==renderEpoch||!active())return;error=err.message||'Practice could not be opened. Your previous saved data is unchanged.';app.innerHTML=`<section class="fess-page"><a class="back" href="#home">← Home</a><h1>FESS quick mocks</h1><p role="alert">${esc(error)}</p>${action('retry-load','Try again','','primary')}</section>`;}
  }
- async function commit(next,{destination}={}){if(destination){pendingDestination=destination;pendingOrigin=viewId;}pending=structuredClone(next);
- const before=quizCredits();
- const earned=[...new Set([...before,...quizRankIds(pending,bank)])];
- if(earned.length)pending.rankQuizCredits=earned;
- busy=true;error='';paint();try{state=await persistence.save(pending);pending=null;error='';
- if(earned.length>before.length&&active()){
-  const oldRank=rankContext&&fieldRank(rankContext.progress,rankContext.courses,before.length);
-  const newRank=rankContext&&fieldRank(rankContext.progress,rankContext.courses,earned.length);
-  toast(newRank&&newRank.index>oldRank.index?'Rank unlocked: '+fieldRankTitle(newRank.index):'+50 FINDR XP');
- }if(pendingDestination){const destination=pendingDestination;pendingDestination=null;if(active()&&viewId===pendingOrigin)location.hash=destination;}return true;}catch(err){error=err?.name==='QuotaExceededError'?'This change isn’t saved: device storage is full. Free space, then retry. Your last saved run is kept.':'This change isn’t saved. Retry saving; your last saved run is kept.';return false;}finally{busy=false;paint();}}
+ // Capture only what the current click changed. Unrelated runs, preference
+ // values and earned section credit always come from the latest saved record.
+ function changeFrom(before,next){
+  const oldById=new Map(before.runs.map(r=>[r.id,r]));
+  const newById=new Map(next.runs.map(r=>[r.id,r]));
+  const edits=new Map();
+  for(const [id,old] of oldById){
+   const value=newById.get(id);
+   if(old!==value)edits.set(id,{old,value});
+  }
+  for(const [id,value] of newById)if(!oldById.has(id))edits.set(id,{old:undefined,value});
+  const soundChanged=before.soundEnabled!==next.soundEnabled;
+  return latest=>{
+   const rows=new Map(latest.runs.map(r=>[r.id,r]));
+   let activeRunId=latest.activeRunId;
+   for(const [id,{old,value}] of edits){
+    const stored=rows.get(id);
+    if(!stored&&!value)continue; // Already removed. Never resurrect it.
+    if(JSON.stringify(stored)!==JSON.stringify(old))return null;
+    if(value){rows.set(id,value);if(next.activeRunId===id)activeRunId=id;}
+    else{rows.delete(id);if(activeRunId===id)activeRunId=null;}
+   }
+   const result={...latest,activeRunId,runs:[...rows.values()]};
+   if(soundChanged)result.soundEnabled=next.soundEnabled;
+   const earned=[...new Set([...quizRankIds(latest,bank),...quizRankIds(result,bank)])];
+   if(earned.length)result.rankQuizCredits=earned;
+   const passed=[...new Set([...paperRankIds(latest,bank),...paperRankIds(result,bank)])];
+   if(passed.length)result.rankPaperCredits=passed;
+   return result;
+  };
+ }
+ async function commit(next,{destination}={}){
+  if(destination){pendingDestination=destination;pendingOrigin=viewId;}
+  if(!pendingChange){pendingChange=changeFrom(state,next);pending=structuredClone(next);}
+  busy=true;error='';conflictNotice=false;paint();
+  try{
+   const result=await persistence.update(pendingChange);
+   pending=null;pendingChange=null;
+   if(result.conflict){
+    pendingDestination=null;state=result.previous;audio.setEnabled(state.soundEnabled);
+    conflictNotice=true;error='This run changed in another tab. Showing the saved version; your last action wasn’t applied.';
+    return false;
+   }
+   state=result.state;audio.setEnabled(state.soundEnabled);
+   const before=revisionRankCredits(result.previous,bank),earned=revisionRankCredits(state,bank);
+   const award=revisionRankXP(earned)-revisionRankXP(before);
+   if(award>0&&active()){
+    const oldRank=rankContext&&fieldRank(rankContext.progress,rankContext.courses,before);
+    const newRank=rankContext&&fieldRank(rankContext.progress,rankContext.courses,earned);
+    toast(newRank&&newRank.index>oldRank.index?'Rank unlocked: '+fieldRankTitle(newRank.index):'+'+award+' FINDR XP');
+   }
+   if(pendingDestination){const destination=pendingDestination;pendingDestination=null;if(active()&&viewId===pendingOrigin)location.hash=destination;}
+   return true;
+  }catch(err){
+   error=err?.name==='QuotaExceededError'?'This change isn’t saved: device storage is full. Free space, then retry. Your last saved run is kept.':'This change isn’t saved. Retry saving; your last saved run is kept.';
+   return false;
+  }finally{busy=false;paint();}
+ }
  const replaceRun=updated=>({...displayed(),activeRunId:updated.id,runs:displayed().runs.map(r=>r.id===updated.id?updated:r)});
  function play(kind){if(displayed()?.soundEnabled===false)return;const ready=audio.unlock();audio.play(kind);ready.then(ok=>{if(!ok){soundBlocked=true;const notice=app.querySelector('.fess-audio-status');if(active()&&notice)notice.textContent='Your browser hasn’t enabled sound. Visual answer feedback still works.';}});}
  app.addEventListener('change',event=>{if(active()&&event.target.matches('[data-fess-section]')){sectionFilter=event.target.value;mockLimit=6;paint();app.querySelector('[data-fess-section]')?.focus({preventScroll:true});}});
