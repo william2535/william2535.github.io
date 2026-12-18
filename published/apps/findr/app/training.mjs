@@ -1,14 +1,14 @@
 import {renderXpWalkBonus,createXpWalkBonusController,BONUS_SCENARIOS} from './xp-walk-bonus.mjs?findr_release=rank-levels';
 import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotAward,settleArcadeSpin,uniformDraw} from './xp-arcade.mjs?findr_release=logo-sack';
 import {setting as readRankSetting,openDB as openRankDB} from './db.mjs';
-import {FESS_STORE_KEY,validateFessStore} from './fess-mock-engine.mjs';
-import {renderFieldRank,renderXpGuide,lessonRankXP,fieldRank,fieldRankTitle,courseRankXP,renderXpRosette,quizRankIds,paperRankIds,revisionRankCredits,rotateOffers,courseOfferRows,courseFire,lockCourseOffer,backupCourseAwards,restoreCourseAwards,quickMockRankIds,savedRevisionXP,rankCycle,validRankCycle,romanPrestige,MAX_FIELD_LEVEL,MAX_ACCEPTED_RANK,isPrestigeReady,legacyArcadeEarned,bonusLevelAward,settleLevelWallet} from './training-ranks.mjs?findr_release=logo-sack';
+import {FESS_STORE_KEY,validateFessStore,emptyFessStore} from './fess-mock-engine.mjs?findr_release=first-shot';
+import {renderFieldRank,renderXpGuide,lessonRankXP,fieldRank,fieldRankTitle,courseRankXP,renderXpRosette,quizRankIds,paperRankIds,revisionRankCredits,rotateOffers,courseOfferRows,courseFire,lockCourseOffer,backupCourseAwards,restoreCourseAwards,quickMockRankIds,savedRevisionXP,rankCycle,validRankCycle,romanPrestige,MAX_FIELD_LEVEL,MAX_ACCEPTED_RANK,isPrestigeReady,legacyArcadeEarned,bonusLevelAward,settleLevelWallet} from './training-ranks.mjs?findr_release=first-shot';
 import {createCoach,explain} from './training-coach.mjs?findr_release=0.47.9-training-practice';
 import {renderCourseMenuDrills,renderCoursePriorityPractice,prepareCourseMenuMap} from './training-menu-map.mjs';
 import {createTrainingFeedback} from './training-feedback.mjs';
 import {renderFireFace,applyTrainingFaceZoom} from './training-fire-face.mjs';
 import {createProgress,validateProgress,pauseRestoredClocks,courseBadgeUnlockedAt,rankCoursePasses,mergeRankCoursePasses,validateCourse,startLesson,getSession,currentTask,currentAttempt,saveSimulatorState,recordAttempt,recordHelp,retryTask,nextTask,retryMissed,courseSummary,lessonSummary,getSessionCourse,getQuizRounds,startQuizRound,setSessionClock,clockStatus,getResumableLesson,checkpointRunningClocks} from './training-engine.mjs?findr_release=course-badge-rack';
-import {createCourseLibrary,readCoursePack,courseSimulatorIds} from './training-catalogue.mjs';
+import {createCourseLibrary,readCoursePack,courseSimulatorIds,COURSE_LIBRARY_KEY,validateTrainingPack,coursePackURL} from './training-catalogue.mjs';
 import {createTrainingStore,TRAINING_STORAGE_KEY} from './training-store.mjs?findr_release=training-write-guard';
 import {getSimulator,createSimulation,transitionSimulation,simulationView,controlsFor,checkSimulation,simulatorKey,findSimulationHint,prepareTrainingSimulators} from './training-simulator.mjs';
 
@@ -81,10 +81,12 @@ function panelReference(trainer){
 
 
 
-const MAX_RANK_FILE = 1024*1024;
+const MAX_RANK_FILE = 20*1024*1024;
+const RECOVERY_KEY='findr-profile:before-restore';
 const isRankId = value=>typeof value==='string'&&/^[a-z0-9][a-z0-9._:-]{0,159}$/i.test(value)&&!['constructor','prototype','__proto__'].includes(value);
 function validateRankFile(raw){
  const fail=()=>{throw new Error('That is not a supported FINDR rank backup. Nothing was changed.');};
+ if(raw?.format==='findr-rank-backup'&&raw.version===4)return validateFullRankFile(raw);
  if(raw?.format!=='findr-rank-backup'||![1,2,3].includes(raw.version)||!Array.isArray(raw.courses)||raw.courses.length>500)fail();
  const ids=rows=>Array.isArray(rows)&&rows.length<=500&&rows.every(isRankId)&&new Set(rows).size===rows.length;
  if(!ids(raw.quizzes)||!ids(raw.papers))fail();
@@ -99,12 +101,55 @@ function validateRankFile(raw){
  return raw;
 }
 
-// Read both progress records together; restore commits both or neither.
-async function rankFileTransaction(merge){
+function validateFullRankFile(raw){
+ const fail=()=>{throw Error('That is not a complete FINDR profile backup. Nothing changed.');};
+ if(raw?.format!=='findr-rank-backup'||raw.version!==4||!raw.profile||!Object.hasOwn(raw.profile,'courseLibrary'))fail();
+ const {training,revision,courseLibrary}=raw.profile;
+ if(!training||!revision||!courseLibrary)fail();
+ const seen=new Set(),plain=(value,depth=0)=>{
+  if(depth>110||typeof value==='number'&&!Number.isFinite(value))fail();
+  if(!value||typeof value!=='object')return;
+  for(const [key,entry]of Object.entries(value)){
+   if(['__proto__','constructor','prototype'].includes(key))fail();
+   plain(entry,depth+1);
+  }
+ };
+ plain(raw.profile);
+ validateProgress(training);
+ validateFessStore(revision);
+ if(revision.rankMeta!==undefined&&!validRankCycle(revision.rankMeta))fail();
+ for(const key of ['rankQuizCredits','rankQuizDone','rankMockCredits','rankPaperCredits']){
+  const ids=revision[key];
+  if(ids!==undefined&&(!Array.isArray(ids)||ids.length>500||!ids.every(isRankId)||new Set(ids).size!==ids.length))fail();
+ }
+ if(revision.rankAwards!==undefined){
+  if(!revision.rankAwards||typeof revision.rankAwards!=='object'||Array.isArray(revision.rankAwards))fail();
+  for(const [kind,values]of Object.entries(revision.rankAwards)){
+   if(!['quiz','mock','paper'].includes(kind)||!values||typeof values!=='object'||Array.isArray(values)||Object.keys(values).length>500)fail();
+   if(Object.entries(values).some(([id,n])=>!isRankId(id)||!Number.isSafeInteger(n)||n<0||n>10000))fail();
+  }
+ }
+ if(courseLibrary.schemaVersion!==1||!Array.isArray(courseLibrary.packs)||courseLibrary.packs.length>100)fail();
+ for(const entry of courseLibrary.packs){
+  if(!entry||!isRankId(entry.packId)||seen.has(entry.packId)||entry.packId!==entry.pack?.packId||!Array.isArray(entry.history))fail();
+  seen.add(entry.packId);
+  if(entry.sourceURL)coursePackURL(entry.sourceURL);
+  validateTrainingPack(entry.pack,{imported:true});
+  for(const previous of entry.history){if(previous?.pack?.packId!==entry.packId)fail();validateTrainingPack(previous.pack,{imported:true});}
+ }
+ return raw;
+}
+const emptyCourseLibrary=()=>({schemaVersion:1,packs:[]});
+const createFullRankFile=(training,revision,courseLibrary)=>({
+ format:'findr-rank-backup',version:4,savedAt:new Date().toISOString(),profile:{training,revision,courseLibrary:courseLibrary??emptyCourseLibrary()}
+});
+
+// Read complete profile records together; restore commits everything or nothing.
+async function rankFileTransaction(merge,{full=false,recovery=false}={}){
  const db=await openRankDB();
  return new Promise((resolve,reject)=>{
   const tx=db.transaction('settings',merge?'readwrite':'readonly'),settings=tx.objectStore('settings');
-  const training=settings.get(TRAINING_STORAGE_KEY),revision=settings.get(FESS_STORE_KEY);
+  const training=settings.get(TRAINING_STORAGE_KEY),library=full?settings.get(COURSE_LIBRARY_KEY):null,previous=recovery?settings.get(RECOVERY_KEY):null,revision=settings.get(FESS_STORE_KEY);
   let output,failure;
   tx.oncomplete=()=>resolve(output);
   tx.onabort=()=>reject(failure||tx.error||new Error('Device storage could not be updated. Nothing was changed.'));
@@ -112,11 +157,12 @@ async function rankFileTransaction(merge){
    try{
     const progress=validateProgress(training.result??createProgress());
     const practice=validateFessStore(revision.result);
-    if(!merge){output={progress,practice};return;}
-    output=merge(progress,practice);
+    if(!merge){output={progress,practice,courseLibrary:library?.result,previous:previous?.result};return;}
+    output=merge(progress,practice,library?.result);
     if(output.added)settings.put(output.progress,TRAINING_STORAGE_KEY);
     if(output.revisionAdded)settings.put(output.practice,FESS_STORE_KEY);
     if(output.archive)settings.put(output.archive,output.archiveKey);
+    if(output.courseLibrary)settings.put(output.courseLibrary,COURSE_LIBRARY_KEY);
    }catch(error){failure=error;tx.abort();}
   };
  });
@@ -128,7 +174,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  const active=()=>location.hash.split('/')[0]==='#training';
  const course=()=>bank?.courses.find(c=>c.id===courseId);
  const profileRoute='#training/@profile';
- let quizCredits={},quizBankPromise,rankNotice='',prestigeNotice='',prestigeAsk=false,advanceAsk=false,advanceNotice='';
+ let quizCredits={},quizBankPromise,rankNotice='',prestigeNotice='',prestigeAsk=false,advanceAsk=false,advanceNotice='',rankRestorePlan=null;
  function getRankQuizBank(){
   if(!quizBankPromise)quizBankPromise=Promise.resolve().then(()=>fetcher('./data/fess-mocks.json')).then(response=>{if(!response.ok)throw Error('Quiz bank unavailable');return response.json();}).catch(()=>{quizBankPromise=null;return null;});
   return quizBankPromise;
@@ -224,12 +270,12 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  const assignBonus=()=>bonusScenarios[uniformDraw(bonusScenarios.length)];
  async function playXp({stake,payout,game,kind,panelId}){
   if(detail!=='profile'||stake!==ARCADE_STAKE||game!=='slot'||slotAward(kind,panelId)!==payout)throw Error('This XP action is not available.');
-  const expected=quizCredits.rankMeta?.season??'',expectedRank=quizCredits.rankMeta?.rank??0;
+  const expected=quizCredits.rankMeta?.season??'',expectedRank=quizCredits.rankMeta?.rank??0,restoreEpoch=quizCredits.rankMeta?.restoreEpoch;
   const quizBank=await getRankQuizBank();
   if(!quizBank)throw Error('FINDR could not read your XP. Try again after the app loads.');
   const result=await rankFileTransaction((saved,practice)=>{
    const credits=revisionRankCredits(practice,quizBank),meta=rankCycle(practice);
-   if(meta.season!==expected||(meta.rank??0)!==expectedRank)throw Error('Your rank changed. Reopen your Training Profile.');
+   if(meta.restoreEpoch!==restoreEpoch||meta.season!==expected||(meta.rank??0)!==expectedRank)throw Error('Your rank changed. Reopen your Training Profile.');
    const rank=fieldRank(saved,bank.courses,credits),balance=rank.earned;
    if(balance<stake)throw Error(`You need ${ARCADE_STAKE} XP. Complete a lesson or practise a quiz to earn more.`);
    const newBonus=kind==='logo'&&(!meta.walk||meta.walk.claimed&&rank.level>(meta.walk.level??1));
@@ -251,12 +297,12 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  }
  const walkState=()=>quizCredits.rankMeta?.walk??{unlocked:false,claimed:false,deadline:0};
  async function updateWalk(action,scenario){
-  const expected=quizCredits.rankMeta?.season??'',expectedRank=quizCredits.rankMeta?.rank??0;
+  const expected=quizCredits.rankMeta?.season??'',expectedRank=quizCredits.rankMeta?.rank??0,restoreEpoch=quizCredits.rankMeta?.restoreEpoch;
   const quizBank=await getRankQuizBank();
   if(!quizBank)throw Error('FINDR could not load your XP. Nothing was changed.');
   const result=await rankFileTransaction((saved,practice)=>{
    const credits=revisionRankCredits(practice,quizBank),meta=rankCycle(practice),current=meta.walk,now=Date.now();
-   if(meta.season!==expected||(meta.rank??0)!==expectedRank||!current?.unlocked||current.claimed)throw Error('This bonus is locked or already claimed.');
+   if(meta.restoreEpoch!==restoreEpoch||meta.season!==expected||(meta.rank??0)!==expectedRank||!current?.unlocked||current.claimed)throw Error('This bonus is locked or already claimed.');
    if(action==='claim'&&(!current.deadline||now>=current.deadline||current.scenario!==scenario))throw Error('Time is up. Try the challenge again.');
    const walk=action==='claim'?{...current,claimed:true}:current.deadline>now?current:{...current,deadline:now+60000,scenario:Object.hasOwn(BONUS_SCENARIOS,current.scenario)?current.scenario:assignBonus()};
    if(walk===current)return {practice,credits,walk};
@@ -279,7 +325,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  }});
  async function advanceOrPrestige(prestige){
   if(!(prestige?prestigeAsk:advanceAsk)||disabled())return;
-  const expected=quizCredits.rankMeta?.season??'',expectedRank=quizCredits.rankMeta?.rank??0;
+  const expected=quizCredits.rankMeta?.season??'',expectedRank=quizCredits.rankMeta?.rank??0,restoreEpoch=quizCredits.rankMeta?.restoreEpoch;
   const update=s=>{if(prestige)prestigeNotice=s;else advanceNotice=s;};
   libraryBusy=true;
   try{
@@ -287,11 +333,11 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    if(!quizBank)throw Error('FINDR could not load revision progress. Nothing changed.');
    const result=await rankFileTransaction((saved,practice)=>{
     const credits=revisionRankCredits(practice,quizBank),meta=rankCycle(practice),rank=fieldRank(saved,bank.courses,credits);
-    if(meta.season!==expected||rank.rank!==expectedRank)throw Error('Your rank or run changed in another tab. Nothing changed.');
+    if(meta.restoreEpoch!==restoreEpoch||meta.season!==expected||rank.rank!==expectedRank)throw Error('Your rank or run changed in another tab. Nothing changed.');
     if(prestige){
      if(!isPrestigeReady(credits)||meta.prestige>=3999)throw Error('Complete every quiz and mock and pass all full papers first.');
-     const nextMeta={prestige:meta.prestige+1,season:crypto.randomUUID(),rank:rank.rank,arcadeSeq:0,arcadeDelta:0,arcadeEarned:0,walletBase:rank.courseXP,walletLevel:1,levelBase:rank.courseXP,...(meta.badges?{badges:meta.badges}:{})};
-     const nextPractice={...practice,activeRunId:null,runs:[],rankQuizCredits:[],rankPaperCredits:[],rankMockCredits:[],rankAwards:{},rankMeta:nextMeta};
+     const nextMeta={...(meta.restoreEpoch?{restoreEpoch:meta.restoreEpoch}:{}),prestige:meta.prestige+1,season:crypto.randomUUID(),rank:rank.rank,arcadeSeq:0,arcadeDelta:0,arcadeEarned:0,walletBase:rank.courseXP,walletLevel:1,levelBase:rank.courseXP,...(meta.badges?{badges:meta.badges}:{})};
+     const nextPractice={...practice,activeRunId:null,runs:[],rankQuizCredits:[],rankQuizDone:[],rankPaperCredits:[],rankMockCredits:[],rankAwards:{},rankMeta:nextMeta};
      return {practice:nextPractice,revisionAdded:1,archiveKey:'findr-prestige-archive:'+nextMeta.season,archive:{saved,practice,archivedAt:Date.now()}};
     }
     if(rank.level<MAX_FIELD_LEVEL||rank.rank+1>=MAX_ACCEPTED_RANK)throw Error('Reach Level 15 to accept the next rank.');
@@ -312,7 +358,9 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   const cards=(rows)=>rows.map(({c,patchIndex,earned})=>`<a class="training-badge-card" data-panel-badge="${esc(c.id)}" href="#training/${esc(c.id)}">${courseBadge(c,{earned,patchIndex})}<strong>${esc(c.model)}</strong><small>${esc(c.title===c.model?c.manufacturer:c.title)}${c.authorSupplied?' · Imported course':''}</small></a>`).join('');
   return `<a class="training-back" href="#training">Training courses</a><header class="training-hero"><div class="eyebrow">FINDR / YOUR PRACTICE RECORD</div><h1>Training Profile</h1><p>Your rank and panel badges are saved on this device. No account required.</p></header><div class="training-profile-rank-layout">${renderXpGuide()}${renderFieldRank(progress,bank.courses,{open:true,...quizCredits,headerless:true})}</div>
   ${revisionNext()}${renderAdvance()}${renderPrestige()}<details class="training-arcade-fold"><summary>XP Arcade · optional</summary>${renderXpArcade(fieldRank(progress,bank.courses,quizCredits).earned,quizCredits.rankMeta?.boost??0,quizCredits.rankMeta?.collectorXP??0,quizCredits.rankMeta?.collectorCount??0)}<div class="training-walk-host">${renderXpWalkBonus(walkState())}</div><p><a href="#quizzes">Practise a quiz</a> · <a href="#training">Choose a panel course</a></p></details>
-  <section class="training-badge-shelf" aria-labelledby="training-rank-files-title"><h2 id="training-rank-files-title">Rank backup</h2><p>Save your FINDR XP and built-in panel badges to a file. Restoring adds missing progress without replacing what's already here. No account or upload needed.</p><div class="inline-actions">${button('rank-backup','Backup rank file')}${button('rank-restore','Restore rank file')}<input id="training-rank-file" type="file" accept=".json,application/json" hidden></div><p role="status" aria-live="polite">${esc(rankNotice)}</p></section>
+  <section class="training-badge-shelf" aria-labelledby="training-rank-files-title"><h2 id="training-rank-files-title">Rank backup</h2><p>Back up your rank, XP, training courses and packs, badges, quiz and mock history, and arcade progress. Restoring replaces this profile with the file you choose. Manuals and standalone emulator settings stay here. No account or upload needed.</p><div class="inline-actions">${button('rank-backup','Backup rank file')}${button('rank-restore','Restore rank file')} ${button('rank-recovery','Download pre-restore copy')}<input id="training-rank-file" type="file" accept=".json,application/json" hidden></div>
+  ${rankRestorePlan?`<div class="training-prestige-confirm" aria-label="Confirm profile restore"><p><strong>${esc(rankRestorePlan.name)}</strong> will replace your current training, rank and revision progress. You’ll keep a recovery copy of the previous profile on this device.</p>${rankRestorePlan.data.version<4?'<p>This older save contains rank and completion records only. Detailed lesson sessions or quiz and mock attempts that aren’t in the file can’t be restored.</p>':''}<p>${button('rank-restore-confirm','Replace profile with this save','',true)} ${button('rank-restore-cancel','Cancel restore')}</p></div>`:''}
+  <p role="status" aria-live="polite">${esc(rankNotice)}</p></section>
   <section class="training-badge-shelf" aria-labelledby="training-panel-badges-title"><h2 id="training-panel-badges-title">Panel badge collection</h2><p><strong>${earned.length} / ${entries.length}</strong> earned. Finish all required tasks in a panel course, including its final check, to unlock its badge.</p>${earned.length?`<div class="training-badge-grid">${cards(earned)}</div>`:'<p>No badges yet. Pick a panel to start your collection.</p>'}
   ${earned.length<entries.length?`<details><summary>See locked panel badges (${entries.length-earned.length})</summary><div class="training-badge-grid">${cards(entries.filter(e=>!e.earned))}</div></details>`:''}</section>`;
  }
@@ -452,69 +500,86 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    progress=saved;pending=null;busy=false;if(rankBefore)onRankChange();if(rankBefore){const rankAfter=fieldRank(saved,bank.courses,quizCredits);if(rankAfter.index>rankBefore.index)notifyRank('Level '+rankAfter.level+' unlocked');}if(location.hash===origin&&epoch===originEpoch){if(updated?.phase==='complete'&&previous?.phase!=='complete')void feedbackSound.play('complete');else if(newFeedback)void feedbackSound.play(updated.feedback.correct?'success':'retry');}if(destination&&location.hash===origin&&location.hash!==destination){location.hash=destination;return;}paint();if(celebrates&&location.hash===origin&&epoch===originEpoch){const feedback=app.querySelector('#training-feedback');feedback?.classList.add('training-practical-celebrate');app.querySelector('[data-training-action="next"]')?.focus({preventScroll:true});feedback?.scrollIntoView({block:'nearest',behavior:'instant'});return;}if(focusAnswer&&location.hash===origin&&epoch===originEpoch){const nextButton=app.querySelector('[data-training-action=next]:not([disabled])'),answer=[...app.querySelectorAll('[data-training-option]')].find(el=>el.dataset.trainingOption===focusAnswer);(nextButton||answer)?.focus({preventScroll:true});nextButton?.scrollIntoView({block:'nearest',behavior:'instant'});}if(focusKey){const el=[...app.querySelectorAll('[data-training-key]')].find(e=>e.dataset.trainingKey===focusKey&&!e.disabled);(el||app.querySelector('.training-panel'))?.focus({preventScroll:true});}if(focusTask){const el=app.querySelector('#training-task');if(el){el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:'start',behavior:'instant'});}}}catch(e){if(operation!==saveSerial)return;busy=false;saveConflict=e.code==='TRAINING_PROGRESS_CONFLICT';error=e.message||'Progress has not saved. Keep this page open and retry.';paint();}
  }
  function ensureSnapshot(next,c){const task=currentTask(next,c),attempt=currentAttempt(next,c);if(task?.kind!=='practical'||attempt.simulatorState)return next;let snapshot;const priorId=task.simulator.continueFromTaskId;if(priorId){const session=getSession(next,c),prior=session.queue.slice(0,session.index).reverse().find(i=>i.taskId===priorId&&i.passed&&i.simulatorState),priorTask=tasks(getSessionCourse(next,c)).find(t=>t.id===priorId);if(prior&&priorTask?.simulator?.id===task.simulator.id)snapshot=structuredClone(prior.simulatorState);}return saveSimulatorState(next,c,snapshot||createSimulation(task));}
+ function legacyRestoreProfile(file,quizBank){
+  const prior=createProgress();
+  const eligible=new Map(file.courses.map(row=>{
+   const course=bank.courses.find(c=>c.id===row.id&&c.version===row.version&&(c.contentRevision??1)===row.revision&&!c.authorSupplied&&!c.libraryPackId);
+   return [row.id,course?{course,row}:null];
+  }));
+  const merged=mergeRankCoursePasses(prior,file.courses,bank.courses);
+  for(const match of eligible.values())if(match)restoreCourseAwards(merged.progress,match.course,{},match.row.awards);
+  const copyIDs=(key,items)=>{
+   const ids=new Set(items.map(x=>x.id));
+   return (file[key]??[]).filter(id=>ids.has(id));
+  };
+  const quizzes=copyIDs('quizzes',quizBank.quizzes??[]),mocks=copyIDs('mocks',quizBank.mocks??[]),papers=copyIDs('papers',quizBank.papers??[]);
+  const rankAwards={};
+  for(const [kind,ids]of [['quiz',quizzes],['mock',mocks],['paper',papers]])rankAwards[kind]=Object.fromEntries(ids.map(id=>[id,savedRevisionXP({rankAwards:file.awards},kind,id)]));
+  return {training:merged.progress,revision:{...emptyFessStore(),rankMeta:rankCycle(file.version===3?file:null),rankQuizCredits:quizzes,rankMockCredits:mocks,rankPaperCredits:papers,rankAwards},
+   skipped:merged.skipped+file.quizzes.length-quizzes.length+file.papers.length-papers.length+(file.mocks?.length??0)-mocks.length};
+ }
+ function checkRestoreCatalogue(courseLibrary){
+  const built=new Set(bank.courses.filter(c=>!c.authorSupplied&&!c.libraryPackId&&!c.includedCourse).map(c=>c.id));
+  const bundled=new Set(bank.courses.filter(c=>c.includedCourse).map(c=>c.id)),used=new Set();
+  for(const {pack} of courseLibrary.packs)for(const c of pack.courses){
+   if(bundled.has(c.id))continue;
+   if(built.has(c.id)||used.has(c.id))throw Error('Two courses in this backup have the same ID as each other or a built-in course. Nothing changed.');
+   used.add(c.id);
+  }
+ }
  async function rankFileAction(action,file){
   if(disabled())return;
   const token=epoch;
-  libraryBusy=true;rankNotice='Opening rank file…';paint();
+  libraryBusy=true;rankNotice=action==='restore'?'Checking save…':'Preparing backup…';paint();
   try{
-   let imported;
    if(action==='restore'){
-    if(file.size>MAX_RANK_FILE)throw new Error('That file is too large for a FINDR rank backup. Nothing was changed.');
-    let data;
-    try{data=JSON.parse(await file.text());}catch{throw new Error('That file is not a readable FINDR rank backup. Nothing was changed.');}
-    imported=validateRankFile(data);
-   }
-   const quizBank=await getRankQuizBank();
-   if(!quizBank)throw new Error('FINDR could not open its quiz pack. Try again after the app finishes loading.');
-   if(token!==epoch)return;
-   if(!imported){
-    const {progress:saved,practice}=await rankFileTransaction();
+    rankRestorePlan=null;
+    if(file.size>MAX_RANK_FILE)throw Error('That file is too large for a FINDR profile backup. Nothing changed.');
+    let parsed;try{parsed=JSON.parse(await file.text());}catch{throw Error('This file is not a readable FINDR backup. Nothing changed.');}
+    const data=validateRankFile(parsed);
+    if(data.version===4)checkRestoreCatalogue(data.profile.courseLibrary);
     if(token!==epoch)return;
-    const payload={format:'findr-rank-backup',version:3,rankMeta:rankCycle(practice),courses:rankCoursePasses(saved,bank.courses).map(row=>({...row,awards:backupCourseAwards(saved,bank.courses.find(c=>c.id===row.id))})),quizzes:quizRankIds(practice,quizBank),papers:paperRankIds(practice,quizBank),mocks:quickMockRankIds(practice,quizBank),awards:{}};
-    for(const [kind,key] of [['quiz','quizzes'],['mock','mocks'],['paper','papers']])payload.awards[kind]=Object.fromEntries(payload[key].map(id=>[id,savedRevisionXP(practice,kind,id)]));
-    validateRankFile(payload);
-    downloadJSON(payload,'findr-rank-'+new Date().toISOString().slice(0,10)+'.json');
-    rankNotice='Rank file created. Keep it somewhere you can find it again.';
+    rankRestorePlan={data,name:file.name,token};
+    rankNotice='Save checked. Confirm to replace the local profile.';
    }else{
-    const result=await rankFileTransaction((saved,practice)=>{
-     const localMeta=rankCycle(practice),incoming=rankCycle(imported.version===3?imported:null),oldCredits=revisionRankCredits(practice,quizBank);
-     const sameSeason=localMeta.season===incoming.season&&localMeta.prestige===incoming.prestige;
-     if(!sameSeason&&(localMeta.prestige!==0||hasRankRun(saved,oldCredits)))throw Error('This backup is from a different Prestige run. Open a fresh private tab to restore it without mixing runs.');
-     const primary=!sameSeason||(incoming.rank??0)>(localMeta.rank??0)||((incoming.rank??0)===(localMeta.rank??0)&&incoming.arcadeSeq>localMeta.arcadeSeq)?incoming:localMeta;
-     const badges=unionBadges(localMeta.badges,incoming.badges);
-     const rankMeta=badges.length?{...primary,badges}:primary;
-     const rankMetaChanged=JSON.stringify(rankMeta)!==JSON.stringify(localMeta);
-     const eligible=new Map(imported.courses.map(row=>{
-      const c=bank.courses.find(x=>x.id===row.id&&x.version===row.version&&(x.contentRevision??1)===row.revision&&!x.authorSupplied&&!x.libraryPackId);
-      return [row.id,c?{c,row,previous:backupCourseAwards(saved,c)}:null];
-     }));
-     const merged=mergeRankCoursePasses(saved,imported.courses,bank.courses);
-     for(const entry of eligible.values())if(entry)restoreCourseAwards(merged.progress,entry.c,entry.previous,entry.row.awards);
-     const oldQuizzes=quizRankIds(practice,quizBank),oldPapers=paperRankIds(practice,quizBank);
-     const quizIds=new Set(quizBank.quizzes.map(q=>q.id)),paperIds=new Set((quizBank.papers||[]).map(p=>p.id));
-     const quizzes=[...new Set([...oldQuizzes,...imported.quizzes.filter(id=>quizIds.has(id))])];
-     const papers=[...new Set([...oldPapers,...imported.papers.filter(id=>paperIds.has(id))])];
-     const skipped=merged.skipped+imported.quizzes.filter(id=>!quizIds.has(id)).length+imported.papers.filter(id=>!paperIds.has(id)).length;
-     const oldMocks=quickMockRankIds(practice,quizBank),mockIds=new Set(quizBank.mocks.map(q=>q.id)),importedMocks=imported.mocks??[];
-     const mocks=[...new Set([...oldMocks,...importedMocks.filter(id=>mockIds.has(id))])];
-     const rankAwards={};
-     for(const [kind,old,next] of [['quiz',oldQuizzes,quizzes],['mock',oldMocks,mocks],['paper',oldPapers,papers]]){
-      const prior=new Set(old);
-      rankAwards[kind]=Object.fromEntries(next.map(id=>[id,prior.has(id)?savedRevisionXP(practice,kind,id):savedRevisionXP({rankAwards:imported.awards},kind,id)]));
-     }
-     return {...merged,skipped:skipped+importedMocks.filter(id=>!mockIds.has(id)).length,revisionAdded:Number(rankMetaChanged)+quizzes.length+papers.length+mocks.length-oldQuizzes.length-oldPapers.length-oldMocks.length,practice:{...practice,rankMeta,rankQuizCredits:quizzes,rankPaperCredits:papers,rankMockCredits:mocks,rankAwards}};
-    });
-    progress=await store.load();quizCredits=revisionRankCredits(result.practice,quizBank);
-    rankNotice=result.added||result.revisionAdded?'Rank backup restored. Existing progress was kept.':'No new progress to restore. Existing progress was kept.';
-    if(result.skipped)rankNotice+=' Some entries did not match this version of FINDR.';
-    onRankChange();
+    const {progress:saved,practice,courseLibrary,previous}=await rankFileTransaction(undefined,{full:true,recovery:action==='recovery'});
+    if(token!==epoch)return;
+    if(action==='recovery'&&!previous)throw Error('There’s no earlier restore to recover from on this device.');
+    const payload=previous??createFullRankFile(saved,practice,courseLibrary);
+    validateFullRankFile(payload);
+    if(new TextEncoder().encode(JSON.stringify(payload,null,2)).byteLength>MAX_RANK_FILE)throw Error('This saved profile is over 20 MB and can’t be exported as one file.');
+    downloadJSON(payload,(action==='recovery'?'findr-before-restore-':'findr-profile-')+new Date().toISOString().slice(0,10)+'.json');
+    rankNotice=action==='recovery'?'Pre-restore recovery copy downloaded.':'Full profile backup downloaded.';
    }
-  }catch(e){if(token===epoch)rankNotice=e.message||'The rank file could not be opened.';}
+  }catch(e){if(token===epoch)rankNotice=e.message||'Could not open the save.';}
   finally{
-   libraryBusy=false;
-   paint();
-   if(token===epoch)app.querySelector('[data-training-action="rank-'+action+'"]')?.focus({preventScroll:true});
+   libraryBusy=false;paint();
+   if(token===epoch)app.querySelector(action==='restore'&&rankRestorePlan?'[data-training-action="rank-restore-confirm"]':'[data-training-action="rank-backup"]')?.focus({preventScroll:true});
   }
+ }
+ async function confirmProfileRestore(){
+  if(disabled()||!rankRestorePlan||rankRestorePlan.token!==epoch)return;
+  const plan=rankRestorePlan;
+  libraryBusy=true;rankNotice='Loading saved profile…';paint();
+  try{
+   const quizBank=await getRankQuizBank();
+   if(!quizBank)throw Error('Open FINDR’s quiz pack before restoring. Nothing changed.');
+   if(plan.token!==epoch)return;
+   const profile=plan.data.version===4?plan.data.profile:legacyRestoreProfile(plan.data,quizBank);
+   const restored=await rankFileTransaction((saved,practice,courseLibrary)=>{
+    const next={...profile.revision,rankMeta:{...rankCycle(profile.revision),restoreEpoch:crypto.randomUUID()}};
+    return {progress:profile.training,practice:next,courseLibrary:profile.courseLibrary,added:1,revisionAdded:1,
+     archiveKey:RECOVERY_KEY,archive:createFullRankFile(saved,practice,courseLibrary)};
+   },{full:true});
+   rankRestorePlan=null;advanceAsk=false;prestigeAsk=false;
+   quizCredits=revisionRankCredits(restored.practice,quizBank);
+   progress=await store.load();
+   if(profile.courseLibrary)bank=await library.load();
+   courseDeck=rotateOffers('training');courseDeckReady=false;
+   rankNotice=profile.skipped?'Save loaded. A few old records no longer match this version of FINDR.':'Saved profile loaded. It replaced the previous local profile.';
+   onRankChange();
+  }catch(e){rankNotice=e.message||'The saved profile could not be loaded.';}
+  finally{libraryBusy=false;paint();app.querySelector('[data-training-action="rank-restore"]')?.focus({preventScroll:true});}
  }
  async function handle(action,target){
   if(action==='prestige-ask'){if(!disabled()){prestigeAsk=true;paint();app.querySelector('.training-prestige-confirm button')?.focus();}return;}
@@ -524,6 +589,9 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   if(action==='advance-cancel'){advanceAsk=false;paint();return;}
   if(action==='advance-confirm'){await advanceOrPrestige(false);return;}
   if(action==='rank-backup'){await rankFileAction('backup');return;}
+  if(action==='rank-recovery'){await rankFileAction('recovery');return;}
+  if(action==='rank-restore-cancel'){rankRestorePlan=null;rankNotice='Restore cancelled. Nothing changed.';paint();return;}
+  if(action==='rank-restore-confirm'){await confirmProfileRestore();return;}
   if(action==='rank-restore'){app.querySelector('#training-rank-file')?.click();return;}
   if(action==='resume-course'){const targetCourse=bank.courses.find(c=>c.id===target.dataset.courseId);if(!targetCourse||disabled())return;await commit(lockCourseOffer(state(),startLesson(state(),targetCourse,target.dataset.lessonId,{restart:false}),targetCourse,courseDeck),{destination:`#training/${targetCourse.id}/session`});return;}
   if(action==='sound-toggle'){try{await feedbackSound.setMuted(!feedbackSound.muted);preferenceError='';}catch(e){preferenceError=e.message;}paint();return;}

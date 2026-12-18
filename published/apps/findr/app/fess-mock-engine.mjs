@@ -23,18 +23,20 @@ export function validateFessBank(bank){
 
 export function emptyFessStore(){return {schemaVersion:FESS_STORE_VERSION,soundEnabled:true,activeRunId:null,runs:[]};}
 
+const firstShotReviewed=(run,id)=>!run.firstShot||!!run.answers[id]?.attempts[0]?.correct||run.answers[id]?.whyOpened===true;
 export function validateFessStore(value){
  if(value==null)return emptyFessStore();
  if(!object(value)||value.schemaVersion!==FESS_STORE_VERSION||!Array.isArray(value.runs)||!unique(value.runs.map(r=>r.id))||typeof value.soundEnabled!=='boolean'||value.activeRunId!==null&&!text(value.activeRunId))throw new Error('Saved FESS practice could not be read. It has been left unchanged.');
  for(const run of value.runs){
   if(run?.kind==='paper'){validateFessPaperRun(run);continue;}
   if(!text(run.id)||!text(run.title)||!text(run.bankVersion)||run.kind!==undefined&&!['mock','quiz'].includes(run.kind)||!Array.isArray(run.questions)||!run.questions.length||!unique(run.questions.map(q=>q.id))||!object(run.sources)||!object(run.answers)||!['active','completed'].includes(run.status)||!Number.isFinite(run.startedAt)||!Number.isFinite(run.updatedAt)||run.status==='completed'&&!Number.isFinite(run.finishedAt)||!Number.isInteger(run.cursor)||run.cursor<0||run.cursor>=run.questions.length)throw new Error('A saved FESS run is incomplete. It has been left unchanged.');
+  if(run.firstShot!==undefined&&(run.kind!=='quiz'||run.firstShot!==true))throw new Error('The saved quiz rule is invalid.');
   validateFessBank({schemaVersion:1,version:run.bankVersion,questions:run.questions,mocks:[{id:run.id,title:run.title,questionIds:run.questions.map(q=>q.id)}],sources:run.sources});
   for(const [id,answer]of Object.entries(run.answers)){
    const q=run.questions.find(q=>q.id===id);
-   if(!q||!object(answer)||!Array.isArray(answer.attempts)||!answer.attempts.length||typeof answer.completed!=='boolean'||answer.attempts.some(a=>!object(a)||!q.options.some(o=>o.id===a.optionId)||a.correct!==(a.optionId===q.correctOptionId)||!Number.isFinite(a.at))||answer.completed!==answer.attempts.at(-1).correct||answer.attempts.slice(0,-1).some(a=>a.correct))throw new Error('Saved FESS answers are inconsistent. They have been left unchanged.');
+   if(!q||!object(answer)||!Array.isArray(answer.attempts)||!answer.attempts.length||typeof answer.completed!=='boolean'||answer.attempts.some(a=>!object(a)||!q.options.some(o=>o.id===a.optionId)||a.correct!==(a.optionId===q.correctOptionId)||!Number.isFinite(a.at))||(run.firstShot?answer.attempts.length!==1||!answer.completed||typeof answer.whyOpened!=='boolean'||answer.attempts[0].correct&&answer.whyOpened:answer.completed!==answer.attempts.at(-1).correct||answer.attempts.slice(0,-1).some(a=>a.correct)))throw new Error('Saved FESS answers are inconsistent. They have been left unchanged.');
   }
-  if(run.questions.slice(0,run.cursor).some(q=>!run.answers[q.id]?.completed)||run.status==='completed'&&run.questions.some(q=>!run.answers[q.id]?.completed))throw new Error('Saved FESS progress is inconsistent. It has been left unchanged.');
+  if(run.questions.slice(0,run.cursor).some(q=>!run.answers[q.id]?.completed||!firstShotReviewed(run,q.id))||run.status==='completed'&&run.questions.some(q=>!run.answers[q.id]?.completed||!firstShotReviewed(run,q.id)))throw new Error('Saved FESS progress is inconsistent. It has been left unchanged.');
   // These fields are optional so existing runs remain readable without a
   // destructive migration. Correct answers and self-reported understanding
   // are deliberately separate records.
@@ -60,12 +62,17 @@ export function answerFessQuestion(run,optionId,{now=Date.now()}={}){
  // Repeated clicks on a wrong answer cannot create extra attempts or sounds.
  if(previous?.attempts.length&&optionId!==q.correctOptionId)return {run,changed:false};
  const correct=optionId===q.correctOptionId,next=clone(run);
- next.answers[q.id]={attempts:[...(previous?.attempts||[]),{optionId,correct,at:now}],completed:correct};next.updatedAt=now;
+ next.answers[q.id]={attempts:[...(previous?.attempts||[]),{optionId,correct,at:now}],completed:run.firstShot||correct,...(run.firstShot?{whyOpened:false}:{})};next.updatedAt=now;
  return {run:next,changed:true,correct,questionId:q.id};
 }
 
+export function openFessWhy(run,{now=Date.now()}={}){
+ const id=run.questions[run.cursor]?.id,answer=run.answers[id];
+ if(!run.firstShot||run.status!=='active'||!answer?.completed||answer.attempts[0].correct||answer.whyOpened)return run;
+ const next=clone(run);next.answers[id].whyOpened=true;next.updatedAt=now;return next;
+}
 export function advanceFessQuestion(run,{now=Date.now()}={}){
- if(run.status!=='active'||!run.answers[run.questions[run.cursor].id]?.completed)return run;
+ if(run.status!=='active'||!run.answers[run.questions[run.cursor].id]?.completed||!firstShotReviewed(run,run.questions[run.cursor].id))return run;
  const next=clone(run);next.updatedAt=now;
  if(next.cursor===next.questions.length-1){next.status='completed';next.finishedAt=now;}else next.cursor++;
  return next;
@@ -85,7 +92,7 @@ export function fessUnderstanding(run){
 
 export function markFessUnderstood(run,questionId,{now=Date.now()}={}){
  if(!run.questions.some(q=>q.id===questionId))throw new Error('Choose a question in this quiz.');
- if(!run.answers[questionId]?.completed)throw new Error('Complete the answer before marking it understood.');
+ if(!run.answers[questionId]?.completed||!firstShotReviewed(run,questionId))throw new Error('Review the answer before marking it understood.');
  if((run.understoodQuestionIds||[]).includes(questionId))return run;
  if(!Number.isFinite(now))throw new Error('The understanding time could not be recorded.');
  const next=clone(run);next.understoodQuestionIds=[...(run.understoodQuestionIds||[]),questionId];next.updatedAt=now;return next;
@@ -99,6 +106,7 @@ export function confirmFessUnderstanding(run,{now=Date.now()}={}){
 }
 
 export function retryFessMissed(run,{id=globalThis.crypto.randomUUID(),now=Date.now()}={}){
+ if(run.firstShot)throw new Error('Start the entire quiz again for another attempt.');
  const ids=fessScore(run).missedIds;if(!ids.length)throw new Error('No missed questions to retry.');
  return {...clone(run),id,parentRunId:run.id,title:'Retry · '+run.title,questions:run.questions.filter(q=>ids.includes(q.id)).map(clone),cursor:0,answers:{},understoodQuestionIds:[],understandingConfirmedAt:null,status:'active',startedAt:now,updatedAt:now,finishedAt:null};
 }

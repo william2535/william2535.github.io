@@ -1,11 +1,11 @@
 import {clearStaleVirtualContext} from './virtual-sites.mjs?findr_release=no-virtual-sites';
-import {createTrainingController} from './training.mjs?findr_release=logo-sack';
-import {renderHeaderRank} from './training-ranks.mjs?findr_release=logo-sack';
+import {createTrainingController} from './training.mjs?findr_release=first-shot';
+import {renderHeaderRank} from './training-ranks.mjs?findr_release=first-shot';
 import {mountOnlineUsage} from './online-usage-view.mjs';
 import {createInterfaceMotion} from './motion.mjs';
 import {createHelpersController} from './helpers.mjs';
 import {createToolboxController,renderHomeToolbox} from './toolbox.mjs';
-import {createFessMocksController} from './fess-mocks.mjs?findr_release=revision-next';
+import {createFessMocksController} from './fess-mocks.mjs?findr_release=first-shot';
 import {createResistorLabController} from './resistor-lab.mjs';
 import {createPanelLabController} from './panel-lab.mjs';
 import {mountHomeView} from './home-view.mjs?findr_release=0.43.25';
@@ -85,17 +85,25 @@ async function refreshHeaderRank(){
   const rank=renderHeaderRank(progress,courses,revision);
   if(!rank)return;
   const key=rank.index+':'+rank.earned;
-  const identity=key+':'+rank.prestige+':'+rank.level;
+  const identity=key+':'+rank.prestige+':'+rank.level+':'+rank.percent+':'+rank.remaining;
   training.paintHeaderRack($("#findr-header-rack"),progress,courses,revision?.rankMeta?.badges);
   if(badge.dataset.rankIdentity===identity)return;
   const image=document.createElement('img');image.src=rank.icon;image.alt='';image.width=image.height=30;
+  const mark=document.createElement('span');mark.className='findr-rank-mark';
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 32 32');svg.setAttribute('aria-hidden','true');svg.classList.add('findr-rank-ring');
+  for(const fill of [false,true]){
+   const c=document.createElementNS(svg.namespaceURI,'circle');c.setAttribute('cx','16');c.setAttribute('cy','16');c.setAttribute('r','14');c.setAttribute('pathLength','100');c.classList.add(fill?'findr-rank-ring-fill':'findr-rank-ring-track');
+   if(fill){c.setAttribute('stroke-dasharray',rank.percent+' 100');if(rank.percent===0)c.setAttribute('visibility','hidden');}
+   svg.append(c);
+  }
+  mark.append(svg,image);
   const copy=document.createElement('span');copy.className='findr-rank-copy';
   const title=document.createElement('b');title.textContent=rank.name;
-  const xp=document.createElement('small');xp.textContent='R'+(rank.index+1)+' · LV '+rank.level;
+  const xp=document.createElement('small');xp.textContent='R'+(rank.index+1)+' · LV '+rank.level+' · '+rank.headerXP;
   const line=document.createElement('span');line.className='findr-rank-line';line.append(title);
   if(rank.roman){const numeral=document.createElement('span');numeral.className='findr-prestige-numeral';numeral.textContent=rank.roman;numeral.title='Prestige '+rank.prestige;line.append(numeral);}
-  copy.append(line,xp);badge.replaceChildren(image,copy);
-  const label=rank.name+' · Rank '+(rank.index+1)+' · '+rank.label+' · Level '+rank.level+(rank.roman?' · Prestige '+rank.roman:'')+' · Open Training Profile';
+  copy.append(line,xp);badge.replaceChildren(mark,copy);
+  const label=rank.name+' · Rank '+(rank.index+1)+' · '+rank.label+' spendable · Level '+rank.level+(rank.remaining?' · '+rank.remaining+' XP to the next level':' · Level complete')+(rank.roman?' · Prestige '+rank.roman:'')+' · Open Training Profile';
   badge.title=label;badge.setAttribute('aria-label',label);badge.dataset.rank=key;badge.dataset.rankIdentity=identity;
  }catch{}
 }
