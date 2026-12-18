@@ -1,10 +1,10 @@
 import {createCourseLibrary} from './training-catalogue.mjs';
 import {createTrainingStore} from './training-store.mjs';
-import {quizRankIds,paperRankIds,paperRankPass,revisionRankCredits,revisionRankXP,fieldRank,fieldRankTitle,renderXpRosette,rotateOffers,rankBucketIds,savedRevisionXP,captureRevisionAwards,validOffer,FULL_PAPER_XP} from './training-ranks.mjs?findr_release=rotating-xp';
+import {quizRankIds,paperRankIds,paperRankPass,revisionRankCredits,revisionRankXP,fieldRank,fieldRankTitle,renderXpRosette,rotateOffers,rankBucketIds,savedRevisionXP,captureRevisionAwards,validOffer,FULL_PAPER_XP} from './training-ranks.mjs?findr_release=fire-xp';
 import {setting,setSetting,compareAndSetSetting} from './db.mjs';
 import {validateFessBank,createFessPersistence,createFessRun,answerFessQuestion,advanceFessQuestion,fessScore,retryFessMissed,markFessUnderstood,confirmFessUnderstanding,fessUnderstanding} from './fess-mock-engine.mjs?findr_release=weighted-xp';
 import {createFessPaper,answerFessPaper,navigateFessPaper,finishFessPaper,paperRemainingMs,paperScore} from './fess-paper-engine.mjs';
-import {paperClock,revisionTabs,paperHome,paperQuestion,paperReview} from './fess-papers-view.mjs?findr_release=rotating-xp';
+import {paperClock,revisionTabs,paperHome,paperQuestion,paperReview} from './fess-papers-view.mjs?findr_release=fire-xp';
 import {createFessAudio} from './fess-audio.mjs';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -25,14 +25,26 @@ export function createFessMocksController({app,toast=()=>{},read=setting,write=s
   const base=baseXP(kind);
   return deck.offer(kind+':'+id,base);
  }
- function lockedOrOffered(kind,id){
+ function activeOffer(kind,id){
   const latest=state.runs.filter(r=>r.kind===kind&&!r.parentRunId&&(kind==='paper'?r.paperId:r.mockId)===id&&r.bankVersion===bank.version).at(-1);
-  return latest?.status==='active'&&validOffer(latest.rankOffer,baseXP(kind))?latest.rankOffer:offer(kind,id);
+  return latest?.status==='active'&&validOffer(latest.rankOffer,baseXP(kind))?latest:null;
+ }
+ function lockedOrOffered(kind,id){
+  const latest=activeOffer(kind,id);
+  return {rankOffer:latest?.rankOffer??offer(kind,id),rankHot:latest?latest.rankHot===true:deck.hot.has(kind+':'+id)};
+ }
+ function planRound(){
+  const kind=location.hash.startsWith('#fess-papers')?'paper':location.hash.startsWith('#quizzes')?'quiz':'mock';
+  const rows=bank[kind==='paper'?'papers':kind==='quiz'?'quizzes':'mocks']??[];
+  const earned=new Set(rankBucketIds(state,bank,kind));
+  deck.plan(rows.map(row=>{const attempt=activeOffer(kind,row.id);return {key:kind+':'+row.id,title:row.title,base:baseXP(kind),earned:earned.has(row.id),locked:!!attempt,hot:attempt?.rankHot===true};}));
  }
  function reward(kind,id,current){
   const earned=rankBucketIds(state,bank,kind).includes(id),base=baseXP(kind);
-  const amount=earned?savedRevisionXP(state,kind,id):validOffer(current?.rankOffer,base)?current.rankOffer:offer(kind,id);
-  return renderXpRosette(amount,earned,kind,amount>base);
+  const locked=current?.status==='active'&&validOffer(current.rankOffer,base)?current:null;
+  const amount=earned?savedRevisionXP(state,kind,id):locked?.rankOffer??offer(kind,id);
+  const hot=locked?locked.rankHot===true:deck.hot.has(kind+':'+id);
+  return renderXpRosette(amount,earned,kind,amount>base,hot);
  }
 
  let bank=null,state=null,pending=null,pendingChange=null,conflictNotice=false,error='',busy=false,viewId='',renderEpoch=0,deleteId='',soundBlocked=false,mockLimit=6,pendingDestination=null,pendingOrigin='',sectionFilter='',confirmSubmit=false,paperTimer=null,clockOrigin=Date.now(),perfOrigin=performance.now();
@@ -60,7 +72,7 @@ export function createFessMocksController({app,toast=()=>{},read=setting,write=s
   if(location.hash.startsWith('#fess-papers'))return paperHome(bank,displayed(),{esc,button,now:paperNow(),reward:(id,current)=>reward('paper',id,current)})+history();
   const s=displayed(),quizzes=location.hash.startsWith('#quizzes'),sets=quizzes?(bank.quizzes||[]).filter(q=>!sectionFilter||q.section===sectionFilter):bank.mocks;
   const cards=sets.slice(0,mockLimit).map(mock=>{const attempts=s.runs.filter(r=>r.mockId===mock.id&&!r.parentRunId&&r.bankVersion===bank.version),latest=attempts.at(-1),best=[...attempts].sort((a,b)=>Number(fessUnderstanding(b).confirmed)-Number(fessUnderstanding(a).confirmed)||fessUnderstanding(b).understood-fessUnderstanding(a).understood||Number(b.status==='completed')-Number(a.status==='completed')||b.updatedAt-a.updatedAt)[0],progress=best?fessUnderstanding(best):null;return `<article class="fess-mock-card">${quizzes?`<div class="fess-card-progress">${circle(best,mock.questionIds.length)}<span class="fess-card-progress__copy">${best?.status==='completed'?'✓ Questions completed':mock.questionIds.length+' questions'}<small>${progress?.confirmed?'You’ve confirmed this section':(progress?.understood||0)+' / '+mock.questionIds.length+' understood'}</small></span>${reward('quiz',mock.id,latest?.status==='active'?latest:null)}</div>`:`<div class="fess-card-reward-head"><span class="fess-count">${mock.questionIds.length} questions</span><div class="fess-card-reward"><span class="fess-best-score"><strong>${attempts.some(r=>r.status==='completed')?Math.max(...attempts.filter(r=>r.status==='completed').map(r=>fessScore(r).firstCorrect)):'—'}/${mock.questionIds.length}</strong><small>Best score</small></span>${reward('mock',mock.id,latest?.status==='active'?latest:null)}</div></div>`}<h2>${esc(mock.title)}</h2><p>${esc(mock.description||'A quick practice round.')}</p>${latest?`<a class="primary" href="${routeFor(latest)}/${encodeURIComponent(latest.id)}">${latest.status==='completed'?(quizzes?'Review section':'Review mock'):(quizzes?'Continue quiz':'Continue mock')}</a>`:button('start',quizzes?'Start quiz':'Start mock',`data-id="${esc(mock.id)}"`,'primary')}${latest?button('start','Try again',`data-id="${esc(mock.id)}"`,'subtle'):''}</article>`;}).join('');
-  return `<div class="eyebrow">FINDR / REVISION</div><h1>${quizzes?'Five-minute quizzes':'FESS quick mocks'}</h1>${revisionTabs(quizzes?'quiz':'mock')}<p class="fess-lead">${quizzes?'Pick a subject. A few questions, about five minutes. Build your green circle as it clicks.':bank.questions.length+' questions in the original '+bank.mocks.length+' quick mocks. A little ding when you nail it. Miss one? Tap the highlighted answer and keep going.'}</p>${quizzes?`<label class="fess-subject-filter">Subject<select data-fess-section><option value="">All subjects</option>${[...new Set((bank.quizzes||[]).map(q=>q.section))].map(section=>`<option value="${esc(section)}" ${section===sectionFilter?'selected':''}>${esc(section)}</option>`).join('')}</select></label>`:''}${resources()}<div class="fess-mock-grid">${cards}</div>${mockLimit<sets.length?button('more-mocks',quizzes?'Show more sections':'Show more quick mocks',`aria-label="Show more, ${sets.length-mockLimit} remaining"`):''}${history()}`;
+  return `<div class="eyebrow">FINDR / REVISION</div><h1>${quizzes?'Five-minute quizzes':'FESS quick mocks'}</h1>${revisionTabs(quizzes?'quiz':'mock')}<p class="fess-lead">${quizzes?'Pick a subject. A few questions, about five minutes. Build your green circle as it clicks.':bank.questions.length+' questions in the original '+bank.mocks.length+' quick mocks. A little ding when you nail it. Miss one? Tap the highlighted answer and keep going.'}</p><p class="fess-small fess-fire-note">🔥 Top three offers get 10% extra XP. The badge shows the full amount.</p>${quizzes?`<label class="fess-subject-filter">Subject<select data-fess-section><option value="">All subjects</option>${[...new Set((bank.quizzes||[]).map(q=>q.section))].map(section=>`<option value="${esc(section)}" ${section===sectionFilter?'selected':''}>${esc(section)}</option>`).join('')}</select></label>`:''}${resources()}<div class="fess-mock-grid">${cards}</div>${mockLimit<sets.length?button('more-mocks',quizzes?'Show more sections':'Show more quick mocks',`aria-label="Show more, ${sets.length-mockLimit} remaining"`):''}${history()}`;
  }
  function questionPage(current){
   const q=current.questions[current.cursor],answer=current.answers[q.id],score=fessScore(current),revealed=!!answer?.attempts.length,complete=answer?.completed,first=answer?.attempts[0],last=answer?.attempts.at(-1);
@@ -73,6 +85,7 @@ export function createFessMocksController({app,toast=()=>{},read=setting,write=s
   try{viewId=decodeURIComponent(String(id||''));}catch{viewId=String(id||'');}const epoch=++renderEpoch;if(!viewId)deck=rotateOffers('revision');audio.pause();app.innerHTML='<section class="fess-page"><a class="back" href="#home">← Home</a><h1>FESS quick mocks</h1><p role="status">Opening your practice…</p></section>';
   try{if(!bank){const response=await fetcher('./data/fess-mocks.json');if(!response.ok)throw new Error('The question pack isn’t available. Finish downloading the app update, then retry.');bank=validateFessBank(await response.json());}const latest=disabled()?null:await persistence.load();if(epoch===renderEpoch){
   if(latest&&!disabled())state=latest;
+  if(!viewId)planRound();
   audio.setEnabled(displayed().soundEnabled);
   paint();
   if(rankRoute())void prepareRank().then(context=>{
@@ -154,8 +167,8 @@ export function createFessMocksController({app,toast=()=>{},read=setting,write=s
   if(disabled()||!state||!bank)return;
   if(kind==='sound'){const next={...state,soundEnabled:!state.soundEnabled};audio.setEnabled(next.soundEnabled);if(next.soundEnabled){soundBlocked=false;audio.unlock();}await commit(next);return;}
   if(kind==='more-mocks'){mockLimit+=6;paint();return;}
-  if(kind==='start-paper'){const paper=createFessPaper(bank,target.dataset.id);paper.rankOffer=lockedOrOffered('paper',paper.paperId);await commit({...state,activeRunId:paper.id,runs:[...state.runs,paper]},{destination:'#fess-papers/'+encodeURIComponent(paper.id)});return;}
-  if(kind==='start'){const current=createFessRun(bank,target.dataset.id);current.rankOffer=lockedOrOffered(current.kind,current.mockId);await commit({...state,activeRunId:current.id,runs:[...state.runs,current]},{destination:(current.kind==='quiz'?'#quizzes/':'#fess-mocks/')+encodeURIComponent(current.id)});return;}
+  if(kind==='start-paper'){const paper=createFessPaper(bank,target.dataset.id);Object.assign(paper,lockedOrOffered('paper',paper.paperId));await commit({...state,activeRunId:paper.id,runs:[...state.runs,paper]},{destination:'#fess-papers/'+encodeURIComponent(paper.id)});return;}
+  if(kind==='start'){const current=createFessRun(bank,target.dataset.id);Object.assign(current,lockedOrOffered(current.kind,current.mockId));await commit({...state,activeRunId:current.id,runs:[...state.runs,current]},{destination:(current.kind==='quiz'?'#quizzes/':'#fess-mocks/')+encodeURIComponent(current.id)});return;}
   if(kind==='delete-request'){deleteId=target.dataset.id;paint();return;}
   if(kind==='keep'){deleteId='';paint();return;}
   if(kind==='delete'){const id=target.dataset.id;await commit({...state,activeRunId:state.activeRunId===id?null:state.activeRunId,runs:state.runs.filter(r=>r.id!==id)});deleteId='';paint();return;}
