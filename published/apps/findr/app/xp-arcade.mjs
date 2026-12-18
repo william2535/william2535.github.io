@@ -1,106 +1,154 @@
-import {ARCADE_PANELS} from './xp-arcade-catalogue.mjs';
-export const ARCADE_STAKE=100;
+import {ARCADE_PANELS} from './xp-arcade-catalogue.mjs?findr_release=bonus-countdown';
+export const ARCADE_STAKE=15;
 export const SLOT_PAYOUT=5000;
-const UINT_RANGE=2**32;
-const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-const number=value=>new Intl.NumberFormat('en-GB').format(value);
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=value=>Number(value).toLocaleString('en-GB');
 const panelsById=new Map(ARCADE_PANELS.map(panel=>[panel.id,panel]));
-export const SLOT_ODDS=100/ARCADE_PANELS.length;
-
-// Rejection sampling prevents modulo bias for catalogue sizes other than a power of two.
+const LOGO={id:'findr-logo',title:'FINDR',icon:'./icons/icon-192.png'};
+const JACKPOT={id:'findr-jackpot',title:'JACKPOT',face:'5K'};
+const bands=Object.freeze([5,205,1005,8305]); // 0.05% jackpot, 2% logo, 8% mixed, 73% menu matches.
+const weights=ARCADE_PANELS.map(p=>Math.max(1,Math.floor(5000/(p.menus+3)**.9)));
+const total=weights.reduce((a,b)=>a+b,0);
+const brand=p=>p.title.split(' ')[0].toLowerCase();
+const groups=new Map();
+for(const p of ARCADE_PANELS){
+ const key=brand(p);
+ if(!groups.has(key))groups.set(key,[]);
+ groups.get(key).push(p);
+}
+const combos=[...groups.values()].filter(g=>g.length>=3);
 export function uniformDraw(size,fill=word=>globalThis.crypto.getRandomValues(word)){
- if(!Number.isSafeInteger(size)||size<1||size>UINT_RANGE)throw new RangeError('Invalid draw size');
- const bound=Math.floor(UINT_RANGE/size)*size,word=new Uint32Array(1);
+ if(!Number.isSafeInteger(size)||size<1||size>2**32)throw new RangeError('Invalid draw size');
+ const bound=Math.floor(2**32/size)*size,word=new Uint32Array(1);
  do {fill(word);} while(word[0]>=bound);
  return word[0]%size;
 }
-/** The next catalogue entry is the published refund symbol. No hidden second draw. */
-export function slotBonusTarget(target){
- const i=ARCADE_PANELS.findIndex(panel=>panel.id===target);
- return i<0||ARCADE_PANELS.length<2?null:ARCADE_PANELS[(i+1)%ARCADE_PANELS.length];
+export function slotAward(kind,panelId){
+ if(kind==='jackpot')return SLOT_PAYOUT;
+ if(kind==='logo'||kind==='combo')return ARCADE_STAKE;
+ if(kind==='menu')return panelsById.get(panelId)?.menus??null;
+ if(kind==='miss')return 0;
+ return null;
 }
-export function slotResult(target,draw=uniformDraw){
- if(!panelsById.has(target))throw new Error('Choose a panel from the list first.');
- const symbol=ARCADE_PANELS[draw(ARCADE_PANELS.length)];
- if(!symbol)throw new Error('The draw did not produce a panel.');
- const payout=symbol.id===target?SLOT_PAYOUT:symbol.id===slotBonusTarget(target)?.id?ARCADE_STAKE:0;
- return {game:'slot',stake:ARCADE_STAKE,payout,symbol};
+const sample=(source,draw)=>{
+ const available=[...source];
+ return [0,1,2].map(()=>available.splice(draw(available.length),1)[0]);
+};
+export function slotResult(draw=uniformDraw){
+ const spin=draw(10000);
+ let kind,panel,reels;
+ if(spin<bands[0]){kind='jackpot';panel=JACKPOT;}
+ else if(spin<bands[1]){kind='logo';panel=LOGO;}
+ else if(spin<bands[2]){kind='combo';reels=sample(combos[draw(combos.length)],draw);}
+ else if(spin<bands[3]){
+  kind='menu';
+  let pick=draw(total);
+  const index=weights.findIndex(w=>(pick-=w)<0);
+  panel=ARCADE_PANELS[index];
+ }else{
+  kind='miss';
+  const pool=[...groups.values()];
+  reels=sample(pool,draw).map(g=>g[draw(g.length)]);
+ }
+ return {game:'slot',stake:ARCADE_STAKE,kind,panelId:panel?.id,reels:reels??[panel,panel,panel],payout:slotAward(kind,panel?.id)};
 }
-const panelFace=panel=>panel?.image
- ? '<img src="./panels/'+encodeURIComponent(panel.image)+'" alt="" width="96" height="52" loading="lazy">'
- : '<svg width="32" height="36" viewBox="0 0 32 36" fill="none" aria-hidden="true"><rect x="6" y="2" width="20" height="32" rx="3" stroke="currentColor" stroke-width="2"/><rect x="10" y="7" width="12" height="7" rx="1" stroke="currentColor" stroke-width="2"/><path d="M11 20h1m4 0h1m4 0h1m-11 5h1m4 0h1m4 0h1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-const options=()=>ARCADE_PANELS.map(panel=>'<option value="'+esc(panel.id)+'">'+esc(panel.title)+'</option>').join('');
+const panelFace=panel=>panel.face?'<b class="findr-reel__jackpot">'+esc(panel.face)+'</b>'
+ : '<img src="'+(panel.icon??'./panels/'+encodeURIComponent(panel.image))+'" alt="" width="96" height="52">';
+const cell=panel=>'<span class="findr-reel__symbol">'+panelFace(panel)+'<span>'+esc(panel.title)+'</span></span>';
+const reelRow=()=>`<div class="findr-reels" aria-label="Three emulator reels and one payline"><span class="findr-reels__label">PAYLINE</span>
+ <div class="findr-reels__row">${ARCADE_PANELS.slice(0,3).map((panel,i)=>`<div class="findr-reel" data-arcade-reel="${i}" aria-label="Reel ${i+1}"><div class="findr-reel__track">${cell(panel)}</div></div>`).join('')}</div></div>`;
+async function animateReels(scope,reels){
+ const rack=scope.querySelector('.findr-reels'),windows=[...rack.querySelectorAll('[data-arcade-reel]')];
+ rack.dataset.result='rolling';
+ const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const faces=[...ARCADE_PANELS,LOGO,JACKPOT];
+ await Promise.all(windows.map(async(win,i)=>{
+  const track=win.firstElementChild;
+  if(!reduced&&typeof track.animate==='function'){
+   const index=faces.indexOf(reels[i]);
+   const route=Array.from({length:8},(_,step)=>faces[(index+i*29+step*7+4)%faces.length]);
+   const height=win.clientHeight;
+   if(height>0){
+    track.innerHTML=route.concat(reels[i]).map(cell).join('');
+    for(const item of track.children)item.style.height=height+'px';
+    const ride=track.animate([{transform:'translateY(0)'},{transform:'translateY(-'+(route.length*height)+'px)'}],
+     {duration:650+i*190,easing:'cubic-bezier(.33,0,.25,1)',fill:'forwards'});
+    await ride.finished.catch(()=>{});
+    ride.cancel();
+   }
+  }
+  track.innerHTML=cell(reels[i]);
+  win.dataset.symbol=reels[i].id;
+  win.setAttribute('aria-label','Reel '+(i+1)+': '+reels[i].title);
+ }));
+}
+const describe=(roll,receipt)=>{
+ const net=roll.payout-ARCADE_STAKE;
+ if(roll.kind==='logo')return receipt.newBonus?'Three FINDR logos! Bonus Lab unlocked. 15 XP returned.':'Three FINDR logos. 15 XP returned. Bonus Lab unlocks once per Prestige run.';
+ if(roll.kind==='combo')return 'Same maker, three different emulators. 15 XP returned.';
+ if(roll.kind==='jackpot')return 'Jackpot: 5,000 XP paid (+4,985 XP net).';
+ if(roll.kind==='menu')return panelsById.get(roll.panelId).title+' match: '+fmt(roll.payout)+' XP paid ('+(net===0?'break even':(net>0?'+':'−')+fmt(Math.abs(net))+' XP net')+').';
+ return 'No match. −15 XP.';
+};
 export function renderXpArcade(balance){
- const amount=Math.max(0,Number.isFinite(balance)?Math.floor(balance):0),broke=amount<ARCADE_STAKE?' disabled':'';
+ const amount=Math.max(0,Number(balance)||0),broke=amount<ARCADE_STAKE;
  return `<section class="findr-arcade" aria-labelledby="findr-arcade-title">
- <header class="findr-arcade__head"><div><p class="eyebrow">OPTIONAL · FINDR TRAINING PROFILE</p><h2 id="findr-arcade-title">XP Arcade</h2></div><span class="findr-arcade__balance" data-arcade-balance aria-label="Rank XP balance">${number(amount)} XP</span></header>
- <p class="findr-arcade__notice">Uses rank XP only. XP cannot be bought, traded or cashed out. A loss costs XP, not course completions or badges.</p>
- <div class="findr-arcade__cards">
- <article class="findr-arcade__card" data-arcade-card="slot">
- <h3>Emulator slots</h3>
- <p>Pick a jackpot panel, then draw one of the ${ARCADE_PANELS.length} built-in and Test Lab models. A jackpot pays <strong>5,000 XP total</strong>. The bonus panel returns your 100 XP; every other draw loses the stake.</p>
- <label class="findr-arcade__select">Jackpot target<select data-arcade-target><option value="" selected>Choose an emulator</option>${options()}</select></label>
- <p class="findr-arcade__bonus" data-arcade-bonus>Pick a jackpot target to see the separate refund panel here.</p>
- <div class="findr-arcade__cardfooter"><span>Jackpot and refund: 1 in ${ARCADE_PANELS.length} each (about ${SLOT_ODDS.toFixed(2)}%)</span><button class="secondary" type="button" data-xp-arcade="slot"${broke}>Draw for 100 XP</button></div>
+ <header class="findr-arcade__head"><div><p class="eyebrow">OPTIONAL · FINDR TRAINING PROFILE</p><h2 id="findr-arcade-title">XP Arcade</h2></div><span class="findr-arcade__balance" data-arcade-balance aria-label="Rank XP balance">${fmt(amount)} XP</span></header>
+ <p class="findr-arcade__notice">In-app rank XP only. No purchases, trading or cash-out. Spins don’t change course completions or badges.</p>
+ <article class="findr-arcade__card">
+ ${reelRow()}
+ <div class="findr-arcade__cardfooter"><span>${ARCADE_PANELS.length} emulators · one linked draw across three reels</span><button class="secondary" type="button" data-xp-arcade="slot"${broke?' disabled':''}>Spin for 15 XP</button></div>
  <div class="findr-arcade__result" data-arcade-result="slot" role="status" aria-live="polite"></div>
- </article></div>
- <p class="findr-arcade__low" data-arcade-low ${broke?'':'hidden'}>You need at least 100 XP to play.</p>
- </section>`;
+ <details class="findr-arcade__paytable"><summary>Paytable &amp; odds</summary>
+ <p>About 85% of spins cost more XP than they pay. On average a spin pays about 10 XP back from the 15 XP stake, excluding the one-off Bonus Lab challenge.</p>
+ <ul><li><strong>73% Panel match:</strong> three of the same emulator pay 1 XP for each entry in its published Menu Map. Smaller maps land more often. Some matches pay less than the 15 XP stake.</li>
+ <li><strong>8% Maker combo:</strong> three different models from one maker return 15 XP.</li>
+ <li><strong>2% FINDR logos:</strong> three logos return 15 XP and unlock the Bonus Lab once per Prestige run.</li>
+ <li><strong>0.05% Jackpot:</strong> three gold 5K tiles pay 5,000 XP total.</li><li><strong>16.95% No match:</strong> lose the 15 XP stake.</li></ul>
+ <details><summary>All panel payouts</summary><ul>${ARCADE_PANELS.map(p=>'<li>'+esc(p.title)+' · '+fmt(p.menus)+' XP</li>').join('')}</ul></details>
+ </details>
+ </article><p class="findr-arcade__low" data-arcade-low ${broke?'':'hidden'}>You need at least 15 XP to play.</p></section>`;
 }
-
-/** The app owns storage/rank policy. transact must validate the stake against the latest balance. */
 export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=uniformDraw}={}){
  let busy=false;
- app.addEventListener('change',event=>{
-  const select=event.target;
-  if(!select.matches?.('[data-arcade-target]'))return;
-  const scope=select.closest('.findr-arcade'),descriptor=scope?.querySelector('[data-arcade-bonus]');
-  if(!descriptor)return;
-  const bonus=slotBonusTarget(select.value);
-  descriptor.textContent=bonus?'Bonus refund panel: '+bonus.title+' · returns 100 XP.':'Pick a jackpot target to see the separate refund panel here.';
- });
-
  const updateControls=(scope,balance)=>{
-  for(const button of scope.querySelectorAll('[data-xp-arcade]'))button.disabled=busy||balance<ARCADE_STAKE;
-  scope.querySelector('[data-arcade-balance]').textContent=number(balance)+' XP';
+  scope.querySelector('[data-xp-arcade]').disabled=busy||balance<ARCADE_STAKE;
+  scope.querySelector('[data-arcade-balance]').textContent=fmt(balance)+' XP';
   scope.querySelector('[data-arcade-low]').hidden=balance>=ARCADE_STAKE;
  };
  function handle(event){
   const button=event.target.closest?.('button[data-xp-arcade]');
   if(!button||!app.contains(button))return false;
   event.preventDefault();
-  const scope=button.closest('.findr-arcade'),game=button.dataset.xpArcade;
-  if(!scope||busy||button.disabled||game!=='slot')return true;
-  const outlet=scope.querySelector('[data-arcade-result="'+game+'"]');
-  const select=scope.querySelector('[data-arcade-target]');
-  if(!select.value){outlet.textContent='Choose an emulator first.';select.focus();return true;}
+  const scope=button.closest('.findr-arcade');
+  if(!scope||busy||button.disabled)return true;
+  const outlet=scope.querySelector('[data-arcade-result="slot"]');
   busy=true;
-  for(const b of scope.querySelectorAll('[data-xp-arcade]'))b.disabled=true;
-  outlet.innerHTML='<span class="findr-arcade__scan" aria-hidden="true"></span><span>Drawing your panel…</span>';
+  button.disabled=true;
+  outlet.textContent='Preparing reels…';
   void (async()=>{
-   let saved,roll;
+   let saved;
    try{
-    roll=slotResult(select.value,draw);
-    saved=await transact({stake:roll.stake,payout:roll.payout,game});
-    if(!Number.isSafeInteger(saved?.balance)||saved.balance<0)throw new Error('The updated XP balance could not be displayed. Reopen your profile.');
-    if(!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)await new Promise(resolve=>setTimeout(resolve,380));
+    const {reels,...receipt}=slotResult(draw);
+    saved=await transact(receipt);
+    if(!Number.isSafeInteger(saved?.balance)||saved.balance<0)throw Error('Could not display the updated balance. Reopen your profile.');
     if(app.contains(scope)){
-     const wording=roll.payout===SLOT_PAYOUT ? 'Jackpot: '+number(roll.payout)+' XP paid (+'+number(roll.payout-roll.stake)+' XP net).'
-      :roll.payout===ARCADE_STAKE?'Bonus refund: 100 XP returned. No net change.':'No win. −'+ARCADE_STAKE+' XP.';
-     outlet.innerHTML=(roll.symbol?'<span class="findr-arcade__drawn">'+panelFace(roll.symbol)+'<span>'+esc(roll.symbol.title)+'</span></span>':'')+'<strong>'+wording+'</strong>';
+     outlet.textContent='Reels spinning…';
+     await animateReels(scope,reels);
+     scope.querySelector('.findr-reels').dataset.result=receipt.kind;
+     outlet.textContent=describe(receipt,saved);
     }
-   }catch(error){
-    if(app.contains(scope))outlet.textContent=error?.message||'The game could not be saved.';
-   }finally{
+   }catch(e){if(app.contains(scope))outlet.textContent=e?.message||'Could not save the spin.';}
+   finally{
     busy=false;
     if(app.contains(scope)){
      if(saved&&Number.isSafeInteger(saved.balance)&&saved.balance>=0)updateControls(scope,saved.balance);
-     else for(const b of scope.querySelectorAll('[data-xp-arcade]'))b.disabled=false;
+     else button.disabled=false;
     }
     if(saved)onRankChange(saved);
    }
   })();
   return true;
  }
- return {handle,update(balance){const scope=app.querySelector(".findr-arcade");if(scope)updateControls(scope,balance);}};
+ return {handle,update(balance){const scope=app.querySelector('.findr-arcade');if(scope)updateControls(scope,balance);}};
 }

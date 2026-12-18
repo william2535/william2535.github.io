@@ -20,3 +20,41 @@
 .findr-walk-bonus--unlocked h2{color:#ffe38c;font-size:clamp(1.6rem,5vw,2.8rem);letter-spacing:.09em;font-weight:900;text-shadow:0 0 .8rem #ba6e39}
 @media(prefers-reduced-motion:no-preference){.findr-walk-bonus--entrance{animation:findr-bonus-entrance .45s ease-out both}}
 @keyframes findr-bonus-entrance{0%{transform:translateY(8px);opacity:.65}100%{transform:none;opacity:1}}
+
+/* The existing Bonus Lab expands in place. No new dialog or browser permissions. */
+.findr-walk-bonus__exit[hidden]{display:none}
+.findr-walk-bonus__expand{margin-top:.7rem}
+.findr-walk-bonus__clock{max-width:350px;margin:.75rem 0;color:#ffda73;font-variant-numeric:tabular-nums}
+.findr-walk-bonus__clock-label{display:block;font-size:.66rem;letter-spacing:.19em;font-weight:850}
+.findr-walk-bonus__clock [role=timer]{display:block;font:900 2rem/.95 ui-monospace,monospace;letter-spacing:-.04em}
+.findr-walk-bonus__track{height:4px;overflow:hidden;border-radius:999px;background:#34302b;margin-top:.55rem}
+.findr-walk-bonus__track>span{display:block;width:100%;height:100%;transform-origin:left;background:currentColor;border-radius:inherit}
+html:has(.findr-walk-bonus--fullscreen){overflow:hidden;overscroll-behavior:none}
+.findr-walk-bonus--fullscreen{--rush:#ffd368;position:fixed;z-index:2147483000;inset:0;margin:0;border:0;border-radius:0;animation:none;overflow:auto;overscroll-behavior:contain;
+  padding:calc(env(safe-area-inset-top,0px) + 12px) max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(14px,env(safe-area-inset-left,0px));
+  background:radial-gradient(ellipse at 50% 0%,#36210b 0%,#14100a 28%,#070605 69%);box-shadow:inset 0 0 0 2px #644320;color:#fff5dc}
+.findr-walk-bonus--fullscreen>*{width:min(100%,520px);margin-inline:auto}
+.findr-walk-bonus--fullscreen .findr-walk-bonus__heading{margin-bottom:8px}
+.findr-walk-bonus--fullscreen .findr-walk-bonus__heading h2{color:var(--rush);font-weight:950;line-height:1;letter-spacing:.06em;font-size:clamp(1.35rem,5vw,2.5rem)}
+.findr-walk-bonus--fullscreen .findr-walk-bonus__heading>span{font-size:.85rem}
+.findr-walk-bonus--fullscreen .findr-walk-bonus__note{margin-block:6px}
+.findr-walk-bonus--fullscreen .findr-walk-bonus__exit{display:block;text-align:center;width:auto;margin:0 max(0px,calc((100% - 520px)/2)) 0 auto;background:#17130d}
+.findr-walk-bonus--fullscreen .findr-walk-bonus__clock{max-width:none;color:var(--rush);text-align:center;margin:clamp(.65rem,3vh,1.7rem) 0 0}
+.findr-walk-bonus--fullscreen .findr-walk-bonus__clock [role=timer]{font-size:clamp(3.45rem,min(18vw,13vh),8rem);text-shadow:0 0 26px color-mix(in srgb,var(--rush) 34%,transparent)}
+.findr-walk-bonus--fullscreen .findr-walk-bonus__face{max-width:none;background:linear-gradient(145deg,#38332a,#242019);border-color:#957449}
+.findr-walk-bonus--fullscreen .findr-walk-bonus__mission{font-size:clamp(.93rem,2.8vw,1.2rem)}
+.findr-walk-bonus--fullscreen[data-heat=hurry]{--rush:#ffa65e;background:radial-gradient(ellipse at 50% 0%,#47230c,#14100a 35%,#070605 73%)}
+.findr-walk-bonus--fullscreen[data-heat=final]{--rush:#ff8a75;background:radial-gradient(ellipse at 50% 0%,#511a12,#140b09 38%,#070605 73%);box-shadow:inset 0 0 0 2px #a74634}
+@media(prefers-reduced-motion:no-preference){
+  .findr-walk-bonus__track>span{transition:transform .15s linear}
+  .findr-walk-bonus--fullscreen[data-heat=final] .findr-walk-bonus__clock-label{animation:findr-bonus-thrum 1.15s ease-in-out infinite alternate}
+  @keyframes findr-bonus-thrum{to{text-shadow:0 0 .85rem currentColor}}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .findr-walk-bonus--fullscreen>*{width:min(100%,760px)}
+ .findr-walk-bonus--fullscreen .findr-walk-bonus__exit{margin-right:max(0px,calc((100% - 760px)/2))}
+ .findr-walk-bonus--fullscreen [data-walk-bonus-body]:has(.findr-walk-bonus__face){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);align-items:center;gap:0 1rem}
+ .findr-walk-bonus--fullscreen .findr-walk-bonus__face{grid-column:2;grid-row:1/span 2}
+ .findr-walk-bonus--fullscreen .findr-walk-bonus__clock{margin-top:0}
+ .findr-walk-bonus--fullscreen .findr-walk-bonus__clock [role=timer]{font-size:clamp(3rem,18vh,5rem)}
+}

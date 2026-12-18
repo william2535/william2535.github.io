@@ -1,5 +1,5 @@
-import {renderXpWalkBonus,createXpWalkBonusController} from './xp-walk-bonus.mjs?findr_release=prestige-slot';
-import {renderXpArcade,createXpArcadeController} from './xp-arcade.mjs?findr_release=prestige-slot';
+import {renderXpWalkBonus,createXpWalkBonusController} from './xp-walk-bonus.mjs?findr_release=bonus-countdown';
+import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotAward} from './xp-arcade.mjs?findr_release=bonus-countdown';
 import {setting as readRankSetting,openDB as openRankDB} from './db.mjs';
 import {FESS_STORE_KEY,validateFessStore} from './fess-mock-engine.mjs';
 import {renderFieldRank,renderXpGuide,lessonRankXP,fieldRank,fieldRankTitle,courseRankXP,renderXpRosette,quizRankIds,paperRankIds,revisionRankCredits,rotateOffers,courseOfferRows,courseFire,lockCourseOffer,backupCourseAwards,restoreCourseAwards,quickMockRankIds,savedRevisionXP,rankCycle,validRankCycle,romanPrestige} from './training-ranks.mjs?findr_release=prestige-slot';
@@ -207,8 +207,8 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   const status=app.querySelector('.training-prestige');
   if(status&&!prestigeAsk)status.outerHTML=renderPrestige();
  }
- async function playXp({stake,payout,game}){
-  if(detail!=='profile'||stake!==100||game!=='slot'||![0,100,5000].includes(payout))throw Error('This XP action is not available.');
+ async function playXp({stake,payout,game,kind,panelId}){
+  if(detail!=='profile'||stake!==ARCADE_STAKE||game!=='slot'||slotAward(kind,panelId)!==payout)throw Error('This XP action is not available.');
   const expected=quizCredits.rankMeta?.season??'';
   const quizBank=await getRankQuizBank();
   if(!quizBank)throw Error('FINDR could not read your XP. Try again after the app loads.');
@@ -216,8 +216,8 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    const credits=revisionRankCredits(practice,quizBank),meta=rankCycle(practice);
    if(meta.season!==expected)throw Error('A new Prestige run started. Reopen your Training Profile.');
    const balance=fieldRank(saved,bank.courses,credits).earned;
-   if(balance<stake)throw Error('You need 100 XP. Complete a lesson or practise a quiz to earn more.');
-   const newBonus=payout===5000&&!meta.walk;
+   if(balance<stake)throw Error(`You need ${ARCADE_STAKE} XP. Complete a lesson or practise a quiz to earn more.`);
+   const newBonus=kind==='logo'&&!meta.walk;
    const next={...meta,arcadeSeq:meta.arcadeSeq+1,arcadeDelta:meta.arcadeDelta+payout-stake,...(newBonus?{walk:{unlocked:true,claimed:false,deadline:0}}:{})};
    if(!validRankCycle(next))throw Error('This run can’t save another arcade result.');
    return {practice:{...practice,rankMeta:next},revisionAdded:1,balance:balance+payout-stake,newBonus,snapshot:saved,credits:{...credits,rankMeta:next}};
