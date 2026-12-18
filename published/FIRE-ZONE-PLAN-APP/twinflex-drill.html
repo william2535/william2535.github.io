@@ -1,0 +1,136 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fike TWINFLEXpro² fire drill panel</title>
+<link rel="stylesheet" href="/apps/findr/app/twinflex.css">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#0f2230}
+#bar{height:35px;display:flex;align-items:center;justify-content:center;gap:5px;padding:3px}
+#bar button,#bar select{min-height:28px;padding:2px 6px;border-radius:5px;border:1px solid #819aab;background:#224256;color:#fff;font:600 13px system-ui}
+#bar select{max-width:56%;min-width:0}
+#face{height:calc(100% - 35px);display:grid;place-items:center}
+.twinflex-face-workspace{width:min(calc(100dvh - 42px),calc(100vw - 10px),690px)}
+#face .twinflex-face-viewport{padding:0;overflow:hidden;border-radius:0;touch-action:manipulation}
+#face button[disabled]{cursor:default}
+#face button[disabled]:hover{filter:none;outline:none}
+#face .twinflex-lcd{font-size:2.35cqw}
+#face{position:relative}
+.bench-notice{position:absolute;bottom:0;pointer-events:none;left:0;right:0;text-align:center;color:#d6ecfa;font:11px/1.1 system-ui;background:#0f2230;min-height:12px;max-height:24px;overflow:hidden}
+#face:has(.bench-notice) .twinflex-face-workspace{width:min(calc(100dvh - 69px),calc(100vw - 10px),690px)}
+</style></head>
+<body><div id="bar"><button type="button" id="mode" disabled>FINDR practice</button><select id="fixtures" aria-label="TWINFLEXpro² fictional bench fixtures" hidden></select></div><main id="face" aria-label="Fike TWINFLEXpro² · Zone Sketch practice"></main>
+<script type="module">
+const face=document.getElementById('face');
+const signal=(type,detail)=>window.frameElement?.dispatchEvent(new CustomEvent(type,{detail}));
+const mode=document.getElementById('mode'), fixtures=document.getElementById('fixtures');
+let snapshot={},enabled=false,makeFace,api,model,bench,inBench=false;
+let building=null;
+document[Symbol.for('zoneSketch.findrStatus')]=status=>{
+ if(!inBench||!bench)return;
+ building=status.alarm?status:null;
+ bench={...bench,silenced:!!building?.silenced,evacuate:!!building&&!building.silenced};
+ paintBench();
+};
+const displayMode=()=>{mode.textContent=inBench?(snapshot.active?'Drill · FIRE':'Drill display'):'FINDR practice';};
+function paintBench(focus){
+ const v=api.twinflexView(model,bench);
+ if(building&&!bench.diagnostic){
+  const {zone,cause,silenced}=building;
+  v.leds.fire=true;
+  v.leds.alarms=silenced?'on':'flash';
+  if(wired(zone))v.zones[zone-1].fire=true;
+  if(!bench.menuOpen&&!bench.pin)v.lcdLines=[v.lcdLines[0],zone?'FIRE    ZONE '+zone:'FIRE',
+   String(cause||'').replace(/\s+/g,' ').slice(0,20),silenced?'Sounders silenced':'Sounders active'];
+  // Turning the enable key opens the menu. Keep its prompts and access level.
+  else if(bench.menuOpen&&bench.phase==='menu')
+   v.lcdLines[0]=(silenced?'FIRE SILENCED':'FIRE SOUNDING').padEnd(15)+v.lcdLines[0].slice(-4);
+ }
+ face.innerHTML=makeFace(model,v).replaceAll('src="./','src="/apps/findr/app/');
+ face.querySelectorAll('.twinflex-face-note,.twinflex-source-reference').forEach(n=>n.remove());
+ face.querySelector('.twinflex-face-viewport').removeAttribute('tabindex');
+ fixtures.querySelector('[value=cover]').textContent=bench.coverOpen?'Refit demo cover':'Remove demo cover';
+ const notice=document.createElement('span');notice.className='bench-notice';notice.role='status';
+ notice.textContent=bench.notice||'FINDR fictional bench';
+ face.append(notice);
+ if(focus)tw(focus)?.focus({preventScroll:true});
+}
+mode.onclick=()=>{
+ inBench=!inBench;fixtures.hidden=!inBench;displayMode();face.replaceChildren();
+ if(inBench)paintBench();else paint();
+};
+const options=[['','Fictional bench fixtures'],['normal','Reset demo bench'],['cover','Remove demo cover'],['time','Advance demo time · 5 s']];
+for(let z=1;z<=8;z++)for(const [id,label] of [['mcp','Call point'],['smoke','Smoke'],['heat','Heat'],['fault','EOL fault'],['clear','Clear inputs']])options.push([z+':'+id,label+' · Zone '+z]);
+fixtures.replaceChildren(...options.map(([v,n])=>new Option(n,v)));
+fixtures.onchange=()=>{
+ const value=fixtures.value;fixtures.value='';
+ if(value==='cover')bench=api.setTwinflexCover(model,bench,!bench.coverOpen);
+ else if(value==='normal')bench=api.createTwinflexState(model);
+ else if(value==='time')bench=api.advanceTwinflexTime(model,bench,5);
+ else if(value.includes(':')){
+  const [z,k]=value.split(':');const zone=Number(z);
+  if(k==='clear'){bench=api.setTwinflexInput(model,bench,zone,'fault',false);bench=api.setTwinflexInput(model,bench,zone,'alarm',false);}
+  else bench=api.setTwinflexInput(model,bench,zone,k==='fault'?'fault':'alarm',k==='fault'?true:k);
+ }
+ paintBench();
+};
+const wired=n=>Number.isInteger(n)&&n>=1&&n<=8;
+const tw=id=>face.querySelector('[data-twinflex-key="'+id+'"]');
+function paint(){
+ if(!makeFace)return;
+ const active=snapshot.active===true,muted=active&&snapshot.silenced===true;
+ const slots=(Array.isArray(snapshot.slots)?snapshot.slots:[]).filter(wired);
+ const origin=wired(snapshot.origin)?snapshot.origin:null;
+ const source=snapshot.source==='Call point'?'MANUAL CALL POINT':snapshot.source==='Detector'?'DETECTOR':'PRACTICE INPUT';
+ const short=String(snapshot.zoneName||'').replace(/\s+/g,' ').slice(0,20);
+ const lines=[enabled?'                USER':'                NORM'];
+ if(active)lines.push(origin?'FIRE    ZONE '+String(origin).padStart(2,'0'):'FIRE    ZONE NOT SET',origin&&short?short:source,
+   slots.length>1?'FIRE ZONES '+slots.join(','):origin&&short?source:snapshot.unmapped?'CHECK WIRED ZONE':'');
+ else lines.push('TWINFLEXpro2','ZONE SKETCH PRACTICE','SYSTEM NORMAL');
+ const focused=face.contains(document.activeElement)?document.activeElement.dataset.twinflexKey:null;
+ const holder=document.createElement('div');
+ holder.innerHTML=makeFace({},{
+  leds:{power:true,fire:active,access:enabled,alarms:active?(muted?'on':'flash'):'off'},
+  lcdLines:lines,keyEnabled:enabled,keypadOpen:true,zones:slots.map(id=>({id,fire:true}))
+ }).replaceAll('src="./','src="/apps/findr/app/');
+ holder.querySelector('.twinflex-face-viewport').removeAttribute('tabindex');
+ holder.querySelector('.twinflex-face-viewport').setAttribute('aria-label','TWINFLEXpro² eight-zone practice panel');
+ const next=holder.querySelector('.twinflex-face-workspace');next.querySelectorAll('.twinflex-face-note,.twinflex-source-reference').forEach(n=>n.remove());
+ // Never replace an interactive key while a tap or pointer press is in flight.
+ if(!face.firstElementChild)face.append(next);
+ else{
+  for(const incoming of next.querySelectorAll('[data-twinflex-led]')){
+   const led=face.querySelector('[data-twinflex-led="'+incoming.dataset.twinflexLed+'"]');
+   if(led.className!==incoming.className)led.className=incoming.className;
+   led.setAttribute('aria-label',incoming.getAttribute('aria-label'));
+  }
+  const lcd=face.querySelectorAll('.twinflex-lcd span');
+  next.querySelectorAll('.twinflex-lcd span').forEach((line,i)=>{
+   if(lcd[i].textContent!==line.textContent)lcd[i].textContent=line.textContent;
+  });
+  tw('ENABLE_KEY').setAttribute('aria-pressed',String(enabled));
+  tw('ENABLE_KEY').querySelector('.twinflex-key-slot').classList.toggle('twinflex-key-turned',enabled);
+ }
+ for(const b of face.querySelectorAll('button')){
+  const id=b.dataset.twinflexKey;
+  b.disabled=id==='ENABLE_KEY'?false:id==='SILENCE_ALARMS'?(!enabled||!active||muted):id==='SOUND_ALARMS'?(!enabled||!active||!muted):true;
+  if(!['ENABLE_KEY','SILENCE_ALARMS','SOUND_ALARMS'].includes(id))b.title='Not simulated in this fire drill';
+ }
+ if(focused){const b=tw(focused);if(b&&!b.disabled)b.focus({preventScroll:true});else tw(muted?'SOUND_ALARMS':'SILENCE_ALARMS')?.focus({preventScroll:true});}
+}
+document.addEventListener('zone-mx-drill-status',e=>{if(!e.detail)return;snapshot=e.detail;if(inBench)displayMode();else paint();});
+face.addEventListener('click',e=>{
+ const key=e.target.closest('[data-twinflex-key]');if(!key||key.disabled)return;
+ if(inBench){const before=bench,id=key.dataset.twinflexKey;bench=api.pressTwinflexKey(model,bench,id);paintBench(id);document[Symbol.for('zoneSketch.findrStep')]?.(before,bench,id);return;}
+ if(key.dataset.twinflexKey==='ENABLE_KEY'){enabled=!enabled;paint();}
+ else if(key.dataset.twinflexKey==='SILENCE_ALARMS')signal('zone-twinflex-drill-sound',false);
+ else if(key.dataset.twinflexKey==='SOUND_ALARMS')signal('zone-twinflex-drill-sound',true);
+});
+// Fike 26-1028 rev.5, pp.5–6 & 10–13. Drill sounders only; no live-system or fault-buzzer controls.
+try{
+ ({twinflexPanelFace:makeFace}=await import('/apps/findr/app/twinflex-face.mjs'));
+ paint();signal('zone-mx-face-ready');
+ try{
+  const parts=await Promise.all([import('/apps/findr/app/twinflex-engine.mjs?findr_release=0.46.64'),fetch('/apps/findr/app/data/twinflex.json').then(r=>{if(!r.ok)throw Error('TWINFLEX trainer data');return r.json();})]);
+  api=parts[0];model=api.buildTwinflexModel(parts[1]);bench=api.createTwinflexState(model);mode.disabled=false;
+ }catch{mode.textContent='Practice unavailable';mode.title='The FINDR practice files could not load. The drill display is still available.';}
+}
+catch{signal('zone-mx-face-unavailable');}
+</script></body></html>

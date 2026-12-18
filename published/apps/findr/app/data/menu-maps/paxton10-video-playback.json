@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "profileId": "paxton10-video-playback",
+  "title": "Paxton10 Video Report",
+  "baseline": "APN-0019 · Paxton10 Video Management",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Paxton10 Video Report"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Paxton10 Video Report operating documentation",
+      "publisher": "Paxton",
+      "edition": "APN-0019 · Paxton10 Video Management",
+      "url": "https://www.paxton-access.com/wp-content/uploads/2019/10/AN0019.pdf",
+      "totalPdfPages": 8
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Timeline scrub",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Playback controls",
+      "action": "Open the supported option."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "video-reports",
+      "parentId": null,
+      "label": "Video Reports",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Read and review synchronised synthetic camera views.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Viewer · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 1
+        }
+      ]
+    },
+    {
+      "id": "timeline",
+      "parentId": "video-reports",
+      "label": "Timeline",
+      "kind": "status",
+      "order": 2,
+      "summary": "Move the sample timeline to a recorded segment.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Viewer · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 2
+        }
+      ]
+    },
+    {
+      "id": "playback",
+      "parentId": "video-reports",
+      "label": "Playback controls",
+      "kind": "selection",
+      "order": 3,
+      "summary": "Practise play or pause, jump back 15 seconds and change speed.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Viewer · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 2
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Video Reports",
+      "Timeline",
+      "Playback controls"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

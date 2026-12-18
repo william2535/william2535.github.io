@@ -1,0 +1,3731 @@
+{
+  "schemaVersion": 1,
+  "packId": "findr-cast-service",
+  "revision": 2,
+  "title": "FINDR CAST ZFP Service Practice",
+  "sources": [
+    {
+      "id": "access",
+      "title": "C-TEC CAST ZFP Standard 1 to 4 Loop Panel · DFU5030000",
+      "revision": "Rev 5 · 1 May 2022",
+      "url": "https://docs.facpmanuals.com/manuals/C-TEC/cast_zfp_fire_alarm_control_panel-installation-2022-rev5.pdf",
+      "publisher": "C-TEC",
+      "pdfPage": 32,
+      "printedPage": "32",
+      "section": "8.4 Access Level 3",
+      "sha256": "1bdde801f521a8e946f5a6dee2be38a9b6a4b158aeb721528e0ccdde5c4f8a95",
+      "checkedOn": "2026-12-08"
+    },
+    {
+      "id": "siting",
+      "title": "C-TEC CAST ZFP Standard 1 to 4 Loop Panel · DFU5030000",
+      "revision": "Rev 5 · 1 May 2022",
+      "url": "https://docs.facpmanuals.com/manuals/C-TEC/cast_zfp_fire_alarm_control_panel-installation-2022-rev5.pdf",
+      "publisher": "C-TEC",
+      "pdfPage": 13,
+      "printedPage": "13",
+      "section": "5.2 Location and 5.5 Mounting the back box",
+      "sha256": "1bdde801f521a8e946f5a6dee2be38a9b6a4b158aeb721528e0ccdde5c4f8a95",
+      "checkedOn": "2026-12-08"
+    },
+    {
+      "id": "walk",
+      "title": "C-TEC CAST ZFP Standard 1 to 4 Loop Panel · DFU5030000",
+      "revision": "Rev 5 · 1 May 2022",
+      "url": "https://docs.facpmanuals.com/manuals/C-TEC/cast_zfp_fire_alarm_control_panel-installation-2022-rev5.pdf",
+      "publisher": "C-TEC",
+      "pdfPage": 40,
+      "printedPage": "40",
+      "section": "8.5.6 Walk Test",
+      "sha256": "1bdde801f521a8e946f5a6dee2be38a9b6a4b158aeb721528e0ccdde5c4f8a95",
+      "checkedOn": "2026-12-08"
+    },
+    {
+      "id": "finish",
+      "title": "C-TEC CAST ZFP Standard 1 to 4 Loop Panel · DFU5030000",
+      "revision": "Rev 5 · 1 May 2022",
+      "url": "https://docs.facpmanuals.com/manuals/C-TEC/cast_zfp_fire_alarm_control_panel-installation-2022-rev5.pdf",
+      "publisher": "C-TEC",
+      "pdfPage": 41,
+      "printedPage": "41",
+      "section": "8.5.6 Finishing walk test and 8.5.7 Clear All Tests",
+      "sha256": "1bdde801f521a8e946f5a6dee2be38a9b6a4b158aeb721528e0ccdde5c4f8a95",
+      "checkedOn": "2026-12-08"
+    },
+    {
+      "id": "logs",
+      "title": "C-TEC CAST ZFP Standard 1 to 4 Loop Panel · DFU5030000",
+      "revision": "Rev 5 · 1 May 2022",
+      "url": "https://docs.facpmanuals.com/manuals/C-TEC/cast_zfp_fire_alarm_control_panel-installation-2022-rev5.pdf",
+      "publisher": "C-TEC",
+      "pdfPage": 54,
+      "printedPage": "54",
+      "section": "8.7 Event Log Functions",
+      "sha256": "1bdde801f521a8e946f5a6dee2be38a9b6a4b158aeb721528e0ccdde5c4f8a95",
+      "checkedOn": "2026-12-08"
+    },
+    {
+      "id": "spare",
+      "title": "C-TEC CAST ZFP Standard 1 to 4 Loop Panel · DFU5030000",
+      "revision": "Rev 5 · 1 May 2022",
+      "url": "https://docs.facpmanuals.com/manuals/C-TEC/cast_zfp_fire_alarm_control_panel-installation-2022-rev5.pdf",
+      "publisher": "C-TEC",
+      "pdfPage": 48,
+      "printedPage": "48",
+      "section": "8.6.2 Find New Devices",
+      "sha256": "1bdde801f521a8e946f5a6dee2be38a9b6a4b158aeb721528e0ccdde5c4f8a95",
+      "checkedOn": "2026-12-08"
+    },
+    {
+      "id": "disable",
+      "title": "C-TEC CAST ZFP Standard 1 to 4 Loop Panel · DFU5030000",
+      "revision": "Rev 5 · 1 May 2022",
+      "url": "https://docs.facpmanuals.com/manuals/C-TEC/cast_zfp_fire_alarm_control_panel-installation-2022-rev5.pdf",
+      "publisher": "C-TEC",
+      "pdfPage": 56,
+      "printedPage": "56",
+      "section": "8.8.2 Enable/Disable Zones · recognition of a preloaded zone status only",
+      "sha256": "1bdde801f521a8e946f5a6dee2be38a9b6a4b158aeb721528e0ccdde5c4f8a95",
+      "checkedOn": "2026-12-08"
+    },
+    {
+      "id": "device-data",
+      "title": "C-TEC CAST ZFP Standard 1 to 4 Loop Panel · DFU5030000",
+      "revision": "Rev 5 · 1 May 2022",
+      "publisher": "C-TEC",
+      "url": "https://docs.facpmanuals.com/manuals/C-TEC/cast_zfp_fire_alarm_control_panel-installation-2022-rev5.pdf",
+      "pdfPage": 39,
+      "printedPage": "39",
+      "section": "8.5.1.11 Show Device Data",
+      "sha256": "1bdde801f521a8e946f5a6dee2be38a9b6a4b158aeb721528e0ccdde5c4f8a95",
+      "checkedOn": "2026-12-08"
+    }
+  ],
+  "courses": [
+    {
+      "id": "field-cast-zfp-service",
+      "version": 1,
+      "manufacturer": "C-TEC",
+      "model": "CAST ZFP · Z41/CA",
+      "title": "CAST ZFP: Walk Test & Service Workflows",
+      "trainerId": "c-tec-cast-zfp-service",
+      "scope": "C-TEC CAST ZFP standard panel with Z41/CA touchscreen, scoped to DFU5030000 Rev 5 (2022). Use the fictional engineer role, test and finish the selected demo zone, read exact records and inspect one pre-wired spare. No live equipment or credentials.",
+      "adaptation": "The real FINDR CAST touchscreen and reducer run inside this course. Site names, addresses and events are fictional. The engineer-role choice replaces credential entry. Detector triggers are momentary simulated inputs; the exercise checks the recorded response and zone test state, not a live reset or commissioning certificate.",
+      "durationMinutes": 30,
+      "sourceIds": [
+        "access",
+        "siting",
+        "walk",
+        "finish",
+        "logs",
+        "spare",
+        "disable",
+        "device-data"
+      ],
+      "lessons": [
+        {
+          "id": "engineer-start",
+          "title": "1 · Enter engineer and start a walk test",
+          "phase": "meet",
+          "summary": "Choose the authorised practice role, start one zone and take a five-question round.",
+          "tasks": [
+            {
+              "id": "field-cast-zfp-service-enter",
+              "kind": "practical",
+              "skill": "field-cast-zfp-service:access",
+              "required": true,
+              "sourceIds": [
+                "access"
+              ],
+              "prompt": "Open the fictional engineer menu and check its access-level heading.",
+              "explanation": "The touchscreen says Access Level 3. That is the authorised systems-engineer level for this manual. The FINDR role choice is a local training control, not a real access code.",
+              "wrongFeedback": "The general-user menu is Access Level 1. Look for the Access Level 3 heading after choosing the fictional engineer role.",
+              "hint": "Open Menu first. The role is named on that screen.",
+              "guide": [
+                "Open Menu.",
+                "Choose Access Level 3 · practice role.",
+                "Read the Access Level 3 heading; no real credential is used."
+              ],
+              "simulator": {
+                "id": "c-tec-cast-zfp-service",
+                "scenarioId": "walk",
+                "goal": {
+                  "all": [
+                    {
+                      "path": "screen",
+                      "eq": "menu3"
+                    },
+                    {
+                      "path": "level",
+                      "eq": 3
+                    }
+                  ]
+                },
+                "curriculumRevision": 2
+              },
+              "followUpId": "field-cast-zfp-service-retry-access"
+            },
+            {
+              "id": "field-cast-zfp-service-a-role-name",
+              "kind": "question",
+              "skill": "field-cast-zfp-service:access",
+              "required": true,
+              "sourceIds": [
+                "access"
+              ],
+              "prompt": "Which access level is for the engineer functions in this course?",
+              "explanation": "The CAST ZFP engineer manual places Engineering and Commissioning Functions at Access Level 3.",
+              "hint": "Use the panel result and the short briefing above. Check whether the question asks about the current state, a stored record, or this manufacturer’s instruction.",
+              "wrongFeedback": "Read the selected value and its scope again. The CAST ZFP engineer manual places Engineering and Commissioning Functions at Access Level 3.",
+              "guide": [
+                "The CAST ZFP engineer manual places Engineering and Commissioning Functions at Access Level 3."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Access Level 1"
+                },
+                {
+                  "id": "b",
+                  "text": "Access Level 3"
+                },
+                {
+                  "id": "c",
+                  "text": "The current fire count"
+                }
+              ],
+              "correctOptionId": "b",
+              "contextTaskId": "field-cast-zfp-service-enter",
+              "contextLines": [
+                "Access Level 3",
+                "Engineering Functions",
+                "Commissioning Functions",
+                "Event Log Functions",
+                "Disablement Functions"
+              ],
+              "answerFeedback": {
+                "a": "Level 1 is the general-user menu. The engineer functions in this manual are at Level 3.",
+                "b": "That matches this panel and the record shown.",
+                "c": "The fire count reports a condition; it does not grant access to engineering functions."
+              },
+              "followUpId": "field-cast-zfp-service-review-a-role-name"
+            },
+            {
+              "id": "field-cast-zfp-service-start",
+              "kind": "practical",
+              "skill": "field-cast-zfp-service:walk",
+              "required": true,
+              "sourceIds": [
+                "walk"
+              ],
+              "prompt": "Start a walk test for Demo reception only.",
+              "explanation": "Zone 1 now reads ON TEST while Zone 2 stays NORMAL. CAST suppresses output groups for the zone under walk test; this is not a sounder-operation result.",
+              "wrongFeedback": "Read both zone rows. Reception must be ON TEST and workshop must remain NORMAL. Opening Walk Test alone has not selected a zone.",
+              "hint": "Find the reception row; its number matters as well as its name.",
+              "guide": [
+                "Open Menu.",
+                "Choose the fictional Access Level 3 role. No code is required in FINDR.",
+                "Open Engineering Functions.",
+                "Open Walk Test.",
+                "Toggle the fictional reception zone."
+              ],
+              "simulator": {
+                "id": "c-tec-cast-zfp-service",
+                "scenarioId": "walk",
+                "goal": {
+                  "all": [
+                    {
+                      "path": "screen",
+                      "eq": "walk-test"
+                    },
+                    {
+                      "path": "level",
+                      "eq": 3
+                    },
+                    {
+                      "path": "onTest",
+                      "eq": [
+                        1
+                      ]
+                    },
+                    {
+                      "path": "targetInTest",
+                      "eq": true
+                    },
+                    {
+                      "path": "unrelatedZonesNormal",
+                      "eq": true
+                    }
+                  ]
+                },
+                "curriculumRevision": 2,
+                "continueFromTaskId": "field-cast-zfp-service-enter"
+              },
+              "briefing": "The task is Zone 1 · Demo reception. Keep Zone 2 · Demo workshop NORMAL.",
+              "followUpId": "field-cast-zfp-service-retry-start"
+            },
+            {
+              "id": "field-cast-zfp-service-a-authorisation",
+              "kind": "question",
+              "skill": "field-cast-zfp-service:access",
+              "required": true,
+              "sourceIds": [
+                "access"
+              ],
+              "prompt": "Why does FINDR ask you to choose a role rather than type a code?",
+              "explanation": "FINDR uses a simulation-only role switch. For a real system use authorised site procedures.",
+              "hint": "Use the panel result and the short briefing above. Check whether the question asks about the current state, a stored record, or this manufacturer’s instruction.",
+              "wrongFeedback": "Read the selected value and its scope again. FINDR uses a simulation-only role switch. For a real system use authorised site procedures.",
+              "guide": [
+                "FINDR uses a simulation-only role switch. For a real system use authorised site procedures."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "It deliberately skips live credentials in this fictional exercise."
+                },
+                {
+                  "id": "b",
+                  "text": "The real panel has no access check."
+                },
+                {
+                  "id": "c",
+                  "text": "Any PIN will work with the real panel."
+                }
+              ],
+              "correctOptionId": "a",
+              "contextTaskId": "field-cast-zfp-service-enter",
+              "contextLines": [
+                "Access Level 3",
+                "Engineering Functions",
+                "Commissioning Functions",
+                "Event Log Functions",
+                "Disablement Functions"
+              ],
+              "answerFeedback": {
+                "a": "That matches this panel and the record shown.",
+                "b": "The real panel does enforce access. FINDR deliberately replaces credential entry with a labelled fictional role.",
+                "c": "The training role is not evidence that any PIN works on installed equipment."
+              },
+              "followUpId": "field-cast-zfp-service-review-a-authorisation"
+            },
+            {
+              "id": "field-cast-zfp-service-a-mount",
+              "kind": "question",
+              "skill": "field-cast-zfp-service:access",
+              "required": true,
+              "sourceIds": [
+                "siting"
+              ],
+              "prompt": "What mounting-height limit does this CAST engineer manual state?",
+              "explanation": "Section 5.5 states a mounting height no greater than 2 m. It does not identify that figure as a top-of-box or bottom-of-box datum. Section 5.2 also calls for an accessible, prominent position; this is manufacturer guidance for this panel, not a universal standard.",
+              "hint": "Use the manufacturer’s wording: a mounting-height limit, without inventing a datum.",
+              "wrongFeedback": "Not quite. Compare what the manual says this function changes with what it merely displays.",
+              "guide": [
+                "DFU5030000 Rev 5, §5.5, PDF page 13 states ≤2 m mounting height.",
+                "Do not turn it into a top/bottom-of-enclosure rule or a limit for another model."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "2 m specifically to the bottom of the back box"
+                },
+                {
+                  "id": "b",
+                  "text": "No mounting-height guidance is given"
+                },
+                {
+                  "id": "c",
+                  "text": "No greater than 2 m mounting height; no top/bottom datum is stated"
+                }
+              ],
+              "correctOptionId": "c",
+              "contextTaskId": "field-cast-zfp-service-enter",
+              "contextLines": [
+                "Access Level 3",
+                "Engineering Functions",
+                "Commissioning Functions",
+                "Event Log Functions",
+                "Disablement Functions"
+              ],
+              "answerFeedback": {
+                "a": "The manual gives ≤2 m mounting height, but does not specify the bottom of the box as the datum. Do not add precision the source does not supply.",
+                "b": "Section 5.5 does give a height limit; section 5.2 adds accessibility and visibility requirements.",
+                "c": "Correct: keep the manufacturer’s actual wording separate from assumptions and site-specific requirements."
+              },
+              "followUpId": "field-cast-zfp-service-review-a-mount"
+            },
+            {
+              "id": "field-cast-zfp-service-b-selected",
+              "kind": "question",
+              "skill": "field-cast-zfp-service:walk",
+              "required": true,
+              "sourceIds": [
+                "walk"
+              ],
+              "prompt": "Which zone is under test in this exercise?",
+              "explanation": "The exercise shows ON TEST on the selected practice zone. Check the other zone remains normal.",
+              "hint": "Use the panel result and the short briefing above. Check whether the question asks about the current state, a stored record, or this manufacturer’s instruction.",
+              "wrongFeedback": "Read the selected value and its scope again. The exercise shows ON TEST on the selected practice zone. Check the other zone remains normal.",
+              "guide": [
+                "The exercise shows ON TEST on the selected practice zone. Check the other zone remains normal."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Workshop only"
+                },
+                {
+                  "id": "b",
+                  "text": "Demo reception only"
+                },
+                {
+                  "id": "c",
+                  "text": "Every zone in the building"
+                }
+              ],
+              "correctOptionId": "b",
+              "contextTaskId": "field-cast-zfp-service-start",
+              "contextLines": [
+                "Walk Test",
+                "Zone 1 · Demo reception · ON TEST",
+                "Zone 2 · Demo workshop · NORMAL",
+                "Simulate: Demo reception smoke detector"
+              ],
+              "answerFeedback": {
+                "a": "Workshop is Zone 2. The task named reception, Zone 1; always read both the number and location.",
+                "b": "That matches this panel and the record shown.",
+                "c": "Only the selected zone is under test. A global test would have a different scope."
+              },
+              "followUpId": "field-cast-zfp-service-review-b-selected"
+            },
+            {
+              "id": "field-cast-zfp-service-b-outputs",
+              "kind": "question",
+              "skill": "field-cast-zfp-service:walk",
+              "required": true,
+              "sourceIds": [
+                "walk"
+              ],
+              "prompt": "Does this CAST walk test prove the sounders operate?",
+              "explanation": "On CAST ZFP the selected zone’s output groups are suppressed in Walk Test. A detector indication is not a sounder test.",
+              "hint": "Use the panel result and the short briefing above. Check whether the question asks about the current state, a stored record, or this manufacturer’s instruction.",
+              "wrongFeedback": "Read the selected value and its scope again. On CAST ZFP the selected zone’s output groups are suppressed in Walk Test. A detector indication is not a sounder test.",
+              "guide": [
+                "On CAST ZFP the selected zone’s output groups are suppressed in Walk Test. A detector indication is not a sounder test."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Yes, every sounder should run."
+                },
+                {
+                  "id": "b",
+                  "text": "Yes, if a detector LED lights."
+                },
+                {
+                  "id": "c",
+                  "text": "No. Outputs including sounders are suppressed for the zone under test."
+                }
+              ],
+              "correctOptionId": "c",
+              "contextTaskId": "field-cast-zfp-service-start",
+              "contextLines": [
+                "Walk Test",
+                "Zone 1 · Demo reception · ON TEST",
+                "Zone 2 · Demo workshop · NORMAL",
+                "Simulate: Demo reception smoke detector"
+              ],
+              "answerFeedback": {
+                "a": "CAST suppresses the selected zone’s output groups during Walk Test, including sounders. This is not a sounder test.",
+                "b": "The device response and the output response are separate checks; the selected zone’s output groups are suppressed here.",
+                "c": "That matches this panel and the record shown."
+              },
+              "followUpId": "field-cast-zfp-service-review-b-outputs"
+            }
+          ],
+          "briefing": "You are looking after the fictional Demo reception. First recognise the engineer role, then put only its zone on test. The CAST Walk Test suppresses output groups, including sounders, for that zone; a detector result does not prove sounder operation."
+        },
+        {
+          "id": "restore-and-logs",
+          "title": "2 · Finish the test and read the logs",
+          "phase": "guided",
+          "summary": "Check what remains, restore the demo panel and tell historical from current information.",
+          "tasks": [
+            {
+              "id": "field-cast-zfp-service-finish",
+              "kind": "practical",
+              "skill": "field-cast-zfp-service:restore",
+              "required": true,
+              "sourceIds": [
+                "walk",
+                "finish"
+              ],
+              "prompt": "Test the reception detector, check what is still outstanding, then leave both zones NORMAL.",
+              "explanation": "The reception input was triggered, its outstanding-device list was checked, and no test zone remains active. Zone 2 is still NORMAL. On real equipment the manual also requires removing each test cause and performing the documented reset/restoration checks; this simulated zone-state result is only one part of that job.",
+              "wrongFeedback": "A passed closeout needs the reception detector trial, its Tests review and an empty test-zone list. Back or Menu by itself leaves the test active.",
+              "hint": "After the simulated detector responds, open Tests. The zone row remains even when its devices have been tested.",
+              "guide": [
+                "Open Menu → Access Level 3 · practice role → Engineering Functions → Walk Test.",
+                "Select Zone 1 · Demo reception so it says ON TEST.",
+                "Choose Simulate: Demo reception smoke detector.",
+                "Open Tests and read what remains.",
+                "Go Back to Walk Test and toggle Zone 1 back to NORMAL, or return to Engineering Functions and choose Clear All Tests.",
+                "Verify no zone is ON TEST; the Test indication goes out."
+              ],
+              "simulator": {
+                "id": "c-tec-cast-zfp-service",
+                "scenarioId": "walk",
+                "goal": {
+                  "all": [
+                    {
+                      "path": "level",
+                      "eq": 3
+                    },
+                    {
+                      "path": "onTest",
+                      "eq": []
+                    },
+                    {
+                      "path": "testCompleted",
+                      "eq": true
+                    },
+                    {
+                      "path": "unrelatedZonesNormal",
+                      "eq": true
+                    }
+                  ]
+                },
+                "curriculumRevision": 2
+              },
+              "briefing": "The demo detector input is momentary. You still need to inspect Tests and explicitly remove the zone from test.",
+              "followUpId": "field-cast-zfp-service-retry-finish"
+            },
+            {
+              "id": "field-cast-zfp-service-event",
+              "kind": "practical",
+              "skill": "field-cast-zfp-service:log",
+              "required": true,
+              "sourceIds": [
+                "logs"
+              ],
+              "prompt": "Read the current missing-device point, then find the stored 10:17 fire in Demo store.",
+              "explanation": "The current fault identifies Loop 1 address 023 in reception. The selected history record is the 10:17 fire in Demo store, Zone 3. Opening that old alarm has not cleared the present missing-device fault.",
+              "wrongFeedback": "First inspect the current fault’s point details. Then select the history entry with 10:17, Fire, and Demo store / Zone 3; a neighbouring fault record is not that alarm.",
+              "hint": "Use the current Faults tab for the missing point, then Event Log Functions for the earlier record.",
+              "guide": [
+                "Open Faults and the selected fault details: Loop 1, address 023.",
+                "Open Menu → Access Level 3 · practice role → Event Log Functions → Show Event Log.",
+                "Browse until the selected record reads 10:17 · Fire and Demo store, Zone 3."
+              ],
+              "simulator": {
+                "id": "c-tec-cast-zfp-service",
+                "scenarioId": "log",
+                "goal": {
+                  "all": [
+                    {
+                      "path": "screen",
+                      "eq": "event-log"
+                    },
+                    {
+                      "path": "level",
+                      "eq": 3
+                    },
+                    {
+                      "path": "sawCurrentFault",
+                      "eq": true
+                    },
+                    {
+                      "path": "selectedRecord",
+                      "eq": {
+                        "kind": "Fire",
+                        "time": "10:17",
+                        "message": "Past fire entry · Demo store, Zone 3"
+                      }
+                    }
+                  ]
+                },
+                "curriculumRevision": 2,
+                "fixture": "active-fault"
+              },
+              "followUpId": "field-cast-zfp-service-retry-log",
+              "briefing": "The current fault is 11:16, Loop 1 address 023. The stored fire happened earlier, at 10:17. They are different records."
+            },
+            {
+              "id": "field-cast-zfp-service-c-test-list",
+              "kind": "question",
+              "skill": "field-cast-zfp-service:restore",
+              "required": true,
+              "sourceIds": [
+                "walk"
+              ],
+              "prompt": "What does the yellow Tests view list during a walk test?",
+              "explanation": "The Tests view shows outstanding devices in the zones under test. An empty list alone does not mean the zone has left test mode.",
+              "hint": "Use the panel result and the short briefing above. Check whether the question asks about the current state, a stored record, or this manufacturer’s instruction.",
+              "wrongFeedback": "Read the selected value and its scope again. The Tests view shows outstanding devices in the zones under test. An empty list alone does not mean the zone has left test mode.",
+              "guide": [
+                "The Tests view shows outstanding devices in the zones under test. An empty list alone does not mean the zone has left test mode."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "All devices permanently disabled"
+                },
+                {
+                  "id": "b",
+                  "text": "Devices still to be tested"
+                },
+                {
+                  "id": "c",
+                  "text": "All historic fires"
+                }
+              ],
+              "correctOptionId": "b",
+              "contextTaskId": "field-cast-zfp-service-finish",
+              "contextLines": [
+                "Walk Test",
+                "Zone 1 · Demo reception · NORMAL",
+                "Zone 2 · Demo workshop · NORMAL"
+              ],
+              "answerFeedback": {
+                "a": "Tests is an outstanding-device list. The zone can remain ON TEST after its devices have responded.",
+                "b": "That matches this panel and the record shown.",
+                "c": "The Tests view shows outstanding devices in the zones under test. An empty list alone does not mean the zone has left test mode."
+              },
+              "followUpId": "field-cast-zfp-service-review-c-test-list"
+            },
+            {
+              "id": "field-cast-zfp-service-c-back",
+              "kind": "question",
+              "skill": "field-cast-zfp-service:restore",
+              "required": true,
+              "sourceIds": [
+                "walk",
+                "finish"
+              ],
+              "prompt": "Does coming back to Engineering Functions finish the walk test?",
+              "explanation": "Check the active state. Clear All Tests is a separate function and is global on the documented panel.",
+              "hint": "Use the panel result and the short briefing above. Check whether the question asks about the current state, a stored record, or this manufacturer’s instruction.",
+              "wrongFeedback": "Read the selected value and its scope again. Check the active state. Clear All Tests is a separate function and is global on the documented panel.",
+              "guide": [
+                "Check the active state. Clear All Tests is a separate function and is global on the documented panel."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Yes, Back ends all tests."
+                },
+                {
+                  "id": "b",
+                  "text": "Yes, any menu change ends the test."
+                },
+                {
+                  "id": "c",
+                  "text": "No. Leaving the screen is not clearing the active test."
+                }
+              ],
+              "correctOptionId": "c",
+              "contextTaskId": "field-cast-zfp-service-finish",
+              "contextLines": [
+                "Walk Test",
+                "Zone 1 · Demo reception · NORMAL",
+                "Zone 2 · Demo workshop · NORMAL"
+              ],
+              "answerFeedback": {
+                "a": "Back changes the screen, not the active test-zone state. Verify the zone is explicitly NORMAL.",
+                "b": "Menu navigation does not clear an active zone test. Read the zone state or Test indication.",
+                "c": "That matches this panel and the record shown."
+              },
+              "followUpId": "field-cast-zfp-service-review-c-back"
+            },
+            {
+              "id": "field-cast-zfp-service-c-scope",
+              "kind": "question",
+              "skill": "field-cast-zfp-service:restore",
+              "required": true,
+              "sourceIds": [
+                "finish"
+              ],
+              "prompt": "What does Clear All Tests affect?",
+              "explanation": "C-TEC describes Clear All Tests as a global function. Confirm scope before using it in a site procedure.",
+              "hint": "Use the panel result and the short briefing above. Check whether the question asks about the current state, a stored record, or this manufacturer’s instruction.",
+              "wrongFeedback": "Read the selected value and its scope again. C-TEC describes Clear All Tests as a global function. Confirm scope before using it in a site procedure.",
+              "guide": [
+                "C-TEC describes Clear All Tests as a global function. Confirm scope before using it in a site procedure."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "All active tests on the system"
+                },
+                {
+                  "id": "b",
+                  "text": "Only the highlighted event history row"
+                },
+                {
+                  "id": "c",
+                  "text": "Only the device you last touched"
+                }
+              ],
+              "correctOptionId": "a",
+              "contextTaskId": "field-cast-zfp-service-finish",
+              "contextLines": [
+                "Walk Test",
+                "Zone 1 · Demo reception · NORMAL",
+                "Zone 2 · Demo workshop · NORMAL"
+              ],
+              "answerFeedback": {
+                "a": "That matches this panel and the record shown.",
+                "b": "It clears active tests; it does not erase historical logs or remove devices.",
+                "c": "C-TEC describes Clear All Tests as a global function. Confirm scope before using it in a site procedure."
+              },
+              "followUpId": "field-cast-zfp-service-review-c-scope"
+            },
+            {
+              "id": "field-cast-zfp-service-d-past",
+              "kind": "question",
+              "skill": "field-cast-zfp-service:log",
+              "required": true,
+              "sourceIds": [
+                "logs"
+              ],
+              "prompt": "A stored fire record is visible. What does that prove?",
+              "explanation": "History does not certify current status. Keep the event time and the current condition separate.",
+              "hint": "Use the panel result and the short briefing above. Check whether the question asks about the current state, a stored record, or this manufacturer’s instruction.",
+              "wrongFeedback": "Read the selected value and its scope again. History does not certify current status. Keep the event time and the current condition separate.",
+              "guide": [
+                "History does not certify current status. Keep the event time and the current condition separate."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "A detector is definitely still activating now."
+                },
+                {
+                  "id": "b",
+                  "text": "A fire event was logged; check the current screen separately."
+                },
+                {
+                  "id": "c",
+                  "text": "The system is definitely normal."
+                }
+              ],
+              "correctOptionId": "b",
+              "contextTaskId": "field-cast-zfp-service-event",
+              "contextLines": [
+                "Event Log · 4 / 6",
+                "10:17 · Fire",
+                "Past fire entry · Demo store, Zone 3"
+              ],
+              "answerFeedback": {
+                "a": "A historical fire record does not prove a fire is active now. Compare it with the current condition screen.",
+                "b": "That matches this panel and the record shown.",
+                "c": "Viewing history does not acknowledge, reset or clear the current missing-device condition."
+              },
+              "followUpId": "field-cast-zfp-service-review-d-past"
+            },
+            {
+              "id": "field-cast-zfp-service-d-filter",
+              "kind": "question",
+              "skill": "field-cast-zfp-service:log",
+              "required": true,
+              "sourceIds": [
+                "logs"
+              ],
+              "prompt": "Which view fits a request for the alarm history rather than the wider event record?",
+              "explanation": "The engineer manual separates event and alarm log views. Use the view that matches the question, without erasing evidence.",
+              "hint": "Use the panel result and the short briefing above. Check whether the question asks about the current state, a stored record, or this manufacturer’s instruction.",
+              "wrongFeedback": "Read the selected value and its scope again. The engineer manual separates event and alarm log views. Use the view that matches the question, without erasing evidence.",
+              "guide": [
+                "The engineer manual separates event and alarm log views. Use the view that matches the question, without erasing evidence."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "System Details"
+                },
+                {
+                  "id": "b",
+                  "text": "Clear All Tests"
+                },
+                {
+                  "id": "c",
+                  "text": "Show Alarm Log"
+                }
+              ],
+              "correctOptionId": "c",
+              "contextTaskId": "field-cast-zfp-service-event",
+              "contextLines": [
+                "Event Log · 4 / 6",
+                "10:17 · Fire",
+                "Past fire entry · Demo store, Zone 3"
+              ],
+              "answerFeedback": {
+                "a": "The wider Event Log includes system and fault records too. The request is for alarms only.",
+                "b": "Current status describes what is present now; it is not a filtered alarm-history view.",
+                "c": "That matches this panel and the record shown."
+              },
+              "followUpId": "field-cast-zfp-service-review-d-filter"
+            }
+          ],
+          "briefing": "A finished screen is not a finished test. Trigger the reception detector, read the outstanding-device list and remove that zone from test. Then compare the current missing-device fault with an older recorded alarm."
+        },
+        {
+          "id": "devices",
+          "title": "3 · Check the spare and the existing records",
+          "phase": "mixed",
+          "summary": "Find the fictional spare, check it in Device Manager and distinguish disabled from missing.",
+          "tasks": [
+            {
+              "id": "field-cast-zfp-service-add",
+              "kind": "practical",
+              "skill": "field-cast-zfp-service:device",
+              "required": true,
+              "sourceIds": [
+                "spare",
+                "device-data"
+              ],
+              "prompt": "Find the pre-wired spare, then read its Loop 1 address and device type.",
+              "explanation": "Show Device Data identifies the new fictional heat detector at Loop 1 address 019. The original reception and workshop records are still present. The manual says Find New Devices preserves stored names and assignments; its real synchronisation wait is not simulated as a countdown here.",
+              "wrongFeedback": "Finding a spare is only the first part. Open the new address and Show Device Data; check Loop 1, 019, and Heat detector rather than an existing point.",
+              "hint": "After the search, Device Manager is where you check what was added.",
+              "guide": [
+                "Open Menu → Access Level 3 · practice role → Commissioning Functions → Auto Address.",
+                "Select Loop 1 and Find New Devices, then GO! and both fictional confirmations.",
+                "In Device Manager, open Loop 1 and address 019 · Demo spare heat detector.",
+                "Choose Show Device Data and read the address and type."
+              ],
+              "simulator": {
+                "id": "c-tec-cast-zfp-service",
+                "scenarioId": "spare",
+                "goal": {
+                  "all": [
+                    {
+                      "path": "screen",
+                      "eq": "device-data"
+                    },
+                    {
+                      "path": "level",
+                      "eq": 3
+                    },
+                    {
+                      "path": "hasSpare",
+                      "eq": true
+                    },
+                    {
+                      "path": "deviceChoice",
+                      "eq": "address-3"
+                    },
+                    {
+                      "path": "selectedPoint",
+                      "eq": "019"
+                    }
+                  ]
+                },
+                "curriculumRevision": 2
+              },
+              "briefing": "The only new fixture is a heat detector. Existing addresses 017 and 018 must remain present."
+            },
+            {
+              "id": "field-cast-zfp-service-existing-record",
+              "kind": "practical",
+              "skill": "field-cast-zfp-service:device",
+              "required": true,
+              "sourceIds": [
+                "spare",
+                "device-data"
+              ],
+              "prompt": "After finding the spare, verify the original reception detector at address 017.",
+              "explanation": "Loop 1 address 017 still identifies the optical smoke detector. A new-device search must not be confused with re-learning or overwriting the existing loop records.",
+              "wrongFeedback": "This check is for the original reception point, 017, not the new spare at 019. Read its device-data page.",
+              "hint": "Find New Devices adds the spare; then return to the original address to check it.",
+              "guide": [
+                "Open Menu → Access Level 3 · practice role → Commissioning Functions → Auto Address.",
+                "Select Loop 1 and Find New Devices, then GO! and both fictional confirmations.",
+                "Open Loop 1, then 017 · Demo reception smoke detector.",
+                "Choose Show Device Data."
+              ],
+              "simulator": {
+                "id": "c-tec-cast-zfp-service",
+                "scenarioId": "spare",
+                "goal": {
+                  "all": [
+                    {
+                      "path": "screen",
+                      "eq": "device-data"
+                    },
+                    {
+                      "path": "level",
+                      "eq": 3
+                    },
+                    {
+                      "path": "hasSpare",
+                      "eq": true
+                    },
+                    {
+                      "path": "deviceChoice",
+                      "eq": "address-1"
+                    },
+                    {
+                      "path": "selectedPoint",
+                      "eq": "017"
+                    }
+                  ]
+                },
+                "curriculumRevision": 2,
+                "continueFromTaskId": "field-cast-zfp-service-add"
+              },
+              "briefing": "The only new fixture is a heat detector. Existing addresses 017 and 018 must remain present.",
+              "followUpId": "field-cast-zfp-service-retry-device"
+            },
+            {
+              "id": "field-cast-zfp-service-identify-disable",
+              "kind": "practical",
+              "skill": "field-cast-zfp-service:disablement",
+              "required": true,
+              "sourceIds": [
+                "disable"
+              ],
+              "prompt": "Review an existing demo disablement without changing it.",
+              "explanation": "This fixture shows a preloaded zone disablement, not an individually disabled point. Do not diagnose it as a missing device.",
+              "wrongFeedback": "Check the screen heading and the state of the exact practice zone or device before you submit.",
+              "hint": "Open the preloaded disablement snapshot.",
+              "guide": [
+                "Open the preloaded disablement snapshot."
+              ],
+              "simulator": {
+                "id": "c-tec-cast-zfp-service",
+                "scenarioId": "disablement",
+                "goal": {
+                  "all": [
+                    {
+                      "path": "screen",
+                      "eq": "disables"
+                    }
+                  ]
+                },
+                "curriculumRevision": 2
+              }
+            },
+            {
+              "id": "field-cast-zfp-service-e-data",
+              "kind": "question",
+              "skill": "field-cast-zfp-service:device",
+              "required": true,
+              "sourceIds": [
+                "spare"
+              ],
+              "prompt": "What is the point of Find New Devices rather than re-learning everything?",
+              "explanation": "The manufacturer describes adding new devices while retaining stored names, zone/group assignments and existing loop records.",
+              "hint": "Use the panel result and the short briefing above. Check whether the question asks about the current state, a stored record, or this manufacturer’s instruction.",
+              "wrongFeedback": "Read the selected value and its scope again. The manufacturer describes adding new devices while retaining stored names, zone/group assignments and existing loop records.",
+              "guide": [
+                "The manufacturer describes adding new devices while retaining stored names, zone/group assignments and existing loop records."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "It deletes all existing device names first."
+                },
+                {
+                  "id": "b",
+                  "text": "It turns the loop into a walk-test zone."
+                },
+                {
+                  "id": "c",
+                  "text": "It finds new addresses without overwriting existing stored loop data."
+                }
+              ],
+              "correctOptionId": "c",
+              "contextTaskId": "field-cast-zfp-service-add",
+              "contextLines": [
+                "Show Device Data",
+                "Loop 1 · Address 019",
+                "Device type · Heat detector",
+                "Debug data · not simulated"
+              ],
+              "answerFeedback": {
+                "a": "The manual explicitly says existing stored loop data is retained. Deleting names would be the opposite behaviour.",
+                "b": "Finding addresses does not put a detection zone into walk test.",
+                "c": "That matches this panel and the record shown."
+              },
+              "followUpId": "field-cast-zfp-service-review-e-data"
+            },
+            {
+              "id": "field-cast-zfp-service-e-one",
+              "kind": "question",
+              "skill": "field-cast-zfp-service:device",
+              "required": true,
+              "sourceIds": [
+                "spare"
+              ],
+              "prompt": "How many loops can the panel search for new devices at a time?",
+              "explanation": "For this function the manual says selecting one loop makes the others unavailable.",
+              "hint": "Use the panel result and the short briefing above. Check whether the question asks about the current state, a stored record, or this manufacturer’s instruction.",
+              "wrongFeedback": "Read the selected value and its scope again. For this function the manual says selecting one loop makes the others unavailable.",
+              "guide": [
+                "For this function the manual says selecting one loop makes the others unavailable."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "All loops at once"
+                },
+                {
+                  "id": "b",
+                  "text": "One"
+                },
+                {
+                  "id": "c",
+                  "text": "Only loop 4"
+                }
+              ],
+              "correctOptionId": "b",
+              "contextTaskId": "field-cast-zfp-service-add",
+              "contextLines": [
+                "Show Device Data",
+                "Loop 1 · Address 019",
+                "Device type · Heat detector",
+                "Debug data · not simulated"
+              ],
+              "answerFeedback": {
+                "a": "For Find New Devices the manual permits one selected loop at a time; other loops are greyed out.",
+                "b": "That matches this panel and the record shown.",
+                "c": "The limit is one loop at a time, not a special restriction to Loop 4."
+              },
+              "followUpId": "field-cast-zfp-service-review-e-one"
+            },
+            {
+              "id": "field-cast-zfp-service-e-finish",
+              "kind": "question",
+              "skill": "field-cast-zfp-service:device",
+              "required": true,
+              "sourceIds": [
+                "spare"
+              ],
+              "prompt": "Where does this CAST workflow take you to inspect the updated loop?",
+              "explanation": "The manufacturer identifies Device Manager as the next screen for checking the updated loop configuration.",
+              "hint": "Use the panel result and the short briefing above. Check whether the question asks about the current state, a stored record, or this manufacturer’s instruction.",
+              "wrongFeedback": "Read the selected value and its scope again. The manufacturer identifies Device Manager as the next screen for checking the updated loop configuration.",
+              "guide": [
+                "The manufacturer identifies Device Manager as the next screen for checking the updated loop configuration."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Device Manager"
+                },
+                {
+                  "id": "b",
+                  "text": "Clear All Tests"
+                },
+                {
+                  "id": "c",
+                  "text": "Alarm Log"
+                }
+              ],
+              "correctOptionId": "a",
+              "contextTaskId": "field-cast-zfp-service-add",
+              "contextLines": [
+                "Show Device Data",
+                "Loop 1 · Address 019",
+                "Device type · Heat detector",
+                "Debug data · not simulated"
+              ],
+              "answerFeedback": {
+                "a": "That matches this panel and the record shown.",
+                "b": "Clear All Tests ends active tests. It is not the updated loop inventory.",
+                "c": "Alarm Log contains historical events, not the new-device inventory."
+              },
+              "followUpId": "field-cast-zfp-service-review-e-finish"
+            },
+            {
+              "id": "field-cast-zfp-service-f-scope",
+              "kind": "question",
+              "skill": "field-cast-zfp-service:disablement",
+              "required": true,
+              "sourceIds": [
+                "disable"
+              ],
+              "prompt": "What does this demo actually show?",
+              "explanation": "A zone disablement and a point disablement have different scopes. This task is recognition only; it does not teach the per-device controls.",
+              "hint": "Use the panel result and the short briefing above. Check whether the question asks about the current state, a stored record, or this manufacturer’s instruction.",
+              "wrongFeedback": "Read the selected value and its scope again. A zone disablement and a point disablement have different scopes. This task is recognition only; it does not teach the per-device controls.",
+              "guide": [
+                "A zone disablement and a point disablement have different scopes. This task is recognition only; it does not teach the per-device controls."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "An existing zone disablement; it does not identify a newly disabled device."
+                },
+                {
+                  "id": "b",
+                  "text": "The demo spare has been deleted."
+                },
+                {
+                  "id": "c",
+                  "text": "The panel has no active disablements."
+                }
+              ],
+              "correctOptionId": "a",
+              "contextTaskId": "field-cast-zfp-service-identify-disable",
+              "contextLines": [
+                "Disablements · 1 / 1",
+                "Zone 3 · Demo store",
+                "Zone disabled (sample already loaded)"
+              ],
+              "answerFeedback": {
+                "a": "That matches this panel and the record shown.",
+                "b": "The snapshot says Zone disabled. It says nothing about deleting the spare.",
+                "c": "The Disablement indication and the Zone 3 record show an existing disablement."
+              },
+              "followUpId": "field-cast-zfp-service-review-f-scope"
+            },
+            {
+              "id": "field-cast-zfp-service-f-restore",
+              "kind": "question",
+              "skill": "field-cast-zfp-service:disablement",
+              "required": true,
+              "sourceIds": [
+                "disable"
+              ],
+              "prompt": "An authorised temporary disablement was recorded. What belongs in the handover?",
+              "explanation": "A display change alone does not restore a disabled device. Close the loop with the relevant site procedure and a confirmed outcome.",
+              "hint": "Use the panel result and the short briefing above. Check whether the question asks about the current state, a stored record, or this manufacturer’s instruction.",
+              "wrongFeedback": "Read the selected value and its scope again. A display change alone does not restore a disabled device. Close the loop with the relevant site procedure and a confirmed outcome.",
+              "guide": [
+                "A display change alone does not restore a disabled device. Close the loop with the relevant site procedure and a confirmed outcome."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Assume Back restored protection."
+                },
+                {
+                  "id": "b",
+                  "text": "Treat the missing log entry as a pass."
+                },
+                {
+                  "id": "c",
+                  "text": "Verify and record the actual restored status, or explicitly hand over anything still outstanding."
+                }
+              ],
+              "correctOptionId": "c",
+              "contextTaskId": "field-cast-zfp-service-identify-disable",
+              "contextLines": [
+                "Disablements · 1 / 1",
+                "Zone 3 · Demo store",
+                "Zone disabled (sample already loaded)"
+              ],
+              "answerFeedback": {
+                "a": "Back only changes the display. It cannot be used as evidence that a recorded disablement is restored.",
+                "b": "The absence of a log record is not a verified restored state.",
+                "c": "That matches this panel and the record shown."
+              },
+              "followUpId": "field-cast-zfp-service-review-f-restore"
+            }
+          ],
+          "briefing": "A pre-wired spare is waiting on fictional Loop 1. Find it, read its identity, and check an existing detector still has its original record. A separate snapshot lets you recognise an already recorded zone disablement without operating it."
+        }
+      ],
+      "finalCheck": {
+        "id": "final-check",
+        "title": "Final check · Test, restore and review",
+        "phase": "final",
+        "summary": "Combine the training role, a different zone, its response, test closeout and an exact historical alarm.",
+        "tasks": [
+          {
+            "id": "field-cast-zfp-service-final-restore",
+            "kind": "practical",
+            "skill": "field-cast-zfp-service:restore",
+            "required": true,
+            "sourceIds": [
+              "walk",
+              "finish"
+            ],
+            "prompt": "Complete the workshop test, prove both zones NORMAL, then select the 10:01 historical fault.",
+            "explanation": "The workshop input was tested and reviewed, both zones are NORMAL, and the selected historical record is the 10:01 fault in Demo lobby, Zone 2. That combination shows a completed fictional test plus accurate interpretation of history.",
+            "wrongFeedback": "Check all parts: the workshop trial, Tests review, no zone still ON TEST, and the exact 10:01 Fault record in Demo lobby. Returning to Engineering is not enough.",
+            "hint": "Work through the workshop zone first. Once it is out of test, use the wider event log for the old fault.",
+            "guide": [
+              "Enter the fictional Level 3 role and open Engineering Functions → Walk Test.",
+              "Put Zone 2 · Demo workshop ON TEST; keep reception NORMAL.",
+              "Trigger the workshop call point and inspect Tests.",
+              "Remove the workshop zone from test and verify both zone rows are NORMAL.",
+              "Open Event Log Functions → Show Event Log and select 10:01 · Fault · Demo lobby, Zone 2."
+            ],
+            "simulator": {
+              "id": "c-tec-cast-zfp-service",
+              "scenarioId": "combined",
+              "goal": {
+                "all": [
+                  {
+                    "path": "screen",
+                    "eq": "event-log"
+                  },
+                  {
+                    "path": "level",
+                    "eq": 3
+                  },
+                  {
+                    "path": "onTest",
+                    "eq": []
+                  },
+                  {
+                    "path": "testCompleted",
+                    "eq": true
+                  },
+                  {
+                    "path": "unrelatedZonesNormal",
+                    "eq": true
+                  },
+                  {
+                    "path": "selectedRecord",
+                    "eq": {
+                      "kind": "Fault",
+                      "time": "10:01",
+                      "message": "Past device fault · Demo lobby, Zone 2"
+                    }
+                  }
+                ]
+              },
+              "curriculumRevision": 2,
+              "targetZone": 2
+            },
+            "briefing": "Use Zone 2 · Demo workshop this time. Its sample device is a manual call point. The log record you need is an older fault, not a current condition."
+          },
+          {
+            "id": "field-cast-zfp-service-final-history",
+            "kind": "practical",
+            "skill": "field-cast-zfp-service:log",
+            "required": true,
+            "sourceIds": [
+              "logs"
+            ],
+            "prompt": "In Alarm Log, select the 09:20 fire from Demo office, Zone 4.",
+            "explanation": "The selected record is a historical 09:20 fire in Demo office, Zone 4. Alarm Log is filtered history; its contents do not establish the present panel state.",
+            "wrongFeedback": "Read the selected time and location. The 10:17 Demo store alarm is a different record, even though both are fires.",
+            "hint": "Use the alarm-only log, then browse beyond the first alarm.",
+            "guide": [
+              "Enter the fictional Level 3 role → Event Log Functions → Show Alarm Log.",
+              "Browse to 09:20 · Fire · Demo office, Zone 4."
+            ],
+            "simulator": {
+              "id": "c-tec-cast-zfp-service",
+              "scenarioId": "combined",
+              "goal": {
+                "all": [
+                  {
+                    "path": "screen",
+                    "eq": "alarm-log"
+                  },
+                  {
+                    "path": "level",
+                    "eq": 3
+                  },
+                  {
+                    "path": "selectedRecord",
+                    "eq": {
+                      "kind": "Fire",
+                      "time": "09:20",
+                      "message": "Past fire entry · Demo office, Zone 4"
+                    }
+                  }
+                ]
+              },
+              "curriculumRevision": 2,
+              "targetZone": 2,
+              "continueFromTaskId": "field-cast-zfp-service-final-restore"
+            }
+          },
+          {
+            "id": "field-cast-zfp-service-final-test-vs-fire",
+            "kind": "question",
+            "skill": "field-cast-zfp-service:restore",
+            "required": true,
+            "sourceIds": [
+              "walk",
+              "finish"
+            ],
+            "prompt": "What is the minimum the course checks to pass restoration?",
+            "explanation": "The practice check requires a detector trial and no active test. On a real site follow the full restoration and handover procedure.",
+            "hint": "Use the panel result and the short briefing above. Check whether the question asks about the current state, a stored record, or this manufacturer’s instruction.",
+            "wrongFeedback": "Read the selected value and its scope again. The practice check requires a detector trial and no active test. On a real site follow the full restoration and handover procedure.",
+            "guide": [
+              "The practice check requires a detector trial and no active test. On a real site follow the full restoration and handover procedure."
+            ],
+            "options": [
+              {
+                "id": "a",
+                "text": "The Test lamp was on at some point."
+              },
+              {
+                "id": "b",
+                "text": "A simulated detector was triggered and no practice test remains active."
+              },
+              {
+                "id": "c",
+                "text": "The learner returned to Menu."
+              }
+            ],
+            "correctOptionId": "b",
+            "contextTaskId": "field-cast-zfp-service-final-restore",
+            "contextLines": [
+              "Event Log · 3 / 4",
+              "10:01 · Fault",
+              "Past device fault · Demo lobby, Zone 2"
+            ],
+            "answerFeedback": {
+              "a": "A Test lamp being on proves an active test existed, not that it was completed and removed.",
+              "b": "That matches this panel and the record shown.",
+              "c": "Returning to Menu can leave a test active. The final state must actually be checked."
+            },
+            "followUpId": "field-cast-zfp-service-review-final-test-vs-fire"
+          },
+          {
+            "id": "field-cast-zfp-service-final-event-from-hist",
+            "kind": "question",
+            "skill": "field-cast-zfp-service:log",
+            "required": true,
+            "sourceIds": [
+              "logs"
+            ],
+            "prompt": "Can this alarm log alone confirm the system is normal now?",
+            "explanation": "The alarm log records historical events. It does not report the current health of the system.",
+            "hint": "Use the panel result and the short briefing above. Check whether the question asks about the current state, a stored record, or this manufacturer’s instruction.",
+            "wrongFeedback": "Read the selected value and its scope again. The alarm log records historical events. It does not report the current health of the system.",
+            "guide": [
+              "The alarm log records historical events. It does not report the current health of the system."
+            ],
+            "options": [
+              {
+                "id": "a",
+                "text": "No. Current status must be checked independently."
+              },
+              {
+                "id": "b",
+                "text": "Yes, if the newest alarm was earlier today."
+              },
+              {
+                "id": "c",
+                "text": "Yes, when more than one entry is listed."
+              }
+            ],
+            "correctOptionId": "a",
+            "contextTaskId": "field-cast-zfp-service-final-history",
+            "contextLines": [
+              "Alarm Log · 2 / 2",
+              "09:20 · Fire",
+              "Past fire entry · Demo office, Zone 4"
+            ],
+            "answerFeedback": {
+              "a": "That matches this panel and the record shown.",
+              "b": "The age of the latest alarm does not prove all current conditions are normal.",
+              "c": "The number of stored records says nothing about today’s active faults or tests."
+            },
+            "followUpId": "field-cast-zfp-service-review-final-event-from-hist"
+          }
+        ],
+        "briefing": "Your final job is in the fictional workshop, not reception. Complete that zone’s test, verify no zone remains in test, then identify the specified historical record. Read the point, time and state before you continue."
+      },
+      "followUps": [
+        {
+          "id": "field-cast-zfp-service-retry-log",
+          "kind": "practical",
+          "skill": "field-cast-zfp-service:log",
+          "required": true,
+          "sourceIds": [
+            "logs"
+          ],
+          "prompt": "Find the older 10:01 fault record for Demo lobby, Zone 2.",
+          "explanation": "This selected record is the historical 10:01 Fault in Demo lobby. Its time and location distinguish it from the other entries.",
+          "wrongFeedback": "The first power-up record and the 10:17 fire are not the requested fault. Read time, type and location.",
+          "hint": "The wider Event Log contains faults as well as alarms.",
+          "guide": [
+            "Enter the fictional Level 3 role → Event Log Functions → Show Event Log.",
+            "Browse to 10:01 · Fault · Demo lobby, Zone 2."
+          ],
+          "simulator": {
+            "id": "c-tec-cast-zfp-service",
+            "scenarioId": "log",
+            "goal": {
+              "all": [
+                {
+                  "path": "screen",
+                  "eq": "event-log"
+                },
+                {
+                  "path": "selectedRecord",
+                  "eq": {
+                    "kind": "Fault",
+                    "time": "10:01",
+                    "message": "Past device fault · Demo lobby, Zone 2"
+                  }
+                }
+              ]
+            },
+            "curriculumRevision": 2
+          }
+        },
+        {
+          "id": "field-cast-zfp-service-retry-start",
+          "kind": "practical",
+          "skill": "field-cast-zfp-service:walk",
+          "required": true,
+          "sourceIds": [
+            "walk"
+          ],
+          "prompt": "Start only the workshop zone test; leave reception NORMAL.",
+          "explanation": "Zone 2 · Demo workshop is ON TEST and reception remains NORMAL.",
+          "wrongFeedback": "Read both zone rows. Reception must be ON TEST and workshop must remain NORMAL. Opening Walk Test alone has not selected a zone.",
+          "hint": "Find the reception row; its number matters as well as its name.",
+          "guide": [
+            "Open Menu.",
+            "Choose the fictional Access Level 3 role. No code is required in FINDR.",
+            "Open Engineering Functions.",
+            "Open Walk Test.",
+            "Toggle the fictional reception zone."
+          ],
+          "simulator": {
+            "id": "c-tec-cast-zfp-service",
+            "scenarioId": "walk",
+            "goal": {
+              "all": [
+                {
+                  "path": "screen",
+                  "eq": "walk-test"
+                },
+                {
+                  "path": "level",
+                  "eq": 3
+                },
+                {
+                  "path": "onTest",
+                  "eq": [
+                    2
+                  ]
+                },
+                {
+                  "path": "targetInTest",
+                  "eq": true
+                },
+                {
+                  "path": "unrelatedZonesNormal",
+                  "eq": true
+                }
+              ]
+            },
+            "curriculumRevision": 2,
+            "targetZone": 2
+          },
+          "briefing": "The task is Zone 1 · Demo reception. Keep Zone 2 · Demo workshop NORMAL."
+        },
+        {
+          "id": "field-cast-zfp-service-retry-finish",
+          "kind": "practical",
+          "skill": "field-cast-zfp-service:restore",
+          "required": true,
+          "sourceIds": [
+            "walk",
+            "finish"
+          ],
+          "prompt": "Complete the workshop call-point trial and end its zone test with reception still NORMAL.",
+          "explanation": "The workshop call-point trial was reviewed and neither zone is left ON TEST.",
+          "wrongFeedback": "A passed closeout needs the reception detector trial, its Tests review and an empty test-zone list. Back or Menu by itself leaves the test active.",
+          "hint": "After the simulated detector responds, open Tests. The zone row remains even when its devices have been tested.",
+          "guide": [
+            "Open Menu → Access Level 3 · practice role → Engineering Functions → Walk Test.",
+            "Select Zone 2 · Demo workshop so it says ON TEST.",
+            "Choose Simulate: Demo workshop call point.",
+            "Open Tests and read what remains.",
+            "Go Back to Walk Test and toggle Zone 2 back to NORMAL, or return to Engineering Functions and choose Clear All Tests.",
+            "Verify no zone is ON TEST; the Test indication goes out."
+          ],
+          "simulator": {
+            "id": "c-tec-cast-zfp-service",
+            "scenarioId": "walk",
+            "goal": {
+              "all": [
+                {
+                  "path": "level",
+                  "eq": 3
+                },
+                {
+                  "path": "onTest",
+                  "eq": []
+                },
+                {
+                  "path": "testCompleted",
+                  "eq": true
+                },
+                {
+                  "path": "unrelatedZonesNormal",
+                  "eq": true
+                }
+              ]
+            },
+            "curriculumRevision": 2,
+            "targetZone": 2
+          },
+          "briefing": "The demo detector input is momentary. You still need to inspect Tests and explicitly remove the zone from test."
+        },
+        {
+          "id": "field-cast-zfp-service-retry-access",
+          "kind": "practical",
+          "skill": "field-cast-zfp-service:access",
+          "required": true,
+          "sourceIds": [
+            "access"
+          ],
+          "prompt": "Find Engineering Functions and confirm the displayed Level 3 training role.",
+          "explanation": "The touchscreen says Access Level 3. That is the authorised systems-engineer level for this manual. The FINDR role choice is a local training control, not a real access code.",
+          "wrongFeedback": "The general-user menu is Access Level 1. Look for the Access Level 3 heading after choosing the fictional engineer role.",
+          "hint": "Open Menu first. The role is named on that screen.",
+          "guide": [
+            "Open Menu.",
+            "Choose Access Level 3 · practice role.",
+            "Read the Access Level 3 heading; no real credential is used.",
+            "Open Engineering Functions."
+          ],
+          "simulator": {
+            "id": "c-tec-cast-zfp-service",
+            "scenarioId": "access",
+            "goal": {
+              "all": [
+                {
+                  "path": "screen",
+                  "eq": "engineering"
+                },
+                {
+                  "path": "level",
+                  "eq": 3
+                }
+              ]
+            },
+            "curriculumRevision": 2
+          }
+        },
+        {
+          "id": "field-cast-zfp-service-retry-device",
+          "kind": "practical",
+          "skill": "field-cast-zfp-service:device",
+          "required": true,
+          "sourceIds": [
+            "spare",
+            "device-data"
+          ],
+          "prompt": "Recheck the original reception point’s address and type after a new-device search.",
+          "explanation": "Loop 1 address 017 still identifies the optical smoke detector. A new-device search must not be confused with re-learning or overwriting the existing loop records.",
+          "wrongFeedback": "This check is for the original reception point, 017, not the new spare at 019. Read its device-data page.",
+          "hint": "Find New Devices adds the spare; then return to the original address to check it.",
+          "guide": [
+            "Open Menu → Access Level 3 · practice role → Commissioning Functions → Auto Address.",
+            "Select Loop 1 and Find New Devices, then GO! and both fictional confirmations.",
+            "Open Loop 1, then 017 · Demo reception smoke detector.",
+            "Choose Show Device Data."
+          ],
+          "simulator": {
+            "id": "c-tec-cast-zfp-service",
+            "scenarioId": "spare",
+            "goal": {
+              "all": [
+                {
+                  "path": "screen",
+                  "eq": "device-data"
+                },
+                {
+                  "path": "level",
+                  "eq": 3
+                },
+                {
+                  "path": "hasSpare",
+                  "eq": true
+                },
+                {
+                  "path": "deviceChoice",
+                  "eq": "address-1"
+                },
+                {
+                  "path": "selectedPoint",
+                  "eq": "017"
+                }
+              ]
+            },
+            "curriculumRevision": 2
+          },
+          "briefing": "The only new fixture is a heat detector. Existing addresses 017 and 018 must remain present."
+        },
+        {
+          "id": "field-cast-zfp-service-review-b-selected",
+          "kind": "question",
+          "skill": "field-cast-zfp-service:walk",
+          "required": true,
+          "sourceIds": [
+            "walk"
+          ],
+          "prompt": "In the workshop revisit, which zone should read ON TEST?",
+          "explanation": "The revisit targets workshop, Zone 2; reception remains normal.",
+          "hint": "Use the panel result and the short briefing above. Check whether the question asks about the current state, a stored record, or this manufacturer’s instruction.",
+          "wrongFeedback": "Read the selected value and its scope again. The exercise shows ON TEST on the selected practice zone. Check the other zone remains normal.",
+          "guide": [
+            "The exercise shows ON TEST on the selected practice zone. Check the other zone remains normal."
+          ],
+          "options": [
+            {
+              "id": "c",
+              "text": "Both zones"
+            },
+            {
+              "id": "a",
+              "text": "Zone 1 · Demo reception"
+            },
+            {
+              "id": "b",
+              "text": "Zone 2 · Demo workshop"
+            }
+          ],
+          "correctOptionId": "b",
+          "contextTaskId": "field-cast-zfp-service-retry-start",
+          "contextLines": [
+            "Walk Test",
+            "Zone 1 · Demo reception · NORMAL",
+            "Zone 2 · Demo workshop · ON TEST",
+            "Simulate: Demo workshop call point"
+          ],
+          "answerFeedback": {
+            "a": "The revisit changed the named zone. Read the location instead of memorising Zone 1.",
+            "b": "Correct: the target is workshop, Zone 2.",
+            "c": "The task calls for workshop only; reception must remain normal."
+          }
+        },
+        {
+          "id": "field-cast-zfp-service-review-c-back",
+          "kind": "question",
+          "skill": "field-cast-zfp-service:restore",
+          "required": true,
+          "sourceIds": [
+            "walk",
+            "finish"
+          ],
+          "prompt": "After the related practice: does coming back to Engineering Functions finish the walk test?",
+          "explanation": "Check the active state. Clear All Tests is a separate function and is global on the documented panel.",
+          "hint": "Use the panel result and the short briefing above. Check whether the question asks about the current state, a stored record, or this manufacturer’s instruction.",
+          "wrongFeedback": "Read the selected value and its scope again. Check the active state. Clear All Tests is a separate function and is global on the documented panel.",
+          "guide": [
+            "Check the active state. Clear All Tests is a separate function and is global on the documented panel."
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "Yes, Back ends all tests."
+            },
+            {
+              "id": "b",
+              "text": "Yes, any menu change ends the test."
+            },
+            {
+              "id": "c",
+              "text": "No. Leaving the screen is not clearing the active test."
+            }
+          ],
+          "correctOptionId": "c",
+          "contextTaskId": "field-cast-zfp-service-retry-finish",
+          "contextLines": [
+            "Walk Test",
+            "Zone 1 · Demo reception · NORMAL",
+            "Zone 2 · Demo workshop · NORMAL"
+          ],
+          "answerFeedback": {
+            "a": "Back changes the screen, not the active test-zone state. Verify the zone is explicitly NORMAL.",
+            "b": "Menu navigation does not clear an active zone test. Read the zone state or Test indication.",
+            "c": "That matches this panel and the record shown."
+          }
+        },
+        {
+          "id": "field-cast-zfp-service-review-d-past",
+          "kind": "question",
+          "skill": "field-cast-zfp-service:log",
+          "required": true,
+          "sourceIds": [
+            "logs"
+          ],
+          "prompt": "After the related practice: a stored fire record is visible. What does that prove?",
+          "explanation": "History does not certify current status. Keep the event time and the current condition separate.",
+          "hint": "Use the panel result and the short briefing above. Check whether the question asks about the current state, a stored record, or this manufacturer’s instruction.",
+          "wrongFeedback": "Read the selected value and its scope again. History does not certify current status. Keep the event time and the current condition separate.",
+          "guide": [
+            "History does not certify current status. Keep the event time and the current condition separate."
+          ],
+          "options": [
+            {
+              "id": "b",
+              "text": "A fire event was logged; check the current screen separately."
+            },
+            {
+              "id": "c",
+              "text": "The system is definitely normal."
+            },
+            {
+              "id": "a",
+              "text": "A detector is definitely still activating now."
+            }
+          ],
+          "correctOptionId": "b",
+          "contextTaskId": "field-cast-zfp-service-retry-log",
+          "contextLines": [
+            "Event Log · 3 / 4",
+            "10:01 · Fault",
+            "Past device fault · Demo lobby, Zone 2"
+          ],
+          "answerFeedback": {
+            "a": "A historical fire record does not prove a fire is active now. Compare it with the current condition screen.",
+            "b": "That matches this panel and the record shown.",
+            "c": "Viewing history does not acknowledge, reset or clear the current missing-device condition."
+          }
+        },
+        {
+          "id": "field-cast-zfp-service-review-e-data",
+          "kind": "question",
+          "skill": "field-cast-zfp-service:device",
+          "required": true,
+          "sourceIds": [
+            "spare"
+          ],
+          "prompt": "After the related practice: what is the point of Find New Devices rather than re-learning everything?",
+          "explanation": "The manufacturer describes adding new devices while retaining stored names, zone/group assignments and existing loop records.",
+          "hint": "Use the panel result and the short briefing above. Check whether the question asks about the current state, a stored record, or this manufacturer’s instruction.",
+          "wrongFeedback": "Read the selected value and its scope again. The manufacturer describes adding new devices while retaining stored names, zone/group assignments and existing loop records.",
+          "guide": [
+            "The manufacturer describes adding new devices while retaining stored names, zone/group assignments and existing loop records."
+          ],
+          "options": [
+            {
+              "id": "c",
+              "text": "It finds new addresses without overwriting existing stored loop data."
+            },
+            {
+              "id": "a",
+              "text": "It deletes all existing device names first."
+            },
+            {
+              "id": "b",
+              "text": "It turns the loop into a walk-test zone."
+            }
+          ],
+          "correctOptionId": "c",
+          "contextTaskId": "field-cast-zfp-service-retry-device",
+          "contextLines": [
+            "Show Device Data",
+            "Loop 1 · Address 017",
+            "Device type · Optical smoke detector",
+            "Debug data · not simulated"
+          ],
+          "answerFeedback": {
+            "a": "The manual explicitly says existing stored loop data is retained. Deleting names would be the opposite behaviour.",
+            "b": "Finding addresses does not put a detection zone into walk test.",
+            "c": "That matches this panel and the record shown."
+          }
+        },
+        {
+          "id": "field-cast-zfp-service-review-a-role-name",
+          "kind": "question",
+          "skill": "field-cast-zfp-service:access",
+          "required": true,
+          "sourceIds": [
+            "access"
+          ],
+          "prompt": "After the related practice: which access level is for the engineer functions in this course?",
+          "explanation": "The CAST ZFP engineer manual places Engineering and Commissioning Functions at Access Level 3.",
+          "hint": "Use the panel result and the short briefing above. Check whether the question asks about the current state, a stored record, or this manufacturer’s instruction.",
+          "wrongFeedback": "Read the selected value and its scope again. The CAST ZFP engineer manual places Engineering and Commissioning Functions at Access Level 3.",
+          "guide": [
+            "The CAST ZFP engineer manual places Engineering and Commissioning Functions at Access Level 3."
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "Access Level 1"
+            },
+            {
+              "id": "b",
+              "text": "Access Level 3"
+            },
+            {
+              "id": "c",
+              "text": "The current fire count"
+            }
+          ],
+          "correctOptionId": "b",
+          "contextTaskId": "field-cast-zfp-service-retry-access",
+          "contextLines": [
+            "Engineering Functions",
+            "Device Manager",
+            "Show PSU Status",
+            "Walk Test",
+            "Clear All Tests",
+            "Show Loop Status",
+            "Show System Details"
+          ],
+          "answerFeedback": {
+            "a": "Level 1 is the general-user menu. The engineer functions in this manual are at Level 3.",
+            "b": "That matches this panel and the record shown.",
+            "c": "The fire count reports a condition; it does not grant access to engineering functions."
+          }
+        },
+        {
+          "id": "field-cast-zfp-service-review-a-authorisation",
+          "kind": "question",
+          "skill": "field-cast-zfp-service:access",
+          "required": true,
+          "sourceIds": [
+            "access"
+          ],
+          "prompt": "Someone asks for the real engineer PIN after this exercise. What has FINDR actually taught?",
+          "explanation": "The course role is explicitly fictional. A real installation uses its authorised access process.",
+          "hint": "Separate the actual state, the recorded event and the manufacturer’s scope.",
+          "wrongFeedback": "The course role is explicitly fictional. A real installation uses its authorised access process.",
+          "guide": [
+            "The course role is explicitly fictional. A real installation uses its authorised access process."
+          ],
+          "options": [
+            {
+              "id": "b",
+              "text": "That any four digits grant real access"
+            },
+            {
+              "id": "c",
+              "text": "That the panel needs no authorisation"
+            },
+            {
+              "id": "a",
+              "text": "How to recognise and choose a fictional training role; not a site credential"
+            }
+          ],
+          "correctOptionId": "a",
+          "contextTaskId": "field-cast-zfp-service-retry-access",
+          "contextLines": [
+            "Engineering Functions",
+            "Device Manager",
+            "Show PSU Status",
+            "Walk Test",
+            "Clear All Tests",
+            "Show Loop Status",
+            "Show System Details"
+          ],
+          "answerFeedback": {
+            "a": "That is the distinction the exercise is checking.",
+            "b": "The course role is explicitly fictional. A real installation uses its authorised access process.",
+            "c": "The course role is explicitly fictional. A real installation uses its authorised access process."
+          }
+        },
+        {
+          "id": "field-cast-zfp-service-review-a-mount",
+          "kind": "question",
+          "skill": "field-cast-zfp-service:access",
+          "required": true,
+          "sourceIds": [
+            "siting"
+          ],
+          "prompt": "A colleague turns this manual’s height instruction into “2 m to the bottom”. Is that supported?",
+          "explanation": "The manufacturer did not supply the bottom-edge detail. Keep exact manual wording separate from assumptions.",
+          "hint": "Separate the actual state, the recorded event and the manufacturer’s scope.",
+          "wrongFeedback": "The manufacturer did not supply the bottom-edge detail. Keep exact manual wording separate from assumptions.",
+          "guide": [
+            "The manufacturer did not supply the bottom-edge detail. Keep exact manual wording separate from assumptions."
+          ],
+          "options": [
+            {
+              "id": "c",
+              "text": "Yes, that is a rule for every panel"
+            },
+            {
+              "id": "a",
+              "text": "No. The cited instruction says ≤2 m mounting height without that datum"
+            },
+            {
+              "id": "b",
+              "text": "Yes, the manual specifies the bottom edge"
+            }
+          ],
+          "correctOptionId": "a",
+          "contextTaskId": "field-cast-zfp-service-retry-access",
+          "contextLines": [
+            "Engineering Functions",
+            "Device Manager",
+            "Show PSU Status",
+            "Walk Test",
+            "Clear All Tests",
+            "Show Loop Status",
+            "Show System Details"
+          ],
+          "answerFeedback": {
+            "a": "That is the distinction the exercise is checking.",
+            "b": "The manufacturer did not supply the bottom-edge detail. Keep exact manual wording separate from assumptions.",
+            "c": "The manufacturer did not supply the bottom-edge detail. Keep exact manual wording separate from assumptions."
+          }
+        },
+        {
+          "id": "field-cast-zfp-service-review-b-outputs",
+          "kind": "question",
+          "skill": "field-cast-zfp-service:walk",
+          "required": true,
+          "sourceIds": [
+            "walk"
+          ],
+          "prompt": "The workshop device responded in Walk Test but you heard no building sounders. What can you conclude?",
+          "explanation": "The documented Walk Test suppresses output groups including sounders for the zone under test.",
+          "hint": "Separate the actual state, the recorded event and the manufacturer’s scope.",
+          "wrongFeedback": "The documented Walk Test suppresses output groups including sounders for the zone under test.",
+          "guide": [
+            "The documented Walk Test suppresses output groups including sounders for the zone under test."
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "CAST suppresses that zone’s output groups; this trial did not test the sounders"
+            },
+            {
+              "id": "b",
+              "text": "The sounder circuit must be faulty"
+            },
+            {
+              "id": "c",
+              "text": "Every sounder has passed because the detector responded"
+            }
+          ],
+          "correctOptionId": "a",
+          "contextTaskId": "field-cast-zfp-service-retry-start",
+          "contextLines": [
+            "Walk Test",
+            "Zone 1 · Demo reception · NORMAL",
+            "Zone 2 · Demo workshop · ON TEST",
+            "Simulate: Demo workshop call point"
+          ],
+          "answerFeedback": {
+            "a": "That is the distinction the exercise is checking.",
+            "b": "The documented Walk Test suppresses output groups including sounders for the zone under test.",
+            "c": "The documented Walk Test suppresses output groups including sounders for the zone under test."
+          }
+        },
+        {
+          "id": "field-cast-zfp-service-review-c-test-list",
+          "kind": "question",
+          "skill": "field-cast-zfp-service:restore",
+          "required": true,
+          "sourceIds": [
+            "walk"
+          ],
+          "prompt": "During another walk test, devices disappear from Tests but their zone remains. What does that mean?",
+          "explanation": "The manual says the zone remains listed after its devices respond. It still needs to be removed from test.",
+          "hint": "Separate the actual state, the recorded event and the manufacturer’s scope.",
+          "wrongFeedback": "The manual says the zone remains listed after its devices respond. It still needs to be removed from test.",
+          "guide": [
+            "The manual says the zone remains listed after its devices respond. It still needs to be removed from test."
+          ],
+          "options": [
+            {
+              "id": "b",
+              "text": "The zone is automatically back to normal"
+            },
+            {
+              "id": "c",
+              "text": "Every device on the loop has been deleted"
+            },
+            {
+              "id": "a",
+              "text": "Those devices have been tested; the zone itself is still ON TEST"
+            }
+          ],
+          "correctOptionId": "a",
+          "contextTaskId": "field-cast-zfp-service-retry-finish",
+          "contextLines": [
+            "Walk Test",
+            "Zone 1 · Demo reception · NORMAL",
+            "Zone 2 · Demo workshop · NORMAL"
+          ],
+          "answerFeedback": {
+            "a": "That is the distinction the exercise is checking.",
+            "b": "The manual says the zone remains listed after its devices respond. It still needs to be removed from test.",
+            "c": "The manual says the zone remains listed after its devices respond. It still needs to be removed from test."
+          }
+        },
+        {
+          "id": "field-cast-zfp-service-review-c-scope",
+          "kind": "question",
+          "skill": "field-cast-zfp-service:restore",
+          "required": true,
+          "sourceIds": [
+            "finish"
+          ],
+          "prompt": "Two unrelated authorised tests are active. Why is Clear All Tests a broader action than ending one selected zone?",
+          "explanation": "Clear All Tests is described as a global function. The selected zone and the full system are different scopes.",
+          "hint": "Separate the actual state, the recorded event and the manufacturer’s scope.",
+          "wrongFeedback": "Clear All Tests is described as a global function. The selected zone and the full system are different scopes.",
+          "guide": [
+            "Clear All Tests is described as a global function. The selected zone and the full system are different scopes."
+          ],
+          "options": [
+            {
+              "id": "c",
+              "text": "It clears just the last device shown"
+            },
+            {
+              "id": "a",
+              "text": "It globally clears active tests, so its scope includes the other test"
+            },
+            {
+              "id": "b",
+              "text": "It only closes the current window"
+            }
+          ],
+          "correctOptionId": "a",
+          "contextTaskId": "field-cast-zfp-service-retry-finish",
+          "contextLines": [
+            "Walk Test",
+            "Zone 1 · Demo reception · NORMAL",
+            "Zone 2 · Demo workshop · NORMAL"
+          ],
+          "answerFeedback": {
+            "a": "That is the distinction the exercise is checking.",
+            "b": "Clear All Tests is described as a global function. The selected zone and the full system are different scopes.",
+            "c": "Clear All Tests is described as a global function. The selected zone and the full system are different scopes."
+          }
+        },
+        {
+          "id": "field-cast-zfp-service-review-d-filter",
+          "kind": "question",
+          "skill": "field-cast-zfp-service:log",
+          "required": true,
+          "sourceIds": [
+            "logs"
+          ],
+          "prompt": "Which log would you use to review fault and system events as well as alarms?",
+          "explanation": "Event Log is the wider history; Alarm Log is the alarm-only subset.",
+          "hint": "Separate the actual state, the recorded event and the manufacturer’s scope.",
+          "wrongFeedback": "Event Log is the wider history; Alarm Log is the alarm-only subset.",
+          "guide": [
+            "Event Log is the wider history; Alarm Log is the alarm-only subset."
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "Show Event Log"
+            },
+            {
+              "id": "b",
+              "text": "Show Alarm Log only"
+            },
+            {
+              "id": "c",
+              "text": "The current Tests list"
+            }
+          ],
+          "correctOptionId": "a",
+          "contextTaskId": "field-cast-zfp-service-retry-log",
+          "contextLines": [
+            "Event Log · 3 / 4",
+            "10:01 · Fault",
+            "Past device fault · Demo lobby, Zone 2"
+          ],
+          "answerFeedback": {
+            "a": "That is the distinction the exercise is checking.",
+            "b": "Event Log is the wider history; Alarm Log is the alarm-only subset.",
+            "c": "Event Log is the wider history; Alarm Log is the alarm-only subset."
+          }
+        },
+        {
+          "id": "field-cast-zfp-service-review-e-one",
+          "kind": "question",
+          "skill": "field-cast-zfp-service:device",
+          "required": true,
+          "sourceIds": [
+            "spare"
+          ],
+          "prompt": "You selected Loop 1 for Find New Devices. What does this manual say happens to the other loop choices?",
+          "explanation": "The function permits one selected loop. Existing stored data is retained.",
+          "hint": "Separate the actual state, the recorded event and the manufacturer’s scope.",
+          "wrongFeedback": "The function permits one selected loop. Existing stored data is retained.",
+          "guide": [
+            "The function permits one selected loop. Existing stored data is retained."
+          ],
+          "options": [
+            {
+              "id": "b",
+              "text": "They are silently searched simultaneously"
+            },
+            {
+              "id": "c",
+              "text": "They lose their stored device names"
+            },
+            {
+              "id": "a",
+              "text": "They are greyed out; only one loop is searched at a time"
+            }
+          ],
+          "correctOptionId": "a",
+          "contextTaskId": "field-cast-zfp-service-retry-device",
+          "contextLines": [
+            "Show Device Data",
+            "Loop 1 · Address 017",
+            "Device type · Optical smoke detector",
+            "Debug data · not simulated"
+          ],
+          "answerFeedback": {
+            "a": "That is the distinction the exercise is checking.",
+            "b": "The function permits one selected loop. Existing stored data is retained.",
+            "c": "The function permits one selected loop. Existing stored data is retained."
+          }
+        },
+        {
+          "id": "field-cast-zfp-service-review-e-finish",
+          "kind": "question",
+          "skill": "field-cast-zfp-service:device",
+          "required": true,
+          "sourceIds": [
+            "spare"
+          ],
+          "prompt": "The spare search completed. Which view provides the updated inventory check?",
+          "explanation": "The manufacturer says Device Manager is displayed so the updated loop can be checked.",
+          "hint": "Separate the actual state, the recorded event and the manufacturer’s scope.",
+          "wrongFeedback": "The manufacturer says Device Manager is displayed so the updated loop can be checked.",
+          "guide": [
+            "The manufacturer says Device Manager is displayed so the updated loop can be checked."
+          ],
+          "options": [
+            {
+              "id": "c",
+              "text": "Clear All Tests"
+            },
+            {
+              "id": "a",
+              "text": "Device Manager"
+            },
+            {
+              "id": "b",
+              "text": "Alarm Log"
+            }
+          ],
+          "correctOptionId": "a",
+          "contextTaskId": "field-cast-zfp-service-retry-device",
+          "contextLines": [
+            "Show Device Data",
+            "Loop 1 · Address 017",
+            "Device type · Optical smoke detector",
+            "Debug data · not simulated"
+          ],
+          "answerFeedback": {
+            "a": "That is the distinction the exercise is checking.",
+            "b": "The manufacturer says Device Manager is displayed so the updated loop can be checked.",
+            "c": "The manufacturer says Device Manager is displayed so the updated loop can be checked."
+          }
+        },
+        {
+          "id": "field-cast-zfp-service-review-f-scope",
+          "kind": "question",
+          "skill": "field-cast-zfp-service:disablement",
+          "required": true,
+          "sourceIds": [
+            "disable"
+          ],
+          "prompt": "The snapshot says “Zone 3 disabled”. Does that identify a deleted detector?",
+          "explanation": "A zone disablement has a different meaning and scope from deleting a device.",
+          "hint": "Separate the actual state, the recorded event and the manufacturer’s scope.",
+          "wrongFeedback": "A zone disablement has a different meaning and scope from deleting a device.",
+          "guide": [
+            "A zone disablement has a different meaning and scope from deleting a device."
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "No. It identifies a zone-level disablement, not a deleted point"
+            },
+            {
+              "id": "b",
+              "text": "Yes, address 019 was deleted"
+            },
+            {
+              "id": "c",
+              "text": "Yes, all loop addresses are empty"
+            }
+          ],
+          "correctOptionId": "a",
+          "contextTaskId": "field-cast-zfp-service-identify-disable",
+          "contextLines": [
+            "Disablements · 1 / 1",
+            "Zone 3 · Demo store",
+            "Zone disabled (sample already loaded)"
+          ],
+          "answerFeedback": {
+            "a": "That is the distinction the exercise is checking.",
+            "b": "A zone disablement has a different meaning and scope from deleting a device.",
+            "c": "A zone disablement has a different meaning and scope from deleting a device."
+          }
+        },
+        {
+          "id": "field-cast-zfp-service-review-f-restore",
+          "kind": "question",
+          "skill": "field-cast-zfp-service:disablement",
+          "required": true,
+          "sourceIds": [
+            "disable"
+          ],
+          "prompt": "You leave the disablement display with Back. Which statement is justified?",
+          "explanation": "Navigation alone is not evidence of restored protection. Record the actual status and any outstanding action.",
+          "hint": "Separate the actual state, the recorded event and the manufacturer’s scope.",
+          "wrongFeedback": "Navigation alone is not evidence of restored protection. Record the actual status and any outstanding action.",
+          "guide": [
+            "Navigation alone is not evidence of restored protection. Record the actual status and any outstanding action."
+          ],
+          "options": [
+            {
+              "id": "b",
+              "text": "Protection has automatically been restored"
+            },
+            {
+              "id": "c",
+              "text": "The disabled zone has been removed from the system"
+            },
+            {
+              "id": "a",
+              "text": "Only the displayed page changed; actual restoration still needs verification"
+            }
+          ],
+          "correctOptionId": "a",
+          "contextTaskId": "field-cast-zfp-service-identify-disable",
+          "contextLines": [
+            "Disablements · 1 / 1",
+            "Zone 3 · Demo store",
+            "Zone disabled (sample already loaded)"
+          ],
+          "answerFeedback": {
+            "a": "That is the distinction the exercise is checking.",
+            "b": "Navigation alone is not evidence of restored protection. Record the actual status and any outstanding action.",
+            "c": "Navigation alone is not evidence of restored protection. Record the actual status and any outstanding action."
+          }
+        },
+        {
+          "id": "field-cast-zfp-service-review-final-test-vs-fire",
+          "kind": "question",
+          "skill": "field-cast-zfp-service:restore",
+          "required": true,
+          "sourceIds": [
+            "walk",
+            "finish"
+          ],
+          "prompt": "After your workshop trial, why does returning to Menu alone not complete the task?",
+          "explanation": "A navigation change does not prove the zone was removed from test. The exercise checks the actual test state.",
+          "hint": "Separate the actual state, the recorded event and the manufacturer’s scope.",
+          "wrongFeedback": "A navigation change does not prove the zone was removed from test. The exercise checks the actual test state.",
+          "guide": [
+            "A navigation change does not prove the zone was removed from test. The exercise checks the actual test state."
+          ],
+          "options": [
+            {
+              "id": "c",
+              "text": "A different page automatically removes all tests"
+            },
+            {
+              "id": "a",
+              "text": "The workshop can still be ON TEST; the resulting zone state must be verified"
+            },
+            {
+              "id": "b",
+              "text": "Menu proves the detector never responded"
+            }
+          ],
+          "correctOptionId": "a",
+          "contextTaskId": "field-cast-zfp-service-retry-finish",
+          "contextLines": [
+            "Walk Test",
+            "Zone 1 · Demo reception · NORMAL",
+            "Zone 2 · Demo workshop · NORMAL"
+          ],
+          "answerFeedback": {
+            "a": "That is the distinction the exercise is checking.",
+            "b": "A navigation change does not prove the zone was removed from test. The exercise checks the actual test state.",
+            "c": "A navigation change does not prove the zone was removed from test. The exercise checks the actual test state."
+          }
+        },
+        {
+          "id": "field-cast-zfp-service-review-final-event-from-hist",
+          "kind": "question",
+          "skill": "field-cast-zfp-service:log",
+          "required": true,
+          "sourceIds": [
+            "logs"
+          ],
+          "prompt": "Yesterday’s alarm list contains no recent fire. What must you still check?",
+          "explanation": "Historical alarm records cannot establish the present fault, fire or test state.",
+          "hint": "Separate the actual state, the recorded event and the manufacturer’s scope.",
+          "wrongFeedback": "Historical alarm records cannot establish the present fault, fire or test state.",
+          "guide": [
+            "Historical alarm records cannot establish the present fault, fire or test state."
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "The current panel conditions"
+            },
+            {
+              "id": "b",
+              "text": "Nothing; old history guarantees normal status"
+            },
+            {
+              "id": "c",
+              "text": "Only the total number of stored alarms"
+            }
+          ],
+          "correctOptionId": "a",
+          "contextTaskId": "field-cast-zfp-service-retry-log",
+          "contextLines": [
+            "Event Log · 3 / 4",
+            "10:01 · Fault",
+            "Past device fault · Demo lobby, Zone 2"
+          ],
+          "answerFeedback": {
+            "a": "That is the distinction the exercise is checking.",
+            "b": "Historical alarm records cannot establish the present fault, fire or test state.",
+            "c": "Historical alarm records cannot establish the present fault, fire or test state."
+          }
+        }
+      ],
+      "contentRevision": 2,
+      "previousRevisions": [
+        {
+          "contentRevision": 1,
+          "course": {
+            "id": "field-cast-zfp-service",
+            "version": 1,
+            "manufacturer": "C-TEC",
+            "model": "CAST ZFP · Z41/CA",
+            "title": "CAST ZFP: Walk Test & Service Workflows",
+            "trainerId": "c-tec-cast-zfp-service",
+            "scope": "Fictional CAST ZFP service practice. Engineer role, walk test and restoration, logs, and finding one pre-wired demo spare. Disablements are recognition only. No live equipment or credentials.",
+            "adaptation": "Uses the existing FINDR CAST ZFP trainer with only the controls required for each exercise. Device actions use fictional fixtures, and the simulated finish does not replace real handover and restoration checks.",
+            "durationMinutes": 35,
+            "sourceIds": [
+              "access",
+              "siting",
+              "walk",
+              "finish",
+              "logs",
+              "spare",
+              "disable"
+            ],
+            "lessons": [
+              {
+                "id": "engineer-start",
+                "title": "1 · Enter engineer and start a walk test",
+                "phase": "intro",
+                "summary": "Choose the authorised practice role, start one zone and take a five-question round.",
+                "tasks": [
+                  {
+                    "id": "field-cast-zfp-service-enter",
+                    "kind": "practical",
+                    "skill": "field-cast-zfp-service:access",
+                    "required": true,
+                    "sourceIds": [
+                      "access"
+                    ],
+                    "prompt": "Enter the fictional engineer role.",
+                    "explanation": "The Level 3 menu confirms the practice role. FINDR never asks for a site credential.",
+                    "wrongFeedback": "Check the screen heading and the state of the exact practice zone or device before you submit.",
+                    "hint": "Choose the fictional Access Level 3 role. No code is required in FINDR.",
+                    "guide": [
+                      "Open Menu.",
+                      "Choose the fictional Access Level 3 role. No code is required in FINDR."
+                    ],
+                    "simulator": {
+                      "id": "c-tec-cast-zfp-service",
+                      "scenarioId": "access",
+                      "goal": {
+                        "all": [
+                          {
+                            "path": "screen",
+                            "eq": "menu3"
+                          },
+                          {
+                            "path": "level",
+                            "eq": 3
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "field-cast-zfp-service-a-role-name",
+                    "kind": "question",
+                    "skill": "field-cast-zfp-service:access",
+                    "required": true,
+                    "sourceIds": [
+                      "access"
+                    ],
+                    "prompt": "Which access level is for the engineer functions in this course?",
+                    "explanation": "The CAST ZFP engineer manual places Engineering and Commissioning Functions at Access Level 3.",
+                    "hint": "Start with the model, the screen heading and whether you are looking at a live state or stored record.",
+                    "wrongFeedback": "Not quite. Compare what the manual says this function changes with what it merely displays.",
+                    "guide": [
+                      "The CAST ZFP engineer manual places Engineering and Commissioning Functions at Access Level 3."
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "Access Level 1"
+                      },
+                      {
+                        "id": "b",
+                        "text": "Access Level 3"
+                      },
+                      {
+                        "id": "c",
+                        "text": "The current fire count"
+                      }
+                    ],
+                    "correctOptionId": "b",
+                    "contextTaskId": "field-cast-zfp-service-enter",
+                    "contextLines": [
+                      "Access Level 3",
+                      "Engineering Functions",
+                      "Commissioning Functions",
+                      "Event Log Functions",
+                      "Disablement Functions"
+                    ]
+                  },
+                  {
+                    "id": "field-cast-zfp-service-start",
+                    "kind": "practical",
+                    "skill": "field-cast-zfp-service:walk",
+                    "required": true,
+                    "sourceIds": [
+                      "walk"
+                    ],
+                    "prompt": "Start a walk test for Demo reception only.",
+                    "explanation": "The chosen zone shows ON TEST. The other demo zone stays normal.",
+                    "wrongFeedback": "Check the screen heading and the state of the exact practice zone or device before you submit.",
+                    "hint": "Toggle the fictional reception zone.",
+                    "guide": [
+                      "Open Menu.",
+                      "Choose the fictional Access Level 3 role. No code is required in FINDR.",
+                      "Open Engineering Functions.",
+                      "Open Walk Test.",
+                      "Toggle the fictional reception zone."
+                    ],
+                    "simulator": {
+                      "id": "c-tec-cast-zfp-service",
+                      "scenarioId": "walk",
+                      "goal": {
+                        "all": [
+                          {
+                            "path": "screen",
+                            "eq": "walk-test"
+                          },
+                          {
+                            "path": "onTest",
+                            "eq": [
+                              1
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "field-cast-zfp-service-a-authorisation",
+                    "kind": "question",
+                    "skill": "field-cast-zfp-service:access",
+                    "required": true,
+                    "sourceIds": [
+                      "access"
+                    ],
+                    "prompt": "Why does FINDR ask you to choose a role rather than type a code?",
+                    "explanation": "FINDR uses a simulation-only role switch. For a real system use authorised site procedures.",
+                    "hint": "Start with the model, the screen heading and whether you are looking at a live state or stored record.",
+                    "wrongFeedback": "Not quite. Compare what the manual says this function changes with what it merely displays.",
+                    "guide": [
+                      "FINDR uses a simulation-only role switch. For a real system use authorised site procedures."
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "It deliberately skips live credentials in this fictional exercise."
+                      },
+                      {
+                        "id": "b",
+                        "text": "The real panel has no access check."
+                      },
+                      {
+                        "id": "c",
+                        "text": "Any PIN will work with the real panel."
+                      }
+                    ],
+                    "correctOptionId": "a",
+                    "contextTaskId": "field-cast-zfp-service-enter",
+                    "contextLines": [
+                      "Access Level 3",
+                      "Engineering Functions",
+                      "Commissioning Functions",
+                      "Event Log Functions",
+                      "Disablement Functions"
+                    ]
+                  },
+                  {
+                    "id": "field-cast-zfp-service-a-mount",
+                    "kind": "question",
+                    "skill": "field-cast-zfp-service:access",
+                    "required": true,
+                    "sourceIds": [
+                      "siting"
+                    ],
+                    "prompt": "The manual gives a maximum height for the top of this back box. What is it?",
+                    "explanation": "The CAST ZFP back-box instruction places the top no higher than 2 m. That is specific to this manual, not a rule for other panels.",
+                    "hint": "Start with the model, the screen heading and whether you are looking at a live state or stored record.",
+                    "wrongFeedback": "Not quite. Compare what the manual says this function changes with what it merely displays.",
+                    "guide": [
+                      "The CAST ZFP back-box instruction places the top no higher than 2 m. That is specific to this manual, not a rule for other panels."
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "2 m to the bottom of the back box"
+                      },
+                      {
+                        "id": "b",
+                        "text": "There is no height guidance"
+                      },
+                      {
+                        "id": "c",
+                        "text": "2 m from the floor"
+                      }
+                    ],
+                    "correctOptionId": "c",
+                    "contextTaskId": "field-cast-zfp-service-enter",
+                    "contextLines": [
+                      "Access Level 3",
+                      "Engineering Functions",
+                      "Commissioning Functions",
+                      "Event Log Functions",
+                      "Disablement Functions"
+                    ]
+                  },
+                  {
+                    "id": "field-cast-zfp-service-b-selected",
+                    "kind": "question",
+                    "skill": "field-cast-zfp-service:walk",
+                    "required": true,
+                    "sourceIds": [
+                      "walk"
+                    ],
+                    "prompt": "Which zone is under test in this exercise?",
+                    "explanation": "The exercise shows ON TEST on the selected practice zone. Check the other zone remains normal.",
+                    "hint": "Start with the model, the screen heading and whether you are looking at a live state or stored record.",
+                    "wrongFeedback": "Not quite. Compare what the manual says this function changes with what it merely displays.",
+                    "guide": [
+                      "The exercise shows ON TEST on the selected practice zone. Check the other zone remains normal."
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "Workshop only"
+                      },
+                      {
+                        "id": "b",
+                        "text": "Demo reception only"
+                      },
+                      {
+                        "id": "c",
+                        "text": "Every zone in the building"
+                      }
+                    ],
+                    "correctOptionId": "b",
+                    "contextTaskId": "field-cast-zfp-service-start",
+                    "contextLines": [
+                      "Walk Test",
+                      "Zone 1 · Demo reception · ON TEST",
+                      "Zone 2 · Demo workshop · NORMAL",
+                      "Simulate: Demo reception smoke detector"
+                    ]
+                  },
+                  {
+                    "id": "field-cast-zfp-service-b-outputs",
+                    "kind": "question",
+                    "skill": "field-cast-zfp-service:walk",
+                    "required": true,
+                    "sourceIds": [
+                      "walk"
+                    ],
+                    "prompt": "Does this CAST walk test prove the sounders operate?",
+                    "explanation": "On CAST ZFP the selected zone’s output groups are suppressed in Walk Test. A detector indication is not a sounder test.",
+                    "hint": "Start with the model, the screen heading and whether you are looking at a live state or stored record.",
+                    "wrongFeedback": "Not quite. Compare what the manual says this function changes with what it merely displays.",
+                    "guide": [
+                      "On CAST ZFP the selected zone’s output groups are suppressed in Walk Test. A detector indication is not a sounder test."
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "Yes, every sounder should run."
+                      },
+                      {
+                        "id": "b",
+                        "text": "Yes, if a detector LED lights."
+                      },
+                      {
+                        "id": "c",
+                        "text": "No. Outputs including sounders are suppressed for the zone under test."
+                      }
+                    ],
+                    "correctOptionId": "c",
+                    "contextTaskId": "field-cast-zfp-service-start",
+                    "contextLines": [
+                      "Walk Test",
+                      "Zone 1 · Demo reception · ON TEST",
+                      "Zone 2 · Demo workshop · NORMAL",
+                      "Simulate: Demo reception smoke detector"
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "restore-and-logs",
+                "title": "2 · Finish the test and read the logs",
+                "phase": "guided",
+                "summary": "Check what remains, restore the demo panel and tell historical from current information.",
+                "tasks": [
+                  {
+                    "id": "field-cast-zfp-service-finish",
+                    "kind": "practical",
+                    "skill": "field-cast-zfp-service:restore",
+                    "required": true,
+                    "sourceIds": [
+                      "walk",
+                      "finish"
+                    ],
+                    "prompt": "Start the reception test, simulate its detector, check Tests, then finish with no test active.",
+                    "explanation": "Clear All Tests cleared the fictional test. A site handover also requires confirming restoration, not just leaving this menu.",
+                    "wrongFeedback": "Check the screen heading and the state of the exact practice zone or device before you submit.",
+                    "hint": "Clear the fictional test and look for the Test indicator to go out.",
+                    "guide": [
+                      "Open Menu.",
+                      "Choose the fictional Access Level 3 role. No code is required in FINDR.",
+                      "Open Engineering Functions.",
+                      "Open Walk Test.",
+                      "Toggle the fictional reception zone.",
+                      "Simulate the reception detector.",
+                      "Open Tests to see what is still outstanding.",
+                      "Use Back to return one screen.",
+                      "Use Back to return one screen.",
+                      "Clear the fictional test and look for the Test indicator to go out."
+                    ],
+                    "simulator": {
+                      "id": "c-tec-cast-zfp-service",
+                      "scenarioId": "walk",
+                      "goal": {
+                        "all": [
+                          {
+                            "path": "screen",
+                            "eq": "engineering"
+                          },
+                          {
+                            "path": "onTest",
+                            "eq": []
+                          },
+                          {
+                            "path": "trialSeen",
+                            "eq": true
+                          },
+                          {
+                            "path": "startedTest",
+                            "eq": true
+                          },
+                          {
+                            "path": "reviewedTests",
+                            "eq": true
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "field-cast-zfp-service-event",
+                    "kind": "practical",
+                    "skill": "field-cast-zfp-service:log",
+                    "required": true,
+                    "sourceIds": [
+                      "logs"
+                    ],
+                    "prompt": "Open the event history and select its second fictional record.",
+                    "explanation": "This record is historical. Check the current status separately before deciding whether a fault or fire is active.",
+                    "wrongFeedback": "Check the screen heading and the state of the exact practice zone or device before you submit.",
+                    "hint": "Move down one record.",
+                    "guide": [
+                      "Open Menu.",
+                      "Choose the fictional Access Level 3 role. No code is required in FINDR.",
+                      "Open Event Log Functions.",
+                      "Choose Show Event Log.",
+                      "Move down one record."
+                    ],
+                    "simulator": {
+                      "id": "c-tec-cast-zfp-service",
+                      "scenarioId": "log",
+                      "goal": {
+                        "all": [
+                          {
+                            "path": "screen",
+                            "eq": "event-log"
+                          },
+                          {
+                            "path": "cursor",
+                            "eq": 1
+                          }
+                        ]
+                      }
+                    },
+                    "followUpId": "field-cast-zfp-service-retry-log"
+                  },
+                  {
+                    "id": "field-cast-zfp-service-c-test-list",
+                    "kind": "question",
+                    "skill": "field-cast-zfp-service:restore",
+                    "required": true,
+                    "sourceIds": [
+                      "walk"
+                    ],
+                    "prompt": "What does the yellow Tests view list during a walk test?",
+                    "explanation": "The Tests view shows outstanding devices in the zones under test. An empty list alone does not mean the zone has left test mode.",
+                    "hint": "Start with the model, the screen heading and whether you are looking at a live state or stored record.",
+                    "wrongFeedback": "Not quite. Compare what the manual says this function changes with what it merely displays.",
+                    "guide": [
+                      "The Tests view shows outstanding devices in the zones under test. An empty list alone does not mean the zone has left test mode."
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "All devices permanently disabled"
+                      },
+                      {
+                        "id": "b",
+                        "text": "Devices still to be tested"
+                      },
+                      {
+                        "id": "c",
+                        "text": "All historic fires"
+                      }
+                    ],
+                    "correctOptionId": "b",
+                    "contextTaskId": "field-cast-zfp-service-finish",
+                    "contextLines": [
+                      "Engineering Functions",
+                      "Device Manager",
+                      "Show PSU Status",
+                      "Walk Test",
+                      "Clear All Tests",
+                      "Show Loop Status",
+                      "Show System Details"
+                    ]
+                  },
+                  {
+                    "id": "field-cast-zfp-service-c-back",
+                    "kind": "question",
+                    "skill": "field-cast-zfp-service:restore",
+                    "required": true,
+                    "sourceIds": [
+                      "walk",
+                      "finish"
+                    ],
+                    "prompt": "Does coming back to Engineering Functions finish the walk test?",
+                    "explanation": "Check the active state. Clear All Tests is a separate function and is global on the documented panel.",
+                    "hint": "Start with the model, the screen heading and whether you are looking at a live state or stored record.",
+                    "wrongFeedback": "Not quite. Compare what the manual says this function changes with what it merely displays.",
+                    "guide": [
+                      "Check the active state. Clear All Tests is a separate function and is global on the documented panel."
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "Yes, Back ends all tests."
+                      },
+                      {
+                        "id": "b",
+                        "text": "Yes, any menu change ends the test."
+                      },
+                      {
+                        "id": "c",
+                        "text": "No. Leaving the screen is not clearing the active test."
+                      }
+                    ],
+                    "correctOptionId": "c",
+                    "contextTaskId": "field-cast-zfp-service-finish",
+                    "contextLines": [
+                      "Engineering Functions",
+                      "Device Manager",
+                      "Show PSU Status",
+                      "Walk Test",
+                      "Clear All Tests",
+                      "Show Loop Status",
+                      "Show System Details"
+                    ]
+                  },
+                  {
+                    "id": "field-cast-zfp-service-c-scope",
+                    "kind": "question",
+                    "skill": "field-cast-zfp-service:restore",
+                    "required": true,
+                    "sourceIds": [
+                      "finish"
+                    ],
+                    "prompt": "What does Clear All Tests affect?",
+                    "explanation": "C-TEC describes Clear All Tests as a global function. Confirm scope before using it in a site procedure.",
+                    "hint": "Start with the model, the screen heading and whether you are looking at a live state or stored record.",
+                    "wrongFeedback": "Not quite. Compare what the manual says this function changes with what it merely displays.",
+                    "guide": [
+                      "C-TEC describes Clear All Tests as a global function. Confirm scope before using it in a site procedure."
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "All active tests on the system"
+                      },
+                      {
+                        "id": "b",
+                        "text": "Only the highlighted event history row"
+                      },
+                      {
+                        "id": "c",
+                        "text": "Only the device you last touched"
+                      }
+                    ],
+                    "correctOptionId": "a",
+                    "contextTaskId": "field-cast-zfp-service-finish",
+                    "contextLines": [
+                      "Engineering Functions",
+                      "Device Manager",
+                      "Show PSU Status",
+                      "Walk Test",
+                      "Clear All Tests",
+                      "Show Loop Status",
+                      "Show System Details"
+                    ]
+                  },
+                  {
+                    "id": "field-cast-zfp-service-d-past",
+                    "kind": "question",
+                    "skill": "field-cast-zfp-service:log",
+                    "required": true,
+                    "sourceIds": [
+                      "logs"
+                    ],
+                    "prompt": "A stored fire record is visible. What does that prove?",
+                    "explanation": "History does not certify current status. Keep the event time and the current condition separate.",
+                    "hint": "Start with the model, the screen heading and whether you are looking at a live state or stored record.",
+                    "wrongFeedback": "Not quite. Compare what the manual says this function changes with what it merely displays.",
+                    "guide": [
+                      "History does not certify current status. Keep the event time and the current condition separate."
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "A detector is definitely still activating now."
+                      },
+                      {
+                        "id": "b",
+                        "text": "A fire event was logged; check the current screen separately."
+                      },
+                      {
+                        "id": "c",
+                        "text": "The system is definitely normal."
+                      }
+                    ],
+                    "correctOptionId": "b",
+                    "contextTaskId": "field-cast-zfp-service-event",
+                    "contextLines": [
+                      "Event Log · 2 / 4",
+                      "10:17 · Fire",
+                      "Past fire entry · Demo store, Zone 3"
+                    ]
+                  },
+                  {
+                    "id": "field-cast-zfp-service-d-filter",
+                    "kind": "question",
+                    "skill": "field-cast-zfp-service:log",
+                    "required": true,
+                    "sourceIds": [
+                      "logs"
+                    ],
+                    "prompt": "Which view fits a request for the alarm history rather than the wider event record?",
+                    "explanation": "The engineer manual separates event and alarm log views. Use the view that matches the question, without erasing evidence.",
+                    "hint": "Start with the model, the screen heading and whether you are looking at a live state or stored record.",
+                    "wrongFeedback": "Not quite. Compare what the manual says this function changes with what it merely displays.",
+                    "guide": [
+                      "The engineer manual separates event and alarm log views. Use the view that matches the question, without erasing evidence."
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "System Details"
+                      },
+                      {
+                        "id": "b",
+                        "text": "Clear All Tests"
+                      },
+                      {
+                        "id": "c",
+                        "text": "Show Alarm Log"
+                      }
+                    ],
+                    "correctOptionId": "c",
+                    "contextTaskId": "field-cast-zfp-service-event",
+                    "contextLines": [
+                      "Event Log · 2 / 4",
+                      "10:17 · Fire",
+                      "Past fire entry · Demo store, Zone 3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "devices",
+                "title": "3 · Find a device and recognise a disablement",
+                "phase": "mixed",
+                "summary": "Find the fictional spare, check it in Device Manager and distinguish disabled from missing.",
+                "tasks": [
+                  {
+                    "id": "field-cast-zfp-service-add",
+                    "kind": "practical",
+                    "skill": "field-cast-zfp-service:device",
+                    "required": true,
+                    "sourceIds": [
+                      "spare"
+                    ],
+                    "prompt": "Find the pre-wired practice spare and verify its new entry in Device Manager.",
+                    "explanation": "The demo spare is present at fictional address 019. Existing demo records are unchanged.",
+                    "wrongFeedback": "Check the screen heading and the state of the exact practice zone or device before you submit.",
+                    "hint": "Open the newly fitted demo record.",
+                    "guide": [
+                      "Open Menu.",
+                      "Choose the fictional Access Level 3 role. No code is required in FINDR.",
+                      "Open Commissioning Functions.",
+                      "Choose Auto Address.",
+                      "Select the one practice loop.",
+                      "Select Find New Devices.",
+                      "Choose GO on the demo panel.",
+                      "Confirm the fictional search.",
+                      "Confirm the fictional search.",
+                      "Open Loop 1 in Device Manager.",
+                      "Open the newly fitted demo record."
+                    ],
+                    "simulator": {
+                      "id": "c-tec-cast-zfp-service",
+                      "scenarioId": "spare",
+                      "goal": {
+                        "all": [
+                          {
+                            "path": "screen",
+                            "eq": "address-spare"
+                          },
+                          {
+                            "path": "hasSpare",
+                            "eq": true
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "field-cast-zfp-service-identify-disable",
+                    "kind": "practical",
+                    "skill": "field-cast-zfp-service:disablement",
+                    "required": true,
+                    "sourceIds": [
+                      "disable"
+                    ],
+                    "prompt": "Review an existing demo disablement without changing it.",
+                    "explanation": "This fixture shows a preloaded zone disablement, not an individually disabled point. Do not diagnose it as a missing device.",
+                    "wrongFeedback": "Check the screen heading and the state of the exact practice zone or device before you submit.",
+                    "hint": "Open the preloaded disablement snapshot.",
+                    "guide": [
+                      "Open the preloaded disablement snapshot."
+                    ],
+                    "simulator": {
+                      "id": "c-tec-cast-zfp-service",
+                      "scenarioId": "disablement",
+                      "goal": {
+                        "all": [
+                          {
+                            "path": "screen",
+                            "eq": "disables"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "field-cast-zfp-service-e-data",
+                    "kind": "question",
+                    "skill": "field-cast-zfp-service:device",
+                    "required": true,
+                    "sourceIds": [
+                      "spare"
+                    ],
+                    "prompt": "What is the point of Find New Devices rather than re-learning everything?",
+                    "explanation": "The manufacturer describes adding new devices while retaining stored names, zone/group assignments and existing loop records.",
+                    "hint": "Start with the model, the screen heading and whether you are looking at a live state or stored record.",
+                    "wrongFeedback": "Not quite. Compare what the manual says this function changes with what it merely displays.",
+                    "guide": [
+                      "The manufacturer describes adding new devices while retaining stored names, zone/group assignments and existing loop records."
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "It deletes all existing device names first."
+                      },
+                      {
+                        "id": "b",
+                        "text": "It turns the loop into a walk-test zone."
+                      },
+                      {
+                        "id": "c",
+                        "text": "It finds new addresses without overwriting existing stored loop data."
+                      }
+                    ],
+                    "correctOptionId": "c",
+                    "contextTaskId": "field-cast-zfp-service-add",
+                    "contextLines": [
+                      "019 · Demo spare heat detector",
+                      "Edit/Del Device"
+                    ]
+                  },
+                  {
+                    "id": "field-cast-zfp-service-e-one",
+                    "kind": "question",
+                    "skill": "field-cast-zfp-service:device",
+                    "required": true,
+                    "sourceIds": [
+                      "spare"
+                    ],
+                    "prompt": "How many loops can the panel search for new devices at a time?",
+                    "explanation": "For this function the manual says selecting one loop makes the others unavailable.",
+                    "hint": "Start with the model, the screen heading and whether you are looking at a live state or stored record.",
+                    "wrongFeedback": "Not quite. Compare what the manual says this function changes with what it merely displays.",
+                    "guide": [
+                      "For this function the manual says selecting one loop makes the others unavailable."
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "All loops at once"
+                      },
+                      {
+                        "id": "b",
+                        "text": "One"
+                      },
+                      {
+                        "id": "c",
+                        "text": "Only loop 4"
+                      }
+                    ],
+                    "correctOptionId": "b",
+                    "contextTaskId": "field-cast-zfp-service-add",
+                    "contextLines": [
+                      "019 · Demo spare heat detector",
+                      "Edit/Del Device"
+                    ]
+                  },
+                  {
+                    "id": "field-cast-zfp-service-e-finish",
+                    "kind": "question",
+                    "skill": "field-cast-zfp-service:device",
+                    "required": true,
+                    "sourceIds": [
+                      "spare"
+                    ],
+                    "prompt": "Where does this CAST workflow take you to inspect the updated loop?",
+                    "explanation": "The manufacturer identifies Device Manager as the next screen for checking the updated loop configuration.",
+                    "hint": "Start with the model, the screen heading and whether you are looking at a live state or stored record.",
+                    "wrongFeedback": "Not quite. Compare what the manual says this function changes with what it merely displays.",
+                    "guide": [
+                      "The manufacturer identifies Device Manager as the next screen for checking the updated loop configuration."
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "Device Manager"
+                      },
+                      {
+                        "id": "b",
+                        "text": "Clear All Tests"
+                      },
+                      {
+                        "id": "c",
+                        "text": "Alarm Log"
+                      }
+                    ],
+                    "correctOptionId": "a",
+                    "contextTaskId": "field-cast-zfp-service-add",
+                    "contextLines": [
+                      "019 · Demo spare heat detector",
+                      "Edit/Del Device"
+                    ]
+                  },
+                  {
+                    "id": "field-cast-zfp-service-f-scope",
+                    "kind": "question",
+                    "skill": "field-cast-zfp-service:disablement",
+                    "required": true,
+                    "sourceIds": [
+                      "disable"
+                    ],
+                    "prompt": "What does this demo actually show?",
+                    "explanation": "A zone disablement and a point disablement have different scopes. This task is recognition only; it does not teach the per-device controls.",
+                    "hint": "Start with the model, the screen heading and whether you are looking at a live state or stored record.",
+                    "wrongFeedback": "Not quite. Compare what the manual says this function changes with what it merely displays.",
+                    "guide": [
+                      "A zone disablement and a point disablement have different scopes. This task is recognition only; it does not teach the per-device controls."
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "An existing zone disablement; it does not identify a newly disabled device."
+                      },
+                      {
+                        "id": "b",
+                        "text": "The demo spare has been deleted."
+                      },
+                      {
+                        "id": "c",
+                        "text": "The panel has no active disablements."
+                      }
+                    ],
+                    "correctOptionId": "a",
+                    "contextTaskId": "field-cast-zfp-service-identify-disable",
+                    "contextLines": [
+                      "Disablements · 1 / 1",
+                      "Zone 3 · Demo store",
+                      "Zone disabled (sample already loaded)"
+                    ]
+                  },
+                  {
+                    "id": "field-cast-zfp-service-f-restore",
+                    "kind": "question",
+                    "skill": "field-cast-zfp-service:disablement",
+                    "required": true,
+                    "sourceIds": [
+                      "disable"
+                    ],
+                    "prompt": "An authorised temporary disablement was recorded. What belongs in the handover?",
+                    "explanation": "A display change alone does not restore a disabled device. Close the loop with the relevant site procedure and a confirmed outcome.",
+                    "hint": "Start with the model, the screen heading and whether you are looking at a live state or stored record.",
+                    "wrongFeedback": "Not quite. Compare what the manual says this function changes with what it merely displays.",
+                    "guide": [
+                      "A display change alone does not restore a disabled device. Close the loop with the relevant site procedure and a confirmed outcome."
+                    ],
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "Assume Back restored protection."
+                      },
+                      {
+                        "id": "b",
+                        "text": "Treat the missing log entry as a pass."
+                      },
+                      {
+                        "id": "c",
+                        "text": "Verify and record the actual restored status, or explicitly hand over anything still outstanding."
+                      }
+                    ],
+                    "correctOptionId": "c",
+                    "contextTaskId": "field-cast-zfp-service-identify-disable",
+                    "contextLines": [
+                      "Disablements · 1 / 1",
+                      "Zone 3 · Demo store",
+                      "Zone disabled (sample already loaded)"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "finalCheck": {
+              "id": "final-check",
+              "title": "Final check · Test, restore and review",
+              "phase": "final",
+              "summary": "Finish a test and select the right log without relying on the guided route.",
+              "tasks": [
+                {
+                  "id": "field-cast-zfp-service-final-restore",
+                  "kind": "practical",
+                  "skill": "field-cast-zfp-service:restore",
+                  "required": true,
+                  "sourceIds": [
+                    "walk",
+                    "finish"
+                  ],
+                  "prompt": "Complete the demo test and leave the practice panel with no test active.",
+                  "explanation": "Both the simulated detector result and the restored no-test state are required.",
+                  "wrongFeedback": "Check the screen heading and the state of the exact practice zone or device before you submit.",
+                  "hint": "Clear the fictional test and look for the Test indicator to go out.",
+                  "guide": [
+                    "Open Menu.",
+                    "Choose the fictional Access Level 3 role. No code is required in FINDR.",
+                    "Open Engineering Functions.",
+                    "Open Walk Test.",
+                    "Toggle the fictional reception zone.",
+                    "Simulate the reception detector.",
+                    "Open Tests to see what is still outstanding.",
+                    "Use Back to return one screen.",
+                    "Use Back to return one screen.",
+                    "Clear the fictional test and look for the Test indicator to go out."
+                  ],
+                  "simulator": {
+                    "id": "c-tec-cast-zfp-service",
+                    "scenarioId": "walk",
+                    "goal": {
+                      "all": [
+                        {
+                          "path": "screen",
+                          "eq": "engineering"
+                        },
+                        {
+                          "path": "onTest",
+                          "eq": []
+                        },
+                        {
+                          "path": "trialSeen",
+                          "eq": true
+                        },
+                        {
+                          "path": "startedTest",
+                          "eq": true
+                        },
+                        {
+                          "path": "reviewedTests",
+                          "eq": true
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "field-cast-zfp-service-final-history",
+                  "kind": "practical",
+                  "skill": "field-cast-zfp-service:log",
+                  "required": true,
+                  "sourceIds": [
+                    "logs"
+                  ],
+                  "prompt": "A colleague asks for past alarms only. Open the correct filtered log.",
+                  "explanation": "You selected Alarm Log without changing or clearing any records.",
+                  "wrongFeedback": "Check the screen heading and the state of the exact practice zone or device before you submit.",
+                  "hint": "Choose Show Alarm Log.",
+                  "guide": [
+                    "Open Menu.",
+                    "Choose the fictional Access Level 3 role. No code is required in FINDR.",
+                    "Open Event Log Functions.",
+                    "Choose Show Alarm Log."
+                  ],
+                  "simulator": {
+                    "id": "c-tec-cast-zfp-service",
+                    "scenarioId": "log",
+                    "goal": {
+                      "all": [
+                        {
+                          "path": "screen",
+                          "eq": "alarm-log"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "field-cast-zfp-service-final-test-vs-fire",
+                  "kind": "question",
+                  "skill": "field-cast-zfp-service:restore",
+                  "required": true,
+                  "sourceIds": [
+                    "walk",
+                    "finish"
+                  ],
+                  "prompt": "What is the minimum the course checks to pass restoration?",
+                  "explanation": "The practice check requires a detector trial and no active test. On a real site follow the full restoration and handover procedure.",
+                  "hint": "Start with the model, the screen heading and whether you are looking at a live state or stored record.",
+                  "wrongFeedback": "Not quite. Compare what the manual says this function changes with what it merely displays.",
+                  "guide": [
+                    "The practice check requires a detector trial and no active test. On a real site follow the full restoration and handover procedure."
+                  ],
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "The Test lamp was on at some point."
+                    },
+                    {
+                      "id": "b",
+                      "text": "A simulated detector was triggered and no practice test remains active."
+                    },
+                    {
+                      "id": "c",
+                      "text": "The learner returned to Menu."
+                    }
+                  ],
+                  "correctOptionId": "b",
+                  "contextTaskId": "field-cast-zfp-service-final-restore",
+                  "contextLines": [
+                    "Engineering Functions",
+                    "Device Manager",
+                    "Show PSU Status",
+                    "Walk Test",
+                    "Clear All Tests",
+                    "Show Loop Status",
+                    "Show System Details"
+                  ]
+                },
+                {
+                  "id": "field-cast-zfp-service-final-event-from-hist",
+                  "kind": "question",
+                  "skill": "field-cast-zfp-service:log",
+                  "required": true,
+                  "sourceIds": [
+                    "logs"
+                  ],
+                  "prompt": "Can this alarm log alone confirm the system is normal now?",
+                  "explanation": "The alarm log records historical events. It does not report the current health of the system.",
+                  "hint": "Start with the model, the screen heading and whether you are looking at a live state or stored record.",
+                  "wrongFeedback": "Not quite. Compare what the manual says this function changes with what it merely displays.",
+                  "guide": [
+                    "The alarm log records historical events. It does not report the current health of the system."
+                  ],
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "No. Current status must be checked independently."
+                    },
+                    {
+                      "id": "b",
+                      "text": "Yes, if the newest alarm was earlier today."
+                    },
+                    {
+                      "id": "c",
+                      "text": "Yes, when more than one entry is listed."
+                    }
+                  ],
+                  "correctOptionId": "a",
+                  "contextTaskId": "field-cast-zfp-service-final-history",
+                  "contextLines": [
+                    "Alarm Log · 1 / 2",
+                    "10:17 · Fire",
+                    "Past fire entry · Demo store, Zone 3"
+                  ]
+                }
+              ]
+            },
+            "followUps": [
+              {
+                "id": "field-cast-zfp-service-retry-log",
+                "kind": "practical",
+                "skill": "field-cast-zfp-service:log",
+                "required": true,
+                "sourceIds": [
+                  "logs"
+                ],
+                "prompt": "Find the first entry in the event history, not an active alarm.",
+                "explanation": "The wider event log includes the demo power-up entry.",
+                "wrongFeedback": "Check the screen heading and the state of the exact practice zone or device before you submit.",
+                "hint": "Choose Show Event Log.",
+                "guide": [
+                  "Open Menu.",
+                  "Choose the fictional Access Level 3 role. No code is required in FINDR.",
+                  "Open Event Log Functions.",
+                  "Choose Show Event Log."
+                ],
+                "simulator": {
+                  "id": "c-tec-cast-zfp-service",
+                  "scenarioId": "log",
+                  "goal": {
+                    "all": [
+                      {
+                        "path": "screen",
+                        "eq": "event-log"
+                      },
+                      {
+                        "path": "cursor",
+                        "eq": 0
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "shortDescription": "Run a demo walk test, finish the right zone, then read the evidence in logs and device records.",
+      "quizRounds": [
+        {
+          "id": "cast-role-and-scope-round",
+          "title": "Quick round · role, scope and siting",
+          "afterLessonId": "engineer-start",
+          "optional": true,
+          "suggestedSeconds": 120,
+          "tasks": [
+            {
+              "id": "field-cast-zfp-service-round-access",
+              "kind": "question",
+              "skill": "field-cast-zfp-service-access",
+              "theory": true,
+              "required": false,
+              "prompt": "Which screen evidence confirms the training engineer role?",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "The Access Level 3 heading"
+                },
+                {
+                  "id": "b",
+                  "text": "A green Power LED"
+                },
+                {
+                  "id": "c",
+                  "text": "A count of old alarms"
+                }
+              ],
+              "correctOptionId": "a",
+              "explanation": "Power and event counts describe states; the Level 3 heading identifies the role.",
+              "wrongFeedback": "Power and event counts describe states; the Level 3 heading identifies the role.",
+              "hint": "Use the manufacturer’s stated scope; avoid assuming a different panel behaves the same way.",
+              "guide": [
+                "Power and event counts describe states; the Level 3 heading identifies the role."
+              ],
+              "sourceIds": [
+                "access"
+              ],
+              "answerFeedback": {
+                "a": "That is the documented scope for this CAST panel.",
+                "b": "Power and event counts describe states; the Level 3 heading identifies the role.",
+                "c": "Power and event counts describe states; the Level 3 heading identifies the role."
+              }
+            },
+            {
+              "id": "field-cast-zfp-service-round-walk-effects",
+              "kind": "question",
+              "skill": "field-cast-zfp-service-walk",
+              "theory": true,
+              "required": false,
+              "prompt": "A CAST walk-test detector response has been recorded. What remains unproven?",
+              "options": [
+                {
+                  "id": "b",
+                  "text": "That the selected fixture responded"
+                },
+                {
+                  "id": "c",
+                  "text": "That the selected zone was under test"
+                },
+                {
+                  "id": "a",
+                  "text": "Sounder operation"
+                }
+              ],
+              "correctOptionId": "a",
+              "explanation": "CAST suppresses output groups, including sounders, for the zone under Walk Test.",
+              "wrongFeedback": "CAST suppresses output groups, including sounders, for the zone under Walk Test.",
+              "hint": "Use the manufacturer’s stated scope; avoid assuming a different panel behaves the same way.",
+              "guide": [
+                "CAST suppresses output groups, including sounders, for the zone under Walk Test."
+              ],
+              "sourceIds": [
+                "walk"
+              ],
+              "answerFeedback": {
+                "a": "That is the documented scope for this CAST panel.",
+                "b": "CAST suppresses output groups, including sounders, for the zone under Walk Test.",
+                "c": "CAST suppresses output groups, including sounders, for the zone under Walk Test."
+              }
+            },
+            {
+              "id": "field-cast-zfp-service-round-siting",
+              "kind": "question",
+              "skill": "field-cast-zfp-service-manufacturer",
+              "theory": true,
+              "required": false,
+              "prompt": "Which is manufacturer guidance for this panel rather than a universal mounting rule?",
+              "options": [
+                {
+                  "id": "c",
+                  "text": "The manual defines 2 m to the enclosure’s bottom edge"
+                },
+                {
+                  "id": "a",
+                  "text": "Accessible prominent siting, with the manual’s ≤2 m mounting-height instruction"
+                },
+                {
+                  "id": "b",
+                  "text": "Every fire panel must use this height"
+                }
+              ],
+              "correctOptionId": "a",
+              "explanation": "DFU5030000 Rev 5 §§5.2/5.5 provides this model’s siting guidance without a top/bottom datum.",
+              "wrongFeedback": "DFU5030000 Rev 5 §§5.2/5.5 provides this model’s siting guidance without a top/bottom datum.",
+              "hint": "Use the manufacturer’s stated scope; avoid assuming a different panel behaves the same way.",
+              "guide": [
+                "DFU5030000 Rev 5 §§5.2/5.5 provides this model’s siting guidance without a top/bottom datum."
+              ],
+              "sourceIds": [
+                "siting"
+              ],
+              "answerFeedback": {
+                "a": "That is the documented scope for this CAST panel.",
+                "b": "DFU5030000 Rev 5 §§5.2/5.5 provides this model’s siting guidance without a top/bottom datum.",
+                "c": "DFU5030000 Rev 5 §§5.2/5.5 provides this model’s siting guidance without a top/bottom datum."
+              }
+            }
+          ]
+        },
+        {
+          "id": "cast-closeout-and-records-round",
+          "title": "Quick round · finish and read the record",
+          "afterLessonId": "restore-and-logs",
+          "optional": true,
+          "suggestedSeconds": 120,
+          "tasks": [
+            {
+              "id": "field-cast-zfp-service-round-outstanding",
+              "kind": "question",
+              "skill": "field-cast-zfp-service-restore",
+              "theory": true,
+              "required": false,
+              "prompt": "All sample devices have responded. Why can Tests still show a zone?",
+              "options": [
+                {
+                  "id": "b",
+                  "text": "The panel necessarily missed every device"
+                },
+                {
+                  "id": "c",
+                  "text": "The event log has been cleared"
+                },
+                {
+                  "id": "a",
+                  "text": "The zone stays ON TEST until it is removed from test"
+                }
+              ],
+              "correctOptionId": "a",
+              "explanation": "The manual says zones remain in the Tests list even after their devices have been tested.",
+              "wrongFeedback": "The manual says zones remain in the Tests list even after their devices have been tested.",
+              "hint": "Use the manufacturer’s stated scope; avoid assuming a different panel behaves the same way.",
+              "guide": [
+                "The manual says zones remain in the Tests list even after their devices have been tested."
+              ],
+              "sourceIds": [
+                "finish"
+              ],
+              "answerFeedback": {
+                "a": "That is the documented scope for this CAST panel.",
+                "b": "The manual says zones remain in the Tests list even after their devices have been tested.",
+                "c": "The manual says zones remain in the Tests list even after their devices have been tested."
+              }
+            },
+            {
+              "id": "field-cast-zfp-service-round-global",
+              "kind": "question",
+              "skill": "field-cast-zfp-service-restore",
+              "theory": true,
+              "required": false,
+              "prompt": "What should make you pause before using Clear All Tests?",
+              "options": [
+                {
+                  "id": "c",
+                  "text": "It changes only one selected device address"
+                },
+                {
+                  "id": "a",
+                  "text": "Other active tests may be affected because the function is global"
+                },
+                {
+                  "id": "b",
+                  "text": "It only changes the displayed page"
+                }
+              ],
+              "correctOptionId": "a",
+              "explanation": "The manufacturer describes Clear All Tests as globally clearing active tests. Check scope and authorisation.",
+              "wrongFeedback": "The manufacturer describes Clear All Tests as globally clearing active tests. Check scope and authorisation.",
+              "hint": "Use the manufacturer’s stated scope; avoid assuming a different panel behaves the same way.",
+              "guide": [
+                "The manufacturer describes Clear All Tests as globally clearing active tests. Check scope and authorisation."
+              ],
+              "sourceIds": [
+                "finish"
+              ],
+              "answerFeedback": {
+                "a": "That is the documented scope for this CAST panel.",
+                "b": "The manufacturer describes Clear All Tests as globally clearing active tests. Check scope and authorisation.",
+                "c": "The manufacturer describes Clear All Tests as globally clearing active tests. Check scope and authorisation."
+              }
+            },
+            {
+              "id": "field-cast-zfp-service-round-restore-record",
+              "kind": "question",
+              "skill": "field-cast-zfp-service-log",
+              "theory": true,
+              "required": false,
+              "prompt": "A historical restoration is visible. What does it establish?",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "A restoration was recorded then; current state still needs checking"
+                },
+                {
+                  "id": "b",
+                  "text": "The entire system must be normal now"
+                },
+                {
+                  "id": "c",
+                  "text": "No functional retest is needed"
+                }
+              ],
+              "correctOptionId": "a",
+              "explanation": "A historical record is evidence about its event and time. Current status and functional verification are separate.",
+              "wrongFeedback": "A historical record is evidence about its event and time. Current status and functional verification are separate.",
+              "hint": "Use the manufacturer’s stated scope; avoid assuming a different panel behaves the same way.",
+              "guide": [
+                "A historical record is evidence about its event and time. Current status and functional verification are separate."
+              ],
+              "sourceIds": [
+                "logs"
+              ],
+              "answerFeedback": {
+                "a": "That is the documented scope for this CAST panel.",
+                "b": "A historical record is evidence about its event and time. Current status and functional verification are separate.",
+                "c": "A historical record is evidence about its event and time. Current status and functional verification are separate."
+              }
+            }
+          ]
+        },
+        {
+          "id": "cast-device-evidence-round",
+          "title": "Quick round · device evidence",
+          "afterLessonId": "devices",
+          "optional": true,
+          "suggestedSeconds": 120,
+          "tasks": [
+            {
+              "id": "field-cast-zfp-service-round-device-fields",
+              "kind": "question",
+              "skill": "field-cast-zfp-service-device",
+              "theory": true,
+              "required": false,
+              "prompt": "Which details does Show Device Data identify for the chosen fixture?",
+              "options": [
+                {
+                  "id": "c",
+                  "text": "Permission to operate all outputs"
+                },
+                {
+                  "id": "a",
+                  "text": "Loop address and device type"
+                },
+                {
+                  "id": "b",
+                  "text": "A universal battery pass voltage"
+                }
+              ],
+              "correctOptionId": "a",
+              "explanation": "Section 8.5.1.11 describes the selected device data record, including loop address and type. The course has no live debug measurements.",
+              "wrongFeedback": "Section 8.5.1.11 describes the selected device data record, including loop address and type. The course has no live debug measurements.",
+              "hint": "Use the manufacturer’s stated scope; avoid assuming a different panel behaves the same way.",
+              "guide": [
+                "Section 8.5.1.11 describes the selected device data record, including loop address and type. The course has no live debug measurements."
+              ],
+              "sourceIds": [
+                "device-data"
+              ],
+              "answerFeedback": {
+                "a": "That is the documented scope for this CAST panel.",
+                "b": "Section 8.5.1.11 describes the selected device data record, including loop address and type. The course has no live debug measurements.",
+                "c": "Section 8.5.1.11 describes the selected device data record, including loop address and type. The course has no live debug measurements."
+              }
+            },
+            {
+              "id": "field-cast-zfp-service-round-preserve",
+              "kind": "question",
+              "skill": "field-cast-zfp-service-device",
+              "theory": true,
+              "required": false,
+              "prompt": "What should remain intact when Find New Devices adds the pre-wired spare?",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Existing stored names and zone/group assignments"
+                },
+                {
+                  "id": "b",
+                  "text": "Only the new spare’s description"
+                },
+                {
+                  "id": "c",
+                  "text": "Nothing; the function erases the loop first"
+                }
+              ],
+              "correctOptionId": "a",
+              "explanation": "The documented new-device function retains existing stored loop data.",
+              "wrongFeedback": "The documented new-device function retains existing stored loop data.",
+              "hint": "Use the manufacturer’s stated scope; avoid assuming a different panel behaves the same way.",
+              "guide": [
+                "The documented new-device function retains existing stored loop data."
+              ],
+              "sourceIds": [
+                "spare"
+              ],
+              "answerFeedback": {
+                "a": "That is the documented scope for this CAST panel.",
+                "b": "The documented new-device function retains existing stored loop data.",
+                "c": "The documented new-device function retains existing stored loop data."
+              }
+            },
+            {
+              "id": "field-cast-zfp-service-round-wait",
+              "kind": "question",
+              "skill": "field-cast-zfp-service-device",
+              "theory": true,
+              "required": false,
+              "prompt": "The fictional search finishes immediately. What does the real manual also require?",
+              "options": [
+                {
+                  "id": "b",
+                  "text": "Treating the instant demo result as a live timing guarantee"
+                },
+                {
+                  "id": "c",
+                  "text": "Searching all loops simultaneously"
+                },
+                {
+                  "id": "a",
+                  "text": "Waiting for completion and then at least five minutes for device synchronisation"
+                }
+              ],
+              "correctOptionId": "a",
+              "explanation": "Section 8.6.2 says to wait for completion, then at least five minutes for synchronisation. No forced timer or live operation is simulated here.",
+              "wrongFeedback": "Section 8.6.2 says to wait for completion, then at least five minutes for synchronisation. No forced timer or live operation is simulated here.",
+              "hint": "Use the manufacturer’s stated scope; avoid assuming a different panel behaves the same way.",
+              "guide": [
+                "Section 8.6.2 says to wait for completion, then at least five minutes for synchronisation. No forced timer or live operation is simulated here."
+              ],
+              "sourceIds": [
+                "spare"
+              ],
+              "answerFeedback": {
+                "a": "That is the documented scope for this CAST panel.",
+                "b": "Section 8.6.2 says to wait for completion, then at least five minutes for synchronisation. No forced timer or live operation is simulated here.",
+                "c": "Section 8.6.2 says to wait for completion, then at least five minutes for synchronisation. No forced timer or live operation is simulated here."
+              }
+            }
+          ]
+        }
+      ],
+      "displayCorrections": {
+        "field-cast-zfp-service-a-mount": {
+          "prompt": "What mounting-height limit does this CAST engineer manual state?",
+          "explanation": "Section 5.5 states a mounting height no greater than 2 m. It does not identify that figure as a top-of-box or bottom-of-box datum. Section 5.2 also calls for an accessible, prominent position; this is manufacturer guidance for this panel, not a universal standard.",
+          "hint": "Use the manufacturer’s wording: a mounting-height limit, without inventing a datum."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1299 @@
+{
+  "profileId": "kentec-taktis",
+  "title": "Kentec Taktis",
+  "baseline": "Taktis MAN-1154GEN Rev 02 and MAN-1169GEN Rev 01",
+  "scope": "Kentec Taktis touchscreen. General indications, user controls and diagnostic readouts are mapped against the operating and installation manuals. Existing fictional trainer routes are unchanged. The temporary practice clock can be edited and applied or cancelled; no real equipment or recorded events are changed. Local Panel Tests previews and GUI brightness are visual demonstrations only; the internal buzzer is not simulated.",
+  "panelModels": [
+    "Kentec Taktis touchscreen"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "install",
+      "title": "Taktis Installation and Commissioning Manual",
+      "publisher": "Kentec",
+      "edition": "MAN-1154GEN Rev 02",
+      "url": "https://www.spy-shop.ro/media/custom/upload/_RO_Manual_de_instalare_Centrala_de_incendiu_analog-adresabila_Kentec_Taktis_TABED23110A1.pdf",
+      "totalPdfPages": 122
+    },
+    {
+      "id": "user",
+      "title": "Taktis Operation Manual",
+      "publisher": "Kentec",
+      "edition": "MAN-1169GEN Rev 01",
+      "url": "https://www.spy-shop.ro/media/custom/upload/_RO_Manual_de_utilizare_Centrala_de_incendiu_analog-adresabila_Kentec_Taktis_TABED23110A1.pdf",
+      "totalPdfPages": 14
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Choose by the touchscreen label. Numbers in the manual and example device references are not keypad shortcuts.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "More / Back",
+      "action": "Browse the fictional information pages."
+    },
+    {
+      "keys": "More Details",
+      "action": "Inspect the selected sample event or device without changing it."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "controls",
+      "parentId": "authorised",
+      "label": "User Controls",
+      "kind": "menu",
+      "order": 1,
+      "simulationStatus": "implemented",
+      "summary": "Offline read-only subset of the documented touchscreen controls.",
+      "access": "Fictional User Controls",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 83,
+          "printedPage": "79"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 8,
+          "printedPage": "6"
+        }
+      ]
+    },
+    {
+      "id": "system-info",
+      "parentId": "controls",
+      "label": "System Information",
+      "kind": "menu",
+      "order": 2,
+      "simulationStatus": "implemented",
+      "summary": "Read the controller list, separate firmware page and sample alarm counter.",
+      "access": "Fictional User Controls",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 81,
+          "printedPage": "77"
+        }
+      ]
+    },
+    {
+      "id": "controller-status",
+      "parentId": "system-info",
+      "label": "Controller and software status",
+      "kind": "status",
+      "order": 3,
+      "simulationStatus": "implemented",
+      "summary": "Read fictional services, controller statuses and the graphical interface version.",
+      "access": "Fictional User Controls",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 81,
+          "printedPage": "77"
+        }
+      ]
+    },
+    {
+      "id": "board-firmware",
+      "parentId": "system-info",
+      "label": "Board firmware and software",
+      "kind": "status",
+      "order": 4,
+      "simulationStatus": "implemented",
+      "summary": "Use More to read fictional board A and B firmware and software information for boards C to F.",
+      "access": "Fictional User Controls",
+      "aliases": [
+        "firmware versions",
+        "board revisions"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 82,
+          "printedPage": "78"
+        }
+      ]
+    },
+    {
+      "id": "board-a",
+      "parentId": "board-firmware",
+      "label": "Board A firmware",
+      "kind": "status",
+      "order": 5,
+      "simulationStatus": "implemented",
+      "summary": "A read-only fictional installed or not-fitted board row.",
+      "access": "Fictional User Controls",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 82,
+          "printedPage": "78"
+        }
+      ]
+    },
+    {
+      "id": "board-b",
+      "parentId": "board-firmware",
+      "label": "Board B firmware",
+      "kind": "status",
+      "order": 6,
+      "simulationStatus": "implemented",
+      "summary": "A read-only fictional installed or not-fitted board row.",
+      "access": "Fictional User Controls",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 82,
+          "printedPage": "78"
+        }
+      ]
+    },
+    {
+      "id": "board-c",
+      "parentId": "board-firmware",
+      "label": "Board C software",
+      "kind": "status",
+      "order": 7,
+      "simulationStatus": "implemented",
+      "summary": "A read-only fictional installed or not-fitted board row.",
+      "access": "Fictional User Controls",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 82,
+          "printedPage": "78"
+        }
+      ]
+    },
+    {
+      "id": "board-d",
+      "parentId": "board-firmware",
+      "label": "Board D software",
+      "kind": "status",
+      "order": 8,
+      "simulationStatus": "implemented",
+      "summary": "A read-only fictional installed or not-fitted board row.",
+      "access": "Fictional User Controls",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 82,
+          "printedPage": "78"
+        }
+      ]
+    },
+    {
+      "id": "board-e",
+      "parentId": "board-firmware",
+      "label": "Board E software",
+      "kind": "status",
+      "order": 9,
+      "simulationStatus": "implemented",
+      "summary": "A read-only fictional installed or not-fitted board row.",
+      "access": "Fictional User Controls",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 82,
+          "printedPage": "78"
+        }
+      ]
+    },
+    {
+      "id": "board-f",
+      "parentId": "board-firmware",
+      "label": "Board F software",
+      "kind": "status",
+      "order": 10,
+      "simulationStatus": "implemented",
+      "summary": "A read-only fictional installed or not-fitted board row.",
+      "access": "Fictional User Controls",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 82,
+          "printedPage": "78"
+        }
+      ]
+    },
+    {
+      "id": "alarm-counter",
+      "parentId": "system-info",
+      "label": "Alarm Counter",
+      "kind": "status",
+      "order": 11,
+      "simulationStatus": "implemented",
+      "summary": "The third information screen shows a fictional counter, not a count of active fires.",
+      "access": "Fictional User Controls",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 82,
+          "printedPage": "78"
+        }
+      ]
+    },
+    {
+      "id": "event-log",
+      "parentId": "controls",
+      "label": "View Event Log",
+      "kind": "menu",
+      "order": 12,
+      "simulationStatus": "implemented",
+      "summary": "Choose a history filter and read details for a sample event.",
+      "access": "Fictional User Controls",
+      "aliases": [
+        "event history"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 83,
+          "printedPage": "79"
+        }
+      ]
+    },
+    {
+      "id": "fire-events",
+      "parentId": "event-log",
+      "label": "Fire Events",
+      "kind": "status",
+      "order": 13,
+      "simulationStatus": "implemented",
+      "summary": "Shows the selected class of fictional historic records.",
+      "access": "Fictional User Controls",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 83,
+          "printedPage": "79"
+        }
+      ]
+    },
+    {
+      "id": "fault-events",
+      "parentId": "event-log",
+      "label": "Fault Events",
+      "kind": "status",
+      "order": 14,
+      "simulationStatus": "implemented",
+      "summary": "Shows the selected class of fictional historic records.",
+      "access": "Fictional User Controls",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 83,
+          "printedPage": "79"
+        }
+      ]
+    },
+    {
+      "id": "all-events",
+      "parentId": "event-log",
+      "label": "All Events",
+      "kind": "status",
+      "order": 15,
+      "simulationStatus": "implemented",
+      "summary": "Shows the selected class of fictional historic records.",
+      "access": "Fictional User Controls",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 83,
+          "printedPage": "79"
+        }
+      ]
+    },
+    {
+      "id": "event-detail",
+      "parentId": "event-log",
+      "label": "More Details",
+      "kind": "status",
+      "order": 16,
+      "simulationStatus": "implemented",
+      "summary": "Read the displayed sample event’s time, context and location details.",
+      "access": "Fictional User Controls",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 83,
+          "printedPage": "79"
+        }
+      ]
+    },
+    {
+      "id": "event-options",
+      "parentId": "event-log",
+      "label": "More Options",
+      "kind": "reference",
+      "order": 17,
+      "simulationStatus": "reference-only",
+      "summary": "Visible label in the source illustration. Further options are not reproduced.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 83,
+          "printedPage": "79"
+        }
+      ]
+    },
+    {
+      "id": "view-devices",
+      "parentId": "controls",
+      "label": "View Devices",
+      "kind": "menu",
+      "order": 18,
+      "simulationStatus": "implemented",
+      "summary": "Select by loop or zone, apply device-type filters and read an individual sample.",
+      "access": "Fictional User Controls",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "by-loop",
+      "parentId": "view-devices",
+      "label": "Loop",
+      "kind": "selection",
+      "order": 19,
+      "simulationStatus": "implemented",
+      "summary": "Select a fictional loop. The trainer models two example loops, not maximum panel capacity.",
+      "access": "Fictional User Controls",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "by-zone",
+      "parentId": "view-devices",
+      "label": "Zone",
+      "kind": "selection",
+      "order": 20,
+      "simulationStatus": "implemented",
+      "summary": "Select one of the example zones.",
+      "access": "Fictional User Controls",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "device-type",
+      "parentId": "view-devices",
+      "label": "Device type",
+      "kind": "selection",
+      "order": 21,
+      "simulationStatus": "implemented",
+      "summary": "Narrow the example list by one or more device types.",
+      "access": "Fictional User Controls",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "device-details",
+      "parentId": "view-devices",
+      "label": "More Details",
+      "kind": "status",
+      "order": 22,
+      "simulationStatus": "implemented",
+      "summary": "Read a selected fictional device without changing it.",
+      "access": "Fictional User Controls",
+      "aliases": [
+        "device status",
+        "device details"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "panel-tests",
+      "parentId": "controls",
+      "label": "Panel Tests",
+      "kind": "menu",
+      "order": 23,
+      "simulationStatus": "implemented",
+      "summary": "Open fictional LED and LCD visual previews, then stop or back out. No hardware or buzzer is activated.",
+      "access": "Level 2 · local visual practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "gui-settings",
+      "parentId": "controls",
+      "label": "GUI Settings",
+      "kind": "menu",
+      "order": 24,
+      "simulationStatus": "implemented",
+      "summary": "Open the local appearance demo. Only simulated screen brightness is adjustable; keypress buzzer is a source reference.",
+      "access": "Level 2 · local visual practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "normal",
+      "parentId": null,
+      "label": "Fire System Normal",
+      "kind": "status",
+      "order": 25,
+      "simulationStatus": "reference-only",
+      "summary": "General display when there are no active indications requiring attention.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 3,
+          "printedPage": "1"
+        }
+      ]
+    },
+    {
+      "id": "normal-left-indicators",
+      "parentId": "normal",
+      "label": "Left Indicators",
+      "kind": "status",
+      "order": 26,
+      "simulationStatus": "reference-only",
+      "summary": "Recognise the fascia fire, fault, disablement and system indicators alongside the touchscreen.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 3,
+          "printedPage": "1"
+        }
+      ]
+    },
+    {
+      "id": "normal-right-indicators",
+      "parentId": "normal",
+      "label": "Right Indicators",
+      "kind": "status",
+      "order": 27,
+      "simulationStatus": "reference-only",
+      "summary": "Recognise routing, test and power indicators according to installed options.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 4,
+          "printedPage": "2"
+        }
+      ]
+    },
+    {
+      "id": "normal-user-group",
+      "parentId": "normal",
+      "label": "No User Group",
+      "kind": "status",
+      "order": 28,
+      "simulationStatus": "reference-only",
+      "summary": "Status of the unauthorised viewing context.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 4,
+          "printedPage": "2"
+        }
+      ]
+    },
+    {
+      "id": "authorised",
+      "parentId": null,
+      "label": "Access Level 2 / Key Level 2",
+      "kind": "status",
+      "order": 29,
+      "simulationStatus": "reference-only",
+      "summary": "Two authorised contexts that the bottom of the display may show. No sign-in or access procedures.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 5,
+          "printedPage": "3"
+        }
+      ]
+    },
+    {
+      "id": "fire-condition",
+      "parentId": null,
+      "label": "Fire condition",
+      "kind": "menu",
+      "order": 30,
+      "simulationStatus": "reference-only",
+      "summary": "Alarm display with distinct indication and control areas. This is not the historic log.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 6,
+          "printedPage": "4"
+        }
+      ]
+    },
+    {
+      "id": "fire-buzzer",
+      "parentId": "fire-condition",
+      "label": "Buzzer Silence",
+      "kind": "reference",
+      "order": 31,
+      "simulationStatus": "reference-only",
+      "summary": "Internal buzzer control label; distinct from site alarm sounders.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 6,
+          "printedPage": "4"
+        }
+      ]
+    },
+    {
+      "id": "fire-silence",
+      "parentId": "fire-condition",
+      "label": "Silence Alarms",
+      "kind": "reference",
+      "order": 32,
+      "simulationStatus": "reference-only",
+      "summary": "Site alarm control label; recognition only.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 6,
+          "printedPage": "4"
+        }
+      ]
+    },
+    {
+      "id": "fire-resound",
+      "parentId": "fire-condition",
+      "label": "Re-Sound Alarms",
+      "kind": "reference",
+      "order": 33,
+      "simulationStatus": "reference-only",
+      "summary": "Alternate alarm control shown where applicable.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 6,
+          "printedPage": "4"
+        }
+      ]
+    },
+    {
+      "id": "fire-reset",
+      "parentId": "fire-condition",
+      "label": "Reset System",
+      "kind": "reference",
+      "order": 34,
+      "simulationStatus": "reference-only",
+      "summary": "Reset control label. No live fire response instructions.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 7,
+          "printedPage": "5"
+        }
+      ]
+    },
+    {
+      "id": "authorised-log-out",
+      "parentId": "authorised",
+      "label": "Logout",
+      "kind": "reference",
+      "order": 35,
+      "simulationStatus": "reference-only",
+      "summary": "Label for leaving the authorised view.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 7,
+          "printedPage": "5"
+        }
+      ]
+    },
+    {
+      "id": "disablements",
+      "parentId": "controls",
+      "label": "Disablements",
+      "kind": "menu",
+      "order": 36,
+      "simulationStatus": "reference-only",
+      "summary": "Configuration-dependent categories in User Controls, listed for recognition rather than equipment operation.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 8,
+          "printedPage": "6"
+        }
+      ]
+    },
+    {
+      "id": "disable-zones",
+      "parentId": "disablements",
+      "label": "Zones",
+      "kind": "reference",
+      "order": 37,
+      "simulationStatus": "reference-only",
+      "summary": "Zone category.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 9,
+          "printedPage": "7"
+        }
+      ]
+    },
+    {
+      "id": "disable-devices",
+      "parentId": "disablements",
+      "label": "Devices",
+      "kind": "menu",
+      "order": 38,
+      "simulationStatus": "reference-only",
+      "summary": "The device category separates selection by zone and by loop.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 9,
+          "printedPage": "7"
+        }
+      ]
+    },
+    {
+      "id": "disable-devices-zone",
+      "parentId": "disable-devices",
+      "label": "By Zone",
+      "kind": "reference",
+      "order": 39,
+      "simulationStatus": "reference-only",
+      "summary": "Device grouping by zone.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 9,
+          "printedPage": "7"
+        }
+      ]
+    },
+    {
+      "id": "disable-devices-loop",
+      "parentId": "disable-devices",
+      "label": "By Loop",
+      "kind": "reference",
+      "order": 40,
+      "simulationStatus": "reference-only",
+      "summary": "Device grouping by fitted loop.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 10,
+          "printedPage": "8"
+        }
+      ]
+    },
+    {
+      "id": "disable-devices-types",
+      "parentId": "disable-devices-loop",
+      "label": "Device types",
+      "kind": "reference",
+      "order": 41,
+      "simulationStatus": "reference-only",
+      "summary": "Filter choices depend on devices fitted to the selected loop.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 10,
+          "printedPage": "8"
+        }
+      ]
+    },
+    {
+      "id": "disable-all-sounders",
+      "parentId": "disablements",
+      "label": "All Sounders",
+      "kind": "reference",
+      "order": 42,
+      "simulationStatus": "reference-only",
+      "summary": "Sounder group label; recognition only.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 10,
+          "printedPage": "8"
+        }
+      ]
+    },
+    {
+      "id": "disable-panel-outputs",
+      "parentId": "disablements",
+      "label": "Panel Outputs",
+      "kind": "reference",
+      "order": 43,
+      "simulationStatus": "reference-only",
+      "summary": "Individual panel output category; recognition only.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 10,
+          "printedPage": "8"
+        }
+      ]
+    },
+    {
+      "id": "disable-all-outputs",
+      "parentId": "disablements",
+      "label": "All Outputs",
+      "kind": "reference",
+      "order": 44,
+      "simulationStatus": "reference-only",
+      "summary": "Output aggregate label; recognition only.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "9"
+        }
+      ]
+    },
+    {
+      "id": "disable-plant-outputs",
+      "parentId": "disablements",
+      "label": "All Plant Outputs",
+      "kind": "reference",
+      "order": 45,
+      "simulationStatus": "reference-only",
+      "summary": "Plant output aggregate label; recognition only.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "9"
+        }
+      ]
+    },
+    {
+      "id": "test-zones",
+      "parentId": "controls",
+      "label": "Test Zones",
+      "kind": "menu",
+      "order": 46,
+      "simulationStatus": "reference-only",
+      "summary": "Zone-test screens and their status areas in operating manual section 3.",
+      "access": "Operator reference",
+      "aliases": [
+        "walk test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "9"
+        }
+      ]
+    },
+    {
+      "id": "test-zone-selection",
+      "parentId": "test-zones",
+      "label": "Zone selection",
+      "kind": "reference",
+      "order": 47,
+      "simulationStatus": "reference-only",
+      "summary": "Zone selection is distinct from the active test count.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "9"
+        }
+      ]
+    },
+    {
+      "id": "test-zone-audible",
+      "parentId": "test-zones",
+      "label": "Sounders option",
+      "kind": "reference",
+      "order": 48,
+      "simulationStatus": "reference-only",
+      "summary": "Audible-mode field label; no live test procedure.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "9"
+        }
+      ]
+    },
+    {
+      "id": "test-zone-active",
+      "parentId": "test-zones",
+      "label": "Zones in Test",
+      "kind": "status",
+      "order": 49,
+      "simulationStatus": "reference-only",
+      "summary": "Top-bar count and detail list show which zones are in test.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 12,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "test-zone-exit",
+      "parentId": "test-zones",
+      "label": "Restore All",
+      "kind": "reference",
+      "order": 50,
+      "simulationStatus": "reference-only",
+      "summary": "One of the documented end-of-test screen labels.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 12,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "test-zone-enable",
+      "parentId": "test-zones",
+      "label": "Enable",
+      "kind": "reference",
+      "order": 51,
+      "simulationStatus": "reference-only",
+      "summary": "Per-row end-of-test control label.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 12,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "set-date-time",
+      "parentId": "controls",
+      "label": "Set Date & Time",
+      "kind": "menu",
+      "order": 52,
+      "simulationStatus": "implemented",
+      "summary": "Open the local demo clock, adjust fields with arrows, then Apply or Cancel. No live clock, pre-existing event timestamps or protection settings are changed.",
+      "access": "Level 2 · local training clock",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 12,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "set-date-field",
+      "parentId": "set-date-time",
+      "label": "Date",
+      "kind": "setting",
+      "order": 53,
+      "simulationStatus": "implemented",
+      "summary": "Adjust Day, Month and Year within the demo calendar. Apply keeps the local draft; Cancel leaves the previous date.",
+      "access": "Level 2 · local training clock",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 12,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "set-time-field",
+      "parentId": "set-date-time",
+      "label": "Time",
+      "kind": "setting",
+      "order": 54,
+      "simulationStatus": "implemented",
+      "summary": "Adjust Hour, Minute and Second within the demo clock. Apply keeps the local draft; Cancel leaves the previous time.",
+      "access": "Level 2 · local training clock",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 12,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "panel-test-indicators",
+      "parentId": "panel-tests",
+      "label": "LED visual preview",
+      "kind": "status",
+      "order": 55,
+      "simulationStatus": "implemented",
+      "summary": "Show a representative set of illuminated indicator samples, not a current alarm or fault. The documented internal buzzer is a separate reference-only item.",
+      "access": "Level 2 · local visual practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "panel-test-lcd",
+      "parentId": "panel-tests",
+      "label": "LCD display",
+      "kind": "status",
+      "order": 56,
+      "simulationStatus": "implemented",
+      "summary": "Show sample letters and numbers to check character presentation in the simulated LCD.",
+      "access": "Level 2 · local visual practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "gui-screen",
+      "parentId": "gui-settings",
+      "label": "Screen brightness",
+      "kind": "setting",
+      "order": 57,
+      "simulationStatus": "implemented",
+      "summary": "Choose Automatic or Manual. Manual uses FINDR brightness presets; Automatic previews a standard level without reading an ambient sensor.",
+      "access": "Level 2 · local visual practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "gui-buzzer",
+      "parentId": "gui-settings",
+      "label": "Keypress buzzer",
+      "kind": "setting",
+      "order": 58,
+      "simulationStatus": "reference-only",
+      "summary": "Key feedback setting, separate from any alarm buzzer controls.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "panel-software-version",
+      "parentId": "controller-status",
+      "label": "Software Version",
+      "kind": "status",
+      "order": 59,
+      "simulationStatus": "reference-only",
+      "summary": "Panel software revision field.",
+      "access": "Installation reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 81,
+          "printedPage": "77"
+        }
+      ]
+    },
+    {
+      "id": "panel-file-manager",
+      "parentId": "controller-status",
+      "label": "File Manager",
+      "kind": "status",
+      "order": 60,
+      "simulationStatus": "reference-only",
+      "summary": "Controller information for the file-manager component.",
+      "access": "Installation reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 81,
+          "printedPage": "77"
+        }
+      ]
+    },
+    {
+      "id": "panel-led-controller",
+      "parentId": "controller-status",
+      "label": "LED Controller",
+      "kind": "status",
+      "order": 61,
+      "simulationStatus": "reference-only",
+      "summary": "Revision information for the indicator controller.",
+      "access": "Installation reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 81,
+          "printedPage": "77"
+        }
+      ]
+    },
+    {
+      "id": "panel-io-controller",
+      "parentId": "controller-status",
+      "label": "I/O Board Controller",
+      "kind": "status",
+      "order": 62,
+      "simulationStatus": "reference-only",
+      "summary": "Revision information for the panel I/O controller.",
+      "access": "Installation reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 81,
+          "printedPage": "77"
+        }
+      ]
+    },
+    {
+      "id": "panel-config-manager",
+      "parentId": "controller-status",
+      "label": "Configuration Manager",
+      "kind": "status",
+      "order": 63,
+      "simulationStatus": "reference-only",
+      "summary": "Configuration-manager revision information; not an editing guide.",
+      "access": "Installation reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 81,
+          "printedPage": "77"
+        }
+      ]
+    },
+    {
+      "id": "panel-event-component",
+      "parentId": "controller-status",
+      "label": "Event Log component",
+      "kind": "status",
+      "order": 64,
+      "simulationStatus": "reference-only",
+      "summary": "Component status label distinct from stored event views.",
+      "access": "Installation reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 81,
+          "printedPage": "77"
+        }
+      ]
+    },
+    {
+      "id": "test-details-view",
+      "parentId": "test-zones",
+      "label": "Details View",
+      "kind": "status",
+      "order": 65,
+      "simulationStatus": "reference-only",
+      "summary": "Summary of the zone selection.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "9"
+        }
+      ]
+    },
+    {
+      "id": "test-more-details",
+      "parentId": "test-zone-active",
+      "label": "More Details",
+      "kind": "status",
+      "order": 66,
+      "simulationStatus": "reference-only",
+      "summary": "Additional information on zones currently in test.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 12,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "panel-test-buzzer",
+      "parentId": "panel-tests",
+      "label": "Internal buzzer test",
+      "kind": "reference",
+      "order": 67,
+      "simulationStatus": "reference-only",
+      "summary": "The manual includes the internal buzzer in the interface test. No audio or equipment output is simulated.",
+      "access": "Operator reference",
+      "aliases": [
+        "buzzer test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "11"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Documented operator overview, alarm menus and the User Controls branches. Existing simulator-supported screens remain marked separately from source references.",
+    "mappedAreas": [
+      "System Information",
+      "Event Log",
+      "View Devices",
+      "General indications and authorised role display",
+      "Disablement categories and test status",
+      "Clock, interface settings and panel test categories",
+      "Set Date & Time · temporary local practice",
+      "Panel Tests and GUI brightness · temporary local visual practice"
+    ],
+    "excludedAreas": [
+      "Live operations, credentials, external configuration tools and installation-specific I/O settings."
+    ],
+    "confidence": "Manufacturer manuals and simulator verified. No physical-panel verification.",
+    "hardwareVerified": false
+  },
+  "gaps": [
+    {
+      "id": "event-options-evidence",
+      "title": "Additional event-log options",
+      "question": "Which exact options are available on this revision?",
+      "reason": "The current illustration confirms the label, not the complete route.",
+      "neededEvidence": "Exact-version screenshots or manual details.",
+      "affectedNodeIds": [
+        "event-options"
+      ]
+    }
+  ]
+}

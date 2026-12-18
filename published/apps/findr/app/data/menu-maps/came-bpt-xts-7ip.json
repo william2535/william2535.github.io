@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "profileId": "came-bpt-xts-7ip",
+  "title": "CAME BPT XTS 7IP BK WIFI",
+  "baseline": "FB01265-EN · 02/2020",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "CAME BPT XTS 7IP BK WIFI"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "CAME BPT XTS 7IP BK WIFI operating documentation",
+      "publisher": "CAME",
+      "edition": "FB01265-EN · 02/2020",
+      "url": "https://came-cdn.thron.com/static/JMZIZT__FB01265-EN_VFKTSP.pdf?response-content-disposition=inline%3Bfilename%3D%22CAME_manual_FB01265-EN.pdf%22&xseo=",
+      "totalPdfPages": 28
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Scroll sample records",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Touch the tile or playback icon",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Back",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "call-register",
+      "parentId": null,
+      "label": "Call register",
+      "kind": "status",
+      "order": 1,
+      "summary": "Read the sample caller, date, time and call type.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Resident · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 10
+        }
+      ]
+    },
+    {
+      "id": "missed-call",
+      "parentId": "call-register",
+      "label": "Missed call",
+      "kind": "status",
+      "order": 2,
+      "summary": "Recognise a missed call without returning it.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Resident · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 10
+        }
+      ]
+    },
+    {
+      "id": "video-recording",
+      "parentId": null,
+      "label": "Video Recording",
+      "kind": "status",
+      "order": 3,
+      "summary": "Open the answering service’s saved message list in the trainer.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Resident · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9
+        }
+      ]
+    },
+    {
+      "id": "preview",
+      "parentId": "video-recording",
+      "label": "View video message",
+      "kind": "command",
+      "order": 4,
+      "summary": "Play the generated example, not a real recording.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Resident · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Call register",
+      "Missed call",
+      "Video Recording",
+      "View video message"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

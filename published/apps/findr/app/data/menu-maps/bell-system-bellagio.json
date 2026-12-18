@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "profileId": "bell-system-bellagio",
+  "title": "Bell System Bellagio BGP-VIDEO",
+  "baseline": "PD–280 Issue 2A",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Bell System Bellagio BGP-VIDEO"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Bell System Bellagio BGP-VIDEO operating documentation",
+      "publisher": "Bell System",
+      "edition": "PD–280 Issue 2A",
+      "url": "https://cdn.adiglobaldistribution.co.uk/pim/Original/10111/BGP-VIDEO-F_PR_User-Manual.pdf",
+      "totalPdfPages": 40
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Number buttons or Reception",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Bell key",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Cancel",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "call",
+      "parentId": null,
+      "label": "Call a flat",
+      "kind": "command",
+      "order": 1,
+      "summary": "Use a fictional flat number and the bell control to practise reading call progress.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Visitor · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 26
+        }
+      ]
+    },
+    {
+      "id": "reception",
+      "parentId": null,
+      "label": "Reception",
+      "kind": "command",
+      "order": 2,
+      "summary": "Try a fictional desk call. Reception is shown only where the installation is configured for it.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Visitor · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 24
+        }
+      ]
+    },
+    {
+      "id": "cancel",
+      "parentId": "call",
+      "label": "Cancel",
+      "kind": "command",
+      "order": 3,
+      "summary": "Return to standby in the sample that represents compatible call cancellation.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Visitor · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 26
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Call a flat",
+      "Reception",
+      "Cancel"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

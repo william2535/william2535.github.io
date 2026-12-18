@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "profileId": "aritech-ats1110a-log",
+  "title": "Aritech Advisor Advanced ATS1110A",
+  "baseline": "466-2526 (EN) Rev C",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Aritech Advisor Advanced ATS1110A"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Aritech Advisor Advanced ATS1110A operating documentation",
+      "publisher": "Aritech",
+      "edition": "466-2526 (EN) Rev C",
+      "url": "https://www.ibdglobal.pt/resources/FileUploads/Produtos/ibd-ats1500a-ip-mm_guia-rapido-util_en.pdf",
+      "totalPdfPages": 4
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Up / Down",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Enter",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Clear",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "display-logs",
+      "parentId": null,
+      "label": "Display logs",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the documented log menu in the already-authorized practice.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 3
+        }
+      ]
+    },
+    {
+      "id": "all",
+      "parentId": "display-logs",
+      "label": "All",
+      "kind": "selection",
+      "order": 2,
+      "summary": "Browse all of the sample records.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 3
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "parentId": "all",
+      "label": "Event details",
+      "kind": "status",
+      "order": 3,
+      "summary": "Move through fictional events and open the selected entry.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 3
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Display logs",
+      "All",
+      "Event details"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

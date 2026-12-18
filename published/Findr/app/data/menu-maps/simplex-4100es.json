@@ -1,0 +1,393 @@
+{
+  "profileId": "simplex-4100es",
+  "title": "Simplex 4100ES Color ES",
+  "baseline": "ES Touch Screen Display Operator Guide · 579-1329 Rev. A",
+  "scope": "Color ES display only, not the 2×40 LCD, InfoAlarm or 4100ESi. Seven read-only reports use fictional values, including an example remote annunciator.",
+  "panelModels": [
+    "4100ES with Color ES Touch Screen Display"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "ES Touch Screen Display Operator Guide · 579-1329 Rev. A",
+      "publisher": "Simplex / Johnson Controls",
+      "edition": "ES Touch Screen Display Operator Guide · 579-1329 Rev. A",
+      "url": "https://docs.johnsoncontrols.com/simplex/api/khub/documents/dTwmsRFQ_x5d7pDvKG4xeA/content",
+      "totalPdfPages": 30
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Use the displayed labels. Section and page numbers are references, not keypad shortcuts.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Menu",
+      "action": "Open the trainer’s touchscreen menu."
+    },
+    {
+      "keys": "Back",
+      "action": "Return to the last report tile. Home returns to the currently loaded scenario."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "menu",
+      "parentId": null,
+      "label": "Main Menu",
+      "kind": "menu",
+      "order": 1,
+      "simulationStatus": "implemented",
+      "summary": "The trainer opens its main menu from the touchscreen Menu control.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "system-info",
+      "parentId": "menu",
+      "label": "System Info",
+      "kind": "menu",
+      "order": 2,
+      "simulationStatus": "implemented",
+      "summary": "The guide’s figure and table distinguish four reports simulated here from the remaining information tiles.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "system information"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "card-revisions",
+      "parentId": "system-info",
+      "label": "Card Revisions",
+      "kind": "status",
+      "order": 3,
+      "simulationStatus": "implemented",
+      "summary": "Read the installed demo modules and their example revisions.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "module versions",
+        "hardware revisions"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "software-revisions",
+      "parentId": "system-info",
+      "label": "Software Revisions",
+      "kind": "status",
+      "order": 4,
+      "simulationStatus": "implemented",
+      "summary": "Compare the example panel and touchscreen software revisions.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "firmware revision",
+        "panel software version"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "panel-serial",
+      "parentId": "system-info",
+      "label": "Panel Serial Number",
+      "kind": "status",
+      "order": 5,
+      "simulationStatus": "implemented",
+      "summary": "Distinguish a sample panel identifier from the revision number.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "serial number"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "card-status",
+      "parentId": "system-info",
+      "label": "Card Status",
+      "kind": "status",
+      "order": 6,
+      "simulationStatus": "implemented",
+      "summary": "Read status for the example modules.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "module status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "system-files",
+      "parentId": "system-info",
+      "label": "System Files Info",
+      "kind": "status",
+      "order": 7,
+      "simulationStatus": "implemented",
+      "summary": "Read the fictional version of files loaded on a sample remote annunciator; not the same as the panel application revision.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "ip-info",
+      "parentId": "system-info",
+      "label": "IP Info",
+      "kind": "status",
+      "order": 8,
+      "simulationStatus": "implemented",
+      "summary": "Read the fictional ES TSD address. The documentation-only sample is not a connection target.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "ip-gateway",
+      "parentId": "system-info",
+      "label": "IP Gateway Info",
+      "kind": "status",
+      "order": 9,
+      "simulationStatus": "implemented",
+      "summary": "Read a fictional ES TSD gateway and revision; no network configuration is performed.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "panel-setup",
+      "parentId": "menu",
+      "label": "Panel Setup",
+      "kind": "reference",
+      "order": 10,
+      "simulationStatus": "reference-only",
+      "summary": "Documented main-menu label only. This branch is not simulated.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 15,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "alarm-log",
+      "parentId": "menu",
+      "label": "Alarm Log",
+      "kind": "reference",
+      "order": 11,
+      "simulationStatus": "reference-only",
+      "summary": "Documented main-menu label only. This branch is not simulated.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 15,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "trouble-log",
+      "parentId": "menu",
+      "label": "Trouble Log",
+      "kind": "reference",
+      "order": 12,
+      "simulationStatus": "reference-only",
+      "summary": "Documented main-menu label only. This branch is not simulated.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 15,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "point-search",
+      "parentId": "menu",
+      "label": "Search",
+      "kind": "reference",
+      "order": 13,
+      "simulationStatus": "reference-only",
+      "summary": "Documented main-menu label only. This branch is not simulated.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 15,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "diagnostics",
+      "parentId": "menu",
+      "label": "Diagnostics",
+      "kind": "reference",
+      "order": 14,
+      "simulationStatus": "reference-only",
+      "summary": "Documented main-menu label only. This branch is not simulated.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 15,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "user-access",
+      "parentId": "menu",
+      "label": "User Access Level",
+      "kind": "reference",
+      "order": 15,
+      "simulationStatus": "reference-only",
+      "summary": "Documented main-menu label only. This branch is not simulated.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 15,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "lamp-test",
+      "parentId": "menu",
+      "label": "Lamp Test",
+      "kind": "reference",
+      "order": 16,
+      "simulationStatus": "reference-only",
+      "summary": "Documented main-menu label only. This branch is not simulated.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 15,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "report-menu",
+      "parentId": "menu",
+      "label": "Report Menu",
+      "kind": "reference",
+      "order": 17,
+      "simulationStatus": "reference-only",
+      "summary": "Documented main-menu label only. This branch is not simulated.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 15,
+          "printedPage": "13"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "A focused map of the documented menus selected for this experimental build.",
+    "mappedAreas": [
+      "Main Menu",
+      "Card Revisions",
+      "Software Revisions",
+      "Panel Serial Number",
+      "Card Status",
+      "System Files Info",
+      "IP Info",
+      "IP Gateway Info"
+    ],
+    "excludedAreas": [
+      "Main Menu branches outside System Info remain reference only."
+    ],
+    "confidence": "Manufacturer guide checked against the offline simulator. No physical panel verification.",
+    "hardwareVerified": false
+  },
+  "gaps": [
+    {
+      "id": "coverage-limit",
+      "title": "Remaining routes",
+      "question": "Which other reports can be verified for the Color ES display?",
+      "reason": "All seven System Info report labels open fictional values. Other branches are documented but not reproduced.",
+      "neededEvidence": "Exact display variant, firmware and manufacturer page; then check the path in the trainer.",
+      "affectedNodeIds": [
+        "panel-setup",
+        "alarm-log",
+        "trouble-log",
+        "point-search",
+        "diagnostics",
+        "user-access",
+        "lamp-test",
+        "report-menu"
+      ]
+    }
+  ]
+}

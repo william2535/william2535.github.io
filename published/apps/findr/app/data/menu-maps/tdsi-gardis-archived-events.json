@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "profileId": "tdsi-gardis-archived-events",
+  "title": "TDSi GARDiS · Archived Events",
+  "baseline": "UM0105 Issue 9 §5.1",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "TDSi GARDiS · Archived Events"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "TDSi GARDiS · Archived Events operating documentation",
+      "publisher": "TDSi",
+      "edition": "UM0105 Issue 9 §5.1",
+      "url": "https://www.tdsi.co.uk/wp-content/uploads/2021/09/UM0105.GB_GARDiS-User-Manual-_Semi_iss9.pdf"
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Archived Events filter controls",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Get Events",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Clear filters",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "archived",
+      "parentId": null,
+      "label": "Archived Events",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the archived event search on the simulated dashboard.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 11
+        }
+      ]
+    },
+    {
+      "id": "type",
+      "parentId": "archived",
+      "label": "Event type",
+      "kind": "selection",
+      "order": 2,
+      "summary": "Choose the type of fictional records to include.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 11
+        }
+      ]
+    },
+    {
+      "id": "get",
+      "parentId": "archived",
+      "label": "Get Events",
+      "kind": "command",
+      "order": 3,
+      "summary": "Retrieve the matching sample rows.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 11
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Archived Events",
+      "Event type",
+      "Get Events"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

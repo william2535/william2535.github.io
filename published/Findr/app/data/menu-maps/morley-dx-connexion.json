@@ -1,0 +1,1248 @@
+{
+  "profileId": "morley-dx-connexion",
+  "title": "Morley-IAS DX ConneXion",
+  "baseline": "Morley-IAS DX ConneXion User Manual · 996-202-600-3 Rev. 03",
+  "scope": "DX ConneXion DXc family; the Test Build resembles the one-loop DXc1. Operator references follow Rev. 03 for software 1.18 or later. Commission headings are corroborated against the manufacturer’s translated product manual and its English screen examples. Implemented entries correspond to fictional standalone practice; other entries are display references only. Nothing operates a live panel.",
+  "panelModels": [
+    "Morley-IAS DX ConneXion DXc1",
+    "Morley-IAS DX ConneXion DXc2",
+    "Morley-IAS DX ConneXion DXc4"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Morley-IAS DX ConneXion User Manual · 996-202-600-3 Rev. 03",
+      "publisher": "Morley-IAS / Honeywell",
+      "edition": "Morley-IAS DX ConneXion User Manual · 996-202-600-3 Rev. 03",
+      "url": "https://www.plpfire.co.uk/wp-content/uploads/2019/12/Morley-IAS-DX-ConneXion-Fire-Control-Panel-User-Guide.pdf",
+      "totalPdfPages": 38
+    },
+    {
+      "id": "product",
+      "title": "Morley-IAS DX ConneXion Product Manual · 996-203-600-4 Rev. 04 (Turkish edition, English screen labels)",
+      "publisher": "Morley-IAS / Honeywell",
+      "edition": "Morley-IAS DX ConneXion Product Manual · 996-203-600-4 Rev. 04 (Turkish edition, English screen labels)",
+      "url": "https://www.hls-czech.com/~/media/ePresence/Extranet/HLS-Product-DOCUMENTATION/SHARED%20Documentation/Morley/Morley%20IAS/DXC%20Series/Control%20Panels-DXc%20Series--996-203-600-4%20Product%20Manual_TR",
+      "totalPdfPages": 104
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Search by panel wording or report name. Menu labels do not describe how to operate a live system.",
+    "examples": [],
+    "caveats": [
+      "This map does not add simulator routes, access methods or configuration actions."
+    ]
+  },
+  "navigation": [],
+  "nodes": [
+    {
+      "id": "fascia",
+      "parentId": null,
+      "label": "Front-panel indicators",
+      "kind": "menu",
+      "order": 1,
+      "simulationStatus": "reference-only",
+      "summary": "The fascia lamps supplement the LCD and report different panel conditions.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "fascia leds",
+        "panel lights"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 7,
+          "printedPage": "4"
+        }
+      ]
+    },
+    {
+      "id": "indicator-fire",
+      "parentId": "fascia",
+      "label": "Fire indicator",
+      "kind": "status",
+      "order": 2,
+      "simulationStatus": "reference-only",
+      "summary": "Indicates a fire alarm condition. The LCD provides location details.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "fire light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 7,
+          "printedPage": "4"
+        }
+      ]
+    },
+    {
+      "id": "indicator-power",
+      "parentId": "fascia",
+      "label": "Power indicator",
+      "kind": "status",
+      "order": 3,
+      "simulationStatus": "reference-only",
+      "summary": "Indicates the panel has power; it is not a voltage measurement.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "green power led"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 7,
+          "printedPage": "4"
+        }
+      ]
+    },
+    {
+      "id": "indicator-fault",
+      "parentId": "fascia",
+      "label": "Fault indicator",
+      "kind": "status",
+      "order": 4,
+      "simulationStatus": "reference-only",
+      "summary": "General fault indication is separate from dedicated system, sounder and supply fault indicators.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "fault light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 7,
+          "printedPage": "4"
+        }
+      ]
+    },
+    {
+      "id": "indicator-system-fault",
+      "parentId": "fascia",
+      "label": "System Fault indicator",
+      "kind": "status",
+      "order": 5,
+      "simulationStatus": "reference-only",
+      "summary": "Distinguishes a system fault from the general Fault indicator.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "system fault led"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 7,
+          "printedPage": "4"
+        }
+      ]
+    },
+    {
+      "id": "indicator-supply-fault",
+      "parentId": "fascia",
+      "label": "Supply Fault indicator",
+      "kind": "status",
+      "order": 6,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies a power supply fault category. Its detailed display identifies the fault more specifically.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "supply fault led"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 7,
+          "printedPage": "4"
+        }
+      ]
+    },
+    {
+      "id": "indicator-sounder-fault",
+      "parentId": "fascia",
+      "label": "Sounder Fault indicator",
+      "kind": "status",
+      "order": 7,
+      "simulationStatus": "reference-only",
+      "summary": "Separate indication for a sounder fault. An itinerary or action on sounders is not provided.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "sounder fault led"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 7,
+          "printedPage": "4"
+        }
+      ]
+    },
+    {
+      "id": "indicator-disablement",
+      "parentId": "fascia",
+      "label": "Disablement indicator",
+      "kind": "status",
+      "order": 8,
+      "simulationStatus": "reference-only",
+      "summary": "Indicates a disablement condition; this entry only identifies an existing status.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "disablement led"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 7,
+          "printedPage": "4"
+        }
+      ]
+    },
+    {
+      "id": "indicator-test",
+      "parentId": "fascia",
+      "label": "Test indicator",
+      "kind": "status",
+      "order": 9,
+      "simulationStatus": "reference-only",
+      "summary": "Indicates the presence of a test condition and is distinct from an event log entry.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "test mode led"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 7,
+          "printedPage": "4"
+        }
+      ]
+    },
+    {
+      "id": "status",
+      "parentId": null,
+      "label": "Panel status menu",
+      "kind": "menu",
+      "order": 10,
+      "simulationStatus": "implemented",
+      "summary": "The display separates fires, faults, disablements and items in test. Actions form a separate branch.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "status overview",
+        "status counts"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 11,
+          "printedPage": "8"
+        }
+      ]
+    },
+    {
+      "id": "normal",
+      "parentId": "status",
+      "label": "Normal LCD display",
+      "kind": "status",
+      "order": 11,
+      "simulationStatus": "implemented",
+      "summary": "The ordinary status display is distinct from the non-quiescent event screens.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "status normal",
+        "normal state"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 8,
+          "printedPage": "5"
+        }
+      ]
+    },
+    {
+      "id": "event-types",
+      "parentId": "status",
+      "label": "Multiple event types",
+      "kind": "status",
+      "order": 12,
+      "simulationStatus": "reference-only",
+      "summary": "Status can represent more than one category at once; the overview separates those categories.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "multiple status events"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 8,
+          "printedPage": "5"
+        }
+      ]
+    },
+    {
+      "id": "fire-zones",
+      "parentId": "status",
+      "label": "Fire zone alarm display",
+      "kind": "status",
+      "order": 13,
+      "simulationStatus": "reference-only",
+      "summary": "Distinguish fire zone information from a device detail or panel-wide count.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "zone fire alarms",
+        "alarm zone list"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 12,
+          "printedPage": "9"
+        }
+      ]
+    },
+    {
+      "id": "fault-detail",
+      "parentId": "status",
+      "label": "Current fault display",
+      "kind": "status",
+      "order": 14,
+      "simulationStatus": "implemented",
+      "summary": "The LCD shows fault detail. A point fault and a panel supply fault do not identify the same scope.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "fault overlay",
+        "fault details"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "in-test",
+      "parentId": "status",
+      "label": "In Test overview",
+      "kind": "status",
+      "order": 15,
+      "simulationStatus": "implemented",
+      "summary": "Shows that a test condition is present. This is an indication, not a means of starting or stopping it.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "zones in test",
+        "walk test status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "disabled-overview",
+      "parentId": "status",
+      "label": "Disabled overview",
+      "kind": "status",
+      "order": 16,
+      "simulationStatus": "reference-only",
+      "summary": "Shows an existing condition involving unavailable items, not a means of changing it.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "status disabled count"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 14,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "supply-detail",
+      "parentId": "fault-detail",
+      "label": "Power supply fault display",
+      "kind": "status",
+      "order": 17,
+      "simulationStatus": "reference-only",
+      "summary": "Power supply events have distinct displays; use the report wording to distinguish the categories.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "battery fault display",
+        "power supply fault"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 15,
+          "printedPage": "12"
+        }
+      ]
+    },
+    {
+      "id": "device-abbreviations",
+      "parentId": "status",
+      "label": "Device abbreviations",
+      "kind": "status",
+      "order": 18,
+      "simulationStatus": "reference-only",
+      "summary": "The manual provides a key for abbreviations used in event and point displays.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "device type abbreviations",
+        "opt device code"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 15,
+          "printedPage": "12"
+        }
+      ]
+    },
+    {
+      "id": "actions",
+      "parentId": "status",
+      "label": "Actions",
+      "kind": "menu",
+      "order": 19,
+      "simulationStatus": "implemented",
+      "summary": "The user menu groups tests, clock and View. This map covers only recognition and readouts.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "level 2 menu",
+        "authorized user menu"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "run-test",
+      "parentId": "actions",
+      "label": "Run Test",
+      "kind": "menu",
+      "order": 20,
+      "simulationStatus": "implemented",
+      "summary": "The documented test types are distinguished here without activating any tests.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "test menu"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "led-test",
+      "parentId": "run-test",
+      "label": "LEDs",
+      "kind": "status",
+      "order": 21,
+      "simulationStatus": "implemented",
+      "summary": "Advance a paced demo through the fascia indicator lamps and return to Run Test without modifying panel state.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "led test",
+        "lamp test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "lcd-test",
+      "parentId": "run-test",
+      "label": "LCD",
+      "kind": "status",
+      "order": 22,
+      "simulationStatus": "implemented",
+      "summary": "Compare static character patterns and exit, without flashing or sound.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "lcd test",
+        "display check"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "buzzer-test",
+      "parentId": "run-test",
+      "label": "Buzzer",
+      "kind": "status",
+      "order": 23,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies the internal audible indicator test, not the external notification sounder controls.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "internal buzzer test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "zone-test",
+      "parentId": "run-test",
+      "label": "Zones",
+      "kind": "status",
+      "order": 24,
+      "simulationStatus": "implemented",
+      "summary": "Practise a silent fictional test range and clear it. This never operates notification outputs.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "start walk test",
+        "finish walk test",
+        "stop walk test",
+        "zone walk test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": "17"
+        }
+      ]
+    },
+    {
+      "id": "zone-test-range",
+      "parentId": "zone-test",
+      "label": "Zone test range display",
+      "kind": "status",
+      "order": 25,
+      "simulationStatus": "implemented",
+      "summary": "Recognise the range selection and test-state field as different parts of the display.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "first and last zone",
+        "zone range"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": "17"
+        }
+      ]
+    },
+    {
+      "id": "zone-test-state",
+      "parentId": "zone-test",
+      "label": "Zone test condition field",
+      "kind": "status",
+      "order": 26,
+      "simulationStatus": "implemented",
+      "summary": "Read the displayed state as the test condition for the shown range; it does not establish whole-system readiness.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "not in test",
+        "walk test condition"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": "17"
+        }
+      ]
+    },
+    {
+      "id": "outputs-reference",
+      "parentId": "run-test",
+      "label": "Outputs test heading",
+      "kind": "status",
+      "order": 27,
+      "simulationStatus": "reference-only",
+      "summary": "The user manual identifies an engineering-level Outputs test heading. No operation or access is described here.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "output test label"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": "17"
+        }
+      ]
+    },
+    {
+      "id": "clock",
+      "parentId": "actions",
+      "label": "Set Clock",
+      "kind": "status",
+      "order": 28,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies the panel date/time screen label, separate from stored event timestamps. No edits are mapped.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "clock menu",
+        "date time"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 21,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "view",
+      "parentId": "actions",
+      "label": "View",
+      "kind": "menu",
+      "order": 29,
+      "simulationStatus": "implemented",
+      "summary": "The View menu separates point inspection, log, active faults, disablement report, service details, alarm count, Voltages and System Info.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "view menu",
+        "diagnostics"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 25,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "devices",
+      "parentId": "view",
+      "label": "Devices",
+      "kind": "status",
+      "order": 30,
+      "simulationStatus": "implemented",
+      "summary": "Opens the documented point readout category. The real panel may light a device indicator during viewing; this reference does not interact with equipment.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "view devices",
+        "device status",
+        "point report"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 25,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "device-list",
+      "parentId": "devices",
+      "label": "Loop device list",
+      "kind": "status",
+      "order": 31,
+      "simulationStatus": "implemented",
+      "summary": "The list identifies points on the selected loop and differs from the detailed data for a selected point.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "device addresses",
+        "loop devices"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 26,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "device-detail",
+      "parentId": "devices",
+      "label": "Point identity and analogue value",
+      "kind": "status",
+      "order": 32,
+      "simulationStatus": "implemented",
+      "summary": "Detail contains loop, address, device type and analogue status. It is not by itself a judgement on detector performance.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "analogue value",
+        "device address",
+        "loop and address"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 26,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "log",
+      "parentId": "view",
+      "label": "Log",
+      "kind": "status",
+      "order": 33,
+      "simulationStatus": "implemented",
+      "summary": "The newest stored record is shown first. Stored records are distinct from current faults.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "view event log",
+        "view logs",
+        "event history",
+        "historic records"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 26,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "log-records",
+      "parentId": "log",
+      "label": "Event log records",
+      "kind": "status",
+      "order": 34,
+      "simulationStatus": "implemented",
+      "summary": "Treat the selected item as a historic record, not as a current status indication.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "latest event record",
+        "previous log entry"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 26,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "faults",
+      "parentId": "view",
+      "label": "Faults",
+      "kind": "status",
+      "order": 35,
+      "simulationStatus": "implemented",
+      "summary": "Current faults have their own readout, separate from the historical Event Log.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "view faults",
+        "current faults"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 26,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "fault-list-empty",
+      "parentId": "faults",
+      "label": "No faults message",
+      "kind": "status",
+      "order": 36,
+      "simulationStatus": "implemented",
+      "summary": "The manual shows a separate message if the active-fault list is empty.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "no current faults",
+        "empty fault list"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "24"
+        }
+      ]
+    },
+    {
+      "id": "disabled",
+      "parentId": "view",
+      "label": "Disabled",
+      "kind": "status",
+      "order": 37,
+      "simulationStatus": "implemented",
+      "summary": "Reports existing disablements. No control of those points or zones is provided.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "view disablements",
+        "current disablement report"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "24"
+        }
+      ]
+    },
+    {
+      "id": "service-info",
+      "parentId": "view",
+      "label": "Service Info",
+      "kind": "status",
+      "order": 38,
+      "simulationStatus": "reference-only",
+      "summary": "The View list identifies a Service Information heading. This entry does not infer fields not described in the operator index.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [
+        "service information"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 25,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "alarm-count",
+      "parentId": "view",
+      "label": "Alarm Count",
+      "kind": "status",
+      "order": 39,
+      "simulationStatus": "implemented",
+      "summary": "Reports how often the panel entered fire alarm, not the number of stored event rows. The counter is not resettable according to the cited manual.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "alarm counter",
+        "number of alarms"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "24"
+        }
+      ]
+    },
+    {
+      "id": "voltages",
+      "parentId": "view",
+      "label": "Voltages",
+      "kind": "status",
+      "order": 40,
+      "simulationStatus": "implemented",
+      "summary": "Compare three fictional diagnostic values. Not service limits or a maintenance procedure.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "view voltages",
+        "power measurements"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "25"
+        }
+      ]
+    },
+    {
+      "id": "voltage-dc",
+      "parentId": "voltages",
+      "label": "DC VOLT",
+      "kind": "status",
+      "order": 41,
+      "simulationStatus": "implemented",
+      "summary": "DC supply readout from the PSU.",
+      "access": "Fictional emulator practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "25"
+        }
+      ]
+    },
+    {
+      "id": "voltage-charger",
+      "parentId": "voltages",
+      "label": "CHARGER",
+      "kind": "status",
+      "order": 42,
+      "simulationStatus": "implemented",
+      "summary": "Charger output readout, separate from the battery voltage.",
+      "access": "Fictional emulator practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "25"
+        }
+      ]
+    },
+    {
+      "id": "voltage-battery",
+      "parentId": "voltages",
+      "label": "BATTERY VOLTS",
+      "kind": "status",
+      "order": 43,
+      "simulationStatus": "implemented",
+      "summary": "Battery voltage readout, separate from the charger output.",
+      "access": "Fictional emulator practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "25"
+        }
+      ]
+    },
+    {
+      "id": "system-info",
+      "parentId": "view",
+      "label": "System Info",
+      "kind": "status",
+      "order": 44,
+      "simulationStatus": "implemented",
+      "summary": "View example panel identity fields, not hardware data.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "system information",
+        "firmware information",
+        "panel serial"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "25"
+        }
+      ]
+    },
+    {
+      "id": "commission",
+      "parentId": "actions",
+      "label": "Commission",
+      "kind": "menu",
+      "order": 45,
+      "simulationStatus": "implemented",
+      "summary": "Recognise the fictional Commission screen and its linked Loop demo. No real credentials, changes to live equipment, or protective controls.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "engineering menu",
+        "level 3 commission"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 41,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "commission-general",
+      "parentId": "commission",
+      "label": "General Options",
+      "kind": "status",
+      "order": 46,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies the panel-wide options category.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 41,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "commission-loop",
+      "parentId": "commission",
+      "label": "Loop",
+      "kind": "menu",
+      "order": 47,
+      "simulationStatus": "implemented",
+      "summary": "On the single-loop DXc1, the ordinary Commission Loop menu opens the offline Edit Devices list and Learn exercise. No live device settings are changed.",
+      "access": "Fictional emulator practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 41,
+          "printedPage": "31"
+        },
+        {
+          "sourceId": "product",
+          "pdfPage": 45,
+          "printedPage": "35"
+        }
+      ]
+    },
+    {
+      "id": "commission-local-inputs",
+      "parentId": "commission",
+      "label": "Local Inputs",
+      "kind": "status",
+      "order": 48,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies the local input category.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 41,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "commission-local-outputs",
+      "parentId": "commission",
+      "label": "Local Outputs",
+      "kind": "status",
+      "order": 49,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies the local output category without mapping actions.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 41,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "commission-zone",
+      "parentId": "commission",
+      "label": "Zone",
+      "kind": "status",
+      "order": 50,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies the zone heading; the Test Build renders this as Zone Text.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 41,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "commission-logic",
+      "parentId": "commission",
+      "label": "Logic",
+      "kind": "status",
+      "order": 51,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies a logic configuration category, with no editing details.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 41,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "commission-detection",
+      "parentId": "commission",
+      "label": "Detection Modes",
+      "kind": "status",
+      "order": 52,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies the configuration category without describing any setting changes.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 41,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "commission-timers",
+      "parentId": "commission",
+      "label": "7 Day Timers",
+      "kind": "status",
+      "order": 53,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies the timer category without describing edits.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 41,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "commission-panel",
+      "parentId": "commission",
+      "label": "Panel",
+      "kind": "status",
+      "order": 54,
+      "simulationStatus": "reference-only",
+      "summary": "Identifies the panel category inside Commission, distinct from View System Info.",
+      "access": "Manual reference · display recognition only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 41,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "commission-exit",
+      "parentId": "commission",
+      "label": "Exit Commission",
+      "kind": "status",
+      "order": 55,
+      "simulationStatus": "implemented",
+      "summary": "Identifies the exit label displayed in the example.",
+      "access": "Fictional emulator practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 41,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "commission-loop-edit",
+      "parentId": "commission-loop",
+      "label": "Edit Devices",
+      "kind": "menu",
+      "order": 56,
+      "simulationStatus": "implemented",
+      "summary": "Verify the stored sample inventory and open one read-only record. The live device settings are not offered.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "verify stored loop devices",
+        "check spare address",
+        "device inventory"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 45,
+          "printedPage": "35"
+        }
+      ]
+    },
+    {
+      "id": "commission-loop-learn",
+      "parentId": "commission-loop",
+      "label": "Learn",
+      "kind": "menu",
+      "order": 57,
+      "simulationStatus": "implemented",
+      "summary": "Normal Commission → Loop branch, not Quick Start. FINDR stages only its own fictional spare S024. Confirm updates the stored example; Back cancels without changing it.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "add a device",
+        "remove a device",
+        "re-add demo detector",
+        "learn loop",
+        "fit a fictional spare"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 51,
+          "printedPage": "41"
+        }
+      ]
+    },
+    {
+      "id": "commission-loop-learn-summary",
+      "parentId": "commission-loop-learn",
+      "label": "Learn summary",
+      "kind": "status",
+      "order": 58,
+      "simulationStatus": "implemented",
+      "summary": "Compare total, added, removed and changed counts plus sensor subtotals in the fictional one-loop example. Baseline records are protected.",
+      "access": "Fictional emulator practice",
+      "aliases": [
+        "verify learned devices",
+        "device counts",
+        "learn confirmation"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 51,
+          "printedPage": "41"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Exact-revision operational readouts and limited screen-label recognition for the commissioning menu.",
+    "mappedAreas": [
+      "Indicators",
+      "Status",
+      "Actions",
+      "Run Test",
+      "Devices",
+      "Log",
+      "Faults",
+      "Disablement report",
+      "Service Info",
+      "Alarm Count",
+      "Voltages",
+      "System Info",
+      "Commission labels",
+      "Ordinary Commission Loop Learn and Edit Devices, limited to a single reversible fictional spare with read-only confirmation"
+    ],
+    "excludedAreas": [
+      "Credentials, electrical checks, protective control and programming procedures; activating tests, changing outputs or settings."
+    ],
+    "confidence": "Manufacturer-authored user and product manuals; no hardware testing.",
+    "hardwareVerified": false
+  },
+  "gaps": []
+}

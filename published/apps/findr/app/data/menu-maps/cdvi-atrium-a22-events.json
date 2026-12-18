@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "profileId": "cdvi-atrium-a22-events",
+  "title": "CDVI ATRIUM A22 · Events",
+  "baseline": "ATRIUM V7 User Manual",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "CDVI ATRIUM A22 · Events"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "CDVI ATRIUM A22 · Events operating documentation",
+      "publisher": "CDVI",
+      "edition": "ATRIUM V7 User Manual",
+      "url": "https://cdn.adiglobaldistribution.co.uk/pim/Original/10039/A22K_User-Manual.pdf"
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Dashboard → Events",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Select sample event",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "OK",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "events",
+      "parentId": null,
+      "label": "Events",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the dashboard’s simulated Events view.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 64
+        }
+      ]
+    },
+    {
+      "id": "detailed",
+      "parentId": "events",
+      "label": "Detailed View",
+      "kind": "selection",
+      "order": 2,
+      "summary": "Refine the sample list by the supported categories.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 64
+        }
+      ]
+    },
+    {
+      "id": "details",
+      "parentId": "events",
+      "label": "Event Details",
+      "kind": "status",
+      "order": 3,
+      "summary": "Inspect the selected fictional event.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 65
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Events",
+      "Detailed View",
+      "Event Details"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

@@ -1,0 +1,1201 @@
+{
+  "schemaVersion": 1,
+  "packId": "findr-simplex-color-es",
+  "revision": 1,
+  "title": "FINDR Field Practice · Simplex Color ES",
+  "sources": [
+    {
+      "id": "simplex-color-579-1329-menu",
+      "title": "Simplex ES Touch Screen Display Operator Guide · 579-1329",
+      "revision": "Rev. A",
+      "url": "https://docs.johnsoncontrols.com/simplex/api/khub/documents/dTwmsRFQ_x5d7pDvKG4xeA/content#page=17",
+      "publisher": "Simplex / Johnson Controls",
+      "pdfPage": 17,
+      "printedPage": "15",
+      "section": "System Info · Figure 5 and Table 4"
+    },
+    {
+      "id": "simplex-color-579-1329-main",
+      "title": "Simplex ES Touch Screen Display Operator Guide · 579-1329",
+      "revision": "Rev. A",
+      "url": "https://docs.johnsoncontrols.com/simplex/api/khub/documents/dTwmsRFQ_x5d7pDvKG4xeA/content#page=15",
+      "publisher": "Simplex / Johnson Controls",
+      "pdfPage": 15,
+      "printedPage": "13",
+      "section": "Main menu · Figure 3 and Table 3"
+    }
+  ],
+  "courses": [
+    {
+      "id": "field-simplex-color-system-info",
+      "version": 1,
+      "manufacturer": "Simplex",
+      "model": "4100ES · Color ES touchscreen",
+      "title": "Simplex 4100ES: Card Status and Revisions",
+      "trainerId": "simplex-4100es",
+      "scope": "Color ES touchscreen only. Read card revisions, application versions and individual card status. Not the 2×40 display, InfoAlarm or 4100ESi.",
+      "adaptation": "Report layout and values are fictional examples. No live equipment, settings or access credentials.",
+      "durationMinutes": 12,
+      "sourceIds": [
+        "simplex-color-579-1329-menu",
+        "simplex-color-579-1329-main"
+      ],
+      "lessons": [
+        {
+          "id": "cards",
+          "title": "Tell the two cards apart",
+          "phase": "intro",
+          "summary": "Use Card Revisions to identify the fitted cards and record each module’s revision without confusing it with software.",
+          "tasks": [
+            {
+              "skill": "field-simplex-color-system-info:cards",
+              "required": true,
+              "sourceIds": [
+                "simplex-color-579-1329-menu"
+              ],
+              "id": "field-simplex-color-system-info-cards-lesson-do",
+              "kind": "practical",
+              "prompt": "Open Card Revisions and read the two fictional rows.",
+              "explanation": "Card Revisions is a read-only report. These practice labels identify hardware revisions, not application versions.",
+              "wrongFeedback": "The requested report is not open. Being on the System Info menu alone does not count.",
+              "hint": "All three reports are under System Info.",
+              "guide": [
+                "Open Menu.",
+                "Select System Info.",
+                "Open Card Revisions."
+              ],
+              "followUpId": "field-simplex-color-system-info-cards-retry-do",
+              "simulator": {
+                "id": "simplex-4100es",
+                "setupActions": [],
+                "goal": {
+                  "all": [
+                    {
+                      "path": "screen",
+                      "eq": "card-revisions"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "skill": "field-simplex-color-system-info:cards",
+              "required": true,
+              "sourceIds": [
+                "simplex-color-579-1329-menu"
+              ],
+              "id": "field-simplex-color-system-info-cards-lesson-read",
+              "kind": "question",
+              "prompt": "Which revision belongs to the demo display?",
+              "explanation": "Card Revisions is a read-only report. These practice labels identify hardware revisions, not application versions. Example B",
+              "wrongFeedback": "Read the field label beside the value before drawing a conclusion.",
+              "hint": "Look at the rows from Card Revisions.",
+              "guide": [
+                "Card Revisions is a read-only report. These practice labels identify hardware revisions, not application versions.",
+                "Example B"
+              ],
+              "followUpId": "field-simplex-color-system-info-cards-retry-read",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Example A"
+                },
+                {
+                  "id": "b",
+                  "text": "Example B"
+                },
+                {
+                  "id": "c",
+                  "text": "Demo 1.0"
+                }
+              ],
+              "correctOptionId": "b",
+              "contextTaskId": "field-simplex-color-system-info-cards-lesson-do",
+              "contextLines": [
+                "Card Revisions",
+                "Demo controller · Example A",
+                "Demo display · Example B"
+              ]
+            },
+            {
+              "skill": "field-simplex-color-system-info:cards",
+              "required": false,
+              "sourceIds": [
+                "simplex-color-579-1329-menu"
+              ],
+              "id": "field-simplex-color-system-info-extra-inventory",
+              "kind": "question",
+              "prompt": "A colleague asks which modules are installed, not whether they are healthy. Which report answers that?",
+              "explanation": "Card Revisions lists installed cards. Record each card label with its revision so it can be matched later.",
+              "wrongFeedback": "A version of an application or a panel identifier does not list installed modules.",
+              "hint": "Distinguish installed hardware from the software loaded on it.",
+              "guide": [
+                "Distinguish installed hardware from the software loaded on it.",
+                "Card Revisions lists installed cards. Record each card label with its revision so it can be matched later."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Software Revisions"
+                },
+                {
+                  "id": "b",
+                  "text": "Card Revisions"
+                },
+                {
+                  "id": "c",
+                  "text": "Panel Serial Number"
+                }
+              ],
+              "correctOptionId": "b",
+              "contextTaskId": "field-simplex-color-system-info-cards-lesson-do",
+              "contextLines": [
+                "Card Revisions",
+                "Demo controller · Example A",
+                "Demo display · Example B"
+              ]
+            },
+            {
+              "skill": "field-simplex-color-system-info:cards",
+              "required": false,
+              "sourceIds": [
+                "simplex-color-579-1329-menu"
+              ],
+              "id": "field-simplex-color-system-info-extra-controller",
+              "kind": "question",
+              "prompt": "Which support-note entry correctly records the demo controller’s card revision?",
+              "explanation": "The controller row reads Example A; Example B belongs to the display. Copy the label and value as a pair.",
+              "wrongFeedback": "Check both the module name and the value, not just one of them.",
+              "hint": "Read the row whose label says Demo controller.",
+              "guide": [
+                "Read the row whose label says Demo controller.",
+                "The controller row reads Example A; Example B belongs to the display. Copy the label and value as a pair."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Demo display · Example A"
+                },
+                {
+                  "id": "b",
+                  "text": "Demo controller · Demo 1.0"
+                },
+                {
+                  "id": "c",
+                  "text": "Demo controller · Example A"
+                }
+              ],
+              "correctOptionId": "c",
+              "contextTaskId": "field-simplex-color-system-info-cards-lesson-do",
+              "contextLines": [
+                "Card Revisions",
+                "Demo controller · Example A",
+                "Demo display · Example B"
+              ]
+            },
+            {
+              "skill": "field-simplex-color-system-info:cards",
+              "required": false,
+              "sourceIds": [
+                "simplex-color-579-1329-menu"
+              ],
+              "id": "field-simplex-color-system-info-extra-hardware-software",
+              "kind": "question",
+              "prompt": "The display card shows Example B. What can you conclude about its software?",
+              "explanation": "A hardware revision is not an application version. The separate Software Revisions report answers the software question.",
+              "wrongFeedback": "Read the report heading before interpreting the label on the row.",
+              "hint": "The name at the top tells you what kind of information each row contains.",
+              "guide": [
+                "The name at the top tells you what kind of information each row contains.",
+                "A hardware revision is not an application version. The separate Software Revisions report answers the software question."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "It is running software Example B"
+                },
+                {
+                  "id": "b",
+                  "text": "The card report does not establish its software revision"
+                },
+                {
+                  "id": "c",
+                  "text": "It must match the controller application"
+                }
+              ],
+              "correctOptionId": "b",
+              "contextTaskId": "field-simplex-color-system-info-cards-lesson-do",
+              "contextLines": [
+                "Card Revisions",
+                "Demo controller · Example A",
+                "Demo display · Example B"
+              ]
+            },
+            {
+              "skill": "field-simplex-color-system-info:cards",
+              "required": false,
+              "sourceIds": [
+                "simplex-color-579-1329-menu",
+                "simplex-color-579-1329-main"
+              ],
+              "id": "field-simplex-color-system-info-extra-locate-system-info",
+              "kind": "question",
+              "prompt": "On the Simplex Color ES Main Menu, which tile groups the read-only card and revision reports?",
+              "explanation": "The Main Menu has separate System Info, Diagnostics and Report Menu entries. Use System Info for this family of reports.",
+              "wrongFeedback": "These reports sit in System Info, not time/date setup or the point reporting tools.",
+              "hint": "Think of the category for panel identification and card information.",
+              "guide": [
+                "Think of the category for panel identification and card information.",
+                "The Main Menu has separate System Info, Diagnostics and Report Menu entries. Use System Info for this family of reports."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "System Info"
+                },
+                {
+                  "id": "b",
+                  "text": "Diagnostics"
+                },
+                {
+                  "id": "c",
+                  "text": "Report Menu"
+                }
+              ],
+              "correctOptionId": "a",
+              "contextTaskId": "field-simplex-color-system-info-cards-lesson-do",
+              "contextLines": [
+                "Card Revisions",
+                "Demo controller · Example A",
+                "Demo display · Example B"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "software",
+          "title": "Separate software and hardware versions",
+          "phase": "guided",
+          "summary": "Read the two application revisions and write a clear support note that names each component.",
+          "tasks": [
+            {
+              "skill": "field-simplex-color-system-info:software",
+              "required": true,
+              "sourceIds": [
+                "simplex-color-579-1329-menu"
+              ],
+              "id": "field-simplex-color-system-info-software-lesson-do",
+              "kind": "practical",
+              "prompt": "Open Software Revisions and read the two fictional rows.",
+              "explanation": "Software Revisions is a read-only report. These practice values identify the two applications, not the hardware revisions.",
+              "wrongFeedback": "The requested report is not open. Being on the System Info menu alone does not count.",
+              "hint": "All three reports are under System Info.",
+              "guide": [
+                "Open Menu.",
+                "Select System Info.",
+                "Open Software Revisions."
+              ],
+              "followUpId": "field-simplex-color-system-info-software-retry-do",
+              "simulator": {
+                "id": "simplex-4100es",
+                "setupActions": [],
+                "goal": {
+                  "all": [
+                    {
+                      "path": "screen",
+                      "eq": "software-revisions"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "skill": "field-simplex-color-system-info:software",
+              "required": true,
+              "sourceIds": [
+                "simplex-color-579-1329-menu"
+              ],
+              "id": "field-simplex-color-system-info-software-lesson-read",
+              "kind": "question",
+              "prompt": "Which two components are shown in this practice view?",
+              "explanation": "Software Revisions is a read-only report. These practice values identify the two applications, not the hardware revisions. Panel and touchscreen applications",
+              "wrongFeedback": "Read the field label beside the value before drawing a conclusion.",
+              "hint": "Look at the rows from Software Revisions.",
+              "guide": [
+                "Software Revisions is a read-only report. These practice values identify the two applications, not the hardware revisions.",
+                "Panel and touchscreen applications"
+              ],
+              "followUpId": "field-simplex-color-system-info-software-retry-read",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Controller and display hardware revisions"
+                },
+                {
+                  "id": "b",
+                  "text": "Panel and touchscreen applications"
+                },
+                {
+                  "id": "c",
+                  "text": "Panel serial and supply status"
+                }
+              ],
+              "correctOptionId": "b",
+              "contextTaskId": "field-simplex-color-system-info-software-lesson-do",
+              "contextLines": [
+                "Software Revisions",
+                "Panel application · Demo 1.0",
+                "Touchscreen application · Demo 1.0"
+              ]
+            },
+            {
+              "skill": "field-simplex-color-system-info:software",
+              "required": false,
+              "sourceIds": [
+                "simplex-color-579-1329-menu"
+              ],
+              "id": "field-simplex-color-system-info-extra-same-version",
+              "kind": "question",
+              "prompt": "The panel application and touchscreen application both show Demo 1.0. What is the clearest support note?",
+              "explanation": "Copy both component names and their displayed revisions. Equal version strings do not make the two rows interchangeable.",
+              "wrongFeedback": "The report identifies two application rows, not two card revisions.",
+              "hint": "Keep the text to the left of each value.",
+              "guide": [
+                "Keep the text to the left of each value.",
+                "Copy both component names and their displayed revisions. Equal version strings do not make the two rows interchangeable."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Demo 1.0, no component named"
+                },
+                {
+                  "id": "b",
+                  "text": "Controller and display hardware both have card revision 1.0"
+                },
+                {
+                  "id": "c",
+                  "text": "Panel application · Demo 1.0; touchscreen application · Demo 1.0"
+                }
+              ],
+              "correctOptionId": "c",
+              "contextTaskId": "field-simplex-color-system-info-software-lesson-do",
+              "contextLines": [
+                "Software Revisions",
+                "Panel application · Demo 1.0",
+                "Touchscreen application · Demo 1.0"
+              ]
+            },
+            {
+              "skill": "field-simplex-color-system-info:software",
+              "required": false,
+              "sourceIds": [
+                "simplex-color-579-1329-menu"
+              ],
+              "id": "field-simplex-color-system-info-extra-loaded-release",
+              "kind": "question",
+              "prompt": "What is the purpose of Software Revisions on this display?",
+              "explanation": "The manufacturer describes this report as showing the primary software revisions currently loaded. It does not show card health or a serial number.",
+              "wrongFeedback": "Software revisions and hardware status are different kinds of evidence.",
+              "hint": "The report title describes what is loaded, not what is fitted.",
+              "guide": [
+                "The report title describes what is loaded, not what is fitted.",
+                "The manufacturer describes this report as showing the primary software revisions currently loaded. It does not show card health or a serial number."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Read the software revisions loaded on the panel"
+                },
+                {
+                  "id": "b",
+                  "text": "Check which cards report Normal"
+                },
+                {
+                  "id": "c",
+                  "text": "Find the panel’s unique serial number"
+                }
+              ],
+              "correctOptionId": "a",
+              "contextTaskId": "field-simplex-color-system-info-software-lesson-do",
+              "contextLines": [
+                "Software Revisions",
+                "Panel application · Demo 1.0",
+                "Touchscreen application · Demo 1.0"
+              ]
+            },
+            {
+              "skill": "field-simplex-color-system-info:software",
+              "required": false,
+              "sourceIds": [
+                "simplex-color-579-1329-menu"
+              ],
+              "id": "field-simplex-color-system-info-extra-available-versus-installed",
+              "kind": "question",
+              "prompt": "Does Demo 1.0 tell you whether a newer release is available from Simplex?",
+              "explanation": "This report describes what is loaded. It does not consult a public release list or establish whether an update is needed.",
+              "wrongFeedback": "Do not infer update availability from the displayed version alone.",
+              "hint": "Read the report as a record of this panel, not a catalogue.",
+              "guide": [
+                "Read the report as a record of this panel, not a catalogue.",
+                "This report describes what is loaded. It does not consult a public release list or establish whether an update is needed."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Yes, if both apps share the number"
+                },
+                {
+                  "id": "b",
+                  "text": "No, the report describes installed revisions, not current release availability"
+                },
+                {
+                  "id": "c",
+                  "text": "Yes, because the report compares versions online"
+                }
+              ],
+              "correctOptionId": "b",
+              "contextTaskId": "field-simplex-color-system-info-software-lesson-do",
+              "contextLines": [
+                "Software Revisions",
+                "Panel application · Demo 1.0",
+                "Touchscreen application · Demo 1.0"
+              ]
+            },
+            {
+              "skill": "field-simplex-color-system-info:software",
+              "required": false,
+              "sourceIds": [
+                "simplex-color-579-1329-menu"
+              ],
+              "id": "field-simplex-color-system-info-extra-choose-report",
+              "kind": "question",
+              "prompt": "Support asks for the display card’s hardware revision instead of the touchscreen application version. What should you open?",
+              "explanation": "Card Revisions lists hardware modules. Software Revisions lists the software loaded on the panel.",
+              "wrongFeedback": "Use the report that names the physical card, not the application.",
+              "hint": "A card and the application it runs are not the same thing.",
+              "guide": [
+                "A card and the application it runs are not the same thing.",
+                "Card Revisions lists hardware modules. Software Revisions lists the software loaded on the panel."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Software Revisions again"
+                },
+                {
+                  "id": "b",
+                  "text": "Panel Serial Number"
+                },
+                {
+                  "id": "c",
+                  "text": "Card Revisions"
+                }
+              ],
+              "correctOptionId": "c",
+              "contextTaskId": "field-simplex-color-system-info-software-lesson-do",
+              "contextLines": [
+                "Software Revisions",
+                "Panel application · Demo 1.0",
+                "Touchscreen application · Demo 1.0"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "status",
+          "title": "Read card status without overclaiming",
+          "phase": "mixed",
+          "summary": "Read the current card states, then practise recording a separate panel serial number. Learn which conclusions the reports cannot support.",
+          "tasks": [
+            {
+              "skill": "field-simplex-color-system-info:status",
+              "required": true,
+              "sourceIds": [
+                "simplex-color-579-1329-menu"
+              ],
+              "id": "field-simplex-color-system-info-status-lesson-do",
+              "kind": "practical",
+              "prompt": "Open Card Status and read the two fictional rows.",
+              "explanation": "Card Status is a read-only report. This practice report shows the selected card states, not an inspection or site-wide health result.",
+              "wrongFeedback": "The requested report is not open. Being on the System Info menu alone does not count.",
+              "hint": "All three reports are under System Info.",
+              "guide": [
+                "Open Menu.",
+                "Select System Info.",
+                "Open Card Status."
+              ],
+              "followUpId": "field-simplex-color-system-info-status-retry-do",
+              "simulator": {
+                "id": "simplex-4100es",
+                "setupActions": [],
+                "goal": {
+                  "all": [
+                    {
+                      "path": "screen",
+                      "eq": "card-status"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "skill": "field-simplex-color-system-info:status",
+              "required": true,
+              "sourceIds": [
+                "simplex-color-579-1329-menu"
+              ],
+              "id": "field-simplex-color-system-info-status-lesson-read",
+              "kind": "question",
+              "prompt": "What state does the report show for the demo display?",
+              "explanation": "Card Status is a read-only report. This practice report shows the selected card states, not an inspection or site-wide health result. Normal",
+              "wrongFeedback": "Read the field label beside the value before drawing a conclusion.",
+              "hint": "Look at the rows from Card Status.",
+              "guide": [
+                "Card Status is a read-only report. This practice report shows the selected card states, not an inspection or site-wide health result.",
+                "Normal"
+              ],
+              "followUpId": "field-simplex-color-system-info-status-retry-read",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Example B"
+                },
+                {
+                  "id": "b",
+                  "text": "Normal"
+                },
+                {
+                  "id": "c",
+                  "text": "Demo 1.0"
+                }
+              ],
+              "correctOptionId": "b",
+              "contextTaskId": "field-simplex-color-system-info-status-lesson-do",
+              "contextLines": [
+                "Card Status",
+                "Demo controller · Normal",
+                "Demo display · Normal"
+              ]
+            },
+            {
+              "skill": "field-simplex-color-system-info:status",
+              "required": false,
+              "sourceIds": [
+                "simplex-color-579-1329-menu"
+              ],
+              "id": "field-simplex-color-system-info-extra-state-versus-identity",
+              "kind": "question",
+              "prompt": "Which report answers ‘What state is each installed card reporting right now?’",
+              "explanation": "Card Status reports the state of installed cards. It does not list the software versions.",
+              "wrongFeedback": "A version or revision identifies a release or module, not its reported state.",
+              "hint": "Look for a report name about condition rather than revision.",
+              "guide": [
+                "Look for a report name about condition rather than revision.",
+                "Card Status reports the state of installed cards. It does not list the software versions."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Card Status"
+                },
+                {
+                  "id": "b",
+                  "text": "Card Revisions"
+                },
+                {
+                  "id": "c",
+                  "text": "Software Revisions"
+                }
+              ],
+              "correctOptionId": "a",
+              "contextTaskId": "field-simplex-color-system-info-status-lesson-do",
+              "contextLines": [
+                "Card Status",
+                "Demo controller · Normal",
+                "Demo display · Normal"
+              ]
+            },
+            {
+              "skill": "field-simplex-color-system-info:status",
+              "required": false,
+              "sourceIds": [
+                "simplex-color-579-1329-menu"
+              ],
+              "id": "field-simplex-color-system-info-extra-not-system-test",
+              "kind": "question",
+              "prompt": "Both demo cards say Normal. What should you write?",
+              "explanation": "The report is limited to the reported states of installed cards. It is not evidence that every detector has been tested or that no events were logged.",
+              "wrongFeedback": "Avoid expanding a module-status report into proof about all field devices or event history.",
+              "hint": "Keep the conclusion within the scope of the two card rows.",
+              "guide": [
+                "Keep the conclusion within the scope of the two card rows.",
+                "The report is limited to the reported states of installed cards. It is not evidence that every detector has been tested or that no events were logged."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "All detectors were tested and passed"
+                },
+                {
+                  "id": "b",
+                  "text": "The two demo cards report Normal; this does not confirm detector testing"
+                },
+                {
+                  "id": "c",
+                  "text": "There are no past alarm or trouble records"
+                }
+              ],
+              "correctOptionId": "b",
+              "contextTaskId": "field-simplex-color-system-info-status-lesson-do",
+              "contextLines": [
+                "Card Status",
+                "Demo controller · Normal",
+                "Demo display · Normal"
+              ]
+            },
+            {
+              "skill": "field-simplex-color-system-info:status",
+              "required": false,
+              "sourceIds": [
+                "simplex-color-579-1329-menu",
+                "simplex-color-579-1329-main"
+              ],
+              "id": "field-simplex-color-system-info-extra-not-log",
+              "kind": "question",
+              "prompt": "You need to distinguish an older trouble event from a card’s current state. Where does the guide place trouble history?",
+              "explanation": "The guide lists Trouble Log separately on the Main Menu. Card Status is the card-state report. In this trainer the log is reference-only, not a working exercise.",
+              "wrongFeedback": "Card Status gives the reported condition of cards; the manual places trouble history on a separate menu.",
+              "hint": "Look for a separate Main Menu destination rather than assuming System Info contains historical events.",
+              "guide": [
+                "Look for a separate Main Menu destination rather than assuming System Info contains historical events.",
+                "The guide lists Trouble Log separately on the Main Menu. Card Status is the card-state report. In this trainer the log is reference-only, not a working exercise."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Inside Card Status"
+                },
+                {
+                  "id": "b",
+                  "text": "Inside Software Revisions"
+                },
+                {
+                  "id": "c",
+                  "text": "Trouble Log is a separate Main Menu option"
+                }
+              ],
+              "correctOptionId": "c",
+              "contextTaskId": "field-simplex-color-system-info-status-lesson-do",
+              "contextLines": [
+                "Card Status",
+                "Demo controller · Normal",
+                "Demo display · Normal"
+              ]
+            },
+            {
+              "skill": "field-simplex-color-system-info:serial",
+              "required": false,
+              "sourceIds": [
+                "simplex-color-579-1329-menu",
+                "simplex-color-579-1329-main"
+              ],
+              "id": "field-simplex-color-system-info-extra-serial-do",
+              "kind": "practical",
+              "prompt": "Open Panel Serial Number for a fictional support note.",
+              "explanation": "Panel Serial Number identifies this individual training panel. A serial number is not a software or card revision.",
+              "wrongFeedback": "You are looking for the panel identifier, not the state or revision of a card.",
+              "hint": "The identifier has its own report in System Info.",
+              "guide": [
+                "Open Menu.",
+                "Select System Info.",
+                "Open Panel Serial Number."
+              ],
+              "simulator": {
+                "id": "simplex-4100es",
+                "setupActions": [],
+                "goal": {
+                  "all": [
+                    {
+                      "path": "screen",
+                      "eq": "panel-serial"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "skill": "field-simplex-color-system-info:serial",
+              "required": false,
+              "sourceIds": [
+                "simplex-color-579-1329-menu",
+                "simplex-color-579-1329-main"
+              ],
+              "id": "field-simplex-color-system-info-extra-serial-record",
+              "kind": "question",
+              "prompt": "Which value belongs in the serial-number field of the fictional service note?",
+              "explanation": "DEMO-4100ES is the fictional serial shown by this report. Keep it separate from app versions and card revisions.",
+              "wrongFeedback": "The serial comes from Panel Serial Number, not the revision reports.",
+              "hint": "Read the identifier shown under the report title.",
+              "guide": [
+                "Read the identifier shown under the report title.",
+                "DEMO-4100ES is the fictional serial shown by this report. Keep it separate from app versions and card revisions."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Example B"
+                },
+                {
+                  "id": "b",
+                  "text": "Demo 1.0"
+                },
+                {
+                  "id": "c",
+                  "text": "DEMO-4100ES"
+                }
+              ],
+              "correctOptionId": "c",
+              "contextTaskId": "field-simplex-color-system-info-extra-serial-do",
+              "contextLines": [
+                "Panel Serial Number",
+                "Example only · DEMO-4100ES"
+              ]
+            }
+          ]
+        }
+      ],
+      "followUps": [
+        {
+          "skill": "field-simplex-color-system-info:cards",
+          "required": true,
+          "sourceIds": [
+            "simplex-color-579-1329-menu"
+          ],
+          "id": "field-simplex-color-system-info-cards-retry-do",
+          "kind": "practical",
+          "prompt": "Find the report for the individual card revisions.",
+          "explanation": "Card Revisions is a read-only report. These practice labels identify hardware revisions, not application versions.",
+          "wrongFeedback": "The requested report is not open. Being on the System Info menu alone does not count.",
+          "hint": "All three reports are under System Info.",
+          "guide": [
+            "Open Menu.",
+            "Select System Info.",
+            "Open Card Revisions."
+          ],
+          "followUpId": "field-simplex-color-system-info-cards-lesson-do",
+          "simulator": {
+            "id": "simplex-4100es",
+            "setupActions": [],
+            "goal": {
+              "all": [
+                {
+                  "path": "screen",
+                  "eq": "card-revisions"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "skill": "field-simplex-color-system-info:cards",
+          "required": true,
+          "sourceIds": [
+            "simplex-color-579-1329-menu"
+          ],
+          "id": "field-simplex-color-system-info-cards-retry-read",
+          "kind": "question",
+          "prompt": "Which row identifies the controller revision?",
+          "explanation": "Card Revisions is a read-only report. These practice labels identify hardware revisions, not application versions. Demo controller · Example A",
+          "wrongFeedback": "Read the field label beside the value before drawing a conclusion.",
+          "hint": "Look at the rows from Card Revisions.",
+          "guide": [
+            "Card Revisions is a read-only report. These practice labels identify hardware revisions, not application versions.",
+            "Demo controller · Example A"
+          ],
+          "followUpId": "field-simplex-color-system-info-cards-lesson-read",
+          "options": [
+            {
+              "id": "a",
+              "text": "Panel application · Demo 1.0"
+            },
+            {
+              "id": "b",
+              "text": "Demo display · Example B"
+            },
+            {
+              "id": "c",
+              "text": "Demo controller · Example A"
+            }
+          ],
+          "correctOptionId": "c",
+          "contextTaskId": "field-simplex-color-system-info-cards-retry-do",
+          "contextLines": [
+            "Card Revisions",
+            "Demo controller · Example A",
+            "Demo display · Example B"
+          ]
+        },
+        {
+          "skill": "field-simplex-color-system-info:software",
+          "required": true,
+          "sourceIds": [
+            "simplex-color-579-1329-menu"
+          ],
+          "id": "field-simplex-color-system-info-software-retry-do",
+          "kind": "practical",
+          "prompt": "Find the report for application versions.",
+          "explanation": "Software Revisions is a read-only report. These practice values identify the two applications, not the hardware revisions.",
+          "wrongFeedback": "The requested report is not open. Being on the System Info menu alone does not count.",
+          "hint": "All three reports are under System Info.",
+          "guide": [
+            "Open Menu.",
+            "Select System Info.",
+            "Open Software Revisions."
+          ],
+          "followUpId": "field-simplex-color-system-info-software-lesson-do",
+          "simulator": {
+            "id": "simplex-4100es",
+            "setupActions": [],
+            "goal": {
+              "all": [
+                {
+                  "path": "screen",
+                  "eq": "software-revisions"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "skill": "field-simplex-color-system-info:software",
+          "required": true,
+          "sourceIds": [
+            "simplex-color-579-1329-menu"
+          ],
+          "id": "field-simplex-color-system-info-software-retry-read",
+          "kind": "question",
+          "prompt": "Which label belongs to the touchscreen's software?",
+          "explanation": "Software Revisions is a read-only report. These practice values identify the two applications, not the hardware revisions. Touchscreen application",
+          "wrongFeedback": "Read the field label beside the value before drawing a conclusion.",
+          "hint": "Look at the rows from Software Revisions.",
+          "guide": [
+            "Software Revisions is a read-only report. These practice values identify the two applications, not the hardware revisions.",
+            "Touchscreen application"
+          ],
+          "followUpId": "field-simplex-color-system-info-software-lesson-read",
+          "options": [
+            {
+              "id": "a",
+              "text": "Demo controller"
+            },
+            {
+              "id": "b",
+              "text": "Demo display hardware"
+            },
+            {
+              "id": "c",
+              "text": "Touchscreen application"
+            }
+          ],
+          "correctOptionId": "c",
+          "contextTaskId": "field-simplex-color-system-info-software-retry-do",
+          "contextLines": [
+            "Software Revisions",
+            "Panel application · Demo 1.0",
+            "Touchscreen application · Demo 1.0"
+          ]
+        },
+        {
+          "skill": "field-simplex-color-system-info:status",
+          "required": true,
+          "sourceIds": [
+            "simplex-color-579-1329-menu"
+          ],
+          "id": "field-simplex-color-system-info-status-retry-do",
+          "kind": "practical",
+          "prompt": "Find the report for the state of individual cards.",
+          "explanation": "Card Status is a read-only report. This practice report shows the selected card states, not an inspection or site-wide health result.",
+          "wrongFeedback": "The requested report is not open. Being on the System Info menu alone does not count.",
+          "hint": "All three reports are under System Info.",
+          "guide": [
+            "Open Menu.",
+            "Select System Info.",
+            "Open Card Status."
+          ],
+          "followUpId": "field-simplex-color-system-info-status-lesson-do",
+          "simulator": {
+            "id": "simplex-4100es",
+            "setupActions": [],
+            "goal": {
+              "all": [
+                {
+                  "path": "screen",
+                  "eq": "card-status"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "skill": "field-simplex-color-system-info:status",
+          "required": true,
+          "sourceIds": [
+            "simplex-color-579-1329-menu"
+          ],
+          "id": "field-simplex-color-system-info-status-retry-read",
+          "kind": "question",
+          "prompt": "Does Normal on these two rows confirm the entire installation is healthy?",
+          "explanation": "Card Status is a read-only report. This practice report shows the selected card states, not an inspection or site-wide health result. No, these are two simulated card states.",
+          "wrongFeedback": "Read the field label beside the value before drawing a conclusion.",
+          "hint": "Look at the rows from Card Status.",
+          "guide": [
+            "Card Status is a read-only report. This practice report shows the selected card states, not an inspection or site-wide health result.",
+            "No, these are two simulated card states."
+          ],
+          "followUpId": "field-simplex-color-system-info-status-lesson-read",
+          "options": [
+            {
+              "id": "a",
+              "text": "Yes, provided both firmware revisions match."
+            },
+            {
+              "id": "b",
+              "text": "Yes, it certifies every field device."
+            },
+            {
+              "id": "c",
+              "text": "No, these are two simulated card states."
+            }
+          ],
+          "correctOptionId": "c",
+          "contextTaskId": "field-simplex-color-system-info-status-retry-do",
+          "contextLines": [
+            "Card Status",
+            "Demo controller · Normal",
+            "Demo display · Normal"
+          ]
+        }
+      ],
+      "finalCheck": {
+        "id": "final-check",
+        "title": "Choose the right System Info report",
+        "phase": "final",
+        "summary": "Distinguish hardware, software and status in a fictional handover.",
+        "tasks": [
+          {
+            "skill": "field-simplex-color-system-info:cards",
+            "required": true,
+            "sourceIds": [
+              "simplex-color-579-1329-menu"
+            ],
+            "id": "field-simplex-color-system-info-cards-final-do",
+            "kind": "practical",
+            "prompt": "Find the card report you would use to distinguish the display revision from the controller revision.",
+            "explanation": "Card Revisions is a read-only report. These practice labels identify hardware revisions, not application versions.",
+            "wrongFeedback": "The requested report is not open. Being on the System Info menu alone does not count.",
+            "hint": "All three reports are under System Info.",
+            "guide": [
+              "Open Menu.",
+              "Select System Info.",
+              "Open Card Revisions."
+            ],
+            "followUpId": "field-simplex-color-system-info-cards-retry-do",
+            "simulator": {
+              "id": "simplex-4100es",
+              "setupActions": [],
+              "goal": {
+                "all": [
+                  {
+                    "path": "screen",
+                    "eq": "card-revisions"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "skill": "field-simplex-color-system-info:cards",
+            "required": true,
+            "sourceIds": [
+              "simplex-color-579-1329-menu"
+            ],
+            "id": "field-simplex-color-system-info-cards-final-read",
+            "kind": "question",
+            "prompt": "Which pair matches the report?",
+            "explanation": "Card Revisions is a read-only report. These practice labels identify hardware revisions, not application versions. Controller Example A; display Example B",
+            "wrongFeedback": "Read the field label beside the value before drawing a conclusion.",
+            "hint": "Look at the rows from Card Revisions.",
+            "guide": [
+              "Card Revisions is a read-only report. These practice labels identify hardware revisions, not application versions.",
+              "Controller Example A; display Example B"
+            ],
+            "followUpId": "field-simplex-color-system-info-cards-retry-read",
+            "options": [
+              {
+                "id": "a",
+                "text": "Controller Example A; display Example B"
+              },
+              {
+                "id": "b",
+                "text": "Controller and display both Demo 1.0"
+              },
+              {
+                "id": "c",
+                "text": "Controller Example B; display Example A"
+              }
+            ],
+            "correctOptionId": "a",
+            "contextTaskId": "field-simplex-color-system-info-cards-final-do",
+            "contextLines": [
+              "Card Revisions",
+              "Demo controller · Example A",
+              "Demo display · Example B"
+            ]
+          },
+          {
+            "skill": "field-simplex-color-system-info:software",
+            "required": true,
+            "sourceIds": [
+              "simplex-color-579-1329-menu"
+            ],
+            "id": "field-simplex-color-system-info-software-final-do",
+            "kind": "practical",
+            "prompt": "Find the application version report for a fictional support note.",
+            "explanation": "Software Revisions is a read-only report. These practice values identify the two applications, not the hardware revisions.",
+            "wrongFeedback": "The requested report is not open. Being on the System Info menu alone does not count.",
+            "hint": "All three reports are under System Info.",
+            "guide": [
+              "Open Menu.",
+              "Select System Info.",
+              "Open Software Revisions."
+            ],
+            "followUpId": "field-simplex-color-system-info-software-retry-do",
+            "simulator": {
+              "id": "simplex-4100es",
+              "setupActions": [],
+              "goal": {
+                "all": [
+                  {
+                    "path": "screen",
+                    "eq": "software-revisions"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "skill": "field-simplex-color-system-info:software",
+            "required": true,
+            "sourceIds": [
+              "simplex-color-579-1329-menu"
+            ],
+            "id": "field-simplex-color-system-info-software-final-read",
+            "kind": "question",
+            "prompt": "What can you record from these rows?",
+            "explanation": "Software Revisions is a read-only report. These practice values identify the two applications, not the hardware revisions. Both fictional applications show Demo 1.0",
+            "wrongFeedback": "Read the field label beside the value before drawing a conclusion.",
+            "hint": "Look at the rows from Software Revisions.",
+            "guide": [
+              "Software Revisions is a read-only report. These practice values identify the two applications, not the hardware revisions.",
+              "Both fictional applications show Demo 1.0"
+            ],
+            "followUpId": "field-simplex-color-system-info-software-retry-read",
+            "options": [
+              {
+                "id": "a",
+                "text": "Both fictional applications show Demo 1.0"
+              },
+              {
+                "id": "b",
+                "text": "Demo 1.0 is the panel serial"
+              },
+              {
+                "id": "c",
+                "text": "Both cards are proven healthy"
+              }
+            ],
+            "correctOptionId": "a",
+            "contextTaskId": "field-simplex-color-system-info-software-final-do",
+            "contextLines": [
+              "Software Revisions",
+              "Panel application · Demo 1.0",
+              "Touchscreen application · Demo 1.0"
+            ]
+          },
+          {
+            "skill": "field-simplex-color-system-info:status",
+            "required": true,
+            "sourceIds": [
+              "simplex-color-579-1329-menu"
+            ],
+            "id": "field-simplex-color-system-info-status-final-do",
+            "kind": "practical",
+            "prompt": "Check the state of the two example cards rather than recording their version labels.",
+            "explanation": "Card Status is a read-only report. This practice report shows the selected card states, not an inspection or site-wide health result.",
+            "wrongFeedback": "The requested report is not open. Being on the System Info menu alone does not count.",
+            "hint": "All three reports are under System Info.",
+            "guide": [
+              "Open Menu.",
+              "Select System Info.",
+              "Open Card Status."
+            ],
+            "followUpId": "field-simplex-color-system-info-status-retry-do",
+            "simulator": {
+              "id": "simplex-4100es",
+              "setupActions": [],
+              "goal": {
+                "all": [
+                  {
+                    "path": "screen",
+                    "eq": "card-status"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "skill": "field-simplex-color-system-info:status",
+            "required": true,
+            "sourceIds": [
+              "simplex-color-579-1329-menu"
+            ],
+            "id": "field-simplex-color-system-info-status-final-read",
+            "kind": "question",
+            "prompt": "Which wording accurately reflects the exercise?",
+            "explanation": "Card Status is a read-only report. This practice report shows the selected card states, not an inspection or site-wide health result. The simulated controller and display are both listed as Normal.",
+            "wrongFeedback": "Read the field label beside the value before drawing a conclusion.",
+            "hint": "Look at the rows from Card Status.",
+            "guide": [
+              "Card Status is a read-only report. This practice report shows the selected card states, not an inspection or site-wide health result.",
+              "The simulated controller and display are both listed as Normal."
+            ],
+            "followUpId": "field-simplex-color-system-info-status-retry-read",
+            "options": [
+              {
+                "id": "a",
+                "text": "The simulated controller and display are both listed as Normal."
+              },
+              {
+                "id": "b",
+                "text": "The display is on hardware revision Normal."
+              },
+              {
+                "id": "c",
+                "text": "All initiating devices passed inspection."
+              }
+            ],
+            "correctOptionId": "a",
+            "contextTaskId": "field-simplex-color-system-info-status-final-do",
+            "contextLines": [
+              "Card Status",
+              "Demo controller · Normal",
+              "Demo display · Normal"
+            ]
+          }
+        ]
+      },
+      "shortDescription": "Identify installed cards, compare software revisions, read card status and record the fictional panel’s serial number. Includes three five-question practice rounds."
+    }
+  ]
+}

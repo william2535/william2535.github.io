@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "profileId": "global-fire-junior-v4",
+  "title": "Global Fire Equipment JUNIOR V4",
+  "baseline": "JUNIOR V4 · 181012",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Global Fire Equipment JUNIOR V4"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Global Fire Equipment JUNIOR V4 operating documentation",
+      "publisher": "Global Fire Equipment",
+      "edition": "JUNIOR V4 · 181012",
+      "url": "https://globalfire-equipment.com/wp-content/uploads/2022/08/JUNIOR-V4-MANUAL.pdf",
+      "totalPdfPages": 69
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Choose sample entry",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Enter",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Escape",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "review-log",
+      "parentId": null,
+      "label": "Review Historic Log",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open function group 1 in the permitted practice role.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Historic Log permitted · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 39
+        }
+      ],
+      "code": "1",
+      "codeType": "local"
+    },
+    {
+      "id": "display-log",
+      "parentId": "review-log",
+      "label": "Display Historic Log",
+      "kind": "status",
+      "order": 2,
+      "summary": "Open function 1-1 and choose an example entry to read.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Historic Log permitted · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 41
+        }
+      ],
+      "code": "1-1",
+      "codeType": "local"
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Review Historic Log",
+      "Display Historic Log"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "profileId": "axis-a1001",
+  "title": "AXIS A1001 · Entry Manager",
+  "baseline": "T10010336 · 2511",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "AXIS A1001 · Entry Manager"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "AXIS A1001 · Entry Manager operating documentation",
+      "publisher": "Axis Communications",
+      "edition": "T10010336 · 2511",
+      "url": "https://help.axis.com/download/um_a1001_t10010336_2511.pdf",
+      "totalPdfPages": 70
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Scroll sample list",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Select or expand",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Overview",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "event-log",
+      "parentId": null,
+      "label": "Event Log",
+      "kind": "status",
+      "order": 1,
+      "summary": "Read example entries from the built-in Entry Manager interface.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 41
+        }
+      ]
+    },
+    {
+      "id": "filters",
+      "parentId": "event-log",
+      "label": "Event log filters",
+      "kind": "selection",
+      "order": 2,
+      "summary": "Combine sample door and topic selections, then apply the filters.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 41
+        }
+      ]
+    },
+    {
+      "id": "event-detail",
+      "parentId": "event-log",
+      "label": "Event details",
+      "kind": "status",
+      "order": 3,
+      "summary": "Expand a sample row for more information. No door controls are used.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 41
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Event Log",
+      "Event log filters",
+      "Event details"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

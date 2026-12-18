@@ -1,0 +1,789 @@
+{
+  "schemaVersion": 1,
+  "profileId": "orisec-wcp40k",
+  "title": "Orisec W-CP-40K · integrated keyed keypad",
+  "baseline": "Orisec INS092 · 2018 · W-CP-40E, W-CP-40K & W-CP-40T User Guide; this map is only for the W-CP-40K keypad.",
+  "scope": "Exact keyed W-CP-40K: playable illustrative status, read-only event histories, fictional zone and module readouts and fictional walk test, plus reference-only keypad, power and convenience display entries. Other INS092 variants and the broader CP wired-family map are excluded.",
+  "panelModels": [
+    "Orisec W-CP-40K"
+  ],
+  "keypadModels": [
+    "W-CP-40K integrated keyed keypad"
+  ],
+  "sources": [
+    {
+      "id": "ins092",
+      "title": "W-CP-40E, W-CP-40K & W-CP-40T User Guide · INS092",
+      "publisher": "Orisec Ltd; manufacturer PDF hosted by Black Box Group",
+      "edition": "INS092 · © 2018",
+      "url": "https://blackboxgroup.co.uk/wp-content/uploads/2024/08/Orisec-Wireless-40-series-User-Guide.pdf",
+      "totalPdfPages": 44,
+      "sha256": "cc0c92a865baee4040f8e83b2fe036b579d1b956e0cf614aa0e7e6b169a7c477",
+      "pageNumbering": "PDF and printed numbers coincide for all cited pages."
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Use labelled menu entries and directional keys; no numeric shortcuts are mapped.",
+    "examples": [],
+    "caveats": [
+      "Begin inside a FINDR Manager or Master practice role for logs or tests. This role selector is a simulation aid, not a real authentication flow."
+    ]
+  },
+  "navigation": [
+    {
+      "keys": "↑ / ↓",
+      "action": "Move among listed options or browse records."
+    },
+    {
+      "keys": "Enter",
+      "action": "Open the highlighted menu item."
+    },
+    {
+      "keys": "← / →",
+      "action": "Change the event-type filter in the event or mandatory demo log."
+    },
+    {
+      "keys": "Back",
+      "action": "Leave the open demo screen or finish the fictional walk test."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "keypad-status",
+      "parentId": null,
+      "label": "W-CP-40K keypad status indicator",
+      "kind": "status",
+      "order": 1,
+      "summary": "Identify the physical-key model and compare the trainer’s examples of a single multi-colour status LED.",
+      "simulationStatus": "implemented",
+      "access": "Illustrative status · local practice",
+      "aliases": [
+        "keyed keypad",
+        "status colour",
+        "status light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 7,
+          "printedPage": "7"
+        },
+        {
+          "sourceId": "ins092",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "normal-status",
+      "parentId": "keypad-status",
+      "label": "Blue · normal status",
+      "kind": "status",
+      "order": 2,
+      "summary": "Normal operation; all zones healthy in the example.",
+      "simulationStatus": "implemented",
+      "access": "Illustrative status · local practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "ready-status",
+      "parentId": "keypad-status",
+      "label": "Green · user-menu ready",
+      "kind": "status",
+      "order": 3,
+      "summary": "The user menu is selected and the fictional system is ready.",
+      "simulationStatus": "implemented",
+      "access": "Illustrative status · local practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "active-status",
+      "parentId": "keypad-status",
+      "label": "Yellow · active-zone indication",
+      "kind": "status",
+      "order": 4,
+      "summary": "One or more fictional zones are active.",
+      "simulationStatus": "implemented",
+      "access": "Illustrative status · local practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "system-event-logs",
+      "parentId": null,
+      "label": "System Event Logs",
+      "kind": "menu",
+      "order": 5,
+      "summary": "Enter the supported read-only log menu in the Manager or Master practice role.",
+      "simulationStatus": "implemented",
+      "access": "Manager or Master · local practice",
+      "aliases": [
+        "view system log",
+        "history menu"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 25,
+          "printedPage": "25"
+        }
+      ]
+    },
+    {
+      "id": "view-event-log",
+      "parentId": "system-event-logs",
+      "label": "View event log",
+      "kind": "status",
+      "order": 6,
+      "summary": "Browse fictional events with Up/Down. Left/Right changes the event type filter; some samples have no records.",
+      "simulationStatus": "implemented",
+      "access": "Manager or Master · local practice",
+      "aliases": [
+        "view event history",
+        "read event log",
+        "event filter"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 26,
+          "printedPage": "26"
+        }
+      ]
+    },
+    {
+      "id": "view-mandatory-log",
+      "parentId": "system-event-logs",
+      "label": "View mandatory log",
+      "kind": "status",
+      "order": 7,
+      "summary": "Read the separate mandatory history. It uses the event log’s layout; the trainer uses illustrative records rather than validating standards compliance.",
+      "simulationStatus": "implemented",
+      "access": "Manager or Master · local practice",
+      "aliases": [
+        "mandatory events",
+        "mandatory event history"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 26,
+          "printedPage": "26"
+        }
+      ]
+    },
+    {
+      "id": "view-chime-log",
+      "parentId": "system-event-logs",
+      "label": "View chime log",
+      "kind": "status",
+      "order": 8,
+      "summary": "Browse the fictional chime records with Up/Down; the display identifies the zone and its description.",
+      "simulationStatus": "implemented",
+      "access": "Manager or Master · local practice",
+      "aliases": [
+        "read chime history"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 27,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "system-tests",
+      "parentId": null,
+      "label": "System tests",
+      "kind": "menu",
+      "order": 9,
+      "summary": "In the Manager or Master practice menu, select System tests for the fictional walk test or the read-only zone and module views.",
+      "simulationStatus": "implemented",
+      "access": "Manager or Master · local practice",
+      "aliases": [
+        "maintenance test menu"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 33,
+          "printedPage": "33"
+        }
+      ]
+    },
+    {
+      "id": "start-walk-test",
+      "parentId": "system-tests",
+      "label": "Walk test zones",
+      "kind": "status",
+      "order": 10,
+      "summary": "Select Walk test zones, then use the two demo detector controls to see the tested count update. The test does not reach real hardware.",
+      "simulationStatus": "implemented",
+      "access": "Manager or Master · local practice",
+      "aliases": [
+        "start walk test",
+        "begin walk test",
+        "walk test zones",
+        "tested count"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 33,
+          "printedPage": "33"
+        },
+        {
+          "sourceId": "ins092",
+          "pdfPage": 35,
+          "printedPage": "35"
+        }
+      ]
+    },
+    {
+      "id": "finish-walk-test",
+      "parentId": "start-walk-test",
+      "label": "Exit walk test",
+      "kind": "command",
+      "order": 11,
+      "summary": "Press Back from the fictional walk test to finish and return to System tests.",
+      "simulationStatus": "implemented",
+      "access": "Manager or Master · local practice",
+      "aliases": [
+        "finish walk test",
+        "stop walk test",
+        "end walk test",
+        "exit walk test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 35,
+          "printedPage": "35"
+        }
+      ]
+    },
+    {
+      "id": "red-alarm-indicator",
+      "parentId": "keypad-status",
+      "label": "Red · alarm indication",
+      "kind": "reference",
+      "order": 12,
+      "summary": "The status LED can indicate an active alarm. This map references the indicator, not alarm operation.",
+      "simulationStatus": "reference-only",
+      "access": "Readout reference only",
+      "aliases": [
+        "red status light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "keypad-display",
+      "parentId": "keypad-status",
+      "label": "LCD, keypad layout and backlight",
+      "kind": "reference",
+      "order": 13,
+      "summary": "The W-CP-40K has an LCD and an ambient-light sensor that automatically adjusts the keypad and LCD backlight. The guide shows standard and iconic physical-key layouts.",
+      "simulationStatus": "reference-only",
+      "access": "Readout reference only",
+      "aliases": [
+        "ambient light sensor",
+        "screen brightness",
+        "iconic keypad"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 7,
+          "printedPage": "7"
+        },
+        {
+          "sourceId": "ins092",
+          "pdfPage": 8,
+          "printedPage": "8"
+        }
+      ]
+    },
+    {
+      "id": "status-icons",
+      "parentId": "keypad-status",
+      "label": "Status icons",
+      "kind": "reference",
+      "order": 14,
+      "summary": "The LCD status area has separate icons for power, communication modules and other indications; these are distinct from the multi-colour LED.",
+      "simulationStatus": "reference-only",
+      "access": "Readout reference only",
+      "aliases": [
+        "lcd status symbols"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "power-icons",
+      "parentId": "status-icons",
+      "label": "Mains and battery icons",
+      "kind": "reference",
+      "order": 15,
+      "summary": "Identify the mains-connected, mains-disconnected and battery charging/charged indications.",
+      "simulationStatus": "reference-only",
+      "access": "Readout reference only",
+      "aliases": [
+        "power icon",
+        "battery charging"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "communications-icons",
+      "parentId": "status-icons",
+      "label": "Communications icons",
+      "kind": "reference",
+      "order": 16,
+      "summary": "Identify the connected-module icons for Wi-Fi, GSM and Ethernet, and the phone-line indicator.",
+      "simulationStatus": "reference-only",
+      "access": "Readout reference only",
+      "aliases": [
+        "module icons",
+        "connection icons"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "timer-chime-icons",
+      "parentId": "status-icons",
+      "label": "Chime, timer and alarm-clock icons",
+      "kind": "reference",
+      "order": 17,
+      "summary": "The LCD can show that chime is enabled or that a user timer or programmed alarm is running. These are status indicators, not setup instructions.",
+      "simulationStatus": "reference-only",
+      "access": "Readout reference only",
+      "aliases": [
+        "chime icon",
+        "timer icon",
+        "alarm clock icon"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "event-record-fields",
+      "parentId": "view-event-log",
+      "label": "Event log display fields",
+      "kind": "reference",
+      "order": 18,
+      "summary": "Read the event label, zone or user description, and area and timestamp fields. The selected type filter and event number are shown on the bottom line.",
+      "simulationStatus": "reference-only",
+      "access": "Readout reference only",
+      "aliases": [
+        "event timestamp",
+        "date and time",
+        "event fields"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 26,
+          "printedPage": "26"
+        }
+      ]
+    },
+    {
+      "id": "zone-status",
+      "parentId": "system-tests",
+      "label": "View zone status",
+      "kind": "status",
+      "order": 19,
+      "summary": "Read the selected zone’s displayed status in the status view. The readout includes labelled fields for the zone number and description. This reference excludes reset modes and real site data.",
+      "simulationStatus": "implemented",
+      "access": "Manager or Master · local read-only practice",
+      "aliases": [
+        "read zone status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 33,
+          "printedPage": "33"
+        },
+        {
+          "sourceId": "ins092",
+          "pdfPage": 37,
+          "printedPage": "37"
+        }
+      ]
+    },
+    {
+      "id": "zone-counters",
+      "parentId": "zone-status",
+      "label": "Zone activity count fields",
+      "kind": "status",
+      "order": 20,
+      "summary": "The readout can include counts by weekday when activity recording is already configured. No reset, programming or actual activity information is included.",
+      "simulationStatus": "implemented",
+      "access": "Manager or Master · local read-only practice",
+      "aliases": [
+        "zone activation count",
+        "weekday counters"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 37,
+          "printedPage": "37"
+        }
+      ]
+    },
+    {
+      "id": "module-status",
+      "parentId": "system-tests",
+      "label": "View module status",
+      "kind": "status",
+      "order": 21,
+      "summary": "Reference for the installed communication-module status screens. Only benign fitted/connection indications are indexed; network identifiers are excluded.",
+      "simulationStatus": "implemented",
+      "access": "Manager or Master · local read-only practice",
+      "aliases": [
+        "communications readout",
+        "module diagnostic"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 33,
+          "printedPage": "33"
+        },
+        {
+          "sourceId": "ins092",
+          "pdfPage": 38,
+          "printedPage": "38"
+        },
+        {
+          "sourceId": "ins092",
+          "pdfPage": 39,
+          "printedPage": "39"
+        }
+      ]
+    },
+    {
+      "id": "gsm-status",
+      "parentId": "module-status",
+      "label": "GSM module status",
+      "kind": "status",
+      "order": 22,
+      "summary": "The readout can show whether the GSM module is fitted and display a signal reading.",
+      "simulationStatus": "implemented",
+      "access": "Manager or Master · local read-only practice",
+      "aliases": [
+        "gsm signal",
+        "mobile signal"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 38,
+          "printedPage": "38"
+        }
+      ]
+    },
+    {
+      "id": "wifi-status",
+      "parentId": "module-status",
+      "label": "Wi-Fi module status",
+      "kind": "status",
+      "order": 23,
+      "summary": "The readout can show whether the Wi-Fi module is fitted and display a signal reading.",
+      "simulationStatus": "implemented",
+      "access": "Manager or Master · local read-only practice",
+      "aliases": [
+        "wifi signal",
+        "wireless network status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 38,
+          "printedPage": "38"
+        }
+      ]
+    },
+    {
+      "id": "ethernet-status",
+      "parentId": "module-status",
+      "label": "Ethernet module status",
+      "kind": "status",
+      "order": 24,
+      "summary": "The Ethernet module status screen indicates whether that module is fitted. Network identifiers are outside this reference.",
+      "simulationStatus": "implemented",
+      "access": "Manager or Master · local read-only practice",
+      "aliases": [
+        "ethernet fitted",
+        "wired communications status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 38,
+          "printedPage": "38"
+        }
+      ]
+    },
+    {
+      "id": "pstn-status",
+      "parentId": "module-status",
+      "label": "PSTN module status",
+      "kind": "status",
+      "order": 25,
+      "summary": "The readout describes whether the module is fitted and reports the phone-line condition.",
+      "simulationStatus": "implemented",
+      "access": "Manager or Master · local read-only practice",
+      "aliases": [
+        "phone line status",
+        "pstn fitted"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 39,
+          "printedPage": "39"
+        }
+      ]
+    },
+    {
+      "id": "voice-review-display",
+      "parentId": "system-tests",
+      "label": "Review voice messages · display reference",
+      "kind": "reference",
+      "order": 26,
+      "summary": "Identifies the named voice-message review screen in the System tests menu. No playback, message contents, recording, deletion or live interaction is included.",
+      "simulationStatus": "reference-only",
+      "access": "Readout reference only",
+      "aliases": [
+        "voice message screen"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 33,
+          "printedPage": "33"
+        },
+        {
+          "sourceId": "ins092",
+          "pdfPage": 39,
+          "printedPage": "39"
+        }
+      ]
+    },
+    {
+      "id": "additional-display",
+      "parentId": null,
+      "label": "Optional keypad display features",
+      "kind": "reference",
+      "order": 27,
+      "summary": "The manufacturer lists optional display and convenience features whose availability depends on the installation. This map only identifies their screen labels.",
+      "simulationStatus": "reference-only",
+      "access": "Readout reference only",
+      "aliases": [
+        "additional features",
+        "display features"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 41,
+          "printedPage": "41"
+        }
+      ]
+    },
+    {
+      "id": "alarm-clock-display",
+      "parentId": "additional-display",
+      "label": "Alarm Clock screen",
+      "kind": "reference",
+      "order": 28,
+      "summary": "Alarm Clock is an optional keypad convenience feature. No timing changes or setup procedure is mapped.",
+      "simulationStatus": "reference-only",
+      "access": "Readout reference only",
+      "aliases": [
+        "clock screen",
+        "keypad alarm clock"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 41,
+          "printedPage": "41"
+        }
+      ]
+    },
+    {
+      "id": "timer-display",
+      "parentId": "additional-display",
+      "label": "Timer screen",
+      "kind": "reference",
+      "order": 29,
+      "summary": "Timer is the optional countdown display feature listed in the manual. No start or configuration procedure is mapped.",
+      "simulationStatus": "reference-only",
+      "access": "Readout reference only",
+      "aliases": [
+        "countdown display",
+        "countdown timer"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 41,
+          "printedPage": "41"
+        }
+      ]
+    },
+    {
+      "id": "lcd-message-display",
+      "parentId": "additional-display",
+      "label": "LCD Message screen",
+      "kind": "reference",
+      "order": 30,
+      "summary": "LCD Message is the manufacturer’s label for the optional keypad message feature. Message creation, editing and contents are not mapped.",
+      "simulationStatus": "reference-only",
+      "access": "Readout reference only",
+      "aliases": [
+        "keypad message",
+        "lcd text"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 41,
+          "printedPage": "41"
+        }
+      ]
+    },
+    {
+      "id": "power-messages",
+      "parentId": null,
+      "label": "Power fault messages",
+      "kind": "reference",
+      "order": 31,
+      "summary": "The manufacturer’s troubleshooting table distinguishes a mains supply fault from a panel backup-battery fault.",
+      "simulationStatus": "reference-only",
+      "access": "Readout reference only",
+      "aliases": [
+        "power trouble"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 42,
+          "printedPage": "42"
+        }
+      ]
+    },
+    {
+      "id": "battery-fault",
+      "parentId": "power-messages",
+      "label": "Battery Fault",
+      "kind": "reference",
+      "order": 32,
+      "summary": "Read the label identifying a low or unavailable panel standby battery. This is recognition only, not a reset or replacement procedure.",
+      "simulationStatus": "reference-only",
+      "access": "Readout reference only",
+      "aliases": [
+        "battery trouble"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 42,
+          "printedPage": "42"
+        }
+      ]
+    },
+    {
+      "id": "ac-fail",
+      "parentId": "power-messages",
+      "label": "AC Fail",
+      "kind": "reference",
+      "order": 33,
+      "summary": "Read this label as a mains-supply issue at the panel rather than a battery message.",
+      "simulationStatus": "reference-only",
+      "access": "Readout reference only",
+      "aliases": [
+        "mains failure",
+        "ac failure"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "ins092",
+          "pdfPage": 42,
+          "printedPage": "42"
+        }
+      ]
+    }
+  ],
+  "gaps": [],
+  "coverage": {
+    "mappedAreas": [
+      "Keypad status examples",
+      "System Event Logs: event, mandatory and chime records",
+      "System tests: start, inspect and finish the fictional walk test",
+      "Reference-only display and status icons",
+      "Playable fictional zone and communications readouts",
+      "Reference-only convenience screen names and power-fault messages"
+    ],
+    "excludedAreas": [
+      "Other menus, credentials, equipment controls, coverage or bypass information, reset or configuration procedures, live or site-specific data."
+    ],
+    "confidence": "Original manufacturer documentation, exact local trainer model and fictional records; no physical-panel verification.",
+    "hardwareVerified": false
+  }
+}

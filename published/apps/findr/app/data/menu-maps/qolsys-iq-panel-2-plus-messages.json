@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "profileId": "qolsys-iq-panel-2-plus-messages",
+  "title": "Qolsys IQ Panel 2 Plus",
+  "baseline": "IQ Panel 2 / 2 Plus User Guide · 2.5.1",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Qolsys IQ Panel 2 Plus"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Qolsys IQ Panel 2 Plus operating documentation",
+      "publisher": "Qolsys",
+      "edition": "IQ Panel 2 / 2 Plus User Guide · 2.5.1",
+      "url": "https://d1unzhqf5a606m.cloudfront.net/documents/qolsys-iq-panel-2-2-plus-user-guide-dated-03-2020.pdf?1596134983="
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Message Center envelope",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Tap a tab",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Practice Home",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "centre",
+      "parentId": null,
+      "label": "Message Center",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the envelope on the depicted touchscreen.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 4
+        }
+      ]
+    },
+    {
+      "id": "alerts",
+      "parentId": "centre",
+      "label": "Alerts/Alarms",
+      "kind": "status",
+      "order": 2,
+      "summary": "Read a fictional panel alert.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 4
+        }
+      ]
+    },
+    {
+      "id": "messages",
+      "parentId": "centre",
+      "label": "Messages",
+      "kind": "status",
+      "order": 3,
+      "summary": "Distinguish the sample provider notice from local alerts.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 4
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Message Center",
+      "Alerts/Alarms",
+      "Messages"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

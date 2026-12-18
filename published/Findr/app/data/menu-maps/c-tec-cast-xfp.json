@@ -1,0 +1,709 @@
+{
+  "profileId": "c-tec-cast-xfp",
+  "title": "C-TEC CAST XFP · XFP502/CA",
+  "baseline": "DFU5020000 Rev 3 and DFU5010020 Rev 5",
+  "scope": "Two-loop 32-zone CAST XFP502/CA only. Fictional status, history, clock and stored loop records.",
+  "panelModels": [
+    "XFP502/CA"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "user",
+      "title": "CAST XFP User Manual & Log Book",
+      "publisher": "C-TEC",
+      "edition": "DFU5020000 Rev 3",
+      "url": "https://asset.eezybridge.com/de3fae66-8137-4795-8eb8-80bf777a3c65/30454",
+      "totalPdfPages": 24,
+      "sha256": "e32fcd47aa274a968c0c5eb1ef16a7a9a704863a5948d01f89ceeebfdb835c10"
+    },
+    {
+      "id": "engineer",
+      "title": "CAST XFP 32-zone Engineering Manual",
+      "publisher": "C-TEC",
+      "edition": "DFU5010020 Rev 5",
+      "url": "https://c-tec.com/download?wpdmdl=12854",
+      "totalPdfPages": 48
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "The menu uses labels, not numeric shortcuts.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Scroll / Accept / Escape",
+      "action": "Choose a menu item, open it or return to the previous screen."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "general",
+      "parentId": null,
+      "label": "General user menu",
+      "kind": "menu",
+      "order": 1,
+      "simulationStatus": "implemented",
+      "summary": "Arrows move the selection; Accept opens it. Event entries depend on the displayed demo condition.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 12,
+          "printedPage": "12"
+        }
+      ]
+    },
+    {
+      "id": "fires",
+      "parentId": "general",
+      "label": "Display Fire Events",
+      "kind": "status",
+      "order": 2,
+      "simulationStatus": "implemented",
+      "summary": "Read the loaded sample fire event.",
+      "access": "Fictional practice",
+      "aliases": [
+        "active fire"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 12,
+          "printedPage": "12"
+        }
+      ]
+    },
+    {
+      "id": "faults",
+      "parentId": "general",
+      "label": "Display Fault Events",
+      "kind": "status",
+      "order": 3,
+      "simulationStatus": "implemented",
+      "summary": "Read two preloaded faults without changing the current condition.",
+      "access": "Fictional practice",
+      "aliases": [
+        "active faults",
+        "view faults"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 12,
+          "printedPage": "12"
+        }
+      ]
+    },
+    {
+      "id": "fault-details",
+      "parentId": "faults",
+      "label": "More Information",
+      "kind": "status",
+      "order": 4,
+      "simulationStatus": "implemented",
+      "summary": "Cycle through the fictional point, fault description and device address.",
+      "access": "Fictional practice",
+      "aliases": [
+        "fault address"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "lamps",
+      "parentId": "general",
+      "label": "Lamp Test",
+      "kind": "status",
+      "order": 5,
+      "simulationStatus": "implemented",
+      "summary": "The trainer briefly illuminates its simulated indicators, without sound.",
+      "access": "Fictional practice",
+      "aliases": [
+        "indicator test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "count",
+      "parentId": "general",
+      "label": "Display Alarm Counter",
+      "kind": "status",
+      "order": 6,
+      "simulationStatus": "implemented",
+      "summary": "Read the total and the count since the last clear. No counters are reset.",
+      "access": "Fictional practice",
+      "aliases": [
+        "alarm totals"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "user",
+      "parentId": null,
+      "label": "Authorised user menu",
+      "kind": "menu",
+      "order": 7,
+      "simulationStatus": "implemented",
+      "summary": "Fictional role chooser. No real keys or credentials are used.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 14,
+          "printedPage": "14"
+        }
+      ]
+    },
+    {
+      "id": "event-log",
+      "parentId": "user",
+      "label": "Event Log Functions",
+      "kind": "menu",
+      "order": 8,
+      "simulationStatus": "implemented",
+      "summary": "The read-only branch opens stored sample events.",
+      "access": "Fictional practice",
+      "aliases": [
+        "event log menu"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "parentId": "event-log",
+      "label": "Display Event History",
+      "kind": "status",
+      "order": 9,
+      "simulationStatus": "implemented",
+      "summary": "Newest event appears first. Up steps to an older record.",
+      "access": "Fictional practice",
+      "aliases": [
+        "view event log",
+        "event history"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "print",
+      "parentId": "event-log",
+      "label": "Print Event History",
+      "kind": "reference",
+      "order": 10,
+      "simulationStatus": "reference-only",
+      "summary": "Documented only; no printer output is simulated.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "engineer",
+      "parentId": null,
+      "label": "Engineering menu",
+      "kind": "menu",
+      "order": 11,
+      "simulationStatus": "implemented",
+      "summary": "Fictional role chooser with selected read-only views.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "commission",
+      "parentId": "engineer",
+      "label": "Commissioning Functions",
+      "kind": "menu",
+      "order": 12,
+      "simulationStatus": "implemented",
+      "summary": "Only the read-only stored device lookup is mapped here.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "fitted",
+      "parentId": "commission",
+      "label": "Show Fitted Devices",
+      "kind": "status",
+      "order": 13,
+      "simulationStatus": "implemented",
+      "summary": "Select fictional Loop 1 or Loop 2; the first two rows each show ten stored addresses. This is not a live scan.",
+      "access": "Fictional practice",
+      "aliases": [
+        "stored device list",
+        "loop device list",
+        "address inventory"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 31,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "ranges",
+      "parentId": "fitted",
+      "label": "Address ranges",
+      "kind": "status",
+      "order": 14,
+      "simulationStatus": "implemented",
+      "summary": "The display groups addresses 1–10 and 11–20.",
+      "access": "Fictional practice",
+      "aliases": [
+        "groups of ten"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 31,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "eng-functions",
+      "parentId": "engineer",
+      "label": "Engineer Functions",
+      "kind": "menu",
+      "order": 15,
+      "simulationStatus": "implemented",
+      "summary": "Selected branches are listed. Readouts with unmodelled screens remain reference only.",
+      "access": "Fictional practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "psu",
+      "parentId": "eng-functions",
+      "label": "Show PSU Stats",
+      "kind": "status",
+      "order": 16,
+      "simulationStatus": "implemented",
+      "summary": "Two read-only pages in the trainer: fictional battery voltage and supply states, then battery impedance. Use the arrows to change pages.",
+      "access": "Fictional Level 3 training role",
+      "aliases": [
+        "battery impedance",
+        "battery voltage",
+        "power supply status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 46,
+          "printedPage": "46"
+        }
+      ],
+      "notes": [
+        "The manufacturer describes an automatically scrolling report. The trainer lets you switch pages manually so you can compare them at your own pace."
+      ]
+    },
+    {
+      "id": "version",
+      "parentId": "eng-functions",
+      "label": "Version Numbers",
+      "kind": "status",
+      "order": 17,
+      "simulationStatus": "implemented",
+      "summary": "Two read-only pages in the trainer: fictional firmware, bootloader and loop details, then site-data and program checksums.",
+      "access": "Fictional Level 3 training role",
+      "aliases": [
+        "firmware version",
+        "bootloader version",
+        "program checksum",
+        "site data"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 45,
+          "printedPage": "45"
+        }
+      ],
+      "notes": [
+        "The manufacturer describes an automatically scrolling report. The trainer lets you switch pages manually so you can compare them at your own pace."
+      ]
+    },
+    {
+      "id": "eeprom",
+      "parentId": "eng-functions",
+      "label": "Show Device EEPROM",
+      "kind": "status",
+      "order": 18,
+      "simulationStatus": "implemented",
+      "summary": "Browse illustrative read-only device fields by loop and address. No live data is read and actual field layout depends on the device.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 46,
+          "printedPage": "46"
+        }
+      ]
+    },
+    {
+      "id": "database",
+      "parentId": "eng-functions",
+      "label": "Display Database",
+      "kind": "menu",
+      "order": 19,
+      "simulationStatus": "implemented",
+      "summary": "View the stored device database for one loop. This is a device record, not a live test or a count of fitted addresses.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "loop database",
+        "stored device record"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 45,
+          "printedPage": "45"
+        }
+      ]
+    },
+    {
+      "id": "database-loop",
+      "parentId": "database",
+      "label": "Loop selection",
+      "kind": "selection",
+      "order": 20,
+      "simulationStatus": "implemented",
+      "summary": "Choose which of the two loops to browse.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "database loop"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 45,
+          "printedPage": "45"
+        }
+      ]
+    },
+    {
+      "id": "database-address",
+      "parentId": "database",
+      "label": "Device address selection",
+      "kind": "selection",
+      "order": 21,
+      "simulationStatus": "implemented",
+      "summary": "Choose the device address whose stored record you want to read.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "database device address"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 45,
+          "printedPage": "45"
+        }
+      ]
+    },
+    {
+      "id": "database-record",
+      "parentId": "database",
+      "label": "Device record",
+      "kind": "status",
+      "order": 22,
+      "simulationStatus": "implemented",
+      "summary": "Read the device type, zone and location text. Multi-channel I/O records can include a sub-address; do not assume that every device has one.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "device type",
+        "zone and device text",
+        "device sub-address"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 45,
+          "printedPage": "45"
+        }
+      ]
+    },
+    {
+      "id": "eeprom-loop",
+      "parentId": "eeprom",
+      "label": "Loop selection",
+      "kind": "selection",
+      "order": 23,
+      "simulationStatus": "implemented",
+      "summary": "The readout belongs to a selected loop.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "EEPROM loop"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 46,
+          "printedPage": "46"
+        }
+      ]
+    },
+    {
+      "id": "eeprom-device",
+      "parentId": "eeprom",
+      "label": "Device address selection",
+      "kind": "selection",
+      "order": 24,
+      "simulationStatus": "implemented",
+      "summary": "Select the device address for the readout.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "EEPROM device address"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 46,
+          "printedPage": "46"
+        }
+      ]
+    },
+    {
+      "id": "eeprom-data",
+      "parentId": "eeprom",
+      "label": "Device data",
+      "kind": "status",
+      "order": 25,
+      "simulationStatus": "implemented",
+      "summary": "Scroll the read-only device parameters, flags, Loop ID and version. The manual does not define every device-specific field.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "EEPROM flags",
+        "loop ID",
+        "device version"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 46,
+          "printedPage": "46"
+        }
+      ]
+    },
+    {
+      "id": "display-demo-disablements",
+      "parentId": "general",
+      "label": "Display Disablements",
+      "kind": "status",
+      "order": 26,
+      "simulationStatus": "implemented",
+      "summary": "Read the list of fictional devices marked disabled. This does not alter or suppress the separate demonstration events.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "show disabled devices",
+        "disablement status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "address-functions-demo",
+      "parentId": "commission",
+      "label": "Address Functions",
+      "kind": "menu",
+      "order": 27,
+      "simulationStatus": "implemented",
+      "summary": "The simulated address menu includes a fixed spare-device exercise. It never scans a loop.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "set up demo devices"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 25,
+          "printedPage": "25"
+        }
+      ]
+    },
+    {
+      "id": "replace-add-demo-device",
+      "parentId": "address-functions-demo",
+      "label": "Replace/Add Device",
+      "kind": "command",
+      "order": 28,
+      "simulationStatus": "implemented",
+      "summary": "Add or replace the fictional spare at one practice address, then confirm the changing example record in the stored database.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "add demo device",
+        "enrol spare device",
+        "replace fictional detector",
+        "swap demo spare"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 27,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "set-clear-demo-disablements",
+      "parentId": "eng-functions",
+      "label": "Set/Clear Disablements",
+      "kind": "menu",
+      "order": 29,
+      "simulationStatus": "implemented",
+      "summary": "Engineer Functions includes a practice-only individual device status control.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "engineer disablements",
+        "set clear disablement"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "enable-disable-demo-device",
+      "parentId": "set-clear-demo-disablements",
+      "label": "Enable/Disable Devices",
+      "kind": "command",
+      "order": 30,
+      "simulationStatus": "implemented",
+      "summary": "Set and clear the displayed status of one fictional device. The trainer deliberately does not model live output control, suppression or device ranges.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "disable detector",
+        "re-enable detector"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 37,
+          "printedPage": "37"
+        }
+      ]
+    },
+    {
+      "id": "time-date",
+      "parentId": "user",
+      "label": "Set Time/Date",
+      "kind": "setting",
+      "order": 31,
+      "simulationStatus": "implemented",
+      "summary": "Use the arrows and Accept to adjust the demo hour, minute, day, month and year. The trainer validates the date, applies all fields at the end, and discards the draft on Escape; no host clock or history changes.",
+      "access": "Fictional Level 2 practice",
+      "aliases": [
+        "set clock",
+        "adjust date and time",
+        "change demo clock"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 16,
+          "printedPage": "16"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 7,
+          "printedPage": "7"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Map the documented states implemented in the fictional trainer.",
+    "mappedAreas": [
+      "Status",
+      "History",
+      "Alarm counts",
+      "Stored loop devices",
+      "Fictional spare-device setup",
+      "Fictional device disablement and restoration",
+      "Session-only Set Time/Date with calendar validation and cancel"
+    ],
+    "excludedAreas": [
+      "Programming, live controls, unmodelled diagnostics"
+    ],
+    "confidence": "Manufacturer manual; no hardware verification.",
+    "hardwareVerified": false
+  },
+  "gaps": [
+    {
+      "id": "engineering-reports",
+      "title": "Additional engineering readouts",
+      "question": "Can the paper readouts be reproduced faithfully?",
+      "reason": "The practice reports use fictional values; the exact content may vary by firmware and device.",
+      "neededEvidence": "Exact display sequencing and complete model-matched example fields.",
+      "affectedNodeIds": []
+    }
+  ]
+}

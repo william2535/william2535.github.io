@@ -1,0 +1,581 @@
+{
+  "schemaVersion": 1,
+  "profileId": "paxton-net2-plus",
+  "title": "Paxton Net2 Plus · 682-493 controller",
+  "baseline": "Paxton Net2 Plus 682-493 (UK) with documented Net2 desktop references. The sources are separately versioned; this is not a claim of identical layout in every Net2 release.",
+  "scope": "Controller board: passive LED snapshots. Net2 desktop: fictional Events and Doors overview, plus simplified fictional event reports. These software views are platform-level and are not menus on the controller hardware.",
+  "panelModels": [
+    "Paxton Net2 Plus 682-493"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "hardware",
+      "title": "Net2 plus installation instructions",
+      "publisher": "Paxton Access Ltd",
+      "edition": "INS-30080 · © 2014",
+      "url": "https://www.paxton-access.com/wp-content/uploads/2019/03/ins-30080.pdf",
+      "totalPdfPages": 8,
+      "sha256": "403be2657261b061599cd3bed424d6639b4d1ffaeb2e1eef46b5aa2b67e758f4"
+    },
+    {
+      "id": "model",
+      "title": "Net2 plus data sheet",
+      "publisher": "Paxton Access Ltd",
+      "edition": "TDS-1038",
+      "url": "https://www.paxton-access.com/wp-content/uploads/2019/03/DS1038.pdf",
+      "totalPdfPages": 2,
+      "sha256": "e6ca9dce5f5f8b628ec8336fabcbf8012fe7e5755b05badda4d53a1a6d315b87"
+    },
+    {
+      "id": "events",
+      "title": "Using the Events screen",
+      "publisher": "Paxton Access Ltd",
+      "edition": "APN-1058 · 1.0.2",
+      "url": "https://www.paxton-access.com/wp-content/uploads/2019/03/AN1058.pdf",
+      "totalPdfPages": 6,
+      "sha256": "f6202f2ea8ce7d4884e9f8362ab71a3363f8f8bc3cdde3ad9586e1045653677e"
+    },
+    {
+      "id": "roles",
+      "title": "Net2 operators: privileges",
+      "publisher": "Paxton Access Ltd",
+      "edition": "APN-1073",
+      "url": "https://www.paxton-access.com/wp-content/uploads/2019/03/AN1073.pdf",
+      "totalPdfPages": 1,
+      "sha256": "6f0d3af35157fca2a01f55406986808bfb2d1a188370c9d6652c60babeb73c17"
+    },
+    {
+      "id": "reports",
+      "title": "Using Custom Reports in Net2",
+      "publisher": "Paxton Access Ltd",
+      "edition": "APN-1189 · 1.0.0",
+      "url": "https://www.paxton-access.com/wp-content/uploads/2019/07/AN1189.pdf",
+      "totalPdfPages": 4,
+      "sha256": "04217dff86932c672f71a4acf35e461dab1f7462dd235959d1d10e2c86f69a42"
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "LEDs and desktop views use printed labels, not keypad numbers.",
+    "examples": [],
+    "caveats": [
+      "There is no panel keypad in this map. Desktop screens do not act on live equipment. Reports is a preset-only practice screen, not a full copy of the desktop wizard."
+    ]
+  },
+  "navigation": [
+    {
+      "keys": "Demo indicator controls",
+      "action": "Choose a passive board snapshot, without a controller connection."
+    },
+    {
+      "keys": "Events",
+      "action": "Read, sort and filter fictional desktop records."
+    },
+    {
+      "keys": "Doors",
+      "action": "Recognise the separate sample desktop overview; this is not a door-operation exercise."
+    },
+    {
+      "keys": "Reports",
+      "action": "Compare fictional report scopes and dates; keep and restore a selection for the current practice session."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "controller-leds",
+      "parentId": null,
+      "label": "Controller board LEDs",
+      "kind": "status",
+      "order": 1,
+      "summary": "Passive hardware indicators on the Net2 Plus single-door controller (682-493), not Net2 software controls.",
+      "aliases": [
+        "board status",
+        "controller lights",
+        "hardware readout"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "hardware",
+          "pdfPage": 3,
+          "printedPage": "3"
+        },
+        {
+          "sourceId": "model",
+          "pdfPage": 2,
+          "printedPage": "2"
+        }
+      ],
+      "simulationStatus": "implemented",
+      "access": "Controller board · passive practice snapshot"
+    },
+    {
+      "id": "power-led",
+      "parentId": "controller-leds",
+      "label": "12/24V power LED",
+      "kind": "status",
+      "order": 2,
+      "summary": "The green LED is the board’s power indication in the sample snapshots.",
+      "aliases": [
+        "power light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "hardware",
+          "pdfPage": 3,
+          "printedPage": "3"
+        }
+      ],
+      "simulationStatus": "implemented",
+      "access": "Controller board · passive practice snapshot"
+    },
+    {
+      "id": "ok-self-check",
+      "parentId": "controller-leds",
+      "label": "OK LED · power-up self-check",
+      "kind": "status",
+      "order": 3,
+      "summary": "Compare the faster initial green indication with the normal heartbeat. The training display represents this as a passive snapshot.",
+      "aliases": [
+        "fast ok flash",
+        "startup health check"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "hardware",
+          "pdfPage": 3,
+          "printedPage": "3"
+        }
+      ],
+      "simulationStatus": "implemented",
+      "access": "Controller board · passive practice snapshot"
+    },
+    {
+      "id": "ok-heartbeat",
+      "parentId": "controller-leds",
+      "label": "OK LED · running heartbeat",
+      "kind": "status",
+      "order": 4,
+      "summary": "The slower green heartbeat indicates that the controller software is running. It is distinct from the server connection indication.",
+      "aliases": [
+        "slow ok flash",
+        "running status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "hardware",
+          "pdfPage": 3,
+          "printedPage": "3"
+        }
+      ],
+      "simulationStatus": "implemented",
+      "access": "Controller board · passive practice snapshot"
+    },
+    {
+      "id": "server-connected",
+      "parentId": "controller-leds",
+      "label": "Server Connected",
+      "kind": "status",
+      "order": 5,
+      "summary": "Steady green indicates communication between the controller’s TCP/IP interface and the Net2 server. It is not the link-speed LED.",
+      "aliases": [
+        "server status",
+        "server connection light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "hardware",
+          "pdfPage": 3,
+          "printedPage": "3"
+        }
+      ],
+      "simulationStatus": "implemented",
+      "access": "Controller board · passive practice snapshot"
+    },
+    {
+      "id": "server-link-100",
+      "parentId": "controller-leds",
+      "label": "Server Link · 100 Mbit/s",
+      "kind": "status",
+      "order": 6,
+      "summary": "The green link indicator represents a 100 Mbit/s Ethernet link.",
+      "aliases": [
+        "100 mbps",
+        "green ethernet link"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "hardware",
+          "pdfPage": 3,
+          "printedPage": "3"
+        }
+      ],
+      "simulationStatus": "implemented",
+      "access": "Controller board · passive practice snapshot"
+    },
+    {
+      "id": "server-link-10",
+      "parentId": "controller-leds",
+      "label": "Server Link · 10 Mbit/s",
+      "kind": "status",
+      "order": 7,
+      "summary": "The orange link indicator represents a 10 Mbit/s Ethernet link.",
+      "aliases": [
+        "10 mbps",
+        "orange ethernet link"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "hardware",
+          "pdfPage": 3,
+          "printedPage": "3"
+        }
+      ],
+      "simulationStatus": "implemented",
+      "access": "Controller board · passive practice snapshot"
+    },
+    {
+      "id": "rx",
+      "parentId": "controller-leds",
+      "label": "Rx · received data",
+      "kind": "status",
+      "order": 8,
+      "summary": "The red Rx indicator relates to received data. Compare it with the separate Tx response indicator.",
+      "aliases": [
+        "receive led",
+        "incoming data"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "hardware",
+          "pdfPage": 3,
+          "printedPage": "3"
+        }
+      ],
+      "simulationStatus": "implemented",
+      "access": "Controller board · passive practice snapshot"
+    },
+    {
+      "id": "tx",
+      "parentId": "controller-leds",
+      "label": "Tx · response",
+      "kind": "status",
+      "order": 9,
+      "summary": "The green Tx indicator relates to the controller responding. Compare it with the separate Rx indicator.",
+      "aliases": [
+        "transmit led",
+        "response light"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "hardware",
+          "pdfPage": 3,
+          "printedPage": "3"
+        }
+      ],
+      "simulationStatus": "implemented",
+      "access": "Controller board · passive practice snapshot"
+    },
+    {
+      "id": "net2-events",
+      "parentId": null,
+      "label": "Net2 desktop · Events",
+      "kind": "menu",
+      "order": 10,
+      "summary": "Read fictional event records in the training desktop screen. Date/time order is newest first by default.",
+      "aliases": [
+        "view event log",
+        "event history"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "events",
+          "pdfPage": 1,
+          "printedPage": "1"
+        }
+      ],
+      "simulationStatus": "implemented",
+      "access": "Net2 desktop · fictional read-only events"
+    },
+    {
+      "id": "event-columns",
+      "parentId": "net2-events",
+      "label": "Sort event columns",
+      "kind": "status",
+      "order": 11,
+      "summary": "Sort the fictional event list by a column such as Where. Repeat to reverse the order. The trainer uses a tap rather than the documented desktop double-click.",
+      "aliases": [
+        "sort events",
+        "event order"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "events",
+          "pdfPage": 2,
+          "printedPage": "2"
+        }
+      ],
+      "simulationStatus": "implemented",
+      "access": "Net2 desktop · fictional read-only events"
+    },
+    {
+      "id": "event-keyword",
+      "parentId": "net2-events",
+      "label": "Event keyword search",
+      "kind": "status",
+      "order": 12,
+      "summary": "Find matching words in the fictional Net2 Events list. This does not query a live database.",
+      "aliases": [
+        "event search",
+        "find event"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "events",
+          "pdfPage": 3,
+          "printedPage": "3"
+        }
+      ],
+      "simulationStatus": "implemented",
+      "access": "Net2 desktop · fictional read-only events"
+    },
+    {
+      "id": "event-type",
+      "parentId": "net2-events",
+      "label": "Extend View · event type",
+      "kind": "status",
+      "order": 13,
+      "summary": "The Extend View exercise filters the fictional log by event type, then runs the search.",
+      "aliases": [
+        "advanced event search",
+        "filter event type"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "events",
+          "pdfPage": 3,
+          "printedPage": "3"
+        }
+      ],
+      "simulationStatus": "implemented",
+      "access": "Net2 desktop · fictional read-only events"
+    },
+    {
+      "id": "door-events",
+      "parentId": "net2-events",
+      "label": "Door Events",
+      "kind": "status",
+      "order": 14,
+      "summary": "View fictional records for one demo door. Paxton documents an Events tab for the selected door, while the trainer uses a simplified Door filter.",
+      "aliases": [
+        "door event history",
+        "single door event view"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "events",
+          "pdfPage": 4,
+          "printedPage": "4"
+        }
+      ],
+      "simulationStatus": "implemented",
+      "access": "Net2 desktop · fictional read-only events"
+    },
+    {
+      "id": "acu-event-history",
+      "parentId": "net2-events",
+      "label": "ACU communication history",
+      "kind": "status",
+      "order": 15,
+      "summary": "An offline or non-responding event is a historical software record; it is not a live connection measurement. The desktop demo includes fictional ACU records.",
+      "aliases": [
+        "acu offline",
+        "controller event status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "events",
+          "pdfPage": 1,
+          "printedPage": "1"
+        }
+      ],
+      "simulationStatus": "implemented",
+      "access": "Net2 desktop · fictional read-only events"
+    },
+    {
+      "id": "net2-doors",
+      "parentId": null,
+      "label": "Net2 desktop · Doors overview",
+      "kind": "menu",
+      "order": 16,
+      "summary": "Open the trainer’s sample Doors overview. The app screen is not the controller board and does not connect to doors. This map covers opening the sample view only, not maintenance or access actions.",
+      "aliases": [
+        "door list",
+        "doors overview"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "roles",
+          "pdfPage": 1,
+          "printedPage": "1"
+        },
+        {
+          "sourceId": "events",
+          "pdfPage": 4,
+          "printedPage": "4"
+        }
+      ],
+      "simulationStatus": "implemented",
+      "access": "Net2 desktop · sample Doors overview"
+    },
+    {
+      "id": "net2-reports",
+      "parentId": null,
+      "label": "Net2 desktop · Reports",
+      "kind": "status",
+      "order": 17,
+      "summary": "Open sample Net2 Reports on the trainer. This separate, simplified desktop practice view uses fixed dates and fictional records only.",
+      "aliases": [
+        "view existing reports",
+        "net2 reports"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "reports",
+          "pdfPage": 1,
+          "printedPage": "1"
+        },
+        {
+          "sourceId": "roles",
+          "pdfPage": 1,
+          "printedPage": "1"
+        }
+      ],
+      "simulationStatus": "implemented",
+      "access": "Net2 desktop · fictional read-only report practice"
+    },
+    {
+      "id": "report-events",
+      "parentId": "net2-reports",
+      "label": "Report on Events",
+      "kind": "status",
+      "order": 18,
+      "summary": "Compare fictional Door Events and User Events. Reports is separate from the existing scrolling Events exercise and never queries a site.",
+      "aliases": [
+        "event report",
+        "event reporting"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "reports",
+          "pdfPage": 1,
+          "printedPage": "1"
+        },
+        {
+          "sourceId": "reports",
+          "pdfPage": 2,
+          "printedPage": "2"
+        }
+      ],
+      "simulationStatus": "implemented",
+      "access": "Net2 desktop · fictional read-only report practice"
+    },
+    {
+      "id": "report-user-events",
+      "parentId": "report-events",
+      "label": "User Events report",
+      "kind": "status",
+      "order": 19,
+      "summary": "The sample User Events report contains the demo activity records associated with a fictional user, without exposing names or credentials.",
+      "aliases": [
+        "user events report"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "reports",
+          "pdfPage": 2,
+          "printedPage": "2"
+        }
+      ],
+      "simulationStatus": "implemented",
+      "access": "Net2 desktop · fictional read-only report practice"
+    },
+    {
+      "id": "report-door-events",
+      "parentId": "report-events",
+      "label": "Door Events report",
+      "kind": "status",
+      "order": 20,
+      "summary": "The sample Door Events report shows the fictional door-associated activity and controller records. It does not operate a door or expose site information.",
+      "aliases": [
+        "door events report"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "reports",
+          "pdfPage": 2,
+          "printedPage": "2"
+        }
+      ],
+      "simulationStatus": "implemented",
+      "access": "Net2 desktop · fictional read-only report practice"
+    },
+    {
+      "id": "report-date-range",
+      "parentId": "report-events",
+      "label": "Event report date range",
+      "kind": "status",
+      "order": 21,
+      "summary": "Switch between the sample date and the preceding demo date and compare the result count. The real desktop wizard supports date ranges; the trainer is limited to two presets.",
+      "aliases": [
+        "report date period",
+        "custom date range"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "reports",
+          "pdfPage": 2,
+          "printedPage": "2"
+        }
+      ],
+      "simulationStatus": "implemented",
+      "access": "Net2 desktop · fictional read-only report practice"
+    },
+    {
+      "id": "report-table",
+      "parentId": "report-events",
+      "label": "Report results and kept demo selection",
+      "kind": "status",
+      "order": 22,
+      "summary": "The real desktop produces a results table. The trainer uses a compact list. Keep this demo report and Restore kept demo report remember only the chosen type and date while the emulator stays open; no report is written or shared.",
+      "aliases": [
+        "report output",
+        "report results",
+        "keep demo report",
+        "restore report"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "reports",
+          "pdfPage": 4,
+          "printedPage": "4"
+        }
+      ],
+      "simulationStatus": "implemented",
+      "access": "Net2 desktop · fictional read-only report practice"
+    }
+  ],
+  "gaps": [],
+  "coverage": {
+    "mappedAreas": [
+      "682-493 controller power, OK, server and data indicators",
+      "Net2 desktop Events and role-gated sample Doors overview",
+      "Net2 desktop fictional event reports and in-memory demonstration selection"
+    ],
+    "excludedAreas": [
+      "Device discovery or enrolment, door operations, credentials, permissions, reset, configuration and live or site-specific data."
+    ],
+    "confidence": "Manufacturer documentation and exact matching offline trainer, not physical controller or live PC verification.",
+    "hardwareVerified": false
+  }
+}

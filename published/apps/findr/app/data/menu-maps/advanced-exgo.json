@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "profileId": "advanced-exgo",
+  "title": "Advanced ExGo · Ex-3001",
+  "baseline": "680-148 · Rev 02",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Advanced ExGo · Ex-3001"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Advanced ExGo · Ex-3001 operating documentation",
+      "publisher": "Advanced",
+      "edition": "680-148 · Rev 02",
+      "url": "https://www.alphafirealarms.com/download/advanced-ex-go-680-148-02-ex-3001-user-pdf?wpdmdl=263",
+      "totalPdfPages": 20
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Up / Down",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Return to sample",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "faults",
+      "parentId": null,
+      "label": "Fault indication",
+      "kind": "status",
+      "order": 1,
+      "summary": "Scroll fixed sample detection-zone fault descriptions. No panel controls are active.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Public status · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 11
+        }
+      ]
+    },
+    {
+      "id": "event-log",
+      "parentId": null,
+      "label": "Event Log Viewer",
+      "kind": "status",
+      "order": 2,
+      "summary": "Read timestamps and fault details in a fictional record list reached through a FINDR shortcut.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Public status · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 14
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Fault indication",
+      "Event Log Viewer"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

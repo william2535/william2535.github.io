@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "profileId": "castle-care-tech-1600-log",
+  "title": "Castle Care-Tech 1600",
+  "baseline": "Operating instructions · Issue 3 February 2000",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Castle Care-Tech 1600"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Castle Care-Tech 1600 operating documentation",
+      "publisher": "Castle Care-Tech",
+      "edition": "Operating instructions · Issue 3 February 2000",
+      "url": "https://irp-cdn.multiscreensite.com/78f4cfeb/files/uploaded/Castle%20CareTech_1600o.pdf"
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Already-authorized sample log controls",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "# or 0",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "*",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "log",
+      "parentId": null,
+      "label": "Displaying System Logs",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the fictional system history from the sample Manager prompt.",
+      "aliases": [
+        "event log",
+        "event history"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Manager · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "parentId": "log",
+      "label": "Advance log entry",
+      "kind": "selection",
+      "order": 2,
+      "summary": "Step through the successive fields of a sample record.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Manager · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17
+        }
+      ]
+    },
+    {
+      "id": "time-date",
+      "parentId": "next",
+      "label": "Time and date",
+      "kind": "status",
+      "order": 3,
+      "summary": "Compare stepping with time/date visible and stepping past those fields.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Manager · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Displaying System Logs",
+      "Advance log entry",
+      "Time and date"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

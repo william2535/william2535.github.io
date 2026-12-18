@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "profileId": "aiphone-gt-dmb-n",
+  "title": "Aiphone GT-DMB-N",
+  "baseline": "GT System Entrances and Guard Operation Manual · Unit List",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Aiphone GT-DMB-N"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Aiphone GT-DMB-N operating documentation",
+      "publisher": "Aiphone",
+      "edition": "GT System Entrances and Guard Operation Manual · Unit List",
+      "url": "https://www.aiphone.com/wp-content/uploads/GT-Entrance-Guard-Operation-Manual.pdf",
+      "totalPdfPages": 58
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Up / Down search",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Sample unit digits",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Cancel",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "unit-list",
+      "parentId": null,
+      "label": "Unit List",
+      "kind": "status",
+      "order": 1,
+      "summary": "Browse the fictional directory on the documented Unit List standby configuration.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Visitor · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13
+        }
+      ]
+    },
+    {
+      "id": "number-lookup",
+      "parentId": "unit-list",
+      "label": "Unit number search",
+      "kind": "selection",
+      "order": 2,
+      "summary": "Use the sample digits to find a fictional entry. This does not place a call.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Visitor · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Unit List",
+      "Unit number search"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

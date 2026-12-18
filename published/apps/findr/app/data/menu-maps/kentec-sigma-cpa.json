@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "profileId": "kentec-sigma-cpa",
+  "title": "Kentec Sigma CP-A AlarmSense",
+  "baseline": "Man-1138 Issue 08 · KA11080M2",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Kentec Sigma CP-A AlarmSense"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Kentec Sigma CP-A AlarmSense operating documentation",
+      "publisher": "Kentec",
+      "edition": "Man-1138 Issue 08 · KA11080M2",
+      "url": "https://kentec.co.uk/wp-content/uploads/2018/07/Man-1138-SigmaCP-A_ALARMSENSE_08.pdf",
+      "totalPdfPages": 22
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Select",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Enter",
+      "action": "Open the supported option."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "lamp-test",
+      "parentId": null,
+      "label": "Lamp Test",
+      "kind": "command",
+      "order": 1,
+      "summary": "Check the fascia indicators. This action does not require the authorised-user role.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Any practice role",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13
+        }
+      ]
+    },
+    {
+      "id": "zone-test",
+      "parentId": null,
+      "label": "Test mode",
+      "kind": "command",
+      "order": 2,
+      "summary": "Toggle silent, fictional zone testing using the two-digit display.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 14
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Lamp Test",
+      "Test mode"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

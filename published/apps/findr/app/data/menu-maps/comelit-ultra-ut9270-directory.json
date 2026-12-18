@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "profileId": "comelit-ultra-ut9270-directory",
+  "title": "Comelit Ultra UT9270",
+  "baseline": "Complete Technical Manual · 4th ed. rev. 1",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Comelit Ultra UT9270"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Comelit Ultra UT9270 operating documentation",
+      "publisher": "Comelit",
+      "edition": "Complete Technical Manual · 4th ed. rev. 1",
+      "url": "https://staticpro.comelitgroup.com/storage/2026/02/52704/mt-full-ut9270-4ed-rev1-en-ia.pdf",
+      "totalPdfPages": 22
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "On-screen keyboard and results",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Bell icon",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Red handset",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "directory",
+      "parentId": null,
+      "label": "Search name",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the name-search layout and type into the fictional directory.",
+      "aliases": [
+        "name directory"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Visitor · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19
+        }
+      ]
+    },
+    {
+      "id": "results",
+      "parentId": "directory",
+      "label": "Address book results",
+      "kind": "selection",
+      "order": 2,
+      "summary": "Compare matching entries after typing a name.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Visitor · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19
+        }
+      ]
+    },
+    {
+      "id": "call",
+      "parentId": "results",
+      "label": "Calling",
+      "kind": "status",
+      "order": 3,
+      "summary": "Select an invented contact and recognise the calling screen.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Visitor · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Search name",
+      "Address book results",
+      "Calling"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

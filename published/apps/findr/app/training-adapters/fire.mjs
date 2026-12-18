@@ -1,0 +1,113 @@
+import {gentPanelFace} from '../gent.mjs';
+import {nanoPanelFace} from '../gent-nano.mjs';
+import {conventionalPanelFace} from '../conventional-fire.mjs';
+import {xfpPanelFace} from '../xfp-face.mjs';
+import {twinflexPanelFace} from '../twinflex-face.mjs';
+import {minervaPanelFace} from '../minerva-mx.mjs';
+/** Isolated course sessions for FINDR's seven original fire-panel engines. */
+import {buildGentModel,createGentState,pressGentKey,gentView} from '../gent-engine.mjs';
+import {buildNanoModel,createNanoState,pressNanoKey,nanoView} from '../gent-nano-engine.mjs';
+import {buildConventionalModel,createConventionalState,pressConventionalKey,releaseConventionalKey,conventionalView} from '../conventional-fire-engine.mjs';
+import {buildXfpModel,createXfpState,pressXfpKey,xfpView} from '../xfp-engine.mjs';
+import {buildTwinflexModel,createTwinflexState,pressTwinflexKey,twinflexView} from '../twinflex-engine.mjs';
+import {buildMinervaModel,createMinervaState,pressMinervaKey,minervaView,minervaMenuEntries} from '../minerva-mx-engine.mjs';
+const clone=value=>structuredClone(value);
+const key=(id,label,kind='navigation')=>({id,label,kind});
+const lamp=(label,state,color='yellow')=>({label,active:!!state&&state!=='off',color,pattern:/flash/.test(String(state))?'flashing':undefined});
+const ledList=items=>items.map(item=>lamp(item.label||item.id,item.state,item.color||item.colour||'yellow'));
+const ledMap=items=>Object.entries(items).map(([id,on])=>lamp(id.replace(/([A-Z])/g,' $1'),on,/fire|alarm/i.test(id)?'red':/power|supply/i.test(id)?'green':'yellow'));
+const empty=value=>!value||(Array.isArray(value)?value.length===0:!Object.values(value).some(Boolean));
+// Freeze the fictional installation while allowing the original reducers to navigate it.
+const invariantFields=['version','schemaVersion','panelId','profileId','fixtureId','variant','sourceVersion','scenarioId','inputs','faults','fireEvents','fireZones','history','events','labels','clock','printer','savedConfiguration','settings','sigmaConfig','configured','applied','devices','connected','disabled','disabledDevices','disabledZones','disabledSectors','disabledChannels','disabledOutputs','testZones','zoneDisabled','soundersDisabled','remoteDisabled','isolations','zoneIsolations','globalIsolations','texts','alarmCounter','alarmCount','initialisationCount','fire','fireLatched','sounders','buzzer','soundersRequested','evacuation','buzzerSilenced','silenced','silencedZones','dayMode','delay','summer'];
+const invariant=panel=>JSON.stringify(Object.fromEntries(invariantFields.filter(k=>Object.hasOwn(panel,k)).map(k=>[k,panel[k]])));
+function searchKey(state){const p=clone(state.panel);for(const name of ['lastAction','lastEvent','message','notice','sequence','menuIdleMs','elapsedMs','log'])delete p[name];return JSON.stringify(p);}
+function createAdapter(spec){
+ let model,pending;
+ const ensure=()=>{if(!model)throw new Error('This panel course has not finished loading its simulator resources.');return model;};
+ const wrap=(panel,baseline=invariant(panel))=>{const v=spec.render(ensure(),panel);return {adapterId:spec.id,panel,screen:v.title,nodeId:panel.nodeId||'status',...spec.facts?.(ensure(),panel,v),_courseInvariant:baseline};};
+ const safe=state=>{try{if(!state||state.adapterId!==spec.id||!model||!spec.safe(model,state.panel)||state._courseInvariant!==invariant(state.panel))return false;const actual=wrap(state.panel,state._courseInvariant);return Object.keys(actual).filter(k=>k!=='panel').every(k=>JSON.stringify(state[k])===JSON.stringify(actual[k]));}catch{return false;}};
+ const candidate=(state,id)=>{try{const next=wrap(spec.press(model,clone(state.panel),id),state._courseInvariant);return safe(next)?next:null;}catch{return null;}};
+ const choices=state=>safe(state)?spec.controls(model,state.panel).map(control=>{const next=candidate(state,control.id);return {...control,disabled:control.disabled===true||!next||searchKey(next)===searchKey(state)};}):[];
+ return Object.freeze({id:spec.id,title:spec.title,
+  async prepare(fetcher=globalThis.fetch){if(model)return;if(!pending)pending=(async()=>{const response=await fetcher('./data/'+spec.data+'.json');if(!response.ok)throw new Error(spec.title+' simulator resources are unavailable offline. Finish the app download and retry.');model=spec.build(await response.json());})().catch(error=>{pending=null;throw error;});await pending;},
+  initial(config={}){if(config.setupActions?.length)throw new Error('Fire courses use a declared fictional scenario, not operational setup commands.');const m=ensure(),panel=spec.initial(m,config);if(!spec.safe(m,panel))throw new Error('Unsupported read-only '+spec.title+' scenario.');return wrap(panel);},
+  press(state,raw){if(!safe(state)||!choices(state).some(c=>c.id===raw&&!c.disabled))return state;return candidate(state,raw)||state;},
+  view(state){if(!safe(state))throw new Error('The saved '+spec.title+' course state is invalid.');return {...spec.render(model,state.panel),adaptation:'Original FINDR engine in an isolated, read-only course session. All site records are fictional.'};},
+  fireFace(state){
+   if(!safe(state))return '';
+   const m=ensure(),p=state.panel;
+   switch(spec.id){
+    case 'main:gent-vigilon':return gentPanelFace(gentView(m,p));
+    case 'main:gent-nano':return nanoPanelFace(nanoView(m,p));
+    case 'main:ctec-cfp':
+    case 'main:kentec-sigma-cp':return conventionalPanelFace(m,conventionalView(m,p));
+    case 'main:ctec-xfp':return xfpPanelFace(m,xfpView(m,p));
+    case 'main:fike-twinflex':return twinflexPanelFace(m,twinflexView(m,p));
+    case 'main:minerva-mx':return minervaPanelFace(m,p,{variant:p.variant,key:(id,label=id)=>`<button type="button" class="minerva-key" data-minerva-key="${id}" aria-label="${id}">${label}</button>`});
+    default:return '';
+   }
+  },
+  controls:choices,safe,searchKey,key:spec.key,
+ });
+}
+const gentNodes=new Set(['main','info','info-output','info-more','active','active-card','history','info-label','info-label-more','view-device','view-device-loop','view-zone','view-local']);
+const nanoNodes=new Set(['status','main','logs','logs-active','logs-fire','view-fire','logs-fault','view-fault','logs-historic','view-historic','user','user-loop','loop-map','device-details','loop-status']);
+const xfpNodes=new Set(['root1','root2','fault-events','fire-events','lamps','alarm-counter','event-log','history']);
+const twinNodes=new Set(['root','events','events-fires','events-faults','events-warnings','logs','log-all','log-fire','log-fault','log-panel','panel-details','software']);
+const minervaNodes=new Set(['main','status','status-point','status-point-loop','status-zone','event-log','event-view','view-print','faults']);
+function gentChoices(m,p){const name=gentView(m,p).screen.field?.name;const values=name==='event'?[1,2,3].filter(n=>n<=p.history.length):name==='device'?[...new Set(m.fixture.devices.map(d=>d.address))].filter(n=>n<=3):name==='loop'?m.fixture.loops.map(l=>l.id).filter(n=>n<=3):[];return values.map(n=>key(name+':'+n,'Select '+name+' '+n,'choice'));}
+const vigilon=createAdapter({id:'main:gent-vigilon',title:'Gent Vigilon',data:'gent-vigilon',build:buildGentModel,
+ initial(m,c){if(!['normal','fault'].includes(c.scenarioId||'normal'))throw Error('Unsupported Vigilon course scenario.');return createGentState(m,{scenarioId:c.scenarioId||'normal',access:2});},
+ safe(m,p){return !!p&&(!p.menuOpen||gentNodes.has(p.nodeId))&&!p.dirty&&!p.clockDraft&&!p.displayTestRemainingMs&&!p.manualSounders&&!p.disabledDevices.length&&!p.disabledZones.length&&!p.testZones.length&&!p.printer.lastJob&&!p.printer.feeds&&!p.printer.tests;},
+ press(m,p,k){if(gentChoices(m,p).some(c=>c.id===k)){let next=p;const field=k.split(':')[0];for(let count=0;count<8&&next.form[field];count++)next=pressGentKey(m,next,'DELETE');return pressGentKey(m,next,k.slice(-1));}return pressGentKey(m,p,k);},
+ controls(m,p){const v=gentView(m,p);return [key('MENU_ON_OFF','Menu On/Off'),...v.softKeys.map(k=>key(k.key,k.label)),...(v.screen.field?[key('1','1','number'),key('2','2','number'),key('3','3','number'),key('DELETE','Delete')]:[]),...gentChoices(m,p)];},
+ render(m,p){const v=gentView(m,p);return {title:v.screen.heading,lines:v.screen.lines,indicators:ledList(v.leds)};},
+ facts(m,p){return {viewMode:p.viewMode,viewIndex:p.viewIndex,displayHeading:p.display?.heading||'',menuOpen:p.menuOpen};},
+ key:k=>({m:'MENU_ON_OFF',M:'MENU_ON_OFF',Escape:'MENU_ON_OFF',F1:'F1',F2:'F2',F3:'F3',F4:'F4',Backspace:'DELETE'})[k]||(/^\d$/.test(k)?k:null),
+});
+const nano=createAdapter({id:'main:gent-nano',title:'Gent Nano',data:'gent-nano',build:buildNanoModel,
+ initial(m,c){if(!['normal','fault','loop-fault'].includes(c.scenarioId||'normal'))throw Error('Unsupported Nano course scenario.');const p=createNanoState(m,{scenarioId:c.scenarioId||'normal',deviceDisablementLevel:3});p.accessLevel=2;p.authenticatedLevel=2;return p;},
+ safe(m,p){return !!p&&nanoNodes.has(p.nodeId)&&p.accessLevel===2&&p.deviceDisablementLevel===3&&['disabledDevices','disabledZones','disabledSectors','disabledChannels','disabledOutputs','testZones'].every(k=>!p[k].length)&&!p.weeklyTest&&!p.manualSounders&&!p.displayTestRemainingMs&&!p.printer.jobs.length;},
+ press:pressNanoKey,
+ controls(m,p){const v=nanoView(m,p),soft=new Map(v.softKeys.map(k=>[k.key,k.label]));return ['LEFT_SOFT','MINUS','NEXT','PLUS','RIGHT_SOFT'].map(k=>key(k,soft.get(k)||({LEFT_SOFT:'Left selection',RIGHT_SOFT:'Right selection',MINUS:'−',PLUS:'+',NEXT:'Next / Verify'})[k]));},
+ render(m,p){const v=nanoView(m,p);return {title:v.screen.heading,lines:v.screen.lines,indicators:ledList(v.leds)};},
+ facts(m,p){return {viewIndex:p.viewIndex,selectedDevice:p.selectedDevice,menuIndex:p.menuIndex};},
+ key:k=>({Enter:'LEFT_SOFT',Escape:'RIGHT_SOFT',ArrowUp:'MINUS',ArrowDown:'PLUS',ArrowRight:'NEXT','+':'PLUS','-':'MINUS'})[k]||null,
+});
+function conventional(id,title,profile){return createAdapter({id,title,data:'conventional-fire',build:d=>buildConventionalModel(d,profile),
+ initial(m,c){if(!['normal','zone-fault','power-fault','sounder-fault'].includes(c.scenarioId||'normal'))throw Error('Unsupported indication fixture.');let p=createConventionalState(m,{scenarioId:c.scenarioId||'normal'});if(profile==='c-tec-cfp-standard')p=pressConventionalKey(m,p,'KEYSWITCH');if(c.startWithLamps===true)p=pressConventionalKey(m,p,profile==='c-tec-cfp-standard'?'TOGGLE':'LAMP_TEST');return p;},
+ safe(m,p){return !!p&&p.profileId===profile&&!p.coverOpen&&!p.engineering&&!p.writeEnabled&&!p.disabledZones.length&&!p.disabledOutputs.length&&!p.testZones.length&&!p.soundersRequested&&!p.evacuation&&!p.buzzerSilenced&&!p.selection&&!p.sigmaMode&&(profile!=='c-tec-cfp-standard'||p.keyEnabled===true);},
+ press(m,p,k){return k==='RELEASE'?releaseConventionalKey(m,p,profile==='c-tec-cfp-standard'?'TOGGLE':'LAMP_TEST'):pressConventionalKey(m,p,k);},
+ controls(m,p){return p.lampTest?[key('RELEASE','Release Lamp Test')]:[key(profile==='c-tec-cfp-standard'?'TOGGLE':'LAMP_TEST','Hold Lamp Test')];},
+ render(m,p){const v=conventionalView(m,p);return {title:title+' indicators',displayType:'led-only',lines:[p.lampTest?'Lamp test held — all panel indicators are illuminated.':v.status.summary,...v.zones.filter(z=>z.fault).map(z=>z.label+' · fault indication'),...(p.faults.power?['Supply fault indication remains in this fictional fixture.']:[]),...(p.faults.sounder?['Sounder fault indication remains in this fictional fixture.']:[])],indicators:[...ledList(v.leds),...v.zones.flatMap(z=>[lamp(z.label+' Fire',z.fireState,'red'),lamp(z.label+' Fault / Test / Disablement',z.statusState)])]};},
+ facts(m,p){const v=conventionalView(m,p);return {lampTest:p.lampTest,zoneFaults:v.zones.filter(z=>z.fault).length,powerFault:p.faults.power,sounderFault:p.faults.sounder,scenarioId:p.scenarioId};},
+ key:k=>k==='Enter'?(profile==='c-tec-cfp-standard'?'TOGGLE':'LAMP_TEST'):k==='Escape'?'RELEASE':null,
+});}
+const xfp=createAdapter({id:'main:ctec-xfp',title:'C-TEC XFP 32-zone',data:'xfp',build:d=>buildXfpModel(d,{variant:'32'}),
+ initial(m,c){if(!['normal','missing','earth'].includes(c.scenarioId||'normal'))throw Error('Unsupported XFP course scenario.');return pressXfpKey(m,createXfpState(m,{scenarioId:c.scenarioId||'normal'}),'KEY_SWITCH');},
+ safe(m,p){return !!p&&p.variant==='32'&&p.accessLevel===2&&p.keySwitch&&!p.coverOpen&&!p.nvmUnlocked&&['home','menu','form','lamps'].includes(p.mode)&&(!p.nodeId||xfpNodes.has(p.nodeId))&&xfpNodes.has(p.menuId)&&Object.values(p.disabled).every(a=>!a.length)&&!p.walkZones.length&&!p.activeTest&&!p.monitorRestore;},
+ press:pressXfpKey,
+ controls(m,p){return [key('MENU','Menu'),key('UP','Up'),key('ACCEPT','Accept'),key('DOWN','Down'),key('ESCAPE','Escape'),...(p.mode==='home'?[key('MORE','More information')]:[])];},
+ render(m,p){const v=xfpView(m,p);return {title:v.lcdLines[0],lines:v.lcdLines.slice(1),indicators:ledMap(v.leds)};},
+ facts(m,p){return {mode:p.mode,selection:p.selection,more:p.more,historyIndex:p.editor?.index??0};},
+ key:k=>({m:'MENU',M:'MENU',Enter:'ACCEPT',Escape:'ESCAPE',ArrowUp:'UP',ArrowDown:'DOWN',ArrowLeft:'ESCAPE',ArrowRight:'ACCEPT'})[k]||null,
+});
+const twinflex=createAdapter({id:'main:fike-twinflex',title:'Fike TWINFLEXpro²',data:'twinflex',build:buildTwinflexModel,
+ initial(m,c){if(!['normal','zone-fault'].includes(c.scenarioId||'normal'))throw Error('Unsupported Twinflex course scenario.');const p=createTwinflexState(m,{scenarioId:c.scenarioId||'normal'});p.accessLevel='3A';return p;},
+ safe(m,p){return !!p&&p.accessLevel==='3A'&&twinNodes.has(p.nodeId)&&['menu','status'].includes(p.phase)&&!p.coverOpen&&!p.writeEnabled&&!p.pendingReset&&!p.zoneDisabled.some(Boolean)&&!p.testZones.some(Boolean)&&!p.soundersDisabled&&!p.remoteDisabled&&!p.diagnostic&&!p.evacuate&&!p.silenced&&!p.buzzerSilenced&&JSON.stringify(p.configured)===JSON.stringify(p.applied);},
+ press:pressTwinflexKey,
+ controls(m,p){return [key('ENTER','Enter'),key('UP','Up'),key('DOWN','Down'),key('ESC','Escape')];},
+ render(m,p){const v=twinflexView(m,p);return {title:p.menuOpen?v.node.title:'TWINFLEXpro² status',lines:v.lcdLines,indicators:ledMap(v.leds)};},
+ facts(m,p){return {phase:p.phase,menuOpen:p.menuOpen,selection:p.selection};},
+ key:k=>({Enter:'ENTER',Escape:'ESC',ArrowUp:'UP',ArrowDown:'DOWN'})[k]||null,
+});
+const minerva=createAdapter({id:'main:minerva-mx',title:'Tyco Minerva MX',data:'minerva-mx',build:d=>buildMinervaModel(d,{variant:'mx'}),
+ initial(m,c){if(!['normal','fault'].includes(c.scenarioId||'normal'))throw Error('Unsupported Minerva course scenario.');const p=createMinervaState(m,{scenarioId:c.scenarioId||'normal'});p.enabled=true;p.accessRank=4;return p;},
+ safe(m,p){return !!p&&p.variant==='mx'&&p.enabled&&p.accessRank===4&&p.mode!=='login'&&(!p.nodeId||minervaNodes.has(p.nodeId))&&minervaNodes.has(p.menuId)&&!p.login&&!p.pendingTexts.length&&!p.dirtyTextKind&&!p.walk&&!p.testActive&&!p.printJobs.length&&empty(p.isolations)&&empty(p.zoneIsolations)&&empty(p.globalIsolations);},
+ press:pressMinervaKey,
+ controls(m,p){const v=minervaView(m,p);return [...v.softkeys.flatMap((label,i)=>label?[key('F'+(i+1),label)]:[]),...(p.mode==='menu'?minervaMenuEntries(m,p).filter(e=>!/^F/.test(e.key)).map(e=>key(String(e.key),String(e.key)+' · '+e.label,'choice')):[])];},
+ render(m,p){const v=minervaView(m,p);return {title:v.title,lines:v.lines,indicators:[lamp('Fire',v.fire,'red'),lamp('Fault',v.fault),lamp('Power',true,'green')]};},
+ facts(m,p){return {mode:p.mode,stage:p.stage,eventIndex:p.eventIndex,point:p.editor?.values?.point||0,zone:p.editor?.values?.zone||0,panelNumber:p.editor?.values?.panel||0,loop:p.editor?.values?.loop||''};},
+ key:k=>({Escape:'F1',Enter:'F5',F1:'F1',F2:'F2',F3:'F3',F4:'F4',F5:'F5'})[k]||(/^\d$/.test(k)?k:null),
+});
+export const fireAdapters=Object.freeze([vigilon,nano,conventional('main:ctec-cfp','C-TEC CFP Standard','c-tec-cfp-standard'),conventional('main:kentec-sigma-cp','Kentec Sigma CP','kentec-sigma-cp'),xfp,twinflex,minerva]);

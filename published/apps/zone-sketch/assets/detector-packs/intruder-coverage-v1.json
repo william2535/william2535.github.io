@@ -1,0 +1,86 @@
+{
+  "format": "zone-sketch-intruder-pack",
+  "version": 1,
+  "presets": [
+    {
+      "id": "orisec-dt-200",
+      "model": "Orisec DT-200",
+      "kind": "dual",
+      "angle": 90,
+      "reachM": 15,
+      "source": "https://www.orisec.co.uk/internal-detectors/200-series-detectors/"
+    },
+    {
+      "id": "orisec-dt-200-am",
+      "model": "Orisec DT-200-AM",
+      "kind": "dual",
+      "angle": 90,
+      "reachM": 15,
+      "source": "https://www.orisec.co.uk/internal-detectors/200-series-detectors/"
+    },
+    {
+      "id": "orisec-ir-200",
+      "model": "Orisec IR-200",
+      "kind": "pir",
+      "angle": 90,
+      "reachM": 15,
+      "source": "https://www.orisec.co.uk/internal-detectors/200-series-detectors/"
+    },
+    {
+      "id": "orisec-qd-200",
+      "model": "Orisec QD-200",
+      "kind": "pir",
+      "angle": 90,
+      "reachM": 15,
+      "source": "https://www.orisec.co.uk/internal-detectors/200-series-detectors/"
+    },
+    {
+      "id": "pyronix-kx15dt",
+      "model": "Pyronix KX15DT",
+      "kind": "dual",
+      "angle": 85,
+      "reachM": 15,
+      "source": "https://www.pyronix.com/wp-content/uploads/sites/2/2017/10/downloads/343.pdf#page=32"
+    },
+    {
+      "id": "pyronix-kx15dtam",
+      "model": "Pyronix KX15DTAM",
+      "kind": "dual",
+      "angle": 85,
+      "reachM": 15,
+      "source": "https://www.pyronix.com/wp-content/uploads/sites/2/2017/10/downloads/343.pdf#page=32"
+    },
+    {
+      "id": "capture-d20",
+      "model": "Texecom Capture D20",
+      "kind": "dual",
+      "angle": 85,
+      "reachM": 20,
+      "source": "https://www.texe.com/products/capture-d20/"
+    },
+    {
+      "id": "capture-p15",
+      "model": "Texecom Capture P15",
+      "kind": "pir",
+      "angle": 90,
+      "reachM": 15,
+      "source": "https://www.texe.com/products/capture-p15/"
+    },
+    {
+      "id": "capture-p15-w",
+      "model": "Texecom Capture P15-W",
+      "kind": "pir",
+      "angle": 90,
+      "reachM": 15,
+      "source": "https://www.texe.com/products/capture-p15-w/"
+    },
+    {
+      "id": "capture-q20",
+      "model": "Texecom Capture Q20",
+      "kind": "pir",
+      "angle": 90,
+      "reachM": 20,
+      "source": "https://www.texe.com/products/capture-q20/"
+    }
+  ]
+}

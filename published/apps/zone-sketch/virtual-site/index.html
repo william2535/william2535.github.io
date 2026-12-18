@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>Virtual Site · Fire practice</title>
+<link rel="stylesheet" href="/apps/findr/app/test-builds/test-builds.css"><link rel="stylesheet" href="./phase.css">
+</head><body><main class="shell">
+<header class="mast"><div><p class="eyebrow" id="brand">FINDR · VIRTUAL SITES</p><h1 id="page-title">Cause &amp; effect</h1><p id="subtitle">Build a practice sequence, test it on the panel, then replay it in 3D.</p></div><a id="home" class="secondary" href="/apps/findr/app/#virtual-sites">Back to FINDR</a></header>
+<p class="notice">Fictional practice only. This does not programme a live panel or validate evacuation timings.</p>
+<div id="setup" class="tile"><div class="topline"><h2>1. Set up your site</h2><button id="sample" class="secondary" type="button">Load example</button></div>
+<form id="settings"><div class="setup-grid"><label>Site name<input id="name" maxlength="64" required></label><label>Panel emulator<select id="panel" aria-label="Panel emulator"><option value="mxpro5">Advanced MxPro 5</option></select></label><label>Which area goes into alarm first?<select id="trigger"><option value="office">Office</option><option value="warehouse">Warehouse</option></select></label><label>Second area delay (practice seconds)<input id="delay" type="number" min="0" max="120" step="1" required></label></div>
+<div class="setup-grid areas" id="area-fields"></div><label class="inline"><input id="stuck" type="checkbox"> Test a fault: first area’s fire door stays open</label>
+</form>
+</div>
+<section id="transfer" class="tile" hidden><div class="topline"><h2>Open a Virtual Site</h2><button id="load-example" class="secondary" type="button">Try the example</button></div><label for="import">Choose the file exported from FINDR</label><input id="import" type="file" accept=".json,application/json"><p class="hint">Opens on this device. No site data is uploaded.</p></section>
+<p id="message" role="status" aria-live="polite"></p>
+<section class="tile" id="experience">
+ <div class="topline"><div><p class="eyebrow" id="mode-label">FINDR · PRACTICE PANEL</p><h2 id="site-title">Office and Warehouse</h2></div><p class="clock" id="clock">Standby</p></div>
+ <div class="live" id="live"><div id="visual" hidden><svg id="model" viewBox="0 0 760 395" role="img" aria-label="Rotatable practice building with two areas" tabindex="0"></svg><div class="model-tools"><button id="rotate-left" type="button" class="secondary" aria-label="Rotate left">↶</button><button id="rotate-right" type="button" class="secondary" aria-label="Rotate right">↷</button><span>Drag to rotate</span></div></div><div class="panel-stage"><div id="cabinet" aria-label="Advanced MxPro 5 practice readout"></div><p class="hint">FINDR panel face · readout follows this practice run.</p></div></div>
+ <ul id="zones" class="zones" aria-label="Area status"></ul>
+ <div class="controls"><button id="run" type="button">Test smoke detector</button><button id="pause" class="secondary" type="button" hidden>Pause</button><button id="reset" class="secondary" type="button">Reset</button><label id="speed-label" class="inline">Replay speed <select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div>
+ <label for="time" class="scrub">Replay timeline <input id="time" type="range" min="0" value="0" step=".1"></label>
+</section>
+<section class="tile" id="audit"><div class="topline"><h2>Expected vs observed</h2><strong id="verdict">Ready to test</strong></div><ol id="events"></ol></section>
+<section id="export" class="tile"><h2>3. Take it to Zone Sketch</h2><p class="hint">Download the practice file to move it between devices, or open the 3D preview on this device.</p><div class="controls"><button type="button" id="download" class="secondary">Download Virtual Site</button><button type="button" id="open3d">Open in Zone Sketch 3D</button></div></section>
+</main><script type="module" src="./app.mjs"></script>
+</body></html>

@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "profileId": "fermax-duox-veo-xs-9448",
+  "title": "Fermax DUOX PLUS VEO-XS 9448",
+  "baseline": "970157EID · §5.1",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Fermax DUOX PLUS VEO-XS 9448"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Fermax DUOX PLUS VEO-XS 9448 operating documentation",
+      "publisher": "Fermax",
+      "edition": "970157EID · §5.1",
+      "url": "https://fermax.com/.doc-download?lang=en&slug=970157eid-duox-veo-xs-monitor-es-en&t=1793678539449&type=handbook",
+      "totalPdfPages": 64
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Menu while sample picture is visible",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Tap a picture setting",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Cancel",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "video",
+      "parentId": null,
+      "label": "Video settings",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the shortcut over the sample picture.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Resident · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54
+        }
+      ]
+    },
+    {
+      "id": "brightness",
+      "parentId": "video",
+      "label": "Brightness",
+      "kind": "selection",
+      "order": 2,
+      "summary": "Compare brightness levels on the generated picture.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Resident · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54
+        }
+      ]
+    },
+    {
+      "id": "contrast",
+      "parentId": "video",
+      "label": "Contrast",
+      "kind": "selection",
+      "order": 3,
+      "summary": "Compare contrast levels on the generated picture.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Resident · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54
+        }
+      ]
+    },
+    {
+      "id": "colour",
+      "parentId": "video",
+      "label": "Colour",
+      "kind": "selection",
+      "order": 4,
+      "summary": "Compare colour levels on the generated picture.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Resident · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Video settings",
+      "Brightness",
+      "Contrast",
+      "Colour"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

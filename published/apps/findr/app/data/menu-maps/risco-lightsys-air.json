@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "profileId": "risco-lightsys-air",
+  "title": "RISCO LightSYS Air · Panda",
+  "baseline": "5IN3047 B · June 2024",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "RISCO LightSYS Air · Panda"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "RISCO LightSYS Air · Panda operating documentation",
+      "publisher": "RISCO",
+      "edition": "5IN3047 B · June 2024",
+      "url": "https://www.iset-uk.co.uk/isetftp/data_sheets/5IN3047-B-LightSYS-Air-User-Manual.pdf",
+      "totalPdfPages": 91
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Paired scroll keys",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "OK",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Back",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "event-log",
+      "parentId": null,
+      "label": "Event Log",
+      "kind": "status",
+      "order": 1,
+      "summary": "Read the fictional log and compare descriptions and timestamps.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Grand Master · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 40
+        }
+      ]
+    },
+    {
+      "id": "view",
+      "parentId": null,
+      "label": "View",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Open the sample status and history views.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Grand Master · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 41
+        }
+      ]
+    },
+    {
+      "id": "trouble",
+      "parentId": "view",
+      "label": "Trouble",
+      "kind": "status",
+      "order": 3,
+      "summary": "Read current fictional trouble status.",
+      "aliases": [
+        "active troubles",
+        "active faults"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Grand Master · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 41
+        }
+      ]
+    },
+    {
+      "id": "alarm-memory",
+      "parentId": "view",
+      "label": "Alarm Memory",
+      "kind": "status",
+      "order": 4,
+      "summary": "Read fictional alarm memory without acknowledging or clearing anything.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Grand Master · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 41
+        }
+      ]
+    },
+    {
+      "id": "maintenance",
+      "parentId": null,
+      "label": "Maintenance",
+      "kind": "menu",
+      "order": 5,
+      "summary": "Choose the local Grand Master practice role and open Maintenance.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Grand Master · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 80
+        }
+      ]
+    },
+    {
+      "id": "walk-test",
+      "parentId": "maintenance",
+      "label": "Walk Test",
+      "kind": "menu",
+      "order": 6,
+      "summary": "Choose a Full or Quick fictional detector test.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Grand Master · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 80
+        }
+      ]
+    },
+    {
+      "id": "full",
+      "parentId": "walk-test",
+      "label": "Full Walk Test",
+      "kind": "command",
+      "order": 7,
+      "summary": "The local exercise lists the simulated zones that triggered.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Grand Master · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 80
+        }
+      ]
+    },
+    {
+      "id": "quick",
+      "parentId": "walk-test",
+      "label": "Quick Walk Test",
+      "kind": "command",
+      "order": 8,
+      "summary": "The local exercise lists the simulated zones that did not trigger.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Grand Master · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 80
+        }
+      ]
+    },
+    {
+      "id": "results",
+      "parentId": "walk-test",
+      "label": "End test and view results",
+      "kind": "status",
+      "order": 9,
+      "summary": "Press a mapped keypad key to finish fictional testing and see the result.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Grand Master · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 80
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Event Log",
+      "View",
+      "Trouble",
+      "Alarm Memory",
+      "Maintenance",
+      "Walk Test",
+      "Full Walk Test",
+      "Quick Walk Test",
+      "End test and view results"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

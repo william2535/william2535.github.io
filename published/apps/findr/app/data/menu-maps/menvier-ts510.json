@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "profileId": "menvier-ts510",
+  "title": "Menvier TS510 · integrated LED keypad",
+  "baseline": "496525 · Issue A",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Menvier TS510 · integrated LED keypad"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Menvier TS510 · integrated LED keypad operating documentation",
+      "publisher": "Menvier",
+      "edition": "496525 · Issue A",
+      "url": "https://www.ukwatchsecurity.co.uk/engineer-manuals/Manuals/Menvier%20TS510%20%26%20500%20User.pdf",
+      "totalPdfPages": 10
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Keypad digits",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "End",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "walk-test",
+      "parentId": null,
+      "label": "Walk Test",
+      "kind": "command",
+      "order": 1,
+      "summary": "Select the fictional User 1 practice and trigger a sample detector to see the LED light.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User 1 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "parentId": "walk-test",
+      "label": "Finish walk test",
+      "kind": "command",
+      "order": 2,
+      "summary": "End fictional testing and return to Unset.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User 1 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9
+        }
+      ]
+    },
+    {
+      "id": "log",
+      "parentId": null,
+      "label": "View Event Log · sample shortcut",
+      "kind": "status",
+      "order": 3,
+      "summary": "Choose one of eight fictional records. FINDR opens a preview; the manual documents real log entry separately in the engineer menus.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional preview; not an access path",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 8
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Walk Test",
+      "Finish walk test",
+      "View Event Log · sample shortcut"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

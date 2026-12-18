@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "profileId": "tyco-minerva-mzx125",
+  "title": "Tyco MINERVA MZX125",
+  "baseline": "MINERVA MZX 125/250 User Manual · V1.0 13/11/08",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Tyco MINERVA MZX125"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Tyco MINERVA MZX125 operating documentation",
+      "publisher": "Tyco Safety Products",
+      "edition": "MINERVA MZX 125/250 User Manual · V1.0 13/11/08",
+      "url": "https://www.manualslib.com/manual/2978907/Tyco-Minerva-Mzx-125.html",
+      "pageQuery": true
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Scroll keys",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "F5 for another event category",
+      "action": "Open the supported option."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "event-display",
+      "parentId": null,
+      "label": "Event display",
+      "kind": "status",
+      "order": 1,
+      "summary": "Read the latest fictional event for the displayed category.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17
+        }
+      ]
+    },
+    {
+      "id": "scroll",
+      "parentId": "event-display",
+      "label": "Scroll events",
+      "kind": "selection",
+      "order": 2,
+      "summary": "Use the scroll keys to compare older and newer sample records.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17
+        }
+      ]
+    },
+    {
+      "id": "category",
+      "parentId": "event-display",
+      "label": "Select another event category",
+      "kind": "selection",
+      "order": 3,
+      "summary": "Use F5 to move between the available fictional categories.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17
+        }
+      ]
+    },
+    {
+      "id": "status-window",
+      "parentId": null,
+      "label": "Status window",
+      "kind": "status",
+      "order": 4,
+      "summary": "Read the current sample counts independently of the selected record.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 16
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Event display",
+      "Scroll events",
+      "Select another event category",
+      "Status window"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

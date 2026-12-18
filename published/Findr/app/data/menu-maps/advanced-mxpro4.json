@@ -1,0 +1,2394 @@
+{
+  "profileId": "advanced-mxpro4",
+  "title": "Advanced MxPro 4 · Mx-4200",
+  "baseline": "MxPro 4 680-015-10A and 680-014 Rev 13 · Mx4200-023 onwards",
+  "scope": "Exact Mx-4200 family, not MxPro 5 or Axis EN. Verified standalone reports, numeric event lookup, reversible sample clock, and existing test/spare practice. Unsupported branches remain reference only; nothing connects to a live panel.",
+  "panelModels": [
+    "Mx-4200"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "operator",
+      "title": "MxPro 4 User Manual · 680-015-10A",
+      "publisher": "Advanced Electronics",
+      "edition": "MxPro 4 User Manual · 680-015-10A",
+      "url": "https://vitalsystemservices.co.uk/wp-content/uploads/2023/06/MxPro4-User-Manual.pdf",
+      "totalPdfPages": 37
+    },
+    {
+      "id": "engineer",
+      "title": "MxPro 4 Installation and Commissioning Manual · 680-014 Rev 13",
+      "publisher": "Advanced Electronics",
+      "edition": "MxPro 4 Installation and Commissioning Manual · 680-014 Rev 13",
+      "url": "https://resources.prairieskyconsulting.com/dorm-03/doc/subFIRE/680-014-13%20MxPro4%20Installation.pdf",
+      "totalPdfPages": 68
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Menu labels are indexed. Page and section numbers are manual references, not shortcuts.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Grouped by role",
+      "action": "Browse the general user, authorised and commissioning entries separately."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "commission-root",
+      "parentId": null,
+      "label": "Level 3 Commission Menu",
+      "kind": "menu",
+      "order": 1,
+      "simulationStatus": "implemented",
+      "summary": "Enter the fictional Engineer role using the separate FINDR role selector only. No physical access procedure is reproduced.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "service menu",
+        "engineer menus"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 30,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "commission-loops",
+      "parentId": "commission-root",
+      "label": "Loops",
+      "kind": "menu",
+      "order": 2,
+      "simulationStatus": "implemented",
+      "summary": "Select Loop 1 for the fictional spare exercise.",
+      "access": "Fictional standalone practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 31,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "commission-loop-view",
+      "parentId": "commission-loops",
+      "label": "View/Edit",
+      "kind": "menu",
+      "order": 3,
+      "simulationStatus": "implemented",
+      "summary": "Read sample fixtures on either of two loops, with scrollable listed points and documented readout columns.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "device list"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 31,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "commission-loop-state",
+      "parentId": "commission-loop-view",
+      "label": "State",
+      "kind": "status",
+      "order": 4,
+      "simulationStatus": "implemented",
+      "summary": "Read the status column of a fictional stored loop device.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 31,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "commission-loop-type",
+      "parentId": "commission-loop-view",
+      "label": "Type",
+      "kind": "status",
+      "order": 5,
+      "simulationStatus": "implemented",
+      "summary": "Read the type column of a fictional stored loop device.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 31,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "commission-loop-value",
+      "parentId": "commission-loop-view",
+      "label": "Value",
+      "kind": "status",
+      "order": 6,
+      "simulationStatus": "implemented",
+      "summary": "Read a fictional analogue value, not guidance for a real detector.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 32,
+          "printedPage": "32"
+        }
+      ]
+    },
+    {
+      "id": "commission-loop-zone",
+      "parentId": "commission-loop-view",
+      "label": "Zone",
+      "kind": "status",
+      "order": 7,
+      "simulationStatus": "implemented",
+      "summary": "Use the read-only additional columns to identify the stored sample zone.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 32,
+          "printedPage": "32"
+        }
+      ]
+    },
+    {
+      "id": "commission-loop-text",
+      "parentId": "commission-loop-view",
+      "label": "Device Text",
+      "kind": "status",
+      "order": 8,
+      "simulationStatus": "implemented",
+      "summary": "Use the read-only additional columns to see the synthetic device text.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 32,
+          "printedPage": "32"
+        }
+      ]
+    },
+    {
+      "id": "commission-loop-action",
+      "parentId": "commission-loop-view",
+      "label": "Action",
+      "kind": "reference",
+      "order": 9,
+      "simulationStatus": "reference-only",
+      "summary": "Point action configuration field.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 32,
+          "printedPage": "32"
+        }
+      ]
+    },
+    {
+      "id": "commission-loop-sensitivity",
+      "parentId": "commission-loop-view",
+      "label": "Sensitivity",
+      "kind": "menu",
+      "order": 10,
+      "simulationStatus": "reference-only",
+      "summary": "Protocol-dependent detector sensitivity group.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 32,
+          "printedPage": "32"
+        }
+      ]
+    },
+    {
+      "id": "commission-loop-sensitivity-apollo",
+      "parentId": "commission-loop-sensitivity",
+      "label": "Mode – Apollo",
+      "kind": "reference",
+      "order": 11,
+      "simulationStatus": "reference-only",
+      "summary": "Apollo mode category; not interchangeable with the Hochiki display.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 33,
+          "printedPage": "33"
+        }
+      ]
+    },
+    {
+      "id": "commission-loop-sensitivity-hochiki",
+      "parentId": "commission-loop-sensitivity",
+      "label": "Mode – Hochiki",
+      "kind": "reference",
+      "order": 12,
+      "simulationStatus": "reference-only",
+      "summary": "Hochiki mode category; specific to supported device types.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 33,
+          "printedPage": "33"
+        }
+      ]
+    },
+    {
+      "id": "commission-loop-sensitivity-delay",
+      "parentId": "commission-loop-sensitivity",
+      "label": "Delay",
+      "kind": "reference",
+      "order": 13,
+      "simulationStatus": "reference-only",
+      "summary": "Sensitivity-related timing label.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 33,
+          "printedPage": "33"
+        }
+      ]
+    },
+    {
+      "id": "commission-loop-sensitivity-alarm-apollo",
+      "parentId": "commission-loop-sensitivity",
+      "label": "Alarm – Apollo",
+      "kind": "reference",
+      "order": 14,
+      "simulationStatus": "reference-only",
+      "summary": "Apollo alarm field.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 33,
+          "printedPage": "33"
+        }
+      ]
+    },
+    {
+      "id": "commission-loop-sensitivity-alarm-hochiki",
+      "parentId": "commission-loop-sensitivity",
+      "label": "Alarm – Hochiki",
+      "kind": "reference",
+      "order": 15,
+      "simulationStatus": "reference-only",
+      "summary": "Hochiki alarm field.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 33,
+          "printedPage": "33"
+        }
+      ]
+    },
+    {
+      "id": "commission-loop-sensitivity-pre",
+      "parentId": "commission-loop-sensitivity",
+      "label": "Pre-Alarm",
+      "kind": "reference",
+      "order": 16,
+      "simulationStatus": "reference-only",
+      "summary": "Protocol-specific pre-alarm field.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 33,
+          "printedPage": "33"
+        }
+      ]
+    },
+    {
+      "id": "commission-loop-sensitivity-min",
+      "parentId": "commission-loop-sensitivity",
+      "label": "Minimum Value",
+      "kind": "reference",
+      "order": 17,
+      "simulationStatus": "reference-only",
+      "summary": "Minimum value category.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 34,
+          "printedPage": "34"
+        }
+      ]
+    },
+    {
+      "id": "commission-loop-sensitivity-clock",
+      "parentId": "commission-loop-sensitivity",
+      "label": "SSM / Clock",
+      "kind": "reference",
+      "order": 18,
+      "simulationStatus": "reference-only",
+      "summary": "Special sensitivity mode or clock category.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 34,
+          "printedPage": "34"
+        }
+      ]
+    },
+    {
+      "id": "commission-loop-output",
+      "parentId": "commission-loop-view",
+      "label": "O/P Group",
+      "kind": "reference",
+      "order": 19,
+      "simulationStatus": "reference-only",
+      "summary": "Output group association field.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 34,
+          "printedPage": "34"
+        }
+      ]
+    },
+    {
+      "id": "commission-loop-extra",
+      "parentId": "commission-loop-view",
+      "label": "Additional Info",
+      "kind": "status",
+      "order": 20,
+      "simulationStatus": "implemented",
+      "summary": "Browse Additional Info: fictional detector family labels, not support claims or settings.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 35,
+          "printedPage": "35"
+        }
+      ]
+    },
+    {
+      "id": "commission-loop-test",
+      "parentId": "commission-loop-view",
+      "label": "Device Testing",
+      "kind": "reference",
+      "order": 21,
+      "simulationStatus": "reference-only",
+      "summary": "Device-level test category; no testing procedure included.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 35,
+          "printedPage": "35"
+        }
+      ]
+    },
+    {
+      "id": "commission-auto-learn",
+      "parentId": "commission-loops",
+      "label": "Auto Learn",
+      "kind": "menu",
+      "order": 22,
+      "simulationStatus": "implemented",
+      "summary": "Compare the single fictional spare against the stored demo inventory. Only this spare can change.",
+      "access": "Fictional standalone practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 36,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "commission-learn-initial",
+      "parentId": "commission-auto-learn",
+      "label": "Initial learn",
+      "kind": "reference",
+      "order": 23,
+      "simulationStatus": "reference-only",
+      "summary": "Initial-learn case.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 36,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "commission-learn-missing",
+      "parentId": "commission-auto-learn",
+      "label": "Devices Missing",
+      "kind": "status",
+      "order": 24,
+      "simulationStatus": "implemented",
+      "summary": "The spare is in the demo inventory but not fitted. Keep its missing record or delete it.",
+      "access": "Fictional standalone practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 36,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "commission-learn-added",
+      "parentId": "commission-auto-learn",
+      "label": "Devices Added",
+      "kind": "status",
+      "order": 25,
+      "simulationStatus": "implemented",
+      "summary": "The demo spare is fitted but not recorded. Accept or reject it.",
+      "access": "Fictional standalone practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 37,
+          "printedPage": "37"
+        }
+      ]
+    },
+    {
+      "id": "commission-learn-changed",
+      "parentId": "commission-auto-learn",
+      "label": "Devices Changed",
+      "kind": "status",
+      "order": 26,
+      "simulationStatus": "reference-only",
+      "summary": "Changed device-type comparison outcome.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 37,
+          "printedPage": "37"
+        }
+      ]
+    },
+    {
+      "id": "commission-calibrate",
+      "parentId": "commission-loops",
+      "label": "Calibrate",
+      "kind": "reference",
+      "order": 27,
+      "simulationStatus": "reference-only",
+      "summary": "Recognition-only screen. No credentials, connection or operation is offered.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 37,
+          "printedPage": "37"
+        }
+      ]
+    },
+    {
+      "id": "commission-driver",
+      "parentId": "commission-loops",
+      "label": "Driver",
+      "kind": "status",
+      "order": 28,
+      "simulationStatus": "implemented",
+      "summary": "Read fictional loop input/output voltages and load. No scan or adjustment is simulated.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "loop meter",
+        "loop diagnostics"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 37,
+          "printedPage": "37"
+        }
+      ]
+    },
+    {
+      "id": "commission-zones",
+      "parentId": "commission-root",
+      "label": "Zones",
+      "kind": "status",
+      "order": 29,
+      "simulationStatus": "implemented",
+      "summary": "Browse the commissioned sample zones and their text without editing.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 37,
+          "printedPage": "37"
+        }
+      ]
+    },
+    {
+      "id": "commission-exit",
+      "parentId": "commission-root",
+      "label": "Exit",
+      "kind": "menu",
+      "order": 30,
+      "simulationStatus": "implemented",
+      "summary": "Exit the fictional Commission menu to the Level 2 practice role.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 39,
+          "printedPage": "39"
+        }
+      ]
+    },
+    {
+      "id": "commission-outputs",
+      "parentId": "commission-root",
+      "label": "Outputs",
+      "kind": "menu",
+      "order": 31,
+      "simulationStatus": "reference-only",
+      "summary": "Browse the actual cause-and-effect table headings only. Every protection/configuration value and all changes remain reference only.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 39,
+          "printedPage": "39"
+        }
+      ]
+    },
+    {
+      "id": "commission-outputs-default",
+      "parentId": "commission-outputs",
+      "label": "Default Output Settings",
+      "kind": "reference",
+      "order": 32,
+      "simulationStatus": "reference-only",
+      "summary": "Default output settings category.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 40,
+          "printedPage": "40"
+        }
+      ]
+    },
+    {
+      "id": "commission-outputs-cause",
+      "parentId": "commission-outputs",
+      "label": "Cause",
+      "kind": "reference",
+      "order": 33,
+      "simulationStatus": "reference-only",
+      "summary": "Cause category.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 40,
+          "printedPage": "40"
+        }
+      ]
+    },
+    {
+      "id": "commission-outputs-style",
+      "parentId": "commission-outputs",
+      "label": "Style",
+      "kind": "reference",
+      "order": 34,
+      "simulationStatus": "reference-only",
+      "summary": "Output style field.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 41,
+          "printedPage": "41"
+        }
+      ]
+    },
+    {
+      "id": "commission-outputs-delay",
+      "parentId": "commission-outputs-style",
+      "label": "Delay",
+      "kind": "reference",
+      "order": 35,
+      "simulationStatus": "reference-only",
+      "summary": "Timing field; no values or editing instructions.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 41,
+          "printedPage": "41"
+        }
+      ]
+    },
+    {
+      "id": "commission-outputs-mode",
+      "parentId": "commission-outputs-style",
+      "label": "Mode",
+      "kind": "reference",
+      "order": 36,
+      "simulationStatus": "reference-only",
+      "summary": "Output mode field.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 41,
+          "printedPage": "41"
+        }
+      ]
+    },
+    {
+      "id": "commission-outputs-wait",
+      "parentId": "commission-outputs-style",
+      "label": "Wait",
+      "kind": "reference",
+      "order": 37,
+      "simulationStatus": "reference-only",
+      "summary": "Wait field.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 41,
+          "printedPage": "41"
+        }
+      ]
+    },
+    {
+      "id": "commission-outputs-copy",
+      "parentId": "commission-outputs",
+      "label": "Copying Output Settings to Multiple Zones",
+      "kind": "reference",
+      "order": 38,
+      "simulationStatus": "reference-only",
+      "summary": "Bulk operation label; recognition only.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 42,
+          "printedPage": "42"
+        }
+      ]
+    },
+    {
+      "id": "commission-investigation",
+      "parentId": "commission-outputs",
+      "label": "Investigation Delays",
+      "kind": "reference",
+      "order": 39,
+      "simulationStatus": "reference-only",
+      "summary": "Investigation delay configuration reference.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 42,
+          "printedPage": "42"
+        }
+      ]
+    },
+    {
+      "id": "commission-time",
+      "parentId": "commission-root",
+      "label": "Time/Date",
+      "kind": "setting",
+      "order": 40,
+      "simulationStatus": "implemented",
+      "summary": "Set the no-equipment in-memory demo clock; validates date and time and does not alter history.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 42,
+          "printedPage": "42"
+        }
+      ]
+    },
+    {
+      "id": "commission-view",
+      "parentId": "commission-root",
+      "label": "View",
+      "kind": "menu",
+      "order": 41,
+      "simulationStatus": "implemented",
+      "summary": "The Engineer View entry opens the same safe reports as the authorised user.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 43,
+          "printedPage": "43"
+        }
+      ],
+      "relatedNodeIds": [
+        "operator-view"
+      ]
+    },
+    {
+      "id": "commission-passwords",
+      "parentId": "commission-root",
+      "label": "Passwords",
+      "kind": "reference",
+      "order": 42,
+      "simulationStatus": "reference-only",
+      "summary": "Recognition-only screen. No credentials, connection or operation is offered.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 43,
+          "printedPage": "43"
+        }
+      ]
+    },
+    {
+      "id": "commission-panel",
+      "parentId": "commission-root",
+      "label": "Panel",
+      "kind": "menu",
+      "order": 43,
+      "simulationStatus": "implemented",
+      "summary": "Browse a read-only fictional list and alternate columns. Assignment and AC-fail delay are still manual reference.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 43,
+          "printedPage": "43"
+        }
+      ]
+    },
+    {
+      "id": "commission-panel-ac",
+      "parentId": "commission-panel",
+      "label": "AC Fail Delay",
+      "kind": "reference",
+      "order": 44,
+      "simulationStatus": "reference-only",
+      "summary": "Power fault setting label only.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 43,
+          "printedPage": "43"
+        }
+      ]
+    },
+    {
+      "id": "commission-pc",
+      "parentId": "commission-root",
+      "label": "PC-LINK",
+      "kind": "reference",
+      "order": 45,
+      "simulationStatus": "reference-only",
+      "summary": "Recognition-only screen. No credentials, connection or operation is offered.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 44,
+          "printedPage": "44"
+        }
+      ]
+    },
+    {
+      "id": "commission-setup",
+      "parentId": "commission-root",
+      "label": "Setup",
+      "kind": "menu",
+      "order": 46,
+      "simulationStatus": "implemented",
+      "summary": "Browse a mixture of example readouts and clearly labelled inactive settings. Program ID and Config Data checksums are read-only.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 44,
+          "printedPage": "44"
+        }
+      ]
+    },
+    {
+      "id": "commission-setup-network",
+      "parentId": "commission-setup",
+      "label": "Network",
+      "kind": "reference",
+      "order": 47,
+      "simulationStatus": "reference-only",
+      "summary": "Network configuration category.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 44,
+          "printedPage": "44"
+        }
+      ]
+    },
+    {
+      "id": "commission-setup-zone",
+      "parentId": "commission-setup",
+      "label": "Panel Zone",
+      "kind": "reference",
+      "order": 48,
+      "simulationStatus": "reference-only",
+      "summary": "Default panel zone association.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 44,
+          "printedPage": "44"
+        }
+      ]
+    },
+    {
+      "id": "commission-setup-service",
+      "parentId": "commission-setup",
+      "label": "Service Number",
+      "kind": "status",
+      "order": 49,
+      "simulationStatus": "implemented",
+      "summary": "Read the fictional contact placeholder; never contains personal or site details, and cannot be changed.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 44,
+          "printedPage": "44"
+        }
+      ]
+    },
+    {
+      "id": "commission-setup-due",
+      "parentId": "commission-setup",
+      "label": "Service Due Date",
+      "kind": "status",
+      "order": 50,
+      "simulationStatus": "implemented",
+      "summary": "Read the sample due date only. No due-fault clearing or date change is offered.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 45,
+          "printedPage": "45"
+        }
+      ]
+    },
+    {
+      "id": "commission-setup-trace",
+      "parentId": "commission-setup",
+      "label": "Trace Logging Mode",
+      "kind": "status",
+      "order": 51,
+      "simulationStatus": "implemented",
+      "summary": "Read a fictional log-mode label only. Erasure or logging-mode changes are unavailable.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 45,
+          "printedPage": "45"
+        }
+      ]
+    },
+    {
+      "id": "commission-setup-blink",
+      "parentId": "commission-setup",
+      "label": "Detector Blinking",
+      "kind": "reference",
+      "order": 52,
+      "simulationStatus": "reference-only",
+      "summary": "Detector indication configuration category.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 45,
+          "printedPage": "45"
+        }
+      ]
+    },
+    {
+      "id": "commission-setup-earth",
+      "parentId": "commission-setup",
+      "label": "Earth Fault Notification",
+      "kind": "reference",
+      "order": 53,
+      "simulationStatus": "reference-only",
+      "summary": "Protection-related label for recognition only.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 46,
+          "printedPage": "46"
+        }
+      ]
+    },
+    {
+      "id": "commission-setup-routing",
+      "parentId": "commission-setup",
+      "label": "Routing Interface",
+      "kind": "reference",
+      "order": 54,
+      "simulationStatus": "reference-only",
+      "summary": "Routing interface configuration category.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 46,
+          "printedPage": "46"
+        }
+      ]
+    },
+    {
+      "id": "commission-setup-resound",
+      "parentId": "commission-setup",
+      "label": "Resound Alarms",
+      "kind": "reference",
+      "order": 55,
+      "simulationStatus": "reference-only",
+      "summary": "Alarm behaviour label for recognition only.",
+      "access": "Commissioning reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 46,
+          "printedPage": "46"
+        }
+      ]
+    },
+    {
+      "id": "commission-setup-program",
+      "parentId": "commission-setup",
+      "label": "Program ID",
+      "kind": "status",
+      "order": 56,
+      "simulationStatus": "implemented",
+      "summary": "Read a fictional program identifier and its checksum using the documented Right action.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 46,
+          "printedPage": "46"
+        }
+      ]
+    },
+    {
+      "id": "commission-setup-data",
+      "parentId": "commission-setup",
+      "label": "Config Data",
+      "kind": "status",
+      "order": 57,
+      "simulationStatus": "implemented",
+      "summary": "Read fictional protocol label and configuration checksum only. No protocol change or erasure is offered.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 47,
+          "printedPage": "47"
+        }
+      ]
+    },
+    {
+      "id": "general",
+      "parentId": null,
+      "label": "Level 1 status",
+      "kind": "status",
+      "order": 58,
+      "simulationStatus": "implemented",
+      "summary": "Read fixture status on the demo display.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "general-fire",
+      "parentId": "general",
+      "label": "Fire alarm condition",
+      "kind": "status",
+      "order": 59,
+      "simulationStatus": "reference-only",
+      "summary": "Active fire summary and zone indications.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 11,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "general-fire-detail",
+      "parentId": "general-fire",
+      "label": "Detailed fire alarm information",
+      "kind": "status",
+      "order": 60,
+      "simulationStatus": "reference-only",
+      "summary": "Point and location information shown within the active zone list.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 12,
+          "printedPage": "12"
+        }
+      ]
+    },
+    {
+      "id": "general-fault",
+      "parentId": "general",
+      "label": "Fault condition",
+      "kind": "status",
+      "order": 61,
+      "simulationStatus": "implemented",
+      "summary": "Read existing fictional zone fault details.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 14,
+          "printedPage": "14"
+        }
+      ]
+    },
+    {
+      "id": "general-disabled",
+      "parentId": "general",
+      "label": "Disablement condition",
+      "kind": "status",
+      "order": 62,
+      "simulationStatus": "reference-only",
+      "summary": "Inputs and outputs are reported separately.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 15,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "general-disabled-input",
+      "parentId": "general-disabled",
+      "label": "Disabled inputs",
+      "kind": "status",
+      "order": 63,
+      "simulationStatus": "reference-only",
+      "summary": "Disabled input readout and zone context.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 15,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "general-disabled-output",
+      "parentId": "general-disabled",
+      "label": "Disabled outputs",
+      "kind": "status",
+      "order": 64,
+      "simulationStatus": "reference-only",
+      "summary": "Disabled output readout and zone context.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "general-alarm",
+      "parentId": "general",
+      "label": "Alarm condition",
+      "kind": "status",
+      "order": 65,
+      "simulationStatus": "reference-only",
+      "summary": "Other alarm conditions distinct from an active fire alarm.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "operator",
+      "parentId": null,
+      "label": "Level 2 Menu",
+      "kind": "menu",
+      "order": 66,
+      "simulationStatus": "implemented",
+      "summary": "Menu for fictional Level 2 practice; no authority is granted on real equipment.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "authorised menu"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ]
+    },
+    {
+      "id": "operator-view",
+      "parentId": "operator",
+      "label": "View",
+      "kind": "menu",
+      "order": 67,
+      "simulationStatus": "implemented",
+      "summary": "Open the full verified two-row View Menu and its supported reports.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "operator-view-fire",
+      "parentId": "operator-view",
+      "label": "Fires",
+      "kind": "status",
+      "order": 68,
+      "simulationStatus": "implemented",
+      "summary": "With no fictional active fires, the panel stays on View; no alarm action is available.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "operator-view-fault",
+      "parentId": "operator-view",
+      "label": "Faults",
+      "kind": "menu",
+      "order": 69,
+      "simulationStatus": "implemented",
+      "summary": "Browse the zone, input list and fictional point detail.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "view current faults"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "operator-view-alarm",
+      "parentId": "operator-view",
+      "label": "Alarms",
+      "kind": "status",
+      "order": 70,
+      "simulationStatus": "implemented",
+      "summary": "Read a fictional alarm status, including results from the existing simulation-only detector exercise.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "operator-view-disabled",
+      "parentId": "operator-view",
+      "label": "Disabled",
+      "kind": "status",
+      "order": 71,
+      "simulationStatus": "implemented",
+      "summary": "With no fictional disabled points, the panel stays on View; nothing can be disabled or enabled.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "operator-view-inputs",
+      "parentId": "operator-view",
+      "label": "Inputs",
+      "kind": "menu",
+      "order": 72,
+      "simulationStatus": "implemented",
+      "summary": "Browse input zones and drill down through location text into point records.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "operator-view-input-detail",
+      "parentId": "operator-view-inputs",
+      "label": "Individual inputs",
+      "kind": "status",
+      "order": 73,
+      "simulationStatus": "implemented",
+      "summary": "Read selected input text, state, loop, address, type and example value.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 20,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "operator-view-outputs",
+      "parentId": "operator-view",
+      "label": "Outputs",
+      "kind": "status",
+      "order": 74,
+      "simulationStatus": "implemented",
+      "summary": "Browse output zones and sample status rows; there are no output controls.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 20,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "operator-view-output-detail",
+      "parentId": "operator-view-outputs",
+      "label": "Individual outputs",
+      "kind": "status",
+      "order": 75,
+      "simulationStatus": "reference-only",
+      "summary": "Circuit or device state and type.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 20,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "operator-view-panel",
+      "parentId": "operator-view",
+      "label": "Panel",
+      "kind": "menu",
+      "order": 76,
+      "simulationStatus": "implemented",
+      "summary": "Open the list of internal panel circuits.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 21,
+          "printedPage": "21"
+        }
+      ]
+    },
+    {
+      "id": "operator-view-panel-circuits",
+      "parentId": "operator-view-panel",
+      "label": "Panel circuit readings",
+      "kind": "status",
+      "order": 77,
+      "simulationStatus": "implemented",
+      "summary": "Scroll fixed sample readings for supply, battery and both loops, without settings or acceptance limits.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 21,
+          "printedPage": "21"
+        }
+      ]
+    },
+    {
+      "id": "operator-view-log",
+      "parentId": "operator-view",
+      "label": "Log",
+      "kind": "menu",
+      "order": 78,
+      "simulationStatus": "implemented",
+      "summary": "Choose All Events, Fire Events Only or Alarm Counter.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "event history"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "operator-view-log-all",
+      "parentId": "operator-view-log",
+      "label": "All Events",
+      "kind": "status",
+      "order": 79,
+      "simulationStatus": "implemented",
+      "summary": "Browse or jump to a retained entry in the fictional log.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "operator-view-log-fire",
+      "parentId": "operator-view-log",
+      "label": "Fire Events Only",
+      "kind": "status",
+      "order": 80,
+      "simulationStatus": "implemented",
+      "summary": "Browse or jump to a retained fire entry without leaving that filter.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "operator-view-log-counter",
+      "parentId": "operator-view-log",
+      "label": "Alarm Counter",
+      "kind": "status",
+      "order": 81,
+      "simulationStatus": "implemented",
+      "summary": "Read the fictional historical alarm count.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "operator-view-network",
+      "parentId": "operator-view",
+      "label": "Network",
+      "kind": "status",
+      "order": 82,
+      "simulationStatus": "implemented",
+      "summary": "Browse the preloaded node status list. Additional diagnostics and clearing are not simulated.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "operator-view-logic",
+      "parentId": "operator-view",
+      "label": "Logic",
+      "kind": "status",
+      "order": 83,
+      "simulationStatus": "reference-only",
+      "summary": "Configuration-dependent logic readout.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "operator-disable",
+      "parentId": "operator",
+      "label": "Disable",
+      "kind": "menu",
+      "order": 84,
+      "simulationStatus": "reference-only",
+      "summary": "Recognise the categories; not instructions for live protection changes.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ]
+    },
+    {
+      "id": "operator-disable-zone",
+      "parentId": "operator-disable",
+      "label": "Zone / Inputs",
+      "kind": "reference",
+      "order": 85,
+      "simulationStatus": "reference-only",
+      "summary": "Zone or individual input category.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "operator-disable-outputs",
+      "parentId": "operator-disable",
+      "label": "Outputs",
+      "kind": "reference",
+      "order": 86,
+      "simulationStatus": "reference-only",
+      "summary": "Output category.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 24,
+          "printedPage": "24"
+        }
+      ]
+    },
+    {
+      "id": "operator-disable-controls",
+      "parentId": "operator-disable",
+      "label": "Controls",
+      "kind": "reference",
+      "order": 87,
+      "simulationStatus": "reference-only",
+      "summary": "Cancel authorised access category, distinct from equipment status.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 25,
+          "printedPage": "25"
+        }
+      ]
+    },
+    {
+      "id": "operator-disable-delay",
+      "parentId": "operator-disable",
+      "label": "Delay-Mode",
+      "kind": "reference",
+      "order": 88,
+      "simulationStatus": "reference-only",
+      "summary": "Investigation delay mode label.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 26,
+          "printedPage": "26"
+        }
+      ]
+    },
+    {
+      "id": "operator-disable-user",
+      "parentId": "operator-disable",
+      "label": "User ID",
+      "kind": "reference",
+      "order": 89,
+      "simulationStatus": "reference-only",
+      "summary": "Default user context category.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ]
+    },
+    {
+      "id": "operator-disable-groups",
+      "parentId": "operator-disable",
+      "label": "Groups",
+      "kind": "reference",
+      "order": 90,
+      "simulationStatus": "reference-only",
+      "summary": "User-defined groups category.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 27,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "operator-enable",
+      "parentId": "operator",
+      "label": "Enable",
+      "kind": "menu",
+      "order": 91,
+      "simulationStatus": "reference-only",
+      "summary": "Authorised restoration categories.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ]
+    },
+    {
+      "id": "operator-enable-zone",
+      "parentId": "operator-enable",
+      "label": "Zone / Inputs",
+      "kind": "reference",
+      "order": 92,
+      "simulationStatus": "reference-only",
+      "summary": "Zone and input category.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 28,
+          "printedPage": "28"
+        }
+      ]
+    },
+    {
+      "id": "operator-enable-outputs",
+      "parentId": "operator-enable",
+      "label": "Outputs",
+      "kind": "reference",
+      "order": 93,
+      "simulationStatus": "reference-only",
+      "summary": "Output category.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 28,
+          "printedPage": "28"
+        }
+      ]
+    },
+    {
+      "id": "operator-enable-delay",
+      "parentId": "operator-enable",
+      "label": "Delay-Mode",
+      "kind": "reference",
+      "order": 94,
+      "simulationStatus": "reference-only",
+      "summary": "Investigation delay mode category.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 28,
+          "printedPage": "28"
+        }
+      ]
+    },
+    {
+      "id": "operator-enable-group",
+      "parentId": "operator-enable",
+      "label": "Groups",
+      "kind": "reference",
+      "order": 95,
+      "simulationStatus": "reference-only",
+      "summary": "User-defined group category.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 29,
+          "printedPage": "29"
+        }
+      ]
+    },
+    {
+      "id": "operator-enable-clock",
+      "parentId": "operator-enable",
+      "label": "Change-Time",
+      "kind": "setting",
+      "order": 96,
+      "simulationStatus": "reference-only",
+      "summary": "Clock setting on this generation; not under Tools as on MxPro 5.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 29,
+          "printedPage": "29"
+        }
+      ]
+    },
+    {
+      "id": "operator-enable-remote",
+      "parentId": "operator-enable",
+      "label": "Remote",
+      "kind": "reference",
+      "order": 97,
+      "simulationStatus": "reference-only",
+      "summary": "Configuration-dependent remote-control label.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 30,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "operator-test",
+      "parentId": "operator",
+      "label": "Test",
+      "kind": "menu",
+      "order": 98,
+      "simulationStatus": "implemented",
+      "summary": "Open existing visual display/key and fictional zone-test exercises.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "walk test menu"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 31,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "operator-test-zone",
+      "parentId": "operator-test",
+      "label": "Zones",
+      "kind": "menu",
+      "order": 99,
+      "simulationStatus": "implemented",
+      "summary": "Existing fictional zone exercise only.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "walk test",
+        "zone test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 31,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "operator-test-zone-mode",
+      "parentId": "operator-test-zone",
+      "label": "Sounders option",
+      "kind": "reference",
+      "order": 100,
+      "simulationStatus": "reference-only",
+      "summary": "The mode selection appears before the test list. No live test steps.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 31,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "operator-test-zone-list",
+      "parentId": "operator-test-zone",
+      "label": "Zones in Test",
+      "kind": "status",
+      "order": 101,
+      "simulationStatus": "implemented",
+      "summary": "Read the sample test-zone list and detector result.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 31,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "operator-test-zone-finished",
+      "parentId": "operator-test-zone",
+      "label": "Finished Test",
+      "kind": "status",
+      "order": 102,
+      "simulationStatus": "implemented",
+      "summary": "Finish the existing offline practice exercise and clear its sample state.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 32,
+          "printedPage": "32"
+        }
+      ]
+    },
+    {
+      "id": "operator-test-zone-keep",
+      "parentId": "operator-test-zone",
+      "label": "Keep Zones in Test",
+      "kind": "reference",
+      "order": 103,
+      "simulationStatus": "reference-only",
+      "summary": "Alternative end-of-menu label, listed for recognition.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 32,
+          "printedPage": "32"
+        }
+      ]
+    },
+    {
+      "id": "operator-test-display",
+      "parentId": "operator-test",
+      "label": "Display",
+      "kind": "status",
+      "order": 104,
+      "simulationStatus": "implemented",
+      "summary": "Fictional LCD and key check. The test echoes the arrows, confirm and numeric keys and illuminates the modelled front-panel indicators. Escape returns to Test; the idle simulation returns to the status display.",
+      "access": "Fictional operator practice",
+      "aliases": [
+        "lcd and key test",
+        "indicator test",
+        "lamp test",
+        "display test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 32,
+          "printedPage": "32"
+        }
+      ]
+    },
+    {
+      "id": "operator-test-buzzer",
+      "parentId": "operator-test",
+      "label": "Buzzer",
+      "kind": "reference",
+      "order": 105,
+      "simulationStatus": "reference-only",
+      "summary": "Internal buzzer test category.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 32,
+          "printedPage": "32"
+        }
+      ]
+    },
+    {
+      "id": "operator-test-printer",
+      "parentId": "operator-test",
+      "label": "Printer",
+      "kind": "reference",
+      "order": 106,
+      "simulationStatus": "reference-only",
+      "summary": "Optional printer connection test.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 33,
+          "printedPage": "33"
+        }
+      ]
+    },
+    {
+      "id": "operator-test-outputs",
+      "parentId": "operator-test",
+      "label": "Outputs",
+      "kind": "reference",
+      "order": 107,
+      "simulationStatus": "reference-only",
+      "summary": "Output test category, listed for recognition only.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 33,
+          "printedPage": "33"
+        }
+      ]
+    },
+    {
+      "id": "operator-print",
+      "parentId": "operator",
+      "label": "Print",
+      "kind": "menu",
+      "order": 108,
+      "simulationStatus": "reference-only",
+      "summary": "Optional main-menu printer options.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 34,
+          "printedPage": "34"
+        }
+      ]
+    },
+    {
+      "id": "operator-print-inputs",
+      "parentId": "operator-print",
+      "label": "Inputs",
+      "kind": "reference",
+      "order": 109,
+      "simulationStatus": "reference-only",
+      "summary": "Input status report.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 34,
+          "printedPage": "34"
+        }
+      ]
+    },
+    {
+      "id": "operator-print-outputs",
+      "parentId": "operator-print",
+      "label": "Outputs",
+      "kind": "reference",
+      "order": 110,
+      "simulationStatus": "reference-only",
+      "summary": "Output status report.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 35,
+          "printedPage": "35"
+        }
+      ]
+    },
+    {
+      "id": "operator-print-faults",
+      "parentId": "operator-print",
+      "label": "Faults",
+      "kind": "reference",
+      "order": 111,
+      "simulationStatus": "reference-only",
+      "summary": "Fault status report.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 35,
+          "printedPage": "35"
+        }
+      ]
+    },
+    {
+      "id": "operator-print-disabled",
+      "parentId": "operator-print",
+      "label": "Disabled",
+      "kind": "reference",
+      "order": 112,
+      "simulationStatus": "reference-only",
+      "summary": "Disablement report.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 35,
+          "printedPage": "35"
+        }
+      ]
+    },
+    {
+      "id": "operator-print-log",
+      "parentId": "operator-print",
+      "label": "Log",
+      "kind": "reference",
+      "order": 113,
+      "simulationStatus": "reference-only",
+      "summary": "Event-log report category.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 36,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "operator-print-feed",
+      "parentId": "operator-print",
+      "label": "Feed Paper",
+      "kind": "reference",
+      "order": 114,
+      "simulationStatus": "reference-only",
+      "summary": "Printer paper-feed category.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 36,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "operator-print-setup",
+      "parentId": "operator-print",
+      "label": "Set-up",
+      "kind": "setting",
+      "order": 115,
+      "simulationStatus": "reference-only",
+      "summary": "Printer connection and print preferences.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 34,
+          "printedPage": "34"
+        }
+      ]
+    },
+    {
+      "id": "operator-status",
+      "parentId": "operator",
+      "label": "Status",
+      "kind": "status",
+      "order": 116,
+      "simulationStatus": "implemented",
+      "summary": "Return to the offline status display.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ]
+    },
+    {
+      "id": "operator-commission",
+      "parentId": "operator",
+      "label": "Commission",
+      "kind": "reference",
+      "order": 117,
+      "simulationStatus": "reference-only",
+      "summary": "Enter the separate commissioning menu family. No credentials or access procedure.",
+      "access": "Operator reference",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ],
+      "relatedNodeIds": [
+        "commission-root"
+      ]
+    },
+    {
+      "id": "commission-demo-accept",
+      "parentId": "commission-learn-added",
+      "label": "Accept New Device",
+      "kind": "status",
+      "order": 118,
+      "simulationStatus": "implemented",
+      "summary": "Record the fitted fictional spare.",
+      "access": "Fictional standalone practice",
+      "aliases": [
+        "add device",
+        "add fictional spare"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 37,
+          "printedPage": "37"
+        }
+      ]
+    },
+    {
+      "id": "commission-demo-reject",
+      "parentId": "commission-learn-added",
+      "label": "Reject New Device",
+      "kind": "status",
+      "order": 119,
+      "simulationStatus": "implemented",
+      "summary": "Leave the fitted fictional spare unrecorded.",
+      "access": "Fictional standalone practice",
+      "aliases": [
+        "reject spare",
+        "decline device"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 37,
+          "printedPage": "37"
+        }
+      ]
+    },
+    {
+      "id": "commission-demo-keep",
+      "parentId": "commission-learn-missing",
+      "label": "Keep This Device",
+      "kind": "status",
+      "order": 120,
+      "simulationStatus": "implemented",
+      "summary": "Retain the fictional spare as a missing record.",
+      "access": "Fictional standalone practice",
+      "aliases": [
+        "keep missing device",
+        "retain spare"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 36,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "commission-demo-delete",
+      "parentId": "commission-learn-missing",
+      "label": "Delete This Device",
+      "kind": "status",
+      "order": 121,
+      "simulationStatus": "implemented",
+      "summary": "Remove only the fictional missing spare from demo inventory.",
+      "access": "Fictional standalone practice",
+      "aliases": [
+        "remove device",
+        "delete spare"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 36,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "operator-view-input-zone-text",
+      "parentId": "operator-view-inputs",
+      "label": "Full zone location",
+      "kind": "status",
+      "order": 122,
+      "simulationStatus": "implemented",
+      "summary": "Intermediate full zone-text display before the input list, reached with the documented Right arrow.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "read zone location"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 20,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "operator-view-log-entry",
+      "parentId": "operator-view-log",
+      "label": "Jump to log entry number",
+      "kind": "status",
+      "order": 123,
+      "simulationStatus": "implemented",
+      "summary": "Enter a retained fictional record number and confirm. The current filter still applies, and a nonmatching record leaves the current selection unchanged.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "jump to event",
+        "log entry number"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "commission-setup-logo",
+      "parentId": "commission-setup",
+      "label": "Company LCD Logo",
+      "kind": "reference",
+      "order": 124,
+      "summary": "Recognise the label from the Setup screenshot only; no valid operation is established here.",
+      "simulationStatus": "reference-only",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 44,
+          "printedPage": "44"
+        }
+      ]
+    },
+    {
+      "id": "commission-panel-circuits",
+      "parentId": "commission-panel",
+      "label": "Commission Panel circuits",
+      "kind": "status",
+      "order": 125,
+      "summary": "View synthetic address, state, type and readout columns. No changes to panel I/O.",
+      "simulationStatus": "implemented",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 43,
+          "printedPage": "43"
+        }
+      ]
+    },
+    {
+      "id": "commission-program-checksum",
+      "parentId": "commission-setup-program",
+      "label": "Program checksum",
+      "kind": "status",
+      "order": 126,
+      "summary": "Fictional displayed checksum. Right opens the readout; no changes.",
+      "simulationStatus": "implemented",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 46,
+          "printedPage": "46"
+        }
+      ]
+    },
+    {
+      "id": "commission-config-checksum",
+      "parentId": "commission-setup-data",
+      "label": "Configuration checksum",
+      "kind": "status",
+      "order": 127,
+      "summary": "Fictional displayed checksum. Right opens the readout; no data changes.",
+      "simulationStatus": "implemented",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineer",
+          "pdfPage": 47,
+          "printedPage": "47"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Exact Mx-4200 evidence distinguishes working safe fictional reports and local exercises from reference-only features.",
+    "mappedAreas": [
+      "General-user indications",
+      "Authorised View, Disable, Enable, Test and Print",
+      "Commissioning Loops, Zones, Outputs, Setup and Panel",
+      "Safe operator View reports and numeric event jump",
+      "Engineer loop inventory and driver readouts, commissioned zone list and demo clock",
+      "Commission Setup Program ID / configuration checksums, passive dated/status fields",
+      "Commission Panel read-only internal circuits and Loop Additional Info",
+      "Reference-only Commission Outputs, credentials, PC-Link, calibration and protection"
+    ],
+    "excludedAreas": [
+      "Credentials, live procedures, site-specific values and external configuration-tool screens"
+    ],
+    "confidence": "Manufacturer documents matched by model and edition; not a hardware or firmware validation.",
+    "hardwareVerified": false
+  },
+  "gaps": []
+}

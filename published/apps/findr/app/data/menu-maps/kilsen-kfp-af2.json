@@ -1,0 +1,313 @@
+{
+  "schemaVersion": 1,
+  "profileId": "kilsen-kfp-af2",
+  "title": "Kilsen KFP-AF2",
+  "baseline": "00-3252-505-0003-07b · March 2023",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Kilsen KFP-AF2"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Kilsen KFP-AF2 operating documentation",
+      "publisher": "Carrier",
+      "edition": "00-3252-505-0003-07b · March 2023",
+      "url": "https://pim.firesecurityproducts.com/sites/default/files/product_downloads/2023/operation_manual/00-3252-505-0003-07_it.b_kfp-a_series_operation_manual_en.pdf",
+      "totalPdfPages": 39
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Turn jog dial",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Press jog dial",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Practice back",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "show-events",
+      "parentId": null,
+      "label": "Show events",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Use the public display softkey for current events, not Reports or history.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Public · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27
+        }
+      ]
+    },
+    {
+      "id": "alarms",
+      "parentId": "show-events",
+      "label": "Alarms",
+      "kind": "status",
+      "order": 2,
+      "summary": "Read the corresponding fictional current status category.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Public · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27
+        }
+      ]
+    },
+    {
+      "id": "alerts",
+      "parentId": "show-events",
+      "label": "Alerts",
+      "kind": "status",
+      "order": 3,
+      "summary": "Read the corresponding fictional current status category.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Public · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27
+        }
+      ]
+    },
+    {
+      "id": "faults",
+      "parentId": "show-events",
+      "label": "Faults",
+      "kind": "status",
+      "order": 4,
+      "summary": "Read the corresponding fictional current status category.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Public · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27
+        }
+      ]
+    },
+    {
+      "id": "conditions",
+      "parentId": "show-events",
+      "label": "Conditions",
+      "kind": "status",
+      "order": 5,
+      "summary": "Read the corresponding fictional current status category.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Public · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 27
+        }
+      ]
+    },
+    {
+      "id": "operator-main",
+      "parentId": null,
+      "label": "Operator Main menu",
+      "kind": "menu",
+      "order": 6,
+      "summary": "Choose the local read-only Operator practice role; no login is required or accepted.",
+      "aliases": [
+        "operator practice"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": 23
+        }
+      ]
+    },
+    {
+      "id": "reports",
+      "parentId": "operator-main",
+      "label": "Reports",
+      "kind": "menu",
+      "order": 7,
+      "summary": "Open documented sample operator reports. Other controls remain reference-only.",
+      "aliases": [
+        "system status reports"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32,
+          "printedPage": 26
+        }
+      ]
+    },
+    {
+      "id": "attention",
+      "parentId": "reports",
+      "label": "Attention required",
+      "kind": "status",
+      "order": 8,
+      "summary": "Read the fictional detector fault currently requiring attention.",
+      "aliases": [
+        "faulted devices"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32,
+          "printedPage": 26
+        }
+      ]
+    },
+    {
+      "id": "revision",
+      "parentId": "reports",
+      "label": "Revision",
+      "kind": "menu",
+      "order": 9,
+      "summary": "Choose firmware, configuration, or the serial numbers for the fictional boards.",
+      "aliases": [
+        "software revision"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32,
+          "printedPage": 26
+        }
+      ]
+    },
+    {
+      "id": "firmware",
+      "parentId": "revision",
+      "label": "Firmware revision",
+      "kind": "status",
+      "order": 10,
+      "summary": "Read the sample firmware version.",
+      "aliases": [
+        "firmware version",
+        "software version"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 36,
+          "printedPage": 30
+        }
+      ]
+    },
+    {
+      "id": "configuration",
+      "parentId": "revision",
+      "label": "Configuration revision",
+      "kind": "status",
+      "order": 11,
+      "summary": "Read the sample configuration revision and timestamp.",
+      "aliases": [
+        "configuration version"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 36,
+          "printedPage": 30
+        }
+      ]
+    },
+    {
+      "id": "serials",
+      "parentId": "revision",
+      "label": "Serial numbers",
+      "kind": "status",
+      "order": 12,
+      "summary": "Read fictional board identifiers.",
+      "aliases": [
+        "board serial number"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 36,
+          "printedPage": 30
+        }
+      ]
+    },
+    {
+      "id": "count",
+      "parentId": "operator-main",
+      "label": "Alarm counter",
+      "kind": "status",
+      "order": 13,
+      "summary": "Read the recorded total; this is not the number of current fire alarms.",
+      "aliases": [
+        "historical alarm count",
+        "cumulative fire alarms"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 34,
+          "printedPage": 28
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Show events",
+      "Alarms",
+      "Alerts",
+      "Faults",
+      "Conditions",
+      "Operator Main menu",
+      "Reports",
+      "Attention required",
+      "Revision",
+      "Firmware revision",
+      "Configuration revision",
+      "Serial numbers",
+      "Alarm counter"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

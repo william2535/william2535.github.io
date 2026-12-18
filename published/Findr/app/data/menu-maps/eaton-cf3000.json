@@ -1,0 +1,384 @@
+{
+  "profileId": "eaton-cf3000",
+  "title": "Eaton / Cooper CF3000",
+  "baseline": "CF3000 Installation and Operation Manual · 25-14682-C, December 2019",
+  "scope": "CF3000 touchscreen. The log and all active event lists are fictional and read-only; the demo role is not a real login.",
+  "panelModels": [
+    "CF3000 UK touchscreen"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "CF3000 Installation and Operation Manual · 25-14682-C, December 2019",
+      "publisher": "Eaton",
+      "edition": "CF3000 Installation and Operation Manual · 25-14682-C, December 2019",
+      "url": "https://www.eaton.com/content/dam/eaton/products/safety-security-emergency-communications/fire/addressable/cf3000-panel/en/eaton-fire-addressable-control-panel-cf3000-manual-25-14682-en.pdf"
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Use the displayed labels. Section and page numbers are references, not keypad shortcuts.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Supervisor practice",
+      "action": "Choose the trainer’s fictional role. Others → View Log opens the sample history."
+    },
+    {
+      "keys": "Exit",
+      "action": "Return to Others without changing the active scenario."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "status",
+      "parentId": null,
+      "label": "Status",
+      "kind": "status",
+      "order": 1,
+      "simulationStatus": "implemented",
+      "summary": "Compare the normal status or the two sample active faults. Active conditions are not the event history.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "panel status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 68,
+          "printedPage": "68"
+        }
+      ]
+    },
+    {
+      "id": "faults",
+      "parentId": null,
+      "label": "Faults",
+      "kind": "status",
+      "order": 2,
+      "simulationStatus": "implemented",
+      "summary": "Browse the current sample faults rather than older log events.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "active faults"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 68,
+          "printedPage": "68"
+        }
+      ]
+    },
+    {
+      "id": "others",
+      "parentId": null,
+      "label": "Others",
+      "kind": "menu",
+      "order": 3,
+      "simulationStatus": "implemented",
+      "summary": "The demo Supervisor role exposes the Others tab.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "supervisor menu"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 78,
+          "printedPage": "78"
+        }
+      ]
+    },
+    {
+      "id": "view-log",
+      "parentId": "others",
+      "label": "View Log",
+      "kind": "status",
+      "order": 4,
+      "simulationStatus": "implemented",
+      "summary": "Read historical events. FINDR simplifies categories to Show All, Show Fires, Show Faults and Show Tests, with Newest or Oldest ordering.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "view event log",
+        "read event log",
+        "event history",
+        "fault history",
+        "alarm history"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 78,
+          "printedPage": "78"
+        }
+      ]
+    },
+    {
+      "id": "first-last",
+      "parentId": "status",
+      "label": "First event / Last event",
+      "kind": "status",
+      "order": 5,
+      "simulationStatus": "implemented",
+      "summary": "Recognise the first and last active conditions in the loaded snapshot.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "active event summary"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 68,
+          "printedPage": "68"
+        }
+      ]
+    },
+    {
+      "id": "pre-alarm",
+      "parentId": "status",
+      "label": "Pre Alarm",
+      "kind": "status",
+      "order": 6,
+      "simulationStatus": "implemented",
+      "summary": "Open the active pre-alarm counter to read a preloaded example. This is not a log filter.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "pre-alarm details",
+        "active pre alarm"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 68,
+          "printedPage": "68"
+        }
+      ]
+    },
+    {
+      "id": "active-fires",
+      "parentId": "status",
+      "label": "Fires",
+      "kind": "status",
+      "order": 7,
+      "simulationStatus": "implemented",
+      "summary": "Read current fictional fire conditions. Use the touchscreen arrows to move between sample events. View Log → Show Fires is history, not this live-status list.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "active fires",
+        "fire conditions",
+        "current fire status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 68,
+          "printedPage": "68"
+        }
+      ]
+    },
+    {
+      "id": "disabled-test",
+      "parentId": "status",
+      "label": "Disabled /Test",
+      "kind": "reference",
+      "order": 8,
+      "simulationStatus": "reference-only",
+      "summary": "Documented status label; this map does not expose controls to change protections.",
+      "access": "Manual reference only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 68,
+          "printedPage": "68"
+        }
+      ]
+    },
+    {
+      "id": "filters",
+      "parentId": "view-log",
+      "label": "Event log filters",
+      "kind": "menu",
+      "order": 9,
+      "simulationStatus": "implemented",
+      "summary": "Choose a display filter without altering the fictional records.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "history filters"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 78,
+          "printedPage": "78"
+        }
+      ]
+    },
+    {
+      "id": "all",
+      "parentId": "filters",
+      "label": "Show All",
+      "kind": "status",
+      "order": 10,
+      "simulationStatus": "implemented",
+      "summary": "Show all sample categories including restores.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 78,
+          "printedPage": "78"
+        }
+      ]
+    },
+    {
+      "id": "fires",
+      "parentId": "filters",
+      "label": "Show Fires",
+      "kind": "status",
+      "order": 11,
+      "simulationStatus": "implemented",
+      "summary": "Show historical fire records without changing the active state.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "historical fires"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 78,
+          "printedPage": "78"
+        }
+      ]
+    },
+    {
+      "id": "fault-filter",
+      "parentId": "filters",
+      "label": "Show Faults",
+      "kind": "status",
+      "order": 12,
+      "simulationStatus": "implemented",
+      "summary": "Show fault history, not the current fault count.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "historical faults"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 78,
+          "printedPage": "78"
+        }
+      ]
+    },
+    {
+      "id": "tests",
+      "parentId": "filters",
+      "label": "Show Tests",
+      "kind": "status",
+      "order": 13,
+      "simulationStatus": "implemented",
+      "summary": "Show past test records without starting a test.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "historical tests"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 78,
+          "printedPage": "78"
+        }
+      ]
+    },
+    {
+      "id": "newest",
+      "parentId": "view-log",
+      "label": "Newest",
+      "kind": "status",
+      "order": 14,
+      "simulationStatus": "implemented",
+      "summary": "Order the visible fictional entries newest first.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 78,
+          "printedPage": "78"
+        }
+      ]
+    },
+    {
+      "id": "oldest",
+      "parentId": "view-log",
+      "label": "Oldest",
+      "kind": "status",
+      "order": 15,
+      "simulationStatus": "implemented",
+      "summary": "Order the visible fictional entries oldest first.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 78,
+          "printedPage": "78"
+        }
+      ]
+    },
+    {
+      "id": "exit",
+      "parentId": "view-log",
+      "label": "Exit",
+      "kind": "status",
+      "order": 16,
+      "simulationStatus": "implemented",
+      "summary": "Return to the screen that opened the log.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 78,
+          "printedPage": "78"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "A focused map of the documented menus selected for this experimental build.",
+    "mappedAreas": [
+      "Status",
+      "Faults",
+      "Others",
+      "View Log",
+      "Active pre-alarm",
+      "Individual log filters",
+      "Log ordering"
+    ],
+    "excludedAreas": [
+      "Only status, faults and read-only event history are represented here. The trainer filters are not a copy of every panel filter."
+    ],
+    "confidence": "Manufacturer guide checked against the offline simulator. No physical panel verification.",
+    "hardwareVerified": false
+  },
+  "gaps": [
+    {
+      "id": "coverage-limit",
+      "title": "Remaining routes",
+      "question": "Which additional read-only views are supported on this CF3000 variant?",
+      "reason": "Active pre-alarm is simulated. Active Fires and Disabled /Test are reference-only; no live control procedures are mapped.",
+      "neededEvidence": "Exact display variant, firmware and manufacturer page; then check the path in the trainer.",
+      "affectedNodeIds": [
+        "active-fires",
+        "disabled-test"
+      ]
+    }
+  ]
+}

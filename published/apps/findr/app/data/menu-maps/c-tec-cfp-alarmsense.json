@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "profileId": "c-tec-cfp-alarmsense",
+  "title": "C-TEC CFP AlarmSense · CFP704-2",
+  "baseline": "DFU7002020 · Rev 5 · 01/11/21",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "C-TEC CFP AlarmSense · CFP704-2"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "C-TEC CFP AlarmSense · CFP704-2 operating documentation",
+      "publisher": "C-TEC",
+      "edition": "DFU7002020 · Rev 5 · 01/11/21",
+      "url": "https://c-tec.com/download?wpdmdl=12203",
+      "totalPdfPages": 24
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Next Option",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Toggle selected zone test",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Escape Access",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "test",
+      "parentId": null,
+      "label": "Test",
+      "kind": "command",
+      "order": 1,
+      "summary": "Use the simulated engineer test controls to start or finish a fictional zone test. This is a fascia and indicator workflow, not an LCD menu.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Local Level 3 practice role",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 15
+        }
+      ]
+    },
+    {
+      "id": "test-status",
+      "parentId": "test",
+      "label": "Zone fault and Test lights",
+      "kind": "status",
+      "order": 2,
+      "summary": "Compare the paired zone and general Test indications when a fictional zone is selected.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Local Level 3 practice role",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 15
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Test",
+      "Zone fault and Test lights"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

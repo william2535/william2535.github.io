@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "profileId": "videx-6256",
+  "title": "Videx 6256 Colour Videophone",
+  "baseline": "QG_6256_EN_V2-0_07-22",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Videx 6256 Colour Videophone"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Videx 6256 Colour Videophone operating documentation",
+      "publisher": "Videx",
+      "edition": "QG_6256_EN_V2-0_07-22",
+      "url": "https://www.videxuk.com/wp-content/uploads/2022/07/QG_6256_EN_V2-0_07-22.pdf",
+      "totalPdfPages": 2
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Handset and adjustment controls",
+      "action": "Browse the supported options or sample records."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "handset",
+      "parentId": null,
+      "label": "Handset",
+      "kind": "command",
+      "order": 1,
+      "summary": "Lift or replace the simulated handset during a fictional incoming call. This is a physical control, not a menu.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Resident · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 1
+        }
+      ]
+    },
+    {
+      "id": "brightness",
+      "parentId": null,
+      "label": "Brightness display adjustment",
+      "kind": "selection",
+      "order": 2,
+      "summary": "Adjust the generated picture while it is showing.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Resident · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 2
+        }
+      ]
+    },
+    {
+      "id": "call-tone",
+      "parentId": null,
+      "label": "Call tone volume",
+      "kind": "selection",
+      "order": 3,
+      "summary": "Compare three levels on the simulated volume switch.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Resident · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 2
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Handset",
+      "Brightness display adjustment",
+      "Call tone volume"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

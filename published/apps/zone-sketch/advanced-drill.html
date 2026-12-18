@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MxPro 5 fire drill display</title>
+<link rel="stylesheet" href="/apps/findr/app/test-builds/test-builds.css">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#0f2230}
+body{display:grid;place-items:center}
+#face{position:absolute;left:50%;top:50%;width:510px;transform:translate(-50%,-50%) scale(var(--scale,1))}
+#face .mx-enclosure{margin:0}
+#face .mx-lcd{min-height:110px;font:14px/1.26 ui-monospace,monospace}
+#face .mx-lcd p{min-height:1em;overflow-wrap:anywhere}
+#face .mx-lcd strong{display:block}
+#face .mx-status{min-height:69px}
+#face .mx-printed button{font:inherit;border:0;border-radius:4px;min-height:28px}
+#face .mx-printed button:not(:disabled){cursor:pointer}
+#face button:disabled{opacity:.67}
+#face[data-extra="yes"] .mx-leds .extra{background:#ff565a}
+#face .drill-mute{font:inherit;border:0;border-radius:4px;padding:2px 6px;background:transparent;color:inherit;min-height:32px}
+#face .drill-mute:not(:disabled){background:#fbbf24;color:#18212b;cursor:pointer}
+#face .drill-mute:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#face .mx-leds li{list-style:none;padding:2px;color:#fff}
+#face .mx-leds i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:50%;background:#56272b}
+#face .mx-leds .power{background:#45c783;box-shadow:0 0 6px #68e093}
+#face[data-fire="yes"] .mx-leds .fire{background:#ff565a;box-shadow:0 0 7px #ff5f68}
+#face[data-fire="yes"] .mx-lcd{background:#f4efe4}
+#face .mx-bench-tools{display:flex;gap:5px;justify-content:space-between;margin:0 0 5px;font:12px system-ui;color:#f5fbff}
+#face .mx-bench-tools[hidden]{display:none}
+#face .mx-bench-tools :is(button,select){min-height:29px;max-width:48%;border-radius:5px;padding:2px 5px}
+#face .mx-bench-tools button{font:inherit;font-weight:800;background:#e6f4fa;color:#17283b}
+#face[data-emulator] .mx-lcd{height:128px;min-height:128px;overflow:hidden;font:11px/1.15 ui-monospace,monospace}
+.mx-bench-title{padding-bottom:3px}.mx-bench-rows{max-height:96px;overflow:auto;overscroll-behavior:contain}
+#face .mx-bench-rows p{margin:0;padding:1px}
+.mx-bench-grid{display:grid;gap:3px}
+#face .mx-bench-rows [aria-current]{background:#293825;color:#f8ffe6;font-weight:700}
+#face .mx-leds .practice-lit{background:#f4bb58}
+#face .mx-leds .fire.practice-lit{background:#ff565a}
+#face .mx-leds .power.practice-lit{background:#45c783}
+#face[data-emulator] .mx-leds li{padding-block:1px}
+#face .mx-leds [hidden]{display:none}
+</style></head>
+<body><main id="face" aria-label="Advanced MxPro 5 face with Zone Sketch practice fire readout"></main>
+<script type="module">
+const face=document.getElementById('face');
+const signal=type=>window.frameElement?.dispatchEvent(new CustomEvent(type));
+const fit=()=>{const h=face.offsetHeight;if(h)face.style.setProperty('--scale',Math.max(.05,Math.min((innerWidth-16)/510,(innerHeight-16)/h)));};
+// Advanced MxPro 5 User Manual 680-166, sections 2.4–2.5 & 3.2.
+// Browse only numbered zones from this rehearsal. No live outputs or engineering controls.
+let ready=false,detail={},browse=false,cursor=0,lcd,more,up,down,esc,mute;
+let engine=null,benchState=null,showBench=false,benchBar,rolePick,demoPick,backLive,hint,screenSignature='';
+const physical=new Map();
+const benchKeys=new Set(['menu','up','down','left','right','enter','esc',...Array.from({length:10},(_,i)=>'digit-'+i)]);
+const fixtureKeys=new Set(['demo-library','demo-bench','demo-library-fault','demo-library-restore','demo-add-spare','demo-display-idle','sample-detector']);
+function benchAvailable(id){return engine?.controlAvailable(benchState,id)!==false;}
+function benchSpareRows(){return (engine?.benchRoster?.(benchState)||[]).filter(r=>r.canRemove).map(r=>['demo-unfit-'+r.id,'Unfit '+r.address]);}
+function optionKey(id,label){const o=document.createElement('option');o.value=id;o.textContent=label;return o;}
+function buildBenchUI(){
+ benchBar=document.createElement('div');benchBar.className='mx-bench-tools';benchBar.hidden=true;
+ rolePick=document.createElement('select');rolePick.setAttribute('aria-label','FINDR practice access level');
+ demoPick=document.createElement('select');demoPick.setAttribute('aria-label','FINDR demo fixtures');
+ backLive=document.createElement('button');backLive.type='button';backLive.textContent='Drill display';backLive.onclick=showDrill;
+ hint=document.createElement('span');hint.className='mx-bench-hint';hint.setAttribute('role','status');hint.hidden=true;
+ benchBar.append(rolePick,demoPick,backLive);
+ face.prepend(benchBar,hint);
+ rolePick.onchange=()=>pressBench('practice-role:'+rolePick.value);
+ demoPick.onchange=()=>{const id=demoPick.value;demoPick.value='';if(fixtureKeys.has(id)&&benchAvailable(id)||benchSpareRows().some(row=>row[0]===id))pressBench(id);};
+}
+function showDrill(){
+ showBench=false;benchBar.hidden=true;hint.hidden=true;face.removeAttribute('data-emulator');paint();fit();
+ physical.get('menu')?.focus({preventScroll:true});
+}
+function pressBench(id){
+ if(!engine)return;
+ if(!showBench){if(id!=='menu')return;showBench=true;face.setAttribute('data-emulator','');benchBar.hidden=false;}
+ const before=benchState;
+ benchState=engine.press(benchState,id)||benchState;
+ paintBench();
+ document[Symbol.for('zoneSketch.findrStep')]?.(before,benchState,id);
+}
+function setText(node,value){if(node.textContent!==value)node.textContent=value;}
+let buildingFire=false;
+document[Symbol.for('zoneSketch.findrStatus')]=snapshot=>{
+ buildingFire=snapshot.alarm;
+ if(showBench&&engine)paintBench();
+};
+function paintBench(){
+ const v=engine.view(benchState);hint.hidden=true;benchBar.title=v.note||'FINDR fictional training controls';
+ setText(backLive,detail.active?'Drill · FIRE':'Drill display');
+ const menuItems=(v.lines||[]).map(raw=>{const s=String(raw);return /^\[.*\]$/.test(s)?{text:s.slice(1,-1),selected:true}:{text:s,selected:false};});
+ const signature=JSON.stringify([v.title,menuItems,v.matrix,v.selected,v.lcdContrast,v.lcdInverted]);
+ if(signature!==screenSignature||!lcd.querySelector('.mx-bench-title')){
+  screenSignature=signature;
+  const title=document.createElement('strong');title.className='mx-bench-title';title.textContent=v.title||'FINDR practice';
+  const rows=document.createElement('div');rows.className='mx-bench-rows';
+  if(Array.isArray(v.matrix)&&v.matrix.length){
+   rows.classList.add('mx-bench-grid');rows.style.gridTemplateColumns='repeat('+v.matrix[0].length+',minmax(0,1fr))';
+   v.matrix.forEach((line,y)=>line.forEach((cell,x)=>{const n=document.createElement('span');n.textContent=cell||'';if(v.selected?.[0]===y&&v.selected?.[1]===x)n.setAttribute('aria-current','true');rows.append(n);}));
+  }else for(const line of menuItems){const n=document.createElement('p');n.textContent=line.text;if(line.selected)n.setAttribute('aria-current','true');rows.append(n);}
+  lcd.replaceChildren(title,rows);
+  const selected=rows.querySelector('[aria-current="true"]');if(selected){const a=selected.getBoundingClientRect(),r=rows.getBoundingClientRect();if(a.bottom>r.bottom)rows.scrollTop=a.bottom-r.bottom;}
+ }
+ const phase=v.lcdInverted?'invert(1)':Number.isFinite(v.lcdContrast)?'contrast('+(0.75+v.lcdContrast*.05)+')':'';
+ lcd.style.filter=phase;
+ rolePick.value=benchState.role;
+ const options=engine.controls.filter(x=>fixtureKeys.has(x.id)&&benchAvailable(x.id)).map(x=>[x.id,x.label]).concat(benchSpareRows());
+ const fixtures=JSON.stringify(options);if(demoPick.dataset.options!==fixtures){demoPick.dataset.options=fixtures;demoPick.replaceChildren(optionKey('','Demo fixtures'),...options.map(x=>optionKey(...x)));}
+ demoPick.disabled=!options.length;
+ for(const [id,n] of physical)n.disabled=!benchKeys.has(id);
+ mute.disabled=true;more.disabled=true;
+ const indicatorNodes=face.querySelectorAll('.mx-leds li');
+ const active=name=>name==='Fire'&&buildingFire||v.indicators?.some(x=>x.label===name&&x.active);
+ const labels=['Power','Fire','More alarms','Fault','Disable','Test'];
+ indicatorNodes.forEach((n,i)=>{
+  const name=labels[i];if(!name)return;
+  const lit=name==='Power'||active(name);
+  n.hidden=false;n.setAttribute('aria-label',name+': '+(lit?'on':'off'));n.firstElementChild.classList.toggle('practice-lit',lit);
+ });
+ face.dataset.fire=active('Fire')?'yes':'no';face.dataset.extra='no';
+ fit();
+}
+
+const trim=(x,n)=>String(x||'').slice(0,n);
+const zoneLabel=n=>'Zone '+String(n).padStart(4,'0');
+function paint(){
+ if(showBench&&engine){paintBench();return;}
+ lcd.style.filter='';
+ for(const n of face.querySelectorAll('.mx-leds li')){
+  n.hidden=n.dataset.benchOnly==='yes';
+  n.firstElementChild.classList.remove('practice-lit');
+  n.removeAttribute('aria-label');
+ }
+ for(const [id,n] of physical)n.disabled=id!=='menu'||!engine;
+ const active=detail.active===true,zones=active&&Array.isArray(detail.zones)?detail.zones:[];
+ face.dataset.fire=active?'yes':'no';face.dataset.extra=zones.length>1?'yes':'no';
+ mute.disabled=!active||detail.ack===true;
+ more.disabled=!active||!zones.length;
+ more.setAttribute('aria-pressed',String(browse));
+ cursor=Math.max(0,Math.min(cursor,zones.length-1));up.disabled=!browse||cursor===0;down.disabled=!browse||cursor>=zones.length-1;esc.disabled=!browse;
+ const zone=zones[cursor],lines=browse&&zone?['ZONES IN FIRE',zoneLabel(zone[0])+' · '+trim(zone[1],75),(cursor+1)+' of '+zones.length,detail.unassigned?'Other inputs have no numbered zone':'']:
+ [active?(detail.ack?'FIRE · ACKNOWLEDGED':'FIRE ALARM'):'NORMAL',
+  active?(detail.firstCause?.name?'First: '+trim(detail.firstCause.name,67):'No initiating device shown'):(detail.clock?'Watching drill inputs':'FIRE DRILL PRACTICE'),
+  active?(Number.isInteger(detail.firstCause?.zone)?zoneLabel(detail.firstCause.zone):'First zone not set'):'',
+  active&&detail.zones?.length>1?detail.zones.length+' zones in fire':(detail.clock?trim(detail.clock,26):'')];
+ lcd.replaceChildren(...lines.filter(Boolean).map((t,i)=>{const n=document.createElement(i?'p':'strong');n.textContent=t;return n;}));fit();
+}
+document.addEventListener('zone-mx-drill-status',e=>{
+ if(!ready||!e.detail)return;
+ const d=e.detail;
+ if(!d.active||d.run!==detail.run||!d.zones?.length){browse=false;cursor=0;}
+ detail=d;paint();
+});
+window.addEventListener('resize',fit);
+try{
+ const {mxproFascia}=await import('/apps/findr/app/test-builds/panel-faces.mjs');
+ face.innerHTML=mxproFascia();
+ face.querySelector('.mx-enclosure').setAttribute('aria-label','MxPro 5 face · Zone Sketch simulated detector readout');
+ for(const b of face.querySelectorAll('button')){b.disabled=true;b.title='Not simulated in this drill';}
+ lcd=face.querySelector('.mx-lcd');
+ const bind=(id,handler)=>{const b=face.querySelector('[data-key="'+id+'"]');b.title='';b.onclick=handler;return b;};
+ up=bind('up',()=>{cursor--;paint();});down=bind('down',()=>{cursor++;paint();});
+ esc=bind('esc',()=>{browse=false;paint();more.focus();});
+ face.querySelector('.mx-leds').innerHTML='<li><i class="power"></i>Power</li><li><i class="fire"></i>Fire</li><li><i class="extra"></i>More alarms</li><li data-bench-only="yes"><i></i>Fault</li><li data-bench-only="yes"><i></i>Disable</li><li data-bench-only="yes"><i></i>Test</li>';
+ for(const button of face.querySelectorAll('button[data-key]')){
+  const id=button.dataset.key;physical.set(id,button);
+  const live=button.onclick;
+  button.onclick=e=>{if(showBench||id==='menu')pressBench(id);else live?.(e);};
+  if(benchKeys.has(id))button.removeAttribute('title');
+ }
+ buildBenchUI();
+ const labels=face.querySelector('.mx-printed'),printedMute=labels.children[1];
+ labels.removeAttribute('aria-label');
+ more=document.createElement('button');more.type='button';more.textContent='MORE ALARMS';more.disabled=true;
+ more.onclick=()=>{if(!browse){browse=true;cursor=0;}else cursor=(cursor+1)%detail.zones.length;paint();};
+ labels.children[0].replaceWith(more);
+ mute=document.createElement('button');mute.type='button';mute.textContent='MUTE';mute.className='drill-mute';mute.disabled=true;
+ mute.setAttribute('aria-label','Acknowledge practice alarm');mute.onclick=()=>signal('zone-mx-drill-ack');
+ printedMute.replaceWith(mute);
+ ready=true;paint();signal('zone-mx-face-ready');
+ import('/apps/findr/app/test-builds/mxpro5-standalone.mjs?findr_release=0.46.79').then(({trainer})=>{
+  if(!trainer?.initialState||!trainer.press||!trainer.view)return;
+  benchState=trainer.initialState();engine=trainer;
+  rolePick.replaceChildren(...engine.roles.map(x=>optionKey(x.id,x.label)));paint();
+ }).catch(()=>{physical.get('menu').title='FINDR menus are unavailable offline until loaded';});
+}catch{signal('zone-mx-face-unavailable');}
+</script></body></html>

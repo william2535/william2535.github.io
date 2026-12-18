@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "profileId": "hikvision-ids7208hqhi-k2-4s",
+  "title": "Hikvision iDS-7208HQHI-K2/4S",
+  "baseline": "UD25801B · V4.28.000 §4.2.2",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Hikvision iDS-7208HQHI-K2/4S"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Hikvision iDS-7208HQHI-K2/4S operating documentation",
+      "publisher": "Hikvision",
+      "edition": "UD25801B · V4.28.000 §4.2.2",
+      "url": "https://www.hikvision.com/content/dam/hikvision/products/S000000001/S000000132/S000000133/S000000134/OFR000180/M000005750/User_Manual/UD25801B_Baseline_User-Manual-of-Turbo-HD-Digital-Video-Recorder_V4.28.000_20211012.pdf"
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Playback, camera list and calendar",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Tap a marked sample time",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Local demo home",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "playback",
+      "parentId": null,
+      "label": "Playback",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open normal playback in the local DVR simulation.",
+      "aliases": [
+        "normal video"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 64
+        }
+      ]
+    },
+    {
+      "id": "date",
+      "parentId": "playback",
+      "label": "Date",
+      "kind": "selection",
+      "order": 2,
+      "summary": "Select a fictional calendar date.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 64
+        }
+      ]
+    },
+    {
+      "id": "camera",
+      "parentId": "playback",
+      "label": "Camera",
+      "kind": "selection",
+      "order": 3,
+      "summary": "Select a sample channel and see which times have recordings.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 64
+        }
+      ]
+    },
+    {
+      "id": "timeline",
+      "parentId": "playback",
+      "label": "Playback timeline",
+      "kind": "selection",
+      "order": 4,
+      "summary": "Tap the sample timeline to compare marked recordings and gaps.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 64
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Playback",
+      "Date",
+      "Camera",
+      "Playback timeline"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

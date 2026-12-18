@@ -1,0 +1,180 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Morley-IAS Dimension DX1e-20S fire drill panel</title><style>
+.d20-player .board{min-width:0}
+.d20-case{container-type:inline-size;position:relative;min-width:0;padding:clamp(7px,5%,30px);border:1px solid #827e68;border-radius:4px;background:linear-gradient(145deg,#f1e9ce,#d6ceb3);box-shadow:inset 0 3px #fff4d9,inset -5px -3px #aca48a,0 8px 15px #0006;color:#1f2019}
+.d20-case::before,.d20-case::after{content:'✣';position:absolute;top:37%;font-size:clamp(6px,1.65cqi,11px);color:#5f6258}.d20-case::before{left:1.1%}.d20-case::after{right:1.1%}
+.d20-face{min-width:0;border:1px solid #918d7b;border-radius:6px;padding:clamp(4px,2%,12px);background:#d0cabe}
+.d20-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:5px;background:#a59e8d;border:1px solid #817a6b;border-radius:4px;padding:4px}
+.d20-lock{width:clamp(11px,5cqi,25px);aspect-ratio:1;border:2px double #33372e;border-radius:50%;background:linear-gradient(90deg,#c3c7b3 47%,#33372e 48%,#33372e 54%,#c3c7b3 55%)}
+.d20-player .d20-lcd{box-sizing:border-box;min-width:0;margin:0;min-height:48px;padding:3px 5px;border:2px solid #4b5142;border-radius:2px;background:#acc579;color:#172817;font:700 clamp(9px,2.4cqi,14px)/1.23 ui-monospace,monospace;overflow-wrap:anywhere}
+.d20-lcd p{margin:1px 0}.d20-title{display:block;font-size:.76em;color:#233d22;letter-spacing:.02em}.d20-page{width:max-content;max-width:100%}
+.d20-lcd [aria-current=true]{background:#23421d;color:#fff;outline:1px solid #e7f0ce;border-radius:2px;padding-inline:2px}
+.d20-options{display:flex;flex-wrap:wrap;gap:2px 6px;padding-top:2px}
+.d20-nav,.d20-digits,.d20-controls{display:grid;gap:2px}
+.d20-nav{grid-template-columns:repeat(3,minmax(0,1fr))}.d20-nav button:nth-child(1){grid-area:1/2}.d20-nav button:nth-child(2){grid-area:2/1}.d20-nav button:nth-child(3){grid-area:2/3}.d20-nav button:nth-child(4){grid-area:3/2}
+.d20-case button[data-key]{min-width:0;min-height:0;box-sizing:border-box;margin:0;padding:0;display:grid;place-items:center;aspect-ratio:1;border:1px solid #716d5d;border-radius:2px;background:#eee8d8;box-shadow:inset 0 1px #fff8;color:#293c44;font:800 clamp(8px,3cqi,16px)/1 system-ui}
+.d20-case .d20-nav button[data-key]{width:clamp(17px,6cqi,31px);border-color:#536968}
+.d20-case button[data-key]:focus-visible{outline:2px solid #304e16;outline-offset:1px}
+.d20-case button[data-key]:active:not([aria-disabled=true]){background:#c4d4a1;box-shadow:inset 0 1px 4px #5558}
+.d20-case button[aria-disabled=true]{cursor:default;opacity:.75}
+.d20-lower{display:grid;grid-template-columns:minmax(0,.97fr) minmax(0,.47fr) minmax(0,1.1fr);gap:5px;padding-top:6px}
+.d20-status{display:grid;grid-template-columns:1fr .85fr;gap:2px;align-content:start}
+.d20-status b{padding:0 1px;background:#f4edda;overflow-wrap:anywhere;font:700 clamp(5px,1.36cqi,9px)/1.11 system-ui}
+.d20-status span{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px;margin-bottom:2px}
+.d20-case .d20-status button[data-key]{width:clamp(12px,5cqi,24px);font-size:clamp(5px,1.7cqi,10px)}
+.d20-digits{grid-template-columns:repeat(3,minmax(0,1fr));align-content:start}
+.d20-controls{grid-template-columns:repeat(5,minmax(0,1fr))}
+.d20-case .d20-controls button[data-key]{border-color:#3b5969}.d20-case .d20-controls button.d20-red{color:#e9ded2;background:#514940;border-color:#ac3430}
+.d20-zone{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px 1px;padding:4px 2px;margin-top:4px;background:#e8decc;border:1px solid #a79c87}
+.d20-zone span{display:grid;justify-items:center;font:700 clamp(5px,1.25cqi,9px)/1.22 system-ui}
+.d20-face [data-d20-lamp]{display:inline-block;width:clamp(4px,1.75cqi,9px);aspect-ratio:1;border:1px solid #8b826f;border-radius:2px;background:#bbb5a4}
+.d20-zone [data-d20-lamp]{background:#804a3e}
+.d20-face [data-d20-lamp][data-active=true]{background:#ffdb31;box-shadow:0 0 5px #ffd931}
+.d20-face [data-d20-lamp][data-color=green][data-active=true]{background:#5ae657;box-shadow:0 0 5px #5cff66}
+.d20-badge{display:table;margin:clamp(9px,5%,25px) 0 0 auto;padding:3px 6px;background:#e9e3d3;border:1px solid #a39b84;color:#1e3450;font:800 clamp(8px,2cqi,12px)/1.1 system-ui}
+.d20-badge small{display:block;color:#393b35;text-align:right}
+@container(max-width:310px){.d20-lower{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.d20-digits{grid-column:2}.d20-alarms{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.4fr;gap:5px}.d20-zone{margin:0}.d20-top{grid-template-columns:minmax(0,1fr) auto}.d20-lock{display:none}}*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#0f2230}
+#face{position:absolute;left:50%;top:calc(50% + 19px);width:540px;transform:translate(-50%,-50%) scale(var(--scale,1))}
+.d20-case button{touch-action:manipulation}.d20-case button:disabled{opacity:.62}
+[d20-lamp], [data-d20-lamp][data-state="on"]{background:#efb845}
+[data-d20-lamp][data-color="red"][data-state="on"]{background:#f44343}
+[data-d20-lamp][data-color="green"][data-state="on"]{background:#50aa62}
+</style><link rel="stylesheet" href="/apps/findr/app/test-builds/test-builds.css"></head><body><main id="face" aria-label="Morley-IAS Dimension DX1e-20S · Zone Sketch practice"></main><script>
+function dimension20Fascia(){
+  const key=(id,label,name=label,off=false,cls='')=>`<button type="button" class="${cls}" data-key="${id}" aria-label="${name}"${off?' aria-disabled="true" tabindex="-1"':''}>${label}</button>`;
+  const lamp=(label,color='amber')=>`<i data-d20-lamp="${label}" data-color="${color}"></i>`;
+  const left=['Fire','Fault','Disablement','Delayed Mode','Alarms Silenced','Buzzer Muted','Sounders Disabled','Relays Disabled','Power'];
+  const right=['Supply Fault','CPU Fault','Sounder Fault','Earth Fault','Test'];
+  const status=labels=>labels.map(label=>`<span>${lamp(label,label==='Power'?'green':label==='Fire'?'red':'amber')}<b>${label}</b></span>`).join('');
+  return `<div class="d20-case" aria-label="Interactive Morley-IAS Dimension DX1e-20S fascia">
+    <div class="d20-face">
+      <div class="d20-top"><i class="d20-lock" aria-label="Keyswitch representation"></i><div class="lcd d20-lcd" role="status" aria-live="polite" aria-atomic="true"></div>
+        <div class="d20-nav" role="group" aria-label="Navigation">
+          ${key('up','↑','Up')}${key('left','←','Left')}${key('right','→','Right')}${key('down','↓','Down')}
+        </div>
+      </div>
+      <div class="d20-lower">
+        <div class="d20-status"><div>${status(left)}</div>
+          <div>${key('f1','F1','F1 recognition only',true)}<div aria-hidden="true">${status(right)}</div>${key('f2','F2','F2 recognition only',true)}</div>
+        </div>
+        <div class="d20-digits" role="group" aria-label="Number keys">
+          ${['one','two','three','four','five','six','seven','eight','nine'].map((id,i)=>key(id,String(i+1),String(i+1),i===8)).join('')}
+          ${key('back','×','Cancel')}${key('zero','0','0 recognition only',true)}${key('enter','✓','Confirm')}
+        </div>
+        <div class="d20-alarms">
+          <div class="d20-controls" aria-label="Practice controls">
+            ${key('sound','◀','Sound alarms',true,'d20-red')}${key('silence','⊗','Silence / resound',true,'d20-red')}${key('mute','⊘','Mute buzzer',true)}
+            ${key('accept','!✓','Accept',true)}${key('reset','↩','System reset',true)}
+          </div>
+          <div class="d20-zone">${Array.from({length:20},(_,i)=>`<span>${i+1}${lamp('Zone '+(i+1),'red')}</span>`).join('')}</div>
+        </div>
+      </div>
+    </div><b class="d20-badge">MORLEY-IAS · dimension <small>DX1e-20S</small></b>
+  </div>`;
+}
+
+document.getElementById('face').innerHTML=dimension20Fascia();
+const face=document.getElementById('face'),lcd=face.querySelector('.d20-lcd'),lamps=[...face.querySelectorAll('[data-d20-lamp]')];
+const key=id=>face.querySelector('button[data-key="'+id+'"]');
+const fit=()=>{const h=face.offsetHeight;if(h)face.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-12)/540,(innerHeight-50)/h)));};
+const zone=n=>Number.isInteger(n)&&n>=1&&n<=20;
+const num=n=>String(n).padStart(2,'0');
+let state={},index=0,timer=0;
+function paint(){
+ const inputs=state.active&&Array.isArray(state.inputs)?state.inputs:[],selected=inputs[index];
+ const zones=new Set(inputs.map(i=>i?.zone).filter(zone));
+ const title=state.active?'FIRE · '+num(index+1)+'/'+num(inputs.length):'SYSTEM NORMAL';
+ const rows=state.active?[selected?(zone(selected.zone)?'Zone '+num(selected.zone):'Zone not set')+' · '+(selected.kind==='Call point'?'MCP':'Detector'):'No initiating input shown',String(selected?.name||'').slice(0,54)]:['Zone Sketch practice'];
+ const signature=[title,...rows].join('\n');
+ if(lcd.dataset.text!==signature){
+  lcd.dataset.text=signature;
+  lcd.replaceChildren(...[title,...rows].filter(Boolean).map((v,i)=>{const n=document.createElement(i?'p':'strong');n.textContent=v;return n;}));
+ }
+ for(const lamp of lamps){
+  const name=lamp.dataset.d20Lamp;
+  const active=name==='Power'||name==='Fire'&&state.active||name==='Buzzer Muted'&&state.active&&state.ack||zones.has(Number(name.slice(5)));
+  lamp.dataset.state=active?'on':'off';lamp.setAttribute('aria-label',name+': '+lamp.dataset.state);
+ }
+ key('mute').disabled=!state.active||state.ack;
+ key('up').disabled=key('down').disabled=inputs.length<2;
+}
+function advance(direction){
+ const count=state.inputs?.length||0;
+ if(!state.active||count<2)return;
+ index=(index+direction+count)%count;paint();
+}
+function resetTicker(){
+ clearInterval(timer);
+ if(state.active&&(state.inputs?.length||0)>1)timer=setInterval(()=>advance(1),8000);
+}
+for(const button of face.querySelectorAll('button[data-key]')){
+ if(['up','down','mute'].includes(button.dataset.key)){button.removeAttribute('aria-disabled');button.removeAttribute('tabindex');continue;}
+ button.disabled=true;button.title='Not simulated in this drill';
+}
+key('up').onclick=()=>{advance(-1);resetTicker();};
+key('down').onclick=()=>{advance(1);resetTicker();};
+key('mute').onclick=()=>window.frameElement?.dispatchEvent(new CustomEvent('zone-morley-ack'));
+document.addEventListener('zone-mx-drill-status',e=>{
+ if(!e.detail)return;
+ const n=e.detail.inputs?.length||0,old=state.inputs?.length||0;
+ const reset=!e.detail.active||e.detail.run!==state.run||n<old;
+ if(reset)index=0;
+ state=e.detail;paint();if(reset||n!==old)resetTicker();
+});
+window.addEventListener('resize',fit);new ResizeObserver(fit).observe(face);
+paint();fit();window.frameElement?.dispatchEvent(new CustomEvent('zone-mx-face-ready'));
+
+</script><script type="module">
+import {bench,esc} from "./findr-bench.mjs";
+import {trainer} from "/apps/findr/app/test-builds/morley-dimension-dx.mjs";
+// Exact FINDR test-builds.mjs fascia and screen (not exported by the standalone engine).
+function dimension20Fascia(){
+  const key=(id,label,name=label,off=false,cls='')=>`<button type="button" class="${cls}" data-key="${id}" aria-label="${name}"${off?' aria-disabled="true" tabindex="-1"':''}>${label}</button>`;
+  const lamp=(label,color='amber')=>`<i data-d20-lamp="${label}" data-color="${color}"></i>`;
+  const left=['Fire','Fault','Disablement','Delayed Mode','Alarms Silenced','Buzzer Muted','Sounders Disabled','Relays Disabled','Power'];
+  const right=['Supply Fault','CPU Fault','Sounder Fault','Earth Fault','Test'];
+  const status=labels=>labels.map(label=>`<span>${lamp(label,label==='Power'?'green':label==='Fire'?'red':'amber')}<b>${label}</b></span>`).join('');
+  return `<div class="d20-case" tabindex="0" aria-label="Interactive Morley-IAS Dimension DX1e-20S fascia">
+    <div class="d20-face">
+      <div class="d20-top"><i class="d20-lock" aria-label="Keyswitch representation"></i><div class="lcd d20-lcd" role="status" aria-live="polite" aria-atomic="true"></div>
+        <div class="d20-nav" role="group" aria-label="Navigation">
+          ${key('up','↑','Up')}${key('left','←','Left')}${key('right','→','Right')}${key('down','↓','Down')}
+        </div>
+      </div>
+      <div class="d20-lower">
+        <div class="d20-status"><div aria-hidden="true">${status(left)}</div>
+          <div>${key('f1','F1','F1 recognition only',true)}<div aria-hidden="true">${status(right)}</div>${key('f2','F2','F2 recognition only',true)}</div>
+        </div>
+        <div class="d20-digits" role="group" aria-label="Number keys">
+          ${['one','two','three','four','five','six','seven','eight','nine'].map((id,i)=>key(id,String(i+1),String(i+1),i===8)).join('')}
+          ${key('back','×','Cancel')}${key('zero','0','0 recognition only',true)}${key('enter','✓','Confirm')}
+        </div>
+        <div class="d20-alarms">
+          <div class="d20-controls" aria-label="Recognition-only controls">
+            ${key('sound','◀','Sound alarms',true,'d20-red')}${key('silence','⊗','Silence / resound',true,'d20-red')}${key('mute','⊘','Mute buzzer',true)}
+            ${key('accept','!✓','Accept',true)}${key('reset','↩','System reset',true)}
+          </div>
+          <div class="d20-zone" aria-hidden="true">${Array.from({length:20},(_,i)=>`<span>${i+1}${lamp('Zone '+(i+1),'red')}</span>`).join('')}</div>
+        </div>
+      </div>
+    </div><b class="d20-badge">MORLEY-IAS · dimension <small>DX1e-20S</small></b>
+  </div><ul class="leds" role="list" aria-label="Simulated indicators"></ul>`;
+}
+function dimension20Screen(screen){
+  const name=`<span class="d20-title${screen.page?' d20-page':''}"${screen.page?' aria-current="true"':''}>${esc(screen.title)}${screen.page?' · '+screen.page+'/2':''}</span>`;
+  if(screen.options) return name+`<div class="d20-options">${screen.options.map(([n,label],i)=>`<span${!screen.page&&(screen.selectedOption?n===screen.selectedOption:i===0)?' aria-current="true"':''}>${n}:${esc(label)}</span>`).join('')}</div>`;
+  return name+screen.lines.map((line,i)=>`<p${screen.selectedRow===i?' aria-current="true"':''}>${esc(line)}</p>`).join('');
+}
+
+bench({trainer,fascia:dimension20Fascia,screen:dimension20Screen,update(panel,v){
+ for(const lamp of panel.querySelectorAll('[data-d20-lamp]')){
+  const item=v.indicators?.find(i=>i.label===lamp.dataset.d20Lamp);
+  lamp.dataset.active=String(!!item?.active);lamp.dataset.color=item?.color||lamp.dataset.color||'';
+  lamp.dataset.flashing=String(!!item?.active&&item.pattern==='flashing');
+ }
+ for(const id of ['zero','nine']){
+  const key=panel.querySelector('[data-key="'+id+'"]'),enabled=(v.numericKeys||[]).includes(id);
+  key.setAttribute('aria-disabled',String(!enabled));key.tabIndex=enabled?0:-1;
+  if(id==='zero')key.setAttribute('aria-label',enabled?'0':'0 recognition only');
+ }
+}});
+</script></body></html>

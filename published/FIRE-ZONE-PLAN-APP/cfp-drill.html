@@ -1,0 +1,133 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C-TEC CFP Standard fire drill panel</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#0f2230}
+#face{position:absolute;left:50%;top:calc(50% + 17px);width:580px;transform:translate(-50%,-50%) scale(var(--scale,1))}
+#face .cfp-viewport{padding:0;margin:0;border:0;background:none;overflow:hidden}
+#face .cfp-drill-readout{margin:6px 4px 0;color:#fff;font:600 23px/1.24 system-ui;text-align:center}
+#face .cfp-drill-readout span:not([hidden]){display:block}
+#face .cfp-drill-readout span+span{font-weight:500;font-size:19px}
+#controls{height:34px;display:flex;align-items:center;justify-content:center;gap:5px;padding:3px;position:relative;z-index:1;font:600 13px system-ui}
+#controls :is(button,select,input){font:inherit;color:#fff;background:#224256;border:1px solid #819aab;border-radius:5px;min-height:27px;padding:2px 5px;margin:0}
+#controls select{min-width:0;max-width:55%}
+#delay{width:46px}
+#face .cfp-drill-readout{min-height:44px;max-height:72px;overflow:hidden}
+</style><link rel="stylesheet" href="/apps/findr/app/conventional-fire.css"></head>
+<body><div id="controls">
+<button type="button" id="mode" disabled>FINDR practice</button>
+<select id="fixture" aria-label="CFP fictional bench fixtures" hidden></select>
+<input type="number" id="delay" aria-label="Fictional VR1 delay in minutes" min="1" max="10" value="1" hidden>
+</div><main class="conventional-root" id="face" aria-label="CFP Standard · Zone Sketch practice"></main>
+<script type="module">
+const face=document.getElementById('face');
+const signal=type=>window.frameElement?.dispatchEvent(new CustomEvent(type));
+const fit=()=>{const h=face.offsetHeight;if(h)face.style.setProperty('--scale',Math.max(.01,Math.min(1,(innerWidth-12)/580,(innerHeight-42)/h)));};
+const mode=document.getElementById('mode'),fixture=document.getElementById('fixture'),delay=document.getElementById('delay');
+let paint,paintBench,showDrill,inBench=false,last={},press=null;
+document.addEventListener('zone-mx-drill-status',e=>{
+ if(!e.detail)return;last=e.detail;
+ if(inBench)mode.textContent=last.active?'Drill · FIRE':'Drill display';else paint?.(last);
+});
+window.addEventListener('resize',fit);
+try{
+ const [api,{cfpStandardFace},data]=await Promise.all([
+  import('/apps/findr/app/conventional-fire-engine.mjs'),import('/apps/findr/app/cfp-standard-face.mjs'),
+  fetch('/apps/findr/app/data/conventional-fire.json').then(r=>{if(!r.ok)throw Error('CFP trainer data unavailable');return r.json();})
+ ]);
+ const model=api.buildConventionalModel(data,'c-tec-cfp-standard');
+ let state=api.createConventionalState(model),building=null;
+ // The walk owns the call point. A latched output makes SOUNDERS a silence
+ // key on first contact without creating a second, fictional zone input.
+ function applyBuilding(){
+  const sounding=!!building&&!building.silenced;
+  state={...state,evacuation:!!building,soundersRequested:sounding,
+   buzzerSilenced:!!building&&(building.silenced||state.soundersRequested&&state.buzzerSilenced)};
+ }
+ document[Symbol.for('zoneSketch.findrStatus')]=status=>{
+  building=status.alarm?status:null;
+  applyBuilding();
+  if(inBench)paintBench();
+ };
+ const benchChoices=[['','Fictional bench fixtures'],['normal','Reset demo bench'],['fire-zone-1','Fire · Zone 1'],['zone-fault','Fault · Zone 1'],['power-fault','Power supply fault'],['sounder-fault','Sounder fault'],['disabled-zone','Disabled · Zone 1'],['cover','Remove demo cover'],['restore','Restore demo inputs'],['test','Advance demo test'],['time','Advance demo time · 60 s']];
+ for(let n=1;n<=8;n++)benchChoices.push(['open:'+n,'Open circuit · Zone '+n],['short:'+n,'Short circuit · Zone '+n]);
+ fixture.replaceChildren(...benchChoices.map(([v,t])=>new Option(t,v)));
+ paintBench=focus=>{
+  const view=api.conventionalView(model,state);
+  if(building&&!state.lampTest){
+   const zone=view.zones.find(z=>z.number===building.zone);
+   if(zone)zone.fireState=building.silenced?'on':'flashing';
+  }
+  face.innerHTML=cfpStandardFace(model,view,{frontOnly:true}).replaceAll('src="./','src="/apps/findr/app/');
+  for(const node of face.querySelectorAll('.cfp-face-controls,.cfp-view-note,.cfp-reference-photo'))node.remove();
+  const p=document.createElement('p');p.className='cfp-drill-readout';p.setAttribute('role','status');p.textContent=state.lastAction?.message||'FINDR · fictional CFP bench';face.append(p);
+  fixture.querySelector('[value=cover]').textContent=state.coverOpen?'Refit demo cover':'Remove demo cover';
+  delay.hidden=!state.coverOpen;
+  if(focus)face.querySelector('[data-key="'+focus+'"]')?.focus({preventScroll:true});
+  fit();
+ };
+ mode.onclick=()=>{
+  press=null;inBench=!inBench;fixture.hidden=!inBench;
+  mode.textContent=inBench?(last.active?'Drill · FIRE':'Drill display'):'FINDR practice';
+  if(inBench)paintBench();else{delay.hidden=true;showDrill();paint(last);}
+ };
+ fixture.onchange=()=>{
+  const value=fixture.value;fixture.value='';
+  if(value==='cover')state=api.setConventionalCover(model,state,!state.coverOpen);
+  else if(value==='restore'){
+   for(const z of model.zones)state=api.setConventionalInput(model,state,{zoneId:z.id,state:'normal'});
+   for(const fault of ['power','sounder'])state=api.setConventionalInput(model,state,{type:'fault',fault,active:false});
+  }
+  else if(value==='test')state=api.advanceConventionalTest(model,state);
+  else if(value==='time')state=api.advanceConventionalTime(model,state,60);
+  else if(value.includes(':')){const [faultType,n]=value.split(':');state=api.setConventionalInput(model,state,{zoneId:'Z'+n,state:'fault',faultType});}
+  else if(value)state=api.loadConventionalScenario(model,state,value);
+  if(building)applyBuilding();
+  paintBench();
+ };
+ delay.onchange=()=>{state=api.setConventionalDelay(model,state,delay.valueAsNumber);paintBench();};
+ face.addEventListener('pointerdown',e=>{const key=e.target.closest('[data-key]')?.dataset.key;if(!inBench||!key)return;press={key,at:performance.now()};});
+ face.addEventListener('pointercancel',()=>{press=null;});
+ face.addEventListener('contextmenu',e=>{if(inBench&&e.target.closest('[data-key]'))e.preventDefault();});
+ face.addEventListener('click',e=>{
+  if(!inBench)return;
+  if(e.target.closest('[data-conventional-action="focus-delay"]')){delay.focus();return;}
+  const key=e.target.closest('[data-key]')?.dataset.key;if(!key)return;
+  const heldMs=press?.key===key?performance.now()-press.at:0;press=null;
+  const before=state;state=api.pressConventionalKey(model,state,key,{heldMs});paintBench(key);
+  document[Symbol.for('zoneSketch.findrStep')]?.(before,state,key);
+  if(state.lampTest)setTimeout(()=>{if(state.lampTest){state=api.releaseConventionalKey(model,state,key);if(inBench)paintBench(key);}},170);
+ });
+ showDrill=()=>{
+ face.innerHTML=cfpStandardFace({physicalKeys:[]},{coverOpen:false,keyEnabled:false,
+   zones:Array.from({length:8},(_,i)=>({number:i+1})),leds:[{id:'power',state:'on'}]},{frontOnly:true});
+ const workspace=face.querySelector('.cfp-face-workspace');
+ for(const node of workspace.querySelectorAll('.cfp-face-controls,.cfp-view-note,.cfp-reference-photo'))node.remove();
+ const viewport=workspace.querySelector('.cfp-viewport');viewport.removeAttribute('tabindex');
+ viewport.setAttribute('aria-label','C-TEC CFP Standard · simulated front panel');
+ const buzzer=face.querySelector('[data-key="BUZZER"]');
+ for(const b of face.querySelectorAll('button')){b.disabled=true;if(b!==buzzer)b.title='Not simulated in this drill';}
+ // DFU7001020 Rev 2 pp.6–8: internal sounder silence does not silence alarm sounders or steady fire LEDs.
+ buzzer.onclick=()=>signal('zone-mx-drill-ack');
+ const lamps=Array.from({length:9},(_,i)=>workspace.querySelector('[data-cfp-led="'+(i?'zone-'+i+'-fire':'general-fire')+'"]'));
+ const status=document.createElement('p');status.className='cfp-drill-readout';status.setAttribute('role','status');
+ const headline=document.createElement('span'),hint=document.createElement('span'),mute=document.createElement('span');
+ status.append(headline,hint,mute);workspace.append(status);
+ paint=d=>{
+  const active=d.active===true,slots=(Array.isArray(d.slots)?d.slots:[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=8);
+  buzzer.disabled=!active||d.ack===true;
+  lamps.forEach((el,i)=>{
+   const on=active&&(i===0||slots.includes(i)),name=i?'Zone '+i+' fire':'Fire';
+   el.classList.toggle('flashing',on);el.classList.toggle('off',!on);
+   el.setAttribute('aria-label',name+': '+(on?'flashing':'off'));
+  });
+  headline.textContent=!active?'Normal · practice':slots.length?'Fire alarm · '+(slots.length===1?'Zone ':'Zones ')+slots.join(', '):'Fire alarm';
+  hint.textContent=active&&d.unmapped?'Some inputs have no unique wired zone 1–8.':'';
+  hint.hidden=!hint.textContent;
+  mute.textContent=active&&d.ack?'Panel buzzer acknowledged':'';
+  mute.hidden=!mute.textContent;
+  fit();
+ };
+ };
+ showDrill();paint(last);mode.disabled=false;signal('zone-mx-face-ready');
+}catch{signal('zone-mx-face-unavailable');}
+</script></body></html>

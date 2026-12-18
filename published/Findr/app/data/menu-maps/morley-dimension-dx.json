@@ -1,0 +1,931 @@
+{
+  "profileId": "morley-dimension-dx",
+  "title": "Morley-IAS Dimension DX · DX1e-20S",
+  "baseline": "Dimension User Manual 996-148-000-5 Rev 5 and Product Manual 996-147-000-4 Rev 4",
+  "scope": "Original one-loop DX1e-20S, not DX ConneXion. Fictional offline sample reports, display and clock checks, and one spare. No credentials or real equipment.",
+  "panelModels": [
+    "Morley-IAS Dimension DX1e-20S"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "user",
+      "title": "Dimension Series User Manual",
+      "publisher": "Morley-IAS / Honeywell",
+      "edition": "996-148-000-5, Rev 5",
+      "url": "https://www.plpfire.co.uk/wp-content/uploads/2019/12/Morley-IAS-DX-Series-Fire-Control-Panel-User-Guide.pdf",
+      "totalPdfPages": 50
+    },
+    {
+      "id": "product",
+      "title": "Dimension Series Product Manual",
+      "publisher": "Morley-IAS / Honeywell",
+      "edition": "996-147-000-4, Rev 4",
+      "url": "https://fireandelectrical.co.uk/wp-content/uploads/2018/07/DX-1-2-Loop-Product-Manual.pdf",
+      "totalPdfPages": 98
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Match the printed number on the example panel menu; the FINDR practice role does not model any access credential.",
+    "examples": [],
+    "caveats": [
+      "Original one-loop panel only; on two-loop equipment selection differs."
+    ]
+  },
+  "navigation": [
+    {
+      "keys": "↑ / ↓",
+      "action": "Browse stored sample lines or change the documented menu page."
+    },
+    {
+      "keys": "X",
+      "action": "Return or cancel. A pending local edit is not saved."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "status",
+      "parentId": null,
+      "label": "Normal and fault display",
+      "kind": "status",
+      "order": 1,
+      "simulationStatus": "implemented",
+      "summary": "Read fictional normal status and fault details.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 19,
+          "printedPage": "14"
+        }
+      ]
+    },
+    {
+      "id": "fault-zone",
+      "parentId": "status",
+      "label": "Zone in fault",
+      "kind": "status",
+      "order": 2,
+      "simulationStatus": "implemented",
+      "summary": "Compare sample zone, point and fictional location text.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "zone fault",
+        "point detail"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 19,
+          "printedPage": "14"
+        }
+      ]
+    },
+    {
+      "id": "level-two",
+      "parentId": null,
+      "label": "Level 2 menu",
+      "kind": "menu",
+      "order": 3,
+      "simulationStatus": "implemented",
+      "summary": "Use the FINDR practice selector; no panel access step is reproduced.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 27,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "test",
+      "parentId": "level-two",
+      "label": "2: Test",
+      "kind": "menu",
+      "order": 4,
+      "simulationStatus": "implemented",
+      "summary": "Visual checks and the existing fictional zone exercise.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 28,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "led-test",
+      "parentId": "test",
+      "label": "1: LEDs",
+      "kind": "status",
+      "order": 5,
+      "simulationStatus": "implemented",
+      "summary": "Step through static general and numbered zone LED samples or exit.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "lamp test",
+        "visual check"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 28,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "lcd-test",
+      "parentId": "test",
+      "label": "2: LCD",
+      "kind": "status",
+      "order": 6,
+      "simulationStatus": "implemented",
+      "summary": "Compare three representative character screens without animation.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "screen test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 28,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "zones",
+      "parentId": "test",
+      "label": "3: Zones",
+      "kind": "menu",
+      "order": 7,
+      "simulationStatus": "implemented",
+      "summary": "Existing fictional test-zone sample.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "walk test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 28,
+          "printedPage": "23"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 29,
+          "printedPage": "24"
+        }
+      ]
+    },
+    {
+      "id": "test-zone",
+      "parentId": "zones",
+      "label": "1: Set-up Zone Tests",
+      "kind": "status",
+      "order": 8,
+      "simulationStatus": "implemented",
+      "summary": "Open the existing fictional zone exercise; no equipment is controlled.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 28,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "test-stop",
+      "parentId": "zones",
+      "label": "2: Stop All Zone Tests",
+      "kind": "status",
+      "order": 9,
+      "simulationStatus": "implemented",
+      "summary": "Clear the pre-existing simulation-only test state.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 29,
+          "printedPage": "24"
+        }
+      ]
+    },
+    {
+      "id": "test-outputs",
+      "parentId": "test",
+      "label": "4: Outputs",
+      "kind": "reference",
+      "order": 10,
+      "simulationStatus": "reference-only",
+      "summary": "Manual label only; no output changes are possible.",
+      "access": "Manual recognition only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 29,
+          "printedPage": "24"
+        }
+      ]
+    },
+    {
+      "id": "test-buzzer",
+      "parentId": "test",
+      "label": "5: Buzzer",
+      "kind": "reference",
+      "order": 11,
+      "simulationStatus": "reference-only",
+      "summary": "Manual label only; no sound is played.",
+      "access": "Manual recognition only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 31,
+          "printedPage": "26"
+        }
+      ]
+    },
+    {
+      "id": "clock",
+      "parentId": "level-two",
+      "label": "3: Clock",
+      "kind": "menu",
+      "order": 12,
+      "simulationStatus": "implemented",
+      "summary": "The local demo time and date can be edited and validated; prior history stays unchanged.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "set clock",
+        "set demo date"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 31,
+          "printedPage": "26"
+        }
+      ]
+    },
+    {
+      "id": "clock-time",
+      "parentId": "clock",
+      "label": "1: Time",
+      "kind": "setting",
+      "order": 13,
+      "simulationStatus": "implemented",
+      "summary": "Enter a fictional 24-hour time. Save or discard it within the sample.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 31,
+          "printedPage": "26"
+        }
+      ]
+    },
+    {
+      "id": "clock-date",
+      "parentId": "clock",
+      "label": "2: Date",
+      "kind": "setting",
+      "order": 14,
+      "simulationStatus": "implemented",
+      "summary": "Enter and validate a fictional date. Save or discard it within the sample.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 31,
+          "printedPage": "26"
+        }
+      ]
+    },
+    {
+      "id": "view",
+      "parentId": "level-two",
+      "label": "5: View Mode",
+      "kind": "menu",
+      "order": 15,
+      "simulationStatus": "implemented",
+      "summary": "Two documented report pages; all records are offline sample data.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 36,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "devices",
+      "parentId": "view",
+      "label": "1: Devices",
+      "kind": "status",
+      "order": 16,
+      "simulationStatus": "implemented",
+      "summary": "Browse type and analogue example values on the single loop.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "read device inventory"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 37,
+          "printedPage": "32"
+        }
+      ]
+    },
+    {
+      "id": "log",
+      "parentId": "view",
+      "label": "2: Log",
+      "kind": "status",
+      "order": 17,
+      "simulationStatus": "implemented",
+      "summary": "Browse newest-first fictional event history.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "event history"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 39,
+          "printedPage": "34"
+        }
+      ]
+    },
+    {
+      "id": "faults",
+      "parentId": "view",
+      "label": "3: Faults",
+      "kind": "status",
+      "order": 18,
+      "simulationStatus": "implemented",
+      "summary": "Review fault readouts and sample location text.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "view fault location"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 39,
+          "printedPage": "34"
+        }
+      ]
+    },
+    {
+      "id": "disabled",
+      "parentId": "view",
+      "label": "4: Disabled",
+      "kind": "status",
+      "order": 19,
+      "simulationStatus": "implemented",
+      "summary": "Read sample status only. No devices can be disabled.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 39,
+          "printedPage": "34"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 40,
+          "printedPage": "35"
+        }
+      ]
+    },
+    {
+      "id": "service",
+      "parentId": "view",
+      "label": "5: Service Info",
+      "kind": "status",
+      "order": 20,
+      "simulationStatus": "implemented",
+      "summary": "Read a fictional service date and site description.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 40,
+          "printedPage": "35"
+        }
+      ]
+    },
+    {
+      "id": "count",
+      "parentId": "view",
+      "label": "6: Alarm Count",
+      "kind": "status",
+      "order": 21,
+      "simulationStatus": "implemented",
+      "summary": "Read the sample count; nothing can be reset.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 40,
+          "printedPage": "35"
+        }
+      ]
+    },
+    {
+      "id": "volts",
+      "parentId": "view",
+      "label": "7: Voltages",
+      "kind": "status",
+      "order": 22,
+      "simulationStatus": "implemented",
+      "summary": "Browse nine documented readout labels with fictional values and no thresholds.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "analogue readings",
+        "voltage readout"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 41,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "version",
+      "parentId": "view",
+      "label": "8: Version",
+      "kind": "status",
+      "order": 23,
+      "simulationStatus": "implemented",
+      "summary": "Read sample system and loop software versions.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 41,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "volt-battery",
+      "parentId": "volts",
+      "label": "Battery volts",
+      "kind": "status",
+      "order": 24,
+      "simulationStatus": "implemented",
+      "summary": "Synthetic readout only, with no live-query or adjustment action.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 41,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "volt-charger",
+      "parentId": "volts",
+      "label": "Charger",
+      "kind": "status",
+      "order": 25,
+      "simulationStatus": "implemented",
+      "summary": "Synthetic readout only, with no live-query or adjustment action.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 41,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "volt-ac",
+      "parentId": "volts",
+      "label": "AC power",
+      "kind": "status",
+      "order": 26,
+      "simulationStatus": "implemented",
+      "summary": "Synthetic readout only, with no live-query or adjustment action.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 41,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "volt-wiring",
+      "parentId": "volts",
+      "label": "Battery wiring",
+      "kind": "status",
+      "order": 27,
+      "simulationStatus": "implemented",
+      "summary": "Synthetic readout only, with no live-query or adjustment action.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 41,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "volt-input-2",
+      "parentId": "volts",
+      "label": "Monitored Input 2",
+      "kind": "status",
+      "order": 28,
+      "simulationStatus": "implemented",
+      "summary": "Synthetic readout only, with no live-query or adjustment action.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 41,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "volt-input-1",
+      "parentId": "volts",
+      "label": "Monitored Input 1",
+      "kind": "status",
+      "order": 29,
+      "simulationStatus": "implemented",
+      "summary": "Synthetic readout only, with no live-query or adjustment action.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 41,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "volt-sounder-2",
+      "parentId": "volts",
+      "label": "Sounder 2",
+      "kind": "status",
+      "order": 30,
+      "simulationStatus": "implemented",
+      "summary": "Synthetic readout only, with no live-query or adjustment action.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 41,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "volt-sounder-1",
+      "parentId": "volts",
+      "label": "Sounder 1",
+      "kind": "status",
+      "order": 31,
+      "simulationStatus": "implemented",
+      "summary": "Synthetic readout only, with no live-query or adjustment action.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 41,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "volt-earth",
+      "parentId": "volts",
+      "label": "Earth",
+      "kind": "status",
+      "order": 32,
+      "simulationStatus": "implemented",
+      "summary": "Synthetic readout only, with no live-query or adjustment action.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 41,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "commission",
+      "parentId": null,
+      "label": "Commission",
+      "kind": "menu",
+      "order": 33,
+      "simulationStatus": "implemented",
+      "summary": "Engineer practice opens the documented two-page example; unsupported options remain labels.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 50,
+          "printedPage": "50"
+        }
+      ]
+    },
+    {
+      "id": "setup",
+      "parentId": "commission",
+      "label": "1: Setup",
+      "kind": "menu",
+      "order": 34,
+      "simulationStatus": "implemented",
+      "summary": "Only the fictional date format is interactive.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 52,
+          "printedPage": "52"
+        }
+      ]
+    },
+    {
+      "id": "date-format",
+      "parentId": "setup",
+      "label": "Date Format",
+      "kind": "setting",
+      "order": 35,
+      "simulationStatus": "implemented",
+      "summary": "Switch presentation between day-first and month-first. Save or cancel locally.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "date format"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 52,
+          "printedPage": "52"
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "parentId": "commission",
+      "label": "3: Loop(s)",
+      "kind": "menu",
+      "order": 36,
+      "simulationStatus": "implemented",
+      "summary": "Single-loop Commission route to Edit Devices and Learn.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 55,
+          "printedPage": "55"
+        }
+      ]
+    },
+    {
+      "id": "edit-devices",
+      "parentId": "loop",
+      "label": "1: Edit Devices",
+      "kind": "status",
+      "order": 37,
+      "simulationStatus": "implemented",
+      "summary": "Browse the stored sample records and verify whether 020 is fitted. No real settings can be edited.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "verify stored loop"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 55,
+          "printedPage": "55"
+        }
+      ]
+    },
+    {
+      "id": "learn",
+      "parentId": "loop",
+      "label": "2: Learn",
+      "kind": "menu",
+      "order": 38,
+      "simulationStatus": "implemented",
+      "summary": "Apply or cancel the separately staged fictional spare; existing baseline records cannot change.",
+      "access": "Fictional practice only",
+      "aliases": [
+        "add a device",
+        "remove a device",
+        "re-add spare"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 64,
+          "printedPage": "64"
+        }
+      ]
+    },
+    {
+      "id": "learn-summary",
+      "parentId": "learn",
+      "label": "Learn summary",
+      "kind": "status",
+      "order": 39,
+      "simulationStatus": "implemented",
+      "summary": "Review added, removed and changed counts.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 64,
+          "printedPage": "64"
+        }
+      ]
+    },
+    {
+      "id": "learn-modules",
+      "parentId": "learn-summary",
+      "label": "Loop module counts",
+      "kind": "status",
+      "order": 40,
+      "simulationStatus": "implemented",
+      "summary": "Report the fictional loop total and module-class counts.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 65,
+          "printedPage": "65"
+        }
+      ]
+    },
+    {
+      "id": "learn-sensors",
+      "parentId": "learn-summary",
+      "label": "Loop sensor counts",
+      "kind": "status",
+      "order": 41,
+      "simulationStatus": "implemented",
+      "summary": "Report the fictional loop total and sensor-class counts.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 65,
+          "printedPage": "65"
+        }
+      ]
+    },
+    {
+      "id": "normal-exit",
+      "parentId": "commission",
+      "label": "5: Normal",
+      "kind": "menu",
+      "order": 42,
+      "simulationStatus": "implemented",
+      "summary": "Returns from the fictional Engineer role to Level 2.",
+      "access": "Fictional practice only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 50,
+          "printedPage": "50"
+        }
+      ]
+    },
+    {
+      "id": "local-outputs",
+      "parentId": "commission",
+      "label": "2: Local-Outputs",
+      "kind": "reference",
+      "order": 43,
+      "simulationStatus": "reference-only",
+      "summary": "Documented heading, not interactive; no live setting or access operation.",
+      "access": "Manual recognition only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 50,
+          "printedPage": "50"
+        }
+      ]
+    },
+    {
+      "id": "zones-label",
+      "parentId": "commission",
+      "label": "4: Zones",
+      "kind": "reference",
+      "order": 44,
+      "simulationStatus": "reference-only",
+      "summary": "Documented heading, not interactive; no live setting or access operation.",
+      "access": "Manual recognition only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 50,
+          "printedPage": "50"
+        }
+      ]
+    },
+    {
+      "id": "access-label",
+      "parentId": "commission",
+      "label": "6: Access",
+      "kind": "reference",
+      "order": 45,
+      "simulationStatus": "reference-only",
+      "summary": "Documented heading, not interactive; no live setting or access operation.",
+      "access": "Manual recognition only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 50,
+          "printedPage": "50"
+        }
+      ]
+    },
+    {
+      "id": "advanced-label",
+      "parentId": "commission",
+      "label": "7: Advanced",
+      "kind": "reference",
+      "order": 46,
+      "simulationStatus": "reference-only",
+      "summary": "Documented heading, not interactive; no live setting or access operation.",
+      "access": "Manual recognition only",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "product",
+          "pdfPage": 50,
+          "printedPage": "50"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Exact manual menu routes only; simulation layers for fictional fixtures are labelled and no real equipment is accessible.",
+    "mappedAreas": [
+      "Status and fault drilldown",
+      "Level 2 visual checks / Clock / View reports",
+      "Commission date format and read-only Loop verification",
+      "Single fictional spare Learn and readout totals"
+    ],
+    "excludedAreas": [
+      "Credentials, real output controls, disablement, bulk loop changes, protocol changes, calibration and unrelated configuration"
+    ],
+    "confidence": "Exact original Dimension operator and product documents; no bench hardware verification.",
+    "hardwareVerified": false
+  },
+  "gaps": []
+}

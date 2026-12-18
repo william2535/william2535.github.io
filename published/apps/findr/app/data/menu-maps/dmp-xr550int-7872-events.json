@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "profileId": "dmp-xr550int-7872-events",
+  "title": "DMP XR550INT · 7872-BINT",
+  "baseline": "LT-1278INT · International System User Guide",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "DMP XR550INT · 7872-BINT"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "DMP XR550INT · 7872-BINT operating documentation",
+      "publisher": "DMP",
+      "edition": "LT-1278INT · International System User Guide",
+      "url": "https://www.dmp.com/assets/LT-1278INT.pdf",
+      "totalPdfPages": 48
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Command / Back",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "FRST or LST",
+      "action": "Open the supported option."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "display-events",
+      "parentId": null,
+      "label": "Display Events",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the documented log in the fictional exercise.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38
+        }
+      ]
+    },
+    {
+      "id": "first",
+      "parentId": "display-events",
+      "label": "FRST",
+      "kind": "selection",
+      "order": 2,
+      "summary": "Start at the oldest sample event.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38
+        }
+      ]
+    },
+    {
+      "id": "last",
+      "parentId": "display-events",
+      "label": "LST",
+      "kind": "selection",
+      "order": 3,
+      "summary": "Start at the newest sample event.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Display Events",
+      "FRST",
+      "LST"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

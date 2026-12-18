@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "profileId": "honeywell-l5000-messages",
+  "title": "Honeywell LYNX Touch L5000",
+  "baseline": "800-06894 Rev A",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Honeywell LYNX Touch L5000"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Honeywell LYNX Touch L5000 operating documentation",
+      "publisher": "Honeywell",
+      "edition": "800-06894 Rev A",
+      "url": "https://d1unzhqf5a606m.cloudfront.net/documents/honeywell-l5000-user-guide.pdf"
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Message list",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Play",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Return",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "message",
+      "parentId": null,
+      "label": "Message",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Open the locally generated message list.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 40
+        }
+      ]
+    },
+    {
+      "id": "play",
+      "parentId": "message",
+      "label": "Play",
+      "kind": "command",
+      "order": 2,
+      "summary": "Select a sample and play it in the trainer.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 40
+        }
+      ]
+    },
+    {
+      "id": "stop",
+      "parentId": "play",
+      "label": "Stop",
+      "kind": "command",
+      "order": 3,
+      "summary": "Stop playback of the current sample.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 40
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Message",
+      "Play",
+      "Stop"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

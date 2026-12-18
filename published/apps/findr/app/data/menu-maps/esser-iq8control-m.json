@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "profileId": "esser-iq8control-m",
+  "title": "ESSER IQ8Control M",
+  "baseline": "FB 798950.10.GB0 · 04/2015",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "ESSER IQ8Control M"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "ESSER IQ8Control M operating documentation",
+      "publisher": "ESSER by Honeywell",
+      "edition": "FB 798950.10.GB0 · 04/2015",
+      "url": "https://smkatrade.com/docs/sistemi_pogarnoy_signalizatsii/priemno-kontrolnie_pribori/211bdea9620928fab835b97a41c144ad.pdf",
+      "totalPdfPages": 48
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Cursor up / down",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Softkeys",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Overview",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "overview",
+      "parentId": null,
+      "label": "Overview",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Browse examples of current messages, not historical event memory.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38
+        }
+      ]
+    },
+    {
+      "id": "status",
+      "parentId": "overview",
+      "label": "Status",
+      "kind": "status",
+      "order": 2,
+      "summary": "Read the selected fictional message and its summary.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38
+        }
+      ]
+    },
+    {
+      "id": "info",
+      "parentId": "status",
+      "label": "Info",
+      "kind": "status",
+      "order": 3,
+      "summary": "Read extra details for the sample message.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Overview",
+      "Status",
+      "Info"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

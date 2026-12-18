@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "profileId": "pac-511-dci-indicators",
+  "title": "PAC 511 DCi DIN-mount",
+  "baseline": "17476/9 · RS485 indicator descriptions",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "PAC 511 DCi DIN-mount"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "PAC 511 DCi DIN-mount operating documentation",
+      "publisher": "PAC",
+      "edition": "17476/9 · RS485 indicator descriptions",
+      "url": "https://pacgdx.com/wp-content/uploads/pac/instguide/17476_PAC_511DCi_9_Install.pdf",
+      "totalPdfPages": 24
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Select a FINDR sample snapshot",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Read the RS-485 indicators",
+      "action": "Open the supported option."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "rs485",
+      "parentId": null,
+      "label": "RS485 status LEDs",
+      "kind": "status",
+      "order": 1,
+      "summary": "Recognise the local and peer activity lights on the DIN-mount controller.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Engineer · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 4
+        }
+      ]
+    },
+    {
+      "id": "red",
+      "parentId": "rs485",
+      "label": "Red RS485 indicator",
+      "kind": "status",
+      "order": 2,
+      "summary": "Red indicates this controller is transmitting.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Engineer · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 4
+        }
+      ]
+    },
+    {
+      "id": "green",
+      "parentId": "rs485",
+      "label": "Green RS485 indicator",
+      "kind": "status",
+      "order": 3,
+      "summary": "Green indicates another controller is transmitting.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Engineer · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 4
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "RS485 status LEDs",
+      "Red RS485 indicator",
+      "Green RS485 indicator"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

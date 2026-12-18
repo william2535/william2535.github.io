@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "profileId": "edwards-est3-3-lcd",
+  "title": "Edwards EST3 · 3-LCD",
+  "baseline": "270382-EN · Rev 012 · U.S./Canadian Local example",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Edwards EST3 · 3-LCD"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Edwards EST3 · 3-LCD operating documentation",
+      "publisher": "Edwards",
+      "edition": "270382-EN · Rev 012 · U.S./Canadian Local example",
+      "url": "https://alarmspec.com/wp-content/uploads/2025/12/270382-EN-R012-EST3-System-Operation-Manual.pdf",
+      "totalPdfPages": 74
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Previous Message / Next Message",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Details",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Back",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "trouble-queue",
+      "parentId": null,
+      "label": "Trouble queue",
+      "kind": "status",
+      "order": 1,
+      "summary": "The trainer starts with the Trouble queue already selected. Browse the sample events without acknowledging them.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Local mode · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 30
+        }
+      ]
+    },
+    {
+      "id": "details",
+      "parentId": "trouble-queue",
+      "label": "Details",
+      "kind": "status",
+      "order": 2,
+      "summary": "Read additional data for the selected fictional event.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Local mode · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 31
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Trouble queue",
+      "Details"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "profileId": "entrotec-apex-type23",
+  "title": "CAME Entrotec Apex Type 23 OLED",
+  "baseline": "Equality Act Features · Apex Type 23",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "CAME Entrotec Apex Type 23 OLED"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "CAME Entrotec Apex Type 23 OLED operating documentation",
+      "publisher": "CAME Entrotec",
+      "edition": "Equality Act Features · Apex Type 23",
+      "url": "https://www.camedownload.net/documents/techdocs/entrotec/brochures/CAME-Entrotec-EqualityAct.pdf",
+      "totalPdfPages": 8
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "Numbered fascia",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "Call button",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Cancel button",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "keypad",
+      "parentId": null,
+      "label": "Keypad",
+      "kind": "selection",
+      "order": 1,
+      "summary": "Identify the Type 23 layout and enter a fictional destination.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Visitor · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 7
+        }
+      ]
+    },
+    {
+      "id": "call",
+      "parentId": "keypad",
+      "label": "Call",
+      "kind": "command",
+      "order": 2,
+      "summary": "Identify the green telephone control and start the local call example. Real installations may also auto-dial.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Visitor · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 7
+        }
+      ]
+    },
+    {
+      "id": "display",
+      "parentId": "call",
+      "label": "OLED message display",
+      "kind": "status",
+      "order": 3,
+      "summary": "Recognise a calling message in the practice display.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Visitor · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 7
+        }
+      ]
+    },
+    {
+      "id": "cancel",
+      "parentId": "keypad",
+      "label": "Cancel button",
+      "kind": "selection",
+      "order": 4,
+      "summary": "Identify the red cross on the documented fascia.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Visitor · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 7
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "Keypad",
+      "Call",
+      "OLED message display",
+      "Cancel button"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}

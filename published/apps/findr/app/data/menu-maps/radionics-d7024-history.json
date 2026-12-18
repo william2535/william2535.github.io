@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "profileId": "radionics-d7024-history",
+  "title": "Radionics D7024",
+  "baseline": "D7024 Reference Guide · P/N 31499B",
+  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "panelModels": [
+    "Radionics D7024"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "manual",
+      "title": "Radionics D7024 operating documentation",
+      "publisher": "Radionics",
+      "edition": "D7024 Reference Guide · P/N 31499B",
+      "url": "https://cdn.thefirepanel.com/docs/radionics/Radionics%20-%20D7024%20Reference%20Guide%20Fire%20Control.pdf",
+      "totalPdfPages": 28
+    },
+    {
+      "id": "operations",
+      "title": "Operating Instructions for the D7024 Fire Alarm Control/Communicator",
+      "publisher": "Radionics",
+      "edition": "P/N 34172D · August 2001",
+      "url": "https://cdn.thefirepanel.com/docs/radionics/Radionics%20-%20D7024%20Fire%20Control%20Panel%20Operating%20Instructions.pdf",
+      "totalPdfPages": 2
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Follow the documented menu labels and key actions.",
+    "examples": [],
+    "caveats": []
+  },
+  "navigation": [
+    {
+      "keys": "7 / 9",
+      "action": "Browse the supported options or sample records."
+    },
+    {
+      "keys": "History",
+      "action": "Open the supported option."
+    },
+    {
+      "keys": "Clear (exit view)",
+      "action": "Return from the current menu."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "history",
+      "parentId": null,
+      "label": "History",
+      "kind": "status",
+      "order": 1,
+      "summary": "Open the local sample event history. Use 7 and 9 to browse.",
+      "aliases": [
+        "event history",
+        "event log"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Authorised history · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 21
+        }
+      ]
+    },
+    {
+      "id": "ac-loss",
+      "parentId": null,
+      "label": "AC power loss indicators",
+      "kind": "status",
+      "order": 2,
+      "summary": "In the fictional battery-powered sample, the Power indicator flashes and Trouble is lit. Read the displayed cause.",
+      "aliases": [
+        "power light flashing",
+        "AC failure",
+        "battery operation"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Training sample · no equipment",
+      "sourceRefs": [
+        {
+          "sourceId": "operations",
+          "pdfPage": 1
+        }
+      ]
+    },
+    {
+      "id": "point-trouble",
+      "parentId": null,
+      "label": "Point trouble display",
+      "kind": "status",
+      "order": 3,
+      "summary": "Read POINT TROUBLE and the example point number. The Trouble indicator lights without a battery-power indication.",
+      "aliases": [
+        "point trouble",
+        "trouble light"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Training sample · no equipment",
+      "sourceRefs": [
+        {
+          "sourceId": "operations",
+          "pdfPage": 1
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Index only the routes supported and confirmed for this model.",
+    "mappedAreas": [
+      "History",
+      "AC power loss indicators",
+      "Point trouble display"
+    ],
+    "excludedAreas": [
+      "Unverified variants and functions outside this fictional practice scope."
+    ],
+    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+  },
+  "gaps": []
+}
