@@ -1,11 +1,12 @@
+import {createLevelUpScreen} from './level-up-screen.mjs?findr_release=level-up-screen';
 import {clearStaleVirtualContext} from './virtual-sites.mjs?findr_release=no-virtual-sites';
-import {createTrainingController} from './training.mjs?findr_release=surprise-round';
+import {createTrainingController} from './training.mjs?findr_release=level-up-screen';
 import {renderHeaderRank} from './training-ranks.mjs?findr_release=surprise-round';
 import {mountOnlineUsage} from './online-usage-view.mjs';
 import {createInterfaceMotion} from './motion.mjs';
 import {createHelpersController} from './helpers.mjs';
 import {createToolboxController,renderHomeToolbox} from './toolbox.mjs';
-import {createFessMocksController} from './fess-mocks.mjs?findr_release=surprise-round';
+import {createFessMocksController} from './fess-mocks.mjs?findr_release=level-up-screen';
 import {createResistorLabController} from './resistor-lab.mjs';
 import {createPanelLabController} from './panel-lab.mjs';
 import {mountHomeView} from './home-view.mjs?findr_release=0.43.25';
@@ -72,8 +73,9 @@ let pdfDoc=null,pdfPage=1,renderTask=null,readerToken=0,toastTimer,searchToken=0
 const app=$('#app'),modal=$('#modal');
 const interfaceMotion=createInterfaceMotion({root:app});
 const toolbox=createToolboxController({app,toast});
-const training=createTrainingController({app,notifyRank:toast,onRankChange:refreshHeaderRank});
-const fessMocks=createFessMocksController({app,toast,onRankChange:refreshHeaderRank});
+const showLevelUp=createLevelUpScreen({fallback:toast});
+const training=createTrainingController({app,notifyRank:toast,onRankChange:refreshHeaderRank,onLevelUp:showLevelUp});
+const fessMocks=createFessMocksController({app,toast,onRankChange:refreshHeaderRank,onLevelUp:showLevelUp});
 let headerRankTicket=0;
 async function refreshHeaderRank(){
  const badge=$('#findr-header-rank');

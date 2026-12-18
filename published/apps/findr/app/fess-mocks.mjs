@@ -11,7 +11,7 @@ const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;
 const stamp=value=>new Date(value).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'});
 const action=(id,label,extra='',style='secondary')=>`<button type="button" class="${style}" data-fess-action="${id}" ${extra}>${label}</button>`;
 
-export function createFessMocksController({app,toast=()=>{},read=setting,write=setSetting,compareAndSet=read===setting&&write===setSetting?compareAndSetSetting:undefined,fetcher=globalThis.fetch,audio=createFessAudio(),loadTrainingRank,onRankChange=()=>{}}={}){
+export function createFessMocksController({app,toast=()=>{},read=setting,write=setSetting,compareAndSet=read===setting&&write===setSetting?compareAndSetSetting:undefined,fetcher=globalThis.fetch,audio=createFessAudio(),loadTrainingRank,onRankChange=()=>{},onLevelUp=()=>{}}={}){
  const persistence=createFessPersistence({read,write,compareAndSet});
  const prepareRank=loadTrainingRank??(async()=>{
   const [catalogue,progress]=await Promise.all([createCourseLibrary({fetcher}).load(),createTrainingStore().load()]);
@@ -194,7 +194,9 @@ export function createFessMocksController({app,toast=()=>{},read=setting,write=s
    if(award>0&&active()){
     const oldRank=rankContext&&fieldRank(rankContext.progress,rankContext.courses,before);
     const newRank=rankContext&&fieldRank(rankContext.progress,rankContext.courses,earned);
-    toast('+'+award+' FINDR XP'+(newRank&&newRank.index>oldRank.index?' · Level '+newRank.level+' unlocked':''));
+    const levelUp=newRank&&newRank.index>oldRank.index;
+    toast('+'+award+' FINDR XP'+(levelUp?' · Level '+newRank.level+' unlocked':''));
+    if(levelUp)onLevelUp(newRank.level,{reset:newRank.earned===0});
    }
    if(pendingDestination){const destination=pendingDestination;pendingDestination=null;if(active()&&viewId===pendingOrigin)location.hash=destination;}
    return true;

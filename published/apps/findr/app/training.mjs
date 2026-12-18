@@ -170,7 +170,7 @@ async function rankFileTransaction(merge,{full=false,recovery=false}={}){
  });
 }
 
-export function createTrainingController({app,fetcher=globalThis.fetch,store=createTrainingStore(),library=createCourseLibrary({fetcher}),feedbackSound=createTrainingFeedback(),notifyRank=()=>{},onRankChange=()=>{}}={}){
+export function createTrainingController({app,fetcher=globalThis.fetch,store=createTrainingStore(),library=createCourseLibrary({fetcher}),feedbackSound=createTrainingFeedback(),notifyRank=()=>{},onRankChange=()=>{},onLevelUp=()=>{}}={}){
  let bank=null,progress=null,courseId='',detail='',loading=null,error='',pending=null,busy=false,saveConflict=false,epoch=0,saveSerial=0,guideText='',guideKey='',resetConfirm=false;
  let libraryOpen=false,libraryBusy=false,libraryStatus='',libraryError='',importPlan=null,importURL='',importFile=null,importAbort=null,manufacturerFilter='',courseQuery='',preferenceError='',clockBusy=false,pauseRequestedAt=null,lastClockCheckpointAt=0;
  const active=()=>location.hash.split('/')[0]==='#training';
@@ -288,7 +288,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
     return {practice:{...practice,rankMeta},revisionAdded:1,credits:{...credits,rankMeta},snapshot:saved,levelUp:after.level>before.level?after.level:null};
    });
    quizCredits=result.credits;onRankChange();
-   if(epoch===expectedEpoch){progress=result.snapshot;surpriseNotice=result.levelUp?'Level '+result.levelUp+' unlocked. Your spendable XP reset for the new level.':'';}
+   if(epoch===expectedEpoch){progress=result.snapshot;if(result.levelUp)onLevelUp(result.levelUp);surpriseNotice=result.levelUp?'Level '+result.levelUp+' unlocked. Your spendable XP reset for the new level.':'';}
   }catch(e){if(epoch===expectedEpoch)surpriseNotice=e.message;}
   finally{busy=false;if(active())paint();}
  }
@@ -382,15 +382,25 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    return {practice:{...practice,rankMeta},revisionAdded:1,credits:{...credits,rankMeta},walk:{...walk,levelUp}};
   });
   quizCredits=result.credits;
+  if(result.walk?.levelUp&&active()&&detail==='profile')onLevelUp(result.walk.levelUp);
   return result.walk;
  }
  const bonus=createXpWalkBonusController({app,getState:walkState,start:()=>updateWalk('start'),claim:scenario=>updateWalk('claim',scenario),onRankChange:()=>{paintRankBoard();onRankChange();arcade.update(fieldRank(progress,bank.courses,quizCredits).earned);}});
  const arcade=createXpArcadeController({app,transact:playXp,onRankChange:receipt=>{
   paintRankBoard();onRankChange();
+  const announceLevel=()=>{if(receipt?.levelUp&&active()&&detail==='profile')onLevelUp(receipt.levelUp);};
   if(receipt?.newBonus||receipt?.retryBonus){
    const host=app.querySelector('.training-walk-host');
-   if(host){host.innerHTML=renderXpWalkBonus(walkState());if(receipt.autoBonus&&active()&&detail==='profile'&&!document.hidden)void bonus.launch();else bonus.announce?.();}
+   if(host){
+    host.innerHTML=renderXpWalkBonus(walkState());
+    if(receipt.autoBonus&&active()&&detail==='profile'&&!document.hidden){
+     void bonus.launch().finally(announceLevel);
+     return;
+    }
+    bonus.announce?.();
+   }
   }
+  announceLevel();
  }});
  const shop=createXpBreakShop({app,canOpen:()=>detail==='profile'&&!arcade.isBusy(),balance:()=>fieldRank(progress,bank.courses,quizCredits).earned,purchase:buyShopItem});
  async function advanceOrPrestige(prestige){
@@ -572,7 +582,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   const newFeedback=updated?.feedback&&updated.feedback.attemptNumber!==previous?.feedback?.attemptNumber||updated?.feedback&&previous?.phase==='task';
   busy=true;pending=next;error='';paint();try{let saved=await store.save(next);if(operation!==saveSerial)return;if(pauseRequestedAt!==null){const at=pauseRequestedAt;if(c&&clockStatus(saved,c).running){pending=setSessionClock(saved,c,'pause',{now:at});saved=await store.save(pending);if(operation!==saveSerial)return;}pauseRequestedAt=null;}const checkRank=c&&c.id!==SURPRISE_ID&&['lesson','final'].includes(updated?.mode)&&location.hash===origin&&epoch===originEpoch&&updated.lessonId&&(newFeedback&&updated.feedback?.correct||updated.phase==='complete'&&previous?.phase!=='complete');const rankBefore=checkRank?fieldRank(progress,bank.courses,quizCredits):null;
    if(checkRank){const reward=await settleCourseWallet(progress);if(operation!==saveSerial)return;if(reward?.credits)quizCredits=reward.credits;}
-   progress=saved;pending=null;busy=false;if(c?.id===SURPRISE_ID&&updated?.phase==='complete'&&previous?.phase!=='complete'&&location.hash===origin&&epoch===originEpoch){void feedbackSound.play('complete');await awardSurprise();return;}if(rankBefore)onRankChange();if(rankBefore){const rankAfter=fieldRank(saved,bank.courses,quizCredits);if(rankAfter.index>rankBefore.index)notifyRank('Level '+rankAfter.level+' unlocked');}if(location.hash===origin&&epoch===originEpoch){if(updated?.phase==='complete'&&previous?.phase!=='complete')void feedbackSound.play('complete');else if(newFeedback)void feedbackSound.play(updated.feedback.correct?'success':'retry');}if(destination&&location.hash===origin&&location.hash!==destination){location.hash=destination;return;}paint();if(celebrates&&location.hash===origin&&epoch===originEpoch){const feedback=app.querySelector('#training-feedback');feedback?.classList.add('training-practical-celebrate');app.querySelector('[data-training-action="next"]')?.focus({preventScroll:true});feedback?.scrollIntoView({block:'nearest',behavior:'instant'});return;}if(focusAnswer&&location.hash===origin&&epoch===originEpoch){const nextButton=app.querySelector('[data-training-action=next]:not([disabled])'),answer=[...app.querySelectorAll('[data-training-option]')].find(el=>el.dataset.trainingOption===focusAnswer);(nextButton||answer)?.focus({preventScroll:true});nextButton?.scrollIntoView({block:'nearest',behavior:'instant'});}if(focusKey){const el=[...app.querySelectorAll('[data-training-key]')].find(e=>e.dataset.trainingKey===focusKey&&!e.disabled);(el||app.querySelector('.training-panel'))?.focus({preventScroll:true});}if(focusTask){const el=app.querySelector('#training-task');if(el){el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:'start',behavior:'instant'});}}}catch(e){if(operation!==saveSerial)return;busy=false;saveConflict=e.code==='TRAINING_PROGRESS_CONFLICT';error=e.message||'Progress has not saved. Keep this page open and retry.';paint();}
+   progress=saved;pending=null;busy=false;if(c?.id===SURPRISE_ID&&updated?.phase==='complete'&&previous?.phase!=='complete'&&location.hash===origin&&epoch===originEpoch){void feedbackSound.play('complete');await awardSurprise();return;}if(rankBefore)onRankChange();if(rankBefore){const rankAfter=fieldRank(saved,bank.courses,quizCredits);if(rankAfter.index>rankBefore.index){notifyRank('Level '+rankAfter.level+' unlocked');onLevelUp(rankAfter.level,{reset:rankAfter.earned===0});}}if(location.hash===origin&&epoch===originEpoch){if(updated?.phase==='complete'&&previous?.phase!=='complete')void feedbackSound.play('complete');else if(newFeedback)void feedbackSound.play(updated.feedback.correct?'success':'retry');}if(destination&&location.hash===origin&&location.hash!==destination){location.hash=destination;return;}paint();if(celebrates&&location.hash===origin&&epoch===originEpoch){const feedback=app.querySelector('#training-feedback');feedback?.classList.add('training-practical-celebrate');app.querySelector('[data-training-action="next"]')?.focus({preventScroll:true});feedback?.scrollIntoView({block:'nearest',behavior:'instant'});return;}if(focusAnswer&&location.hash===origin&&epoch===originEpoch){const nextButton=app.querySelector('[data-training-action=next]:not([disabled])'),answer=[...app.querySelectorAll('[data-training-option]')].find(el=>el.dataset.trainingOption===focusAnswer);(nextButton||answer)?.focus({preventScroll:true});nextButton?.scrollIntoView({block:'nearest',behavior:'instant'});}if(focusKey){const el=[...app.querySelectorAll('[data-training-key]')].find(e=>e.dataset.trainingKey===focusKey&&!e.disabled);(el||app.querySelector('.training-panel'))?.focus({preventScroll:true});}if(focusTask){const el=app.querySelector('#training-task');if(el){el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:'start',behavior:'instant'});}}}catch(e){if(operation!==saveSerial)return;busy=false;saveConflict=e.code==='TRAINING_PROGRESS_CONFLICT';error=e.message||'Progress has not saved. Keep this page open and retry.';paint();}
  }
  function ensureSnapshot(next,c){const task=currentTask(next,c),attempt=currentAttempt(next,c);if(task?.kind!=='practical'||attempt.simulatorState)return next;let snapshot;const priorId=task.simulator.continueFromTaskId;if(priorId){const session=getSession(next,c),prior=session.queue.slice(0,session.index).reverse().find(i=>i.taskId===priorId&&i.passed&&i.simulatorState),priorTask=tasks(getSessionCourse(next,c)).find(t=>t.id===priorId);if(prior&&priorTask?.simulator?.id===task.simulator.id)snapshot=structuredClone(prior.simulatorState);}return saveSimulatorState(next,c,snapshot||createSimulation(task));}
  function legacyRestoreProfile(file,quizBank){
