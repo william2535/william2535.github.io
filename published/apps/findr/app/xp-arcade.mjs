@@ -236,7 +236,7 @@ const describe=(roll,receipt)=>{
  if(roll.kind==='pair')return 'Two matching panels: 15 XP refunded. 2× winnings for the next five spins.';
  if(roll.kind==='catch')return 'Logo caught! '+fmt(receipt.catchXP)+' XP added to the toolbag.';
  if(roll.kind==='logo'){
-  const fill=receipt.newBonus?'Three FINDR logos! Bonus Lab unlocked.':'Three FINDR logos.';
+  const fill=receipt.retryBonus?'Three FINDR logos. Bonus Lab rematch!':receipt.newBonus?'Three FINDR logos! Bonus Lab unlocked.':'Three FINDR logos.';
   return fill+' 15 XP returned.'+(receipt.sackPaid?' Toolbag prize: '+fmt(receipt.sackPaid)+' XP.':'');
  }
  if(roll.kind==='combo')return 'Same maker, three different emulators. 15 XP returned.';
@@ -259,7 +259,7 @@ export function renderXpArcade(balance,boost=0,collectorXP=0,collectorCount=0){
  <p>One linked draw across three reels. The centre row is the only payline. Each spin costs 15 XP. Single logos grow the toolbag without paying immediately. The size of the toolbag doesn’t change the odds of matching three logos.</p>
  <ul><li><strong>73% Panel match:</strong> three of the same emulator pay 1 XP for each entry in its published Menu Map. Smaller maps land more often. Some matches pay less than the 15 XP stake.</li>
  <li><strong>8% Maker combo:</strong> three different models from one maker return 15 XP.</li>
- <li><strong>1% Three FINDR logos:</strong> three logos return 15 XP, pay out the toolbag, and can unlock the Bonus Lab once per level.</li>
+ <li><strong>1% Three FINDR logos:</strong> three logos return 15 XP, pay out the toolbag, and can unlock the Bonus Lab. Another match can restart an unfinished challenge after time runs out, but the reward can only be claimed once per level.</li>
  <li><strong>0.05% Jackpot:</strong> three gold 5K tiles pay 5,000 XP total.</li><li><strong>5% Pair:</strong> exactly two identical panels refund 15 XP and give 2× panel and jackpot prizes on the next five spins. A new pair refreshes the boost to five; it doesn’t stack. Refunds and Bonus Lab XP aren’t doubled.</li><li><strong>10% Single FINDR logo:</strong> bank 500–750 XP in the toolbag. It pays out only when three FINDR logos land.</li><li><strong>2.95% No match:</strong> lose the 15 XP stake without adding to the toolbag.</li></ul>
  <details><summary>All panel payouts</summary><ul>${ARCADE_PANELS.map(p=>'<li>'+esc(p.title)+' · '+fmt(p.menus)+' XP</li>').join('')}</ul></details>
  </details>
@@ -299,11 +299,11 @@ export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=
       if(caught){caught.setAttribute('data-sack-caught','');caught.setAttribute('aria-label','FINDR logo collected');caught.querySelector('.is-centre>span').textContent='Caught';}
      }
      scope.querySelector('.findr-reels').dataset.result=receipt.kind;
-     if(saved.newBonus&&scope.isConnected&&!document.hidden){
+     if((saved.newBonus||saved.retryBonus)&&scope.isConnected&&!document.hidden){
       cue('bonus');
       const banner=document.createElement('div');banner.className='findr-arcade__bonus-reveal';
       banner.setAttribute('aria-hidden','true');banner.textContent='BONUS!';
-      scope.append(banner);outlet.textContent='Bonus unlocked.';
+      scope.append(banner);outlet.textContent=saved.retryBonus?'Bonus rematch.':'Bonus unlocked.';
       try{await pause(reducedMotion()?300:720);}finally{banner.remove();}
       saved.autoBonus=scope.isConnected&&!document.hidden;
      }

@@ -1,5 +1,5 @@
-import {renderXpWalkBonus,createXpWalkBonusController,BONUS_SCENARIOS} from './xp-walk-bonus.mjs?findr_release=tester-reveal';
-import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotAward,settleArcadeSpin,uniformDraw} from './xp-arcade.mjs?findr_release=tester-reveal';
+import {renderXpWalkBonus,createXpWalkBonusController,BONUS_SCENARIOS} from './xp-walk-bonus.mjs?findr_release=bonus-rematch';
+import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotAward,settleArcadeSpin,uniformDraw} from './xp-arcade.mjs?findr_release=bonus-rematch';
 import {setting as readRankSetting,openDB as openRankDB} from './db.mjs';
 import {FESS_STORE_KEY,validateFessStore,emptyFessStore} from './fess-mock-engine.mjs?findr_release=first-shot';
 import {renderFieldRank,renderXpGuide,lessonRankXP,fieldRank,fieldRankTitle,courseRankXP,renderXpRosette,quizRankIds,paperRankIds,revisionRankCredits,rotateOffers,courseOfferRows,courseFire,lockCourseOffer,backupCourseAwards,restoreCourseAwards,quickMockRankIds,savedRevisionXP,rankCycle,validRankCycle,romanPrestige,MAX_FIELD_LEVEL,MAX_ACCEPTED_RANK,isPrestigeReady,legacyArcadeEarned,bonusLevelAward,settleLevelWallet} from './training-ranks.mjs?findr_release=course-xp';
@@ -279,6 +279,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    const rank=fieldRank(saved,bank.courses,credits),balance=rank.earned;
    if(balance<stake)throw Error(`You need ${ARCADE_STAKE} XP. Complete a lesson or practise a quiz to earn more.`);
    const newBonus=kind==='logo'&&(!meta.walk||meta.walk.claimed&&rank.level>(meta.walk.level??1));
+   const retryBonus=kind==='logo'&&!newBonus&&!!meta.walk?.unlocked&&!meta.walk.claimed&&!(meta.walk.deadline>Date.now());
    const basic=settleArcadeSpin(kind,panelId,meta.boost??0);
    const catchXP=kind==='catch'?500+uniformDraw(251):0,sackPaid=kind==='logo'?(meta.collectorXP??0):0;
    const collectorXP=kind==='logo'?0:(meta.collectorXP??0)+catchXP;
@@ -289,11 +290,11 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    const rankMeta=settleLevelWallet(next,rank,after);
    if(!validRankCycle(rankMeta))throw Error('This run can’t save another arcade result.');
    const following=fieldRank(saved,bank.courses,{...credits,rankMeta});
-   return {practice:{...practice,rankMeta},revisionAdded:1,balance:following.earned,newBonus,levelUp:following.level>rank.level?following.level:null,...settled,snapshot:saved,credits:{...credits,rankMeta}};
+   return {practice:{...practice,rankMeta},revisionAdded:1,balance:following.earned,newBonus,retryBonus,levelUp:following.level>rank.level?following.level:null,...settled,snapshot:saved,credits:{...credits,rankMeta}};
   });
   quizCredits=result.credits;
   progress=result.snapshot;
-  return {balance:result.balance,newBonus:result.newBonus,paid:result.paid,boost:result.boost,multiplier:result.multiplier,levelUp:result.levelUp,catchXP:result.catchXP,sackPaid:result.sackPaid,collectorXP:result.collectorXP,collectorCount:result.collectorCount};
+  return {balance:result.balance,newBonus:result.newBonus,retryBonus:result.retryBonus,paid:result.paid,boost:result.boost,multiplier:result.multiplier,levelUp:result.levelUp,catchXP:result.catchXP,sackPaid:result.sackPaid,collectorXP:result.collectorXP,collectorCount:result.collectorCount};
  }
  const walkState=()=>quizCredits.rankMeta?.walk??{unlocked:false,claimed:false,deadline:0};
  async function updateWalk(action,scenario){
@@ -318,7 +319,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  const bonus=createXpWalkBonusController({app,getState:walkState,start:()=>updateWalk('start'),claim:scenario=>updateWalk('claim',scenario),onRankChange:()=>{paintRankBoard();onRankChange();arcade.update(fieldRank(progress,bank.courses,quizCredits).earned);}});
  const arcade=createXpArcadeController({app,transact:playXp,onRankChange:receipt=>{
   paintRankBoard();onRankChange();
-  if(receipt?.newBonus){
+  if(receipt?.newBonus||receipt?.retryBonus){
    const host=app.querySelector('.training-walk-host');
    if(host){host.innerHTML=renderXpWalkBonus(walkState());if(receipt.autoBonus&&active()&&detail==='profile'&&!document.hidden)void bonus.launch();else bonus.announce?.();}
   }
