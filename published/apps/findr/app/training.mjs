@@ -1,13 +1,13 @@
-import {setting as readRankSetting} from './db.mjs';
+import {setting as readRankSetting,openDB as openRankDB} from './db.mjs';
 import {FESS_STORE_KEY,validateFessStore} from './fess-mock-engine.mjs';
-import {renderFieldRank,lessonRankXP,fieldRank,fieldRankTitle,courseRankXP,revisionRankCredits} from './training-ranks.mjs?findr_release=sticky-rank';
+import {renderFieldRank,lessonRankXP,fieldRank,fieldRankTitle,courseRankXP,quizRankIds,paperRankIds,revisionRankCredits} from './training-ranks.mjs?findr_release=sticky-rank';
 import {createCoach,explain} from './training-coach.mjs?findr_release=0.47.9-training-practice';
 import {renderCourseMenuDrills,renderCoursePriorityPractice,prepareCourseMenuMap} from './training-menu-map.mjs';
 import {createTrainingFeedback} from './training-feedback.mjs';
 import {renderFireFace,applyTrainingFaceZoom} from './training-fire-face.mjs';
-import {createProgress,validateCourse,startLesson,getSession,currentTask,currentAttempt,saveSimulatorState,recordAttempt,recordHelp,retryTask,nextTask,retryMissed,courseSummary,lessonSummary,getSessionCourse,getQuizRounds,startQuizRound,setSessionClock,clockStatus,getResumableLesson,checkpointRunningClocks} from './training-engine.mjs';
+import {createProgress,validateProgress,pauseRestoredClocks,rankCoursePasses,mergeRankCoursePasses,validateCourse,startLesson,getSession,currentTask,currentAttempt,saveSimulatorState,recordAttempt,recordHelp,retryTask,nextTask,retryMissed,courseSummary,lessonSummary,getSessionCourse,getQuizRounds,startQuizRound,setSessionClock,clockStatus,getResumableLesson,checkpointRunningClocks} from './training-engine.mjs?findr_release=rank-backup';
 import {createCourseLibrary,readCoursePack,courseSimulatorIds} from './training-catalogue.mjs';
-import {createTrainingStore} from './training-store.mjs';
+import {createTrainingStore,TRAINING_STORAGE_KEY} from './training-store.mjs';
 import {getSimulator,createSimulation,transitionSimulation,simulationView,controlsFor,checkSimulation,simulatorKey,findSimulationHint,prepareTrainingSimulators} from './training-simulator.mjs';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -55,16 +55,57 @@ function panelReference(trainer){
 }
 
 
+
+const MAX_RANK_FILE = 1024*1024;
+const isRankId = value=>typeof value==='string'&&/^[a-z0-9][a-z0-9._:-]{0,159}$/i.test(value)&&!['constructor','prototype','__proto__'].includes(value);
+function validateRankFile(raw){
+ const fail=()=>{throw new Error('That is not a supported FINDR rank backup. Nothing was changed.');};
+ if(raw?.format!=='findr-rank-backup'||raw.version!==1||!Array.isArray(raw.courses)||raw.courses.length>500)fail();
+ const ids=rows=>Array.isArray(rows)&&rows.length<=500&&rows.every(isRankId)&&new Set(rows).size===rows.length;
+ if(!ids(raw.quizzes)||!ids(raw.papers))fail();
+ const seen=new Set();
+ for(const row of raw.courses){
+  if(!isRankId(row?.id)||seen.has(row.id)||!Number.isSafeInteger(row.version)||row.version<1||!Number.isSafeInteger(row.revision)||row.revision<1||!Array.isArray(row.passes)||row.passes.some(p=>typeof p?.independent!=='boolean')||!ids(row.passes.map(p=>p.id)))fail();
+  seen.add(row.id);
+ }
+ return raw;
+}
+
+// Read both progress records together; restore commits both or neither.
+async function rankFileTransaction(merge){
+ const db=await openRankDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('settings',merge?'readwrite':'readonly'),settings=tx.objectStore('settings');
+  const training=settings.get(TRAINING_STORAGE_KEY),revision=settings.get(FESS_STORE_KEY);
+  let output,failure;
+  tx.oncomplete=()=>resolve(output);
+  tx.onabort=()=>reject(failure||tx.error||new Error('Device storage could not be updated. Nothing was changed.'));
+  revision.onsuccess=()=>{
+   try{
+    const progress=validateProgress(training.result??createProgress());
+    const practice=validateFessStore(revision.result);
+    if(!merge){output={progress,practice};return;}
+    output=merge(progress,practice);
+    if(output.added)settings.put(output.progress,TRAINING_STORAGE_KEY);
+    if(output.revisionAdded)settings.put(output.practice,FESS_STORE_KEY);
+   }catch(error){failure=error;tx.abort();}
+  };
+ });
+}
+
 export function createTrainingController({app,fetcher=globalThis.fetch,store=createTrainingStore(),library=createCourseLibrary({fetcher}),feedbackSound=createTrainingFeedback(),notifyRank=()=>{},onRankChange=()=>{}}={}){
  let bank=null,progress=null,courseId='',detail='',loading=null,error='',pending=null,busy=false,epoch=0,saveSerial=0,guideText='',guideKey='',resetConfirm=false;
  let libraryOpen=false,libraryBusy=false,libraryStatus='',libraryError='',importPlan=null,importURL='',importFile=null,importAbort=null,manufacturerFilter='',courseQuery='',preferenceError='',clockBusy=false,pauseRequestedAt=null,lastClockCheckpointAt=0;
  const active=()=>location.hash.split('/')[0]==='#training';
  const course=()=>bank?.courses.find(c=>c.id===courseId);
  const profileRoute='#training/@profile';
- let quizCredits={},quizBankPromise;
- function refreshQuizCredits(){
+ let quizCredits={},quizBankPromise,rankNotice='';
+ function getRankQuizBank(){
   if(!quizBankPromise)quizBankPromise=Promise.resolve().then(()=>fetcher('./data/fess-mocks.json')).then(response=>{if(!response.ok)throw Error('Quiz bank unavailable');return response.json();}).catch(()=>{quizBankPromise=null;return null;});
-  return Promise.all([quizBankPromise,readRankSetting(FESS_STORE_KEY)]).then(([bank,saved])=>bank?revisionRankCredits(validateFessStore(saved),bank):null).catch(()=>null);
+  return quizBankPromise;
+ }
+ function refreshQuizCredits(){
+  return Promise.all([getRankQuizBank(),readRankSetting(FESS_STORE_KEY)]).then(([bank,saved])=>bank?revisionRankCredits(validateFessStore(saved),bank):null).catch(()=>null);
  }
  const state=()=>pending||progress;
  const disabled=()=>busy||!!pending||libraryBusy;
@@ -126,6 +167,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   const earned=entries.filter(e=>e.earned);
   const cards=(rows)=>rows.map(({c,patchIndex,earned})=>`<a class="training-badge-card" data-panel-badge="${esc(c.id)}" href="#training/${esc(c.id)}">${courseBadge(c,{earned,patchIndex})}<strong>${esc(c.model)}</strong><small>${esc(c.title===c.model?c.manufacturer:c.title)}${c.authorSupplied?' · Imported course':''}</small></a>`).join('');
   return `<a class="training-back" href="#training">Training courses</a><header class="training-hero"><div class="eyebrow">FINDR / YOUR PRACTICE RECORD</div><h1>Training Profile</h1><p>Your rank and panel badges are saved on this device. No account required.</p></header>${renderFieldRank(progress,bank.courses,{open:true,...quizCredits,headerless:true})}
+  <section class="training-badge-shelf" aria-labelledby="training-rank-files-title"><h2 id="training-rank-files-title">Rank backup</h2><p>Save your FINDR XP and built-in panel badges to a file. Restoring adds missing progress without replacing what's already here. No account or upload needed.</p><div class="inline-actions">${button('rank-backup','Backup rank file')}${button('rank-restore','Restore rank file')}<input id="training-rank-file" type="file" accept=".json,application/json" hidden></div><p role="status" aria-live="polite">${esc(rankNotice)}</p></section>
   <section class="training-badge-shelf" aria-labelledby="training-panel-badges-title"><h2 id="training-panel-badges-title">Panel badge collection</h2><p><strong>${earned.length} / ${entries.length}</strong> earned. Finish all required tasks in a panel course, including its final check, to unlock its badge.</p>${earned.length?`<div class="training-badge-grid">${cards(earned)}</div>`:'<p>No badges yet. Pick a panel to start your collection.</p>'}
   ${earned.length<entries.length?`<details><summary>See locked panel badges (${entries.length-earned.length})</summary><div class="training-badge-grid">${cards(entries.filter(e=>!e.earned))}</div></details>`:''}</section>`;
  }
@@ -187,7 +229,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    try{const pack=await readCoursePack(input,{fetcher,signal:controller.signal});if(controller.signal.aborted)throw new DOMException('Cancelled','AbortError');libraryStatus='Checking course format and simulator tasks…';paint();importPlan=await library.preview(pack,{sourceURL:typeof input==='string'?input:undefined,signal:controller.signal,onProgress:({completed,total})=>{libraryStatus=`Checked ${completed} of ${total} practical tasks.`;const el=app.querySelector('.training-library-status');if(el)el.textContent=libraryStatus;}});if(controller.signal.aborted){importPlan=null;throw new DOMException('Cancelled','AbortError');}libraryStatus='Checks complete. Review the pack before adding it.';}catch(e){libraryError=e.name==='AbortError'?'Course check cancelled. Nothing was imported.':e.message;libraryStatus='';}finally{libraryBusy=false;importAbort=null;paint();}
   }
  }
- app.addEventListener('change',e=>{if(!active())return;if(e.target.dataset.trainingSelect&&!e.target.disabled){void press(e.target.dataset.trainingSelect+e.target.value);return;}if(e.target.id==='training-pack-file'){importFile=e.target.files?.[0]||null;importPlan=null;libraryError='';paint();}if(e.target.id==='training-manufacturer-filter'){manufacturerFilter=e.target.value;refreshCourseResults();}});
+ app.addEventListener('change',e=>{if(!active())return;if(e.target.dataset.trainingSelect&&!e.target.disabled){void press(e.target.dataset.trainingSelect+e.target.value);return;}if(e.target.id==='training-rank-file'){const file=e.target.files?.[0];e.target.value='';if(file)void rankFileAction('restore',file);return;}if(e.target.id==='training-pack-file'){importFile=e.target.files?.[0]||null;importPlan=null;libraryError='';paint();}if(e.target.id==='training-manufacturer-filter'){manufacturerFilter=e.target.value;refreshCourseResults();}});
  app.addEventListener('input',e=>{if(!active())return;if(e.target.id==='training-pack-url'){importURL=e.target.value;importPlan=null;}if(e.target.id==='training-course-query'){courseQuery=e.target.value;refreshCourseResults();}});
  function outline(c){
   const summary=courseSummary(state(),c),session=getSession(state(),c),lessons=[...c.lessons,c.finalCheck].filter(Boolean);
@@ -246,7 +288,53 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   busy=true;pending=next;error='';paint();try{let saved=await store.save(next);if(operation!==saveSerial)return;if(pauseRequestedAt!==null){const at=pauseRequestedAt;if(c&&clockStatus(saved,c).running){pending=setSessionClock(saved,c,'pause',{now:at});saved=await store.save(pending);if(operation!==saveSerial)return;}pauseRequestedAt=null;}const checkRank=c&&updated?.mode==='lesson'&&location.hash===origin&&epoch===originEpoch&&updated.lessonId&&(newFeedback&&updated.feedback?.correct||updated.phase==='complete'&&previous?.phase!=='complete');const rankBefore=checkRank?fieldRank(progress,bank.courses,quizCredits):null;progress=saved;pending=null;busy=false;if(rankBefore)onRankChange();if(rankBefore){const rankAfter=fieldRank(saved,bank.courses,quizCredits);if(rankAfter.index>rankBefore.index)notifyRank('Rank unlocked: '+fieldRankTitle(rankAfter.index));}if(location.hash===origin&&epoch===originEpoch){if(updated?.phase==='complete'&&previous?.phase!=='complete')void feedbackSound.play('complete');else if(newFeedback)void feedbackSound.play(updated.feedback.correct?'success':'retry');}if(destination&&location.hash===origin&&location.hash!==destination){location.hash=destination;return;}paint();if(celebrates&&location.hash===origin&&epoch===originEpoch){const feedback=app.querySelector('#training-feedback');feedback?.classList.add('training-practical-celebrate');app.querySelector('[data-training-action="next"]')?.focus({preventScroll:true});feedback?.scrollIntoView({block:'nearest',behavior:'instant'});return;}if(focusAnswer&&location.hash===origin&&epoch===originEpoch){const nextButton=app.querySelector('[data-training-action=next]:not([disabled])'),answer=[...app.querySelectorAll('[data-training-option]')].find(el=>el.dataset.trainingOption===focusAnswer);(nextButton||answer)?.focus({preventScroll:true});nextButton?.scrollIntoView({block:'nearest',behavior:'instant'});}if(focusKey){const el=[...app.querySelectorAll('[data-training-key]')].find(e=>e.dataset.trainingKey===focusKey&&!e.disabled);(el||app.querySelector('.training-panel'))?.focus({preventScroll:true});}if(focusTask){const el=app.querySelector('#training-task');if(el){el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:'start',behavior:'instant'});}}}catch(e){if(operation!==saveSerial)return;busy=false;error=e.message||'Progress has not saved. Keep this page open and retry.';paint();}
  }
  function ensureSnapshot(next,c){const task=currentTask(next,c),attempt=currentAttempt(next,c);if(task?.kind!=='practical'||attempt.simulatorState)return next;let snapshot;const priorId=task.simulator.continueFromTaskId;if(priorId){const session=getSession(next,c),prior=session.queue.slice(0,session.index).reverse().find(i=>i.taskId===priorId&&i.passed&&i.simulatorState),priorTask=tasks(getSessionCourse(next,c)).find(t=>t.id===priorId);if(prior&&priorTask?.simulator?.id===task.simulator.id)snapshot=structuredClone(prior.simulatorState);}return saveSimulatorState(next,c,snapshot||createSimulation(task));}
+ async function rankFileAction(action,file){
+  if(disabled())return;
+  const token=epoch;
+  libraryBusy=true;rankNotice='Opening rank file…';paint();
+  try{
+   let imported;
+   if(action==='restore'){
+    if(file.size>MAX_RANK_FILE)throw new Error('That file is too large for a FINDR rank backup. Nothing was changed.');
+    let data;
+    try{data=JSON.parse(await file.text());}catch{throw new Error('That file is not a readable FINDR rank backup. Nothing was changed.');}
+    imported=validateRankFile(data);
+   }
+   const quizBank=await getRankQuizBank();
+   if(!quizBank)throw new Error('FINDR could not open its quiz pack. Try again after the app finishes loading.');
+   if(token!==epoch)return;
+   if(!imported){
+    const {progress:saved,practice}=await rankFileTransaction();
+    if(token!==epoch)return;
+    const payload={format:'findr-rank-backup',version:1,courses:rankCoursePasses(saved,bank.courses),quizzes:quizRankIds(practice,quizBank),papers:paperRankIds(practice,quizBank)};
+    validateRankFile(payload);
+    downloadJSON(payload,'findr-rank-'+new Date().toISOString().slice(0,10)+'.json');
+    rankNotice='Rank file created. Keep it somewhere you can find it again.';
+   }else{
+    const result=await rankFileTransaction((saved,practice)=>{
+     const merged=mergeRankCoursePasses(saved,imported.courses,bank.courses);
+     const oldQuizzes=quizRankIds(practice,quizBank),oldPapers=paperRankIds(practice,quizBank);
+     const quizIds=new Set(quizBank.quizzes.map(q=>q.id)),paperIds=new Set((quizBank.papers||[]).map(p=>p.id));
+     const quizzes=[...new Set([...oldQuizzes,...imported.quizzes.filter(id=>quizIds.has(id))])];
+     const papers=[...new Set([...oldPapers,...imported.papers.filter(id=>paperIds.has(id))])];
+     const skipped=merged.skipped+imported.quizzes.filter(id=>!quizIds.has(id)).length+imported.papers.filter(id=>!paperIds.has(id)).length;
+     return {...merged,skipped,revisionAdded:quizzes.length+papers.length-oldQuizzes.length-oldPapers.length,practice:{...practice,rankQuizCredits:quizzes,rankPaperCredits:papers}};
+    });
+    progress=pauseRestoredClocks(result.progress);quizCredits=revisionRankCredits(result.practice,quizBank);
+    rankNotice=result.added||result.revisionAdded?'Rank backup restored. Existing progress was kept.':'No new progress to restore. Existing progress was kept.';
+    if(result.skipped)rankNotice+=' Some entries did not match this version of FINDR.';
+    onRankChange();
+   }
+  }catch(e){if(token===epoch)rankNotice=e.message||'The rank file could not be opened.';}
+  finally{
+   libraryBusy=false;
+   paint();
+   if(token===epoch)app.querySelector('[data-training-action="rank-'+action+'"]')?.focus({preventScroll:true});
+  }
+ }
  async function handle(action,target){
+  if(action==='rank-backup'){await rankFileAction('backup');return;}
+  if(action==='rank-restore'){app.querySelector('#training-rank-file')?.click();return;}
   if(action==='resume-course'){const targetCourse=bank.courses.find(c=>c.id===target.dataset.courseId);if(!targetCourse||disabled())return;await commit(startLesson(state(),targetCourse,target.dataset.lessonId,{restart:false}),{destination:`#training/${targetCourse.id}/session`});return;}
   if(action==='sound-toggle'){try{await feedbackSound.setMuted(!feedbackSound.muted);preferenceError='';}catch(e){preferenceError=e.message;}paint();return;}
   if(action.startsWith('clock-')){const c=course();if(!c||disabled())return;const command=action.slice(6),round=getQuizRounds(getSessionCourse(state(),c)).find(r=>r.id===getSession(state(),c)?.lessonId);await commit(setSessionClock(state(),c,command,{durationSeconds:round?.suggestedSeconds||120}));return;}

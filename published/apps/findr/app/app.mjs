@@ -1,5 +1,5 @@
 import {renderVirtualSites,mountVirtualContext,clearStaleVirtualContext,bindVirtualExit} from './virtual-sites.mjs?findr_release=0.47.7';
-import {createTrainingController} from './training.mjs?findr_release=sticky-rank';
+import {createTrainingController} from './training.mjs?findr_release=rank-backup';
 import {renderHeaderRank} from './training-ranks.mjs?findr_release=sticky-rank';
 import {mountOnlineUsage} from './online-usage-view.mjs';
 import {createInterfaceMotion} from './motion.mjs';

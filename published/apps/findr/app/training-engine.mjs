@@ -356,3 +356,42 @@ export function retryMissed(progress,course,{now,skills}={}) {
   state.session={id:`skill-practice:${state.history.length+1}`,lessonId:'skill-practice',title:'Practise missed skills',mode:'remediation',contentRevision:revision(course),startedAt:at,completedAt:null,index:0,phase:'task',feedback:null,queue:[...picked.values()].map(task=>sessionItem(state,task,true))};
   return next;
 }
+
+// A rank file only carries credited passes, never answers, sessions or panel snapshots.
+const backupCourses = courses => new Map(courses.filter(c=>!c.authorSupplied&&!c.libraryPackId).map(c=>[c.id,c]));
+export function rankCoursePasses(progress,courses){
+ validateProgress(progress);
+ return [...backupCourses(courses).values()].flatMap(c=>{
+   const state=progress.courses[c.id];
+   if(state?.version!==c.version)return [];
+   const results=creditedResults(state,c);
+   const passes=requiredTasks(c).filter(t=>results[t.id]?.passed).map(t=>({id:t.id,independent:results[t.id].independent}));
+   return passes.length?[{id:c.id,version:c.version,revision:revision(c),passes}]:[];
+ });
+}
+export function mergeRankCoursePasses(progress,rows,courses,now=Date.now()){
+ validateProgress(progress);
+ const catalogue=backupCourses(courses);
+ let added=0,skipped=0;
+ for(const row of rows){
+   const c=catalogue.get(row.id);
+   if(!c||c.version!==row.version||revision(c)!==row.revision){skipped+=row.passes.length;continue;}
+   const existing=progress.courses[c.id];
+   if(existing&&existing.version!==c.version){skipped+=row.passes.length;continue;}
+   const eligible=new Map(requiredTasks(c).map(t=>[t.id,t]));
+   const credited=existing?creditedResults(existing,c):{};
+   for(const pass of row.passes){
+     const t=eligible.get(pass.id);
+     if(!t){skipped++;continue;}
+     const prior=credited[t.id];
+     if(prior?.independent||prior?.passed&&!pass.independent)continue;
+     const state=progress.courses[c.id]??(progress.courses[c.id]=newCourseState(c,now));
+     const record=state.results[t.id]??(state.results[t.id]={taskId:t.id,skill:t.skill,kind:t.kind,attempts:[],passed:false,independent:false,helped:false});
+     record.attempts.push({at:now,correct:true,independent:pass.independent,helpLevel:pass.independent?0:1,contentRevision:revision(c),answer:null,review:false});
+     record.passed=true;record.independent||=pass.independent;record.helped||=!pass.independent;
+     state.updatedAt=now;progress.updatedAt=now;added++;
+   }
+ }
+ validateProgress(progress);
+ return {progress,added,skipped};
+}
