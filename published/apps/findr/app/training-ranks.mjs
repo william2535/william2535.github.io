@@ -94,6 +94,7 @@ export function validRankCycle(m){
  typeof m.season==='string'&&(m.prestige===0?m.season==='':/^[a-z0-9-]{8,80}$/i.test(m.season))&&
  Number.isSafeInteger(m.arcadeSeq)&&m.arcadeSeq>=0&&m.arcadeSeq<=10000000&&
  Number.isSafeInteger(m.arcadeDelta)&&Math.abs(m.arcadeDelta)<=m.arcadeSeq*10000&&
+ (m.boost===undefined||Number.isInteger(m.boost)&&m.boost>=0&&m.boost<=5)&&
  (m.badges===undefined||Array.isArray(m.badges)&&m.badges.length<=500&&new Set(m.badges.map(b=>b?.id)).size===m.badges.length&&m.badges.every(b=>typeof b?.id==='string'&&/^[a-z0-9][a-z0-9._:-]{0,159}$/i.test(b.id)&&Number.isSafeInteger(b.at)&&b.at>=0&&b.at<=8640000000000000))&&
  (m.walk===undefined||m.walk?.unlocked===true&&typeof m.walk.claimed==='boolean'&&Number.isSafeInteger(m.walk.deadline)&&m.walk.deadline>=0&&m.walk.deadline<=8640000000000000&&(m.walk.scenario===undefined||typeof m.walk.scenario==='string'&&/^[a-z0-9-]{1,40}$/.test(m.walk.scenario)));
 }
