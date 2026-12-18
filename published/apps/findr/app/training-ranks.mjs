@@ -174,24 +174,26 @@ export function revisionRankCredits(state,bank){
 export function revisionRankXP({quizzes=0,papers=0,mocks=0,xp:stored}={}){
  return stored??(quizzes*LESSON_XP+papers*150+mocks*100);
 }
-function weight(c,l){
+function legacyWeight(c,l){
  const required=l.tasks.filter(t=>t.required!==false).length;
- // The old 50 XP stays as the floor, so past completions never lose credit.
  return LESSON_XP+Math.min(50,5*Math.max(0,required-(l.id===c.finalCheck?.id?6:2)));
 }
+// A standard four-stage course starts at 1,500 XP; longer stages keep their existing weighting.
+const weight=(c,l)=>Math.round(legacyWeight(c,l)*7.5);
+const validCourseOffer=(amount,c,l)=>validOffer(amount,weight(c,l))||validOffer(amount,legacyWeight(c,l));
 const courseState=(p,c)=>p?.courses?.[c.id]?.version===c.version?p.courses[c.id]:null;
-const lessonAmount=(p,c,l)=>{const base=weight(c,l),value=courseState(p,c)?.rankOffer?.[l.id];return validOffer(value,base)?value:base;};
+const lessonAmount=(p,c,l)=>{const value=courseState(p,c)?.rankOffer?.[l.id];return validCourseOffer(value,c,l)?value:legacyWeight(c,l);};
 export function courseOfferRows(progress,courses){
  return courses.filter(included).map(c=>{
   const row=courseState(progress,c),list=lessons(c);
   const bounds=list.map(l=>{
-   const base=weight(c,l),fixed=validOffer(row?.rankOffer?.[l.id],base)||row&&lessonSummary(progress,c,l.id)?.complete;
+   const base=weight(c,l),fixed=validCourseOffer(row?.rankOffer?.[l.id],c,l)||row&&lessonSummary(progress,c,l.id)?.complete;
    return fixed?[lessonAmount(progress,c,l),lessonAmount(progress,c,l)]:[minRoll(base),maxRoll(base)];
   });
   return {key:'course:'+c.id,base:list.reduce((n,l)=>n+weight(c,l),0),title:c.includedCourse?c.title:c.model,
    rawMin:bounds.reduce((n,b)=>n+b[0],0),rawMax:bounds.reduce((n,b)=>n+b[1],0),
    earned:!!row&&list.every(l=>lessonSummary(progress,c,l.id)?.complete),
-   locked:!!row&&list.every(l=>validOffer(row.rankOffer?.[l.id],weight(c,l))),hot:row?.rankFire===true};
+   locked:!!row&&list.every(l=>validCourseOffer(row.rankOffer?.[l.id],c,l)),hot:row?.rankFire===true};
  });
 }
 export function courseFire(progress,c,deck){
@@ -206,7 +208,7 @@ export function courseOffer(progress,c,deck){
  const row=courseState(progress,c);
  const amounts=list.map(l=>{
   const base=weight(c,l),stored=row?.rankOffer?.[l.id];
-  const fixed=validOffer(stored,base)||row&&lessonSummary(progress,c,l.id)?.complete;
+  const fixed=validCourseOffer(stored,c,l)||row&&lessonSummary(progress,c,l.id)?.complete;
   const min=minRoll(base),max=courseFire(progress,c,deck)?Math.ceil(maxRoll(base)*110/100):maxRoll(base);
   const amount=fixed?lessonAmount(progress,c,l):Math.max(min,Math.min(max,Math.round(base*target/total)));
   return {id:l.id,fixed,min,max,amount};
@@ -234,8 +236,8 @@ export function restoreCourseAwards(progress,c,previouslyComplete,amounts={}){
  if(!row)return;
  for(const l of lessons(c)){
   if(Object.hasOwn(previouslyComplete,l.id)||!lessonSummary(progress,c,l.id)?.complete)continue;
-  const base=weight(c,l),amount=amounts[l.id];
-  (row.rankOffer??={})[l.id]=validOffer(amount,base)?amount:base;
+  const amount=amounts[l.id];
+  (row.rankOffer??={})[l.id]=validCourseOffer(amount,c,l)?amount:legacyWeight(c,l);
  }
 }
 export function fieldRank(progress,courses,revision={}) {
@@ -304,7 +306,7 @@ export function renderXpGuide(){
    <div><dt>5-minute quiz</dt><dd>Get every answer right first time · ${LESSON_XP} base · ${range(LESSON_XP)} before fire</dd></div>
    <div><dt>Quick mock</dt><dd>Finish the mock · ${base} base · ${range(base)} before fire</dd></div>
    <div><dt>Full mock paper</dt><dd>Pass ${FULL_PAPER_PASS}/60 · ${base} base · ${range(base)} before fire</dd></div>
-   <div><dt>Built-in panel course</dt><dd>${LESSON_XP}–${LESSON_XP+50} base per required lesson or final check: start at 50, add 5 per required task after the first 2 (first 6 for the final check), cap at 100. The course badge adds those rewards together.</dd></div>
+   <div><dt>Built-in panel course</dt><dd>A standard full course starts at 1,500 XP (${range(1500)} before fire). Longer courses have a higher base. The course badge adds up the lesson and final-check rewards, not a separate payout. Previously locked offers and earned XP are kept.</dd></div>
   </dl>
   <p class="training-xp-fine">Offers rotate when you reopen a list. The three highest available in each list get fire; ties go alphabetically. Accepted ranks can’t drop. Spending XP in the arcade can lower your level, and every level-up clears your spendable balance. A Bonus Lab win pays 10,000 XP and can advance at most one level; its level credit tapers at higher levels. A fresh repeat quiz can earn base XP once a day if every answer is right first time. A fresh mock repeat can also earn base XP once a day. Each accepted rank raises the next level targets. Imported courses and App Hub videos don’t count towards FINDR rank.</p>
  </aside>`;
