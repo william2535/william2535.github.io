@@ -144,6 +144,11 @@ export function registerRevisionReplay(previous,next,bank,completed,now=Date.now
  if(!changed)return next;
  return {...next,rankMeta:{...meta,replayXP:replay,replayDays:days,arcadeSeq:meta.arcadeSeq+1}};
 }
+export function nextCreditQuiz(state,bank,rows=bank?.quizzes??[],now=Date.now()){
+ const seen=new Set(quizRankIds(state,bank)),days=rankCycle(state).replayDays??{},day=new Date(now).toISOString().slice(0,10);
+ const item=rows.find(q=>!seen.has(q.id))??rows.find(q=>days['quiz:'+q.id]!==day);
+ return item?{id:item.id,title:item.title,replay:seen.has(item.id)}:null;
+}
 export function revisionRankCredits(state,bank){
  const meta=rankCycle(state);
  const result={xp:meta.replayXP??0,rankMeta:meta,engaged:!!state?.runs?.some(r=>Object.keys(r.answers??{}).length>0)};
@@ -153,6 +158,7 @@ export function revisionRankCredits(state,bank){
  }
  const mockSet=new Set((bank?.mocks??[]).map(m=>m.id));
  const quickDone=new Set([...quickMockRankIds(state,bank),...(state?.runs??[]).filter(r=>r.kind==='mock'&&!r.parentRunId&&r.status==='completed'&&mockSet.has(r.mockId)).map(r=>r.mockId)]);
+ result.nextQuiz=nextCreditQuiz(state,bank);
  result.requirements=[{label:'quiz sections',done:result.quizzes,total:bank?.quizzes?.length??0},{label:'quick mocks',done:quickDone.size,total:mockSet.size},{label:'full papers passed',done:result.papers,total:bank?.papers?.length??0}];
  return result;
 }
