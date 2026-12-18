@@ -1,5 +1,5 @@
 import {SURPRISE_ID,SURPRISE_LESSON,SURPRISE_XP,createSurprise,savedSurprise,eligibleSurprise,surprisePool} from './training-surprise.mjs?findr_release=surprise-round';
-import {createXpBreakShop,SHOP_ITEMS} from './xp-break-shop.mjs?findr_release=break-shop';
+import {createXpBreakShop,SHOP_ITEMS} from './xp-break-shop.mjs?findr_release=full-shop';
 import {renderXpWalkBonus,createXpWalkBonusController,BONUS_SCENARIOS} from './xp-walk-bonus.mjs?findr_release=bonus-rematch';
 import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotResult,settleArcadeSpin,uniformDraw} from './xp-arcade.mjs?findr_release=reel-depth';
 import {setting as readRankSetting,openDB as openRankDB} from './db.mjs';

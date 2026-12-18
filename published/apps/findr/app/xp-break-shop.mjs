@@ -52,6 +52,7 @@ export function createXpBreakShop({app,balance,purchase,canOpen}){
  const message=words=>{if(dialog)dialog.querySelector('[data-shop-status]').textContent=words;};
  function reset(words=''){
   clearTimeout(timer);
+  dialog.classList.remove('is-first-person');
   dialog.querySelector('[data-shop-body]').innerHTML=catalogue;
   buttons();message(words);
  }
@@ -89,6 +90,7 @@ export function createXpBreakShop({app,balance,purchase,canOpen}){
     await purchase(id);
     if(d!==dialog||!d.open||!d.isConnected)return;
     message(item.action+' · '+fmt(item.cost)+' spent');
+    dialog.classList.add('is-first-person');
     dialog.querySelector('[data-shop-body]').innerHTML=scene(id,item);
     dialog.querySelector('[data-shop-back]').focus({preventScroll:true});
     const target=dialog.querySelector('[data-shop-scene]');

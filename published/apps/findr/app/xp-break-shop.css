@@ -34,3 +34,19 @@
  @keyframes findr-raise-cig{0%{transform:translate(16%,54%) rotate(4deg)}28%{transform:translate(-14%,1%) rotate(-8deg)}43%,55%{transform:translate(-29%,-20%) rotate(-19deg) scale(1.19)}78%{transform:translate(-3%,16%)}100%{transform:translate(12%,68%)}}
  @keyframes findr-drift{0%{opacity:0;transform:translateY(30%) scale(.5)}32%{opacity:.64}100%{opacity:0;transform:translate(25%,-100%) scale(1.72)}}
 }
+
+/* A purchase temporarily expands the same dialog; the catalogue remains compact. */
+dialog.findr-shop.is-first-person{position:fixed;inset:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;overflow:hidden;isolation:isolate}
+.findr-shop.is-first-person .findr-shop__shell{padding:0;height:100%;position:relative}
+.findr-shop.is-first-person .findr-shop__scene{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;max-height:none;border:0;border-radius:0}
+.findr-shop.is-first-person .findr-shop__scene::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#0008,transparent 26%,transparent 66%,#0009)}
+.findr-shop.is-first-person .findr-shop__head{position:absolute;inset:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) auto max(12px,env(safe-area-inset-left));z-index:3;pointer-events:none}
+.findr-shop.is-first-person .findr-shop__head>div{padding:.48rem .75rem;background:#07090ce8;border:1px solid #8f703c;border-radius:10px}
+.findr-shop.is-first-person .findr-shop__head h2{font-size:clamp(1rem,4vw,1.35rem);margin:0}
+.findr-shop.is-first-person .findr-shop__close{pointer-events:auto;background:#0b0908ed}
+.findr-shop.is-first-person .findr-shop__balance{display:none}
+.findr-shop.is-first-person .findr-shop__tag{top:calc(max(12px,env(safe-area-inset-top)) + 70px);left:max(12px,env(safe-area-inset-left))}
+.findr-shop.is-first-person .findr-shop__hand{width:min(85vw,69vh);right:0;bottom:-8%}
+.findr-shop.is-first-person [data-shop-status]{position:absolute;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 55px);transform:translateX(-50%);z-index:3;min-height:0;margin:0;width:max-content;max-width:calc(100% - 30px);box-sizing:border-box;padding:.4rem .65rem;border-radius:8px;background:#0b0908e8;text-align:center}
+.findr-shop.is-first-person .findr-shop__back{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;background:#ffdd64;color:#141006;border-color:#ffdf77;min-width:140px}
+@media(orientation:landscape){.findr-shop.is-first-person .findr-shop__hand{right:14%;width:min(54vw,80vh);bottom:-18%}}
