@@ -1,10 +1,10 @@
 import {createCourseLibrary} from './training-catalogue.mjs';
 import {createTrainingStore} from './training-store.mjs';
-import {quizRankIds,paperRankIds,paperRankPass,revisionRankCredits,revisionRankXP,fieldRank,fieldRankTitle} from './training-ranks.mjs?findr_release=sticky-rank';
+import {quizRankIds,paperRankIds,paperRankPass,revisionRankCredits,revisionRankXP,fieldRank,fieldRankTitle,renderXpRosette} from './training-ranks.mjs?findr_release=oled-xp';
 import {setting,setSetting,compareAndSetSetting} from './db.mjs';
 import {validateFessBank,createFessPersistence,createFessRun,answerFessQuestion,advanceFessQuestion,fessScore,retryFessMissed,markFessUnderstood,confirmFessUnderstanding,fessUnderstanding} from './fess-mock-engine.mjs?findr_release=weighted-xp';
 import {createFessPaper,answerFessPaper,navigateFessPaper,finishFessPaper,paperRemainingMs,paperScore} from './fess-paper-engine.mjs';
-import {paperClock,revisionTabs,paperHome,paperQuestion,paperReview,renderXpRosette} from './fess-papers-view.mjs?findr_release=xp-rosettes';
+import {paperClock,revisionTabs,paperHome,paperQuestion,paperReview} from './fess-papers-view.mjs?findr_release=oled-xp';
 import {createFessAudio} from './fess-audio.mjs';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

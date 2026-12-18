@@ -58,11 +58,18 @@ export function fieldRank(progress,courses,revision={}) {
   if(total>0)for(let i=1;i<marks.length;i++)if(marks[i]>0 && credits>=marks[i])index=i;
   return {cleared,total,credits,index,marks,earned};
 }
+export function renderXpRosette(amount,earned=false,kind='quiz'){
+  if(!Number.isSafeInteger(amount)||amount<1)return '';
+  const labels={quiz:'for completing this quiz',paper:'on your first pass',lesson:'for completing this lesson',course:'across all required lessons'};
+  const label=earned?xp(amount)+' earned':'Earn '+xp(amount)+' '+labels[kind];
+  const caption=earned?'XP EARNED':kind==='course'?'XP TOTAL':'XP';
+  return '<span class="findr-xp-rosette'+(earned?' is-earned':'')+(kind==='paper'?' is-paper':'')+'" role="img" aria-label="'+label+'" title="'+label+'"><span class="findr-xp-rosette__flare" aria-hidden="true">'+(earned?'✓':'✦')+'</span><span class="findr-xp-rosette__text" aria-hidden="true"><strong>'+(earned||kind==='course'?'':'+')+amount+'</strong><small>'+caption+'</small></span></span>';
+}
 export function lessonRankXP(progress,c,lessonId) {
   if(!included(c)||!lessons(c).some(l=>l.id===lessonId))return '';
   const amount=weight(c,lessons(c).find(l=>l.id===lessonId));
   const complete=!!lessonSummary(progress,c,lessonId)?.complete;
-  return '<span class="training-lesson-xp'+(complete?' is-earned':'')+'">'+(complete?xp(amount)+' earned':'+'+xp(amount))+'</span>';
+  return renderXpRosette(amount,complete,'lesson');
 }
 export function renderHeaderRank(progress,courses,revision) {
  const {index,earned,total}=fieldRank(progress,courses,revision);

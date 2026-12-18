@@ -1,6 +1,6 @@
 import {setting as readRankSetting,openDB as openRankDB} from './db.mjs';
 import {FESS_STORE_KEY,validateFessStore} from './fess-mock-engine.mjs';
-import {renderFieldRank,lessonRankXP,fieldRank,fieldRankTitle,courseRankXP,quizRankIds,paperRankIds,revisionRankCredits} from './training-ranks.mjs?findr_release=sticky-rank';
+import {renderFieldRank,lessonRankXP,fieldRank,fieldRankTitle,courseRankXP,renderXpRosette,quizRankIds,paperRankIds,revisionRankCredits} from './training-ranks.mjs?findr_release=oled-xp';
 import {createCoach,explain} from './training-coach.mjs?findr_release=0.47.9-training-practice';
 import {renderCourseMenuDrills,renderCoursePriorityPractice,prepareCourseMenuMap} from './training-menu-map.mjs';
 import {createTrainingFeedback} from './training-feedback.mjs';
@@ -173,7 +173,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  }
  function courseCard(c){
   const s=courseSummary(state(),c);
-  return `<a class="training-course-card" href="#training/${esc(c.id)}" data-course-id="${esc(c.id)}">${courseCover(c)}<h4>${esc(c.includedCourse?c.title:c.model)}</h4>${c.includedCourse?`<small>${esc(c.model)}</small>`:''}${c.authorSupplied?'<span class="training-author-label">Author-supplied course</span>':''}<p>${esc(c.shortDescription||c.scope)}</p><progress value="${s.passed}" max="${s.required}" aria-label="${esc(c.model)} course progress"></progress><span class="training-course-status">${statusText(s.status)}${s.passed?' · '+s.passed+'/'+s.required:''}</span>${courseRankXP(c)?'<small class="training-lesson-xp">'+courseRankXP(c)+' XP total</small>':''}${s.complete?'<span class="training-badge-earned">✓ Panel badge earned</span>':''}</a>`;
+  return `<a class="training-course-card" href="#training/${esc(c.id)}" data-course-id="${esc(c.id)}">${courseCover(c)}<h4>${esc(c.includedCourse?c.title:c.model)}</h4>${c.includedCourse?`<small>${esc(c.model)}</small>`:''}${c.authorSupplied?'<span class="training-author-label">Author-supplied course</span>':''}<p>${esc(c.shortDescription||c.scope)}</p><progress value="${s.passed}" max="${s.required}" aria-label="${esc(c.model)} course progress"></progress><span class="training-course-status">${statusText(s.status)}${s.passed?' · '+s.passed+'/'+s.required:''}</span>${courseRankXP(c)?renderXpRosette(courseRankXP(c),s.complete,'course'):''}${s.complete?'<span class="training-badge-earned">✓ Panel badge earned</span>':''}</a>`;
  }
  const coach=createCoach({board,esc,paint,fetcher,downloadJSON,app});
  function catalogueResults(){
