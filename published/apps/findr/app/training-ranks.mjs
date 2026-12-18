@@ -8,7 +8,14 @@ export const fieldRankTitle=index=>names[index];
 const xp = n => n.toLocaleString('en-GB')+' XP';
 const included = c => !c.authorSupplied && !c.libraryPackId;
 const lessons = c => [...c.lessons,c.finalCheck].filter(l => l?.tasks.some(task=>task.required!==false));
-export function fieldRank(progress,courses) {
+// Only complete original five-minute sections count. Their stable IDs prevent repeat XP.
+export function quizRankIds(state,bank) {
+  const allowed=new Set((bank?.quizzes||[]).map(q=>q.id));
+  const ledger=Array.isArray(state?.rankQuizCredits)?state.rankQuizCredits:[];
+  const runs=Array.isArray(state?.runs)?state.runs:[];
+  return [...new Set([...ledger,...runs.filter(r=>r.kind==='quiz'&&r.status==='completed'&&!r.parentRunId&&r.questions?.length&&r.questions.every(q=>r.answers?.[q.id]?.completed)).map(r=>r.mockId)].filter(id=>allowed.has(id)))];
+}
+export function fieldRank(progress,courses,quizzes=0) {
   let cleared=0,total=0;
   const seen=new Set();
   for(const c of courses) {
@@ -18,29 +25,30 @@ export function fieldRank(progress,courses) {
     total+=list.length;
     if(progress?.courses?.[c.id]) cleared+=list.filter(l=>lessonSummary(progress,c,l.id)?.complete).length;
   }
-  // The final patch always requires every included lesson. Extra intermediate
+  // Keep the training XP milestones; completed revision sections are another way to reach them. Extra intermediate
   // tiers that cannot fit a partial catalogue are not duplicated in the ladder.
   const marks=milestones.map((m,i)=>i ? Math.min(m,Math.max(0,total-(milestones.length-i))) : 0);
   marks.push(total);
+  const credits=cleared+Math.max(0,Number.isInteger(quizzes)?quizzes:0);
   let index=0;
-  if(total>0)for(let i=1;i<marks.length;i++)if(marks[i]>0 && cleared>=marks[i])index=i;
-  return {cleared,total,index,marks,earned:cleared*LESSON_XP};
+  if(total>0)for(let i=1;i<marks.length;i++)if(marks[i]>0 && credits>=marks[i])index=i;
+  return {cleared,total,credits,index,marks,earned:credits*LESSON_XP};
 }
 export function lessonRankXP(progress,c,lessonId) {
   if(!included(c)||!lessons(c).some(l=>l.id===lessonId))return '';
   const complete=!!lessonSummary(progress,c,lessonId)?.complete;
   return '<span class="training-lesson-xp'+(complete?' is-earned':'')+'">'+(complete?'50 XP earned':'+50 XP')+'</span>';
 }
-export function renderFieldRank(progress,courses,{open=false}={}) {
-  const {cleared,total,index,marks,earned}=fieldRank(progress,courses);
+export function renderFieldRank(progress,courses,{open=false,quizzes=0}={}) {
+  const {cleared,total,credits,index,marks,earned}=fieldRank(progress,courses,quizzes);
   if(!total)return '';
   const icon=(i,size)=>'<img width="'+size+'" height="'+size+'" alt="" src="'+icons[i]+'">';
   const until=marks[index+1];
   const span=Math.max(1,(until??total)-marks[index]);
-  const fill=until===undefined?100:Math.min(100,100*(cleared-marks[index])/span);
+  const fill=until===undefined?100:Math.min(100,100*(credits-marks[index])/span);
   return '<details class="training-field-rank"'+(open?' open':'')+'><summary>'+icon(index,40)+'<span><small>FINDR TRAINING · RANK '+(index+1)+'</small><strong>'+names[index]+'</strong></span><span class="training-rank-total">'+xp(earned)+'</span></summary>'+
-    '<div class="training-rank-body"><p><strong>'+cleared+' / '+total+'</strong> lessons complete'+(until===undefined?' · Top rank reached':' · '+xp((until-cleared)*LESSON_XP)+' to '+names[index+1])+'</p>'+
+    '<div class="training-rank-body"><p><strong>'+cleared+' / '+total+'</strong> lessons complete · <strong>'+quizzes+'</strong> quiz '+(quizzes===1?'section':'sections')+' complete'+(until===undefined?' · Top rank reached':' · '+xp((until-credits)*LESSON_XP)+' to '+names[index+1])+'</p>'+
     '<progress value="'+fill+'" max="100" aria-label="Progress to next rank"></progress>'+
     '<ol>'+names.map((name,i)=>i>0&&i<names.length-1&&marks[i]===0?'':'<li'+(i===index?' aria-current="step"':'')+'>'+icon(i,26)+'<span>'+name+'</span><small>'+xp(marks[i]*LESSON_XP)+'</small></li>').join('')+'</ol>'+
-    '<p>Earn 50 XP once for each FINDR lesson or final check you complete, even with hints. Optional quizzes, repeats and imported courses don’t add XP. Separate from App Hub video XP. This is a practice rank, not a qualification.</p></div></details>';
+    '<p>Earn 50 XP once per included FINDR lesson or final check and once per completed five-minute quiz section. Repeats, quick mocks, timed papers and imported courses don’t add XP. Separate from App Hub video XP. Practice rank, not a qualification.</p></div></details>';
 }
