@@ -37,13 +37,13 @@ export function advanceWalkPanel(screen, cursor, action, scenario = 'walk-test')
 }
 
 function body(state, panel, now) {
-  if (state.claimed) return '<p class="findr-walk-bonus__message">Challenge complete. +10,000 XP claimed this Prestige run.</p>';
+  if (state.claimed) return '<p class="findr-walk-bonus__message">Challenge complete. +10,000 XP claimed. Reach a new level and match three FINDR logos to play again.</p>';
   if (!state.unlocked) return '<p class="findr-walk-bonus__message">Locked. Match three FINDR logos to unlock this challenge.</p>';
   if (state.expired || !(state.deadline > now)) {
     const expired = state.expired || state.deadline > 0;
     const assigned = Object.hasOwn(BONUS_SCENARIOS,state.scenario) ? BONUS_SCENARIOS[state.scenario] : null;
     return `${assigned?`<p class="findr-walk-bonus__mission">Your draw: <strong>${assigned[0]}</strong></p>`:''}
-    <p class="findr-walk-bonus__message">${expired ? 'Time’s up. Retry the same challenge without another spin.' : 'You have 60 seconds once you start, with 10,000 XP for a clear. One reward per Prestige run.'} The timer keeps running if you leave.</p>
+    <p class="findr-walk-bonus__message">${expired ? 'Time’s up. Retry the same challenge without another spin.' : 'You have 60 seconds once you start, with 10,000 XP for a clear. One reward per level.'} The timer keeps running if you leave.</p>
     <div class="findr-walk-bonus__choices"><button type="button" data-walk-bonus-action="start">${expired?'Retry challenge':assigned?'Start challenge':'Draw and start challenge'}</button></div>`;
   }
   const scenario = Object.hasOwn(BONUS_SCENARIOS,state.scenario) ? state.scenario : 'walk-test';
@@ -170,7 +170,7 @@ export function createXpWalkBonusController({app,getState,start,claim,onRankChan
         if (next.claimed) {
           onRankChange();
           const liveStatus = app.querySelector('[data-walk-bonus-status]');
-          if (liveStatus) liveStatus.textContent = 'Challenge complete. 10,000 XP awarded.';
+          if (liveStatus) liveStatus.textContent = 'Challenge complete. 10,000 XP awarded.'+(next.levelUp?' Level '+next.levelUp+' reached. Spendable XP reset.':'');
         }
       } catch {
         if (status) status.textContent = 'Couldn’t save the challenge. Check your device storage and try again.';

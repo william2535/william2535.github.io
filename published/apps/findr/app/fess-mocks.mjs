@@ -1,6 +1,6 @@
 import {createCourseLibrary} from './training-catalogue.mjs';
 import {createTrainingStore} from './training-store.mjs';
-import {quizRankIds,paperRankIds,paperRankPass,revisionRankCredits,revisionRankXP,fieldRank,fieldRankTitle,renderXpRosette,rotateOffers,rankBucketIds,savedRevisionXP,captureRevisionAwards,rankCycle,validOffer,FULL_PAPER_XP} from './training-ranks.mjs?findr_release=prestige-slot';
+import {quizRankIds,paperRankIds,paperRankPass,revisionRankCredits,revisionRankXP,fieldRank,fieldRankTitle,renderXpRosette,rotateOffers,rankBucketIds,savedRevisionXP,captureRevisionAwards,registerRevisionReplay,rankCycle,settleLevelWallet,validOffer,FULL_PAPER_XP} from './training-ranks.mjs?findr_release=rank-levels';
 import {setting,setSetting,compareAndSetSetting} from './db.mjs';
 import {validateFessBank,createFessPersistence,createFessRun,answerFessQuestion,advanceFessQuestion,fessScore,retryFessMissed,markFessUnderstood,confirmFessUnderstanding,fessUnderstanding} from './fess-mock-engine.mjs?findr_release=weighted-xp';
 import {createFessPaper,answerFessPaper,navigateFessPaper,finishFessPaper,paperRemainingMs,paperScore} from './fess-paper-engine.mjs';
@@ -108,7 +108,7 @@ export function createFessMocksController({app,toast=()=>{},read=setting,write=s
   for(const [id,value] of newById)if(!oldById.has(id))edits.set(id,{old:undefined,value});
   const soundChanged=before.soundEnabled!==next.soundEnabled;
   return latest=>{
-   if(rankCycle(latest).season!==rankCycle(before).season)return null;
+   if(rankCycle(latest).season!==rankCycle(before).season||(rankCycle(latest).rank??0)!==(rankCycle(before).rank??0))return null;
    const rows=new Map(latest.runs.map(r=>[r.id,r]));
    let activeRunId=latest.activeRunId;
    for(const [id,{old,value}] of edits){
@@ -126,7 +126,12 @@ export function createFessMocksController({app,toast=()=>{},read=setting,write=s
    if(passed.length)result.rankPaperCredits=passed;
    result.rankMockCredits=rankBucketIds(result,bank,'mock');
    result.rankAwards=captureRevisionAwards(latest,result,bank);
-   return result;
+   const updated=registerRevisionReplay(latest,result,bank,[...edits.values()].filter(e=>e.value?.status==='completed'&&e.old?.status!=='completed').map(e=>e.value));
+   if(updated===result||!rankContext)return updated;
+   const oldField=fieldRank(rankContext.progress,rankContext.courses,revisionRankCredits(latest,bank));
+   const newField=fieldRank(rankContext.progress,rankContext.courses,revisionRankCredits(updated,bank));
+   updated.rankMeta=settleLevelWallet(updated.rankMeta,oldField,newField);
+   return updated;
   };
  }
  async function commit(next,{destination}={}){
@@ -148,7 +153,7 @@ export function createFessMocksController({app,toast=()=>{},read=setting,write=s
    if(award>0&&active()){
     const oldRank=rankContext&&fieldRank(rankContext.progress,rankContext.courses,before);
     const newRank=rankContext&&fieldRank(rankContext.progress,rankContext.courses,earned);
-    toast(newRank&&newRank.index>oldRank.index?'Rank unlocked: '+fieldRankTitle(newRank.index):'+'+award+' FINDR XP');
+    toast(newRank&&newRank.index>oldRank.index?'Level '+newRank.level+' unlocked':'+'+award+' FINDR XP');
    }
    if(pendingDestination){const destination=pendingDestination;pendingDestination=null;if(active()&&viewId===pendingOrigin)location.hash=destination;}
    return true;

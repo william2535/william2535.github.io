@@ -96,7 +96,7 @@ async function animateReels(scope,reels){
 const describe=(roll,receipt)=>{
  const boosted=receipt.multiplier===2?'2× boost · ':'';
  if(roll.kind==='pair')return 'Two matching panels: 15 XP refunded. 2× winnings for the next five spins.';
- if(roll.kind==='logo')return receipt.newBonus?'Three FINDR logos! Bonus Lab unlocked. 15 XP returned.':'Three FINDR logos. 15 XP returned. Bonus Lab unlocks once per Prestige run.';
+ if(roll.kind==='logo')return receipt.newBonus?'Three FINDR logos! Bonus Lab unlocked. 15 XP returned.':'Three FINDR logos. 15 XP returned. A new level can unlock another Bonus Lab.';
  if(roll.kind==='combo')return 'Same maker, three different emulators. 15 XP returned.';
  if(roll.kind==='jackpot')return boosted+'Jackpot: '+fmt(receipt.paid)+' XP paid.';
  if(roll.kind==='menu')return boosted+panelsById.get(roll.panelId).title+' match: '+fmt(receipt.paid)+' XP paid.';
@@ -114,10 +114,10 @@ export function renderXpArcade(balance,boost=0){
  <div class="findr-arcade__cardfooter"><span>${ARCADE_PANELS.length} emulators · one linked draw across three reels</span><button class="secondary" type="button" data-xp-arcade="slot"${broke?' disabled':''}>Spin for 15 XP</button></div>
  <div class="findr-arcade__result" data-arcade-result="slot" role="status" aria-live="polite"></div>
  <details class="findr-arcade__paytable"><summary>Paytable &amp; odds</summary>
- <p>Most spins cost more XP than they pay. On average a spin pays about 13 XP back from the 15 XP stake with the pair boost, excluding the one-off Bonus Lab challenge.</p>
+ <p>Most spins cost more XP than they pay. On average a spin pays about 13 XP back from the 15 XP stake with the pair boost, excluding the Bonus Lab challenge.</p>
  <ul><li><strong>73% Panel match:</strong> three of the same emulator pay 1 XP for each entry in its published Menu Map. Smaller maps land more often. Some matches pay less than the 15 XP stake.</li>
  <li><strong>8% Maker combo:</strong> three different models from one maker return 15 XP.</li>
- <li><strong>2% FINDR logos:</strong> three logos return 15 XP and unlock the Bonus Lab once per Prestige run.</li>
+ <li><strong>2% FINDR logos:</strong> three logos return 15 XP and can unlock the Bonus Lab once per level.</li>
  <li><strong>0.05% Jackpot:</strong> three gold 5K tiles pay 5,000 XP total.</li><li><strong>5% Pair:</strong> exactly two identical panels refund 15 XP and give 2× panel and jackpot prizes on the next five spins. A new pair refreshes the boost to five; it doesn’t stack. Refunds and Bonus Lab XP aren’t doubled.</li><li><strong>11.95% No match:</strong> lose the 15 XP stake.</li></ul>
  <details><summary>All panel payouts</summary><ul>${ARCADE_PANELS.map(p=>'<li>'+esc(p.title)+' · '+fmt(p.menus)+' XP</li>').join('')}</ul></details>
  </details>
@@ -151,7 +151,7 @@ export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=
      outlet.textContent='Reels spinning…';
      await animateReels(scope,reels);
      scope.querySelector('.findr-reels').dataset.result=receipt.kind;
-     outlet.textContent=describe(receipt,saved);
+     outlet.textContent=describe(receipt,saved)+(saved.levelUp?' Level '+saved.levelUp+' reached. Spendable XP reset.':'');
     }
    }catch(e){if(app.contains(scope))outlet.textContent=e?.message||'Could not save the spin.';}
    finally{
