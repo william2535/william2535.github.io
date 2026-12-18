@@ -5,12 +5,26 @@ import {createCoach,explain} from './training-coach.mjs?findr_release=0.47.9-tra
 import {renderCourseMenuDrills,renderCoursePriorityPractice,prepareCourseMenuMap} from './training-menu-map.mjs';
 import {createTrainingFeedback} from './training-feedback.mjs';
 import {renderFireFace,applyTrainingFaceZoom} from './training-fire-face.mjs';
-import {createProgress,validateProgress,pauseRestoredClocks,rankCoursePasses,mergeRankCoursePasses,validateCourse,startLesson,getSession,currentTask,currentAttempt,saveSimulatorState,recordAttempt,recordHelp,retryTask,nextTask,retryMissed,courseSummary,lessonSummary,getSessionCourse,getQuizRounds,startQuizRound,setSessionClock,clockStatus,getResumableLesson,checkpointRunningClocks} from './training-engine.mjs?findr_release=rank-backup';
+import {createProgress,validateProgress,pauseRestoredClocks,courseBadgeUnlockedAt,rankCoursePasses,mergeRankCoursePasses,validateCourse,startLesson,getSession,currentTask,currentAttempt,saveSimulatorState,recordAttempt,recordHelp,retryTask,nextTask,retryMissed,courseSummary,lessonSummary,getSessionCourse,getQuizRounds,startQuizRound,setSessionClock,clockStatus,getResumableLesson,checkpointRunningClocks} from './training-engine.mjs?findr_release=course-badge-rack';
 import {createCourseLibrary,readCoursePack,courseSimulatorIds} from './training-catalogue.mjs';
 import {createTrainingStore,TRAINING_STORAGE_KEY} from './training-store.mjs?findr_release=training-write-guard';
 import {getSimulator,createSimulation,transitionSimulation,simulationView,controlsFor,checkSimulation,simulatorKey,findSimulationHint,prepareTrainingSimulators} from './training-simulator.mjs';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Stable, pseudo-random colour per course ID; a device or reload never rerolls it.
+const patchHue=id=>{let seed=2166136261;for(const char of id)seed=Math.imul(seed^char.charCodeAt(0),16777619);return (seed>>>0)%360;};
+const courseOrder=(a,b)=>a.at-b.at||a.c.id.localeCompare(b.c.id);
+function paintHeaderRack(rack,progress,courses){
+ if(!rack)return;
+ const earned=courses.map(c=>({c,at:courseBadgeUnlockedAt(progress,c)})).filter(row=>row.at!==null).sort(courseOrder);
+ const key=JSON.stringify(earned.map(({c})=>[c.id,c.model,c.trainerId]));
+ if(rack.dataset.badges===key)return;
+ rack.dataset.badges=key;rack.hidden=!earned.length;
+ const name=earned.length+' unlocked course '+(earned.length===1?'badge':'badges')+' · View collection';
+ rack.setAttribute('aria-label',name);rack.title=name;
+ rack.innerHTML='<span class="findr-rack-grid" aria-hidden="true">'+earned.map(({c})=>'<span class="findr-rack-badge" title="'+esc(c.model)+'" data-earned-badge="'+esc(c.id)+'" style="--findr-patch-hue:'+patchHue(c.id)+'">'+courseCover(c)+'</span>').join('')+'</span>';
+ rack.scrollLeft=0;
+}
 const statusText=status=>({independent:'Passed independently',helped:'Completed with help','in-progress':'In progress','not-started':'Ready to start'})[status]||'Ready to start';
 const phases=['Meet the panel','Guided practice','Mixed practice','Final check'];
 const featuredCourseIds=['field-cast-zfp-service','field-gent-vigilon-service','mxpro5-mx5404','sentri-one'];
@@ -67,7 +81,7 @@ function validateRankFile(raw){
  if(raw.version===2&&(!ids(raw.mocks)||!['quiz','mock','paper'].every(kind=>awards(raw.awards?.[kind]))||raw.courses.some(row=>!awards(row?.awards))))fail();
  const seen=new Set();
  for(const row of raw.courses){
-  if(!isRankId(row?.id)||seen.has(row.id)||!Number.isSafeInteger(row.version)||row.version<1||!Number.isSafeInteger(row.revision)||row.revision<1||!Array.isArray(row.passes)||row.passes.some(p=>typeof p?.independent!=='boolean')||!ids(row.passes.map(p=>p.id)))fail();
+  if(!isRankId(row?.id)||seen.has(row.id)||!Number.isSafeInteger(row.version)||row.version<1||!Number.isSafeInteger(row.revision)||row.revision<1||row.unlockedAt!==undefined&&(!Number.isSafeInteger(row.unlockedAt)||row.unlockedAt<0||row.unlockedAt>8640000000000000)||!Array.isArray(row.passes)||row.passes.some(p=>typeof p?.independent!=='boolean')||!ids(row.passes.map(p=>p.id)))fail();
   seen.add(row.id);
  }
  return raw;
@@ -132,7 +146,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  function saveStatus(){return `<div class="training-save ${error?'has-error':''}" role="status" id="training-save-status">${busy?'Saving progress…':error?esc(error):'Progress saved on this device.'}${saveConflict?'':pending?'<button class="secondary" data-training-action="retry-save">Retry saving</button>':''}</div>`;}
  function courseBadge(c,{earned=false,patchIndex}={}){
   const id='findr-course-patch-'+patchIndex;
-  return `<span class="training-panel-badge ${earned?'is-earned':''}">
+  return `<span class="training-panel-badge ${earned?'is-earned':''}" ${earned?'style="--findr-patch-hue:'+patchHue(c.id)+'"':''}>
    <span class="training-patch-face" aria-hidden="true">
     <svg class="training-patch-art" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" focusable="false">
      <defs>
@@ -165,8 +179,8 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   return `<a href="${profileRoute}" class="training-badge-earned" aria-label="Panel badge earned. View Training Profile">✓ Panel badge earned</a>`;
  }
  function trainingProfile(){
-  const entries=bank.courses.map((c,patchIndex)=>({c,patchIndex,earned:!!progress?.courses?.[c.id]&&courseSummary(progress,c).complete}));
-  const earned=entries.filter(e=>e.earned);
+  const entries=bank.courses.map((c,patchIndex)=>{const at=courseBadgeUnlockedAt(progress,c);return {c,patchIndex,at,earned:at!==null};});
+  const earned=entries.filter(e=>e.earned).sort(courseOrder);
   const cards=(rows)=>rows.map(({c,patchIndex,earned})=>`<a class="training-badge-card" data-panel-badge="${esc(c.id)}" href="#training/${esc(c.id)}">${courseBadge(c,{earned,patchIndex})}<strong>${esc(c.model)}</strong><small>${esc(c.title===c.model?c.manufacturer:c.title)}${c.authorSupplied?' · Imported course':''}</small></a>`).join('');
   return `<a class="training-back" href="#training">Training courses</a><header class="training-hero"><div class="eyebrow">FINDR / YOUR PRACTICE RECORD</div><h1>Training Profile</h1><p>Your rank and panel badges are saved on this device. No account required.</p></header>${renderFieldRank(progress,bank.courses,{open:true,...quizCredits,headerless:true})}
   <section class="training-badge-shelf" aria-labelledby="training-rank-files-title"><h2 id="training-rank-files-title">Rank backup</h2><p>Save your FINDR XP and built-in panel badges to a file. Restoring adds missing progress without replacing what's already here. No account or upload needed.</p><div class="inline-actions">${button('rank-backup','Backup rank file')}${button('rank-restore','Restore rank file')}<input id="training-rank-file" type="file" accept=".json,application/json" hidden></div><p role="status" aria-live="polite">${esc(rankNotice)}</p></section>
@@ -417,5 +431,5 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   const [catalogue,saved,credits]=await Promise.all([headerBank,store.exportSaved().then(raw=>pauseRestoredClocks(raw??createProgress())),refreshQuizCredits()]);
   return {courses:catalogue.courses,progress:saved,revision:credits??{}};
  }
- return{render,headerRankSnapshot,leave(){pauseClock();feedbackSound.stop();epoch++;guideText='';guideKey='';importAbort?.abort();},getProgress:()=>state()};
+ return{render,headerRankSnapshot,paintHeaderRack,leave(){pauseClock();feedbackSound.stop();epoch++;guideText='';guideKey='';importAbort?.abort();},getProgress:()=>state()};
 }

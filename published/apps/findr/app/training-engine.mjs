@@ -359,6 +359,22 @@ export function retryMissed(progress,course,{now,skills}={}) {
 
 // A rank file only carries credited passes, never answers, sessions or panel snapshots.
 const backupCourses = courses => new Map(courses.filter(c=>!c.authorSupplied&&!c.libraryPackId).map(c=>[c.id,c]));
+// Use the earliest credited pass per task, not the last practice date.
+function unlockedAt(state,c,results){
+ if(state?.version!==c.version)return null;
+ const tasks=requiredTasks(c);
+ if(!tasks.length||tasks.some(t=>!results[t.id]?.passed))return null;
+ const pin=state.rankBadgeTime;
+ if(pin?.revision===revision(c)&&Number.isSafeInteger(pin.at)&&pin.at>=0)return pin.at;
+ const time=value=>typeof value==='number'?value:Date.parse(value);
+ const firstPass=t=>Math.min(...results[t.id].attempts.filter(a=>a.correct).map(a=>time(a.at)).filter(t=>Number.isSafeInteger(t)&&t>=0));
+ const dates=tasks.map(firstPass).filter(Number.isFinite);
+ return dates.length?Math.max(...dates):0;
+}
+export function courseBadgeUnlockedAt(progress,c){
+ const state=progress?.courses?.[c.id];
+ return state?.version===c.version?unlockedAt(state,c,creditedResults(state,c)):null;
+}
 export function rankCoursePasses(progress,courses){
  validateProgress(progress);
  return [...backupCourses(courses).values()].flatMap(c=>{
@@ -366,7 +382,8 @@ export function rankCoursePasses(progress,courses){
    if(state?.version!==c.version)return [];
    const results=creditedResults(state,c);
    const passes=requiredTasks(c).filter(t=>results[t.id]?.passed).map(t=>({id:t.id,independent:results[t.id].independent}));
-   return passes.length?[{id:c.id,version:c.version,revision:revision(c),passes}]:[];
+   const at=unlockedAt(state,c,results);
+   return passes.length?[{id:c.id,version:c.version,revision:revision(c),passes,...(at===null?{}:{unlockedAt:at})}]:[];
  });
 }
 export function mergeRankCoursePasses(progress,rows,courses,now=Date.now()){
@@ -390,6 +407,11 @@ export function mergeRankCoursePasses(progress,rows,courses,now=Date.now()){
      record.attempts.push({at:now,correct:true,independent:pass.independent,helpLevel:pass.independent?0:1,contentRevision:revision(c),answer:null,review:false});
      record.passed=true;record.independent||=pass.independent;record.helped||=!pass.independent;
      state.updatedAt=now;progress.updatedAt=now;added++;
+   }
+   const state=progress.courses[c.id];
+   const supplied=row.unlockedAt;
+   if(Number.isSafeInteger(supplied)&&supplied>=0&&supplied<=8640000000000000&&state&&unlockedAt(existing,c,credited)===null&&courseBadgeUnlockedAt(progress,c)!==null){
+    state.rankBadgeTime={revision:revision(c),at:supplied};
    }
  }
  validateProgress(progress);

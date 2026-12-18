@@ -1,5 +1,5 @@
 import {renderVirtualSites,mountVirtualContext,clearStaleVirtualContext,bindVirtualExit} from './virtual-sites.mjs?findr_release=0.47.7';
-import {createTrainingController} from './training.mjs?findr_release=rotating-xp';
+import {createTrainingController} from './training.mjs?findr_release=course-badge-rack';
 import {renderHeaderRank} from './training-ranks.mjs?findr_release=rotating-xp';
 import {mountOnlineUsage} from './online-usage-view.mjs';
 import {createInterfaceMotion} from './motion.mjs';
@@ -85,6 +85,7 @@ async function refreshHeaderRank(){
   const rank=renderHeaderRank(progress,courses,revision);
   if(!rank)return;
   const key=rank.index+':'+rank.earned;
+  training.paintHeaderRack($("#findr-header-rack"),progress,courses);
   if(badge.dataset.rank===key)return;
   const image=document.createElement('img');image.src=rank.icon;image.alt='';image.width=image.height=30;
   const copy=document.createElement('span');copy.className='findr-rank-copy';
