@@ -13,7 +13,7 @@ const TOOLS=[
  ['tape','Tape measure','<rect x="5" y="7" width="22" height="17" rx="7" fill="#aa6f18"/><circle cx="16" cy="15" r="4" fill="#222"/><path d="M23 22h6v4h-9"/>'],
 ].map(([id,title,drawing])=>({id:'tool-'+id,title,icon:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><g fill="none" stroke="#fff0b5" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">'+drawing+'</g></svg>')}));
  // Cumulative boundaries: jackpot, logo trio, maker, panel, pair, single logo, logo pair, tool.
-const bands=Object.freeze([5,75,875,7605,8105,8505,8605,9805]);
+const bands=Object.freeze([5,75,875,7805,8305,8705,8805,9805]);
 const weights=ARCADE_PANELS.map(p=>Math.max(1,Math.floor(5000/(p.menus+3)**.9)));
 const total=weights.reduce((a,b)=>a+b,0);
 const brand=p=>p.title.split(' ')[0].toLowerCase();
@@ -50,7 +50,7 @@ const sample=(source,draw)=>{
 };
 export function slotResult(draw=uniformDraw){
  const spin=draw(10000);
- let kind,panel,reels;
+ let kind,panel,reels,pickup;
  if(spin<bands[0]){kind='jackpot';panel=JACKPOT;}
  else if(spin<bands[1]){kind='logo';panel=LOGO;}
  else if(spin<bands[2]){kind='combo';reels=sample(combos[draw(combos.length)],draw);}
@@ -73,19 +73,25 @@ export function slotResult(draw=uniformDraw){
    reels[oneLogo<230?0:oneLogo<330?1:2]=LOGO;
   }
   if(kind==='right-logo')reels[1]=reels[2]=LOGO;
-  if(kind==='tool')reels[draw(3)]=TOOLS[draw(TOOLS.length)];
+  if(kind==='tool'){
+   const spot=draw(9),column=spot%3,row=Math.floor(spot/3),tool=TOOLS[draw(TOOLS.length)];
+   pickup={column,row,tool};
+   if(row===1)reels[column]=tool;
+  }
  }
- return {game:'slot',stake:ARCADE_STAKE,kind,panelId:panel?.id,reels:reels??[panel,panel,panel],payout:slotAward(kind,panel?.id)};
+ return {game:'slot',stake:ARCADE_STAKE,kind,panelId:panel?.id,pickup,reels:reels??[panel,panel,panel],payout:slotAward(kind,panel?.id)};
 }
 const panelFace=panel=>panel.face?'<b class="findr-reel__jackpot">'+esc(panel.face)+'</b>'
  : '<img src="'+(panel.icon??'./panels/'+encodeURIComponent(panel.image))+'" alt="" width="96" height="52">';
-// Adjacent rows are scenery only: six distinct panels, excluding the actual payline.
-const windowFaces=reels=>{
+// Adjacent rows cannot pay panel matches, but may contain a collectible tool.
+const windowFaces=(reels,pickup)=>{
  const scenery=ARCADE_PANELS.filter(p=>!reels.includes(p));
  return reels.map((panel,i)=>{
   const seed=[...panel.id].reduce((n,c)=>n+c.charCodeAt(0),0);
   const take=s=>scenery.splice(s%scenery.length,1)[0];
-  return [take(seed+i*17),panel,take(seed+i*31+19)];
+  const column=[take(seed+i*17),panel,take(seed+i*31+19)];
+  if(pickup?.column===i)column[pickup.row]=pickup.tool;
+  return column;
  });
 };
 const cell=(panel,kind='')=>'<span class="findr-reel__symbol '+kind+'" data-face="'+esc(panel.id)+'"'+(kind==='is-preview'?' aria-hidden="true"':'')+'>'+panelFace(panel)+'<span>'+esc(panel.title.split(' · ').at(-1))+'</span></span>';
@@ -150,8 +156,8 @@ function spinAudio(){
   gain.gain.setTargetAtTime(cue===2?.048:.033,now,.20);
  };
 }
-async function animateReels(scope,reels,cue){
- const rack=scope.querySelector('.findr-reels'),windows=[...rack.querySelectorAll('[data-arcade-reel]')],columns=windowFaces(reels);
+async function animateReels(scope,reels,cue,pickup){
+ const rack=scope.querySelector('.findr-reels'),windows=[...rack.querySelectorAll('[data-arcade-reel]')],columns=windowFaces(reels,pickup);
  const reduced=reducedMotion(),first=reels[0]===LOGO,second=reels[1]===LOGO;
  const durations=[650,first?2300:815,second?4350:first?2450:980];
  rack.dataset.result='rolling';
@@ -215,8 +221,8 @@ const collector=(xp,count)=>`<aside class="findr-sack" aria-label="Toolbag colle
  <circle data-sack-anchor cx="84" cy="81" r="1" fill="transparent"/>
  </svg>
  <div><small>TOOLBAG</small><strong data-sack-score>${fmt(xp)} XP</strong><small data-sack-count>${sackLabel(count)}</small></div></aside>`;
-async function collectLogo(scope,win){
- const symbol=win.querySelector('.is-centre img'),anchor=scope.querySelector('[data-sack-anchor]'),cup=scope.querySelector('[data-sack-cup]'),engineer=scope.querySelector('.findr-sack__engineer');
+async function collectSymbol(scope,cell){
+ const symbol=cell.querySelector('img'),anchor=scope.querySelector('[data-sack-anchor]'),cup=scope.querySelector('[data-sack-cup]'),engineer=scope.querySelector('.findr-sack__engineer');
  if(!symbol||!anchor||!cup||!engineer||reducedMotion()||!symbol.animate||document.hidden)return;
  const pole=engineer.querySelector('[data-collector-pole]'),arm=engineer.querySelector('[data-collector-arm]');
  const from=symbol.getBoundingClientRect(),bag=anchor.getBoundingClientRect(),mouth=cup.getBoundingClientRect(),rect=engineer.getBoundingClientRect();
@@ -291,10 +297,10 @@ export function renderXpArcade(balance,boost=0,collectorXP=0,collectorCount=0,bo
  <div class="findr-arcade__result" data-arcade-result="slot" role="status" aria-live="polite"></div>
  <details class="findr-arcade__paytable"><summary>Paytable &amp; odds</summary>
  <p>One linked draw across three reels. The centre row is the only payline. Each spin costs 15 XP. Single logos and hand tools grow the toolbag without paying immediately. The size of the toolbag doesn’t change the odds of matching three logos.</p>
- <ul><li><strong>67.3% Panel match:</strong> three of the same emulator pay 1 XP for each entry in its published Menu Map. Smaller maps land more often. Some matches pay less than the 15 XP stake.</li>
+ <ul><li><strong>69.3% Panel match:</strong> three of the same emulator pay 1 XP for each entry in its published Menu Map. Smaller maps land more often. Some matches pay less than the 15 XP stake.</li>
  <li><strong>8% Maker combo:</strong> three different models from one maker return 15 XP.</li>
  <li><strong>0.7% Three FINDR logos:</strong> three logos return 15 XP, pay out the toolbag, and can unlock the Bonus Lab. Another match can restart an unfinished challenge after time runs out, but the reward can only be claimed once per level.</li>
- <li><strong>0.05% Jackpot:</strong> three gold 5K tiles pay 5,000 XP total.</li><li><strong>5% Pair:</strong> exactly two identical panels refund 15 XP and give 2× panel and jackpot prizes on the next five spins. A new pair refreshes the boost to five; it doesn’t stack. Boosts count down on each spin, never multiply together, and don’t apply to refunds, the toolbag or Bonus Lab XP.</li><li><strong>4% Single FINDR logo:</strong> 2.3% left, 1% middle, 0.7% right (single-logo outcomes only). Bank 500–750 XP in the toolbag. It pays out only when three FINDR logos land.</li><li><strong>1% Right-side FINDR pair:</strong> get 200 XP, bank both logos and get 5× panel and jackpot prizes on the next three spins.</li><li><strong>12% Hand tool:</strong> one tool lands at a time and banks 200 XP. Tools cannot form a match. Banked XP pays out with three FINDR logos.</li><li><strong>1.95% No match:</strong> lose the 15 XP stake without adding to the toolbag.</li></ul>
+ <li><strong>0.05% Jackpot:</strong> three gold 5K tiles pay 5,000 XP total.</li><li><strong>5% Pair:</strong> exactly two identical panels refund 15 XP and give 2× panel and jackpot prizes on the next five spins. A new pair refreshes the boost to five; it doesn’t stack. Boosts count down on each spin, never multiply together, and don’t apply to refunds, the toolbag or Bonus Lab XP.</li><li><strong>4% Single FINDR logo:</strong> 2.3% left, 1% middle, 0.7% right (single-logo outcomes only). Bank 500–750 XP in the toolbag. It pays out only when three FINDR logos land.</li><li><strong>1% Right-side FINDR pair:</strong> get 200 XP, bank both logos and get 5× panel and jackpot prizes on the next three spins.</li><li><strong>10% Hand tool:</strong> one tool can land in any of the nine squares and banks 200 XP. Tools cannot form a match. Banked XP pays out with three FINDR logos.</li><li><strong>1.95% No match:</strong> lose the 15 XP stake without adding to the toolbag.</li></ul>
  <details><summary>All panel payouts</summary><ul>${ARCADE_PANELS.map(p=>'<li>'+esc(p.title)+' · '+fmt(p.menus)+' XP</li>').join('')}</ul></details>
  </details>
  <p class="findr-arcade__notice">In-app XP only. No purchases, trading or cash-out.</p></div></section>`;
@@ -321,20 +327,32 @@ export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=
   void (async()=>{
    let saved;
    try{
-    const {reels,...receipt}=slotResult(draw);
+    const {reels,pickup,...receipt}=slotResult(draw);
     saved=await transact(receipt);
     if(!Number.isSafeInteger(saved?.balance)||saved.balance<0)throw Error('Could not display the updated balance. Reopen your profile.');
     if(app.contains(scope)){
      outlet.textContent='Reels spinning…';
      cue('roll');
-     await animateReels(scope,reels,cue);
-     if(receipt.kind==='catch'||receipt.kind==='right-logo'||receipt.kind==='tool'){
-      for(const caught of scope.querySelectorAll(receipt.kind==='tool'?'[data-symbol^=tool-]':'[data-symbol=findr-logo]')){
+     await animateReels(scope,reels,cue,pickup);
+     if(receipt.kind==='tool'&&pickup){
+      const reel=scope.querySelector('[data-arcade-reel="'+pickup.column+'"]');
+      const caught=reel?.querySelectorAll('.findr-reel__symbol')[pickup.row];
+      if(caught){
        cue('catch');
-       await collectLogo(scope,caught);
+       await collectSymbol(scope,caught);
+       caught.setAttribute('data-collected','');
+       caught.querySelector('img').style.visibility='hidden';
+       caught.querySelector('span').textContent='Caught';
+       reel.setAttribute('aria-label','Reel '+(pickup.column+1)+': '+pickup.tool.title+' collected from '+['top','centre','bottom'][pickup.row]+' row');
+      }
+     }else if(receipt.kind==='catch'||receipt.kind==='right-logo'){
+      for(const caught of scope.querySelectorAll('[data-symbol=findr-logo]')){
+       cue('catch');
+       const cell=caught.querySelector('.is-centre');
+       await collectSymbol(scope,cell);
        caught.setAttribute('data-sack-caught','');
-       caught.setAttribute('aria-label',receipt.kind==='tool'?'Hand tool collected':'FINDR logo collected');
-       caught.querySelector('.is-centre>span').textContent='Caught';
+       caught.setAttribute('aria-label','FINDR logo collected');
+       cell.querySelector('span').textContent='Caught';
       }
      }
      scope.querySelector('.findr-reels').dataset.result=receipt.kind;
