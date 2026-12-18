@@ -4586,6 +4586,9 @@ body.cctvWorkspace .busy{z-index:120}
    <canvas id="zs3dFirePOVCanvas" width="640" height="360" tabindex="0" aria-label="Simulated view from the selected occupant. Drag or use the arrow keys to look left, right, up or down." style="width:100%;max-height:62vh;aspect-ratio:16/9;object-fit:contain;display:block;background:#243745;border-radius:12px;touch-action:none"></canvas>
    <p id="zs3dFirePOVStatus" class="zs3dMeta"></p>
    <button type="button" id="zs3dTakeControl">Take control</button>
+   <button type="button" id="zs3dPilotStaffWatch" hidden style="position:absolute;right:16px;bottom:68px">Watch trained staff</button>
+   <button type="button" id="zs3dPilotStaffStop" hidden style="position:absolute;right:16px;bottom:16px">Take over</button>
+   <p id="zs3dPilotStaffNote" class="zs3dMeta" hidden style="position:absolute;left:12px;bottom:74px;max-width:49%;background:#101923;color:#fff;border-radius:8px;padding:6px 9px;pointer-events:none"></p>
    <div id="zs3dPilot" hidden>
     <div class="pilotBar"><button type="button" id="zs3dPilotBack">‹ Replay</button><button type="button" id="zs3dPilotPause">Pause</button></div>
     <div id="zs3dPilotTarget" hidden style="position:absolute;top:56%;left:50%;transform:translateX(-50%);padding:7px 12px;border-radius:10px;color:#ffdf83;background:#102334ed;font-weight:bold;text-align:center"></div>
@@ -13844,6 +13847,7 @@ function drillSprinklerWet(site,flowing){
  const clear=(head,p)=>!barriers.some(([a,b])=>segmentIntersection(head,p,a,b));
  const inSpray=(h,p)=>Math.hypot(p.x-h.x,p.y-h.y)<=drillSprayReach&&clear(h,p);
  return {
+  covers:(p,t)=>flowing.some(h=>h.at<=t&&inSpray(h,p)),
   // The solver's radial shortcuts must not jump over a slowed edge.
   near:(a,b)=>flowing.some(h=>{
    const dx=b.x-a.x,dy=b.y-a.y,d=dx*dx+dy*dy,t=d?restrict(((h.x-a.x)*dx+(h.y-a.y)*dy)/d,0,1):0;
@@ -13857,7 +13861,18 @@ function drillSprinklerWet(site,flowing){
 }
 function drillSprinklerField(site,origin,wall,door,limit,closeAt,rate){
  const remaining=drillSprinklerHeads(site),flowing=[];
- let field=fireField(site,origin,wall,door,limit,closeAt,false,rate);
+ let field=fireField(site,origin,wall,door,limit,closeAt,false,rate),extinguishedAt=null;
+ // Fictional outcome: the burning area must still be inside flowing spray
+ // after a short soak. Once flames escape that footprint, keep slowing them.
+ const canExtinguish=(t)=>{
+  if(!flowing.length||t>limit)return false;
+  const wet=drillSprinklerWet(site,flowing);
+  if(!wet.covers(origin,t))return false;
+  const {dist,cols,dx,dy}=field;
+  for(let i=0;i<dist.length;i++)if(dist[i]<=t&&
+   !wet.covers(point((i%cols+.5)*dx,(Math.floor(i/cols)+.5)*dy),t))return false;
+  return true;
+ };
  // Recompute after each heat-triggered head. Earlier activations are latched;
  // a later one cannot rely on the unsuppressed flame front passing a wet area.
  while(remaining.length){
@@ -13866,13 +13881,23 @@ function drillSprinklerField(site,origin,wall,door,limit,closeAt,rate){
    const at=Math.max(flowing.at(-1)?.at??0,field.sample(o)+8+Math.max(0,heightOf(o)-1.8)*4);
    if(at<=limit&&(!next||at<next.at||at===next.at&&String(o.id)<String(next.o.id)))next={o,at};
   }
+  const cooledAt=(flowing.at(-1)?.at??Infinity)+5;
+  if(cooledAt<=(next?.at??Infinity)&&canExtinguish(cooledAt)){extinguishedAt=cooledAt;break;}
   if(!next)break;
   remaining.splice(remaining.indexOf(next.o),1);
   const {o,at}=next;
   flowing.push({id:o.id,name:o.name||'Sprinkler head',x:o.x,y:o.y,z:heightOf(o),at});
   field=fireField(site,origin,wall,door,limit,closeAt,false,rate,null,drillSprinklerWet(site,flowing.slice()));
  }
- return {...field,sprinklers:{heads:remaining.length+flowing.length,events:flowing}};
+ if(!remaining.length&&flowing.length){
+  const cooledAt=flowing.at(-1).at+5;
+  if(canExtinguish(cooledAt))extinguishedAt=cooledAt;
+ }
+ if(extinguishedAt!==null){
+  const original=field,dist=original.dist.map(t=>t<=extinguishedAt?t:Infinity);
+  field={...original,dist,events:original.events.filter(e=>e.at<=extinguishedAt),breakout:original.breakout<=extinguishedAt?original.breakout:Infinity,sample:p=>{const t=original.sample(p);return t<=extinguishedAt?t:Infinity;}};
+ }
+ return {...field,sprinklers:{heads:remaining.length+flowing.length,events:flowing,extinguishedAt}};
 }
 function fireField(model,origin,wallSeconds,doorSeconds,limit,closeAt=0,smoke=false,rate=1,sources=null,wet=null){
  const uniform=rate?.speed;if(uniform){limit=Math.min(limit,rate.cap);rate=1;}
@@ -20792,7 +20817,7 @@ el('PracticePanelModel').addEventListener('change',()=>{if(ce?.model===model){if
  };
  const crowd=signed&&el('FireCrowd').checked?simulateFireCrowd(actors,field,start,speed,duration,crowdSeed,{matrix,alarm,reroute,smoke,manual,noticed,looks,crowdStress,profileMode,headphones:true,beaconCue,warden,wardenSight:runnerSight,family,familyApproach:(a,b,t)=>fireFamilyApproach(a,b,field,t),familyExit:(a,t)=>firePracticeStaffRoute(a,field,t),contactBlocked:crowdSightBlocked,profiles:true,alarmRunners:true,runnerSight,directSmoke,smokeWayfinding:!!reroute,exitChoice,assistRoute,assistBlocked,assistPlan,flowGates:gates,huddle:fireHuddleLayout(model,gates,field),bypassClear,spaceBodies:true,cornered:true,searchArea,roomDoor,windowExit,ordinaryRows,ordinaryRoute,window:(at,t)=>model.parts?buildingWindow(at,t,field):fireWindowSignal(at,t,field)}):null;
  const allEscapedAt=fireLastEscape(crowd,actors,signed,duration);
- return {limit:duration,matrix,trialSeed:fire.trialSeed,crowdStress:crowd?crowdStress:0,visualBeacons,ambientRows:ordinaryRows,impacts,alarm,speed,delay,walk,start,exit,stuck,stuckReason:signed?.stuck,points,signs:!!signed,actors,crowd,routeLength:route.length,duration:matrix||sprinklers?duration:allEscapedAt??duration,allEscapedAt,playback,field,smoke,manual,assistPlan,running:true};
+ return {limit:duration,matrix,trialSeed:fire.trialSeed,crowdStress:crowd?crowdStress:0,visualBeacons,ambientRows:ordinaryRows,impacts,alarm,speed,delay,walk,start,exit,stuck,stuckReason:signed?.stuck,points,signs:!!signed,actors,crowd,routeLength:route.length,duration:matrix||sprinklers||model.extTraining?duration:allEscapedAt??duration,allEscapedAt,playback,field,smoke,manual,assistPlan,running:true};
 }
 let fireSoundEnabled=true,fireAudio=null,fireSoundBus=null,fireSoundLoop=0;
 function firePracticeSoundersSilenced(r){
@@ -21193,8 +21218,8 @@ function extTake(p){return p?.extPractice;}
 function extTakeButtons(p){
  const ext=extTake(p),unit=ext?.units.get(ext.held),available=unit&&unit.status==='carried'&&!p.paused&&!p.done&&!p.flight;
  const use=el('PilotExtUse'),ret=el('PilotExtReturn');
- drillHidden(use,!available||!unit.charge);
- drillHidden(ret,!available||Math.hypot(p.x-unit.object.x,p.y-unit.object.y)>1.4);
+ drillHidden(use,!available||!unit.charge||!!p?.trainedTake);
+ drillHidden(ret,!available||!!p?.trainedTake||Math.hypot(p.x-unit.object.x,p.y-unit.object.y)>1.4);
  if(available&&unit.charge)drillText(use,'Discharge (practice) · '+unit.charge+'%');
 }
 function extTakeChanged(p,message){
@@ -21206,6 +21231,10 @@ function extTakeReturn(){
  if(!unit||p.done||p.paused||p.flight||Math.hypot(p.x-unit.object.x,p.y-unit.object.y)>1.4)return;
  unit.status=unit.charge?'bracket':'spent';ext.held=null;
  extTakeChanged(p,unit.label+' returned · '+unit.charge+'% remaining');
+}
+function extTakeKnockback(ext,t){
+ if(!ext?.effect)return 0;
+ return ext.out?1:ext.effect*restrict(1-(t-ext.burst)/7,0,1);
 }
 function extTakeUse(){
  const p=pilot, ext=extTake(p),unit=ext?.units.get(ext.held),o=fire.origin;
@@ -21226,13 +21255,83 @@ function extTakeUse(){
   extTakeChanged(p,'Aim at the marked practice fire, or use the exit.');return;
  }
  unit.charge=Math.max(0,unit.charge-25);
- ext.burst=p.t;ext.effect=Math.min(.83,(ext.effect||0)+.22);
- extTakeChanged(p,unit.charge?'Practice spray · '+unit.charge+'% remaining':'Training unit discharged · leave by the exit');
+ ext.burst=p.t;
+ // Practice tuning only. Never forecast extinguisher performance or change
+ // the ordinary replay; only the first-person take shows this response.
+ const veryEarly=p.t<=13&&smoke<.12;
+ ext.out=veryEarly;
+ ext.effect=veryEarly?1:.42;
+ extTakeChanged(p,veryEarly?'Small practice flame out · leave by the exit':
+  'Brief knock-back · flames can return · '+unit.charge+'% remaining');
+}
+// The authored demonstration controls one trained adult only, in this
+// example. It uses the same take, movement, inventory and abort checks.
+function extWatchStaff(){
+ const r=fire.run;
+ if(!r?.crowd?.[0]||!model.extTraining||pilot)return;
+ el('FireFollowPerson').value='1';
+ pilotStart();
+ if(!pilot?.extPractice)return;
+ const p=pilot;
+ p.trainedTake={phase:'wait',at:p.elapsed,notice:'Trained staff · wait for the alarm'};
+ pilotResetInput();
+ extTakeButtons(p);
+}
+function extStopStaff(){
+ const p=pilot;if(!p?.trainedTake)return;
+ p.trainedTake=null;pilotResetInput();extTakeButtons(p);firePaintPOV();
+}
+function extStaffRisk(p){
+ const r=fire.run,exit=model.extTraining.exit,len=deltaFire(p,exit);
+ if(p.t-(r.alarm??p.t)>model.extTraining.window)return 'Exercise window has passed';
+ if((r.smoke?.density?.(p,p.t)||0)>.4)return 'Smoke is building on the approach';
+ if(len>.05&&firePOVRay(p,(exit.x-p.x)/len,(exit.y-p.y)/len,firePOVLayout(floorAt(p)).walls,len-.02).kind)return 'Retreat route is obstructed';
+ return '';
+}
+function extStaffStep(p){
+ const staff=p.trainedTake,ext=extTake(p),unit=ext?.units.get(model.extTraining?.unit);
+ if(!staff||!unit)return;
+ const instruction=(phase,notice)=>{staff.phase=phase;staff.at=p.elapsed;staff.notice=notice;};
+ const face=q=>{p.angle=Math.atan2(q.y-p.y,q.x-p.x);firePOVYaw=0;};
+ const go=(q,radius=.24)=>{
+  if(deltaFire(p,q)<=radius)return true;
+  face(q);p.keys.add('w');return false;
+ };
+ p.keys.clear();p.sx=p.sy=0;p.sprint=false;
+ // Finite training exercise: if the approach is obstructed, stop trying.
+ if(staff.phase==='wait'){
+  if(!p.alarm){if(p.elapsed-staff.at>22)instruction('retreat','No alarm cue in this take · leaving');return;}
+  instruction('approach','Alarm raised · trained staff checks the marked unit');
+ }
+ if(staff.phase==='approach'){
+  const risk=extStaffRisk(p);
+  if(risk){ext.abandoned=true;instruction('retreat',risk+' · leaving without picking up');extTakeChanged(p,staff.notice);return;}
+  const bracket={x:unit.object.x,y:unit.object.y+.82};
+  if(p.elapsed-staff.at>7){instruction('retreat','Could not reach the marked unit · leaving');return;}
+  if(!go(bracket,.23))return;
+  pilotUse({ext:unit.object,reach:true});
+  if(ext.held!==unit.object.id){instruction('retreat','Unit unavailable · leaving');return;}
+  instruction('assess',unit.label+' picked up · checking the way out');
+ }
+ if(staff.phase==='assess'){
+  if(p.elapsed-staff.at<.7){face(fire.origin);return;}
+  face(fire.origin);
+  extTakeUse();
+  instruction('retreat',ext.effect?ext.note+' · leaving immediately':ext.note+' · leaving');
+ }
+ if(staff.phase==='retreat'){
+  if(p.elapsed-staff.at>12){instruction('stop','Could not complete the scripted exit · hand control back');return;}
+  if(go(model.extTraining.exit,.35)){
+   staff.notice='Exit reached · training demonstration complete';
+   p.action={exit:true,label:'Use exit'};
+   pilotUse();
+  }
+ }
 }
 function pilotUse(tapped){
  const p=pilot,a=tapped?.door||tapped?.station||tapped?.ext?tapped:p?.action;
  if(p?.flight&&!p.paused){p.flight.direction=1;p.flight.auto=true;return;}
- if(!a||!p||p.paused||p.done)return;
+ if(!a||!p||p.paused||p.done||p.trainedTake&&tapped?.type==='click')return;
  if(a.ext){
   const ext=extTake(p),unit=ext?.units.get(a.ext.id);
   if(!unit||unit.status!=='bracket'||ext.held||!a.reach||deltaFire(p,unit.object)>1.5)return;
@@ -21265,6 +21364,8 @@ function pilotFrame(now){
  const dt=p.last?restrict((now-p.last)/1000,0,.08):0;
  p.last=now;p.elapsed+=dt;p.t=Math.min(fire.run.duration,p.start+p.elapsed);
  pilotReadInputs(p);
+ if(p.trainedTake)extStaffStep(p);
+ if(p.done){firePaintPOV();return;}
  const part=floorAt(p),layout=firePOVLayout(part),left=part?.x||0,area=part?.local||model;
  const key=k=>Number(p.keys.has(k));
  const forward=key('w')-key('s')-p.sy,side=key('d')-key('a')+p.sx;
@@ -21340,6 +21441,7 @@ function pilotBind(canvas){
  el('PilotOther').onclick=()=>{if(pilot?.other&&!pilot.paused&&!pilot.done)pilotFlight(pilot,pilot.other,true);};
  el('PilotAgain').onclick=pilotStart;el('PilotPause').onclick=pilotPause;el('PilotUse').onclick=pilotUse;
  el('PilotExtUse').onclick=extTakeUse;el('PilotExtReturn').onclick=extTakeReturn;
+ el('PilotStaffWatch').onclick=extWatchStaff;el('PilotStaffStop').onclick=extStopStaff;
  const stick=el('PilotStick');
  function move(e){
   if(!pilot||pilot.stick!==e.pointerId)return;
@@ -21358,7 +21460,7 @@ function pilotBind(canvas){
   if(!pilot||pilot.atStation)return;
   const key=e.key.toLowerCase();
   if(key==='escape'){e.preventDefault();e.stopPropagation();pilotLeave();}
-  else if(key==='e'&&!e.repeat)pilotUse();
+  else if(key==='e'&&!e.repeat&&!pilot.trainedTake)pilotUse();
   else if(['a','s','d','w','shift'].includes(key)&&!pilot.paused){e.preventDefault();pilot.keys.add(key);}
  },true);
  window.addEventListener('keyup',e=>pilot?.keys.delete(e.key.toLowerCase()));
@@ -30897,7 +30999,7 @@ function firePOVGesture(a,f,i,t,still){
 // seekable, even when changing floors or switching from a replay to a pilot.
 const blazeCells=new WeakMap();
 function blazeSites(run,t,part=null,at=null){
- if(!run?.field||run.opening||!fire.origin||t<0)return [];
+ if(!run?.field||run.opening||!fire.origin||t<0||(run.field.sprinklers?.extinguishedAt??Infinity)<=t)return [];
  const sites=[],origin=fire.origin;
  const add=(x,y,z,age,kind,seed)=>{
   if(age<0||at&&((x-at.x)**2+(y-at.y)**2>18**2))return;
@@ -31272,7 +31374,9 @@ function firePaintPOV(frames){
  // light this room from sources with a line of sight through its apertures.
  const flames=blazeSites(r,t,part,at),lit=[];
  const ext=extTake(pilot);
- if(ext?.effect)for(const f of flames)if(deltaFire(f,fire.origin)<1.55)f.power*=1-ext.effect;
+ const knockback=extTakeKnockback(ext,t);
+ if(ext?.out)flames.length=0;
+ else if(knockback)for(const f of flames)if(deltaFire(f,fire.origin)<1.55)f.power*=1-knockback;
 
  for(const s of flames){
   const x=s.x-at.x,y=s.y-at.y;
@@ -31604,6 +31708,11 @@ function firePaintPOV(frames){
  const vignette=c.createRadialGradient(w*.5,h*.47,.14*Math.min(w,h),w*.5,h*.47,.7*Math.max(w,h));
  vignette.addColorStop(0,'rgba(7,17,29,0)');vignette.addColorStop(1,visible?'rgba(6,1,3,.86)':'rgba(7,17,29,.38)');
  c.fillStyle=vignette;c.fillRect(0,0,w,h);
+ const staff=pilot?.trainedTake;
+ drillHidden(el('PilotStaffWatch'),!model.extTraining||!!pilot||!!r.opening);
+ drillHidden(el('PilotStaffStop'),!staff||!!pilot?.done);
+ drillHidden(el('PilotStaffNote'),!staff);
+ if(staff)drillText(el('PilotStaffNote'),staff.notice);
  if(pilot&&!lean){
   const p=pilot;
   p.pick=(x=w/2,y=h/2)=>{
@@ -31624,11 +31733,11 @@ function firePaintPOV(frames){
    ext?.held&&!aim?ext.units.get(ext.held).label+' · '+ext.units.get(ext.held).charge+'% · '+ext.note:
    station?(station.name||'Fire panel')+(aim.reach?'':' · Move closer'):
    notice?p.opened.name+' · Opened':aim?aim.door.name+' · '+(aim.closed?(aim.reach?'Closed':'Closed · Move closer'):'Open'):'';
-  if((station||extTarget)&&aim.reach&&!p.done&&!p.action?.to&&!p.action?.exit){
+  if(!staff&&(station||extTarget)&&aim.reach&&!p.done&&!p.action?.to&&!p.action?.exit){
    p.action=aim;el('PilotUse').hidden=false;el('PilotUse').textContent=aim.label;
   }
-  caption.hidden=!caption.textContent;
-  if(aim?.closed&&!p.action?.to){
+  caption.hidden=!!staff||!caption.textContent;
+  if(!staff&&aim?.closed&&!p.action?.to){
    p.action=aim.reach?aim:null;el('PilotUse').hidden=!p.action;el('PilotUse').textContent='Interact';
    c.fillStyle='rgba(255,207,77,.24)';
    for(let i=0;i<cols;i++)if(rays[i].face===aim.door){
@@ -31717,7 +31826,7 @@ function fireUi(){
  const sprinklerReason=drillSprinklerInfo(model,mode==='layer'),sprinklerOption=el('FireSprinklers');
  sprinklerOption.disabled=running||!!sprinklerReason;
  if(sprinklerReason&&!r)sprinklerOption.checked=false;
- drillText(el('FireSprinklerHelp'),sprinklerReason||'Training only · heat opens nearby heads individually. Local water slows spread; existing smoke and alarms remain.');
+ drillText(el('FireSprinklerHelp'),sprinklerReason||'Training only · heat opens nearby heads individually. Water can put out a small fire still within the spray, or slow it if it has spread past the spray. Existing smoke and alarms remain.');
  el('LayerOptions').hidden=mode!=='layer';
  el('FireSmokeLeakRow').hidden=!['advanced','layer'].includes(mode);el('FireSmokeLeak').disabled=el('FireSmoke').disabled||el('FireSmokeLeakRow').hidden;
  const help=mode==='layer'?'Experimental for this session. Adds pressure, two-way door flows, plume entrainment and exposure review. For practice only. Returns to Enhanced smoke on reopening.':mode==='basic'?'All drawn walls, doors and windows block smoke. Smoke slows occupants and can make them stumble.':mode==='advanced'?'Haze thickens before spilling through open doors. By default, marked fire doors shut on the alarm; walls and windows still block smoke. If enabled, closed-door leakage is much slower than spread through an opening. Timings are fictional and do not use the fire rating.':'With practice smoke on, someone who spots it can run to a reachable call point on their floor and raise the alarm before a detector.';
@@ -32146,7 +32255,10 @@ function paintFireTimeline(){
  const wet=el('FireSprinklerRead'),rows=el('FireSprinklerEvents'),data=r?.field?.sprinklers;
  const active=data&&!r.opening?data.events.filter(event=>event.at<=fire.clock):[];
  drillHidden(wet,!data||!!r.opening);drillHidden(rows,!active.length);
- if(data)drillText(wet,active.length+' of '+data.heads+' sprinkler heads flowing · simulated, no panel input linked');
+ if(data){
+  const out=data.extinguishedAt!==null&&fire.clock>=data.extinguishedAt;
+  drillText(wet,active.length+' of '+data.heads+' heads flowing · '+(out?'Simulated fire out at '+fireT(data.extinguishedAt)+' · smoke remains':active.length?'Suppressing spread · no panel input linked':'Waiting for heat · no panel input linked'));
+ }
  if(rows._run!==r||rows.childElementCount!==active.length){
   rows._run=r;
   rows.replaceChildren(...active.map(event=>Object.assign(document.createElement('li'),{textContent:fireT(event.at)+' · '+event.name+' began flowing'})));
@@ -32193,7 +32305,7 @@ function paintFireTimeline(){
  }
  if(!r?.completed)drillHidden(el('FireKeyEvents'),true);
  const n=r?.opening?0:r?.impacts.filter(o=>o.at<=fire.clock).length||0;
- const growth=el('FireGrowth');drillHidden(growth,!r||!!r.opening);if(r&&!r.opening){const phase=r.smoke?.inputs?.travel==='uniform'?(fire.clock>=designSource(r.smoke.inputs,0).cap?'Peak held · spread stopped':'Uniform fuel · constant radial speed'):r.field.pocket&&fire.clock<r.field.breakout?'Building inside the small room':r.field.pocket&&fire.clock<r.field.breakout+18?'Breakout surge':fire.clock<18?'Very slow start':fire.clock<42?'Gradually building':fire.clock<140?'Spreading faster':'Late stage · barriers slow spread less';const msg='Practice fire: '+phase;if(growth.textContent!==msg)growth.textContent=msg;}
+ const growth=el('FireGrowth');drillHidden(growth,!r||!!r.opening);if(r&&!r.opening){const phase=(r.field.sprinklers?.extinguishedAt??Infinity)<=fire.clock?'Out · residual smoke may remain':r.smoke?.inputs?.travel==='uniform'?(fire.clock>=designSource(r.smoke.inputs,0).cap?'Peak held · spread stopped':'Uniform fuel · constant radial speed'):r.field.pocket&&fire.clock<r.field.breakout?'Building inside the small room':r.field.pocket&&fire.clock<r.field.breakout+18?'Breakout surge':fire.clock<18?'Very slow start':fire.clock<42?'Gradually building':fire.clock<140?'Spreading faster':'Late stage · barriers slow spread less';const msg='Practice fire: '+phase;if(growth.textContent!==msg)growth.textContent=msg;}
  const stat=!r?'':r.opening?'Before the incident · simulation starts at 0 s':r.crowd?Math.floor(fire.clock)+' s simulated · '+fireCrowdSummary(r,fire.clock):r.signs&&r.actors.length>1?(Math.floor(fire.clock)+' s simulated · '+fireGroupStatus(r,fire.clock)):(Math.floor(fire.clock)+' s simulated · '+n+' of '+r.impacts.length+' responses in this run'+(r.exit!==null&&fire.clock>=r.exit?(r.signs?' · Marked exit reached':' · Route endpoint reached'):r.stuck!==null&&fire.clock>=r.stuck?' · No signed route onward':r.start!==null&&fire.clock>=r.start?(r.speed>=2?' · Running':' · Walking'):r.alarm!==null&&fire.clock>=r.alarm?' · Pre-movement delay':''));
  if(clock.textContent!==stat)clock.textContent=stat;
  const prog=el('FireProgress'),cross=el('FireCrossings');drillHidden(prog,!r);drillHidden(cross,!r);drillHidden(el('FireResultNote'),!r);
@@ -33319,7 +33431,8 @@ function paintFireLayers(p,o,r,dots,figures){
   for(const {field,offsetX:ox,floor} of r.field.layers||[{field:r.field,offsetX:0,floor:model.floor}]){
    const [x0,y0]=p(point(ox,0,.075)),[x1,y1]=p(point(ox+1,0,.075)),[x2,y2]=p(point(ox,1,.075));
    const transform='matrix('+[x1-x0,y1-y0,x2-x0,y2-y0,x0,y0].join(' ')+')';
-   for(const {d,alpha,i} of drillFootprint(field,fire.clock,false)){
+   const activeFire=(r.field.sprinklers?.extinguishedAt??Infinity)>fire.clock;
+   for(const {d,alpha,i} of activeFire?drillFootprint(field,fire.clock,false):[]){
     svg('path',{d,transform,fill:drillHeatPalette[i],'fill-opacity':alpha,'data-fire-cue':'',...(i>=6?{'data-fire-core':''}:{}),'data-hazard-floor':floor||''},null,fire.hazardLayer);
    }
   }
@@ -33329,7 +33442,7 @@ function paintFireLayers(p,o,r,dots,figures){
     svg('circle',{cx,cy,r:6*u,fill:'#fbc266','fill-opacity':.45,stroke:'#a54422','stroke-width':1.65*u,'stroke-dasharray':(2*u)+' '+(1.5*u),'data-fire-slab-breakthrough':'','pointer-events':'none'},null,layer);
    }
   }
-  fireRelief(r,p,o,fire.clock);
+  if((r.field.sprinklers?.extinguishedAt??Infinity)>fire.clock)fireRelief(r,p,o,fire.clock);
   paintFireDebriefRooms(r,p,layer);
   for(const hit of r.impacts){if(hit.at>fire.clock)break;const o=hit.device;
    const [x,y]=p(point(o.x,o.y,heightOf(o)));svg('circle',{cx:x,cy:y,r:8/view.zoom,fill:'none',stroke:'#b33925','stroke-width':2.1/view.zoom,'data-fire-response':o.id},null,layer);
@@ -33982,6 +34095,8 @@ function fireKeyEventsUi(r){
  list.dataset.run=r.key;
  const events=[],add=(at,title,person=0)=>{if(Number.isFinite(at)&&at>=0&&at<=r.duration)events.push({at,title,person});};
  if(r.manual)add(r.alarm,'Person '+(r.manual.person+1)+' presses '+drillCallLabel(r.manual)+' · alarm',r.manual.person+1);else {const hit=r.impacts.find(h=>h.at===r.alarm&&!h.manual);add(r.alarm,hit?'Alarm · '+hit.name+(hit.fromSmoke?' responds to thick grey smoke':''):'Alarm · marked fire doors shut');}add(r.field.breakout,'Fire breaks out of the starting room');
+ for(const h of r.field.sprinklers?.events||[])add(h.at,h.name+' · water flowing');
+ add(r.field.sprinklers?.extinguishedAt,'Simulated fire extinguished by sprinklers');
  for(const [label,field] of [['Fire',r.field],['Smoke',r.smoke]])for(const e of field?.transfers||[])add(e.at,e.kind==='floor'?'Fire burns through the floor · '+e.from+' → '+e.to:label+' reaches '+e.to+' via Stair '+e.no);
  for(const [i,a] of r.crowd.entries()){
   for(const e of a.events)add(e.at,'Person '+(i+1)+(e.stair?' takes Stair '+e.stair.no+' to '+e.stair.to:({reroute:e.why==='exitSmoke'?' takes a clearer marked exit':e.why==='exitQueue'?' takes a marked exit with a shorter queue':e.why==='exitDemand'?' takes a less crowded signed exit':e.why==='smoke'?' changes route in low visibility':e.why==='sign'?' finds a different marked route':' changes route because fire blocks the way',needsCue:' waits for a clearer cue',searchForExit:' looks around for another marked exit',needsRunner:' waits for a clearer cue',headphones:' misses the simulated sound cue while wearing headphones',seesBeacon:' notices a flashing beacon',alarmFallback:' recognises the alarm after a short hesitation',alarmRun:' starts running at the alarm',seesOwnSmoke:' spots smoke and starts moving without waiting for another runner',seesRunner:' spots Person '+e.runner+' waving and starts moving',smokeObscured:' pauses as dense smoke obscures the way ahead',smokeNoAlternative:' checks for another route; none found',bump:' falls after a bump',crowdBump:' bumps into someone and stumbles',publicPush:' pushes into the crowd',publicScramble:' scrambles to find the way out',familySearch:' turns back for child '+e.child,familySearchSmoke:' turns back into dense smoke for child '+e.child,familyFound:' reaches child '+e.child,childBolts:' bolts when the alarm sounds',familyChase:' runs after child '+e.child,wardenCue:' responds to Warden '+e.warden,wardenGuides:' prompts Person '+e.person,wardenHesitates:' still hesitates after the warden’s cue',familyPickup:' picks up child '+e.child,familyCarriedOut:' is carried through the exit',familyAbort:' stops the search and looks for a way out',exitJam:' is held up as a narrow exit temporarily jams',blocked:' hesitates at a blocked route',firePanic:' panics briefly when fire blocks the route',tryRoomDoor:' tries an internal door · not an exit',cornered:' pauses to look for another way',signal:' waves for help at a window · still inside',headsToWindow:' heads to a reachable window to signal',stepsAroundCrowd:' finds room to move around the crowd',windowJump:e.why==='smoke'?' jumps through a window before smoke overcomes them (fictional)':' jumps through a window after fire reaches the room (fictional)',hospitalised:' is hospitalised (fictional outcome)',smoke:' enters simulated smoke',smokeCrawl:' drops to a crawl in thick simulated smoke',smokeStumble:' stumbles to one knee in simulated smoke',smokeStop:' is overcome by simulated smoke · still inside',sensitiveStop:' is overcome early by simulated smoke',assistStarts:' starts helping Person '+e.victim,assistJoins:' joins the team helping Person '+e.victim,assistedExit:' is assisted to a marked exit',waitRefuge:' waits at the practice refuge · still inside',helperMeetsRefuge:' reaches the refuge as assigned',plannedEscort:' leaves the refuge with helper '+e.helper,refugeNoExit:' has no available marked route out of the refuge','fire call detour':' spots fire and detours to press a call point','fire escape call':' spots fire and presses a call point on the escape route','spots smoke':' spots smoke and runs to a call point','smoke escape call':' spots smoke and heads for the exit via a call point','early escape':' spots smoke and heads for a marked exit','checks haze':' looks toward the smoke'}[e.reason]||'')),i+1);
@@ -34091,6 +34206,7 @@ function fireBind(){
   firePOVDrag=null;
   if(!pilot||pilot.flight||Math.hypot(start.x-e.clientX,start.y-e.clientY)>7)return;
   const rect=pov.getBoundingClientRect();
+  if(pilot.trainedTake)return;
   const tap=pilot.pick?.((e.clientX-rect.left)*pov.width/rect.width,(e.clientY-rect.top)*pov.height/rect.height);
   if((tap?.closed||tap?.ext)&&tap.reach)pilotUse(tap);
   else if(tap?.station&&tap.reach&&!start.moved)pilot.panelTap=tap;
