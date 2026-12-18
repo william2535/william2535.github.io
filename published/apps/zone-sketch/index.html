@@ -4588,7 +4588,7 @@ body.cctvWorkspace .busy{z-index:120}
    <button type="button" id="zs3dTakeControl">Take control</button>
    <button type="button" id="zs3dPilotStaffWatch" hidden style="position:absolute;right:16px;bottom:68px">Watch trained staff</button>
    <button type="button" id="zs3dPilotStaffStop" hidden style="position:absolute;right:16px;bottom:16px">Take over</button>
-   <p id="zs3dPilotStaffNote" class="zs3dMeta" hidden style="position:absolute;left:12px;bottom:74px;max-width:49%;background:#101923;color:#fff;border-radius:8px;padding:6px 9px;pointer-events:none"></p>
+   <p id="zs3dPilotStaffNote" class="zs3dMeta" hidden style="position:absolute;left:50%;transform:translateX(-50%);bottom:64px;width:max-content;max-width:min(76%,540px);text-align:center;background:#101923ec;color:#fff;border-radius:8px;padding:7px 12px;pointer-events:none"></p>
    <div id="zs3dPilot" hidden>
     <div class="pilotBar"><button type="button" id="zs3dPilotBack">‹ Replay</button><button type="button" id="zs3dPilotPause">Pause</button></div>
     <div id="zs3dPilotTarget" hidden style="position:absolute;top:56%;left:50%;transform:translateX(-50%);padding:7px 12px;border-radius:10px;color:#ffdf83;background:#102334ed;font-weight:bold;text-align:center"></div>
@@ -13848,6 +13848,7 @@ function drillSprinklerWet(site,flowing){
  const inSpray=(h,p)=>Math.hypot(p.x-h.x,p.y-h.y)<=drillSprayReach&&clear(h,p);
  return {
   covers:(p,t)=>flowing.some(h=>h.at<=t&&inSpray(h,p)),
+  from:inSpray,
   // The solver's radial shortcuts must not jump over a slowed edge.
   near:(a,b)=>flowing.some(h=>{
    const dx=b.x-a.x,dy=b.y-a.y,d=dx*dx+dy*dy,t=d?restrict(((h.x-a.x)*dx+(h.y-a.y)*dy)/d,0,1):0;
@@ -21521,7 +21522,7 @@ let automaticDrillFollow=false;
 function firePOVToggle(next){
  if(pilot)pilotLeave(false);
  const r=fire.run;
- if(next&&!firePOV&&isFire()&&r?.crowd?.length)drillInterior=chooseInterior();
+ if(next&&!firePOV&&isFire()&&r?.crowd?.length)drillInterior=model.extTraining?'office':chooseInterior();
  firePOV=!!(next&&isFire()&&r?.crowd?.length);
  // Entering from Whole plan needs a temporary viewpoint, not a new zoom.
  const follow=el('FireFollowPerson');
@@ -31010,14 +31011,131 @@ function firePOVGesture(a,f,i,t,still){
 // Both cameras sample the existing arrival field. Keep the effect completely
 // seekable, even when changing floors or switching from a replay to a pilot.
 const blazeCells=new WeakMap();
+const sprinklerDisplayCache=new WeakMap();
+function sprinklerDisplay(run){
+ const info=run?.field?.sprinklers;
+ if(!info?.events?.length)return null;
+ let visual=sprinklerDisplayCache.get(run.field);
+ if(!visual){
+  const wet=drillSprinklerWet(model,info.events);
+  visual={info,wet,flames:new Map()};sprinklerDisplayCache.set(run.field,visual);
+ }
+ return visual;
+}
+function sprinklerFlameScale(vis,p,t){
+ if(!vis)return 1;
+ const key=p.x+':'+p.y;
+ let first=vis.flames.get(key);
+ if(first===undefined){
+  first=vis.info.events.find(e=>vis.wet.covers(p,e.at))?.at??Infinity;
+  if(vis.flames.size<6400)vis.flames.set(key,first);
+ }
+ if(first>t)return 1;
+ // Render the same fire field with local cooling; do not alter the alarm,
+ // smoke exposure or fire solver according to the frame rate.
+ const fall=vis.info.extinguishedAt!=null?1-vis.info.extinguishedAt+t:0;
+ return (1-.46*restrict((t-first)/2.4,0,1))*(1-.92*restrict(fall,0,1));
+}
+const waterSeeds=Array.from({length:34},(_,i)=>{
+ const a=i*2.399963229728653,p=((i*17+7)%37)/37;
+ return {x:Math.cos(a),y:Math.sin(a),p,span:.55+.45*((i*11)%29)/29,bright:i%4===0};
+});
+function sprinklerDrop(head,seed,age){
+ const r=.12+1.66*seed.span*age;
+ return point(head.x+r*seed.x,head.y+r*seed.y,Math.max(.07,head.z-.03-(head.z-.07)*age*age));
+}
+function drawSprinklerPov(c,q,project,focal,eye,mid,t,still,detail,vis){
+ const head=q.water,fade=restrict((t-head.at)*2.5,.05,1),up=mid+(eye-head.z)*focal/q.z;
+ const count=detail>=5?14:24,phase=still?.48:(t-head.at)*1.26;
+ const unit=focal/q.z;
+ const mist=project(point(head.x,head.y,Math.max(.2,head.z-.65)));
+ if(!mist)return;
+ c.save();
+ c.globalAlpha=q.alpha*.28*fade;
+ blazeGlow(c,mist.x,mid+(eye-(head.z-.63))*focal/mist.z,Math.max(2,unit*.93),Math.max(2,unit*.67),'#d8edee','rgba(177,215,227,0)');
+ // Batched strokes keep foreground droplets bright without filling the whole
+ // frame with haze. Both ends use the existing wall/depth projection.
+ for(const bright of [false,true]){
+  c.beginPath();c.strokeStyle=bright?'#f4fcff':'#a9cfdf';
+  c.lineWidth=restrict(unit*(bright?.007:.004),.65,2.3);c.globalAlpha=q.alpha*fade*(bright?.81:.55);
+  for(let i=0;i<count;i++){
+   const seed=waterSeeds[i];if(seed.bright!==bright)continue;
+   const n=(phase+seed.p)%1,a=sprinklerDrop(head,seed,Math.max(.03,n-.075)),b=sprinklerDrop(head,seed,n);
+   if(!vis?.wet.from(head,b))continue;
+   const u=project(a),v=project(b);
+   if(!u||!v)continue;
+   c.moveTo(u.x,mid+(eye-a.z)*focal/u.z);c.lineTo(v.x,mid+(eye-b.z)*focal/v.z);
+  }
+  c.stroke();
+ }
+ const wet=project(point(head.x,head.y,.06));
+ if(wet){
+  const y=mid+(eye-.06)*focal/wet.z;
+  c.globalAlpha=.3*fade*q.alpha;blazeGlow(c,wet.x,y,unit*.77,unit*.13,'#c2edf1','rgba(104,161,176,0)');
+ }
+ c.globalAlpha=.7*fade*q.alpha;blazeGlow(c,q.x,up,Math.max(2,unit*.09),Math.max(2,unit*.07),'#f1fbff','rgba(175,219,241,0)');
+ c.restore();
+}
+function drawExtinguisherView(c,unit,ext,at,w,h,t,still,scale,energy){
+ const u=Math.min(w,h)*.186,age=t-ext.burst,spraying=age>=0&&age<.62;
+ const sway=still?0:Math.sin((at.step||0)*7)*.035;
+ const kick=spraying?Math.sin(Math.PI*age/.62):0;
+ const x=w*.805+sway*u,y=h*.995+Math.abs(sway)*u;
+ c.save();c.translate(x,y);c.rotate(.19+sway+kick*.055);
+ // Sleeve and glove behind the cylinder, with a shadow at the grip.
+ c.fillStyle='#172735';c.beginPath();c.moveTo(u*1.4,u);c.lineTo(u*1.26,u*.23);c.quadraticCurveTo(u*.57,-u*.25,u*.22,-u*.12);c.lineTo(u*.14,u*.27);c.closePath();c.fill();
+ c.fillStyle='#283238';c.beginPath();c.ellipse(u*.24,-u*.17,u*.2,u*.14,-.3,0,Math.PI*2);c.fill();
+ const shell=c.createLinearGradient(-u*.34,0,u*.34,0);
+ shell.addColorStop(0,'#431013');shell.addColorStop(.23,'#e34942');shell.addColorStop(.43,'#b5232b');shell.addColorStop(.84,'#75151d');shell.addColorStop(1,'#350a13');
+ c.fillStyle=shell;c.beginPath();c.moveTo(-u*.34,u*.62);c.lineTo(-u*.34,-u*.7);c.quadraticCurveTo(-u*.33,-u*.91,-u*.12,-u*.94);c.lineTo(u*.13,-u*.94);c.quadraticCurveTo(u*.34,-u*.89,u*.34,-u*.7);c.lineTo(u*.34,u*.62);c.quadraticCurveTo(0,u*.75,-u*.34,u*.62);c.fill();
+ c.fillStyle='#141b20';c.fillRect(-u*.125,-u*1.12,u*.25,u*.23);
+ c.strokeStyle='#535c60';c.lineWidth=u*.056;c.beginPath();c.moveTo(-u*.12,-u*1.09);c.lineTo(u*.19,-u*1.17);c.lineTo(u*.27,-u*1.13);c.lineTo(u*.08,-u*1.04);c.stroke();
+ c.strokeStyle='#181b1f';c.lineWidth=u*.071;c.beginPath();c.moveTo(-u*.08,-u*1.04);c.bezierCurveTo(-u*.53,-u*1.05,-u*.67,-u*.7,-u*.44,-u*.61);c.stroke();
+ c.fillStyle='#22272b';c.fillRect(-u*.52,-u*.675,u*.17,u*.11);
+ c.strokeStyle='#d5bd76';c.lineWidth=Math.max(1,u*.018);c.beginPath();c.arc(u*.16,-u*1.045,u*.053,0,Math.PI*2);c.stroke();
+ c.fillStyle='#e7e8dc';c.fillRect(-u*.249,-u*.52,u*.48,u*.49);
+ c.fillStyle='#a52a2e';c.fillRect(-u*.249,-u*.52,u*.48,u*.075);
+ c.fillStyle='#101b22';c.font='800 '+Math.max(9,u*.093)+'px system-ui';c.textAlign='center';
+ c.fillText(zsExtLabels[unit.object.glyph||unit.object.type][1].toUpperCase().slice(0,10),0,-u*.294,u*.42);
+ c.fillStyle='#6a7477';c.fillRect(-u*.19,-u*.22,u*.38,u*.012);c.fillRect(-u*.19,-u*.16,u*.31,u*.012);
+ if(energy){c.globalAlpha=Math.min(.36,energy*.15);c.fillStyle='#ffb16c';c.fillRect(-u*.29,-u*.73,u*.035,u*1.14);}
+ c.restore();
+ if(!spraying)return;
+ // Stay anchored to the nozzle and converge on the practice crosshair.
+ // A broad outer mist and small travelling highlights read as water in motion.
+ const startX=x-u*.32,startY=y-u*.73,targetX=w*.5,targetY=h*.57;
+ const life=restrict(1-age/.62,0,1),front=restrict(age*8,.12,1),phase=still?.34:age*8;
+ c.save();c.globalAlpha=.57+.28*life;
+ const spray=c.createLinearGradient(startX,startY,targetX,targetY);
+ spray.addColorStop(0,'rgba(247,255,255,.8)');spray.addColorStop(.52,'rgba(220,241,248,.24)');spray.addColorStop(1,'rgba(157,212,233,0)');
+ const endY=startY+(targetY-startY)*front,spread=u*.24*front;
+ c.fillStyle=spray;c.beginPath();c.moveTo(startX,startY-2*scale);
+ c.quadraticCurveTo(startX+(targetX-startX)*front*.55,(startY+endY)*.5-spread*.64,startX+(targetX-startX)*front,endY-spread);
+ c.lineTo(startX+(targetX-startX)*front,endY+spread);
+ c.quadraticCurveTo(startX+(targetX-startX)*front*.55,(startY+endY)*.5+spread*.22,startX,startY+2*scale);c.fill();
+ for(let i=1;i<7;i++){
+  const n=i*front/7,px=startX+(targetX-startX)*n;
+  const py=startY+(targetY-startY)*n-u*.20*Math.sin(n*Math.PI);
+  c.globalAlpha=.34*(1-n)*front;
+  blazeGlow(c,px,py,u*(.055+n*.18),u*(.027+n*.15),'#e7ffff','rgba(193,228,236,0)');
+ }
+ c.globalAlpha=.74;
+ c.beginPath();c.strokeStyle='#f4ffff';c.lineWidth=Math.max(.6,scale*.88);
+ for(let i=0;i<18;i++){
+  const n=(phase+waterSeeds[i].p)%1*front,side=waterSeeds[i].y*u*n*.45;
+  const px=startX+(targetX-startX)*n,py=startY+(targetY-startY)*n+side-u*.24*Math.sin(Math.PI*n);
+  c.moveTo(px,py);c.lineTo(px-u*(.032+n*.054),py+u*.018);
+ }
+ c.stroke();c.restore();
+}
 function blazeSites(run,t,part=null,at=null){
  if(!run?.field||run.opening||!fire.origin||t<0||(run.field.sprinklers?.extinguishedAt??Infinity)<=t)return [];
- const sites=[],origin=fire.origin;
+ const sites=[],origin=fire.origin,spray=sprinklerDisplay(run);
  const add=(x,y,z,age,kind,seed)=>{
   if(age<0||at&&((x-at.x)**2+(y-at.y)**2>18**2))return;
   const growth=kind===2?.27+.73*Math.min(1,age/10):Math.min(1,age/(kind?5:7));
   const fade=1-Math.min(.82,Math.max(0,age-24-seed*16)*.018);
-  const power=growth*fade*(kind===2?1:kind?.92:.61+seed*.35);
+  const power=growth*fade*(kind===2?1:kind?.92:.61+seed*.35)*sprinklerFlameScale(spray,{x,y},t);
   if(power<.015)return;
   sites.push({x,y,z,age,seed,power,kind});
  };
@@ -31547,18 +31665,7 @@ function paintFirePOVFrame(frames){
  items.sort((a,b)=>b.z-a.z);
  for(const q of items){
   c.globalAlpha=q.sign?Math.max(.68,q.alpha):q.alpha;
-  if(q.water){
-   const head=q.water,top=mid+(eye-head.z)*focal/q.z;
-   c.save();c.strokeStyle='#a8e7ff';c.lineWidth=restrict(focal/q.z*.008,1,2.4);
-   c.setLineDash([3,4]);if(!still)c.lineDashOffset=-motion*37;
-   for(let i=0;i<5;i++){
-    const a=i*Math.PI*2/5,p=point(head.x+Math.cos(a)*.55,head.y+Math.sin(a)*.55,Math.max(.1,head.z-1.15)),tip=projection(p);
-    if(!tip)continue;
-    c.beginPath();c.moveTo(q.x,top);const end=mid+(eye-p.z)*focal/tip.z;
-    c.quadraticCurveTo(tip.x,top+(end-top)*.37,tip.x,end);c.stroke();
-   }
-   c.restore();continue;
-  }
+  if(q.water){drawSprinklerPov(c,q,projection,focal,eye,mid,t,still,tier,sprinklerDisplay(r));continue;}
   if(q.furniture){
    if(q.age<0)hardware.furnish(q.furniture.placed,model);
    else hardware.scorched(q.furniture,q.age,still);
@@ -31735,14 +31842,16 @@ function paintFirePOVFrame(frames){
   c.restore();
  }
  c.globalAlpha=1;
- if(ext?.held){
-  const unit=ext.units.get(ext.held),x=w*.8,y=h*.92,u=Math.min(w,h)*.15;
-  c.save();c.translate(x,y);c.rotate(.18);
-  c.fillStyle='#9e2830';c.fillRect(-u*.27,-u*.74,u*.54,u*1.02);c.fillStyle='#171c24';c.fillRect(-u*.23,-u*.92,u*.38,u*.2);
-  c.fillStyle='#f1f2eb';c.fillRect(-u*.25,-u*.50,u*.5,u*.27);c.fillStyle='#121921';c.font='800 '+Math.max(9,u*.18)+'px system-ui';c.textAlign='center';
-  c.fillText(zsExtLabels[unit.object.glyph||unit.object.type][0],0,-u*.31);
-  c.restore();
-  if(t-ext.burst<.62){c.save();c.strokeStyle='#d9eef7c0';c.lineWidth=2*scale;for(let j=0;j<8;j++){c.beginPath();c.moveTo(x-u*.19,y-u*.83);c.quadraticCurveTo(w*.64,h*.49,w*.5+Math.sin(j*2.3)*u,h*.62+Math.cos(j*1.4)*u*.15);c.stroke();}c.restore();}
+ if(ext?.held)drawExtinguisherView(c,ext.units.get(ext.held),ext,at,w,h,t,still,scale,energy);
+ const hitAge=t-(ext?.burst??-Infinity);
+ if(hitAge>=0&&hitAge<2.2){
+  const hit=projection(fire.origin,.28);
+  if(hit){
+   const unit=focal/hit.z,y=mid+(eye-.38-hitAge*.46)*unit;
+   c.globalAlpha=hit.alpha*.65*(1-hitAge/2.2);
+   blazeGlow(c,hit.x,y,Math.max(4,unit*(.25+hitAge*.26)),Math.max(5,unit*(.34+hitAge*.17)),'#dbe5e7','rgba(184,206,214,0)');
+   c.globalAlpha=1;
+  }
  }
  if(lean){
   const screen=(x,y)=>({x:rect.left+x*rect.width/w,y:rect.top+y*rect.height/h});
@@ -31757,6 +31866,8 @@ function paintFirePOVFrame(frames){
  drillHidden(el('PilotStaffStop'),!staff||!!pilot?.done);
  drillHidden(el('PilotStaffNote'),!staff);
  if(staff)drillText(el('PilotStaffNote'),staff.notice);
+ if(pilot)drillHidden(el('PilotStick'),!!staff||!!pilot.done||!!pilot.atStation);
+ if(staff)drillHidden(el('PilotHint'),true);
  if(pilot&&!lean){
   const p=pilot;
   p.pick=(x=w/2,y=h/2)=>{
@@ -33458,13 +33569,35 @@ function paintFireLayers(p,o,r,dots,figures){
  if(r&&o&&!r.opening){
   for(const head of r.field.sprinklers?.events||[]){
    if(head.at>fire.clock)break;
-   const u=1/view.zoom, [x,y]=p(point(head.x,head.y,head.z));
+   const u=1/view.zoom,[x,y]=p(point(head.x,head.y,head.z)),floor=p(point(head.x,head.y,.06));
+   const total=fire.clock-head.at,vis=sprinklerDisplay(r),still=uiReducedMotion||fireFigureMotionQuery.matches;
+   const phase=still?.46:total*1.25,opacity=.48+.34*restrict(total*1.6,0,1);
    const g=svg('g',{'data-fire-sprinkler-flow':head.id,'pointer-events':'none'},null,layer);
-   for(let i=0;i<5;i++){
-    const a=i*Math.PI*2/5,tip=p(point(head.x+Math.cos(a)*.6,head.y+Math.sin(a)*.6,Math.max(.08,head.z-1.1)));
-    svg('path',{d:'M'+x+' '+y+' Q'+tip[0]+' '+(y+2*u)+' '+tip.join(' '),fill:'none',stroke:'#1886ba',opacity:.73,'stroke-width':1.5*u,'stroke-dasharray':(3*u)+' '+(2*u)},null,g);
+   // Vary the three-dimensional positions rather than sliding dashes down a fan.
+   const cloud=p(point(head.x,head.y,head.z*.54)),edge=p(point(head.x+1,head.y,head.z*.54)),wide=Math.max(13*u,Math.abs(edge[0]-cloud[0]));
+   svg('ellipse',{cx:cloud[0],cy:cloud[1],rx:wide*.74,ry:Math.max(8*u,Math.abs(floor[1]-y)*.26),fill:'#c2e2ef',opacity:.10*opacity},null,g);
+   let pale='',bright='';
+   for(const seed of waterSeeds){
+    const n=(seed.p+phase)%1,a=sprinklerDrop(head,seed,Math.max(.02,n-.08)),b=sprinklerDrop(head,seed,n);
+    if(!vis?.wet.from(head,b))continue;
+    const A=p(a),B=p(b),d='M'+A[0].toFixed(2)+' '+A[1].toFixed(2)+'L'+B[0].toFixed(2)+' '+B[1].toFixed(2);
+    if(seed.bright)bright+=d;else pale+=d;
    }
-   svg('circle',{cx:x,cy:y,r:3*u,fill:'#dbf9ff',stroke:'#167aa8','stroke-width':1.4*u},null,g);
+   for(const [d,color,width,alpha] of [[pale,'#b0dcef',1.09,.67],[bright,'#effbff',1.43,1]])if(d){
+    svg('path',{d,fill:'none',stroke:color,'stroke-width':width*u,'stroke-linecap':'round',opacity:opacity*alpha},null,g);
+   }
+   const ripples=[];
+   for(let i=0;i<3;i++){
+    const n=still?.34+i*.16:(total*.77+i/3)%1,rad=.23+1.28*n;
+    for(let k=0;k<12;k++){
+     const a=k*2*Math.PI/12,b=a+Math.PI/6;
+     const A=point(head.x+rad*Math.cos(a),head.y+rad*Math.sin(a),.063);
+     const B=point(head.x+rad*Math.cos(b),head.y+rad*Math.sin(b),.063);
+     if(vis?.wet.from(head,A)&&vis.wet.from(head,B))ripples.push('M'+p(A).map(v=>v.toFixed(2)).join(' ')+'L'+p(B).map(v=>v.toFixed(2)).join(' '));
+    }
+   }
+   svg('path',{d:ripples.join(''),fill:'none',stroke:'#a6d7e6','stroke-width':.9*u,opacity:.29},null,g);
+   svg('circle',{cx:x,cy:y,r:2.6*u,fill:'#eefbff',stroke:'#629cb1','stroke-width':1.1*u},null,g);
    svg('title',{},head.name+' · water flowing since '+fireT(head.at),g);
   }
   if(r.alarm!==null&&fire.clock>=r.alarm)for(const beacon of r.visualBeacons||[]){
@@ -33648,13 +33781,17 @@ function openFireStory(key){
  fireWardenUi();el('FireWarden').value=item.warden==null?'':String(item.warden);
  fire.show=false;fireUi();draw();threeDrawer('Drill');
 }
+function suppressionExampleFurniture(rows){
+ return rows.map(([type,x,y,rot=0],i)=>({id:'supp-furniture-'+i,type,x:x/12,y:y/8,rot,level:0}));
+}
 function openDrillSprinklerExample(){
  const wall=(x,y,u,v)=>[point(x,y),point(u,v)];
  const walls=[wall(.02,.02,11.98,.02),wall(.02,7.98,11.98,7.98),wall(.02,.02,.02,7.98),wall(11.98,.02,11.98,7.98),wall(5,0,5,8)];
  const head=(id,name,x,y)=>({id,name,type:'fireSprinklerHead',x,y,survey3d:{height:2.4}});
  const devices=[head('spr-near','Fire room head',2.3,3),head('spr-away','Other room head',8,3),
   {id:'spr-heat',name:'Practice heat detector',type:'heat',x:2,y:3,survey3d:{height:2.4}}];
- open(true,{name:'Example · Two sprinkler heads',discipline:'fire',demo:true,w:12,h:8,walls,allWalls:walls,devices,doors:[],roomLabels:[{x:2.5,y:6.8,name:'Fire room'},{x:8,y:6.8,name:'Separate room'}],siteStairs:[],fireWindows:[]});
+ open(true,{name:'Example · Two sprinkler heads',discipline:'fire',demo:true,w:12,h:8,walls,allWalls:walls,devices,doors:[],roomLabels:[{x:2.5,y:6.8,name:'Fire room'},{x:8,y:6.8,name:'Separate room'}],
+  fuelBlocks:suppressionExampleFurniture([['desk',2.2,6.3],['chair',2.1,5.6],['shelf',.42,5.1,1],['table',8.3,4.8],['chair',7.42,4.8],['chair',9.2,4.8],['shelf',10.8,1.12]]),siteStairs:[],fireWindows:[]});
  fire.origin=point(2,3);fire.route=[point(1,5),point(3,5)];fire.show=false;
  el('FireWall').value='600';el('FireLength').value='120';el('FireSprinklers').checked=true;
  fireUi();draw();threeDrawer('Drill');
@@ -33668,6 +33805,7 @@ function openDrillExtExample(){
   {id:'practice-det',name:'Training heat detector',type:'heat',x:4.5,y:2.8,survey3d:{height:2.4}},
   {id:'practice-exit',name:'Practice exit',type:'fireEvacExit',x:10,y:4,rotation:0}];
  open(true,{name:'Example · Extinguisher handling',discipline:'fire',demo:true,w:12,h:8,walls,allWalls:walls,devices,doors:[{a:p(10,3.5),b:p(10,4.5),side:1,fireExit:true}],siteStairs:[],fireWindows:[],
+  fuelBlocks:suppressionExampleFurniture([['desk',2.3,5.9],['chair',2.4,5.2],['shelf',9.52,6.15,1],['shelf',8.5,6.72]]),
   extTraining:{unit:'practice-water',window:48,exit:p(9.7,4)}});
  fire.origin=p(4.5,2.8);fire.route=[p(6.5,2),p(8.6,4),p(8.4,4.7),p(7,5.2),p(7.9,6)];
  fire.trialSeed=73;fire.repeatSeedOnce=true;fire.show=false;
