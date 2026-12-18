@@ -160,18 +160,19 @@
 /* The light stays inside each badge, behind the labels and outside hit testing. */
 #findr-header-rank{position:relative;isolation:isolate;border-color:#9b8038;background:#080601;box-shadow:inset 0 1px #ffe48a35,0 0 9px #e8ae271d}
 #findr-header-rank>img,#findr-header-rank>.findr-rank-copy{position:relative;z-index:1}
-.findr-xp-rosette{box-shadow:inset 0 1px #fff0ac46,0 0 6px #ffcb312b}
-.findr-xp-rosette.is-boosted{box-shadow:inset 0 1px #fff4c075,0 0 10px #ffc40060}
-.findr-xp-rosette.is-earned{box-shadow:inset 0 1px #c3ffd34f,0 0 7px #55ee8038}
+.findr-xp-rosette{--xp-ink:#fff4bf;--xp-ring:#ffda59;box-shadow:inset 0 1px #fff3ad8c,0 0 8px #ffd24057}
+.findr-xp-rosette.is-boosted{--xp-ink:#fff9dc;--xp-ring:#ffe47b;box-shadow:inset 0 1px #fff3afbb,0 0 10px #ffd54b79}
+.findr-xp-rosette.is-earned{--xp-ink:#c7e7ce;--xp-ring:#659770;box-shadow:none}
+.findr-xp-rosette__text,#findr-header-rank .findr-rank-copy{text-shadow:0 1px 1px #000,0 0 2px #000}
 .findr-xp-rosette__flare{z-index:2}
 #findr-header-rank::after,.findr-xp-rosette::after{
  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
- background-image:linear-gradient(115deg,transparent 35%,#b77b2015 42%,#ffd8796b 48%,#fff7cead 50%,#ffd8796b 53%,#b77b2015 59%,transparent 65%);
+ background-image:linear-gradient(115deg,transparent 35%,#c98a2429 42%,#ffe08193 48%,#fffbe5d9 50%,#ffe08193 53%,#c98a2429 59%,transparent 65%);
  background-repeat:no-repeat;background-size:230% 100%;background-position:100% 50%;
- animation:findr-metal-shine 2.2s ease-in-out infinite alternate;
+ animation:findr-metal-shine 1.25s ease-in-out infinite alternate;
 }
-#findr-header-rank::after{animation-duration:2.65s;animation-delay:-.45s}
-.findr-xp-rosette.is-earned::after{background-image:linear-gradient(115deg,transparent 35%,#38be4516 42%,#66f28b69 48%,#e2ffe4a0 50%,#66f28b69 53%,#38be4516 59%,transparent 65%)}
+#findr-header-rank::after{animation-duration:1.55s;animation-delay:-.45s}
+.findr-xp-rosette.is-earned::after{content:none;animation:none}
 .fess-mock-card:nth-child(even) .findr-xp-rosette::after,.training-course-card:nth-child(even) .findr-xp-rosette::after,.training-stage:nth-child(even) .findr-xp-rosette::after{animation-delay:-.8s}
 @keyframes findr-metal-shine{from{background-position:85% 50%}to{background-position:15% 50%}}
 @media(prefers-reduced-motion:reduce){#findr-header-rank::after,.findr-xp-rosette::after{animation:none;background-position:58% 50%;opacity:.48}}
