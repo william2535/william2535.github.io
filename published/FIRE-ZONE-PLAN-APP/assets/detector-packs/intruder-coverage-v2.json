@@ -1607,6 +1607,34 @@
         "example": 3,
         "note": "Approximate nominal radius based on the 18 m coverage diameter. Actual coverage depends on mounting height, optics and site conditions."
       }
+    },
+    {
+      "id": "optex-hx-40",
+      "model": "OPTEX HX-40",
+      "kind": "pir",
+      "angle": 85,
+      "reachM": 12,
+      "source": "https://www.optex-europe.com/products/intrusion-detection/hx-40",
+      "mount": {
+        "min": 2.5,
+        "max": 3,
+        "example": 2.75,
+        "note": "Outdoor high-mount profile. Manufacturer nominal maximum reach."
+      }
+    },
+    {
+      "id": "optex-hx-40dam",
+      "model": "OPTEX HX-40DAM",
+      "kind": "dual",
+      "angle": 85,
+      "reachM": 12,
+      "source": "https://www.optex-europe.com/products/intrusion-detection/hx-40dam",
+      "mount": {
+        "min": 2.5,
+        "max": 3,
+        "example": 2.75,
+        "note": "Outdoor high-mount profile. Manufacturer nominal maximum reach."
+      }
     }
   ]
 }

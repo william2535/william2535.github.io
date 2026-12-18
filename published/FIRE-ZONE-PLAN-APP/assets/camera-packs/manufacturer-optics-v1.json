@@ -3031,6 +3031,66 @@
       "width": 2880,
       "height": 1620,
       "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/HAC-HFW1500TH-I8-A-POC_S2_datasheet_20230220.pdf#page=2"
+    },
+    {
+      "id": "dahua-hdbw3541e-as-s2-2p8mm",
+      "model": "Dahua IPC-HDBW3541E-AS-S2",
+      "lens": "2.8 mm",
+      "angle": 111,
+      "verticalAngle": 58,
+      "width": 2960,
+      "height": 1668,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HDBW3541E-AS-S2_S2_datasheet_202401008.pdf#page=2"
+    },
+    {
+      "id": "dahua-hdbw3541e-as-s2-3p6mm",
+      "model": "Dahua IPC-HDBW3541E-AS-S2",
+      "lens": "3.6 mm",
+      "angle": 92,
+      "verticalAngle": 45,
+      "width": 2960,
+      "height": 1668,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HDBW3541E-AS-S2_S2_datasheet_202401008.pdf#page=2"
+    },
+    {
+      "id": "dahua-hdbw3541e-as-s2-6mm",
+      "model": "Dahua IPC-HDBW3541E-AS-S2",
+      "lens": "6 mm",
+      "angle": 57,
+      "verticalAngle": 30,
+      "width": 2960,
+      "height": 1668,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HDBW3541E-AS-S2_S2_datasheet_202401008.pdf#page=2"
+    },
+    {
+      "id": "dahua-hdw3541em-s-s2-2p8mm",
+      "model": "Dahua IPC-HDW3541EM-S-S2",
+      "lens": "2.8 mm",
+      "angle": 97,
+      "verticalAngle": 71,
+      "width": 2960,
+      "height": 1668,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HDW3541EM-S-S2_datasheet_20220415.pdf#page=2"
+    },
+    {
+      "id": "dahua-hdw3541em-s-s2-3p6mm",
+      "model": "Dahua IPC-HDW3541EM-S-S2",
+      "lens": "3.6 mm",
+      "angle": 80,
+      "verticalAngle": 57,
+      "width": 2960,
+      "height": 1668,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HDW3541EM-S-S2_datasheet_20220415.pdf#page=2"
+    },
+    {
+      "id": "dahua-hdw3541em-s-s2-6mm",
+      "model": "Dahua IPC-HDW3541EM-S-S2",
+      "lens": "6 mm",
+      "angle": 50,
+      "verticalAngle": 37,
+      "width": 2960,
+      "height": 1668,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HDW3541EM-S-S2_datasheet_20220415.pdf#page=2"
     }
   ]
 }
