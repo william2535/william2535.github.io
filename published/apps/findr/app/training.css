@@ -128,3 +128,26 @@
 .training-quick-grid p{margin:.4rem 0 .8rem}
 .training-quick-grid .secondary{margin-top:auto;display:inline-flex;align-items:center;min-height:44px;text-align:left;white-space:normal}
 @media(max-width:600px){.training-quick-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* FINDR practice ranks use the same artwork as the Hub without sharing XP. */
+.training-field-rank{margin:0 0 1rem;border:1px solid #5c5130;border-radius:12px;background:#090909;color:#f4f0df;max-width:39rem}
+.training-field-rank>summary{list-style:none;min-height:48px;display:flex;align-items:center;gap:.6rem;padding:.55rem .7rem;cursor:pointer}
+.training-field-rank>summary::-webkit-details-marker{display:none}
+.training-field-rank summary:focus-visible{outline:2px solid #ffe27a;outline-offset:2px}
+.training-field-rank summary span:first-of-type{flex:1;min-width:0}
+.training-field-rank summary strong,.training-field-rank summary small{display:block;line-height:1.2}
+.training-field-rank summary small{font-size:.66rem;letter-spacing:.05em;margin-bottom:.18rem;color:#ffe27a}
+.training-field-rank img{display:block;flex:none;object-fit:contain}
+.training-field-rank summary img{width:40px;height:40px}
+.training-field-rank .training-rank-total,.training-lesson-xp{white-space:nowrap;color:#ffe27a;font-size:.78rem;font-weight:750}
+.training-field-rank .training-rank-body{padding:0 .75rem .75rem}
+.training-field-rank .training-rank-body p{font-size:.84rem;color:#d3cec0}
+.training-field-rank .training-rank-body progress{width:100%}
+.training-field-rank ol{list-style:none;margin:.55rem 0;padding:0}
+.training-field-rank li{display:flex;align-items:center;gap:.55rem;padding:.24rem 0;border-bottom:1px solid #252525;font-size:.85rem}
+.training-field-rank li img{width:26px;height:26px}
+.training-field-rank li span{flex:1}
+.training-field-rank li small{white-space:nowrap}
+.training-field-rank li[aria-current]{color:#ffe27a}
+.training-lesson-xp{display:inline-flex;margin:.25rem .4rem;padding:.12rem .38rem;border:1px solid #5c5130;border-radius:.3rem}
+.training-lesson-xp.is-earned{color:#a7ed9e;border-color:#33522d}

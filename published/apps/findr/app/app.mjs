@@ -1,5 +1,5 @@
 import {renderVirtualSites,mountVirtualContext,clearStaleVirtualContext,bindVirtualExit} from './virtual-sites.mjs?findr_release=0.47.7';
-import {createTrainingController} from './training.mjs?findr_release=0.47.10-notifier-readback';
+import {createTrainingController} from './training.mjs?findr_release=field-patches';
 import {mountOnlineUsage} from './online-usage-view.mjs';
 import {createInterfaceMotion} from './motion.mjs';
 import {createHelpersController} from './helpers.mjs';
@@ -71,7 +71,7 @@ let pdfDoc=null,pdfPage=1,renderTask=null,readerToken=0,toastTimer,searchToken=0
 const app=$('#app'),modal=$('#modal');
 const interfaceMotion=createInterfaceMotion({root:app});
 const toolbox=createToolboxController({app,toast});
-const training=createTrainingController({app});
+const training=createTrainingController({app,notifyRank:toast});
 const fessMocks=createFessMocksController({app,toast});
 const resistorLab=createResistorLabController({app});
 const panelLab=createPanelLabController({app,toast,openResources:options=>assistantResources?.open(options),getResources:()=>assistantResources?.getState(),onSource:async source=>{
