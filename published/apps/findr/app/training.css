@@ -163,9 +163,27 @@
 .training-badge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));gap:.65rem;margin:.7rem 0}
 .training-page .training-badge-card{display:grid;align-content:start;justify-items:center;gap:.3rem;padding:.58rem;text-align:center;color:#f7f2e0;text-decoration:none;border:1px solid #49422b;border-radius:10px;background:#0a0a09;min-width:0;overflow-wrap:anywhere}
 .training-badge-card small{font-size:.72rem;color:#c8c2b3}
-.training-panel-badge{display:grid;place-items:center;width:min(100%,120px);padding:.35rem .4rem;gap:.2rem;border:1px solid #57564b;border-radius:12px 12px 20px 20px;background:#151511}
-.training-panel-badge.is-earned{color:#ffe285;border-color:#987133;background:linear-gradient(145deg,#322410,#131009)}
-.training-panel-badge:not(.is-earned) .training-cover{filter:grayscale(1);opacity:.55}
-.training-panel-badge-status{font-size:.7rem;font-weight:750}
+/* Stitched course patches are separate from the XP rank artwork. */
+.training-badge-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,156px),1fr))}
+.training-panel-badge{display:grid;justify-items:center;width:100%;gap:.25rem}
+.training-patch-face{display:block;position:relative;width:min(100%,174px);aspect-ratio:1;filter:drop-shadow(0 4px 3px #0009);--patch-gold:#aa9570;--patch-light:#dfd4b6;--patch-cloth:#242323;--patch-core:#141415}
+.training-panel-badge.is-earned .training-patch-face{--patch-gold:#d5a33e;--patch-light:#ffe8a7;--patch-cloth:#3b2918;--patch-core:#181a18}
+.training-patch-art{display:block;width:100%;height:100%;overflow:visible}
+.training-patch-outer{fill:#17100c;stroke:#0d0c09;stroke-width:3}
+.training-patch-cord{fill:none;stroke:var(--patch-gold);stroke-width:7}
+.training-patch-thread{fill:none;stroke:#24160f;stroke-width:6;stroke-dasharray:.9 2.8;opacity:.72}
+.training-patch-cloth{fill:var(--patch-cloth);stroke:var(--patch-light);stroke-width:.9}
+.training-patch-inner{fill:var(--patch-core);stroke:var(--patch-gold);stroke-width:2}
+.training-patch-seam{fill:none;stroke:var(--patch-gold);stroke-width:.7;stroke-dasharray:1 2.2}
+.training-patch-pips{fill:var(--patch-gold)}
+.training-patch-rim,.training-patch-mark{text-anchor:middle;fill:var(--patch-light);font-family:system-ui,sans-serif;font-weight:800}
+.training-patch-rim{font-size:11px;letter-spacing:.55px}
+.training-patch-rim-bottom{font-size:9.7px;letter-spacing:.25px}
+.training-patch-mark{font-size:10px;letter-spacing:2px}
+.training-patch-panel{position:absolute;left:22%;right:22%;top:50%;transform:translateY(-50%)}
+.training-patch-panel .training-cover{box-sizing:border-box;border-radius:4px;border:1px solid var(--patch-gold);box-shadow:0 2px 5px #000}
+.training-panel-badge:not(.is-earned) .training-cover{filter:grayscale(1);opacity:.72}
+.training-panel-badge-status{font-size:.72rem;font-weight:750;border:1px solid #59564a;border-radius:99px;padding:.12rem .5rem;color:#d5ccb9}
+.training-panel-badge.is-earned .training-panel-badge-status{color:#ffe8a7;border-color:#8c6a31;background:#2d2313}
 .training-page .training-badge-earned{color:#ffe285;border:1px solid #725a29;border-radius:6px;padding:.2rem .45rem;display:inline-block;font-size:.78rem;font-weight:750}
 .training-badge-shelf>details>summary{padding:.7rem 0;cursor:pointer}

@@ -1,5 +1,5 @@
 {
-  "findr": "0.47.17-weighted-xp",
+  "findr": "course-patches",
   "jobs": "375d7ff",
   "zoneSketch": "f3d52a1-touch-rollback",
   "delivery": "browser-build-only"

@@ -87,16 +87,44 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  setInterval(()=>{if(!active()||!state()||!course())return;const clock=clockStatus(state(),course()),label=app.querySelector('#training-clock-status');if(label&&clock.enabled)label.textContent=timeLabel(clock.remainingMs);if(clock.expired&&clock.running&&!clockBusy&&!disabled()){clockBusy=true;void commit(setSessionClock(state(),course(),'pause')).finally(()=>{clockBusy=false;});}else if(clock.running&&!clockBusy)void checkpointClock();},500);
  function sources(ids=[]){return `<details class="training-sources"><summary>Sources · ${ids.length} reference${ids.length===1?'':'s'}</summary><ul>${ids.map(id=>{const s=bank.sources.find(s=>s.id===id);if(!s)return '';let url;try{url=new URL(s.url);if(url.protocol!=='https:')return '';if(s.pdfPage)url.hash='page='+s.pdfPage;}catch{return '';}return `<li><a href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}${s.pdfPage?' · PDF p. '+esc(s.pdfPage):''}</a><span>${esc([s.manufacturer||s.publisher||course()?.manufacturer,s.revision,s.printedPage?'Printed p. '+s.printedPage:'',s.section].filter(Boolean).join(' · '))}</span></li>`;}).join('')}</ul><p>Course text and simulated data work offline after setup. Original manufacturer links need a connection unless you already have that manual saved.</p></details>`;}
  function saveStatus(){return `<div class="training-save ${error?'has-error':''}" role="status" id="training-save-status">${busy?'Saving progress…':error?esc(error):'Progress saved on this device.'}${pending?'<button class="secondary" data-training-action="retry-save">Retry saving</button>':''}</div>`;}
- function courseBadge(c,{earned=false}={}){
-  return `<span class="training-panel-badge ${earned?'is-earned':''}">${courseCover(c)}<span class="training-panel-badge-status">${earned?'✓ Earned':'Locked'}</span></span>`;
+ function courseBadge(c,{earned=false,patchIndex}={}){
+  const id='findr-course-patch-'+patchIndex;
+  return `<span class="training-panel-badge ${earned?'is-earned':''}">
+   <span class="training-patch-face" aria-hidden="true">
+    <svg class="training-patch-art" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" focusable="false">
+     <defs>
+      <path id="${id}-top" d="M 20 100 A 80 80 0 0 1 180 100"/>
+      <path id="${id}-bottom" d="M 22 100 A 78 78 0 0 0 178 100"/>
+      <pattern id="${id}-weave" width="5" height="5" patternUnits="userSpaceOnUse">
+       <path d="M -1 1 L 1 -1 M 0 5 L 5 0 M 4 6 L 6 4" stroke="#fff" stroke-width=".7" opacity=".15"/>
+       <path d="M 0 0 L 5 5" stroke="#000" stroke-width=".8" opacity=".55"/>
+      </pattern>
+     </defs>
+     <circle class="training-patch-outer" cx="100" cy="100" r="96"/>
+     <circle class="training-patch-cord" cx="100" cy="100" r="94"/>
+     <circle class="training-patch-thread" cx="100" cy="100" r="94"/>
+     <circle class="training-patch-cloth" cx="100" cy="100" r="89"/>
+     <circle cx="100" cy="100" r="89" fill="url(#${id}-weave)"/>
+     <circle class="training-patch-inner" cx="100" cy="100" r="65"/>
+     <circle class="training-patch-seam" cx="100" cy="100" r="63"/>
+     <path class="training-patch-pips" d="M20 96l4 4-4 4-4-4z M180 96l4 4-4 4-4-4z"/>
+     <text class="training-patch-rim"><textPath href="#${id}-top" startOffset="50%">I DID A TRAINING COURSE</textPath></text>
+     <text class="training-patch-rim training-patch-rim-bottom"><textPath href="#${id}-bottom" startOffset="50%">AND ALL I GOT WAS THIS LOUSY BADGE</textPath></text>
+     <text class="training-patch-mark" x="100" y="66">FINDR</text>
+     <path class="training-patch-pips" d="M84 134l3 3-3 3-3-3z M100 132l5 5-5 5-5-5z M116 134l3 3-3 3-3-3z"/>
+    </svg>
+    <span class="training-patch-panel">${courseCover(c)}</span>
+   </span>
+   <span class="training-panel-badge-status">${earned?'✓ Earned':'Locked'}</span>
+  </span>`;
  }
  function completionBadge(c){
   return `<a href="${profileRoute}" class="training-badge-earned" aria-label="Panel badge earned. View Training Profile">✓ Panel badge earned</a>`;
  }
  function trainingProfile(){
-  const entries=bank.courses.map(c=>({c,earned:!!progress?.courses?.[c.id]&&courseSummary(progress,c).complete}));
+  const entries=bank.courses.map((c,patchIndex)=>({c,patchIndex,earned:!!progress?.courses?.[c.id]&&courseSummary(progress,c).complete}));
   const earned=entries.filter(e=>e.earned);
-  const cards=(rows)=>rows.map(({c,earned})=>`<a class="training-badge-card" data-panel-badge="${esc(c.id)}" href="#training/${esc(c.id)}">${courseBadge(c,{earned})}<strong>${esc(c.model)}</strong><small>${esc(c.title===c.model?c.manufacturer:c.title)}${c.authorSupplied?' · Imported course':''}</small></a>`).join('');
+  const cards=(rows)=>rows.map(({c,patchIndex,earned})=>`<a class="training-badge-card" data-panel-badge="${esc(c.id)}" href="#training/${esc(c.id)}">${courseBadge(c,{earned,patchIndex})}<strong>${esc(c.model)}</strong><small>${esc(c.title===c.model?c.manufacturer:c.title)}${c.authorSupplied?' · Imported course':''}</small></a>`).join('');
   return `<a class="training-back" href="#training">Training courses</a><header class="training-hero"><div class="eyebrow">FINDR / YOUR PRACTICE RECORD</div><h1>Training Profile</h1><p>Your rank and panel badges are saved on this device. No account required.</p></header>${renderFieldRank(progress,bank.courses,{open:true,...quizCredits})}
   <section class="training-badge-shelf" aria-labelledby="training-panel-badges-title"><h2 id="training-panel-badges-title">Panel badge collection</h2><p><strong>${earned.length} / ${entries.length}</strong> earned. Finish all required tasks in a panel course, including its final check, to unlock its badge.</p>${earned.length?`<div class="training-badge-grid">${cards(earned)}</div>`:'<p>No badges yet. Pick a panel to start your collection.</p>'}
   ${earned.length<entries.length?`<details><summary>See locked panel badges (${entries.length-earned.length})</summary><div class="training-badge-grid">${cards(entries.filter(e=>!e.earned))}</div></details>`:''}</section>`;
