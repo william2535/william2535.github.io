@@ -1,5 +1,5 @@
 import {clearStaleVirtualContext} from './virtual-sites.mjs?findr_release=no-virtual-sites';
-import {createTrainingController} from './training.mjs?findr_release=first-shot';
+import {createTrainingController} from './training.mjs?findr_release=more-logos';
 import {renderHeaderRank} from './training-ranks.mjs?findr_release=first-shot';
 import {mountOnlineUsage} from './online-usage-view.mjs';
 import {createInterfaceMotion} from './motion.mjs';

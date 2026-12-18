@@ -6,7 +6,8 @@ const fmt=value=>Number(value).toLocaleString('en-GB');
 const panelsById=new Map(ARCADE_PANELS.map(panel=>[panel.id,panel]));
 const LOGO={id:'findr-logo',title:'FINDR',icon:'./icons/icon-192.png'};
 const JACKPOT={id:'findr-jackpot',title:'JACKPOT',face:'5K'};
-const bands=Object.freeze([5,205,1005,8305,8805,8840]); // 0.05% jackpot, 2% logo, 8% mixed, 73% menu matches.
+// Cumulative boundaries out of 10,000: jackpot, logo trio, maker, panel, pair, single logo.
+const bands=Object.freeze([5,105,905,8205,8705,9705]);
 const weights=ARCADE_PANELS.map(p=>Math.max(1,Math.floor(5000/(p.menus+3)**.9)));
 const total=weights.reduce((a,b)=>a+b,0);
 const brand=p=>p.title.split(' ')[0].toLowerCase();
@@ -152,11 +153,11 @@ export function renderXpArcade(balance,boost=0,collectorXP=0,collectorCount=0){
  <div class="findr-arcade__cardfooter"><span>${ARCADE_PANELS.length} emulators · one linked draw across three reels</span><button class="secondary" type="button" data-xp-arcade="slot"${broke?' disabled':''}>Spin for 15 XP</button></div>
  <div class="findr-arcade__result" data-arcade-result="slot" role="status" aria-live="polite"></div>
  <details class="findr-arcade__paytable"><summary>Paytable &amp; odds</summary>
- <p>Most spins cost more XP than they pay. On average a spin pays about 14.8 XP back from the 15 XP stake, including pair boosts and the logo sack but excluding the Bonus Lab challenge.</p>
+ <p>Each spin costs 15 XP. Single logos grow the sack without paying immediately. The size of the sack doesn’t change the odds of matching three logos.</p>
  <ul><li><strong>73% Panel match:</strong> three of the same emulator pay 1 XP for each entry in its published Menu Map. Smaller maps land more often. Some matches pay less than the 15 XP stake.</li>
  <li><strong>8% Maker combo:</strong> three different models from one maker return 15 XP.</li>
- <li><strong>2% FINDR logos:</strong> three logos return 15 XP, pay out the sack, and can unlock the Bonus Lab once per level.</li>
- <li><strong>0.05% Jackpot:</strong> three gold 5K tiles pay 5,000 XP total.</li><li><strong>5% Pair:</strong> exactly two identical panels refund 15 XP and give 2× panel and jackpot prizes on the next five spins. A new pair refreshes the boost to five; it doesn’t stack. Refunds and Bonus Lab XP aren’t doubled.</li><li><strong>11.95% No match:</strong> lose the 15 XP stake. One stray logo can appear on 0.35% of all spins and bank 500–750 XP in the sack instead of paying immediately.</li></ul>
+ <li><strong>1% Three FINDR logos:</strong> three logos return 15 XP, pay out the sack, and can unlock the Bonus Lab once per level.</li>
+ <li><strong>0.05% Jackpot:</strong> three gold 5K tiles pay 5,000 XP total.</li><li><strong>5% Pair:</strong> exactly two identical panels refund 15 XP and give 2× panel and jackpot prizes on the next five spins. A new pair refreshes the boost to five; it doesn’t stack. Refunds and Bonus Lab XP aren’t doubled.</li><li><strong>10% Single FINDR logo:</strong> bank 500–750 XP in the sack. It pays out only when three FINDR logos land.</li><li><strong>2.95% No match:</strong> lose the 15 XP stake without adding to the sack.</li></ul>
  <details><summary>All panel payouts</summary><ul>${ARCADE_PANELS.map(p=>'<li>'+esc(p.title)+' · '+fmt(p.menus)+' XP</li>').join('')}</ul></details>
  </details>
  </article><p class="findr-arcade__low" data-arcade-low ${broke?'':'hidden'}>You need at least 15 XP to play.</p></section>`;
