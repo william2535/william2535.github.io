@@ -64,16 +64,21 @@ export function lessonRankXP(progress,c,lessonId) {
   const complete=!!lessonSummary(progress,c,lessonId)?.complete;
   return '<span class="training-lesson-xp'+(complete?' is-earned':'')+'">'+(complete?xp(amount)+' earned':'+'+xp(amount))+'</span>';
 }
-export function renderFieldRank(progress,courses,{open=false,quizzes=0,papers=0}={}) {
+export function renderHeaderRank(progress,courses,revision) {
+ const {index,earned,total}=fieldRank(progress,courses,revision);
+ if(!total)return null;
+ return {index,earned,name:names[index],icon:icons[index],label:xp(earned)};
+}
+export function renderFieldRank(progress,courses,{open=false,quizzes=0,papers=0,headerless=false}={}) {
   const {cleared,total,credits,index,marks,earned}=fieldRank(progress,courses,{quizzes,papers});
   if(!total)return '';
   const icon=(i,size)=>'<img width="'+size+'" height="'+size+'" alt="" src="'+icons[i]+'">';
   const until=marks[index+1];
   const span=Math.max(1,(until??total)-marks[index]);
   const fill=until===undefined?100:Math.min(100,100*(credits-marks[index])/span);
-  return '<details class="training-field-rank"'+(open?' open':'')+'><summary>'+icon(index,40)+'<span><small>FINDR TRAINING · RANK '+(index+1)+'</small><strong>'+names[index]+'</strong></span><span class="training-rank-total">'+xp(earned)+'</span></summary>'+
+  return (headerless?'<section class="training-field-rank" aria-label="Rank progress">':'<details class="training-field-rank"'+(open?' open':'')+'><summary>'+icon(index,40)+'<span><small>FINDR TRAINING · RANK '+(index+1)+'</small><strong>'+names[index]+'</strong></span><span class="training-rank-total">'+xp(earned)+'</span></summary>')+
     '<div class="training-rank-body"><p><strong>'+cleared+' / '+total+'</strong> lessons complete · <strong>'+quizzes+'</strong> quiz '+(quizzes===1?'section':'sections')+' complete · <strong>'+papers+'</strong> full '+(papers===1?'paper':'papers')+' passed'+(until===undefined?' · Top rank reached':' · '+xp(until*LESSON_XP-earned)+' to '+names[index+1])+'</p>'+
     '<progress value="'+fill+'" max="100" aria-label="Progress to next rank"></progress>'+
     '<ol>'+names.map((name,i)=>i>0&&i<names.length-1&&marks[i]===0?'':'<li'+(i===index?' aria-current="step"':'')+'>'+icon(i,26)+'<span>'+name+'</span><small>'+xp(marks[i]*LESSON_XP)+'</small></li>').join('')+'</ol>'+
-    '<p>Shorter courses earn less: required lessons and final checks start at 50 XP, with more for longer ones. Earn 50 XP per completed five-minute section and 150 XP per passed full paper (42/60). Each reward counts once. Quick mocks and imported courses don’t add XP. Separate from App Hub video XP. Practice rank, not a qualification.</p></div></details>';
+    '<p>Shorter courses earn less: required lessons and final checks start at 50 XP, with more for longer ones. Earn 50 XP per completed five-minute section and 150 XP per passed full paper (42/60). Each reward counts once. Quick mocks and imported courses don’t add XP. Separate from App Hub video XP. Practice rank, not a qualification.</p></div>'+(headerless?'</section>':'</details>');
 }

@@ -1,10 +1,11 @@
 import {renderVirtualSites,mountVirtualContext,clearStaleVirtualContext,bindVirtualExit} from './virtual-sites.mjs?findr_release=0.47.7';
-import {createTrainingController} from './training.mjs?findr_release=course-patches';
+import {createTrainingController} from './training.mjs?findr_release=sticky-rank';
+import {renderHeaderRank} from './training-ranks.mjs?findr_release=sticky-rank';
 import {mountOnlineUsage} from './online-usage-view.mjs';
 import {createInterfaceMotion} from './motion.mjs';
 import {createHelpersController} from './helpers.mjs';
 import {createToolboxController,renderHomeToolbox} from './toolbox.mjs';
-import {createFessMocksController} from './fess-mocks.mjs?findr_release=weighted-xp';
+import {createFessMocksController} from './fess-mocks.mjs?findr_release=sticky-rank';
 import {createResistorLabController} from './resistor-lab.mjs';
 import {createPanelLabController} from './panel-lab.mjs';
 import {mountHomeView} from './home-view.mjs?findr_release=0.43.25';
@@ -71,8 +72,32 @@ let pdfDoc=null,pdfPage=1,renderTask=null,readerToken=0,toastTimer,searchToken=0
 const app=$('#app'),modal=$('#modal');
 const interfaceMotion=createInterfaceMotion({root:app});
 const toolbox=createToolboxController({app,toast});
-const training=createTrainingController({app,notifyRank:toast});
-const fessMocks=createFessMocksController({app,toast});
+const training=createTrainingController({app,notifyRank:toast,onRankChange:refreshHeaderRank});
+const fessMocks=createFessMocksController({app,toast,onRankChange:refreshHeaderRank});
+let headerRankTicket=0;
+async function refreshHeaderRank(){
+ const badge=$('#findr-header-rank');
+ if(!badge)return;
+ const ticket=++headerRankTicket;
+ try{
+  const {progress,courses,revision}=await training.headerRankSnapshot();
+  if(ticket!==headerRankTicket)return;
+  const rank=renderHeaderRank(progress,courses,revision);
+  if(!rank)return;
+  const key=rank.index+':'+rank.earned;
+  if(badge.dataset.rank===key)return;
+  const image=document.createElement('img');image.src=rank.icon;image.alt='';image.width=image.height=30;
+  const copy=document.createElement('span');copy.className='findr-rank-copy';
+  const title=document.createElement('b');title.textContent=rank.name;
+  const xp=document.createElement('small');xp.textContent='RANK '+(rank.index+1)+' · '+rank.label;
+  copy.append(title,xp);badge.replaceChildren(image,copy);
+  const label=rank.name+' · Rank '+(rank.index+1)+' · '+rank.label+' · Open Training Profile';
+  badge.title=label;badge.setAttribute('aria-label',label);badge.dataset.rank=key;
+ }catch{}
+}
+void refreshHeaderRank();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshHeaderRank();});
+window.addEventListener('focus',refreshHeaderRank);
 const resistorLab=createResistorLabController({app});
 const panelLab=createPanelLabController({app,toast,openResources:options=>assistantResources?.open(options),getResources:()=>assistantResources?.getState(),onSource:async source=>{
   const id=source?.recordId||source?.record_id;
