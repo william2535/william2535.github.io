@@ -21442,8 +21442,7 @@ function pilotFrame(now){
  }
  el('PilotOther').hidden=!p.other;
  if(p.other)el('PilotOther').textContent=p.other.label;
- p.action=action;el('PilotUse').hidden=!action;
- if(action&&el('PilotUse').textContent!==action.label)el('PilotUse').textContent=action.label;
+ p.action=action;
  extTakeButtons(p);
  el('PilotHint').hidden=p.elapsed>5||p.step>1.6;
  firePaintPOV(frames);
@@ -30303,8 +30302,9 @@ function smokeEddy(x,y){
 }
 // Low resolution depth slices stop at the same wall and ceiling as the floor
 // renderer. The boundary descends as each sample darkens in the replay field.
-function paintDrillMist(c,w,h,rays,at,eye,mid,focal,field,t,motion,source,energy){
- const ratio=Math.min(1,156/Math.max(w,h)),nx=Math.ceil(w*ratio),ny=Math.ceil(h*ratio);
+function paintDrillMist(c,w,h,rays,at,eye,mid,focal,field,t,motion,source,energy,tier){
+ const budget=tier>=6?86:tier>=4?106:138;
+ const ratio=Math.min(1,budget/Math.max(w,h)),nx=Math.ceil(w*ratio),ny=Math.ceil(h*ratio);
  if(!drillMistBuffer||drillMistBuffer.width!==nx||drillMistBuffer.height!==ny){
   const surface=document.createElement('canvas');surface.width=nx;surface.height=ny;
   const ctx=surface.getContext('2d');
@@ -31018,7 +31018,7 @@ function sprinklerDisplay(run){
  let visual=sprinklerDisplayCache.get(run.field);
  if(!visual){
   const wet=drillSprinklerWet(model,info.events);
-  visual={info,wet,flames:new Map()};sprinklerDisplayCache.set(run.field,visual);
+  visual={info,wet,flames:new Map(),ripples:new WeakMap()};sprinklerDisplayCache.set(run.field,visual);
  }
  return visual;
 }
@@ -31044,6 +31044,25 @@ function sprinklerDrop(head,seed,age){
  const r=.12+1.66*seed.span*age;
  return point(head.x+r*seed.x,head.y+r*seed.y,Math.max(.07,head.z-.03-(head.z-.07)*age*age));
 }
+function sprinklerRippleSegments(vis,head,t,still){
+ // Reuse the wall-checked world-space rings when moving the camera or
+ // replaying the same phase. Only their projection changes with the view.
+ let rows=vis.ripples.get(head);
+ if(!rows){rows=[];vis.ripples.set(head,rows);}
+ const k=still?12:Math.floor((t*.77)%1*12);
+ if(rows[k])return rows[k];
+ const segments=[];
+ for(let i=0;i<3;i++){
+  const n=still?.34+i*.16:(k/12+i/3)%1,rad=.23+1.28*n;
+  for(let j=0;j<12;j++){
+   const a=j*Math.PI/6,b=a+Math.PI/6;
+   const A=point(head.x+rad*Math.cos(a),head.y+rad*Math.sin(a),.063);
+   const B=point(head.x+rad*Math.cos(b),head.y+rad*Math.sin(b),.063);
+   if(vis.wet.from(head,A)&&vis.wet.from(head,B))segments.push([A,B]);
+  }
+ }
+ return rows[k]=segments;
+}
 function drawSprinklerPov(c,q,project,focal,eye,mid,t,still,detail,vis){
  const head=q.water,fade=restrict((t-head.at)*2.5,.05,1),up=mid+(eye-head.z)*focal/q.z;
  const count=detail>=5?14:24,phase=still?.48:(t-head.at)*1.26;
@@ -31062,7 +31081,8 @@ function drawSprinklerPov(c,q,project,focal,eye,mid,t,still,detail,vis){
    const seed=waterSeeds[i];if(seed.bright!==bright)continue;
    const n=(phase+seed.p)%1,a=sprinklerDrop(head,seed,Math.max(.03,n-.075)),b=sprinklerDrop(head,seed,n);
    if(!vis?.wet.from(head,b))continue;
-   const u=project(a),v=project(b);
+   // The head already supplies the fog tint; keep each droplet depth-tested.
+   const u=project(a,0,false,false),v=project(b,0,false,false);
    if(!u||!v)continue;
    c.moveTo(u.x,mid+(eye-a.z)*focal/u.z);c.lineTo(v.x,mid+(eye-b.z)*focal/v.z);
   }
@@ -31255,7 +31275,7 @@ function blazeGlow(c,x,y,w,h,hot,edge){
  g.addColorStop(0,hot);g.addColorStop(1,edge);
  c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
 }
-function blazeColumn(c,s,t,smoke,map,still,bed=false){
+function blazeColumn(c,s,t,smoke,map,still,bed=false,detail=2){
  const {seed,power:p,kind}=s,phase=seed*41;
  const width=(kind===2?1.94:kind?1.64:1.5)*(.32+.68*p)*(map&&!kind?1.36:1);
  const plume=map?1.04+seed*.23:1;
@@ -31321,14 +31341,22 @@ function blazeColumn(c,s,t,smoke,map,still,bed=false){
    c.restore();
   }
   c.lineCap='round';
-  for(let j=0;j<(kind?37:10);j++){
+  // Batch the same moving sparks by tint and opacity.
+  const trails=[[],[],[],[]],count=detail>=5?(kind?22:7):(kind?37:10);
+  for(let j=0;j<count;j++){
    const n=j*1.414+phase,f=(t*(.48+.21*Math.sin(n*4))+n)%1;
    const y=-f*height*(map?1.15:1.04);
    const x=width*((.37+.22*f)*Math.cos(n*95)+f*.19*Math.sin(12*f+n));
-   c.globalAlpha=scale*Math.sin(f*Math.PI)*.96;
-   c.strokeStyle=j%3?'#ff9b27':'#fff8ad';
-   c.lineWidth=(map?.018:.008)+.011*(j%4)/3;
-   c.beginPath();c.moveTo(x,y);c.lineTo(x+.021*Math.cos(n+f*12),y-.014-.052*(j%5)/4);c.stroke();
+   trails[(j%3?0:2)+(Math.sin(f*Math.PI)>.64?1:0)].push(x,y,x+.021*Math.cos(n+f*12),y-.014-.052*(j%5)/4);
+  }
+  for(let i=0;i<trails.length;i++){
+   const row=trails[i];if(!row.length)continue;
+   c.globalAlpha=scale*(i%2?.82:.35);
+   c.strokeStyle=i<2?'#ff9b27':'#fff8ad';
+   c.lineWidth=(map?.018:.008)+(i<2?.005:.008);
+   c.beginPath();
+   for(let j=0;j<row.length;j+=4){c.moveTo(row[j],row[j+1]);c.lineTo(row[j+2],row[j+3]);}
+   c.stroke();
   }
  }
  c.restore();
@@ -31451,16 +31479,32 @@ function paintBlazeMap(p,r){
   c.restore();
  }
 }
+let fireLookFrame=0,firePOVLastDraw=0,firePOVGap=17,firePOVCool=0;
+function queueFireLook(){
+ if(!firePOV||fireLookFrame)return;
+ const active=pilot?!pilot.paused&&!pilot.done:fire.run?.running&&!fire.run.paused;
+ // When playback is already producing frames, it will consume the latest
+ // drag position. A paused view paints once per display refresh instead.
+ if(active)return;
+ fireLookFrame=requestAnimationFrame(()=>{fireLookFrame=0;if(firePOV)firePaintPOV();});
+}
 function firePaintPOV(frames){
+ if(fireLookFrame){cancelAnimationFrame(fireLookFrame);fireLookFrame=0;}
  const run=fire.run,live=pilot?!pilot.paused&&!pilot.done:(run?.running&&!run.paused);
  const start=live?performance.now():0;
  try{return paintFirePOVFrame(frames);}
  finally{
   // Include walls, smoke, fire and overlays, not just ray-casting cost.
   if(live){
+   const gap=start-firePOVLastDraw;
+   if(gap>0&&gap<250)firePOVGap=.83*firePOVGap+.17*gap;
+   else firePOVGap=17;
+   firePOVLastDraw=start;
    firePOVCost=.88*firePOVCost+.12*(performance.now()-start);
-   if(firePOVCost>24&&firePOVSample<6){firePOVSample++;firePOVCost=17;}
-   else if(firePOVCost<10&&firePOVSample>2){firePOVSample--;firePOVCost=17;}
+   const slow=firePOVCost>22||firePOVGap>45;
+   if(slow&&firePOVSample<6&&firePOVCool<=0){firePOVSample++;firePOVCost=16;firePOVGap=27;firePOVCool=6;}
+   else if(firePOVCost<9&&firePOVGap<22&&firePOVSample>2&&firePOVCool<=0){firePOVSample--;firePOVCost=16;firePOVCool=36;}
+   else firePOVCool--;
   }
  }
 }
@@ -31476,7 +31520,7 @@ function paintFirePOVFrame(frames){
  if(!rect.width||!rect.height)return;
  const playing=pilot?!pilot.paused&&!pilot.done:r.running&&!r.paused;
  const tier=playing?firePOVSample:2;
- const pixelBudget=tier>=6?115000:tier>=4?175000:300000;
+ const pixelBudget=tier>=6?85000:tier>=5?105000:tier>=4?155000:300000;
  const scale=Math.min(1.6,Math.sqrt(pixelBudget/(rect.width*rect.height)));
  const w=Math.round(rect.width*scale),h=Math.round(rect.height*scale);
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
@@ -31580,7 +31624,7 @@ function paintFirePOVFrame(frames){
   const g=c.createRadialGradient(x,y,0,x,y,radius);
   g.addColorStop(0,hot);g.addColorStop(1,cold);c.fillStyle=g;c.fillRect(x-radius,y-radius,radius*2,radius*2);
  }
- function projection(p,radius=0,sign=false){
+ function projection(p,radius=0,sign=false,air=true){
   const x=p.x-at.x,y=p.y-at.y,z=x*cs+y*sn;
   if(z<.16||z>23)return null;
   const px=w/2+(-x*sn+y*cs)*focal/z,pad=radius*focal/z;
@@ -31590,7 +31634,7 @@ function paintFirePOVFrame(frames){
   // angle its own finish can be closer than the normal depth tolerance.
   if(!radius&&z>depth[Math.min(cols-1,Math.floor(px/w*cols))]+.12&&
      (!sign||firePOVRay(at,x/dist,y/dist,active,dist-.04).kind))return null;
-  return {x:px,z,alpha:Math.exp(-dist*obscurity(x/dist,y/dist,dist))};
+  return {x:px,z,alpha:air?Math.exp(-dist*obscurity(x/dist,y/dist,dist)):1};
  }
  // Tread markings show the walkable landing in rehearsal and replay.
  for(const link of layout.links){
@@ -31629,7 +31673,7 @@ function paintFirePOVFrame(frames){
   const span=focal/q.z*(.33+.59*flame.power),l=Math.max(0,Math.floor((q.x-span)*12/w)),h=Math.min(12,Math.ceil((q.x+span)*12/w));
   let clear=false;
   for(let i=l;i<h;i++)if(covered[i]<1.52){clear=true;break;}
-  if(!clear&&flame.kind!==2||sheets>=(tier>=6?4:tier>=4?7:12))continue;
+  if(!clear&&flame.kind!==2||sheets>=(tier>=6?3:tier>=4?6:12))continue;
   for(let i=l;i<h;i++)covered[i]+=flame.power;
   items.push({...q,flame});
   sheets++;
@@ -31717,7 +31761,7 @@ function paintFirePOVFrame(frames){
    c.translate(q.x,foot);c.scale(unit,unit);
    c.globalAlpha=Math.pow(q.alpha,.48)*Math.min(1,3*s.power);
    blazeGlow(c,0,0,1.28*s.power,.22*s.power,'rgba(255,117,5,.86)','rgba(255,56,4,0)');
-   if(s.power>.4)blazeGlow(c,0,-2.4,2*s.power,.62*s.power,'rgba(255,77,0,.7)','rgba(235,38,0,0)');
+   if(s.power>.4&&(tier<5||s.kind===2))blazeGlow(c,0,-2.4,2*s.power,.62*s.power,'rgba(255,77,0,.7)','rgba(235,38,0,0)');
    // Roll the plume across the slab in perspective. A hard cutoff
    // at the ceiling leaves a visible horizontal seam when looking up.
    const roll=Math.min(1,Math.max(0,(s.power-.48)*2.1));
@@ -31729,7 +31773,7 @@ function paintFirePOVFrame(frames){
    }
    c.beginPath();c.rect(-2.2,-2.4,4.4,2.45);c.clip();
    c.translate(0,-s.z);
-   blazeColumn(c,s,motion,!!r.smoke&&r.smoke.inputs?.Yield!==0,false,still);
+   blazeColumn(c,s,motion,!!r.smoke&&r.smoke.inputs?.Yield!==0,false,still,false,tier);
    c.restore();continue;
   }
   if(q.sign){
@@ -31857,7 +31901,7 @@ function paintFirePOVFrame(frames){
   const screen=(x,y)=>({x:rect.left+x*rect.width/w,y:rect.top+y*rect.height/h});
   lean.rect=rect;lean.front=cabinetCorners(lean.fixture,at,eye,baseAngle,mid,focal,w,screen);
  }
- if(r.smoke&&t>0&&!r.opening)paintDrillMist(c,w,h,rays,at,eye,mid,focal,r.smoke,t,motion,source,energy);
+ if(r.smoke&&t>0&&!r.opening)paintDrillMist(c,w,h,rays,at,eye,mid,focal,r.smoke,t,motion,source,energy,tier);
  const vignette=c.createRadialGradient(w*.5,h*.47,.14*Math.min(w,h),w*.5,h*.47,.7*Math.max(w,h));
  vignette.addColorStop(0,'rgba(7,17,29,0)');vignette.addColorStop(1,visible?'rgba(6,1,3,.86)':'rgba(7,17,29,.38)');
  c.fillStyle=vignette;c.fillRect(0,0,w,h);
@@ -31884,22 +31928,25 @@ function paintFirePOVFrame(frames){
   const caption=el('PilotTarget');
   const station=aim?.station,extTarget=aim?.ext;
   caption.toggleAttribute('data-panel',!!station);
-  caption.textContent=extTarget?(zsExtLabels[extTarget.glyph||extTarget.type]?.[1]||'Type unknown')+' extinguisher'+(aim.reach?'':' · Move closer'):
+  const label=extTarget?(zsExtLabels[extTarget.glyph||extTarget.type]?.[1]||'Type unknown')+' extinguisher'+(aim.reach?'':' · Move closer'):
    ext?.held&&!aim?ext.units.get(ext.held).label+' · '+ext.units.get(ext.held).charge+'% · '+ext.note:
    station?(station.name||'Fire panel')+(aim.reach?'':' · Move closer'):
    notice?p.opened.name+' · Opened':aim?aim.door.name+' · '+(aim.closed?(aim.reach?'Closed':'Closed · Move closer'):'Open'):'';
   if(!staff&&(station||extTarget)&&aim.reach&&!p.done&&!p.action?.to&&!p.action?.exit){
-   p.action=aim;el('PilotUse').hidden=false;el('PilotUse').textContent=aim.label;
+   p.action=aim;
   }
-  caption.hidden=!!staff||!caption.textContent;
+  drillText(caption,label);drillHidden(caption,!!staff||!label);
   if(!staff&&aim?.closed&&!p.action?.to){
-   p.action=aim.reach?aim:null;el('PilotUse').hidden=!p.action;el('PilotUse').textContent='Interact';
+   p.action=aim.reach?aim:null;
    c.fillStyle='rgba(255,207,77,.24)';
    for(let i=0;i<cols;i++)if(rays[i].face===aim.door){
     const gate=povAperture(rays[i],depth[i])||depth[i];
     c.fillRect(i*w/cols,mid-(povHead-eye)*focal/gate,w/cols+.2,(povHead-povSill)*focal/gate);
    }
   }
+  const use=el('PilotUse');
+  drillHidden(use,!!staff||!!p.done||!p.action);
+  if(p.action)drillText(use,p.action.door?'Interact':p.action.label);
   c.beginPath();c.arc(w/2,h/2,5,0,2*Math.PI);c.strokeStyle='#142f41';c.lineWidth=4;c.stroke();
   c.strokeStyle=station&&aim.reach?'#90ffdb':aim?'#ffdb69':'#fff';c.lineWidth=2;c.stroke();
  }
@@ -33586,16 +33633,7 @@ function paintFireLayers(p,o,r,dots,figures){
    for(const [d,color,width,alpha] of [[pale,'#b0dcef',1.09,.67],[bright,'#effbff',1.43,1]])if(d){
     svg('path',{d,fill:'none',stroke:color,'stroke-width':width*u,'stroke-linecap':'round',opacity:opacity*alpha},null,g);
    }
-   const ripples=[];
-   for(let i=0;i<3;i++){
-    const n=still?.34+i*.16:(total*.77+i/3)%1,rad=.23+1.28*n;
-    for(let k=0;k<12;k++){
-     const a=k*2*Math.PI/12,b=a+Math.PI/6;
-     const A=point(head.x+rad*Math.cos(a),head.y+rad*Math.sin(a),.063);
-     const B=point(head.x+rad*Math.cos(b),head.y+rad*Math.sin(b),.063);
-     if(vis?.wet.from(head,A)&&vis.wet.from(head,B))ripples.push('M'+p(A).map(v=>v.toFixed(2)).join(' ')+'L'+p(B).map(v=>v.toFixed(2)).join(' '));
-    }
-   }
+   const ripples=sprinklerRippleSegments(vis,head,total,still).map(([a,b])=>'M'+p(a).map(v=>v.toFixed(2)).join(' ')+'L'+p(b).map(v=>v.toFixed(2)).join(' '));
    svg('path',{d:ripples.join(''),fill:'none',stroke:'#a6d7e6','stroke-width':.9*u,opacity:.29},null,g);
    svg('circle',{cx:x,cy:y,r:2.6*u,fill:'#eefbff',stroke:'#629cb1','stroke-width':1.1*u},null,g);
    svg('title',{},head.name+' · water flowing since '+fireT(head.at),g);
@@ -34359,7 +34397,7 @@ function fireBind(){
  el('DrillPlay').onclick=el('FirePause').onclick=firePauseReview;
  el('FireDisplay').onchange=()=>{fireSaveSiteSettings('FireDisplay');paintFireRun();};
  el('FirePOVButton').onclick=()=>{firePOVToggle(!firePOV);if(firePOV)el('FirePOVCanvas').scrollIntoView({block:'nearest'});};
- const turn=(yaw,pitch=0)=>{firePOVYaw+=yaw;firePOVPitch=firePOVLimitPitch(firePOVPitch+pitch);firePaintPOV();};
+ const turn=(yaw,pitch=0)=>{firePOVYaw+=yaw;firePOVPitch=firePOVLimitPitch(firePOVPitch+pitch);queueFireLook();};
  onAction(el('FirePOVLeft'),()=>turn(-Math.PI/7));
  onAction(el('FirePOVRight'),()=>turn(Math.PI/7));
  onAction(el('FirePOVUp'),()=>turn(0,Math.PI/12));
@@ -34381,7 +34419,7 @@ function fireBind(){
   if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>7)d.moved=true;
   firePOVYaw=d.yaw+(e.clientX-d.x)*.008;
   firePOVPitch=firePOVLimitPitch(d.pitch-(e.clientY-d.y)*.006);
-  if(!pilot)firePaintPOV();
+  queueFireLook();
  };
  pov.onpointerup=e=>{
   const start=firePOVDrag;if(start?.id!==e.pointerId)return;
