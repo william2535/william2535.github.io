@@ -1,4 +1,4 @@
-import {EXPANDED_ITEMS} from './xp-expanded-catalog.mjs?findr_release=foundry';
+import {EXPANDED_ITEMS} from './xp-expanded-catalog.mjs?findr_release=foundry-prints';
 import {VEHICLE_WRAPS} from './xp-wraps.mjs?findr_release=marshwick-wraps';
 import {CASE_SKINS} from './xp-cases.mjs?findr_release=metal-finishes';
 import {CARGO_ITEMS} from './xp-cargo.mjs?findr_release=range-and-road';
@@ -166,6 +166,18 @@ export function lockerChange(meta,{type,id,slot,wrap},balance){
  return {cost:0,locker:{...locker,equipped}};
 }
 const geometry={
+ "draft-cross":(a,b)=>`linear-gradient(90deg,transparent 49%,${a} 49% 51%,transparent 51%) 0 0/19px 19px,linear-gradient(0deg,transparent 49%,${b} 49% 51%,transparent 51%) 0 0/19px 19px`,
+ "riveted-tiles":(a,b)=>`radial-gradient(circle,${a} 0 1px,transparent 2px) 2px 3px/26px 16px,linear-gradient(90deg,${b} 2px,transparent 2px) 0 0/26px 8px,linear-gradient(90deg,${b} 2px,transparent 2px) 13px 8px/26px 16px`,
+ "film-perf":(a,b)=>`radial-gradient(ellipse,${a} 28%,${b} 32% 47%,transparent 48%) 0 0/12px 6px,repeating-linear-gradient(0deg,transparent 0 4px,${b} 4px 6px,transparent 6px 12px)`,
+ "parcel-chevron":(a,b)=>`conic-gradient(from 45deg at 50% 30%,transparent 0 25%,${b} 26% 49%,transparent 50% 75%,${a} 76% 99%,transparent) 0 0/23px 21px`,
+ "overlap-arches":(a,b)=>`repeating-radial-gradient(ellipse at 50% 100%,transparent 0 9px,${a} 10px 11px,transparent 12px 17px) 0 0/48px 32px,repeating-radial-gradient(ellipse at 50% 100%,transparent 0 9px,${b} 10px 11px,transparent 12px 17px) 24px 16px/48px 32px`,
+ "roof-shingles":(a,b)=>`conic-gradient(from 0deg at 50% 75%,${b} 0 8%,transparent 9% 41%,${a} 42% 50%,transparent 51% 100%) 0 0/38px 26px,conic-gradient(from 180deg at 50% 30%,${a} 0 8%,transparent 9% 42%,${b} 43% 50%,transparent 51% 100%) 19px 13px/38px 26px`,
+ "vent-slots":(a,b)=>`radial-gradient(ellipse at 50% 50%,${a} 0 2px,transparent 2.5px) 0 0/30px 8px,linear-gradient(0deg,transparent 35%,${b} 35% 55%,transparent 56%) 0 0/30px 8px`,
+ "hinge-diagrams":(a,b)=>`radial-gradient(circle at 0 100%,transparent 0 10px,${b} 11px 12px,transparent 13px) 0 0/24px 24px,radial-gradient(circle,${a} 0 1.5px,transparent 2px) 0 0/24px 24px`,
+ "flow-diverter":(a,b)=>`repeating-linear-gradient(50deg,transparent 0 5px,${a} 5px 7px,transparent 7px 13px),repeating-linear-gradient(130deg,transparent 0 6px,${b} 6px 8px,transparent 8px 13px)`,
+ "orbit-filament":(a,b)=>`repeating-conic-gradient(from 25deg at 88% 65%,transparent 0deg 13deg,${b} 14deg 16deg,${a} 17deg 18deg,transparent 19deg 29deg)`,
+ "studio-filament":(a,b)=>`repeating-linear-gradient(77deg,transparent 0 15px,${b} 16px 17px,transparent 18px 33px),radial-gradient(ellipse at 30% 30%,${a},transparent 48%)`,
+ "galvanised-plate":(a,b)=>`conic-gradient(from 18deg at 30% 70%,${a},transparent 18%,${b} 26%,transparent 49%,${a} 66%,${b} 73%,transparent 92%) 2px 4px/26px 29px`,
  leopard:(a,b,c='')=>{
   // Non-uniform split rosettes, not a polka-dot approximation.
   const art=`<svg xmlns="http://www.w3.org/2000/svg" width="118" height="88" viewBox="0 0 118 88">

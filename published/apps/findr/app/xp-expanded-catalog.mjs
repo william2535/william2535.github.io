@@ -185,7 +185,7 @@ const families={
   ['low-heat','Low Heat','bevel','foil','furnace','A beveled heading plaque with enamel depth and a warm edge'],
  ],
 };
-export const EXPANDED_ITEMS=Object.freeze(Object.entries(families).flatMap(([slot,series])=>{
+const FOUNDATION_ITEMS=Object.freeze(Object.entries(families).flatMap(([slot,series])=>{
  const [kind,where,start]=surfaces[slot];
  return series.flatMap(([id,title,pattern,form,blend,motif,motion],tooling)=>{
   const look=blends[blend].split(' ');
@@ -202,3 +202,15 @@ export const EXPANDED_ITEMS=Object.freeze(Object.entries(families).flatMap(([slo
  });
 }));
 
+
+// Studio Prints: twelve custom patterns with five contrasting material finishes.
+const PRINT_FINISHES=[["mint-patina","Mint Patina","#abffd0","#102f29","#55cab2"],["glass-lilac","Glass Lilac","#e8c5ff","#302044","#c68bff"],["gold-graphite","Gold Graphite","#ffdc85","#332910","#ffaa60"],["glacial-azure","Glacial Azure","#b0f2ff","#122c41","#64a9fe"],["cherry-enamel","Cherry Enamel","#ffb9bd","#43202d","#fa7093"]];
+const PRINT_SERIES=[["draft-cross","nav","Drafting Cross",160,"A measured crosshair underlines the open section",""],["riveted-tiles","label","Riveted Tile",235,"A staggered row of dark stamped tiles behind heading text",""],["film-perf","nav","Film Perforation",360,"Small film-strip sprocket marks frame the selected navigation tab",""],["parcel-chevron","finish","Parcel Chevron",250,"Alternating diagonal parcel markings run across the shared action buttons",""],["overlap-arches","texture","Overlapping Arches",310,"Offset arched outlines form a continuous Deco wallpaper",""],["roof-shingles","texture","Roof Shingles",290,"Overlapping slate angles repeat across the page behind the cards",""],["vent-slots","cabinet","Vent Slots",520,"Horizontal grille slots add a tool-cabinet finish around the reels",""],["hinge-diagrams","badge","Hinge Diagram",380,"Thin curved hinge lines decorate the course badge case",""],["flow-diverter","meter","Flow Diverter",255,"Paired diagonals show the filled part of the XP progress meter",""],["orbit-filament","banner","Orbit Filament",700,"Off-centre filaments sweep across your Rank Profile and header strip","orbit"],["studio-filament","banner","Studio Filament",670,"Fine crossing light trails pulse softly behind your rank","breathe"],["galvanised-plate","texture","Galvanised Plate",490,"An offset crystalline grain repeats behind the app cards",""]];
+
+const PRINT_ITEMS=PRINT_SERIES.flatMap(([id,slot,title,cost,description,motion])=>
+ PRINT_FINISHES.map(([key,edition,ink,surface,flare],editionIndex)=>Object.freeze({
+  id:'foundry-print-'+id+'-'+key,slot,name:title+' · '+edition,cost:cost+editionIndex*20,
+  description:description+'.',ink,surface,flare,pattern:id,form:slot==='texture'?'soft':'bevel',
+  ...(motion?{motion}:{}),edition,series:'Prints / '+title,collection:'Foundry',kind:surfaces[slot][0],
+ })));
+export const EXPANDED_ITEMS=Object.freeze([...FOUNDATION_ITEMS,...PRINT_ITEMS]);
