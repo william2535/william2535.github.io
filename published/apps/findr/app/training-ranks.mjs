@@ -100,6 +100,7 @@ export function validRankCycle(m){
  typeof m.season==='string'&&(m.prestige===0?m.season==='':/^[a-z0-9-]{8,80}$/i.test(m.season))&&
  Number.isSafeInteger(m.arcadeSeq)&&m.arcadeSeq>=0&&m.arcadeSeq<=10000000&&
  Number.isSafeInteger(m.arcadeDelta)&&Math.abs(m.arcadeDelta)<=m.arcadeSeq*25000&&
+ (m.freeSpins===undefined||Number.isInteger(m.freeSpins)&&m.freeSpins>=0&&m.freeSpins<=5)&&
  (m.boost===undefined||Number.isInteger(m.boost)&&m.boost>=0&&m.boost<=5)&&
  (m.boost5===undefined||Number.isInteger(m.boost5)&&m.boost5>=0&&m.boost5<=3)&&
  ['surprisePaid','surpriseChallengePaid'].every(k=>m[k]===undefined||typeof m[k]==='string'&&/^[a-f0-9-]{36}$/.test(m[k]))&&

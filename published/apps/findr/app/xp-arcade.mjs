@@ -1,7 +1,23 @@
+import {PUBLISHED_PANELS} from './published-panel-emulators.mjs';
 import {ARCADE_DEPTH} from './xp-arcade-depth.mjs?findr_release=reel-depth';
 import {ARCADE_PANELS} from './xp-arcade-catalogue.mjs?findr_release=bonus-countdown';
 export const ARCADE_STAKE=15;
 export const SLOT_PAYOUT=5000;
+export const FREE_SPIN_PRIZE=5;
+// Main Emulators gallery, including graduates of the Test Lab. Standalone
+// reference maps and Test Lab-only panels aren't eligible.
+const regularEmulatorIds=new Set([
+ ...PUBLISHED_PANELS.flatMap(p=>[p.id,p.mapId]),
+ 'galaxy-dimension','texecom-premier-elite','scantronic-ion','orisec-cp','menvier-mseries',
+ 'pyronix-enforcer','ade-accenta-optima','risco-lightsys2','hkc-quantum70',
+ 'nano','gent','c-tec-cfp-standard','kentec-sigma-cp','xfp-16','xfp-32','twinflexpro2','minerva-mx','minerva-mx2',
+]);
+export const isRegularArcadeEmulator=id=>regularEmulatorIds.has(id);
+export function arcadeFreeSpinTerms(roll,remaining){
+ const freeSpin=remaining>0;
+ const freeAward=!freeSpin&&roll.kind==='menu'&&isRegularArcadeEmulator(roll.panelId)?FREE_SPIN_PRIZE:0;
+ return {stake:freeSpin?0:ARCADE_STAKE,freeSpin,freeAward,freeSpins:freeSpin?remaining-1:freeAward};
+}
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=value=>Number(value).toLocaleString('en-GB');
 const panelsById=new Map(ARCADE_PANELS.map(panel=>[panel.id,panel]));
@@ -298,49 +314,58 @@ async function collectSymbol(scope,cell){
 }
 const describe=(roll,receipt)=>{
  const boosted=receipt.multiplier>1?receipt.multiplier+'× boost · ':'';
- if(roll.kind==='pair')return 'Two matching panels: 15 XP refunded. 2× winnings for the next five spins.';
+ if(roll.kind==='pair')return 'Two matching panels. '+(receipt.freeSpin?'No XP spent.':'15 XP refunded.')+' 2× winnings for the next five spins.';
  if(roll.kind==='tool')return 'Tool caught! 200 XP added to the toolbag. It pays out when three FINDR logos land.';
  if(roll.kind==='catch')return 'Logo caught! '+fmt(receipt.catchXP)+' XP added to the toolbag.';
  if(roll.kind==='right-logo')return 'Right pair caught! '+fmt(receipt.catchXP)+' XP banked, 200 XP paid. 5× panel and jackpot prizes for your next three spins.';
  if(roll.kind==='logo'){
   const fill=receipt.retryBonus?'Three FINDR logos. Bonus Lab rematch!':receipt.newBonus?'Three FINDR logos! Bonus Lab unlocked.':'Three FINDR logos.';
-  return fill+' 15 XP returned.'+(receipt.sackPaid?' Toolbag prize: '+fmt(receipt.sackPaid)+' XP.':'');
+  return fill+(receipt.freeSpin?' No XP spent.':' 15 XP returned.')+(receipt.sackPaid?' Toolbag prize: '+fmt(receipt.sackPaid)+' XP.':'');
  }
- if(roll.kind==='combo')return 'Same maker, three different emulators. 15 XP returned.';
+ if(roll.kind==='combo')return 'Same maker, three different emulators. '+(receipt.freeSpin?'Free spin: no XP spent.':'15 XP returned.');
  if(roll.kind==='jackpot')return boosted+'Jackpot: '+fmt(receipt.paid)+' XP paid.';
+ if(receipt.freeAward)return panelsById.get(roll.panelId).title+' match! Five free spins unlocked and your stake was returned.';
  if(roll.kind==='menu')return boosted+panelsById.get(roll.panelId).title+' match: '+fmt(receipt.paid)+' XP paid.';
- return roll.forcedLoss?'Streak rule: 15 XP lost. Normal odds have resumed.':'No match.';
+ return roll.forcedLoss?(receipt.freeSpin?'Streak rule: no match. No XP spent.':'Streak rule: 15 XP lost. Normal odds have resumed.'):(receipt.freeSpin?'No match. No XP spent.':'No match.');
 };
 const boostLabel=(n,n10=0)=>n10>0?'5× panel & jackpot prizes · '+n10+' spin'+(n10===1?'':'s')+' left':n>0?'2× panel & jackpot prizes · '+n+' spin'+(n===1?'':'s')+' left':'';
-export function renderXpArcade(balance,boost=0,collectorXP=0,collectorCount=0,boost5=0,logoOddsCount=0,arcadeWinStreak=0){
- const amount=Math.max(0,Number(balance)||0),broke=amount<ARCADE_STAKE;
- return `<section class="findr-arcade" aria-labelledby="findr-arcade-title">
+export function renderXpArcade(balance,boost=0,collectorXP=0,collectorCount=0,boost5=0,logoOddsCount=0,arcadeWinStreak=0,freeSpins=0){
+ const amount=Math.max(0,Number(balance)||0),broke=amount<ARCADE_STAKE&&!freeSpins;
+ return `<section class="findr-arcade" data-free-spins="${freeSpins}" aria-labelledby="findr-arcade-title">
  <header class="findr-arcade__head"><div class="findr-arcade__brand"><img src="./icons/icon-192.png" alt="" width="23" height="23">FINDR</div><h2 id="findr-arcade-title">XP Arcade</h2><p>3 reels · 1 payline</p></header>
  <div class="findr-arcade__card">
  ${reelRow()}
  <div class="findr-arcade__deck">${collector(collectorXP,collectorCount)}<div class="findr-arcade__wallet"><small>XP BALANCE</small><span class="findr-arcade__balance" data-arcade-balance aria-label="Rank XP balance">${fmt(amount)} XP</span></div></div>
  <p class="findr-arcade__boost" data-arcade-boost ${boost||boost5?"":"hidden"}>${boostLabel(boost,boost5)}</p>
  <p class="findr-arcade__boost">Next spin bonus chance: <strong data-arcade-logo-next>${arcadeWinStreak===5?"0%":oddsDisplay(logoOddsCount).bonus}</strong></p>
- <p id="findr-streak-warning" class="findr-arcade__boost" data-arcade-streak-warning role="status" ${arcadeWinStreak===5?"":"hidden"}>Five wins in a row. The next spin is a guaranteed 15 XP loss.</p>
- <button class="findr-arcade__spin" type="button" data-xp-arcade="slot" aria-label="Spin for 15 XP"${arcadeWinStreak===5?' aria-describedby="findr-streak-warning"':''}${broke?' disabled':''}><span>Spin</span><small>15 XP</small></button><p class="findr-arcade__low" data-arcade-low ${broke?'':'hidden'}>You need at least 15 XP to play.</p>
+ <p class="findr-arcade__boost" data-arcade-free-spins role="status" ${freeSpins?'':'hidden'}>${freeSpins} free spin${freeSpins===1?'':'s'} left</p>
+ <p id="findr-streak-warning" class="findr-arcade__boost" data-arcade-streak-warning role="status" ${arcadeWinStreak===5?"":"hidden"}>${freeSpins?"Five wins in a row. The next free spin won’t match or cost XP.":"Five wins in a row. The next spin is a guaranteed 15 XP loss."}</p>
+ <button class="findr-arcade__spin" type="button" data-xp-arcade="slot" aria-label="${freeSpins?'Use a free spin':'Spin for 15 XP'}"${arcadeWinStreak===5?' aria-describedby="findr-streak-warning"':''}${broke?' disabled':''}><span>${freeSpins?'Free spin':'Spin'}</span><small>${freeSpins?'0 XP':'15 XP'}</small></button><p class="findr-arcade__low" data-arcade-low ${broke?'':'hidden'}>You need at least 15 XP to play.</p>
  <div class="findr-arcade__result" data-arcade-result="slot" role="status" aria-live="polite"></div>
  <button class="findr-shop-trigger" type="button" data-shop-open>Credit Shop</button>
  <details class="findr-arcade__paytable"><summary>Paytable &amp; odds</summary>
- <p>One linked draw across three reels. The centre row is the only payline. More interactive emulators are favoured on the reels without changing the odds of each XP payout. Each spin costs 15 XP. Single logos and hand tools grow the toolbag without paying immediately. Each FINDR logo caught adds 1 percentage point to the next spin’s three-logo odds, capped at 69.7%. The right-side pair adds 2 points. Hand tools and banked XP don’t affect the odds. Three FINDR logos reset the chance to 0.7%. The extra chance comes from ordinary panel matches. After five consecutive spins that pay more than 15 XP each, the following spin always loses its 15 XP stake, regardless of the normal odds below. You’re warned before spinning. Refunds, catches and losses break the streak.</p>
- <ul><li><strong><span data-arcade-panel-odds>${oddsDisplay(logoOddsCount).panel}</span> Panel match:</strong> three of the same emulator pay 1 XP for each entry in its published Menu Map. Smaller maps land more often. Some matches pay less than the 15 XP stake.</li>
+ <p>One linked draw across three reels. The centre row is the only payline. More interactive emulators are favoured on the reels without changing the odds of each XP payout. A paid spin costs 15 XP. Roll three of the same regular emulator on a paid spin and your 15 XP is returned, with five free spins instead of a panel XP prize. Free spins don’t cost XP or lower your level. They can pay the normal prizes, but don’t award another batch. Single logos and hand tools grow the toolbag without paying immediately. Each FINDR logo caught adds 1 percentage point to the next spin’s three-logo odds, capped at 69.7%. The right-side pair adds 2 points. Hand tools and banked XP don’t affect the odds. Three FINDR logos reset the chance to 0.7%. The extra chance comes from ordinary panel matches. After five consecutive spins that pay more than 15 XP each, the next spin is a forced miss (15 XP charged if paid, 0 XP if free), regardless of the normal odds below. You’re warned before spinning. Refunds, catches and losses break the streak.</p>
+ <ul><li><strong><span data-arcade-panel-odds>${oddsDisplay(logoOddsCount).panel}</span> Panel match:</strong> three matching Test Lab panels, or any three-panel match on a free spin, pay 1 XP per published Menu Map entry. A regular-emulator match on a paid spin instead returns the stake and gives five free spins. Smaller maps land more often. Some matches pay less than the 15 XP stake.</li>
  <li><strong>8% Maker combo:</strong> three different models from one maker return 15 XP.</li>
  <li><strong><span data-arcade-logo-odds>${oddsDisplay(logoOddsCount).bonus}</span> Three FINDR logos:</strong> three logos return 15 XP, pay out the toolbag, and can unlock the Bonus Lab. Another match can restart an unfinished challenge after time runs out, but the reward can only be claimed once per level.</li>
  <li><strong>0.05% Jackpot:</strong> three gold 5K tiles pay 5,000 XP total.</li><li><strong>5% Pair:</strong> exactly two identical panels refund 15 XP and give 2× panel and jackpot prizes on the next five spins. A new pair refreshes the boost to five; it doesn’t stack. Boosts count down on each spin, never multiply together, and don’t apply to refunds, the toolbag or Bonus Lab XP.</li><li><strong>4% Single FINDR logo:</strong> 2.3% left, 1% middle, 0.7% right (single-logo outcomes only). Bank 500–750 XP in the toolbag. It pays out only when three FINDR logos land.</li><li><strong>1% Right-side FINDR pair:</strong> get 200 XP, bank both logos and get 5× panel and jackpot prizes on the next three spins.</li><li><strong>10% Hand tool:</strong> one tool can land in any of the nine squares and banks 200 XP. Tools cannot form a match. Banked XP pays out with three FINDR logos.</li><li><strong>1.95% No match:</strong> lose the 15 XP stake without adding to the toolbag.</li></ul>
- <details><summary>All panel payouts</summary><ul>${ARCADE_PANELS.map(p=>'<li>'+esc(p.title)+' · '+fmt(p.menus)+' XP</li>').join('')}</ul></details>
+ <details><summary>All panel payouts</summary><ul>${ARCADE_PANELS.map(p=>'<li>'+esc(p.title)+' · '+(isRegularArcadeEmulator(p.id)?'5 free spins on a paid match; ':'')+fmt(p.menus)+' XP'+(isRegularArcadeEmulator(p.id)?' on a free spin':'')+'</li>').join('')}</ul></details>
  </details>
  <p class="findr-arcade__notice">In-app XP only. No purchases, trading or cash-out.</p></div></section>`;
 }
 export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=uniformDraw}={}){
  let busy=false;
- const updateControls=(scope,balance,boost,boost5=0)=>{
-  scope.querySelector('[data-xp-arcade]').disabled=busy||balance<ARCADE_STAKE;
+ const updateControls=(scope,balance,boost,boost5=0,remaining=Number(scope.dataset.freeSpins)||0)=>{
+  const button=scope.querySelector('[data-xp-arcade]'),free=scope.querySelector('[data-arcade-free-spins]');
+  scope.dataset.freeSpins=remaining;
+  button.disabled=busy||balance<ARCADE_STAKE&&!remaining;
+  button.setAttribute('aria-label',remaining?'Use a free spin':'Spin for 15 XP');
+  button.querySelector('span').textContent=remaining?'Free spin':'Spin';
+  button.querySelector('small').textContent=remaining?'0 XP':'15 XP';
+  free.hidden=!remaining;
+  free.textContent=remaining+' free spin'+(remaining===1?'':'s')+' left';
   scope.querySelector('[data-arcade-balance]').textContent=fmt(balance)+' XP';
-  scope.querySelector('[data-arcade-low]').hidden=balance>=ARCADE_STAKE;
+  scope.querySelector('[data-arcade-low]').hidden=balance>=ARCADE_STAKE||!!remaining;
   if(Number.isInteger(boost)){const label=scope.querySelector('[data-arcade-boost]');label.hidden=boost<=0&&boost5<=0;label.textContent=boostLabel(boost,boost5);}
  };
  function handle(event){
@@ -413,10 +438,10 @@ export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=
     busy=false;
     if(app.contains(scope)){
      if(saved&&Number.isSafeInteger(saved.balance)&&saved.balance>=0){
-      updateControls(scope,saved.balance,saved.boost,saved.boost5);
+      updateControls(scope,saved.balance,saved.boost,saved.boost5,saved.freeSpins);
       const shown=oddsDisplay(saved.logoOddsCount),forcedNext=saved.arcadeWinStreak===5;
       scope.querySelector('[data-arcade-logo-next]').textContent=forcedNext?'0%':shown.bonus;
-      scope.querySelector('[data-arcade-streak-warning]').hidden=!forcedNext;
+      const warning=scope.querySelector('[data-arcade-streak-warning]');warning.hidden=!forcedNext;warning.textContent=saved.freeSpins?'Five wins in a row. The next free spin won’t match or cost XP.':'Five wins in a row. The next spin is a guaranteed 15 XP loss.';
       if(forcedNext)button.setAttribute('aria-describedby','findr-streak-warning');else button.removeAttribute('aria-describedby');
       for(const odds of scope.querySelectorAll('[data-arcade-logo-odds]'))odds.textContent=shown.bonus;
       scope.querySelector('[data-arcade-panel-odds]').textContent=shown.panel;
