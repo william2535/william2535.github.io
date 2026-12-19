@@ -1,4 +1,4 @@
-import {createStandardsCourse,standardsCard} from './british-standards.mjs?findr_release=standards-workbook';
+import {createStandardsCourse,standardsCard} from './british-standards.mjs?findr_release=standards-revision';
 import {CASE_SKINS,drawCaseReward,createCaseCabinet} from './xp-cases.mjs?findr_release=metal-finishes';
 import {mountTargetRoom} from './xp-fps.mjs?findr_release=metal-finishes';
 import {createCargoCabinet} from './xp-cargo.mjs?findr_release=range-and-road';

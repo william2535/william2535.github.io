@@ -27,3 +27,7 @@
 .bs-course .bs-exam-question label {display:flex;align-items:center;gap:.65rem;min-height:44px;border:1px solid #55482d;border-radius:.55rem;padding:.5rem .7rem}
 .bs-course .bs-exam-question label:has(input:checked) {border-color:#ffe16b}
 .bs-course .bs-exam-question input {flex:none;accent-color:#ffe16b}
+.bs-course .bs-recall { border-color:#8d742f }
+.bs-course .bs-topic-results { list-style:none; padding:0; margin:0 }
+.bs-course .bs-topic-results li { display:flex; justify-content:space-between; align-items:center; gap:.8rem; padding:.55rem .2rem; border-bottom:1px solid #4a4534 }
+.bs-course .bs-topic-results li strong { flex:none; color:#ffe16b; font-variant-numeric:tabular-nums }
