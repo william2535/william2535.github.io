@@ -1,4 +1,4 @@
-import {LOCKER_ITEMS,shelves} from './xp-locker.mjs?findr_release=xp-locker';
+import {LOCKER_ITEMS,shelves,lookStyle} from './xp-locker.mjs?findr_release=workshop-edition';
 export const SHOP_ITEMS=Object.freeze({
  beer:Object.freeze({name:'A beer',cost:50,icon:'🍺',action:'A sip of beer',end:'Pint break. Back to it?'}),
  cigs:Object.freeze({name:'Cigarette',cost:25,icon:'🚬',action:'A drag of a cigarette',end:'Smoke break over.'}),
@@ -47,17 +47,25 @@ const sample=item=>{
   finish:'<span class="locker-preview-button">Start lesson</span>',
   cabinet:'<span class="locker-preview-machine"><span>▤</span><span>▦</span><span>▤</span></span>',
   frame:'<span class="locker-preview-rank">◇ &nbsp; Rank patch</span>',
-  kit:'<span class="locker-preview-kit">'+(item.id==='shift'?'Shift card<small>Rank · Training</small>':item.id==='bench'?'Panel Bench<small>Emulators · Menus</small>':'Revision Desk<small>Quizzes · Papers</small>')+'</span>',
+  kit:'<span class="locker-preview-kit">Desk perks<small>Rank Profile</small></span>',
+  banner:'<span class="locker-preview-banner"><small>PRACTICE RECORD</small><strong>Training Profile</strong></span>',
+  texture:'<span class="locker-preview-texture"><b>FINDR</b></span>',
+  nav:'<span class="locker-preview-nav"><b>Training</b></span>',
+  meter:'<span class="locker-preview-meter"><i></i></span>',
+  badge:'<span class="locker-preview-case">⬡◇⬡</span>',
  };
- return `<div class="locker-preview" data-locker-${item.slot}="${item.id}" style="--sample:${item.ink};--sample-bg:${item.surface}" aria-hidden="true">${samples[item.slot]}</div>`;
+ return `<div class="locker-preview" data-locker-${item.slot}="${item.id}" ${item.pattern?'data-locker-pattern-'+item.slot:''} ${item.motion?'data-locker-motion="'+item.motion+'"':''} style="--sample:${item.ink};--sample-bg:${item.surface};${lookStyle(item)}" aria-hidden="true">${samples[item.slot]}</div>`;
 };
+const picks=['aurora-banner','soft-grain','blueprint','diamond-cut','copper-bus','knurled','sonar-banner','deco-banner','prism-meter','velvet-case','paper-trail','shift-note'].filter(id=>Object.hasOwn(LOCKER_ITEMS,id));
+const titles={featured:'Showcase',all:'All unlocks',...shelves,owned:'Owned',break:'Break room'};
+const PAGE_SIZE=12;
 export function createXpBreakShop({app,balance,purchase,locker,canOpen}){
- let dialog=null,opener=null,pending=false,timer=0,shelf='theme',selected=null;
+ let dialog=null,opener=null,pending=false,timer=0,shelf='featured',selected=null,page=0,query='',browsing='featured';
  const state=()=>locker();
  function buttons(){
   const xp=balance();
   dialog.querySelector('[data-shop-balance]').textContent=fmt(xp);
-  for(const b of dialog.querySelectorAll('[data-shop-buy],[data-shop-confirm],[data-shop-equip],[data-shop-default],[data-shop-tab],[data-shop-cancel]')){
+  for(const b of dialog.querySelectorAll('[data-shop-buy],[data-shop-confirm],[data-shop-equip],[data-shop-default],[data-shop-tab],[data-shop-cancel],[data-shop-search],[data-shop-collection]')){
    const cost=SHOP_ITEMS[b.dataset.shopBuy]?.cost??(b.hasAttribute('data-shop-confirm')?LOCKER_ITEMS[selected]?.cost:0)??0;
    b.disabled=pending||xp<cost;
   }
@@ -65,25 +73,40 @@ export function createXpBreakShop({app,balance,purchase,locker,canOpen}){
   dialog.setAttribute('aria-busy',String(pending));
  }
  const message=words=>{if(dialog)dialog.querySelector('[data-shop-status]').textContent=words;};
- function reset(words='',focus=''){
-  clearTimeout(timer);
-  dialog.classList.remove('is-first-person');
+ function draw(focus=''){
+  const host=dialog.querySelector('[data-shop-results]');
   const {owned,equipped}=state();
-  const tabs={...shelves,owned:'Owned',break:'Break room'};
-  const nav=Object.entries(tabs).map(([id,label])=>`<button type="button" data-shop-tab="${id}" aria-pressed="${shelf===id}">${label}</button>`).join('');
-  const items=Object.values(LOCKER_ITEMS).filter(item=>shelf==='owned'?owned.includes(item.id):item.slot===shelf);
-  const cards=items.map(item=>{
+  const terms=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const inventory=Object.values(LOCKER_ITEMS);
+  let items=terms.length&&['all','featured'].includes(shelf)?inventory:shelf==='featured'?picks.map(id=>LOCKER_ITEMS[id]):inventory.filter(item=>shelf==='owned'?owned.includes(item.id):shelf==='all'||item.slot===shelf);
+  items=items.filter(i=>terms.every(term=>`${i.name} ${i.description} ${i.pattern??''} ${shelves[i.slot]}`.toLowerCase().includes(term)));
+  const pages=Math.max(1,Math.ceil(items.length/PAGE_SIZE));
+  page=Math.min(page,pages-1);
+  const cards=items.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE).map(item=>{
    const on=equipped[item.slot]===item.id,has=owned.includes(item.id);
    return `<article class="locker-card" ${on?'data-equipped':''}>${sample(item)}<h4>${item.name}</h4><p>${item.description}</p>${on?
     `<button class="locker-control" data-shop-default="${item.slot}" type="button" aria-label="Use default instead of ${item.name}">Equipped · remove</button>`:has?
     `<button class="locker-control" data-shop-equip="${item.id}" type="button" aria-label="Equip ${item.name}">Equip</button>`:
     `<button class="locker-control locker-primary" data-shop-select="${item.id}" type="button" aria-label="Preview purchase of ${item.name} for ${fmt(item.cost)}">${fmt(item.cost)}</button>`}</article>`;
   }).join('');
-  const item=LOCKER_ITEMS[selected];
-  const confirm=item?`<section class="locker-confirm" aria-label="Confirm purchase"><p><strong>${item.name}</strong> · ${fmt(item.cost)}. Unlock once and equip now.${balance()<item.cost?' Not enough spendable XP yet.':''}</p><div><button class="locker-control locker-primary" data-shop-confirm type="button">Unlock for ${fmt(item.cost)}</button><button class="locker-control" data-shop-cancel type="button">Cancel</button></div></section>`:'';
-  dialog.querySelector('[data-shop-body]').innerHTML=`<p class="locker-intro">Change your look, not your odds. Unlock once and swap for free.</p><nav aria-label="XP Shop collections" class="locker-nav">${nav}</nav><div class="locker-shelf-label"><h3>${tabs[shelf]}</h3><small>${owned.length} / ${Object.keys(LOCKER_ITEMS).length} owned</small></div>${confirm}${shelf==='break'?catalogue:cards?'<div class="locker-grid">'+cards+'</div>':'<p>No unlocks yet. Browse a collection to find your first one.</p>'}`;
-  buttons();message(words);
-  if(focus)dialog.querySelector(focus)?.focus({preventScroll:focus!=='[data-shop-confirm]'});
+  const item=Object.hasOwn(LOCKER_ITEMS,selected)?LOCKER_ITEMS[selected]:null;
+  const confirm=item?`<section class="locker-confirm" aria-label="Confirm purchase">${sample(item)}<p><strong>${item.name}</strong> · ${fmt(item.cost)}. Unlock once and equip now.${balance()<item.cost?' Not enough spendable XP yet.':''}</p><div><button class="locker-control locker-primary" data-shop-confirm type="button">Unlock for ${fmt(item.cost)}</button><button class="locker-control" data-shop-cancel type="button">Cancel</button></div></section>`:'';
+  const pager=pages>1?`<div class="locker-pages"><button class="locker-control" data-shop-page="-1" type="button" ${page===0?'disabled':''}>Previous</button><span>Page ${page+1} of ${pages}</span><button class="locker-control" data-shop-page="1" type="button" ${page+1===pages?'disabled':''}>Next</button></div>`:'';
+  host.innerHTML=`<div class="locker-shelf-label"><h3 tabindex="-1" data-shop-shelf-title>${terms.length?(shelf==='featured'?'Search results':titles[shelf]+' matches'):titles[shelf]}</h3><small>${shelf==='break'?'Two originals':items.length+' items'}</small></div>${confirm}${shelf==='break'?catalogue:cards?'<div class="locker-grid">'+cards+'</div>'+pager:shelf==='owned'&&!terms.length?'<p>Nothing owned yet. Find your first unlock in Showcase.</p>':'<p>No matches. Try a broader search or another collection.</p>'}`;
+  buttons();
+  if(focus)dialog.querySelector(focus)?.focus({preventScroll:focus!=='[data-shop-confirm]'&&focus!=='[data-shop-cancel]'&&focus!=='[data-shop-shelf-title]'});
+ }
+ function reset(words='',focus=''){
+  clearTimeout(timer);
+  dialog.classList.remove('is-first-person');
+  const {owned}=state(),browsable=!['owned','break'].includes(shelf);
+  const options=Object.entries(titles).filter(([key])=>!['owned','break'].includes(key)).map(([key,title])=>`<option value="${key}"${(browsable?shelf:browsing)===key?' selected':''}>${title}</option>`).join('');
+  dialog.querySelector('[data-shop-body]').innerHTML=`<div class="locker-feature"><div><b>WORKSHOP EDITION</b><small>Mix and match. Unlock once, swap for free.</small></div><strong>${Object.keys(LOCKER_ITEMS).length} unlocks</strong></div>
+   <nav aria-label="XP Shop views" class="locker-nav"><button type="button" data-shop-tab="browse" aria-pressed="${browsable}">Browse</button><button type="button" data-shop-tab="owned" aria-pressed="${shelf==='owned'}">Owned</button><button type="button" data-shop-tab="break" aria-pressed="${shelf==='break'}">Break room</button><small>${owned.length} owned</small></nav>
+   ${shelf==='break'?'':`<div class="locker-toolbar">${browsable?`<select aria-label="Collection" data-shop-collection>${options}</select>`:''}<input type="search" aria-label="Search unlocks" placeholder="Search unlocks" data-shop-search autocomplete="off"></div>`}<div data-shop-results></div>`;
+  const field=dialog.querySelector('[data-shop-search]');
+  if(field)field.value=query;
+  draw(focus);message(words);
  }
  function open(button){
   if(dialog?.open||pending||!canOpen())return;
@@ -92,8 +115,17 @@ export function createXpBreakShop({app,balance,purchase,locker,canOpen}){
   d.className='findr-shop';
   d.setAttribute('aria-labelledby','findr-shop-title');
   d.innerHTML=`<div class="findr-shop__shell"><header class="findr-shop__head"><div><small>FINDR · CUSTOMISATION</small><h2 id="findr-shop-title">XP Shop</h2></div><button type="button" class="findr-shop__close" data-shop-close aria-label="Close XP Shop" autofocus>×</button></header><p class="findr-shop__balance">Spendable balance <strong data-shop-balance></strong></p><div data-shop-body></div><p data-shop-status role="status"></p></div>`;
-  button.closest('.findr-arcade').append(d);
-  dialog=d;shelf='theme';selected=null;reset();
+  const host=app.querySelector('.findr-arcade')??app;
+  host.append(d);
+  dialog=d;shelf='featured';browsing='featured';query='';page=0;selected=null;reset();
+  d.addEventListener('input',e=>{
+   if(!e.target.matches('[data-shop-search]')||pending)return;
+   query=e.target.value.slice(0,120);page=0;selected=null;draw();
+  });
+  d.addEventListener('change',e=>{
+   if(!e.target.matches('[data-shop-collection]')||pending||!Object.hasOwn(titles,e.target.value))return;
+   shelf=browsing=e.target.value;page=0;selected=null;draw();
+  });
   d.addEventListener('cancel',e=>{if(pending)e.preventDefault();else if(selected){e.preventDefault();const id=selected;selected=null;reset('',`[data-shop-select="${id}"]`);}});
   d.addEventListener('close',()=>{
    if(dialog!==d)return;
@@ -102,14 +134,14 @@ export function createXpBreakShop({app,balance,purchase,locker,canOpen}){
   d.showModal();
  }
  function handle(e){
-  const b=e.target.closest?.('button[data-shop-open],button[data-shop-close],button[data-shop-buy],button[data-shop-back],button[data-shop-tab],button[data-shop-select],button[data-shop-confirm],button[data-shop-cancel],button[data-shop-equip],button[data-shop-default],button[data-shop-copy]');
+  const b=e.target.closest?.('button[data-shop-open],button[data-shop-close],button[data-shop-buy],button[data-shop-back],button[data-shop-tab],button[data-shop-select],button[data-shop-confirm],button[data-shop-cancel],button[data-shop-equip],button[data-shop-default],button[data-shop-copy],button[data-shop-page]');
   if(!b||!app.contains(b))return false;
   e.preventDefault();
   if(b.disabled||pending)return true;
   if(b.hasAttribute('data-shop-copy')){
    const box=b.closest('.locker-desk'),value=box?.querySelector('span')?.textContent,status=box?.querySelector('[role=status]');
    if(value&&status)void (async()=>{
-    try{await navigator.clipboard.writeText('FINDR practice record · '+value);status.textContent='Copied.';}
+    try{await navigator.clipboard.writeText('FINDR practice record · '+value+(box.hasAttribute('data-handover-note')?'\nWhat I practised: \nWhat I want to try next: ':'') );status.textContent='Copied.';}
     catch{status.textContent='Clipboard unavailable. You can select the text above.';}
    })();
    return true;
@@ -118,7 +150,8 @@ export function createXpBreakShop({app,balance,purchase,locker,canOpen}){
   if(!dialog?.open||!dialog.contains(b))return true;
   if(b.hasAttribute('data-shop-close')){dialog.close();return true;}
   if(b.hasAttribute('data-shop-back')){reset('', '[data-shop-tab=break]');return true;}
-  if(b.dataset.shopTab){shelf=b.dataset.shopTab;selected=null;reset('',`[data-shop-tab="${shelf}"]`);return true;}
+  if(b.dataset.shopTab){const view=b.dataset.shopTab;shelf=view==='browse'?browsing:view;query='';page=0;selected=null;reset('',`[data-shop-tab="${view}"]`);return true;}
+  if(b.dataset.shopPage){page=Math.max(0,page+Number(b.dataset.shopPage));selected=null;draw('[data-shop-shelf-title]');return true;}
   if(b.dataset.shopSelect){selected=b.dataset.shopSelect;reset('',balance()>=LOCKER_ITEMS[selected].cost?'[data-shop-confirm]':'[data-shop-cancel]');return true;}
   if(b.hasAttribute('data-shop-cancel')){const id=selected;selected=null;reset('',`[data-shop-select="${id}"]`);return true;}
   const id=b.dataset.shopBuy??b.dataset.shopEquip??selected,d=dialog,type=b.dataset.shopBuy?'break':b.dataset.shopEquip?'equip':b.dataset.shopDefault?'default':'buy';
@@ -133,7 +166,7 @@ export function createXpBreakShop({app,balance,purchase,locker,canOpen}){
      selected=null;pending=false;
      const item=LOCKER_ITEMS[id],slot=item?.slot??b.dataset.shopDefault;
      reset(type==='buy'?item.name+' unlocked and equipped. '+fmt(item.cost)+' spent.':type==='equip'?item.name+' equipped.':'Default restored.',
-      type==='default'? `[data-shop-tab="${shelf}"]`:`[data-shop-default="${slot}"]`);
+      type==='default'? `[data-shop-tab="${['break','owned'].includes(shelf)?shelf:'browse'}"]`:`[data-shop-default="${slot}"]`);
      return;
     }
     const item=SHOP_ITEMS[id];
@@ -144,10 +177,10 @@ export function createXpBreakShop({app,balance,purchase,locker,canOpen}){
     const target=dialog.querySelector('[data-shop-scene]');
     const finish=()=>{if(d!==dialog||!d.open||!target.isConnected)return;target.setAttribute('data-shop-finished','');message(item.end+' '+fmt(item.cost)+' spent.');};
     timer=setTimeout(finish,still()?320:2850);
-   }catch(err){if(d===dialog&&d.isConnected){pending=false;selected=null;reset(err?.message||'Purchase could not be saved.',`[data-shop-tab="${shelf}"]`);}}
+   }catch(err){if(d===dialog&&d.isConnected){pending=false;selected=null;reset(err?.message||'Purchase could not be saved.',`[data-shop-tab="${['break','owned'].includes(shelf)?shelf:'browse'}"]`);}}
    finally{pending=false;if(d===dialog&&d.isConnected)buttons();}
   })();
   return true;
  }
- return {handle};
+ return {handle,open};
 }

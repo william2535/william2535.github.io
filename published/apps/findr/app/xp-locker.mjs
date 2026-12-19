@@ -1,4 +1,7 @@
-export const shelves=Object.freeze({theme:'App skins',finish:'Buttons',cabinet:'Cabinets',frame:'Rank frames',kit:'Desk perks'});
+export const shelves=Object.freeze({
+ theme:'App skins',texture:'Backgrounds',nav:'Navigation',finish:'Buttons',cabinet:'Cabinets',
+ banner:'Animated banners',frame:'Rank frames',meter:'Progress bars',badge:'Badge cases',kit:'Desk perks'
+});
 const inventory=[
  ['blueprint','theme','Blueprint OLED',450,'Ice-blue navigation and action highlights.','#91deff','#061522'],
  ['ember','theme','Ember Watch',550,'Warm copper-orange accents over near-black.','#ffae84','#20100e'],
@@ -15,8 +18,106 @@ const inventory=[
  ['shift','kit','Shift Card',300,'A copyable training snapshot on your Rank Profile.','#a5e1cb','#11251e'],
  ['bench','kit','Panel Bench',220,'Pin Emulators, Panel Lab and Menu maps to your profile.','#a9dbff','#102237'],
  ['revision','kit','Revision Desk',220,'Pin Quizzes, full papers and Training to your profile.','#ffe091','#2c210e'],
+ ["signal-mint","theme","Signal Mint",450,"Luminous mint on ink-green navigation.","#a4f7d0","#071d16","circuit"],
+ ["cold-start","theme","Cold Start",420,"Silver-blue controls in a slate chassis.","#cadcf4","#101923","brushed"],
+ ["fuse-box","theme","Fuse Box",470,"Porcelain and honey tones with a dark brown shell.","#ffdcaa","#24180c","grain"],
+ ["lavender-relay","theme","Lavender Relay",475,"A pale lilac accent with a plum-black base.","#e7c8ff","#211226","bevel"],
+ ["rose-fault","theme","Rose Fault",510,"Soft rose accents without altering any fault states.","#ffc3d2","#28141a","woven"],
+ ["acid-label","theme","Acid Label",540,"Chartreuse controls over smoked olive.","#e0f9a8","#18200c","hazard"],
+ ["tidal-loop","theme","Tidal Loop",570,"Aqua navigation against deep petrol blue.","#98f4f4","#08202a","waves"],
+ ["ice-copper","theme","Ice Copper",600,"Pale copper against cold black-blue glass.","#ffd0aa","#111d2a","aurora"],
+ ["chalk-dust","theme","Chalk Dust",325,"A muted ivory palette with a fine chalk grain.","#f2eddb","#1d1c18","grain"],
+ ["diamond-cut","finish","Diamond Cut",540,"Cross-cut facets on bright platinum buttons.","#e4f3ff","#233843","lattice"],
+ ["pink-chrome","finish","Pink Chrome",460,"A hot-pink reflected stripe over steel edges.","#ffd8ef","#50263b","bevel"],
+ ["knurled","finish","Knurled Grip",320,"Dark diamond knurl and a crisp machined rim.","#eee1c6","#2b231a","knurl"],
+ ["green-phosphor","finish","Green Phosphor",290,"A green phosphor face with tiny instrument scanlines.","#b9fb9f","#142818","scan"],
+ ["ceramic","finish","Porcelain Cap",390,"Raised ivory ceramic with a scored top edge.","#fff0d7","#3c332c","brushed"],
+ ["foil-prism","finish","Prism Foil",620,"A static rainbow reflection under a glassy lip.","#eef5ff","#20254e","prism"],
+ ["carbon-grip","finish","Carbon Grip",470,"Woven carbon face on deep slate.","#e5edf7","#202933","woven"],
+ ["hard-gold","finish","Gold Bullion",650,"Sharp bevel, bright face and an engraved gold edge.","#ffe4a2","#38220d","bevel"],
+ ["frosted","finish","Frosted Key",420,"A matte translucent ice face with powdered grain.","#d9f4ff","#20404c","grain"],
+ ["all-night","cabinet","All-Night Callout",710,"Cold neon edge and a dark rack-mount grille.","#a2dcff","#142339","rack"],
+ ["copper-bus","cabinet","Copper Busbar",780,"Copper rails beyond the original reel window.","#ffc997","#392012","circuit"],
+ ["matrix-cab","cabinet","Matrix Cabinet",640,"A green terminal glow on a perforated case.","#adf6b4","#1b3421","dots"],
+ ["ceremony","cabinet","Ceremony Black",840,"A purple and ivory cabinet with a fan-etched case.","#efd4ff","#331a3f","rays"],
+ ["storm-rail","cabinet","Storm Rail",625,"Silver rails and dark diagonal bracing.","#e0eaff","#273039","rib"],
+ ["firebox","cabinet","Firebox Enamel",690,"Deep red cabinet paint with dark enamel ribs.","#ffb9ab","#381716","rib"],
+ ["art-deco","cabinet","Midnight Deco",900,"Ivory corners and a dark gold fan motif.","#ffe3a2","#3c2d12","rays"],
+ ["deep-water","cabinet","Deep Water",760,"A blue-green wave pattern over a petrol sheen.","#9ef5ef","#14343b","waves"],
+ ["galaxy-cab","cabinet","Quasar Shell",950,"Fine stars over a violet cabinet with bright rails.","#e4d6ff","#2c1c4b","stars"],
+ ["stamped-copper","frame","Stamped Copper",380,"A squared-off copper lip and a brushed face.","#ffccaa","#392019","brushed"],
+ ["etched-glass","frame","Etched Glass",390,"A slim, soft ice border around the rank patch.","#cbf7ff","#122a37","grid"],
+ ["event-gold","frame","Event Log Gold",510,"A gold instrument edge with faint scanlines.","#ffe0aa","#33260f","scan"],
+ ["prism-bezel","frame","Prism Bezel",740,"A subtle spectrum under a bevelled frame.","#ebdeff","#24204a","prism"],
+ ["pink-enamel","frame","Pink Enamel",385,"A rounded rose enamel frame with a glass lip.","#ffc7e4","#3e1932","bevel"],
+ ["phosphor-frame","frame","Phosphor Bezel",460,"Triple green lines and a squared terminal edge.","#beffb6","#1a3121","circuit"],
+ ["vault","frame","The Vault",490,"Dark steel with a thick inset graphite groove.","#d8e5ef","#26333a","knurl"],
+ ["sapphire-facets","frame","Sapphire Facets",620,"An ice-blue lattice inside a polished border.","#bbd8ff","#192e4a","lattice"],
+ ["wire-marker","frame","Wire Marker",300,"A warm ivory engraved look with a diagonal edge.","#f3edda","#312d22","rib"],
+ ["quick-callout","kit","Callout Dock",320,"Pins Fault Finder, Manuals and Emulators to your profile.","#ffcf9b","#251b12","rib"],
+ ["paper-trail","kit","Paper Trail",380,"Pins Quizzes, Quick mocks and Full papers to your profile.","#fde9aa","#251f10","grid"],
+ ["panel-index","kit","Panel Index",260,"Pins Emulators, Menu maps and Manuals to your profile.","#aedcff","#12253b","dots"],
+ ["skills-mix","kit","Skills Mix",340,"Pins Training, Surprise Me and Panel Lab to your profile.","#afefca","#10261d","circuit"],
+ ["tool-dock","kit","Field Kit Dock",280,"Pins Fault Finder, Downloads and Menu maps to your profile.","#ded8ff","#211a3a","knurl"],
+ ["shift-note","kit","Handover Note",480,"Copies a plain-text learning record with a field for your next practice goal.","#caffee","#102820","grain"],
+ ["pulse-trace","banner","Loop Trace",950,"A soft green trace sweeps over a gridded profile header.","#b1ffd7","#0e3327","circuit","sweep"],
+ ["aurora-banner","banner","Night Shift Aurora",1150,"Slow violet light drifts behind your profile title.","#e2ceff","#271649","aurora","drift"],
+ ["ember-banner","banner","Ember Drift",990,"Dim ember dots drift across a deep copper backplate.","#ffd0ae","#421e10","dots","drift"],
+ ["sonar-banner","banner","Sonar Sweep",1090,"A soft teal scan crosses a still radar grid.","#a6faff","#0a3440","radar","orbit"],
+ ["cloud-banner","banner","Overcast Callout",780,"Low-contrast slate waves roll behind the header.","#e6f2ff","#192735","waves","drift"],
+ ["prism-banner","banner","Prism Relay",1350,"A spectral film slowly slides over a blackened prism.","#efeaff","#292350","prism","sweep"],
+ ["star-banner","banner","After Hours",990,"Slow pinprick light over a star-speckled night plate.","#d8d9ff","#1d2150","stars","breathe"],
+ ["laser-banner","banner","Fibre Scan",980,"A fine pale-blue reflection scans a ribbed case.","#c9ebff","#113044","scan","sweep"],
+ ["deco-banner","banner","Showroom Brass",1050,"Gentle brass light turns over engraved deco rays.","#ffe6ae","#463515","rays","orbit"],
+ ["glow-banner","banner","Clean Room",850,"A restrained white glow breathes behind brushed steel.","#eaf4f8","#222f40","brushed","breathe"],
+ ["voltage-banner","banner","Low Voltage",925,"A warm gradient rolls behind diagonal cable stripes.","#fbe8a8","#3b3012","hazard","drift"],
+ ["grid-banner","banner","Survey at Dusk",1050,"Muted blue light crosses a fine survey grid.","#bae4ff","#152e53","grid","sweep"],
+ ["survey-grid","texture","Survey Grid",220,"Faint square drafting lines in the page background.","#a8d8ff","#12223d","grid"],
+ ["rack-perf","texture","Rack Perforation",250,"Small staggered ventilation dots on black.","#c4d4de","#18222c","dots"],
+ ["night-radar","texture","Radar Paper",345,"Quiet concentric rings behind the app content.","#afede4","#1a3933","radar"],
+ ["soft-grain","texture","Soft Grain",165,"A low-contrast grain without gridlines or motion.","#ecdfc9","#302820","grain"],
+ ["carbon-weave","texture","Carbon Weave",300,"Wide diagonal fibres with a crosswoven highlight.","#d4dce5","#26303d","woven"],
+ ["floor-lines","texture","Floorplan Hatch",215,"Diagonal drawing hatch like a survey plan margin.","#b8d9ff","#233047","rib"],
+ ["circuit-board","texture","Circuit Board",350,"Overlaid trace lines with small connection points.","#b3f2c8","#173425","circuit"],
+ ["terminal-lines","texture","Terminal Lines",245,"Subtle scanlines with no movement.","#bedbcb","#1f2825","scan"],
+ ["planetary","texture","Dark Sky",330,"Tiny scattered stars without flashes.","#ddd9ff","#232347","stars"],
+ ["tidelines","texture","Tidelines",305,"Layered wave contours over a near-black petrol base.","#bceeea","#183b3c","waves"],
+ ["oxide-brush","texture","Oxide Brush",270,"Fine brushed metal with a cool grey cast.","#dbe4f0","#242835","brushed"],
+ ["lattice-paper","texture","Lattice Paper",290,"Diagonal diamonds drawn with fine graphite lines.","#efe3d2","#352b25","lattice"],
+ ["underline-nav","nav","Survey Underline",180,"A fine blue underline on the current nav tab.","#ace3ff","#183248","underline"],
+ ["rail-nav","nav","Copper Rail",225,"An inset copper rail for the active nav tab.","#ffd0a8","#382716","rail"],
+ ["double-nav","nav","Double Mark",280,"Twin pale marks and a recessed active tab.","#d6eaff","#222e49","double"],
+ ["lozenge-nav","nav","Relay Lozenge",300,"A bright pill wrapped around the active label.","#b5f3d4","#173626","pill"],
+ ["tab-nav","nav","Ticket Tab",270,"A square, pale ticket-style active tab.","#f7e6ae","#3b3119","tab"],
+ ["outline-nav","nav","Control Outline",230,"A clean rounded purple outline around the current page.","#e4c4ff","#2d193f","outline"],
+ ["left-nav","nav","Side Contact",250,"A square active tab with a bright red edge on the left.","#ffb9c5","#361a25","left"],
+ ["dot-nav","nav","Status Dot",210,"A bright mint position dot under the current label.","#b1fff0","#153936","dot"],
+ ["stack-nav","nav","Stacked Rail",320,"A greater depth effect with two inset gold rails.","#ffe4a5","#4a3516","stack"],
+ ["visor-nav","nav","Visor",350,"A polished icy fill with a glass highlight.","#d9f2ff","#1c3247","visor"],
+ ["ghost-nav","nav","Ghost Tab",175,"A minimal grey outline and no bright fill.","#e4e5eb","#28272e","ghost"],
+ ["chevron-nav","nav","Cable Chevron",345,"A pair of subtle luminous chevrons around the active label.","#e7dcff","#2d2449","chevron"],
+ ["fuse-meter","meter","Fuse Strip",220,"Gold segments across your rank progress bar.","#ffdd80","#3d2d12","segments"],
+ ["aqua-meter","meter","Flow Tube",290,"A teal wave-pattern fill with a smooth outline.","#93fbe9","#153432","waves"],
+ ["dot-meter","meter","Signal Dots",245,"A dotted instrument-style progress fill.","#c7f4ff","#223342","dots"],
+ ["rack-meter","meter","Rack Ladder",280,"A graphite track with silver conductors showing progress.","#e3edf9","#29303e","rack"],
+ ["prism-meter","meter","Prism Track",420,"A subtle multi-colour fill, with the same exact progress value.","#e9dcff","#2c254a","prism"],
+ ["loop-meter","meter","Loop Lines",260,"A mint diagonal progress hatch over a dark track.","#b4f4cb","#1c382a","rib"],
+ ["rose-meter","meter","Rose Quartz",305,"A fine grain over a warm rose progress fill.","#ffd4e0","#38242f","grain"],
+ ["clean-meter","meter","Clean Alloy",195,"A straight silver progress line with a squared edge.","#edf4fd","#2a3542","solid"],
+ ["terminal-meter","meter","Terminal Bar",255,"Pale green scanlines inside the filled portion.","#c9ffc1","#233720","scan"],
+ ["sunrise-meter","meter","Sunrise Rail",360,"A warm split gradient over a dark-bronze track.","#ffe4af","#3f2a17","bevel"],
+ ["specimen","badge","Specimen Tray",500,"A scientific grid behind earned course badges.","#c0eaff","#172e3d","grid"],
+ ["vault-tray","badge","Vault Tray",550,"Heavy bevels and a dark grille behind earned patches.","#d3deed","#2a3039","rack"],
+ ["velvet-case","badge","Velvet Case",590,"Rose edges and soft grain like a presentation case.","#ffcee0","#3f1c33","grain"],
+ ["nickel-rack","badge","Nickel Rack",530,"Silver rails on a brushed dark steel backing.","#dde7ff","#253145","brushed"],
+ ["inventory-plate","badge","Inventory Plate",430,"A squared ivory edge and stamped inventory lines.","#ffe8b8","#413618","scan"],
+ ["fibre-shelf","badge","Fibre Shelf",620,"A purple slit weave around visiting panel badges.","#e6caff","#34274c","woven"],
+ ["wave-case","badge","Hydro Case",560,"A green-blue wave case with a restrained glossy lip.","#adfcf1","#17383a","waves"],
+ ["survey-file","badge","Survey File",480,"Lattice-backed badges with a crisp squared blue edge.","#c9e2ff","#20314e","lattice"],
+ ["brass-tray","badge","Collector Brass",680,"Gold art-deco backing for badges you’ve actually earned.","#ffe3a9","#493619","rays"],
+ ["front-desk","badge","Front Desk",445,"An ivory lozenge border over textured graphite.","#efe8df","#353232","knurl"],
 ];
-export const LOCKER_ITEMS=Object.freeze(Object.fromEntries(inventory.map(([id,slot,name,cost,description,ink,surface])=>[id,Object.freeze({id,slot,name,cost,description,ink,surface})])));
+export const LOCKER_ITEMS=Object.freeze(Object.fromEntries(inventory.map(([id,slot,name,cost,description,ink,surface,pattern,motion])=>[id,Object.freeze({id,slot,name,cost,description,ink,surface,pattern,motion})])));
 export function validLocker(value){
  if(value===undefined)return true;
  if(!value||typeof value!=='object'||!Array.isArray(value.owned)||value.owned.length>Object.keys(LOCKER_ITEMS).length||new Set(value.owned).size!==value.owned.length||!value.owned.every(id=>Object.hasOwn(LOCKER_ITEMS,id)))return false;
@@ -40,18 +141,74 @@ export function lockerChange(meta,{type,id,slot},balance){
  else throw Error('This item is not available in your locker.');
  return {cost:0,locker:{owned:locker.owned,equipped}};
 }
+const geometry={
+ circuit:(a,b)=>`radial-gradient(circle at 4px 4px,${a} 1px,transparent 2px) 0 0/24px 24px,repeating-linear-gradient(90deg,transparent 0 15px,${b} 15px 16px,transparent 16px 24px),repeating-linear-gradient(0deg,transparent 0 7px,${b} 7px 8px,transparent 8px 24px)`,
+ grid:(a,b)=>`linear-gradient(90deg,${b} 1px,transparent 1px) 0 0/14px 14px,linear-gradient(${b} 1px,transparent 1px) 0 0/14px 14px`,
+ brushed:(a,b)=>`repeating-linear-gradient(3deg,${b} 0 1px,transparent 1px 3px,${a} 3px 3.5px,transparent 3.5px 9px)`,
+ grain:(a,b)=>`radial-gradient(circle,${a} 0 .45px,transparent 1px) 0 0/5px 7px,radial-gradient(circle,${b} 0 .5px,transparent 1px) 2px 1px/7px 5px`,
+ bevel:(a,b)=>`linear-gradient(120deg,${b} 0%,${a} 28%,transparent 34%,${b} 61%,${a} 86%,transparent 91%)`,
+ woven:(a,b)=>`repeating-linear-gradient(54deg,transparent 0 3px,${b} 3px 6px),repeating-linear-gradient(-50deg,${a} 0 2px,transparent 2px 9px)`,
+ hazard:(a,b)=>`repeating-linear-gradient(135deg,transparent 0 14px,${a} 14px 17px,${b} 17px 25px,transparent 25px 38px)`,
+ waves:(a,b)=>`repeating-radial-gradient(ellipse at 50% -60%,transparent 0 12px,${b} 13px 14px,transparent 15px 22px,${a} 23px 24px)`,
+ aurora:(a,b)=>`radial-gradient(ellipse at 8% 70%,${a},transparent 63%),radial-gradient(ellipse at 90% 20%,#ad85ff43,transparent 74%),linear-gradient(145deg,transparent,${b})`,
+ lattice:(a,b)=>`repeating-linear-gradient(45deg,transparent 0 6px,${a} 6px 7px,transparent 7px 14px),repeating-linear-gradient(135deg,transparent 0 6px,${b} 6px 7px,transparent 7px 14px)`,
+ knurl:(a,b)=>`conic-gradient(from 45deg,${a},transparent,${b},transparent,${a}) 0 0/7px 7px`,
+ scan:(a,b)=>`repeating-linear-gradient(0deg,${b} 0 1px,transparent 1px 4px),linear-gradient(95deg,transparent,${a},transparent)`,
+ prism:(a,b)=>`linear-gradient(115deg,transparent 6%,#80eeff52 27%,#b6a7ff78 42%,#ffd6ef74 57%,#ffe69857 68%,transparent 90%)`,
+ rack:(a,b)=>`radial-gradient(ellipse,${a} 0 1px,transparent 2px) 0 0/9px 5px,repeating-linear-gradient(0deg,transparent 0 22px,${b} 22px 24px)`,
+ dots:(a,b)=>`radial-gradient(circle,${a} 1px,transparent 2px) 0 0/12px 12px,radial-gradient(circle,${b} 1px,transparent 2px) 6px 6px/12px 12px`,
+ rays:(a,b)=>`repeating-conic-gradient(from -24deg at 78% 130%,transparent 0deg 6deg,${b} 6deg 7deg,${a} 7deg 8deg,transparent 8deg 13deg)`,
+ rib:(a,b)=>`repeating-linear-gradient(120deg,${b} 0 1px,transparent 1px 6px,${a} 6px 7px,transparent 7px 13px)`,
+ stars:(a,b)=>`radial-gradient(circle,${a} .8px,transparent 1.8px) 0 0/55px 39px,radial-gradient(circle,${b} .7px,transparent 1.5px) 6px 5px/29px 37px,radial-gradient(circle,${a} .5px,transparent 1px) 15px 11px/41px 31px`,
+ radar:(a,b)=>`repeating-radial-gradient(circle at 69% 62%,transparent 0 16px,${b} 17px 18px,transparent 19px 29px),linear-gradient(90deg,transparent 68%,${a} 69%,transparent 70%)`,
+ segments:(a,b)=>`repeating-linear-gradient(90deg,transparent 0 14px,#0e0d09 14px 17px)`,
+ solid:(a,b)=>`linear-gradient(0deg,transparent,${a})`,
+};
+const props=['ink','base','pattern','sheen','shape','rim','weight'];
+export function lookProperties(item){
+ if(!item?.pattern)return {};
+ const {ink,surface:base,pattern,slot}=item,geometryFn=Object.hasOwn(geometry,pattern)?geometry[pattern]:geometry.bevel;
+ const style=geometryFn(ink+(slot==='meter'?'90':slot==='texture'?'22':'55'),ink+(slot==='texture'?'13':'28'));
+ const sheen=item.motion==='orbit'?`conic-gradient(from 0deg,transparent 27%,${ink}42,transparent 53%)`:item.motion==='breathe'?`radial-gradient(ellipse at 50% 65%,${ink}48,transparent 68%)`:`linear-gradient(113deg,transparent 28%,${ink}55 49%,${ink}1a 55%,transparent 74%)`;
+ const rounded=['bevel','waves','grain','prism','oval','pill'].includes(pattern);
+ return {ink,base,pattern:style,sheen,shape:rounded?'14px':pattern==='scan'||pattern==='grid'?'2px':'7px',
+  rim:['bevel','knurl','brushed','rack'].includes(pattern)?'double':'solid',weight:['bevel','knurl','brushed','rack'].includes(pattern)?'3px':'1px'};
+}
+export function lookStyle(item){
+ return Object.entries(lookProperties(item)).map(([p,v])=>'--look-'+item.slot+'-'+p+':'+v).join(';');
+}
 export function applyLocker(meta,root=document.documentElement){
  const {equipped}=readLocker(meta);
  for(const slot of Object.keys(shelves)){
   const attr='data-locker-'+slot,id=equipped[slot];
   if(id)root.setAttribute(attr,id);
   else root.removeAttribute(attr);
+  const item=LOCKER_ITEMS[id];
+  root.toggleAttribute('data-locker-pattern-'+slot,!!item?.pattern);
+  const design=lookProperties(item);
+  for(const key of props){
+   const name='--look-'+slot+'-'+key;
+   if(design[key]){if(root.style.getPropertyValue(name)!==design[key])root.style.setProperty(name,design[key]);}
+   else root.style.removeProperty(name);
+  }
+  if(slot==='banner'){
+   if(item?.motion)root.setAttribute('data-locker-motion',item.motion);
+   else root.removeAttribute('data-locker-motion');
+  }
  }
 }
+const shortcuts={
+ bench:[['Emulators','#emulator'],['Panel Lab','#panel-lab'],['Menu maps','#menus']],
+ revision:[['Quizzes','#quizzes'],['Full papers','#fess-papers'],['Training','#training']],
+ 'quick-callout':[['Fault Finder','#helpers'],['Manuals','#downloads/all'],['Emulators','#emulator']],
+ 'paper-trail':[['Quizzes','#quizzes'],['Quick mocks','#fess-mocks'],['Full papers','#fess-papers']],
+ 'panel-index':[['Emulators','#emulator'],['Menu maps','#menus'],['Manuals','#downloads/all']],
+ 'skills-mix':[['Training','#training'],['Surprise Me','#surprise'],['Panel Lab','#panel-lab']],
+ 'tool-dock':[['Fault Finder','#helpers'],['Downloads','#downloads/packs'],['Menu maps','#menus']],
+};
 export function renderDeskKit(meta,{rank,level,cleared,total}){
  const id=readLocker(meta).equipped.kit;
- if(id==='shift')return `<div class="locker-desk"><b>Shift card</b><span>Rank ${rank+1} · Lv ${level} · ${cleared}/${total} training lessons</span><button type="button" data-shop-copy>Copy shift card</button><small data-locker-desk-status role="status"></small></div>`;
- if(id==='bench')return '<div class="locker-desk"><b>Panel Bench</b><a href="#emulator">Emulators</a><a href="#panel-lab">Panel Lab</a><a href="#menus">Menu maps</a></div>';
- if(id==='revision')return '<div class="locker-desk"><b>Revision Desk</b><a href="#quizzes">Quizzes</a><a href="#fess-papers">Full papers</a><a href="#training">Training</a></div>';
- return '';
+ if(id==='shift'||id==='shift-note')return `<div class="locker-desk"${id==='shift-note'?' data-handover-note':''}><b>${id==='shift'?'Shift card':'Handover note'}</b><span>Rank ${rank+1} · Lv ${level} · ${cleared}/${total} training lessons</span><button type="button" data-shop-copy>${id==='shift'?'Copy shift card':'Copy handover template'}</button><small data-locker-desk-status role="status"></small></div>`;
+ if(!Object.hasOwn(shortcuts,id))return '';
+ return `<div class="locker-desk"><b>${LOCKER_ITEMS[id].name}</b>${shortcuts[id].map(([text,url])=>`<a href="${url}">${text}</a>`).join('')}</div>`;
 }
