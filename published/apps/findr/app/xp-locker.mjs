@@ -1,7 +1,8 @@
-import {CASE_SKINS} from './xp-cases.mjs?findr_release=case-arena';
+import {VEHICLE_WRAPS} from './xp-wraps.mjs?findr_release=marshwick-wraps';
+import {CASE_SKINS} from './xp-cases.mjs?findr_release=metal-finishes';
 import {CARGO_ITEMS} from './xp-cargo.mjs?findr_release=range-and-road';
 import {RANGE_ITEMS} from './xp-range.mjs?findr_release=range-and-road';
-import {GARAGE_ITEMS,renderGarageArt} from './xp-town-drive.mjs?findr_release=night-shift';
+import {GARAGE_ITEMS,renderGarageArt} from './xp-town-drive.mjs?findr_release=marshwick-wraps';
 import {STUDIO_ITEMS} from './xp-studio-catalog.mjs?findr_release=studio-500';
 import {AMBIENT_ITEMS} from './xp-ambient-styles.mjs?findr_release=studio-500';
 export const shelves=Object.freeze({
@@ -127,25 +128,32 @@ export const LOCKER_ITEMS=Object.freeze(Object.fromEntries([...inventory.map(([i
 export function validLocker(value){
  if(value===undefined)return true;
  if(!value||typeof value!=='object'||!Array.isArray(value.owned)||value.owned.length>Object.keys(LOCKER_ITEMS).length||new Set(value.owned).size!==value.owned.length||!value.owned.every(id=>Object.hasOwn(LOCKER_ITEMS,id)))return false;
- const {equipped}=value;
+ const {equipped,wraps}=value;
+ if(wraps!==undefined&&(!wraps||typeof wraps!=='object'||Array.isArray(wraps)||Object.keys(wraps).length>GARAGE_ITEMS.length||!Object.entries(wraps).every(([car,id])=>value.owned.includes(car)&&LOCKER_ITEMS[car]?.slot==='garage'&&Object.hasOwn(VEHICLE_WRAPS,id)&&id!=='factory')))return false;
  return !!equipped&&typeof equipped==='object'&&!Array.isArray(equipped)&&Object.entries(equipped).every(([slot,id])=>Object.hasOwn(shelves,slot)&&value.owned.includes(id)&&LOCKER_ITEMS[id]?.slot===slot);
 }
 export function readLocker(meta){
  return meta?.locker&&validLocker(meta.locker)?meta.locker:{owned:[],equipped:{}};
 }
-export function lockerChange(meta,{type,id,slot},balance){
+export function lockerChange(meta,{type,id,slot,wrap},balance){
  const locker=readLocker(meta),item=Object.hasOwn(LOCKER_ITEMS,id)?LOCKER_ITEMS[id]:null;
+ if(type==='wrap'){
+  if(item?.slot!=='garage'||!locker.owned.includes(id)||!Object.hasOwn(VEHICLE_WRAPS,wrap))throw Error('This wrap isn’t available on this car.');
+  const wraps={...locker.wraps};
+  if(wrap==='factory')delete wraps[id];else wraps[id]=wrap;
+  return {cost:0,locker:{...locker,wraps}};
+ }
  if(type==='buy'){
   if(!item||item.slot==='casepaint'||item.slot==='caseblade')throw Error('This item is unlocked through cases.');
   if(locker.owned.includes(id))throw Error('Already owned. No XP was spent.');
   if(balance<item.cost)throw Error('Not enough spendable XP. Nothing was spent.');
-  return {cost:item.cost,locker:{owned:[...locker.owned,id],equipped:{...locker.equipped,[item.slot]:id}}};
+  return {cost:item.cost,locker:{...locker,owned:[...locker.owned,id],equipped:{...locker.equipped,[item.slot]:id}}};
  }
  const equipped={...locker.equipped};
  if(type==='equip'&&item&&locker.owned.includes(id))equipped[item.slot]=id;
  else if(type==='default'&&Object.hasOwn(shelves,slot))delete equipped[slot];
  else throw Error('This item is not available in your locker.');
- return {cost:0,locker:{owned:locker.owned,equipped}};
+ return {cost:0,locker:{...locker,equipped}};
 }
 const geometry={
  leopard:(a,b,c='')=>{

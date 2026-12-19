@@ -41,25 +41,59 @@ export function makeCaseStrip(caseId,rewardId){
  const c=getCase(caseId);if(!c||!c.pool.includes(rewardId))return [];
  return [null,c.pool[0],null,c.pool[1],null,c.pool[2],null,null,rewardId,null,null];
 }
+
+// Original nonfunctional arcade prop silhouettes. All coordinates are illustration space.
 const silhouettes={
- arc:'M39 101 80 80l25 2 14-15h81l26 11h60l19 14 42 1 14 15-10 25H231l-28 15h-25l-17 37h-35l10-44H98l-20-18H50z',
- pod:'M37 101q0-12 15-19l44-8 21-12h105l22 12h62q19 0 34 15l15 15-4 25-25 12h-99l-25 15h-26l-21 31h-31l13-45-32-9-54-9z',
- beam:'M36 108l42-22 32-1 21-23h79l28 18h83l27 12 5 30-17 17h-99l-17 12h-38l-15 37h-28l6-44-33-10-67-11z',
- orbit:'M39 146l56-11q33-31 81-39 98-19 178-4-29 36-85 47-51 13-139 14l-30-5-55 24-15-7z',
- sail:'M42 145l48-11q33-25 80-24 106 1 191-34-3 38-49 61-49 29-181 17l-24-4-63 24-16-14z',
- comet:'M41 144l58-11q41-35 99-43 70-18 156 4-25 7-47 34-46 24-106 18-61-10-99 8l-64 19-14-11z',
+ arc:{body:'M26 116l39-10 21-22 73-6 15-10 44 2 18 12 78 5 18 11 37 2 8 8-2 18-36 7-17 11-97 3-16 8h-21l-11 37-33 4-10-9 5-34-43-6-19 16-29-5-10-10z',panel:'M81 108l15-16 64-8 27-5 30 4 23 10 75 3 12 8-20 28-119 7-28-5-20-9-59-2z',dark:'M30 126l45-12 6 24 27 8-13 12-33 3-25-9zm111 23 39-5 11 8-14 34-33 8-6-8zm187-48 41 1 7 7-2 17-43 6-10-7z',line:'M92 105l66-12 37-7 35 13 77 2M201 135l111-8 13-17M43 135l20-5 11-10',glints:'M155 82h23m5 3h14m-75 45 18 2m91 4 60-4',stamp:[182,120]},
+ pod:{body:'M48 105l30-17 29-5 15-12 56-6 21 10 37 5 9 9 77 1 20 9 24 2 8 8-2 18-42 6-12 7-103 9-17 7-17-2-14 37-31 3-7-8 10-35-31-8-22-18-32-2-12-6z',panel:'M67 109l38-18 24-13 49-5 27 7 27 6 11 11 70 1 19 9-14 18-99 15-43-1-38-13-56-1z',dark:'M51 111l20-7 7 18-17 11-14-7zm111 45 36-5-15 38-31 6-6-11zm166-53 38 1 7 6-2 18-42 7-14-10z',line:'M83 110l30-13 20-9 46-6 27 8 25 4M211 129l91-9 19-12M160 173l24-4',glints:'M151 80h25m35 14 13 4m26 30 39-5',stamp:[181,122]},
+ beam:{body:'M31 116l39-14 22-16 21-2 19-15 53-3 16 8 23 3 16 11h86l15 9 22 3 13 9-2 20-44 6-13 9-101 2-18 8-16-2-15 39-34 2-6-10 9-33-31-4-28 10-39-4-11-13z',panel:'M78 106l20-12 22-4 17-13 51-1 15 9 27 3 11 9h84l12 10-18 22-98 9-35-5-14 1-20-11-70-1z',dark:'M34 122l31-13 16 28 24 8-25 12-41-7zm122 30 38-7 7 8-18 35-32 4-5-9zm175-49 34 1 11 6-3 18-44 8-11-11z',line:'M104 106l32-18 45-5 26 12 22 3m12 31 66-5 21-18M151 174l31-5',glints:'M155 87h24m74 13h51m-27 28 28-4',stamp:[173,120]},
+ orbit:{body:'M30 153l26-16 38-6 22 4 12-7 31-15 34-14 50-12 56-8 44 2 23 9-17 10-23 17-31 14-40 15-45 10-52 5-32-9-18 15-45 15-21-4-11-10z',panel:'M131 133q53-29 107-38 64-16 112-10-23 17-55 28-71 30-167 35z',dark:'M33 154l25-14 37-5 14 4-5 12-11 6-36 17-20-2-9-8z',line:'M134 148q111-9 194-52M153 138q92-14 149-44',glints:'M175 126q74-21 132-29',stamp:[170,131]},
+ sail:{body:'M27 157l27-17 38-5 22 4 15-9 31-10 66-13 58-13 38-14 32-14 13 4-10 18-16 20-35 21-36 16-61 16-65 3-26-10-22 19-44 11-19-6-8-10z',panel:'M133 133q40-17 101-22 71-13 122-39-19 24-50 40-73 34-172 38z',dark:'M31 158l24-14 36-5 19 5-6 13-16 7-36 13-18-4-6-8z',line:'M143 151q120-12 194-63M153 140q92-9 151-40',glints:'M171 134q72-9 122-31',stamp:[174,137]},
+ comet:{body:'M28 153l24-17 40-5 25 5 14-10 36-16 55-18 65-9 54 4 18 8-20 9-29 22-47 18-54 9-63 4-18-5-21 16-46 14-23-5-11-9z',panel:'M130 133q65-36 121-42 62-5 93 2-30 17-65 29-70 23-148 27z',dark:'M29 154l25-15 38-5 17 6-8 13-13 7-40 14-17-6-6-7z',line:'M139 148q105-2 184-50M153 135q84-19 142-35',glints:'M176 128q79-20 116-21',stamp:[173,131]},
 };
 const marks={
- contour:'<path d="M10 91Q74 43 137 95t121 0 116 0M10 102Q74 54 137 106t121 0 116 0M10 113Q74 65 137 117t121 0 116 0M10 124Q74 76 137 128t121 0 116 0M10 135Q74 87 137 139t121 0 116 0M10 146Q74 98 137 150t121 0 116 0M10 157Q74 109 137 161t121 0 116 0M10 168Q74 120 137 172t121 0 116 0"/>',
- circuit:'<path d="m37 103 45-3 18 15h48l23-24h97l13 14h70M39 116h33l17 17h65l23-22h78l16 11h80M110 145h43l25-22h50m-183 37h120l20-18h51l18-11h66"/><circle cx="228" cy="123" r="3"/><circle cx="320" cy="131" r="3"/>',
- hazard:'<path d="m32 69 16-4 64 125-18 4zm36-4 14-3 65 128-16 4zm37-3 13-3 66 128-15 4zm35 0 12-2 68 129-16 3zm39-5 13-2 68 128-15 4zm39 0h13l67 122-14 3zm41-1h14l66 118-15 4z" fill="currentColor" stroke="none"/>',
- facet:'<path d="m48 112 62-34 28 55zm81 18 34-53 63 39zm6 14 87-18 38 50zm97-33 36-37 54 21zm22 52 65-66 25 48zm-167 9 35-31 3 47z" fill="currentColor" stroke-width=".5"/>',
+ contour:'<path d="M12 87Q75 47 139 96t104 7 126-18M12 99Q75 59 139 106t104 5 126-19M12 112Q75 70 139 117t104 4 126-20M12 124Q75 82 139 127t104 3 126-20M12 136Q75 94 139 138t104 1 126-23M12 148Q75 106 139 148t104 0 126-24M12 159Q75 119 139 159t104-2 126-26M12 171Q75 130 139 169t104-2 126-29"/>',
+ circuit:'<path d="m57 104 44-3 19 15h33l22-24h87l20 14h52m-261 10h21l18 15h48l20-20h77l22 9h40m-191 23h30l17-17h47m-173 28h100l20-14h51l17-11h59"/><circle cx="261" cy="92" r="3"/><circle cx="232" cy="126" r="3"/><circle cx="319" cy="120" r="3"/>',
+ hazard:'<path d="m29 84 13-4 53 91-15 4zm36-7 15-3 47 93-14 6zm36-7 14-3 51 97-13 5zm37-2 13-3 46 97-12 6zm36-4 13-2 52 97-12 6zm40-2 13-1 46 94-13 5zm37-2 14 2 46 88-10 7zm37 4 14 1 45 79-13 5z" fill="currentColor" stroke="none"/>',
+ facet:'<path d="m45 116 61-39 26 57zm62-40 56 7-27 48zm36 61 35-64 51 47zm2 7 95-24 28 46zm90-31 30-41 55 20zm35 50 44-69 36 43zm-182 13 41-36 11 41z" fill="currentColor" stroke-width=".8"/>',
+};
+const technicalProps={
+ paint:'<path d="M106 137l26 3-1 11-20-3zm132-46h60l-6 5h-51z" fill="#131b26"/><path d="M112 142l15 2m8 29 28-3m163-54 29-3" stroke="#d4e3e9" stroke-width="1.1" fill="none" opacity=".45"/>',
+ blade:'<path d="M45 163l45-18m-37 24 42-18m-29 19 28-12" stroke="#c0d2e6" opacity=".33" stroke-width="1.3" fill="none"/><path d="M113 136l12-5 7 10-2 7-13 3z" fill="#adbdce" stroke="#edf4f7" stroke-opacity=".6" stroke-width="1"/>',
 };
 export function renderCaseSkin(id,prefix='inspection'){
  const entry=artMap.get(id);if(!entry)return '';
- const {item,light,shape}=entry,d=silhouettes[shape],k=('cs-'+prefix+'-'+id).replace(/[^a-z0-9_-]/gi,'');
- return '<svg viewBox="0 0 392 232" class="case-art" aria-hidden="true"><defs><linearGradient id="'+k+'-coat" x1=".2" x2=".8" y1="1" y2="0"><stop stop-color="'+item.surface+'"/><stop offset=".48" stop-color="'+item.ink+'"/><stop offset="1" stop-color="'+item.surface+'"/></linearGradient><linearGradient id="'+k+'-light" gradientUnits="userSpaceOnUse" x1="0" y1="116" x2="420" y2="116" class="case-art-light"><stop offset=".31" stop-color="'+light+'" stop-opacity="0"/><stop offset=".47" stop-color="'+light+'" stop-opacity=".65"/><stop offset=".51" stop-color="#fff" stop-opacity=".87"/><stop offset=".63" stop-color="'+light+'" stop-opacity="0"/></linearGradient><clipPath id="'+k+'-mask"><path d="'+d+'"/></clipPath></defs><ellipse cx="192" cy="186" rx="143" ry="12" fill="#04091380"/><path d="'+d+'" fill="url(#'+k+'-coat)" stroke="'+item.ink+'" stroke-width="2.4"/><g clip-path="url(#'+k+'-mask)" fill="none" color="'+light+'" stroke="'+light+'" opacity=".5" stroke-width="2">'+marks[item.pattern]+'</g><path d="'+d+'" fill="url(#'+k+'-light)" opacity=".7" class="case-art-gloss"/><path d="M63 116q124-37 268-14" fill="none" clip-path="url(#'+k+'-mask)" stroke="'+light+'" stroke-width="1.15" opacity=".54"/></svg>';
+ const {item,light,shape}=entry,{body,panel,dark,line,glints,stamp}=silhouettes[shape];
+ const k=('cs-'+prefix+'-'+id).replace(/[^a-z0-9_-]/gi,''),paint=item.slot==='casepaint';
+ // Coating fractions are visual reflectivity only; no effect on play or case economy.
+ const oil=item.pattern==='contour',facet=item.pattern==='facet',carbon=item.pattern==='circuit',hazard=item.pattern==='hazard';
+ const sheen=facet?.63:oil?.84:carbon?.51:.65,ink=item.ink,base=item.surface;
+ const colorBg=facet?[base,ink,light,ink,base]:oil?[base,light,ink,base,ink]:carbon?[base,ink,base,ink,base]:[base,ink,ink,base,ink];
+ const kind=paint?'paint':'blade';
+ return '<svg viewBox="0 0 392 232" class="case-art case-art--'+kind+'" aria-hidden="true"><defs>'+
+  '<linearGradient id="'+k+'-coat" x1=".15" x2=".76" y1="1" y2="0">'+colorBg.map((s,i)=>'<stop offset="'+[0,.34,.51,.74,1][i]+'" stop-color="'+s+'"/>').join('')+'</linearGradient>'+
+  '<linearGradient id="'+k+'-body" x1="0" x2=".3" y1=".86" y2="0"><stop stop-color="#080d18"/><stop offset=".47" stop-color="#172333"/><stop offset=".54" stop-color="#283b4c"/><stop offset="1" stop-color="#546471"/></linearGradient>'+
+  '<linearGradient id="'+k+'-edge" x1=".07" x2=".65" y1="1" y2=".08"><stop stop-color="#101727"/><stop offset=".4" stop-color="#a7b7c8"/><stop offset=".47" stop-color="'+light+'"/><stop offset=".61" stop-color="#4d5d71"/><stop offset=".87" stop-color="'+light+'"/><stop offset="1" stop-color="#a4b0bc"/></linearGradient>'+
+  '<linearGradient id="'+k+'-light" gradientUnits="userSpaceOnUse" x1="2" y1="121" x2="392" y2="121" gradientTransform="translate(8 0) rotate(-23 195 112)" class="case-art-light"><stop offset=".28" stop-color="'+light+'" stop-opacity="0"/><stop offset=".44" stop-color="'+light+'" stop-opacity=".43"/><stop offset=".49" stop-color="'+light+'" stop-opacity=".8"/><stop offset=".52" stop-color="#fff" stop-opacity=".96"/><stop offset=".67" stop-color="'+light+'" stop-opacity="0"/></linearGradient>'+
+  '<pattern id="'+k+'-fiber" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0h3v3H0zm3 3h3v3H3z" fill="#a3bed3" opacity=".12"/><path d="M3 0h3v3H3zM0 3h3v3H0z" fill="#07111c" opacity=".52"/><path d="M0 .5h3m0 3h3" stroke="#d8e3ea" stroke-width=".4" opacity=".28"/></pattern>'+
+  '<pattern id="'+k+'-brush" width="37" height="7" patternUnits="userSpaceOnUse"><path d="M0 .5h29m-19 2h25M3 4.5h20m1 2h10" stroke="#fff" stroke-width=".45" opacity=".22"/><path d="M4 1.4h14m-15 4h29" stroke="#09111d" stroke-width=".8" opacity=".21"/></pattern>'+
+  '<clipPath id="'+k+'-mask"><path d="'+panel+'"/></clipPath></defs>'+
+  '<ellipse cx="199" cy="197" rx="158" ry="10" fill="#02040d" opacity=".65"/><ellipse cx="198" cy="194" rx="117" ry="5" fill="#030713" opacity=".75"/>'+
+  '<path d="'+body+'" transform="translate(2 4)" stroke="#050a14" stroke-width="2.8" fill="#0a111c"/>'+
+  '<path d="'+body+'" fill="url(#'+k+'-body)" stroke="url(#'+k+'-edge)" stroke-width="2.2"/>'+
+  '<path d="'+panel+'" fill="url(#'+k+'-coat)" stroke="#07101c" stroke-width="4.2"/>'+
+  '<path d="'+panel+'" fill="url(#'+k+'-brush)" stroke="'+light+'" stroke-opacity=".66" stroke-width="1.2"/>'+
+  '<g clip-path="url(#'+k+'-mask)" fill="none" color="'+(hazard?base:light)+'" stroke="'+light+'" opacity="'+(facet?.32:carbon?.51:oil?.47:.56)+'" stroke-width="1.18">'+marks[item.pattern]+'</g>'+
+  '<path d="'+panel+'" fill="url(#'+k+'-light)" opacity="'+sheen+'" class="case-art-gloss"/>'+
+  '<path d="'+dark+'" fill="url(#'+k+'-fiber)" stroke="#8194a6" stroke-opacity=".49" stroke-width=".67"/>'+
+  '<path d="'+line+'" fill="none" stroke="url(#'+k+'-edge)" stroke-width="1.8" opacity=".75"/>'+
+  '<path d="'+glints+'" fill="none" stroke="'+light+'" stroke-width=".86" opacity=".76"/>'+
+  technicalProps[kind]+
+  (paint?'<path d="M342 104l23 1 7 7-3 12-24 5-5-4 9-13z" fill="#cf774a" opacity=".82"/><path d="m354 107 10 1 5 5-2 8-9 3" opacity=".85" fill="none" stroke="#ffdfba" stroke-width="1.4"/>':'<path d="M139 151Q246 147 326 107" stroke="'+light+'" stroke-width=".65" fill="none" opacity=".85"/>')+
+  '<path d="m'+stamp[0]+' '+stamp[1]+' 6-1 2 1 6-1m-12 6 11-2" stroke="'+light+'" stroke-width="1.2" opacity=".71" fill="none"/>'+
+  '</svg>';
 }
+
 const fmt=n=>Number(n).toLocaleString('en-GB')+' XP';
 export function renderCaseListing({caseId,owned=[],balance=0,confirm=false,pending=false,notice=''}) {
  const c=getCase(caseId)||Object.values(XP_CASES)[0], remaining=remainingCaseSkins(c.id,owned);

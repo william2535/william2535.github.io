@@ -1,4 +1,8 @@
-import {buildTownWorld,drawTownChase,buildShowroomWorld,drawShowroomCar} from './xp-town-3d.mjs?findr_release=night-shift';
+const qualityModes=new Set(['smooth','auto','detail']);
+ export function garageQuality(){try{const saved=localStorage.getItem('findr-motor-quality');return qualityModes.has(saved)?saved:'auto';}catch{return 'auto';}}
+ export function setGarageQuality(value){if(qualityModes.has(value))try{localStorage.setItem('findr-motor-quality',value);}catch{}}
+ const pixelRatio=(w,h,device,mode,high=false)=>Math.min(high?Math.max(1.5,Math.min(3,device)):mode==='smooth'?1:1.65,Math.sqrt((high?3500000:2200000)/Math.max(1,w*h)));
+import {buildTownWorld,drawTownChase,buildShowroomWorld,drawShowroomCar} from './xp-town-3d.mjs?findr_release=marshwick-wraps';
 const cars=[
  ['fiat-500','Fiat 500',850,'Compact city hatchback','A tiny footprint with easy steering.','#f3cd63','#714b15',24,14,106,104,2.6,'hatch',[36,42,79,61]],
  ['ford-focus','Ford Focus',1050,'Everyday hatchback','A steady all-rounder with clean turn-in.','#6ce0c5','#21558a',29,15,121,94,2.4,'estate',[52,53,68,72]],
@@ -161,8 +165,16 @@ function townArt(ctx){
 const keyNames={ArrowUp:'go',w:'go',ArrowDown:'brake',s:'brake',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',' ':'handbrake'};
 const world3d=buildTownWorld({width:W,height:H,vertical,horizontal,blocks,colliders,lane,stops});
 const showroom3d=buildShowroomWorld();
-export function mountGarageShowcase(element,id){
- const model=carOf(id);
+export async function makeGarageStill(doc,id,wrap){
+ const base=carOf(id);if(!base)return null;
+ const model=wrap?.pattern?{...base,wrap}:base,canvas=doc.createElement('canvas');
+ canvas.width=3840;canvas.height=2160;
+ const context=canvas.getContext('2d',{alpha:false});if(!context)return null;
+ drawShowroomCar(context,canvas.width,canvas.height,model,showroom3d,2.61);
+ return new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+}
+export function mountGarageShowcase(element,id,{wrap=null,graphics=garageQuality()}={}){
+ const base=carOf(id),model=base&&wrap?.pattern?{...base,wrap}:base;
  if(!element||!model)return ()=>{};
  const doc=element.ownerDocument,win=doc.defaultView;
  const existing=element.matches?.('canvas')?element:element.querySelector?.('[data-garage-showcase-canvas]');
@@ -179,7 +191,7 @@ export function mountGarageShowcase(element,id){
  function tick(t){if(dead||interacted||motion.matches||doc.hidden||!canvas.isConnected){frame=0;return;}if(previous)angle+=(t-previous)*.00024;previous=t;draw();frame=win.requestAnimationFrame(tick);}
  function start(){if(!dead&&!interacted&&!motion.matches&&!doc.hidden&&!frame){previous=0;frame=win.requestAnimationFrame(tick);}}
  function stop(){win.cancelAnimationFrame(frame);frame=0;}
- const resize=()=>{const box=canvas.getBoundingClientRect();w=box.width;h=box.height;dpr=Math.min(1.6,win.devicePixelRatio||1);if(w<2||h<2)return;const pw=Math.round(w*dpr),ph=Math.round(h*dpr);if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;draw();};
+ const resize=()=>{const box=canvas.getBoundingClientRect();w=box.width;h=box.height;dpr=pixelRatio(w,h,win.devicePixelRatio||1,graphics,graphics!=='smooth');if(w<2||h<2)return;const pw=Math.round(w*dpr),ph=Math.round(h*dpr);if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;draw();};
  const observer=new win.ResizeObserver(()=>{win.cancelAnimationFrame(resizeFrame);resizeFrame=win.requestAnimationFrame(resize);});observer.observe(canvas);
  const down=e=>{if(e.button!==0)return;stop();interacted=true;grab={id:e.pointerId,x:e.clientX};canvas.setPointerCapture?.(e.pointerId);};
  const move=e=>{if(grab?.id!==e.pointerId)return;angle+=(e.clientX-grab.x)*.012;grab.x=e.clientX;draw();};
@@ -192,8 +204,8 @@ export function mountGarageShowcase(element,id){
  resize();start();
  return ()=>{if(dead)return;dead=true;stop();win.cancelAnimationFrame(resizeFrame);observer.disconnect();handlers.forEach(([target,event,handler])=>target.removeEventListener(event,handler));if(!existing)canvas.remove();};
 }
-export function mountTownDrive(element,id){
- const c=carOf(id),el=element?.matches?.('[data-shop-drive-scene]')?element:element?.querySelector?.('[data-shop-drive-scene]');
+export function mountTownDrive(element,id,{wrap=null,graphics=garageQuality()}={}){
+ const base=carOf(id),c=base&&wrap?.pattern?{...base,wrap}:base,el=element?.matches?.('[data-shop-drive-scene]')?element:element?.querySelector?.('[data-shop-drive-scene]');
  if(!c||!el)return ()=>{};
  const win=el.ownerDocument.defaultView,doc=el.ownerDocument,main=el.querySelector('[data-town-map]'),mini=el.querySelector('[data-town-mini]');
  const ctx=main.getContext('2d'),mapctx=mini.getContext('2d');if(!ctx||!mapctx)return ()=>{};
@@ -212,7 +224,8 @@ export function mountTownDrive(element,id){
  }
  function size(){
   if(dead)return;
-  const box=main.getBoundingClientRect();w=Math.max(1,box.width);h=Math.max(1,box.height);dpr=Math.min(1.6,win.devicePixelRatio||1)*quality;
+  const box=main.getBoundingClientRect();w=Math.max(1,box.width);h=Math.max(1,box.height);dpr=pixelRatio(w,h,win.devicePixelRatio||1,graphics,graphics==='detail')*quality;
+  main.dataset.townScale=dpr.toFixed(2);
   const pw=Math.round(w*dpr),ph=Math.round(h*dpr);if(main.width!==pw)main.width=pw;if(main.height!==ph)main.height=ph;draw();
  }
  function draw(){

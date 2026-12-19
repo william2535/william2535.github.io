@@ -70,3 +70,16 @@
 }
 @media(prefers-reduced-motion:reduce){.case-cabinet *,.case-dialog *{animation:none!important;transition:none!important}}
 
+
+/* Offline prop studio: a soft overhead pool and a narrow edge highlight. */
+.case-contents button{position:relative;overflow:hidden;background:radial-gradient(ellipse at 62% 7%,#6486a557,transparent 58%),linear-gradient(152deg,#203047 4%,#101a2a 69%);box-shadow:inset 0 1px #b3d1ef29}
+.case-contents button:hover{background:radial-gradient(ellipse at 65% 4%,#789bbc72,transparent 63%),linear-gradient(152deg,#2b3f59 4%,#152438 75%)}
+.case-contents .case-art{filter:drop-shadow(0 4px 6px #060b1689)}
+.case-inspector{isolation:isolate;min-height:215px;background:radial-gradient(ellipse at var(--case-lamp,55%) -8%,#d8efffd9 0%,#aaccee6c 13%,transparent 50%),radial-gradient(ellipse at 43% 96%,#3f577754,transparent 58%),linear-gradient(144deg,var(--case-base),#121d2d 59%,#0b1324 77%);box-shadow:inset 0 0 24px #080b159e}
+.case-inspector::before{content:"";inset:9px;border:1px solid #afcee651;border-radius:5px;position:absolute;pointer-events:none;z-index:-1;background:repeating-linear-gradient(90deg,transparent 0 33px,#96bcde16 33px 34px),repeating-linear-gradient(0deg,transparent 0 33px,#96bcde12 33px 34px);mask-image:linear-gradient(#000 0%,transparent 88%)}
+.case-inspector::after{content:"";position:absolute;top:7%;left:var(--case-lamp,55%);transform:translateX(-50%);width:11%;height:2px;border-radius:100%;background:#dbeeff;box-shadow:0 0 10px 2px #c6dcf0aa;pointer-events:none}
+.case-inspector>small{position:relative;z-index:1;color:#c2d8eb;text-shadow:0 1px 6px #01040d}
+.case-inspector .case-art{inset:10% 1.8% auto;width:96.4%;height:90%;transform:rotateY(var(--case-angle,0deg)) rotateX(-6deg);filter:drop-shadow(0 8px 9px #040817c0)}
+.case-inspector .case-art--blade{inset:9% 2.6% auto;width:94.8%;height:92%}
+@media(max-width:450px){.case-inspector{min-height:205px}.case-inspector .case-art{inset:13% 1.8% auto;height:86%}.case-inspector .case-art--blade{inset:11% 2.6% auto;height:87%}}
+
