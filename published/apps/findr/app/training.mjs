@@ -1,8 +1,8 @@
 import {panelBadgeIds,regularMatchBp,detectorRoll} from './xp-detector-drop.mjs?findr_release=fast-free';
 import {SURPRISE_ID,SURPRISE_LESSON,SURPRISE_XP,createSurprise,savedSurprise,eligibleSurprise,surprisePool,STRICT_SURPRISE_ID,savedStrictSurprise,SURPRISE_STAKE,SURPRISE_PRIZES,surprisePrize,strictPool,createStrictSurprise,strictPlan,strictMove,strictFeedback} from './training-surprise.mjs?findr_release=surprise-ten';
 import {createXpBreakShop,SHOP_ITEMS} from './xp-break-shop.mjs?findr_release=full-shop';
-import {validBonusTrial,newChoice,stepBonus,bonusPrize} from './bonus-round.mjs?findr_release=bonus-choice';
-import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotResult,settleArcadeSpin,arcadeFreeSpinTerms,freeSpinXP,toolScatter,uniformDraw} from './xp-arcade.mjs?findr_release=roll-pace';
+import {validBonusTrial,newChoice,stepBonus,bonusPrize} from './bonus-round.mjs?findr_release=easy-two';
+import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotResult,settleArcadeSpin,arcadeFreeSpinTerms,freeSpinXP,toolScatter,uniformDraw} from './xp-arcade.mjs?findr_release=easy-two';
 import {setting as readRankSetting,openDB as openRankDB} from './db.mjs';
 import {FESS_STORE_KEY,validateFessStore,emptyFessStore} from './fess-mock-engine.mjs?findr_release=first-shot';
 import {renderFieldRank,renderXpGuide,lessonRankXP,courseTaskXP,courseRoundXP,fieldRank,fieldRankTitle,courseRankXP,renderXpRosette,quizRankIds,paperRankIds,revisionRankCredits,rotateOffers,courseOfferRows,courseFire,lockCourseOffer,backupCourseAwards,restoreCourseAwards,quickMockRankIds,savedRevisionXP,rankCycle,validRankCycle,romanPrestige,MAX_FIELD_LEVEL,MAX_ACCEPTED_RANK,isPrestigeReady,legacyArcadeEarned,bonusLevelAward,settleLevelWallet,restartRankMeta,rankAfter,prestigeXpTarget} from './training-ranks.mjs?findr_release=fast-free';
@@ -458,7 +458,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   }
  }
  const arcadeBadges=(progress,meta)=>panelBadgeIds(builtIns(),c=>retainedBadgeAt(progress,c,meta?.badges)!==null);
- async function playXp(draw){
+ async function playXp(draw,{freeOnly=false}={}){
   if(detail!=='profile'||typeof draw!=='function')throw Error('This XP action is not available.');
   const expected=quizCredits.rankMeta?.season??'',expectedRank=quizCredits.rankMeta?.rank??0,restoreEpoch=quizCredits.rankMeta?.restoreEpoch;
   const quizBank=await getRankQuizBank();
@@ -467,6 +467,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    const credits=revisionRankCredits(practice,quizBank),meta=rankCycle(practice);
    if(meta.restoreEpoch!==restoreEpoch||meta.season!==expected||(meta.rank??0)!==expectedRank)throw Error('Your rank changed. Reopen your Training Profile.');
    const rank=fieldRank(saved,bank.courses,credits),balance=rank.earned;
+   if(freeOnly&&!(meta.freeSpins>0))throw Error('No free spins left. No XP was spent.');
    if(!(meta.freeSpins>0)&&balance<ARCADE_STAKE)throw Error(`You need ${ARCADE_STAKE} XP. Complete a lesson or practise a quiz to earn more.`);
    const badges=arcadeBadges(saved,meta),regularBp=regularMatchBp(badges);
    const drawn=slotResult(draw,meta.logoOddsCount??0,meta.arcadeWinStreak===5,badges),{kind,panelId}=drawn;
@@ -530,7 +531,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   const walk=walkState(),run=bonusCurrent();
   const message=walk?.claimed?'Bonus cleared'+(run?.phase==='paid'?' · '+money(bonusPrize(run.mode,run.index))+' awarded':'')+'. Reach a new level and match three FINDR logos to play again.':
    !walk?.unlocked?'Match three FINDR logos to unlock the Bonus Lab.':
-   run?.phase==='failed'?'Match three FINDR logos again to unlock another attempt.':'Easy: 5 tasks for 5,000 XP. Hard: bank 10,000 XP or play on for up to 40,000 XP.';
+   run?.phase==='failed'?'Match three FINDR logos again to unlock another attempt.':'Easy: 2 tasks for 5,000 XP. Hard: bank 10,000 XP or play on for up to 40,000 XP.';
   return `<section class="findr-walk-bonus" aria-labelledby="findr-walk-bonus-heading"><div class="findr-walk-bonus__heading"><h2 id="findr-walk-bonus-heading">Bonus Lab</h2></div><p>${message}</p>${walk?.unlocked&&!walk.claimed&&run?.phase!=='failed'?button('trial-open',run?'Resume Bonus Lab':'Choose bonus difficulty','',true):''}</section>`;
  }
  function closeTrial(){
@@ -584,7 +585,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   }
   if(r?.phase==='choose'){
    label='CHOOSE YOUR BONUS';
-   frame=`<p>You have 5 seconds to choose. If time runs out, Easy starts automatically.</p><div class="findr-trial-timer" role="timer" aria-label="Time to choose" data-bonus-clock></div><div class="findr-trial-choices">${btn('easy','<b>Easy</b><strong>5,000 XP</strong><small>5 tasks · 60 seconds</small>',true)}${btn('hard','<b>Hard</b><strong>10,000 to 40,000 XP</strong><small>Wrong menu ends the run</small>')}</div>`;
+   frame=`<p>You have 5 seconds to choose. If time runs out, Easy starts automatically.</p><div class="findr-trial-timer" role="timer" aria-label="Time to choose" data-bonus-clock></div><div class="findr-trial-choices">${btn('easy','<b>Easy</b><strong>5,000 XP</strong><small>2 tasks · 60 seconds</small>',true)}${btn('hard','<b>Hard</b><strong>10,000 to 40,000 XP</strong><small>Wrong menu ends the run</small>')}</div>`;
   }
   if(r?.phase==='play'&&!trialReady)frame='<p role="status">Getting the saved panel simulator ready…</p>'+ (bonusError?btn('load','Retry loading',true):'');
   if(r?.phase==='play'&&trialReady){
@@ -617,7 +618,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  async function loadTrial(run,hydrate=false){
   const token=epoch;
   const rows=hydrate?run.taskIds.map(id=>bonusPool(run.mode).flat().find(row=>row.task.id===id)):
-   createStrictSurprise(bonusPool(run.mode),run.mode==='easy'?5:15,uniformDraw).lessons[0].tasks.map(task=>({task}));
+   createStrictSurprise(bonusPool(run.mode),run.mode==='easy'?5:15,uniformDraw).lessons[0].tasks.slice(0,run.mode==='easy'?run.target:15).map(task=>({task}));
   if(rows.some(x=>!x))throw Error('The installed simulator for this bonus is missing.');
   await prepareTrainingSimulators([...new Set(rows.map(row=>row.task.simulator.id))],fetcher);
   if(run.mode==='hard')await Promise.all(rows.map(row=>strictPlan(row.task,strictSim)));
