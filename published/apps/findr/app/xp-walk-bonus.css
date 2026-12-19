@@ -58,3 +58,22 @@ html:has(.findr-walk-bonus--fullscreen){overflow:hidden;overscroll-behavior:none
  .findr-walk-bonus--fullscreen .findr-walk-bonus__clock{margin-top:0}
  .findr-walk-bonus--fullscreen .findr-walk-bonus__clock [role=timer]{font-size:clamp(3rem,18vh,5rem)}
 }
+
+.findr-trial-dialog:not([open]){display:none}
+.findr-trial-dialog[open]{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-sizing:border-box;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 0%,#332309,#090805 44%,#000 79%);color:#fff5dc;overflow:auto;overscroll-behavior:contain}
+.findr-trial-dialog::backdrop{background:#000}
+.findr-trial-inner{max-width:760px;margin:auto}
+.findr-trial-head{display:flex;gap:1rem;justify-content:space-between;align-items:center}
+.findr-trial-head button{flex:0 0 auto}
+.findr-trial-head h2{margin:0;color:#ffe38c;font-size:clamp(1.45rem,5vw,2.6rem)}
+.findr-trial-dialog p{margin:.55rem 0}
+.findr-trial-timer{font:900 clamp(2.5rem,11vw,4.7rem)/1.1 ui-monospace,monospace;color:#ffdb65;font-variant-numeric:tabular-nums;margin:.65rem 0}
+.findr-trial-dialog[data-final] .findr-trial-timer{color:#ff8a76}
+.findr-trial-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:1rem 0}
+.findr-trial-choices button{display:grid;align-content:center;min-height:78px;padding:.6rem;text-align:center;white-space:normal}
+.findr-trial-choices strong{color:#ffe66d;font-size:1.15rem}
+.findr-trial-choices .primary strong{color:#130e08}
+.findr-trial-dialog .training-panel{margin-top:.8rem}
+.findr-trial-dialog progress{display:block;width:100%;margin:.6rem 0;accent-color:#ffd762}
+.findr-trial-success{color:#61f9a8}
+.findr-trial-dialog [data-bonus-notice]:empty{display:none}
