@@ -1,0 +1,7 @@
+.market-toolbar .market-filter,.market-toolbar [data-market-series]{min-height:42px;color:#edf5fc;background:#122033;border:1px solid #446078;border-radius:.55rem;padding:.38rem .55rem;min-width:0}
+.market-pagination{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.6rem;margin:1.15rem 0 .35rem}
+.market-pagination label{display:flex;align-items:center;gap:.45rem;color:#e5ecf4;font-size:.88rem}
+.market-pagination input{width:4.4rem;min-height:40px;background:#122033;color:#f4f7fb;border:1px solid #4d6276;border-radius:.45rem;padding:.35rem .4rem}
+.market-pagination [data-shop-jump-go]{min-height:40px}
+.market-page-range{text-align:center;color:#c6d5e6;font-size:.83rem;margin:.3rem 0 .75rem}
+.market-depts [data-market-dept=foundry]::after{content:'NEW';color:#ffdb74;font-size:.52rem;margin-left:.32rem;vertical-align:super;font-weight:850}
