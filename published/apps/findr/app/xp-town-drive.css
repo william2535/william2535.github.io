@@ -56,3 +56,8 @@
 .town-drive[data-town-drifting] .town-drive__hud{border-color:#ffe3a0}
 .town-drive[data-town-drifting] .town-drive__hud small::after{content:' · DRIFT';color:#ffe3a0}
 @media(max-width:370px){.town-drive__keys button{min-width:36px;padding:.3rem}.town-showroom__head span{white-space:normal;text-align:right}}
+.garage-3d-canvas,[data-garage-showcase-canvas]{display:block;width:100%;height:clamp(180px,35vw,360px);min-width:0;border-radius:12px;background:#141f33;touch-action:pan-y;cursor:grab;outline-offset:3px}
+.garage-3d-canvas:active{cursor:grabbing}
+.garage-3d-canvas:focus-visible{outline:2px solid #ffe4ad}
+@media(max-height:520px) and (orientation:landscape){.garage-3d-canvas,[data-garage-showcase-canvas]{height:clamp(155px,43dvh,260px)}}
+.town-drive__keys :is([data-town-ctrl=left],[data-town-ctrl=right]){font-family:system-ui,sans-serif;font-size:1.52rem;line-height:.8}

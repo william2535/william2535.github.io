@@ -1,3 +1,4 @@
+import {buildTownWorld,drawTownChase,buildShowroomWorld,drawShowroomCar} from './xp-town-3d.mjs';
 const cars=[
  ['fiat-500','Fiat 500',850,'Compact city hatchback','A tiny footprint with easy steering.','#f3cd63','#714b15',24,14,106,104,2.6,'hatch',[36,42,79,61]],
  ['ford-focus','Ford Focus',1050,'Everyday hatchback','A steady all-rounder with clean turn-in.','#6ce0c5','#21558a',29,15,121,94,2.4,'estate',[52,53,68,72]],
@@ -40,7 +41,7 @@ const statNames={speed:'Speed',acceleration:'Acceleration',handling:'Handling',g
 export function renderGarageView(id,owned){
  const c=carOf(id);if(!c)return '';
  return `<section class="town-showroom" data-garage-showroom="${c.id}" aria-label="${c.name} inspection">
- <div class="town-showroom__head"><div><small>FINDR MOTOR CLUB · VEHICLE INSPECTION</small><h3>${c.name}</h3></div><span>${owned?'In your garage':'XP Shop vehicle'}</span></div>
+ <div class="town-showroom__head"><div><small>FINDR MOTOR CLUB · VEHICLE INSPECTION</small><h3>${c.name}</h3></div><span>${owned?'In your garage':'Available to unlock'}</span></div>
  <figure class="town-showroom__bay" style="--garage-ink:${c.ink};--garage-panel:${c.surface}">${renderGarageArt(c.id)}<figcaption>TOP VIEW · ${c.kind}</figcaption></figure>
  <p>${c.note}</p>
  <div class="town-showroom__stats" aria-label="In-game ratings out of 100">${Object.entries(c.stats).map(([key,value])=>`<div><label for="garage-stat-${key}">${statNames[key]}</label><b>${value} / 100</b><meter id="garage-stat-${key}" min="0" max="100" value="${value}" style="--garage-ink:${c.ink}">${value} / 100</meter></div>`).join('')}</div>
@@ -49,18 +50,18 @@ export function renderGarageView(id,owned){
 }
 export function renderTownDrive(id){
  const c=carOf(id);if(!c)return '';
- return `<section class="town-drive" data-shop-drive-scene="${c.id}" aria-label="Marshwick town test drive" tabindex="-1">
- <header class="town-drive__top"><div><small>FINDR MOTOR CLUB · OFFLINE TEST DRIVE</small><h3>Marshwick</h3></div><div class="town-drive__car">${renderTownCar(c.id)}<span>${c.name}</span></div><button type="button" class="town-drive__back" data-shop-back>Back to shop</button></header>
+ return `<section class="town-drive" data-shop-drive-scene="${c.id}" aria-label="Marshwick solo town drive" tabindex="-1">
+ <header class="town-drive__top"><div><small>FINDR MOTOR CLUB · SOLO TOWN DRIVE</small><h3>Marshwick</h3></div><div class="town-drive__car">${renderTownCar(c.id)}<span>${c.name}</span></div><button type="button" class="town-drive__back" data-shop-back>Back to shop</button></header>
  <div class="town-drive__stage">
- <canvas data-town-map aria-label="Top-down town map. Use arrow keys or on-screen controls." role="img"></canvas>
+ <canvas data-town-map aria-label="3D chase-camera view. Use arrow keys or on-screen controls. The small map shows your position." role="img"></canvas>
  <div class="town-drive__hud"><span data-town-speed aria-label="Speed">0</span><small>MPH</small><b data-town-location>Motor Club</b></div>
  <canvas class="town-drive__mini" data-town-mini aria-hidden="true" width="156" height="114"></canvas>
- <div class="town-drive__cover" data-town-cover><div><small>THE TOWN IS YOURS</small><strong data-town-cover-title>Ready to drive?</strong><p>Explore the quay, night market and Town Square. No timer or traffic.</p><button type="button" data-town-action="start">Start driving</button></div></div>
+ <div class="town-drive__cover" data-town-cover><div><small>THE TOWN IS YOURS</small><strong data-town-cover-title>Ready to drive?</strong><p>Explore the quay, night market and Town Square in 3D. No timer or traffic.</p><button type="button" data-town-action="start">Start driving</button></div></div>
  </div>
  <div class="town-drive__foot">
- <div class="town-drive__keys" aria-label="Steering"><button type="button" data-town-ctrl="left" aria-label="Steer left">◀</button><button type="button" data-town-ctrl="right" aria-label="Steer right">▶</button></div>
+ <div class="town-drive__keys" aria-label="Steering"><button type="button" data-town-ctrl="left" aria-label="Steer left">‹</button><button type="button" data-town-ctrl="right" aria-label="Steer right">›</button></div>
  <div class="town-drive__tools"><button type="button" data-town-action="pause">Pause</button><button type="button" data-town-action="reset">Reset car</button><small data-town-status role="status">Arrows or WASD · Hold Space to drift</small></div>
- <div class="town-drive__keys" aria-label="Pedals"><button type="button" data-town-ctrl="handbrake" aria-label="Hold handbrake to drift">Drift</button><button type="button" data-town-ctrl="brake" aria-label="Brake or reverse">Brake</button><button type="button" data-town-ctrl="go" aria-label="Accelerate">Go ▲</button></div>
+ <div class="town-drive__keys" aria-label="Pedals"><button type="button" data-town-ctrl="handbrake" aria-label="Hold handbrake to drift">Drift</button><button type="button" data-town-ctrl="brake" aria-label="Brake or reverse">Brake</button><button type="button" data-town-ctrl="go" aria-label="Accelerate">Go ↑</button></div>
  </div></section>`;
 }
 const W=1280,H=980;
@@ -158,6 +159,39 @@ function townArt(ctx){
  line(ctx,'#86a4b5',2,p=>{p.moveTo(1143,10);p.lineTo(1143,925);p.lineTo(712,925);});
 }
 const keyNames={ArrowUp:'go',w:'go',ArrowDown:'brake',s:'brake',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',' ':'handbrake'};
+const world3d=buildTownWorld({width:W,height:H,vertical,horizontal,blocks,colliders,lane,stops});
+const showroom3d=buildShowroomWorld();
+export function mountGarageShowcase(element,id){
+ const model=carOf(id);
+ if(!element||!model)return ()=>{};
+ const doc=element.ownerDocument,win=doc.defaultView;
+ const existing=element.matches?.('canvas')?element:element.querySelector?.('[data-garage-showcase-canvas]');
+ const canvas=existing||doc.createElement('canvas'),context=canvas.getContext('2d');
+ if(!context)return ()=>{};
+ if(!existing)element.append(canvas);
+ canvas.dataset.garageShowcaseCanvas='';canvas.classList.add('garage-3d-canvas');
+ canvas.setAttribute('role','img');
+ canvas.setAttribute('aria-label',model.name+' in a 3D showroom. Drag or use the left and right arrow keys to rotate.');
+ canvas.tabIndex=0;
+ const motion=win.matchMedia('(prefers-reduced-motion: reduce)');
+ let w=0,h=0,dpr=1,angle=2.61,grab=null,frame=0,previous=0,dead=false,interacted=false,resizeFrame=0;
+ function draw(){if(dead||w<2||h<2)return;context.setTransform(dpr,0,0,dpr,0,0);drawShowroomCar(context,w,h,model,showroom3d,angle);}
+ function tick(t){if(dead||interacted||motion.matches||doc.hidden||!canvas.isConnected){frame=0;return;}if(previous)angle+=(t-previous)*.00024;previous=t;draw();frame=win.requestAnimationFrame(tick);}
+ function start(){if(!dead&&!interacted&&!motion.matches&&!doc.hidden&&!frame){previous=0;frame=win.requestAnimationFrame(tick);}}
+ function stop(){win.cancelAnimationFrame(frame);frame=0;}
+ const resize=()=>{const box=canvas.getBoundingClientRect();w=box.width;h=box.height;dpr=Math.min(1.6,win.devicePixelRatio||1);if(w<2||h<2)return;const pw=Math.round(w*dpr),ph=Math.round(h*dpr);if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;draw();};
+ const observer=new win.ResizeObserver(()=>{win.cancelAnimationFrame(resizeFrame);resizeFrame=win.requestAnimationFrame(resize);});observer.observe(canvas);
+ const down=e=>{if(e.button!==0)return;stop();interacted=true;grab={id:e.pointerId,x:e.clientX};canvas.setPointerCapture?.(e.pointerId);};
+ const move=e=>{if(grab?.id!==e.pointerId)return;angle+=(e.clientX-grab.x)*.012;grab.x=e.clientX;draw();};
+ const up=e=>{if(grab?.id===e.pointerId)grab=null;};
+ const keyboard=e=>{if(!['ArrowLeft','ArrowRight','Home'].includes(e.key))return;e.preventDefault();interacted=true;stop();angle=e.key==='Home'?2.61:angle+(e.key==='ArrowLeft'?-.17:.17);draw();};
+ const preference=()=>{if(motion.matches){stop();draw();}else start();};
+ const visibility=()=>{if(doc.hidden)stop();else start();};
+ const handlers=[[canvas,'pointerdown',down],[canvas,'pointermove',move],[canvas,'pointerup',up],[canvas,'pointercancel',up],[canvas,'lostpointercapture',up],[canvas,'keydown',keyboard],[motion,'change',preference],[doc,'visibilitychange',visibility]];
+ handlers.forEach(([target,event,handler])=>target.addEventListener(event,handler));
+ resize();start();
+ return ()=>{if(dead)return;dead=true;stop();win.cancelAnimationFrame(resizeFrame);observer.disconnect();handlers.forEach(([target,event,handler])=>target.removeEventListener(event,handler));if(!existing)canvas.remove();};
+}
 export function mountTownDrive(element,id){
  const c=carOf(id),el=element?.matches?.('[data-shop-drive-scene]')?element:element?.querySelector?.('[data-shop-drive-scene]');
  if(!c||!el)return ()=>{};
@@ -168,9 +202,8 @@ export function mountTownDrive(element,id){
  const speed=el.querySelector('[data-town-speed]'),location=el.querySelector('[data-town-location]'),status=el.querySelector('[data-town-status]');
  const keys=new Map(),touch=new Map(),offs=[];
  const motion=win.matchMedia('(prefers-reduced-motion: reduce)');
- let car={...starting},active=false,started=false,raf=0,prev=0,w=640,h=420,dpr=1,dead=false,carReady=false;
- const sprite=new win.Image();
- sprite.onload=()=>{carReady=true;draw()};sprite.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(renderTownCar(c.id).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));
+ let car={...starting},active=false,started=false,raf=0,prev=0,w=640,h=420,dpr=1,dead=false,resizeFrame=0;
+ const follow={};
  const listen=(target,name,cb,opts)=>{target.addEventListener(name,cb,opts);offs.push(()=>target.removeEventListener(name,cb,opts))};
  function updateControls(){
   const activeKeys=[...keys.values(),...touch.values()];
@@ -179,23 +212,13 @@ export function mountTownDrive(element,id){
  }
  function size(){
   if(dead)return;
-  const box=main.getBoundingClientRect();w=Math.max(1,box.width);h=Math.max(1,box.height);dpr=Math.min(2,win.devicePixelRatio||1);
-  main.width=Math.round(w*dpr);main.height=Math.round(h*dpr);draw();
+  const box=main.getBoundingClientRect();w=Math.max(1,box.width);h=Math.max(1,box.height);dpr=Math.min(1.6,win.devicePixelRatio||1);
+  const pw=Math.round(w*dpr),ph=Math.round(h*dpr);if(main.width!==pw)main.width=pw;if(main.height!==ph)main.height=ph;draw();
  }
  function draw(){
   if(dead)return;
-  const zoom=Math.max(.74,Math.min(1.18,Math.min(w/505,h/325)));
-  const cw=w/zoom,ch=h/zoom;
-  const cx=Math.max(0,Math.min(W-cw,car.x-cw*.49)),cy=Math.max(0,Math.min(H-ch,car.y-ch*.5));
-  ctx.setTransform(dpr,0,0,dpr,0,0);fill(ctx,'#131d29',0,0,w,h);ctx.save();
-  ctx.scale(zoom,zoom);ctx.translate(-cx,-cy);ctx.drawImage(art,0,0);
-  if(car.drifting&&!motion.matches){circle(ctx,'#c1d3dc2e',car.x-Math.cos(car.travel)*18,car.y-Math.sin(car.travel)*18,6);circle(ctx,'#dae4e53e',car.x-Math.cos(car.travel)*12,car.y-Math.sin(car.travel)*12,4);}
-  ctx.save();ctx.translate(car.x,car.y);ctx.rotate(car.heading);
-  fill(ctx,'#0009',-c.l/2+2,-c.w/2+3,c.l,c.w);
-  if(carReady)ctx.drawImage(sprite,-c.l/2,-c.w/2,c.l,c.w);
-  else fill(ctx,c.ink,-c.l/2,-c.w/2,c.l,c.w);
-  if(!motion.matches){fill(ctx,'#ffeb9c30',c.l/2, -c.w/3,18,4);fill(ctx,'#ffeb9c30',c.l/2,c.w/3-4,18,4);}
-  ctx.restore();ctx.restore();
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  drawTownChase(ctx,w,h,car,c,world3d,{follow,reducedMotion:motion.matches,canPlace:townPassable});
   mapctx.drawImage(art,0,0,mini.width,mini.height);
   circle(mapctx,'#0d1522',car.x/W*mini.width,car.y/H*mini.height,5);circle(mapctx,c.ink,car.x/W*mini.width,car.y/H*mini.height,3.6);
   const mph=String(Math.round(Math.abs(car.speed)*.39)),place=nearest(car.x,car.y);
@@ -231,7 +254,7 @@ export function mountTownDrive(element,id){
   const action=e.target.closest('[data-town-action]')?.dataset.townAction;
   if(action==='start')setActive(true);
   if(action==='pause'){setActive(false);startBtn.focus();}
-  if(action==='reset'){keys.clear();touch.clear();car={...starting};updateControls();draw();status.textContent='Car returned to Motor Club.';}
+  if(action==='reset'){keys.clear();touch.clear();car={...starting};follow.yaw=car.heading;updateControls();draw();status.textContent='Car returned to Motor Club.';}
  });
  for(const b of el.querySelectorAll('[data-town-ctrl]')){
   listen(b,'pointerdown',e=>{if(!active)return;e.preventDefault();b.setPointerCapture?.(e.pointerId);touch.set(e.pointerId,b.dataset.townCtrl);updateControls();});
@@ -240,6 +263,6 @@ export function mountTownDrive(element,id){
   listen(b,'keydown',e=>{if(active&&(e.key===' '||e.key==='Enter')){e.preventDefault();keys.set(e.code||e.key,b.dataset.townCtrl);updateControls();}});
   listen(b,'keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();keys.delete(e.code||e.key);updateControls();}});
  }
- const ro=new win.ResizeObserver(size);ro.observe(main);size();setActive(false);startBtn.focus({preventScroll:true});
- return ()=>{if(dead)return;dead=true;active=false;win.cancelAnimationFrame(raf);ro.disconnect();sprite.onload=null;offs.forEach(fn=>fn());keys.clear();touch.clear();};
+ const ro=new win.ResizeObserver(()=>{win.cancelAnimationFrame(resizeFrame);resizeFrame=win.requestAnimationFrame(size);});ro.observe(main);size();setActive(false);startBtn.focus({preventScroll:true});
+ return ()=>{if(dead)return;dead=true;active=false;win.cancelAnimationFrame(raf);win.cancelAnimationFrame(resizeFrame);ro.disconnect();offs.forEach(fn=>fn());keys.clear();touch.clear();};
 }

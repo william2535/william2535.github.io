@@ -1,4 +1,4 @@
-import {GARAGE_ITEMS,renderGarageArt} from './xp-town-drive.mjs?findr_release=studio-500';
+import {GARAGE_ITEMS,renderGarageArt} from './xp-town-drive.mjs?findr_release=motor-club';
 import {STUDIO_ITEMS} from './xp-studio-catalog.mjs?findr_release=studio-500';
 import {AMBIENT_ITEMS} from './xp-ambient-styles.mjs?findr_release=studio-500';
 export const shelves=Object.freeze({
@@ -247,5 +247,5 @@ export function renderDeskKit(meta,{rank,level,cleared,total}){
 export function renderParkedCar(meta){
  const id=readLocker(meta).equipped.garage,c=LOCKER_ITEMS[id];
  if(c?.slot!=='garage')return '';
- return '<section class="locker-parked" aria-label="Your parked car"><div class="locker-parked-grid"><span class="locker-preview-car">'+renderGarageArt(id)+'</span><div><small>FINDR GARAGE · PARKED</small><strong>'+c.name+'</strong></div><button type="button" class="secondary" data-shop-drive="'+id+'">Drive</button><button type="button" class="secondary" data-shop-view-car="'+id+'">View car</button></div></section>';
+ return '<section class="locker-parked" aria-label="Your parked car"><div class="locker-parked-grid"><span class="locker-preview-car">'+renderGarageArt(id)+'</span><div><small>FINDR GARAGE · PARKED</small><strong>'+c.name+'</strong></div><a class="secondary" href="#training/@profile/garage">Open Motor Club</a></div></section>';
 }

@@ -1,6 +1,5 @@
-import {renderGarageArt,renderGarageView,renderTownDrive,mountTownDrive} from './xp-town-drive.mjs?findr_release=studio-500';
 import {BREAK_SCENES,renderBreakScene} from './xp-breakroom-scenes.mjs?findr_release=studio-500';
-import {LOCKER_ITEMS,shelves,lookStyle} from './xp-locker.mjs?findr_release=studio-500';
+import {LOCKER_ITEMS,shelves,lookStyle} from './xp-locker.mjs?findr_release=motor-club';
 export const SHOP_ITEMS=Object.freeze({
  ...BREAK_SCENES,
  beer:Object.freeze({name:'A beer',cost:50,icon:'🍺',action:'A sip of beer',end:'Pint break. Back to it?'}),
@@ -59,7 +58,7 @@ const locations={garage:['Garage and drive mode','[data-locker-desk]'],
  kit:['Training Profile quick tools','[data-locker-desk]'],
 };
 const sample=item=>{
- const samples={garage:`<span class="locker-preview-car">${renderGarageArt(item.id)}</span>`,
+ const samples={
   theme:'<span class="locker-preview-theme">FINDR <b>TRAIN</b></span>',
   finish:'<span class="locker-preview-button">Start lesson</span>',
   cabinet:'<span class="locker-preview-machine"><span>▤</span><span>▦</span><span>▤</span></span>',
@@ -76,10 +75,23 @@ const sample=item=>{
  return `<div class="locker-preview" data-locker-${item.slot}="${item.id}" ${item.pattern?'data-locker-pattern-'+item.slot:''} ${item.motion?'data-locker-motion="'+item.motion+'"':''} ${item.form?'data-locker-form-'+item.slot+'="'+item.form+'"':''} style="--sample:${item.ink};--sample-bg:${item.surface};${lookStyle(item)}" aria-hidden="true">${samples[item.slot]}</div>`;
 };
 const picks=['blue-leopard','electric-blue','studio-leopard-wall-cobalt','studio-leopard-motion-cobalt','studio-mirror-sweep-cobalt','aurora-banner','soft-grain','blueprint','diamond-cut','copper-bus','knurled','sonar-banner','deco-banner','prism-meter','velvet-case','paper-trail','shift-note'].filter(id=>Object.hasOwn(LOCKER_ITEMS,id));
-const titles={featured:'Showcase',all:'All unlocks',...shelves,owned:'Owned',applied:'Applied',break:'Break room'};
+const {garage,...shopShelves}=shelves;
+const titles={featured:'Showcase',all:'All unlocks',...shopShelves,owned:'Owned',applied:'Applied',break:'Break room'};
+const marketCount=items=>items.filter(i=>i.slot!=='garage').length;
+const marketHero=`<section class="market-hero" aria-label="FINDR Shop showcase"><div class="market-hero-copy"><small>THE ENGINEER’S EMPORIUM · ${marketCount(Object.values(LOCKER_ITEMS))} UNLOCKS</small><b>Stuff you never knew you needed.</b><p>Pay with XP. Delivered instantly. No one leaves a card through your door.</p><button type="button" data-market-dept="all">Browse all unlocks <span aria-hidden="true">→</span></button></div><div class="market-parcel" aria-hidden="true"><span>FRAGILE</span><b>findr</b><span>↑ THIS WAY UP</span><i></i></div></section>`;
+const showDept=['ambient','theme','finish','banner','cabinet','kit'];
+const marketNav=(shelf,owned,browsable)=>`<nav aria-label="XP Shop views" class="locker-nav market-depts">
+ <button type="button" data-shop-tab="browse" aria-pressed="${browsable}">Shop</button>
+ ${showDept.map(id=>`<button type="button" data-market-dept="${id}" aria-pressed="${shelf===id}">${titles[id]}</button>`).join('')}
+ <button type="button" data-shop-tab="break" aria-pressed="${shelf==='break'}">Break room</button>
+ <button type="button" data-shop-tab="owned" aria-pressed="${shelf==='owned'}">My Locker <span>${owned}</span></button>
+ <button type="button" data-shop-tab="applied" aria-pressed="${shelf==='applied'}">Fitted</button>
+ <a href="#training/@profile/garage">Motor Club ↗</a>
+ </nav>`;
+
 const PAGE_SIZE=12;
 export function createXpBreakShop({app,balance,purchase,locker,preview,canOpen}){
- let dialog=null,opener=null,pending=false,timer=0,shelf='featured',selected=null,page=0,query='',browsing='featured',livePreview=null,driveCleanup=null;
+ let dialog=null,opener=null,pending=false,timer=0,shelf='featured',selected=null,page=0,query='',browsing='featured',livePreview=null,sort='featured';
  const state=()=>locker();
  function buttons(){
   const xp=balance();
@@ -96,17 +108,22 @@ export function createXpBreakShop({app,balance,purchase,locker,preview,canOpen})
   const host=dialog.querySelector('[data-shop-results]');
   const {owned,equipped}=state();
   const terms=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const inventory=Object.values(LOCKER_ITEMS);
+  const inventory=Object.values(LOCKER_ITEMS).filter(i=>i.slot!=='garage');
   let items=terms.length&&['all','featured'].includes(shelf)?inventory:shelf==='featured'?picks.map(id=>LOCKER_ITEMS[id]):inventory.filter(item=>shelf==='owned'?owned.includes(item.id):shelf==='applied'?equipped[item.slot]===item.id:shelf==='all'||item.slot===shelf);
   items=items.filter(i=>terms.every(term=>`${i.name} ${i.description} ${i.pattern??''} ${i.edition??''} ${shelves[i.slot]}`.toLowerCase().includes(term)));
+  if(sort==='price-up')items.sort((a,b)=>a.cost-b.cost||a.name.localeCompare(b.name,'en'));
+  if(sort==='price-down')items.sort((a,b)=>b.cost-a.cost||a.name.localeCompare(b.name,'en'));
+  if(sort==='name')items.sort((a,b)=>a.name.localeCompare(b.name,'en'));
+  const hero=dialog.querySelector('[data-market-hero]');
+  if(hero)hero.hidden=shelf!=='featured'||terms.length>0;
   const pages=Math.max(1,Math.ceil(items.length/PAGE_SIZE));
   page=Math.min(page,pages-1);
   const cards=items.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE).map(item=>{
    const on=equipped[item.slot]===item.id,has=owned.includes(item.id);
-   return `<article class="locker-card" ${on?'data-equipped':''}>${sample(item)}<h4>${item.name}</h4><p>${item.description}</p><small class="locker-target">${locations[item.slot]?.[0]??'Training Profile'}</small>${on?
+   return `<article class="locker-card" ${on?'data-equipped':''}>${sample(item)}<h4>${item.name}</h4><p>${item.description}</p><small class="locker-target">${locations[item.slot]?.[0]??'Training Profile'}</small><div class="market-price">${fmt(item.cost)}</div><div class="market-meta">${on?'Fitted · owned':has?'Yours to swap in':'Instant unlock'}</div>${on?
     `<button class="locker-control" data-shop-default="${item.slot}" type="button" aria-label="Use default instead of ${item.name}">Equipped · remove</button>`:has?
     `<button class="locker-control" data-shop-equip="${item.id}" type="button" aria-label="Equip ${item.name}">Equip</button>`:
-    `<button class="locker-control locker-primary" data-shop-select="${item.id}" type="button" aria-label="Preview purchase of ${item.name} for ${fmt(item.cost)}">${fmt(item.cost)}</button>`}${item.slot==='garage'?`<button class="locker-control" type="button" data-shop-view-car="${item.id}">View specs</button>`:''}</article>`;
+    `<button class="locker-control locker-primary" data-shop-select="${item.id}" type="button" aria-label="Preview purchase of ${item.name} for ${fmt(item.cost)}">View item</button>`}</article>`;
   }).join('');
   const item=Object.hasOwn(LOCKER_ITEMS,selected)?LOCKER_ITEMS[selected]:null;
   const confirm=item?`<section class="locker-confirm" aria-label="Confirm purchase">${sample(item)}<p><strong>${item.name}</strong> · ${fmt(item.cost)}. Unlock once and equip now.${balance()<item.cost?' Not enough spendable XP yet.':''}</p><div><button class="locker-control locker-primary" data-shop-confirm type="button">Unlock for ${fmt(item.cost)}</button>${item.slot!=='garage'?'<button class="locker-control" data-shop-try type="button">Try in app</button>':''}<button class="locker-control" data-shop-cancel type="button">Cancel</button></div></section>`:'';
@@ -117,39 +134,16 @@ export function createXpBreakShop({app,balance,purchase,locker,preview,canOpen})
  }
  function reset(words='',focus=''){
   clearTimeout(timer);
-  endDrive();dialog.classList.remove('is-first-person','is-town-drive');
+  dialog.classList.remove('is-first-person');
   const {owned}=state(),browsable=!['owned','applied','break'].includes(shelf);
   const options=Object.entries(titles).filter(([key])=>!['owned','applied','break'].includes(key)).map(([key,title])=>`<option value="${key}"${(browsable?shelf:browsing)===key?' selected':''}>${title}</option>`).join('');
-  dialog.querySelector('[data-shop-body]').innerHTML=`<div class="locker-feature"><div><b>WORKSHOP EDITION</b><small>Mix and match. Unlock once, swap for free.</small></div><strong>${Object.keys(LOCKER_ITEMS).length} unlocks</strong></div>
-   <nav aria-label="XP Shop views" class="locker-nav"><button type="button" data-shop-tab="browse" aria-pressed="${browsable}">Browse</button><button type="button" data-shop-tab="owned" aria-pressed="${shelf==='owned'}">Owned</button><button type="button" data-shop-tab="applied" aria-pressed="${shelf==='applied'}">Applied</button><button type="button" data-shop-tab="break" aria-pressed="${shelf==='break'}">Break room</button><small>${owned.length} owned</small></nav>
-   ${shelf==='break'?'':`<div class="locker-toolbar">${browsable?`<select aria-label="Collection" data-shop-collection>${options}</select>`:''}<input type="search" aria-label="Search unlocks" placeholder="Search unlocks" data-shop-search autocomplete="off"></div>`}<div data-shop-results></div>`;
+  const sorts={featured:'Featured', 'price-up':'XP: low to high','price-down':'XP: high to low',name:'Name: A–Z'};
+  dialog.querySelector('[data-shop-body]').innerHTML=marketNav(shelf,owned.filter(id=>LOCKER_ITEMS[id]?.slot!=='garage').length,browsable)+`<div class="market-content">
+   ${shelf==='break'?'':`<div class="locker-toolbar market-toolbar">${browsable?`<select aria-label="Collection" data-shop-collection>${options}</select>`:''}<div class="market-search"><input type="search" aria-label="Search unlocks" placeholder="Search FINDR" data-shop-search autocomplete="off"><button type="button" data-market-search aria-label="Show search results"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg></button></div><select class="market-sort" aria-label="Sort unlocks" data-market-sort>${Object.entries(sorts).map(([id,name])=>`<option value="${id}"${id===sort?' selected':''}>${name}</option>`).join('')}</select></div>`}
+   <div data-market-hero hidden>${marketHero}</div><div data-shop-results></div></div>`;
   const field=dialog.querySelector('[data-shop-search]');
   if(field)field.value=query;
   draw(focus);message(words);
- }
- function endDrive(){
-  if(driveCleanup){driveCleanup();driveCleanup=null;}
- }
- function inspectCar(id){
-  const item=LOCKER_ITEMS[id];
-  if(!dialog?.open||item?.slot!=='garage'||pending)return;
-  selected=null;
-  const owned=state().owned.includes(id);
-  dialog.querySelector('[data-shop-body]').innerHTML=renderGarageView(id,owned)+
-   `<div class="locker-garage-actions">${owned?`<button class="locker-control locker-primary" data-shop-drive="${id}" type="button">Drive ${item.name}</button>`:`<button class="locker-control locker-primary" data-shop-select="${id}" type="button">Unlock for ${fmt(item.cost)}</button>`}</div>`;
-  buttons();message(owned?'Owned · town driving unlocked.':'Showroom preview. Driving unlocks after purchase.');
-  dialog.querySelector('.locker-garage-actions button')?.focus({preventScroll:true});
- }
- function driveCar(button,id){
-  const item=LOCKER_ITEMS[id];
-  if(item?.slot!=='garage'||!state().owned.includes(id)||!canOpen()||pending)return;
-  if(!dialog?.open)open(button);
-  if(!dialog?.open)return;
-  selected=null;endDrive();
-  dialog.classList.add('is-town-drive');
-  dialog.querySelector('[data-shop-body]').innerHTML=renderTownDrive(id);
-  const scene=dialog.querySelector('[data-shop-drive-scene]');
-  if(scene)driveCleanup=mountTownDrive(scene,id);
  }
  function clearPreview(reopen=false){
   if(!livePreview)return;
@@ -176,7 +170,7 @@ export function createXpBreakShop({app,balance,purchase,locker,preview,canOpen})
   bar.scrollIntoView({block:'start',behavior:'instant'});
  }
  function leave(){
-  clearPreview();endDrive();
+  clearPreview();
   clearTimeout(timer);
   if(dialog){const d=dialog;dialog=null;d.close();d.remove();}
  }
@@ -184,29 +178,30 @@ export function createXpBreakShop({app,balance,purchase,locker,preview,canOpen})
   if(dialog?.open||pending||!canOpen())return;
   opener=button;
   const d=document.createElement('dialog');
-  d.className='findr-shop';
+  d.className='findr-shop findr-market';
   d.setAttribute('aria-labelledby','findr-shop-title');
-  d.innerHTML=`<div class="findr-shop__shell"><header class="findr-shop__head"><div><small>FINDR · CUSTOMISATION</small><h2 id="findr-shop-title">XP Shop</h2></div><button type="button" class="findr-shop__close" data-shop-close aria-label="Close XP Shop" autofocus>×</button></header><p class="findr-shop__balance">Spendable balance <strong data-shop-balance></strong></p><div data-shop-body></div><p data-shop-status role="status"></p></div>`;
+  d.innerHTML=`<div class="findr-shop__shell"><header class="findr-shop__head"><span class="market-brand"><img src="./icons/icon-192.png" alt="" width="30" height="30"><b>findr</b></span><div class="market-identity"><h2 id="findr-shop-title">XP Shop</h2><small>XP ONLY</small></div><p class="findr-shop__balance market-wallet"><small>XP WALLET</small><strong data-shop-balance></strong></p><button type="button" class="findr-shop__close" data-shop-close aria-label="Close XP Shop" autofocus>×</button></header><div data-shop-body></div><p data-shop-status role="status"></p></div>`;
   const host=app.querySelector('.findr-arcade')??app;
   host.append(d);
-  dialog=d;if(!resume){shelf=initial;browsing=initial;query='';page=0;selected=null;}reset('',resume?'[data-shop-try]':'');
+  dialog=d;if(!resume){shelf=initial;browsing=initial;query='';page=0;selected=null;sort='featured';}reset('',resume?'[data-shop-try]':'');
   d.addEventListener('input',e=>{
    if(!e.target.matches('[data-shop-search]')||pending)return;
    query=e.target.value.slice(0,120);page=0;selected=null;draw();
   });
   d.addEventListener('change',e=>{
+   if(e.target.matches('[data-market-sort]')&&!pending){sort=e.target.value;page=0;selected=null;draw();return;}
    if(!e.target.matches('[data-shop-collection]')||pending||!Object.hasOwn(titles,e.target.value))return;
    shelf=browsing=e.target.value;page=0;selected=null;draw();
   });
   d.addEventListener('cancel',e=>{if(pending)e.preventDefault();else if(selected){e.preventDefault();const id=selected;selected=null;reset('',`[data-shop-select="${id}"]`);}});
   d.addEventListener('close',()=>{
    if(dialog!==d)return;
-   endDrive();clearTimeout(timer);dialog=null;d.remove();opener?.focus({preventScroll:true});
+   clearTimeout(timer);dialog=null;d.remove();opener?.focus({preventScroll:true});
   },{once:true});
   d.showModal();
  }
  function handle(e){
-  const b=e.target.closest?.('button[data-shop-open],button[data-shop-close],button[data-shop-buy],button[data-shop-back],button[data-shop-tab],button[data-shop-select],button[data-shop-confirm],button[data-shop-cancel],button[data-shop-equip],button[data-shop-default],button[data-shop-copy],button[data-shop-page],button[data-shop-try],button[data-shop-return],button[data-shop-view-car],button[data-shop-drive]');
+  const b=e.target.closest?.('button[data-shop-open],button[data-shop-close],button[data-shop-buy],button[data-shop-back],button[data-shop-tab],button[data-shop-select],button[data-shop-confirm],button[data-shop-cancel],button[data-shop-equip],button[data-shop-default],button[data-shop-copy],button[data-shop-page],button[data-shop-try],button[data-shop-return],button[data-market-dept],button[data-market-search]');
   if(!b||!app.contains(b))return false;
   e.preventDefault();
   if(b.disabled||pending)return true;
@@ -218,8 +213,8 @@ export function createXpBreakShop({app,balance,purchase,locker,preview,canOpen})
    })();
    return true;
   }
-  if(b.dataset.shopDrive){driveCar(b,b.dataset.shopDrive);return true;}
-  if(b.dataset.shopViewCar){if(!dialog?.open)open(b);inspectCar(b.dataset.shopViewCar);return true;}
+  if(b.dataset.marketDept){shelf=browsing=b.dataset.marketDept;query='';page=0;selected=null;reset('',shelf==='all'?'[data-shop-shelf-title]':`[data-market-dept="${shelf}"]`);return true;}
+  if(b.hasAttribute('data-market-search')){dialog?.querySelector('[data-shop-shelf-title]')?.focus();return true;}
   if(b.hasAttribute('data-shop-return')){clearPreview(true);return true;}
   if(b.hasAttribute('data-shop-open')){clearPreview();open(b);return true;}
   if(!dialog?.open||!dialog.contains(b))return true;
