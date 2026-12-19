@@ -7,7 +7,7 @@ export function createAPIAddressing(origin = API_ORIGIN) {
   if (origin !== '' && origin !== FINDR_SERVER_ORIGIN) throw Error('Unsupported FINDR server profile.');
   return Object.freeze({
     endpoint(path) {
-      if (typeof path !== 'string' || !/^\/api\/(?:manual\/[^/?#]+|assistant\/online)$/.test(path)) {
+      if (typeof path !== 'string' || !/^\/api\/(?:manual\/[^/?#]+|assistant\/online|credits-leaderboard)$/.test(path)) {
         throw Error('Unsupported FINDR API route.');
       }
       return origin + path;
