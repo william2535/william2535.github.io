@@ -14,34 +14,15 @@ const prompts=new Set([
  'main-minerva-mx-current-point-fault-lesson-do','main-minerva-mx-event-position-lesson-do',
  'main-gent-vigilon-active-condition-lesson-do','main-gent-vigilon-historic-selection-lesson-do',
 ]);
-export function surprisePool(courses){
- const groups=new Map();
- for(const course of courses){
-  if(course.authorSupplied||course.libraryPackId)continue;
-  for(const {tasks} of course.lessons){
-   for(const task of tasks){
-    if(task.kind!=='practical'||!prompts.has(task.id)||!liveModels.has(task.simulator.id)||task.simulator.continueFromTaskId)continue;
-    const group=groups.get(task.simulator.id)||[];
-    group.push({task,model:course.model});groups.set(task.simulator.id,group);
-   }
-  }
- }
- return [...groups.values()];
-}
+export function surprisePool(courses){return strictPool(courses).filter(g=>liveModels.has(g[0].task.simulator.id));}
 export const savedSurprise=progress=>progress?.courses?.[SURPRISE_ID]?.courseRevisions?.['1']??null;
 export function createSurprise(courses,prior,draw,maxId=()=>globalThis.crypto.randomUUID()){
  const groups=surprisePool(courses);
- if(groups.length<3)throw Error('At least three of the included panel packs are needed. Refresh FINDR, then try again.');
- const previous=new Set(prior?.lessons?.[0]?.tasks.map(t=>t.simulator.id)??[]);
- const fresh=groups.filter(g=>!previous.has(g[0].task.simulator.id));
- const pool=fresh.length>=3?fresh:groups;
- const tasks=Array.from({length:3},()=>{
-  const group=pool.splice(draw(pool.length),1)[0],{task,model}=group[draw(group.length)];
-  const picked=structuredClone(task);
-  delete picked.followUpId;delete picked.derivedFromTaskId;
-  return {...picked,required:true,surpriseModel:model};
- });
- return {id:SURPRISE_ID,version:1,contentRevision:1,surpriseRound:maxId(),manufacturer:'FINDR',model:'Surprise Me',title:'Surprise Me',scope:'Three practical tasks on real panel models in simulation. No live connection.',trainerId:tasks[0].simulator.id,sourceIds:[...new Set(tasks.flatMap(t=>t.sourceIds))],lessons:[{id:SURPRISE_LESSON,title:'Surprise Me',tasks}]};
+ const previous=new Set(prior?.lessons?.[0]?.tasks.map(t=>t.id)??[]);
+ const fresh=groups.map(g=>g.filter(r=>!previous.has(r.task.id))).filter(g=>g.length);
+ const challenge=createStrictSurprise(fresh.flat().length>=10?fresh:groups,10,draw,maxId);
+ const {surpriseStrict,...round}=challenge;
+ return {...round,id:SURPRISE_ID,scope:'Ten practical tasks on regular FINDR emulators. No live connection.'};
 }
 export function eligibleSurprise(course,session,check){
  const tasks=course?.lessons?.[0]?.tasks;
@@ -50,6 +31,7 @@ export function eligibleSurprise(course,session,check){
   if(course.surpriseFailed||!Object.hasOwn(SURPRISE_PRIZES,tasks.length)||new Set(tasks.map(t=>t.id)).size!==tasks.length)return false;
   return tasks.every((t,i)=>reads.has(t.id)&&challengeModels.has(t.simulator?.id)&&t.kind==='practical'&&session.queue[i].taskId===t.id&&session.queue[i].passed&&session.queue[i].independent&&check(t,session.queue[i].simulatorState));
  }
+ if(tasks.length===10)return new Set(tasks.map(t=>t.id)).size===10&&tasks.every((t,i)=>reads.has(t.id)&&liveModels.has(t.simulator?.id)&&Object.hasOwn(verifiedRoutes,t.id)&&t.kind==='practical'&&session.queue[i].taskId===t.id&&session.queue[i].passed&&check(t,session.queue[i].simulatorState));
  return tasks.length===3&&new Set(tasks.map(t=>t.simulator?.id)).size===3&&tasks.every((t,i)=>prompts.has(t.id)&&t.kind==='practical'&&session.queue[i].taskId===t.id&&session.queue[i].passed&&check(t,session.queue[i].simulatorState));
 }
 export const STRICT_SURPRISE_ID='findr-surprise-challenge';
