@@ -96,6 +96,12 @@ export function paperRankIds(state,bank){
  return [...new Set([...saved,...completed].filter(id=>allowed.has(id)))];
 }
 const virginCycle=Object.freeze({prestige:0,season:'',arcadeSeq:0,arcadeDelta:0});
+export const ARCADE_CLAIM_SPINS=12;
+export const ARCADE_CLAIM_XP=24;
+export function arcadeClaimProgress(value){
+ const spins=Number.isInteger(value)&&value>=0&&value<=ARCADE_CLAIM_SPINS?value:0;
+ return {spins,xp:spins+Math.max(0,spins-4)+Math.max(0,spins-8),ready:spins===ARCADE_CLAIM_SPINS};
+}
 export function validRankCycle(m){
  return !!m&&validLocker(m.locker)&&Number.isSafeInteger(m.prestige)&&m.prestige>=0&&m.prestige<=3999&&
  typeof m.season==='string'&&(m.prestige===0?m.season==='':/^[a-z0-9-]{8,80}$/i.test(m.season))&&
@@ -103,6 +109,7 @@ export function validRankCycle(m){
  Number.isSafeInteger(m.arcadeDelta)&&m.arcadeDelta>=-m.arcadeSeq*25000&&m.arcadeDelta<=Math.min(100000000000,m.arcadeSeq*2525000)&&
  (m.detectorMisses===undefined||Number.isInteger(m.detectorMisses)&&m.detectorMisses>=0&&m.detectorMisses<=99)&&
  (m.freeSpins===undefined||Number.isInteger(m.freeSpins)&&m.freeSpins>=0&&m.freeSpins<=10)&&
+ (m.arcadeClaimSpins===undefined||Number.isInteger(m.arcadeClaimSpins)&&m.arcadeClaimSpins>=0&&m.arcadeClaimSpins<=ARCADE_CLAIM_SPINS)&&
  (m.boost===undefined||Number.isInteger(m.boost)&&m.boost>=0&&m.boost<=5)&&
  (m.boost5===undefined||Number.isInteger(m.boost5)&&m.boost5>=0&&m.boost5<=3)&&
  ['surprisePaid','surpriseChallengePaid'].every(k=>m[k]===undefined||typeof m[k]==='string'&&/^[a-f0-9-]{36}$/.test(m[k]))&&

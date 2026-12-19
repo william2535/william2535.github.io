@@ -63,3 +63,11 @@
 
 .findr-reel{contain:paint}
 .findr-reels[data-result=rolling] .findr-reel__symbol img,.findr-reels[data-detector-stage=spin] .findr-reel__symbol img{filter:none}
+
+.findr-arcade__claim { display:grid; gap:.5rem; text-align:left; border:1px solid #54461e; border-radius:.9rem; padding:.85rem; background:#100e09; }
+.findr-arcade__claim div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.25rem .65rem; color:#ffdc60; }
+.findr-arcade__claim p { margin:0; color:#ddd2b7; font-size:.85rem; line-height:1.4; }
+.findr-arcade__claim progress { width:100%; height:.65rem; accent-color:#ffd54b; }
+.findr-arcade__claim button { justify-self:start; margin:0; }
+.findr-arcade__claim output { color:#bce8a1; font-size:.88rem; }
+.findr-arcade__claim output:empty { display:none; }

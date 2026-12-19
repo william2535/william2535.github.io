@@ -1,3 +1,4 @@
+import {ARCADE_CLAIM_SPINS,ARCADE_CLAIM_XP,arcadeClaimProgress} from './training-ranks.mjs?findr_release=claim-boost';
 import {isRegularArcadeEmulator,regularMatchBp,detectorChance,showDetectorDrop} from './xp-detector-drop.mjs?findr_release=readable-sweep';
 export {isRegularArcadeEmulator};
 import {ARCADE_DEPTH} from './xp-arcade-depth.mjs?findr_release=reel-depth';
@@ -367,8 +368,9 @@ const describe=(roll,receipt)=>{
  return roll.forcedLoss?(receipt.freeSpin?'Streak rule: no match. No XP spent.':'Streak rule: 15 XP lost. Normal odds have resumed.'):(receipt.freeSpin?'No match. No XP spent.':'No match.');
 };
 const boostLabel=(n,n10=0)=>n10>0?'5× panel & jackpot prizes · '+n10+' spin'+(n10===1?'':'s')+' left':n>0?'2× panel & jackpot prizes · '+n+' spin'+(n===1?'':'s')+' left':'';
-export function renderXpArcade(balance,boost=0,collectorXP=0,collectorCount=0,boost5=0,logoOddsCount=0,arcadeWinStreak=0,freeSpins=0,regularBp=150,detectorMisses=0){
+export function renderXpArcade(balance,boost=0,collectorXP=0,collectorCount=0,boost5=0,logoOddsCount=0,arcadeWinStreak=0,freeSpins=0,regularBp=150,detectorMisses=0,arcadeClaimSpins=0){
  const amount=Math.max(0,Number(balance)||0),broke=amount<ARCADE_STAKE&&!freeSpins;
+ const meter=arcadeClaimProgress(arcadeClaimSpins);
  return `<section class="findr-arcade" data-free-spins="${freeSpins}" aria-labelledby="findr-arcade-title">
  <header class="findr-arcade__head"><div class="findr-arcade__brand"><img src="./icons/icon-192.png" alt="" width="23" height="23">FINDR</div><h2 id="findr-arcade-title">XP Arcade</h2><p>3 reels · 1 payline</p></header>
  <div class="findr-arcade__card">
@@ -382,6 +384,13 @@ export function renderXpArcade(balance,boost=0,collectorXP=0,collectorCount=0,bo
  <button class="findr-shop-trigger" type="button" data-arcade-auto ${freeSpins?'':'hidden style="display:none"'}>Resume auto free spins</button>
  <button class="findr-arcade__spin" type="button" data-xp-arcade="slot" aria-label="${freeSpins?'Use a free spin':'Spin for 15 XP'}"${arcadeWinStreak===5?' aria-describedby="findr-streak-warning"':''}${broke?' disabled':''}><span>${freeSpins?'Free spin':'Spin'}</span><small>${freeSpins?'0 XP':'15 XP'}</small></button><p class="findr-arcade__low" data-arcade-low ${broke?'':'hidden'}>You need at least 15 XP to play.</p>
  <div class="findr-arcade__result" data-arcade-result="slot" role="status" aria-live="polite"></div>
+ <section class="findr-arcade__claim" aria-labelledby="findr-claim-title">
+ <div><strong id="findr-claim-title">Arcade XP boost</strong><span data-arcade-claim-text>${meter.xp} / ${ARCADE_CLAIM_XP} XP</span></div>
+ <progress aria-label="Arcade XP boost" data-arcade-claim-meter value="${meter.xp}" max="${ARCADE_CLAIM_XP}"></progress>
+ <p>Paid spins bank 1 XP each for the first four, then 2 XP for the next four, then 3 XP for the last four. Claim ${ARCADE_CLAIM_XP} XP when full to start again. Normal wins are unchanged.</p>
+ <button class="findr-shop-trigger" type="button" data-arcade-claim ${meter.ready?'':'disabled'}>Claim XP</button>
+ <output data-arcade-claim-result role="status"></output>
+ </section>
  <button class="findr-shop-trigger" type="button" data-shop-open>XP Shop</button>
  <details class="findr-arcade__paytable"><summary>Paytable &amp; odds</summary>
  <p>One linked draw across three reels. The centre row is the only payline. Completing a course on a regular emulator raises the overall regular-match chance from 1.5% to 5%. Earned badges double their panel’s matching weight within its pool. The three-logo chance is capped so the regular-match chance stays available. A paid spin costs 15 XP. Roll three of the same regular emulator on a paid spin and your 15 XP is returned, with ten free spins instead of a panel XP prize. Free spins run automatically until the batch ends. You can pause them, and they never continue into paid spins. They don’t cost XP or lower your level. They run at 1.75× speed and award 40% of new spin prizes (rounded down), including new toolbag finds. XP already in the toolbag pays out in full. Free spins don’t award another batch. Reel timing varies independently of awards; a longer spin doesn’t mean the result is better. Single logos and hand tools grow the toolbag without paying immediately. Each FINDR logo caught adds 1 percentage point to the next spin’s three-logo odds, capped to leave room for regular matches. The right-side pair adds 2 points. Hand tools and banked XP don’t affect the odds. Three FINDR logos reset the chance to 0.7%. The extra chance comes from ordinary panel matches. After five consecutive spins that pay more than 15 XP each, the next spin is a forced miss (15 XP charged if paid, 0 XP if free), regardless of the normal odds below. You’re warned before spinning. Refunds, catches and losses break the streak.</p>
@@ -395,7 +404,7 @@ export function renderXpArcade(balance,boost=0,collectorXP=0,collectorCount=0,bo
  </details>
  <p class="findr-arcade__notice">In-app XP only. No purchases, trading or cash-out.</p></div></section>`;
 }
-export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=uniformDraw}={}){
+export function createXpArcadeController({app,transact,claim,onRankChange=()=>{},draw=uniformDraw}={}){
  let busy=false,autoScope=null,autoTimer=0,autoBudget=0,audioContext=null;
  const eligible=scope=>!!scope&&app.contains(scope)&&!document.hidden&&Number(scope.dataset.freeSpins)>0&&location.hash.startsWith('#training/@profile');
  function syncAuto(scope){
@@ -456,7 +465,41 @@ export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=
   scope.querySelector('[data-arcade-low]').hidden=balance>=ARCADE_STAKE||!!remaining;
   if(Number.isInteger(boost)){const label=scope.querySelector('[data-arcade-boost]');label.hidden=boost<=0&&boost5<=0;label.textContent=boostLabel(boost,boost5);}
  };
+ function updateClaim(scope,spins,locked=false){
+  const meter=scope.querySelector('[data-arcade-claim-meter]'),button=scope.querySelector('[data-arcade-claim]');
+  if(!meter||!button)return;
+  if(Number.isInteger(spins)){
+   const info=arcadeClaimProgress(spins);
+   meter.value=info.xp;
+   scope.querySelector('[data-arcade-claim-text]').textContent=info.xp+' / '+ARCADE_CLAIM_XP+' XP';
+  }
+  button.disabled=locked||meter.value<ARCADE_CLAIM_XP;
+ }
  function handle(event){
+  const claimButton=event.target.closest?.('button[data-arcade-claim]');
+  if(claimButton&&app.contains(claimButton)){
+   event.preventDefault();
+   const scope=claimButton.closest('.findr-arcade');
+   if(!scope||busy||claimButton.disabled||typeof claim!=='function')return true;
+   const out=scope.querySelector('[data-arcade-claim-result]'),spinButton=scope.querySelector('[data-xp-arcade]');
+   busy=true;updateClaim(scope,undefined,true);spinButton.disabled=true;
+   Promise.resolve().then(claim).then(result=>{
+    if(app.contains(scope)){
+     updateClaim(scope,result.spins);
+     scope.querySelector('[data-arcade-balance]').textContent=fmt(result.balance)+' XP';
+     scope.querySelector('[data-arcade-low]').hidden=result.balance>=ARCADE_STAKE||!!Number(scope.dataset.freeSpins);
+     out.textContent=result.claimed?'+'+result.claimed+' XP added to your balance.':'This boost is no longer ready to claim.';
+    }
+    onRankChange(result);
+   }).catch(e=>{if(app.contains(scope))out.textContent=e?.message||'Could not claim XP.';}).finally(()=>{
+    busy=false;
+    if(app.contains(scope)){
+     updateClaim(scope);
+     spinButton.disabled=autoScope===scope||!scope.querySelector('[data-arcade-low]').hidden;
+    }
+   });
+   return true;
+  }
   const toggle=event.target.closest?.('button[data-arcade-auto]');
   if(toggle&&app.contains(toggle)){
    event.preventDefault();
@@ -478,6 +521,7 @@ export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=
   const outlet=scope.querySelector('[data-arcade-result="slot"]');
   busy=true;
   button.disabled=true;
+  updateClaim(scope,undefined,true);
   outlet.textContent='Preparing reels…';
   void (async()=>{
    let saved;
@@ -554,6 +598,7 @@ export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=
       if(saved.freeAward&&saved.freeSpins&&!document.hidden){autoScope=scope;autoBudget=saved.freeSpins;}
       if(!saved.freeSpins&&autoScope===scope)stopAuto();
       updateControls(scope,saved.balance,saved.boost,saved.boost5,saved.freeSpins);
+      updateClaim(scope,saved.arcadeClaimSpins);
       const shown=oddsDisplay(saved.logoOddsCount,saved.regularBp),forcedNext=saved.arcadeWinStreak===5;
       scope.querySelector('[data-arcade-logo-next]').textContent=forcedNext?'0%':shown.bonus;
       const warning=scope.querySelector('[data-arcade-streak-warning]');warning.hidden=!forcedNext;warning.textContent=saved.freeSpins?'Five wins in a row. The next free spin won’t match or cost XP.':'Five wins in a row. The next spin is a guaranteed 15 XP loss.';
@@ -567,7 +612,7 @@ export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=
        score.textContent=fmt(saved.collectorXP)+' XP';label.textContent=sackLabel(saved.collectorCount);
       }
      }
-     else button.disabled=false;
+     else {button.disabled=false;updateClaim(scope);}
     }
     if(saved)onRankChange(saved);
     if(autoScope===scope)scheduleAuto();
