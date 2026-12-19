@@ -1,4 +1,4 @@
-import {makeCarMesh} from './xp-car-mesh.mjs?findr_release=coachbuilt';
+import {makeCarMesh} from './xp-car-mesh.mjs?findr_release=ridge-coachwork';
 /* Marshwick third-person: actual world-space meshes, near-plane clipping, perspective
    projection and a depth-sorted renderer. The road graph is shared with driving physics. */
 const near=3.2;
@@ -509,15 +509,16 @@ function applyVinyl(ctx,texture,points,uv){
 const carMetals={
  arch:'#2d333d',splitter:'#161f2a',grille:'#141d25',plate:'#d5dfe1',head:'#fff7db',tail:'#ed3549',chrome:'#9aabb8',
  sideglass:'#2f4b61',windscreen:'#435e77',pillar:'#273241',roofblack:'#252638',mirror:'#7aa9bc',vent:'#1c2732',
- rubber:'#171c24',tread:'#1e252d',sidewall:'#303742',rotor:'#66717c',calliper:'#d78f4a'
+ liner:'#222a32',bedrib:'#57636d',rubber:'#171c24',tread:'#1e252d',sidewall:'#303742',rotor:'#66717c',calliper:'#d78f4a'
 };
 function carSolid(state,model,detail){
  const L=model.l*.5,H=model.w*.5,c=Math.cos(state.heading),s=Math.sin(state.heading),paint=validWrap(model.wrap);
  const pos=([a,b,z])=>[state.x+c*a-s*b,state.y+s*a+c*b,z];
  const face=makeCarMesh(model,detail);
- return face.map(({points,material,n,uv})=>{
+ return face.map(({points,material,n,uv,shadeNormal})=>{
   const [a,b,z]=n,n3=[c*a-s*b,s*a+c*b,z];
-  const bright=.92+.20*Math.max(0,n3[0]*.62-n3[1]*.28+n3[2]*.72);
+  const [lx,ly,lz]=shadeNormal??n;
+  const bright=.92+.20*Math.max(0,(c*lx-s*ly)*.62-(s*lx+c*ly)*.28+lz*.72);
   const vinyl=uv&&paint?points.map(([x,y,z])=>{
    if(uv==='top')return [.5+x/(L*2),paint.pattern==='two-tone'?.28+y/(H*7):.5+y/(H*2)];
    if(uv==='end')return paint.pattern==='racing'?[z/7.8,.5+y/(H*2)]:[.5+y/(H*2),1-z/7.8];
