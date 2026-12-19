@@ -186,23 +186,41 @@ export function mountGarageShowcase(element,id,{wrap=null,graphics=garageQuality
  canvas.setAttribute('aria-label',model.name+' in a 3D showroom. Drag or use the left and right arrow keys to rotate.');
  canvas.tabIndex=0;
  const motion=win.matchMedia('(prefers-reduced-motion: reduce)');
- let w=0,h=0,dpr=1,angle=2.61,grab=null,frame=0,previous=0,dead=false,interacted=false,resizeFrame=0;
+ let w=0,h=0,dpr=1,angle=2.61,grab=null,frame=0,previous=0,dead=false,interacted=false,resizeFrame=0,inView=false,viewportFrame=0;
  function draw(){if(dead||w<2||h<2)return;context.setTransform(dpr,0,0,dpr,0,0);drawShowroomCar(context,w,h,model,showroom3d,angle);}
- function tick(t){if(dead||interacted||motion.matches||doc.hidden||!canvas.isConnected){frame=0;return;}if(previous)angle+=(t-previous)*.00024;previous=t;draw();frame=win.requestAnimationFrame(tick);}
- function start(){if(!dead&&!interacted&&!motion.matches&&!doc.hidden&&!frame){previous=0;frame=win.requestAnimationFrame(tick);}}
+ function tick(t){if(dead||!inView||interacted||motion.matches||doc.hidden||!canvas.isConnected){frame=0;return;}if(previous)angle+=(t-previous)*.00024;previous=t;draw();frame=win.requestAnimationFrame(tick);}
+ function start(){if(!dead&&inView&&!interacted&&!motion.matches&&!doc.hidden&&!frame&&canvas.isConnected){previous=0;frame=win.requestAnimationFrame(tick);}}
  function stop(){win.cancelAnimationFrame(frame);frame=0;}
  const resize=()=>{const box=canvas.getBoundingClientRect();w=box.width;h=box.height;dpr=pixelRatio(w,h,win.devicePixelRatio||1,graphics,graphics!=='smooth');if(w<2||h<2)return;const pw=Math.round(w*dpr),ph=Math.round(h*dpr);if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;draw();};
- const observer=new win.ResizeObserver(()=>{win.cancelAnimationFrame(resizeFrame);resizeFrame=win.requestAnimationFrame(resize);});observer.observe(canvas);
+ // Safari can report stale intersection entries just after restoring a scroll
+ // position. Read the actual rectangle on mount and coalesce subsequent
+ // scroll/resize/observer notifications into one position check per frame.
+ const viewport=()=>{
+  viewportFrame=0;
+  if(dead)return;
+  const b=canvas.getBoundingClientRect(),vw=win.innerWidth,vh=win.innerHeight;
+  inView=b.width>1&&b.height>1&&b.right>0&&b.bottom>0&&b.left<vw&&b.top<vh;
+  if(inView)start();else stop();
+ };
+ const queueViewport=()=>{if(!dead&&!viewportFrame)viewportFrame=win.requestAnimationFrame(viewport);};
+ const observer=new win.ResizeObserver(()=>{
+  win.cancelAnimationFrame(resizeFrame);resizeFrame=win.requestAnimationFrame(()=>{resize();queueViewport();});
+ });
+ observer.observe(canvas);
+ const intersection=win.IntersectionObserver?new win.IntersectionObserver(queueViewport):null;
+ intersection?.observe(canvas);
+ doc.addEventListener('scroll',queueViewport,{capture:true,passive:true});
+ win.addEventListener('resize',queueViewport,{passive:true});
  const down=e=>{if(e.button!==0)return;stop();interacted=true;grab={id:e.pointerId,x:e.clientX};canvas.setPointerCapture?.(e.pointerId);};
  const move=e=>{if(grab?.id!==e.pointerId)return;angle+=(e.clientX-grab.x)*.012;grab.x=e.clientX;draw();};
  const up=e=>{if(grab?.id===e.pointerId)grab=null;};
  const keyboard=e=>{if(!['ArrowLeft','ArrowRight','Home'].includes(e.key))return;e.preventDefault();interacted=true;stop();angle=e.key==='Home'?2.61:angle+(e.key==='ArrowLeft'?-.17:.17);draw();};
  const preference=()=>{if(motion.matches){stop();draw();}else start();};
- const visibility=()=>{if(doc.hidden)stop();else start();};
+ const visibility=()=>{if(doc.hidden)stop();else queueViewport();};
  const handlers=[[canvas,'pointerdown',down],[canvas,'pointermove',move],[canvas,'pointerup',up],[canvas,'pointercancel',up],[canvas,'lostpointercapture',up],[canvas,'keydown',keyboard],[motion,'change',preference],[doc,'visibilitychange',visibility]];
  handlers.forEach(([target,event,handler])=>target.addEventListener(event,handler));
- resize();start();
- return ()=>{if(dead)return;dead=true;stop();win.cancelAnimationFrame(resizeFrame);observer.disconnect();handlers.forEach(([target,event,handler])=>target.removeEventListener(event,handler));if(!existing)canvas.remove();};
+ resize();viewport();
+ return ()=>{if(dead)return;dead=true;stop();win.cancelAnimationFrame(resizeFrame);observer.disconnect();intersection?.disconnect();win.cancelAnimationFrame(viewportFrame);doc.removeEventListener('scroll',queueViewport,true);win.removeEventListener('resize',queueViewport);handlers.forEach(([target,event,handler])=>target.removeEventListener(event,handler));if(!existing)canvas.remove();};
 }
 export function mountTownDrive(element,id,{wrap=null,graphics=garageQuality()}={}){
  const base=carOf(id),c=base&&wrap?.pattern?{...base,wrap}:base,el=element?.matches?.('[data-shop-drive-scene]')?element:element?.querySelector?.('[data-shop-drive-scene]');
