@@ -1,6 +1,6 @@
 import {createCourseLibrary} from './training-catalogue.mjs';
 import {createTrainingStore} from './training-store.mjs';
-import {quizRankIds,quizCompletionIds,perfectQuiz,paperRankIds,paperRankPass,revisionRankCredits,revisionRankXP,fieldRank,fieldRankTitle,renderXpRosette,rotateOffers,rankBucketIds,savedRevisionXP,captureRevisionAwards,nextCreditQuiz,registerRevisionReplay,rankCycle,settleLevelWallet,validOffer,FULL_PAPER_XP} from './training-ranks.mjs?findr_release=keep-wallet';
+import {quizRankIds,quizCompletionIds,perfectQuiz,paperRankIds,paperRankPass,revisionRankCredits,revisionRankXP,fieldRank,fieldRankTitle,renderXpRosette,rotateOffers,rankBucketIds,savedRevisionXP,captureRevisionAwards,nextCreditQuiz,registerRevisionReplay,rankCycle,rankAfter,settleLevelWallet,validOffer,FULL_PAPER_XP} from './training-ranks.mjs?findr_release=slower-levels';
 import {setting,setSetting,compareAndSetSetting} from './db.mjs';
 import {validateFessBank,createFessPersistence,createFessRun,answerFessQuestion,advanceFessQuestion,openFessWhy,fessScore,retryFessMissed,markFessUnderstood,confirmFessUnderstanding,fessUnderstanding} from './fess-mock-engine.mjs?findr_release=first-shot';
 import {createFessPaper,answerFessPaper,navigateFessPaper,finishFessPaper,paperRemainingMs,paperScore} from './fess-paper-engine.mjs';
@@ -149,9 +149,9 @@ export function createFessMocksController({app,toast=()=>{},read=setting,write=s
    const updated=registerRevisionReplay(latest,result,bank,finished,now);
    const beforeCredits=revisionRankCredits(latest,bank),afterCredits=revisionRankCredits(updated,bank);
    let level=null,levelUp=false;
-   if(updated!==result&&context){
-    const beforeRank=fieldRank(context.progress,context.courses,beforeCredits),afterRank=fieldRank(context.progress,context.courses,afterCredits);
-    const settled=settleLevelWallet(updated.rankMeta,beforeRank,afterRank);
+   if(context&&revisionRankXP(afterCredits)!==revisionRankXP(beforeCredits)){
+    const beforeRank=fieldRank(context.progress,context.courses,beforeCredits),afterRank=rankAfter(context.progress,context.courses,afterCredits,afterCredits.rankMeta,beforeRank);
+    const settled=settleLevelWallet(afterCredits.rankMeta,beforeRank,afterRank);
     updated.rankMeta=settled;level=afterRank.level;levelUp=afterRank.level>beforeRank.level;
    }
    const quiz=finished.find(run=>run.kind==='quiz'&&!run.parentRunId);
@@ -175,7 +175,7 @@ export function createFessMocksController({app,toast=()=>{},read=setting,write=s
    if(fresh){
     // Reward and level settlement are one write. Don't race the background rank read.
     const known=new Map(state.runs.map(r=>[r.id,r.status]));
-    const finishesQuiz=next.runs.some(r=>r.kind==='quiz'&&!r.parentRunId&&r.status==='completed'&&known.get(r.id)!=='completed');
+    const finishesQuiz=next.runs.some(r=>['quiz','mock','paper'].includes(r.kind)&&!r.parentRunId&&r.status==='completed'&&known.get(r.id)!=='completed');
     const context=finishesQuiz?await prepareRank().catch(()=>rankContext):rankContext;
     if(context)rankContext=context;
     pendingChange=changeFrom(state,next,context);

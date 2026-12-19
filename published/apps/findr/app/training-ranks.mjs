@@ -109,6 +109,7 @@ export function validRankCycle(m){
  (m.collectorCount===undefined||Number.isSafeInteger(m.collectorCount)&&m.collectorCount>=0&&m.collectorCount<=2000000)&&
  (m.restoreEpoch===undefined||typeof m.restoreEpoch==='string'&&/^[a-z0-9-]{8,80}$/i.test(m.restoreEpoch))&&
  (m.levelCurve===undefined||Number.isInteger(m.levelCurve)&&m.levelCurve>=0&&m.levelCurve<15)&&
+ (m.longCurveAnchor===undefined||Number.isInteger(m.longCurveAnchor)&&m.longCurveAnchor>=0&&m.longCurveAnchor<15)&&
  (m.walletLevel===undefined||Number.isInteger(m.walletLevel)&&m.walletLevel>=1&&m.walletLevel<=15)&&
  (m.rank===undefined||Number.isInteger(m.rank)&&m.rank>=0&&m.rank<names.length)&&
  ['walletBase','levelBase','arcadeEarned','replayXP','bonusProgress'].every(k=>m[k]===undefined||Number.isSafeInteger(m[k])&&Math.abs(m[k])<=100000000000)&&
@@ -127,14 +128,20 @@ export function romanPrestige(n){
 }
 export const MAX_FIELD_LEVEL=15;
 export const MAX_ACCEPTED_RANK=names.length;
+function pinLevelCurve(meta,before){
+ return {...meta,levelCurve:meta.levelCurve??before.levelCurve,longCurveAnchor:meta.longCurveAnchor??before.longCurveAnchor};
+}
+export function rankAfter(progress,courses,credits,meta,before){
+ return fieldRank(progress,courses,{...credits,rankMeta:pinLevelCurve(meta,before)});
+}
 export function settleLevelWallet(meta,before,after){
- return {...meta,levelCurve:meta.levelCurve??before.levelCurve,walletLevel:after.level};
+ return {...pinLevelCurve(meta,before),walletLevel:after.level};
 }
 export function restartRankMeta(progress,courses,credits,restoreEpoch){
  const meta=credits.rankMeta??virginCycle;
  const {prestige,season,badges,replayXP,replayDays,surprisePaid,surpriseChallengePaid}=meta;
  const retained=Object.fromEntries(Object.entries({badges,replayXP,replayDays,surprisePaid,surpriseChallengePaid}).filter(([,v])=>v!==undefined));
- const clean={...retained,prestige,season,restoreEpoch,rank:0,arcadeSeq:0,arcadeEarned:0,arcadeDelta:0,walletLevel:1,levelCurve:0};
+ const clean={...retained,prestige,season,restoreEpoch,rank:0,arcadeSeq:0,arcadeEarned:0,arcadeDelta:0,walletLevel:1,levelCurve:0,longCurveAnchor:0};
  const zero=fieldRank(progress,courses,{...credits,rankMeta:clean});
  return {...clean,walletBase:zero.walletGross,levelBase:zero.levelGross};
 }
@@ -142,6 +149,7 @@ export function bonusLevelAward(field){
  const remaining=Math.max(0,(field.marks[field.index+1]??field.levelXP)-field.levelXP);
  return Math.min(remaining,Math.floor(10000/(1+(field.level-1)*.55+field.rank*.65)**2));
 }
+export const prestigeXpTarget=(prestige=0)=>(Math.max(0,prestige)+1)*50000;
 export function isPrestigeReady(credits){
  return !!credits?.requirements&&credits.requirements.every(x=>x.total>0&&x.done>=x.total);
 }
@@ -295,14 +303,21 @@ export function fieldRank(progress,courses,revision={}) {
   // ranks use the harder curve from Level 1. Persist the anchor on settlement.
   const oldMarks=Array.from({length:MAX_FIELD_LEVEL},(_,i)=>Math.round(i*(i+1)*25*scale));
   const levelCurve=meta?.levelCurve??Math.max(0,(meta?.walletLevel??1)-1);
-  const marks=oldMarks.map((p,i)=>i<=levelCurve?p:oldMarks[levelCurve]+3*(p-oldMarks[levelCurve]));
+  const legacyMarks=oldMarks.map((p,i)=>i<=levelCurve?p:oldMarks[levelCurve]+3*(p-oldMarks[levelCurve]));
   const learningXP=courseXP+revisionRankXP(revision);
   const walletGross=learningXP+(meta?.arcadeDelta??0);
   const levelGross=learningXP+legacyArcadeEarned(meta)+(meta?.bonusProgress??0);
   const earned=Math.max(0,walletGross-(meta?.walletBase??0)),levelXP=Math.max(0,levelGross-(meta?.levelBase??0));
+  // Existing profiles keep the level they held under the old thresholds.
+  // Pin that anchor to the pre-reward snapshot so earning XP cannot move it.
+  let oldIndex=0;
+  for(let i=1;i<legacyMarks.length;i++)if(levelXP>=legacyMarks[i])oldIndex=i;
+  const longCurveAnchor=meta?.longCurveAnchor??oldIndex;
+  const anchorXP=legacyMarks[longCurveAnchor];
+  const marks=legacyMarks.map((p,i)=>i<=longCurveAnchor?p:anchorXP+2*(p-anchorXP));
   let index=0;
   for(let i=1;i<marks.length;i++)if(levelXP>=marks[i])index=i;
-  return {cleared,total,rank,index,level:index+1,levelCurve,marks,earned,levelXP,walletGross,levelGross,courseXP};
+  return {cleared,total,rank,index,level:index+1,levelCurve,longCurveAnchor,marks,earned,levelXP,walletGross,levelGross,courseXP};
 }
 export function renderXpRosette(amount,earned=false,kind='quiz',boosted=false,hot=false){
   if(!Number.isSafeInteger(amount)||amount<1)return '';
@@ -350,7 +365,7 @@ export function renderXpGuide(){
    <div><dt>Full mock paper</dt><dd>Pass ${FULL_PAPER_PASS}/60 · ${base} base · ${range(base)} before fire</dd></div>
    <div><dt>Built-in panel course</dt><dd>A standard full course starts at 1,500 XP (${range(1500)} before fire). Longer courses have a higher base. The course badge totals the required tasks. First-time optional tasks add 20 XP each and optional quiz rounds add 50 XP when complete. Repeating a passed task does not pay again. Previously locked offers and earned XP are kept.</dd></div>
   </dl>
-  <p class="training-xp-fine">Offers rotate when you reopen a list. The three highest available in each list get fire; ties go alphabetically. Accepted ranks can’t drop from spending XP. Spending in the arcade can lower your level, but levelling up keeps your spendable XP. Accepting a rank, choosing Prestige or confirming Reset rank clears your balance. A Bonus Lab win pays 10,000 XP and can advance at most one level; its level credit tapers at higher levels. A fresh repeat quiz can earn base XP once a day if every answer is right first time. A fresh mock repeat can also earn base XP once a day. Each accepted rank raises the next level targets. Imported courses and App Hub videos don’t count towards FINDR rank.</p>
+  <p class="training-xp-fine">Offers rotate when you reopen a list. The three highest available in each list get fire; ties go alphabetically. Accepted ranks can’t drop from spending XP. Spending in the arcade can lower your level, but levelling up keeps your spendable XP. Accepting a rank, choosing Prestige or confirming Reset rank clears your balance. A Bonus Lab win pays 10,000 XP and can advance at most one level; its level credit tapers at higher levels. A fresh repeat quiz can earn base XP once a day if every answer is right first time. A fresh mock repeat can also earn base XP once a day. New level steps need twice the previous XP. Existing players keep their current level and earned XP. Each accepted rank raises the next level targets. Imported courses and App Hub videos don’t count towards FINDR rank.</p>
  </aside>`;
 }
 export function renderFieldRank(progress,courses,{open=false,quizzes=0,papers=0,mocks=0,xp:stored,rankMeta,headerless=false}={}) {
