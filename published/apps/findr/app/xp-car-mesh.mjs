@@ -108,6 +108,14 @@ export function makeCarMesh(model,detail=true){
     continue;
    }
    const f=t*.69, dir=t, x1=x+s*.30,z0=z-(s===1?.64:.76);
+   if(d.style==='wedge'&&s===-1){
+    // The wedge gets a smoked housing and a forked rear light signature.
+    const base=t*w*.58, h=z-.75;
+    const panel=(shape,depth,material)=>put(shape.map(([u,v])=>[x+s*depth,base+t*u,h+v]),material,[s,0,0]);
+    panel([[-1.40,-.24],[.36,-.33],[1.51,-.04],[1.60,.49],[1.11,.65],[-1.04,.30]],.193,'grille');
+    panel([[-1.20,.025],[.15,.09],[1.30,.485],[1.36,.31],[.47,.01],[1.30,.02],[1.26,-.17],[.20,-.15],[-1.20,-.13]],.239,'tail');
+    continue;
+   }
    if(d.style==='twin'&&s===-1){
     // Two round, inset rear lenses distinguish the GT at chase distance.
     // Keep the stack within the bumper silhouette, just outside the cap.

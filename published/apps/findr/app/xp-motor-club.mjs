@@ -1,5 +1,5 @@
 import {VEHICLE_WRAPS,wrapStyle,wrapSwatch} from './xp-wraps.mjs?findr_release=marshwick-wraps';
-import {GARAGE_ITEMS,renderGarageArt,renderGarageView,mountGarageShowcase,renderTownDrive,mountTownDrive,garageQuality,setGarageQuality,makeGarageStill} from './xp-town-drive.mjs?findr_release=marshwick-specs';
+import {GARAGE_ITEMS,renderGarageArt,renderGarageView,mountGarageShowcase,renderTownDrive,mountTownDrive,garageQuality,setGarageQuality,makeGarageStill} from './xp-town-drive.mjs?findr_release=wedge-light-signature';
 const cars=Object.fromEntries(GARAGE_ITEMS.map(item=>[item.id,item]));
 const fmt=n=>Number(n).toLocaleString('en-GB')+' XP';
 export function createMotorClub({app,balance,locker,purchase,active}){
