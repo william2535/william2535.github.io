@@ -2,7 +2,7 @@ import {panelBadgeIds,regularMatchBp,detectorRoll} from './xp-detector-drop.mjs?
 import {SURPRISE_ID,SURPRISE_LESSON,SURPRISE_XP,createSurprise,savedSurprise,eligibleSurprise,surprisePool,STRICT_SURPRISE_ID,savedStrictSurprise,SURPRISE_STAKE,SURPRISE_PRIZES,surprisePrize,strictPool,createStrictSurprise,strictPlan,strictMove,strictFeedback} from './training-surprise.mjs?findr_release=surprise-ten';
 import {createXpBreakShop,SHOP_ITEMS} from './xp-break-shop.mjs?findr_release=full-shop';
 import {renderXpWalkBonus,createXpWalkBonusController,BONUS_SCENARIOS} from './xp-walk-bonus.mjs?findr_release=keep-wallet';
-import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotResult,settleArcadeSpin,arcadeFreeSpinTerms,freeSpinXP,uniformDraw} from './xp-arcade.mjs?findr_release=fast-free';
+import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotResult,settleArcadeSpin,arcadeFreeSpinTerms,freeSpinXP,toolScatter,uniformDraw} from './xp-arcade.mjs?findr_release=outer-tools';
 import {setting as readRankSetting,openDB as openRankDB} from './db.mjs';
 import {FESS_STORE_KEY,validateFessStore,emptyFessStore} from './fess-mock-engine.mjs?findr_release=first-shot';
 import {renderFieldRank,renderXpGuide,lessonRankXP,courseTaskXP,courseRoundXP,fieldRank,fieldRankTitle,courseRankXP,renderXpRosette,quizRankIds,paperRankIds,revisionRankCredits,rotateOffers,courseOfferRows,courseFire,lockCourseOffer,backupCourseAwards,restoreCourseAwards,quickMockRankIds,savedRevisionXP,rankCycle,validRankCycle,romanPrestige,MAX_FIELD_LEVEL,MAX_ACCEPTED_RANK,isPrestigeReady,legacyArcadeEarned,bonusLevelAward,settleLevelWallet,restartRankMeta,rankAfter,prestigeXpTarget} from './training-ranks.mjs?findr_release=fast-free';
@@ -448,19 +448,21 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    const {stake,freeSpin,freeSpins,freeAward}=arcadeFreeSpinTerms(drawn,meta.freeSpins??0);
    const reward=freeSpin?freeSpinXP:xp=>xp;
    const {missed:detectorMisses,drop:detectorDrop}=detectorRoll(meta.detectorMisses??0,draw,reward);
-   const roll={...drawn,stake};
+   const pickups=toolScatter(draw,drawn.pickup);
+   const roll={...drawn,stake,pickups};
    const newBonus=kind==='logo'&&(!meta.walk||meta.walk.claimed&&rank.level>(meta.walk.level??1));
    const retryBonus=kind==='logo'&&!newBonus&&!!meta.walk?.unlocked&&!meta.walk.claimed&&!(meta.walk.deadline>Date.now());
    const rightBoost=kind==='right-logo';
    const basic=settleArcadeSpin(kind,panelId,meta.boost??0,meta.boost5??0,rightBoost);
-   const tool=kind==='tool',caught=rightBoost?2:kind==='catch'||tool?1:0,catchXP=reward(tool?200:Array.from({length:caught},()=>500+uniformDraw(251)).reduce((a,b)=>a+b,0)),sackPaid=kind==='logo'?(meta.collectorXP??0):0;
-   const collectorXP=(kind==='logo'?0:(meta.collectorXP??0)+catchXP)+(detectorDrop?.total??0);
-   const collectorCount=(kind==='logo'?0:(meta.collectorCount??0)+caught)+(detectorDrop?.keep.length??0);
+   const caught=rightBoost?2:kind==='catch'?1:0,catchXP=reward(Array.from({length:caught},()=>500+uniformDraw(251)).reduce((a,b)=>a+b,0)),sackPaid=kind==='logo'?(meta.collectorXP??0):0;
+   const toolXP=reward(pickups.length*200);
+   const collectorXP=(kind==='logo'?0:(meta.collectorXP??0) +catchXP)+toolXP+(detectorDrop?.total??0);
+   const collectorCount=(kind==='logo'?0:(meta.collectorCount??0) +caught)+pickups.length+(detectorDrop?.keep.length??0);
    const logoOddsCount=kind==='logo'?0:Math.min(69,(meta.logoOddsCount??0)+(rightBoost?2:kind==='catch'?1:0));
    // The bag is existing XP, not a new spin prize. Don’t discount it twice.
    const spinXP=freeSpin&&['logo','pair','combo'].includes(kind)?0:reward(basic.paid);
    const paid=freeAward?stake:spinXP+sackPaid;
-   const settled={...basic,paid,catchXP,sackPaid,collectorXP,collectorCount,logoOddsCount,freeSpin,freeSpins,freeAward,detectorMisses,detectorDrop,regularBp};
+   const settled={...basic,paid,catchXP,toolXP,sackPaid,collectorXP,collectorCount,logoOddsCount,freeSpin,freeSpins,freeAward,detectorMisses,detectorDrop,regularBp};
    const arcadeWinStreak=settled.paid>stake?Math.min(5,(meta.arcadeWinStreak??0)+1):0;
    const next={...meta,arcadeWinStreak,freeSpins,detectorMisses,arcadeSeq:meta.arcadeSeq+1,arcadeDelta:meta.arcadeDelta+settled.paid-stake,boost:settled.boost,boost5:settled.boost5,collectorXP,collectorCount,logoOddsCount,arcadeEarned:legacyArcadeEarned(meta)+settled.paid-stake,...(newBonus?{walk:{unlocked:true,claimed:false,deadline:0,level:rank.level,scenario:assignBonus()}}:{})};
    const after=rankAfter(saved,bank.courses,credits,next,rank);
@@ -471,7 +473,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   });
   quizCredits=result.credits;
   progress=result.snapshot;
-  return {balance:result.balance,roll:result.roll,arcadeWinStreak:result.arcadeWinStreak,logoOddsCount:result.logoOddsCount,newBonus:result.newBonus,retryBonus:result.retryBonus,paid:result.paid,boost:result.boost,boost5:result.boost5,rightBoost:result.rightBoost,multiplier:result.multiplier,levelUp:result.levelUp,catchXP:result.catchXP,sackPaid:result.sackPaid,collectorXP:result.collectorXP,collectorCount:result.collectorCount,freeSpin:result.freeSpin,freeSpins:result.freeSpins,freeAward:result.freeAward,detectorMisses:result.detectorMisses,detectorDrop:result.detectorDrop,regularBp:result.regularBp};
+  return {balance:result.balance,roll:result.roll,arcadeWinStreak:result.arcadeWinStreak,logoOddsCount:result.logoOddsCount,newBonus:result.newBonus,retryBonus:result.retryBonus,paid:result.paid,boost:result.boost,boost5:result.boost5,rightBoost:result.rightBoost,multiplier:result.multiplier,levelUp:result.levelUp,catchXP:result.catchXP,toolXP:result.toolXP,sackPaid:result.sackPaid,collectorXP:result.collectorXP,collectorCount:result.collectorCount,freeSpin:result.freeSpin,freeSpins:result.freeSpins,freeAward:result.freeAward,detectorMisses:result.detectorMisses,detectorDrop:result.detectorDrop,regularBp:result.regularBp};
  }
  async function buyShopItem(item){
   if(detail!=='profile'||!active()||!Object.hasOwn(SHOP_ITEMS,item))throw Error('This item is not available.');
