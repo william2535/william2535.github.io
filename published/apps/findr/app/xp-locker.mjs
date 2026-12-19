@@ -1,4 +1,4 @@
-import {EXPANDED_ITEMS} from './xp-expanded-catalog.mjs?findr_release=foundry-metalwork';
+import {EXPANDED_ITEMS} from './xp-expanded-catalog.mjs?findr_release=foundry-glasshouse';
 import {VEHICLE_WRAPS} from './xp-wraps.mjs?findr_release=marshwick-wraps';
 import {CASE_SKINS} from './xp-cases.mjs?findr_release=metal-finishes';
 import {CARGO_ITEMS} from './xp-cargo.mjs?findr_release=range-and-road';
@@ -166,6 +166,12 @@ export function lockerChange(meta,{type,id,slot,wrap},balance){
  return {cost:0,locker:{...locker,equipped}};
 }
 const geometry={
+ "seed-fans":(a,b)=>`radial-gradient(ellipse at 50% 110%,transparent 31%,${a} 33% 37%,transparent 39% 54%,${b} 56% 60%,transparent 62%) 0 0 / 36px 20px,radial-gradient(ellipse at 50% 110%,transparent 33%,${b} 35% 38%,transparent 40%) 18px 10px / 36px 20px`,
+ "folded-leaves":(a,b)=>`repeating-linear-gradient(140deg,transparent 0 6px,${a} 6px 7px,transparent 7px 15px),repeating-linear-gradient(40deg,transparent 0 6px,${b} 6px 7px,transparent 7px 15px),linear-gradient(90deg,transparent 49%,${b} 50% 51%,transparent 52%)`,
+ "fern-tab":(a,b)=>`radial-gradient(ellipse at 22% 20%,${a} 0 13%,transparent 15%) 0 0 / 22px 12px,radial-gradient(ellipse at 72% 79%,${b} 0 15%,transparent 17%) 6px 0 / 22px 12px,repeating-linear-gradient(90deg,transparent 0 11px,${b} 11px 12px,transparent 12px 22px)`,
+ "cracked-clay":(a,b)=>`repeating-conic-gradient(from 17deg at 70% 65%,${b} 0 2deg,transparent 2deg 56deg,${a} 56deg 58deg,transparent 58deg 120deg) 0 0 / 31px 23px,linear-gradient(130deg,transparent 15%,${b} 60%,transparent 85%)`,
+ "pollen-trail":(a,b)=>`radial-gradient(circle at 22% 27%,${a} 0 3%,transparent 4%) 0 0 / 61px 31px,radial-gradient(circle at 56% 68%,${b} 0 5%,transparent 6%) 6px 7px / 51px 40px,radial-gradient(ellipse at 10% 90%,${b},transparent 65%)`,
+ "trellis-shelf":(a,b)=>`repeating-linear-gradient(64deg,transparent 0 15px,${a} 15px 17px,transparent 17px 22px),repeating-linear-gradient(116deg,transparent 0 15px,${b} 15px 18px,transparent 18px 26px),radial-gradient(ellipse at bottom,${b},transparent 82%)`,
  "peened-satin":(a,b)=>`radial-gradient(ellipse at 15% 20%, ${a} 0 9%, transparent 10%) 0 0 / 19px 13px,radial-gradient(ellipse at 64% 80%, ${b} 0 9%, transparent 10%) 0 0 / 19px 13px,radial-gradient(ellipse at 72% 24%, ${a} 0 8%, transparent 9%) 2px 3px / 21px 17px`,
  "dual-file":(a,b)=>`repeating-linear-gradient(36deg,transparent 0 5px,${a} 5px 7px,transparent 7px 11px),repeating-linear-gradient(-51deg,transparent 0 8px,${b} 8px 10px,transparent 10px 15px)`,
  "relay-coils":(a,b)=>`radial-gradient(ellipse at 48% 68%,transparent 0 28%,${a} 29% 36%,transparent 37%) 0 0 / 16px 13px,radial-gradient(ellipse at 48% 30%,transparent 0 24%,${b} 25% 30%,transparent 31%) 8px 0 / 16px 13px`,

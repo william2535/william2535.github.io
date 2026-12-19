@@ -1,6 +1,6 @@
 import {makeShopIndex,isShopItem} from './xp-shop-index.mjs?findr_release=foundry';
 import {BREAK_SCENES,renderBreakScene} from './xp-breakroom-scenes.mjs?findr_release=studio-500';
-import {LOCKER_ITEMS,shelves,lookStyle} from './xp-locker.mjs?findr_release=foundry-metalwork';
+import {LOCKER_ITEMS,shelves,lookStyle} from './xp-locker.mjs?findr_release=foundry-glasshouse';
 export const SHOP_ITEMS=Object.freeze({
  ...BREAK_SCENES,
  beer:Object.freeze({name:'A beer',cost:50,icon:'🍺',action:'A sip of beer',end:'Pint break. Back to it?'}),

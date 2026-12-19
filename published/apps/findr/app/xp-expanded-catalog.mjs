@@ -222,5 +222,15 @@ const METAL_ITEMS=METAL_SERIES.flatMap(([id,slot,title,cost,description,motion])
   description:description+'.',ink,surface,flare,pattern:id,form:slot==='texture'?'soft':'bevel',
   ...(motion?{motion}:{}),edition,series:'Metalwork / '+title,collection:'Foundry',kind:surfaces[slot][0],
  })));
-export const EXPANDED_ITEMS=Object.freeze([...FOUNDATION_ITEMS,...PRINT_ITEMS,...METAL_ITEMS]);
+
+const GLASSHOUSE_FINISHES=[["spring-glaze","Spring Glaze","#b9ff9e","#193622","#7de268"],["plum-slip","Plum Slip","#ffd0fa","#3d1d3c","#f680dc"],["terracotta","Terracotta","#ffcf9e","#46281e","#fa905f"],["polar-lichen","Polar Lichen","#b2ecff","#173742","#61d9df"]];
+const GLASSHOUSE_SERIES=[["seed-fans","texture","Seed Fans",320,"Staggered Art Deco fans repeat behind the app cards",""],["folded-leaves","finish","Folded Leaves",285,"Crossing leaf veins catch the light across action buttons",""],["fern-tab","nav","Fern Imprint",305,"Alternating fronds mark the selected navigation tab",""],["cracked-clay","frame","Kiln Crackle",440,"Fine crazing edges the rank patch like fired glaze",""],["pollen-trail","banner","Pollen Trail",675,"Soft grains drift past the profile title and rank","drift"],["trellis-shelf","badge","Garden Trellis",385,"Angled latticework backs the shelf of earned patches",""]];
+
+const GLASSHOUSE_ITEMS=GLASSHOUSE_SERIES.flatMap(([id,slot,title,cost,description,motion])=>
+ GLASSHOUSE_FINISHES.map(([key,edition,ink,surface,flare],editionIndex)=>Object.freeze({
+  id:'foundry-glasshouse-'+id+'-'+key,slot,name:title+' · '+edition,cost:cost+editionIndex*18,
+  description:description+'.',ink,surface,flare,pattern:id,form:slot==='texture'?'soft':'bevel',
+  ...(motion?{motion}:{}),edition,series:'Glasshouse / '+title,collection:'Foundry',kind:surfaces[slot][0],
+ })));
+export const EXPANDED_ITEMS=Object.freeze([...FOUNDATION_ITEMS,...PRINT_ITEMS,...METAL_ITEMS,...GLASSHOUSE_ITEMS]);
 
