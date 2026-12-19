@@ -1,4 +1,4 @@
-import {EXPANDED_ITEMS} from './xp-expanded-catalog.mjs?findr_release=foundry-prints';
+import {EXPANDED_ITEMS} from './xp-expanded-catalog.mjs?findr_release=foundry-metalwork';
 import {VEHICLE_WRAPS} from './xp-wraps.mjs?findr_release=marshwick-wraps';
 import {CASE_SKINS} from './xp-cases.mjs?findr_release=metal-finishes';
 import {CARGO_ITEMS} from './xp-cargo.mjs?findr_release=range-and-road';
@@ -166,6 +166,14 @@ export function lockerChange(meta,{type,id,slot,wrap},balance){
  return {cost:0,locker:{...locker,equipped}};
 }
 const geometry={
+ "peened-satin":(a,b)=>`radial-gradient(ellipse at 15% 20%, ${a} 0 9%, transparent 10%) 0 0 / 19px 13px,radial-gradient(ellipse at 64% 80%, ${b} 0 9%, transparent 10%) 0 0 / 19px 13px,radial-gradient(ellipse at 72% 24%, ${a} 0 8%, transparent 9%) 2px 3px / 21px 17px`,
+ "dual-file":(a,b)=>`repeating-linear-gradient(36deg,transparent 0 5px,${a} 5px 7px,transparent 7px 11px),repeating-linear-gradient(-51deg,transparent 0 8px,${b} 8px 10px,transparent 10px 15px)`,
+ "relay-coils":(a,b)=>`radial-gradient(ellipse at 48% 68%,transparent 0 28%,${a} 29% 36%,transparent 37%) 0 0 / 16px 13px,radial-gradient(ellipse at 48% 30%,transparent 0 24%,${b} 25% 30%,transparent 31%) 8px 0 / 16px 13px`,
+ "brazed-inlays":(a,b)=>`repeating-linear-gradient(114deg,transparent 0 16px,${a} 16px 18px,transparent 18px 30px),repeating-linear-gradient(24deg,transparent 0 20px,${b} 20px 22px,transparent 22px 37px)`,
+ "enamel-ribs":(a,b)=>`repeating-linear-gradient(7deg,transparent 0 11px,${b} 11px 13px,transparent 13px 21px,${a} 21px 22px,transparent 22px 31px),linear-gradient(165deg,transparent 13%,${b} 36%,transparent 58%)`,
+ "lathe-track":(a,b)=>`repeating-linear-gradient(90deg,${a} 0 1px,transparent 1px 8px,${b} 8px 9px,transparent 9px 18px),linear-gradient(0deg,${b} 0 17%,transparent 17% 82%,${a} 82% 89%,transparent 89%)`,
+ "jig-pins":(a,b)=>`radial-gradient(circle at 50% 50%,${a} 0 10%,transparent 11% 22%,${b} 23% 26%,transparent 27%) 0 0 / 29px 21px,radial-gradient(circle at 50% 50%,${b} 0 12%,transparent 13%) 13px 10px / 29px 21px`,
+ "mill-swarf":(a,b)=>`radial-gradient(ellipse at 22% 24%,transparent 0 15%,${a} 16% 19%,transparent 20%) 0 0 / 63px 37px,radial-gradient(ellipse at 78% 67%,transparent 0 17%,${b} 18% 20%,transparent 21%) 4px 2px / 45px 42px`,
  "draft-cross":(a,b)=>`linear-gradient(90deg,transparent 49%,${a} 49% 51%,transparent 51%) 0 0/19px 19px,linear-gradient(0deg,transparent 49%,${b} 49% 51%,transparent 51%) 0 0/19px 19px`,
  "riveted-tiles":(a,b)=>`radial-gradient(circle,${a} 0 1px,transparent 2px) 2px 3px/26px 16px,linear-gradient(90deg,${b} 2px,transparent 2px) 0 0/26px 8px,linear-gradient(90deg,${b} 2px,transparent 2px) 13px 8px/26px 16px`,
  "film-perf":(a,b)=>`radial-gradient(ellipse,${a} 28%,${b} 32% 47%,transparent 48%) 0 0/12px 6px,repeating-linear-gradient(0deg,transparent 0 4px,${b} 4px 6px,transparent 6px 12px)`,

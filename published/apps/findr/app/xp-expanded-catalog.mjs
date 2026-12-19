@@ -213,4 +213,14 @@ const PRINT_ITEMS=PRINT_SERIES.flatMap(([id,slot,title,cost,description,motion])
   description:description+'.',ink,surface,flare,pattern:id,form:slot==='texture'?'soft':'bevel',
   ...(motion?{motion}:{}),edition,series:'Prints / '+title,collection:'Foundry',kind:surfaces[slot][0],
  })));
-export const EXPANDED_ITEMS=Object.freeze([...FOUNDATION_ITEMS,...PRINT_ITEMS]);
+const METAL_FINISHES=[["black-zinc","Black Zinc","#ddd9e1","#22212d","#a1a2c8"],["red-oxide","Red Oxide","#ffd2b4","#382219","#ee9063"],["naval-brass","Naval Brass","#ffe8aa","#373016","#c9a54c"],["petrol-steel","Petrol Steel","#a6fff0","#082d33","#4fc7c8"]];
+const METAL_SERIES=[["peened-satin","texture","Peened Satin",245,"Irregular round strikes and shallow dents spread across the app background",""],["dual-file","finish","Crossfile Knurl",295,"Offset fine cuts meet a wider cross-grain on action buttons",""],["relay-coils","nav","Relay Coils",340,"Alternating open loops mark the current navigation tab",""],["brazed-inlays","frame","Brazed Inlay",456,"Thin opposing seams cross the rank frame behind its icon and text",""],["enamel-ribs","cabinet","Enamel Ribs",490,"Broad dark ribs and narrow polished crests edge the arcade cabinet",""],["lathe-track","meter","Lathe Track",430,"Progress fills show a fine stepped gauge with contrasting tick marks",""],["jig-pins","badge","Jig Pins",380,"Offset pin heads and concentric holes sit on the badge shelf backing",""],["mill-swarf","banner","Swarf Ribbon",620,"Curled shavings drift over the profile title backing","drift"]];
+
+const METAL_ITEMS=METAL_SERIES.flatMap(([id,slot,title,cost,description,motion])=>
+ METAL_FINISHES.map(([key,edition,ink,surface,flare],editionIndex)=>Object.freeze({
+  id:'foundry-metal-'+id+'-'+key,slot,name:title+' · '+edition,cost:cost+editionIndex*22,
+  description:description+'.',ink,surface,flare,pattern:id,form:slot==='texture'?'soft':'bevel',
+  ...(motion?{motion}:{}),edition,series:'Metalwork / '+title,collection:'Foundry',kind:surfaces[slot][0],
+ })));
+export const EXPANDED_ITEMS=Object.freeze([...FOUNDATION_ITEMS,...PRINT_ITEMS,...METAL_ITEMS]);
+
