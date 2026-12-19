@@ -32,3 +32,5 @@
 
 .findr-reels[data-detector-stage] [data-detector-tier=violet]{background:radial-gradient(ellipse at 50% 40%,#4c2872,#0b0616 82%);color:#e1c2ff}
 .findr-reels[data-detector-stage] [data-detector-tier=gold]{background:radial-gradient(ellipse at 50% 40%,#704200,#120b00 82%);color:#ffeb9a}
+
+.findr-reels [data-detector-tier] b{font-size:clamp(.57rem,2.05vw,.82rem)}

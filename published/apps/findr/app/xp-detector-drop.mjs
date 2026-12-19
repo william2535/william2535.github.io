@@ -26,6 +26,7 @@ export function panelBadgeIds(courses,isEarned){
 export const regularMatchBp=earned=>[...earned].some(isRegularArcadeEmulator)?500:150;
 const oddsCount=n=>Number.isInteger(n)?Math.min(99,Math.max(0,n)):0;
 export const detectorChance=missed=>1+oddsCount(missed);
+const DETECTOR_RARES=[250000,500000];
 export function detectorXp(draw){
  const r=draw(10000);
  if(r<3600)return 5+draw(36);
@@ -35,11 +36,11 @@ export function detectorXp(draw){
  if(r<9970)return 351+draw(200);
  if(r<9999)return 551+draw(449);
  const rare=draw(25);
- return rare===0?5000:rare<=5?2500:1000;
+ return rare===0?DETECTOR_RARES[1]:rare<=5?DETECTOR_RARES[0]:1000;
 }
-export function detectorRoll(missed,draw){
+export function detectorRoll(missed,draw,reward=xp=>xp){
  if(draw(100)>=detectorChance(missed))return {missed:oddsCount(missed)+1,drop:null};
- const values=Array.from({length:9},()=>detectorXp(draw));
+ const values=Array.from({length:9},()=>reward(detectorXp(draw)));
  const keepN=4+draw(2),rows=values.map((_,i)=>i),keep=[];
  for(let i=0;i<keepN;i++)keep.push(rows.splice(draw(rows.length),1)[0]);
  return {missed:0,drop:{values,keep,total:keep.reduce((sum,i)=>sum+values[i],0)}};
@@ -73,7 +74,7 @@ function installDetector(slot,amount){
  }
  delete slot.dataset.empty;
  slot.dataset.detectorXp=String(amount);
- if(amount>=2500)slot.dataset.detectorTier=amount===5000?'gold':'violet';
+ if(amount>=100000)slot.dataset.detectorTier=amount===DETECTOR_RARES[1]||amount===200000?'gold':'violet';
  else delete slot.dataset.detectorTier;
  slot.setAttribute('aria-label','Smoke detector, '+fmt(amount)+' XP');
  slot.innerHTML=detector+'<b>'+fmt(amount)+' XP</b>';
@@ -82,7 +83,8 @@ function installDetector(slot,amount){
 
 // The bonus uses the original nine slots and the original three clipped tracks.
 // No overlay board, second payout or new RNG draw.
-export async function showDetectorDrop(scope,drop,cue,fallback=[]){
+export async function showDetectorDrop(scope,drop,cue,fallback=[],speed=1,reward=xp=>xp){
+ const delay=ms=>wait(ms/speed);
  const rack=scope.querySelector('.findr-reels'),card=scope.querySelector('.findr-arcade__card'),original=scope.querySelector('.findr-sack__engineer');
  const row=rack?.querySelector('.findr-reels__row'),label=rack?.querySelector('.findr-reels__label');
  const reels=[...(rack?.querySelectorAll('[data-arcade-reel]')??[])],tracks=reels.map(reel=>reel.querySelector('.findr-reel__track'));
@@ -144,7 +146,7 @@ export async function showDetectorDrop(scope,drop,cue,fallback=[]){
   const from=current.slice(),start=performance.now();
   function frame(now){
    if(!alive())return resolve();
-   const t=Math.min(1,(now-start)/duration),e=t*t*(3-2*t),n=from.map((v,i)=>v+(dest[i]-v)*e);
+   const t=Math.min(1,(now-start)*speed/duration),e=t*t*(3-2*t),n=from.map((v,i)=>v+(dest[i]-v)*e);
    const bob=walking?Math.abs(Math.sin(t*duration/79))*2.8:0;
    pose(n[0],n[1]-bob,n[2],n[3]-bob,0,walking&&t<1);
    if(t<1)requestAnimationFrame(frame);else resolve();
@@ -168,7 +170,7 @@ export async function showDetectorDrop(scope,drop,cue,fallback=[]){
     {opacity:.97,transform:`translate(${dx*w*.62}px,${dy*h*.34}px) scale(.87)`,offset:.28},
     {opacity:.90,transform:`translate(${dx*w}px,${dy*h*.76}px) scale(1.13)`,offset:.57},
     {opacity:0,transform:`translate(${dx*w*1.30}px,${dy*h-13}px) scale(1.31)`}
-   ],{duration:595,delay,fill:'both',easing:'ease-out'});
+   ],{duration:595/speed,delay:delay/speed,fill:'both',easing:'ease-out'});
    void a.finished.then(()=>g.remove(),()=>g.remove());
   }
  };
@@ -181,7 +183,7 @@ export async function showDetectorDrop(scope,drop,cue,fallback=[]){
    await move(standing(right,y),1270,true);
    for(const wave of [1,-1,1,-1,1,0]){
     if(!alive())return;
-    pose(...standing(right,y),wave);await wait(115);
+    pose(...standing(right,y),wave);await delay(115);
    }
   }
   for(const i of targets){
@@ -204,9 +206,9 @@ export async function showDetectorDrop(scope,drop,cue,fallback=[]){
     await move([actorX,actorY,x,y+7],i===targets[0]?540:270);
     if(!alive())return;
     cue('spray');puff(x,y,tile.width*.75,tile.height*.91);
-    await wait(268);if(!alive())return;
+    await delay(268);if(!alive())return;
     installDetector(slot,drop.values[i]);
-    await wait(340);
+    await delay(340);
     delete slot.dataset.testingTile;
    }else installDetector(slot,drop.values[i]);
   }
@@ -235,14 +237,14 @@ export async function showDetectorDrop(scope,drop,cue,fallback=[]){
     const strip=Array.from({length:9},(_,i)=>{
      const index=(i+col*2)%9;
      // Showcase the rare tiers on the passing strip only, never in the settled draw.
-     const amount=i===2?2500:i===5?5000:i%4===1||!tested.has(index)?undefined:drop.values[index];
+     const amount=i===2?reward(DETECTOR_RARES[0]):i===5?reward(DETECTOR_RARES[1]):i%4===1||!tested.has(index)?undefined:drop.values[index];
      const preview=newTile(col,i%3,amount);
      preview.setAttribute('aria-hidden','true');
      return preview;
     });
     const offset=(track.children.length+strip.length)*height;
     track.append(...strip,...tiles);
-    const ride=track.animate([{transform:'translateY(0)'},{transform:'translateY(-'+offset+'px)'}],{duration:1280+135*col,easing:'cubic-bezier(.32,.1,.32,1)',fill:'forwards'});
+    const ride=track.animate([{transform:'translateY(0)'},{transform:'translateY(-'+offset+'px)'}],{duration:(1280+135*col)/speed,easing:'cubic-bezier(.32,.1,.32,1)',fill:'forwards'});
     await ride.finished.catch(()=>{});ride.cancel();
    }
    track.replaceChildren(...tiles);

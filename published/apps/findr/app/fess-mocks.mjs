@@ -1,6 +1,6 @@
 import {createCourseLibrary} from './training-catalogue.mjs';
 import {createTrainingStore} from './training-store.mjs';
-import {quizRankIds,quizCompletionIds,perfectQuiz,paperRankIds,paperRankPass,revisionRankCredits,revisionRankXP,fieldRank,fieldRankTitle,renderXpRosette,rotateOffers,rankBucketIds,savedRevisionXP,captureRevisionAwards,nextCreditQuiz,registerRevisionReplay,rankCycle,rankAfter,settleLevelWallet,validOffer,FULL_PAPER_XP} from './training-ranks.mjs?findr_release=detector-drop';
+import {quizRankIds,quizCompletionIds,perfectQuiz,paperRankIds,paperRankPass,revisionRankCredits,revisionRankXP,fieldRank,fieldRankTitle,renderXpRosette,rotateOffers,rankBucketIds,savedRevisionXP,captureRevisionAwards,nextCreditQuiz,registerRevisionReplay,rankCycle,rankAfter,settleLevelWallet,validOffer,FULL_PAPER_XP} from './training-ranks.mjs?findr_release=fast-free';
 import {setting,setSetting,compareAndSetSetting} from './db.mjs';
 import {validateFessBank,createFessPersistence,createFessRun,answerFessQuestion,advanceFessQuestion,openFessWhy,fessScore,retryFessMissed,markFessUnderstood,confirmFessUnderstanding,fessUnderstanding} from './fess-mock-engine.mjs?findr_release=first-shot';
 import {createFessPaper,answerFessPaper,navigateFessPaper,finishFessPaper,paperRemainingMs,paperScore} from './fess-paper-engine.mjs';

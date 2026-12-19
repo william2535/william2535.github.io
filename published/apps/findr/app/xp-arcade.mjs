@@ -1,10 +1,12 @@
-import {isRegularArcadeEmulator,regularMatchBp,detectorChance,showDetectorDrop} from './xp-detector-drop.mjs?findr_release=sweep-variety';
+import {isRegularArcadeEmulator,regularMatchBp,detectorChance,showDetectorDrop} from './xp-detector-drop.mjs?findr_release=fast-free';
 export {isRegularArcadeEmulator};
 import {ARCADE_DEPTH} from './xp-arcade-depth.mjs?findr_release=reel-depth';
 import {ARCADE_PANELS} from './xp-arcade-catalogue.mjs?findr_release=bonus-countdown';
 export const ARCADE_STAKE=15;
 export const SLOT_PAYOUT=5000;
-export const FREE_SPIN_PRIZE=5;
+export const FREE_SPIN_PRIZE=10;
+export const freeSpinXP=xp=>Math.floor(xp*2/5);
+const FREE_SPIN_SPEED=1.75;
 export function arcadeFreeSpinTerms(roll,remaining){
  const freeSpin=remaining>0;
  const freeAward=!freeSpin&&roll.kind==='menu'&&isRegularArcadeEmulator(roll.panelId)?FREE_SPIN_PRIZE:0;
@@ -135,6 +137,7 @@ const reelRow=()=>`<div class="findr-reels" aria-label="Three reels; only the ce
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const reducedMotion=()=>!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 function spinAudio(){
+ let speed=1;
  // Open in the Spin gesture; unsupported or blocked audio never blocks a spin.
  const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;
  if(!Audio)return ()=>{};
@@ -149,7 +152,8 @@ function spinAudio(){
   tone.connect(gain);second.connect(gain);tone.start();second.start();
   document.addEventListener('visibilitychange',hidden);globalThis.addEventListener('hashchange',stop,{once:true});
  }catch{stop();return ()=>{};}
- return cue=>{
+ return (cue,rate)=>{
+  if(cue==='tempo'){speed=rate;return;}
   if(cue==='stop'){stop();return;}
   if(ctx.state!=='running'||document.hidden)return;
   const now=ctx.currentTime;
@@ -159,10 +163,10 @@ function spinAudio(){
    tone.frequency.setValueAtTime(95,now);
    second.frequency.setValueAtTime(153,now);
    for(let i=0;i<7;i++){
-    gain.gain.setTargetAtTime(.022,now+i*.085,.010);
-    gain.gain.setTargetAtTime(.003,now+i*.085+.032,.013);
+    gain.gain.setTargetAtTime(.022,now+i*.085/speed,.010);
+    gain.gain.setTargetAtTime(.003,now+i*.085/speed+.032,.013);
    }
-   gain.gain.setTargetAtTime(0,now+.62,.04);
+   gain.gain.setTargetAtTime(0,now+.62/speed,.04);
    return;
   }
   if(cue==='spray'){
@@ -173,10 +177,10 @@ function spinAudio(){
     for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
    }
    const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),envelope=ctx.createGain();
-   source.buffer=sprayNoise;filter.type='bandpass';filter.Q.value=.72;
+   source.buffer=sprayNoise;source.playbackRate.value=speed;filter.type='bandpass';filter.Q.value=.72;
    filter.frequency.setValueAtTime(3300,now);filter.frequency.exponentialRampToValueAtTime(2200,now+.39);
-   envelope.gain.setValueAtTime(0,now);envelope.gain.linearRampToValueAtTime(.17,now+.035);
-   envelope.gain.exponentialRampToValueAtTime(.08,now+.24);envelope.gain.linearRampToValueAtTime(0,now+.49);
+   envelope.gain.setValueAtTime(0,now);envelope.gain.linearRampToValueAtTime(.17,now+.035/speed);
+   envelope.gain.exponentialRampToValueAtTime(.08,now+.24/speed);envelope.gain.linearRampToValueAtTime(0,now+.49/speed);
    source.connect(filter);filter.connect(envelope);envelope.connect(ctx.destination);
    source.onended=()=>{source.disconnect();filter.disconnect();envelope.disconnect();};
    source.start(now);
@@ -212,7 +216,7 @@ function spinAudio(){
   gain.gain.setTargetAtTime(cue===2?.048:.033,now,.20);
  };
 }
-async function animateReels(scope,reels,cue,pickup){
+async function animateReels(scope,reels,cue,pickup,speed){
  const rack=scope.querySelector('.findr-reels'),windows=[...rack.querySelectorAll('[data-arcade-reel]')],columns=windowFaces(reels,pickup);
  const reduced=reducedMotion(),first=reels[0]===LOGO,second=reels[1]===LOGO;
  const durations=[650,first?2300:815,second?4350:first?2450:980];
@@ -236,7 +240,7 @@ async function animateReels(scope,reels,cue,pickup){
      const offset=(track.children.length+route.length)*height;
      track.insertAdjacentHTML('beforeend',route.map(p=>cell(p,'is-preview')).join('')+final);
      const ride=track.animate([{transform:'translateY(0)'},{transform:`translateY(-${offset}px)`}],
-      {duration:durations[i],easing:'cubic-bezier(.3,0,.27,1)',fill:'forwards'});
+      {duration:durations[i]/speed,easing:'cubic-bezier(.3,0,.27,1)',fill:'forwards'});
      await ride.finished.catch(()=>{});ride.cancel();
     }
    }
@@ -280,7 +284,7 @@ const collector=(xp,count)=>`<aside class="findr-sack" aria-label="Toolbag colle
  <circle data-sack-anchor cx="84" cy="81" r="1" fill="transparent"/>
  </svg>
  <div><small>TOOLBAG</small><strong data-sack-score>${fmt(xp)} XP</strong><small data-sack-count>${sackLabel(count)}</small></div></aside>`;
-async function collectSymbol(scope,cell){
+async function collectSymbol(scope,cell,speed){
  const symbol=cell.querySelector('img'),anchor=scope.querySelector('[data-sack-anchor]'),cup=scope.querySelector('[data-sack-cup]'),engineer=scope.querySelector('.findr-sack__engineer');
  if(!symbol||!anchor||!cup||!engineer||reducedMotion()||!symbol.animate||document.hidden)return;
  const pole=engineer.querySelector('[data-collector-pole]'),arm=engineer.querySelector('[data-collector-arm]');
@@ -310,7 +314,7 @@ async function collectSymbol(scope,cell){
   const step=now=>{
    if(!scope.isConnected||document.hidden){resolve();return;}
    began??=now;
-   const f=Math.min(1,(now-began)/ms),e=f*f*(3-2*f);
+   const f=Math.min(1,(now-began)*speed/ms),e=f*f*(3-2*f);
    place({x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e-Math.sin(f*Math.PI)*arc},.66,held);
    if(f<1)requestAnimationFrame(step);else resolve();
   };
@@ -324,23 +328,23 @@ async function collectSymbol(scope,cell){
   await tween(src,drop,400,true,21);
   if(!scope.isConnected||document.hidden)return;
   chip.setAttribute('transform',`translate(${drop.x} ${drop.y}) scale(.44)`);
-  await chip.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'}).finished.catch(()=>{});
+  await chip.animate([{opacity:1},{opacity:0}],{duration:120/speed,fill:'forwards'}).finished.catch(()=>{});
   await tween(drop,base,190,false,10);
  }finally{svg.remove();pole.removeAttribute('data-pole-lifted');arm?.classList.remove('is-reaching');symbol.style.removeProperty('visibility');}
 }
 const describe=(roll,receipt)=>{
  const boosted=receipt.multiplier>1?receipt.multiplier+'× boost · ':'';
  if(roll.kind==='pair')return 'Two matching panels. '+(receipt.freeSpin?'No XP spent.':'15 XP refunded.')+' 2× winnings for the next five spins.';
- if(roll.kind==='tool')return 'Tool caught! 200 XP added to the toolbag. It pays out when three FINDR logos land.';
+ if(roll.kind==='tool')return 'Tool caught! '+fmt(receipt.catchXP)+' XP added to the toolbag. It pays out when three FINDR logos land.';
  if(roll.kind==='catch')return 'Logo caught! '+fmt(receipt.catchXP)+' XP added to the toolbag.';
- if(roll.kind==='right-logo')return 'Right pair caught! '+fmt(receipt.catchXP)+' XP banked, 200 XP paid. 5× panel and jackpot prizes for your next three spins.';
+ if(roll.kind==='right-logo')return 'Right pair caught! '+fmt(receipt.catchXP)+' XP banked, '+fmt(receipt.paid)+' XP paid. 5× panel and jackpot prizes for your next three spins.';
  if(roll.kind==='logo'){
   const fill=receipt.retryBonus?'Three FINDR logos. Bonus Lab rematch!':receipt.newBonus?'Three FINDR logos! Bonus Lab unlocked.':'Three FINDR logos.';
   return fill+(receipt.freeSpin?' No XP spent.':' 15 XP returned.')+(receipt.sackPaid?' Toolbag prize: '+fmt(receipt.sackPaid)+' XP.':'');
  }
  if(roll.kind==='combo')return 'Same maker, three different emulators. '+(receipt.freeSpin?'Free spin: no XP spent.':'15 XP returned.');
  if(roll.kind==='jackpot')return boosted+'Jackpot: '+fmt(receipt.paid)+' XP paid.';
- if(receipt.freeAward)return panelsById.get(roll.panelId).title+' match! Five free spins unlocked and your stake was returned.';
+ if(receipt.freeAward)return panelsById.get(roll.panelId).title+' match! Ten free spins unlocked and your stake was returned.';
  if(roll.kind==='menu')return boosted+panelsById.get(roll.panelId).title+' match: '+fmt(receipt.paid)+' XP paid.';
  return roll.forcedLoss?(receipt.freeSpin?'Streak rule: no match. No XP spent.':'Streak rule: 15 XP lost. Normal odds have resumed.'):(receipt.freeSpin?'No match. No XP spent.':'No match.');
 };
@@ -361,14 +365,14 @@ export function renderXpArcade(balance,boost=0,collectorXP=0,collectorCount=0,bo
  <div class="findr-arcade__result" data-arcade-result="slot" role="status" aria-live="polite"></div>
  <button class="findr-shop-trigger" type="button" data-shop-open>Credit Shop</button>
  <details class="findr-arcade__paytable"><summary>Paytable &amp; odds</summary>
- <p>One linked draw across three reels. The centre row is the only payline. Completing a course on a regular emulator raises the overall regular-match chance from 1.5% to 5%. Earned badges double their panel’s matching weight within its pool. The three-logo chance is capped so the regular-match chance stays available. A paid spin costs 15 XP. Roll three of the same regular emulator on a paid spin and your 15 XP is returned, with five free spins instead of a panel XP prize. Free spins don’t cost XP or lower your level. They can pay the normal prizes, but don’t award another batch. Single logos and hand tools grow the toolbag without paying immediately. Each FINDR logo caught adds 1 percentage point to the next spin’s three-logo odds, capped to leave room for regular matches. The right-side pair adds 2 points. Hand tools and banked XP don’t affect the odds. Three FINDR logos reset the chance to 0.7%. The extra chance comes from ordinary panel matches. After five consecutive spins that pay more than 15 XP each, the next spin is a forced miss (15 XP charged if paid, 0 XP if free), regardless of the normal odds below. You’re warned before spinning. Refunds, catches and losses break the streak.</p>
- <ul><li><strong><span data-arcade-regular-odds>${oddsDisplay(logoOddsCount,regularBp).regular}</span> Regular-emulator match:</strong> a paid match refunds the stake and awards five free spins.</li>
- <li><strong><span data-arcade-panel-odds>${oddsDisplay(logoOddsCount,regularBp).panel}</span> Other panel match:</strong> three matching non-gallery panels, or any three-panel match on a free spin, pay 1 XP per published Menu Map entry. A regular-emulator match on a paid spin instead returns the stake and gives five free spins. Smaller maps land more often. Some matches pay less than the 15 XP stake.</li>
+ <p>One linked draw across three reels. The centre row is the only payline. Completing a course on a regular emulator raises the overall regular-match chance from 1.5% to 5%. Earned badges double their panel’s matching weight within its pool. The three-logo chance is capped so the regular-match chance stays available. A paid spin costs 15 XP. Roll three of the same regular emulator on a paid spin and your 15 XP is returned, with ten free spins instead of a panel XP prize. Free spins don’t cost XP or lower your level. They run at 1.75× speed and award 40% of new spin prizes (rounded down), including new toolbag finds. XP already in the toolbag pays out in full. Free spins don’t award another batch. Single logos and hand tools grow the toolbag without paying immediately. Each FINDR logo caught adds 1 percentage point to the next spin’s three-logo odds, capped to leave room for regular matches. The right-side pair adds 2 points. Hand tools and banked XP don’t affect the odds. Three FINDR logos reset the chance to 0.7%. The extra chance comes from ordinary panel matches. After five consecutive spins that pay more than 15 XP each, the next spin is a forced miss (15 XP charged if paid, 0 XP if free), regardless of the normal odds below. You’re warned before spinning. Refunds, catches and losses break the streak.</p>
+ <ul><li><strong><span data-arcade-regular-odds>${oddsDisplay(logoOddsCount,regularBp).regular}</span> Regular-emulator match:</strong> a paid match refunds the stake and awards ten free spins.</li>
+ <li><strong><span data-arcade-panel-odds>${oddsDisplay(logoOddsCount,regularBp).panel}</span> Other panel match:</strong> three matching non-gallery panels, pay 1 XP per published Menu Map entry. A three-panel match on a free spin pays 40% of that. A regular-emulator match on a paid spin instead returns the stake and gives ten free spins. Smaller maps land more often. Some matches pay less than the 15 XP stake.</li>
  <li><strong>8% Maker combo:</strong> three different models from one maker return 15 XP.</li>
  <li><strong><span data-arcade-logo-odds>${oddsDisplay(logoOddsCount,regularBp).bonus}</span> Three FINDR logos:</strong> three logos return 15 XP, pay out the toolbag, and can unlock the Bonus Lab. Another match can restart an unfinished challenge after time runs out, but the reward can only be claimed once per level.</li>
  <li><strong>0.05% Jackpot:</strong> three gold 5K tiles pay 5,000 XP total.</li><li><strong>5% Pair:</strong> exactly two identical panels refund 15 XP and give 2× panel and jackpot prizes on the next five spins. A new pair refreshes the boost to five; it doesn’t stack. Boosts count down on each spin, never multiply together, and don’t apply to refunds, the toolbag or Bonus Lab XP.</li><li><strong>4% Single FINDR logo:</strong> 2.3% left, 1% middle, 0.7% right (single-logo outcomes only). Bank 500–750 XP in the toolbag. It pays out only when three FINDR logos land.</li><li><strong>1% Right-side FINDR pair:</strong> get 200 XP, bank both logos and get 5× panel and jackpot prizes on the next three spins.</li><li><strong>10% Hand tool:</strong> one tool can land in any of the nine squares and banks 200 XP. Tools cannot form a match. Banked XP pays out with three FINDR logos.</li><li><strong>1.95% No match:</strong> lose the 15 XP stake without adding to the toolbag.</li></ul>
- <p><strong>Smoke Pole Sweep:</strong> starts at 1% and adds 1 percentage point after each spin without a sweep. It resets after a sweep. He smoke-tests five to nine panels; all nine happen on 2% of sweeps. Four or five detectors stay. Each kept detector has a 1 in 50,000 chance of 2,500 XP and a 1 in 250,000 chance of 5,000 XP. You’ll see those rare values in the reel preview even when they don’t land. Only stopped detectors add XP to the toolbag, not the wallet.</p>
- <details><summary>All panel payouts</summary><ul>${ARCADE_PANELS.map(p=>'<li>'+esc(p.title)+' · '+(isRegularArcadeEmulator(p.id)?'5 free spins on a paid match; ':'')+fmt(p.menus)+' XP'+(isRegularArcadeEmulator(p.id)?' on a free spin':'')+'</li>').join('')}</ul></details>
+ <p><strong>Smoke Pole Sweep:</strong> starts at 1% and adds 1 percentage point after each spin without a sweep. It resets after a sweep. He smoke-tests five to nine panels; all nine happen on 2% of sweeps. Four or five detectors stay. Each kept detector has a 1 in 50,000 chance of 250,000 XP and a 1 in 250,000 chance of 500,000 XP on a paid spin. Free-spin equivalents are 100,000 and 200,000 XP. You’ll see those rare values in the reel preview even when they don’t land. Only stopped detectors add XP to the toolbag, not the wallet.</p>
+ <details><summary>All panel payouts</summary><ul>${ARCADE_PANELS.map(p=>'<li>'+esc(p.title)+' · '+(isRegularArcadeEmulator(p.id)?'10 free spins on a paid match; ':'')+(!isRegularArcadeEmulator(p.id)?fmt(p.menus)+' XP paid spin; ':'')+fmt(freeSpinXP(p.menus))+' XP on a free spin'+'</li>').join('')}</ul></details>
  </details>
  <p class="findr-arcade__notice">In-app XP only. No purchases, trading or cash-out.</p></div></section>`;
 }
@@ -405,15 +409,17 @@ export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=
     const {reels,pickup,...receipt}=saved.roll;
     if(!Number.isSafeInteger(saved?.balance)||saved.balance<0)throw Error('Could not display the updated balance. Reopen your profile.');
     if(app.contains(scope)){
+     const speed=saved.freeSpin?FREE_SPIN_SPEED:1;
+     cue('tempo',speed);
      outlet.textContent='Reels spinning…';
      cue('roll');
-     await animateReels(scope,reels,cue,pickup);
+     await animateReels(scope,reels,cue,pickup,speed);
      if(receipt.kind==='tool'&&pickup){
       const reel=scope.querySelector('[data-arcade-reel="'+pickup.column+'"]');
       const caught=reel?.querySelectorAll('.findr-reel__symbol')[pickup.row];
       if(caught){
        cue('catch');
-       await collectSymbol(scope,caught);
+       await collectSymbol(scope,caught,speed);
        caught.setAttribute('data-collected','');
        caught.querySelector('img').style.visibility='hidden';
        caught.querySelector('span').textContent='Caught';
@@ -423,7 +429,7 @@ export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=
       for(const caught of scope.querySelectorAll('[data-symbol=findr-logo]')){
        cue('catch');
        const cell=caught.querySelector('.is-centre');
-       await collectSymbol(scope,cell);
+       await collectSymbol(scope,cell,speed);
        caught.setAttribute('data-sack-caught','');
        caught.setAttribute('aria-label','FINDR logo collected');
        cell.querySelector('span').textContent='Caught';
@@ -433,14 +439,14 @@ export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=
      if(saved.detectorDrop&&scope.isConnected&&!document.hidden){
       outlet.textContent='Smoke Pole Sweep!';
       const variety=[...ARCADE_PANELS].sort((a,b)=>depth(b)-depth(a)).slice(0,9);
-      await showDetectorDrop(scope,saved.detectorDrop,cue,variety);
+      await showDetectorDrop(scope,saved.detectorDrop,cue,variety,speed,saved.freeSpin?freeSpinXP:undefined);
      }
      if((saved.newBonus||saved.retryBonus)&&scope.isConnected&&!document.hidden){
       cue('bonus');
       const banner=document.createElement('div');banner.className='findr-arcade__bonus-reveal';
       banner.setAttribute('aria-hidden','true');banner.textContent='BONUS!';
       scope.append(banner);outlet.textContent=saved.retryBonus?'Bonus rematch.':'Bonus unlocked.';
-      try{await pause(reducedMotion()?300:720);}finally{banner.remove();}
+      try{await pause(reducedMotion()?300:720/speed);}finally{banner.remove();}
       saved.autoBonus=scope.isConnected&&!document.hidden;
      }
      if(saved.rightBoost&&scope.isConnected&&!document.hidden){
@@ -448,11 +454,11 @@ export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=
       const banner=document.createElement('div');banner.className='findr-arcade__bonus-reveal';
       banner.setAttribute('aria-hidden','true');banner.textContent='5× BOOST!';
       scope.append(banner);outlet.textContent='5× prizes for the next three spins.';
-      try{await pause(reducedMotion()?300:900);}finally{banner.remove();}
+      try{await pause(reducedMotion()?300:900/speed);}finally{banner.remove();}
      }
      if(scope.isConnected&&!document.hidden&&['menu','pair','combo','jackpot','logo'].includes(receipt.kind)&&!saved.newBonus&&!saved.retryBonus&&!saved.detectorDrop){
       cue('win');
-      await pause(330);
+      await pause(330/speed);
      }
      outlet.textContent=describe(receipt,saved)+(saved.detectorDrop?' Smoke Pole Sweep: +'+fmt(saved.detectorDrop.total)+' XP into the toolbag.':'')+(saved.levelUp?' Level '+saved.levelUp+' reached. Your XP carries over.':'');
     }
