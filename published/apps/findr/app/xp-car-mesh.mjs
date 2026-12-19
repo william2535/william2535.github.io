@@ -108,6 +108,20 @@ export function makeCarMesh(model,detail=true){
     continue;
    }
    const f=t*.69, dir=t, x1=x+s*.30,z0=z-(s===1?.64:.76);
+   if(d.style==='twin'&&s===-1){
+    // Two round, inset rear lenses distinguish the GT at chase distance.
+    // Keep the stack within the bumper silhouette, just outside the cap.
+    const y=f*w,zLens=z0-.03,segments=detail?18:12;
+    const disc=(radius,depth)=>Array.from({length:segments},(_,i)=>{
+     const a=i*2*Math.PI/segments;
+     return [x+s*depth,y+radius*Math.cos(a),zLens+radius*Math.sin(a)];
+    });
+    put(disc(.88,.190),'vent',[s,0,0]);
+    put(disc(.72,.222),'tail',[s,0,0]);
+    put(disc(.38,.249),'vent',[s,0,0]);
+    if(detail)put(disc(.18,.268),'chrome',[s,0,0]);
+    continue;
+   }
    if(d.style==='round'){
     const pts=[];for(let i=0;i<12;i++){const k=i*Math.PI/6;pts.push([x1,f*w+Math.cos(k)*.79,z0+Math.sin(k)*.70]);}
     put(pts,'chrome',[s,0,0]);
