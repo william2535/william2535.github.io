@@ -29,3 +29,6 @@
  .findr-reels[data-detector-stage=tap] .findr-reels__label{padding-top:38px}
 }
 @media(prefers-reduced-motion:reduce){.findr-reels[data-detector-stage=tap] .findr-reels__label{padding-top:0}}
+
+.findr-reels[data-detector-stage] [data-detector-tier=violet]{background:radial-gradient(ellipse at 50% 40%,#4c2872,#0b0616 82%);color:#e1c2ff}
+.findr-reels[data-detector-stage] [data-detector-tier=gold]{background:radial-gradient(ellipse at 50% 40%,#704200,#120b00 82%);color:#ffeb9a}

@@ -34,7 +34,8 @@ export function detectorXp(draw){
  if(r<9700)return 201+draw(150);
  if(r<9970)return 351+draw(200);
  if(r<9999)return 551+draw(449);
- return 1000;
+ const rare=draw(25);
+ return rare===0?5000:rare<=5?2500:1000;
 }
 export function detectorRoll(missed,draw){
  if(draw(100)>=detectorChance(missed))return {missed:oddsCount(missed)+1,drop:null};
@@ -48,12 +49,23 @@ const detector='<svg viewBox="0 0 64 51" aria-hidden="true" focusable="false"><e
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const fmt=n=>n.toLocaleString('en-GB');
 const moveOrder=[8,5,2,7,4,1,6,3,0];
+// Variation is presentation-only: always smoke-test every pre-settled paying detector.
+function chooseSweepTargets(keep,random=Math.random){
+ const n=random();
+ const count=n<.22?5:n<.60?6:n<.86?7:n<.98?8:9;
+ const selected=new Set(keep),spare=moveOrder.filter(i=>!selected.has(i));
+ while(selected.size<count&&spare.length){
+  selected.add(spare.splice(Math.floor(random()*spare.length),1)[0]);
+ }
+ return moveOrder.filter(i=>selected.has(i));
+}
 
 function installDetector(slot,amount){
  slot.dataset.sweepTile='';
  slot.removeAttribute('aria-hidden');
  if(amount===undefined){
   delete slot.dataset.detectorXp;
+  delete slot.dataset.detectorTier;
   slot.dataset.empty='';
   slot.setAttribute('aria-label','Empty');
   slot.replaceChildren();
@@ -61,6 +73,8 @@ function installDetector(slot,amount){
  }
  delete slot.dataset.empty;
  slot.dataset.detectorXp=String(amount);
+ if(amount>=2500)slot.dataset.detectorTier=amount===5000?'gold':'violet';
+ else delete slot.dataset.detectorTier;
  slot.setAttribute('aria-label','Smoke detector, '+fmt(amount)+' XP');
  slot.innerHTML=detector+'<b>'+fmt(amount)+' XP</b>';
  return slot;
@@ -76,6 +90,7 @@ export async function showDetectorDrop(scope,drop,cue,fallback=[]){
  if(!rack||!card||!row||!original||cells.length!==9||cells.some(x=>!x)||document.hidden||!scope.isConnected)return;
  const alive=()=>scope.isConnected&&!document.hidden;
  const motion=!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const targets=chooseSweepTargets(drop.keep),tested=new Set(targets);
  const previous=tracks.map(track=>track.innerHTML),beforeLabel=label?.textContent??'Centre row pays';
  const previousAria=rack.getAttribute('aria-label');
  rack.dataset.detectorStage='tap';
@@ -169,7 +184,7 @@ export async function showDetectorDrop(scope,drop,cue,fallback=[]){
     pose(...standing(right,y),wave);await wait(115);
    }
   }
-  for(const i of moveOrder){
+  for(const i of targets){
    if(!alive())return;
    const slot=cells[i],face=slot.dataset.face??'';
    // If the base spin left a logo, jackpot or tool here, show an emulator face
@@ -183,10 +198,10 @@ export async function showDetectorDrop(scope,drop,cue,fallback=[]){
     const {left,right,floor,root}=bearing(),tile=slot.getBoundingClientRect();
     const x=tile.left-root.left+tile.width/2,y=tile.top-root.top+tile.height*.46;
     const actorX=Math.max(left,Math.min(right,x-size()*.18)),actorY=floor-size()*1.04;
-    if(Math.abs(current[0]-actorX)>10)await move(standing(actorX,actorY),i===8?275:430,true);
+    if(Math.abs(current[0]-actorX)>10)await move(standing(actorX,actorY),i===targets[0]?275:430,true);
     if(!alive())return;
     slot.dataset.testingTile='';
-    await move([actorX,actorY,x,y+7],i===8?540:270);
+    await move([actorX,actorY,x,y+7],i===targets[0]?540:270);
     if(!alive())return;
     cue('spray');puff(x,y,tile.width*.75,tile.height*.91);
     await wait(268);if(!alive())return;
@@ -203,20 +218,31 @@ export async function showDetectorDrop(scope,drop,cue,fallback=[]){
   }
   rack.dataset.detectorStage='spin';performer.remove();rig.remove();delete card.dataset.detectorWalking;
   const survive=new Set(drop.keep);
+  for(const [i,slot] of cells.entries())if(!tested.has(i))installDetector(slot,undefined);
   const newTile=(col,r,amount)=>{
    const tile=cells[r*3+col].cloneNode(false);
    delete tile.dataset.face;
    return installDetector(tile,amount);
   };
-  if(motion)cue('roll');
+  if(motion){
+   if(label)label.textContent='Reel preview · only stopped detectors count';
+   cue('roll');
+  }
   await Promise.all(tracks.map(async(track,col)=>{
    const tiles=Array.from({length:3},(_,r)=>{const i=r*3+col;return newTile(col,r,survive.has(i)?drop.values[i]:undefined);});
    const height=track.firstElementChild.getBoundingClientRect().height;
    if(motion&&track.animate&&height>0){
-    const strip=Array.from({length:9},(_,i)=>newTile(col,i%3,i%4===1?undefined:drop.values[(i+col*2)%9]));
+    const strip=Array.from({length:9},(_,i)=>{
+     const index=(i+col*2)%9;
+     // Showcase the rare tiers on the passing strip only, never in the settled draw.
+     const amount=i===2?2500:i===5?5000:i%4===1||!tested.has(index)?undefined:drop.values[index];
+     const preview=newTile(col,i%3,amount);
+     preview.setAttribute('aria-hidden','true');
+     return preview;
+    });
     const offset=(track.children.length+strip.length)*height;
     track.append(...strip,...tiles);
-    const ride=track.animate([{transform:'translateY(0)'},{transform:'translateY(-'+offset+'px)'}],{duration:430+95*col,easing:'cubic-bezier(.26,.02,.22,1)',fill:'forwards'});
+    const ride=track.animate([{transform:'translateY(0)'},{transform:'translateY(-'+offset+'px)'}],{duration:1280+135*col,easing:'cubic-bezier(.32,.1,.32,1)',fill:'forwards'});
     await ride.finished.catch(()=>{});ride.cancel();
    }
    track.replaceChildren(...tiles);
