@@ -1,4 +1,4 @@
-import {caseEntry,renderCase} from './revision-casework.mjs';
+import {caseEntry,renderCase} from './revision-casework.mjs?findr_release=case-note-export';
 import {checked,references,units,workbook,finalQuestions,revision,recall} from './british-standards-data.mjs?findr_release=standards-revision';
 export const standardsRoute='#training/@standards';
 const key='findr:standards:2026-12:v1',examKey=key+':assessment';

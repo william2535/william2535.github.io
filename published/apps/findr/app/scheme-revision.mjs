@@ -1,4 +1,4 @@
-import {caseEntry,renderCase} from './revision-casework.mjs';
+import {caseEntry,renderCase} from './revision-casework.mjs?findr_release=case-note-export';
 import bafe from './bafe-content.mjs';
 import ssaib from './ssaib-content.mjs?findr_release=revision-depth';
 export const courses=[bafe,ssaib];
