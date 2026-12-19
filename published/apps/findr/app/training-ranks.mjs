@@ -1,4 +1,4 @@
-import {validLocker} from './xp-locker.mjs?findr_release=foundry';
+import {validLocker} from './xp-locker.mjs?findr_release=save-compat';
 import {paperScore} from './fess-paper-engine.mjs';
 import {lessonSummary,creditedTrainingTaskIds,getQuizRounds} from './training-engine.mjs?findr_release=course-task-xp';
 // Original FINDR Training artwork. This ladder is separate from Hub video XP.
@@ -136,7 +136,12 @@ export function validRankCycle(m){
  (m.badges===undefined||Array.isArray(m.badges)&&m.badges.length<=500&&new Set(m.badges.map(b=>b?.id)).size===m.badges.length&&m.badges.every(b=>typeof b?.id==='string'&&/^[a-z0-9][a-z0-9._:-]{0,159}$/i.test(b.id)&&Number.isSafeInteger(b.at)&&b.at>=0&&b.at<=8640000000000000))&&
  (m.walk===undefined||m.walk?.unlocked===true&&typeof m.walk.claimed==='boolean'&&Number.isSafeInteger(m.walk.deadline)&&m.walk.deadline>=0&&m.walk.deadline<=8640000000000000&&(m.walk.scenario===undefined||typeof m.walk.scenario==='string'&&/^[a-z0-9-]{1,40}$/.test(m.walk.scenario)));
 }
-export const rankCycle=practice=>validRankCycle(practice?.rankMeta)?practice.rankMeta:virginCycle;
+export function rankCycle(practice){
+ const value=practice?.rankMeta;
+ if(value===undefined)return virginCycle;
+ if(!validRankCycle(value))throw Error('FINDR couldn’t read the saved rank. Your data was left unchanged. Update FINDR and try again.');
+ return value;
+}
 export function romanPrestige(n){
  let out='';
  for(const [value,glyph] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]){

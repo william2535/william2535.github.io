@@ -126,12 +126,21 @@ const inventory=[
  ["front-desk","badge","Front Desk",445,"An ivory lozenge border over textured graphite.","#efe8df","#353232","knurl"],
 ];
 export const LOCKER_ITEMS=Object.freeze(Object.fromEntries([...inventory.map(([id,slot,name,cost,description,ink,surface,pattern,motion])=>Object.freeze({id,slot,name,cost,description,ink,surface,pattern,motion})),...STUDIO_ITEMS,...AMBIENT_ITEMS,...GARAGE_ITEMS,...RANGE_ITEMS,...CARGO_ITEMS,...CASE_SKINS,...EXPANDED_ITEMS].map(item=>[item.id,item])));
+// Saved identity is independent of this release’s catalogue. Unfamiliar
+// IDs are retained for newer clients, not treated as usable inventory.
+const legalSavedId=id=>typeof id==='string'&&/^[a-z0-9][a-z0-9._:-]{0,159}$/.test(id)&&!['constructor','prototype'].includes(id);
+const record=value=>value&&typeof value==='object'&&!Array.isArray(value);
+const maxSavedItems=20000;
 export function validLocker(value){
  if(value===undefined)return true;
- if(!value||typeof value!=='object'||!Array.isArray(value.owned)||value.owned.length>Object.keys(LOCKER_ITEMS).length||new Set(value.owned).size!==value.owned.length||!value.owned.every(id=>Object.hasOwn(LOCKER_ITEMS,id)))return false;
+ if(!record(value)||!Array.isArray(value.owned)||value.owned.length>maxSavedItems||!value.owned.every(legalSavedId))return false;
+ const owned=new Set(value.owned);
+ if(owned.size!==value.owned.length)return false;
  const {equipped,wraps}=value;
- if(wraps!==undefined&&(!wraps||typeof wraps!=='object'||Array.isArray(wraps)||Object.keys(wraps).length>GARAGE_ITEMS.length||!Object.entries(wraps).every(([car,id])=>value.owned.includes(car)&&LOCKER_ITEMS[car]?.slot==='garage'&&Object.hasOwn(VEHICLE_WRAPS,id)&&id!=='factory')))return false;
- return !!equipped&&typeof equipped==='object'&&!Array.isArray(equipped)&&Object.entries(equipped).every(([slot,id])=>Object.hasOwn(shelves,slot)&&value.owned.includes(id)&&LOCKER_ITEMS[id]?.slot===slot);
+ if(wraps!==undefined&&(!record(wraps)||Object.keys(wraps).length>maxSavedItems||!Object.entries(wraps).every(([car,id])=>
+  owned.has(car)&&legalSavedId(id)&&id!=='factory'&&(!Object.hasOwn(LOCKER_ITEMS,car)||LOCKER_ITEMS[car].slot==='garage'))))return false;
+ return !!record(equipped)&&Object.keys(equipped).length<=100&&Object.entries(equipped).every(([slot,id])=>
+  legalSavedId(slot)&&owned.has(id)&&(!Object.hasOwn(LOCKER_ITEMS,id)||LOCKER_ITEMS[id].slot===slot));
 }
 export function readLocker(meta){
  return meta?.locker&&validLocker(meta.locker)?meta.locker:{owned:[],equipped:{}};
@@ -221,7 +230,7 @@ export function lookStyle(item){
 export function applyLocker(meta,root=document.documentElement){
  const {equipped}=readLocker(meta);
  for(const slot of Object.keys(shelves)){
-  const attr='data-locker-'+slot,id=equipped[slot];
+  const attr='data-locker-'+slot,saved=equipped[slot],id=Object.hasOwn(LOCKER_ITEMS,saved)?saved:undefined;
   if(id)root.setAttribute(attr,id);
   else root.removeAttribute(attr);
   const item=LOCKER_ITEMS[id];
