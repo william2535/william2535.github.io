@@ -3091,6 +3091,116 @@
       "width": 2960,
       "height": 1668,
       "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HDW3541EM-S-S2_datasheet_20220415.pdf#page=2"
+    },
+    {
+      "id": "dahua-hfw3541e-as-s2-2p8mm",
+      "model": "Dahua IPC-HFW3541E-AS-S2",
+      "lens": "2.8 mm",
+      "angle": 111,
+      "verticalAngle": 58,
+      "width": 2960,
+      "height": 1668,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HFW3541E-S-S2_S2_datasheet_20221207.pdf#page=2"
+    },
+    {
+      "id": "dahua-hfw3541e-as-s2-3p6mm",
+      "model": "Dahua IPC-HFW3541E-AS-S2",
+      "lens": "3.6 mm",
+      "angle": 92,
+      "verticalAngle": 45,
+      "width": 2960,
+      "height": 1668,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HFW3541E-S-S2_S2_datasheet_20221207.pdf#page=2"
+    },
+    {
+      "id": "dahua-hfw3541e-as-s2-6mm",
+      "model": "Dahua IPC-HFW3541E-AS-S2",
+      "lens": "6 mm",
+      "angle": 57,
+      "verticalAngle": 30,
+      "width": 2960,
+      "height": 1668,
+      "source": "https://material.dahuasecurity.com/uploads/cpq/prm-os-srv-res/smart/datasheetzipfiles/IPC-HFW3541E-S-S2_S2_datasheet_20221207.pdf#page=2"
+    },
+    {
+      "id": "hanwha-xnv-c9083r-wide",
+      "model": "Hanwha Vision XNV-C9083R",
+      "lens": "4.4 mm wide",
+      "angle": 113,
+      "verticalAngle": 58,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://supportportal.hanwhavision.com/en-ca/products/XNV-C9083R-en"
+    },
+    {
+      "id": "hanwha-xnv-c9083r-tele",
+      "model": "Hanwha Vision XNV-C9083R",
+      "lens": "9.3 mm tele",
+      "angle": 47,
+      "verticalAngle": 26,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://supportportal.hanwhavision.com/en-ca/products/XNV-C9083R-en"
+    },
+    {
+      "id": "ipro-wv-s2536ltn-wide",
+      "model": "i-PRO WV-S2536LTN",
+      "lens": "9 mm wide · 16:9",
+      "angle": 36,
+      "verticalAngle": 20,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://i-pro.com/products_and_solutions/en/surveillance/products/wv-s2536ltn"
+    },
+    {
+      "id": "ipro-wv-s2536ltn-tele",
+      "model": "i-PRO WV-S2536LTN",
+      "lens": "21 mm tele · 16:9",
+      "angle": 15,
+      "verticalAngle": 9,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://i-pro.com/products_and_solutions/en/surveillance/products/wv-s2536ltn"
+    },
+    {
+      "id": "ipro-wv-s2536ltn-4x3-wide",
+      "model": "i-PRO WV-S2536LTN",
+      "lens": "9 mm wide · 4:3",
+      "angle": 27,
+      "verticalAngle": 20,
+      "width": 2048,
+      "height": 1536,
+      "source": "https://i-pro.com/products_and_solutions/en/surveillance/products/wv-s2536ltn"
+    },
+    {
+      "id": "ipro-wv-s2536ltn-4x3-tele",
+      "model": "i-PRO WV-S2536LTN",
+      "lens": "21 mm tele · 4:3",
+      "angle": 11,
+      "verticalAngle": 9,
+      "width": 2048,
+      "height": 1536,
+      "source": "https://i-pro.com/products_and_solutions/en/surveillance/products/wv-s2536ltn"
+    },
+    {
+      "id": "ipro-wv-s2572l-wide",
+      "model": "i-PRO WV-S2572L",
+      "lens": "4.3 mm wide",
+      "angle": 101,
+      "verticalAngle": 55,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://i-pro.com/products_and_solutions/en/surveillance/products/wv-s2572l"
+    },
+    {
+      "id": "ipro-wv-s2572l-tele",
+      "model": "i-PRO WV-S2572L",
+      "lens": "8.6 mm tele",
+      "angle": 52,
+      "verticalAngle": 29,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://i-pro.com/products_and_solutions/en/surveillance/products/wv-s2572l"
     }
   ]
 }

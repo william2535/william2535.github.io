@@ -1635,6 +1635,34 @@
         "example": 2.75,
         "note": "Outdoor high-mount profile. Manufacturer nominal maximum reach."
       }
+    },
+    {
+      "id": "optex-hx-40am",
+      "model": "OPTEX HX-40AM",
+      "kind": "pir",
+      "angle": 85,
+      "reachM": 12,
+      "source": "https://www.optex-europe.com/products/intrusion-detection/hx-40am",
+      "mount": {
+        "min": 2.5,
+        "max": 3,
+        "example": 2.75,
+        "note": "Hardwired high-mount PIR. Manufacturer nominal maximum reach."
+      }
+    },
+    {
+      "id": "optex-hx-40ram",
+      "model": "OPTEX HX-40RAM",
+      "kind": "pir",
+      "angle": 85,
+      "reachM": 12,
+      "source": "https://www.optex-europe.com/products/intrusion-detection/hx-40ram",
+      "mount": {
+        "min": 2.5,
+        "max": 3,
+        "example": 2.75,
+        "note": "Battery-powered high-mount PIR. Manufacturer nominal maximum reach."
+      }
     }
   ]
 }
