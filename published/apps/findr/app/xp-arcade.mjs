@@ -1,4 +1,4 @@
-import {isRegularArcadeEmulator,regularMatchBp,detectorChance,showDetectorDrop} from './xp-detector-drop.mjs?findr_release=detector-drop';
+import {isRegularArcadeEmulator,regularMatchBp,detectorChance,showDetectorDrop} from './xp-detector-drop.mjs?findr_release=detector-inline';
 export {isRegularArcadeEmulator};
 import {ARCADE_DEPTH} from './xp-arcade-depth.mjs?findr_release=reel-depth';
 import {ARCADE_PANELS} from './xp-arcade-catalogue.mjs?findr_release=bonus-countdown';
@@ -199,6 +199,9 @@ async function animateReels(scope,reels,cue,pickup){
  const rack=scope.querySelector('.findr-reels'),windows=[...rack.querySelectorAll('[data-arcade-reel]')],columns=windowFaces(reels,pickup);
  const reduced=reducedMotion(),first=reels[0]===LOGO,second=reels[1]===LOGO;
  const durations=[650,first?2300:815,second?4350:first?2450:980];
+ delete rack.dataset.detectorStage;
+ rack.setAttribute('aria-label','Three reels; only the centre row counts');
+ const payline=rack.querySelector('.findr-reels__label');if(payline)payline.textContent='Centre row pays';
  rack.dataset.result='rolling';
  const suspense=(step)=>{
   if(step)rack.dataset.focusReel=String(step);
@@ -430,7 +433,7 @@ export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=
       scope.append(banner);outlet.textContent='5× prizes for the next three spins.';
       try{await pause(reducedMotion()?300:900);}finally{banner.remove();}
      }
-     if(scope.isConnected&&!document.hidden&&['menu','pair','combo','jackpot','logo'].includes(receipt.kind)&&!saved.newBonus&&!saved.retryBonus){
+     if(scope.isConnected&&!document.hidden&&['menu','pair','combo','jackpot','logo'].includes(receipt.kind)&&!saved.newBonus&&!saved.retryBonus&&!saved.detectorDrop){
       cue('win');
       await pause(330);
      }

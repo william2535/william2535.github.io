@@ -48,72 +48,122 @@ const detector='<svg viewBox="0 0 64 51" aria-hidden="true" focusable="false"><e
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const fmt=n=>n.toLocaleString('en-GB');
 const moveOrder=[6,7,8,5,4,3,0,1,2];
-/** Reel theatre only. The persisted spin receipt already contains the outcome. */
+
+function installDetector(slot,amount){
+ slot.dataset.sweepTile='';
+ slot.removeAttribute('aria-hidden');
+ if(amount===undefined){
+  delete slot.dataset.detectorXp;
+  slot.dataset.empty='';
+  slot.setAttribute('aria-label','Empty');
+  slot.replaceChildren();
+  return slot;
+ }
+ delete slot.dataset.empty;
+ slot.dataset.detectorXp=String(amount);
+ slot.setAttribute('aria-label','Smoke detector, '+fmt(amount)+' XP');
+ slot.innerHTML=detector+'<b>'+fmt(amount)+' XP</b>';
+ return slot;
+}
+
+// The bonus uses the original nine slots and the original three clipped tracks.
+// No overlay board, second payout or new RNG draw.
 export async function showDetectorDrop(scope,drop,cue,fallback=[]){
- const rack=scope.querySelector('.findr-reels'),original=scope.querySelector('.findr-sack__engineer');
- if(!rack||!original||document.hidden||!scope.isConnected)return;
+ const rack=scope.querySelector('.findr-reels'),card=scope.querySelector('.findr-arcade__card'),original=scope.querySelector('.findr-sack__engineer');
+ const row=rack?.querySelector('.findr-reels__row'),label=rack?.querySelector('.findr-reels__label');
+ const reels=[...(rack?.querySelectorAll('[data-arcade-reel]')??[])],tracks=reels.map(reel=>reel.querySelector('.findr-reel__track'));
+ const cells=drop.values.map((_,i)=>tracks[i%3]?.children[Math.floor(i/3)]);
+ if(!rack||!card||!row||!original||cells.length!==9||cells.some(x=>!x)||document.hidden||!scope.isConnected)return;
+ const alive=()=>scope.isConnected&&!document.hidden;
  const motion=!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
- const stage=document.createElement('div');
- stage.className='findr-detector-stage';stage.setAttribute('data-detector-stage','');
- stage.setAttribute('role','group');stage.setAttribute('aria-label','Smoke Pole Sweep');
- const heading=document.createElement('strong');heading.textContent='SMOKE POLE SWEEP';
- heading.className='findr-detector-title';
- const grid=document.createElement('div');grid.className='findr-detector-grid';
- const parts=[...rack.querySelectorAll('[data-arcade-reel]')].map(n=>[...n.querySelectorAll('.findr-reel__symbol')]);
- const cells=drop.values.map((amount,i)=>{
-  const slot=document.createElement('div');slot.className='findr-detector-cell';
-  const source=parts[i%3]?.[Math.floor(i/3)],img=source?.querySelector('img');
-  if(img&&!/^(findr-|tool-)/.test(source.dataset.face??''))slot.append(img.cloneNode(true));
-  else if(fallback[i]){const replacement=document.createElement('img');replacement.src='./panels/'+encodeURIComponent(fallback[i].image);replacement.alt='';slot.append(replacement);}
-  else slot.textContent='FINDR';
-  grid.append(slot);return slot;
- });
- const engineer=original.cloneNode(true);
- engineer.classList.remove('findr-sack__engineer');engineer.classList.add('findr-detector-engineer');
- const pole=engineer.querySelector('[data-collector-pole]');pole?.setAttribute('style','visibility:hidden');
+ const previous=tracks.map(track=>track.innerHTML),beforeLabel=label?.textContent??'Centre row pays';
+ const previousAria=rack.getAttribute('aria-label');
+ rack.dataset.detectorStage='tap';
+ const top=document.querySelector('body > .header')?.getBoundingClientRect().bottom??0,area=rack.getBoundingClientRect();
+ if(area.top<top+8||area.bottom>innerHeight-8){
+  const target=top+Math.max(8,(innerHeight-top-area.height)/2);
+  globalThis.scrollBy({top:area.top-target,behavior:'instant'});
+ }
+ rack.setAttribute('aria-label','Smoke Pole Sweep on the three Arcade reels');
+ if(label)label.textContent='Smoke Pole Sweep';
+ const performer=original.cloneNode(true);
+ performer.classList.remove('findr-sack__engineer');performer.classList.add('findr-detector-performer');
+ performer.setAttribute('aria-hidden','true');
+ performer.querySelector('[data-collector-pole]')?.setAttribute('visibility','hidden');
  const ns='http://www.w3.org/2000/svg',rig=document.createElementNS(ns,'svg');
  rig.classList.add('findr-detector-rig');rig.setAttribute('aria-hidden','true');
  rig.innerHTML='<line stroke="#ff747b" stroke-width="3" stroke-linecap="round"/><g><path d="M-9-2H9L6 9Q0 12-6 9Z" fill="#c73340" stroke="#ff9893"/><ellipse cy="-2" rx="9" ry="3" fill="#371921" stroke="#ffa49b"/></g>';
  const shaft=rig.querySelector('line'),tester=rig.querySelector('g');
- const footer=document.createElement('span');footer.className='findr-detector-footer';footer.setAttribute('role','status');footer.textContent='The engineer is checking all nine panels…';
- stage.append(heading,grid,rig,engineer,footer);document.body.append(stage);
- const alive=()=>scope.isConnected&&!document.hidden;
- const install=(slot,amount)=>{slot.removeAttribute('data-empty');slot.dataset.detectorXp=String(amount);slot.innerHTML=detector+'<b>'+fmt(amount)+' XP</b>';};
- const pose=(x,y,contact=false)=>{
-  engineer.style.transform='translate('+x+'px,'+y+'px)';
-  shaft.setAttribute('x1',x+20);shaft.setAttribute('y1',y+27);
-  shaft.setAttribute('x2',x-9);shaft.setAttribute('y2',y+(contact?-1:13));
-  tester.setAttribute('transform','translate('+(x-9)+' '+(y+(contact?-8:6))+')');
+ const pose=(x,y,tx,ty)=>{
+  performer.style.transform='translate('+x+'px,'+y+'px)';
+  shaft.setAttribute('x1',x+21);shaft.setAttribute('y1',y+29);
+  shaft.setAttribute('x2',tx);shaft.setAttribute('y2',ty+5);
+  tester.setAttribute('transform','translate('+tx+' '+ty+')');
  };
+ let finished=false;
  try{
-  const board=stage.getBoundingClientRect();
   if(motion){
-   pose(board.width*.13,board.height-25);
-   engineer.animate?.([{translate:'0 12px',opacity:0},{translate:'0 -14px',opacity:1},{translate:'0 0',opacity:1}],{duration:280,easing:'ease-out'});
-   await wait(165);
+   // Launch from the existing toolbag; hide the original only while its copy walks the machine.
+   const home=original.getBoundingClientRect(),root=card.getBoundingClientRect();
+   pose(home.left-root.left,home.top-root.top,home.left-root.left+10,home.top-root.top+10);
+   card.append(rig,performer);card.dataset.detectorWalking='';
+   performer.animate?.([{translate:'0 7px'},{translate:'0 -12px'},{translate:'0 0'}],{duration:240,easing:'ease-out'});
+   await wait(140);
   }
   for(const i of moveOrder){
    if(!alive())return;
-   if(motion){
-    const spot=cells[i].getBoundingClientRect(),root=stage.getBoundingClientRect();
-    const x=spot.left-root.left+spot.width*.51+9,y=spot.top-root.top+spot.height*.42+10;
-    pose(x+5,y+13);await wait(104);pose(x,y,true);await wait(45);
-    cue('thump');grid.animate?.([{translate:'0 0'},{translate:'-3px 1px'},{translate:'3px 0'},{translate:'0 0'}],{duration:110});
+   const slot=cells[i],face=slot.dataset.face??'';
+   // If the base spin left a logo, jackpot or tool here, show an emulator face
+   // in this same slot for the tester to hit. Ordinary emulator faces stay put.
+   if(fallback[i]&&(!slot.querySelector('img')||/^(findr-|tool-)/.test(face))){
+    const pic=document.createElement('img'),name=document.createElement('span');
+    pic.src='./panels/'+encodeURIComponent(fallback[i].image);pic.alt='';name.textContent=fallback[i].title.split(' · ').at(-1);
+    slot.replaceChildren(pic,name);
    }
-   install(cells[i],drop.values[i]);
-   if(motion)await wait(100);
-  }
-  footer.textContent='Detector reels spinning…';
-  engineer.hidden=true;rig.style.visibility='hidden';
-  if(motion){
-   const spin=grid.animate?.([{translate:'0 -10px',filter:'blur(0)'},{translate:'0 6px',filter:'blur(3px)'},{translate:'0 0',filter:'blur(0)'}],{duration:290,iterations:2,easing:'ease-in-out'});
-   await spin?.finished.catch(()=>{});
+   if(motion){
+    const tile=slot.getBoundingClientRect(),root=card.getBoundingClientRect();
+    const x=tile.left-root.left+tile.width/2,y=tile.top-root.top+tile.height*.43;
+    pose(x+7,y+5,x-9,y+11);await wait(118);
+    pose(x+9,y+4,x,y);await wait(42);if(!alive())return;
+    cue('thump');row.animate?.([{translate:'0 0'},{translate:'-3px 1px'},{translate:'3px 0'},{translate:'0 0'}],{duration:125});
+   }
+   installDetector(slot,drop.values[i]);
+   if(motion)await wait(76);
   }
   if(!alive())return;
-  const survivors=new Set(drop.keep);
-  cells.forEach((slot,i)=>{if(!survivors.has(i)){delete slot.dataset.detectorXp;slot.dataset.empty='';slot.textContent='—';}});
-  footer.textContent='+'+fmt(drop.total)+' XP into the toolbag';
+  rack.dataset.detectorStage='spin';performer.remove();rig.remove();delete card.dataset.detectorWalking;
+  const survive=new Set(drop.keep);
+  const newTile=(col,r,amount)=>{
+   const tile=cells[r*3+col].cloneNode(false);
+   delete tile.dataset.face;
+   return installDetector(tile,amount);
+  };
+  if(motion)cue('roll');
+  await Promise.all(tracks.map(async(track,col)=>{
+   const tiles=Array.from({length:3},(_,r)=>{const i=r*3+col;return newTile(col,r,survive.has(i)?drop.values[i]:undefined);});
+   const height=track.firstElementChild.getBoundingClientRect().height;
+   if(motion&&track.animate&&height>0){
+    const strip=Array.from({length:9},(_,i)=>newTile(col,i%3,i%4===1?undefined:drop.values[(i+col*2)%9]));
+    const offset=(track.children.length+strip.length)*height;
+    track.append(...strip,...tiles);
+    const ride=track.animate([{transform:'translateY(0)'},{transform:'translateY(-'+offset+'px)'}],{duration:430+95*col,easing:'cubic-bezier(.26,.02,.22,1)',fill:'forwards'});
+    await ride.finished.catch(()=>{});ride.cancel();
+   }
+   track.replaceChildren(...tiles);
+   reels[col].setAttribute('aria-label','Detector reel '+(col+1));
+  }));
+  if(!alive())return;
+  finished=true;
+  rack.dataset.detectorStage='settled';
+  if(label)label.textContent='+'+fmt(drop.total)+' XP into the toolbag';
   cue('win');
-  await wait(motion?1000:350);
- }finally{stage.remove();}
+ }finally{
+  performer.remove();rig.remove();delete card.dataset.detectorWalking;
+  if(!finished){
+   tracks.forEach((track,i)=>{track.innerHTML=previous[i];});
+   delete rack.dataset.detectorStage;
+   if(label)label.textContent=beforeLabel;
+   if(previousAria)rack.setAttribute('aria-label',previousAria);
+  }
+ }
 }
