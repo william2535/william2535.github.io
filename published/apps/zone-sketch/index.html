@@ -5428,8 +5428,9 @@ async function showFloor(id){const f=state.floors.find(f=>f.id===id);if(!f)retur
  changed();
  if(failed)uiNotice("Floor plan couldn't load","The saved plan image and edits are unchanged. Switch floors and try again.");
 }
-// Viewing another floor is navigation, not a drawing edit.
-async function navigateFloor(id){if(id===state.activeFloor||!state.floors.some(f=>f.id===id))return;syncFloor();await showFloor(id)}
+// Roll back any in-progress drag while its original floor is still active.
+// Navigation must not commit the preview or add a drawing history step.
+async function navigateFloor(id){if(id===state.activeFloor||!state.floors.some(f=>f.id===id))return;cancelInterruptedPlanGesture();syncFloor();await showFloor(id)}
 $('floorSelect').onchange=e=>navigateFloor(e.target.value);
 $('addFloor').onclick=()=>{closeToolMenus();const names=['Ground floor','First floor','Second floor','Third floor','Fourth floor'];$('floorPreset').value=names.find(n=>!state.floors.some(f=>f.name===n))||'Custom';$('floorName').hidden=$('floorPreset').value!=='Custom';$('floorName').value='';$('floorCopy').checked=false;renderFloorPresets();$('floorModal').classList.add('open')};
 $('floorPreset').onchange=()=>{$('floorName').hidden=$('floorPreset').value!=='Custom'};
