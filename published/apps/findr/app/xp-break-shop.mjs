@@ -1,5 +1,5 @@
 import {BREAK_SCENES,renderBreakScene} from './xp-breakroom-scenes.mjs?findr_release=studio-500';
-import {LOCKER_ITEMS,shelves,lookStyle} from './xp-locker.mjs?findr_release=motor-club';
+import {LOCKER_ITEMS,shelves,lookStyle} from './xp-locker.mjs?findr_release=range-and-road';
 export const SHOP_ITEMS=Object.freeze({
  ...BREAK_SCENES,
  beer:Object.freeze({name:'A beer',cost:50,icon:'🍺',action:'A sip of beer',end:'Pint break. Back to it?'}),
@@ -75,9 +75,9 @@ const sample=item=>{
  return `<div class="locker-preview" data-locker-${item.slot}="${item.id}" ${item.pattern?'data-locker-pattern-'+item.slot:''} ${item.motion?'data-locker-motion="'+item.motion+'"':''} ${item.form?'data-locker-form-'+item.slot+'="'+item.form+'"':''} style="--sample:${item.ink};--sample-bg:${item.surface};${lookStyle(item)}" aria-hidden="true">${samples[item.slot]}</div>`;
 };
 const picks=['blue-leopard','electric-blue','studio-leopard-wall-cobalt','studio-leopard-motion-cobalt','studio-mirror-sweep-cobalt','aurora-banner','soft-grain','blueprint','diamond-cut','copper-bus','knurled','sonar-banner','deco-banner','prism-meter','velvet-case','paper-trail','shift-note'].filter(id=>Object.hasOwn(LOCKER_ITEMS,id));
-const {garage,...shopShelves}=shelves;
+const {garage,range,cargo,...shopShelves}=shelves;
 const titles={featured:'Showcase',all:'All unlocks',...shopShelves,owned:'Owned',applied:'Applied',break:'Break room'};
-const marketCount=items=>items.filter(i=>i.slot!=='garage').length;
+const marketCount=items=>items.filter(i=>i.slot!=='garage'&&i.slot!=='range'&&i.slot!=='cargo').length;
 const marketHero=`<section class="market-hero" aria-label="FINDR Shop showcase"><div class="market-hero-copy"><small>THE ENGINEER’S EMPORIUM · ${marketCount(Object.values(LOCKER_ITEMS))} UNLOCKS</small><b>Stuff you never knew you needed.</b><p>Pay with XP. Delivered instantly. No one leaves a card through your door.</p><button type="button" data-market-dept="all">Browse all unlocks <span aria-hidden="true">→</span></button></div><div class="market-parcel" aria-hidden="true"><span>FRAGILE</span><b>findr</b><span>↑ THIS WAY UP</span><i></i></div></section>`;
 const showDept=['ambient','theme','finish','banner','cabinet','kit'];
 const marketNav=(shelf,owned,browsable)=>`<nav aria-label="XP Shop views" class="locker-nav market-depts">
@@ -86,7 +86,7 @@ const marketNav=(shelf,owned,browsable)=>`<nav aria-label="XP Shop views" class=
  <button type="button" data-shop-tab="break" aria-pressed="${shelf==='break'}">Break room</button>
  <button type="button" data-shop-tab="owned" aria-pressed="${shelf==='owned'}">My Locker <span>${owned}</span></button>
  <button type="button" data-shop-tab="applied" aria-pressed="${shelf==='applied'}">Fitted</button>
- <a href="#training/@profile/garage">Motor Club ↗</a>
+ <a href="#training/@profile/garage">Motor Club ↗</a><a href="#training/@profile/range">Target Range ↗</a><a href="#training/@profile/cargo">Cargo ↗</a>
  </nav>`;
 
 const PAGE_SIZE=12;
@@ -108,7 +108,7 @@ export function createXpBreakShop({app,balance,purchase,locker,preview,canOpen})
   const host=dialog.querySelector('[data-shop-results]');
   const {owned,equipped}=state();
   const terms=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const inventory=Object.values(LOCKER_ITEMS).filter(i=>i.slot!=='garage');
+  const inventory=Object.values(LOCKER_ITEMS).filter(i=>i.slot!=='garage'&&i.slot!=='range'&&i.slot!=='cargo');
   let items=terms.length&&['all','featured'].includes(shelf)?inventory:shelf==='featured'?picks.map(id=>LOCKER_ITEMS[id]):inventory.filter(item=>shelf==='owned'?owned.includes(item.id):shelf==='applied'?equipped[item.slot]===item.id:shelf==='all'||item.slot===shelf);
   items=items.filter(i=>terms.every(term=>`${i.name} ${i.description} ${i.pattern??''} ${i.edition??''} ${shelves[i.slot]}`.toLowerCase().includes(term)));
   if(sort==='price-up')items.sort((a,b)=>a.cost-b.cost||a.name.localeCompare(b.name,'en'));
@@ -138,7 +138,7 @@ export function createXpBreakShop({app,balance,purchase,locker,preview,canOpen})
   const {owned}=state(),browsable=!['owned','applied','break'].includes(shelf);
   const options=Object.entries(titles).filter(([key])=>!['owned','applied','break'].includes(key)).map(([key,title])=>`<option value="${key}"${(browsable?shelf:browsing)===key?' selected':''}>${title}</option>`).join('');
   const sorts={featured:'Featured', 'price-up':'XP: low to high','price-down':'XP: high to low',name:'Name: A–Z'};
-  dialog.querySelector('[data-shop-body]').innerHTML=marketNav(shelf,owned.filter(id=>LOCKER_ITEMS[id]?.slot!=='garage').length,browsable)+`<div class="market-content">
+  dialog.querySelector('[data-shop-body]').innerHTML=marketNav(shelf,owned.filter(id=>!['garage','range','cargo'].includes(LOCKER_ITEMS[id]?.slot)).length,browsable)+`<div class="market-content">
    ${shelf==='break'?'':`<div class="locker-toolbar market-toolbar">${browsable?`<select aria-label="Collection" data-shop-collection>${options}</select>`:''}<div class="market-search"><input type="search" aria-label="Search unlocks" placeholder="Search FINDR" data-shop-search autocomplete="off"><button type="button" data-market-search aria-label="Show search results"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg></button></div><select class="market-sort" aria-label="Sort unlocks" data-market-sort>${Object.entries(sorts).map(([id,name])=>`<option value="${id}"${id===sort?' selected':''}>${name}</option>`).join('')}</select></div>`}
    <div data-market-hero hidden>${marketHero}</div><div data-shop-results></div></div>`;
   const field=dialog.querySelector('[data-shop-search]');

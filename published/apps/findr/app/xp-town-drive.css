@@ -61,3 +61,14 @@
 .garage-3d-canvas:focus-visible{outline:2px solid #ffe4ad}
 @media(max-height:520px) and (orientation:landscape){.garage-3d-canvas,[data-garage-showcase-canvas]{height:clamp(155px,43dvh,260px)}}
 .town-drive__keys :is([data-town-ctrl=left],[data-town-ctrl=right]){font-family:system-ui,sans-serif;font-size:1.52rem;line-height:.8}
+
+/* Keep long presses and multi-touch pedals inside the driving input surface. */
+.town-drive .town-drive__foot,.town-drive .town-drive__foot button,.town-drive .town-drive__foot button *{
+ -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none
+}
+.town-drive .town-drive__keys,.town-drive .town-drive__keys button{touch-action:none;overscroll-behavior:contain}
+.town-drive .town-drive__foot button{ -webkit-tap-highlight-color:transparent }
+.town-drive__stage{background:#101d2d}
+.town-drive__hud{backdrop-filter:blur(4px);background:#101927e0}
+.town-drive__hud span{color:#fff0bc;text-shadow:0 0 18px #eabf6959}
+.town-drive__mini{border-color:#c2b493}

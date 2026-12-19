@@ -1,9 +1,11 @@
-import {GARAGE_ITEMS,renderGarageArt} from './xp-town-drive.mjs?findr_release=motor-club';
+import {CARGO_ITEMS} from './xp-cargo.mjs?findr_release=range-and-road';
+import {RANGE_ITEMS} from './xp-range.mjs?findr_release=range-and-road';
+import {GARAGE_ITEMS,renderGarageArt} from './xp-town-drive.mjs?findr_release=range-and-road';
 import {STUDIO_ITEMS} from './xp-studio-catalog.mjs?findr_release=studio-500';
 import {AMBIENT_ITEMS} from './xp-ambient-styles.mjs?findr_release=studio-500';
 export const shelves=Object.freeze({
  theme:'App skins',texture:'Backgrounds',nav:'Navigation',finish:'Buttons',cabinet:'Cabinets',
- banner:'Animated banners',frame:'Rank frames',meter:'Progress bars',badge:'Badge cases',kit:'Desk perks',label:'Title plates',ambient:'Animated backgrounds',garage:'Garage'
+ banner:'Animated banners',frame:'Rank frames',meter:'Progress bars',badge:'Badge cases',kit:'Desk perks',label:'Title plates',ambient:'Animated backgrounds',garage:'Garage',range:'Target Range',cargo:'Cargo'
 });
 const inventory=[
  ['blueprint','theme','Blueprint OLED',450,'Ice-blue navigation and action highlights.','#91deff','#061522'],
@@ -120,7 +122,7 @@ const inventory=[
  ["brass-tray","badge","Collector Brass",680,"Gold art-deco backing for badges you’ve actually earned.","#ffe3a9","#493619","rays"],
  ["front-desk","badge","Front Desk",445,"An ivory lozenge border over textured graphite.","#efe8df","#353232","knurl"],
 ];
-export const LOCKER_ITEMS=Object.freeze(Object.fromEntries([...inventory.map(([id,slot,name,cost,description,ink,surface,pattern,motion])=>Object.freeze({id,slot,name,cost,description,ink,surface,pattern,motion})),...STUDIO_ITEMS,...AMBIENT_ITEMS,...GARAGE_ITEMS].map(item=>[item.id,item])));
+export const LOCKER_ITEMS=Object.freeze(Object.fromEntries([...inventory.map(([id,slot,name,cost,description,ink,surface,pattern,motion])=>Object.freeze({id,slot,name,cost,description,ink,surface,pattern,motion})),...STUDIO_ITEMS,...AMBIENT_ITEMS,...GARAGE_ITEMS,...RANGE_ITEMS,...CARGO_ITEMS].map(item=>[item.id,item])));
 export function validLocker(value){
  if(value===undefined)return true;
  if(!value||typeof value!=='object'||!Array.isArray(value.owned)||value.owned.length>Object.keys(LOCKER_ITEMS).length||new Set(value.owned).size!==value.owned.length||!value.owned.every(id=>Object.hasOwn(LOCKER_ITEMS,id)))return false;

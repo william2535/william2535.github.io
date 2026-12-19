@@ -1,4 +1,4 @@
-import {buildTownWorld,drawTownChase,buildShowroomWorld,drawShowroomCar} from './xp-town-3d.mjs';
+import {buildTownWorld,drawTownChase,buildShowroomWorld,drawShowroomCar} from './xp-town-3d.mjs?findr_release=range-and-road';
 const cars=[
  ['fiat-500','Fiat 500',850,'Compact city hatchback','A tiny footprint with easy steering.','#f3cd63','#714b15',24,14,106,104,2.6,'hatch',[36,42,79,61]],
  ['ford-focus','Ford Focus',1050,'Everyday hatchback','A steady all-rounder with clean turn-in.','#6ce0c5','#21558a',29,15,121,94,2.4,'estate',[52,53,68,72]],
@@ -248,6 +248,11 @@ export function mountTownDrive(element,id){
   updateControls();
  }
  listen(el,'keydown',e=>key(e,true));listen(win,'keyup',e=>key(e,false));
+ const controlSurface=el.querySelector('.town-drive__foot');
+ // iOS long press must remain a game input, not start text selection or a touch callout.
+ for(const eventName of ['contextmenu','selectstart','dragstart'])listen(controlSurface,eventName,e=>e.preventDefault());
+ const releaseGlobal=e=>{if(touch.delete(e.pointerId))updateControls()};
+ listen(win,'pointerup',releaseGlobal,true);listen(win,'pointercancel',releaseGlobal,true);
  listen(win,'blur',()=>{keys.clear();touch.clear();updateControls()});
  listen(doc,'visibilitychange',()=>{if(doc.hidden&&active)setActive(false)});
  listen(el,'click',e=>{
@@ -257,7 +262,7 @@ export function mountTownDrive(element,id){
   if(action==='reset'){keys.clear();touch.clear();car={...starting};follow.yaw=car.heading;updateControls();draw();status.textContent='Car returned to Motor Club.';}
  });
  for(const b of el.querySelectorAll('[data-town-ctrl]')){
-  listen(b,'pointerdown',e=>{if(!active)return;e.preventDefault();b.setPointerCapture?.(e.pointerId);touch.set(e.pointerId,b.dataset.townCtrl);updateControls();});
+  listen(b,'pointerdown',e=>{if(!active)return;e.preventDefault();try{b.setPointerCapture?.(e.pointerId)}catch{}touch.set(e.pointerId,b.dataset.townCtrl);updateControls();});
   const release=e=>{touch.delete(e.pointerId);updateControls();};
   for(const name of ['pointerup','pointercancel','lostpointercapture'])listen(b,name,release);
   listen(b,'keydown',e=>{if(active&&(e.key===' '||e.key==='Enter')){e.preventDefault();keys.set(e.code||e.key,b.dataset.townCtrl);updateControls();}});
