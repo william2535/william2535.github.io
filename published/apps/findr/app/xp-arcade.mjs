@@ -405,7 +405,7 @@ export function createXpArcadeController({app,transact,onRankChange=()=>{},draw=
       cue('win');
       await pause(330);
      }
-     outlet.textContent=describe(receipt,saved)+(saved.levelUp?' Level '+saved.levelUp+' reached. Spendable XP reset.':'');
+     outlet.textContent=describe(receipt,saved)+(saved.levelUp?' Level '+saved.levelUp+' reached. Your XP carries over.':'');
     }
    }catch(e){if(app.contains(scope))outlet.textContent=e?.message||'Could not save the spin.';}
    finally{

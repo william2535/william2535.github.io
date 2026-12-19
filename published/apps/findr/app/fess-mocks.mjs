@@ -1,6 +1,6 @@
 import {createCourseLibrary} from './training-catalogue.mjs';
 import {createTrainingStore} from './training-store.mjs';
-import {quizRankIds,quizCompletionIds,perfectQuiz,paperRankIds,paperRankPass,revisionRankCredits,revisionRankXP,fieldRank,fieldRankTitle,renderXpRosette,rotateOffers,rankBucketIds,savedRevisionXP,captureRevisionAwards,nextCreditQuiz,registerRevisionReplay,rankCycle,settleLevelWallet,validOffer,FULL_PAPER_XP} from './training-ranks.mjs?findr_release=course-task-xp';
+import {quizRankIds,quizCompletionIds,perfectQuiz,paperRankIds,paperRankPass,revisionRankCredits,revisionRankXP,fieldRank,fieldRankTitle,renderXpRosette,rotateOffers,rankBucketIds,savedRevisionXP,captureRevisionAwards,nextCreditQuiz,registerRevisionReplay,rankCycle,settleLevelWallet,validOffer,FULL_PAPER_XP} from './training-ranks.mjs?findr_release=keep-wallet';
 import {setting,setSetting,compareAndSetSetting} from './db.mjs';
 import {validateFessBank,createFessPersistence,createFessRun,answerFessQuestion,advanceFessQuestion,openFessWhy,fessScore,retryFessMissed,markFessUnderstood,confirmFessUnderstanding,fessUnderstanding} from './fess-mock-engine.mjs?findr_release=first-shot';
 import {createFessPaper,answerFessPaper,navigateFessPaper,finishFessPaper,paperRemainingMs,paperScore} from './fess-paper-engine.mjs';
@@ -88,7 +88,7 @@ export function createFessMocksController({app,toast=()=>{},read=setting,write=s
   const receipt=current.quizXPReceipt;
   if(!perfectQuiz(current)&&current.firstShot)return '<p data-quiz-xp-receipt>No XP this run. Get every question right first time to earn XP.</p>';
   if(receipt?.earned>0&&Number.isSafeInteger(receipt.earned)&&receipt.earned<=73){
-   const detail=receipt.reset&&Number.isInteger(receipt.level)?' Level '+esc(receipt.level)+' unlocked. Your spendable XP reset for the new level.':' Added to your spendable XP.';
+   const detail=receipt.levelUp&&Number.isInteger(receipt.level)?' Level '+esc(receipt.level)+' unlocked. Your XP carries over.':receipt.reset?' Saved under the previous XP rules.':' Added to your spendable XP.';
    return '<p data-quiz-xp-receipt><strong>+'+receipt.earned+' XP earned on this run.</strong>'+detail+'</p><p><a class="primary" href="#training/@profile/arcade">Spend my XP</a></p>';
   }
   if(receipt?.reason==='claimed')return '<p data-quiz-xp-receipt>No extra XP. This quiz already paid out today. Its repeat reward resets at midnight UTC.</p>';
@@ -148,11 +148,11 @@ export function createFessMocksController({app,toast=()=>{},read=setting,write=s
    const now=Date.now();
    const updated=registerRevisionReplay(latest,result,bank,finished,now);
    const beforeCredits=revisionRankCredits(latest,bank),afterCredits=revisionRankCredits(updated,bank);
-   let level=null,reset=false;
+   let level=null,levelUp=false;
    if(updated!==result&&context){
     const beforeRank=fieldRank(context.progress,context.courses,beforeCredits),afterRank=fieldRank(context.progress,context.courses,afterCredits);
     const settled=settleLevelWallet(updated.rankMeta,beforeRank,afterRank);
-    updated.rankMeta=settled;level=afterRank.level;reset=afterRank.level>(beforeCredits.rankMeta.walletLevel??beforeRank.level);
+    updated.rankMeta=settled;level=afterRank.level;levelUp=afterRank.level>beforeRank.level;
    }
    const quiz=finished.find(run=>run.kind==='quiz'&&!run.parentRunId);
    if(quiz){
@@ -160,7 +160,7 @@ export function createFessMocksController({app,toast=()=>{},read=setting,write=s
     const day=new Date(now).toISOString().slice(0,10);
     const claimed=beforeCredits.rankMeta.replayDays?.['quiz:'+quiz.mockId]===day;
     const reason=earned?'earned':!perfectQuiz(quiz)&&quiz.firstShot?'first-try':claimed?'claimed':'ineligible';
-    updated.runs=updated.runs.map(run=>run.id===quiz.id?{...run,quizXPReceipt:{earned,reason,reset,level}}:run);
+    updated.runs=updated.runs.map(run=>run.id===quiz.id?{...run,quizXPReceipt:{earned,reason,levelUp,level}}:run);
    }
    return updated;
   };
@@ -196,7 +196,7 @@ export function createFessMocksController({app,toast=()=>{},read=setting,write=s
     const newRank=rankContext&&fieldRank(rankContext.progress,rankContext.courses,earned);
     const levelUp=newRank&&newRank.index>oldRank.index;
     toast('+'+award+' FINDR XP'+(levelUp?' · Level '+newRank.level+' unlocked':''));
-    if(levelUp)onLevelUp(newRank.level,{reset:newRank.earned===0});
+    if(levelUp)onLevelUp(newRank.level);
    }
    if(pendingDestination){const destination=pendingDestination;pendingDestination=null;if(active()&&viewId===pendingOrigin)location.hash=destination;}
    return true;

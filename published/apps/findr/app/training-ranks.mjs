@@ -102,7 +102,7 @@ export function validRankCycle(m){
  Number.isSafeInteger(m.arcadeDelta)&&Math.abs(m.arcadeDelta)<=m.arcadeSeq*25000&&
  (m.boost===undefined||Number.isInteger(m.boost)&&m.boost>=0&&m.boost<=5)&&
  (m.boost5===undefined||Number.isInteger(m.boost5)&&m.boost5>=0&&m.boost5<=3)&&
- (m.surprisePaid===undefined||typeof m.surprisePaid==='string'&&/^[a-f0-9-]{36}$/.test(m.surprisePaid))&&
+ ['surprisePaid','surpriseChallengePaid'].every(k=>m[k]===undefined||typeof m[k]==='string'&&/^[a-f0-9-]{36}$/.test(m[k]))&&
  (m.arcadeWinStreak===undefined||Number.isInteger(m.arcadeWinStreak)&&m.arcadeWinStreak>=0&&m.arcadeWinStreak<=5)&&
  (m.logoOddsCount===undefined||Number.isInteger(m.logoOddsCount)&&m.logoOddsCount>=0&&m.logoOddsCount<=69)&&
  (m.collectorXP===undefined||Number.isSafeInteger(m.collectorXP)&&m.collectorXP>=0&&m.collectorXP<=1000000000)&&
@@ -128,9 +128,15 @@ export function romanPrestige(n){
 export const MAX_FIELD_LEVEL=15;
 export const MAX_ACCEPTED_RANK=names.length;
 export function settleLevelWallet(meta,before,after){
- const prior=meta.walletLevel??before.level,levelCurve=meta.levelCurve??before.levelCurve;
- if(after.level>prior)return {...meta,levelCurve,walletLevel:after.level,walletBase:after.walletGross};
- return {...meta,levelCurve,walletLevel:after.level};
+ return {...meta,levelCurve:meta.levelCurve??before.levelCurve,walletLevel:after.level};
+}
+export function restartRankMeta(progress,courses,credits,restoreEpoch){
+ const meta=credits.rankMeta??virginCycle;
+ const {prestige,season,badges,replayXP,replayDays,surprisePaid,surpriseChallengePaid}=meta;
+ const retained=Object.fromEntries(Object.entries({badges,replayXP,replayDays,surprisePaid,surpriseChallengePaid}).filter(([,v])=>v!==undefined));
+ const clean={...retained,prestige,season,restoreEpoch,rank:0,arcadeSeq:0,arcadeEarned:0,arcadeDelta:0,walletLevel:1,levelCurve:0};
+ const zero=fieldRank(progress,courses,{...credits,rankMeta:clean});
+ return {...clean,walletBase:zero.walletGross,levelBase:zero.levelGross};
 }
 export function bonusLevelAward(field){
  const remaining=Math.max(0,(field.marks[field.index+1]??field.levelXP)-field.levelXP);
@@ -344,7 +350,7 @@ export function renderXpGuide(){
    <div><dt>Full mock paper</dt><dd>Pass ${FULL_PAPER_PASS}/60 · ${base} base · ${range(base)} before fire</dd></div>
    <div><dt>Built-in panel course</dt><dd>A standard full course starts at 1,500 XP (${range(1500)} before fire). Longer courses have a higher base. The course badge totals the required tasks. First-time optional tasks add 20 XP each and optional quiz rounds add 50 XP when complete. Repeating a passed task does not pay again. Previously locked offers and earned XP are kept.</dd></div>
   </dl>
-  <p class="training-xp-fine">Offers rotate when you reopen a list. The three highest available in each list get fire; ties go alphabetically. Accepted ranks can’t drop. Spending XP in the arcade can lower your level, and every level-up clears your spendable balance. A Bonus Lab win pays 10,000 XP and can advance at most one level; its level credit tapers at higher levels. A fresh repeat quiz can earn base XP once a day if every answer is right first time. A fresh mock repeat can also earn base XP once a day. Each accepted rank raises the next level targets. Imported courses and App Hub videos don’t count towards FINDR rank.</p>
+  <p class="training-xp-fine">Offers rotate when you reopen a list. The three highest available in each list get fire; ties go alphabetically. Accepted ranks can’t drop from spending XP. Spending in the arcade can lower your level, but levelling up keeps your spendable XP. Accepting a rank, choosing Prestige or confirming Reset rank clears your balance. A Bonus Lab win pays 10,000 XP and can advance at most one level; its level credit tapers at higher levels. A fresh repeat quiz can earn base XP once a day if every answer is right first time. A fresh mock repeat can also earn base XP once a day. Each accepted rank raises the next level targets. Imported courses and App Hub videos don’t count towards FINDR rank.</p>
  </aside>`;
 }
 export function renderFieldRank(progress,courses,{open=false,quizzes=0,papers=0,mocks=0,xp:stored,rankMeta,headerless=false}={}) {

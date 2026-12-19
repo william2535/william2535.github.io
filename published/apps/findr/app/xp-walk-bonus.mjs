@@ -181,7 +181,7 @@ export function createXpWalkBonusController({app,getState,start,claim,onRankChan
         if (next.claimed) {
           onRankChange();
           const liveStatus = app.querySelector('[data-walk-bonus-status]');
-          if (liveStatus) liveStatus.textContent = 'Challenge complete. 10,000 XP awarded.'+(next.levelUp?' Level '+next.levelUp+' reached. Spendable XP reset.':'');
+          if (liveStatus) liveStatus.textContent = 'Challenge complete. 10,000 XP awarded.'+(next.levelUp?' Level '+next.levelUp+' reached. Your XP carries over.':'');
         }
       } catch {
         if (status) status.textContent = 'Couldn’t save the challenge. Check your device storage and try again.';

@@ -19,9 +19,9 @@ export function createLevelUpScreen({fallback=()=>{}}={}){
    return;
   }
   cleanupWatch();
-  const {level,reset}=queued;queued=null;
+  const {level}=queued;queued=null;
   const previous=document.activeElement,d=document.createElement('dialog');
-  if(typeof d.showModal!=='function'){fallback('Level '+level+' unlocked'+(reset?' · Spendable XP reset':''));return;}
+  if(typeof d.showModal!=='function'){fallback('Level '+level+' unlocked. Your XP carries over.');return;}
   d.className='findr-level-up';
   d.setAttribute('aria-labelledby','findr-level-up-title');
   d.setAttribute('aria-describedby','findr-level-up-detail');
@@ -29,7 +29,7 @@ export function createLevelUpScreen({fallback=()=>{}}={}){
    <span class="findr-level-up__brand"><img src="./icons/icon-192.png" alt="" width="26" height="26"> FINDR TRAINING</span>
    <h1 id="findr-level-up-title">Level up!</h1>
    <div class="findr-level-up__medal"><span>LEVEL</span><strong>${level}</strong></div>
-   <p id="findr-level-up-detail">${reset?'Spendable XP reset for the new level. Your rank and training progress are kept.':'Your new level is saved.'}</p>
+   <p id="findr-level-up-detail">Your spendable XP carries over.</p>
    <button type="button" autofocus class="findr-level-up__continue">Continue</button>
   </div></div>`;
   d.querySelector('button').addEventListener('click',()=>d.close());
@@ -47,8 +47,8 @@ export function createLevelUpScreen({fallback=()=>{}}={}){
   if(dialog?.open)dialog.close();
  });
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&queued)request();});
- return (level,{reset=true}={})=>{
+ return level=>{
   if(!Number.isInteger(level)||level<2||level>15)return;
-  queued={level,reset,route:location.hash};request();
+  queued={level,route:location.hash};request();
  };
 }
