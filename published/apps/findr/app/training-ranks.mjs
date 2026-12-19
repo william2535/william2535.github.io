@@ -100,6 +100,7 @@ export function validRankCycle(m){
  typeof m.season==='string'&&(m.prestige===0?m.season==='':/^[a-z0-9-]{8,80}$/i.test(m.season))&&
  Number.isSafeInteger(m.arcadeSeq)&&m.arcadeSeq>=0&&m.arcadeSeq<=10000000&&
  Number.isSafeInteger(m.arcadeDelta)&&Math.abs(m.arcadeDelta)<=m.arcadeSeq*25000&&
+ (m.detectorMisses===undefined||Number.isInteger(m.detectorMisses)&&m.detectorMisses>=0&&m.detectorMisses<=99)&&
  (m.freeSpins===undefined||Number.isInteger(m.freeSpins)&&m.freeSpins>=0&&m.freeSpins<=5)&&
  (m.boost===undefined||Number.isInteger(m.boost)&&m.boost>=0&&m.boost<=5)&&
  (m.boost5===undefined||Number.isInteger(m.boost5)&&m.boost5>=0&&m.boost5<=3)&&
@@ -198,9 +199,10 @@ function legacyWeight(c,l){
  const required=l.tasks.filter(t=>t.required!==false).length;
  return LESSON_XP+Math.min(50,5*Math.max(0,required-(l.id===c.finalCheck?.id?6:2)));
 }
-// A standard four-stage course starts at 1,500 XP; longer stages keep their existing weighting.
-const weight=(c,l)=>Math.round(legacyWeight(c,l)*7.5);
-const validCourseOffer=(amount,c,l)=>validOffer(amount,weight(c,l))||validOffer(amount,legacyWeight(c,l));
+// Raise new offers 25%, without altering a previously locked offer.
+const priorWeight=(c,l)=>Math.round(legacyWeight(c,l)*7.5);
+const weight=(c,l)=>Math.round(priorWeight(c,l)*1.25);
+const validCourseOffer=(amount,c,l)=>validOffer(amount,weight(c,l))||validOffer(amount,priorWeight(c,l))||validOffer(amount,legacyWeight(c,l));
 const courseState=(p,c)=>p?.courses?.[c.id]?.version===c.version?p.courses[c.id]:null;
 const lessonAmount=(p,c,l)=>{const value=courseState(p,c)?.rankOffer?.[l.id];return validCourseOffer(value,c,l)?value:legacyWeight(c,l);};
 export function courseOfferRows(progress,courses){
@@ -364,7 +366,7 @@ export function renderXpGuide(){
    <div><dt>5-minute quiz</dt><dd>Get every answer right first time · ${LESSON_XP} base · ${range(LESSON_XP)} before fire</dd></div>
    <div><dt>Quick mock</dt><dd>Finish the mock · ${base} base · ${range(base)} before fire</dd></div>
    <div><dt>Full mock paper</dt><dd>Pass ${FULL_PAPER_PASS}/60 · ${base} base · ${range(base)} before fire</dd></div>
-   <div><dt>Built-in panel course</dt><dd>A standard full course starts at 1,500 XP (${range(1500)} before fire). Longer courses have a higher base. The course badge totals the required tasks. First-time optional tasks add 20 XP each and optional quiz rounds add 50 XP when complete. Repeating a passed task does not pay again. Previously locked offers and earned XP are kept.</dd></div>
+   <div><dt>Built-in panel course</dt><dd>A new standard full course starts at 1,876 XP (${range(1876)} before fire). Previously locked offers stay the same. Longer courses have a higher base. The course badge totals the required tasks. First-time optional tasks add 20 XP each and optional quiz rounds add 50 XP when complete. Repeating a passed task does not pay again. Previously locked offers and earned XP are kept.</dd></div>
   </dl>
   <p class="training-xp-fine">Offers rotate when you reopen a list. The three highest available in each list get fire; ties go alphabetically. Accepted ranks can’t drop from spending XP. Spending in the arcade can lower your level, but levelling up keeps your spendable XP. Accepting a rank, choosing Prestige or confirming Reset rank clears your balance. A Bonus Lab win pays 10,000 XP and can advance at most one level; its level credit tapers at higher levels. A fresh repeat quiz can earn base XP once a day if every answer is right first time. A fresh mock repeat can also earn base XP once a day. New level steps need twice the previous XP. Existing players keep their current level and earned XP. Each accepted rank raises the next level targets. Imported courses and App Hub videos don’t count towards FINDR rank.</p>
  </aside>`;

@@ -1,10 +1,11 @@
+import {panelBadgeIds,regularMatchBp,detectorRoll} from './xp-detector-drop.mjs?findr_release=detector-drop';
 import {SURPRISE_ID,SURPRISE_LESSON,SURPRISE_XP,createSurprise,savedSurprise,eligibleSurprise,surprisePool,STRICT_SURPRISE_ID,savedStrictSurprise,SURPRISE_STAKE,SURPRISE_PRIZES,surprisePrize,strictPool,createStrictSurprise,strictPlan,strictMove,strictFeedback} from './training-surprise.mjs?findr_release=surprise-ten';
 import {createXpBreakShop,SHOP_ITEMS} from './xp-break-shop.mjs?findr_release=full-shop';
 import {renderXpWalkBonus,createXpWalkBonusController,BONUS_SCENARIOS} from './xp-walk-bonus.mjs?findr_release=keep-wallet';
-import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotResult,settleArcadeSpin,arcadeFreeSpinTerms,uniformDraw} from './xp-arcade.mjs?findr_release=free-spins';
+import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotResult,settleArcadeSpin,arcadeFreeSpinTerms,uniformDraw} from './xp-arcade.mjs?findr_release=detector-drop';
 import {setting as readRankSetting,openDB as openRankDB} from './db.mjs';
 import {FESS_STORE_KEY,validateFessStore,emptyFessStore} from './fess-mock-engine.mjs?findr_release=first-shot';
-import {renderFieldRank,renderXpGuide,lessonRankXP,courseTaskXP,courseRoundXP,fieldRank,fieldRankTitle,courseRankXP,renderXpRosette,quizRankIds,paperRankIds,revisionRankCredits,rotateOffers,courseOfferRows,courseFire,lockCourseOffer,backupCourseAwards,restoreCourseAwards,quickMockRankIds,savedRevisionXP,rankCycle,validRankCycle,romanPrestige,MAX_FIELD_LEVEL,MAX_ACCEPTED_RANK,isPrestigeReady,legacyArcadeEarned,bonusLevelAward,settleLevelWallet,restartRankMeta,rankAfter,prestigeXpTarget} from './training-ranks.mjs?findr_release=free-spins';
+import {renderFieldRank,renderXpGuide,lessonRankXP,courseTaskXP,courseRoundXP,fieldRank,fieldRankTitle,courseRankXP,renderXpRosette,quizRankIds,paperRankIds,revisionRankCredits,rotateOffers,courseOfferRows,courseFire,lockCourseOffer,backupCourseAwards,restoreCourseAwards,quickMockRankIds,savedRevisionXP,rankCycle,validRankCycle,romanPrestige,MAX_FIELD_LEVEL,MAX_ACCEPTED_RANK,isPrestigeReady,legacyArcadeEarned,bonusLevelAward,settleLevelWallet,restartRankMeta,rankAfter,prestigeXpTarget} from './training-ranks.mjs?findr_release=detector-drop';
 import {createCoach,explain} from './training-coach.mjs?findr_release=0.47.9-training-practice';
 import {renderCourseMenuDrills,renderCoursePriorityPractice,prepareCourseMenuMap} from './training-menu-map.mjs';
 import {createTrainingFeedback} from './training-feedback.mjs';
@@ -429,6 +430,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    }
   }
  }
+ const arcadeBadges=(progress,meta)=>panelBadgeIds(builtIns(),c=>retainedBadgeAt(progress,c,meta?.badges)!==null);
  const bonusScenarios=Object.keys(BONUS_SCENARIOS);
  const assignBonus=()=>bonusScenarios[uniformDraw(bonusScenarios.length)];
  async function playXp(draw){
@@ -441,7 +443,9 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    if(meta.restoreEpoch!==restoreEpoch||meta.season!==expected||(meta.rank??0)!==expectedRank)throw Error('Your rank changed. Reopen your Training Profile.');
    const rank=fieldRank(saved,bank.courses,credits),balance=rank.earned;
    if(!(meta.freeSpins>0)&&balance<ARCADE_STAKE)throw Error(`You need ${ARCADE_STAKE} XP. Complete a lesson or practise a quiz to earn more.`);
-   const drawn=slotResult(draw,meta.logoOddsCount??0,meta.arcadeWinStreak===5),{kind,panelId}=drawn;
+   const badges=arcadeBadges(saved,meta),regularBp=regularMatchBp(badges);
+   const drawn=slotResult(draw,meta.logoOddsCount??0,meta.arcadeWinStreak===5,badges),{kind,panelId}=drawn;
+   const {missed:detectorMisses,drop:detectorDrop}=detectorRoll(meta.detectorMisses??0,draw);
    const {stake,freeSpin,freeSpins,freeAward}=arcadeFreeSpinTerms(drawn,meta.freeSpins??0);
    const roll={...drawn,stake};
    const newBonus=kind==='logo'&&(!meta.walk||meta.walk.claimed&&rank.level>(meta.walk.level??1));
@@ -449,13 +453,13 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    const rightBoost=kind==='right-logo';
    const basic=settleArcadeSpin(kind,panelId,meta.boost??0,meta.boost5??0,rightBoost);
    const tool=kind==='tool',caught=rightBoost?2:kind==='catch'||tool?1:0,catchXP=tool?200:Array.from({length:caught},()=>500+uniformDraw(251)).reduce((a,b)=>a+b,0),sackPaid=kind==='logo'?(meta.collectorXP??0):0;
-   const collectorXP=kind==='logo'?0:(meta.collectorXP??0)+catchXP;
-   const collectorCount=kind==='logo'?0:(meta.collectorCount??0)+caught;
+   const collectorXP=(kind==='logo'?0:(meta.collectorXP??0)+catchXP)+(detectorDrop?.total??0);
+   const collectorCount=(kind==='logo'?0:(meta.collectorCount??0)+caught)+(detectorDrop?.keep.length??0);
    const logoOddsCount=kind==='logo'?0:Math.min(69,(meta.logoOddsCount??0)+(rightBoost?2:kind==='catch'?1:0));
    const paid=freeAward?stake:freeSpin&&['logo','pair','combo'].includes(kind)?sackPaid:basic.paid+sackPaid;
-   const settled={...basic,paid,catchXP,sackPaid,collectorXP,collectorCount,logoOddsCount,freeSpin,freeSpins,freeAward};
+   const settled={...basic,paid,catchXP,sackPaid,collectorXP,collectorCount,logoOddsCount,freeSpin,freeSpins,freeAward,detectorMisses,detectorDrop,regularBp};
    const arcadeWinStreak=settled.paid>stake?Math.min(5,(meta.arcadeWinStreak??0)+1):0;
-   const next={...meta,arcadeWinStreak,freeSpins,arcadeSeq:meta.arcadeSeq+1,arcadeDelta:meta.arcadeDelta+settled.paid-stake,boost:settled.boost,boost5:settled.boost5,collectorXP,collectorCount,logoOddsCount,arcadeEarned:legacyArcadeEarned(meta)+settled.paid-stake,...(newBonus?{walk:{unlocked:true,claimed:false,deadline:0,level:rank.level,scenario:assignBonus()}}:{})};
+   const next={...meta,arcadeWinStreak,freeSpins,detectorMisses,arcadeSeq:meta.arcadeSeq+1,arcadeDelta:meta.arcadeDelta+settled.paid-stake,boost:settled.boost,boost5:settled.boost5,collectorXP,collectorCount,logoOddsCount,arcadeEarned:legacyArcadeEarned(meta)+settled.paid-stake,...(newBonus?{walk:{unlocked:true,claimed:false,deadline:0,level:rank.level,scenario:assignBonus()}}:{})};
    const after=rankAfter(saved,bank.courses,credits,next,rank);
    const rankMeta=settleLevelWallet(next,rank,after);
    if(!validRankCycle(rankMeta))throw Error('This run can’t save another arcade result.');
@@ -464,7 +468,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   });
   quizCredits=result.credits;
   progress=result.snapshot;
-  return {balance:result.balance,roll:result.roll,arcadeWinStreak:result.arcadeWinStreak,logoOddsCount:result.logoOddsCount,newBonus:result.newBonus,retryBonus:result.retryBonus,paid:result.paid,boost:result.boost,boost5:result.boost5,rightBoost:result.rightBoost,multiplier:result.multiplier,levelUp:result.levelUp,catchXP:result.catchXP,sackPaid:result.sackPaid,collectorXP:result.collectorXP,collectorCount:result.collectorCount,freeSpin:result.freeSpin,freeSpins:result.freeSpins,freeAward:result.freeAward};
+  return {balance:result.balance,roll:result.roll,arcadeWinStreak:result.arcadeWinStreak,logoOddsCount:result.logoOddsCount,newBonus:result.newBonus,retryBonus:result.retryBonus,paid:result.paid,boost:result.boost,boost5:result.boost5,rightBoost:result.rightBoost,multiplier:result.multiplier,levelUp:result.levelUp,catchXP:result.catchXP,sackPaid:result.sackPaid,collectorXP:result.collectorXP,collectorCount:result.collectorCount,freeSpin:result.freeSpin,freeSpins:result.freeSpins,freeAward:result.freeAward,detectorMisses:result.detectorMisses,detectorDrop:result.detectorDrop,regularBp:result.regularBp};
  }
  async function buyShopItem(item){
   if(detail!=='profile'||!active()||!Object.hasOwn(SHOP_ITEMS,item))throw Error('This item is not available.');
@@ -543,7 +547,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
      return {practice:nextPractice,revisionAdded:1,archiveKey:'findr-prestige-archive:'+nextMeta.season,archive:{saved,practice,archivedAt:Date.now()}};
     }
     if(rank.level<MAX_FIELD_LEVEL||rank.rank+1>=MAX_ACCEPTED_RANK)throw Error('Reach Level 15 to accept the next rank.');
-    const {walk,boost,boost5,freeSpins,...keep}=meta,rankMeta={...keep,rank:rank.rank+1,walletBase:rank.walletGross,walletLevel:1,levelCurve:0,longCurveAnchor:0,levelBase:rank.levelGross,arcadeEarned:legacyArcadeEarned(meta),arcadeSeq:meta.arcadeSeq+1};
+    const {walk,boost,boost5,freeSpins,detectorMisses,...keep}=meta,rankMeta={...keep,rank:rank.rank+1,walletBase:rank.walletGross,walletLevel:1,levelCurve:0,longCurveAnchor:0,levelBase:rank.levelGross,arcadeEarned:legacyArcadeEarned(meta),arcadeSeq:meta.arcadeSeq+1};
     if(!validRankCycle(rankMeta))throw Error('FINDR could not save the new rank. Nothing changed.');
     return {practice:{...practice,rankMeta},revisionAdded:1};
    });
@@ -588,7 +592,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   const earned=entries.filter(e=>e.earned).sort(courseOrder);
   const cards=(rows)=>rows.map(({c,patchIndex,earned})=>`<a class="training-badge-card" data-panel-badge="${esc(c.id)}" href="#training/${esc(c.id)}">${courseBadge(c,{earned,patchIndex})}<strong>${esc(c.model)}</strong><small>${esc(c.title===c.model?c.manufacturer:c.title)}${c.authorSupplied?' · Imported course':''}</small></a>`).join('');
   return `<a class="training-back" href="#training">Training courses</a><header class="training-hero"><div class="eyebrow">FINDR / YOUR PRACTICE RECORD</div><h1>Training Profile</h1><p>Your rank and panel badges are saved on this device. No account required.</p></header><div class="training-profile-rank-layout">${renderXpGuide()}${renderFieldRank(progress,bank.courses,{open:true,...quizCredits,headerless:true})}</div>
-  ${revisionNext()}${renderAdvance()}${renderPrestige()}<div class="training-arcade-inline">${renderXpArcade(fieldRank(progress,bank.courses,quizCredits).earned,quizCredits.rankMeta?.boost??0,quizCredits.rankMeta?.collectorXP??0,quizCredits.rankMeta?.collectorCount??0,quizCredits.rankMeta?.boost5??0,quizCredits.rankMeta?.logoOddsCount??0,quizCredits.rankMeta?.arcadeWinStreak??0,quizCredits.rankMeta?.freeSpins??0)}<div class="training-walk-host">${renderXpWalkBonus(walkState())}</div><p><a href="#quizzes">Practise a quiz</a> · <a href="#training">Choose a panel course</a></p></div>
+  ${revisionNext()}${renderAdvance()}${renderPrestige()}<div class="training-arcade-inline">${renderXpArcade(fieldRank(progress,bank.courses,quizCredits).earned,quizCredits.rankMeta?.boost??0,quizCredits.rankMeta?.collectorXP??0,quizCredits.rankMeta?.collectorCount??0,quizCredits.rankMeta?.boost5??0,quizCredits.rankMeta?.logoOddsCount??0,quizCredits.rankMeta?.arcadeWinStreak??0,quizCredits.rankMeta?.freeSpins??0,regularMatchBp(arcadeBadges(progress,quizCredits.rankMeta)),quizCredits.rankMeta?.detectorMisses??0)}<div class="training-walk-host">${renderXpWalkBonus(walkState())}</div><p><a href="#quizzes">Practise a quiz</a> · <a href="#training">Choose a panel course</a></p></div>
   <section class="training-badge-shelf" aria-labelledby="training-rank-files-title"><h2 id="training-rank-files-title">Rank backup</h2><p>Back up your rank, XP, training courses and packs, badges, quiz and mock history, and arcade progress. Restoring replaces this profile with the file you choose. Manuals and standalone emulator settings stay here. No account or upload needed.</p><div class="inline-actions">${button('rank-backup','Backup rank file')}${button('rank-restore','Restore rank file')} ${button('rank-recovery','Download pre-restore copy')}<input id="training-rank-file" type="file" accept=".json,application/json" hidden></div>
   ${rankRestorePlan?`<div class="training-prestige-confirm" aria-label="Confirm profile restore"><p><strong>${esc(rankRestorePlan.name)}</strong> will replace your current training, rank and revision progress. You’ll keep a recovery copy of the previous profile on this device.</p>${rankRestorePlan.data.version<4?'<p>This older save contains rank and completion records only. Detailed lesson sessions or quiz and mock attempts that aren’t in the file can’t be restored.</p>':''}<p>${button('rank-restore-confirm','Replace profile with this save','',true)} ${button('rank-restore-cancel','Cancel restore')}</p></div>`:''}
   <p role="status" aria-live="polite">${esc(rankNotice)}</p></section>

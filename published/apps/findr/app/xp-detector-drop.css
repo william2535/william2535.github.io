@@ -1,0 +1,15 @@
+/* Detector bonus theatre, rendered above the frozen reel window. */
+.findr-reels{position:relative}
+.findr-detector-stage{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100vw - 24px),590px);height:min(calc(100dvh - 24px),395px);box-sizing:border-box;z-index:2147483500;isolation:isolate;border:1px solid #f3c55a;border-radius:18px;background:radial-gradient(ellipse at 50% 10%,#201505,#050301 69%,#000);box-shadow:0 0 0 100vmax #000b,0 0 20px #ffd34a42,inset 0 0 15px #ffd34a23;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:8px 9px;overflow:hidden;color:#fff6d2;text-align:center}
+.findr-detector-title{color:#ffe174;font-size:clamp(.72rem,3vw,1.03rem);letter-spacing:.12em;line-height:1.2;margin:0 0 4px}
+.findr-detector-grid{min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:3px;will-change:transform}
+.findr-detector-cell{display:flex;gap:3px;align-items:center;justify-content:center;min-width:0;min-height:0;background:#090703;border:1px solid #51401c;border-radius:6px;font-size:clamp(.66rem,2.5vw,.91rem);overflow:hidden;line-height:1}
+.findr-detector-cell img,.findr-detector-cell svg{object-fit:contain;width:clamp(20px,8vw,52px);height:88%;max-height:100%;flex:none}
+.findr-detector-cell b{font-variant-numeric:tabular-nums;color:#ffdb58;font-size:inherit;white-space:nowrap}
+.findr-detector-cell[data-detector-xp]{background:radial-gradient(ellipse at center,#312009,#0c0802);border-color:#ad8331}
+.findr-detector-cell[data-empty]{border-color:#302a1f;color:#7d6e50;background:#030302}
+.findr-detector-footer{margin-top:4px;font-size:clamp(.68rem,2.8vw,.9rem);font-weight:750;color:#f7de8e}
+.findr-detector-engineer,.findr-detector-rig{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
+.findr-detector-engineer{width:50px;height:56px;transition:transform 100ms linear;filter:drop-shadow(0 1px 5px #000);will-change:transform}
+.findr-detector-rig{width:100%;height:100%;overflow:visible}
+@media(prefers-reduced-motion:reduce){.findr-detector-engineer,.findr-detector-rig{display:none}.findr-detector-grid{will-change:auto}}
