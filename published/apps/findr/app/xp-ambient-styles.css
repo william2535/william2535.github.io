@@ -1,0 +1,48 @@
+/* Decorative backdrop never owns clicks or changes the application's surfaces. */
+body > [data-locker-ambient-layer]{display:none}
+html[data-locker-ambient] body{isolation:isolate}
+html[data-locker-ambient] body > [data-locker-ambient-layer],
+.locker-preview[data-locker-ambient] .locker-preview-ambient{
+ isolation:isolate;overflow:hidden;display:grid;
+ background:var(--look-ambient-glow),linear-gradient(140deg,#01020535,var(--look-ambient-base) 38%,#020304b8);
+ background-color:var(--look-ambient-base);
+ color:var(--look-ambient-ink);
+}
+html[data-locker-ambient] body > [data-locker-ambient-layer]{
+ position:fixed;inset:0;z-index:-1;pointer-events:none;user-select:none;
+ /* A chosen static texture can still show through the animated accent. */
+ opacity:.82;
+}
+html[data-locker-ambient] body:has(#fault-terminal-entry) > [data-locker-ambient-layer]{visibility:hidden}
+.locker-preview[data-locker-ambient] .locker-preview-ambient{
+ position:relative;align-self:stretch;justify-self:stretch;place-items:center;
+ min-height:84px;max-width:100%;
+}
+.locker-preview-ambient b{padding:.15rem .45rem;border:1px solid currentColor;border-radius:5px;background:#02060bef}
+html[data-locker-ambient] body > [data-locker-ambient-layer]::before,
+.locker-preview[data-locker-ambient] .locker-preview-ambient::before{
+ content:"";position:absolute;inset:-19%;z-index:-1;pointer-events:none;
+ background-image:var(--look-ambient-image);
+ background-size:var(--look-ambient-size);
+ background-repeat:repeat;
+ opacity:.48;
+}
+@media(prefers-reduced-motion:no-preference){
+ html[data-locker-ambient] body > [data-locker-ambient-layer]::before,
+ .locker-preview[data-locker-ambient] .locker-preview-ambient::before{
+  animation:var(--look-ambient-keyframes) var(--look-ambient-time) ease-in-out infinite alternate;
+ }
+ .locker-preview[data-locker-ambient] .locker-preview-ambient::before{animation-play-state:paused}
+ .locker-preview[data-locker-ambient]:is(:hover,:focus-within) .locker-preview-ambient::before,
+ .locker-confirm .locker-preview[data-locker-ambient] .locker-preview-ambient::before{animation-play-state:running}
+ html[data-locker-motion-paused] body > [data-locker-ambient-layer]::before{animation-play-state:paused}
+}
+@keyframes locker-ambient-drift{from{transform:translate(-3%,-1%)}to{transform:translate(6%,3%)}}
+@keyframes locker-ambient-swim{from{transform:translate(-5%,2%) scale(.97)}to{transform:translate(5%,-3%) scale(1.03)}}
+@keyframes locker-ambient-rise{from{transform:translate(1%,6%);opacity:.39}to{transform:translate(-1%,-8%);opacity:.49}}
+@keyframes locker-ambient-turn{from{transform:rotate(-5deg) scale(1.03)}to{transform:rotate(7deg) scale(1.09)}}
+@keyframes locker-ambient-rain{from{transform:translate(4%,-7%)}to{transform:translate(-4%,7%)}}
+@keyframes locker-ambient-track{from{transform:translateX(-7%);opacity:.42}to{transform:translateX(8%);opacity:.5}}
+@keyframes locker-ambient-swell{from{transform:translate(-2%,4%) scaleY(.96)}to{transform:translate(2%,-5%) scaleY(1.04)}}
+@keyframes locker-ambient-breathe{from{transform:scale(.97);opacity:.34}to{transform:scale(1.08);opacity:.51}}
+@media print{html[data-locker-ambient] body > [data-locker-ambient-layer]{display:none}}

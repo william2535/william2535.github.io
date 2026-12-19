@@ -1,6 +1,9 @@
+import {GARAGE_ITEMS,renderGarageArt} from './xp-town-drive.mjs?findr_release=studio-500';
+import {STUDIO_ITEMS} from './xp-studio-catalog.mjs?findr_release=studio-500';
+import {AMBIENT_ITEMS} from './xp-ambient-styles.mjs?findr_release=studio-500';
 export const shelves=Object.freeze({
  theme:'App skins',texture:'Backgrounds',nav:'Navigation',finish:'Buttons',cabinet:'Cabinets',
- banner:'Animated banners',frame:'Rank frames',meter:'Progress bars',badge:'Badge cases',kit:'Desk perks'
+ banner:'Animated banners',frame:'Rank frames',meter:'Progress bars',badge:'Badge cases',kit:'Desk perks',label:'Title plates',ambient:'Animated backgrounds',garage:'Garage'
 });
 const inventory=[
  ['blueprint','theme','Blueprint OLED',450,'Ice-blue navigation and action highlights.','#91deff','#061522'],
@@ -117,7 +120,7 @@ const inventory=[
  ["brass-tray","badge","Collector Brass",680,"Gold art-deco backing for badges you’ve actually earned.","#ffe3a9","#493619","rays"],
  ["front-desk","badge","Front Desk",445,"An ivory lozenge border over textured graphite.","#efe8df","#353232","knurl"],
 ];
-export const LOCKER_ITEMS=Object.freeze(Object.fromEntries(inventory.map(([id,slot,name,cost,description,ink,surface,pattern,motion])=>[id,Object.freeze({id,slot,name,cost,description,ink,surface,pattern,motion})])));
+export const LOCKER_ITEMS=Object.freeze(Object.fromEntries([...inventory.map(([id,slot,name,cost,description,ink,surface,pattern,motion])=>Object.freeze({id,slot,name,cost,description,ink,surface,pattern,motion})),...STUDIO_ITEMS,...AMBIENT_ITEMS,...GARAGE_ITEMS].map(item=>[item.id,item])));
 export function validLocker(value){
  if(value===undefined)return true;
  if(!value||typeof value!=='object'||!Array.isArray(value.owned)||value.owned.length>Object.keys(LOCKER_ITEMS).length||new Set(value.owned).size!==value.owned.length||!value.owned.every(id=>Object.hasOwn(LOCKER_ITEMS,id)))return false;
@@ -142,6 +145,30 @@ export function lockerChange(meta,{type,id,slot},balance){
  return {cost:0,locker:{owned:locker.owned,equipped}};
 }
 const geometry={
+ leopard:(a,b,c='')=>{
+  // Non-uniform split rosettes, not a polka-dot approximation.
+  const art=`<svg xmlns="http://www.w3.org/2000/svg" width="118" height="88" viewBox="0 0 118 88">
+   <g fill="${b}"><path d="M13 14q7-8 14-2l2 7-7 7-11-5zM51 9l8-5 12 4 1 8-7 4-12-3zM78 31l10-8 11 6 2 11-8 5-14-4zM29 50l7-8 10 1 5 7-4 10-10 1zM64 59l7-5 10 3 5 9-7 10-14-4zM97 73l8-7 11 1v12l-6 5-9-4zM6 74l7-7 9 4 3 8-9 6-11-4z"/></g>
+   <g fill="none" stroke="${a}" stroke-linecap="round" stroke-width="3.3">
+    <path d="M10 18q-2-9 8-10l7 2m5 5 1 6-8 7-8-2M51 8q6-8 17-4m5 3 1 8-8 6-9-2M79 32l6-7 10 1m6 5 1 8-8 7-11-3M28 53q1-13 13-12m6 4 5 6-4 9-8 3M63 63l4-7 9-3m6 6 5 5-4 9-9 4M98 73l6-7 9-1m3 4v11l-8 6-8-4M5 76l6-8 8 1m5 5 1 8-9 5-5-2"/>
+   </g><g fill="${c||a}"><circle cx="3" cy="37" r="2"/><circle cx="34" cy="30" r="2.1"/><circle cx="60" cy="38" r="2.1"/><circle cx="106" cy="21" r="2"/><circle cx="91" cy="55" r="2.5"/><circle cx="42" cy="79" r="2.4"/><circle cx="110" cy="52" r="1.5"/></g></svg>`;
+  return `url(data:image/svg+xml,${encodeURIComponent(art).replace(/'/g,'%27')}) 0 0/118px 88px`;
+ },
+ labels:(a,b)=>`repeating-linear-gradient(0deg,transparent 0 11px,${a} 11px 12px,transparent 12px 24px),repeating-linear-gradient(90deg,${b} 0 2px,transparent 2px 32px)`,
+ terminal:(a,b)=>`repeating-linear-gradient(0deg,transparent 0 3px,${b} 3px 4px),repeating-linear-gradient(90deg,transparent 0 10px,${a} 10px 17px,transparent 17px 37px)`,
+ barcode:(a,b)=>`repeating-linear-gradient(90deg,${a} 0 1px,transparent 1px 4px,${b} 4px 7px,transparent 7px 12px,${a} 12px 14px,transparent 14px 21px)`,
+ hex:(a,b)=>`linear-gradient(30deg,${b} 12%,transparent 13% 86%,${a} 87%) 0 0/17px 29px,linear-gradient(150deg,${a} 12%,transparent 13% 86%,${b} 87%) 8px 14px/17px 29px,linear-gradient(90deg,transparent 40%,${b} 42% 54%,transparent 55%) 0 0/17px 29px`,
+ horizon:(a,b)=>`linear-gradient(180deg,transparent 10%,${a} 44%,${b} 52%,transparent 53% 80%,${a} 88%,transparent)`,
+ rain:(a,b)=>`repeating-linear-gradient(114deg,transparent 0 6px,${b} 6px 7px,transparent 7px 14px,${a} 14px 15px,transparent 15px 26px),radial-gradient(ellipse at 70% 0%,${a},transparent 65%)`,
+ contour:(a,b)=>`repeating-radial-gradient(ellipse at 18% 116%,${b} 0 1px,transparent 1px 7px,${a} 7px 8px,transparent 8px 15px),radial-gradient(ellipse at 95% 12%,${a},transparent 61%)`,
+ marble:(a,b)=>`repeating-linear-gradient(24deg,transparent 0 6px,${b} 7px 9px,transparent 10px 33px,${a} 34px 36px,transparent 37px 46px),repeating-radial-gradient(ellipse at 11% 131%,transparent 0 13px,${b} 14px,${a} 15px,transparent 19px 27px)`,
+ terrazzo:(a,b)=>`radial-gradient(ellipse,${a} 0 1.6px,transparent 2.5px) 0 3px/23px 21px,radial-gradient(ellipse,${a} 0 .8px,transparent 1.8px) 2px 5px/14px 19px,radial-gradient(circle,${b} 0 2.7px,transparent 3.3px) 10px 1px/29px 27px`,
+ screws:(a,b)=>`radial-gradient(circle at 4px 4px,transparent 0 2px,${a} 2.5px 3.5px,transparent 4px) 2px 2px/21px 21px,linear-gradient(40deg,transparent 0 4px,${b} 4px 5px,transparent 5px) 2px 2px/21px 21px`,
+ matrix:(a,b)=>`radial-gradient(circle,${a} 0 1px,${b} 1px 1.4px,transparent 2px) 0 0/7px 7px`,
+ checker:(a,b)=>`conic-gradient(from 45deg,${a},transparent 15%,${b} 18% 38%,transparent 40% 67%,${a} 69%,transparent 74% 97%,${a}) 0 0/17px 17px`,
+ ticks:(a,b)=>`repeating-linear-gradient(90deg,transparent 0 8px,${a} 8px 9px,transparent 9px 13px,${b} 13px 14px,transparent 14px 20px) 0 0/20px 100%,linear-gradient(0deg,${a} 1px,transparent 2px)`,
+ lightning:(a,b)=>`repeating-linear-gradient(122deg,transparent 0 16px,${a} 17px 19px,transparent 20px 41px),repeating-linear-gradient(55deg,${b} 0 1px,transparent 2px 26px),linear-gradient(105deg,${b},transparent)`,
+
  circuit:(a,b)=>`radial-gradient(circle at 4px 4px,${a} 1px,transparent 2px) 0 0/24px 24px,repeating-linear-gradient(90deg,transparent 0 15px,${b} 15px 16px,transparent 16px 24px),repeating-linear-gradient(0deg,transparent 0 7px,${b} 7px 8px,transparent 8px 24px)`,
  grid:(a,b)=>`linear-gradient(90deg,${b} 1px,transparent 1px) 0 0/14px 14px,linear-gradient(${b} 1px,transparent 1px) 0 0/14px 14px`,
  brushed:(a,b)=>`repeating-linear-gradient(3deg,${b} 0 1px,transparent 1px 3px,${a} 3px 3.5px,transparent 3.5px 9px)`,
@@ -164,15 +191,17 @@ const geometry={
  segments:(a,b)=>`repeating-linear-gradient(90deg,transparent 0 14px,#0e0d09 14px 17px)`,
  solid:(a,b)=>`linear-gradient(0deg,transparent,${a})`,
 };
-const props=['ink','base','pattern','sheen','shape','rim','weight'];
+const props=['ink','base','pattern','sheen','shape','rim','weight','flare','image','glow','size','time','keyframes'];
 export function lookProperties(item){
- if(!item?.pattern)return {};
- const {ink,surface:base,pattern,slot}=item,geometryFn=Object.hasOwn(geometry,pattern)?geometry[pattern]:geometry.bevel;
- const style=geometryFn(ink+(slot==='meter'?'90':slot==='texture'?'22':'55'),ink+(slot==='texture'?'13':'28'));
+ if(!item)return {};
+ if(item.slot==='ambient')return item.vars;
+ const {ink,surface:base,pattern,slot}=item,flare=item.flare??ink,geometryFn=Object.hasOwn(geometry,pattern)?geometry[pattern]:geometry.bevel;
+ const style=geometryFn(ink+(slot==='meter'?'90':slot==='texture'?'43':'61'),ink+(slot==='texture'?'22':'33'),flare+'6b');
  const sheen=item.motion==='orbit'?`conic-gradient(from 0deg,transparent 27%,${ink}42,transparent 53%)`:item.motion==='breathe'?`radial-gradient(ellipse at 50% 65%,${ink}48,transparent 68%)`:`linear-gradient(113deg,transparent 28%,${ink}55 49%,${ink}1a 55%,transparent 74%)`;
  const rounded=['bevel','waves','grain','prism','oval','pill'].includes(pattern);
- return {ink,base,pattern:style,sheen,shape:rounded?'14px':pattern==='scan'||pattern==='grid'?'2px':'7px',
-  rim:['bevel','knurl','brushed','rack'].includes(pattern)?'double':'solid',weight:['bevel','knurl','brushed','rack'].includes(pattern)?'3px':'1px'};
+ const bevelled=['bevel','foil','rails'].includes(item.form)||['bevel','knurl','brushed','rack'].includes(pattern);
+ return {ink,base,flare,pattern:style,sheen,shape:item.form==='soft'?'18px':item.form==='square'?'2px':rounded?'14px':pattern==='scan'||pattern==='grid'?'2px':'7px',
+  rim:bevelled?'double':'solid',weight:bevelled?'3px':'1px'};
 }
 export function lookStyle(item){
  return Object.entries(lookProperties(item)).map(([p,v])=>'--look-'+item.slot+'-'+p+':'+v).join(';');
@@ -185,6 +214,8 @@ export function applyLocker(meta,root=document.documentElement){
   else root.removeAttribute(attr);
   const item=LOCKER_ITEMS[id];
   root.toggleAttribute('data-locker-pattern-'+slot,!!item?.pattern);
+  if(item?.form)root.setAttribute('data-locker-form-'+slot,item.form);
+  else root.removeAttribute('data-locker-form-'+slot);
   const design=lookProperties(item);
   for(const key of props){
    const name='--look-'+slot+'-'+key;
@@ -211,4 +242,10 @@ export function renderDeskKit(meta,{rank,level,cleared,total}){
  if(id==='shift'||id==='shift-note')return `<div class="locker-desk"${id==='shift-note'?' data-handover-note':''}><b>${id==='shift'?'Shift card':'Handover note'}</b><span>Rank ${rank+1} · Lv ${level} · ${cleared}/${total} training lessons</span><button type="button" data-shop-copy>${id==='shift'?'Copy shift card':'Copy handover template'}</button><small data-locker-desk-status role="status"></small></div>`;
  if(!Object.hasOwn(shortcuts,id))return '';
  return `<div class="locker-desk"><b>${LOCKER_ITEMS[id].name}</b>${shortcuts[id].map(([text,url])=>`<a href="${url}">${text}</a>`).join('')}</div>`;
+}
+
+export function renderParkedCar(meta){
+ const id=readLocker(meta).equipped.garage,c=LOCKER_ITEMS[id];
+ if(c?.slot!=='garage')return '';
+ return '<section class="locker-parked" aria-label="Your parked car"><div class="locker-parked-grid"><span class="locker-preview-car">'+renderGarageArt(id)+'</span><div><small>FINDR GARAGE · PARKED</small><strong>'+c.name+'</strong></div><button type="button" class="secondary" data-shop-drive="'+id+'">Drive</button><button type="button" class="secondary" data-shop-view-car="'+id+'">View car</button></div></section>';
 }

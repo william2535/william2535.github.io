@@ -1,0 +1,58 @@
+.findr-shop.is-town-drive{position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;overflow:hidden}
+.findr-shop.is-town-drive .findr-shop__shell{padding:0;height:100%;display:grid;grid-template-rows:minmax(0,1fr)}
+.findr-shop.is-town-drive .findr-shop__head,.findr-shop.is-town-drive .findr-shop__balance,.findr-shop.is-town-drive [data-shop-status]{display:none}
+.findr-shop.is-town-drive [data-shop-body]{height:100%;min-height:0}
+.town-drive{color:#f0f5fa;background:#101824;width:100%;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);font:inherit;outline:0;}
+.town-drive__top,.town-drive__foot{display:flex;align-items:center;gap:12px;padding:8px 12px;background:#131e2d;border-block:1px solid #4b6479;min-width:0}
+.town-drive__top h3{margin:0;color:#ffe7a2;letter-spacing:.02em;font-size:clamp(18px,4vw,30px)}
+.town-drive__top small{display:block;color:#9ebbc5;font-size:9px;font-weight:800;letter-spacing:.14em}
+.town-drive button{color:#e9f8fd;background:#1d3044;border:1px solid #69849b;border-radius:9px;min-height:44px;font:700 .88rem/1.1 system-ui;padding:.54rem .72rem;cursor:pointer}
+.town-drive button:disabled{opacity:.5;cursor:default}
+.town-drive button:focus-visible{outline:2px solid #ffe48e;outline-offset:3px}
+.town-drive__top .town-drive__back{margin-left:auto;align-self:center;flex:0 0 auto}
+.town-drive__car{color:#dde5ec;font-size:12px;display:flex;align-items:center;gap:7px}
+.town-car-glyph{width:64px;height:auto;display:block;filter:drop-shadow(1px 3px 3px #02050ab8)}
+.town-drive__stage{position:relative;isolation:isolate;min-height:0;background:#0b1b28;overflow:hidden}
+.town-drive__stage [data-town-map]{width:100%;height:100%;display:block;touch-action:none}
+.town-drive__hud{position:absolute;inset:10px auto auto 10px;border:1px solid #6a8499;background:#101927ee;border-radius:9px;padding:5px 11px 8px;box-shadow:0 3px 10px #08101ac0;pointer-events:none;line-height:1.1}
+.town-drive__hud span{font-size:clamp(20px,5vw,38px);font-weight:900;color:#ffe7a2;font-variant-numeric:tabular-nums}
+.town-drive__hud small{font-size:9px;font-weight:800;color:#b9cfdf;padding-left:3px}
+.town-drive__hud b{display:block;margin-top:4px;color:#e2edf5;font-size:12px}
+.town-drive__mini{position:absolute;right:10px;top:10px;width:min(26%,156px);height:auto;border:1px solid #8599ab;border-radius:8px;background:#111b26;padding:2px;pointer-events:none}
+.town-drive__cover{display:grid;position:absolute;inset:0;place-items:center;background:#050d17a9;padding:14px;text-align:center}
+.town-drive__cover[hidden]{display:none}
+.town-drive__cover>div{max-width:365px;border:1px solid #7394ae;border-radius:14px;padding:12px 17px;background:#101d2cf5;box-shadow:0 12px 36px #080f19af}
+.town-drive__cover small,.town-drive__cover strong{display:block}
+.town-drive__cover small{color:#a6cbe4;font-size:10px;letter-spacing:.17em;font-weight:800}
+.town-drive__cover strong{font-size:clamp(19px,5vw,29px);color:#ffe7a2;margin:.3em 0}
+.town-drive__cover p{font-size:.83rem;margin:.35rem auto .8rem;color:#d2ddea}
+.town-drive__cover button,.town-drive__keys [data-town-ctrl=go]{background:#ffe3a0;color:#171713;border-color:#ffdf86}
+.town-drive__foot{justify-content:space-between;gap:7px}
+.town-drive__keys,.town-drive__tools{display:flex;align-items:center;gap:6px}
+.town-drive__keys button{touch-action:none;user-select:none;min-width:50px;min-height:52px}
+.town-drive__keys button[data-held]{background:#75afd0;color:#111827;border-color:#b4e1f5}
+.town-drive__tools{justify-content:center;flex-wrap:wrap}
+.town-drive__tools small{color:#b7cad9;font-size:.67rem;text-align:center}
+@media(max-width:620px){.town-drive__car span{display:none}.town-drive__car svg{width:40px}.town-drive__top small{font-size:8px}.town-drive__tools small{width:100%}.town-drive__foot{padding:5px 6px}.town-drive__keys{gap:3px}.town-drive__keys button{min-width:40px;padding:.4rem;font-size:.72rem}.town-drive__tools{gap:4px}.town-drive__tools button{font-size:.66rem;min-height:34px;padding:.3rem}.town-drive__top{padding:5px 7px;gap:5px}.town-drive__top .town-drive__back{font-size:.72rem;padding:.4rem;min-height:42px}}
+@media(max-height:470px){.town-drive__top,.town-drive__foot{padding-block:4px}.town-drive__keys button{min-height:43px}.town-drive__cover>div{padding:7px 10px}.town-drive__cover p{margin:.15rem auto .3rem}.town-drive__cover strong{margin:.12em 0}}
+.town-showroom{color:#eef5fd;padding:8px 0}
+.town-showroom__head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.town-showroom__head small{color:#dccd95;font-size:.65rem;letter-spacing:.13em;font-weight:800}
+.town-showroom__head h3{font-size:clamp(19px,5vw,30px);line-height:1.15;margin:4px 0 8px;color:#ffebaa}
+.town-showroom__head span{border:1px solid #665b42;color:#f3e5b3;font-size:.72rem;border-radius:100px;padding:.28rem .52rem;white-space:nowrap}
+.town-showroom__bay{margin:.6rem 0;min-height:176px;display:grid;place-content:center;justify-items:center;gap:10px;border:1px solid var(--garage-ink);border-radius:12px;background:radial-gradient(ellipse at 50% 54%,var(--garage-panel),#070b15 72%),#090d16;box-shadow:inset 0 0 38px #070914}
+.town-showroom__bay .town-car-glyph{width:clamp(170px,39vw,280px);height:auto;filter:drop-shadow(0 6px 9px #000)}
+.town-showroom__bay figcaption{font:750 .7rem/1 system-ui;letter-spacing:.14em;color:var(--garage-ink);text-transform:uppercase}
+.town-showroom p{margin:.6rem 0}
+.town-showroom__stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 11px}
+.town-showroom__stats div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px;padding:.44rem .55rem;background:#181c26;border:1px solid #43506b;border-radius:8px}
+.town-showroom__stats b{font-size:.72rem}
+.town-showroom__stats label{font-size:.77rem;color:#c6d4e5}
+.town-showroom__stats meter{grid-column:1/-1;width:100%;height:8px;accent-color:var(--garage-ink)}
+.town-showroom__stats meter::-webkit-meter-bar{background:#292e3d;border:0;border-radius:4px}
+.town-showroom__stats meter::-webkit-meter-optimum-value{background:var(--garage-ink);border-radius:4px}
+.town-showroom__stats meter::-moz-meter-bar{background:var(--garage-ink)}
+.town-showroom__small{font-size:.76rem;color:#b9c8da}
+.town-drive[data-town-drifting] .town-drive__hud{border-color:#ffe3a0}
+.town-drive[data-town-drifting] .town-drive__hud small::after{content:' · DRIFT';color:#ffe3a0}
+@media(max-width:370px){.town-drive__keys button{min-width:36px;padding:.3rem}.town-showroom__head span{white-space:normal;text-align:right}}

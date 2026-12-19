@@ -1,8 +1,8 @@
-import {applyLocker} from './xp-locker.mjs?findr_release=workshop-edition';
+import {applyLocker} from './xp-locker.mjs?findr_release=studio-500';
 import {createLevelUpScreen} from './level-up-screen.mjs?findr_release=keep-wallet';
 import {clearStaleVirtualContext} from './virtual-sites.mjs?findr_release=no-virtual-sites';
-import {createTrainingController} from './training.mjs?findr_release=workshop-edition';
-import {renderHeaderRank} from './training-ranks.mjs?findr_release=workshop-edition';
+import {createTrainingController} from './training.mjs?findr_release=studio-500';
+import {renderHeaderRank} from './training-ranks.mjs?findr_release=studio-500';
 import {mountOnlineUsage} from './online-usage-view.mjs';
 import {createInterfaceMotion} from './motion.mjs';
 import {createHelpersController} from './helpers.mjs';
@@ -85,7 +85,7 @@ async function refreshHeaderRank(){
  try{
   const {progress,courses,revision}=await training.headerRankSnapshot();
   if(ticket!==headerRankTicket)return;
-  applyLocker(revision?.rankMeta);
+  if(revision?.rankMeta&&!document.documentElement.hasAttribute("data-locker-trying"))applyLocker(revision.rankMeta);
   const rank=renderHeaderRank(progress,courses,revision);
   if(!rank)return;
   const key=rank.index+':'+rank.earned;

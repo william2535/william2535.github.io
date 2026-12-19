@@ -182,3 +182,108 @@ html[data-locker-pattern-theme][data-locker-finish=torch] #app :is(a,button).pri
 .findr-shop:not(.is-first-person) .findr-shop__head{position:sticky;top:0;z-index:3;background:#050505;padding:5px 0 8px;border-bottom:1px solid #201b11}
 @media(max-width:440px){.locker-toolbar{grid-template-columns:minmax(146px,1fr) minmax(0,1fr)}}
 @media(max-width:330px){.locker-toolbar{grid-template-columns:1fr}}
+
+/* All paints below affect the app skin, never the operating face of an emulator. */
+html[data-locker-theme] #app :is(h1,h2):not(.training-panel *, .findr-trial-dialog *, .findr-shop *, .practice-keypad *, [class*=emulator-face] *){
+ color:var(--look-theme-ink);text-decoration-color:var(--look-theme-ink)
+}
+html[data-locker-theme] #app :is(.home-action-card,.training-course-card,.training-band,.training-hero:not([data-locker-profile-banner]),.fess-menu,.emulator-page){
+ border-color:var(--look-theme-ink);--training-gold:var(--look-theme-ink);--map-border:var(--look-theme-ink)
+}
+html[data-locker-theme] #app :is(a,button).secondary:not(.training-panel *, .findr-trial-dialog *, .findr-shop *, .practice-keypad *, [class*=emulator-face] *){
+ border-color:var(--look-theme-ink);color:var(--look-theme-ink)
+}
+html[data-locker-theme]:not([data-locker-finish]) #app :is(a,button).primary:not(.training-panel *, .findr-trial-dialog *, .findr-shop *, .practice-keypad *, [class*=emulator-face] *){
+ background:var(--look-theme-ink);border-color:var(--look-theme-ink);color:#101014
+}
+html[data-locker-finish] #app :is(a,button).primary:not(.training-panel *, .findr-trial-dialog *, .findr-shop *, .practice-keypad *, [class*=emulator-face] *){
+ background:var(--locker-button);border:1px solid var(--locker-button-border);color:var(--locker-button-text)
+}
+html[data-locker-pattern-finish] #app :is(a,button).primary:not(.training-panel *, .findr-trial-dialog *, .findr-shop *, .practice-keypad *, [class*=emulator-face] *){
+ background:var(--look-finish-pattern),linear-gradient(153deg,var(--look-finish-base),#050508);
+ color:var(--look-finish-ink);border:var(--look-finish-weight) var(--look-finish-rim) var(--look-finish-ink);
+ border-radius:var(--look-finish-shape);box-shadow:inset 0 1px #fff5,0 1px 2px #0008
+}
+html[data-locker-finish=torch]:not([data-locker-pattern-finish]) #app :is(a,button).primary:not(.training-panel *, .findr-trial-dialog *, .findr-shop *, .practice-keypad *, [class*=emulator-face] *){
+ background:var(--locker-button);background-size:220% 100%
+}
+@media(prefers-reduced-motion:no-preference){
+ html[data-locker-finish=torch] #app :is(a,button).primary:not(.training-panel *, .findr-trial-dialog *, .findr-shop *, .practice-keypad *, [class*=emulator-face] *):not(:disabled){animation:locker-polish 4s ease-in-out infinite alternate}
+ html[data-locker-form-finish=glint] #app :is(a,button).primary:not(.training-panel *, .findr-trial-dialog *, .findr-shop *, .practice-keypad *, [class*=emulator-face] *):not(:disabled){background-size:160% 140%;animation:locker-polish 5s ease-in-out infinite alternate}
+}
+html[data-locker-texture] body{
+ background:linear-gradient(0deg,#0003,transparent),var(--look-texture-pattern),radial-gradient(ellipse at 70% 30%,var(--look-texture-base),#000 90%)
+}
+html[data-locker-cabinet] #app .findr-arcade .findr-reels{
+ border-color:var(--look-cabinet-ink);
+ box-shadow:0 0 0 2px var(--look-cabinet-base),0 0 0 4px var(--look-cabinet-ink);
+}
+html[data-locker-pattern-cabinet] #app .findr-arcade__head{
+ background:linear-gradient(90deg,#0009,transparent,#000a),var(--look-cabinet-pattern),var(--look-cabinet-base);
+ border-radius:var(--look-cabinet-shape);border:var(--look-cabinet-weight) var(--look-cabinet-rim) var(--look-cabinet-ink)
+}
+html[data-locker-frame] #app .training-field-rank{
+ border:var(--look-frame-weight) var(--look-frame-rim) var(--look-frame-ink);
+ border-radius:var(--look-frame-shape)
+}
+html[data-locker-banner] body>.header::after{
+ content:"";position:absolute;inset:auto 0 -1px;height:4px;pointer-events:none;
+ background:var(--look-banner-pattern),linear-gradient(90deg,var(--look-banner-base),var(--look-banner-ink),var(--look-banner-base));
+ opacity:.92
+}
+html[data-locker-banner] .training-hero[data-locker-profile-banner] h1{color:#f7f3ff}
+html[data-locker-banner] #app .training-page [data-locker-profile-banner]{border-width:2px;box-shadow:inset 0 0 24px #0005}
+html[data-locker-meter] :is(#app,body>.header) progress{
+ appearance:none;-webkit-appearance:none;min-height:8px;border:1px solid var(--look-meter-ink);
+ border-radius:var(--look-meter-shape);background:var(--look-meter-base);overflow:hidden
+}
+html[data-locker-meter] #app progress::-webkit-progress-bar{background:var(--look-meter-base)}
+html[data-locker-meter] #app progress::-webkit-progress-value{
+ background:var(--look-meter-pattern),linear-gradient(100deg,#9a7a51,var(--look-meter-ink));border-radius:var(--look-meter-shape)
+}
+html[data-locker-meter] #app progress::-moz-progress-bar{
+ background:var(--look-meter-pattern),linear-gradient(100deg,#9a7a51,var(--look-meter-ink));border-radius:var(--look-meter-shape)
+}
+html[data-locker-meter] #findr-header-rank .findr-rank-ring-fill{stroke:var(--look-meter-ink)}
+html[data-locker-badge] #app [data-locker-badge-shelf]{
+ background:linear-gradient(170deg,#0005 10%,#000b 80%),var(--look-badge-pattern),var(--look-badge-base);
+ border:var(--look-badge-weight) var(--look-badge-rim) var(--look-badge-ink);border-radius:var(--look-badge-shape)
+}
+html[data-locker-badge] #findr-header-rack:not([hidden]){
+ background:var(--look-badge-pattern),var(--look-badge-base);border-radius:var(--look-badge-shape);outline:1px solid var(--look-badge-ink)
+}
+html[data-locker-nav][data-locker-form-nav] body>.header nav a.active,
+html[data-locker-pattern-theme][data-locker-nav][data-locker-form-nav] body>.header nav a.active,
+.locker-preview[data-locker-form-nav] .locker-preview-nav{
+ background:var(--look-nav-pattern),var(--look-nav-base);color:var(--look-nav-ink);
+ border-radius:var(--look-nav-shape);box-shadow:inset 0 0 0 1px var(--look-nav-ink),inset 0 -3px var(--look-nav-flare)
+}
+html[data-locker-label] #app :is(h1,h2,h3):not(.training-panel *, .findr-trial-dialog *, .findr-shop *, .practice-keypad *, [class*=emulator-face] *, [data-locker-profile-banner] *, .findr-arcade *),
+.locker-preview[data-locker-label] .locker-preview-label{
+ background:linear-gradient(90deg,#05050618,transparent 70%,#0505063a),var(--look-label-pattern),var(--look-label-base);
+ color:var(--look-label-ink);border-left:4px solid var(--look-label-flare);border-radius:var(--look-label-shape);padding-inline:.38em
+}
+html[data-locker-label] #app h1:not(.training-panel *, .findr-shop *, [data-locker-profile-banner] *){padding-block:.1em}
+.locker-preview-label{display:inline-block;font-weight:800;font-size:14px;padding:.25rem}
+.locker-target{display:block;color:#d7caa7;font-size:.7rem;margin-top:auto;padding-top:1px;text-transform:uppercase;letter-spacing:.065em}
+.locker-applied{color:#c5ecd5;font-size:.78rem;margin:0 0 .45rem}
+.locker-live-test{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.6rem .8rem;margin:.5rem 0 .75rem;background:#111e17;border:1px solid #749984;color:#eff9f1;border-radius:8px}
+.locker-live-test button{margin:0 0 0 auto}
+/* The track carries the pattern too, so it is visible even at zero earned. */
+html[data-locker-meter] #app progress{
+ background:#100d0a;
+ background:linear-gradient(#07090b6b,#07090b6b),var(--look-meter-pattern),var(--look-meter-base)
+}
+html[data-locker-meter] #app progress::-webkit-progress-bar{background:transparent}
+.locker-preview-car{width:min(74%,122px);padding:5px 0;filter:drop-shadow(0 4px 4px #000b)}
+.locker-preview-car svg{display:block;width:100%;max-height:58px}
+.locker-card button[data-shop-view-car]{background:#171b26;border-color:#586685;color:#e0edff}
+.locker-garage-actions{display:flex;gap:6px;padding:8px 0}
+.locker-parked{padding:12px;margin:10px 0 16px;background:linear-gradient(110deg,#0d1423,#25243a);border:1px solid #859bba;border-radius:12px;color:#e5edff}
+.locker-parked strong,.locker-parked small{display:block}.locker-parked small{color:#bfd0e5}
+.locker-parked .locker-parked-grid{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.locker-parked .locker-preview-car{max-width:96px}
+.locker-parked .secondary{min-height:39px;margin:0}
+.locker-confirm>div{flex-wrap:wrap}.locker-confirm>div>.locker-control{flex:1 0 min(100%,100px)}
+/* A fitted navigation plate should switch on the very next paint. */
+html[data-locker-nav] body>.header nav a.active{transition:none!important}

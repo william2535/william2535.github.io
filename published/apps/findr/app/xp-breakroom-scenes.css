@@ -1,0 +1,50 @@
+/* Standalone first-person scenes. All motion is decorative. */
+.findr-shop__scene.br-scene{background:#121925;perspective:720px}
+.br-set{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.br-scene::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 52% 49%,transparent 44%,#060a16a0 100%)}
+.br-scene-name{position:absolute;z-index:2;top:max(15px,env(safe-area-inset-top));left:max(15px,env(safe-area-inset-left));padding:8px 12px;background:#121c2ce8;border:1px solid #f2d7a8aa;border-radius:7px;color:#ffedcf;box-shadow:0 4px 20px #0006;font-weight:700}
+.br-scene-name small{display:block;color:#c6d5e3;font-size:.62em;font-weight:600;letter-spacing:.09em}
+.br-prop{position:absolute;z-index:2;width:min(90vw,470px);height:auto;bottom:-7%;right:clamp(-6%,7vw,12%);overflow:visible;filter:drop-shadow(0 11px 12px #030510a8);transform:rotate(-9deg) translateY(11%)}
+.br-actor,.br-object,.br-fx{transform-box:fill-box;transform-origin:50% 60%}
+.br-fx{opacity:0}
+.br-scene[data-shop-finished] .br-fx{opacity:0}
+.br-set,.br-prop,.br-scene-name{user-select:none}
+.findr-shop.is-first-person .br-scene .br-scene-name{top:max(4.8em,15%);font-size:clamp(.9rem,2.8vw,1.25rem)}
+@media(max-height:570px){.br-prop{width:min(65vh,430px);bottom:-11%;right:19%}.findr-shop.is-first-person .br-scene .br-scene-name{top:2.6em}}
+@media(prefers-reduced-motion:no-preference){
+ .br-scene:not([data-shop-finished]) .br-actor{animation:br-sip 2.65s cubic-bezier(.37,.04,.28,.99) both}
+ .br-scene[data-br-motion="bite"] .br-actor{animation-name:br-bite}
+ .br-scene[data-br-motion="break"] .br-actor{animation-name:br-snap}
+ .br-scene[data-br-motion="pull"] .br-actor{animation-name:br-pull}
+ .br-scene[data-br-motion="crinkle"] .br-actor{animation-name:br-crinkle}
+ .br-scene[data-br-motion="peel"] .br-actor{animation-name:br-peel}
+ .br-scene[data-br-motion="tip"] .br-actor{animation-name:br-tip}
+ .br-scene[data-br-motion="fizz"] .br-actor{animation-name:br-crack-open}
+ .br-scene[data-br-motion="straw"] .br-actor{animation-name:br-straw}
+ .br-scene[data-br-motion="mist"] .br-actor{animation-name:br-mist}
+ .br-scene[data-br-motion="heat"] .br-actor{animation-name:br-heat}
+ .br-scene[data-br-motion="spin"] .br-actor{animation-name:br-spin}
+ .br-scene:not([data-shop-finished]) .br-fx{animation:br-fx-up 1.15s .67s ease-out both}
+ .br-scene:not([data-shop-finished]) .br-crumb{animation:br-fx-drop .76s 1.14s ease-in both}
+ .br-scene:not([data-shop-finished]) .br-candy{animation:br-fx-drop .82s .54s ease-in both}
+ .br-scene:not([data-shop-finished]) .br-peel{animation:br-fx-drop 1.43s .43s ease-in both}
+ .br-scene:not([data-shop-finished]) .br-crack{animation:br-fx-pop .39s .66s ease-out both}
+ .br-scene:not([data-shop-finished]) .br-cheese{animation:br-fx-stretch 1.15s .66s ease-out both}
+}
+@media(prefers-reduced-motion:reduce){.br-scene .br-actor,.br-scene .br-fx{animation:none!important}}
+@keyframes br-sip{0%,100%{transform:none}33%,55%{transform:translate(-22px,-46px) rotate(-31deg) scale(1.12)}75%{transform:translate(-4px,-6px) rotate(2deg)}}
+@keyframes br-bite{0%,100%{transform:none}35%{transform:translate(-29px,-48px) rotate(-22deg) scale(1.23)}46%{transform:translate(-37px,-54px) rotate(-26deg) scale(1.29)}59%{transform:translate(-17px,-26px) rotate(-8deg)}}
+@keyframes br-snap{0%,100%{transform:none}28%{transform:translate(-13px,-27px) rotate(10deg)}36%{transform:translate(3px,-22px) rotate(-12deg)}49%{transform:translate(-12px,-26px) rotate(5deg)}}
+@keyframes br-pull{0%,100%{transform:none}30%{transform:translate(-16px,-30px) scale(1.12)}54%{transform:translate(12px,-41px) rotate(14deg) scale(1.03)}}
+@keyframes br-crinkle{0%,100%{transform:none}23%{transform:translate(-13px,-27px) rotate(9deg)}31%{transform:translate(-6px,-25px) rotate(-12deg) scaleX(.95)}37%{transform:translate(-18px,-31px) rotate(14deg)}55%{transform:translate(-13px,-23px) rotate(-4deg)}}
+@keyframes br-peel{0%,100%{transform:none}31%{transform:translate(-15px,-40px) rotate(-28deg)}59%{transform:translate(-7px,-18px) rotate(8deg)}}
+@keyframes br-tip{0%,100%{transform:none}34%,47%{transform:translate(-23px,-24px) rotate(43deg)}}
+@keyframes br-crack-open{0%,100%{transform:none}24%{transform:translate(-12px,-20px) rotate(3deg)}34%{transform:translate(-10px,-14px) rotate(-8deg)}58%{transform:translate(-29px,-52px) rotate(-29deg)}}
+@keyframes br-straw{0%,100%{transform:none}33%,62%{transform:translate(-23px,-43px) scale(1.16)}}
+@keyframes br-mist{0%,100%{transform:none}37%,56%{transform:translate(-24px,-44px) rotate(-12deg) scale(1.06)}}
+@keyframes br-heat{0%,100%{transform:none}31%{transform:translate(-27px,-24px) rotate(11deg)}62%{transform:translate(-24px,-19px) rotate(-6deg)}}
+@keyframes br-spin{0%,100%{transform:none}29%{transform:translate(-17px,-39px) rotate(-36deg)}52%{transform:translate(-20px,-27px) rotate(37deg)}75%{transform:translate(-5px,-7px) rotate(-9deg)}}
+@keyframes br-fx-up{0%{opacity:0;transform:translate(0,4px) scale(.65)}35%{opacity:.74}100%{opacity:0;transform:translate(16px,-35px) scale(1.2)}}
+@keyframes br-fx-drop{0%{opacity:0;transform:translateY(-5px)}22%{opacity:1}100%{opacity:0;transform:translate(25px,54px) rotate(36deg)}}
+@keyframes br-fx-pop{0%,100%{opacity:0;transform:scale(.7)}40%{opacity:1;transform:scale(1.15)}}
+@keyframes br-fx-stretch{0%,100%{opacity:0;transform:scaleY(.25)}52%{opacity:1;transform:scaleY(1.25)}}

@@ -1,0 +1,245 @@
+const cars=[
+ ['fiat-500','Fiat 500',850,'Compact city hatchback','A tiny footprint with easy steering.','#f3cd63','#714b15',24,14,106,104,2.6,'hatch',[36,42,79,61]],
+ ['ford-focus','Ford Focus',1050,'Everyday hatchback','A steady all-rounder with clean turn-in.','#6ce0c5','#21558a',29,15,121,94,2.4,'estate',[52,53,68,72]],
+ ['toyota-prius','Toyota Prius',1150,'Hybrid liftback','A planted everyday car with smooth acceleration.','#d3f4ed','#356972',31,15,118,93,2.18,'prius',[48,51,63,80]],
+ ['lambo-huracan','Lamborghini Huracán',2150,'Mid-engine supercar','Sharp direction changes and quick off the line.','#bb99ff','#48266f',27,17,175,149,2.97,'roadster',[96,95,86,83]],
+ ['ferrari-488','Ferrari 488',2250,'Twin-turbo supercar','A fast, balanced choice for sweeping corners.','#ff7764','#75263c',29,17,168,145,2.88,'gt',[93,92,89,88]],
+ ['mercedes-g-class','Mercedes-Benz G-Class',1850,'Boxy G-Wagon','Tall and stable, with extra grip at the verge.','#e8eaf0','#32546e',33,19,115,87,1.9,'van',[47,55,49,95]],
+ ['ridge-pickup','Ridge Pickup',1500,'Short-bed pickup','An original utility truck that likes the verge.','#ff994c','#86432d',34,18,112,84,2.05,'pickup',[45,48,53,87]],
+];
+export const GARAGE_ITEMS=Object.freeze(cars.map(([id,name,cost,kind,note,ink,surface,l,w,max,acc,turn,body,[speed,acceleration,handling,grip]])=>Object.freeze({
+ id,slot:'garage',name,cost,description:kind+'. '+note,kind,note,ink,surface,pattern:'garage',l,w,max,acc,turn,body,
+ stats:Object.freeze({speed,acceleration,handling,grip}),
+})));
+const catalogue=Object.freeze(Object.fromEntries(GARAGE_ITEMS.map(x=>[x.id,x])));
+const carOf=id=>Object.hasOwn(catalogue,id)?catalogue[id]:null;
+const templates={
+ hatch:'M7 5h26q6 1 8 6v6q-2 5-8 6H7q-3-1-3-5V10q0-4 3-5Z',
+ estate:'M5 5h31l6 4v10l-6 4H5q-2-1-2-4V9q0-3 2-4Z',
+ gt:'m5 7 8-5h18l10 6 2 6-2 6-10 6H13l-8-5-3-7z',
+ van:'M4 4h31q7 1 7 6v8q0 5-7 6H4q-2 0-2-3V7q0-3 2-3Z',
+ roadster:'m6 6 9-3h14l10 4 3 6-3 8-10 4H15l-9-3-3-8z',
+ prius:'M5 6q12-5 24-3l10 4 3 7-3 7-10 4Q17 29 5 22L2 18v-8z',
+ pickup:'M3 4h31l7 4 2 6-2 6-7 4H3q-1-1-1-3V7q0-2 1-3Z',
+};
+const insets={
+ hatch:'<path d="m12 8 12-1 5 4v6l-5 4-12-1z" fill="#263e57"/><path d="M20 8v12m10-9v6" stroke="#b5dfef" opacity=".7"/>',
+ estate:'<path d="M7 8h20l5 3v6l-5 3H7z" fill="#263e57"/><path d="M12 8v12m14-12v12" stroke="#b5dfef" opacity=".7"/>',
+ gt:'<path d="m13 9 13-3 7 5v6l-7 5-13-3z" fill="#263e57"/><path d="M31 6h9m-9 16h9M17 2v4m0 16v4" stroke="#fff7b9" opacity=".85"/>',
+ van:'<path d="M5 7h22v14H5z" fill="#e7eaf3" opacity=".8"/><path d="M12 14h8m-4-4v8" stroke="#2b6865"/><path d="m29 8 7 1 2 2v6l-2 2-7 1z" fill="#263e57"/>',
+ roadster:'<path d="m13 8 12-2 7 4v8l-7 4-12-2z" fill="#182032"/><rect x="16" y="9" width="6" height="4" rx="1" fill="#b7c7d9"/><rect x="16" y="15" width="6" height="4" rx="1" fill="#b7c7d9"/><path d="m28 7 3 5v4l-3 5" stroke="#b5dfef"/>',
+ prius:'<path d="m10 8 15-2 8 4v8l-8 4-15-2z" fill="#1b414a"/><path d="M11 8v12m18-13 4 4v6l-4 4M4 13h4m-4 2h4" stroke="#bbe7ed"/><path d="M34 7l6 4m-6 10 6-4" stroke="#e5f4ed"/>',
+ pickup:'<path d="M5 7h14v14H5z" fill="#26323e"/><path d="M8 7v14m4-14v14m4-14v14" stroke="#748394"/><path d="m23 7 7 2 2 3v4l-2 3-7 2z" fill="#263e57"/>',
+};
+export function renderTownCar(id){
+ const c=carOf(id);if(!c)return '';
+ return `<svg viewBox="0 0 45 28" aria-hidden="true" class="town-car-glyph"><g fill="#111822"><rect x="8" y="2" width="8" height="5" rx="2"/><rect x="28" y="2" width="8" height="5" rx="2"/><rect x="8" y="21" width="8" height="5" rx="2"/><rect x="28" y="21" width="8" height="5" rx="2"/></g><path d="${templates[c.body]}" fill="${c.ink}" stroke="${c.surface}" stroke-width="1.4"/>${insets[c.body]}<path d="M40 10v2m0 4v2" stroke="#fff8d0" stroke-width="2"/><path d="M4 10v2m0 4v2" stroke="#fc5469" stroke-width="2"/></svg>`;
+}
+export const renderGarageArt=renderTownCar;
+const statNames={speed:'Speed',acceleration:'Acceleration',handling:'Handling',grip:'Grip'};
+export function renderGarageView(id,owned){
+ const c=carOf(id);if(!c)return '';
+ return `<section class="town-showroom" data-garage-showroom="${c.id}" aria-label="${c.name} inspection">
+ <div class="town-showroom__head"><div><small>FINDR MOTOR CLUB · VEHICLE INSPECTION</small><h3>${c.name}</h3></div><span>${owned?'In your garage':'XP Shop vehicle'}</span></div>
+ <figure class="town-showroom__bay" style="--garage-ink:${c.ink};--garage-panel:${c.surface}">${renderGarageArt(c.id)}<figcaption>TOP VIEW · ${c.kind}</figcaption></figure>
+ <p>${c.note}</p>
+ <div class="town-showroom__stats" aria-label="In-game ratings out of 100">${Object.entries(c.stats).map(([key,value])=>`<div><label for="garage-stat-${key}">${statNames[key]}</label><b>${value} / 100</b><meter id="garage-stat-${key}" min="0" max="100" value="${value}" style="--garage-ink:${c.ink}">${value} / 100</meter></div>`).join('')}</div>
+ <p class="town-showroom__small">Fictional game ratings, not real vehicle specifications. ${owned?'Drive this car from your garage.':'Unlock with XP to drive it around Marshwick.'}</p>
+ <button class="findr-shop__back" type="button" data-shop-back>Back to shop</button></section>`;
+}
+export function renderTownDrive(id){
+ const c=carOf(id);if(!c)return '';
+ return `<section class="town-drive" data-shop-drive-scene="${c.id}" aria-label="Marshwick town test drive" tabindex="-1">
+ <header class="town-drive__top"><div><small>FINDR MOTOR CLUB · OFFLINE TEST DRIVE</small><h3>Marshwick</h3></div><div class="town-drive__car">${renderTownCar(c.id)}<span>${c.name}</span></div><button type="button" class="town-drive__back" data-shop-back>Back to shop</button></header>
+ <div class="town-drive__stage">
+ <canvas data-town-map aria-label="Top-down town map. Use arrow keys or on-screen controls." role="img"></canvas>
+ <div class="town-drive__hud"><span data-town-speed aria-label="Speed">0</span><small>MPH</small><b data-town-location>Motor Club</b></div>
+ <canvas class="town-drive__mini" data-town-mini aria-hidden="true" width="156" height="114"></canvas>
+ <div class="town-drive__cover" data-town-cover><div><small>THE TOWN IS YOURS</small><strong data-town-cover-title>Ready to drive?</strong><p>Explore the quay, night market and Town Square. No timer or traffic.</p><button type="button" data-town-action="start">Start driving</button></div></div>
+ </div>
+ <div class="town-drive__foot">
+ <div class="town-drive__keys" aria-label="Steering"><button type="button" data-town-ctrl="left" aria-label="Steer left">◀</button><button type="button" data-town-ctrl="right" aria-label="Steer right">▶</button></div>
+ <div class="town-drive__tools"><button type="button" data-town-action="pause">Pause</button><button type="button" data-town-action="reset">Reset car</button><small data-town-status role="status">Arrows or WASD · Hold Space to drift</small></div>
+ <div class="town-drive__keys" aria-label="Pedals"><button type="button" data-town-ctrl="handbrake" aria-label="Hold handbrake to drift">Drift</button><button type="button" data-town-ctrl="brake" aria-label="Brake or reverse">Brake</button><button type="button" data-town-ctrl="go" aria-label="Accelerate">Go ▲</button></div>
+ </div></section>`;
+}
+const W=1280,H=980;
+const vertical=[84,406,742,1072], horizontal=[95,355,640,884], lane=72;
+const starting={x:142,y:95,heading:0,speed:0};
+const blocks=[
+ [145,154,200,141,'trade'],[462,151,217,140,'shops'],[803,152,211,139,'park'],
+ [145,409,202,172,'parking'],[465,416,208,160,'square'],[801,411,209,174,'market'],
+ [144,698,202,126,'depot'],[462,701,224,121,'garden'],[802,700,204,124,'quay'],
+];
+const stops=[
+ ['Motor Club',145,101],['Signal Row',514,96],['East Park',935,95],['Library Corner',407,337],
+ ['Town Square',550,355],['Night Market',933,354],['Old Depot',225,640],['Glasshouse Walk',548,640],['Beacon Quay',945,639],
+ ['Canal Road',927,883],['Riverside',1073,758],['Foundry Road',84,760],
+];
+const colliders=[
+ [169,170,151,91],[490,171,55,75],[573,176,80,68],
+ [201,432,126,59],[825,434,42,39],[891,442,64,32],[939,512,41,49],
+ [167,710,153,68],[477,726,35,66],[535,725,70,59],[979,711,30,66],
+];
+const nearest=(x,y)=>{
+ let d=Infinity,name='Marshwick streets';
+ for(const [label,a,b] of stops){const n=Math.hypot(x-a,y-b);if(n<d&&n<148){d=n;name=label;}}
+ return name;
+};
+const water=(x,y)=>x>1144||(y>924&&x>711);
+export function townPassable(x,y,r=6){
+ if(x<18+r||y<18+r||x>W-14-r||y>H-14-r||water(x+r,y+r))return false;
+ return !colliders.some(([a,b,w,h])=>x+r>a&&x-r<a+w&&y+r>b&&y-r<b+h);
+}
+const isRoad=(x,y)=>vertical.some(a=>Math.abs(a-x)<lane/2+8)||horizontal.some(a=>Math.abs(a-y)<lane/2+8);
+export function stepTownCar(state,input,dt,id){
+ const c=carOf(id);if(!c)return state;
+ const {x,y,heading,speed}=state, off=!isRoad(x,y);
+ const limit=c.max*(off?(.36+c.stats.grip/300):1);
+ const control=Number(!!input.go)-Number(!!input.brake);
+ const drifts=!!input.handbrake&&Math.abs(speed)>17;
+ const drag=input.handbrake?(drifts?42:150):control&&Math.sign(control)!==Math.sign(speed)&&Math.abs(speed)>1?c.acc*1.8:0;
+ const step=Math.min(.06,Math.max(0,dt));
+ let v=drag?Math.sign(speed)*Math.max(0,Math.abs(speed)-drag*step):speed+control*c.acc*step;
+ if(!control&&!drag)v*=Math.pow(.56,step);
+ if(Math.abs(v)<.25)v=0;
+ v=Math.max(-limit*.38,Math.min(limit,v));
+ const steer=Number(!!input.right)-Number(!!input.left);
+ const a=heading+steer*c.turn*step*Math.sign(v)*Math.min(1,Math.abs(v)/36)*(drifts?1.37:1);
+ const previous=state.travel??heading,bend=Math.atan2(Math.sin(a-previous),Math.cos(a-previous));
+ const travel=previous+bend*(1-Math.exp(-step*(drifts?1.55+c.stats.grip/110:11)));
+ const dx=Math.cos(travel)*v*step,dy=Math.sin(travel)*v*step,r=Math.max(7,c.w*.5);
+ let nx=x,ny=y;
+ if(townPassable(x+dx,y+dy,r)){nx+=dx;ny+=dy;}
+ else if(townPassable(x+dx,y,r)&&!townPassable(x,y+dy,r)){nx+=dx;v*=.27;}
+ else if(townPassable(x,y+dy,r)&&!townPassable(x+dx,y,r)){ny+=dy;v*=.27;}
+ else v=0;
+ return {x:nx,y:ny,heading:a,travel,speed:v,drifting:drifts&&Math.abs(Math.sin(a-travel))>.18};
+}
+const fill=(ctx,c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
+const line=(ctx,c,w,path)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();path(ctx);ctx.stroke();};
+const circle=(ctx,c,x,y,r)=>{ctx.beginPath();ctx.fillStyle=c;ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();};
+function text(ctx,t,x,y,colour='#c1cbd8',size=12){
+ ctx.fillStyle=colour;ctx.font='700 '+size+'px system-ui';ctx.textAlign='center';ctx.fillText(t,x,y);
+}
+function townArt(ctx){
+ fill(ctx,'#212a39',0,0,W,H);
+ fill(ctx,'#0b293a',1140,0,140,H);fill(ctx,'#11334a',710,925,570,55);
+ for(let i=0;i<42;i++){const x=1155+(i%5)*23,y=21+i*22;fill(ctx,i%2?'#1e4d61':'#306477',x,y,12+(i%3)*4,1);}
+ for(const [x,y,w,h,kind] of blocks){
+  fill(ctx,'#0d1522',x+3,y+3,w,h);fill(ctx,'#3c4752',x,y,w,h);
+  fill(ctx,['park','garden','square'].includes(kind)?'#263b37':kind==='quay'?'#434143':'#434654',x+5,y+5,w-10,h-10);
+ }
+ for(const y of horizontal){fill(ctx,'#58616c',20,y-42,1118,84);fill(ctx,'#242b38',26,y-36,1108,72);}
+ for(const x of vertical){fill(ctx,'#58616c',x-42,20,84,903);fill(ctx,'#242b38',x-36,26,72,899);}
+ for(const y of horizontal)fill(ctx,'#242b38',26,y-36,1108,72);
+ for(const x of vertical)for(let y=37;y<924;y+=23)if(horizontal.every(yy=>Math.abs(y-yy)>54))fill(ctx,'#8d7948',x-1,y,2,12);
+ for(const y of horizontal)for(let x=33;x<1120;x+=25)if(vertical.every(xx=>Math.abs(x-xx)>55))fill(ctx,'#8d7948',x,y-1,13,2);
+ for(const x of vertical)for(const y of horizontal)for(let i=0;i<6;i++){
+  fill(ctx,'#777b89',x-29+i*10,y-44,4,11);fill(ctx,'#777b89',x+34,y-29+i*10,11,4);
+ }
+ const colors=['#565477','#66798d','#8e626b','#566d88','#7b536f','#66556b'];
+ colliders.forEach(([x,y,w,h],i)=>{
+  fill(ctx,'#1c2434',x+6,y+7,w,h);fill(ctx,colors[i%colors.length],x,y,w,h);
+  fill(ctx,'#a3a4b6',x+3,y+3,w-6,2);
+  fill(ctx,'#29354b',x+8,y+10,w/3,11);fill(ctx,'#364969',x+w/2,y+10,w/3,11);
+  for(let j=10;j<w-5;j+=15)fill(ctx,i%2?'#e2b479':'#78c6d4',x+j,y+h-8,7,3);
+ });
+ const shrubs=[[817,178],[843,210],[960,188],[975,256],[855,259],[910,180],[501,450],[626,553],[517,551],[634,443],[169,560],[664,726],[651,779],[481,795],[576,803],[107,817],[333,807]];
+ shrubs.forEach(([x,y],i)=>{circle(ctx,'#162b2a',x+3,y+4,12);circle(ctx,i%3?'#427467':'#598777',x,y,10+i%3);circle(ctx,'#81a680',x-2,y-4,4);});
+ circle(ctx,'#344f62',562,493,42);circle(ctx,'#8bafbf',562,493,36);circle(ctx,'#3b718c',562,493,30);circle(ctx,'#9abbc8',562,493,12);
+ for(let i=0;i<6;i++)fill(ctx,'#92969a',752+i*26,908,2,16);
+ fill(ctx,'#986a5a',782,918,179,9);fill(ctx,'#aa856d',1142,535,8,225);
+ const points=[[178,288,'MOTOR CLUB','#ffe597'],[569,284,'SIGNAL ROW','#a7d8fa'],[906,282,'EAST PARK','#b8edc6'],[554,565,'TOWN SQUARE','#b1d6f3'],[900,570,'NIGHT MARKET','#ffbfb7'],[246,814,'OLD DEPOT','#d8c7ff'],[563,815,'GLASSHOUSE','#c8e7b7'],[906,817,'BEACON QUAY','#b1d6f3']];
+ for(const [x,y,label,c] of points){fill(ctx,'#111826',x-47,y-13,94,20);text(ctx,label,x,y+1,c,10);}
+ for(const x of vertical)for(const y of horizontal)for(const [dx,dy] of [[-46,-51],[48,49]]){
+  circle(ctx,'#dba65530',x+dx,y+dy,13);circle(ctx,'#edbb7390',x+dx,y+dy,4);
+ }
+ line(ctx,'#86a4b5',2,p=>{p.moveTo(1143,10);p.lineTo(1143,925);p.lineTo(712,925);});
+}
+const keyNames={ArrowUp:'go',w:'go',ArrowDown:'brake',s:'brake',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',' ':'handbrake'};
+export function mountTownDrive(element,id){
+ const c=carOf(id),el=element?.matches?.('[data-shop-drive-scene]')?element:element?.querySelector?.('[data-shop-drive-scene]');
+ if(!c||!el)return ()=>{};
+ const win=el.ownerDocument.defaultView,doc=el.ownerDocument,main=el.querySelector('[data-town-map]'),mini=el.querySelector('[data-town-mini]');
+ const ctx=main.getContext('2d'),mapctx=mini.getContext('2d');if(!ctx||!mapctx)return ()=>{};
+ const art=doc.createElement('canvas');art.width=W;art.height=H;townArt(art.getContext('2d'));
+ const cover=el.querySelector('[data-town-cover]'),coverTitle=el.querySelector('[data-town-cover-title]'),startBtn=el.querySelector('[data-town-action=start]'),pauseBtn=el.querySelector('[data-town-action=pause]');
+ const speed=el.querySelector('[data-town-speed]'),location=el.querySelector('[data-town-location]'),status=el.querySelector('[data-town-status]');
+ const keys=new Map(),touch=new Map(),offs=[];
+ const motion=win.matchMedia('(prefers-reduced-motion: reduce)');
+ let car={...starting},active=false,started=false,raf=0,prev=0,w=640,h=420,dpr=1,dead=false,carReady=false;
+ const sprite=new win.Image();
+ sprite.onload=()=>{carReady=true;draw()};sprite.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(renderTownCar(c.id).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));
+ const listen=(target,name,cb,opts)=>{target.addEventListener(name,cb,opts);offs.push(()=>target.removeEventListener(name,cb,opts))};
+ function updateControls(){
+  const activeKeys=[...keys.values(),...touch.values()];
+  for(const b of el.querySelectorAll('[data-town-ctrl]'))b.toggleAttribute('data-held',activeKeys.includes(b.dataset.townCtrl));
+  return Object.fromEntries(activeKeys.map(x=>[x,true]));
+ }
+ function size(){
+  if(dead)return;
+  const box=main.getBoundingClientRect();w=Math.max(1,box.width);h=Math.max(1,box.height);dpr=Math.min(2,win.devicePixelRatio||1);
+  main.width=Math.round(w*dpr);main.height=Math.round(h*dpr);draw();
+ }
+ function draw(){
+  if(dead)return;
+  const zoom=Math.max(.74,Math.min(1.18,Math.min(w/505,h/325)));
+  const cw=w/zoom,ch=h/zoom;
+  const cx=Math.max(0,Math.min(W-cw,car.x-cw*.49)),cy=Math.max(0,Math.min(H-ch,car.y-ch*.5));
+  ctx.setTransform(dpr,0,0,dpr,0,0);fill(ctx,'#131d29',0,0,w,h);ctx.save();
+  ctx.scale(zoom,zoom);ctx.translate(-cx,-cy);ctx.drawImage(art,0,0);
+  if(car.drifting&&!motion.matches){circle(ctx,'#c1d3dc2e',car.x-Math.cos(car.travel)*18,car.y-Math.sin(car.travel)*18,6);circle(ctx,'#dae4e53e',car.x-Math.cos(car.travel)*12,car.y-Math.sin(car.travel)*12,4);}
+  ctx.save();ctx.translate(car.x,car.y);ctx.rotate(car.heading);
+  fill(ctx,'#0009',-c.l/2+2,-c.w/2+3,c.l,c.w);
+  if(carReady)ctx.drawImage(sprite,-c.l/2,-c.w/2,c.l,c.w);
+  else fill(ctx,c.ink,-c.l/2,-c.w/2,c.l,c.w);
+  if(!motion.matches){fill(ctx,'#ffeb9c30',c.l/2, -c.w/3,18,4);fill(ctx,'#ffeb9c30',c.l/2,c.w/3-4,18,4);}
+  ctx.restore();ctx.restore();
+  mapctx.drawImage(art,0,0,mini.width,mini.height);
+  circle(mapctx,'#0d1522',car.x/W*mini.width,car.y/H*mini.height,5);circle(mapctx,c.ink,car.x/W*mini.width,car.y/H*mini.height,3.6);
+  const mph=String(Math.round(Math.abs(car.speed)*.39)),place=nearest(car.x,car.y);
+  if(speed.textContent!==mph)speed.textContent=mph;
+  el.toggleAttribute('data-town-drifting',!!car.drifting);
+  if(location.textContent!==place)location.textContent=place;
+ }
+ function tick(t){
+  if(!active||dead)return;
+  if(prev)car=stepTownCar(car,updateControls(),(t-prev)/1000,c.id);
+  prev=t;draw();raf=win.requestAnimationFrame(tick);
+ }
+ function setActive(next){
+  if(dead)return;
+  active=next;prev=0;win.cancelAnimationFrame(raf);keys.clear();touch.clear();updateControls();cover.hidden=next;
+  pauseBtn.disabled=!next;
+  if(next){started=true;status.textContent='Arrows or WASD · Hold Space to drift';el.focus({preventScroll:true});raf=win.requestAnimationFrame(tick);}
+  else {coverTitle.textContent=started?'Drive paused':'Ready to drive?';startBtn.textContent=started?'Resume drive':'Start driving';status.textContent=started?'Paused. Your spot is saved until you leave.':'Ready · no XP spent on the drive';}
+ }
+ function key(event,down){
+  if(!el.isConnected||!active||!el.contains(doc.activeElement))return;
+  const name=keyNames[event.key]??keyNames[event.key.toLowerCase()];
+  if(!name)return;
+  if(event.key===' '&&doc.activeElement?.matches('button'))return;
+  event.preventDefault();
+  if(down)keys.set(event.code||event.key,name);else keys.delete(event.code||event.key);
+  updateControls();
+ }
+ listen(el,'keydown',e=>key(e,true));listen(win,'keyup',e=>key(e,false));
+ listen(win,'blur',()=>{keys.clear();touch.clear();updateControls()});
+ listen(doc,'visibilitychange',()=>{if(doc.hidden&&active)setActive(false)});
+ listen(el,'click',e=>{
+  const action=e.target.closest('[data-town-action]')?.dataset.townAction;
+  if(action==='start')setActive(true);
+  if(action==='pause'){setActive(false);startBtn.focus();}
+  if(action==='reset'){keys.clear();touch.clear();car={...starting};updateControls();draw();status.textContent='Car returned to Motor Club.';}
+ });
+ for(const b of el.querySelectorAll('[data-town-ctrl]')){
+  listen(b,'pointerdown',e=>{if(!active)return;e.preventDefault();b.setPointerCapture?.(e.pointerId);touch.set(e.pointerId,b.dataset.townCtrl);updateControls();});
+  const release=e=>{touch.delete(e.pointerId);updateControls();};
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])listen(b,name,release);
+  listen(b,'keydown',e=>{if(active&&(e.key===' '||e.key==='Enter')){e.preventDefault();keys.set(e.code||e.key,b.dataset.townCtrl);updateControls();}});
+  listen(b,'keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();keys.delete(e.code||e.key);updateControls();}});
+ }
+ const ro=new win.ResizeObserver(size);ro.observe(main);size();setActive(false);startBtn.focus({preventScroll:true});
+ return ()=>{if(dead)return;dead=true;active=false;win.cancelAnimationFrame(raf);ro.disconnect();sprite.onload=null;offs.forEach(fn=>fn());keys.clear();touch.clear();};
+}

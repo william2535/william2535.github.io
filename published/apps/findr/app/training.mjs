@@ -1,12 +1,12 @@
-import {applyLocker,readLocker,lockerChange,renderDeskKit} from './xp-locker.mjs?findr_release=workshop-edition';
+import {applyLocker,readLocker,lockerChange,renderDeskKit,renderParkedCar} from './xp-locker.mjs?findr_release=studio-500';
 import {panelBadgeIds,regularMatchBp,detectorRoll} from './xp-detector-drop.mjs?findr_release=readable-sweep';
 import {SURPRISE_ID,SURPRISE_LESSON,SURPRISE_XP,createSurprise,savedSurprise,eligibleSurprise,surprisePool,STRICT_SURPRISE_ID,savedStrictSurprise,SURPRISE_STAKE,SURPRISE_PRIZES,surprisePrize,strictPool,createStrictSurprise,strictPlan,strictMove,strictFeedback} from './training-surprise.mjs?findr_release=surprise-ten';
-import {createXpBreakShop,SHOP_ITEMS} from './xp-break-shop.mjs?findr_release=workshop-edition';
+import {createXpBreakShop,SHOP_ITEMS} from './xp-break-shop.mjs?findr_release=studio-500';
 import {validBonusTrial,newChoice,stepBonus,bonusPrize} from './bonus-round.mjs?findr_release=easy-two';
 import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotResult,settleArcadeSpin,arcadeFreeSpinTerms,freeSpinXP,toolScatter,uniformDraw} from './xp-arcade.mjs?findr_release=xp-locker';
 import {setting as readRankSetting,openDB as openRankDB} from './db.mjs';
 import {FESS_STORE_KEY,validateFessStore,emptyFessStore} from './fess-mock-engine.mjs?findr_release=first-shot';
-import {renderFieldRank,renderXpGuide,lessonRankXP,courseTaskXP,courseRoundXP,fieldRank,fieldRankTitle,courseRankXP,renderXpRosette,quizRankIds,paperRankIds,revisionRankCredits,rotateOffers,courseOfferRows,courseFire,lockCourseOffer,backupCourseAwards,restoreCourseAwards,quickMockRankIds,savedRevisionXP,rankCycle,validRankCycle,romanPrestige,MAX_FIELD_LEVEL,MAX_ACCEPTED_RANK,isPrestigeReady,legacyArcadeEarned,bonusLevelAward,settleLevelWallet,restartRankMeta,rankAfter,prestigeXpTarget} from './training-ranks.mjs?findr_release=workshop-edition';
+import {renderFieldRank,renderXpGuide,lessonRankXP,courseTaskXP,courseRoundXP,fieldRank,fieldRankTitle,courseRankXP,renderXpRosette,quizRankIds,paperRankIds,revisionRankCredits,rotateOffers,courseOfferRows,courseFire,lockCourseOffer,backupCourseAwards,restoreCourseAwards,quickMockRankIds,savedRevisionXP,rankCycle,validRankCycle,romanPrestige,MAX_FIELD_LEVEL,MAX_ACCEPTED_RANK,isPrestigeReady,legacyArcadeEarned,bonusLevelAward,settleLevelWallet,restartRankMeta,rankAfter,prestigeXpTarget} from './training-ranks.mjs?findr_release=studio-500';
 import {createCoach,explain} from './training-coach.mjs?findr_release=0.47.9-training-practice';
 import {renderCourseMenuDrills,renderCoursePriorityPractice,prepareCourseMenuMap} from './training-menu-map.mjs';
 import {createTrainingFeedback} from './training-feedback.mjs';
@@ -299,7 +299,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   <p>${(quizCredits.requirements??[]).map(x=>x.done+'/'+x.total+' '+x.label).join(' · ')}</p><p role="status">${esc(prestigeNotice)}</p>${ready?button('prestige-ask','Start a new Prestige run','aria-expanded="'+prestigeAsk+'"'):''}
   ${prestigeAsk&&ready?`<div class="training-prestige-confirm"><p>This resets your quiz and mock runs, spendable XP, level and arcade state. It keeps your accepted rank, saved training, emulator progress, badges and shop unlocks. The previous run is archived on this device.</p><p>${button('rank-backup','Download rank backup')} ${button('prestige-confirm','Confirm reset and Prestige',libraryBusy?'disabled':'',true)} ${button('prestige-cancel','Cancel')}</p></div>`:''}</section>`;
  }
- function deskKit(){return renderDeskKit(quizCredits.rankMeta,fieldRank(progress,bank.courses,quizCredits));}
+ function deskKit(){return renderDeskKit(quizCredits.rankMeta,fieldRank(progress,bank.courses,quizCredits))+renderParkedCar(quizCredits.rankMeta);}
  function paintRankBoard(){
   const desk=app.querySelector('[data-locker-desk]');
   if(desk){const html=deskKit();if(desk.innerHTML!==html)desk.innerHTML=html;}
@@ -715,7 +715,14 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   }
   if(level&&active()&&detail==='profile')onLevelUp(level);
  }});
- const shop=createXpBreakShop({app,canOpen:()=>detail==='profile'&&!arcade.isBusy(),balance:()=>fieldRank(progress,bank.courses,quizCredits).earned,locker:()=>readLocker(quizCredits.rankMeta),purchase:buyShopItem});
+ const shop=createXpBreakShop({app,canOpen:()=>detail==='profile'&&!arcade.isBusy(),balance:()=>fieldRank(progress,bank.courses,quizCredits).earned,locker:()=>readLocker(quizCredits.rankMeta),preview:item=>{
+  const current=readLocker(quizCredits.rankMeta);
+  const meta=item?{...quizCredits.rankMeta,locker:{owned:[...new Set([...current.owned,item.id])],equipped:{...current.equipped,[item.slot]:item.id}}}:quizCredits.rankMeta;
+  document.documentElement.toggleAttribute('data-locker-trying',!!item);
+  applyLocker(meta);
+  const desk=app.querySelector('[data-locker-desk]');
+  if(desk&&progress)desk.innerHTML=renderDeskKit(meta,fieldRank(progress,bank.courses,quizCredits))+renderParkedCar(meta);
+ },purchase:buyShopItem});
  async function advanceOrPrestige(prestige){
   if(!(prestige?prestigeAsk:advanceAsk)||disabled())return;
   const expected=quizCredits.rankMeta?.season??'',expectedRank=quizCredits.rankMeta?.rank??0,restoreEpoch=quizCredits.rankMeta?.restoreEpoch;
@@ -780,12 +787,12 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   const entries=bank.courses.map((c,patchIndex)=>{const at=retainedBadgeAt(progress,c,quizCredits.rankMeta?.badges);return {c,patchIndex,at,earned:at!==null};});
   const earned=entries.filter(e=>e.earned).sort(courseOrder);
   const cards=(rows)=>rows.map(({c,patchIndex,earned})=>`<a class="training-badge-card" ${earned?'data-locker-earned':''} data-panel-badge="${esc(c.id)}" href="#training/${esc(c.id)}">${courseBadge(c,{earned,patchIndex})}<strong>${esc(c.model)}</strong><small>${esc(c.title===c.model?c.manufacturer:c.title)}${c.authorSupplied?' · Imported course':''}</small></a>`).join('');
-  return `<a class="training-back" href="#training">Training courses</a><header class="training-hero" data-locker-profile-banner><div class="eyebrow">FINDR / YOUR PRACTICE RECORD</div><h1>Training Profile</h1><p>Your rank and panel badges are saved on this device. No account required.</p><button class="findr-shop-trigger locker-shop-entry" type="button" data-shop-open>Open XP Shop</button></header><div data-locker-desk>${deskKit()}</div><div class="training-profile-rank-layout">${renderXpGuide()}${renderFieldRank(progress,bank.courses,{open:true,...quizCredits,headerless:true})}</div>
+  return `<a class="training-back" href="#training">Training courses</a><header class="training-hero" data-locker-profile-banner><div class="eyebrow">FINDR / YOUR PRACTICE RECORD</div><h1>Training Profile</h1><p>Your rank and panel badges are saved on this device. No account required.</p><button class="primary findr-shop-trigger locker-shop-entry" type="button" data-shop-open>Open XP Shop</button></header><div data-locker-desk>${deskKit()}</div><div class="training-profile-rank-layout">${renderXpGuide()}${renderFieldRank(progress,bank.courses,{open:true,...quizCredits,headerless:true})}</div>
   ${revisionNext()}${renderAdvance()}${renderPrestige()}<div class="training-arcade-inline">${renderXpArcade(fieldRank(progress,bank.courses,quizCredits).earned,quizCredits.rankMeta?.boost??0,quizCredits.rankMeta?.collectorXP??0,quizCredits.rankMeta?.collectorCount??0,quizCredits.rankMeta?.boost5??0,quizCredits.rankMeta?.logoOddsCount??0,quizCredits.rankMeta?.arcadeWinStreak??0,quizCredits.rankMeta?.freeSpins??0,regularMatchBp(arcadeBadges(progress,quizCredits.rankMeta)),quizCredits.rankMeta?.detectorMisses??0)}<div class="training-walk-host">${bonusSummary()}</div><p><a href="#quizzes">Practise a quiz</a> · <a href="#training">Choose a panel course</a></p></div>
   <section class="training-badge-shelf" aria-labelledby="training-rank-files-title"><h2 id="training-rank-files-title">Rank backup</h2><p>Back up your rank, XP, training courses and packs, badges, quiz and mock history, arcade progress and XP Shop unlocks. Restoring replaces this profile with the file you choose. Manuals and standalone emulator settings stay here. No account or upload needed.</p><div class="inline-actions">${button('rank-backup','Backup rank file')}${button('rank-restore','Restore rank file')} ${button('rank-recovery','Download pre-restore copy')}<input id="training-rank-file" type="file" accept=".json,application/json" hidden></div>
   ${rankRestorePlan?`<div class="training-prestige-confirm" aria-label="Confirm profile restore"><p><strong>${esc(rankRestorePlan.name)}</strong> will replace your current training, rank and revision progress. You’ll keep a recovery copy of the previous profile on this device.</p>${rankRestorePlan.data.version<4?'<p>This older save contains rank and completion records only. Detailed lesson sessions or quiz and mock attempts that aren’t in the file can’t be restored.</p>':''}<p>${button('rank-restore-confirm','Replace profile with this save','',true)} ${button('rank-restore-cancel','Cancel restore')}</p></div>`:''}
   <p role="status" aria-live="polite">${esc(rankNotice)}</p></section>
-  <section class="training-badge-shelf" aria-labelledby="training-panel-badges-title"><h2 id="training-panel-badges-title">Panel badge collection</h2><p><strong>${earned.length} / ${entries.length}</strong> earned. Finish all required tasks in a panel course, including its final check, to unlock its badge.</p>${earned.length?`<div class="training-badge-grid">${cards(earned)}</div>`:'<p>No badges yet. Pick a panel to start your collection.</p>'}
+  <section class="training-badge-shelf" data-locker-badge-shelf aria-labelledby="training-panel-badges-title"><h2 id="training-panel-badges-title">Panel badge collection</h2><p><strong>${earned.length} / ${entries.length}</strong> earned. Finish all required tasks in a panel course, including its final check, to unlock its badge.</p>${earned.length?`<div class="training-badge-grid">${cards(earned)}</div>`:'<p>No badges yet. Pick a panel to start your collection.</p>'}
   ${earned.length<entries.length?`<details><summary>See locked panel badges (${entries.length-earned.length})</summary><div class="training-badge-grid">${cards(entries.filter(e=>!e.earned))}</div></details>`:''}</section>${renderRankReset()}`;
  }
  let courseDeck=rotateOffers('training'),courseDeckReady=false;
@@ -1113,12 +1120,12 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  }
  app.addEventListener('keydown',e=>{if(!active()||!e.target.closest('.training-panel')||e.altKey||e.ctrlKey||e.metaKey||e.key==='Tab'||(e.key==='Enter'&&e.target.closest('button')))return;if(e.target.closest('.findr-trial-dialog')){const run=bonusCurrent(),task=run&&bonusTask(run)?.task,key=task&&simulatorKey(task,e.key);if(key){e.preventDefault();void runTrial('key',key);}return;}if(coach.active()){const key=coach.keyboard(e.key);if(key){e.preventDefault();coach.press(key);}return;}const c=course(),task=c&&currentTask(state(),c);if(task?.kind!=='practical')return;const key=simulatorKey(task,e.key);if(key){e.preventDefault();press(key).catch(err=>{error=err.message;paint();});}});
  async function render(id='',view=''){
-  closeTrial();pendingTrialLevel=0;coach.reset();surpriseTick=false;forfeitAsk=false;resetRankPlan=null;resetRankNotice='';error='';if(id!=='@surprise')rushSound.stop();if(!id){courseDeck=rotateOffers('training');courseDeckReady=false;}
+  shop.leave();closeTrial();pendingTrialLevel=0;coach.reset();surpriseTick=false;forfeitAsk=false;resetRankPlan=null;resetRankNotice='';error='';if(id!=='@surprise')rushSound.stop();if(!id){courseDeck=rotateOffers('training');courseDeckReady=false;}
   courseId=id==='@surprise'?(view==='play'?STRICT_SURPRISE_ID:''):['shared','@profile'].includes(id)?'':id;detail=id==='@surprise'?(view==='play'?'surprise-play':'surprise-home'):id==='@profile'?'profile':id==='shared'?'shared':id===SURPRISE_ID?'session':view;guideText='';guideKey='';resetConfirm=false;const token=++epoch;
   app.innerHTML='<section class="training-page"><h1>Training courses</h1><p role="status">Opening your courses…</p></section>';
   try{if(!loading)loading=(async()=>{bank=await library.load();progress=await store.load();try{await feedbackSound.load();}catch(e){preferenceError='Sound stays off: your preference could not be opened.';}})();await loading;if(token!==epoch)return;if(!courseDeckReady){courseDeck.plan(courseOfferRows(state(),bank.courses));courseDeckReady=true;}if(detail==='profile'||courseId===SURPRISE_ID||id==='@surprise'){if(id==='@surprise'&&!busy)progress=await store.load();const latest=await refreshQuizCredits();if(token!==epoch)return;if(latest)quizCredits=latest;}const c=course();if(c){const sessionCourse=getSessionCourse(state(),c);await prepareTrainingSimulators([...new Set([...courseSimulatorIds(c),...tasks(sessionCourse).filter(t=>t.kind==='practical').map(t=>t.simulator.id)])],fetcher);if(c.id!==SURPRISE_ID)await prepareCourseMenuMap(c,fetcher).catch(()=>{});}if(token===epoch){
     paint();
-    if(detail==='profile'&&view==='shop'){const trigger=app.querySelector('.locker-shop-entry');if(trigger)shop.open(trigger);}
+    if(detail==='profile'&&(view==='shop'||view==='garage')){const trigger=app.querySelector('.locker-shop-entry');if(trigger)shop.open(trigger,false,view==='garage'?'garage':'featured');}
     if(detail==='profile'&&view==='arcade'){
      const arcadeHeading=app.querySelector('#findr-arcade-title');
      if(arcadeHeading){arcadeHeading.tabIndex=-1;arcadeHeading.style.scrollMarginTop=((document.querySelector('body > .header')?.getBoundingClientRect().height??0)+12)+'px';arcadeHeading.focus({preventScroll:true});arcadeHeading.scrollIntoView({block:'start',behavior:'instant'});}
@@ -1132,5 +1139,5 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   const [catalogue,saved,credits]=await Promise.all([headerBank,store.exportSaved().then(raw=>pauseRestoredClocks(raw??createProgress())),refreshQuizCredits()]);
   return {courses:catalogue.courses,progress:saved,revision:credits??{}};
  }
- return{render,headerRankSnapshot,paintHeaderRack,leave(){closeTrial();pendingTrialLevel=0;pauseClock();feedbackSound.stop();rushSound.stop();surpriseTick=false;epoch++;guideText='';guideKey='';importAbort?.abort();},getProgress:()=>state()};
+ return{render,headerRankSnapshot,paintHeaderRack,leave(){shop.leave();closeTrial();pendingTrialLevel=0;pauseClock();feedbackSound.stop();rushSound.stop();surpriseTick=false;epoch++;guideText='';guideKey='';importAbort?.abort();},getProgress:()=>state()};
 }
