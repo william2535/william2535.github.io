@@ -41,15 +41,26 @@ export function renderTownCar(id){
  return `<svg viewBox="0 0 45 28" aria-hidden="true" class="town-car-glyph"><g fill="#111822"><rect x="8" y="2" width="8" height="5" rx="2"/><rect x="28" y="2" width="8" height="5" rx="2"/><rect x="8" y="21" width="8" height="5" rx="2"/><rect x="28" y="21" width="8" height="5" rx="2"/></g><path d="${templates[c.body]}" fill="${c.ink}" stroke="${c.surface}" stroke-width="1.4"/>${insets[c.body]}<path d="M40 10v2m0 4v2" stroke="#fff8d0" stroke-width="2"/><path d="M4 10v2m0 4v2" stroke="#fc5469" stroke-width="2"/></svg>`;
 }
 export const renderGarageArt=renderTownCar;
-const statNames={speed:'Speed',acceleration:'Acceleration',handling:'Handling',grip:'Grip'};
+const dashMph=speed=>Math.round(Math.abs(speed)*.39);
+const vergeFactor=c=>.36+c.stats.grip/300;
+export function garageDrivingSpecs(id){
+ const c=carOf(id);if(!c)return null;
+ return {top:dashMph(c.max),launch:dashMph(Math.min(c.max,c.acc*.5)),verge:Math.round(100*vergeFactor(c))};
+}
 export function renderGarageView(id,owned){
  const c=carOf(id);if(!c)return '';
+ const specs=garageDrivingSpecs(id);
  return `<section class="town-showroom" data-garage-showroom="${c.id}" aria-label="${c.name} inspection">
  <div class="town-showroom__head"><div><small>FINDR MOTOR CLUB · VEHICLE INSPECTION</small><h3>${c.name}</h3></div><span>${owned?'In your garage':'Available to unlock'}</span></div>
  <figure class="town-showroom__bay" style="--garage-ink:${c.ink};--garage-panel:${c.surface}">${renderGarageArt(c.id)}<figcaption>TOP VIEW · ${c.kind}</figcaption></figure>
  <p>${c.note}</p>
- <div class="town-showroom__stats" aria-label="In-game ratings out of 100">${Object.entries(c.stats).map(([key,value])=>`<div><label for="garage-stat-${key}">${statNames[key]}</label><b>${value} / 100</b><meter id="garage-stat-${key}" min="0" max="100" value="${value}" style="--garage-ink:${c.ink}">${value} / 100</meter></div>`).join('')}</div>
- <p class="town-showroom__small">Fictional game ratings, not real vehicle specifications. ${owned?'Drive this car from your garage.':'Unlock with XP to drive it around Marshwick.'}</p>
+ <dl class="town-showroom__stats" aria-label="Marshwick driving specs">
+ <div><dt>Top speed</dt><dd data-drive-spec="top">${specs.top} mph</dd></div>
+ <div><dt>Launch</dt><dd data-drive-spec="launch">${specs.launch} mph</dd></div>
+ <div><dt>Verge speed</dt><dd data-drive-spec="verge">${specs.verge}%</dd></div>
+ </dl>
+ <p class="town-showroom__small">Marshwick only. Launch is speed after 0.5 s from rest. Verge speed is the share of top speed you keep off the road.</p>
+ <p class="town-showroom__small">${owned?'Drive this car from your garage.':'Unlock with XP to drive it around Marshwick.'}</p>
  <button class="findr-shop__back" type="button" data-shop-back>Back to shop</button></section>`;
 }
 export function renderTownDrive(id){
@@ -100,7 +111,7 @@ const isRoad=(x,y)=>vertical.some(a=>Math.abs(a-x)<lane/2+8)||horizontal.some(a=
 export function stepTownCar(state,input,dt,id){
  const c=carOf(id);if(!c)return state;
  const {x,y,heading,speed}=state, off=!isRoad(x,y);
- const limit=c.max*(off?(.36+c.stats.grip/300):1);
+ const limit=c.max*(off?vergeFactor(c):1);
  const control=Number(!!input.go)-Number(!!input.brake);
  const drifts=!!input.handbrake&&Math.abs(speed)>17;
  const drag=input.handbrake?(drifts?42:150):control&&Math.sign(control)!==Math.sign(speed)&&Math.abs(speed)>1?c.acc*1.8:0;
@@ -252,7 +263,7 @@ export function mountTownDrive(element,id,{wrap=null,graphics=garageQuality()}={
   drawTownChase(ctx,w,h,car,c,world3d,{follow,reducedMotion:motion.matches,canPlace:townPassable,quality});
   mapctx.drawImage(art,0,0,mini.width,mini.height);
   circle(mapctx,'#0d1522',car.x/W*mini.width,car.y/H*mini.height,5);circle(mapctx,c.ink,car.x/W*mini.width,car.y/H*mini.height,3.6);
-  const mph=String(Math.round(Math.abs(car.speed)*.39)),place=nearest(car.x,car.y);
+  const mph=String(dashMph(car.speed)),place=nearest(car.x,car.y);
   if(speed.textContent!==mph)speed.textContent=mph;
   el.toggleAttribute('data-town-drifting',!!car.drifting);
   if(location.textContent!==place)location.textContent=place;

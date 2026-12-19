@@ -44,14 +44,10 @@
 .town-showroom__bay .town-car-glyph{width:clamp(170px,39vw,280px);height:auto;filter:drop-shadow(0 6px 9px #000)}
 .town-showroom__bay figcaption{font:750 .7rem/1 system-ui;letter-spacing:.14em;color:var(--garage-ink);text-transform:uppercase}
 .town-showroom p{margin:.6rem 0}
-.town-showroom__stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 11px}
-.town-showroom__stats div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px;padding:.44rem .55rem;background:#181c26;border:1px solid #43506b;border-radius:8px}
-.town-showroom__stats b{font-size:.72rem}
-.town-showroom__stats label{font-size:.77rem;color:#c6d4e5}
-.town-showroom__stats meter{grid-column:1/-1;width:100%;height:8px;accent-color:var(--garage-ink)}
-.town-showroom__stats meter::-webkit-meter-bar{background:#292e3d;border:0;border-radius:4px}
-.town-showroom__stats meter::-webkit-meter-optimum-value{background:var(--garage-ink);border-radius:4px}
-.town-showroom__stats meter::-moz-meter-bar{background:var(--garage-ink)}
+.town-showroom__stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:.65rem 0}
+.town-showroom__stats div{display:grid;align-content:start;gap:.28rem;padding:.48rem .4rem;background:#181c26;border:1px solid #43506b;border-radius:8px;text-align:center}
+.town-showroom__stats dt{font-size:.73rem;line-height:1.15;color:#c6d4e5}
+.town-showroom__stats dd{margin:0;font-size:clamp(.82rem,2vw,1rem);line-height:1.15;font-weight:750;font-variant-numeric:tabular-nums;color:#fff3d1;white-space:nowrap}
 .town-showroom__small{font-size:.76rem;color:#b9c8da}
 .town-drive[data-town-drifting] .town-drive__hud{border-color:#ffe3a0}
 .town-drive[data-town-drifting] .town-drive__hud small::after{content:' · DRIFT';color:#ffe3a0}
