@@ -47,7 +47,7 @@ export function detectorRoll(missed,draw){
 const detector='<svg viewBox="0 0 64 51" aria-hidden="true" focusable="false"><ellipse cx="32" cy="42" rx="27" ry="7" fill="#0009"/><path d="M7 23c0-9 11-16 25-16s25 7 25 16v9c0 9-11 15-25 15S7 41 7 32z" fill="#a8adb5" stroke="#f4eac8" stroke-width="1.3"/><ellipse cx="32" cy="24" rx="25" ry="15" fill="#fff2d6"/><ellipse cx="32" cy="24" rx="18" ry="11" fill="#ded3bd" stroke="#7e7565"/><path d="M19 20l6 3m-5 5 6-3m3-8 1 5m5-5-1 5m7-2-4 3m4 5-6-2m-6 5 2-4" stroke="#67605a" stroke-width="1.4" stroke-linecap="round"/><circle cx="44" cy="30" r="2" fill="#f55945"/><ellipse cx="31" cy="23" rx="4" ry="2" fill="#f6ead4"/></svg>';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const fmt=n=>n.toLocaleString('en-GB');
-const moveOrder=[6,7,8,5,4,3,0,1,2];
+const moveOrder=[8,5,2,7,4,1,6,3,0];
 
 function installDetector(slot,amount){
  slot.dataset.sweepTile='';
@@ -92,23 +92,82 @@ export async function showDetectorDrop(scope,drop,cue,fallback=[]){
  performer.querySelector('[data-collector-pole]')?.setAttribute('visibility','hidden');
  const ns='http://www.w3.org/2000/svg',rig=document.createElementNS(ns,'svg');
  rig.classList.add('findr-detector-rig');rig.setAttribute('aria-hidden','true');
- rig.innerHTML='<line stroke="#ff747b" stroke-width="3" stroke-linecap="round"/><g><path d="M-9-2H9L6 9Q0 12-6 9Z" fill="#c73340" stroke="#ff9893"/><ellipse cy="-2" rx="9" ry="3" fill="#371921" stroke="#ffa49b"/></g>';
- const shaft=rig.querySelector('line'),tester=rig.querySelector('g');
- const pose=(x,y,tx,ty)=>{
+ rig.innerHTML=`<defs><radialGradient id="sweep-vapour"><stop offset=".35" stop-color="#eff6ff"/><stop offset=".75" stop-color="#bfd1df" stop-opacity=".89"/><stop offset="1" stop-color="#a9bac8" stop-opacity="0"/></radialGradient></defs>
+ <line stroke="#271d23" stroke-width="7" stroke-linecap="round"/>
+ <line stroke="#c44350" stroke-width="4" stroke-linecap="round"/>
+ <line stroke="#ffadb0" stroke-width="2.4" stroke-linecap="round"/>
+ <line stroke="#f5d6c3" stroke-width="1" stroke-linecap="round"/>
+ <g data-tester><path d="M-11-2H11L7 10Q0 13-7 10Z" fill="#c73340" stroke="#ff9893"/><ellipse cy="-2" rx="11" ry="4" fill="#371921" stroke="#ffa49b"/><path d="M-6 2l2 5m7-5l-1 5" stroke="#ffd3b9" stroke-opacity=".67"/></g>
+ <g data-smoke></g>`;
+ const shafts=[...rig.querySelectorAll('line')],tester=rig.querySelector('[data-tester]'),smoke=rig.querySelector('[data-smoke]');
+ const arm=performer.querySelector('[data-collector-arm]');
+ const freeArm=document.createElementNS(ns,'path');
+ freeArm.setAttribute('fill','none');freeArm.setAttribute('stroke','#cf875f');freeArm.setAttribute('stroke-width','6');freeArm.setAttribute('stroke-linecap','round');
+ arm.after(freeArm);
+ performer.querySelectorAll('path')[1].classList.add('findr-detector-stride');
+ const size=()=>globalThis.innerHeight<520?48:65;
+ let current;
+ const pose=(x,y,tx,ty,wave=0,walk=false)=>{
+  current=[x,y,tx,ty];
+  const k=size()/100,handX=x+38*k,handY=y+57*k;
   performer.style.transform='translate('+x+'px,'+y+'px)';
-  shaft.setAttribute('x1',x+21);shaft.setAttribute('y1',y+29);
-  shaft.setAttribute('x2',tx);shaft.setAttribute('y2',ty+5);
-  tester.setAttribute('transform','translate('+tx+' '+ty+')');
+  performer.classList.toggle('is-striding',walk);
+  arm.setAttribute('d','M53 52 45 60 38 57');
+  freeArm.setAttribute('d',wave?'M74 52 84 51 '+(88+wave*5)+' 36':'M74 52 79 65');
+  const tipY=ty+8,len=Math.hypot(tx-handX,tipY-handY)||1;
+  const ux=(tx-handX)/len,uy=(tipY-handY)/len;
+  const point=d=>[handX+ux*d,handY+uy*d];
+  const segment=(line,a,b)=>{
+   const [x1,y1]=point(a),[x2,y2]=point(b);
+   for(const [key,val] of Object.entries({x1,y1,x2,y2}))line.setAttribute(key,val);
+  };
+  segment(shafts[0],-10,len);segment(shafts[1],-9,Math.min(48,len));
+  segment(shafts[2],Math.min(43,len),len);segment(shafts[3],Math.min(71,len),len);
+  tester.setAttribute('transform','translate('+tx+' '+ty+') rotate('+((tx-handX)*.18).toFixed(1)+')');
+ };
+ const move=(dest,duration,walking=false)=>new Promise(resolve=>{
+  const from=current.slice(),start=performance.now();
+  function frame(now){
+   if(!alive())return resolve();
+   const t=Math.min(1,(now-start)/duration),e=t*t*(3-2*t),n=from.map((v,i)=>v+(dest[i]-v)*e);
+   const bob=walking?Math.abs(Math.sin(t*duration/79))*2.8:0;
+   pose(n[0],n[1]-bob,n[2],n[3]-bob,0,walking&&t<1);
+   if(t<1)requestAnimationFrame(frame);else resolve();
+  }
+  requestAnimationFrame(frame);
+ });
+ const standing=(x,y)=>[x,y,x+size()*.19,y+size()*.32];
+ const bearing=()=>{
+  const root=card.getBoundingClientRect(),box=row.getBoundingClientRect(),k=size();
+  return {left:box.left-root.left+1,right:box.right-root.left-k-1,floor:box.bottom-root.top+(innerHeight<520?39:54),root};
+ };
+ const puff=(x,y,w,h)=>{
+  smoke.setAttribute('transform','translate('+x+' '+y+')');
+  const puffs=[[-.28,.02,.48,0],[.28,.00,.49,28],[0,.0,.63,58],[-.35,-.25,.42,95],[.32,-.32,.43,126],[-.07,-.55,.41,158],[.13,.22,.47,99]];
+  for(const [dx,dy,s,delay] of puffs){
+   const g=document.createElementNS(ns,'g'),c=document.createElementNS(ns,'ellipse');
+   c.setAttribute('rx',w*s);c.setAttribute('ry',h*s*.92);c.setAttribute('fill','url(#sweep-vapour)');
+   g.append(c);smoke.append(g);
+   const a=g.animate([
+    {opacity:0,transform:'translate(0px,7px) scale(.13)'},
+    {opacity:.97,transform:`translate(${dx*w*.62}px,${dy*h*.34}px) scale(.87)`,offset:.28},
+    {opacity:.90,transform:`translate(${dx*w}px,${dy*h*.76}px) scale(1.13)`,offset:.57},
+    {opacity:0,transform:`translate(${dx*w*1.30}px,${dy*h-13}px) scale(1.31)`}
+   ],{duration:595,delay,fill:'both',easing:'ease-out'});
+   void a.finished.then(()=>g.remove(),()=>g.remove());
+  }
  };
  let finished=false;
  try{
   if(motion){
-   // Launch from the existing toolbag; hide the original only while its copy walks the machine.
-   const home=original.getBoundingClientRect(),root=card.getBoundingClientRect();
-   pose(home.left-root.left,home.top-root.top,home.left-root.left+10,home.top-root.top+10);
+   const {left,right,floor}=bearing(),y=floor-size()*1.04;
+   pose(...standing(left,y));
    card.append(rig,performer);card.dataset.detectorWalking='';
-   performer.animate?.([{translate:'0 7px'},{translate:'0 -12px'},{translate:'0 0'}],{duration:240,easing:'ease-out'});
-   await wait(140);
+   await move(standing(right,y),1270,true);
+   for(const wave of [1,-1,1,-1,1,0]){
+    if(!alive())return;
+    pose(...standing(right,y),wave);await wait(115);
+   }
   }
   for(const i of moveOrder){
    if(!alive())return;
@@ -121,16 +180,27 @@ export async function showDetectorDrop(scope,drop,cue,fallback=[]){
     slot.replaceChildren(pic,name);
    }
    if(motion){
-    const tile=slot.getBoundingClientRect(),root=card.getBoundingClientRect();
-    const x=tile.left-root.left+tile.width/2,y=tile.top-root.top+tile.height*.43;
-    pose(x+7,y+5,x-9,y+11);await wait(118);
-    pose(x+9,y+4,x,y);await wait(42);if(!alive())return;
-    cue('thump');row.animate?.([{translate:'0 0'},{translate:'-3px 1px'},{translate:'3px 0'},{translate:'0 0'}],{duration:125});
-   }
-   installDetector(slot,drop.values[i]);
-   if(motion)await wait(76);
+    const {left,right,floor,root}=bearing(),tile=slot.getBoundingClientRect();
+    const x=tile.left-root.left+tile.width/2,y=tile.top-root.top+tile.height*.46;
+    const actorX=Math.max(left,Math.min(right,x-size()*.18)),actorY=floor-size()*1.04;
+    if(Math.abs(current[0]-actorX)>10)await move(standing(actorX,actorY),i===8?275:430,true);
+    if(!alive())return;
+    slot.dataset.testingTile='';
+    await move([actorX,actorY,x,y+7],i===8?540:270);
+    if(!alive())return;
+    cue('spray');puff(x,y,tile.width*.75,tile.height*.91);
+    await wait(268);if(!alive())return;
+    installDetector(slot,drop.values[i]);
+    await wait(340);
+    delete slot.dataset.testingTile;
+   }else installDetector(slot,drop.values[i]);
   }
   if(!alive())return;
+  if(motion){
+   const {left,floor}=bearing(),y=floor-size()*1.04;
+   await move(standing(left,y),360);
+   if(!alive())return;
+  }
   rack.dataset.detectorStage='spin';performer.remove();rig.remove();delete card.dataset.detectorWalking;
   const survive=new Set(drop.keep);
   const newTile=(col,r,amount)=>{

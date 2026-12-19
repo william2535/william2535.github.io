@@ -1,4 +1,4 @@
-import {isRegularArcadeEmulator,regularMatchBp,detectorChance,showDetectorDrop} from './xp-detector-drop.mjs?findr_release=detector-inline';
+import {isRegularArcadeEmulator,regularMatchBp,detectorChance,showDetectorDrop} from './xp-detector-drop.mjs?findr_release=smoke-wave';
 export {isRegularArcadeEmulator};
 import {ARCADE_DEPTH} from './xp-arcade-depth.mjs?findr_release=reel-depth';
 import {ARCADE_PANELS} from './xp-arcade-catalogue.mjs?findr_release=bonus-countdown';
@@ -138,7 +138,7 @@ function spinAudio(){
  // Open in the Spin gesture; unsupported or blocked audio never blocks a spin.
  const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;
  if(!Audio)return ()=>{};
- let ctx,tone,second,gain;
+ let ctx,tone,second,gain,sprayNoise;
  const stop=()=>{document.removeEventListener('visibilitychange',hidden);globalThis.removeEventListener('hashchange',stop);if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{});};
  const hidden=()=>{if(document.hidden)stop();};
  try{
@@ -163,6 +163,23 @@ function spinAudio(){
     gain.gain.setTargetAtTime(.003,now+i*.085+.032,.013);
    }
    gain.gain.setTargetAtTime(0,now+.62,.04);
+   return;
+  }
+  if(cue==='spray'){
+   // Band-shaped noise, like a short burst from a smoke tester.
+   if(!sprayNoise){
+    sprayNoise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.52),ctx.sampleRate);
+    const samples=sprayNoise.getChannelData(0);
+    for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+   }
+   const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),envelope=ctx.createGain();
+   source.buffer=sprayNoise;filter.type='bandpass';filter.Q.value=.72;
+   filter.frequency.setValueAtTime(3300,now);filter.frequency.exponentialRampToValueAtTime(2200,now+.39);
+   envelope.gain.setValueAtTime(0,now);envelope.gain.linearRampToValueAtTime(.17,now+.035);
+   envelope.gain.exponentialRampToValueAtTime(.08,now+.24);envelope.gain.linearRampToValueAtTime(0,now+.49);
+   source.connect(filter);filter.connect(envelope);envelope.connect(ctx.destination);
+   source.onended=()=>{source.disconnect();filter.disconnect();envelope.disconnect();};
+   source.start(now);
    return;
   }
   if(cue==='thump'){

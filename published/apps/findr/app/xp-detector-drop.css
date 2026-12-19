@@ -16,3 +16,16 @@
 .findr-detector-performer{z-index:8;width:48px;height:54px;filter:drop-shadow(0 2px 4px #000);transition:transform 112ms ease-out;will-change:transform}
 @media(prefers-reduced-motion:reduce){.findr-detector-performer,.findr-detector-rig{display:none}}
 @media(max-height:520px){.findr-reels[data-detector-stage] .findr-reels__row{--row-size:clamp(38px,12dvh,62px)}}
+
+.findr-detector-performer{width:65px;height:73px;transition:none;z-index:7}
+.findr-detector-rig{z-index:8}
+.findr-reels[data-detector-stage=tap] .findr-reels__label{padding-top:53px}
+.findr-detector-stride{transform-box:fill-box;transform-origin:50% 0%}
+.findr-detector-performer.is-striding .findr-detector-stride{animation:detector-stride .25s ease-in-out infinite alternate}
+@keyframes detector-stride{from{transform:skewX(-14deg) scaleX(.86)}to{transform:skewX(14deg) scaleX(1.08)}}
+.findr-reels[data-detector-stage=tap] [data-testing-tile]{box-shadow:inset 0 0 0 1px #f9ce69,inset 0 0 16px #f9ce6922}
+@media(max-height:520px){
+ .findr-detector-performer{width:48px;height:54px}
+ .findr-reels[data-detector-stage=tap] .findr-reels__label{padding-top:38px}
+}
+@media(prefers-reduced-motion:reduce){.findr-reels[data-detector-stage=tap] .findr-reels__label{padding-top:0}}
