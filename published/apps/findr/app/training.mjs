@@ -2,7 +2,7 @@ import {panelBadgeIds,regularMatchBp,detectorRoll} from './xp-detector-drop.mjs?
 import {SURPRISE_ID,SURPRISE_LESSON,SURPRISE_XP,createSurprise,savedSurprise,eligibleSurprise,surprisePool,STRICT_SURPRISE_ID,savedStrictSurprise,SURPRISE_STAKE,SURPRISE_PRIZES,surprisePrize,strictPool,createStrictSurprise,strictPlan,strictMove,strictFeedback} from './training-surprise.mjs?findr_release=surprise-ten';
 import {createXpBreakShop,SHOP_ITEMS} from './xp-break-shop.mjs?findr_release=full-shop';
 import {validBonusTrial,newChoice,stepBonus,bonusPrize} from './bonus-round.mjs?findr_release=bonus-choice';
-import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotResult,settleArcadeSpin,arcadeFreeSpinTerms,freeSpinXP,toolScatter,uniformDraw} from './xp-arcade.mjs?findr_release=bonus-choice';
+import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotResult,settleArcadeSpin,arcadeFreeSpinTerms,freeSpinXP,toolScatter,uniformDraw} from './xp-arcade.mjs?findr_release=roll-pace';
 import {setting as readRankSetting,openDB as openRankDB} from './db.mjs';
 import {FESS_STORE_KEY,validateFessStore,emptyFessStore} from './fess-mock-engine.mjs?findr_release=first-shot';
 import {renderFieldRank,renderXpGuide,lessonRankXP,courseTaskXP,courseRoundXP,fieldRank,fieldRankTitle,courseRankXP,renderXpRosette,quizRankIds,paperRankIds,revisionRankCredits,rotateOffers,courseOfferRows,courseFire,lockCourseOffer,backupCourseAwards,restoreCourseAwards,quickMockRankIds,savedRevisionXP,rankCycle,validRankCycle,romanPrestige,MAX_FIELD_LEVEL,MAX_ACCEPTED_RANK,isPrestigeReady,legacyArcadeEarned,bonusLevelAward,settleLevelWallet,restartRankMeta,rankAfter,prestigeXpTarget} from './training-ranks.mjs?findr_release=fast-free';
@@ -40,6 +40,33 @@ function paintHeaderRack(rack,progress,courses,ledger){
  rack.setAttribute('aria-label',name);rack.title=name;
  rack.innerHTML='<span class="findr-rack-grid" aria-hidden="true">'+earned.map(({c})=>'<span class="findr-rack-badge" title="'+esc(c.model)+'" data-earned-badge="'+esc(c.id)+'" style="--findr-patch-hue:'+patchHue(c.id)+'">'+courseCover(c)+repeatMarker(repeatCount(progress,c))+'</span>').join('')+'</span>';
  rack.scrollLeft=0;
+}
+// Reuse model artwork already shipped in the FINDR emulator and course galleries.
+const bonusFaces=Object.freeze({
+ 'main:gent-nano':'gent-nano.webp',
+ 'main:ctec-xfp':'c-tec-xfp-32-zone.webp',
+ 'main:fike-twinflex':'fike-twinflexpro2.webp',
+ 'main:minerva-mx':'tyco-minerva-mx.webp',
+ 'main:gent-vigilon':'gent-vigilon-4-6-loop.webp',
+ 'main:galaxy-dimension':'honeywell-galaxy-mk7-keypad.webp',
+ 'main:texecom-premier-elite':'texecom-premier-elite-lcdlp-keypad.webp',
+ 'main:scantronic-ion':'eaton-scantronic-i-on-series.webp',
+ 'main:orisec-cp':'orisec-cp-50-cp-100-cp-200.webp',
+ 'main:menvier-mseries':'menvier-m750-m800-m800id.webp',
+ 'main:pyronix-enforcer':'pyronix-enforcer-v11.webp',
+ 'main:ade-accenta-optima':'ade-accenta-optima-lcd-keypad.webp',
+ 'main:risco-lightsys2':'risco-lightsys-2.webp',
+ 'main:hkc-quantum70':'hkc-quantum-70.webp',
+ 'c-tec-cast-zfp':'c-tec-cast-zfp-course-emulator.webp',
+ 'eaton-cf3000':'eaton-cf3000.webp',
+ 'simplex-4100es':'simplex-4100es-course-emulator.webp',
+ 'kentec-taktis-view-devices':'kentec-taktis.webp',
+ 'mxpro5':'advanced-mxpro5.webp',
+ 'gent-sentri-one':'gent-sentri-one.webp',
+});
+function bonusPanelPhoto(task,model){
+ const name=bonusFaces[task.simulator.id];
+ return name?`<figure class="findr-trial-panel-photo"><img data-bonus-panel-photo src="./panels/${name}" alt="${esc(model)} panel or keypad" width="152" height="108" decoding="async"></figure>`:'';
 }
 const statusText=status=>({independent:'Passed independently',helped:'Completed with help','in-progress':'In progress','not-started':'Ready to start'})[status]||'Ready to start';
 const phases=['Meet the panel','Guided practice','Mixed practice','Final check'];
@@ -564,7 +591,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    const selected=bonusTask(r),task=selected?.task;
    label=r.mode==='easy'?'EASY BONUS':'HARD BONUS';
    const timer=r.mode==='easy'?'<div class="findr-trial-timer" role="timer" aria-label="Time left" data-bonus-clock></div>':'';
-   frame=`${timer}<p><strong>Task ${r.index+1} of ${r.target}</strong> · ${money(bonusPrize(r.mode,r.target))} at ${r.target} correct</p><progress value="${r.index}" max="${r.target}" aria-label="Bonus tasks completed"></progress>${task?`<header data-bonus-task="${esc(task.id)}"><span class="training-kicker">${esc(selected.model)}</span><h3 tabindex="-1">${esc(task.title||'Practical task')}</h3><p>${esc(task.prompt)}</p><p>${r.mode==='hard'?'One wrong menu forfeits the unbanked bonus.':'You can correct a wrong menu while there’s time.'}</p></header>${board(task,bonusSnapshot(r,task))}`:'<p>This simulator is not available. Reopen the bonus when it is installed.</p>'}${cancel}`;
+   frame=`${timer}<p><strong>Task ${r.index+1} of ${r.target}</strong> · ${money(bonusPrize(r.mode,r.target))} at ${r.target} correct</p><progress value="${r.index}" max="${r.target}" aria-label="Bonus tasks completed"></progress>${task?`<header class="findr-trial-task-preview" data-bonus-task="${esc(task.id)}"><div><span class="training-kicker">${esc(selected.model)}</span><h3 tabindex="-1">${esc(task.title||'Practical task')}</h3><p>${esc(task.prompt)}</p><p>${r.mode==='hard'?'One wrong menu forfeits the unbanked bonus.':'You can correct a wrong menu while there’s time.'}</p></div>${bonusPanelPhoto(task,selected.model)}</header>${board(task,bonusSnapshot(r,task))}`:'<p>This simulator is not available. Reopen the bonus when it is installed.</p>'}${cancel}`;
   }
   if(r?.phase==='checkpoint'){
    label='BANK OR DOUBLE?';

@@ -60,3 +60,6 @@
  @keyframes findr-reel-thrum-strong{from{translate:-2px -1px}to{translate:2px 1px}}
  @keyframes findr-reveal-in{from{opacity:.4;scale:1.08}25%,78%{opacity:1;scale:1}to{opacity:1;scale:1}}
 }
+
+.findr-reel{contain:paint}
+.findr-reels[data-result=rolling] .findr-reel__symbol img,.findr-reels[data-detector-stage=spin] .findr-reel__symbol img{filter:none}

@@ -77,3 +77,9 @@ html:has(.findr-walk-bonus--fullscreen){overflow:hidden;overscroll-behavior:none
 .findr-trial-dialog progress{display:block;width:100%;margin:.6rem 0;accent-color:#ffd762}
 .findr-trial-success{color:#61f9a8}
 .findr-trial-dialog [data-bonus-notice]:empty{display:none}
+
+.findr-trial-task-preview{display:grid;grid-template-columns:minmax(0,1fr) minmax(86px,25%);align-items:center;gap:clamp(.45rem,2vw,1rem);padding:.5rem .65rem;border:1px solid #5d4b2c;border-radius:10px;background:#0e0b06}
+.findr-trial-task-preview h3{margin:.25rem 0;font-size:clamp(1rem,3vw,1.25rem);line-height:1.18}
+.findr-trial-panel-photo{margin:0;min-width:0;border-radius:6px;background:#170f05;display:grid;place-items:center}
+.findr-trial-panel-photo img{display:block;width:100%;height:clamp(64px,14vw,108px);object-fit:contain}
+@media(max-width:350px){.findr-trial-task-preview{grid-template-columns:minmax(0,1fr) 72px}}
