@@ -1,4 +1,4 @@
-import {SURPRISE_ID,SURPRISE_LESSON,SURPRISE_XP,createSurprise,savedSurprise,eligibleSurprise,surprisePool} from './training-surprise.mjs?findr_release=surprise-round';
+import {SURPRISE_ID,SURPRISE_LESSON,SURPRISE_XP,createSurprise,savedSurprise,eligibleSurprise,surprisePool,STRICT_SURPRISE_ID,savedStrictSurprise,SURPRISE_STAKE,SURPRISE_PRIZES,surprisePrize,strictPool,createStrictSurprise,strictPlan,strictMove,strictFeedback} from './training-surprise.mjs?findr_release=strict-surprise';
 import {createXpBreakShop,SHOP_ITEMS} from './xp-break-shop.mjs?findr_release=full-shop';
 import {renderXpWalkBonus,createXpWalkBonusController,BONUS_SCENARIOS} from './xp-walk-bonus.mjs?findr_release=bonus-rematch';
 import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotResult,settleArcadeSpin,uniformDraw} from './xp-arcade.mjs?findr_release=reel-depth';
@@ -174,8 +174,8 @@ async function rankFileTransaction(merge,{full=false,recovery=false}={}){
 export function createTrainingController({app,fetcher=globalThis.fetch,store=createTrainingStore(),library=createCourseLibrary({fetcher}),feedbackSound=createTrainingFeedback(),notifyRank=()=>{},onRankChange=()=>{},onLevelUp=()=>{}}={}){
  let bank=null,progress=null,courseId='',detail='',loading=null,error='',pending=null,busy=false,saveConflict=false,epoch=0,saveSerial=0,guideText='',guideKey='',resetConfirm=false;
  let libraryOpen=false,libraryBusy=false,libraryStatus='',libraryError='',importPlan=null,importURL='',importFile=null,importAbort=null,manufacturerFilter='',courseQuery='',preferenceError='',clockBusy=false,pauseRequestedAt=null,lastClockCheckpointAt=0;
- const active=()=>location.hash.split('/')[0]==='#training';
- const course=()=>courseId===SURPRISE_ID?savedSurprise(state()):bank?.courses.find(c=>c.id===courseId);
+ const active=()=>['#training','#surprise'].includes(location.hash.split('/')[0]);
+ const course=()=>courseId===STRICT_SURPRISE_ID?savedStrictSurprise(state()):courseId===SURPRISE_ID?savedSurprise(state()):bank?.courses.find(c=>c.id===courseId);
  let surpriseNotice='';
  const profileRoute='#training/@profile';
  let quizCredits={},quizBankPromise,rankNotice='',prestigeNotice='',prestigeAsk=false,advanceAsk=false,advanceNotice='',rankRestorePlan=null;
@@ -201,7 +201,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  function timerControls(c){const session=getSession(state(),c);if(session?.mode!=='quiz')return '';const clock=clockStatus(state(),c);return `<details class="training-timer-options" ${clock.enabled?'open':''}><summary>Optional practice timer${clock.enabled?' · '+(clock.running?'running':'paused'): ' · off'}</summary><p>No score penalty. Pause, turn it off, or keep answering when time is up.</p><span id="training-clock-status" role="timer">${clock.enabled?timeLabel(clock.remainingMs):'Untimed round'}</span><div>${clock.enabled?button(clock.running?'clock-pause':'clock-resume',clock.running?'Pause timer':'Resume timer')+button('clock-off','Turn timer off'):button('clock-enable','Add a practice timer')}</div></details>`;}
  function timeLabel(ms){const seconds=Math.max(0,Math.ceil(ms/1000));return seconds?`${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')} remaining`:'Time reached — keep going, no penalty.';}
  function pauseClock(){const c=course();if(!c||!state())return;const clock=clockStatus(state(),c);if(!clock.running)return;pauseRequestedAt=Date.now();if(busy||pending)return;const at=pauseRequestedAt;pauseRequestedAt=null;void commit(setSessionClock(progress,c,'pause',{now:at}));}
- document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseClock();feedbackSound.stop();}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseClock();feedbackSound.stop();rushSound.stop();}});
  window.addEventListener('pagehide',pauseClock);
  async function checkpointClock(){
   if(document.hidden||disabled()||!active()||!progress||!course()||!clockStatus(progress,course()).running||Date.now()-lastClockCheckpointAt<5000)return;
@@ -278,7 +278,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  }
  async function awardSurprise(){
   const expected=savedSurprise(progress)?.surpriseRound;
-  if(!expected||courseId!==SURPRISE_ID||getSession(progress,course())?.phase!=='complete'||disabled())return;
+  if(!expected||savedSurprise(progress)?.surpriseStrict||courseId!==SURPRISE_ID||getSession(progress,course())?.phase!=='complete'||disabled())return;
   const expectedEpoch=epoch;
   busy=true;surpriseNotice='Saving your 200 XP…';paint();
   try{
@@ -318,6 +318,115 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   if(fresh.activeCourseId===SURPRISE_ID)fresh.activeCourseId=null;
   const next=ensureSnapshot(startLesson(fresh,c,SURPRISE_LESSON),c);
   await commit(next,{destination:'#training/'+SURPRISE_ID+'/session'});
+ }
+ const surpriseRoute='#surprise',surprisePlay='#surprise/play';
+ const rushSound=strictFeedback();
+ let surpriseTick=false,forfeitAsk=false;
+ const strictCourse=()=>savedStrictSurprise(state());
+ const ended=(p,c)=>!!c?.surpriseFailed||getSession(p,c)?.phase==='complete';
+ const strictSim={createSimulation,transitionSimulation,checkSimulation,controlsFor};
+ const wallet=()=>fieldRank(progress,bank.courses,quizCredits).earned;
+ const newTick=()=>`<div class="surprise-tick" role="status" aria-label="Task complete"><svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="43" stroke="#35e990" stroke-width="4"/><path d="M28 51l15 15 31-34" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>TASK COMPLETE</span></div>`;
+ const surpriseSound=()=>`<button type="button" class="secondary" data-training-action="surprise-sound" aria-pressed="${!rushSound.muted}">${rushSound.muted?'♪ Sound off':'♪ Sound on'}</button>`;
+ function strictEntry(){
+  const saved=strictCourse(),playing=saved&&!ended(state(),saved),usable=strictPool(bank.courses).flat().length,hasWallet=Object.hasOwn(quizCredits,'rankMeta');
+  return `<section class="surprise-console"><span class="training-kicker">FINDR / PRACTICAL CHALLENGE</span><h1>Surprise Me Challenge</h1>
+  <p>Random hands-on tasks across FINDR and Test Lab emulators.</p>
+  <div class="surprise-rules"><strong>One wrong menu ends the whole run.</strong><p>Finish every task to get your 100 XP back plus the prize. Fail or forfeit and you lose the 100 XP. Scrolling within the right menu is fine.</p></div>
+  <p role="status"><strong>${hasWallet?wallet().toLocaleString()+' XP available':'XP balance unavailable'}</strong></p>
+  ${playing?`<p><strong>Run in progress</strong> · Task ${getSession(state(),saved).index+1} of ${saved.lessons[0].tasks.length}. Your 100 XP is reserved.</p>${button('surprise-resume','Resume run','',true)}`:`<div class="surprise-choices" aria-label="Choose the number of challenges">${Object.entries(SURPRISE_PRIZES).map(([count,xp])=>`<button type="button" data-training-action="start-strict-surprise" data-count="${count}" ${disabled()||!hasWallet||wallet()<SURPRISE_STAKE||usable<Number(count)?'disabled':''}><b>${count}</b><small>questions</small><strong>+${xp} XP</strong></button>`).join('')}</div>${hasWallet&&wallet()<SURPRISE_STAKE?'<p>You need 100 spendable XP to start. <a href="#quizzes">Earn XP in Quizzes</a>.</p>':''}`}
+  ${saved&&ended(state(),saved)?'<p><a href="#surprise/play">See your last result</a></p>':''}
+  </section>`;
+ }
+ function strictLesson(c){
+  if(!c)return strictEntry();
+  const session=getSession(state(),c),prize=surprisePrize(c);
+  if(!session)return strictEntry();
+  if(c.surpriseFailed)return `<section class="surprise-console surprise-failed" role="status"><span class="training-kicker">SURPRISE ME</span><h1>Run ended</h1><p>${c.surpriseFailed==='forfeit'?'You forfeited the run.':'Wrong menu on task '+(session.index+1)+'.'} <strong>100 XP forfeited.</strong></p><a class="primary" href="${surpriseRoute}">Choose another run</a></section>`;
+  if(session.phase==='complete')return `<section class="surprise-console"><span class="training-complete-mark" aria-hidden="true">✓</span><h1>Run complete</h1><p>All ${session.queue.length} tasks passed. <strong>+${prize} XP earned.</strong> Your 100 XP stake was returned before any level-up reset.</p><p role="status">${esc(surpriseNotice)}</p><a class="primary" href="${surpriseRoute}">Play again</a></section>`;
+  const task=currentTask(state(),c),attempt=currentAttempt(state(),c);
+  return `<div class="surprise-game-bar"><a class="training-back" href="${surpriseRoute}">Surprise Me</a>${surpriseSound()}</div>
+  <div class="training-lesson-meta"><strong>Task ${session.index+1} of ${session.queue.length}</strong><span>+${prize} XP if you clear every task</span></div>
+  <progress class="surprise-progress" value="${session.index}" max="${session.queue.length}" aria-label="Practical challenges completed"></progress>
+  <div class="training-task-heading" id="training-task" data-training-task-id="${esc(task.id)}"><span class="training-kicker">${esc(task.surpriseModel)}</span><h2>${esc(task.title||'Practical task')}</h2><p>${esc(task.prompt)}</p><p>Wrong menu = run over.</p></div>
+  ${board(task,attempt.simulatorState||createSimulation(task))}
+  <div class="surprise-game-bar">${forfeitAsk?'<strong>Forfeit this run and lose 100 XP?</strong>'+button('surprise-forfeit-yes','Forfeit 100 XP')+button('surprise-forfeit-no','Keep playing'):button('surprise-forfeit','Forfeit run')}</div>`;
+ }
+ async function startStrict(count){
+  if(disabled()||detail!=='surprise-home'||!Object.hasOwn(SURPRISE_PRIZES,count))return;
+  const token=epoch;
+  busy=true;error='';surpriseNotice='';paint();
+  try{
+   const quizBank=await getRankQuizBank();if(!quizBank)throw Error('Your XP balance could not be opened. Nothing was charged.');
+   const candidate=createStrictSurprise(strictPool(bank.courses),count,uniformDraw);
+   await prepareTrainingSimulators(courseSimulatorIds(candidate),fetcher);
+   await Promise.all(candidate.lessons[0].tasks.map(async task=>{
+    try{await strictPlan(task,strictSim);}catch{throw Error('A practical could not be loaded. Nothing was charged. Try another run.');}
+   }));
+   if(epoch!==token||!active())return;
+   const result=await rankFileTransaction((saved,practice)=>{
+    const c=savedStrictSurprise(saved),credits=revisionRankCredits(practice,quizBank),meta=rankCycle(practice);
+    if(c&&!ended(saved,c))throw Error('You already have a run in progress. Reopen Surprise Me to resume.');
+    if(fieldRank(saved,bank.courses,credits).earned<SURPRISE_STAKE)throw Error('You need 100 spendable XP. Nothing was charged.');
+    const fresh=structuredClone(saved);delete fresh.courses[STRICT_SURPRISE_ID];
+    if(fresh.activeCourseId===STRICT_SURPRISE_ID)fresh.activeCourseId=null;
+    const next=ensureSnapshot(startLesson(fresh,candidate,SURPRISE_LESSON),candidate);
+    const rankMeta={...meta,arcadeSeq:meta.arcadeSeq+1,arcadeEarned:legacyArcadeEarned(meta),arcadeDelta:meta.arcadeDelta-SURPRISE_STAKE};
+    if(!validRankCycle(rankMeta))throw Error('Your XP stake could not be saved. Nothing was charged.');
+    return {progress:next,practice:{...practice,rankMeta},added:1,revisionAdded:1};
+   });
+   progress=await store.load();quizCredits=revisionRankCredits(result.practice,quizBank);onRankChange();
+   if(epoch===token&&active())location.hash=surprisePlay;
+  }catch(e){if(epoch===token)error=e.message;}
+  finally{busy=false;paint();}
+ }
+ async function playStrict(key,forfeit=false){
+  const c=strictCourse(),session=c&&getSession(state(),c);if(disabled()||detail!=='surprise-play'||!session||ended(state(),c))return;
+  const task=currentTask(state(),c),before=currentAttempt(state(),c)?.simulatorState||createSimulation(task),after=forfeit?before:transitionSimulation(task,before,key);
+  if(!forfeit&&same(before,after))return;
+  const token=epoch,origin=location.hash,pass=!forfeit&&checkSimulation(task,after);
+  const baseState=state().courses[STRICT_SURPRISE_ID];
+  busy=true;error='';forfeitAsk=false;
+  if(active()){const page=app.querySelector('.training-page');if(page)page.dataset.trainingSaving='true';app.querySelectorAll('[data-training-key],[data-training-action="surprise-forfeit-yes"]').forEach(el=>{el.disabled=true;});}
+  try{
+   const correct=!forfeit&&(pass||await strictMove(task,before,after,key,strictSim));
+   const quizBank=pass&&session.index===session.queue.length-1?await getRankQuizBank():null;
+   if(pass&&session.index===session.queue.length-1&&!quizBank)throw Error('XP could not be saved. Your run is kept; try the last press again.');
+   const result=await rankFileTransaction((saved,practice)=>{
+    const current=savedStrictSurprise(saved);
+    if(!current||!same(baseState,saved.courses[STRICT_SURPRISE_ID]))throw Error('This run changed in another tab. Open saved progress to continue.');
+    if(!correct){
+     const next=structuredClone(saved);next.courses[STRICT_SURPRISE_ID].courseRevisions['1'].surpriseFailed=forfeit?'forfeit':'wrong-menu';
+     return {progress:next,added:1};
+    }
+    const next=pass?ensureSnapshot(nextTask(recordAttempt(saved,current,{simulatorState:after,verify:checkSimulation}),current),current):saveSimulatorState(saved,current,after);
+    if(!pass||getSession(next,current)?.phase!=='complete')return {progress:next,added:1};
+    if(!eligibleSurprise(current,getSession(next,current),checkSimulation))throw Error('The finished run could not be verified.');
+    const credits=revisionRankCredits(practice,quizBank),meta=rankCycle(practice),rank=fieldRank(saved,bank.courses,credits),prize=surprisePrize(current);
+    if(meta.surprisePaid===current.surpriseRound)throw Error('This run’s reward is already saved.');
+    const award={...meta,arcadeSeq:meta.arcadeSeq+1,arcadeEarned:legacyArcadeEarned(meta)+prize,arcadeDelta:meta.arcadeDelta+SURPRISE_STAKE+prize,surprisePaid:current.surpriseRound};
+    const afterRank=fieldRank(next,bank.courses,{...credits,rankMeta:award}),rankMeta=settleLevelWallet(award,rank,afterRank);
+    if(!validRankCycle(rankMeta))throw Error('Your reward could not be saved. Try the final press again.');
+    return {progress:next,added:1,practice:{...practice,rankMeta},revisionAdded:1,levelUp:afterRank.level>rank.level?afterRank.level:null};
+   });
+   progress=await store.load();
+   if(result.practice){quizCredits=revisionRankCredits(result.practice,quizBank);onRankChange();}
+   if(epoch!==token||location.hash!==origin)return;
+   rushSound.play(!correct?'fail':pass?'pass':'tick');
+   if(pass){
+    surpriseTick=true;app.insertAdjacentHTML('beforeend',newTick());
+    await new Promise(resolve=>setTimeout(resolve,globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches?150:380));
+    surpriseTick=false;
+    if(epoch===token&&result.levelUp){surpriseNotice='Level '+result.levelUp+' unlocked. Spendable XP reset for the new level.';onLevelUp(result.levelUp);}
+   }
+  }catch(e){if(epoch===token){error=e.message;progress=await store.load().catch(()=>progress);}}
+  finally{
+   busy=false;paint();
+   if(epoch===token&&location.hash===origin){
+    if(pass){const heading=app.querySelector('#training-task');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:'instant'});}}
+    else if(key){const control=[...app.querySelectorAll('[data-training-key]:not([disabled])')].find(x=>x.dataset.trainingKey===key);control?.focus({preventScroll:true});}
+   }
+  }
  }
  const bonusScenarios=Object.keys(BONUS_SCENARIOS);
  const assignBonus=()=>bonusScenarios[uniformDraw(bonusScenarios.length)];
@@ -420,6 +529,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    if(!quizBank)throw Error('FINDR could not load revision progress. Nothing changed.');
    const result=await rankFileTransaction((saved,practice)=>{
     const credits=revisionRankCredits(practice,quizBank),meta=rankCycle(practice),rank=fieldRank(saved,bank.courses,credits);
+    const challenge=savedStrictSurprise(saved);if(challenge?.surpriseStrict&&!ended(saved,challenge))throw Error('Finish or forfeit your Surprise Me run before resetting your XP.');
     if(meta.restoreEpoch!==restoreEpoch||meta.season!==expected||rank.rank!==expectedRank)throw Error('Your rank or run changed in another tab. Nothing changed.');
     if(prestige){
      if(!isPrestigeReady(credits)||meta.prestige>=3999)throw Error('Complete every quiz and mock and pass all full papers first.');
@@ -476,7 +586,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
 
   return `<header class="training-hero"><div class="eyebrow">FINDR / LEARN BY DOING</div><h1>Training courses</h1><p>Get to know a panel. Find your way around it. Make the meaning of each display stick.</p><span class="training-pill">${bank.courses.length} courses · short, practical lessons</span></header>
   <a href="${profileRoute}" class="training-profile-link secondary">Open Training Profile →</a>
-  ${surprisePool(bank.courses).length>=3?'<section class="training-continue training-welcome"><span class="training-kicker">PRACTICAL CHALLENGE</span><h2>Surprise Me</h2><p>Three random hands-on tasks on three different panel emulators. Finish all three for 200 XP.</p>'+button('start-surprise',savedSurprise(state())&&getSession(state(),savedSurprise(state()))?.phase!=='complete'?'Resume Surprise Me':'Surprise me','',true)+'</section>':''}
+  ${surprisePool(bank.courses).length>=3?'<section class="training-continue training-welcome"><span class="training-kicker">PRACTICAL CHALLENGE</span><h2>Surprise Me</h2><p>Three random hands-on tasks on three regular FINDR emulators. Finish all three for 200 XP.</p>'+button('start-surprise',savedSurprise(state())&&getSession(state(),savedSurprise(state()))?.phase!=='complete'?'Resume Surprise Me':'Surprise me','',true)+'</section>':''}
   <div class="training-entry-grid">${last&&(session||parked)?`<section class="training-continue"><span class="training-kicker">YOUR NEXT STEP</span><h2>Continue training</h2>${parked&&(!session||session.phase==='complete')?`<p>${esc(last.title)} · ${esc(parked.title)}</p>${button('resume-course','Resume lesson',`data-course-id="${esc(last.id)}" data-lesson-id="${esc(parked.lessonId)}"`,true)}`:`<p>${esc(last.title)} · ${esc(session.title)}</p><a class="primary" href="#training/${esc(last.id)}/${session.phase==='complete'?'':'session'}">${session.phase==='complete'?'Choose the next lesson':'Resume lesson'}</a>`}</section>`:''}
  ${coach.canStart(bank.courses)?`<section class="training-continue training-welcome"><span class="training-kicker">FIRST TIME HERE?</span><h2>Start with one guided task</h2><p>Find a fault on a practice panel. We highlight each key and show what to look for on the display.</p><div class="training-welcome-actions"><button type="button" class="${last&&(session||parked)?'secondary':'primary'}" data-coach="starter">Try the guided start</button><a class="secondary" href="#training" data-training-action="browse">Find my panel</a></div><small>Fictional panel · No timer or score</small></section>`:'<section class="training-continue"><h2>Choose a panel to get started</h2><a class="primary" href="#training" data-training-action="browse">Find my panel</a></section>'}</div>
   <a class="training-shared-entry" href="#training/shared">Received a file? Open a shared trainer</a>
@@ -577,7 +687,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  }
  function surpriseFinished(c){
   const paid=quizCredits.rankMeta?.surprisePaid===c.surpriseRound;
-  return `<a class="training-back" href="#training">Training courses</a><section class="training-finished"><span class="training-complete-mark" aria-hidden="true">✓</span><h1>Surprise Me complete.</h1><p>You passed all three practical tasks.</p><p role="status" data-surprise-result>${paid?'<strong>+200 XP earned.</strong>':busy?'Saving your reward…':'200 XP ready to claim.'} ${esc(surpriseNotice)}</p>${paid?'<a class="primary" href="#training/@profile/arcade">Spend my XP</a> '+button('start-surprise','Try another Surprise Me'):button('claim-surprise','Claim 200 XP','',true)} <a class="secondary" href="#training">Back to training</a></section>`;
+  return `<a class="training-back" href="#training">Training courses</a><section class="training-finished"><span class="training-complete-mark" aria-hidden="true">✓</span><h1>Surprise Me complete.</h1><p>You passed all three practical tasks.</p><p role="status" data-surprise-result>${paid?'<strong>+200 XP earned.</strong>':busy?'Saving your reward…':'200 XP ready to claim.'} ${esc(surpriseNotice)}</p>${paid?'<a class="primary" href="#surprise">Open Surprise Me</a>':button('claim-surprise','Claim 200 XP','',true)} <a class="secondary" href="#training">Back to training</a></section>`;
  }
  function finished(c,session){const rankReward=session.mode==='quiz'?activityXP(courseRoundXP(progress,c,session.lessonId),'round'):['lesson','final'].includes(session.mode)?lessonRankXP(progress,c,session.lessonId):'';const parked=getResumableLesson(state(),c),s=courseSummary(state(),c),idx=c.lessons.findIndex(l=>l.id===session.lessonId),next=idx>=0?(c.lessons[idx+1]||(idx===c.lessons.length-1?c.finalCheck:null)):null,passed=session.queue.filter(t=>t.passed),independent=passed.filter(t=>t.independent).length;return `<a class="training-back" href="#training/${esc(c.id)}">Course overview</a><section class="training-finished"><span class="training-complete-mark" aria-hidden="true">✓</span><div class="eyebrow">${esc(c.model)}</div><h1>${esc(session.title)} complete.</h1><p>${session.mode==='quiz'?'You checked your understanding. Your required course progress is unchanged.':'You used the panel and explained what you found.'}</p>${rankReward}${progress&&courseSummary(progress,c).complete?completionBadge(c):''}<div class="training-outcomes"><span><strong>${independent}</strong> passed independently</span><span><strong>${passed.length-independent}</strong> completed with help</span></div>${roundButtons(c,session.lessonId)}${session.mode==='quiz'&&parked?button('resume-suspended','Resume '+esc(parked.title),`data-lesson-id="${esc(parked.lessonId)}"`,true):''}${session.retakeToken&&retakeOf(state(),c)?button('retake-course','Next retake lesson','',true):session.retakeToken?'<p>Course retake complete. See the number in the centre of your badge.</p>'+button('retake-course','Retake course again'):next?button('start','Next: '+esc(next.title),`data-lesson-id="${esc(next.id)}"`,true):'<p>This is a practice record, not a qualification or authorisation to operate a live panel.</p>'}${(s.pendingReviews>0||s.skills.some(x=>x.needsPractice))?button('retry-missed','Practise missed skills'):''}<a class="secondary" href="#training/${esc(c.id)}">View course progress</a></section>`;}
  function markGuidedKey(){
@@ -591,7 +701,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  function conflictBanner(){
   return saveConflict?`<div class="training-save has-error" role="alert"><p>${esc(error)}</p><button type="button" class="secondary" data-training-action="open-saved-progress" ${busy?'disabled':''}>Open saved progress</button></div>`:'';
  }
- function paint(){if(!active()||!bank||!state())return;const faceZoom=app.querySelector('.training-fire-face')?.dataset.trainingFaceZoom;const viewportSelectors=['.xfp-face-viewport','.twinflex-face-viewport','.cfp-viewport','.sigma-viewport','.minerva-face-viewport','.training-fire-face','.gent-keyboard'];const scrolls=viewportSelectors.map(selector=>({selector,exists:!!app.querySelector(selector),x:app.querySelector(selector)?.scrollLeft||0,y:app.querySelector(selector)?.scrollTop||0}));const c=course(),openQuestion=app.querySelector('.training-question-panel[open]')?app.querySelector('[data-training-task-id]')?.dataset.trainingTaskId:null;try{app.innerHTML=`<section class="training-page" data-training-saving="${busy||!!pending}" data-training-course-id="${esc(c?.id||'')}">${conflictBanner()}${detail==='profile'?trainingProfile():courseId&&!c?'<h1>Course not found</h1><a href="#training">Browse training</a>':c?(detail==='session'?lesson(c):outline(c)):landing()}${saveConflict?'':saveStatus()}</section>`;if(faceZoom)applyTrainingFaceZoom(app.querySelector('.training-fire-face'),faceZoom);for(const saved of scrolls){const viewport=app.querySelector(saved.selector);if(viewport){if(saved.exists){viewport.scrollLeft=saved.x;viewport.scrollTop=saved.y;}else{const first=viewport.querySelector('[data-training-key]:not([disabled])');if(first){const box=first.getBoundingClientRect(),outer=viewport.getBoundingClientRect();viewport.scrollLeft=Math.max(0,box.left-outer.left-(outer.width-box.width)/2);}}}}coach.decorate();if(detail==='profile')bonus.sync?.();if(!coach.active())markGuidedKey();if(openQuestion&&app.querySelector('[data-training-task-id]')?.dataset.trainingTaskId===openQuestion){const details=app.querySelector('.training-question-panel');if(details)details.open=true;}}catch(e){error=e.message;app.innerHTML=`<section class="training-page"><h1>Let’s reopen this lesson.</h1><p role="alert">${esc(error)}</p><a class="secondary" href="#training/${esc(c?.id||'')}">Course overview</a>${c&&getSession(state(),c)?button('confirm-reset','Restart this lesson safely'): ''}</section>`;}}
+ function paint(){if(!active()||!bank||!state()||surpriseTick)return;const faceZoom=app.querySelector('.training-fire-face')?.dataset.trainingFaceZoom;const viewportSelectors=['.xfp-face-viewport','.twinflex-face-viewport','.cfp-viewport','.sigma-viewport','.minerva-face-viewport','.training-fire-face','.gent-keyboard'];const scrolls=viewportSelectors.map(selector=>({selector,exists:!!app.querySelector(selector),x:app.querySelector(selector)?.scrollLeft||0,y:app.querySelector(selector)?.scrollTop||0}));const c=course(),openQuestion=app.querySelector('.training-question-panel[open]')?app.querySelector('[data-training-task-id]')?.dataset.trainingTaskId:null;try{app.innerHTML=`<section class="training-page" data-training-saving="${busy||!!pending}" data-training-course-id="${esc(c?.id||'')}">${conflictBanner()}${detail==='profile'?trainingProfile():detail==='surprise-home'?strictEntry():detail==='surprise-play'?strictLesson(strictCourse()):courseId&&!c?'<h1>Course not found</h1><a href="#training">Browse training</a>':c?(detail==='session'?lesson(c):outline(c)):landing()}${saveConflict?'':saveStatus()}</section>`;if(faceZoom)applyTrainingFaceZoom(app.querySelector('.training-fire-face'),faceZoom);for(const saved of scrolls){const viewport=app.querySelector(saved.selector);if(viewport){if(saved.exists){viewport.scrollLeft=saved.x;viewport.scrollTop=saved.y;}else{const first=viewport.querySelector('[data-training-key]:not([disabled])');if(first){const box=first.getBoundingClientRect(),outer=viewport.getBoundingClientRect();viewport.scrollLeft=Math.max(0,box.left-outer.left-(outer.width-box.width)/2);}}}}coach.decorate();if(detail==='profile')bonus.sync?.();if(!coach.active())markGuidedKey();if(openQuestion&&app.querySelector('[data-training-task-id]')?.dataset.trainingTaskId===openQuestion){const details=app.querySelector('.training-question-panel');if(details)details.open=true;}}catch(e){error=e.message;app.innerHTML=`<section class="training-page"><h1>Let’s reopen this lesson.</h1><p role="alert">${esc(error)}</p><a class="secondary" href="#training/${esc(c?.id||'')}">Course overview</a>${c&&getSession(state(),c)?button('confirm-reset','Restart this lesson safely'): ''}</section>`;}}
  async function settleCourseWallet(before){
   const quizBank=await getRankQuizBank();
   if(!quizBank)return null;
@@ -700,6 +810,12 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  async function handle(action,target){
   if(action==='retake-course'){await startRetake(course());return;}
   if(action==='start-surprise'){await openSurprise();return;}
+  if(action==='start-strict-surprise'){rushSound.prime();await startStrict(Number(target.dataset.count));return;}
+  if(action==='surprise-resume'){rushSound.prime();location.hash=surprisePlay;return;}
+  if(action==='surprise-forfeit'){forfeitAsk=true;paint();return;}
+  if(action==='surprise-forfeit-no'){forfeitAsk=false;paint();return;}
+  if(action==='surprise-forfeit-yes'){if(forfeitAsk)await playStrict(null,true);return;}
+  if(action==='surprise-sound'){rushSound.toggle();paint();return;}
   if(action==='claim-surprise'){await awardSurprise();return;}
   if(action==='prestige-ask'){if(!disabled()){prestigeAsk=true;paint();app.querySelector('.training-prestige-confirm button')?.focus();}return;}
   if(action==='prestige-cancel'){prestigeAsk=false;paint();return;}
@@ -749,6 +865,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  }
  app.addEventListener('click',e=>{if(!active()||shop.handle(e)||arcade.handle(e)||bonus.handle(e))return;const zoom=e.target.closest('[data-training-face-action]');if(zoom&&!zoom.disabled){e.preventDefault();applyTrainingFaceZoom(zoom.closest('.training-fire-face'),zoom.dataset.trainingFaceAction);return;}const target=e.target.closest('[data-training-action],[data-training-key]');if(!target||target.disabled)return;e.preventDefault();const run=target.dataset.trainingKey?press(target.dataset.trainingKey):handle(target.dataset.trainingAction,target);Promise.resolve(run).catch(err=>{error=err.message;paint();});});
  async function press(key){
+  if(detail==='surprise-play'){rushSound.prime();return playStrict(key);}
   if(coach.active())return coach.press(key);
   if(disabled())return;
   const c=course(),task=c&&currentTask(state(),c),attempt=c&&currentAttempt(state(),c);
@@ -765,15 +882,16 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  }
  app.addEventListener('keydown',e=>{if(!active()||!e.target.closest('.training-panel')||e.altKey||e.ctrlKey||e.metaKey||e.key==='Tab'||(e.key==='Enter'&&e.target.closest('button')))return;if(coach.active()){const key=coach.keyboard(e.key);if(key){e.preventDefault();coach.press(key);}return;}const c=course(),task=c&&currentTask(state(),c);if(task?.kind!=='practical')return;const key=simulatorKey(task,e.key);if(key){e.preventDefault();press(key).catch(err=>{error=err.message;paint();});}});
  async function render(id='',view=''){
-  coach.reset();if(!id){courseDeck=rotateOffers('training');courseDeckReady=false;}courseId=['shared','@profile'].includes(id)?'':id;detail=id==='@profile'?'profile':id==='shared'?'shared':id===SURPRISE_ID?'session':view;guideText='';guideKey='';resetConfirm=false;const token=++epoch;
+  coach.reset();surpriseTick=false;forfeitAsk=false;error='';if(id!=='@surprise')rushSound.stop();if(!id){courseDeck=rotateOffers('training');courseDeckReady=false;}
+  courseId=id==='@surprise'?(view==='play'?STRICT_SURPRISE_ID:''):['shared','@profile'].includes(id)?'':id;detail=id==='@surprise'?(view==='play'?'surprise-play':'surprise-home'):id==='@profile'?'profile':id==='shared'?'shared':id===SURPRISE_ID?'session':view;guideText='';guideKey='';resetConfirm=false;const token=++epoch;
   app.innerHTML='<section class="training-page"><h1>Training courses</h1><p role="status">Opening your courses…</p></section>';
-  try{if(!loading)loading=(async()=>{bank=await library.load();progress=await store.load();try{await feedbackSound.load();}catch(e){preferenceError='Sound stays off: your preference could not be opened.';}})();await loading;if(token!==epoch)return;if(!courseDeckReady){courseDeck.plan(courseOfferRows(state(),bank.courses));courseDeckReady=true;}if(detail==='profile'||courseId===SURPRISE_ID){const latest=await refreshQuizCredits();if(token!==epoch)return;if(latest)quizCredits=latest;}const c=course();if(c){const sessionCourse=getSessionCourse(state(),c);await prepareTrainingSimulators([...new Set([...courseSimulatorIds(c),...tasks(sessionCourse).filter(t=>t.kind==='practical').map(t=>t.simulator.id)])],fetcher);if(c.id!==SURPRISE_ID)await prepareCourseMenuMap(c,fetcher).catch(()=>{});}if(token===epoch){
+  try{if(!loading)loading=(async()=>{bank=await library.load();progress=await store.load();try{await feedbackSound.load();}catch(e){preferenceError='Sound stays off: your preference could not be opened.';}})();await loading;if(token!==epoch)return;if(!courseDeckReady){courseDeck.plan(courseOfferRows(state(),bank.courses));courseDeckReady=true;}if(detail==='profile'||courseId===SURPRISE_ID||id==='@surprise'){if(id==='@surprise'&&!busy)progress=await store.load();const latest=await refreshQuizCredits();if(token!==epoch)return;if(latest)quizCredits=latest;}const c=course();if(c){const sessionCourse=getSessionCourse(state(),c);await prepareTrainingSimulators([...new Set([...courseSimulatorIds(c),...tasks(sessionCourse).filter(t=>t.kind==='practical').map(t=>t.simulator.id)])],fetcher);if(c.id!==SURPRISE_ID)await prepareCourseMenuMap(c,fetcher).catch(()=>{});}if(token===epoch){
     paint();
     if(detail==='profile'&&view==='arcade'){
      const arcadeHeading=app.querySelector('#findr-arcade-title');
      if(arcadeHeading){arcadeHeading.tabIndex=-1;arcadeHeading.style.scrollMarginTop=((document.querySelector('body > .header')?.getBoundingClientRect().height??0)+12)+'px';arcadeHeading.focus({preventScroll:true});arcadeHeading.scrollIntoView({block:'start',behavior:'instant'});}
     }
-    if(c?.id===SURPRISE_ID&&getSession(progress,c)?.phase==='complete'&&quizCredits.rankMeta?.surprisePaid!==c.surpriseRound)await awardSurprise();
+    if(c?.id===SURPRISE_ID&&!c.surpriseStrict&&getSession(progress,c)?.phase==='complete'&&quizCredits.rankMeta?.surprisePaid!==c.surpriseRound)await awardSurprise();
    }}catch(e){loading=null;error=e.message;if(token===epoch&&active())app.innerHTML=`<section class="training-page"><h1>Training courses</h1><p role="alert">${esc(error)}</p><button class="primary" data-training-action="retry-load">Try again</button><a class="secondary" href="#quizzes">Quiz practice</a></section>`;}
  }
  let headerBank;
@@ -782,5 +900,5 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   const [catalogue,saved,credits]=await Promise.all([headerBank,store.exportSaved().then(raw=>pauseRestoredClocks(raw??createProgress())),refreshQuizCredits()]);
   return {courses:catalogue.courses,progress:saved,revision:credits??{}};
  }
- return{render,headerRankSnapshot,paintHeaderRack,leave(){pauseClock();feedbackSound.stop();epoch++;guideText='';guideKey='';importAbort?.abort();},getProgress:()=>state()};
+ return{render,headerRankSnapshot,paintHeaderRack,leave(){pauseClock();feedbackSound.stop();rushSound.stop();surpriseTick=false;epoch++;guideText='';guideKey='';importAbort?.abort();},getProgress:()=>state()};
 }

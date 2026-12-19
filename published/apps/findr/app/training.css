@@ -187,3 +187,25 @@
 .training-panel-badge.is-earned .training-panel-badge-status{color:#ffe8a7;border-color:#8c6a31;background:#2d2313}
 .training-page .training-badge-earned{color:#ffe285;border:1px solid #725a29;border-radius:6px;padding:.2rem .45rem;display:inline-block;font-size:.78rem;font-weight:750}
 .training-badge-shelf>details>summary{padding:.7rem 0;cursor:pointer}
+
+/* Surprise Me: OLED challenge console. */
+.surprise-console{background:#000;color:#fff;border:1px solid #3b3418;border-radius:22px;padding:clamp(16px,4vw,34px);margin:14px 0}
+.surprise-console h1{margin:.22em 0 .4em}
+.surprise-console p{max-width:65ch}
+.surprise-rules{border-left:3px solid #f9d44e;padding:.5rem .95rem;background:#121006;border-radius:0 10px 10px 0}
+.surprise-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,2vw,13px);margin:20px 0}
+.surprise-choices>button{display:grid;min-width:0;gap:5px;justify-items:center;padding:14px 2px;border:1px solid #e0b937;border-radius:14px;background:#100d02;color:#ffde5f;line-height:1.13;text-align:center}
+.surprise-choices>button:hover:not(:disabled){background:#211800}
+.surprise-choices>button:disabled{opacity:.64;cursor:not-allowed}
+.surprise-choices b{font-size:clamp(1.5rem,5vw,2.5rem)}
+.surprise-choices small{font-size:clamp(.7rem,2.8vw,.94rem);color:#fff3c1}
+.surprise-choices strong{font-size:clamp(.8rem,3vw,1.12rem)}
+.surprise-game-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.surprise-console progress,.surprise-progress{accent-color:#ffe25b;width:100%}
+.surprise-tick{position:fixed;inset:0;z-index:2147483600;display:grid;place-content:center;justify-items:center;gap:9px;text-align:center;color:#96ffc4;background:radial-gradient(ellipse,#0b321d 0%,#001207 54%,#000 100%);pointer-events:auto;touch-action:none}
+.surprise-tick svg{width:clamp(78px,22vmin,190px);height:auto;filter:drop-shadow(0 0 12px #17e78386)}
+.surprise-tick path{stroke-dasharray:70;stroke-dashoffset:0;animation:surprise-mark 230ms cubic-bezier(.2,.8,.2,1) both}
+.surprise-tick span{font-weight:900;letter-spacing:.1em;font-size:clamp(1rem,4vmin,2rem)}
+@keyframes surprise-mark{from{stroke-dashoffset:70}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.surprise-tick path{animation:none}}
+.surprise-failed{border-color:#833e36}
