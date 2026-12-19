@@ -15,7 +15,7 @@ function flat(x1,y1,x2,y2,z1,z2){return [[x1,y1,z1],[x2,y2,z1],[x2,y2,z2],[x1,y1
 const treeTones=['#547e66','#426b61','#668462','#3c5b50'];
 const buildingTones=[['#89766f','#645574','#a38983'],['#6995a3','#40596f','#7ba2aa'],['#a27572','#775477','#b8898b'],['#7d88a6','#505d86','#879db4']];
 export function buildTownWorld({width,height,vertical,horizontal,blocks,colliders,lane,stops}){
- const base=[], ground=[], details=[], objects=[], glows=[], signs=[], pools=[];
+ const base=[], ground=[], details=[], objects=[], glows=[], signs=[], pools=[], reflections=[];
  const rect=(set,x,y,w,d,color,z=0)=>set.push({v:patch(x,y,w,d,z),color});
  rect(base,-330,-330,width+610,height+580,'#566169');
  rect(base,1143,-30,380,1100,'#246176');rect(base,711,925,810,260,'#2c687d'); // quay and canal
@@ -159,7 +159,10 @@ export function buildTownWorld({width,height,vertical,horizontal,blocks,collider
   objects.push({v:[[cx+Math.cos(p)*25,cy+Math.sin(p)*25,0],[cx+Math.cos(q)*25,cy+Math.sin(q)*25,0],[cx+Math.cos(q)*25,cy+Math.sin(q)*25,2.5],[cx+Math.cos(p)*25,cy+Math.sin(p)*25,2.5]],color:'#7e96aa'});
   objects.push({v:[[cx,cy,2.55],[cx+Math.cos(p)*25,cy+Math.sin(p)*25,2.55],[cx+Math.cos(q)*25,cy+Math.sin(q)*25,2.55]],color:'#557d93'});
  }
- return {base,ground,details,objects,signs,glows,pools};
+ // World-space wet patches, grouped along the lit road edges.
+ for(const y of horizontal)for(let x=71;x<1120;x+=55)if(vertical.every(a=>Math.abs(x-a)>46))reflections.push([x,y-23,0,(x+y)%3]);
+ for(const x of vertical)for(let y=72;y<915;y+=61)if(horizontal.every(a=>Math.abs(y-a)>49))reflections.push([x+24,y,1,(x+y)%3]);
+ return {base,ground,details,objects,glows,signs,pools,reflections};
 }
 function clip(points){
  let last=points.at(-1),out=[];
@@ -197,7 +200,7 @@ function sky(ctx,w,h,pitch,heading){
  ctx.beginPath();ctx.arc(moonX,moonY,r,0,Math.PI*2);ctx.fillStyle='#fff1cf';ctx.fill();
  for(let i=0;i<19;i++){const x=(i*113.67)%w,y=3+((i*37)%105)*Math.min(1,(pitch*.55)/105);ctx.fillStyle=i%4?'#c6d7f889':'#ecf4ffb8';ctx.fillRect(x,y,i%5===0?1.4:.8,i%5===0?1.4:.8);}
 }
-function drawScene(ctx,w,h,car,model,world,camera,{reducedMotion=false,studio=false}={}){
+function drawScene(ctx,w,h,car,model,world,camera,{reducedMotion=false,studio=false,quality=1}={}){
  const {x,y,eye,heading}=camera,c=Math.cos(heading),s=Math.sin(heading);
  const focus=Math.min(Math.max(w,h*.88)*(studio?.88:.83),h*(studio?1.1:1.02)),horizon=h*(studio?.29:.40);
  const cam=p=>[(p[1]-y)*c-(p[0]-x)*s,p[2]-eye,(p[0]-x)*c+(p[1]-y)*s];
@@ -213,10 +216,27 @@ function drawScene(ctx,w,h,car,model,world,camera,{reducedMotion=false,studio=fa
   return {item,dep,v};
  }
  if(studio){
-  const shade=ctx.createLinearGradient(0,0,0,h);shade.addColorStop(0,'#151c33');shade.addColorStop(.56,'#354865');shade.addColorStop(1,'#111a2b');ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
+  const shade=ctx.createRadialGradient(w*.5,h*.43,0,w*.5,h*.48,Math.max(w,h)*.69);
+  shade.addColorStop(0,'#344768');shade.addColorStop(.52,'#151c30');shade.addColorStop(1,'#070911');ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
  }else sky(ctx,w,h,horizon,heading);
  for(const group of [world.base,world.ground,world.details])for(const item of group){
-  const q=drawnWorld(item);if(q)polygon(ctx,q.v,tinted(item.color,q.dep));
+  if(group===world.details&&!studio){const p=item.v[0];if(Math.abs(p[0]-x)+Math.abs(p[1]-y)>520*quality)continue;}
+  const q=drawnWorld(item);if(q)polygon(ctx,q.v,item.raw?item.color:tinted(item.color,q.dep));
+ }
+ if(!studio){
+  const colours=['#4adacd37','#e494702d','#82a8fb36'];
+  for(const [a,b,dir,tone] of world.reflections??[]){
+   const q=cam([a,b,.3]);if(q[2]<12||q[2]>180*quality)continue;
+   for(let i=0;i<3;i++){
+    const f=dir?patch(a-3-i,b+i*4,5+i*2,11+i*4,.31):patch(a+i*5,b-4-i,11+i*4,6+i*2,.31);
+    polygon(ctx,face(f),colours[tone]);
+   }
+  }
+ }else{
+  // Reflected strip lighting is clipped to the studio floor, not stuck to the viewport.
+  for(const [i,col] of ['#a7eaff33','#9ecaee24','#fff0cc35'].entries()){
+   const q=face(patch(-29+i*21,-39,7+i*2,77,.14));polygon(ctx,q,col);
+  }
  }
  // Streetlights and headlamps paint on the road in perspective, rather than on the HUD.
  for(const [a,b] of world.pools??[]){
@@ -257,18 +277,19 @@ function drawScene(ctx,w,h,car,model,world,camera,{reducedMotion=false,studio=fa
   const q=drawnWorld(item);if(q)objects.push(q);
  }
  for(const {item,dep,v} of objects.sort((a,b)=>b.dep-a.dep)){
-  let material=tinted(item.color,dep);
+  let material=item.raw?item.color:tinted(item.color,dep);
   if((item.shade||item.car)&&dep<390){
    const top=Math.min(...v.map(p=>p[1])),bottom=Math.max(...v.map(p=>p[1]));
    if(bottom-top>1){
     const g=ctx.createLinearGradient(0,top,0,bottom);
-    g.addColorStop(0,tinted(item.color,dep,item.car?1.25:1.14));
-    g.addColorStop(.28,tinted(item.color,dep,1.02));
+    g.addColorStop(0,tinted(item.color,dep,item.car?1.41:1.14));
+    if(item.car){g.addColorStop(.19,tinted(item.color,dep,1.16));g.addColorStop(.23,tinted(item.color,dep,1.31));}
+    g.addColorStop(.34,tinted(item.color,dep,1.02));
     g.addColorStop(1,tinted(item.color,dep,item.car?.71:.78));material=g;
    }
   }
   polygon(ctx,v,material);
-  if(item.decals&&dep<410)for(const detail of item.decals){const p=face(detail.v);polygon(ctx,p,tinted(detail.color,dep));if(detail.label&&dep<150)paintLabel(detail,dep);}
+  if(item.decals&&dep<410*quality)for(const detail of item.decals){const p=face(detail.v);polygon(ctx,p,tinted(detail.color,dep));if(detail.label&&dep<150)paintLabel(detail,dep);}
   if(item.label&&dep<147)paintLabel(item,dep);
  }
  function paintLabel(item,dep){
@@ -351,7 +372,7 @@ function carSolid(state,model){
  return out;
 }
 const cameraGap=(w,h)=>w/h<.72?64:52;
-export function drawTownChase(ctx,w,h,car,model,world,{follow,reducedMotion=false,canPlace=()=>true,reset=false}={}){
+export function drawTownChase(ctx,w,h,car,model,world,{follow,reducedMotion=false,canPlace=()=>true,reset=false,quality=1}={}){
  const state=follow??{},moving=!!(car.speed&&car.drifting);
  const desiredYaw=car.heading+(moving?Math.atan2(Math.sin((car.travel??car.heading)-car.heading),Math.cos((car.travel??car.heading)-car.heading))*.36:0);
  if(!Number.isFinite(state.yaw)||reset||reducedMotion)state.yaw=desiredYaw;
@@ -360,17 +381,23 @@ export function drawTownChase(ctx,w,h,car,model,world,{follow,reducedMotion=fals
  const c=Math.cos(state.yaw),s=Math.sin(state.yaw);
  while(distance>31&&!canPlace(car.x-c*distance,car.y-s*distance,3))distance-=5;
  const x=car.x-c*distance,y=car.y-s*distance,eye=distance*.31+8;
- drawScene(ctx,w,h,car,model,world,{x,y,eye,heading:state.yaw},{reducedMotion});
+ drawScene(ctx,w,h,car,model,world,{x,y,eye,heading:state.yaw},{reducedMotion,quality});
 }
 export function buildShowroomWorld(){
- const studio={base:[{v:patch(-260,-260,520,520),color:'#485a70'}],details:[],ground:[],objects:[],signs:[],glows:[]};
- for(let x=-135;x<=135;x+=18){
-  studio.details.push({v:patch(-140,x,280,.45,.05),color:'#677c90'},{v:patch(x,-140,.45,280,.05),color:'#677c90'});
+ const studio={base:[{v:patch(-180,-180,360,360),color:'#161b27',raw:true}],details:[],ground:[],objects:[],signs:[],glows:[]};
+ const floor=(x,y,w,d,colour,z=.05)=>studio.details.push({v:patch(x,y,w,d,z),color:colour,raw:true});
+ for(let n=-125;n<=125;n+=13){floor(-128,n,256,.22,'#75849d4d');floor(n,-128,.22,256,'#75849d4d');}
+ for(let i=0;i<40;i++){
+  const a=i*Math.PI/20,b=(i+1)*Math.PI/20,at=(angle,r,z)=>[Math.cos(angle)*r,Math.sin(angle)*r,z];
+  studio.ground.push({v:[[0,0,.11],at(a,29,.11),at(b,29,.11)],color:i%2?'#293248':'#2b354a',raw:true});
+  for(const [r,width,colour] of [[28.9,.65,'#e1af64'],[30.3,.16,'#89704e'],[34.9,.2,'#607b99']]){
+   studio.details.push({v:[at(a,r,.13),at(a,r+width,.13),at(b,r+width,.13),at(b,r,.13)],color:colour,raw:true});
+  }
  }
- for(let i=0;i<48;i++){
-  const a=i*Math.PI/24,b=(i+1)*Math.PI/24;
-  studio.ground.push({v:[[0,0,.11],[Math.cos(a)*37,Math.sin(a)*37,.11],[Math.cos(b)*37,Math.sin(b)*37,.11]],color:'#687889'});
-  studio.details.push({v:[[Math.cos(a)*37,Math.sin(a)*37,.13],[Math.cos(a)*37.8,Math.sin(a)*37.8,.13],[Math.cos(b)*37.8,Math.sin(b)*37.8,.13],[Math.cos(b)*37,Math.sin(b)*37,.13]],color:'#bac8da'});
+ for(let i=0;i<12;i++){
+  const a=i*Math.PI/6,x=Math.cos(a)*72,y=Math.sin(a)*72,dx=-Math.sin(a),dy=Math.cos(a),pillar=(off,h)=>[x+dx*off,y+dy*off,h];
+  studio.objects.push({v:[pillar(-1.2,0),pillar(1.2,0),pillar(1.2,34),pillar(-1.2,34)],color:'#27334a',raw:true});
+  studio.objects.push({v:[pillar(-.34,6),pillar(.34,6),pillar(.34,31),pillar(-.34,31)],color:i%3===0?'#ffd596':'#9fdfff',raw:true});
  }
  return studio;
 }

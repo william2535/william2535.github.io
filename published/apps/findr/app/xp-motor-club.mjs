@@ -1,4 +1,4 @@
-import {GARAGE_ITEMS,renderGarageArt,renderGarageView,mountGarageShowcase,renderTownDrive,mountTownDrive} from './xp-town-drive.mjs?findr_release=range-and-road';
+import {GARAGE_ITEMS,renderGarageArt,renderGarageView,mountGarageShowcase,renderTownDrive,mountTownDrive} from './xp-town-drive.mjs?findr_release=night-shift';
 const cars=Object.fromEntries(GARAGE_ITEMS.map(item=>[item.id,item]));
 const fmt=n=>Number(n).toLocaleString('en-GB')+' XP';
 export function createMotorClub({app,balance,locker,purchase,active}){

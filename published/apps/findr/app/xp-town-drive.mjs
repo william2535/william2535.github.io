@@ -1,4 +1,4 @@
-import {buildTownWorld,drawTownChase,buildShowroomWorld,drawShowroomCar} from './xp-town-3d.mjs?findr_release=range-and-road';
+import {buildTownWorld,drawTownChase,buildShowroomWorld,drawShowroomCar} from './xp-town-3d.mjs?findr_release=night-shift';
 const cars=[
  ['fiat-500','Fiat 500',850,'Compact city hatchback','A tiny footprint with easy steering.','#f3cd63','#714b15',24,14,106,104,2.6,'hatch',[36,42,79,61]],
  ['ford-focus','Ford Focus',1050,'Everyday hatchback','A steady all-rounder with clean turn-in.','#6ce0c5','#21558a',29,15,121,94,2.4,'estate',[52,53,68,72]],
@@ -202,7 +202,7 @@ export function mountTownDrive(element,id){
  const speed=el.querySelector('[data-town-speed]'),location=el.querySelector('[data-town-location]'),status=el.querySelector('[data-town-status]');
  const keys=new Map(),touch=new Map(),offs=[];
  const motion=win.matchMedia('(prefers-reduced-motion: reduce)');
- let car={...starting},active=false,started=false,raf=0,prev=0,w=640,h=420,dpr=1,dead=false,resizeFrame=0;
+ let car={...starting},active=false,started=false,raf=0,prev=0,w=640,h=420,dpr=1,dead=false,resizeFrame=0,quality=1,slow=0,fast=0;
  const follow={};
  const listen=(target,name,cb,opts)=>{target.addEventListener(name,cb,opts);offs.push(()=>target.removeEventListener(name,cb,opts))};
  function updateControls(){
@@ -212,13 +212,13 @@ export function mountTownDrive(element,id){
  }
  function size(){
   if(dead)return;
-  const box=main.getBoundingClientRect();w=Math.max(1,box.width);h=Math.max(1,box.height);dpr=Math.min(1.6,win.devicePixelRatio||1);
+  const box=main.getBoundingClientRect();w=Math.max(1,box.width);h=Math.max(1,box.height);dpr=Math.min(1.6,win.devicePixelRatio||1)*quality;
   const pw=Math.round(w*dpr),ph=Math.round(h*dpr);if(main.width!==pw)main.width=pw;if(main.height!==ph)main.height=ph;draw();
  }
  function draw(){
   if(dead)return;
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  drawTownChase(ctx,w,h,car,c,world3d,{follow,reducedMotion:motion.matches,canPlace:townPassable});
+  drawTownChase(ctx,w,h,car,c,world3d,{follow,reducedMotion:motion.matches,canPlace:townPassable,quality});
   mapctx.drawImage(art,0,0,mini.width,mini.height);
   circle(mapctx,'#0d1522',car.x/W*mini.width,car.y/H*mini.height,5);circle(mapctx,c.ink,car.x/W*mini.width,car.y/H*mini.height,3.6);
   const mph=String(Math.round(Math.abs(car.speed)*.39)),place=nearest(car.x,car.y);
@@ -228,7 +228,13 @@ export function mountTownDrive(element,id){
  }
  function tick(t){
   if(!active||dead)return;
-  if(prev)car=stepTownCar(car,updateControls(),(t-prev)/1000,c.id);
+  if(prev){
+   const ms=t-prev;
+   car=stepTownCar(car,updateControls(),ms/1000,c.id);
+   if(ms>29&&ms<120){slow++;fast=0;}else if(ms<20){fast++;slow=Math.max(0,slow-2);}
+   if(slow>=18&&quality>.72){quality=Math.max(.72,quality-.14);slow=0;size();}
+   else if(fast>=150&&quality<1){quality=Math.min(1,quality+.07);fast=0;size();}
+  }
   prev=t;draw();raf=win.requestAnimationFrame(tick);
  }
  function setActive(next){

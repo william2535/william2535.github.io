@@ -1,6 +1,6 @@
 import {CARGO_ITEMS} from './xp-cargo.mjs?findr_release=range-and-road';
 import {RANGE_ITEMS} from './xp-range.mjs?findr_release=range-and-road';
-import {GARAGE_ITEMS,renderGarageArt} from './xp-town-drive.mjs?findr_release=range-and-road';
+import {GARAGE_ITEMS,renderGarageArt} from './xp-town-drive.mjs?findr_release=night-shift';
 import {STUDIO_ITEMS} from './xp-studio-catalog.mjs?findr_release=studio-500';
 import {AMBIENT_ITEMS} from './xp-ambient-styles.mjs?findr_release=studio-500';
 export const shelves=Object.freeze({

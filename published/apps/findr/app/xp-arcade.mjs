@@ -1,4 +1,4 @@
-import {ARCADE_CLAIM_SPINS,ARCADE_CLAIM_XP,arcadeClaimProgress,arcadeClaimReward} from './training-ranks.mjs?findr_release=rank-perk';
+import {ARCADE_CLAIM_SPINS,ARCADE_CLAIM_XP,arcadeClaimProgress,arcadeClaimReward} from './training-ranks.mjs?findr_release=night-shift';
 import {isRegularArcadeEmulator,regularMatchBp,detectorChance,showDetectorDrop} from './xp-detector-drop.mjs?findr_release=readable-sweep';
 export {isRegularArcadeEmulator};
 import {ARCADE_DEPTH} from './xp-arcade-depth.mjs?findr_release=reel-depth';
