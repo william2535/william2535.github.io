@@ -276,7 +276,7 @@ export function mountTargetRoom(host, {getPaint=()=>null,getProp=()=>null,onProp
     if(!pointer||pointer.id!==e.pointerId)return;
     const dx=e.clientX-pointer.lastX,dy=e.clientY-pointer.lastY;
     pointer.lastX=e.clientX;pointer.lastY=e.clientY;pointer.travel+=Math.abs(dx)+Math.abs(dy);
-    yaw-=dx*.006;pitch=clamp(pitch+dy*.005,-1.2,1.2);
+    yaw+=dx*.006;pitch=clamp(pitch+dy*.005,-1.2,1.2);
   });
   for(const type of ['pointerup','pointercancel','lostpointercapture'])on(canvas,type,e=>{
     if(!pointer||e.pointerId!==pointer.id)return;

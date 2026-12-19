@@ -1,5 +1,5 @@
 import {CASE_SKINS,drawCaseReward,createCaseCabinet} from './xp-cases.mjs?findr_release=case-arena';
-import {mountTargetRoom} from './xp-fps.mjs?findr_release=case-arena';
+import {mountTargetRoom} from './xp-fps.mjs?findr_release=arena-swipe';
 import {createCargoCabinet} from './xp-cargo.mjs?findr_release=range-and-road';
 import {createTargetRange} from './xp-range.mjs?findr_release=range-and-road';
 import {createCreditsBoard} from './xp-leaderboard.mjs?findr_release=xp-board';
