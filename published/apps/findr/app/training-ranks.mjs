@@ -1,3 +1,4 @@
+import {validLocker} from './xp-locker.mjs?findr_release=xp-locker';
 import {paperScore} from './fess-paper-engine.mjs';
 import {lessonSummary,creditedTrainingTaskIds,getQuizRounds} from './training-engine.mjs?findr_release=course-task-xp';
 // Original FINDR Training artwork. This ladder is separate from Hub video XP.
@@ -96,7 +97,7 @@ export function paperRankIds(state,bank){
 }
 const virginCycle=Object.freeze({prestige:0,season:'',arcadeSeq:0,arcadeDelta:0});
 export function validRankCycle(m){
- return !!m&&Number.isSafeInteger(m.prestige)&&m.prestige>=0&&m.prestige<=3999&&
+ return !!m&&validLocker(m.locker)&&Number.isSafeInteger(m.prestige)&&m.prestige>=0&&m.prestige<=3999&&
  typeof m.season==='string'&&(m.prestige===0?m.season==='':/^[a-z0-9-]{8,80}$/i.test(m.season))&&
  Number.isSafeInteger(m.arcadeSeq)&&m.arcadeSeq>=0&&m.arcadeSeq<=10000000&&
  Number.isSafeInteger(m.arcadeDelta)&&m.arcadeDelta>=-m.arcadeSeq*25000&&m.arcadeDelta<=Math.min(100000000000,m.arcadeSeq*2525000)&&
@@ -141,8 +142,8 @@ export function settleLevelWallet(meta,before,after){
 }
 export function restartRankMeta(progress,courses,credits,restoreEpoch){
  const meta=credits.rankMeta??virginCycle;
- const {prestige,season,badges,replayXP,replayDays,surprisePaid,surpriseChallengePaid}=meta;
- const retained=Object.fromEntries(Object.entries({badges,replayXP,replayDays,surprisePaid,surpriseChallengePaid}).filter(([,v])=>v!==undefined));
+ const {prestige,season,badges,replayXP,replayDays,surprisePaid,surpriseChallengePaid,locker}=meta;
+ const retained=Object.fromEntries(Object.entries({badges,replayXP,replayDays,surprisePaid,surpriseChallengePaid,locker}).filter(([,v])=>v!==undefined));
  const clean={...retained,prestige,season,restoreEpoch,rank:0,arcadeSeq:0,arcadeEarned:0,arcadeDelta:0,walletLevel:1,levelCurve:0,longCurveAnchor:0};
  const zero=fieldRank(progress,courses,{...credits,rankMeta:clean});
  return {...clean,walletBase:zero.walletGross,levelBase:zero.levelGross};

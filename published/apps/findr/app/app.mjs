@@ -1,7 +1,8 @@
+import {applyLocker} from './xp-locker.mjs?findr_release=xp-locker';
 import {createLevelUpScreen} from './level-up-screen.mjs?findr_release=keep-wallet';
 import {clearStaleVirtualContext} from './virtual-sites.mjs?findr_release=no-virtual-sites';
-import {createTrainingController} from './training.mjs?findr_release=readable-sweep';
-import {renderHeaderRank} from './training-ranks.mjs?findr_release=fast-free';
+import {createTrainingController} from './training.mjs?findr_release=xp-locker';
+import {renderHeaderRank} from './training-ranks.mjs?findr_release=xp-locker';
 import {mountOnlineUsage} from './online-usage-view.mjs';
 import {createInterfaceMotion} from './motion.mjs';
 import {createHelpersController} from './helpers.mjs';
@@ -84,6 +85,7 @@ async function refreshHeaderRank(){
  try{
   const {progress,courses,revision}=await training.headerRankSnapshot();
   if(ticket!==headerRankTicket)return;
+  applyLocker(revision?.rankMeta);
   const rank=renderHeaderRank(progress,courses,revision);
   if(!rank)return;
   const key=rank.index+':'+rank.earned;
