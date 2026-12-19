@@ -1,4 +1,4 @@
-import {validLocker} from './xp-locker.mjs?findr_release=metal-finishes';
+import {validLocker} from './xp-locker.mjs?findr_release=coachbuilt';
 import {paperScore} from './fess-paper-engine.mjs';
 import {lessonSummary,creditedTrainingTaskIds,getQuizRounds} from './training-engine.mjs?findr_release=course-task-xp';
 // Original FINDR Training artwork. This ladder is separate from Hub video XP.

@@ -1,0 +1,180 @@
+// Original body meshes in game units. Body, greenhouse and wheels are separately
+// tessellated and shared by the orbit camera, chase camera and still exporter.
+const bodies={
+ hatch:{skin:[[.75,4.65],[.89,5.46],[.98,6.02],[.97,6.39],[.91,6.37],[.91,6.15],[.96,5.80],[.90,5.31],[.66,4.19]],glass:[[-.79,.75,6.1],[-.68,.72,8.7],[-.43,.68,10.45],[-.12,.67,10.87],[.10,.66,10.57],[.29,.69,9.38],[.49,.76,6.03]],wheel:[-.59,.58,2.24],style:'round',doors:1},
+ estate:{skin:[[.83,4.31],[.95,4.92],[.99,5.56],[.96,5.79],[.94,5.76],[.95,5.67],[.99,5.58],[.94,4.92],[.70,3.89]],glass:[[-.82,.80,5.62],[-.66,.76,7.21],[-.48,.73,9.44],[-.18,.70,9.88],[.10,.69,9.72],[.33,.72,8.38],[.58,.80,5.55]],wheel:[-.62,.62,2.38],style:'swept',doors:2},
+ prius:{skin:[[.79,4.38],[.91,5.03],[.96,5.50],[.95,5.57],[.94,5.48],[.95,5.35],[1,5.14],[.93,4.52],[.62,3.59]],glass:[[-.91,.77,5.08],[-.67,.74,6.74],[-.34,.73,8.80],[-.08,.70,9.75],[.13,.70,9.74],[.36,.72,8.44],[.67,.76,5.15]],wheel:[-.63,.64,2.28],style:'split',doors:2},
+ roadster:{skin:[[.74,3.68],[.91,4.48],[1,5.15],[.96,5.08],[.91,4.82],[.91,4.43],[1,4.38],[.93,3.83],[.68,2.88]],glass:[[-.68,.73,4.93],[-.48,.69,5.63],[-.26,.62,7.20],[-.07,.60,7.62],[.12,.59,7.53],[.32,.66,6.66],[.55,.76,4.44]],wheel:[-.61,.61,2.44],style:'wedge',doors:1},
+ gt:{skin:[[.70,3.80],[.87,4.38],[.99,5.19],[.99,5.45],[.89,5.01],[.87,4.75],[1,4.67],[.92,4.12],[.66,3.17]],glass:[[-.68,.75,5.26],[-.52,.70,6.16],[-.25,.63,7.86],[-.05,.61,8.31],[.14,.61,8.22],[.35,.68,7.01],[.59,.76,4.64]],wheel:[-.64,.61,2.49],style:'twin',doors:1},
+ van:{skin:[[.85,6.36],[.97,7.00],[.99,7.22],[.98,7.25],[.98,7.29],[.98,7.31],[.99,7.30],[.96,6.93],[.81,6.32]],glass:[[-.83,.83,7.10],[-.79,.81,10.92],[-.71,.79,12.83],[-.46,.79,13.32],[-.05,.79,13.36],[.25,.78,13.10],[.44,.82,7.3]],wheel:[-.63,.60,2.76],style:'round',doors:2},
+ pickup:{skin:[[.87,4.75],[.96,5.72],[.99,6.45],[.98,6.67],[.97,6.84],[.97,7.05],[.99,7.02],[.97,6.67],[.84,5.84]],glass:[[-.49,.83,6.60],[-.46,.80,9.77],[-.36,.76,11.87],[-.12,.76,12.08],[.16,.75,11.98],[.35,.77,10.75],[.52,.82,7.03]],wheel:[-.64,.60,2.70],style:'stack',doors:2}
+};
+const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
+const lerp=(a,b,t)=>a+(b-a)*t;
+function smooth(a,b,c,d,t){
+ const m=(c-a)*.46,n=(d-b)*.46,t2=t*t,t3=t2*t;
+ return (2*t3-3*t2+1)*b+(t3-2*t2+t)*m+(-2*t3+3*t2)*c+(t3-t2)*n;
+}
+function sampled(nodes,u,col){
+ const base=clamp(u,0,1)*(nodes.length-1),i=Math.min(nodes.length-2,Math.floor(base)),j=base-i;
+ return smooth(nodes[Math.max(i-1,0)][col],nodes[i][col],nodes[i+1][col],nodes[Math.min(i+2,nodes.length-1)][col],j);
+}
+function glassAt(data,x,l,h){
+ const g=data.glass,k=clamp(x/l,g[0][0],g.at(-1)[0]);
+ let i=0;while(i<g.length-2&&g[i+1][0]<k)i++;
+ const t=(k-g[i][0])/(g[i+1][0]-g[i][0]),a=g[Math.max(0,i-1)],b=g[i],c=g[i+1],d=g[Math.min(g.length-1,i+2)];
+ return [h*clamp(smooth(a[1],b[1],c[1],d[1],t),.50,.88),smooth(a[2],b[2],c[2],d[2],t)];
+}
+function norm(a,b,c){
+ const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],u=c[0]-a[0],v=c[1]-a[1],w=c[2]-a[2],p=y*w-z*v,q=z*u-x*w,r=x*v-y*u;
+ const l=Math.hypot(p,q,r);
+ return l>.0001?[p/l,q/l,r/l]:null;
+}
+const cache=new Map();
+export function makeCarMesh(model,detail=true){
+ const key=[model.body,model.l,model.w,detail].join(':');
+ if(cache.has(key))return cache.get(key);
+ const d=bodies[model.body]??bodies.hatch,L=model.l*.5,H=model.w*.5;
+ const [rear,front,rad]=d.wheel,rims=[rear*L,front*L],archR=rad+(.32+(detail?.04:0));
+ const mesh=[],nbody=detail?18:10;
+ const put=(points,material,direction,uv='')=>{
+  let n=norm(points[0],points[1],points[2]);if(!n)return;
+  if(n[0]*direction[0]+n[1]*direction[1]+n[2]*direction[2]<0)n=n.map(v=>-v);
+  mesh.push({points,material,n,uv});
+ };
+ const belt=x=>sampled(d.skin,(x/L+1)*.5,1);
+ const wide=x=>H*sampled(d.skin,(x/L+1)*.5,0);
+ const lower=1.04;
+ const arch=x=>{
+  let height=lower;
+  for(const f of rims){const dx=x-f;if(Math.abs(dx)<archR)height=Math.max(height,rad+Math.sqrt(Math.max(0,archR*archR-dx*dx)));}
+  return Math.min(height,belt(x)-.22);
+ };
+ const side=(x,sgn,v,gap=0)=>{
+  const b=belt(x),r=arch(x),w=wide(x);
+  const z=lerp(r,b,v), bulge=(.915+.102*Math.sin(v*Math.PI)-.11*v*v);
+  return [x,sgn*(w*bulge+gap),z];
+ };
+ const deck=(x,f)=>{
+  const e=side(x,1,1),z=belt(x);
+  return [x,e[1]*f,z+(.52+(d.style==='wedge'?.19:0))*(1-f*f)];
+ };
+ const g=d.glass,start=g[0][0]*L,end=g.at(-1)[0]*L;
+ const cuts=new Set([start,end,...Array.from({length:nbody+1},(_,i)=>L*(i*2/nbody-1))]);
+ for(const f of rims)for(const offset of (detail?[-1.04,-.96,-.62,0,.62,.96,1.04]:[-1.025,-.78,0,.78,1.025]))if(Math.abs(f+offset*archR)<L)cuts.add(f+offset*archR);
+ const xs=[...cuts].sort((a,b)=>a-b);
+ const span=detail?[0,.35,.69,1]:[0,.49,1],wideBands=detail?[-1,-.65,0,.65,1]:[-1,-.52,.52,1];
+ for(let j=0;j<xs.length-1;j++){
+  const a=xs[j],b=xs[j+1];
+  if(a<start-.00001||b>end+.00001)for(let k=0;k<wideBands.length-1;k++){
+   const x=wideBands[k],y=wideBands[k+1];
+   put([deck(a,x),deck(b,x),deck(b,y),deck(a,y)],'paint',[0,0,1],'top');
+  }
+  for(const s of [-1,1])for(let k=0;k<span.length-1;k++){
+   const o=span[k],p=span[k+1];
+   put([side(a,s,o),side(b,s,o),side(b,s,p),side(a,s,p)],'paint',[0,s,0],'side');
+  }
+ }
+ for(const s of [-1,1]){
+  const x=s*L,z=belt(x),w=wide(x)*.82;
+  // Rounded bumper caps taper in at the splitter and deck.
+  const cap=(f,v)=>[x+s*.18*(1-f*f)*Math.sin(Math.PI*v),w*f*lerp(.84,.98,v),lerp(1.05,z,v)+.34*v*(1-f*f)];
+  for(const [a,b] of [[-1,-.68],[-.68,0],[0,.68],[.68,1]])for(const [u,v] of [[0,.23],[.23,.64],[.64,1]]){
+   put([cap(a,u),cap(b,u),cap(b,v),cap(a,v)],u===0?'splitter':'paint',[s,0,0],u===0?'':'end');
+  }
+  // Model-specific lights are shaped surfaces, not a rectangular sticker.
+  for(const t of [-1,1]){
+   const f=t*.69, dir=t, x1=x+s*.30,z0=z-(s===1?.64:.76);
+   if(d.style==='round'){
+    const pts=[];for(let i=0;i<12;i++){const k=i*Math.PI/6;pts.push([x1,f*w+Math.cos(k)*.79,z0+Math.sin(k)*.70]);}
+    put(pts,'chrome',[s,0,0]);
+    put(pts.map(p=>[p[0]+s*.02,lerp(f*w,p[1],.76),lerp(z0,p[2],.77)]),s===1?'head':'tail',[s,0,0]);
+   }else{
+    const shape=[[f*w-dir*1.37,z0-.06],[f*w-dir*.86,z0-.31],[f*w+dir*1.58,z0+.22],[f*w+dir*1.38,z0+.72],[f*w-dir*.43,z0+.31]];
+    put(shape.map(([y,z1])=>[x1,y,z1]),'chrome',[s,0,0]);
+    put(shape.map(([y,z1])=>[x1+s*.02,lerp(f*w,y,.89),lerp(z0+.12,z1,.76)]),s===1?'head':'tail',[s,0,0]);
+   }
+  }
+  const width=w*(d.style==='round'?.30:.55),zL=s===1?1.92:2.08,zH=s===1?Math.min(z-.85,zL+1):zL+.63;
+  put([[x+s*.23,-width,zL],[x+s*.23,width,zL],[x+s*.23,width*.90,zH],[x+s*.23,-width*.90,zH]],s===1?'grille':'plate',[s,0,0]);
+  if(s===1&&detail)for(let i=1;i<4;i++){
+   const z1=lerp(zL,zH,i/4);put([[x+.25,-width*.83,z1],[x+.25,width*.83,z1],[x+.25,width*.83,z1+.065],[x+.25,-width*.83,z1+.065]],'chrome',[1,0,0]);
+  }
+ }
+ // Greenhouse section follows an independent curved spline. A/B/C pillars
+ // are meshed breaks in the side glass rather than painted on top.
+ const pillars=d.doors===1?[.18,.72,.88]:[.16,.42,.72,.88];
+ const cutsRoof=new Set([0,1,...Array.from({length:detail?13:8},(_,i)=>(i+1)/(detail?14:9))]);
+ for(const v of pillars){cutsRoof.add(v-.013);cutsRoof.add(v+.013);}
+ const roofX=[...cutsRoof].sort((a,b)=>a-b);
+ const aRoof=(x,f)=>{
+  const [w,h]=glassAt(d,x,L,H),at=(x-start)/(end-start),mix=clamp(Math.min(at,1-at)/.13,0,1),base=deck(x,f);
+  return [x,lerp(base[1],w*f,mix),lerp(base[2],h-(.32+(d.style==='round'?.17:0))*f*f,mix)];
+ };
+ const sideGlass=(x,s,t)=>{
+  const e=aRoof(x,s),bottom=side(x,s,1);
+  return [x,lerp(bottom[1],e[1],t),lerp(bottom[2],e[2],t)];
+ };
+ const roofBands=detail?[-1,-.72,-.36,0,.36,.72,1]:[-1,-.62,0,.62,1];
+ for(let i=0;i<roofX.length-1;i++){
+  const a=roofX[i],b=roofX[i+1],k=(a+b)*.5,x=lerp(start,end,a),y=lerp(start,end,b);
+  const endGlass=k<.23||k>.74, roofMat=endGlass?'windscreen':model.body==='roadster'?'roofblack':'paint';
+  for(let j=0;j<roofBands.length-1;j++){const l=roofBands[j],m=roofBands[j+1];put([aRoof(x,l),aRoof(y,l),aRoof(y,m),aRoof(x,m)],roofMat,[0,0,1],roofMat==='paint'?'top':'');}
+  for(const s of [-1,1]){
+   const pillar=pillars.some(p=>Math.abs(k-p)<.015)||k<.10||k>.93;
+   put([sideGlass(x,s,0),sideGlass(y,s,0),sideGlass(y,s,1),sideGlass(x,s,1)],pillar?'pillar':'sideglass',[0,s,0]);
+   if(!pillar&&detail)put([sideGlass(x,s,.03),sideGlass(y,s,.03),sideGlass(y,s,.09),sideGlass(x,s,.09)],'chrome',[0,s,0]);
+  }
+ }
+ // Side trim follows the body rather than hovering on the original flat plane.
+ for(const sign of [-1,1]){
+  const line=(a,b,v,h0,h1,kind)=>put([side(a,sign,v,.07),side(b,sign,v,.07),side(b,sign,v+h1,.07),side(a,sign,v+h0,.07)],kind,[0,sign,0]);
+  for(const axle of rims){
+   const edge=(a,r)=>{const x=axle+Math.cos(a)*r,mid=sign*(wide(x)*.92+.105);return [x,mid,rad+Math.sin(a)*r];};
+   const segments=detail?11:7;
+   for(let i=0;i<segments;i++){
+    const a=i*Math.PI/segments,b=(i+1)*Math.PI/segments;
+    const p=[edge(a,archR),edge(b,archR),edge(b,archR+.14),edge(a,archR+.14)];
+    if(p.every(x=>x[2]<=belt(x[0]))){put(p,'arch',[0,sign,0]);}
+   }
+  }
+  for(const u of (d.doors===1?[.21]:[-.35,.24])){
+   const x=u*L;line(x-.61,x+.55,.78,.075,.070,'chrome');
+   if(detail)line(x-.78,x+.69,.76,.12,.12,'splitter');
+  }
+  if(d.style==='wedge'||d.style==='twin')line(-L*.54,-L*.22,.29,.42,.17,'vent');
+  const xm=L*.35,y0=sign*H*.92,ym=y0+sign*1.48,z=belt(xm)+.76;
+  put([[xm-.57,y0,z],[xm+.62,y0,z],[xm+.51,ym,z+.12],[xm-.40,ym,z+.17]],'paint',[0,0,1],'side');
+  put([[xm-.62,y0,z-.36],[xm-.48,ym,z-.24],[xm-.40,ym,z+.17],[xm-.57,y0,z]],'mirror',[-1,sign,0]);
+ }
+ if(d.style==='stack'){
+  const a=-L*.89,b=-L*.51,s=H*.69,z=5.57;
+  put([[a,-s,z],[b,-s,z],[b,s,z],[a,s,z]],'vent',[0,0,1]);
+  if(detail)for(const f of [-.58,-.39,-.20,0,.20,.39,.58])put([[a,f*s,z+.02],[b,f*s,z+.02],[b,f*s+.13,z+.02],[a,f*s+.13,z+.02]],'splitter',[0,0,1]);
+ }
+ const n=detail?24:14,spokes=d.style==='twin'||d.style==='wedge'?5:d.style==='round'?7:6;
+ for(const x of rims)for(const s of [-1,1]){
+  const inset=s*H*.66,edge=s*(H*.99),out=edge+s*.08;
+  const ring=(a,ratio,y)=>[x+Math.cos(a)*rad*ratio,y,rad+Math.sin(a)*rad*ratio];
+  for(let i=0;i<n;i++){
+   const a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n,axis=[Math.cos((a+b)*.5),0,Math.sin((a+b)*.5)];
+   put([ring(a,.97,inset),ring(b,.97,inset),ring(b,1,edge),ring(a,1,edge)],i%3===0?'tread':'rubber',axis);
+   if(detail){put([ring(a,1,edge),ring(b,1,edge),ring(b,.74,out),ring(a,.74,out)],'sidewall',[0,s,0]);}
+  }
+  const circle=(ratio,y)=>Array.from({length:n},(_,i)=>ring(i*2*Math.PI/n,ratio,y));
+  put(circle(detail?.75:1,out),'rubber',[0,s,0]);
+  put(circle(.72,out+s*.035),'chrome',[0,s,0]);
+  put(circle(.63,out+s*.064),'vent',[0,s,0]);
+  put(circle(.48,out+s*.078),'rotor',[0,s,0]);
+  if(detail)put([ring(.22,.46,out+s*.084),ring(.74,.49,out+s*.084),ring(.79,.37,out+s*.084),ring(.11,.38,out+s*.084)],'calliper',[0,s,0]);
+  for(let i=0;i<spokes;i++){
+   const a=i*2*Math.PI/spokes,j=out+s*.097;
+   put([ring(a-.13,.19,j),ring(a+.14,.19,j),ring(a+.13,.66,j),ring(a-.03,.66,j)],'chrome',[0,s,0]);
+  }
+  put(circle(.19,out+s*.11),'chrome',[0,s,0]);
+  put(circle(.08,out+s*.12),'vent',[0,s,0]);
+ }
+ cache.set(key,mesh);
+ if(cache.size>18)cache.delete(cache.keys().next().value);
+ return mesh;
+}
