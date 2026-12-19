@@ -50,6 +50,12 @@ const detector='<svg viewBox="0 0 64 51" aria-hidden="true" focusable="false"><e
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const fmt=n=>n.toLocaleString('en-GB');
 const moveOrder=[8,5,2,7,4,1,6,3,0];
+let lastReelMs=0;
+// Separate cosmetic timing, independent of the already-settled XP.
+export function sweepReelMs(random=Math.random,previous=0){
+ const ms=5000+Math.min(5000,Math.floor(random()*5001));
+ return ms===previous?(ms===10000?9999:ms+1):ms;
+}
 // Variation is presentation-only: always smoke-test every pre-settled paying detector.
 function chooseSweepTargets(keep,random=Math.random){
  const n=random();
@@ -226,6 +232,8 @@ export async function showDetectorDrop(scope,drop,cue,fallback=[],speed=1,reward
    delete tile.dataset.face;
    return installDetector(tile,amount);
   };
+  // This is the separate bonus reel pass, not the base paid/free spin.
+  const reelMs=motion?(lastReelMs=sweepReelMs(Math.random,lastReelMs)):0;
   if(motion){
    if(label)label.textContent='Reel preview · only stopped detectors count';
    cue('roll');
@@ -244,7 +252,7 @@ export async function showDetectorDrop(scope,drop,cue,fallback=[],speed=1,reward
     });
     const offset=(track.children.length+strip.length)*height;
     track.append(...strip,...tiles);
-    const ride=track.animate([{transform:'translateY(0)'},{transform:'translateY(-'+offset+'px)'}],{duration:(1280+135*col)/speed,easing:'cubic-bezier(.32,.1,.32,1)',fill:'forwards'});
+    const ride=track.animate([{transform:'translateY(0)'},{transform:'translateY(-'+offset+'px)'}],{duration:reelMs-(2-col)*140,easing:'cubic-bezier(.24,.18,.70,.82)',fill:'forwards'});
     await ride.finished.catch(()=>{});ride.cancel();
    }
    track.replaceChildren(...tiles);

@@ -1,6 +1,6 @@
 import {createLevelUpScreen} from './level-up-screen.mjs?findr_release=keep-wallet';
 import {clearStaleVirtualContext} from './virtual-sites.mjs?findr_release=no-virtual-sites';
-import {createTrainingController} from './training.mjs?findr_release=easy-two';
+import {createTrainingController} from './training.mjs?findr_release=readable-sweep';
 import {renderHeaderRank} from './training-ranks.mjs?findr_release=fast-free';
 import {mountOnlineUsage} from './online-usage-view.mjs';
 import {createInterfaceMotion} from './motion.mjs';
