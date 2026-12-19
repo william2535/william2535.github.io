@@ -71,3 +71,5 @@
 .findr-arcade__claim button { justify-self:start; margin:0; }
 .findr-arcade__claim output { color:#bce8a1; font-size:.88rem; }
 .findr-arcade__claim output:empty { display:none; }
+
+.findr-arcade .findr-reels[data-result="bomb"] .findr-reel:nth-child(2) .is-centre { outline:2px solid #e88668; outline-offset:-3px; }
