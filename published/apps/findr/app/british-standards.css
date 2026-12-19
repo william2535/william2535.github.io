@@ -21,3 +21,9 @@
 .bs-course #bs-title {overflow-wrap:anywhere}
 .bs-course .bs-section {margin:1.5rem 0 .5rem}
 @media(max-width:550px){.bs-course .training-stage{grid-template-columns:auto minmax(0,1fr)}.bs-course .training-stage>.secondary{grid-column:2;justify-self:start}}
+.bs-course .bs-workbook h3 {margin-top:1.15rem}
+.bs-course fieldset.bs-exam-question {min-inline-size:0}
+.bs-course .bs-exam-question legend {font-weight:700;max-width:100%;overflow-wrap:anywhere;padding-inline:.35rem}
+.bs-course .bs-exam-question label {display:flex;align-items:center;gap:.65rem;min-height:44px;border:1px solid #55482d;border-radius:.55rem;padding:.5rem .7rem}
+.bs-course .bs-exam-question label:has(input:checked) {border-color:#ffe16b}
+.bs-course .bs-exam-question input {flex:none;accent-color:#ffe16b}

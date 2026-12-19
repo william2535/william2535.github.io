@@ -116,3 +116,129 @@ export const units=[
  q('Someone asks you to certify that a job complies with the December 2026 draft of BS 9996 as if it were final. What is the right response?','Distinguish the consultation draft from published requirements and confirm the actual project basis','Treat the draft as law because it is on the BSI site','Replace all existing published system references with it','A draft in public consultation may change. It is not a published standard and must not be presented as one.','draft','draftFia')
 ]}
 ];
+
+export const workbook={
+ basics:{
+ goal:'Produce a job-basis record separating statutory duties, technical guidance and the agreed specification.',
+ teaching:[
+ ['Read the document number in full','The part number tells you which subject the document addresses. The year identifies its edition; a suffix such as +A1 identifies an amendment to read with that edition. A draft, an amendment to a standard and a published new edition are three different things. Check the publisher’s status and dates, not a search result title or the year printed on a loose drawing.'],
+ ['Resolve competing instructions','On a refurbishment, the existing certificate, current publisher record and new work specification may name different editions. Write all three down and identify the exact scope being changed. Ask the design duty holder to resolve what applies to that scope. Do not rewrite past records or make one edition cover every part of a mixed system by default.'],
+ ['Make the job basis traceable','Record the premises and UK nation, work boundary, technical document and amendment, design or risk-assessment reference, who resolved discrepancies, and the date. Flag unanswered questions before work or sign-off.']
+ ],
+ case:'A Manchester retail unit has a 2017 certificate. A 2026 extension drawing repeats the old edition, and the contract says to follow the latest applicable standard.',
+ task:'Draft three entries: the existing design evidence, the current reference for the proposed extension and an open action.',
+ model:'Existing system: retain the 2017 certificate as historical evidence. Extension: current publisher reference is BS 5839-1:2025. Open action: ask the design lead to confirm application to the proposed work and interfaces, then record their decision before acceptance.',
+ refs:['law','fire','iet']
+ },
+ fire:{
+ goal:'Separate system objective, coverage, zoning, equipment compatibility and acceptance evidence.',
+ teaching:[
+ ['Start with the design objective','M is manual initiation; L categories address life safety and P categories property protection. Do not read the label as a list of exact detector positions. Take the stated category, protected areas, evacuation strategy and known variations from the approved design. Ask the designer to resolve any mismatch.'],
+ ['Read the drawing and panel together','A zone is an area grouping used to locate an event; a loop is a circuit and can serve devices from several zones. Address, allocated zone and location text are different evidence. Compare the relevant event with the drawing and schedule; if a device address and plan label disagree, do not assume which is correct.'],
+ ['Check the 2025 changes deliberately','Start with the design notes for variations, the zone information, and the conditions around call-point locations. The 2025 revision also clarifies work on extensions and modifications. Cross-check the exact recommendations with the published standard. For new work, record design, installation and commissioning evidence in the proper scope rather than treating a panel reset as acceptance.']
+ ],
+ case:'An office has one physical loop. Its ground floor is divided into two detection zones. The handover drawing labels the west wing as east; the engineer has not verified which source is correct.',
+ task:'List what you could establish from a controlled authorised test and what stays open until it is reconciled.',
+ model:'Verify the physical test point, displayed address and zone, and relevant signals under the agreed test arrangements. Record both sources, mark the zone information mismatch and refer it to the responsible party for reconciliation. Do not amend the as-fitted drawing or report a clean handover based on a guess.',
+ refs:['fire','fireChanges','home','compatibility']
+ },
+ evacuation:{
+ goal:'Recognise three different life-safety systems and select the appropriate acceptance evidence.',
+ teaching:[
+ ['Identify who initiates and who receives the message','Voice alarm generally sends emergency instructions to people in the building. Refuge communication enables a conversation between an outstation and a control point. An evacuation alert system covered by BS 8629 is provided for the fire and rescue service to issue alerts. Equipment can look similar while serving a very different purpose.'],
+ ['Check the result against the design','For a voice alarm, verify the agreed message and affected area, and confirm required performance checks are documented. For refuge communication, distinguish a call indication from successful communication. For an evacuation alert system, use the approved design and prescribed test arrangements, not a fire alarm demonstration as a substitute.'],
+ ['Keep records separate','For each system identify who can operate it, which area or outstation was tested, what the expected response was, and what evidence is outstanding. If the tests depend on another contractor, note whether their result was witnessed or only reported.']
+ ],
+ case:'In a sheltered housing handover, one sheet says “speakers passed” and a second says “refuge panel lit”. There are no location or test details.',
+ task:'Write two follow-up questions that would establish what was actually tested.',
+ model:'Voice alarm: which message and distribution areas were checked against the approved design, and where is the performance record? Refuge communication: which outstations were tested and was intelligible two-way communication checked, or only the call light?',
+ refs:['voice','evc','flats']
+ },
+ lighting:{
+ goal:'Build a simple emergency-lighting evidence record without treating operation as proof of performance.',
+ teaching:[
+ ['Separate the three checks','An operational check shows that equipment responds as expected under the test arrangement. A duration check addresses how long the equipment continues to operate. A lighting performance check addresses whether the design criteria for the relevant area are achieved. One does not establish the others.'],
+ ['Read the job specification before testing','Identify the route, area or safety point to be covered. Check the design and equipment records for the agreed tests and evidence. If a measurement is required, identify the test location and method from the specification and use suitable equipment. Never infer a lighting value from a photo or divide a fitting’s lumen rating across the floor.'],
+ ['Write the result so someone can act on it','Record fitting or route identity, test conditions, actual result, any limits such as inaccessible fittings or missing records, and the person dealing with follow-up. Electrical isolation and supply work must stay within the authorised scope and competence for the job.']
+ ],
+ case:'On an escape stair a fitting lights on test. The project requires a duration record and a measured lighting check. Neither is available.',
+ task:'Write a sample entry without marking the whole stair as passed.',
+ model:'Stair S1, fitting E-04: operation observed during the agreed function test. No duration record seen; lighting measurement not performed on this visit. Both remain outstanding; referred to the project lead. No overall acceptance recorded.',
+ refs:['light','lux','escape','iet']
+ },
+ intruder:{
+ goal:'Explain the purpose of grade, environment, confirmation and end-to-end monitoring without mixing them up.',
+ teaching:[
+ ['Read the Grade and environmental information separately','A grade relates to security requirements. Environmental classification concerns where equipment is suitable to operate. A change from an indoor to an exposed installation needs an environmental review even if the project’s security grade has not changed. A certified component on its own does not prove the system is correctly designed.'],
+ ['Follow the event through the chain','A local event, an alarm sent by the transmission equipment, receipt at the ARC and the response action are distinct things. Work through each in order, using agreed arrangements with the responsible parties. Reconcile events by time, identity and type rather than assuming a generic acknowledgement proves every intended path or response.'],
+ ['Record the limitations','If a caller can confirm receipt only, say so. If confirmation logic or a specific response was not included in the authorised test, mark it not verified. Do not claim an emergency service response was tested or arranged without explicit evidence.']
+ ],
+ case:'A detector in an outbuilding is being replaced. The engineer is told its security grade is right. The panel logs the test, but the ARC record is unavailable.',
+ task:'Identify two separate things still to verify.',
+ model:'Check that the device is suitable for the outbuilding’s actual environment as well as the system grade. Record the local event, but keep remote receipt and response separate and unverified until there is matched ARC evidence.',
+ refs:['ukintruder','intruder','confirm','transmission','arc']
+ },
+ video:{
+ goal:'Turn a CCTV requirement into a playback test and hand over privacy questions separately.',
+ teaching:[
+ ['Describe the scene before counting pixels','Start with the purpose: which subject, which area, at what times and under what conditions? Set the agreed image requirement with the designer. Lens, angle, movement, installation height and light all affect the result. A pixel count alone cannot demonstrate a usable recorded image.'],
+ ['Check the evidence a user will actually need','Use a lawful, authorised test subject and representative conditions. Compare live view, recorded playback and usable export where these form part of the agreed handover. If night performance is needed and you have only tested in daytime, record a partial result, not a pass. Check any stated detection-activated service separately.'],
+ ['Protect the data in the test itself','The organisation needs a justified purpose, access limited to authorised people, and a retention period justified by that purpose. Avoid sending real identifying footage around merely to prove a training point. Refer uncertainties about purpose, audio or monitoring third-party areas to the person responsible for the system.']
+ ],
+ case:'A depot wants useful recorded images at the gate after dark. At daytime handover the client asks you to copy test footage to a personal messaging account.',
+ task:'Write one acceptance test and one data-handling decision.',
+ model:'Arrange an authorised after-dark playback check at the gate against the agreed task, keeping any untested condition open. Do not casually send identifiable footage to a personal account: use the organisation’s authorised method and record only what is needed.',
+ refs:['cctv','remote','ico']
+ },
+ doors:{
+ goal:'Read a cause-and-effect row and distinguish the commanded output from the physical door result.',
+ teaching:[
+ ['Read the row before the test','Identify the initiating event, the exact controlled door, the expected physical state and how normal service is to be restored. An access-controlled escape door and a held-open fire door may need different actions. Use the approved design and test permissions; never assume every door must unlock or every door must shut.'],
+ ['Observe the end device','For the scheduled scenario, distinguish alarm indication, output command, physical movement and confirmed final state. If a fire-resisting door should close but does not, an output success may still be useful diagnostic evidence, but the end-to-end test has not passed. Do not override a real life-safety interface without authority.'],
+ ['Include recovery','Identify who is responsible for restoring the system and what evidence verifies it is back in the agreed normal condition. Report failed or skipped actions immediately to the responsible person according to site arrangements, rather than leaving them buried in the job notes.']
+ ],
+ case:'Door FD12 is normally held open and is expected to release and close on the agreed fire event. The output operates. FD12 moves but does not reach the closed position.',
+ task:'Write an evidence line that someone else could use.',
+ model:'FD12, scheduled fire event: output indicated; leaf released and moved; fully closed state not achieved. End-to-end result failed. Report to site lead, record the agreed interim arrangements and retest after rectification. Report restoration separately.',
+ refs:['access','accessGuide','doors','fire']
+ },
+ suppression:{
+ goal:'Separate alarm interface evidence from suppression acceptance and select the relevant extinguisher reference.',
+ teaching:[
+ ['Define where the interface ends','The suppression contractor’s responsibilities and the fire alarm contractor’s responsibilities may meet at an agreed interface. Read the test method and cause-and-effect schedule before work. Record precisely whether you observed the initiating condition, its contact or signal, the panel indication and downstream actions.'],
+ ['Do not infer suppression performance from a signal','A fire alarm display may establish receipt and mapping of a waterflow test signal; it cannot establish water supply performance, coverage, or the condition of the complete sprinkler installation. Refer those checks to the responsible competent party and retain the separate record.'],
+ ['Keep portable extinguisher scopes clear','Selection and positioning answer what is provided and where; commissioning and maintenance answer whether the installed equipment has been checked appropriately. Neither a tidy equipment inventory nor a new label is a substitute for the documented work.']
+ ],
+ case:'The sprinkler contractor witnesses a waterflow test. FINDR’s fictional alarm log reads “Sprinkler East”, as expected. No suppression maintenance record has been supplied.',
+ task:'Write the strongest defensible statement for your alarm handover.',
+ model:'Under the agreed test, the alarm panel received and displayed the East sprinkler interface indication. List any independently observed follow-on responses separately. Whole-system sprinkler commissioning or maintenance was not verified under this alarm visit.',
+ refs:['sprinkler','residential','position','service','fire']
+ },
+ handover:{
+ goal:'Give a short, defensible handover covering agreed design, observed evidence and open safety issues.',
+ teaching:[
+ ['Use an acceptance matrix','Use one row per expected effect: scenario, target, expected result, observed result, result status and responsible person for anything outstanding. Put absent evidence in a separate status from a witnessed failure. If someone provides evidence later, record the source, date and exact scope rather than overwriting what you witnessed.'],
+ ['Prioritise important gaps without speculating','A wrong zone plan, a door that does not act as scheduled, a missing communications result and a missing third-party certificate are distinct gaps. Tell the responsible person what happened and identify what the project needs next. A draft on integrated testing does not take precedence over a published reference or agreed requirement.'],
+ ['Know when to leave a job open','A well-written unverified or failed result is more useful than a speculative pass. Document the temporary arrangements agreed by authorised site parties, who owns the next action and whether the system returned to its normal condition.']
+ ],
+ case:'The first floor has two zones. A call point displays the intended zone; the floor plan is wrong. One held-open door fails to close. The ARC confirms one receipt but a second required signal was not tested.',
+ task:'Write three distinct results and identify what the client should not be told.',
+ model:'Zone indication observed; zone plan reconciliation outstanding. Door: scheduled action failed; refer immediately under site procedure. ARC: receipt for the first signal confirmed, second not tested. Do not state the system passed end-to-end or that the untested signal failed.',
+ refs:['fire','doors','arc','draft','draftFia']
+ },
+};
+
+export const finalQuestions=[
+ q('A new project in Wales reuses a fire safety template headed “Scottish duties”. What is the first correction to make?','Identify the jurisdiction and use government guidance for duties in Wales','Keep the template because building standards are interchangeable across the UK','Remove all statutory references and use only a panel manual','The legal framework is jurisdiction-specific; the technical document is a distinct choice.','law'),
+ q('A revised office floor plan contains two zones, but the installed diagram still shows one. The panel is normal. Which evidence is still needed?','Reconciled zone information that reflects the verified installation','A photograph of the panel’s normal display','A fresh intruder alarm certificate','A normal display does not prove zone information is adequate or correct. Check the conditional recommendations in the current reference.','fire','fireChanges'),
+ q('A block has standalone domestic detection within a flat and a distinct building evacuation-alert system for fire service use. Which pair applies to those two purposes?','BS 5839-6 and BS 8629','BS 5839-8 and BS 5839-9','BS 5306-3 and BS 5306-8','A domestic alarm and an evacuation-alert system have different intended purposes. Confirm the actual agreed building scope separately.','home','flats'),
+ q('During a refuge test the controller shows a call, but the two people cannot talk. What should be recorded?','Call indication observed; two-way communication did not work','Pass because a call light came on','Not applicable because the voice evacuation speakers can work','The indication alone is not evidence of the two-way communication function.','evc'),
+ q('The existing emergency lighting record contains a satisfactory measured reading. No duration test was done where required. What is the best entry?','Lighting reading recorded; duration not verified','Full pass based on the light level','Duration failed, regardless of whether it was tested','The measurement and duration check answer different questions. Not tested is not the same as failed.','light','lux','escape'),
+ q('A contractor offers an electrical certificate for new work against the superseded Amendment 3 edition. Which publisher should you check for the transition and current edition?','The IET Wiring Regulations edition checker','The ICO CCTV guide','The manufacturer’s intruder detector manual','The IET confirms the previous transition ended on 15 October 2026 and gives the current reference.','iet'),
+ q('A monitored hold-up project has an agreed confirmation requirement. Which pairing covers confirmation and general transmission requirements respectively?','BS 8243 and BS EN 50136-1','PD 6662 and BS EN 1838','BS 9518 and BS 5839-6','The confirmation design and the technical transmission requirements are separate parts of the system.','confirm','transmission'),
+ q('A CCTV contract needs usable exports at dusk. The live daytime image passed. What next?','Test representative dusk recordings and an authorised export against the brief','Treat the daytime live result as approval of recording and export','Increase the retention period instead of testing the recording','The acceptance check should match the required conditions and how evidence will actually be used.','cctv','ico'),
+ q('A door’s reader and normal access work, but the agreed fire test does not unlock it. How should the two results be recorded?','Normal access observed; separate fire-release action failed','Full pass because cards work','The fire-release action is automatically outside scope','Normal access and a scheduled life-safety release are distinct outcomes.','access','doors'),
+ q('A visit only checks newly supplied extinguisher types and positions. Which reference best fits the visited scope?','BS 5306-8:2023','BS 5306-3:2017 alone','BS EN 12845:2015+A2:2026','Selection and positioning are different from commissioning or servicing. Record only work actually completed.','position','service'),
+ q('An alarm engineer is given the expected waterflow signal but did not witness any suppression-side testing. What can they confirm after a successful alarm test?','The observed alarm-side response, not that suppression passed commissioning','The entire sprinkler system passed commissioning','The water supply capacity without measurements','Evidence has a boundary. The signal and its handling can be evidenced, but cannot prove wider sprinkler performance.','sprinkler','fire'),
+ q('Which source would establish that BS 9996 has become a published standard, rather than just that a comment period ended?','A BSI publication record identifying the issued standard','A screenshot showing the draft consultation closed','An installer’s note saying it is expected soon','Publication must be verified with the publisher. A scheduled or completed consultation is not publication.','draft','draftFia')
+];

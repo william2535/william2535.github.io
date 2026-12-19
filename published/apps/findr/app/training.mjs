@@ -1,4 +1,4 @@
-import {createStandardsCourse,standardsCard} from './british-standards.mjs';
+import {createStandardsCourse,standardsCard} from './british-standards.mjs?findr_release=standards-workbook';
 import {CASE_SKINS,drawCaseReward,createCaseCabinet} from './xp-cases.mjs?findr_release=metal-finishes';
 import {mountTargetRoom} from './xp-fps.mjs?findr_release=metal-finishes';
 import {createCargoCabinet} from './xp-cargo.mjs?findr_release=range-and-road';
@@ -211,7 +211,7 @@ async function rankFileTransaction(merge,{full=false,recovery=false}={}){
 export function createTrainingController({app,fetcher=globalThis.fetch,store=createTrainingStore(),library=createCourseLibrary({fetcher}),feedbackSound=createTrainingFeedback(),notifyRank=()=>{},onRankChange=()=>{},onLevelUp=()=>{}}={}){
  let bank=null,progress=null,courseId='',detail='',loading=null,error='',pending=null,busy=false,saveConflict=false,epoch=0,saveSerial=0,guideText='',guideKey='',resetConfirm=false,motorRoute=false,boardRoute=false,rangeRoute=false,cargoRoute=false,caseRoute=false,arenaRoute=false,room=null;
  let libraryOpen=false,libraryBusy=false,libraryStatus='',libraryError='',importPlan=null,importURL='',importFile=null,importAbort=null,manufacturerFilter='',courseQuery='',preferenceError='',clockBusy=false,pauseRequestedAt=null,lastClockCheckpointAt=0;
- const standards=createStandardsCourse(app);app.addEventListener("click",standards.click);
+ const standards=createStandardsCourse(app);app.addEventListener("click",standards.click);app.addEventListener("change",standards.change);
  const active=()=>['#training','#surprise'].includes(location.hash.split('/')[0]);
  const course=()=>courseId===STRICT_SURPRISE_ID?savedStrictSurprise(state()):courseId===SURPRISE_ID?savedSurprise(state()):bank?.courses.find(c=>c.id===courseId);
  let surpriseNotice='';
