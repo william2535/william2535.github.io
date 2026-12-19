@@ -1,5 +1,6 @@
+import {caseEntry,renderCase} from './revision-casework.mjs';
 import bafe from './bafe-content.mjs';
-import ssaib from './ssaib-content.mjs';
+import ssaib from './ssaib-content.mjs?findr_release=revision-depth';
 export const courses=[bafe,ssaib];
 const base='#training/@schemes/',key='findr:scheme-revision:2026-12:v1:';
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -49,13 +50,14 @@ export function createSchemeRevision(app){
    app.innerHTML='<section class="training-page bs-course"><a class="training-back" href="#training">Training courses</a><h1 id="scheme-title" tabindex="-1">Scheme revision</h1>'+cards()+'</section>';
    app.querySelector(focus)?.focus({preventScroll:true});return;
   }
-  const m=c.modules.find(m=>m.id===mode),count=c.modules.filter(passed).length,sub=!!m||['assessment','sources'].includes(mode),next=c.modules.find(m=>!passed(m));
+  const m=c.modules.find(m=>m.id===mode),count=c.modules.filter(passed).length,sub=!!m||['assessment','sources','casework'].includes(mode),next=c.modules.find(m=>!passed(m));
   let html;
   if(m)html=lesson(m);
   else if(mode==='assessment')html=assess();
+  else if(mode==='casework')html=renderCase(c.id,refs);
   else if(mode==='sources')html='<section class="bs-panel"><h2>Source register</h2><p>Use the live scheme documents to confirm requirements on a real job. This revision course does not replace the official scheme or assessment.</p>'+refs(Object.keys(c.sources))+'</section>';
-  else html='<p class="bs-brief">'+esc(c.summary)+' Each module has closed-book recall, a fictional site case, practice questions and official sources. Your progress is saved on this device.</p><div class="bs-next">'+(next?'<a class="primary" href="'+route(c,next.id)+'">'+(count?'Continue revision':'Start revision')+'</a>':'')+' <a class="secondary" href="'+route(c,'assessment')+'">'+(data.submitted?'See mock result':'Take the mock')+'</a> <a class="secondary" href="'+route(c,'sources')+'">Source register</a></div><div class="training-path bs-path">'+c.modules.map((mod,i)=>'<article class="training-stage"><span class="training-stage-marker" aria-hidden="true">'+(passed(mod)?'✓':i+1)+'</span><div><h2>'+esc(mod.title)+'</h2><p>'+esc(mod.goal)+'</p></div><a class="secondary" href="'+route(c,mod.id)+'" aria-label="Open '+esc(mod.title)+'">Open</a></article>').join('')+'</div>';
-  const title=m?.title??(mode==='assessment'?c.id.toUpperCase()+' practice mock':mode==='sources'?c.id.toUpperCase()+' source register':c.title);
+  else html='<p class="bs-brief">'+esc(c.summary)+' Each module has closed-book recall, a fictional site case, practice questions and official sources. Your progress is saved on this device.</p><div class="bs-next">'+(next?'<a class="primary" href="'+route(c,next.id)+'">'+(count?'Continue revision':'Start revision')+'</a>':'')+' <a class="secondary" href="'+route(c,'assessment')+'">'+(data.submitted?'See mock result':'Take the mock')+'</a> <a class="secondary" href="'+route(c,'sources')+'">Source register</a></div>'+caseEntry(route(c,'casework'),c.id)+'<div class="training-path bs-path">'+c.modules.map((mod,i)=>'<article class="training-stage"><span class="training-stage-marker" aria-hidden="true">'+(passed(mod)?'✓':i+1)+'</span><div><h2>'+esc(mod.title)+'</h2><p>'+esc(mod.goal)+'</p></div><a class="secondary" href="'+route(c,mod.id)+'" aria-label="Open '+esc(mod.title)+'">Open</a></article>').join('')+'</div>';
+  const title=m?.title??(mode==='assessment'?c.id.toUpperCase()+' practice mock':mode==='sources'?c.id.toUpperCase()+' source register':mode==='casework'?c.id.toUpperCase()+' extended case file':c.title);
   app.innerHTML='<section class="training-page bs-course"><a class="training-back" href="'+(sub?route(c):'#training')+'">'+(sub?c.id.toUpperCase()+' revision':'Training courses')+'</a><header class="training-hero"><div class="eyebrow">FINDR / '+c.id.toUpperCase()+' REVISION</div><h1 id="scheme-title" tabindex="-1">'+esc(title)+'</h1><p>Independent UK revision · sources checked 19 December 2026</p><progress max="'+c.modules.length+'" value="'+count+'" aria-label="Modules completed"></progress><p>'+count+' / '+c.modules.length+' modules passed</p></header>'+html+(warning?'<p role="status">Progress could not be saved on this device. You can still practise in this visit.</p>':'')+'<p class="training-disclaimer">Independent learning. Not endorsed by BAFE or SSAIB, not an official exam and not a qualification or certification. No XP is awarded.</p></section>';
   app.querySelector(focus)?.focus({preventScroll:focus==='#scheme-title'});
  }

@@ -5,6 +5,7 @@ const m=(module,...args)=>({...q(...args),module});
 export default {
  id:'ssaib',title:'SSAIB Revision: Security Systems & Evidence',summary:'Check certification scope and practise documenting intruder, CCTV, access control, monitoring and fire alarm handovers.',
  sources:{
+ ico:['ICO video surveillance and data protection principles','https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/cctv-and-video-surveillance/guidance-on-video-surveillance-including-cctv/how-can-we-comply-with-the-data-protection-principles-when-using-surveillance-systems/','Official regulator guidance · under review'],
  directory:src('SSAIB supplier directory','search-suppliers/','Live directory'),
  schemes:src('Electronic security certification schemes','electronic-security-systems-schemes/'),
  faq:src('Certification and customer certificates','faqs/'),

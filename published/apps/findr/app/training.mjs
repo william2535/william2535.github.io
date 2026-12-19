@@ -1,5 +1,6 @@
-import {createSchemeRevision,schemeCards} from './scheme-revision.mjs';
-import {createStandardsCourse,standardsCard} from './british-standards.mjs?findr_release=standards-revision';
+import {caseInput} from './revision-casework.mjs';
+import {createSchemeRevision,schemeCards} from './scheme-revision.mjs?findr_release=revision-depth';
+import {createStandardsCourse,standardsCard} from './british-standards.mjs?findr_release=revision-depth';
 import {CASE_SKINS,drawCaseReward,createCaseCabinet} from './xp-cases.mjs?findr_release=metal-finishes';
 import {mountTargetRoom} from './xp-fps.mjs?findr_release=metal-finishes';
 import {createCargoCabinet} from './xp-cargo.mjs?findr_release=range-and-road';
@@ -212,6 +213,7 @@ async function rankFileTransaction(merge,{full=false,recovery=false}={}){
 export function createTrainingController({app,fetcher=globalThis.fetch,store=createTrainingStore(),library=createCourseLibrary({fetcher}),feedbackSound=createTrainingFeedback(),notifyRank=()=>{},onRankChange=()=>{},onLevelUp=()=>{}}={}){
  let bank=null,progress=null,courseId='',detail='',loading=null,error='',pending=null,busy=false,saveConflict=false,epoch=0,saveSerial=0,guideText='',guideKey='',resetConfirm=false,motorRoute=false,boardRoute=false,rangeRoute=false,cargoRoute=false,caseRoute=false,arenaRoute=false,room=null;
  let libraryOpen=false,libraryBusy=false,libraryStatus='',libraryError='',importPlan=null,importURL='',importFile=null,importAbort=null,manufacturerFilter='',courseQuery='',preferenceError='',clockBusy=false,pauseRequestedAt=null,lastClockCheckpointAt=0;
+ app.addEventListener("input",caseInput);app.addEventListener("change",caseInput);
  const schemes=createSchemeRevision(app);app.addEventListener("click",schemes.click);app.addEventListener("change",schemes.change);
  const standards=createStandardsCourse(app);app.addEventListener("click",standards.click);app.addEventListener("change",standards.change);
  const active=()=>['#training','#surprise'].includes(location.hash.split('/')[0]);
