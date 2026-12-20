@@ -2,7 +2,7 @@ const qualityModes=new Set(['smooth','auto','detail']);
  export function garageQuality(){try{const saved=localStorage.getItem('findr-motor-quality');return qualityModes.has(saved)?saved:'auto';}catch{return 'auto';}}
  export function setGarageQuality(value){if(qualityModes.has(value))try{localStorage.setItem('findr-motor-quality',value);}catch{}}
  const pixelRatio=(w,h,device,mode,high=false)=>Math.min(high?Math.max(1.5,Math.min(3,device)):mode==='smooth'?1:1.65,Math.sqrt((high?3500000:2200000)/Math.max(1,w*h)));
-import {buildTownWorld,drawTownChase,buildShowroomWorld,drawShowroomCar} from './xp-town-3d.mjs?findr_release=wedge-light-signature';
+import {buildTownWorld,drawTownChase,buildShowroomWorld,drawShowroomCar} from './xp-town-3d.mjs?findr_release=marshwick-brake-lights';
 const cars=[
  ['fiat-500','Fiat 500',850,'Compact city hatchback','A tiny footprint with easy steering.','#f3cd63','#714b15',24,14,106,104,2.6,'hatch',[36,42,79,61]],
  ['ford-focus','Ford Focus',1050,'Everyday hatchback','A steady all-rounder with clean turn-in.','#6ce0c5','#21558a',29,15,121,94,2.4,'estate',[52,53,68,72]],
@@ -244,6 +244,7 @@ export function mountTownDrive(element,id,{wrap=null,graphics=garageQuality()}={
  const keys=new Map(),touch=new Map(),offs=[];
  const motion=win.matchMedia('(prefers-reduced-motion: reduce)');
  let car={...starting},active=false,started=false,raf=0,prev=0,w=640,h=420,dpr=1,dead=false,resizeFrame=0,quality=1,slow=0,fast=0;
+ let braking=false;
  const follow={};
  const listen=(target,name,cb,opts)=>{target.addEventListener(name,cb,opts);offs.push(()=>target.removeEventListener(name,cb,opts))};
  function updateControls(){
@@ -260,7 +261,7 @@ export function mountTownDrive(element,id,{wrap=null,graphics=garageQuality()}={
  function draw(){
   if(dead)return;
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  drawTownChase(ctx,w,h,car,c,world3d,{follow,reducedMotion:motion.matches,canPlace:townPassable,quality});
+  drawTownChase(ctx,w,h,car,c,world3d,{follow,reducedMotion:motion.matches,canPlace:townPassable,quality,braking});
   mapctx.drawImage(art,0,0,mini.width,mini.height);
   circle(mapctx,'#0d1522',car.x/W*mini.width,car.y/H*mini.height,5);circle(mapctx,c.ink,car.x/W*mini.width,car.y/H*mini.height,3.6);
   const mph=String(dashMph(car.speed)),place=nearest(car.x,car.y);
@@ -272,7 +273,9 @@ export function mountTownDrive(element,id,{wrap=null,graphics=garageQuality()}={
   if(!active||dead)return;
   if(prev){
    const ms=t-prev;
-   car=stepTownCar(car,updateControls(),ms/1000,c.id);
+   const input=updateControls(),before=car.speed;
+   car=stepTownCar(car,input,ms/1000,c.id);
+   braking=!!(input.brake&&!input.go&&!input.handbrake&&before>1&&car.speed>=0&&car.speed<before);
    if(ms>29&&ms<120){slow++;fast=0;}else if(ms<20){fast++;slow=Math.max(0,slow-2);}
    if(slow>=18&&quality>.72){quality=Math.max(.72,quality-.14);slow=0;size();}
    else if(fast>=150&&quality<1){quality=Math.min(1,quality+.07);fast=0;size();}
@@ -281,7 +284,9 @@ export function mountTownDrive(element,id,{wrap=null,graphics=garageQuality()}={
  }
  function setActive(next){
   if(dead)return;
-  active=next;prev=0;win.cancelAnimationFrame(raf);keys.clear();touch.clear();updateControls();cover.hidden=next;
+  const wasBraking=braking;
+  braking=false;active=next;prev=0;win.cancelAnimationFrame(raf);keys.clear();touch.clear();updateControls();cover.hidden=next;
+  if(wasBraking&&!next)draw();
   pauseBtn.disabled=!next;
   if(next){started=true;status.textContent='Arrows or WASD · Hold Space to drift';el.focus({preventScroll:true});raf=win.requestAnimationFrame(tick);}
   else {coverTitle.textContent=started?'Drive paused':'Ready to drive?';startBtn.textContent=started?'Resume drive':'Start driving';status.textContent=started?'Paused. Your spot is saved until you leave.':'Ready · no XP spent on the drive';}
@@ -307,7 +312,7 @@ export function mountTownDrive(element,id,{wrap=null,graphics=garageQuality()}={
   const action=e.target.closest('[data-town-action]')?.dataset.townAction;
   if(action==='start')setActive(true);
   if(action==='pause'){setActive(false);startBtn.focus();}
-  if(action==='reset'){keys.clear();touch.clear();car={...starting};follow.yaw=car.heading;updateControls();draw();status.textContent='Car returned to Motor Club.';}
+  if(action==='reset'){braking=false;keys.clear();touch.clear();car={...starting};follow.yaw=car.heading;updateControls();draw();status.textContent='Car returned to Motor Club.';}
  });
  for(const b of el.querySelectorAll('[data-town-ctrl]')){
   listen(b,'pointerdown',e=>{if(!active)return;e.preventDefault();try{b.setPointerCapture?.(e.pointerId)}catch{}touch.set(e.pointerId,b.dataset.townCtrl);updateControls();});

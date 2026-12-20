@@ -279,7 +279,7 @@ function sky(ctx,w,h,pitch,heading){
  ctx.beginPath();ctx.arc(moonX,moonY,r,0,Math.PI*2);ctx.fillStyle='#fff1cf';ctx.fill();
  for(let i=0;i<19;i++){const x=(i*113.67)%w,y=3+((i*37)%105)*Math.min(1,(pitch*.55)/105);ctx.fillStyle=i%4?'#c6d7f889':'#ecf4ffb8';ctx.fillRect(x,y,i%5===0?1.4:.8,i%5===0?1.4:.8);}
 }
-function drawScene(ctx,w,h,car,model,world,camera,{reducedMotion=false,studio=false,quality=1}={}){
+function drawScene(ctx,w,h,car,model,world,camera,{reducedMotion=false,studio=false,quality=1,braking=false}={}){
  const {x,y,eye,heading}=camera,c=Math.cos(heading),s=Math.sin(heading);
  const wrap=validWrap(model.wrap),texture=wrap&&wrapAtlas(ctx,wrap);
  const focus=Math.min(Math.max(w,h*.88)*(studio?.88:.83),h*(studio?1.1:1.02)),horizon=h*(studio?.29:.40);
@@ -351,7 +351,7 @@ function drawScene(ctx,w,h,car,model,world,camera,{reducedMotion=false,studio=fa
    }
   }
   const brake=face([inFront(-model.l/2,-model.w*.55),inFront(-model.l*.99,-model.w*.77),inFront(-model.l*.99,model.w*.77),inFront(-model.l/2,model.w*.55)]);
-  if(brake.length)polygon(ctx,brake,'#f2526531');
+  if(brake.length)polygon(ctx,brake,braking?'#ff395177':'#f2526531');
  }
  const shadows=Array.from({length:16},(_,i)=>{const a=i*Math.PI/8;return inFront(Math.cos(a)*model.l*.65,Math.sin(a)*model.w*.73,.45);});
  polygon(ctx,face(shadows),'rgba(18,25,35,0.34)');
@@ -360,7 +360,7 @@ function drawScene(ctx,w,h,car,model,world,camera,{reducedMotion=false,studio=fa
   for(let t=1;t<=7;t++){const pp=cam([car.x-hx*t*4+(t%2?hy:-hy)*3,car.y-hy*t*4+(t%2?-hx:hx)*3,1+t*.34]);if(pp[2]<near)continue;const [u,v]=point(pp),a=clamp(focus/pp[2]*(.7+t*.13),2,18);const smoke=ctx.createRadialGradient(u,v,0,u,v,a);smoke.addColorStop(0,'rgba(202,221,227,'+(0.15-t*.011)+')');smoke.addColorStop(1,'rgba(202,221,227,0)');ctx.fillStyle=smoke;ctx.fillRect(u-a,v-a,2*a,2*a);}
  }
  const objects=[];
- for(const item of [...world.objects,...world.signs,...carSolid(car,model,studio||quality>=.93)]){
+ for(const item of [...world.objects,...world.signs,...carSolid(car,model,studio||quality>=.93,!studio&&braking)]){
   if(item.n3){const a=item.v[0],n=item.n3;if((x-a[0])*n[0]+(y-a[1])*n[1]+(eye-a[2])*n[2]<=.001)continue;}
   if(!studio&&quality<.8&&item.roof===undefined&&!item.n&&!item.car){const a=item.v[0];if(Math.abs(a[0]-x)+Math.abs(a[1]-y)>450)continue;}
   if(item.roof!==undefined&&eye<=item.roof)continue;
@@ -511,7 +511,7 @@ const carMetals={
  sideglass:'#2f4b61',windscreen:'#435e77',pillar:'#273241',roofblack:'#252638',mirror:'#7aa9bc',vent:'#1c2732',
  liner:'#222a32',bedrib:'#57636d',rubber:'#171c24',tread:'#1e252d',sidewall:'#303742',rotor:'#66717c',calliper:'#d78f4a'
 };
-function carSolid(state,model,detail){
+function carSolid(state,model,detail,braking){
  const L=model.l*.5,H=model.w*.5,c=Math.cos(state.heading),s=Math.sin(state.heading),paint=validWrap(model.wrap);
  const pos=([a,b,z])=>[state.x+c*a-s*b,state.y+s*a+c*b,z];
  const face=makeCarMesh(model,detail);
@@ -525,11 +525,11 @@ function carSolid(state,model,detail){
    return [.5+x/(L*2),1-z/7.8];
   }):null;
   const finish=material==='paint'?'paint':['sideglass','windscreen','mirror'].includes(material)?'glass':['chrome','plate','head','tail'].includes(material)?'metal':'matte';
-  return {v:points.map(pos),n3,car:true,finish,color:material==='paint'?(paint?.ink??model.ink):carMetals[material]??model.surface,bright,vinyl};
+  return {v:points.map(pos),n3,car:true,finish,color:material==='paint'?(paint?.ink??model.ink):braking&&material==='tail'?'#ff7a82':carMetals[material]??model.surface,bright,vinyl};
  });
 }
 const cameraGap=(w,h)=>w/h<.72?64:52;
-export function drawTownChase(ctx,w,h,car,model,world,{follow,reducedMotion=false,canPlace=()=>true,reset=false,quality=1}={}){
+export function drawTownChase(ctx,w,h,car,model,world,{follow,reducedMotion=false,canPlace=()=>true,reset=false,quality=1,braking=false}={}){
  const state=follow??{},moving=!!(car.speed&&car.drifting);
  const desiredYaw=car.heading+(moving?Math.atan2(Math.sin((car.travel??car.heading)-car.heading),Math.cos((car.travel??car.heading)-car.heading))*.36:0);
  if(!Number.isFinite(state.yaw)||reset||reducedMotion)state.yaw=desiredYaw;
@@ -538,7 +538,7 @@ export function drawTownChase(ctx,w,h,car,model,world,{follow,reducedMotion=fals
  const c=Math.cos(state.yaw),s=Math.sin(state.yaw);
  while(distance>31&&!canPlace(car.x-c*distance,car.y-s*distance,3))distance-=5;
  const x=car.x-c*distance,y=car.y-s*distance,eye=distance*.31+8;
- drawScene(ctx,w,h,car,model,world,{x,y,eye,heading:state.yaw},{reducedMotion,quality});
+ drawScene(ctx,w,h,car,model,world,{x,y,eye,heading:state.yaw},{reducedMotion,quality,braking});
 }
 export function buildShowroomWorld(){
  const studio={base:[{v:patch(-180,-180,360,360),color:'#161b27',raw:true}],details:[],ground:[],objects:[],signs:[],glows:[]};
