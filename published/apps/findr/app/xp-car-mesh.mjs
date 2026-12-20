@@ -86,16 +86,26 @@ export function makeCarMesh(model,detail=true){
   }
  }
  for(const s of [-1,1]){
-  const x=s*L,z=belt(x),w=wide(x)*.82,cityNose=d===bodies.hatch&&s===1;
+  const x=s*L,z=belt(x),w=wide(x)*.82,cityNose=d===bodies.hatch&&s===1,splitHatch=d.style==='split'&&s===-1;
   // Rounded bumper caps taper in at the splitter and deck.
   const cap=(f,v)=>pickup
    ?[x+.38*s*Math.sin(Math.PI*v)*(1-Math.pow(Math.abs(f),3)),f*side(x,1,v)[1],lerp(1.05,z,v)+.52*Math.pow(v,3)*(1-f*f)]
+   :splitHatch?[
+    x-.10*Math.sin(Math.PI*v)*(1-f*f)-.45*Math.max(0,1-Math.abs(v-.94)/.06)*(1-.24*f*f),
+    f*side(x,1,v)[1],lerp(1.05,z,v)+.52*Math.pow(v,3)*(1-f*f)
+   ]
    :cityNose?[x+.35*(1-f*f)*Math.sin(Math.PI*v),w*f*(.86+.13*Math.sin(v*Math.PI*.92)),lerp(1.05,z,v)+.43*v*(1-f*f)]
    :[x+s*.18*(1-f*f)*Math.sin(Math.PI*v),w*f*lerp(.84,.98,v),lerp(1.05,z,v)+.34*v*(1-f*f)];
-  const capBands=pickup?wideBands:[-1,-.68,0,.68,1],capRise=pickup?[0,.35,.69,1]:[0,.23,.64,1];
+  const capBands=pickup?wideBands:splitHatch?[-1,-.64,0,.64,1]:[-1,-.68,0,.68,1];
+  // The Prius rear glass and the raised dark bridge are tessellated into the
+  // bumper cap itself. No overlapping decals or geometry above the tailgate.
+  const capRise=pickup?[0,.35,.69,1]:splitHatch?[0,.23,.72,.88,.94,.974,1]:[0,.23,.64,1];
   for(let i=0;i<capBands.length-1;i++)for(let j=0;j<capRise.length-1;j++){
    const [a,b]=capBands.slice(i,i+2),[u,v]=capRise.slice(j,j+2);
-   put([cap(a,u),cap(b,u),cap(b,v),cap(a,v)],u===0?'splitter':'paint',[s,0,0],u===0?'':'end');
+   const middle=Math.max(Math.abs(a),Math.abs(b))<=.64;
+   const glass=splitHatch&&middle&&u===.72,bridge=splitHatch&&u>=.88&&u<.974;
+   const mat=u===0?'splitter':glass?'windscreen':bridge?'roofblack':'paint';
+   put([cap(a,u),cap(b,u),cap(b,v),cap(a,v)],mat,[s,0,0],mat==='paint'?'end':'');
   }
   // Model-specific lights are shaped surfaces, not a rectangular sticker.
   for(const t of [-1,1]){

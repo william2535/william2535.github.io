@@ -2,7 +2,7 @@ const qualityModes=new Set(['smooth','auto','detail']);
  export function garageQuality(){try{const saved=localStorage.getItem('findr-motor-quality');return qualityModes.has(saved)?saved:'auto';}catch{return 'auto';}}
  export function setGarageQuality(value){if(qualityModes.has(value))try{localStorage.setItem('findr-motor-quality',value);}catch{}}
  const pixelRatio=(w,h,device,mode,high=false)=>Math.min(high?Math.max(1.5,Math.min(3,device)):mode==='smooth'?1:1.65,Math.sqrt((high?3500000:2200000)/Math.max(1,w*h)));
-import {buildTownWorld,drawTownChase,buildShowroomWorld,drawShowroomCar} from './xp-town-3d.mjs?findr_release=marshwick-rolling-wheels';
+import {buildTownWorld,drawTownChase,buildShowroomWorld,drawShowroomCar} from './xp-town-3d.mjs?findr_release=prius-split-tailgate';
 const cars=[
  ['fiat-500','Fiat 500',850,'Compact city hatchback','A tiny footprint with easy steering.','#f3cd63','#714b15',24,14,106,104,2.6,'hatch',[36,42,79,61]],
  ['ford-focus','Ford Focus',1050,'Everyday hatchback','A steady all-rounder with clean turn-in.','#6ce0c5','#21558a',29,15,121,94,2.4,'estate',[52,53,68,72]],
