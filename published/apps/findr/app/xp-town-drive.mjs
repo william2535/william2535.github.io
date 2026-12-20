@@ -247,9 +247,13 @@ export function mountTownDrive(element,id,{wrap=null,graphics=garageQuality()}={
  let braking=false,wheelTravel=0;
  const follow={};
  const listen=(target,name,cb,opts)=>{target.addEventListener(name,cb,opts);offs.push(()=>target.removeEventListener(name,cb,opts))};
- function updateControls(){
+ function wakeDrive(){
+  if(active&&!dead&&!raf)raf=win.requestAnimationFrame(tick);
+ }
+ function updateControls(wake=true){
   const activeKeys=[...keys.values(),...touch.values()];
   for(const b of el.querySelectorAll('[data-town-ctrl]'))b.toggleAttribute('data-held',activeKeys.includes(b.dataset.townCtrl));
+  if(wake&&activeKeys.length)wakeDrive();
   return Object.fromEntries(activeKeys.map(x=>[x,true]));
  }
  function size(){
@@ -270,10 +274,11 @@ export function mountTownDrive(element,id,{wrap=null,graphics=garageQuality()}={
   if(location.textContent!==place)location.textContent=place;
  }
  function tick(t){
+  raf=0;
   if(!active||dead)return;
   if(prev){
    const ms=t-prev;
-   const input=updateControls(),before=car.speed;
+   const input=updateControls(false),before=car.speed;
    const next=stepTownCar(car,input,ms/1000,c.id);
    wheelTravel+=Math.sign(next.speed)*Math.hypot(next.x-car.x,next.y-car.y);
    car=next;
@@ -282,15 +287,21 @@ export function mountTownDrive(element,id,{wrap=null,graphics=garageQuality()}={
    if(slow>=18&&quality>.72){quality=Math.max(.72,quality-.14);slow=0;size();}
    else if(fast>=150&&quality<1){quality=Math.min(1,quality+.07);fast=0;size();}
   }
-  prev=t;draw();raf=win.requestAnimationFrame(tick);
+  prev=t;draw();
+  // A stopped car still settles the chase camera. Once the view is still,
+  // let controls, resize or a motion preference change refresh the canvas.
+  const headingGap=car.heading-follow.yaw;
+  if(!car.speed&&!car.drifting&&!braking&&!keys.size&&!touch.size&&
+     Math.abs(Math.atan2(Math.sin(headingGap),Math.cos(headingGap)))<.0003){prev=0;return;}
+  wakeDrive();
  }
  function setActive(next){
   if(dead)return;
   const wasBraking=braking;
-  braking=false;active=next;prev=0;win.cancelAnimationFrame(raf);keys.clear();touch.clear();updateControls();cover.hidden=next;
+  braking=false;active=next;prev=0;win.cancelAnimationFrame(raf);raf=0;keys.clear();touch.clear();updateControls();cover.hidden=next;
   if(wasBraking&&!next)draw();
   pauseBtn.disabled=!next;
-  if(next){started=true;status.textContent='Arrows or WASD · Hold Space to drift';el.focus({preventScroll:true});raf=win.requestAnimationFrame(tick);}
+  if(next){started=true;status.textContent='Arrows or WASD · Hold Space to drift';el.focus({preventScroll:true});wakeDrive();}
   else {coverTitle.textContent=started?'Drive paused':'Ready to drive?';startBtn.textContent=started?'Resume drive':'Start driving';status.textContent=started?'Paused. Your spot is saved until you leave.':'Ready · no XP spent on the drive';}
  }
  function key(event,down){
@@ -310,6 +321,7 @@ export function mountTownDrive(element,id,{wrap=null,graphics=garageQuality()}={
  listen(win,'pointerup',releaseGlobal,true);listen(win,'pointercancel',releaseGlobal,true);
  listen(win,'blur',()=>{keys.clear();touch.clear();updateControls()});
  listen(doc,'visibilitychange',()=>{if(doc.hidden&&active)setActive(false)});
+ listen(motion,'change',draw);
  listen(el,'click',e=>{
   const action=e.target.closest('[data-town-action]')?.dataset.townAction;
   if(action==='start')setActive(true);
