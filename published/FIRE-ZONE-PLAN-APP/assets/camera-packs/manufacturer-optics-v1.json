@@ -3201,6 +3201,146 @@
       "width": 3840,
       "height": 2160,
       "source": "https://i-pro.com/products_and_solutions/en/surveillance/products/wv-s2572l"
+    },
+    {
+      "id": "ipro-wv-s25500-v3ln-16x9-wide",
+      "model": "i-PRO WV-S25500-V3LN",
+      "lens": "2.9 mm · wide · 16:9",
+      "angle": 103,
+      "verticalAngle": 55,
+      "width": 3072,
+      "height": 1728,
+      "source": "https://i-pro.com/products_and_solutions/en/surveillance/products/wv-s25500-v3ln"
+    },
+    {
+      "id": "ipro-wv-s25500-v3ln-16x9-tele",
+      "model": "i-PRO WV-S25500-V3LN",
+      "lens": "9 mm · tele · 16:9",
+      "angle": 33,
+      "verticalAngle": 19,
+      "width": 3072,
+      "height": 1728,
+      "source": "https://i-pro.com/products_and_solutions/en/surveillance/products/wv-s25500-v3ln"
+    },
+    {
+      "id": "ipro-wv-s25500-v3ln-4x3-wide",
+      "model": "i-PRO WV-S25500-V3LN",
+      "lens": "2.9 mm · wide · 4:3",
+      "angle": 103,
+      "verticalAngle": 75,
+      "width": 3072,
+      "height": 2304,
+      "source": "https://i-pro.com/products_and_solutions/en/surveillance/products/wv-s25500-v3ln"
+    },
+    {
+      "id": "ipro-wv-s25500-v3ln-4x3-tele",
+      "model": "i-PRO WV-S25500-V3LN",
+      "lens": "9 mm · tele · 4:3",
+      "angle": 33,
+      "verticalAngle": 25,
+      "width": 3072,
+      "height": 2304,
+      "source": "https://i-pro.com/products_and_solutions/en/surveillance/products/wv-s25500-v3ln"
+    },
+    {
+      "id": "ipro-wv-s15500-v3ln-16x9-wide",
+      "model": "i-PRO WV-S15500-V3LN",
+      "lens": "2.9 mm · wide · 16:9",
+      "angle": 106,
+      "verticalAngle": 57,
+      "width": 3072,
+      "height": 1728,
+      "source": "https://i-pro.com/products_and_solutions/en/surveillance/products/wv-s15500-v3ln"
+    },
+    {
+      "id": "ipro-wv-s15500-v3ln-16x9-tele",
+      "model": "i-PRO WV-S15500-V3LN",
+      "lens": "9 mm · tele · 16:9",
+      "angle": 34,
+      "verticalAngle": 19,
+      "width": 3072,
+      "height": 1728,
+      "source": "https://i-pro.com/products_and_solutions/en/surveillance/products/wv-s15500-v3ln"
+    },
+    {
+      "id": "ipro-wv-s15500-v3ln-4x3-wide",
+      "model": "i-PRO WV-S15500-V3LN",
+      "lens": "2.9 mm · wide · 4:3",
+      "angle": 106,
+      "verticalAngle": 77,
+      "width": 3072,
+      "height": 2304,
+      "source": "https://i-pro.com/products_and_solutions/en/surveillance/products/wv-s15500-v3ln"
+    },
+    {
+      "id": "ipro-wv-s15500-v3ln-4x3-tele",
+      "model": "i-PRO WV-S15500-V3LN",
+      "lens": "9 mm · tele · 4:3",
+      "angle": 34,
+      "verticalAngle": 25,
+      "width": 3072,
+      "height": 2304,
+      "source": "https://i-pro.com/products_and_solutions/en/surveillance/products/wv-s15500-v3ln"
+    },
+    {
+      "id": "axis-f2105-re-1080p-fixed",
+      "model": "AXIS F2105-RE modular sensor",
+      "lens": "3.1 mm · 1080p capture",
+      "angle": 108,
+      "verticalAngle": 58,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/dam/public/a4/c1/17/datasheet-axis-f2105-re-standard-sensor-en-US-504514.pdf#page=2"
+    },
+    {
+      "id": "axis-f2105-re-720p-fixed",
+      "model": "AXIS F2105-RE modular sensor",
+      "lens": "3.1 mm · native 720p capture",
+      "angle": 70,
+      "verticalAngle": 39,
+      "width": 1280,
+      "height": 720,
+      "source": "https://www.axis.com/dam/public/a4/c1/17/datasheet-axis-f2105-re-standard-sensor-en-US-504514.pdf#page=2"
+    },
+    {
+      "id": "axis-f2115-r-1080p-wide",
+      "model": "AXIS F2115-R modular sensor",
+      "lens": "3.2 mm · wide · 1080p capture",
+      "angle": 107.4,
+      "verticalAngle": 57.3,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/dam/public/40/a1/b7/datasheet-axis-f2115-r-varifocal-sensor-en-US-495204.pdf#page=2"
+    },
+    {
+      "id": "axis-f2115-r-1080p-tele",
+      "model": "AXIS F2115-R modular sensor",
+      "lens": "5.7 mm · tele · 1080p capture",
+      "angle": 56.3,
+      "verticalAngle": 31.5,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://www.axis.com/dam/public/40/a1/b7/datasheet-axis-f2115-r-varifocal-sensor-en-US-495204.pdf#page=2"
+    },
+    {
+      "id": "axis-f2115-r-720p-wide",
+      "model": "AXIS F2115-R modular sensor",
+      "lens": "3.2 mm · wide · native 720p capture",
+      "angle": 68,
+      "verticalAngle": 38,
+      "width": 1280,
+      "height": 720,
+      "source": "https://www.axis.com/dam/public/40/a1/b7/datasheet-axis-f2115-r-varifocal-sensor-en-US-495204.pdf#page=2"
+    },
+    {
+      "id": "axis-f2115-r-720p-tele",
+      "model": "AXIS F2115-R modular sensor",
+      "lens": "5.7 mm · tele · native 720p capture",
+      "angle": 37,
+      "verticalAngle": 21,
+      "width": 1280,
+      "height": 720,
+      "source": "https://www.axis.com/dam/public/40/a1/b7/datasheet-axis-f2115-r-varifocal-sensor-en-US-495204.pdf#page=2"
     }
   ]
 }
