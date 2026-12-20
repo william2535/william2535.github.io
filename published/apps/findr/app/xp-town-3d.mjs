@@ -1,4 +1,4 @@
-import {makeCarMesh} from './xp-car-mesh.mjs?findr_release=wedge-light-signature';
+import {makeCarMesh} from './xp-car-mesh.mjs?findr_release=cinquecento-coachwork';
 /* Marshwick third-person: actual world-space meshes, near-plane clipping, perspective
    projection and a depth-sorted renderer. The road graph is shared with driving physics. */
 const near=3.2;

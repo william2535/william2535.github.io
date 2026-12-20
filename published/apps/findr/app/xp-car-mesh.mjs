@@ -86,10 +86,11 @@ export function makeCarMesh(model,detail=true){
   }
  }
  for(const s of [-1,1]){
-  const x=s*L,z=belt(x),w=wide(x)*.82;
+  const x=s*L,z=belt(x),w=wide(x)*.82,cityNose=d===bodies.hatch&&s===1;
   // Rounded bumper caps taper in at the splitter and deck.
   const cap=(f,v)=>pickup
    ?[x+.38*s*Math.sin(Math.PI*v)*(1-Math.pow(Math.abs(f),3)),f*side(x,1,v)[1],lerp(1.05,z,v)+.52*Math.pow(v,3)*(1-f*f)]
+   :cityNose?[x+.35*(1-f*f)*Math.sin(Math.PI*v),w*f*(.86+.13*Math.sin(v*Math.PI*.92)),lerp(1.05,z,v)+.43*v*(1-f*f)]
    :[x+s*.18*(1-f*f)*Math.sin(Math.PI*v),w*f*lerp(.84,.98,v),lerp(1.05,z,v)+.34*v*(1-f*f)];
   const capBands=pickup?wideBands:[-1,-.68,0,.68,1],capRise=pickup?[0,.35,.69,1]:[0,.23,.64,1];
   for(let i=0;i<capBands.length-1;i++)for(let j=0;j<capRise.length-1;j++){
@@ -130,6 +131,21 @@ export function makeCarMesh(model,detail=true){
     if(detail)put(disc(.18,.268),'chrome',[s,0,0]);
     continue;
    }
+   if(cityNose){
+    // Ovoid headlights sit proud of the rounded nose, with small separate lower lamps.
+    const lens=(f,v,rx,ry,material,depth)=>{
+     const points=Array.from({length:detail?14:10},(_,i)=>{
+      const a=i*2*Math.PI/(detail?14:10),p=cap(t*(f+Math.cos(a)*rx),v+Math.sin(a)*ry);
+      return [p[0]+depth,p[1],p[2]];
+     });
+     put(points,material,[1,0,0]);
+    };
+    lens(.62,.81,.19,.142,'chrome',.23);
+    lens(.62,.81,.151,.112,'head',.26);
+    lens(.74,.43,.092,.080,'grille',.23);
+    lens(.74,.43,.055,.048,'head',.27);
+    continue;
+   }
    if(d.style==='round'){
     const pts=[];for(let i=0;i<12;i++){const k=i*Math.PI/6;pts.push([x1,f*w+Math.cos(k)*.79,z0+Math.sin(k)*.70]);}
     put(pts,'chrome',[s,0,0]);
@@ -139,6 +155,16 @@ export function makeCarMesh(model,detail=true){
     put(shape.map(([y,z1])=>[x1,y,z1]),'chrome',[s,0,0]);
     put(shape.map(([y,z1])=>[x1+s*.02,lerp(f*w,y,.89),lerp(z0+.12,z1,.76)]),s===1?'head':'tail',[s,0,0]);
    }
+  }
+  if(cityNose){
+   // Rounded low intake and a thin bright accent midway up the body-colour nose.
+   const panel=(shape,depth,material)=>put(shape.map(([f,v])=>{const p=cap(f,v);return [p[0]+depth,p[1],p[2]];}),material,[1,0,0]);
+   const mouth=[[-.63,.29],[-.51,.23],[.51,.23],[.63,.29],[.58,.42],[.40,.46],[-.40,.46],[-.58,.42]];
+   panel(mouth,.23,'chrome');
+   panel(mouth.map(([f,v])=>[f*.91,lerp(.34,v,.81)]),.27,'grille');
+   panel([[-.34,.614],[-.13,.639],[.13,.639],[.34,.614],[.26,.603],[-.26,.603]],.235,'chrome');
+   if(detail)for(const v of [.30,.35,.40])panel([[-.43,v],[.43,v],[.43,v+.012],[-.43,v+.012]],.285,'bedrib');
+   continue;
   }
   const width=w*(pickup?.56:d.style==='round'?.30:.55),zL=pickup&&s===1?1.87:s===1?1.92:2.08,zH=s===1?Math.min(z-.85,zL+(pickup?2.42:1)):zL+.63;
   put([[x+s*(pickup?.44:.23),-width,zL],[x+s*(pickup?.44:.23),width,zL],[x+s*(pickup?.44:.23),width*.90,zH],[x+s*(pickup?.44:.23),-width*.90,zH]],s===1?'grille':'plate',[s,0,0]);
