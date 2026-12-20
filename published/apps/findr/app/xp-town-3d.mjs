@@ -1,4 +1,4 @@
-import {makeCarMesh} from './xp-car-mesh.mjs?findr_release=cinquecento-coachwork';
+import {makeCarMesh} from './xp-car-mesh.mjs?findr_release=marshwick-rolling-wheels';
 /* Marshwick third-person: actual world-space meshes, near-plane clipping, perspective
    projection and a depth-sorted renderer. The road graph is shared with driving physics. */
 const near=3.2;
@@ -360,7 +360,7 @@ function drawScene(ctx,w,h,car,model,world,camera,{reducedMotion=false,studio=fa
   for(let t=1;t<=7;t++){const pp=cam([car.x-hx*t*4+(t%2?hy:-hy)*3,car.y-hy*t*4+(t%2?-hx:hx)*3,1+t*.34]);if(pp[2]<near)continue;const [u,v]=point(pp),a=clamp(focus/pp[2]*(.7+t*.13),2,18);const smoke=ctx.createRadialGradient(u,v,0,u,v,a);smoke.addColorStop(0,'rgba(202,221,227,'+(0.15-t*.011)+')');smoke.addColorStop(1,'rgba(202,221,227,0)');ctx.fillStyle=smoke;ctx.fillRect(u-a,v-a,2*a,2*a);}
  }
  const objects=[];
- for(const item of [...world.objects,...world.signs,...carSolid(car,model,studio||quality>=.93,!studio&&braking)]){
+ for(const item of [...world.objects,...world.signs,...carSolid(car,model,studio||quality>=.93,!studio&&braking,!studio&&!reducedMotion)]){
   if(item.n3){const a=item.v[0],n=item.n3;if((x-a[0])*n[0]+(y-a[1])*n[1]+(eye-a[2])*n[2]<=.001)continue;}
   if(!studio&&quality<.8&&item.roof===undefined&&!item.n&&!item.car){const a=item.v[0];if(Math.abs(a[0]-x)+Math.abs(a[1]-y)>450)continue;}
   if(item.roof!==undefined&&eye<=item.roof)continue;
@@ -511,11 +511,20 @@ const carMetals={
  sideglass:'#2f4b61',windscreen:'#435e77',pillar:'#273241',roofblack:'#252638',mirror:'#7aa9bc',vent:'#1c2732',
  liner:'#222a32',bedrib:'#57636d',rubber:'#171c24',tread:'#1e252d',sidewall:'#303742',rotor:'#66717c',calliper:'#d78f4a'
 };
-function carSolid(state,model,detail,braking){
+function carSolid(state,model,detail,braking,rolling){
  const L=model.l*.5,H=model.w*.5,c=Math.cos(state.heading),s=Math.sin(state.heading),paint=validWrap(model.wrap);
  const pos=([a,b,z])=>[state.x+c*a-s*b,state.y+s*a+c*b,z];
  const face=makeCarMesh(model,detail);
- return face.map(({points,material,n,uv,shadeNormal})=>{
+ const dist=rolling&&Number.isFinite(state.wheelTravel)?state.wheelTravel:0;
+ let radius=0;
+ if(dist)for(let i=face.length-1;i>=0;i--)if(face[i].spoke){radius=face[i].spoke[1];break;}
+ const spin=radius?-dist/radius:0,cs=Math.cos(spin),sn=Math.sin(spin);
+ return face.map(({points,material,n,uv,shadeNormal,spoke})=>{
+  // Spin only the rim spokes. The brake calliper and the cached mesh stay fixed.
+  const v=spin&&spoke?points.map(([a,b,z])=>{
+   const x=a-spoke[0],h=z-spoke[1];
+   return pos([spoke[0]+cs*x-sn*h,b,spoke[1]+sn*x+cs*h]);
+  }):points.map(pos);
   const [a,b,z]=n,n3=[c*a-s*b,s*a+c*b,z];
   const [lx,ly,lz]=shadeNormal??n;
   const bright=.92+.20*Math.max(0,(c*lx-s*ly)*.62-(s*lx+c*ly)*.28+lz*.72);
@@ -525,7 +534,7 @@ function carSolid(state,model,detail,braking){
    return [.5+x/(L*2),1-z/7.8];
   }):null;
   const finish=material==='paint'?'paint':['sideglass','windscreen','mirror'].includes(material)?'glass':['chrome','plate','head','tail'].includes(material)?'metal':'matte';
-  return {v:points.map(pos),n3,car:true,finish,color:material==='paint'?(paint?.ink??model.ink):braking&&material==='tail'?'#ff7a82':carMetals[material]??model.surface,bright,vinyl};
+  return {v,n3,car:true,finish,color:material==='paint'?(paint?.ink??model.ink):braking&&material==='tail'?'#ff7a82':carMetals[material]??model.surface,bright,vinyl};
  });
 }
 const cameraGap=(w,h)=>w/h<.72?64:52;

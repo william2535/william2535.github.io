@@ -261,7 +261,9 @@ export function makeCarMesh(model,detail=true){
   if(detail)put([ring(.22,.46,out+s*.084),ring(.74,.49,out+s*.084),ring(.79,.37,out+s*.084),ring(.11,.38,out+s*.084)],'calliper',[0,s,0]);
   for(let i=0;i<spokes;i++){
    const a=i*2*Math.PI/spokes,j=out+s*.097;
+   const before=mesh.length;
    put([ring(a-.13,.19,j),ring(a+.14,.19,j),ring(a+.13,.66,j),ring(a-.03,.66,j)],'chrome',[0,s,0]);
+   if(mesh.length>before)mesh.at(-1).spoke=[x,rad];
   }
   put(circle(.19,out+s*.11),'chrome',[0,s,0]);
   put(circle(.08,out+s*.12),'vent',[0,s,0]);
