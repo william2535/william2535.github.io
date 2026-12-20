@@ -304,16 +304,21 @@ export function mountTownDrive(element,id,{wrap=null,graphics=garageQuality()}={
   if(next){started=true;status.textContent='Arrows or WASD · Hold Space to drift';el.focus({preventScroll:true});wakeDrive();}
   else {coverTitle.textContent=started?'Drive paused':'Ready to drive?';startBtn.textContent=started?'Resume drive':'Start driving';status.textContent=started?'Paused. Your spot is saved until you leave.':'Ready · no XP spent on the drive';}
  }
- function key(event,down){
+ function pressKey(event){
   if(!el.isConnected||!active||!el.contains(doc.activeElement))return;
   const name=keyNames[event.key]??keyNames[event.key.toLowerCase()];
   if(!name)return;
   if(event.key===' '&&doc.activeElement?.matches('button'))return;
   event.preventDefault();
-  if(down)keys.set(event.code||event.key,name);else keys.delete(event.code||event.key);
+  keys.set(event.code||event.key,name);
   updateControls();
  }
- listen(el,'keydown',e=>key(e,true));listen(win,'keyup',e=>key(e,false));
+ listen(el,'keydown',pressKey);
+ // Focus can move between keydown and keyup. Release only keys held by the drive.
+ listen(win,'keyup',event=>{if(keys.delete(event.code||event.key))updateControls()},true);
+ listen(el,'blur',event=>{
+  if(keys.size&&!el.contains(event.relatedTarget)){keys.clear();updateControls();}
+ },true);
  const controlSurface=el.querySelector('.town-drive__foot');
  // iOS long press must remain a game input, not start text selection or a touch callout.
  for(const eventName of ['contextmenu','selectstart','dragstart'])listen(controlSurface,eventName,e=>e.preventDefault());
