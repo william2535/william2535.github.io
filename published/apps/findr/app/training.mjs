@@ -947,7 +947,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   const last=bank.courses.find(c=>c.id===state().activeCourseId),session=last&&getSession(state(),last),parked=last&&getResumableLesson(state(),last);
   const allBrands=[...new Set(bank.courses.map(c=>c.manufacturer))].sort();
 
-  return `<header class="training-hero"><div class="eyebrow">FINDR / LEARN BY DOING</div><h1>Training courses</h1><p>Get to know a panel. Find your way around it. Make the meaning of each display stick.</p><span class="training-pill">${bank.courses.length} courses · short, practical lessons</span></header>
+  return `<header class="training-hero"><div class="eyebrow">FINDR / LEARN BY DOING</div><h1>Training courses</h1><p>Get to know a panel. Find your way around it. Make the meaning of each display stick.</p><span class="training-pill">${bank.courses.length} courses · short, practical lessons</span><p><a class="primary" href="./fess-revision-course.html">FESS revision course</a></p></header>
   <a href="${profileRoute}" class="training-profile-link secondary">Open Training Profile →</a>
   ${standardsCard()}
   ${schemeCards()}
