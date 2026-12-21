@@ -235,6 +235,22 @@ export function createEmulatorController({app, profiles, db, toast}) {
   const models = new Map(), pendingModels = new Map(), sessions = new Map();
   const queries = new Map(), demoZones = new Map(), expanded = new Map();
   let visibleProfile = null, renderToken = 0, restored = {}, savedLoad;
+  let compactKeypad = false, failedLaunch = null;
+  const recentKey = 'findr-emulator-recents-v1';
+  function recentProfiles() {
+    try {
+      const values=JSON.parse(localStorage.getItem(recentKey) || '[]');
+      return Array.isArray(values)?[...new Set(values.filter(id=>typeof id==='string'&&profileById(id)))].slice(0,3):[];
+    } catch { return []; }
+  }
+  function rememberProfile(id) {
+    try { localStorage.setItem(recentKey,JSON.stringify([id,...recentProfiles().filter(item=>item!==id)].slice(0,3))); }
+    catch { /* Recent models are optional and never block keypad play. */ }
+  }
+  function recentPanel() {
+    const ids=recentProfiles();
+    return ids.length?`<section class="emulator-recent" aria-labelledby="emulator-recent-label"><strong id="emulator-recent-label">Recently opened keypads</strong><div>${ids.map(id=>`<a class="secondary" href="${esc(href(id))}">${esc(shortTitle(profileById(id)))}</a>`).join('')}</div></section>`:'';
+  }
   let saveQueue = Promise.resolve(), storageUnavailable = false, storageNotified = false;
   let resetPrompt = false;
   let hint = null, hintTargetId = '', hintRunId = 0, hintCelebrating = false, hintCelebrationTimer;
@@ -490,6 +506,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
     app.innerHTML = `<section class="emulator-page emulator-landing" data-emulator-root data-emulator-layout="${landingLayout}">
       <div class="emulator-landing-head"><div><div class="eyebrow">FINDR / EMULATORS</div><h1>Learn the panel.<br><em>Try the controls.</em></h1><p>Choose a fire panel or intruder keypad. Explore the controls on a fictional site. <span class="emulator-shortcut-hint">Use the house + icon to save an emulator to your Home Screen.</span> Use the pencil to make a custom copy.</p></div><div class="emulator-intro"><span class="emulator-live-label">FREE PRACTICE + GUIDED HINTS</span><h2>Your own demo panel.</h2><p>Explore freely or follow a guided task. SHOW HINTS highlights the next button, and you press every key yourself.</p></div></div>
       <section class="menu-search-panel emulator-quick-open" aria-labelledby="emulator-quick-label"><label id="emulator-quick-label" for="emulator-quick-model">Find a model and open it</label><div class="menu-search-row"><input id="emulator-quick-model" type="search" placeholder="e.g. Taktis, MxPro 5 or Galaxy" autocomplete="off"></div><div data-emulator-quick-results></div></section>
+      ${recentPanel()}
       <div class="emulator-library-toolbar"><span>${firePanels.length + profiles.length} panel &amp; keypad families</span><a class="secondary emulator-custom-library" href="#emulator/custom">Build or edit a keypad</a><div class="emulator-layout-switch" role="group" aria-label="Emulator library layout">${['grid','list'].map(value=>button('layout',icon(value)+(value==='grid'?'Grid':'List'),'emulator-layout-choice',`data-emulator-layout-choice="${value}" aria-pressed="${landingLayout===value}"`)).join('')}</div></div>
       <section class="emulator-family-section" aria-labelledby="emulator-fire-heading"><div class="emulator-choice-heading"><h2 id="emulator-fire-heading">Fire panels</h2><span>${firePanels.length} panel emulators · Offline practice</span></div><div class="practice-profiles emulator-fire-profiles">${firePanels.map(firePanelCard).join('')}</div></section>
       <section class="emulator-family-section" aria-labelledby="emulator-intruder-heading"><div class="emulator-choice-heading"><h2 id="emulator-intruder-heading">Intruder keypads</h2><span>${profiles.length} panel families · UK focus</span></div><div class="practice-profiles">${profiles.map(profileCard).join('')}</div></section>
@@ -664,13 +681,13 @@ export function createEmulatorController({app, profiles, db, toast}) {
     const snapshot = focusSnapshot(focus), state = sessions.get(model.id), view = emulatorView(model,state);
     const profile = model.profile, look = lookFor(profile), root = model.roots.find(item => item.id === state.rootId);
     const screen = view.screen || {heading:'Keypad emulator',lines:['Choose a menu','Press Enter']};
-    app.innerHTML = `<section class="emulator-page" data-emulator-root data-emulator-profile="${esc(model.id)}">
+    app.innerHTML = `<section class="emulator-page" data-emulator-root data-emulator-profile="${esc(model.id)}" data-emulator-display="${compactKeypad?'keypad':'all'}">
       <div class="emulator-topline"><a class="back" href="${href()}">← All emulators</a><span class="emulator-save-state">${storageUnavailable ? 'Demo saved in this tab only' : 'Demo settings remembered on this device'}</span></div>
       <div class="emulator-heading"><div><div class="eyebrow">FREE-USE KEYPAD EMULATOR</div><h1>${esc(shortTitle(profile))}</h1><p>${esc(look.model)} style · ${esc(root?.role || 'Authorised access')} session</p></div><label class="emulator-profile-switch">Keypad<select data-emulator-profile-select data-emulator-focus="profile-select" aria-label="Choose keypad family">${profiles.map(item => `<option value="${esc(item.id)}" ${item.id === profile.id ? 'selected' : ''}>${esc(shortTitle(item))}</option>`).join('')}</select></label></div>
       <div class="emulator-session-bar"><label for="emulator-access">Access menu<select id="emulator-access" data-emulator-root-select data-emulator-focus="root-select">${model.roots.map(item => `<option value="${esc(item.id)}" ${item.id === state.rootId ? 'selected' : ''}>${esc(item.label)}</option>`).join('')}</select></label><div class="emulator-session-copy"><strong>${esc(root?.edition || 'Manual-based menu')}</strong><span>Authorised access is already granted. Values and events are fictional.</span></div>${isPracticeSite(model)?'':button('reset-prompt',icon('reset')+' Reset demo','emulator-reset-button','data-emulator-focus="reset"')}</div>
       ${resetPrompt ? `<div class="emulator-reset-confirm" role="alert"><div><strong>Reset this demo panel?</strong><p>This clears this keypad’s fictional settings and events, then starts a fresh session.</p></div><div>${button('confirm-reset','Reset this demo','danger','data-emulator-focus="confirm-reset"')}${button('cancel-reset','Keep my demo','secondary','data-emulator-focus="cancel-reset"')}</div></div>` : ''}
       ${virtualPracticePanel(model)}
-      ${helpBar(model.id,{trainerScope:profile.scope,edition:profile.edition})}<div class="emulator-workspace"><div class="emulator-console"><section class="emulator-keypad-stage ${hint?'has-hints':''}"><div class="emulator-stage-top"><span>${esc(look.short)}</span><span class="emulator-live-label">SIMULATED PANEL</span></div>${hintPanel(model,state)}${emulatorFace(profile,screen,state,false,view)}<div class="emulator-key-hint">${esc(keypadHint(profile,view))}</div><div class="emulator-feedback" role="status" aria-live="polite" aria-atomic="true">${esc(view.feedback || state.feedback || 'Use the keypad to explore. The display changes as you press its keys.')}</div><details class="emulator-keyboard-help" data-emulator-details="keyboard"${opened('keyboard')}><summary>Keyboard controls</summary><p>${esc(keyboardHelp(profile))}</p></details></section>${reportPanel(state,view)}${searchPanel(model)}${historyPanel(model,state,view)}</div><aside class="emulator-sidebar">${currentScreen(model,state,view)}${isPracticeSite(model)?'':intruderDemoInventoryPanel(model,state)+demoPanel(model,state,view)}${evidence(model,view)}</aside></div>
+      ${helpBar(model.id,{trainerScope:profile.scope,edition:profile.edition})}<div class="emulator-workspace"><div class="emulator-console"><section class="emulator-keypad-stage ${hint?'has-hints':''}"><div class="emulator-stage-top"><span>${esc(look.short)}</span><span class="emulator-live-label">SIMULATED PANEL</span><button type="button" class="emulator-focus-toggle" data-emulator-action="focus-keypad" data-emulator-focus="focus-keypad" aria-pressed="${compactKeypad}">${compactKeypad?'Show full view':'Focus keypad'}</button></div>${hintPanel(model,state)}${emulatorFace(profile,screen,state,false,view)}<div class="emulator-key-hint">${esc(keypadHint(profile,view))}</div><div class="emulator-feedback" role="status" aria-live="polite" aria-atomic="true">${esc(view.feedback || state.feedback || 'Use the keypad to explore. The display changes as you press its keys.')}</div><details class="emulator-keyboard-help" data-emulator-details="keyboard"${opened('keyboard')}><summary>Keyboard controls</summary><p>${esc(keyboardHelp(profile))}</p></details></section>${reportPanel(state,view)}${searchPanel(model)}${historyPanel(model,state,view)}</div><aside class="emulator-sidebar">${currentScreen(model,state,view)}${isPracticeSite(model)?'':intruderDemoInventoryPanel(model,state)+demoPanel(model,state,view)}${evidence(model,view)}</aside></div>
       <p class="emulator-footer-note">${esc(look.recognition)}. This is a manual-based emulator with a fictional site. It does not connect to alarm hardware. Menus with incomplete key behaviour are identified inside the emulator.</p>
     </section>`;
     renderResults();
@@ -693,15 +710,17 @@ export function createEmulatorController({app, profiles, db, toast}) {
     if(visibleProfile && visibleProfile !== profileId)stopCurrentSession();
     clearHints();
     resetPrompt = false;
+    failedLaunch = null;
     const profile = profileById(profileId);
     visibleProfile = profile?.id || null;
     if (profileId==='custom'){mountCustomEmulators(app,nodeId);return;}
-    if (!profileId) {landing();void loadSaved();return;}
+    if (!profileId) {compactKeypad=false;landing();void loadSaved();return;}
     if (!profile) {app.innerHTML=`<section class="emulator-page" data-emulator-root><h1>Keypad not found.</h1><p>Choose one of the available panel families.</p><a class="primary" href="${href()}">Choose a keypad</a></section>`;return;}
     app.innerHTML='<section class="emulator-page" data-emulator-root><div class="loading">Opening the keypad emulator…</div></section>';
     try {
       let model = await loadModel(profile);
       if (token !== renderToken || !location.hash.startsWith('#emulator')) return;
+      rememberProfile(profile.id);
       if(!virtualSiteFor(location,'main')&&isPracticeSite(model)){
         const bench=practiceBenches.get(model.id);models.set(model.id,bench.model);sessions.set(model.id,bench.state);practiceBenches.delete(model.id);model=bench.model;
       }
@@ -714,9 +733,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
       paint();
     } catch(error) {
       if (token !== renderToken || !location.hash.startsWith('#emulator')) return;
-      if(!virtualSiteFor(location,'main')&&isPracticeSite(model)){
-        const bench=practiceBenches.get(model.id);models.set(model.id,bench.model);sessions.set(model.id,bench.state);practiceBenches.delete(model.id);model=bench.model;
-      }
+      failedLaunch = {profileId,nodeId,options};
       app.innerHTML=`<section class="emulator-page" data-emulator-root><h1>The keypad could not load.</h1><p>${esc(error.message)}</p>${button('retry','Try again','primary')}<a class="back" href="${href()}">Choose another keypad</a></section>`;
     }
   }
@@ -729,7 +746,14 @@ export function createEmulatorController({app, profiles, db, toast}) {
     event.preventDefault();
     const action = target.dataset.emulatorAction;
     if (action === 'layout') {if (app.querySelector('[data-emulator-layout]')) setLayout(target.dataset.emulatorLayoutChoice);return;}
-    if (action === 'retry') {render(visibleProfile);return;}
+    if (action === 'retry') {const launch=failedLaunch;if(launch)void render(launch.profileId,launch.nodeId,launch.options);return;}
+    if (action === 'focus-keypad') {
+      if(!currentModel())return;
+      compactKeypad=!compactKeypad;
+      paint('focus-keypad');
+      if(compactKeypad)app.querySelector('.emulator-keypad-stage')?.scrollIntoView({block:'start',behavior:'instant'});
+      return;
+    }
     const model = currentModel(); if (!model) return;
     const state = sessions.get(model.id), view = emulatorView(model,state);
     const focus = action === 'key' && event.detail > 0 ? 'keypad' : target.dataset.emulatorFocus;

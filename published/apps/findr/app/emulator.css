@@ -220,3 +220,12 @@
 .custom-emulator .custom-start h2{font-size:1.35rem;line-height:1.2}
 .custom-emulator .custom-start p{margin:8px 0 12px;line-height:1.4}
 .custom-emulator .custom-start section{padding:14px}
+
+.emulator-recent{display:grid;gap:.45rem;margin:0 0 1rem;padding:.8rem;border:1px solid var(--line);border-radius:.6rem}
+.emulator-recent>div{display:flex;flex-wrap:wrap;gap:.45rem}
+.emulator-recent a{display:inline-flex;align-items:center;min-height:44px}
+.emulator-keypad-stage .emulator-stage-top{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}
+.emulator-focus-toggle{min-height:44px;margin-inline-start:auto;padding:0 .65rem;border:1px solid #9bbf76;border-radius:.5rem;color:#f0f9ea;background:#203a29;font:600 .85rem system-ui;cursor:pointer}
+[data-emulator-display="keypad"]>.emulator-heading,[data-emulator-display="keypad"]>.emulator-session-bar,[data-emulator-display="keypad"]>.emulator-footer-note,[data-emulator-display="keypad"]>.emulator-workspace .emulator-sidebar,[data-emulator-display="keypad"]>.emulator-workspace .emulator-console>:not(.emulator-keypad-stage){display:none}
+[data-emulator-display="keypad"]>.emulator-workspace{display:block}
+[data-emulator-display="keypad"] .emulator-keypad-stage{scroll-margin-top:8px}
