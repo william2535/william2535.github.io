@@ -94,6 +94,10 @@ export function relayIcon(id){
 
 // Bespoke industrial lettering stays sharp and aligned on devices with different system fonts.
 const letters = {
+  X:'M0 0H8L11 9L14 0H22L16 15L22 30H14L11 21L8 30H0L6 15Z',
+  P:'M0 30V0H16L20 4V16L16 20H7V30ZM7 6V14H13V6Z',
+  C:'M0 4L4 0H19V7H7V23H19V30H4L0 26Z',
+  D:'M0 0H15L20 5V25L15 30H0ZM7 6V24H11L13 22V8L11 6Z',
   R:'M0 30V0H15L19 4V15L15 19L20 30H12L8 20H7V30ZM7 6V14H12V6Z',
   E:'M0 0H18V6H7V12H16V18H7V24H18V30H0Z',
   L:'M0 0H7V24H17V30H0Z',
@@ -115,15 +119,16 @@ const contact=`<g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-l
   <path stroke="#fff0a7" d="M15 31h.1m17 0h.1"/>
   <path stroke="#ff9d09" stroke-width="2.6" d="M5 23h2m5 0h2m5 0h2M5 39h2m5 0h2m5 0h2"/>
 </g>`;
-const marquee=`<svg aria-hidden="true" viewBox="0 0 340 62" width="100%" style="display:block">
+const marquee=classic=>`<svg aria-hidden="true" viewBox="0 0 340 62" width="100%" style="display:block">
   <path fill="#ffae00" opacity=".075" d="M24 31 70 3H272L316 31 268 59H68Z"/>
   <path fill="#ffb400" d="M70 8 77 5H289L282 8ZM49 56 56 53H267L260 56Z"/>
   <path fill="#fff7cd" d="M98 6H226L185 7H90ZM120 54H256L230 55H110Z"/>
   ${contact}<g transform="translate(340 62) rotate(180)">${contact}</g>
   <g transform="translate(59 15) skewX(-11)">
-    ${title('RELAY',[0,22,43,62,84],'#fff9db','#ffc043')}
-    ${title('WORKS',[112,141,164,186,209],'#ffbc16','#f87600')}
+    ${classic ? '<g transform="scale(1.18 1)">'+title('XP',[0,24],'#fff9db','#ffc043')+title('ARCADE',[54,77,100,122,145,168],'#ffbc16','#f87600')+'</g>' : title('RELAY',[0,22,43,62,84],'#fff9db','#ffc043')+title('WORKS',[112,141,164,186,209],'#ffbc16','#f87600')}
   </g>
   ${spark(78,15,.82)}${spark(265,44,.7)}
 </svg>`;
-export function relayMarquee(){ return marquee; }
+export function relayMarquee(){ return marquee(false); }
+
+export function classicMarquee(){return marquee(true);}

@@ -1,3 +1,4 @@
+import {classicMarquee} from './xp-relay-art.mjs?findr_release=classic-oled';
 import {ARCADE_CLAIM_SPINS,ARCADE_CLAIM_XP,arcadeClaimProgress,arcadeClaimReward} from './training-ranks.mjs?findr_release=foundry-glasshouse';
 import {isRegularArcadeEmulator,regularMatchBp,detectorChance,showDetectorDrop} from './xp-detector-drop.mjs?findr_release=readable-sweep';
 export {isRegularArcadeEmulator};
@@ -375,19 +376,27 @@ export function renderXpArcade(balance,boost=0,collectorXP=0,collectorCount=0,bo
  const amount=Math.max(0,Number(balance)||0),broke=amount<ARCADE_STAKE&&!freeSpins;
  const meter=arcadeClaimProgress(arcadeClaimSpins),claimPrize=arcadeClaimReward(rank);
  return `<section class="findr-arcade" data-free-spins="${freeSpins}" aria-labelledby="findr-arcade-title">
- <header class="findr-arcade__head"><div class="findr-arcade__brand"><img src="./icons/icon-192.png" alt="" width="23" height="23">FINDR</div><h2 id="findr-arcade-title">XP Arcade</h2><p>3 reels · 1 payline</p></header>
+ <header class="findr-arcade__head"><h2 id="findr-arcade-title" aria-label="XP Arcade">${classicMarquee()}</h2>
+  <div class="rw-strip"><i></i>03 REELS &nbsp; / &nbsp; 01 LINE<i></i></div>
+ </header>
  <div class="findr-arcade__card">
  ${reelRow()}
- <div class="findr-arcade__deck">${collector(collectorXP,collectorCount)}<div class="findr-arcade__wallet"><small>XP BALANCE</small><span class="findr-arcade__balance" data-arcade-balance aria-label="Rank XP balance">${fmt(amount)} XP</span></div></div>
- <p class="findr-arcade__boost" data-arcade-boost ${boost||boost5?"":"hidden"}>${boostLabel(boost,boost5)}</p>
- <p class="findr-arcade__boost">Next spin bonus chance: <strong data-arcade-logo-next>${arcadeWinStreak===5?"0%":oddsDisplay(logoOddsCount,regularBp).bonus}</strong></p>
- <p class="findr-arcade__boost" data-arcade-free-spins role="status" ${freeSpins?'':'hidden'}>${freeSpins} free spin${freeSpins===1?'':'s'} left</p>
- <p class="findr-arcade__boost">Smoke Pole Sweep next spin: <strong data-detector-chance>${detectorChance(detectorMisses)}%</strong></p>
- <p class="findr-arcade__boost">XP bomb next spin: <strong data-arcade-bomb-odds>${freeSpins||arcadeWinStreak===5?'0%':percent(bombBp)}</strong></p>
- <p id="findr-streak-warning" class="findr-arcade__boost" data-arcade-streak-warning role="status" ${arcadeWinStreak===5?"":"hidden"}>${freeSpins?"Five wins in a row. The next free spin won’t match or cost XP.":"Five wins in a row. The next spin is a guaranteed 15 XP loss."}</p>
- <button class="findr-shop-trigger" type="button" data-arcade-auto ${freeSpins?'':'hidden style="display:none"'}>Resume auto free spins</button>
- <button class="findr-arcade__spin" type="button" data-xp-arcade="slot" aria-label="${freeSpins?'Use a free spin':'Spin for 15 XP'}"${arcadeWinStreak===5?' aria-describedby="findr-streak-warning"':''}${broke?' disabled':''}><span>${freeSpins?'Free spin':'Spin'}</span><small>${freeSpins?'0 XP':'15 XP'}</small></button><p class="findr-arcade__low" data-arcade-low ${broke?'':'hidden'}>You need at least 15 XP to play.</p>
- <div class="findr-arcade__result" data-arcade-result="slot" role="status" aria-live="polite"></div>
+  <p id="findr-streak-warning" class="findr-arcade__boost" data-arcade-streak-warning role="status" ${arcadeWinStreak===5?"":"hidden"}>${freeSpins?"Five wins in a row. The next free spin won’t match or cost XP.":"Five wins in a row. The next spin is a guaranteed 15 XP loss."}</p>
+ <div class="findr-arcade__deck">
+ <div class="findr-arcade__wallet"><small>BALANCE</small><span class="findr-arcade__balance" data-arcade-balance aria-label="Rank XP balance">${fmt(amount)} XP</span></div>
+  <button class="findr-arcade__spin" type="button" data-xp-arcade="slot" aria-label="${freeSpins?'Use a free spin':'Spin for 15 XP'}"${arcadeWinStreak===5?' aria-describedby="findr-streak-warning"':''}${broke?' disabled':''}><span>${freeSpins?'Free spin':'Spin'}</span><small>${freeSpins?'0 XP':'15 XP'}</small></button>
+ </div>
+ <p class="findr-arcade__low"  data-arcade-low ${broke?'':'hidden'}>You need at least 15 XP to play.</p>
+  <div class="findr-arcade__result" data-arcade-result="slot" role="status" aria-live="polite"></div>
+ <div class="classic-instruments">
+ ${collector(collectorXP,collectorCount)}
+ <div class="classic-status"> <p class="findr-arcade__boost" data-arcade-boost ${boost||boost5?"":"hidden"}>${boostLabel(boost,boost5)}</p> <p class="findr-arcade__boost" data-arcade-free-spins role="status" ${freeSpins?'':'hidden'}>${freeSpins} free spin${freeSpins===1?'':'s'} left</p> <button class="findr-shop-trigger" type="button" data-arcade-auto ${freeSpins?'':'hidden style="display:none"'}>Resume auto free spins</button></div>
+ </div>
+ <div class="classic-odds" aria-label="Next spin chances">
+  <span>Three logos<strong data-arcade-logo-next>${arcadeWinStreak===5?"0%":oddsDisplay(logoOddsCount,regularBp).bonus}</strong></span>
+  <span>Smoke Pole Sweep<strong data-detector-chance>${detectorChance(detectorMisses)}%</strong></span>
+  <span>XP bomb<strong data-arcade-bomb-odds>${freeSpins||arcadeWinStreak===5?'0%':percent(bombBp)}</strong></span>
+ </div>
  <section class="findr-arcade__claim" aria-labelledby="findr-claim-title">
  <div><strong id="findr-claim-title">Arcade XP boost</strong><span data-arcade-claim-text>${meter.xp} / ${ARCADE_CLAIM_XP} XP</span></div>
  <progress aria-label="Arcade XP boost" data-arcade-claim-meter value="${meter.xp}" max="${ARCADE_CLAIM_XP}"></progress>

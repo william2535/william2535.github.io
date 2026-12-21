@@ -138,3 +138,57 @@
 @media(prefers-reduced-motion:reduce){.rw-machine *{animation:none!important}}
 .rw-hub .locker-shop-entry[data-shop-open]{display:flex;margin:0}
 .rw-page .rw-machine .rw-marquee{overflow:hidden}
+
+/* Classic: the same glass, backlit fascia and metal deck as Relay Works.
+   Keep reel geometry, track movement, sweep effects and timing intact. */
+.training-arcade-inline .rw-tabs,.training-arcade-inline .findr-arcade{max-width:540px}
+.training-arcade-inline .findr-arcade{
+ --rw-accent:var(--look-cabinet-ink,#ffbf48);padding:clamp(10px,3vw,16px);
+ background:repeating-linear-gradient(0deg,#ffffff04 0 1px,#0001 1px 2px),linear-gradient(122deg,#49433a,#191a1b 32%,#101111 76%,#444039);
+ border-color:#a18c65;box-shadow:inset 0 1px #ffebc1,inset 0 -5px 0 #090806,inset 0 0 0 4px #161413,0 16px 44px #0009
+}
+:is(.findr-arcade,.market-classic) .findr-arcade__head{display:block;padding:0;background:none;--rw-accent:var(--look-cabinet-ink,#ffbf48)}
+:is(.findr-arcade,.market-classic) .findr-arcade__head::before,
+:is(.findr-arcade,.market-classic) .findr-arcade__head::after,
+.findr-reels__numbers{display:none}
+:is(.findr-arcade,.market-classic) .findr-arcade__head h2{margin:0;padding:0;line-height:1}
+.findr-arcade__head svg{width:100%;height:auto}
+:is(.findr-arcade,.market-classic) .findr-reels{background:#07090b;border-radius:12px;margin:5px 0;box-shadow:0 0 0 3px #050506,0 0 0 4px #847350,0 2px 15px #000}
+.findr-reels__row{background:#080a0c;border-color:#343537;gap:2px}
+.findr-reels:not([data-detector-stage]) .findr-reel__symbol{background:linear-gradient(90deg,#0b1015,#1b2128 50%,#0b1015);color:#fffaec;gap:2px;padding:2px 3px;font:700 clamp(10px,2.7vw,12px)/1.1 system-ui}
+.findr-reels:not([data-detector-stage]) .findr-reel__symbol.is-preview{opacity:1;color:#e3e8f2}
+.findr-reels:not([data-detector-stage]) .findr-reel__symbol.is-centre{color:white;background:radial-gradient(ellipse at 50% 30%,#735022,#2d2114 68%,#181510);box-shadow:inset 0 1px 12px #ffa80025}
+.findr-reels:not([data-detector-stage]) .findr-reel__symbol img{height:calc(var(--row-size)*.53)}
+.findr-reels:not([data-focus-reel]) .findr-reels__line{border-color:#ffdb70;box-shadow:0 0 9px #ffbe4459,inset 0 0 8px #ffae001c}
+.findr-reels__label{margin:0;padding:4px 0 6px;color:var(--rw-accent,#ffce54);font:800 10px/1.25 monospace;letter-spacing:2px}
+.findr-arcade__deck,.classic-instruments,.classic-odds{display:flex;background:#080b0d;gap:6px;border-radius:11px;padding:8px;align-items:center;box-shadow:inset 0 2px 5px #000,0 1px #ffffff40}
+.findr-arcade__wallet{flex:1;border:0;text-align:center;justify-items:center;padding:0;background:none}
+.findr-arcade__wallet>small,.findr-sack small:first-child{font:700 10px monospace;letter-spacing:1px;color:#d4c49d}
+.findr-arcade__balance,.findr-sack strong{font:bold clamp(14px,4vw,21px) monospace;color:#ffe190}
+.findr-arcade .findr-arcade__spin{width:49%;min-height:49px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 9px;background:linear-gradient(#ffdf74,#ffb431);border:1px solid #ffe7a8;box-shadow:0 3px #a96508,0 0 14px #ffa30033;font:950 17px/1.1 system-ui;text-transform:uppercase;letter-spacing:.5px}
+.findr-arcade__spin small{font:850 13px monospace;white-space:nowrap}
+.findr-arcade__card .findr-arcade__result{display:grid;place-content:center;background:#06090b;border-radius:9px;text-align:center;color:#fff1d4;font:650 14px/1.45 system-ui;min-height:46px;padding:7px}
+.findr-arcade__result:empty:before{content:"Ready for shift";color:#ffdf8a}
+.classic-instruments{padding:6px 9px}
+.classic-instruments .findr-sack{border:none;padding:0;flex:1;background:none}
+.classic-instruments .findr-sack__engineer{width:42px}
+.classic-instruments .findr-sack small:last-child{font-size:11px;color:#ede7db}
+.classic-status{max-width:54%;text-align:center}
+.classic-status .findr-arcade__boost:not([hidden]){margin:0;border:0;background:none;font:700 12px/1.3 system-ui;color:#ffe395;padding:3px}
+.classic-status [data-arcade-auto]{margin:2px 0;padding:5px;font-size:12px;min-height:44px}
+.classic-odds{gap:0;padding:9px 0}
+.classic-odds span{flex:1;text-align:center;color:#e2d7bb;font:600 11px/1.3 system-ui}
+.classic-odds span+span{border-left:1px solid #373937}
+.classic-odds span:nth-child(2){flex:1.5}
+.classic-odds strong{display:block;font:700 14px/1.4 monospace;color:var(--rw-accent,#ffcb55)}
+.findr-arcade .findr-arcade__claim{background:#0a0c0f;border-color:#454039;padding:12px}
+.findr-arcade .findr-arcade__claim progress{accent-color:var(--rw-accent,#ffc14a)}
+.findr-arcade .findr-shop-trigger,.findr-arcade__paytable>summary{border-radius:9px;border:1px solid #655a41;background:linear-gradient(#2e3031,#171818);color:#fff3d7;min-height:44px;padding:12px 10px;font:700 13px/1.35 system-ui;box-shadow:inset 0 1px #ffffff1f,0 2px 2px #000a;text-align:center}
+.findr-arcade__card>.findr-shop-trigger{width:100%;margin:0}
+.findr-arcade__paytable[open]{background:#090b0e;border-radius:9px;padding:8px}
+.findr-arcade .findr-arcade__paytable p,.findr-arcade .findr-arcade__paytable li{font-size:14px;line-height:1.55;color:#e7dfce}
+.training-arcade-inline .rw-tabs[tabindex="-1"]:focus{outline:none}
+.findr-reels:not([data-detector-stage]):not([data-result=rolling]) .findr-reel__symbol img{filter:saturate(1.32) drop-shadow(0 0 4px var(--lamp,#8de4ff3b))}
+.findr-reel:nth-child(2){--lamp:#bd9eff66}
+.findr-reel:nth-child(3){--lamp:#83ffce52}
+.findr-reel .is-centre{--lamp:#ffbf4870}
