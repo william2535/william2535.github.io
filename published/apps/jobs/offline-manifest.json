@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "version": "1.4.0",
-  "buildId": "744b075834b4d096376c",
-  "cacheId": "942176bf0fab5b6f974e",
-  "cacheName": "jobs-v3-942176bf0fab5b6f974e",
+  "version": "1.5.0",
+  "buildId": "da3b84e9e4ce488bba94",
+  "cacheId": "86e9c3eb44c39008a0c5",
+  "cacheName": "jobs-v3-86e9c3eb44c39008a0c5",
   "files": [
     {
       "path": "appearance-init.js",
@@ -16,9 +16,9 @@
       "bytes": 1408095
     },
     {
-      "path": "assets/_virtual_jobs-zone-editor-CeH285ML.js",
-      "sha256": "a0c16832a6e5386233cc2604c070b1e01629a00ecb345a1a75c933669d70da7d",
-      "bytes": 1061497
+      "path": "assets/_virtual_jobs-zone-editor-BLMIZoBn.js",
+      "sha256": "0a71d5531894fa98d733a07c2b4d98bd2e6edd61bee764a6a953c2f7644b8c13",
+      "bytes": 1184053
     },
     {
       "path": "assets/html2canvas.esm-DXEQVQnt.js",
@@ -26,24 +26,24 @@
       "bytes": 201041
     },
     {
-      "path": "assets/index-CkzmApL4.js",
-      "sha256": "ceaa4c4829d0175d4c2464ff4f7f8e75180702a8f46443edba03abfefc042269",
-      "bytes": 2134760
+      "path": "assets/index-BbXbBReX.js",
+      "sha256": "db719fa1defb4b093938fe3c32199db939ba1825fea89d948824ff7b790a8bd6",
+      "bytes": 2214120
     },
     {
-      "path": "assets/index-DdKCwNPA.css",
-      "sha256": "d5689b062af1d1230eaf0eb56ebe7d499cf2fd3e19a8c4b2b2e7c6952c20e814",
-      "bytes": 340736
+      "path": "assets/index-D8KHdcM0.css",
+      "sha256": "3867725063944aee9403c28a4db26303492eda6e700ed7093f8f2435c35cba84",
+      "bytes": 349355
     },
     {
-      "path": "assets/index.es-DbW9L2Pp.js",
-      "sha256": "a6a13a591645ca4be95030b56ceea67f867132a2e18a0349f65ec8a510b78c81",
+      "path": "assets/index.es--f4PXBne.js",
+      "sha256": "43de0d95eb4cac0211d7b16aa19626ea18d51fb2751f69bd2430d9028619915c",
       "bytes": 159128
     },
     {
-      "path": "assets/office-practice-By3Q3U0W.js",
-      "sha256": "35e7f166f9ce211fcfa53305702861ae0906205f83c022e767afb6c42b88dcb3",
-      "bytes": 14302
+      "path": "assets/office-practice-gVxVmoso.js",
+      "sha256": "03550faac365f6161d3c38ff30a1a40d6bb97850e2d14b3d951018e83fabb522",
+      "bytes": 14318
     },
     {
       "path": "assets/purify.es-DxdA0B9h.js",
@@ -51,8 +51,8 @@
       "bytes": 31200
     },
     {
-      "path": "assets/toolbox-BKendjrc.js",
-      "sha256": "3bbd81321ec4e27c180b8643e9c5678ff9fcf59f1f6abfc97cc15e952ee6c8d8",
+      "path": "assets/toolbox-Cgj2u658.js",
+      "sha256": "9c3b52a8b59eaa163c9f09e73f3a5701ea81bb455ae4aec8b33c4efe8657ab56",
       "bytes": 403487
     },
     {
@@ -87,7 +87,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "4b40c8e9650ceda0ef1bc7b80860cfd975d1d5340faa2c1be7f7bf161ffcd354",
+      "sha256": "8b0be72d2ef5366a82ac6931c7d1c7780f56d39f3a9d74801cfe29986ff93b13",
       "bytes": 5990
     },
     {
