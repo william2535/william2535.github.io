@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en-GB"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#000000"><meta name="referrer" content="no-referrer">
+<title>Private quizzes · FINDR</title>
+<style>
+:root{color-scheme:dark;--ink:#f9f9f7;--dim:#c8c7c0;--accent:#ffd64c;--line:#55534b;--panel:#10100f}
+*{box-sizing:border-box}body{background:#000;color:var(--ink);font:1rem/1.55 system-ui,sans-serif;margin:0}
+main{width:min(100% - 2rem,46rem);margin:0 auto;padding:1.1rem 0 3rem}
+h1,h2,h3{line-height:1.19;margin:.4em 0 .55em}h1{font-size:clamp(1.9rem,6vw,3rem)}h2{font-size:1.24rem}
+a{color:var(--accent);text-underline-offset:.24em}p{margin:.5em 0 .9em}.accent{color:var(--accent);letter-spacing:.12em;font-size:.81rem;font-weight:800}.dim{color:var(--dim)}
+nav{margin-bottom:1.6rem}.panel{background:var(--panel);border:1px solid var(--line);border-radius:1rem;padding:clamp(.9rem,3vw,1.4rem);margin:1rem 0}
+button,input{font:inherit}button{background:#171714;color:var(--ink);border:1px solid var(--line);border-radius:.65rem;min-height:44px;padding:.45rem .8rem;font-weight:700;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#171305}button:disabled{opacity:.58;cursor:not-allowed}a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:3px}
+input[type=file]{width:100%;margin:.2rem 0 .55rem}input::file-selector-button{font:inherit;border:1px solid var(--line);border-radius:.65rem;padding:.55rem;background:#24221a;color:white;margin-right:.5rem}
+.bar{display:flex;flex-wrap:wrap;gap:.55rem;justify-content:space-between;align-items:center;margin:.7rem 0}
+progress{width:100%;accent-color:var(--accent);height:.65rem}fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-size:clamp(1.12rem,4vw,1.55rem);font-weight:750;line-height:1.35;margin-bottom:.7rem;width:100%;overflow-wrap:anywhere}
+label.choice{display:flex;align-items:center;gap:.7rem;min-height:46px;border:1px solid var(--line);padding:.65rem;border-radius:.6rem;margin:.4rem 0}
+.choice:has(input:checked){border-color:var(--accent);background:#242015}input[type=radio]{accent-color:var(--accent);min-width:1rem;width:1rem;height:1rem}
+summary{cursor:pointer;padding:.52rem 0}details+details{border-top:1px solid var(--line)}.good{color:#a5e0ac}.bad{color:#ffac9e}.space{margin:1rem 0}
+[hidden]{display:none!important}
+</style></head><body><main>
+<nav><a href="./#quizzes">← Back to FINDR quizzes</a></nav>
+<p class="accent">FINDR / REVISION</p><h1>Private quizzes</h1>
+<p class="dim">Open a FINDR quiz file. Your questions, answers and progress stay in this browser. Nothing is submitted and no name is needed. Private quizzes do not award XP.</p>
+<section id="importer" class="panel"><h2>Open a quiz file</h2><label for="quiz-file">Choose a .findr.json file</label><input type="file" id="quiz-file" accept=".json,application/json"></section>
+<p id="notice" role="status" aria-live="polite" class="dim"></p>
+<section id="quiz" class="panel" hidden aria-label="Private quiz"></section>
+</main>
+<script>
+'use strict';
+(() => {
+const key='findr-private-quiz:v1',$=id=>document.getElementById(id),host=$('quiz'),picker=$('quiz-file'),notice=$('notice');
+const E=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;};
+const validText=(s,max)=>typeof s==='string'&&s.trim().length>0&&s.length<=max;
+const allowedSource=s=>{try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password&&s.length<=1000?u.href:null;}catch{return null;}};
+function validate(p){
+ if(!p||p.format!=='findr-private-quiz'||p.version!==1||typeof p.id!=='string'||!/^[a-z0-9][a-z0-9-]{0,69}$/.test(p.id)||!validText(p.title,180)||!Array.isArray(p.questions)||p.questions.length<1||p.questions.length>100)throw Error('Choose a valid FINDR private quiz file with 1 to 100 questions.');
+ const ids=new Set(),questions=p.questions.map(q=>{
+  if(!q||!Number.isSafeInteger(q.number)||q.number<1||q.number>9999||ids.has(q.number)||!validText(q.question,1300)||!Array.isArray(q.options)||q.options.length<2||q.options.length>8||q.options.some(o=>!validText(o,600))||q.answer!==null&&(!Number.isInteger(q.answer)||q.answer<0||q.answer>=q.options.length)||!validText(q.explanation,1800))throw Error('The quiz has an invalid question, duplicate number or answer.');
+  ids.add(q.number);
+  const source=allowedSource(q.source);if(q.source&&!source)throw Error('Quiz sources must be safe HTTPS links.');
+  return {number:q.number,question:q.question,options:q.options,answer:q.answer,explanation:q.explanation,source};
+ });
+ if(!questions.some(q=>q.answer!==null))throw Error('The quiz must contain at least one scored question.');
+ return {format:p.format,version:1,id:p.id,title:p.title,description:validText(p.description,1000)?p.description:'',questions};
+}
+let session=null;
+function save(){try{localStorage.setItem(key,JSON.stringify(session));notice.textContent='Saved on this device.';}catch{notice.textContent='This browser could not save progress. Keep this tab open to continue.';}}
+function restore(){try{const raw=localStorage.getItem(key);if(!raw)return;const x=JSON.parse(raw),pack=validate(x.pack);const len=pack.questions.length;
+ if(!Array.isArray(x.answers)||x.answers.length!==len||x.answers.some((a,i)=>a!==null&&(!Number.isInteger(a)||a<0||a>=pack.questions[i].options.length))||!Number.isInteger(x.cursor)||x.cursor<0||x.cursor>=len||!['quiz','results'].includes(x.screen))throw Error();
+ session={pack,answers:x.answers,cursor:x.cursor,screen:x.screen,reviewMissed:x.reviewMissed===true};
+ }catch{notice.textContent='Saved quiz could not be read. Open the original file to start again.';}}
+function button(txt,click,primary=false){const b=E('button',txt,primary?'primary':'');b.type='button';b.addEventListener('click',click);return b;}
+function heading(el){el.tabIndex=-1;return el;}
+function update(){save();render(true);}
+function render(focus=false){
+ host.replaceChildren();host.hidden=!session;picker.labels[0].textContent=session?'Replace with a different quiz file':'Choose a .findr.json file';if(!session)return;
+ const {pack,answers,cursor,screen,reviewMissed}=session,{questions}=pack;
+ const total=questions.filter(q=>q.answer!==null).length,answered=questions.filter((q,i)=>q.answer!==null&&answers[i]!==null).length;
+ const title=heading(E('h2',pack.title));host.append(title);if(pack.description)host.append(E('p',pack.description,'dim'));
+ if(screen==='results'){
+  const score=questions.filter((q,i)=>q.answer!==null&&q.answer===answers[i]).length;
+  const scoreText=heading(E('h3',score+' / '+total+' correct'));scoreText.id='score';host.append(scoreText);
+  host.append(E('p',answered+' marked answers submitted. '+(questions.length-total)+' review-only question'+(questions.length-total===1?'':'s')+'.','dim'));
+  const tools=E('div',undefined,'bar');
+  const review=button(reviewMissed?'Show all questions':'Show missed only',()=>{session.reviewMissed=!reviewMissed;update();});review.setAttribute('aria-pressed',String(reviewMissed));
+  tools.append(review,button('Start again',()=>{if(!confirm('Clear this attempt and start again?'))return;session.answers=questions.map(()=>null);session.cursor=0;session.screen='quiz';session.reviewMissed=false;update();},true));host.append(tools);
+  questions.forEach((q,i)=>{
+   const a=answers[i],ok=q.answer===a,scored=q.answer!==null;if(reviewMissed&&scored&&ok)return;
+   const d=E('details');d.append(E('summary',q.number+'. '+q.question+' · '+(!scored?'Review only':ok?'Correct':a===null?'Unanswered':'Incorrect')));
+   d.append(E('p','Your answer: '+(a===null?'Not answered':q.options[a]),scored&&ok?'good':scored?'bad':''));
+   if(scored)d.append(E('p','Best answer: '+q.options[q.answer],'good'));d.append(E('p',q.explanation));
+   if(q.source){const a=E('a','Read the guidance');a.href=q.source;a.target='_blank';a.rel='noreferrer noopener';d.append(a);}host.append(d);
+  });
+  if(focus)scoreText.focus();return;
+ }
+ const q=questions[cursor], bar=E('div',undefined,'bar');bar.append(E('span','Question '+(cursor+1)+' of '+questions.length),E('span',answered+' / '+total+' marked answers','dim'));host.append(bar);
+ const progress=E('progress');progress.value=answered;progress.max=total;progress.setAttribute('aria-label','Marked questions answered');host.append(progress);
+ const field=E('fieldset'),legend=heading(E('legend',q.number+'. '+q.question));field.append(legend);
+ if(q.answer===null)field.append(E('p','For review only. This question does not affect your score.','dim'));
+ q.options.forEach((option,i)=>{const label=E('label',undefined,'choice'),input=E('input');input.type='radio';input.name='answer';input.checked=answers[cursor]===i;input.addEventListener('change',()=>{session.answers[cursor]=i;save();bar.lastElementChild.textContent=questions.filter((q,j)=>q.answer!==null&&session.answers[j]!==null).length+' / '+total+' marked answers';progress.value=questions.filter((q,j)=>q.answer!==null&&session.answers[j]!==null).length;});label.append(input,E('span',option));field.append(label);});host.append(field);
+ const nav=E('div',undefined,'bar'),back=button('Previous',()=>{session.cursor--;update();});back.disabled=cursor===0;nav.append(back);
+ if(cursor<questions.length-1)nav.append(button('Next',()=>{session.cursor++;update();},true));
+ else nav.append(button('Mark attempt',()=>{const left=questions.filter((item,i)=>item.answer!==null&&session.answers[i]===null).length;if(left>0&&!confirm('Mark this attempt with '+left+' unanswered scored question'+(left===1?'':'s')+'?'))return;session.screen='results';update();},true));
+ host.append(nav);if(focus)legend.focus();
+}
+picker.addEventListener('change',async()=>{const file=picker.files?.[0];picker.value='';if(!file)return;try{
+ if(file.size>512000)throw Error('This quiz file is too large. The limit is 500 KB.');
+ const pack=validate(JSON.parse(await file.text()));
+ if(session&&JSON.stringify(session.pack)===JSON.stringify(pack)){notice.textContent='This quiz is already open. Your progress was kept.';return;}
+ if(session&&!confirm('Replace the quiz saved on this browser? Its current attempt will be replaced.'))return;
+ session={pack,answers:pack.questions.map(()=>null),cursor:0,screen:'quiz',reviewMissed:false};update();
+ }catch(e){notice.textContent=e instanceof SyntaxError?'This file is not valid quiz JSON. The previous quiz was kept.':String(e.message);}});
+restore();render();
+})();
+</script></body></html>
