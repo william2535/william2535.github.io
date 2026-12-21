@@ -13,7 +13,7 @@ const detail = {
   isolations: {menu:'Isolation status', display:'Loading bay: Isolated • Office: Normal • Canteen: Normal', answers:['Office','Loading bay','Canteen'], correct:'Loading bay'},
   'device-address': {menu:'Device list', display:'L1/014: Lobby smoke • L1/041: Kitchen heat • L2/014: Hallway smoke', answers:['L1/041','L2/014','L1/014'], correct:'L1/014'},
 };
-function menuFor(screen, scenario) {
+export function menuFor(screen, scenario) {
   const challenge = detail[scenario];
   if (screen === 'home') return {title:'SYSTEM NORMAL',items:['View status','Test & practice','Settings']};
   if (screen === 'View status') return challenge

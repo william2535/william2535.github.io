@@ -112,3 +112,120 @@
 @media(max-width:660px){.motor-panel{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:470px){.findr-market .market-identity small{white-space:nowrap;font-size:.56rem;letter-spacing:.045em}}
 .locker-motor-entry{display:inline-flex;align-items:center;min-height:44px;margin:10px 0 0;padding:.45rem .85rem;border:1px solid #6d8aae;border-radius:9px;color:#cde8ff!important;background:#102037}
+
+/* Workshop counter — amber on smoked glass, common to both cabinets. */
+.findr-shop.findr-market:not(.is-first-person){
+ --counter:#101417;--panel:#181f23;--rule:#384349;--amber:#ffcc70;
+ background:#0a0d10;border-color:#4a5051;color:#f6f7f9
+}
+.findr-shop.findr-market:not(.is-first-person) .findr-shop__head{background:linear-gradient(100deg,#191c20,#0b0d10);border-color:var(--rule)}
+.findr-market:not(.is-first-person) .findr-shop__head .findr-shop__close{border-color:#475054;background:#1e272c;min-width:44px;min-height:44px}
+.findr-market .market-identity h2{color:var(--amber)}
+.findr-market .market-depts{background:#111619;border-color:var(--rule);padding:5px 9px;gap:2px}
+.findr-market .market-depts :is(button,a){min-height:44px}
+.findr-market .market-depts button[aria-pressed=true]{background:#322614;color:#ffdc93;border-color:#765627;border-radius:8px}
+.findr-market .market-toolbar{grid-template-columns:minmax(128px,.75fr) minmax(160px,1.6fr) minmax(115px,.6fr) minmax(120px,.6fr);gap:6px}
+.findr-market .market-toolbar :is(select,input){min-height:44px;background:#11171a;color:#edf2f4;border-color:var(--rule)}
+.findr-market .market-toolbar input{font-size:16px}
+.findr-market .market-toolbar input::placeholder{color:#abb7bd}
+.findr-market .market-toolbar .market-search button{min-width:44px;background:var(--amber)}
+.findr-market .market-hero{
+ min-height:0;padding:clamp(13px,3vw,24px);border-color:#695536;background:
+ repeating-linear-gradient(125deg,transparent 0 20px,#fac07608 20px 21px),
+ radial-gradient(ellipse at 85% 70%,#8c3c1488,transparent 57%),#18140e;
+ grid-template-columns:1.25fr 1fr
+}
+.market-hero .market-hero-copy small{letter-spacing:.11em;font-size:.6rem}
+.market-hero .market-hero-copy b{font-size:clamp(1.6rem,6vw,3rem);color:#fff1cf}
+.market-hero .market-hero-copy p{color:#d6cbb9;font-size:.77rem}
+.market-hero .market-hero-copy button{min-height:44px;border-radius:8px}
+.market-hero-art{transform:rotate(-8deg);margin-right:-16px;filter:drop-shadow(0 7px 10px #0008);justify-self:center}
+.market-hero-art .market-mini{
+ width:min(39vw,265px);min-height:90px;align-content:center;border-color:#c6944a;
+ background:repeating-linear-gradient(135deg,#c893591f 0 4px,transparent 4px 9px),linear-gradient(100deg,#533714,#19130c);box-shadow:inset 0 0 0 3px #0009,0 0 0 2px #e9bc7745
+}
+.market-mini{display:grid;width:95%;gap:2px;padding:6px;max-width:245px}
+.market-mini>svg{display:block;width:100%;height:auto}
+.market-mini>span{display:flex;padding:2px;margin:0;background:#080909;justify-content:center}
+.market-mini>span svg{width:20%;height:auto}
+.findr-market .locker-card{display:flex;flex-direction:column;gap:7px;border-color:#303c41;background:#14191d;padding:clamp(7px,1.5vw,12px)}
+.findr-market .locker-card[data-equipped]{border-color:#cfa456;background:linear-gradient(#2b2518,#16191a)}
+.findr-market .locker-card[data-access=owned]{border-color:#436b65}
+.findr-market .locker-card h4{font-size:.87rem;line-height:1.23;overflow-wrap:anywhere;color:#f6f7f7}
+.findr-market .locker-card .locker-target{color:#b8c5cb;font-size:.73rem;margin-bottom:auto}
+.findr-market .market-meta{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;color:#bac5ca;font:650 .7rem/1.35 system-ui}
+.findr-market [data-access=equipped] .market-meta,.findr-market .market-meta strong{color:var(--amber)}
+.findr-market [data-access=owned] .market-meta{color:#91e3cf}
+.findr-market .market-meta strong{font-size:.78rem;white-space:nowrap}
+.findr-market .locker-preview{background:radial-gradient(ellipse at bottom,var(--sample-bg),#07090c 90%);min-width:0;min-height:100px;contain:paint}
+.findr-market .locker-preview:not([data-locker-ambient],[data-locker-room],[data-locker-texture]){padding:5px}
+.findr-market .locker-preview button{min-height:44px;font:750 .79rem system-ui;cursor:pointer}
+.findr-market .locker-preview button[aria-pressed=true]{transform:translateY(2px);box-shadow:inset 0 2px 4px #0009}
+.findr-market .market-oled{display:grid;gap:5px;align-content:center;text-align:center;justify-items:center;background:#000a;padding:6px 8px;border:1px solid #fffeea44;border-radius:10px}
+.findr-market .market-oled small{font-weight:700}
+.findr-market .market-oled b{padding:0;border:none;color:var(--sample);background:none}
+.findr-market .market-oled button{background:#0b0d0e;color:var(--sample);border-color:currentColor}
+.findr-market .locker-preview .fw-illustration{width:100%;height:auto}
+.findr-market .locker-control{min-height:44px;background:#1f282d;color:#e4ebee;border-color:#475960}
+.findr-market .locker-card .locker-control:not(.locker-primary){background:#243035;border-color:#43555d}
+.findr-market .locker-control.locker-primary{background:linear-gradient(#ffdb8f,#f7bd54);color:#21180a;border-color:#ffda98}
+.findr-market .locker-shelf-label{border-color:var(--rule)}
+.findr-market .locker-confirm{max-width:540px;margin:10px auto 18px;background:var(--panel);border-color:#a57d42;scroll-margin:72px;grid-template-columns:minmax(0,1fr);gap:11px}
+.findr-market .locker-confirm h3{margin:0;color:#ffdda0;line-height:1.25}
+.findr-market .locker-confirm p{font-size:.84rem}
+.findr-market .locker-confirm .locker-preview{display:grid;width:100%;min-height:155px}
+.findr-market .locker-confirm .locker-preview[data-locker-cabinet]{padding:0}
+.findr-market .locker-confirm .market-actions{display:flex;flex-wrap:wrap}
+.market-actions button{flex:1 1 100px}
+.market-switch button[aria-pressed=true]{border-color:#fc6;color:#ffce7d}
+.findr-market .market-pagination .locker-control{width:auto;min-width:44px}
+.findr-market:not(.is-first-person) [data-shop-status]:not(:empty){
+ position:sticky;bottom:0;z-index:3;background:#211b10;border-block-start:1px solid #88652c;padding:12px;color:#ffe3a6
+}
+.findr-market [data-shop-status]:empty{display:none}
+@media(max-width:710px){
+ .findr-market .market-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .findr-market .market-toolbar .market-search{grid-column:1/-1;grid-row:1}
+ .findr-market .market-toolbar .market-sort{grid-column:auto}
+ .findr-market .market-toolbar .market-filter:last-child{grid-column:1/-1}
+ .findr-market .market-toolbar:not(:has([data-shop-collection])) .market-sort{grid-column:1/-1}
+}
+@media(max-width:500px){
+ .findr-market .market-toolbar:has([data-shop-collection]){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .findr-market .market-toolbar:has([data-shop-collection]) .market-filter:last-child{grid-column:auto}
+ .findr-market .market-toolbar [data-market-series]{grid-column:1/-1}
+ .findr-market .market-toolbar select{font-size:.74rem;padding-inline:4px}
+ .findr-market .locker-confirm .market-actions .locker-primary{flex-basis:100%}
+}
+
+/* Facade shared with the detail preview. The same variables are scoped
+   on preview tiles so changing a swatch never equips a global style. */
+html[data-locker-cabinet] #app .rw-machine,
+.findr-market .market-machine{
+ --rw-accent:var(--look-cabinet-ink);
+ border-color:var(--look-cabinet-ink);
+ background:var(--look-cabinet-pattern),radial-gradient(ellipse at 50% 0,var(--look-cabinet-base),#07070a 77%);
+ box-shadow:inset 0 0 0 2px #0008,inset 0 2px #fff4,0 8px 24px #0007
+}
+.findr-market .market-machine{display:grid;gap:8px;padding:12px;width:min(100%,370px);border:2px solid var(--look-cabinet-ink);border-radius:13px;box-sizing:border-box}
+.findr-market .market-classic .findr-reels__row{--row-size:clamp(48px,13vw,62px)}
+.findr-market .market-machine .findr-arcade__head{padding:2px}
+.findr-market .market-machine .findr-arcade__head h2{font-size:1.2rem}
+.findr-market .market-machine .findr-arcade__brand{display:none}
+html[data-locker-cabinet] #app .rw-grid,
+.findr-market .market-machine :is(.rw-grid,.findr-reels){
+ border-color:var(--look-cabinet-ink);
+ box-shadow:0 0 0 2px var(--look-cabinet-base),0 0 0 4px var(--look-cabinet-ink)
+}
+html[data-locker-cabinet] #app .rw-marquee,
+.findr-market .market-machine :is(.rw-marquee,.findr-arcade__head){
+ background:linear-gradient(90deg,#0009,transparent,#000a),var(--look-cabinet-pattern),var(--look-cabinet-base);
+ border-radius:var(--look-cabinet-shape);border:var(--look-cabinet-weight) var(--look-cabinet-rim) var(--look-cabinet-ink)
+}
+html[data-locker-cabinet] #app :is(.rw-grid,.findr-reels) .findr-reels__line{border-color:var(--look-cabinet-ink)}
+@media(prefers-reduced-motion:no-preference){
+ :is(html[data-locker-cabinet=cabinet-blackout] :is(.rw-machine,.findr-arcade),.locker-preview[data-locker-cabinet=cabinet-blackout] .market-machine)>:is(.rw-marquee,.findr-arcade__head){
+  animation:market-pulse 4s ease-in-out infinite alternate
+ }
+ @keyframes market-pulse{from{box-shadow:0 0 3px #8b36ba44}to{box-shadow:0 0 17px #d8abff99}}
+}

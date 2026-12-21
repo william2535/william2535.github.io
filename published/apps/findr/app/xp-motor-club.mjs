@@ -1,5 +1,5 @@
 import {VEHICLE_WRAPS,wrapStyle,wrapSwatch} from './xp-wraps.mjs?findr_release=marshwick-wraps';
-import {GARAGE_ITEMS,renderGarageArt,renderGarageView,mountGarageShowcase,renderTownDrive,mountTownDrive,garageQuality,setGarageQuality,makeGarageStill} from './xp-town-drive.mjs?findr_release=prius-split-tailgate';
+import {GARAGE_ITEMS,renderGarageArt,renderGarageView,mountGarageShowcase,renderTownDrive,mountTownDrive,garageQuality,setGarageQuality,makeGarageStill} from './xp-town-drive.mjs?findr_release=relay-works';
 const cars=Object.fromEntries(GARAGE_ITEMS.map(item=>[item.id,item]));
 const fmt=n=>Number(n).toLocaleString('en-GB')+' XP';
 export function createMotorClub({app,balance,locker,purchase,active}){
@@ -11,6 +11,26 @@ export function createMotorClub({app,balance,locker,purchase,active}){
  function stopShowcase(){dispose(showcase);showcase=null;}
  function stopDrive(){dispose(drive);drive=null;}
  function leave(){stopShowcase();stopDrive();if(dialog){const old=dialog;dialog=null;old.close();old.remove();}current=null;asked=false;notice='';for(const id of Object.keys(previewWrap))delete previewWrap[id];}
+ function syncWrap(){
+  const wrap=currentWrap(),saved=wrapStyle(locker().wraps?.[current]);
+  const owned=locker().owned.includes(current),preview=saved.id!==wrap.id;
+  const status=app.querySelector('.motor-wraps__status');
+  status.innerHTML=`<strong>${preview?'Preview':owned?'Fitted':'Factory'} · ${wrap.name}</strong> ${wrap.description}`;
+  for(const b of app.querySelectorAll('[data-motor-wrap]')){
+   b.setAttribute('aria-pressed',String(b.dataset.motorWrap===wrap.id));
+   b.disabled=pending;
+  }
+  const fit=app.querySelector('[data-motor-action="fit"]');
+  fit.hidden=!owned||!preview;
+  fit.disabled=pending;
+  const cancel=app.querySelector('[data-motor-action="reset"]');
+  cancel.hidden=!preview;
+  cancel.disabled=pending;
+  const drive=app.querySelector('[data-motor-action="drive"]');
+  if(drive)drive.hidden=preview;
+  app.querySelector('.motor-notice').textContent=notice;
+  showcase?.setWrap?.(wrap);
+ }
  function draw(focus=''){
   if(!active())return;
   stopShowcase();
@@ -22,16 +42,23 @@ export function createMotorClub({app,balance,locker,purchase,active}){
    const own=owned.includes(c.id);
    return `<button type="button" data-motor-car="${c.id}" aria-pressed="${c.id===current}"><span class="motor-glyph">${renderGarageArt(c.id)}</span><span><strong>${c.name}</strong><small>${own?(equipped.garage===c.id?'OWNED · PARKED':'OWNED'):fmt(c.cost)}</small></span></button>`;
   }).join('');
-  app.innerHTML=`<section class="motor-club" aria-labelledby="motor-club-title"><nav aria-label="Motor Club navigation" class="motor-links"><a href="#training/@profile">Training Profile</a><a href="#training/@profile/shop">FINDR Shop</a></nav>
-  <header class="motor-hero"><div><div class="motor-kicker">FINDR · MARSHWICK MOTOR CLUB</div><h1 id="motor-club-title">Garage</h1><p>Inspect the fleet in 3D. Own it to take it out into town.</p></div><div class="motor-balance"><span>XP WALLET</span><strong>${fmt(balance())}</strong><small>${owned.filter(id=>cars[id]).length} / ${GARAGE_ITEMS.length} owned</small></div></header>
-  <div class="motor-panel"><aside class="motor-roster" aria-label="Vehicles"><h2>Vehicle lineup</h2><div>${listing}</div></aside>
+  app.innerHTML=`<section class="motor-club" aria-labelledby="motor-club-title"><nav aria-label="Motor Club navigation" class="motor-links"><a href="#training/@profile">‹ Rank Profile</a><a href="#training/@profile/break-room">Break Room</a><a href="#training/@profile/shop">XP Shop</a></nav>
+  <header class="motor-hero"><div><div class="motor-kicker">MARSHWICK / 01</div><h1 id="motor-club-title">Motor Club</h1></div><div class="motor-balance"><span>XP WALLET</span><strong>${fmt(balance())}</strong><small>${owned.filter(id=>cars[id]).length} / ${GARAGE_ITEMS.length} owned</small></div></header>
+  <div class="motor-panel"><aside class="motor-roster" aria-label="Vehicles"><h2>Showroom</h2><div>${listing}</div></aside>
   <div class="motor-detail">${renderGarageView(current,has)}
-  <section class="motor-wraps" aria-label="Vehicle wraps"><p>FINDR / PAINT STUDIO</p><h3>Vehicle wraps</h3><p>${has?'Free to fit. Saved to this car for driving.':'Preview any finish. Unlock this car to save it.'}</p><div class="motor-wraps__grid">${wrapButtons}</div><p class="motor-wraps__status"><strong>${wrap.name}:</strong> ${wrap.description}</p>
-  <label class="motor-render-mode">Graphics <select data-motor-graphics><option value="auto" ${graphics==='auto'?'selected':''}>Auto (recommended)</option><option value="detail" ${graphics==='detail'?'selected':''}>Extra detail</option><option value="smooth" ${graphics==='smooth'?'selected':''}>Smooth</option></select></label><p>Extra detail uses a sharper canvas when your screen and frame rate allow. Smooth uses fewer pixels.</p><button class="motor-secondary motor-photo" type="button" data-motor-action="photo">Save 4K showroom still</button></section><div class="motor-actions">
+  <section class="motor-wraps" aria-label="Vehicle wraps">
+   <div class="motor-wraps__head"><h3>Wrap studio</h3><span>${has?'Free to fit':'Preview only'}</span></div>
+   <div class="motor-wraps__grid">${wrapButtons}</div>
+   <p class="motor-wraps__status" role="status"></p>
+   <div class="motor-fitting">
+    <button class="motor-primary" type="button" data-motor-action="fit" hidden>Apply wrap · Free</button>
+    <button class="motor-secondary" type="button" data-motor-action="reset" hidden>Cancel preview</button>
+   </div>
+  </section><div class="motor-actions">
    ${has?`<button class="motor-primary" type="button" data-motor-action="drive">Drive ${car.name}</button>${parked?'<span class="motor-parked">Parked on profile</span>':'<button class="motor-secondary" type="button" data-motor-action="park">Park on profile</button>'}`:
    asked?`<div class="motor-confirm"><b>Unlock ${car.name} for ${fmt(car.cost)}?</b><small>Pay once. Town driving is included.</small></div><button class="motor-primary" type="button" data-motor-action="buy" ${pending||!affordable?'disabled':''}>Confirm purchase</button><button class="motor-secondary" type="button" data-motor-action="cancel" ${pending?'disabled':''}>Cancel</button>`:
    `<button class="motor-primary" type="button" data-motor-action="ask" ${affordable?'':'disabled'}>Unlock for ${fmt(car.cost)}</button>${affordable?'':'<span>Not enough spendable XP yet.</span>'}`}
-  </div><p class="motor-notice" role="status">${notice}</p></div></div></section>`;
+  </div><p class="motor-notice" role="status"></p><details class="motor-options"><summary>Graphics &amp; 4K still</summary><label class="motor-render-mode">Graphics <select data-motor-graphics><option value="auto" ${graphics==='auto'?'selected':''}>Auto (recommended)</option><option value="detail" ${graphics==='detail'?'selected':''}>Extra detail</option><option value="smooth" ${graphics==='smooth'?'selected':''}>Smooth</option></select></label><p>Extra detail uses a sharper canvas when your screen and frame rate allow. Smooth uses fewer pixels.</p><button class="motor-secondary motor-photo" type="button" data-motor-action="photo">Save 4K showroom still</button></details></div></div></section>`;
   app.querySelector('.town-showroom [data-shop-back]')?.remove();
   const bay=app.querySelector('.town-showroom__bay');
   if(bay){
@@ -43,6 +70,14 @@ export function createMotorClub({app,balance,locker,purchase,active}){
   app.querySelector('[data-motor-graphics]')?.addEventListener('change',e=>{
    graphics=e.target.value;setGarageQuality(graphics);draw('[data-motor-graphics]');
   });
+  syncWrap();
+  for(const selector of ['.motor-roster>div','.motor-wraps__grid']){
+   const list=app.querySelector(selector),activeItem=list.querySelector('[aria-pressed="true"]');
+   if(activeItem&&list.scrollWidth>list.clientWidth){
+    list.scrollLeft+=activeItem.getBoundingClientRect().left-list.getBoundingClientRect().left-(list.clientWidth-activeItem.offsetWidth)/2;
+   }
+  }
+  if(focus==='[data-motor-graphics]')app.querySelector('.motor-options').open=true;
   if(focus)app.querySelector(focus)?.focus({preventScroll:true});
  }
  function enterDrive(button){
@@ -73,22 +108,42 @@ export function createMotorClub({app,balance,locker,purchase,active}){
   const b=e.target.closest?.('button[data-motor-car],button[data-motor-action],button[data-motor-wrap]');
   if(!b||!app.contains(b)||!active())return false;
   e.preventDefault();
-  if(b.disabled||pending)return true;
+  if(b.disabled||b.hidden||pending||dialog)return true;
   if(b.dataset.motorCar){
    current=b.dataset.motorCar;asked=false;notice='';
    draw(`[data-motor-car="${current}"]`);return true;
   }
   const wrap=b.dataset.motorWrap;
   if(wrap&&Object.hasOwn(VEHICLE_WRAPS,wrap)){
-   const id=current,focus='[data-motor-wrap="'+wrap+'"]';
-   if(!locker().owned.includes(id)){previewWrap[id]=wrap;draw(focus);return true;}
-   if((locker().wraps?.[id]??'factory')===wrap)return true;
-   pending=true;delete previewWrap[id];
-   void (async()=>{try{await purchase({type:'wrap',id,wrap});if(active())notice=VEHICLE_WRAPS[wrap].name+' saved to '+cars[id].name+'.';}
-    catch(error){if(active())notice=error.message||'Could not save this wrap.';}
-    finally{pending=false;if(active())draw(focus);}})();return true;
+   previewWrap[current]=wrap;
+   notice='';syncWrap();return true;
   }
   const op=b.dataset.motorAction;
+  if(op==='reset'){
+   delete previewWrap[current];notice='';syncWrap();
+   app.querySelector('[data-motor-wrap][aria-pressed=true]')?.focus();
+   return true;
+  }
+  if(op==='fit'){
+   const id=current,wrap=previewWrap[id];
+   if(!locker().owned.includes(id)||!Object.hasOwn(VEHICLE_WRAPS,wrap)||wrap===wrapStyle(locker().wraps?.[id]).id)return true;
+   pending=true;notice='Saving…';syncWrap();
+   void (async()=>{
+    try{
+     await purchase({type:'wrap',id,wrap});
+     delete previewWrap[id];
+     if(active()&&current===id)notice=VEHICLE_WRAPS[wrap].name+' saved to '+cars[id].name+'.';
+    }catch(error){
+     if(active()&&current===id)notice=error.message||'Could not save this wrap.';
+    }finally{
+     pending=false;
+     if(active()&&current===id){
+      syncWrap();
+      app.querySelector('[data-motor-action=drive]:not([hidden])')?.focus({preventScroll:true});
+     }
+    }
+   })();return true;
+  }
   if(op==='drive'){enterDrive(b);return true;}
   if(op==='photo'){
    const id=current,wrap=currentWrap();
@@ -104,7 +159,7 @@ export function createMotorClub({app,balance,locker,purchase,active}){
     finally{b.disabled=false;}
    })();return true;
   }
-  if(op==='ask'){asked=true;notice='';draw('[data-motor-action=buy]');return true;}
+  if(op==='ask'){asked=true;notice='';draw('[data-motor-action=buy]');app.querySelector('.motor-actions').scrollIntoView({block:'nearest'});return true;}
   if(op==='cancel'){asked=false;notice='';draw('[data-motor-action=ask]');return true;}
   if(!cars[current]||!['buy','park'].includes(op)||op==='buy'&&!asked)return true;
   pending=true;notice='Saving…';draw();

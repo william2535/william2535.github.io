@@ -1,6 +1,10 @@
+import {workshopScene} from './xp-workshop.mjs';
+import {relayIcon,relayMarquee} from './xp-relay-art.mjs';
+import {renderRelay} from './xp-relay.mjs';
+import {renderXpArcade} from './xp-arcade.mjs?findr_release=foundry-glasshouse';
 import {makeShopIndex,isShopItem} from './xp-shop-index.mjs?findr_release=foundry';
 import {BREAK_SCENES,renderBreakScene} from './xp-breakroom-scenes.mjs?findr_release=studio-500';
-import {LOCKER_ITEMS,shelves,lookStyle} from './xp-locker.mjs?findr_release=foundry-glasshouse';
+import {LOCKER_ITEMS,shelves,lookStyle} from './xp-locker.mjs?findr_release=relay-works';
 export const SHOP_ITEMS=Object.freeze({
  ...BREAK_SCENES,
  beer:Object.freeze({name:'A beer',cost:50,icon:'🍺',action:'A sip of beer',end:'Pint break. Back to it?'}),
@@ -38,7 +42,7 @@ const cigs=`<svg viewBox="0 0 240 250" aria-hidden="true">
  <g transform="rotate(49 102 80)"><rect x="51" y="75" width="67" height="10" rx="4" fill="#f0e5d3"/><path d="M101 75h14q3 0 3 4v2q0 4-3 4h-14Z" fill="#b78345"/><rect x="49" y="75" width="7" height="10" rx="3" fill="#8c7976"/><path d="M56 76v8" stroke="#ff8651" stroke-width="2"/></g>
  <path fill="none" stroke="#cf987d" stroke-width="3" d="M112 98l11 13m6-30 8 22"/>
  </svg>`;
-const catalogue=`<div class="findr-shop__menu"><p>Fictional breaks and snacks. Each has its own scene.</p><div class="findr-shop__shelf">${Object.entries(SHOP_ITEMS).map(([id,a])=>`<button type="button" class="findr-shop__item" data-shop-buy="${id}" aria-label="Buy ${a.name} for ${a.cost} XP"><span class="findr-shop__icon" aria-hidden="true">${a.icon}</span><strong>${a.name}</strong><span>${a.cost} XP</span></button>`).join('')}</div><small>Game XP only. No real purchases or rank rewards.</small></div>`;
+const catalogue=`<div class="findr-shop__menu"><p>Fictional breaks and snacks. Each has its own scene.</p><div class="findr-shop__shelf">${Object.entries(SHOP_ITEMS).map(([id,a])=>`<button type="button" class="findr-shop__item" data-shop-select="${id}" aria-label="View ${a.name} for ${a.cost} XP"><span class="findr-shop__icon" aria-hidden="true">${a.icon}</span><strong>${a.name}</strong><span>${a.cost} XP</span></button>`).join('')}</div><small>Game XP only. No real purchases or rank rewards.</small></div>`;
 const scene=(id,item)=>Object.hasOwn(BREAK_SCENES,id)?renderBreakScene(id):`<div class="findr-shop__scene" data-shop-scene="${id}" role="img" aria-label="First-person animation: ${item.action}">
  ${frame}<span class="findr-shop__dashlight"></span><span class="findr-shop__tag">OFF THE CLOCK <b>·</b> PARKED</span>
  <div class="findr-shop__hand">${id==='beer'?beer:cigs}</div>
@@ -58,41 +62,65 @@ const locations={garage:['Garage and drive mode','[data-locker-desk]'],
  label:['Page and section titles','.training-profile-rank-layout'],
  kit:['Training Profile quick tools','[data-locker-desk]'],
 };
-const sample=item=>{
+const workshopLooks=['cabinet-sunrise','room-sunrise','cabinet-blizzard','room-blizzard','cabinet-blackout','room-blackout'];
+
+// Detail uses the same renderers and styles as play. Copy only the fascia
+// and reels, never wallet state, controls, element IDs or controller hooks.
+function cabinetPreview(classic){
+ const fragment=document.createElement('template');
+ fragment.innerHTML=classic?renderXpArcade(0):renderRelay(0,null);
+ const shell=document.createElement('div');
+ shell.className='market-machine '+(classic?'market-classic':'market-relay');
+ shell.inert=true;
+ for(const face of fragment.content.querySelectorAll(classic?'.findr-arcade__head,.findr-reels':'.rw-marquee,.rw-grid'))shell.append(face);
+ for(const node of shell.querySelectorAll('*')){
+  for(const attr of node.getAttributeNames())if(attr==='id'||attr.startsWith('data-arcade')||attr.startsWith('data-rw-'))node.removeAttribute(attr);
+ }
+ return shell.outerHTML;
+}
+const relaySample=`<span class="locker-preview-machine market-mini">${relayMarquee()}<span>${['camera','detector','bell','key','panel'].map(relayIcon).join('')}</span></span>`;
+const sample=(item,locker,detail=false)=>{
+ const test='<button type="button" data-market-test aria-pressed="false" class="locker-preview-button">Test button</button>';
+ const oled=`<span class="market-oled"><small>findr <b>•</b> OLED</small>${test}</span>`;
  const samples={
   theme:'<span class="locker-preview-theme">FINDR <b>TRAIN</b></span>',
-  finish:'<span class="locker-preview-button">Start lesson</span>',
-  cabinet:'<span class="locker-preview-machine"><span>▤</span><span>▦</span><span>▤</span></span>',
+  finish:test,
+  cabinet:item.slot==='cabinet'&&detail?cabinetPreview(false):relaySample,
   frame:'<span class="locker-preview-rank">◇ &nbsp; Rank patch</span>',
-  kit:'<span class="locker-preview-kit">Desk perks<small>Rank Profile</small></span>',
+  kit:'<span class="locker-preview-kit">'+item.name+'<small>Rank Profile</small></span>',
   banner:'<span class="locker-preview-banner"><small>PRACTICE RECORD</small><strong>Training Profile</strong></span>',
-  texture:'<span class="locker-preview-texture"><b>FINDR</b></span>',
+  texture:'<span class="locker-preview-texture">'+oled+'</span>',
   nav:'<span class="locker-preview-nav"><b>Training</b></span>',
   label:'<span class="locker-preview-label">Training Profile</span>',
-  ambient:'<span class="locker-preview-ambient"><b>FINDR</b></span>',
+  ambient:'<span class="locker-preview-ambient">'+oled+'</span>',
   meter:'<span class="locker-preview-meter"><i></i></span>',
   badge:'<span class="locker-preview-case">⬡◇⬡</span>',
  };
- return `<div class="locker-preview" data-locker-${item.slot}="${item.id}" ${item.pattern?'data-locker-pattern-'+item.slot:''} ${item.motion?'data-locker-motion="'+item.motion+'"':''} ${item.form?'data-locker-form-'+item.slot+'="'+item.form+'"':''} style="--sample:${item.ink};--sample-bg:${item.surface};${lookStyle(item)}" aria-hidden="true">${samples[item.slot]}</div>`;
+ if(item.slot==='room')samples.room=workshopScene({...locker,equipped:{...locker.equipped,room:item.id}});
+ return `<div class="locker-preview" data-locker-${item.slot}="${item.id}" ${item.pattern?'data-locker-pattern-'+item.slot:''} ${item.motion?'data-locker-motion="'+item.motion+'"':''} ${item.form?'data-locker-form-'+item.slot+'="'+item.form+'"':''} style="--sample:${item.ink};--sample-bg:${item.surface};${lookStyle(item)}">${samples[item.slot]}</div>`;
 };
-const picks=['blue-leopard','electric-blue','studio-leopard-wall-cobalt','studio-leopard-motion-cobalt','studio-mirror-sweep-cobalt','aurora-banner','soft-grain','blueprint','diamond-cut','copper-bus','knurled','sonar-banner','deco-banner','prism-meter','velvet-case','paper-trail','shift-note'].filter(id=>Object.hasOwn(LOCKER_ITEMS,id));
+const picks=[...workshopLooks,'torch','electric-blue','studio-leopard-wall-cobalt','studio-leopard-motion-cobalt','studio-mirror-sweep-cobalt','aurora-banner','soft-grain','blueprint','diamond-cut','copper-bus','knurled','sonar-banner','deco-banner','prism-meter','velvet-case','paper-trail','shift-note'].filter(id=>Object.hasOwn(LOCKER_ITEMS,id));
 const {garage,range,cargo,casepaint,caseblade,...shopShelves}=shelves;
-const titles={featured:'Showcase',all:'All unlocks',foundry:'Foundry · new',...shopShelves,owned:'Owned',applied:'Applied',break:'Break room'};
+const titles={featured:'Showcase',all:'All unlocks',foundry:'Foundry',...shopShelves,owned:'My locker',applied:'Equipped',break:'Break counter'};
 const shopIndex=makeShopIndex(Object.values(LOCKER_ITEMS),shelves);
-const marketHero=`<section class="market-hero" aria-label="FINDR Shop showcase"><div class="market-hero-copy"><small>THE ENGINEER’S EMPORIUM · ${shopIndex.total.toLocaleString('en-GB')} UNLOCKS</small><b>Stuff you never knew you needed.</b><p>Pay with XP. Delivered instantly. No one leaves a card through your door.</p><button type="button" data-market-dept="all">Browse all unlocks <span aria-hidden="true">→</span></button>${shopIndex.foundryTotal?'<button type="button" data-market-dept="foundry">New in Foundry · '+shopIndex.foundryTotal+'</button>':''}</div><div class="market-parcel" aria-hidden="true"><span>FRAGILE</span><b>findr</b><span>↑ THIS WAY UP</span><i></i></div></section>`;
-const showDept=['foundry','ambient','theme','finish','banner','cabinet','kit'];
+const marketHero=`<section class="market-hero" aria-label="Workshop collection">
+ <div class="market-hero-copy"><small>WORKSHOP SERIES</small><b>After hours</b><p>Pair a cabinet finish with your workshop lights.</p>
+ <button type="button" data-market-dept="all">All ${shopIndex.total.toLocaleString('en-GB')} items →</button></div>
+ <div class="market-hero-art" aria-hidden="true">${relaySample}</div>
+</section>`;
+const showDept=['cabinet','room','finish','ambient','theme','foundry','kit'];
 const marketNav=(shelf,owned,browsable)=>`<nav aria-label="XP Shop views" class="locker-nav market-depts">
  <button type="button" data-shop-tab="browse" aria-pressed="${browsable}">Shop</button>
+ <button type="button" data-shop-tab="owned" aria-pressed="${shelf==='owned'}">My locker <span>${owned}</span></button>
+ <button type="button" data-shop-tab="applied" aria-pressed="${shelf==='applied'}">Equipped</button>
  ${showDept.map(id=>`<button type="button" data-market-dept="${id}" aria-pressed="${shelf===id}">${titles[id]}</button>`).join('')}
- <button type="button" data-shop-tab="break" aria-pressed="${shelf==='break'}">Break room</button>
- <button type="button" data-shop-tab="owned" aria-pressed="${shelf==='owned'}">My Locker <span>${owned}</span></button>
- <button type="button" data-shop-tab="applied" aria-pressed="${shelf==='applied'}">Fitted</button>
- <a href="#training/@profile/garage">Motor Club ↗</a><a href="#training/@profile/arena3d">3D Arena ↗</a><a href="#training/@profile/cases">Skin Cases ↗</a>
+ <button type="button" data-shop-tab="break" aria-pressed="${shelf==='break'}">Break counter</button>
+ <a href="#training/@profile/break-room">Break Room ↗</a><a href="#training/@profile/garage">Motor Club ↗</a><a href="#training/@profile/arena3d">3D Arena ↗</a><a href="#training/@profile/cases">Skin Cases ↗</a>
  </nav>`;
 
 const PAGE_SIZE=12;
 export function createXpBreakShop({app,balance,purchase,locker,preview,canOpen}){
- let dialog=null,opener=null,pending=false,timer=0,shelf='featured',selected=null,page=0,query='',browsing='featured',livePreview=null,sort='featured',filter='all',family='';
+ let dialog=null,opener=null,changed=false,pending=false,timer=0,shelf='featured',selected=null,page=0,query='',browsing='featured',livePreview=null,sort='featured',filter='all',family='';
  const state=()=>locker();
  function buttons(){
   const xp=balance();
@@ -107,27 +135,47 @@ export function createXpBreakShop({app,balance,purchase,locker,preview,canOpen})
  const message=words=>{if(dialog)dialog.querySelector('[data-shop-status]').textContent=words;};
  function draw(focus=''){
   const host=dialog.querySelector('[data-shop-results]');
-  const {owned,equipped}=state();
+  const stock=state(),{owned,equipped}=stock;
   const terms=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const ownSet=new Set(owned),items=shopIndex.search({shelf,sort,query,series:shelf==='foundry'?family:'',access:['owned','applied','break'].includes(shelf)?'all':filter,owned,equipped,budget:balance(),featured:picks});
   const hero=dialog.querySelector('[data-market-hero]');
-  if(hero)hero.hidden=shelf!=='featured'||terms.length>0;
+  if(hero)hero.hidden=!!selected||shelf!=='featured'||terms.length>0;
   const pages=Math.max(1,Math.ceil(items.length/PAGE_SIZE));
   page=Math.min(page,pages-1);
   const cards=items.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE).map(item=>{
    const on=equipped[item.slot]===item.id,has=ownSet.has(item.id);
-   return `<article class="locker-card" ${on?'data-equipped':''}>${sample(item)}<h4>${item.name}</h4><p>${item.description}</p><small class="locker-target">${locations[item.slot]?.[0]??'Training Profile'}</small><div class="market-price">${fmt(item.cost)}</div><div class="market-meta">${on?'Fitted · owned':has?'Yours to swap in':'Instant unlock'}</div>${on?
-    `<button class="locker-control" data-shop-default="${item.slot}" type="button" aria-label="Use default instead of ${item.name}">Equipped · remove</button>`:has?
-    `<button class="locker-control" data-shop-equip="${item.id}" type="button" aria-label="Equip ${item.name}">Equip</button>`:
-    `<button class="locker-control locker-primary" data-shop-select="${item.id}" type="button" aria-label="Preview purchase of ${item.name} for ${fmt(item.cost)}">View item</button>`}</article>`;
+   return `<article class="locker-card" ${on?'data-equipped':''} data-access="${on?'equipped':has?'owned':'locked'}">
+    <div class="market-meta">${on?'✓ Equipped':has?'Owned':'Locked'} <strong>${has?'Free':fmt(item.cost)}</strong></div>
+    ${sample(item,stock)}<h4>${item.name}</h4><small class="locker-target">${shelves[item.slot]}</small>
+    <button class="locker-control ${has?'':'locker-primary'}" data-shop-select="${item.id}" type="button" aria-label="Preview ${item.name} · ${has?'owned':fmt(item.cost)}">Preview</button>
+    ${on?`<button class="locker-control" data-shop-default="${item.slot}" type="button" aria-label="Use default instead of ${item.name}">Remove</button>`:
+      has?`<button class="locker-control" data-shop-equip="${item.id}" type="button" aria-label="Equip ${item.name}">Equip free</button>`:''}</article>`;
   }).join('');
-  const item=Object.hasOwn(LOCKER_ITEMS,selected)?LOCKER_ITEMS[selected]:null;
-  const confirm=item?`<section class="locker-confirm" aria-label="Confirm purchase">${sample(item)}<p><strong>${item.name}</strong> · ${fmt(item.cost)}. Unlock once and equip now.${balance()<item.cost?' Not enough spendable XP yet.':''}</p><div><button class="locker-control locker-primary" data-shop-confirm type="button">Unlock for ${fmt(item.cost)}</button>${item.slot!=='garage'?'<button class="locker-control" data-shop-try type="button">Try in app</button>':''}<button class="locker-control" data-shop-cancel type="button">Cancel</button></div></section>`:'';
+  const item=shelf!=='break'&&Object.hasOwn(LOCKER_ITEMS,selected)?LOCKER_ITEMS[selected]:null;
+  const snack=shelf==='break'&&Object.hasOwn(SHOP_ITEMS,selected)?SHOP_ITEMS[selected]:null;
+  const preview=item||snack,has=item&&ownSet.has(item.id),on=item&&equipped[item.slot]===item.id;
+  const cost=has?0:preview?.cost;
+  const confirm=preview?`<section class="locker-confirm" aria-label="Item preview" tabindex="-1">
+   <h3>${preview.name}</h3>
+   ${item?sample(item,stock,true):''}
+   ${item?.slot==='cabinet'?'<div class="market-switch"><button class="locker-control" type="button" data-market-machine="relay" aria-pressed="true">Relay Works</button><button class="locker-control" type="button" data-market-machine="classic" aria-pressed="false">Classic Cabinet</button></div>':''}
+   <p>${item?.description??'One fictional break. Plays once.'}</p>
+   <p>${has?(on?'Already equipped':'Owned · Free to equip'):`<strong>${fmt(cost)}</strong> · ${balance()<cost?fmt(cost-balance())+' more needed':fmt(balance()-cost)+' left afterwards'}`}</p>
+   <div class="market-actions">
+    ${!has?`<button class="locker-control locker-primary" ${snack?'data-shop-buy="'+selected+'"':'data-shop-confirm'} type="button">${snack?'Spend':'Unlock & equip ·'} ${fmt(cost)}</button>`:on?'':`<button type="button" class="locker-control locker-primary" data-shop-equip="${item.id}">Equip free</button>`}
+    ${item&&!['room','cabinet'].includes(item.slot)&&app.querySelector(locations[item.slot]?.[1])?'<button class="locker-control" data-shop-try type="button">Try in app</button>':''}
+    <button class="locker-control" data-shop-cancel type="button">Cancel</button>
+   </div>
+  </section>`:'';
   const pager=pages>1?`<nav class="market-pagination" aria-label="Catalogue pages"><button class="locker-control" data-shop-page="-1" type="button" ${page===0?'disabled':''}>Previous</button><label>Page <input type="number" inputmode="numeric" min="1" max="${pages}" value="${page+1}" aria-label="Page number" data-shop-jump> of ${pages.toLocaleString('en-GB')}</label><button class="locker-control" data-shop-jump-go type="button">Go</button><button class="locker-control" data-shop-page="1" type="button" ${page+1===pages?'disabled':''}>Next</button></nav><p class="market-page-range">Showing ${page*PAGE_SIZE+1}–${Math.min(items.length,(page+1)*PAGE_SIZE)} of ${items.length.toLocaleString('en-GB')}</p>`:'';
 
   host.innerHTML=`<div class="locker-shelf-label"><h3 tabindex="-1" data-shop-shelf-title>${terms.length?(shelf==='featured'?'Search results':titles[shelf]+' matches'):titles[shelf]}</h3><small>${shelf==='break'?Object.keys(SHOP_ITEMS).length+' scenes':items.length.toLocaleString('en-GB')+(items.length===1?' item':' items')}</small></div>${confirm}${shelf==='break'?catalogue:cards?'<div class="locker-grid">'+cards+'</div>'+pager:shelf==='owned'&&!terms.length?'<p>Nothing owned yet. Find your first unlock in Showcase.</p>':'<p>No matches. Try a broader search or another collection.</p>'}`;
   buttons();
-  if(focus)dialog.querySelector(focus)?.focus({preventScroll:focus!=='[data-shop-confirm]'&&focus!=='[data-shop-cancel]'&&focus!=='[data-shop-shelf-title]'});
+  if(focus){
+   const control=dialog.querySelector(focus);
+   control?.focus({preventScroll:true});
+   if(control?.matches('[data-shop-select],[data-shop-default],[data-shop-shelf-title]'))control.scrollIntoView({block:'nearest',behavior:'instant'});
+  }
  }
  function reset(words='',focus=''){
   clearTimeout(timer);
@@ -147,7 +195,7 @@ export function createXpBreakShop({app,balance,purchase,locker,preview,canOpen})
   livePreview.remove();livePreview=null;
   preview(null);
   if(reopen&&canOpen()){
-   const trigger=app.querySelector('.locker-shop-entry');
+   const trigger=opener?.isConnected?opener:app.querySelector('.locker-shop-entry');
    if(trigger)open(trigger,true);
   }
  }
@@ -178,9 +226,8 @@ export function createXpBreakShop({app,balance,purchase,locker,preview,canOpen})
   d.className='findr-shop findr-market';
   d.setAttribute('aria-labelledby','findr-shop-title');
   d.innerHTML=`<div class="findr-shop__shell"><header class="findr-shop__head"><span class="market-brand"><img src="./icons/icon-192.png" alt="" width="30" height="30"><b>findr</b></span><div class="market-identity"><h2 id="findr-shop-title">XP Shop</h2><small>XP ONLY</small></div><p class="findr-shop__balance market-wallet"><small>XP WALLET</small><strong data-shop-balance></strong></p><button type="button" class="findr-shop__close" data-shop-close aria-label="Close XP Shop" autofocus>×</button></header><div data-shop-body></div><p data-shop-status role="status"></p></div>`;
-  const host=app.querySelector('.findr-arcade')??app;
-  host.append(d);
-  dialog=d;if(!resume){shelf=initial;browsing=initial;query='';page=0;selected=null;sort='featured';filter='all';family='';}reset('',resume?'[data-shop-try]':'');
+  app.append(d);
+  dialog=d;if(!resume){changed=false;shelf=initial;browsing=initial==='break'?'featured':initial;query='';page=0;selected=null;sort='featured';filter='all';family='';}reset('',resume?'[data-shop-try]':'');
   d.addEventListener('input',e=>{
    if(!e.target.matches('[data-shop-search]')||pending)return;
    query=e.target.value.slice(0,120);page=0;selected=null;draw();
@@ -197,6 +244,7 @@ export function createXpBreakShop({app,balance,purchase,locker,preview,canOpen})
   d.addEventListener('close',()=>{
    if(dialog!==d)return;
    clearTimeout(timer);dialog=null;d.remove();opener?.focus({preventScroll:true});
+   if(changed)app.dispatchEvent(new CustomEvent('findr-locker-change'));
   },{once:true});
   d.showModal();
  }
@@ -208,10 +256,21 @@ export function createXpBreakShop({app,balance,purchase,locker,preview,canOpen})
   page=Math.max(0,target-1);selected=null;draw('[data-shop-shelf-title]');
  }
  function handle(e){
-  const b=e.target.closest?.('button[data-shop-open],button[data-shop-close],button[data-shop-buy],button[data-shop-back],button[data-shop-tab],button[data-shop-select],button[data-shop-confirm],button[data-shop-cancel],button[data-shop-equip],button[data-shop-default],button[data-shop-copy],button[data-shop-page],button[data-shop-jump-go],button[data-shop-try],button[data-shop-return],button[data-market-dept],button[data-market-search]');
+  const b=e.target.closest?.('button[data-shop-open],button[data-shop-close],button[data-shop-buy],button[data-shop-back],button[data-shop-tab],button[data-shop-select],button[data-shop-confirm],button[data-shop-cancel],button[data-shop-equip],button[data-shop-default],button[data-shop-copy],button[data-shop-page],button[data-shop-jump-go],button[data-shop-try],button[data-shop-return],button[data-market-dept],button[data-market-search],button[data-market-test],button[data-market-machine]');
   if(!b||!app.contains(b))return false;
   e.preventDefault();
   if(b.disabled||pending)return true;
+  if(b.hasAttribute('data-market-test')){
+   const on=b.getAttribute('aria-pressed')!=='true';
+   b.setAttribute('aria-pressed',String(on));b.textContent=on?'✓ Pressed':'Test button';
+   return true;
+  }
+  if(b.dataset.marketMachine){
+   const view=b.closest('.locker-confirm');
+   view.querySelector('.locker-preview').innerHTML=cabinetPreview(b.dataset.marketMachine==='classic');
+   for(const machine of view.querySelectorAll('[data-market-machine]'))machine.setAttribute('aria-pressed',String(machine===b));
+   return true;
+  }
   if(b.hasAttribute('data-shop-copy')){
    const box=b.closest('.locker-desk'),value=box?.querySelector('span')?.textContent,status=box?.querySelector('[role=status]');
    if(value&&status)void (async()=>{
@@ -223,32 +282,38 @@ export function createXpBreakShop({app,balance,purchase,locker,preview,canOpen})
   if(b.dataset.marketDept){shelf=browsing=b.dataset.marketDept;query='';page=0;selected=null;reset('',shelf==='all'?'[data-shop-shelf-title]':`[data-market-dept="${shelf}"]`);return true;}
   if(b.hasAttribute('data-market-search')){dialog?.querySelector('[data-shop-shelf-title]')?.focus();return true;}
   if(b.hasAttribute('data-shop-return')){clearPreview(true);return true;}
-  if(b.hasAttribute('data-shop-open')){clearPreview();open(b);return true;}
+  if(b.hasAttribute('data-shop-open')){clearPreview();open(b,false,Object.hasOwn(titles,b.dataset.shopOpen)?b.dataset.shopOpen:'featured');return true;}
   if(!dialog?.open||!dialog.contains(b))return true;
   if(b.hasAttribute('data-shop-close')){dialog.close();return true;}
   if(b.hasAttribute('data-shop-try')){tryOn();return true;}
   if(b.hasAttribute('data-shop-back')){reset('',shelf==='break'?'[data-shop-tab=break]':'[data-shop-tab=browse]');return true;}
-  if(b.dataset.shopTab){const view=b.dataset.shopTab;shelf=view==='browse'?browsing:view;query='';page=0;selected=null;reset('',`[data-shop-tab="${view}"]`);return true;}
+  if(b.dataset.shopTab){const view=b.dataset.shopTab;shelf=view==='browse'?'featured':view;if(view==='browse')browsing=shelf;query='';page=0;selected=null;reset('',`[data-shop-tab="${view}"]`);return true;}
   if(b.hasAttribute('data-shop-jump-go')){jump();return true;}
   if(b.dataset.shopPage){page=Math.max(0,page+Number(b.dataset.shopPage));selected=null;draw('[data-shop-shelf-title]');return true;}
-  if(b.dataset.shopSelect){selected=b.dataset.shopSelect;reset('',balance()>=LOCKER_ITEMS[selected].cost?'[data-shop-confirm]':'[data-shop-cancel]');return true;}
+  if(b.dataset.shopSelect){
+   selected=b.dataset.shopSelect;message('');draw();
+   const panel=dialog.querySelector('.locker-confirm');
+   panel?.focus({preventScroll:true});panel?.scrollIntoView({block:'start',behavior:'instant'});
+   return true;
+  }
   if(b.hasAttribute('data-shop-cancel')){const id=selected;selected=null;reset('',`[data-shop-select="${id}"]`);return true;}
   const id=b.dataset.shopBuy??b.dataset.shopEquip??selected,d=dialog,type=b.dataset.shopBuy?'break':b.dataset.shopEquip?'equip':b.dataset.shopDefault?'default':'buy';
-  if(!canOpen())return true;
+  if(!canOpen()||(type==='buy'&&!b.hasAttribute('data-shop-confirm'))||(type==='break'&&id!==selected))return true;
   if(type==='break'&&!Object.hasOwn(SHOP_ITEMS,id)||type!=='break'&&type!=='default'&&!Object.hasOwn(LOCKER_ITEMS,id))return true;
   pending=true;buttons();message('Saving…');
   void (async()=>{
    try{
     await purchase({type,id,slot:b.dataset.shopDefault});
+    changed=true;
     if(d!==dialog||!d.open||!d.isConnected)return;
     if(type!=='break'){
      selected=null;pending=false;
-     const item=LOCKER_ITEMS[id],slot=item?.slot??b.dataset.shopDefault;
+     const item=LOCKER_ITEMS[id],slot=b.dataset.shopDefault??item?.slot;
      reset(type==='buy'?item.name+' unlocked and equipped. '+fmt(item.cost)+' spent.':type==='equip'?item.name+' equipped.':'Default restored.',
       type==='default'? `[data-shop-tab="${['break','owned','applied'].includes(shelf)?shelf:'browse'}"]`:`[data-shop-default="${slot}"]`);
      return;
     }
-    const item=SHOP_ITEMS[id];
+    selected=null;const item=SHOP_ITEMS[id];
     message(item.action+' · '+fmt(item.cost)+' spent');
     dialog.classList.add('is-first-person');
     dialog.querySelector('[data-shop-body]').innerHTML=scene(id,item);

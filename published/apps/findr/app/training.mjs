@@ -1,3 +1,6 @@
+import {createRelay,renderRelay} from './xp-relay.mjs';
+import {settleRelay} from './xp-relay-engine.mjs';
+import {createWorkshop} from './xp-workshop.mjs';
 import {caseInput,caseExport} from './revision-casework.mjs?findr_release=case-note-export';
 import {createSchemeRevision,schemeCards} from './scheme-revision.mjs?findr_release=case-note-export';
 import {createStandardsCourse,standardsCard} from './british-standards.mjs?findr_release=case-note-export';
@@ -6,17 +9,17 @@ import {mountTargetRoom} from './xp-fps.mjs?findr_release=metal-finishes';
 import {createCargoCabinet} from './xp-cargo.mjs?findr_release=range-and-road';
 import {createTargetRange} from './xp-range.mjs?findr_release=range-and-road';
 import {createCreditsBoard} from './xp-leaderboard.mjs?findr_release=xp-board';
-import {createMotorClub} from './xp-motor-club.mjs?findr_release=prius-split-tailgate';
-import {applyLocker,readLocker,lockerChange,LOCKER_ITEMS,renderDeskKit,renderParkedCar} from './xp-locker.mjs?findr_release=foundry-glasshouse';
+import {createMotorClub} from './xp-motor-club.mjs?findr_release=relay-works';
+import {applyLocker,readLocker,lockerChange,LOCKER_ITEMS,renderDeskKit,renderParkedCar} from './xp-locker.mjs?findr_release=relay-works';
 import {panelBadgeIds,regularMatchBp,detectorRoll} from './xp-detector-drop.mjs?findr_release=readable-sweep';
 import {SURPRISE_ID,SURPRISE_LESSON,SURPRISE_XP,createSurprise,savedSurprise,eligibleSurprise,surprisePool,STRICT_SURPRISE_ID,savedStrictSurprise,SURPRISE_STAKE,SURPRISE_PRIZES,surprisePrize,strictPool,createStrictSurprise,strictPlan,strictMove,strictFeedback} from './training-surprise.mjs?findr_release=surprise-ten';
-import {createXpBreakShop,SHOP_ITEMS} from './xp-break-shop.mjs?findr_release=foundry-glasshouse';
+import {createXpBreakShop,SHOP_ITEMS} from './xp-break-shop.mjs?findr_release=relay-works';
 import {validBonusTrial,newChoice,stepBonus,bonusPrize} from './bonus-round.mjs?findr_release=easy-two';
-import {ARCADE_CLAIM_SPINS,arcadeClaimReward,arcadeBombBp} from './training-ranks.mjs?findr_release=foundry-glasshouse';
+import {ARCADE_CLAIM_SPINS,arcadeClaimReward,arcadeBombBp} from './training-ranks.mjs?findr_release=relay-works';
 import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotResult,settleArcadeSpin,arcadeFreeSpinTerms,freeSpinXP,toolScatter,uniformDraw} from './xp-arcade.mjs?findr_release=foundry-glasshouse';
 import {setting as readRankSetting,openDB as openRankDB} from './db.mjs';
 import {FESS_STORE_KEY,validateFessStore,emptyFessStore} from './fess-mock-engine.mjs?findr_release=first-shot';
-import {renderFieldRank,renderXpGuide,lessonRankXP,courseTaskXP,courseRoundXP,fieldRank,fieldRankTitle,courseRankXP,renderXpRosette,quizRankIds,paperRankIds,revisionRankCredits,rotateOffers,courseOfferRows,courseFire,lockCourseOffer,backupCourseAwards,restoreCourseAwards,quickMockRankIds,savedRevisionXP,rankCycle,validRankCycle,romanPrestige,MAX_FIELD_LEVEL,MAX_ACCEPTED_RANK,isPrestigeReady,legacyArcadeEarned,bonusLevelAward,settleLevelWallet,restartRankMeta,rankAfter,prestigeXpTarget} from './training-ranks.mjs?findr_release=foundry-glasshouse';
+import {renderFieldRank,renderXpGuide,lessonRankXP,courseTaskXP,courseRoundXP,fieldRank,fieldRankTitle,courseRankXP,renderXpRosette,quizRankIds,paperRankIds,revisionRankCredits,rotateOffers,courseOfferRows,courseFire,lockCourseOffer,backupCourseAwards,restoreCourseAwards,quickMockRankIds,savedRevisionXP,rankCycle,validRankCycle,romanPrestige,MAX_FIELD_LEVEL,MAX_ACCEPTED_RANK,isPrestigeReady,legacyArcadeEarned,bonusLevelAward,settleLevelWallet,restartRankMeta,rankAfter,prestigeXpTarget} from './training-ranks.mjs?findr_release=relay-works';
 import {createCoach,explain} from './training-coach.mjs?findr_release=0.47.9-training-practice';
 import {renderCourseMenuDrills,renderCoursePriorityPractice,prepareCourseMenuMap} from './training-menu-map.mjs';
 import {createTrainingFeedback} from './training-feedback.mjs';
@@ -314,6 +317,8 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  }
  function deskKit(){return renderDeskKit(quizCredits.rankMeta,fieldRank(progress,bank.courses,quizCredits))+renderParkedCar(quizCredits.rankMeta);}
  function paintRankBoard(){
+  const hub=app.querySelector('.rw-hub .locker-shop-entry small');
+  if(hub&&progress)hub.textContent=money(fieldRank(progress,bank.courses,quizCredits).earned);
   const desk=app.querySelector('[data-locker-desk]');
   if(desk){const html=deskKit();if(desk.innerHTML!==html)desk.innerHTML=html;}
   const board=app.querySelector('.training-profile-rank-layout .training-field-rank');
@@ -580,6 +585,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   for(const el of app.querySelectorAll('[data-fps-prop],[data-fps-paint],[data-fps-blade]'))el.addEventListener('change',()=>room?.refresh());
  }
  function leaveNewArcade(){
+  relay.leave();relayRoute=false;workshopRoute=false;
   cases.leave();room?.destroy();room=null;caseRoute=false;arenaRoute=false;
  }
  async function buyShopItem(change){
@@ -599,6 +605,12 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   });
   quizCredits=result.credits;progress=result.snapshot;
   applyLocker(quizCredits.rankMeta);
+  const visibleRelay=app.querySelector('.rw-page > .rw-machine');
+  if(visibleRelay){
+   const balance=fieldRank(progress,bank.courses,quizCredits).earned;
+   if(quizCredits.rankMeta.relay?.status==='open')visibleRelay.querySelector('[data-rw-balance]').textContent=money(balance);
+   else visibleRelay.outerHTML=renderRelay(balance,quizCredits.rankMeta.relay);
+  }
   arcade.update(fieldRank(progress,bank.courses,quizCredits).earned,quizCredits.rankMeta.boost??0,quizCredits.rankMeta.boost5??0);
   paintRankBoard();onRankChange();
  }
@@ -777,6 +789,25 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   }catch(e){bonusError=e.message;}
   finally{confirmedQuit=false;bonusBusy=false;if(trialOpen()){renderTrial({focus:requestedFocus,key:repeatKey});}}
  }
+ let workshopRoute=false,relayRoute=false;
+ const workshop=createWorkshop({app,active:()=>active()&&workshopRoute,balance:()=>fieldRank(progress,bank.courses,quizCredits).earned,locker:()=>readLocker(quizCredits.rankMeta),purchase:buyShopItem});
+ const relay=createRelay({app,current:()=>quizCredits.rankMeta?.relay,transaction:async command=>{
+  const token=epoch,expected=quizCredits.rankMeta??{};
+  const quizBank=await getRankQuizBank();
+  if(!quizBank||!relayRoute||token!==epoch)throw Error('Reopen Relay Works to read your XP.');
+  const result=await rankFileTransaction((saved,practice)=>{
+   const credits=revisionRankCredits(practice,quizBank),meta=rankCycle(practice);
+   if(meta.restoreEpoch!==expected.restoreEpoch||meta.season!==(expected.season??'')||(meta.rank??0)!==(expected.rank??0))throw Error('Rank changed. Reopen Relay Works.');
+   const before=fieldRank(saved,bank.courses,credits);
+   const {receipt,delta}=settleRelay(meta.relay,command,before.earned,meta.arcadeSeq+1,uniformDraw);
+   const next={...meta,relay:receipt,arcadeSeq:meta.arcadeSeq+1,arcadeDelta:meta.arcadeDelta+delta,arcadeEarned:legacyArcadeEarned(meta)+delta};
+   const after=rankAfter(saved,bank.courses,credits,next,before),rankMeta=settleLevelWallet(next,before,after);
+   if(!validRankCycle(rankMeta))throw Error('Cannot save this result. No XP changed.');
+   return {practice:{...practice,rankMeta},revisionAdded:1,receipt,balance:after.earned,saved,credits:{...credits,rankMeta}};
+  });
+  if(token===epoch){progress=result.saved;quizCredits=result.credits;onRankChange();}
+  return result;
+ }});
  const arcade=createXpArcadeController({app,transact:playXp,claim:claimArcadeXP,onRankChange:receipt=>{
   paintRankBoard();onRankChange();
   const level=receipt?.levelUp??0;
@@ -797,11 +828,13 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  const cargo=createCargoCabinet({app,active:()=>active()&&cargoRoute,balance:()=>fieldRank(progress,bank.courses,quizCredits).earned,locker:()=>readLocker(quizCredits.rankMeta),purchase:buyShopItem});
  const targetRange=createTargetRange({app,active:()=>active()&&rangeRoute,balance:()=>fieldRank(progress,bank.courses,quizCredits).earned,locker:()=>readLocker(quizCredits.rankMeta),purchase:buyShopItem});
  const motor=createMotorClub({app,active:()=>active()&&motorRoute,balance:()=>fieldRank(progress,bank.courses,quizCredits).earned,locker:()=>readLocker(quizCredits.rankMeta),purchase:buyShopItem});
- const shop=createXpBreakShop({app,canOpen:()=>detail==='profile'&&!arcade.isBusy(),balance:()=>fieldRank(progress,bank.courses,quizCredits).earned,locker:()=>readLocker(quizCredits.rankMeta),preview:item=>{
+ const shop=createXpBreakShop({app,canOpen:()=>detail==='profile'&&!arcade.isBusy()&&!relay.busy(),balance:()=>fieldRank(progress,bank.courses,quizCredits).earned,locker:()=>readLocker(quizCredits.rankMeta),preview:item=>{
   const current=readLocker(quizCredits.rankMeta);
   const meta=item?{...quizCredits.rankMeta,locker:{owned:[...new Set([...current.owned,item.id])],equipped:{...current.equipped,[item.slot]:item.id}}}:quizCredits.rankMeta;
   document.documentElement.toggleAttribute('data-locker-trying',!!item);
   applyLocker(meta);
+  const hub=app.querySelector('.rw-hub .locker-shop-entry small');
+  if(hub&&progress)hub.textContent=money(fieldRank(progress,bank.courses,quizCredits).earned);
   const desk=app.querySelector('[data-locker-desk]');
   if(desk&&progress)desk.innerHTML=renderDeskKit(meta,fieldRank(progress,bank.courses,quizCredits))+renderParkedCar(meta);
  },purchase:buyShopItem});
@@ -825,7 +858,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
      return {practice:nextPractice,revisionAdded:1,archiveKey:'findr-prestige-archive:'+nextMeta.season,archive:{saved,practice,archivedAt:Date.now()}};
     }
     if(rank.level<MAX_FIELD_LEVEL||rank.rank+1>=MAX_ACCEPTED_RANK)throw Error('Reach Level 15 to accept the next rank.');
-    const {walk,boost,boost5,freeSpins,detectorMisses,arcadeClaimSpins,arcadeDrySpins,arcadeLessonAnchor,...keep}=meta,rankMeta={...keep,rank:rank.rank+1,walletBase:rank.walletGross,walletLevel:1,levelCurve:0,longCurveAnchor:0,levelBase:rank.levelGross,arcadeEarned:legacyArcadeEarned(meta),arcadeSeq:meta.arcadeSeq+1};
+    const {walk,relay:oldRelay,boost,boost5,freeSpins,detectorMisses,arcadeClaimSpins,arcadeDrySpins,arcadeLessonAnchor,...keep}=meta,rankMeta={...keep,rank:rank.rank+1,walletBase:rank.walletGross,walletLevel:1,levelCurve:0,longCurveAnchor:0,levelBase:rank.levelGross,arcadeEarned:legacyArcadeEarned(meta),arcadeSeq:meta.arcadeSeq+1};
     if(!validRankCycle(rankMeta))throw Error('FINDR could not save the new rank. Nothing changed.');
     return {practice:{...practice,rankMeta},revisionAdded:1};
    });
@@ -865,13 +898,26 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   }catch(e){if(epoch===token){resetRankPlan=null;resetRankNotice=e.message;}}
   finally{libraryBusy=false;paint();if(epoch===token&&detail==='profile')app.querySelector('[data-training-action="rank-reset-open"]')?.focus({preventScroll:true});}
  }
+ function machineTabs(second){
+  return `<div class="rw-tabs"><a href="${profileRoute}">‹ Rank Profile</a><button type="button" data-shop-open="cabinet">Cabinet finishes</button>
+  <a href="${profileRoute}/arcade" ${second?'':'aria-current="page"'}>Classic Cabinet<small>3 reels · 1 line</small></a>
+  <a href="${profileRoute}/relay" ${second?'aria-current="page"':''}>Relay Works<small>5 reels · 9 lines</small></a></div>`;
+ }
  function trainingProfile(){
   const entries=bank.courses.map((c,patchIndex)=>{const at=retainedBadgeAt(progress,c,quizCredits.rankMeta?.badges);return {c,patchIndex,at,earned:at!==null};});
   const earned=entries.filter(e=>e.earned).sort(courseOrder);
   const cards=(rows)=>rows.map(({c,patchIndex,earned})=>`<a class="training-badge-card" ${earned?'data-locker-earned':''} data-panel-badge="${esc(c.id)}" href="#training/${esc(c.id)}">${courseBadge(c,{earned,patchIndex})}<strong>${esc(c.model)}</strong><small>${esc(c.title===c.model?c.manufacturer:c.title)}${c.authorSupplied?' · Imported course':''}</small></a>`).join('');
   const currentRank=fieldRank(progress,bank.courses,quizCredits),currentMeta=quizCredits.rankMeta;
-  return `<a class="training-back" href="#training">Training courses</a><header class="training-hero" data-locker-profile-banner><div class="eyebrow">FINDR / YOUR PRACTICE RECORD</div><h1>Training Profile</h1><p>Your rank and panel badges are saved on this device. No account required.</p><button class="primary findr-shop-trigger locker-shop-entry" type="button" data-shop-open>Open XP Shop</button> <a class="secondary locker-motor-entry" href="#training/@profile/garage">Motor Club Garage</a> <a class="secondary locker-motor-entry" href="#training/@profile/leaderboard">Credits leaderboard</a> <a class="secondary locker-motor-entry" href="#training/@profile/arena3d">Pulse Arena 3D</a> <a class="secondary locker-motor-entry" href="#training/@profile/cases">Skin Cases</a></header><div data-locker-desk>${deskKit()}</div><div class="training-profile-rank-layout">${renderXpGuide()}${renderFieldRank(progress,bank.courses,{open:true,...quizCredits,headerless:true})}</div>
-  ${revisionNext()}${renderAdvance()}${renderPrestige()}<div class="training-arcade-inline"><p><a class="secondary locker-motor-entry" href="#training/@profile/leaderboard">Credits leaderboard</a></p>${renderXpArcade(fieldRank(progress,bank.courses,quizCredits).earned,quizCredits.rankMeta?.boost??0,quizCredits.rankMeta?.collectorXP??0,quizCredits.rankMeta?.collectorCount??0,quizCredits.rankMeta?.boost5??0,quizCredits.rankMeta?.logoOddsCount??0,quizCredits.rankMeta?.arcadeWinStreak??0,quizCredits.rankMeta?.freeSpins??0,regularMatchBp(arcadeBadges(progress,quizCredits.rankMeta)),quizCredits.rankMeta?.detectorMisses??0,currentMeta?.arcadeClaimSpins??0,currentRank.rank,arcadeBombBp(currentMeta?.arcadeDrySpins,currentRank.rank,currentRank.cleared,currentMeta?.arcadeLessonAnchor))}<div class="training-walk-host">${bonusSummary()}</div><p><a href="#quizzes">Practise a quiz</a> · <a href="#training">Choose a panel course</a></p></div>
+  return `<a class="training-back" href="#training">Training courses</a><header class="training-hero" data-locker-profile-banner><div class="eyebrow">FINDR / YOUR PRACTICE RECORD</div><h1>Training Profile</h1><p>Your rank and panel badges are saved on this device. No account required.</p><div class="rw-hub">${[
+  ['arcade','Arcade','Two cabinets','M4 5h16v11H4zM8 9v3m4-3v3m4-3v3M4 20h16'],
+  ['shop','XP Shop',money(currentRank.earned),'M4 8h16l1 13H3zM8 10V6a4 4 0 0 1 8 0v4'],
+  ['break-room','Break Room','Your workshop','M3 8h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 9h2a3 3 0 0 1 0 6h-2M7 3v2m5-2v2'],
+  ['garage','Motor Club','Showroom & drive','M3 11l3-6h12l3 6v7H3zM3 11h18M6 14h2m8 0h2M5 18v2m14-2v2']
+ ].map(([route,name,hint,path])=>{
+  const tag=route==='shop'?'button':'a';
+  return `<${tag} ${tag==='a'?'href="'+profileRoute+'/'+route+'"':'type="button" class="locker-shop-entry" data-shop-open'}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${path}"/></svg><b>${name}</b><small>${hint}</small></${tag}>`;
+ }).join('')}</div><a class="secondary locker-motor-entry" href="#training/@profile/leaderboard">Credits leaderboard</a> <a class="secondary locker-motor-entry" href="#training/@profile/arena3d">Pulse Arena 3D</a> <a class="secondary locker-motor-entry" href="#training/@profile/cases">Skin Cases</a></header><div data-locker-desk>${deskKit()}</div><div class="training-profile-rank-layout">${renderXpGuide()}${renderFieldRank(progress,bank.courses,{open:true,...quizCredits,headerless:true})}</div>
+  ${revisionNext()}${renderAdvance()}${renderPrestige()}<div class="training-arcade-inline">${machineTabs(false)}${renderXpArcade(fieldRank(progress,bank.courses,quizCredits).earned,quizCredits.rankMeta?.boost??0,quizCredits.rankMeta?.collectorXP??0,quizCredits.rankMeta?.collectorCount??0,quizCredits.rankMeta?.boost5??0,quizCredits.rankMeta?.logoOddsCount??0,quizCredits.rankMeta?.arcadeWinStreak??0,quizCredits.rankMeta?.freeSpins??0,regularMatchBp(arcadeBadges(progress,quizCredits.rankMeta)),quizCredits.rankMeta?.detectorMisses??0,currentMeta?.arcadeClaimSpins??0,currentRank.rank,arcadeBombBp(currentMeta?.arcadeDrySpins,currentRank.rank,currentRank.cleared,currentMeta?.arcadeLessonAnchor))}<div class="training-walk-host">${bonusSummary()}</div><p><a href="#quizzes">Practise a quiz</a> · <a href="#training">Choose a panel course</a></p></div>
   <section class="training-badge-shelf" aria-labelledby="training-rank-files-title"><h2 id="training-rank-files-title">Rank backup</h2><p>Back up your rank, XP, training courses and packs, badges, quiz and mock history, arcade progress and XP Shop unlocks. Restoring replaces this profile with the file you choose. Manuals and standalone emulator settings stay here. No account or upload needed.</p><p><strong>Separate revision courses:</strong> British Standards, BAFE and SSAIB revision progress, mock results and case drafts stay in this browser and are not included in this file. Use Download my case notes inside a case for a readable copy of your draft.</p><div class="inline-actions">${button('rank-backup','Backup rank file')}${button('rank-restore','Restore rank file')} ${button('rank-recovery','Download pre-restore copy')}<input id="training-rank-file" type="file" accept=".json,application/json" hidden></div>
   ${rankRestorePlan?`<div class="training-prestige-confirm" aria-label="Confirm profile restore"><p><strong>${esc(rankRestorePlan.name)}</strong> will replace your current training, rank and revision progress. You’ll keep a recovery copy of the previous profile on this device.</p>${rankRestorePlan.data.version<4?'<p>This older save contains rank and completion records only. Detailed lesson sessions or quiz and mock attempts that aren’t in the file can’t be restored.</p>':''}<p>${button('rank-restore-confirm','Replace profile with this save','',true)} ${button('rank-restore-cancel','Cancel restore')}</p></div>`:''}
   <p role="status" aria-live="polite">${esc(rankNotice)}</p></section>
@@ -1020,7 +1066,9 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  function conflictBanner(){
   return saveConflict?`<div class="training-save has-error" role="alert"><p>${esc(error)}</p><button type="button" class="secondary" data-training-action="open-saved-progress" ${busy?'disabled':''}>Open saved progress</button></div>`:'';
  }
- function paint(){if((courseId==="@standards"||courseId==="@schemes")||!active()||!bank||!state()||surpriseTick||trialOpen())return;if(motorRoute){motor.draw();return;}if(boardRoute){creditsBoard.view();return;}if(arenaRoute){renderRoom();return;}if(caseRoute){cases.draw();return;}if(rangeRoute){targetRange.draw();return;}if(cargoRoute){cargo.draw();return;}const faceZoom=app.querySelector('.training-fire-face')?.dataset.trainingFaceZoom;const viewportSelectors=['.xfp-face-viewport','.twinflex-face-viewport','.cfp-viewport','.sigma-viewport','.minerva-face-viewport','.training-fire-face','.gent-keyboard'];const scrolls=viewportSelectors.map(selector=>({selector,exists:!!app.querySelector(selector),x:app.querySelector(selector)?.scrollLeft||0,y:app.querySelector(selector)?.scrollTop||0}));const c=course(),openQuestion=app.querySelector('.training-question-panel[open]')?app.querySelector('[data-training-task-id]')?.dataset.trainingTaskId:null;try{app.innerHTML=`<section class="training-page" data-training-saving="${busy||!!pending}" data-training-course-id="${esc(c?.id||'')}">${conflictBanner()}${detail==='profile'?trainingProfile():detail==='surprise-home'?strictEntry():detail==='surprise-play'?strictLesson(strictCourse()):courseId&&!c?'<h1>Course not found</h1><a href="#training">Browse training</a>':c?(detail==='session'?lesson(c):outline(c)):landing()}${saveConflict?'':saveStatus()}</section>`;if(faceZoom)applyTrainingFaceZoom(app.querySelector('.training-fire-face'),faceZoom);for(const saved of scrolls){const viewport=app.querySelector(saved.selector);if(viewport){if(saved.exists){viewport.scrollLeft=saved.x;viewport.scrollTop=saved.y;}else{const first=viewport.querySelector('[data-training-key]:not([disabled])');if(first){const box=first.getBoundingClientRect(),outer=viewport.getBoundingClientRect();viewport.scrollLeft=Math.max(0,box.left-outer.left-(outer.width-box.width)/2);}}}}coach.decorate();if(!coach.active())markGuidedKey();if(openQuestion&&app.querySelector('[data-training-task-id]')?.dataset.trainingTaskId===openQuestion){const details=app.querySelector('.training-question-panel');if(details)details.open=true;}}catch(e){error=e.message;app.innerHTML=`<section class="training-page"><h1>Let’s reopen this lesson.</h1><p role="alert">${esc(error)}</p><a class="secondary" href="#training/${esc(c?.id||'')}">Course overview</a>${c&&getSession(state(),c)?button('confirm-reset','Restart this lesson safely'): ''}</section>`;}}
+ function paint(){if((courseId==="@standards"||courseId==="@schemes")||!active()||!bank||!state()||surpriseTick||trialOpen())return;if(workshopRoute){workshop.draw();return;}
+ if(relayRoute){app.innerHTML='<section class="training-page rw-page">'+machineTabs(true)+renderRelay(fieldRank(progress,bank.courses,quizCredits).earned,quizCredits.rankMeta?.relay)+'</section>';return;}
+ if(motorRoute){motor.draw();return;}if(boardRoute){creditsBoard.view();return;}if(arenaRoute){renderRoom();return;}if(caseRoute){cases.draw();return;}if(rangeRoute){targetRange.draw();return;}if(cargoRoute){cargo.draw();return;}const faceZoom=app.querySelector('.training-fire-face')?.dataset.trainingFaceZoom;const viewportSelectors=['.xfp-face-viewport','.twinflex-face-viewport','.cfp-viewport','.sigma-viewport','.minerva-face-viewport','.training-fire-face','.gent-keyboard'];const scrolls=viewportSelectors.map(selector=>({selector,exists:!!app.querySelector(selector),x:app.querySelector(selector)?.scrollLeft||0,y:app.querySelector(selector)?.scrollTop||0}));const c=course(),openQuestion=app.querySelector('.training-question-panel[open]')?app.querySelector('[data-training-task-id]')?.dataset.trainingTaskId:null;try{app.innerHTML=`<section class="training-page" data-training-saving="${busy||!!pending}" data-training-course-id="${esc(c?.id||'')}">${conflictBanner()}${detail==='profile'?trainingProfile():detail==='surprise-home'?strictEntry():detail==='surprise-play'?strictLesson(strictCourse()):courseId&&!c?'<h1>Course not found</h1><a href="#training">Browse training</a>':c?(detail==='session'?lesson(c):outline(c)):landing()}${saveConflict?'':saveStatus()}</section>`;if(faceZoom)applyTrainingFaceZoom(app.querySelector('.training-fire-face'),faceZoom);for(const saved of scrolls){const viewport=app.querySelector(saved.selector);if(viewport){if(saved.exists){viewport.scrollLeft=saved.x;viewport.scrollTop=saved.y;}else{const first=viewport.querySelector('[data-training-key]:not([disabled])');if(first){const box=first.getBoundingClientRect(),outer=viewport.getBoundingClientRect();viewport.scrollLeft=Math.max(0,box.left-outer.left-(outer.width-box.width)/2);}}}}coach.decorate();if(!coach.active())markGuidedKey();if(openQuestion&&app.querySelector('[data-training-task-id]')?.dataset.trainingTaskId===openQuestion){const details=app.querySelector('.training-question-panel');if(details)details.open=true;}}catch(e){error=e.message;app.innerHTML=`<section class="training-page"><h1>Let’s reopen this lesson.</h1><p role="alert">${esc(error)}</p><a class="secondary" href="#training/${esc(c?.id||'')}">Course overview</a>${c&&getSession(state(),c)?button('confirm-reset','Restart this lesson safely'): ''}</section>`;}}
  async function settleCourseWallet(before){
   const quizBank=await getRankQuizBank();
   if(!quizBank)return null;
@@ -1186,7 +1234,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   if(action==='next'){guideText='';guideKey='';await commit(await ensureSnapshot(markRetake(nextTask(state(),c),c),c),{focusTask:true});return;}
   if(['hint','guide','solution'].includes(action)){const contextEpoch=epoch,taskId=task.id;await commit(recordHelp(state(),c,action));if(action==='guide'&&task.kind==='practical'&&!pending&&epoch===contextEpoch&&currentTask(state(),c)?.id===taskId){busy=true;paint();try{const hint=await findSimulationHint(task,attempt.simulatorState||createSimulation(task));if(epoch===contextEpoch&&currentTask(state(),c)?.id===taskId){guideKey=hint?.key||'';guideText=hint?`Next, choose “${hint.label}”. Then look at what changed.`:'Check the selected record against the task, or open the documented route below.';}}finally{busy=false;paint();const target=markGuidedKey();if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'nearest',inline:'nearest'});}}}}
  }
- app.addEventListener('click',e=>{if(!active()||cases.handle(e)||cargo.handle(e)||targetRange.handle(e)||creditsBoard.click(e)||motor.handle(e)||shop.handle(e)||arcade.handle(e))return;const zoom=e.target.closest('[data-training-face-action]');if(zoom&&!zoom.disabled){e.preventDefault();applyTrainingFaceZoom(zoom.closest('.training-fire-face'),zoom.dataset.trainingFaceAction);return;}const target=e.target.closest('[data-training-action],[data-training-key]');if(!target||target.disabled)return;e.preventDefault();const run=target.dataset.trainingKey?(target.closest('.findr-trial-dialog')?runTrial('key',target.dataset.trainingKey):press(target.dataset.trainingKey)):handle(target.dataset.trainingAction,target);Promise.resolve(run).catch(err=>{error=err.message;paint();});});
+ app.addEventListener('click',e=>{if(!active()||cases.handle(e)||cargo.handle(e)||targetRange.handle(e)||creditsBoard.click(e)||motor.handle(e)||shop.handle(e)||relay.handle(e)||arcade.handle(e))return;const zoom=e.target.closest('[data-training-face-action]');if(zoom&&!zoom.disabled){e.preventDefault();applyTrainingFaceZoom(zoom.closest('.training-fire-face'),zoom.dataset.trainingFaceAction);return;}const target=e.target.closest('[data-training-action],[data-training-key]');if(!target||target.disabled)return;e.preventDefault();const run=target.dataset.trainingKey?(target.closest('.findr-trial-dialog')?runTrial('key',target.dataset.trainingKey):press(target.dataset.trainingKey)):handle(target.dataset.trainingAction,target);Promise.resolve(run).catch(err=>{error=err.message;paint();});});
  async function press(key){
   if(detail==='surprise-play'){rushSound.prime();return playStrict(key);}
   if(coach.active())return coach.press(key);
@@ -1207,7 +1255,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  app.addEventListener('change',e=>{if(rangeRoute)targetRange.change?.(e);if(cargoRoute)cargo.change?.(e);});
  app.addEventListener('keydown',e=>{if(rangeRoute&&targetRange.keyboard?.(e)||cargoRoute&&cargo.keyboard?.(e))return;if(!active()||!e.target.closest('.training-panel')||e.altKey||e.ctrlKey||e.metaKey||e.key==='Tab'||(e.key==='Enter'&&e.target.closest('button')))return;if(e.target.closest('.findr-trial-dialog')){const run=bonusCurrent(),task=run&&bonusTask(run)?.task,key=task&&simulatorKey(task,e.key);if(key){e.preventDefault();void runTrial('key',key);}return;}if(coach.active()){const key=coach.keyboard(e.key);if(key){e.preventDefault();coach.press(key);}return;}const c=course(),task=c&&currentTask(state(),c);if(task?.kind!=='practical')return;const key=simulatorKey(task,e.key);if(key){e.preventDefault();press(key).catch(err=>{error=err.message;paint();});}});
  async function render(id='',view=''){
-  leaveNewArcade();shop.leave();motor.leave();creditsBoard.exit();targetRange.leave();cargo.leave();cargoRoute=id==='@profile'&&view==='classic-cargo';rangeRoute=id==='@profile'&&view==='classic-range';caseRoute=id==='@profile'&&['cases','cargo'].includes(view);arenaRoute=id==='@profile'&&['range','arena3d'].includes(view);motorRoute=id==='@profile'&&view==='garage';boardRoute=id==='@profile'&&view==='leaderboard';closeTrial();pendingTrialLevel=0;coach.reset();surpriseTick=false;forfeitAsk=false;resetRankPlan=null;resetRankNotice='';error='';if(id!=='@surprise')rushSound.stop();if(!id){courseDeck=rotateOffers('training');courseDeckReady=false;}
+  leaveNewArcade();shop.leave();motor.leave();creditsBoard.exit();workshopRoute=id==='@profile'&&view==='break-room';relayRoute=id==='@profile'&&view==='relay';targetRange.leave();cargo.leave();cargoRoute=id==='@profile'&&view==='classic-cargo';rangeRoute=id==='@profile'&&view==='classic-range';caseRoute=id==='@profile'&&['cases','cargo'].includes(view);arenaRoute=id==='@profile'&&['range','arena3d'].includes(view);motorRoute=id==='@profile'&&view==='garage';boardRoute=id==='@profile'&&view==='leaderboard';closeTrial();pendingTrialLevel=0;coach.reset();surpriseTick=false;forfeitAsk=false;resetRankPlan=null;resetRankNotice='';error='';if(id!=='@surprise')rushSound.stop();if(!id){courseDeck=rotateOffers('training');courseDeckReady=false;}
   courseId=id==='@surprise'?(view==='play'?STRICT_SURPRISE_ID:''):['shared','@profile'].includes(id)?'':id;detail=id==='@surprise'?(view==='play'?'surprise-play':'surprise-home'):id==='@profile'?'profile':id==='shared'?'shared':id===SURPRISE_ID?'session':view;guideText='';guideKey='';resetConfirm=false;const token=++epoch;
   if(id==="@standards"){standards.render(view);return;}
   if(id==="@schemes"){schemes.render(view);return;}
@@ -1217,7 +1265,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
     paint();
     if(detail==='profile'&&view==='shop'){const trigger=app.querySelector('.locker-shop-entry');if(trigger)shop.open(trigger);}
     if(detail==='profile'&&view==='arcade'){
-     const arcadeHeading=app.querySelector('#findr-arcade-title');
+     const arcadeHeading=app.querySelector('.rw-tabs');
      if(arcadeHeading){arcadeHeading.tabIndex=-1;arcadeHeading.style.scrollMarginTop=((document.querySelector('body > .header')?.getBoundingClientRect().height??0)+12)+'px';arcadeHeading.focus({preventScroll:true});arcadeHeading.scrollIntoView({block:'start',behavior:'instant'});}
     }
     if(c?.id===SURPRISE_ID&&!c.surpriseStrict&&getSession(progress,c)?.phase==='complete'&&quizCredits.rankMeta?.surprisePaid!==c.surpriseRound)await awardSurprise();

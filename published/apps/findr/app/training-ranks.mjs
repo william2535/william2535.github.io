@@ -1,4 +1,5 @@
-import {validLocker} from './xp-locker.mjs?findr_release=foundry-glasshouse';
+import {validReceipt} from './xp-relay-engine.mjs';
+import {validLocker} from './xp-locker.mjs?findr_release=relay-works';
 import {paperScore} from './fess-paper-engine.mjs';
 import {lessonSummary,creditedTrainingTaskIds,getQuizRounds} from './training-engine.mjs?findr_release=course-task-xp';
 // Original FINDR Training artwork. This ladder is separate from Hub video XP.
@@ -109,7 +110,7 @@ export function arcadeClaimProgress(value){
  return {spins,xp:spins+Math.max(0,spins-4)+Math.max(0,spins-8),ready:spins===ARCADE_CLAIM_SPINS};
 }
 export function validRankCycle(m){
- return !!m&&validLocker(m.locker)&&Number.isSafeInteger(m.prestige)&&m.prestige>=0&&m.prestige<=3999&&
+ return !!m&&(m.relay===undefined||validReceipt(m.relay))&&validLocker(m.locker)&&Number.isSafeInteger(m.prestige)&&m.prestige>=0&&m.prestige<=3999&&
  typeof m.season==='string'&&(m.prestige===0?m.season==='':/^[a-z0-9-]{8,80}$/i.test(m.season))&&
  Number.isSafeInteger(m.arcadeSeq)&&m.arcadeSeq>=0&&m.arcadeSeq<=10000000&&
  Number.isSafeInteger(m.arcadeDelta)&&m.arcadeDelta>=-m.arcadeSeq*25000&&m.arcadeDelta<=Math.min(100000000000,m.arcadeSeq*2525000)&&

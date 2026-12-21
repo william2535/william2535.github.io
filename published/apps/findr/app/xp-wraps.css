@@ -11,3 +11,51 @@
 .motor-render-mode select{width:auto;max-width:100%;background:#101a2b;color:#f8fbff;border:1px solid #56718f;border-radius:.6rem;padding:.42rem .65rem;min-height:44px}
 
 .motor-wraps .motor-photo{margin-top:.75rem;min-height:44px}
+
+/* Club showroom. Keep the paint strip in reach of the model on phones. */
+.motor-club .motor-links{align-items:center;gap:12px;margin:0 0 6px}
+.motor-club .motor-links a{display:flex;align-items:center;min-height:44px;text-decoration:none;font:650 .83rem system-ui;color:#d7e3f6}
+.motor-club .motor-links a:first-child{margin-right:auto;color:#ffd57a}
+.motor-club .motor-hero{padding:12px 16px;position:relative;overflow:hidden;background:repeating-linear-gradient(115deg,#748bb008 0 4px,transparent 4px 8px),radial-gradient(ellipse at 68% -60%,#42618a,transparent 78%),#0b131f;border-color:#3a4c65}
+.motor-club .motor-hero:before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:#ffd882}
+.motor-club .motor-hero h1{font-size:clamp(1.52rem,6vw,2.5rem);color:#fff}
+.motor-club .motor-detail,.motor-club .motor-roster{background:linear-gradient(148deg,#171e2b,#0b1018);border-color:#303d52}
+.motor-club .motor-roster button{background:#141f30;border-color:#2c3b53}
+.motor-club .motor-roster button[aria-pressed=true]{border-color:#f8cd7e;background:#2a2a30;box-shadow:inset 3px 0 #ffc468}
+.motor-club .motor-roster button strong{overflow-wrap:anywhere}
+.motor-club .town-showroom{padding:0}
+.motor-club .town-showroom__head small{color:#c2d7f5}
+.motor-club .town-showroom__head h3{margin-bottom:0}
+.motor-club .town-showroom__bay{margin:.5rem 0;border-color:#405572}
+.motor-club .town-showroom__bay figcaption{font-size:.58rem;letter-spacing:.11em;color:white;text-shadow:0 1px 4px black}
+.motor-club .town-showroom__stats{margin:0}
+.motor-club .town-showroom__stats div{background:#111a28;border-color:#2b384b}
+.motor-club summary{cursor:pointer;min-height:44px;line-height:44px;font-size:.84rem;color:#b7cdeb}
+.motor-club .motor-wraps{margin:0;background:none;border:none;padding:0}
+.motor-wraps__head{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.motor-wraps__head span{font-size:.77rem;color:#ffdf96}
+.motor-club .motor-wraps__grid{display:flex;gap:6px;overflow-x:auto;padding:3px 1px 7px;margin:0;scrollbar-width:thin;scroll-padding-inline:8px}
+.motor-club .motor-wraps__grid button{min-width:102px;display:grid;grid-template-columns:1fr;grid-template-rows:22px auto;gap:4px;font-size:.71rem;line-height:1.1;padding:5px}
+.motor-club .motor-wraps__grid button i{width:100%}
+.motor-club .motor-wraps__status{margin:2px 0 4px!important;font-size:.82rem}
+.motor-club .motor-wraps__status strong{color:#ffdf96}
+.motor-club .motor-fitting,.motor-club .motor-actions{display:flex;gap:8px;padding:0;margin:6px 0}
+.motor-club .motor-fitting button,.motor-club .motor-actions button,.motor-options button{border-radius:10px;min-height:46px;padding:8px 10px;cursor:pointer;font-size:.88rem;font-weight:750}
+.motor-club .motor-primary{flex:1;background:#ffcf74;border:1px solid #ffd794;color:#100e09}
+.motor-club [data-motor-action][hidden]{display:none}
+.motor-club .motor-options{border-top:1px solid #2a3b50;font-size:.8rem}
+.motor-club .motor-notice:empty{display:none}
+@media(max-width:660px){
+ .motor-club{padding-top:0}
+ .motor-club .motor-roster{padding:4px}
+ .motor-club .motor-roster h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .motor-club .motor-roster button{margin:0;min-width:144px;min-height:54px}
+ .motor-club .motor-panel{margin-top:8px;gap:8px}
+ .motor-club .motor-kicker,.motor-club .motor-balance span{font-size:.6rem;letter-spacing:.08em}
+ .motor-club .motor-hero{padding:8px 12px}
+ .motor-club .town-showroom__bay{height:clamp(165px,24vh,240px);min-height:165px}
+ .motor-club .motor-detail{padding:9px}
+ .motor-club .town-showroom__stats div{padding:5px 2px}
+ .motor-club .town-showroom__stats dt{font-size:.7rem}
+ .motor-club .motor-wraps__grid button{min-width:92px}
+}

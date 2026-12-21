@@ -3,14 +3,20 @@ import {VEHICLE_WRAPS} from './xp-wraps.mjs?findr_release=marshwick-wraps';
 import {CASE_SKINS} from './xp-cases.mjs?findr_release=metal-finishes';
 import {CARGO_ITEMS} from './xp-cargo.mjs?findr_release=range-and-road';
 import {RANGE_ITEMS} from './xp-range.mjs?findr_release=range-and-road';
-import {GARAGE_ITEMS,renderGarageArt} from './xp-town-drive.mjs?findr_release=coachbuilt';
+import {GARAGE_ITEMS,renderGarageArt} from './xp-town-drive.mjs?findr_release=relay-works';
 import {STUDIO_ITEMS} from './xp-studio-catalog.mjs?findr_release=studio-500';
 import {AMBIENT_ITEMS} from './xp-ambient-styles.mjs?findr_release=studio-500';
 export const shelves=Object.freeze({
- theme:'App skins',texture:'Backgrounds',nav:'Navigation',finish:'Buttons',cabinet:'Cabinets',
+ theme:'App skins',texture:'Backgrounds',nav:'Navigation',finish:'Buttons',cabinet:'Cabinets',room:'Workshop lighting',
  banner:'Animated banners',frame:'Rank frames',meter:'Progress bars',badge:'Badge cases',kit:'Desk perks',label:'Title plates',ambient:'Animated backgrounds',garage:'Garage',range:'Target Range',cargo:'Cargo',casepaint:'Projector skins',caseblade:'Blade finishes'
 });
 const inventory=[
+ ['cabinet-sunrise','cabinet','Sunrise · Copper bus',160,'Copper rails and concentric sunrise engraving on both arcade machines.','#ffc08c','#542011','dawn-rails'],
+ ['room-sunrise','room','Sunrise · Early shift',120,'Warm work lamps and sunrise light across the panel bench.','#ff8a52','#54271f'],
+ ['cabinet-blizzard','cabinet','Blizzard · Frost line',230,'A polar glass fascia, cut crystal grain and bright cyan trim for both machines.','#91f4ff','#0b3b55','frost-cut'],
+ ['room-blizzard','room','Blizzard · Cold store',180,'Icy blue workshop lighting with frost on the windows.','#80e2ff','#16354a'],
+ ['cabinet-blackout','cabinet','Blackout · Oscillator',300,'Violet oscillations, scan lines and a pulse of light on both machines.','#d8abff','#32164f','oscillator'],
+ ['room-blackout','room','Blackout · Night shift',240,'Purple night lights over a dark workshop.','#b394ff','#211a3d'],
  ['blueprint','theme','Blueprint OLED',450,'Ice-blue navigation and action highlights.','#91deff','#061522'],
  ['ember','theme','Ember Watch',550,'Warm copper-orange accents over near-black.','#ffae84','#20100e'],
  ['violet','theme','Night Callout',650,'Ultraviolet accents for the late shift.','#d6b6ff','#171026'],
@@ -166,6 +172,9 @@ export function lockerChange(meta,{type,id,slot,wrap},balance){
  return {cost:0,locker:{...locker,equipped}};
 }
 const geometry={
+ 'dawn-rails':(a,b)=>`linear-gradient(90deg,${a} 0 2px,transparent 2px 5px,${b} 5px 7px,transparent 7px calc(100% - 7px),${b} calc(100% - 7px) calc(100% - 5px),transparent calc(100% - 5px) calc(100% - 2px),${a} calc(100% - 2px)),repeating-radial-gradient(circle at 50% 0,transparent 0 11px,${a} 12px,${b} 13px,transparent 14px 19px)`,
+ 'frost-cut':(a,b)=>`linear-gradient(132deg,transparent 20%,${a} 23%,transparent 40%,${b} 67%,transparent 68%),conic-gradient(from 35deg at 70% 55%,${b},transparent 30%,${a} 31%,transparent 51%,${b} 52%,transparent 72%,${a} 73%,transparent) 0 0 / 40px 32px`,
+ 'oscillator':(a,b)=>`repeating-linear-gradient(0deg,${b} 0 1px,transparent 1px 4px),repeating-radial-gradient(ellipse at 50% 40%,transparent 0 8px,${a} 9px,transparent 10px 16px) 0 0 / 82px 40px`,
  "seed-fans":(a,b)=>`radial-gradient(ellipse at 50% 110%,transparent 31%,${a} 33% 37%,transparent 39% 54%,${b} 56% 60%,transparent 62%) 0 0 / 36px 20px,radial-gradient(ellipse at 50% 110%,transparent 33%,${b} 35% 38%,transparent 40%) 18px 10px / 36px 20px`,
  "folded-leaves":(a,b)=>`repeating-linear-gradient(140deg,transparent 0 6px,${a} 6px 7px,transparent 7px 15px),repeating-linear-gradient(40deg,transparent 0 6px,${b} 6px 7px,transparent 7px 15px),linear-gradient(90deg,transparent 49%,${b} 50% 51%,transparent 52%)`,
  "fern-tab":(a,b)=>`radial-gradient(ellipse at 22% 20%,${a} 0 13%,transparent 15%) 0 0 / 22px 12px,radial-gradient(ellipse at 72% 79%,${b} 0 15%,transparent 17%) 6px 0 / 22px 12px,repeating-linear-gradient(90deg,transparent 0 11px,${b} 11px 12px,transparent 12px 22px)`,

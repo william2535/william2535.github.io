@@ -51,16 +51,16 @@ export function renderGarageView(id,owned){
  const c=carOf(id);if(!c)return '';
  const specs=garageDrivingSpecs(id);
  return `<section class="town-showroom" data-garage-showroom="${c.id}" aria-label="${c.name} inspection">
- <div class="town-showroom__head"><div><small>FINDR MOTOR CLUB · VEHICLE INSPECTION</small><h3>${c.name}</h3></div><span>${owned?'In your garage':'Available to unlock'}</span></div>
+ <div class="town-showroom__head"><div><small>${c.kind}</small><h3>${c.name}</h3></div><span>${owned?'Owned':'Locked'}</span></div>
  <figure class="town-showroom__bay" style="--garage-ink:${c.ink};--garage-panel:${c.surface}">${renderGarageArt(c.id)}<figcaption>TOP VIEW · ${c.kind}</figcaption></figure>
- <p>${c.note}</p>
+ 
  <dl class="town-showroom__stats" aria-label="Marshwick driving specs">
  <div><dt>Top speed</dt><dd data-drive-spec="top">${specs.top} mph</dd></div>
  <div><dt>Launch</dt><dd data-drive-spec="launch">${specs.launch} mph</dd></div>
  <div><dt>Verge speed</dt><dd data-drive-spec="verge">${specs.verge}%</dd></div>
  </dl>
- <p class="town-showroom__small">Marshwick only. Launch is speed after 0.5 s from rest. Verge speed is the share of top speed you keep off the road.</p>
- <p class="town-showroom__small">${owned?'Drive this car from your garage.':'Unlock with XP to drive it around Marshwick.'}</p>
+ <details class="town-showroom__more"><summary>Driving notes</summary><p>${c.note}</p><p class="town-showroom__small">Marshwick only. Launch is speed after 0.5 s from rest. Verge speed is the share of top speed you keep off the road.</p>
+ </details>
  <button class="findr-shop__back" type="button" data-shop-back>Back to shop</button></section>`;
 }
 export function renderTownDrive(id){
@@ -185,7 +185,8 @@ export async function makeGarageStill(doc,id,wrap){
  return new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
 }
 export function mountGarageShowcase(element,id,{wrap=null,graphics=garageQuality()}={}){
- const base=carOf(id),model=base&&wrap?.pattern?{...base,wrap}:base;
+ const base=carOf(id);
+ let model=base&&wrap?.pattern?{...base,wrap}:base;
  if(!element||!model)return ()=>{};
  const doc=element.ownerDocument,win=doc.defaultView;
  const existing=element.matches?.('canvas')?element:element.querySelector?.('[data-garage-showcase-canvas]');
@@ -231,7 +232,14 @@ export function mountGarageShowcase(element,id,{wrap=null,graphics=garageQuality
  const handlers=[[canvas,'pointerdown',down],[canvas,'pointermove',move],[canvas,'pointerup',up],[canvas,'pointercancel',up],[canvas,'lostpointercapture',up],[canvas,'keydown',keyboard],[motion,'change',preference],[doc,'visibilitychange',visibility]];
  handlers.forEach(([target,event,handler])=>target.addEventListener(event,handler));
  resize();viewport();
- return ()=>{if(dead)return;dead=true;stop();win.cancelAnimationFrame(resizeFrame);observer.disconnect();intersection?.disconnect();win.cancelAnimationFrame(viewportFrame);doc.removeEventListener('scroll',queueViewport,true);win.removeEventListener('resize',queueViewport);handlers.forEach(([target,event,handler])=>target.removeEventListener(event,handler));if(!existing)canvas.remove();};
+ const dispose=()=>{if(dead)return;dead=true;stop();win.cancelAnimationFrame(resizeFrame);observer.disconnect();intersection?.disconnect();win.cancelAnimationFrame(viewportFrame);doc.removeEventListener('scroll',queueViewport,true);win.removeEventListener('resize',queueViewport);handlers.forEach(([target,event,handler])=>target.removeEventListener(event,handler));if(!existing)canvas.remove();};
+ // Keep the angle, focus and animation loop while sampling finishes.
+ dispose.setWrap=next=>{
+  if(dead)return;
+  model=next?.pattern?{...base,wrap:next}:base;
+  draw();
+ };
+ return dispose;
 }
 export function mountTownDrive(element,id,{wrap=null,graphics=garageQuality()}={}){
  const base=carOf(id),c=base&&wrap?.pattern?{...base,wrap}:base,el=element?.matches?.('[data-shop-drive-scene]')?element:element?.querySelector?.('[data-shop-drive-scene]');

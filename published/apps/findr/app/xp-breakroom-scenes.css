@@ -48,3 +48,43 @@
 @keyframes br-fx-drop{0%{opacity:0;transform:translateY(-5px)}22%{opacity:1}100%{opacity:0;transform:translate(25px,54px) rotate(36deg)}}
 @keyframes br-fx-pop{0%,100%{opacity:0;transform:scale(.7)}40%{opacity:1;transform:scale(1.15)}}
 @keyframes br-fx-stretch{0%,100%{opacity:0;transform:scaleY(.25)}52%{opacity:1;transform:scaleY(1.25)}}
+
+/* Rank → Break Room */
+.fw-illustration{display:block;width:100%;height:auto;font-family:system-ui,sans-serif}
+.fw-room{max-width:1130px;margin:auto;color:#f4f5fa;padding:4px 0 24px}
+.fw-room nav,.fw-room header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fw-room nav a{display:flex;align-items:center;min-height:44px;font:650 .84rem system-ui;text-decoration:none;color:#d6deea}
+.fw-room nav a:first-child{margin-right:auto;color:var(--fw-light)}
+.fw-room header{margin:8px 0 16px}
+.fw-room h1,.fw-room h2{margin:0;color:#fff;line-height:1.05}
+.fw-room h1{font-size:clamp(1.6rem,6.8vw,3rem);letter-spacing:-.04em}
+.fw-room h2{font-size:1.25rem}
+.fw-room header strong{font-size:clamp(.84rem,3.7vw,1.1rem);color:var(--fw-light);font-variant-numeric:tabular-nums}
+.fw-floor{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.fw-window{overflow:hidden;border-radius:16px;border:1px solid #576173;box-shadow:0 9px 28px #000a}
+.fw-links{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}
+.fw-links a,.fw-room button,.fw-row select{box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:#e7eef4;background:#181e27;border:1px solid #414955;border-radius:10px;padding:8px;min-height:46px;text-decoration:none;text-align:center;font:650 .82rem/1.17 system-ui;cursor:pointer}
+.fw-links a{box-shadow:inset 0 2px #fff1}
+.fw-links a:last-child,.fw-room .fw-break{color:var(--fw-light)}
+.fw-room .fw-break{width:100%;justify-content:flex-start;gap:10px;background:linear-gradient(110deg,#191b20,#111319);padding-inline:14px}
+.fw-break span{margin-left:auto;font-size:1.4rem}
+.fw-room :is(a,select,button):focus-visible{outline:2px solid #fff;outline-offset:3px}
+.fw-room :is(a,button,select):hover{border-color:var(--fw-light)}
+.fw-locker{min-width:0;background:linear-gradient(155deg,#181d23,#0b0e13 65%);border:1px solid #343b46;border-radius:16px;padding:clamp(14px,2.5vw,22px)}
+.fw-locker p{font-size:.84rem;margin:6px 0;color:#c4cbd7}
+.fw-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:end;border-top:1px solid #343b46;padding-top:12px;margin-top:12px}
+.fw-row label{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;font-size:.8rem;color:#c3c8d3;font-weight:600}
+.fw-row select{width:100%;text-align:left;color:#fff;background:#0d1015;font-size:1rem;white-space:nowrap;text-overflow:ellipsis}
+.fw-row select:disabled{opacity:.85;cursor:default}
+.fw-row button{color:var(--fw-light);padding-inline:12px}
+.fw-row p{grid-column:1/-1;margin:0;font-size:.78rem}
+[data-fw-message]:not(:empty){margin-top:12px;color:var(--fw-light);font-size:.84rem}
+@media(min-width:880px){.fw-floor{grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr)}}
+
+
+.fw-room nav a{padding-inline:4px}
+.fw-room .locker-parked{padding:9px 12px;margin:10px 0 0;background:#10151d;border-color:#343b46}
+.fw-room .locker-parked .locker-preview-car{max-width:55px}
+.fw-room .locker-parked small{font-size:.61rem}
+.fw-room .locker-parked .secondary{margin-left:auto;padding:.4rem .5rem;min-height:44px;font-size:.78rem}
+@media(max-width:375px){.fw-room nav a{font-size:.76rem}}
