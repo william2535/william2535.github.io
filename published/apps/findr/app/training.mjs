@@ -19,7 +19,7 @@ import {ARCADE_CLAIM_SPINS,arcadeClaimReward,arcadeBombBp} from './training-rank
 import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotResult,settleArcadeSpin,arcadeFreeSpinTerms,freeSpinXP,toolScatter,uniformDraw} from './xp-arcade.mjs?findr_release=classic-oled';
 import {setting as readRankSetting,openDB as openRankDB} from './db.mjs';
 import {FESS_STORE_KEY,validateFessStore,emptyFessStore} from './fess-mock-engine.mjs?findr_release=first-shot';
-import {renderFieldRank,renderXpGuide,lessonRankXP,courseTaskXP,courseRoundXP,fieldRank,fieldRankTitle,courseRankXP,renderXpRosette,quizRankIds,paperRankIds,revisionRankCredits,rotateOffers,courseOfferRows,courseFire,lockCourseOffer,backupCourseAwards,restoreCourseAwards,quickMockRankIds,savedRevisionXP,rankCycle,validRankCycle,romanPrestige,MAX_FIELD_LEVEL,MAX_ACCEPTED_RANK,isPrestigeReady,legacyArcadeEarned,bonusLevelAward,settleLevelWallet,restartRankMeta,rankAfter,prestigeXpTarget} from './training-ranks.mjs?findr_release=relay-works';
+import {renderFieldRank,renderXpGuide,lessonRankXP,courseTaskXP,courseRoundXP,fieldRank,fieldRankTitle,courseRankXP,renderXpRosette,quizRankIds,paperRankIds,revisionRankCredits,rotateOffers,courseOfferRows,courseFire,lockCourseOffer,backupCourseAwards,restoreCourseAwards,quickMockRankIds,savedRevisionXP,rankCycle,validRankCycle,romanPrestige,MAX_FIELD_LEVEL,MAX_ACCEPTED_RANK,isPrestigeReady,legacyArcadeEarned,bonusLevelAward,settleLevelWallet,rankAfter,prestigeXpTarget} from './training-ranks.mjs?findr_release=relay-works';
 import {createCoach,explain} from './training-coach.mjs?findr_release=0.47.9-training-practice';
 import {renderCourseMenuDrills,renderCoursePriorityPractice,prepareCourseMenuMap} from './training-menu-map.mjs';
 import {createTrainingFeedback} from './training-feedback.mjs';
@@ -871,30 +871,43 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  }
  let resetRankPlan=null,resetRankNotice='';
  function renderRankReset(){
-  return `<section class="training-prestige" id="training-rank-reset" aria-labelledby="training-rank-reset-title"><h2 id="training-rank-reset-title">Fresh start</h2><p>Go back to Rank 1, Level 1 and 0 spendable XP. Keep your Prestige, badges, training, quiz and mock history, emulator progress and shop unlocks.</p>
+  return `<section class="training-prestige" id="training-rank-reset" aria-labelledby="training-rank-reset-title"><h2 id="training-rank-reset-title">Fresh start</h2><p>Start over at Rank 1, Level 1 and 0 XP. Reset your whole rank profile on this device.</p>
   <p role="status">${esc(resetRankNotice)}</p>
-  ${resetRankPlan?`<div class="training-prestige-confirm" role="group" aria-label="Confirm fresh start"><p><strong>This clears your current rank, XP and arcade boosts.</strong> Already-earned XP won’t be added back. Back up your rank file first if you want to keep a copy.</p><p>${button('rank-reset-confirm','Reset rank and XP','',true)} ${button('rank-reset-cancel','Cancel')} ${button('rank-backup','Back up rank first')}</p></div>`:button('rank-reset-open','Fresh start','aria-expanded="false"')}</section>`;
+  ${resetRankPlan?`<div class="training-prestige-confirm" role="group" aria-label="Confirm fresh start"><p><strong>This removes XP, Prestige, badges, training progress, quiz and mock history, arcade progress and XP Shop purchases, including cars, skins and equipped items.</strong></p><p>Manuals, installed course packs, standalone emulator settings, separate EPA and revision workbooks, and posted leaderboard entries are not changed. Download a backup if you want a copy you can keep.</p><p>${button('rank-reset-confirm','Reset full profile','',true)} ${button('rank-reset-cancel','Cancel')} ${button('rank-backup','Back up rank first')}</p></div>`:button('rank-reset-open','Fresh start','aria-expanded="false" '+(libraryBusy?'disabled':''))}</section>`;
+ }
+ async function openRankReset(){
+  if(detail!=='profile'||disabled()||arcade.isBusy()||relay.busy())return;
+  const token=epoch;
+  libraryBusy=true;resetRankNotice='';
+  try{
+   const {progress:saved,practice}=await rankFileTransaction();
+   if(token===epoch)resetRankPlan={epoch:token,saved,practice};
+  }catch(e){if(token===epoch)resetRankNotice=e.message||'The profile could not be read. Nothing changed.';}
+  finally{libraryBusy=false;if(token===epoch){paint();app.querySelector('[data-training-action="rank-reset-cancel"]')?.focus({preventScroll:true});}}
  }
  async function confirmRankReset(){
-  if(detail!=='profile'||!resetRankPlan||resetRankPlan.epoch!==epoch||disabled())return;
+  if(detail!=='profile'||!resetRankPlan||resetRankPlan.epoch!==epoch||disabled()||arcade.isBusy()||relay.busy())return;
   const token=epoch,plan=resetRankPlan;
-  libraryBusy=true;resetRankNotice='Resetting your rank…';paint();
+  libraryBusy=true;resetRankNotice='Resetting your rank profile…';paint();
   try{
    const quizBank=await getRankQuizBank();
-   if(!quizBank)throw Error('Your rank could not be loaded. Nothing changed.');
+   if(!quizBank)throw Error('Your rank profile could not be loaded. Nothing changed.');
    if(epoch!==token||detail!=='profile')return;
-   const result=await rankFileTransaction((saved,practice)=>{
-    const meta=rankCycle(practice);
-    if(!same(meta,plan.rankMeta))throw Error('Your rank changed in another tab. Open Fresh start again to review your reset.');
-    const challenge=savedStrictSurprise(saved);
-    if(challenge&&!ended(saved,challenge))throw Error('Finish or forfeit your Surprise Me Challenge run before resetting your XP.');
-    const rankMeta=restartRankMeta(saved,bank.courses,revisionRankCredits(practice,quizBank),crypto.randomUUID());
-    if(!validRankCycle(rankMeta))throw Error('Your rank could not be reset. Nothing changed.');
-    return {practice:{...practice,rankMeta},revisionAdded:1};
-   });
-   progress=await store.load();quizCredits=revisionRankCredits(result.practice,quizBank);onRankChange();
-   resetRankPlan=null;advanceAsk=false;prestigeAsk=false;advanceNotice='';prestigeNotice='';
-   if(epoch===token)resetRankNotice='Reset to Rank 1, Level 1 with 0 spendable XP. Your training and badges are kept.';
+   const result=await rankFileTransaction((saved,practice,courseLibrary)=>{
+    if(!same(saved,plan.saved)||!same(practice,plan.practice))throw Error('Your profile changed in another tab. Open Fresh start again to review your reset.');
+    const rankMeta={...rankCycle(null),rank:0,walletLevel:1,restoreEpoch:crypto.randomUUID()};
+    const nextPractice={...emptyFessStore(),soundEnabled:practice.soundEnabled,rankMeta};
+    return {progress:createProgress(),practice:nextPractice,added:1,revisionAdded:1,
+     archiveKey:RECOVERY_KEY,archive:createFullRankFile(saved,practice,courseLibrary)};
+   },{full:true});
+   // Arcade target scores live outside the rank store. Leave all other browser preferences alone.
+   try{
+    for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key?.startsWith('findr-range-best-v1:'))localStorage.removeItem(key);}
+   }catch{}
+   progress=await store.load();quizCredits=revisionRankCredits(result.practice,quizBank);courseDeck=rotateOffers('training');courseDeckReady=false;
+   resetRankPlan=null;rankRestorePlan=null;advanceAsk=false;prestigeAsk=false;advanceNotice='';prestigeNotice='';
+   document.documentElement.removeAttribute('data-locker-trying');applyLocker(quizCredits.rankMeta);onRankChange();
+   if(epoch===token)resetRankNotice='Fresh start complete. Rank 1, Level 1 and 0 XP. A recovery copy is available under Rank backup.';
   }catch(e){if(epoch===token){resetRankPlan=null;resetRankNotice=e.message;}}
   finally{libraryBusy=false;paint();if(epoch===token&&detail==='profile')app.querySelector('[data-training-action="rank-reset-open"]')?.focus({preventScroll:true});}
  }
@@ -918,7 +931,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   return `<${tag} ${tag==='a'?'href="'+profileRoute+'/'+route+'"':'type="button" class="locker-shop-entry" data-shop-open'}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${path}"/></svg><b>${name}</b><small>${hint}</small></${tag}>`;
  }).join('')}</div><a class="secondary locker-motor-entry" href="#training/@profile/leaderboard">Credits leaderboard</a> <a class="secondary locker-motor-entry" href="#training/@profile/arena3d">Pulse Arena 3D</a> <a class="secondary locker-motor-entry" href="#training/@profile/cases">Skin Cases</a></header><div data-locker-desk>${deskKit()}</div><div class="training-profile-rank-layout">${renderXpGuide()}${renderFieldRank(progress,bank.courses,{open:true,...quizCredits,headerless:true})}</div>
   ${revisionNext()}${renderAdvance()}${renderPrestige()}<div class="training-arcade-inline">${machineTabs(false)}${renderXpArcade(fieldRank(progress,bank.courses,quizCredits).earned,quizCredits.rankMeta?.boost??0,quizCredits.rankMeta?.collectorXP??0,quizCredits.rankMeta?.collectorCount??0,quizCredits.rankMeta?.boost5??0,quizCredits.rankMeta?.logoOddsCount??0,quizCredits.rankMeta?.arcadeWinStreak??0,quizCredits.rankMeta?.freeSpins??0,regularMatchBp(arcadeBadges(progress,quizCredits.rankMeta)),quizCredits.rankMeta?.detectorMisses??0,currentMeta?.arcadeClaimSpins??0,currentRank.rank,arcadeBombBp(currentMeta?.arcadeDrySpins,currentRank.rank,currentRank.cleared,currentMeta?.arcadeLessonAnchor))}<div class="training-walk-host">${bonusSummary()}</div><p><a href="#quizzes">Practise a quiz</a> · <a href="#training">Choose a panel course</a></p></div>
-  <section class="training-badge-shelf" aria-labelledby="training-rank-files-title"><h2 id="training-rank-files-title">Rank backup</h2><p>Back up your rank, XP, training courses and packs, badges, quiz and mock history, arcade progress and XP Shop unlocks. Restoring replaces this profile with the file you choose. Manuals and standalone emulator settings stay here. No account or upload needed.</p><p><strong>Separate revision courses:</strong> British Standards, BAFE and SSAIB revision progress, mock results and case drafts stay in this browser and are not included in this file. Use Download my case notes inside a case for a readable copy of your draft.</p><div class="inline-actions">${button('rank-backup','Backup rank file')}${button('rank-restore','Restore rank file')} ${button('rank-recovery','Download pre-restore copy')}<input id="training-rank-file" type="file" accept=".json,application/json" hidden></div>
+  <section class="training-badge-shelf" aria-labelledby="training-rank-files-title"><h2 id="training-rank-files-title">Rank backup</h2><p>Back up your rank, XP, training courses and packs, badges, quiz and mock history, arcade progress and XP Shop unlocks. Restoring replaces this profile with the file you choose. Manuals and standalone emulator settings stay here. No account or upload needed.</p><p><strong>Separate revision courses:</strong> British Standards, BAFE and SSAIB revision progress, mock results and case drafts stay in this browser and are not included in this file. Use Download my case notes inside a case for a readable copy of your draft.</p><div class="inline-actions">${button('rank-backup','Backup rank file')}${button('rank-restore','Restore rank file')} ${button('rank-recovery','Download recovery copy')}<input id="training-rank-file" type="file" accept=".json,application/json" hidden></div>
   ${rankRestorePlan?`<div class="training-prestige-confirm" aria-label="Confirm profile restore"><p><strong>${esc(rankRestorePlan.name)}</strong> will replace your current training, rank and revision progress. You’ll keep a recovery copy of the previous profile on this device.</p>${rankRestorePlan.data.version<4?'<p>This older save contains rank and completion records only. Detailed lesson sessions or quiz and mock attempts that aren’t in the file can’t be restored.</p>':''}<p>${button('rank-restore-confirm','Replace profile with this save','',true)} ${button('rank-restore-cancel','Cancel restore')}</p></div>`:''}
   <p role="status" aria-live="polite">${esc(rankNotice)}</p></section>
   <section class="training-badge-shelf" data-locker-badge-shelf aria-labelledby="training-panel-badges-title"><h2 id="training-panel-badges-title">Panel badge collection</h2><p><strong>${earned.length} / ${entries.length}</strong> earned. Finish all required tasks in a panel course, including its final check, to unlock its badge.</p>${earned.length?`<div class="training-badge-grid">${cards(earned)}</div>`:'<p>No badges yet. Pick a panel to start your collection.</p>'}
@@ -1137,12 +1150,12 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    }else{
     const {progress:saved,practice,courseLibrary,previous}=await rankFileTransaction(undefined,{full:true,recovery:action==='recovery'});
     if(token!==epoch)return;
-    if(action==='recovery'&&!previous)throw Error('There’s no earlier restore to recover from on this device.');
+    if(action==='recovery'&&!previous)throw Error('There’s no earlier profile change to recover from on this device.');
     const payload=previous??createFullRankFile(saved,practice,courseLibrary);
     validateFullRankFile(payload);
     if(new TextEncoder().encode(JSON.stringify(payload,null,2)).byteLength>MAX_RANK_FILE)throw Error('This saved profile is over 20 MB and can’t be exported as one file.');
-    downloadJSON(payload,(action==='recovery'?'findr-before-restore-':'findr-profile-')+new Date().toISOString().slice(0,10)+'.json');
-    rankNotice=action==='recovery'?'Pre-restore recovery copy downloaded.':'Full profile backup downloaded.';
+    downloadJSON(payload,(action==='recovery'?'findr-recovery-':'findr-profile-')+new Date().toISOString().slice(0,10)+'.json');
+    rankNotice=action==='recovery'?'Profile recovery copy downloaded.':'Full profile backup downloaded.';
    }
   }catch(e){if(token===epoch)rankNotice=e.message||'Could not open the save.';}
   finally{
@@ -1191,7 +1204,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   if(action==='advance-ask'){if(!disabled()){advanceAsk=true;paint();app.querySelector('[data-training-action=advance-confirm]')?.focus();}return;}
   if(action==='advance-cancel'){advanceAsk=false;paint();return;}
   if(action==='advance-confirm'){await advanceOrPrestige(false);return;}
-  if(action==='rank-reset-open'){if(!disabled()&&detail==='profile'){resetRankPlan={epoch,rankMeta:structuredClone(quizCredits.rankMeta)};resetRankNotice='';paint();app.querySelector('[data-training-action="rank-reset-cancel"]')?.focus({preventScroll:true});}return;}
+  if(action==='rank-reset-open'){await openRankReset();return;}
   if(action==='rank-reset-cancel'){resetRankPlan=null;resetRankNotice='';paint();app.querySelector('[data-training-action="rank-reset-open"]')?.focus({preventScroll:true});return;}
   if(action==='rank-reset-confirm'){await confirmRankReset();return;}
   if(action==='rank-backup'){await rankFileAction('backup');return;}
