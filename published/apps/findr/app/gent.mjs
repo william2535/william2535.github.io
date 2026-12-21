@@ -1,3 +1,4 @@
+import {withPanelSamples} from './main-fire-sample.mjs';
 import {menuEntryRoutes,menuSimulationLabel} from './menu-map-registry.mjs';
 import {virtualSiteFor} from './virtual-sites.mjs';
 import {withGentStandaloneReports} from './gent-standalone-reports.mjs';
@@ -660,5 +661,11 @@ export function createGentController({app,db,toast}) {
     if(!visible)return;visible=false;token++;if(benchSession){restoreBench();return;}cancelRun();if(state){state=leaveGent(model,state);save();}
   }
   async function flush(){if(state)await save();await saveChain;}
-  return {render,leave,flush};
+  return withPanelSamples(app,{render,leave,flush},{
+    id:'gent-vigilon',create:createGentState,route:findGentRoute,
+    press:pressGentKey,view:gentView,
+    root:'gent-root',fit:fitPanel,
+    build:(raw,options)=>buildGentModel(withGentStandaloneReports(raw),options),
+    face:(m,s,v)=>`<div class="gent-panel-scroll"><div class="gent-panel-stage">${gentPanelFace(v)}</div></div>`
+  });
 }

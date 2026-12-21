@@ -28,16 +28,25 @@ export function scantronicDemoModel(model,saved){
     ...(inv.radioArming?[{id:'r2',label:'KEY-RAS (radio demo)'}]:[]),
   ]};
   const nodes={...model.nodes};
+  for(const [suffix,outputs] of [
+    ['key-ras',inv.radioArming?['KEY-RAS']:[]],
+    ['wired-keypads',records.keypad.filter(r=>!r.id.startsWith('r')).map(r=>'Keypad '+r.id)],
+  ]){
+    const id='i-test-sirens-sounders-'+suffix;
+    if(nodes[id])nodes[id]={...nodes[id],outputs,outputGroups:outputs.length?[outputs]:[]};
+  }
   for(const id of ['i-about-keypads','u-about-keypads'])if(nodes[id]){
     nodes[id]={...nodes[id],mode:'status',statusRows:records.keypad.filter(r=>!r.id.startsWith('r')).map(r=>({
       label:r.id+' '+r.label,value:'Demo · no firmware read',
     })), evidenceNote:'Browse the fictional bus LCD keypads. Exact firmware values and firmware retrieval are not simulated.'};
   }
+  const membership=nodes['i-walk-expanders']?.walkMembers||{};
   for(const id of ['i-about-zone-mapping-zone-numbers','i-about-zone-mapping-zone-addresses'])if(nodes[id]){
     const addressesFirst=id.endsWith('addresses');
     nodes[id]={...nodes[id],mode:'status',statusRows:zones.map(z=>{
-      const address='PAN<'+z.address.slice(-2)+(z.wireless?' R':' W');
-      return {label:addressesFirst?address+' · Z'+z.address:'Z'+z.address+' · '+address,value:z.name};
+      const expander=Object.keys(membership).find(id=>membership[id].includes(z.address));
+      const address=expander?'Demo expander '+expander:'PAN<'+z.address.slice(-2)+(z.wireless?' R':' W');
+      return {label:addressesFirst?address+' · Z'+z.address:'Z'+z.address+' · '+address,value:z.name,zoneId:z.address};
     }),evidenceNote:'Illustrative Zone Mapping for the fictional i-on40H+ bench: on-board radio (R) and wired (W) zones are distinguished. Names are the demo defaults.'};
   }
   for(const [prefix,ids] of [['i-wired-keypads-edit-keypad-keypad-kn-nn',['1','2',...(inv.keypad?['3']:[])]],

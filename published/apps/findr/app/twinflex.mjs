@@ -1,3 +1,4 @@
+import {withPanelSamples} from './main-fire-sample.mjs';
 import {virtualSiteFor} from './virtual-sites.mjs';
 import {fitTwinflexBench,readTwinflexBench,validTwinflexZone,twinflexZoneCapacity} from './twinflex-bench-inventory.mjs';
 import {helpBar} from './onsite.mjs';
@@ -228,5 +229,15 @@ export function createTwinflexController({app,db,toast,showManuals,showFamilyMan
   globalThis.document?.addEventListener('visibilitychange',()=>{if(globalThis.document.hidden)feedback.pause();});
   function leave(){if(!visible)return;visible=false;token++;feedback.pause();if(studioBench){closeStudio();return;}if(state)save();}
   async function flush(){await saveChain;}
-  return {render,leave,flush};
+  return withPanelSamples(app,{render,leave,flush},{
+    id:'twinflex',create:createTwinflexState,route:findTwinflexRoute,
+    press:pressTwinflexKey,view:twinflexView,
+    root:'twinflex-trainer',build:buildTwinflexModel,face:(m,s,v)=>twinflexPanelFace(m,v),
+    action:s=>{
+      const i=s.testZones.findIndex(Boolean);
+      if(i<0)return null;
+      return s.testUntil[i]?{label:'Advance five seconds',run:(m,s)=>advanceTwinflexTime(m,s,5)}:
+        {label:'Trigger fictional zone '+(i+1),run:(m,s)=>setTwinflexInput(m,s,i+1,'alarm','smoke')};
+    }
+  });
 }

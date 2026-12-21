@@ -46,7 +46,12 @@ export function hkcDemoModel(model,saved){
         }
         if(!zones.some(z=>z.wireless===true))return {heading:node.label,lines:['No demo RF detectors',''],note:node.evidenceNote};
       }
-      if(node.id==='h-e1.3.1.6')return {heading:node.label,lines:inv.radioKeypad?(frame.cursor?['Battery / signal','No live measurement']:['RK1 · RF-RKP','Fitted in this demo']):['RK1','Not fitted in this demo'],note:'Only one RF keypad fits this model. This is simulated inventory, not a live diagnostic reading.'};
+      if(['h-e1.3.1.2','h-e1.3.1.3','h-e1.3.1.4'].includes(node.id)){
+        const device=ctx.view.record;
+        const rows=[[node.label,device?.label||'Not fitted in this demo'],['Identified',device?'YES · fictional':'NO'],['Battery / signal','No live measurement']];
+        return {lines:rows[frame.cursor]||rows[0],note:'Quantum 70 V4.0+ · simulated inventory only.'};
+      }
+      if(node.id==='h-e1.3.1.6')return {heading:node.label,lines:inv.radioKeypad?[['RK1 · RF-RKP','Fitted in this demo'],['Identified','YES · fictional'],['Battery / signal','No live measurement']][frame.cursor]:['RK1','Not fitted in this demo'],note:'Only one RF keypad fits this model. This is simulated inventory, not a live diagnostic reading.'};
     }
     return original?.screen?.(ctx)??null;
   }};

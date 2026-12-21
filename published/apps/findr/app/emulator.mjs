@@ -1,3 +1,5 @@
+import {createTonePreview} from './emulator-preview.mjs';
+import {checkedKeypad} from './main-menu-paths.mjs';
 import {virtualSiteFor} from './virtual-sites.mjs';
 import {caretakerStorageKey,caretakerSnapshot,setCaretakerStatus,paintCaretakerSnapshot,hkcCaretakerModel} from './hkc-practice-site.mjs';
 import {PUBLISHED_PANELS,isPublishedPanel} from './published-panel-emulators.mjs';
@@ -203,6 +205,7 @@ function emulatorFace(profile, screen, state = {}, miniature = false, view = {})
 }
 
 function keypadHint(profile, view) {
+  if (view.node?.id==='py-test-battery'&&view.mode==='action'||view.node?.radioSamples&&view.mode==='status')return view.screen.note;
   if (view.node?.practiceLogFilters?.length) return '← / → filters events · ↑ / ↓ browses events · Back returns';
   if (view.editor?.textMode === 'galaxy-picker') return 'A / B choose a character · ent adds · * erases · # changes mode · esc saves';
   if (view.editor?.textMode === 'orisec-picker') return '← / → choose a character · Enter adds · Apply text saves the FINDR draft · Back discards it';
@@ -236,6 +239,22 @@ export function createEmulatorController({app, profiles, db, toast}) {
   const queries = new Map(), demoZones = new Map(), expanded = new Map();
   let visibleProfile = null, renderToken = 0, restored = {}, savedLoad;
   let compactKeypad = false, failedLaunch = null;
+  const preview=createTonePreview();
+  let sampleTimer,sampleDeadline=0;
+  function scheduleSample(model,state){
+    clearTimeout(sampleTimer);
+    const ms=state.trail.at(-1)?.loadMs,advance=model.config.runtime?.advance;
+    if(!ms||!advance){sampleDeadline=0;return;}
+    // A burst of ignored keys or a re-render must not extend the test.
+    sampleDeadline ||= Date.now()+ms;
+    const token=renderToken,hash=location.hash;
+    sampleTimer=setTimeout(()=>{
+      if(token!==renderToken||hash!==location.hash||model!==currentModel()||
+         sessions.get(model.id)!==state||!isVisible())return;
+      const result=advance(state,ms);
+      if(result!==state){sessions.set(model.id,result);paint('keypad');}
+    },Math.max(0,sampleDeadline-Date.now()));
+  }
   const recentKey = 'findr-emulator-recents-v1';
   function recentProfiles() {
     try {
@@ -421,10 +440,43 @@ export function createEmulatorController({app, profiles, db, toast}) {
     if(scroll)scrollToKeypad();
   }
 
+  // Preserve touch targets and focus on repeated history taps. A change of
+  // menu, role, help text or any guided session still needs the full render.
+  function scrollLog(model,state,next,key) {
+    if(hint||resetPrompt||storageUnavailable||isPracticeSite(model)||!isVisible()||
+        !['previous','next'].includes(key)||state.eventIndex===next.eventIndex)return false;
+    const before=emulatorView(model,state),after=emulatorView(model,next);
+    if(before.mode!=='log'||after.mode!=='log'||before.node.id!==after.node.id||
+        state.rootId!==next.rootId||before.screen.heading!==after.screen.heading||
+        before.screen.note!==after.screen.note||before.editor||after.editor)return false;
+    const stage=app.querySelector('.emulator-keypad-stage');
+    const lcd=stage?.querySelector('.practice-lcd'),feedback=stage?.querySelector('.emulator-feedback');
+    if(!lcd||!feedback||visibleProfile!==model.id)return false;
+    // History changes only the LCD contents. Keep the existing live region,
+    // key targets and line elements for repeated buttons on small screens.
+    const lines=lcd.querySelector('.practice-lcd-lines'),values=after.screen.lines;
+    if(!lines||lines.children.length!==values.length)return false;
+    sessions.set(model.id,next);
+    save();
+    lines.classList.toggle('practice-lcd-long',values.some(text=>String(text).length>27));
+    values.forEach((value,i)=>{
+      const text=String(value||'\u00a0'),line=lines.children[i];
+      if(line.textContent!==text)line.textContent=text;
+    });
+    feedback.textContent=after.feedback||next.feedback||'Use the keypad to explore. The display changes as you press its keys.';
+    return true;
+  }
+
   function handleKey(model,state,key,focus='keypad') {
     let justCompleted=false;
     if(hint?.status==='active')void hintFeedback.unlock();
     const next=pressEmulatorKey(model,state,key);
+    const tone=next.editor&&model.nodes[next.editor.nodeId]?.testPreview;
+    if(!tone&&state.editor&&model.nodes[state.editor.nodeId]?.testPreview)preview.stop();
+    if(tone&&['left','right','enter'].includes(key)&&!hint&&!isPracticeSite(model)){
+      if(!preview.play(next.editor.draft))next.feedback='Audio unavailable. The selected demo is shown on the keypad.';
+    }
+    if(scrollLog(model,state,next,key))return;
     if(hint?.status==='active') {
       hint=advanceHints(model,hint,state,next,key);
       if(hint.event==='correct') hintFeedback.step({runId:hintRunId,completed:hint.completedSteps,total:hint.totalSteps});
@@ -629,6 +681,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
 
   function editorValue(view) {
     const editor=view.editor;
+    if(view.node?.testPreview&&editor)return `<div class="emulator-value"><span>Sound preview only</span><strong>${esc(editor.draft)}</strong></div>`;
     if(!editor){
       if(view.setting)return `<div class="emulator-value"><span>${view.record ? esc(view.record.label || view.record.id)+' · ' : ''}Current value in demo</span><strong>${esc(view.setting.label || plain(view.setting.value)) || '—'}</strong></div>`;
       return view.record ? `<div class="emulator-value"><span>Selected record</span><strong>${esc(view.record.label || view.record.id)}</strong></div>` : '';
@@ -679,6 +732,8 @@ export function createEmulatorController({app, profiles, db, toast}) {
     const model = currentModel(); if (!model || !isVisible()) return;
     rememberExpanded();
     const snapshot = focusSnapshot(focus), state = sessions.get(model.id), view = emulatorView(model,state);
+    if(!view.node.testPreview||!view.editor)preview.stop();
+    scheduleSample(model,state);
     const profile = model.profile, look = lookFor(profile), root = model.roots.find(item => item.id === state.rootId);
     const screen = view.screen || {heading:'Keypad emulator',lines:['Choose a menu','Press Enter']};
     app.innerHTML = `<section class="emulator-page" data-emulator-root data-emulator-profile="${esc(model.id)}" data-emulator-display="${compactKeypad?'keypad':'all'}">
@@ -700,11 +755,12 @@ export function createEmulatorController({app, profiles, db, toast}) {
     if (!model || !target) return;
     const query = queries.get(model.id) || '';
     if (!query.trim()) {target.innerHTML='';return;}
-    const results = searchMenuMaps([model.map],query,{includeValues:false}).filter(result => model.nodes[result.node.id] && result.node.kind !== 'reference');
-    target.innerHTML = `<p class="emulator-result-count" role="status">${results.length} matching ${results.length === 1 ? 'menu or field' : 'menus and fields'}</p>${results.length ? `<div class="emulator-search-results">${results.slice(0,12).map(({node,path}) => `<article class="emulator-search-result"><strong>${node.code != null ? `<span>${esc(node.code)}</span> ` : ''}${esc(node.label)}</strong><small>${esc(path.slice(0,-1).map(item => item.label).join(' › '))}</small><div class="emulator-result-actions">${button('open-node','Open on keypad →','emulator-result-open',`data-node="${esc(node.id)}" data-emulator-focus="result-${esc(node.id)}" aria-label="Open ${esc(node.label)} on keypad"`)}${button('show-hints','SHOW HINTS','emulator-result-hints',`data-node="${esc(node.id)}" data-emulator-focus="hint-${esc(node.id)}" aria-label="SHOW HINTS for ${esc(node.label)}"`)}</div></article>`).join('')}</div>${results.length > 12 ? '<p class="emulator-small">Showing the first 12 results. Add another word to narrow the route.</p>' : ''}` : '<p class="emulator-small">No matching emulator menu. Try the exact label or check the broader Menu reference for reference-only material.</p>'}`;
+    const results = searchMenuMaps([model.map],query,{includeValues:false}).filter(result => model.nodes[result.node.id] && result.node.kind !== 'reference' && model.reachable.includes(result.node.id));
+    target.innerHTML = `<p class="emulator-result-count" role="status">${results.length} matching ${results.length === 1 ? 'menu or field' : 'menus and fields'}</p>${results.length ? `<div class="emulator-search-results">${results.slice(0,12).map(({node,path}) => `<article class="emulator-search-result"><strong>${node.code != null ? `<span>${esc(node.code)}</span> ` : ''}${esc(node.label)}</strong><small>${esc(path.slice(0,-1).map(item => item.label).join(' › '))}</small><div class="emulator-result-actions">${button('open-node',checkedKeypad(model.id,node.id)?'Open on keypad →':'Explore · unverified →','emulator-result-open',`data-node="${esc(node.id)}" data-emulator-focus="result-${esc(node.id)}" aria-label="Open ${esc(node.label)} on keypad"`)}${button('show-hints','SHOW HINTS','emulator-result-hints',`data-node="${esc(node.id)}" data-emulator-focus="hint-${esc(node.id)}" aria-label="SHOW HINTS for ${esc(node.label)}"`)}</div></article>`).join('')}</div>${results.length > 12 ? '<p class="emulator-small">Showing the first 12 results. Add another word to narrow the route.</p>' : ''}` : '<p class="emulator-small">No matching emulator menu. Try the exact label or check the broader Menu reference for reference-only material.</p>'}`;
   }
 
   async function render(profileId,nodeId,options={}) {
+    clearTimeout(sampleTimer);sampleDeadline=0;preview.stop();
     const token = ++renderToken;
     rememberExpanded();
     if(visibleProfile && visibleProfile !== profileId)stopCurrentSession();
@@ -849,9 +905,17 @@ export function createEmulatorController({app, profiles, db, toast}) {
       }
       if (action === 'zone-state' || action === 'pulse-zone') {
         const address=demoAddress(model,view);let next=state;
-        if(action==='pulse-zone'){next=setEmulatorZone(model,next,address,'secure');next=setEmulatorZone(model,next,address,'active');next=setEmulatorZone(model,next,address,'secure');}
-        else next=setEmulatorZone(model,state,address,target.dataset.state);
-        update(next,focus);return;
+        const pulse=action==='pulse-zone';
+        if(pulse)next=setEmulatorZone(model,next,address,'secure');
+        next=setEmulatorZone(model,next,address,pulse?'active':target.dataset.state);
+        const {chimeCount,feedback}=next;
+        if(pulse){
+          next=setEmulatorZone(model,next,address,'secure');
+          if(chimeCount)next.feedback=feedback+' · restored';
+        }
+        update(next,focus);
+        if(chimeCount&&!hint&&!isPracticeSite(model))preview.play('Chime',chimeCount);
+        return;
       }
     } catch(error) {toast?.(error.message || 'That emulator action could not be completed.');}
   });
@@ -878,6 +942,8 @@ export function createEmulatorController({app, profiles, db, toast}) {
     if(event.altKey||event.ctrlKey||event.metaKey||event.isComposing)return;
     const target=event.target;
     if(!target.closest('[data-emulator-keyboard]')||target.matches('input,textarea,select,[contenteditable="true"]')||document.querySelector('dialog[open]'))return;
+    // Holding a confirmation or cancel must not step through multiple screens.
+    if(event.repeat&&!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();return;}
     if((event.key==='Enter'||event.key===' ')&&target.closest('button'))return;
     const model=currentModel();if(!model)return;
     const key=event.key==='#'&&model.id==='scantronic-ion'?'hash':practiceKeyboardKey(model.profile,event.key);
@@ -888,10 +954,11 @@ export function createEmulatorController({app, profiles, db, toast}) {
   });
 
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden)hintFeedback.pause();
+    if(document.hidden){hintFeedback.pause();preview.stop();}
   });
 
   function stopCurrentSession() {
+    clearTimeout(sampleTimer);sampleDeadline=0;preview.stop();
     clearHints();
     const model=currentModel();
     if(!model||!sessions.has(model.id))return;

@@ -19,10 +19,44 @@ export function applyGalaxyExtras(map, overrides) {
   const clock = (id,page) => text(id,4,page,{format:'time',textMode:'digits'});
 
   // 23 is a scrolling information display, not fourteen successive submenus.
-  const systemValues = ['4 demo groups','See demo panel','GD-48 demo','FINDR simulation','1 demo RIO','4 demo users','2 demo keypads','Demo modules','Virtual printer','2 demo readers','2 demo DCMs','None','FINDR TRAINING','Manual baseline'];
+  const systemValues = ['4 demo groups','A1–A4 Unset · demo','GD-48 demo','FINDR simulation','1 demo RIO','4 demo users','2 demo keypads','1 demo module','Virtual printer','2 demo readers','2 demo DCMs','None','FINDR TRAINING','Manual baseline'];
   const systemFields = children('galaxy-23');
-  put('galaxy-23',{mode:'status',statusRows:systemFields.map((n,i)=>({label:n.label,value:systemValues[i]||'FINDR DEMO'})),evidenceNote:'A/B scrolls the documented information fields. Model, counts and identity strings are fictional; FINDR is not running Honeywell firmware.'},91);
+  put('galaxy-23',{mode:'status',statusRows:systemFields.map((n,i)=>({nodeId:n.id,label:n.label,value:systemValues[i]||'FINDR DEMO'})),evidenceNote:'A/B scrolls the documented information fields. Model, counts and identity strings are fictional; FINDR is not running Honeywell firmware.'},91);
   for (const [i,n] of systemFields.entries()) put(n.id,{mode:'status',displayLines:[n.label,systemValues[i]||'FINDR DEMO'],evidenceNote:'Fictional system-information value. These are fields in option23, not numbered submenus.'},91);
+
+  // IE1-0063 6-156–158. The seven PSU displays share one cursor.
+  // No tests are initiated on equipment. Values and labels here are examples.
+  const sample=(label,value)=>({label,value});
+  const psu=[
+    ['System','13.6V 0.52A'],['Standby Time 8h','Charge Time 4h'],
+    ['AC OK Battery OK','Low 12.1V'],['Charging','13.6V 0.11A'],
+    ['Load test','Last 12.1V'],['AUX1','13.6V 0.21A'],['AUX2','13.6V 0.20A'],
+  ].map(([title,value],i)=>{
+    const field=byId.get('galaxy-61.1.4.display'+(i+1));
+    return {label:field.label,title,value,nodeId:field.id};
+  });
+  const reports={
+    2:[sample('Keypad 1','100%'),sample('Keypad 2','98%')],
+    3:[sample('RIO 100','100% 13.6V V1'),sample('RIO 101','99% 13.5V V1')],
+    4:psu,
+    5:[sample('DCM A','100%'),sample('DCM B','97%')],
+    6:[sample('Int Telecoms','100%'),sample('Int RS232','99%'),sample('Audio Module','100% CM08 V1.0')],
+    8:[sample('Demo door A','Closed'),sample('Demo door B','Open')],
+  };
+  for(const [number,rows] of Object.entries(reports)){
+    const id='galaxy-61.1.'+number;
+    put(id,{mode:'status',statusRows:rows,evidenceNote:'Fictional module readings. The display names and data are examples.'});
+    put('galaxy-61.2.1.'+number,{mode:'status',statusRows:rows.map(({title,label,value})=>({label:title||label,value})),
+      evidenceNote:'Stored fictional snapshot. A/B browses the sample readings.'});
+  }
+  put('galaxy-61.1.4',{choiceNextKey:'details',choicePreviousKey:'details',evidenceNote:'# cycles the seven simulated PSU displays. Only the previous load reading is shown.'});
+  put('galaxy-61.1.6',{statusRows:[...reports[6],
+    {label:byId.get('galaxy-61.1.6.mux').label,nodeId:'galaxy-61.1.6.mux',title:'MUX 1',value:'100%',viaIndex:2,viaKey:'star'},
+    {title:'MUX 2',value:'99%'}]});
+  put('galaxy-61.1.7',{mode:'zones',numericSelection:true,showResistance:false});
+  put('galaxy-61.2.1.7',{mode:'status',evidenceNote:'Stored fictional snapshot. Printing is unavailable.'});
+  put('galaxy-61.2.3',{mode:'status',evidenceNote:'Local demo baseline for checks 1–7. Checks 8 and 9 keep the previous time. * confirms, esc exits.'});
+  for(const n of children('galaxy-61.2.2'))put(n.id,{mode:'status',evidenceNote:'Last check on the fictional panel clock.'});
 
   // User-record fields are stored separately for each selected fictional user.
   text('galaxy-42.1.3',6,107,{saveKey:'back',cancelKey:'none',textEntry:'galaxy',evidenceNote:'A/B chooses characters, ent appends, * erases and esc saves. FINDR also offers a typing aid; the library-word dictionary is not replicated.'});
@@ -106,3 +140,97 @@ export function applyGalaxyExtras(map, overrides) {
     put(n.id,{mode:'action',action:'print',reportTitle:n.label+' · fictional panel',evidenceNote:'Produces a FINDR text preview from the fictional panel. Real printer formatting, serial handshakes and ambiguous System Print10–13 ordering remain outside this simulation.'});
   }
 }
+
+// IE1-0063 pp6-25, 6-156–158. Only the two fitted visual indicators
+// participate in option 32. An invalid selection must never toggle the last one.
+const historyZones='galaxy-61.2.1.7',record='galaxy-61.2.3',comms='galaxy-61.1.6';
+const sampleTime=minute=>new Date(Date.UTC(2020,0,1,7,30+minute)).toISOString().slice(2,16).replace('T',' ');
+const historyRows=(model,state,node)=>{
+  const saved=state.runtimeState.baseline;
+  if(node.id===historyZones){
+    const zones=saved?.zones||Object.fromEntries(model.profile.zones.filter(z=>!z.wireless).map(z=>[z.address,'secure']));
+    return Object.entries(zones).map(([address,status])=>({label:address+' '+model.profile.statusLabels[status],value:state.zoneNames[address]||'Sample zone'}));
+  }
+  const rows=node.statusRows;
+  if(node.id==='galaxy-61.2.1.2'&&saved?.keypad)return [...rows,extraKeypad];
+  if(node.id==='galaxy-61.2.1.3'&&saved?.receiver)return [...rows,extraReceiver];
+  return rows;
+};
+export const extraKeypad={label:'Keypad 3',value:'97%'},extraReceiver={label:'RF RIO 102',value:'98% 13.6V V1'};
+export const galaxyReports={
+  onKey({model,state,node,key,frame:f}){
+    const id=node.id;
+    if(id===comms){
+      const mux=f.cursor>=3;
+      if(key==='back'){
+        if(!mux)return false;
+        f.cursor=2;f.volts=false;
+      }else if(key==='star'&&f.cursor===2)f.cursor=3;
+      else if(key==='details'&&f.cursor===2)f.volts=!f.volts;
+      else if(key==='next'||key==='previous'){
+        f.cursor=mux?(f.cursor===3?4:3):(f.cursor+(key==='next'?1:2))%3;
+        f.volts=false;
+      }
+      return true;
+    }
+    if(key==='back')return false;
+    if(id==='galaxy-32'){
+      if(/^\d$/.test(key)){
+        f.partial=(f.partial||'')+key;
+        f.invalid=false;
+        if(f.partial.length===2){
+          const position=['01','02'].indexOf(f.partial);
+          f.invalid=position<0;
+          if(!f.invalid)f.cursor=position;
+          f.partial='';
+        }
+        return true;
+      }
+      if(key==='next'||key==='previous'){f.partial='';f.invalid=false;}
+      return Boolean(f.partial||f.invalid);
+    }
+    if(id===record){
+      if(key==='star'&&!f.recorded){
+        // p6-158 Record explicitly names areas 1–7. Leave 8 and 9 alone.
+        state.runtimeState.baseline={
+          minute:Math.min(525599,(state.runtimeState.baseline?.minute||0)+1),
+          zones:{...state.zoneStates},
+          keypad:model.nodes['galaxy-61.1.2'].statusRows.length>2,
+          receiver:model.nodes['galaxy-61.1.3'].statusRows.length>2,
+        };
+        f.recorded=true;
+      }
+      return true;
+    }
+    if(/^galaxy-61\.2\.1\.[2-8]$/.test(id)){
+      const count=historyRows(model,state,node).length;
+      if(count&&(key==='next'||key==='previous'))f.cursor=(f.cursor+(key==='next'?1:-1)+count)%count;
+      return true;
+    }
+    return false;
+  },
+  screen({model,state,node,frame:f}){
+    const id=node.id,show=(...lines)=>({lines,note:node.evidenceNote});
+    if(id==='galaxy-32'){
+      const output=node.outputs[f.cursor];
+      return show(node.label,f.invalid?'Not fitted':f.partial?f.partial+'_':'0'+(f.cursor+1)+' '+output+(state.outputStates[output]?' ON':' OFF'));
+    }
+    if(id==='galaxy-61.1.4'||id===comms){
+      const row=node.statusRows[f.cursor];
+      return show(row.title||row.label,id===comms&&f.cursor===2&&f.volts?'100% CM08 13.72V':row.value);
+    }
+    if(id===record)return show('Record baseline',f.recorded?'Recorded (demo)':'* to continue');
+    if(id.startsWith('galaxy-61.2.2.'))return show(node.label,sampleTime(Number(node.code)<=7?state.runtimeState.baseline?.minute||0:0));
+    if(/^galaxy-61\.2\.1\.[2-8]$/.test(id)){
+      const row=historyRows(model,state,node)[f.cursor];
+      return row?show(row.label,row.value):show(node.label,'No saved data');
+    }
+  },
+  restore({state,saved}){
+    const b=saved.runtimeState?.baseline;
+    if(!Number.isInteger(b?.minute)||b.minute<1||b.minute>525599)return;
+    const zones={};
+    for(const id of Object.keys(state.zoneStates))if(['active','tamper','secure'].includes(b.zones?.[id]))zones[id]=b.zones[id];
+    state.runtimeState.baseline={minute:b.minute,zones,keypad:b.keypad===true,receiver:b.receiver===true};
+  },
+};

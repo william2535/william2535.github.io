@@ -134,7 +134,15 @@ export function getRiscoConfig(map, profile) {
       return false;
     },
     onApplyEdit({state}) { return validateClockDraft(state); },
-    screen({model,state,node,frame,view}) {
+    onZone({state,address,status}){
+      if(address==='09'&&status==='active')state.runtimeState.radioUpdated=true;
+    },
+    screen({model,state,node,frame,view,readField}) {
+      if(['r-s-diag-wireless-1142','r-s-diag-wireless-1143'].includes(node.id)&&state.runtimeState.radioUpdated&&node.statusRows?.[0]?.label.startsWith('Zone 09')){
+        return {note:'Updated by the last simulated zone activation. No radio connection.'};
+      }
+      if(node.id==='r-s-installer-info')return {lines:['Installer',readField('r-e1.7.1')||'No demo name'],note:'Service name from this fictional panel. No calls are made.'};
+      if(['r-u-ip','r-s-ip'].includes(node.id))return {lines:['IP Address',node.ipFitted===false?'No IP module':'192.0.2.10 (demo)'],note:'Only the fictional IP module has an address. No network connection.'};
       if(state.editor) return null;
       if(omitIds.has(node.id)) {
         const zone=view.zone,permanent=node.id==='r-u-omit-permanent';
@@ -160,10 +168,9 @@ export function getRiscoConfig(map, profile) {
       }
       if(['r-u-partition-status','r-s-partition-status'].includes(node.id)) return {lines:['Partition 1',state.armed?state.armingMode:'Unset'],note:fixtureNotice};
       const labels={
-        'r-u-version':['System Version','FINDR demo baseline'], 'r-s-version':['System Version','FINDR demo baseline'],
-        'r-u-level':['System Entry Level','Grand Master demo'], 'r-u-serial':['Serial Number','DEMO — not enrolled'],
-        'r-u-panel-id':['Panel ID','DEMO — not registered'], 'r-u-ip':['IP Address','192.0.2.10 (demo)'],
-        'r-s-ip':['IP Address','192.0.2.10 (demo)'], 'r-s-installer-info':['Installer','Demo service contact'],
+        'r-u-version':['System Version','DEMO 0.01'], 'r-s-version':['System Version','DEMO 0.01'],
+        'r-u-level':['System Entry Level',model.rootById[state.rootId].role+' demo'], 'r-u-serial':['Serial Number','DEMO — not enrolled'],
+        'r-u-panel-id':['Panel ID','DEMO — not registered'],
       };
       return labels[node.id]?{lines:labels[node.id],note:fixtureNotice}:null;
     },

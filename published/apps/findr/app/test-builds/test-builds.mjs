@@ -1,3 +1,4 @@
+import {openReport,reportFor} from '../main-menu-paths.mjs';
 import {mountMx5MenuFinder,mx5FinderButton} from './mx5-menu-finder.mjs?findr_release=0.46.94';
 import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../virtual-sites.mjs?findr_release=0.46.93';
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
@@ -2392,7 +2393,22 @@ function euroMiniScreen(screen){
   return screen.display.map((line,i)=>`<p${screen.selectedRow===i?' aria-current="true"':''}>${esc(line)}</p>`).join('');
 }
 
-function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false) {
+function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false,requestedReport='') {
+  // Resolve once, after restoring this panel's saved inventory. Refreshing
+  // the bench later must not replay the navigation over the user's choices.
+  let pendingReport=requestedReport;
+  function applyReport(){
+    if(!pendingReport)return;
+    const report=openReport(t,state,pendingReport);
+    pendingReport='';
+    if(report)state=report;
+    else {
+      const note=document.createElement('p');
+      note.setAttribute('role','status');
+      note.textContent='This report is unavailable on this practice panel. Opened the panel instead.';
+      content.prepend(note);
+    }
+  }
   let readbackLog=null,readbackDevice=null,readbackFeedback='';
   let comparedLog=false, comparedStatus=false, lastEvidence='', handoverLog=null, handoverDevice=null;
   const caseHint = (screen) => {
@@ -2815,9 +2831,10 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       lastPracticeSave=JSON.stringify(savedPractice.snapshot(state));atomicState='ready';
       state=openSite(selectMx5Site(state));
     }catch{atomicState='unavailable';}
-    if(atomicNote?.isConnected)paint();
+    if(atomicNote?.isConnected){applyReport();paint();}
   }
 
+  if(!atomicPractice)applyReport();
   const refreshMx5Search=mx?mountMx5MenuFinder(content,()=>state.role):()=>{};
   const paint = ()=>{
     refreshMx5Search();
@@ -4181,11 +4198,13 @@ function route() {
   const thenNow=handover||hash==='#practice/taktis-then-now';
   const readback=hash==='#practice/inspire-readback';
   const buildHash=readback?'#build/notifier-inspire-e10-history':thenNow?'#build/kentec-taktis-view-devices':hash==='#build/advanced-mxpro5'?'#build/mxpro5':hash;
-  const t=buildHash.startsWith('#build/') && trainers.find(t=>buildHash==='#build/'+t.id);
+  const match=/^#build\/([a-z0-9-]+)\/menu\/([a-z0-9-]+)$/.exec(buildHash);
+  const t=buildHash.startsWith('#build/') && trainers.find(t=>buildHash==='#build/'+t.id||
+    (match&&match[1]===t.id&&isPublishedPanel(t.id)&&reportFor(t.menuMapId,match[2])));
   const published=Boolean(t && isPublishedPanel(t.id));
   document.querySelector('[data-trainer-section]').textContent=published?'EMULATORS':'TEST LAB';
   document.title=t?'FINDR · '+t.title:'FINDR · Manual-based test builds';
-  if (t) renderTrainer(t,(thenNow||readback)?false:virtualSite,thenNow,handover,readback);
+  if (t) renderTrainer(t,(thenNow||readback||match)?false:virtualSite,thenNow,handover,readback,match?.[2]);
   else if (hash==='#packs') void renderPacks(version);
   else renderBuilds();
 }

@@ -1,3 +1,4 @@
+import {withPanelSamples} from './main-fire-sample.mjs';
 import {virtualSiteFor} from './virtual-sites.mjs';
 import {readNanoBench,nextNanoAddress,nanoBenchSource} from './nano-bench-inventory.mjs';
 import {makeNanoWorkshopSource} from './gent-nano-practice-site.mjs';
@@ -405,5 +406,11 @@ export function createNanoController({app,db,toast}) {
   document.addEventListener('visibilitychange',()=>{if(document.hidden){feedback.pause();if(state){settleTimer();save();}}else if(visible)scheduleTimer();});
   function leave() {if(!visible)return;visible=false;token++;stopTimer();cancelRun();if(state){state=leaveNano(model,state);save();}}
   async function flush(){if(state)await save();await saveChain;}
-  return {render,leave,flush};
+  return withPanelSamples(app,{render,leave,flush},{
+    id:'gent-nano',create:createNanoState,route:findNanoRoute,
+    press:pressNanoKey,view:nanoView,
+    root:'gent-root nano-root',fit:fitPanel,build:buildNanoModel,
+    expire:(m,s)=>tickNano(m,s,8000),
+    face:(m,s,v)=>`<div class="nano-panel-scroll"><div class="nano-panel-stage">${nanoPanelFace(v)}</div></div>`
+  });
 }

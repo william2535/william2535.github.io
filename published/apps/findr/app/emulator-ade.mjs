@@ -89,6 +89,7 @@ export function getAdeConfig(map,profile) {
     if (adapter.statusRows?.some(row=>typeof row==='string')) adapter.statusRows=adapter.statusRows.map(row=>{const [label,...value]=row.split(' / ');return {label,value:value.join(' / ')||'FINDR fixture'};});
   }
   overrides['a-e3-1'].defaultValue['a-e3-1-f8'] = true;
+  Object.assign(overrides['a-day-chime'],{entryFrom:'a-day',entryKey:'chime',mapFlagCursor:true});
   const nodeIds = root => map.nodes.filter(n=>n.parentId===root && overrides[n.id]?.mode!=='info' || n.parentId===root && n.kind!=='reference').map(n=>n.id);
   const roots = [
     {id:'a-engineer',label:'Accenta G4 · Engineer',role:'Engineer',nodeIds:nodeIds('a-engineer'),shortcutKeys:{chime:'a-eC',omit:'a-eO',program:'a-eP'}},
@@ -174,6 +175,11 @@ export function getAdeConfig(map,profile) {
         if (key==='enter') {state.details=!state.details;return true;}
         if (key==='back') return false;
         return physicalOnly(state);
+      }
+      if(state.armed&&['ade-day','ade-chime'].includes(interaction)){
+        if(key==='back')helpers.back();
+        else state.feedback='Chime is available in Day Mode only.';
+        return true;
       }
       if (interaction==='ade-day') {
         if(key==='chime'){helpers.push('a-day-chime');return true;}
@@ -283,6 +289,7 @@ export function getAdeConfig(map,profile) {
           }
           if(key==='omit'&&interaction==='ade-timer'){rt.adeCursor.index=0;state.feedback='Cursor returned to the first digit.';return true;}
           if(key==='enter') {
+            if(interaction==='ade-clock')rt.adeCursor.index=0;
             const text=String(editor.draft);
             if(node.clockPart==='time'&&(!/^\d{6}$/.test(text)||Number(text.slice(0,2))>23||Number(text.slice(2,4))>59||Number(text.slice(4,6))>59)){state.feedback='Enter a valid time as HHMMSS.';return true;}
             helpers.saveEditor();return true;
@@ -342,6 +349,8 @@ export function getAdeConfig(map,profile) {
         const events=logEvents(state),event=events[state.eventIndex];
         return {lines:event?[(event.number??250-state.eventIndex)+'>'+event.label,state.details?event.details:event.time]:['No demo events',''],note:'Fictional log. ▲ older; OMIT newer; SET details; PROG event number; RESET leaves.'};
       }
+      if(state.armed&&['ade-day','ade-chime'].includes(interaction))
+        return {lines:['Demo system set','Chime unavailable'],note:'Day Mode is unavailable in this fictional session.'};
       if(interaction==='ade-day')return {lines:['Day Mode','SYSTEM UNSET'],note:'CHIME selects chime zones. SET starts setting only if Single Key Set is enabled. Context selection is a FINDR control.'};
       if(interaction==='ade-setting')return {lines:state.armed?['** SYSTEM SET **','Program '+selectedProgram(state)]:['Program '+selectedProgram(state)+' Set','Authorised demo user'],note:state.armed?'Use User Unsetting and any four fictional digits to demonstrate automatic restoration.':'OMIT chooses omissions; PROG chooses program; SET quick-sets. Exit timing is condensed.'};
       if(interaction==='ade-setting-program')return {lines:['Select Program','1, 2 or 3'],note:state.armed?'The system is already set. Unset before choosing a program for the next setting period.':'A program disabled in engineer settings is unavailable.'};
@@ -374,6 +383,11 @@ export function getAdeConfig(map,profile) {
     },
     onZone({model,state,address,status,old,previous}) {
       const latest=state.events[0];
+      if(!state.armed&&state.chime&&!state.walk.running&&status==='active'&&old==='secure'
+          &&state.values[model.nodes['a-day-chime'].valueKey+'|system||']?.['a-day-chime-z'+address]===true){
+        state.chimeCount=1;
+        state.feedback='Chime · '+state.zoneNames[address]+' · fictional input.';
+      }
       const program=Number(state.armingMode?.match(/^Program ([123])$/)?.[1])||selectedProgram(state);
       const mask=kind=>{
         const node=model.nodes[`a-eP-${program}-${kind}`];

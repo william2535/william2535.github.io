@@ -101,6 +101,10 @@ const runtime = {
   },
   onKey(context) {
     const {model,state,key,node,frame,helpers}=context,memo=local(state);
+    if(node.id==='h-e1.3.8.2'&&key!=='back'){
+      if(key==='enter'||key==='change')memo.batterySample=key==='enter';
+      return true;
+    }
     if(node.interaction==='yes-no') {
       if(key==='enter'||key==='change') {
         helpers.storeValue(node,key==='enter');state.editor=null;state.digits='';return true;
@@ -226,6 +230,10 @@ const runtime = {
   },
   screen({model,state,node,frame,view}) {
     const memo=state.runtimeState?.hkc || {};
+    if(node.id==='h-e1.3.8.2'){
+      const lines=memo.batterySample?['Battery -310 mA','NO: mains demo']:['Mains +85 mA','YES: demo load'];
+      return {lines,note:node.evidenceNote};
+    }
     if(node.interaction==='yes-no') {
       const key=[node.valueKey||node.behaviorId||node.id,node.scope||'system',frame.context?.[node.scope]||'',node.valueKey?'':frame.namespace?.[node.scope]||''].join('|');
       const value=Object.hasOwn(state.values,key)?state.values[key]:node.defaultValue;
@@ -261,6 +269,7 @@ const runtime = {
   },
   stop({state,node}) {
     const memo=state.runtimeState?.hkc;if(!memo)return;
+    if(!node||node.id==='h-e1.3.8.2')delete memo.batterySample;
     if(!node||memo.inhibit?.nodeId===node.id)delete memo.inhibit;
     if(!node||memo.code?.nodeId===node.id)delete memo.code;
   },
@@ -293,6 +302,13 @@ export function getHkcConfig(map,profile) {
     if(target)Object.assign(adapter,{...copy(target.simulation || {}),...adapter});
     if(Object.keys(adapter).length)overrides[node.id]=adapter;
   }
+  // Quantum 70 310118_1 p48. Both signed currents are invented readings.
+  const note='Fictional current only. No physical battery or load is connected.';
+  overrides['h-e1.3.8.1']={mode:'status',statusRows:[
+    {label:'Battery monitor',value:'Charging (demo)'},
+    {label:'Demo current',value:'+85 mA'},
+  ],evidenceNote:note};
+  overrides['h-e1.3.8.2']={mode:'status',include:true,evidenceNote:note};
   // Alias choices need their real target's reviewed values and hooks too.
   for(const node of map.nodes)if(node.simulation?.aliasTarget) {
     const target=overrides[node.simulation.aliasTarget];

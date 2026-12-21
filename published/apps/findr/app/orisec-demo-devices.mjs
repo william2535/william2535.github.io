@@ -30,10 +30,16 @@ export function orisecDemoModel(model,saved){
   const status=nodes['tests-wireless-status'];
   if(status){
     nodes[status.id]={...status,statusRows:[
-      ...(inv.radio?[{label:'Zone 11',value:'Demo wireless PIR'}]:[]),
+      ...(inv.radio?[
+        {label:'Zone 11',value:'Demo wireless PIR'},
+        {label:'Battery voltage',value:'2.9 V · demo'},
+        {label:'Temperature',value:'21 °C · demo'},
+        {label:'Signal strength',value:'Good · demo'},
+        {label:'Time since last poll',value:'48 s · demo'},
+      ]:[]),
       ...(inv.radioKeypad?[{label:'Accessory slot 50',value:'W-RK-700 demo'}]:[]),
       ...(!inv.radio&&!inv.radioKeypad?[{label:'Wireless Status',value:inv.receiver?'No radio devices fitted':'No radio expander fitted'}]:[]),
-    ],evidenceNote:'Inventory from this fictional CP-50. Signal, poll and battery readings require hardware and are not simulated here.'};
+    ],evidenceNote:'Inventory from this fictional CP-50. Values are fixed examples from the demo. No live measurements or battery percentages.'};
   }
   const about=nodes.about;
   if(about?.statusRows){

@@ -37,7 +37,7 @@ import {createWiringController} from './wiring-ui.mjs';
 import {createWiringPackController} from './wiring-packs.mjs';
 import {helpBar,panelHintContext} from './onsite.mjs';
 import * as db from './db.mjs';
-import {APP_VERSION, RELEASE_URL, isNewerRelease} from './version.mjs?findr_release=relay-bonus';
+import {APP_VERSION, RELEASE_URL, isNewerRelease} from './version.mjs?findr_release=emulator-menu-update';
 import {apiAddressing} from './deployment.mjs';
 import {checkForAppUpdate, describeAppLaunchError} from './app-update.mjs';
 import {createPracticeController} from './practice.mjs';

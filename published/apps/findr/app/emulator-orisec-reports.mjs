@@ -2,12 +2,6 @@
 // Read-only snapshots from an invented practice site, not factory values.
 // Each short row fits the existing LCD. It is not an exact firmware layout.
 const reports = {
-  inactive: [
-    ['Over 15 minutes','2 demo zones'],
-    ['Zone 02','Demo hall PIR'],
-    ['Zone 03','Demo store PIR'],
-    ['Over 1 day','1 demo zone: 03'],
-  ],
   devices: [
     ['Control panel','13.7 V demo supply'],
     ['Panel temperature','26 °C'],
@@ -57,8 +51,57 @@ export const ORISEC_REPORT_BINDINGS = Object.freeze({
   'user-tests-view-module-status':'modules',
   'about':'about',
 });
-export function addOrisecReports(put) {
+// INS023 p35. Elapsed values are a deterministic snapshot of the demo
+// site, in minutes. A changed detector becomes recent for this session.
+const fixtureAge={'01':5,'02':45,'03':1800};
+function inactive(state,frame,node) {
+  const period=node.inactivePeriods[frame.period||0];
+  return state.records.zone.filter(z=>state.zoneStates[z.id]==='secure'&&
+    !state.runtimeState.recentZones?.includes(z.id)&&fixtureAge[z.id]>period.minutes);
+}
+export const orisecReports={
+  onZone({state,address,status}){
+    const event=state.events[0];
+    if(event?.simulated&&event.zone===address){
+      event.category=status==='tamper'?'tampers':status==='secure'?'restore':state.alarm?'alarms':'';
+      const area=Object.keys(state.zoneAreas[address]||{}).find(a=>state.zoneAreas[address][a]);
+      if(area)event.details+=' · Area '+area;
+      // A chime setting change alone is not a zone that chimed (INS008 p69).
+      if(state.chime&&!state.armed&&status==='active'){
+        state.events.unshift({...event,id:'chime-'+event.id,category:'',logs:['chime'],label:'Zone '+address+' Chimed',details:state.zoneNames[address]});
+        state.events.length=Math.min(state.events.length,state.eventCapacity);
+      }
+    }
+    const recent=state.runtimeState.recentZones??=[];
+    if(!recent.includes(address))recent.push(address);
+  },
+  onKey({state,frame,node,key}){
+    if(!node.inactivePeriods)return false;
+    if(key==='left'||key==='right'){
+      const n=node.inactivePeriods.length;
+      frame.period=((frame.period||0)+n+(key==='right'?1:-1))%n;
+      frame.cursor=0;
+      return true;
+    }
+    if(key!=='next'&&key!=='previous')return false;
+    const n=inactive(state,frame,node).length;
+    frame.cursor=n?(frame.cursor+n+(key==='next'?1:-1))%n:0;
+    return true;
+  },
+  screen({state,frame,node}){
+    if(!node.inactivePeriods)return null;
+    const zones=inactive(state,frame,node),id=zones[frame.cursor%zones.length]?.id;
+    return {lines:['Inactive zones '+zones.length,id?'Zone '+id+' · Secure':'No inactive zones',
+      id?state.zoneNames[id]:'',node.inactivePeriods[frame.period||0].label],
+      note:'Fictional activity snapshot. Left / right changes period. Up / down browses detectors.'};
+  },
+};
+export function addOrisecReports(put,periods) {
   for (const [id, group] of Object.entries(ORISEC_REPORT_BINDINGS)){
+    if(group==='inactive'){
+      put(id,{mode:'status',inactivePeriods:periods});
+      continue;
+    }
     put(id,{
       mode:'status',
       statusRows:reports[group].map(([label,value])=>({label,value})),

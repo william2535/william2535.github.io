@@ -1,3 +1,4 @@
+import {reportFor,mainStatus} from './main-menu-paths.mjs';
 // Pure lookup and integrity helpers for the source-pinned menu references.
 import {menuMapFamily,menuSimulationLabel} from './menu-map-registry.mjs';
 export function menuSourceLink(source,ref){
@@ -76,7 +77,8 @@ export function prepareMenuMap(raw) {
   const context = [map.title, map.profileId, ...map.panelModels, ...map.keypadModels].join(' ');
   map._entries = map.nodes.map(node => {
     const path = menuBreadcrumbs(map,node.id);
-    const aliases = [...(node.aliases || []),...(lookupAliases[map.profileId]?.[node.id] || [])];
+    const screen=reportFor(map.profileId,node.id)?.[1];
+    const aliases = [...(screen?[screen]:[]),...(node.aliases || []),...(lookupAliases[map.profileId]?.[node.id] || [])];
     const title = normalizeMenuText([node.label, node.address, ...aliases].join(' '));
     const corpus = normalizeMenuText([context, ...path.map(part => part.label), node.summary, ...(menuMapFamily(map)?.category==='fire'?[node.access]:[]), ...aliases, ...(node.conditions || []), ...(node.notes || [])].join(' '));
     const numbers = new Set(path.flatMap(part => [part.code,part.address]).filter(x => x !== null && x !== undefined && x !== '').map(numberKey));
@@ -189,7 +191,8 @@ export function menuReferenceText(map,node) {
   const lines=[`${map.title}: ${node.label}`,`Baseline: ${flatText(map.baseline)}`,`Path: ${path.map(n=>(n.code!==null&&n.code!==undefined?`${n.code} `:'')+n.label).join(' → ')}`,`Entry type: ${menuNodeKind(node)}`];
   if(node.address)lines.push(`Verified address: ${node.address}`);
   if(menuCodeLabel(node))lines.push(menuCodeLabel(node));
-  if(node.simulationStatus)lines.push(`Trainer status: ${menuSimulationLabel(node) || node.simulationStatus}`);
+  const status=mainStatus(menuMapFamily(map),node)||menuSimulationLabel(node);
+  if(status)lines.push('Trainer status: '+status);
   lines.push(node.summary || '',`Access: ${node.access || 'See source'}`,...conditions,...(node.notes||[]),'Sources:',...sources);
   return lines.filter(Boolean).join('\n');
 }

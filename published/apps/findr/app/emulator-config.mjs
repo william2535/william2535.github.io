@@ -2,9 +2,10 @@
 // fixtures, not downloaded panel settings or manufacturer's factory defaults.
 // Every override retains the atlas node's source references. Additional bounds
 // below were checked against those same manuals, at the pages noted inline.
-import {addOrisecReports} from './emulator-orisec-reports.mjs';
-import {applyGalaxyExtras} from './emulator-galaxy-extra.mjs';
+import {addOrisecReports,orisecReports} from './emulator-orisec-reports.mjs';
+import {applyGalaxyExtras,galaxyReports} from './emulator-galaxy-extra.mjs';
 import {getMenvierConfig} from './emulator-menvier.mjs';
+import {enforcerReports} from './emulator-enforcer-reports.mjs';
 import {getPyronixConfig} from './emulator-pyronix.mjs';
 import {getAdeConfig} from './emulator-ade.mjs';
 import {getRiscoConfig} from './emulator-risco.mjs';
@@ -15,7 +16,7 @@ const fixtureNote = 'FINDR fictional panel. Values and connected devices are pra
 
 export function getEmulatorConfig(map, profile) {
   if (map.profileId === 'menvier-mseries') return getMenvierConfig(map, profile);
-  if (map.profileId === 'pyronix-enforcer') return getPyronixConfig(map, profile);
+  if (map.profileId === 'pyronix-enforcer') return enforcerReports(getPyronixConfig(map, profile));
   if (map.profileId === 'ade-accenta-optima') return getAdeConfig(map, profile);
   if (map.profileId === 'risco-lightsys2') return getRiscoConfig(map, profile);
   if (map.profileId === 'hkc-quantum70') return getHkcConfig(map, profile);
@@ -138,7 +139,6 @@ export function getEmulatorConfig(map, profile) {
     for (const n of nodes.filter(n => n.kind==='selection' && children(n.id).some(c => ['setting','menu'].includes(c.kind)))) {
       put(n.id,{include:true});
     }
-    for (const id of ['galaxy-61.1.7','galaxy-61.1.8']) put(id,{mode:'zones',numericSelection:true,showResistance:true});
   }
 
   if (map.profileId === 'texecom-premier-elite') {
@@ -184,13 +184,22 @@ export function getEmulatorConfig(map, profile) {
     for(const n of children('outputs').filter(n=>n.id.startsWith('output-bank-'))) selector(n.id,'output',{children:outputFields,evidenceNote:'The bank selects an output record, then the shared output fields apply. The field chooser is simplified; function values retain the source codes.'});
     for(const n of children('output-editor')) if(n.kind==='setting') put(n.id,{include:true,changeKey:'change'});
     flags('output-attributes',{changeKey:'change'});
-    put('util-zone-status',{mode:'zones',numericSelection:true,showResistance:true,diagnosticOmitKey:'omit',diagnosticOmit:true,evidenceNote:'Omit here temporarily disables the selected diagnostic zone, including its tamper. Leaving this diagnostic view reinstates it; it does not change the user omission list.'});
+    put('util-zone-status',{mode:'zones',circuitReadout:true,detailsKey:'area',numericSelection:true,showResistance:true,diagnosticOmitKey:'omit',diagnosticOmit:true,evidenceNote:'Omit here temporarily disables the selected diagnostic zone, including its tamper. Leaving this diagnostic view reinstates it; it does not change the user omission list.'});
     put('arm-status',{mode:'zones',numericSelection:true,showResistance:false});
     for (const id of ['util-log-1','util-log-2','util-log-3','um-log']) put(id,{mode:'log',filter:id==='util-log-2'?'alarm':id==='util-log-3'?'mandatory':null,detailsKey:'details'});
-    put('util-walk',{mode:'walk',finishKey:'back',selector:'area',evidenceNote:'The area selector uses fictional areas. Activate demo inputs to register the walk-test hits.'});
-    put('um-walk',{mode:'walk',finishKey:'back',selector:'area'});
-    for(const n of children('util-bell').filter(n=>n.id.startsWith('util-bell-'))) put(n.id,{mode:'outputs',outputs:[n.label.replace(/^Test /,'')],toggleKeys:['enter'],evidenceNote:'The displayed output changes only in the fictional panel. No reporting is sent.'});
-    for(const n of children('um-tests')) put(n.id,{mode:'outputs',outputs:[n.label],toggleKeys:['enter']});
+    put('util-walk',{mode:'walk',walkArea:true,finishKey:'back',selector:'area',evidenceNote:'The area selector uses fictional areas. Activate demo inputs to register the walk-test hits.'});
+    put('um-walk',{mode:'walk',walkArea:true,finishKey:'back',selector:'area'});
+    for(const parent of ['util-bell','um-tests']){
+      const user=parent==='um-tests';
+      const statusRows=children(parent).map(n=>({
+        nodeId:n.id,label:n.label,name:n.label.replace(/^Test |^LCD /,''),
+        pickKey:user?String(n.code):null,digi:n.id==='util-bell-4',
+        unavailable:['util-bell-5','util-bell-6','util-bell-7'].includes(n.id),
+      }));
+      put(parent,{mode:'outputs',testSelection:user?'user':'engineer',statusRows,
+        outputs:statusRows.flatMap(r=>r.unavailable?[]:r.digi?digiLamps:[r.name]),
+        evidenceNote:user?'Use 0–4 to select a local test. NO leaves the tests.':'Scroll through local tests. Panel and remote module tests are reference only.'});
+    }
     put('util-system-3',{mode:'outputs',outputs:['Bell','Strobe','Speaker'],toggleKeys:['enter']});
     put('arm-omit',{mode:'omit',toggleKeys:['omit'],finishKey:'back',numericSelection:true});
     put('arm-omit24',{mode:'omit',toggleKeys:['omit'],finishKey:'back',numericSelection:true,evidenceNote:'Only fictional eligible zones appear. This does not reproduce a real site’s24-hour permission configuration.'});
@@ -312,11 +321,28 @@ export function getEmulatorConfig(map, profile) {
     for(const id of ['i-log-all-events','i-log-mandatory-events','i-log-non-mand-events','user-v7-view-log']) put(id,{mode:'log',detailsKey:'right',filter:id==='i-log-mandatory-events'?'mandatory':id==='i-log-non-mand-events'?'non-mandatory':null});
     put('i-walk-system',{mode:'walk',finishKey:'enter'});
     put('i-walk-zones',{mode:'walk',include:true,selectedOnly:true,finishKey:'enter',toggleKeys:['right'],evidenceNote:'Select fictional zones, confirm to start; menu switches to untested zones while running.'});
-    for(const id of ['i-walk-partitions','i-walk-expanders']) put(id,{mode:'walk',include:true,selector:id==='i-walk-partitions'?'area':'module',finishKey:'enter'});
+    // 13368866 p110. Membership belongs to this fictional i-on bench.
+    put('i-walk-partitions',{mode:'walk',include:true,selector:'area',walkMembers:{1:['001','002','010'],2:['003']},finishKey:'enter'});
+    put('i-walk-expanders',{mode:'walk',include:true,selector:'module',walkMembers:{1:['002'],2:['003']},finishKey:'enter'});
     put('u-test-walk-test',{mode:'walk',finishKey:'enter'});
     flag('i-walk-chime');
-    for(const n of nodes.filter(n=>n.parentId==='i-test-sirens-sounders'||n.parentId==='i-test-outputs')) put(n.id,{mode:'outputs',outputs:[n.label],toggleKeys:['right'],evidenceNote:'Only the fictional connected device is operated in this training session.'});
-    put('user-v7-outputs-on-off',{mode:'outputs',outputs:['Output 1','Output 2','Output 3'],toggleKeys:['right'],finishKey:'enter'});
+    // i-on40H+ 6.0.xx. These fictional banks carry no signalling functions.
+    // 13368866 pp106–107,111. Use the all-devices variant for grouped tests.
+    for(const n of nodes.filter(n=>n.parentId==='i-test-sirens-sounders'||n.parentId==='i-test-outputs')){
+      const bank=n.parentId==='i-test-outputs';
+      const type=n.label.replace(/ outputs$/i,'');
+      const groups=bank?[[type+' 1'],[type+' 2']]:({
+        'Ext. Radio Sirens':[['Radio siren 1','Strobe 1'],['Radio siren 2','Strobe 2']],
+        'Wired Sirens':[['Wired siren','Wired strobe']],
+        'Loudspeakers':[['Speaker','Keypads','Internal radio']],
+        'Wired Keypads':[['Keypad 1','Keypad 2']],
+        'KEY-RAS':[],
+      })[n.label]||[[n.label]];
+      put(n.id,{mode:'outputs',outputs:groups.flat(),outputGroups:groups,finishTest:bank,sourceRefs:[{sourceId:'cfg6',pdfPage:bank?111:n.label==='Internal Sounders'?107:106}],
+        evidenceNote:bank?'Two simulated outputs. Up/down selects, right toggles. Confirm ends the test and clears all demo indicators. No ATS operation.':
+          'All assigned demo devices of the selected type. Radio sirens can be selected individually. No physical signals or self-test.'});
+    }
+    put('user-v7-outputs-on-off',{mode:'outputs',outputs:ionLamps,toggleKeys:['left','right'],evidenceNote:'Two assigned fictional wired lamps. These are saved separately from installer test indications.'});
     action('i-test-locate-panel','test');action('i-test-locate-bus-device','test',{selector:'module'});
     for(const n of nodes.filter(n=>n.parentId==='u-config-facilities-on-off')) flag(n.id,{bind:/^chime$/i.test(n.label)?'chime':undefined});
     // v6 p23: zone type values are two-digit shortcuts only within Type.
@@ -347,7 +373,9 @@ export function getEmulatorConfig(map, profile) {
 
   if (map.profileId === 'orisec-cp') {
     demoModel = 'Orisec CP-50 · MK-700';
-    addOrisecReports(put);
+    addOrisecReports(put,children('tests-view-inactive-zones').map((n,i)=>({
+      id:n.id,label:n.label,minutes:[15,30,60,720,1440,10080,43200][i],
+    })));
     records.area=Array.from({length:5},(_,i)=>({id:String(i+1),label:'Area '+(i+1)}));
     roots = [
       {id:'engineer',label:'Engineer · INS008',role:'Engineer',edition:'INS008 (2018)',nodeIds:ids('engineer')},
@@ -395,11 +423,21 @@ export function getEmulatorConfig(map, profile) {
     for(const id of ['program-keypad-outputs','program-expander-outputs']) {
       put(id,{children:ids('program-panel-outputs'),evidenceNote:'These outputs use the documented shared output function/attribute definitions. The record selector identifies a fictional output.'});
     }
-    put('tests-test-bell-strobe',{mode:'outputs',outputs:['Bell','Strobe','Speaker','User Outputs'],toggleKeys:['left','right']});
-    put('user-tests-test-bell-strobe',{mode:'outputs',outputs:['Bell','Strobe','Speaker','User Outputs'],toggleKeys:['left','right']});
+    put('tests-test-bell-strobe',{mode:'outputs',outputs:['Bell','Strobe','Speaker','User Outputs','Bell Back Light'],toggleKeys:['left','right']});
+    put('user-tests-test-bell-strobe',{mode:'outputs',outputs:['Bell','Strobe','Speaker','User Outputs','Bell Back Light'],toggleKeys:['left','right']});
     for(const id of ['tests-walk-test-zones','user-tests-walk-test-zones'])put(id,{mode:'walk',finishKey:'back'});
     for(const id of ['tests-view-zone-status','user-tests-view-zone-status'])put(id,{mode:'zones',numericSelection:false,showResistance:true,nameToggleKeys:['left','right'],evidenceNote:'Up/down selects zones. Direct numeric selection is unverified in this manual and is disabled.'});
     for(const n of nodes.filter(n=>/^logs-view-|^user-logs-view-/.test(n.id)))put(n.id,{mode:'log',detailsKey:'right',filter:n.id.includes('mandatory')?'mandatory':n.id.includes('chime')?'chime':null});
+    // INS008 p69 (installer) and INS023 p25 (CP-25/50 user) list the
+    // same eight filters. A filter is a position on the log, never a submenu.
+    const filters=children('logs-view-event-log').filter(n=>n.kind==='selection')
+      .map(n=>[n.id.replace('logs-view-event-log-','').replace('all-events','all'),n.label,n.id]);
+    for(const id of ['logs-view-chime-log','user-logs-view-chime-log']){
+      put(id,{chimeLayout:id.startsWith('user')?'user':'installer'});
+    }
+    for(const id of ['logs-view-event-log','user-logs-view-event-log','logs-view-mandatory-log','user-logs-view-mandatory-log']){
+      put(id,{mode:'log',orisecHistory:true,eventFilters:filters,fixtureCategories:{alarm:'alarms',tamper:'tampers',restore:'restore'}});
+    }
     put('user-omit',{mode:'omit',toggleKeys:['left','right'],finishKey:'back',numericSelection:false});
     action('user-full-arm','arm');action('user-part-arm','part-arm');
     action('user-area-full-arm','arm',{selector:'area'});action('user-area-part-arm','part-arm',{selector:'area'});action('user-area-disarm','unset',{selector:'area'});
@@ -430,5 +468,89 @@ export function getEmulatorConfig(map, profile) {
       override.evidenceNote=[override.evidenceNote,'The source prints duplicate option numbers in this list. Scroll by label; the conflicting numeric shortcuts are disabled.'].filter(Boolean).join(' ');
     }
   }
-  return {profileId:map.profileId,roots,defaultRootId,demoModel,records,overrides,notes,fixtureNotice:fixtureNote};
+  const runtime={'scantronic-ion':ionTests,'orisec-cp':orisecReports,'galaxy-dimension':galaxyReports,'texecom-premier-elite':texecomTests}[map.profileId];
+  return {runtime,profileId:map.profileId,roots,defaultRootId,demoModel,records,overrides,notes,fixtureNotice:fixtureNote};
 }
+
+// INS176-9 p115 scrolls. INS177-9 p38 selects by digit. Each is a
+// single continuous screen. The local indicators clear together on exit.
+const digiLamps=Array.from({length:8},(_,i)=>'Digi '+(i+1));
+const texecomTests={
+  onKey({node,state,frame:f,key,helpers}){
+    if(!node.testSelection||key==='back'||key==='reset-key')return false;
+    if(key==='change'){helpers.back();return true;}
+    const rows=node.statusRows,lights=state.outputStates;
+    if(node.testSelection==='user'){
+      const index=rows.findIndex(row=>key===row.pickKey);
+      if(index>=0){f.cursor=index;return true;}
+    }else if(key==='previous'||key==='next'){
+      f.cursor=(f.cursor+(key==='next'?1:-1)+rows.length)%rows.length;
+      return true;
+    }
+    const row=rows[f.cursor];
+    if(row.unavailable){state.feedback='Reference only. No panel connection.';return true;}
+    if(row.digi){
+      if(key==='enter'){
+        const enable=!digiLamps.some(name=>lights[name]);
+        for(const name of digiLamps)lights[name]=enable;
+      }else if(/^[1-8]$/.test(key)){
+        const name=digiLamps[Number(key)-1];
+        lights[name]=!lights[name];
+      }
+    }else if(key==='enter')lights[row.name]=!lights[row.name];
+    return true;
+  },
+  screen({node,state,frame:f}){
+    if(!node.testSelection)return;
+    const row=node.statusRows[f.cursor],lights=state.outputStates;
+    const note='Fictional indicators only. No sound, transmission or hold-off. Exit clears the test.';
+    if(row.unavailable)return {lines:[row.label,'Reference only'],note};
+    if(row.name==='Display'&&lights.Display)return {lines:['8888888888888888','8888888888888888'],note:'FINDR display pattern. Press YES to end the test.'};
+    const status=row.digi?'Digi > '+digiLamps.map((name,i)=>lights[name]?i+1:'*').join(''):
+      row.name+(row.name==='Bell'?' is':'')+' >'+(lights[row.name]?'On':'Off');
+    return {lines:['Push YES to test',status],note};
+  },
+};
+
+// 14199506 Issue 4 p61. These user-assigned lights are independent of
+// the v6 installer test banks and never control anything outside FINDR.
+const ionLamps=['Desk lamp','Hall lamp'];
+const ionTests={
+  onActivate({node,state}){
+    if(node.id!=='user-v7-outputs-on-off')return;
+    for(const name of ionLamps)state.outputStates[name]=state.runtimeState.lamps?.[name]===true;
+  },
+  restore({state,saved}){
+    if(saved.runtimeState?.lamps)state.runtimeState.lamps=Object.fromEntries(ionLamps.map(name=>[name,saved.runtimeState.lamps[name]===true]));
+  },
+  onKey({state,node,frame:f,key,helpers}){
+    if(node.id==='user-v7-outputs-on-off'&&['left','right'].includes(key)){
+      const name=ionLamps[f.cursor];
+      state.outputStates[name]=!state.runtimeState.lamps?.[name];
+      state.runtimeState.lamps={...state.runtimeState.lamps,[name]:state.outputStates[name]};
+      return true;
+    }
+    const groups=node.outputGroups;
+    if(!groups||key==='back')return false;
+    if(key==='enter'&&node.finishTest){helpers.back();return true;}
+    if(!groups.length)return true;
+    if(key==='next'||key==='previous'){
+      f.cursor=(f.cursor+(key==='next'?1:-1)+groups.length)%groups.length;
+    }else if(key==='right'){
+      const group=groups[f.cursor],enabled=!state.outputStates[group[0]];
+      for(const name of group)state.outputStates[name]=enabled;
+    }
+    return true;
+  },
+  screen({node,state,frame:f}){
+    if(node.id==='user-v7-outputs-on-off'){
+      const name=ionLamps[f.cursor];
+      return {lines:['O/P PAN>0'+(f.cursor+1)+' W',name+(state.runtimeState.lamps?.[name]?' On':' Off')],note:node.evidenceNote};
+    }
+    if(!node.outputGroups)return;
+    const group=node.outputGroups[f.cursor];
+    if(!group)return {lines:[node.label,'Not fitted'],note:'Add the matching device to the fictional site to use this test.'};
+    const name=node.outputGroups.length>1?group[0]:node.label;
+    return {lines:[node.label,name+' '+(state.outputStates[group[0]]?'On':'Off')],note:node.evidenceNote};
+  },
+};

@@ -56,7 +56,7 @@ export function activateExtendedTest(model,state,node,frame) {
     const outputs=(node.outputs || Object.keys(state.outputStates || {})).map(output=>typeof output==='string'?output:output.label);
     state.testFlow={nodeId:node.id,kind:'simultaneous',phase:'running'};
     state.outputStates=Object.fromEntries(outputs.map(output=>[output,true]));
-    state.feedback='The fictional siren and strobe indicators are on together.';
+    state.feedback=outputs.length===1?outputs[0]+' indicator on in this simulation.':'The fictional siren and strobe indicators are on together.';
   }
   return true;
 }
@@ -66,7 +66,7 @@ export function handleExtendedTestKey(model,state,node,key,frame) {
   const flow=flowFor(state,node);if(!flow)return null;
   if(flow.kind==='simultaneous') {
     if(key===(node.finishKey || 'back') || key==='back')return stop(state,flow);
-    state.feedback='Both fictional outputs stay on together. Press '+labelForKey(model,node.finishKey || 'back')+' to finish.';
+    state.feedback='The simulated test remains active. Press '+labelForKey(model,node.finishKey || 'back')+' to finish.';
     return handled();
   }
   if(flow.kind==='output-functions') {
@@ -141,6 +141,11 @@ export function updateExtendedWalk(state,address,before,after) {
 
 export function extendedTestScreen(model,state,node,frame) {
   const flow=flowFor(state,node);if(!flow)return null;
+  if(flow.kind==='simultaneous'&&Object.keys(state.outputStates).length===1){
+    const [label]=Object.keys(state.outputStates);
+    return {lines:[node.label,label+(state.outputStates[label]?' ON':' OFF')],
+      note:'Fictional indicator only. '+labelForKey(model,node.finishKey||'back')+' ends the test.'};
+  }
   if(flow.kind==='simultaneous')return {lines:[flow.phase==='stopped'?'Siren test stopped':'Testing Siren...',flow.phase==='stopped'?'Siren + Strobe OFF':'Siren + Strobe ON'],note:'Fictional indicators only. '+labelForKey(model,node.finishKey || 'back')+' finishes the simultaneous test.'};
   if(flow.kind==='output-functions')return {lines:['OP Test  ['+(state.digits || flow.functionCode || '0000')+']',flow.phase==='running'?flow.functionLabel+' '+(Object.values(state.outputStates).some(Boolean)?'ON':'OFF'):'YES to test function'],note:'Enter the documented output-function code. This local test does not select or drive a real output.'};
   if(flow.phase==='areas')return {lines:['Walk Test Areas','['+flow.availableAreas.map(area=>flow.areas.includes(area)?area:'-').join('')+']'],note:(node.singleAreaOnly?'Select one area. ':'Select the required areas. ')+'YES starts; NO chooses individual inputs. Initial area selection belongs to the FINDR fixture.'};

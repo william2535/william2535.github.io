@@ -128,6 +128,46 @@ function open(model,s,id){const n=model.nodes[id];if(!n)return result(s,'That do
  const b=behavior(n);if(/walk/.test(b)&&s.walk)s.stage='running';if(/event.*view|view.*event|accept/.test(b)){s.stage='detail';s.eventIndex=0;}if(/test.*(?:led|lamp|buzzer)|lamp.*test/.test(b)){s.testActive=true;s.stage='detail';}return result(s,n.summary||n.hint||'Review this documented screen.');}
 function back(model,s){if(s.mode==='login'){s.login=null;s.mode='home';return result(s,'Login cancelled.');}if(s.pendingTexts.length&&s.mode==='menu'&&/(configuration|config)/i.test(s.menuId))return result(s,'Saved text needs menu 9 Restart. The manual prohibits Back here; turn the key OFF to discard instead.',false);s.testActive=false;const previousEditor=s.editor;if(s.mode==='screen'&&model.nodes[s.nodeId]?.parentScreen){s.nodeId=model.nodes[s.nodeId].parentScreen;s.mode='screen';s.stage='detail';s.editor=previousEditor||{fieldIndex:0,values:{panel:1,loop:'A',point:1},detailsPage:0};return result(s);}s.editor=null;if(s.mode==='screen'){s.mode='menu';s.nodeId=s.menuId;s.stage='select';return result(s);}const parent=s.trail.pop();if(parent){s.menuId=parent;s.nodeId=parent;s.mode='menu';}else{s.mode='home';s.nodeId=null;}return result(s);}
 function currentDevice(s,e=s.editor,node={}){const v=e?.values||{};if(v.panel!==1)return null;const type=node.pointType||'loop';return s.devices.find(d=>(d.pointType||'loop')===type&&(type==='loop'?d.loop===v.loop:true)&&d.address===v.point)||null;}
+// 17A-05-O Issue 5 pp18–19. Three fictional records for the read-only
+// status display. Keep them out of saved inventories and test/operation lists.
+const demoStatus=[
+ {id:'B002',pointType:'loop',loop:'B',address:2,zone:2,type:'Output',text:'Demo loop output',kind:'output',output:'Off'},
+ {id:'R0-01',pointType:'rbus',rbus:0,category:'Real',address:1,zone:1,type:'I/O',text:'Demo remote I/O',kind:'io',input:'Normal',output:'Off'},
+ {id:'L01',pointType:'local',category:'Real',address:1,zone:1,type:'I/O',text:'Demo local I/O',kind:'io',input:'Normal',output:'Off'},
+];
+const statusExample=(model,n)=>model.standaloneDemo&&!model.practiceSite&&/^status-(point|input|output)-(loop|local|rbus)$/.test(n.id);
+function statusDevice(model,s,e,n){
+ if(!statusExample(model,n))return currentDevice(s,e,n);
+ const v=e.values;
+ if(v.panel!==1)return null;
+ const matches=d=>(d.pointType||'loop')===n.pointType&&d.address===v.point&&
+   (n.pointType==='loop'?d.loop===v.loop:
+    d.category===v.category&&(n.pointType!=='rbus'||d.rbus===v.rbus));
+ return s.devices.find(matches)||demoStatus.find(matches)||null;
+}
+function statusNotice(model,s,n){
+ if(!statusExample(model,n)||s.stage!=='select')return '';
+ if(n.pointType==='rbus')return 'Fictional status sample · Panel 1, RBus 0, Real point 1.';
+ if(n.pointType==='local')return 'Fictional status sample · Panel 1, Local Real point 1.';
+ if(n.parentId==='status-output'&&!s.devices.some(d=>d.loop==='B'&&d.address===2))
+  return 'Fictional status sample · Panel 1, loop B, output point 2.';
+ return '';
+}
+// 17A-05-O Issue 5, pp18–19. A detector's initial Output: Off
+// field is not evidence that the point has a fitted output.
+function pointStatusLines(n,d,values){
+ const inputOnly=n.parentId==='status-input',outputOnly=n.parentId==='status-output';
+ const input=d&&['detector','callpoint','input','io'].includes(d.kind);
+ const output=d&&['sounder','output','io'].includes(d.kind);
+ if(outputOnly&&!output)return ['No configured training output'];
+ if(inputOnly&&!input)return ['No configured training input'];
+ if(!d)return ['No configured training point'];
+ const lines=[d.id+' Zone '+d.zone,d.text,d.type];
+ if(!outputOnly)lines.push('Input: '+d.input);
+ if(!inputOnly)lines.push('Output: '+d.output);
+ if(values)lines.push('Fictional detector example','20 °C — not a service limit');
+ return lines;
+}
 function fieldDefs(node,s){const b=behavior(node);if(Array.isArray(node.fields)&&node.fields.length&&!/walk|time/.test(b))return node.fields.filter(f=>f!=='text').map(f=>typeof f==='string'?({id:f,label:f,...({panel:{min:1,max:99},loop:{values:['A','B','C','D']},point:{min:1,max:node.pointType==='rbus'?({Real:24,Pseudo:8,XBus:96}[s.editor.values.category]||24):node.pointType==='local'?({Real:18,Pseudo:42,IOBus:24,Timer:10,User:10}[s.editor.values.category]||18):250},rbus:{min:0,max:15},category:{values:node.pointType==='rbus'?['Real','Pseudo','XBus']:['Real','Pseudo','IOBus','Timer','User']},zone:{min:1,max:240},sector:{min:1,max:240},info:{min:1,max:99},destination:{values:['Training printer']},howFarBack:{min:1,max:150},entries:{min:1,max:150},lowestPriority:{min:0,max:13}}[f]||{min:1,max:250})}):f);if(/walk/.test(b))return [{id:'area',values:['All','Zone','Point']},{id:'type',values:['Input','Detectors','Alarm I/Ps','Call Points','Sounders']},{id:'loop',values:['All','A','B']},...(s.editor.values.area==='Zone'?[{id:'zone',min:1,max:240}]:s.editor.values.area==='Point'?[{id:'zone',min:1,max:240},{id:'point',min:1,max:250}]:[]),{id:'automatic',values:['NO','YES']},{id:'multisensor',values:['Part','Full']}];if(/zone/.test(b))return [{id:'zone',min:1,max:240}];if(/sector/.test(b))return [{id:'sector',min:1,max:240}];if(/info/.test(b))return [{id:'info',min:1,max:99}];if(/time/.test(b))return Object.keys(s.clock).map(id=>({id,min:id==='year'?2000:['month','day'].includes(id)?1:0,max:{year:2099,month:12,day:31,hour:23,minute:59,second:59}[id]}));if(/counter/.test(b))return[{id:'loop',values:['A','B']}];if(/rbus/.test(b))return[{id:'rbus',min:0,max:15},{id:'category',values:['Real','Pseudo','XBus']},{id:'point',min:1,max:24}];if(/local/.test(b))return[{id:'category',values:['Real','Pseudo','IOBus','Timer','User']},{id:'point',min:1,max:18}];return[{id:'loop',values:['A','B']},{id:'point',min:1,max:250}];}
 function changeField(node,s,delta){const fields=fieldDefs(node,s),e=s.editor,f=fields[e.fieldIndex%fields.length];if(!f)return;const id=f.id||f.name||f.key,values=f.values||f.options;if(values?.length)e.values[id]=values[mod(values.indexOf(e.values[id])+delta,values.length)];else{const start=e.values[id]??s.clock[id]??f.min??1;e.values[id]=Math.min(f.max??250,Math.max(f.min??1,Number(start)+delta));}e.digits='';}
 function togglePoint(s,node,on){const d=currentDevice(s,s.editor,node);if(!d)return result(s,'No configured training point at that address.',false);const b=behavior(node),parts=node.direction==='input'?['input']:node.direction==='output'?['output']:['input','output'];const old=s.isolations[d.id]||{input:false,output:false};for(const p of parts)old[p]=on;s.isolations[d.id]=old;record(s,(on?'Isolated ':'De-isolated ')+d.id+' '+parts.join('/'),'Isolate');return result(s,'Fictional '+d.id+' '+(on?'isolated':'de-isolated')+'.');}
@@ -139,7 +179,10 @@ function handleScreen(model,s,key){const n=model.nodes[s.nodeId],b=behavior(n),e
  if(key==='F1')return back(model,s);
  if(/restart/.test(b)){if(key==='F5'||key==='9')return commitTexts(model,s);return s;}
  if(/event.*filter|filter.*event/.test(b)&&s.stage!=='detail'){if(/^[1-9]$/.test(key)){const value=Number(key);s.filter=s.filter.includes(value)?s.filter.filter(v=>v!==value):[...s.filter,value];return result(s);}if(key==='F4'){s.stage='detail';s.eventIndex=0;return result(s,'Selected event categories.');}if(key==='F5')return print(s,'Selected event categories');}
- if(/event.*view|view.*event|accept/.test(b)||/event.*filter|filter.*event/.test(b)&&s.stage==='detail'){const events=visibleEvents(s);if(key==='F3'&&/accept/.test(b)){const event=events[s.eventIndex];if(event){event.accepted=true;s.buzzer=false;return result(s,'Event accepted. The cause is unchanged.');}}if(key==='F2')s.eventIndex=events.length-1;if(key==='F3'&&!/accept/.test(b))s.eventIndex=Math.min(events.length-1,s.eventIndex+1);if(key==='F4')s.eventIndex=/accept/.test(b)?Math.min(events.length-1,s.eventIndex+1):Math.max(0,s.eventIndex-1);if(key==='F5')s.eventIndex=/accept/.test(b)?Math.max(0,s.eventIndex-1):0;return s;}
+ if(/event.*view|view.*event|accept/.test(b)||/event.*filter|filter.*event/.test(b)&&s.stage==='detail'){const events=visibleEvents(s);
+  if(!events.length){s.eventIndex=0;return result(s,'No matching training events');}
+  s.eventIndex=Math.max(0,Math.min(s.eventIndex,events.length-1));
+  if(key==='F3'&&/accept/.test(b)){const event=events[s.eventIndex];if(event){event.accepted=true;s.buzzer=false;return result(s,'Event accepted. The cause is unchanged.');}}if(key==='F2')s.eventIndex=events.length-1;if(key==='F3'&&!/accept/.test(b))s.eventIndex=Math.min(events.length-1,s.eventIndex+1);if(key==='F4')s.eventIndex=/accept/.test(b)?Math.min(events.length-1,s.eventIndex+1):Math.max(0,s.eventIndex-1);if(key==='F5')s.eventIndex=/accept/.test(b)?Math.max(0,s.eventIndex-1):0;return s;}
  if(/print.*event|event.*print/.test(b)){if(key==='F5')return print(s,'Event log');}
  if(/summer/.test(b)){if(key==='F5'){s.summer=!s.summer;record(s,'Season changed to '+(s.summer?'Summer':'Winter'));return result(s,'Fictional seasonal setting saved.');}return s;}
  if(/text-|text$/.test(b)&&!['info','reference'].includes(b)){
@@ -225,8 +268,8 @@ export function minervaView(model,s){const n=model.nodes[s.nodeId]||{id:'home',t
   else if(/isolated/.test(b)){lines.push(e.showOutputs?'Output':'Input',...s.devices.filter(d=>s.isolations[d.id]?.[e.showOutputs?'output':'input']).map(d=>d.id+' '+d.text));if(lines.length===2)lines.push('No matching isolated points');softkeys=['Back',e.showOutputs?'Input':'Output','','','Print'];}
   else if(/untested/.test(b)){lines.push(...(s.walk?s.walk.selected.filter(id=>!s.walk.tested.includes(id)):['Only while walk test is active']));softkeys=['Back','','','','Print'];}
   else if(/maintenance-request/.test(b)){lines.push('No threshold warnings in fixture');softkeys=['Back','','','','Print'];}
-  else if(s.stage==='detail'){const d=currentDevice(s,e,n);if(/zone/.test(b)){lines.push('Zone '+e.values.zone,'Fictional zone status',...s.devices.filter(d=>d.zone===e.values.zone).map(d=>d.id+' '+d.input));softkeys=['Back','','−','+',''];}else lines.push(...(d?[d.id+' Zone '+d.zone,d.text,d.type,'Input: '+d.input,'Output: '+d.output,...(/values/.test(b)?['Fictional detector example','20 °C — not a service limit']:[])]:['No configured training point']));if(/values/.test(b))softkeys=['Back','','','','Print'];else if(!/zone/.test(b))softkeys=['Back','','','',''];}
+  else if(s.stage==='detail'){const d=statusDevice(model,s,e,n);if(/zone/.test(b)){lines.push('Zone '+e.values.zone,'Fictional zone status',...s.devices.filter(d=>d.zone===e.values.zone).map(d=>d.id+' '+d.input));softkeys=['Back','','−','+',''];}else lines.push(...pointStatusLines(n,d,/values/.test(b)));if(/values/.test(b))softkeys=['Back','','','','Print'];else if(!/zone/.test(b))softkeys=['Back','','','',''];}
   else{lines.push(...fieldsLines(n,s));if(/walk/.test(b))softkeys=['Back','>>','+','−','Start'];if(/time/.test(b))softkeys=['Back','>>','−','+','Save'];if(/print/.test(b))softkeys=['Back','>>','−','+','Print'];}
  }
- return {node:n,title:n.title,lines,softkeys,access:minervaAccessLabel(s.accessRank),notice:s.notice,sourceRefs:n.sourceRefs||[],fieldDefs:s.mode==='screen'&&e?fieldDefs(n,s):[],fire:s.fire,fault:s.devices.some(d=>d.input==='Fault'),disabled:Object.values(s.isolations).some(v=>v.input||v.output)||Object.values(s.zoneIsolations).some(Boolean)||Object.values(s.globalIsolations).some(Boolean),test:!!s.walk||s.testActive,sounders:s.sounders,buzzer:s.buzzer,dayMode:s.dayMode,enabled:s.enabled};
+ return {node:n,title:n.title,lines,softkeys,access:minervaAccessLabel(s.accessRank),notice:[statusNotice(model,s,n),s.notice].filter(Boolean).join(' '),sourceRefs:n.sourceRefs||[],fieldDefs:s.mode==='screen'&&e?fieldDefs(n,s):[],fire:s.fire,fault:s.devices.some(d=>d.input==='Fault'),disabled:Object.values(s.isolations).some(v=>v.input||v.output)||Object.values(s.zoneIsolations).some(Boolean)||Object.values(s.globalIsolations).some(Boolean),test:!!s.walk||s.testActive,sounders:s.sounders,buzzer:s.buzzer,dayMode:s.dayMode,enabled:s.enabled};
 }

@@ -1,3 +1,4 @@
+import {indicatorSamples,conventionalOperations} from './main-menu-paths.mjs';
 import {virtualSiteFor} from './virtual-sites.mjs';
 import {cfpBenchPolicy,sigmaBenchPolicy,fitConventionalBench,readConventionalBench} from './conventional-bench-inventory.mjs';
 import {
@@ -77,7 +78,7 @@ export function createConventionalFireController({app,db,toast=()=>{},showManual
     demoZone=model.zones[0]?.id||'';demoMessage='';
     if(typeof sound==='boolean')feedback.setEnabled(sound);scenarioChoice=state.scenarioId||'normal';return true;
   }
-  function status(){const el=app.querySelector('#conventional-save-status');if(el)el.textContent=siteBench?'Fictional '+siteProfile().label+' practice site':benchSave?.conflict?'A newer practice save exists':saveError?'Not saved · '+saveError:saving?'Saving practice…':'Practice saved on this device';}
+  function status(){const el=app.querySelector('#conventional-save-status');if(el)el.textContent=preview?'Fictional sample · not saved':siteBench?'Fictional '+siteProfile().label+' practice site':benchSave?.conflict?'A newer practice save exists':saveError?'Not saved · '+saveError:saving?'Saving practice…':'Practice saved on this device';}
   function save(){
     if(!state||!model||siteBench||benchSave?.conflict)return queue;
     if(!loaded){status();return Promise.reject(Error(saveError));}
@@ -104,7 +105,7 @@ export function createConventionalFireController({app,db,toast=()=>{},showManual
   function isActive(){return visible&&model&&location.hash.startsWith('#fire-panel/'+profileId);}
   function advance(key,input){if(!run||run.done)return;if(state.lastAction?.ok===false)return;const current=step();if(!current)return;const expected=list(current.expectedKeys);let eligible=false;if(expected.length){if(key===expected[sequenceIndex]){sequenceIndex++;eligible=sequenceIndex===expected.length;}else if(key)sequenceIndex=0;}else if(input?.type==='cover'){eligible=typeof current.expectedCover==='boolean'&&current.expectedCover===input.open;}else if(input?.type==='delay-setting'&&current.expectedDelayMinutes!==undefined){eligible=current.expectedDelayMinutes===input.minutes;}else if(input?.type==='mode'){eligible=current.expectedMode===input.mode;}else if(input){const expectedInput=current.expectedInput||current.input||current.action?.input;eligible=expectedInput?Object.entries(expectedInput).every(([k,v])=>input[k]===v):current.expectedAction==='advance-test'&&input.type==='advance-test';}if(!eligible)return;const result=evaluateConventionalConditions(model,state,current.conditions||current.goal||{});if(result!==true&&result?.met!==true&&result?.ok!==true){sequenceIndex=0;return;}sequenceIndex=0;run.index++;feedback.step({runId:run.id,completed:run.index,total:lesson().steps.length});if(run.index>=lesson().steps.length){run.done=true;completed[run.lessonId]={at:new Date().toISOString(),withHints:hints};feedback.complete({runId:run.id});}}
   function mutate(reducer,key=null,input=null){if(!state)return;if(!loaded){toast('Retry reading saved progress before practising on this profile.');return;}state=reducer(state);advance(key,input);persist();draw();}
-  function keyPress(key,heldMs=0){if(siteBench&&!siteKeys.has(key))return;feedback.unlock();mutate(current=>pressConventionalKey(model,current,key,{heldMs}),key);}
+  function keyPress(key,heldMs=0){locatedControl='';if(siteBench&&!siteKeys.has(key))return;feedback.unlock();mutate(current=>pressConventionalKey(model,current,key,{heldMs}),key);}
   function startLesson(id){closeSite();if(!loaded){toast('Retry reading saved progress before starting a lesson.');return;}const selected=lessons().find(item=>item.id===id);if(!selected)return;state=loadConventionalScenario(model,state,selected.scenarioId||selected.scenario||'normal');run={id:uid(),lessonId:id,index:0,done:false};sequenceIndex=0;hints=true;section='panel';feedback.start(run.id);persist();if(location.hash!==href(profileId))location.hash=href(profileId);draw();}
   function sourceDetails(){return `<div class="conventional-card"><h2>What this trainer covers</h2><p>${esc(model.scope||model.description||'Operator controls on the named panel variant.')}</p><p>${esc(model.limitationsText||model.notice||'The training events and site are fictional. This does not connect to equipment or establish a procedure for another panel variant.')}</p><ul>${list(model.limitations||model.unsupported).map(item=>`<li>${esc(typeof item==='string'?item:item.text||item.label)}</li>`).join('')}</ul><p>Check the exact model and manual edition on site. A working simulation is not physical-panel verification.</p>${button('manuals','Panel manuals','secondary')}</div>${sources().map(source=>`<article class="conventional-card"><h3>${esc(source.title||source.documentNumber||source.id)}</h3><p>${esc([source.publisher,source.documentNumber,source.edition||source.revision].filter(Boolean).join(' · '))}</p><div class="conventional-refs">${refs([{sourceId:source.id}])}</div><details><summary>Source identification</summary><p>Document SHA-256: <code>${esc(source.sha256||'Not supplied')}</code></p><p>${esc(source.scope||'Use the cited pages for the implemented controls and their limits.')}</p></details></article>`).join('')}`;}
   function lessonCards(){return `<div class="conventional-section-head"><h2>Practise one operation.</h2><p>Starting a lesson opens a fresh fictional scenario. SHOW HINTS points to a control; you press it yourself.</p></div><div class="conventional-lessons">${lessons().map(item=>`<article class="conventional-card"><small>${completed[item.id]?'✓ Completed on this device':item.steps.length+' steps'}</small><h3>${esc(item.title)}</h3><p>${esc(item.summary||item.description||'')}</p>${button('lesson','SHOW HINTS','primary',`data-id="${esc(item.id)}"`)}<div class="conventional-refs">${refs(item.sourceRefs)}</div></article>`).join('')}</div>`;}
@@ -220,11 +221,103 @@ export function createConventionalFireController({app,db,toast=()=>{},showManual
       button('site-close','Back to training bench')+'</div><details><summary>FINDR practice history</summary><p>Recorded by this exercise, not by the panel.</p>'+
       (events?'<ol>'+events+'</ol>':'<p>No practice events yet.</p>')+'</details><div class="conventional-refs">'+refs([{sourceId:'sigma-main-25',pdfPage:9},{sourceId:'sigma-main-25',pdfPage:15}])+'</div></section>';
   }
-  function panelMarkup(demoOpen){const raw=view(),v=siteBench?{...raw,keys:raw.keys.map(key=>({...key,enabled:key.enabled&&siteKeys.has(key.id)}))}:raw,next=hint(),statusText=v.message||state.message||v.status?.message||'Use the documented indicators and controls.';return `${hallMarkup()}${annexMarkup()}${siteBench?'':calloutIntro()}<div class="conventional-workspace${familyOf(model)==='sigma'?' sigma-workspace':''}"><div class="conventional-console"><div class="conventional-panel-toolbar"><span>Fictional training panel</span>${button('sound',feedback.isEnabled()?'Sound on':'Sound off','subtle')}</div>${run&&!run.done?`<div class="conventional-mobile-cue"><small>STEP ${run.index+1} / ${lesson().steps.length}</small><p>${esc(next?.message||step()?.instruction||'')}</p>${familyOf(model)==='sigma'?lessonActionMarkup():''}</div>`:''}${conventionalPanelFace(model,v,{hintKey:next?.key||next?.nextKey,holdMs:next?.holdMs||step()?.holdMs,zoom:faceZoom,frontOnly:Boolean(siteBench),hintCover:step()?.expectedCover,hintInput:step()?.expectedDelayMinutes!==undefined?{type:'delay-setting'}:step()?.expectedInput})}${siteBench?'':demoDevicesMarkup(demoOpen)}<div class="conventional-simulation-status"><strong>FINDR simulation status</strong><p role="status">${esc(statusText)}</p><div class="conventional-refs">${refs(v.sourceRefs||model.sourceRefs)}</div></div>${siteBench?'':engineeringMarkup(v)+modeChooserMarkup(v)+scenariosMarkup(v)}</div><aside>${siteBench?'':coachMarkup()}<section class="conventional-card"><h3>Source and scope</h3><p>${esc(model.scope||'Operator controls for this exact training profile.')}</p><div class="conventional-inline">${button('manuals','Panel manuals','secondary')}${sources().some(source=>source.catalogueHashVerified===false)?'<small>Check the saved/downloaded edition against the checked source.</small>':''}<a class="subtle" href="${href(profileId,'sources')}">Verified controls &amp; limits</a></div></section></aside></div>`;}
-  function draw(){if(!isActive())return;const oldViewport=app.querySelector('.cfp-viewport, .sigma-viewport'),oldScroll=oldViewport?.scrollLeft||0,hadLarge=(oldViewport?.classList?.contains('cfp-zoom-large')||oldViewport?.classList?.contains('sigma-zoom-large')),focusKey=document.activeElement?.dataset?.key,demoOpen=app.querySelector('.conventional-demo-devices')?.open===true&&app.querySelector('.conventional-root')?.dataset?.profile===profileId;app.innerHTML=`<section class="conventional-root" data-profile="${esc(profileId)}"><div class="conventional-top"><a class="back" href="#emulator">← Emulators</a><span id="conventional-save-status" role="status"></span>${saveError&&!siteBench?button('retry-save','Retry save','secondary'):''}</div><header class="conventional-heading"><div><div class="eyebrow">FINDR / CONVENTIONAL FIRE TRAINING</div><h1>${esc(model.title||model.name)}</h1><p>${esc(model.subtitle||model.scope||'Documented operator controls on a fictional site.')}</p></div><span class="conventional-badge">SIMULATION ONLY</span></header><nav class="conventional-tabs" aria-label="Trainer sections">${[['panel','Panel'],...(familyOf(model)==='sigma'?[['callouts','Call-outs']]:[]),['learn','Learn'],['sources','Sources & scope']].map(([id,label])=>`<a href="${href(profileId,id==='panel'?'':id)}" ${section===id?'aria-current="page"':''}>${label}</a>`).join('')}<small>${Object.keys(completed).filter(id=>lessons().some(item=>item.id===id)).length} / ${lessons().length} lessons completed</small></nav>${helpBar(profileId,{trainerScope:model.scope})}${section==='learn'?lessonCards():section==='callouts'?calloutCards():section==='sources'?sourceDetails():panelMarkup(demoOpen)}</section>`;status();if(faceZoom==='large'){const viewport=app.querySelector('.cfp-viewport, .sigma-viewport'),target=viewport?.querySelector('.conventional-key-hint')||(!hadLarge?viewport?.querySelector('[data-key]'):null);if(viewport){viewport.scrollLeft=oldScroll;if(target){const box=target.getBoundingClientRect(),frame=viewport.getBoundingClientRect();if(box.left<frame.left||box.right>frame.right)viewport.scrollLeft+=box.left-frame.left-(frame.width-box.width)/2;}}}if(focusKey&&section==='panel')app.querySelector('[data-key="'+focusKey+'"]')?.focus?.({preventScroll:true});}
+  // Map-only snapshot, isolated from the training bench and its save queue.
+  let preview=null;
+  const faultExamples=['zone-fault','sounder-fault','power-fault'];
+  function showIndication(id,fault='zone-fault'){
+    const samples=indicatorSamples[profileId],operations=conventionalOperations[profileId];
+    if(!samples||!Object.hasOwn(samples,id)&&!Object.hasOwn(operations||{},id))return false;
+    const operation=Object.hasOwn(operations||{},id)?operations[id]:null;
+    const lampKey=operation&&operation!=='BUZZER'?operation:null;
+    const scenarioId=lampKey?'normal':operation?fault:samples[id];
+    const sample=createConventionalState(model,{scenarioId});
+    // The CFP example starts with controls available. This sample is
+    // discarded on exit and has no connection to the saved training bench.
+    if(lampKey==='TOGGLE')sample.keyEnabled=true;
+    preview={id,operation,lampKey,scenarioId,sample:id==='indications-buzzer-silenced'?pressConventionalKey(model,sample,'BUZZER'):sample};
+    section='indication';
+    draw();
+    return true;
+  }
+  function indicationMarkup(){
+    const {id,sample,operation,lampKey}=preview,v=conventionalView(model,sample);
+    const lamp=v.leds.find(l=>l.id===id.slice('indications-'.length));
+    const active=v.leds.filter(l=>l.state!=='off').map(l=>esc(l.label)+' ('+esc(l.state)+')');
+    const allowed=lampKey||(v.buzzerActive?'BUZZER':'');
+    const keys=v.keys.map(k=>({...k,enabled:k.id===allowed}));
+    const face=conventionalPanelFace(model,{...v,keys},{frontOnly:true,zoom:faceZoom,hintKey:allowed});
+    const title=lampKey?'Lamp test':operation?'Fault response':lamp.label;
+    const controls=operation==='BUZZER'?faultExamples.map(fault=>
+      button('preview-fault',fault.replace('-',' '),'secondary','data-fault="'+fault+'" aria-pressed="'+(preview.scenarioId===fault)+'"')).join(''):'';
+    return `<section class="conventional-card" data-indication="${esc(id)}" data-enabled="${allowed}">
+      <h2>${esc(title)} · fictional panel</h2>
+      <p role="status">${lampKey?(sample.lampTest?'Lamp test active':'Lamp test ready'):active.join(' · ')} · Buzzer ${v.buzzerActive?'active':'quiet'}</p>
+      <div class="conventional-inline">${controls}${button('preview-reset','Replay sample')}<a class="secondary" href="#menus/${profileId}/${id}">Back to map</a></div>
+      <p>${lampKey?'Hold the highlighted key to light the indicators. Release to finish.':'The local buzzer can be muted while the fault or alarm stays visible.'} Your practice panel is unchanged.</p>
+      ${face}<div class="conventional-refs">${refs(lamp?.sourceRefs||v.keys.find(k=>k.id===operation)?.sourceRefs)}</div></section>`;
+  }
+  function startPreviewLamp(event){
+    if(!preview?.lampKey||preview.held||!isActive()||event.repeat)return;
+    const target=event.target.closest?.('[data-conventional-action="key"]');
+    if(!target||target.disabled||target.dataset.key!==preview.lampKey)return;
+    if(event.type==='keydown'&&!['Enter',' '].includes(event.key))return;
+    event.preventDefault();
+    preview.held={pointer:event.pointerId,key:event.key};
+    preview.sample=pressConventionalKey(model,preview.sample,preview.lampKey);
+    draw();
+  }
+  function endPreviewLamp(event){
+    const held=preview?.held;
+    if(!held||!isActive())return;
+    if(event.type.startsWith('pointer')&&event.pointerId!==held.pointer)return;
+    if(event.type==='keyup'&&event.key!==held.key)return;
+    preview.held=null;
+    preview.sample=releaseConventionalKey(model,preview.sample,preview.lampKey);
+    draw();
+  }
+  app.addEventListener('pointerdown',startPreviewLamp);
+  app.addEventListener('keydown',startPreviewLamp);
+  for(const type of ['pointerup','pointercancel','keyup'])document.addEventListener(type,endPreviewLamp);
+  globalThis.addEventListener?.('blur',endPreviewLamp);
+  document.addEventListener('visibilitychange',event=>{if(document.hidden)endPreviewLamp(event);});
+  // Point to a control without pushing it or starting a lesson.
+  let locatedControl='';
+  function panelMarkup(demoOpen){const raw=view(),v=siteBench?{...raw,keys:raw.keys.map(key=>({...key,enabled:key.enabled&&siteKeys.has(key.id)}))}:raw,next=hint(),statusText=v.message||state.message||v.status?.message||'Use the documented indicators and controls.';return `${hallMarkup()}${annexMarkup()}${siteBench?'':calloutIntro()}<div class="conventional-workspace${familyOf(model)==='sigma'?' sigma-workspace':''}"><div class="conventional-console"><div class="conventional-panel-toolbar"><span>Fictional training panel</span>${button('sound',feedback.isEnabled()?'Sound on':'Sound off','subtle')}</div>${run&&!run.done?`<div class="conventional-mobile-cue"><small>STEP ${run.index+1} / ${lesson().steps.length}</small><p>${esc(next?.message||step()?.instruction||'')}</p>${familyOf(model)==='sigma'?lessonActionMarkup():''}</div>`:''}${conventionalPanelFace(model,v,{hintKey:locatedControl||next?.key||next?.nextKey,holdMs:next?.holdMs||step()?.holdMs,zoom:faceZoom,frontOnly:Boolean(siteBench),hintCover:step()?.expectedCover,hintInput:step()?.expectedDelayMinutes!==undefined?{type:'delay-setting'}:step()?.expectedInput})}${siteBench?'':demoDevicesMarkup(demoOpen)}<div class="conventional-simulation-status"><strong>FINDR simulation status</strong><p role="status">${esc(statusText)}</p><div class="conventional-refs">${refs(v.sourceRefs||model.sourceRefs)}</div></div>${siteBench?'':engineeringMarkup(v)+modeChooserMarkup(v)+scenariosMarkup(v)}</div><aside>${siteBench?'':coachMarkup()}<section class="conventional-card"><h3>Source and scope</h3><p>${esc(model.scope||'Operator controls for this exact training profile.')}</p><div class="conventional-inline">${button('manuals','Panel manuals','secondary')}${sources().some(source=>source.catalogueHashVerified===false)?'<small>Check the saved/downloaded edition against the checked source.</small>':''}<a class="subtle" href="${href(profileId,'sources')}">Verified controls &amp; limits</a></div></section></aside></div>`;}
+  function draw(){if(!isActive())return;const oldViewport=app.querySelector('.cfp-viewport, .sigma-viewport'),oldScroll=oldViewport?.scrollLeft||0,hadLarge=(oldViewport?.classList?.contains('cfp-zoom-large')||oldViewport?.classList?.contains('sigma-zoom-large')),focusKey=document.activeElement?.dataset?.key,demoOpen=app.querySelector('.conventional-demo-devices')?.open===true&&app.querySelector('.conventional-root')?.dataset?.profile===profileId;app.innerHTML=`<section class="conventional-root" data-profile="${esc(profileId)}"><div class="conventional-top"><a class="back" href="#emulator">← Emulators</a><span id="conventional-save-status" role="status"></span>${saveError&&!siteBench?button('retry-save','Retry save','secondary'):''}</div><header class="conventional-heading"><div><div class="eyebrow">FINDR / CONVENTIONAL FIRE TRAINING</div><h1>${esc(model.title||model.name)}</h1><p>${esc(model.subtitle||model.scope||'Documented operator controls on a fictional site.')}</p></div><span class="conventional-badge">SIMULATION ONLY</span></header><nav class="conventional-tabs" aria-label="Trainer sections">${[['panel','Panel'],...(familyOf(model)==='sigma'?[['callouts','Call-outs']]:[]),['learn','Learn'],['sources','Sources & scope']].map(([id,label])=>`<a href="${href(profileId,id==='panel'?'':id)}" ${section===id?'aria-current="page"':''}>${label}</a>`).join('')}<small>${Object.keys(completed).filter(id=>lessons().some(item=>item.id===id)).length} / ${lessons().length} lessons completed</small></nav>${helpBar(profileId,{trainerScope:model.scope})}${preview?indicationMarkup():section==='learn'?lessonCards():section==='callouts'?calloutCards():section==='sources'?sourceDetails():panelMarkup(demoOpen)}</section>`;status();
+    if(preview)for(const key of app.querySelectorAll('[data-indication] [data-key]')){
+      key.disabled=key.dataset.key!==key.closest('[data-indication]').dataset.enabled;
+    }
+    if(faceZoom==='large'){const viewport=app.querySelector('.cfp-viewport, .sigma-viewport'),target=viewport?.querySelector('.conventional-key-hint')||(!hadLarge?viewport?.querySelector('[data-key]'):null);if(viewport){viewport.scrollLeft=oldScroll;if(target){const box=target.getBoundingClientRect(),frame=viewport.getBoundingClientRect();if(box.left<frame.left||box.right>frame.right)viewport.scrollLeft+=box.left-frame.left-(frame.width-box.width)/2;}}}if(focusKey&&section==='panel')app.querySelector('[data-key="'+focusKey+'"]')?.focus?.({preventScroll:true});}
 
-  async function render(id,nextSection='panel',detail=''){const stamp=++renderToken;visible=true;try{await loadData();if(!id)id=profiles()[0].id;if(!await loadProfile(decodeURIComponent(id),stamp))return;if(stamp!==renderToken||!visible)return;section=knownSections.includes(nextSection)?nextSection:'panel';if(section!=='panel')closeSite();if(nextSection==='coach'&&detail){startLesson(decodeURIComponent(detail));return;}draw();}catch(error){if(stamp===renderToken&&visible)app.innerHTML=`<div class="empty"><h2>Panel trainer could not open.</h2><p>${esc(error.message)}</p>${saveError&&model?button('retry-save','Retry saved progress','primary'):button('retry','Try again','primary')}<a class="secondary" href="#emulator">All emulators</a></div>`;}}
+  async function render(id,nextSection='panel',detail=''){const stamp=++renderToken;visible=true;try{await loadData();if(!id)id=profiles()[0].id;if(!await loadProfile(decodeURIComponent(id),stamp))return;if(stamp!==renderToken||!visible)return;locatedControl='';
+    preview=null;pressed=null;lastPhysical=null;
+    if(nextSection==='indication'){
+      closeSite();
+      if(showIndication(detail))return;
+      toast('No verified indicator for that model. Opening the panel.');
+    }
+    if(nextSection==='control'){
+      const target=detail==='front-controls-buzzer'?'BUZZER':
+        profileId==='c-tec-cfp-standard'&&detail==='front-controls-toggle'?'TOGGLE':
+        profileId==='kentec-sigma-cp'&&detail==='front-controls-lamp-test'?'LAMP_TEST':'';
+      if(target){
+        closeSite();cancelRun();locatedControl=target;section='panel';draw();
+        const key=app.querySelector('[data-key="'+target+'"]');
+        key?.scrollIntoView?.({block:'center',inline:'center'});
+        toast(target==='BUZZER'?'Highlighted the local buzzer control.':'Highlighted lamp test. Hold on the authorised demo panel, release to finish.');
+        return;
+      }
+    }
+    section=knownSections.includes(nextSection)?nextSection:'panel';if(section!=='panel')closeSite();if(nextSection==='coach'&&detail){startLesson(decodeURIComponent(detail));return;}draw();}catch(error){if(stamp===renderToken&&visible)app.innerHTML=`<div class="empty"><h2>Panel trainer could not open.</h2><p>${esc(error.message)}</p>${saveError&&model?button('retry-save','Retry saved progress','primary'):button('retry','Try again','primary')}<a class="secondary" href="#emulator">All emulators</a></div>`;}}
   async function handle(action,target){if(action==='retry'){await render(profileId);return;}if(!model||!visible)return;
+    if(preview){
+      if(action==='preview-reset')showIndication(preview.id,preview.scenarioId);
+      if(action==='preview-fault'&&preview.operation==='BUZZER'&&faultExamples.includes(target.dataset.fault))showIndication(preview.id,target.dataset.fault);
+      if(action==='key'&&target.dataset.key==='BUZZER'&&isActive()){
+        preview.sample=pressConventionalKey(model,preview.sample,'BUZZER');draw();
+      }
+      return;
+    }
     if(action==='site-open'){openSite();return;}
     if(action==='site-close'&&siteBench){closeSite();draw();app.querySelector('[data-conventional-action="site-open"]')?.focus({preventScroll:true});return;}
     if(action==='site-input'&&siteBench){await changeSite(target.dataset.value);return;}
@@ -264,13 +357,13 @@ export function createConventionalFireController({app,db,toast=()=>{},showManual
   app.addEventListener('findr:request-hints',event=>{if(!visible||section!=='panel'||!run||event.detail?.engineId!==profileId)return;event.preventDefault();hints=true;persist();draw();app.querySelector('.conventional-coach')?.scrollIntoView?.({block:'nearest'});});
   app.addEventListener('click',event=>{const target=event.target.closest('[data-conventional-action]');if(!target||target.disabled||!visible)return;handle(target.dataset.conventionalAction,target).catch(error=>toast(error.message));});
   app.addEventListener('change',event=>{if(!isActive()||siteBench)return;if(event.target.id==='conventional-demo-zone'&&model.zones.some(z=>z.id===event.target.value)){demoZone=event.target.value;demoMessage='';draw();app.querySelector('#conventional-demo-zone')?.focus({preventScroll:true});return;}if(event.target.id==='conventional-scenario')scenarioChoice=event.target.value;if(event.target.id==='sigma-configuration-code'&&event.target.value){const input={type:'sigma-configuration-target',code:event.target.value};mutate(value=>setConventionalInput(model,value,input),null,input);}if(event.target.id==='conventional-delay-minutes'){const minutes=Number(event.target.value);mutate(value=>setConventionalDelay(model,value,minutes),null,{type:'delay-setting',minutes});}if(event.target.dataset.sigmaDiagnostic){const input={type:'sigma-diagnostic',fault:event.target.dataset.sigmaDiagnostic,active:event.target.value==='active'};mutate(value=>setConventionalInput(model,value,input),null,input);}if(event.target.dataset.conventionalDiagnostic){const kind=event.target.dataset.conventionalDiagnostic,input=kind==='system'?{type:'system-fault',fault:event.target.dataset.fault,active:event.target.value==='active'}:{type:'repeater-fault',repeater:Number(event.target.dataset.repeater),active:event.target.value==='active'};mutate(value=>setConventionalInput(model,value,input),null,input);}if(event.target.dataset.conventionalInput){const raw=event.target.value,input={zoneId:event.target.dataset.conventionalInput,state:raw==='open'||raw==='short'?'fault':raw==='call-point'?'alarm':raw,...(['open','short'].includes(raw)?{faultType:raw}:{}),...(familyOf(model)==='sigma'&&['alarm','call-point'].includes(raw)?{alarmKind:raw==='call-point'?'call-point':'detector'}:{})};mutate(value=>setConventionalInput(model,value,input),null,input);}});
-  app.addEventListener('pointerdown',event=>{const target=event.target.closest('[data-conventional-action="key"]');if(!target||target.disabled||!isActive()||!loaded)return;pressed={key:target.dataset.key,at:actionNow(),profileId};if(['LAMP_TEST','TOGGLE'].includes(pressed.key)){keyPress(pressed.key);pressed.started=true;}});
+  app.addEventListener('pointerdown',event=>{if(preview)return;const target=event.target.closest('[data-conventional-action="key"]');if(!target||target.disabled||!isActive()||!loaded)return;pressed={key:target.dataset.key,at:actionNow(),profileId};if(['LAMP_TEST','TOGGLE'].includes(pressed.key)){keyPress(pressed.key);pressed.started=true;}});
   const endPress=()=>{if(!pressed)return;const previous=pressed;pressed=null;if(previous.profileId!==profileId||!isActive())return;const heldMs=Math.max(0,actionNow()-previous.at);lastPhysical={key:previous.key,at:actionNow()};if(!previous.started)keyPress(previous.key,heldMs);if(['LAMP_TEST','TOGGLE'].includes(previous.key)){state=releaseConventionalKey(model,state,previous.key);persist();draw();}};
   document.addEventListener('pointerup',endPress);document.addEventListener('pointercancel',()=>{if(pressed?.started&&state){state=releaseConventionalKey(model,state,pressed.key);persist();draw();}pressed=null;});
   document.addEventListener('keydown',event=>{if(!isActive()||section!=='panel'||event.defaultPrevented||event.ctrlKey||event.altKey||event.metaKey||event.repeat)return;if(event.target.closest('input,textarea,select,dialog,[contenteditable="true"]'))return;const target=event.target.closest('[data-conventional-action="key"]');if(target&&[' ','Enter'].includes(event.key)){event.preventDefault();if(!pressed)pressed={key:target.dataset.key,at:actionNow(),profileId};return;}if(event.target.closest('button,a'))return;const map=familyOf(model)==='cfp'?{'1':'KEY_1','2':'EXIT','3':'NEXT_OPTION','4':'TOGGLE'}:{};if(map[event.key]){event.preventDefault();pressed={key:map[event.key],at:actionNow(),profileId};}});
   document.addEventListener('keyup',event=>{if(pressed&&([' ','Enter','1','2','3','4'].includes(event.key))){event.preventDefault();endPress();}});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){feedback.pause();if(state)persist();}});
-  function leave(){if(!visible)return;visible=false;renderToken++;pressed=null;if(siteBench){closeSite();return;}cancelRun();if(state){state=leaveConventional(model,state);persist();}}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){feedback.pause();if(state&&!preview)persist();}});
+  function leave(){if(!visible)return;visible=false;renderToken++;pressed=null;if(preview){preview=null;return;}if(siteBench){closeSite();return;}cancelRun();if(state){state=leaveConventional(model,state);persist();}}
   async function flush(){await queue;if(saveError)throw Error(saveError);}
   return {render,leave,flush};
 }

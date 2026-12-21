@@ -86,7 +86,7 @@ function initialRecords(model) {
 }
 
 export function createEmulatorState(model,{rootId=model.defaultRootId}={}) {
-  rootId=model.rootById[rootId]?rootId:model.defaultRootId;
+  rootId=own(model.rootById,rootId)?rootId:model.defaultRootId;
   const zones=model.profile.zones;
   const state={schemaVersion:1,profileId:model.id,rootId,trail:[rootFrame(rootId)],digits:'',editor:null,confirm:null,pendingJump:[],runtimeState:{},eventCapacity:Math.min(1000,Math.max(1,Math.floor(Number(model.config.eventCapacity)||150))),
     records:initialRecords(model),values:{},committedValues:{},pendingChoice:null,clipboard:null,lastReport:null,zoneStates:Object.fromEntries(zones.map(z=>[z.address,'secure'])),
@@ -110,7 +110,13 @@ function enterRootStart(model,state){
 
 const frame=state=>state.trail.at(-1);
 function rootNode(model,state){const r=model.rootById[state.rootId],source=model.nodes[r.id]||{};return {...source,...r,id:'@'+r.id,label:r.label,mode:'menu',children:r.nodeIds,sourceRefs:source.sourceRefs||[],conditions:source.conditions||[],notes:[...(source.notes||[]),...(r.notes||[])],code:null};}
-function baseNode(model,state){return model.nodes[frame(state)?.id]||rootNode(model,state);}
+// A fitted module can change the list of fields. The hint planner and
+// keypad must see the same ordered subset, local to this visit.
+export function frameNode(model,f){
+  const node=model.nodes[f?.id];
+  return node?.sequenceFor&&f.fields?{...node,children:f.fields}:node;
+}
+function baseNode(model,state){return frameNode(model,frame(state))||rootNode(model,state);}
 function currentNode(model,state){
   const node=baseNode(model,state),f=frame(state);
   if(f.selectorNodeId&&model.nodes[f.selectorNodeId])return model.nodes[f.selectorNodeId];
@@ -152,13 +158,20 @@ function addEvent(state,label,details='',zone=''){
   state.events.unshift({id:'emulator-'+state.steps+'-'+state.events.length,label,details,zone,time:nowLabel(),simulated:true});
   state.events=state.events.slice(0,state.eventCapacity||150);
 }
-const practiceLogFilter=(state,node)=>node.practiceLogFilters?.[frame(state).practiceLogIndex??0];
+const logFilters=node=>node.practiceLogFilters||node.eventFilters;
+const practiceLogFilter=(state,node)=>logFilters(node)?.[frame(state).practiceLogIndex??0];
 function eventsFor(state,node){
   const filter=practiceLogFilter(state,node)?.[0];
-  if(filter && filter!=='all')return state.events.filter(e=>e.category===filter);
+  if(node.chimeLayout)return state.events.filter(e=>e.logs?.includes('chime')||/\bchimed\b/i.test(e.label)).slice(0,50);
+  if(node.orisecHistory&&node.filter==='mandatory'){
+    const records=state.events.filter(e=>e.logs?.includes('mandatory')||e.category==='mandatory'||e.fixture&&['alarm','tamper'].includes(e.id));
+    return !filter||filter==='all'?records:records.filter(e=>(e.category||node.fixtureCategories[e.id])===filter);
+  }
+  if(filter && filter!=='all')return state.events.filter(e=> (e.category||node.fixtureCategories?.[e.id])===filter);
   if(!node.filter)return state.events;
+  if(node.filter==='system')return state.events.filter(e=>!e.logs?.includes('access')||e.logs.includes('panel'));
   if(node.filter==='access')return state.events.filter(e=>e.logs?.includes('access'));
-  if(node.filter==='panel')return state.events.filter(e=>!e.logs||e.logs.includes('panel'));
+  if(node.filter==='panel')return state.events.filter(e=>!e.logs?.length||e.logs.includes('panel'));
   return state.events.filter(e=>node.filter==='alarm'?e.logs?.includes('alarm')||/alarm|intruder|tamper|hold.?up|fire/i.test(e.label):node.filter==='mandatory'?e.category==='mandatory'||e.logs?.includes('mandatory'):node.filter==='non-mandatory'?e.category!=='mandatory'&&!e.logs?.includes('mandatory'):node.filter==='chime'?e.logs?.includes('chime')||/chime/i.test(e.label):true);
 }
 function recordHistory(state,event,detail={}){state.history.push({event,...detail});state.history=state.history.slice(-100);}
@@ -184,7 +197,7 @@ function stopTransient(state){
 export function leaveEmulator(model,previous){const state=clone(previous);stopTransient(state);model.config.runtime?.stop?.({model,state});return state;}
 
 export function setEmulatorRoot(model,previous,rootId,{startAtEntry=true}={}){
-  if(!model.rootById[rootId])return previous;
+  if(!own(model.rootById,rootId))return previous;
   const state=clone(previous);stopTransient(state);model.config.runtime?.stop?.({model,state});state.rootId=rootId;state.trail=[rootFrame(rootId)];state.loggedOut=false;state.details=false;
   if(startAtEntry)enterRootStart(model,state);
   state.feedback='Opened '+model.rootById[rootId].label+'. Simulated panel settings are retained.';return state;
@@ -234,7 +247,13 @@ function moveSequence(model,state,direction=1) {
 function activate(model,state,node){
   const f=frame(state);state.digits='';state.editor=null;state.details=false;state.eventIndex=0;
   if(node.selector&&!f.selectorDone){f.selectorPending=node.selector;f.cursor=0;return;}
-  if(node.sequentialFields){f.fieldIndex=f.fieldIndex||0;openSequenceField(model,state,node);return;}
+  if(node.sequentialFields){
+    if(node.sequenceFor){
+      const fields=node.sequenceFor({model,state,frame:f,node,helpers:runtimeHelpers(model,state)});
+      if(fields?.length)f.fields=fields;
+    }
+    f.fieldIndex=f.fieldIndex||0;openSequenceField(model,state,baseNode(model,state));return;
+  }
   if(editableModes.has(node.mode)&&!node.changeKey)startEditor(model,state,node);
   if(['zones','omit','walk-results'].includes(node.mode)){
     const zones=recordsFor(model,state,'zone',node);f.context.zone=zones.some(z=>z.id===f.context.zone)?f.context.zone:zones[0]?.id;
@@ -242,7 +261,12 @@ function activate(model,state,node){
   }
   if(node.mode==='walk'){
     state.walk={running:!node.selectedOnly,hits:[],selected:[],allowed:node.selectedOnly?[]:state.records.zone.map(z=>z.id),view:0};
-    if(!node.selectedOnly)state.feedback='Walk test running. Activate a demo detector to register it.';
+    if(node.walkArea)state.walk.allowed=state.walk.allowed.filter(id=>state.zoneAreas[id]?.[f.context.area]);
+    if(node.walkMembers)state.walk.allowed=state.walk.allowed.filter(id=>node.walkMembers[f.context[node.selector]]?.includes(id));
+    if(!node.selectedOnly){
+      state.walk.running=state.walk.allowed.length>0;
+      state.feedback=state.walk.running?'Walk test running. Activate a demo detector to register it.':'No demo zones assigned to this selection. Return and choose another.';
+    }
   }
   if(node.mode==='outputs'){
     const outputs=node.outputs||['Bell','Strobe'];state.outputStates=Object.fromEntries(outputs.map(o=>[typeof o==='string'?o:o.label,false]));
@@ -254,6 +278,12 @@ function activate(model,state,node){
 function pushNode(model,state,id){
   const node=model.nodes[id];if(!node)return false;
   const parent=frame(state),context={...parent.context},namespace={...parent.namespace};
+  const menu=baseNode(model,state);
+  if(menu.mode==='menu'&&!menu.sequentialFields){
+    // Direct digits, function keys and map entry must leave the same highlight.
+    const position=childrenFor(model,state,menu).findIndex(item=>item.id===id);
+    if(position>=0)parent.cursor=position;
+  }
   if(['output','module'].includes(node.selector))namespace[node.selector]=node.behaviorId||node.id;
   state.trail.push({id,cursor:0,context,namespace});activate(model,state,node);return true;
 }
@@ -266,7 +296,7 @@ function stopForNode(state,node){
   if(state.testFlow?.nodeId===node.id)state.testFlow=null;
 }
 function back(model,state){
-  const node=baseNode(model,state);stopForNode(state,node);state.digits='';state.editor=null;state.pendingJump=[];
+  const node=baseNode(model,state);stopForNode(state,node);state.pendingChoice=null;state.details=false;state.digits='';state.editor=null;state.pendingJump=[];
   model.config.runtime?.stop?.({model,state,node});
   if(state.trail.length>1){state.trail.pop();if(node.advanceParentOnBack&&baseNode(model,state).sequentialFields)moveSequence(model,state,1);return;}
   state.confirm={action:'logout',label:'Leave '+(model.rootById[state.rootId]?.role||'menu')+' mode?'};
@@ -297,14 +327,51 @@ function continueJump(model,state){
   }
   if(state.pendingChoice){
     const node=currentNode(model,state),index=node.choices?.findIndex(c=>c.id===state.pendingChoice||c.nodeId===state.pendingChoice);
-    if(index>=0){if(!state.editor)startEditor(model,state,node);state.editor.choiceIndex=index;state.editor.draft=node.choices[index].value;state.editor.dirty=true;state.feedback='Documented choice highlighted. Confirm to save it in the fictional panel.';}
+    if(index>=0){if(!state.editor)startEditor(model,state,node);state.editor.choiceIndex=index;state.editor.draft=node.choices[index].value;state.editor.dirty=true;state.feedback=node.testPreview?'Demo selected. Use the arrows to preview a sound.':'Documented choice highlighted. Confirm to save it in the fictional panel.';}
     state.pendingChoice=null;
   }
 }
 
 export function openEmulatorNode(model,previous,nodeId){
   const raw=model.rawById.get(nodeId);
+  // A documented field may be one A/B position within a single status screen.
+  const container=model.nodes[raw?.parentId];
+  const period=container?.inactivePeriods?.findIndex(p=>p.id===nodeId);
+  const indicator=container?.mode==='outputs'&&['tests-test-bell-strobe','a-e1','a-e2'].includes(container.id)
+    ?container.outputs.indexOf(raw.label):-1;
+  if(period>=0||indicator>=0){
+    const next=openEmulatorNode(model,previous,container.id);
+    if(frame(next).id===container.id){
+      if(period>=0)frame(next).period=period;
+      else frame(next).cursor=indicator;
+    }
+    return next;
+  }
+  if(container?.circuitReadout&&['util-zone-status-1','util-zone-status-4'].includes(nodeId)){
+    const next=openEmulatorNode(model,previous,container.id);
+    next.details=nodeId==='util-zone-status-4';
+    return next;
+  }
+  const statusIndex=container?.statusRows?.findIndex(row=>row.nodeId===nodeId);
+  if(statusIndex>=0){
+    const next=openEmulatorNode(model,previous,container.id);
+    if(frame(next).id===container.id)frame(next).cursor=statusIndex;
+    return next;
+  }
   if(raw?.kind==='selection'){
+    if(container?.mapFlagCursor&&container.mode==='flags'){
+      const next=openEmulatorNode(model,previous,container.id);
+      const index=container.choices.findIndex(choice=>choice.id===nodeId);
+      if(next.editor?.nodeId===container.id&&index>=0)next.editor.cursor=index;
+      return next;
+    }
+    const log=model.nodes[raw.parentId];
+    const index=log?.eventFilters?.findIndex(([, ,id])=>id===nodeId);
+    if(index>=0&&!log.practiceLogFilters){
+      const next=openEmulatorNode(model,previous,log.id);
+      if(frame(next).id===log.id)frame(next).practiceLogIndex=index;
+      return next;
+    }
     const parent=model.nodes[raw.parentId]||Object.values(model.nodes).find(n=>n.mode==='choice'&&n.choices.some(c=>c.id===nodeId||c.nodeId===nodeId));
     if(parent?.mode==='choice'&&parent.choices.some(c=>c.id===nodeId||c.nodeId===nodeId)){
       const next=openEmulatorNode(model,previous,parent.id);next.pendingChoice=nodeId;if(!frame(next).selectorPending)continueJump(model,next);return next;
@@ -314,6 +381,11 @@ export function openEmulatorNode(model,previous,nodeId){
   if(!requested){
     let ancestor=raw;const seen=new Set();while(ancestor&&!seen.has(ancestor.id)){seen.add(ancestor.id);ancestor=model.rawById.get(ancestor.parentId);if(ancestor&&model.nodes[ancestor.id]){const next=openEmulatorNode(model,previous,ancestor.id);next.feedback='This is a reference entry. Opened its nearest documented keypad menu; no setting was changed.';return next;}}
     return {...previous,feedback:'This reference entry is not a keypad screen.'};
+  }
+  if(requested.entryFrom&&requested.entryKey){
+    const origin=openEmulatorNode(model,previous,requested.entryFrom);
+    if(frame(origin)?.id===requested.entryFrom)return pressEmulatorKey(model,origin,requested.entryKey);
+    return origin;
   }
   let root=model.rootById[previous.rootId],route=ancestorRoute(model,root,nodeId);
   if(!route)for(const candidate of model.roots){const found=ancestorRoute(model,candidate,nodeId);if(found){root=candidate;route=found;break;}}
@@ -605,6 +677,9 @@ export function pressEmulatorKey(model,previous,key){
     if(key===next||key===previousKey){f.cursor=wrap(f.cursor+(key===next?1:-1),list.length);state.digits='';return state;}
     if(key==='back'||key==='left'&&model.profile.leftIsBack){back(model,state);return state;}
     if(key==='enter'||key==='right'&&model.profile.rightIsEnter){
+      if(state.digits&&selectorNode.selectorDigits&&state.digits.length!==selectorNode.selectorDigits){
+        state.feedback='Enter '+selectorNode.selectorDigits+' digits to choose a record.';state.digits='';return state;
+      }
       if(state.digits&&!selectRecordDigits(model,state,scope,selectorNode,state.digits))return state;
       const selected=list[f.cursor];if(!selected){state.feedback='No fitted demo records in this list.';return state;}
       f.context[scope]=selected.id;
@@ -656,6 +731,11 @@ export function pressEmulatorKey(model,previous,key){
   }
   if(key==='back'){
     if(state.digits){state.digits='';return state;}
+    if(node.returnToSelector&&node.selector&&f.selectorDone){
+      f.cursor=Math.max(0,recordsFor(model,state,node.selector,node).findIndex(r=>r.id===f.context[node.selector]));
+      f.selectorDone=false;f.selectorPending=node.selector;state.details=false;
+      return state;
+    }
     if(node.mode==='omit'&&node.commitKey)state.feedback='Unconfirmed omit changes discarded.';
     back(model,state);return state;
   }
@@ -678,8 +758,8 @@ export function pressEmulatorKey(model,previous,key){
   }
   if(node.mode==='zones'&&(own(node,'detailsKey')?key===node.detailsKey:((node.resistanceIdentity&&node.nameToggleKeys)||['details','left','right','area','chime']).includes(key))){state.details=!state.details;return state;}
   if(node.mode==='log'){
-    if(node.practiceLogFilters?.length && (key==='left'||key==='right')){
-      f.practiceLogIndex=wrap((f.practiceLogIndex??0)+(key==='right'?1:-1),node.practiceLogFilters.length);
+    if(logFilters(node)?.length && (key==='left'||key==='right')){
+      f.practiceLogIndex=wrap((f.practiceLogIndex??0)+(key==='right'?1:-1),logFilters(node).length);
       state.eventIndex=0;return state;
     }
     if(node.detailsKey?key===node.detailsKey:['details','right','left','area'].includes(key)){state.details=key==='left'&&!node.detailsKey?false:!state.details;return state;}
@@ -701,13 +781,13 @@ export function pressEmulatorKey(model,previous,key){
     if(!state.walk.running&&node.selectedOnly){
       const zones=recordsFor(model,state,'zone',node),selected=zones[wrap(f.cursor,zones.length)];
       if(key==='next'||key==='previous'){f.cursor=wrap(f.cursor+(key==='next'?1:-1),zones.length);return state;}
-      if(['details','star','right'].includes(key)){if(selected)state.walk.selected=state.walk.selected.includes(selected.id)?state.walk.selected.filter(id=>id!==selected.id):[...state.walk.selected,selected.id];return state;}
+      if((node.toggleKeys||['details','star','right']).includes(key)){if(selected)state.walk.selected=state.walk.selected.includes(selected.id)?state.walk.selected.filter(id=>id!==selected.id):[...state.walk.selected,selected.id];return state;}
       if(key==='enter'){
         if(!state.walk.selected.length){state.feedback='Select a demo zone before starting the walk test.';return state;}
         state.walk.running=true;state.walk.allowed=[...state.walk.selected];state.feedback='Walk test running. Activate a selected demo detector.';return state;
       }
     }
-    if(key==='area'||key==='details'){state.walk.view=state.walk.view?0:1;return state;}
+    if(state.walk.running&&(key==='area'||key==='details')){state.walk.view=state.walk.view?0:1;return state;}
     if(key==='enter'&&(node.finishKey==='enter'||model.profile.walkStopWithEnter)){state.walk.running=false;back(model,state);state.feedback='Walk test stopped. '+state.walk.hits.length+' demo zones registered.';return state;}
     if(key==='next'||key==='previous'){f.cursor=wrap(f.cursor+(key==='next'?1:-1),state.records.zone.length);return state;}
   }
@@ -759,7 +839,7 @@ export function pressEmulatorKey(model,previous,key){
 
 export function setEmulatorZone(model,previous,address,status){
   if(!own(previous.zoneStates,address)||!['secure','active','tamper'].includes(status))return previous;
-  const state=clone(previous),old=state.zoneStates[address];state.zoneStates[address]=status;
+  const state=clone(previous),old=state.zoneStates[address];delete state.chimeCount;state.zoneStates[address]=status;
   if(old===status)return state;
   const previousHits=state.walk.hits.length,customWalk=updateExtendedWalk(state,address,old,status);
   if(!customWalk&&state.walk.running&&state.walk.allowed.includes(address)&&status==='active'&&!state.walk.hits.includes(address))state.walk.hits.push(address);
@@ -770,8 +850,8 @@ export function setEmulatorZone(model,previous,address,status){
 }
 
 export function restoreEmulatorState(model,saved){
-  const state=createEmulatorState(model,{rootId:saved?.rootId});
-  if(!saved||saved.schemaVersion!==1||saved.profileId!==model.id)return state;
+  if(saved?.schemaVersion!==1||saved.profileId!==model.id)return createEmulatorState(model);
+  const state=createEmulatorState(model,{rootId:saved.rootId});
   for(const key of ['zoneStates','zoneTypes','zoneNames','zoneOmitEnabled','omittedZones'])for(const id of Object.keys(state[key]))if(own(saved[key],id)){
     const value=saved[key][id];if(key==='zoneStates'&&!['secure','active','tamper'].includes(value))continue;
     if(['zoneTypes','zoneNames'].includes(key)&&typeof value!=='string')continue;
@@ -789,6 +869,12 @@ export function restoreEmulatorState(model,saved){
   for(const key of ['armed','alarm','chime','changed'])state[key]=saved[key]===true;
   state.armingMode=state.armed?saved.armingMode==='Part set'?'Part set':'Full set':'Unset';
   if(Array.isArray(saved.events))state.events=saved.events.slice(0,state.eventCapacity||150).filter(e=>e&&typeof e.label==='string').map(e=>({id:clean(e.id).slice(0,100),label:clean(e.label).slice(0,120),time:clean(e.time).slice(0,40),details:clean(e.details).slice(0,240),zone:clean(e.zone).slice(0,120),category:clean(e.category).slice(0,40),logs:Array.isArray(e.logs)?e.logs.filter(x=>typeof x==='string').slice(0,5):[],fixture:e.fixture===true,simulated:e.simulated===true}));
+  // A saved Galaxy results list remains readable. It must never restart a test
+  // or retain hits from removed demo equipment.
+  if(model.id==='galaxy-dimension'&&Array.isArray(saved.walk?.hits)){
+    const known=new Set(state.records.zone.map(z=>z.id));
+    state.walk.hits=[...new Set(saved.walk.hits.filter(id=>known.has(id)))];
+  }
   model.config.runtime?.restore?.({model,state,saved});
   state.feedback='Resumed this fictional panel’s saved settings. Tests are stopped and unconfirmed edits are discarded.';
   return state;
@@ -805,7 +891,7 @@ export function emulatorView(model,state){
   const testScreen=extendedTestScreen(model,state,node,f);
   if(state.loggedOut){mode='logged-out';lines=['Session ended','Confirm to reopen'];}
   else if(state.confirm){mode='confirm';heading=state.confirm.label;lines=[state.confirm.label,'Confirm / Back'];}
-  else if(f.selectorPending){mode='selector';heading='Select '+f.selectorPending;const r=records[wrap(f.cursor,records.length)];lines=[heading,r?r.id+' '+r.label:'No fitted records'];note='Choose the fictional '+f.selectorPending+' record before changing its settings.';}
+  else if(f.selectorPending){mode='selector';heading='Select '+f.selectorPending;const r=records[wrap(f.cursor,records.length)];lines=[heading,r?r.id+' '+r.label:'No fitted records'];note=['zones','status','walk'].includes(node.mode)?'Choose a fictional record to view or test.':'Choose the fictional '+f.selectorPending+' record before changing its settings.';}
   else if(testScreen){lines=testScreen.lines;note=testScreen.note||note;}
   else if(state.editor){
     const e=state.editor,editNode=model.nodes[e.nodeId];mode=e.kind;heading=editNode.label;
@@ -823,9 +909,13 @@ export function emulatorView(model,state){
   else if(node.mode==='menu'){lines=navigation(model).questionMenus?[selected?.label||node.label,'YES to select']:[model.id==='texecom-premier-elite'?'YES to Select:-':node.label,selected?(selected.code!=null?selected.code+' ':'')+selected.label:'No available options'];}
   else if(editableModes.has(node.mode)){lines=[node.label,displayValue(node,value)];note=(node.changeKey==='change'?'No':model.profile.enterLabel)+' edits this field.';}
   else if(node.mode==='zones'){
-    if(node.resistanceIdentity && zone)lines=[node.label,(state.details?'Zone '+zone.address:zone.name)+' '+(zone.reading||'—')];
+    if(node.circuitReadout&&zone){
+      const status=zone.diagnosticOmitted?'Disabled':model.profile.statusLabels?.[zone.status]||zone.status;
+      lines=['Zone '+zone.address,state.details?zone.name:status+(wirelessZone?' · RF':zone.reading?'   '+zone.reading:'')];
+    }
+    else if(node.resistanceIdentity && zone)lines=[node.label,(state.details?'Zone '+zone.address:zone.name)+' '+(zone.reading||'—')];
     else lines=zone?[zone.address+' '+zone.type,(node.resistanceAlways||state.details)&&node.showResistance!==false&&!wirelessZone?(zone.reading||'Demo reading')+(model.profile.rioVoltage?' / '+model.profile.rioVoltage:''):zone.name+' '+(zone.diagnosticOmitted?'DISABLED':model.profile.statusLabels?.[zone.status]||zone.status)]:['No demo zones',''];
-    note=wirelessZone?'Fictional wireless input status. No wired resistance reading.':node.showResistance===false?'Fictional input status. No resistance reading is shown for this device.':/^Fictional /i.test(model.profile.circuit||'')?model.profile.circuit:'Fictional '+(model.profile.circuit||'detector circuit')+' readings.';
+    note=node.circuitReadout?'Fictional inputs. Area shows zone text. Wireless devices have no resistance reading.':wirelessZone?'Fictional wireless input status. No wired resistance reading.':node.showResistance===false?'Fictional input status. No resistance reading is shown for this device.':/^Fictional /i.test(model.profile.circuit||'')?model.profile.circuit:'Fictional '+(model.profile.circuit||'detector circuit')+' readings.';
   }
   else if(node.mode==='omit'){
     if(!zone)lines=['No eligible zones',''];
@@ -837,23 +927,43 @@ export function emulatorView(model,state){
     else lines=['Omit zones',zone.address+' '+zone.name+' '+(zone.eligible?zone.omitted?'✓':'×':'--')];
     note='Omission affects the fictional zone; it does not power off a device.';
   }
-  else if(node.mode==='log' && node.practiceLogFilters?.length){
+  else if(node.chimeLayout){
+    const event=eventsFor(state,node)[state.eventIndex];
+    const number='-'+String(state.eventIndex+1).padStart(2,'0');
+    if(!event)lines=['No chime events','','',''];
+    else if(node.chimeLayout==='user')lines=['',event.label,event.details||event.zone,number];
+    else lines=[event.label,event.zone||'',event.time,number];
+    note='Up / down browses the latest 50 fictional zone chimes.';
+  }
+  else if(node.mode==='log' && logFilters(node)?.length){
     const event=eventsFor(state,node)[state.eventIndex], filter=practiceLogFilter(state,node)?.[1]||'All Events';
-    lines=event?[event.label,event.details,event.time,filter+' #'+event.seq]:['No events in this filter','','',filter];
+    const number=event?.seq??(state.events.length-state.events.indexOf(event));
+    const empty=filter==='Custom'?'Custom filter not configured':'No events in this filter';
+    lines=event?[event.label,node.practiceLogFilters?event.details:event.zone||event.details,event.time,filter+' #'+number]:[empty,'','',filter];
+    if(event&&node.orisecHistory&&!node.practiceLogFilters){
+      const area=event.details?.match(/Area [A-D]/i)?.[0];
+      const name=state.zoneNames[event.zone]||event.zone||event.details;
+      const position=String(eventsFor(state,{...node,eventFilters:null}).indexOf(event)+1).padStart(4,'0');
+      lines=[event.label,name,[area,event.time].filter(Boolean).join(' '),filter+' -'+position];
+    }
     note='Fictional event history. Left / right changes filter; up / down browses events.';
   }
   else if(node.mode==='log'){const event=eventsFor(state,node)[state.eventIndex];lines=event?[event.time+' '+event.label,state.details?event.details:event.zone||event.details]:['No demo events',''];note='Fictional event history, including changes made in this emulator.';}
   else if(node.mode==='walk'){
     if(node.selectedOnly&&!state.walk.running){const z=state.records.zone[wrap(f.cursor,state.records.zone.length)];lines=['Selected Zones',z?z.id+' '+state.zoneNames[z.id]+' '+(state.walk.selected.includes(z.id)?'✓':'—'):'None'];}
+    else if(!state.walk.allowed.length)lines=['No demo zones','Return to selection'];
     else{const remaining=state.walk.allowed.filter(id=>!state.walk.hits.includes(id));lines=[state.walk.running?'Walk test running':'Walk test stopped',state.walk.view?remaining.length+' zones untested':state.walk.hits.length+' of '+state.walk.allowed.length+' tested'];}
-    note='Activate demo detectors to change the test results.';
+    note=node.walkArea||node.walkMembers?'Fictional selection · '+(state.walk.allowed.join(', ')||'no assigned inputs'):'Activate demo detectors to change the test results.';
   }
   else if(node.mode==='walk-results'){const list=node.tested?state.walk.hits:state.records.zone.map(z=>z.id).filter(id=>!state.walk.hits.includes(id));lines=[node.label,list[wrap(f.cursor,list.length)]||'None'];}
   else if(node.mode==='outputs'){const output=Object.keys(state.outputStates)[f.cursor];lines=[node.label,output?output+' '+(state.outputStates[output]?'ON':'OFF'):'No outputs'];note='Demo output test. Leaving the screen turns all test outputs off.';}
   else if(node.mode==='action'){lines=[node.label,'Confirm to select'];note=node.evidenceNote||'This command affects only the fictional panel.';}
-  else if(node.mode==='status'){const row=node.statusRows?.[f.cursor];lines=row?[row.label,String(row.value??'FINDR DEMO')]:node.displayLines||[node.label,'FINDR DEMO'];note=node.evidenceNote||'Fictional status display; no live hardware readings.';}
+  else if(node.mode==='status'){const row=node.statusRows?.[f.cursor];lines=row?[row.label,String((row.zoneId?state.zoneNames[row.zoneId]:row.value)??'FINDR DEMO')]:node.displayLines||[node.label,'FINDR DEMO'];note=node.evidenceNote||'Fictional status display; no live hardware readings.';}
   else{lines=node.displayLines||[node.label,'Behavior not verified'];note=node.evidenceNote||node.summary||'Menu location is sourced; exact interaction is still to be verified.';}
-  if(state.digits&&!state.confirm&&!state.loggedOut&&!testScreen)lines=[heading,'Selection: '+state.digits];
+  if(f.selectorPending&&node.selectorDisplay&&records.length&&!state.confirm&&!state.loggedOut){
+    lines=node.selectorDisplay(state,records[wrap(f.cursor,records.length)]);
+    note=node.evidenceNote;
+  }else if(state.digits&&!state.confirm&&!state.loggedOut&&!testScreen)lines=[heading,'Selection: '+state.digits];
   const path=pathFor(model,state),sourceRefs=node.sourceRefs||[],conditions=[...new Set(state.trail.flatMap(f=>model.nodes[f.id]?.conditions||[]))],notes=[...(node.notes||[])];
   if(node.evidenceNote)notes.push(node.evidenceNote);if(model.config.notes)notes.push(...model.config.notes);
   const editor=state.editor?{...clone(state.editor),min:node.min,max:node.max,maxLength:node.maxLength,minLength:node.minLength,format:node.format,textMode:node.textMode,units:node.units,choices:clone(node.choices||[]),character:['galaxy-picker','orisec-picker'].includes(node.textMode)?pickerCharacters(node,state.editor)[state.editor.charIndex]||null:null}:null;
@@ -863,7 +973,7 @@ export function emulatorView(model,state){
     panel:{armed:state.armed,armingMode:state.armingMode,alarm:state.alarm,chime:state.chime},changes:changesFor(model,state),lastReport:state.lastReport||null,
     evidence:{status:node.mode==='info'?'reference-only':node.evidenceNote?'simulation':'documented',sourceRefs,conditions,notes},stats:model.stats};
   if(!state.loggedOut&&!state.confirm&&!f.selectorPending){
-    const screen=model.config.runtime?.screen?.({model,state,node,base,frame:f,view});
+    const screen=model.config.runtime?.screen?.({model,state,node,base,frame:f,view,readField:id=>valueFor(model,state,model.nodes[id])});
     if(screen)view.screen={heading:clean(screen.heading??view.screen.heading),lines:(screen.lines||view.screen.lines).map(clean),note:clean(screen.note??view.screen.note)};
   }
   return view;

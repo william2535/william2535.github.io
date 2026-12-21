@@ -1,3 +1,4 @@
+import {withPanelSamples} from './main-fire-sample.mjs';
 import {virtualSiteFor} from './virtual-sites.mjs';
 import {xfpBenchRows,freeXfpAddress,fitXfpBench,unfitXfpBench} from './xfp-bench-devices.mjs';
 import {buildXfpModel,createXfpState,restoreXfpState,pressXfpKey,setXfpInput,loadXfpScenario,xfpView,nextXfpHint,findXfpRoute,leaveXfp} from './xfp-engine.mjs?findr_release=0.46.80';
@@ -234,5 +235,14 @@ export function createXfpController({app,db,toast=()=>{},showManuals=()=>{},show
  app.addEventListener('findr:request-hints',e=>{if(!active()||e.detail?.engineId!=='xfp'||!run&&!guided)return;e.preventDefault();hints=true;section='panel';save();draw();app.querySelector('.xfp-coach')?.scrollIntoView({block:'nearest'});});
  document.addEventListener('keydown',e=>{if(!active()||section!=='panel'||e.defaultPrevented||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,button,a,[contenteditable]'))return;const key={ArrowUp:'UP',ArrowDown:'DOWN',ArrowRight:'ACCEPT',ArrowLeft:'ESCAPE','1':'UP','2':'ACCEPT','3':'DOWN','4':'ESCAPE'}[e.key];if(key){e.preventDefault();press(key);}});
  function leave(){if(!visible)return;visible=false;token++;if(lampTimer){clearTimeout(lampTimer);lampTimer=null;}feedback.pause();if(collegeBench){closeCollege();return;}if(state){const cleanup=Boolean(printing()||state.activeTest||state.monitorRestore||state.testPulse);if(printing())state=printerExit(state,'Demo print ended.');printJob=null;printerOnline=false;state=leaveXfp(model,state);if(cleanup)save();}}
- return {render,leave,flush};
+ return withPanelSamples(app,{render,leave,flush},{
+    id:'xfp',create:createXfpState,route:findXfpRoute,
+    press:pressXfpKey,view:xfpView,
+    root:'xfp-root conventional-root',build:buildXfpModel,face:(m,s,v)=>xfpPanelFace(m,v),
+    expire:(m,s)=>setXfpInput(m,s,{type:'end-lamp-test'}),
+    action:s=>s.walkZones.includes(1)?{
+      label:s.testPulse?'End test pulse':'Trigger fictional detector',
+      run:(m,s)=>setXfpInput(m,s,{type:s.testPulse?'end-pulse':'test-trigger'})
+    }:null
+  });
 }

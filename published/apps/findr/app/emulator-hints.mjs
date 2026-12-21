@@ -1,7 +1,7 @@
 // Key-by-key route guidance over the same state engine as the physical controls.
 // Candidate presses are simulated on clones; the returned plan never executes
 // them in the live panel. Navigation stops before a setting save or command.
-import {emulatorView, pressEmulatorKey, setEmulatorRoot} from './emulator-engine.mjs';
+import {emulatorView, pressEmulatorKey, setEmulatorRoot, frameNode} from './emulator-engine.mjs';
 
 const cache = new WeakMap();
 const frame = state => state.trail.at(-1);
@@ -34,7 +34,7 @@ export function hintKeyLabel(model,key) {
 function base(model,state) {
   const f=frame(state);
   const root=model.rootById[state.rootId];
-  return model.nodes[f?.id] || {...model.nodes[root?.id],...root,id:'@'+state.rootId,mode:'menu',children:root?.nodeIds||[]};
+  return frameNode(model,f) || {...model.nodes[root?.id],...root,id:'@'+state.rootId,mode:'menu',children:root?.nodeIds||[]};
 }
 function current(model,state) {
   const n=base(model,state),f=frame(state);
@@ -216,10 +216,19 @@ function planAlong(model,start,path,goal) {
     if(f.selectorPending) {
       const pick=recordChoice(model,state,f.selectorPending,recordFor(model,state,f.selectorPending,goal));
       if(pick)options.push(pick);
+    } else if(model.nodes[goal.nodeId]?.entryFrom===currentNode.id){
+      const keys=[model.nodes[goal.nodeId].entryKey];
+      const end=safeRun(model,state,keys);
+      if(end&&frame(end).id===goal.nodeId)options.push({keys,end});
     } else if(currentNode.id===goal.nodeId&&goal.choiceId) {
       const keys=choiceFocus(model,state,goal);if(keys)options.push({keys,end:safeRun(model,state,keys)});
     } else if(currentNode.id===goal.nodeId&&goal.statusIndex!=null) {
-      for(const keys of scrollSequences(f.cursor,goal.statusIndex,currentNode.statusRows?.length||0,...valueKeys(model,currentNode))) {
+      const rows=currentNode.statusRows||[],row=rows[goal.statusIndex];
+      // Nested status displays (Galaxy Audio -> MUX) use a dedicated key.
+      const paths=row?.pickKey?[[row.pickKey]]:row?.viaKey
+        ? scrollSequences(f.cursor,row.viaIndex,row.viaIndex+1,...valueKeys(model,currentNode)).map(keys=>[...keys,row.viaKey])
+        : scrollSequences(f.cursor,goal.statusIndex,rows.length,...valueKeys(model,currentNode));
+      for(const keys of paths) {
         const end=safeRun(model,state,keys);if(end&&reached(model,end,goal))options.push({keys,end});
       }
     } else if(n.sequentialFields&&at>=0) {
@@ -305,7 +314,7 @@ function resolve(model,state,nodeId,options) {
         const possible=sourcePaths(model,candidate.id,raw.id);
         if(possible.length){
           root=candidate;paths=possible;goal={nodeId:raw.id,label:requested.label,reference:true};fallback=true;
-          const statusIndex=model.nodes[raw.id]?.statusRows?.findIndex(row=>row.label===requested.label);
+          const statusIndex=model.nodes[raw.id]?.statusRows?.findIndex(row=>row.nodeId?row.nodeId===requested.nodeId:row.label===requested.label);
           if(statusIndex>=0){goal.statusIndex=statusIndex;goal.reference=false;fallback=false;}
           break;
         }
@@ -362,6 +371,7 @@ export function startHints(model,previous,nodeId,options={}) {
   const resolved=resolve(model,previous,nodeId,options);
   if(resolved.error)return {state:previous,hint:{status:'blocked',targetId:nodeId,targetLabel:model.rawById.get(nodeId)?.label||'Menu',message:resolved.error,nextKey:null,nextLabel:null,completedSteps:0,pressesTaken:0,totalSteps:0,remainingSteps:0,event:'none'}};
   const state=setEmulatorRoot(model,previous,resolved.root.id),{goal,paths}=resolved;
+  model.config.runtime?.prepareHint?.({state,nodeId});
   const keys=planFrom(model,state,goal,paths);
   let hint={status:'active',targetId:nodeId,targetLabel:resolved.requestedLabel,destinationLabel:model.nodes[goal.nodeId]?.label||resolved.requestedLabel,
     rootId:resolved.root.id,rootLabel:resolved.root.label,activationLabel:hintKeyLabel(model,'enter'),goal,paths,prerequisite:resolved.prerequisite,reference:goal.reference,fallback:resolved.fallback,

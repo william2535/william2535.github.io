@@ -4,6 +4,7 @@
 export const RISCO_DEMO_PROFILE='risco-lightsys2';
 const radioZone='09';
 export const riscoRows=Object.freeze([
+  ['ip','IP module · offline','Fictional address readout only'],
   ['keypad','RP432KPP wired LCD keypad','Extra bus keypad · not a detector'],
   ['receiver','RP432EWS 868 MHz receiver','Provides the radio link for this practice bench'],
   ['radio','RWX95 iWAVE wireless PIR','Fictional radio zone 09'],
@@ -12,7 +13,7 @@ export const riscoRows=Object.freeze([
 
 export function riscoInventory(value){
   const receiver=value?.receiver===true;
-  return {keypad:value?.keypad===true,receiver,radio:receiver&&value?.radio===true,radioKeypad:receiver&&value?.radioKeypad===true};
+  return {ip:value?.ip!==false,keypad:value?.keypad===true,receiver,radio:receiver&&value?.radio===true,radioKeypad:receiver&&value?.radioKeypad===true};
 }
 export function riscoBlocked(inventory,id){
   return ((id==='radio'||id==='radioKeypad')&&!inventory.receiver)||(id==='receiver'&&(inventory.radio||inventory.radioKeypad));
@@ -27,6 +28,7 @@ export function riscoDemoModel(model,saved){
   if(canUseRadioZone)zones.push({address:radioZone,name:'DEMO IWAVE PIR',type:'Intruder',areas:['1'],omitEnabled:true,wireless:true,findrRiscoDemo:true});
   const nodes={...model.nodes};
   function adapt(id,fields){const raw=nodes[id]||model.rawById.get(id);if(raw)nodes[id]={choices:[],children:[],...raw,...fields};}
+  for(const id of ['r-u-ip','r-s-ip'])adapt(id,{ipFitted:inv.ip});
   const radioNote='FINDR demonstration of the last received reading, not a live RF or battery test. RISCO installer G, p. 223.';
   const noRadio={label:'Wireless detector',value:inv.receiver?'No demo radio detector fitted':'No demo receiver fitted'};
   adapt('r-s-diag-wireless',{mode:'menu',children:['r-s-diag-wireless-1142','r-s-diag-wireless-1143'],evidenceNote:'Demo wireless diagnostics; choose a report using the arrow keys and OK.'});

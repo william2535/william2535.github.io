@@ -301,6 +301,24 @@ function view(state) {
   };
 }
 
+// 997-670-000-2 p32. A saved bench may occupy the normal unconfigured
+// example. Check that inventory once, then use the real adjacent keys.
+function resolveReport(id,state,title){
+  if(id!=='unconfigured-address')return view(state).title.startsWith(title)?state:null;
+  if(state.screen!=='device'||state.loop!==2||state.device!=='Sensor')return null;
+  const used=new Set([20,...getBench(state).filter(p=>p.learned&&p.loop===2&&p.type==='Sensor').map(p=>p.address)]);
+  const start=Number(state.digits);
+  for(let distance=0;distance<159;distance++){
+    for(const address of [start+distance,start-distance]){
+      if(address<1||address>159||used.has(address))continue;
+      let current=state;
+      for(let i=0;i<distance;i++)current=press(current,address>start?'right':'left');
+      return view(current).lines[0]==='Not configured'?current:null;
+    }
+  }
+  return null;
+}
+
 export const trainer = {
   id:'notifier-pearl',menuMapId:'notifier-pearl',
   title:'NOTIFIER Pearl',
@@ -348,7 +366,7 @@ export const trainer = {
     {mapNode:'alarm-count',label:'Read the installed alarm count',description:'View Status → 3 Alarm Count shows the fictional installation total. No clearing is simulated.',pdfPage:33},
     {label:'Read a historic entry',description:'Select an event to see its time, type and location. Return to the same highlighted entry.',pdfPage:30},
   ],
-  initialState,press,view,benchRoster,
+  initialState,press,view,benchRoster,resolveReport,
   benchHint:'Choose a fictional loop and fit OPAL detectors or modules. Use simulated Engineer Auto Learn, then check the points in Device Status. The CLIP example stays unchanged.',
   benchInfo:s=>'FINDR fit target: Loop '+s.benchLoop,
   savedPractice:{

@@ -37,7 +37,7 @@ export function menvierDemoModel(model,saved){
     ...(network.statusRows||[]).filter(r=>!['1,03 MKP3','2,02 MRNode'].includes(r.label)),
     ...(inv.keypad?[{label:'1,03 MKP3',value:'Fitted · demo'}]:[]),
     ...(inv.receiver?[{label:'2,02 MRNode',value:inv.radio?'RF zone 2021':'No demo RF zone'}]:[]),
-  ],evidenceNote:'Fictional network inventory. The optional equipment rows show what is fitted, not measured voltage or radio levels.'};
+  ].sort((a,b)=>a.label.localeCompare(b.label)),evidenceNote:'Fictional network inventory. The optional equipment rows show what is fitted, not measured voltage or radio levels.'};
   if(resistance)nodes[resistance.id]={...resistance,evidenceNote:'Scroll the fitted inputs. Wired readings are fictional; radio detectors have no wired resistance.'};
   return {...model,nodes,profile:{...model.profile,zones},config:{...model.config,records}};
 }

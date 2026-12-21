@@ -22,6 +22,8 @@ export function pyronixDemoModel(model,saved){
     zones.push({address:RF_ZONE,name:'DEMO KX10DP-WE',type:'Intruder',areas:['A'],omitEnabled:true,wireless:true,findrPyDemo:true});
   zones.sort((a,b)=>Number(a.address)-Number(b.address));
   const records={...model.config.records};
+  // This profile carries an explicit record list which takes precedence over profile.zones.
+  records.zone=zones.map(z=>({id:z.address,label:z.name}));
   records.keypad=(records.keypad||[]).filter(r=>r.id!=='3');
   records.station=(records.station||[]).filter(r=>!['2','3'].includes(r.id));
   if(inv.keypad)records.keypad.push({id:'3',label:'EURO-LCDPZ wired demo'});

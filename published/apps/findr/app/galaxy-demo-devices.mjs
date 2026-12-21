@@ -1,3 +1,4 @@
+import {extraKeypad,extraReceiver} from './emulator-galaxy-extra.mjs';
 // FINDR's fictional GD-48 installation. The switches below change demo fixtures,
 // not Honeywell enrolment. Mk7 uses the bus; RF RIO serves radio zones.
 export const GALAXY_DEMO_PROFILE = 'galaxy-dimension';
@@ -25,6 +26,13 @@ export function galaxyDemoModel(model, saved) {
   if (inv.keypad) records.keypad=[...(records.keypad||['1','2'].map(id=>({id,label:'Keypad '+id}))).filter(r=>r.id!==keypad.id),keypad];
   else if(records.keypad?.some(r=>r.id===keypad.id)) records.keypad=records.keypad.filter(r=>r.id!==keypad.id);
   const nodes={...model.nodes}, system=nodes['galaxy-23'];
+  for(const [id,enabled,row] of [['galaxy-61.1.2',inv.keypad,extraKeypad],['galaxy-61.1.3',inv.receiver,extraReceiver]]){
+    const report=nodes[id];
+    if(!report?.statusRows)continue;
+    const rows=report.statusRows.filter(r=>r.label!==row.label);
+    if(enabled)rows.push(row);
+    nodes[id]={...report,statusRows:rows};
+  }
   // The documented System view scrolls through fitted RIO/keypad counts.
   const counts={
     'RIOs fitted':inv.receiver?'2 demo RIOs':'1 demo RIO',

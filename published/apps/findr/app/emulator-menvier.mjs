@@ -3,11 +3,187 @@
 const copy = value => JSON.parse(JSON.stringify(value));
 const numbered = (count, label, width = 1) => Array.from({length:count}, (_, i) => ({id:String(i + 1).padStart(width, '0'), label:`${label} ${i + 1}`}));
 
+// M750/M800 496966 Issue 5 pp103–106,109. The separate M800 Manager
+// examples use 11821957 pp3,5–6. No inputs or outputs leave this object.
+const panelTest='m-e2.7.2.1', remoteTest='m-e2.7.2.4', devices='m-e2.7.3.5';
+const banks=['m-e2.7.2.2','m-e2.7.2.3'];
+const bellTest='m-u1.1.1',batteries='m-u1.1.3',radioTest='m-u1.1.4';
+const soundSteps=[
+  ['Bell/Strobe OFF',false,false,false],
+  ['Bell Only',true,false,false],
+  ['Bell & Strobe ON',true,true,false],
+  ['Strobe Only',false,true,false],
+  ['Alarm Sounder On',false,false,true],
+];
+const handsets=[
+  {id:'2:03:1',name:'Demo office',signal:9,minimum:5,battery:'H'},
+  {id:'2:03:2',name:'Demo stores',signal:7,minimum:4,battery:'L'},
+];
+// Manager 11821957 pp10,17,31. The fictional keypad and zones use ward 1.
+// Engineer 496966 issue 5 p84 has a separate clock example.
+const chimeWards='m-u1.5',chimeZones='m-u2.5';
+const zoneChime=(state,id)=>state.values[chimeZones+'|zone|'+id+'|']||'Disabled';
+const menvierRuntime={
+  onZone({state,address,status,old}){
+    if(state.armed||state.walk.running||old!=='secure'||status!=='active')return;
+    const enabled=state.values[chimeWards+'|system||'];
+    const count=Number(zoneChime(state,address).match(/^Chime ([123])$/)?.[1]);
+    if(enabled?.ward1&&count){
+      state.chimeCount=count;
+      state.feedback='Demo ward 1 · Chime '+count+' · '+state.zoneNames[address];
+    }
+  },
+  onKey({node,state,frame:f,key,helpers}){
+    const id=node.id;
+    if(node.demoClock&&state.editor){
+      if(key==='back'){helpers.back();return true;}
+      if(key==='enter'){
+        if(!helpers.saveEditor())state.editor.dirty=false;
+        return true;
+      }
+    }
+    if(id===chimeWards&&state.editor){
+      if(key==='back')helpers.back();
+      else if(key==='enter'){
+        const enabled=Object.values(state.editor.draft).some(Boolean);
+        if(helpers.saveEditor())state.chime=enabled;
+      }else if(/^[1-4]$/.test(key))return false;
+      else state.feedback='Only wards 1 to 4 are available in this sample.';
+      return true;
+    }
+    if(id===chimeZones&&state.editor){
+      const editor=state.editor;
+      if(key==='enter'||key==='back'){
+        if(key==='enter'&&!helpers.storeValue(node,editor.draft))return true;
+        state.editor=null;state.digits='';
+        f.selectorPending='zone';f.selectorDone=false;
+        f.cursor=Math.max(0,state.records.zone.findIndex(z=>z.id===f.context.zone));
+      }else if(/^[0-3]$/.test(key)){
+        editor.choiceIndex=Number(key);
+        editor.draft=node.choices[editor.choiceIndex].value;
+        editor.dirty=true;
+      }else if(key==='next'||key==='previous')return false;
+      else state.feedback='Choose 0 to 3 for this fictional zone.';
+      return true;
+    }
+    if(key==='back')return false;
+    if(id===bellTest){
+      if(f.phase==null&&/^[1-4]$/.test(key)){
+        f.wards=(f.wards??1)^(1<<(Number(key)-1));return true;
+      }
+      if(key==='enter'){
+        if(!((f.wards??1)&15)){state.feedback='Choose a fictional ward first.';return true;}
+        f.phase=((f.phase||0)+1)%soundSteps.length;
+        const [,bell,flash,inside]=soundSteps[f.phase];
+        state.outputStates={Bell:bell,Strobe:flash,'Internal sounder':inside};
+      }
+      return true;
+    }
+    if(id===batteries&&key==='enter'){
+      f.rechecks=(f.rechecks||0)+1;state.feedback='Rechecked the fictional handsets.';return true;
+    }
+    if(id===radioTest){
+      if(key==='enter'){
+        if(!f.reading)f.reading=true;
+        else{
+          const item=handsets[f.cursor];
+          (state.runtimeState.radioMinimum??={})[item.id]=item.signal;
+          helpers.back();
+        }
+      }else if(!f.reading&&['next','previous'].includes(key))f.cursor=(f.cursor+1)%handsets.length;
+      return true;
+    }
+    if(banks.includes(id)){
+      if(key==='change')f.second=!f.second;
+      if(/^[1-8]$/.test(key)){
+        const name='Channel '+(Number(key)+(f.second?8:0));
+        state.outputStates[name]=!state.outputStates[name];
+      }
+      return true;
+    }
+    if(id===devices||id===remoteTest){
+      const ids=id===devices?node.statusRows.map(r=>r.label.slice(0,4).replace(',','')):node.outputs.map(r=>r.slice(0,4));
+      if(/^\d$/.test(key)){
+        f.partial=(f.partial||'')+key;f.invalid=false;
+        if(f.partial.length===ids[0]?.length){
+          const index=ids.indexOf(f.partial);
+          f.partial='';f.zoneView=false;
+          if(index<0){f.invalid=true;state.feedback='Address not fitted to this example.';}
+          else f.cursor=index;
+        }
+        return true;
+      }
+      if(key==='next'||key==='previous'){
+        f.partial='';f.invalid=false;f.zoneView=false;
+        f.cursor=(f.cursor+(key==='next'?1:-1)+ids.length)%ids.length;
+      }
+      if(key==='change'&&!f.partial&&!f.invalid){
+        if(id===devices&&node.statusRows[f.cursor].zones)f.zoneView=!f.zoneView;
+        if(id===remoteTest){
+          const output=node.outputs[f.cursor];state.outputStates[output]=!state.outputStates[output];
+        }
+      }
+      return true;
+    }
+    return false;
+  },
+  screen({node,state,frame:f}){
+    const id=node.id,on=state.outputStates;
+    if(node.demoClock&&state.editor){
+      const time=node.format==='time',text=String(state.editor.draft).padEnd(time?4:6,'-');
+      return {lines:[time?'Enter new time:-':'Current Date :-',text.match(/../g).join(time?':':'/')],
+        note:'Fictional clock · ENT accepts · ESC cancels. Automatic daylight changes are excluded.'};
+    }
+    if(id===chimeWards&&state.editor){
+      const mask=node.choices.map(c=>state.editor.draft[c.id]?c.code:'*').join('');
+      return {lines:['Chime on wards:','Ward > '+mask.padEnd(8,'.')],note:'Four demo wards. The sample keypad and its zones belong to ward 1.'};
+    }
+    if(id===chimeZones&&state.editor)
+      return {lines:['Chime Zone:',f.context.zone+' >'+state.editor.draft],note:'0 to 3 selects a fictional sound. ENT saves this zone. ESC cancels.'};
+    const show=(...lines)=>({lines,note:'Fictional M Series sample. No live connection.'});
+    if(id===bellTest){
+      if(f.phase==null)return show('Bell test wards:','Ward  > '+[1,2,3,4].map(i=>(f.wards??1)&(1<<(i-1))?i:'*').join('')+'....');
+      return show('Bell Test      '+f.phase,soundSteps[f.phase][0]);
+    }
+    if(id===batteries){
+      const low=handsets.find(item=>item.battery==='L');
+      return low?show(low.id.slice(0,-1)+'0'+low.id.slice(-1)+' Batt Low',low.name):show('No batteries low','');
+    }
+    if(id===radioTest){
+      const item=handsets[f.cursor],min=state.runtimeState.radioMinimum?.[item.id]??item.minimum;
+      return show(item.id+'  RNode',f.reading?item.signal+'('+min+') Bat-'+item.battery:item.name);
+    }
+    if(id===panelTest)return show('Panel Outputs On',[1,2,3,4,5].map(i=>on['Output '+i]?i:'*').join(''));
+    if(banks.includes(id)){
+      const bits=Array.from({length:8},(_,i)=>on['Channel '+(i+(f.second?9:1))]?i+1:'*').join('');
+      return show(id===banks[0]?'Digi outputs on':'Channels',(f.second?'9-16: ':'1-8: ')+bits);
+    }
+    if(id===remoteTest||id===devices){
+      if(f.invalid)return show('Not fitted','FINDR example');
+      const label=id===devices?node.statusRows[f.cursor].label:node.outputs[f.cursor];
+      if(f.partial)return show(label,f.partial.padEnd(id===devices?3:4,'_'));
+      if(id===remoteTest)return show(label,'Is Turned '+(on[label]?'ON':'OFF'));
+      const row=node.statusRows[f.cursor];
+      return show(label,f.zoneView?row.zones:row.value);
+    }
+  },
+  stop({state,node}){
+    if(!node&&state.trail.at(-1)?.id===bellTest)delete state.trail.at(-1).phase;
+  },
+  restore({state,saved}){
+    for(const item of handsets)if(saved.runtimeState?.radioMinimum?.[item.id]===item.signal)
+      (state.runtimeState.radioMinimum??={})[item.id]=item.signal;
+  },
+};
+
 export function getMenvierConfig(map, profile) {
   const children = id => map.nodes.filter(node => node.parentId === id).sort((a, b) => a.order - b.order);
   const overrides = {};
   for (const node of map.nodes) {
     const adapter = copy(node.simulation || {});
+    // Engineering 496966 issue 5 p119, Manager 11821957 p40.
+    if (['m-e2.8.3','m-u2.9.3'].includes(node.id)) adapter.filter = 'access';
+    if (['m-e2.8.1','m-u2.9.1'].includes(node.id)) adapter.filter = 'system';
     const values = children(node.id).filter(child => child.kind === 'selection');
     if (['choice', 'flags'].includes(adapter.mode) && !adapter.choices) {
       const duplicateLabels = new Set(values.filter((value, i) => values.findIndex(other => other.label === value.label) !== i).map(value => value.label));
@@ -21,6 +197,23 @@ export function getMenvierConfig(map, profile) {
     if (Object.keys(adapter).length) overrides[node.id] = adapter;
   }
   const put = (id, adapter) => { if (map.nodes.some(node => node.id === id)) overrides[id] = {...overrides[id], ...adapter}; };
+
+  for(const part of ['m-e2.2','m-u2.2'])for(const field of [1,2])
+    put(part+'.'+field,{demoClock:true,returnOnSave:true});
+  put(chimeWards,{returnOnSave:true});
+  put(chimeZones,{defaultValue:'Disabled',selectorDigits:4,
+    selectorDisplay:(state,record)=>['Chime Zone:',state.digits||record.id+' '+zoneChime(state,record.id)],
+    evidenceNote:'Fictional ward 1. Zone and ward chimes are separate. Network jumping is unavailable.'});
+  put('m-e2.7.3.1',{displayLines:['M800 Software','V1.00 · DEMO'],evidenceNote:'Fictional version for this readout. The manual issue is not a firmware number.'});
+  put(devices,{statusRows:[
+    {label:'1,01 Remote',value:'A-H B-H T-H'},
+    {label:'1,02 Remote',value:'A-A B-H T-H'},
+    {label:'2,01 XNode',value:'13.75 FH TH HH**',zones:'H H A H H H H H'},
+  ]});
+  put(panelTest,{evidenceNote:'Visual test only. The M750 and M800 fixture has three fitted outputs.'});
+  put(remoteTest,{evidenceNote:'Select a fictional remote output by address or arrows.'});
+  for(const id of banks)put(id,{outputs:numbered(16,'Channel').map(r=>r.label),evidenceNote:'Two simulated eight-channel banks. Nothing is transmitted.'});
+  for(const id of [bellTest,batteries,radioTest])put(id,{evidenceNote:'M800 Manager 11821957. Fictional wards and demo telecommands only.'});
 
   // The M750/M800 have physical outputs 1, 3 and 4 (Engineer p103).
   // Other banks use their own namespace; editing one bank must not edit another.
@@ -55,7 +248,7 @@ export function getMenvierConfig(map, profile) {
   };
   const fixtureNotice = 'All names, devices, events, times, electrical readings and stored settings are fictional FINDR practice data. No connection to an alarm, radio, modem, ARC or downloader exists.';
   return {
-    profileId:map.profileId, roots, defaultRootId:'m-engineer', demoModel:'Menvier M800 · classic M Series LCD', records, overrides,
+    runtime:menvierRuntime,profileId:map.profileId, roots, defaultRootId:'m-engineer', demoModel:'Menvier M800 · classic M Series LCD', records, overrides,
     navigation:{menuNextKey:'next', menuPreviousKey:'previous', recordNextKey:'next', recordPreviousKey:'previous'},
     notes:[fixtureNotice,
       'The 2006 Engineer session covers M750/M800. The separate 2010 Manager session represents M800 only; it is not a matching M750 firmware claim.',

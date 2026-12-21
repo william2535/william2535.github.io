@@ -1369,7 +1369,8 @@
       "sourceRefs": [
         {
           "sourceId": "pearl-config-pt",
-          "pdfPage": 10
+          "pdfPage": 10,
+          "printedPage": "not recorded"
         }
       ]
     },
@@ -1386,7 +1387,8 @@
       "sourceRefs": [
         {
           "sourceId": "pearl-config-pt",
-          "pdfPage": 11
+          "pdfPage": 11,
+          "printedPage": "not recorded"
         }
       ]
     },
@@ -1403,7 +1405,8 @@
       "sourceRefs": [
         {
           "sourceId": "pearl-config-pt",
-          "pdfPage": 11
+          "pdfPage": 11,
+          "printedPage": "not recorded"
         }
       ]
     },
@@ -1424,7 +1427,8 @@
       "sourceRefs": [
         {
           "sourceId": "pearl-config-pt",
-          "pdfPage": 18
+          "pdfPage": 18,
+          "printedPage": "not recorded"
         }
       ]
     },
@@ -1441,7 +1445,8 @@
       "sourceRefs": [
         {
           "sourceId": "pearl-config-pt",
-          "pdfPage": 19
+          "pdfPage": 19,
+          "printedPage": "not recorded"
         }
       ]
     }

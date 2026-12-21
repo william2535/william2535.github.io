@@ -1,3 +1,4 @@
+import {withPanelSamples} from './main-fire-sample.mjs';
 import {virtualSiteFor} from './virtual-sites.mjs';
 import {helpBar} from './onsite.mjs';
 import {createHintFeedback} from './emulator-feedback.mjs';
@@ -154,5 +155,17 @@ export function createMinervaController({app,db,toast,showManuals,showFamilyManu
  if(action==='retry'){render();return;}if(!loaded)return;if(action==='guided'){location.hash='#minerva/guided/'+encodeURIComponent(el.dataset.id);return;}if(action==='lesson'){const l=data.lessons.find(l=>l.id===el.dataset.id);if(l)location.hash='#minerva/coach/'+encodeURIComponent(l.id);return;}if(action==='hints')hints=!hints;else if(action==='free'){guided=null;lessonId=null;feedback.cancel();location.hash='#minerva';}else if(action==='sound'){feedback.setEnabled(!feedback.isEnabled());db.setSetting('keypad-hint-sound-v1',feedback.isEnabled()).catch(()=>toast?.('The hint sound preference could not be saved.'));}else if(action==='zoom')large=!large;else if(action==='input'){if(!minervaBenchView(model,state).rows.some(p=>p.id===el.dataset.point&&!p.fitted))state=setMinervaInput(model,state,el.dataset.point,el.dataset.value);}else if(action==='scenario'){state=carryMinervaBench(model,createMinervaState(model,{scenarioId:scenario}),state);guided=null;lessonId=null;feedback.cancel();}else if(action==='retry-save'){save();return;}else if(action==='manuals'||action==='source'){const source=action==='source'?data.sources.find(s=>s.id===el.dataset.source):data.sources[0];if(source){if(openSource&&el.dataset.page)Promise.resolve(openSource(source.recordId,Number(el.dataset.page),source.title)).catch(error=>toast?.(error.message));else showManuals?.([source.recordId],source.title);}return;}save();draw();});
  app.addEventListener('findr:request-hints',e=>{if(!active()||e.detail?.engineId!=='minerva'||!guided)return;e.preventDefault();hints=true;section='panel';save();draw();app.querySelector('.minerva-coach')?.scrollIntoView({block:'nearest'});});
  document.addEventListener('keydown',e=>{if(!active()||section!=='panel'||e.defaultPrevented||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,button,a,[contenteditable]'))return;const key=/^[0-9]$/.test(e.key)?e.key:({Escape:'F1',Enter:'F5',ArrowUp:'UP',ArrowDown:'DOWN',F1:'F1',F2:'F2',F3:'F3',F4:'F4',F5:'F5'})[e.key];if(key){e.preventDefault();press(key);}});
- return {render,leave(){if(galleryBench)closeGallery();visible=false;token++;feedback.pause();},async flush(){await saveChain;if(saveError)throw Error(saveError);}};
+ return withPanelSamples(app,{render,leave(){if(galleryBench)closeGallery();visible=false;token++;feedback.pause();},async flush(){await saveChain;if(saveError)throw Error(saveError);}},{
+    id:'minerva',create:createMinervaState,route:minervaHint,
+    press:pressMinervaKey,view:minervaView,
+    root:'minerva-trainer',build:buildMinervaModel,
+    face:(m,s)=>minervaPanelFace(m,s,{key:(id,label=keyLabel(id),extra='')=>
+      `<button type="button" class="minerva-key" data-minerva-key="${esc(id)}" aria-label="${esc(keyLabel(id))}" ${extra}>${label}</button>`}),
+    action:s=>{
+      const device=s.walk?.selected[0];
+      if(!device)return null;
+      const active=s.devices.find(d=>d.id===device)?.input==='Active';
+      return {label:(active?'Restore ':'Trigger ')+device+' · demo',run:(m,s)=>setMinervaInput(m,s,device,active?'Normal':'Active')};
+    }
+  });
 }
