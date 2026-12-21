@@ -1,5 +1,5 @@
-import {createRelay,renderRelay} from './xp-relay.mjs';
-import {settleRelay} from './xp-relay-engine.mjs';
+import {createRelay,renderRelay} from './xp-relay.mjs?findr_release=relay-bonus';
+import {settleRelay} from './xp-relay-engine.mjs?findr_release=relay-bonus';
 import {createWorkshop} from './xp-workshop.mjs';
 import {caseInput,caseExport} from './revision-casework.mjs?findr_release=case-note-export';
 import {createSchemeRevision,schemeCards} from './scheme-revision.mjs?findr_release=case-note-export';
@@ -15,11 +15,11 @@ import {panelBadgeIds,regularMatchBp,detectorRoll} from './xp-detector-drop.mjs?
 import {SURPRISE_ID,SURPRISE_LESSON,SURPRISE_XP,createSurprise,savedSurprise,eligibleSurprise,surprisePool,STRICT_SURPRISE_ID,savedStrictSurprise,SURPRISE_STAKE,SURPRISE_PRIZES,surprisePrize,strictPool,createStrictSurprise,strictPlan,strictMove,strictFeedback} from './training-surprise.mjs?findr_release=surprise-ten';
 import {createXpBreakShop,SHOP_ITEMS} from './xp-break-shop.mjs?findr_release=classic-oled';
 import {validBonusTrial,newChoice,stepBonus,bonusPrize} from './bonus-round.mjs?findr_release=easy-two';
-import {ARCADE_CLAIM_SPINS,arcadeClaimReward,arcadeBombBp} from './training-ranks.mjs?findr_release=relay-works';
+import {ARCADE_CLAIM_SPINS,arcadeClaimReward,arcadeBombBp} from './training-ranks.mjs?findr_release=relay-bonus';
 import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotResult,settleArcadeSpin,arcadeFreeSpinTerms,freeSpinXP,toolScatter,uniformDraw} from './xp-arcade.mjs?findr_release=classic-oled';
 import {setting as readRankSetting,openDB as openRankDB} from './db.mjs';
 import {FESS_STORE_KEY,validateFessStore,emptyFessStore} from './fess-mock-engine.mjs?findr_release=first-shot';
-import {renderFieldRank,renderXpGuide,lessonRankXP,courseTaskXP,courseRoundXP,fieldRank,fieldRankTitle,courseRankXP,renderXpRosette,quizRankIds,paperRankIds,revisionRankCredits,rotateOffers,courseOfferRows,courseFire,lockCourseOffer,backupCourseAwards,restoreCourseAwards,quickMockRankIds,savedRevisionXP,rankCycle,validRankCycle,romanPrestige,MAX_FIELD_LEVEL,MAX_ACCEPTED_RANK,isPrestigeReady,legacyArcadeEarned,bonusLevelAward,settleLevelWallet,rankAfter,prestigeXpTarget} from './training-ranks.mjs?findr_release=relay-works';
+import {renderFieldRank,renderXpGuide,lessonRankXP,courseTaskXP,courseRoundXP,fieldRank,fieldRankTitle,courseRankXP,renderXpRosette,quizRankIds,paperRankIds,revisionRankCredits,rotateOffers,courseOfferRows,courseFire,lockCourseOffer,backupCourseAwards,restoreCourseAwards,quickMockRankIds,savedRevisionXP,rankCycle,validRankCycle,romanPrestige,MAX_FIELD_LEVEL,MAX_ACCEPTED_RANK,isPrestigeReady,legacyArcadeEarned,bonusLevelAward,settleLevelWallet,rankAfter,prestigeXpTarget} from './training-ranks.mjs?findr_release=relay-bonus';
 import {createCoach,explain} from './training-coach.mjs?findr_release=0.47.9-training-practice';
 import {renderCourseMenuDrills,renderCoursePriorityPractice,prepareCourseMenuMap} from './training-menu-map.mjs';
 import {createTrainingFeedback} from './training-feedback.mjs';

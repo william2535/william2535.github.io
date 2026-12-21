@@ -1,4 +1,4 @@
-import {validReceipt} from './xp-relay-engine.mjs';
+import {validReceipt} from './xp-relay-engine.mjs?findr_release=relay-bonus';
 import {validLocker} from './xp-locker.mjs?findr_release=relay-works';
 import {paperScore} from './fess-paper-engine.mjs';
 import {lessonSummary,creditedTrainingTaskIds,getQuizRounds} from './training-engine.mjs?findr_release=course-task-xp';
