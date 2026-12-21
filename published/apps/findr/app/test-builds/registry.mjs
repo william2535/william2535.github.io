@@ -162,7 +162,7 @@ import {trainer as ven166} from './ventcroft-firetrax-p8-lamps.mjs?findr_release
 
 import {trainer as eat167} from './eaton-xdetect-event-log.mjs?findr_release=0.47.7-xdetect-system';
 
-import {trainer as tak168} from './kentec-taktis-view-devices-standalone.mjs?findr_release=0.46.22';
+import {trainer as tak168} from './kentec-taktis-view-devices-standalone.mjs?findr_release=0.47.28-menu-coverage';
 
 import {trainer as insp169} from './notifier-inspire-e10-history.mjs?findr_release=0.47.9-inspire-address';
 

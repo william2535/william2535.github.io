@@ -1,9 +1,9 @@
 import {mountMx5MenuFinder,mx5FinderButton} from './mx5-menu-finder.mjs?findr_release=0.46.94';
 import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../virtual-sites.mjs?findr_release=0.46.93';
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
-import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.7-cf3000-status';
+import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.28-menu-coverage';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {trainers} from './registry.mjs?findr_release=0.47.12-junior-queues';
+import {trainers} from './registry.mjs?findr_release=0.47.28-menu-coverage';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -39,22 +39,32 @@ const intro = tab => `<p class="eyebrow">FINDR / EARLY PREVIEW</p><h1>Manual-bas
 const modelPhoto = t => `<img src="../panels/${encodeURIComponent(t.illustration||t.image)}" alt="${esc(t.title)} ${t.illustration?'enclosure illustration':'catalogue photo'}" loading="lazy" decoding="async">`;
 
 function renderBuilds() {
-  const experimental = trainers.filter(t=>!isPublishedPanel(t.id));
-  content.innerHTML = intro('builds') + `<p>${experimental.length} playable test builds, sorted by how many documented exercises they cover.</p>
-    <label class="pack-search">Find a trainer<input type="search" placeholder="Search by model, brand or type"></label>
+  const experimental=trainers.filter(t=>!isPublishedPanel(t.id));
+  const disciplines=[...new Set(experimental.map(t=>t.category))].sort();
+  content.innerHTML=intro('builds')+`<p>${experimental.length} playable test builds, sorted by documented exercises.</p>
+    <div class="pack-search"><label>Find a trainer<input data-build-search type="search" placeholder="Model, brand or exercise"></label>
+    <label>Discipline <select data-build-category><option value="">All disciplines</option>${disciplines.map(d=>`<option>${esc(d)}</option>`).join('')}</select></label></div>
     <p class="note" role="status" data-trainer-results></p>
     <div class="grid">${experimental.map(t=>`<article class="card" data-trainer-id="${esc(t.id)}">${modelPhoto(t)}
       <span class="status">${esc(t.category)} · ${t.workflows.length} exercises</span><h2>${esc(t.title)}</h2>
-      <p>${esc(t.scope)}</p><a class="button primary" href="#build/${encodeURIComponent(t.id)}">Try ${esc(t.title)}</a></article>`).join('')}</div>`;
-  const cards = [...content.querySelectorAll('.grid .card')];
-  const status = content.querySelector('[data-trainer-results]');
-  const indexes = new Map(experimental.map(t => [t.id, trainerSearchIndex(t)]));
-  content.querySelector('input[type="search"]').addEventListener('input',event=>{
-    const term = event.target.value.trim();
-    for (const card of cards) card.hidden = !matchesTrainer(indexes.get(card.dataset.trainerId), term);
-    const count = cards.filter(card=>!card.hidden).length;
-    status.textContent = /[a-z0-9]/i.test(term) ? count === 0 ? 'No matching trainers.' : `${count} matching trainer${count===1?'':'s'}.` : '';
-  });
+      <p>${esc(t.scope)}</p><details><summary>What you can practise</summary><ul>${t.workflows.map(w=>`<li>${esc(w.label)}</li>`).join('')}</ul></details>
+      <a class="button primary" href="#build/${encodeURIComponent(t.id)}">Try ${esc(t.title)}</a>${t.menuMapId?` <a class="button" href="../#menus/${encodeURIComponent(t.menuMapId)}">Menu map</a>`:''}</article>`).join('')}</div>`;
+  const cards=[...content.querySelectorAll('.grid .card')], status=content.querySelector('[data-trainer-results]');
+  const byId=new Map(experimental.map(t=>[t.id,t]));
+  const indexes=new Map(experimental.map(t=>[t.id,trainerSearchIndex(t)]));
+  const normalize=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const filters=()=>{const term=content.querySelector('[data-build-search]').value.trim(),category=content.querySelector('[data-build-category]').value;
+    const q=normalize(term);
+    for(const card of cards){
+      const t=byId.get(card.dataset.trainerId),exercises=normalize(t.workflows.map(w=>w.label).join(' '));
+      card.hidden=Boolean((category&&t.category!==category)||(q&&!matchesTrainer(indexes.get(t.id),term)&&!q.split(' ').every(w=>exercises.includes(w))));
+    }
+    const n=cards.filter(card=>!card.hidden).length;
+    status.textContent=n?`${n} matching trainer${n===1?'':'s'}`:'No matching trainers. Try another model, discipline or exercise.';
+  };
+  content.querySelector('[data-build-search]').addEventListener('input',filters);
+  content.querySelector('[data-build-category]').addEventListener('change',filters);
+  filters();
 }
 function loadPacks() {
   return packPromise ??= fetch('./packs.json').then(r=>{
@@ -2399,6 +2409,17 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     return 'Use Back until you reach User Controls, then open View Devices.';
   };
 
+  let testAudio=null;
+  function demoTone(duration){
+    try{
+      const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+      const ac=testAudio??=new Audio();if(ac.state==='suspended')ac.resume().catch(()=>{});
+      const oscillator=ac.createOscillator(),volume=ac.createGain(),at=ac.currentTime;
+      oscillator.frequency.value=700;volume.gain.setValueAtTime(0.035,at);volume.gain.exponentialRampToValueAtTime(0.001,at+duration);
+      oscillator.connect(volume);volume.connect(ac.destination);oscillator.start(at);oscillator.stop(at+duration);
+      oscillator.onended=()=>{oscillator.disconnect();volume.disconnect();};
+    }catch{} // visual test remains available if browser audio is disabled
+  }
   let state = t.initialState(), lampTimeout, fermax123Timeout, sentriDisplayTimer;
   const savedPractice=t.savedPractice, practiceSite=virtualSite?t.practiceSite:null;
   let localPracticeSite=practiceSite?.snapshot();
@@ -3655,7 +3676,10 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       }
       if(tak168){
         const id=key.dataset.key, retain=key===document.activeElement;
-        state=t.press(state,id);paint();
+        const next=t.press(state,id);
+        if(next!==state&&id==='visual:buzzer')demoTone(.45);
+        else if(next!==state&&state.screen==='gui'&&next.keypressPreview)demoTone(.09);
+        state=next;paint();
         if(retain){
           const controls=Array.from(lcd.querySelectorAll('button[data-key]')).filter(el=>el.getAttribute('aria-disabled')!=='true');
           (controls.find(el=>id==='back'&&state.screen==='events'&&state.selectedEvent&&el.dataset.key==='event-detail:'+state.selectedEvent)

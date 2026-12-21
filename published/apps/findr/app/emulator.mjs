@@ -1,6 +1,7 @@
 import {virtualSiteFor} from './virtual-sites.mjs';
 import {caretakerStorageKey,caretakerSnapshot,setCaretakerStatus,paintCaretakerSnapshot,hkcCaretakerModel} from './hkc-practice-site.mjs';
 import {PUBLISHED_PANELS,isPublishedPanel} from './published-panel-emulators.mjs';
+import {MENU_MAP_CATALOGUE} from './menu-map-registry.mjs?findr_release=0.47.6';
 import {helpBar} from './onsite.mjs';
 import {RELEASE_BASE_URL} from './deployment-config.mjs';
 import {APP_VERSION} from './version.mjs';
@@ -488,6 +489,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
     ];
     app.innerHTML = `<section class="emulator-page emulator-landing" data-emulator-root data-emulator-layout="${landingLayout}">
       <div class="emulator-landing-head"><div><div class="eyebrow">FINDR / EMULATORS</div><h1>Learn the panel.<br><em>Try the controls.</em></h1><p>Choose a fire panel or intruder keypad. Explore the controls on a fictional site. <span class="emulator-shortcut-hint">Use the house + icon to save an emulator to your Home Screen.</span> Use the pencil to make a custom copy.</p></div><div class="emulator-intro"><span class="emulator-live-label">FREE PRACTICE + GUIDED HINTS</span><h2>Your own demo panel.</h2><p>Explore freely or follow a guided task. SHOW HINTS highlights the next button, and you press every key yourself.</p></div></div>
+      <section class="menu-search-panel emulator-quick-open" aria-labelledby="emulator-quick-label"><label id="emulator-quick-label" for="emulator-quick-model">Find a model and open it</label><div class="menu-search-row"><input id="emulator-quick-model" type="search" placeholder="e.g. Taktis, MxPro 5 or Galaxy" autocomplete="off"></div><div data-emulator-quick-results></div></section>
       <div class="emulator-library-toolbar"><span>${firePanels.length + profiles.length} panel &amp; keypad families</span><a class="secondary emulator-custom-library" href="#emulator/custom">Build or edit a keypad</a><div class="emulator-layout-switch" role="group" aria-label="Emulator library layout">${['grid','list'].map(value=>button('layout',icon(value)+(value==='grid'?'Grid':'List'),'emulator-layout-choice',`data-emulator-layout-choice="${value}" aria-pressed="${landingLayout===value}"`)).join('')}</div></div>
       <section class="emulator-family-section" aria-labelledby="emulator-fire-heading"><div class="emulator-choice-heading"><h2 id="emulator-fire-heading">Fire panels</h2><span>${firePanels.length} panel emulators · Offline practice</span></div><div class="practice-profiles emulator-fire-profiles">${firePanels.map(firePanelCard).join('')}</div></section>
       <section class="emulator-family-section" aria-labelledby="emulator-intruder-heading"><div class="emulator-choice-heading"><h2 id="emulator-intruder-heading">Intruder keypads</h2><span>${profiles.length} panel families · UK focus</span></div><div class="practice-profiles">${profiles.map(profileCard).join('')}</div></section>
@@ -497,6 +499,17 @@ export function createEmulatorController({app, profiles, db, toast}) {
       <p class="emulator-footer-note">All readings, events and configuration values are fictional. FINDR does not connect to a panel. The exact model, software and fitted devices can change a real panel’s available menus.</p>
       <a class="secondary" href="./test-builds/index.html">Manual-based test builds →</a>
     </section>`;
+    const field=app.querySelector('#emulator-quick-model'), result=app.querySelector('[data-emulator-quick-results]');
+    const categories={fire:'Fire',security:'Intruder',access:'Access control',cctv:'CCTV',warden:'Warden call'};
+    const normal=value=>String(value).toLowerCase().replace(/[^a-z0-9]/g,'');
+    const ranks=MENU_MAP_CATALOGUE.map(f=>({f,title:normal(f.title),key:normal(f.id),route:normal(f.route)}));
+    const update=()=>{
+      const q=normal(field.value);if(!q){result.innerHTML='';return;}
+      const hits=ranks.filter(x=>x.title.includes(q)||x.key.includes(q)||x.route.includes(q)).sort((a,b)=>Number(b.title.startsWith(q)||b.key===q)-Number(a.title.startsWith(q)||a.key===q));
+      result.innerHTML=hits.length?`<p class="menu-results-caption" role="status">${hits.length} matching ${hits.length===1?'model':'models'}${hits.length>20?' · Showing the first 20':''}</p><ul class="menu-model-list">${hits.slice(0,20).map(({f})=>`<li><a href="${esc(f.route)}"><strong>${esc(f.title)}</strong><small>${esc(categories[f.category]||f.category)} · Open emulator</small></a><a href="#menus/${encodeURIComponent(f.id)}" aria-label="${esc(f.title)} menu map">Map →</a></li>`).join('')}</ul>`:'<p class="menu-results-caption" role="status">No matching emulator. Try a shorter model name.</p>';
+    };
+    field.addEventListener('input',update);
+    field.addEventListener('keydown',e=>{if(e.key==='Enter'){const first=result.querySelector('a');if(first){e.preventDefault();first.click();}}});
     attachExperimentalDivider(app);
     void loadLayout();
   }

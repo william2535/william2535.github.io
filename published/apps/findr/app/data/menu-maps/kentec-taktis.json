@@ -21,7 +21,7 @@
       "title": "Taktis Operation Manual",
       "publisher": "Kentec",
       "edition": "MAN-1169GEN Rev 01",
-      "url": "https://www.spy-shop.ro/media/custom/upload/_RO_Manual_de_utilizare_Centrala_de_incendiu_analog-adresabila_Kentec_Taktis_TABED23110A1.pdf",
+      "url": "https://kentec.co.uk/wp-content/uploads/2019/04/Man-1169GEN-Taktis-Generic-EN-Operation-Manual-Rev.01.pdf",
       "totalPdfPages": 14
     }
   ],
@@ -458,8 +458,8 @@
       "kind": "menu",
       "order": 23,
       "simulationStatus": "implemented",
-      "summary": "Open fictional LED and LCD visual previews, then stop or back out. No hardware or buzzer is activated.",
-      "access": "Level 2 · local visual practice",
+      "summary": "Preview the sample indicators, a short training tone, or LCD characters. No real panel output is used.",
+      "access": "No User Group or Level 2 practice in this simulator.",
       "aliases": [],
       "sourceRefs": [
         {
@@ -1089,8 +1089,8 @@
       "label": "Keypress buzzer",
       "kind": "setting",
       "order": 58,
-      "simulationStatus": "reference-only",
-      "summary": "Key feedback setting, separate from any alarm buzzer controls.",
+      "simulationStatus": "implemented",
+      "summary": "Use the temporary keypress tone setting to compare an audible and silent browser preview. It does not change a physical panel.",
       "access": "Operator reference",
       "aliases": [],
       "sourceRefs": [
@@ -1248,14 +1248,17 @@
     {
       "id": "panel-test-buzzer",
       "parentId": "panel-tests",
-      "label": "Internal buzzer test",
-      "kind": "reference",
+      "label": "Lamp and internal buzzer test",
+      "kind": "command",
       "order": 67,
-      "simulationStatus": "reference-only",
-      "summary": "The manual includes the internal buzzer in the interface test. No audio or equipment output is simulated.",
+      "simulationStatus": "implemented",
+      "summary": "The simulator lights its sample indicators and plays a brief browser tone. It cannot operate or confirm any physical buzzer or sounder circuit.",
       "access": "Operator reference",
       "aliases": [
-        "buzzer test"
+        "lamp test",
+        "lamp and buzzer",
+        "lamp & buzzer",
+        "buzzer check"
       ],
       "sourceRefs": [
         {
