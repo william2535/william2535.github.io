@@ -869,16 +869,17 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   }catch(e){update(e.message||'Nothing was reset. Try again.');}
   finally{libraryBusy=false;paint();}
  }
- let resetRankPlan=null,resetRankNotice='';
+ let resetRankPlan=null,resetRankNotice='',resetRankDone=false;
  function renderRankReset(){
   return `<section class="training-prestige" id="training-rank-reset" aria-labelledby="training-rank-reset-title"><h2 id="training-rank-reset-title">Fresh start</h2><p>Start over at Rank 1, Level 1 and 0 XP. Reset your whole rank profile on this device.</p>
   <p role="status">${esc(resetRankNotice)}</p>
+  ${resetRankDone?button('rank-check-locker','Check My Locker'):''}
   ${resetRankPlan?`<div class="training-prestige-confirm" role="group" aria-label="Confirm fresh start"><p><strong>This removes XP, Prestige, badges, training progress, quiz and mock history, arcade progress and XP Shop purchases, including cars, skins and equipped items.</strong></p><p>Manuals, installed course packs, standalone emulator settings, separate EPA and revision workbooks, and posted leaderboard entries are not changed. Download a backup if you want a copy you can keep.</p><p>${button('rank-reset-confirm','Reset full profile','',true)} ${button('rank-reset-cancel','Cancel')} ${button('rank-backup','Back up rank first')}</p></div>`:button('rank-reset-open','Fresh start','aria-expanded="false" '+(libraryBusy?'disabled':''))}</section>`;
  }
  async function openRankReset(){
   if(detail!=='profile'||disabled()||arcade.isBusy()||relay.busy())return;
   const token=epoch;
-  libraryBusy=true;resetRankNotice='';
+  libraryBusy=true;resetRankNotice='';resetRankDone=false;
   try{
    const {progress:saved,practice}=await rankFileTransaction();
    if(token===epoch)resetRankPlan={epoch:token,saved,practice};
@@ -897,7 +898,8 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
     if(!same(saved,plan.saved)||!same(practice,plan.practice))throw Error('Your profile changed in another tab. Open Fresh start again to review your reset.');
     const rankMeta={...rankCycle(null),rank:0,walletLevel:1,restoreEpoch:crypto.randomUUID()};
     const nextPractice={...emptyFessStore(),soundEnabled:practice.soundEnabled,rankMeta};
-    return {progress:createProgress(),practice:nextPractice,added:1,revisionAdded:1,
+    const removedItems=readLocker(rankCycle(practice)).owned.length;
+    return {progress:createProgress(),practice:nextPractice,added:1,revisionAdded:1,removedItems,
      archiveKey:RECOVERY_KEY,archive:createFullRankFile(saved,practice,courseLibrary)};
    },{full:true});
    // Arcade target scores live outside the rank store. Leave all other browser preferences alone.
@@ -907,7 +909,10 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    progress=await store.load();quizCredits=revisionRankCredits(result.practice,quizBank);courseDeck=rotateOffers('training');courseDeckReady=false;
    resetRankPlan=null;rankRestorePlan=null;advanceAsk=false;prestigeAsk=false;advanceNotice='';prestigeNotice='';
    document.documentElement.removeAttribute('data-locker-trying');applyLocker(quizCredits.rankMeta);onRankChange();
-   if(epoch===token)resetRankNotice='Fresh start complete. Rank 1, Level 1 and 0 XP. A recovery copy is available under Rank backup.';
+   if(epoch===token){
+    resetRankDone=true;
+    resetRankNotice='Fresh start complete. Rank 1, Level 1 and 0 XP. '+(result.removedItems?result.removedItems+' owned '+(result.removedItems===1?'item removed. ':'items removed. '):'No owned items to remove. ')+'You can still browse the catalogue; those items are not owned. A recovery copy is available under Rank backup.';
+   }
   }catch(e){if(epoch===token){resetRankPlan=null;resetRankNotice=e.message;}}
   finally{libraryBusy=false;paint();if(epoch===token&&detail==='profile')app.querySelector('[data-training-action="rank-reset-open"]')?.focus({preventScroll:true});}
  }
@@ -1177,7 +1182,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
     return {progress:profile.training,practice:next,courseLibrary:profile.courseLibrary,added:1,revisionAdded:1,
      archiveKey:RECOVERY_KEY,archive:createFullRankFile(saved,practice,courseLibrary)};
    },{full:true});
-   rankRestorePlan=null;advanceAsk=false;prestigeAsk=false;resetRankPlan=null;
+   rankRestorePlan=null;advanceAsk=false;prestigeAsk=false;resetRankPlan=null;resetRankDone=false;resetRankNotice='';
    quizCredits=revisionRankCredits(restored.practice,quizBank);
    progress=await store.load();
    if(profile.courseLibrary)bank=await library.load();
@@ -1207,6 +1212,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   if(action==='rank-reset-open'){await openRankReset();return;}
   if(action==='rank-reset-cancel'){resetRankPlan=null;resetRankNotice='';paint();app.querySelector('[data-training-action="rank-reset-open"]')?.focus({preventScroll:true});return;}
   if(action==='rank-reset-confirm'){await confirmRankReset();return;}
+  if(action==='rank-check-locker'){if(!disabled()&&detail==='profile')shop.open(target,false,'owned');return;}
   if(action==='rank-backup'){await rankFileAction('backup');return;}
   if(action==='rank-recovery'){await rankFileAction('recovery');return;}
   if(action==='rank-restore-cancel'){rankRestorePlan=null;rankNotice='Restore cancelled. Nothing changed.';paint();return;}
@@ -1268,7 +1274,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  app.addEventListener('change',e=>{if(rangeRoute)targetRange.change?.(e);if(cargoRoute)cargo.change?.(e);});
  app.addEventListener('keydown',e=>{if(rangeRoute&&targetRange.keyboard?.(e)||cargoRoute&&cargo.keyboard?.(e))return;if(!active()||!e.target.closest('.training-panel')||e.altKey||e.ctrlKey||e.metaKey||e.key==='Tab'||(e.key==='Enter'&&e.target.closest('button')))return;if(e.target.closest('.findr-trial-dialog')){const run=bonusCurrent(),task=run&&bonusTask(run)?.task,key=task&&simulatorKey(task,e.key);if(key){e.preventDefault();void runTrial('key',key);}return;}if(coach.active()){const key=coach.keyboard(e.key);if(key){e.preventDefault();coach.press(key);}return;}const c=course(),task=c&&currentTask(state(),c);if(task?.kind!=='practical')return;const key=simulatorKey(task,e.key);if(key){e.preventDefault();press(key).catch(err=>{error=err.message;paint();});}});
  async function render(id='',view=''){
-  leaveNewArcade();shop.leave();motor.leave();creditsBoard.exit();workshopRoute=id==='@profile'&&view==='break-room';relayRoute=id==='@profile'&&view==='relay';targetRange.leave();cargo.leave();cargoRoute=id==='@profile'&&view==='classic-cargo';rangeRoute=id==='@profile'&&view==='classic-range';caseRoute=id==='@profile'&&['cases','cargo'].includes(view);arenaRoute=id==='@profile'&&['range','arena3d'].includes(view);motorRoute=id==='@profile'&&view==='garage';boardRoute=id==='@profile'&&view==='leaderboard';closeTrial();pendingTrialLevel=0;coach.reset();surpriseTick=false;forfeitAsk=false;resetRankPlan=null;resetRankNotice='';error='';if(id!=='@surprise')rushSound.stop();if(!id){courseDeck=rotateOffers('training');courseDeckReady=false;}
+  leaveNewArcade();shop.leave();motor.leave();creditsBoard.exit();workshopRoute=id==='@profile'&&view==='break-room';relayRoute=id==='@profile'&&view==='relay';targetRange.leave();cargo.leave();cargoRoute=id==='@profile'&&view==='classic-cargo';rangeRoute=id==='@profile'&&view==='classic-range';caseRoute=id==='@profile'&&['cases','cargo'].includes(view);arenaRoute=id==='@profile'&&['range','arena3d'].includes(view);motorRoute=id==='@profile'&&view==='garage';boardRoute=id==='@profile'&&view==='leaderboard';closeTrial();pendingTrialLevel=0;coach.reset();surpriseTick=false;forfeitAsk=false;resetRankPlan=null;resetRankNotice='';resetRankDone=false;error='';if(id!=='@surprise')rushSound.stop();if(!id){courseDeck=rotateOffers('training');courseDeckReady=false;}
   courseId=id==='@surprise'?(view==='play'?STRICT_SURPRISE_ID:''):['shared','@profile'].includes(id)?'':id;detail=id==='@surprise'?(view==='play'?'surprise-play':'surprise-home'):id==='@profile'?'profile':id==='shared'?'shared':id===SURPRISE_ID?'session':view;guideText='';guideKey='';resetConfirm=false;const token=++epoch;
   if(id==="@standards"){standards.render(view);return;}
   if(id==="@schemes"){schemes.render(view);return;}
