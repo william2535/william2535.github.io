@@ -8700,7 +8700,11 @@ function cbSecurityName(device,index){
 // Explicitly placed controller assignments take precedence over the legacy nearest-panel fallback.
 function cbSecurityAssignment(deviceId,floorId,project=state){
  const device=securityResolve(deviceId,floorId,project);
- const zones=device?securityDeviceZones(device,project).filter(z=>z.controllerId):[];
+ // Match stable floor/device references before resolving legacy unqualified IDs.
+ const zones=device?securityZones(project).filter(z=>z.controllerId&&(
+  (z.deviceId===device.id&&(z.deviceFloorId||securityResolve(z.deviceId,'',project)?.floorId)===device.floorId)||
+  (z.additionalDeviceRefs||[]).some(r=>r.deviceId===device.id&&r.floorId===device.floorId)
+ )):[];
  const refs=new Map();
  for(const z of zones){
   const ref=securityResolve(z.controllerId,z.controllerFloorId,project);
