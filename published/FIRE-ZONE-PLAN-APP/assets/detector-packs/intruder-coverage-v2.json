@@ -1663,6 +1663,22 @@
         "example": 2.75,
         "note": "Battery-powered high-mount PIR. Manufacturer nominal maximum reach."
       }
+    },
+    {
+      "id": "satel-opal",
+      "model": "SATEL OPAL · Nominal",
+      "kind": "dual",
+      "angle": 100,
+      "reachM": 15,
+      "source": "https://www.satel.eu/en/download/instrukcje/opal_en_37691054.pdf#page=14"
+    },
+    {
+      "id": "satel-aod-210-indoor",
+      "model": "SATEL AOD-210 · Indoor nominal",
+      "kind": "dual",
+      "angle": 90,
+      "reachM": 16,
+      "source": "https://www.satel.eu/pl/product/10100/AOD-210/"
     }
   ]
 }
