@@ -871,9 +871,9 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  }
  let resetRankPlan=null,resetRankNotice='';
  function renderRankReset(){
-  return `<section class="training-prestige" id="training-rank-reset" aria-labelledby="training-rank-reset-title"><h2 id="training-rank-reset-title">Reset rank</h2><p>Start again at Rank 1, Level 1 with 0 spendable XP. Keeps your Prestige, panel badges, course completions, quiz and mock history, emulator progress and shop unlocks.</p>
+  return `<section class="training-prestige" id="training-rank-reset" aria-labelledby="training-rank-reset-title"><h2 id="training-rank-reset-title">Fresh start</h2><p>Go back to Rank 1, Level 1 and 0 spendable XP. Keep your Prestige, badges, training, quiz and mock history, emulator progress and shop unlocks.</p>
   <p role="status">${esc(resetRankNotice)}</p>
-  ${resetRankPlan?`<div class="training-prestige-confirm" aria-label="Confirm rank reset"><p><strong>This clears your current rank, XP and arcade boosts.</strong> Already-earned XP won’t be added back. Back up your rank file first if you want to keep a copy.</p><p>${button('rank-reset-confirm','Confirm reset to Rank 1','',true)} ${button('rank-reset-cancel','Cancel')} ${button('rank-backup','Back up rank first')}</p></div>`:button('rank-reset-open','Reset rank','aria-expanded="false"')}</section>`;
+  ${resetRankPlan?`<div class="training-prestige-confirm" role="group" aria-label="Confirm fresh start"><p><strong>This clears your current rank, XP and arcade boosts.</strong> Already-earned XP won’t be added back. Back up your rank file first if you want to keep a copy.</p><p>${button('rank-reset-confirm','Reset rank and XP','',true)} ${button('rank-reset-cancel','Cancel')} ${button('rank-backup','Back up rank first')}</p></div>`:button('rank-reset-open','Fresh start','aria-expanded="false"')}</section>`;
  }
  async function confirmRankReset(){
   if(detail!=='profile'||!resetRankPlan||resetRankPlan.epoch!==epoch||disabled())return;
@@ -885,7 +885,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    if(epoch!==token||detail!=='profile')return;
    const result=await rankFileTransaction((saved,practice)=>{
     const meta=rankCycle(practice);
-    if(!same(meta,plan.rankMeta))throw Error('Your rank changed in another tab. Reopen Reset rank to try again.');
+    if(!same(meta,plan.rankMeta))throw Error('Your rank changed in another tab. Open Fresh start again to review your reset.');
     const challenge=savedStrictSurprise(saved);
     if(challenge&&!ended(saved,challenge))throw Error('Finish or forfeit your Surprise Me Challenge run before resetting your XP.');
     const rankMeta=restartRankMeta(saved,bank.courses,revisionRankCredits(practice,quizBank),crypto.randomUUID());
