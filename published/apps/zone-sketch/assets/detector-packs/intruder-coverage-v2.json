@@ -1679,6 +1679,38 @@
       "angle": 90,
       "reachM": 16,
       "source": "https://www.satel.eu/pl/product/10100/AOD-210/"
+    },
+    {
+      "id": "satel-grey-pet-off",
+      "model": "SATEL GREY · PET off",
+      "kind": "dual",
+      "angle": 89,
+      "reachM": 15,
+      "source": "https://www.satel.eu/en/download/instrukcje/grey_en_42cc3b22.pdf#page=12"
+    },
+    {
+      "id": "satel-grey-pet-on",
+      "model": "SATEL GREY · PET on",
+      "kind": "dual",
+      "angle": 81,
+      "reachM": 13,
+      "source": "https://www.satel.eu/en/download/instrukcje/grey_en_42cc3b22.pdf#page=12"
+    },
+    {
+      "id": "satel-grey-plus-pet-off",
+      "model": "SATEL GREY Plus · PET off",
+      "kind": "dual",
+      "angle": 89,
+      "reachM": 15,
+      "source": "https://www.satel.eu/en/download/instrukcje/grey_en_42cc3b22.pdf#page=12"
+    },
+    {
+      "id": "satel-grey-plus-pet-on",
+      "model": "SATEL GREY Plus · PET on",
+      "kind": "dual",
+      "angle": 81,
+      "reachM": 13,
+      "source": "https://www.satel.eu/en/download/instrukcje/grey_en_42cc3b22.pdf#page=12"
     }
   ]
 }

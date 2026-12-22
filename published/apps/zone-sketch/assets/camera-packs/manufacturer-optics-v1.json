@@ -3431,6 +3431,146 @@
       "width": 3840,
       "height": 2160,
       "source": "https://www.axis.com/dam/public/permalink/242929/datasheet-axis-q1728-le-block-camera-en-US_242929.pdf#page=2"
+    },
+    {
+      "id": "hanwha-xno-9082r-wide",
+      "model": "Hanwha Vision XNO-9082R",
+      "lens": "2.8 mm · wide",
+      "angle": 114,
+      "verticalAngle": 62,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://supportportal.hanwhavision.com/us/products/XNO-9082R-en"
+    },
+    {
+      "id": "hanwha-xno-9082r-tele",
+      "model": "Hanwha Vision XNO-9082R",
+      "lens": "8.4 mm · tele",
+      "angle": 40,
+      "verticalAngle": 22,
+      "width": 3840,
+      "height": 2160,
+      "source": "https://supportportal.hanwhavision.com/us/products/XNO-9082R-en"
+    },
+    {
+      "id": "hanwha-xno-8083r-wide",
+      "model": "Hanwha Vision XNO-8083R",
+      "lens": "4.4 mm · wide",
+      "angle": 113,
+      "verticalAngle": 58,
+      "width": 3328,
+      "height": 1872,
+      "source": "https://supportportal.hanwhavision.com/global/products/XNO-8083R-en"
+    },
+    {
+      "id": "hanwha-xno-8083r-tele",
+      "model": "Hanwha Vision XNO-8083R",
+      "lens": "9.3 mm · tele",
+      "angle": 47,
+      "verticalAngle": 26,
+      "width": 3328,
+      "height": 1872,
+      "source": "https://supportportal.hanwhavision.com/global/products/XNO-8083R-en"
+    },
+    {
+      "id": "hanwha-xno-c7083r-wide",
+      "model": "Hanwha Vision XNO-C7083R",
+      "lens": "2.8 mm · wide",
+      "angle": 110,
+      "verticalAngle": 61,
+      "width": 2592,
+      "height": 1520,
+      "source": "https://supportportal.hanwhavision.com/global/products/XNO-C7083R-en"
+    },
+    {
+      "id": "hanwha-xno-c7083r-tele",
+      "model": "Hanwha Vision XNO-C7083R",
+      "lens": "10 mm · tele",
+      "angle": 30,
+      "verticalAngle": 17,
+      "width": 2592,
+      "height": 1520,
+      "source": "https://supportportal.hanwhavision.com/global/products/XNO-C7083R-en"
+    },
+    {
+      "id": "hanwha-xno-a8084r-wide",
+      "model": "Hanwha Vision XNO-A8084R",
+      "lens": "3.3 mm · wide",
+      "angle": 99,
+      "verticalAngle": 71,
+      "width": 2560,
+      "height": 1920,
+      "source": "https://supportportal.hanwhavision.com/global/products/XNO-A8084R-en"
+    },
+    {
+      "id": "hanwha-xno-a8084r-tele",
+      "model": "Hanwha Vision XNO-A8084R",
+      "lens": "9.3 mm · tele",
+      "angle": 31,
+      "verticalAngle": 23,
+      "width": 2560,
+      "height": 1920,
+      "source": "https://supportportal.hanwhavision.com/global/products/XNO-A8084R-en"
+    },
+    {
+      "id": "ipro-wv-s1531ltn-169-wide",
+      "model": "i-PRO WV-S1531LTN",
+      "lens": "9 mm · wide · 16:9 · legacy",
+      "angle": 34,
+      "verticalAngle": 19,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://i-pro.com/products_and_solutions/us-en/surveillance/products/wv-s1531ltn"
+    },
+    {
+      "id": "ipro-wv-s1531ltn-169-tele",
+      "model": "i-PRO WV-S1531LTN",
+      "lens": "21 mm · tele · 16:9 · legacy",
+      "angle": 14,
+      "verticalAngle": 8,
+      "width": 1920,
+      "height": 1080,
+      "source": "https://i-pro.com/products_and_solutions/us-en/surveillance/products/wv-s1531ltn"
+    },
+    {
+      "id": "ipro-wv-s1531ltn-43-wide",
+      "model": "i-PRO WV-S1531LTN",
+      "lens": "9 mm · wide · 4:3 · legacy",
+      "angle": 28,
+      "verticalAngle": 21,
+      "width": 2048,
+      "height": 1536,
+      "source": "https://i-pro.com/products_and_solutions/us-en/surveillance/products/wv-s1531ltn"
+    },
+    {
+      "id": "ipro-wv-s1531ltn-43-tele",
+      "model": "i-PRO WV-S1531LTN",
+      "lens": "21 mm · tele · 4:3 · legacy",
+      "angle": 12,
+      "verticalAngle": 9,
+      "width": 2048,
+      "height": 1536,
+      "source": "https://i-pro.com/products_and_solutions/us-en/surveillance/products/wv-s1531ltn"
+    },
+    {
+      "id": "axis-q1726-wide",
+      "model": "AXIS Q1726",
+      "lens": "4.7 mm · wide",
+      "angle": 101.8,
+      "verticalAngle": 54,
+      "width": 2688,
+      "height": 1512,
+      "source": "https://www.axis.com/support/tools/product-selector/product/96027"
+    },
+    {
+      "id": "axis-q1726-tele",
+      "model": "AXIS Q1726",
+      "lens": "10 mm · tele",
+      "angle": 44,
+      "verticalAngle": 24.6,
+      "width": 2688,
+      "height": 1512,
+      "source": "https://www.axis.com/support/tools/product-selector/product/96027"
     }
   ]
 }
