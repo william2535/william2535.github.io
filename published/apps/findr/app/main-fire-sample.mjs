@@ -1,6 +1,6 @@
 // A short-lived session on the same fascia and engine as the directory panel.
 // Never read a user's lesson, access settings, saved events or custom site.
-import {guidedReports} from './main-menu-paths.mjs';
+import {guidedReports,takeSampleOrigin} from './main-menu-paths.mjs';
 
 const scenarios={'fire-events':'fire','fault-events':'missing','view-disablement':'zone-disabled','logs-disablement':'zone-disabled','view-fire':'fire','view-fault':'fault',
  'events-disables':'disabled-zone','events-fires':'fire','events-faults':'zone-fault',accept:'fault',faults:'fault','event-filter':'fault'};
@@ -8,7 +8,10 @@ export function sampleStart(id,target,m,{create,route,press}){
  if(!Object.hasOwn(guidedReports,id)||!guidedReports[id].split(' ').includes(target))return null;
  let s=create(m,{scenarioId:scenarios[target]||'normal',...(id==='gent-nano'?{deviceDisablementLevel:3}:{})});
  // Synthetic roles are local to the sample. No code entry or saved session changes.
- if(id==='twinflex')s.accessLevel=['software','pb-baud','pb-rate'].includes(target)?'3A':target==='events-disables'?'1':'2B';
+ if(id==='twinflex'){
+  s.accessLevel=['software','pb-baud','pb-rate'].includes(target)?'3A':target==='events-disables'?'1':'2B';
+  if(target==='root')s.menuOpen=true;
+ }
  if(id==='minerva')Object.assign(s,{enabled:true,accessRank:9});
  if(id==='xfp'){
   s.accessLevel=m.nodesById[target].minLevel||1;
@@ -16,7 +19,7 @@ export function sampleStart(id,target,m,{create,route,press}){
   if(target==='test-events')s.walkZones=[1];
  }
  if(id==='gent-nano'&&!/^(logs|view-)/.test(target))Object.assign(s,{accessLevel:2,authenticatedLevel:2});
- if(id==='gent-vigilon'&&['diag-test','diag-histfire','diag-card-status','view-map'].includes(target)){
+ if(id==='gent-vigilon'&&['diag-test','diag-histfire','diag-card-status','view-map','info-status-reference'].includes(target)){
   Object.assign(s,{authenticatedLevel:2,nodeId:'info-user',menuOpen:true,trail:['main','info','info-user']});
  }
  for(let step=0;step<64&&s.nodeId!==target;step++){
@@ -73,8 +76,8 @@ export function withPanelSamples(app,controller,spec){
   controller.leave();
   const stamp=token,hash=location.hash;
   const live=()=>stamp===token&&hash===location.hash;
-  const home='#menus/'+id;
-  const unavailable=()=>{if(live())app.innerHTML=`<section class="empty"><p>Sample unavailable for this panel.</p><a href="${home}">Return to map</a></section>`;};
+  const home=takeSampleOrigin(hash,id);
+  const unavailable=()=>{if(live())app.innerHTML=`<section class="empty"><p>Sample unavailable for this panel.</p><a href="${esc(home)}">Return to map</a></section>`;};
   if(!valid.has(target)||!guidedReports[id].split(' ').includes(target))return unavailable();
   try{
    app.innerHTML='<p role="status">Opening fictional panel…</p>';
@@ -101,7 +104,12 @@ export function withPanelSamples(app,controller,spec){
        (!valid.has(next.nodeId)&&!['screen','menu','home',undefined].includes(next.mode))){
      notice='This option is outside the sample.';draw();return;
     }
-    state=next;finished=!valid.has(state.nodeId);draw();
+    // Keep a Twinflex exploration session in the reviewed tree. Unsupported
+    // branches are visible in the original menu, but cannot open in this sample.
+    if(id==='twinflex'&&target==='root'&&!valid.has(next.nodeId)){
+     notice='This branch is not yet verified for free exploration. Choose Current Events, Test Modes, Time and Date or View Logs.';draw();return;
+    }
+    state=next;finished=!valid.has(state.nodeId)||(id==='twinflex'&&!state.menuOpen);draw();
    }
    function draw(){
     if(!live())return;
@@ -109,9 +117,10 @@ export function withPanelSamples(app,controller,spec){
     const variantButtons=(variants[id]||[]).map(x=>`<button type="button" class="secondary" data-version="${x}" aria-pressed="${x===variant}">${x.toUpperCase()}</button>`).join(' ');
     const walkPending=id==='xfp'&&target==='walk-test'&&state.nodeId==='engineer'&&state.walkZones.length>0;
     const action=(!finished||walkPending)&&spec.action?.(state);
-    const status=notice||(!finished&&id==='minerva'&&v.notice)||(walkPending?(state.testPulse?'Fictional detector recorded. Test pulse active.':'Zones in test · '+state.walkZones.join(', ')):finished?'Returned from the sample. Replay or return to the map.':'Only keys for this sample are active. Practice progress stays unchanged.');
+    const twinflexCue=id==='twinflex'&&!finished?(v.notice|| (state.nodeId==='time-date'?'Editing '+['date (DDMMYY)','time (HHMMSS)'][state.fieldIndex]+' · UP/DOWN selects the field. ENTER confirms; ESC cancels.':state.nodeId==='root'?'Explore Current Events, Test Modes, Time and Date, and View Logs. Other branches remain unverified in this sample.':'')):'';
+    const status=notice||twinflexCue||(!finished&&id==='minerva'&&v.notice)||(walkPending?(state.testPulse?'Fictional detector recorded. Test pulse active.':'Zones in test · '+state.walkZones.join(', ')):finished?'Returned from the sample. Replay or return to the map.':'Only keys for this sample are active. Practice progress stays unchanged.');
     const old=app.querySelector('[data-panel-sample]'),scroll=old?.querySelector('[class*="-viewport"],[class*="-panel-scroll"]')?.scrollLeft||0;
-    app.innerHTML=`<section class="${spec.root}" data-panel-sample="${target}"><a class="back" href="${home}">← Back to map</a>
+    app.innerHTML=`<section class="${spec.root}" data-panel-sample="${target}"><a class="back" href="${esc(home)}">← Back to map</a>
       <p class="eyebrow">FINDR · FICTIONAL PANEL</p>
       <div class="gent-inline">${variantButtons}<button type="button" class="secondary" data-replay>Replay</button>
       ${walkPending?'<button type="button" class="secondary" data-walk-return>Return to Walk Test</button>':''}

@@ -159,15 +159,19 @@ export function pressTwinflexKey(model,input,key){
         else{s.clock={date,time};s.notice='Practice date/time stored. No automatic BST correction.';event(s,'panel','Practice date/time set');}
       }
     }
-  }else if(s.phase==='status'&&['UP','DOWN'].includes(key))s.selection=Math.max(0,s.selection+(key==='DOWN'?1:-1));
+  }else if(s.phase==='status'&&['UP','DOWN'].includes(key))s.selection=Math.max(0,Math.min(statusEntries(model,s,n).length-1,s.selection+(key==='DOWN'?1:-1)));
   else if(s.phase==='reference'&&key==='ENTER')s.notice='Reference only: this hardware, text-entry or unavailable function is not simulated.';
   return s;
+}
+function statusEntries(model,s,node){
+  const list=node.viewType==='log'?s.events.filter(e=>node.logType==='all'||e.type===node.logType).map(e=>e.text):node.viewType==='fires'?s.latched.flatMap((v,i)=>v?[`Zone ${i+1} ${model.data.fixture.zoneNames[i]}`]:[]):node.viewType==='faults'?s.inputs.flatMap((v,i)=>v.fault&&activeInput(s,i)?[`Zone ${i+1} EOL missing`]:[]):node.viewType==='disables'?s.zoneDisabled.flatMap((v,i)=>v?[`Zone ${i+1} inputs disabled`]:[]):node.viewType==='warnings'?s.confirmationStart.flatMap((v,i)=>v!==null?[`Zone ${i+1} confirmation`]:[]):[];
+  if(node.viewType==='faults'&&s.writeEnabled&&!engineer(s))list.unshift('System Fault: Write Enable');
+  return list;
 }
 function statusLines(model,s,node){
   if(node.viewType==='software')return [model.data.fixture.software,'Fictional firmware label'];
   if(node.viewType==='fixed')return [node.fixedValue,'Documented fixed value'];
-  const list=node.viewType==='log'?s.events.filter(e=>node.logType==='all'||e.type===node.logType).map(e=>e.text):node.viewType==='fires'?s.latched.flatMap((v,i)=>v?[`Zone ${i+1} ${model.data.fixture.zoneNames[i]}`]:[]):node.viewType==='faults'?s.inputs.flatMap((v,i)=>v.fault&&activeInput(s,i)?[`Zone ${i+1} EOL missing`]:[]):node.viewType==='disables'?s.zoneDisabled.flatMap((v,i)=>v?[`Zone ${i+1} inputs disabled`]:[]):node.viewType==='warnings'?s.confirmationStart.flatMap((v,i)=>v!==null?[`Zone ${i+1} confirmation`]:[]):[];
-  if(node.viewType==='faults'&&s.writeEnabled&&!engineer(s))list.unshift('System Fault: Write Enable');
+  const list=statusEntries(model,s,node);
   return list.length?[list[Math.min(s.selection,list.length-1)],`${Math.min(s.selection+1,list.length)} of ${list.length} · UP/DOWN`]:['No events in this view'];
 }
 export function twinflexView(model,s){

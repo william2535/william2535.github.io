@@ -181,6 +181,13 @@ export function createConventionalState(model,{scenarioId='normal'}={}){
  if(isSigma(model))Object.assign(s,{sigmaEngineeringVersion:1,coverOpen:false,writeEnabled:false,engineering:null,sigmaLastCode:'00',sigmaConfig:sigmaDefaultConfig(),sigmaDiagnostics:{active:[],cpuLatched:false},simulationSeconds:0,pendingDelays:{},pendingNonLatch:{},sigmaManualSound:false,sigmaLocalRelayRequested:false,trainingCheckpoints:[]});
  return scenarioId==='normal'?s:loadConventionalScenario(model,s,scenarioId);
 }
+// Disposable map previews are separate from saved training scenarios.
+export function createConventionalIndicatorSample(model,scenarioId){
+ if(isCFP(model)&&scenarioId==='repeater-fault-sample'){
+  return setConventionalInput(model,createConventionalState(model),{type:'repeater-fault',repeater:1,active:true});
+ }
+ return createConventionalState(model,{scenarioId});
+}
 export function loadConventionalScenario(model,state,id){
  if(!['normal','fire-zone-1','zone-fault','power-fault','sounder-fault','disabled-zone'].includes(id))return record(model,copy(state),'',false,'That fictional scenario is outside this reviewed profile.','scenario');
  const s=createConventionalState(model);s.scenarioId=id;const first=model.zones[0].id;

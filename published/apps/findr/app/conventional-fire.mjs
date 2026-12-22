@@ -2,7 +2,7 @@ import {indicatorSamples,conventionalOperations} from './main-menu-paths.mjs';
 import {virtualSiteFor} from './virtual-sites.mjs';
 import {cfpBenchPolicy,sigmaBenchPolicy,fitConventionalBench,readConventionalBench} from './conventional-bench-inventory.mjs';
 import {
-  buildConventionalModel, createConventionalState, pressConventionalKey,
+  buildConventionalModel, createConventionalState, createConventionalIndicatorSample, pressConventionalKey,
   releaseConventionalKey, setConventionalInput, loadConventionalScenario,
   conventionalView, restoreConventionalState, leaveConventional,
   nextConventionalHint, evaluateConventionalConditions, advanceConventionalTest, selectConventionalMode,
@@ -230,7 +230,7 @@ export function createConventionalFireController({app,db,toast=()=>{},showManual
     const operation=Object.hasOwn(operations||{},id)?operations[id]:null;
     const lampKey=operation&&operation!=='BUZZER'?operation:null;
     const scenarioId=lampKey?'normal':operation?fault:samples[id];
-    const sample=createConventionalState(model,{scenarioId});
+    const sample=createConventionalIndicatorSample(model,scenarioId);
     // The CFP example starts with controls available. This sample is
     // discarded on exit and has no connection to the saved training bench.
     if(lampKey==='TOGGLE')sample.keyEnabled=true;
@@ -253,7 +253,7 @@ export function createConventionalFireController({app,db,toast=()=>{},showManual
       <h2>${esc(title)} · fictional panel</h2>
       <p role="status">${lampKey?(sample.lampTest?'Lamp test active':'Lamp test ready'):active.join(' · ')} · Buzzer ${v.buzzerActive?'active':'quiet'}</p>
       <div class="conventional-inline">${controls}${button('preview-reset','Replay sample')}<a class="secondary" href="#menus/${profileId}/${id}">Back to map</a></div>
-      <p>${lampKey?'Hold the highlighted key to light the indicators. Release to finish.':'The local buzzer can be muted while the fault or alarm stays visible.'} Your practice panel is unchanged.</p>
+      <p>${id==='indications-repeater-fault'?'This fictional CFP Standard has a fitted repeater with a communication fault. The flashing Repeater Fault and General Fault lamps remain after acknowledging the local buzzer.':lampKey?'Hold the highlighted key to light the indicators. Release to finish.':'The local buzzer can be muted while the fault or alarm stays visible.'} Your practice panel is unchanged.</p>
       ${face}<div class="conventional-refs">${refs(lamp?.sourceRefs||v.keys.find(k=>k.id===operation)?.sourceRefs)}</div></section>`;
   }
   function startPreviewLamp(event){

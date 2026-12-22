@@ -1,4 +1,4 @@
-import {verifiedPath,mainStatus} from './main-menu-paths.mjs';
+import {verifiedPath,mainStatus,rememberSampleOrigin} from './main-menu-paths.mjs';
 import {renderMapTrainingLinks} from './training-menu-map.mjs';
 import {prepareMenuMap,searchMenuMaps,menuBreadcrumbs,menuChildren,menuNodeKind,menuCodeLabel,menuReferenceText,menuSourceLink} from './menu-map-engine.mjs?findr_release=0.47.6';
 import {MENU_MAP_CATALOGUE,menuMapFamily,menuMapType,menuEntryRoutes,menuSimulationLabel} from './menu-map-registry.mjs?findr_release=0.47.6';
@@ -151,6 +151,10 @@ export function createMenuMapController({app,profiles,toast}) {
     if(event.target.matches('[data-menu-practice]')){playableOnly=event.target.checked;resultLimit=30;renderResults();}
   });
   app.addEventListener('click',event=>{
+    const sample=event.target.closest('a[data-standalone-path]');
+    if(sample&&!event.defaultPrevented&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&currentMap&&currentNode){
+      rememberSampleOrigin(menuMapFamily(currentMap),currentNode);
+    }
     const target=event.target.closest('[data-menu-action]');if(!target||!app.contains(target))return;
     const action=target.dataset.menuAction;
     if(action==='retry'){render(requestedProfile,requestedNode);return;}

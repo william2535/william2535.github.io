@@ -314,6 +314,19 @@ export function getEmulatorConfig(map, profile) {
       'u-about-cloud':['DEMO OFFLINE','No cloud account'],
       'u-about-comms':['DEMO COMMS','No communicator'],
     }))put(id,{mode:'info',displayLines:lines,evidenceNote:'Read-only fictional identity. This does not claim to read or reproduce a physical panel firmware build.'});
+    // Master user guide 7.02.xx pp.61–62: fictional reports, not hardware firmware.
+    put('u-about-panel',{mode:'status',statusRows:[
+      {label:'Panel model',value:'i-on40H+ DEMO'},
+      {label:'Software version',value:'Demo · not read'},
+      {label:'Bootloader',value:'Demo · not read'},
+      {label:'Languages',value:'English (demo)'},
+      {label:'Language version',value:'Demo · not read'},
+      {label:'System mode',value:'Fictional partitioned'},
+    ],statusDetailKeys:true,evidenceNote:'Illustrative Master user report for the i-on40H+ practice bench. Firmware is not measured and exact LCD wording is not verified.'});
+    put('u-about-expanders',{mode:'status',statusRows:[
+      {label:'Expander 1 DEMO',value:'Demo · no firmware read'},
+      {label:'Expander 2 DEMO',value:'Demo · no firmware read'},
+    ],evidenceNote:'Illustrative expander inventory matches the fictional walk-test bench. Exact module types and firmware are not verified.'});
     text('i-selected-zone-name',12,{bind:'zoneName',evidenceNote:'FINDR text input edits the documented12-character name; physical character entry is simplified.'});
     for(const n of children('i-zone-attributes').filter(n=>n.kind==='setting'))flag(n.id,{bind:/omittable|omit allowed/i.test(n.label)?'zoneOmitEnabled':/chime/i.test(n.label)?'zoneChime':undefined});
     for(const id of ['user-v7-omit-zones','user-2020-omit-zones']) put(id,{mode:'omit',toggleKeys:['right'],commitKey:'enter',numericSelection:false,eligibleOnly:true});

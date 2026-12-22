@@ -296,6 +296,7 @@ export const readouts={
   areaWalk:'i-walk-partitions i-walk-expanders',
   selectWalk:'i-walk-zones',
   zoneMap:'i-about-zone-mapping-zone-numbers i-about-zone-mapping-zone-addresses',
+  iAbout:'u-about-panel u-about-expanders u-about-keypads',
  },
  'texecom-premier-elite':{
   txEngineer:'util-bell-1 util-bell-2 util-bell-3 util-bell-4 util-bell-8 util-bell-9',
@@ -341,6 +342,10 @@ export const readouts={
 // These routes have a directory replay, map replay and a model-specific
 // result and exit check in tests/main-keypad-routes.test.mjs.
 export const keypadRoutes={
+ 'galaxy-dimension':{navigation:'galaxy-20'},
+ 'texecom-premier-elite':{navigation:'util-log'},
+ 'scantronic-ion':{navigation:'i-log u-about'},
+ 'orisec-cp':{navigation:'user-logs'},
  'menvier-mseries':{
   navigation:'m-e2.7 m-e2.7.1 m-e2.7.2 m-e2.7.3 m-e2.7.4 m-e2.7.5 m-e2.8 m-u1.1 m-u2.9',
   mClock:'m-e2.2 m-e2.2.1 m-e2.2.2 m-u2.2 m-u2.2.1 m-u2.2.2',
@@ -367,10 +372,10 @@ export const checkedKeypad=(id,node)=>checked.get(id)?.has(node)===true;
 
 // These routes use existing standalone hint engines, never a course.
 export const guidedReports={
- 'gent-vigilon':'history active info-events diag-fault diag-disable diag-warning diag-histfire diag-test diag-card-status view-zone view-device view-io view-local view-map',
+ 'gent-vigilon':'history active info-events info-status-reference diag-fault diag-disable diag-warning diag-histfire diag-test diag-card-status view-zone view-device view-io view-local view-map',
  'gent-nano':'logs-active logs-disablement view-disablement firmware site-data view-fire view-fault view-test view-historic logs logs-fire logs-fault logs-test logs-historic display-test weekly-start-stop loop-map device-details channels loop-status',
  xfp:'fire-events fault-events disabled-events fitted test-events lamps alarm-counter history versions psu event-log database current test-device test-outputs test-sounders test-relays walk-test',
- twinflex:'events-fires events-faults events-disables pb-baud pb-rate events-warnings test-lcd test-leds test-buzzer log-all log-fire log-fault log-panel software events tests test-controls test-keyboard test-zones test-zone-silent test-zone-audible test-zone-system logs',
+ twinflex:'root time-date events-fires events-faults events-disables pb-baud pb-rate events-warnings test-lcd test-leds test-buzzer log-all log-fire log-fault log-panel software events tests test-controls test-keyboard test-zones test-zone-silent test-zone-audible test-zone-system logs',
  minerva:'event-view versions accept lamp-test faults loop-counters status status-point status-input status-point-loop status-input-loop status-output status-output-loop status-point-rbus status-point-local status-input-rbus status-input-local status-output-rbus status-output-local status-zone event-log event-filter view-print point-values loop-details loop-scan walk-test alarm-count battery project',
 };
 const faultSamples={
@@ -378,7 +383,7 @@ const faultSamples={
  'indications-power-fault':'power-fault','indications-sounder-fault':'sounder-fault',
 };
 export const indicatorSamples={
- 'c-tec-cfp-standard':{...faultSamples,'indications-remote-output':'fire-zone-1'},
+ 'c-tec-cfp-standard':{...faultSamples,'indications-remote-output':'fire-zone-1','indications-repeater-fault':'repeater-fault-sample'},
  'kentec-sigma-cp':{...faultSamples,'indications-buzzer-silenced':'zone-fault'},
 };
 export const conventionalOperations={
@@ -415,4 +420,17 @@ export function mainStatus(family,node){
  if(node.simulationStatus==='conditional')return 'Configuration dependent';
  if(node.kind==='reference'||node.simulationStatus==='reference-only')return 'Reference only';
  return 'Mapped · playback unverified';
+}
+
+// One in-memory return target per normal click from a documented sample entry.
+// Deep links/new tabs fall back to the model map, not a different session.
+let pendingSampleOrigin=null;
+export function rememberSampleOrigin(family,node){
+ const launch=verifiedPath(family,node);
+ pendingSampleOrigin=launch?.includes('/sample/')?{launch,back:'#menus/'+encodeURIComponent(family.id)+'/'+encodeURIComponent(node.id)}:null;
+}
+export function takeSampleOrigin(launch,familyId){
+ const origin=pendingSampleOrigin;
+ pendingSampleOrigin=null;
+ return origin?.launch===launch?origin.back:'#menus/'+encodeURIComponent(familyId);
 }

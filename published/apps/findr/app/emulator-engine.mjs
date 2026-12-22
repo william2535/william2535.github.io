@@ -808,7 +808,7 @@ export function pressEmulatorKey(model,previous,key){
   }
   if(node.mode==='status'){
     const next=node.choiceNextKey||nav.choiceNextKey||'next',prev=node.choicePreviousKey||nav.choicePreviousKey||'previous';
-    if(key===next||key===prev){f.cursor=wrap(f.cursor+(key===next?1:-1),(node.statusRows||[]).length);return state;}
+    if(key===next||key===prev||node.statusDetailKeys&&['left','right'].includes(key)){f.cursor=wrap(f.cursor+(key===next||key==='right'?1:-1),(node.statusRows||[]).length);return state;}
   }
   if(editableModes.has(node.mode)){
     if(node.changeKey==='digits'&&/^\d$/.test(key)){startEditor(model,state,node);pressEditor(model,state,key);return state;}
