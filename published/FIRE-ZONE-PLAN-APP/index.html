@@ -2434,6 +2434,13 @@ body.cctvWorkspace .busy{z-index:120}
 #zsVisitSheet .zvRows button{display:flex;align-items:center;justify-content:space-between;gap:9px;width:100%;margin-block:5px;text-align:left}
 #zsVisitSheet .zvRows strong{white-space:nowrap;font-size:12px}
 
+#zsVisitSheet .zvQuick,#zsVisitSheet .zvPaging{display:flex;align-items:center;gap:6px;margin-block:6px}
+#zsVisitSheet .zvQuick button{flex:1}
+#zsVisitSheet .zvQuick button[aria-pressed=true]{background:#183b51;color:white}
+#zsVisitSheet .zvPaging{justify-content:space-between}
+#zsVisitSheet .zvPaging button:disabled{opacity:.5}
+#zsVisitSheet .zvRows{max-height:42vh}
+
 #zsSendPlan{border:1px solid #517285;border-radius:18px;width:min(420px,92vw);max-height:90dvh;padding:20px;background:#0b2030;color:#eaf7ff;line-height:1.48}
 #zsSendPlan::backdrop{background:#00121cb8}
 #zsSendPlan h2{font-size:1.35rem;overflow-wrap:anywhere;margin:.35rem 0}
@@ -14509,21 +14516,39 @@ globalThis.zsVisit = (() => {
   const all=state.floors.flatMap(f=>devices(f).map(o=>({f,o,r:rows.get(key(f.id,o.id))})));
   header('Maintenance',progress.textContent+(last()?' · '+date(last().startedAt):''));
   const filter=el('input',null,sheet);filter.type='search';filter.placeholder='Find device, room or floor';filter.setAttribute('aria-label','Find device, room or floor');
+  const quick=el('div',null,sheet);quick.className='zvQuick';
+  let mode='all',page=0;const pageSize=100;
+  const choose=next=>{mode=mode===next?'all':next;page=0;render()};
+  const attention=button(quick,'zvAttention','Needs attention',()=>choose('attention'));
+  const unchecked=button(quick,'zvUnchecked','Unchecked on this floor',()=>choose('unchecked'));
   const box=el('div',null,sheet);box.className='zvRows';
+  const paging=el('div',null,sheet);paging.className='zvPaging';
+  const prev=button(paging,'zvPagePrev','Previous',()=>{page--;render()});
+  const summary=el('small',null,paging);summary.setAttribute('role','status');
+  const next=button(paging,'zvPageNext','Next',()=>{page++;render()});
   const render=()=>{
-   box.replaceChildren();
+   box.replaceChildren();box.scrollTop=0;
+   attention.setAttribute('aria-pressed',String(mode==='attention'));
+   unchecked.setAttribute('aria-pressed',String(mode==='unchecked'));
    const q=filter.value.trim().toLowerCase();
-   let count=0;
-   for(const {f,o,r} of all){
+   const matches=all.filter(({f,o,r})=>{
+    if(mode==='attention'&&!['fail','not-tested'].includes(r?.outcome))return false;
+    if(mode==='unchecked'&&(f.id!==state.activeFloor||r))return false;
+    return !q||[name(o),o.location,f.name,label(r)].filter(Boolean).join(' · ').toLowerCase().includes(q);
+   });
+   page=Math.max(0,Math.min(page,Math.ceil(matches.length/pageSize)-1));
+   const start=page*pageSize,end=Math.min(start+pageSize,matches.length);
+   for(const {f,o,r} of matches.slice(start,end)){
     const text=[name(o),o.location,f.name].filter(Boolean).join(' · ');
-    if(q&&!text.toLowerCase().includes(q))continue;
-    if(++count>100){el('small','Search to narrow the list.',box);break}
     const b=button(box,null,text,()=>edit(f.id,o));
     el('strong',label(r),b);
    }
-   if(!count)el('p',all.length?'No matching devices.':'Add equipment to the plan first.',box);
+   if(!matches.length)el('p',all.length?'No matching devices.':'Add equipment to the plan first.',box);
+   summary.textContent=matches.length?(start+1)+'–'+end+' of '+matches.length:'0 devices';
+   prev.disabled=page===0;next.disabled=end>=matches.length;
+   paging.hidden=matches.length<=pageSize;
   };
-  filter.oninput=render;render();
+  filter.oninput=()=>{page=0;render()};render();
   if(last()?.records.length)button(sheet,'zvNext','Start new visit',async()=>{
    if(pending||!confirm('Keep this visit in history and start with every device unchecked?'))return;
    sheet.close();await commit([...visits(),firstVisit()]);
