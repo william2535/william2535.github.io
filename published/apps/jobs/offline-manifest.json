@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "version": "1.6.0",
   "buildId": "41deb4ee40bf42d692c8",
-  "cacheId": "7a6c4763397eb09c34a6",
-  "cacheName": "jobs-v3-7a6c4763397eb09c34a6",
+  "cacheId": "bb1e01d58f19ca26da36",
+  "cacheName": "jobs-v3-bb1e01d58f19ca26da36",
   "files": [
     {
       "path": "appearance-init.js",
@@ -87,8 +87,8 @@
     },
     {
       "path": "index.html",
-      "sha256": "7f5901e1a306be9c7f3d6d47c842fea77a6ff726c433574fc434042d28bba731",
-      "bytes": 5990
+      "sha256": "6a00d26ea1e94fe66660d8fe788fd5c634513c4d6ef726fba28d7e322fc8231e",
+      "bytes": 8051
     },
     {
       "path": "jobs-about-banner.png",

@@ -35,6 +35,52 @@
     <script defer src="./jobs-intro.js"></script>
     <script type="module" crossorigin src="./assets/index-CQQHySqd.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-D9vMKwov.css">
+  
+    <!-- A small date-limited Christmas detail, restricted to the main Jobs dashboard. -->
+    <style>
+      :root.jobs-christmas-2026 body[data-page="home"]:is(:not([data-jobs-mobile-tab]),[data-jobs-mobile-tab="dashboard"]) .jobs-banner-app-header {
+        box-shadow: inset 0 -2px 0 #d8ba72;
+      }
+      :root.jobs-christmas-2026 body[data-page="home"]:is(:not([data-jobs-mobile-tab]),[data-jobs-mobile-tab="dashboard"]) .jobs-banner-app-header .jobs-banner-title::after {
+        content: "✦  Merry Christmas";
+        display: table;
+        width: max-content;
+        max-width: 100%;
+        box-sizing: border-box;
+        margin-top: 4px;
+        padding: 3px 26px 3px 9px;
+        border: 1px solid #d8ba72;
+        border-radius: 999px;
+        color: #fff5dd;
+        font-size: 11px;
+        font-weight: 650;
+        line-height: 14px;
+        letter-spacing: .035em;
+        white-space: nowrap;
+        background:
+          radial-gradient(circle at calc(100% - 11px) 7px,#e09b8c 0 2px,transparent 2.5px),
+          radial-gradient(circle at calc(100% - 17px) 12px,#d16a64 0 2px,transparent 2.5px),
+          radial-gradient(ellipse at calc(100% - 8px) 13px,#89b7a0 0 3px,transparent 3.5px),
+          #133c35;
+        text-shadow: none;
+      }
+      @media print {
+        :root.jobs-christmas-2026 body[data-page="home"] .jobs-banner-app-header { box-shadow: none !important; }
+        :root.jobs-christmas-2026 body[data-page="home"] .jobs-banner-app-header .jobs-banner-title::after { display: none !important; content: none !important; }
+      }
+    </style>
+    <script>
+      (() => {
+        const updateSeason = () => {
+          const now = new Date();
+          document.documentElement.classList.toggle("jobs-christmas-2026",
+            now.getFullYear() === 2026 && now.getMonth() === 11 && now.getDate() >= 24);
+        };
+        updateSeason();
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) updateSeason(); });
+        setInterval(updateSeason, 60000);
+      })();
+    </script>
   </head>
   <body>
     <section id="jobs-startup" role="dialog" aria-modal="true" aria-label="Welcome to Jobs" aria-describedby="jobs-intro-message" hidden>

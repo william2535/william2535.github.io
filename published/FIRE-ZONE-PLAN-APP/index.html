@@ -2449,11 +2449,31 @@ body.cctvWorkspace .busy{z-index:120}
 #zsSendPlan #zsSendLocal{background:#a2ebff;color:#002538}
 #zsTransferInfo{color:#a2ebff;margin-bottom:10px;font-size:.9rem}
 #zsOfflineState{display:block;color:var(--home-cyan);font-size:13px;line-height:1.5;margin-top:.55rem}
-/* End field modules css */</style><!-- field --></head>
+/* End field modules css */</style><!-- field --><style id="zsChristmasStyle">
+/* Festive chrome is deliberately confined to the Projects home. */
+#zsChristmasGreeting{display:none}
+.zs-christmas #zsChristmasGreeting{display:inline-flex;align-items:center;gap:7px;box-sizing:border-box;max-width:100%;margin-top:8px;padding:6px 10px;border-radius:999px;border:1px solid #e6c76f77;background:#173d38;color:#fff3c4;font:800 12px/1.3 system-ui,sans-serif;letter-spacing:.03em}
+.zs-christmas #projectsHome .homeProductHero{border-color:#cba959;box-shadow:inset 0 1px #efc06d42,0 0 28px #bd842312}
+.zs-christmas #projectsHome .homeProductHero:after{background:radial-gradient(circle,#c4385040,transparent 70%)}
+.zs-season-hat{display:none;pointer-events:none}
+.zs-christmas .zs-season-hat{display:inline}
+</style>
+<script>
+/* This is a temporary, local-date visual treatment; never persisted to a project. */
+(()=>{const root=document.documentElement;let timeout;
+ function refresh(){clearTimeout(timeout);const now=new Date(),start=new Date(2026,11,24),finish=new Date(2027,0,1);
+ root.classList.toggle('zs-christmas',now>=start&&now<finish);
+ if(now<finish){timeout=setTimeout(refresh,Math.max(1,Math.min(2147483646,(now<start?start:finish)-now)));}
+ }
+ window.zsChristmasActive=()=>root.classList.contains('zs-christmas');
+ refresh();document.addEventListener('visibilitychange',refresh);window.addEventListener('pageshow',refresh);
+})();
+</script>
+</head>
 <body>
 <div id="zsSplash" role="region" aria-label="Zone Sketch opening animation"><div class="zsSplashInner"><div class="zsSplashStage" aria-hidden="true"><canvas class="zsSplashCanvas"></canvas><div class="zsSplashMain"><img src="assets/startup/main-logo.png" width="1254" height="1254" alt="" fetchpriority="high"></div></div><div class="zsSplashName">ZONE SKETCH</div><div class="zsSplashSub">FIRE · INTRUDER · ACCESS CONTROL · CCTV</div><div class="zsSplashBy">By Will Flood</div></div></div>
 <dialog id="projectDrawings" aria-labelledby="projectDrawingsTitle"><div class="projectDrawingsHead"><h2 id="projectDrawingsTitle">Completed steps</h2><button type="button" id="projectDrawingsClose">Close</button></div><div class="projectDrawingsControls"><label for="projectDrawingsFloor">Floor</label><select id="projectDrawingsFloor"></select></div><p id="projectDrawingsStatus" role="status"></p><div id="projectDrawingsStage"><div id="projectDrawingsPaper" aria-hidden="true" hidden><b>ZONE SKETCH</b><i></i><i></i><i></i><i></i></div><div id="projectDrawingsGrid"></div><section id="projectDrawingPreview" aria-labelledby="projectDrawingTitle"><div class="projectDrawingPreviewHead"><h3 id="projectDrawingTitle">Choose a completed step</h3></div><p id="projectDrawingDetail"></p><div id="projectDrawingCanvas" role="region" tabindex="0" aria-label="Selected drawing"></div><div id="projectDrawingZoomControls" role="group" aria-label="Drawing zoom controls" hidden><button type="button" id="projectDrawingZoomOut" aria-label="Zoom out">−</button><input type="range" id="projectDrawingZoom" min="100" max="500" step="10" value="100" aria-label="Drawing zoom"><button type="button" id="projectDrawingZoomIn" aria-label="Zoom in">+</button><output id="projectDrawingZoomValue" for="projectDrawingZoom">100%</output><button type="button" id="projectDrawingZoomFit">Fit</button></div></section></div></dialog>
-<section id="projectsHome" aria-label="Projects"><div class="homeInner"><div class="homeProductHero brandFx" data-brand-watch><span class="brandSweep" aria-hidden="true"></span><span class="brandOrbit" aria-hidden="true"></span><svg class="zsHeroPerimeterSvg" aria-hidden="true" focusable="false" preserveAspectRatio="none"><defs><linearGradient id="zsHeroTraceGradient" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#73deff"/><stop offset="0.52" stop-color="#c7ff96"/><stop offset="1" stop-color="#9bff3f"/></linearGradient></defs><path class="zsHeroPerimeterTrace zsHeroPerimeterTrailFar" pathLength="100" d=""/><path class="zsHeroPerimeterTrailMid" pathLength="100" d=""/><path class="zsHeroPerimeterTrailNear" pathLength="100" d=""/><path class="zsHeroPerimeterHead" pathLength="100" d=""/></svg><div><div class="homeBrandRow"><img class="homeMainLogo" src="assets/zone-sketch-complete-house-v2.png" alt="Zone Sketch"><div><div class="homeEyebrow">FIRE &amp; SECURITY</div><h1><span>ZONE</span> SKETCH</h1><div class="creatorLine">By <strong>Will Flood</strong> · Beta v0.64</div></div></div></div>
+<section id="projectsHome" aria-label="Projects"><div class="homeInner"><div class="homeProductHero brandFx" data-brand-watch><span class="brandSweep" aria-hidden="true"></span><span class="brandOrbit" aria-hidden="true"></span><svg class="zsHeroPerimeterSvg" aria-hidden="true" focusable="false" preserveAspectRatio="none"><defs><linearGradient id="zsHeroTraceGradient" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#73deff"/><stop offset="0.52" stop-color="#c7ff96"/><stop offset="1" stop-color="#9bff3f"/></linearGradient></defs><path class="zsHeroPerimeterTrace zsHeroPerimeterTrailFar" pathLength="100" d=""/><path class="zsHeroPerimeterTrailMid" pathLength="100" d=""/><path class="zsHeroPerimeterTrailNear" pathLength="100" d=""/><path class="zsHeroPerimeterHead" pathLength="100" d=""/></svg><div><div class="homeBrandRow"><img class="homeMainLogo" src="assets/zone-sketch-complete-house-v2.png" alt="Zone Sketch"><div><div class="homeEyebrow">FIRE &amp; SECURITY</div><h1><span>ZONE</span> SKETCH</h1><div class="creatorLine">By <strong>Will Flood</strong> · Beta v0.64</div><div id="zsChristmasGreeting"><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M4 5Q4 1 10 4Q14 1 16 5Q13 8 11 8Q9 12 5 11Q4 8 4 5Z" fill="#8ac69e"/><circle fill="#e56565" cx="4" cy="9" r="2.5"/><circle fill="#e56565" cx="7" cy="11" r="2"/><circle fill="#e56565" cx="3" cy="13" r="1.9"/></svg>Merry Christmas</div></div></div></div>
  <div class="homeStart">
   <div class="homeActions"><button id="homeNew" class="primary" disabled>New project</button><button id="homeImport" disabled>Import backup</button></div>
   <p>Start a project to draw a floor plan or import a photo or PDF.</p>
@@ -15629,6 +15649,20 @@ const svg=(tag,attrs={},label,parent=scene)=>{
  if(fireSvgFrame?.has(parent))return fireShape(tag,attrs,label,parent);
  const node=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);if(label!=null)node.textContent=label;parent.append(node);return node;
 };
+// Santa hats are draw-only geometry, anchored to each existing head transform.
+function zsSantaHat(parent,x,y,r){
+ if(!window.zsChristmasActive())return;
+ const g=svg('g',{class:'zs-season-hat',transform:'translate('+x+' '+y+') scale('+r+')','aria-hidden':'true','pointer-events':'none','data-christmas-hat':''},null,parent);
+ svg('path',{d:'M-1.03 -.72Q-.89 -1.63 -.12 -2.32Q.58 -2.82 1.2 -1.83L1.47 -1.35L.42 -1.48L1.02 -.72Z',fill:'#d92f3e',stroke:'#85202a','stroke-width':.08},null,g);
+ svg('rect',{x:-1.12,y:-.91,width:2.24,height:.39,rx:.18,fill:'#fff5e7',stroke:'#b3b7bc','stroke-width':.07},null,g);
+ svg('circle',{cx:1.46,cy:-1.34,r:.32,fill:'#fff5e7',stroke:'#b3b7bc','stroke-width':.075},null,g);
+}
+function zsSantaHatCanvas(c,x,y,r){
+ if(!window.zsChristmasActive())return;
+ c.save();c.translate(x,y);c.scale(r,r);
+ c.fillStyle='#d92f3e';c.beginPath();c.moveTo(-1.03,-.72);c.quadraticCurveTo(-.89,-1.63,-.12,-2.32);c.quadraticCurveTo(.58,-2.82,1.2,-1.83);c.lineTo(1.47,-1.35);c.lineTo(.42,-1.48);c.lineTo(1.02,-.72);c.closePath();c.fill();
+ c.strokeStyle='#fff5e7';c.lineWidth=.39;c.lineCap='round';c.beginPath();c.moveTo(-.92,-.73);c.lineTo(.92,-.73);c.stroke();c.fillStyle='#fff5e7';c.beginPath();c.arc(1.46,-1.34,.32,0,Math.PI*2);c.fill();c.restore();
+}
 const point=(x,y,z=0)=>({x,y,z});
 let showSecurityCoverage=true;
 const availableCameras=()=>model?.overview?[]:model?.devices.filter(o=>o.type==='camera')||[];
@@ -24279,6 +24313,7 @@ function fireComicHead(parent,hx,hy,skin,e){
  svg('ellipse',{rx:1,ry:1,fill:ink},null,mouth);
  svg('path',{d:'M-.76-.57Q0-1.12.76-.57L.62-.28H-.62Z',fill:'white'},null,mouth);
  svg('ellipse',{cy:.56,rx:.65,ry:.31,fill:'#ff6871'},null,mouth);
+ zsSantaHat(g,0,0,3.8);
  if(e.warning||e.reply)svg('path',{d:e.warning?'M4 -3l3 -3 M5 -1l4 -.5 M5 1l3 1.5':'M-1-8l1 2 M3-8L2-6',fill:'none',stroke:'#ffae28','stroke-linecap':'round','stroke-width':1.2},null,g);
 }
 function setWireVisible(on){
@@ -32970,6 +33005,7 @@ function firePortrait(c,index,side,front,warm,left,k,time=0,reaction="",down=fal
   }
   c.restore();
  }
+ zsSantaHatCanvas(c,0,0,1);
  c.restore();
 }
 // A tile of continuous turbulence sampled in building coordinates. No per-frame
@@ -34534,6 +34570,7 @@ function paintFirePOVFrame(frames){
   if(f.reaction==='smokeCrawl'){
    limb(-.22,-.05,-.08,-.22,.09,'#263646');limb(-.1,-.23,.16,-.3,.14,fabric);
    limb(.12,-.29,.22+swing*.05,-.03,.06,look.top);limb(.2,-.34,.21,-.37,.115,skin);
+   zsSantaHatCanvas(c,.21,-.37,.069);
    c.restore();continue;
   }
   if(kneel)c.scale(1,1-.32*kneel);
@@ -35766,6 +35803,7 @@ function drawEvacRunner(at,heading,project,phase,moving,running,status,layer,num
   limb([[3,-6.5],[4,-3],[7+swing,-.6]],c,1.8);
   limb([[3,-6.5],[2+swing,-.6]],'#4b677c',1.55);
   svg('circle',{cx:5.7,cy:-8,r:2.35,fill:'#ecb38a',stroke:c,'stroke-width':.6},null,b);
+  zsSantaHat(b,5.7,-8,2.35);
   return;
  }
  if(kneeling){
@@ -35776,6 +35814,7 @@ function drawEvacRunner(at,heading,project,phase,moving,running,status,layer,num
   limb([k.chest,[k.chest[0]+2,k.chest[1]+3],k.front[1]],c,1.75);
   limb([k.chest,[k.chest[0]-2,k.chest[1]+2],[k.head[0]+.7,k.head[1]+1.5]],'#4b677c',1.55);
   svg('circle',{cx:k.head[0],cy:k.head[1],r:2.65,fill:'#ecb38a',stroke:c,'stroke-width':.6},null,b);
+  zsSantaHat(b,k.head[0],k.head[1],2.65);
   return;
  }
  limb([[0,-8-bounce],[-stride*.35,-4-bounce],[-stride,-.7-Math.max(0,stride*.32)]],'#4b677c',1.8);
@@ -35831,6 +35870,7 @@ function drawEvacRunner(at,heading,project,phase,moving,running,status,layer,num
   if(lift>=1){
    const held=svg('g',{'data-fire-carried-child':at.familyCarry+1,'pointer-events':'none'},null,b);
    svg('circle',{cx:6.5,cy:-12.5-up-bounce,r:1.85,fill:'#ecb38a',stroke:child,'stroke-width':.55},null,held);
+   zsSantaHat(held,6.5,-12.5-up-bounce,1.85);
    svg('path',{d:'M 7 '+(-10.8-up-bounce)+' l 1.8 3.5 2.4 1.7 m-2.4 -1.7 l 3.7 -.35',fill:'none',stroke:child,'stroke-width':2,'stroke-linecap':'round'},null,held);
   }
  }else if(frantic){
@@ -35854,6 +35894,7 @@ function drawEvacRunner(at,heading,project,phase,moving,running,status,layer,num
  svg('ellipse',{cx:hx,cy:hy,rx:2.31,ry:2.68,fill:skin,stroke:'#48332d','stroke-width':.38},null,b);
  svg('path',{d:'M'+(hx-2.3)+' '+(hy+1.1)+'q-1-4.1 2.4-4q2 0 2.3 2.2q-2.2-1-3.5 1.4l-.4 1.2Z',fill:['#533528','#392829','#21212a','#75492a'][(number-1)%4]},null,b);
  }
+ if(!expression)zsSantaHat(b,hx,hy,2.6);
  if(panic){
   if(warden){svg('path',{d:'M '+(lean-1.6)+' '+(-11-bounce)+' l 3.2 0',stroke:'#fffadb','stroke-width':.85,'data-fire-warden-vest':''},null,b);}
   if(headphones){
@@ -35885,6 +35926,7 @@ function drawEvacProne(f,p,layer,number){
  svg('ellipse',{cx:0,cy:2,rx:9,ry:3,fill:'#263540',opacity:'.19'},null,body);
  svg('path',{d:rise?'M 3 0 L -2 3 L -7 3 M -2 3 L -4 7 L -8 7 M 2 0 L 3 4 L 7 4':'M 4 0 H -3 M -3 0 L -9 -2 M -3 0 L -9 2 M 2 0 L 0 -3 L 4 -4',stroke:dark,'stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'},null,body);
  svg('circle',{cx:6.5,cy:0,r:2.25,fill:f.status==='fatal'?'#ab8885':'#ecb38a',stroke:dark,'stroke-width':.7},null,body);
+ zsSantaHat(body,6.5,0,2.25);
  svg('title',{},'Person '+number+' · '+(f.status==='fatal'?'simulated death':f.status==='unresponsive'?'overcome by simulated smoke':'fell in the drill'),g);
 }
 // Reuse full-body silhouettes for large drills instead of rebuilding a
@@ -35899,6 +35941,7 @@ function fireFigureLayer(target,total){
    svg('path',{d:limbs,fill:'none',stroke:'currentColor','stroke-width':1.35,'stroke-linecap':'round','stroke-linejoin':'round'},null,g);
    svg('circle',{cx:head[0],cy:head[1],r:1.9,fill:'#f2bf98',stroke:'currentColor','stroke-width':.48},null,g);
    svg('path',{d:'M'+(head[0]-1.92)+' '+head[1]+'a1.92 1.95 0 0 1 3.84 0q-2-1-3.84 .65Z',fill:'#3d2e2c'},null,g);
+   zsSantaHat(g,head[0],head[1],1.9);
   }
   for(let step=0;step<8;step++){
    const beat=step*Math.PI/4,swing=Math.sin(beat);
@@ -36011,6 +36054,7 @@ function fireDrawSupportedDrag(rows,project,layer,follow){
  path(victim,'M -8 -2.7 L -11 -.85 L -14 0 M -8 -2.7 L -10 .2 L -12 .9','#874924',1.45,{'data-fire-assist-trailing-feet':''});
  path(victim,'M -3 '+(torsoY+.7)+' L -3 '+(torsoY+2.7)+' L -6 '+(torsoY+3.1),'#a96239',1.35);
  svg('circle',{cx:-.7,cy:torsoY-2.25,r:1.95,fill:'#ecb38a',stroke:'#763e26','stroke-width':.6},null,victim);
+ zsSantaHat(victim,-.7,torsoY-2.25,1.95);
  svg('title',{},'Unresponsive occupant · supported and moved in the fictional drill',victim);
  crew.sort((a,b)=>a.f.assistSlot-b.f.assistSlot).forEach(({f:helper,i:idx},n)=>{
   const ox=n===0?5:n===1?-5:10,layerY=n===0?0:n===1?-.7:.9;
@@ -36025,6 +36069,7 @@ function fireDrawSupportedDrag(rows,project,layer,follow){
   path(g,'M '+ox+' '+(-5.3+dip*.24+layerY)+' L '+(ox+1)+' '+shoulder,fill,2.4);
   path(g,'M '+ox+' '+(shoulder+.6)+' L '+(ox+(n===1?1.1:-2.3))+' '+(shoulder+3)+' L -2.4 '+(torsoY+1.55),fill,1.55,{'data-fire-assist-link':''});
   svg('circle',{cx:ox+1.2,cy:head,r:1.87,fill:'#ecb38a',stroke:fill,'stroke-width':.62},null,g);
+  zsSantaHat(g,ox+1.2,head,1.87);
  });
  return true;
 }
@@ -38795,6 +38840,14 @@ function infectedMesh(tris,a){
  face(0,.112,-.021,.017,.026,.034,skin);
  face(0,.119,-.081,.042,.009,.019,'#342527');
  face(0,.127,-.073,.029,.005,.005,'#c6b99a');
+ if(window.zsChristmasActive()){
+  // Brim, tapered fabric and pom use the same head pitch/pose and raster depth.
+  face(0,-.022,.154,.128,.128,.035,'#fff4e6');
+  face(0,-.028,.222,.102,.103,.092,'#c52c38');
+  face(.037,-.028,.291,.066,.073,.067,'#dd3744');
+  face(.083,-.028,.318,.035,.043,.036,'#dd3744');
+  face(.121,-.028,.302,.036,.036,.037,'#fff4e6');
+ }
 }
 function drawZombie(at,heading,project,group,active,layer=scene,baseZ=0,distance=0,strength=1,rig=null){
  const number=group['data-horde-zombie']||1;
@@ -38828,6 +38881,7 @@ function drawZombie(at,heading,project,group,active,layer=scene,baseZ=0,distance
    return g;
   });
   const mouth=!compact&&svg('ellipse',{cy:.084,ry:.019,fill:'#462f31'},null,skull);
+  zsSantaHat(skull,0,0,.15);
   rig={root,unit,shadow,trousers,back,body,detail,near,skull,eyes,mouth};
  }
  const {root,unit,shadow,trousers,back,body,detail,near,skull,eyes,mouth}=rig;
