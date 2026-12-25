@@ -14389,6 +14389,7 @@ globalThis.zsVisit = (() => {
  const key=(f,s)=>JSON.stringify([f,s]);
  const outcomes={pass:['Pass','#047456','✓'],fail:['Fail','#b12720','!'],'not-tested':['Not tested','#915209','–'],na:['N/A','#4c5d76','×'],note:['Note','#3c5ab3','i']};
  const label=r=>Object.hasOwn(outcomes,r?.outcome)?outcomes[r.outcome][0]:'Unchecked';
+ const hasCheckOutcome=r=>['pass','fail','not-tested','na'].includes(r?.outcome);
  const markerTypes=new Set(['you','fireExtSign','fireEvacArrow','fireEvacExit','fireWayfindingSign']);
  const device=o=>!!o?.id&&typeof o.type==='string'&&!markerTypes.has(o.type)&&!o.type.startsWith('plan')&&Number.isFinite(o.x)&&Number.isFinite(o.y);
  const devices=floor=>(floor.id===state.activeFloor?state.symbols:floor.data?.symbols||[]).filter(device);
@@ -14433,7 +14434,7 @@ globalThis.zsVisit = (() => {
   let n=0,all=0;
   for(const f of state.floors)for(const item of devices(f)){
    const r=rows.get(key(f.id,item.id));
-   if(r&&r.outcome!=='note')n++;
+   if(hasCheckOutcome(r))n++;
    all++;
   }
   progress.textContent=n+' / '+all+' recorded';
@@ -14533,7 +14534,7 @@ globalThis.zsVisit = (() => {
    const q=filter.value.trim().toLowerCase();
    const matches=all.filter(({f,o,r})=>{
     if(mode==='attention'&&!['fail','not-tested'].includes(r?.outcome))return false;
-    if(mode==='unchecked'&&(f.id!==state.activeFloor||r))return false;
+    if(mode==='unchecked'&&(f.id!==state.activeFloor||hasCheckOutcome(r)))return false;
     return !q||[name(o),o.location,f.name,label(r)].filter(Boolean).join(' · ').toLowerCase().includes(q);
    });
    page=Math.max(0,Math.min(page,Math.ceil(matches.length/pageSize)-1));
