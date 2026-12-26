@@ -354,7 +354,7 @@
       "kind": "status",
       "order": 16,
       "simulationStatus": "implemented",
-      "summary": "Review an already loaded test status. This map does not give control procedures.",
+      "summary": "Review a preloaded test status or use the read-only operator view of the same fictional exercise. Active test zones remain distinct from completed device tests; no live control procedures.",
       "access": "Fictional practice only",
       "aliases": [
         "view zones in test"

@@ -2853,7 +2853,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     }
     const screen = t.view(state);
     const role = content.querySelector('[data-lab-role]');
-    if(role){role.value=state.role;if(practiceSite)role.disabled=practiceSite.active(state);}
+    if(role){role.value=state.role;role.disabled=!!(practiceSite?.active(state)||t.roleLocked?.(state));}
     if(practiceSite){
       const active=practiceSite.active(state);
       content.querySelector('[data-site-open]').hidden=active;

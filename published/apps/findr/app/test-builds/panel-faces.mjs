@@ -76,12 +76,12 @@ export function castZfpFascia(){
 export function castZfpScreen(screen){
   const key=(id,label,classes='',attrs='')=>`<button type="button" data-key="${id}" class="${classes}" ${attrs}>${esc(label)}</button>`;
   const tabs=[['alarm','Alarms'],['faults','Faults'],['disables','Disablements'],['tests','Tests']];
-  const currentTab=id=>[id,id==='faults'?'fault-detail':id==='alarm'?'fire-detail':'__'].includes(screen.screen);
+  const currentTab=id=>[id,id==='faults'?'fault-detail':id==='alarm'?'fire-detail':'__',...(id==='tests'?['walk-results','observer-tests']:id==='alarm'?['walk-alarms']:[])].includes(screen.screen);
   const tabBtns=tabs.map(([id,label])=>{
-    const total=(screen.scenario===id?screen.count:0)+(id==='tests'?(screen.activeTestCount||0):0);
+    const total=(screen.scenario===id?screen.count:0)+(id==='tests'?(screen.activeTestCount||0):id==='alarm'?(screen.activeAlarmCount||0):0);
     const style=id==='alarm'?'cast-fire':'cast-warn';
     return key(id,id==='alarm'?label:total+' '+label,'cast-tab'+(total?' '+style:'')+(currentTab(id)?' cast-chosen':''),
-      (currentTab(id)?'aria-current="true" ':'')+(total?'':'aria-disabled="true"'));
+      (currentTab(id)?'aria-current="true" ':'')+((!screen.observerMode&&total)||(id==='tests'&&screen.observerMode)?'':'aria-disabled="true"'));
   }).join('');
   const lines=screen.menu?`<div class="cast-zfp-menu cast-zfp-${screen.screen}">${screen.menu.map(o=>key(o.id,o.label,
     o.id===screen.selected?'cast-chosen':'',(o.id===screen.selected?'aria-current="true" ':'')+(o.disabled?'disabled ':'')+(typeof o.pressed==='boolean'?'aria-pressed="'+o.pressed+'"':''))).join('')}</div>`

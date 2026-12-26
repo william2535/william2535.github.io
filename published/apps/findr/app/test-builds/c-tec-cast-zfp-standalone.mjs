@@ -44,9 +44,14 @@ const validClockDate=s=>{
   return d.getUTCDate()===day&&d.getUTCMonth()===month-1;
 };
 const validClockTime=s=>/^\d{6}$/.test(s)&&s.match(/../g).every((val,i)=>Number(val)<(i?60:24));
-const initialState=(level=1)=>({screen:'status',scenario:'none',cursor:0,clock:originalClock,presentation:settingsDefault(),level,role:'al'+level,from:'',selected:'',lamps:false,onTest:[],tested:[],hasSpare:false,findNew:false,loopPicked:false,deviceOrigin:"engineering",deviceNotice:""});
+const initialState=(level=1)=>({screen:'status',scenario:'none',cursor:0,clock:originalClock,presentation:settingsDefault(),level,role:'al'+level,from:'',selected:'',lamps:false,onTest:[],tested:[],testSessionStarted:false,observerOrigin:null,hasSpare:false,findNew:false,loopPicked:false,deviceOrigin:"engineering",deviceNotice:""});
 const menuFor=level=>'menu'+level;
-const controlAvailable=(s,key)=>key==='open-al2'?s.level===1:key==='exit-al2'?s.level===2:true;
+const controlAvailable=(s,key)=>{
+  if(key==='observe-test-session')return s.level===3&&s.testSessionStarted&&!s.observerOrigin;
+  if(key==='return-test-engineer')return !!s.observerOrigin;
+  if(s.observerOrigin)return false;
+  return key==='open-al2'?s.level===1:key==='exit-al2'?s.level===2:true;
+};
 const change=(s,screen,extra)=>({...s,screen,cursor:0,lamps:false,...extra});
 const rows=s=>active[s.scenario]||[];
 const logs=s=>s.screen==='alarm-log'?archive.filter(r=>r.kind==='Fire'):
@@ -99,6 +104,21 @@ const options=s=>s.screen==='menu1'?al1:s.screen==='menu2'?al2:s.screen==='menu3
   s.screen==='delete-spare'?[select('delete-no','Cancel · Keep demo detector'),select('delete-yes','Confirm removal in simulator')]:[];
 const startRole=(s,level,screen)=>change(initialState(level),screen,{scenario:s.scenario,hasSpare:s.hasSpare,clock:s.clock||originalClock,presentation:settingsFor(s)});
 function press(s,key){
+  // This is a FINDR observer handover, not a real access-code transition.
+  // An ordinary role/scenario selection still starts an independent exercise.
+  if(key==='observe-test-session'&&controlAvailable(s,key))
+    return change(s,'observer-tests',{level:1,role:'al1',observerOrigin:{screen:s.screen,selected:s.selected,cursor:s.cursor},selected:''});
+  if(s.observerOrigin){
+    if(key==='return-test-engineer'){
+      const origin=s.observerOrigin;
+      return change(s,origin.screen,{level:3,role:'al3',observerOrigin:null,selected:origin.selected,cursor:origin.cursor});
+    }
+    if(key==='tests')return change(s,'observer-tests');
+    if(key==='back'||key==='menu')return change(s,'observer-status');
+    // No configuration, scenario reset, test-device, or other changing
+    // action is available to the read-only operator observer.
+    return s;
+  }
   const role=roles.findIndex(r=>key==='practice-role:'+r.id)+1;
   if(role)return role===s.level?s:startRole(s,role,menuFor(role));
   if(Object.hasOwn(scene,key))return {...initialState(s.level),scenario:scene[key],hasSpare:s.hasSpare,clock:s.clock||originalClock,presentation:settingsFor(s)};
@@ -128,9 +148,10 @@ function press(s,key){
   if(key==='menu')return change(s,menuFor(s.level),{selected:'',from:''});
   if(key==='exit-al2'&&s.level===2)return startRole(s,1,'status');
   if(s.level===3&&key==='tests'&&s.onTest.length)return change(s,'walk-results');
+  if(s.level===3&&key==='alarm'&&s.tested.length)return change(s,'walk-alarms');
   if(s.level===3&&s.screen==='walk-test'){
     const zone=zones.find(z=>key==='zone-'+z.id);
-    if(zone)return {...s,selected:key,onTest:s.onTest.includes(zone.id)?s.onTest.filter(id=>id!==zone.id):[...s.onTest,zone.id],
+    if(zone)return {...s,testSessionStarted:true,selected:key,onTest:s.onTest.includes(zone.id)?s.onTest.filter(id=>id!==zone.id):[...s.onTest,zone.id],
       tested:s.tested.filter(id=>!fixtures.some(f=>f.id===id&&f.zone===zone.id))};
     const fixture=inventory(s).find(f=>key==='fixture-'+f.id&&s.onTest.includes(f.zone));
     if(fixture&&!s.tested.includes(fixture.id))return {...s,selected:key,tested:[...s.tested,fixture.id]};
@@ -142,7 +163,7 @@ function press(s,key){
     if(logScreen(s.screen))return change(s,'log-menu',{selected:s.screen});
     if(s.screen==='log-menu')return change(s,s.level===3?'menu3':'menu2',{selected:s.level===3?'engineering-event':'display-log'});
     if(s.screen==='counter')return change(s,s.from,{selected:'counter'});
-    if(s.screen==='walk-results')return change(s,'walk-test');
+    if(s.screen==='walk-results'||s.screen==='walk-alarms')return change(s,'walk-test');
     if(s.screen==='walk-test')return change(s,'engineering',{selected:'walk-test'});
     if(s.screen==='device-history')return change(s,s.deviceChoice==='address-3'?'address-spare':'address-info',{selected:'device-history'});
     if(s.screen==='contamination-result')return change(s,'contamination',{selected:'contam-go'});
@@ -239,20 +260,41 @@ function view(s){
     ['Sounder Fault','yellow',false],['Network Fault','yellow',false],['Delays Running','yellow',false],
   ].map(([label,color,on,flashing])=>({label,color,active:s.lamps||on,...(!s.lamps&&flashing&&on?{pattern:'flashing'}:{})}));
   const render=(title,lines,extra)=>({title,lines,indicators:lamps,screen:s.screen,scenario:s.scenario,count:rows(s).length,
-    level:s.level,activeTestCount:s.onTest.length,note:'Fictional training panel. No connection to real equipment.',...extra});
+    level:s.level,observerMode:!!s.observerOrigin,activeTestCount:s.onTest.length,activeAlarmCount:s.observerOrigin?0:s.tested.length,note:'Fictional training panel. No connection to real equipment.',...extra});
   if(Object.hasOwn(readOnlyReports,s.screen)){
     const report=readOnlyReports[s.screen];
     return render(report.title,[...report.lines],{note:report.note});
   }
+  const inTest=inventory(s).filter(f=>s.onTest.includes(f.zone));
+  const remaining=inTest.filter(f=>!s.tested.includes(f.id));
+  const tested=inTest.filter(f=>s.tested.includes(f.id));
+  const progress=s.onTest.length+' demo zone'+(s.onTest.length===1?'':'s')+' on test · '+tested.length+'/'+inTest.length+' fitted points tested';
+  if(s.screen==='observer-tests'||s.screen==='observer-status'){
+    const lines=s.onTest.map(id=>{const z=zones.find(z=>z.id===id);return 'Zone '+id+' · '+zoneLabel(s,z)+' · ON TEST';});
+    if(s.scenario==='tests')lines.push('Recorded example (separate from exercise) · '+active.tests[0].zone);
+    if(s.screen==='observer-status')return render('Operator status · read-only',[
+      s.onTest.length+' active demo zone'+(s.onTest.length===1?'':'s'),s.onTest.length?'Open Tests to inspect active zones.':'No active exercise zones.'],
+      {note:'Same fictional session. Use Return to engineer exercise to continue. No panel changes are possible in this view.'});
+    return render('Tests · operator view',lines.length?lines:['No active demo test zones.'],{current:lines[0],
+      note:'Read-only general-user view of the same fictional session. An active zone is not a completed or reinstated zone.'});
+  }
   if(s.screen==='walk-test'){
     const menu=zones.map(z=>select('zone-'+z.id,'Zone '+z.id+' · '+zoneLabel(s,z)+' · '+(s.onTest.includes(z.id)?'ON TEST':'NORMAL')));
-    for(const z of inventory(s).filter(f=>s.onTest.includes(f.zone)))menu.push(select('fixture-'+z.id,
-      s.tested.includes(z.id)?'Tested: '+z.device:'Simulate: '+z.device));
-    return render('Walk Test',menu.map(o=>o.label),{menu,selected:s.selected,note:'Fictional zones and devices only. Toggle a test zone back to NORMAL, or leave this screen and use Clear All Tests.'});
+    for(const z of inTest)menu.push({...select('fixture-'+z.id,s.tested.includes(z.id)?'Tested: '+z.device:'Simulate: '+z.device),disabled:s.tested.includes(z.id)});
+    return render('Walk Test',menu.map(o=>o.label),{menu,selected:s.selected,headerLines:[progress],note:'Fictional zones and devices only. A zone remains on test after all fitted points are tested. Use the Tests and Alarms tabs to compare progress.'});
   }
   if(s.screen==='walk-results'){
-    const lines=s.onTest.flatMap(id=>{const z=zones.find(z=>z.id===id);return ['Zone '+id+' · ON TEST',...inventory(s).filter(f=>f.zone===z.id&&!s.tested.includes(f.id)).map(f=>f.device+' · still to test')];});
-    return render('Tests',lines,{current:lines[0]});
+    const lines=s.onTest.flatMap(id=>{const z=zones.find(z=>z.id===id),pending=remaining.filter(f=>f.zone===id);
+      return ['Zone '+id+' · '+zoneLabel(s,z)+' · ON TEST',...pending.map(f=>f.device+' · still to test'),...(!pending.length?['All fitted demo points tested · zone remains ON TEST']:[])];});
+    if(s.scenario==='tests')lines.push('Separate recorded example · '+active.tests[0].zone);
+    return render('Tests',lines.length?lines:['No active exercise test zones.'],{current:lines[0],headerLines:[progress],
+      note:'The remaining-point list changes as fictional points are tested. The zone status is independent.'});
+  }
+  if(s.screen==='walk-alarms'){
+    const lines=tested.map(f=>'TEST EVENT · '+f.device+' · Zone '+f.zone+' · '+f.address);
+    if(s.scenario==='alarm')lines.unshift('Separate preloaded fire example · '+active.alarm[0].zone);
+    return render('Alarms · simulated test events',lines.length?lines:['No demo test events.'],{current:lines[0],headerLines:[progress],
+      note:'These are fictional test activations, not evidence of a real fire or a completed commissioning record. Back returns to your exercise.'});
   }
   if(s.screen==='device-history'){
     const device=currentPoint(s), list=pointHistory[device.id];
@@ -333,7 +375,7 @@ export const trainer={
   searchVariant:{code:'Z41/CA',excludes:['Z41']},
   image:'c-tec-zfp-cast.webp',packId:'c-tec-fire',
   source:{title:'C-TEC CAST ZFP User Manual & Log Book · DFU5030050 Rev 3',url:source},
-  roles,controlAvailable,
+  roles,controlAvailable,roleLocked:s=>!!s.observerOrigin,
   sources:[
     {title:'C-TEC CAST ZFP Engineer Manual · DFU5030000 Rev 5, AL3 map',url:'https://c-tec.com/download?wpdmdl=12958#page=3'},
     {title:'C-TEC Technical · Find New Devices (CAST ZFP)',url:'https://c-techelp.zendesk.com/hc/en-gb/articles/6082372831135-Find-new-device-function-on-a-ZFP-CAST-panel'},
@@ -346,7 +388,7 @@ export const trainer={
     ...['faults','fault-detail','up','down','back','event-log','alarm-log','menu','lamp-test','counter','display-log','alarm','fire-detail','disables','tests'].map(id=>({id,label:id})),
     {id:'demo-fault',label:'Load two device faults',demo:true},{id:'demo-normal',label:'Load normal scenario',demo:true},
     {id:'demo-fire',label:'Load a sample fire',demo:true},{id:'demo-disable',label:'Load a recorded disablement',demo:true},
-    {id:'demo-test',label:'Load a recorded test',demo:true},{id:'open-al2',label:'Open read-only AL2 demo',demo:true},
+    {id:'demo-test',label:'Load a recorded test',demo:true},{id:'observe-test-session',label:'View same exercise as operator',demo:true},{id:'return-test-engineer',label:'Return to engineer exercise',demo:true},{id:'open-al2',label:'Open read-only AL2 demo',demo:true},
     {id:'exit-al2',label:'Exit AL2 demo',demo:true},
   ],
   workflows:[
@@ -370,6 +412,7 @@ export const trainer={
     {mapNode:'psu-status',label:'Compare PSU and standby batteries',description:'In Level 3 practice, open Engineering Functions and Show PSU Status. Read the example states, then use Back.',pdfPage:39,sourceUrl:'https://c-tec.com/download?wpdmdl=12958#page=39'},
     {mapNode:'loop-status',label:'Check the fictional loop',description:'Open Show Loop Status to view the voltage and isolator example for one fitted training loop.',pdfPage:42,sourceUrl:'https://c-tec.com/download?wpdmdl=12958#page=42'},
     {mapNode:'system-details',label:'Read System Details',description:'Compare the demo version, module, memory and node fields. No live data or setting changes are available.',pdfPage:44,sourceUrl:'https://c-tec.com/download?wpdmdl=12958#page=44'},
+    {mapNode:'tests',label:'Compare operator status with engineer test progress',description:'Within a fictional engineer test exercise, compare the remaining-point Tests view with the simulated Alarms events. Use the separate FINDR observer button to view the same active zones as a read-only general user, then return to the engineer exercise. A zone remains on test even after every fitted example point is tested.',pdfPage:12,sourceUrl:source+'#page=12'},
     {label:'Start and end a practice walk test',description:'Choose Level 3 Engineer → Engineering Functions → Walk Test. Toggle a fictional zone ON TEST and simulate a detector. Toggle it back to NORMAL or return to Engineering Functions and select Clear All Tests.',pdfPage:40,sourceUrl:'https://c-tec.com/download?wpdmdl=12958#page=40'},
   ],
   initialState,press,view,
