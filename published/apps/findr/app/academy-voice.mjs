@@ -24,15 +24,16 @@ function createVoice(){
  let enabled=false,ready=false,loaded=false,downloading=null,progress=0,dialog=null,redraw=null;
  let message='',status='',serial=0,active=false,context=null,sources=new Set(),sample=null;
  let last='',current='',utterance=null,previewing='',fallback=null;
- let quick=saved.quick!==false,usingDevice=false,waitTimer,playTimer,interruptResume,fastAction;
+ // 0.47.48 stored quick:true. It must never override a chosen narrator.
+ let playTimer,interruptResume,fastAction;
  const voiceName=()=>NEURAL_VOICES.find(v=>v.id===chosen)?.name||'Narrator';
- function save(){try{localStorage.setItem(pref,JSON.stringify({id:chosen,rate,quick}));}catch{}}
+ function save(){try{localStorage.setItem(pref,JSON.stringify({id:chosen,rate}));}catch{}}
  function refresh(){
   const voices=(synth?.getVoices?.()||[]).filter(v=>v.localService===true&&/^en([-_]|$)/i.test(v.lang));
   fallback=voices.find(v=>/^en[-_]gb/i.test(v.lang)&&/enhanced|premium|natural/i.test(v.name))
     ||voices.find(v=>/^en[-_]gb/i.test(v.lang))||voices[0];
  }
- function available(){refresh();return !!(chosen!=='device'&&ready||fallback);}
+ function available(){refresh();return chosen==='device'?!!fallback:ready;}
  function report(text=''){
   status=text;
   if(typeof document==='undefined')return;
@@ -40,7 +41,7 @@ function createVoice(){
    el.textContent=status;
    if(fastAction&&fallback){
     const button=document.createElement('button');
-    button.type='button';button.dataset.voice='fast';button.textContent='Use device voice now';
+    button.type='button';button.dataset.voice='fast';button.textContent='Use device voice for this passage';
     el.append(button);
    }
   });
@@ -50,12 +51,9 @@ function createVoice(){
   document.querySelectorAll('[data-voice=toggle]').forEach(b=>{b.setAttribute('aria-pressed',String(enabled));b.textContent=enabled?'Voice on':'Read aloud';});
   report(status);
  }
- function clearWait(){
-  clearTimeout(waitTimer);fastAction=null;
- }
  function stop(){
   serial++;last='';active=false;
-  clearWait();clearTimeout(playTimer);interruptResume?.();
+  fastAction=null;clearTimeout(playTimer);interruptResume?.();
   if(utterance){synth?.cancel();utterance=null;}
   if(sample){sample.pause();sample=null;}previewing='';
   for(const node of sources){node.onended=null;try{node.stop();}catch{}}
@@ -63,7 +61,7 @@ function createVoice(){
  }
  // Only prepare after a narrator action, never from browsing the catalogue.
  function prepare(){
-  if(ready&&valid(chosen)&&!usingDevice&&!globalThis.document?.hidden)void engine.warm(chosen,speechText(current),rate);
+  if(ready&&valid(chosen)&&!globalThis.document?.hidden)void engine.warm(chosen,speechText(current),rate);
  }
  async function unlock(){
   const AudioContext=globalThis.AudioContext||globalThis.webkitAudioContext;
@@ -115,34 +113,36 @@ function createVoice(){
   stop();last=text;active=true;
   const ticket=serial,words=speechText(text);
   refresh();
-  if(chosen==='device'||!ready||usingDevice&&fallback){
-   if(usingDevice&&chosen!=='device')report('Using the device voice for this session. Select '+voiceName()+' to retry.');
-   device(words,ticket);return;
+  if(chosen==='device'){device(words,ticket);return;}
+  if(!ready){
+   active=false;last='';
+   report(loaded?'Open Narrator to check your voice pack.':'Checking your narrator. Tap Replay when ready.');
+   return;
   }
   let remaining=words,next=0,done=false,failed=false;
-  function handOver(){
-   if(ticket!==serial)return;
-   stop();refresh();
-   if(remaining&&fallback&&(quick||!failed)){
-    usingDevice=true;last=text;active=true;
-    report('Using the device voice for this session. Select '+voiceName()+' to retry.');
-    device(remaining,serial);
-   }else{
-    enabled=false;update();
-    report(voiceName()+' could not finish. Check Narrator settings or try replaying.');
-   }
+  // Only a direct tap can change the speaker, and only for the unread part.
+  // Do not replace the preference or force the next passage onto this voice.
+  function readOnceOnDevice(){
+   if(ticket!==serial||!remaining)return;
+   refresh();
+   if(!fallback)return;
+   stop();last=text;active=true;
+   report('Device voice for this passage. '+voiceName()+' stays selected.');
+   device(remaining,serial);
   }
   function wait(first){
-   clearWait();
-   const auto=quick&&fallback&&remaining;
-   if(fallback&&remaining)fastAction=handOver;
-   if(auto)waitTimer=setTimeout(handOver,2000);
-   report((first?'Starting '+voiceName():'Preparing the next phrase')+(auto?' · Device voice after 2 seconds.':' on this device…'));
+   fastAction=remaining?readOnceOnDevice:null;
+   report(first?'Preparing '+voiceName()+' on this device…':voiceName()+' is preparing the next phrase…');
   }
   function drained(){
    if(ticket!==serial||sources.size)return;
    clearTimeout(playTimer);
-   if(failed){handOver();return;}
+   if(failed){
+    active=false;last='';enabled=false;update();
+    fastAction=remaining?readOnceOnDevice:null;
+    report(voiceName()+' couldn’t finish. Tap Replay to try again.');
+    return;
+   }
    if(done||remaining===''){active=false;report();return;}
    wait(false);
   }
@@ -152,7 +152,7 @@ function createVoice(){
    if(ticket!==serial)return;
    await engine.speak(words,chosen,rate,(samples,hz,rest)=>{
     if(ticket!==serial)return;
-    clearWait();report();
+    fastAction=null;report();
     const buf=context.createBuffer(1,samples.length,hz);
     buf.copyToChannel(samples,0);
     const source=context.createBufferSource();source.buffer=buf;source.connect(context.destination);
@@ -166,10 +166,10 @@ function createVoice(){
     },Math.ceil((next-context.currentTime+5)*1000));
    });
    done=true;
-   if(ticket===serial){clearWait();drained();}
+   if(ticket===serial){fastAction=null;drained();}
   }catch{
    if(ticket!==serial)return;
-   failed=true;clearWait();drained();
+   failed=true;fastAction=null;drained();
   }
  }
  function toggle(){
@@ -179,20 +179,18 @@ function createVoice(){
  function renderDialog(){
   if(!dialog?.open)return;
   const restore=document.activeElement?.dataset?.av;
-  const selected=id=>id===(usingDevice&&fallback?'device':chosen);
+  const selected=id=>id===chosen;
   const option=(id,name,description,canUse)=>`<div class="av-option ${selected(id)?'selected':''}"><div><strong>${esc(name)}</strong><small>${esc(description)}</small></div>
     <button type="button" data-av="preview-${id}">${previewing===id?'Stop':'▶ Preview'}</button>
     <button type="button" data-av="use-${id}" aria-pressed="${selected(id)}" ${!canUse?'disabled':''}>${selected(id)?'Selected':'Use'}</button></div>`;
   dialog.innerHTML=`<header><div><small>FINDR ACADEMY</small><h2 id="av-title">Choose a narrator</h2></div><button type="button" aria-label="Close narrator settings" data-av="close">✕</button></header>
    ${fallback?option('device','Device voice',fallback.name+' · Fastest start',true):''}
-   <p>Emma and George read offline. A faster connection won’t make them start sooner.</p>
+   <p>Emma and George read offline. Your chosen voice stays selected while it prepares.</p>
    ${NEURAL_VOICES.map(v=>option(v.id,v.name,'British English',ready)).join('')}
    ${ready?'<div class="av-download"><strong>✓ Available offline</strong><button type="button" data-av="remove">Remove pack</button></div>':
     downloading?`<div class="av-download"><strong id="av-percent">Downloading ${progress}%</strong><button type="button" data-av="cancel">Cancel</button></div><progress max="100" value="${progress}" aria-label="Narrator download"></progress>`:
     `<button type="button" data-av="install" ${loaded?'':'disabled'}>${loaded?'Download both voices · '+Math.round(NEURAL_BYTES/1e6)+' MB':'Checking device…'}</button>`}
    <p class="av-message" role="status">${esc(message)}</p>
-   ${ready&&fallback?'<label class="av-quick"><input type="checkbox" data-av="quick" '+(quick?'checked':'')+'>Use the device voice after 2 seconds</label><small>Untick to wait for Emma or George.</small>':''}
-   ${usingDevice&&fallback?'<p class="av-message">Using the device voice for this session. Choose Emma or George to try again.</p>':''}
    <label>Reading speed <select data-av="speed">${speeds.map(x=>`<option value="${x}" ${rate===x?'selected':''}>${x}×</option>`).join('')}</select></label>
    <small>Speech stays on this device. Clearing browser data removes the pack.</small>
    <details><summary>Voice technology</summary>Kokoro 82M · ONNX Runtime Web · phonemizer. Downloaded from Hugging Face and jsDelivr.</details>
@@ -209,7 +207,7 @@ function createVoice(){
     const el=dialog?.querySelector('#av-percent');
     if(el){el.textContent='Downloading '+progress+'%';dialog.querySelector('progress').value=progress;}
    },controller.signal);
-   ready=true;chosen=NEURAL_VOICES[0].id;usingDevice=false;save();prepare();
+   ready=true;chosen=NEURAL_VOICES[0].id;save();prepare();
    message='Ready. Select either voice, then tap Read aloud in a lesson.';
   }catch(e){message=controller.signal.aborted?'Download cancelled.':e.message||'Download failed. Check your connection and free space.';}
   finally{downloading=null;renderDialog();}
@@ -222,10 +220,13 @@ function createVoice(){
   const id=cmd.split('-')[1],same=previewing===id;
   stop();message='';
   if(cmd==='remove'){
-   try{await engine.remove();ready=false;chosen='device';usingDevice=false;enabled=enabled&&!!fallback;save();message='Voice pack removed.';}
+   try{await engine.remove();ready=false;chosen='device';enabled=enabled&&!!fallback;save();message='Voice pack removed.';}
    catch{message='Could not remove the pack. Try again.';}
   }else if(cmd.startsWith('use-')&&(id==='device'||(valid(id)&&ready))){
-   chosen=id;usingDevice=false;save();if(id==='device'&&ready)engine.destroy();else prepare();
+   chosen=id;save();
+   if(id==='device'&&ready)engine.destroy();else prepare();
+   const name=id==='device'?'Device voice':voiceName();
+   message=name+' selected. '+(enabled&&current?'Tap Done to continue.':'Tap Read aloud in a lesson to listen.');
   }else if(cmd.startsWith('preview-')&&!same){
    if(id==='device'){previewing=id;active=true;device(preview,serial);}
    else if(valid(id)){
@@ -245,11 +246,6 @@ function createVoice(){
    dialog.addEventListener('click',e=>{const b=e.target.closest('button[data-av]');if(b&&!b.disabled)void choose(b.dataset.av);});
    dialog.addEventListener('change',e=>{
     if(e.target.dataset.av==='speed'){setSpeed(Number(e.target.value));renderDialog();}
-    if(e.target.dataset.av==='quick'){
-     quick=e.target.checked;
-     if(!quick){usingDevice=false;prepare();}
-     save();renderDialog();
-    }
    });
    dialog.addEventListener('close',()=>{stop();update();const fn=redraw;redraw=null;if(fn)fn();else if(enabled&&current)speak(current);});
   }

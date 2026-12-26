@@ -31,6 +31,4 @@ body .av-dialog :is(button[data-av=install],button[data-av=done]){width:100%;bac
  .av-bar{gap:5px}
  .av-option>div{min-width:75px}
 }
-.av-dialog label.av-quick{display:grid;grid-template-columns:auto 1fr;gap:10px;cursor:pointer;line-height:1.35;margin:14px 0 4px}
-.av-dialog .av-quick input{width:21px;height:21px;margin:0;accent-color:#82eed1}
 body [data-av-status] button[data-voice=fast]{display:inline-flex;align-items:center;width:auto;min-height:40px;padding:7px 10px;margin:4px 6px;background:#152824;color:#95eed2;border:1px solid #458873;border-radius:10px;cursor:pointer;font:650 13px/1.2 system-ui,sans-serif}

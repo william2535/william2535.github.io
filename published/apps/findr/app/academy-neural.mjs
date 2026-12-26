@@ -149,7 +149,7 @@ export function createNeuralNarrator(){
  function stop(){if(current)fail(abort());}
  function deadline(){
   clearTimeout(timer);
-  timer=setTimeout(()=>fail(Error('Narration is taking too long. Try a device voice.')),25000);
+  timer=setTimeout(()=>fail(Error('Narration is taking too long. Try a device voice.')),90000);
  }
  function idle(){
   clearTimeout(timer);
