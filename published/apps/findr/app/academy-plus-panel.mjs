@@ -1,6 +1,6 @@
 // Compact teaching view of the same Plus engine. All button IDs are passed to
 // trainer.press or plusShortcut by the player. No separate display or persistence.
-import {trainer} from './test-builds/gent-vigilon-plus.mjs';
+import {trainer} from './test-builds/gent-vigilon-plus.mjs?findr_release=0.47.45';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));

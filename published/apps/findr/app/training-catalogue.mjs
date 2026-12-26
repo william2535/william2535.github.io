@@ -1,4 +1,4 @@
-import {academy,legacyId} from './academy-plus.mjs';
+import {academy,legacyId} from './academy-plus.mjs?findr_release=0.47.45';
 import * as db from './db.mjs';
 import {validateCourse,getQuizRounds} from './training-engine.mjs';
 import {trainingSimulatorIds,prepareTrainingSimulators,createSimulation,checkSimulation,findSimulationHint} from './training-simulator.mjs';

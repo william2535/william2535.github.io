@@ -1,4 +1,4 @@
-import {academy,legacyId,modules,plus} from './academy-plus.mjs';
+import {academy,legacyId,modules,plus} from './academy-plus.mjs?findr_release=0.47.45';
 import {createRelay,renderRelay} from './xp-relay.mjs?findr_release=relay-bonus';
 import {settleRelay} from './xp-relay-engine.mjs?findr_release=relay-bonus';
 import {createWorkshop} from './xp-workshop.mjs';
@@ -26,7 +26,7 @@ import {renderCourseMenuDrills,renderCoursePriorityPractice,prepareCourseMenuMap
 import {createTrainingFeedback} from './training-feedback.mjs';
 import {renderFireFace,applyTrainingFaceZoom} from './training-fire-face.mjs';
 import {createProgress,validateProgress,pauseRestoredClocks,courseBadgeUnlockedAt,rankCoursePasses,mergeRankCoursePasses,validateCourse,startLesson,getSession,currentTask,currentAttempt,saveSimulatorState,recordAttempt,recordHelp,retryTask,nextTask,retryMissed,courseSummary,lessonSummary,getSessionCourse,getQuizRounds,startQuizRound,setSessionClock,clockStatus,getResumableLesson,checkpointRunningClocks} from './training-engine.mjs?findr_release=course-task-xp';
-import {createCourseLibrary,readCoursePack,courseSimulatorIds,COURSE_LIBRARY_KEY,validateTrainingPack,coursePackURL} from './training-catalogue.mjs';
+import {createCourseLibrary,readCoursePack,courseSimulatorIds,COURSE_LIBRARY_KEY,validateTrainingPack,coursePackURL} from './training-catalogue.mjs?findr_release=0.47.45';
 import {createTrainingStore,TRAINING_STORAGE_KEY} from './training-store.mjs?findr_release=training-write-guard';
 import {getSimulator,createSimulation,transitionSimulation,simulationView,controlsFor,checkSimulation,simulatorKey,findSimulationHint,prepareTrainingSimulators} from './training-simulator.mjs';
 
@@ -1308,7 +1308,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    if(courseId===academy.id){
     if(!c)throw Error('The Vigilon Plus course pack is missing. Finish updating FINDR and try again.');
     if(pending)throw Error('Save your open training changes before starting the academy.');
-    const [{mountAcademy},{renderPanel},credits]=await Promise.all([import('./academy-player.mjs'),import('./academy-plus-panel.mjs'),refreshQuizCredits()]);
+    const [{mountAcademy},{renderPanel},credits]=await Promise.all([import('./academy-player.mjs'),import('./academy-plus-panel.mjs?findr_release=0.47.45'),refreshQuizCredits()]);
     if(token!==epoch)return;
     if(credits)quizCredits=credits;
     academyPlayer=mountAcademy({app,course:c,modules,adapter:plus,renderPanel,initial:progress,save:saveAcademy,

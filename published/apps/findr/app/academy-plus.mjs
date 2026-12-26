@@ -1,7 +1,7 @@
 import {foundations} from './academy-plus-foundations.mjs';
 import {field} from './academy-plus-field.mjs';
 import {buildCourse} from './academy-engine.mjs';
-import {trainer,plusShortcut,plusTip} from './test-builds/gent-vigilon-plus.mjs';
+import {trainer,plusShortcut,plusTip} from './test-builds/gent-vigilon-plus.mjs?findr_release=0.47.45';
 
 export const legacyId='field-gent-vigilon-plus-service';
 export const modules=[...foundations,...field];
