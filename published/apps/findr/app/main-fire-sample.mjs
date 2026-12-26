@@ -12,9 +12,17 @@ function minervaReviewRank(model,target){
  const path=minervaPath(model,target);
  return Math.max(1,level(model.nodes[target]),...(path||[]).flatMap(step=>[level(model.nodes[step.to]),level(model.menus[step.from]?.entries?.find(e=>e.target===step.to))]));
 }
+// Existing source-reviewed engineer menu roots that are not counted as new
+// main map entries. Access is a labelled fictional session, never a PIN.
+const engineerEntry={
+ 'gent-vigilon':new Set(['test-engineer','safe-setup-first']),
+ minerva:new Set(['configuration']),
+};
+const gentEngineerMenus=new Set(['test-engineer','test-engineer-more','test-engineer-tests','safe-setup-first','safe-setup-more','safe-setup-group','safe-device-menu','safe-device-more']);
+const approvedSample=(id,target)=>Object.hasOwn(guidedReports,id)&&(guidedReports[id].split(' ').includes(target)||engineerEntry[id]?.has(target));
 const twinflexRoles=[['1','Normal (1)'],['2A','User (2A)'],['2B','Supervisor (2B)'],['3A','Engineer (3A)']];
 export function sampleStart(id,target,m,{create,route,press},{demoRole,minervaRole,nanoRole,xfpScenario='normal'}={}){
- if(!Object.hasOwn(guidedReports,id)||!guidedReports[id].split(' ').includes(target))return null;
+ if(!approvedSample(id,target))return null;
  const role=id==='twinflex'&&target==='root'?(twinflexRoles.some(([r])=>r===demoRole)?demoRole:'2B'):null;
  let s=create(m,{scenarioId:role==='1'||id==='twinflex'&&target==='events'?'zone-fault':scenarios[target]||(id==='xfp'&&['root1','root2','root3'].includes(target)&&['normal','fire','missing','earth'].includes(xfpScenario)?xfpScenario:'normal'),...(id==='gent-nano'?{deviceDisablementLevel:3}:{})});
  // Synthetic roles are local to the sample. No code entry or saved session changes.
@@ -32,6 +40,10 @@ export function sampleStart(id,target,m,{create,route,press},{demoRole,minervaRo
   if(target==='test-events')s.walkZones=[1];
  }
  if(id==='gent-nano'&&!/^(logs|view-)/.test(target)){const level=target==='user'&&nanoRole===1?1:2;Object.assign(s,{accessLevel:level,authenticatedLevel:level===2?2:0});}
+ if(id==='gent-vigilon'&&engineerEntry[id].has(target)){
+  const node=m.nodes[target];if(!node||node.accessLevel!==3||!node.sourceRefs?.length)return null;
+  return {...s,authenticatedLevel:3,nodeId:target,menuOpen:true,trail:['main',target],form:{},viewMode:null};
+ }
  if(id==='gent-vigilon'&&['diag-test','diag-histfire','diag-card-status','view-map','info-status-reference'].includes(target)){
   Object.assign(s,{authenticatedLevel:2,nodeId:'info-user',menuOpen:true,trail:['main','info','info-user']});
  }
@@ -83,7 +95,7 @@ export function reopenWalk(model,state,{route,press}){
 // The original controller retains its directory, course, virtual site and guided URLs.
 export function withPanelSamples(app,controller,spec){
  const {id,build,face,view,press}=spec;
- const valid=new Set([...guidedReports[id].split(' '),...(extraScreens[id]||[])]);
+ const valid=new Set([...guidedReports[id].split(' '),...(extraScreens[id]||[]),...(engineerEntry[id]||[]),...(id==='gent-vigilon'?gentEngineerMenus:[])]);
  let token=0,timer,sourceData;
  function close(){
   token++;clearTimeout(timer);timer=null;
@@ -97,7 +109,7 @@ export function withPanelSamples(app,controller,spec){
   const live=()=>stamp===token&&hash===location.hash;
   const home=takeSampleOrigin(hash,id);
   const unavailable=()=>{if(live())app.innerHTML=`<section class="empty"><p>Sample unavailable for this panel.</p><a href="${esc(home)}">Return to map</a></section>`;};
-  if(!valid.has(target)||!guidedReports[id].split(' ').includes(target))return unavailable();
+  if(!valid.has(target)||!approvedSample(id,target))return unavailable();
   try{
    app.innerHTML='<p role="status">Opening fictional panel…</p>';
    if(!sourceData){
@@ -109,10 +121,11 @@ export function withPanelSamples(app,controller,spec){
    }
    let model,state,variant,finished=false,notice='',demoRole='2B',minervaRole=1,nanoRole=2,xfpScenario='normal';
    const gentInfo=id==='gent-vigilon'&&target==='info';
+   const gentEngineer=id==='gent-vigilon'&&engineerEntry[id].has(target);
    const nanoExplore=id==='gent-nano'&&target==='user';
    const nanoReviewed=id==='gent-nano'&&['user','user-system','weekly-menu','user-loop','engineering','engineering-system','versions'].includes(target);
    const minervaExplore=id==='minerva'&&target==='main';
-   const minervaReviewed=id==='minerva'&&['main','service','maintenance'].includes(target);
+   const minervaReviewed=id==='minerva'&&['main','service','maintenance','configuration'].includes(target);
    const xfpReviewed=id==='xfp'&&['root1','root2','root3','commissioning','engineer'].includes(target);
    const xfpSafe=new Set(['root1','root2','root3','commissioning','engineer','fire-events','fault-events','disabled-events','test-events','lamps','alarm-counter','event-log','history','fitted','database','versions','psu','current']);
    const twinflexExplore=id==='twinflex'&&target==='root';
@@ -138,6 +151,9 @@ export function withPanelSamples(app,controller,spec){
     if(minervaReviewed&&next.nodeId&&!valid.has(next.nodeId)){
      notice='This option is not included in the reviewed fictional menus.';draw();return;
     }
+    if(gentEngineer&&next.menuOpen&&!gentEngineerMenus.has(next.nodeId)){
+     notice='This branch is outside the reviewed engineering menu exploration. No codes or configuration writes are available.';draw();return;
+    }
     if(gentInfo&&next.menuOpen&&!gentInfoScreens.has(next.nodeId)){
      notice='This branch is outside the read-only Info exploration.';draw();return;
     }
@@ -150,7 +166,7 @@ export function withPanelSamples(app,controller,spec){
     if(twinflexReviewed&&!valid.has(next.nodeId)){
      notice='This branch is not yet verified in the fictional free-exploration sample. Choose a reviewed menu at this access level.';draw();return;
     }
-    state=next;finished=!gentInfo&&(!(xfpReviewed&&(state.mode==='home'||xfpSafe.has(state.nodeId)))&&!valid.has(state.nodeId)||(id==='twinflex'&&!state.menuOpen)||(id==='gent-nano'&&!nanoReviewed&&['main','status'].includes(state.nodeId)));draw();
+    state=next;finished=gentEngineer&&!state.menuOpen||!gentInfo&&(!(xfpReviewed&&(state.mode==='home'||xfpSafe.has(state.nodeId)))&&!valid.has(state.nodeId)||(id==='twinflex'&&!state.menuOpen)||(id==='gent-nano'&&!nanoReviewed&&['main','status'].includes(state.nodeId)));draw();
    }
    function draw(){
     if(!live())return;
@@ -163,7 +179,7 @@ export function withPanelSamples(app,controller,spec){
     const walkPending=id==='xfp'&&target==='walk-test'&&state.nodeId==='engineer'&&state.walkZones.length>0;
     const action=(!finished||walkPending)&&spec.action?.(state);
     const twinflexCue=id==='twinflex'&&!finished?(v.notice|| (state.nodeId==='time-date'?'Editing '+['date (DDMMYY)','time (HHMMSS)'][state.fieldIndex]+' · UP/DOWN selects the field. ENTER confirms; ESC cancels.':state.nodeId==='root'?({'1':'Normal: fictional active fault; view current events only.','2A':'User: current events and local display tests.','2B':'Supervisor: current events, display tests, local clock and logs.','3A':'Engineer review: software and bus readouts plus supervisor menus. Configuration writes are not available in this sample.'}[state.accessLevel]||'Choose a reviewed menu.'):'')) : '';
-    const status=notice||(xfpReviewed?'Fictional access level '+state.accessLevel+' · use the panel Menu, arrows, Accept and Escape. Only reviewed read-only branches open.':'')||(gentInfo?'Explore Active, Historic, Events and Labels. Use Menu On/Off to exit; then reopen Info. Other branches are not enabled in this read-only sample.':'')||twinflexCue||(!finished&&id==='minerva'&&v.notice)||(walkPending?(state.testPulse?'Fictional detector recorded. Test pulse active.':'Zones in test · '+state.walkZones.join(', ')):finished?'Returned from the sample. Replay or return to the map.':'Only keys for this sample are active. Practice progress stays unchanged.');
+    const status=notice||(gentEngineer?(finished?'Returned to normal practice display. Replay or return to the main panel.':'Fictional Level 3 engineering · browse the documented Set Up/Test/Eng menus; unreviewed actions remain reference only.'):'')||(id==='gent-nano'&&target==='engineering'?'Customer-mode Engineering readouts. Level 3/4 commissioning remains reference only.':'')||(minervaReviewed&&target==='configuration'?'Fictional Customer Manager 1 configuration menu: recognition only. Changes and restarts are not available in this sample.':'')||(xfpReviewed?'Fictional access level '+state.accessLevel+' · use the panel Menu, arrows, Accept and Escape. Only reviewed read-only branches open.':'')||(gentInfo?'Explore Active, Historic, Events and Labels. Use Menu On/Off to exit; then reopen Info. Other branches are not enabled in this read-only sample.':'')||twinflexCue||(!finished&&id==='minerva'&&v.notice)||(walkPending?(state.testPulse?'Fictional detector recorded. Test pulse active.':'Zones in test · '+state.walkZones.join(', ')):finished?'Returned from the sample. Replay or return to the map.':'Only keys for this sample are active. Practice progress stays unchanged.');
     const old=app.querySelector('[data-panel-sample]'),scroll=old?.querySelector('[class*="-viewport"],[class*="-panel-scroll"]')?.scrollLeft||0;
     app.innerHTML=`<section class="${spec.root}" data-panel-sample="${target}"><a class="back" href="${esc(home)}">← Back to map</a>
       <p class="eyebrow">FINDR · FICTIONAL PANEL</p>

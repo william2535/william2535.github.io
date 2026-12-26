@@ -173,6 +173,14 @@ function movePointer(grid, state, key) {
 function press(previous, key) {
   const state = previous.feedback ? {...previous,feedback:''} : previous;
   const {screen} = state;
+  if(screen==='commissionPrompt'){
+    if(key==='esc')return selectMenu({...state,commissionReturn:null},state.commissionReturn.screen,state.commissionReturn.row,state.commissionReturn.column);
+    if(key==='enter'&&state.role==='al2'&&!state.onTest.length&&!state.pointTest){
+      const clean=selectMenu({...state,commissionReturn:null},state.commissionReturn.screen,state.commissionReturn.row,state.commissionReturn.column);
+      return press(clean,'practice-role:al3');
+    }
+    return previous;
+  }
   const faults=activeFaults(state);
   if(['disableMenu','enableMenu','modeZones','modeChoice','modePoints','disabledBenchView'].includes(screen)&&key==='esc'){
     if(screen==='modePoints'||screen==='modeChoice')return {...state,screen:'modeZones',modeField:1,modeIndex:0};
@@ -396,6 +404,10 @@ function press(previous, key) {
   if (menu) {
     if (key !== 'enter') return movePointer(menu,state,key);
     const selected = menu[state.row][state.column];
+    if(screen==='tools'&&selected==='COMMISSION'&&state.role==='al2'){
+      if(state.onTest.length||state.pointTest)return {...state,feedback:'Finish the existing fictional test before changing practice access.'};
+      return {...state,screen:'commissionPrompt',commissionReturn:{screen,row:state.row,column:state.column}};
+    }
     if(selected==='STATUS')return selectMenu(state,'home');
     if(selected==='EXIT'&&screen==='commission1')return selectMenu({...state,role:'al2',entry:'',pointTest:null},'main');
     if(state.site==='library'&&(
@@ -514,6 +526,7 @@ function view(state) {
   const faults=activeFaults(state);
   const output = (title,lines,note,extra={}) => ({title,lines,indicators:indicators.map(i=>i.label==='Test'?{...i,active:state.onTest.length>0||Boolean(state.pointTest)}:
     i.label==='Disable'?{...i,active:disabledBench(state).length>0}:i),note:state.feedback || note,lcdContrast:state.contrast,...extra});
+  if(screen==='commissionPrompt')return output('FINDR · Level 3 practice',['Start fictional engineer mode?','✓ Confirm   ESC Cancel','No real access code requested.'],'Training-only confirmation. Your fictional panel inventory and saved clock are retained.');
   if(screen==='displayTest')return output('LCD & KEY TEST',[
     state.displayKey===null?'Press an arrow, ✓ or a digit.':'KEY: '+state.displayKey,
     'Indicator and display check',

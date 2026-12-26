@@ -101,6 +101,11 @@ const benchRoster=s=>getBench(s).map(p=>({
 function press(state,key) {
   if(state.deviceNotice&&!spareKeys.includes(key))state={...state,deviceNotice:''};
   const {screen,fault,index} = state;
+  if(screen==='commissionPrompt'){
+    if(key==='back')return go(state,'userMenu');
+    if(key==='enter'&&state.role==='al2'&&!state.onTest.length)return press(go(state,'userMenu'),'practice-role:al3');
+    return state;
+  }
   const role=roles.find(r=>key==='practice-role:'+r.id);
   if(role&&role.id!==state.role)return {...go(state,role.id==='al1'?status(state):role.id==='al2'?'userMenu':'commission'),role:role.id,readOnly:false};
   if(!controlAvailable(state,key))return state;
@@ -252,6 +257,7 @@ function press(state,key) {
     if(key==='one')return go(state,'editDevices');
     if(key==='two')return {...go(state,'learnConfirm'),learnNotice:''};
   }
+  if(screen==='userMenu'&&state.role==='al2'&&key==='one')return state.onTest.length?{...state,deviceNotice:'Finish the fictional test before changing practice access.'}:go(state,'commissionPrompt');
   if(screen==='userMenu'&&state.role==='al2'&&key==='two')return go(state,'testMenu');
   if(screen==='userMenu'&&state.role==='al2'&&key==='three')return {...go(state,'clock'),clockNotice:''};
   if(screen==='clock'&&state.role==='al2'&&(key==='one'||key==='two'))return {...go(state,key==='one'?'clockTime':'clockDate'),draft:'',clockNotice:''};
@@ -319,6 +325,7 @@ function view(state) {
   if (screen==='summary') return display('Status summary',['FIRES:0   <FAULTS:2>','DISABLED:0   IN TEST:'+state.onTest.length],
     'The summary counts describe the demo only. Use the Zone fault sample to revisit the latest device.',0,'Faults: 2');
   if(screen==='readMenu')return {...display('Read-only menu exercise',['5:View Mode'],'This shortcut opens the sample reports only and does not change the practice access mode.',0,'View Mode'),options:[['5','View Mode']],selectedOption:'5'};
+  if(screen==='commissionPrompt')return display('FINDR · Level 3 practice',['Start fictional engineer mode?','✓ Confirm   X Cancel'],'Training-only confirmation. No real access code requested. Existing demo records and clock are kept.');
   if(screen==='userMenu')return {...display('Level 2 menu',['1:Commission  2:Test  3:Clock','4:Disable/Enable  5:View Mode'],
     'The practice selector opens this menu without access credentials.',0,'Level 2 menu'),options:userOptions,selectedOption:'5'};
   if(screen==='testMenu')return {...display('Test',['1:LEDs 2:LCD 3:Zones','4:Outputs 5:Buzzer'],'LEDs and LCD are silent visual exercises. Zones is the existing fictional test; outputs and buzzer are reference only.'),options:testOptions};

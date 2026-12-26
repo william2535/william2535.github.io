@@ -130,6 +130,14 @@ const canChangeSpare=s=>s.onTest.length===0&&['home','main','level1','commission
 function press(previous, key) {
   const state = previous.feedback ? {...previous,feedback:''} : previous;
   const {screen} = state;
+  if(screen==='commissionPrompt'){
+    if(key==='esc')return selectMenu({...state,commissionReturn:null},state.commissionReturn.screen,state.commissionReturn.row,state.commissionReturn.column);
+    if(key==='enter'&&state.role==='al2'&&!state.onTest.length){
+      const clean=selectMenu({...state,commissionReturn:null},state.commissionReturn.screen,state.commissionReturn.row,state.commissionReturn.column);
+      return press(clean,'practice-role:al3');
+    }
+    return previous;
+  }
   if(state.archive){
     if(key.startsWith('practice-role:')||key.startsWith('demo-')||key==='sample-detector')return previous;
     if(key==='enter'){
@@ -282,6 +290,10 @@ function press(previous, key) {
     if (key !== 'enter') return movePointer(menu,state,key);
     const selected = menu[state.row][state.column];
     if(selected==='ENABLE CONTROLS'&&screen==='level1')return {...state,feedback:'Use the practice-role selector. No access code requested.'};
+    if(screen==='main'&&selected==='COMMISSION'&&state.role==='al2'){
+      if(state.onTest.length)return {...state,feedback:'Finish the existing fictional test before changing practice access.'};
+      return {...state,screen:'commissionPrompt',commissionReturn:{screen,row:state.row,column:state.column}};
+    }
     if(selected==='STATUS')return selectMenu(state,'home');
     if(selected==='EXIT'&&screen==='commission1')return selectMenu({...initialState(),benchInventory:state.benchInventory,clock:state.clock},'main');
     if(screen==='commission1'&&selected==='Next Menu')return selectMenu(state,'commission2');
@@ -355,6 +367,7 @@ const cursor = (flag,label) => flag ? `[${label}]` : label;
 function view(state) {
   const {screen} = state;
   const output = (title,lines,note) => ({title,lines,indicators:indicators.map(i=>i.label==='Test'?{...i,active:state.onTest.length>0}:i.label==='Fault'&&state.archive?{...i,active:activeFaults(state).length>0}:i),note:state.feedback || note});
+  if(screen==='commissionPrompt')return output('FINDR · Level 3 practice',['Start fictional engineer mode?','✓ Confirm   ESC Cancel','No real access code requested.'],'Training-only confirmation. Your fictional panel inventory and saved clock are retained.');
   if(screen==='displayTest')return {
     ...output('LCD & KEY TEST',[state.displayKey===null?'Press an arrow, ✓ or a digit.':'KEY: '+state.displayKey,'Indicator and display check'],
       'Fictional indicators only. No sounders or outputs. ESC returns to Test; the demo idle button reproduces the manual’s normal-screen timeout without waiting.'),

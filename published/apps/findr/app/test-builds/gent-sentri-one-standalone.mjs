@@ -27,7 +27,7 @@ const records = state => {
  return state.sampleActive?[activeExamples[state.sampleActive],...archived]:archived;
 };
 const roles=[
-  {id:'al1',label:'Level 1 · General user'},{id:'al2',label:'Level 2 · Customer'},{id:'al3',label:'Level 3 · Engineer'},{id:'al4',label:'Level 4 · Maintenance'},
+  {id:'al1',label:'Level 1 · General user'},{id:'al2',label:'Level 2 · Customer'},{id:'al3',label:'Level 3 · Engineer (reference only)'},{id:'al4',label:'Level 4 · Maintenance (reference only)'},
 ];
 const options=['Logs','User','Settings','Engineering'];
 const userOptions=['System','Zones','Alarms','Loop'];
