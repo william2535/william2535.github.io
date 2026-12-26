@@ -97,7 +97,7 @@ async function installPack(progress,signal){
 // Kill a busy worker on cancellation so an old lesson never delays a new one.
 // Keep an idle model warm briefly for the next slide on the same device.
 export function createNeuralNarrator(){
- let worker,current,timer,installing;
+ let worker,current,timer,installing,warming;
  async function installed(){
   if(!supported())return false;
   try{
@@ -138,6 +138,8 @@ export function createNeuralNarrator(){
   clearTimeout(timer);
   worker?.terminate();
   worker=null;
+  warming?.resolve(false);
+  warming=null;
  }
  function fail(error){
   dispose();
@@ -147,34 +149,71 @@ export function createNeuralNarrator(){
  function stop(){if(current)fail(abort());}
  function deadline(){
   clearTimeout(timer);
-  timer=setTimeout(()=>fail(Error('Narration is taking too long. Try a device voice.')),90000);
+  timer=setTimeout(()=>fail(Error('Narration is taking too long. Try a device voice.')),25000);
+ }
+ function idle(){
+  clearTimeout(timer);
+  timer=setTimeout(dispose,120000);
+ }
+ function channel(){
+  if(worker)return worker;
+  const instance=worker=new Worker(new URL('./academy-neural-worker.mjs',import.meta.url),{type:'module'});
+  instance.onerror=instance.onmessageerror=()=>{
+   if(worker===instance)fail(Error('This device could not start the voice pack. Try a device voice.'));
+  };
+  instance.onmessage=({data})=>{
+   if(worker!==instance)return;
+   if(data.error)return fail(Error(data.error));
+   if(data.warmed){
+    warming?.resolve(true);
+    warming=null;
+    if(!current)idle();
+    return;
+   }
+   if(!current)return;
+   if(data.samples){
+    deadline();
+    try{current.onChunk(data.samples,24000,data.remaining);}catch(error){fail(error);}
+   }else if(data.done){
+    idle();
+    current.resolve();
+    current=null;
+   }
+  };
+  return instance;
+ }
+ const request=(text,voiceId,speed)=>({text:String(text),voiceId,speed:Math.min(1.5,Math.max(.65,Number(speed)||1))});
+ function discardStaleWarmup(job){
+  const pending=warming?.job;
+  if(pending?.text&&(pending.text!==job.text||pending.voiceId!==job.voiceId||pending.speed!==job.speed))dispose();
+ }
+ // Optional, silent and bounded. No install, network requests or playback.
+ // Never interrupt an active reading to predict a future one.
+ async function warm(voiceId,text='',speed=1){
+  if(current||!NEURAL_VOICES.some(v=>v.id===voiceId))return false;
+  const job=request(text,voiceId,speed);
+  discardStaleWarmup(job);
+  if(warming)return warming.promise;
+  let resolve;
+  const promise=new Promise(done=>{resolve=done;});
+  warming={promise,resolve,job};
+  try{
+   deadline();
+   channel().postMessage({...job,warm:true});
+  }catch(error){fail(error);}
+  return promise;
  }
  async function speak(text,voiceId,speed,onChunk){
   stop();
   if(!NEURAL_VOICES.some(v=>v.id===voiceId))throw Error('Choose a voice from the installed pack.');
   if(!String(text||'').trim())return;
+  const job=request(text,voiceId,speed);
+  discardStaleWarmup(job);
   return new Promise((resolve,reject)=>{
-   current={reject};
+   current={resolve,reject,onChunk};
    try{
-    worker??=new Worker(new URL('./academy-neural-worker.mjs',import.meta.url),{type:'module'});
-    worker.onerror=worker.onmessageerror=()=>{
-     if(current?.reject===reject)fail(Error('This device could not start the voice pack. Try a device voice.'));
-    };
-    worker.onmessage=({data})=>{
-     if(current?.reject!==reject)return;
-     if(data.error)return fail(Error(data.error));
-     if(data.samples){
-      deadline();
-      try{onChunk(data.samples,24000);}catch(error){fail(error);}
-      return;
-     }
-     clearTimeout(timer);
-     timer=setTimeout(dispose,90000);
-     current=null;
-     resolve();
-    };
     deadline();
-    worker.postMessage({text:String(text),voiceId,speed:Math.min(1.5,Math.max(.65,Number(speed)||1))});
+    channel().postMessage(job);
    }catch(error){fail(error);}
   });
  }
@@ -184,5 +223,5 @@ export function createNeuralNarrator(){
   await installing?.promise.catch(()=>{});
   if(globalThis.caches)await exclusive(()=>caches.delete(CACHE));
  }
- return {installed,install,remove,speak,stop,destroy};
+ return {installed,install,remove,warm,speak,stop,destroy};
 }

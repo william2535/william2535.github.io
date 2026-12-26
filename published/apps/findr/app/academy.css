@@ -5,6 +5,8 @@
 @import url("./academy-plus-studio.css");
 @import url("./academy-revision.css");
 @import url("./academy-studio.css");
+@import url("./academy-catalogue.css");
+@import url("./academy-general.css");
 
 body.fa-studying{overflow:hidden}
 body.fa-studying > .header,body.fa-studying > footer{visibility:hidden}

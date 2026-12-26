@@ -1,0 +1,119 @@
+/* Course discovery. The existing header magnifier also switches card density. */
+#app .training-page:has(.ac-catalogue){padding-top:0}
+#app .ac-catalogue{--ac-border:#ffffff25;--ac-muted:#b8bbc4;--ac-gold:#ffdf36;--ac-teal:#8ce3ce;max-width:100%;min-width:0;color:#fbfbfb;line-height:1.35}
+#app .ac-catalogue [hidden]{display:none!important}
+.ac-catalogue .ac-icon{display:block;width:18px;height:18px;flex:none}
+.ac-catalogue .ac-down{width:13px;height:13px}
+.ac-catalogue .ac-strip{display:flex;align-items:center;gap:4px;position:relative;min-width:0;margin-bottom:7px}
+.ac-catalogue .ac-rail{display:flex;flex:1 1 auto;align-items:stretch;gap:7px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;scrollbar-width:none;scroll-snap-type:x proximity;padding:2px 0;min-width:0;-webkit-overflow-scrolling:touch}
+.ac-rail::-webkit-scrollbar{display:none}
+#app .ac-catalogue :is(.ac-group,.ac-slide,[data-ac-close],.ac-utilities button,.ac-utilities a,.ac-resume a,.ac-resume button){
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;appearance:none;min-width:0;width:auto;min-height:42px;margin:0;text-decoration:none;box-shadow:none;
+ font:650 .875rem/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;white-space:normal;text-transform:none;padding:9px 11px;border:1px solid var(--ac-border);
+ border-radius:12px;background:#131417;color:#f7f8fb;cursor:pointer;touch-action:manipulation
+}
+#app .ac-rail button.ac-group{flex:none;scroll-snap-align:start;max-width:100%}
+.ac-group .ac-icon{color:var(--ac-gold)}
+.ac-group .ac-down{color:#d2d3d6}
+#app .ac-catalogue .ac-group[aria-expanded=true]{background:var(--ac-gold);color:#11110e;border-color:var(--ac-gold)}
+.ac-group[aria-expanded=true] .ac-icon{color:inherit}
+.ac-group[aria-expanded=true] .ac-down{transform:rotate(180deg)}
+#app .ac-catalogue button.ac-slide,#app .ac-catalogue [data-ac-close]{background:none;color:var(--ac-gold);border:0;padding:6px;flex:0 0 34px}
+#app .ac-catalogue button.ac-slide{box-shadow:-9px 0 11px -4px #000b}
+.ac-slide .ac-icon{width:21px;height:21px}
+.ac-slide.ac-back .ac-icon{transform:rotate(180deg)}
+.ac-catalogue .ac-panel{padding:0 13px 9px;background:linear-gradient(120deg,#191a1f,#0f1013);border:1px solid #f6d84150;border-radius:16px;margin:0 0 12px;overflow-wrap:anywhere}
+.ac-panel-top,.ac-utilities,.ac-results-head{display:flex;align-items:center;gap:6px}
+.ac-panel .ac-panel-top{justify-content:space-between}
+#app .ac-panel-top h2{margin:0;color:var(--ac-gold);font-size:.9375rem;font-weight:740}
+#app .ac-panel a.ac-row{border-top:1px solid #ffffff15;display:flex;align-items:center;width:100%;color:#fff;font-size:.94rem;font-weight:650;gap:10px;min-height:46px;text-decoration:none;padding:11px 0}
+.ac-panel .ac-row>span{flex:1}
+.ac-row .ac-icon{width:22px;height:22px;color:var(--ac-gold)}
+.ac-row .ac-arrow{color:#aeb0bb;width:15px}
+#app .ac-row small{display:block;font-size:.8125rem;line-height:1.4;color:var(--ac-muted);font-weight:470;margin-top:3px}
+#app .ac-panel .ac-row:hover{color:var(--ac-gold)}
+.ac-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:0 22px}
+.ac-rows .ac-row:has(.ac-light),.ac-rows .ac-row:has(.ac-extinguisher){min-height:72px}
+.ac-practice{display:flex;flex-wrap:wrap;gap:7px}
+.ac-catalogue .training-library-footer{margin:6px 0 0}
+#app .ac-catalogue .ac-filters{display:grid;grid-template-columns:minmax(0,1fr) max(117px,34%);gap:8px;max-width:100%;margin:0}
+#app .ac-filters label:is(.ac-search,.ac-make){position:relative;display:flex;align-items:center;min-width:0;width:100%;margin:0}
+#app .ac-filters .ac-icon{position:absolute;z-index:1;pointer-events:none;left:11px;color:#b4b7c1}
+#app .ac-filters .ac-down{left:auto;right:10px;color:#ffdf36}
+#app .ac-filters :is(#training-course-query,#training-manufacturer-filter){display:block;appearance:none;-webkit-appearance:none;margin:0;min-width:0;max-width:100%;width:100%;height:44px;border-radius:12px;border:1px solid #ffffff29;background:#0b0c0f;color:white;box-shadow:none;font:500 max(1rem,16px)/1.1 system-ui,sans-serif;letter-spacing:-.025em;padding:6px 9px 6px 36px;text-overflow:ellipsis}
+#app .ac-filters #training-manufacturer-filter{padding:6px 27px 6px 11px;cursor:pointer}
+.ac-filters #training-course-query::placeholder{color:#a5a8af}
+#app .ac-results-head{margin:2px 0 4px;gap:7px;flex-wrap:wrap}
+#app .ac-catalogue .ac-results-head h1{font-size:1.13rem;font-weight:750;line-height:1.2;letter-spacing:-.025em;margin:0}
+#app .ac-catalogue .training-result-count{display:inline-block;color:#ffdf36;border-radius:9px;padding:2px 6px;background:#ffe13518;font-size:.8125rem;font-weight:670}
+.ac-catalogue .ac-utilities{gap:2px;margin-inline-start:auto}
+#app .ac-catalogue .ac-utilities :is(a,button){padding:7px 5px;border:none;background:none;gap:5px;min-height:42px;font-size:.84rem;color:#dcdee7;flex:none}
+#app .ac-catalogue .ac-utilities a{padding-right:0}
+#app .ac-catalogue .ac-utilities button{color:var(--ac-teal)}
+.ac-utilities .ac-icon{width:17px;height:17px}
+#app .ac-catalogue .ac-resume :is(a,button){justify-content:flex-start;padding:7px 11px;margin-top:8px;min-height:39px;text-align:left;border:1px solid #7ddbbe34;background:#11231f;color:var(--ac-teal);width:100%;overflow-wrap:anywhere}
+#app .ac-catalogue .ac-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+#app .training-page .ac-grid a.training-course-card{min-width:0;margin:0;overflow-wrap:anywhere;display:flex;flex-direction:column;align-items:stretch;text-decoration:none}
+#app .training-page .ac-grid a.training-course-card:is(:hover,:focus-visible){border-color:var(--ac-gold)}
+#app .ac-catalogue :is(a,button,select,input):focus-visible{outline:2px solid #ffdf36;outline-offset:-2px}
+#app .ac-grid .ac-overview,#app .ac-grid .ac-short-status{display:none}
+.ac-catalogue .ac-grid .training-reward-row{margin-top:auto}
+.ac-catalogue .ac-grid .training-reward-row progress{width:100%;min-width:0}
+.ac-catalogue .ac-grid .training-reward-row__meter{grid-template-columns:minmax(0,1fr)}
+#app .ac-catalogue :is(.training-fire-note,.training-disclaimer){font-size:.85rem;line-height:1.47;margin:16px 0 0;color:var(--ac-muted)}
+#app .ac-catalogue .ac-empty{padding:16px 0}
+:root:not([data-text-size$="large"]) #app .training-page .ac-grid a.training-course-card{
+ min-height:0;padding:8px 9px 6px;background:linear-gradient(155deg,#17191e,#0a0b0e 78%);border:1px solid #ffffff28;border-radius:16px;gap:0;isolation:isolate
+}
+:root:not([data-text-size$="large"]) #app .ac-grid .training-course-card:is(:hover,:focus-visible){border-color:var(--ac-gold)}
+:root:not([data-text-size$="large"]) #app .ac-grid .training-course-card>:is(h4,p,small,.training-badge-earned,.training-author-label),
+:root:not([data-text-size$="large"]) #app .ac-grid .ac-full-status{display:none}
+:root:not([data-text-size$="large"]) #app .ac-grid .ac-overview{display:block;margin:7px 0 4px;min-width:0}
+:root:not([data-text-size$="large"]) #app .ac-grid .ac-overview strong{color:#fafafd;font-size:clamp(.9rem,3.86vw,1.08rem);font-weight:720;display:block;line-height:1.18;letter-spacing:-.024em}
+:root:not([data-text-size$="large"]) #app .ac-grid .ac-overview small{color:#bfc1cb;font-size:.785rem;line-height:1.27;display:block;margin:4px 0 0}
+:root:not([data-text-size$="large"]) #app .ac-grid .training-cover{border:0;border-radius:10px;box-shadow:inset 0 0 0 1px #ffffff0d}
+:root:not([data-text-size$="large"]) #app .ac-grid .ac-short-status{display:block;font-size:.71875rem;font-weight:550;line-height:1.25;color:#d0d3dc}
+:root:not([data-text-size$="large"]) #app .ac-grid .training-reward-row{gap:9px}
+:root:not([data-text-size$="large"]) #app .ac-grid .training-reward-row progress{height:4px;min-height:4px;margin:0}
+:root:not([data-text-size$="large"]) #app .ac-grid .training-course-card .findr-xp-rosette{margin-right:1px;transform:scale(.87);transform-origin:right center}
+:root[data-text-size$="large"] #app .ac-catalogue .ac-grid{grid-template-columns:1fr;gap:16px}
+:root[data-text-size$="large"] #app .ac-grid .training-course-card{min-height:0;padding:16px}
+:root[data-text-size$="large"] #app .ac-grid .training-course-card h4{font-size:1.15rem}
+:root[data-text-size$="large"] #app .ac-filters #training-manufacturer-filter{height:auto;min-height:48px}
+:root[data-text-size$="large"] #app .ac-filters #training-course-query{height:auto;min-height:48px}
+:root[data-text-size$="large"] #app .ac-catalogue .ac-filters{grid-template-columns:minmax(0,1fr) minmax(0,42%)}
+@media(max-width:370px){
+ #app .ac-catalogue .ac-utilities span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #app .ac-catalogue .ac-utilities :is(a,button){width:40px;justify-content:center;padding:0}
+ #app .ac-catalogue .ac-utilities .ac-icon{height:21px;width:21px}
+ #app .ac-catalogue .ac-filters{grid-template-columns:minmax(0,1fr) 114px;gap:6px}
+ #app .ac-catalogue .ac-filters #training-manufacturer-filter{padding-left:7px}
+ #app .ac-catalogue .ac-grid{gap:8px}
+ :root:not([data-text-size$="large"]) #app .training-page .ac-grid a.training-course-card{padding:7px}
+}
+@media(max-width:530px){
+ :root[data-text-size$="large"] #app .ac-catalogue .ac-filters{grid-template-columns:1fr}
+ :root[data-text-size$="large"] #app .ac-results-head{margin:9px 0}
+ :root[data-text-size$="large"] #app .ac-results-head h1{font-size:1rem}
+ :root[data-text-size$="large"] #app .ac-utilities span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ :root[data-text-size$="large"] #app .ac-utilities :is(a,button){width:40px;justify-content:center}
+}
+@media(min-width:600px){
+ #app .ac-catalogue .ac-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+ #app .ac-catalogue .ac-filters{grid-template-columns:1fr minmax(205px,30%)}
+}
+@media(min-width:900px){
+ #app .ac-catalogue .ac-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ :root[data-text-size$="large"] #app .ac-catalogue .ac-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:no-preference){
+ .ac-panel:not([hidden]){animation:ac-in .16s ease-out}
+ @keyframes ac-in{from{opacity:.5;transform:translateY(-4px)}to{opacity:1;transform:none}}
+}
+
+#app:has(.ac-catalogue){padding-top:10px}
+@media(max-width:530px){
+ #app:has(.ac-catalogue){padding-inline:14px}
+ :root[data-text-size$="large"] body:has(.training-page,.ag-general) #findr-header-rank .findr-rank-copy{position:absolute;width:1px;max-width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ :root[data-text-size$="large"] body:has(.training-page,.ag-general) #findr-header-rank{flex:0 0 44px;min-width:44px;max-width:44px;justify-content:center;padding-inline:3px;margin-right:0;gap:0}
+}

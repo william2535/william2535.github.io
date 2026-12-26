@@ -21,33 +21,40 @@ function remember(key,samples){
  held+=samples.byteLength;
 }
 async function start(){
- const [runtime,module,phones]=await Promise.all(['runtime','module','phones'].map(readNeuralAsset));
+ const [runtime,module,phones,wasm,model]=await Promise.all(['runtime','module','phones','wasm','model'].map(readNeuralAsset));
  const runtimeUrl=blobModule(runtime,'\nexport default ort;'),moduleUrl=blobModule(module),phonesUrl=blobModule(phones);
  // Provide both paths. Emscripten cannot resolve a relative .wasm against a blob URL.
- const wasmUrl=URL.createObjectURL(new Blob([await readNeuralAsset('wasm')],{type:'application/wasm'}));
+ const wasmUrl=URL.createObjectURL(new Blob([wasm],{type:'application/wasm'}));
  try{
-  const {default:ort}=await import(runtimeUrl);
-  const {phonemize}=await import(phonesUrl);
+  const [{default:ort},{phonemize}]=await Promise.all([import(runtimeUrl),import(phonesUrl)]);
   ort.env.wasm.numThreads=1;
   ort.env.wasm.wasmPaths={mjs:moduleUrl,wasm:wasmUrl};
-  const session=await ort.InferenceSession.create(await readNeuralAsset('model'),{executionProviders:['wasm']});
+  const session=await ort.InferenceSession.create(model,{executionProviders:['wasm']});
   return {ort,session,phonemize,voices:{}};
  }finally{
   for(const url of [runtimeUrl,moduleUrl,phonesUrl,wasmUrl])URL.revokeObjectURL(url);
  }
 }
 
-// Retain punctuation as prosody and give the model short phrases to keep
-// memory bounded and the first sentence audible while later ones are prepared.
-function parts(text){
+// Start on a short, natural breath. Keep a qualifier with its number and
+// prefer clause boundaries to arbitrary cuts. Subsequent chunks are longer
+// so the listener hears fewer joins. Never drop a word between chunks.
+export function parts(text){
  const plain=text.replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g,' ').trim();
  const groups=[];
  for(let sentence of plain.split(/(?<=[.?!])\s+/)){
-  while(sentence.length>128){
-   const first=sentence.slice(0,128);
-   let cut=Math.max(first.lastIndexOf(', '),first.lastIndexOf('; '))+1;
-   if(cut<60)cut=first.lastIndexOf(' ');
-   if(cut<1)cut=128;
+  while(sentence.length>(groups.length?90:38)){
+   const limit=groups.length?78:31,min=groups.length?32:12;
+   const first=sentence.slice(0,limit+1);
+   const cuts=[...first.matchAll(/(?<=[,;:]) | (?=whether\b|when\b|with\b|and\b|that\b|before\b|from\b|if\b|because\b|where\b|but\b|then\b|to\b)/gi)];
+   let cut=cuts.at(-1)?.index;
+   if(!(cut>=min)){
+    cut=first.lastIndexOf(' ');
+    if(cut<min)cut=sentence.indexOf(' ',limit);
+    if(cut<1||cut>128)cut=Math.min(128,sentence.length);
+    const unit=sentence.slice(0,cut).match(/ (?:zone|loop|level|point|panel|address|input|output|step|page|F)$/i);
+    if(unit&&unit.index>=min&&/^\s+\d/.test(sentence.slice(cut)))cut=unit.index;
+   }
    groups.push(sentence.slice(0,cut).trim());
    sentence=sentence.slice(cut).trim();
   }
@@ -66,24 +73,30 @@ async function idsFor(phrase,phonemize){
  return Array.from(ipa,c=>vocabulary[c]).filter(n=>n>0);
 }
 
-async function render(text,voiceId,speed){
+async function render({text,voiceId,speed,warm}){
  engine??=await start();
  const {ort,session,voices,phonemize}=engine;
  voices[voiceId]??=new Float32Array(await readNeuralAsset(voiceId));
+ const phrases=parts(text);
  let sent=false;
- for(const phrase of parts(text)){
+ while(phrases.length){
+  const phrase=phrases.shift(),remaining=phrases.join(' ');
+  // Look up the original phrase before the relatively costly phonemizer.
+  const key=voiceId+':'+speed+':'+phrase;
+  const cached=recent.get(key);
+  if(cached){
+   if(warm)return;
+   self.postMessage({samples:cached,remaining});
+   sent=true;
+   continue;
+  }
   const tokens=await idsFor(phrase,phonemize);
   // Long numbers and punctuation can expand well past their character count.
+  const cacheable=tokens.length<=220;
+  if(warm&&!cacheable)return;
   while(tokens.length){
    const split=tokens.length>220?tokens.lastIndexOf(vocabulary[' '],220):-1;
    const ids=tokens.splice(0,split>80?split+1:220);
-   const key=voiceId+':'+speed+':'+ids.join(',');
-   const cached=recent.get(key);
-   if(cached){
-    self.postMessage({samples:cached});
-    sent=true;
-    continue;
-   }
    const style=voices[voiceId].subarray(256*ids.length,256*(ids.length+1));
    const inputs={
     input_ids:new ort.Tensor('int64',BigInt64Array.from([0,...ids,0],BigInt),[1,ids.length+2]),
@@ -93,19 +106,28 @@ async function render(text,voiceId,speed){
    const {waveform}=await session.run(inputs);
    const samples=waveform.data;
    if(!samples?.length||!samples.every(Number.isFinite))throw Error('No speech returned');
-   remember(key,samples);
-   self.postMessage({samples},[samples.buffer]);
+   if(cacheable)remember(key,samples);
+   if(warm)return;
+   // Null means the phrase spans several token windows. Never restart it
+   // halfway through with a device voice.
+   self.postMessage({samples,remaining:tokens.length?null:remaining},[samples.buffer]);
    sent=true;
   }
  }
- if(!sent)throw Error('Nothing to read');
- self.postMessage({done:true});
+ if(!sent&&!warm)throw Error('Nothing to read');
 }
 
-self.onmessage=async({data})=>{
- try{await render(data.text,data.voiceId,data.speed);}
- catch(error){
-  self.postMessage({error:error.message?.startsWith('The voice pack')?error.message:
-   'Could not read this lesson with the voice pack. Try a device voice.'});
- }
+// A Read aloud tap can arrive while the first phrase is warming up. Finish
+// the single in-flight session before servicing it from memory.
+let queue=Promise.resolve();
+if(typeof self!=='undefined')self.onmessage=({data})=>{
+ queue=queue.then(async()=>{
+  try{
+   await render(data);
+   self.postMessage(data.warm?{warmed:true}:{done:true});
+  }catch(error){
+   self.postMessage({error:error.message?.startsWith('The voice pack')?error.message:
+    'Could not read this lesson with the voice pack. Try a device voice.'});
+  }
+ });
 };
