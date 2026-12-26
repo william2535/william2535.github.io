@@ -51,7 +51,8 @@ const loopFixtures=[
 const spare={address:24,label:'FINDR demo call point',type:'Manual call point',zone:1};
 const roster=s=>s.youth?s.youth.report.roster:[...loopFixtures,...(s.demoSpare?[spare]:[]),...sentriBenchPoints(s.benchRows,loopFixtures)].sort((a,b)=>a.address-b.address);
 const inventoryKeys=['demo-add-spare','demo-remove-spare'];
-const editable=s=>!s.weekly&&!s.zoneTests.length&&['status','menu','user','user-loop','loop-map','loop-device','loop-status'].includes(s.screen);
+const referenceRole=role=>role==='al3'||role==='al4';
+const editable=s=>!referenceRole(s.role)&&!s.weekly&&!s.zoneTests.length&&['status','menu','user','user-loop','loop-map','loop-device','loop-status'].includes(s.screen);
 const benchAction=k=>['demo-fit-optical','demo-fit-heat','demo-apply-staged'].includes(k)||/^demo-unfit-\d{1,3}$/.test(k);
 const benchAvailable=(s,k)=>{
   if(s.youth||!editable(s))return false;
@@ -87,7 +88,7 @@ const showcaseLamps=['Disablement','Delay','Verify','System Fault','Power Fault'
 const activeTest=(s,z)=>s.zoneTests.includes(z);
 const baseControlAvailable=(s,k)=>inventoryKeys.includes(k)?editable(s):k==='demo-weekly-call-point'
   ?s.role==='al2'&&s.screen==='weekly-active'&&s.weekly&&s.demoSpare&&!s.weeklyTested
-  :k==='demo-sentri-detector'?s.screen==='zone-form'&&!s.weekly&&activeTest(s,s.zone)&&!s.tested.includes(s.zone):true;
+  :k==='demo-sentri-detector'?s.role==='al2'&&s.screen==='zone-form'&&!s.weekly&&activeTest(s,s.zone)&&!s.tested.includes(s.zone):true;
 const backTargets = {
   user:'menu','zone-form':'user','user-system':'user','day-night':'user-system',settings:'menu','settings-system':'settings',
   'user-alarms':'user','alarm-sectors':'user-alarms','alarm-other':'user-alarms',
@@ -102,7 +103,7 @@ const backTargets = {
 };
 
 function initialState(role='al2') {
-  return {role,benchRows:[],zone:1,field:0,testDraft:false,clock:initialClock,clockDraft:null,clockField:0,clockError:false,systemOption:0,zoneTests:[],tested:[],userOption:0,menuOption:0,screen:'status',fault:false,dayExample:false,type:'active',active:'fire',cursor:0,demoSpare:false,weekly:false,weeklyTested:false};
+  return {role,benchRows:[],zone:1,field:0,testDraft:false,clock:initialClock,clockDraft:null,clockField:0,clockError:false,systemOption:0,zoneTests:[],tested:[],userOption:0,menuOption:0,screen:referenceRole(role)?'reference':'status',fault:false,dayExample:false,type:'active',active:'fire',cursor:0,demoSpare:false,weekly:false,weeklyTested:false};
 }
 
 function controlAvailable(state,key){return state.youth&&key.startsWith('demo-')?false:benchAction(key)?key==='demo-unfit-24'?state.demoSpare&&editable(state):benchAvailable(state,key):baseControlAvailable(state,key);}
@@ -149,7 +150,7 @@ function press(state,key) {
   if(role&&role.id!==state.role)return {...state,role:role.id,screen:role.id==='al2'?'menu':role.id==='al1'?'status':'reference',menuOption:0,clockDraft:null,clockError:false};
   if (['demo-normal','demo-fault','demo-fire','demo-disablement','demo-day-snapshot'].includes(key))
     return {...initialState(state.role),fault:key==='demo-fault',dayExample:key==='demo-day-snapshot',sampleActive:key==='demo-fire'?'fire':key==='demo-disablement'?'disablement':null,zoneTests:state.zoneTests,tested:state.tested,clock:state.clock,demoSpare:state.demoSpare,benchRows:state.benchRows,weekly:state.weekly,weeklyTested:state.weeklyTested};
-  if(!controlAvailable(state,key))return state;
+  if(referenceRole(state.role)||!controlAvailable(state,key))return state;
   if(state.screen==='display-test')return key==='sentri-display-finished'?{...state,screen:'status',cursor:0}:state;
   if(state.screen==='clock'&&state.role==='al2'){
     if(key==='quit')return {...state,screen:'settings-system',clockDraft:null,clockError:false};
@@ -264,7 +265,7 @@ function view(state) {
       selectedRow:selected<0?null:selected,current:selected<0?'':lines[selected].slice(2)};
   };
   if(state.role==='al3'||state.role==='al4')return frame(state.role==='al3'?'Panel in Engineering Mode':'Panel in Maintenance Mode',
-    ['Mode identification only.'], 'The exact installer workflows are not included in this manual. Choose Customer mode for fictional walk testing.');
+    ['Mode identification only.'], 'The exact installer workflows are not included in this manual. Choose Customer mode for fictional walk testing and demo device changes. The saved bench is read-only here.');
   if(reportMenus[state.screen]){
     const titles={'user-alarms':'Alarms','user-loop':'Loop',engineering:'Engineering','engineering-system':'System','engineering-versions':'Versions'};
     return frame(titles[state.screen],reportMenus[state.screen].map(([label,target],i)=>
