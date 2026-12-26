@@ -140,8 +140,8 @@
       "kind": "status",
       "order": 6,
       "simulationStatus": "implemented",
-      "summary": "Shows the no-active-fires example.",
-      "access": "Fictional practice",
+      "summary": "With no active fire, View stays open. Load the fictional fire snapshot to browse current zones and devices.",
+      "access": "Fictional read-only practice",
       "aliases": [],
       "sourceRefs": [
         {
@@ -158,8 +158,8 @@
       "kind": "status",
       "order": 7,
       "simulationStatus": "implemented",
-      "summary": "Shows the no-active-alarm example.",
-      "access": "Fictional practice",
+      "summary": "With the mixed fictional snapshot, view its independent pre-alarm; historic fire is not an active alarm.",
+      "access": "Fictional read-only practice",
       "aliases": [],
       "sourceRefs": [
         {
@@ -705,8 +705,8 @@
       "kind": "status",
       "order": 37,
       "simulationStatus": "implemented",
-      "summary": "Reads the no-active-supervisory example.",
-      "access": "Fictional practice",
+      "summary": "With the mixed fictional snapshot, view its independent supervisory condition.",
+      "access": "Fictional read-only practice",
       "aliases": [],
       "sourceRefs": [
         {
@@ -800,9 +800,9 @@
       "label": "Fire alarm condition",
       "kind": "status",
       "order": 42,
-      "simulationStatus": "reference-only",
-      "summary": "Recognise the active fire summary and associated location and zone fields.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Preloaded one- or multi-zone fictional fire display: origin and latest zone, unique zone count. UK header omits German-market device numbering.",
+      "access": "Fictional read-only practice",
       "aliases": [],
       "sourceRefs": [
         {
@@ -854,9 +854,9 @@
       "label": "Alarm condition",
       "kind": "status",
       "order": 45,
-      "simulationStatus": "reference-only",
-      "summary": "This view is separate from the fire alarm condition.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Read the separate fictional pre-alarm zone and point report; no active fire is implied.",
+      "access": "Fictional read-only practice",
       "aliases": [],
       "sourceRefs": [
         {
@@ -872,9 +872,9 @@
       "label": "Supervisory condition",
       "kind": "status",
       "order": 46,
-      "simulationStatus": "reference-only",
-      "summary": "Shows supervisory conditions as distinct from fire and fault conditions.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Read a fictional supervisory zone and point report without changing any protection.",
+      "access": "Fictional read-only practice",
       "aliases": [],
       "sourceRefs": [
         {
@@ -890,9 +890,9 @@
       "label": "Multiple conditions",
       "kind": "status",
       "order": 47,
-      "simulationStatus": "reference-only",
-      "summary": "Recognise mixed active conditions; the separate View menus classify the entries.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Fictional simultaneous non-fire conditions: browse the active alarm, supervisory and fault rows and their separate details.",
+      "access": "Fictional read-only practice",
       "aliases": [],
       "sourceRefs": [
         {
@@ -2790,6 +2790,60 @@
           "sourceId": "engineer",
           "pdfPage": 46,
           "printedPage": "46"
+        }
+      ]
+    },
+    {
+      "id": "status-fire-zone-list",
+      "parentId": "status-fire",
+      "label": "Active fire zones",
+      "kind": "status",
+      "order": 146,
+      "simulationStatus": "implemented",
+      "summary": "Use the simulated More Alarms key to browse the uniquely affected zones.",
+      "access": "Fictional read-only practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "status-fire-point-list",
+      "parentId": "status-fire-zone-list",
+      "label": "Devices in selected fire zone",
+      "kind": "status",
+      "order": 147,
+      "simulationStatus": "implemented",
+      "summary": "Browse all fictional active devices in the highlighted zone.",
+      "access": "Fictional read-only practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "status-fire-detail",
+      "parentId": "status-fire-point-list",
+      "label": "Fire point detail",
+      "kind": "status",
+      "order": 148,
+      "simulationStatus": "implemented",
+      "summary": "Read the selected fictional point state, type, sample value, loop, address, sector and node.",
+      "access": "Fictional read-only practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
         }
       ]
     }

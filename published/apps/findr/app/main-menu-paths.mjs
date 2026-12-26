@@ -18,6 +18,13 @@ const duo='supervisor-demo digit-3 enter', events=duo+' digit-5 enter', types=ev
 const deviceTypes=events+' digit-3 enter', network=events+' digit-6 enter';
 export const reports={
  'advanced-mxpro5':{
+  'status-fire':['practice-role:al1 demo-fire-multi','Level 1 · Fire alarm','home'],
+  'status-fire-zone-list':['practice-role:al1 demo-fire-multi more-alarms','2 Zones in Fire','home'],
+  'status-fire-point-list':['practice-role:al1 demo-fire-multi more-alarms more-alarms right','Fires in Zone 0012','conditionZones'],
+  'status-fire-detail':['practice-role:al1 demo-fire-multi more-alarms more-alarms right down right','Point detail','conditionPoints'],
+  'status-multiple':['practice-role:al1 demo-mixed-status','Level 1 · Multiple conditions','home'],
+  'status-alarm':['practice-role:al1 demo-mixed-status right','1 Zone in Alarm','home'],
+  'status-supervisory':['practice-role:al1 demo-mixed-status down right','1 Zone in Supervisory','home'],
   'operator-main':['menu','Level 2 Menu','home'],
   'operator-test':[testMenu,'Test Menu','main'],
   fires:[mx4+' enter','View Menu 1','main'],

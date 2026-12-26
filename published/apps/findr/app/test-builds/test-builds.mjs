@@ -2879,6 +2879,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
         if(focus)(Array.from(box.querySelectorAll('[data-key]')).find(b=>b.dataset.key===focus)||content.querySelector('[data-key="demo-add-spare"]'))?.focus({preventScroll:true});
       }
     }
+    if(mx){const more=content.querySelector('.mx-printed [data-key="more-alarms"]');if(more)more.disabled=!t.controlAvailable(state,'more-alarms');}
     if(t.controlAvailable)for(const button of content.querySelectorAll('.demo [data-key]'))
       button.hidden=!t.controlAvailable(state,button.dataset.key);
     if(atomicNote){

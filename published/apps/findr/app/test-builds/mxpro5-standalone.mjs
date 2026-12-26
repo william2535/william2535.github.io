@@ -140,6 +140,32 @@ const localCircuits = [
     [`Loop ${i+1} V.Out`,`28.2 V`],[`Loop ${i+1} V.In`,`28.0 V`]]).flat(),
 ];
 const networkNodes=[['1700','WORKSHOP PANEL'],['1701','RECEPTION PANEL']];
+// 680-166 Rev 04 pp.12–13, 16–17, 20: separate, fictional status snapshots.
+const fireSample=[
+ {zone:'0003',location:'TRAINING WORKSHOP',device:'Workshop call point',type:'CALL POINT',loop:'1',address:'041.0',sector:'1',value:'ALARM'},
+ {zone:'0012',location:'TRAINING CORRIDOR',device:'East corridor detector',type:'MULTI.SENSOR',loop:'2',address:'031.0',sector:'2',value:'SAMPLE'},
+ {zone:'0012',location:'TRAINING CORRIDOR',device:'Corridor call point',type:'CALL POINT',loop:'2',address:'042.0',sector:'2',value:'ALARM'},
+];
+const otherSamples={
+ alarm:[{zone:'0020',location:'TRAINING LOBBY',device:'Lobby detector',type:'SMOKE',loop:'3',address:'020.0',sector:'3',value:'SAMPLE',condition:'PRE-ALARM'}],
+ supervisory:[{zone:'0012',location:'TRAINING CORRIDOR',device:'Demo pressure monitor',type:'INPUT MON',loop:'2',address:'043.0',sector:'2',value:'SAMPLE',condition:'SUPERVISORY'}],
+};
+const snapshotKeys={'demo-fire-one':'single','demo-fire-multi':'multiple','demo-mixed-status':'mixed','demo-condition-return':null};
+const fireRecords=s=>s.conditionSample==='single'?fireSample.slice(0,1):s.conditionSample==='multiple'?fireSample:[];
+const groupZones=points=>points.filter((p,i,a)=>a.findIndex(q=>q.zone===p.zone)===i);
+const reportRecords=s=>s.conditionKind==='fire'?fireRecords(s):otherSamples[s.conditionKind]||[];
+const reportZoneRows=s=>groupZones(reportRecords(s));
+const reportPointRows=s=>reportRecords(s).filter(p=>p.zone===reportZoneRows(s)[s.conditionZone]?.zone);
+const conditionScreens=new Set(['conditionZones','conditionPoints','conditionDetail']);
+const sampleControl=s=>s.site==='bench'&&!s.onTest.length&&!s.pointTest&&(['home','main','level1','commission1','view1','view2','faultZones','faultInputs','faultDetail','disabledBenchView'].includes(s.screen)||conditionScreens.has(s.screen));
+const startCondition=(s,kind,from)=>({...s,screen:'conditionZones',conditionKind:kind,conditionFrom:from,conditionZone:0,conditionPoint:0,entry:''});
+const conditionNames={fire:'Fires',alarm:'Alarms',supervisory:'Supervisory'};
+const moreAvailable=s=>fireRecords(s).length>0&&(s.screen==='home'||s.screen==='conditionZones'&&s.conditionKind==='fire');
+const mixedRows=s=>[
+ ['alarm','1 Zone in Alarm'],['supervisory','1 Zone in Supervisory'],
+ ['fault',groupZones(activeFaults(s)).length+' Zones in Fault'],
+ ...(disabledBench(s).length?[['disabled','1 Zone with Inputs Disabled']]:[]),
+];
 const statusSignals = {
   FIRES:'No active fire events in this scenario.',
   ALARMS:'No active alarm or pre-alarm in this scenario.',
@@ -151,9 +177,9 @@ const numbered = value => String(value).padStart(4,'0');
 
 const demoControls=new Set(['demo-add-spare','demo-remove-spare']);
 const demoScreens=new Set(['home','main','level1','commission1','loopMenu','loopList']);
-const canChangeSpare=s=>s.site!=='library'&&demoScreens.has(s.screen)&&!s.onTest.length&&!s.pointTest;
+const canChangeSpare=s=>!s.conditionSample&&s.site!=='library'&&demoScreens.has(s.screen)&&!s.onTest.length&&!s.pointTest;
 function initialState(role='al2') {
-  return {role,site:'bench',libraryMissing:false,libraryLog:[],benchInventory:readBenchInventory(),loop:0,pointPage:0,pointIndex:0,zoneLabels:['TRAINING WORKSHOP','TRAINING CORRIDOR','TRAINING LOBBY'],contrast:5,clock:[...clockBase],onTest:[],struck:[],testParent:'main',screen:'home',row:0,column:0,faultIndex:0,faultPoint:0,faultReturn:'home',eventIndex:0,fireOnly:false, entry:'', feedback:''};
+  return {role,site:'bench',conditionSample:null,mixedRow:0,libraryMissing:false,libraryLog:[],benchInventory:readBenchInventory(),loop:0,pointPage:0,pointIndex:0,zoneLabels:['TRAINING WORKSHOP','TRAINING CORRIDOR','TRAINING LOBBY'],contrast:5,clock:[...clockBase],onTest:[],struck:[],testParent:'main',screen:'home',row:0,column:0,faultIndex:0,faultPoint:0,faultReturn:'home',eventIndex:0,fireOnly:false, entry:'', feedback:''};
 }
 
 function movePointer(grid, state, key) {
@@ -182,10 +208,38 @@ function press(previous, key) {
     return previous;
   }
   const faults=activeFaults(state);
+  if(Object.hasOwn(snapshotKeys,key)){
+    if(!sampleControl(state))return previous;
+    return {...state,conditionSample:snapshotKeys[key],mixedRow:0,screen:'home',row:0,column:0,entry:'',feedback:''};
+  }
+  if(key==='more-alarms'){
+    if(!moreAvailable(state))return previous;
+    if(screen==='home')return startCondition(state,'fire','home');
+    return {...state,conditionZone:(state.conditionZone+1)%reportZoneRows(state).length,conditionPoint:0};
+  }
+  if(conditionScreens.has(screen)&&!key.startsWith('practice-role:')){
+    const zones=reportZoneRows(state),points=reportPointRows(state);
+    if(key==='esc'||key==='left'){
+      if(screen==='conditionDetail')return {...state,screen:'conditionPoints'};
+      if(screen==='conditionPoints')return {...state,screen:'conditionZones'};
+      const from=state.conditionFrom;
+      return selectMenu(state,from,from==='view2'?1:0,from==='view1'&&state.conditionKind==='alarm'?2:0);
+    }
+    if(scrollKeys.includes(key)){
+      const d=key==='up'?-1:1;
+      if(screen==='conditionZones')return {...state,conditionZone:bound(state.conditionZone+d,zones.length-1),conditionPoint:0};
+      if(screen==='conditionPoints')return {...state,conditionPoint:bound(state.conditionPoint+d,points.length-1)};
+    }
+    if(key==='right'){
+      if(screen==='conditionZones'&&points.length)return {...state,screen:'conditionPoints',conditionPoint:0};
+      if(screen==='conditionPoints'&&points.length)return {...state,screen:'conditionDetail'};
+    }
+    return previous;
+  }
   if(['disableMenu','enableMenu','modeZones','modeChoice','modePoints','disabledBenchView'].includes(screen)&&key==='esc'){
     if(screen==='modePoints'||screen==='modeChoice')return {...state,screen:'modeZones',modeField:1,modeIndex:0};
     if(screen==='modeZones')return selectMenu(state,state.modeAction==='enable'?'enableMenu':'disableMenu');
-    if(screen==='disabledBenchView')return selectMenu(state,'view1',1,0);
+    if(screen==='disabledBenchView')return state.disabledReturn==='home'?selectMenu({...state,disabledReturn:null},'home'):selectMenu(state,'view1',1,0);
     return selectMenu(state,state.modeRoot,state.modeRoot==='commission1'?1:0,state.modeAction==='enable'?2:1);
   }
   if(screen==='modeZones'){
@@ -231,7 +285,7 @@ function press(previous, key) {
   }
   if(key==='demo-library'||key==='demo-bench'){
     const site=key==='demo-library'?'library':'bench';
-    if(site===state.site||state.onTest.length||state.pointTest)return state;
+    if(site===state.site||state.conditionSample||state.onTest.length||state.pointTest)return state;
     return {...initialState(state.role),site,benchInventory:state.benchInventory,
       libraryMissing:state.libraryMissing,libraryLog:state.libraryLog};
   }
@@ -386,6 +440,14 @@ function press(previous, key) {
   }
   if (screen === 'home') {
     if (key === 'menu') return selectMenu(state,root(state));
+    if(state.conditionSample==='mixed'){
+      const rows=mixedRows(state),kind=rows[Math.min(state.mixedRow,rows.length-1)][0];
+      if(scrollKeys.includes(key))return {...state,mixedRow:bound(state.mixedRow+(key==='up'?-1:1),rows.length-1)};
+      if(key==='right')return kind==='fault'?{...state,screen:'faultZones',faultReturn:'home',faultIndex:0}:
+        kind==='disabled'?{...state,screen:'disabledBenchView',disabledReturn:'home',modeIndex:0}:startCondition(state,kind,'home');
+      return previous;
+    }
+    if(fireRecords(state).length&&key==='right')return startCondition(state,'fire','home');
     if (key === 'right') return {...state,screen:'faultZones',faultReturn:'home',faultIndex:0};
     return state;
   }
@@ -408,6 +470,8 @@ function press(previous, key) {
       if(state.onTest.length||state.pointTest)return {...state,feedback:'Finish the existing fictional test before changing practice access.'};
       return {...state,screen:'commissionPrompt',commissionReturn:{screen,row:state.row,column:state.column}};
     }
+    if(state.conditionSample&&['main','level1','commission1','commission2','commission3'].includes(screen)&&!['VIEW','STATUS','EXIT'].includes(selected))
+      return {...state,feedback:'This is a read-only condition snapshot. Return to the training bench to make changes.'};
     if(selected==='STATUS')return selectMenu(state,'home');
     if(selected==='EXIT'&&screen==='commission1')return selectMenu({...state,role:'al2',entry:'',pointTest:null},'main');
     if(state.site==='library'&&(
@@ -438,7 +502,7 @@ function press(previous, key) {
     }
     if(['disableMenu','enableMenu'].includes(screen)&&selected==='ZONE/INPUTS')
       return {...state,screen:'modeZones',modeField:0,modeIndex:0};
-    if(state.site==='bench'&&screen==='view1'&&selected==='DISABLED')return {...state,screen:'disabledBenchView',modeIndex:0};
+    if(state.site==='bench'&&screen==='view1'&&selected==='DISABLED')return {...state,screen:'disabledBenchView',disabledReturn:'view1',modeIndex:0};
     if(screen==='commission1'&&selected==='ZONES')return {...selectMenu(state,'zonesConfig'),index:0};
     if(screen==='commission1'&&selected==='LOOPS')return selectMenu(state,'loopSelect');
     if(screen==='loopSelect')return selectMenu({...state,loop:state.column},'loopMenu');
@@ -469,6 +533,9 @@ function press(previous, key) {
     if (screen==='panelInfo' && selected==='NETWORK-HARDWARE') return {...state,screen:'networkHardware',index:0};
     if (screen==='software') return {...state,screen:'softwareDetails',softwareCard:selected,index:0};
     if (Object.hasOwn(listViews,selected)) return {...state,screen:'browseZones',browse:selected,index:0};
+    if(screen==='view1'&&selected==='FIRES'&&fireRecords(state).length)return startCondition(state,'fire','view1');
+    if(screen==='view1'&&selected==='ALARMS'&&state.conditionSample==='mixed')return startCondition(state,'alarm','view1');
+    if(screen==='view2'&&selected==='SUPERVISORY'&&state.conditionSample==='mixed')return startCondition(state,'supervisory','view2');
     if (Object.hasOwn(statusSignals,selected)) return {...state,feedback:statusSignals[selected]};
     if (selected === 'Next Menu') return selectMenu(state,screen === 'view1' ? 'view2' : 'view1');
     if (selected === 'FAULTS') return {...state,screen:'faultZones',faultReturn:'view1',faultIndex:0};
@@ -525,7 +592,7 @@ function view(state) {
   const {screen} = state;
   const faults=activeFaults(state);
   const output = (title,lines,note,extra={}) => ({title,lines,indicators:indicators.map(i=>i.label==='Test'?{...i,active:state.onTest.length>0||Boolean(state.pointTest)}:
-    i.label==='Disable'?{...i,active:disabledBench(state).length>0}:i),note:state.feedback || note,lcdContrast:state.contrast,...extra});
+    i.label==='Disable'?{...i,active:disabledBench(state).length>0}:i.label==='Fire'?{...i,active:fireRecords(state).length>0}:i.label==='Fault'?{...i,active:faults.length>0}:i),note:state.feedback || note,lcdContrast:state.contrast,...extra});
   if(screen==='commissionPrompt')return output('FINDR · Level 3 practice',['Start fictional engineer mode?','✓ Confirm   ESC Cancel','No real access code requested.'],'Training-only confirmation. Your fictional panel inventory and saved clock are retained.');
   if(screen==='displayTest')return output('LCD & KEY TEST',[
     state.displayKey===null?'Press an arrow, ✓ or a digit.':'KEY: '+state.displayKey,
@@ -538,6 +605,28 @@ function view(state) {
   if(screen==='home'&&state.site==='library')return output('FINDR LIBRARY · DEMO',fault?
     ['ZONE '+fault.zone+'   '+fault.fault,fault.location,fault.device.toUpperCase(),'1 Zone in Fault   More >']:
     ['FINDR LIBRARY','NORMAL','No active faults'], 'Use the fictional site controls to apply a fault or restore the detector.');
+  if(screen==='home'&&fireRecords(state).length){
+    const records=fireRecords(state),first=records[0],last=records.at(-1),total=groupZones(records).length;
+    return output('Level '+state.role.slice(2)+' · Fire alarm',['FIRE STARTED IN ZONE '+first.zone,first.location,
+      first.device+' <'+first.type+'>',total+(total===1?' Zone in Fire · Zone ':' Zones in Fire · Last Zone ')+last.zone,last.location],
+      'Preloaded fictional fire display. MORE ALARMS shows the active zone list; no real alarm or output is operated.');
+  }
+  if(screen==='home'&&state.conditionSample==='mixed'){
+    const rows=mixedRows(state),p=otherSamples.supervisory[0];
+    return output('Level '+state.role.slice(2)+' · Multiple conditions',['ZONE '+p.zone+' SUPERVISORY',p.location,p.device+' ('+p.type+')',
+      ...rows.map((r,i)=>cursor(i===state.mixedRow,r[1]+'  More >'))],
+      'Fictional non-fire conditions. Use ↑/↓ and → to inspect the highlighted condition independently. Active fire has its own priority display.');
+  }
+  if(conditionScreens.has(screen)){
+    const kind=state.conditionKind,zones=reportZoneRows(state),points=reportPointRows(state),z=zones[state.conditionZone],p=points[state.conditionPoint];
+    const note='Preloaded read-only fictional condition. ← or ESC returns to the same selection.';
+    if(screen==='conditionZones')return output(zones.length+(zones.length===1?' Zone ':' Zones ')+(kind==='fire'?'in Fire':kind==='alarm'?'in Alarm':'in Supervisory'),
+      ['ZONE   LOCATION',...listWindow(zones,state.conditionZone,(q,i)=>cursor(i===state.conditionZone,q.zone+'  '+q.location)),'More >'],
+      note+(kind==='fire'?' MORE ALARMS or ↑/↓ browses zones. → opens devices.':' ↑/↓ browses zones; → opens devices.'));
+    if(screen==='conditionPoints')return output(conditionNames[kind]+' in Zone '+z.zone,['DEVICE TEXT',...listWindow(points,state.conditionPoint,(q,i)=>cursor(i===state.conditionPoint,q.device)),'More >'],note+' → shows the point detail.');
+    return output('Point detail · Zone '+z.zone,[p.device,'STATE: '+(kind==='fire'?'FIRE ALARM':p.condition),'TYPE: '+p.type+' · VALUE: '+p.value,
+      'LOOP '+p.loop+'  ADDRESS '+p.address,'SECTOR '+p.sector+'  NODE 1'],note);
+  }
   if (screen === 'home') return output('Level '+state.role.slice(2)+' · Training display', [
     `ZONE ${faults[0].zone}   ${faults[0].fault}`,
     faults[0].location, faults[0].device.toUpperCase(),
@@ -718,7 +807,7 @@ export const trainer = {
   id:'mxpro5',menuMapId:'advanced-mxpro5', title:'Advanced MxPro 5 · MX-5404', category:'Fire', packId:'advanced-fire',
   scope:'UK MX-5404 fascia, Levels 1–3, and fictional zone tests and loop records. Fit simulated devices below the panel and enrol them from the keypad. No real equipment is connected.',
   fascia:'mxpro5',
-  roles,controlAvailable:(s,key)=>key==='demo-library'?s.site!=='library'&&!s.onTest.length&&!s.pointTest:
+  roles,controlAvailable:(s,key)=>Object.hasOwn(snapshotKeys,key)?sampleControl(s)&&(key!=='demo-condition-return'||Boolean(s.conditionSample)):key==='more-alarms'?moreAvailable(s):key==='demo-library'?!s.conditionSample&&s.site!=='library'&&!s.onTest.length&&!s.pointTest:
     key==='demo-bench'?s.site==='library'&&!s.onTest.length&&!s.pointTest:
     key==='demo-library-fault'||key==='demo-library-restore'?s.site==='library'&&!s.onTest.length&&!s.pointTest&&(s.libraryMissing===(key==='demo-library-restore')):
     key==='demo-remove-spare'?false:demoControls.has(key)?canChangeSpare(s):key==='demo-display-idle'?s.screen==='displayTest':key==='sample-detector'?(s.screen==='testZones'&&s.onTest.includes(s.testRow)):key==='demo-loop-spare'?false:true,
@@ -736,6 +825,11 @@ export const trainer = {
   controls:[
     {id:'menu',label:'MENU'}, {id:'up',label:'↑'}, {id:'down',label:'↓'},
     {id:'left',label:'←'}, {id:'right',label:'→'}, {id:'enter',label:'✓'}, {id:'esc',label:'ESC'},
+    {id:'more-alarms',label:'MORE ALARMS'},
+    {id:'demo-fire-one',label:'Load one fictional fire event',demo:true},
+    {id:'demo-fire-multi',label:'Load multiple fictional fire events',demo:true},
+    {id:'demo-mixed-status',label:'Load mixed non-fire conditions',demo:true},
+    {id:'demo-condition-return',label:'Return to fault bench',demo:true},
     {id:'demo-library',label:'Open Library practice site',demo:true},
     {id:'demo-bench',label:'Return to training bench',demo:true},
     {id:'demo-library-fault',label:'Simulate missing Library detector',demo:true},
@@ -748,6 +842,9 @@ export const trainer = {
     ...Array.from({length:10},(_,i)=>({id:'digit-'+i,label:String(i)})),
   ],
   workflows:[
+    {mapNode:'status-fire-detail',label:'Inspect current fictional fire events',description:'Load the multiple-fire example and select MORE ALARMS. Browse zones and devices, then inspect the selected point. The historic fire log is separate.',pdfPage:13},
+    {mapNode:'status-multiple',label:'Compare simultaneous non-fire conditions',description:'Load the mixed condition example and browse the highlighted status row. Pre-alarm, supervisory and faults remain distinct.',pdfPage:17},
+    {mapNode:'status-supervisory',label:'Read a supervisory sample',description:'From the mixed example open the supervisory row. Compare the zone and read-only point information.',pdfPage:17},
     {mapNode:'commission-setup',label:'Inspect the commissioning Setup list',description:'Open SETUP on Commission Menu 2. Scroll the documented fields and compare the read-only Network, Panel Zone, service contact and next-service views. Reference rows have no action.',pdfPage:51,sourceUrl:engineerManual+'#page=51'},
     {mapNode:'commission-setup-config',label:'Compare protocol and checksum',description:'Open Setup → Config Data and press → to compare the sample configuration checksum. There is no protocol switch or erase operation.',pdfPage:53,sourceUrl:engineerManual+'#page=53'},
     {mapNode:'commission-panel',label:'Browse the internal circuit register',description:'Open PANEL on Commission Menu 3. Browse the fictional circuit table and inspect a selected record without making any circuit changes.',pdfPage:54,sourceUrl:engineerManual+'#page=54'},
@@ -778,7 +875,7 @@ export const trainer = {
     {label:'Read the alarm counter',description:'View a fictional historical count without changing anything on the panel.',pdfPage:25},
   ],
   benchRoster:s=>s.site==='bench'?userDevices(s).map(r=>({id:r.id,name:r.name,address:mx5DeviceKey(r.loop,r.address),status:benchDeviceStatus(r),canRemove:r.fitted&&canChangeSpare(s)})):null,
-  reset:s=>s.site==='library'?{...initialState(),site:'library',benchInventory:s.benchInventory}:
+  reset:s=>s.conditionSample?{...s,conditionSample:null,mixedRow:0,screen:'home',entry:'',feedback:''}:s.site==='library'?{...initialState(),site:'library',benchInventory:s.benchInventory}:
     {...initialState(),libraryMissing:s.libraryMissing,libraryLog:s.libraryLog},
   initialState, press, view, savedPractice,
 };

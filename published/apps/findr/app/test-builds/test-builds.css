@@ -86,6 +86,7 @@ input,textarea{width:100%;min-height:44px;padding:.65rem;border:1px solid #6e6b5
 .mx-leds li{background:#272b30;border-radius:4px;font-size:clamp(6px,1.15vw,10px);color:#e1e1e1;padding:2px 3px;line-height:1.1}
 .mx-leds li b{flex:none;width:8px;height:5px;border-radius:2px}
 .mx-printed{display:grid;text-align:right;gap:3px;color:#bfc5c9;font:600 clamp(5px,1vw,8px)/1.05 system-ui}
+.mx-printed button{min-height:24px;padding:3px 4px;background:#313338;color:#fff;border:1px solid #8b9092;border-radius:3px;text-align:center;font:inherit}.mx-printed button:disabled{opacity:.65;color:#bfc5c9}.mx-printed button:focus-visible{outline:2px solid #ffe03e;outline-offset:2px}
 .mx-keydeck{display:grid;gap:4px;justify-items:center;min-width:0}
 .mx-arrows,.mx-digits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,158px);gap:2px}
 .mx-arrows{border:1px solid #b6b7b7;border-radius:50%;padding:3px}

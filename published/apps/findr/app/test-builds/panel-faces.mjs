@@ -9,7 +9,7 @@ export function mxproFascia() {
         <div class="lcd mx-lcd" role="status" aria-live="polite" aria-atomic="true"></div>
         <div class="mx-status">
           <ul class="leds mx-leds" role="list" aria-label="Simulated indicators"></ul>
-          <div class="mx-printed" aria-label="Panel labels, not interactive"><span>MORE ALARMS</span><span>MUTE</span><span>SILENCE</span><span>RESET</span><span>LED TEST</span></div>
+          <div class="mx-printed" aria-label="Panel status controls">${key('more-alarms','MORE ALARMS','More alarms')}<span>MUTE</span><span>SILENCE</span><span>RESET</span><span>LED TEST</span></div>
         </div>
       </div>
       <div class="mx-keydeck">
