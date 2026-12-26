@@ -3077,3 +3077,15 @@ button.iq145-tab{cursor:pointer;touch-action:manipulation}
 .vp-note{min-height:2.5em;font-size:.9rem;color:#ddd;border-left:3px solid #ffe03e;padding-left:8px}
 .vp-scenarios{margin-top:12px}.vp-scenarios button[aria-pressed=true]{background:#ffe03e;color:#121212;border-color:#ffe03e}
 @media(max-width:450px){.vp-pickers{grid-template-columns:1fr}.vp-inner{padding:6px}.vp-inner-top{padding:5px}.vp-indicator-deck{grid-template-columns:49px minmax(0,1fr) 49px;gap:3px}.vp-display{font-size:10px;min-height:112px}.vp-lamp{font-size:6px}.vp-keyboard{grid-template-columns:minmax(0,1fr) 40px}.vp-qwerty>div{gap:1px}.vp-inert{font-size:7px}.vp-control-band{padding:5px 3px}.vp-function button{min-height:40px;padding:2px}.vp-outer{width:min(100%,320px)}}
+
+/* Plus: compact optional assistance, separate from simulated panel hardware. */
+.vp-assist{width:min(100%,760px);margin:10px auto 4px;color:var(--text,#f5f6f9);font-size:.9rem}
+.vp-assist details{border:1px solid #a98c38;border-radius:12px;background:rgba(15,19,24,.55);padding:10px}
+.vp-assist summary{cursor:pointer;font-weight:700;color:#ffe03e;padding:4px}
+.vp-assist p{margin:7px 0;line-height:1.45;overflow-wrap:anywhere}
+.vp-assist-path{font-weight:700}
+.vp-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px}
+.vp-shortcuts button,.vp-assist [data-plus-edit-tools] button{min-height:42px;border:1px solid #a98c38;border-radius:8px;background:transparent;color:#ffe03e;padding:8px;text-align:left;white-space:normal}
+.vp-shortcuts button:disabled{opacity:.4;cursor:default}
+.vp-assist [data-plus-edit-tools]{margin:8px 0}
+.vp-function button[data-current]:not([data-current=""]):not(:disabled){border-color:#ffe03e;box-shadow:inset 0 -2px #ffe03e}

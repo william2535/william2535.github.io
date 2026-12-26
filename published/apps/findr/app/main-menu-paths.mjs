@@ -18,6 +18,23 @@ const duo='supervisor-demo digit-3 enter', events=duo+' digit-5 enter', types=ev
 const deviceTypes=events+' digit-3 enter', network=events+' digit-6 enter';
 export const reports={
  'gent-vigilon-plus':{
+  "modify":["practice-role:al2 menu f2 f4 enter f4 f1", "Modify", "home", "menu"],
+  "edit-label":["practice-role:al2 menu f2 f4 enter f4 f1 f1", "Modify Label", "home", "menu"],
+  "edit-device":["practice-role:al2 menu f2 f4 enter f4 f1 f1 f3", "Edit device label", "home", "menu"],
+  "edit-device-loop":["practice-role:al2 menu f2 f4 enter f4 f1 f1 f3 digit-1 digit-2 f2", "Edit device loop", "home", "menu"],
+  "edit-device-text":["practice-role:al2 menu f2 f4 enter f4 f1 f1 f3 digit-1 digit-2 f2 digit-1 f2", "Edit label", "home", "menu"],
+  "edit-io-line":["practice-role:al2 menu f2 f4 enter f4 f1 f1 f2", "Edit I/O line", "home", "menu"],
+  "edit-io-device":["practice-role:al2 menu f2 f4 enter f4 f1 f1 f2 digit-2 f3", "Edit I/O device", "home", "menu"],
+  "edit-io-loop":["practice-role:al2 menu f2 f4 enter f4 f1 f1 f2 digit-2 f3 digit-2 digit-1 f2", "Edit I/O loop", "home", "menu"],
+  "edit-io-text":["practice-role:al2 menu f2 f4 enter f4 f1 f1 f2 digit-2 f3 digit-2 digit-1 f2 digit-2 f2", "Edit label", "home", "menu"],
+  "edit-zone":["practice-role:al2 menu f2 f4 enter f4 f1 f1 f4 f1", "Edit zone label", "home", "menu"],
+  "edit-zone-text":["practice-role:al2 menu f2 f4 enter f4 f1 f1 f4 f1 digit-2 f2", "Edit label", "home", "menu"],
+  "edit-local":["practice-role:al2 menu f2 f4 enter f4 f1 f1 f4 f2", "Edit local label", "home", "menu"],
+  "edit-local-text":["practice-role:al2 menu f2 f4 enter f4 f1 f1 f4 f2 f2", "Edit label", "home", "menu"],
+  "edit-custom":["practice-role:al2 menu f2 f4 enter f4 f1 f1 f4 f3", "Edit custom label", "home", "menu"],
+  "edit-custom-text":["practice-role:al2 menu f2 f4 enter f4 f1 f1 f4 f3 f2", "Edit label", "home", "menu"],
+  "active-node":["practice-role:al2 menu f3 f1 f4", "Active on node", "home", "menu"],
+  "history-node":["practice-role:al2 menu f3 f2 digit-1 f4", "Historic node", "home", "menu"],
   "control":["practice-role:al3 demo-scenario:service demo-authorise-service menu f1", "Control", "home", "menu"],
   "control-menu":["practice-role:al3 demo-scenario:service demo-authorise-service menu f1 f4 enter", "Control \u00b7 Engineer", "home", "menu"],
   "control-disable":["practice-role:al3 demo-scenario:service demo-authorise-service menu f1 f4 enter f2", "Disable", "home", "menu"],
