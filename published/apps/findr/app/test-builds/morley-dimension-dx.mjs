@@ -30,7 +30,7 @@ const textKeys=[
  ['NORTH','SOUTH','EAST','WEST','WING','ROOM','FLOOR','CORRIDOR','RECEPTION','STAIRCASE','LANDING','BASEMENT','0'],
  [...' -1'],[...'ABC2'],[...'DEF3'],[...'GHI4'],[...'JKL5'],[...'MNO6'],[...'PQRS7'],[...'TUV8'],[...'WXYZ9'],
 ];
-const controlAvailable=(s,key)=>benchAction(key)?benchAvailable(s,key):spareKeys.includes(key)?canChangeSpare(s):isText(s)?!key.startsWith('demo-'):key==='nine'?['clockTime','clockDate','setupDate','learnConfirm'].includes(s.screen):
+const controlAvailable=(s,key)=>benchAction(key)?benchAvailable(s,key):spareKeys.includes(key)?canChangeSpare(s):isText(s)?!key.startsWith('demo-'):key==='nine'?['clockTime','clockDate','setupDate','learnConfirm'].includes(s.screen)||(s.screen==='summary'&&s.disabledSample):
   key==='zero'?['clockTime','clockDate'].includes(s.screen):key==='demo-detector'?s.screen==='zoneState'&&s.onTest.includes(s.testZone):
   key==='demo-spare'?s.role==='al3'&&s.screen==='loopMenu':true;
 const points = [
@@ -41,15 +41,25 @@ const archived = [
   {time:'10:32',text:'DEVICE FAULT CLEARED'},
   {time:'09:56',text:'NO REPLY FROM DEVICE'},
 ];
-const log = fault => fault
+// Read-only example records. Loading the sample does not disable anything.
+const disabledPanel=[{time:'12:19',text:'DISABLE FAULT RELAYS'}];
+const disabledZones=[
+ {zone:'02',location:'DEMO WEST LOBBY',full:true,time:'12:17',points:[]},
+ {zone:'04',location:'DEMO EAST CORRIDOR',full:false,time:'12:15',points:[
+  {address:'019',type:'OPT',time:'12:15',text:'DEMO OFFICE DOOR'},
+  {address:'020',type:'OPT',time:'12:14',text:'DEMO STORE ROOM'}]},
+];
+const disabledRecords=[...disabledPanel.map(r=>({...r,meta:''})),...disabledZones.flatMap(z=>z.full?[{time:z.time,text:'DISABLE FULL ZONE · Z'+z.zone,meta:'Z'+z.zone}]:z.points.map(p=>({...p,meta:'Z'+z.zone+' L1 A'+p.address+' '+p.type})))];
+const disabledLog=disabledRecords.map(r=>({time:r.time,text:r.meta? r.meta+' · '+r.text:r.text}));
+const log = (fault,disabledSample=false) => disabledSample?[...disabledLog,...archived]:fault
   ? [...points.map(item=>({time:item.time,text:'NO REPLY FROM DEVICE'})),...archived] : archived;
 const padded = (number,width) => String(number).padStart(width,'0');
 
 function initialState(role='al1') {
-  return {role,readOnly:false,onTest:[],tested:[],learned:false,spareOnLoop:false,testZone:1,testPick:false,screen:'normal',fault:false,index:0,clock:initialClock,dateFormat:0,zoneLabels:{},deviceLabels:{},benchLabels:{},benchRows:[]};
+  return {role,readOnly:false,onTest:[],tested:[],learned:false,spareOnLoop:false,testZone:1,testPick:false,screen:'normal',fault:false,disabledSample:false,disabledZoneIndex:0,index:0,clock:initialClock,dateFormat:0,zoneLabels:{},deviceLabels:{},benchLabels:{},benchRows:[]};
 }
 const go = (state,screen,index=0) => ({...state,screen,index});
-const status = state => state.fault ? 'summary' : 'normal';
+const status = state => state.fault||state.disabledSample ? 'summary' : 'normal';
 const readScreens=['devices','log','viewFaults','viewFaultText','disabled','service','count','volts','version'];
 const moreScreens=['count','volts','version'];
 const pageOne=[['1','Devices'],['2','Log'],['3','Faults'],['4','Disabled'],['5','Service Info']];
@@ -189,8 +199,30 @@ function press(state,key) {
     if(key==='demo-detector')return {...state,tested:[...new Set([...state.tested,state.testZone])]};
   }
   if(screen==='stopConfirm'&&state.role==='al2'&&key==='enter')return {...go(state,'zonesMenu'),onTest:[],tested:[]};
-  if (key==='demo-normal') return {...go(state,'normal'),fault:false};
-  if (key==='demo-fault') return {...go(state,'zone'),fault:true};
+  if (key==='demo-normal') return {...go(state,'normal'),fault:false,disabledSample:false};
+  if (key==='demo-fault') return {...go(state,'zone'),fault:true,disabledSample:false};
+  if (key==='demo-disabled') return {...go(state,'summary'),fault:false,disabledSample:true,disabledZoneIndex:0};
+  if(state.disabledSample){
+    if(screen==='summary'&&(key==='nine'||key==='enter'))return go(state,'disabledTotals');
+    if(screen==='disabledTotals'){
+      if(key==='right')return go(state,'disabledPanel');
+      if(key==='down')return go(state,'disabledZones');
+      if(key==='back'||key==='left')return go(state,'summary');
+      return state;
+    }
+    if(screen==='disabledPanel'&&(key==='left'||key==='back'))return go(state,key==='back'?'summary':'disabledTotals');
+    if(screen==='disabledZones'){
+      if(key==='right'&&!disabledZones[index].full)return {...go(state,'disabledPoints'),disabledZoneIndex:index};
+      if(key==='left'||key==='back')return go(state,key==='back'?'summary':'disabledTotals');
+    }
+    if(screen==='disabledPoints'&&(key==='left'||key==='back'))return go(state,key==='back'?'summary':'disabledZones',key==='back'?0:state.disabledZoneIndex);
+    if(screen==='disabledPanel'||screen==='disabledZones'||screen==='disabledPoints'||screen==='disabled'){
+      if(key==='up'||key==='down'){
+        const count=screen==='disabledPanel'?disabledPanel.length:screen==='disabledZones'?disabledZones.length:screen==='disabledPoints'?disabledZones[state.disabledZoneIndex].points.length:disabledRecords.length;
+        return {...state,index:Math.max(0,Math.min(count-1,index+(key==='down'?1:-1)))};
+      }
+    }
+  }
   if (key==='demo-menu') return {...go(state,'readMenu'),readOnly:true};
   if (key==='back') {
     if(screen==='learnConfirm')return {...go(state,'loopMenu'),learnNotice:'Learn cancelled. Stored inventory unchanged.'};
@@ -241,7 +273,7 @@ function press(state,key) {
   if (screen==='viewFaults' && fault && key==='right') return go(state,'viewFaultText',index);
   if (screen==='viewFaultText' && key==='left') return go(state,'viewFaults',index);
   if (key!=='up' && key!=='down') return state;
-  const length=screen==='editDevices'?editableRows(state).length:screen==='devices'?stored(state).length:screen==='volts'?voltageSamples.length:screen==='log'?log(fault).length:(fault && (screen==='zone'||screen==='viewFaults'))?points.length:0;
+  const length=screen==='editDevices'?editableRows(state).length:screen==='devices'?stored(state).length:screen==='volts'?voltageSamples.length:screen==='log'?log(fault,state.disabledSample).length:(fault && (screen==='zone'||screen==='viewFaults'))?points.length:0;
   if (!length) return state;
   return {...state,index:Math.min(length-1,Math.max(0,index+(key==='up'?-1:1)))};
 }
@@ -252,6 +284,7 @@ function view(state) {
     {label:'Power',active:true,color:'green'},
     {label:'Fire',active:false,color:'red'},
     {label:'Fault',active:fault,color:'yellow'},
+    {label:'Disablement',active:state.disabledSample,color:'yellow'},
     {label:'Test',active:state.onTest.length>0,color:'yellow'},
   ];
   const display = (title,lines,note,selectedRow=null,current='') => ({title,lines,note:state.deviceNotice||note,indicators,selectedRow,current});
@@ -261,6 +294,28 @@ function view(state) {
   const now=df.toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'})+' '+[...dateOrder,'20'+yy].join('/')+' '+printTime(clock.time)+':00';
   if (screen==='normal') return display('Normal display',[now,'All devices inside working limits'],
     'Load a fictional zone fault or start the already-authorised read-only menu exercise.');
+  if(screen==='summary'&&state.disabledSample)return {...display('Status summary',[
+    'FIRES:0  FAULTS:0','<DISABLED:'+disabledRecords.length+'>  IN TEST:'+state.onTest.length+'  9:Details'],
+    'Fictional pre-existing disablement records selected; no setting is changed.',1,'Disabled records'),numericKeys:['nine']};
+  if(screen==='disabledTotals')return display('Disablement summary',[
+    'TOTAL PANEL DISABLED: '+disabledPanel.length+'  →:Panel Events',
+    'TOTAL ZONES DISABLED: '+disabledZones.length+'  ↓:Zone Details'],
+    'Separate panel-wide events from affected zones in this read-only example.');
+  if(screen==='disabledPanel'){
+    const r=disabledPanel[index];
+    return display('Panel disablements',['DISABLED '+padded(index+1,2)+'/'+padded(disabledPanel.length,2)+' '+r.time,r.text],
+      'Fictional readout. Left returns to counts; X returns to status.');
+  }
+  if(screen==='disabledZones'){
+    const z=disabledZones[index];
+    return display('Zone disablements',['DISABLED ZONE '+z.zone+' '+padded(index+1,2)+'/'+padded(disabledZones.length,2),z.location+' · '+(z.full?'ZONE FULLY DISABLED':'→:Device Details')],
+      'Full zone vs partially affected zone. Up/Down browses; Right opens the partial zone’s fictional points.');
+  }
+  if(screen==='disabledPoints'){
+    const z=disabledZones[state.disabledZoneIndex],r=z.points[index];
+    return display('Point disablements',['DISABLED '+padded(index+1,2)+'/'+padded(z.points.length,2)+' Z'+z.zone+' L1 A'+r.address+' '+r.type+' '+r.time,r.text],
+      'Read-only fictional point records; Left returns to the same zone.');
+  }
   if (screen==='summary') return display('Status summary',['FIRES:0   <FAULTS:2>','DISABLED:0   IN TEST:'+state.onTest.length],
     'The summary counts describe the demo only. Use the Zone fault sample to revisit the latest device.',0,'Faults: 2');
   if(screen==='readMenu')return {...display('Read-only menu exercise',['5:View Mode'],'This shortcut opens the sample reports only and does not change the practice access mode.',0,'View Mode'),options:[['5','View Mode']],selectedOption:'5'};
@@ -338,6 +393,11 @@ function view(state) {
     return display('View Devices',[`[L1 Sensor ${id}] Type ${type}  Level ${level}`,'Fictional analogue value · X:Exit'],
       'This is a one-loop panel, so there is no loop prompt. Up/Down browses sample points.',0,'Loop 1 sensor '+id);
   }
+  if(screen==='disabled'&&state.disabledSample){
+    const r=disabledRecords[index];
+    return display('View Disablements',['DISABLED '+padded(index+1,2)+'/'+padded(disabledRecords.length,2)+' '+r.meta+' '+r.time,r.text],
+      'Browse the fictional records using Up/Down. X returns to View. Nothing here changes device state.',0,'Record '+(index+1));
+  }
   if(screen==='disabled') return display('View Disablements',['The system has no disablements present','X:Exit'],
     'Status only. No device states can be changed.',0,'No disablements');
   if(screen==='service') return display('Service Info',['Next Service Due: 01/03/27','FINDR DEMO SITE · DEMO SERVICE DESK'],
@@ -349,7 +409,7 @@ function view(state) {
   if(screen==='version') return display('Version',['[U0 VERSION] System: sample 3.00','Loop: sample Apollo 6.02 · X:Exit'],
     'Fictional software example, not a ruling on any installed firmware.',1,'Sample loop software');
   if (screen==='log') {
-    const event = log(fault)[index];
+    const event = log(fault,state.disabledSample)[index];
     return display('Event Log',[`[LOG ${padded(index+1,3)}/512]   02/12/26 ${event.time}`,event.text],
       'Entry 001 is newest. 512 is the documented log capacity, not the number of events in this fictional exercise. X returns to View.',1,'Event '+padded(index+1,3));
   }
@@ -389,6 +449,7 @@ export const trainer = {
     ...[['one',1],['four',4],['six',6],['seven',7],['eight',8]].map(([id,label])=>({id,label:String(label)})),
     {id:'demo-normal',label:'Normal sample',demo:true},
     {id:'demo-fault',label:'Zone fault sample',demo:true},
+    {id:'demo-disabled',label:'Load fictional disablement records',demo:true},
     {id:'demo-menu',label:'Read-only menu exercise',demo:true},
   ],
   workflows:[
@@ -404,6 +465,7 @@ export const trainer = {
     {label:'Browse the numbered View menu',description:'Start the read-only menu exercise, then choose 5 for View. Use 3 for faults or 2 for the historical event log.',pdfPage:36},
     {label:'Use View page two',description:'Use the arrows to open the second page. Press 6 for alarm count, 7 for voltages or 8 for version.',pdfPage:41},
     {label:'Start or clear a fictional zone walk test',description:'Choose Level 2, 2 Test → 3 Zones. Use Set-up Zone Tests for the highlighted zone or Stop All Zone Tests to finish; confirm with the tick key.',pdfPage:29},
+    {mapNode:'disabled-summary',label:'Inspect existing fictional disablements',description:'Load the fictional record sample. Separate panel-wide and zone counts, compare the full and partial zones, and inspect existing point records. No disable/enable operation is simulated.',pdfPage:20},
     {label:'Read newest-first event history',description:'Entry 001 is newest. Use the arrow keys to compare records; X returns to View.',pdfPage:39},
   ],
   initialState,press,view,benchRoster,

@@ -479,7 +479,7 @@
       "order": 24,
       "simulationStatus": "implemented",
       "summary": "Recognise the manual’s quiet-panel example: the power indication remains on, with no event LEDs or buzzer.",
-      "access": "Fictional User practice",
+      "access": "Fictional general-user practice",
       "aliases": [
         "quiescent display",
         "normal screen"
@@ -571,7 +571,7 @@
       "kind": "status",
       "order": 28,
       "simulationStatus": "implemented",
-      "summary": "The fault summary distinguishes individual faults, detection zones affected and wiring loops affected.",
+      "summary": "Read independent counts for fictional individual faults, affected zones and wiring loops. Choose either list in the simulated User role.",
       "access": "Fictional User practice",
       "aliases": [
         "fault summary",
@@ -597,7 +597,7 @@
       "kind": "status",
       "order": 29,
       "simulationStatus": "implemented",
-      "summary": "Use the displayed category and location to distinguish a point fault from a broader system indication.",
+      "summary": "Inspect a fictional fault record including time, type, affected zone, location and device; return to the selected row.",
       "access": "Fictional User practice",
       "aliases": [
         "fault device location",
@@ -1447,6 +1447,75 @@
           "sourceId": "pearl-config-pt",
           "pdfPage": 19,
           "printedPage": "not recorded"
+        }
+      ]
+    },
+    {
+      "id": "fault-list",
+      "parentId": "fault-tab",
+      "label": "Every fault",
+      "kind": "status",
+      "order": 290,
+      "simulationStatus": "implemented",
+      "summary": "Scroll fictional individual fault entries and select one to inspect.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 7,
+          "printedPage": "1-4"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 12,
+          "printedPage": "2-3"
+        }
+      ]
+    },
+    {
+      "id": "fault-zones",
+      "parentId": "fault-tab",
+      "label": "Zones in fault",
+      "kind": "status",
+      "order": 291,
+      "simulationStatus": "implemented",
+      "summary": "Browse distinct affected zones with a count per zone.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 7,
+          "printedPage": "1-4"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 12,
+          "printedPage": "2-3"
+        }
+      ]
+    },
+    {
+      "id": "fault-zone-detail",
+      "parentId": "fault-zones",
+      "label": "Faults within selected zone",
+      "kind": "status",
+      "order": 292,
+      "simulationStatus": "implemented",
+      "summary": "Inspect only fictional records belonging to the selected zone.",
+      "access": "Fictional User practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 7,
+          "printedPage": "1-4"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 12,
+          "printedPage": "2-3"
         }
       ]
     }

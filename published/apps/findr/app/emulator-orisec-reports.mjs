@@ -54,13 +54,25 @@ export const ORISEC_REPORT_BINDINGS = Object.freeze({
 // INS023 p35. Elapsed values are a deterministic snapshot of the demo
 // site, in minutes. A changed detector becomes recent for this session.
 const fixtureAge={'01':5,'02':45,'03':1800};
+// Local demonstration of the user manual's four module categories and optional details.
+const modulePages=[
+ {name:'GSM module',lines:['Not fitted','No SIM in demo']},
+ {name:'Wi-Fi module',lines:['Fitted · demo only','Signal: demo good','SSID: FINDR PRACTICE'],details:[['IP Address','192.0.2.24'],['IP Mask','255.255.255.0'],['IP Gateway','192.0.2.1']]},
+ {name:'Ethernet module',lines:['Not fitted','No local link']},
+ {name:'PSTN module',lines:['Not fitted','No phone line']}
+];
+const pageFor=f=>modulePages[(f.period||0)%modulePages.length];
+const countRows=Object.freeze({'01':[2,1,0,0,0,0,0],'02':[1,3,1,0,0,0,0],'03':[0,0,0,0,0,0,0]});
+const counting=n=>['tests-view-zone-status','user-tests-view-zone-status'].includes(n.id);
+const demoCounts=(s,id)=>s.runtimeState.activity?.[id]?.counts||countRows[id]||[0,0,0,0,0,0,0];
 function inactive(state,frame,node) {
   const period=node.inactivePeriods[frame.period||0];
   return state.records.zone.filter(z=>state.zoneStates[z.id]==='secure'&&
     !state.runtimeState.recentZones?.includes(z.id)&&fixtureAge[z.id]>period.minutes);
 }
 export const orisecReports={
-  onZone({state,address,status}){
+  onZone({state,address,status,old}){
+    if(status==='active'&&old!=='active'){const counts=[...demoCounts(state,address)];counts[0]=Math.min(9999,counts[0]+1);(state.runtimeState.activity??={})[address]={counts,last:'Demo Mon · just now'};}
     const event=state.events[0];
     if(event?.simulated&&event.zone===address){
       event.category=status==='tamper'?'tampers':status==='secure'?'restore':state.alarm?'alarms':'';
@@ -75,7 +87,19 @@ export const orisecReports={
     const recent=state.runtimeState.recentZones??=[];
     if(!recent.includes(address))recent.push(address);
   },
+  restore({state,saved}){
+    const known=new Set(state.records.zone.map(z=>z.id));
+    state.runtimeState.recentZones=[...new Set((Array.isArray(saved.runtimeState?.recentZones)?saved.runtimeState.recentZones:[]).filter(z=>known.has(z)))];
+    const activity={};for(const id of known){const item=saved.runtimeState?.activity?.[id];if(item&&Array.isArray(item.counts)&&item.counts.length===7&&item.counts.every(v=>Number.isInteger(v)&&v>=0&&v<=9999))activity[id]={counts:[...item.counts],last:'Demo Mon · earlier session'};}
+    state.runtimeState.activity=activity;
+  },
   onKey({state,frame,node,key}){
+    if(counting(node)&&['left','right','enter'].includes(key)){state.feedback='Read-only demo counters. Reset functions are not enabled.';return true;}
+    if(node.modulePages){
+      if(key==='left'||key==='right'){frame.period=((frame.period||0)+4+(key==='right'?1:-1))%4;frame.cursor=0;return true;}
+      if(key==='next'||key==='previous'){const count=(pageFor(frame).details?.length||0)+1;frame.cursor=((frame.cursor||0)+count+(key==='next'?1:-1))%count;return true;}
+      return false;
+    }
     if(!node.inactivePeriods)return false;
     if(key==='left'||key==='right'){
       const n=node.inactivePeriods.length;
@@ -88,7 +112,9 @@ export const orisecReports={
     frame.cursor=n?(frame.cursor+n+(key==='next'?1:-1))%n:0;
     return true;
   },
-  screen({state,frame,node}){
+  screen({state,frame,node,view,model}){
+    if(counting(node)&&view.zone){const z=view.zone,counts=demoCounts(state,z.address),record=model.profile.zones.find(x=>x.address===z.address),reading=record?.wireless?'Wireless':z.reading||'Demo';return {lines:[z.address+' '+z.name,model.profile.statusLabels?.[z.status]+' · '+reading+' · '+counts.reduce((a,b)=>a+b,0),'M T W T F S S: '+counts.join(' '),state.runtimeState.activity?.[z.address]?.last||'Demo last activity · Status'],note:'Fictional activity recording enabled in this practice fixture; Mon increments on a simulated activation. Actual sites require separate verification.'};}
+    if(node.modulePages){const page=pageFor(frame),detail=page.details?.[(frame.cursor||0)-1];return {lines:[...(detail?['Fitted · demo only',...detail]:page.lines),page.name],note:'Fictional module snapshot. Left / right changes module; up / down browses available details. No network connection.'};}
     if(!node.inactivePeriods)return null;
     const zones=inactive(state,frame,node),id=zones[frame.cursor%zones.length]?.id;
     return {lines:['Inactive zones '+zones.length,id?'Zone '+id+' · Secure':'No inactive zones',
@@ -99,9 +125,10 @@ export const orisecReports={
 export function addOrisecReports(put,periods) {
   for (const [id, group] of Object.entries(ORISEC_REPORT_BINDINGS)){
     if(group==='inactive'){
-      put(id,{mode:'status',inactivePeriods:periods});
+      put(id,{mode:'status',inactivePeriods:periods.map(p=>({...p,id:id.startsWith('user-')?'user-'+p.id:p.id}))});
       continue;
     }
+    if(group==='modules'){put(id,{mode:'status',modulePages:true,evidenceNote:'INS023 pp37–38: left/right module selection; up/down details where fitted. All readings fictional.'});continue;}
     put(id,{
       mode:'status',
       statusRows:reports[group].map(([label,value])=>({label,value})),

@@ -230,6 +230,21 @@ const runtime = {
   },
   screen({model,state,node,frame,view}) {
     const memo=state.runtimeState?.hkc || {};
+    if(node.id==='h-e1.1'){
+      const zones=model.profile.zones;
+      const blocks=[...new Set(zones.flatMap(z=>z.areas||[]))];
+      const radio=zones.filter(z=>z.wireless===true).length;
+      const rows=[['FINDR SITE','Fictional Quantum70'],['Zones',zones.length+' fictional records'],
+        ['Configured blocks',blocks.length?blocks.join(', '):'None in demo'],
+        ['Radio zones',radio+' fictional records']];
+      return {lines:rows[frame.cursor]||rows[0],note:'System Overview reflects the fictional inventory. Exact firmware display and fault-buzzer configuration are not verified.'};
+    }
+    if(node.id==='h-e1.3.4'){
+      const count=Object.values(state.zoneStates).filter(status=>status==='tamper').length;
+      const rows=[['FINDR system faults',count?count+' fictional tamper'+(count===1?'':'s'):'No fictional tampers'],
+        ['Hardware faults','Not measured']];
+      return {lines:rows[frame.cursor]||rows[0],note:'Read-only demo tamper summary. Real mains, battery and other hardware faults are not measured.'};
+    }
     if(node.id==='h-e1.3.8.2'){
       const lines=memo.batterySample?['Battery -310 mA','NO: mains demo']:['Mains +85 mA','YES: demo load'];
       return {lines,note:node.evidenceNote};

@@ -304,7 +304,7 @@ input,textarea{width:100%;min-height:44px;padding:.65rem;border:1px solid #6e6b5
 .duo-arrows,.duo-numberpad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.14rem;max-width:13rem;margin:.13rem auto}
 .duo-arrows{grid-template-areas:". up ." "left enter right" ". down .";background:#2c3239;border-radius:47%}
 .duo-arrows [data-key="up"]{grid-area:up}.duo-arrows [data-key="enter"]{grid-area:enter}.duo-arrows [data-key="down"]{grid-area:down}
-.duo-arrows span:first-of-type{grid-area:left}.duo-arrows span:last-of-type{grid-area:right}
+.duo-arrows [data-key="left"]{grid-area:left}.duo-arrows [data-key="right"]{grid-area:right}
 .duo-nav button,.duo-nav span{min-width:0;min-height:2.32rem;padding:.1rem;display:grid;place-content:center;text-align:center;background:linear-gradient(#3e474f,#23282e);color:#f6f7f9;border:1px solid #727880;border-radius:50%;font:750 clamp(.58rem,2vw,.76rem)/1 system-ui;box-shadow:inset 0 1px #ffffff21}
 .duo-nav span{color:#8b9196}.duo-nav button small{font-size:.49rem;color:#c6ccd3;margin-top:.13rem}
 .duo-nav button:focus-visible{outline:2px solid #ffdb4e;outline-offset:1px}.duo-arrows [data-key="enter"]{min-width:2.38rem}

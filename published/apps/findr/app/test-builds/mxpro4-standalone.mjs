@@ -43,6 +43,8 @@ const panelSamples=[
   ['06.0','Aux Supply','44 mA','Normal'],['07.0','1st Loop Load','41 mA','Normal'],
   ['08.0','1st Loop V.Out','27.5 V','Normal'],['09.0','1st Loop V.In','26.3 V','Normal'],
   ['07.1','2nd Loop Load','33 mA','Normal'],['08.1','2nd Loop V.Out','27.1 V','Normal'],['09.1','2nd Loop V.In','26.2 V','Normal'],
+  ...Array.from({length:8},(_,i)=>['10.'+i,'Panel Switch Input','L','Normal']),
+  ['11.0','Relay 1','—','Normal'],['11.1','Relay 2','—','Normal'],['11.2','Output 1','—','Normal'],['11.3','Output 2','—','Normal'],
 ];
 const networkNodes=['1  LOCAL','2  Level-2','3  Level-1','4  —'];
 // Exact Rev 13 Commission labels; samples are not operating parameters.
@@ -66,9 +68,13 @@ const commissionReference={
   CALIBRATE:['CALIBRATE','Loop calibration','Reference only. No calibration or device commands.'],
 };
 const outputSamples=[
-  ['0008','001.0','OFF','SOUNDER','Demo annex indicator circuit'],
-  ['0021','002.0','OFF','RELAY','Demo landing indicator circuit'],
+  ['0008','051.0','OFF','SOUNDER','Demo annex indicator circuit','1','TRAINING ANNEX'],
+  ['0008','052.0','OFF','SOUNDER','Demo entrance indicator circuit','1','TRAINING ANNEX'],
+  ['0008','061.1','*ON','RELAY','Demo status indicator','2','TRAINING ANNEX'],
+  ['0021','062.0','OFF','RELAY','Demo landing indicator circuit','2','TRAINING LANDING'],
+  ['0030','063.0','OFF','SOUNDER','Demo reception indicator circuit','2','TRAINING RECEPTION'],
 ];
+const reportZones=s=>s.report==='OUTPUTS'?[...new Set(outputSamples.map(v=>v[0]))]:zoneIds(s);
 const selections=(s,rows,handler)=>({ ...s, reportIndex:bound(s.reportIndex+handler,rows.length-1) });
 const roles=[{id:'al1',label:'Level 1 · General user'},{id:'al2',label:'Level 2 · Authorised user'},{id:'al3',label:'Level 3 · Engineer'}];
 const root=s=>s.role==='al1'?'level1':s.role==='al3'?'commission1':'main';
@@ -217,7 +223,7 @@ function press(previous, key) {
   }
   if(screen==='commissionZones'&&scrollKeys.includes(key))return selections(state,fixtures,key==='up'?-1:1);
   if(screen==='viewZones'){
-    const z=zoneIds(state);
+    const z=reportZones(state);
     if(scrollKeys.includes(key))return selections(state,z,key==='up'?-1:1);
     if(key==='right')return {...state,screen:state.report==='INPUTS'?'viewZoneText':'viewPoints',pointIndex:0};
   }
@@ -226,8 +232,8 @@ function press(previous, key) {
     if(key==='left')return {...state,screen:'viewZones'};
   }
   if(screen==='viewPoints'){
-    const points=state.report==='INPUTS'?byZone(state):outputSamples.filter(p=>p[0]===zoneIds(state)[state.reportIndex]);
-    if(scrollKeys.includes(key))return {...state,pointIndex:bound(state.pointIndex+(key==='down'?1:-1),points.length-1)};
+    const points=state.report==='INPUTS'?byZone(state):outputSamples.filter(p=>p[0]===reportZones(state)[state.reportIndex]);
+    if(scrollKeys.includes(key))return {...state,pointIndex:bound(state.pointIndex+(key==='down'?1:-1),Math.max(0,points.length-1))};
     if(key==='right'&&state.report==='INPUTS')return {...state,screen:'viewPointDetail'};
     if(key==='left')return {...state,screen:state.report==='INPUTS'?'viewZoneText':'viewZones'};
   }
@@ -434,10 +440,10 @@ function view(state) {
     return output('Zone '+zone.zone+' Location',[zone.location,'Fictional zone label','More >'],
       'This intermediate screen shows the full location. → lists inputs and ESC or ← returns.');
   }
-  if(screen==='viewZones')return rowReport(state.report==='INPUTS'?'Zones with Inputs':'Zones with Outputs','ZONE  LOCATION',
-    zoneIds(state).map(id=>id+'  '+deviceRoster(state).find(p=>p.zone===id).location),state.reportIndex,'Use ↑/↓ and → to open the selected fictional zone. ESC returns.');
+  if(screen==='viewZones')return rowReport(state.report==='INPUTS'?'Zones with Inputs':'Zones with Outputs','ZONE  MODE  LOCATION',
+    reportZones(state).map(id=>id+'  ENABLED  '+(state.report==='INPUTS'?deviceRoster(state).find(p=>p.zone===id).location:outputSamples.find(p=>p[0]===id)[6])),state.reportIndex,'Use ↑/↓ and → to open the selected fictional zone. ESC returns.');
   if(screen==='viewPoints'||screen==='viewPointDetail'){
-    const input=state.report==='INPUTS',zoneId=zoneIds(state)[state.reportIndex];
+    const input=state.report==='INPUTS',zoneId=reportZones(state)[state.reportIndex];
     const items=input?byZone(state):outputSamples.filter(v=>v[0]===zoneId),p=items[state.pointIndex];
     const title=(input?'Inputs':'Outputs')+' in Zone '+zoneId;
     if(screen==='viewPointDetail'){
@@ -445,9 +451,9 @@ function view(state) {
         [p[4],'STATE '+p[2],'TYPE '+p[3],'ADDRESS '+p[1]];
       return output('View '+(input?'Input':'Output')+' detail',lines,'Read-only fictional point. No control actions are available. ESC or ← returns.');
     }
-    return rowReport(title,input?'LP  ADRS  STATE':'ADRS  STATE  TYPE',
-      items.map(item=>input?'Enabled  '+item.loop+'  '+item.address+'.0  '+item.fault:'Enabled  '+item[1]+'  '+item[2]+'  '+item[3]),state.pointIndex,
-      input?'Use ↑/↓ to highlight the example, then → for detail. ESC or ← returns.':'Use ↑/↓ to browse output states. ESC or ← returns. No output can be changed.');
+    return rowReport(title,input?'MODE LP ADRS STATE':'MODE LP ADRS STATE TYPE',
+      items.map(item=>input?'Enabled  '+item.loop+'  '+item.address+'.0  '+item.fault:'Enabled  '+item[5]+'  '+item[1]+'  '+item[2]+'  '+item[3]),state.pointIndex,
+      input?'Use ↑/↓ to highlight the example, then → for detail. ESC or ← returns.':'Browse fictional output states. * marks a configured inverted display state, not a live reading. ESC or ← returns; no output can be changed.');
   }
   if(screen==='viewReport'){
     if(state.report==='NETWORK')return rowReport('Network','NODE  STATUS',networkNodes,state.reportIndex,

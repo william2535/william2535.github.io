@@ -1391,8 +1391,8 @@
       "label": "Individual outputs",
       "kind": "status",
       "order": 75,
-      "simulationStatus": "reference-only",
-      "summary": "Circuit or device state and type.",
+      "simulationStatus": "implemented",
+      "summary": "Read-only fictional individual output list, including mode, loop, address, state and type. No output changes.",
       "access": "Operator reference",
       "aliases": [],
       "sourceRefs": [
@@ -2458,6 +2458,42 @@
           "sourceId": "engineer",
           "pdfPage": 36,
           "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "operator-view-panel-inputs",
+      "parentId": "operator-view-panel-circuits",
+      "label": "Panel switch input readings",
+      "kind": "status",
+      "order": 1,
+      "simulationStatus": "implemented",
+      "summary": "Browse the corresponding fictional internal circuit rows; no control actions.",
+      "access": "Operator",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 21,
+          "printedPage": "21"
+        }
+      ]
+    },
+    {
+      "id": "operator-view-panel-outputs",
+      "parentId": "operator-view-panel-circuits",
+      "label": "Panel relay and output readings",
+      "kind": "status",
+      "order": 2,
+      "simulationStatus": "implemented",
+      "summary": "Browse the corresponding fictional internal circuit rows; no control actions.",
+      "access": "Operator",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "operator",
+          "pdfPage": 21,
+          "printedPage": "21"
         }
       ]
     }

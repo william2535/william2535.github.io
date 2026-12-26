@@ -908,8 +908,8 @@
       "label": "Level 2 Menu",
       "kind": "menu",
       "order": 48,
-      "simulationStatus": "reference-only",
-      "summary": "Authorised menu overview. Available entries depend on user permissions and installed features.",
+      "simulationStatus": "implemented",
+      "summary": "Authorised menu overview. Available entries depend on user permissions and installed features. Explore existing reviewed branches using the local fictional operator role.",
       "access": "Operator reference",
       "aliases": [
         "authorised menu",
@@ -1235,8 +1235,8 @@
       "label": "Test",
       "kind": "menu",
       "order": 66,
-      "simulationStatus": "reference-only",
-      "summary": "Related test options depend on the user and system configuration.",
+      "simulationStatus": "implemented",
+      "summary": "Related test options depend on the user and system configuration. Explore existing reviewed branches using the local fictional operator role.",
       "access": "Operator reference",
       "aliases": [
         "walk test menu"

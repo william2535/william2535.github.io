@@ -8,7 +8,15 @@ const sampleEvents = [
   {stamp:'18-Nov 11:20', name:'Normal status', zone:'—', location:'Training panel'},
   {stamp:'20-Nov 10:16', name:'Point fault', zone:'4', location:'Demo workshop'},
 ];
-const eventsFor = state => state.fault ? sampleEvents : sampleEvents.slice(0,-1);
+const multiFaults=[
+  {stamp:'20-Nov 10:16',name:'Point fault',zone:'4',location:'Demo workshop',device:'Sample detector A'},
+  {stamp:'20-Nov 10:18',name:'Point fault',zone:'4',location:'Demo workshop',device:'Sample detector B'},
+  {stamp:'20-Nov 10:21',name:'Loop wiring fault',zone:'2',location:'Demo office',device:'Sample loop 1',wiringLoop:1},
+];
+const activeFaults=s=>!s.fault?[]:s.multiFault?multiFaults:multiFaults.slice(0,1);
+const zonesInFault=s=>[...new Set(activeFaults(s).map(f=>f.zone))];
+const eventsFor = state => state.fault ? [...sampleEvents,...(state.multiFault?multiFaults.slice(1):[])] : sampleEvents.slice(0,-1);
+const faultReadout=s=>s.screen==='status'&&s.fault||s.screen.startsWith('fault-');
 
 const viewMenu=['1: Historic Log','2: Device Status','3: Alarm Count'];
 // Operating Manual 997-670-000-2, sections 3.2, 5.2.1 and 5.2.1.2.
@@ -19,7 +27,7 @@ const zones=['Demo office','Demo workshop'];
 // Selected system indicators from 997-670-000-2 §5.2.4. This reduced-motion trainer
 // steps through a subset; it does not reproduce backlight, rapid flashes or outputs.
 const ledSamples=['Fire','Fault','Pre-alarm','Test','System Fault','Technical Alarm','Day Mode'];
-const initialState=(role='al2')=>({role,benchRows:[],benchLoop:1,engCursor:0,tests:{},zone:1,testZone:1,choiceMain:0,choiceTest:0,tabReturn:'test-zones',screen:'status',fault:false,cursor:0,choice:0,loop:1,device:'Sensor',digits:'',sample:0,more:false,spare:false,time:'1100',date:'201126',clockInput:'',clockError:false});
+const initialState=(role='al2')=>({role,benchRows:[],benchLoop:1,engCursor:0,tests:{},zone:1,testZone:1,choiceMain:0,choiceTest:0,tabReturn:'test-zones',screen:'status',fault:false,multiFault:false,faultChoice:0,faultIndex:0,faultZoneIndex:0,faultReturn:'fault-list',viewReturn:'status',cursor:0,choice:0,loop:1,device:'Sensor',digits:'',sample:0,more:false,spare:false,time:'1100',date:'201126',clockInput:'',clockError:false});
 const spareAddress=21;
 const demoDeviceKey=key=>key==='demo-add-spare'||key==='demo-remove-spare';
 const canChangeSpare=(s,key)=>!Object.keys(s.tests).length&&s.spare!==(key==='demo-add-spare');
@@ -99,13 +107,46 @@ function press(state,key) {
     const added=key==='demo-add-spare';
     return {...state,spare:added,benchRows:readPearlBench([...getBench(state).filter(p=>p.id!=='2-S21'),...(added?[{loop:2,type:'Sensor',address:21,fitted:true,learned:true}]:[])]),sample:0,more:false};
   }
-  if(key==='demo-normal'||key==='demo-fault')return {...initialState(state.role),tests:state.tests,spare:state.spare,benchRows:state.benchRows,benchLoop:state.benchLoop,time:state.time,date:state.date,fault:key==='demo-fault'};
+  if(['demo-normal','demo-fault','demo-multi-fault'].includes(key))return {...initialState(state.role),tests:state.tests,spare:state.spare,benchRows:state.benchRows,benchLoop:state.benchLoop,time:state.time,date:state.date,fault:key!=='demo-normal',multiFault:key==='demo-multi-fault'};
   if(state.role==='al3')return pressEngineer(state,key);
   if(state.role!=='al2')return state;
-  if(key==='open-view')return {...state,screen:'view',choice:0};
+  if(key==='open-main')return {...state,screen:'main',choiceMain:0};
+  if(key==='open-view')return {...state,screen:'view',choice:0,viewReturn:'status'};
   const screen=state.screen, digit=/^(?:digit-)?([0-9])$/.exec(({one:'1',two:'2',three:'3'})[key]||key)?.[1];
   const entered=key==='select'||key==='refresh';
   const active=Object.keys(state.tests).map(Number);
+  // Full lists use the already-authorised fictional User role. No real access procedure.
+  if(key==='change-tab'&&state.fault){
+    if(faultReadout(state))return {...state,screen:'main',choiceMain:0};
+    if(screen==='test-tab'||!active.length)return {...state,screen:'status'};
+    return {...state,screen:'test-tab',tabReturn:screen,testZone:active.includes(state.zone)?state.zone:active[0]};
+  }
+  if(faultReadout(state)){
+    const rows=activeFaults(state), zoneIds=zonesInFault(state);
+    if(screen==='status'){
+      if(key==='up'||key==='down')return {...state,faultChoice:move(state.faultChoice,key,1)};
+      if(entered)return {...state,screen:state.faultChoice?'fault-zones':'fault-list',faultIndex:0,faultZoneIndex:0};
+      return state;
+    }
+    if(screen==='fault-list'){
+      if(key==='back')return {...state,screen:'status',faultChoice:0};
+      if(key==='up'||key==='down')return {...state,faultIndex:move(state.faultIndex,key,rows.length-1)};
+      if(entered)return {...state,screen:'fault-detail',faultReturn:'fault-list'};
+    }
+    if(screen==='fault-zones'){
+      if(key==='back')return {...state,screen:'status',faultChoice:1};
+      if(key==='up'||key==='down')return {...state,faultZoneIndex:move(state.faultZoneIndex,key,zoneIds.length-1)};
+      if(entered)return {...state,screen:'fault-zone-detail',faultIndex:rows.findIndex(f=>f.zone===zoneIds[state.faultZoneIndex])};
+    }
+    if(screen==='fault-zone-detail'){
+      if(key==='back')return {...state,screen:'fault-zones'};
+      const indices=rows.map((f,i)=>f.zone===zoneIds[state.faultZoneIndex]?i:-1).filter(i=>i>=0);
+      if(key==='up'||key==='down')return {...state,faultIndex:indices[move(indices.indexOf(state.faultIndex),key,indices.length-1)]};
+      if(entered)return {...state,screen:'fault-detail',faultReturn:'fault-zone-detail'};
+    }
+    if(screen==='fault-detail'&&key==='back')return {...state,screen:state.faultReturn};
+    if(key!=='change-tab'||!active.length)return state;
+  }
   if(screen==='clock-time'||screen==='clock-date'){
     const time=screen==='clock-time', width=time?4:6;
     if(digit!==undefined&&state.clockInput.length<width)return {...state,clockInput:state.clockInput+digit,clockError:false};
@@ -141,7 +182,7 @@ function press(state,key) {
     if(key==='back')return {...state,screen:main?'status':'main'};
     const pick=digit?+digit-1:entered?state[slot]:-1;
     const next=main?({1:'test-menu',2:'clock-time',3:'view'})[pick]:({0:'test-zones',3:'led-test',4:'lcd-start',5:'buzzer-test'})[pick];
-    return pick>=0&&pick<size?{...state,[slot]:pick,...(next?{screen:next,choice:0,choiceTest:0,ledStep:0,clockInput:'',clockError:false}:{})}:state;
+    return pick>=0&&pick<size?{...state,[slot]:pick,...(next?{screen:next,choice:0,choiceTest:0,ledStep:0,clockInput:'',clockError:false,...(next==='view'?{viewReturn:'main'}:{})}:{})}:state;
   }
   if(screen==='lcd-start'||screen==='lcd-pattern'){
     if(key==='back')return {...state,screen:'test-menu',choiceTest:4};
@@ -162,7 +203,7 @@ function press(state,key) {
     return state;
   }
   if(key==='back'){
-    const targets={view:'status',log:'view',detail:'log',loop:'view',type:'loop',address:'type',device:'address',count:'view'};
+    const targets={view:state.viewReturn||'status',log:'view',detail:'log',loop:'view',type:'loop',address:'type',device:'address',count:'view'};
     return targets[screen]?{...state,screen:targets[screen]}:state;
   }
   if(screen==='view'){
@@ -271,7 +312,22 @@ function view(state) {
     return {title:`Loop ${state.loop} ${state.device} ${+state.digits}`,indicators,lines,
       note:'Fictional values only. * refreshes sample values; × returns to address selection.'};
   }
-  const events = eventsFor(state), event = events[state.cursor];
+  if(faultReadout(state)){
+    const rows=activeFaults(state), zoneIds=zonesInFault(state), row=rows[state.faultIndex]||rows[0];
+    const tab='FAULT';
+    const base={indicators,tab,activeFault:true,activeTest:active.length>0,menuAvailable:state.role==='al2'};
+    if(screen==='fault-list')return {...base,title:'Current faults',lines:rows.map(f=>f.name+' · Zone '+f.zone),selectedRow:state.faultIndex,note:'Fictional event list. Select a row to inspect its location.'};
+    if(screen==='fault-zones')return {...base,title:'Zones in fault',lines:zoneIds.map(z=>'Zone '+z+' · '+rows.filter(f=>f.zone===z).length+' fault(s)'),selectedRow:state.faultZoneIndex,note:'Select a zone to inspect its fictional records.'};
+    if(screen==='fault-zone-detail'){
+      const zone=zoneIds[state.faultZoneIndex], filtered=rows.filter(f=>f.zone===zone);
+      return {...base,title:'Zone '+zone+' faults',lines:filtered.map(f=>f.name+' · '+f.device),selectedRow:filtered.indexOf(row),note:'Only records from the selected fictional zone.'};
+    }
+    if(screen==='fault-detail')return {...base,title:'Fault detail',lines:[row.stamp,row.name,'Zone '+row.zone+' · '+row.location,row.device],note:'Fictional record. Back returns to the same list and selection.'};
+    const summary=rows.length+' fault(s) · '+zoneIds.length+' zone(s) · '+new Set(rows.filter(f=>f.wiringLoop).map(f=>f.wiringLoop)).size+' wiring loop(s)';
+    if(state.role!=='al2')return {...base,title:'Fault summary',lines:[summary,rows[0].name+' · Zone '+rows[0].zone,rows.at(-1).name+' · Zone '+rows.at(-1).zone],note:'Level 1 status summary. Select the separate simulated User role to practise full list navigation.'};
+    return {...base,title:'Fault summary',lines:[summary,'Every fault','Zones in fault'],selectedRow:state.faultChoice+1,note:'Select a fictional view option. Change Tabs cycles the fictional fault, menu and available test tabs.'};
+  }
+    const events = eventsFor(state), event = events[state.cursor];
   const counter = '('+(state.cursor+1)+' of '+events.length+')';
   if (state.screen === 'log') {
     const offset = Math.max(0,Math.min(events.length-3,state.cursor-1));
@@ -332,7 +388,7 @@ export const trainer = {
     url:'https://www.plpfire.co.uk/wp-content/uploads/2019/12/Notifier-Pearl-Fire-Control-Panel-User-Manual.pdf',
   },
   roles,
-  controlAvailable:(s,key)=>benchAction(key)?benchAvailable(s,key):demoDeviceKey(key)?canChangeSpare(s,key):key==='demo-pearl-detector'?s.screen==='test-tab'&&!s.tests[s.testZone]:key==='change-tab'?s.role==='al2'&&Object.keys(s.tests).length>0:key==='open-view'?s.role==='al2':true,
+  controlAvailable:(s,key)=>benchAction(key)?benchAvailable(s,key):demoDeviceKey(key)?canChangeSpare(s,key):key==='demo-pearl-detector'?s.screen==='test-tab'&&!s.tests[s.testZone]:key==='change-tab'?s.role==='al2'&&(s.fault||Object.keys(s.tests).length>0):key==='open-view'?s.role==='al2':true,
   controls:[
     {id:'change-tab',label:'Change Tabs'},
     {id:'demo-pearl-detector',label:'Trigger this fictional detector',demo:true},
@@ -349,6 +405,7 @@ export const trainer = {
     {id:'demo-pearl-fit-sensor',label:'Fit demo OPAL detector',demo:true},
     {id:'demo-pearl-fit-module',label:'Fit demo OPAL module',demo:true},
     {id:'demo-fault',label:'Simulate point fault',demo:true},
+    {id:'demo-multi-fault',label:'Load multiple fictional faults',demo:true},
     {id:'demo-normal',label:'Load normal scenario',demo:true},
   ],
   workflows:[

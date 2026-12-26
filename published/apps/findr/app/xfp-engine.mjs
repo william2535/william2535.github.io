@@ -80,7 +80,7 @@ function processForm(model,s,key){const n=model.nodesById[s.nodeId],e=s.editor,d
  if(n.kind==='reference')return key==='ESCAPE'?finish(s,'Reference closed.'):result(s,false,'Source reference only; this hardware function is not simulated.');
  if(n.kind==='loop-learn'&&key==='ESCAPE'&&e.stage===2){return learn(model,s,false);}
  if(key==='ESCAPE'){cleanTemporary(s);return finish(s,'Exited; unconfirmed changes were not saved.');}
- if(['display','lamps'].includes(n.kind)){if(delta)e.index=Math.max(0,e.index+(n.id==='history'?-delta:delta));return s;}
+ if(['display','lamps'].includes(n.kind)){if(delta){const max=n.id==='history'?Math.max(0,s.history.length-1):['versions','psu'].includes(n.id)?1:0;e.index=Math.max(0,Math.min(max,e.index+(n.id==='history'?-delta:delta)));}return s;}
  if(n.kind==='clean-start'){
   const expected=['UP','ACCEPT','DOWN','ESCAPE','SILENCE_INTERNAL']; // ESCAPE is part of this confirmation, handled before generic escape by caller.
   if(key!==expected[e.index]){e.index=0;return result(s,false,'Clean start confirmation cancelled. No database change.');}e.index++;if(e.index===5){if(mutateAllowed(model,s,n))return s;s.devices=[];s.disabled={devices:[],zones:[],sounders:[],outputs:[],relays:[]};s.walkZones=[];s.settings=copy(createXfpState(model).settings);s.alarmCounter=0;s.history=[];cleanTemporary(s);record(s,'Fictional configuration and settings reset to fixture defaults');return finish(s,'Fictional database cleared. Connected practice devices remain available to learn.');}return s;
@@ -120,6 +120,7 @@ function processForm(model,s,key){const n=model.nodesById[s.nodeId],e=s.editor,d
    else e.stage=2;
   }return s;}
   if(n.kind==='assign'){if(delta)e.value=cycle(range(d.input?model.zoneCount:16),e.value,delta);if(key==='ACCEPT'){if(mutateAllowed(model,s,n))return s;if(d.input)d.zone=e.value;else d.group=e.value;record(s,'Assigned '+d.id+' to '+e.value);e.stage=1;e.addressIndex=(e.addressIndex+1)%ds.length;return result(s,true,'Basic assignment saved. Names and I/O output sets remain PC-only.');}}
+  if(n.id==='database'&&delta)e.addressIndex=(e.addressIndex+delta+ds.length)%ds.length;
   if(n.kind==='test-device'){if(delta)e.value=cycle(range(7,0),e.value,delta);if(key==='ACCEPT'||s.activeTest?.kind==='device')s.activeTest={kind:'device',deviceId:d.id,bits:e.value};}
   return s;
  }
@@ -201,12 +202,12 @@ function formLines(model,s){const n=model.nodesById[s.nodeId],e=s.editor;if(!n||
  if(n.kind==='test')return [n.label,e.stage===0?'Select '+n.target+' '+e.target:String(e.target)+' : '+n.states[e.value]];
  if(n.kind==='blink')return [n.label,e.stage===0?'Loop '+e.loop:['End A','End B','Both Ends'][e.value]+' · Accept'];
  if(n.kind==='fitted'&&e.stage>0){const symbol=d=>!d?'-':d.type==='Optical detector'?'O':d.type==='Manual call point'?'C':d.type==='Sounder'?'S':'I';return [0,1].map(row=>{const start=e.index*20+row*10+1;if(start>126)return '';return 'L:'+e.loop+' D:'+start+' '+range(Math.min(126,start+9),start).map(address=>symbol(s.devices.find(d=>d.loop===e.loop&&d.address===address))).join('');});}
- if(['fitted','assign','point','test-device'].includes(n.kind)){const d=chooseDevice(s,e);return [n.label,e.stage===0?'Loop '+e.loop:!d?'No learned devices':e.stage===1?'L'+d.loop+' D'+d.address+' '+d.type:n.kind==='assign'?(d.input?'Zone ':'Sounder group ')+e.value:n.kind==='test-device'?'Output bits: '+e.value:n.id==='monitor'?'Fictional analogue: 25 · temporarily disabled':d.location+' · zone '+(d.zone||'—')];}
+ if(['fitted','assign','point','test-device'].includes(n.kind)){const d=chooseDevice(s,e);return [n.label,e.stage===0?'Loop '+e.loop:!d?'No learned devices':e.stage===1?'L'+d.loop+' D'+d.address+' '+d.type:n.kind==='assign'?(d.input?'Zone ':'Sounder group ')+e.value:n.kind==='test-device'?'Output bits: '+e.value:n.id==='monitor'?'Fictional analogue: 25 · temporarily disabled':d.location+' · '+(d.input?'zone '+d.zone:'group '+(d.group||'—'))];}
  if(n.id==='history')return ['EVENT HISTORY',s.history[e.index%s.history.length]?.text||'No recorded fictional events'];
  if(n.id==='alarm-counter')return [n.label,String(s.alarmCounter)];
- if(n.id==='psu')return ['SYNTHETIC PSU EXAMPLE','Output 27.4V · battery 26.8V'];
+ if(n.id==='psu')return e.index?['DEMO BATTERY IMPEDANCE','Batt R: fixture normal']:['DEMO PSU · '+(s.inputs.earth?'Earth fault':'Earth normal'),'Batt 26.8V · Mains/Charge OK'];
  if(n.id==='current')return ['SYNTHETIC LOOP CURRENT','L1 68mA'+(model.loopCount===2?' · L2 42mA':'')];
- if(n.id==='versions')return ['SYNTHETIC VERSION EXAMPLE','Fixture v1 · not a real firmware read'];
+ if(n.id==='versions')return e.index?['DEMO SITE DATA','Fixture ID: XFP-TRAINING']:['SYNTHETIC VERSION EXAMPLE','Fixture v1 · '+model.loopCount+' loop(s)'];
  if(n.id==='fire-events')return ['FIRE EVENT',s.fireLatched?'Zone 1 · L1 D1 reception':'No fire event'];
  if(n.id==='fault-events'){
   const point=collegePoint(model,s);

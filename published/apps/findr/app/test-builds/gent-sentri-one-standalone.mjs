@@ -68,8 +68,10 @@ const testZones=s=>s.weekly?Array.from({length:16},(_,i)=>i+1):s.zoneTests;
 const activeKinds=['fire','fault','disablement','test'];
 const channelFixtures=['Demo channel one','Demo channel two','Demo channel three','Demo channel four'];
 const sectors=Array.from({length:16},(_,i)=>i===0?'Demo reception sector':i===1?'Demo workshop sector':'Demo sector '+(i+1));
+const zoneLabels=Array.from({length:16},(_,i)=>['Demo reception','Demo lobby','Demo store','Demo workshop'][i]||'Demo Zone '+(i+1));
+
 const reportLengths={'loop-channels':channelFixtures.length,'alarm-sectors':sectors.length};
-const reportReadouts=new Set(['loop-device','loop-channels','loop-status','alarm-sectors','alarm-other','firmware','site-data']);
+const reportReadouts=new Set(['day-night','loop-device','loop-channels','loop-status','alarm-sectors','alarm-other','firmware','site-data']);
 const openReport=(s,screen)=>({...s,screen,cursor:0,reportPick:0,reportNote:''});
 const initialClock=Object.freeze({hour:11,minute:30,day:2,month:12,year:2026});
 const clockFields=[['hour','Hour',0,23],['minute','Minute',0,59],['day','Day',1,31],['month','Month',1,12],['year','Year',2000,2099]];
@@ -87,7 +89,7 @@ const baseControlAvailable=(s,k)=>inventoryKeys.includes(k)?editable(s):k==='dem
   ?s.role==='al2'&&s.screen==='weekly-active'&&s.weekly&&s.demoSpare&&!s.weeklyTested
   :k==='demo-sentri-detector'?s.screen==='zone-form'&&!s.weekly&&activeTest(s,s.zone)&&!s.tested.includes(s.zone):true;
 const backTargets = {
-  user:'menu','zone-form':'user','user-system':'user',settings:'menu','settings-system':'settings',
+  user:'menu','zone-form':'user','user-system':'user','day-night':'user-system',settings:'menu','settings-system':'settings',
   'user-alarms':'user','alarm-sectors':'user-alarms','alarm-other':'user-alarms',
   'user-loop':'user','loop-map':'user-loop','loop-device':'loop-map','loop-channels':'user-loop','loop-status':'user-loop',
   engineering:'menu','engineering-system':'engineering','engineering-versions':'engineering-system',
@@ -100,7 +102,7 @@ const backTargets = {
 };
 
 function initialState(role='al2') {
-  return {role,benchRows:[],zone:1,field:0,testDraft:false,clock:initialClock,clockDraft:null,clockField:0,clockError:false,systemOption:0,zoneTests:[],tested:[],userOption:0,menuOption:0,screen:'status',fault:false,type:'active',active:'fire',cursor:0,demoSpare:false,weekly:false,weeklyTested:false};
+  return {role,benchRows:[],zone:1,field:0,testDraft:false,clock:initialClock,clockDraft:null,clockField:0,clockError:false,systemOption:0,zoneTests:[],tested:[],userOption:0,menuOption:0,screen:'status',fault:false,dayExample:false,type:'active',active:'fire',cursor:0,demoSpare:false,weekly:false,weeklyTested:false};
 }
 
 function controlAvailable(state,key){return state.youth&&key.startsWith('demo-')?false:benchAction(key)?key==='demo-unfit-24'?state.demoSpare&&editable(state):benchAvailable(state,key):baseControlAvailable(state,key);}
@@ -145,8 +147,8 @@ function press(state,key) {
   }
   const role=roles.find(r=>key==='practice-role:'+r.id);
   if(role&&role.id!==state.role)return {...state,role:role.id,screen:role.id==='al2'?'menu':role.id==='al1'?'status':'reference',menuOption:0,clockDraft:null,clockError:false};
-  if (['demo-normal','demo-fault','demo-fire','demo-disablement'].includes(key))
-    return {...initialState(state.role),fault:key==='demo-fault',sampleActive:key==='demo-fire'?'fire':key==='demo-disablement'?'disablement':null,zoneTests:state.zoneTests,tested:state.tested,clock:state.clock,demoSpare:state.demoSpare,benchRows:state.benchRows,weekly:state.weekly,weeklyTested:state.weeklyTested};
+  if (['demo-normal','demo-fault','demo-fire','demo-disablement','demo-day-snapshot'].includes(key))
+    return {...initialState(state.role),fault:key==='demo-fault',dayExample:key==='demo-day-snapshot',sampleActive:key==='demo-fire'?'fire':key==='demo-disablement'?'disablement':null,zoneTests:state.zoneTests,tested:state.tested,clock:state.clock,demoSpare:state.demoSpare,benchRows:state.benchRows,weekly:state.weekly,weeklyTested:state.weeklyTested};
   if(!controlAvailable(state,key))return state;
   if(state.screen==='display-test')return key==='sentri-display-finished'?{...state,screen:'status',cursor:0}:state;
   if(state.screen==='clock'&&state.role==='al2'){
@@ -166,7 +168,7 @@ function press(state,key) {
     if(key==='cycle')return {...state,field:(state.field+1)%3};
     if(key==='plus'||key==='minus'){
       if(state.field===0){
-        const zone=3-state.zone;
+        const zone=(state.zone-1+(key==='plus'?1:15))%16+1;
         return {...state,zone,testDraft:activeTest(state,zone)};
       }
       if(state.field===2)return {...state,testDraft:!state.testDraft};
@@ -199,6 +201,7 @@ function press(state,key) {
       if(state.screen==='user'&&state.userOption===3)return openReport(state,'user-loop');
       if(state.screen==='user'&&state.userOption===0)return {...state,screen:'user-system',systemOption:0};
       if(state.screen==='user-system'&&state.systemOption===0)return {...state,screen:'display-test'};
+      if(state.screen==='user-system'&&state.systemOption===1)return openReport(state,'day-night');
       if(state.screen==='user-system'&&state.systemOption===2)return {...state,screen:'weekly-menu'};
       if(state.screen==='weekly-menu')return {...state,screen:'weekly-confirm',weeklyYes:false};
       if(state.screen==='settings')return {...state,screen:'settings-system'};
@@ -250,6 +253,7 @@ function view(state) {
     {label:'Test',active:testZones(state).length>0,color:'amber'},
     {label:'Power',active:true,color:'green'},
     {label:'Common Fault',active:state.fault,color:'amber'},
+    {label:'Delay',active:state.dayExample===true,color:'amber'},
     {label:'Common Fire',active:state.sampleActive==='fire',color:'red'},
     ...(state.sampleActive==='disablement'?[{label:'Disablement',active:true,color:'amber'}]:[]),
   ];
@@ -306,7 +310,11 @@ function view(state) {
     case 'user':
       return frame('User',userOptions.map((label,i)=>(i===state.userOption?'▶ ':'')+label),'Cycle between System, Zones, Alarms and Loop, then Select. Alarm and loop reports are read only.');
     case 'user-system':
-      return frame('System',systemOptions.map((label,i)=>(i===state.systemOption?'▶ ':'')+label),'Try the silent Display Test or a fictional Weekly Test. Day Night Mode is reference only.');
+      return frame('System',systemOptions.map((label,i)=>(i===state.systemOption?'▶ ':'')+label),'Try the visual Display Test, read-only Day Night Mode, or fictional Weekly Test.');
+    case 'day-night':
+      return frame('Day Mode Control',[
+        'Mode: CALENDAR','State: '+(state.dayExample?'DAY':'NIGHT'),'Level 2 Override: NONE (read only)'],
+        'Fictional readout only. A preloaded calendar-day example illuminates the Delay indicator; this screen cannot override the mode or change settings.');
     case 'weekly-menu':
       return frame('Weekly Test',['▶ Start/Stop',state.weekly?'Weekly test active':'Weekly test inactive'],
         'Select opens a confirmation. No equipment is connected.');
@@ -320,7 +328,7 @@ function view(state) {
         'Back leaves this display without ending the weekly exercise. To finish, use Start/Stop and confirm Yes.');
     case 'display-test':
       return {...frame('Display Test',['Visual check running'], 'The simulated display and lamps are being checked. The buzzer is not reproduced.'),
-        displayTest:true, indicators:[...indicators.filter(i=>i.label!=='Disablement').map(i=>({...i,active:true})),
+        displayTest:true, indicators:[...indicators.filter(i=>!showcaseLamps.includes(i.label)).map(i=>({...i,active:true})),
           ...showcaseLamps.map(label=>({label,active:true,color:label.startsWith('Zone ')?'red':'amber'}))]};
     case 'settings':
       return frame('Settings',['▶ System >'],'Select System.');
@@ -333,8 +341,9 @@ function view(state) {
       return frame('System Clock',rows,state.clockError?'That day does not exist in the selected month. Adjust the date or Quit.':'Cycle chooses a field. − / + adjusts it. Save applies the demo clock; Quit discards edits.');
     }
     case 'zone-form': {
-      const rows=['Zone: [ '+state.zone+' ]','Status: [ ENABLED ]','Test: [ '+((state.weekly||state.testDraft)?'YES':'NO')+' ]'];
-      return frame('Zone',rows.map((label,i)=>(i===state.field?'▶ ':'')+label),
+      const rows=['Zone: [ '+state.zone+' ]','Status: [ ENABLED ]','Test: [ '+((state.weekly||state.testDraft)?'YES':'NO')+' ]'].map((label,i)=>(i===state.field?'▶ ':'')+label);
+      rows.splice(1,0,'Label: '+zoneLabels[state.zone-1]);
+      return frame('Zone',rows,
         state.weekly?'This zone is included in the active fictional Weekly Test. Use Weekly Test to finish.':state.tested.includes(state.zone)?'Fictional detector tested. Set Test to NO and Save to clear this exercise.':'Cycle changes the field. − / + chooses a zone or sets Test. Save applies the fictional change; Quit discards edits.');
     }
     case 'logs':
@@ -366,7 +375,7 @@ function view(state) {
     default: {
       if(state.sampleActive)return frame('Sample '+state.sampleActive+' status',[activeExamples[state.sampleActive].event,activeExamples[state.sampleActive].zone],
         'This condition is preloaded for read-only log practice. No panel settings are changed.');
-      if (!state.fault) return frame('Normal status',['SenTRI Fire Alarm System','Training panel · '+shortDate(state.clock)+' '+shortTime(state.clock)],
+      if (!state.fault) return frame('Normal status',['SenTRI Fire Alarm System','Training panel · '+shortDate(state.clock)+' '+shortTime(state.clock),...(state.dayExample?['Fictional calendar daytime status']:[])],
         'Power is present and the training panel has no current faults. Press Menu to view sample history.');
       const active=records(state),line=active[state.cursor];
       return frame('Fault status',['FAULT:'+active.length+'   DISABLE:0   TEST:'+testZones(state).length,state.cursor===0?'LATEST FAULT':'EARLIER FAULT',
@@ -426,10 +435,12 @@ export const trainer = {
     {id:'quit',label:'Back / Quit'},
     {id:'demo-fault',label:'Load two device faults',demo:true},
     {id:'demo-normal',label:'Load normal scenario',demo:true},
+    {id:'demo-day-snapshot',label:'Load fictional calendar-day readout',demo:true},
     {id:'demo-fire',label:'Load sample fire record',demo:true},
     {id:'demo-disablement',label:'Load sample disablement record',demo:true},
   ],
   workflows:[
+    {mapNode:'system-day-night',label:'Read the fictional Day/Night status',description:'Open User → System → Day Night Mode to compare the panel’s preloaded calendar state and Delay lamp. This is a read-only snapshot; there is no override action.',pdfPage:21},
     {mapNode:'weekly-test',label:'Start and finish the fictional weekly test',description:'Add the demo call point before the exercise. In Customer practice, open User → System → Weekly Test and use Start/Stop. Confirm Yes to move the fictional zones into or out of test; no outputs or equipment are connected.',pdfPage:10},
     {mapNode:'test-log-view',label:'Check the active test log',description:'Open Logs → Active → Test → View to read which fictional zones are in test. Compare the active list before and after finishing the exercise.',pdfPage:11},
     {mapNode:'loop-device-detail',label:'Navigate the loop map and identify a device',description:'In Customer practice choose User → Loop → Devices. Browse the sample map, select a point, compare its label/type and optional zone assignment, then return to the selected row.',pdfPage:22},

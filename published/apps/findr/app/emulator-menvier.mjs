@@ -5,7 +5,8 @@ const numbered = (count, label, width = 1) => Array.from({length:count}, (_, i) 
 
 // M750/M800 496966 Issue 5 pp103–106,109. The separate M800 Manager
 // examples use 11821957 pp3,5–6. No inputs or outputs leave this object.
-const panelTest='m-e2.7.2.1', remoteTest='m-e2.7.2.4', devices='m-e2.7.3.5';
+const panelTest='m-e2.7.2.1', remoteTest='m-e2.7.2.4', devices='m-e2.7.3.5',errors='m-e2.7.3.6';
+const zoneViews=['m-e2.1','m-e2.7.3.4','m-u2.1'];
 const banks=['m-e2.7.2.2','m-e2.7.2.3'];
 const bellTest='m-u1.1.1',batteries='m-u1.1.3',radioTest='m-u1.1.4';
 const soundSteps=[
@@ -67,6 +68,18 @@ const menvierRuntime={
       return true;
     }
     if(key==='back')return false;
+    if(zoneViews.includes(id)&&key==='change'){
+      const zones=state.records.zone.filter(z=>/^\d{4}$/.test(z.id)).sort((a,b)=>a.id.localeCompare(b.id));
+      const groups=[...new Set(zones.map(z=>z.id[0]))];const current=f.context.zone?.[0];
+      if(groups.length<2){state.feedback='No other fitted fictional network in this sample.';return true;}
+      const target=groups[(groups.indexOf(current)+1)%groups.length];f.context.zone=zones.find(z=>z.id[0]===target).id;state.digits='';return true;
+    }
+    if(id===errors){
+      if(key==='1'||key==='2')f.cursor=Number(key)-1;
+      else if(key==='next'||key==='previous')f.cursor=1-(f.cursor||0);
+      else state.feedback='Read-only fictional report; the error count is not reset.';
+      return true;
+    }
     if(id===bellTest){
       if(f.phase==null&&/^[1-4]$/.test(key)){
         f.wards=(f.wards??1)^(1<<(Number(key)-1));return true;
@@ -153,6 +166,7 @@ const menvierRuntime={
       const item=handsets[f.cursor],min=state.runtimeState.radioMinimum?.[item.id]??item.minimum;
       return show(item.id+'  RNode',f.reading?item.signal+'('+min+') Bat-'+item.battery:item.name);
     }
+    if(id===errors){const second=f.cursor===1;return {lines:['Network '+(second?'2':'1')+' '+(second?'0003':'0000'),second?'Last error 2,01':'No demo errors'],note:'Synthetic historical snapshot. Select a fictional network with scroll or number; no counters are reset and no live connection exists.'};}
     if(id===panelTest)return show('Panel Outputs On',[1,2,3,4,5].map(i=>on['Output '+i]?i:'*').join(''));
     if(banks.includes(id)){
       const bits=Array.from({length:8},(_,i)=>on['Channel '+(i+(f.second?9:1))]?i+1:'*').join('');
@@ -205,6 +219,8 @@ export function getMenvierConfig(map, profile) {
     selectorDisplay:(state,record)=>['Chime Zone:',state.digits||record.id+' '+zoneChime(state,record.id)],
     evidenceNote:'Fictional ward 1. Zone and ward chimes are separate. Network jumping is unavailable.'});
   put('m-e2.7.3.1',{displayLines:['M800 Software','V1.00 · DEMO'],evidenceNote:'Fictional version for this readout. The manual issue is not a firmware number.'});
+  for(const id of zoneViews)put(id,{evidenceNote:'Manufacturer-backed zone browsing within the fictional fitted inventory. Scroll or change network; an unfitted network is not invented. Wireless inputs do not show wired resistance.'});
+  put(errors,{evidenceNote:'Read-only fictional network count and last-event example; no counter reset or actual network access.'});
   put(devices,{statusRows:[
     {label:'1,01 Remote',value:'A-H B-H T-H'},
     {label:'1,02 Remote',value:'A-A B-H T-H'},

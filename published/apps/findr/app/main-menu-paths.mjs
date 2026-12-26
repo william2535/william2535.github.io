@@ -11,13 +11,15 @@ const user='menu-select cycle menu-select', loop=user+' cycle cycle cycle menu-s
 const zoneForm=user+' cycle menu-select', sentriStart=zoneForm+' cycle cycle plus menu-select';
 const weeklyPrompt=user+' menu-select cycle cycle menu-select menu-select';
 const weeklyActive=weeklyPrompt+' cycle menu-select';
-const dx='demo-menu five', pearl='open-view';
+const dx='demo-menu five', pearl='practice-role:al2 open-view';
 const dxTest='practice-role:al2 two', volts=dx+' down seven';
-const pearlTest='select two',lcd=pearlTest+' digit-5', opal=pearl+' two two one two digit-0 select';
+const pearlTest='practice-role:al2 open-main two',lcd=pearlTest+' digit-5', opal=pearl+' two two one two digit-0 select';
 const duo='supervisor-demo digit-3 enter', events=duo+' digit-5 enter', types=events+' digit-2 enter';
 const deviceTypes=events+' digit-3 enter', network=events+' digit-6 enter';
 export const reports={
  'advanced-mxpro5':{
+  'operator-main':['menu','Level 2 Menu','home'],
+  'operator-test':[testMenu,'Test Menu','main'],
   fires:[mx4+' enter','View Menu 1','main'],
   alarms:[mx4+' right right enter','View Menu 1','main'],
   supervisory:[mx5+' down enter','View Menu 2','main'],
@@ -58,6 +60,10 @@ export const reports={
   counter:[log5+' down down enter','View Alarm Counter','view2'],
  },
  'advanced-mxpro4':{
+  operator:['menu','Level 2 Menu','home'],
+  'operator-view-output-detail':[mx4+' down right enter right','Outputs in Zone','viewZones'],
+  'operator-view-panel-inputs':[mx4+' down right right enter'+' down'.repeat(14),'Panel Circuits','viewMenu'],
+  'operator-view-panel-outputs':[mx4+' down right right enter'+' down'.repeat(22),'Panel Circuits','viewMenu'],
   'operator-view-fire':[mx4+' enter','View Menu','main'],
   'operator-view-disabled':[mx4+' right right right enter','View Menu','main'],
   'operator-test-zone-finished':[testList+' enter sample-detector esc','End zone test','testZones'],
@@ -82,6 +88,19 @@ export const reports={
   'operator-view-log-counter':[log4+' down down enter','View Alarm Counter','viewMenu'],
  },
  'gent-sentri-one':{
+  normal:['practice-role:al1 demo-normal','Normal status','status'],
+  status:['practice-role:al1 demo-fault','Fault status','status'],
+  'system-day-night':[user+' menu-select cycle menu-select','Day Mode Control','user-system'],
+  'system-mode':['demo-day-snapshot '+user+' menu-select cycle menu-select','Day Mode Control','user-system'],
+  'zone-readout':[zoneForm+' minus','Zone','user'],
+  settings:['menu-select cycle cycle menu-select','Settings','menu'],
+  'settings-system':['menu-select cycle cycle menu-select menu-select','System','settings'],
+  'settings-clock':['menu-select cycle cycle menu-select menu-select menu-select','System Clock','settings-system'],
+  engineering:['menu-select cycle cycle cycle menu-select','Engineering','menu'],
+  'engineering-system':['menu-select cycle cycle cycle menu-select menu-select','System','engineering'],
+  'engineering-versions':['menu-select cycle cycle cycle menu-select menu-select menu-select','Versions','engineering-system'],
+  'engineering-firmware':['menu-select cycle cycle cycle menu-select menu-select menu-select menu-select','Firmware Version Numbers','engineering-versions'],
+  'engineering-site':['menu-select cycle cycle cycle menu-select menu-select menu-select cycle menu-select','Site Data Version Details','engineering-versions'],
   menu:['menu-select','Menu','status'],
   user:[user,'User','menu'],
   systems:[user+' menu-select','System','user'],
@@ -118,6 +137,15 @@ export const reports={
  },
  'morley-dimension-dx':{
   'fault-zone':['demo-fault','Zone fault','summary'],
+  'disabled-summary':['demo-disabled nine','Disablement summary','summary'],
+  'disabled-panel':['demo-disabled nine right','Panel disablements','summary'],
+  'disabled-zones':['demo-disabled nine down','Zone disablements','summary'],
+  'disabled-points':['demo-disabled nine down down right','Point disablements','summary'],
+  'disabled-sample':['demo-disabled '+dx+' four','View Disablements','view'],
+  clock:['practice-role:al2 three','Clock','userMenu'],
+  'clock-time':['practice-role:al2 three one','Enter New Time','clock'],
+  'clock-date':['practice-role:al2 three two','Enter New Date','clock'],
+  'date-format':['practice-role:al3 one','Setup','commission'],
   'level-two':['practice-role:al2','Level 2 menu','normal'],
   test:[dxTest,'Test','userMenu'],
   'led-test':[dxTest+' one','LED Test','testMenu'],
@@ -138,7 +166,13 @@ export const reports={
   version:[dx+' down eight','Version','viewMore'],
  },
  'notifier-pearl':{
-  main:['select','Main Menu','status'],
+  'normal-status':['practice-role:al1 demo-normal','Status Normal','status'],
+  'fault-tab':['practice-role:al2 demo-multi-fault','Fault summary','status'],
+  'fault-list':['practice-role:al2 demo-multi-fault select','Current faults','status'],
+  'fault-location':['practice-role:al2 demo-multi-fault select down select','Fault detail','fault-list'],
+  'fault-zones':['practice-role:al2 demo-multi-fault down select','Zones in fault','status'],
+  'fault-zone-detail':['practice-role:al2 demo-multi-fault down select select','Zone 4 faults','fault-zones'],
+  main:['practice-role:al2 open-main','Main Menu','status'],
   tests:[pearlTest,'Test Menu','main'],
   zones:[pearlTest+' one','Test Zone','test-menu'],
   'led-test-display':[pearlTest+' digit-4','LED Test','test-menu'],
@@ -169,10 +203,21 @@ export const reports={
   'alarm-count':[pearl+' three','Alarm Count','view'],
  },
  'fike-duonet':{
+  'engineer-menu':['practice-role:engineer','Engineer menu',null],
+  'engineer-view-logs':['practice-role:engineer digit-1 enter','View Logs','engineer'],
+  'engineer-display':['practice-role:engineer digit-2 enter','Test Display','engineer'],
+  'engineer-clock':['practice-role:engineer digit-4 enter','Set Time & Date','engineer'],
+  'engineer-day-night':['practice-role:engineer digit-6 enter','Day / Night Mode','engineer'],
+  'engineer-controls':['practice-role:engineer digit-7 enter','Engineer Controls','engineer'],
+  'engineer-attributes':['practice-role:engineer digit-7 enter digit-2 enter','View / Edit Attributes','engineer-controls'],
+  'engineer-programmed-count':['practice-role:engineer digit-7 enter digit-2 enter digit-6 enter','Devices Programmed','engineer-attrs'],
+  'engineer-last-init-count':['practice-role:engineer digit-7 enter digit-2 enter digit-7 enter','Devices in Last Init','engineer-attrs'],
   supervisor:['supervisor-demo','Supervisor menu',null],
   'user-display-reference':['practice-role:user','User menu',null],
   'user-display-test-label':['practice-role:user digit-2 enter','Test Display','user'],
   'test-display':['supervisor-demo digit-2 enter','Test Display','supervisor'],
+  'set-clock':['supervisor-demo digit-5 enter','Set Time & Date','supervisor'],
+  'find-device':['supervisor-demo digit-8 enter','Find Device','supervisor'],
   'test-modes':['supervisor-demo digit-6 enter','Test Modes','supervisor'],
   'silent-test':['supervisor-demo digit-6 enter digit-1 enter','FINDR · Silent Test practice','supervisor-tests'],
   'day-night-view-group':['supervisor-demo digit-7 enter','Day / Night Mode','supervisor'],
@@ -238,7 +283,8 @@ export const keypadChecks={
   filter:'logs-view-event-log-all-events logs-view-event-log-alarms logs-view-event-log-tampers logs-view-event-log-faults logs-view-event-log-open-close logs-view-event-log-tests logs-view-event-log-restore',
   'log next':'logs-view-event-log user-logs-view-event-log',
   log:'logs-view-mandatory-log logs-view-chime-log user-logs-view-mandatory-log user-logs-view-chime-log',
-  'status next':'tests-view-inactive-zones tests-view-system-devices tests-wireless-status tests-view-module-status about user-tests-view-inactive-zones user-tests-view-module-status',
+  'status next':'tests-view-inactive-zones tests-view-system-devices tests-wireless-status about user-tests-view-inactive-zones',
+  'status right':'tests-view-module-status user-tests-view-module-status',
   'zones next':'tests-view-zone-status user-tests-view-zone-status',walk:'tests-walk-test-zones user-tests-walk-test-zones',
  },
  'menvier-mseries':{
@@ -271,7 +317,7 @@ export const readouts={
   radioStatus:'h-e1.3.1.1 h-e1.3.1.2 h-e1.3.1.3 h-e1.3.1.4 h-e1.3.1.6',
  },
  'risco-lightsys2':{
-  rInfo:'r-u-level r-u-version r-s-version r-u-ip r-s-ip r-s-installer-info',
+  rInfo:'r-u-level r-u-version r-u-serial r-u-panel-id r-s-version r-u-ip r-s-ip r-s-installer-info',
   rWireless:'r-s-diag-wireless-1142 r-s-diag-wireless-1143',
   trouble:'r-u-fault r-s-trouble',
   partition:'r-u-partition-status r-s-partition-status',
@@ -285,6 +331,7 @@ export const readouts={
   indicator:'a-e1-o1 a-e1-o2 a-e1-o3',
  },
  'orisec-cp':{
+  userInactive:'user-tests-view-inactive-zones-over-15-minutes user-tests-view-inactive-zones-over-30-minutes user-tests-view-inactive-zones-over-1-hour user-tests-view-inactive-zones-over-12-hours user-tests-view-inactive-zones-over-1-day user-tests-view-inactive-zones-over-1-week user-tests-view-inactive-zones-over-1-month',
   inactive:'tests-view-inactive-zones-over-15-minutes tests-view-inactive-zones-over-30-minutes tests-view-inactive-zones-over-1-hour tests-view-inactive-zones-over-12-hours tests-view-inactive-zones-over-1-day tests-view-inactive-zones-over-1-week tests-view-inactive-zones-over-1-month',
   bells:'tests-test-bell-strobe user-tests-test-bell-strobe',
   indicator:'tests-test-bell-strobe-bell tests-test-bell-strobe-strobe tests-test-bell-strobe-speaker tests-test-bell-strobe-user-outputs tests-test-bell-strobe-bell-back-light',
@@ -302,6 +349,7 @@ export const readouts={
   txEngineer:'util-bell-1 util-bell-2 util-bell-3 util-bell-4 util-bell-8 util-bell-9',
   txUser:'um-tests-1 um-tests-2 um-tests-3 um-tests-4 um-tests-5',
   zoneCircuit:'util-zone-status util-zone-status-1 util-zone-status-4',
+  txSystem:'util-system-1 util-system-2 util-system-4',
   areaWalk:'util-walk um-walk',
  },
  'galaxy-dimension':{
@@ -343,11 +391,13 @@ export const readouts={
 // result and exit check in tests/main-keypad-routes.test.mjs.
 export const keypadRoutes={
  'galaxy-dimension':{navigation:'galaxy-20'},
- 'texecom-premier-elite':{navigation:'util-log'},
+ 'texecom-premier-elite':{navigation:'util-log util-system'},
  'scantronic-ion':{navigation:'i-log u-about'},
- 'orisec-cp':{navigation:'user-logs'},
+ 'orisec-cp':{navigation:'user-logs user-tests tests'},
+ 'risco-lightsys2':{navigation:'r-u-view r-u-info'},
+ 'hkc-quantum70':{navigation:'h-e1 h-e1.3 h-e1.3.8'},
  'menvier-mseries':{
-  navigation:'m-e2.7 m-e2.7.1 m-e2.7.2 m-e2.7.3 m-e2.7.4 m-e2.7.5 m-e2.8 m-u1.1 m-u2.9',
+  navigation:'m-e2 m-u1 m-u2 m-e2.7 m-e2.7.1 m-e2.7.2 m-e2.7.3 m-e2.7.4 m-e2.7.5 m-e2.8 m-u1.1 m-u2.9',
   mClock:'m-e2.2 m-e2.2.1 m-e2.2.2 m-u2.2 m-u2.2.1 m-u2.2.2',
   mChime:'m-u1.5 m-u2.5',
  },
@@ -372,11 +422,11 @@ export const checkedKeypad=(id,node)=>checked.get(id)?.has(node)===true;
 
 // These routes use existing standalone hint engines, never a course.
 export const guidedReports={
- 'gent-vigilon':'history active info-events info-status-reference diag-fault diag-disable diag-warning diag-histfire diag-test diag-card-status view-zone view-device view-io view-local view-map',
- 'gent-nano':'logs-active logs-disablement view-disablement firmware site-data view-fire view-fault view-test view-historic logs logs-fire logs-fault logs-test logs-historic display-test weekly-start-stop loop-map device-details channels loop-status',
- xfp:'fire-events fault-events disabled-events fitted test-events lamps alarm-counter history versions psu event-log database current test-device test-outputs test-sounders test-relays walk-test',
- twinflex:'root time-date events-fires events-faults events-disables pb-baud pb-rate events-warnings test-lcd test-leds test-buzzer log-all log-fire log-fault log-panel software events tests test-controls test-keyboard test-zones test-zone-silent test-zone-audible test-zone-system logs',
- minerva:'event-view versions accept lamp-test faults loop-counters status status-point status-input status-point-loop status-input-loop status-output status-output-loop status-point-rbus status-point-local status-input-rbus status-input-local status-output-rbus status-output-local status-zone event-log event-filter view-print point-values loop-details loop-scan walk-test alarm-count battery project',
+ 'gent-vigilon':'info history active info-events info-status-reference diag-fault diag-disable diag-warning diag-histfire diag-test diag-card-status view-zone view-device view-io view-local view-map',
+ 'gent-nano':'user user-system weekly-menu user-loop engineering engineering-system versions logs-active logs-disablement view-disablement firmware site-data view-fire view-fault view-test view-historic logs logs-fire logs-fault logs-test logs-historic display-test weekly-start-stop loop-map device-details channels loop-status',
+ xfp:'root1 root2 root3 commissioning engineer fire-events fault-events disabled-events fitted test-events lamps alarm-counter history versions psu event-log database current test-device test-outputs test-sounders test-relays walk-test',
+ twinflex:'root panel-details peripheral pb-config time-date events-fires events-faults events-disables pb-baud pb-rate events-warnings test-lcd test-leds test-buzzer log-all log-fire log-fault log-panel software events tests test-controls test-keyboard test-zones test-zone-silent test-zone-audible test-zone-system logs',
+ minerva:'main service maintenance event-view versions accept lamp-test faults loop-counters status status-point status-input status-point-loop status-input-loop status-output status-output-loop status-point-rbus status-point-local status-input-rbus status-input-local status-output-rbus status-output-local status-zone event-log event-filter view-print point-values loop-details loop-scan walk-test alarm-count battery project',
 };
 const faultSamples={
  'indications-fire':'fire-zone-1','indications-power':'normal','indications-fault':'zone-fault',

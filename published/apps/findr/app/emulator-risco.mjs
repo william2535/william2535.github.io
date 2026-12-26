@@ -116,6 +116,11 @@ export function getRiscoConfig(map, profile) {
         state.feedback=(permanent?'Permanent':'One Time Only')+' omit choices confirmed in the fictional panel.';
         return true;
       }
+      // User E p49: the three-page arrow presentation is a FINDR convention.
+      if(node.id==='r-u-partition-status'&&['next','previous'].includes(key)){
+        frame.cursor=Math.max(0,Math.min(2,(frame.cursor||0)+(key==='next'?1:-1)));
+        return true;
+      }
       if (node.id==='r-s-resistance' && key==='enter') {
         state.runtimeState.riscoVoltage=!state.runtimeState.riscoVoltage;
         return true;
@@ -166,7 +171,16 @@ export function getRiscoConfig(map, profile) {
         const tampers=Object.keys(state.zoneStates).filter(id=>state.zoneStates[id]==='tamper');
         return {lines:[node.label,tampers.length?'Demo tamper '+tampers.join(', '):'No demo faults'],note:'Fictional fixture status; other panel fault categories are reference-only.'};
       }
-      if(['r-u-partition-status','r-s-partition-status'].includes(node.id)) return {lines:['Partition 1',state.armed?state.armingMode:'Unset'],note:fixtureNotice};
+      if(node.id==='r-u-partition-status'){
+        const inputs=model.profile.zones.filter(z=>z.areas?.includes('1'));
+        const active=inputs.filter(z=>state.zoneStates[z.address]==='active').length;
+        const tampers=inputs.filter(z=>state.zoneStates[z.address]==='tamper').length;
+        const pages=[['Partition 1',state.armed?state.armingMode:'Unset'],
+          ['Not ready zones',active+' demo active input'+(active===1?'':'s')],
+          ['Fault indications',tampers+' demo tamper'+(tampers===1?'':'s')]];
+        return {lines:pages[Math.max(0,Math.min(2,frame.cursor||0))],note:'Read-only fictional partition summary. Up/down switches status, not-ready and tamper summaries; other fault categories and exact LCD paging are not verified.'};
+      }
+      if(node.id==='r-s-partition-status') return {lines:['Partition 1',state.armed?state.armingMode:'Unset'],note:fixtureNotice};
       const labels={
         'r-u-version':['System Version','DEMO 0.01'], 'r-s-version':['System Version','DEMO 0.01'],
         'r-u-level':['System Entry Level',model.rootById[state.rootId].role+' demo'], 'r-u-serial':['Serial Number','DEMO — not enrolled'],

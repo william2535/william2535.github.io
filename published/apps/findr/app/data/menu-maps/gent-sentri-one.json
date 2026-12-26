@@ -285,7 +285,7 @@
       "kind": "status",
       "order": 14,
       "simulationStatus": "implemented",
-      "summary": "The fictional trainer exercises a sample zone test. No real panel is connected.",
+      "summary": "Browse and test all sixteen fictional zones; labels and individual saved test states remain separate. No real panel is connected.",
       "access": "Fictional Customer practice",
       "aliases": [],
       "sourceRefs": [
@@ -426,9 +426,9 @@
       "label": "Normal condition",
       "kind": "status",
       "order": 21,
-      "simulationStatus": "reference-only",
+      "simulationStatus": "implemented",
       "summary": "Normal display and role banner on the SenTRI ONE.",
-      "access": "Manufacturer reference",
+      "access": "Fictional practice only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -501,9 +501,9 @@
       "label": "Day Night Mode",
       "kind": "menu",
       "order": 25,
-      "simulationStatus": "reference-only",
-      "summary": "Day Mode Control form is distinct from zone settings.",
-      "access": "Manufacturer reference",
+      "simulationStatus": "implemented",
+      "summary": "Read separate configured mode and current state in a fictional day/night snapshot. No overriding or enabling/disabling is simulated.",
+      "access": "Fictional practice only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -519,9 +519,9 @@
       "label": "Mode and State",
       "kind": "status",
       "order": 26,
-      "simulationStatus": "reference-only",
-      "summary": "Displays configured mode and current state separately.",
-      "access": "Manufacturer reference",
+      "simulationStatus": "implemented",
+      "summary": "Read the preloaded fictional calendar-day state and Delay indicator; override remains read-only.",
+      "access": "Fictional practice only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -737,9 +737,9 @@
       "label": "Zone details",
       "kind": "status",
       "order": 38,
-      "simulationStatus": "reference-only",
-      "summary": "Zone label and the current state shown on the zone form.",
-      "access": "Manufacturer reference",
+      "simulationStatus": "implemented",
+      "summary": "Browse all sixteen fictional zone numbers and location labels, with read-only status and existing demo tests.",
+      "access": "Fictional practice only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -1196,7 +1196,8 @@
       "Customer-only Loop Map, Channels and Loop status reports",
       "Passive alarm sector/state reports",
       "Customer Engineering > System > Versions reports",
-      "Weekly Test Start/Stop and active test log (fictional only)"
+      "Weekly Test Start/Stop and active test log (fictional only)",
+      "Read-only calendar daytime/nighttime indicators and full sixteen-zone range; direct Customer Settings and Engineering version report routes"
     ],
     "excludedAreas": [
       "Credentials, live protective operations, and service-level menus outside the operation manual"

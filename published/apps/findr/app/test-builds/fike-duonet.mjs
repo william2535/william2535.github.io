@@ -31,6 +31,22 @@ const networkFilters={
 };
 const networkFields={'net-type':'type','net-panel':'panel','net-date':'day'};
 const localPoints=[['Loop 1 · Device 9',[events[0]]],['Loop 2 · Device 3',[events[1]]],['Loop 2 · Device 4',[]]];
+// Date editing and locator are FINDR-only, using local fictional values.
+const clockFields=['Day','Month','Year','Hour','Minute'];
+const clockInitial=[22,12,2026,9,0];
+const pad=n=>String(n).padStart(2,'0');
+const clockText=([d,m,y,h,min])=>pad(d)+'/'+pad(m)+'/'+y+' '+pad(h)+':'+pad(min);
+const maxDay=(m,y)=>new Date(Date.UTC(y,m,0)).getUTCDate();
+function stepClock(draft,field,delta){
+ const v=[...draft], bounds=[[1,maxDay(v[1],v[2])],[1,12],[2000,2099],[0,23],[0,59]];
+ const [min,max]=bounds[field];v[field]=(v[field]-min+delta+max-min+1)%(max-min+1)+min;
+ v[0]=Math.min(v[0],maxDay(v[1],v[2]));return v;
+}
+const locateFixtures=[
+ ['Loop 1 · Device 2','Demo reception · detector'],
+ ['Loop 1 · Device 9','Demo office · detector'],
+ ['Loop 2 · Device 3','Demo corridor · call point'],
+];
 const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const displayLamps=[
   ['FIRE','red'],['FAULT','yellow'],['DISABLED','yellow'],['TEST','yellow'],['POWER','green'],
@@ -48,7 +64,7 @@ const emptyReports={warnings:'No current warnings',active:'No current faults',di
 const lamps=[['FIRE','red'],['FAULT','yellow'],['DISABLED','yellow'],['TEST','yellow'],['POWER','green'],['Zone 7','red'],['LOOP','yellow'],['POWER FAULT','yellow']];
 // Issue 5, pp. 9, 14–15: V3 Supervisor menu; no simulation of gaining access.
 const roles=[{id:'normal',label:'Level 1 Normal'},{id:'user',label:'Level 2A User'},
-  {id:'supervisor',label:'Level 2B Supervisor'},{id:'engineer',label:'Level 3 Engineer reference'}];
+  {id:'supervisor',label:'Level 2B Supervisor'},{id:'engineer',label:'Level 3 Engineer practice'}];
 const deviceTypes=['Multipoint with sounder','Multipoint','Manual Call Point with sounder','Manual Call Point','Sounders & Strobes','Input / Output Modules','Conventional Zone Module'];
 // Assign fictional device classes to records already in All Events.
 const deviceRecords=[[],[events[0]],[],[events[1]],[],[],[]];
@@ -75,7 +91,7 @@ const menus={
 const parents={
   'engineer-controls':['engineer',6],'engineer-loop':['engineer-controls',0],'engineer-attrs':['engineer-controls',1],
   'std-result':['engineer-loop',2],'programmed-report':['engineer-attrs',5],'initialised-report':['engineer-attrs',6],
-  'display-user':['user',1],'display-supervisor':['supervisor',1],
+  'display-user':['user',1],'display-supervisor':['supervisor',1],'display-engineer':['engineer',1],clock:['supervisor',4],locate:['supervisor',7],
   'local-point':['filters',3],'local-date':['filters',4],network:['filters',5],
   'net-all':['network',0],'net-type':['network',1],'net-panel':['network',2],'net-date':['network',3],
   'day-night':['supervisor',6],schedule:['day-night',3],'supervisor-tests':['supervisor',5],'engineer-tests':['engineer',4],
@@ -103,7 +119,7 @@ const demoControls={
   'duo-test-9':s=>walkScreen(s)&&s.activeZones.includes(9)&&!s.testedZones.includes(9),
   'duo-finish-walk':s=>hasWalk(s),
 };
-const initialState=()=>({role:'normal',scene:'normal',cursor:0,screen:null,feedback:'',spare:false,chosenZones:[],activeZones:[],testedZones:[],walkEvents:[],walkComplete:false,benchLoop:1,benchRows:[],stopped:[],initialised:{}});
+const initialState=()=>({role:'normal',scene:'normal',cursor:0,screen:null,feedback:'',spare:false,chosenZones:[],activeZones:[],testedZones:[],walkEvents:[],walkComplete:false,benchLoop:1,benchRows:[],stopped:[],initialised:{},clock:[...clockInitial],clockDraft:null,clockField:0});
 const duoBenchAction=k=>/^demo-duo-(loop-[12]|fit|unfit-[12]-[0-9]{1,3})$/.test(k);
 const benchAllowed=(s,k)=>{
   if(s.dispatch||hasWalk(s))return false;
@@ -176,12 +192,25 @@ function press(state,key){
       walkEvents:addRecord(state,['FINDR test activation','Zone '+zone+' · '+demoPoint(zone)])};
   }
   const role=roles.find(r=>key==='practice-role:'+r.id);
-  if(role)return {...state,role:role.id,cursor:0,screen:role.id==='normal'?null:role.id,feedback:''};
-  if(sceneKeys.has(key))return {...initialState(),scene:key,spare:state.spare,walkEvents:state.walkEvents,benchRows:state.benchRows,benchLoop:state.benchLoop,stopped:state.stopped,initialised:state.initialised};
+  if(role)return {...state,role:role.id,cursor:0,screen:role.id==='normal'?null:role.id,clockDraft:null,feedback:''};
+  if(sceneKeys.has(key))return {...initialState(),scene:key,spare:state.spare,walkEvents:state.walkEvents,benchRows:state.benchRows,benchLoop:state.benchLoop,stopped:state.stopped,initialised:state.initialised,clock:state.clock};
   if(key==='supervisor-demo')return {...state,scene:state.scene==='event-log'?'normal':state.scene,role:'supervisor',screen:'supervisor',cursor:0,feedback:''};
   const screen=state.screen, menu=menuFor(state);
+  if(screen==='clock'){
+    const home=state.role==='engineer'?{screen:'engineer',cursor:3}:{screen:'supervisor',cursor:4};
+    if(key==='esc')return {...state,...home,clockDraft:null,feedback:'Clock edit discarded.'};
+    if(key==='left'||key==='right')return {...state,clockField:(state.clockField+(key==='right'?1:4))%5};
+    if(key==='up'||key==='down')return {...state,clockDraft:stepClock(state.clockDraft,state.clockField,key==='up'?1:-1)};
+    if(key==='enter')return {...state,...home,clock:[...state.clockDraft],clockDraft:null,feedback:'FINDR clock saved: '+clockText(state.clockDraft)};
+    return state;
+  }
+  if(screen==='locate'){
+    if(key==='esc')return {...state,screen:'supervisor',cursor:7,feedback:'FINDR locator ended.'};
+    if(key==='up'||key==='down')return {...state,cursor:Math.max(0,Math.min(state.cursor+(key==='down'?1:-1),locateFixtures.length-1))};
+    return state;
+  }
   if(key==='esc'&&(screen||state.scene==='event-log')){
-    const [parent,cursor]=screen?.startsWith('device-type-')?['device-types',Number(screen.slice(12))]:screen?.startsWith('result:')?[resultParts(screen)[1],Number(resultParts(screen)[2])]:parents[screen]||[null,0];
+    const [parent,cursor]=screen?.startsWith('device-type-')?['device-types',Number(screen.slice(12))]:screen?.startsWith('result:')?[resultParts(screen)[1],Number(resultParts(screen)[2])]:(state.role==='engineer'&&screen==='logs'?['engineer',0]:state.role==='engineer'&&screen==='day-night'?['engineer',5]:parents[screen])||[null,0];
     return {...state,role:parent?state.role:'normal',screen:parent,cursor,scene:state.scene==='event-log'?'normal':state.scene,feedback:''};
   }
   if(screen?.startsWith('silent-')||screen?.startsWith('display-'))return state;
@@ -191,11 +220,11 @@ function press(state,key){
     if(key==='enter'){
       if(screen==='engineer-loop')return duoLoopAction(state,state.cursor);
       const destinations={
-        user:{1:'display-user'}, supervisor:{1:'display-supervisor',2:'logs',5:'supervisor-tests',6:'day-night'}, 'day-night':{3:'schedule'}, engineer:{4:'engineer-tests',6:'engineer-controls'},'engineer-controls':{0:'engineer-loop',1:'engineer-attrs'},'engineer-attrs':{5:'programmed-report',6:'initialised-report'}, 'supervisor-tests':{0:'silent-supervisor'}, 'engineer-tests':{0:'silent-engineer'}, logs:{0:'warnings',1:'active',2:'disabled',3:'tests',4:'filters'},
+        user:{1:'display-user'}, supervisor:{1:'display-supervisor',2:'logs',4:'clock',5:'supervisor-tests',6:'day-night',7:'locate'}, 'day-night':{3:'schedule'}, engineer:{0:'logs',1:'display-engineer',3:'clock',4:'engineer-tests',5:'day-night',6:'engineer-controls'},'engineer-controls':{0:'engineer-loop',1:'engineer-attrs'},'engineer-attrs':{5:'programmed-report',6:'initialised-report'}, 'supervisor-tests':{0:'silent-supervisor'}, 'engineer-tests':{0:'silent-engineer'}, logs:{0:'warnings',1:'active',2:'disabled',3:'tests',4:'filters'},
         filters:{0:'all',1:'types',2:'device-types',3:'local-point',4:'local-date',5:'network'}, network:{0:'net-all',1:'net-type',2:'net-panel',3:'net-date'}, 'device-types':Object.fromEntries(deviceTypes.map((_,i)=>[i,deviceId(i)])), types:{0:'user-actions',1:'panel-events',2:'fires',3:'faults'},
       };
       const next=(Object.hasOwn(localFilters,screen)||Object.hasOwn(networkFilters,screen))?resultKey(screen,state.cursor):destinations[screen]?.[state.cursor];
-      return next?{...state,screen:next,cursor:0,feedback:''}:{...state,feedback:'This option is shown for recognition only.'};
+      return next?{...state,screen:next,cursor:0,feedback:'',...(next==='clock'?{clockDraft:[...state.clock],clockField:0}:{})}:{...state,feedback:'This option is shown for recognition only.'};
     }
     if(key!=='up'&&key!=='down')return state;
   }else if(!(screen||state.scene==='event-log')||!['up','down'].includes(key))return state;
@@ -240,11 +269,20 @@ function view(state){
     .map(lamp=>lamp.label==='TEST'?{...lamp,active:true}:lamp);
   if(!state.screen){
     if(state.stopped.length)base.indicators=base.indicators.map(l=>['LOOP','DISABLED'].includes(l.label)?{...l,active:true}:l);
-    return {...base,note:state.feedback||base.note};
+    return {...base,lines:[...base.lines,'Demo clock: '+clockText(state.clock)],note:state.feedback||base.note};
   }
   const indicators=[...(base.indicators||[]).map(lamp=>({...lamp})),{label:'CONTROLS ENABLED',active:true,color:'yellow',...(state.role==='user'?{}:{pattern:'flashing'})}];
   if(state.stopped.length)for(const lamp of indicators)if(['LOOP','DISABLED'].includes(lamp.label))lamp.active=true;
   const accessLabel={user:'USER',supervisor:'SUPR',engineer:'ENG'}[state.role]||'NORM';
+  if(state.screen==='clock')return {title:'Set Time & Date',lines:[
+    'FINDR clock editor · '+clockText(state.clockDraft),
+    ...clockFields.map((name,i)=>name+': '+pad(state.clockDraft[i])),
+  ],selectedRow:state.clockField+1,indicators,accessLabel,
+    note:'FINDR layout: Left/Right selects a field, Up/Down changes it, Enter saves the demo clock, Esc cancels. Historical records remain unchanged.'};
+  if(state.screen==='locate')return {title:'Find Device',lines:[
+    ...locateFixtures[state.cursor],
+    'Demo LED: ON · '+(state.cursor+1)+' of '+locateFixtures.length,
+  ],indicators,accessLabel,note:'FINDR-only locator preview. Up/Down browses nearby fictional points; Esc ends the preview. No sounder, I/O output or actual device is operated.'};
   if(state.screen==='std-result'){
     const n=numbersForDuonet(state.benchRows,state.benchLoop,state.spare);
     return {title:'Standard Initialisation',lines:[
@@ -256,8 +294,12 @@ function view(state){
   if(['programmed-report','initialised-report'].includes(state.screen)){
     const init=state.screen==='initialised-report';
     return {title:init?'Devices in Last Init':'Devices Programmed',
-      lines:duonetLoops.map(n=>'Loop '+n+' · '+(init?(state.initialised[n]??'not yet run'):numbersForDuonet(state.benchRows,n,state.spare).programmed)),
-      indicators,accessLabel,note:'FINDR bench counts only. No configuration is sent or downloaded.'};
+      lines:duonetLoops.map(n=>{
+        const counts=numbersForDuonet(state.benchRows,n,state.spare);
+        if(init)return 'Loop '+n+' · Last init: '+(state.initialised[n]??'not yet run');
+        return 'Loop '+n+' · Programmed: '+counts.programmed+' · Present: '+counts.fitted+' · '+(counts.fitted===counts.programmed?'MATCH':'MISMATCH');
+      }),
+      indicators,accessLabel,note:init?'Last recorded fictional initialisation counts, not live present totals.':'Compare programmed inventory with currently present fictional detectors. No configuration is sent or downloaded.'};
   }
   if(state.screen.startsWith('display-'))return {title:'Test Display',displayTest:true,
     lines:['LCD black-fill sample · all fascia lamps on','Esc returns · no sound or equipment'],
@@ -318,7 +360,7 @@ export const trainer={
   practiceSite,
   controlAvailable:(s,key)=>s.dispatch?key==='supervisor-demo':duoBenchAction(key)?benchAllowed(s,key):!Object.hasOwn(demoControls,key)||Boolean(demoControls[key](s)),
   controls:[
-    {id:'up',label:'↑ Up'}, {id:'down',label:'↓ Down'}, {id:'enter',label:'Enter'}, {id:'esc',label:'Esc'},
+    {id:'up',label:'↑ Up'}, {id:'down',label:'↓ Down'}, {id:'left',label:'← Left'}, {id:'right',label:'→ Right'}, {id:'enter',label:'Enter'}, {id:'esc',label:'Esc'},
     ...Array.from({length:9},(_,i)=>({id:'digit-'+(i+1),label:String(i+1)})),
     {id:'demo-add-spare',label:'Add demo detector · Zone 9',demo:true},
     {id:'demo-duo-loop-1',label:'Target Loop 1',demo:true},
@@ -341,11 +383,15 @@ export const trainer={
     {id:'event-log',label:'Open sample event log',demo:true},
   ],
   workflows:[
+    {mapNode:'engineer-view-logs',label:'Browse fictional Engineer status logs',description:'The separate Engineer practice menu opens read-only warnings, faults, tests and history. Escape returns to the originating role.',pdfPage:40,sourceUrl:'https://my.fike.com/_fike_docs/Fire_Detection/Control_Panels/EN_Panels_FST/Duonet_and_Quadnet/Manuals/26-0809_Duonet_Control_Panel_Engineering_and_Comissioning_Manual.pdf#page=40'},
+    {mapNode:'engineer-programmed-count',label:'Compare fictional programmed and present point totals',description:'Read the comparison for both fictional loops, alongside the separate last-initialisation count. No hardware settings are changed.',pdfPage:44,sourceUrl:'https://my.fike.com/_fike_docs/Fire_Detection/Control_Panels/EN_Panels_FST/Duonet_and_Quadnet/Manuals/26-0809_Duonet_Control_Panel_Engineering_and_Comissioning_Manual.pdf#page=44'},
     {label:'Learn a changed fictional loop',description:'Use the FINDR bench to compare a stopped loop, Fit or Unfit, Fast Init on a changed loop, and Std Init. Compare the found total with the unchanged programmed total. Nothing is sent to equipment.',pdfPage:42,sourceUrl:'https://my.fike.com/_fike_docs/Fire_Detection/Control_Panels/EN_Panels_FST/Duonet_and_Quadnet/Manuals/26-0809_Duonet_Control_Panel_Engineering_and_Comissioning_Manual.pdf#page=42'},
     {mapNode:'test-display',label:'Check the simulated screen and lamps',description:'Open User or Supervisor and enter Test Display. Inspect the black-fill sample and lit fascia, then press Esc to restore the same menu without affecting the sample scenario. No sound is played.',pdfPage:13},
     {mapNode:'network-events',label:'Review fictional network history',description:'From Supervisor → View Logs → Event Logs → Network Events, compare All Events with By Event Type, By Panel or By Date. Results are fictional and local to FINDR.',pdfPage:14},
     {mapNode:'view-day-night-settings',label:'Read fictional Day / Night hours',description:'Open Supervisor → Day / Night Mode → View Day / Night settings. Browse days with ↑ / ↓. No times or mode settings can be changed.',pdfPage:17},
     {mapNode:'view-logs',label:'Browse all four current logs',description:'Load the sample reports and open Supervisor → View Logs. Warnings, Faults, Disablements and Tests each have their own read-only list. The Tests list also shows active FINDR silent test zones without starting a test.',pdfPage:15},
+    {mapNode:'find-device',label:'Locate a fictional detector',description:'Browse the three fictional points and see the simulated locator indication. Escape ends the preview; no outputs or sound are operated.',pdfPage:17},
+    {mapNode:'set-clock',label:'Adjust a fictional panel clock',description:'Select and adjust fields, save or cancel. The manual documents the clock function, not the editor layout; this editor is labelled FINDR.',pdfPage:16},
     {mapNode:'silent-test',label:'Run a fictional Silent Test',description:'Open Test Modes → Silent Test and use the FINDR-labelled controls below the panel to select, start, trigger and finish. Add the optional Zone 9 demo detector to practise with two zones. Look for active zones in Current Tests and recorded activations in All Events. The exercise models the documented result, not the exact panel picker, finish sequence or delay.',pdfPage:16},
     {mapNode:'by-device-type',label:'Filter sample history by device type',description:'Under Supervisor → View Logs → Event Logs, choose By Device Type. Select a category and read the fictional sample or the empty result. Escape returns to the selected category.',pdfPage:14},
     {label:'Identify the Duonet front panel',description:'Find the display, general and numbered zone indications, and direction controls on the Duonet fascia.',pdfPage:8},

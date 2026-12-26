@@ -15,6 +15,14 @@
       "edition": "Fike Duonet Control Panel User Guide · 26-0810 Issue 5, V3 menus",
       "url": "https://my.fike.com/_fike_docs/Fire_Detection/Control_Panels/EN_Panels_FST/Duonet_and_Quadnet/Manuals/DN_UserGuide_V2V3_26-0810-5.pdf",
       "totalPdfPages": 28
+    },
+    {
+      "id": "engineering",
+      "title": "Fike Duonet Engineering and Commissioning Manual",
+      "publisher": "Fike",
+      "edition": "26-0809 Issue 14 · V3",
+      "url": "https://my.fike.com/_fike_docs/Fire_Detection/Control_Panels/EN_Panels_FST/Duonet_and_Quadnet/Manuals/26-0809_Duonet_Control_Panel_Engineering_and_Comissioning_Manual.pdf",
+      "totalPdfPages": 80
     }
   ],
   "numbering": {
@@ -551,17 +559,22 @@
       "id": "find-device",
       "parentId": "supervisor",
       "label": "Find Device",
-      "kind": "reference",
+      "kind": "menu",
       "order": 29,
-      "simulationStatus": "reference-only",
-      "summary": "Documented V3 menu label; no interactive behaviour is claimed.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "FINDR-only point locator preview: browse fictional detectors and read their locator indication. No actual device or output operation.",
+      "access": "Fictional Supervisor practice",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
           "pdfPage": 14,
           "printedPage": "14"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "17"
         }
       ]
     },
@@ -1724,10 +1737,195 @@
           "printedPage": "21"
         }
       ]
+    },
+    {
+      "id": "set-clock",
+      "parentId": "supervisor",
+      "label": "Set Time & Date",
+      "kind": "menu",
+      "order": 290,
+      "simulationStatus": "implemented",
+      "summary": "FINDR-only clock field editor with validation, save and cancel. Exact hardware editor layout is not claimed.",
+      "access": "Fictional Supervisor practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 14,
+          "printedPage": "14"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "engineer-menu",
+      "parentId": null,
+      "label": "Engineer (fictional practice)",
+      "kind": "menu",
+      "order": 300,
+      "simulationStatus": "implemented",
+      "summary": "Separate simulated Engineer root; protected actions are not unlocked by credentials.",
+      "access": "Fictional Engineer practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 39,
+          "printedPage": "39"
+        }
+      ]
+    },
+    {
+      "id": "engineer-view-logs",
+      "parentId": "engineer-menu",
+      "label": "View Logs",
+      "kind": "menu",
+      "order": 301,
+      "simulationStatus": "implemented",
+      "summary": "Read-only fictional active reports and history, with origin-aware Escape navigation.",
+      "access": "Fictional Engineer practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 40,
+          "printedPage": "40"
+        }
+      ]
+    },
+    {
+      "id": "engineer-display",
+      "parentId": "engineer-menu",
+      "label": "Test Display",
+      "kind": "menu",
+      "order": 302,
+      "simulationStatus": "implemented",
+      "summary": "Reversible display/lamp exercise with no actual sound.",
+      "access": "Fictional Engineer practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 39,
+          "printedPage": "39"
+        }
+      ]
+    },
+    {
+      "id": "engineer-clock",
+      "parentId": "engineer-menu",
+      "label": "Set Time & Date",
+      "kind": "menu",
+      "order": 303,
+      "simulationStatus": "implemented",
+      "summary": "FINDR-only clock editor; save and cancel return to the Engineer menu.",
+      "access": "Fictional Engineer practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 39,
+          "printedPage": "39"
+        }
+      ]
+    },
+    {
+      "id": "engineer-day-night",
+      "parentId": "engineer-menu",
+      "label": "Day / Night Mode",
+      "kind": "menu",
+      "order": 304,
+      "simulationStatus": "implemented",
+      "summary": "Read-only schedule branch; no timing overrides.",
+      "access": "Fictional Engineer practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 39,
+          "printedPage": "39"
+        }
+      ]
+    },
+    {
+      "id": "engineer-controls",
+      "parentId": "engineer-menu",
+      "label": "Engineer Controls",
+      "kind": "menu",
+      "order": 305,
+      "simulationStatus": "implemented",
+      "summary": "Browse menu labels and read-only reports; non-reviewed actions remain recognition-only.",
+      "access": "Fictional Engineer practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 39,
+          "printedPage": "39"
+        }
+      ]
+    },
+    {
+      "id": "engineer-attributes",
+      "parentId": "engineer-controls",
+      "label": "View / Edit Attributes",
+      "kind": "menu",
+      "order": 306,
+      "simulationStatus": "implemented",
+      "summary": "Read-only inventory reports; no programming.",
+      "access": "Fictional Engineer practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 44,
+          "printedPage": "44"
+        }
+      ]
+    },
+    {
+      "id": "engineer-programmed-count",
+      "parentId": "engineer-attributes",
+      "label": "View No. of Devices Programmed",
+      "kind": "menu",
+      "order": 307,
+      "simulationStatus": "implemented",
+      "summary": "Compare programmed count with present count on each demo loop.",
+      "access": "Fictional Engineer practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 44,
+          "printedPage": "44"
+        }
+      ]
+    },
+    {
+      "id": "engineer-last-init-count",
+      "parentId": "engineer-attributes",
+      "label": "View No. of Devices in Last Init",
+      "kind": "menu",
+      "order": 308,
+      "simulationStatus": "implemented",
+      "summary": "View separate last initialisation count for each fictional loop.",
+      "access": "Fictional Engineer practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "engineering",
+          "pdfPage": 44,
+          "printedPage": "44"
+        }
+      ]
     }
   ],
   "coverage": {
-    "strategy": "Match exact Issue 5 labels and documented behaviour; clearly identify FINDR-only zone test and history selectors.",
+    "strategy": "Match V3 User Guide Issue 5 and Engineering Manual Issue 14 labels and documented behaviour; distinguish fictional privacy-safe practice from real equipment.",
     "mappedAreas": [
       "Current reports",
       "Event Logs and filters",
@@ -1739,13 +1937,15 @@
       "Read-only Day/Night schedule listing and optional printer status",
       "Event-buffer and paper logbook distinctions",
       "Reversible silent screen and fascia lamp test",
-      "Silent Test zone selection, active state and sample event results"
+      "Silent Test zone selection, active state and sample event results",
+      "Engineer role read-only status/history, display test, fictional clock editor and Day/Night schedule",
+      "Separate programmed, present and last-initialisation demo inventory counts"
     ],
     "excludedAreas": [
       "Configuration and live device operations; unverified filter entry forms.",
       "Access procedures, actual outputs or buzzer/sounder operation, enabling/disabling, real test operation or unverified native picker/finish controls, delay overrides, programming, firmware and adjustment of Day/Night settings."
     ],
-    "confidence": "Fike Duonet User Guide 26-0810 Issue 5, V3. Silent test outcomes verified in the manual; picker and finish are FINDR-only. No hardware verification.",
+    "confidence": "Fike Duonet User Guide 26-0810 Issue 5 and Engineering Manual 26-0809 Issue 14, V3. Unknown native editor details are labelled FINDR practice. No hardware verification.",
     "hardwareVerified": false
   },
   "gaps": [

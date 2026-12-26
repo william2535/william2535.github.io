@@ -200,6 +200,10 @@ export function getEmulatorConfig(map, profile) {
         outputs:statusRows.flatMap(r=>r.unavailable?[]:r.digi?digiLamps:[r.name]),
         evidenceNote:user?'Use 0–4 to select a local test. NO leaves the tests.':'Scroll through local tests. Panel and remote module tests are reference only.'});
     }
+    // INS176-9 p117: distinct fictional read-only System Tests diagnostics.
+    put('util-system-1',{mode:'status',displayLines:['Sys Voltage >13.7','Sys Current >0689'],docSystemReturn:true,evidenceNote:'Illustrative manual example only, not a measurement. YES returns to the System Tests option in Engineer Utils.'});
+    put('util-system-2',{mode:'status',displayLines:['Batt Voltage 13.5','Charge ON (demo)'],evidenceNote:'Fictional battery/charger reading. Exact battery LCD text and values are not verified.'});
+    put('util-system-4',{mode:'status',displayLines:['Version DEMO','Serial: fictional'],evidenceNote:'Software version and serial number are documented; FINDR does not expose a real serial or firmware value.'});
     put('util-system-3',{mode:'outputs',outputs:['Bell','Strobe','Speaker'],toggleKeys:['enter']});
     put('arm-omit',{mode:'omit',toggleKeys:['omit'],finishKey:'back',numericSelection:true});
     put('arm-omit24',{mode:'omit',toggleKeys:['omit'],finishKey:'back',numericSelection:true,evidenceNote:'Only fictional eligible zones appear. This does not reproduce a real site’s24-hour permission configuration.'});
@@ -392,10 +396,11 @@ export function getEmulatorConfig(map, profile) {
     records.area=Array.from({length:5},(_,i)=>({id:String(i+1),label:'Area '+(i+1)}));
     roots = [
       {id:'engineer',label:'Engineer · INS008',role:'Engineer',edition:'INS008 (2018)',nodeIds:ids('engineer')},
-      {id:'user',label:'User · INS023',role:'User',edition:'INS023 (2017)',nodeIds:ids('user')},
+      {id:'user',label:'Master / Manager · INS023',role:'User',edition:'INS023 (2017)',nodeIds:ids('user')},
     ];
     defaultRootId='engineer';
     notes.push('CP-25/50/100 legacy menu baseline. Engineer top-level shortcut/order conflicts in INS008 remain marked. The programming00–24 and tests00–12 group numbers are documented.');
+    put('user-tests',{evidenceNote:'INS023 p32: system tests are available to Master and Manager users. This is an already-authorised fictional practice role.'});
     put('engineer',{numericSelection:false,evidenceNote:'Top-level screen order needs matching firmware confirmation. FINDR follows manual chapter order and uses displayed names; conflicting shortcuts are disabled.'});
     const scopes={
       'program-zone-programming':'zone','program-area-options':'area','program-area-timers':'area','program-user-setup':'user','program-panel-outputs':'output','program-keypad-setup':'keypad','program-keypad-outputs':'output','program-expander-setup':'module','program-expander-outputs':'output','program-control-timers':'schedule','program-holiday-dates':'schedule','program-voice-messages':'message','program-arc-setup':'contact','program-fast-format-channels':'output','program-zx-5c-setup':'module','program-x10-outputs':'output','program-chain-setup':'link','program-remote-output-setup':'output'
@@ -490,6 +495,9 @@ export function getEmulatorConfig(map, profile) {
 const digiLamps=Array.from({length:8},(_,i)=>'Digi '+(i+1));
 const texecomTests={
   onKey({node,state,frame:f,key,helpers}){
+    if(node.docSystemReturn&&key==='enter'){
+      helpers.back();helpers.back();return true;
+    }
     if(!node.testSelection||key==='back'||key==='reset-key')return false;
     if(key==='change'){helpers.back();return true;}
     const rows=node.statusRows,lights=state.outputStates;

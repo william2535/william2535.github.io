@@ -51,7 +51,7 @@
       "kind": "status",
       "order": 1,
       "simulationStatus": "implemented",
-      "summary": "Read fictional normal status and fault details.",
+      "summary": "Read fictional normal, fault and preloaded disablement status.",
       "access": "Fictional practice only",
       "aliases": [],
       "sourceRefs": [
@@ -399,7 +399,7 @@
       "kind": "status",
       "order": 19,
       "simulationStatus": "implemented",
-      "summary": "Read sample status only. No devices can be disabled.",
+      "summary": "Read empty or preloaded fictional disablement records. No disablement can be issued.",
       "access": "Fictional practice only",
       "aliases": [],
       "sourceRefs": [
@@ -963,6 +963,96 @@
           "printedPage": "43"
         }
       ]
+    },
+    {
+      "id": "disabled-summary",
+      "parentId": "status",
+      "label": "Disablement summary",
+      "kind": "status",
+      "order": 100,
+      "simulationStatus": "implemented",
+      "summary": "Review separate panel-event and affected-zone counts.",
+      "access": "Fictional read-only practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 20,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "disabled-panel",
+      "parentId": "disabled-summary",
+      "label": "Panel disablements",
+      "kind": "status",
+      "order": 101,
+      "simulationStatus": "implemented",
+      "summary": "Read a pre-existing fictional panel-wide event.",
+      "access": "Fictional read-only practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 20,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "disabled-zones",
+      "parentId": "disabled-summary",
+      "label": "Zone disablements",
+      "kind": "status",
+      "order": 102,
+      "simulationStatus": "implemented",
+      "summary": "Browse a fully disabled and a partially affected fictional zone.",
+      "access": "Fictional read-only practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 20,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "disabled-points",
+      "parentId": "disabled-zones",
+      "label": "Point disablements",
+      "kind": "status",
+      "order": 103,
+      "simulationStatus": "implemented",
+      "summary": "Inspect two pre-existing fictional point records in one partial zone.",
+      "access": "Fictional read-only practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 21,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "disabled-sample",
+      "parentId": "disabled",
+      "label": "Existing disablement records",
+      "kind": "status",
+      "order": 104,
+      "simulationStatus": "implemented",
+      "summary": "Browse all four preloaded records with arrow controls; no state changes.",
+      "access": "Fictional read-only practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 40,
+          "printedPage": "35"
+        }
+      ]
     }
   ],
   "coverage": {
@@ -972,10 +1062,11 @@
       "Level 2 visual checks / Clock / View reports",
       "Commission date format and read-only Loop verification",
       "Single fictional spare Learn and readout totals",
-      "20-zone and stored-device location labels, including fictional keypad text entry"
+      "20-zone and stored-device location labels, including fictional keypad text entry",
+      "Pre-existing fictional disablement counts, panel and zone grouping, partial zone points and status history"
     ],
     "excludedAreas": [
-      "Credentials, real output controls, disablement, bulk loop changes, protocol changes, calibration and unrelated configuration"
+      "Credentials, real output controls, issuing disablements, bulk loop changes, protocol changes, calibration and unrelated configuration"
     ],
     "confidence": "Exact original Dimension operator and product documents; no bench hardware verification.",
     "hardwareVerified": false

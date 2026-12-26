@@ -765,6 +765,12 @@ export function pressGentKey(model, previous, rawKey) {
   const key = canonicalKey(rawKey);
   state.message = '';
   state.menuIdleMs = 0;
+  // The paged fictional bench map advertises these arrow keys. Handle it
+  // before normal fire-event scrolling, but keep fire-event priority.
+  if(state.menuOpen&&state.accessLevel>=2&&!state.fireEvents.length&&Number.isInteger(state.display?.mapOffset)&&state.display.lines.length>6&&['PREVIOUS','NEXT'].includes(key)){
+    state.display.mapOffset=Math.max(0,Math.min(state.display.lines.length-5,state.display.mapOffset+(key==='NEXT'?1:-1)));
+    action(state,key,'practice-map-scroll',true);return state;
+  }
   if (key === 'PREVIOUS' || key === 'NEXT' || (!state.menuOpen && (key === 'F2' || key === 'F3'))) {
     scrollFire(state, key === 'NEXT' || key === 'F3' ? 1 : -1);
     action(state, key, 'fire-scroll', true, '', state.lastEvent.type);
@@ -823,10 +829,6 @@ export function pressGentKey(model, previous, rawKey) {
   if (node?.confidence === 'reference') {
     sourceOnly(state, key, node.note);
     return state;
-  }
-  if(Number.isInteger(state.display?.mapOffset)&&['PREVIOUS','NEXT'].includes(key)){
-    state.display.mapOffset=Math.max(0,Math.min(Math.max(0,state.display.lines.length-5),state.display.mapOffset+(key==='NEXT'?1:-1)));
-    action(state,key,'practice-map-scroll',true);return state;
   }
   // The operator guide explicitly supplies these soft keys for the Active list.
   if (isGentStandaloneReport(state.viewMode) && ['F2','F3','F4'].includes(key)) {
