@@ -7,33 +7,9 @@ const button=(cmd,label,kind='',disabled=false)=>`<button type="button" data-fa=
 const pad=n=>String(n).padStart(2,'0');
 const medal=`<svg class="fa-medal" aria-hidden="true" viewBox="0 0 96 96"><path fill="#ff953b" d="M19 83l12-36 21 9-12 37-8-13zm58 0L65 47l-21 9 12 37 8-13z"/><circle cx="48" cy="38" r="34" fill="#ffda24"/><circle cx="48" cy="38" r="27" stroke="#fff6a6" stroke-width="3" fill="none"/><path d="m34 38 9 9 19-19" stroke="#171001" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const tutor=`<svg class="fa-tutor" aria-hidden="true" viewBox="0 0 48 48"><rect width="48" height="48" rx="16" fill="#ffde31"/><path d="M10 20q14-15 28 0v13H10Z" fill="#171821"/><rect x="12" y="15" width="24" height="21" rx="9" fill="#171821"/><path stroke="white" stroke-width="3" stroke-linecap="round" d="M19 22v2m10-2v2"/><path stroke="#ffde31" fill="none" stroke-width="2" stroke-linecap="round" d="M21 29q3 3 6 0"/><path d="M13 16a11 10 0 0 1 22 0Z" fill="#fff9de"/><path d="M10 16h28M24 7v5" fill="none" stroke="#b77400" stroke-width="3" stroke-linecap="round"/></svg>`;
-const normalise=text=>String(text).replace(/FINDR/g,'Finder').replace(/VIGPLUS/g,'Vigilon Plus ').replace(/F([1-4])/g,'F $1').replace(/LCD/g,'L C D').replace(/I\/O|IO Line/gi,'input output').replace(/Test\/Eng/g,'Test engineer').replace(/<etc>/g,'next page').replaceAll('→',', then ').replaceAll('·',', ');
-
-function narrator(){
- const synth=globalThis.speechSynthesis;
- let enabled=false,rate=1,last='',speaking=false,voice,serial=0;
- function stop(){serial++;if(speaking)synth?.cancel();speaking=false;last='';}
- function speak(text,once=false){
-  if(!voice||!text||(!enabled&&!once)||(!once&&last===text))return;
-  stop();last=text;
-  const utter=new SpeechSynthesisUtterance(normalise(text)),ticket=serial;
-  utter.voice=voice;utter.lang=voice.lang;utter.rate=rate;speaking=true;
-  utter.onend=utter.onerror=()=>{if(ticket===serial)speaking=false;};
-  synth.speak(utter);
- }
- const refresh=()=>{
-  const voices=(synth?.getVoices()||[]).filter(v=>v.localService===true&&/^en([-_]|$)/i.test(v.lang));
-  voice=voices.find(v=>/^en[-_]gb/i.test(v.lang))||voices[0];
- };
- refresh();synth?.addEventListener?.('voiceschanged',refresh);
- return {stop,speak,get on(){return enabled;},get speed(){return rate;},get busy(){return speaking;},
-  toggle(){refresh();enabled=!enabled&&!!voice;stop();return !!voice;},
-  setSpeed(n){rate=n;stop();},available(){refresh();return !!voice;},
-  destroy(){stop();synth?.removeEventListener?.('voiceschanged',refresh);}};
-}
-
+import {tutorVoice as voice} from './academy-voice.mjs';
 export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,initial,save,deck,resume}){
- const model=createCurriculum(course,modules,adapter),voice=narrator();
+ const model=createCurriculum(course,modules,adapter);
  const root=document.createElement('section');
  root.className='fa-academy';root.setAttribute('aria-label',course.title);
  root.innerHTML='<div class="fa-page"></div><div class="fa-storage" role="alert"></div>';
@@ -83,7 +59,7 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
   const next=unfinished?current.i:Math.min(completed,modules.length-1);
   const badges=courseBadgeUnlockedAt(p,course)!==null;
   spoken=course.title+'. '+course.scope;
-  return `<nav class="fa-tools"><a href="#training">‹ All courses</a><span class="fa-kicker">FINDR Academy</span></nav>
+  return `<nav class="fa-tools"><a href="#training">‹ All courses</a>${button('narrator','♫ Narrator','fa-live')}</nav>
    <section class="fa-hero">
     <div><div class="fa-kicker">Gent · Engineer &amp; commissioning</div>
      <h1>Vigilon <em>Plus</em></h1>
@@ -106,10 +82,10 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
  const ref=m=>`<details class="fa-source"><summary>How this compares with a real panel</summary><p>${esc(m.source)}</p><p>These examples run locally. Always use the authorised site procedure and the instructions for the fitted model. The optional references below open online.</p>${adapter.sources.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} →</a>`).join('')}</details>`;
  function tools(a){
   return `<nav class="fa-tools">${button('home','‹ Modules','fa-light')}<span class="fa-count">Module ${pad(a.i+1)} / ${pad(modules.length)}</span>
-  <div>${button('voice',voice.on?'Voice on':'Read aloud',voice.on?'fa-live':'fa-light')}
+  <div>${button('narrator','Narrator','fa-live')}${button('voice',voice.on?'Voice on':'Read aloud',voice.on?'fa-live':'fa-light')}
   <select data-fa-rate aria-label="Reading and demonstration speed">${[0.75,1,1.25,1.5].map(v=>`<option ${voice.speed===v?'selected':''} value="${v}">${v}×</option>`).join('')}</select>
   ${button('focus',focus?'Exit focus':'Focus','fa-light')}</div></nav>
-  ${audioInfo?`<p class="fa-info" role="status">${esc(audioInfo)}</p>`:''}
+  <small data-av-status role="status"></small>${audioInfo?`<p class="fa-info" role="status">${esc(audioInfo)}</p>`:''}
   <div class="fa-track fa-stages">${Object.entries(stages).map(([id,label],i)=>`<div ${id===a.stage?'aria-current="step"':''}><i><span style="width:${i<=Object.keys(stages).indexOf(a.stage)?100:0}%"></span></i>${label}</div>`).join('')}</div>`;
  }
  function schedule(plan,a){
@@ -177,6 +153,7 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
   const a=lesson();
   if(cmd==='retry'){saveProgress(true);return;}
   if(cmd==='reload'){location.reload();return;}
+  if(cmd==='narrator'){voice.open(()=>{if(alive)draw();});return;}
   if(cmd==='home'){goHome();return;}
   if(cmd.startsWith('open-')){start(Number(cmd.slice(5)));return;}
   if(!a||overview)return;
@@ -185,7 +162,7 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
   if(cmd==='voice'||cmd==='read-panel'){
    audioInfo='';
    const available=cmd==='voice'?voice.toggle():voice.available();
-   if(!available)audioInfo='No offline English voice was found. Install an English voice in your device’s speech settings to hear the tutor. Captions are always on.';
+   if(!available){audioInfo='Choose a voice to hear the tutor.';voice.open(()=>{if(alive)draw();});return;}
    if(cmd==='read-panel'&&available){voice.speak(lcd,true);return;}
    draw();return;
   }
@@ -336,8 +313,9 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
   if(el.dataset.ak)actPanel(el.dataset.ak);else action(el.dataset.fa);
  }
  function keyboard(e){
+  if(document.querySelector('.av-dialog[open]'))return;
   if(e.key==='Escape'&&focus){action('focus');return;}
-  if(overview||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('select')||!['guided','solo'].includes(lesson()?.stage))return;
+  if(document.querySelector(".av-dialog[open]")||overview||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('select')||!['guided','solo'].includes(lesson()?.stage))return;
   const k=e.key,cmd=/^[0-9]$/.test(k)?'digit-'+k:/^F[1-4]$/.test(k)?k.toLowerCase():
    /^[a-zA-Z.+:]$/.test(k)?'letter:'+k.toUpperCase():({Backspace:'delete',ArrowLeft:'label-left',ArrowRight:'label-right'})[k];
   const el=cmd&&[...page.querySelectorAll('button[data-ak]')].find(x=>x.dataset.ak===cmd&&!x.disabled);
@@ -348,6 +326,6 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
  root.addEventListener('change',e=>{if(e.target.matches('[data-fa-rate]')){voice.setSpeed(Number(e.target.value));draw();}});
  document.addEventListener('keydown',keyboard);document.addEventListener('visibilitychange',pause);
  draw();
- return {destroy(){alive=false;stop();voice.destroy();document.body.classList.remove('fa-studying');
+ return {destroy(){alive=false;stop();voice.leave();document.body.classList.remove('fa-studying');
   document.removeEventListener('visibilitychange',pause);document.removeEventListener('keydown',keyboard);root.remove();}};
 }

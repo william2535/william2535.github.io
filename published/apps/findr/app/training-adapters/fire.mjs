@@ -26,7 +26,7 @@ function createAdapter(spec){
  const ensure=()=>{if(!model)throw new Error('This panel course has not finished loading its simulator resources.');return model;};
  const wrap=(panel,baseline=invariant(panel))=>{const v=spec.render(ensure(),panel);return {adapterId:spec.id,panel,screen:v.title,nodeId:panel.nodeId||'status',...spec.facts?.(ensure(),panel,v),_courseInvariant:baseline};};
  const safe=state=>{try{if(!state||state.adapterId!==spec.id||!model||!spec.safe(model,state.panel)||state._courseInvariant!==invariant(state.panel))return false;const actual=wrap(state.panel,state._courseInvariant);return Object.keys(actual).filter(k=>k!=='panel').every(k=>JSON.stringify(state[k])===JSON.stringify(actual[k]));}catch{return false;}};
- const candidate=(state,id)=>{try{const next=wrap(spec.press(model,clone(state.panel),id),state._courseInvariant);return safe(next)?next:null;}catch{return null;}};
+ const candidate=(state,id)=>{try{const panel=spec.restore?.(state.panel)??state.panel;const next=wrap(spec.press(model,clone(panel),id),panel===state.panel?state._courseInvariant:invariant(panel));return safe(next)?next:null;}catch{return null;}};
  const choices=state=>safe(state)?spec.controls(model,state.panel).map(control=>{const next=candidate(state,control.id);return {...control,disabled:control.disabled===true||!next||searchKey(next)===searchKey(state)};}):[];
  return Object.freeze({id:spec.id,title:spec.title,
   async prepare(fetcher=globalThis.fetch){if(model)return;if(!pending)pending=(async()=>{const response=await fetcher('./data/'+spec.data+'.json');if(!response.ok)throw new Error(spec.title+' simulator resources are unavailable offline. Finish the app download and retry.');model=spec.build(await response.json());})().catch(error=>{pending=null;throw error;});await pending;},
@@ -83,8 +83,15 @@ function conventional(id,title,profile){return createAdapter({id,title,data:'con
  facts(m,p){const v=conventionalView(m,p);return {lampTest:p.lampTest,zoneFaults:v.zones.filter(z=>z.fault).length,powerFault:p.faults.power,sounderFault:p.faults.sounder,scenarioId:p.scenarioId};},
  key:k=>k==='Enter'?(profile==='c-tec-cfp-standard'?'TOGGLE':'LAMP_TEST'):k==='Escape'?'RELEASE':null,
 });}
+// Earlier saved XFP lessons only had a single log entry. Give the missing-device
+// fixture one earlier record before locking its history for read-only navigation.
+function xfpHistory(p){
+ if(p.scenarioId!=='missing'||p.history.length!==1||p.history[0].text!=='Loaded fictional scenario: missing')return p;
+ return {...p,history:[{text:'Demo device missing · Loop 1',sequence:p.eventSequence+1},...p.history],eventSequence:p.eventSequence+1};
+}
 const xfp=createAdapter({id:'main:ctec-xfp',title:'C-TEC XFP 32-zone',data:'xfp',build:d=>buildXfpModel(d,{variant:'32'}),
- initial(m,c){if(!['normal','missing','earth'].includes(c.scenarioId||'normal'))throw Error('Unsupported XFP course scenario.');return pressXfpKey(m,createXfpState(m,{scenarioId:c.scenarioId||'normal'}),'KEY_SWITCH');},
+ initial(m,c){if(!['normal','missing','earth'].includes(c.scenarioId||'normal'))throw Error('Unsupported XFP course scenario.');return xfpHistory(pressXfpKey(m,createXfpState(m,{scenarioId:c.scenarioId||'normal'}),'KEY_SWITCH'));},
+ restore:xfpHistory,
  safe(m,p){return !!p&&p.variant==='32'&&p.accessLevel===2&&p.keySwitch&&!p.coverOpen&&!p.nvmUnlocked&&['home','menu','form','lamps'].includes(p.mode)&&(!p.nodeId||xfpNodes.has(p.nodeId))&&xfpNodes.has(p.menuId)&&Object.values(p.disabled).every(a=>!a.length)&&!p.walkZones.length&&!p.activeTest&&!p.monitorRestore;},
  press:pressXfpKey,
  controls(m,p){return [key('MENU','Menu'),key('UP','Up'),key('ACCEPT','Accept'),key('DOWN','Down'),key('ESCAPE','Escape'),...(p.mode==='home'?[key('MORE','More information')]:[])];},

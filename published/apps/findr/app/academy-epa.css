@@ -1,0 +1,29 @@
+.ep-deck{
+ background:linear-gradient(145deg,#18213a,#10131f 72%);border:1px solid #384362;
+ border-radius:22px;padding:clamp(.85rem,3vw,1.45rem);margin:1rem 0;color:#f5f7ff;
+ scroll-margin-top:.7rem;overflow-wrap:anywhere
+}
+.ep-head,.ep-foot{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:space-between;align-items:center}
+.ep-head span{color:#ffdc67;font-size:.78rem;text-transform:uppercase;font-weight:800;letter-spacing:.08em}
+.ep-deck h2{font-size:clamp(1.36rem,4vw,1.8rem);margin:.5rem 0 .95rem;outline:none}
+.ep-art{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;margin:1rem 0;border-radius:15px;padding:.85rem 0;background:#f2f5fc;color:#17233c}
+.ep-art>div{display:grid;position:relative;justify-items:center;gap:.35rem;text-align:center;font-size:clamp(.73rem,2.6vw,.96rem)}
+.ep-art>div:not(:last-child):after{content:'›';position:absolute;right:-.2em;top:14px;line-height:1;font-size:30px;color:#68758b}
+.ep-art i{width:54px;height:54px;background:#c2eaff;border-radius:16px;display:grid;place-items:center;color:#194675}
+.ep-art>div:nth-child(2) i{background:#ffe48f;color:#674202}
+.ep-art>div:nth-child(3) i{background:#99eed8;color:#015e4b}
+.ep-art svg{width:36px;height:36px}
+.ep-art img{width:48px;height:48px;object-fit:contain}
+.ep-deck button,.ep-review{border-color:#47577c;background:#222f4b;color:#f2f6ff}
+.ep-deck button.primary{background:#ffdc52;color:#241c00;border-color:#ffdc52}
+.ep-try{display:flex;flex-wrap:wrap;gap:.4rem}
+.ep-try legend{font-size:1.03rem}
+.ep-try button{flex:1 1 10rem;font-size:.93rem;line-height:1.35}
+.ep-try .ep-yes{color:#9bffe3;background:#103a36;border-color:#41d3b2}
+.ep-try .ep-no{color:#ffcbb3;background:#461e1e;border-color:#ff8866}
+.ep-feedback{font-weight:650;margin:1rem 0;padding:.8rem;border-left:3px solid #82baff;background:#202b49}
+.ep-foot{margin:1rem 0 .5rem}
+.ep-deck>a{font-size:.88rem;color:#b5d6ff}
+.ep-deck .av-bar{padding:0;margin:0 0 1rem}
+.ep-deck .av-bar button{padding:.45rem .63rem;font-size:.83rem}
+@media(max-width:360px){.ep-art{margin-inline:-.35rem}.ep-art>div strong{font-size:.7rem}}

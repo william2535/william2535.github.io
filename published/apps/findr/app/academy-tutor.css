@@ -1,0 +1,101 @@
+.training-page .at-lesson,.training-page .at-toolbar,.at-deck{max-width:900px;scroll-margin-top:110px;margin:0 auto;padding:0}
+.at-lesson .fa-track{margin:12px 0}
+.at-lesson .fa-stages div{font-size:clamp(9px,2.65vw,13px);overflow-wrap:normal;letter-spacing:-.03em}
+.at-nav,.at-actions,.at-links{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.at-links{justify-content:flex-start;margin:6px 0}
+.at-actions{margin:16px 0 8px;gap:8px}
+.at-nav .training-back,.at-nav .fa-kicker{margin:0}
+.at-lesson .at-nav .fa-kicker{text-transform:none;font-size:13px;letter-spacing:0}
+.at-lesson footer.at-nav{margin:16px 0;padding-top:10px;border-top:1px solid #ffffff16}
+.at-heading{font-size:14px;color:#bfc5d4;font-weight:650}
+.at-slide{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+.at-lesson .at-slide .fa-teaching,.training-page .at-example,.at-photo,.at-coach,.at-recap,.at-deck{
+ align-self:stretch;display:flex;flex-direction:column;justify-content:center;min-width:0;gap:13px;overflow-wrap:anywhere;
+ margin:0;background:linear-gradient(140deg,#222327,#121316);border:1px solid #ffffff25;border-radius:21px;padding:clamp(15px,3vw,28px)}
+.at-lesson .at-slide .fa-copy>p,.training-page .at-example p,.training-page .at-coach p,.at-recap p{margin:0;line-height:1.5;font-size:clamp(16px,1.6vw,19px);color:#f4f6ff}
+.at-lesson .at-slide h1{font-size:clamp(24px,3vw,38px);text-wrap:balance;line-height:1.1}
+.at-lesson .at-photo{position:relative;text-align:center;align-items:center;background:radial-gradient(ellipse at 46% 18%,#604c27aa,transparent 72%),#17191c;border-color:#ffdc2d50}
+.at-lesson .at-photo img{display:block;width:100%;max-width:375px;height:clamp(145px,30vw,265px);object-fit:contain;filter:drop-shadow(0 10px 9px #0007)}
+.at-photo figcaption,.at-example strong,.at-recap>strong{font-weight:680;font-size:16px;color:#80f8d4;line-height:1.4}
+.at-lesson .at-photo figcaption{color:#ffe768}
+.at-lesson .at-example,.training-page .at-recap{border-color:#56dbad54;background:linear-gradient(130deg,#142d24,#101615)}
+.at-lesson .at-example .fa-kicker{color:#80f8d4}
+.at-example strong{border-top:1px solid #ffffff24;padding-top:13px}
+.at-lesson .at-actions .fa-btn.fa-main{flex:1;padding:14px;font-size:16px}
+.at-fine,.at-nav small,.at-links small,.at-coach small{font-size:13px;line-height:1.35;color:#b9bfce}
+.at-lesson .at-coach{padding:14px;border-radius:14px;margin:8px 0;gap:7px}
+.at-coach .at-actions{margin:3px 0 0;justify-content:start}
+.at-coach strong{font-size:16px;line-height:1.4}
+.at-lesson .at-coach p,.at-good strong{color:#88f5d4}
+.at-lesson .at-good{border-color:#87f3cf66}
+.at-toolbar button.fa-btn{margin:0;width:auto;padding:8px 10px;min-height:40px;display:inline-flex;align-items:center;border:1px solid #ffffff33;color:#ffea83;background:#ffffff0a;border-radius:11px;font-size:14px;font-weight:650;line-height:1.22;text-transform:none;letter-spacing:0}
+.at-toolbar .at-links{display:inline-flex}
+.at-toolbar .av-bar{margin-bottom:5px}
+.at-toolbar{padding-bottom:10px}
+.at-toolbar .at-nav{margin:7px 0}
+.at-lesson .training-panel .coach-key{outline:3px solid #00e9ab!important;outline-offset:2px;box-shadow:0 0 0 5px #0b563d!important;scroll-margin:135px 8px 40px}
+.training-page .at-recap{margin:15px 0;text-align:left}
+.at-recap .av-bar{margin:0}
+.at-recap summary{cursor:pointer}
+.at-recap details p{font-size:15px;margin-top:12px}
+.fa-tools,.fa-tools>div{flex-wrap:wrap}
+.fa-tools>div{justify-content:flex-end}
+.fa-academy [data-av-status]:not(:empty){display:block;margin-bottom:8px;color:#9ee7cd}
+@media(max-width:730px){
+ .at-slide{grid-template-columns:minmax(0,1fr);gap:10px}
+ .at-lesson .at-slide .fa-teaching,.at-lesson .at-example,.at-lesson .at-photo{padding:15px;gap:9px}
+ .at-actions{margin-top:11px}
+ .at-lesson .at-photo img{height:clamp(116px,21vh,195px)}
+ .at-lesson .at-photo figcaption{font-size:15px}
+ .at-lesson .fa-track{gap:3px}
+ .at-lesson .fa-stages div:nth-child(4),.at-lesson .fa-stages div:nth-child(5){flex:1.3}
+ .at-lesson .at-coach .fa-btn{padding:8px 10px;font-size:13px}
+ .at-lesson .at-coach .at-actions{gap:5px}
+ .fa-academy .fa-tools>div{margin-left:auto}
+}
+.bs-course .at-deck{margin:16px auto;gap:10px;scroll-margin-top:110px;background:linear-gradient(135deg,#202226,#111318)}
+.bs-course .at-deck :is(p,h2,progress,.av-bar,.at-actions){margin:0}
+.bs-course .at-deck h2{color:#ffdd40;font-size:clamp(22px,3vw,32px);letter-spacing:-.02em}
+.bs-course .at-deck p{font-size:clamp(17px,1.9vw,20px);line-height:1.55}
+.bs-course .at-deck button{width:auto}
+.bs-course .ar-evidence{width:100%;max-width:440px;border-radius:16px;background:#0d1b1d;padding:13px;margin:0 auto}
+.ar-evidence svg{display:block;width:100%;height:auto}
+.ar-evidence div{display:flex;gap:10px}
+.ar-evidence b{flex:1;text-align:center;color:#92f6dc;font-size:14px}
+.ar-evidence figcaption{margin-top:10px;color:#fff1bb;text-align:center;font-size:16px}
+.bs-course .bs-section{scroll-margin-top:115px}
+.bs-course .ar-notes{padding:10px 0}
+body.at-studying>.header,body.at-studying>footer{display:none!important}
+body.at-studying #app{padding-top:max(8px,env(safe-area-inset-top))!important;margin-top:0!important}
+body.at-studying .training-page{padding-top:0}
+.at-lesson .at-nav>.fa-btn,.training-page .at-links .fa-btn,.at-toolbar .at-nav .fa-btn{
+ min-height:40px;height:auto;width:auto;margin:0;padding:8px 10px;background:#141519;color:#ffea83;
+ display:inline-flex;align-items:center;font-weight:650;letter-spacing:normal;line-height:1.2;font-size:14px;border:1px solid #ffffff32;border-radius:12px}
+.training-page .at-toolbar .fa-stages,.at-recap .fa-stages{gap:4px;margin:6px 0 12px}
+.at-toolbar .fa-stages span,.at-recap .fa-stages span{background:#7be3cf}
+.at-toolbar .fa-stages div[aria-current] span,.at-recap .fa-stages div[aria-current] span{background:#ffdf26}
+.at-toolbar .fa-stages div[aria-current],.at-recap .fa-stages div[aria-current]{color:#ffdf26}
+.at-toolbar .fa-stages div,.at-recap .fa-stages div{font-size:clamp(9px,2.5vw,12px)}
+.at-toolbar .fa-stages div:nth-child(4),.at-toolbar .fa-stages div:nth-child(5),.at-recap .fa-stages div:nth-child(4),.at-recap .fa-stages div:nth-child(5){flex:1.35}
+.at-lesson .at-zoom{margin:0 auto;padding:0;min-height:0;position:relative;border:none;box-shadow:none;background:none;width:100%;display:grid;place-items:center;cursor:zoom-in}
+.at-zoom span{position:absolute;right:0;bottom:0;z-index:1;border-radius:10px;padding:5px 8px;font-size:12px;color:#fff;background:#000c}
+dialog.at-viewer{box-sizing:border-box;margin:auto;width:auto;max-width:95vw;color:white;padding:10px;background:#111;border:1px solid #8887;border-radius:16px}
+dialog.at-viewer::backdrop{background:#000e}
+dialog.at-viewer div{overflow:auto;max-height:75vh}
+.at-lesson dialog.at-viewer img{width:min(1100px,150vw);max-width:none;height:auto}
+dialog.at-viewer button{display:block;margin:0 0 8px auto;min-height:44px;width:auto}
+.training-page:has(.at-toolbar) .training-course-meter,.training-page:has(.at-toolbar) .training-course-meter+progress{display:none}
+.training-page:has(.at-toolbar) .training-lesson-meta{margin:6px 0;font-size:13px}
+.training-page:has(.at-toolbar) .training-task-heading{margin:8px 0 5px}
+.training-page:has(.at-toolbar) .training-task-tools{margin:0 0 4px}
+.training-page:has(.at-toolbar) #training-task{font-size:clamp(19px,3vw,26px);line-height:1.25;margin:4px 0}
+.at-brief{display:inline-block;vertical-align:middle;margin:4px 12px}
+.at-brief[open]{display:block;margin:9px 0}
+.at-brief summary{cursor:pointer;color:#b4bfd1;font-size:14px}
+.at-links small{flex-basis:100%}
+.training-page .at-links{margin:5px 0 12px;gap:6px}
+@media(max-width:430px){
+ .training-page .at-links .fa-btn{font-size:13px;padding:8px}
+ .at-lesson .at-nav .fa-kicker{flex:1;min-width:80px;text-align:center}
+ .at-toolbar .at-nav a{flex:1}
+}

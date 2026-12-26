@@ -1,0 +1,44 @@
+.ad-watch{
+ box-sizing:border-box; width:100%; max-width:700px; margin:0 auto; min-width:0;
+ color:#f4f6fc; background:#151726; border-radius:18px; padding:14px;
+ text-align:left; overflow-wrap:anywhere; line-height:1.4; color-scheme:dark
+}
+.ad-watch .ad-caption{display:flex;flex-wrap:wrap;gap:.4rem .75rem;justify-content:space-between;align-items:center}
+.ad-watch .ad-caption>span{font-size:.78rem;font-weight:800;color:#a4dafa;letter-spacing:.06em;text-transform:uppercase}
+.ad-watch .ad-caption>b{font-size:.95rem;padding:5px 10px;border-radius:8px;background:#ffe13c;color:#161616}
+.ad-watch p.ad-coaching{color:#fff;font-size:1rem;font-weight:550;line-height:1.4;margin:.6rem 0}
+.ad-watch .ad-buttons{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:6px}
+.ad-watch .ad-buttons button[data-demo]{display:block;min-height:44px;border:1px solid #52566f;border-radius:12px;color:#f1f4ff;background:#25283a;padding:6px 3px;font-size:.92rem;font-weight:700;touch-action:manipulation}
+.ad-watch .ad-buttons button[data-demo=play]{background:#b6eaff;color:#11192e;border-color:#b6eaff}
+.ad-watch .ad-buttons button:disabled{opacity:.5}
+.ad-watch .ad-buttons button:focus-visible,.ad-watch summary:focus-visible{outline:3px solid #ffe13c;outline-offset:1px}
+.ad-watch>progress{display:block;width:100%;border:0;height:5px;margin:10px 0;accent-color:#ffe13c}
+.ad-watch>progress::-webkit-progress-value{background:#ffe13c}
+.ad-watch>progress::-webkit-progress-bar{background:#37394d}
+.ad-watch .ad-face{display:block;pointer-events:none;max-width:100%;overflow:hidden;overflow-wrap:normal}
+.ad-watch .training-board-visual{min-width:0;max-width:100%;margin:0 auto}
+.ad-watch .training-fire-face{margin-bottom:0}
+.ad-watch .ad-face .ad-target:disabled,.ad-watch .ad-face .ad-target{background:#ffdf22!important;color:#151423!important;outline:2px solid #fff!important;outline-offset:1px;opacity:1!important;box-shadow:0 0 0 4px #121122,0 0 16px 7px #ffcf2070!important;z-index:2}
+.ad-watch .ad-face .ad-target *{color:inherit!important}
+.ad-watch .ad-lines{background:#242638;border:1px solid #41445a;padding:0 10px;border-radius:12px;margin-top:10px}
+.ad-watch .ad-lines summary{cursor:pointer;padding:11px 0;color:#c7e6ff;font-weight:650;font-size:.88rem}
+.ad-watch .ad-lines>div{font:500 .88rem/1.45 ui-monospace,monospace;color:#f1f6ff;white-space:pre-wrap}
+.ad-watch .ad-lines>div:last-child{padding-bottom:10px}
+.ad-watch>small{display:block;font-size:.72rem;color:#bfcae3;margin-top:.55rem}
+@media(max-width:400px){.ad-watch{padding:10px}.ad-watch .ad-buttons button[data-demo]{font-size:.83rem}}
+
+.ad-watch .ad-shortcuts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:5px 5px 13px;overflow-wrap:anywhere}
+.ad-watch .ad-shortcuts small{color:#c7e6ff;font-size:.78rem}
+.ad-watch .ad-shortcuts span{display:inline-block;background:#383e52;color:white;padding:.4rem .6rem;font-size:.82rem;font-weight:680;border-radius:7px}
+/* Interactive practice uses full-size pannable targets. In this inert replay
+   the entire cabinet and all key positions must be visible at once. */
+.ad-watch .training-fire-face :is(.xfp-cabinet,.twinflex-cabinet){width:100%;min-width:0}
+.ad-watch .training-fire-face .xfp-cabinet{padding:4px}
+.ad-watch .training-fire-face .gent-keyboard{grid-template-columns:repeat(13,minmax(0,1fr));gap:2px}
+.ad-watch .training-fire-face .gent-keyboard .gent-key{font-size:7px!important;min-height:20px}
+.ad-watch .ad-face :is(.xfp-source-reference,.twinflex-source-reference){display:none}
+.ad-watch .training-fire-face .gent-zone-strip{grid-template-columns:34px minmax(0,1fr);gap:3px}
+.ad-watch .training-fire-face .gent-zone-numbers{grid-template-columns:repeat(16,minmax(0,1fr));gap:2px}
+.ad-watch .training-fire-face .gent-zone-numbers span{font-size:8px}
+.ad-watch .training-fire-face .gent-routing-leds>span:not(.gent-led){font-size:5px}
+.ad-watch .training-fire-face button.xfp-physical-key.ad-target:disabled{background:#ffe95044!important;outline-color:#ffe13c!important}

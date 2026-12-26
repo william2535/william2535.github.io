@@ -1,4 +1,4 @@
-importScripts('./precache.js?findr_release=0.47.45');
+importScripts('./precache.js?findr_release=0.47.46');
 
 const PREFIX = 'findr-shell-';
 const CACHE = PREFIX + self.__BUILD;
@@ -205,7 +205,21 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     requireManifest();
     // Cached and network fallback responses both prove their bytes before use.
-    return loadVerifiedAsset(await caches.open(CACHE), [], key);
+    const response=await loadVerifiedAsset(await caches.open(CACHE), [], key);
+    // Media elements can probe a few bytes before requesting the rest. Only
+    // slice a complete, verified preview. Never store a partial response.
+    const range=event.request.headers.get('range');
+    if (!range || !/\/academy-(bf_emma|bm_george)\.mp3$/.test(url.pathname)) return response;
+    const match=/^bytes=(\d*)-(\d*)$/.exec(range);
+    if (!match || !(match[1]||match[2])) return response;
+    const bytes=await response.arrayBuffer(),size=bytes.byteLength;
+    const start=match[1]?Number(match[1]):Math.max(0,size-Number(match[2]));
+    const end=match[1]&&match[2]?Math.min(size-1,Number(match[2])):size-1;
+    if (start>end) return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}});
+    return new Response(bytes.slice(start,end+1),{status:206,headers:{
+      'Content-Range':'bytes '+start+'-'+end+'/'+size,'Content-Type':'audio/mpeg',
+      'Content-Length':String(end-start+1),'Accept-Ranges':'bytes'
+    }});
   })());
 });
 

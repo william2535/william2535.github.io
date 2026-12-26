@@ -81,8 +81,16 @@ function makeAdapter([profileId,title,rootId,leafIds]){
   return null;
  }
  const physical=()=>profile.keys.filter(k=>/^[0-9]$/.test(k.id)||['next','previous','left','right','enter','back','details','change','area','reset-key','backspace','star','hash','omit','prog','chime','area-d','logout'].includes(k.id));
+ // The newer CP display already includes resistance. A course-only reading
+ // control focuses the visible value without invoking the keypad's counters.
+ function resistance(state){
+  if(profileId!=='orisec-cp'||state.nodeId!=='user-tests-view-zone-status')return '';
+  const v=emulatorView(model,state.engine),reading=v.zone?.reading;
+  return /^[0-9.kKΩ]+$/.test(reading)&&/^\d+$/.test(state.zoneAddress)&&v.screen.lines.some(line=>line.includes(reading))?reading:'';
+ }
  function candidate(state,key){
   if(!safe(state)||typeof key!=='string')return null;
+  if(key==='course-reading'&&resistance(state))return {...state.engine,details:!state.details};
   if(key.startsWith('select:'))return select(state.engine,key.slice(7));
   if(!physical().some(k=>k.id===key))return null;
   try{return primitive(state.engine,key);}catch{return null;}
@@ -91,6 +99,8 @@ function makeAdapter([profileId,title,rootId,leafIds]){
   if(!safe(state))throw Error('This saved keypad lesson could not be restored. Restart this practice task.');
   const v=emulatorView(model,state.engine);
   const actions=physical().map(k=>({id:k.id,label:k.label||k.id,kind:/^[0-9]$/.test(k.id)?'number':'navigation'}));
+  const reading=resistance(state);
+  if(reading)actions.push({id:'course-reading',label:state.details?'Back to zone status':'Read resistance · '+reading,kind:'choice',selected:state.details});
   if(v.mode==='menu')for(const child of v.children)if(allowed.has(child.id))actions.push({id:'select:'+child.id,label:child.label,kind:'choice',selected:v.selected?.id===child.id});
   return actions.map(a=>{const next=candidate(state,a.id);return {...a,disabled:!next||json(comparable(next))===json(comparable(state.engine))};});
  }
@@ -125,7 +135,8 @@ function makeAdapter([profileId,title,rootId,leafIds]){
   // Reuse the standalone face but route only allowed course keys to the course controller.
   courseFace(state,available,readonly){
    const v=emulatorView(model,state.engine),mounted=new Set();
-   const face=keypadFace(profile,v.screen,state.engine).replace(/ data-practice-action="key" data-key="([a-z0-9-]+)" data-practice-focus="[^"]*"/g,(_,id)=>{
+   const focus=state.details&&resistance(state);
+   const face=(focus?'<p class="training-guided-next">Zone '+state.zoneAddress+' · Resistance '+focus+'</p>':'')+keypadFace(profile,v.screen,state.engine).replace(/ data-practice-action="key" data-key="([a-z0-9-]+)" data-practice-focus="[^"]*"/g,(_,id)=>{
     const action=available.find(a=>a.id===id);
     if(!action)return ' disabled';
     mounted.add(id);
