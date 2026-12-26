@@ -1,0 +1,101 @@
+/* Panel tour. Keep each marker relative to the rendered photograph. */
+.ap-dialog{box-sizing:border-box;position:fixed;inset:0;width:min(680px,95vw);max-width:95vw;max-height:94vh;max-height:94dvh;margin:auto;padding:0 clamp(12px,3vw,24px) 12px;border:1px solid #ffffff35;border-radius:22px;background:#101216;color:#f7f8ff;overflow:auto;overscroll-behavior:contain;color-scheme:dark;font:500 16px/1.45 system-ui,sans-serif}
+.ap-dialog::backdrop{background:#000c;backdrop-filter:blur(7px)}
+.ap-dialog>header,.ap-note>div{display:flex;align-items:center;justify-content:space-between;gap:10px;overflow-wrap:anywhere}
+.ap-dialog>header{position:sticky;top:0;z-index:8;background:#101216f7;padding:10px 0;font-weight:750}
+.ap-dialog header button,.ap-dialog .ap-buttons button,.fa-academy .ap-launch,.training-page .ap-launch{appearance:none;border:1px solid #ffffff32;background:#272c32;color:#f7f8ff;font:650 14px/1.24 system-ui,sans-serif;min-height:42px;width:auto;max-width:100%;padding:9px 13px;border-radius:13px;cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+.fa-academy .ap-launch,.training-page .ap-launch{display:inline-flex;align-items:center;justify-content:center;color:#97f6dc;background:#113a31;border-color:#79f1d44a;gap:8px}
+.fa-academy .ap-launch:hover,.training-page .ap-launch:hover{background:#195949}
+.ap-interactive{background:radial-gradient(ellipse at top,#313748 0%,transparent 65%);border-radius:18px;padding-top:13px}
+.ap-dialog .ap-surface{display:block;position:relative;width:fit-content;max-width:100%;margin:0 auto 17px}
+.ap-dialog .ap-surface img{display:block;max-width:100%;width:auto;height:auto;max-height:min(46dvh,480px);border-radius:9px}
+.ap-dialog .ap-surface .ap-dot{z-index:1;position:absolute;display:grid;place-items:center;width:30px;height:30px;min-height:0;min-width:0;margin:0;padding:0;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:50%;background:#10141f;color:#fff;box-shadow:0 1px 7px #000a;cursor:pointer;font:800 14px/1 system-ui,sans-serif}
+.ap-dialog .ap-dot[aria-pressed=true]{background:#ffde3b;color:#111;border-color:#161512;z-index:2;box-shadow:0 0 0 5px #ffe44f55,0 1px 4px #000b}
+.ap-note{margin:0;padding:14px 16px;border:1px solid #fde37345;border-radius:16px;background:linear-gradient(120deg,#302b1e,#1b1b1f)}
+.ap-note b,.ap-note small{font-weight:750;color:#ffe269}
+.ap-note p{margin:5px 0 0;color:#fff;line-height:1.44}
+.ap-buttons,.aj-entry{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.ap-buttons{margin:12px 0}
+.ap-dialog .ap-buttons button[aria-pressed=true]{background:#ffdf49;color:#100f0a}
+.ap-dialog :focus-visible,.aj-case button:focus-visible,.aj-page button:focus-visible,.aj-page a:focus-visible,.ap-launch:focus-visible{outline:3px solid #88bfff;outline-offset:2px}
+.aj-entry :is(.primary,.secondary,.av-open){width:auto;margin:0;display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+.aj-choose{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;margin:12px 0}
+.aj-choose details{background:linear-gradient(110deg,#10302c,#161b22);border:1px solid #76f1d33b;border-radius:16px;flex:1 1 250px;overflow:hidden}
+.aj-choose summary,.aj-choose details a{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;text-decoration:none}
+.aj-choose summary::-webkit-details-marker{display:none}
+.aj-choose summary span{font:550 13px/1.35 system-ui,sans-serif;color:#c5d8d8}
+.aj-choose summary b,.aj-choose details a b{color:#8ef3d5;display:block;font-weight:750;font-size:16px}
+.aj-choose summary i,.aj-choose details a i{font:600 20px/1 system-ui,sans-serif;color:#91fada}
+.aj-choose details[open] summary i{transform:rotate(45deg)}
+.training-page .aj-choose details p{color:#d8e3ee;margin:0 16px 14px;font:500 15px/1.45 system-ui,sans-serif}
+.training-page .aj-choose details a{color:#fff;border-top:1px solid #fff2;font:550 15px/1.4 system-ui,sans-serif}
+.aj-choose details a b{font-size:14px;min-width:50px;flex-shrink:0}
+.aj-choose details a span{flex:1}
+.training-page .aj-choose details a:hover{background:#ffffff0c}
+.training-page .aj-choose .ap-launch{min-height:64px}
+.training-page .at-lesson .aj-bridge,.at-recap .aj-bridge{color:#b4f6e6;border-inline-start:3px solid #80f4d1;padding-left:13px;font-size:16px}
+.training-page .at-recap a.av-practice{display:block;background:#7de6cb12;border:1px solid #7de6cb45;color:#77efd0;border-radius:14px;padding:14px 18px;font-size:17px;text-decoration:none;text-align:left}
+.at-recap .av-practice span{display:block;font-size:14px;line-height:1.45;font-weight:500;margin-top:4px;color:#f9fafe}
+.training-page .aj-page.fa-academy{width:min(100%,850px);padding:0;scroll-margin-top:16px;overflow-wrap:anywhere}
+.aj-page .at-nav span,.aj-page footer.at-nav small{font-size:13px;color:#bec5d4}
+.aj-page .at-nav a{flex:1}
+.aj-page footer.at-nav{margin:14px 0 0;padding-top:12px;border-top:1px solid #fff2}
+.aj-page footer.at-nav a{text-align:right}
+.aj-page .aj-steps{display:flex;gap:4px;margin:13px 0 6px}
+.aj-steps span{flex:1;border-top:4px solid #ffffff26;padding:6px 0 2px;color:#b7bfce;font-size:clamp(11px,3.2vw,14px);font-weight:700;text-align:center;white-space:nowrap}
+.aj-steps .now{border-color:var(--gold);color:var(--gold)}
+.aj-steps .ok{border-color:var(--aqua);color:var(--aqua)}
+.aj-page .aj-job h1,.aj-page .aj-question h1,.aj-page .aj-finish h1,.aj-case.aj-case h1{font-size:clamp(20px,3.5vw,30px);font-weight:780;line-height:1.23;text-wrap:balance;letter-spacing:-.025em;margin:8px 0 14px}
+.aj-page .aj-job .at-actions{gap:6px;justify-content:flex-start;margin:8px 0}
+.aj-page .aj-job .fa-btn{font-size:14px;min-height:40px;padding:8px 11px}
+.aj-case,.aj-question,.aj-finish{background:radial-gradient(ellipse at top left,#283046,transparent 65%),#16191f;border:1px solid #ffffff25;padding:clamp(14px,3vw,28px);border-radius:20px}
+.aj-case.aj-case>p,.aj-finish.aj-finish p{font-size:clamp(16px,2vw,19px);margin:10px 0 15px;line-height:1.48;color:#eef2ff}
+.aj-options{display:grid;gap:9px}
+.aj-options button{display:flex;align-items:center;gap:13px;cursor:pointer;text-align:left;width:100%;min-height:48px;padding:14px 16px;color:white;background:#10131bd9;border:1px solid #ffffff30;border-radius:14px;white-space:normal;overflow-wrap:anywhere;font:630 16px/1.4 system-ui,sans-serif}
+.aj-options button i{flex:0 0 28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#ffffff16;color:#ffe45e;font-style:normal;font-weight:800}
+.aj-case .aj-options button small{display:block;font-size:14px;font-weight:510;color:#c6cfe3;margin-top:2px}
+.aj-options button:enabled:hover{border-color:#ffe069}
+.aj-options button[aria-pressed=true],.aj-options .aj-miss{border-color:#edbd6a;background:#362c23}
+.aj-options button.aj-right{border-color:#7ae6cd;background:#0d3930;opacity:1}
+.aj-options .aj-right i{background:#73edca;color:#091913}
+.aj-options button:disabled:not(.aj-right){opacity:.7}
+.aj-case .aj-tip:empty,.aj-pointer:empty{display:none}
+.aj-tip,.aj-pointer,.aj-handover{margin:12px 0;padding:13px 16px;border-radius:14px;color:#fff1c0;background:#3d331d;line-height:1.5;scroll-margin-bottom:88px}
+.aj-tip.aj-correct,.aj-pointer,.aj-handover{color:#c0ffec;background:#0e352c}
+.aj-tip.aj-correct p{margin-top:7px;color:#83f0ce;font-weight:700}
+.aj-display{display:grid;gap:4px;padding:15px 17px;border:1px solid #fff2;border-radius:13px;background:#080a0e;color:#e5f1ff;font:550 15px/1.4 ui-monospace,monospace;margin:12px 0}
+.aj-display.aj-display small,.aj-handover.aj-handover small{color:#7be8c7;font:760 12px/1.35 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;margin:0 0 5px}
+.aj-handover h2{margin-top:4px;line-height:1.35}
+.aj-handover.aj-handover p{font-size:15px;margin-bottom:2px}
+.aj-page .at-actions a.primary{background:#ffdf43;color:#10110c;padding:11px 15px;border-radius:12px}
+.aj-page summary,.aj-history summary{cursor:pointer;color:#ffd948;font-weight:690;min-height:42px;padding:9px 0}
+.aj-page details li{margin:7px 0}
+.aj-history,.aj-delta{margin:8px 0}
+.aj-history button{background:#222630;border-radius:12px;border:1px solid #ffffff32;color:#e2eaff;font-weight:600;margin:3px;padding:8px 12px;cursor:pointer}
+.aj-delta{display:flex;flex-wrap:wrap;gap:4px 12px;background:#6fe5c817;border-radius:12px;padding:10px 14px;font-size:14px}
+.aj-delta.aj-delta b{color:#7beaCE}
+@media(max-width:550px){
+ .training-page .aj-choose .ap-launch{min-height:42px;width:100%}
+ .ap-dialog .ap-surface .ap-dot{width:25px;height:25px;font-size:12px}
+ .training-page .fa-stages:has(div:nth-child(8)) div{font-size:clamp(8px,2.38vw,12px);flex:1;letter-spacing:-.034em}
+ .training-page .fa-stages:has(div:nth-child(8)){gap:3px}
+ .aj-options button{padding:12px 11px;gap:9px;font-size:15px}
+ .aj-page .aj-job .fa-btn{font-size:13px}
+ .aj-entry .primary{flex:1 0 100%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .aj-case,.aj-finish,.aj-question,.aj-tip:not(:empty){animation:aj-appear .22s ease-out}
+ @keyframes aj-appear{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+}
+.training-page .aj-dock{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:flex-end;width:100%;margin:8px 0;pointer-events:none;z-index:90}
+.training-page .aj-dock button,.aj-page .aj-job .aj-dock .fa-btn{pointer-events:auto;min-height:44px;min-width:76px;width:auto;flex:none;padding:9px 15px;color:#120e01;background:#ffde44;border:1px solid #fff3ac;font:760 14px/1.25 system-ui,sans-serif;border-radius:28px;box-shadow:0 3px 14px #0008}
+.training-page .aj-dock button::before{content:'?';display:inline-grid;place-items:center;margin-right:6px;width:18px;height:18px;border-radius:50%;background:#211d12;color:#ffdf46}
+.training-page .aj-check-note{margin:8px 0 13px;font-size:14px;color:#c4ccdb}
+@media(prefers-reduced-motion:no-preference){.aj-dock button{animation:aj-appear .18s ease-out}}
+
+.aj-page h1[tabindex="-1"]:focus,.aj-case .aj-tip[tabindex="-1"]:focus{outline:none}
+.training-page .aj-dock button,.aj-page .aj-job .aj-dock .fa-btn{font-size:13px;min-width:0;padding:8px 13px;display:inline-flex;align-items:center;gap:4px}
+.training-page .aj-dock button::before{margin-right:0}
+.training-page:has(.aj-dock) .training-panel button{scroll-margin-bottom:80px}
+.at-lesson .at-actions:has([data-tutor=case]) [data-tutor=case]{min-width:45%}
+@media(max-width:450px){.at-lesson .at-actions:has([data-tutor=case]) [data-tutor=case]{order:-1;flex-basis:100%}}

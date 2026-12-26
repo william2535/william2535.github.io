@@ -26,14 +26,19 @@ export function compileExercise(exercise,adapter){
   }
   targets.push(steps.length);
  }
- const signatures=frames.map(adapter.signature);
+ // An exercise may treat two access levels as equivalent without changing
+ // the identity of either live panel, or the final handback check.
+ const signatureOf=adapter.practiceSignature?s=>adapter.practiceSignature(s,exercise):adapter.signature;
+ const signatures=frames.map(signatureOf);
  const assess=keys=>{
   let panel=initial,group=0,matched=0,anchor=0;
   for(const [i,key] of keys.entries()){
    if(group===targets.length)break;
+   const automatic=adapter.autoKey?.(panel);
+   if(automatic&&key!==automatic)continue;
    panel=adapter.press(panel,key);
    const end=targets[group],start=targets[group-1]||0;
-   const signature=adapter.signature(panel);
+   const signature=signatureOf(panel);
    // Accept alternative navigation. Require a fresh action to reach each
    // ordered objective and retain evidence of transient states such as Started.
    if(adapter.reached(panel,frames[end],signature,signatures[end],steps[end-1].key)){

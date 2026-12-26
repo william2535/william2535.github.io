@@ -23,6 +23,10 @@ function signature(s){
 }
 export const plus={
  initial:()=>trainer.initialState(),view:trainer.view,tip:plusTip,signature,
+ // Both open practice roles can run the same visual test. Keep L1 distinct
+ // so opening and closing the door are still required. No other job changes.
+ practiceSignature:(s,exercise)=>signature(s.role==='al3'&&
+  (exercise===modules[0].demo||exercise===modules[0].solo)?{...s,role:'al2'}:s),
  press:(s,key)=>key.startsWith('shortcut:')?plusShortcut(s,key.slice(9)):trainer.press(s,key),
  reached:(s,target,a,b,last)=>{
   if(a===b)return true;

@@ -27,3 +27,31 @@
 .ep-deck .av-bar{padding:0;margin:0 0 1rem}
 .ep-deck .av-bar button{padding:.45rem .63rem;font-size:.83rem}
 @media(max-width:360px){.ep-art{margin-inline:-.35rem}.ep-art>div strong{font-size:.7rem}}
+.ep-job,.ep-outcome,.ep-recap{border-radius:15px;padding:.9rem 1rem;margin:1rem 0;border:1px solid #476187;background:#1c2b47}
+.ep-job strong,.ep-meter span{color:#b9dbff;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;font-weight:700}
+.ep-job p,.ep-outcome p,.ep-recap p{margin:.35rem 0 0}
+.ep-outcome p+strong{display:block;margin-top:.8rem}
+.ep-deck .ep-try,.ep-deck .ep-correct,.ep-recap{display:grid;gap:.55rem}
+.ep-deck .ep-try button{font-size:1rem;text-align:left;line-height:1.45;font-weight:600;padding:.75rem}
+.ep-try b{display:inline-block;min-width:23px;background:#455b83;text-align:center;border-radius:7px;margin-right:4px;font-size:.85rem}
+.ep-deck button:disabled.ep-keep,.ep-deck button:disabled.ep-yes,.ep-deck .ep-confirm{color:#c2ffef;background:#10332e;border-color:#3c9e88;opacity:1}
+.ep-deck button.ep-keep b,.ep-deck button.ep-yes b{background:transparent;display:block;color:#94f5d4;text-align:left;margin-bottom:3px}
+.ep-deck .ep-confirm,.ep-feedback{scroll-margin-top:20px;scroll-margin-bottom:60px}
+.ep-deck .ep-no{background:#441e20;border-color:#d98365;color:#ffcbaf}
+.ep-correct legend{color:#ffe096;font-size:1.06rem}
+.ep-deck .ep-correct button.ep-yes{opacity:1}
+.ep-deck .ep-recap{background:#112a29;border-color:#407a79}
+.ep-recap button{text-align:left;font-size:.92rem}
+.ep-meter{margin-top:1rem}
+.ep-meter progress{display:block;margin:.3rem 0;accent-color:#6ee8c7}
+.ep-foot button{font-size:.92rem;flex:1 1 auto}
+.ep-notes a{overflow-wrap:anywhere}
+.ep-review{margin-top:1rem}
+@media(min-width:620px){.ep-correct{grid-template-columns:1fr 1fr}.ep-deck .ep-try button{min-height:56px}}
+@media(max-width:380px){.ep-deck{padding:12px}.ep-job,.ep-outcome,.ep-recap{padding:12px}.ep-deck .ep-art{margin:10px 0}.ep-deck .ep-art i{width:46px;height:46px}.ep-art img{width:42px;height:42px}.ep-foot button{padding:8px}}
+.ep-transfer{display:grid;gap:.6rem;background:#192f44;scroll-margin:16px}
+.ep-transfer button{text-align:left;line-height:1.4}
+.ep-transfer .ep-yes:disabled{opacity:1;border-color:#72eac5;background:#114134}
+.ep-transfer .ep-no:disabled{opacity:1}
+.ep-transfer-result{font-size:1rem;line-height:1.5;color:#cef8ff;scroll-margin:24px}
+.ep-deck .ep-try button:disabled:not(.ep-keep,.ep-yes){opacity:.78}

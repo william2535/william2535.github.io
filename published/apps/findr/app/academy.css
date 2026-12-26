@@ -2,6 +2,9 @@
 @import url("./academy-tutor.css");
 @import url("./academy-demo.css");
 @import url("./academy-plus-panel.css");
+@import url("./academy-plus-studio.css");
+@import url("./academy-revision.css");
+@import url("./academy-studio.css");
 
 body.fa-studying{overflow:hidden}
 body.fa-studying > .header,body.fa-studying > footer{visibility:hidden}

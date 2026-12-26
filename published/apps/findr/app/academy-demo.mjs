@@ -138,6 +138,8 @@ const routes=new Map([
 ]);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+import {routes as practiceRoutes} from './academy-visit-data.mjs';
+for(const [id,route] of Object.entries(practiceRoutes))routes.set(id,route);
 const cache=new WeakMap();
 
 function replay(task,initial,keys){
@@ -289,7 +291,7 @@ function picture(trainer,step){
 
 const button=(id,text,disabled=false)=>'<button type="button" data-demo="'+id+'" '+(disabled?'disabled':'')+'>'+text+'</button>';
 
-export async function createDemo(task,{signal,state,redraw,busy,speed}={}){
+export async function createDemo(task,{signal,state,redraw,busy,speed,startAt=0}={}){
  if(signal?.aborted||task?.kind!=='practical'||!task.simulator)return null;
  const plan=fromHere(task,state)||await discover(task,state,signal);
  if(!plan?.keys.length||signal?.aborted)return null;
@@ -306,7 +308,7 @@ export async function createDemo(task,{signal,state,redraw,busy,speed}={}){
   }
   return frames[i];
  }
- let index=0,timer,playing=false,closed=false;
+ let index=Math.max(0,Math.min(end,startAt|0)),timer,playing=false,closed=false;
  const caption=()=>index===end?takeaway(task):instruction(frame(index),frame(index+1).view,index>0&&plan.keys[index-1]===plan.keys[index]);
  function pause(){clearTimeout(timer);playing=false;}
  function destroy(){closed=true;pause();signal?.removeEventListener('abort',destroy);}
@@ -335,21 +337,28 @@ export async function createDemo(task,{signal,state,redraw,busy,speed}={}){
    if(action==='next')index=Math.min(end,index+1);
    if(action==='prev')index=Math.max(0,index-1);
    if(action==='restart')index=0;
+   if(/^jump-\d+$/.test(action))index=Math.min(end,Number(action.slice(5)));
   }
  }
  function html(){
   const step=frame(index),{view,label}=step,done=index===end;
   const display=[...new Set([view.title,...view.lines,view.current].filter(Boolean))];
   const photo=step.photo??=picture(trainer,step);
+  const before=index?frame(index-1).view:null;
+  const prior=before?[before.title,...before.lines,before.current]:[];
+  const changed=display.filter(line=>!prior.includes(line));
+  const log=index?`<details class="aj-history"><summary>Review the last ${index===1?'step':index+' steps'}</summary>
+    ${plan.keys.slice(0,index).map((_,n)=>button('jump-'+n,(n+1)+' · '+esc(frame(n).label))).join('')}</details>`:'';
   return `<section class="ad-watch" aria-label="Worked example">
    <div class="ad-caption"><span>${done?'What to notice':'Step '+(index+1)+' of '+end}</span><b>${done?'✓ '+esc(view.title):esc(label)}</b></div>
    <p class="ad-coaching" aria-live="polite">${esc(caption())}</p>
    <div class="ad-buttons">${button('prev','‹ Back',!index)}${button('play',playing?'Pause':done?'Play again':'Play')}${button(done?'restart':'next',done?'Restart':'Step ›')}</div>
    <progress aria-label="Demonstration" max="${end}" value="${index}"></progress>
+   ${before&&changed.length?`<div class="aj-delta"><b>After ${esc(frame(index-1).label)}</b><span>${esc(changed.slice(0,2).join(' · '))}</span></div>`:''}
    <div class="ad-face" inert aria-hidden="true">${photo}</div>
    <details class="ad-lines"${!photo||['main:ctec-xfp','main:fike-twinflex'].includes(trainer.id)?' open':''}><summary>Read the display</summary>${display.map(line=>'<div>'+esc(line)+'</div>').join('')}</details>
-   <small>Fictional exercise · ${esc(trainer.title)} · Adapted controls</small>
+   ${log}<small>Fictional exercise · ${esc(trainer.title)} · Adapted controls</small>
   </section>`;
  }
- return {act,html,destroy,get narration(){return caption();},get finished(){return index===end;},get playing(){return playing;}};
+ return {act,html,destroy,get position(){return index;},get narration(){return caption();},get finished(){return index===end;},get playing(){return playing;}};
 }

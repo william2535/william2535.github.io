@@ -33,7 +33,7 @@ function symbol(id){
 }
 // Each picture pairs a site observation with two contrasting interpretations.
 // These checks never read or write the quiz's scored answers.
-const cards={
+export const cards={
  access:[
   ['reader Reader|board Controller|door Door','Your fob beeps but the door stays locked. What would tell you if the system granted access?','A reader beep','A controller event',1,'A beep tells you the reader responded. The controller event gives you the access decision.'],
   ['door Exit|alert Emergency|note Design','You’ve seen the normal exit button work. What else would you want to check?','The agreed emergency behaviour','The colour of the fob',0,'The normal request and the emergency release have different jobs. Follow the approved design for each.'],
@@ -72,6 +72,144 @@ const cards={
  ]
 };
 
+// Each practice report contains two defensible observations and one inference
+// that goes further than the brief. It has no connection to marked answers.
+export const reports={
+ access:[
+  ['You hear a beep when a fob is presented. The door stays locked. Nobody has opened the controller log.',1,
+   ['The reader responded.','You heard the response. Keep that observation separate from the access decision.'],
+   ['The controller granted access.','We have no controller event. You cannot tell whether the system granted or denied access from the beep.'],
+   ['The door stayed locked.','You saw the result at the door. That fact alone cannot explain the cause.']],
+  ['A visit sheet shows one successful normal request to exit. Emergency release has its own entry in the approved design, but the result box is blank.',0,
+   ['Both exit functions passed.','There is only one result. A successful routine exit leaves the separate emergency behaviour unverified.'],
+   ['A normal exit request worked.','That matches the one recorded result.'],
+   ['The emergency result is missing.','A blank result is a gap in the evidence. Keep that observation in the report.']],
+  ['A client asks for biometric entry. Their current staff use cards. The proposal lists template capacity but gives no reason for the change.',2,
+   ['Staff currently use cards.','The briefing names the current credential.'],
+   ['The proposal states capacity.','Capacity is one detail in the proposal. It tells us nothing about the purpose.'],
+   ['Only biometrics can meet the need.','We have no stated need yet. Compare the options against a defined purpose.']]
+ ],
+ cctv:[
+  ['A live entrance view looks sharp. The client wants to identify faces later, with the entrance door open. You have no exported clip.',2,
+   ['The live entrance view looked sharp.','That is an observation from the live view.'],
+   ['The client needs detail at the entrance.','The brief names the location and the reason for the image.'],
+   ['The saved clip shows enough facial detail.','You have not seen an export under the requested conditions. A clear live view cannot answer that question.']],
+  ['Four continuous streams each use about 21.6 GB per day. Your colleague has written a first estimate for 30 days, before overhead.',1,
+   ['One stream uses about 648 GB.','Multiply 21.6 by 30. That gives 648 GB for one stream.'],
+   ['The whole set uses about 648 GB.','That only counts one stream. Four times 648 gives 2,592 GB before overhead.'],
+   ['There are four streams to include.','The job brief explicitly asks for four continuous streams.']],
+  ['The agreed view stops at the boundary. A mask covers a neighbouring window on the live monitor. Nobody has reviewed an export.',0,
+   ['The exported image hides the window.','We have a live view only. The saved and exported pictures still need checking.'],
+   ['The window is outside the agreed view.','The boundary in the brief establishes that.'],
+   ['A mask is visible on the live image.','That is the part you have actually seen.']]
+ ],
+ env:[
+  ['A van is leaking beside a surface drain. The site sketch shows the drain, but nobody has established how far the liquid has travelled.',2,
+   ['A leak is visible by the van.','That observation identifies the source of concern.'],
+   ['A nearby drain could carry the liquid.','This describes a potential route. It does not assert that the liquid has already travelled through it.'],
+   ['The spill stayed within the work area.','The extent is unknown. Keep the possible route to the drain visible in the account.']],
+  ['A survey lists eight replacement units. A draft order lists twelve. There is no request for spare units.',1,
+   ['The survey calls for eight units.','Eight is the survey quantity. It is the starting point for checking the draft.'],
+   ['The client agreed four additional spares.','The four-unit difference is visible. The draft gives no reason for it and there is no request for spares.'],
+   ['The draft exceeds the survey by four.','Twelve minus eight gives four. This is exactly the discrepancy to resolve before ordering.']],
+  ['A collector offers to take loose batteries with mixed scrap. The collection time is agreed, but you have seen no carrier, destination or transfer records.',0,
+   ['The collection route is verified.','An agreed time is only a booking. The actual waste route and paperwork are still unverified.'],
+   ['Batteries are part of the collection offer.','The offer identifies batteries. They still need separate consideration.'],
+   ['The transfer records are missing.','You can state which records you have not seen.']]
+ ],
+ fire:[
+  ['A point reports an address and a zone. The plan labels the area as the west wing. The actual room location has not been checked.',1,
+   ['The display showed an address and zone.','Both details were observed on the display.'],
+   ['The west wing label is confirmed on site.','The plan supplies a name. Nobody has checked that name against the actual location.'],
+   ['The plan says west wing.','That records what the drawing says without treating it as verified.']],
+  ['The service sheet lists a function that could not be tested because parts were unavailable. There is no later result.',2,
+   ['Parts were unavailable.','The record gives that as the reason for the limitation.'],
+   ['A function remains untested.','The record specifically identifies an outstanding check.'],
+   ['The function passed at the visit.','There is no test result to support a pass. Explain the limitation and its impact.']]
+ ],
+ security:[
+  ['A device bears the expected mark. The brief asks for a complete installed result. There is no commissioning evidence in the file.',0,
+   ['The installation meets the operating brief.','The equipment label says nothing about the complete result in this building.'],
+   ['The expected device marking was seen.','That is an observation about this item of equipment.'],
+   ['Commissioning evidence is missing.','The missing record is the gap between the item and the complete system.']],
+  ['The original plan covers an empty corridor. A visitor route now crosses the work area. The plan has not been reviewed since the change.',2,
+   ['The original plan assumed an empty route.','That is the assumption in the earlier plan.'],
+   ['Visitors now cross the work area.','You can identify the new group of people from the change.'],
+   ['The current visitor route has been assessed.','The assessment predates the route change. You have no record of a review for visitors.']]
+ ],
+ intruder:[
+  ['A signalling schedule describes two paths. The event log shows a single alarm and gives no indication of alarm confirmation.',1,
+   ['The schedule describes two paths.','This is a statement about how a signal can travel.'],
+   ['The two paths establish a confirmed intrusion.','A transmission route is not a second piece of alarm evidence. The log gives no confirmation.'],
+   ['The log contains an alarm event.','The event itself is recorded. Its interpretation is the part to check.']],
+  ['The assessment assumes the warehouse is empty overnight. The manager says a night shift started last week. No design review is on file.',0,
+   ['The new shift is covered by the assessment.','The recorded assumption was an empty building. The new pattern still needs review.'],
+   ['The manager reported overnight occupancy.','This records both the new information and who supplied it.'],
+   ['The original assumption was an empty warehouse.','That is exactly what the earlier assessment says.']]
+ ],
+ combined:[
+  ['One page gives a fire point address. Another describes an intruder signalling path. You are asked to explain the intruder requirement.',2,
+   ['The fire page identifies a point.','An address identifies the point on that system.'],
+   ['The intruder page describes a signalling route.','That page is about how an event travels.'],
+   ['The fire point address establishes the security grade.','The address belongs to a different system and answers a different question.']],
+  ['A maintenance record lists four sample results. The asset schedule contains twelve entries. No results for the remaining eight are supplied.',0,
+   ['All twelve entries were verified.','The sheet describes a sample of four. Eight entries have no result here.'],
+   ['Four results are recorded.','You can count the supplied sample and report it.'],
+   ['Eight entries have no supplied result.','Twelve less four leaves eight. Missing evidence is different from a recorded failure.']]
+ ],
+ health:[
+  ['A delivery route now crosses the work area. The existing assessment describes this area as empty. There is no updated record.',1,
+   ['The assessment assumed an empty space.','That accurately describes the old record.'],
+   ['The current delivery route has been assessed.','The file gives the earlier assumption only. Who uses the space now is the missing consideration.'],
+   ['Deliveries now cross the work area.','This is the reported change to compare with the existing controls.']],
+  ['The work plan lists protective equipment. The sections about alternative methods and remaining exposure are blank.',2,
+   ['The plan names protective equipment.','You can record what the plan lists.'],
+   ['There is no entry on alternative methods.','The empty section is a real gap in the plan.'],
+   ['The plan explains why the remaining protection is suitable.','The equipment list gives no assessment of remaining exposure or reason for the selection.']],
+  ['A drum needs moving. The destination is close, but the route includes a tight turn. The team has not reviewed handling aids.',0,
+   ['The short distance settles the handling method.','The turn, load and available aids still matter. Distance answers only one part of the question.'],
+   ['The route includes a tight turn.','This is a feature of the route to consider in planning.'],
+   ['Handling aids have yet to be considered.','That is the outstanding part of the review.']]
+ ]
+};
+
+// A fresh brief combines skills from different lessons in the same subject.
+export const bridge={
+ access:['On your next visit the controller log says access granted. You find the door still locked. What can you tell me?',1,
+  ['The reader must be faulty.','We have no observation of a reader fault. The log gives us a decision.'],
+  ['Access was granted but entry was not achieved.','You kept the controller decision and the physical outcome separate. That’s the distinction to carry into the next visit.'],
+  ['Emergency release must also have failed.','This visit gives us no emergency release result.']],
+ cctv:['A new export clearly shows the entrance, but the neighbour’s window is visible too. What belongs in the review?',2,
+  ['Accept it because the entrance is clear.','That misses what else is visible in the export.'],
+  ['Check the live mask alone.','You already have an export that shows the window. The saved view matters too.'],
+  ['Record the useful detail and the unwanted view separately.','Exactly. You kept the image requirement and the privacy issue visible in one review.']],
+ env:['You prevented a surplus by checking the order. A collector now offers to take away the old batteries. What remains to be checked?',0,
+  ['The collection route, destination and paperwork.','Good. Preventing waste and tracing what leaves the site are two different skills.'],
+  ['Only the order quantity.','The order was checked already. It tells us nothing about the batteries leaving the site.'],
+  ['Only the collection time.','A booking tells us when. It leaves the destination and records open.']],
+ fire:['The point address agrees with the schedule. The zone plan still shows the wrong room. What would you hand over?',2,
+  ['A clean result for the whole system.','An address match cannot resolve the plan discrepancy.'],
+  ['A failed test of the point itself.','The evidence describes a plan mismatch. It gives no failed point result.'],
+  ['The address match and the unresolved plan discrepancy.','You used both pieces of evidence and kept the limitation visible.']],
+ security:['The device marking is correct. The visitor route changed today. What would you check before relying on the old work plan?',0,
+  ['Who crosses the area now and whether the controls still fit.','You separated equipment evidence from the conditions people face today.'],
+  ['Whether the device label still matches the box.','That checks the item again. The visitor route is the changed condition.'],
+  ['Whether the old plan has a signature.','A signature alone cannot tell you who uses the route today.']],
+ intruder:['The building now has a night shift. The signalling schedule still shows two paths. What needs another look?',1,
+  ['The number of paths alone.','That leaves the changed occupancy out of your review.'],
+  ['The operating assumptions and the agreed response.','You recognised the change in how the site is used. Two paths do not settle those questions.'],
+  ['Whether a second path proves an intrusion.','The two paths describe signal routes. They cannot explain the effect of the new occupancy.']],
+ combined:['You have a fire test sample and a security signalling schedule. The client wants one overall pass. What would you say?',0,
+  ['Explain the sample and the stated routes separately.','You named the system and matched each statement to the available evidence.'],
+  ['The sample covers both systems.','The sample is from the fire visit. It tells us nothing about security testing.'],
+  ['The schedule proves both were tested.','A document describing routes gives no evidence that either system was tested.']],
+ health:['A delivery route now crosses your proposed cable drum route. What does the new information change?',2,
+  ['Only the protective equipment list.','That misses the new people on the route and the handling method.'],
+  ['Only the estimated journey time.','The change affects who could be exposed and how the move is planned.'],
+  ['Review the people, route and options for avoiding or reducing the lift.','You brought together the changed workplace and the handling decision.']]
+};
+
+export function mountEpa(){
 const quiz=document.querySelector('#quiz'),source=document.querySelector('#public-quiz-data');
 const data=JSON.parse(source.textContent);
 const subject=data.id==='advanced-fess-health-and-safety'?'health':data.id.replace('fess-revision-','');
@@ -88,30 +226,88 @@ const lessons=subject==='health'?[
 const home=document.createElement('section'),quizAudio=document.createElement('div');
 home.className='ep-deck';
 home.setAttribute('aria-label','Illustrated revision');
-let index=0,answer=-1;
+const notes=document.createElement('details');
+notes.className='panel ep-notes';
+notes.innerHTML='<summary>Full lessons and guidance</summary>';
+const key='findr.academy.epa.reports.v1.'+subject;
+const blank=()=>({checked:[],decision:-1,round:0});
+let index=0,records=lessons.map(blank),challenge=-1;
+try{
+ const saved=JSON.parse(localStorage.getItem(key));
+ if([0,1,2].includes(saved?.challenge))challenge=saved.challenge;
+ if(Number.isInteger(saved?.index)&&lessons[saved.index])index=saved.index;
+ records=records.map((empty,i)=>{
+  const r=saved?.records?.[i];
+  if(!r||!Array.isArray(r.checked)||r.checked.length>3||!r.checked.every(n=>[0,1,2].includes(n))||
+     new Set(r.checked).size!==r.checked.length||![-1,0,1].includes(r.decision)||!Number.isSafeInteger(r.round)||r.round<0)return empty;
+  if(r.decision>=0&&r.checked.at(-1)!==reports[subject][i][1])return empty;
+  return {checked:r.checked,decision:r.decision,round:r.round};
+ });
+}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify({records,index,challenge}));}catch{}}
+const join=(...pieces)=>pieces.filter(Boolean).map(x=>/[.!?]$/.test(x)?x:x+'.').join(' ');
+const button=(cmd,label,kind='',attrs='')=>`<button type="button" class="${kind}" data-ep="${cmd}" ${attrs}>${esc(label)}</button>`;
+const guidance=link=>link?.startsWith('https://')?`<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Read the guidance ↗</a>`:'';
+const complete=(rec,i)=>rec.checked.at(-1)===reports[subject][i][1]&&rec.decision===pack[i][4];
 
-function draw(move=false){
+function draw(where=''){
  const {title,text,example,link}=lessons[index], [art,question,a,b,correct,why]=pack[index];
- const feedback=answer<0?'':(answer===2?'':answer===correct?'Exactly. ':'Let’s check that. ')+why;
- const speech=answer<0?title+'. '+text+' '+question+' '+a+' or '+b+'?':feedback+' Here’s how that looks on site. '+example;
+ const [brief,bad,...entries]=reports[subject][index],rec=records[index];
+ const {checked,decision,round}=rec,choice=checked.at(-1),found=choice===bad;
+ const touched=choice!==undefined,decided=decision!==-1,solved=complete(rec,index);
+ const total=records.filter(complete).length;
  const last=index===lessons.length-1;
- const nodes=art.split('|').map(item=>{
-  const [icon,...words]=item.split(' ');
-  return `<div><i>${symbol(icon)}</i><strong>${esc(words.join(' '))}</strong></div>`;
+ const order=[0,1,2].map(i=>(i+round)%3);
+ const positions=['A','B','C'];
+ const feedback=touched?join(found?'That’s the line I’d change.':'I’d keep that line.',entries[choice][1],found?'Now explain the correction.':'Try another line.'):'';
+ const conclusion=decided?join(solved?'That fits the evidence.':'Look again.',why,solved?'Here’s how that looks on site. '+example:'Try the other explanation.'):'';
+ const prompt='Which line goes beyond the evidence?';
+ const path=art.split('|').map(item=>item.slice(item.indexOf(' ')+1));
+ let speech=decided?conclusion:found?join(feedback,question,a,'or '+b+'?'):touched?join(feedback,...order.map((id,i)=>checked.includes(id)?'':positions[i]+'. '+entries[id][0])):
+  join(index?'Let’s build on that.':'Imagine we’re checking this job together.',title,text,'Follow the picture.',...path,'Now listen to the job notes.',brief,prompt,...order.map((id,i)=>positions[i]+'. '+entries[id][0]));
+ const nodes=art.split('|').map((item,i)=>`<div><i>${symbol(item.split(' ')[0])}</i><strong>${esc(path[i])}</strong></div>`).join('');
+ const lines=order.map((id,i)=>{
+  const seen=checked.includes(id),type=seen?(id===bad?'ep-yes':'ep-keep'):'';
+  const status=seen?(id===bad?'Correction needed':'Supported'):positions[i];
+  return `<button data-ep="${id}" type="button" class="${type}" ${seen||found?'disabled':''}><b>${status}</b> ${esc(entries[id][0])}</button>`;
  }).join('');
- home.innerHTML=`<div class="ep-head"><span>Learn first · ${index+1} / ${lessons.length}</span>
- ${quiz.hidden?'':'<button type="button" data-ep="return">Back to attempt</button>'}</div>
+ const gaps=records.flatMap((r,i)=>complete(r,i)?[]:[i]);
+ const [transfer,answer,...options]=bridge[subject];
+ const reveal=challenge!==-1,feedbackText=reveal?join(challenge===answer?'You’ve got it.':'Let’s compare.',options[challenge][1],challenge===answer?'':options[answer][1]):'';
+ const stretch=last&&solved&&!gaps.length;
+ if(stretch)speech=where==='.ep-transfer-result'?feedbackText:join(speech,'Try this without the notes.',transfer,...options.map(x=>x[0]),feedbackText);
+ const finalCase=stretch?`<section class="ep-job ep-transfer" tabindex="-1"><strong>Fresh brief · Your turn</strong><p>${esc(transfer)}</p>
+ ${options.map(([label],i)=>button('stretch-'+i,label,reveal&&i===answer?'ep-yes':challenge===i?'ep-no':'',`aria-pressed="${challenge===i}" ${reveal?'disabled':''}`)).join('')}
+ ${reveal?`<div role="status" class="ep-transfer-result" tabindex="-1">${esc(feedbackText)}</div>${button('repeat','Revisit this brief')}`:''}</section>`:'';
+ const recap=last&&solved?`<div class="ep-recap"><strong>${gaps.length?'Finish your review':'✓ Every report checked'}</strong>
+   <p>${gaps.length?'Come back to these reports when you’re ready.':'Can you explain each correction without looking at the example?'}</p>
+   ${records.map((r,i)=>button('open-'+i,(complete(r,i)?'✓ ':'Review · ')+lessons[i].title)).join('')}</div>`:'';
+ home.innerHTML=`<div class="ep-head"><span>Lesson ${index+1} / ${lessons.length}</span>
+ ${quiz.hidden?'':button('return','Back to attempt')}</div>
  <h2 tabindex="-1">${esc(title)}</h2>
  <div class="ep-art">${nodes}</div><p>${esc(text)}</p>
  ${voiceBar(speech)}
- <fieldset class="ep-try"><legend>${esc(question)}</legend>
- ${[a,b].map((x,i)=>`<button type="button" data-ep="${i}" aria-pressed="${answer===i}" class="${answer<0?'':i===correct?'ep-yes':i===answer?'ep-no':''}">${esc(x)}</button>`).join('')}
- </fieldset>
- <div role="status">${answer<0?'':`<p class="ep-feedback">${esc(feedback)}</p><strong>On site</strong><p>${esc(example)}</p>`}</div>
- <div class="ep-foot"><button type="button" data-ep="back" ${index?'':'disabled'}>‹ Back</button>
- <button class="primary" type="button" data-ep="${answer<0?'reveal':last?'return':'next'}">${answer<0?'Show example':last?(quiz.hidden?'Start quiz':'Back to attempt'):'Next lesson ›'}</button></div>
- ${link&&link.startsWith('https://')?`<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Read the guidance ↗</a>`:''}`;
- if(move){home.querySelector('h2').focus({preventScroll:true});home.scrollIntoView({block:'start'});}
+ <div class="ep-job"><strong>Visit notes · Fictional site</strong><p>${esc(brief)}</p></div>
+ <fieldset class="ep-try"><legend>${prompt}</legend>${lines}</fieldset>
+ ${touched?`<div tabindex="-1" role="status" class="ep-feedback ${found?'ep-confirm':''}">${esc(feedback)}</div>`:''}
+ ${found?`<fieldset class="ep-correct"><legend>${esc(question)}</legend>
+ ${[a,b].map((x,i)=>button('fix-'+i,x,decision===i?(solved?'ep-yes':'ep-no'):'',`aria-pressed="${decision===i}" ${solved?'disabled':''}`)).join('')}
+ </fieldset>`:''}
+ ${decided?`<div class="ep-outcome ${solved?'ep-confirm':''}" tabindex="-1" role="status">
+ <strong>${solved?'✓ Report checked':'One more look'}</strong><p>${esc(why)}</p>
+ ${solved?`<strong>On site</strong><p>${esc(example)}</p>`:''}</div>`:''}
+ ${finalCase}${recap}
+ <div class="ep-meter"><span>${total} / ${lessons.length} reports checked</span><progress value="${total}" max="${lessons.length}" aria-label="Practice reports checked"></progress></div>
+ <div class="ep-foot">${button('back','‹ Back','',index?'':'disabled')}
+ ${touched?button('reset','Try again'):''}
+ ${last?(quiz.hidden?button('return','Start quiz',solved?'primary':''):''):button('next',solved?'Next lesson ›':'Skip to next ›',solved?'primary':'')}</div>
+ ${guidance(link)}`;
+ if(where){
+  const element=home.querySelector(where);
+  element.focus({preventScroll:true});
+  if(where==='h2')home.scrollIntoView({block:'start'});
+  else element.scrollIntoView({block:'nearest'});
+ }
  tutorVoice.activate(home);
 }
 home.addEventListener('click',e=>{
@@ -123,17 +319,24 @@ home.addEventListener('click',e=>{
   else{showQuestion();quizAudio.scrollIntoView({block:'start'});}
   return;
  }
- if(key==='next'||key==='back'){
-  index=Math.max(0,Math.min(index+(key==='next'?1:-1),lessons.length-1));answer=-1;draw(true);
- }else if(['0','1','reveal'].includes(key)){
-  answer=key==='reveal'?2:Number(key);draw();
-  home.querySelector('.ep-feedback').scrollIntoView({block:'nearest'});
- }
+ const rec=records[index],bad=reports[subject][index][1];
+ let focus='h2';
+ if(key==='next'||key==='back')index=Math.max(0,Math.min(index+(key==='next'?1:-1),lessons.length-1));
+ else if(/^open-\d+$/.test(key)&&lessons[Number(key.slice(5))])index=Number(key.slice(5));
+ else if(key==='reset'){records[index]={...blank(),round:rec.round+1};challenge=-1;}
+ else if(/^stretch-[012]$/.test(key)&&challenge===-1&&records.every(complete)){challenge=Number(key.at(-1));focus='.ep-transfer-result';}
+ else if(key==='repeat'){challenge=-1;focus='.ep-transfer';}
+ else if(/^[012]$/.test(key)&&!rec.checked.includes(Number(key))&&!rec.checked.includes(bad)){
+  rec.checked.push(Number(key));focus='.ep-feedback';
+ }else if(/^fix-[01]$/.test(key)&&rec.checked.at(-1)===bad&&!complete(rec,index)){
+  rec.decision=Number(key.slice(-1));focus='.ep-outcome';
+ }else return;
+ save();draw(focus);
 });
 
 function showQuestion(){
  if(quiz.hidden)return;
- home.hidden=true;quizAudio.hidden=false;
+ home.hidden=true;notes.hidden=true;quizAudio.hidden=false;
  const question=quiz.querySelector('legend')?.textContent;
  const spoken=question?[question,...[...quiz.querySelectorAll('.choice span')].map(x=>x.textContent)].join('. '):quiz.querySelector('#score')?.textContent;
  quizAudio.innerHTML=`<button type="button" class="ep-review">Review lesson</button>${voiceBar(spoken)}`;
@@ -141,7 +344,7 @@ function showQuestion(){
 }
 quizAudio.addEventListener('click',e=>{
  if(!e.target.closest('.ep-review'))return;
- tutorVoice.stop();home.hidden=false;quizAudio.hidden=true;draw(true);
+ tutorVoice.stop();home.hidden=false;notes.hidden=false;quizAudio.hidden=true;draw('h2');
 });
 quiz.addEventListener('toggle',e=>{
  const row=e.target;
@@ -154,6 +357,10 @@ if(pack?.length===lessons.length){
  document.querySelector('#starter').before(home);
  quiz.before(quizAudio);
  if(quiz.hidden){quizAudio.hidden=true;draw();}else showQuestion();
- if(original)original.hidden=true;
+ home.after(notes);
+ if(original)notes.append(original);
+ else for(const {title,text,example,link} of lessons)notes.insertAdjacentHTML('beforeend',`<h2>${esc(title)}</h2><p>${esc(text)}</p><p>${esc(example)}</p>${guidance(link)}`);
  new MutationObserver(()=>{showQuestion();}).observe(quiz,{childList:true});
 }
+}
+if(typeof document!=='undefined'&&document.querySelector('#public-quiz-data'))mountEpa();
