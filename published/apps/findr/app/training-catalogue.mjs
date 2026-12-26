@@ -11,6 +11,7 @@ export const BUNDLED_COURSE_PACKS=Object.freeze({
  'cast-zfp-diagnostics':'findr-field-practice',
  'cast-zfp-service':'findr-cast-service',
  'gent-vigilon-service':'findr-gent-vigilon-service',
+ 'gent-vigilon-plus-service':'findr-gent-vigilon-plus-service',
  'simplex-system-info':'findr-simplex-color-es',
 });
 const clone=value=>structuredClone(value);

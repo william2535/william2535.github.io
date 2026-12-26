@@ -2,7 +2,7 @@
   "profileId": "gent-vigilon-plus",
   "title": "Gent Vigilon Plus · VIGPLUS-24/72",
   "baseline": "Honeywell 4188-1098 Issue 3_03-19, Vigilon Plus operating instructions",
-  "scope": "Modern black VIGPLUS-24/72 family, local two-loop fictional fixture. Operator controls and bounded engineering zone-test practice; not full firmware parity. No actual credentials or equipment. Different from classic VIG1-24/72.",
+  "scope": "Modern black VIGPLUS-24/72 family, local two-loop fictional fixture. Operator controls and fictional engineering zone test, master/sector selection and loop stop/allocation/restoration; not full firmware parity. No actual credentials or equipment. Different from classic VIG1-24/72.",
   "panelModels": [
     "VIGPLUS-24",
     "VIGPLUS-72"
@@ -639,24 +639,6 @@
       ]
     },
     {
-      "id": "control-reference",
-      "parentId": "main",
-      "label": "Control",
-      "kind": "reference",
-      "order": 29,
-      "simulationStatus": "reference-only",
-      "summary": "Recognition only; protection-changing operations not reproduced.",
-      "access": "Reference only",
-      "aliases": [],
-      "sourceRefs": [
-        {
-          "sourceId": "manual",
-          "pdfPage": 20,
-          "printedPage": "20"
-        }
-      ]
-    },
-    {
       "id": "other-commissioning-reference",
       "parentId": "eng-first",
       "label": "Other engineering branches",
@@ -673,18 +655,295 @@
           "printedPage": "103"
         }
       ]
+    },
+    {
+      "id": "control",
+      "parentId": "main",
+      "label": "Control",
+      "kind": "menu",
+      "order": 31,
+      "simulationStatus": "implemented",
+      "summary": "Fictional service selection; no live equipment. Exact modern firmware positions are not physically verified.",
+      "access": "Fictional engineering practice",
+      "aliases": [
+        "Control"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "plus-training",
+          "pdfPage": 102,
+          "printedPage": "102"
+        },
+        {
+          "sourceId": "generic-v4",
+          "pdfPage": 99,
+          "printedPage": "99"
+        }
+      ]
+    },
+    {
+      "id": "control-menu",
+      "parentId": "control",
+      "label": "Control · Engineer",
+      "kind": "menu",
+      "order": 32,
+      "simulationStatus": "implemented",
+      "summary": "Fictional service selection; no live equipment. Exact modern firmware positions are not physically verified.",
+      "access": "Fictional engineering practice",
+      "aliases": [
+        "Control · Engineer"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "plus-training",
+          "pdfPage": 102,
+          "printedPage": "102"
+        },
+        {
+          "sourceId": "generic-v4",
+          "pdfPage": 99,
+          "printedPage": "99"
+        }
+      ]
+    },
+    {
+      "id": "control-disable",
+      "parentId": "control-menu",
+      "label": "Disable",
+      "kind": "menu",
+      "order": 33,
+      "simulationStatus": "implemented",
+      "summary": "Fictional service selection; no live equipment. Exact modern firmware positions are not physically verified.",
+      "access": "Fictional engineering practice",
+      "aliases": [
+        "Disable"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "plus-training",
+          "pdfPage": 102,
+          "printedPage": "102"
+        },
+        {
+          "sourceId": "generic-v4",
+          "pdfPage": 99,
+          "printedPage": "99"
+        }
+      ]
+    },
+    {
+      "id": "control-enable",
+      "parentId": "control-menu",
+      "label": "Enable",
+      "kind": "menu",
+      "order": 34,
+      "simulationStatus": "implemented",
+      "summary": "Fictional service selection; no live equipment. Exact modern firmware positions are not physically verified.",
+      "access": "Fictional engineering practice",
+      "aliases": [
+        "Enable"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "plus-training",
+          "pdfPage": 102,
+          "printedPage": "102"
+        },
+        {
+          "sourceId": "generic-v4",
+          "pdfPage": 99,
+          "printedPage": "99"
+        }
+      ]
+    },
+    {
+      "id": "control-sector",
+      "parentId": "control-disable",
+      "label": "Sector",
+      "kind": "setting",
+      "order": 35,
+      "simulationStatus": "implemented",
+      "summary": "Fictional service selection; no live equipment. Exact modern firmware positions are not physically verified.",
+      "access": "Fictional engineering practice",
+      "aliases": [
+        "Sector"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "plus-training",
+          "pdfPage": 101,
+          "printedPage": "101"
+        },
+        {
+          "sourceId": "generic-v4",
+          "pdfPage": 99,
+          "printedPage": "99"
+        }
+      ]
+    },
+    {
+      "id": "control-sector-loop",
+      "parentId": "control-sector",
+      "label": "Sector loop",
+      "kind": "setting",
+      "order": 36,
+      "simulationStatus": "implemented",
+      "summary": "Fictional service selection; no live equipment. Exact modern firmware positions are not physically verified.",
+      "access": "Fictional engineering practice",
+      "aliases": [
+        "Sector loop"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "plus-training",
+          "pdfPage": 101,
+          "printedPage": "101"
+        },
+        {
+          "sourceId": "generic-v4",
+          "pdfPage": 99,
+          "printedPage": "99"
+        }
+      ]
+    },
+    {
+      "id": "control-master",
+      "parentId": "control-disable",
+      "label": "Disable MAlarm",
+      "kind": "setting",
+      "order": 37,
+      "simulationStatus": "implemented",
+      "summary": "Fictional service selection; no live equipment. Exact modern firmware positions are not physically verified.",
+      "access": "Fictional engineering practice",
+      "aliases": [
+        "Disable MAlarm"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "plus-training",
+          "pdfPage": 102,
+          "printedPage": "102"
+        },
+        {
+          "sourceId": "generic-v4",
+          "pdfPage": 99,
+          "printedPage": "99"
+        }
+      ]
+    },
+    {
+      "id": "control-master-enable",
+      "parentId": "control-enable",
+      "label": "Enable MAlarm",
+      "kind": "setting",
+      "order": 38,
+      "simulationStatus": "implemented",
+      "summary": "Fictional service selection; no live equipment. Exact modern firmware positions are not physically verified.",
+      "access": "Fictional engineering practice",
+      "aliases": [
+        "Enable MAlarm"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "plus-training",
+          "pdfPage": 102,
+          "printedPage": "102"
+        },
+        {
+          "sourceId": "generic-v4",
+          "pdfPage": 99,
+          "printedPage": "99"
+        }
+      ]
+    },
+    {
+      "id": "eng-loop",
+      "parentId": "eng-first",
+      "label": "Loop",
+      "kind": "menu",
+      "order": 39,
+      "simulationStatus": "implemented",
+      "summary": "Fictional service selection; no live equipment. Exact modern firmware positions are not physically verified.",
+      "access": "Fictional engineering practice",
+      "aliases": [
+        "Loop"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "plus-training",
+          "pdfPage": 35,
+          "printedPage": "35"
+        },
+        {
+          "sourceId": "generic-v4",
+          "pdfPage": 105,
+          "printedPage": "105"
+        }
+      ]
+    },
+    {
+      "id": "loop-stop",
+      "parentId": "eng-loop",
+      "label": "Stop loop",
+      "kind": "setting",
+      "order": 40,
+      "simulationStatus": "implemented",
+      "summary": "Fictional service selection; no live equipment. Exact modern firmware positions are not physically verified.",
+      "access": "Fictional engineering practice",
+      "aliases": [
+        "Stop loop"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "plus-training",
+          "pdfPage": 35,
+          "printedPage": "35"
+        },
+        {
+          "sourceId": "generic-v4",
+          "pdfPage": 105,
+          "printedPage": "105"
+        }
+      ]
+    },
+    {
+      "id": "loop-allocate",
+      "parentId": "eng-loop",
+      "label": "Allocate loop",
+      "kind": "setting",
+      "order": 41,
+      "simulationStatus": "implemented",
+      "summary": "Fictional service selection; no live equipment. Exact modern firmware positions are not physically verified.",
+      "access": "Fictional engineering practice",
+      "aliases": [
+        "Allocate loop"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "plus-training",
+          "pdfPage": 35,
+          "printedPage": "35"
+        },
+        {
+          "sourceId": "generic-v4",
+          "pdfPage": 105,
+          "printedPage": "105"
+        }
+      ]
     }
   ],
   "coverage": {
-    "strategy": "Independent Plus-specific documented operator routes and an isolated zone-test training sequence.",
+    "strategy": "Independent Plus operator and fictional service workflows with explicit restoration.",
     "mappedAreas": [
       "Fascia and outer-door fire scrolling",
       "Active/Historic, labels and local Loop Map",
       "Clock and visual display test",
-      "Bounded fictional zone test"
+      "Bounded fictional zone test",
+      "Fictional master and sector isolation/restore",
+      "Loop Stop and Allocate, Started versus Complete"
     ],
     "excludedAreas": [
-      "Full Plus engineering programming, credentials, protected control outputs and unverified firmware-specific branches",
+      "Full Plus commissioning configuration, credentials, unmodelled control outputs and unverified firmware branches",
       "Printer and actual remote nodes"
     ],
     "confidence": "Source-backed simulator exercise; exact Plus engineering soft-key positions cross-referenced from generic V4, not independently physically verified."
@@ -693,7 +952,7 @@
     {
       "id": "plus-firmware-map",
       "title": "Exact Plus commissioning firmware map",
-      "description": "Further software-revision-specific commissioning menu evidence is needed. The Plus training deck shows the zone-test sequence; other engineering settings remain reference-only.",
+      "description": "Exact firmware-specific positions and other commissioning features remain unverified. The supported service paths use the manufacturer-origin Plus training deck and shared V4 menu cross-reference.",
       "affectedNodeIds": [
         "eng-first",
         "eng-tests",

@@ -18,6 +18,17 @@ const duo='supervisor-demo digit-3 enter', events=duo+' digit-5 enter', types=ev
 const deviceTypes=events+' digit-3 enter', network=events+' digit-6 enter';
 export const reports={
  'gent-vigilon-plus':{
+  "control":["practice-role:al3 demo-scenario:service demo-authorise-service menu f1", "Control", "home", "menu"],
+  "control-menu":["practice-role:al3 demo-scenario:service demo-authorise-service menu f1 f4 enter", "Control \u00b7 Engineer", "home", "menu"],
+  "control-disable":["practice-role:al3 demo-scenario:service demo-authorise-service menu f1 f4 enter f2", "Disable", "home", "menu"],
+  "control-enable":["practice-role:al3 demo-scenario:service demo-authorise-service menu f1 f4 enter f1", "Enable", "home", "menu"],
+  "control-sector":["practice-role:al3 demo-scenario:service demo-authorise-service menu f1 f4 enter f2 f4 f1", "Sector", "home", "menu"],
+  "control-sector-loop":["practice-role:al3 demo-scenario:service demo-authorise-service menu f1 f4 enter f2 f4 f1 digit-5 f2", "Sector loop", "home", "menu"],
+  "control-master":["practice-role:al3 demo-scenario:service demo-authorise-service menu f1 f4 enter f2 f4 f4 f2", "Disable MAlarm", "home", "menu"],
+  "control-master-enable":["practice-role:al3 demo-scenario:service demo-authorise-service menu f1 f4 enter f1 f4 f4 f2", "Enable MAlarm", "home", "menu"],
+  "eng-loop":["practice-role:al3 demo-scenario:service demo-authorise-service menu f4 f4 enter f1", "Loop", "home", "menu"],
+  "loop-stop":["practice-role:al3 demo-scenario:service demo-authorise-service menu f4 f4 enter f1 f2", "Stop loop", "home", "menu"],
+  "loop-allocate":["practice-role:al3 demo-scenario:service demo-authorise-service menu f4 f4 enter f1 f1", "Allocate loop", "home", "menu"],
   "fire-status":["demo-scenario:fire", "Fire events", "home", "demo-scenario:healthy"],
   "main":["practice-role:al2 menu", "Main menu", "home", "menu"],
   "info":["practice-role:al2 menu f3", "Info", "home", "menu"],

@@ -3,6 +3,7 @@ import {fireAdapters} from './training-adapters/fire.mjs';
 import {castService} from './training-adapters/cast-service.mjs';
 import {gentService} from './training-adapters/gent-service.mjs';
 import {mxproService} from './training-adapters/mxpro-service.mjs';
+import {vigilonPlusService} from './training-adapters/vigilon-plus-service.mjs';
 import {sentriService} from './training-adapters/sentri-service.mjs';
 /** Course-only adapter. The original simulators are imported unchanged and have no persistence here. */
 import {trainer as cast} from './test-builds/c-tec-cast-zfp.mjs';
@@ -13,7 +14,7 @@ import {trainer as taktis} from './test-builds/kentec-taktis-view-devices.mjs';
 import {trainer as sentri} from './test-builds/gent-sentri-one.mjs';
 
 const trainers = Object.freeze(Object.fromEntries([cast,mxpro,cf3000,simplex,taktis,sentri].map(t=>[t.id,t])));
-const extensions=Object.freeze(Object.fromEntries([...intruderAdapters,...fireAdapters,castService,gentService,mxproService,sentriService].map(a=>[a.id,a])));
+const extensions=Object.freeze(Object.fromEntries([...intruderAdapters,...fireAdapters,castService,gentService,mxproService,sentriService,vigilonPlusService].map(a=>[a.id,a])));
 const copy = value => structuredClone(value);
 const safeScreens = {
  'c-tec-cast-zfp':new Set(['status','menu1','menu2','menu3','engineering','log-menu','event-log','alarm-log','faults','fault-detail','alarm','fire-detail','counter','psu-status','loop-status','system-details','device-manager','show-loop','address-info']),

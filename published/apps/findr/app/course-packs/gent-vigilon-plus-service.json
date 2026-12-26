@@ -1,0 +1,920 @@
+{
+  "schemaVersion": 1,
+  "packId": "findr-gent-vigilon-plus-service",
+  "revision": 1,
+  "title": "FINDR Field Practice · Vigilon Plus",
+  "sources": [
+    {
+      "id": "plus-35",
+      "title": "Vigilon Plus Basic Commissioning Training",
+      "revision": "Archived manufacturer training slides; edition date not established",
+      "publisher": "Honeywell Gent",
+      "url": "https://docs.facpmanuals.com/manuals/Honeywell_Gent/vigilon_plus_basic_commissioning_training-2017.pdf#page=35",
+      "pdfPage": 35,
+      "section": "Loop stop and allocation"
+    },
+    {
+      "id": "plus-101",
+      "title": "Vigilon Plus Basic Commissioning Training",
+      "revision": "Archived manufacturer training slides; edition date not established",
+      "publisher": "Honeywell Gent",
+      "url": "https://docs.facpmanuals.com/manuals/Honeywell_Gent/vigilon_plus_basic_commissioning_training-2017.pdf#page=101",
+      "pdfPage": 101,
+      "section": "Sector isolation"
+    },
+    {
+      "id": "plus-102",
+      "title": "Vigilon Plus Basic Commissioning Training",
+      "revision": "Archived manufacturer training slides; edition date not established",
+      "publisher": "Honeywell Gent",
+      "url": "https://docs.facpmanuals.com/manuals/Honeywell_Gent/vigilon_plus_basic_commissioning_training-2017.pdf#page=102",
+      "pdfPage": 102,
+      "section": "Master alarms"
+    },
+    {
+      "id": "plus-103",
+      "title": "Vigilon Plus Basic Commissioning Training",
+      "revision": "Archived manufacturer training slides; edition date not established",
+      "publisher": "Honeywell Gent",
+      "url": "https://docs.facpmanuals.com/manuals/Honeywell_Gent/vigilon_plus_basic_commissioning_training-2017.pdf#page=103",
+      "pdfPage": 103,
+      "section": "Zone test"
+    },
+    {
+      "id": "plus-4",
+      "title": "Vigilon Plus and Compact Operating Instructions 4188-1098",
+      "revision": "Issue 3 · March 2019",
+      "publisher": "Honeywell Gent",
+      "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/repair-and-maintenance-guides/gent-112425/hon-ba-fire-4188-1098-issue-3-03-19-vigplus-comp-op.pdf?download=false#page=4",
+      "pdfPage": 4,
+      "section": "Responsibilities"
+    },
+    {
+      "id": "plus-99",
+      "title": "Vigilon and Compact Generic Commissioning Instructions 4188-856",
+      "revision": "Issue 7 · July 2015",
+      "publisher": "Honeywell Gent",
+      "url": "https://docs.facpmanuals.com/manuals/Honeywell_Gent/vigilon_and_vigilon_compact-installation-2015.pdf#page=99",
+      "pdfPage": 99,
+      "section": "Generic V4 control menu map"
+    },
+    {
+      "id": "plus-105",
+      "title": "Vigilon and Compact Generic Commissioning Instructions 4188-856",
+      "revision": "Issue 7 · July 2015",
+      "publisher": "Honeywell Gent",
+      "url": "https://docs.facpmanuals.com/manuals/Honeywell_Gent/vigilon_and_vigilon_compact-installation-2015.pdf#page=105",
+      "pdfPage": 105,
+      "section": "Generic V4 Test/Eng menu map"
+    }
+  ],
+  "courses": [
+    {
+      "id": "field-gent-vigilon-plus-service",
+      "version": 1,
+      "manufacturer": "Gent by Honeywell",
+      "model": "VIGPLUS-24 / VIGPLUS-72 · modern Plus",
+      "title": "Gent Vigilon Plus: Engineer & commissioning walkthrough",
+      "trainerId": "gent-vigilon-plus-service",
+      "scope": "Modern Plus fictional two-loop bench. Covers documented zone test, selected master/sector outputs and loop status; other branches reference-only.",
+      "adaptation": "Uses the independent Plus emulator engine. Guided tasks accept the intended fictional selection; standalone emulator permits free menu exploration. Manufacturer training slides corroborate semantic paths; soft-key positions cross-referenced against generic V4 maps, not verified on physical Plus firmware. No real codes or equipment.",
+      "durationMinutes": 45,
+      "sourceIds": [
+        "plus-35",
+        "plus-101",
+        "plus-102",
+        "plus-103",
+        "plus-4",
+        "plus-99",
+        "plus-105"
+      ],
+      "lessons": [
+        {
+          "id": "zone",
+          "title": "1 · Engineer access and zone test",
+          "phase": "intro",
+          "summary": "Open the simulated engineering role, test one zone, check its response and finish.",
+          "tasks": [
+            {
+              "id": "field-gent-vigilon-plus-service-access",
+              "skill": "field-gent-vigilon-plus-service:zone",
+              "kind": "practical",
+              "required": true,
+              "sourceIds": [
+                "plus-103",
+                "plus-105",
+                "plus-4"
+              ],
+              "prompt": "Open the fictional engineering menu.",
+              "explanation": "The role is a training shortcut, not a real code.",
+              "wrongFeedback": "Check the displayed menu and the fictional scope.",
+              "hint": "Use the highlighted task goal and read the current soft-key labels.",
+              "guide": [
+                "Follow the panel menus and read each confirmation. Use the Hint button if needed."
+              ],
+              "simulator": {
+                "id": "gent-vigilon-plus-service",
+                "exercise": "zone",
+                "setupActions": [],
+                "goal": {
+                  "path": "step",
+                  "eq": 5
+                }
+              },
+              "briefing": "Use the simulated controls. No live credentials, devices or connection."
+            },
+            {
+              "id": "field-gent-vigilon-plus-service-on",
+              "skill": "field-gent-vigilon-plus-service:zone",
+              "kind": "practical",
+              "required": true,
+              "sourceIds": [
+                "plus-103",
+                "plus-105",
+                "plus-4"
+              ],
+              "prompt": "Select Zone 1 and confirm its fictional test state.",
+              "explanation": "Zone test is distinct from isolating alarm outputs.",
+              "wrongFeedback": "Check the displayed menu and the fictional scope.",
+              "hint": "Use the highlighted task goal and read the current soft-key labels.",
+              "guide": [
+                "Follow the panel menus and read each confirmation. Use the Hint button if needed."
+              ],
+              "simulator": {
+                "id": "gent-vigilon-plus-service",
+                "exercise": "zone",
+                "setupActions": [],
+                "goal": {
+                  "path": "step",
+                  "eq": 11
+                },
+                "continueFromTaskId": "field-gent-vigilon-plus-service-access"
+              },
+              "briefing": "Use the simulated controls. No live credentials, devices or connection."
+            },
+            {
+              "id": "field-gent-vigilon-plus-service-zone-q1",
+              "skill": "field-gent-vigilon-plus-service:zone",
+              "kind": "question",
+              "required": true,
+              "sourceIds": [
+                "plus-103",
+                "plus-105",
+                "plus-4"
+              ],
+              "prompt": "What does the Test indicator establish?",
+              "explanation": "A test indication refers to the selected test state, not every output.",
+              "wrongFeedback": "Review the distinction in the displayed fictional exercise.",
+              "hint": "Consider what the observation actually proves.",
+              "guide": [
+                "A test indication refers to the selected test state, not every output."
+              ],
+              "contextTaskId": "field-gent-vigilon-plus-service-on",
+              "contextLines": [
+                "Fictional bench only"
+              ],
+              "options": [
+                {
+                  "id": "1",
+                  "text": "The selected zone is in test"
+                },
+                {
+                  "id": "2",
+                  "text": "Every output has been isolated"
+                },
+                {
+                  "id": "3",
+                  "text": "The entire building is safe"
+                }
+              ],
+              "correctOptionId": "1"
+            },
+            {
+              "id": "field-gent-vigilon-plus-service-trigger",
+              "skill": "field-gent-vigilon-plus-service:zone",
+              "kind": "practical",
+              "required": true,
+              "sourceIds": [
+                "plus-103",
+                "plus-105",
+                "plus-4"
+              ],
+              "prompt": "Trigger the fictional Zone 1 detector.",
+              "explanation": "The demo records a test input, not a real fire.",
+              "wrongFeedback": "Check the displayed menu and the fictional scope.",
+              "hint": "Use the highlighted task goal and read the current soft-key labels.",
+              "guide": [
+                "Follow the panel menus and read each confirmation. Use the Hint button if needed."
+              ],
+              "simulator": {
+                "id": "gent-vigilon-plus-service",
+                "exercise": "zone",
+                "setupActions": [],
+                "goal": {
+                  "path": "step",
+                  "eq": 12
+                },
+                "continueFromTaskId": "field-gent-vigilon-plus-service-on"
+              },
+              "briefing": "Use the simulated controls. No live credentials, devices or connection."
+            },
+            {
+              "id": "field-gent-vigilon-plus-service-zone-q2",
+              "skill": "field-gent-vigilon-plus-service:zone",
+              "kind": "question",
+              "required": true,
+              "sourceIds": [
+                "plus-103",
+                "plus-105",
+                "plus-4"
+              ],
+              "prompt": "Which statement is true?",
+              "explanation": "Training state is not evidence from real equipment.",
+              "wrongFeedback": "Review the distinction in the displayed fictional exercise.",
+              "hint": "Consider what the observation actually proves.",
+              "guide": [
+                "Training state is not evidence from real equipment."
+              ],
+              "contextTaskId": "field-gent-vigilon-plus-service-trigger",
+              "contextLines": [
+                "Fictional bench only"
+              ],
+              "options": [
+                {
+                  "id": "1",
+                  "text": "The screen proves a live detector works"
+                },
+                {
+                  "id": "2",
+                  "text": "Only a fictional response was exercised"
+                },
+                {
+                  "id": "3",
+                  "text": "No restoration is required"
+                }
+              ],
+              "correctOptionId": "2"
+            },
+            {
+              "id": "field-gent-vigilon-plus-service-off",
+              "skill": "field-gent-vigilon-plus-service:zone",
+              "kind": "practical",
+              "required": true,
+              "sourceIds": [
+                "plus-103",
+                "plus-105",
+                "plus-4"
+              ],
+              "prompt": "End Zone 1 test and return to the normal display.",
+              "explanation": "Check that test mode is cleared.",
+              "wrongFeedback": "Check the displayed menu and the fictional scope.",
+              "hint": "Use the highlighted task goal and read the current soft-key labels.",
+              "guide": [
+                "Follow the panel menus and read each confirmation. Use the Hint button if needed."
+              ],
+              "simulator": {
+                "id": "gent-vigilon-plus-service",
+                "exercise": "zone",
+                "setupActions": [],
+                "goal": {
+                  "path": "step",
+                  "eq": 16
+                },
+                "continueFromTaskId": "field-gent-vigilon-plus-service-trigger"
+              },
+              "briefing": "Use the simulated controls. No live credentials, devices or connection."
+            },
+            {
+              "id": "field-gent-vigilon-plus-service-zone-q3",
+              "skill": "field-gent-vigilon-plus-service:zone",
+              "kind": "question",
+              "required": true,
+              "sourceIds": [
+                "plus-103",
+                "plus-105",
+                "plus-4"
+              ],
+              "prompt": "What must be checked at handover?",
+              "explanation": "Restoration and handover are separate from witnessing a test response.",
+              "wrongFeedback": "Review the distinction in the displayed fictional exercise.",
+              "hint": "Consider what the observation actually proves.",
+              "guide": [
+                "Restoration and handover are separate from witnessing a test response."
+              ],
+              "contextTaskId": "field-gent-vigilon-plus-service-off",
+              "contextLines": [
+                "Fictional bench only"
+              ],
+              "options": [
+                {
+                  "id": "1",
+                  "text": "The test mode has ended and relevant real protections have been verified on site"
+                },
+                {
+                  "id": "2",
+                  "text": "Only the time"
+                },
+                {
+                  "id": "3",
+                  "text": "Only the test detector label"
+                }
+              ],
+              "correctOptionId": "1"
+            }
+          ]
+        },
+        {
+          "id": "isolation",
+          "title": "2 · Separate master and sector exercise",
+          "phase": "practice",
+          "summary": "Understand scope, simulate two independent output selections and restore both.",
+          "tasks": [
+            {
+              "id": "field-gent-vigilon-plus-service-scope",
+              "skill": "field-gent-vigilon-plus-service:isolation",
+              "kind": "practical",
+              "required": true,
+              "sourceIds": [
+                "plus-101",
+                "plus-102",
+                "plus-99",
+                "plus-4"
+              ],
+              "prompt": "Acknowledge the fictional scope before opening Control.",
+              "explanation": "Real work requires an approved plan, safeguarding and coordinated restoration.",
+              "wrongFeedback": "Check the displayed menu and the fictional scope.",
+              "hint": "Use the highlighted task goal and read the current soft-key labels.",
+              "guide": [
+                "Follow the panel menus and read each confirmation. Use the Hint button if needed."
+              ],
+              "simulator": {
+                "id": "gent-vigilon-plus-service",
+                "exercise": "isolation",
+                "setupActions": [],
+                "goal": {
+                  "path": "step",
+                  "eq": 3
+                }
+              },
+              "briefing": "Use the simulated controls. No live credentials, devices or connection."
+            },
+            {
+              "id": "field-gent-vigilon-plus-service-master",
+              "skill": "field-gent-vigilon-plus-service:isolation",
+              "kind": "practical",
+              "required": true,
+              "sourceIds": [
+                "plus-101",
+                "plus-102",
+                "plus-99",
+                "plus-4"
+              ],
+              "prompt": "Practise the fictional master-output selection.",
+              "explanation": "It affects the simulated master outputs only.",
+              "wrongFeedback": "Check the displayed menu and the fictional scope.",
+              "hint": "Use the highlighted task goal and read the current soft-key labels.",
+              "guide": [
+                "Follow the panel menus and read each confirmation. Use the Hint button if needed."
+              ],
+              "simulator": {
+                "id": "gent-vigilon-plus-service",
+                "exercise": "isolation",
+                "setupActions": [],
+                "goal": {
+                  "path": "step",
+                  "eq": 12
+                },
+                "continueFromTaskId": "field-gent-vigilon-plus-service-scope"
+              },
+              "briefing": "Use the simulated controls. No live credentials, devices or connection."
+            },
+            {
+              "id": "field-gent-vigilon-plus-service-sector",
+              "skill": "field-gent-vigilon-plus-service:isolation",
+              "kind": "practical",
+              "required": true,
+              "sourceIds": [
+                "plus-101",
+                "plus-102",
+                "plus-99",
+                "plus-4"
+              ],
+              "prompt": "Select the fictional sector on Loop 2.",
+              "explanation": "A sector relates to assigned outputs, not the complete sensing zone.",
+              "wrongFeedback": "Check the displayed menu and the fictional scope.",
+              "hint": "Use the highlighted task goal and read the current soft-key labels.",
+              "guide": [
+                "Follow the panel menus and read each confirmation. Use the Hint button if needed."
+              ],
+              "simulator": {
+                "id": "gent-vigilon-plus-service",
+                "exercise": "isolation",
+                "setupActions": [],
+                "goal": {
+                  "path": "step",
+                  "eq": 19
+                },
+                "continueFromTaskId": "field-gent-vigilon-plus-service-master"
+              },
+              "briefing": "Use the simulated controls. No live credentials, devices or connection."
+            },
+            {
+              "id": "field-gent-vigilon-plus-service-isolation-q1",
+              "skill": "field-gent-vigilon-plus-service:isolation",
+              "kind": "question",
+              "required": true,
+              "sourceIds": [
+                "plus-101",
+                "plus-102",
+                "plus-99",
+                "plus-4"
+              ],
+              "prompt": "What does an isolated sector describe?",
+              "explanation": "Sector and zone are different concepts.",
+              "wrongFeedback": "Review the distinction in the displayed fictional exercise.",
+              "hint": "Consider what the observation actually proves.",
+              "guide": [
+                "Sector and zone are different concepts."
+              ],
+              "contextTaskId": "field-gent-vigilon-plus-service-sector",
+              "contextLines": [
+                "Fictional bench only"
+              ],
+              "options": [
+                {
+                  "id": "1",
+                  "text": "Assigned outputs in the selected scope"
+                },
+                {
+                  "id": "2",
+                  "text": "All detectors in the zone"
+                },
+                {
+                  "id": "3",
+                  "text": "Every output in the building"
+                }
+              ],
+              "correctOptionId": "1"
+            },
+            {
+              "id": "field-gent-vigilon-plus-service-isolation-q2",
+              "skill": "field-gent-vigilon-plus-service:isolation",
+              "kind": "question",
+              "required": true,
+              "sourceIds": [
+                "plus-101",
+                "plus-102",
+                "plus-99",
+                "plus-4"
+              ],
+              "prompt": "Can master alarm and sector selections alone prove all effects are isolated?",
+              "explanation": "The fictional selections say nothing about unmodelled outputs.",
+              "wrongFeedback": "Review the distinction in the displayed fictional exercise.",
+              "hint": "Consider what the observation actually proves.",
+              "guide": [
+                "The fictional selections say nothing about unmodelled outputs."
+              ],
+              "contextTaskId": "field-gent-vigilon-plus-service-master",
+              "contextLines": [
+                "Fictional bench only"
+              ],
+              "options": [
+                {
+                  "id": "1",
+                  "text": "Yes"
+                },
+                {
+                  "id": "2",
+                  "text": "Only if the LCD is green"
+                },
+                {
+                  "id": "3",
+                  "text": "No; other interfaces, routing and cause/effect need their own assessment"
+                }
+              ],
+              "correctOptionId": "3"
+            },
+            {
+              "id": "field-gent-vigilon-plus-service-input",
+              "skill": "field-gent-vigilon-plus-service:isolation",
+              "kind": "practical",
+              "required": true,
+              "sourceIds": [
+                "plus-101",
+                "plus-102",
+                "plus-99",
+                "plus-4"
+              ],
+              "prompt": "Trigger and clear the fictional test input.",
+              "explanation": "No live outputs are exercised.",
+              "wrongFeedback": "Check the displayed menu and the fictional scope.",
+              "hint": "Use the highlighted task goal and read the current soft-key labels.",
+              "guide": [
+                "Follow the panel menus and read each confirmation. Use the Hint button if needed."
+              ],
+              "simulator": {
+                "id": "gent-vigilon-plus-service",
+                "exercise": "isolation",
+                "setupActions": [],
+                "goal": {
+                  "path": "step",
+                  "eq": 21
+                },
+                "continueFromTaskId": "field-gent-vigilon-plus-service-sector"
+              },
+              "briefing": "Use the simulated controls. No live credentials, devices or connection."
+            },
+            {
+              "id": "field-gent-vigilon-plus-service-restore",
+              "skill": "field-gent-vigilon-plus-service:isolation",
+              "kind": "practical",
+              "required": true,
+              "sourceIds": [
+                "plus-101",
+                "plus-102",
+                "plus-99",
+                "plus-4"
+              ],
+              "prompt": "Restore both selections and verify normal fictional status.",
+              "explanation": "Restoration is assessed from both independent selections, not simply the appearance of the screen.",
+              "wrongFeedback": "Check the displayed menu and the fictional scope.",
+              "hint": "Use the highlighted task goal and read the current soft-key labels.",
+              "guide": [
+                "Follow the panel menus and read each confirmation. Use the Hint button if needed."
+              ],
+              "simulator": {
+                "id": "gent-vigilon-plus-service",
+                "exercise": "isolation",
+                "setupActions": [],
+                "goal": {
+                  "path": "step",
+                  "eq": 35
+                },
+                "continueFromTaskId": "field-gent-vigilon-plus-service-input"
+              },
+              "briefing": "Use the simulated controls. No live credentials, devices or connection."
+            },
+            {
+              "id": "field-gent-vigilon-plus-service-isolation-q3",
+              "skill": "field-gent-vigilon-plus-service:isolation",
+              "kind": "question",
+              "required": true,
+              "sourceIds": [
+                "plus-101",
+                "plus-102",
+                "plus-99",
+                "plus-4"
+              ],
+              "prompt": "What should an engineer record on a real authorised visit?",
+              "explanation": "Record the actual scope and evidence.",
+              "wrongFeedback": "Review the distinction in the displayed fictional exercise.",
+              "hint": "Consider what the observation actually proves.",
+              "guide": [
+                "Record the actual scope and evidence."
+              ],
+              "contextTaskId": "field-gent-vigilon-plus-service-restore",
+              "contextLines": [
+                "Fictional bench only"
+              ],
+              "options": [
+                {
+                  "id": "1",
+                  "text": "Exact scope, test evidence, restoration and notification"
+                },
+                {
+                  "id": "2",
+                  "text": "Just the panel colour"
+                },
+                {
+                  "id": "3",
+                  "text": "Only the number of keypresses"
+                }
+              ],
+              "correctOptionId": "1"
+            }
+          ]
+        },
+        {
+          "id": "loop",
+          "title": "3 · Commissioning loop status",
+          "phase": "practice",
+          "summary": "Observe a stopped fictional loop, allocation and the separate Started/Complete indications.",
+          "tasks": [
+            {
+              "id": "field-gent-vigilon-plus-service-stop",
+              "skill": "field-gent-vigilon-plus-service:loop",
+              "kind": "practical",
+              "required": true,
+              "sourceIds": [
+                "plus-35",
+                "plus-105",
+                "plus-4"
+              ],
+              "prompt": "Select the fictional loop operation and observe Stopped.",
+              "explanation": "Stopping a fictional loop is not a live instruction or a card reset.",
+              "wrongFeedback": "Check the displayed menu and the fictional scope.",
+              "hint": "Use the highlighted task goal and read the current soft-key labels.",
+              "guide": [
+                "Follow the panel menus and read each confirmation. Use the Hint button if needed."
+              ],
+              "simulator": {
+                "id": "gent-vigilon-plus-service",
+                "exercise": "loop",
+                "setupActions": [],
+                "goal": {
+                  "path": "step",
+                  "eq": 11
+                }
+              },
+              "briefing": "Use the simulated controls. No live credentials, devices or connection."
+            },
+            {
+              "id": "field-gent-vigilon-plus-service-loop-q1",
+              "skill": "field-gent-vigilon-plus-service:loop",
+              "kind": "question",
+              "required": true,
+              "sourceIds": [
+                "plus-35",
+                "plus-105",
+                "plus-4"
+              ],
+              "prompt": "What is the main implication of a stopped loop?",
+              "explanation": "A stopped loop is not normal availability.",
+              "wrongFeedback": "Review the distinction in the displayed fictional exercise.",
+              "hint": "Consider what the observation actually proves.",
+              "guide": [
+                "A stopped loop is not normal availability."
+              ],
+              "contextTaskId": "field-gent-vigilon-plus-service-stop",
+              "contextLines": [
+                "Fictional bench only"
+              ],
+              "options": [
+                {
+                  "id": "1",
+                  "text": "Its availability is affected"
+                },
+                {
+                  "id": "2",
+                  "text": "It is merely a muted screen"
+                },
+                {
+                  "id": "3",
+                  "text": "It proves every device is healthy"
+                }
+              ],
+              "correctOptionId": "1"
+            },
+            {
+              "id": "field-gent-vigilon-plus-service-started",
+              "skill": "field-gent-vigilon-plus-service:loop",
+              "kind": "practical",
+              "required": true,
+              "sourceIds": [
+                "plus-35",
+                "plus-105",
+                "plus-4"
+              ],
+              "prompt": "Begin fictional allocation and observe Loop Started.",
+              "explanation": "Started is not Complete.",
+              "wrongFeedback": "Check the displayed menu and the fictional scope.",
+              "hint": "Use the highlighted task goal and read the current soft-key labels.",
+              "guide": [
+                "Follow the panel menus and read each confirmation. Use the Hint button if needed."
+              ],
+              "simulator": {
+                "id": "gent-vigilon-plus-service",
+                "exercise": "loop",
+                "setupActions": [],
+                "goal": {
+                  "path": "step",
+                  "eq": 15
+                },
+                "continueFromTaskId": "field-gent-vigilon-plus-service-stop"
+              },
+              "briefing": "Use the simulated controls. No live credentials, devices or connection."
+            },
+            {
+              "id": "field-gent-vigilon-plus-service-loop-q2",
+              "skill": "field-gent-vigilon-plus-service:loop",
+              "kind": "question",
+              "required": true,
+              "sourceIds": [
+                "plus-35",
+                "plus-105",
+                "plus-4"
+              ],
+              "prompt": "Can the Started indication be treated as completed commissioning?",
+              "explanation": "Completion and verification remain separate.",
+              "wrongFeedback": "Review the distinction in the displayed fictional exercise.",
+              "hint": "Consider what the observation actually proves.",
+              "guide": [
+                "Completion and verification remain separate."
+              ],
+              "contextTaskId": "field-gent-vigilon-plus-service-started",
+              "contextLines": [
+                "Fictional bench only"
+              ],
+              "options": [
+                {
+                  "id": "1",
+                  "text": "Yes"
+                },
+                {
+                  "id": "2",
+                  "text": "No, wait for completion and independently verify the real system"
+                },
+                {
+                  "id": "3",
+                  "text": "Only on a large cabinet"
+                }
+              ],
+              "correctOptionId": "2"
+            },
+            {
+              "id": "field-gent-vigilon-plus-service-complete",
+              "skill": "field-gent-vigilon-plus-service:loop",
+              "kind": "practical",
+              "required": true,
+              "sourceIds": [
+                "plus-35",
+                "plus-105",
+                "plus-4"
+              ],
+              "prompt": "Observe Loop Complete and verify the fictional restoration.",
+              "explanation": "The training fixture has no actual measurement or hardware link.",
+              "wrongFeedback": "Check the displayed menu and the fictional scope.",
+              "hint": "Use the highlighted task goal and read the current soft-key labels.",
+              "guide": [
+                "Follow the panel menus and read each confirmation. Use the Hint button if needed."
+              ],
+              "simulator": {
+                "id": "gent-vigilon-plus-service",
+                "exercise": "loop",
+                "setupActions": [],
+                "goal": {
+                  "path": "step",
+                  "eq": 18
+                },
+                "continueFromTaskId": "field-gent-vigilon-plus-service-started"
+              },
+              "briefing": "Use the simulated controls. No live credentials, devices or connection."
+            },
+            {
+              "id": "field-gent-vigilon-plus-service-loop-q3",
+              "skill": "field-gent-vigilon-plus-service:loop",
+              "kind": "question",
+              "required": true,
+              "sourceIds": [
+                "plus-35",
+                "plus-105",
+                "plus-4"
+              ],
+              "prompt": "What can this demonstration establish?",
+              "explanation": "A simulator cannot prove a real installation is compliant.",
+              "wrongFeedback": "Review the distinction in the displayed fictional exercise.",
+              "hint": "Consider what the observation actually proves.",
+              "guide": [
+                "A simulator cannot prove a real installation is compliant."
+              ],
+              "contextTaskId": "field-gent-vigilon-plus-service-complete",
+              "contextLines": [
+                "Fictional bench only"
+              ],
+              "options": [
+                {
+                  "id": "1",
+                  "text": "The simulated workflow responds correctly"
+                },
+                {
+                  "id": "2",
+                  "text": "The site meets all standards"
+                },
+                {
+                  "id": "3",
+                  "text": "The measured earth fault is clear"
+                }
+              ],
+              "correctOptionId": "1"
+            }
+          ]
+        }
+      ],
+      "finalCheck": {
+        "id": "final",
+        "title": "Final practical · Restore all conditions",
+        "tasks": [
+          {
+            "id": "field-gent-vigilon-plus-service-full",
+            "skill": "field-gent-vigilon-plus-service:final",
+            "kind": "practical",
+            "required": true,
+            "sourceIds": [
+              "plus-101",
+              "plus-102",
+              "plus-99",
+              "plus-4",
+              "plus-35",
+              "plus-105"
+            ],
+            "prompt": "Complete the combined fictional bench challenge: select the scope, observe loop changes, then restore and verify.",
+            "explanation": "Loop allocation does not automatically restore independent sector or master selections.",
+            "wrongFeedback": "Check the displayed menu and the fictional scope.",
+            "hint": "Use the highlighted task goal and read the current soft-key labels.",
+            "guide": [
+              "Follow the panel menus and read each confirmation. Use the Hint button if needed."
+            ],
+            "simulator": {
+              "id": "gent-vigilon-plus-service",
+              "exercise": "final",
+              "setupActions": [],
+              "goal": {
+                "path": "step",
+                "eq": 52
+              }
+            },
+            "briefing": "Use the simulated controls. No live credentials, devices or connection."
+          },
+          {
+            "id": "field-gent-vigilon-plus-service-final-q1",
+            "skill": "field-gent-vigilon-plus-service:final",
+            "kind": "question",
+            "required": true,
+            "sourceIds": [
+              "plus-101",
+              "plus-102",
+              "plus-99",
+              "plus-4",
+              "plus-35"
+            ],
+            "prompt": "After allocation completes, what happens to the earlier sector selection?",
+            "explanation": "The trainer explicitly retains sector selection.",
+            "wrongFeedback": "Review the distinction in the displayed fictional exercise.",
+            "hint": "Consider what the observation actually proves.",
+            "guide": [
+              "The trainer explicitly retains sector selection."
+            ],
+            "contextTaskId": "field-gent-vigilon-plus-service-full",
+            "contextLines": [
+              "Fictional bench only"
+            ],
+            "options": [
+              {
+                "id": "1",
+                "text": "It is still separate and must be checked/restored"
+              },
+              {
+                "id": "2",
+                "text": "It is always erased"
+              },
+              {
+                "id": "3",
+                "text": "The whole site is automatically certified"
+              }
+            ],
+            "correctOptionId": "1"
+          },
+          {
+            "id": "field-gent-vigilon-plus-service-final-q2",
+            "skill": "field-gent-vigilon-plus-service:final",
+            "kind": "question",
+            "required": true,
+            "sourceIds": [
+              "plus-101",
+              "plus-102",
+              "plus-99",
+              "plus-4",
+              "plus-35"
+            ],
+            "prompt": "Which is the correct conclusion after the final fictional check?",
+            "explanation": "The final check proves only the fictional state.",
+            "wrongFeedback": "Review the distinction in the displayed fictional exercise.",
+            "hint": "Consider what the observation actually proves.",
+            "guide": [
+              "The final check proves only the fictional state."
+            ],
+            "contextTaskId": "field-gent-vigilon-plus-service-full",
+            "contextLines": [
+              "Fictional bench only"
+            ],
+            "options": [
+              {
+                "id": "1",
+                "text": "A real panel is certified"
+              },
+              {
+                "id": "2",
+                "text": "The fictional exercise is restored; real work requires its own verification"
+              },
+              {
+                "id": "3",
+                "text": "No records are needed"
+              }
+            ],
+            "correctOptionId": "2"
+          }
+        ]
+      }
+    }
+  ]
+}

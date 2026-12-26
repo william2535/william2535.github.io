@@ -3,7 +3,7 @@
 import {openReport} from '../main-menu-paths.mjs';
 const manual='https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/repair-and-maintenance-guides/gent-112425/hon-ba-fire-4188-1098-issue-3-03-19-vigplus-comp-op.pdf?download=false';
 const training='https://docs.facpmanuals.com/manuals/Honeywell_Gent/vigilon_plus_basic_commissioning_training-2017.pdf';
-const roleList=[{id:'al1',label:'Level 1 · Outer door closed'},{id:'al2',label:'Level 2 · Customer practice'},{id:'al3',label:'Level 3 · Engineering practice (bounded zone test)'}];
+const roleList=[{id:'al1',label:'Level 1 · Outer door closed'},{id:'al2',label:'Level 2 · Customer practice'},{id:'al3',label:'Level 3 · Engineering & commissioning practice'}];
 const zones=[{number:1,name:'DEMO RECEPTION'},{number:2,name:'DEMO WORKSHOP'},{number:3,name:'DEMO STORES'}];
 const devices=[
  {loop:1,address:1,zone:1,kind:'MCP',name:'Reception call point'},
@@ -17,7 +17,7 @@ const events={
  fault:[{kind:'FAULT',card:2,device:devices[3],time:'10:30:15',message:'Lost device'}],
  disabled:[{kind:'DISABLEMENT',card:1,device:devices[1],time:'10:31:18',message:'Preloaded disabled status'}],
 };
-const active=s=>s.scenario==='fire'?events.fire:s.scenario==='fault'?events.fault:s.scenario==='mixed'?[...events.fault,...events.disabled]:[];
+const active=s=>s.scenario==='fire'?events.fire:s.scenario==='fault'?events.fault:s.scenario==='mixed'?[...events.fault,...events.disabled]:s.scenario==='service'?[...(s.masterOff?[{kind:'DISABLEMENT',card:0,time:'Demo',message:'Fictional master output selection',service:true}]:[]),...s.sectorOff.map(x=>({kind:'DISABLEMENT',card:Number(x.split(':')[0]),time:'Demo',message:'Fictional sector '+x,service:true})),...Object.entries(s.loops).filter(([,x])=>x!=='complete').map(([n,x])=>({kind:'SERVICE',card:Number(n),time:'Demo',message:'Fictional loop '+n+' '+x,service:true}))]:[];
 const historical=s=>[...active(s)].reverse().concat([
  {kind:'RESTORATION',card:2,device:devices[3],time:'09:08:00',message:'Earlier condition cleared'},
  {kind:'FAULT',card:2,device:devices[3],time:'09:02:00',message:'Historical lost device'},
@@ -29,15 +29,18 @@ const pad=n=>String(n).padStart(2,'0');
 const clockText=c=>pad(c[0])+':'+pad(c[1])+' '+pad(c[2])+'/'+pad(c[3])+'/'+c[4];
 const validClock=c=>Array.isArray(c)&&c.length===5&&c.every(Number.isInteger)&&c[0]>=0&&c[0]<24&&c[1]>=0&&c[1]<60&&c[2]>=1&&c[2]<=31&&c[3]>=1&&c[3]<=12&&c[4]>=2000&&c[4]<=2099&&new Date(Date.UTC(c[4],c[3]-1,c[2])).getUTCDate()===c[2];
 const rowsFor=s=>s.variant==='72'?6:4;
-const initialState=(role='al1')=>({role,variant:'24',screen:'home',scenario:'healthy',fireIndex:0,field:'',args:{},report:[],index:0,clock:[...baseClock],savedClock:[...baseClock],onTest:[],tested:[],note:''});
+const initialState=(role='al1')=>({role,variant:'24',screen:'home',scenario:'healthy',fireIndex:0,field:'',args:{},report:[],index:0,clock:[...baseClock],savedClock:[...baseClock],onTest:[],tested:[],approved:false,masterOff:false,sectorOff:[],loops:{1:'complete',2:'complete'},response:'none',verified:false,note:''});
 const move=(s,screen,patch={})=>({...s,screen,note:'',field:'',...patch});
 const home=s=>move(s,'home',{args:{},report:[],index:0,clockDraft:null});
 const field=(s,screen,args={})=>move(s,screen,{args:{...s.args,...args}});
 const note=(s,msg)=>({...s,note:msg});
-const values={healthy:'healthy',fire:'fire',fault:'fault',mixed:'mixed'};
+const values={healthy:'healthy',fire:'fire',fault:'fault',mixed:'mixed',service:'service'};
+const pending=s=>s.onTest.length||s.masterOff||s.sectorOff.length||Object.values(s.loops).some(x=>x!=='complete')||s.response==='active';
+const serviceReady=s=>s.scenario==='service'&&s.approved&&s.role==='al3';
+const clear=s=>!pending(s);
 const eventRows=(s,kind)=>kind==='history'?historical(s):
  active(s).filter(e=>(s.args.card==null||e.card===s.args.card)&&(s.args.node==null||s.args.node===1));
-const formatEvent=e=>[e.kind+'  '+e.time,e.device.name,'ZONE '+e.device.zone+' · LOOP '+e.device.loop+' · DEVICE '+e.device.address,e.message||'Fictional current event'];
+const formatEvent=e=>e.service?[e.kind,e.message,'Training status, not a real panel event code']:[e.kind+'  '+e.time,e.device.name,'ZONE '+e.device.zone+' · LOOP '+e.device.loop+' · DEVICE '+e.device.address,e.message||'Fictional current event'];
 const report=(s,title,lines,from='info')=>move(s,'report',{reportTitle:title,report:lines,index:0,from,args:{}});
 const eventReport=(s,kind,start=0)=>{const rows=eventRows(s,kind);return move(s,kind==='history'?'history-report':'active-report',{report:rows,index:bounded(start,rows.length-1)});};
 const invalid=s=>note(s,'That number is not in the fictional fixture. Edit or cancel the entry.');
@@ -45,7 +48,7 @@ const getNumber=(s,min,max)=>/^\d+$/.test(s.field)&&Number(s.field)>=min&&Number
 const fields={
  'history-entry':[1,255], 'history-node':[1,255],'active-card':[0,14],'active-node':[1,255],
  'device-entry':[1,200],'device-loop':[1,6],'zone-entry':[1,128],'io-line':[1,4],'io-device':[1,200],'io-loop':[1,6],'loop-map':[1,6],
- 'test-zone':[1,128],
+ 'test-zone':[1,128], 'sector-entry':[1,32], 'sector-loop':[1,2], 'loop-stop':[1,2], 'loop-allocate':[1,2],
 };
 const soft={
  root:['Control','Set Up','Info','Test/Eng'],
@@ -64,28 +67,41 @@ const soft={
  'test-eng':['Disp Test','','','UserCode'],'test-auth':['','','','Quit'],
  'test-customer':['','','','Quit'],'eng-first':['Loop','Card','Network','<etc>'],'eng-more':['Config','Test','','<etc>'],
  'eng-tests':['FreeBlok','PSU','Datalog','Test'],'test-mode':['Off','On','','Quit'],'test-zone':['Params','Enter','Cancel','Quit'],
- control:['','','','Quit'],
+ control:['','','','UserCode'], 'control-auth':['','','','Quit'],
+ 'control-menu':['Enable','Disable','','Quit'], 'control-page1':['Sensing','IO Line','Sounders','<etc>'],
+ 'control-page2':['Sector','Zone','Group','<etc>'], 'control-page3':['Build','MAlarm','MSector','<etc>'],
+ 'master-confirm':['','Enter','','Quit'], 'sector-entry':['','Loop','','Quit'], 'sector-loop':['','Enter','','Quit'],
+ 'eng-loop':['Allocate','Stop','FindDev','Quit'], 'loop-stop':['','Enter','','Quit'], 'loop-allocate':['','Enter','','Quit'],
 };
 function press(s,k){
+ if(k==='demo-authorise-service')return s.scenario==='service'&&s.role==='al3'?note({...s,approved:true,verified:false},'Fictional exercise acknowledged; not authority to isolate a live site.'):s;
+ if(k==='demo-isolation-input')return serviceReady(s)&&s.masterOff&&s.sectorOff.includes('2:5')&&s.loops[2]==='complete'&&s.response!=='active'?note({...s,response:'active',verified:false},'Fictional input recorded. Only the selected simulated outputs are isolated; other outputs are not established.'):s;
+ if(k==='demo-clear-input')return serviceReady(s)&&s.response==='active'?note({...s,response:'cleared'},'Fictional input cleared; restore selected outputs separately.'):s;
+ if(k.startsWith('demo-loop-started:')||k.startsWith('demo-loop-complete:')){
+  const n=Number(k.split(':')[1]),start=k.startsWith('demo-loop-started:');
+  if(!serviceReady(s)||s.loops[n]!==(start?'starting':'started'))return s;
+  return note({...s,loops:{...s.loops,[n]:start?'started':'complete'},verified:false},start?'Loop Started · allocation not complete.':'Loop Complete · sector isolation status has not changed.');
+ }
+ if(k==='demo-verify-normal')return serviceReady(s)&&clear(s)?note({...home(s),verified:true},'Fictional restoration checklist passed. Not evidence of real commissioning.'):note(s,'Resolve all outstanding test, isolation and loop conditions first.');
  if(k.startsWith('practice-role:')){
   const role=k.slice(14);if(!roleList.some(r=>r.id===role))return s;
   return {...home(s),role};
  }
  if(k==='demo-door')return {...home(s),role:s.role==='al1'?'al2':'al1'};
  if(k==='demo-model-24'||k==='demo-model-72'){
-  if(s.onTest.length)return note(s,'Finish the fictional zone tests before changing cabinet variant.');
+  if(pending(s))return note(s,'Restore all fictional conditions before changing cabinet variant.');
   return {...home(s),variant:k.endsWith('72')?'72':'24'};
  }
  if(k.startsWith('demo-scenario:')){
-  const value=k.slice(14);if(!Object.hasOwn(values,value)||s.onTest.length)return note(s,'Finish the fictional zone tests first.');
-  return {...home(s),scenario:value,fireIndex:0};
+  const value=k.slice(14);if(!Object.hasOwn(values,value)||pending(s))return note(s,'Restore all fictional conditions first.');
+  return {...home(s),scenario:value,fireIndex:0,approved:false,verified:false,response:'none'};
  }
  if(k.startsWith('demo-strike:')){
   const zone=Number(k.slice(12));if(!s.onTest.includes(zone)||s.tested.includes(zone)||s.role!=='al3')return s;
   return note({...s,tested:[...s.tested,zone]},'Fictional detector test recorded in zone '+zone+'. No fire or output action.');
  }
  if(k==='demo-reset'){
-  if(s.onTest.length)return note(s,'End the active fictional zone tests first.');
+  if(pending(s))return note(s,'Restore all fictional conditions before resetting.');
   return {...initialState(s.role),variant:s.variant,clock:[...s.savedClock],savedClock:[...s.savedClock]};
  }
  if(k==='display-finish')return s.screen==='display-test'?home(s):s;
@@ -97,7 +113,8 @@ function press(s,k){
   if(/^digit-[0-9]$/.test(k))return {...s,field:(s.field+k.slice(-1)).slice(0,3),note:''};
   if(k==='delete')return {...s,field:s.field.slice(0,-1),note:''};
  }
- if(['info-auth','setup-auth','test-auth'].includes(s.screen)&&k==='enter'){
+ if(['info-auth','setup-auth','test-auth','control-auth'].includes(s.screen)&&k==='enter'){
+  if(s.screen==='control-auth')return serviceReady(s)?move(s,'control-menu'):note(s,'Choose Engineering practice and acknowledge the fictional service scope first.');
   return move(s,s.screen==='info-auth'?'info-authorised':s.screen==='setup-auth'?'setup-user':s.role==='al3'?'eng-first':'test-customer');
  }
  const i=/^f([1-4])$/.exec(k)?.[1];if(!i)return s;
@@ -159,7 +176,30 @@ function press(s,k){
   }
   case 'save-confirm':return active(s).some(e=>e.kind==='DISABLEMENT')?note(s,'Example save unavailable while a disablement is present.'):note({...home(s),savedClock:[...s.clock]},'Fictional clock saved locally. No panel memory is accessed.');
   case 'test-eng':return label==='Disp Test'?move(s,'display-test'):move(s,'test-auth');
-  case 'eng-first':return label==='<etc>'?move(s,'eng-more'):note(s,'Not reproduced: this release includes the documented fictional zone-test path only.');
+  case 'control':return move(s,'control-auth');
+  case 'control-menu':return serviceReady(s)?field(s,'control-page1',{enable:label==='Enable'}):note(s,'Fictional engineer scope required.');
+  case 'control-page1':case 'control-page2':case 'control-page3':
+   if(label==='<etc>')return move(s,s.screen==='control-page1'?'control-page2':s.screen==='control-page2'?'control-page3':'control-page1');
+   if(label==='Sector')return field(s,'sector-entry');if(label==='MAlarm')return field(s,'master-confirm');
+   return note(s,'Reference only: this exercise covers the selected master and sector outputs, not other protection or routing functions.');
+  case 'master-confirm':
+   if(!serviceReady(s)||s.args.enable&&s.response==='active')return note(s,'Clear the fictional test input first.');
+   return note(move(s,'control-menu',{masterOff:!s.args.enable,verified:false,args:{}}),'Fictional master output selection updated.');
+  case 'sector-entry':{const n=getNumber(s,1,32);return n==null?invalid(s):field(s,'sector-loop',{sector:n});}
+  case 'sector-loop':{
+   const n=getNumber(s,1,2);if(n==null)return invalid(s);
+   if(!serviceReady(s)||s.args.enable&&s.response==='active')return note(s,'Clear the fictional test input first.');
+   const target=n+':'+s.args.sector;
+   return note(move(s,'control-menu',{sectorOff:s.args.enable?s.sectorOff.filter(x=>x!==target):[...new Set([...s.sectorOff,target])],verified:false,args:{}}),'Fictional sector '+target+' selection updated.');
+  }
+  case 'eng-first':return label==='<etc>'?move(s,'eng-more'):label==='Loop'?move(s,'eng-loop'):note(s,'Other commissioning branches remain reference-only.');
+  case 'eng-loop':return label==='Allocate'||label==='Stop'?field(s,label==='Stop'?'loop-stop':'loop-allocate'):note(s,'Device search is reference only.');
+  case 'loop-stop':case 'loop-allocate':{
+   const n=getNumber(s,1,2);if(n==null)return invalid(s);
+   if(!serviceReady(s)||s.onTest.length||s.response==='active')return note(s,'Acknowledge the fictional scope and finish active tests first.');
+   if(s.screen==='loop-stop'&&s.loops[n]!=='complete'||s.screen==='loop-allocate'&&s.loops[n]!=='stopped')return note(s,'That operation does not match the current fictional loop state.');
+   return note(move(s,'eng-loop',{loops:{...s.loops,[n]:s.screen==='loop-stop'?'stopped':'starting'},verified:false,args:{}}),'Fictional loop state updated. Sector selections are retained.');
+  }
   case 'eng-more':return label==='<etc>'?move(s,'eng-first'):label==='Test'?move(s,'eng-tests'):note(s,'Configuration operations are reference-only.');
   case 'eng-tests':return label==='Test'?move(s,'test-mode'):note(s,'This engineering branch is not reproduced.');
   case 'test-mode':return field(s,'test-zone',{on:label==='On'});
@@ -167,7 +207,7 @@ function press(s,k){
     if(label==='Params')return note(s,'Enter one fictional commissioned zone 1, 2 or 3. Range and configuration editor are not simulated.');
     if(label==='Cancel')return {...s,field:'',note:''};
     const n=getNumber(s,1,128);if(!zones.some(z=>z.number===n))return invalid(s);
-    const on=s.args.on;
+    const on=s.args.on;if(on&&s.scenario==='service'&&(s.masterOff||s.sectorOff.length||Object.values(s.loops).some(x=>x!=='complete')))return note(s,'Restore this fictional service exercise before using separate zone-test mode.');
     return note(move(s,'test-mode',{onTest:on?[...new Set([...s.onTest,n])]:s.onTest.filter(z=>z!==n),tested:s.tested.filter(z=>z!==n)}),
       'Fictional Zone '+n+(on?' in test. Trigger the demo fixture below.':' test ended.'));
   }
@@ -176,7 +216,7 @@ function press(s,k){
 }
 
 const allLamps=['Fault','Power Fault','System Fault','Delay','Test','Disablement','Fire','Verify','Sounder','Routing active','Routing fault','Power'];
-const fireZones=s=>[...new Set(active(s).filter(e=>e.kind==='FIRE').map(e=>e.device.zone))];
+const fireZones=s=>[...new Set(active(s).filter(e=>e.kind==='FIRE').map(e=>e.device?.zone))];
 function view(s){
  const available=soft[s.screen]||[];
  let title='',lines=[];
@@ -186,12 +226,21 @@ function view(s){
    if(s.scenario==='fire'){
     const current=events.fire[s.fireIndex],first=events.fire[0];
     title='Fire events';lines=['1st FIRE: '+first.device.name+' · Zone '+first.device.zone,'First fire '+first.time,...(s.fireIndex?[String(s.fireIndex+1)+' FIRE: '+current.device.name+' · Zone '+current.device.zone,'Time '+current.time]:['Next / Previous scroll later events'])];
-   }else if(a.length){title='Active conditions';lines=a.map(e=>e.kind+': '+e.device.name+' · L'+e.device.loop+' A'+e.device.address);}
+   }else if(s.scenario==='service'){
+    title=clear(s)?'Panel Healthy':'Service exercise active';lines=['Fictional loop 1: '+s.loops[1],'Fictional loop 2: '+s.loops[2],'Master output: '+(s.masterOff?'isolated':'normal'),'Sectors: '+(s.sectorOff.join(', ')||'none'),s.verified?'Restoration checklist passed':'Restoration not yet verified'];
+   }else if(a.length){title='Active conditions';lines=a.map(e=>e.service?e.message:e.kind+': '+e.device.name+' · L'+e.device.loop+' A'+e.device.address);}
    else{title='Panel Healthy';lines=['Vigilon Fire System','FINDR fictional site','VIGPLUS-'+s.variant,clockText(s.clock)];}
    if(s.onTest.length)lines.push('Test zones: '+s.onTest.join(', '));break;
   }
   case 'root':title='Main menu';lines=['VIGPLUS-'+s.variant+' · Local node 1','Choose a menu using F1–F4.'];break;
-  case 'control':title='Control';lines=['Reference only','Protection-changing operations not simulated.'];break;
+  case 'control':title='Control';lines=['Fictional service exercise · UserCode'];break;
+  case 'control-menu':title='Control · Engineer';lines=['Choose a fictional output operation.'];break;
+  case 'control-page1':case 'control-page2':case 'control-page3':title=s.args.enable?'Enable':'Disable';lines=['Fictional output selection · page '+s.screen.slice(-1)];break;
+  case 'master-confirm':title=(s.args.enable?'Enable':'Disable')+' MAlarm';lines=['Fictional panel master outputs','F2 Enter confirms selection.'];break;
+  case 'sector-entry':title='Sector';lines=['Sector: '+(s.field||'_'),'Choose one fictional sector, then Loop.'];break;
+  case 'sector-loop':title='Sector loop';lines=['Sector '+s.args.sector,'Loop: '+(s.field||'_')];break;
+  case 'eng-loop':title='Loop';lines=['Loop 1: '+s.loops[1],'Loop 2: '+s.loops[2]];break;
+  case 'loop-stop':case 'loop-allocate':title=s.screen==='loop-stop'?'Stop loop':'Allocate loop';lines=['Loop: '+(s.field||'_'),'Fictional fitted loops 1 or 2.'];break;
   case 'info':case 'info-more':title='Info';lines=['Display · Local panel','Printer not fitted in this example.'];break;
   case 'active-entry':title='Active events';lines=['Local node 1 · All current events'];break;
   case 'active-report':case 'history-report':{
@@ -202,7 +251,7 @@ function view(s){
   case 'local-entry':title='Local panel label';lines=['Press F2 Enter to view.'];break;
   case 'report':title=s.reportTitle;lines=s.report;break;
   case 'map-report':title=s.reportTitle;lines=s.report.length?[(s.index+1)+' of '+s.report.length,'Address '+s.report[s.index].address+' · '+s.report[s.index].kind,s.report[s.index].name,'ZONE '+s.report[s.index].zone]:['No points fitted in this fictional loop.'];break;
-  case 'info-auth':case 'setup-auth':case 'test-auth':title='FINDR practice access';lines=['This is not a real code entry.','Physical ENTER confirms the selected practice role.'];break;
+  case 'info-auth':case 'setup-auth':case 'test-auth':case 'control-auth':title='FINDR practice access';lines=['This is not a real code entry.','Physical ENTER confirms the selected practice role.'];break;
   case 'info-authorised':title='Info · Customer access';lines=['Only the documented Loop Map is available.'];break;
   case 'setup':case 'setup-user':case 'setup-more':title='Set Up';lines=['Fictional clock practice only.'];break;
   case 'save-confirm':title='Save';lines=['Fictional local clock','F2 Enter saves the demo value.'];break;
@@ -218,14 +267,14 @@ function view(s){
    title=labels[s.screen]||'FINDR practice';lines=[(s.screen==='test-zone'?'Zone':s.screen.includes('loop')?'Loop':s.screen.includes('node')?'Node':s.screen.includes('card')?'Card':s.screen.includes('history')?'Event':s.screen==='io-line'?'I/O line':s.screen==='zone-entry'?'Zone':'Device')+': '+(s.field||'_'),'Use the number keys.'];break;
   }
  }
- const lit=s.screen==='display-test'?allLamps:['Power',...(a.some(e=>e.kind==='FIRE')?['Fire']:[]),...(a.some(e=>e.kind==='FAULT')?['Fault']:[]),...(a.some(e=>e.kind==='DISABLEMENT')?['Disablement']:[]),...(s.onTest.length?['Test']:[])];
+ const lit=s.screen==='display-test'?allLamps:['Power',...(a.some(e=>e.kind==='FIRE')?['Fire']:[]),...(a.some(e=>e.kind==='FAULT')?['Fault']:[]),...(a.some(e=>e.kind==='DISABLEMENT')||s.masterOff||s.sectorOff.length?['Disablement']:[]),...(s.onTest.length?['Test']:[])];
  return {title,lines,softKeys:available,fireZones:s.screen==='display-test'?Array.from({length:32},(_,i)=>i+1):fireZones(s),
    indicators:allLamps.map(label=>({label,active:lit.includes(label),color:label==='Power'?'green':['Fire','Routing active'].includes(label)?'red':'amber'})),
    note:s.note||(s.screen==='home'?'Fictional panel; open the front door to explore menus.':'Offline training only. MENU ON/OFF closes the menu.'),displayTest:s.screen==='display-test'};
 }
 export const trainer={
  id:'gent-vigilon-plus',menuMapId:'gent-vigilon-plus',title:'Gent Vigilon Plus · VIGPLUS-24/72',category:'Fire',packId:'gent-fire',image:'gent-vigilon-plus.webp',
- scope:'Modern black 4/6-loop Vigilon Plus with open/closed door, four soft keys and independent fictional site. Operator reports, labels, map, clock and a bounded engineering zone test. Not full firmware parity.',
+ scope:'Modern black 4/6-loop Vigilon Plus with open/closed door, four soft keys and independent fictional site. Operator reports, labels, map, clock and a engineering zone test, fictional master/sector isolation, loop stop/allocation and restoration. Not full firmware parity.',
  roles:roleList,source:{title:'Honeywell 4188-1098 issue 3 (03-19)',url:manual},sources:[{title:'Honeywell Vigilon Plus Basic Commissioning Training (archive)',url:training}],controls:[],
  initialState,press,view,reset:s=>press(s,'demo-reset'),
  savedPractice:{key:'findr-vigilon-plus-clock-v1',snapshot:s=>({clock:s.savedClock}),restore:raw=>{const c=validClock(raw?.clock)?raw.clock:baseClock;return {...initialState(),clock:[...c],savedClock:[...c]};}},
@@ -238,6 +287,9 @@ export const trainer={
   {mapNode:'plus-loop-map-report',label:'Read the fictional loop map',pdfPage:31,description:'The local fixture has two installed loops; other loops are not fitted.'},
   {mapNode:'clock',label:'Set and save the fictional clock',pdfPage:24,description:'Advance and retard the selected field; confirm and use the separate sample Save.'},
   {mapNode:'display-test',label:'Run a four-second visual display test',pdfPage:21,description:'This example tests the screen/lamps, not the system buzzer.'},
+  {mapNode:'control-master',label:'Fictional master output exercise',pdfPage:102,sourceUrl:training+'#page=102',description:'Explore the selected output form in an isolated, acknowledged fictional bench; separate from Zone Test.'},
+  {mapNode:'control-sector',label:'Fictional sector selection',pdfPage:101,sourceUrl:training+'#page=101',description:'Explore the independent sector and loop fields. The generic V4 key layout is a cross-reference only.'},
+  {mapNode:'eng-loop',label:'Fictional loop commissioning',pdfPage:35,sourceUrl:training+'#page=35',description:'Observe stopped, starting, started and complete as separate training states; selected sector isolations are retained.'},
   {mapNode:'test-zone-on',label:'Practise an isolated engineering zone test',pdfPage:103,sourceUrl:training+'#page=103',description:'The Plus training deck corroborates Test/Eng → Test → Test → On/Off. Soft-key positions cross-referenced against the generic V4 map; not physically verified.'}
  ]
 };
@@ -271,16 +323,22 @@ export function renderVigilonPlus(content,requestedReport=''){
   '<div class="vp-fire-keys"><small>FIRE</small>'+key('previous','↑','Previous fire event')+key('enter','Enter','Physical Enter')+key('next','↓','Next fire event')+'</div></div>'+
   '<div class="vp-bottom"><span>Honeywell GENT · VIGILON PLUS</span>'+key('demo-door','Close door','Close simulated front door')+'</div></div>'+
   '<p class="vp-note" role="status" data-plus-note></p><section class="scope vp-scenarios"><h2>FINDR practice site</h2><p>Two fitted fictional loops · zones 1–3. Choose an event sample or test an already selected fictional zone.</p>'+
-  '<div class="actions">'+key('demo-scenario:healthy','Healthy')+key('demo-scenario:fire','Multiple fires')+key('demo-scenario:fault','Lost device')+key('demo-scenario:mixed','Fault + disablement')+'</div><p data-plus-test></p><div class="actions" data-plus-strikes>'+[1,2,3].map(z=>key('demo-strike:'+z,'Trigger demo zone '+z)).join('')+key('demo-reset','Reset demo')+'</div></section>'+
-  '<section class="scope"><h2>Practise documented menus</h2><p>Choose Customer practice for Info, clock and display test. Choose Engineering practice for the bounded zone-test walkthrough. Unverified engineering branches remain references.</p><ul>'+trainer.workflows.map(w=>'<li><strong>'+esc(w.label)+'</strong><p>'+esc(w.description)+'</p><a href="#build/gent-vigilon-plus/menu/'+w.mapNode+'">Open practice →</a> · <a href="'+esc(w.sourceUrl||manual+'#page='+w.pdfPage)+'" target="_blank" rel="noopener noreferrer">Source p. '+w.pdfPage+'</a></li>').join('')+'</ul><p>Independent training representation; no manufacturer endorsement or physical-panel validation.</p></section></div>';
+  '<div class="actions">'+key('demo-scenario:healthy','Healthy')+key('demo-scenario:fire','Multiple fires')+key('demo-scenario:fault','Lost device')+key('demo-scenario:mixed','Fault + disablement')+key('demo-scenario:service','Engineer & commissioning')+'</div><p data-plus-test></p><div class="actions" data-plus-strikes>'+[1,2,3].map(z=>key('demo-strike:'+z,'Trigger demo zone '+z)).join('')+key('demo-reset','Reset demo')+'</div></section>'+
+  '<section class="scope" data-plus-service hidden><h2>Engineer & commissioning bench</h2><p>Fictional only. A test plan must cover all affected protections, outputs, monitoring, interfaces and restoration. This exercise cannot demonstrate safe live isolation.</p><p data-plus-ledger></p><div class="actions">'+key('demo-authorise-service','Acknowledge fictional scope')+key('demo-isolation-input','Trigger fictional input')+key('demo-clear-input','Clear fictional input')+[1,2].map(n=>key('demo-loop-started:'+n,'Loop '+n+' Started')+key('demo-loop-complete:'+n,'Loop '+n+' Complete')).join('')+key('demo-verify-normal','Verify fictional restoration')+'</div><a class="button" href="../#training/field-gent-vigilon-plus-service">Engineer & commissioning course →</a></section>'+
+  '<section class="scope"><h2>Practise documented menus</h2><p>Choose Customer practice for Info, clock and display test. Choose Engineering practice for zone test or the separate service bench. Unverified engineering branches remain references.</p><p><a class="button" href="../#training/field-gent-vigilon-plus-service">Start engineer & commissioning walkthrough →</a></p><ul>'+trainer.workflows.map(w=>'<li><strong>'+esc(w.label)+'</strong><p>'+esc(w.description)+'</p><a href="#build/gent-vigilon-plus/menu/'+w.mapNode+'">Open practice →</a> · <a href="'+esc(w.sourceUrl||manual+'#page='+w.pdfPage)+'" target="_blank" rel="noopener noreferrer">Source p. '+w.pdfPage+'</a></li>').join('')+'</ul><p>Independent training representation; no manufacturer endorsement or physical-panel validation.</p></section></div>';
  const root=content.querySelector('.vigplus-shell');
  const safeSave=()=>{try{const payload=JSON.stringify(trainer.savedPractice.snapshot(s));if(localStorage.getItem(trainer.savedPractice.key)!==payload)localStorage.setItem(trainer.savedPractice.key,payload);}catch{}};
  const canKey=(id,v)=>{
   if(id.startsWith('demo-strike:'))return s.role==='al3'&&s.onTest.includes(Number(id.slice(12)))&&!s.tested.includes(Number(id.slice(12)));
-  if(id.startsWith('demo-scenario:')||id==='demo-reset')return !s.onTest.length;
+  if(id.startsWith('demo-scenario:')||id==='demo-reset')return !pending(s);
   if(['previous','next'].includes(id))return s.screen==='home'&&s.scenario==='fire';
   if(/^f[1-4]$/.test(id))return s.role!=='al1'&&Boolean(v.softKeys[Number(id.slice(-1))-1]);
-  if(id==='enter')return ['info-auth','setup-auth','test-auth'].includes(s.screen);
+  if(id==='enter')return ['info-auth','setup-auth','test-auth','control-auth'].includes(s.screen);
+  if(id==='demo-authorise-service')return s.scenario==='service'&&s.role==='al3'&&!s.approved;
+  if(id==='demo-isolation-input')return serviceReady(s)&&s.masterOff&&s.sectorOff.includes('2:5')&&s.loops[2]==='complete'&&s.response!=='active';
+  if(id==='demo-clear-input')return serviceReady(s)&&s.response==='active';
+  if(id.startsWith('demo-loop-started:')||id.startsWith('demo-loop-complete:'))return serviceReady(s)&&s.loops[Number(id.split(':')[1])]===(id.startsWith('demo-loop-started:')?'starting':'started');
+  if(id==='demo-verify-normal')return serviceReady(s)&&clear(s);
   if(id.startsWith('digit-')||id==='delete')return Object.hasOwn(fields,s.screen);
   return true;
  };
@@ -290,7 +348,7 @@ export function renderVigilonPlus(content,requestedReport=''){
   root.querySelector('[data-plus-outer]').hidden=s.role!=='al1';
   root.querySelector('[data-plus-inner]').hidden=s.role==='al1';
   root.querySelector('[data-plus-role]').value=s.role;root.querySelector('[data-plus-model]').value=s.variant;
-  root.querySelector('[data-plus-model]').disabled=s.onTest.length>0;
+  root.querySelector('[data-plus-model]').disabled=Boolean(pending(s));
   for(const el of root.querySelectorAll('[data-plus-title]'))el.textContent=v.displayTest?'':v.title;
   for(const el of root.querySelectorAll('[data-plus-lines]'))el.innerHTML=v.displayTest?'':v.lines.map(x=>'<p>'+esc(x)+'</p>').join('');
   for(const el of root.querySelectorAll('[data-plus-soft]'))el.innerHTML=s.role==='al1'||v.displayTest?'':Array.from({length:4},(_,i)=>'<span>'+esc(v.softKeys[i]||'')+'</span>').join('');
@@ -300,6 +358,8 @@ export function renderVigilonPlus(content,requestedReport=''){
   root.querySelector('[data-plus-note]').textContent=v.note;
   root.querySelector('[data-plus-test]').textContent='Zones in test: '+(s.onTest.join(', ')||'none')+' · tested: '+(s.tested.join(', ')||'none');
   root.querySelectorAll('[data-plus-strikes] [data-plus-key^="demo-strike:"]').forEach(el=>{el.hidden=!s.onTest.length;});
+  root.querySelector('[data-plus-service]').hidden=s.scenario!=='service';
+  root.querySelector('[data-plus-ledger]').textContent='Master: '+(s.masterOff?'isolated':'normal')+' · Sectors: '+(s.sectorOff.join(', ')||'none')+' · Loop 1: '+s.loops[1]+' · Loop 2: '+s.loops[2]+' · Input: '+s.response+' · '+(s.verified?'Verified restored':'Not verified');
   safeSave();
  }
  function act(k){
