@@ -17,6 +17,7 @@ export const MENU_MAP_FAMILIES = Object.freeze([
  ].map(([id,title])=>({id,title,kind:'keypad',route:'#emulator/'+id,mapKind:'menu',category:'security'}))
 ].map(Object.freeze));
 const TEST_LAB_MAPS = Object.freeze([
+ {id:'gent-vigilon-plus',title:'Gent Vigilon Plus · VIGPLUS-24/72',build:'gent-vigilon-plus'},
  {id:'cast-zfp',title:'C-TEC CAST ZFP',build:'c-tec-cast-zfp'},
  {id:'simplex-4100es',title:'Simplex 4100ES Color ES',build:'simplex-4100es'},
  {id:'eaton-cf3000',title:'Eaton / Cooper CF3000',build:'eaton-cf3000'},

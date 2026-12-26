@@ -4,6 +4,7 @@ import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../v
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.28-menu-coverage';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
+import {renderVigilonPlus} from './gent-vigilon-plus.mjs';
 import {trainers} from './registry.mjs?findr_release=0.47.28-menu-coverage';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
@@ -2394,6 +2395,7 @@ function euroMiniScreen(screen){
 }
 
 function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false,requestedReport='') {
+  if(t.id==='gent-vigilon-plus'){renderVigilonPlus(content,requestedReport);return;}
   // Resolve once, after restoring this panel's saved inventory. Refreshing
   // the bench later must not replay the navigation over the user's choices.
   let pendingReport=requestedReport;
