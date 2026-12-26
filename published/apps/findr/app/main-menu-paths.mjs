@@ -60,6 +60,12 @@ export const reports={
   counter:[log5+' down down enter','View Alarm Counter','view2'],
  },
  'advanced-mxpro4':{
+  'general-fire':['practice-role:al1 demo-fire-example','Level 1 · Fire alarm','home'],
+  'general-fire-detail':['practice-role:al1 demo-fire-example right right','Fires in Zone','conditionZones'],
+  'general-disabled':['practice-role:al1 demo-disable-example','Level 1 · Disablement','home'],
+  'general-disabled-input':['practice-role:al1 demo-disable-example right right right','Inputs in Zone','conditionZoneText'],
+  'general-disabled-output':['practice-role:al1 demo-disable-example right esc right','Outputs in Zone','conditionZones'],
+  'general-alarm':['practice-role:al1 demo-alarm-example right','1 Zone in Alarm','home'],
   operator:['menu','Level 2 Menu','home'],
   'operator-view-output-detail':[mx4+' down right enter right','Outputs in Zone','viewZones'],
   'operator-view-panel-inputs':[mx4+' down right right enter'+' down'.repeat(14),'Panel Circuits','viewMenu'],

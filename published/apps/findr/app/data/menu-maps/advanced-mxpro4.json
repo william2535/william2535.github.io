@@ -1099,9 +1099,9 @@
       "label": "Fire alarm condition",
       "kind": "status",
       "order": 59,
-      "simulationStatus": "reference-only",
-      "summary": "Active fire summary and zone indications.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "First and latest preloaded fictional fire events, total affected zones and read-only status.",
+      "access": "Fictional read-only practice",
       "aliases": [],
       "sourceRefs": [
         {
@@ -1117,9 +1117,9 @@
       "label": "Detailed fire alarm information",
       "kind": "status",
       "order": 60,
-      "simulationStatus": "reference-only",
-      "summary": "Point and location information shown within the active zone list.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Browse fictional fire zones and point locations while the first/latest fire information remains visible.",
+      "access": "Fictional read-only practice",
       "aliases": [],
       "sourceRefs": [
         {
@@ -1153,9 +1153,9 @@
       "label": "Disablement condition",
       "kind": "status",
       "order": 62,
-      "simulationStatus": "reference-only",
-      "summary": "Inputs and outputs are reported separately.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Preloaded input/output disablement counts, with separate read-only reports.",
+      "access": "Fictional read-only practice",
       "aliases": [],
       "sourceRefs": [
         {
@@ -1171,9 +1171,9 @@
       "label": "Disabled inputs",
       "kind": "status",
       "order": 63,
-      "simulationStatus": "reference-only",
-      "summary": "Disabled input readout and zone context.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Browse partial and full fictional disablement, zone location and enabled/disabled input records.",
+      "access": "Fictional read-only practice",
       "aliases": [],
       "sourceRefs": [
         {
@@ -1189,9 +1189,9 @@
       "label": "Disabled outputs",
       "kind": "status",
       "order": 64,
-      "simulationStatus": "reference-only",
-      "summary": "Disabled output readout and zone context.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Read the separate fictional output disablement list, including inverted state notation; no output actions.",
+      "access": "Fictional read-only practice",
       "aliases": [],
       "sourceRefs": [
         {
@@ -1207,9 +1207,9 @@
       "label": "Alarm condition",
       "kind": "status",
       "order": 65,
-      "simulationStatus": "reference-only",
-      "summary": "Other alarm conditions distinct from an active fire alarm.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Separate fictional pre-alarm zone report; no fire indicator or output changes.",
+      "access": "Fictional read-only practice",
       "aliases": [],
       "sourceRefs": [
         {
@@ -1264,8 +1264,8 @@
       "kind": "status",
       "order": 68,
       "simulationStatus": "implemented",
-      "summary": "With no fictional active fires, the panel stays on View; no alarm action is available.",
-      "access": "Fictional practice only",
+      "summary": "No active fires returns to View; with the separate preloaded fire example, browse fictional fire zones and points.",
+      "access": "Fictional read-only practice",
       "aliases": [],
       "sourceRefs": [
         {
@@ -1302,8 +1302,8 @@
       "kind": "status",
       "order": 70,
       "simulationStatus": "implemented",
-      "summary": "Read a fictional alarm status, including results from the existing simulation-only detector exercise.",
-      "access": "Fictional practice only",
+      "summary": "Read the separate fictional alarm example or existing test result readout.",
+      "access": "Fictional read-only practice",
       "aliases": [],
       "sourceRefs": [
         {
@@ -1320,8 +1320,8 @@
       "kind": "status",
       "order": 71,
       "simulationStatus": "implemented",
-      "summary": "With no fictional disabled points, the panel stays on View; nothing can be disabled or enabled.",
-      "access": "Fictional practice only",
+      "summary": "No disabled points returns to View; with the preloaded disablement example, browse input and output reports.",
+      "access": "Fictional read-only practice",
       "aliases": [],
       "sourceRefs": [
         {
