@@ -15,9 +15,11 @@ const devices=[
 const events={
  fire:[{kind:'FIRE',card:1,device:devices[0],time:'10:21:03'},{kind:'FIRE',card:1,device:devices[2],time:'10:22:12'},{kind:'FIRE',card:1,device:devices[1],time:'10:23:19'}],
  fault:[{kind:'FAULT',card:2,device:devices[3],time:'10:30:15',message:'Lost device'}],
+ // Academy case. Plus 4188-1098 p.17: interface input OC/SC. Address, line and time are invented.
+ inputFault:[{kind:'FAULT',card:2,device:devices[4],time:'10:24:06',message:'Interface input 2 · OC / SC'}],
  disabled:[{kind:'DISABLEMENT',card:1,device:devices[1],time:'10:31:18',message:'Preloaded disabled status'}],
 };
-const active=s=>s.scenario==='fire'?events.fire:s.scenario==='fault'?events.fault:s.scenario==='mixed'?[...events.fault,...events.disabled]:s.scenario==='service'?[...(s.masterOff?[{kind:'DISABLEMENT',card:0,time:'Demo',message:'Fictional master output selection',service:true}]:[]),...s.sectorOff.map(x=>({kind:'DISABLEMENT',card:Number(x.split(':')[0]),time:'Demo',message:'Fictional sector '+x,service:true})),...Object.entries(s.loops).filter(([,x])=>x!=='complete').map(([n,x])=>({kind:'SERVICE',card:Number(n),time:'Demo',message:'Fictional loop '+n+' '+x,service:true}))]:[];
+const active=s=>s.scenario==='fire'?events.fire:s.scenario==='fault'?events.fault:s.scenario==='input-fault'?[...events.inputFault,...events.disabled]:s.scenario==='mixed'?[...events.fault,...events.disabled]:s.scenario==='service'?[...(s.masterOff?[{kind:'DISABLEMENT',card:0,time:'Demo',message:'Fictional master output selection',service:true}]:[]),...s.sectorOff.map(x=>({kind:'DISABLEMENT',card:Number(x.split(':')[0]),time:'Demo',message:'Fictional sector '+x,service:true})),...Object.entries(s.loops).filter(([,x])=>x!=='complete').map(([n,x])=>({kind:'SERVICE',card:Number(n),time:'Demo',message:'Fictional loop '+n+' '+x,service:true}))]:[];
 const historical=s=>[...active(s)].reverse().concat([
  {kind:'RESTORATION',card:2,device:devices[3],time:'09:08:00',message:'Earlier condition cleared'},
  {kind:'FAULT',card:2,device:devices[3],time:'09:02:00',message:'Historical lost device'},
@@ -40,7 +42,7 @@ const move=(s,screen,patch={})=>({...s,screen,note:'',field:'',...patch});
 const home=s=>move(s,'home',{args:{},report:[],index:0,clockDraft:null,labelKey:null,labelDraft:null,labelCursor:0});
 const field=(s,screen,args={})=>move(s,screen,{args:{...s.args,...args}});
 const note=(s,msg)=>({...s,note:msg});
-const values={healthy:'healthy',fire:'fire',fault:'fault',mixed:'mixed',service:'service'};
+const values={'input-fault':'input-fault',healthy:'healthy',fire:'fire',fault:'fault',mixed:'mixed',service:'service'};
 const pending=s=>s.onTest.length||s.masterOff||s.sectorOff.length||Object.values(s.loops).some(x=>x!=='complete')||s.response==='active';
 const serviceReady=s=>s.scenario==='service'&&s.approved&&s.role==='al3';
 const clear=s=>!pending(s);
@@ -240,7 +242,7 @@ function press(s,k){
     if(label==='Cancel')return {...s,field:'',note:''};
     const n=getNumber(s,1,128);if(!zones.some(z=>z.number===n))return invalid(s);
     const on=s.args.on;if(on&&s.scenario==='service'&&(s.masterOff||s.sectorOff.length||Object.values(s.loops).some(x=>x!=='complete')))return note(s,'Restore this fictional service exercise before using separate zone-test mode.');
-    return note(move(s,'test-mode',{onTest:on?[...new Set([...s.onTest,n])]:s.onTest.filter(z=>z!==n),tested:s.tested.filter(z=>z!==n)}),
+    return note(move(s,'test-mode',{verified:false,onTest:on?[...new Set([...s.onTest,n])]:s.onTest.filter(z=>z!==n),tested:s.tested.filter(z=>z!==n)}),
       'Fictional Zone '+n+(on?' in test. Trigger the demo fixture below.':' test ended.'));
   }
   default:return s;

@@ -1,0 +1,216 @@
+/* A compact view of the existing Plus fascia for the lesson player. */
+.vap-panel {
+  --vap-gold:#ffe035;
+  container-type:inline-size;
+  width:100%;
+  min-width:0;
+  max-width:690px;
+  margin:auto;
+  color:#f2f2f0;
+  font:500 14px/1.25 system-ui,sans-serif;
+  text-align:left;
+  isolation:isolate;
+}
+.vap-panel *, .vap-panel *::before, .vap-panel *::after {box-sizing:border-box}
+.vap-panel button[data-ak],.vap-panel .vap-shortcuts summary {
+  appearance:none;
+  min-height:42px;
+  min-width:0;
+  padding:4px;
+  margin:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  touch-action:manipulation;
+  border:1px solid #ffffff32;
+  border-radius:8px;
+  background:linear-gradient(#42464b,#2c3035);
+  box-shadow:inset 0 1px #ffffff1f,0 2px 1px #0009;
+  font:650 14px/1.15 system-ui,sans-serif;
+  letter-spacing:0;
+  color:#f7f8f8;
+  text-align:center;
+  overflow-wrap:anywhere;
+  cursor:pointer;
+  opacity:1;
+  transition:background-color .12s,border-color .12s;
+}
+.vap-panel button[data-ak]:disabled {cursor:default}
+.vap-panel .vap-cabinet button[data-ak]:disabled:not(.vap-target) {
+  color:#9c9ea1;
+  background:#26282b;
+  box-shadow:inset 0 1px 2px #0005;
+  border-color:#ffffff19;
+}
+.vap-panel[data-watch=true] .vap-cabinet button[data-ak]:disabled:not(.vap-target) {color:#ddd}
+.vap-panel button[data-ak]:enabled:hover,.vap-panel .vap-shortcuts summary:hover {border-color:#f4df77}
+.vap-panel button[data-ak]:enabled:active {box-shadow:inset 0 2px 5px #0008;transform:translateY(1px)}
+.vap-panel :is(button[data-ak],summary):focus-visible {outline:2px solid var(--vap-gold);outline-offset:2px}
+.vap-panel .vap-cabinet {
+  position:relative;
+  border:1px solid #55585a;
+  border-radius:12px 12px 18px 18px;
+  padding:0 clamp(8px,3cqw,16px) 12px;
+  background:linear-gradient(122deg,#32353a,#23262b 28%,#17181b 76%,#242629);
+  box-shadow:inset 0 1px 1px #ffffff38,inset 0 -3px 1px #0006,0 7px 18px #0007;
+}
+.vap-panel .vap-brand {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  color:#d4d6db;
+  font-size:13px;
+  padding:1px 0;
+  border-bottom:2px solid #b23739;
+}
+.vap-panel .vap-brand b {color:white;font-size:16px;letter-spacing:.06em;margin-right:4px}
+.vap-panel .vap-brand button[data-ak] {
+  font-size:12px;
+  border:none;
+  box-shadow:none;
+  background:none;
+  padding-inline:6px;
+  min-height:40px;
+  gap:6px;
+}
+.vap-panel .vap-brand button[data-ak]::before {
+  content:"";
+  width:16px;
+  height:16px;
+  border:2px solid #a4a6aa;
+  border-radius:50%;
+  background:linear-gradient(90deg,#babec1 39%,#101215 40% 60%,#babec1 61%);
+  box-shadow:0 0 0 2px #131419,inset 0 0 2px #0008;
+}
+.vap-panel [data-door=open] .vap-brand button[data-ak]::before {transform:rotate(90deg)}
+.vap-panel .vap-zones {
+  display:grid;
+  grid-template-columns:repeat(16,minmax(0,1fr));
+  gap:1px;
+  margin:6px 0;
+  font:600 clamp(10px,2.5cqw,12px)/1.3 ui-monospace,monospace;
+  text-align:center;
+  color:#b2aaab;
+}
+.vap-panel .vap-zones span {border-radius:3px;background:#121315}
+.vap-panel .vap-zones [data-lit=true] {background:#d22c36;box-shadow:0 0 6px #fa203c60;color:#fff}
+.vap-panel .vap-indicators {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:4px 6px;
+  padding:1px 0 9px;
+  color:#bfc0c2;
+  font-size:clamp(10.5px,2.7cqw,12px);
+  line-height:1.1;
+}
+.vap-panel .vap-lamp {display:flex;align-items:center;gap:5px}
+.vap-panel .vap-lamp i {
+  width:8px;
+  height:8px;
+  flex:none;
+  border-radius:50%;
+  background:#45474a;
+  box-shadow:0 0 0 1px #0008,inset 0 1px 2px #0006;
+}
+.vap-panel .vap-lamp[data-colour=green] {--lamp:#81fcac}
+.vap-panel .vap-lamp[data-colour=amber] {--lamp:#ffbf38}
+.vap-panel .vap-lamp[data-colour=red] {--lamp:#ff5252}
+.vap-panel .vap-lamp[data-lit=true] {color:white;font-weight:700}
+.vap-panel .vap-lamp[data-lit=true] i {background:var(--lamp);box-shadow:0 0 7px var(--lamp),inset 0 1px 2px #fff8}
+.vap-panel .vap-lcd {
+  background:linear-gradient(165deg,#deeebe,#bbd993 75%,#bdd993);
+  color:#1c2c14;
+  border-radius:5px;
+  box-shadow:0 0 0 3px #0b0c0e,inset 0 1px 6px #34441c80;
+  font:600 clamp(13px,3.1cqw,16px)/1.23 ui-monospace,"SFMono-Regular",Consolas,monospace;
+  overflow-wrap:anywhere;
+}
+.vap-panel .vap-readout {
+  padding:8px 9px;
+  min-height:7.2em;
+  white-space:pre-wrap;
+}
+.vap-panel .vap-readout b {display:block;font-weight:850;margin-bottom:3px;color:inherit}
+.vap-panel .vap-labels,.vap-panel .vap-functions {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  align-items:stretch;
+}
+.vap-panel .vap-labels {
+  border-top:1px solid #304c246b;
+  font:750 clamp(11px,3.1cqw,14px)/1.15 system-ui,sans-serif;
+  min-height:26px;
+}
+.vap-panel .vap-labels span {display:grid;place-items:center;padding:3px 1px;text-align:center}
+.vap-panel .vap-labels span+span {border-left:1px solid #304c2440}
+.vap-panel .vap-functions,.vap-panel .vap-nav,.vap-panel .vap-fire,.vap-panel .vap-keys,.vap-panel .vap-edit {
+  display:grid;
+  gap:6px;
+  margin-top:8px;
+}
+.vap-panel .vap-nav,.vap-panel .vap-fire {grid-auto-columns:1fr;grid-auto-flow:column}
+.vap-panel .vap-functions button[data-ak] {border-radius:20px;min-height:40px}
+.vap-panel .vap-functions button[data-ak=menu] {grid-column:span 3}
+.vap-panel .vap-cabinet button[data-ak=menu]:enabled:not(.vap-target) {color:#192026;background:linear-gradient(#d6dbe0,#a1a5a9);border-color:#899097}
+.vap-panel .vap-keys {grid-template-columns:repeat(10,minmax(0,1fr));gap:4px 2px}
+.vap-panel .vap-digits {grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.vap-panel .vap-keys button[data-ak] {padding:0;border-radius:5px;font-size:15px;min-height:42px}
+.vap-panel .vap-digits button[data-ak=delete] {grid-column:span 2}
+.vap-panel .vap-text button[data-ak=delete] {font-size:11px}
+.vap-panel .vap-edit {grid-template-columns:1.2fr 1fr 1.4fr 1fr 1.3fr;gap:4px}
+.vap-panel .vap-edit button[data-ak] {font-size:13px}
+.vap-panel .vap-bench,.vap-panel .vap-roles {margin-top:8px}
+.vap-panel .vap-state,.vap-panel .vap-actions {display:flex;flex-wrap:wrap;gap:6px}
+.vap-panel .vap-state {color:#e4e1d2;font-size:12px;gap:3px 14px}
+.vap-panel .vap-state:not(:empty) {padding:2px 2px 6px}
+.vap-panel .vap-roles {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.vap-panel .vap-roles button[data-ak],.vap-panel .vap-actions button[data-ak],.vap-panel .vap-shortcuts summary {
+  border:1px solid #ffffff35;
+  background:#ffffff09;
+  box-shadow:none;
+  font-size:clamp(12px,3.15cqw,14px);
+  color:#e3e3df;
+}
+.vap-panel .vap-roles button[data-ak][aria-pressed=true] {background:#f2f1ec1a;color:white;border-color:#ffffff79}
+.vap-panel .vap-actions button[data-ak] {flex:1 1 116px}
+.vap-panel .vap-nav {position:relative;align-items:start}
+.vap-panel .vap-nav:has(.vap-shortcuts) {grid-template-columns:repeat(3,minmax(0,1fr))}
+.vap-panel .vap-nav:has(.vap-shortcuts)>button[data-ak] {grid-row:1;z-index:1}
+.vap-panel .vap-nav:has(.vap-shortcuts)>button[data-ak=menu] {grid-column:1}
+.vap-panel .vap-nav:has(.vap-shortcuts)>button[data-ak=enter] {grid-column:2}
+.vap-panel .vap-shortcuts {grid-column:1/-1;grid-row:1}
+.vap-panel .vap-shortcuts summary {gap:4px;margin-left:calc(66.667% + 4px);padding:3px}
+.vap-panel .vap-shortcuts .vap-actions {margin-top:7px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.vap-panel .vap-shortcuts summary::-webkit-details-marker {display:none}
+.vap-panel .vap-shortcuts summary::after {content:"+";font-size:16px}
+.vap-panel .vap-shortcuts[open] summary::after {content:"−"}
+.vap-panel[data-guided] button[data-ak].vap-target {
+  color:#111410;
+  background:var(--vap-gold);
+  border-color:#fff2a3;
+  outline:2px solid #ffdb29;
+  outline-offset:1px;
+  box-shadow:0 0 12px #ffda3977;
+  position:relative;
+  z-index:1;
+}
+@container (min-width:435px) {
+  .vap-panel .vap-indicators {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .vap-panel .vap-keys {gap:5px}
+  .vap-panel .vap-zones {grid-template-columns:repeat(32,minmax(0,1fr));font-size:10px}
+  .vap-panel .vap-digits {grid-template-columns:repeat(11,minmax(0,1fr))}
+  .vap-panel .vap-digits button[data-ak=delete] {grid-column:auto}
+}
+@container (min-width:620px) {
+  .vap-panel .vap-indicators {grid-template-columns:repeat(6,minmax(0,1fr));font-size:11px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .vap-panel button[data-ak].vap-target {animation:vap-cue 1.7s ease-in-out infinite}
+  .vap-panel[data-guided=true] .vap-lcd {animation:vap-screen .55s ease-out}
+}
+@keyframes vap-cue {50% {box-shadow:0 0 19px #ffda39aa;outline-color:#ffe03577}}
+@keyframes vap-screen {from {box-shadow:0 0 0 2px #ffde2a,0 0 18px #ffde2a90}}
+@media (prefers-reduced-motion:reduce) {
+  .vap-panel button[data-ak],.vap-panel .vap-shortcuts summary {transition:none}
+}

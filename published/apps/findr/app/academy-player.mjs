@@ -1,0 +1,353 @@
+import {createCurriculum} from './academy-engine.mjs';
+import {currentTask,courseSummary,lessonSummary,courseBadgeUnlockedAt} from './training-engine.mjs';
+import {courseTaskXP,lockCourseOffer,courseOffer} from './training-ranks.mjs';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stages={intro:'Brief',lesson:'Learn',watch:'Watch',guided:'Together',solo:'Your turn',check:'Check',recap:'Recap'};
+const button=(cmd,label,kind='',disabled=false)=>`<button type="button" data-fa="${cmd}" class="fa-btn ${kind}" ${disabled?'disabled':''}>${label}</button>`;
+const pad=n=>String(n).padStart(2,'0');
+const medal=`<svg class="fa-medal" aria-hidden="true" viewBox="0 0 96 96"><path fill="#ff953b" d="M19 83l12-36 21 9-12 37-8-13zm58 0L65 47l-21 9 12 37 8-13z"/><circle cx="48" cy="38" r="34" fill="#ffda24"/><circle cx="48" cy="38" r="27" stroke="#fff6a6" stroke-width="3" fill="none"/><path d="m34 38 9 9 19-19" stroke="#171001" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const tutor=`<svg class="fa-tutor" aria-hidden="true" viewBox="0 0 48 48"><rect width="48" height="48" rx="16" fill="#ffde31"/><path d="M10 20q14-15 28 0v13H10Z" fill="#171821"/><rect x="12" y="15" width="24" height="21" rx="9" fill="#171821"/><path stroke="white" stroke-width="3" stroke-linecap="round" d="M19 22v2m10-2v2"/><path stroke="#ffde31" fill="none" stroke-width="2" stroke-linecap="round" d="M21 29q3 3 6 0"/><path d="M13 16a11 10 0 0 1 22 0Z" fill="#fff9de"/><path d="M10 16h28M24 7v5" fill="none" stroke="#b77400" stroke-width="3" stroke-linecap="round"/></svg>`;
+const normalise=text=>String(text).replace(/FINDR/g,'Finder').replace(/VIGPLUS/g,'Vigilon Plus ').replace(/F([1-4])/g,'F $1').replace(/LCD/g,'L C D').replace(/I\/O|IO Line/gi,'input output').replace(/Test\/Eng/g,'Test engineer').replace(/<etc>/g,'next page').replaceAll('→',', then ').replaceAll('·',', ');
+
+function narrator(){
+ const synth=globalThis.speechSynthesis;
+ let enabled=false,rate=1,last='',speaking=false,voice,serial=0;
+ function stop(){serial++;if(speaking)synth?.cancel();speaking=false;last='';}
+ function speak(text,once=false){
+  if(!voice||!text||(!enabled&&!once)||(!once&&last===text))return;
+  stop();last=text;
+  const utter=new SpeechSynthesisUtterance(normalise(text)),ticket=serial;
+  utter.voice=voice;utter.lang=voice.lang;utter.rate=rate;speaking=true;
+  utter.onend=utter.onerror=()=>{if(ticket===serial)speaking=false;};
+  synth.speak(utter);
+ }
+ const refresh=()=>{
+  const voices=(synth?.getVoices()||[]).filter(v=>v.localService===true&&/^en([-_]|$)/i.test(v.lang));
+  voice=voices.find(v=>/^en[-_]gb/i.test(v.lang))||voices[0];
+ };
+ refresh();synth?.addEventListener?.('voiceschanged',refresh);
+ return {stop,speak,get on(){return enabled;},get speed(){return rate;},get busy(){return speaking;},
+  toggle(){refresh();enabled=!enabled&&!!voice;stop();return !!voice;},
+  setSpeed(n){rate=n;stop();},available(){refresh();return !!voice;},
+  destroy(){stop();synth?.removeEventListener?.('voiceschanged',refresh);}};
+}
+
+export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,initial,save,deck,resume}){
+ const model=createCurriculum(course,modules,adapter),voice=narrator();
+ const root=document.createElement('section');
+ root.className='fa-academy';root.setAttribute('aria-label',course.title);
+ root.innerHTML='<div class="fa-page"></div><div class="fa-storage" role="alert"></div>';
+ app.replaceChildren(root);
+ const page=root.firstElementChild;
+ let p=structuredClone(initial),session=()=>model.session(p),lesson=()=>session()?.academy;
+ let overview=!resume||!lesson(),focus=!overview,playing=false,timer=0,alive=true,previousCaption='',message='',spoken='',lcd='',reward='',audioInfo='',saving=0,problem='';
+ const isDone=i=>lessonSummary(p,course,model.lessons[i].id).complete;
+ function saveProgress(earned=false){
+  const n=++saving;
+  // No mutation of a snapshot after queuing. A failed compare-and-set never
+  // replaces a second tab's progress.
+  const snapshot=structuredClone(p);
+  status('Saving…');
+  save(snapshot,earned).then(()=>{
+   if(!alive||n!==saving)return;
+   savedThrough=n;problem='';root.lastElementChild.replaceChildren();status('Saved');
+  },err=>{
+   if(!alive||n!==saving)return;
+   stop();problem=err.message||'Progress could not be saved.';
+   root.lastElementChild.innerHTML=esc(problem)+' '+button('retry','Retry save')+' '+button('reload','Reopen saved');
+   status('Unsaved');
+  });
+ }
+ let savedThrough=0;
+ function status(text){const el=page.querySelector('[data-fa-save]');if(el)el.textContent=text;}
+ function stop(){clearTimeout(timer);playing=false;voice.stop();previousCaption='';}
+ function store(earned=false){saveProgress(earned);draw();}
+ function top(){root.scrollTop=0;if(!focus)root.scrollIntoView({block:'start',behavior:'instant'});}
+ function start(i){
+  stop();message=reward='';overview=false;focus=true;
+  const fresh=model.open(p,i);
+  p=lockCourseOffer(p,fresh,course,deck);
+  store();top();
+ }
+ function move(stage){
+  const a=lesson();stop();message=reward='';a.stage=stage;
+  if(stage==='watch'&&a.cursor===model.plans[a.i].guided.steps.length)a.cursor=0;
+  store();top();
+ }
+ function goHome(){
+  stop();message=reward='';overview=true;focus=false;draw();top();
+ }
+ function index(){
+  const summary=courseSummary(p,course),completed=summary.lessons.filter(l=>l.complete).length;
+  const current=lesson(),unfinished=current&&session().phase!=='complete';
+  const next=unfinished?current.i:Math.min(completed,modules.length-1);
+  const badges=courseBadgeUnlockedAt(p,course)!==null;
+  spoken=course.title+'. '+course.scope;
+  return `<nav class="fa-tools"><a href="#training">‹ All courses</a><span class="fa-kicker">FINDR Academy</span></nav>
+   <section class="fa-hero">
+    <div><div class="fa-kicker">Gent · Engineer &amp; commissioning</div>
+     <h1>Vigilon <em>Plus</em></h1>
+     <p>Take the panel one job at a time. Watch me first, try it together, then take the lead on a new visit.</p>
+     ${button('open-'+next,badges?'Revisit the assessment':(unfinished?'Resume':'Start')+' module '+(next+1)+' &nbsp; →','fa-main')}
+    </div>
+    <div class="fa-art">${badges?medal:'<img alt="Gent Vigilon Plus training panel" src="./panels/gent-vigilon-plus.webp">'}</div>
+   </section>
+   <div class="fa-line"><h2>${completed===modules.length?'Course complete':'Your learning plan'}</h2><b>${completed} / ${modules.length} modules</b></div>
+   <div class="fa-track" aria-label="${summary.passed} of ${summary.required} objectives achieved">${summary.lessons.map(l=>`<i><span style="width:${100*l.passed/l.total}%"></span></i>`).join('')}</div>
+   <div class="fa-list">${modules.map((m,i)=>{
+    const l=summary.lessons[i],available=model.allowed(p,i);
+    return `<button type="button" class="fa-row ${l.complete?'fa-passed':available?'fa-ready':''}" data-fa="open-${i}" ${available?'':'disabled'}>
+     <span>${l.complete?'✓':pad(i+1)}</span><div><b>${esc(m.title)}</b><small>${esc(m.site)}</small></div>
+     <strong>${l.complete?'Review':available?l.passed?l.passed+' / '+l.total+' ›':'Start ›':'<svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M4 8V5a4 4 0 0 1 8 0v3"/></svg>'}</strong></button>`;
+   }).join('')}</div>
+   <p class="fa-note">Complete each module to open the next one. Your place is saved on this device. Fictional exercises only. No real codes, equipment or commissioning sign-off.</p>
+   ${p.courses[legacyId]?`<a class="fa-original" href="#training/${legacyId}/original">Open your previous walkthrough and history →</a>`:''}`;
+ }
+ const ref=m=>`<details class="fa-source"><summary>How this compares with a real panel</summary><p>${esc(m.source)}</p><p>These examples run locally. Always use the authorised site procedure and the instructions for the fitted model. The optional references below open online.</p>${adapter.sources.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} →</a>`).join('')}</details>`;
+ function tools(a){
+  return `<nav class="fa-tools">${button('home','‹ Modules','fa-light')}<span class="fa-count">Module ${pad(a.i+1)} / ${pad(modules.length)}</span>
+  <div>${button('voice',voice.on?'Voice on':'Read aloud',voice.on?'fa-live':'fa-light')}
+  <select data-fa-rate aria-label="Reading and demonstration speed">${[0.75,1,1.25,1.5].map(v=>`<option ${voice.speed===v?'selected':''} value="${v}">${v}×</option>`).join('')}</select>
+  ${button('focus',focus?'Exit focus':'Focus','fa-light')}</div></nav>
+  ${audioInfo?`<p class="fa-info" role="status">${esc(audioInfo)}</p>`:''}
+  <div class="fa-track fa-stages">${Object.entries(stages).map(([id,label],i)=>`<div ${id===a.stage?'aria-current="step"':''}><i><span style="width:${i<=Object.keys(stages).indexOf(a.stage)?100:0}%"></span></i>${label}</div>`).join('')}</div>`;
+ }
+ function schedule(plan,a){
+  if(!playing)return;
+  const i=a.cursor,step=plan.steps[i];
+  if(!step){playing=false;return;}
+  const fresh=step.caption!==previousCaption;previousCaption=step.caption;
+  const time=step.key==='display-finish'?4000:Math.max(1050,fresh?step.caption.split(/\s+/).length*245:0)/voice.speed;
+  const tick=()=>{
+   if(!alive||!playing||document.hidden)return;
+   if(voice.busy){timer=setTimeout(tick,200);return;}
+   cursor(1);
+  };
+  timer=setTimeout(tick,time);
+ }
+ function cursor(delta){
+  const a=lesson(),end=model.plans[a.i].guided.steps.length;
+  a.cursor=Math.min(end,Math.max(0,a.cursor+delta));
+  if(a.cursor===end){playing=false;a.seen=true;}
+  store();
+ }
+ function credit(answer){
+  const a=lesson(),task=currentTask(p,course),l=session().lessonId;
+  const xp=courseTaskXP(p,course,l,task.id,deck);
+  p=model.assessTask(p,answer);
+  const earned=!xp.earned&&courseTaskXP(p,course,l,task.id,deck).earned;
+  reward=earned?'+'+xp.amount+' XP':'';
+  return earned;
+ }
+ function actPanel(key){
+  const a=lesson(),part=a.stage;
+  if(!['guided','solo'].includes(part))return;
+  const plan=model.plans[a.i][part],trace=a[part],before=plan.assess(trace);
+  if(before.done)return;
+  const after=plan.assess([...trace,key]),s=after.panel;
+  if(adapter.signature(before.panel)===adapter.signature(s)){
+   message=s.note||'That control hasn’t changed the panel. Check the prompt above the key.';
+   draw();return;
+  }
+  trace.push(key);message='';
+  if(!after.done&&part==='guided'&&after.matched<0){
+   const expected=plan.frames[plan.targets[after.group]],wanted=adapter.view(expected);
+   const current=adapter.view(s);
+   if(s.note)message=s.note;
+   else if(s.screen===expected.screen&&s.field!==expected.field)message='Check the number on the job sheet. Del takes off the last digit.';
+   else if(s.screen==='label-edit')message='Check the cursor and any text left from the old name. You can correct the draft before accepting it.';
+   else if(s.screen==='setup'&&expected.screen==='test-eng')message='Set Up is for changes. We only want to check the lamps. Undo that key and read the Test/Eng prompt.';
+   else if(s.screen==='control'&&expected.screen!=='control')message='Control is for changing the state of equipment. Check the visit brief before going further.';
+   else if(s.screen==='history-report'&&expected.screen==='active-report')message='You’re in the log. An old record can still be here long after a problem has cleared.';
+   else if(s.screen===expected.screen)message='The heading matches. Compare the selected record, numbers and lights with the brief.';
+   else message='You’re looking at '+current.title+'. For this part we’re heading for '+wanted.title+'. Try Undo or go back to the last checkpoint.';
+  }else if(s.note&&after.group===before.group)message=s.note;
+  else if(part==='solo'&&before.group===after.group&&s.screen!==before.panel.screen&&s.screen==='home')message='You’re back at status. The job sheet still shows your outstanding check.';
+  store();
+ }
+ function choose(n){
+  const a=lesson(),m=modules[a.i],q=session().index-2;
+  if(a.answer?.passed||!m.checks[q])return;
+  const correct=m.checks[q].correct===n;
+  const earned=credit(n);
+  lesson().answer={q,n,passed:correct};
+  store(earned);
+ }
+ function action(cmd){
+  const a=lesson();
+  if(cmd==='retry'){saveProgress(true);return;}
+  if(cmd==='reload'){location.reload();return;}
+  if(cmd==='home'){goHome();return;}
+  if(cmd.startsWith('open-')){start(Number(cmd.slice(5)));return;}
+  if(!a||overview)return;
+  const m=modules[a.i],part=a.stage,plan=model.plans[a.i];
+  if(cmd==='focus'){focus=!focus;draw();top();return;}
+  if(cmd==='voice'||cmd==='read-panel'){
+   audioInfo='';
+   const available=cmd==='voice'?voice.toggle():voice.available();
+   if(!available)audioInfo='No offline English voice was found. Install an English voice in your device’s speech settings to hear the tutor. Captions are always on.';
+   if(cmd==='read-panel'&&available){voice.speak(lcd,true);return;}
+   draw();return;
+  }
+  if(cmd==='learn'){a.slide=0;move('lesson');return;}
+  if(cmd==='slide'&&a.slide<m.lesson.length-1){a.slide++;move('lesson');return;}
+  if(cmd==='back'){
+   if(part==='lesson'&&a.slide>0){a.slide--;move('lesson');}
+   else if(part==='watch'&&a.cursor>0){stop();cursor(-1);}
+   else if(part==='watch')move('lesson');
+   else if(part==='lesson')move('intro');
+   return;
+  }
+  if(cmd==='watch'){move('watch');return;}
+  if(cmd==='play'){if(playing){stop();draw(true);}else{playing=true;draw();}return;}
+  if(cmd==='replay'){stop();a.cursor=0;playing=true;store();return;}
+  if(cmd==='step'){stop();cursor(1);return;}
+  if(cmd==='practice'){move(session().index===0?'guided':'solo');return;}
+  if(cmd==='undo'||cmd==='anchor'){
+   const keys=a[part];
+   if(cmd==='undo')keys.pop();
+   else keys.length=plan[part].assess(keys).anchor;
+   message='';store();return;
+  }
+  if(cmd==='submit'){
+   if(!a.seen){move('watch');return;}
+   stop();const earned=credit();
+   lesson().stage=part==='guided'?'solo':'check';message='';store(earned);top();return;
+  }
+  if(cmd.startsWith('answer-')){choose(Number(cmd.slice(7)));return;}
+  if(cmd==='continue'&&a.answer?.passed){
+   delete a.answer;move(session().phase==='complete'?'recap':'check');return;
+  }
+ }
+ function draw(silent=false){
+  clearTimeout(timer);
+  const a=lesson(),hadDetails=page.querySelector('.fa-source[open]');
+  root.classList.toggle('fa-focus',focus);document.body.classList.toggle('fa-studying',focus);
+  root.classList.toggle('fa-index',overview);
+  if(overview){page.innerHTML=index();return;}
+  const m=modules[a.i],plans=model.plans[a.i],stage=a.stage,demo=plans.guided;
+  const practice=stage==='guided'||stage==='solo',independent=stage==='solo';
+  let title='',body='',buttons='',extra='',hint='',area='',badge='',kicker=m.site,slide=m.lesson[a.slide];
+  let panel=demo.initial,highlight='',caption='',result,autoKey;
+  if(stage==='intro'){
+   title=m.title;body=m.intro;caption=m.objective;
+   buttons=button('learn','Let’s begin &nbsp; →','fa-main');
+  }else if(stage==='lesson'){
+   kicker='Lesson '+(a.slide+1)+' of '+m.lesson.length+'  ·  '+m.title;
+   title=slide.title;body=slide.body;
+   ({panel,caption,area}=adapter.preview(plans,a.i,a.slide));
+   buttons=button('back','‹ Back')+(a.slide+1===m.lesson.length?button('watch','Show me →','fa-main'):button('slide','Next →','fa-main'));
+  }else if(stage==='watch'){
+   const n=a.cursor,step=demo.steps[n];
+   panel=demo.frames[n];highlight=step?.key||'';area='lcd';
+   kicker='Demonstration  ·  '+Math.min(n+1,demo.steps.length)+' / '+demo.steps.length;
+   title=step?m.title:'Ready to take the controls?';
+   body=step?.caption||'You’ve seen the whole sequence. I’ll stay with you while you try it on the same panel.';
+   buttons=button('back','‹ Back')+button('replay','↻ Replay')+(step?button('play',playing?'Ⅱ Pause':'Play',playing?'fa-main fa-playing':'fa-main')+button('step','Next ›'):button('practice','Practise →','fa-main'));
+   if(step)extra=button('practice',session().index===1?'Return to your job':'Try it yourself','fa-inline');
+  }else if(practice){
+   result=plans[stage].assess(a[stage]);panel=result.panel;
+   autoKey=adapter.autoKey(panel);
+   const onTrack=result.matched>=0,done=result.done;
+   const count=plans[stage].targets.length;
+   kicker=(independent?'Independent':'Guided')+' practical  ·  '+Math.min(result.group+1,count)+' / '+count;
+   title=done?(independent?'Job complete':'You’ve got it'):(independent?'Your job sheet':'Let’s do it together');
+   const brief=independent?m.solo.brief:m.demo.brief;
+   body=done?(a.seen?(independent?'You met every objective on the practice panel. Let’s check what you noticed.':'You’ve done this with me. Now try the same skill on a different job.'):'Finish the demonstration to compare your result before collecting credit.'):
+    independent?result.goal?.objective:onTrack?result.next?.caption:(message?'':adapter.tip(panel));
+   if(!done){
+    highlight=independent?'':result.next?.key||'';
+    if(!independent&&!onTrack)highlight='';
+    extra=`<details class="fa-brief" ${independent&&result.group===0?'open':''}><summary>Visit brief</summary><p>${esc(brief)}</p></details>`;
+    if(autoKey)timer=setTimeout(()=>{if(alive&&!overview&&lesson().stage===stage)actPanel(autoKey);},4000);
+   }else badge=medal;
+   buttons=done?button('submit',!a.seen?'Finish watching →':independent?'Quick check →':'Try the next job →','fa-main'):
+    button('undo','Undo','',!a[stage].length)+button('anchor','Last checkpoint','',a[stage].length===result.anchor)+
+    (independent?'':button('watch','Watch again','fa-light'));
+   if(message&&!done)hint=message;
+  }else if(stage==='check'){
+   const answer=a.answer,q=answer?.q??session().index-2,question=m.checks[q];
+   panel=plans.solo.assess(a.solo).panel;
+   kicker='Quick check  ·  '+(q+1)+' / '+m.checks.length;
+   title=question.q;
+   body=answer?(answer.passed?'That’s right. ':'Let’s look again. ')+question.why:'';
+   extra='<div class="fa-options">'+question.answers.map((opt,i)=>button('answer-'+i,`<span>${String.fromCharCode(65+i)}</span> ${esc(opt)}`,answer?.n===i?answer.passed?'fa-right':'fa-wrong':'',answer?.passed)).join('')+'</div>';
+   if(answer?.passed)buttons=button('continue',q+1===m.checks.length?'See recap →':'Next question →','fa-main');
+  }else{
+   const complete=courseBadgeUnlockedAt(p,course)!==null,last=a.i===modules.length-1;
+   const earned=courseOffer(p,course,deck)[session().lessonId];
+   kicker=last&&complete?'Panel badge earned':'Module '+pad(a.i+1)+' complete';
+   title=last?'You’ve completed the visit':m.title;body=m.recap;badge=medal;
+   panel=plans.solo.assess(a.solo).panel;
+   caption='✓  '+m.objective;
+   extra=`<div class="fa-result">✓ Guided practical &nbsp; ✓ Independent job &nbsp; ✓ Knowledge check${earned?' · '+earned+' XP':''}</div>`;
+   buttons=last?button('home','Review modules')+'<a class="fa-btn fa-main" href="#training/@profile">See your badge →</a>':button('home','Modules')+button('open-'+(a.i+1),'Next module →','fa-main');
+  }
+  const v=adapter.view(panel),lamps=v.indicators.filter(x=>x.active).map(x=>x.label);
+  lcd=[v.title,...v.lines,'Lights on. '+lamps.join(', '),...v.softKeys.map((k,i)=>k?'F '+(i+1)+', '+k:'')].filter(Boolean).join('. ');
+  const live=stage==='watch'||practice;
+  const key=highlight==='display-finish'?'':highlight;
+  const panelHTML=renderPanel(panel,{highlight:key,watch:!practice||result?.done||!!autoKey,independent});
+  const intro=stage==='intro'||stage==='recap';
+  const old=page.querySelector('.vap-shortcuts[open]'),active=document.activeElement;
+  const activeKey=active?.dataset?.ak,activeCmd=active?.dataset?.fa;
+  root.dataset.stage=stage;
+  page.innerHTML=tools(a)+`<div class="fa-layout">
+   <article class="fa-teaching">
+    <div class="fa-eyeline">${tutor}<div><b>${esc(kicker)}</b><small>${esc(m.site===kicker?'Your visit brief':m.site)}</small></div></div>
+    <div class="fa-copy">${badge}<h1>${esc(title)}</h1>
+    ${body?`<p role="status">${esc(body)}</p>`:''}
+    ${caption?`<div class="fa-pointer">${intro?'★':'→'} &nbsp;${esc(caption)}</div>`:''}
+    ${key?'<div class="fa-pointer" data-fa-target></div>':''}
+    ${hint?`<div class="fa-hint" role="status">${esc(hint)}</div>`:''}
+    ${reward?`<b class="fa-xp">${esc(reward)}</b>`:''}
+    ${extra}</div>
+    <div class="fa-controls">${buttons}</div>
+   </article>
+   <div class="fa-panel" data-area="${area}">${panelHTML}
+    <div class="fa-under"><span>Fictional site · ${live&&!practice?'Watching':practice?'Hands on':'Panel view'}</span>${button('read-panel','Read display','fa-inline')}</div>
+   </div>
+   </div>
+   <div class="fa-foot">${ref(m)}<small data-fa-save>${problem?'Unsaved':savedThrough===saving?'Saved':'Saving…'}</small></div>`;
+  if(hadDetails)page.querySelector('.fa-source').open=true;
+  if(live&&result?.done)top();
+  if(old&&page.querySelector('.vap-shortcuts')&&activeKey&&!activeKey.startsWith('shortcut:'))page.querySelector('.vap-shortcuts').open=true;
+  const mark=page.querySelector('.vap-target'),label=mark?.getAttribute('aria-label');
+  if(focus&&mark&&root.clientWidth<=820){
+   const rect=mark.getBoundingClientRect();
+   if(rect.bottom>innerHeight-6||rect.top<0)mark.scrollIntoView({behavior:'instant',block:'nearest'});
+   else if(root.scrollTop&&root.scrollTop+rect.bottom<innerHeight-4)root.scrollTop=0;
+  }
+  if(key&&page.querySelector('[data-fa-target]'))page.querySelector('[data-fa-target]').textContent=label?'→  '+label:'';
+  if(activeKey||activeCmd){
+   const next=[...page.querySelectorAll(activeKey?'[data-ak]':'[data-fa]')].find(el=>activeKey?el.dataset.ak===activeKey:el.dataset.fa===activeCmd);
+   next?.focus({preventScroll:true});
+  }
+  spoken=[title,body,caption,stage==='check'&&!a.answer?m.checks[session().index-2].answers.join('. '):'',hint].filter(Boolean).join('. ');
+  if(stage==='watch')spoken=body;
+  if(practice&&!result.done)spoken=[body,hint].filter(Boolean).join('. ');
+  if(!silent&&!document.hidden)voice.speak(spoken);
+  if(stage==='watch')schedule(demo,a);
+ }
+ function click(e){
+  const el=e.target.closest('[data-fa],[data-ak]');
+  if(!el||el.disabled)return;
+  e.stopPropagation();audioInfo='';reward='';
+  if(el.dataset.ak)actPanel(el.dataset.ak);else action(el.dataset.fa);
+ }
+ function keyboard(e){
+  if(e.key==='Escape'&&focus){action('focus');return;}
+  if(overview||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('select')||!['guided','solo'].includes(lesson()?.stage))return;
+  const k=e.key,cmd=/^[0-9]$/.test(k)?'digit-'+k:/^F[1-4]$/.test(k)?k.toLowerCase():
+   /^[a-zA-Z.+:]$/.test(k)?'letter:'+k.toUpperCase():({Backspace:'delete',ArrowLeft:'label-left',ArrowRight:'label-right'})[k];
+  const el=cmd&&[...page.querySelectorAll('button[data-ak]')].find(x=>x.dataset.ak===cmd&&!x.disabled);
+  if(el){e.preventDefault();actPanel(cmd);}
+ }
+ function pause(){if(document.hidden){stop();if(alive)draw();}}
+ root.addEventListener('click',click);
+ root.addEventListener('change',e=>{if(e.target.matches('[data-fa-rate]')){voice.setSpeed(Number(e.target.value));draw();}});
+ document.addEventListener('keydown',keyboard);document.addEventListener('visibilitychange',pause);
+ draw();
+ return {destroy(){alive=false;stop();voice.destroy();document.body.classList.remove('fa-studying');
+  document.removeEventListener('visibilitychange',pause);document.removeEventListener('keydown',keyboard);root.remove();}};
+}

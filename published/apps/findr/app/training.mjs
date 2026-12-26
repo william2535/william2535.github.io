@@ -1,3 +1,4 @@
+import {academy,legacyId,modules,plus} from './academy-plus.mjs';
 import {createRelay,renderRelay} from './xp-relay.mjs?findr_release=relay-bonus';
 import {settleRelay} from './xp-relay-engine.mjs?findr_release=relay-bonus';
 import {createWorkshop} from './xp-workshop.mjs';
@@ -84,7 +85,7 @@ function bonusPanelPhoto(task,model){
 }
 const statusText=status=>({independent:'Passed independently',helped:'Completed with help','in-progress':'In progress','not-started':'Ready to start'})[status]||'Ready to start';
 const phases=['Meet the panel','Guided practice','Mixed practice','Final check'];
-const featuredCourseIds=['field-gent-vigilon-plus-service','field-cast-zfp-service','field-gent-vigilon-service','mxpro5-mx5404','sentri-one'];
+const featuredCourseIds=[academy.id,'field-cast-zfp-service','field-gent-vigilon-service','mxpro5-mx5404','sentri-one'];
 const normaliseTrainingSearch=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 // These are the same model-specific fascia images used by the FINDR trainers.
@@ -105,6 +106,7 @@ const trainingCoverIds=["c-tec-cast-zfp","eaton-cf3000","gent-sentri-one","kente
 const trainingCoverIndex=new Map(trainingCoverIds.map((id,index)=>[id,index]));
 const coverAliases=new Map([['gent-vigilon-service','main:gent-vigilon'],['c-tec-cast-zfp-service','c-tec-cast-zfp'],['mxpro5-service','mxpro5'],['gent-sentri-one-service','gent-sentri-one']]);
 function courseCover(course){
+ if(course.id===academy.id)return '<span class="training-cover" style="background:transparent url(./panels/gent-vigilon-plus.webp) center/contain no-repeat" aria-hidden="true"></span>';
  const id=coverAliases.get(course.trainerId)||course.trainerId,index=trainingCoverIndex.get(id);
  if(index===undefined)return '<span class="training-cover training-cover-placeholder" aria-hidden="true"><span class="training-mini-panel"><i></i><b>•••</b></span></span>';
  const x=(index%4)*100/3,y=Math.floor(index/4)*20;
@@ -922,7 +924,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   <a href="${profileRoute}/relay" ${second?'aria-current="page"':''}>Relay Works<small>5 reels · 9 lines</small></a></div>`;
  }
  function trainingProfile(){
-  const entries=bank.courses.map((c,patchIndex)=>{const at=retainedBadgeAt(progress,c,quizCredits.rankMeta?.badges);return {c,patchIndex,at,earned:at!==null};});
+  const entries=bank.courses.filter(c=>c.id!==legacyId||retainedBadgeAt(progress,c,quizCredits.rankMeta?.badges)!==null).map((c,patchIndex)=>{const at=retainedBadgeAt(progress,c,quizCredits.rankMeta?.badges);return {c,patchIndex,at,earned:at!==null};});
   const earned=entries.filter(e=>e.earned).sort(courseOrder);
   const cards=(rows)=>rows.map(({c,patchIndex,earned})=>`<a class="training-badge-card" ${earned?'data-locker-earned':''} data-panel-badge="${esc(c.id)}" href="#training/${esc(c.id)}">${courseBadge(c,{earned,patchIndex})}<strong>${esc(c.model)}</strong><small>${esc(c.title===c.model?c.manufacturer:c.title)}${c.authorSupplied?' · Imported course':''}</small></a>`).join('');
   const currentRank=fieldRank(progress,bank.courses,quizCredits),currentMeta=quizCredits.rankMeta;
@@ -949,7 +951,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  }
  const coach=createCoach({board,esc,paint,fetcher,downloadJSON,app});
  function catalogueResults(){
-  const q=normaliseTrainingSearch(courseQuery),visible=bank.courses.filter(c=>(!manufacturerFilter||c.manufacturer===manufacturerFilter)&&
+  const q=normaliseTrainingSearch(courseQuery),visible=bank.courses.filter(c=>c.id!==legacyId&&(!manufacturerFilter||c.manufacturer===manufacturerFilter)&&
    (!q||[c.manufacturer,c.model,c.title,c.id,c.manufacturer+' '+c.model].some(label=>normaliseTrainingSearch(label).includes(q))));
   const featured=q?[]:featuredCourseIds.map(id=>visible.find(c=>c.id===id&&!c.authorSupplied)).filter(Boolean);
   const other=visible.filter(c=>!featured.includes(c)),brands=[...new Set(other.map(c=>c.manufacturer))].sort();
@@ -961,11 +963,11 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  }
  function landing(){
   if(coach.active())return coach.view();
-  if(detail==='shared')return coach.entry(bank.courses,{shared:true});
+  if(detail==='shared')return coach.entry(bank.courses.filter(c=>!c.academy),{shared:true});
   const last=bank.courses.find(c=>c.id===state().activeCourseId),session=last&&getSession(state(),last),parked=last&&getResumableLesson(state(),last);
   const allBrands=[...new Set(bank.courses.map(c=>c.manufacturer))].sort();
 
-  return `<header class="training-hero"><div class="eyebrow">FINDR / LEARN BY DOING</div><h1>Training courses</h1><p>Get to know a panel. Find your way around it. Make the meaning of each display stick.</p><span class="training-pill">${bank.courses.length} courses · short, practical lessons</span><p><a class="primary" href="./fess-revision-course.html">EPA Quizzes</a></p></header>
+  return `<header class="training-hero"><div class="eyebrow">FINDR / LEARN BY DOING</div><h1>Training courses</h1><p>Get to know a panel. Find your way around it. Make the meaning of each display stick.</p><span class="training-pill">${bank.courses.filter(c=>c.id!==legacyId).length} courses · short, practical lessons</span><p><a class="primary" href="./fess-revision-course.html">EPA Quizzes</a></p></header>
   <a href="${profileRoute}" class="training-profile-link secondary">Open Training Profile →</a>
   ${standardsCard()}
   ${schemeCards()}
@@ -982,7 +984,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
       <li><a class="training-quick-row" href="./test-builds/index.html#practice/inspire-readback"><span><strong>Which 023?</strong><small>Notifier INSPIRE E10</small></span><span aria-hidden="true">›</span></a></li>
     </ul>
   </section>
-  ${coach.entry(bank.courses)}
+  ${coach.entry(bank.courses.filter(c=>!c.academy))}
   ${library.bundledUnavailable?.()?'<p class="training-library-note" role="status">Some included courses are unavailable. Refresh FINDR to try again.</p>':''}<section id="training-manufacturers"><div class="training-section-title"><h2>Find your panel</h2></div><p class="fess-small training-fire-note">🔥 The top three course offers get 10% extra XP, included in the badge.</p><div class="training-catalogue-controls"><label class="training-filter">Search by make or model<input id="training-course-query" type="search" maxlength="80" autocomplete="off" placeholder="e.g. Gent, Texecom or MxPro 5" value="${esc(courseQuery)}"></label><label class="training-filter">Manufacturer<select id="training-manufacturer-filter"><option value="">All manufacturers</option>${allBrands.map(b=>`<option ${b===manufacturerFilter?'selected':''}>${esc(b)}</option>`).join('')}</select></label></div><div id="training-course-results">${catalogueResults()}</div></section><div class="training-library-footer">${libraryOpen?libraryPanel():button('library-open','Manage course packs','aria-expanded="false"')}</div><p class="training-disclaimer">Fictional sites and devices only. Use fictional equipment and clearly labelled training roles. Nothing connects to a live installation. Independent passes and work completed with help are recorded separately.</p>`;
  }
  function libraryPanel(){
@@ -1084,7 +1086,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  function conflictBanner(){
   return saveConflict?`<div class="training-save has-error" role="alert"><p>${esc(error)}</p><button type="button" class="secondary" data-training-action="open-saved-progress" ${busy?'disabled':''}>Open saved progress</button></div>`:'';
  }
- function paint(){if((courseId==="@standards"||courseId==="@schemes")||!active()||!bank||!state()||surpriseTick||trialOpen())return;if(workshopRoute){workshop.draw();return;}
+ function paint(){if(academyPlayer||courseId===academy.id)return;if((courseId==="@standards"||courseId==="@schemes")||!active()||!bank||!state()||surpriseTick||trialOpen())return;if(workshopRoute){workshop.draw();return;}
  if(relayRoute){app.innerHTML='<section class="training-page rw-page">'+machineTabs(true)+renderRelay(fieldRank(progress,bank.courses,quizCredits).earned,quizCredits.rankMeta?.relay)+'</section>';return;}
  if(motorRoute){motor.draw();return;}if(boardRoute){creditsBoard.view();return;}if(arenaRoute){renderRoom();return;}if(caseRoute){cases.draw();return;}if(rangeRoute){targetRange.draw();return;}if(cargoRoute){cargo.draw();return;}const faceZoom=app.querySelector('.training-fire-face')?.dataset.trainingFaceZoom;const viewportSelectors=['.xfp-face-viewport','.twinflex-face-viewport','.cfp-viewport','.sigma-viewport','.minerva-face-viewport','.training-fire-face','.gent-keyboard'];const scrolls=viewportSelectors.map(selector=>({selector,exists:!!app.querySelector(selector),x:app.querySelector(selector)?.scrollLeft||0,y:app.querySelector(selector)?.scrollTop||0}));const c=course(),openQuestion=app.querySelector('.training-question-panel[open]')?app.querySelector('[data-training-task-id]')?.dataset.trainingTaskId:null;try{app.innerHTML=`<section class="training-page" data-training-saving="${busy||!!pending}" data-training-course-id="${esc(c?.id||'')}">${conflictBanner()}${detail==='profile'?trainingProfile():detail==='surprise-home'?strictEntry():detail==='surprise-play'?strictLesson(strictCourse()):courseId&&!c?'<h1>Course not found</h1><a href="#training">Browse training</a>':c?(detail==='session'?lesson(c):outline(c)):landing()}${saveConflict?'':saveStatus()}</section>`;if(faceZoom)applyTrainingFaceZoom(app.querySelector('.training-fire-face'),faceZoom);for(const saved of scrolls){const viewport=app.querySelector(saved.selector);if(viewport){if(saved.exists){viewport.scrollLeft=saved.x;viewport.scrollTop=saved.y;}else{const first=viewport.querySelector('[data-training-key]:not([disabled])');if(first){const box=first.getBoundingClientRect(),outer=viewport.getBoundingClientRect();viewport.scrollLeft=Math.max(0,box.left-outer.left-(outer.width-box.width)/2);}}}}coach.decorate();if(!coach.active())markGuidedKey();if(openQuestion&&app.querySelector('[data-training-task-id]')?.dataset.trainingTaskId===openQuestion){const details=app.querySelector('.training-question-panel');if(details)details.open=true;}}catch(e){error=e.message;app.innerHTML=`<section class="training-page"><h1>Let’s reopen this lesson.</h1><p role="alert">${esc(error)}</p><a class="secondary" href="#training/${esc(c?.id||'')}">Course overview</a>${c&&getSession(state(),c)?button('confirm-reset','Restart this lesson safely'): ''}</section>`;}}
  async function settleCourseWallet(before){
@@ -1273,13 +1275,47 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  app.addEventListener('submit',e=>creditsBoard.submit(e));
  app.addEventListener('change',e=>{if(rangeRoute)targetRange.change?.(e);if(cargoRoute)cargo.change?.(e);});
  app.addEventListener('keydown',e=>{if(rangeRoute&&targetRange.keyboard?.(e)||cargoRoute&&cargo.keyboard?.(e))return;if(!active()||!e.target.closest('.training-panel')||e.altKey||e.ctrlKey||e.metaKey||e.key==='Tab'||(e.key==='Enter'&&e.target.closest('button')))return;if(e.target.closest('.findr-trial-dialog')){const run=bonusCurrent(),task=run&&bonusTask(run)?.task,key=task&&simulatorKey(task,e.key);if(key){e.preventDefault();void runTrial('key',key);}return;}if(coach.active()){const key=coach.keyboard(e.key);if(key){e.preventDefault();coach.press(key);}return;}const c=course(),task=c&&currentTask(state(),c);if(task?.kind!=='practical')return;const key=simulatorKey(task,e.key);if(key){e.preventDefault();press(key).catch(err=>{error=err.message;paint();});}});
+ // Serialize lightweight panel checkpoints through the same guarded store as
+ // other courses. Rank and wallet work runs only on a newly credited pass.
+ let academyPlayer=null,academyQueue=Promise.resolve();
+ function saveAcademy(next,earned){
+  const write=async()=>{
+   const before=progress;
+   const saved=await store.save(next);
+   progress=saved;
+   if(!earned)return;
+   const old=fieldRank(before,bank.courses,quizCredits);
+   const reward=await settleCourseWallet(before);
+   if(reward?.credits)quizCredits=reward.credits;
+   onRankChange();
+   const now=fieldRank(saved,bank.courses,quizCredits);
+   if(now.index>old.index)onLevelUp(now.level);
+  };
+  const result=academyQueue.then(write);
+  academyQueue=result.catch(()=>{});
+  return result;
+ }
+ function leaveAcademy(){academyPlayer?.destroy();academyPlayer=null;}
  async function render(id='',view=''){
+  leaveAcademy();
+  if(id===legacyId&&!view)id=academy.id;
   leaveNewArcade();shop.leave();motor.leave();creditsBoard.exit();workshopRoute=id==='@profile'&&view==='break-room';relayRoute=id==='@profile'&&view==='relay';targetRange.leave();cargo.leave();cargoRoute=id==='@profile'&&view==='classic-cargo';rangeRoute=id==='@profile'&&view==='classic-range';caseRoute=id==='@profile'&&['cases','cargo'].includes(view);arenaRoute=id==='@profile'&&['range','arena3d'].includes(view);motorRoute=id==='@profile'&&view==='garage';boardRoute=id==='@profile'&&view==='leaderboard';closeTrial();pendingTrialLevel=0;coach.reset();surpriseTick=false;forfeitAsk=false;resetRankPlan=null;resetRankNotice='';resetRankDone=false;error='';if(id!=='@surprise')rushSound.stop();if(!id){courseDeck=rotateOffers('training');courseDeckReady=false;}
   courseId=id==='@surprise'?(view==='play'?STRICT_SURPRISE_ID:''):['shared','@profile'].includes(id)?'':id;detail=id==='@surprise'?(view==='play'?'surprise-play':'surprise-home'):id==='@profile'?'profile':id==='shared'?'shared':id===SURPRISE_ID?'session':view;guideText='';guideKey='';resetConfirm=false;const token=++epoch;
   if(id==="@standards"){standards.render(view);return;}
   if(id==="@schemes"){schemes.render(view);return;}
   app.innerHTML='<section class="training-page"><h1>Training courses</h1><p role="status">Opening your courses…</p></section>';
-  try{if(!loading)loading=(async()=>{bank=await library.load();progress=await store.load();try{await feedbackSound.load();}catch(e){preferenceError='Sound stays off: your preference could not be opened.';}})();await loading;if(token!==epoch)return;if(!courseDeckReady){courseDeck.plan(courseOfferRows(state(),bank.courses));courseDeckReady=true;}if(detail==='profile'||courseId===SURPRISE_ID||id==='@surprise'){if(id==='@surprise'&&!busy)progress=await store.load();const latest=await refreshQuizCredits();if(token!==epoch)return;if(latest)quizCredits=latest;}const c=course();if(c){const sessionCourse=getSessionCourse(state(),c);await prepareTrainingSimulators([...new Set([...courseSimulatorIds(c),...tasks(sessionCourse).filter(t=>t.kind==='practical').map(t=>t.simulator.id)])],fetcher);if(c.id!==SURPRISE_ID)await prepareCourseMenuMap(c,fetcher).catch(()=>{});}if(token===epoch){
+  try{if(!loading)loading=(async()=>{bank=await library.load();progress=await store.load();try{await feedbackSound.load();}catch(e){preferenceError='Sound stays off: your preference could not be opened.';}})();await loading;await academyQueue;if(token!==epoch)return;if(!courseDeckReady){courseDeck.plan(courseOfferRows(state(),bank.courses));courseDeckReady=true;}if(detail==='profile'||courseId===SURPRISE_ID||id==='@surprise'){if(id==='@surprise'&&!busy)progress=await store.load();const latest=await refreshQuizCredits();if(token!==epoch)return;if(latest)quizCredits=latest;}const c=course();
+   if(courseId===academy.id){
+    if(!c)throw Error('The Vigilon Plus course pack is missing. Finish updating FINDR and try again.');
+    if(pending)throw Error('Save your open training changes before starting the academy.');
+    const [{mountAcademy},{renderPanel},credits]=await Promise.all([import('./academy-player.mjs'),import('./academy-plus-panel.mjs'),refreshQuizCredits()]);
+    if(token!==epoch)return;
+    if(credits)quizCredits=credits;
+    academyPlayer=mountAcademy({app,course:c,modules,adapter:plus,renderPanel,initial:progress,save:saveAcademy,
+     legacyId,deck:courseDeck,resume:detail==='session'});
+    return;
+   }
+   if(c){const sessionCourse=getSessionCourse(state(),c);await prepareTrainingSimulators([...new Set([...courseSimulatorIds(c),...tasks(sessionCourse).filter(t=>t.kind==='practical').map(t=>t.simulator.id)])],fetcher);if(c.id!==SURPRISE_ID)await prepareCourseMenuMap(c,fetcher).catch(()=>{});}if(token===epoch){
     if(boardRoute){creditsBoard.enter();return;}
     paint();
     if(detail==='profile'&&view==='shop'){const trigger=app.querySelector('.locker-shop-entry');if(trigger)shop.open(trigger);}
@@ -1296,5 +1332,5 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   const [catalogue,saved,credits]=await Promise.all([headerBank,store.exportSaved().then(raw=>pauseRestoredClocks(raw??createProgress())),refreshQuizCredits()]);
   return {courses:catalogue.courses,progress:saved,revision:credits??{}};
  }
- return{render,headerRankSnapshot,paintHeaderRack,leave(){leaveNewArcade();motor.leave();motorRoute=false;creditsBoard.exit();boardRoute=false;targetRange.leave();rangeRoute=false;cargo.leave();cargoRoute=false;shop.leave();closeTrial();pendingTrialLevel=0;pauseClock();feedbackSound.stop();rushSound.stop();surpriseTick=false;epoch++;guideText='';guideKey='';importAbort?.abort();},getProgress:()=>state()};
+ return{render,headerRankSnapshot,paintHeaderRack,leave(){leaveAcademy();leaveNewArcade();motor.leave();motorRoute=false;creditsBoard.exit();boardRoute=false;targetRange.leave();rangeRoute=false;cargo.leave();cargoRoute=false;shop.leave();closeTrial();pendingTrialLevel=0;pauseClock();feedbackSound.stop();rushSound.stop();surpriseTick=false;epoch++;guideText='';guideKey='';importAbort?.abort();},getProgress:()=>state()};
 }

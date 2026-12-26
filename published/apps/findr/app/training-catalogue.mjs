@@ -1,3 +1,4 @@
+import {academy,legacyId} from './academy-plus.mjs';
 import * as db from './db.mjs';
 import {validateCourse,getQuizRounds} from './training-engine.mjs';
 import {trainingSimulatorIds,prepareTrainingSimulators,createSimulation,checkSimulation,findSimulationHint} from './training-simulator.mjs';
@@ -129,12 +130,14 @@ export function createCourseLibrary({storage=db,fetcher=globalThis.fetch,builtin
  const snapshot=async()=>{const raw=await storage.setting(COURSE_LIBRARY_KEY);return{raw,value:validateLibrary(raw)};};
  const read=async()=>(await snapshot()).value;
  const official=()=>[...core,...bundled.map(pack=>scoped(pack,pack.packId,true))];
- const bundledIds=()=>new Set(bundled.flatMap(pack=>pack.courses.map(c=>c.id)));
+ const bundledIds=()=>new Set([academy.id,...bundled.flatMap(pack=>pack.courses.map(c=>c.id))]);
  const merge=()=>{
   const included=bundledIds();
   // Never delete/rewrite any stored files. Only filter the catalogue view.
   const additional=local.packs.map(entry=>({...entry,pack:{...entry.pack,courses:entry.pack.courses.filter(c=>!included.has(c.id))}})).filter(entry=>entry.pack.courses.length);
-  return combineTrainingPacks(official(),additional);
+  const library=combineTrainingPacks(official(),additional);
+  if(included.has(legacyId))library.courses.push(academy);
+  return library;
  };
  return{
   async load(){
@@ -154,7 +157,7 @@ export function createCourseLibrary({storage=db,fetcher=globalThis.fetch,builtin
   bundledUnavailable(){return missing;},
   list(){const included=bundledIds();return local.packs.map(p=>({packId:p.packId,title:p.pack.title||p.packId,revision:p.pack.revision,courses:p.pack.courses.length,history:p.history.length,importedAt:p.importedAt,sourceURL:p.sourceURL||null,included:p.pack.courses.every(c=>included.has(c.id))}));},
   async preview(input,{signal,onProgress,sourceURL}={}){cancelled(signal);if(!loaded)throw new Error('Open the course library first.');const pack=validateTrainingPack(input,{imported:true,supportedIds});const latest=await read(),previous=latest.packs.find(p=>p.packId===pack.packId),builtinIds=new Set(official().flatMap(p=>p.courses.map(c=>c.id))),otherIds=new Set(latest.packs.filter(p=>p.packId!==pack.packId).flatMap(p=>p.pack.courses.map(c=>c.id)));
-   if(pack.courses.some(c=>builtinIds.has(c.id)||otherIds.has(c.id)))throw new Error('This pack would replace a built-in course or another author’s pack. Give new courses their own stable IDs.');
+   if(pack.courses.some(c=>c.id===academy.id||builtinIds.has(c.id)||otherIds.has(c.id)))throw new Error('This pack would replace a built-in course or another author’s pack. Give new courses their own stable IDs.');
    const linkedURL=sourceURL===undefined?(previous?.sourceURL||null):coursePackURL(sourceURL);
    const identical=previous&&canonical(previous.pack)===canonical(pack),linkChanged=(previous?.sourceURL||null)!==linkedURL;
    if(previous&&!identical){if(pack.revision<=previous.pack.revision)throw new Error('This pack needs a newer revision. The saved pack has not changed.');const old=new Map(previous.pack.courses.map(c=>[c.id,c]));for(const c of pack.courses){const before=old.get(c.id),oldSources=previous.pack.sources.filter(s=>before?.sourceIds.includes(s.id)),newSources=pack.sources.filter(s=>c.sourceIds.includes(s.id));if(before&&(canonical(before)!==canonical(c)||canonical(oldSources)!==canonical(newSources))&&c.version<=before.version){
