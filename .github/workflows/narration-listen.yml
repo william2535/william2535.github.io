@@ -1,0 +1,28 @@
+name: Add the listening-reviewed course takes
+on:
+  push:
+    branches: [findr-course-audio-studio57]
+    paths:
+      - 'studio/listen-review.py'
+      - '.github/workflows/narration-listen.yml'
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout: |
+            studio
+            packs
+            lesson-index
+            reviewed
+      - name: Check reviewed recording digests and update verified lesson ranges
+        run: |
+          set -euo pipefail
+          python3 studio/listen-review.py
+          git add -- packs lesson-index review.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Store listening-reviewed readings and rebuild lesson downloads"
+          git push origin HEAD:refs/heads/findr-course-audio-studio57
