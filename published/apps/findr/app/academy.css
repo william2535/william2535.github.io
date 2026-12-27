@@ -198,12 +198,5 @@ body.fa-studying > .header,body.fa-studying > footer{visibility:hidden}
 .fa-academy .fa-cue-row>span{min-width:0;overflow-wrap:anywhere}
 .fa-academy .fa-cue-row .fa-pointer[data-fa-target]{margin:0}
 body .fa-academy .fa-cue-row>button.av-hold[data-tutor-hold]{
- appearance:none;display:grid;place-items:center;position:relative;box-sizing:border-box;
- flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;max-width:44px;max-height:44px;
- padding:0;margin:0 0 0 auto;border-radius:50%;border:1px solid #91f6d64a;background:#87ffdd1c;
- color:#98f2d8;cursor:pointer;box-shadow:none
+ position:relative;flex:0 0 44px;margin:0 0 0 auto
 }
-body .fa-academy .fa-cue-row>button.av-hold>svg{margin-left:2px;width:20px;height:17px}
-body .fa-academy .fa-cue-row>button.av-hold>span,
-body .fa-academy .fa-cue-row>button.av-hold::after{display:none;content:none}
-body .fa-academy .fa-cue-row>button.av-hold[aria-pressed=true]{background:#ffdc2d;color:#161405;border-color:#ffdc2d}

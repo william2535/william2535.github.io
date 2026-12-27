@@ -129,5 +129,4 @@
 .ag-general .ag-map button{justify-content:flex-start;text-align:left;font-size:14px}
 .ag-general .ag-map small{flex:0 0 36px;font-size:13px;color:var(--ag-aqua)}
 .ag-general .ag-map [aria-current]{border-color:var(--ag-gold);color:var(--ag-gold)}
-.ag-general .an-lab.vap-script>.vap-picture-hold{width:76px;max-width:76px}
 @media(max-width:365px){.ag-general .ag-map summary{font-size:13px}.ag-general .ag-map summary span{font-size:12px}}
