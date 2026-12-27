@@ -27,7 +27,7 @@ function createVoice(){
  const valid=id=>NEURAL_VOICES.some(v=>v.id===id);
  let chosen=valid(saved.id)?saved.id:'device',rate=speeds.includes(saved.rate)?saved.rate:1;
  let enabled=false,ready=false,loaded=false,downloading=null,progress=0,dialog=null,redraw=null;
- let message='',status='',serial=0,active=false,context=null,sources=new Set(),sample=null;
+ let message='',status='',serial=0,active=false,speaking=false,context=null,sources=new Set(),sample=null;
  let last='',current='',utterance=null,previewing='',fallback=null;
  // 0.47.48 stored quick:true. It must never override a chosen narrator.
  let player,lastSample,origin;
@@ -61,8 +61,12 @@ function createVoice(){
   document.querySelectorAll('[data-voice=toggle]').forEach(b=>{b.setAttribute('aria-pressed',String(enabled));b.textContent=enabled?'Voice on':'Read aloud';});
   report(status);
  }
+ function setSpeaking(value){
+  value=!!value;if(value===speaking)return; speaking=value;
+  if(typeof window!=='undefined'&&typeof window.dispatchEvent==='function'&&typeof CustomEvent!=='undefined')window.dispatchEvent(new CustomEvent('findr-tutor-speaking',{detail:{speaking}}));
+ }
  function stop(){
-  serial++;last='';active=false;
+  serial++;last='';active=false;setSpeaking(false);
   player?.close();player=null;
   if(lastSample){const leave=lastSample;lastSample=null;leave();}
   fastAction=null;clearTimeout(playTimer);interruptResume?.();
@@ -109,11 +113,11 @@ function createVoice(){
    clearTimeout(playTimer);
    playTimer=setTimeout(()=>{if(live())failed();},ms);
   };
-  u.onstart=()=>{if(live())guard(Math.max(12000,Math.min(240000,8000+text.length*180/rate)));};
+  u.onstart=()=>{if(live()){setSpeaking(true);guard(Math.max(12000,Math.min(240000,8000+text.length*180/rate)));}};
   u.onend=u.onerror=e=>{
    if(!live())return;
    if(e?.error){failed();return;}
-   clearTimeout(playTimer);utterance=null;active=false;
+   clearTimeout(playTimer);utterance=null;active=false;setSpeaking(false);
    if(previewing==='device'){previewing='';previewEnded('device');}
   };
   guard(6000);
@@ -137,6 +141,7 @@ function createVoice(){
    if(!recordings.selected(id)||currentRecordingId()!==id){stop();return true;}
    player=recordedPlayer({context,buffer,rate,unlock,
     activity:value=>{if(ticket===serial){active=value;report();}},
+    speaking:value=>{if(ticket===serial)setSpeaking(value);},
     failed:()=>{if(ticket===serial)recordingFailed();}
    });
    const area=playbackArea(),lesson=area?.closest('.fa-academy,.training-page,.ag-course');
@@ -194,7 +199,7 @@ function createVoice(){
   }
   function drained(){
    if(ticket!==serial||sources.size)return;
-   clearTimeout(playTimer);
+   setSpeaking(false);clearTimeout(playTimer);
    if(failed){
     active=false;last='';enabled=false;update();
     fastAction=remaining?readOnceOnDevice:null;
@@ -216,7 +221,7 @@ function createVoice(){
     const source=context.createBufferSource();source.buffer=buf;source.connect(context.destination);
     source.onended=()=>{sources.delete(source);drained();};
     next=Math.max(context.currentTime+.025,next);source.start(next);next+=buf.duration;
-    sources.add(source);remaining=rest;
+    sources.add(source);remaining=rest;setSpeaking(true);
     // Protect automatic slide progression if a browser never emits ended.
     clearTimeout(playTimer);
     playTimer=setTimeout(()=>{
@@ -395,6 +400,6 @@ function createVoice(){
    if(cmd==='replay'){if(available())speak(text,true,bar);else{origin=bar;current=text;open();}}
   });
  }
- return {stop,leave,speak,toggle,setSpeed,available,activate,open,get on(){return enabled;},get recorded(){return savedAudio();},get busy(){return active||!!dialog?.open;},get speed(){return rate;}};
+ return {stop,leave,speak,toggle,setSpeed,available,activate,open,get on(){return enabled;},get recorded(){return savedAudio();},get speaking(){return speaking;},get busy(){return active||!!dialog?.open;},get speed(){return rate;}};
 }
 export const tutorVoice=createVoice();

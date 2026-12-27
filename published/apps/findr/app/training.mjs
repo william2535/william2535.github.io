@@ -6,7 +6,7 @@ import {canAsk,setbacks,encouragement,threshold,hintDock} from './academy-practi
 import {demoHint} from './academy-demo.mjs';
 import {createVisit,refresher} from './academy-visit.mjs';
 import {voiceButton} from './academy-voice.mjs';
-import {academy,legacyId,modules,plus} from './academy-plus.mjs?findr_release=0.47.47';
+import {academy,legacyId,modules,plus} from './academy-plus.mjs?findr_release=0.47.53';
 import {createRelay,renderRelay} from './xp-relay.mjs?findr_release=relay-bonus';
 import {settleRelay} from './xp-relay-engine.mjs?findr_release=relay-bonus';
 import {createWorkshop} from './xp-workshop.mjs';
@@ -1372,7 +1372,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    if(courseId===academy.id){
     if(!c)throw Error('The Vigilon Plus course pack is missing. Finish updating FINDR and try again.');
     if(pending)throw Error('Save your open training changes before starting the academy.');
-    const [{mountAcademy},{renderPanel},credits]=await Promise.all([import('./academy-player.mjs?findr_release=0.47.47'),import('./academy-plus-panel.mjs?findr_release=0.47.45'),refreshQuizCredits()]);
+    const [{mountAcademy},{renderPanel},credits]=await Promise.all([import('./academy-player.mjs?findr_release=0.47.53'),import('./academy-plus-panel.mjs?findr_release=0.47.53'),refreshQuizCredits()]);
     if(token!==epoch)return;
     if(credits)quizCredits=credits;
     academyPlayer=mountAcademy({app,course:c,modules,adapter:plus,renderPanel,initial:progress,save:saveAcademy,

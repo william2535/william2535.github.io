@@ -24,7 +24,7 @@ export async function decodeRecordingClips(context,clips,stillCurrent=()=>true){
 
 // One decoded passage, one source at a time. The AudioContext clock accounts
 // for playback speed and pauses without accumulating timer drift.
-export function recordedPlayer({context,buffer,rate,unlock,activity,failed}){
+export function recordedPlayer({context,buffer,rate,unlock,activity,failed,speaking=()=>{}}){
  const root=document.createElement('div');
  root.className='av-playback';
  root.setAttribute('role','group');root.setAttribute('aria-label','Recorded tutor controls');
@@ -44,10 +44,10 @@ export function recordedPlayer({context,buffer,rate,unlock,activity,failed}){
   pause.textContent=wantsPlay?'Pause':offset>=duration?'Play again':'Resume';
  }
  function halt(){
-  ++epoch;
+  ++epoch;speaking(false);
   clearInterval(pulse);clearTimeout(guard);
   const old=source;source=null;
-  if(old){old.onended=null;try{old.stop();}catch{}old.disconnect();}
+  if(old){old.onended=null;try{old.stop();}catch{}try{old.disconnect();}catch{}}
  }
  function start(){
   if(closed||source||offset>=duration)return;
@@ -59,7 +59,7 @@ export function recordedPlayer({context,buffer,rate,unlock,activity,failed}){
    halt();wantsPlay=false;offset=duration;activity(false);refresh();
   };
   source=next;began=context.currentTime;
-  next.start(0,offset);activity(true);refresh();
+  next.start(0,offset);activity(true);speaking(true);refresh();
   pulse=setInterval(refresh,250);
   guard=setTimeout(()=>{if(source===next&&!closed)failed();},5000+(duration-offset)*1000/rate);
  }

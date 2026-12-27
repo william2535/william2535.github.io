@@ -366,40 +366,10 @@ export function plusTip(s){
  return 'Menu On/Off opens or exits the menu; F1–F4 select the labels directly above them. <etc> changes menu page. Shortcuts open a menu without executing its operation.';
 }
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export function renderVigilonPlus(content,requestedReport=''){
- let s=trainer.initialState(),timer;
- try{s=trainer.savedPractice.restore(JSON.parse(localStorage.getItem(trainer.savedPractice.key)||'null'));}catch{}
- if(requestedReport){const r=openReport(trainer,s,requestedReport);if(r)s=r;}
- const key=(id,text,label=text,extra='')=>'<button type="button" data-plus-key="'+esc(id)+'" aria-label="'+esc(label)+'" '+extra+'>'+esc(text)+'</button>';
- const inactive=text=>'<span class="vp-inert" title="Reference only">'+esc(text)+'</span>';
- const lamps=(names)=>names.map(name=>'<div class="vp-lamp" data-plus-lamp="'+esc(name)+'"><i></i><span>'+esc(name)+'</span></div>').join('');
- const zoneBank=()=>'<div class="vp-zone-strip" aria-label="Zone indicators">'+Array.from({length:32},(_,i)=>'<span data-plus-zone="'+(i+1)+'">'+(i+1)+'</span>').join('')+'</div>';
- const display=()=>'<div class="vp-display" role="status" aria-live="polite" aria-atomic="true"><strong data-plus-title></strong><div data-plus-lines></div><div class="vp-soft-labels" data-plus-soft></div></div>';
- const left=['Fault','Power Fault','System Fault','Delay','Test','Disablement'];
- const right=['Fire','Verify','Sounder','Routing active','Routing fault','Power'];
- content.innerHTML='<div class="vigplus-shell">'+
-  '<div class="nav"><a class="button" href="../#emulator">← All emulators</a><a class="button" href="../#gent">Classic Vigilon</a><a class="button" href="../#menus/gent-vigilon-plus">Plus menu map</a></div>'+
-  '<p class="eyebrow">FINDR / OFFLINE TRAINING</p><h1>Gent Vigilon Plus</h1><p class="intro">Modern black VIGPLUS-24 / VIGPLUS-72 cabinet. Independent fictional panel, based on Honeywell 4188-1098 issue 3. No real equipment or passwords.</p>'+
-  '<div class="vp-pickers"><label>Cabinet <select data-plus-model><option value="24">VIGPLUS-24 · up to 4 loops</option><option value="72">VIGPLUS-72 · up to 6 loops</option></select></label>'+
-  '<label>Practice access <select data-plus-role>'+roleList.map(r=>'<option value="'+r.id+'">'+esc(r.label)+'</option>').join('')+'</select></label></div>'+
-  '<div class="vp-cabinet vp-outer" data-plus-outer aria-label="Vigilon Plus closed front door"><div class="vp-outer-bezel">'+zoneBank()+'<div class="vp-outer-status"><div>'+lamps(left)+'</div>'+display()+'<div>'+lamps(right)+'</div></div><div class="vp-outer-scroll">'+key('previous','‹','Previous fire event')+key('next','›','Next fire event')+'</div></div><div class="vp-cabinet-lock">'+key('demo-door','◉','Open simulated front door')+'</div><div class="vp-outer-brand">Honeywell<br><b>GENT</b> <small>Vigilon Plus</small></div></div>'+
-  '<div class="vp-cabinet vp-inner" data-plus-inner aria-label="Vigilon Plus open front door"><div class="vp-inner-top">'+zoneBank()+'<div class="vp-indicator-deck"><div>'+lamps(left)+'</div>'+display()+'<div>'+lamps(right)+'</div></div><div class="vp-inner-scroll">'+key('previous','Previous','Previous fire event')+key('next','Next','Next fire event')+'</div></div>'+
-  '<div class="vp-control-band"><div class="vp-function">'+key('menu','☰ Menu','Menu On/Off')+['f1','f2','f3','f4'].map(k=>key(k,k.toUpperCase())).join('')+'</div>'+
-  '<div class="vp-operation">'+['Sound Alarms','Verify','Silence Alarms','Reset','Cancel Buzzer'].map(inactive).join('')+'<div class="vp-user-buttons">'+['U1','U2','U3','U4'].map(inactive).join('')+'</div></div></div>'+
-  '<div class="vp-keyboard"><div class="vp-qwerty">'+
-  '<div>'+Array.from({length:10},(_,i)=>{const n=(i+1)%10;return key('digit-'+n,String(n));}).join('')+key('delete','Del','Delete digit')+'</div>'+
-  '<div>'+Array.from('QWERTYUIOP',c=>key('letter:'+c,c)).join('')+key('label-left','←','Move label cursor left')+'</div>'+
-  '<div>'+Array.from('ASDFGHJKL',c=>key('letter:'+c,c)).join('')+key('letter:+','+')+key('label-right','→','Move label cursor right')+'</div>'+
-  '<div>'+inactive('Shift')+Array.from('ZXCVBNM',c=>key('letter:'+c,c)).join('')+key('letter:.','.')+key('letter::',':')+key('letter: ','Space','Space')+'</div></div>'+
-  '<div class="vp-fire-keys"><small>FIRE</small>'+key('previous','↑','Previous fire event')+key('enter','Enter','Physical Enter')+key('next','↓','Next fire event')+'</div></div>'+
-  '<div class="vp-bottom"><span>Honeywell GENT · VIGILON PLUS</span>'+key('demo-door','Close door','Close simulated front door')+'</div></div>'+
-  '<div class="vp-assist"><details data-plus-assist><summary>Menu shortcuts &amp; panel tips</summary><p class="vp-assist-path" data-plus-path></p><p data-plus-tip></p><div class="vp-shortcuts">'+shortcuts.map(q=>'<button type="button" data-plus-shortcut="'+esc(q[0])+'" title="'+esc(q[4])+'">'+esc(q[1])+'</button>').join('')+'</div><p>Shortcuts navigate the current practice panel only. No automatic role change, reset or confirmation.</p><p><a href="'+esc(manual+'#page=20')+'" target="_blank" rel="noopener noreferrer">Manufacturer menu controls · p20</a></p></details><div data-plus-edit-tools hidden>'+key('label-clear','Clear fictional label')+'</div></div><p class="vp-note" role="status" data-plus-note></p><section class="scope vp-scenarios"><h2>FINDR practice site</h2><p>Two fitted fictional loops · zones 1–3. Choose an event sample or test an already selected fictional zone.</p>'+
-  '<div class="actions">'+key('demo-scenario:healthy','Healthy')+key('demo-scenario:fire','Multiple fires')+key('demo-scenario:fault','Lost device')+key('demo-scenario:mixed','Fault + disablement')+key('demo-scenario:service','Engineer & commissioning')+'</div><p data-plus-test></p><div class="actions" data-plus-strikes>'+[1,2,3].map(z=>key('demo-strike:'+z,'Trigger demo zone '+z)).join('')+key('demo-reset','Reset demo')+'</div></section>'+
-  '<section class="scope" data-plus-service hidden><h2>Engineer & commissioning bench</h2><p>Fictional only. A test plan must cover all affected protections, outputs, monitoring, interfaces and restoration. This exercise cannot demonstrate safe live isolation.</p><p data-plus-ledger></p><div class="actions">'+key('demo-authorise-service','Acknowledge fictional scope')+key('demo-isolation-input','Trigger fictional input')+key('demo-clear-input','Clear fictional input')+[1,2].map(n=>key('demo-loop-started:'+n,'Loop '+n+' Started')+key('demo-loop-complete:'+n,'Loop '+n+' Complete')).join('')+key('demo-verify-normal','Verify fictional restoration')+'</div><a class="button" href="../#training/field-gent-vigilon-plus-service">Engineer & commissioning course →</a></section>'+
-  '<section class="scope"><h2>Practise documented menus</h2><p>Choose Customer practice for Info, clock and display test. Choose Engineering practice for zone test or the separate service bench. Unverified engineering branches remain references.</p><p><a class="button" href="../#training/field-gent-vigilon-plus-service">Start engineer & commissioning walkthrough →</a></p><ul>'+trainer.workflows.map(w=>'<li><strong>'+esc(w.label)+'</strong><p>'+esc(w.description)+'</p><button type="button" data-plus-example="'+esc(w.mapNode)+'">Load separate example →</button> · <a href="'+esc(w.sourceUrl||manual+'#page='+w.pdfPage)+'" target="_blank" rel="noopener noreferrer">Source p. '+w.pdfPage+'</a></li>').join('')+'</ul><p>Independent training representation; no manufacturer endorsement or physical-panel validation.</p></section></div>';
- const root=content.querySelector('.vigplus-shell');
- const safeSave=()=>{try{const payload=JSON.stringify(trainer.savedPractice.snapshot(s));if(localStorage.getItem(trainer.savedPractice.key)!==payload)localStorage.setItem(trainer.savedPractice.key,payload);}catch{}};
- const canKey=(id,v)=>{
+// Pure shared cabinet. Both the standalone emulator and academy use
+// this exact fascia and the same reducer; only the event adapter differs.
+// No storage, timer, or document mutation happens here.
+export function plusKeyEnabled(s,id,v=view(s)){
   if(id.startsWith('demo-strike:'))return s.role==='al3'&&s.onTest.includes(Number(id.slice(12)))&&!s.tested.includes(Number(id.slice(12)));
   if(id.startsWith('demo-scenario:')||id==='demo-reset')return !pending(s);
   if(['previous','next'].includes(id))return s.screen==='home'&&s.scenario==='fire';
@@ -413,7 +383,48 @@ export function renderVigilonPlus(content,requestedReport=''){
   if(id.startsWith('letter:')||id.startsWith('label-'))return s.screen==='label-edit';
   if(id.startsWith('digit-')||id==='delete')return s.screen==='label-edit'||Object.hasOwn(fields,s.screen);
   return true;
- };
+}
+
+export function renderPlusFascia(s,{key,single=false}={}){
+ const v=view(s),inactive=text=>'<span class="vp-inert" title="Reference only">'+esc(text)+'</span>';
+ if(typeof key!=='function')throw new TypeError('A panel key renderer is required');
+ const lamps=names=>'<div class="vap-indicators">'+names.map(name=>{const l=v.indicators.find(x=>x.label===name);return '<div class="vp-lamp" data-plus-lamp="'+esc(name)+'" data-active="'+l.active+'" data-color="'+esc(l.color)+'" aria-label="'+esc(name+': '+(l.active?'on':'off'))+'"><i></i><span>'+esc(name)+'</span></div>';}).join('')+'</div>';
+ const zoneBank=()=>'<div class="vp-zone-strip vap-zones" aria-label="Zone indicators">'+Array.from({length:32},(_,i)=>'<span data-plus-zone="'+(i+1)+'" data-active="'+v.fireZones.includes(i+1)+'">'+(i+1)+'</span>').join('')+'</div>';
+ const display=()=>'<div class="vp-display vap-lcd" role="status" aria-live="polite" aria-atomic="true"><strong data-plus-title>'+esc(v.displayTest?'':v.title)+'</strong><div data-plus-lines>'+ (v.displayTest?'':v.lines.map(x=>'<p>'+esc(x)+'</p>').join(''))+'</div><div class="vp-soft-labels vap-labels" data-plus-soft>'+(s.role==='al1'||v.displayTest?'':Array.from({length:4},(_,i)=>'<span>'+esc(v.softKeys[i]||'')+'</span>').join(''))+'</div></div>';
+ const left=['Fault','Power Fault','System Fault','Delay','Test','Disablement'],right=['Fire','Verify','Sounder','Routing active','Routing fault','Power'];
+ const outer=
+  '<div class="vp-cabinet vp-outer vap-cabinet" data-plus-outer data-door="closed"'+(s.role!=='al1'?' hidden':'')+' aria-label="Vigilon Plus closed front door"><div class="vp-outer-bezel">'+zoneBank()+'<div class="vp-outer-status"><div>'+lamps(left)+'</div>'+display()+'<div>'+lamps(right)+'</div></div><div class="vp-outer-scroll">'+key('previous','‹','Previous fire event')+key('next','›','Next fire event')+'</div></div><div class="vp-cabinet-lock">'+key('demo-door','◉','Open simulated front door')+'</div><div class="vp-outer-brand vap-brand">Honeywell<br><b>GENT</b> <small>Vigilon Plus</small></div></div>';
+ const inner=
+  '<div class="vp-cabinet vp-inner vap-cabinet" data-plus-inner data-door="open"'+(s.role==='al1'?' hidden':'')+' aria-label="Vigilon Plus open front door"><div class="vp-inner-top">'+zoneBank()+'<div class="vp-indicator-deck"><div>'+lamps(left)+'</div>'+display()+'<div>'+lamps(right)+'</div></div><div class="vp-inner-scroll">'+key('previous','Previous','Previous fire event')+key('next','Next','Next fire event')+'</div></div>'+
+  '<div class="vp-control-band"><div class="vp-function vap-functions">'+key('menu','☰ Menu','Menu On/Off')+['f1','f2','f3','f4'].map(k=>key(k,k.toUpperCase())).join('')+'</div>'+
+  '<div class="vp-operation">'+['Sound Alarms','Verify','Silence Alarms','Reset','Cancel Buzzer'].map(inactive).join('')+'<div class="vp-user-buttons">'+['U1','U2','U3','U4'].map(inactive).join('')+'</div></div></div>'+
+  '<div class="vp-keyboard vap-keys"><div class="vp-qwerty">'+
+  '<div>'+Array.from({length:10},(_,i)=>{const n=(i+1)%10;return key('digit-'+n,String(n));}).join('')+key('delete','Del','Delete digit')+'</div>'+
+  '<div>'+Array.from('QWERTYUIOP',c=>key('letter:'+c,c)).join('')+key('label-left','←','Move label cursor left')+'</div>'+
+  '<div>'+Array.from('ASDFGHJKL',c=>key('letter:'+c,c)).join('')+key('letter:+','+')+key('label-right','→','Move label cursor right')+'</div>'+
+  '<div>'+inactive('Shift')+Array.from('ZXCVBNM',c=>key('letter:'+c,c)).join('')+key('letter:.','.')+key('letter::',':')+key('letter: ','Space','Space')+'</div></div>'+
+  '<div class="vp-fire-keys"><small>FIRE</small>'+key('previous','↑','Previous fire event')+key('enter','Enter','Physical Enter')+key('next','↓','Next fire event')+'</div></div>'+
+  '<div class="vp-bottom vap-brand"><span>Honeywell GENT · VIGILON PLUS</span>'+key('demo-door','Close door','Close simulated front door')+'</div></div>';
+ return single?(s.role==='al1'?outer:inner):outer+inner;
+}
+export function renderVigilonPlus(content,requestedReport=''){
+ let s=trainer.initialState(),timer;
+ try{s=trainer.savedPractice.restore(JSON.parse(localStorage.getItem(trainer.savedPractice.key)||'null'));}catch{}
+ if(requestedReport){const r=openReport(trainer,s,requestedReport);if(r)s=r;}
+ const key=(id,text,label=text,extra='')=>'<button type="button" data-plus-key="'+esc(id)+'" aria-label="'+esc(label)+'" '+extra+'>'+esc(text)+'</button>';
+ content.innerHTML='<div class="vigplus-shell">'+
+  '<div class="nav"><a class="button" href="../#emulator">← All emulators</a><a class="button" href="../#gent">Classic Vigilon</a><a class="button" href="../#menus/gent-vigilon-plus">Plus menu map</a></div>'+
+  '<p class="eyebrow">FINDR / OFFLINE TRAINING</p><h1>Gent Vigilon Plus</h1><p class="intro">Modern black VIGPLUS-24 / VIGPLUS-72 cabinet. Independent fictional panel, based on Honeywell 4188-1098 issue 3. No real equipment or passwords.</p>'+
+  '<div class="vp-pickers"><label>Cabinet <select data-plus-model><option value="24">VIGPLUS-24 · up to 4 loops</option><option value="72">VIGPLUS-72 · up to 6 loops</option></select></label>'+
+  '<label>Practice access <select data-plus-role>'+roleList.map(r=>'<option value="'+r.id+'">'+esc(r.label)+'</option>').join('')+'</select></label></div>'+
+  renderPlusFascia(s,{key})+
+  '<div class="vp-assist"><details data-plus-assist><summary>Menu shortcuts &amp; panel tips</summary><p class="vp-assist-path" data-plus-path></p><p data-plus-tip></p><div class="vp-shortcuts">'+shortcuts.map(q=>'<button type="button" data-plus-shortcut="'+esc(q[0])+'" title="'+esc(q[4])+'">'+esc(q[1])+'</button>').join('')+'</div><p>Shortcuts navigate the current practice panel only. No automatic role change, reset or confirmation.</p><p><a href="'+esc(manual+'#page=20')+'" target="_blank" rel="noopener noreferrer">Manufacturer menu controls · p20</a></p></details><div data-plus-edit-tools hidden>'+key('label-clear','Clear fictional label')+'</div></div><p class="vp-note" role="status" data-plus-note></p><section class="scope vp-scenarios"><h2>FINDR practice site</h2><p>Two fitted fictional loops · zones 1–3. Choose an event sample or test an already selected fictional zone.</p>'+
+  '<div class="actions">'+key('demo-scenario:healthy','Healthy')+key('demo-scenario:fire','Multiple fires')+key('demo-scenario:fault','Lost device')+key('demo-scenario:mixed','Fault + disablement')+key('demo-scenario:service','Engineer & commissioning')+'</div><p data-plus-test></p><div class="actions" data-plus-strikes>'+[1,2,3].map(z=>key('demo-strike:'+z,'Trigger demo zone '+z)).join('')+key('demo-reset','Reset demo')+'</div></section>'+
+  '<section class="scope" data-plus-service hidden><h2>Engineer & commissioning bench</h2><p>Fictional only. A test plan must cover all affected protections, outputs, monitoring, interfaces and restoration. This exercise cannot demonstrate safe live isolation.</p><p data-plus-ledger></p><div class="actions">'+key('demo-authorise-service','Acknowledge fictional scope')+key('demo-isolation-input','Trigger fictional input')+key('demo-clear-input','Clear fictional input')+[1,2].map(n=>key('demo-loop-started:'+n,'Loop '+n+' Started')+key('demo-loop-complete:'+n,'Loop '+n+' Complete')).join('')+key('demo-verify-normal','Verify fictional restoration')+'</div><a class="button" href="../#training/field-gent-vigilon-plus-service">Engineer & commissioning course →</a></section>'+
+  '<section class="scope"><h2>Practise documented menus</h2><p>Choose Customer practice for Info, clock and display test. Choose Engineering practice for zone test or the separate service bench. Unverified engineering branches remain references.</p><p><a class="button" href="../#training/field-gent-vigilon-plus-service">Start engineer & commissioning walkthrough →</a></p><ul>'+trainer.workflows.map(w=>'<li><strong>'+esc(w.label)+'</strong><p>'+esc(w.description)+'</p><button type="button" data-plus-example="'+esc(w.mapNode)+'">Load separate example →</button> · <a href="'+esc(w.sourceUrl||manual+'#page='+w.pdfPage)+'" target="_blank" rel="noopener noreferrer">Source p. '+w.pdfPage+'</a></li>').join('')+'</ul><p>Independent training representation; no manufacturer endorsement or physical-panel validation.</p></section></div>';
+ const root=content.querySelector('.vigplus-shell');
+ const safeSave=()=>{try{const payload=JSON.stringify(trainer.savedPractice.snapshot(s));if(localStorage.getItem(trainer.savedPractice.key)!==payload)localStorage.setItem(trainer.savedPractice.key,payload);}catch{}};
+ const canKey=(id,v)=>plusKeyEnabled(s,id,v);
  function paint(){
   if(!root.isConnected)return;
   const v=view(s);

@@ -1,3 +1,4 @@
+import {drawTutorPointer} from './academy-pointer.mjs';
 import {captureStudyScroll,restoreStudyScroll} from './academy-scroll.mjs';
 import {panelRecordingId,recordingSlot} from './academy-recording-route.mjs';
 import {tourButton} from './academy-photo.mjs';
@@ -25,6 +26,17 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
  let overview=!resume||!lesson(),focus=!overview,playing=false,timer=0,alive=true,previousCaption='',message='',spoken='',lcd='',reward='',audioInfo='',saving=0,problem='';
  let peek=false,compare=1,review=null,refresher=null;
  let hintOpen=false,displayUntil=0;
+ let pointerEnabled=true,pointerArea='',pointerCaption='',pointerAllowed=false;
+ try{pointerEnabled=localStorage.getItem('findr.academy.tutor-pointer.v1')!=='off';}catch{}
+ function updatePointer(){
+  drawTutorPointer(page.querySelector('.vap-panel'),{area:pointerArea,caption:pointerCaption,speaking:voice.speaking,allowed:pointerEnabled&&pointerAllowed&&!document.querySelector('.av-dialog[open]')});
+ }
+ function togglePointer(){
+  pointerEnabled=!pointerEnabled;
+  try{localStorage.setItem('findr.academy.tutor-pointer.v1',pointerEnabled?'on':'off');}catch{}
+  const button=page.querySelector('[data-fa="pointer"]');if(button){button.setAttribute('aria-pressed',String(pointerEnabled));button.title=pointerEnabled?'Tutor pointer on':'Tutor pointer off';}
+  updatePointer();
+ }
  function resetView(){peek=false;compare=1;review=null;hintOpen=false;displayUntil=0;}
  function saveProgress(earned=false){
   const n=++saving;
@@ -172,6 +184,7 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
   store(earned);
  }
  function action(cmd){
+  if(cmd==='pointer'){togglePointer();return;}
   const a=refresher||lesson();
   if(cmd==='retry'){saveProgress(true);return;}
   if(cmd==='reload'){location.reload();return;}
@@ -273,7 +286,7 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
   if(overview){
    root.classList.remove('ps-active');
    delete root.dataset.stage;
-   page.innerHTML=index();return;
+   pointerAllowed=false;page.innerHTML=index();return;
   }
   const m=modules[a.i],plans=model.plans[a.i],stage=a.stage,demo=plans.guided;
   const practice=stage==='guided'||stage==='solo',independent=stage==='solo';
@@ -402,7 +415,7 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
   root.classList.toggle('ps-active',forecast!==null);
   page.innerHTML=tools(a)+`<div class="fa-layout">
    <article class="fa-teaching">
-    <div class="fa-eyeline">${tutor}<div><b>${esc(kicker)}</b><small>${esc(m.site===kicker?'Your visit brief':m.site)}</small></div>
+    <div class="fa-eyeline"><button type="button" data-fa="pointer" class="fa-tutor-toggle" aria-label="Tutor pointer" aria-pressed="${pointerEnabled}" title="${pointerEnabled?'Tutor pointer on':'Tutor pointer off'}">${tutor}</button><div><b>${esc(kicker)}</b><small>${esc(m.site===kicker?'Your visit brief':m.site)}</small></div>
      ${voice.on?button('repeat','↻ Replay tutor','fa-inline ps-repeat'):''}</div>
     <div class="fa-copy">${badge}<h1>${esc(title)}</h1>
     ${body?`<p role="status">${esc(body)}</p>`:''}
@@ -433,7 +446,9 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
   if(stage==='watch')spoken=body;
   if(practice&&!result.done)spoken=[body,hint].filter(Boolean).join('. ');
   if(studioSpeech)spoken=studioSpeech;
+  pointerArea=area||(stage==='intro'?'brand':'lcd');pointerCaption=[caption,body].join('\n');pointerAllowed=['intro','lesson','watch','guided'].includes(stage);
   if(!silent&&!document.hidden)voice.speak(spoken);
+  updatePointer();
   restoreStudyScroll(keepScroll,root);
   if(stage==='watch')schedule(demo,a);
  }
@@ -455,7 +470,7 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
  function pause(){if(document.hidden){stop();if(alive)draw();}}
  root.addEventListener('click',click);
  root.addEventListener('change',e=>{if(e.target.matches('[data-fa-rate]')){voice.setSpeed(Number(e.target.value));draw();}});
- document.addEventListener('keydown',keyboard);document.addEventListener('visibilitychange',pause);
+ document.addEventListener('keydown',keyboard);document.addEventListener('visibilitychange',pause);window.addEventListener('findr-tutor-speaking',updatePointer);window.addEventListener('resize',updatePointer);
  draw();
  return {destroy(){alive=false;stop();voice.leave();document.body.classList.remove('fa-studying');
   document.removeEventListener('visibilitychange',pause);document.removeEventListener('keydown',keyboard);root.remove();}};

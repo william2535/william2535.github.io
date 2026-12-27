@@ -1,3 +1,4 @@
+@import url("./vigilon-plus-fascia.css");
 :root{color-scheme:dark;--ink:#f5f5f5;--muted:#c7c7c7;--dark:#000;--line:#3d3b33;--yellow:#ffe03e;--surface:#10100e}
 *{box-sizing:border-box}
 body{margin:0;background:var(--dark);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
@@ -3028,64 +3029,3 @@ button.iq145-tab{cursor:pointer;touch-action:manipulation}
 .gfe110-queue [data-key="review-fire"]:is([data-queue-status="pending"],[data-queue-status="reviewed"])::before{background:#c7353d}
 .gfe110-queue [data-queue-status="pending"]::before{outline:1px dotted currentColor;outline-offset:2px}
 
-/* Original code-drawn Vigilon Plus cabinet; isolated from the classic GENT face. */
-.vigplus-shell{max-width:820px;margin:auto}
-.vp-pickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
-.vp-pickers label{min-width:0;font-weight:700;font-size:.9rem}
-.vp-pickers select{display:block;width:100%;margin-top:4px;min-height:44px}
-.vp-cabinet{position:relative;margin:16px auto;color:#efefef;background:linear-gradient(150deg,#414347,#1e1f21 43%,#101113 85%);border:2px solid #595a5b;border-radius:12px 12px 19px 19px;box-shadow:inset 0 1px 2px #ffffff32,0 10px 24px #0009;box-sizing:border-box}
-.vp-cabinet[hidden]{display:none!important}
-.vp-outer{width:min(100%,365px);aspect-ratio:0.79;padding:28px 18px;min-height:280px}
-.vp-outer-bezel{border:5px solid #121315;background:#333538;padding:6px;border-radius:4px;box-shadow:inset 0 0 5px #050505}
-.vp-outer-status{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:4px;align-items:center}.vp-outer .vp-lamp{font-size:6px}.vp-outer .vp-zone-strip{margin-bottom:3px}.vp-outer .vp-zone-strip span{font-size:7px}.vp-outer-bezel{outline:1px solid #cb3535;outline-offset:-8px}.vp-outer:after{content:'';position:absolute;left:0;right:0;top:54%;border-top:1px solid #090a0b;border-bottom:1px solid #73737366;pointer-events:none}.vp-outer-scroll button{border-radius:50%;min-height:22px;min-width:28px;color:#26292b;background:linear-gradient(#f0f0f0,#91979a)}
-.vp-cabinet-lock{position:absolute;right:13px;top:55%}
-.vp-cabinet-lock button{border-radius:50%;width:34px;height:34px;color:#131415;background:linear-gradient(#efefef,#8e969a);font-size:20px}
-.vp-outer-brand{position:absolute;right:20px;bottom:25px;line-height:1.05;font-size:12px;text-align:right;color:#a7a7a7}
-.vp-outer-brand b{font-size:17px;letter-spacing:1px}.vp-outer-brand small{font-size:10px}
-.vp-outer-scroll,.vp-inner-scroll{display:flex;gap:5px;justify-content:center;margin-top:3px}
-.vp-cabinet button{font-family:system-ui,sans-serif;font-weight:700;border:1px solid #aeb0b1;border-radius:6px;background:linear-gradient(#858789,#4b4d50);color:#fff;padding:2px 5px;text-align:center;min-height:30px;line-height:1.1;box-shadow:inset 0 1px 1px #ffffff33}
-.vp-cabinet button:disabled{opacity:.46;cursor:default}.vp-cabinet button:focus-visible{outline:2px solid #ffe03e;outline-offset:2px}
-.vp-inner{padding:clamp(8px,2vw,16px);width:min(100%,760px);border-radius:7px 7px 16px 16px}
-.vp-inner-top{background:#797979;padding:8px 7px 5px;border-radius:3px 3px 0 0}
-.vp-zone-strip{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;max-width:100%;margin:0 0 8px 0}
-.vp-zone-strip span{text-align:center;font:bold clamp(8px,1.5vw,13px)/1.15 system-ui;color:#531e1f;opacity:.65}
-.vp-zone-strip span[data-active=true]{color:#ff4545;opacity:1;text-shadow:0 0 5px #ff0000;background:#522221;border-radius:2px}
-.vp-indicator-deck{display:grid;grid-template-columns:minmax(55px,1fr) minmax(0,4fr) minmax(55px,1fr);gap:6px;align-items:center}
-.vp-lamp{display:flex;align-items:center;gap:3px;color:#f5f5f5;font:bold clamp(5.7px,1.05vw,10px)/1.07 system-ui;margin:4px 0;white-space:normal;overflow-wrap:anywhere}
-.vp-lamp i{width:7px;height:7px;border-radius:50%;background:#51503d;border:1px solid #cbc9b5;flex:none}
-.vp-lamp[data-active=true][data-color=amber] i{background:#ffe344;box-shadow:0 0 6px #ffcd00}
-.vp-lamp[data-active=true][data-color=red] i{background:#ff4545;box-shadow:0 0 6px #fb1717}
-.vp-lamp[data-active=true][data-color=green] i{background:#77ff9a;box-shadow:0 0 6px #3bc963}
-.vp-display{background:linear-gradient(#b4d95d,#95c846);color:#172206;min-height:118px;box-shadow:inset 0 0 9px #708f36;border:2px solid #4f633b;padding:5px;font:600 clamp(8px,1.55vw,14px)/1.18 ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere;min-width:0}
-.vp-display strong{display:block;font-weight:800}.vp-display p{margin:1px 0;white-space:pre-wrap;color:#172206!important;opacity:1}.vp-soft-labels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:5px;border-top:1px solid #688d3a}
-.vp-soft-labels span{text-align:center;min-width:0;overflow-wrap:anywhere}.vp-outer .vp-display{min-height:98px}
-.vp-control-band{background:#282829;padding:7px 5px;display:grid;gap:6px}
-.vp-function{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
-.vp-function button{min-height:38px;border-radius:18px}
-.vp-operation{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(35px,1.25fr);gap:4px;align-items:center}
-.vp-inert{display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid #a3a3a3;border-radius:50%;font:bold clamp(6px,1.15vw,11px)/1.1 system-ui;min-height:24px;padding:2px;color:#ddd;opacity:.6;min-width:0;box-sizing:border-box}
-.vp-operation>.vp-inert:first-child{color:#ff6b6b;border-color:#aa4444}
-.vp-user-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;border:1px solid #aaa;border-radius:16px;padding:2px}
-.vp-user-buttons span{font-size:8px;min-height:18px}
-.vp-keyboard{display:grid;grid-template-columns:minmax(0,1fr) minmax(36px,68px);gap:4px;padding:6px;background:#777}
-.vp-qwerty{display:grid;gap:5px;min-width:0}.vp-qwerty>div{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px}
-.vp-qwerty>div:last-child{grid-template-columns:repeat(12,minmax(0,1fr))}
-.vp-qwerty button,.vp-qwerty .vp-inert{border-radius:50%;min-height:clamp(25px,4vw,37px);font-size:clamp(8px,1.6vw,13px);padding:0}
-.vp-fire-keys{display:grid;gap:3px;align-content:start;border:1px solid #de5757;border-radius:20px;padding:4px;text-align:center}
-.vp-fire-keys small{color:#f66;font-weight:bold;font-size:8px}.vp-fire-keys button{border-radius:50%;min-height:29px;padding:0;font-size:clamp(8px,1.6vw,12px)}
-.vp-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin:8px 2px 0;font-size:10px;color:#bbb}
-.vp-note{min-height:2.5em;font-size:.9rem;color:#ddd;border-left:3px solid #ffe03e;padding-left:8px}
-.vp-scenarios{margin-top:12px}.vp-scenarios button[aria-pressed=true]{background:#ffe03e;color:#121212;border-color:#ffe03e}
-@media(max-width:450px){.vp-pickers{grid-template-columns:1fr}.vp-inner{padding:6px}.vp-inner-top{padding:5px}.vp-indicator-deck{grid-template-columns:49px minmax(0,1fr) 49px;gap:3px}.vp-display{font-size:10px;min-height:112px}.vp-lamp{font-size:6px}.vp-keyboard{grid-template-columns:minmax(0,1fr) 40px}.vp-qwerty>div{gap:1px}.vp-inert{font-size:7px}.vp-control-band{padding:5px 3px}.vp-function button{min-height:40px;padding:2px}.vp-outer{width:min(100%,320px)}}
-
-/* Plus: compact optional assistance, separate from simulated panel hardware. */
-.vp-assist{width:min(100%,760px);margin:10px auto 4px;color:var(--text,#f5f6f9);font-size:.9rem}
-.vp-assist details{border:1px solid #a98c38;border-radius:12px;background:rgba(15,19,24,.55);padding:10px}
-.vp-assist summary{cursor:pointer;font-weight:700;color:#ffe03e;padding:4px}
-.vp-assist p{margin:7px 0;line-height:1.45;overflow-wrap:anywhere}
-.vp-assist-path{font-weight:700}
-.vp-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px}
-.vp-shortcuts button,.vp-assist [data-plus-edit-tools] button{min-height:42px;border:1px solid #a98c38;border-radius:8px;background:transparent;color:#ffe03e;padding:8px;text-align:left;white-space:normal}
-.vp-shortcuts button:disabled{opacity:.4;cursor:default}
-.vp-assist [data-plus-edit-tools]{margin:8px 0}
-.vp-function button[data-current]:not([data-current=""]):not(:disabled){border-color:#ffe03e;box-shadow:inset 0 -2px #ffe03e}

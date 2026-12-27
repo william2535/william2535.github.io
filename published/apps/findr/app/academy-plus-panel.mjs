@@ -1,6 +1,6 @@
 // Compact teaching view of the same Plus engine. All button IDs are passed to
 // trainer.press or plusShortcut by the player. No separate display or persistence.
-import {trainer} from './test-builds/gent-vigilon-plus.mjs?findr_release=0.47.45';
+import {trainer,renderPlusFascia,plusKeyEnabled} from './test-builds/gent-vigilon-plus.mjs?findr_release=0.47.53';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
@@ -15,38 +15,6 @@ const shortcuts = [
   ['zone','Zone label'], ['map','Loop map'], ['clock','Set clock'], ['edit','Modify labels'],
   ['zone-test','Zone test','engineer'], ['loop','Loop','engineer'], ['control','Control','approved']
 ];
-
-function indicators(v) {
-  const zones = Array.from({length:32}, (_, i) => {
-    const n = i+1;
-    return `<span data-zone="${n}" data-lit="${v.fireZones.includes(n)}">${n}</span>`;
-  }).join('');
-  const lamps = v.indicators.map(({label, active, color}) =>
-    `<span class="vap-lamp" data-colour="${esc(color)}" data-lit="${active}"
-        aria-label="${esc(label)} ${active ? 'on' : 'off'}"><i></i>${esc(label)}</span>`
-  ).join('');
-  return `<div class="vap-zones" role="img" aria-label="Zones lit · ${esc(v.fireZones.join(', ') || 'none')}">${zones}</div>
-    <div class="vap-indicators">${lamps}</div>`;
-}
-
-function lcd(v, open) {
-  const screen = v.displayTest ? '' : `<b>${esc(v.title)}</b>` +
-    v.lines.map(line => `<div>${esc(line)}</div>`).join('');
-  const labels = open && !v.displayTest && v.softKeys.length
-    ? `<div class="vap-labels">${[0,1,2,3].map(i => `<span>${esc(v.softKeys[i])}</span>`).join('')}</div>` : '';
-  return `<div class="vap-lcd" role="status" aria-atomic="true" ${v.displayTest?'aria-label="Display test · blank screen"':''}>
-      <div class="vap-readout">${screen}</div>${labels}</div>`;
-}
-
-function keyboard(key, text) {
-  const numbers = Array.from('1234567890', c => key('digit-'+c, c)).join('');
-  const letters = text ? Array.from('QWERTYUIOPASDFGHJKL+ZXCVBNM.:', c => key('letter:'+c, c)).join('') +
-    key('delete','Del','Delete character') : '';
-  return `<div class="vap-keys ${text ? 'vap-text' : 'vap-digits'}">${numbers}${letters}
-      ${text ? '' : key('delete','Del','Delete digit')}</div>` +
-    (text ? `<div class="vap-edit">${key('label-clear','Clear','Clear label')}${key('label-left','←','Move cursor left')}
-      ${key('letter: ','Space')}${key('label-right','→','Move cursor right')}${key('enter','Enter','Physical Enter')}</div>` : '');
-}
 
 function bench(s, key, guided) {
   const service = s.scenario === 'service';
@@ -91,32 +59,21 @@ export function renderPanel(panel, {highlight='', watch=false, independent=false
   const key = (id, text, label=text, disabled=false, pressed=null) =>
     `<button type="button" data-ak="${esc(id)}" aria-label="${esc(label)}"${guided === id ? ' class="vap-target"' : ''}
       ${watch || disabled ? 'disabled' : ''}${pressed === null ? '' : ' aria-pressed="'+pressed+'"'}>${esc(text)}</button>`;
-  const door = key('demo-door',open?'Close door':'Open door');
   const roles = ['Closed','Customer','Engineer'].map((name, i) => {
     const role = 'al'+(i+1), label = 'L'+(i+1)+' · '+name;
     return key('practice-role:'+role, label, 'Practice level '+(i+1)+' '+name, false, panel.role === role);
   }).join('');
-  const fire = panel.scenario === 'fire' && panel.screen === 'home';
-  const scroll = !open || fire ? `<div class="vap-fire">${key('previous','‹ Previous','Previous fire',!fire)}
-    ${key('next','Next ›','Next fire',!fire)}</div>` : '';
-  const menu = key('menu','Menu','Menu On/Off');
-  const functions = open ? `<div class="vap-functions">${edit ? menu : ''}${(edit?[4]:[1,2,3,4]).map(i => {
-    const label = v.softKeys[i-1];
-    return key('f'+i,'F'+i,'F'+i+(label?' '+label:''), !label);
-  }).join('')}</div>` : '';
+  const face=renderPlusFascia(panel,{single:true,key:(id,text,label=text)=>{
+    const soft=/^f[1-4]$/.test(id)?v.softKeys[Number(id.slice(1))-1]:null;
+    return key(id,text,soft?id.toUpperCase()+' '+soft:label,!plusKeyEnabled(panel,id,v));
+  }});
   const links = open && !edit && !v.displayTest && panel.screen !== 'clock'
-    ? `<details class="vap-shortcuts" ${guided && guided.startsWith('shortcut:')?'open':''}>
-        <summary>Shortcuts</summary><div class="vap-actions">${shortcuts
-          .filter(([, , gate]) => !gate || (panel.role === 'al3' && (gate !== 'approved' || panel.approved)))
-          .map(([id, text]) => key('shortcut:'+id,text)).join('')}</div></details>` : '';
-  const nav = open && !edit ? `<div class="vap-nav">${menu}
-    ${key('enter','Enter','Physical Enter',!panel.screen.endsWith('-auth'))}${links}</div>` : '';
+    ? `<details class="vap-shortcuts" ${guided&&guided.startsWith('shortcut:')?'open':''}>
+       <summary>FINDR practice shortcuts</summary><div class="vap-actions">${shortcuts.filter(([, , gate]) => !gate || (panel.role === 'al3' && (gate !== 'approved' || panel.approved))).map(([id,text])=>key('shortcut:'+id,text)).join('')}</div></details>` : '';
+  const helper=edit?`<div class="vap-actions">${key('label-clear','Clear fictional label')}</div>`:'';
   return `<div class="vap-panel" data-watch="${!!watch}" data-guided="${!!guided}">
-    <div class="vap-cabinet" data-door="${open?'open':'closed'}">
-      <div class="vap-brand"><span><b>GENT</b> Vigilon Plus · ${esc(panel.variant)}</span>${door}</div>
-      ${indicators(v)}${lcd(v,open)}${functions}${scroll}
-      ${open && (numeric.has(panel.screen) || edit) ? keyboard(key,edit) : ''}${nav}
-    </div>
+    ${face}
+    ${links}${helper}
     ${bench(panel,key,guided)}
     ${!edit ? `<div class="vap-roles" role="group" aria-label="Fictional access level">${roles}</div>` : ''}
   </div>`;
