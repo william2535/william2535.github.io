@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "version": "1.8.2",
-  "buildId": "9cf790bdca08fd21e26a",
-  "cacheId": "816ff402fd71b177e051",
-  "cacheName": "jobs-v3-816ff402fd71b177e051",
+  "version": "1.8.3",
+  "buildId": "5070f7b7e1b48982b6bf",
+  "cacheId": "17a34fcdb3e3c5725d9b",
+  "cacheName": "jobs-v3-17a34fcdb3e3c5725d9b",
   "files": [
     {
       "path": "appearance-init.js",
@@ -16,9 +16,9 @@
       "bytes": 1408095
     },
     {
-      "path": "assets/_virtual_jobs-zone-editor-CIkm50Zh.js",
-      "sha256": "a5a32c9bdfde46a90d99f712e7b65428e342448957ed68c575fcd7769f14269d",
-      "bytes": 1210818
+      "path": "assets/_virtual_jobs-zone-editor-DlZMIKoE.js",
+      "sha256": "1cf1d5fb660c545da480edeb83c4110cceaf33a6577bd127cbcd1d816db254e7",
+      "bytes": 1221329
     },
     {
       "path": "assets/html2canvas.esm-DXEQVQnt.js",
@@ -26,9 +26,9 @@
       "bytes": 201041
     },
     {
-      "path": "assets/index-CP0xyjig.js",
-      "sha256": "f6831e05653036d3a91c4b12a6ff2894f0822463839f78591993facf9c66e1f1",
-      "bytes": 2333400
+      "path": "assets/index-Bl6cbqkx.js",
+      "sha256": "bce5f446ff633dd83bf8fae4a43754f2a84dfbea6564d15454462042c3d38291",
+      "bytes": 2340428
     },
     {
       "path": "assets/index-D14Rok-3.css",
@@ -36,13 +36,13 @@
       "bytes": 415035
     },
     {
-      "path": "assets/index.es-C_8yv6wx.js",
-      "sha256": "73dafdadc439d79ee16c71e1116dce014f4394a68b79ca9431847f142fa4ec4b",
+      "path": "assets/index.es-D5_naf3Y.js",
+      "sha256": "7b690d13158e813fdfbeee4dd283bca456e13d38372b57a2233ec736ab7de6e1",
       "bytes": 159128
     },
     {
-      "path": "assets/office-practice-DhLev87g.js",
-      "sha256": "7d76bd83a3773c5e8d9c1a3db7117edd59ec4777002f7577931262e57d442fd9",
+      "path": "assets/office-practice-ojPe21Lz.js",
+      "sha256": "54fbae0d12c37d18d38e2d41b181552ccac3fa4db76e5186a58b4cff816654a5",
       "bytes": 14318
     },
     {
@@ -51,8 +51,8 @@
       "bytes": 31200
     },
     {
-      "path": "assets/toolbox-JKRAZcq4.js",
-      "sha256": "7a4d4627688301e6f9e7ab8dba280323036a40a74d136b0991296e0ac5577bcb",
+      "path": "assets/toolbox-BTHajx3P.js",
+      "sha256": "51f7604e6248b7fe3dea09ac30bfc8edb9a88bd953b4b64e33453343c705186c",
       "bytes": 403487
     },
     {
@@ -87,7 +87,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "38404a148596f24b06067dbddeeafeafcf8536d40346f73dbe7a6903af81c547",
+      "sha256": "9498196e7efc13014af64a859a099a09515fb491e0c23c9b5d6f3650d5086b56",
       "bytes": 8048
     },
     {
