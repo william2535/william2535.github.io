@@ -39,6 +39,7 @@ export function createRecordingStore(entries,baseURL,lessonFetcher=null,legacy={
  const courses=Object.entries(entries).map(([id,c])=>({id,title:c.title,group:group(id)})).sort((a,b)=>
   order.indexOf(a.group)-order.indexOf(b.group)||a.title.localeCompare(b.title,'en-GB'));
  const jobs=new Map(),listeners=new Map(),memory=new Map();
+ const preparing=new Map(),errors=new Map();
  let last=null;
  const entry=id=>Object.hasOwn(entries,id)?entries[id]:null;
  const history=new Map();
@@ -72,9 +73,19 @@ export function createRecordingStore(entries,baseURL,lessonFetcher=null,legacy={
  }
  function selected(id){return !!selection(id);}
  function current(id){return !!entry(id)&&selection(id)===entry(id);}
+ // Explicit choices survive navigation, app upgrades and a cache eviction.
+ // A cancelled update can still leave the previous recording selected.
+ const automatic=()=>preference('auto')!=='off';
+ const allowed=id=>automatic()&&entry(id)&&!id.includes('--')&&
+  !preference('paused.'+id)&&!preference(id).startsWith('off:');
+ function setAutomatic(on){
+  save('auto',on?'':'off');
+  if(!on)for(const job of jobs.values())if(job.background)job.controller.abort();
+ }
  function select(id,value,previousCopy=false){
   const edition=previousCopy?prior(id,preference(id)):entry(id);
   if(!edition)return;
+  if(value)save('paused.'+id,'');
   save(id,(value?'on:':'off:')+edition.sha);
   if(last?.id===id&&(!value||last.edition!==edition))last=null;
   notify(id);
@@ -130,7 +141,7 @@ export function createRecordingStore(entries,baseURL,lessonFetcher=null,legacy={
     }else if(selected(id))save(id,'');
    }
   }
-  return {title:c.title,bytes:c.bytes,saved,outdated,playablePrevious,selected:(saved||playablePrevious)&&selected(id),downloading:!!job,received:job?.received||0};
+  return {title:c.title,bytes:c.bytes,automatic:allowed(id),error:errors.get(id),saved,outdated,playablePrevious,selected:(saved||playablePrevious)&&selected(id),downloading:!!job,received:job?.received||0};
  }
  async function fetchPack(id,job){
   const {signal}=job.controller,c=entry(id);
@@ -179,10 +190,33 @@ export function createRecordingStore(entries,baseURL,lessonFetcher=null,legacy={
    throw err;
   }finally{clearTimeout(timer);}
  }
- function download(id){
+ // Only the open course can request an automatic transfer. Never call this
+ // from the library, previews, rendering a list or audio playback.
+ function ensureCourse(id){
+  if(!allowed(id)||globalThis.navigator?.onLine===false)return;
+  if(preparing.has(id))return preparing.get(id);
+  const task=(async()=>{
+   try{
+    const state=await info(id);
+    if(!state.saved&&allowed(id)&&globalThis.navigator?.onLine!==false)await download(id,true);
+    return current(id);
+   }catch(err){
+    if(err.name!=='AbortError'){
+     errors.set(id,err.message||'Couldn’t save the course recording. Try again.');
+     notify(id);
+    }
+    return false;
+   }finally{preparing.delete(id);}
+  })();
+  preparing.set(id,task);
+  return task;
+ }
+ function pending(id){return preparing.get(id)||jobs.get(id)?.promise;}
+ function download(id,background=false){
   if(!entry(id))return Promise.reject(Error('Choose a course first.'));
   if(jobs.has(id))return jobs.get(id).promise;
-  const job={controller:new AbortController(),received:0};
+  errors.delete(id);
+  const job={controller:new AbortController(),received:0,background};
   jobs.set(id,job);
   const perform=()=>fetchPack(id,job);
   job.promise=(globalThis.navigator?.locks?.request?navigator.locks.request(pref+id,{signal:job.controller.signal},perform):perform())
@@ -190,6 +224,9 @@ export function createRecordingStore(entries,baseURL,lessonFetcher=null,legacy={
   notify(id);return job.promise;
  }
  async function cancel(id){
+  if(!entry(id))return;
+  if(!id.includes('--'))save('paused.'+id,'yes');
+  errors.delete(id);
   const job=jobs.get(id);if(!job)return;
   job.controller.abort();
   await job.promise.catch(()=>{});
@@ -247,7 +284,7 @@ export function createRecordingStore(entries,baseURL,lessonFetcher=null,legacy={
   if(!id||id!==last?.id)last=null;
   if(selected(id))void load(id).catch(()=>{});
  }
- return {courses,savedCourses,subscribe,info,select,selected,current,download,cancel,remove,prime,passage,passageClips};
+ return {courses,savedCourses,subscribe,info,automatic,setAutomatic,ensureCourse,pending,select,selected,current,download,cancel,remove,prime,passage,passageClips};
 }
 
 const local=/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(import.meta.url);

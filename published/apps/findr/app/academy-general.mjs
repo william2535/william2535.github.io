@@ -1,3 +1,4 @@
+import {mountNetworkLab,networkPrompts} from './academy-network-lab.mjs';
 import {presentCues} from './academy-pointer.mjs';
 import {generalCues} from './academy-illustration-general.mjs';
 import {captureStudyScroll,restoreStudyScroll} from './academy-scroll.mjs';
@@ -81,18 +82,18 @@ function diagram(step,second){
 }
 
 const button=(action,text,extra='')=>`<button type="button" data-ag="${action}" ${extra}>${text}</button>`;
-const empty=()=>({page:0,misses:[0,0,0,0],done:[false,false,false,false],revisit:[false,false,false,false]});
-function restore(key){
+const empty=count=>({page:0,misses:Array(count).fill(0),done:Array(count).fill(false),revisit:Array(count).fill(false)});
+function restore(key,count){
  try{
   const state=JSON.parse(localStorage.getItem(key));
-  const valid=items=>Array.isArray(items)&&items.length===4&&items.every(n=>typeof n==='boolean');
-  if(valid(state?.done)&&valid(state?.revisit)&&Number.isInteger(state.page)&&state.page>=0&&state.page<=4&&
-    (state.page<4||state.done.every(Boolean))){
-   if(!Array.isArray(state.misses)||state.misses.length!==4||!state.misses.every(n=>Number.isInteger(n)&&n>=0&&n<=3))state.misses=empty().misses;
+  const valid=items=>Array.isArray(items)&&items.length===count&&items.every(n=>typeof n==='boolean');
+  if(valid(state?.done)&&valid(state?.revisit)&&Number.isInteger(state.page)&&state.page>=0&&state.page<=count&&
+    (state.page<count||state.done.every(Boolean))){
+   if(!Array.isArray(state.misses)||state.misses.length!==count||!state.misses.every(n=>Number.isInteger(n)&&n>=0&&n<=3))state.misses=empty(count).misses;
    return state;
   }
  }catch{}
- return empty();
+ return empty(count);
 }
 function reading(topic){
  const links=courses[topic].refs;
@@ -102,10 +103,24 @@ function reading(topic){
   <a href="#training/@standards/${revisionTopic[topic]}">Revise the related British Standards →</a>
   <small>Sources open online in a new tab. The exercises work offline once FINDR has cached them.</small></details>`;
 }
+function chapters(course,state,network){
+ const {steps}=course;
+ const buttons=steps.map((item,i)=>{
+  const number=!network&&i===steps.length-1?'Visit':String(i+1).padStart(2,'0');
+  return button('page-'+i,`<small>${state.done[i]?'✓ ':''}${number}</small>${network?item.title:item.tab}`,
+   `aria-label="${escape(network?item.title:item.tab)}${state.done[i]?', reviewed':''}" ${state.page===i?'aria-current="step"':''}`);
+ });
+ if(!network)return '<nav class="ag-tabs" aria-label="Course chapters">'+buttons.join('')+'</nav>';
+ return `<details class="ag-map"><summary>Course contents <span>${state.done.filter(Boolean).length} / ${steps.length} lessons</span></summary>
+  <nav aria-label="CCTV networking chapters">${['The basics','Addresses and equipment','Ports and gateways','Connections and handover'].map((heading,i,groups)=>
+  '<h2>'+heading+'</h2>'+buttons.slice(i*5,i===groups.length-1?buttons.length:i*5+5).join('')).join('')}
+  ${button('lab',(state.labPassed?'✓ ':'')+'Practise camera setup')}</nav></details>`;
+}
 function review(course,state,check){
  return `<article class="ag-review"><span class="ag-kicker">Visit review</span><h1 tabindex="-1">What you can take away</h1>
   <p>Think back to ${course.site}. Could you describe the visit to someone who wasn’t there?</p>
   ${check.certificate()}
+  ${course.questionsPerSkill?button('lab','✓ Camera setup · Practise again'):''}
   <div class="ag-test"><b>Five new decisions</b><p>Get all five right in one check to earn a FINDR certificate of completion. You can review your answers and try again.</p>
    ${button('check',check.earned?'Repeat knowledge check':'Start knowledge check →','class="ag-primary"')}</div>
   ${course.steps.map((step,i)=>button('page-'+i,`<b>${step.tab} · ${state.revisit[i]?'Worth another look':'Review'}</b><span>${step.tip}</span><small>${step.reference}</small>`)).join('')}
@@ -116,10 +131,12 @@ function lesson(step,state,view,pick,course,hint){
  const solved=state.done[i];
  const feedback=pick!==null?step.answers[pick][1]:'';
  const remaining=state.done.findIndex(done=>!done);
- const next=remaining===-1?'Review visit':i<3?'Next · '+course.steps[i+1].tab:'Return to first unfinished lesson';
+ const network=!!course.questionsPerSkill;
+ const next=remaining===-1?(network&&!state.labPassed?'Set up the camera':'Review visit'):
+  i+1<course.steps.length&&!state.done[i+1]?'Next · '+course.steps[i+1].tab:'Return to first unfinished lesson';
  return `<article class="ag-step">
  <div class="ag-teach">
-  <div class="ag-copy"><span class="ag-kicker">${i===3?'Your practical':'Lesson '+(i+1)+' of 3'}</span>
+  <div class="ag-copy"><span class="ag-kicker">${!network&&i===course.steps.length-1?'Your practical':'Lesson '+(i+1)+' of '+(course.steps.length-(network?0:1))}</span>
    <h1 tabindex="-1">${step.title}</h1><p>${step.tutor}</p>
   </div>
   <figure>
@@ -153,14 +170,36 @@ export function mountGeneral(app,topic){
   return ()=>{};
  }
  const course=courses[topic],key='findr.academy.general.v1.'+topic;
+ const count=course.steps.length,network=topic==='network';
  const check=createGeneralCheck(course,topic);
  const root=document.createElement('section');
  root.className='ag-general';root.setAttribute('aria-label',course.title);
  app.replaceChildren(root);
- let state=restore(key),view=0,pick=null,hint=false,closed=false,memoryOnly=false;
+ let state=restore(key,count),view=0,pick=null,hint=false,closed=false,memoryOnly=false;
  let clearCues=()=>{};
  function save(){
   try{localStorage.setItem(key,JSON.stringify(state));memoryOnly=false;}catch{memoryOnly=true;}
+ }
+ function lab(){
+  clearCues();check.close();
+  root.setAttribute('data-recording-unit','lab');
+  root.innerHTML=`<div class="ag-top"><a href="#training">‹ All training</a><span>CCTV networking</span></div>
+   <div data-lab-voice></div><div data-lab-body></div>`;
+  const host=root.querySelector('[data-lab-body]');
+  mountNetworkLab(host,{
+   onStage(index){
+    clearCues();
+    const {speech,cues}=networkPrompts[index],article=host.querySelector('.an-lab');
+    root.querySelector('[data-lab-voice]').innerHTML=voiceBar(speech);
+    const stops=cues.map(([part,phrase])=>[article.querySelector('[data-net-part="'+part+'"]'),phrase]);
+    article.querySelectorAll('h1,label,button,input,select').forEach(el=>el.setAttribute('data-tutor-obstacle',''));
+    clearCues=presentCues(root,article,tutorVoice,speech,stops,{toggle:true});
+    tutorVoice.activate(root);
+    root.scrollIntoView({behavior:'instant',block:'start'});
+   },
+   onComplete(){state.labPassed=true;save();},
+   onExit(){go(state.labPassed&&state.done.every(Boolean)?count:Math.min(state.page,count-1));}
+  });
  }
  function draw(reason=''){
   const keepScroll=reason!=='page'?captureStudyScroll(root):null;
@@ -168,6 +207,7 @@ export function mountGeneral(app,topic){
   clearCues();
   if(reason==='hint'&&!hint&&view===1)reason='view';
   const index=state.page,step=course.steps[index],complete=state.done.every(Boolean);
+  if(network&&index===count&&state.labPassed!==true)return lab();
   if(check.active){
    const exam=check.page();
    root.setAttribute('data-recording-unit','check');
@@ -189,15 +229,13 @@ export function mountGeneral(app,topic){
    const ids=['general-'+topic,'general-'+topic+'--page-'+index].filter(recordings.selected);
    if(!ids.length||ids.some(recordings.current))speech+=' '+standardReading(step);
   }
-  root.innerHTML=`<div class="ag-top"><a href="#training">‹ All training</a><span>${check.earned?'✓ Certificate earned':'4 stages · 5 questions'}</span></div>
+  root.innerHTML=`<div class="ag-top"><a href="#training">‹ All training</a><span>${check.earned?'✓ Certificate earned':network?count+' lessons · Practical · Check':'4 stages · 5 questions'}</span></div>
     <div class="ag-heading"><b>${course.title}</b><span>${course.site} · Fictional visit</span></div>
     ${index===0?recordingSlot('general-'+topic):''}
-    <nav class="ag-tabs" aria-label="Course chapters">
-     ${course.steps.map((item,i)=>button('page-'+i,`<small>${state.done[i]?'✓ ':''}${i===3?'Visit':'0'+(i+1)}</small>${item.tab}`,`aria-label="${item.tab}${state.done[i]?', reviewed':''}" ${index===i?'aria-current="step"':''}`)).join('')}
-    </nav>
+    ${chapters(course,state,network)}
     ${voiceBar(speakable(speech))}
     ${step?lesson(step,state,view,pick,course,hint):review(course,state,check)}
-    ${complete&&step?button('page-4',check.earned?'Review and certificate':'Open visit review','class="ag-review-link"'):''}
+    ${complete&&step?button('page-'+count,network&&!state.labPassed?'Set up the camera':check.earned?'Review and certificate':'Open visit review','class="ag-review-link"'):''}
     ${check.earned&&step&&!complete?check.certificate():''}
     <p class="ag-fine">${memoryOnly?'Progress stays on this page because device storage is unavailable.':'Your place is saved on this device.'} ${course.scope}</p>
     ${reading(topic)}`;
@@ -216,7 +254,7 @@ export function mountGeneral(app,topic){
 
  }
  function go(page){
-  if(!Number.isInteger(page)||page<0||page>4||page===4&&!state.done.every(Boolean))return;
+  if(!Number.isInteger(page)||page<0||page>count||page===count&&!state.done.every(Boolean))return;
   check.close();state.page=page;hint=false;
   view=0;pick=state.done[page]?course.steps[page].correct:null;
   save();draw('page');
@@ -225,17 +263,18 @@ export function mountGeneral(app,topic){
   const b=e.target.closest('button[data-ag]');
   if(closed||!b||b.disabled||!root.contains(b))return;
   const [cmd,n]=b.dataset.ag.split('-'),v=Number(n),i=state.page,step=course.steps[i];
+  if(network&&cmd==='lab'&&!check.active)return lab();
   if(cmd==='page')return go(v);
   if(cmd==='pdf')return check.savePDF(root);
-  if(cmd==='check'&&i===4&&state.done.every(Boolean)&&(!check.active||check.index===5)){
+  if(cmd==='check'&&i===count&&(!network||state.labPassed===true)&&state.done.every(Boolean)&&(!check.active||check.index===5)){
    check.start();draw('page');return;
   }
   if(check.active){
-   if(cmd==='exit')return go(4);
+   if(cmd==='exit')return go(count);
    if(cmd==='answer'&&v===check.index&&check.answer(Number(b.dataset.ag.split('-')[2])))draw('page');
    return;
   }
-  if(cmd==='replay'&&i===4){state=empty();return go(0);}
+  if(cmd==='replay'&&i===count){state=empty(count);return go(0);}
   if(!step)return;
   if(cmd==='standard'){draw('standard');if(!tutorVoice.on)root.querySelector('[data-voice=replay]')?.click();return;}
   if(cmd==='view'&&(v===0||v===1)){view=v;draw('view');return;}
@@ -247,8 +286,8 @@ export function mountGeneral(app,topic){
   }
   if(cmd==='again'){state.misses[i]=0;state.done[i]=false;return go(i);}
   if(cmd==='next'&&state.done[i]){
-   if(state.done.every(Boolean))return go(4);
-   return go(i<3?i+1:state.done.indexOf(false));
+   if(state.done.every(Boolean))return go(count);
+   return go(i+1<count&&!state.done[i+1]?i+1:state.done.indexOf(false));
   }
  }
  root.addEventListener('click',act);

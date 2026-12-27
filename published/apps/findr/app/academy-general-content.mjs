@@ -1,3 +1,4 @@
+import {networkCourse} from './academy-network-basics.mjs';
 import {essentials} from './academy-general-essentials.mjs';
 import {lifeCourses} from './academy-general-life.mjs';
 import {securityCourses} from './academy-general-security.mjs';
@@ -142,9 +143,9 @@ for(const [topic,details] of Object.entries(essentials)){
  c.exam=details.exam;
  c.steps=c.steps.map((step,i)=>({...step,...details.lessons[i]}));
 }
-export const generalCourses={...courses,...lifeCourses,...securityCourses};
+export const generalCourses={...courses,...lifeCourses,...securityCourses,network:networkCourse};
 export const checked='27 December 2026';
-export const revisionTopic={eml:'lighting',fire:'fire',cctv:'video',intruder:'intruder',access:'doors',extinguishers:'suppression'};
+export const revisionTopic={eml:'lighting',fire:'fire',cctv:'video',network:'video',intruder:'intruder',access:'doors',extinguishers:'suppression'};
 export const speakable=text=>text.replace(/\b(EL|EX)(\d)(\d)\b/g,(_,prefix,a,b)=>prefix.split('').join(' ')+' '+a+' '+b)
  .replace(/\b13A\b/g,'thirteen A').replace(/\b6 L\b/g,'six litres').replaceAll(' · ','. ');
 export function introduction(step){

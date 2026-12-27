@@ -6,7 +6,7 @@ const gold='#ffcf19',mint='#94edd5',pale='#d8e3e7';
 const sans='Arial, Helvetica, sans-serif',serif='Georgia, "Times New Roman", serif';
 const clean=value=>String(value??'').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim();
 
-function draw(c,{name,title,site,day,reference,standards=[]}){
+function draw(c,{name,title,site,day,reference,practical=0,standards=[]}){
  const rect=(x,y,w,h,colour)=>{c.fillStyle=colour;c.fillRect(x,y,w,h);};
  const line=(points,colour,weight=2)=>{
   c.strokeStyle=colour;c.lineWidth=weight;c.beginPath();
@@ -59,9 +59,9 @@ function draw(c,{name,title,site,day,reference,standards=[]}){
  text(name,94,437,69,870,navy,700,serif,true);
  text('for completing the self-study course',96,529,24,870,slate);
  text(title,94,596,43,872,teal,700,sans,true);
- text('Four guided stages including a simulated handover',96,660,23,870,ink);
+ text(practical?practical+' guided lessons and a simulated CCTV network setup':'Four guided stages including a simulated handover',96,660,23,870,ink);
  rect(96,705,869,2,pale);
- text('STANDARDS REFERENCED',96,747,18,850,slate,700);
+ text(practical?'COURSE REFERENCES':'STANDARDS REFERENCED',96,747,18,850,slate,700);
  const refs=[...new Set(standards.map(clean).filter(Boolean))].slice(0,6);
  refs.forEach((value,i)=>{
   const cols=refs.length>3?2:1,rows=Math.ceil(refs.length/cols);

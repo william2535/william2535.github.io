@@ -93,6 +93,7 @@ function mount(root,start,onChange,library,audition){
   if(closed)return;
   const saved=!!info?.saved,outdated=!!info?.outdated,working=!!info?.downloading||operation==='download';
   const total=bytes(info?.bytes),got=bytes(info?.received);
+  const reason=error||message(info?.error);
   const title=info?.title||entry?.title||'';
   const active=document.activeElement;
   const actions=[];
@@ -122,7 +123,7 @@ function mount(root,start,onChange,library,audition){
    actions.push('keep','confirm');
   }else if(saved){
    ui.toggle.setAttribute('aria-checked',String(!!info.selected));
-   if(error||info.error)status(error||message(info.error),'error');
+   if(reason)status(reason,'error');
    else status(info.selected?'Saved offline · Read aloud uses this recording.':'Saved offline · Recording switched off.','saved');
    actions.push('toggle','remove');
   }else if(outdated){
@@ -130,9 +131,9 @@ function mount(root,start,onChange,library,audition){
    if(info.playablePrevious){
     ui.toggle.setAttribute('aria-checked',String(!!info.selected));
     const state=info.selected?'Saved audio plays on matching slides.':'Saved audio is switched off.';
-    status(error||state+(online()?' Update for the latest narration.':' Connect to update.'),error?'error':'saved');
+    status(reason||state+(online()?' Update for the latest narration.':' Connect to update.'),reason?'error':'saved');
     actions.push('toggle');
-   }else status(error||(!online()?'A revised recording is available. Connect to update your previous download.':'A revised recording is available. Update for the latest audio.'),error?'error':'');
+   }else status(reason||(!online()?'A revised recording is available. Connect to update your previous download.':'A revised recording is available. Update for the latest audio.'),reason?'error':'');
    actions.push(online()?'download':'retry','remove');
   }else if(loading&&!info){
    status('Checking course audio…');
@@ -140,10 +141,9 @@ function mount(root,start,onChange,library,audition){
    status(!online()?'Connect to check for this recording.':error||'Couldn’t load the audio catalogue. Try again.','error');
    actions.push('retry');
   }else if(!online()){
-   status('Connect to download this recording. You can play it offline once saved.');
+   status(info.automatic?'Keep this course open. Audio will download when you reconnect.':'Connect to download this recording. You can play it offline once saved.');
    actions.push('retry');
   }else{
-   const reason=error||message(info.error);
    status(reason||notice||(id.includes('--')?'Save just this lesson for instant offline playback.':'Save the whole course for instant, offline playback.'),reason?'error':'');
    actions.push('download');
   }

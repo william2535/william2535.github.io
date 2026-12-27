@@ -21,7 +21,7 @@ const schemes=new Map([
  ['bafe',new Set([...schemePages,'certification','modules','evidence','job-certificates','boundaries'])],
  ['ssaib',new Set([...schemePages,'scope','intruder','video-access','monitoring','fire-crossovers'])]
 ]);
-const general=new Set(['general-eml','general-fire','general-cctv','general-intruder','general-access','general-extinguishers']);
+const general=new Set(['general-eml','general-fire','general-cctv','general-intruder','general-access','general-extinguishers','general-network']);
 const published=new Set([...panels,...general,'standards',...schemes.keys(),...epaFiles.values()]);
 
 // A saved session is a deep copy, including when its edition is still current.

@@ -119,3 +119,15 @@
 .ag-general .ag-exam h1{font-size:clamp(19px,4.8vw,24px);line-height:1.32;margin-top:10px}
 .ag-general .ag-item strong{display:block;color:var(--ag-aqua);margin-top:9px}
 .ag-general .ag-item{background:#111c2a}
+
+/* On a long visit, leave room for the diagram and controls on a phone. */
+.ag-general .ag-map{margin:10px 0;background:#111923;border-radius:14px;border:1px solid #aabbd42e}
+.ag-general .ag-map summary{min-height:44px;padding:12px 11px;font-size:14px;font-weight:700}
+.ag-general .ag-map summary span{float:right;color:var(--ag-aqua);font-size:13px}
+.ag-general .ag-map nav{padding:0 10px 10px;display:grid;gap:5px}
+.ag-general .ag-map h2{font-size:15px;margin:8px 0 4px;color:var(--ag-aqua)}
+.ag-general .ag-map button{justify-content:flex-start;text-align:left;font-size:14px}
+.ag-general .ag-map small{flex:0 0 36px;font-size:13px;color:var(--ag-aqua)}
+.ag-general .ag-map [aria-current]{border-color:var(--ag-gold);color:var(--ag-gold)}
+.ag-general .an-lab.vap-script>.vap-picture-hold{width:76px;max-width:76px}
+@media(max-width:365px){.ag-general .ag-map summary{font-size:13px}.ag-general .ag-map summary span{font-size:12px}}

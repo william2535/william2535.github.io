@@ -115,6 +115,9 @@ const topics={
   stroke('M20 26h4m3 0h5m3 0h5m3 0h4m3 0h2',ink)+dot(36,33,2,red)+stroke('M11 32l-4 4m8 1-2 6m47-11 4 4m-8 1 2 6',red,3)],
  pir:[aqua,fill('M38 29l27-14v30l-27-10Z','#65dbc341')+stroke('M40 32l24-16M40 32h24M40 32l24 13',aqua,1.4)+
   box(14,6,28,41,silver,8)+box(13,6,26,39,white,7)+dot(26,13,2,red)+box(17,20,18,20,'#b9d9df',5)+stroke('M19 26h14m-14 6h14M24 22v16m5-16v16','#eef9ff',1.5)],
+ network:[aqua,stroke('M13 17v10h44V17M35 26v10',aqua,2.5)+box(6,5,19,10,white,3)+box(47,5,20,12,blue,2)+box(50,7,14,7,ink,1)+
+  fill('M10 15q6 12 12 0Z',silver)+dot(16,16,3,ink)+box(16,33,40,15,silver,4)+box(17,33,38,12,'#354964',3)+
+  [21,29,37,45].map(x=>box(x,36,6,5,ink,1)+dot(x+1,37,1,aqua)).join('')],
  cctv:[blue,fill('M15 20a21 21 0 0 0 42 0Z',silver)+fill('M20 20a16 16 0 0 0 32 0Z','#5c718c')+lens(36,29)+box(10,11,52,11,white,4)+box(11,18,50,4,silver)+dot(54,15,2,'#149273')],
  access:[amber,stroke('M16 46V8h34v38',silver,4)+fill('M18 9l24 6v34l-24-5Z','#527ea3')+dot(36,32,2,amber)+box(55,17,10,19,silver)+box(56,18,8,17,ink)+box(58,21,4,3,aqua,1)],
  security:[blue,stroke('M24 22v-3a12 12 0 0 1 24 0v4',white,6)+box(17,20,38,27,'#337ba6',5)+box(17,20,35,24,blue,5)+dot(35,29,4,ink)+box(33,31,4,8,ink)],
@@ -139,6 +142,7 @@ function contents({practice,tools}){
    link('#training/@general/eml','Emergency lighting (EML)','BS 5266-1 · Spot a dark step','light'),
    link('#training/@general/fire','Fire alarms','BS 5839 · Trace a zone mismatch','callpoint'),
    link('#training/@general/cctv','CCTV','BS EN IEC 62676-4 · Check the recording','monitor'),
+   link('#training/@general/network','CCTV networking','IP addresses, LANs, WANs & camera setup','network'),
    link('#training/@general/intruder','Intruder alarms','PD 6662 · Follow a signal','bellbox'),
    link('#training/@general/access','Access control','BS EN 60839 · Check a door release','release'),
    link('#training/@general/extinguishers','Fire extinguishers','BS 5306 · Inspect a fire point','extinguisher')

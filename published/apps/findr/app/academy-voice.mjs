@@ -93,7 +93,7 @@ function createVoice(){
   fallback=voices.find(v=>/^en[-_]gb/i.test(v.lang)&&/enhanced|premium|natural/i.test(v.name))
     ||voices.find(v=>/^en[-_]gb/i.test(v.lang))||voices[0];
  }
- function available(){refresh();return savedAudio()||(chosen==='device'?!!fallback:ready);}
+ function available(){refresh();return savedAudio()||!!recordings.pending(currentRecordingId())||(chosen==='device'?!!fallback:ready);}
  function report(text=''){
   status=text;
   if(typeof document==='undefined')return;
@@ -223,8 +223,8 @@ function createVoice(){
  }
  // A changing display, interrupted download or a new slide in an older pack
  // must never silently change the voice partway through a course.
- function offerAlternative(text,ticket,notice){
-  active=false;
+ function offerAlternative(text,ticket,notice,waiting=false){
+  active=waiting;
   alternate=valid(chosen)&&ready?voiceName():fallback?'device voice':'';
   if(alternate)fastAction=()=>{if(ticket===serial)void speak(text,true,origin,true);};
   report(notice);
@@ -286,7 +286,22 @@ function createVoice(){
   const ticket=serial,words=speechText(text);
   refresh();
   if(!useAlternative){
-   const options=recordingOptions(),course=currentRecordingId();
+   const course=currentRecordingId(),pending=recordings.pending(course);
+   // A tap can arrive before the first download finishes. Unlock on that
+   // gesture, then play only if the learner is still on the same passage.
+   if(pending&&!savedAudio()){
+    offerAlternative(text,ticket,'Getting course audio…',true);
+    try{await Promise.all([unlock(),pending]);}catch{}
+    if(ticket!==serial)return;
+    fastAction=null;alternate='';
+    if(currentRecordingId()!==course||globalThis.document?.hidden){stop();return;}
+    if(!savedAudio()){
+     offerAlternative(text,ticket,'Course audio unavailable. Open Narrator to retry.');
+     return;
+    }
+    report();
+   }
+   const options=recordingOptions();
    if(options.length){
     if(enabled)recordingCourse=course;
     return playSaved(options,text,ticket);
@@ -389,6 +404,8 @@ function createVoice(){
     <button type="button" data-av="preview-${id}">${previewing===id?'Stop':'▶ Preview'}</button>
     <button type="button" data-av="use-${id}" aria-pressed="${selected(id)}" ${!canUse?'disabled':''}>${selected(id)?'Selected':'Use'}</button></div>`;
   dialog.innerHTML=`<header><div><small>FINDR ACADEMY</small><h2 id="av-title">Choose a narrator</h2></div><button type="button" aria-label="Close narrator settings" data-av="close">✕</button></header>
+   <label class="av-auto">Auto-download course audio <input type="checkbox" role="switch" data-av="auto" ${recordings.automatic()?'checked':''}></label>
+   <small>Opening a course saves its audio and can use mobile data. Cancel or remove a recording to stop it downloading again.</small>
    <div data-av-course></div>
    ${lessonAvailable?'<div data-av-unit></div>':''}
    <h3>Other voices</h3>
@@ -457,7 +474,8 @@ function createVoice(){
    catch{message='Could not remove the pack. Try again.';}
   }else if(cmd.startsWith('use-')&&(id==='device'||(valid(id)&&ready))){
    const course=currentRecordingId();
-   if(recordings.selected(course))recordings.select(course,false);
+   void recordings.cancel(course);
+   recordings.select(course,false);
    if(recordings.selected(currentLessonRecordingId()))recordings.select(currentLessonRecordingId(),false);
    recordingCourse='';chosen=id;save();
    if(id==='device'&&ready)engine.destroy();else prepare();
@@ -489,6 +507,10 @@ function createVoice(){
    document.body.append(dialog);
    dialog.addEventListener('click',e=>{const b=e.target.closest('button[data-av]');if(b&&!b.disabled&&!b.dataset.rec)void choose(b.dataset.av);});
    dialog.addEventListener('change',e=>{
+    if(e.target.dataset.av==='auto'){
+     recordings.setAutomatic(e.target.checked);
+     if(e.target.checked)recordings.ensureCourse(currentRecordingId());
+    }
     if(e.target.dataset.av==='speed'){setSpeed(Number(e.target.value));renderDialog();}
    });
    dialog.addEventListener('close',()=>{unmountDialog?.();unmountDialog=null;stop();update();const fn=redraw;redraw=null;if(fn)fn();else if(enabled&&current&&origin?.isConnected)speak(current,false,origin);});
@@ -509,7 +531,19 @@ function createVoice(){
   refresh();
   if(typeof MutationObserver!=='undefined'&&document.body?.querySelectorAll){
    const mounts=new Map();
+   const marker='[data-recording-course],[data-recording-panel],[data-recording-unit]';
+   let opened='';
+   function watchCourse(){
+    // Only rendered lessons or overviews qualify. A catalogue, preview
+    // picker or imported panel cannot start a transfer from a URL alone.
+    const id=currentRecordingId();
+    if(!id||!document.querySelector(marker)){opened='';return;}
+    if(opened===id)return;
+    opened=id;
+    recordings.ensureCourse(id);
+   }
    function attach(){
+    watchCourse();
     for(const [el,leave] of mounts)if(!el.isConnected){leave();mounts.delete(el);}
     for(const el of document.querySelectorAll('[data-recording-course]')){
      if(mounts.has(el))continue;
@@ -520,10 +554,16 @@ function createVoice(){
    }
    const observer=new MutationObserver(events=>{
     if([...mounts.keys()].some(el=>!el.isConnected)||events.some(event=>
-     [...event.addedNodes].some(el=>el.nodeType===1&&(el.hasAttribute('data-recording-course')||el.querySelector('[data-recording-course]')))))attach();
+     [...event.addedNodes].some(el=>el.nodeType===1&&(el.matches(marker)||el.querySelector(marker)))))attach();
    });
    observer.observe(document.body,{subtree:true,childList:true});attach();
-   window.addEventListener('hashchange',()=>{recordings.prime(activeRecording());});
+   window.addEventListener('hashchange',()=>{watchCourse();recordings.prime(activeRecording());});
+   window.addEventListener('online',async()=>{
+    const id=currentRecordingId();
+    if(!id||id!==opened)return;
+    try{await recordings.pending(id);}catch{}
+    if(id===currentRecordingId())recordings.ensureCourse(id);
+   });
   }
   engine.installed().then(v=>{ready=v;if(!ready)chosen='device';}).catch(()=>{chosen='device';}).finally(()=>{loaded=true;renderDialog();});
   synth?.addEventListener?.('voiceschanged',()=>{

@@ -9,6 +9,7 @@
 @import url("./academy-studio.css");
 @import url("./academy-catalogue.css");
 @import url("./academy-general.css");
+@import url("./academy-network-lab.css");
 
 body.fa-studying{overflow:hidden}
 body.fa-studying > .header,body.fa-studying > footer{visibility:hidden}

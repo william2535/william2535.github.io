@@ -12,15 +12,23 @@ const scope='FINDR records self-study on this device. Completion gives no profes
 export function checkPass(course,record,topic){
  return !!(record&&record.edition===edition&&record.topic===topic&&Number.isSafeInteger(record.time)&&record.time>0&&record.time<=8640000000000000&&
   typeof record.serial==='string'&&/^[A-F0-9]{8}$/.test(record.serial)&&
-  Array.isArray(record.picks)&&record.picks.length===course.exam.length&&record.picks.length===5&&
-  course.exam.every((q,i)=>q.correct===record.picks[i]));
+  Array.isArray(record.picks)&&record.picks.length===5&&
+  (course.exam.length===5?course.exam.every((q,i)=>q.correct===record.picks[i]):
+    course.exam.length===5*course.questionsPerSkill&&[0,1,2,3,4].every(i=>{
+     const answer=record.picks[i];
+     return Number.isInteger(answer?.id)&&Math.floor(answer.id/course.questionsPerSkill)===i&&course.exam[answer.id].correct===answer.value;
+    })));
 }
 export function createGeneralCheck(course,topic){
  const key='findr.general.pass.'+topic;
  let pass=null,run=null,stored=true;
  try{const r=JSON.parse(localStorage.getItem(key));if(checkPass(course,r,topic))pass=r;}catch{}
  function start(){
-  const list=course.exam.map((q,i)=>({q,i,order:orders[randomIndex(orders.length)]}));
+  // Longer courses offer several new scenarios per skill. Sample every skill on each attempt.
+  const list=Array.from({length:5},(_,i)=>{
+   const id=course.questionsPerSkill?course.questionsPerSkill*i+randomIndex(course.questionsPerSkill):i;
+   return {q:course.exam[id],id,i,order:orders[randomIndex(orders.length)]};
+  });
   for(let i=list.length-1;i>0;i--){const j=randomIndex(i+1);[list[i],list[j]]=[list[j],list[i]];}
   run={list,at:0,picks:[],score:0};
  }
@@ -32,7 +40,9 @@ export function createGeneralCheck(course,topic){
   if(run.picks[item.i]===item.q.correct)run.score++;
   if(++run.at===run.list.length&&run.score===run.list.length&&!pass){
    const serial=Array.from(crypto.getRandomValues(new Uint8Array(4)),x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
-   const r={edition,topic,serial,time:Date.now(),picks:[...run.picks]};
+   const picks=[...run.picks];
+   if(course.questionsPerSkill)for(const {i,id} of run.list)picks[i]={id,value:run.picks[i]};
+   const r={edition,topic,serial,time:Date.now(),picks};
    if(checkPass(course,r,topic)){
     pass=r;
     try{localStorage.setItem(key,JSON.stringify(r));}catch{stored=false;}
@@ -56,8 +66,8 @@ export function createGeneralCheck(course,topic){
   if(!name||name.length>54){status.textContent='Enter your name, up to 54 characters.';input.focus();return;}
   try{
    const reference='FDR-'+topic.slice(0,4).toUpperCase()+'-'+pass.serial;
-   const standards=course.refs.map(r=>r[1].split(' · ')[0]).filter(s=>/^(?:BS|PD) /.test(s)).slice(0,6);
-   const blob=certificatePDF({title:course.title,site:course.site,name,reference,day:stamp(pass),standards});
+   const standards=topic==='network'?[...new Set(course.refs.map(r=>r[1].split(' · ')[0]))].slice(0,6):course.refs.map(r=>r[1].split(' · ')[0]).filter(s=>/^(?:BS|PD) /.test(s)).slice(0,6);
+   const blob=certificatePDF({title:course.title,site:course.site,name,reference,day:stamp(pass),standards,practical:topic==='network'?course.steps.length:0});
    const a=document.createElement('a'),url=URL.createObjectURL(blob);
    a.href=url;a.download='FINDR-'+topic+'-certificate.pdf';a.rel='noopener';a.target='_blank';
    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
