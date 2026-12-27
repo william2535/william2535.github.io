@@ -1,3 +1,4 @@
+import {recordingSlot,currentRecordingId} from './academy-recording-route.mjs';
 import {voiceBar,tutorVoice} from './academy-voice.mjs';
 
 // The existing question pack, lesson copy, sources, scoring and attempt
@@ -287,6 +288,7 @@ function draw(where=''){
  <h2 tabindex="-1">${esc(title)}</h2>
  <div class="ep-art">${nodes}</div><p>${esc(text)}</p>
  ${voiceBar(speech)}
+ ${index===0?recordingSlot(currentRecordingId()):''}
  <div class="ep-job"><strong>Visit notes · Fictional site</strong><p>${esc(brief)}</p></div>
  <fieldset class="ep-try"><legend>${prompt}</legend>${lines}</fieldset>
  ${touched?`<div tabindex="-1" role="status" class="ep-feedback ${found?'ep-confirm':''}">${esc(feedback)}</div>`:''}

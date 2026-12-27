@@ -1,3 +1,4 @@
+@import url("./academy-recording-ui.css");
 .av-bar,.av-download,.av-dialog header,.av-dialog label{display:flex;align-items:center;flex-wrap:wrap;gap:7px;justify-content:space-between}
 .av-bar{margin:9px 0 14px;justify-content:flex-start}
 .av-bar [data-av-status]:empty,.av-message:empty{display:none}
@@ -32,3 +33,9 @@ body .av-dialog :is(button[data-av=install],button[data-av=done]){width:100%;bac
  .av-option>div{min-width:75px}
 }
 body [data-av-status] button[data-voice=fast]{display:inline-flex;align-items:center;width:auto;min-height:40px;padding:7px 10px;margin:4px 6px;background:#152824;color:#95eed2;border:1px solid #458873;border-radius:10px;cursor:pointer;font:650 13px/1.2 system-ui,sans-serif}
+
+.av-rec-demo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.av-rec-demo small{flex:1 1 110px}
+.av-dialog h3{font-size:17px;color:#fff;border-top:1px solid #ffffff22;margin:0;padding:15px 0 0}
+.av-dialog [data-av-course] .acr-course{margin-bottom:9px}
+.av-dialog [data-av-course] .acr-course select{max-width:100%}

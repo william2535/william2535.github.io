@@ -43,18 +43,82 @@ const symbols={
  practice:'M4 12a8 8 0 1 0 16 0 8 8 0 0 0-16 0 M10 9l5 3-5 3z',
  tools:'M12 4H4v16h16v-8 M9 15l1-4 9-9 3 3-9 9z',
  arrow:'M9 5l7 7-7 7',down:'M5 9l7 7 7-7',close:'M6 6l12 12M6 18L18 6',
- light:'M3 8h18v7H3z M7 11.5h4 M17 11.5h.3 M6 18l-1 2 M12 18v3 M18 18l1 2 M12 4v1',
- extinguisher:'M10 8h5l2 3v10H8V11z M12 8V4h5 M12 4l4-2 M8 14h9 M11 4H8Q4 4 4 9v4 M3 16l1-3 1 3z',
  profile:'M8 7a4 4 0 1 0 8 0 4 4 0 0 0-8 0 M4 21v-2a8 5 0 0 1 16 0v2z',
  search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0 M15 15l6 6',
  audio:'M3 14v-3a9 9 0 0 1 18 0v3 M3 13h4v7H5a2 2 0 0 1-2-2z M21 13h-4v7h2a2 2 0 0 0 2-2z'
 };
 export const icon=id=>`<svg class="ac-icon ac-${id}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${symbols[id]}"/></svg>`;
 const groupNames=[['general','General'],['standards','British Standards'],['schemes','BAFE & SSAIB'],['epa','EPA quizzes'],['practice','Practice'],['tools','Create & share']];
-function link(href,label,note='',symbol){
- return `<a class="ac-row" href="${esc(href)}">${symbol?icon(symbol):''}<span>${esc(label)}${note?`<small>${esc(note)}</small>`:''}</span>${icon('arrow')}</a>`;
+// Compact diagrams travel with the catalogue, including fully offline visits.
+// Labels are on the link. The thumbnail is decorative and never steals focus.
+const amber='#ffcf57',red='#ff675f',aqua='#63e1c0',blue='#73bfff',white='#eef5fb',silver='#aabdd2',ink='#101825';
+const fill=(d,colour=white)=>`<path fill="${colour}" d="${d}"/>`;
+const stroke=(d,colour=white,size=2)=>`<path d="${d}" fill="none" stroke="${colour}" stroke-width="${size}"/>`;
+const box=(x,y,w,h,c=white,r=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+const dot=(x,y,r,c=white)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const lens=(x,y)=>dot(x,y,10,ink)+dot(x,y,7,'#345c82')+dot(x,y,5,ink)+dot(x-2,y-2,2,'#b1f5ff');
+const tick=(x,y)=>dot(x,y,10,'#19a579')+stroke(`M${x-5} ${y}l4 4 6-8`,white,3);
+const sheet=box(19,8,31,38,silver)+box(17,6,31,38)+stroke('M23 15h16M23 21h19M23 26h16M23 31h10','#62768d',2.5);
+const flame=fill('M40 40C29 37 29 29 35 22c0 3 1 4 3 5C35 20 42 17 40 12c10 8 14 23 0 28',red)+fill('M40 40q-7-4 2-13 6 11-2 13',amber);
+const pad=box(18,6,35,43,silver,5)+box(17,5,35,41,white,5)+box(21,10,27,10,ink)+box(23,12,23,6,aqua,1)+
+ [0,1,2,3].map(i=>[0,1,2].map(j=>box(23+j*8,23+i*5,6,3,i===3&&j===2?'#2eaa80':'#485762',1)).join('')).join('');
+const topics={
+ light:[aqua,box(9,10,54,34,silver,4)+box(9,8,54,34,white,4)+box(12,11,48,28,'#128968')+
+  stroke('M33 15h-9v20h9M42 25h13m-5-6 6 6-6 6',white,3)+dot(33,17,2.7)+stroke('M38 24l-6-3-5 6 6 2 4 6M29 27l-4 6-6 2M31 21l-6 1-4 4',white,3)],
+ extinguisher:[red,stroke('M39 13H26Q16 13 16 25v8',ink,5)+stroke('M39 12H26Q17 12 17 24v8',silver)+
+  box(13,29,7,12,ink)+box(35,10,8,9,silver)+stroke('M39 9l14-4m-14 5 15 3',red,3)+box(27,15,24,34,'#c13b42',8)+
+  box(27,15,19,33,'#ff514a',8)+box(27,44,24,5,'#38485a')+box(30,22,17,15)+box(31,23,15,4,ink)+stroke('M33 30h10m-10 3h6','#536073',1.5)+dot(32,12,4,ink)+dot(32,12,2,aqua)],
+ standards:[amber,fill('M8 13q10-6 28 1 16-7 28-1v32q-12-5-28 0-18-5-28 0Z',amber)+
+  fill('M11 8q15-3 25 3v30q-14-7-25-2Z')+fill('M36 11q10-6 25-3v31q-11-5-25 2Z','#d1dfee')+
+  stroke('M36 11v30M17 15l13 2m-13 4 13 2m-13 4 9 1m16-11 13-2m-13 8 13-2m-13 8 9-1','#62738a')+fill('M48 7h7v12l-4-3-3 4Z',red)],
+ basics:[blue,box(16,12,30,35,blue)+sheet+dot(47,30,12,ink)+stroke('M54 38l8 8',amber,5)+dot(47,30,10,amber)+dot(47,30,7,'#34465d')+stroke('M43 29q1-3 4-3')],
+ fire:[red,box(11,10,49,36,silver,4)+box(11,8,49,35,white,4)+box(15,12,41,21,ink)+box(29,17,23,10,'#3486ac',1)+
+  stroke('M32 20h15m-15 4h9','#cafaff',1.5)+dot(20,17,2,red)+dot(20,23,2,amber)+dot(20,29,2,aqua)+box(16,36,10,4,red,1)+box(30,36,10,4,'#50657a',1)+box(44,36,10,4,'#50657a',1)],
+ evacuation:[amber,fill('M22 30h9l3 15h-8Z',silver)+box(10,19,24,14,red,4)+fill('M24 19l21-12v38L24 33Z')+
+  box(43,6,5,40,red)+stroke('M53 20q6 6 0 12m5-18q11 12 0 24',amber,3)],
+ lighting:[amber,fill('M19 24h34l13 22H6Z','#f9d54a30')+box(11,11,50,14,silver,4)+box(10,9,52,12,white,4)+
+  box(15,13,36,4,'#ffe177')+dot(56,15,2,'#24996f')+stroke('M23 30l-5 9m18-9v12m13-12 5 9',amber,3)],
+ intruder:[aqua,pad+stroke('M57 14q6 6 0 12m4-18q11 12 0 24',aqua)],
+ video:[blue,stroke('M30 27v13H14m0-6v12',silver,5)+
+  '<g transform="rotate(14 36 24)">'+box(12,13,43,20,silver,4)+box(14,14,40,15)+box(45,13,13,20,ink,4)+
+  dot(52,23,5,'#3d8fc3')+dot(52,23,3,ink)+dot(51,22,1)+fill('M9 10h54l-6 6H13Z')+dot(20,24,2,'#12bb80')+'</g>'],
+ doors:[aqua,box(14,5,26,44,silver,5)+box(15,6,24,42,ink,5)+box(22,10,10,3,aqua)+
+  stroke('M22 25q5-5 10 0m-13-4q8-8 16 0m-10 7 4 0',aqua)+
+  '<g transform="rotate(-13 47 33)">'+box(32,22,30,22,white,3)+box(32,26,30,5,'#348596',0)+dot(39,37,3,blue)+stroke('M45 36h10m-10 3h7','#587294',1.5)+'</g>'],
+ suppression:[blue,box(11,6,50,9,'#bd4145')+box(11,6,50,5,red)+box(29,13,14,6,silver)+
+  stroke('M28 19q0 12 8 12t8-12M28 32h16',white,3)+box(34,19,4,11,red)+stroke('M27 35l-9 7m15-5-3 9m9-9 3 9m3-11 9 7',blue,3)],
+ handover:[aqua,box(16,6,35,43,'#ba863a',4)+box(19,9,29,36)+box(26,4,15,8,silver)+stroke('M24 19h18m-18 5h12m-12 6h8','#556b80')+tick(48,36)],
+ bafe:[red,box(14,10,36,35,amber)+box(12,8,36,35)+stroke('M18 15h18m-18 6h11m-11 6h8','#697b90')+
+  fill('M42 30h14l5 17-8-3-4 6-6-7-7 3Z','#b13f4b')+dot(48,25,13,ink)+'<g transform="translate(18 5) scale(.75)">'+flame+'</g>'],
+ ssaib:[blue,fill('M36 4q11 7 22 7 0 29-22 39Q14 40 14 11q11 0 22-7Z')+
+  fill('M36 9q8 5 17 6-1 20-17 30Q20 35 19 15q9-1 17-6Z','#25789c')+
+  fill('M36 9q8 5 17 6-1 20-17 30Z','#216283')+stroke('M26 26l7 7 13-15',aqua,4)],
+ epa:[amber,fill('M18 22h36v13q-18 12-36 0Z',silver)+fill('M6 19l30-13 30 13-30 13Z',white)+
+  stroke('M36 19l23 7v12',amber,3)+dot(36,19,3,'#728198')+fill('M59 34l-4 11h8Z',amber)],
+ health:[amber,fill('M12 35a24 24 0 0 1 48 0Z','#ffbc2e')+fill('M13 33q3-16 15-18l3 18Z','#ffdf6d')+
+  stroke('M29 30l-3-15m17 15 3-15','#cd7d16',3)+box(31,7,10,24,'#ffe179',4)+box(8,33,56,9,'#ce7d1c',4)+box(7,32,58,6,amber,3)],
+ env:[aqua,fill('M22 41Q10 17 54 7q7 39-32 34Z','#64d89e')+fill('M22 41L54 7q7 39-32 34Z','#359667')+
+  stroke('M15 46l30-27M33 29v-9m0 10h11','#d2ffe5',3)+fill('M55 23q-14 17 0 21 14-4 0-21Z',blue)+stroke('M52 37q0 3 3 3')],
+ detector:[red,fill('M13 16h46l-5 18q-18 11-36 0Z',silver)+box(11,13,50,11,white,5)+box(18,29,36,7,white,3)+
+  stroke('M20 26h4m3 0h5m3 0h5m3 0h4m3 0h2',ink)+dot(36,33,2,red)+stroke('M11 32l-4 4m8 1-2 6m47-11 4 4m-8 1 2 6',red,3)],
+ pir:[aqua,fill('M38 29l27-14v30l-27-10Z','#65dbc341')+stroke('M40 32l24-16M40 32h24M40 32l24 13',aqua,1.4)+
+  box(14,6,28,41,silver,8)+box(13,6,26,39,white,7)+dot(26,13,2,red)+box(17,20,18,20,'#b9d9df',5)+stroke('M19 26h14m-14 6h14M24 22v16m5-16v16','#eef9ff',1.5)],
+ cctv:[blue,fill('M15 20a21 21 0 0 0 42 0Z',silver)+fill('M20 20a16 16 0 0 0 32 0Z','#5c718c')+lens(36,29)+box(10,11,52,11,white,4)+box(11,18,50,4,silver)+dot(54,15,2,'#149273')],
+ access:[amber,stroke('M16 46V8h34v38',silver,4)+fill('M18 9l24 6v34l-24-5Z','#527ea3')+dot(36,32,2,amber)+box(55,17,10,19,silver)+box(56,18,8,17,ink)+box(58,21,4,3,aqua,1)],
+ security:[blue,stroke('M24 22v-3a12 12 0 0 1 24 0v4',white,6)+box(17,20,38,27,'#337ba6',5)+box(17,20,35,24,blue,5)+dot(35,29,4,ink)+box(33,31,4,8,ink)],
+ combined:[amber,box(12,6,22,19,'#f45b54',4)+box(37,6,22,19,'#339f7e',4)+box(12,28,22,19,'#318fc0',4)+box(37,28,22,19,amber,4)+
+  '<g transform="translate(11 8) scale(.3)">'+flame+'</g>'+stroke('M42 15l4 5 8-10',white,3)+dot(23,37,6)+dot(23,37,4,ink)+dot(22,36,1)+stroke('M42 37h12m-6-6v12',ink,3)]
+};
+function thumbnail(topic){
+ const [tone,art]=topics[topic];
+ return `<svg class="ac-picture ac-${topic}" aria-hidden="true" viewBox="0 0 72 54" width="56" height="42" stroke-linecap="round" stroke-linejoin="round">
+ <rect width="72" height="54" fill="${tone}" fill-opacity=".095"/>${art}</svg>`;
 }
-const epaPages=[['advanced-fess-health-safety','Health & safety'],['fess-practice-env','Environment'],['fess-practice-fire','Fire detection'],['fess-practice-intruder','Intruder alarms'],['fess-practice-cctv','CCTV'],['fess-practice-access','Access control'],['fess-practice-security','Security'],['fess-practice-combined','Combined practice']];
+
+function link(href,label,note='',topic){
+ return `<a class="ac-row" href="${esc(href)}">${thumbnail(topic)}<span>${esc(label)}${note?`<small>${esc(note)}</small>`:''}</span>${icon('arrow')}</a>`;
+}
+const epaPages=[['advanced-fess-health-safety','Health & safety','health'],['fess-practice-env','Environment'],['fess-practice-fire','Fire detection','detector'],['fess-practice-intruder','Intruder alarms','pir'],['fess-practice-cctv','CCTV'],['fess-practice-access','Access control'],['fess-practice-security','Security'],['fess-practice-combined','Combined practice']];
 const bsTopics=[['basics','Choosing a standard'],['fire','Fire alarms'],['evacuation','Evacuation systems'],['lighting','Emergency lighting'],['intruder','Intruder alarms'],['video','CCTV'],['doors','Access control'],['suppression','Sprinklers & extinguishers'],['handover','Handover']];
 const rows=items=>'<div class="ac-rows">'+items.join('')+'</div>';
 function contents({practice,tools}){
@@ -64,10 +128,10 @@ function contents({practice,tools}){
    link('#training/@general/extinguishers','Fire extinguishers','Check labels, access and service evidence','extinguisher')
   ]),
   standards:link('#training/@standards','British Standards revision','All nine modules and mock assessment','standards')+
-   rows(bsTopics.map(([id,label])=>link('#training/@standards/'+id,label))),
-  schemes:rows([link('#training/@schemes/bafe','BAFE revision','Certification, service scope and handover','schemes'),
-   link('#training/@schemes/ssaib','SSAIB revision','Security systems, monitoring and fire interfaces','schemes')]),
-  epa:link('./fess-revision-course.html','EPA revision','All subjects and mock practice','epa')+rows(epaPages.map(([href,name])=>link('./'+href+'.html',name))),
+   rows(bsTopics.map(([id,label])=>link('#training/@standards/'+id,label,'',id))),
+  schemes:rows([link('#training/@schemes/bafe','BAFE revision','Certification, service scope and handover','bafe'),
+   link('#training/@schemes/ssaib','SSAIB revision','Security systems, monitoring and fire interfaces','ssaib')]),
+  epa:link('./fess-revision-course.html','EPA revision','All subjects and mock practice','epa')+rows(epaPages.map(([href,name,topic])=>link('./'+href+'.html',name,'',topic||href.split('-').at(-1)))),
   practice,tools
  };
 }

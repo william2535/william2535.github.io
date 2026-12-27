@@ -1,3 +1,6 @@
+import {recordings} from './academy-recordings.mjs';
+import {currentRecordingId} from './academy-recording-route.mjs';
+import {mountRecording,mountRecordingLibrary} from './academy-recording-ui.mjs';
 import {NEURAL_BYTES, NEURAL_VOICES, createNeuralNarrator} from './academy-neural.mjs';
 
 const pref='findr.academy.speech.v1';
@@ -25,7 +28,8 @@ function createVoice(){
  let message='',status='',serial=0,active=false,context=null,sources=new Set(),sample=null;
  let last='',current='',utterance=null,previewing='',fallback=null;
  // 0.47.48 stored quick:true. It must never override a chosen narrator.
- let playTimer,interruptResume,fastAction;
+ let playTimer,interruptResume,fastAction,unmountDialog;
+ const savedAudio=()=>recordings.selected(currentRecordingId());
  const voiceName=()=>NEURAL_VOICES.find(v=>v.id===chosen)?.name||'Narrator';
  function save(){try{localStorage.setItem(pref,JSON.stringify({id:chosen,rate}));}catch{}}
  function refresh(){
@@ -33,7 +37,7 @@ function createVoice(){
   fallback=voices.find(v=>/^en[-_]gb/i.test(v.lang)&&/enhanced|premium|natural/i.test(v.name))
     ||voices.find(v=>/^en[-_]gb/i.test(v.lang))||voices[0];
  }
- function available(){refresh();return chosen==='device'?!!fallback:ready;}
+ function available(){refresh();return savedAudio()||(chosen==='device'?!!fallback:ready);}
  function report(text=''){
   status=text;
   if(typeof document==='undefined')return;
@@ -61,6 +65,7 @@ function createVoice(){
  }
  // Only prepare after a narrator action, never from browsing the catalogue.
  function prepare(){
+  if(savedAudio()){recordings.prime(currentRecordingId());return;}
   if(ready&&valid(chosen)&&!globalThis.document?.hidden)void engine.warm(chosen,speechText(current),rate);
  }
  async function unlock(){
@@ -101,10 +106,37 @@ function createVoice(){
    if(!live())return;
    if(e?.error){failed();return;}
    clearTimeout(playTimer);utterance=null;active=false;
-   if(previewing==='device'){previewing='';renderDialog();}
+   if(previewing==='device'){previewing='';previewEnded('device');}
   };
   guard(6000);
   try{synth.speak(u);}catch{failed();}
+ }
+ // Unlock inside the learner's tap, before the first asynchronous cache
+ // read. A slide change invalidates both pending decoding and playing audio.
+ async function playSaved(id,text,ticket){
+  try{
+   const [bytes]=await Promise.all([recordings.passage(id,text),unlock()]);
+   if(serial!==ticket)return true;
+   if(!bytes)return false;
+   const buffer=await context.decodeAudioData(bytes);
+   if(ticket!==serial)return true;
+   if(!recordings.selected(id)||currentRecordingId()!==id){stop();return true;}
+   const node=context.createBufferSource();
+   node.buffer=buffer;node.playbackRate.value=rate;node.connect(context.destination);
+   node.onended=()=>{
+    sources.delete(node);
+    if(serial!==ticket)return;
+    clearTimeout(playTimer);active=false;report();
+   };
+   sources.add(node);node.start();
+   playTimer=setTimeout(()=>{if(ticket===serial)stop();},Math.ceil((buffer.duration/rate+5)*1000));
+   return true;
+  }catch{
+   if(ticket!==serial)return true;
+   stop();
+   report('Couldn’t play this recording. Tap Replay or check Course audio in Narrator.');
+   return true;
+  }
  }
  async function speak(text,once=false){
   if(!once)current=text;
@@ -113,6 +145,15 @@ function createVoice(){
   stop();last=text;active=true;
   const ticket=serial,words=speechText(text);
   refresh();
+  const course=currentRecordingId();
+  if(recordings.selected(course)){
+   if(await playSaved(course,text,ticket)||serial!==ticket)return;
+   // Bespoke input or a changing panel reading is not pre-authored.
+   if(chosen==='device'&&!fallback){
+    active=false;last='';
+    report('This live reading is text only. Choose an additional voice in Narrator to hear it.');return;
+   }
+  }
   if(chosen==='device'){device(words,ticket);return;}
   if(!ready){
    active=false;last='';
@@ -179,22 +220,29 @@ function createVoice(){
  function renderDialog(){
   if(!dialog?.open)return;
   const restore=document.activeElement?.dataset?.av;
-  const selected=id=>id===chosen;
+  const course=currentRecordingId();
+  const selected=id=>id===chosen&&!recordings.selected(course);
+  unmountDialog?.();unmountDialog=null;
   const option=(id,name,description,canUse)=>`<div class="av-option ${selected(id)?'selected':''}"><div><strong>${esc(name)}</strong><small>${esc(description)}</small></div>
     <button type="button" data-av="preview-${id}">${previewing===id?'Stop':'▶ Preview'}</button>
     <button type="button" data-av="use-${id}" aria-pressed="${selected(id)}" ${!canUse?'disabled':''}>${selected(id)?'Selected':'Use'}</button></div>`;
   dialog.innerHTML=`<header><div><small>FINDR ACADEMY</small><h2 id="av-title">Choose a narrator</h2></div><button type="button" aria-label="Close narrator settings" data-av="close">✕</button></header>
-   ${fallback?option('device','Device voice',fallback.name+' · Fastest start',true):''}
-   <p>Emma and George read offline. Your chosen voice stays selected while it prepares.</p>
+   <div data-av-course></div>
+   <div class="av-rec-demo"><button type="button" data-av="preview-course">${previewing==='course'?'Stop':'▶ Preview course voice'}</button><small>Hear a sample before downloading.</small></div>
+   <h3>Other voices</h3>
+   ${fallback?option('device','Device voice',fallback.name,true):''}
+   <p>Emma and George read offline. Your chosen voice stays selected while it prepares. ${course?'Choosing another voice switches off this course’s recording.':'Saved course recordings take priority when switched on.'}</p>
    ${NEURAL_VOICES.map(v=>option(v.id,v.name,'British English',ready)).join('')}
    ${ready?'<div class="av-download"><strong>✓ Available offline</strong><button type="button" data-av="remove">Remove pack</button></div>':
     downloading?`<div class="av-download"><strong id="av-percent">Downloading ${progress}%</strong><button type="button" data-av="cancel">Cancel</button></div><progress max="100" value="${progress}" aria-label="Narrator download"></progress>`:
     `<button type="button" data-av="install" ${loaded?'':'disabled'}>${loaded?'Download both voices · '+Math.round(NEURAL_BYTES/1e6)+' MB':'Checking device…'}</button>`}
    <p class="av-message" role="status">${esc(message)}</p>
    <label>Reading speed <select data-av="speed">${speeds.map(x=>`<option value="${x}" ${rate===x?'selected':''}>${x}×</option>`).join('')}</select></label>
-   <small>Speech stays on this device. Clearing browser data removes the pack.</small>
-   <details><summary>Voice technology</summary>Kokoro 82M · ONNX Runtime Web · phonemizer. Downloaded from Hugging Face and jsDelivr.</details>
+   <small>Clearing your browser data removes saved recordings and voice packs.</small>
+   <details><summary>Voice technology</summary>Course recordings use Supertonic 2, M3. Optional voices use Kokoro 82M · ONNX Runtime Web · phonemizer. Downloaded from Hugging Face and jsDelivr.</details>
    <button type="button" data-av="done">Done</button>`;
+  const slot=dialog.querySelector('[data-av-course]');
+  unmountDialog=course?mountRecording(slot,course,audioChanged):mountRecordingLibrary(slot,audioChanged);
   if(restore)dialog.querySelector(`[data-av="${restore}"]`)?.focus({preventScroll:true});
  }
  async function install(){
@@ -205,12 +253,18 @@ function createVoice(){
    await engine.install((n,total)=>{
     progress=Math.min(99,Math.floor(n*100/total));
     const el=dialog?.querySelector('#av-percent');
-    if(el){el.textContent='Downloading '+progress+'%';dialog.querySelector('progress').value=progress;}
+    if(el){el.textContent='Downloading '+progress+'%';dialog.querySelector('progress[aria-label="Narrator download"]').value=progress;}
    },controller.signal);
    ready=true;chosen=NEURAL_VOICES[0].id;save();prepare();
    message='Ready. Select either voice, then tap Read aloud in a lesson.';
   }catch(e){message=controller.signal.aborted?'Download cancelled.':e.message||'Download failed. Check your connection and free space.';}
   finally{downloading=null;renderDialog();}
+ }
+ // A sample can end while the learner is choosing a course in the
+ // native picker. Keep that element mounted until the selection is made.
+ function previewEnded(id){
+  const button=dialog?.querySelector('[data-av="preview-'+id+'"]');
+  if(button)button.textContent=id==='course'?'▶ Preview course voice':'▶ Preview';
  }
  async function choose(cmd){
   if(cmd==='done'||cmd==='close'){dialog.close();return;}
@@ -223,23 +277,32 @@ function createVoice(){
    try{await engine.remove();ready=false;chosen='device';enabled=enabled&&!!fallback;save();message='Voice pack removed.';}
    catch{message='Could not remove the pack. Try again.';}
   }else if(cmd.startsWith('use-')&&(id==='device'||(valid(id)&&ready))){
+   const course=currentRecordingId();
+   if(recordings.selected(course))recordings.select(course,false);
    chosen=id;save();
    if(id==='device'&&ready)engine.destroy();else prepare();
    const name=id==='device'?'Device voice':voiceName();
    message=name+' selected. '+(enabled&&current?'Tap Done to continue.':'Tap Read aloud in a lesson to listen.');
   }else if(cmd.startsWith('preview-')&&!same){
    if(id==='device'){previewing=id;active=true;device(preview,serial);}
-   else if(valid(id)){
-    const audio=sample=new Audio(new URL('./academy-'+id+'.mp3',import.meta.url).href);
+   else if(id==='course'||valid(id)){
+    const audio=sample=new Audio(new URL(id==='course'?'./academy-course-preview.mp3':'./academy-'+id+'.mp3',import.meta.url).href);
     previewing=id;audio.playbackRate=rate;
-    audio.onended=()=>{if(sample===audio){stop();renderDialog();}};
+    audio.onended=()=>{if(sample===audio){stop();previewEnded(id);}};
     try{await audio.play();}catch{if(sample===audio){stop();message='Preview unavailable. Try again once the app has updated.';}}
    }
   }
   renderDialog();
  }
+ function audioChanged(id,selected){
+  if(id!==currentRecordingId())return;
+  stop();
+  if(selected)recordings.prime(id);
+  if(dialog?.open){message='';renderDialog();}
+  else update();
+ }
  function open(callback){
-  stop();refresh();redraw=callback;prepare();
+  stop();refresh();redraw=callback;if(savedAudio())recordings.prime(currentRecordingId());
   if(!dialog){
    dialog=document.createElement('dialog');dialog.className='av-dialog';dialog.setAttribute('aria-labelledby','av-title');
    document.body.append(dialog);
@@ -247,13 +310,14 @@ function createVoice(){
    dialog.addEventListener('change',e=>{
     if(e.target.dataset.av==='speed'){setSpeed(Number(e.target.value));renderDialog();}
    });
-   dialog.addEventListener('close',()=>{stop();update();const fn=redraw;redraw=null;if(fn)fn();else if(enabled&&current)speak(current);});
+   dialog.addEventListener('close',()=>{unmountDialog?.();unmountDialog=null;stop();update();const fn=redraw;redraw=null;if(fn)fn();else if(enabled&&current)speak(current);});
   }
   if(!dialog.open)dialog.showModal();
   renderDialog();
  }
  function activate(root){
   const line=root.querySelector('[data-voice-text]')?.dataset.voiceText||'';
+  if(line&&savedAudio())recordings.prime(currentRecordingId());
   update();if(line)speak(line);else if(current){current='';stop();}
  }
  function leave(){
@@ -261,8 +325,30 @@ function createVoice(){
  }
  if(typeof document!=='undefined'){
   refresh();
+  if(typeof MutationObserver!=='undefined'&&document.body?.querySelectorAll){
+   const mounts=new Map();
+   function attach(){
+    for(const [el,leave] of mounts)if(!el.isConnected){leave();mounts.delete(el);}
+    for(const el of document.querySelectorAll('[data-recording-course]')){
+     if(mounts.has(el))continue;
+     const id=el.dataset.recordingCourse;
+     if(recordings.selected(id))recordings.prime(id);
+     mounts.set(el,mountRecording(el,id,audioChanged));
+    }
+   }
+   const observer=new MutationObserver(events=>{
+    if([...mounts.keys()].some(el=>!el.isConnected)||events.some(event=>
+     [...event.addedNodes].some(el=>el.nodeType===1&&(el.hasAttribute('data-recording-course')||el.querySelector('[data-recording-course]')))))attach();
+   });
+   observer.observe(document.body,{subtree:true,childList:true});attach();
+   window.addEventListener('hashchange',()=>{recordings.prime(currentRecordingId());});
+  }
   engine.installed().then(v=>{ready=v;if(!ready)chosen='device';}).catch(()=>{chosen='device';}).finally(()=>{loaded=true;renderDialog();});
-  synth?.addEventListener?.('voiceschanged',()=>{refresh();renderDialog();});
+  synth?.addEventListener?.('voiceschanged',()=>{
+   const name=fallback?.name;
+   refresh();
+   if(name!==fallback?.name&&document.activeElement?.tagName!=='SELECT')renderDialog();
+  });
   document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();if(ready)engine.destroy();renderDialog();}});
   window.addEventListener('pagehide',leave);
   document.addEventListener('click',e=>{

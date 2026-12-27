@@ -1,0 +1,70 @@
+/* Keep the controls independent of the surrounding lesson or quiz theme. */
+body .acr-course{
+ --acr-mint:#92ebd7;--acr-muted:#c0c8cf;--acr-border:#ffffff25;
+ display:grid;grid-template-columns:minmax(0,1fr);gap:8px;
+ width:100%;min-width:0;max-width:100%;margin:12px 0;padding:13px;
+ color:#f4f8fa;background:linear-gradient(120deg,#152425,#111419 88%);
+ border:1px solid #85dfce45;border-radius:16px;text-align:left;
+ font:500 15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+ letter-spacing:normal;text-transform:none;overflow-wrap:anywhere;color-scheme:dark;
+}
+body .acr-course,body .acr-course *{box-sizing:border-box}
+body .acr-course [hidden]{display:none!important}
+body .acr-course .acr-top,body .acr-course .acr-actions,body .acr-course [data-rec=transfer]{
+ display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0
+}
+body .acr-course .acr-top{color:var(--acr-mint)}
+body .acr-course .acr-top b{color:inherit;font-size:.94rem;letter-spacing:-.01em;font-weight:730;text-transform:none}
+body .acr-course [data-rec=title]{font-size:1rem;line-height:1.3;letter-spacing:-.014em;font-weight:700}
+body .acr-course [data-rec=size],body .acr-course [data-rec=percent]{
+ color:var(--acr-muted);margin-left:auto;font-size:.8125rem;font-weight:620;font-variant-numeric:tabular-nums
+}
+body .acr-course [data-rec=status]{font-size:.86rem;line-height:1.4;color:var(--acr-muted)}
+body .acr-course [data-rec=status][data-kind=saved]{color:var(--acr-mint)}
+body .acr-course [data-rec=status][data-kind=error]{color:#ffc2ab}
+body .acr-course [data-rec=transfer] progress{
+ flex:1 1 70px;width:auto;height:8px;margin:0;min-width:0;accent-color:var(--acr-mint);border:0;border-radius:12px;
+ overflow:hidden;background:#ffffff21
+}
+body .acr-course progress::-webkit-progress-bar{background:#ffffff16}
+body .acr-course progress::-webkit-progress-value{background:var(--acr-mint);border-radius:12px}
+body .acr-course progress::-moz-progress-bar{background:var(--acr-mint);border-radius:12px}
+body .acr-course .acr-actions button[data-rec],body .acr-course .acr-picker{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;appearance:none;-webkit-appearance:none;
+ width:auto;min-width:0;max-width:100%;min-height:44px;height:auto;flex:1 1 auto;
+ margin:0;padding:9px 11px;text-align:center;white-space:normal;text-shadow:none;box-shadow:none;
+ color:#f5f8fb;-webkit-text-fill-color:currentColor;background:#222831;border:1px solid var(--acr-border);border-radius:11px;
+ font:670 .875rem/1.26 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;letter-spacing:normal;text-transform:none;
+ cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere
+}
+body .acr-course button[data-rec] svg{flex:none}
+/* The native select opens the system picker. Its visible label wraps to fit full course names. */
+body .acr-course .acr-picker{
+ position:relative;justify-content:space-between;text-align:left;padding-inline:12px 16px;
+ background:#0d1216;color:#f9fbfc
+}
+body .acr-course .acr-picker::after{
+ content:'';flex:none;width:7px;height:7px;border-right:2px solid var(--acr-mint);
+ border-bottom:2px solid var(--acr-mint);transform:translateY(-2px) rotate(45deg)
+}
+body .acr-course .acr-picker:focus-within{outline:2px solid #9df4e1;outline-offset:2px}
+body .acr-course select[data-rec=course]{
+ display:block;position:absolute;inset:0;width:100%;max-width:100%;height:100%;min-width:0;
+ margin:0;padding:0;cursor:pointer;font-size:max(16px,1rem);opacity:0
+}
+body .acr-course .acr-actions button[data-rec=download]{background:#ffe03b;color:#12130d;border-color:#ffe03b}
+body .acr-course .acr-actions button[data-rec=remove]{color:var(--acr-muted);background:none;flex:1 0 auto}
+body .acr-course .acr-actions button[data-rec=confirm]{color:#ffc1b5;border-color:#ff938a79;background:#381f22}
+body .acr-course .acr-actions button[data-rec=toggle]{justify-content:space-between;flex:8 1 auto;text-align:left}
+body .acr-course .acr-actions button[data-rec=toggle][aria-checked=true]{color:var(--acr-mint);background:#123d36;border-color:#88ead161}
+body .acr-course [role=switch] span{display:block;flex:0 0 32px;height:19px;padding:3px;border-radius:20px;background:#7e8794}
+body .acr-course [role=switch] span::before{display:block;content:'';width:13px;height:13px;background:white;border-radius:50%}
+body .acr-course [role=switch][aria-checked=true] span{background:var(--acr-mint)}
+body .acr-course [role=switch][aria-checked=true] span::before{transform:translateX(13px);background:#08392f}
+body .acr-course .acr-actions button:disabled{opacity:.54;cursor:wait}
+body .acr-course :is(button,select)[data-rec]:focus-visible{outline:2px solid #9df4e1;outline-offset:2px}
+@media(max-width:375px){
+ body .acr-course{padding:10px;gap:7px}
+ body .acr-course .acr-actions button[data-rec]{font-size:.84rem;padding:8px 9px}
+}
+

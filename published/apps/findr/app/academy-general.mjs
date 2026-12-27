@@ -1,3 +1,4 @@
+import {recordingSlot} from './academy-recording-route.mjs';
 // Short, unscored observation exercises. The drawings and job sheets are
 // fictional. No hardware, electrical supply or maintenance record is accessed.
 import {tutorVoice,voiceBar} from './academy-voice.mjs';
@@ -284,6 +285,7 @@ export function mountGeneral(app,topic){
   else speech=introduction(step)+(state.done[index]?' '+step.answers[step.correct][1]:'');
   root.innerHTML=`<div class="ag-top"><a href="#training">‹ All training</a><span>Awareness · Unscored</span></div>
     <div class="ag-heading"><b>${course.title}</b><span>${course.site} · Fictional visit</span></div>
+    ${index===0?recordingSlot('general-'+topic):''}
     <nav class="ag-tabs" aria-label="Course chapters">
      ${course.steps.map((item,i)=>button('page-'+i,`<small>${state.done[i]?'✓ ':''}${i===3?'Visit':'0'+(i+1)}</small>${item.tab}`,`aria-label="${item.tab}${state.done[i]?', reviewed':''}" ${index===i?'aria-current="step"':''}`)).join('')}
     </nav>

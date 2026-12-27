@@ -1,3 +1,4 @@
+import {panelRecordingId,recordingSlot} from './academy-recording-route.mjs';
 import {tourButton} from './academy-photo.mjs';
 import {skills,refresherMenu,refresherSummary,decisionAt,turnPage,predict,retryPrediction,renderPrediction,debrief,recovery,
  helpThreshold,hintReady,trackSetback,practiceHint,hintControl} from './academy-plus-studio.mjs';
@@ -15,6 +16,7 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
  const model=createCurriculum(course,modules,adapter);
  const root=document.createElement('section');
  root.className='fa-academy';root.setAttribute('aria-label',course.title);
+ root.setAttribute('data-recording-panel',panelRecordingId(course));
  root.innerHTML='<div class="fa-page"></div><div class="fa-storage" role="alert"></div>';
  app.replaceChildren(root);
  const page=root.firstElementChild;
@@ -82,6 +84,7 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
     </div>
     <div class="fa-art">${badges?medal:'<img alt="Gent Vigilon Plus training panel" src="./panels/gent-vigilon-plus.webp">'}</div>
    </section>
+   ${recordingSlot(panelRecordingId(course))}
    ${refresherMenu()}
    <div class="fa-line"><h2>${completed===modules.length?'Course complete':'Your learning plan'}</h2><b>${completed} / ${modules.length} modules</b></div>
    <div class="fa-track" aria-label="${summary.passed} of ${summary.required} objectives achieved">${summary.lessons.map(l=>`<i><span style="width:${100*l.passed/l.total}%"></span></i>`).join('')}</div>

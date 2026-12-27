@@ -1,0 +1,198 @@
+import {recordings} from './academy-recordings.mjs';
+
+// Mount one recording at a time. Closing the view only removes its listeners.
+// The download belongs to the recording store and can finish across slides.
+const wave='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 10v4m4.5-9v14M12 2v20m4.5-15v10m4.5-8v6"/></svg>';
+const arrow='<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>';
+const size=n=>n>=1e6?(n/1e6).toFixed(1)+' MB':Math.ceil(n/1e3)+' kB';
+const bytes=n=>Number.isFinite(n)&&n>0?n:0;
+const online=()=>globalThis.navigator?.onLine!==false;
+const message=err=>String(err?.message||err||'').trim();
+const button=(key,label,attrs='')=>`<button type="button" data-rec="${key}" ${attrs} hidden>${label}</button>`;
+
+// Narrator previews may redraw the same dialog. Keep its place in the picker.
+const pickerChoices=new WeakMap();
+function mount(root,start,onChange,library){
+ const view=document.createElement('div');
+ view.className='acr-course';
+ view.setAttribute('role','group');
+ view.setAttribute('aria-label','Course audio');
+ view.innerHTML=`<div class="acr-top">${wave}<b>Course audio</b><span data-rec="size"></span></div>
+  ${library?`<div class="acr-picker">
+    <div data-rec="title" aria-hidden="true"></div>
+    <select data-rec="course" aria-label="Choose a course for narration"></select>
+   </div>`:'<div data-rec="title"></div>'}
+  <div data-rec="status" role="status" aria-live="polite"></div>
+  <div data-rec="transfer" hidden>
+   <progress aria-label="Course narration download"></progress><span data-rec="percent"></span>
+  </div>
+  <div class="acr-actions">
+   ${button('retry','Try again')}
+   ${button('download',arrow+'Download narration')}
+   ${button('cancel','Cancel download')}
+   ${button('toggle','Play saved narration<span aria-hidden="true"></span>','role="switch" aria-checked="false"')}
+   ${button('remove','Remove','aria-label="Remove this course audio"')}
+   ${button('keep','Keep audio')}
+   ${button('confirm','Remove audio')}
+  </div>`;
+ root.replaceChildren(view);
+ const ui=Object.fromEntries([...view.querySelectorAll('[data-rec]')].map(el=>[el.dataset.rec,el]));
+ const meter=ui.transfer.querySelector('progress');
+ const items=recordings.courses||[];
+ let id='',entry=null,info=null,unsubscribe,closed=false,confirm=false,error='',operation='',sequence=0;
+ let notice='',loading=false;
+ if(library){
+  const groups=new Map();
+  for(const course of items){
+   const name=course.group||'Courses';
+   if(!groups.has(name)){
+    const group=document.createElement('optgroup');
+    group.label=name;groups.set(name,group);ui.course.append(group);
+   }
+   const option=document.createElement('option');
+   option.value=course.id;option.textContent=course.title;groups.get(name).append(option);
+  }
+  ui.course.parentElement.hidden=!items.length;
+  ui.course.addEventListener('change',()=>{
+   pickerChoices.set(library,ui.course.value);open(ui.course.value);
+  });
+ }
+ function status(text,kind=''){
+  if(ui.status.textContent!==text)ui.status.textContent=text;
+  ui.status.dataset.kind=kind;
+ }
+ function draw(){
+  if(closed)return;
+  const saved=!!info?.saved,working=!!info?.downloading||operation==='download';
+  const total=bytes(info?.bytes),got=bytes(info?.received);
+  const title=info?.title||entry?.title||'';
+  const active=document.activeElement;
+  const actions=[];
+  if(ui.title.textContent!==title)ui.title.textContent=title;
+  ui.title.hidden=!title;
+  ui.size.textContent=total?size(total):'';
+  ui.transfer.hidden=!working;
+  if(!saved||working)confirm=false;
+  if(!id){
+   status('No recordings available.');
+  }else if(working){
+   if(total){
+    const ratio=Math.min(1,got/total);
+    meter.max=total;meter.value=Math.min(got,total);
+    ui.percent.textContent=Math.floor(ratio*100)+'%';
+    ui.size.textContent=size(got)+' / '+size(total);
+   }else{
+    meter.removeAttribute('value');ui.percent.textContent='';
+   }
+   status(operation==='cancel'?'Cancelling…':!online()?'Connection lost. Check your network.':
+    total&&got>=total?'Checking the recording…':got?'Downloading course audio…':'Starting the download…');
+   actions.push('cancel');
+  }else if(operation==='remove'){
+   status('Removing this recording…');
+  }else if(confirm){
+   status('Remove this course’s audio from this device? Your progress won’t change.');
+   actions.push('keep','confirm');
+  }else if(saved){
+   ui.toggle.setAttribute('aria-checked',String(!!info.selected));
+   if(error||info.error)status(error||message(info.error),'error');
+   else status(info.selected?'Saved offline · Read aloud uses this recording.':'Saved offline · Recording switched off.','saved');
+   actions.push('toggle','remove');
+  }else if(loading&&!info){
+   status('Checking course audio…');
+  }else if(!info){
+   status(!online()?'Connect to check for this recording.':error||'Couldn’t load the audio catalogue. Try again.','error');
+   actions.push('retry');
+  }else if(!online()){
+   status('Connect to download this recording. You can play it offline once saved.');
+   actions.push('retry');
+  }else{
+   const reason=error||message(info.error);
+   status(reason||notice||'Save the whole course for instant, offline playback.',reason?'error':'');
+   actions.push('download');
+  }
+  for(const el of view.querySelectorAll('.acr-actions button')){
+   el.hidden=!actions.includes(el.dataset.rec);
+   el.disabled=!!operation&&!(operation==='download'&&el===ui.cancel);
+  }
+  if(active?.matches?.('button[data-rec]')&&view.contains(active)&&active.hidden){
+   ui[actions[0]]?.focus({preventScroll:true});
+  }
+ }
+ function open(next){
+  unsubscribe?.();
+  id=next||'';entry=items.find(c=>c.id===id);info=null;
+  confirm=false;error='';notice='';operation='';sequence++;
+  if(library)ui.course.value=id;
+  if(!id){draw();return;}
+  const current=id;
+  // Collapse progress bursts. A late read from a previous course never wins.
+  let alive=true,busy=false,again=false;
+  async function refresh(){
+   if(!alive)return;
+   if(busy){again=true;return;}
+   busy=true;
+   if(!info){loading=true;draw();}
+   try{
+    const result=await recordings.info(current);
+    if(alive)info=result;
+   }catch(err){
+    if(alive)error=message(err)||'Couldn’t check this recording.';
+   }finally{
+    if(alive){
+     busy=false;loading=false;draw();
+     if(again){again=false;void refresh();}
+    }
+   }
+  }
+  function reconnect(){error='';void refresh();}
+  const unsubscribeInfo=recordings.subscribe(id,refresh);
+  window.addEventListener('online',reconnect);
+  window.addEventListener('offline',draw);
+  unsubscribe=()=>{
+   alive=false;unsubscribeInfo();
+   window.removeEventListener('online',reconnect);
+   window.removeEventListener('offline',draw);
+  };
+  request=refresh;void refresh();
+ }
+ let request;
+ async function act(cmd){
+  if(closed||!id)return;
+  if(cmd==='retry'){error='';notice='';void request();return;}
+  if(cmd==='keep'||cmd==='remove'){confirm=cmd==='remove';draw();return;}
+  const ticket=++sequence,key=id,enable=!info?.selected;
+  error='';notice='';confirm=false;operation=cmd==='confirm'?'remove':cmd;
+  draw();
+  let change;
+  try{
+   if(cmd==='download'){await recordings.download(key);change=true;}
+   else if(cmd==='toggle'){await recordings.select(key,enable);change=enable;}
+   else if(cmd==='confirm'){await recordings.remove(key);change=false;}
+   else if(cmd==='cancel'){await recordings.cancel(key);if(ticket===sequence)notice='Download cancelled.';}
+  }catch(err){
+   if(ticket===sequence)error=err?.name==='AbortError'?'Download cancelled.':message(err)||'Couldn’t update this recording. Try again.';
+  }finally{
+   if(ticket===sequence&&!closed){
+    operation='';await request();
+    if(ticket===sequence&&!closed&&change!==undefined)onChange?.(key,change);
+   }
+  }
+ }
+ view.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-rec]');
+  if(b&&!b.disabled&&!b.hidden)void act(b.dataset.rec);
+ });
+ view.addEventListener('keydown',e=>{
+  if(confirm&&e.key==='Escape'){e.preventDefault();e.stopPropagation();void act('keep');}
+ });
+ open(start);
+ return ()=>{closed=true;sequence++;unsubscribe?.();view.remove();};
+}
+export function mountRecording(root,id,onChange){
+ return mount(root,id,onChange,false);
+}
+export function mountRecordingLibrary(root,onChange){
+ const owner=root.closest('dialog')||root;
+ return mount(root,pickerChoices.get(owner)||recordings.courses?.[0]?.id,onChange,owner);
+}
+
