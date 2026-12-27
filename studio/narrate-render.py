@@ -40,15 +40,23 @@ def assets():
     'https://huggingface.co/Supertone/'+model+'/resolve/'+ref+'/'+name,'-o',str(p)])
   assert sha256(p.read_bytes()).hexdigest()==h,name
  return root
+def spoken(s):
+ s=s.replace('§§','sections ').replace('|<<','go to the start')
+ s=s.translate(str.maketrans({'=':' equals ','≤':' no more than ','°':' degrees ','‑':'-','−':' minus ','›':', then ','↑':' up ','↓':' down ','▏':'','☐':' unchecked ','☑':' checked ','▲':' up ','▼':' down ','◀':' left ','▶':' right ','▸':' next ','⟳':' refresh ','#':' hash ','§':' section ','+':' plus ','>':' right ','<':' left ','_':' blank '}))
+ s=' '.join(s.split())
+ if re.fullmatch(r'\d+\.?',s):s=s.strip('.')+'.'
+ return s
 def render(n):
  import numpy as np, lameenc
  from supertonic import TTS
  root=assets()
  t=TTS(model=model,model_dir=root,auto_download=False,intra_op_num_threads=1,inter_op_num_threads=1)
  style=t.get_voice_style(voice_name='M3')
+ supported,unknown=t.model.text_processor.validate_text(''.join(sorted(set(''.join(map(spoken,phrases))))))
+ assert supported,unknown
  sr=t.sample_rate
  def say(i):
-  s=phrases[i].replace('▏','').strip()
+  s=spoken(phrases[i])
   if re.fullmatch(r'\d+\.?',s):s=s.strip('.')+'.'
   for attempt in range(3):
    np.random.seed(i+47+attempt*100000)
