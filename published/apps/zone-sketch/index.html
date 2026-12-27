@@ -2293,6 +2293,7 @@ body.cctvWorkspace .busy{z-index:120}
 #layoutMenu input,#settingsMenu input,#symbolMenu input{min-width:0}
 #zsViewScale,#surveyFireDoors,#applyRoomLabelSize,#symbolMenu .menuRow button{width:100%}
 #symbolMenu .menuRow{margin:6px 0}
+#zsSnapExistingRow[hidden]{display:none!important}
 #symbolMenu #zsFireQuickPlace{margin:0}
 #surveyMorePopup :is(.menuSep,#zsDoorTip):has(~ #surveyFireDoors[hidden]),#surveyFireDoors:not(:disabled)~#zsDoorTip,#surveyFireDoors[hidden]~#zsDoorTip{display:none}
 #surveyMorePopup:has(#zsMoreDrill[hidden]) .zsActions button:first-child{grid-column:span 2}
@@ -2563,7 +2564,7 @@ body.cctvWorkspace .busy{z-index:120}
 <div id="layoutMenu" class="toolPopup" aria-label="Building layout tools"><h4>Building layout</h4><section class="zsTask"><h5>Draw walls &amp; rooms</h5><div class="zsActions"><button data-menu-tool="wall">Wall</button><button data-menu-tool="pen">Freehand</button><button data-menu-tool="layoutRect">Rectangular room</button><button data-menu-tool="layoutPoly">Room outline</button><button data-menu-tool="layoutEllipse">Circular room</button><button data-menu-tool="layoutL">L-shaped room</button><button data-menu-tool="corridor">Corridor</button><button data-menu-tool="label">Room label</button><button id="existingCableTool" data-menu-tool="existingCable" hidden>Existing cable</button></div></section><section class="zsTask"><h5>Edit walls</h5><div class="zsActions"><button data-menu-tool="wallEnds">Move ends</button><button data-menu-tool="joinWalls">Join gap</button><button data-menu-tool="trim">Trim / extend</button><button data-menu-tool="splitWall">Split wall</button></div></section><section class="zsTask"><h5>Quick labels</h5><div class="menuRow"><button data-room-name="Office">Office</button><button data-room-name="Store">Store</button><button data-room-name="Corridor">Corridor</button><button data-room-name="WC">WC</button><button data-room-name="Plant room">Plant room</button><button data-room-name="Custom">Custom…</button></div><div class="menuHint">Choose a name, then tap each room to label it.</div><label class="symbolSizeLine roomLabelSizeLine"><span>Label size</span><input id="roomLabelScale" type="range" min="0.10" max="4" step="0.05" value="1" aria-label="Room label size"><output id="roomLabelScaleValue">100%</output></label><div class="menuRow"><button type="button" data-room-scale="0.25">25%</button><button type="button" data-room-scale="0.5">50%</button><button type="button" data-room-scale="1">100%</button></div><button type="button" id="applyRoomLabelSize">Resize all labels on this floor</button></section></div>
 <div id="surveyMorePopup" class="toolPopup" aria-label="More survey tools"><h4>Survey tools</h4><div class="zsActions"><button id="zs3dOpen" type="button" aria-haspopup="dialog">Open 3D</button><button type="button" id="zsMoreDrill" hidden>3D fire drill</button></div><h5>Field grid</h5><div class="surveyGridActions" id="surveyMoreGrid"></div><h5>Edit drawing</h5><div class="surveyEditActions" id="surveyMoreEdit"></div><div class="menuSep"></div><button type="button" id="surveyFireDoors" hidden>Mark fire doors &amp; exits</button><p class="menuHint" id="zsDoorTip">Add a door under Objects to mark its fire rating or escape direction.</p><p class="menuHint surveySnapNote">Device snap is always on in Survey.</p></div>
 <div id="objectMenu" class="toolPopup" aria-label="Objects"><h4>Doors, windows &amp; stairs</h4><div class="zsActions"><button data-menu-tool="door">Door</button><button data-menu-tool="doubleDoor">Double door</button><button data-menu-tool="window">Window</button><button data-menu-tool="shutter">Roller shutter</button><button data-menu-tool="stairs">Stairway</button></div></div>
-<div id="symbolMenu" class="toolPopup" aria-label="Plan symbols and survey devices"><h4 id="symbolMenuTitle">Zone plan symbols</h4><div class="menuRow"><button type="button" id="expandedSymbolsOpen">Browse symbols</button></div><div id="detectorModelAddRow" class="menuRow" hidden><button id="detectorModelAdd" type="button">＋ Add pictured detector</button></div><div class="menuRow"><button id="batchDeviceOpen" type="button">＋ Add multiple devices</button></div><div class="symbolCategory"><div class="symbolCategoryTitle">Detection</div><div class="symbolGrid"><button data-symbol="mcp" data-symbol-scope="survey">MCP</button><button data-symbol="smoke" data-symbol-scope="survey">Smoke</button><button data-symbol="heat" data-symbol-scope="survey">Heat</button><button data-symbol="beam" data-symbol-scope="survey">Beam detector</button></div></div><div class="symbolCategory"><div class="symbolCategoryTitle">Alarm</div><div class="symbolGrid"><button data-symbol="sounder" data-symbol-scope="survey">Sounder</button><button data-symbol="beacon" data-symbol-scope="survey">Beacon</button></div></div><div class="symbolCategory"><div class="symbolCategoryTitle">Evacuation</div><div class="symbolGrid"><button data-symbol="fireWayfindingSign" data-symbol-scope="survey">→ Fire sign</button></div></div><div class="symbolCategory"><div class="symbolCategoryTitle">Control</div><div class="symbolGrid"><button data-symbol="panel" data-symbol-scope="both">Fire panel</button><button data-symbol="repeater" data-symbol-scope="both">Repeater</button><button data-symbol="io" data-symbol-scope="survey">I/O unit</button></div></div><div class="symbolCategory"><div class="symbolCategoryTitle">Reference</div><div class="symbolGrid"><button data-symbol="you" data-symbol-scope="plan">You are here</button></div></div><div id="systemSymbolGroups" hidden></div><div id="symbolMenuHint" class="menuHint">Choose a plan marker here. For equipment and routes, use Survey & Design.</div><div class="menuSep"></div><h5>Symbol size</h5><label class="symbolSizeLine"><span>Size</span><input id="symbolStampScale" type="range" min="0.10" max="4" step="0.05" value="1" aria-label="New symbol size"><output id="symbolStampScaleValue">1.00×</output></label><div class="menuHint">Applies to new symbols only.</div><div class="menuSep"></div><h5>Symbol colour</h5><div id="symbolColors" class="colorbar"></div><div class="menuSep"></div><div class="menuRow"><button id="saveSurveyFavourite">☆ Save current to side</button></div><div id="surveyFavouriteHint" class="menuHint">Survey & Design: pick a device, colour and size, then save it as a quick favourite.</div></div>
+<div id="symbolMenu" class="toolPopup" aria-label="Plan symbols and survey devices"><h4 id="symbolMenuTitle">Zone plan symbols</h4><div class="menuRow"><button type="button" id="expandedSymbolsOpen">Browse symbols</button></div><div id="detectorModelAddRow" class="menuRow" hidden><button id="detectorModelAdd" type="button">＋ Add pictured detector</button></div><div class="menuRow"><button id="batchDeviceOpen" type="button">＋ Add multiple devices</button></div><div class="menuRow" id="zsSnapExistingRow" hidden><button type="button" id="zsSnapExisting">Snap to walls</button></div><div class="symbolCategory"><div class="symbolCategoryTitle">Detection</div><div class="symbolGrid"><button data-symbol="mcp" data-symbol-scope="survey">MCP</button><button data-symbol="smoke" data-symbol-scope="survey">Smoke</button><button data-symbol="heat" data-symbol-scope="survey">Heat</button><button data-symbol="beam" data-symbol-scope="survey">Beam detector</button></div></div><div class="symbolCategory"><div class="symbolCategoryTitle">Alarm</div><div class="symbolGrid"><button data-symbol="sounder" data-symbol-scope="survey">Sounder</button><button data-symbol="beacon" data-symbol-scope="survey">Beacon</button></div></div><div class="symbolCategory"><div class="symbolCategoryTitle">Evacuation</div><div class="symbolGrid"><button data-symbol="fireWayfindingSign" data-symbol-scope="survey">→ Fire sign</button></div></div><div class="symbolCategory"><div class="symbolCategoryTitle">Control</div><div class="symbolGrid"><button data-symbol="panel" data-symbol-scope="both">Fire panel</button><button data-symbol="repeater" data-symbol-scope="both">Repeater</button><button data-symbol="io" data-symbol-scope="survey">I/O unit</button></div></div><div class="symbolCategory"><div class="symbolCategoryTitle">Reference</div><div class="symbolGrid"><button data-symbol="you" data-symbol-scope="plan">You are here</button></div></div><div id="systemSymbolGroups" hidden></div><div id="symbolMenuHint" class="menuHint">Choose a plan marker here. For equipment and routes, use Survey & Design.</div><div class="menuSep"></div><h5>Symbol size</h5><label class="symbolSizeLine"><span>Size</span><input id="symbolStampScale" type="range" min="0.10" max="4" step="0.05" value="1" aria-label="New symbol size"><output id="symbolStampScaleValue">1.00×</output></label><div class="menuHint">Applies to new symbols only.</div><div class="menuSep"></div><h5>Symbol colour</h5><div id="symbolColors" class="colorbar"></div><div class="menuSep"></div><div class="menuRow"><button id="saveSurveyFavourite">☆ Save current to side</button></div><div id="surveyFavouriteHint" class="menuHint">Survey & Design: pick a device, colour and size, then save it as a quick favourite.</div></div>
 <div id="detailMenu" class="toolPopup" aria-label="Pinned site details"><h4>Site details</h4><div class="menuRow"><button data-detail-tool="pinNote">Pinned note</button><button data-detail-tool="pinPhoto">Pinned photo</button></div><div class="menuHint">Pins stay exactly where you tap and are listed in the office export.</div></div>
 <div id="locksMenu" class="toolPopup" aria-label="Drawing locks"><h4>Locks</h4><button class="toggleItem" data-lock="background" data-lock-label="Background"><span>Background</span><span>Unlocked</span></button><button class="toggleItem" data-lock="building" data-lock-label="Building"><span>Building</span><span>Unlocked</span></button><button class="toggleItem" data-lock="zones" data-lock-label="Zones"><span>Zones</span><span>Unlocked</span></button><div class="menuHint">Locked items cannot be changed, moved or deleted until unlocked.</div></div>
 <div id="layersMenu" class="toolPopup" aria-label="Visible layers"><h4>Layers · view only</h4><button class="toggleItem" data-layer="background" data-layer-label="Background"><span>Background</span><span>Shown</span></button><button class="toggleItem" data-layer="building" data-layer-label="Building"><span>Building</span><span>Shown</span></button><button class="toggleItem" data-layer="zones" data-layer-label="Zones"><span>Zones</span><span>Shown</span></button><button class="toggleItem" data-layer="symbols" data-layer-label="Symbols"><span>Symbols</span><span>Shown</span></button><button class="toggleItem" data-layer="labels" data-layer-label="Labels"><span>Labels</span><span>Shown</span></button><button class="toggleItem" data-layer="notes" data-layer-label="Notes / Pins"><span>Notes / Pins</span><span>Shown</span></button><button class="toggleItem" data-layer="grid" data-layer-label="Grid"><span>Grid</span><span>Shown</span></button><button class="toggleItem" data-layer="accessAssociations" data-layer-label="Door associations" hidden><span>Door associations</span><span>Shown</span></button><button class="toggleItem" data-layer="securityRelationships" data-layer-label="Security labels" hidden><span>Security labels</span><span>Shown</span></button><div class="menuHint">Layer visibility is for working on the plan. Office exports still include the complete drawing.</div></div>
@@ -6374,7 +6375,7 @@ function syncFireStampHelp(){
  if(fireStampHelp.dataset.stamp===symbolStamp)return;
  fireStampHelp.dataset.stamp=symbolStamp;
  const help=document.createElement('small');
- help.textContent=zsSurveyTypes.get(symbolStamp)?.family==='Extinguishers'?'Tap near a wall to snap · Select to finish':'Tap to repeat · Select to finish';
+ help.textContent=['fireAovWindow','fireAovActuator'].includes(symbolStamp)?'Snaps to a window or wall · Select to finish':globalThis.zsMounts?.wallRequired(symbolStamp)?'Snaps to the nearest wall · Select to finish':'Tap to repeat · Select to finish';
  fireStampHelp.replaceChildren(symbolNames[symbolStamp],help,lastUnitButton);
 }
 function pickPlanSymbol(raw){
@@ -6646,7 +6647,7 @@ const zsPick=(()=>{
   if(root&&canQuickPlace())list.append(fireShortcuts());
   if(current?.equipment&&!q||visible.some(i=>i.switchToSurvey)){
    const change=!surveyMode?'Choosing equipment opens '+surveyModeLabel()+'. ':'';
-   const note=current?.title==='Extinguishers'?'Tap beside a wall to snap a bracket, or away from walls to place freely.':'Tap the plan once per device. Choose Select / move to finish.';
+   const note=current?.title==='Extinguishers'?'Extinguishers snap to a wall. Select a unit and open Mount & service for a stand or free placement.':'Tap the plan once per device. Choose Select / move to finish.';
    list.append(element('p','zsFireNote',change+note));
   }
   const grid=element('div','zsPickGrid');
@@ -7267,7 +7268,7 @@ function gridStep(){return Math.max(2,Math.min(250,Number(state.gridSize)||100))
 function fieldGridPoint(p){if(!img)return p;const step=gridStep(),px=Math.round((p.x*img.width)/step)*step,py=Math.round((p.y*img.height)/step)*step;return{x:clamp(px/img.width),y:clamp(py/img.height)}}
 function snapGridPoint(p){if(!state.snapGrid||!img)return p;return fieldGridPoint(p)}
 function snapGridDelta(dx,dy){if(!state.snapGrid||!img)return{x:dx,y:dy};const gx=gridStep()/img.width,gy=gridStep()/img.height;return{x:Math.round(dx/gx)*gx,y:Math.round(dy/gy)*gy}}
-function surveyFieldGridSymbols(){return(state.symbols||[]).filter(s=>!s.quickPlaceExact&&!(isCctvEquipment(s.type)&&s.scope==='plan')&&!((isWallDevice(s.type)||s.mount)&&s.wallAligned===true)&&(s.type==='panel'||symbolScope(s)==='survey'))}
+function surveyFieldGridSymbols(){return(state.symbols||[]).filter(s=>!s.quickPlaceExact&&!s.mount?.pendingWall&&!(isCctvEquipment(s.type)&&s.scope==='plan')&&!((isWallDevice(s.type)||s.mount)&&s.wallAligned===true)&&(s.type==='panel'||symbolScope(s)==='survey'))}
 function surveyFieldGridMisaligned(){if(!img)return 0;let n=0;for(const s of surveyFieldGridSymbols()){const q=fieldGridPoint(s);if(Math.hypot(q.x-s.x,q.y-s.y)>1e-8)n++;if(s.type==='beam'&&s.beamEnd){const b=fieldGridPoint(s.beamEnd);if(Math.hypot(b.x-s.beamEnd.x,b.y-s.beamEnd.y)>1e-8)n++}}return n}
 function alignSurveyDevicesToFieldGrid(){if(!img)return 0;let moved=0;for(const s of surveyFieldGridSymbols()){const q=fieldGridPoint(s);if(Math.hypot(q.x-s.x,q.y-s.y)>1e-8){s.x=q.x;s.y=q.y;moved++}if(s.type==='beam'&&s.beamEnd){const b=fieldGridPoint(s.beamEnd);if(Math.hypot(b.x-s.beamEnd.x,b.y-s.beamEnd.y)>1e-8){s.beamEnd=b;moved++}}}if(moved)state.asFit=null;return moved}
 function ensureSurveyFieldGrid(align=false){if(!img)return 0;const off=align?surveyFieldGridMisaligned():0,needs=!state.gridVisible||!state.snapGrid||off>0;if(!needs){syncGrid();return 0}if(off>0)push();state.gridVisible=true;state.snapGrid=true;const moved=align?alignSurveyDevicesToFieldGrid():0;changed();return moved}
@@ -7350,6 +7351,7 @@ document.addEventListener('click',e=>{
  first?.focus({preventScroll:true});
 });
 function positionMenu(panel,button,below){
+ if(panel.id==='symbolMenu')globalThis.zsMounts?.updateMenu();
  const keepScroll=panel.classList.contains('open');
  if(panel.firstElementChild?.tagName==='H4'&&!panel.querySelector('.zsPopupClose')){
   const close=document.createElement('button');
@@ -7366,7 +7368,7 @@ function placeMenu(panel,button){positionMenu(panel,button,false)}function place
 function toggleMenu(panel,button){if(panel.classList.contains('open'))closeToolMenus();else placeMenu(panel,button)}
 function syncToolMenus(){syncSurveyTools();$('existingCableTool').hidden=!isAdditionalWork()||surveyMode;const z=state.zones.find(z=>z.id===selected);$('zoneMenuBtn').textContent=z?planTerm('Zone ')+z.number:planTerm('Zones');$('layoutMenuBtn').textContent=isAdditionalWork()?'Building layout':'Building';$('objectMenuBtn').textContent='Objects';$('symbolMenuBtn').textContent=surveyMode?'Devices':'Plan symbols';$('detailMenuBtn').textContent=detailTools.has(tool)?'Site details · '+toolLabel(lastDetailTool):'Site details';$('zoneMenuBtn').classList.toggle('active',zoneTools.has(tool));$('layoutMenuBtn').classList.toggle('active',layoutTools.has(tool));$('objectMenuBtn').classList.toggle('active',objectTools.has(tool));$('symbolMenuBtn').classList.toggle('active',tool==='symbol');$('detailMenuBtn').classList.toggle('active',detailTools.has(tool));document.querySelectorAll('[data-menu-tool]').forEach(b=>b.classList.toggle('active',b.dataset.menuTool===tool));document.querySelectorAll('[data-symbol]').forEach(b=>b.classList.toggle('active',tool==='symbol'&&b.dataset.symbol===symbolStamp));document.querySelectorAll('[data-detail-tool]').forEach(b=>b.classList.toggle('active',b.dataset.detailTool===tool));syncFavouriteActive()}
 function setTool(t){if(t!=='surveyRun')resetSurveyRun();closeSiteStart();detectorStamp=null;if(t==='symbol'&&cctvBuildingPlan())return;scalePick=null;scaleMeasureResult=null;if(t==='existingCable'&&(!isAdditionalWork()||surveyMode))return;if(isAdditionalWork()&&zoneTools.has(t))return;joinPending=null;snapGuide=null;if(navMode){navMode=false;syncMoveMode()}const layer=editToolLayer(t);if(layer&&state.layers?.[layer]===false){state.layers[layer]=true;renderLayersMenu()}tool=t;drawing=null;poly=[];if(t!=='group'&&t!=='select')clearSelection();if(zoneTools.has(t))lastZoneTool=t;if(layoutTools.has(t))lastLayoutTool=t;if(objectTools.has(t))lastObjectTool=t;if(detailTools.has(t))lastDetailTool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));document.querySelectorAll('[data-menu-tool]').forEach(b=>b.classList.toggle('active',b.dataset.menuTool===t));$('finish').hidden=!(t==='poly'||t==='layoutPoly');syncToolMenus();closeToolMenus();hint();draw()}
-function hint(){if(!img){setHint('');return}const h={existingCable:'Drag an existing cable line · repeat for bends · ends snap to other cable ends',wall:'Drag a wall · ends snap to nearby walls · intersections split into deletable pieces',pen:'Draw freehand with your finger or stylus',door:'Drag along a wall · finger side chooses the swing · orange preview shows the result',doubleDoor:'Drag along a wall · finger side chooses the swing · orange preview shows both leaves',window:'Tap near a wall to snap in a window · drag along it for a custom width',shutter:'Drag along a wall to cut in a roller shutter · orange preview shows its width',stairs:'Drag empty space to place stairs · drag the middle to move · drag a corner to resize',layoutRect:'Drag a box to create four black building walls',layoutPoly:'Tap building corners, then Finish outline to create black walls',layoutEllipse:'Drag an oval or circle · it becomes editable wall sections for doors and windows',corridor:'Drag a corridor box · it creates grouped walls and labels it Corridor',layoutL:'Drag the outside size of an L-shaped room · rotate or mirror it afterwards if needed',label:'Tap a room and type its name',trim:'Tap near a wall end · it automatically trims or extends to the nearest intersecting wall',wallEnds:'Blue dots show wall ends · drag a dot to correct that wall end',joinWalls:'Tap the wall end to move, then tap the wall end it should join to',splitWall:'Tap a wall where you want a new junction / split point',quickLabel:'Tap rooms to repeatedly place “'+roomStamp+'”',symbol:globalThis.zsMounts?.panel(symbolStamp)?'Tap or drag to the room side · the panel follows the nearest wall':symbolStamp==='fireWayfindingSign'?'Press at a route choice and drag toward an exit · no doorway needed':isDirectionalIntruder(symbolStamp)?'Press near a wall to mount the detector, then drag to aim · select it later to drag the gold handle':symbolStamp==='secDoorContact'?'Tap or drag near a door to snap the contact to it':symbolStamp==='sec360'?'Tap to place a ceiling 360° detector · no wall snap':isCameraType(symbolStamp)?'Press at the camera position and drag to aim · or tap to place facing right':symbolStamp==='beam'?'Press where the beam starts, drag the triangle tip with your finger, then release':'Tap repeatedly to stamp '+symbolNames[symbolStamp]+' symbols',pinNote:'Tap the exact point for a pinned office note',pinPhoto:'Tap the exact point, then choose a site photo',rect:'Drag a zone box · corners and edges snap to nearby building walls',poly:'Tap zone corners, then Finish outline',fill:'Tap inside a fully enclosed wall area to fill it with the selected zone',note:'Tap the plan to add a note',erase:'Tap or swipe across items · lift to delete · Undo restores the whole swipe',select:'Tap and drag to move · drag a blue corner handle to resize the selection',group:'Drag a blue box around several objects · then press Group',pan:'Drag to move · pinch to zoom'};setHint((h[tool]||'')+(!surveyMode&&!planTouchLocked?' · Two fingers to pan / pinch':''))}
+function hint(){if(!img){setHint('');return}const h={existingCable:'Drag an existing cable line · repeat for bends · ends snap to other cable ends',wall:'Drag a wall · ends snap to nearby walls · intersections split into deletable pieces',pen:'Draw freehand with your finger or stylus',door:'Drag along a wall · finger side chooses the swing · orange preview shows the result',doubleDoor:'Drag along a wall · finger side chooses the swing · orange preview shows both leaves',window:'Tap near a wall to snap in a window · drag along it for a custom width',shutter:'Drag along a wall to cut in a roller shutter · orange preview shows its width',stairs:'Drag empty space to place stairs · drag the middle to move · drag a corner to resize',layoutRect:'Drag a box to create four black building walls',layoutPoly:'Tap building corners, then Finish outline to create black walls',layoutEllipse:'Drag an oval or circle · it becomes editable wall sections for doors and windows',corridor:'Drag a corridor box · it creates grouped walls and labels it Corridor',layoutL:'Drag the outside size of an L-shaped room · rotate or mirror it afterwards if needed',label:'Tap a room and type its name',trim:'Tap near a wall end · it automatically trims or extends to the nearest intersecting wall',wallEnds:'Blue dots show wall ends · drag a dot to correct that wall end',joinWalls:'Tap the wall end to move, then tap the wall end it should join to',splitWall:'Tap a wall where you want a new junction / split point',quickLabel:'Tap rooms to repeatedly place “'+roomStamp+'”',symbol:globalThis.zsMounts?.wallRequired(symbolStamp)?symbolStamp==='beam'?'Start near the mounting wall and drag to the end of the beam':isDirectionalDevice(symbolStamp)?'Tap on the room side to snap to the nearest wall · drag to aim':symbolStamp==='fireAovWindow'||symbolStamp==='fireAovActuator'?'Tap on the room side of a window or wall to attach':'Tap on the room side to snap to the nearest wall · select Mount to adjust':symbolStamp==='fireWayfindingSign'?'Press at a route choice and drag toward an exit · no doorway needed':isDirectionalIntruder(symbolStamp)?'Press near a wall to mount the detector, then drag to aim · select it later to drag the gold handle':symbolStamp==='secDoorContact'?'Tap or drag near a door to snap the contact to it':symbolStamp==='sec360'?'Tap to place a ceiling 360° detector · no wall snap':isCameraType(symbolStamp)?'Press at the camera position and drag to aim · or tap to place facing right':symbolStamp==='beam'?'Press where the beam starts, drag the triangle tip with your finger, then release':'Tap repeatedly to stamp '+symbolNames[symbolStamp]+' symbols',pinNote:'Tap the exact point for a pinned office note',pinPhoto:'Tap the exact point, then choose a site photo',rect:'Drag a zone box · corners and edges snap to nearby building walls',poly:'Tap zone corners, then Finish outline',fill:'Tap inside a fully enclosed wall area to fill it with the selected zone',note:'Tap the plan to add a note',erase:'Tap or swipe across items · lift to delete · Undo restores the whole swipe',select:'Tap and drag to move · drag a blue corner handle to resize the selection',group:'Drag a blue box around several objects · then press Group',pan:'Drag to move · pinch to zoom'};setHint((h[tool]||'')+(!surveyMode&&!planTouchLocked?' · Two fingers to pan / pinch':''))}
 function imgFit(W,H){const margin=24;return Math.max(.001,Math.min((W-2*margin)/img.width,(H-2*margin)/img.height))}
 function transform(W=canvas.clientWidth,H=canvas.clientHeight){const s=imgFit(W,H)*zoom;return{s,ox:W/2-img.width*s/2+pan.x,oy:H/2-img.height*s/2+pan.y}}
 function point(x,y){const r=canvas.getBoundingClientRect(),v=transform();return{x:clamp((x-r.left-v.ox)/(img.width*v.s)),y:clamp((y-r.top-v.oy)/(img.height*v.s))}}
@@ -7584,7 +7586,7 @@ function lerp(a,b,t){return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}}
 function proj(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l2=dx*dx+dy*dy;if(!l2)return{p:{...a},t:0};const t=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/l2);return{p:lerp(a,b,t),t}}
 function segDistScreen(p,a,b){const A=screenPoint(a),B=screenPoint(b),P=screenPoint(p),dx=B.x-A.x,dy=B.y-A.y,l2=dx*dx+dy*dy;if(!l2)return Math.hypot(P.x-A.x,P.y-A.y);const t=clamp(((P.x-A.x)*dx+(P.y-A.y)*dy)/l2);return Math.hypot(P.x-(A.x+t*dx),P.y-(A.y+t*dy))}
 // Automatic physical mounts use the selected wall face. Opening contacts keep their dedicated snap behaviour.
-function isWallDevice(type){return globalThis.zsMounts?.auto(type)||type==='mcp'||type==='panel'||SYSTEM_SYMBOLS[type]?.system==='security'&&type!=='sec360'}
+function isWallDevice(type){return globalThis.zsMounts?.wallRequired(type)||!!openingDeviceSpec(type)}
 function openingDeviceSpec(type){
  if(['secDoorContact','secRecessed','secWirelessContact','secDoubleContact','secShockContact'].includes(type))return {phase:'opens',kinds:['door','window']};
  if(type==='secIndustrialContact')return {phase:'opens',kinds:['door','shutter']};
@@ -7611,21 +7613,21 @@ function wallDevicePlacement(p,type,scale=1){
 }
 function wallSymbolPosition(p,type,scale=1){if(globalThis.zsMounts?.auto(type))return globalThis.zsMounts.position(p,type,scale);return wallDevicePlacement(p,type,scale)||{...(surveyMode?fieldGridPoint(p):snapGridPoint(p)),rotation:0}}
 function snapMovedWallDevice(d,rawX,rawY,pointer){
- const group=d.snap.length>1,carried=group?new Set(d.snap.filter(s=>s.ref.type==='walls').map(s=>s.ref.id)):null;
+ const group=d.snap.length>1,carried=group?new Set(d.snap.filter(s=>s.ref.type==='walls'||s.ref.type==='windows').map(s=>s.ref.id)):null;
  for(const {ref,orig} of d.snap){
   if(ref.type!=='symbols')continue;
   const o=getObj(ref);
-  if(!o||group&&(!globalThis.zsMounts?.panel(o.type)||carried.has(orig.mount?.wallId)))continue;
-  const p=group?{x:o.x,y:o.y}:globalThis.zsMounts?.panel(o.type)?pointer:{x:clamp(orig.x+rawX),y:clamp(orig.y+rawY)};
+  if(!o||group&&(!globalThis.zsMounts?.followsWall(o)||carried.has(orig.mount?.wallId)))continue;
+  const p=group?{x:o.x,y:o.y}:globalThis.zsMounts?.followsWall(o)?pointer:{x:clamp(orig.x+rawX),y:clamp(orig.y+rawY)};
   if(globalThis.zsMounts?.move(o,p,orig))continue;
   if(isWallDevice(o.type))applyDeviceMount(o,wallDevicePlacement(p,o.type,o.scale));
  }
 }
-function draggingPanel(d){
- const s=d.snap[0],kind=s?.orig.mount?.kind;
- return d.snap.length===1&&s.ref.type==='symbols'&&globalThis.zsMounts?.panel(s.orig.type)&&(!kind||['wall','bracket','cabinet'].includes(kind));
+function draggingMount(d){
+ const s=d.snap[0];
+ return d.snap.length===1&&s.ref.type==='symbols'&&globalThis.zsMounts?.followsWall(s.orig);
 }
-function panelDragStarted(e){return tapStart&&Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)>3}
+function mountDragStarted(e){return tapStart&&Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)>3}
 function nearestWall(p,maxPx=24){let best=null;for(const w of state.walls){if(w.kind!=='wall'||w.points.length!==2)continue;const a=w.points[0],b=w.points[1],q=proj(p,a,b),d=segDistScreen(p,a,b);if(d<=maxPx&&(!best||d<best.d))best={wall:w,p:q.p,t:q.t,d}}return best}
 function snapToWalls(p,maxPx=14){let best={p,d:maxPx+1,kind:null};for(const w of state.walls){if(w.kind!=='wall'||w.points.length!==2)continue;for(const ep of w.points){const d=Math.hypot(screenPoint(p).x-screenPoint(ep).x,screenPoint(p).y-screenPoint(ep).y);if(d<best.d)best={p:{...ep},d,kind:'END'}}const mid=lerp(w.points[0],w.points[1],.5),md=Math.hypot(screenPoint(p).x-screenPoint(mid).x,screenPoint(p).y-screenPoint(mid).y);if(md<best.d)best={p:mid,d:md,kind:'MID'};const q=proj(p,w.points[0],w.points[1]),d=segDistScreen(p,w.points[0],w.points[1]);if(d<best.d)best={p:q.p,d,kind:'WALL'}}if(best.d<=maxPx){snapGuide={p:best.p,kind:best.kind};return best.p}snapGuide=null;return p}
 
@@ -7770,7 +7772,7 @@ function resizeStairFromCorner(d,p){
 }
 function selectionCanResize(){const b=selectionScreenBox();return !!b&&b.w>=28&&b.h>=28}
 function selectionHandleHit(clientX,clientY){if(!selectionCanResize())return null;const r=canvas.getBoundingClientRect(),p={x:clientX-r.left,y:clientY-r.top},b=selectionScreenBox(),corners={nw:{x:b.x,y:b.y},ne:{x:b.x+b.w,y:b.y},se:{x:b.x+b.w,y:b.y+b.h},sw:{x:b.x,y:b.y+b.h}};let best=null,d=18;for(const [name,c] of Object.entries(corners)){const dist=Math.hypot(p.x-c.x,p.y-c.y);if(dist<=d){best=name;d=dist}}return best}
-function resizeSelectionFromHandle(d,target){const old=d.bounds,t=snapGridPoint(target),v=transform(),minX=Math.max(.001,24/(img.width*v.s)),minY=Math.max(.001,24/(img.height*v.s));let x1=old.x1,y1=old.y1,x2=old.x2,y2=old.y2;if(d.handle.includes('w'))x1=Math.min(t.x,old.x2-minX);if(d.handle.includes('e'))x2=Math.max(t.x,old.x1+minX);if(d.handle.includes('n'))y1=Math.min(t.y,old.y2-minY);if(d.handle.includes('s'))y2=Math.max(t.y,old.y1+minY);const ow=Math.max(minX,old.x2-old.x1),oh=Math.max(minY,old.y2-old.y1),sx=Math.max(minX,x2-x1)/ow,sy=Math.max(minY,y2-y1)/oh;for(const snap of d.snap){const o=getObj(snap.ref),src=snap.orig;if(!o||!src)continue;const fn=p=>({x:clamp(x1+(p.x-old.x1)*sx),y:clamp(y1+(p.y-old.y1)*sy)});if(snap.ref.type==='walls'||snap.ref.type==='shapes'||snap.ref.type==='existingCables')o.points=(src.points||[]).map(fn);else if(['doors','windows','shutters','stairs'].includes(snap.ref.type)){o.a=fn(src.a);o.b=fn(src.b)}else{const p=fn({x:src.x,y:src.y});o.x=p.x;o.y=p.y}if(['labels','symbols','notes','pins'].includes(snap.ref.type))o.scale=Math.max(snap.ref.type==='labels'?.10:.25,Math.min(4,(src.scale||1)*Math.sqrt(Math.abs(sx*sy))));if(snap.ref.type==='symbols'&&globalThis.zsMounts?.panel(o.type))globalThis.zsMounts.move(o,{x:o.x,y:o.y},src);else if(snap.ref.type==='symbols'&&SYSTEM_SYMBOLS[o.type]?.system==='security'&&src.wallAligned)applyDeviceMount(o,wallDevicePlacement(o,o.type,o.scale))}}
+function resizeSelectionFromHandle(d,target){const old=d.bounds,t=snapGridPoint(target),v=transform(),minX=Math.max(.001,24/(img.width*v.s)),minY=Math.max(.001,24/(img.height*v.s));let x1=old.x1,y1=old.y1,x2=old.x2,y2=old.y2;if(d.handle.includes('w'))x1=Math.min(t.x,old.x2-minX);if(d.handle.includes('e'))x2=Math.max(t.x,old.x1+minX);if(d.handle.includes('n'))y1=Math.min(t.y,old.y2-minY);if(d.handle.includes('s'))y2=Math.max(t.y,old.y1+minY);const ow=Math.max(minX,old.x2-old.x1),oh=Math.max(minY,old.y2-old.y1),sx=Math.max(minX,x2-x1)/ow,sy=Math.max(minY,y2-y1)/oh;for(const snap of d.snap){const o=getObj(snap.ref),src=snap.orig;if(!o||!src)continue;const fn=p=>({x:clamp(x1+(p.x-old.x1)*sx),y:clamp(y1+(p.y-old.y1)*sy)});if(snap.ref.type==='walls'||snap.ref.type==='shapes'||snap.ref.type==='existingCables')o.points=(src.points||[]).map(fn);else if(['doors','windows','shutters','stairs'].includes(snap.ref.type)){o.a=fn(src.a);o.b=fn(src.b)}else{const p=fn({x:src.x,y:src.y});o.x=p.x;o.y=p.y}if(['labels','symbols','notes','pins'].includes(snap.ref.type))o.scale=Math.max(snap.ref.type==='labels'?.10:.25,Math.min(4,(src.scale||1)*Math.sqrt(Math.abs(sx*sy))));if(snap.ref.type==='symbols'&&globalThis.zsMounts?.followsWall(o))globalThis.zsMounts.move(o,{x:o.x,y:o.y},src);else if(snap.ref.type==='symbols'&&SYSTEM_SYMBOLS[o.type]?.system==='security'&&src.wallAligned)applyDeviceMount(o,wallDevicePlacement(o,o.type,o.scale))}}
 function refSelected(ref){return selection.some(r=>r.type===ref.type&&r.id===ref.id)}
 function refsForGroup(group){return allRefs().filter(r=>getObj(r)?.group===group&&refVisible(r)&&!isRefLocked(r))}
 function selectionState(){const groups=[...new Set(selection.map(r=>getObj(r)?.group).filter(Boolean))],allSame=groups.length===1&&selection.length>0&&selection.every(r=>getObj(r)?.group===groups[0]);return{allSame,canGroup:selection.length>=2&&!allSame,canUngroup:allSame}}
@@ -7784,8 +7786,18 @@ $('clearSelection').onclick=clearSelection;
 function shiftObj(ref,orig,dx,dy){const o=getObj(ref);if(!o)return;if(ref.type==='walls'||ref.type==='shapes'||ref.type==='existingCables')o.points=orig.points.map(p=>({x:clamp(p.x+dx),y:clamp(p.y+dy)}));else if(['doors','windows','shutters','stairs'].includes(ref.type)){o.a={x:clamp(orig.a.x+dx),y:clamp(orig.a.y+dy)};o.b={x:clamp(orig.b.x+dx),y:clamp(orig.b.y+dy)}}else{o.x=clamp(orig.x+dx);o.y=clamp(orig.y+dy);if(ref.type==='symbols'&&orig.type==='beam'&&orig.beamEnd)o.beamEnd={x:clamp(orig.beamEnd.x+dx),y:clamp(orig.beamEnd.y+dy)}}}
 
 function mapObjectPoints(type,o,fn){if(type==='walls'||type==='shapes'||type==='existingCables')o.points=(o.points||[]).map(fn);else if(['doors','windows','shutters','stairs'].includes(type)){o.a=fn(o.a);o.b=fn(o.b)}else{const p=fn({x:o.x,y:o.y});o.x=p.x;o.y=p.y;if(type==='symbols'&&o.type==='beam'&&o.beamEnd)o.beamEnd=fn(o.beamEnd)}}
-function duplicateSelection(){if(!selection.length||!img)return;const snap=snapshotSelection(),v=transform();let delta;if(surveyMode&&state.snapGrid&&selection.every(r=>r.type==='symbols')){const b=selectionBounds(),step=gridStep(),anchor=snap[0]?.orig||getObj(selection[0]),sx=(b&&b.x2+step/img.width<=1)?1:-1,sy=(b&&b.y2+step/img.height<=1)?1:-1,target=snapGridPoint({x:anchor.x+sx*step/img.width,y:anchor.y+sy*step/img.height});delta=boundedDelta(snap,target.x-anchor.x,target.y-anchor.y)}else delta=boundedDelta(snap,24/(img.width*v.s),24/(img.height*v.s));push();const dx=delta.x,dy=delta.y,groupMap=new Map(),common=selection.length>1?uid():null,newRefs=[];for(const r of selection){const src=getObj(r);if(!src)continue;const copy=JSON.parse(JSON.stringify(src));copy.id=uid();if(r.type==='doors'){if(copy.accessLinks)copy.accessLinks={};if(copy.accessEvidence)copy.accessEvidence=[]}if(src.group){if(!groupMap.has(src.group))groupMap.set(src.group,uid());copy.group=groupMap.get(src.group)}else if(common)copy.group=common;mapObjectPoints(r.type,copy,p=>({x:clamp(p.x+dx),y:clamp(p.y+dy)}));if(r.type==='symbols')globalThis.zsMounts?.cleanCopy(copy);if(r.type==='symbols'&&!copy.mount&&SYSTEM_SYMBOLS[copy.type]?.system==='security'&&copy.wallAligned)applyDeviceMount(copy,wallDevicePlacement(copy,copy.type,copy.scale));state[r.type].push(copy);newRefs.push({type:r.type,id:copy.id})}selection=newRefs;changed();setHint(surveyMode&&state.snapGrid?'Duplicate created on the grid':'Duplicate created · drag it with Select / Move');setTimeout(hint,1000)}
-function transformSelection(mode){if(!selection.length||!img)return;const b=selectionBounds();if(!b)return;const cx=(b.x1+b.x2)/2,cy=(b.y1+b.y2)/2,copies=selection.map(r=>({r,o:JSON.parse(JSON.stringify(getObj(r)))}));let outside=false;for(const {r,o} of copies){mapObjectPoints(r.type,o,p=>{const X=(p.x-cx)*img.width,Y=(p.y-cy)*img.height,nx=mode==='rotate'?-Y:-X,ny=mode==='rotate'?X:Y,q={x:cx+nx/img.width,y:cy+ny/img.height};if(q.x<0||q.x>1||q.y<0||q.y>1)outside=true;return q});if(r.type==='symbols')o.rotation=mode==='rotate'?((Number(o.rotation)||0)+90)%360:((isDirectionalDevice(o.type)?540:360)-(Number(o.rotation)||0))%360;if(mode==='mirror'&&r.type==='doors')o.side=-(o.side||1)}if(outside){setHint('Move the selection away from the edge before rotating');return}push();for(const {r,o} of copies)Object.assign(getObj(r),o);changed();setHint(mode==='rotate'?'Selection rotated 90°':'Selection mirrored');setTimeout(hint,900)}
+function duplicateSelection(){if(!selection.length||!img)return;const snap=snapshotSelection(),v=transform();let delta;if(surveyMode&&state.snapGrid&&selection.every(r=>r.type==='symbols')){const b=selectionBounds(),step=gridStep(),anchor=snap[0]?.orig||getObj(selection[0]),sx=(b&&b.x2+step/img.width<=1)?1:-1,sy=(b&&b.y2+step/img.height<=1)?1:-1,target=snapGridPoint({x:anchor.x+sx*step/img.width,y:anchor.y+sy*step/img.height});delta=boundedDelta(snap,target.x-anchor.x,target.y-anchor.y)}else delta=boundedDelta(snap,24/(img.width*v.s),24/(img.height*v.s));push();const dx=delta.x,dy=delta.y,groupMap=new Map(),common=selection.length>1?uid():null,newRefs=[],newIds=new Map();for(const r of selection){const src=getObj(r);if(!src)continue;const copy=JSON.parse(JSON.stringify(src));copy.id=uid();newIds.set(src.id,copy.id);if(r.type==='doors'){if(copy.accessLinks)copy.accessLinks={};if(copy.accessEvidence)copy.accessEvidence=[]}if(src.group){if(!groupMap.has(src.group))groupMap.set(src.group,uid());copy.group=groupMap.get(src.group)}else if(common)copy.group=common;mapObjectPoints(r.type,copy,p=>({x:clamp(p.x+dx),y:clamp(p.y+dy)}));state[r.type].push(copy);newRefs.push({type:r.type,id:copy.id})}
+ const copiedHosts=new Map();
+ for(const r of newRefs)if(r.type==='symbols'){
+  const q=getObj(r),m=q.mount;
+  if(m&&!m.detached&&newIds.has(m.wallId))copiedHosts.set(q.id,{...m,wallId:newIds.get(m.wallId)});
+  globalThis.zsMounts?.cleanCopy(q,copiedHosts);
+  if(!q.mount&&openingDeviceSpec(q.type))applyDeviceMount(q,wallDevicePlacement(q,q.type,q.scale));
+ }
+ selection=newRefs;changed();setHint(surveyMode&&state.snapGrid?'Duplicate created on the grid':'Duplicate created · drag it with Select / Move');setTimeout(hint,1000)}
+function transformSelection(mode){if(!selection.length||!img)return;const b=selectionBounds();if(!b)return;const cx=(b.x1+b.x2)/2,cy=(b.y1+b.y2)/2,copies=selection.map(r=>({r,o:JSON.parse(JSON.stringify(getObj(r)))}));let outside=false;for(const {r,o} of copies){mapObjectPoints(r.type,o,p=>{const X=(p.x-cx)*img.width,Y=(p.y-cy)*img.height,nx=mode==='rotate'?-Y:-X,ny=mode==='rotate'?X:Y,q={x:cx+nx/img.width,y:cy+ny/img.height};if(q.x<0||q.x>1||q.y<0||q.y>1)outside=true;return q});if(r.type==='symbols')o.rotation=mode==='rotate'?((Number(o.rotation)||0)+90)%360:((isDirectionalDevice(o.type)?540:360)-(Number(o.rotation)||0))%360;if(mode==='mirror'&&r.type==='doors')o.side=-(o.side||1)}if(outside){setHint('Move the selection away from the edge before rotating');return}push();for(const {r,o} of copies)Object.assign(getObj(r),o);
+ for(const {r} of copies)if(r.type==='symbols')globalThis.zsMounts?.panelPlacement(getObj(r));
+ changed();setHint(mode==='rotate'?'Selection rotated 90°':'Selection mirrored');setTimeout(hint,900)}
 $('duplicateSelected').onclick=duplicateSelection;$('rotateSelected').onclick=()=>transformSelection('rotate');$('mirrorSelected').onclick=()=>transformSelection('mirror');
 const refNames={existingCables:'Existing cable',walls:'Wall',doors:'Door',windows:'Window',shutters:'Roller shutter',stairs:'Stairway',labels:'Room label',symbols:'Symbol',pins:'Pinned detail',notes:'Note',shapes:'Zone area'};
 // Equipment details belong to the point. No pricing is inferred from its position.
@@ -7899,11 +7911,11 @@ $('propSave').onclick=()=>{if(selection.length!==1)return;const ref=selection[0]
   if(state.stairs.some(v=>v.id!==o.id&&Number(v.stairNumber)===stairNo&&recordState(v)!=='removed')){stair.setCustomValidity('This number is already used on this floor.');stair.reportValidity();return}
  }
  push();if(ref.type==='stairs'){if(stairNo===null)delete o.stairNumber;else o.stairNumber=stairNo}
- const newPanel=ref.type==='symbols'&&o.type!==$('propSymbolType').value&&globalThis.zsMounts?.panel($('propSymbolType').value);
+ const priorType=o.type,priorScale=o.scale||1;
  if(['labels','notes','pins'].includes(ref.type))o.text=$('propText').value.trim().slice(0,160)||o.text;if(ref.type==='symbols'){const nextType=$('propSymbolType').value;zsStoreAsset(o,nextType);if(state.systemType==='security'){if(o.type!==nextType&&$('propIntruderCoverage').hidden)delete o.intruderCoverage;saveIntruderCoverage(o,nextType)}o.type=nextType;if(hasEditableDirection(o.type))o.rotation=Number($('propCameraAngle').value)||0;if(state.systemType==='cctv'&&isCameraType(o.type)){const cal=planScaleCalibration(),reachM=cal?Number($('propFovReachMetres').value):cctvCoverage(o).reachM,sensorWidthMm=Number($('propFovSensor').value),focalLengthMm=Number($('propFovFocal').value);if(cal&&(!Number.isFinite(reachM)||reachM<=0||reachM>10000)){setHint('Enter a valid reach in metres');return}if($('propFovAngleMode').value==='lens'&&cctvHorizontalFov(sensorWidthMm,focalLengthMm)===null){setHint('Enter the actual sensor width and focal length');return}const reach=cal?clamp(reachM*cal.pixelsPerMetre/Math.min(img.width,img.height)*100,3,CCTV_PLAN_REACH_MAX):Number($('propFovReach').value);const cv=cctvCoverage(o),angle=Number($('propFovAngle').value),lensMode=$('propFovAngleMode').value,rounded=$('propFovRounded').checked;
 const oldAngle=cv.lensMode==='lens'?Math.round(cv.angle):Math.round(cv.angle*10)/10;
 const keep=cv.corners&&!$('propFovReset').checked&&cv.rounded===rounded&&(cameraPresetApplied||(Math.abs(oldAngle-angle)<.001&&cv.lensMode===lensMode&&cv.sensorWidthMm===sensorWidthMm&&cv.focalLengthMm===focalLengthMm));
-o.coverage={enabled:$('propFovEnabled').checked,angle,reach,reachM:cal?reachM:cv.reachM,rounded,ptz:$('propFovPtz').checked,color:$('propFovColor').value,lensMode,sensorWidthMm,focalLengthMm,...(cameraPresetDraft?{cameraPreset:cameraPresetDraft}:{}),...(keep?{corners:cv.corners}:{})};}o.color=$('propColor').value;o.reference=$('propDevice').value.trim().slice(0,24);o.scope=surveyMode?'survey':'plan';if(o.type==='beam'&&!o.beamEnd){const step=gridStep();o.beamEnd=snapGridPoint({x:clamp(o.x+step/img.width),y:o.y})}else if(o.type!=='beam'&&o.beamEnd)delete o.beamEnd}if(['labels','symbols','notes','pins'].includes(ref.type))o.scale=Math.max(ref.type==='symbols'||ref.type==='labels'?.10:.25,Math.min(4,Number($('propScale').value)||1));if(newPanel&&!o.mount)globalThis.zsMounts.move(o,{x:o.x,y:o.y},{...o});else if(ref.type==='symbols'&&o.wallAligned&&!o.mount)applyDeviceMount(o,isWallDevice(o.type)?wallDevicePlacement(o,o.type,o.scale):null);closeProperties();changed();setHint('Properties updated');setTimeout(hint,800)};
+o.coverage={enabled:$('propFovEnabled').checked,angle,reach,reachM:cal?reachM:cv.reachM,rounded,ptz:$('propFovPtz').checked,color:$('propFovColor').value,lensMode,sensorWidthMm,focalLengthMm,...(cameraPresetDraft?{cameraPreset:cameraPresetDraft}:{}),...(keep?{corners:cv.corners}:{})};}o.color=$('propColor').value;o.reference=$('propDevice').value.trim().slice(0,24);o.scope=surveyMode?'survey':'plan';if(o.type==='beam'&&!o.beamEnd){const step=gridStep();o.beamEnd=snapGridPoint({x:clamp(o.x+step/img.width),y:o.y})}else if(o.type!=='beam'&&o.beamEnd)delete o.beamEnd}if(['labels','symbols','notes','pins'].includes(ref.type))o.scale=Math.max(ref.type==='symbols'||ref.type==='labels'?.10:.25,Math.min(4,Number($('propScale').value)||1));if(ref.type==='symbols')globalThis.zsMounts?.properties(o,priorType,priorScale);closeProperties();changed();setHint('Properties updated');setTimeout(hint,800)};
 function syncCameraDirectionProperty(){const o=selection.length===1?getObj(selection[0]):null;if(!isDirectionalDevice(o?.type))return;$('propCameraAngle').value=Math.round((Number(o.rotation)||0)%360+360)%360;$('propCameraAngleValue').textContent=$('propCameraAngle').value+'°'}
 $('propRotate').onclick=()=>{if(selection.length===1){transformSelection('rotate');syncCameraDirectionProperty()}};$('propMirror').onclick=()=>{if(selection.length===1){transformSelection('mirror');syncCameraDirectionProperty()}};
 $('propDelete').onclick=()=>{if(selection.length!==1)return;const ref=selection[0],o=getObj(ref);if(!o||isRefLocked(ref))return;if(!confirm('Delete this '+(surveyLineRef(ref)?.name||refNames[ref.type]||'object').toLowerCase()+'?'))return;push();const arr=state[ref.type],i=arr.findIndex(x=>x.id===ref.id);if(i>=0)arr.splice(i,1);state.connections=(state.connections||[]).filter(c=>['access','security'].includes(state.systemType)||c.sourceId!==ref.id&&c.targetId!==ref.id);selection=[];closeProperties();changed()};
@@ -8210,20 +8222,20 @@ if(tool==='stairs'){
  const at=point(e.clientX,e.clientY),ref=stairInside(at);
  if(ref){selection=[ref];syncSelectionBar();drawing={mode:'moveSelection',start:at,snap:snapshotSelection(),moved:false,stairTool:true};draw();return}
  selection=[];syncSelectionBar();const p=inputPoint(e.clientX,e.clientY);drawing={start:p,now:p};draw();return
-}if(tool==='fill'){if(!selected){openModal();return}drawing={mode:'fillTap',client:{x:e.clientX,y:e.clientY},moved:false};return}if(tool==='rect'){if(!selected){openModal();return}const p=snapZoneCorner(inputPoint(e.clientX,e.clientY));drawing={start:p,now:p};return}if(tool==='layoutRect'||tool==='layoutEllipse'||tool==='corridor'||tool==='layoutL'){const p=inputPoint(e.clientX,e.clientY);drawing={start:p,now:p};return}if(tool==='symbol'&&isWallDevice(symbolStamp)&&!isDirectionalDevice(symbolStamp)){drawing={mode:'wallSymbol',now:point(e.clientX,e.clientY)};draw();return}if(tool==='symbol'&&isDirectionalDevice(symbolStamp)){const raw=point(e.clientX,e.clientY),p=isDirectionalIntruder(symbolStamp)?wallSymbolPosition(raw,symbolStamp,symbolStampScale):['fireEvacArrow','fireWayfindingSign'].includes(symbolStamp)?raw:inputPoint(e.clientX,e.clientY);drawing={mode:'cameraSymbol',start:p,now:raw,rawStart:raw};draw();return}if(tool==='select'){const hit=cctvCoverageHit(e);if(hit){drawing=hit;draw();return}}if(tool==='select'){const aim=cameraAimHit(e.clientX,e.clientY);if(aim){drawing={mode:'cameraAim',id:aim.id,rotation:Number(getObj(selection[0]).rotation)||0};draw();return}}if(tool==='symbol'&&symbolStamp==='beam'){const p=inputPoint(e.clientX,e.clientY);drawing={mode:'beamSymbol',start:p,now:p};draw();return}if((tool==='select'||tool==='group')&&selection.length&&!selectedStair()){const handle=selectionHandleHit(e.clientX,e.clientY);if(handle){drawing={mode:'resizeSelection',handle,bounds:selectionBounds(),snap:snapshotSelection(),startClient:{x:e.clientX,y:e.clientY},moved:false};draw();return}}if(tool==='select'){const hit=hitRefAt(e.clientX,e.clientY,28);if(!hit){selection=[];syncSelectionBar();draw();return}const o=getObj(hit);selection=o?.group?refsForGroup(o.group):[hit];syncSelectionBar();drawing={mode:'moveSelection',start:point(e.clientX,e.clientY),snap:snapshotSelection(),moved:false};draw();return}if(tool==='group'){const hit=hitRefAt(e.clientX,e.clientY,26);if(hit){const o=getObj(hit);if(o?.group)selection=refsForGroup(o.group);else if(!refSelected(hit))selection=[hit];syncSelectionBar();drawing={mode:'moveSelection',start:point(e.clientX,e.clientY),snap:snapshotSelection(),moved:false};draw()}else{const r=canvas.getBoundingClientRect();drawing={mode:'selectBox',startScreen:{x:e.clientX-r.left,y:e.clientY-r.top},nowScreen:{x:e.clientX-r.left,y:e.clientY-r.top}};selection=[];syncSelectionBar();draw()}return}};
+}if(tool==='fill'){if(!selected){openModal();return}drawing={mode:'fillTap',client:{x:e.clientX,y:e.clientY},moved:false};return}if(tool==='rect'){if(!selected){openModal();return}const p=snapZoneCorner(inputPoint(e.clientX,e.clientY));drawing={start:p,now:p};return}if(tool==='layoutRect'||tool==='layoutEllipse'||tool==='corridor'||tool==='layoutL'){const p=inputPoint(e.clientX,e.clientY);drawing={start:p,now:p};return}if(tool==='symbol'&&isWallDevice(symbolStamp)&&symbolStamp!=='beam'&&!isDirectionalDevice(symbolStamp)){drawing={mode:'wallSymbol',now:point(e.clientX,e.clientY)};draw();return}if(tool==='symbol'&&isDirectionalDevice(symbolStamp)){const raw=point(e.clientX,e.clientY),p=isWallDevice(symbolStamp)?wallSymbolPosition(raw,symbolStamp,symbolStampScale):['fireEvacArrow','fireWayfindingSign'].includes(symbolStamp)?raw:inputPoint(e.clientX,e.clientY);drawing={mode:'cameraSymbol',start:p,now:raw,rawStart:raw};draw();return}if(tool==='select'){const hit=cctvCoverageHit(e);if(hit){drawing=hit;draw();return}}if(tool==='select'){const aim=cameraAimHit(e.clientX,e.clientY);if(aim){drawing={mode:'cameraAim',id:aim.id,rotation:Number(getObj(selection[0]).rotation)||0};draw();return}}if(tool==='symbol'&&symbolStamp==='beam'){const raw=point(e.clientX,e.clientY),p=wallSymbolPosition(raw,'beam',symbolStampScale);drawing={mode:'beamSymbol',start:p,now:raw,rawStart:raw};draw();return}if((tool==='select'||tool==='group')&&selection.length&&!selectedStair()){const handle=selectionHandleHit(e.clientX,e.clientY);if(handle){drawing={mode:'resizeSelection',handle,bounds:selectionBounds(),snap:snapshotSelection(),startClient:{x:e.clientX,y:e.clientY},moved:false};draw();return}}if(tool==='select'){const hit=hitRefAt(e.clientX,e.clientY,28);if(!hit){selection=[];syncSelectionBar();draw();return}const o=getObj(hit);selection=o?.group?refsForGroup(o.group):[hit];syncSelectionBar();drawing={mode:'moveSelection',start:point(e.clientX,e.clientY),snap:snapshotSelection(),moved:false};draw();return}if(tool==='group'){const hit=hitRefAt(e.clientX,e.clientY,26);if(hit){const o=getObj(hit);if(o?.group)selection=refsForGroup(o.group);else if(!refSelected(hit))selection=[hit];syncSelectionBar();drawing={mode:'moveSelection',start:point(e.clientX,e.clientY),snap:snapshotSelection(),moved:false};draw()}else{const r=canvas.getBoundingClientRect();drawing={mode:'selectBox',startScreen:{x:e.clientX-r.left,y:e.clientY-r.top},nowScreen:{x:e.clientX-r.left,y:e.clientY-r.top}};selection=[];syncSelectionBar();draw()}return}};
 canvas.onpointermove=e=>{if(drawing?.mode==='fireDoorTap'&&drawing.door&&fireMarkMode==='route'&&pointers.size===1){const dir=fireArrowSide(drawing.door,e);if(drawing.arrowPreview!==dir){drawing.arrowPreview=dir;draw();}return;}if(!pointers.has(e.pointerId))return;snapGuide=null;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(gesture){const [a,b]=gesture.ids.map(id=>pointers.get(id));if(!a||!b)return;const rect=gesture.viewport,fit=imgFit(rect.width,rect.height),nextScale=gesture.scale*Math.hypot(a.x-b.x,a.y-b.y)/gesture.distance;zoom=clamp(nextScale/fit,.5,32);const scale=fit*zoom;pan={x:(a.x+b.x)/2-rect.left-rect.width/2-(gesture.anchor.x-.5)*img.width*scale,y:(a.y+b.y)/2-rect.top-rect.height/2-(gesture.anchor.y-.5)*img.height*scale};draw();return}if(pinchIds.size)return;if(scalePick&&drawing?.mode==='scalePick'){scalePick.preview=point(e.clientX,e.clientY);draw();return}if(drawing?.mode==='cameraFov'){updateCctvTouch(e,drawing);draw();return}if(drawing?.mode==='cameraAim'){const o=state.symbols.find(s=>s.id===drawing.id);if(o){const p=point(e.clientX,e.clientY),a=screenPoint(o),b=screenPoint(p);if(Math.hypot(a.x-b.x,a.y-b.y)>=12)drawing.rotation=cameraAngle(o,p);draw()}return}if(drawing?.mode==='wallSymbol'){drawing.now=point(e.clientX,e.clientY);draw();return}if(drawing?.mode==='cameraSymbol'){drawing.now=point(e.clientX,e.clientY);draw();return}if(tool==='erase'&&drawing?.mode==='eraseSwipe'){if(e.pointerId!==drawing.pointerId)return;for(const p of e.getCoalescedEvents?.()||[])collectErasePoint(p.clientX,p.clientY);collectErasePoint(e.clientX,e.clientY);return}if(drawing?.mode==='resizeStair'){
  if(!drawing.moved&&Math.hypot(e.clientX-drawing.startClient.x,e.clientY-drawing.startClient.y)>3)beginCanvasEdit();
  if(drawing.moved){resizeStairFromCorner(drawing,point(e.clientX,e.clientY));draw()}
  return
 }
-if(drawing?.mode==='asdTap'){drawing.now=inputPoint(e.clientX,e.clientY);draw();return}if(drawing?.mode==='surveyRun'){drawing.now=inputPoint(e.clientX,e.clientY);draw();return}if(navMode&&drawing?.mode==='navPan'){pan={x:drawing.pan.x+e.clientX-drawing.at.x,y:drawing.pan.y+e.clientY-drawing.at.y};draw()}else if(tool==='wallEnds'&&drawing?.mode==='wallEnd'){const w=state.walls.find(x=>x.id===drawing.wallId);if(!w)return;if(!drawing.moved&&Math.hypot(e.clientX-drawing.startClient.x,e.clientY-drawing.startClient.y)>3){beginCanvasEdit()}if(drawing.moved){w.points[drawing.end]=snapWallEndPoint(inputPoint(e.clientX,e.clientY),w.id);draw()}}else if(tool==='pen'&&drawing){drawing.points.push(point(e.clientX,e.clientY));draw()}else if(tool==='existingCable'&&drawing?.mode==='existingCable'){drawing.now=snapExistingCablePoint(inputPoint(e.clientX,e.clientY),drawing.start);draw()}else if(tool==='wall'&&drawing){drawing.now=snappedAxis(drawing.start,snapToWalls(inputPoint(e.clientX,e.clientY)));draw()}else if(wallObjectTools.has(tool)&&drawing?.wallId){const w=state.walls.find(x=>x.id===drawing.wallId);if(!w)return;const q=projectOpening(point(e.clientX,e.clientY),w);drawing.endT=q.t;drawing.a=lerp(w.points[0],w.points[1],drawing.startT);drawing.b=q.p;if(tool==='door'||tool==='doubleDoor')drawing.side=doorSideFromPointer(w,q,e.clientX,e.clientY);draw()}else if(tool==='fill'&&drawing?.mode==='fillTap'){if(Math.hypot(e.clientX-drawing.client.x,e.clientY-drawing.client.y)>10)drawing.moved=true}else if(tool==='rect'&&drawing&&!drawing.combinedZone){drawing.now=snapZoneCorner(inputPoint(e.clientX,e.clientY));draw()}else if((tool==='layoutRect'||tool==='layoutEllipse'||tool==='corridor'||tool==='layoutL'||tool==='stairs'&&!drawing?.stairTool)&&drawing){drawing.now=inputPoint(e.clientX,e.clientY);draw()}else if(tool==='symbol'&&symbolStamp==='beam'&&drawing?.mode==='beamSymbol'){drawing.now=inputPoint(e.clientX,e.clientY);draw()}else if(tool==='group'&&drawing?.mode==='selectBox'){const r=canvas.getBoundingClientRect();drawing.nowScreen={x:e.clientX-r.left,y:e.clientY-r.top};draw()}else if((tool==='group'||tool==='select')&&drawing?.mode==='resizeSelection'){if(!drawing.moved&&Math.hypot(e.clientX-drawing.startClient.x,e.clientY-drawing.startClient.y)>3){beginCanvasEdit()}if(drawing.moved){resizeSelectionFromHandle(drawing,point(e.clientX,e.clientY));draw()}}else if(((tool==='group'||tool==='select')||drawing?.combinedZone||drawing?.stairTool)&&drawing?.mode==='moveSelection'){const now=point(e.clientX,e.clientY),rawX=now.x-drawing.start.x,rawY=now.y-drawing.start.y;let rawDelta={x:rawX,y:rawY};if(surveyMode&&state.snapGrid&&drawing.snap.length){const anchor=drawing.snap.find(s=>s.ref.type==='symbols')?.orig||drawing.snap[0].orig;if(anchor&&Number.isFinite(anchor.x)&&Number.isFinite(anchor.y)){const snapped=snapGridPoint({x:anchor.x+rawX,y:anchor.y+rawY});rawDelta={x:snapped.x-anchor.x,y:snapped.y-anchor.y}}else rawDelta=snapGridDelta(rawX,rawY)}else rawDelta=snapGridDelta(rawX,rawY);const delta=boundedDelta(drawing.snap,rawDelta.x,rawDelta.y),dx=delta.x,dy=delta.y;if(!drawing.moved&&(draggingPanel(drawing)?panelDragStarted(e):Math.hypot(dx,dy)>.003)){beginCanvasEdit()}if(drawing.moved){for(const s of drawing.snap)shiftObj(s.ref,s.orig,dx,dy);snapMovedWallDevice(drawing,rawX,rawY,now);draw()}}};
+if(drawing?.mode==='asdTap'){drawing.now=inputPoint(e.clientX,e.clientY);draw();return}if(drawing?.mode==='surveyRun'){drawing.now=inputPoint(e.clientX,e.clientY);draw();return}if(navMode&&drawing?.mode==='navPan'){pan={x:drawing.pan.x+e.clientX-drawing.at.x,y:drawing.pan.y+e.clientY-drawing.at.y};draw()}else if(tool==='wallEnds'&&drawing?.mode==='wallEnd'){const w=state.walls.find(x=>x.id===drawing.wallId);if(!w)return;if(!drawing.moved&&Math.hypot(e.clientX-drawing.startClient.x,e.clientY-drawing.startClient.y)>3){beginCanvasEdit()}if(drawing.moved){w.points[drawing.end]=snapWallEndPoint(inputPoint(e.clientX,e.clientY),w.id);draw()}}else if(tool==='pen'&&drawing){drawing.points.push(point(e.clientX,e.clientY));draw()}else if(tool==='existingCable'&&drawing?.mode==='existingCable'){drawing.now=snapExistingCablePoint(inputPoint(e.clientX,e.clientY),drawing.start);draw()}else if(tool==='wall'&&drawing){drawing.now=snappedAxis(drawing.start,snapToWalls(inputPoint(e.clientX,e.clientY)));draw()}else if(wallObjectTools.has(tool)&&drawing?.wallId){const w=state.walls.find(x=>x.id===drawing.wallId);if(!w)return;const q=projectOpening(point(e.clientX,e.clientY),w);drawing.endT=q.t;drawing.a=lerp(w.points[0],w.points[1],drawing.startT);drawing.b=q.p;if(tool==='door'||tool==='doubleDoor')drawing.side=doorSideFromPointer(w,q,e.clientX,e.clientY);draw()}else if(tool==='fill'&&drawing?.mode==='fillTap'){if(Math.hypot(e.clientX-drawing.client.x,e.clientY-drawing.client.y)>10)drawing.moved=true}else if(tool==='rect'&&drawing&&!drawing.combinedZone){drawing.now=snapZoneCorner(inputPoint(e.clientX,e.clientY));draw()}else if((tool==='layoutRect'||tool==='layoutEllipse'||tool==='corridor'||tool==='layoutL'||tool==='stairs'&&!drawing?.stairTool)&&drawing){drawing.now=inputPoint(e.clientX,e.clientY);draw()}else if(tool==='symbol'&&symbolStamp==='beam'&&drawing?.mode==='beamSymbol'){drawing.now=inputPoint(e.clientX,e.clientY);draw()}else if(tool==='group'&&drawing?.mode==='selectBox'){const r=canvas.getBoundingClientRect();drawing.nowScreen={x:e.clientX-r.left,y:e.clientY-r.top};draw()}else if((tool==='group'||tool==='select')&&drawing?.mode==='resizeSelection'){if(!drawing.moved&&Math.hypot(e.clientX-drawing.startClient.x,e.clientY-drawing.startClient.y)>3){beginCanvasEdit()}if(drawing.moved){resizeSelectionFromHandle(drawing,point(e.clientX,e.clientY));draw()}}else if(((tool==='group'||tool==='select')||drawing?.combinedZone||drawing?.stairTool)&&drawing?.mode==='moveSelection'){const now=point(e.clientX,e.clientY),rawX=now.x-drawing.start.x,rawY=now.y-drawing.start.y;let rawDelta={x:rawX,y:rawY};if(surveyMode&&state.snapGrid&&drawing.snap.length){const anchor=drawing.snap.find(s=>s.ref.type==='symbols')?.orig||drawing.snap[0].orig;if(anchor&&Number.isFinite(anchor.x)&&Number.isFinite(anchor.y)){const snapped=snapGridPoint({x:anchor.x+rawX,y:anchor.y+rawY});rawDelta={x:snapped.x-anchor.x,y:snapped.y-anchor.y}}else rawDelta=snapGridDelta(rawX,rawY)}else rawDelta=snapGridDelta(rawX,rawY);const delta=boundedDelta(drawing.snap,rawDelta.x,rawDelta.y),dx=delta.x,dy=delta.y;if(!drawing.moved&&(draggingMount(drawing)?mountDragStarted(e):Math.hypot(dx,dy)>.003)){beginCanvasEdit()}if(drawing.moved){for(const s of drawing.snap)shiftObj(s.ref,s.orig,dx,dy);snapMovedWallDevice(drawing,rawX,rawY,now);draw()}}};
 canvas.onpointerup=e=>{if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);if(gesture?.ids.includes(e.pointerId))gesture=null;if(pinchIds.has(e.pointerId)){pinchIds.delete(e.pointerId);drawing=null;draw();return}if(!img)return;if(surveyFireMark&&fireSurveyEnabled()){const q=drawing;drawing=null;fireMarkFinish(q,e);return}if(scalePick){const tap=drawing;drawing=null;if(tap?.mode==='scalePick'&&tap.pointerId===e.pointerId&&Math.hypot(e.clientX-tap.startClient.x,e.clientY-tap.startClient.y)<=16)scalePointTap(e.clientX,e.clientY);else{scalePick.preview=null;setHint('Tap a point without dragging');draw()}return}if(connectionMode&&!navMode){const tap=drawing;drawing=null;if(tap?.mode==='connectionTap'&&Math.hypot(e.clientX-tap.start.x,e.clientY-tap.start.y)<14)connectionTap(e.clientX,e.clientY);return}if(navMode){drawing=null;draw();return}if(toolLockReason(tool)){drawing=null;return}if(drawing?.mode==='asdTap'){const d=drawing;drawing=null;globalThis.zsPipes.end(e,d);return}if(drawing?.mode==='surveyRun'&&surveyRun)return commitSurveyPoint(e);if(drawing?.mode==='planEditTap'){const d=drawing;drawing=null;if(Math.hypot(e.clientX-d.startClient.x,e.clientY-d.startClient.y)<=12)({joinWalls:joinWallTap,splitWall:splitWallAt,trim:trimExtendAt})[d.tool](e.clientX,e.clientY);else draw();return}if(tool==='erase'){if(drawing?.mode==='eraseSwipe'&&drawing.pointerId===e.pointerId)finishEraseSwipe(e.clientX,e.clientY);return}if(tool==='wallEnds'&&drawing?.mode==='wallEnd'){const moved=drawing.moved;drawing=null;if(moved){splitExistingWalls();changed();setHint('Wall end moved · nearby junctions snap automatically');setTimeout(hint,900)}else draw();return}if(drawing?.mode==='cameraFov'){
  const d=drawing,o=state.symbols.find(s=>s.id===d.id);updateCctvTouch(e,d);drawing=null;
  if(o&&(d.original!==d.coverage||d.originalRotation!==d.rotation)){
   push();if(d.original!==d.coverage){if(d.detector){o.intruderCoverage=detectorCoverageRecord(d.coverage)}else{const preset=checkedCameraPreset(o.coverage?.cameraPreset);o.coverage={...d.coverage,...(preset?{cameraPreset:preset}:{})}}}if(d.originalRotation!==d.rotation)o.rotation=d.rotation;changed();
  }else draw();
  return
-}if(drawing?.mode==='cameraAim'){const d=drawing,o=state.symbols.find(s=>s.id===d.id);drawing=null;if(o&&Math.abs((Number(o.rotation)||0)-d.rotation)>.01){push();o.rotation=d.rotation;changed()}else draw();return}if(drawing?.mode==='wallSymbol'){const pos=wallSymbolPosition(point(e.clientX,e.clientY),symbolStamp,symbolStampScale);drawing=null;push();state.symbols.push({id:uid(),...pos,type:symbolStamp,color:symbolColor,scale:symbolStampScale,scope:surveyMode?'survey':'plan',group:null,...detectorStampFields(),...zsCameraFields(symbolStamp)});snapGuide=null;finishSymbolStamp();globalThis.zsMounts?.feedback(state.symbols.at(-1));if(surveyMode)surveyPlacementSound(symbolStamp);return}if(drawing?.mode==='cameraSymbol'){const d=drawing,tip=point(e.clientX,e.clientY),a=screenPoint(d.rawStart||d.start),b=screenPoint(tip),rotation=Math.hypot(a.x-b.x,a.y-b.y)>12?cameraAngle(d.start,tip):(d.start.rotation||0);drawing=null;push();state.symbols.push({id:uid(),...d.start,type:symbolStamp,color:symbolColor,scale:symbolStampScale,rotation,...(isCameraType(symbolStamp)?{coverage:{enabled:true,angle:75,reach:20,reachM:planScaleCalibration()?Math.max(.1,Number((Math.min(img.width,img.height)*.2*planScaleCalibration().metresPerPixel).toFixed(2))):null,lensMode:'manual',sensorWidthMm:5.6,focalLengthMm:2.8,rounded:false,ptz:symbolStamp==='cctvPtz',color:'#426be9'}}:{}),scope:surveyMode?'survey':'plan',group:null,...detectorStampFields(),...zsCameraFields(symbolStamp)});changed();if(surveyMode)surveyPlacementSound(symbolStamp);setHint((isDirectionalIntruder(symbolStamp)?'Detector':'Camera')+' placed · select it and drag the gold handle to aim');setTimeout(hint,1600);return}if(tool==='symbol'&&symbolStamp==='beam'&&drawing?.mode==='beamSymbol'){const d=drawing,tip=inputPoint(e.clientX,e.clientY),a=screenPoint(d.start),b=screenPoint(tip);drawing=null;if(Math.hypot(a.x-b.x,a.y-b.y)<18){setHint('Drag the beam triangle further so its direction is clear');setTimeout(hint,1200);draw();return}push();state.symbols.push({id:uid(),x:d.start.x,y:d.start.y,beamEnd:{x:tip.x,y:tip.y},type:'beam',color:symbolColor,scale:symbolStampScale,rotation:0,scope:surveyMode?'survey':'plan',group:null});changed();if(surveyMode)surveyPlacementSound('beam');setHint('Beam placed · triangle points where your finger finished');setTimeout(hint,1000);return}if(['symbol','quickLabel','label','note','pinNote','pinPhoto','erase','poly','layoutPoly'].includes(tool)&&tapStart&&Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)>12){drawing=null;return}
+}if(drawing?.mode==='cameraAim'){const d=drawing,o=state.symbols.find(s=>s.id===d.id);drawing=null;if(o&&Math.abs((Number(o.rotation)||0)-d.rotation)>.01){push();o.rotation=d.rotation;changed()}else draw();return}if(drawing?.mode==='wallSymbol'){const pos=wallSymbolPosition(point(e.clientX,e.clientY),symbolStamp,symbolStampScale);drawing=null;push();state.symbols.push({id:uid(),...pos,type:symbolStamp,color:symbolColor,scale:symbolStampScale,scope:surveyMode?'survey':'plan',group:null,...detectorStampFields(),...zsCameraFields(symbolStamp)});snapGuide=null;finishSymbolStamp();globalThis.zsMounts?.feedback(state.symbols.at(-1));if(surveyMode)surveyPlacementSound(symbolStamp);return}if(drawing?.mode==='cameraSymbol'){const d=drawing,tip=point(e.clientX,e.clientY),a=screenPoint(d.rawStart||d.start),b=screenPoint(tip),rotation=Math.hypot(a.x-b.x,a.y-b.y)>12?cameraAngle(d.start,tip):(d.start.rotation||0);drawing=null;snapGuide=null;push();state.symbols.push({id:uid(),...d.start,type:symbolStamp,color:symbolColor,scale:symbolStampScale,rotation,...(isCameraType(symbolStamp)?{coverage:{enabled:true,angle:75,reach:20,reachM:planScaleCalibration()?Math.max(.1,Number((Math.min(img.width,img.height)*.2*planScaleCalibration().metresPerPixel).toFixed(2))):null,lensMode:'manual',sensorWidthMm:5.6,focalLengthMm:2.8,rounded:false,ptz:symbolStamp==='cctvPtz',color:'#426be9'}}:{}),scope:surveyMode?'survey':'plan',group:null,...detectorStampFields(),...zsCameraFields(symbolStamp)});changed();if(surveyMode)surveyPlacementSound(symbolStamp);setHint((isDirectionalIntruder(symbolStamp)?'Detector':'Camera')+' placed · select it and drag the gold handle to aim');setTimeout(hint,1600);return}if(tool==='symbol'&&symbolStamp==='beam'&&drawing?.mode==='beamSymbol'){const d=drawing,tip=inputPoint(e.clientX,e.clientY),a=screenPoint(d.rawStart),b=screenPoint(point(e.clientX,e.clientY)),c=screenPoint(d.start),end=screenPoint(tip);drawing=null;snapGuide=null;if(Math.hypot(a.x-b.x,a.y-b.y)<18||Math.hypot(c.x-end.x,c.y-end.y)<18){setHint('Drag the beam triangle further so its direction is clear');setTimeout(hint,1200);draw();return}push();state.symbols.push({id:uid(),...d.start,beamEnd:{x:tip.x,y:tip.y},type:'beam',color:symbolColor,scale:symbolStampScale,rotation:0,scope:surveyMode?'survey':'plan',group:null});changed();if(surveyMode)surveyPlacementSound('beam');setHint('Beam placed · triangle points where your finger finished');setTimeout(hint,1000);return}if(['symbol','quickLabel','label','note','pinNote','pinPhoto','erase','poly','layoutPoly'].includes(tool)&&tapStart&&Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)>12){drawing=null;return}
 if(tool==='existingCable'&&drawing?.mode==='existingCable'){const a=drawing.start,b=snapExistingCablePoint(inputPoint(e.clientX,e.clientY),drawing.start),A=screenPoint(a),B=screenPoint(b);drawing=null;if(Math.hypot(A.x-B.x,A.y-B.y)>=8){push();(state.existingCables??=[]).push({id:uid(),points:[a,b]});changed();setHint('Existing cable marked · drag another line for a bend · Select / Move to edit');setTimeout(hint,1300)}else draw();return}
 if((tool==='wall'||tool==='pen')&&drawing){if(tool==='pen'){const pts=drawing.points;drawing=null;if(pts.length>1){push();state.walls.push({id:uid(),kind:'pen',points:pts});changed()}else draw();return}const a=drawing.start,b=snappedAxis(a,snapToWalls(inputPoint(e.clientX,e.clientY)));drawing=null;if(Math.hypot(a.x-b.x,a.y-b.y)>.004){push();addWallSegment(a,b);mergeOverlappingWalls();keepPlanDimension([a,b]);changed()}else draw();return}
 if(wallObjectTools.has(tool)&&drawing?.wallId){const kind=tool,d=drawing;drawing=null;const w=state.walls.find(x=>x.id===d.wallId);if(!w){draw();return}const q=projectOpening(point(e.clientX,e.clientY),w);let start=d.startT,end=q.t;
@@ -8264,12 +8276,12 @@ else if(tool==='group'&&drawing?.mode==='selectBox'){const d=drawing;drawing=nul
 else if((tool==='group'||tool==='select')&&drawing?.mode==='resizeSelection'){const moved=drawing.moved;drawing=null;if(moved){changed();setHint('Selection resized from the corner');setTimeout(hint,900)}else draw()}else if(((tool==='group'||tool==='select')||drawing?.combinedZone||drawing?.stairTool)&&drawing?.mode==='moveSelection'){const combined=!!drawing.combinedZone;
  // A touch release can arrive after the last coalesced move. Use its real
  // location for the final face and wall, including at high zoom.
- const panelDrag=draggingPanel(drawing);
- if(panelDrag){
-  if(!drawing.moved&&panelDragStarted(e))beginCanvasEdit();
+ const mountDrag=draggingMount(drawing);
+ if(mountDrag){
+  if(!drawing.moved&&mountDragStarted(e))beginCanvasEdit();
   if(drawing.moved)snapMovedWallDevice(drawing,0,0,point(e.clientX,e.clientY));
  }
- const moved=drawing.moved;drawing=null;snapGuide=null;if(moved){changed();setHint(combined?'Zone moved · placement tool still active':(selectionState().allSame?'Grouped object moved':'Object moved'));setTimeout(hint,800);if(panelDrag)globalThis.zsMounts?.feedback(getObj(selection[0]))}else draw();if(combined)return}
+ const moved=drawing.moved;drawing=null;snapGuide=null;if(moved){changed();setHint(combined?'Zone moved · placement tool still active':(selectionState().allSame?'Grouped object moved':'Object moved'));setTimeout(hint,800);if(mountDrag)globalThis.zsMounts?.feedback(getObj(selection[0]))}else draw();if(combined)return}
 else drawing=null};
 
 $('pinPhotoFile').onchange=async e=>{const f=e.target.files?.[0];e.target.value='';const at=pendingPhotoPin;pendingPhotoPin=null;if(!f||!at)return;if(at.floorId!==state.activeFloor){alert('Return to the original floor to add this photo.');return}if(!f.type.startsWith('image/')){alert('Choose a photo or image.');return}try{const raw=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)}),source=await loadDataImage(raw),max=720,scale=Math.min(1,max/Math.max(source.width,source.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(source.width*scale));c.height=Math.max(1,Math.round(source.height*scale));c.getContext('2d').drawImage(source,0,0,c.width,c.height);const fallback=f.name.replace(/\.[^.]+$/,'').slice(0,60),caption=(prompt('Photo note for the office:',fallback)||fallback).trim().slice(0,80);if(at.floorId!==state.activeFloor){alert('Floor changed. Please add the photo again.');return}push();state.pins.push({id:uid(),x:at.x,y:at.y,kind:'photo',text:caption||'Site photo',image:c.toDataURL('image/jpeg',.7),scale:1,group:null});changed();setHint('Photo pinned to the plan');setTimeout(hint,900)}catch(err){alert('Could not add that photo. Try a JPG or PNG.')}};
@@ -10212,7 +10224,7 @@ function batchPositions(count){
  // Prefer finger-sized gaps at the current zoom; larger batches can use the plan grid.
  let candidates=[];for(const spacing of [...new Set([Math.ceil(Math.max(base,52/v.s)/grid)*grid,base])]){candidates=[];for(let y=margin;y<=img.height-margin;y+=spacing)for(let x=margin;x<=img.width-margin;x+=spacing){if(state.symbols.some(s=>Math.hypot(s.x*img.width-x,s.y*img.height-y)<Math.max(spacing*.65,minSide*.026*(symbolStampScale+(s.scale||1)))))continue;candidates.push({x:x/img.width,y:y/img.height,distance:(x-centre.x)**2+(y-centre.y)**2})}if(candidates.length>=count)break}return candidates.sort((a,b)=>a.distance-b.distance).slice(0,count).map(({x,y})=>({x,y}));
 }
-function batchAdd(){const quantities=batchQuantities(),total=quantities.reduce((n,r)=>n+r.count,0),allowed=allowedSymbolTypes(surveyMode?'survey':'plan');if(!img||!total||total>100||quantities.some(r=>!allowed.has(r.type)||!Number.isInteger(r.count)||r.count<0||r.count>100))return;const points=batchPositions(total);if(points.length<total){$('batchDeviceError').textContent='Not enough clear space at this symbol size. Reduce the quantity or symbol size, then try again.';return}push();const added=[];for(const {type,count} of quantities)for(let i=0;i<count;i++){const item={id:uid(),...points[added.length],type,color:symbolColor,scale:symbolStampScale,rotation:0,scope:surveyMode?'survey':'plan',group:null,...zsCameraFields(type),systemData:{},recordState:{state:'notRecorded'}};if(globalThis.zsMounts?.panel(type))globalThis.zsMounts.panelPlacement(item);state.symbols.push(item);added.push(item)}cancelConnectionMode(false);selection=[];state.layers.symbols=true;recordFilter.add('notRecorded');const filter=document.querySelector('[data-record-filter="notRecorded"]');if(filter)filter.checked=true;recordUpdateLegend();batchClose();setTool('select');changed();const v=transform();if(added.some(p=>{const x=v.ox+p.x*img.width*v.s,y=v.oy+p.y*img.height*v.s;return x<24||y<24||x>canvas.clientWidth-24||y>canvas.clientHeight-24})){zoom=1;pan={x:0,y:0};draw()}setHint(total+' devices added · drag each into position · Undo removes this batch');uiToast(total+' devices added · drag to arrange','success');globalThis.zsMounts?.feedback(added.find(o=>o.mount?.pendingWall));}
+function batchAdd(){const quantities=batchQuantities(),total=quantities.reduce((n,r)=>n+r.count,0),allowed=allowedSymbolTypes(surveyMode?'survey':'plan');if(!img||!total||total>100||quantities.some(r=>!allowed.has(r.type)||!Number.isInteger(r.count)||r.count<0||r.count>100))return;const points=batchPositions(total);if(points.length<total){$('batchDeviceError').textContent='Not enough clear space at this symbol size. Reduce the quantity or symbol size, then try again.';return}push();const added=[];for(const {type,count} of quantities)for(let i=0;i<count;i++){const item={id:uid(),...points[added.length],type,color:symbolColor,scale:symbolStampScale,rotation:0,scope:surveyMode?'survey':'plan',group:null,...zsCameraFields(type),systemData:{},recordState:{state:'notRecorded'}};if(globalThis.zsMounts?.wallRequired(type))globalThis.zsMounts.placeBatch(item);state.symbols.push(item);added.push(item)}cancelConnectionMode(false);selection=[];state.layers.symbols=true;recordFilter.add('notRecorded');const filter=document.querySelector('[data-record-filter="notRecorded"]');if(filter)filter.checked=true;recordUpdateLegend();batchClose();setTool('select');changed();const v=transform();if(added.some(p=>{const x=v.ox+p.x*img.width*v.s,y=v.oy+p.y*img.height*v.s;return x<24||y<24||x>canvas.clientWidth-24||y>canvas.clientHeight-24})){zoom=1;pan={x:0,y:0};draw()}setHint(total+' devices added · drag each into position · Undo removes this batch');uiToast(total+' devices added · drag to arrange','success');globalThis.zsMounts?.feedback(added.find(o=>o.mount?.pendingWall));}
 $('batchDeviceOpen').onclick=batchOpen;$('batchDeviceClose').onclick=$('batchDeviceCancel').onclick=batchClose;$('batchDeviceForm').onsubmit=e=>{e.preventDefault();batchAdd()};$('batchDeviceModal').onclick=e=>{if(e.target===$('batchDeviceModal'))batchClose()};$('batchDeviceModal').onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();batchClose()}if(e.key==='Tab'){const items=[...$('batchDeviceModal').querySelectorAll('button,input,select')].filter(el=>!el.disabled&&el.getClientRects().length),first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}};
 
 // Intruder maps Stage 3: logical records reference existing floor objects; shared connections own cable geometry.
@@ -12990,9 +13002,23 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
  const panelTypes=new Set(['panel','repeater','fireExtinguish','fireRemote','secPanel','accessAcu',
   'fireHearing','fireLightPanel','fireLightDb','fireLightAutoTest','fireEvc','fireWcController','fireHelpRepeat','cctvWallDisplay']);
  const panel=t=>panelTypes.has(t);
- const auto=t=>panel(t)||ext(t)||['mcp','fireExtSign','fireAspirating'].includes(t);
+ // Shared by the plan, batch placement and both 3D tools. Only default to
+ // a wall for fixed fittings. The generic 3D fallback also includes plan marks.
+ const wallTypes=new Set([
+  ...'panel mcp sounder beacon io repeater fireFlame fireAspirating fireSounderBeacon fireVoice fireSpeaker fireRemoteIndicator fireWeatherMcp fireWirelessMcp fireInput fireOutput fireRelay fireIsolator fireZoneModule firePsu fireBattery fireGateway fireBarrier fireDamper fireAov fireExtinguish fireAbort fireRelease fireRemote fireBeamReflector fireFusedSpur fireEndOfLine fireJunction fireNetworkNode fireCommunicator fireTestSwitch fireHearing fireToiletInterface fireOther fireLightBulkhead fireLightTwin fireLightExternal fireLightFlood fireLightOther fireLightExit fireLightTest fireLightBattery fireLightPanel fireLightDb fireLightAutoTest fireExtWater fireExtMist fireExtFoam fireExtCo2 fireExtPowder fireExtWet fireExtOther fireBlanket fireHoseReel fireExtCabinet fireExtSign fireDryIn fireDryOut fireWetIn fireWetOut fireSprinklerSet fireSprinklerTest fireEvc fireRefuge firePhone firePhoneSocket fireWcReset fireWcLight fireWcController fireHelpButton fireHelpRepeat fireHearingLoop fireAovWindow fireAovActuator fireShaftVent fireExtractFan fireAovOverride fireAovCall fireRainSensor fireWindSensor fireSmokeCurtain fireCurtain fireMotorShutter fireGasValve fireLiftInterface fireSprinklerInterface'.split(' '),
+  ...'secPir secDualTech secPanic secBell secKeypad secExpander secPsu secPanel secCurtain secOutdoor secPet secAntiMask secVibration secSeismic secBeam secMicrowave secInternal secStrobe secDummy secHoldUp secProx secTouch secRadio secRepeater secComms secRelay secBattery secJunction secTamper secKeySwitch secRadioExpander secBusIsolator secBusSplitter secSurveyRx secAerial secSignal secSetIndicator secOutdoorDual secPerimeter secFlushPanic secFog secSafe secOther'.split(' '),
+  ...'accessReader accessKeypad accessRte accessBreakGlass accessAcu accessPsu accessProx accessSmart accessMobile accessBio accessFace accessLongRange accessIntercom accessVideo accessKeySwitch accessTouchless accessExitPir accessEmergency accessOverride accessFireRelay accessIo accessExpander accessNetwork accessBattery accessSafetyBeam accessJunction accessPush accessPad accessOther'.split(' '),
+  ...'cctvFixed cctvAnpr cctvBullet cctvBox cctvThermal cctvPinhole cctvCovert cctvWireless cctvDoorbell cctvLpr cctvExplosion cctvBridge cctvPsu cctvJunction cctvIlluminator cctvMic cctvSpeaker cctvDualLens cctvLprLight cctvWhiteLight cctvBracket cctvCabinet cctvWallRack cctvRj45 cctvDoubleRj cctvFibreEnd cctvFibreSplice cctvSurge cctvWallDisplay cctvHdmi cctvCellRouter cctvAntenna cctvOther'.split(' '),
+  ...'routeWall routeSeal'.split(' '),
+  'beam','fireDoorHolder'
+ ]);
+ const wallRequired=t=>wallTypes.has(t);
+ const auto=wallRequired;
+ const windowFitting=t=>t==='fireAovWindow'||t==='fireAovActuator';
  const pendingText='No wall yet · draw a wall or choose a mount';
  const wallKind=k=>['wall','bracket','cabinet'].includes(k);
+ // A recorded stand, floor, ceiling or free position always wins over the default.
+ const followsWall=o=>!!o&&(o.mount?wallKind(o.mount.kind):wallRequired(o.type));
  const attachment=t=>ext(t)?'bracket':'wall';
  const copy=o=>JSON.parse(JSON.stringify(o));
  const radians=a=>a*Math.PI/180;
@@ -13015,8 +13041,17 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
    const part=edge(w,i);if(part)yield part;
   }
  }
- const host=(d,m)=>edge(d.walls?.find(w=>w.id===m.wallId),m.segment);
- const linked=(m,w)=>m.wallId===w.id&&(m.segment??0)===w.segment;
+ function windowEdge(w){
+  return w?.id&&recordState(w)!=='removed'&&onPlan(w.a)&&onPlan(w.b)&&!same(w.a,w.b)?
+   {id:w.id,segment:0,points:[w.a,w.b],source:w,hostKind:'window'}:null;
+ }
+ function* mountEdges(d,type){
+  // Tracing an opening can split the wall either side of the glass.
+  if(windowFitting(type))for(const win of d.windows||[]){const w=windowEdge(win);if(w)yield w}
+  yield* wallEdges(d);
+ }
+ const host=(d,m)=>m.hostKind==='window'?windowEdge(d.windows?.find(w=>w.id===m.wallId)):edge(d.walls?.find(w=>w.id===m.wallId),m.segment);
+ const linked=(m,w)=>m.hostKind===w.hostKind&&m.wallId===w.id&&(m.segment??0)===w.segment;
  function context(d=state){
   const W=(d===state?img?.width:d.imageWidth)||img?.width,H=(d===state?img?.height:d.imageHeight)||img?.height;
   const ppm=planScaleCalibration(d,W,H)?.pixelsPerMetre;
@@ -13034,10 +13069,14 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
   };
   return {d,W,H,ppm,px,shift,delta,distance,shape,floorId:d.activeFloor??state.activeFloor};
  }
- function nearest(p,C,max,m){
+ function nearest(p,C,max,m,type){
   let best=null;
-  for(const wall of wallEdges(C.d)){
-   const hit=C.shape(...wall.points,p);
+  for(const wall of mountEdges(C.d,type)){
+   // Reject a distant segment before computing tangents and projections.
+   const [a,b]=wall.points,limit=best?best.dist+1e-7:max;
+   if((Math.min(a.x,b.x)-p.x)*C.W>limit||(p.x-Math.max(a.x,b.x))*C.W>limit||
+      (Math.min(a.y,b.y)-p.y)*C.H>limit||(p.y-Math.max(a.y,b.y))*C.H>limit)continue;
+   const hit=C.shape(a,b,p);
    if(!hit||hit.dist>max)continue;
    if(!best||hit.dist<best.dist-1e-7||Math.abs(hit.dist-best.dist)<1e-7&&m&&linked(m,wall))best={...hit,wall};
   }
@@ -13046,7 +13085,7 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
  function faceAt(hit,m,C){
   if(Math.abs(hit.side)>.001)return hit.side<0?-1:1;
   if(m&&linked(m,hit.wall)&&[1,-1].includes(m.face))return m.face;
-  const pts=hit.wall.source.points;
+  const pts=hit.wall.source.points||[];
   if(pts.length>3&&same(pts[0],pts.at(-1))){
    const inside=side=>pointInPoly(C.shift(hit.anchor,hit.perp,side*.1),pts);
    if(inside(1)!==inside(-1))return inside(1)?1:-1;
@@ -13061,10 +13100,11 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
   const iconOffset=Math.min(C.W,C.H)*.018*(o.scale||1)*.82;
   const pos=C.shift(anchor,n,iconOffset);
   Object.assign(m,{wallId:wall.id,face,anchor,t,normal:n,orientation:direction(n),offsetM:C.ppm?t*s.l/C.ppm:null,ends:[{...a},{...b}],detached:false,floorId:C.floorId});
-  if(wall.source.points.length>2)m.segment=wall.segment;else delete m.segment;
+  if(wall.hostKind)m.hostKind=wall.hostKind;else delete m.hostKind;
+  if(wall.source.points?.length>2)m.segment=wall.segment;else delete m.segment;
   delete m.pendingWall;
   o.x=clamp(pos.x);o.y=clamp(pos.y);o.wallAligned=true;m.drawAt={x:o.x,y:o.y};
-  if(!isDirectionalDevice(o.type))o.rotation=(m.orientation+270)%180;
+  if(!hasEditableDirection(o.type))o.rotation=(m.orientation+270)%180;
  }
  function detach(o){
   o.mount.detached=true;
@@ -13072,9 +13112,9 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
   return false;
  }
  function place(o,p,max=null,C=context(),guide=true){
-  const required=panel(o.type);
+  const required=followsWall(o);
   const limit=max??(required?Infinity:Math.max(26/transform().s,Math.min(C.W,C.H)*.015*(o.scale||1)+12/transform().s));
-  const hit=!required&&C.d.layers?.building===false?null:nearest(p,C,limit,o.mount);
+  const hit=!required&&C.d.layers?.building===false?null:nearest(p,C,limit,o.mount,o.type);
   if(!hit&&!required){if(o.mount&&wallKind(o.mount.kind))detach(o);return o}
   if(!o.mount){
    o.mount=blank(attachment(o.type));
@@ -13085,7 +13125,7 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
    // Only a pending placement may link automatically when the first wall arrives.
    o.x=clamp(p.x);o.y=clamp(p.y);
    Object.assign(o.mount,{floorId:C.floorId,wallId:null,anchor:null,t:null,face:null,ends:null,drawAt:null,offsetM:null,pendingWall:true,review:[pendingText]});
-   delete o.mount.segment;detach(o);return o;
+   delete o.mount.segment;delete o.mount.hostKind;detach(o);return o;
   }
   const face=required?faceAt(hit,o.mount,C):
    Math.abs(hit.side)*transform().s<1.5&&linked(o.mount,hit.wall)?o.mount.face:hit.side<0?-1:1;
@@ -13096,26 +13136,77 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
  function position(p,type,scale=1){
   const o=place({type,scale,rotation:0},p);
   if(!o.mount)return {...(surveyMode?fieldGridPoint(p):snapGridPoint(p)),rotation:0};
+  if(!o.mount.detached&&hasEditableDirection(type))o.rotation=o.mount.orientation;
   return o;
  }
  function panelPlacement(o,C=context()){
-  if(!panel(o.type)||o.mount&&!wallKind(o.mount.kind))return;
+  if(!followsWall(o))return;
   place(o,o,null,C,false);
  }
- function panel3d(o,site){
-  if(!panel(o.type)||site.demo||site.project!==currentProject)return;
+ // Spread a grid projected onto one edge along that edge, rather than
+ // stacking all the points in a column at the same spot.
+ function placeBatch(o){
+  const C=context();
+  panelPlacement(o,C);
+  const m=o.mount;
+  if(!m||m.detached)return;
+  const w=host(state,m),s=w&&C.shape(...w.points);
+  if(!s)return;
+  if(hasEditableDirection(o.type))o.rotation=m.orientation;
+  const pitch=Math.min(C.W,C.H)*.04*(o.scale||1)/s.l;
+  const used=state.symbols.filter(q=>q!==o&&q.mount&&!q.mount.detached&&linked(q.mount,w)&&q.mount.face===m.face&&recordState(q)!=='removed').map(q=>q.mount.t);
+  for(let i=0;i<=used.length+1;i++)for(const dir of [1,-1]){
+   const t=m.t+i*dir*pitch;
+   if(t>=0&&t<=1&&used.every(x=>Math.abs(x-t)>=pitch-.000001)){if(i)attach(o,w,t,m.face,C);return}
+  }
+ }
+ // Older projects have unlinked fittings. Never reposition those merely
+ // because the user opened a survey, exported it or edited a different point.
+ function unlinked(){
+  if(!img||state.locks?.symbols||state.layers?.symbols===false||state.layers?.building===false)return [];
+  const walls=!wallEdges(state).next().done,glass=state.windows?.some(windowEdge);
+  if(!walls&&!glass)return [];
+  return symbolsForMode(state.symbols,surveyMode?'survey':'plan').filter(o=>
+   !o.mount&&wallRequired(o.type)&&(walls||windowFitting(o.type))&&recordState(o)!=='removed'&&recordVisible(o));
+ }
+ function updateMenu(){
+  const n=unlinked().length;
+  $('zsSnapExistingRow').hidden=!n;
+  $('zsSnapExisting').textContent='Snap to walls ('+n+')';
+ }
+ $('zsSnapExisting').onclick=()=>{
+  const points=unlinked(),n=points.length;
+  if(!n)return updateMenu();
+  if(!confirm('Move '+n+' unlinked '+(n===1?'device':'devices')+' on this floor to the nearest wall or window? Check the positions afterwards. Undo restores them all.'))return;
+  closeToolMenus();setTool('select');push();
+  const C=context();
+  for(const o of points){remember(o,o);panelPlacement(o,C)}
+  changed();
+  uiToast(n+(n===1?' device attached':' devices attached')+' · Undo to restore','success');
+ };
+ function panel3d(o,site,hit){
+  if(!followsWall(o)||site.demo||site.project!==currentProject)return;
   const d=site.floor===state.activeFloor?state:state.floors.find(f=>f.id===site.floor)?.data;
   if(!d)return;
   const data={...d,activeFloor:site.floor,imageWidth:site.zsRouteWidth,imageHeight:site.zsRouteHeight};
   const C=context(data);
-  panelPlacement(o,C);o.mount.review=review(o,data,C);
+  // Respect the exact side and segment hit by the ray in narrow rooms.
+  const glass=hit?.kind==='window';
+  const chosen=hit&&(!glass||windowFitting(o.type))&&host(data,{wallId:hit.wallId,segment:hit.segment,hostKind:glass?'window':undefined});
+  if(chosen&&Number.isFinite(hit.t)&&hit.t>=0&&hit.t<=1&&[1,-1].includes(hit.face)){
+   if(!o.mount)o.mount=blank(attachment(o.type));
+   attach(o,chosen,hit.t,hit.face,C);
+  }else panelPlacement(o,C);
+  o.mount.review=review(o,data,C);
  }
+ let feedbackTimer;
  function feedback(o){
-  if(!panel(o?.type)||!o.mount||!wallKind(o.mount.kind))return;
-  if(o.mount.pendingWall)uiToast('Panel kept here. Draw a wall to attach it automatically.','warn');
-  else if(state.layers?.building===false)uiToast('Panel attached to a hidden wall. Show Building to review.','warn');
-  else if(o.mount.review?.length)uiToast(o.mount.review[0]+' · select the panel to review','warn');
-  else {setHint('Panel attached · select Mount to flip the face or set its height');setTimeout(hint,2300)}
+  if(!o?.mount||!wallKind(o.mount.kind))return;
+  clearTimeout(feedbackTimer);
+  if(o.mount.pendingWall)uiToast('Position saved. Draw a wall to attach automatically.','warn');
+  else if(state.layers?.building===false)uiToast('Attached to a hidden wall. Show Building to review.','warn');
+  else if(o.mount.review?.length)uiToast(o.mount.review[0]+' · select the device to review','warn');
+  else {setHint((o.mount.hostKind==='window'?'Window':'Wall')+' mounted · select Mount to change the side or height');feedbackTimer=setTimeout(hint,2300)}
  }
  function move(o,p,original){
   if(!o.mount&&!auto(o.type))return false;
@@ -13127,7 +13218,41 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
   if(!o.mount)delete o.wallAligned;
   return true;
  }
- function cleanCopy(o){
+ function properties(o,oldType,oldScale){
+  const m=o.mount;
+  if(oldType!==o.type){
+   delete o.openingLink;delete o.doorAligned;delete o.wallAligned;
+   if(m?.releasedByType&&wallRequired(o.type)){
+    delete m.releasedByType;
+    m.kind=attachment(o.type);
+   }
+   if(m&&wallKind(m.kind)&&!wallRequired(o.type)){
+    // Changing a wall unit into a ceiling point must release its old host.
+    releaseHost(o);
+    m.releasedByType=true;
+   }else if(followsWall(o)){
+    if(m&&m.kind===attachment(oldType))m.kind=attachment(o.type);
+    move(o,{x:o.x,y:o.y},copy(o));
+   }else if(!m&&openingDeviceSpec(o.type))applyDeviceMount(o,wallDevicePlacement(o,o.type,o.scale));
+   return;
+  }
+  if(m&&wallKind(m.kind)&&!m.detached){
+   if(oldScale!==o.scale){
+    const w=host(state,m);
+    if(w){remember(o,o);attach(o,w,m.t,m.face,context())}
+   }
+  }else if(!m&&o.wallAligned){
+   if(wallRequired(o.type))panelPlacement(o);
+   else applyDeviceMount(o,isWallDevice(o.type)?wallDevicePlacement(o,o.type,o.scale):null);
+  }
+ }
+ function releaseHost(o){
+  // Preserve any recorded dimensions, notes and service evidence.
+  const m=o.mount;
+  Object.assign(m,{kind:'free',anchor:null,wallId:null,face:null,t:null,offsetM:null,detached:false,ends:null,drawAt:null});
+  delete m.pendingWall;delete m.segment;delete m.hostKind;
+ }
+ function cleanCopy(o,copiedHosts){
   // Only carry equipment choices. A new point has no identity, service or visit history.
   const fields=['id','type','scope','group','x','y','scale','rotation','color','coverage','beamEnd','zsSpec','customSymbolId','symbolId','quickPlaceExact','extinguisher','mount'];
   for(const k of Object.keys(o))if(!fields.includes(k))delete o[k];
@@ -13135,10 +13260,15 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
   if(o.extinguisher)o.extinguisher={size:o.extinguisher.size||'',rating:o.extinguisher.rating||''};
   if(o.mount){
    const prior=o.mount;
-   o.mount=blank(wallKind(prior.kind)?panel(o.type)?'wall':'free':prior.kind,prior.orientation);
+   o.mount=blank(prior.kind,prior.orientation);
+   if(prior.releasedByType)o.mount.releasedByType=true;
    for(const key of ['widthM','depthM','bodyHeightM','hinge','accessM'])o.mount[key]=prior[key]??null;
   }
-  if(panel(o.type))panelPlacement(o);
+  if(followsWall(o)){
+   const src=copiedHosts?.get(o.id);
+   if(src){const w=host(state,src);if(w){attach(o,w,src.t,src.face,context());return}}
+   panelPlacement(o);
+  }
  }
  function centre(m){
   if(!Number.isFinite(m.heightM))return null;
@@ -13151,11 +13281,24 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
   try{if(globalThis.zsFurnitureSize)return globalThis.zsFurnitureSize(b)}catch{}
   return [b.lengthM||.5,.5,.5];
  }
+ // One geometry context per edit. Include the entire possible swing of
+ // each door, then do exact clearance tests only for nearby openings.
+ function openingBounds(C){
+  if(C.openings)return C.openings;
+  const list=[];
+  for(const key of ['doors','windows','shutters'])for(const door of C.d[key]||[]){
+   if(recordState(door)==='removed'||!door.a||!door.b)continue;
+   const {a,b}=door,arm=key==='doors'?C.distance(a,b):0;
+   list.push({key,door,x1:Math.min(a.x,b.x)-arm/C.W,x2:Math.max(a.x,b.x)+arm/C.W,
+    y1:Math.min(a.y,b.y)-arm/C.H,y2:Math.max(a.y,b.y)+arm/C.H});
+  }
+  return C.openings=list;
+ }
  function review(o,d=state,C=context(d),wallMap=null){
   const m=o.mount,issues=[];
   if(!m)return [];
   const mounted=wallKind(m.kind),n=m.normal||normal(m.orientation||0),anchor=mounted&&m.anchor&&!m.detached?m.anchor:o;
-  const hasWall=mounted&&(wallMap?edge(wallMap.get(m.wallId),m.segment):host(d,m));
+  const hasWall=mounted&&(wallMap&&m.hostKind!=='window'?edge(wallMap.get(m.wallId),m.segment):host(d,m));
   if(m.routes?.length)for(const r of m.routes)issues.push(r.label+(r.blocked?' · reconnect in As-fit':' · endpoint moved, review cable'));
   if(mounted&&(m.detached||!hasWall))issues.push(m.pendingWall?pendingText:'Detached · confirm wall face');
   if(Number.isFinite(centre(m))&&m.bodyHeightM&&centre(m)<m.bodyHeightM/2)issues.push('Below floor level · check AFFL');
@@ -13164,8 +13307,12 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
   const access=ppm?Math.max(m.accessM||0,m.hinge?m.widthM||0:0)*ppm:0;
   const radius=width/2,front=C.shift(anchor,n,depth+access);
   let swing=false,opening=false;
-  for(const key of ['doors','windows','shutters'])for(const door of d[key]||[]){
-   if(recordState(door)==='removed')continue;
+  const x1=Math.min(anchor.x,front.x)-radius/C.W,x2=Math.max(anchor.x,front.x)+radius/C.W;
+  const y1=Math.min(anchor.y,front.y)-radius/C.H,y2=Math.max(anchor.y,front.y)+radius/C.H;
+  for(const openingBox of openingBounds(C)){
+   if(openingBox.x1>x2||openingBox.x2<x1||openingBox.y1>y2||openingBox.y2<y1)continue;
+   const {key,door}=openingBox;
+   if(key==='windows'&&m.hostKind==='window'&&m.wallId===door.id)continue;
    const s=C.shape(door.a,door.b,anchor);
    if(!s)continue;
    if(s.dist<radius)opening=true;
@@ -13324,6 +13471,8 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
   for(const floor of project.floors)for(const o of floor.data.symbols||[]){
    const m=o.mount;
    if(m?.v===1){
+    if(m.releasedByType!=null&&(m.releasedByType!==true||m.kind!=='free'))fail();
+    if(m.hostKind!=null&&(m.hostKind!=='window'||!windowFitting(o.type)))fail();
     if(m.segment!=null&&(!Number.isSafeInteger(m.segment)||m.segment<0))fail();
     if(m.pendingWall!=null&&(typeof m.pendingWall!=='boolean'||m.pendingWall&&(!m.detached||m.wallId!=null)))fail();
     if(m.review!=null&&(!Array.isArray(m.review)||!m.review.every(text)))fail();
@@ -13341,6 +13490,7 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
  function sync(){
   if(!img||!state.symbols?.some(o=>o.mount||movedFrom.has(o)))return;
   const C=context(),walls=new Map(state.walls.filter(validWall).map(w=>[w.id,w])),moved=new Map();
+  let linkedPending=false;
   for(const o of state.symbols){
    if(movedFrom.has(o)){moved.set(o.id,movedFrom.get(o));movedFrom.delete(o)}
   }
@@ -13351,18 +13501,18 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
     m.routes=m.routes.filter(r=>state.circuits?.some(c=>c.id===r.id&&cbCircuitNodeIds(c).includes(o.id)));
     if(!m.routes.length)delete m.routes;
    }
-   if(m.pendingWall&&wallKind(m.kind)&&panel(o.type)&&walls.size&&recordState(o)!=='removed'){
+   if(m.pendingWall&&wallKind(m.kind)&&(walls.size||windowFitting(o.type)&&state.windows?.length)&&recordState(o)!=='removed'){
     const from={x:o.x,y:o.y};
     panelPlacement(o,C);
     if(!m.detached){
      if(!moved.has(o.id))moved.set(o.id,from);
-     uiToast('Panel attached to the new wall · check the face in Mount','success');
+     linkedPending=true;
     }
    }
    if(wallKind(m.kind)&&!m.detached){
-    const wall=edge(walls.get(m.wallId),m.segment);
+    const wall=m.hostKind==='window'?host(state,m):edge(walls.get(m.wallId),m.segment);
     if(!wall){
-     const sub=childOf(m,C);
+     const sub=m.hostKind!=='window'&&childOf(m,C);
      if(sub){
       if(!moved.has(o.id))moved.set(o.id,{x:o.x,y:o.y});
       attach(o,sub.wall,sub.t,sub.face,C);
@@ -13383,6 +13533,7 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
     }
    }
   }
+  if(linkedPending)uiToast('Equipment attached · check the side in Mount','success');
   followCables(moved);
   for(const o of state.symbols){
    const m=o.mount;
@@ -13474,6 +13625,7 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
   if(o.mount){
    const m=o.mount;
    r.mount={...blank(m.kind,m.orientation),anchor:m.anchor,face:m.face,wallId:m.wallId,normal:m.normal,t:m.t,offsetM:m.offsetM,detached:m.detached,drawAt:m.drawAt,ends:m.ends};
+   for(const key of ['hostKind','segment','pendingWall'])if(m[key]!=null)r.mount[key]=m[key];
    r.wallAligned=!!o.wallAligned;
   }
   push();
@@ -13612,9 +13764,9 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
  dialog.addEventListener('close',()=>{if(!pickMode&&!dialog.open){draft=null;photo=null;el('Preview').removeAttribute('src')}});
  function setKind(o,k){
   const m=o.mount;
+  delete m.releasedByType;
   if(!wallKind(k)){
-   Object.assign(m,{kind:k,anchor:null,wallId:null,face:null,t:null,offsetM:null,detached:false,ends:null,drawAt:null});
-   delete m.pendingWall;delete m.segment;
+   releaseHost(o);m.kind=k;
    o.wallAligned=false;m.orientation=Number(el('Angle').value)||0;m.normal=normal(m.orientation);
   }else{
    m.kind=k;
@@ -13777,7 +13929,7 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
   if(!isCurrent()){returnToEdit();return}
   const p=point(e.clientX,e.clientY),o=draft.o;
   if(pickMode==='wall'){
-   const C=context(),hit=nearest(p,C,34/transform().s,o.mount);
+   const C=context(),hit=nearest(p,C,34/transform().s,o.mount,o.type);
    if(!hit){picker.textContent='No wall here · tap closer or cancel';return}
    attach(o,hit.wall,hit.t,faceAt(hit,o.mount,C),C);
    el('Offset').setCustomValidity('');elevation=false;
@@ -13817,6 +13969,7 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
   const n=o.mount.normal,side={x:n.y,y:-n.x},C=context(),spacing=Math.min(C.W,C.H)*.042*(o.scale||1);
   const p=C.shift(o,side,spacing),q=p.x<0||p.y<0||p.x>1||p.y>1?C.shift(o,side,-spacing):p;
   Object.assign(sign,{x:clamp(q.x),y:clamp(q.y)});
+  panelPlacement(sign,C);
   o.extinguisher.signId=sign.id;state.symbols.push(sign);
  }
  el('Save').onclick=()=>{
@@ -13863,7 +14016,7 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
   dialog.close();changed();
   uiToast(reasons.length?'Plan snag recorded':'Asset saved','success');
  };
- globalThis.zsMounts={open,rows,validate,transform:transformMounts,place,position,review,walk,sync,auto,panel,panelPlacement,panel3d,feedback,move,cancelMove:o=>movedFrom.delete(o),cleanCopy,draw:drawMark,selection:selectionUi};
+ globalThis.zsMounts={open,rows,validate,transform:transformMounts,place,position,review,walk,sync,auto,panel,wallRequired,followsWall,panelPlacement,panel3d,feedback,properties,placeBatch,updateMenu,move,cancelMove:o=>movedFrom.delete(o),cleanCopy,draw:drawMark,selection:selectionUi};
  selectionUi();
 })();
 
@@ -16446,7 +16599,7 @@ function buildModel(demo,data=state,image=img,floorInfo=activeFloor()){
   for(let i=1;i<ps.length;i++)if(ok(ps[i-1])&&ok(ps[i])){
    if(allWalls.length>=1200){wallLimit=true;continue;}
    const pair=[map(ps[i-1]),map(ps[i])];allWalls.push(pair);
-   wall3dSource.set(pair,{key,index:wallIndex,floor:floorInfo?.name});
+   wall3dSource.set(pair,{key,index:wallIndex,floor:floorInfo?.name,wallId:wall.id,segment:i-1});
   }
  }
  const walls=data.layers?.building===false?[]:allWalls;
@@ -24802,10 +24955,15 @@ function firePOVLayout(part,building=model){
  }
  const row=(a,b,kind)=>{const u=global(a),v=global(b);return {x:u.x,y:u.y,dx:v.x-u.x,dy:v.y-u.y,kind};};
  // Wall faces and window locations stay local to the viewed floor.
- const walls=(local.walls||local.allWalls||[]).map(([a,b])=>row(a,b,'wall'));
- const glass=(local.fireWindows?.length?local.fireWindows:local.siteWindows?.length?local.siteWindows:local.demoWindows||[]).map(({a,b},i)=>{
+ const walls=(local.walls||local.allWalls||[]).map(pair=>{
+  const face=row(pair[0],pair[1],'wall'),source=wall3dSource.get(pair);
+  if(source)wall3dSource.set(face,source);
+  return face;
+ });
+ const glass=(local.fireWindows?.length?local.fireWindows:local.siteWindows?.length?local.siteWindows:local.demoWindows||[]).map(({a,b,id},i)=>{
   const face=row(a,b,'glass');
-  return {...face,window:i+1,key:fireWindowKey(point(face.x+face.dx/2,face.y+face.dy/2))};
+  if(id)wall3dSource.set(face,{wallId:id,segment:0,kind:'window'});
+  return Object.assign(face,{window:i+1,key:fireWindowKey(point(face.x+face.dx/2,face.y+face.dy/2))});
  });
  const doors=(local.doors||[]).flatMap((door,i)=>{
   const index=(part?.doorStart||0)+i;
@@ -24926,6 +25084,8 @@ function zsMount3d(type){
  const surface=typeof zsModelMount==='function'?zsModelMount(type):'';
  return surface||(overheadKinds.has(equipmentKind({type}))?'ceiling':'wall');
 }
+const zsWindowMount3d=type=>type==='fireAovWindow'||type==='fireAovActuator';
+const zsWallMount3d=type=>globalThis.zsMounts?.wallRequired(type)&&!openingDeviceSpec(type);
 function zsNewSymbol3d(site,devices,p,label){
  const type=p.type,marker=zsMarker3d(type),custom=zsNameable3d(type)?String(label||'').trim().slice(0,24):'';
  const base=symbolNames[type]||type,used=new Set(devices.map(o=>o.name));let n=1;
@@ -24938,7 +25098,9 @@ function zsNewSymbol3d(site,devices,p,label){
   group:null,...zsCameraFields(type),systemData:{},recordState:{state:'notRecorded'}};
  sym.survey3d={height:p.z,basis:'assumed'};
  if(custom&&!marker)sym.zsSpec={variant:custom};
- globalThis.zsMounts?.panel3d(sym,site);
+ globalThis.zsMounts?.panel3d(sym,site,p.hit);
+ // An overhead stamp has no previous aim. Start optics facing into the room.
+ if(p.rotation==null&&hasEditableDirection(type)&&sym.mount?.wallId)sym.rotation=sym.mount.orientation;
  return {sym,preview:{...sym,name,x:sym.x*site.w,y:sym.y*site.h,glyph:type,original:sym}};
 }
 // Preview dimensions and mounting assumptions, never installation specifications.
@@ -26576,7 +26738,8 @@ function zsModelClearance(kind){
 function mountedFixture(o,kind,site,interior){
  const m=o.original.mount,mesh=equipmentMesh(kind),attached=!m.detached&&['wall','cabinet','bracket'].includes(m.kind)&&
   valid(m.anchor?.x,0,1)&&valid(m.anchor?.y,0,1)&&Math.hypot(m.normal?.x,m.normal?.y)>.99;
- const yaw=attached?Math.atan2(m.normal.y,m.normal.x):(Number(m.orientation)||0)*rad;
+ const facing=attached?Math.atan2(m.normal.y,m.normal.x):(Number(m.orientation)||0)*rad;
+ const yaw=hasEditableDirection(o.glyph||o.type)&&Number.isFinite(o.rotation)?o.rotation*rad:facing;
  const overhead=m.kind==='ceiling';
  const tilt=kind==='camera'||kind==='zs:dual'?-displayPitch(o)*rad:attached&&overheadKinds.has(kind)?Math.PI/2:0;
  const ext=Object.hasOwn(zsExtLabels,o.glyph||o.type);
@@ -26586,9 +26749,12 @@ function mountedFixture(o,kind,site,interior){
  const scaled=sx!==1||sy!==1||sz!==1,scale=scaled?[sx,sy,sz]:null;
  const back=tilt===Math.PI/2?mesh.top*sz:mesh.back*sx;
  const bottom=tilt===Math.PI/2?mesh.back*sx:mesh.bottom*sz;
- const gap=back+(interior?interiorHalfWall:0)+(valid(m.gapM,0,10)?m.gapM:0);
- const x=attached?m.anchor.x*site.w+Math.cos(yaw)*gap:o.x;
- const y=attached?m.anchor.y*site.h+Math.sin(yaw)*gap:o.y;
+ // Aim and mounting face are independent. Keep the rotated body clear of the wall.
+ const along=Math.cos(yaw-facing),across=Math.sin(yaw-facing);
+ const clearance=(along>=0?back:mesh.front*sx)*Math.abs(along)+mesh.halfWidth*sy*Math.abs(across);
+ const gap=clearance+(interior?interiorHalfWall:0)+(valid(m.gapM,0,10)?m.gapM:0);
+ const x=attached?m.anchor.x*site.w+Math.cos(facing)*gap:o.x;
+ const y=attached?m.anchor.y*site.h+Math.sin(facing)*gap:o.y;
  const seated=['floor','stand'].includes(m.kind);
  let z=heightOf(o);
  if(seated)z=bottom;
@@ -29024,6 +29190,28 @@ function suggestedHeight(k){
   }
   reach=restrict(reach,.38,6.4);
   const wall=ray.kind&&surface==='wall';
+  if(!site.demo&&zsWallMount3d(type)){
+   const host=wall3dSource.get(ray.face);
+   // A missed ray must not pull the device through glazing or onto a wall
+   // behind the viewer. A blank plan can still hold a pending fitting.
+   if(!host?.wallId||host.kind==='window'&&!zsWindowMount3d(type)){
+    if(site.allWalls?.length||zsWindowMount3d(type)&&site.fireWindows?.length)return null;
+   }else{
+    const {dx,dy}=ray.face,length=Math.hypot(dx,dy);
+    const face=cs*dy-sn*dx<0?-1:1;
+    const hit={wallId:host.wallId,segment:host.segment,kind:host.kind,t:ray.u,face};
+    const x=ray.face.x+dx*ray.u,y=ray.face.y+dy*ray.u;
+    const normal={x:-dy*face/length,y:dx*face/length};
+    const angle=walkWallSymbolAngle(type,{kind:'wall',dx,dy});
+    const rotation=angle??((Math.round((yaw/Math.PI*180+180)/5)*5+turn*45)%360+360)%360;
+    // Use the same physical anchor and housing as the saved symbol. Mount
+    // reviews and plan icon offsets are only computed when Apply is pressed.
+    const original={type,mount:{v:1,kind:'wall',anchor:{x:x/site.w,y:y/site.h},normal}};
+    const fixture=mountedFixture({type,rotation,original,survey3d:{height:mountHeight}},kind,site,true);
+    const clear=!layout.fixtures.some(o=>Math.hypot(o.x-fixture.x,o.y-fixture.y)<.16&&Math.abs(o.z-fixture.z)<.16);
+    return {type,x,y,z:mountHeight,rotation,kind,wall:true,clear,alignedToWall:angle!==null,hit,fixture};
+   }
+  }
   if(wall)reach=Math.max(.05,ray.dist-interiorReach(ray,cs,sn,interiorClearance(kind)));
   else if(ray.kind)reach=Math.min(reach,ray.dist-.18);
   const x=at.x+cs*reach,y=at.y+sn*reach;
@@ -29055,7 +29243,7 @@ function suggestedHeight(k){
   current.lastFit=targetFit;
   refreshBelt();
   installation.begin(sym.id,p,before);
-  say(result||(sym.mount?.pendingWall?'Panel kept here · draw a wall to attach':preview.name+' placed')+(current.lastFit?(current.pendingStart?' · Connect cable':' · Run cable'):''));
+  say(result||(sym.mount?.pendingWall?'Device kept here · draw a wall to attach':preview.name+' placed')+(current.lastFit?(current.pendingStart?' · Connect cable':' · Run cable'):''));
   paint();
   if(quickFit)finishQuickFit(preview);
  }
@@ -30163,8 +30351,8 @@ function suggestedHeight(k){
   }else{
    ghost=mountPoint(ray,cs,sn);
    if(ghost){
-    const mount=equipmentLocation({...ghost,survey3d:{height:ghost.z}},ghost.kind,site.walls,site,true);
-    const part=wallPart(mount.kind);if(part)wallMountCorner(mount,site.walls,part);
+    const mount=ghost.fixture||equipmentLocation({...ghost,survey3d:{height:ghost.z}},ghost.kind,site.walls,site,true);
+    const part=wallPart(mount.kind);if(part&&!ghost.fixture)wallMountCorner(mount,site.walls,part);
     const p=project(mount);
     if(!p?.visible)ghost=null;
     else if(ghost.clear){
@@ -30178,7 +30366,7 @@ function suggestedHeight(k){
    else{
    update('Apply','disabled',!ghost?.clear||devices.length>=1500);update('Apply','textContent',zsMarker3d(type)?'Place marker':'Place device');
    update('Tip','textContent',tip||(zsMarker3d(type)?'Aim at a wall or a clear spot':usableDevices().length===1?'Place a second device to start a cable':'Drag to aim · adjust height with − / +'));
-   update('Aim','textContent',!ghost?'Look towards the room':!ghost.clear?'Occupied':typeName(type)+' · '+mountHeight.toFixed(2)+' m');
+   update('Aim','textContent',!ghost?aimPrompt(type):!ghost.clear?'Occupied':typeName(type)+' · '+mountHeight.toFixed(2)+' m');
    }
    update('Info','textContent',devices.length+(devices.length===1?' device · ':' devices · ')+(ghost?.wall?'Wall':zsMount3d(type)==='ceiling'?'Ceiling':zsMount3d(type)==='floor'?'Floor':'Free placement')+' · '+(ghost?.rotation||0)+'°');
    update('Remove','disabled',true);
@@ -30948,9 +31136,12 @@ function liveDeviceLights(project,w,h,focal){
   const p=mountPoint(firePOVRay(at,cs,sn,layout.walls,6.5),cs,sn);
   if(p)pitch=restrict(Math.atan2(p.z-1.55,Math.hypot(p.x-at.x,p.y-at.y)),-1.2,1.27);
  }
+ function aimPrompt(type){
+  return zsWallMount3d(type)?zsWindowMount3d(type)?'Aim at a wall or window':'Aim at a wall':'Look towards the room';
+ }
  function guideQuickFit(update,type){
   const surface=zsMount3d(type)==='ceiling'?'Ceiling':ghost?.wall?'Wall':'Free placement';
-  const guide=devices.length>=1500?'Device limit reached':!ghost?'Look towards the room':
+  const guide=devices.length>=1500?'Device limit reached':!ghost?aimPrompt(type):
    !ghost.clear?'Occupied · Aim at a clear spot':surface+' · '+mountHeight.toFixed(2)+' m · Drag to aim';
   update('Apply','disabled',!!fittedDevice||!ghost?.clear||devices.length>=1500);
   update('Apply','textContent','Fit here');
@@ -39813,6 +40004,10 @@ function draw(){
   shape('polygon',[a,b,point(b.x,b.y,height),point(a.x,a.y,height)],{...mark,fill:picked?'#9ae3d8':cutaway?'url(#zsPlaster)':away?'#dbe4ec':'#c0ccd9','fill-opacity':picked?'.85':away?'.82':'.34',stroke:picked?'#087469':'#8499ae','stroke-opacity':picked?'1':away?'.76':'.55','stroke-width':picked?1.9:.85});
   shape('polyline',[point(a.x,a.y,height),point(b.x,b.y,height)],{...mark,stroke:picked?'#087469':cutaway?'#f8fbff':'#607489','stroke-opacity':cutaway?'.93':'.77','stroke-width':pickingWall?4:cutaway?1.65:1.3});
  });
+ if(zsWindowMount3d(zsCutDraft?.type))for(const [i,{a,b}] of (model.fireWindows||[]).entries()){
+  shape('polygon',[point(a.x,a.y,.92),point(b.x,b.y,.92),point(b.x,b.y,1.96),point(a.x,a.y,1.96)],
+   {'data-stamp-window':i,fill:'#9ed9f1','fill-opacity':.65,stroke:'#537e9c','stroke-width':.85});
+ }
  if(model.demo)for(const {a,b} of model.doors)shape('polyline',[a,b],{stroke:'#526e90','stroke-width':2});
  if(showSecurityCoverage)for(const o of visibleDetectors()){
   const spread=o.radial?360:Math.max(o.angle,...(o.customCorners||[]).map(c=>2*Math.abs(c.angle))),pts=[];
@@ -40344,7 +40539,8 @@ function zsStampStatus(text){
  const n=zsCutDraft.points.length;
  el('StampUndo').disabled=el('StampSave').disabled=n===0;
  el('StampSave').textContent=n?'Save ('+n+')':'Save';
- el('StampHint').textContent=text||'Tap the floor to place · Drag to rotate';
+ el('StampHint').textContent=text||(zsWindowMount3d(zsCutDraft.type)?'Tap a wall or window · Drag to rotate':
+  zsWallMount3d(zsCutDraft.type)?'Tap a wall or near it · Drag to rotate':'Tap the floor to place · Drag to rotate');
 }
 function zsStampDiscard(redraw=true){
  if(!zsCutDraft)return;
@@ -40367,13 +40563,34 @@ function zsPickCutaway(){
    zsCutDraft={site,points:[],type};
    el('StampMode').hidden=false;d.setAttribute('data-stamping','');
   }
+  const glazing=zsWindowMount3d(type)||zsWindowMount3d(zsCutDraft.type);
   zsCutDraft.type=type;
   el('StampPick').textContent=(symbolNames[type]||type)+' ▾';
   el('StampHeightRow').hidden=false;
   el('StampHeight').value=String(zsHeight3d(type));
   el('StampLabel').value='';el('StampLabel').hidden=!zsNameable3d(type);
-  zsStampStatus();scene.focus({preventScroll:true});
+  zsStampStatus();if(glazing)draw();scene.focus({preventScroll:true});
  }});
+}
+// Cutaway projection changes only screen Y with height. Solve along the
+// original edge using screen X so a tap above the floor keeps its true host
+// and position, including a wall drawn as several stepped roof sections.
+function zsStampPoint(p,e){
+ const ground=scene._ground(p.x,p.y);
+ if(model.demo||!zsWallMount3d(zsCutDraft.type))return ground;
+ const node=document.elementsFromPoint(e.clientX,e.clientY).find(n=>
+  (n.hasAttribute('data-3d-wall')||n.hasAttribute('data-stamp-window'))&&scene.contains(n));
+ if(!node)return ground;
+ const glass=model.fireWindows?.[node.dataset.stampWindow];
+ const pair=model.walls[node.getAttribute('data-3d-wall')];
+ const host=glass?{wallId:glass.id,segment:0,kind:'window'}:wall3dSource.get(pair);
+ if(!host?.wallId)return ground;
+ const [a,b]=glass?[glass.a,glass.b]:pair;
+ const left=scene._project(a)[0],span=scene._project(b)[0]-left;
+ if(Math.abs(span)<.001)return ground;
+ const t=restrict((p.x-left)/span,0,1);
+ return {x:a.x+t*(b.x-a.x),y:a.y+t*(b.y-a.y),
+  hit:{wallId:host.wallId,segment:host.segment,kind:host.kind,t,face:span<0?-1:1}};
 }
 function zsStampAt(pos){
  const {site,points,type}=zsCutDraft;
@@ -40382,12 +40599,13 @@ function zsStampAt(pos){
  const height=el('StampHeight');
  if(!valid(height.valueAsNumber,.01,60)){zsStampStatus('Choose a height from 0.01 to 60 m.');height.focus();return}
  const z=height.valueAsNumber;
- if(site.devices.some(o=>Math.hypot(o.x-pos.x,o.y-pos.y)<.10&&Math.abs(heightOf(o)-z)<.10)){
+ const {sym,preview}=zsNewSymbol3d(site,site.devices,{x:pos.x,y:pos.y,z,type,hit:pos.hit},el('StampLabel').value);
+ // Check the snapped location. Two different floor taps can resolve to one fitting.
+ if(site.devices.some(o=>Math.hypot(o.x-preview.x,o.y-preview.y)<.10&&Math.abs(heightOf(o)-z)<.10)){
   zsStampStatus('Occupied · choose another spot.');return;
  }
- const {sym,preview}=zsNewSymbol3d(site,site.devices,{x:pos.x,y:pos.y,z,type},el('StampLabel').value);
  points.push(sym);site.devices.push(preview);
- zsStampStatus(sym.mount?.pendingWall?'Panel kept here · draw a wall to attach':preview.name+' placed · tap for another');draw();
+ zsStampStatus(sym.mount?.pendingWall?'Device kept here · draw a wall to attach':preview.name+' placed · tap for another');draw();
 }
 el('StampPick').onclick=el('StampOpen').onclick=zsPickCutaway;
 el('StampCancel').onclick=()=>zsStampDiscard();
@@ -41258,7 +41476,7 @@ function finishPointer(e,tap){
  if(!tap&&personDrag){person=personDrag.previous;refresh();}
  drag=null;pinch=null;heightDrag=null;pitchDrag=null;personDrag=null;
  if(zsCutDraft){
-  const p=allowTap&&atClient(e.clientX,e.clientY);if(p)zsStampAt(scene._ground(p.x,p.y));return;
+  const p=allowTap&&atClient(e.clientX,e.clientY);if(p)zsStampAt(zsStampPoint(p,e));return;
  }
  if(marking){
   const p=allowTap&&atClient(e.clientX,e.clientY);if(p)areaTap(scene._ground(p.x,p.y));return;
