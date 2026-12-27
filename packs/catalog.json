@@ -7,8 +7,8 @@
  },
  "mxpro5-mx5404": {
   "title": "Advanced MxPro 5 · MX-5404",
-  "bytes": 13139662,
-  "sha": "6046f7e8e8819ebc0f1f7336920df6df58efa63b8c9853fc567ff35bf9a6ec9f",
+  "bytes": 13154350,
+  "sha": "cf4d9996c79520b4497da6eeb65d88e3260a77b4eef2e695a3c2912d6ae71a19",
   "lines": 589
  },
  "cf3000": {
@@ -19,8 +19,8 @@
  },
  "simplex-4100es-colour": {
   "title": "Simplex 4100ES · Color ES Touch Screen",
-  "bytes": 7126891,
-  "sha": "987868c62ba6c4fc4dac4aaf3150c9cd5c8a014801cb4c889abd7a7485373b6c",
+  "bytes": 7175923,
+  "sha": "5aa8074f3ab6578d3bf31bf6330c701145ae35be32c6defb7ad8cedd1e003baa",
   "lines": 265
  },
  "taktis": {
@@ -31,14 +31,14 @@
  },
  "sentri-one": {
   "title": "Gent SenTRI ONE · five-key panel",
-  "bytes": 11415916,
-  "sha": "04938455a98976baace181c13dce929fd3bd76e61873dcc910141a244ae5b737",
+  "bytes": 11426716,
+  "sha": "565e8ff84f4fc12e4dce49baa968dc70e69bfd4801889d75d178ef71e5a244d8",
   "lines": 495
  },
  "main-galaxy-dimension": {
   "title": "Honeywell Galaxy Dimension · Mk7 LCD",
-  "bytes": 6851698,
-  "sha": "ead9a3a3e9331960e01a4ae6aab856bae4044699908b31431307d9eaae1c4569",
+  "bytes": 6861634,
+  "sha": "3e4b07736302b3d6a7497ef835f74a6dda909ea1837146d6d1404be0083922d0",
   "lines": 265
  },
  "main-texecom-premier-elite": {
@@ -55,14 +55,14 @@
  },
  "main-orisec-cp": {
   "title": "Orisec CP-25 / CP-50 · LCD",
-  "bytes": 6750125,
-  "sha": "b22a21d635fe7d87c1c7531edafaa0787104d182b90c36fc928b868737ca85bd",
+  "bytes": 6760061,
+  "sha": "ef1d31705a1e0023df601da8dbfff46779ef2c9038c026127a218b9a48e3a84b",
   "lines": 259
  },
  "main-menvier-mseries": {
   "title": "Menvier M750 / M800 · M-Series LCD",
-  "bytes": 7299123,
-  "sha": "5cf31157e8682708b8e8f7e1d8ec44a728acdde11e2a3c4c2be53e31c2d07fd0",
+  "bytes": 7312947,
+  "sha": "74225e6581f9a9070b93fe5b83e3ad45586d235e47bcf1c4107b3e2d3e1c9977",
   "lines": 301
  },
  "main-pyronix-enforcer": {
@@ -73,8 +73,8 @@
  },
  "main-ade-accenta-optima": {
   "title": "ADE / Honeywell Accenta G4 / Optima · LCD",
-  "bytes": 6790305,
-  "sha": "93b45112fe41c0b091c8557af5d87d416281d5e56eb6ffb801ef7cb3ccf1ac92",
+  "bytes": 6788793,
+  "sha": "7d3ac0a3c3a920e26f970bf2bd5164b4721ead37af9ddfa8ad0e6cfe780956c5",
   "lines": 267
  },
  "main-risco-lightsys2": {
@@ -85,8 +85,8 @@
  },
  "main-hkc-quantum70": {
   "title": "HKC Quantum70 · V4 LCD",
-  "bytes": 6567560,
-  "sha": "c6313b53f9b43522905eec1cd0465f68fe807514b567c8dc4b3bc48a8ebf4cfc",
+  "bytes": 6569072,
+  "sha": "bbf0221a1eaaa55a9b74cad957fe0a53f89bce37230efbd9965cefc1823339be",
   "lines": 285
  },
  "main-ctec-cfp": {
@@ -103,38 +103,38 @@
  },
  "main-gent-nano": {
   "title": "Gent Nano · V3.xx",
-  "bytes": 8321623,
-  "sha": "ef460b965058ce0f6fa6b2305987d1bfa248f5c1cbcb12fd33d23d0a32c9a730",
+  "bytes": 8326375,
+  "sha": "f41530edf77acdcad858495dee550466d9574b4a403011e31c85c02745019c18",
   "lines": 307
  },
  "main-ctec-xfp": {
   "title": "C-TEC XFP502/X · 32-zone Apollo",
-  "bytes": 6852235,
-  "sha": "660f7dd5d914f1ce6e5da91aa2521932dd1def106459f7f18bb093493617ddf9",
+  "bytes": 6855907,
+  "sha": "2000850594f372d0aed3204b41fffa1266bcc1a2b714de5b36eaa505ef14c6dd",
   "lines": 263
  },
  "main-fike-twinflex": {
   "title": "Fike TWINFLEXpro² · eight-zone",
-  "bytes": 7007194,
-  "sha": "919cd415f743add53c0f66c33480ec6f631e002ce17d0d7cc7091d5ae0d29de6",
+  "bytes": 7042834,
+  "sha": "006a5419567bf45895f0dab7298e7835d6a7cef419b30b135d8b9689649a0abd",
   "lines": 279
  },
  "main-minerva-mx": {
   "title": "Tyco MINERVA MX · firmware 5.0",
-  "bytes": 7668949,
-  "sha": "a8a8a4989288323671c016b626f7a857286961a16aa9adc396761c1d167df241",
+  "bytes": 7713661,
+  "sha": "cb0d328278b34e66cae0cab8302e536bc6885eccefc5b637873bbf282e05a3b8",
   "lines": 299
  },
  "main-gent-vigilon": {
   "title": "Gent Vigilon · VIG1-24 / VIG1-72",
-  "bytes": 7185178,
-  "sha": "8e2671ca83bbe2777f07715b7042a595218fb08224eaf119e40fe300b0ce980a",
+  "bytes": 7188418,
+  "sha": "b0c1dd3455b4ef72a4e2414bf92f3d6c671f439b1dc4fb78b780b60252803052",
   "lines": 318
  },
  "field-cast-zfp-diagnostics": {
   "title": "CAST ZFP: Read the Engineering Reports",
-  "bytes": 8367910,
-  "sha": "c10bed030ca28fe7dcebc48fcc0245b952e5a5fb1c4474a1e1fc1dda39ae52fe",
+  "bytes": 8372230,
+  "sha": "0c858ecb3afc547c6ad483472da021d7ea4e91b1c1621285186612df5a07064e",
   "lines": 270
  },
  "field-cast-zfp-service": {
@@ -145,14 +145,14 @@
  },
  "field-gent-vigilon-service": {
   "title": "Gent Vigilon: Walk test, logs and device labels",
-  "bytes": 12366820,
-  "sha": "41b39132ea024c562439445af620292b367677c4e5a7c976216a9eb55a66e80e",
+  "bytes": 12377836,
+  "sha": "16cb0688d4de34505f34e163f5c264dea0a35beba49478add8baa988cc1b505a",
   "lines": 520
  },
  "field-simplex-color-system-info": {
   "title": "Simplex 4100ES: Card Status and Revisions",
-  "bytes": 7086000,
-  "sha": "94187ddedd197b993766858e77b5e462feebbce19e903b7676f767d31bc2a0da",
+  "bytes": 7115160,
+  "sha": "4a38da8463a4df277944c4940093f58e597c5b49ccdb60dcd43b9ee7df61b79e",
   "lines": 263
  },
  "field-gent-vigilon-plus-academy": {
@@ -163,20 +163,20 @@
  },
  "general-eml": {
   "title": "Emergency lighting (EML)",
-  "bytes": 1517094,
-  "sha": "ca3cb07b9f4e30d9d39d4e598492d7d7fd06b64ea12493d4815b22a6e6b1b8d7",
+  "bytes": 1519470,
+  "sha": "9485195b2b152c643b1d50a7341501e8a7cb832ce9e11a6585d28ad36db3edad",
   "lines": 31
  },
  "general-extinguishers": {
   "title": "Portable fire extinguishers",
-  "bytes": 1624203,
-  "sha": "a941bbaa4d3fbb3b3ad998048a55ecef4e0b2122c206540162c8e29d5cfae65a",
+  "bytes": 1645804,
+  "sha": "b3eaf7f8013984418b28d98e075f6ddd147449df5aff73edea52158382793601",
   "lines": 31
  },
  "standards": {
   "title": "British Standards revision",
-  "bytes": 16198402,
-  "sha": "748777c060b3cfd49a45bd4821065a6aac0f5d92046534bf3d8df6e4ffb76592",
+  "bytes": 16213522,
+  "sha": "2ff58e52a0d2b4a2575e9447900154823c4b98aafd28d3814d78790666df9df4",
   "lines": 669
  },
  "bafe": {
@@ -187,20 +187,20 @@
  },
  "ssaib": {
   "title": "SSAIB revision",
-  "bytes": 5076199,
-  "sha": "4c8abbcf75730f79a52fc0f1a9d03edba485b3ee3ae9347e6b32b9a7d03cc40a",
+  "bytes": 5076631,
+  "sha": "9d86976d39263a62db3393ff287743a30134186629158c5468f20be98c8d05c5",
   "lines": 335
  },
  "epa-fess-practice-access": {
   "title": "Access Control and Door Entry",
-  "bytes": 7435406,
-  "sha": "c5484ef40257e35a83a880d9f84cb0c0a855527bdc29d6e259adfbf4106181bc",
+  "bytes": 7452038,
+  "sha": "bd00db90b2248175618532554b31eaa2bd43610a2397ba79f7f7ad67951a1eb9",
   "lines": 201
  },
  "epa-fess-practice-cctv": {
   "title": "Video Surveillance Systems",
-  "bytes": 9597815,
-  "sha": "3d5aa0404386250dc4cd3e8d3c5e3c9e6d62d3c804b3308c3cbd416c9d304caa",
+  "bytes": 9643823,
+  "sha": "038d9a2de64d19995558cfb1105620e73078885b2e2909ff5bc7342f51511950",
   "lines": 268
  },
  "epa-fess-practice-env": {
@@ -211,32 +211,32 @@
  },
  "epa-fess-practice-fire": {
   "title": "BPEC Fire mock",
-  "bytes": 25684000,
-  "sha": "995c59a49e56be80ac0eda800e10b7ea5021f5930b35137abbd5213d8916495a",
+  "bytes": 25715969,
+  "sha": "2e627987b8e82b68d31fb35698033f78749794ae50eba6029fe82d948b2c1028",
   "lines": 453
  },
  "epa-fess-practice-security": {
   "title": "BPEC Security mock",
-  "bytes": 25143582,
-  "sha": "b0224614b4fc6e933ee71d7c48d12b4d6c7b140a5331ab0659070c661f1036a7",
+  "bytes": 25182030,
+  "sha": "11ebe35fb949a8801cf6d56764f56ac1cf2baed9e4494b78cc1ae18d416b7f43",
   "lines": 451
  },
  "epa-fess-practice-intruder": {
   "title": "Intruder and Hold-up Systems",
-  "bytes": 25367554,
-  "sha": "f46393092834a74d8049650d737af2e918055ad7c8ec11e378ee76b1ddd08303",
+  "bytes": 25409673,
+  "sha": "568dcecfb92439c5474ddc8ba7f3d255fd446d01211baaceaeba242b6c77e29a",
   "lines": 369
  },
  "epa-fess-practice-combined": {
   "title": "BPEC Fire and Security mock",
-  "bytes": 24400169,
-  "sha": "d39f6e4c349635fb099b6498238eda33c9e508bf6c1e37c3806c5fa510e5a995",
+  "bytes": 24494129,
+  "sha": "62542ec5bb8781813fa6648a09d3e24016a680e1d8d24a7782ca2459ccf41305",
   "lines": 450
  },
  "epa-advanced-fess-health-safety": {
   "title": "Advanced FESS Health & Safety",
-  "bytes": 12595356,
-  "sha": "683df4751d2d3ea8acabbf412d3170141c37e1590ee457f2e29de9e6327421d2",
+  "bytes": 12620413,
+  "sha": "b4d51c9d4ab59797ac72a9cd73f80ab34baff04397c3098d1afcb4f472add40b",
   "lines": 286
  }
 }
