@@ -1,0 +1,125 @@
+/* Keep each visit's accent on the course materials. Panel keys, lamps,
+   feedback, narration and tutor marks use their normal functional colours. */
+[data-fascia="dots"]{--print:radial-gradient(circle,var(--face) .85px,transparent 1.1px);--tile:12px 12px}
+[data-fascia="matrix"]{--print:linear-gradient(90deg,var(--face) 2px,transparent 2px),linear-gradient(0deg,var(--face) 2px,transparent 2px);--tile:16px 16px}
+[data-fascia="grid"]{--print:linear-gradient(115deg,transparent 47%,var(--face) 48% 50%,transparent 51%),linear-gradient(65deg,transparent 47%,var(--face) 48% 50%,transparent 51%);--tile:18px 38px}
+[data-fascia="slant"]{--print:repeating-linear-gradient(126deg,transparent 0 9px,var(--face) 9.5px 10.5px,transparent 11px 14px,var(--face) 14.5px 18px,transparent 18.5px 28px)}
+[data-fascia="rings"]{--print:repeating-radial-gradient(circle at 50% 80%,transparent 0 11px,var(--face) 11.4px 12px,transparent 12.7px 18px)}
+[data-fascia="waves"]{--print:repeating-radial-gradient(ellipse at 15% 130%,transparent 0 12px,var(--face) 12.4px 13.5px,transparent 14px 22px)}
+[data-fascia="ledger"]{--print:linear-gradient(90deg,var(--face) 3px,transparent 3px 6px,var(--face) 6px 22px,transparent 22px 24px,var(--face) 24px 30px,transparent 30px);--tile:37px 9px}
+[data-fascia="ledger"] .ac-fascia::before{mask-image:repeating-linear-gradient(0deg,black 0 1px,transparent 1px 8px)}
+[data-fascia="circuit"]{--print:radial-gradient(circle at 4px 4px,var(--face) 1.7px,transparent 2px),linear-gradient(90deg,transparent 3.5px,var(--face) 3.5px 4.5px,transparent 4.5px),linear-gradient(transparent 3.5px,var(--face) 3.5px 4.5px,transparent 4.5px);--tile:24px 24px}
+[data-fascia="pulse"]{--print:repeating-linear-gradient(90deg,var(--face) 0 2px,transparent 2px 6px)}
+[data-fascia="pulse"] .ac-fascia::before{clip-path:polygon(0 46%,6% 36%,10% 45%,14% 18%,18% 42%,23% 28%,29% 46%,32% 37%,50% 41%,64% 12%,75% 43%,79% 30%,84% 39%,88% 22%,92% 40%,98% 35%,100% 45%,100% 56%,94% 61%,89% 79%,84% 56%,78% 65%,74% 60%,60% 76%,31% 54%,26% 62%,22% 69%,18% 58%,14% 82%,9% 55%,6% 62%,0 53%);opacity:.46}
+:root #app .training-page .ac-grid a.training-course-card[data-fascia]{
+ background:linear-gradient(165deg,var(--tint),transparent 68%),#0c0f15;
+ border:1px solid var(--light);border-radius:18px;isolation:isolate;overflow:clip
+}
+:root #app .training-page .ac-grid a.training-course-card[data-fascia]:is(:hover,:focus-visible){
+ border-color:var(--face);box-shadow:0 0 18px var(--mist)
+}
+:root #app .ac-grid [data-fascia] .ac-overview{margin:10px 1px 6px}
+:root #app .ac-grid [data-fascia] .ac-overview small{color:var(--face);font-weight:600}
+:root #app .ac-grid [data-fascia] .ac-overview strong{letter-spacing:-.03em;text-wrap:balance}
+:root #app .ac-grid [data-fascia] .ac-fascia{
+ background:radial-gradient(ellipse at 54% 105%,var(--light),transparent 72%),
+ linear-gradient(110deg,var(--mist),transparent 52%),#0c1019;
+ box-shadow:inset 0 0 0 1px #ffffff0d;aspect-ratio:1.76;border-radius:12px
+}
+.ac-fascia.training-cover{display:block;isolation:isolate;position:relative;overflow:clip;border:0;background:none;container-type:size}
+.ac-fascia::before,.ac-fascia::after{content:"";position:absolute;inset:0;pointer-events:none}
+.ac-fascia::before{background-image:var(--print);background-size:var(--tile,auto);background-position:center;opacity:.17}
+.ac-fascia::after{background:radial-gradient(ellipse closest-side at 50% 50%,#0009,transparent);inset:83% 12% 2%}
+.ac-fascia .ac-unit{display:block;position:absolute;inset:0;z-index:1;filter:drop-shadow(0 6px 5px #01051180)}
+.ac-fascia .ac-unit img{position:absolute;top:49%;left:50%;display:block;width:auto;height:auto;max-width:84%;max-height:81%;transform:translate(-50%,-50%);object-fit:contain}
+@supports(height:1cqh){
+ .training-cover.ac-fascia .ac-unit img{max-width:none;max-height:none;height:min(var(--height,81cqh),var(--width,39cqw));transform:translate(var(--x,-50%),var(--y,-50%))}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .ac-grid .ac-unit{transition:transform .25s ease}
+ .ac-grid a:is(:hover,:focus-visible) .ac-unit{transform:translateY(-1.5%) scale(1.04)}
+}
+#app .training-page[data-fascia]>.at-nav{margin-bottom:10px;min-height:44px}
+#app .training-page[data-fascia]>.at-nav .training-back{display:inline-flex;align-items:center;color:var(--face)!important;font-weight:700;min-height:44px;margin:0}
+#app .training-page .ac-panel-hero{
+ display:grid;position:relative;isolation:isolate;align-items:center;grid-template-columns:minmax(0,1fr) 39%;gap:0;
+ clear:both;padding:clamp(16px,4vw,38px) 0 clamp(16px,4vw,38px) clamp(16px,4vw,38px);
+ max-width:100%;margin:0;border:1px solid var(--light);border-radius:26px;overflow:clip;
+ background:radial-gradient(ellipse 60% 105% at 96% 70%,var(--tint),transparent 80%),linear-gradient(127deg,#181b23,#0b0c11 72%)
+}
+#app .ac-panel-hero .ac-fascia{
+ min-width:0;max-width:none;aspect-ratio:auto;align-self:stretch;min-height:136px;border-radius:0;
+ background:radial-gradient(ellipse closest-side,var(--tint),transparent)
+}
+.ac-panel-hero .ac-fascia::before{mask-image:linear-gradient(90deg,transparent,#000 34%)}
+.ac-panel-hero .ac-fascia::after{display:none}
+#app .ac-panel-hero .ac-brief{min-width:0;overflow-wrap:anywhere;max-width:34rem}
+#app .ac-panel-hero .ac-maker{display:block;margin-bottom:.6rem;font-size:.715rem;line-height:1.45;font-weight:800;color:var(--face);letter-spacing:.08em;text-transform:uppercase;text-wrap:balance}
+#app .ac-panel-hero h1{font-size:clamp(1.65rem,7.3vw,3.55rem);font-weight:770;line-height:1.09;letter-spacing:-.044em;margin:0 0 .38em;color:white;text-wrap:balance}
+#app .ac-panel-hero h1 em{color:var(--face);font-style:normal}
+#app .ac-panel-hero p{line-height:1.47;font-size:clamp(.9rem,2vw,1.12rem);margin:0;color:#e1e4ec}
+#app .ac-panel-hero .primary{margin:16px 0 0;padding:11px 15px;border:0;background:var(--face);color:#090d13;display:inline-flex;align-items:center;justify-content:center;min-height:45px;max-width:100%;font-size:.91rem;font-weight:750;border-radius:13px;line-height:1.3;white-space:normal;text-decoration:none}
+#app .ac-panel-hero .primary:focus-visible{outline:2px solid white;outline-offset:4px}
+#app .ac-course-meta{margin:10px 0 14px;color:#ccd2df}
+#app .ac-course-meta details{border:1px solid #ffffff21;background:#101318;border-radius:13px;padding:0 13px}
+#app .ac-course-meta summary{min-height:44px;line-height:1.45;padding:11px 0;cursor:pointer;color:var(--face);font-size:.89rem;font-weight:690}
+#app .ac-course-meta summary span{color:#c8cdd7;display:inline-block;font-size:.81rem;font-weight:500;margin-left:6px}
+#app .ac-course-meta details[open]{padding-bottom:12px}
+#app .ac-course-meta p{font-size:.89rem;line-height:1.45;margin:8px 0 10px}
+#app .ac-course-meta>p{margin:10px 3px}
+#app .ac-course-meta>p b{color:var(--face);margin-right:5px}
+#app .training-page[data-fascia] .training-stage.is-next{border-color:var(--light);box-shadow:inset 3px 0 0 var(--face)}
+#app .training-page[data-fascia] .at-lesson .at-photo{background:radial-gradient(ellipse at 46% 20%,var(--tint),transparent 80%),#17191c;border-color:var(--light)}
+#app .training-page[data-fascia] .at-lesson .fa-kicker,#app .training-page[data-fascia] .training-stage.is-next .training-kicker{color:var(--face)}
+#app .training-page[data-fascia] .at-lesson .fa-teaching{border-color:var(--light);background:linear-gradient(125deg,var(--mist),transparent 68%),#151a24}
+@media(max-width:360px){
+ #app .training-page .ac-panel-hero{grid-template-columns:minmax(0,1fr) 35%}
+ #app .ac-panel-hero h1{font-size:1.48rem}
+}
+@media(min-width:800px){
+ #app .ac-panel-hero .ac-fascia{min-height:215px}
+}
+:root[data-text-size$="large"] #app .training-page .ac-panel-hero{grid-template-columns:1fr;padding:20px;gap:14px}
+:root[data-text-size$="large"] #app .ac-panel-hero .ac-fascia{grid-row:1;height:168px;border-radius:14px}
+:root[data-text-size$="large"] #app .ac-panel-hero .ac-brief{max-width:100%}
+/* Selected report and log covers pair the cabinet with the actual training
+   display. The sprite positions below crop tiles 10 and 17 to their bezels. */
+@supports(width:1cqw){
+ .ac-fascia .ac-unit[data-detail] img{left:41%;top:46%;scale:.9;transform-origin:0 0}
+ .ac-unit[data-detail]::after{
+  content:"";position:absolute;top:56%;left:51%;width:min(44cqw,69cqh);aspect-ratio:718/620;
+  border-radius:4%;background:center/contain no-repeat;box-shadow:0 3px 6px #0008;transform:translateY(-28%)
+ }
+ .ac-unit[data-detail="cast"]::after{background-image:url(./panels/c-tec-cast-zfp-course-emulator.webp)}
+ .ac-unit[data-detail="simplex"]::after{background-image:url(./panels/simplex-4100es-course-emulator.webp);aspect-ratio:771/518}
+ .ac-unit:is([data-detail="risco"],[data-detail="vigilon"])::after{background-image:url(./training-covers.webp);width:min(34cqw,45cqh)}
+ .ac-unit[data-detail="risco"]::after{background-size:1165.56% 709.68%;background-position:36.296% 79.1%;aspect-ratio:151/186;border-radius:12%}
+ .ac-unit[data-detail="vigilon"]::after{background-size:1060.24% 709.68%;background-position:63.802% 40.3%;aspect-ratio:166/186}
+}
+
+/* Native framing for the existing reference photos. Percentages outline
+   the enclosure, without changing any files or the zoomable tutor photo.
+   Height limits fit the cutout to 81% of height and 84% of width. */
+.ac-unit img[src$="/c-tec-zfp-cast.webp"]{--height:88.62cqh;--width:124.19cqw;--x:-45.49%;--y:-50.948%;clip-path:polygon(0% 7.726%,12.157% 5.394%,15.294% 5.248%,89.216% 16.764%,90.784% 17.493%,90.98% 85.423%,14.706% 96.647%,12.157% 96.501%,0% 94.461%)}
+.ac-unit img[src$="/advanced-mxpro5.webp"]{--height:113.20cqh;--width:124.34cqw;--x:-50%;--y:-50.111%;clip-path:polygon(16.667% 14.556%,83.556% 14.333%,83.778% 15.111%,83.778% 85.333%,83.556% 85.889%,16.889% 85.889%,16.556% 85.222%,16.444% 82.778%,16.222% 16.667%,16.444% 15%)}
+.ac-unit img[src$="/eaton-cf3000.webp"]{--height:83.46cqh;--width:70.05cqw;--x:-49.94%;--y:-50%;clip-path:polygon(1.262% 3.687%,1.442% 3.097%,1.923% 2.802%,71.875% 2.507%,71.875% 1.475%,73.678% 1.475%,73.678% 2.507%,97.596% 2.36%,98.077% 2.802%,98.197% 3.392%,98.798% 39.086%,98.798% 96.018%,98.558% 96.903%,98.077% 97.198%,74.038% 97.345%,74.038% 98.525%,72.356% 98.525%,72.356% 97.345%,2.043% 97.788%,1.563% 97.345%,1.082% 66.962%,1.082% 28.909%)}
+.ac-unit img[src$="/simplex-4100es.webp"]{--height:87.65cqh;--width:151.64cqw;--x:-48.354%;--y:-49.933%;clip-path:polygon(6.379% 4.261%,6.996% 3.995%,33.333% 3.728%,58.848% 3.728%,90.535% 3.995%,91.152% 4.261%,90.741% 94.274%,90.123% 94.674%,78.601% 95.34%,63.58% 95.872%,47.942% 96.138%,32.099% 95.872%,17.284% 95.473%,6.79% 94.807%,6.379% 94.407%,6.379% 87.75%,5.556% 87.617%,5.556% 82.157%,6.379% 82.157%,6.379% 14.514%,5.556% 14.514%,5.556% 8.921%,6.379% 8.921%)}
+.ac-unit img[src$="/kentec-taktis.webp"]{--height:81.00cqh;--width:145.55cqw;--x:-50%;--y:-50%;clip-path:none}
+.ac-unit img[src$="/gent-sentri-one.webp"]{--height:82.56cqh;--width:103.42cqw;--x:-48.74%;--y:-49.056%;clip-path:polygon(0.265% 2.889%,0.531% 2%,1.194% 1.556%,8.753% 1%,22.149% 0.333%,35.279% 0%,66.18% 0%,86.207% 0.556%,95.756% 1.111%,96.684% 1.444%,97.082% 2.111%,97.215% 95.111%,96.95% 95.778%,96.154% 96.222%,89.125% 96.889%,75.862% 97.556%,61.671% 97.889%,43.899% 98.111%,26.525% 97.778%,8.753% 97%,2.918% 96.556%,1.061% 96.111%,0.531% 95.556%)}
+.ac-unit img[src$="/honeywell-galaxy-mk7-keypad.webp"]{--height:121.70cqh;--width:119.24cqw;--x:-49.861%;--y:-50.833%;clip-path:polygon(5.833% 40.111%,45.417% 36.222%,47.917% 46.111%,48.056% 38.444%,46.528% 37.111%,46.528% 19.333%,48.472% 18%,51.389% 17.556%,93.472% 19.889%,93.889% 20.222%,93.75% 37.778%,92.361% 39%,92.361% 72%,93.611% 72%,93.472% 80.444%,91.667% 82.111%,89.722% 83%,87.639% 83.444%,82.917% 83.889%,76.389% 84.111%,70.833% 84%,64.583% 83.667%,59.167% 83%,54.167% 82.111%,48.611% 80.778%,45.417% 79.778%,45.278% 78.333%,45.694% 73.778%,46.25% 70.333%,47.361% 69.333%,45.556% 68.556%,8.889% 73.444%,8.75% 74.667%,7.917% 74.778%,5.833% 73.889%)}
+.ac-unit img[src$="/texecom-premier-elite-lcdlp-keypad.webp"]{--height:158.14cqh;--width:127.92cqw;--x:-49.611%;--y:-58.5%;clip-path:polygon(16.778% 34.444%,17.111% 33.778%,20% 33.556%,33.556% 33.111%,50.111% 32.889%,67% 33.111%,81.556% 33.667%,82.333% 34%,82.444% 35%,82.333% 53%,82.111% 77.222%,82% 82.222%,81.667% 82.889%,80.889% 83.222%,68.444% 83.778%,49.667% 84.111%,31.111% 83.778%,18.667% 83.111%,17.667% 82.778%,17.333% 82%,17.111% 77.222%,17% 53.333%)}
+.ac-unit img[src$="/eaton-scantronic-i-on-series.webp"]{--height:82.23cqh;--width:50.63cqw;--x:-49.944%;--y:-50%;clip-path:polygon(0.444% 30.354%,6.667% 30.354%,6.778% 29.795%,20.667% 29.795%,20.778% 30.354%,21.556% 30.354%,21.556% 13.035%,27.333% 5.959%,52.333% 13.594%,52.444% 10.801%,52.889% 9.311%,54% 7.076%,54.111% 4.655%,54.556% 2.793%,55.444% 1.49%,56.778% 0.745%,64.778% 2.048%,65.111% 1.304%,75.667% 3.352%,76% 3.911%,82.333% 4.842%,83.889% 5.587%,85.111% 6.704%,86% 8.566%,86.556% 10.615%,86.778% 14.339%,87.556% 41.341%,99.444% 45.624%,99.444% 91.993%,74.889% 97.02%,72% 95.158%,67.111% 95.345%,66.889% 95.717%,60.667% 96.089%,60.444% 95.717%,57.778% 95.717%,56.444% 94.972%,55% 93.11%,53.667% 91.806%,45.222% 93.296%,45.222% 96.089%,45% 97.393%,44.111% 98.696%,43.111% 99.255%,23.444% 96.276%,22.444% 95.345%,2.222% 95.345%,2.222% 93.669%,0.444% 93.669%)}
+.ac-unit img[src$="/orisec-rk-400-lcd-keypad.webp"]{--height:127.20cqh;--width:94.72cqw;--x:-52.674%;--y:-49.292%;clip-path:polygon(19.884% 22.799%,21.047% 21.226%,21.047% 19.654%,30% 18.239%,42.558% 17.453%,52.558% 17.767%,59.767% 18.868%,59.884% 43.396%,60% 52.83%,60% 55.031%,67.093% 53.931%,69.186% 51.258%,60% 52.83%,59.884% 43.396%,72.791% 41.509%,84.302% 41.038%,85.465% 44.34%,59.884% 72.484%,56.047% 74.057%,29.535% 80.503%,23.953% 81.132%,21.744% 77.987%,20.698% 75.314%,20.814% 72.956%,20% 68.868%)}
+.ac-unit img[src$="/menvier-m750-m800-m800id.webp"]{--height:93.51cqh;--width:106.12cqw;--x:-44.181%;--y:-47.77%;clip-path:polygon(4.52% 6.466%,4.972% 5.128%,5.537% 4.905%,42.034% 4.459%,81.921% 5.017%,82.938% 5.351%,83.39% 6.689%,83.955% 23.188%,83.729% 57.414%,84.294% 63.322%,84.068% 89.632%,83.729% 90.524%,83.051% 90.97%,4.294% 91.081%,4.294% 74.136%,4.52% 57.637%,4.407% 26.198%,4.068% 23.746%)}
+.ac-unit img[src$="/pyronix-enforcer-v11.webp"]{--height:130.09cqh;--width:96.36cqw;--x:-50.377%;--y:-49.245%;clip-path:polygon(6.792% 19.245%,7.547% 18.491%,50.943% 18.113%,93.585% 18.868%,93.962% 19.623%,93.962% 79.623%,93.208% 80.377%,7.547% 80.377%,6.792% 79.623%)}
+.ac-unit img[src$="/ade-accenta-optima-lcd-keypad.webp"]{--height:85.96cqh;--width:107.85cqw;--x:-50.223%;--y:-49.964%;clip-path:polygon(3.036% 3.358%,3.571% 2.847%,97.321% 2.847%,97.857% 3.358%,97.857% 31.241%,95.714% 31.241%,95.714% 61.606%,96.429% 61.606%,96.429% 60.292%,97.5% 60.292%,97.5% 91.387%,79.286% 91.387%,58.929% 97.08%,2.589% 97.08%,2.589% 60.365%,3.929% 60.365%,3.929% 61.606%,4.821% 61.606%,4.821% 27.299%,3.036% 27.299%)}
+.ac-unit img[src$="/risco-lightsys-2.webp"]{--height:122.36cqh;--width:147.89cqw;--x:-50.146%;--y:-50.9%;clip-path:polygon(29.738% 19.4%,30.029% 18.4%,37.318% 17.8%,38.192% 18.2%,44.169% 17.8%,54.227% 18%,63.265% 18.8%,63.848% 18.4%,69.971% 19.6%,70.554% 20.2%,70.845% 80.4%,70.554% 80.8%,63.12% 82.4%,62.828% 82%,53.79% 83.2%,39.359% 84%,30.612% 83.6%,30.175% 83%,29.883% 35%,29.446% 35%,29.446% 29%,29.738% 29%)}
+.ac-unit img[src$="/hkc-quantum-70.webp"]{--height:93.78cqh;--width:54.82cqw;--x:-50.111%;--y:-49.632%;clip-path:none}
+.ac-unit img[src$="/c-tec-cfp-standard.webp"]{--height:134.11cqh;--width:95.60cqw;--x:-48.333%;--y:-46.067%;clip-path:polygon(4.533% 18.933%,8.667% 18.667%,90.667% 15.867%,91.6% 16.133%,92.267% 17.6%,92.133% 68.267%,91.733% 68.933%,91.067% 69.2%,9.733% 76.267%,8.8% 76%,8.533% 75.2%,8.533% 73.067%,4.4% 70.267%)}
+.ac-unit img[src$="/kentec-sigma-cp.webp"]{--height:84.96cqh;--width:78.47cqw;--x:-49.222%;--y:-50.315%;clip-path:polygon(2% 7.557%,2.444% 7.305%,85.444% 2.645%,90.444% 3.401%,94.667% 3.149%,95.444% 3.401%,96.111% 4.156%,96.444% 5.542%,96.444% 85.39%,96.111% 86.398%,95.444% 87.028%,9.778% 97.985%,2.111% 93.325%)}
+.ac-unit img[src$="/gent-nano.webp"]{--height:86.89cqh;--width:107.08cqw;--x:-51.015%;--y:-50.056%;clip-path:polygon(6.218% 8.111%,6.599% 7.222%,7.36% 6.667%,22.97% 4.333%,37.31% 3.778%,51.396% 3.444%,63.579% 3.667%,77.792% 4.222%,94.67% 6.556%,95.558% 7.444%,95.812% 8.222%,95.812% 92.556%,95.305% 93.333%,94.416% 93.667%,78.173% 95.778%,63.452% 96.444%,49.492% 96.667%,36.675% 96.444%,23.477% 95.778%,7.741% 93.556%,6.853% 93.222%,6.218% 92.444%)}
+.ac-unit img[src$="/c-tec-xfp-32-zone.webp"]{--height:122.26cqh;--width:90.93cqw;--x:-50.313%;--y:-48.125%;clip-path:polygon(4.125% 20%,95.375% 15%,96.5% 15.125%,95.375% 71.625%,94.875% 71.875%,7.5% 81.25%,7.375% 77.875%,4.5% 76.125%)}
+.ac-unit img[src$="/fike-twinflexpro2.webp"]{--height:83.31cqh;--width:86.51cqw;--x:-50.066%;--y:-49.934%;clip-path:polygon(1.581% 1.319%,98.551% 1.319%,98.419% 98.549%,1.581% 98.549%)}
+.ac-unit img[src$="/tyco-minerva-mx.webp"]{--height:82.06cqh;--width:63.41cqw;--x:-49.6%;--y:-50%;clip-path:polygon(1.76% 2.151%,2.96% 1.828%,36% 0.968%,76% 0.645%,96.56% 0.86%,97.44% 1.075%,98.88% 98.602%,98.48% 98.925%,17.68% 99.355%,0.88% 99.247%,0.32% 98.817%)}
+.ac-unit img[src$="/gent-vigilon-4-6-loop.webp"]{--height:83.12cqh;--width:122.53cqw;--x:-42.308%;--y:-49.722%;clip-path:polygon(0.675% 3.556%,0.945% 3.111%,5.533% 2.889%,43.59% 2.111%,80.027% 1%,82.861% 1.222%,83.806% 1.556%,83.941% 2.444%,83.536% 84.556%,83.266% 85.222%,82.591% 85.667%,75.304% 88.556%,67.746% 91.111%,61.404% 92.778%,54.521% 94.444%,46.829% 95.889%,39.946% 96.889%,33.738% 97.444%,25.371% 98.111%,16.599% 98.444%,6.613% 98.222%,5.938% 98%,4.049% 96.222%,4.049% 91.222%,1.08% 87.556%)}
+.ac-unit img[src$="/gent-vigilon-plus.webp"]{--height:83.31cqh;--width:112.67cqw;--x:-50%;--y:-49.944%;clip-path:none}
