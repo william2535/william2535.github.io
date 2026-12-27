@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "version": "1.6.0",
-  "buildId": "41deb4ee40bf42d692c8",
-  "cacheId": "bb1e01d58f19ca26da36",
-  "cacheName": "jobs-v3-bb1e01d58f19ca26da36",
+  "version": "1.7.0",
+  "buildId": "2d5b4f3ca13fb2d36793",
+  "cacheId": "f24651f95bd268089af4",
+  "cacheName": "jobs-v3-f24651f95bd268089af4",
   "files": [
     {
       "path": "appearance-init.js",
@@ -16,9 +16,9 @@
       "bytes": 1408095
     },
     {
-      "path": "assets/_virtual_jobs-zone-editor-BiCMJjeH.js",
-      "sha256": "6f282a1fdc7ad1c2642fd433d239f081ce8de704647937e1ebbb221611207e14",
-      "bytes": 1201548
+      "path": "assets/_virtual_jobs-zone-editor-CIkm50Zh.js",
+      "sha256": "a5a32c9bdfde46a90d99f712e7b65428e342448957ed68c575fcd7769f14269d",
+      "bytes": 1210818
     },
     {
       "path": "assets/html2canvas.esm-DXEQVQnt.js",
@@ -26,23 +26,23 @@
       "bytes": 201041
     },
     {
-      "path": "assets/index-CQQHySqd.js",
-      "sha256": "186c5827ff36ef56fb977b99d11c917e05f535709a303fb91c35eaabab4cde84",
-      "bytes": 2233191
+      "path": "assets/index-DNI6-5ep.js",
+      "sha256": "0fd061df29cc2af31bd623fdaa34120825b3090406bb80382a470929be333cbf",
+      "bytes": 2277571
     },
     {
-      "path": "assets/index-D9vMKwov.css",
-      "sha256": "14e4215e2fc2cbbfe1173a96791715e579f76035ebb4865ab051fdc866023fe5",
-      "bytes": 351005
+      "path": "assets/index-Examp-n8.css",
+      "sha256": "fc923f87e5aa840b4bd931e2e4d4cbff1d06c798fade82eb82db720ba49405b9",
+      "bytes": 354679
     },
     {
-      "path": "assets/index.es-0DrCaq1Z.js",
-      "sha256": "f5e1832984e772705b14819c09967c9ba1981b1c70bec8b3d714f42de5320816",
+      "path": "assets/index.es-BvQJc-Rr.js",
+      "sha256": "1681e0ab6b940cf346d4282cc1752096fa4c6d2ddb59a75e57d4371083df6cdf",
       "bytes": 159128
     },
     {
-      "path": "assets/office-practice-B_VNKbaL.js",
-      "sha256": "90616863f12af2ea2852636d9572727bedd5688c8ef3008b6d051b8349ffef55",
+      "path": "assets/office-practice-BZrKxung.js",
+      "sha256": "d11191ea362716780f46ea5affa7bc8d6855746a38f1928174e7205da5a3322e",
       "bytes": 14318
     },
     {
@@ -51,8 +51,8 @@
       "bytes": 31200
     },
     {
-      "path": "assets/toolbox-CMWZXdGx.js",
-      "sha256": "6df27600f02434d496cb37645eec89161c7e4928a8b4be72cdeb219b15a8bf7d",
+      "path": "assets/toolbox-jjIr7pLp.js",
+      "sha256": "f766065774141f824b5bf4cdab700a4ff3546fc5084d43a21c1c6924aceae103",
       "bytes": 403487
     },
     {
@@ -87,8 +87,8 @@
     },
     {
       "path": "index.html",
-      "sha256": "6a00d26ea1e94fe66660d8fe788fd5c634513c4d6ef726fba28d7e322fc8231e",
-      "bytes": 8051
+      "sha256": "b2cd3843c625e71436869b2e42564bea8693f49ac5aedd0d3811a71b13f0505a",
+      "bytes": 8048
     },
     {
       "path": "jobs-about-banner.png",

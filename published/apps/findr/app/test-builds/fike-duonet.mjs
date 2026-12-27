@@ -1,3 +1,4 @@
+import {directory} from "../practice-labels.mjs";
 import {duonetLoops,fitDuonetBench,numbersForDuonet,readDuonetBench,stdInitDuonetBench} from './duonet-bench-inventory.mjs';
 // Duonet original control panel only. No hardware control, configuration or credential simulation.
 import {dispatchKey,dispatchSnapshot,changeDispatch,dispatchPoints,dispatchReport} from './duonet-practice-site.mjs';
@@ -403,6 +404,12 @@ export const trainer={
   ],
   roles,initialState,press,view,
   benchRoster,
+  labelDirectory:s=>directory('fike-duonet',[
+    {id:'point-1-2',loop:1,address:2,type:'Detector',room:'Reception'},
+    {id:'point-1-9',loop:1,address:9,type:'Detector',room:'Office'},{id:'point-2-3',loop:2,address:3,type:'Manual call point',room:'Corridor'},
+    ...(s.spare?[{id:'point-2-4',loop:2,address:4,zone:9,type:'Detector'}]:[]),
+    ...s.benchRows.map(p=>({id:'bench-'+p.loop+'-'+p.slot,loop:p.loop,address:p.address,type:'Detector',status:p.address?p.fitted?'Found':'Missing':'Staged'}))
+  ],{title:'Fike Duonet',note:'FINDR labels for the exercise. Staged detectors have no panel address.'}),
   benchHint:'The original Zone 9 walk-test spare is separate. Choose a FINDR target loop, stop it in the Engineer practice menu, fit or remove detectors here, then use Std Init to replace the fictional loop map. Programmed counts stay separate.',
   benchInfo:s=>s.dispatch?'':'Target: Loop '+s.benchLoop+' · '+(s.stopped.includes(s.benchLoop)?'Stopped':'Running')+' · '+numbersForDuonet(s.benchRows,s.benchLoop,s.spare).fitted+' fitted',
   savedPractice:{

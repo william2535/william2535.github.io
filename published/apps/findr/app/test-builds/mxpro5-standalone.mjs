@@ -1,3 +1,4 @@
+import {directory} from "../practice-labels.mjs";
 import {servicePoint,setMx5PracticeFault} from './mxpro5-practice-site.mjs';
 import {benchDeviceStatus,benchDifferences,disableBenchDevice,fitBenchDevice,mx5DeviceKey,readBenchInventory,reconcileBench,removeBenchHardware,renameBenchDevice} from './mx5-bench-devices.mjs';
 import {openMx5Label,pressMx5Label,settleMx5Label} from './mx5-label-entry.mjs';
@@ -874,6 +875,7 @@ export const trainer = {
     {label:'Start and finish a fictional zone test',description:'Choose Level 2, then TEST → ZONES → WITHOUT SOUNDERS. Highlight a demo zone and press ✓, trigger a fixture, then press ESC and choose FINISHED TEST.',pdfPage:33},
     {label:'Read the alarm counter',description:'View a fictional historical count without changing anything on the panel.',pdfPage:25},
   ],
+  labelDirectory:s=>directory('mxpro5',loopRecords.flatMap((_,loop)=>storedPoints({...s,loop}).map(d=>({id:d.bench?'bench-'+d.bench.id:'base-'+loop+'-'+d.addr,loop:loop+1,address:d.addr.split('.')[0],zone:d.zone,type:d.type,label:d.text}))),{title:'Advanced MxPro 5',limit:26,note:'Learned devices. Use the panel text controls to edit bench points.'}),
   benchRoster:s=>s.site==='bench'?userDevices(s).map(r=>({id:r.id,name:r.name,address:mx5DeviceKey(r.loop,r.address),status:benchDeviceStatus(r),canRemove:r.fitted&&canChangeSpare(s)})):null,
   reset:s=>s.conditionSample?{...s,conditionSample:null,mixedRow:0,screen:'home',entry:'',feedback:''}:s.site==='library'?{...initialState(),site:'library',benchInventory:s.benchInventory}:
     {...initialState(),libraryMissing:s.libraryMissing,libraryLog:s.libraryLog},

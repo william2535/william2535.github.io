@@ -1,3 +1,4 @@
+import {register} from "../practice-labels.mjs";
 import {mountPanelGuides,guideDock} from './panel-guides.mjs';
 import {withNativePracticeAccess,nativeAccessLines} from './native-practice-access.mjs';
 import {openReport,reportFor} from '../main-menu-paths.mjs';
@@ -2630,7 +2631,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
         <h2>Demo devices</h2><p>${esc(t.benchHint||'Fit below, then enrol and name on the keypad. Only this fictional bench changes.')}</p>
         ${atomicPractice?'<p role="status" data-atomic-note></p><button type="button" data-atomic-reload hidden>Reload saved practice</button>':''}
         ${t.benchInfo?'<p role="status" data-bench-info></p>':''}
-        <div data-bench-device-rows class="demo" aria-live="polite"></div>
+        <div data-bench-directory></div><div data-bench-device-rows class="demo" aria-live="polite"></div>
       </section>`:''}
       ${readback?`<section class="scope taktis-case-answer"><h2>Read it back</h2>
       <form data-readback-form hidden>
@@ -2880,6 +2881,11 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       const info=list.querySelector('[data-bench-info]');if(info)info.textContent=t.benchInfo(state);
       const box=list.querySelector('[data-bench-device-rows]');
       const value=JSON.stringify(rows);
+      if(rows&&t.labelDirectory){
+        const slot=list.querySelector('[data-bench-directory]');
+        const stamp=JSON.stringify([rows,state.zoneLabels,state.deviceLabels]);
+        if(slot.dataset.stamp!==stamp){slot.dataset.stamp=stamp;slot.innerHTML=register(t.labelDirectory(state));}
+      }
       if(box.dataset.rows!==value){
         const focus=box.contains(document.activeElement)?document.activeElement.dataset.key:null;
         box.dataset.rows=value;

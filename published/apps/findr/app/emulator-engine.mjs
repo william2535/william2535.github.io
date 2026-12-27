@@ -932,7 +932,7 @@ export function emulatorView(model,state){
     const number='-'+String(state.eventIndex+1).padStart(2,'0');
     if(!event)lines=['No chime events','','',''];
     else if(node.chimeLayout==='user')lines=['',event.label,event.details||event.zone,number];
-    else lines=[event.label,event.zone||'',event.time,number];
+    else lines=[event.label,state.zoneNames[event.zone]||event.zone||'',event.time,number];
     note='Up / down browses the latest 50 fictional zone chimes.';
   }
   else if(node.mode==='log' && logFilters(node)?.length){
@@ -948,7 +948,7 @@ export function emulatorView(model,state){
     }
     note='Fictional event history. Left / right changes filter; up / down browses events.';
   }
-  else if(node.mode==='log'){const event=eventsFor(state,node)[state.eventIndex];lines=event?[event.time+' '+event.label,state.details?event.details:event.zone||event.details]:['No demo events',''];note='Fictional event history, including changes made in this emulator.';}
+  else if(node.mode==='log'){const event=eventsFor(state,node)[state.eventIndex];lines=event?[event.time+' '+event.label,state.details?[state.zoneNames[event.zone],event.details].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' · '):event.zone||event.details]:['No demo events',''];note='Fictional event history, including changes made in this emulator.';}
   else if(node.mode==='walk'){
     if(node.selectedOnly&&!state.walk.running){const z=state.records.zone[wrap(f.cursor,state.records.zone.length)];lines=['Selected Zones',z?z.id+' '+state.zoneNames[z.id]+' '+(state.walk.selected.includes(z.id)?'✓':'—'):'None'];}
     else if(!state.walk.allowed.length)lines=['No demo zones','Return to selection'];

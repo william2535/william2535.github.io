@@ -1,3 +1,4 @@
+import {directory} from "../practice-labels.mjs";
 import {fitPearlBench,learnPearlBench,pearlLoops,readPearlBench} from './pearl-bench-inventory.mjs';
 // NOTIFIER Pearl 2-loop fire control panel, Operating Manual 997-670-000-2.
 // The simulated facility, events and clock have no link to any real equipment.
@@ -423,7 +424,11 @@ export const trainer = {
     {mapNode:'alarm-count',label:'Read the installed alarm count',description:'View Status → 3 Alarm Count shows the fictional installation total. No clearing is simulated.',pdfPage:33},
     {label:'Read a historic entry',description:'Select an event to see its time, type and location. Return to the same highlighted entry.',pdfPage:30},
   ],
-  initialState,press,view,benchRoster,resolveReport,
+  initialState,press,view,benchRoster,
+  labelDirectory:s=>directory('notifier-pearl',[
+    {id:'2-S20',loop:2,address:'S20',type:'Optical detector'},{id:'1-M52',loop:1,address:'M52',type:'Input module'},
+    ...getBench(s).map(p=>({id:p.id,type:p.type,loop:p.loop,address:(p.type==='Module'?'M':'S')+p.address,status:p.learned?p.fitted?'Learned':'Missing':'Staged'}))
+  ],{title:'Notifier Pearl',note:'FINDR previews only. Sensor and module addresses use separate ranges.'}),resolveReport,
   benchHint:'Choose a fictional loop and fit OPAL detectors or modules. Use simulated Engineer Auto Learn, then check the points in Device Status. The CLIP example stays unchanged.',
   benchInfo:s=>'FINDR fit target: Loop '+s.benchLoop,
   savedPractice:{

@@ -1,7 +1,8 @@
+import {benchName} from "./practice-labels.mjs";
 // Nano V3.xx single-loop training inventory; 4188-948 Issue 11.
 // Allocation here is a FINDR bench simulation, not a replica engineering menu.
 const maxAddress=127;
-const demoLabel='DEMO OPTICAL SENSOR';
+
 const knownAddresses=data=>new Set(data.fixture.devices.map(d=>Number(d.address)));
 export function readNanoBench(data,raw,legacy=false){
  const known=knownAddresses(data),seen=new Set();
@@ -20,7 +21,7 @@ export function nextNanoAddress(data,rows){
 }
 export function nanoBenchSource(data,rows){
  const additions=readNanoBench(data,rows).filter(row=>row.allocated).map(({address})=>({
-  id:'D'+address,loop:1,address,zone:'Z3',sector:'S3',label:demoLabel,type:'sensor',model:'S4 Optical',sounder:false,safeAddress:false,
+  id:'D'+address,loop:1,address,zone:'Z3',sector:'S3',label:benchName(1,address,'First floor optical',24),type:'sensor',model:'S4 Optical',sounder:false,safeAddress:false,
  }));
  return {...data,fixture:{...data.fixture,devices:[...data.fixture.devices,...additions].sort((a,b)=>a.address-b.address)}};
 }

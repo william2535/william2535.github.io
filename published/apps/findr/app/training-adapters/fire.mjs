@@ -1,3 +1,4 @@
+import {nativeDirectory,register} from "../practice-labels.mjs";
 import {gentPanelFace} from '../gent.mjs';
 import {nanoPanelFace} from '../gent-nano.mjs';
 import {conventionalPanelFace} from '../conventional-fire.mjs';
@@ -42,7 +43,7 @@ function createAdapter(spec){
   fireFace(state){
    if(!safe(state))return '';
    const m=ensure(),p=state.panel;
-   return drawPanel(spec.id,m,p);
+   return drawPanel(spec.id,m,p)+register(nativeDirectory(spec.id.slice(5),m,p),true);
   },
   controls:choices,safe,searchKey,key:spec.key,
   ...(spec.hint?{hint:(s,c)=>spec.hint(ensure(),s,c)}:{}),

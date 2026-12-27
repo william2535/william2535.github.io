@@ -1,3 +1,4 @@
+import {benchName} from "../practice-labels.mjs";
 // SMS SenTRI ONE V2.xx, 4188-979 Issue 2, page 8: one loop, up to 127 points.
 // This roster is a FINDR training aid, not a reconstruction of maintenance-menu allocation.
 export const maxSentriPoint=127;
@@ -20,6 +21,6 @@ export function nextSentriAddress(rows,base){
 }
 export function sentriBenchPoints(rows,base){
   return readSentriBench(rows,base).filter(r=>r.allocated).map(r=>({
-    address:r.address,type:r.type,label:r.type==='Heat sensor'?'FINDR demo heat sensor':'FINDR demo optical sensor',zone:1,
+    address:r.address,type:r.type,label:benchName(1,r.address,r.type),zone:1,
   }));
 }

@@ -1,3 +1,4 @@
+import {directory} from "../practice-labels.mjs";
 import {benchDeviceStatus,benchDifferences,fitBenchDevice,mx4DeviceKey,readBenchInventory,reconcileBench,removeBenchHardware,renameBenchDevice} from './mx4-bench-devices.mjs';
 import {openMx5Label,pressMx5Label,settleMx5Label} from './mx5-label-entry.mjs';
 /*
@@ -665,6 +666,7 @@ export const trainer = {
     {label:'View fire events only',description:'Use the fire-only filter on the same fictional event history.',pdfPage:22},
     {label:'Read the alarm counter',description:'View a fictional historical count without changing anything on the panel.',pdfPage:22},
   ],
+  labelDirectory:s=>directory('mxpro4',deviceRoster(s).map(d=>({id:d.row?'bench-'+d.row.id:'base-'+d.loop+'-'+d.address,loop:d.loop,address:d.address,zone:d.zone,type:d.type,room:d.location,label:d.device})),{title:'Advanced MxPro 4',limit:26,note:'Learned devices. Use the panel text controls to edit bench points.'}),
   benchRoster:s=>s.archive?null:deviceRows(s).map(p=>({id:p.id,name:p.name,address:mx4DeviceKey(p.loop,p.address),status:benchDeviceStatus(p),canRemove:p.fitted&&canChangeSpare(s)})),
   savedPractice:{key:'findr-mxpro4-bench-devices-v1',snapshot:s=>s.archive?.bench.benchInventory??s.benchInventory,
     restore:raw=>({...initialState(),benchInventory:readBenchInventory(raw)})},

@@ -1,3 +1,4 @@
+import {benchName} from "../practice-labels.mjs";
 // Fictional bench inventory, separate from the Library practice site.
 // Advanced 680-014 §§3.1.4, 3.3.2.5, 3.3.3.2–.3.
 const maxAddress=126;// Apollo practice profile.
@@ -46,7 +47,7 @@ export function reconcileBench(value,ids,learned){
  const s=readBenchInventory(value),picked=new Set(ids);
  return {...s,devices:s.devices.flatMap(r=>{
   if(!picked.has(r.id)||r.fitted!==learned||r.fitted===r.learned)return [r];
-  return learned?[{...r,learned:true}]:[];
+  return learned?[{...r,learned:true,name:benchName(r.loop,r.address,r.loop===1?'Annex smoke':'Landing smoke',26)}]:[];
  })};
 }
 export function renameBenchDevice(value,id,label){

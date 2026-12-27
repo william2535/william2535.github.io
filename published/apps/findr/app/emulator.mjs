@@ -1,3 +1,4 @@
+import {keypadDirectory,register} from "./practice-labels.mjs";
 import {loadVerifiedKeypadMap} from './keypad-map-cache.mjs';
 import {newPracticeAccess,practiceAccessChoices,practiceAccessKey,practiceAccessScreen,reachablePracticeNodes} from './practice-access.mjs';
 import {createTonePreview} from './emulator-preview.mjs';
@@ -806,7 +807,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
       <div class="emulator-heading"><div><div class="eyebrow">FREE-USE KEYPAD EMULATOR</div><h1>${esc(shortTitle(profile))}</h1><p>${esc(look.model)} style · ${locked?'Awaiting practice code':esc(root?.role || 'Authorised access')+' session'}</p></div><label class="emulator-profile-switch">Keypad<select data-emulator-profile-select data-emulator-focus="profile-select" aria-label="Choose keypad family">${profiles.map(item => `<option value="${esc(item.id)}" ${item.id === profile.id ? 'selected' : ''}>${esc(shortTitle(item))}</option>`).join('')}</select></label></div>
       <div class="emulator-session-bar"><div class="emulator-session-copy"><strong>${locked?'Enter the code on the keypad':esc(root?.edition || 'Manual-based menu')}</strong><span>${locked?'Use FINDR’s fictional access codes below. Real panel codes and access procedures vary.':'Practice access active. Leave using the keypad to change access; fictional settings are retained.'}</span></div>${!isPracticeSite(model)?`<details class="emulator-practice-codes" data-emulator-details="codes"${opened('codes')}><summary>FINDR practice codes</summary><p>These are invented for this simulation, not real PINs.</p><dl>${practiceAccessChoices(model.roots).map(c=>`<div><dt>${esc(c.label)}</dt><dd><kbd>${c.code}</kbd></dd></div>`).join('')}</dl></details>`:''}${isPracticeSite(model)?'':button('reset-prompt',icon('reset')+' Reset demo','emulator-reset-button','data-emulator-focus="reset"')}</div>
       ${resetPrompt ? `<div class="emulator-reset-confirm" role="alert"><div><strong>Reset this demo panel?</strong><p>This clears this keypad’s fictional settings and events, then starts a fresh session.</p></div><div>${button('confirm-reset','Reset this demo','danger','data-emulator-focus="confirm-reset"')}${button('cancel-reset','Keep my demo','secondary','data-emulator-focus="cancel-reset"')}</div></div>` : ''}
-      ${virtualPracticePanel(model)}
+      ${virtualPracticePanel(model)}${!locked&&!isPracticeSite(model)?register(keypadDirectory(model,state)):''}
       ${helpBar(model.id,{quick:true,trainerScope:profile.scope,edition:profile.edition})}<div class="emulator-workspace"><div class="emulator-console"><section class="emulator-keypad-stage ${hint?'has-hints':''}"><div class="emulator-stage-top"><span>${esc(look.short)}</span><span class="emulator-live-label">SIMULATED PANEL</span><button type="button" class="emulator-focus-toggle" data-emulator-action="focus-keypad" data-emulator-focus="focus-keypad" aria-pressed="${compactKeypad}">${compactKeypad?'Show full view':'Focus keypad'}</button></div>${hintPanel(model,state)}${emulatorFace(profile,screen,state,false,locked?{}:view)}<div class="emulator-key-hint">${esc(locked?"Type four digits, then press "+profile.enterLabel+". "+profile.backLabel+" clears the entry.":keypadHint(profile,view))}</div><div class="emulator-feedback" role="status" aria-live="polite" aria-atomic="true">${esc(locked?practiceAccess.notice||'Choose a fictional role from Practice codes and use the actual keypad.':view.feedback || state.feedback || 'Use the keypad to explore. The display changes as you press its keys.')}</div><details class="emulator-keyboard-help" data-emulator-details="keyboard"${opened('keyboard')}><summary>Keyboard controls</summary><p>${esc(keyboardHelp(profile))}</p></details></section>${locked?'':reportPanel(state,view)+searchPanel(model)+historyPanel(model,state,view)}</div><aside class="emulator-sidebar">${locked?'':currentScreen(model,state,view)+(isPracticeSite(model)?'':intruderDemoInventoryPanel(model,state)+demoPanel(model,state,view))+evidence(model,view)}</aside></div>
       <p class="emulator-footer-note">${esc(look.recognition)}. This is a manual-based emulator with a fictional site. It does not connect to alarm hardware. Menus with incomplete key behaviour are identified inside the emulator.</p>
     </section>`;
@@ -951,7 +952,14 @@ export function createEmulatorController({app, profiles, db, toast}) {
         next[spec.field]=after;
         const affectedZone=spec.zoneByDevice?.[device]||(device==='radio'?spec.radioAddress:null);
         if(affectedZone){
-          if(adding)demoZones.set(model.id,affectedZone);
+          if(adding){
+            demoZones.set(model.id,affectedZone);
+            const point=nextModel.profile.zones.find(z=>z.address===affectedZone);
+            if(point&&model.id!==ACCENTA_DEMO_PROFILE&&!Object.hasOwn(state.zoneNames,affectedZone)){
+              const row=keypadDirectory(nextModel,next).devices.find(r=>r.zone===affectedZone);
+              if(row)next.zoneNames[affectedZone]=row.preview;
+            }
+          }
           else if(demoZones.get(model.id)===affectedZone)demoZones.delete(model.id);
         }
         const label=spec.rows.find(row=>row[0]===device)?.[1];

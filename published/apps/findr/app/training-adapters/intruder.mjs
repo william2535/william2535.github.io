@@ -1,3 +1,4 @@
+import {keypadDirectory,register} from "../practice-labels.mjs";
 /** Isolated read-only course adapters over the unchanged original keypad engine. */
 import {buildEmulatorModel,createEmulatorState,pressEmulatorKey,emulatorView,setEmulatorZone} from '../emulator-engine.mjs';
 import {keypadFace,practiceKeyboardKey} from '../practice.mjs';
@@ -233,7 +234,7 @@ function makeAdapter([profileId,title,rootId,leafIds]){
     mounted.add(id);
     return ` data-training-key="${id}"${readonly||action.disabled?' disabled':''}`;
    }).replace(' tabindex="0" data-practice-keyboard data-practice-focus="keypad"','');
-   return {face,mounted};
+   return {face:entryScreen?face:face+register(keypadDirectory(model,state.engine),true),mounted};
   },
   controls,safe,expandRoute,hint,assessmentConfig,evidence,
   key(raw){ready();return practiceKeyboardKey(profile,raw);},

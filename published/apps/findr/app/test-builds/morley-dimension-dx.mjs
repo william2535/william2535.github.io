@@ -1,3 +1,4 @@
+import {directory,benchName} from "../practice-labels.mjs";
 import {fitMorleyBench,learnMorleyBench,readMorleyBench} from './morley-bench-inventory.mjs';
 // Morley-IAS Dimension DX1e-20S, 996-148-000-5 Rev 5 (checked against Rev 4). This catalogue model
 // is not the DX ConneXion. Fictional training fixtures; no panel interface.
@@ -81,10 +82,10 @@ const editableRows=s=>{const rows=stored(s);return s.learned?rows:[...rows,['020
 const activeRows=s=>s.screen==='devices'?stored(s):editableRows(s);
 const readDevice=s=>activeRows(s)[s.index]||activeRows(s)[0];
 const labelFor=(s,type)=>{
-  if(type==='zone')return s.zoneLabels[s.index]??(['DEMO WORKSHOP','DEMO WEST LOBBY','DEMO EAST CORRIDOR'][s.index]||'');
+  if(type==='zone')return s.zoneLabels[s.index]??(['DEMO WORKSHOP','DEMO WEST LOBBY','','DEMO EAST CORRIDOR'][s.index]||'');
   const id=readDevice(s)[0],baseline=deviceSamples.findIndex(row=>row[0]===id);
   if(baseline>=0)return s.deviceLabels[baseline]??['DEMO WORKSHOP','DEMO STORES DOOR','DEMO OFFICE DOOR'][baseline];
-  return s.benchLabels[Number(id)]??(id==='020'?s.deviceLabels[3]??'FICTIONAL SPARE':'FINDR DEMO DETECTOR');
+  return s.benchLabels[Number(id)]??(id==='020'?s.deviceLabels[3]:null)??benchName(1,Number(id));
 };
 const clearSpareLabel=s=>Object.fromEntries(Object.entries(s.deviceLabels).filter(([key])=>Number(key)!==deviceSamples.length));
 function benchAvailable(s,key){
@@ -94,7 +95,7 @@ function benchAvailable(s,key){
 }
 const benchRoster=s=>getBench(s).map(p=>({
  id:String(p.address),address:'L1A'+padded(p.address,3),
- name:s.benchLabels[p.address]??(p.address===20?s.deviceLabels[3]:null)??'Demo optical detector',
+ name:s.benchLabels[p.address]??(p.address===20?s.deviceLabels[3]:null)??benchName(1,p.address),
  status:p.fitted?(p.learned?'Learned':'Unknown Device · waiting for Learn'):'Missing device · waiting for Learn',
  canRemove:p.fitted&&canChangeSpare(s),removeKey:'morley-unfit-'+p.address,
 }));
@@ -314,12 +315,12 @@ function view(state) {
   }
   if(screen==='disabledZones'){
     const z=disabledZones[index];
-    return display('Zone disablements',['DISABLED ZONE '+z.zone+' '+padded(index+1,2)+'/'+padded(disabledZones.length,2),z.location+' · '+(z.full?'ZONE FULLY DISABLED':'→:Device Details')],
+    return display('Zone disablements',['DISABLED ZONE '+z.zone+' '+padded(index+1,2)+'/'+padded(disabledZones.length,2),(state.zoneLabels[Number(z.zone)-1]??z.location)+' · '+(z.full?'ZONE FULLY DISABLED':'→:Device Details')],
       'Full zone vs partially affected zone. Up/Down browses; Right opens the partial zone’s fictional points.');
   }
   if(screen==='disabledPoints'){
     const z=disabledZones[state.disabledZoneIndex],r=z.points[index];
-    return display('Point disablements',['DISABLED '+padded(index+1,2)+'/'+padded(z.points.length,2)+' Z'+z.zone+' L1 A'+r.address+' '+r.type+' '+r.time,r.text],
+    return display('Point disablements',['DISABLED '+padded(index+1,2)+'/'+padded(z.points.length,2)+' Z'+z.zone+' L1 A'+r.address+' '+r.type+' '+r.time,state.deviceLabels[deviceSamples.findIndex(row=>row[0]===r.address)]??r.text],
       'Read-only fictional point records; Left returns to the same zone.');
   }
   if (screen==='summary') return display('Status summary',['FIRES:0   <FAULTS:2>','DISABLED:0   IN TEST:'+state.onTest.length],
@@ -397,7 +398,7 @@ function view(state) {
     'Press 6, 7 or 8 to view sample data. Up or Down switches back to page one.',0,'View page 2 of 2'),options:pageTwo,page:2};
   if (screen==='devices'){
     const [id,type,level]=readDevice(state);
-    return display('View Devices',[`[L1 Sensor ${id}] Type ${type}  Level ${level}`,'Fictional analogue value · X:Exit'],
+    return display('View Devices',[`[L1 Sensor ${id}] Type ${type}  Level ${level}`,labelFor(state,'device')+' · X:Exit'],
       'This is a one-loop panel, so there is no loop prompt. Up/Down browses sample points.',0,'Loop 1 sensor '+id);
   }
   if(screen==='disabled'&&state.disabledSample){
@@ -421,7 +422,7 @@ function view(state) {
       'Entry 001 is newest. 512 is the documented log capacity, not the number of events in this fictional exercise. X returns to View.',1,'Event '+padded(index+1,3));
   }
   if (screen==='viewFaults' && !fault) return display('View Faults',['The system has no faults present','X:Exit'],'X returns to View.',0,'No faults');
-  const point=points[index];
+  const original=points[index],point={...original,location:state.zoneLabels[Number(original.zone)-1]??original.location,point:state.deviceLabels[deviceSamples.findIndex(row=>row[0]===original.address)]??original.point};
   if (screen==='zone') return display('Zone fault',[
     `IN FAULT  ZONE ${point.zone} ${index+1}/${points.length}`,point.location,
   ],'↑ or ↓ changes the zone. → reads the point. X returns to the summary.',0,'Zone '+point.zone);
@@ -476,17 +477,21 @@ export const trainer = {
     {label:'Read newest-first event history',description:'Entry 001 is newest. Use the arrow keys to compare records; X returns to View.',pdfPage:39},
   ],
   initialState,press,view,benchRoster,
+  labelDirectory:s=>directory('morley-dimension-dx',stored(s).map(([address],index)=>({
+    id:address,address,loop:1,zone:[1,2,4][index]||4,type:'Optical detector',label:labelFor({...s,index,screen:'devices'},'device')
+  })),{title:'Morley Dimension DX',limit:20,note:'Applied point and zone text. Use the simulated Commission menu to edit.',zones:Array.from({length:20},(_,index)=>({id:index+1,label:labelFor({...s,index},'zone')}))}),
   benchHint:'Fit or unfit detectors below. In the simulated Engineer menu, use Loop(s) → Learn to apply the staged changes. Edit Devices shows the learned points and supports location text.',
   savedPractice:{
     key:'findr-morley-dimension-apollo-bench-v1',atomic:true,
-    benchMutation:(key,state)=>benchAction(key)||key==='nine'&&state.screen==='learnConfirm'||key==='enter'&&state.screen==='deviceTextEdit',
-    snapshot:s=>({v:1,rows:getBench(s),benchLabels:s.benchLabels,deviceLabels:s.deviceLabels}),
+    benchMutation:(key,state)=>benchAction(key)||key==='nine'&&state.screen==='learnConfirm'||key==='enter'&&isText(state),
+    snapshot:s=>({v:1,rows:getBench(s),benchLabels:s.benchLabels,deviceLabels:s.deviceLabels,zoneLabels:s.zoneLabels}),
     restore:r=>{
       const s=syncRows(initialState(),readMorleyBench(r?.v===1?r.rows:[]));
       for(const row of getBench(s))if(row.learned&&typeof r?.benchLabels?.[row.address]==='string')s.benchLabels[row.address]=r.benchLabels[row.address].slice(0,20);
+      for(let i=0;i<20;i++)if(typeof r?.zoneLabels?.[i]==='string')s.zoneLabels[i]=r.zoneLabels[i].slice(0,20);
       for(const idx of [0,1,2,3])if(typeof r?.deviceLabels?.[idx]==='string')s.deviceLabels[idx]=r.deviceLabels[idx].slice(0,20);
       return s;
     },
   },
-  reset:s=>({...initialState(s.role),benchRows:s.benchRows,learned:s.learned,spareOnLoop:s.spareOnLoop,benchLabels:s.benchLabels,deviceLabels:s.deviceLabels}),
+  reset:s=>({...initialState(s.role),benchRows:s.benchRows,learned:s.learned,spareOnLoop:s.spareOnLoop,benchLabels:s.benchLabels,deviceLabels:s.deviceLabels,zoneLabels:s.zoneLabels}),
 };

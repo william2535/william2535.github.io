@@ -1,3 +1,4 @@
+import {benchName} from "./practice-labels.mjs";
 // Saved fictional additions for the classic EN Vigilon 4/6-loop practice fixture.
 // 4188-1024: up to 200 devices per loop; this site has two fitted cards.
 export const vigilonAllocationRefs=[{sourceId:'gent-vigilon-4188-856-2015',pages:[56,106]}];
@@ -33,7 +34,7 @@ export function allocateVigilonBench(data,rows,loop){
 }
 export function vigilonBenchSource(data,rows){
   const additions=readVigilonBench(data,rows).filter(r=>r.allocated).map(r=>({
-    id:r.id,loop:r.loop,address:r.address,zone:'Z3',label:'DEMO OPTICAL SENSOR',type:'sensor',
+    id:r.id,loop:r.loop,address:r.address,zone:'Z3',label:benchName(r.loop,r.address,'First floor optical',32),type:'sensor',
   }));
   return {...data,fixture:{...data.fixture,devices:[...data.fixture.devices,...additions].sort((a,b)=>a.loop-b.loop||a.address-b.address)}};
 }

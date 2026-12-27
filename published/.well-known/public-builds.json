@@ -1,6 +1,6 @@
 {
-  "findr": "0.47.51-course-previews",
-  "jobs": "1.6.0-41deb4ee40bf42d692c8",
-  "zoneSketch": "survey-ad75671c020fd5f9",
+  "findr": "0.47.71",
+  "jobs": "1.7.0-2d5b4f3ca13fb2d36793",
+  "zoneSketch": "survey-9981a77c9abc9915",
   "delivery": "browser-build-only"
 }

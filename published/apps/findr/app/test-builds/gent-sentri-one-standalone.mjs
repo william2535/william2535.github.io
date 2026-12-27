@@ -1,3 +1,4 @@
+import {directory} from "../practice-labels.mjs";
 import {nextSentriAddress,readSentriBench,sentriBenchPoints} from './sentri-bench-inventory.mjs';
 // SenTRI ONE Operating Instructions, Gent by Honeywell, 4188-978 Issue 1 (04-10).
 // Fictional display and saved zone test fixture only. No hardware or access codes.
@@ -414,6 +415,7 @@ export const trainer = {
     url:'https://www.bacsecurity.com/wp-content/uploads/2020/10/SENTRI-ONE-Fire-Panel-User-Manual.pdf',
   },
   roles,controlAvailable,benchRoster:benchRows,
+  labelDirectory:s=>directory('gent-sentri-one',roster(s).map(d=>({...d,id:d.address,loop:1})),{title:'Gent SenTRI ONE',zones:zoneLabels.map((label,i)=>({id:i+1,label})),note:'FINDR previews for allocated points. Label editing is unavailable here.'}),
   benchHint:'Fit virtual sensors, then apply them to the practice Loop Map from the FINDR controls. Actual engineer allocation is not reproduced.',
   savedPractice:{
     key:'findr-sentri-one-bench-v1',

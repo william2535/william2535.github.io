@@ -1,3 +1,4 @@
+import {benchName} from "./practice-labels.mjs";
 // Standalone Apollo training equipment state, distinct from the stored device database.
 const maxAddress=126;
 const isBench=d=>d?.benchDevice===true;
@@ -25,7 +26,7 @@ export function freeXfpAddress(model,s,loop){
 }
 export function fitXfpBench(model,state,loop){
  const address=freeXfpAddress(model,state,loop);if(!address)return state;
- const d={id:loop+':'+address,loop,address,input:true,type:'Optical detector',zone:1,location:'',benchDevice:true};
+ const d={id:loop+':'+address,loop,address,input:true,type:'Optical detector',zone:1,location:benchName(loop,address),benchDevice:true};
  const connected=[...state.connected,d].sort((a,b)=>a.loop-b.loop||a.address-b.address);
  return {...state,connected,message:'Fitted demo detector L'+loop+' D'+address+'. Use Find New Devices to enrol it.'};
 }

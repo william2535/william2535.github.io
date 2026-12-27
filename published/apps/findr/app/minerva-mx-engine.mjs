@@ -1,3 +1,4 @@
+import {benchName} from "./practice-labels.mjs";
 import {applyMinervaBench,fitMinervaBench,readMinervaBench} from './minerva-bench-inventory.mjs';
 // Tyco 17A-05-O Issue 5 / firmware 5.0 training only. No panel transport exists.
 const clone=value=>structuredClone(value);
@@ -34,7 +35,7 @@ export function changeMinervaDemoDevice(model,input,add){
  else {s.devices=s.devices.filter(d=>d.id!==demoPoint.id);delete s.isolations[demoPoint.id];delete s.texts.point[demoPoint.id];}
  return result(s,add?'Added demo detector A004.':'Removed demo detector A004.');
 }
-const newBenchDetector=point=>({id:point.id,loop:point.loop,address:point.address,zone:2,type:'801PH',text:'FINDR demo optical detector',input:point.fitted?'Normal':'Fault',output:'Off',kind:'detector'});
+const newBenchDetector=point=>({id:point.id,loop:point.loop,address:point.address,zone:2,type:'801PH',text:benchName(point.loop,point.address,'Workshop optical',24),input:point.fitted?'Normal':'Fault',output:'Off',kind:'detector'});
 const getBench=s=>readMinervaBench(s.demoRows,fixtureDevices,s.devices.some(d=>d.id===demoPoint.id));
 function syncBench(s,rows){
  const previous=getBench(s),previousIds=new Set(previous.map(d=>d.id)),ids=new Set(rows.filter(r=>r.allocated).map(d=>d.id));
