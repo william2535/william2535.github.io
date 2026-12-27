@@ -2497,7 +2497,49 @@ body.cctvWorkspace .busy{z-index:120}
 #zsSendPlan #zsSendLocal{background:#a2ebff;color:#002538}
 #zsTransferInfo{color:#a2ebff;margin-bottom:10px;font-size:.9rem}
 #zsOfflineState{display:block;color:var(--home-cyan);font-size:13px;line-height:1.5;margin-top:.55rem}
-/* End field modules css */</style><!-- field --><style id="zsChristmasStyle">
+/* End field modules css */
+/* Begin protection.css */
+#fpDesk,#fpEvents{box-sizing:border-box;color:#eff6ff;background:#080d14;border:1px solid #344052;width:min(94vw,490px);max-width:96vw;max-height:88dvh;overflow:auto;padding:16px;border-radius:22px;box-shadow:0 25px 75px #0006;font:15px/1.4 system-ui;text-align:left;color-scheme:dark;overscroll-behavior:contain}
+:is(#fpDesk,#fpEvents)::backdrop{background:#010916ab;backdrop-filter:blur(3px)}
+:is(#fpDesk,#fpEvents) :is(h2,p){margin:7px 0 12px;color:inherit;font:inherit}
+:is(#fpDesk,#fpEvents) h2{font-size:22px;font-weight:750;letter-spacing:-.6px}
+:is(#fpDesk,#fpEvents) small{font:600 11px/1.45 system-ui;color:#78e6d5;letter-spacing:1px;text-transform:uppercase}
+:is(#fpDesk,#fpEvents) p{color:#aebdce;font-size:13px;overflow-wrap:anywhere}
+:is(#fpDesk,#fpEvents) label{display:block;font:600 13px/1.4 system-ui;color:#b6c6d7;margin-top:8px}
+:is(#fpDesk,#fpEvents) :is(input,select,textarea){box-sizing:border-box;background:#111b29;color:white;border-radius:10px;width:100%;font:16px system-ui;min-height:42px;border:1px solid #35465f;padding:8px}
+:is(#fpDesk,#fpEvents) :is(button,summary),#fpDock button,#fpBar button{display:block;position:static;box-sizing:border-box;height:auto;width:100%;min-height:43px;white-space:normal;text-align:left;padding:10px 12px;background:#152232;color:#edf6ff;border:1px solid #293d52;border-radius:12px;font:650 14px/1.35 system-ui;margin:5px 0;cursor:pointer;overflow-wrap:anywhere;touch-action:manipulation}
+:is(#fpDesk,#fpEvents,#fpBar,#fpDock) button:active{transform:scale(.97)}
+:is(#fpDesk,#fpEvents,#fpBar,#fpDock) button.fpGo{background:#74efd5;color:#052727;border-color:transparent}
+:is(#fpDesk,#fpEvents) button.fpFlag{color:#ffca87;border-color:#765838;background:#2a201a}
+:is(#fpDesk,#fpEvents) button.fpClose{float:right;width:auto;min-height:35px;padding:6px 12px}
+:is(#fpDesk,#fpEvents) .fpGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px;clear:both}
+:is(#fpDesk,#fpEvents) .fpCard{padding:12px;border:1px solid #2a4452;background:linear-gradient(135deg,#132335,#0c191e);border-radius:14px;margin:8px 0}
+:is(#fpDesk,#fpEvents) img{width:100%;max-height:180px;object-fit:contain}
+#fpDock,#fpBar{font:600 13px/1.35 system-ui;box-sizing:border-box;display:flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid #38505b;border-radius:17px;background:#050e18f5;color:#e5faff;box-shadow:0 5px 28px #0015}
+#fpDock{position:fixed;bottom:calc(70px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94vw,470px);z-index:150}
+#fpBar{position:absolute;z-index:18;bottom:9px;left:50%;transform:translateX(-50%);width:min(96%,580px);flex-wrap:wrap;justify-content:center}
+#fpBar>span{width:100%;text-align:center;color:#8df4e5;font:650 12px/1.4 system-ui;letter-spacing:0}
+#fpDock>span{flex:1}
+#fpBar input{width:100%;height:18px;min-height:0;padding:0;margin:0;accent-color:#72ebcf}
+#fpBar button,#fpDock button{min-height:36px;width:auto;padding:7px 9px;font-size:12px;text-align:center;margin:0;flex:0 0 auto}
+#fpBar button{flex:1}
+#fpBar[hidden],#fpDock[hidden],#fpDesk [hidden],#fpEvents [hidden]{display:none!important}
+@media(max-width:400px){#fpBar{gap:3px;padding:6px}#fpBar button{font-size:11px;padding:6px 4px}}
+@media(max-height:500px){#fpBar{width:min(72%,480px);bottom:3px;gap:2px;padding:3px}#fpBar button{min-height:28px;padding:4px}}
+#fpWide{display:none}
+@media(min-width:1025px),(min-width:601px) and (min-height:521px){
+ .app.surveyMode #surveyTools #fpWide:not([hidden]){display:inline-flex;align-items:center;justify-content:center;font-weight:750}
+}
+#zs3dDialog #fpBar button{color:#e7f5ff;background:#182636;border-color:#2a485c}
+#zs3dDialog #fpBar button.fpGo{color:#082f30;background:#79efd0}
+#zs3dDialog #fpBar button[hidden]{display:none!important}
+#fpDesk .fpMeter{background:#243546;height:6px;border-radius:6px;overflow:hidden}
+#fpDesk .fpMeter i{display:block;background:#78efd5;height:100%;transition:width .25s}
+@media(min-width:601px) and (min-height:521px){
+ #fpDock{top:clamp(164px,22vh,255px);bottom:auto}
+}
+/* End protection.css */
+</style><!-- field --><style id="zsChristmasStyle">
 /* Festive chrome is deliberately confined to the Projects home. */
 #zsChristmasGreeting{display:none}
 .zs-christmas #zsChristmasGreeting{display:inline-flex;align-items:center;gap:7px;box-sizing:border-box;max-width:100%;margin-top:8px;padding:6px 10px;border-radius:999px;border:1px solid #e6c76f77;background:#173d38;color:#fff3c4;font:800 12px/1.3 system-ui,sans-serif;letter-spacing:.03em}
@@ -6083,7 +6125,7 @@ function clone(){syncFloor();return copyProjectData(state)}
 // A blank new site needs no temporary 25.6 MB canvas; reuse a compact, lossless white PNG.
 const DEFAULT_BLANK_IMAGE='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAADIAAAAfQAQAAAAAodvjYAAAKiklEQVR42u3RAQ0AAAzCMPybBhtP3klYU50qFgARECACAkRAgAgIEAERECACAkRAgAgIEAERECACAkRAgAgIEAERECACAkRAgAgIEAERECACAkRAgAgIEAERECACAkRAgAgIEAERECACAkRAgAgIEAERECACAkRAgAgIEAERECACAkRAgAgIEAERECACAkRAgAgIEAEBIiACAkRAgAgIEAEBIiACAkRAgAgIEAEBIiACAkRAgAgIEAEBIiACAkRAgAgIEAEBIiACAkRAgAgIEAEBIiACAkRAgAgIEAEBIiACAkRAgAgIEAEBIiACAkRAgAgIEAEBIiACAkRAgAgIEAEBIiBABERAgAgIEAEBIiBABERAgAgIEAEBIiBABERAgAgIEAEBIiBABERAgAgIEAEBIiBABERAgAgIEAEBIiBABERAgAgIEAEBIiBABERAgAgIEAEBIiBABERAgAgIEAEBIiBABERAgAgIEAEBIiBABASIBUAEBIiAABEQIAICREAEBIiAABEQIAICREAEBIiAABEQIAICREAEBIiAABEQIAICREAEBIiAABEQIAICREAEBIiAABEQIAICREAEBIiAABEQIAICREAEBIiAABEQIAICREAEBIiAABEQIAICREAEBIiAABEQIAICRECACIiAABEQIAICRECACIiAABEQIAICRECACIiAABEQIAICRECACIiAABEQIAICRECACIiAABEQIAICRECACIiAABEQIAICRECACIiAABEQIAICRECACIiAABEQIAICRECACIiAABEQIAICRECACAgQAREQIAICRECACAgQAREQIAICRECACAgQAREQIAICRECACAgQAREQIAICRECACAgQAREQIAICRECACAgQAREQIAICRECACAgQAREQIAICRECACAgQAREQIAICRECACAgQAREQIAICRECACAgQAQFiARABASIgQAQEiIAAERABASIgQAQEiIAAERABASIgQAQEiIAAERABASIgQAQEiIAAERABASIgQAQEiIAAERABASIgQAQEiIAAERABASIgQAQEiIAAERABASIgQAQEiIAAERABASIgQAQEiIAAERABASIgQAQEiIAAERAgAiIgQAQEiIAAERAgAiIgQAQEiIAAERAgAiIgQAQEiIAAERAgAiIgQAQEiIAAERAgAiIgQAQEiIAAERAgAiIgQAQEiIAAERAgAiIgQAQEiIAAERAgAiIgQAQEiIAAERAgAiIgQAQEiIAAERAgAgJEQAQEiIAAERAgAgJEQAQEiIAAERAgAgJEQAQEiIAAERAgAgJEQAQEiIAAERAgAgJEQAQEiIAAERAgAgJEQAQEiIAAERAgAgJEQAQEiIAAERAgAgJEQAQEiIAAERAgAgJEQAQEiIAAERAgAgJEQIBYAERAgAgIEAEBIiBABERAgAgIEAEBIiBABERAgAgIEAEBIiBABERAgAgIEAEBIiBABERAgAgIEAEBIiBABERAgAgIEAEBIiBABERAgAgIEAEBIiBABERAgAgIEAEBIiBABERAgAgIEAEBIiBABERAgAgIEAEBIiBABASIgAgIEAEBIiBABASIgAgIEAEBIiBABASIgAgIEAEBIiBABASIgAgIEAEBIiBABASIgAgIEAEBIiBABASIgAgIEAEBIiBABASIgAgIEAEBIiBABASIgAgIEAEBIiBABASIgAgIEAEBIiBABASIgAAREAEBIiBABASIgAAREAEBIiBABASIgAAREAEBIiBABASIgAAREAEBIiBABASIgAAREAEBIiBABASIgAAREAEBIiBABASIgAAREAEBIiBABASIgAAREAEBIiBABASIgAAREAEBIiBABASIgAARECAWABEQIAICRECACAgQAREQIAICRECACAgQAREQIAICRECACAgQAREQIAICRECACAgQAREQIAICRECACAgQAREQIAICRECACAgQAREQIAICRECACAgQAREQIAICRECACAgQAREQIAICRECACAgQAREQIAICRECACAgQAQEiIAICRECACAgQAQEiIAICRECACAgQAQEiIAICRECACAgQAQEiIAICRECACAgQAQEiIAICRECACAgQAQEiIAICRECACAgQAQEiIAICRECACAgQAQEiIAICRECACAgQAQEiIAICRECACAgQAQEiIEAERECACAgQAQEiIEAERECACAgQAQEiIEAERECACAgQAQEiIEAERECACAgQAQEiIEAERECACAgQAQEiIEAERECACAgQAQEiIEAERECACAgQAQEiIEAERECACAgQAQEiIEAERECACAgQAQEiIEAEBIgFQAQEiIAAERAgAgJEQAQEiIAAERAgAgJEQAQEiIAAERAgAgJEQAQEiIAAERAgAgJEQAQEiIAAERAgAgJEQAQEiIAAERAgAgJEQAQEiIAAERAgAgJEQAQEiIAAERAgAgJEQAQEiIAAERAgAgJEQAQEiIAAERAgAgJEQIAIiIAAERAgAgJEQIAIiIAAERAgAgJEQIAIiIAAERAgAgJEQIAIiIAAERAgAgJEQIAIiIAAERAgAgJEQIAIiIAAERAgAgJEQIAIiIAAERAgAgJEQIAIiIAAERAgAgJEQIAIiIAAERAgAgJEQIAICBABERAgAgJEQIAICBABERAgAgJEQIAICBABERAgAgJEQIAICBABERAgAgJEQIAICBABERAgAgJEQIAICBABERAgAgJEQIAICBABERAgAgJEQIAICBABERAgAgJEQIAICBABERAgAgJEQIAICBABAWIBEAEBIiBABASIgAAREAEBIiBABASIgAAREAEBIiBABASIgAAREAEBIiBABASIgAAREAEBIiBABASIgAAREAEBIiBABASIgAAREAEBIiBABASIgAAREAEBIiBABASIgAAREAEBIiBABASIgAAREAEBIiBABASIgAARECACIiBABASIgAARECACIiBABASIgAARECACIiBABASIgAARECACIiBABASIgAARECACIiBABASIgAARECACIiBABASIgAARECACIiBABASIgAARECACIiBABASIgAARECACIiBABASIgAARECACAkRABASIgAARECACAkRABASIgAARECACAkRABASIgAARECACAkRABASIgAARECACAkRABASIgAARECACAkRABASIgAARECACAkRABASIgAARECACAkRABASIgAARECACAkRABASIgAARECACAkRAgFgARECACAgQAQEiIEAERECACAgQAQEiIEAERECACAgQAQEiIEAERECACAgQAQEiIEAERECACAgQAQEiIEAERECACAgQAQEiIEAERECACAgQAQEiIEAERECACAgQAQEiIEAERECACAgQAQEiIEAERECACAgQAQEiIEAEBIiACAgQAQEiIEAEBIiACAgQAQEiIEAEBIiACAgQAQEiIEAEBIiACAgQAQEiIEAEBIiACAgQAQEiIEAEBIiACAgQAQEiIEAEBIiACAgQAQEiIEAEBIiACAgQAQEiIEAEBIiACAgQAQEiIEAEBIiAABEQAQEiIEAEBIiAABEQAQEiIEAEBIiA/G1I1YFokptFZgAAAABJRU5ErkJggg==';
 function blankImage(width=3200,height=2000){if(width===3200&&height===2000)return DEFAULT_BLANK_IMAGE;const c=document.createElement('canvas');try{c.width=width;c.height=height;const x=c.getContext('2d');if(!x)throw Error('The browser could not prepare the drawing. Close other drawing tabs and retry. Your saved sites are unchanged.');x.fillStyle='#fff';x.fillRect(0,0,width,height);const image=c.toDataURL('image/png');if(!image.startsWith('data:image/png;'))throw Error('The browser could not prepare the drawing. Close other drawing tabs and retry. Your saved sites are unchanged.');return image}finally{c.width=0;c.height=0}}
-function resetInteraction(){resetSurveyRun();accessFocus=null;if(typeof cancelConnectionMode==='function')cancelConnectionMode(false);selection=[];selected=state.activeZoneId&&state.zones.some(z=>z.id===state.activeZoneId)?state.activeZoneId:(state.zones[0]?.id||null);state.activeZoneId=selected||null;poly=[];drawing=null;pointers.clear();pinchIds.clear();gesture=null;opacityEditing=false;cleanupEditing=false;snapGuide=null;zoom=1;pan={x:0,y:0};closeToolMenus()}
+function resetInteraction(){globalThis.zsProtection?.clear();resetSurveyRun();accessFocus=null;if(typeof cancelConnectionMode==='function')cancelConnectionMode(false);selection=[];selected=state.activeZoneId&&state.zones.some(z=>z.id===state.activeZoneId)?state.activeZoneId:(state.zones[0]?.id||null);state.activeZoneId=selected||null;poly=[];drawing=null;pointers.clear();pinchIds.clear();gesture=null;opacityEditing=false;cleanupEditing=false;snapGuide=null;zoom=1;pan={x:0,y:0};closeToolMenus()}
 async function showFloor(id){const f=state.floors.find(f=>f.id===id);if(!f)return;leaveFireDoorMark();if(id!==state.activeFloor)globalThis.zsCoverageGaps?.close();scalePick=null;scaleDraft=null;scaleMeasureResult=null;state.activeFloor=id;const defaults=fresh();for(const k of floorKeys){delete state[k];if(k in defaults)state[k]=defaults[k]}for(const k of floorKeys)if(f.data[k]!==undefined)state[k]=recordCopy(f.data[k]);ensureUiState();resetInteraction();renderFloors();
  imageRequest++;img=null;draw();
  // A floor load can settle after another switch, Undo or a project change.
@@ -6136,7 +6178,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 // A stamp can't alter floor names, visibility controls or the zone list.
 // Preserve the same undo snapshot, mount updates, counters and audit trail.
 // persist() snapshots the active floor in recordAudit before scheduling the save.
-function finishSymbolStamp(){
+function finishSymbolStamp(){globalThis.zsProtection?.stamp(state.symbols.at(-1));
  if(!surveyMode||state.systemType!=='fire'||selection.length||!firePlacementTypes.has(symbolStamp)){
   changed();return;
  }
@@ -6457,6 +6499,7 @@ for(const [system,groups] of Object.entries(EXTENDED_SYMBOL_PACK))for(const entr
 
 // Shared with the Zone Sketch symbol picker. Markers never create job assets.
 const surveyCatalogue = Object.freeze([
+{"type": "fireTank", "name": "Water tank", "code": "TNK", "shape": "water", "system": "fire", "group": "Firefighting", "family": "Sprinklers and pumps", "kind": "asset", "terms": "fire systems protection water tank"}, {"type": "firePumpControl", "name": "Pump controller", "code": "PC", "shape": "panel", "system": "fire", "group": "Firefighting", "family": "Sprinklers and pumps", "kind": "asset", "terms": "fire systems protection pump controller"}, {"type": "fireTee", "name": "Pipe tee", "code": "TEE", "shape": "junction", "system": "fire", "group": "Firefighting", "family": "Sprinklers and pumps", "kind": "asset", "terms": "fire systems protection pipe tee"}, {"type": "fireBend", "name": "Pipe bend", "code": "BND", "shape": "junction", "system": "fire", "group": "Firefighting", "family": "Sprinklers and pumps", "kind": "asset", "terms": "fire systems protection pipe bend"}, {"type": "fireRiser", "name": "Riser", "code": "RIS", "shape": "valve", "system": "fire", "group": "Firefighting", "family": "Sprinklers and pumps", "kind": "asset", "terms": "fire systems protection riser"}, {"type": "fireGauge", "name": "Pressure gauge", "code": "PG", "shape": "valve", "system": "fire", "group": "Firefighting", "family": "Sprinklers and pumps", "kind": "asset", "terms": "fire systems protection pressure gauge"}, {"type": "fireMistNozzle", "name": "Water mist nozzle", "code": "WMN", "shape": "sprinkler", "system": "fire", "group": "Firefighting", "family": "Sprinklers and pumps", "kind": "asset", "terms": "fire systems protection water mist nozzle"}, {"type": "fireDoorCheck", "name": "Door inspection", "code": "FDI", "shape": "door", "system": "fire", "group": "Firefighting", "family": "Passive protection", "kind": "asset", "terms": "fire systems protection door inspection"},
   {"type":"fireSmokeSounder","name":"Smoke detector with sounder base","code":"SD/SB","shape":"detector","system":"fire","group":"Fire alarm","family":"Smoke detectors","kind":"asset","terms":"smoke alarm combined optical detector base sounder","addressable":true},
   {"type":"fireSmokeSounderBeacon","name":"Smoke detector with sounder beacon","code":"SD/SV","shape":"detector","system":"fire","group":"Fire alarm","family":"Smoke detectors","kind":"asset","terms":"combined detector base VAD visual alarm","addressable":true},
   {"type":"fireSmokeIndicator","name":"Smoke detector with remote indicator","code":"SD/RI","shape":"detector","system":"fire","group":"Fire alarm","family":"Smoke detectors","kind":"asset","terms":"LED combined remote light","addressable":true},
@@ -6645,7 +6688,7 @@ const surveyCatalogue = Object.freeze([
   {"type":"planCableRise","name":"Cable rise","code":"UP","shape":"rise","system":"all","group":"Cable routes","family":"Route markers","kind":"marker","terms":"rise up"},
   {"type":"routeFloor","name":"Floor penetration","code":"FLR","shape":"hatch","system":"all","group":"Cable routes","family":"Installation points","kind":"asset","terms":"core hole"},
   {"type":"routeWall","name":"Wall penetration","code":"WAL","shape":"hatch","system":"all","group":"Cable routes","family":"Installation points","kind":"asset","terms":"core hole"},
-  {"type":"routeSeal","name":"Fire-stopped penetration","code":"FST","shape":"seal","system":"all","group":"Cable routes","family":"Installation points","kind":"asset","terms":"fire stopping firestop"},
+  {"type":"routeSeal","name":"Service penetration","code":"FST","shape":"seal","system":"all","group":"Cable routes","family":"Installation points","kind":"asset","terms":"fire stopping firestop"},
   {"type":"routeChamber","name":"Inspection chamber","code":"IC","shape":"hatch","system":"all","group":"Cable routes","family":"Installation points","kind":"asset","terms":"manhole"},
   {"type":"routeJoint","name":"Cable joint","code":"JNT","shape":"junction","system":"all","group":"Cable routes","family":"Installation points","kind":"asset","terms":"splice"},
   {"type":"routeId","name":"Cable identification label","code":"ID","shape":"info","system":"all","group":"Cable routes","family":"Installation points","kind":"asset","terms":"tag"}
@@ -8332,7 +8375,7 @@ function resizeSelectionFromHandle(d,target){const old=d.bounds,t=snapGridPoint(
 function refSelected(ref){return selection.some(r=>r.type===ref.type&&r.id===ref.id)}
 function refsForGroup(group){return allRefs().filter(r=>getObj(r)?.group===group&&refVisible(r)&&!isRefLocked(r))}
 function selectionState(){const groups=[...new Set(selection.map(r=>getObj(r)?.group).filter(Boolean))],allSame=groups.length===1&&selection.length>0&&selection.every(r=>getObj(r)?.group===groups[0]);return{allSame,canGroup:selection.length>=2&&!allSame,canUngroup:allSame}}
-function syncSelectionBar(){globalThis.zsVisit?.refresh();globalThis.zsMounts?.selection();const bar=$('selectionBar');bar.hidden=!selection.length;const st=selectionState();$('makeGroup').disabled=!st.canGroup;$('breakGroup').disabled=!st.canUngroup;$('propertiesSelected').disabled=selection.length!==1;const det=intruderSelectedDetector(),d=det&&intruderCoverage(det),coverageButton=$('intruderSelectedCoverage');
+function syncSelectionBar(){globalThis.zsProtection?.tools();globalThis.zsVisit?.refresh();globalThis.zsMounts?.selection();const bar=$('selectionBar');bar.hidden=!selection.length;const st=selectionState();$('makeGroup').disabled=!st.canGroup;$('breakGroup').disabled=!st.canUngroup;$('propertiesSelected').disabled=selection.length!==1;const det=intruderSelectedDetector(),d=det&&intruderCoverage(det),coverageButton=$('intruderSelectedCoverage');
  coverageButton.hidden=!det;coverageButton.textContent=d?.enabled?'Coverage settings':'Set coverage';
  if(!selection.length)return;$('selectionText').textContent=selection.length+' item'+(selection.length===1?'':'s')+(st.allSame?' · grouped':'')+' selected'+(d&&d.enabled&&showIntruderCoverage?(d.radial?' · Gold: resize radius':' · Gold: aim + range · Blue: trim corners'):selection.length===1&&isDirectionalDevice(getObj(selection[0])?.type)?(state.systemType==='cctv'&&isCameraType(getObj(selection[0])?.type)&&cctvCoverage(getObj(selection[0])).enabled?' · Gold: aim + range · Blue: trim corners':' · drag the gold handle to aim'):'');$('groupSelected').disabled=!st.canGroup;$('ungroupSelected').disabled=!st.canUngroup}
 function groupSelection(){const st=selectionState();if(!st.canGroup)return;push();const g=uid();for(const r of selection){const o=getObj(r);if(o)o.group=g}changed();setHint('Group created · use Select / Move to move it as one');setTimeout(hint,1200)}
@@ -8629,6 +8672,7 @@ if(!navMode&&snapGuide){const p=map(snapGuide.p);ctx.save();ctx.strokeStyle='#0b
 if(poly.length){const pts=poly.map(map);if(tool==='poly'){if(pts.length<3){const z=state.zones.find(z=>z.id===selected);ctx.save();ctx.globalAlpha=.55;ctx.fillStyle=z?.color||'#ee3333';for(const p of pts){ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill()}ctx.restore()}}else{ctx.save();ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle='#172333';ctx.lineWidth=state.wallWidth;ctx.setLineDash([7,5]);ctx.stroke();ctx.restore()}}
 if(state.layers.notes!==false)for(const n of state.notes){if(!recordVisible(n))continue;const p=map(n);badge(ctx,p.x,p.y,n.text,'#1b344e',n.scale||1)}
 if(tool==='group'||tool==='select'||tool==='stairs'&&selectedStair()||(!surveyMode&&state.buildMode===false&&zoneTools.has(tool)&&selection.some(r=>r.type==='shapes')))drawSelection(ctx,map);paintPlanDimensions(ctx,map,w,h);drawScalePick(ctx);drawErasePreview(ctx,map);drawAccessAssociations(ctx,state,map,state,true);securityDrawMap(ctx,state,map,state,true);if(showWorkingRecordBadges())recordDraw(ctx,state,map,surveyMode?'survey':'plan',state,true)
+if(includeCoverageCheck)globalThis.zsProtection?.paint(ctx,map);
 if(includeCoverageCheck&&state.layers.symbols!==false)globalThis.zsVisit?.paint?.(ctx,map);
 }
 function renderZoneMenu(){const box=$('zoneMenuList');if(!box)return;box.textContent='';if(isAdditionalWork())return;if(!state.zones.length){const e=document.createElement('div');e.className='zoneEmpty';e.textContent=planTerm('No zones yet — create one first.');box.append(e);return}for(const z of state.zones){const b=document.createElement('button');b.className='zoneChoice'+(z.id===selected?' active':'');const sw=document.createElement('i');sw.className='swatch';sw.style.background=z.color;const t=document.createElement('span');t.textContent=planTerm('Zone ')+z.number+(z.name?' — '+z.name:'');b.append(sw,t);b.onclick=()=>{selected=z.id;renderZones();draw();closeToolMenus()};box.append(b)}}
@@ -9099,7 +9143,7 @@ function validateAdditionalWork(project){
   }
  }
 }
-function validateProject(raw,issued=false){if(!['ZoneSketch','ZoneSketchByWill'].includes(raw?.format)||raw.version!==1||!raw.project||!Array.isArray(raw.project.floors)||!raw.project.floors.length||raw.project.floors.length>100)throw Error('Unsupported backup');const p=raw.project,ids=new Set();validateAdditionalWork(p);if(!validSystemConfig(p.systemConfig,p.systemType))throw Error('Invalid system setup');if(typeof p.site!=='string'||p.site.length>500)throw Error('Invalid site');for(const k of ['drawingRef','revision','surveyedBy','surveyDate'])if(p.meta?.[k]!==undefined&&typeof p.meta[k]!=='string')throw Error('Invalid details');for(const f of p.floors){if(typeof f.id!=='string'||ids.has(f.id)||typeof f.name!=='string'||!f.data)throw Error('Invalid floor');ids.add(f.id);for(const k of ['zones','shapes','notes','walls','doors','windows','shutters','stairs','labels','symbols','pins']){if(!Array.isArray(f.data[k])||f.data[k].length>20000)throw Error('Invalid drawing');for(const o of f.data[k]){if(!o||typeof o!=='object'||typeof o.id!=='string')throw Error('Invalid object');for(const k of ['text','name','reference','color'])if(o[k]!==undefined&&typeof o[k]!=='string')throw Error('Invalid text');if(o.wallAligned!==undefined&&typeof o.wallAligned!=='boolean')throw Error('Invalid wall placement');if(o.doorAligned!==undefined&&typeof o.doorAligned!=='boolean')throw Error('Invalid door placement');if(o.scale!==undefined&&(!Number.isFinite(o.scale)||o.scale<=0||o.scale>4))throw Error('Invalid size');if(k==='zones'){if(typeof o.number!=='string'||typeof o.color!=='string')throw Error('Invalid zone');continue}const pts=(k==='walls'||k==='shapes')?o.points:['doors','windows','shutters','stairs'].includes(k)?[o.a,o.b]:[o];if(!Array.isArray(pts)||pts.some(q=>!q||!Number.isFinite(q.x)||!Number.isFinite(q.y)||q.x<0||q.x>1||q.y<0||q.y>1))throw Error('Invalid geometry');if(k==='symbols')validateDevicePhotos(o.photos);if(k==='symbols'&&!(o.type in symbolNames))throw Error('Invalid symbol');if((k==='symbols'||k==='doors')&&o.systemData!==undefined&&!validSystemFields(o.systemData))throw Error('Invalid system details');if(o.image&&!/^data:image\/(png|jpeg|webp);base64,/.test(o.image))throw Error('Invalid photo')}}if(f.data.image&&!/^data:image\/(png|jpeg|webp);base64,/.test(f.data.image))throw Error('Invalid background')}for(const f of p.floors)if(f.data.connections!==undefined){if(!Array.isArray(f.data.connections)||f.data.connections.length>10000)throw Error('Invalid connections');for(const c of f.data.connections){if(!c||typeof c.id!=='string'||typeof c.sourceId!=='string'||typeof c.targetId!=='string'||typeof c.connectionType!=='string'||!['security','cctv','access'].includes(c.systemType)||!Array.isArray(c.route||[])||(c.route||[]).length>100||!validSystemFields(c.metadata||{}))throw Error('Invalid connection');for(const q of c.route||[])if(!q||!Number.isFinite(q.x)||!Number.isFinite(q.y)||q.x<0||q.x>1||q.y<0||q.y>1)throw Error('Invalid connection route')}}if(!ids.has(p.activeFloor))throw Error('Missing active floor');globalThis.zsPipes?.validate(p);globalThis.zsMounts?.validate?.(p);p.systemType=systemFor(p.systemType).key;accessValidate(p);securityValidate(p);recordValidate(p);if(!issued)recordNormalise(p);return p}
+function validateProject(raw,issued=false){if(!['ZoneSketch','ZoneSketchByWill'].includes(raw?.format)||raw.version!==1||!raw.project||!Array.isArray(raw.project.floors)||!raw.project.floors.length||raw.project.floors.length>100)throw Error('Unsupported backup');const p=raw.project,ids=new Set();validateAdditionalWork(p);if(!validSystemConfig(p.systemConfig,p.systemType))throw Error('Invalid system setup');if(typeof p.site!=='string'||p.site.length>500)throw Error('Invalid site');for(const k of ['drawingRef','revision','surveyedBy','surveyDate'])if(p.meta?.[k]!==undefined&&typeof p.meta[k]!=='string')throw Error('Invalid details');for(const f of p.floors){if(typeof f.id!=='string'||ids.has(f.id)||typeof f.name!=='string'||!f.data)throw Error('Invalid floor');ids.add(f.id);for(const k of ['zones','shapes','notes','walls','doors','windows','shutters','stairs','labels','symbols','pins']){if(!Array.isArray(f.data[k])||f.data[k].length>20000)throw Error('Invalid drawing');for(const o of f.data[k]){if(!o||typeof o!=='object'||typeof o.id!=='string')throw Error('Invalid object');for(const k of ['text','name','reference','color'])if(o[k]!==undefined&&typeof o[k]!=='string')throw Error('Invalid text');if(o.wallAligned!==undefined&&typeof o.wallAligned!=='boolean')throw Error('Invalid wall placement');if(o.doorAligned!==undefined&&typeof o.doorAligned!=='boolean')throw Error('Invalid door placement');if(o.scale!==undefined&&(!Number.isFinite(o.scale)||o.scale<=0||o.scale>4))throw Error('Invalid size');if(k==='zones'){if(typeof o.number!=='string'||typeof o.color!=='string')throw Error('Invalid zone');continue}const pts=(k==='walls'||k==='shapes')?o.points:['doors','windows','shutters','stairs'].includes(k)?[o.a,o.b]:[o];if(!Array.isArray(pts)||pts.some(q=>!q||!Number.isFinite(q.x)||!Number.isFinite(q.y)||q.x<0||q.x>1||q.y<0||q.y>1))throw Error('Invalid geometry');if(k==='symbols')validateDevicePhotos(o.photos);if(k==='symbols'&&!(o.type in symbolNames))throw Error('Invalid symbol');if((k==='symbols'||k==='doors')&&o.systemData!==undefined&&!validSystemFields(o.systemData))throw Error('Invalid system details');if(o.image&&!/^data:image\/(png|jpeg|webp);base64,/.test(o.image))throw Error('Invalid photo')}}if(f.data.image&&!/^data:image\/(png|jpeg|webp);base64,/.test(f.data.image))throw Error('Invalid background')}for(const f of p.floors)if(f.data.connections!==undefined){if(!Array.isArray(f.data.connections)||f.data.connections.length>10000)throw Error('Invalid connections');for(const c of f.data.connections){if(!c||typeof c.id!=='string'||typeof c.sourceId!=='string'||typeof c.targetId!=='string'||typeof c.connectionType!=='string'||!['security','cctv','access'].includes(c.systemType)||!Array.isArray(c.route||[])||(c.route||[]).length>100||!validSystemFields(c.metadata||{}))throw Error('Invalid connection');for(const q of c.route||[])if(!q||!Number.isFinite(q.x)||!Number.isFinite(q.y)||q.x<0||q.x>1||q.y<0||q.y>1)throw Error('Invalid connection route')}}if(!ids.has(p.activeFloor))throw Error('Missing active floor');globalThis.zsPipes?.validate(p);globalThis.zsMounts?.validate?.(p);globalThis.zsProtection?.validate(p);p.systemType=systemFor(p.systemType).key;accessValidate(p);securityValidate(p);recordValidate(p);if(!issued)recordNormalise(p);return p}
 $('projectFile').onchange=async e=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;await projectAction(async()=>{let next;try{if(f.size>32*1024*1024)throw Error('Backup too large');next=validateProject(JSON.parse(await f.text()));const active=next.floors.find(x=>x.id===next.activeFloor);if(active.data.image)await loadDataImage(active.data.image)}catch(err){alert('This is not a supported Zone Sketch backup. Existing surveys have not been changed.');return}if(!await saveBeforeLeaving())return;await activateProject(uid(),next);projectDirty=true;if(await saveNow())hideProjects();else await renderProjects()})};
 // Small dependency-free PDF writer: one JPEG page at a time, avoiding a giant canvas.
 class PlanPdf{constructor(){this.parts=[];this.offset=0;this.offsets=[0];this.ids=[];this.add('%PDF-1.4\n')}add(v){const b=typeof v==='string'?new TextEncoder().encode(v):v;this.parts.push(b);this.offset+=b.length}obj(id,head,bytes){this.offsets[id]=this.offset;this.add(id+' 0 obj\n'+head);if(bytes){this.add('\nstream\n');this.add(bytes);this.add('\nendstream')}this.add('\nendobj\n')}async page(canvas){const jpg=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.9));if(!jpg)throw Error('Page too large');const data=new Uint8Array(await jpg.arrayBuffer()),id=3+this.ids.length*3,im=id+1,content=id+2,landscape=canvas.width>=canvas.height,pw=landscape?1191:842,ph=landscape?842:1191,scale=Math.min((pw-40)/canvas.width,(ph-40)/canvas.height),w=canvas.width*scale,h=canvas.height*scale,cmd=`q ${w.toFixed(3)} 0 0 ${h.toFixed(3)} ${((pw-w)/2).toFixed(3)} ${((ph-h)/2).toFixed(3)} cm /Im Do Q`,bytes=new TextEncoder().encode(cmd);this.obj(id,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im ${im} 0 R >> >> /Contents ${content} 0 R >>`);this.obj(im,`<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${data.length} >>`,data);this.obj(content,`<< /Length ${bytes.length} >>`,bytes);this.ids.push(id)}finish(){this.obj(1,'<< /Type /Catalog /Pages 2 0 R >>');this.obj(2,`<< /Type /Pages /Kids [${this.ids.map(id=>id+' 0 R').join(' ')}] /Count ${this.ids.length} >>`);const start=this.offset,total=3+this.ids.length*3;this.add(`xref\n0 ${total}\n0000000000 65535 f \n`);for(let i=1;i<total;i++)this.add(String(this.offsets[i]).padStart(10,'0')+' 00000 n \n');this.add(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${start}\n%%EOF`);return new Blob(this.parts,{type:'application/pdf'})}}
@@ -9140,7 +9184,7 @@ $('exportSurveyPdf').onclick=()=>busy('Preparing site survey PDF…',()=>buildMo
 // Preview the picture using Properties without leaving the drawing.
 // Mobile browsers emit a synthetic double-click after two nearby taps.
  // An active equipment stamp must stay selected until the engineer finishes.
-canvas.ondblclick=e=>{if(navMode||!img||tool==='symbol'&&surveyMode&&state.systemType==='fire'&&firePlacementTypes.has(symbolStamp))return;const hit=hitRefAt(e.clientX,e.clientY,24);if(hit){setTool('select');selection=[hit];syncSelectionBar();openProperties();draw()}};
+canvas.ondblclick=e=>{if(!document.getElementById('fpDock')?.hidden)return;if(navMode||!img||tool==='symbol'&&surveyMode&&state.systemType==='fire'&&firePlacementTypes.has(symbolStamp))return;const hit=hitRefAt(e.clientX,e.clientY,24);if(hit){setTool('select');selection=[hit];syncSelectionBar();openProperties();draw()}};
 
 
 // Named projects use separate keys in the existing database. The legacy draft is retained.
@@ -10703,7 +10747,7 @@ surveyCompact.addEventListener('change',placeSurveyTools);
 placeSurveyTools();
 $('surveyMoreBtn').onclick=()=>toggleMenu($('surveyMorePopup'),$('surveyMoreBtn'));
 $('surveyRedo').addEventListener('click',()=>{if($('surveyMorePopup').classList.contains('open')){closeToolMenus();$('surveyMoreBtn').focus({preventScroll:true})}});
-function syncSurveyTools(){if(!$('surveyUndo'))return;syncFireStampHelp();globalThis.zsPipes?.syncTools();syncFireDoorTools();$('surveyUndo').disabled=surveyRun?!surveyRun.points.length:!undo.length;$('surveyRedo').disabled=surveyRun?!surveyRun.redo.length:!redo.length;for(const [id,on] of [['surveySelect',!navMode&&tool==='select'],['surveyMove',!!state.gridVisible],['surveyDelete',!navMode&&tool==='erase'],['surveyDevice',!navMode&&tool==='symbol'],['surveyRoom',!navMode&&tool==='layoutRect'],['surveyNote',!navMode&&tool==='pinNote']]){$(id).classList.toggle('active',on);$(id).setAttribute('aria-pressed',String(on))}const step=gridStep();$('surveyMove').textContent=(state.gridVisible?'Field grid':'Grid hidden')+' · '+step;$('surveyGridDown').disabled=step<=SURVEY_GRID_STEPS[0];$('surveyGridUp').disabled=step>=SURVEY_GRID_STEPS[SURVEY_GRID_STEPS.length-1];$('surveySnap').textContent='Device snap · ON';$('surveySnap').classList.add('active');$('surveySnap').setAttribute('aria-pressed','true');$('surveySnap').disabled=true}function changeSurveyGrid(direction){const current=gridStep(),steps=SURVEY_GRID_STEPS;let next;if(direction<0){next=[...steps].reverse().find(v=>v<current)??steps[0]}else next=steps.find(v=>v>current)??steps[steps.length-1];push();state.gridSize=next;state.gridVisible=true;state.snapGrid=true;changed();setHint('Field grid '+next+' · snap for new placements');setTimeout(hint,900)}
+function syncSurveyTools(){globalThis.zsProtection?.tools();if(!$('surveyUndo'))return;syncFireStampHelp();globalThis.zsPipes?.syncTools();syncFireDoorTools();$('surveyUndo').disabled=surveyRun?!surveyRun.points.length:!undo.length;$('surveyRedo').disabled=surveyRun?!surveyRun.redo.length:!redo.length;for(const [id,on] of [['surveySelect',!navMode&&tool==='select'],['surveyMove',!!state.gridVisible],['surveyDelete',!navMode&&tool==='erase'],['surveyDevice',!navMode&&tool==='symbol'],['surveyRoom',!navMode&&tool==='layoutRect'],['surveyNote',!navMode&&tool==='pinNote']]){$(id).classList.toggle('active',on);$(id).setAttribute('aria-pressed',String(on))}const step=gridStep();$('surveyMove').textContent=(state.gridVisible?'Field grid':'Grid hidden')+' · '+step;$('surveyGridDown').disabled=step<=SURVEY_GRID_STEPS[0];$('surveyGridUp').disabled=step>=SURVEY_GRID_STEPS[SURVEY_GRID_STEPS.length-1];$('surveySnap').textContent='Device snap · ON';$('surveySnap').classList.add('active');$('surveySnap').setAttribute('aria-pressed','true');$('surveySnap').disabled=true}function changeSurveyGrid(direction){const current=gridStep(),steps=SURVEY_GRID_STEPS;let next;if(direction<0){next=[...steps].reverse().find(v=>v<current)??steps[0]}else next=steps.find(v=>v>current)??steps[steps.length-1];push();state.gridSize=next;state.gridVisible=true;state.snapGrid=true;changed();setHint('Field grid '+next+' · snap for new placements');setTimeout(hint,900)}
 // CCTV workspace tabs share the editor shell. Pausing a tab keeps saved links
 // and the in-progress physical routing session rather than reopening a modal.
 var cctvStage='plan',cctvTabProject=null,cctvSwitching=false,cctvResume=null;
@@ -10886,9 +10930,9 @@ function recordEntries(project=state){return(project.floors||[]).flatMap(f=>[...
 function recordFingerprint(entry,project=state){const {recordState:unused,...value}=entry.item;const endpoints=entry.kind==='connections'?[value.sourceId,value.targetId]:entry.kind==='circuits'?(value.type==='additional'?[value.startRef?.id,value.returnRef?.id,...(value.deviceIds||[])]:[value.panelId,...(value.deviceIds||[])]):[];const payload=[value,endpoints.map(id=>[id,entry.kind==='circuits'&&value.type==='additional'?cbPoint(id,entry.data||{}):connectionEndpoint(id,entry.data||{})])];if(entry.kind==='connections'&&value.systemType==='cctv'){const trace=cbCctvPath(entry.item,entry.data||{});if(trace)payload.push(trace)}if(entry.kind==='circuits'&&value.type==='additional'){const hosts=endpoints.map(id=>cbPoint(id,entry.data||{})).filter(point=>point?.attachment?.existingCableId).map(point=>[point.id,cbCableAttachmentSegment(point.attachment,entry.data||{})]);if(hosts.length)payload.push(hosts)}if(entry.kind==='doors'&&entry.item.accessLinks)payload.push(accessDoorSignature(entry,project));const dependencies=securitySignature(entry,project);if(dependencies!==null)payload.push(dependencies);return JSON.stringify(payload);}
 function recordNormalise(project){project.revisions=Array.isArray(project.revisions)?project.revisions:[];project.issuedAsFits=Array.isArray(project.issuedAsFits)?project.issuedAsFits:[];for(const e of recordEntries(project)){const r=e.item.recordState;if(!r||typeof r!=='object'||Array.isArray(r))e.item.recordState={state:'notRecorded'};else if(!Object.hasOwn(RECORD_STATES,r.state))r.state='notRecorded';const current=e.item.recordState;if(current.state==='verified'&&(!current.verifiedBy||!current.verifiedAt||current.verifiedFingerprint!==recordFingerprint(e,project))){current.state='notRecorded';current.reviewNote='Verification absent or item changed; check onsite again.';delete current.verifiedBy;delete current.verifiedAt;delete current.verifiedFingerprint;}}}
 function recordResetBaseline(){syncFloor();recordNormalise(state);for(const key of floorKeys)if(Object.hasOwn(activeFloor().data,key))state[key]=recordCopy(activeFloor().data[key]);recordBaseline=new Map(recordEntries().map(e=>[e.key,recordFingerprint(e)]));recordFilter=new Set(Object.keys(RECORD_STATES));document.querySelectorAll('[data-record-filter]').forEach(el=>el.checked=true);recordUpdateLegend();}
-function recordAudit(){zsNames.update();syncFloor();const at=new Date().toISOString(),by=state.meta?.surveyedBy?.trim()||'';state.revisions??=[];const entries=recordEntries(),liveItems=new Map();for(const e of entries){const fingerprint=recordFingerprint(e),previous=recordBaseline.get(e.key);e.item.recordState??={state:'notRecorded'};if(previous!==fingerprint){const r=e.item.recordState;r.updatedAt=at;r.updatedBy=by;if(r.state==='verified'&&r.verifiedFingerprint!==fingerprint){r.state='installed';r.reviewNote='Changed since verification; check onsite again.';delete r.verifiedBy;delete r.verifiedAt;delete r.verifiedFingerprint;}state.revisions.push({id:uid(),at,by,kind:previous===undefined?'create':'edit',floorId:e.floorId,itemId:e.item.id,itemKind:e.kind,note:(previous===undefined?'Item added':'Item edited')+(r.reviewNote?' · '+r.reviewNote:'')});}recordBaseline.set(e.key,fingerprint);if(e.floorId===state.activeFloor){if(!liveItems.has(e.kind))liveItems.set(e.kind,new Map((state[e.kind]||[]).map(item=>[item.id,item])));const live=liveItems.get(e.kind).get(e.item.id);if(live)live.recordState=recordCopy(e.item.recordState)}}const keys=new Set(entries.map(e=>e.key));for(const key of recordBaseline.keys())if(!keys.has(key)){state.revisions.push({id:uid(),at,by,kind:'delete',itemKey:key,note:'Deleted from working plan; issued snapshots retained.'});recordBaseline.delete(key)}recordUpdateLegend();}
+function recordAudit(){globalThis.zsProtection?.sync();zsNames.update();syncFloor();const at=new Date().toISOString(),by=state.meta?.surveyedBy?.trim()||'';state.revisions??=[];const entries=recordEntries(),liveItems=new Map();for(const e of entries){const fingerprint=recordFingerprint(e),previous=recordBaseline.get(e.key);e.item.recordState??={state:'notRecorded'};if(previous!==fingerprint){const r=e.item.recordState;r.updatedAt=at;r.updatedBy=by;if(r.state==='verified'&&r.verifiedFingerprint!==fingerprint){r.state='installed';r.reviewNote='Changed since verification; check onsite again.';delete r.verifiedBy;delete r.verifiedAt;delete r.verifiedFingerprint;}state.revisions.push({id:uid(),at,by,kind:previous===undefined?'create':'edit',floorId:e.floorId,itemId:e.item.id,itemKind:e.kind,note:(previous===undefined?'Item added':'Item edited')+(r.reviewNote?' · '+r.reviewNote:'')});}recordBaseline.set(e.key,fingerprint);if(e.floorId===state.activeFloor){if(!liveItems.has(e.kind))liveItems.set(e.kind,new Map((state[e.kind]||[]).map(item=>[item.id,item])));const live=liveItems.get(e.kind).get(e.item.id);if(live)live.recordState=recordCopy(e.item.recordState)}}const keys=new Set(entries.map(e=>e.key));for(const key of recordBaseline.keys())if(!keys.has(key)){state.revisions.push({id:uid(),at,by,kind:'delete',itemKey:key,note:'Deleted from working plan; issued snapshots retained.'});recordBaseline.delete(key)}recordUpdateLegend();}
 function recordSet(entry,status,by,note,confirmed){if(!Object.hasOwn(RECORD_STATES,status))throw Error('Choose a record state.');by=by.trim();note=note.trim();if(status==='verified'&&(!by||!confirmed))throw Error('Enter your name and confirm that you checked this item onsite.');if(status==='verified'&&entry.kind==='circuits'&&(!entry.item.complete||entry.item.editDraft))throw Error('Finish the circuit route before recording onsite verification.');push();const at=new Date().toISOString(),old=recordState(entry.item),next={...entry.item.recordState,state:status,updatedAt:at,updatedBy:by,note};delete next.reviewNote;delete next.verifiedBy;delete next.verifiedAt;delete next.verifiedFingerprint;if(status==='verified')Object.assign(next,{verifiedBy:by,verifiedAt:at,verifiedFingerprint:recordFingerprint(entry)});entry.item.recordState=next;if(entry.floorId===state.activeFloor){const item=state[entry.kind].find(o=>o.id===entry.item.id);if(item)item.recordState=recordCopy(next)}state.meta={...state.meta,surveyedBy:by};state.revisions??=[];state.revisions.push({id:uid(),at,by,kind:'state',floorId:entry.floorId,itemKind:entry.kind,itemId:entry.item.id,from:old,to:status,note});changed();}
-function recordRows(project=state){const rows=[['Record states · all items (view filters do not affect exports)'],['Floor ID','Floor','Kind','Item ID','Reference / name','State','Changed by','Changed at','Verified by','Verified at','Notes','Source ID','Target ID','Geometry / route','Photo attached','Device label','Room','Zone name']];for(const e of recordEntries(project)){const o=e.item,r=o.recordState||{};rows.push([e.floorId,e.floor,e.kind,o.id,o.reference||o.systemData?.name||o.name||o.text||'',RECORD_STATES[recordState(o)].label,r.updatedBy||'',r.updatedAt||'',r.verifiedBy||'',r.verifiedAt||'',[o.text,o.systemData?.notes,o.metadata?.notes,r.note,r.reviewNote].filter(Boolean).join(' · '),o.sourceId||'',o.targetId||'',JSON.stringify(o.route||o.legs||(o.a?[o.a,o.b]:Number.isFinite(o.x)?{x:o.x,y:o.y}:null)),o.image?'Yes (image retained in editable backup and drawing)':'',o.displayLabel||'',o.labelRoom||'',o.labelZone||'']);}rows.push([],['Revision history'],['Revision','Date','By','Kind','Floor ID','Item ID','From','To','Note']);for(const r of project.revisions||[])rows.push([r.revision||'',r.at,r.by||'',r.kind,r.floorId||'',r.itemId||r.itemKey||'',r.from||'',r.to||'',r.note||'']);for(const row of globalThis.zsMounts?.rows(project)||[])rows.push(row);return rows;}
+function recordRows(project=state){const rows=[['Record states · all items (view filters do not affect exports)'],['Floor ID','Floor','Kind','Item ID','Reference / name','State','Changed by','Changed at','Verified by','Verified at','Notes','Source ID','Target ID','Geometry / route','Photo attached','Device label','Room','Zone name']];for(const e of recordEntries(project)){const o=e.item,r=o.recordState||{};rows.push([e.floorId,e.floor,e.kind,o.id,o.reference||o.systemData?.name||o.name||o.text||'',RECORD_STATES[recordState(o)].label,r.updatedBy||'',r.updatedAt||'',r.verifiedBy||'',r.verifiedAt||'',[o.text,o.systemData?.notes,o.metadata?.notes,r.note,r.reviewNote].filter(Boolean).join(' · '),o.sourceId||'',o.targetId||'',JSON.stringify(o.route||o.legs||(o.a?[o.a,o.b]:Number.isFinite(o.x)?{x:o.x,y:o.y}:null)),o.image?'Yes (image retained in editable backup and drawing)':'',o.displayLabel||'',o.labelRoom||'',o.labelZone||'']);}rows.push([],['Revision history'],['Revision','Date','By','Kind','Floor ID','Item ID','From','To','Note']);for(const r of project.revisions||[])rows.push([r.revision||'',r.at,r.by||'',r.kind,r.floorId||'',r.itemId||r.itemKey||'',r.from||'',r.to||'',r.note||'']);for(const row of globalThis.zsMounts?.rows(project)||[])rows.push(row);for(const row of globalThis.zsProtection?.rows(project)||[])rows.push(row);return rows;}
 async function recordCsv(project=state,name='working-records'){const csv='\ufeff'+[...recordRows(project),...(project.systemType==='access'?accessScheduleRows(project):[]),...(project.systemType==='security'?securityScheduleRows(project):[])].map(row=>row.map(value=>{let v=String(value??'');if(/^[\s]*[=+@\-]/.test(v))v="'"+v;return '"'+v.replaceAll('"','""')+'"'}).join(',')).join('\r\n');await shareBlob(new Blob([csv],{type:'text/csv;charset=utf-8'}),filenameBase()+'-'+name+'.csv');}
 function recordIssue(revision,note,by){if(surveyRun?.points.length)throw Error('Finish or cancel the open route before issuing.');if(accessRouteDraft)throw Error('Save or cancel the open cable route before issuing.');revision=revision.trim();note=note.trim();by=by.trim();if(!revision||!note||!by)throw Error('Enter a revision, issue note and issuer name.');if((state.issuedAsFits||[]).some(i=>i.revision.toLowerCase()===revision.toLowerCase()))throw Error('That issued revision already exists. Use a new revision.');recordAudit();syncFloor();const controllerReviews=cbSecurityProjectRouteReviews();if(controllerReviews.length)throw Error(controllerReviews[0]);if(recordEntries().some(e=>e.kind==='circuits'&&e.item.editDraft))throw Error('Finish or discard open circuit edits before issuing.');const at=new Date().toISOString(),project=recordCopy(state);delete project.issuedAsFits;const baseline=project.projectPack?.approvedDesign;delete project.projectPack;if(baseline)project.projectPack={version:1,approvedDesign:baseline};project.meta={...project.meta,revision};project.revisions.push({id:uid(),at,by,kind:'issue',revision,note});const counts=Object.fromEntries(Object.keys(RECORD_STATES).map(k=>[k,recordEntries(project).filter(e=>recordState(e.item)===k).length]));const issue={id:uid(),revision,note,by,at,counts,project};state.issuedAsFits??=[];if(new Blob([JSON.stringify({...state,issuedAsFits:[...state.issuedAsFits,issue]})]).size>30*1024*1024)throw Error('This snapshot would exceed the backup size limit. Export a backup and reduce photo sizes before issuing.');state.issuedAsFits.push(issue);state.revisions??=[];state.revisions.push({id:uid(),at,by,kind:'issue',revision,note});persist();return issue;}
 function recordValidate(project,depth=0){if(depth>1)throw Error('Nested issued records are not supported');if(depth===0&&project.issuedAsFits?.some(i=>i?.project?.issuedAsFits?.length))throw Error('Nested issued records are not supported');if(project.revisions!==undefined&&(!Array.isArray(project.revisions)||project.revisions.some(r=>!r||typeof r.note!=='string'||typeof r.at!=='string')))throw Error('Invalid revision history');if(project.issuedAsFits!==undefined){if(!Array.isArray(project.issuedAsFits))throw Error('Invalid issued records');const ids=new Set();for(const issue of project.issuedAsFits){if(!issue||typeof issue.id!=='string'||ids.has(issue.id)||!['revision','note','by','at'].every(k=>typeof issue[k]==='string')||!issue.project||issue.project.issuedAsFits?.length)throw Error('Invalid issued snapshot');ids.add(issue.id);validateProject({format:'ZoneSketchByWill',version:1,project:issue.project},true);recordValidate(issue.project,depth+1)}}for(const e of recordEntries(project)){const r=e.item.recordState;if(r!==undefined&&(!r||typeof r!=='object'||Array.isArray(r)||Object.entries(r).some(([k,v])=>typeof v!=='string')))throw Error('Invalid item record');}}
@@ -13549,19 +13593,20 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
 
 /* zone-pack-js:end */document.querySelector('.app').inert=true;
 /* Field modules js */
+/* Begin site-mount.js */
 // Zone Sketch physical asset placement. Plan XY stays normalised; lengths are metres.
 // A display glyph is deliberately larger than the fitting. Never use its size as a measurement.
 ;(()=>{
  const ext=t=>/^fireExt(Water|Mist|Foam|Co2|Powder|Wet|Other)$/.test(t);
  // Control panels are wall equipment by default. LED ceiling tiles, patch
  // panels in racks, and solar panels intentionally keep their usual tools.
- const panelTypes=new Set(['panel','repeater','fireExtinguish','fireRemote','secPanel','accessAcu',
+ const panelTypes=new Set(['panel','repeater','firePumpControl','fireAov','fireExtinguish','fireRemote','secPanel','accessAcu',
   'fireHearing','fireLightPanel','fireLightDb','fireLightAutoTest','fireEvc','fireWcController','fireHelpRepeat','cctvWallDisplay']);
  const panel=t=>panelTypes.has(t);
  // Shared by the plan, batch placement and both 3D tools. Only default to
  // a wall for fixed fittings. The generic 3D fallback also includes plan marks.
  const wallTypes=new Set([
-  ...'panel mcp sounder beacon io repeater fireFlame fireAspirating fireSounderBeacon fireVoice fireSpeaker fireRemoteIndicator fireWeatherMcp fireWirelessMcp fireInput fireOutput fireRelay fireIsolator fireZoneModule firePsu fireBattery fireGateway fireBarrier fireDamper fireAov fireExtinguish fireAbort fireRelease fireRemote fireBeamReflector fireFusedSpur fireEndOfLine fireJunction fireNetworkNode fireCommunicator fireTestSwitch fireHearing fireToiletInterface fireOther fireLightBulkhead fireLightTwin fireLightExternal fireLightFlood fireLightOther fireLightExit fireLightTest fireLightBattery fireLightPanel fireLightDb fireLightAutoTest fireExtWater fireExtMist fireExtFoam fireExtCo2 fireExtPowder fireExtWet fireExtOther fireBlanket fireHoseReel fireExtCabinet fireExtSign fireDryIn fireDryOut fireWetIn fireWetOut fireSprinklerSet fireSprinklerTest fireEvc fireRefuge firePhone firePhoneSocket fireWcReset fireWcLight fireWcController fireHelpButton fireHelpRepeat fireHearingLoop fireAovWindow fireAovActuator fireShaftVent fireExtractFan fireAovOverride fireAovCall fireRainSensor fireWindSensor fireSmokeCurtain fireCurtain fireMotorShutter fireGasValve fireLiftInterface fireSprinklerInterface'.split(' '),
+  ...'panel mcp sounder beacon io repeater fireFlame fireAspirating fireSounderBeacon fireVoice fireSpeaker fireRemoteIndicator fireWeatherMcp fireWirelessMcp fireInput fireOutput fireRelay fireIsolator fireZoneModule firePsu fireBattery fireGateway fireBarrier fireDamper fireAov fireExtinguish fireAbort fireRelease fireRemote fireBeamReflector fireFusedSpur fireEndOfLine fireJunction fireNetworkNode fireCommunicator fireTestSwitch fireHearing fireToiletInterface fireOther fireLightBulkhead fireLightTwin fireLightExternal fireLightFlood fireLightOther fireLightExit fireLightTest fireLightBattery fireLightPanel fireLightDb fireLightAutoTest fireExtWater fireExtMist fireExtFoam fireExtCo2 fireExtPowder fireExtWet fireExtOther fireBlanket fireHoseReel fireExtCabinet fireExtSign fireDryIn fireDryOut fireWetIn fireWetOut firePumpControl fireSmokeDamper fireSprinklerTest fireEvc fireRefuge firePhone firePhoneSocket fireWcReset fireWcLight fireWcController fireHelpButton fireHelpRepeat fireHearingLoop fireAovWindow fireAovActuator fireShaftVent fireExtractFan fireAovOverride fireAovCall fireRainSensor fireWindSensor fireSmokeCurtain fireCurtain fireMotorShutter fireGasValve fireLiftInterface fireSprinklerInterface'.split(' '),
   ...'secPir secDualTech secPanic secBell secKeypad secExpander secPsu secPanel secCurtain secOutdoor secPet secAntiMask secVibration secSeismic secBeam secMicrowave secInternal secStrobe secDummy secHoldUp secProx secTouch secRadio secRepeater secComms secRelay secBattery secJunction secTamper secKeySwitch secRadioExpander secBusIsolator secBusSplitter secSurveyRx secAerial secSignal secSetIndicator secOutdoorDual secPerimeter secFlushPanic secFog secSafe secOther'.split(' '),
   ...'accessReader accessKeypad accessRte accessBreakGlass accessAcu accessPsu accessProx accessSmart accessMobile accessBio accessFace accessLongRange accessIntercom accessVideo accessKeySwitch accessTouchless accessExitPir accessEmergency accessOverride accessFireRelay accessIo accessExpander accessNetwork accessBattery accessSafetyBeam accessJunction accessPush accessPad accessOther'.split(' '),
   ...'cctvFixed cctvAnpr cctvBullet cctvBox cctvThermal cctvPinhole cctvCovert cctvWireless cctvDoorbell cctvLpr cctvExplosion cctvBridge cctvPsu cctvJunction cctvIlluminator cctvMic cctvSpeaker cctvDualLens cctvLprLight cctvWhiteLight cctvBracket cctvCabinet cctvWallRack cctvRj45 cctvDoubleRj cctvFibreEnd cctvFibreSplice cctvSurge cctvWallDisplay cctvHdmi cctvCellRouter cctvAntenna cctvOther'.split(' '),
@@ -13574,7 +13619,7 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
  const pendingText='No wall yet · draw a wall or choose a mount';
  const wallKind=k=>['wall','bracket','cabinet'].includes(k);
  // A recorded stand, floor, ceiling or free position always wins over the default.
- const followsWall=o=>!!o&&(o.mount?wallKind(o.mount.kind):wallRequired(o.type));
+ const followsWall=o=>!!o&&(o.mount?wallKind(o.mount.kind):wallRequired(o.type)||o.type==='fireSprinklerHead'&&o.protection?.mount==='sidewall');
  const attachment=t=>ext(t)?'bracket':'wall';
  const copy=o=>JSON.parse(JSON.stringify(o));
  const radians=a=>a*Math.PI/180;
@@ -13765,7 +13810,7 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
   else {setHint((o.mount.hostKind==='window'?'Window':'Wall')+' mounted · select Mount to change the side or height');feedbackTimer=setTimeout(hint,2300)}
  }
  function move(o,p,original){
-  if(!o.mount&&!auto(o.type))return false;
+  if(!o.mount&&!followsWall(o))return false;
   remember(o,original);
   if(original.mount)o.mount=copy(original.mount);
   else delete o.mount;
@@ -13811,6 +13856,10 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
  function cleanCopy(o,copiedHosts){
   // Only carry equipment choices. A new point has no identity, service or visit history.
   const fields=['id','type','scope','group','x','y','scale','rotation','color','coverage','beamEnd','zsSpec','customSymbolId','symbolId','quickPlaceExact','extinguisher','mount'];
+  if(o.protection){
+   const {mount,drive,system,heightM}=o.protection;
+   o.protection={mount,drive,system,heightM};fields.push('protection');
+  }
   for(const k of Object.keys(o))if(!fields.includes(k))delete o[k];
   if(o.zsSpec)delete o.zsSpec.height;
   if(o.extinguisher)o.extinguisher={size:o.extinguisher.size||'',rating:o.extinguisher.rating||''};
@@ -14572,9 +14621,13 @@ globalThis.zsCoverageGaps=Object.freeze({open,close,sync,paint,active:()=>isCurr
   dialog.close();changed();
   uiToast(reasons.length?'Plan snag recorded':'Asset saved','success');
  };
- globalThis.zsMounts={open,rows,validate,transform:transformMounts,place,position,review,walk,sync,auto,panel,wallRequired,followsWall,panelPlacement,panel3d,feedback,properties,placeBatch,updateMenu,move,cancelMove:o=>movedFrom.delete(o),cleanCopy,draw:drawMark,selection:selectionUi};
+ globalThis.zsMounts={fixture(floor){
+  const C=context({...floor.data,activeFloor:floor.id,imageWidth:3200,imageHeight:2000});
+  for(const o of floor.data.symbols)if(wallRequired(o.type)&&o.type!=='routeSeal')panelPlacement(o,C);
+ },open,rows,validate,transform:transformMounts,place,position,review,walk,sync,auto,panel,wallRequired,followsWall,panelPlacement,panel3d,feedback,properties,placeBatch,updateMenu,move,cancelMove:o=>movedFrom.delete(o),cleanCopy,draw:drawMark,selection:selectionUi};
  selectionUi();
 })();
+/* End site-mount.js */
 
 // A separate floor layer: old sampling-pipe polylines stay untouched.
 globalThis.zsPipes = (() => {
@@ -15729,7 +15782,7 @@ const zsNames=(()=>{
    (action.hidden?back:action).focus({preventScroll:true});
   }finally{locating=false}
  }
- return {update,edit,save,valid,positionPin};
+ return {update,edit,save,valid,positionPin,fixture:()=>apply(suggest(),true)};
 })();
 
 // Plan maintenance has its own dated records. A Jobs snapshot is always
@@ -16158,7 +16211,666 @@ globalThis.zsVisit = (() => {
   window.addEventListener('message',receive);
  };
 })();
-/* End field modules js */ensureUiState();renderFloors();renderSymbolColors();syncSymbolScale();renderLockMenu();renderLayersMenu();renderDeviceCounts();syncMoveMode();syncModeUi();new ResizeObserver(draw).observe(wrap);syncWallSize();updateButtons();syncToolMenus();renderZoneMenu();load();draw();
+/* End field modules js */
+/* Begin protection-core.js */
+// Pure topology and plan geometry. No hydraulic values or fire ratings.
+const ProtectionCore=(()=>{
+ const wet=new Set('fireTank firePump fireSprinklerSet fireValve fireSprinkler fireGauge fireBend fireTee fireRiser fireSprinklerHead fireSprinklerTest'.split(' '));
+ const live=o=>o?.id&&o.recordState?.state!=='removed';
+ const pipe=o=>live(o)&&wet.has(o.type);
+ const links=o=>Array.isArray(o?.protection?.links)?o.protection.links:[];
+ function network(items,scenario='normal'){
+  const nodes=new Map(items.filter(pipe).map(o=>[o.id,o])),adj=new Map(),edges=[],component=new Map(),groups=[];
+  for(const id of nodes.keys())adj.set(id,new Set());
+  for(const a of nodes.values())for(const id of links(a)){
+   const b=nodes.get(id);
+   if(!b||a===b||adj.get(a.id).has(id))continue;
+   edges.push([a,b]);adj.get(a.id).add(id);adj.get(id).add(a.id);
+  }
+  for(const start of nodes.keys()){
+   if(component.has(start))continue;
+   const q=[start],index=groups.length;
+   component.set(start,index);
+   for(const id of q)for(const next of adj.get(id))if(!component.has(next)){q.push(next);component.set(next,index)}
+   groups.push(q.map(id=>nodes.get(id)));
+  }
+  // Fictional boosted tank supply. A separate pass starts downstream of each
+  // working main pump, keeping dead-end branches from enabling other heads.
+  const controllers=items.filter(o=>live(o)&&o.type==='firePumpControl');
+  const unavailable=controllers.length>0&&controllers.every(o=>o.protection?.unavailable);
+  const blocked=o=>o.protection?.unavailable===true||unavailable&&o.type==='firePump'||scenario==='isolated'&&['fireSprinklerSet','fireValve'].includes(o.type)
+    ||scenario==='backup'&&o.type==='firePump'&&o.protection?.drive!=='diesel';
+  const supplied=new Map(),sources=new Map(),queue=[];
+  for(const tank of nodes.values())if(tank.type==='fireTank'&&!blocked(tank)){sources.set(tank.id,tank);queue.push(tank)}
+  const pumps=[];
+  for(const a of queue)for(const id of adj.get(a.id)){
+   const b=nodes.get(id);
+   if(blocked(b)||sources.has(id)||b.type==='fireSprinklerHead')continue;
+   sources.set(id,sources.get(a.id));
+   if(b.type==='firePump'){if(b.protection?.drive!=='jockey')pumps.push(b)}
+   else queue.push(b);
+  }
+  pumps.sort((a,b)=>Number(a.protection?.drive==='diesel')-Number(b.protection?.drive==='diesel'));
+  const feed=pumps.slice();
+  for(const p of feed)supplied.set(p.id,{pump:p,tank:sources.get(p.id)});
+  for(const a of feed)for(const id of adj.get(a.id)){
+   const b=nodes.get(id);
+   if(blocked(b)||supplied.has(id)||['fireTank','firePump'].includes(b.type))continue;
+   const upstream=supplied.get(a.id);
+   supplied.set(id,{...upstream,flow:b.type==='fireSprinkler'?b:upstream.flow});
+   if(b.type!=='fireSprinklerHead')feed.push(b);
+  }
+  return {nodes,edges,groups,component,supplied,adj,pumps,blocked,active:edges.length>0||items.some(o=>pipe(o)&&(o.type==='fireTank'||o.protection?.network===true))};
+ }
+ function intersection(a,b,c,d){
+  const x=b.x-a.x,y=b.y-a.y,u=d.x-c.x,v=d.y-c.y,det=x*v-y*u;
+  if(Math.abs(det)<1e-12)return;
+  const t=((c.x-a.x)*v-(c.y-a.y)*u)/det,s=((c.x-a.x)*y-(c.y-a.y)*x)/det;
+  if(!Number.isFinite(t+s)||Math.min(t,s)<-1e-8||Math.max(t,s)>1.00000001)return;
+  return {x:a.x+t*x,y:a.y+t*y,t:s};
+ }
+ function crossings(walls,routes){
+  const hits=[],seen=new Set(),edges=[];
+  for(const w of walls.filter(w=>live(w)&&w.compartment))for(let j=1;j<w.points.length;j++)edges.push([w,j,w.points[j-1],w.points[j]]);
+  for(const {id,points,service,height} of routes){
+   if(!Array.isArray(points))continue;
+   for(let i=1;i<points.length;i++){
+    const a=points[i-1],b=points[i];if(!a||!b)continue;
+    for(const [w,j,c,d] of edges){
+     if(Math.max(a.x,b.x)<Math.min(c.x,d.x)||Math.max(c.x,d.x)<Math.min(a.x,b.x)||Math.max(a.y,b.y)<Math.min(c.y,d.y)||Math.max(c.y,d.y)<Math.min(a.y,b.y))continue;
+     const p=intersection(a,b,c,d);if(!p)continue;
+     const key=JSON.stringify([w.id,id,p.x.toFixed(7),p.y.toFixed(7)]);
+     if(seen.has(key))continue;
+     seen.add(key);hits.push({...p,boundaryId:w.id,segment:j-1,routeId:id,service,height});
+    }
+   }
+  }
+  return hits;
+ }
+ return {network,pipe,live,links,crossings};
+})();
+/* End protection-core.js */
+
+/* Begin protection.js */
+// Embedded in the editor closure. Only plan edits belong in undo and site files.
+const zsProtection=globalThis.zsProtection=(()=>{
+ const {live,pipe,network,links,crossings}=ProtectionCore;
+ const nodes=(d=state)=>d.symbols.filter(live);
+ const isUnit=o=>/^fireExt(Water|Mist|Foam|Co2|Powder|Wet|Other)$/.test(o?.type);
+ const protects=o=>pipe(o)||isUnit(o)||['routeSeal','firePumpControl','fireDoorCheck','fireMistNozzle','fireSmokeDamper','fireDamper','fireAovHatch','fireAovWindow','fireAov','fireOutput','fireSprinklerInterface','fireLiftInterface','fireLightBulkhead'].includes(o?.type);
+ const name=o=>o.reference||symbolNames[o.type]||o.type;
+ const properties=o=>o.protection&&typeof o.protection==='object'&&!Array.isArray(o.protection)?o.protection:(o.protection={});
+ const line=(a,b)=>Math.atan2((b.y-a.y)*img.height,(b.x-a.x)*img.width)*180/Math.PI;
+ const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+ const unknown=o=>o.type==='routeSeal'&&(!o.protection?.system||o.protection.system==='Unknown'||o.protection.detached);
+ const review=o=>unknown(o)||o.protection?.outcome!=='Inspected';
+ let mode='',source='',highlight='',pending='',last='',lit=0,siteKey='',timer,scanning=false,practice='',hints=true,quiet=true,audio;
+ const elem=(root,tag,text='',className='')=>{const e=document.createElement(tag);e.textContent=text;if(className)e.className=className;root.append(e);return e};
+ const desk=elem(document.body,'dialog');desk.id='fpDesk';desk.setAttribute('aria-label','Fire systems');
+ const dock=elem(document.body,'div');dock.id='fpDock';dock.hidden=true;
+ const grid=root=>elem(root,'div','','fpGrid');
+ const button=(root,label,fn,c='')=>{const b=elem(root,'button',label,c);b.type='button';b.onclick=fn;return b};
+ const note=(s,root=desk)=>elem(root,'p',s);
+ function sheet(title,sub='Fire protection',back=null){
+  desk.replaceChildren();button(desk,back?'‹ Back':'Close',back||(()=>desk.close()),'fpClose');
+  elem(desk,'small',sub);elem(desk,'h2',title);
+  if(!desk.open)desk.showModal();desk.scrollTop=0;
+ }
+ function sound(kind='snap'){
+  if(quiet)return;
+  try{
+   audio??=new AudioContext();audio.resume().catch(()=>{});
+   const spray=kind==='water',time=audio.currentTime,n=audio.createBuffer(1,Math.floor(audio.sampleRate*(spray?1.35:.085)),audio.sampleRate),data=n.getChannelData(0);
+   for(let i=0;i<data.length;i++)data[i]=(Math.random()-.5)*(spray?.115:.35)*(1-i/data.length)**(spray?.6:3);
+   const s=audio.createBufferSource(),f=audio.createBiquadFilter();s.buffer=n;f.frequency.value=spray?2900:1600;s.connect(f);f.connect(audio.destination);s.start(time);
+  }catch{}
+ }
+ function link(a,b){
+  if(!a||!b||a===b||!pipe(a)||!pipe(b))return;
+  const p=properties(a),q=properties(b);
+  p.network=q.network=true;
+  if(links(a).includes(b.id)||links(b).includes(a.id)){
+   p.links=links(a).filter(id=>id!==b.id);q.links=links(b).filter(id=>id!==a.id);return false;
+  }
+  p.links=[...links(a),b.id];return true;
+ }
+ function routes(data){
+  const out=[];
+  for(const c of data.existingCables||[])if(live(c))out.push({id:c.id,service:/Tray|Ladder|Basket/.test(c.zsRoute)?'Tray':/Pipe/.test(c.zsRoute)?'Pipe':'Cable',points:c.points});
+  for(const b of data.asd?.branches||[])out.push({id:b.id,service:'Pipe',height:b.heightM,points:b.points});
+  for(const c of data.circuits||[])if(live(c)&&c.complete&&!c.editDraft)for(const [i,l] of (c.legs||[]).entries()){
+   const pts=cbPlanPathForLeg({...c,bounds:c.bounds||{x1:0,y1:0,x2:1,y2:1}},l,data);
+   if(pts.length>1)out.push({id:c.id+'#'+i,service:'Cable',points:l.bends3d?.length?[pts[0],...l.bends3d,pts.at(-1)]:pts});
+  }
+  for(const [a,b] of network(nodes(data)).edges)out.push({id:JSON.stringify([a.id,b.id].sort()),service:'Pipe',points:[a,b]});
+  return out;
+ }
+ const create=(type,p,fields={})=>({id:uid(),type,x:p.x,y:p.y,rotation:0,scope:'survey',scale:1,color:'#153a59',protection:{outcome:'Review',...fields}});
+ function invalidate(o){
+  const p=properties(o);
+  if(p.outcome&&p.outcome!=='Review'&&p.outcome!=='Defect')p.outcome='Review';
+ }
+ function sync(){
+  if(scanning||restoringProject||!img||state.systemType!=='fire'||!currentProject||!state.symbols)return;
+  scanning=true;
+  try{
+   const walls=state.walls.filter(w=>live(w)&&w.compartment),map=new Map(walls.map(w=>[w.id,w]));
+   const prior=new Map(),used=new Set();
+   for(const o of nodes()){
+    const p=o.protection;
+    if(o.type==='fireDoorCheck'&&p?.doorId){
+     const door=state.doors.find(d=>d.id===p.doorId&&live(d));
+     p.detached=!door;
+     if(door)Object.assign(o,mid(door.a,door.b),{rotation:line(door.a,door.b)});
+     else invalidate(o);
+    }
+    if(o.type!=='routeSeal'||!p?.boundaryId)continue;
+    if(p.routeId){
+     const key=JSON.stringify([p.boundaryId,p.routeId]);
+     const list=prior.get(key)||[];list.push(o);prior.set(key,list);continue;
+    }
+    const w=map.get(p.boundaryId),a=w?.points[p.segment],b=w?.points[p.segment+1];
+    p.detached=!(a&&b);
+    if(!p.detached)Object.assign(o,{x:a.x+(b.x-a.x)*p.t,y:a.y+(b.y-a.y)*p.t,rotation:line(a,b)});
+    else invalidate(o);
+   }
+   if(!walls.length&&!prior.size)return;
+   const hits=crossings(walls,routes(state));
+   let count=0;
+   for(const hit of hits){
+    const {routeId,boundaryId,segment,t,service}=hit,key=JSON.stringify([boundaryId,routeId]);
+    const list=prior.get(key)||[];
+    let o=list.filter(x=>!used.has(x)).sort((a,b)=>Math.hypot(hit.x-a.x,hit.y-a.y)-Math.hypot(hit.x-b.x,hit.y-b.y))[0];
+    if(!o){
+     if(state.symbols.length>=20000){uiToast('Floor asset limit reached · review unrecorded crossings manually.','warn');return}
+     o=create('routeSeal',hit,{system:'Unknown',service});
+     o.survey3d={height:Number.isFinite(hit.height)?hit.height:2.4,basis:'assumed'};
+     state.symbols.push(o);count++;
+    }else if(Math.hypot(o.x-hit.x,o.y-hit.y)>1e-6||o.protection.detached){invalidate(o);o.protection.changed=true}
+    const w=map.get(boundaryId);
+    Object.assign(o,{x:hit.x,y:hit.y,rotation:line(w.points[segment],w.points[segment+1])});
+    Object.assign(properties(o),{routeId,boundaryId,segment,t,detached:false});used.add(o);
+   }
+   for(const list of prior.values())for(const o of list)if(!used.has(o)){properties(o).detached=true;invalidate(o)}
+   if(count)uiToast(count+' new penetration'+(count===1?'':'s')+' · review in Fire systems','warn');
+  }finally{scanning=false}
+ }
+ function change(fn){push();fn();changed();sound()}
+ function clear(){
+  mode=source=highlight=pending=last='';dock.hidden=true;clearTimeout(timer);draw();
+ }
+ function banner(text){
+  dock.replaceChildren();dock.hidden=false;elem(dock,'span',text);
+  if(last&&state.symbols.some(o=>o.id===last))button(dock,'Inspect',()=>inspect(state.symbols.find(o=>o.id===last)));
+  button(dock,'Systems',()=>{clear();menu()},'fpGo');
+  button(dock,'Done',()=>{clear();setTool('select')});
+ }
+ function activate(m){
+  desk.close();clear();if(!surveyMode)setSurveyMode(true);setTool('select');mode=m;siteKey=currentProject+state.activeFloor;
+  banner(({boundary:'Tap a wall to mark or unmark a compartment',door:'Tap a door to link an inspection',seal:'Tap a marked boundary to fit a seal',wire:'Tap plant or a head, then the next fitting. Tap empty space for a bend.',inspect:'Tap a ring to inspect · amber needs review',network:'Tap plant to trace its network'})[m]);draw();
+ }
+ function nearest(p,objects,limit=28){
+  const s=screenPoint(p);let best;
+  for(const o of objects){
+   const q=screenPoint(o),d=Math.hypot(s.x-q.x,s.y-q.y);
+   if(d<limit){limit=d;best=o}
+  }
+  return best;
+ }
+ function hitWall(p,all){
+  let best,limit=25;
+  for(const w of state.walls.filter(w=>live(w)&&(!w.kind||w.kind==='wall')&&(all||w.compartment)))for(let i=1;i<w.points.length;i++){
+   const a=w.points[i-1],b=w.points[i],d=segDistScreen(p,a,b);
+   if(d>limit)continue;
+   const X=(b.x-a.x)*img.width,Y=(b.y-a.y)*img.height;
+   const t=clamp(((p.x-a.x)*img.width*X+(p.y-a.y)*img.height*Y)/(X*X+Y*Y||1));
+   limit=d;best={w,segment:i-1,t,x:a.x+t*(b.x-a.x),y:a.y+t*(b.y-a.y)};
+  }
+  return best;
+ }
+ function flash(o){
+  highlight=o.id;lit=performance.now();clearTimeout(timer);
+  const tick=()=>{draw();if(lit+360>performance.now())timer=setTimeout(tick,40)};tick();
+ }
+ function pick(p){
+  if(!['network','inspect'].includes(mode)&&(state.locks?.symbols||state.layers?.symbols===false))return banner('Show and unlock the asset layer first');
+  if(mode==='boundary'||mode==='seal'){
+   const h=hitWall(p,mode==='boundary');if(!h)return banner('Tap closer to '+(mode==='seal'?'a marked boundary':'the wall'));
+   if(mode==='boundary'){
+    if(state.locks?.building)return banner('Unlock the building layer to mark walls');
+    change(()=>h.w.compartment=!h.w.compartment);banner(h.w.compartment?'Boundary marked · routes checked':'Boundary unmarked · records retained');return;
+   }
+   const o=create('routeSeal',h,{boundaryId:h.w.id,segment:h.segment,t:h.t,system:'Unknown',service:'Duct'});
+   change(()=>state.symbols.push(o));inspect(o);return;
+  }
+  if(mode==='door'){
+   const door=state.doors.filter(live).find(o=>segDistScreen(p,o.a,o.b)<20);
+   if(!door)return banner('Tap a door opening');
+   let o=state.symbols.find(o=>live(o)&&o.protection?.doorId===door.id);
+   if(!o){o=create('fireDoorCheck',mid(door.a,door.b),{doorId:door.id});change(()=>state.symbols.push(o))}
+   inspect(o);return;
+  }
+  let target=nearest(p,nodes().filter(mode==='inspect'?protects:pipe),22);
+  if(mode==='inspect'){if(target)inspect(target);return}
+  if(mode==='network'){if(target){highlight=target.id;banner(name(target)+' · '+status(target));draw()}return}
+  const a=nodes().find(o=>o.id===source);
+  if(!a&&!target)return banner('Start on plant, a fitting or a sprinkler head');
+  if(a&&a===target){source='';banner('Choose a new starting point');draw();return}
+  let connected=true;
+  if(a)change(()=>{
+   if(!target){
+    const q=fieldGridPoint(p);target=create('fireBend',q);
+    if(Math.abs(q.x-a.x)*img.width*transform().s<12)target.x=a.x;
+    if(Math.abs(q.y-a.y)*img.height*transform().s<12)target.y=a.y;
+    state.symbols.push(target);
+   }
+   connected=link(a,target);
+  });
+  source=target.id;flash(target);banner((!a?'Start at ':connected?'Joined · ':'Unlinked · ')+name(target)+' · tap next');
+ }
+ let touch;
+ canvas.addEventListener('pointerdown',e=>{
+  if(!mode||!img||siteKey!==currentProject+state.activeFloor||!surveyMode||tool!=='select')return;
+  e.stopImmediatePropagation();canvas.setPointerCapture(e.pointerId);touch={id:e.pointerId,x:e.clientX,y:e.clientY};
+ },true);
+ canvas.addEventListener('pointerup',e=>{
+  if(!touch||e.pointerId!==touch.id)return;
+  const old=touch;touch=null;e.stopImmediatePropagation();
+  if(mode&&Math.hypot(e.clientX-old.x,e.clientY-old.y)<14)pick(point(e.clientX,e.clientY));
+ },true);
+ canvas.addEventListener('pointercancel',()=>touch=null,true);
+ function status(o,n=buildingNetwork(nodes())){
+  const group=n.groups[n.component.get(o.id)]||[];
+  return 'Line '+(n.component.get(o.id)+1)+' · '+group.filter(x=>x.type==='fireSprinklerHead').length+' heads · '+(n.blocked(o)?'unavailable':n.supplied.has(o.id)?'pump path':o.type==='fireTank'?'supply':'check path');
+ }
+ function paint(c,map){
+  if(!dock.hidden&&(siteKey!==currentProject+state.activeFloor||!surveyMode||mode&&tool!=='select')){clear();return}
+  if(!surveyMode||state.systemType!=='fire'||!img||state.layers?.symbols===false||!mode&&!highlight&&!state.symbols.some(o=>links(o).length))return;
+  const active=!!mode;
+  c.save();c.lineCap='round';
+  if(active&&mode!=='wire'&&mode!=='network'){
+   for(const w of state.walls)if(live(w)&&w.compartment){stroke(c,w.points.map(map),9,'#9942f078');stroke(c,w.points.map(map),2,'#7029ac')}
+  }
+  const n=network(nodes()),selected=n.component.get(highlight);
+  for(const [a,b] of n.edges){
+   const key=n.component.get(a.id),color=['#0d88b9','#118b6c','#9c48d6','#da4a34'][key%4];
+   c.globalAlpha=mode==='network'&&selected!=null&&key!==selected?.13:.87;
+   stroke(c,[map(a),map(b)],active?4:2,color);
+  }
+  c.globalAlpha=1;
+  if(active||highlight)for(const o of nodes().filter(protects)){
+   const p=map(o),traced=mode==='wire'||mode==='network';
+   if(traced&&!pipe(o)||!active&&o.id!==highlight)continue;
+   const focus=highlight===o.id;
+   c.strokeStyle=focus?'#005df5':traced?n.supplied.has(o.id)?'#098c8d':'#b16531':review(o)?'#ea7100':'#009d80';
+   c.lineWidth=focus?4:2;c.beginPath();c.arc(p.x,p.y,focus?15+Math.max(0,1-(performance.now()-lit)/360)*9:10,0,Math.PI*2);c.stroke();
+  }
+  c.restore();
+ }
+ function stamp(o){
+  if(!o||!protects(o))return;
+  if(o.type==='fireTee'&&!links(o).length){
+   const p=screenPoint(o);let best=null,distance=17;
+   for(const [a,b] of network(nodes()).edges){
+    const q=screenPoint(a),r=screenPoint(b),dx=r.x-q.x,dy=r.y-q.y;
+    const t=((p.x-q.x)*dx+(p.y-q.y)*dy)/(dx*dx+dy*dy||1);
+    const d=Math.hypot(q.x+dx*t-p.x,q.y+dy*t-p.y);
+    if(t>.04&&t<.96&&d<distance){best={a,b,t};distance=d}
+   }
+   if(best){
+    const {a,b,t}=best;o.x=a.x+(b.x-a.x)*t;o.y=a.y+(b.y-a.y)*t;
+    link(a,b);link(a,o);link(o,b);
+    for(const s of nodes())if(s.type==='routeSeal'&&s.protection?.routeId===JSON.stringify([a.id,b.id].sort())){
+     const c=Math.hypot(s.x-a.x,s.y-a.y)<Math.hypot(o.x-a.x,o.y-a.y)?a:b;
+     s.protection.routeId=JSON.stringify([c.id,o.id].sort());invalidate(s);
+    }
+   }
+  }
+  if(!pending||o.type!==pending||siteKey!==currentProject+state.activeFloor)return;
+  const p=properties(o);if(o.type==="fireOutput")p.role="access";p.outcome='Review';if(pipe(o))p.network=true;
+  last=o.id;flash(o);banner('Placed · '+symbolNames[o.type]);sound();
+ }
+ function place(t){
+  desk.close();clear();if(!surveyMode)setSurveyMode(true);
+  if(!pickPlanSymbol(t))return;
+  siteKey=currentProject+state.activeFloor;pending=t;banner('Tap to place · '+symbolNames[t]);
+ }
+ function options(title,types){
+  const d=elem(desk,'details');elem(d,'summary',title);const row=grid(d);
+  for(const t of types.split(' '))button(row,t==='fireOutput'?'Access release output':symbolNames[t],()=>place(t));
+  if(types.includes('fireTee'))note('Place a tee on a pipe to branch. In Connect pipe, tap two fittings to join or unlink them. Use matching riser tags on different floors.',d);
+ }
+ function menu(){
+  closeToolMenus();if(!img||state.systemType!=='fire'||!currentProject)return uiToast('Open a fire plan first');
+  if(drawing||restoringProject||poly.length||surveyRun?.points.length||cbEdit?.active)return uiToast('Finish the current drawing first');
+  sheet('Fire systems',activeFloor().name);
+  const list=nodes().filter(protects),n=network(list),checks=list.filter(o=>o.type==='routeSeal'&&review(o));
+  note(list.length+' assets  ·  '+n.edges.length+' pipes  ·  '+checks.length+' penetrations to review');
+  const selected=selectedPhotoDevice();
+  if(selected&&protects(selected))button(desk,'Inspect '+name(selected),()=>inspect(selected),'fpGo');
+  const row=grid(desk);
+  button(row,'Connect pipe',()=>activate('wire'),'fpGo');button(row,'Trace network',()=>activate('network'));
+  button(row,'X-ray & inspect',()=>activate('inspect'));button(row,'Asset register',register);
+  elem(desk,'small','Place on plan');
+  options('Sprinklers & plant','fireSprinklerHead fireTank firePump firePumpControl fireSprinklerSet fireValve fireSprinkler fireGauge fireTee fireBend fireRiser fireSprinklerTest fireSprinklerInterface fireMistNozzle');
+  options('Extinguishers','fireExtWater fireExtFoam fireExtCo2 fireExtPowder fireExtWet fireExtMist');
+  options('Ventilation & interfaces','fireAovWindow fireAovHatch fireSmokeDamper fireDamper fireOutput fireLightBulkhead fireLiftInterface');
+  const pas=elem(desk,'details');elem(pas,'summary','Compartmentation & fire stopping');
+  note('Mark a wall, then draw cables or pipework. Review every amber crossing. A drawing cannot verify resistance.',pas);
+  const b=grid(pas);
+  for(const [label,m] of [['Mark walls','boundary'],['Fit penetration','seal'],['Door check','door'],['X-ray','inspect']])button(b,label,()=>activate(m));
+  button(pas,'Review penetrations · '+checks.length,()=>register(true),'fpFlag');
+  elem(desk,'small','Fictional practice');
+  button(desk,'Fire Systems Replay',()=>startReplay(),'fpGo');
+  const c=grid(desk);button(c,'Missions',missions);button(c,'Create Mill Lane',newSite);
+  note('Mill Lane opens as a new, editable two-floor practice project.');
+  button(desk,'Practice sounds · '+(quiet?'off':'on'),()=>{quiet=!quiet;sound();menu()});
+  note('Offline training and records only. Confirm the actual installation, design, evidence and site procedures with a competent person.');
+ }
+ function register(seals=false){
+  sheet(seals===true?'Penetrations':'Asset register',activeFloor().name,menu);
+  const search=elem(desk,'input');search.placeholder='Find by tag, type, location or ID';
+  const box=elem(desk,'div'),rows=nodes().filter(o=>seals===true?o.type==='routeSeal':protects(o)).sort((a,b)=>Number(review(b))-Number(review(a)));
+  let limit=60;
+  function list(){
+   box.replaceChildren();
+   const matches=rows.filter(o=>[o.id,o.reference,o.displayLabel,symbolNames[o.type],o.protection?.location,o.protection?.system,o.protection?.outcome].join(' ').toLowerCase().includes(search.value.toLowerCase()));
+   note(matches.length+' on this floor',box);
+   for(const o of matches.slice(0,limit))button(box,name(o)+' · '+symbolNames[o.type]+' / '+(o.protection?.detached?'Route changed':o.protection?.outcome||'Review'),()=>inspect(o),review(o)?'fpFlag':'');
+   if(matches.length>limit)button(box,'Show more',()=>{limit+=60;list()});
+  }
+  search.oninput=()=>{limit=60;list()};list();
+ }
+ function inspect(raw,site=null){
+  if(!raw)return;
+  const o=(!site||site.floor===state.activeFloor)&&state.symbols.find(x=>x.id===raw.id)||raw;
+  const p=o.protection||{},unit=isUnit(o),seal=o.type==='routeSeal',door=o.type==='fireDoorCheck';
+  const readOnly=!state.symbols.includes(o)||site&&site.demo||state.locks?.symbols||recordState(o)==='removed';
+  sheet(o.reference?name(o)+' · '+symbolNames[o.type]:name(o),site?'On site · inspection':'Inspection',site?null:menu);
+  note('ID '+o.id+' · '+(p.detached?'Detached · check location':o.labelRoom||site?.name||activeFloor().name));
+  if(pipe(o)&&(!site||site.floor===state.activeFloor)){
+   const n=buildingNetwork(nodes());note(status(o,n));
+   const adjacent=Array.from(n.adj.get(o.id)||[]).map(id=>n.nodes.get(id));
+   if(adjacent.length)note('Connected to '+adjacent.map(name).join(' · '));
+  }
+  if(!site){
+   const row=grid(desk);
+   button(row,'Locate on plan',()=>{activate('inspect');zoom=Math.max(zoom,1.5);pan={x:(.5-o.x)*img.width*transform().s,y:(.5-o.y)*img.height*transform().s};flash(o);banner(name(o)+' · tap ring to inspect')});
+   if(unit||o.mount)button(row,unit?'Mount & service':'Mount',()=>{desk.close();if(!surveyMode)setSurveyMode(true);zsMounts.open(o.id)});
+  }
+  if(o.type==='fireMistNozzle')note('Water mist is recorded separately. No simulated discharge or water demand.');
+  if(o.type==='firePumpControl'||o.type==='firePump'){
+   const net=site&&site.floor!==state.activeFloor?network(site.devices.map(o=>o.original||o)):buildingNetwork(nodes()),card=elem(desk,'div','','fpCard');
+   elem(card,'small','Practice monitor · fictional');
+   const line=elem(card,'h2'),meter=elem(elem(card,'div','','fpMeter'),'i');
+   const heads=Array.from(net.nodes.values()).filter(o=>o.type==='fireSprinklerHead');
+   const log=elem(card,'p');
+   function exercise(demand){
+    const flowing=heads.slice(0,demand).filter(h=>net.supplied.has(h.id)),n=flowing.length;
+    const drive=net.supplied.get(flowing[0]?.id)?.pump?.protection?.drive||'electric';
+    const index=net.pumps.length?Math.max(0,100-(n?6:0)-n*4):null;
+    line.textContent=(index==null?'—':index+'%')+' pressure index';
+    meter.style.width=(index||0)+'%';
+    log.textContent=!demand?'Standby · 0 demand units':!n?'Supervisory · heat cue with no supply path':n+' demand units · pressure falls → '+drive+' start request → running feedback'+(n<demand?' · dry heads present':'');
+    if(n)sound('water');
+   }
+   exercise(0);
+   if(heads.length){
+    const actions=grid(card);
+    button(actions,'Heat cue · 1 head',()=>exercise(1));button(actions,'Reset exercise',()=>exercise(0));
+   }
+   note(net.pumps.length+' main pumps with supply · one demand unit per flowing head',card);
+   note('Run Fire Systems Replay for simulated pressure, demand, events and failures.',card);
+  }
+  const form=elem(desk,'form'),fields={};
+  const field=(key,title,opts=null,value=p[key]??'')=>{
+   const label=elem(form,'label',title),f=elem(label,Array.isArray(opts)?'select':key==='observation'?'textarea':'input');
+   if(Array.isArray(opts))for(const opt of opts)f.add(new Option(opt,opt));
+   else{f.maxLength=1200;if(opts)f.type=opts}
+   f.name=key;if(value!==''||!Array.isArray(opts))f.value=value;
+   if(Array.isArray(opts)&&f.selectedIndex<0)f.add(new Option(value,value,true,true));
+   f.disabled=!!readOnly;fields[key]=f;return f;
+  };
+  if(o.type==='fireOutput')field('role','Practice function',['Unassigned','access']);
+  if(o.type==='fireRiser')field('shaft','Shared riser tag · match floors');
+  if(o.type==='firePump')field('drive','Drive',['electric','diesel','jockey']);
+  if(o.type==='fireSprinklerHead')field('mount','Head orientation',['pendant','upright','sidewall']);
+  if(['fireRiser','fireBend','fireTee','fireGauge','fireSprinkler'].includes(o.type)){
+   const f=field('heightM','Fitting height (m) · blank follows ceiling','number');f.min=.05;f.max=60;f.step=.01;
+  }
+  if(pipe(o)||/Aov|Damper|PumpControl/.test(o.type))field('availability','Fictional drill state',['Available','Unavailable'],p.unavailable?'Unavailable':'Available');
+  if(seal){
+   field('service','Service',['Cable','Tray','Pipe','Duct']);
+   field('system','Installed system',['Unknown','Collar','Wrap','Pillows','Batt','Sealant','Damper','Other']);
+   field('substrate','Substrate');field('dimensions','Opening and service dimensions with units');
+   note('Never infer a rating from a drawing. Check the exact product, tested application and installation evidence.',form);
+  }
+  if(door)for(const [key,title] of [['closing','Closing and latch'],['seals','Leaf, frame, seals and gaps'],['hardware','Hinges and hardware']])field(key,title,['Unchecked','Observed','Defect','Not accessed']);
+  if(unit){
+   note('Last service · '+(o.extinguisher?.serviceDate||'not recorded')+' / '+(o.extinguisher?.condition?.join(', ')||'condition not recorded'),form);
+   field('serviceDue','Next visit from service record','date');
+   field('access','Accessibility',['Unchecked','Clear','Obstructed','Not accessed'],o.extinguisher?.condition?.includes('Access obstructed')?'Obstructed':p.access||'Unchecked');
+   field('signage','Signage',['Unchecked','Present','Missing','Review']);
+  }
+  field('location','Location',null,p.location||o.labelRoom||'');field('product','Product reference');field('evidence','Evidence or report reference');
+  field('outcome','Inspection outcome',['Review','Defect','Inspected','Not accessed']);
+  field('observation','Condition, defects and actions');
+  field('checkedOn','Inspection date','date',p.checkedOn||new Date().toLocaleDateString('sv-SE'));
+  const pics=(o.photos||[]).slice(),photos=elem(form,'div');let busy=false;
+  function render(){
+   photos.replaceChildren();
+   for(const item of pics)if(/^data:image\/(png|jpeg|webp);base64,/.test(item.image)){
+    const im=elem(photos,'img');im.alt=item.caption||'Asset photo';im.src=item.image;
+   }
+  }
+  render();
+  const err=note('',form);err.setAttribute('role','alert');
+  if(!readOnly){
+   const label=elem(form,'label','Evidence photos · up to six'),file=elem(label,'input');file.type='file';file.accept='image/*';
+   file.onchange=async()=>{
+    const f=file.files[0];if(!f)return;busy=true;file.disabled=true;
+    try{
+     if(pics.length>=6||f.size>25000000||!f.type.startsWith('image/'))throw Error();
+     const url=URL.createObjectURL(f);let src;
+     try{src=await loadDataImage(url)}finally{URL.revokeObjectURL(url)}
+     const jpeg=(max,q)=>{const k=Math.min(1,max/Math.max(src.width,src.height)),c=document.createElement('canvas');c.width=Math.max(1,src.width*k);c.height=Math.max(1,src.height*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)};
+     pics.push({id:uid(),createdAt:new Date().toISOString(),caption:'Inspection',image:jpeg(1200,.8),thumb:jpeg(240,.66)});render();err.textContent='';
+    }catch{err.textContent='Could not add this photo. Choose a smaller image and check the six-photo limit.'}
+    finally{busy=false;file.disabled=false;file.value=''}
+   };
+   const save=button(form,'Save record',null,'fpGo');save.type='submit';
+   form.onsubmit=e=>{
+    e.preventDefault();
+    if(busy||!state.symbols.includes(o)){err.textContent='Wait for the image or reopen this asset.';return}
+    const values=Object.fromEntries(Object.entries(fields).map(([k,f])=>[k,f.value.trim()]));
+    if(values.outcome==='Inspected'&&(p.detached||seal&&(!values.system||values.system==='Unknown'||!values.evidence||!values.product)||values.access==='Obstructed'||[values.closing,values.seals,values.hardware].includes('Defect'))){
+     err.textContent='Resolve the defect or missing evidence first, or save as Review or Defect.';err.scrollIntoView({block:'center'});return;
+    }
+    if(seal&&values.outcome==='Inspected'&&(!values.substrate||!values.dimensions||!values.location)||door&&values.outcome==='Inspected'&&[values.closing,values.hardware,values.seals].some(v=>v!=='Observed')||unit&&values.outcome==='Inspected'&&(values.access!=='Clear'||values.signage!=='Present')){
+     err.textContent='Complete the inspection fields or save this asset for review.';err.scrollIntoView({block:'center'});return;
+    }
+    if(values.availability){values.unavailable=values.availability==='Unavailable';delete values.availability}
+    if('heightM'in values)values.heightM=values.heightM?Number(values.heightM):null;
+    change(()=>{
+     const next=o.protection={...p,...values,changed:false,history:[...(p.history||[]),{...values,capturedAt:new Date().toISOString(),photoIds:pics.map(x=>x.id)}]};
+     if(pics.length)o.photos=pics;
+     if(unit&&values.access!=='Unchecked'){
+      const previous=o.extinguisher||{},conditions=(previous.condition||[]).filter(x=>x!=='Access obstructed'&&x!=='Not accessed');
+      if(values.access==='Obstructed')conditions.push('Access obstructed');
+      if(values.access==='Not accessed')conditions.push('Not accessed');
+      o.extinguisher={...previous,type:o.type,condition:conditions};
+     }
+     if(values.mount&&values.mount!==p.mount){
+      delete o.mount;delete o.wallAligned;
+      if(next.mount==='sidewall')zsMounts.panelPlacement(o);
+     }
+    });
+    desk.close();uiToast('Record saved · '+name(o),'success');
+    if(state.practiceSite&&p.fixture&&o.protection?.outcome==='Defect'&&o.protection?.observation&&((seal&&p.system==='Unknown')||(unit&&o.type==='fireExtWater'&&o.extinguisher?.condition?.includes('Access obstructed'))))award(seal?'Compartment detective':'Clear access');
+   };
+  }
+  if(p.history?.length){
+   const details=elem(desk,'details');elem(details,'summary','Previous checks · '+p.history.length);
+   for(const h of p.history.slice().reverse())note([h.checkedOn,h.outcome,h.observation,h.product,h.evidence].filter(Boolean).join(' · '),details);
+  }
+ }
+ function award(title){
+  const all=badges();if(all.includes(title))return;
+  try{localStorage.setItem('zs-inspection-badges',JSON.stringify([...all,title]))}catch{}
+  uiToast('★ '+title+' earned','success');sound();
+ }
+ function badges(){try{const list=JSON.parse(localStorage.getItem('zs-inspection-badges'));return Array.isArray(list)?list:[]}catch{return []}}
+ function missions(){
+  sheet('Practice missions','On this device',menu);
+  const all=badges();note(all.length?'★ '+all.join('   ★ '):'No badges yet. Try a supervised decision first.');
+  button(desk,hints?'Guided · switch to independent':'Independent · show hints',()=>{hints=!hints;missions()});
+  button(desk,'Kitchen · safe decisions',()=>quiz(0),'fpGo');
+  if(!state.practiceSite){note('Create a fictional two-floor site for inspection missions. Your current project stays saved.');button(desk,'Create Mill Lane',newSite);return}
+  for(const [title,tip] of [['Clear access','Review the ground-floor water extinguisher. Record the obstruction as a defect with an observation.'],['Compartment detective','Use X-ray to find an unverified penetration. Record the missing evidence as a defect.']]){
+   button(desk,'Find the defect · '+title,()=>activate('inspect'));if(hints)note(tip);
+  }
+  button(desk,'Plant builder · check my work',()=>{
+   const n=network(nodes().filter(o=>!o.protection?.fixture));
+   if(nodes().some(o=>o.type==='fireSprinklerHead'&&n.supplied.has(o.id)))award('Plant builder');else uiToast('Connect a new tank, main pump and head in this practice site.','warn');
+   missions();
+  });
+  if(hints)note('Use Sprinklers & plant, then Connect pipe. Build a second line with a new tank, main pump and head.');
+  button(desk,'Handover · check both floors',()=>{
+   syncFloor();const rows=state.floors.flatMap(f=>nodes(f.data).filter(protects));
+   if(rows.length&&rows.every(o=>o.protection?.history?.length&&o.protection?.checkedOn&&(o.protection.outcome==='Inspected'&&!unknown(o)||o.protection.outcome==='Defect'&&o.protection.observation)))award('Handover prepared');
+   else uiToast('Record each check or document each defect across both floors first.','warn');
+   missions();
+  });
+  note('Training badges recognise recorded decisions only. No rating or sign-off is awarded.');
+ }
+ function quiz(step){
+  sheet('Kitchen exercise','Supervised practice · '+(step+1)+' / 2',missions);
+  note(step?'In the training room, which label would you check for cooking oil protection?':'Smoke is spreading across the kitchen. You are a visitor. What comes first?');
+  const choices=step?['Any red cylinder','A Class F marking on a suitable wet chemical unit','A water jet']:['Raise the alarm and leave by a safe route. Call 999 from safety.','Stay and look for the nearest extinguisher','Go back for a bag'];
+  const result=note('');
+  choices.forEach((choice,i)=>button(desk,choice,()=>{
+   if(i!==step){result.textContent=step?'Check the fire class and the actual appliance label.':'Avoid delay or re-entry. Follow the site evacuation plan.';return}
+   if(!step)return quiz(1);
+   award('Safe decisions');missions();
+  }));
+  note('Selection exercise only. Follow site procedures. Never delay escape to tackle a fire.');
+ }
+ function sitePlan(){
+  const site=fresh();site.site='Mill Lane · Fire systems practice';site.practiceSite=true;
+  const xy=(x,y)=>({x:x/16,y:y/10});
+  site.floors=[0,1].map(level=>{
+   const data=fresh(),id=uid();data.image=blankImage();data.isBlank=true;data.gridVisible=false;
+   data.scaleCalibration={a:xy(0,0),b:xy(16,0),metres:16};
+   const wall=(x,y,u,v,compartment=false)=>data.walls.push({id:uid(),kind:'wall',points:[xy(x,y),xy(u,v)],compartment});
+   const add=(type,x,y,p={})=>{const o=create(type,xy(x,y),{fixture:true,...p});data.symbols.push(o);return o};
+   const door=(x,y,u,v,flags={})=>{const o={id:uid(),a:xy(x,y),b:xy(u,v),side:1,...flags};data.doors.push(o);return o};
+   wall(.3,.3,15.7,.3);wall(.3,.3,.3,9.7);wall(.3,9.7,15.7,9.7);
+   wall(15.7,.3,15.7,6);wall(15.7,7.2,15.7,9.7);door(15.7,6,15.7,7.2,{fireExit:!level});
+   wall(6,.3,6,5.8,true);wall(6,7,6,9.7,true);
+   const fd=door(6,5.8,6,7,{fireDoor:true});add('fireDoorCheck',6,6.4,{doorId:fd.id});
+   wall(.3,7.6,3.9,7.6);wall(5,7.6,6,7.6);door(3.9,7.6,5,7.6);
+   data.stairs.push({id:uid(),stairNumber:1,a:xy(.8,8),b:xy(3.5,9.3)});
+   for(const [text,x,y] of [[level?'Training room':'Pump room',3.1,6.7],[level?'Studio':'Dispatch',10.6,7.8],['Stair 1',4.7,8.7]])data.labels.push({text,id:uid(),...xy(x,y)});
+   const furniture=[['desk',8.1,1.6],['chair',8.2,2.4],['desk',11.3,1.6],['chair',11.4,2.4],['table',13.7,4.2],['chair',12.8,4.2],['chair',14.6,4.2],['shelf',7.4,9],['shelf',9.6,9],['shelf',12.1,9]];
+   if(level)furniture.push(['desk',1.8,1.5],['chair',1.8,2.4],['table',3.4,4.6],['chair',2.5,4.6],['chair',4.3,4.6],['shelf',.9,5.5,1]);
+   data.fuelBlocks=furniture.map(([type,x,y,rot=0])=>({id:uid(),type,...xy(x,y),rot,level:0}));
+   const head=add('fireSprinklerHead',9,4.3,{mount:'pendant'}),up=add('fireSprinklerHead',13.6,4.3,{mount:'upright'});
+   const tee=add('fireTee',8,4.3),riser=add('fireRiser',5.3,4.3,{shaft:'ML1',heightM:1.3});
+   link(riser,tee);link(tee,head);const elbow=add('fireBend',8,3.1);link(tee,elbow);const end=add('fireBend',13.6,3.1);link(elbow,end);link(end,up);
+   if(!level){
+    const tank=add('fireTank',1.5,1.65),pump=add('firePump',3.5,1.45,{drive:'electric'}),diesel=add('firePump',3.5,2.85,{drive:'diesel'}),jockey=add('firePump',1.6,3.55,{drive:'jockey'}),v=add('fireSprinklerSet',5.3,1.55),g=add('fireGauge',5.3,2.5,{heightM:1.6}),flow=add('fireSprinkler',5.3,3.45);
+    for(const fitting of [v,g,flow])fitting.rotation=180;
+    for(const x of [pump,diesel,jockey]){link(tank,x);link(x,v)}
+    link(v,g);link(g,flow);link(flow,riser);
+    add('firePumpControl',.45,4.85);add('fireSprinklerInterface',5.8,5);
+    add('panel',15.4,5.2);add('fireOutput',15.4,5.7,{role:'access'});add('fireLiftInterface',4.9,7.9);
+    const unit=add('fireExtWater',7.4,.45);unit.extinguisher={type:unit.type,condition:['Access obstructed'],size:'6 L'};
+    add('fireExtCo2',6.5,7.45);add('fireExtFoam',13.4,9.45);
+    add('fireSmokeDamper',5.85,1.4);add('fireAovHatch',11.5,5.7);add('fireMistNozzle',3,5.7);
+    add('fireEvacExit',15.6,6.6);
+   }else{
+    add('fireExtWet',14.8,9.5);add('fireExtPowder',5.8,2.2);add('fireAovHatch',9.5,6.8);
+   }
+   add('smoke',9,4.55);add('fireLightBulkhead',15.35,7.45);add('mcp',15.45,7.9);add('sounder',7,.45);
+   data.existingCables.push({id:uid(),zsRoute:'routeTray',scope:'survey',name:'Practice tray',points:[xy(3,2.1),xy(8,2.1)],zsRouteWidth:3200,zsRouteHeight:2000,recordState:{state:'existing'}});
+   for(const h of crossings(data.walls,routes(data))){
+    const {segment,t,boundaryId,service,routeId}=h,o=create('routeSeal',h,{segment,t,boundaryId,service,routeId,system:service==='Pipe'?'Collar':'Unknown',fixture:true});
+    o.rotation=90;o.survey3d={height:2.4,basis:'assumed'};data.symbols.push(o);
+   }
+   const floor={id,name:level?'First floor':'Ground floor',data:{}};
+   for(const k of floorKeys)if(k in data)floor.data[k]=data[k];
+   return floor;
+  });
+  site.activeFloor=site.floors[0].id;Object.assign(site,copyProjectData(site.floors[0].data));return site;
+ }
+ async function newSite(){
+  if(!projectsReady||projectBusy||restoringProject)return;
+  if(!await saveBeforeLeaving())return;
+  const next=sitePlan();
+  for(const floor of next.floors)zsMounts.fixture(floor);
+  validateProject({format:'ZoneSketchByWill',version:1,project:next});desk.close();clear();
+  await projectAction(async()=>{
+   await createSavedProject(next);hideProjects();setSurveyMode(true);
+
+   zsNames.fixture();changed();await saveNow();menu();
+  });
+ }
+ function startReplay(scenario='normal',findr=''){
+  desk.close();clear();globalThis.zsSystemsRun(scenario,findr);
+ }
+ const trigger=button($('zsViewMenu'),'Fire systems',menu);trigger.id='fpOpen';$('zsViewDrill').after(trigger);
+ const more=button($('surveyMorePopup'),'Fire systems',menu);more.id='fpMore';$('zsMoreDrill').after(more);
+ const wide=button($('surveyTools'),'Fire systems',menu);wide.id='fpWide';$('zs3dWide').after(wide);
+ const selected=button($('selectionBar'),'Inspect',()=>inspect(selectedPhotoDevice()));selected.id='fpInspect';
+ function tools(){trigger.hidden=more.hidden=wide.hidden=state.systemType!=='fire';selected.hidden=trigger.hidden||!protects(selectedPhotoDevice())}
+ tools();
+ const code=/^#findr-fire=(xfp|gent-nano|twinflex|gent-vigilon|gent-vigilon-plus|minerva)$/.exec(location.hash)?.[1];
+ if(code&&self===top){
+  const ask=()=>{if(!projectsReady||restoringProject)return setTimeout(ask,300);
+   sheet('FINDR · '+code.toUpperCase(),'Fictional alarm');
+   note('Start with a new practice site or choose an existing fire plan. This input represents an alarm at 0 s. No site data is transferred.');
+   button(desk,'Create Mill Lane & replay',async()=>{await newSite();if(state.practiceSite)startReplay('normal',code)},'fpGo');
+   button(desk,'Choose a plan',()=>{desk.close();practice=code;trigger.textContent=more.textContent=wide.textContent='Fire systems · FINDR'});
+  };setTimeout(ask,350);
+ }
+ function buildingNetwork(items,scenario='normal'){
+  let extra=[],local=items.slice();
+  const risers=items.filter(o=>o.type==='fireRiser'&&o.protection?.shaft);
+  if(risers.length)for(const floor of state.floors){
+   if(floor.id===state.activeFloor)continue;
+   const others=nodes(floor.data).filter(pipe);
+   for(const r of risers){
+    const same=others.filter(o=>o.type==='fireRiser'&&o.protection?.shaft===r.protection.shaft);
+    if(same.length!==1||risers.filter(x=>x.protection.shaft===r.protection.shaft).length!==1)continue;
+    extra.push(...others);
+    const k=local.findIndex(o=>o.id===r.id),q=local[k];
+    local[k]={...q,protection:{...q.protection,links:[...links(q),same[0].id]}};
+   }
+  }
+  return network(local.concat(extra),scenario);
+ }
+ function validate(project){
+  for(const f of project.floors)for(const o of f.data.symbols||[]){
+   const p=o.protection;if(p==null)continue;
+   if(typeof p!=='object'||Array.isArray(p)||p.links!=null&&(!Array.isArray(p.links)||p.links.length>20000||p.links.some(x=>typeof x!=='string'))||
+    p.history!=null&&(!Array.isArray(p.history)||p.history.some(x=>!x||typeof x!=='object'))||
+    p.boundaryId!=null&&(!Number.isSafeInteger(p.segment)||p.segment<0||!Number.isFinite(p.t)||p.t< -1e-8||p.t>1.00000001))throw Error('Invalid protection record');
+  }
+ }
+ function rows(project){
+  const out=[];
+  for(const f of project.floors)for(const o of f.data.symbols||[]){
+   if(!protects(o)&&!o.protection)continue;
+   const p=o.protection||{};
+   out.push([f.name,f.id,o.id,o.reference,symbolNames[o.type],p.location,p.outcome||'Review',p.checkedOn,p.service,p.system,p.boundaryId,p.detached?'Detached':p.changed?'Changed':'',p.product,p.dimensions,p.substrate,p.evidence,p.observation,p.serviceDue,p.signage,p.access,p.closing,p.seals,p.hardware,p.drive,p.mount,p.shaft,links(o).join(' / '),o.photos?.length||0]);
+  }
+  return out.length?[[],['Fire protection · inspection entries only, no automatic compliance decision'],['Floor','Floor ID','Asset ID','Tag','Type','Location','Outcome','Checked','Service','System','Boundary ID','Review','Product','Dimensions','Substrate','Evidence','Observation','Due','Signage','Access','Closer','Seals','Hardware','Drive','Orientation','Riser tag','Pipe links','Photos in backup'],...out]:[];
+ }
+ return {rows,validate,buildingNetwork,paint,stamp,tools,sync,clear,menu,inspect3d:inspect,inspect,sitePlan,newSite,startReplay,network,review,button,note,elem,grid,sound,consume:()=>{const v=practice;practice='';trigger.textContent=more.textContent=wide.textContent='Fire systems';return v}};
+})();
+/* End protection.js */
+
+ensureUiState();renderFloors();renderSymbolColors();syncSymbolScale();renderLockMenu();renderLayersMenu();renderDeviceCounts();syncMoveMode();syncModeUi();new ResizeObserver(draw).observe(wrap);syncWallSize();updateButtons();syncToolMenus();renderZoneMenu();load();draw();
 (() => {
 'use strict';
 const el=id=>document.getElementById('zs3d'+id), d=el('Dialog'), scene=el('Scene'), ns='http://www.w3.org/2000/svg';
@@ -17122,12 +17834,13 @@ function orbitPaint(){
   path([xy(p.x,p.y),xy(q.x,q.y),u,v],'#8099ad98','#506e80');path([u,v],null,'#fff',2);
  }
  for(const o of model.doors||[])path([xy(o.a.x,o.a.y),xy(o.b.x,o.b.y),xy(o.b.x,o.b.y,2),xy(o.a.x,o.a.y,2)],'#43896f','#194937');
+ for(const run of zsWaterRoutes(model,visualWallHeight))path(run.ps.map(p=>xy(p.x,p.y,p.z)),null,run.steel?'#64849b':'#bf3142',2);
  for(const r of runs)path(r.map(p=>xy(p.x,p.y,p.z)),null,'#d94d24',2);
  const dot=(p,r,col)=>{c.beginPath();c.arc(...p,r/k,0,Math.PI*2);c.fillStyle=col;c.fill();c.strokeStyle='#fff';c.lineWidth=1/k;c.stroke()};
  for(const part of model.parts||[{local:model,x:0,w,h}])for(const b of part.local.fuelBlocks||[])dot(xy(part.x+b.x*part.w,b.y*part.h),7,loadTypes[b.type].color);
  for(const o of model.devices){
   const fitted=cutDetectorPose(o,model,visualWallHeight);
-  const p=xy(o.x,o.y,fitted?.top??heightOf(o)),px=W/2+k*(p[0]-view.x-250/view.zoom),py=H/2+k*(p[1]-view.y-150/view.zoom);
+  const p=xy(fitted?.x??o.x,fitted?.y??o.y,fitted?.protection?fitted.z:fitted?.top??heightOf(o)),px=W/2+k*(p[0]-view.x-250/view.zoom),py=H/2+k*(p[1]-view.y-150/view.zoom);
   if(px<-40||px>W+40||py<-40||py>H+40)continue;
   const kind=fastMarkers&&o.id!==selected?null:equipmentKind(o);
   if(fitted)cutDetectorCanvas(c,fitted,xy,s,k,angle,elevation);
@@ -17988,7 +18701,7 @@ function drillSprinklerInfo(site,layered=false){
 function drillSprinklerWet(site,flowing){
  const barriers=(site.allWalls||site.walls||[]).concat((site.fireWindows||[]).map(o=>[o.a,o.b]),(site.doors||[]).map(o=>[o.a,o.b]));
  const clear=(head,p)=>!barriers.some(([a,b])=>segmentIntersection(head,p,a,b));
- const inSpray=(h,p)=>Math.hypot(p.x-h.x,p.y-h.y)<=drillSprayReach&&clear(h,p);
+ const inSpray=(h,p)=>(h.nx==null||(p.x-h.x)*h.nx+(p.y-h.y)*h.ny>=0)&&Math.hypot(p.x-h.x,p.y-h.y)<=drillSprayReach&&clear(h,p);
  return {
   covers:(p,t)=>flowing.some(h=>h.at<=t&&inSpray(h,p)),
   from:inSpray,
@@ -18004,7 +18717,7 @@ function drillSprinklerWet(site,flowing){
  };
 }
 function drillSprinklerField(site,origin,wall,door,limit,closeAt,rate){
- const remaining=drillSprinklerHeads(site),flowing=[];
+ const remaining=drillSprinklerHeads(site),flowing=[],blocked=[],net=systemsNetwork(site);
  let field=fireField(site,origin,wall,door,limit,closeAt,false,rate),extinguishedAt=null;
  // Fictional outcome: the burning area must still be inside flowing spray
  // after a short soak. Once flames escape that footprint, keep slowing them.
@@ -18030,7 +18743,8 @@ function drillSprinklerField(site,origin,wall,door,limit,closeAt,rate){
   if(!next)break;
   remaining.splice(remaining.indexOf(next.o),1);
   const {o,at}=next;
-  flowing.push({id:o.id,name:o.name||'Sprinkler head',x:o.x,y:o.y,z:heightOf(o),at});
+  if(net.active&&!net.supplied.has(o.id)){blocked.push({id:o.id,at});continue}
+  flowing.push(zsSpraySource(o,site,at));
   field=fireField(site,origin,wall,door,limit,closeAt,false,rate,null,drillSprinklerWet(site,flowing.slice()));
  }
  if(!remaining.length&&flowing.length){
@@ -18041,7 +18755,7 @@ function drillSprinklerField(site,origin,wall,door,limit,closeAt,rate){
   const original=field,dist=original.dist.map(t=>t<=extinguishedAt?t:Infinity);
   field={...original,dist,events:original.events.filter(e=>e.at<=extinguishedAt),breakout:original.breakout<=extinguishedAt?original.breakout:Infinity,sample:p=>{const t=original.sample(p);return t<=extinguishedAt?t:Infinity;}};
  }
- return {...field,sprinklers:{heads:remaining.length+flowing.length,events:flowing,extinguishedAt}};
+ return {...field,sprinklers:{heads:remaining.length+flowing.length+blocked.length,events:flowing,blocked,extinguishedAt}};
 }
 function fireField(model,origin,wallSeconds,doorSeconds,limit,closeAt=0,smoke=false,rate=1,sources=null,wet=null){
  const uniform=rate?.speed;if(uniform){limit=Math.min(limit,rate.cap);rate=1;}
@@ -24442,6 +25156,8 @@ function ceCompile(impacts,duration){
   return {when:hit.manual?'mcp':'detector',id:item?.id,zone:item?.zone,at:hit.at,name:(hit.manual?'MCP':'Detector')+' · '+hit.name+' · '+(zone?.name||'Unmapped')};
  });
  const doc=structuredClone(ce.doc);
+ const cue=model.fpFindr?0:impacts[0]?.at;
+ if((model.fpAuto||model.fpFindr)&&Number.isFinite(cue))inputs.push({when:'panel',zone:'panel',id:'panel',at:cue,name:model.fpFindr?'FINDR alarm':'Practice panel alarm'});
  const events=DrillMatrix.compile(doc,site,[...inputs,...ce.commands],duration);
  const c={doc,site,events,inputs:[...inputs,...ce.commands],bindings:ce.bindings};
  ceStages(c,duration);ceEquipment(c);
@@ -24830,7 +25546,7 @@ function fireCalc(positions=fire.route){
  const openResponses=responses(openField,preSmoke),detectorAlarm=openResponses[0]?.at??null;
  const crowdCheck=signMode()&&el('FireCrowd').checked;
  const {manual,noticed,looks}=fireManualAlarm(crowdCheck?positions:[],preSmoke,openField,detectorAlarm,duration,crowdCheck?(fire.trialSeed??=fireNewSeed()):0,fire.origin,crowdCheck);
- const alarm=manual?.at??detectorAlarm;
+ const alarm=model.fpFindr?0:manual?.at??detectorAlarm;
  let field=openField,smoke=preSmoke,impacts,matrix=null;
  const collect=()=>{
   impacts=field===openField&&smoke===preSmoke?openResponses.slice():responses(field,smoke);
@@ -25899,6 +26615,7 @@ function syncDrillControls(){
 }
 let automaticDrillFollow=false;
 function firePOVToggle(next){
+ if(!next&&fire.run)fire.run.fpPlant=null;
  if(pilot)pilotLeave(false);
  const r=fire.run;
  if(next&&!firePOV&&isFire()&&r?.crowd?.length)drillInterior=model.extTraining?'office':chooseInterior();
@@ -25931,7 +26648,7 @@ function firePOVLayout(part,building=model){
  const global=p=>part?plotFloor(p,part):p;
  if(saved&&saved.part===part){
   if(saved.wallVersion!==wallVersion){
-   saved.fixtures=equipmentList(local,true).map(global);saved.wallVersion=wallVersion;
+   saved.fixtures=equipmentList(local,true,2.4).map(global);saved.wallVersion=wallVersion;
   }
   return saved;
  }
@@ -25960,7 +26677,7 @@ function firePOVLayout(part,building=model){
  }
  saved.centre=global(point(local.w/2,local.h/2));
  saved.openings=(local.doors||[]).map(d=>row(d.a,d.b,'opening'));
- saved.fixtures=equipmentList(local,true).map(global);
+ saved.fixtures=equipmentList(local,true,2.4).map(global);
  saved.wallVersion=wallVersion;
  // A fixture is projected into the composite building. Its device and
  // emulator still belong to the particular floor on which it was drawn.
@@ -26152,6 +26869,451 @@ zsRegisterModels('wall',[
  [1.62,'display','cctvWallDisplay'],[1.28,'hdmi','cctvHdmi'],[1.48,'router','cctvCellRouter'],[1.34,'=network','cctvOther'],
  [1.72,'wallBore','routeWall'],[1.72,'seal','routeSeal'],[1.83,'joint','routeJoint'],[1.5,'tag','routeId']
 ]);
+
+/* Begin site-models.js */
+// Protection equipment uses the same mesh cache and depth-tested room pass as the original kit.
+// All housings, dimensions, routes and colours are illustrative. Never derive service
+// clearances, ratings, flow, real controller indications or a product identity from these meshes.
+zsRegisterModels('ceiling',[
+ [2.4,'pendantHead','fireSprinklerHead'],[2.4,'mistHead','fireMistNozzle'],
+ [2.2,'tee','fireTee'],[2.2,'bend','fireBend'],[2.2,'riser','fireRiser']
+]);
+zsRegisterModels('floor',[
+ [.38,'pumpMotor','firePump'],[1.05,'tank','fireTank'],[.71,'valveSet','fireSprinklerSet'],
+ [.71,'gateValve','fireValve'],[1.12,'flow','fireSprinkler'],[1.21,'dial','fireGauge']
+]);
+zsRegisterModels('wall',[
+ [1.4,'pumpBox','firePumpControl'],[1.45,'ventBox','fireAov'],
+ [2.03,'ductDamper','fireSmokeDamper fireDamper'],[1.88,'doorTag','fireDoorCheck']
+]);
+for(const [kind,mount] of [['upHead','ceiling'],['sideHead','wall'],['pumpDiesel','floor'],['pumpJockey','floor']])
+ zsModelKinds.set('zs:'+kind,{mount});
+const zsWaterParts=new Set('fireTank firePump fireSprinklerSet fireValve fireSprinkler fireGauge fireTee fireBend fireRiser fireSprinklerHead fireSprinklerTest'.split(' '));
+const zsPlantParts=new Set('firePump fireTank fireSprinklerSet fireValve'.split(' '));
+const zsProtectionParts=new Set([...zsWaterParts,'fireMistNozzle','firePumpControl','fireDoorCheck','fireDamper','fireSmokeDamper','fireAovWindow','fireAovActuator','fireAovHatch','fireAov','routeSeal',...Object.keys(zsExtLabels)]);
+const zsInspectionPoint=o=>!!globalThis.zsProtection?.inspect3d&&zsProtectionParts.has(o.glyph||o.type)&&!!o.original;
+function zsPartVariant(o){
+ const k=o.glyph||o.type,s=(o.original||o).protection||{};
+ if(k==='fireSprinklerHead')return s.mount==='upright'?'zs:upHead':s.mount==='sidewall'?'zs:sideHead':'zs:pendantHead';
+ if(k==='firePump')return s.drive==='diesel'?'zs:pumpDiesel':s.drive==='jockey'?'zs:pumpJockey':'zs:pumpMotor';
+ if(k==='routeSeal')return 'zs:seal'+(['Collar','Wrap','Pillows','Batt','Sealant','Damper'].includes(s.system)?s.system:'Unknown');
+}
+// Custom parts receive the existing extrusion, surface, primitives and palette.
+function zsProtectionHousing(k,g){
+ const {block:b,round,bar,both,drum,disc,box,button,stripe,grille,ring,
+  white,rim,silver,dark,black,red,wine,blue,mint,yellow,amber,navy}=g;
+ const iron='#576777',chrome='#cfdae2',steel='#88a5b4',brass='#dc9e44',cyan='#42cdf0',paint='#bd2430',teal='#0f6574';
+ const wheel=(x,y,z,r)=>{
+  disc(x-.04,y,z,.11,r*.22,steel,8);
+  ring(x,y,z,r,paint);
+  for(let j=0;j<3;j++){
+   const a=j*Math.PI/3,u=Math.cos(a)*r,v=Math.sin(a)*r;
+   bar([x,y-u,z-v],[x,y+u,z+v],r*.15,red);
+  }
+  disc(x+.013,y,z,.028,r*.23,brass,8);
+ };
+ const dial=(x,y,z,r=.079)=>{
+  disc(x,y,z,.055,r,dark,14);
+  disc(x+.031,y,z,.016,r*.94,chrome,14);
+  disc(x+.041,y,z,.01,r*.82,white,14);
+  for(let i=-3;i<=3;i++){
+   const a=.71*i;bar([x+.047,y+.62*r*Math.sin(a),z+.62*r*Math.cos(a)],[x+.047,y+.76*r*Math.sin(a),z+.76*r*Math.cos(a)],.006,iron);
+  }
+  // Neutral needle for a static survey illustration. Read training values in the inspection card.
+  bar([x+.051,y,z],[x+.051,y-.45*r,z-.41*r],.006,red);
+  disc(x+.052,y,z,.01,r*.1,black,7);
+ };
+ const footing=(d,w,z)=>{
+  b(0,0,z+.038,d,w,.076,iron);
+  both(i=>{b(0,i*(w*.5-.045),z+.093,d,.066,.04,dark);
+   both(j=>drum(j*(d*.5-.055),i*(w*.5-.045),z+.118,.02,.018,chrome,false,6))});
+ };
+ if(k==='pipeTube'||k==='pipeSteel'||k==='pipeRod'||k==='pipeCoupling'||k==='pipeNipple'){
+  const rod=k==='pipeRod',joint=k==='pipeCoupling';
+  disc(0,0,0,1,rod?.008:joint?.052:k==='pipeNipple'?.015:.037,rod?iron:joint?chrome:k==='pipeSteel'?steel:paint,rod?5:8);
+  return true;
+ }
+ if(k==='pipeJoint'||k==='tee'||k==='bend'||k==='riser'){
+  const big=k==='riser',r=big?.061:.049;
+  round(0,0,0,[[-r,r*.62,paint],[-r*.46,r,red],[r*.46,r,red],[r,r*.62,paint]],false,8);
+  if(k==='riser'){
+   drum(0,0,-.098,.196,.047,red);drum(0,0,-.167,.033,.061,silver);
+  }
+  return true;
+ }
+ if(['pendantHead','upHead','sideHead','mistHead'].includes(k)){
+  const side=k==='sideHead',up=k==='upHead',mist=k==='mistHead',m=up?-1:1;
+  const axis=(z,d,r,c,n=12)=>side?disc(-z,0,0,d,r,c,n):drum(0,0,z*m,d,r,c,false,n);
+  if(!up){axis(.034,.012,.069,rim);axis(.025,.008,.063,white)}
+  axis(.012,.022,.023,chrome,8);axis(-.001,.015,.021,brass,6);
+  if(mist){
+   axis(-.017,.018,.028,iron,10);axis(-.032,.013,.023,chrome);
+   for(let i=0;i<6;i++)drum(.014*Math.sin(i*Math.PI/3),.014*Math.cos(i*Math.PI/3),-.04,.005,.004,dark,false,5);
+  }else{
+   axis(-.033,.049,.007,red,8);
+   axis(-.064,.015,.013,brass,6);
+   for(const i of [-1,1]){
+    const at=(y,z)=>side?[-z,y,0]:[0,y,z*m];
+    bar(at(.015*i,-.002),at(.029*i,-.038),.008,brass);
+    bar(at(.029*i,-.038),at(.005*i,-.065),.008,brass);
+   }
+   axis(-.076,.005,.04,brass);
+   if(side)b(.065,0,.039,.052,.082,.006,brass);
+   else for(let i=0;i<8;i++)bar([0,0,-.076*m],[.046*Math.cos(i*Math.PI/4),.046*Math.sin(i*Math.PI/4),-.076*m],.006,chrome);
+  }
+  return true;
+ }
+ if(k==='tank'){
+  footing(1.8,1.8,-1.05);
+  round(0,0,0,[[-.94,.868,iron],[-.85,.886,steel],[.85,.886,'#7799aa'],[.90,.886,chrome],[.955,.814,steel]],false,22);
+  for(const z of [-.88,-.30,.27,.87])drum(0,0,z,.04,.901,chrome,false,22);
+  drum(0,0,.98,.052,.308,iron);drum(0,0,1.02,.04,.32,chrome);
+  disc(.9,0,-.62,.124,.09,red);disc(.967,0,-.62,.027,.113,wine);
+  for(const y of [-.62,.62])b(.677,y,0,.027,.038,1.7,chrome);
+  b(.891,0,.19,.021,.38,.184,white);stripe(.906,0,.222,.27,.049,teal);stripe(.906,0,.155,.31,.021,steel);
+  for(const z of [-.74,.73])b(.825,.39,z,.106,.069,.049,iron);
+  drum(.868,.39,0,1.44,.018,cyan,false,8);
+  return true;
+ }
+ if(k==='pumpMotor'||k==='pumpDiesel'||k==='pumpJockey'){
+  const diesel=k==='pumpDiesel',jockey=k==='pumpJockey';
+  const s=diesel?.75:.61;
+  footing(jockey?.55:2*s,jockey?.55:diesel?.75:.65,-.38);
+  if(jockey){
+   drum(0,0,-.17,.198,.177,paint);disc(0,0,-.16,.478,.068,red);
+   drum(0,0,.174,.51,.099,chrome);drum(0,0,.44,.049,.151,dark);
+   drum(0,0,.61,.302,.132,teal);drum(0,0,.773,.044,.143,dark);
+   both(i=>drum(0,i*.113,.157,.545,.012,steel,false,7));
+   for(let i=0;i<8;i++)drum(.13*Math.cos(i*Math.PI/4),.13*Math.sin(i*Math.PI/4),.608,.277,.012,steel,false,6);
+   b(.139,0,.64,.091,.135,.149,dark);return true;
+  }
+  b(0,0,-.221,s*1.77,.444,.105,paint);
+  disc(s-.296,0,.025,.258,.216,red,16);disc(s-.175,0,.025,.065,.169,paint);
+  disc(s-.088,0,.025,.176,.082,red);disc(s-.016,0,.025,.033,.12,iron);
+  drum(s-.28,0,.282,.207,.071,red);drum(s-.28,0,.357,.046,.106,wine);
+  both(i=>b(s-.268,i*.159,-.122,.173,.065,.154,red));
+  for(let i=0;i<6;i++)disc(s-.134,.14*Math.cos(i*Math.PI/3),.025+.14*Math.sin(i*Math.PI/3),.021,.015,chrome,6);
+  disc(s-.495,0,.024,.17,.132,yellow,10);
+  if(diesel){
+   b(-.234,0,.032,.764,.45,.487,paint);
+   for(let i=0;i<4;i++)b(-.487+.151*i,0,.294,.126,.385,.089,wine);
+   b(-.668,0,.062,.113,.526,.579,dark);for(let i=-4;i<=4;i++)b(-.731,.051*i,.064,.013,.017,.476,iron);
+   drum(-.258,.246,.384,.369,.043,iron);disc(-.092,.246,.564,.405,.072,steel);
+   disc(-.128,-.243,.06,.531,.081,dark);b(-.398,-.265,-.106,.376,.161,.136,black);
+   stripe(.156,0,.114,.17,.096,white);
+   // External manifold, filters, rocker covers and fan guard on the room side.
+   for(let i=0;i<4;i++){
+    const x=-.487+.151*i;
+    b(x,.137,.345,.115,.098,.018,iron);
+    bar([x,.208,.243],[x,.287,.147],.042,iron);
+   }
+   disc(-.257,.287,.147,.548,.032,iron);
+   for(const x of [-.128,-.012]){
+    drum(x,.256,-.036,.194,.049,white,false,9);
+    drum(x,.256,.05,.032,.054,navy,false,9);
+   }
+   b(-.397,.245,-.042,.327,.038,.146,iron);
+   for(let i=0;i<4;i++)b(-.397,.273,-.091+i*.034,.283,.016,.012,chrome);
+   disc(.105,.235,.036,.105,.056,steel,10);
+   for(let i=0;i<4;i++)b(-.67,.269,-.118+.106*i,.081,.011,.017,iron);
+   for(const x of [-.226,.033])disc(x,.246,.564,.029,.079,iron);
+
+  }else{
+   disc(-.236,0,.025,.638,.195,teal);
+   for(let i=0;i<12;i++)disc(-.243,.193*Math.cos(i*Math.PI/6),.025+.193*Math.sin(i*Math.PI/6),.408,.018,'#297a88',5);
+   disc(-.521,0,.025,.079,.206,iron);disc(-.573,0,.025,.042,.163,dark);
+   b(-.204,0,.232,.231,.188,.113,teal);b(-.204,0,.295,.214,.179,.016,chrome);
+  }
+  return true;
+ }
+ if(k==='gateValve'||k==='valveSet'){
+  footing(.54,.54,-.71);
+  round(0,0,0,[[-.62,.124,iron],[-.58,.124,iron],[-.56,.079,paint],[.38,.079,red],[.396,.10,paint],[.432,.10,iron]],false,12);
+  for(const z of [-.338,.292])drum(0,0,z,.051,.116,chrome);
+  drum(0,0,-.072,.282,.148,red);disc(.139,0,-.067,.209,.069,wine);
+  wheel(.263,0,-.067,.144);
+  if(k==='valveSet')both(i=>{
+   b(0,.142*i,.174,.029,.297,.029,brass);drum(0,.265*i,.246,.175,.015,brass,false,7);
+   dial(.03,.265*i,.376,.089);
+  });
+  return true;
+ }
+ if(k==='flow'||k==='dial'){
+  drum(0,0,0,.15,.05,paint);drum(0,0,0,.071,.063,chrome);
+  if(k==='flow'){
+   b(.097,0,0,.113,.162,.119,red);stripe(.156,0,.012,.104,.031,white);stripe(.156,0,-.021,.079,.014,wine);
+  }else{disc(.074,0,0,.107,.021,brass);dial(.148,0,0,.109)}
+  return true;
+ }
+ if(k==='pumpBox'||k==='ventBox'){
+  const pump=k==='pumpBox',w=pump?.528:.365,h=pump?.743:.434,x=box(w,h,pump?.209:.129,pump?paint:white,pump?wine:iron);
+  const up=pump?.144:.066;
+  stripe(x,0,up+.015,w*.76,h*.35,dark);
+  stripe(x+.005,-w*.095,up+.021,w*.432,h*.148,teal);
+  for(let j=0;j<3;j++){
+   stripe(x+.008,-w*(.112+.031*j),up+.021+h*(.041-.042*j),w*(.33-.062*j),.008,cyan);
+   button(x+.003,w*.245,up+h*(.079-.079*j),.013,iron);
+  }
+  if(pump){
+   stripe(x,0,.319,.381,.038,white);stripe(x+.004,0,.319,.334,.014,wine);
+   button(x,-.123,-.078,.039,black);button(x,0,-.078,.039,steel);button(x,.123,-.078,.039,amber);
+   grille(x,-.066,-.248,.285,.098,6,wine);
+   b(x+.02,.193,-.236,.041,.03,.122,black);
+   for(const side of [-1,1]){
+    b(x-.024,side*.259,0,.025,.012,.693,iron);
+    for(const j of [-1,1])disc(x+.003,side*.226,j*.33,.016,.009,silver,6);
+   }
+   stripe(x,-.096,-.168,.216,.041,white);
+   stripe(x+.004,-.096,-.168,.168,.011,iron);
+   for(const i of [-1,0,1])drum(0,i*.117,-.387,.044,.025,iron,false,8);
+  }else grille(x,0,-.107,w*.53,.079,4,silver);
+  return true;
+ }
+ if(k==='ductDamper'||k==='sealDamper'){
+  b(0,0,0,.148,.506,.384,iron);stripe(.076,0,0,.435,.328,black);
+  for(let i=-2;i<=2;i++)b(.089,0,i*.064,.047,.434,.022,steel);
+  b(.068,.248,.01,.11,.121,.171,amber);stripe(.127,.248,.01,.062,.042,iron);return true;
+ }
+ if(k==='doorTag'){
+  b(0,0,0,.02,.138,.118,white);stripe(.012,0,0,.118,.096,navy);
+  for(let j=-1;j<=1;j++)stripe(.016,0,j*.019,.086,.009,white);
+  return true;
+ }
+ if(k.startsWith('seal')){
+  if(k==='sealPillows'||k==='sealBatt'){
+   b(0,0,0,.048,.54,.298,k==='sealBatt'?white:iron);
+   if(k==='sealPillows')for(let i=0;i<3;i++)for(let j=0;j<2;j++)
+    b(.036,(j-.5)*.256,(i-1)*.091,.066,.251,.084,(i+j)%2?paint:wine);
+   else for(const i of [-1,1])stripe(.027,0,.132*i,.525,.012,red);
+   b(.087,0,0,.206,.334,.056,steel);for(let j=-2;j<=2;j++)disc(.117,j*.059,.034,.235,.013,dark,7);
+  }else{
+   const r=k==='sealCollar'?.123:k==='sealWrap'?.102:.087;
+   disc(0,0,0,.042,.137,k==='sealUnknown'?amber:iron);
+   disc(.034,0,0,.055,r,k==='sealWrap'?black:k==='sealSealant'?white:red);
+   disc(.093,0,0,.164,.057,chrome);disc(.178,0,0,.009,.049,iron);
+   if(k==='sealCollar')for(let i=0;i<4;i++){
+    const y=.125*Math.cos(i*Math.PI/2),z=.125*Math.sin(i*Math.PI/2);
+    b(.031,y,z,.049,.051,.051,silver);disc(.058,y,z,.014,.012,iron,6);
+   }
+   if(k==='sealUnknown'){stripe(.185,0,.022,.052,.012,yellow);stripe(.185,0,-.013,.012,.055,yellow)}
+  }
+  b(.015,.188,-.106,.06,.069,.102,white);stripe(.054,.188,-.082,.058,.022,amber);
+  for(let i=0;i<3;i++)stripe(.054,.188,-.107-.012*i,.041,.005,iron);
+  return true;
+ }
+ return false;
+}
+// Recompute from local geometry for each floor. No edits to measured values or survey XY.
+function zsSeatProtection(o,kind,site,interior,defaultHeight,ordinary){
+ const type=o.glyph||o.type,raw=o.original||o,m=raw.mount,s=raw.protection||{};
+ const mesh=equipmentMesh(kind),p=ordinary;
+ const ceiling=site.roofAreas?.length?roofHeightAt(site,p.x,p.y):defaultHeight;
+ const drop=valid(o.survey3d?.roofDrop,0,12)?o.survey3d.roofDrop:0;
+ const measured=o.survey3d?.basis==='measured'&&valid(o.survey3d.height,.01,60);
+ const actual=measured?o.survey3d.height:valid(s.heightM,.01,60)?s.heightM:null;
+ const top=mesh.top*(p.scale?.[2]||1),bottom=mesh.bottom*(p.scale?.[2]||1);
+ if(zsPlantParts.has(type)){
+  // Older valve markers may still refer to a wall. Leave those survey links intact,
+  // seating the new plinth beside the wall instead of moving the recorded position.
+  p.z=bottom;p.overhead=false;
+ }else if(type==='fireDoorCheck'){
+  const door=s.doorId&&site.doors?.find(d=>d.id===s.doorId);
+  if(door){
+   const dx=door.b.x-door.a.x,dy=door.b.y-door.a.y;
+   p.yaw=Math.atan2(dy,dx)+(door.side||1)*Math.PI/2;
+   const gap=(interior?interiorHalfWall+.026:.008)+mesh.back;
+   p.x=door.a.x+dx*.5+Math.cos(p.yaw)*gap;p.y=door.a.y+dy*.5+Math.sin(p.yaw)*gap;
+   p.z=2.133;
+  }
+ }else if(type==='routeSeal'||type==='fireDamper'||type==='fireSmokeDamper'){
+  if(!m?.anchor&&!m?.detached){
+   p.yaw=(Number(o.rotation)||0)*rad+Math.PI/2;
+   const gap=(interior?interiorHalfWall:0)+mesh.back;
+   p.x=o.x+Math.cos(p.yaw)*gap;p.y=o.y+Math.sin(p.yaw)*gap;
+  }
+  let crossing;
+  if(type==='routeSeal'&&s.service==='Pipe'&&s.routeId&&!s.detached&&!measured){
+   crossing=zsWaterRoutes(site,defaultHeight).find(r=>r.key===s.routeId)?.ps[0].z;
+  }
+  p.z=restrict(actual??crossing??o.survey3d?.height??(type==='routeSeal'?ceiling-.2:2.03),bottom,Math.max(bottom,ceiling-top));
+ }else if((type==='fireAovWindow'||type==='fireAovActuator')&&m?.hostKind==='window'&&!m.detached&&m.ends?.length===2){
+  const [a,b]=m.ends;
+  const dx=(b.x-a.x)*site.w,dy=(b.y-a.y)*site.h,length=Math.hypot(dx,dy);
+  const width=mesh.halfWidth*2,span=Math.max(.018,Math.min(width,length-.086));
+  const t=restrict(m.t,(span+.08)/(2*length),1-(span+.08)/(2*length));
+  if(length>.104){
+   const gap=mesh.back+(interior?interiorHalfWall+.01:0);
+   p.x=a.x*site.w+t*dx+Math.cos(p.yaw)*gap;p.y=a.y*site.h+t*dy+Math.sin(p.yaw)*gap;
+   if(span<width)p.scale=[p.scale?.[0]||1,span/width,p.scale?.[2]||1];
+  }
+  p.z=actual??(type==='fireAovWindow'?1.57:1.98);
+ }else if(kind==='zs:sideHead'){
+  p.z=actual??ceiling-.18;p.overhead=false;
+ }else if(['zs:pendantHead','zs:mistHead','zs:skylight'].includes(kind)){
+  p.z=actual??ceiling-top-drop;p.overhead=true;
+ }else if(kind==='zs:upHead'){
+  p.z=actual??ceiling-.156-drop;p.overhead=false;
+ }else if(['fireTee','fireBend','fireRiser','fireGauge','fireSprinkler'].includes(type)){
+  p.z=actual??ceiling-.20;p.overhead=false;
+ }else if(type==='firePumpControl'&&actual==null)p.z=1.4;
+ else if(Object.hasOwn(zsExtLabels,type)&&!m){
+  // A portable unit with no traced bracket or measured height stands on its base.
+  if(!measured&&!valid(o.survey3d?.height,.01,60))p.z=bottom;
+ }
+ p.z=restrict(p.z,bottom,Math.max(bottom,ceiling-top));
+ return p;
+}
+function zsProtectionCutaway(o,site,height){
+ const part=site.parts?.find(q=>o.x>=q.x&&o.x<=q.x+q.w&&o.y>=0&&o.y<=q.h);
+ const local=part?.local||site,kind=equipmentKind(o),mesh=equipmentMesh(kind);
+ const q=part?{...o,x:o.x-part.x}:o;
+ const p=equipmentLocation(q,kind,local.walls,local,false,height);
+ p.x+=part?.x||0;p.scale||=[1,1,1];p.top=p.z+mesh.top*p.scale[2];
+ p.protection=true;p.ceiling=height;return p;
+}
+// Fit a physical tube under the lowest soffit crossed by its span. Links are local IDs,
+// never a proximity guess. Electrical monitor associations do not become pipes.
+function zsWaterSpans(site,fixtures,base,draw){
+ const devices=site.devices||[],symbols=new Map(),seen=new Set(),linked=new Set();
+ for(const o of devices)if(zsWaterParts.has(o.glyph||o.type))symbols.set(o.id,o);
+ if(!symbols.size)return;
+ const ceiling=p=>site.roofAreas?.length?roofHeightAt(site,p.x,p.y):base;
+ const placed=fixtures?new Map(fixtures.map(o=>[o.id,o])):new Map();
+ const location=o=>{
+  if(!placed.has(o.id))placed.set(o.id,equipmentLocation(o,equipmentKind(o),site.walls,site,false,base));
+  return placed.get(o.id);
+ };
+ const outlet=(m,k,to)=>{
+  if(k==='fireTank'){
+   const a=Math.atan2(to.y-m.y,to.x-m.x);
+   return point(m.x+.866*Math.cos(a),m.y+.866*Math.sin(a),m.z-.62);
+  }
+  if(m.kind==='zs:pumpJockey'){
+   const a=Math.atan2(to.y-m.y,to.x-m.x);
+   return point(m.x+.15*Math.cos(a),m.y+.15*Math.sin(a),m.z-.16);
+  }
+  const port=k==='firePump'?[m.kind==='zs:pumpDiesel'?.47:.33,.31]:
+   ['fireValve','fireSprinklerSet'].includes(k)?[0,.41]:m.kind==='zs:upHead'?[0,-.025]:
+   ['zs:pendantHead','zs:mistHead'].includes(m.kind)?[0,.016]:[0,0];
+  return point(m.x+Math.cos(m.yaw)*port[0],m.y+Math.sin(m.yaw)*port[0],m.z+port[1]);
+ };
+ const legs=new Map();
+ const line=(a,b,id,steel=false,key,nipple=false)=>{
+  if(Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)>.001)draw(a,b,id,steel,ceiling,key,nipple);
+ };
+ const leg=(a,b,id)=>{
+  const old=legs.get(id);
+  if(!old){legs.set(id,{min:Math.min(a.z,b.z),max:Math.max(a.z,b.z),a});return}
+  old.max=Math.max(old.max,b.z);old.min=Math.min(old.min,b.z);
+ };
+ for(const [id,o] of symbols){
+  const links=(o.original||o).protection?.links;
+  if(!Array.isArray(links))continue;
+  for(const other of links){
+   const q=symbols.get(other);if(!q||o===q)continue;
+   const key=JSON.stringify([id,other].sort());if(seen.has(key))continue;
+   seen.add(key);linked.add(id);linked.add(other);
+   const t=o.glyph||o.type,u=q.glyph||q.type;
+   const a=outlet(location(o),t,location(q)),b=outlet(location(q),u,location(o));
+   let z=Math.min(ceiling(a),ceiling(b))-.2;
+   for(const r of roofRects(site)){
+    if(r.height-.2>=z)continue;
+    const x=1/(b.x-a.x||1e-12),y=1/(b.y-a.y||1e-12);
+    const u1=(r.x1-a.x)*x,u2=(r.x2-a.x)*x,v1=(r.y1-a.y)*y,v2=(r.y2-a.y)*y;
+    if(Math.max(0,Math.min(u1,u2),Math.min(v1,v2))<Math.min(1,Math.max(u1,u2),Math.max(v1,v2)))z=r.height-.2;
+   }
+   const fitting=k=>['fireTee','fireBend','fireGauge','fireRiser','fireSprinkler'].includes(k);
+   if(fitting(t))z=Math.min(z,a.z);
+   if(fitting(u))z=Math.min(z,b.z);
+   if(zsPlantParts.has(t)&&zsPlantParts.has(u))z=Math.min(z,Math.max(a.z,b.z));
+   // Offset the last short branch so the supply never covers the bulb.
+   const feed=(v,f,k,which)=>{
+    const span=Math.hypot(f.x-v.x,f.y-v.y),m=location(which);
+    if(span>.2&&m.kind==='zs:pendantHead'){
+     const x=v.x+.14*(f.x-v.x)/span,y=v.y+.14*(f.y-v.y)/span;
+     const elbow=point(x,y,v.z),root=point(x,y,z);
+     line(root,elbow,which.id,false,null,true);line(elbow,v,which.id,false,null,true);
+     return root;
+    }
+    const root=point(v.x,v.y,z);
+    if(k==='fireTank'||m.kind==='zs:pumpJockey')line(v,root,which.id);
+    else leg(v,root,which.id);
+    return root;
+   };
+   const start=feed(a,b,t,o),end=feed(b,a,u,q);
+   line(start,end,id,false,key);
+  }
+ }
+ // A grey support records a standalone fitting with no supply. Never add an
+ // artificial edge to the network or place a hanger through an upright bulb.
+ for(const [id,o] of symbols){
+  if(linked.has(id))continue;
+  const m=location(o);
+  if(!['zs:tee','zs:bend','zs:dial','zs:flow','zs:riser','zs:upHead'].includes(m.kind))continue;
+  const z=m.z-(m.kind==='zs:upHead'?.027:0);
+  const side=m.kind==='zs:riser'?0:m.kind==='zs:upHead'?.103:.085;
+  const x=m.x-Math.cos(m.yaw)*side,y=m.y-Math.sin(m.yaw)*side;
+  const top=point(x,y,ceiling(m));
+  const anchor=point(x,y,z);
+  if(side)line(point(m.x,m.y,z),anchor,id,true,null,true);
+  line(m.kind==='zs:riser'?point(x,y,0):anchor,top,id,true,null,!!side);
+ }
+ for(const [id,{min,max,a}] of legs){
+  const o=symbols.get(id),shaft=(o.glyph||o.type)==='fireRiser'&&(o.original||o).protection?.shaft;
+  line(point(a.x,a.y,shaft?0:min),point(a.x,a.y,shaft?ceiling(a):max),id);
+ }
+}
+function zsWaterHardware(site,items,base){
+ const compact=items.length>140,elbows=new Set();
+ const tube=(name,x,y,z,yaw,tilt,length)=>{
+  items.push({kind:'zs:'+name,x,y,z,yaw,tilt,overhead:false,waterPipe:true,scale:length?[length,1,1]:null});
+ };
+ zsWaterSpans(site,items,base,(a,b,id,steel,ceiling,key,nipple)=>{
+  const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,l=Math.hypot(dx,dy,dz);
+  const yaw=Math.atan2(dy,dx),tilt=Math.atan2(dz,Math.hypot(dx,dy));
+  const at=(t,kind,length)=>tube(kind,a.x+t*dx,a.y+t*dy,a.z+t*dz,yaw,tilt,length);
+  at(.5,nipple?(steel?'pipeRod':'pipeNipple'):steel?'pipeSteel':'pipeTube',l);
+  if(nipple&&steel&&dz&&!compact)tube('pipeCoupling',b.x,b.y,b.z-.009,0,Math.PI/2,.018);
+  if(compact||nipple||l<.21)return;
+  for(const t of [0,1]){
+   const v=t?b:a,key=[v.x,v.y,v.z].map(n=>n.toFixed(3)).join('/');
+   if(!elbows.has(key)){tube('pipeJoint',v.x,v.y,v.z,0,0);elbows.add(key)}
+   at(t?1-.083/l:.083/l,'pipeCoupling',.038);
+  }
+  if(dz||l<1.05)return;
+  // Sparse hanging supports for context only. They do not specify a fixing interval.
+  const n=Math.min(12,Math.ceil(l/2.8));
+  for(let i=0;i<n;i++){
+   const t=(i+.5)/n,x=a.x+t*dx,y=a.y+t*dy,z=a.z,h=ceiling({x,y})-z;
+   if(h<.05||h>.97)continue;
+   at(t,'pipeCoupling',.038);
+   tube('pipeRod',x,y,z+h*.5,0,Math.PI/2,h);
+   tube('pipeCoupling',x,y,z+h-.009,0,Math.PI/2,.018);
+  }
+ });
+}
+// Keep the linked pipe routes visible while orbiting, even in the lightweight pan view.
+const zsWaterCache=new WeakMap();
+function zsWaterRoutes(site,height){
+ if(site.parts)return site.parts.flatMap(q=>zsWaterRoutes(q.local,height).map(run=>({...run,ps:run.ps.map(p=>plotFloor(p,q))})));
+ if(!site.devices?.length)return [];
+ const old=zsWaterCache.get(site);
+ if(old?.base===height&&old.roofs===site.roofAreas&&old.devices===site.devices&&old.count===site.devices.length)return old.runs;
+ const runs=[];
+ zsWaterSpans(site,null,height,(a,b,id,steel,ceiling,key,nipple)=>runs.push({ps:[a,b],id,steel,key,nipple}));
+ zsWaterCache.set(site,{base:height,roofs:site.roofAreas,devices:site.devices,count:site.devices.length,runs});
+ return runs;
+}
+// Locate water at the physical bulb. Directional heads use the forward half of the
+// existing fictional wet area. This is visual practice, never an installation envelope.
+function zsSpraySource(o,site,at){
+ const k=equipmentKind(o),p=equipmentLocation(o,k,site.walls,site,true,2.4);
+ const side=k==='zs:sideHead',up=k==='zs:upHead',dx=Math.cos(p.yaw),dy=Math.sin(p.yaw);
+ return {id:o.id,name:o.name||'Sprinkler head',at,x:p.x+(side?.077*dx:0),y:p.y+(side?.077*dy:0),
+  z:p.z+(up?.076:side?0:-.076),...(side?{nx:dx,ny:dy}:{})};
+}
+/* End site-models.js */
+
 function zsModelHeight(k){return zsModelSpecs.get(k)?.height??null}
 function zsModelMount(k){return zsModelSpecs.get(k)?.mount||''}
 
@@ -26193,6 +27355,7 @@ function zsSurveyHousing(k,g){
    bar(p(i),p(i+1),r*.226,c);
   }
  };
+ if(zsProtectionHousing(k,{...g,bar,both,drum,disc,box,button,stripe,grille,ring,yellow,amber,navy}))return;
  if(['smokeSounder','smokeFlash','smokeRemote','heatSounder','heatFlash','heatRemote'].includes(k)){
   copy(k.startsWith('heat')?'heat':'smoke');
   round(0,0,0,[[.022,.102,rim],[.026,.118,white],[.045,.118,k.endsWith('Flash')?amber:k.endsWith('Remote')?silver:red],[.055,.12,white]],false,14);
@@ -26224,13 +27387,23 @@ function zsSurveyHousing(k,g){
   const r=k==='co2'?.077:.091,band=bands[k];
   round(0,0,0,[[-.30,r,black],[-.276,r,black],[-.258,r,red],[.08,r,red],[.133,r,band],[.201,r,red],[.244,.048,red],[.25,.025,wine]],false,12);
   b(0,0,.267,.058,.064,.045,silver);b(0,.045,.294,.037,.163,.019,black);
-  bar([0,.002,.289],[0,.118,.324],.015,red);disc(.033,0,.271,.026,.021,white,9);
+  bar([0,.002,.289],[0,.118,.324],.015,red);disc(.037,.032,.282,.016,.014,yellow,8);
+  if(k!=='co2'){
+   disc(.036,0,.265,.026,.023,dark,9);disc(.051,0,.265,.008,.019,white,9);
+   bar([.056,0,.265],[.056,-.009,.272],.003,black);
+  }
   stripe(r+.003,0,-.022,r*1.36,.154,white);stripe(r+.007,0,.025,r,.024,band);
   grille(r+.007,0,-.045,r,.048,3,silver);
-  bar([0,-.024,.27],[0,-.123,.215],.022,black);b(0,-.123,.076,.024,.024,.294,black);
-  if(k==='co2')round(0,-.123,-.092,[[-.08,.046,black],[.08,.017,dark]],false,10);
-  else b(0,-.123,-.11,.028,.032,.088,dark);
-  if(!support||support==='cabinet')b(-r,0,.096,support?.061:.034,.11,.11,wine);
+  const hose=[[0,-.021,.273],[0,-.089,.268],[0,-.116,.247],[0,-.125,.215]];
+  for(let j=1;j<hose.length;j++)bar(hose[j-1],hose[j],.021,black);
+  drum(0,-.125,.077,.292,.013,black,false,8);
+  b(0,-.104,.017,.032,.072,.019,wine);drum(0,-.125,.04,.026,.017,dark,false,8);
+  if(k==='co2')round(0,-.125,-.101,[[-.099,.047,black],[-.094,.045,black],[.084,.017,dark]],false,10);
+  else drum(0,-.125,-.11,.088,.018,dark,false,8);
+  if(!support||support==='cabinet'){
+   b(-r-.012,0,.06,.024,.082,.36,wine);b(-r+.01,0,.223,.05,.084,.021,wine);
+   for(const s of [-1,1])bar([-r-.007,0,.071],[-r*.52,s*.087,.071],.018,wine);
+  }
   return;
  }
  switch(k){
@@ -26597,6 +27770,7 @@ function zs3dFocus(layout,project,at,w,h,scale){
 
 function equipmentKind(o){
  if(zsPlanMarkers.has(o.glyph||o.type))return 'map:'+(o.glyph||o.type);
+ const variation=zsPartVariant(o);if(variation)return variation;
  const survey=zsModelSpecs.get(o.glyph||o.type);
  if(survey){
   const mount=o.original?.mount;
@@ -27714,6 +28888,7 @@ const overheadKinds=new Set(['smoke','heat','multi','omni','dome','sprinkler','s
 const cutDetectorKinds=new Set(['smoke','heat','multi','omni','sounderBase',
  'zs:smokeSounder','zs:smokeFlash','zs:smokeRemote','zs:heatSounder','zs:heatFlash','zs:heatRemote','zs:base','zs:cap']);
 function cutDetectorPose(o,site,wallH){
+ if(zsProtectionParts.has(o.glyph||o.type))return zsProtectionCutaway(o,site,wallH);
  const kind=equipmentKind(o),m=o.original?.mount;
  if(!cutDetectorKinds.has(kind)||m&&m.kind!=='ceiling')return null;
  const part=site.parts?.find(q=>o.x>=q.x&&o.x<=q.x+q.w&&o.y>=0&&o.y<=q.h);
@@ -27774,14 +28949,14 @@ function cutDetectorDrawing(p,project,pixelsPerMetre,pixelScale,az,el){
  // Small distant detectors become flat plan-view locator marks instead of
  // huge hanging models. At useful zoom the actual housing becomes visible.
  const size=art.width*pixelsPerMetre*pixelScale;
- const enlarge=size<4?0:Math.max(1,Math.min(2,9/size));
+ const enlarge=p.protection?1:size<4?0:Math.max(1,Math.min(2,9/size));
  const factor=pixelsPerMetre*enlarge;
  return {art,x,y,factor,width:art.width*factor,height:art.height*factor,left:x+art.left*factor,top:y+art.top*factor,flat:!enlarge,rx:3.3/pixelScale,ry:Math.max(.9,3.3*Math.sin(el))/pixelScale};
 }
 function cutDetectorSvg(p,project,s,screenScale,az,el,obj){
  const v=cutDetectorDrawing(p,project,s,screenScale,az,el);if(!v)return;
- const g=svg('g',{'data-detector-ceiling':obj.id,'data-ceiling-z':p.top,'pointer-events':'none'});
- if(v.flat)svg('ellipse',{cx:v.x,cy:v.y,rx:v.rx,ry:v.ry,fill:'#e8edf0',stroke:'#536674','stroke-width':.8/screenScale,'data-device-id':obj.id,'data-device-kind':p.kind},null,g);
+ const g=svg('g',{...(p.protection?{'data-installed-asset':obj.id,'data-installed-z':p.z}:{}),...(!p.protection||onCeiling(p)?{'data-detector-ceiling':obj.id,'data-ceiling-z':p.top}:{}),'pointer-events':'none'});
+ if(v.flat)svg('ellipse',{cx:v.x,cy:v.y,rx:v.rx,ry:v.ry,fill:p.protection?'#d84031':'#e8edf0',stroke:'#536674','stroke-width':.8/screenScale,'data-device-id':obj.id,'data-device-kind':p.kind},null,g);
  else svg('image',{href:v.art.url,x:v.left,y:v.top,width:v.width,height:v.height,'data-device-id':obj.id,'data-device-kind':p.kind},null,g);
  svg('title',{},obj.name||p.kind,g);
 }
@@ -27830,7 +29005,11 @@ function mountedFixture(o,kind,site,interior){
 const onCeiling=o=>o.overhead??overheadKinds.has(o.kind);
 const fixtureRadius=o=>equipmentMesh(o.kind).radius*(o.scale?Math.max(...o.scale):1);
 const fixtureTop=o=>equipmentMesh(o.kind).top*(o.scale?.[2]||1);
-function equipmentLocation(o,kind,walls,site,interior=false){
+function equipmentLocation(o,kind,walls,site,interior=false,base=interior?2.7:2.4){
+ const p=ordinaryEquipmentLocation(o,kind,walls,site,interior);
+ return zsProtectionParts.has(o.glyph||o.type)?zsSeatProtection(o,kind,site,interior,base,p):p;
+}
+function ordinaryEquipmentLocation(o,kind,walls,site,interior){
  if(o.original?.mount?.v===1)return mountedFixture(o,kind,site,interior);
  let x=o.x,y=o.y,yaw=(Number(o.rotation)||0)*rad;
  const tilt=(kind==='camera'||kind==='zs:dual')?-displayPitch(o)*rad:0;
@@ -27856,12 +29035,12 @@ function equipmentLocation(o,kind,walls,site,interior=false){
  }
  return {x,y,z:heightOf(o),kind,yaw,tilt,id:o.id};
 }
-function equipmentList(site,interior=false){
+function equipmentList(site,interior=false,base=interior?2.7:2.4){
  const items=[];
  for(const o of site.devices||[]){
   const kind=interior?wallEquipmentKind(o,site):equipmentKind(o);
   if(kind){
-   const fixture=equipmentLocation(o,kind,site.walls,site,interior);
+   const fixture=equipmentLocation(o,kind,site.walls,site,interior,base);
    if(wallPart(kind)){
     if(!o.original?.mount)wallMountCorner(fixture,site.walls,wallPart(kind));
     const lines=wallModelScreen(o,site)?.lines;
@@ -27871,6 +29050,7 @@ function equipmentList(site,interior=false){
    items.push(fixture);
   }
  }
+ zsWaterHardware(site,items,base);
  return items;
 }
 function equipmentFaces(item,emit){
@@ -28323,7 +29503,7 @@ function walkRoof(site,layout){
 }
 const walkHeadAt=(head,p)=>typeof head==='number'?head:head.at(p.x,p.y);
 function interiorCeiling(fixtures){
- return fixtures.reduce((n,o)=>Math.max(n,o.z+
+ return fixtures.reduce((n,o)=>o.waterPipe?n:Math.max(n,o.z+
   (onCeiling(o)||zsModelKinds.has(o.kind)?fixtureTop(o):fixtureRadius(o))),2.7);
 }
 // Join only the display geometry. Survey segments, collision checks,
@@ -29357,6 +30537,15 @@ function roomGPU(canvas){
   }
   for(const item of blocks)furnish(item,site,blocks.length>32);
   for(const item of fixtures){
+   // Bake all variable-length pipes in one stationary buffer instead of
+   // allocating an instance group per length. CPU replay uses the same poses.
+   if(item.waterPipe){
+    equipmentFaces(item,(rgb,n,poly)=>{
+     const col=rgb.map(v=>v/255);
+     for(let j=2;j<poly.length;j++)for(const k of [0,j-1,j])mesh.push(...poly[k],...col,...n,0);
+    });
+    continue;
+   }
    if(onCeiling(item)){
     const top=item.z+fixtureTop(item),seat=roof?.at(item.x,item.y)??h;
     const blade=item.kind==='zs:blade';
@@ -29517,6 +30706,7 @@ function roomGPU(canvas){
    deviceLayout=layout;
    for(const group of hardware.values())group.items=[];
    for(const o of layout.fixtures||[]){
+    if(o.waterPipe)continue;
     const key=o.kind+(o.scale?'@'+o.scale.join(','):'')+(o.wallLines?':'+o.id:'');
     let group=hardware.get(key);
     if(!group){
@@ -30050,7 +31240,9 @@ function roomGPU(canvas){
  }
  function fixtureLayout(){
   const fixtures=equipmentList({...site,devices},true);
-  return {fixtures,byId:new Map(fixtures.map(o=>[o.id,o])),units:devices.filter(walkStationKind)};
+  const units=devices.filter(walkStationKind),protection=devices.filter(zsInspectionPoint);
+  return {fixtures,byId:new Map(fixtures.filter(o=>!o.waterPipe).map(o=>[o.id,o])),units,
+   exploreUnits:units.concat(protection),plant:fixtures.filter(o=>['zs:pumpMotor','zs:pumpDiesel','zs:pumpJockey','zs:valveSet','zs:gateValve','zs:tank'].includes(o.kind))};
  }
  function floorLayout(){
   if(overhead)return {walls:site.walls.map(([a,b])=>({x:a.x,y:a.y,dx:b.x-a.x,dy:b.y-a.y}))};
@@ -30633,7 +31825,7 @@ function suggestedHeight(k){
  let batchStart=null,batchChoices=[],batchPicks=new Map(),batchBeds=[],batchLocked='',batchLimit=60;
  // Survey-only equipment can still be picked individually in the original tool.
  // Never auto-wire passive symbols when selecting a group of devices.
- const passiveTypes=new Set(['fireBeamReflector','fireSamplingCap','fireSprinklerHead','fireEvacChair',
+ const passiveTypes=new Set(['fireTank','fireBend','fireTee','fireRiser','fireMistNozzle','fireDoorCheck','fireBeamReflector','fireSamplingCap','fireSprinklerHead','fireEvacChair',
   'accessCylinder','accessCoordinator','cctvBracket','secDummy','routeId','routeSeal','routeChamber']);
  function batchDevice(o){
   const type=o.glyph||o.type;
@@ -31770,6 +32962,11 @@ function suggestedHeight(k){
   const radius=walk?.19:.35;
   return x>=radius&&y>=radius&&x<=site.w-radius&&y<=site.h-radius&&
    !layout.walls.some(w=>gap(x,y,w)<radius)&&(!walk||!blocks.some(b=>contains(b,x,y,.18)))&&
+   (!walk||!layout.plant?.some(m=>{
+    const shape=equipmentMesh(m.kind),c=Math.cos(m.yaw),s=Math.sin(m.yaw),u=x-m.x,v=y-m.y;
+    return Math.abs(u*c+v*s)<.18+Math.max(shape.back,shape.front)*(m.scale?.[0]||1)&&
+     Math.abs(v*c-u*s)<.18+shape.halfWidth*(m.scale?.[1]||1);
+   }))&&
    (!walk||!layout.units?.some(o=>{
     const m=layout.byId.get(o.id);
     if(!m)return false;
@@ -32004,12 +33201,13 @@ function liveDeviceLights(project,w,h,focal){
   return true;
  }
  function stationFace(o){
-  if(!walkStationKind(o))return liveHit(o);
+  const inspect=kit==='explore'&&zsInspectionPoint(o);
+  if(!walkStationKind(o)&&!inspect)return liveHit(o);
   const m=layout.byId.get(o.id);if(!m)return;
   const x=at.x-m.x,y=at.y-m.y,d=Math.hypot(x,y),dist=Math.hypot(d,m.z-1.55);
   if(dist>4||d<.035||cableHidden(m,d)||!stationSight(at,m))return;
-  if(x*Math.cos(m.yaw)+y*Math.sin(m.yaw)<d*.12)return;
-  return {o,m,dist,near:dist<=1.75};
+  if((!inspect||o.original?.mount?.wallId)&&x*Math.cos(m.yaw)+y*Math.sin(m.yaw)<d*.12)return;
+  return {o,m,dist,inspect,near:dist<=(inspect?2.55:1.75)};
  }
  // Move the viewer, never the installer's collision body. Use the same room,
  // cable mesh, light and wall mount as walking, including in software mode.
@@ -32060,7 +33258,7 @@ function liveDeviceLights(project,w,h,focal){
  }
 
  function locateStation(initial){
-  const units=layout.units;
+  const units=kit==='explore'?layout.exploreUnits:layout.units;
   if(!units.length){pitch=0;return;}
   const view=at;
   for(let j=0;j<units.length;j++){
@@ -32083,7 +33281,7 @@ function liveDeviceLights(project,w,h,focal){
   nearbyStations=[];stationAim=null;
   if(!overhead&&!flight&&kit!=='link'&&kit!=='wire'&&!walkLine&&!dlg.hasAttribute('data-fitting')){
    let best=Infinity;
-   for(const o of (exploring&&liveWalk?devices:layout.units)){
+   for(const o of (exploring?(liveWalk?devices:layout.exploreUnits):layout.units)){
     const hit=stationFace(o);if(!hit)continue;
     const p=project(hit.m);if(!p?.visible)continue;
     const face=wallPart(hit.m.kind);
@@ -32099,18 +33297,21 @@ function liveDeviceLights(project,w,h,focal){
   const ready=!!stationAim?.near;
   update('UseStation','hidden',!ready);
   dlg.toggleAttribute('data-near-station',ready);
-  if(ready)update('UseLabel','textContent',stationAim.live?liveButton(stationAim.live):stationIsPad(stationAim.o)?'Lean in · Keypad':'Lean in · Panel');
+  if(ready)update('UseLabel','textContent',stationAim.inspect?'Inspect · '+stationAim.o.name.slice(0,24):stationAim.live?liveButton(stationAim.live):stationIsPad(stationAim.o)?'Lean in · Keypad':'Lean in · Panel');
   if(!exploring)return;
   update('Save','disabled',false);update('Apply','disabled',true);
-  update('FindStation','hidden',!layout.units.length);
-  update('FindStation','textContent',layout.units.length>1?'Next unit':stationIsPad(layout.units[0]||{})?'Find keypad':'Find panel');
+  update('FindStation','hidden',!layout.exploreUnits.length);
+  update('FindStation','textContent',layout.exploreUnits.length>1?'Next unit':!layout.units.length?'Find asset':stationIsPad(layout.units[0]||{})?'Find keypad':'Find panel');
   const text=stationAim?stationAim.o.name+' · '+stationAim.dist.toFixed(1)+' m'+(ready?'':' · Move closer'):
-   layout.units.length?'Walk up and tap a panel or keypad':'Place a panel or keypad to use it here';
+   layout.exploreUnits.length>layout.units.length?'Move close and tap an asset to inspect':layout.units.length?'Walk up and tap a panel or keypad':'Place a panel or keypad to use it here';
   update('Tip','textContent',tip||text);
  }
  function useStation(o){
   if(!o||stationDialog.open||!dlg.open||flight||overhead||kit==='link'||kit==='wire'||walkLine||dlg.hasAttribute('data-fitting')||!stationFace(o)?.near)return;
   keys.clear();resetPad();look=stationDown=null;workGlove.apply();
+  if(kit==='explore'&&zsInspectionPoint(o)){
+   globalThis.zsProtection.inspect3d(o.original||o,site);dirty=true;return;
+  }
   if(!walkStationKind(o)){liveWalk?.trigger(liveByDevice.get(o));dirty=true;return;}
   openWalkStation(o,{leanView:{host:dlg,paint:leanWalkView(o),keySound:()=>liveTone(1260,940,.045,.013)},onClose(){
    if(!dlg.open)return;
@@ -36139,7 +37340,7 @@ function paintFirePOVFrame(frames){
  if(!r?.crowd){firePOV=false;firePOVVisibility();return;}
  const index=pilot?.index??Math.max(0,Number(el('FireFollowPerson').value)-1);
  const t=pilot?.t??fire.clock,ambientFrames=frames||fireAmbientReplay(r,t),lean=pilot?.lean;
- const at=lean?{...pilot}:pilot||ambientFrames[index];
+ const at=lean?{...pilot}:pilot||r.fpPlant||ambientFrames[index];
  if(!at)return;
  const rect=canvas.getBoundingClientRect();
  if(!rect.width||!rect.height)return;
@@ -36149,7 +37350,7 @@ function paintFirePOVFrame(frames){
  const scale=Math.min(1.6,Math.sqrt(pixelBudget/(rect.width*rect.height)));
  const w=Math.round(rect.width*scale),h=Math.round(rect.height*scale);
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
- const jump=!pilot&&r.crowd[index]?.windowJump;
+ const jump=!pilot&&!r.fpPlant&&r.crowd[index]?.windowJump;
  const sceneTime=jump?t-jump.at:-Infinity,sequence=sceneTime>=0;
  const finish=sequence&&at.status==='hospitalised';
  const animate=el('WindowScene').checked&&!uiReducedMotion&&!fireFigureMotionQuery.matches;
@@ -36606,7 +37807,7 @@ function paintFirePOVFrame(frames){
   }
  }
  const air=localSmoke>=.68?'Dense smoke':localSmoke>=.38?'Thickening smoke':localSmoke>0?'Light haze':'Clear';
- const message=[pilot?'Practice':'','Person '+(index+1),part?.local.name||(!pilot&&layout.floor),
+ const message=[pilot?'Practice':'',r.fpPlant&&!pilot?'Plant room':'Person '+(index+1),part?.local.name||(!pilot&&layout.floor),
   pane?'Window '+pane.window+(finish?' · Hospitalised':''):at.stair?'On a linked stair':'',pilotStatus,air,r.opening?'Before the incident':fireT(t),pilot&&t>=r.duration?'End frame':''].filter(Boolean).join(' · ');
  if(el('FirePOVStatus').textContent!==message)el('FirePOVStatus').textContent=message;
  const percent=String(Math.round(localSmoke*100));
@@ -36614,6 +37815,7 @@ function paintFirePOVFrame(frames){
 }
 
 function fireStop(reset=true){
+ if(reset)systemsClose();
  if(reset)clearReview('fire');
  if(pilot)pilotLeave(false);
  if(reset){sceneCaption();fire.paintedPeople=null;paintFireDamage(null,null);}
@@ -37032,6 +38234,7 @@ function fireHighlights(r,summary){
  }else root.append('No door or stair queue recorded.');
 }
 function fireReviewPaint(){
+ systemsDisplay();
  const r=fire.run;if(!r?.crowd)return;
  fireFlowUi();
  const seek=el('FireSeek'),t=fire.clock,follow=Number(el('FireFollowPerson').value),f=follow?fireAmbientReplay(r,t)[follow-1]:null;
@@ -37095,6 +38298,7 @@ function paintStairSmoke(r){
 function drillHidden(node,value){if(node.hidden!==!!value)node.hidden=!!value;}
 function drillText(node,value){if(node.textContent!==value)node.textContent=value;}
 function paintFireTimeline(){
+ systemsDisplay();
  cePaint();
  paintPracticePanel();
  const r=fire.run,clock=el('FireClock'),list=el('FireTimeline');
@@ -39019,6 +40223,230 @@ function fireSeekTo(t){
  if(fire.raf)cancelAnimationFrame(fire.raf);fire.raf=0;
  r.running=true;r.finished=false;r.paused=true;r.opening=null;fire.clock=restrict(t,0,r.duration);fireFollowCamera();paintFireRun();fireUi();
 }
+/* Begin protection-replay.js */
+// Fire Systems Replay uses the current fire field, matrix and crowd clock.
+// The equipment monitor is a fictional sequence, separate from the installed records.
+function systemsNetwork(site){
+ const items=(site.devices||[]).map(o=>o.original||o);
+ if(site.project===currentProject&&!site.parts&&!site.demo){
+  const net=zsProtection.buildingNetwork(items,site.fpScenario||'normal');
+  // The separate historical head-only example still has its assumed feed.
+  if(site.fpSystems)net.active=true;
+  return net;
+ }
+ return ProtectionCore.network(items,site.fpScenario);
+}
+const systemsUI=(()=>{
+ const {elem,button,note,grid}=zsProtection,bar=elem(el('Stage'),'div'),events=elem(document.body,'dialog');
+ bar.id='fpBar';bar.hidden=true;events.id='fpEvents';events.setAttribute('aria-label','Fire Systems Replay');
+ const status=elem(bar,'span'),seek=elem(bar,'input');seek.type='range';seek.step='.1';seek.min='0';seek.setAttribute('aria-label','Systems time');
+ const play=button(bar,'Pause',()=>{firePauseReview();display()},'fpGo');
+ button(bar,'−5 s',()=>seekTo(fire.clock-5));
+ const speed=button(bar,'2×',()=>{
+  const r=fire.run;
+  r.playback=({'.5':1,'0.5':1,1:2,2:4,4:.5})[r.playback]||1;
+  fire.last=performance.now()-fire.clock*1000/r.playback;speed.textContent=r.playback+'×';
+ });
+ const camera=button(bar,'Inside',()=>{firePOVToggle(!firePOV);display()});
+ const plant=button(bar,'Plant',()=>plantView());
+ button(bar,'Events',()=>timeline());
+ const hide=button(bar,'×',()=>{bar.hidden=true;if(fire.run)fire.run.fpShow=false});hide.setAttribute('aria-label','Hide replay strip');
+ const show=button(el('ReviewDrawer')||el('DrillDrawer'),'Fire Systems Replay',()=>{
+  if(fire.run?.crowd){fire.run.fpShow=true;threeDrawer(null);display()}
+ });
+ show.hidden=true;
+ seek.oninput=()=>seekTo(+seek.value);
+ function seekTo(t){fireSeekTo(t);display()}
+ function close(){bar.hidden=show.hidden=true;if(events.open)events.close()}
+ function plantView(){
+  const r=fire.run,p=model.devices.find(x=>x.type==='firePump'&&x.original?.protection?.drive!=='jockey')||model.devices.find(x=>x.type==='fireTank');
+  if(!p)return;
+  const choices=[];
+  for(let j=0;j<16;j++){
+   const a=2*Math.PI*j/16,q=point(p.x+Math.cos(a)*3.45,p.y+Math.sin(a)*3.45);
+   if(q.x<.4||q.y<.4||q.x>model.w-.4||q.y>model.h-.4||fireSegmentBlocked(q,p))continue;
+   const clear=Math.min(...model.devices.filter(o=>['fireTank','firePump','fireSprinklerSet'].includes(o.type)).map(o=>Math.hypot(o.x-q.x,o.y-q.y)));
+   choices.push({...q,angle:Math.atan2(p.y-q.y,p.x-q.x),score:clear+q.y*.2});
+  }
+  const best=choices.sort((a,b)=>b.score-a.score)[0];
+  if(!best){locate(p);return}
+  firePOVResetLook();firePOVPitch=-.17;r.fpPlant=best;firePOVToggle(true);display();
+ }
+ function locate(o){
+  if(!o||!Number.isFinite(o.x+o.y)||!fire.sceneProject)return;
+  if(firePOV)firePOVToggle(false);
+  el('FireFollowPerson').value='';
+  const [x,y]=fire.sceneProject(point(o.x,o.y,.7));fitZoom(2.5,{x,y});
+  scene.querySelector('#fpLocator')?.remove();
+  const ring=svg('circle',{cx:x,cy:y,r:10,fill:'#ffcd531c',stroke:'#ffad32','stroke-width':1.7,'pointer-events':'none'},null,scene);
+  ring.id='fpLocator';setTimeout(()=>ring.remove(),2800);
+ }
+ function history(r,net){
+  const rows=[],equipment=model.devices,first=type=>equipment.find(o=>o.type===type),panel=first('panel'),controller=first('firePumpControl');
+  function add(at,kind,text,asset){if(Number.isFinite(at)&&at<=r.duration)rows.push({at,kind,text,asset})}
+  add(0,'Source','Practice fire begins',fire.origin);
+  if(model.fpFindr)add(0,'Input','FINDR · '+model.fpFindr.toUpperCase()+' alarm',panel);
+  for(const x of r.impacts)add(x.at,'Input',x.name+' · '+(x.manual?'call point':'detection'),x.device);
+  if(r.alarm!==null){
+   const t=r.alarm;
+   add(t,'Status',panel?'Fire panel in alarm':'Alarm cue · panel unplaced',panel||r.impacts[0]?.device);
+   if(!r.matrix)for(const door of model.doors.filter(o=>o.fireDoor)){
+    const q=point((door.a.x+door.b.x)/2,(door.a.y+door.b.y)/2);
+    add(t,'Command','Release fire door',q);add(t,'Model','Door closure assumed · no contact feedback',q);
+   }
+   for(const o of equipment){
+    const raw=o.original||o,detail=raw.protection||{};
+    const action=({fireSmokeDamper:'Move smoke damper to practice position',fireDamper:'Close damper',fireLiftInterface:'Request lift recall',fireOutput:detail.role==='access'?'Request access release':'',fireLightBulkhead:'Simulated mains loss · emergency light requested'})[o.type];
+    if(action){
+     add(t+1,'Command',action,o);
+     add(t+3,detail.unavailable?'Fault':'Response',detail.unavailable?o.name+' · no feedback':o.name+' · fictional acknowledgement',o);
+    }
+    if(o.type==='routeSeal'){
+     const gap=zsProtection.review(raw);
+     add(t+2,'Boundary',o.name+(gap?' · check continuity, possible smoke path':' · inspection recorded, verify evidence'),o);
+    }
+   }
+  }
+  if(controller?.original?.protection?.unavailable)add(0,'Supervisory','Controller unavailable in this exercise',controller);
+  if(r.matrix)for(const e of r.matrix.events){
+   if(e.kind==='input')continue;
+   const b=r.matrix.bindings.get(e.target),d=b?.door;
+   add(e.at,e.kind,e.text,b?.at||d&&point((d.a.x+d.b.x)/2,(d.a.y+d.b.y)/2)||panel);
+  }
+  const wet=r.field.sprinklers,seen=new Set();
+  for(const head of wet?.blocked||[])add(head.at,'Supervisory','Heat at head · no connected supply path',equipment.find(o=>o.id===head.id));
+  for(const head of wet?.events||[]){
+   const feed=net.supplied.get(head.id),pump=feed?.pump;
+   add(head.at,'Heat',head.name+' · head opens, water flowing',head);
+   if(!pump||seen.has(pump.id))continue;
+   seen.add(pump.id);
+   const p=equipment.find(o=>o.id===pump.id),drive=pump.protection?.drive||'electric';
+   add(head.at,'Demand','Pressure index falling · tank path available',controller||p);
+   add(head.at+.5,'Command',drive+' pump start requested',controller||p);
+   add(head.at+1.5,'Response',drive+' pump running · simulated feedback',p||controller);
+   if(feed.flow){
+    add(head.at+1,'Input','Flow switch operated',equipment.find(o=>o.id===feed.flow.id));
+    if(panel&&first('fireSprinklerInterface'))add(head.at+2,'Monitor','Fire panel · sprinkler flow indication',panel);
+   }
+  }
+  for(const a of r.crowd||[])if(a.outcome==='exit')add(a.ended,'Evacuation','Occupant reached exit',a.frames?.at(-1));
+  if(wet?.extinguishedAt!=null)add(wet.extinguishedAt,'Field','Flame front contained in this exercise',fire.origin);
+  return rows.sort((a,b)=>a.at-b.at);
+ }
+ function read(r,t){
+  const net=r.fpNet??=systemsNetwork(model);
+  const wet=r.field.sprinklers,flow=(wet?.events||[]).filter(x=>x.at<=t),blocked=(wet?.blocked||[]).filter(x=>x.at<=t);
+  const pumps=[...new Set(flow.filter(x=>x.at+1.5<=t).map(x=>net.supplied.get(x.id)?.pump).filter(Boolean))];
+  const demand=flow.length,index=net.pumps.length?(demand?Math.max(0,(pumps.length?94:75)-demand*4):100):null;
+  const outside=(r.crowd||[]).filter(a=>a.outcome==='exit'&&a.ended<=t).length;
+  return {demand,index,pumps,blocked:blocked.length,outside,net};
+ }
+ function display(){
+  const r=fire.run;
+  show.hidden=!r?.crowd||!model?.fpSystems;
+  bar.hidden=show.hidden||r.fpShow===false||!!pilot;
+  if(bar.hidden)return;
+  const t=fire.clock,k=Math.floor(t*10);
+  if(r.fpTick===k&&r.fpView===firePOV&&r.fpPaused===r.paused&&r.fpFinished===r.finished)return;
+  r.fpPaused=r.paused;r.fpFinished=r.finished;
+  const m=read(r,t);
+  seek.max=r.duration;seek.value=t;play.textContent=r.finished?'Restart':r.paused?'Play':'Pause';speed.textContent=r.playback+'×';
+  camera.textContent=firePOV?'Plan':'Inside';plant.hidden=!model.devices.some(o=>o.type==='fireTank'||o.type==='firePump');
+
+  r.fpTick=k;r.fpView=firePOV;
+  const drive=m.pumps[0]?.protection?.drive||'electric';
+  const pressure=m.index==null?'no main':'P '+m.index+'%';
+  const message=m.blocked?'No flow · '+m.blocked+' dry':m.pumps.length?drive+' running':m.demand?'Demand':r.alarm!=null&&t>=r.alarm?'Alarm':'Standby';
+  status.textContent=t.toFixed(1)+'s · '+message+' · '+m.demand+' flowing · '+pressure+' · '+m.outside+'/'+r.crowd.length+' out';
+  if(r.fpWater!=null&&m.demand>r.fpWater&&!r.paused)zsProtection.sound('water');r.fpWater=m.demand;
+ }
+ const titles={normal:'As connected',isolated:'Valves isolated',backup:'Diesel only'};
+ function timeline(){
+  const r=fire.run;if(!r)return;seekTo(fire.clock);events.replaceChildren();
+  const m=read(r,fire.clock);
+  button(events,'Close',()=>events.close(),'fpClose');elem(events,'small','Practice · '+titles[model.fpScenario]);
+  elem(events,'h2','Fire Systems Replay');
+  const card=elem(events,'div','','fpCard');
+  elem(card,'small','Plant monitor · '+fire.clock.toFixed(1)+' s');
+  elem(card,'h2',(m.index==null?'—':m.index+'%')+' pressure index');
+  note(m.demand+' head'+(m.demand===1?'':'s')+' flowing · '+m.blocked+' without supply · '+m.net.pumps.length+' main pumps available',card);
+  for(const p of m.net.nodes.values())if(p.type==='firePump')note([p.reference,p.protection?.drive||'electric',m.net.blocked(p)?'Unavailable':m.pumps.includes(p)?'Running':p.protection?.drive==='jockey'?'Pressure maintenance only':m.net.pumps.includes(p)?'Ready':'No supply'].filter(Boolean).join(' · '),card);
+  if(model.fpAuto)note('Practice routing · alarm → evacuation, door release and any placed AOV. Outputs are fictional. Site rules may differ.',card);
+  note('Each flowing head adds one demand unit. The pressure index is fictional. No hydraulic calculation, sizing or physical pressure.',card);
+  const scenario=grid(events);
+  for(const [key,label] of Object.entries(titles))if(key!==model.fpScenario)button(scenario,'Run · '+label,()=>{events.close();run(key,model.fpFindr)});
+  const compare=button(events,'Compare scenarios',()=>{
+   const current=model.fpScenario,other=current==='isolated'?'normal':'isolated';
+   try{
+    model.fpScenario=other;
+    const trial=fireCalc();model.fpScenario=current;
+    trial.fpNet=systemsNetwork({...model,fpScenario:other});
+    const pair=grid(events);compare.after(pair);compare.hidden=true;
+    for(const [title,sim] of [[current,r],[other,trial]]){
+     const card=elem(pair,'div','','fpCard'),s=read(sim,sim.duration);
+     elem(card,'small',titles[title]);
+     note(s.demand+' flowing · '+s.blocked+' dry',card);
+     note(s.pumps.length+' running · '+s.outside+' outside',card);
+     note(sim.field.sprinklers?.extinguishedAt!=null?'Flame front contained':'No simulated containment',card);
+    }
+   }finally{model.fpScenario=current}
+  },'fpGo');
+  note('Same start and seed. End-of-run results are illustrative. Tap a time to pause at the asset. Commands and feedback appear separately.',events);
+  const rows=r.fpRows??=history(r,m.net);
+  for(const e of rows)button(events,e.at.toFixed(1)+' s · '+e.kind+' · '+e.text,()=>{
+   events.close();seekTo(e.at);if(e.asset)locate(e.asset);else fitZoom(1,zoomCenter());
+  },e.kind==='Fault'||e.kind==='Supervisory'?'fpFlag':'');
+  if(!events.open)events.showModal();events.scrollTop=0;
+ }
+ async function run(scenario='normal',findr=''){
+  if(!img||!planScaleCalibration()||state.layers?.building===false||state.layers?.symbols===false){
+   uiToast('Calibrate the floor and show building and symbols first.','warn');return;
+  }
+  const prior=d.open&&model?.fpSystems?fire.run?.trialSeed:null;
+  open(false);model.fpSystems=true;model.fpScenario=scenario;model.fpFindr=findr||zsProtection.consume();
+  const head=drillSprinklerHeads(model)[0],origin=head||model.devices.find(o=>fireDetails(o));
+  if(!origin||!fireHasMarks(model)||drillSprinklerHeads(model).length>drillSprinklerMax){
+   threeDrawer('Drill');el('FireStatus').textContent='Replay needs a detector or head, an exit and up to eight heads on a calibrated floor. Use Fire systems → Create Mill Lane for guided practice.';return;
+  }
+  el('FireSmoke').value='advanced';el('FireSprinklers').checked=!!head;
+  el('FireFollowSigns').checked=el('FireCrowd').checked=true;
+  el('FirePeopleCount').value='5';el('FirePlayback').value='2';el('FireLength').value='120';el('FireDelay').value='3';el('FireSpeed').value='2.4';
+  fire.trialSeed=prior??73;fire.repeatSeedOnce=true;fire.show=false;
+  const setup=()=>{
+   fire.origin=point(origin.x,origin.y);
+   fire.route=fireScatterStarts(model,12).filter(p=>deltaFire(p,fire.origin)>1.1).slice(0,5);
+   const starts=[point(7.4,5.8),point(10,6.9),point(12.1,4.5),point(14,7.8),point(11,3.1)];
+   if(state.practiceSite&&model.floor===state.floors[0].id&&model.w===16&&model.h===10&&starts.every(p=>fireStartSpotClear(p)&&deltaFire(p,fire.origin)>.9))fire.route=starts;
+   fireUi();
+  };
+  setup();
+  if(ce&&!ce.doc.rules.length&&ce.site.items.length&&ce.site.items.length<65){
+   const targets=ce.site.items.filter(o=>o.type==='area'&&o.zone==='*'||o.type==='vent'&&ce.bindings.get(o.id)?.placed||o.type==='doors'&&ce.bindings.get(o.id)?.door);
+   ce.doc.rules=targets.map(o=>({...DrillMatrix.rule(),when:'panel',zone:'panel',input:'*',after:0,action:({area:'evacuate',vent:'open',doors:'doors'})[o.type],target:o.id}));
+   if(ce.doc.rules.length){
+    ceEdit(true);el('CeEnable').checked=true;el('CeEnable').onchange();
+    model.fpAuto=true;
+    for(const o of model.devices)if(o.original?.protection?.unavailable&&o.type.startsWith('fireAov'))el('CeVentFault').value=ceKey('vent',model.floor,'device:'+o.id);
+    setup();
+   }
+  }
+  if(ce?.doc.rules.length&&!model.fpAuto){
+   try{DrillMatrix.validate(ce.doc,ce.site,el('PracticePanelModel').value);el('CeEnable').checked=true;el('CeEnable').onchange();setup()}
+   catch{threeDrawer('Drill');el('FireStatus').textContent='Check the saved cause and effect rules before running.';return}
+  }
+  draw();await el('FireRun').onclick();
+  if(!fire.run?.crowd){threeDrawer('Drill');return}
+  if(panelFloatKind==='fire')closeFloatingPanel();
+  const r=fire.run;r.opening=null;fire.last=performance.now();
+  threeDrawer(null);fitZoom(1,zoomCenter());display();
+ }
+ return {run,display,close,history,read};
+})();
+function systemsDisplay(){systemsUI.display()}
+function systemsClose(){systemsUI.close()}
+globalThis.zsSystemsRun=systemsUI.run;
+/* End protection-replay.js */
+
 function fireBind(){
  wireFindrTrainer('fire');
  wireFindrTrainer('intruder');
@@ -41189,12 +42617,21 @@ function draw(){
    }
   }
  }
+ const waterRoutes=zsWaterRoutes(model,wallH);
+ if(waterRoutes.length){
+  const pipeScale=Math.max(.084*s,1.65/screenScale);
+  for(const run of waterRoutes){
+   const outline=run.steel?'#345166':'#872135',stroke=run.steel?'#a7cad5':'#e34a37';
+   const styles=run.nipple?[[stroke,.4]]:waterRoutes.length>240?[[stroke,1]]:[[outline,1],[stroke,.67],['#ffeac9',.13]];
+   for(const [color,factor] of styles)shape('polyline',run.ps,{fill:'none',stroke:color,'stroke-linecap':'round','stroke-width':pipeScale*factor,'pointer-events':'none','data-protection-pipe':run.id});
+  }
+ }
  let activeIcon;
  const showDeviceLabel=planDimensions&&!selectedWall3d&&!model.overview&&!person&&!walkLocked()&&!(isFire()&&fire.run);
  for(const obj of model.devices){
   const fitted=cutDetectorPose(obj,model,wallH);
   const mount=!fitted&&!model.parts&&obj.original?.mount?.v===1&&equipmentKind(obj)?mountedFixture(obj,equipmentKind(obj),model,false):null;
-  const height=fitted?.top??mount?.z??heightOf(obj),known=valid(obj.survey3d?.height,.01,60),p=mount||point(obj.x,obj.y,height),[x,y]=project(p),camera=obj.type==='camera',active=obj.id===selected;
+  const height=fitted?.protection?fitted.z:fitted?.top??mount?.z??heightOf(obj),known=valid(obj.survey3d?.height,.01,60),p=mount||point(fitted?.x??obj.x,fitted?.y??obj.y,height),[x,y]=project(p),camera=obj.type==='camera',active=obj.id===selected;
   if(active&&mount&&!model.approx){
    const m=obj.original.mount,c=Math.cos(mount.yaw),n=Math.sin(mount.yaw),w=m.widthM,l=m.accessM;
    const front=equipmentMesh(mount.kind).front*(mount.scale?.[0]||1);
@@ -41715,7 +43152,7 @@ function update(){
  const o=model.devices.find(o=>o.id===selected);if(!o||model.parts||walkLocked()||fire.run?.running)return;
  const val=(id,min,max)=>{const n=el(id).valueAsNumber;return valid(n,min,max)?n:undefined;};
  if(isFire())fireStop();else invalidateDeviceTest();
- cameraPovKey='';cameraRoom=null;firePOVGeometry.delete(model);
+ cameraPovKey='';cameraRoom=null;firePOVGeometry.delete(model);zsWaterCache.delete(model);
  delete o.roofZ;o.survey3d={...o.survey3d,height:val('Height',.01,60),basis:el('Basis').value,tilt:val('Tilt',-89,89),vfov:val('VFov',1,170)};
  if(demoEquipment.has(o))showTrialDevice();
  el('SaveResult').textContent=model.demo?'':'Preview only until saved.';
