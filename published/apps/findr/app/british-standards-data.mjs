@@ -23,11 +23,11 @@ export const references={
  ico:['ICO · Data protection and video surveillance','https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/cctv-and-video-surveillance/guidance-on-video-surveillance-including-cctv/how-can-we-comply-with-the-data-protection-principles-when-using-surveillance-systems/','Regulator guidance · under review'],
  access:['BS EN 60839-11-1:2013 · Electronic access control requirements',bsi+'alarm-and-electronic-security-systems-electronic-access-control-systems-system-and-components-requirements','Published'],
  accessGuide:['BS EN 60839-11-2:2015 · Electronic access control applications',bsi+'alarm-and-electronic-security-systems-electronic-access-control-systems-application-guidelines','Published'],
- doors:['BS 7273-4:2015+A1:2021 · Fire-related door release',bsi+'code-of-practice-for-the-operation-of-fire-protection-measures-actuation-of-release-mechanisms-for-doors-3','Published'],
+ doors:['BS 7273-4:2015+A2:2023 · Fire-related door release',bsi+'code-of-practice-for-the-operation-of-fire-protection-measures-actuation-of-release-mechanisms-for-doors-4','Published'],
  sprinkler:['BS EN 12845:2015+A2:2026 · Automatic sprinkler systems',bsi+'fixed-firefighting-systems-automatic-sprinkler-systems-design-installation-and-maintenance-4','Published'],
  residential:['BS 9251:2021 · Domestic and residential sprinklers',bsi+'fire-sprinkler-systems-for-domestic-and-residential-occupancies-code-of-practice-1','Published'],
  position:['BS 5306-8:2023 · Extinguisher selection and positioning',bsi+'fire-extinguishing-installations-and-equipment-on-premises-selection-and-positioning-of-portable-fire-extinguishers-code-of-practice-1','Published'],
- service:['BS 5306-3:2017 · Extinguisher commissioning and maintenance',bsi+'fire-extinguishing-installations-and-equipment-on-premises-commissioning-and-maintenance-of-portable-fire-extinguishers-code-of-practice-1','Published'],
+ service:['BS 5306-3:2017 · Extinguisher commissioning and maintenance',bsi+'fire-extinguishing-installations-and-equipment-on-premises-commissioning-and-maintenance-of-portable-fire-extinguishers-code-of-practice-1','Published · under review'],
  draft:['Draft BS 9996 · Integrated fire safety systems','https://standardsdevelopment.bsigroup.com/projects/2024-01505','Draft · not published'],
  draftFia:['FIA · BS 9996 consultation dates','https://www.fia.uk.com/news/bsi-opens-consultation-process-focused-on-bs-9996.html','Consultation announcement'],
 };
@@ -91,10 +91,10 @@ export const units=[
 ]},
 { id:'doors',title:'Access control and fire interfaces',brief:'Test the actual door response rather than just a relay or reader.',notes:[
 'BS EN 60839-11-1 covers electronic access control system and component requirements. Part 11-2 is the applications reference.',
-'BS 7273-4:2015+A1:2021 concerns electrical arrangements for fire-related door release. A held-open fire door may need to release and shut, while a different door may need to unlock. Check which output and response the approved cause-and-effect schedule requires.',
+'BS 7273-4:2015+A2:2023 concerns electrical arrangements for fire-related door release. A held-open fire door may need to release and shut, while a different door may need to unlock. Check which output and response the approved cause-and-effect schedule requires.',
 'For authorised tests, record the stimulus, what each affected door actually did, any limitations and whether normal service was restored. A relay indication alone cannot establish that the door achieved the expected state.'
 ],refs:['access','accessGuide','doors'],questions:[
- q('What is the main reference here for the electrical arrangements that actuate a door release in a fire?','BS 7273-4:2015+A1:2021','BS EN 62676-4:2015','BS 9518:2021','Part 4 of BS 7273 addresses electrical release, unlock and opening arrangements in its scope.','doors'),
+ q('What is the main reference here for the electrical arrangements that actuate a door release in a fire?','BS 7273-4:2015+A2:2023','BS EN 62676-4:2015','BS 9518:2021','Part 4 of BS 7273 addresses electrical release, unlock and opening arrangements in its scope.','doors'),
  q('The cause-and-effect schedule says a held-open fire door should release and close. The panel indicates the output operated, but the door stays open. What do you record?','Expected end-to-end action did not occur; record and escalate','Passed because the panel output lit','Passed because the reader accepted a fob','The result is judged by the actual scheduled response, not by an intermediate indication.','doors'),
  q('You are choosing a starting reference for electronic access control system and component requirements. Which fits?','BS EN 60839-11-1:2013','BS 8629:2019+A1:2023','BS 5306-3:2017','Part 11-1 covers access control requirements; Part 11-2 is the companion applications guide.','access','accessGuide')
 ]},

@@ -50,8 +50,8 @@ add('field-cast-zfp-service', 'Check before a device search',
 add('cf3000', 'Find the supervisor log',
   'You’ve got a report of an earlier fault. Switch to supervisor practice, then look under Others for the log. Which entry is at the top?',
   'Check the time and the event type together. A restore can appear above the fault that led to it. Read both before you describe the sequence.');
-add('taktis', 'Unlock the device view',
-  'Try the level two practice role. Find View Devices and check which group you’re looking at before you start searching for a particular detector.',
+add('taktis', 'Check the device view',
+  'You’re already at level two. Tap View Devices on the panel. Is the list grouped by loop or by zone?',
   'Now look at how the list is grouped. If a detector seems to be missing, check the loop or zone you’re viewing before you draw a conclusion.');
 add('simplex-4100es-colour field-simplex-color-system-info', 'Locate System Info',
   'You’re on the colour display. You need a report, so open Menu and find System Info. Which heading tells you that you’re in the right place?',
@@ -67,8 +67,8 @@ add('main-scantronic-ion', 'Identify the installer menu',
   'You want to compare a zone reading with an earlier event. Use the installer card and confirm the code. What’s the first menu you can see?',
   'You’re in the installer menu. Keep the two checks separate. A reading tells you about this moment. A log entry tells you what the system recorded earlier.');
 add('main-orisec-cp', 'Check the user route',
-  'A door chime sounded earlier. Can you open the user menu with your practice card? Start by reading the options you’ve got at this level.',
-  'You’re in the user menu. If the door is closed now, its current state won’t tell you when it opened. That’s a good reason to check the chime log.');
+  'The caretaker needs to know what the front door is reporting. Open the user menu with your practice card. Check the heading before you move.',
+  'You’re in the user menu. For a live reading, scroll to System tests and open View Zone Status. For a past event, start in the logs instead.');
 add('main-menvier-mseries', 'Start in the engineer menu',
   'A colleague needs to pick up a check where you left off. Use the engineer practice card, then read the first heading and option as if you were on the phone.',
   'You’ve opened the engineer menu. Give your colleague the starting menu as well as the option you’re looking for. That makes a wrong turn much easier to spot.');

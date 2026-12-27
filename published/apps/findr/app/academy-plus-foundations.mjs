@@ -3,6 +3,9 @@
 const customer='practice-role:al2';
 const task=(keys,aim)=>[keys,aim,aim];
 const manual='Honeywell Gent · Vigilon Plus operating instructions 4188-1098, issue 3';
+// Erase existing text using the cursor and Del on the practice keyboard.
+// The two fixtures start with the cursor at the first character.
+const erase=text=>('label-right '.repeat(text.length)+'delete '.repeat(text.length)).trim();
 const save='menu f2 f4 enter f4 f3 f2';
 
 export const foundations=[
@@ -84,15 +87,15 @@ export const foundations=[
    {title:'Read or change?',body:'Info is where we look things up. Set Up holds settings and label changes. Control deals with operations such as enabling and disabling. Test/Eng covers checks and engineering menus. A directory enquiry only needs Info.'},
    {title:'Follow the words above the keys',body:'The same F key can mean something different after each press. The <etc> prompt turns the page. Menu exits a menu or abandons an unfinished entry. Quit, where shown, also takes us back to status.'},
    {title:'One interface, several connections',body:'An interface links other equipment to the system. Each input or output (I/O) line can have its own label. For this job the schedule says line 2 on device 21, loop 2. Check the name of each field before entering its number.'},
-   {title:'Take a shortcut once you know the route',body:'In FINDR, Shortcuts can open a label enquiry on the same practice panel. You still supply the numbers. These are learning aids. On the Plus itself, look for Label on the next page of Info.'}
+   {title:'Read a zone name from the panel',body:'Open Menu and choose Info. Turn the page to find Label. Turn the page inside Label to find Zone, then check that the panel asks for a zone number.'}
   ],
-  source:manual+', pp. 20, 29–31. The exercise assumes no printer. Shortcuts and the two fitted loops belong to FINDR.',
+  source:manual+', pp. 20, 29–31. The exercise assumes no printer. The two fitted loops belong to FINDR.',
   demo:{setup:customer,brief:'Check workshop device 21 on loop 2, its zone and the label on line 2.',steps:[
    ['menu f3','Choose Info for a read-only enquiry. We’ve got Active and Historic here. Label is one page further on.'],
    ['f4 f2','Turn the page using <etc> and choose Label. F2 now offers IO Line and F3 offers Device.'],
    ['f3 digit-2 digit-1','Choose Device and key in 21. Check you can see both digits. Del removes a mistyped digit.'],
    ['f2 digit-2 f2','Follow Loop, enter 2 and confirm. Read Workshop interface and Zone 2. Make a note of both.'],
-   ['f4 shortcut:zone','Quit and try FINDR’s Zone label shortcut. It takes us straight to the number field.'],
+   ['f4 menu f3 f4 f2 f4 f1','Quit, then open Menu and choose Info. Turn the page, select Label, turn the page again and choose Zone.'],
    ['digit-2 f2','Read zone 2. The directory says DEMO WORKSHOP. Device and area agree.'],
    ['f4 menu f3','Quit and go back to Info. We still need to identify the individual connection.'],
    ['f4 f2 f2','Return to Label and choose IO Line. The first prompt wants the line number this time.'],
@@ -102,8 +105,8 @@ export const foundations=[
    ['menu','Leave the report. Check the status screen has returned and Power is still the only lamp lit.']
   ]},
   solo:{setup:customer,brief:'The next enquiry covers the stores and the workshop plant. Check the stores sensor and its zone, then identify a different line on the workshop interface.',steps:[
-   task('shortcut:device digit-7 f2 digit-2 f2','Look up device 7 on loop 2.'),
-   task('f4 shortcut:zone digit-3 f2','Read the name of zone 3.'),
+   task('menu f3 f4 f2 f3 digit-7 f2 digit-2 f2','Look up device 7 on loop 2.'),
+   task('f4 menu f3 f4 f2 f4 f1 digit-3 f2','Read the name of zone 3.'),
    task('f4 menu f3 f4 f2 f2 digit-1 f2 digit-2 digit-1 f2 digit-2 f2','Identify line 1 on device 21, loop 2.'),
    task('menu','Leave the directory and return to normal status.')
   ]},
@@ -121,10 +124,10 @@ export const foundations=[
   lesson:[
    {title:'Choose the right piece of text',body:'A device label names a single point. An I/O label describes one connection. A zone names the area. Local identifies the panel itself on a network. Custom is a message on the normal display, for example a service contact.'},
    {title:'Check the old name first',body:'Under Set Up, the practice UserCode prompt accepts the separate Enter key. No code is needed here. Look on the next page for Modify → Label. Device and IO Line are here. Turn the page again for Zone, Local and Custom.'},
-   {title:'Work on a draft',body:'The keyboard overwrites from the cursor. A short name can leave part of the old one behind. Use FINDR’s Clear to start clean, the arrows to move, or Del to correct. Quit abandons the draft. The separate Enter key accepts it.'},
+   {title:'Work on a draft',body:'The keyboard overwrites from the cursor. A short name can leave part of the old one behind. Use the right arrow to reach the end. Press Del once for each old character. Quit abandons the draft. The separate Enter key accepts it.'},
    {title:'Keep acceptance and saving separate',body:'An accepted name can already appear in the directory. Use the separate Save in Set Up, then read it back through Info. Save is blocked during a disablement. Stop and report the restriction. Never remove protection measures just to save a label.'}
   ],
-  source:manual+', pp. 23, 29–35. The manual describes panel memory and customer access requirements. Here Save affects only the fictional exercise. Clear is a FINDR aid.',
+  source:manual+', pp. 23, 29–35. The manual describes panel memory and customer access requirements. Here Save affects only the fictional exercise.',
   demo:{setup:customer,brief:'The signed schedule now says BAY4 for the heat detector at loop 1, address 18. Leave the zone name alone.',steps:[
    ['menu f2 f4','Open Set Up and choose UserCode. Check that you’re looking at the practice access screen.'],
    ['enter f4','Confirm the practice role with the separate Enter key. Turn the page to find both Modify and Save.'],
@@ -133,20 +136,20 @@ export const foundations=[
    ['f4 f3','Turn back and choose Device. The new name belongs to just one point.'],
    ['digit-1 digit-8 f2','Enter address 18. Read the next prompt carefully. It wants the loop.'],
    ['digit-1 f2','Select loop 1 and read the existing Workshop heat detector text. That matches our schedule.'],
-   ['label-clear','Clear the draft. Check the cursor has returned to the start and there’s no old text left.'],
+   [erase('Workshop heat detector'),'Move right to the end of the name. Use Del to remove each character, including spaces. Check the cursor returns to the start.'],
    ['letter:B letter:A letter:Y digit-4','Type BAY4. Read all four characters back before committing. You can still quit at this point.'],
    ['enter','Accept with the separate Enter key. The normal screen returns. There’s one more job before we check the name.'],
    ['menu f2 f4 enter','Go back through Set Up and confirm the same practice role. This is where we save the accepted text.'],
    ['f4 f3','On the next page choose Save. Read the confirmation screen carefully. This covers the practice clock and labels.'],
    ['f2','Confirm using the Enter prompt over F2. We’ve now saved the accepted name in this exercise.'],
-   ['shortcut:device','Use the Device label shortcut to open a fresh enquiry. Check the title before typing.'],
+   ['menu f3 f4 f2 f3','Open Menu, then Info. Turn the page, choose Label and select Device. Check the title before typing.'],
    ['digit-1 digit-8 f2 digit-1 f2','Look up device 18 on loop 1 again. Compare BAY4 with the schedule and check that zone 2 is unchanged.']
   ]},
   solo:{setup:customer,brief:'A separate schedule renames the stores area. Change only the zone 3 label to STORES. Save it and verify it in the directory.',steps:[
-   task('shortcut:edit f4 f1 digit-3 f2','Open the existing zone 3 label for editing.'),
-   task('label-clear letter:S letter:T letter:O letter:R letter:E letter:S enter','Accept the exact zone name STORES.'),
+   task('menu f2 f4 enter f4 f1 f1 f4 f1 digit-3 f2','Open the existing zone 3 label for editing.'),
+   task(erase('DEMO STORES')+' letter:S letter:T letter:O letter:R letter:E letter:S enter','Accept the exact zone name STORES.'),
    task(save,'Save the accepted label in the exercise.'),
-   task('shortcut:zone digit-3 f2','Read back zone 3 in the directory.')
+   task('menu f3 f4 f2 f4 f1 digit-3 f2','Read back zone 3 in the directory.')
   ]},
   checks:[
    {q:'You’ve typed over the wrong point and the draft is still open. What now?',answers:['Quit and recheck the address','Accept it and move on','Save the whole directory'],correct:0,why:'Quit discards the open draft. Check the approved schedule before starting again.'},

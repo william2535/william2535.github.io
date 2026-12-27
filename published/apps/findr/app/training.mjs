@@ -1,19 +1,20 @@
+import {isFixture} from './academy-demo.mjs';
 import {assessmentCard} from './academy-achievement.mjs';
 import {captureStudyScroll,restoreStudyScroll} from './academy-scroll.mjs';
 import {panelRecordingId,recordingSlot} from './academy-recording-route.mjs';
 import {courseLabel,compactHeading,icon,createRail,knowledgeRail} from './academy-catalogue.mjs';
-import {createLessonTutor,lessonRecap} from './academy-tutor.mjs?findr_release=0.47.61';
+import {createLessonTutor,lessonRecap} from './academy-tutor.mjs?findr_release=0.47.62';
 import {canAsk,setbacks,encouragement,threshold,hintDock} from './academy-practice.mjs';
 import {demoHint} from './academy-demo.mjs';
 import {createVisit,refresher} from './academy-visit.mjs';
 import {voiceButton} from './academy-voice.mjs';
-import {academy,legacyId,modules,plus} from './academy-plus.mjs?findr_release=0.47.61';
+import {academy,legacyId,modules,plus} from './academy-plus.mjs?findr_release=0.47.62';
 import {createRelay,renderRelay} from './xp-relay.mjs?findr_release=relay-bonus';
 import {settleRelay} from './xp-relay-engine.mjs?findr_release=relay-bonus';
 import {createWorkshop} from './xp-workshop.mjs';
 import {caseInput,caseExport} from './revision-casework.mjs?findr_release=case-note-export';
-import {createSchemeRevision} from './scheme-revision.mjs?findr_release=0.47.61';
-import {createStandardsCourse} from './british-standards.mjs?findr_release=0.47.61';
+import {createSchemeRevision} from './scheme-revision.mjs?findr_release=0.47.62';
+import {createStandardsCourse} from './british-standards.mjs?findr_release=0.47.62';
 import {CASE_SKINS,drawCaseReward,createCaseCabinet} from './xp-cases.mjs?findr_release=metal-finishes';
 import {mountTargetRoom} from './xp-fps.mjs?findr_release=metal-finishes';
 import {createCargoCabinet} from './xp-cargo.mjs?findr_release=range-and-road';
@@ -1071,9 +1072,9 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  function board(task,snapshot,{readonly=false,locked=false}={}){
   const v=simulationView(task,snapshot),t=getSimulator(task.simulator.id),controls=controlsFor(task,snapshot);
   const fire=renderFireFace(t,snapshot,controls,readonly||locked||disabled());
-  const visual=fire||t.courseFace?.(snapshot,controls,readonly||locked||disabled()),choices=controls.filter(c=>c.kind==='choice'&&!fire?.mounted.has(c.id)),navigation=controls.filter(c=>c.kind==='navigation'&&!visual?.mounted.has(c.id)),numbers=controls.filter(c=>c.kind==='number'&&!visual?.mounted.has(c.id));
+  const visual=fire||t.courseFace?.(snapshot,controls,readonly||locked||disabled()),choices=controls.filter(c=>c.kind==='choice'&&!visual?.mounted.has(c.id)&&(!visual||isFixture(c.id))),navigation=visual?[]:controls.filter(c=>c.kind==='navigation'&&!visual?.mounted.has(c.id)),numbers=visual?[]:controls.filter(c=>c.kind==='number'&&!visual?.mounted.has(c.id));
   const control=c=>`<button type="button" data-training-key="${esc(c.id)}" class="training-panel-key ${c.selected?'is-selected':''}" ${readonly||locked||disabled()||c.disabled?'disabled':''} ${c.selected?'aria-pressed="true"':''}>${esc(c.label)}</button>`;
-  return `<section class="training-panel" tabindex="0" aria-label="${esc(t.title)} course simulator" data-training-simulator="${esc(t.id)}"><header><span>${esc(t.title)}</span><small>FICTIONAL TRAINING</small></header><div class="training-panel-indicators">${(v.indicators||[]).map(i=>`<span class="${i.active?'is-on':''}"><i aria-hidden="true" style="--lamp:${i.color==='amber'?'#ffbf00':['red','green','yellow'].includes(i.color)?i.color:'#ffe02e'}"></i>${esc(i.label)}${i.active&&i.pattern==='flashing'?' (flashing)':''}</span>`).join('')}${(v.counters||[]).map(([label,count])=>`<span><b>${esc(count)}</b> ${esc(label)}</span>`).join('')}</div><div class="training-board-visual ${fire?'is-fire':visual?'is-keypad':''}">${visual?visual.face:`<div class="${v.displayType==='led-only'?'training-led-readout':'training-lcd'}" aria-live="polite" aria-atomic="true"><h3>${esc(v.title)}</h3><div class="training-display-lines">${v.lines.map((line,i)=>`<p class="${v.selectedRow===i?'is-selected':''}">${esc(line)}</p>`).join('')}</div>${v.current&&!v.lines.includes(v.current)?`<p class="training-display-current">${esc(v.current)}</p>`:''}</div>${panelReference(t)}`}</div>${v.note&&!v.lines.includes(v.note)?`<p class="training-simulator-observation" role="status"><span>Simulator response</span>${esc(v.note)}</p>`:''}${!readonly?`<div class="training-panel-choices">${choices.map(control).join('')}</div>${navigation.length?`<div class="training-panel-navigation">${navigation.map(control).join('')}</div>`:''}${numbers.length?`<details class="training-number-pad"><summary>Number keys</summary><div>${numbers.map(control).join('')}</div></details>`:''}`:''}<p class="training-panel-note">${readonly?'Last panel display for this question.':locked?'Your completed panel state.':'Touch the controls or focus the panel to use your keyboard.'} ${fire?'Original FINDR simulator · touch layout adapted · fictional training.':visual?'FINDR keypad · read-only simulation.':(t.changesFixture?'Adapted controls · fictional fixture only.':'Adapted controls · read-only simulation.')}</p></section>`;
+  return `<section class="training-panel" tabindex="0" aria-label="${esc(t.title)} course simulator" data-training-simulator="${esc(t.id)}"><header><span>${esc(t.title)}</span><small>FICTIONAL TRAINING</small></header><div class="training-panel-indicators">${(v.indicators||[]).map(i=>`<span class="${i.active?'is-on':''}"><i aria-hidden="true" style="--lamp:${i.color==='amber'?'#ffbf00':['red','green','yellow'].includes(i.color)?i.color:'#ffe02e'}"></i>${esc(i.label)}${i.active&&i.pattern==='flashing'?' (flashing)':''}</span>`).join('')}${(v.counters||[]).map(([label,count])=>`<span><b>${esc(count)}</b> ${esc(label)}</span>`).join('')}</div><div class="training-board-visual ${fire?'is-fire':visual?'is-keypad':''}">${visual?visual.face:`<div class="${v.displayType==='led-only'?'training-led-readout':'training-lcd'}" aria-live="polite" aria-atomic="true"><h3>${esc(v.title)}</h3><div class="training-display-lines">${v.lines.map((line,i)=>`<p class="${v.selectedRow===i?'is-selected':''}">${esc(line)}</p>`).join('')}</div>${v.current&&!v.lines.includes(v.current)?`<p class="training-display-current">${esc(v.current)}</p>`:''}</div>${panelReference(t)}`}</div>${v.note&&!v.lines.includes(v.note)?`<p class="training-simulator-observation" role="status"><span>Simulator response</span>${esc(v.note)}</p>`:''}${!readonly?`<div class="training-panel-choices">${visual&&choices.length?'<small>Simulated device</small>':''}${choices.map(control).join('')}</div>${navigation.length?`<div class="training-panel-navigation">${navigation.map(control).join('')}</div>`:''}${numbers.length?`<details class="training-number-pad"><summary>Number keys</summary><div>${numbers.map(control).join('')}</div></details>`:''}`:''}<p class="training-panel-note">${readonly?'Last panel display for this question.':locked?'Your completed panel state.':'Touch the controls or focus the panel to use your keyboard.'} ${fire?'Original FINDR simulator · touch layout adapted · fictional training.':visual?(t.changesFixture?'FINDR simulator · fictional exercise.':'FINDR keypad · read-only simulation.'):(t.changesFixture?'Adapted controls · fictional fixture only.':'Adapted controls · read-only simulation.')}</p></section>`;
  }
  function lesson(c){
   c=getSessionCourse(state(),c);
@@ -1358,7 +1359,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   if(id==="@general"){
    app.innerHTML='<section class="training-page"><p role="status">Opening your lesson…</p></section>';
    try{
-    if(!['eml','extinguishers'].includes(view))throw Error('Choose a general course.');
+    if(!['eml','fire','cctv','intruder','access','extinguishers'].includes(view))throw Error('Choose a general course.');
     const {mountGeneral}=await import('./academy-general.mjs');
     if(token===epoch&&active())generalCleanup=mountGeneral(app,view);
    }catch(error){
@@ -1373,7 +1374,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    if(courseId===academy.id){
     if(!c)throw Error('The Vigilon Plus course pack is missing. Finish updating FINDR and try again.');
     if(pending)throw Error('Save your open training changes before starting the academy.');
-    const [{mountAcademy},{renderPanel},credits]=await Promise.all([import('./academy-player.mjs?findr_release=0.47.61'),import('./academy-plus-panel.mjs?findr_release=0.47.61'),refreshQuizCredits()]);
+    const [{mountAcademy},{renderPanel},credits]=await Promise.all([import('./academy-player.mjs?findr_release=0.47.62'),import('./academy-plus-panel.mjs?findr_release=0.47.62'),refreshQuizCredits()]);
     if(token!==epoch)return;
     if(credits)quizCredits=credits;
     academyPlayer=mountAcademy({app,course:c,modules,adapter:plus,renderPanel,initial:progress,save:saveAcademy,

@@ -87,7 +87,7 @@
       "title": "Gent Vigilon: Walk test, logs and device labels",
       "trainerId": "gent-vigilon-service",
       "scope": "Classic Gent Vigilon EN 4/6-loop panel, EN54 V4-style Test/Eng menus in the July 2015 manuals. A two-loop fictional site is fitted. This is not the BS commissioning-mode procedure, Vigilon Plus, Nano or SenTRI ONE.",
-      "adaptation": "The exact FINDR classic Vigilon face and engine are used inside this course. The role shortcut enters a fictional engineer session without displaying a credential. Demo sensor and cycle buttons are explicitly simulated inputs, not physical panel buttons. Test-cycle timing advances only when you choose the demo-cycle control; no live equipment, output wiring or external system is connected.",
+      "adaptation": "The exact FINDR classic Vigilon face and engine are used inside this course. Use the keypad and the displayed FINDR practice code for the fictional engineer session. Demo sensor and cycle buttons are explicitly simulated inputs, not physical panel buttons. Test-cycle timing advances only when you choose the demo-cycle control; no live equipment, output wiring or external system is connected.",
       "durationMinutes": 35,
       "sourceIds": [
         "gent-map105",
@@ -120,7 +120,7 @@
               "guide": [
                 "Use Menu On/Off and choose Test/Eng.",
                 "Select UserCode.",
-                "Choose Use FINDR practice engineer role; don’t enter real credentials."
+                "Key in the displayed FINDR practice code and press Enter. Never enter a real code."
               ],
               "simulator": {
                 "id": "gent-vigilon-service",
@@ -172,7 +172,7 @@
               "correctOptionId": "c",
               "answerFeedback": {
                 "a": "This role cannot reach a real site. It only changes the isolated training panel’s access state.",
-                "b": "No default password is being taught. The labelled shortcut grants a fictional training role."
+                "b": "The code on the display belongs only to this fictional exercise."
               }
             },
             {
@@ -192,7 +192,7 @@
               "guide": [
                 "Use Menu On/Off and choose Test/Eng.",
                 "Select UserCode.",
-                "Choose Use FINDR practice engineer role; don’t enter real credentials.",
+                "Key in the displayed FINDR practice code and press Enter. Never enter a real code.",
                 "Page <etc> to the first Test option.",
                 "In the Test submenu choose Test again.",
                 "Choose On, type 1 on the panel and use the displayed F2 Enter."
@@ -397,7 +397,7 @@
               "guide": [
                 "Use Menu On/Off and choose Test/Eng.",
                 "Select UserCode.",
-                "Choose Use FINDR practice engineer role; don’t enter real credentials.",
+                "Key in the displayed FINDR practice code and press Enter. Never enter a real code.",
                 "Page <etc> to the first Test option.",
                 "In the Test submenu choose Test again.",
                 "Choose On, type 1 on the panel and use the displayed F2 Enter.",
@@ -516,13 +516,13 @@
               "guide": [
                 "Use Menu On/Off and choose Test/Eng.",
                 "Select UserCode.",
-                "Choose Use FINDR practice engineer role; don’t enter real credentials.",
+                "Key in the displayed FINDR practice code and press Enter. Never enter a real code.",
                 "Page <etc> to the first Test option.",
                 "In the Test submenu choose Test again.",
                 "Choose On, type 1 on the panel and use the displayed F2 Enter.",
                 "Trigger the fictional reception sensor using the FINDR practice control.",
                 "Use Complete demo cycle and restore sensor.",
-                "Return to Test/Eng if the current menu closed and reselect the practice role if needed.",
+                "If the menu closed, return to Test/Eng, choose UserCode and enter the displayed practice code again.",
                 "Follow both Test options, choose Off, type 1 and use the displayed F2 Enter."
               ],
               "simulator": {
@@ -1104,13 +1104,13 @@
           "guide": [
             "Use Menu On/Off and choose Test/Eng.",
             "Select UserCode.",
-            "Choose Use FINDR practice engineer role; don’t enter real credentials.",
+            "Key in the displayed FINDR practice code and press Enter. Never enter a real code.",
             "Page <etc> to the first Test option.",
             "In the Test submenu choose Test again.",
             "Choose On, type 1 on the panel and use the displayed F2 Enter.",
             "Trigger the fictional first-floor sensor using the FINDR practice control.",
             "Use Complete demo cycle and restore sensor.",
-            "Return to Test/Eng if the current menu closed and reselect the practice role if needed.",
+            "If the menu closed, return to Test/Eng, choose UserCode and enter the displayed practice code again.",
             "Follow both Test options, choose Off, type 1 and use the displayed F2 Enter."
           ],
           "simulator": {
@@ -1199,7 +1199,7 @@
           "wrongFeedback": "Check the selected zone, whether its input is normal, whether Test is off, and which Historic entry you opened. A closed menu or an older restoration does not satisfy this handover.",
           "hint": "Finish the test itself before using Historic to read its record.",
           "guide": [
-            "Open Menu On/Off → Test/Eng → UserCode and select the labelled FINDR practice engineer role.",
+            "Open Menu On/Off → Test/Eng → UserCode. Key in the displayed FINDR practice code and press Enter.",
             "Use <etc> → Test → Zone → On; enter the requested zone number and select Enter.",
             "Trigger the named fictional sensor, then complete the demo cycle and restore it.",
             "Return through Test/Eng to Zone → Off; enter the same zone and select Enter.",
@@ -1306,13 +1306,13 @@
             "guide": [
               "Use Menu On/Off and choose Test/Eng.",
               "Select UserCode.",
-              "Choose Use FINDR practice engineer role; don’t enter real credentials.",
+              "Key in the displayed FINDR practice code and press Enter. Never enter a real code.",
               "Page <etc> to the first Test option.",
               "In the Test submenu choose Test again.",
               "Choose On, type 1 on the panel and use the displayed F2 Enter.",
               "Trigger the fictional reception sensor using the FINDR practice control.",
               "Use Complete demo cycle and restore sensor.",
-              "Return to Test/Eng if the current menu closed and reselect the practice role if needed.",
+              "If the menu closed, return to Test/Eng, choose UserCode and enter the displayed practice code again.",
               "Follow both Test options, choose Off, type 1 and use the displayed F2 Enter."
             ],
             "simulator": {
@@ -1469,7 +1469,7 @@
             "wrongFeedback": "Check the selected zone, whether its input is normal, whether Test is off, and which Historic entry you opened. A closed menu or an older restoration does not satisfy this handover.",
             "hint": "Finish the test itself before using Historic to read its record.",
             "guide": [
-              "Open Menu On/Off → Test/Eng → UserCode and select the labelled FINDR practice engineer role.",
+              "Open Menu On/Off → Test/Eng → UserCode. Key in the displayed FINDR practice code and press Enter.",
               "Use <etc> → Test → Zone → On; enter the requested zone number and select Enter.",
               "Trigger the named fictional sensor, then complete the demo cycle and restore it.",
               "Return through Test/Eng to Zone → Off; enter the same zone and select Enter.",
@@ -1571,7 +1571,7 @@
             "title": "Gent Vigilon: Walk test, logs and device labels",
             "trainerId": "gent-vigilon-service",
             "scope": "Classic 2015 full-size four/six-loop Vigilon. Fictional engineer access, a single Zone 1 demo test, read-only logs and label lookup. Not Vigilon Plus, Compact or Nano.",
-            "adaptation": "Uses the real FINDR Vigilon fascia. The practice role replaces PIN entry. The Test route follows the detailed p105 diagram; the p81 narrative abbreviates the order. Demo trigger, accelerated restore and one local zone are FINDR adaptations. No live device add, disablement or configuration.",
+            "adaptation": "Uses the real FINDR Vigilon fascia. Enter the displayed practice code on the keypad. The Test route follows the detailed p105 diagram; the p81 narrative abbreviates the order. Demo trigger, accelerated restore and one local zone are FINDR adaptations. No live device add, disablement or configuration.",
             "durationMinutes": 35,
             "sourceIds": [
               "gent-map105",
@@ -1604,7 +1604,7 @@
                     "guide": [
                       "Use Menu On/Off and choose Test/Eng.",
                       "Select UserCode.",
-                      "Choose Use FINDR practice engineer role; don’t enter real credentials."
+                      "Key in the displayed FINDR practice code and press Enter. Never enter a real code."
                     ],
                     "simulator": {
                       "id": "gent-vigilon-service",
@@ -1636,7 +1636,7 @@
                     "guide": [
                       "Use Menu On/Off and choose Test/Eng.",
                       "Select UserCode.",
-                      "Choose Use FINDR practice engineer role; don’t enter real credentials.",
+                      "Key in the displayed FINDR practice code and press Enter. Never enter a real code.",
                       "Page <etc> to the first Test option.",
                       "In the Test submenu choose Test again.",
                       "Choose On, type 1 on the panel and use the displayed F2 Enter."
@@ -1857,7 +1857,7 @@
                     "guide": [
                       "Use Menu On/Off and choose Test/Eng.",
                       "Select UserCode.",
-                      "Choose Use FINDR practice engineer role; don’t enter real credentials.",
+                      "Key in the displayed FINDR practice code and press Enter. Never enter a real code.",
                       "Page <etc> to the first Test option.",
                       "In the Test submenu choose Test again.",
                       "Choose On, type 1 on the panel and use the displayed F2 Enter.",
@@ -1897,13 +1897,13 @@
                     "guide": [
                       "Use Menu On/Off and choose Test/Eng.",
                       "Select UserCode.",
-                      "Choose Use FINDR practice engineer role; don’t enter real credentials.",
+                      "Key in the displayed FINDR practice code and press Enter. Never enter a real code.",
                       "Page <etc> to the first Test option.",
                       "In the Test submenu choose Test again.",
                       "Choose On, type 1 on the panel and use the displayed F2 Enter.",
                       "Trigger the fictional reception sensor using the FINDR practice control.",
                       "Use Complete demo cycle and restore sensor.",
-                      "Return to Test/Eng if the current menu closed and reselect the practice role if needed.",
+                      "If the menu closed, return to Test/Eng, choose UserCode and enter the displayed practice code again.",
                       "Follow both Test options, choose Off, type 1 and use the displayed F2 Enter."
                     ],
                     "simulator": {
@@ -2421,13 +2421,13 @@
                 "guide": [
                   "Use Menu On/Off and choose Test/Eng.",
                   "Select UserCode.",
-                  "Choose Use FINDR practice engineer role; don’t enter real credentials.",
+                  "Key in the displayed FINDR practice code and press Enter. Never enter a real code.",
                   "Page <etc> to the first Test option.",
                   "In the Test submenu choose Test again.",
                   "Choose On, type 1 on the panel and use the displayed F2 Enter.",
                   "Trigger the fictional reception sensor using the FINDR practice control.",
                   "Use Complete demo cycle and restore sensor.",
-                  "Return to Test/Eng if the current menu closed and reselect the practice role if needed.",
+                  "If the menu closed, return to Test/Eng, choose UserCode and enter the displayed practice code again.",
                   "Follow both Test options, choose Off, type 1 and use the displayed F2 Enter."
                 ],
                 "simulator": {
@@ -2509,13 +2509,13 @@
                   "guide": [
                     "Use Menu On/Off and choose Test/Eng.",
                     "Select UserCode.",
-                    "Choose Use FINDR practice engineer role; don’t enter real credentials.",
+                    "Key in the displayed FINDR practice code and press Enter. Never enter a real code.",
                     "Page <etc> to the first Test option.",
                     "In the Test submenu choose Test again.",
                     "Choose On, type 1 on the panel and use the displayed F2 Enter.",
                     "Trigger the fictional reception sensor using the FINDR practice control.",
                     "Use Complete demo cycle and restore sensor.",
-                    "Return to Test/Eng if the current menu closed and reselect the practice role if needed.",
+                    "If the menu closed, return to Test/Eng, choose UserCode and enter the displayed practice code again.",
                     "Follow both Test options, choose Off, type 1 and use the displayed F2 Enter."
                   ],
                   "simulator": {

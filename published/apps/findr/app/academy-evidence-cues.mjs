@@ -80,7 +80,7 @@ export const phrases={
   'evidence|door-related|cause-and-effect test|pass',
   'authorised input|expected output|door state|schedule|physical outcome|limitations|restoration',
   'BS EN 60839-11-1|electronic access control|component requirements|Part 11-2|applications reference',
-  'BS 7273-4:2015+A1:2021|electrical arrangements|fire-related door release|held-open fire door|release and shut|different door|unlock|output|response|cause-and-effect schedule',
+  'BS 7273-4:2015+A2:2023|electrical arrangements|fire-related door release|held-open fire door|release and shut|different door|unlock|output|response|cause-and-effect schedule',
   'authorised tests|stimulus|affected door|limitations|normal service|relay indication|expected state',
   'initiating event|controlled door|physical state|normal service|escape door|held-open fire door|different actions|approved design|test permissions|unlock|shut',
   'scheduled scenario|alarm indication|output command|physical movement|final state|fire-resisting door|output success|diagnostic evidence|end-to-end test|not passed|life-safety interface|authority',

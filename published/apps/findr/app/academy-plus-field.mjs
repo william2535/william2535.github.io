@@ -1,5 +1,5 @@
 // Fictional service exercises. Every setup, demonstration and target runs through
-// trainer.press (or the engine's own shortcut), including the handover below.
+// trainer.press, including the handover below.
 import {routes} from './training-adapters/vigilon-plus-service.mjs';
 import {accessLesson} from './academy-access-lessons.mjs';
 
@@ -49,15 +49,15 @@ export const field = [
       ]
     },
     solo: {
-      setup: 'practice-role:al2 demo-scenario:service',
+      setup: 'demo-scenario:service',
       brief: 'This visit covers reception, zone 1. The separate output brief covers the master alarms and sector 5 on loop 2. Record and clear an input, then restore both.',
       steps: [
-        ['practice-role:al3', 'Engineer practice role selected.', 'Choose the appropriate practice role for engineering work.'],
+        ['practice-role:al3', 'Engineer practice role selected.', 'Open the door. Use the keypad to enter the engineering practice code.'],
         acknowledge,
-        ['shortcut:zone-test f2 digit-1 f2', 'Zone 1 in test.', 'Put only the reception zone in test.'],
+        ['menu f4 f4 enter f4 f2 f4 f2 digit-1 f2', 'Zone 1 in test.', 'Put only the reception zone in test.'],
         ['demo-strike:1', 'Reception detector response.', 'Record a detector response there.'],
         ['f1 digit-1 f2', 'No zones still in test.', 'End reception’s test.'],
-        ['shortcut:control f2 f4 f4 f2 f2', 'Master only.', 'Start the separate output exercise with the master selection.'],
+        ['menu menu f1 f4 enter f2 f4 f4 f2 f2', 'Master only.', 'Start the separate output exercise with the master selection.'],
         ['f2 f4 f1 digit-5 f2 digit-2 f2', 'Master and 2:5 selected.', 'Add the agreed sector on the correct loop.'],
         ['demo-isolation-input', 'Input active.', 'Record the simulated input.'],
         ['demo-clear-input', 'Input cleared.', 'Clear that input.'],
@@ -108,11 +108,11 @@ export const field = [
       brief: 'Take loop 1 through the same exercise. The drawing ends with reception optical at address 12 and workshop heat at 18.',
       steps: [
         acknowledge,
-        ['shortcut:loop f2 digit-1 f2', 'Loop 1 stopped.', 'Stop only the agreed practice loop.'],
+        ['menu f4 f4 enter f1 f2 digit-1 f2', 'Loop 1 stopped.', 'Stop only the agreed practice loop.'],
         ['f1 digit-1 f2', 'Loop 1 starting.', 'Request allocation of that loop.'],
         ['demo-loop-started:1', 'Started observed.', 'Observe the first progress indication.'],
         ['demo-loop-complete:1', 'Completion observed.', 'Confirm completion in the simulation.'],
-        ['shortcut:map digit-1 f3 f3', 'Map row 2.', 'Find reception optical on the drawing’s loop map.'],
+        ['menu menu f3 f4 f4 enter f3 digit-1 f3 f3', 'Map row 2.', 'Find reception optical on the drawing’s loop map.'],
         ['f3', 'Map row 3.', 'Compare the last map entry with the workshop heat detector.'],
         verify
       ]
@@ -145,7 +145,7 @@ export const field = [
         ['digit-1 f2 f3', 'Go back one event from the newest record. There’s the 10:30 lost device again.'],
         ['f3', 'At 09:08 the earlier condition cleared. That happened before the current fault, so it cannot clear the later report.'],
         ['f3', 'At 09:02 we can see a previous lost device at the same point. A repeat symptom is worth reporting.'],
-        ['shortcut:device digit-7 f2 digit-2 f2', 'Check the device label for address 7 on loop 2. Stores optical in zone 3 fits the report. A name alone cannot prove communication.'],
+        ['menu menu f3 f4 f2 f3 digit-7 f2 digit-2 f2', 'Check the device label for address 7 on loop 2. Stores optical in zone 3 fits the report. A name alone cannot prove communication.'],
         ['f4', 'Back at home, both lamps remain on. We’ve gathered evidence and left the selections alone.']
       ]
     },
@@ -153,7 +153,7 @@ export const field = [
       setup: 'practice-role:al2 demo-scenario:input-fault',
       brief: 'A new call concerns the workshop interface. Identify the fault and the separate disablement. Find the label for the affected input, then leave both conditions intact.',
       steps: [
-        ['shortcut:active', 'Fault in the unfiltered active list.', 'Read the first current event. Note the input number, device and loop.'],
+        ['menu f3 f1 f2', 'Fault in the unfiltered active list.', 'Read the first current event. Note the input number, device and loop.'],
         ['f3', 'Separate reception disablement.', 'Identify the other current condition.'],
         ['menu menu f3 f4 f2 f2 digit-2 f2 digit-2 digit-1 f2 digit-2 f2', 'Input 2, address 21, loop 2.', 'Find the affected input’s line label in the directory.'],
         ['f4', 'Unaltered home display.', 'Return home with both conditions still recorded.']
@@ -181,22 +181,22 @@ export const field = [
       setup: handover,
       brief: 'Rehearse the handover using loop 2 and the stores sensor at address 7. Your assessment will have a different target.',
       steps: [
-        ['shortcut:active', 'Use Active to check the first selection. The master output matches our handover sheet.'],
+        ['menu f3 f1 f2', 'Use Active to check the first selection. The master output matches our handover sheet.'],
         ['f3', 'The other entry is 2:5. That’s sector 5 on loop 2, as agreed. Both selections are accounted for.'],
         ['f4 demo-isolation-input', 'Return home and simulate the planned input. Check its state on the practice bench.'],
         ['demo-clear-input', 'Clear it before moving to the loop exercise. The amber Disablement light remains on.'],
-        ['shortcut:loop f2 digit-2 f2', 'Choose the briefed loop, 2, and stop it on the bench. Check the other loop remains complete.'],
+        ['menu f4 f4 enter f1 f2 digit-2 f2', 'Choose the briefed loop, 2, and stop it on the bench. Check the other loop remains complete.'],
         ['f1 digit-2 f2', 'Allocate loop 2. Read its state as it begins.'],
         ['demo-loop-started:2', 'Look at Started for a moment. An engineer taking over here would still be waiting.'],
         ['demo-loop-complete:2', 'Now it’s complete. Check the bench. Both output selections have survived.'],
-        ['shortcut:map digit-2 f3', 'Find the stores sensor at address 7. The map says zone 3. Keep that number for the separate test.'],
-        ['shortcut:control f1 f4 f4 f2 f2', 'Restore the master selection. We still owe the site one sector.'],
+        ['menu menu f3 f4 f4 enter f3 digit-2 f3', 'Find the stores sensor at address 7. The map says zone 3. Keep that number for the separate test.'],
+        ['menu menu f1 f4 enter f1 f4 f4 f2 f2', 'Restore the master selection. We still owe the site one sector.'],
         ['f1 f4 f1 digit-5 f2', 'Choose Enable, then Sector. Match 5 against the handover sheet.'],
         ['digit-2 f2', 'Confirm loop 2. The last selection clears and the Disablement light goes out.'],
-        ['shortcut:zone-test f2 digit-3 f2', 'Use zone 3 from the stores map entry. Check the Test lamp and the number together.'],
+        ['menu menu f4 f4 enter f4 f2 f4 f2 digit-3 f2', 'Use zone 3 from the stores map entry. Check the Test lamp and the number together.'],
         ['demo-strike:3', 'Record a response in that zone. This bench records a zone response only.'],
         ['f1 digit-3 f2', 'Finish zone 3. The active test list clears.'],
-        ['shortcut:active', 'Check all active records again. We expect an empty list and no Test or Disablement light.'],
+        ['menu menu f3 f1 f2', 'Check all active records again. We expect an empty list and no Test or Disablement light.'],
         verify
       ]
     },
@@ -204,21 +204,21 @@ export const field = [
       setup: handover,
       brief: 'Take over both logged selections. Record and clear the sample input. Exercise loop 1 and identify its workshop heat detector. Restore master, then sector. Test the detector’s zone and verify handback.',
       steps: [
-        ['shortcut:active', 'Master selection in current report.', 'Match the first active record with the handover.'],
+        ['menu f3 f1 f2', 'Master selection in current report.', 'Match the first active record with the handover.'],
         ['f3', 'Sector selection in current report.', 'Identify the other active selection. Remember its loop and sector.'],
         ['f4 demo-isolation-input', 'Input witnessed.', 'Leave the report and record the agreed simulated input.'],
         ['demo-clear-input', 'Input cleared.', 'Clear the input without changing either selection.'],
-        ['shortcut:loop f2 digit-1 f2', 'Loop 1 stopped, selections retained.', 'Stop the agreed practice loop only.'],
+        ['menu f4 f4 enter f1 f2 digit-1 f2', 'Loop 1 stopped, selections retained.', 'Stop the agreed practice loop only.'],
         ['f1 digit-1 f2', 'Loop 1 starting.', 'Request allocation of the same loop.'],
         ['demo-loop-started:1', 'Loop 1 started.', 'Observe the intermediate status.'],
         ['demo-loop-complete:1', 'Both loops complete, both selections retained.', 'Confirm loop completion with both selections still in place.'],
-        ['shortcut:map digit-1 f3 f3 f3', 'Loop 1 address 18, zone 2.', 'Find the workshop heat detector on the loop map. Remember its zone.'],
-        ['shortcut:control f1 f4 f4 f2 f2', 'Master restored.', 'Restore the master alarms first.'],
+        ['menu menu f3 f4 f4 enter f3 digit-1 f3 f3 f3', 'Loop 1 address 18, zone 2.', 'Find the workshop heat detector on the loop map. Remember its zone.'],
+        ['menu menu f1 f4 enter f1 f4 f4 f2 f2', 'Master restored.', 'Restore the master alarms first.'],
         ['f1 f4 f1 digit-5 f2 digit-2 f2', 'Sector 5 on loop 2 restored.', 'Restore the sector identified in the handover.'],
-        ['shortcut:zone-test f2 digit-2 f2', 'Workshop zone in test.', 'Start a separate test on the detector’s zone.'],
+        ['menu menu f4 f4 enter f4 f2 f4 f2 digit-2 f2', 'Workshop zone in test.', 'Start a separate test on the detector’s zone.'],
         ['demo-strike:2', 'Zone response recorded.', 'Record a response in that zone.'],
         ['f1 digit-2 f2', 'No remaining tests.', 'End the zone test.'],
-        ['shortcut:active', 'All active records clear.', 'Review the full active list for outstanding conditions.'],
+        ['menu menu f3 f1 f2', 'All active records clear.', 'Review the full active list for outstanding conditions.'],
         verify
       ]
     },

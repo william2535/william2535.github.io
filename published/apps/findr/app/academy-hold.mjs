@@ -1,7 +1,24 @@
-// Shared by the standard narration bar and the separate Vigilon controls.
-export const holdButton=`<button type="button" class="av-hold" data-tutor-hold draggable="false" aria-label="Hold to speed up narration" aria-pressed="false">
+// Both controls use the same pointer, keyboard and callout protection.
+const control=compact=>`<button type="button" class="av-hold${compact?' vap-picture-hold':''}" data-tutor-hold draggable="false" aria-label="Hold to speed up ${compact?'this lesson':'narration'}" aria-pressed="false">
  <svg aria-hidden="true" width="19" height="16" viewBox="0 0 19 16" fill="currentColor"><path d="M1 2a1 1 0 0 1 1.6-.8l7 6a1 1 0 0 1 0 1.6l-7 6A1 1 0 0 1 1 14zm8.5 0a1 1 0 0 1 1.6-.8l7 6a1 1 0 0 1 0 1.6l-7 6a1 1 0 0 1-1.6-.8z"/></svg>
- <span aria-hidden="true">Hold to speed up</span></button>`;
+ <span aria-hidden="true">${compact?'Hold':'Hold to speed up'}</span></button>`;
+export const holdButton=control(false);
+
+// A picture and its playback bar can be siblings. For example an EPA review
+// may have several open answers, and pressing Hold must read the right one.
+const bars=new WeakMap();
+export function holdBar(button){
+ return bars.get(button)||button.closest('[data-voice-text]');
+}
+export function lessonHold(root,host,speech){
+ const bar=[...root.querySelectorAll('[data-voice-text]')].find(el=>el.dataset.voiceText===speech);
+ if(!bar)return null;
+ const template=host.ownerDocument.createElement('template');
+ template.innerHTML=control(true);
+ const button=template.content.firstElementChild;
+ bars.set(button,bar);
+ return button;
+}
 
 // Use one physical input as the owner. A second touch, key repeat, synthetic
 // click or late release must never latch the narrator at the faster speed.

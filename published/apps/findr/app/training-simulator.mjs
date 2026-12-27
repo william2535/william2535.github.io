@@ -83,7 +83,6 @@ function actions(task,state){
  if(id==='mxpro5'){
   const result=[nav('menu','MENU'),nav('up','Up'),nav('down','Down'),nav('left','Left'),nav('right','Right'),nav('enter','Select'),nav('esc','ESC')];
   if(walkTask(id,task)&&state.screen==='testZones'&&state.onTest.includes(0))result.push(choice('sample-detector','Trigger demo detector'));
-  if(v.matrix)v.matrix.forEach((row,r)=>row.forEach((label,c)=>{if(label)result.push(choice(`menu:${r}:${c}`,label,{selected:r===state.row&&c===state.column}));}));
   if(['faultZones','browseZones','events'].includes(state.screen))for(let i=0;i<10;i++)result.push(choice('digit-'+i,String(i),{kind:'number'}));
   return result;
  }
@@ -114,20 +113,7 @@ function actions(task,state){
 }
 function rawTransition(id,state,key){
  if(extensions[id])return extensions[id].press(state,key);
- const t=getSimulator(id),matrixKey=/^menu:(\d+):(\d+)$/.exec(key);
- if(matrixKey&&id==='mxpro5'){
-  const targetRow=Number(matrixKey[1]),targetColumn=Number(matrixKey[2]),v=t.view(state);
-  if(!v.matrix?.[targetRow]?.[targetColumn])return state;
-  let next=state;
-  // Touchscreen adaptation of the same existing arrow-pad reducer: no injected screen or cursor.
-  for(let count=0;count<12&&(next.row!==targetRow||next.column!==targetColumn);count++){
-   const action=next.row!==targetRow?(next.row<targetRow?'down':'up'):(next.column<targetColumn?'right':'left');
-   const moved=t.press(next,action);if(moved===next)return state;next=moved;
-  }
-  if(next.row!==targetRow||next.column!==targetColumn)return state;
-  return t.press(next,'enter');
- }
- return t.press(state,key);
+ return getSimulator(id).press(state,key);
 }
 function same(a,b){return JSON.stringify(a)===JSON.stringify(b);}
 function transitionAllowed(task,state,key,available){
@@ -187,7 +173,9 @@ export function matchesSimulatorGoal(state,goal){
  return false;
 }
 export function checkSimulation(task,state){
- return safeState(idOf(task),state,task)&&matchesSimulatorGoal(state,config(task).goal);
+ const id=idOf(task),trainer=extensions[id];
+ if(!safeState(id,state,task))return false;
+ return matchesSimulatorGoal(trainer?.evidence?.(state)??state,(trainer?.assessmentConfig?.(task)??config(task)).goal);
 }
 export function simulatorKey(task,key){
  const id=idOf(task);
@@ -201,7 +189,8 @@ export function simulatorKey(task,key){
 export async function findSimulationHint(task,state,{limit=1500,signal}={}){
  if(signal?.aborted)return null;
  if(!safeState(idOf(task),state,task)||checkSimulation(task,state))return null;
- const directed=extensions[idOf(task)]?.hint?.(state,config(task));
+ const trainer=extensions[idOf(task)];
+ const directed=trainer?.hint?.(state,trainer.assessmentConfig?.(task)??config(task));
  if(directed&&Array.isArray(directed.route)&&directed.route.length>0&&directed.route.length<=120){let reached=copy(state),valid=true;for(const key of directed.route){const next=transitionSimulation(task,reached,key);if(same(next,reached)){valid=false;break;}reached=next;}if(valid&&checkSimulation(task,reached)){const action=controlsFor(task,state).find(a=>a.id===directed.route[0]&&!a.disabled);if(action)return{key:action.id,label:action.label,remaining:directed.route.length};}}
  const bound=Math.max(1,Math.min(5000,Number.isFinite(limit)?Math.floor(limit):1500));
  const queue=[{state:copy(state),first:null,length:0}],seen=new Set([simulationSearchKey(task,state)]);

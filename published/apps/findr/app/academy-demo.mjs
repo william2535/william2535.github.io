@@ -36,21 +36,21 @@ const routes=new Map([
  ['field-cast-zfp-service-identify-disable','disables'],
  ['field-cast-zfp-service-start','menu practice-role:al3 engineering walk-test zone-1'],
  ['field-gent-vigilon-service-active','MENU_ON_OFF F3 F1 F2'],
- ['field-gent-vigilon-service-device','MENU_ON_OFF F3 F4 F2 F3 device:1 F2 loop:2 F2'],
- ['field-gent-vigilon-service-engage','MENU_ON_OFF F4 F4 practice-role:engineer'],
+ ['field-gent-vigilon-service-device','MENU_ON_OFF F3 F4 F2 F3 1 F2 2 F2'],
+ ['field-gent-vigilon-service-engage','MENU_ON_OFF F4 F4 3 9 1 7 ENTER'],
  ['field-gent-vigilon-service-historic','MENU_ON_OFF F3 F2 F2'],
- ['field-gent-vigilon-service-off','MENU_ON_OFF F4 F4 practice-role:engineer F4 F2 F4 F2 zone:1 F2 demo:pulse demo:restore MENU_ON_OFF MENU_ON_OFF F4 F4 practice-role:engineer F4 F2 F4 F1 zone:1 F2'],
- ['field-gent-vigilon-service-on','MENU_ON_OFF F4 F4 practice-role:engineer F4 F2 F4 F2 zone:1 F2'],
- ['field-gent-vigilon-service-restored-record','MENU_ON_OFF F3 F2 event:3 F2'],
- ['field-gent-vigilon-service-trip','MENU_ON_OFF F4 F4 practice-role:engineer F4 F2 F4 F2 zone:1 F2 demo:pulse'],
+ ['field-gent-vigilon-service-off','MENU_ON_OFF F4 F4 3 9 1 7 ENTER F4 F2 F4 F2 1 F2 demo:pulse demo:restore MENU_ON_OFF MENU_ON_OFF F4 F4 3 9 1 7 ENTER F4 F2 F4 F1 1 F2'],
+ ['field-gent-vigilon-service-on','MENU_ON_OFF F4 F4 3 9 1 7 ENTER F4 F2 F4 F2 1 F2'],
+ ['field-gent-vigilon-service-restored-record','MENU_ON_OFF F3 F2 3 F2'],
+ ['field-gent-vigilon-service-trip','MENU_ON_OFF F4 F4 3 9 1 7 ENTER F4 F2 F4 F2 1 F2 demo:pulse'],
  ['field-simplex-color-system-info-cards-lesson-do','menu system-info card-revisions'],
  ['field-simplex-color-system-info-extra-serial-do','menu system-info panel-serial'],
  ['field-simplex-color-system-info-software-lesson-do','menu system-info software-revisions'],
  ['field-simplex-color-system-info-status-lesson-do','menu system-info card-status'],
- ['main-ade-accenta-optima-chronology-practice-do','select:a-eC select:a-eC-lcd next next next'],
- ['main-ade-accenta-optima-event-details-practice-do','select:a-eC select:a-eC-lcd next next enter'],
- ['main-ade-accenta-optima-extra-practical','select:a-eC select:a-eC-lcd next'],
- ['main-ade-accenta-optima-identity-practice-do','select:a-e3 select:a-e3-3'],
+ ['main-ade-accenta-optima-chronology-practice-do','next next next next next next next next enter enter next next next'],
+ ['main-ade-accenta-optima-event-details-practice-do','next next next next next next next next enter enter next next enter'],
+ ['main-ade-accenta-optima-extra-practical','next next next next next next next next enter enter next'],
+ ['main-ade-accenta-optima-identity-practice-do','next next next enter next next enter'],
  ['main-ctec-cfp-extra-sounder-do','RELEASE'],
  ['main-ctec-cfp-lamp-check-lesson-do','TOGGLE'],
  ['main-ctec-cfp-specific-fault-lesson-do','RELEASE'],
@@ -63,71 +63,71 @@ const routes=new Map([
  ['main-fike-twinflex-event-filter-lesson-do','ENTER DOWN DOWN DOWN DOWN ENTER ENTER DOWN'],
  ['main-fike-twinflex-extra-panel-log-do','ENTER DOWN DOWN DOWN DOWN ENTER UP ENTER'],
  ['main-fike-twinflex-software-report-lesson-do','ENTER UP UP UP UP ENTER DOWN DOWN ENTER'],
- ['main-galaxy-dimension-extra-log-details-do','select:galaxy-20 select:galaxy-22 previous details'],
- ['main-galaxy-dimension-log-context-practice-do','select:galaxy-20 select:galaxy-22 previous'],
- ['main-galaxy-dimension-resistance-practice-do','select:galaxy-20 select:galaxy-21 details'],
- ['main-galaxy-dimension-zone-state-practice-do','select:galaxy-20 select:galaxy-21'],
+ ['main-galaxy-dimension-extra-log-details-do','next enter next enter previous details'],
+ ['main-galaxy-dimension-log-context-practice-do','next enter next enter previous'],
+ ['main-galaxy-dimension-resistance-practice-do','next enter enter details'],
+ ['main-galaxy-dimension-zone-state-practice-do','next enter enter'],
  ['main-gent-nano-current-fault-lesson-do','LEFT_SOFT LEFT_SOFT LEFT_SOFT NEXT LEFT_SOFT LEFT_SOFT'],
  ['main-gent-nano-extra-loop-compare-do','LEFT_SOFT NEXT LEFT_SOFT NEXT NEXT NEXT LEFT_SOFT NEXT NEXT LEFT_SOFT'],
  ['main-gent-nano-historic-event-lesson-do','LEFT_SOFT LEFT_SOFT NEXT LEFT_SOFT LEFT_SOFT MINUS'],
  ['main-gent-nano-loop-report-lesson-do','LEFT_SOFT NEXT LEFT_SOFT NEXT NEXT NEXT LEFT_SOFT NEXT NEXT LEFT_SOFT'],
  ['main-gent-vigilon-active-condition-lesson-do','MENU_ON_OFF F3 F1 F2'],
- ['main-gent-vigilon-extra-device-label-do','MENU_ON_OFF F3 F4 F2 F3 device:1 F2 loop:1 F2'],
- ['main-gent-vigilon-historic-selection-lesson-do','MENU_ON_OFF F3 F2 event:2 F2'],
+ ['main-gent-vigilon-extra-device-label-do','MENU_ON_OFF F3 F4 F2 F3 1 F2 1 F2'],
+ ['main-gent-vigilon-historic-selection-lesson-do','MENU_ON_OFF F3 F2 2 F2'],
  ['main-gent-vigilon-label-report-lesson-do','MENU_ON_OFF F3 F4 F2 F4 F2 F2'],
- ['main-hkc-quantum70-extra-practical','select:h-e1 select:h-e1.2 select:h-e1.2.1 next next'],
- ['main-hkc-quantum70-log-context-practice-do','select:h-e1 select:h-e1.2 select:h-e1.2.1 next'],
- ['main-hkc-quantum70-open-tamper-practice-do','select:h-e1 select:h-e1.3 select:h-e1.3.2 select:h-open-tampers'],
- ['main-hkc-quantum70-open-zone-practice-do','select:h-e1 select:h-e1.3 select:h-e1.3.2 select:h-open-zones'],
+ ['main-hkc-quantum70-extra-practical','enter next enter enter next next'],
+ ['main-hkc-quantum70-log-context-practice-do','enter next enter enter next'],
+ ['main-hkc-quantum70-open-tamper-practice-do','enter next next enter next enter previous enter'],
+ ['main-hkc-quantum70-open-zone-practice-do','enter next next enter next enter enter'],
  ['main-kentec-sigma-cp-extra-sounder-do','RELEASE'],
  ['main-kentec-sigma-cp-lamp-check-lesson-do','LAMP_TEST'],
  ['main-kentec-sigma-cp-specific-fault-lesson-do','RELEASE'],
  ['main-kentec-sigma-cp-zone-indication-lesson-do','RELEASE'],
- ['main-menvier-mseries-extra-practical','select:m-e2 select:m-e2.7 select:m-e2.7.3 select:m-e2.7.3.4'],
- ['main-menvier-mseries-log-context-practice-do','select:m-e2 select:m-e2.8 select:m-e2.8.1 previous previous'],
- ['main-menvier-mseries-readings-practice-do','select:m-e2 select:m-e2.7 select:m-e2.7.1 select:m-power-1'],
- ['main-menvier-mseries-zone-state-practice-do','select:m-e2 select:m-e2.1'],
+ ['main-menvier-mseries-extra-practical','next enter previous previous enter next next enter next next next enter'],
+ ['main-menvier-mseries-log-context-practice-do','next enter previous enter enter previous previous'],
+ ['main-menvier-mseries-readings-practice-do','next enter previous previous enter enter enter'],
+ ['main-menvier-mseries-zone-state-practice-do','next enter enter'],
  ['main-minerva-mx-current-point-fault-lesson-do','F1 6 4'],
  ['main-minerva-mx-event-position-lesson-do','F1 5 1 F2'],
  ['main-minerva-mx-extra-zone-do','F1 2 4 F5'],
  ['main-minerva-mx-point-status-lesson-do','F1 2 1 1 F5'],
- ['main-orisec-cp-extra-practical','select:user-logs select:user-logs-view-event-log'],
- ['main-orisec-cp-log-context-practice-do','select:user-logs select:user-logs-view-event-log next'],
- ['main-orisec-cp-resistance-practice-do','select:user-tests select:user-tests-view-zone-status course-reading'],
- ['main-orisec-cp-zone-state-practice-do','select:user-tests select:user-tests-view-zone-status'],
- ['main-pyronix-enforcer-extra-practical','select:py-logs select:py-log-access'],
- ['main-pyronix-enforcer-identity-practice-do','select:py-software'],
- ['main-pyronix-enforcer-log-context-practice-do','select:py-logs select:py-log-panel area-d'],
- ['main-pyronix-enforcer-wireless-state-practice-do','select:py-diagnostics select:py-diag-wireless select:py-diag-wireless-inputs enter'],
- ['main-risco-lightsys2-extra-practical','select:r-u-view select:r-u-zone-status previous'],
- ['main-risco-lightsys2-identity-practice-do','select:r-u-view select:r-u-info select:r-u-version'],
- ['main-risco-lightsys2-log-context-practice-do','select:r-u-log next next'],
- ['main-risco-lightsys2-zone-state-practice-do','select:r-u-view select:r-u-zone-status'],
- ['main-scantronic-ion-extra-mains-restore-do','select:i-log select:i-log-all-events right'],
- ['main-scantronic-ion-log-context-practice-do','select:i-log select:i-log-all-events next'],
- ['main-scantronic-ion-resistance-practice-do','select:i-test select:i-test-zone-resistances left'],
- ['main-scantronic-ion-zone-state-practice-do','select:i-test select:i-test-zone-resistances'],
- ['main-texecom-premier-elite-event-log-practice-do','select:utils select:util-log select:util-log-2'],
- ['main-texecom-premier-elite-extra-restore-do','select:utils select:util-log select:util-log-1 next'],
- ['main-texecom-premier-elite-resistance-practice-do','select:utils select:util-zone-status area'],
- ['main-texecom-premier-elite-zone-state-practice-do','select:utils select:util-zone-status'],
- ['mxpro5-mx5404-course-walk-finish','practice-role:al2 menu:1:0 menu:0:0 menu:0:0 enter sample-detector esc menu:0:0 menu:0:0 menu:0:0'],
- ['mxpro5-mx5404-course-walk-start','practice-role:al2 menu:1:0 menu:0:0 menu:0:0 enter'],
- ['mxpro5-mx5404-extra-output-do','menu menu:0:0 menu:1:2 right right'],
+ ['main-orisec-cp-extra-practical','previous previous previous previous previous previous enter enter'],
+ ['main-orisec-cp-log-context-practice-do','previous previous previous previous previous previous enter enter next'],
+ ['main-orisec-cp-resistance-practice-do','previous previous previous previous previous enter next next next enter'],
+ ['main-orisec-cp-zone-state-practice-do','previous previous previous previous previous enter next next next enter'],
+ ['main-pyronix-enforcer-extra-practical','back back back back back back back back back back back enter back enter'],
+ ['main-pyronix-enforcer-identity-practice-do','previous previous previous enter'],
+ ['main-pyronix-enforcer-log-context-practice-do','back back back back back back back back back back back enter enter area-d'],
+ ['main-pyronix-enforcer-wireless-state-practice-do','previous previous previous previous previous previous previous previous previous enter enter enter enter'],
+ ['main-risco-lightsys2-extra-practical','next next enter next next next enter previous'],
+ ['main-risco-lightsys2-identity-practice-do','next next enter previous previous enter next enter'],
+ ['main-risco-lightsys2-log-context-practice-do','previous previous previous previous enter next next'],
+ ['main-risco-lightsys2-zone-state-practice-do','next next enter next next next enter'],
+ ['main-scantronic-ion-extra-mains-restore-do','previous previous enter enter right'],
+ ['main-scantronic-ion-log-context-practice-do','previous previous enter enter next'],
+ ['main-scantronic-ion-resistance-practice-do','previous previous previous enter next next next next next enter left'],
+ ['main-scantronic-ion-zone-state-practice-do','previous previous previous enter next next next next next enter'],
+ ['main-texecom-premier-elite-event-log-practice-do','previous previous previous previous enter enter next enter'],
+ ['main-texecom-premier-elite-extra-restore-do','previous previous previous previous enter enter enter next'],
+ ['main-texecom-premier-elite-resistance-practice-do','previous previous previous previous enter next next next enter'],
+ ['main-texecom-premier-elite-zone-state-practice-do','previous previous previous previous enter next next next enter'],
+ ['mxpro5-mx5404-course-walk-finish','menu enter down down right down down down down right up up up up right up up enter down enter enter enter enter sample-detector esc enter enter enter'],
+ ['mxpro5-mx5404-course-walk-start','menu enter down down right down down down down right up up up up right up up enter down enter enter enter enter'],
+ ['mxpro5-mx5404-extra-output-do','menu enter down right right enter right right'],
  ['mxpro5-mx5404-fault-point-lesson-do','right down right right'],
- ['mxpro5-mx5404-history-lesson-do','menu menu:0:0 menu:2:1 menu:1:1 menu:1:0 down'],
- ['mxpro5-mx5404-input-report-lesson-do','menu menu:0:0 menu:1:1 down down right'],
- ['mxpro5-mx5404-service-mixed-cycle','practice-role:al2 menu:1:0 menu:0:0 menu:0:0 down enter sample-detector esc menu:0:0 menu:0:0 menu:0:0 down'],
- ['mxpro5-mx5404-service-role','practice-role:al2'],
- ['mxpro5-mx5404-service-spare','practice-role:al3 menu:0:0 menu:0:0 demo-loop-spare menu:0:1 menu:0:0 esc menu:0:0'],
+ ['mxpro5-mx5404-history-lesson-do','menu enter down down enter down right enter down enter down'],
+ ['mxpro5-mx5404-input-report-lesson-do','menu enter down right enter down down right'],
+ ['mxpro5-mx5404-service-mixed-cycle','menu enter down down right down down down down right up up up up right up up enter down enter enter enter down enter sample-detector esc enter enter enter down'],
+ ['mxpro5-mx5404-service-role','menu enter down down right down down down down right up up up up right up up enter'],
+ ['mxpro5-mx5404-service-spare','menu enter down down right down down down down right up up up up right up up up enter enter enter demo-loop-spare right enter enter esc enter'],
  ['sentri-one-active-faults-lesson-do','menu-select menu-select menu-select cycle menu-select menu-select plus'],
- ['sentri-one-course-walk-finish','practice-role:al2 cycle menu-select cycle menu-select cycle cycle plus menu-select menu-select demo-sentri-detector cycle cycle plus menu-select menu-select'],
- ['sentri-one-course-walk-start','practice-role:al2 cycle menu-select cycle menu-select cycle cycle plus menu-select menu-select'],
+ ['sentri-one-course-walk-finish','quit minus minus cycle minus minus minus minus cycle plus plus plus plus cycle plus plus menu-select cycle menu-select cycle menu-select cycle cycle plus menu-select menu-select demo-sentri-detector cycle cycle plus menu-select menu-select'],
+ ['sentri-one-course-walk-start','quit minus minus cycle minus minus minus minus cycle plus plus plus plus cycle plus plus menu-select cycle menu-select cycle menu-select cycle cycle plus menu-select menu-select'],
  ['sentri-one-extra-old-fault-do','menu-select menu-select cycle menu-select menu-select plus'],
  ['sentri-one-historic-pair-lesson-do','menu-select menu-select cycle menu-select menu-select plus plus'],
  ['sentri-one-present-vs-past-lesson-do','menu-select menu-select menu-select cycle menu-select menu-select'],
- ['sentri-one-service-mixed-cycle','practice-role:al2 cycle menu-select cycle menu-select plus cycle cycle plus menu-select menu-select demo-sentri-detector cycle cycle plus menu-select menu-select'],
- ['sentri-one-service-role','practice-role:al2'],
+ ['sentri-one-service-mixed-cycle','quit minus minus cycle minus minus minus minus cycle plus plus plus plus cycle plus plus menu-select cycle menu-select cycle menu-select plus cycle cycle plus menu-select menu-select demo-sentri-detector cycle cycle plus menu-select menu-select'],
+ ['sentri-one-service-role','quit minus minus cycle minus minus minus minus cycle plus plus plus plus cycle plus plus menu-select'],
  ['simplex-4100es-colour-card-report-lesson-do','menu system-info card-status'],
  ['simplex-4100es-colour-extra-card-revisions-do','menu system-info card-revisions'],
  ['simplex-4100es-colour-panel-identity-lesson-do','menu system-info panel-serial'],
@@ -181,7 +181,11 @@ export async function demoHint(task,state,options={}){
  if(options.signal?.aborted||checkSimulation(task,state))return null;
  const plan=fromHere(task,state);
  const action=plan&&controlsFor(task,state).find(c=>!c.disabled&&c.id===plan.keys[0]);
- return action?{key:action.id,label:action.label,remaining:plan.keys.length}:findSimulationHint(task,state,options);
+ if(!action)return findSimulationHint(task,state,options);
+ const focus=keypadCue(plan,0);
+ const label=state.engine?.profileId?readable(action.label):action.label;
+ const prompt=focus?'Next, choose “'+label+'”'+(focus.opens?' to open '+focus.dest+'.':focus.last?'. Stop on '+focus.dest+'.':'. Keep scrolling towards '+focus.dest+'.'):'';
+ return {key:action.id,label,remaining:plan.keys.length,prompt};
 }
 
 async function discover(task,state,signal){
@@ -240,15 +244,42 @@ function takeaway(task){
  return Object.hasOwn(readings,task.id)?readings[task.id]:task.explanation||task.prompt;
 }
 
-const spokenKeys=new Map(Object.entries({'←':'Left','→':'Right','↑':'Up','↓':'Down','▲':'Up','▼':'Down','◀':'Left','▶':'Right','+':'Plus','−':'Minus','-':'Minus','#':'Hash','< B':'B, previous','<etc>':'Next page','|<<':'First record'}));
-const readable=label=>spokenKeys.get(label)||String(label).replace(/[✓⟳]/g,'').trim();
-function instruction(step,after,again){
+const spokenKeys=new Map(Object.entries({'←':'Left','→':'Right','↑':'Up','↓':'Down','▲':'Up','▼':'Down','◀':'Left','▶':'Right','+':'Plus','−':'Minus','-':'Minus','#':'Hash','< B':'B, previous','<etc>':'Next page','|<<':'First record','✓':'the tick key','↑ i':'Up','A >':'A, next','*':'Star'}));
+export const readable=label=>spokenKeys.get(label)||String(label).replace(/[✓⟳]/g,'').trim();
+// Use the actual highlighted keypad row. Several LCDs also print a number
+// beside the name. That number is a label, never a synthetic menu action.
+function targetRow(plan,index=0){
+ const enter=plan.keys.indexOf('enter',index);
+ if(enter<0||plan.frames[enter].mode!=='menu')return '';
+ const adapter=getSimulator('main:'+plan.frames[enter].engine.profileId);
+ return adapter.view(plan.frames[enter]).original.selected?.label||'';
+}
+function keypadCue(plan,index){
+ const state=plan.frames[index];
+ if(!state?.engine?.profileId||state.mode!=='menu')return null;
+ const dest=targetRow(plan,index);
+ if(!dest)return null;
+ const opens=plan.keys[index]==='enter',last=plan.keys[index+1]==='enter';
+ return {dest,opens,last};
+}
+function instruction(step,after,again,focus){
  const label=readable(step.label),here=step.view.title,there=after.title;
- if(step.key.startsWith('select:'))return 'Choose '+label+' from the course shortcuts. Watch the keypad display change.';
- if(step.key==='course-reading')return 'The reading is already on the display. Use the course control to pick it out beside the zone number.';
+ 
+ const editor=step.state.findrNativeAccess;
+ if(editor){
+  if(['menu-select','enter'].includes(step.key))return 'Press '+label+' to confirm. Check the access level on the panel.';
+  if(['right','cycle'].includes(step.key))return 'Press '+label+' to move to the next digit on the practice card.';
+  return 'Press '+label+(again?' again':'')+'. Check digit '+(editor.cursor+1)+' against your practice card.';
+ }
+ if(focus){
+  if(focus.opens)return 'Press '+label+' to open '+focus.dest+'.';
+  if(focus.last)return 'Press '+label+'. Look for “'+focus.dest+'”. Stop on that row.';
+  const row=after.original?.selected?.label;
+  return 'Press '+label+(again?' again':'')+'. Watch '+(row?'“'+row+'” go by':'the list move')+'. Keep scrolling towards '+focus.dest+'.';
+ }
  if(step.key==='RELEASE')return 'I’ll release Lamp Test. Keep an eye on which lights stay on.';
  if(step.key==='LAMP_TEST'||step.key==='TOGGLE')return 'Watch the indicators as I hold Lamp Test on the training panel.';
- if(step.key.startsWith('practice-role:'))return 'Choose the practice role shown here. Watch the access heading change.';
+ if(step.key==='practice-role:al3')return 'Tap Access Level 3 on the practice panel. Check the new menu heading.';
  if(step.key.startsWith('demo:')||step.key.startsWith('fixture-'))return label+'. Watch how the example responds.';
  if(there&&there!==here){
   const next=String(there).replace(/\s*·\s*\d+\s*\/\s*\d+$/,'');
@@ -265,6 +296,9 @@ function instruction(step,after,again){
 // The demo shows the very same faces as the assessed exercise, but with no
 // actionable training keys and no persistence. The transcript is also useful
 // on the smallest screens or when a control appears beside the panel.
+export function isFixture(id){
+ return ['demo:pulse','demo:restore','demo-sentri-detector','demo-loop-spare','sample-detector','fixture-1','fixture-2'].includes(id);
+}
 function picture(trainer,step){
  if(typeof document==='undefined')return '';
  const {state,key,controls}=step;
@@ -282,10 +316,8 @@ function picture(trainer,step){
  }
  for(const item of wrapper.querySelectorAll('[data-training-face-action],.xfp-source-reference,.twinflex-source-reference'))item.remove();
  if(key&&!wrapper.querySelector('.ad-target')){
-  const choices=controls.filter(c=>!c.disabled&&c.kind==='choice'&&!visual.mounted.has(c.id));
-  const position=choices.findIndex(c=>c.id===key);
-  const nearby=position<0?[{id:key,label:step.label}]:choices.slice(Math.max(0,position-1),position+2);
-  return '<div class="ad-shortcuts"><small>Course controls</small>'+nearby.map(c=>'<span class="'+(c.id===key?'ad-target':'')+'">'+esc(c.label)+'</span>').join('')+'</div>'+wrapper.outerHTML;
+  if(!isFixture(key))throw Error('Key missing from the emulator face: '+key);
+  return '<div class="ad-fixture"><small>Simulated device</small><span class="ad-target">'+esc(step.label)+'</span></div>'+wrapper.outerHTML;
  }
  return wrapper.outerHTML;
 }
@@ -310,7 +342,7 @@ export async function createDemo(task,{signal,state,redraw,busy,speaking,speed,n
   return frames[i];
  }
  let index=Math.max(0,Math.min(end,startAt|0)),timer,playing=false,closed=false,previousCaption="";
- const caption=()=>index===end?takeaway(task):instruction(frame(index),frame(index+1).view,index>0&&plan.keys[index-1]===plan.keys[index]);
+ const caption=()=>index===end?takeaway(task):instruction(frame(index),frame(index+1).view,index>0&&plan.keys[index-1]===plan.keys[index],keypadCue(plan,index));
  function pause(){clearTimeout(timer);playing=false;}
  function destroy(){closed=true;pause();signal?.removeEventListener('abort',destroy);}
  signal?.addEventListener('abort',destroy,{once:true});
@@ -344,6 +376,7 @@ export async function createDemo(task,{signal,state,redraw,busy,speaking,speed,n
  }
  function html(){
   const step=frame(index),{view,label}=step,done=index===end;
+  const path=plan.frames[0]?.engine?.profileId?plan.keys.flatMap((key,n)=>key==='enter'&&plan.frames[n].mode==='menu'?[targetRow(plan,n)]:[]).filter(Boolean):[];
   const display=[...new Set([view.title,...view.lines,view.current].filter(Boolean))];
   const photo=step.photo??=picture(trainer,step);
   // During the spoken result, show the actual post-press frame. The
@@ -359,6 +392,7 @@ export async function createDemo(task,{signal,state,redraw,busy,speaking,speed,n
     ${plan.keys.slice(0,index).map((_,n)=>button('jump-'+n,(n+1)+' · '+esc(frame(n).label))).join('')}</details>`:'';
   return `<section class="ad-watch" aria-label="Worked example">
    <div class="ad-caption"><span>${done?'What to notice':'Step '+(index+1)+' of '+end}</span><b>${done?'✓ '+esc(view.title):esc(label)}</b></div>
+   ${path.length?'<div class="ad-route"><b>Menu path</b> '+path.map(esc).join(' › ')+'</div>':''}
    <p class="ad-coaching" aria-live="polite">${esc(caption())}</p>
    <div class="ad-buttons">${button('prev','‹ Back',!index)}${button('play',playing?'Pause':done?'Play again':'Play')}${button(done?'restart':'next',done?'Restart':'Step ›')}</div>
    <progress aria-label="Demonstration" max="${end}" value="${index}"></progress>

@@ -3,7 +3,7 @@ import {cuePanelVisit,cuePanelReading} from './academy-panel-cues.mjs';
 import {visitReading} from './academy-visit-reading.mjs';
 import {choices,extras} from './academy-visit-data.mjs';
 import {demoHint} from './academy-demo.mjs';
-import {checkSimulation,controlsFor,createSimulation,simulationView,transitionSimulation} from './training-simulator.mjs';
+import {getSimulator,checkSimulation,controlsFor,createSimulation,simulationView,transitionSimulation} from './training-simulator.mjs';
 import {tutorVoice as voice,voiceBar} from './academy-voice.mjs';
 import {storyFor} from './academy-stories.mjs';
 import {tourButton} from './academy-photo.mjs';
@@ -107,7 +107,25 @@ export function createVisit({app,paint,board,disabled}){
  function load(record={}){
   stop();keys=[];picks=[];panel=createSimulation(visit.task);help=record.help===true;failures=misses(record.failures);
   // Only replay actual keys. Never restore a persisted result or a raw state.
-  if(Array.isArray(record.keys))for(const k of record.keys.slice(0,300)){if(!apply(k))break;}
+  if(Array.isArray(record.keys)){
+   let saved=record.keys.slice(0,300);
+   const trainer=getSimulator(visit.task.simulator.id);
+   if(trainer.expandRoute&&saved.some(k=>typeof k==='string'&&/^(?:select:|practice-role:|menu:)/.test(k))){
+    try{saved=trainer.expandRoute(panel,saved);}catch{saved=[];}
+   }
+   for(const k of saved.slice(0,300)){
+    // Pre-0.47.62 matrix taps in a saved visit replay as real arrow presses.
+    const match=trainer.id==='mxpro5'&&typeof k==='string'&&/^menu:(\d):(\d)$/.exec(k);
+    if(match){
+     const r=Number(match[1]),c=Number(match[2]);
+     if(!trainer.view(panel).matrix?.[r]?.[c])break;
+     for(let i=0;i<12&&(panel.row!==r||panel.column!==c);i++){
+      if(!apply(panel.row!==r?(panel.row<r?'down':'up'):(panel.column<c?'right':'left')))break;
+     }
+     if(panel.row!==r||panel.column!==c||!apply('enter'))break;
+    }else if(!apply(k))break;
+   }
+  }
   if(done()&&Array.isArray(record.picks))for(const id of record.picks.slice(-15)){
    if(passed()||!visit.question.options.some(o=>o.id===id))break;
    picks.push(id);

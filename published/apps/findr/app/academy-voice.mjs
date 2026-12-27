@@ -1,4 +1,4 @@
-import {bindHold,holdButton} from './academy-hold.mjs';
+import {bindHold,holdBar,holdButton} from './academy-hold.mjs';
 import {speechTrack} from './academy-speech-track.mjs';
 import {captureStudyScroll,restoreStudyScroll} from './academy-scroll.mjs';
 import {recordedPlayer,decodeRecordingClips} from './academy-audio-controls.mjs';
@@ -49,16 +49,16 @@ function createVoice(){
  // 0.47.48 stored quick:true. It must never override a chosen narrator.
  let player,lastSample,origin,clock=null;
  let holding=false,releaseHold=()=>{},retimeNeural;
- const playbackSpeed=()=>holding?Math.min(2,rate+.5):rate;
+ const playbackSpeed=()=>holding?Math.min(2,rate+.75):rate;
  function changeHold(pressed,button){
   if(holding===pressed)return;
   holding=pressed;
   if(pressed){
-   const bar=button.closest('[data-voice-text]');
+   const bar=holdBar(button);
    const line=bar?.dataset.voiceText||current;
    // A tap on an idle lesson can read it once, without switching on
    // automatic reading. Paused playback must stay paused.
-   if(line&&!active){
+   if(line&&(!active||(bar&&bar!==origin&&last!==line))){
     if(!available()){releaseHold();open();return;}
     void speak(line,true,bar,false,true);
     return;

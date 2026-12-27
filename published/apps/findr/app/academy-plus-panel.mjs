@@ -1,16 +1,10 @@
 // Compact teaching view of the same Plus engine. All button IDs are passed to
-// trainer.press or plusShortcut by the player. No separate display or persistence.
+// trainer.press by the player. No separate display or persistence.
 import {trainer,renderPlusFascia,plusKeyEnabled,plusAccess} from './test-builds/gent-vigilon-plus.mjs?findr_release=0.47.58';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 const roleName = id => id==='al2'?'Customer':'Engineer';
-const shortcuts = [
-  ['active','Active events'], ['history','Historic events'], ['device','Device label'],
-  ['zone','Zone label'], ['map','Loop map'], ['clock','Set clock'], ['edit','Modify labels'],
-  ['zone-test','Zone test','engineer'], ['loop','Loop','engineer'], ['control','Control','approved']
-];
-
 function bench(s, key, guided) {
   const service = s.scenario === 'service';
   const engineer = s.role === 'al3';
@@ -54,11 +48,6 @@ export function renderPanel(panel, {highlight='', watch=false, independent=false
   const key = (id, text, label=text, disabled=false, pressed=null) =>
     `<button type="button" data-ak="${esc(id)}" aria-label="${esc(label)}"${guided === id ? ' class="vap-target"' : ''}
       ${watch || disabled ? 'disabled' : ''}${pressed === null ? '' : ' aria-pressed="'+pressed+'"'}>${esc(text)}</button>`;
-  const roles = ['Closed','Customer','Engineer'].map((name, i) => {
-    const role = 'al'+(i+1), label = 'L'+(i+1)+' · '+name;
-    const id='practice-role:'+role;
-    return key(id, label, 'Practice level '+(i+1)+' '+name, panel.role===role||!plusKeyEnabled(panel,id,v), panel.role===role);
-  }).join('');
   const face=renderPlusFascia(panel,{single:true,key:(id,text,label=text)=>{
     const soft=/^f[1-4]$/.test(id)?v.softKeys[Number(id.slice(1))-1]:null;
     if(panel.entry?.locked&&panel.accessTarget&&guided===id){
@@ -78,14 +67,9 @@ export function renderPanel(panel, {highlight='', watch=false, independent=false
       </div>
     </div>`;
   }
-  const links = open && !edit && !v.displayTest && panel.screen !== 'clock'
-    ? `<details class="vap-shortcuts" ${guided&&guided.startsWith('shortcut:')?'open':''}>
-       <summary>FINDR practice shortcuts</summary><div class="vap-actions">${shortcuts.filter(([, , gate]) => !gate || (panel.role === 'al3' && (gate !== 'approved' || panel.approved))).map(([id,text])=>key('shortcut:'+id,text)).join('')}</div></details>` : '';
-  const helper=edit?`<div class="vap-actions">${key('label-clear','Clear fictional label')}</div>`:'';
   return `<div class="vap-panel" data-watch="${!!watch}" data-guided="${!!guided}">
     ${face}
-    ${links}${helper}
     ${bench(panel,key,guided)}
-    ${!edit ? `<div class="vap-roles" role="group" aria-label="Fictional access level">${roles}</div>` : ''}
+    ${!edit ? `<div class="vap-state">Access · Level ${Number(panel.role.slice(-1))} · ${open?roleName(panel.role):'Closed'}</div>` : ''}
   </div>`;
 }

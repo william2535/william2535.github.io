@@ -1,3 +1,4 @@
+import {lessonHold} from './academy-hold.mjs';
 // The teaching overlay is a sibling of the simulator, never a replacement key.
 // Each cue names the evidence in a real rendered frame. The last stop remains
 // marked for reading. Missing or hidden controls never get a guessed position.
@@ -139,7 +140,7 @@ export function leaderPath(x,y,tx,ty,obstacles){
  }
  return path;
 }
-const obstacle='[data-tutor-obstacle],[data-tutor-avoid],.vap-script :is(h1,h2,h3,h4,p,legend,figcaption,small,.ar-claim,.ar-result,.av-bar,.ep-art,.ag-copy,.ag-views,.ar-evidence,.ag-teach figure>svg),.ar-cue-host :is(strong,b,figure),.bs-question :is(h3,p,strong),.vap-picture>figure,.vap-picture>.ep-art,.vap-picture>svg,button,select,summary,input,header,.vp-inert,.vp-display,.vp-zone-strip,.vp-lamp,.vp-bottom,.vap-brand,.vap-state,.vap-access,.training-panel-note,.training-panel-indicators,.training-lcd,.gent-screen,.mx-leds,.mx-printed,.xfp-lamp,.at-practice-card,.training-board-visual [class*="lcd"],.training-board-visual [class*="display"],.training-board-visual [class*="readout"],.training-board-visual [class*="indicator"],.training-board-visual [class*="brand"],.training-board-visual [role="status"],.ad-shortcuts,figcaption,img:not(.xfp-source-fascia),.at-example>*:not(.vap-tutor-pointer)';
+const obstacle='[data-tutor-obstacle],[data-tutor-avoid],.vap-script :is(h1,h2,h3,h4,p,legend,figcaption,small,.ar-claim,.ar-result,.av-bar,.ep-art,.ag-copy,.ag-views,.ar-evidence,.ag-teach figure>svg),.ar-cue-host :is(strong,b,figure),.bs-question :is(h3,p,strong),.vap-picture>figure,.vap-picture>.ep-art,.vap-picture>svg,button,select,summary,input,header,.vp-inert,.vp-display,.vp-zone-strip,.vp-lamp,.vp-bottom,.vap-brand,.vap-state,.vap-access,.training-panel-note,.training-panel-indicators,.training-lcd,.gent-screen,.mx-leds,.mx-printed,.xfp-lamp,.at-practice-card,.training-board-visual [class*="lcd"],.training-board-visual [class*="display"],.training-board-visual [class*="readout"],.training-board-visual [class*="indicator"],.training-board-visual [class*="brand"],.training-board-visual [role="status"],.ad-fixture,figcaption,img:not(.xfp-source-fascia),.at-example>*:not(.vap-tutor-pointer)';
 function readingBounds(){
  const bar=document.querySelector('body > header.header')?.getBoundingClientRect();
  return {top:bar&&bar.top<24?Math.max(bar.bottom,0):0,bottom:window.visualViewport?.height||window.innerHeight};
@@ -371,9 +372,11 @@ export function presentCues(root,host,voice,speech,stops,{guided=false,toggle=fa
  const plan=cuePlan(speech,stops);
  if(!plan.some(s=>s.target))return ()=>{};
  const silent=readSchedule(plan,speech);
- let clear=()=>{},button,closed=false;
+ let clear=()=>{},button,hold,closed=false;
  host.classList.add('vap-script');
  if(toggle){
+  hold=lessonHold(root,host,speech);
+  if(hold)host.append(hold);
   button=document.createElement('button');
   button.type='button';button.className='vap-picture-toggle';
   button.addEventListener('click',flip);
@@ -394,7 +397,7 @@ export function presentCues(root,host,voice,speech,stops,{guided=false,toggle=fa
  });
  function dispose(){
   if(closed)return;
-  closed=true;observer.disconnect();clear();button?.remove();
+  closed=true;observer.disconnect();clear();button?.remove();hold?.remove();
   host.classList.remove('vap-script','vap-room');
   presentations.delete(host);
  }

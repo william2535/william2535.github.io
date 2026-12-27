@@ -3,7 +3,7 @@
 import catalog from './academy-recording-catalog.mjs';
 import previous from './academy-recording-previous.mjs';
 import lessons from './academy-lesson-catalog.mjs';
-import {makeLessonFetcher} from './academy-lesson-ranges.mjs';
+import {makeLessonFetcher,recordingParts} from './academy-lesson-ranges.mjs';
 import {repairedRecordingClip} from './academy-recording-repairs.mjs';
 
 const cacheName='findr-course-speech-v1';
@@ -152,14 +152,17 @@ export function createRecordingStore(entries,baseURL,lessonFetcher=null,legacy={
     if(now-previous>=100||job.received===bytes.length){previous=now;notify(id);}
    };
    if(lessonFetcher&&id.includes('--'))await lessonFetcher(id,{signal,receive,watch});
-   else {
-   const response=await fetch(url(id),{signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
-   if(!response.ok)throw Error('The course recording isn’t available right now. Check your connection and try again.');
-   if(response.body?.getReader){
-    const reader=response.body.getReader();
-    try{while(true){const {value,done}=await reader.read();if(done)break;watch();receive(value);}}
-    finally{reader.releaseLock();}
-   }else receive(new Uint8Array(await response.arrayBuffer()));
+   else for(const part of recordingParts(baseURL,id,c)){
+    check(signal);watch();
+    const end=job.received+part.length;
+    const response=await fetch(part.url.href,{signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+    if(!response.ok)throw Error('The course recording isn’t available right now. Check your connection and try again.');
+    if(response.body?.getReader){
+     const reader=response.body.getReader();
+     try{while(true){const {value,done}=await reader.read();if(done)break;watch();receive(value);if(job.received>end)throw invalid();}}
+     finally{reader.releaseLock();}
+    }else receive(new Uint8Array(await response.arrayBuffer()));
+    if(job.received!==end)throw invalid();
    }
    clearTimeout(timer);check(signal);
    if(job.received!==c.bytes||await digest(bytes)!==c.sha)throw invalid();

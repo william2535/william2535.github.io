@@ -90,7 +90,8 @@ body button.av-hold[data-tutor-hold]>svg{
 body button.av-hold[data-tutor-hold]>span{
  display:grid;color:inherit;font:inherit;letter-spacing:inherit;pointer-events:none;white-space:normal
 }
-body :is(.av-bar,.fa-tools)>button.av-hold[data-tutor-hold][aria-pressed=true]{
+body :is(.av-bar,.fa-tools)>button.av-hold[data-tutor-hold][aria-pressed=true],
+body .vap-script>button.av-hold.vap-picture-hold[data-tutor-hold][aria-pressed=true]{
  background:#ffdc2d;border-color:#ffeb8c;color:#191502;box-shadow:inset 0 2px 3px #644d001f
 }
 body button.av-hold[aria-pressed=true]>span{visibility:hidden}

@@ -126,14 +126,16 @@ export function generalCues(host,{course,step,view,pick,reason,hint,speech,speak
   course.steps.forEach((s,i)=>add(find('[data-ag="page-'+i+'"] span'),speech.indexOf(s.tip)));
   return stops;
  }
- const svg=find('figure>svg'),plan=plans[step.picture];
+ const svg=find('figure>svg'),plan=step.plan||plans[step.picture];
  function resolve(name){
   const pair=name.split('/');
   name=pair[view]||pair[0];
   if(selectors[name])return find(selectors[name]);
   const item=svg.querySelector('[data-ag-part="'+name+'"]');
   if(item)return item;
-  const [x,y,width,height]=regions[step.picture][name];
+  const region=regions[step.picture]?.[name];
+  if(!region)return null;
+  const [x,y,width,height]=region;
   const box=document.createElementNS('http://www.w3.org/2000/svg','rect');
   for(const [key,value] of Object.entries({x,y,width,height,fill:'none','data-ag-part':name}))box.setAttribute(key,value);
   svg.append(box);
@@ -148,7 +150,13 @@ export function generalCues(host,{course,step,view,pick,reason,hint,speech,speak
   if(offsets.every(([,i])=>i!==0))add(find(selector),start);
   for(const [part,i] of offsets)if(i>=0)add(resolve(part),start+i);
  }
- if(reason==='hint'&&hint)segment(step.tip,'.ag-hint p',plan.hint);
+ function teachStandard(){
+  segment(step.reference,'.ag-standard b');
+  segment(step.takeaway,'.ag-rule');
+  if(step.memory)segment(step.memory,'.ag-memory');
+ }
+ if(reason==='standard')teachStandard();
+ else if(reason==='hint'&&hint)segment(step.tip,'.ag-hint p',plan.hint);
  else{
   if(reason!=='answer'){
    if(reason!=='view'){
@@ -162,6 +170,7 @@ export function generalCues(host,{course,step,view,pick,reason,hint,speech,speak
   if(pick!==null){
    segment(step.answers[pick][1],'.ag-feedback p',plan.replies[pick]);
    segment(step.tip,'.ag-tip',plan.hint);
+   if(reason==='answer'&&pick===step.correct&&speech.includes(step.takeaway))teachStandard();
    segment('Try another answer when you’re ready.','.ag-feedback small');
   }
  }

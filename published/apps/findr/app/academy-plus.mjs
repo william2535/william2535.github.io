@@ -1,7 +1,7 @@
 import {foundations} from './academy-plus-foundations.mjs';
 import {field} from './academy-plus-field.mjs';
 import {buildCourse} from './academy-engine.mjs';
-import {trainer,plusShortcut,plusTip,plusAccess} from './test-builds/gent-vigilon-plus.mjs?findr_release=0.47.58';
+import {trainer,plusTip,plusAccess} from './test-builds/gent-vigilon-plus.mjs?findr_release=0.47.58';
 
 export const legacyId='field-gent-vigilon-plus-service';
 export const modules=[...foundations,...field];
@@ -22,7 +22,7 @@ function signature(s){
   s.onTest,s.tested,s.approved,s.masterOff,s.sectorOff,s.loops,s.response,s.verified]);
 }
 export const plus={
- initial:()=>trainer.initialState(),view:trainer.view,tip:plusTip,signature,
+ initial:()=>trainer.initialState(),view:trainer.view,tip:s=>s.screen==='label-edit'?'Use the arrows to position the cursor. Del removes the previous character. Enter accepts the draft. Save it separately.':plusTip(s).split(' Shortcuts')[0],signature,
  access:{
   ...plusAccess,
   instruction:'Use the number keys on the panel to enter the practice code for your role. Then press Enter.',
@@ -64,7 +64,7 @@ export const plus={
  // so opening and closing the door are still required. No other job changes.
  practiceSignature:(s,exercise)=>signature(s.role==='al3'&&
   (exercise===modules[0].demo||exercise===modules[0].solo)?{...s,role:'al2'}:s),
- press:(s,key)=>key.startsWith('shortcut:')?plusShortcut(s,key.slice(9)):trainer.press(s,key),
+ press:(s,key)=>key==='label-clear'?s:trainer.press(s,key),
  reached:(s,target,a,b,last)=>{
   if(a===b)return true;
   if(!/^demo-(isolation-input|clear-input|loop-started:|loop-complete:|strike:)/.test(last))return false;
@@ -84,8 +84,8 @@ export const plus={
 // Each teaching slide points at a real frame from its worked example.
 // "solo" lets us compare a different fault without disclosing the answer.
 const frames=[
- [0,0,2,4],[1,9,'solo:0',6],[1,4,27,12],[8,5,20,27],
- [0,14,34,36],[6,13,24,15],[4,19,'solo:1',13],[2,17,39]
+ [0,0,2,4],[1,9,'solo:0',6],[1,4,32,17],[8,5,63,70],
+ [0,14,34,36],[6,13,24,15],[4,24,'solo:4',13],[5,30,67]
 ];
 const callouts=[
  ['Match VIGPLUS on the cabinet','Spot the green Power light','Read the four prompts above F1–F4','Notice the lamps and the blank LCD'],

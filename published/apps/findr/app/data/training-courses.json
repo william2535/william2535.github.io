@@ -1686,7 +1686,7 @@
       "model": "MxPro 5 · MX-5404",
       "title": "MxPro 5 · MX-5404",
       "trainerId": "mxpro5",
-      "scope": "UK MX-5404 fascia; MxPro 5 user manual 680-166 Revision 04. No claim that another MxPro generation or installed configuration behaves identically. Service lessons use explicitly labelled local training roles and the documented zone-test controls. Firmware or site-specific behaviour is not inferred.",
+      "scope": "UK MX-5404 fascia. MxPro 5 user manual 680-166 Revision 04. Access codes are fictional and work only in FINDR. The exercises use a simulated site. Installed layouts and permissions can differ.",
       "durationMinutes": 25,
       "sourceIds": [
         "mx-user-14",
@@ -1706,24 +1706,25 @@
           "id": "fault-point",
           "title": "Meet the panel: start, test and restore",
           "phase": "meet",
-          "summary": "Use the authorised training role and prove restoration of one fictional zone.",
+          "summary": "Use the practice card to open the menu and prove you have left the right zone out of test.",
           "tasks": [
             {
               "id": "mxpro5-mx5404-service-role",
               "skill": "mxpro5-mx5404:role",
               "kind": "practical",
               "required": true,
-              "prompt": "Choose the authorised Level 2 training role.",
-              "explanation": "The role determines which controls are available. This is a clearly labelled simulation choice, not a site credential.",
-              "hint": "Choose the labelled Level 2 training role. No access code is entered.",
+              "prompt": "Use the FINDR practice card to open the Level 2 Menu.",
+              "explanation": "Look for the Level 2 Menu heading and the TEST option. The code works only in this exercise.",
+              "hint": "Press MENU. Highlight ENABLE CONTROLS and press the tick key.",
               "guide": [
-                "Choose the labelled Level 2 training role. No access code is entered.",
-                "Read the current role and menu before continuing."
+                "Press MENU. Highlight ENABLE CONTROLS and press the tick key.",
+                "Match the practice card. Up and Down change the digit in brackets. Right moves across. Press the tick to confirm.",
+                "Look for the Level 2 Menu heading and the TEST option."
               ],
               "sourceIds": [
                 "mx-service-access-7"
               ],
-              "wrongFeedback": "Check the selected zone, saved state and test result. Leaving a menu does not prove restoration; unrelated zones must stay as they were.",
+              "wrongFeedback": "Compare each digit with the FINDR card, then confirm. Look for the Level 2 Menu heading and the TEST option.",
               "simulator": {
                 "id": "mxpro5-service",
                 "exercise": "access",
@@ -1747,37 +1748,37 @@
               "skill": "mxpro5-mx5404:role",
               "kind": "question",
               "required": true,
-              "prompt": "Which role have you selected for the zone test?",
+              "prompt": "Which access level did the practice card open?",
               "options": [
                 {
                   "id": "a",
-                  "text": "Level 1: only viewing is needed."
+                  "text": "Level 1, the initial display."
                 },
                 {
                   "id": "b",
-                  "text": "Level 2: the authorised user training role."
+                  "text": "Level 2, the authorised user menu."
                 },
                 {
                   "id": "c",
-                  "text": "An engineer role makes the site automatically safe."
+                  "text": "Level 3, the engineer menu."
                 }
               ],
               "correctOptionId": "b",
-              "explanation": "The documented zone test requires the applicable authorised user permission. Role selection does not establish site permission or readiness.",
-              "hint": "Read the current role, exact zone and saved test state before choosing.",
+              "explanation": "The practice code opened the Level 2 user menu. Access here gives you no permission to operate real equipment.",
+              "hint": "Compare the menu with the starting display.",
               "guide": [
-                "The documented zone test requires the applicable authorised user permission. Role selection does not establish site permission or readiness."
+                "The practice code opened the Level 2 user menu. Access here gives you no permission to operate real equipment."
               ],
               "sourceIds": [
                 "mx-service-access-7",
                 "mxpro5-mx5404-walk-evidence-start"
               ],
-              "wrongFeedback": "The documented zone test requires the applicable authorised user permission. Role selection does not establish site permission or readiness.",
+              "wrongFeedback": "Compare the menu with the starting display.",
               "contextTaskId": "mxpro5-mx5404-service-role",
               "answerFeedback": {
-                "a": "That choice does not match this exercise. The documented zone test requires the applicable authorised user permission. Role selection does not establish site permission or readiness.",
-                "b": "The documented zone test requires the applicable authorised user permission. Role selection does not establish site permission or readiness.",
-                "c": "That choice does not match this exercise. The documented zone test requires the applicable authorised user permission. Role selection does not establish site permission or readiness."
+                "a": "Level 1 was your starting point. Look for the Level 2 Menu heading and the TEST option.",
+                "b": "The practice code opened the Level 2 user menu. Access here gives you no permission to operate real equipment.",
+                "c": "You have reached the user menu. Engineering access is a different level."
               },
               "contextLines": [
                 "Level 2 Menu",
@@ -1794,17 +1795,18 @@
               "required": true,
               "prompt": "Start a test for Training Workshop (Zone 0003) only.",
               "explanation": "The count is one and only Zone 0003 says IN TEST.",
-              "hint": "Choose the labelled Level 2 training role. No access code is entered.",
+              "hint": "Press MENU. Highlight ENABLE CONTROLS and press the tick key.",
               "guide": [
-                "Choose the labelled Level 2 training role. No access code is entered.",
-                "Choose TEST → ZONES → WITHOUT SOUNDERS.",
-                "Keep Zone 0003 selected and press Select. Confirm only that row says IN TEST."
+                "Press MENU. Highlight ENABLE CONTROLS and press the tick key.",
+                "Match the practice card. Up and Down change the digit in brackets. Right moves across. Press the tick to confirm.",
+                "From Level 2, use Down and the tick key to open TEST. Select ZONES, then WITHOUT SOUNDERS.",
+                "Highlight 0003, Training Workshop. Press the tick once. Check for IN TEST on that row and a count of one."
               ],
               "sourceIds": [
                 "mxpro5-mx5404-walk-evidence-start",
                 "mx-service-test-led-8"
               ],
-              "wrongFeedback": "Check the selected zone, saved state and test result. Leaving a menu does not prove restoration; unrelated zones must stay as they were.",
+              "wrongFeedback": "Check the zone number and the saved test state. Only the Workshop row should say IN TEST.",
               "simulator": {
                 "id": "mxpro5-service",
                 "exercise": "walk",
@@ -1884,19 +1886,19 @@
               "kind": "practical",
               "required": true,
               "prompt": "Test the fictional detector in Training Workshop (Zone 0003), finish the test, then prove the same zone is out of test.",
-              "explanation": "The fixture responded and the same zone now has its normal saved state. The other zone stayed unchanged; an exit screen alone would not prove this.",
-              "hint": "Choose the Level 2 training role, then TEST → ZONES → WITHOUT SOUNDERS.",
+              "explanation": "The Workshop detector responded. The count is now zero and the Workshop row has cleared.",
+              "hint": "Check Training Workshop, Zone 0003 is the only row marked IN TEST. Trigger the selected fictional detector. Look for the exclamation mark.",
               "guide": [
-                "Choose the Level 2 training role, then TEST → ZONES → WITHOUT SOUNDERS.",
-                "Start only Training Workshop (Zone 0003); trigger its fictional detector and read the ! response.",
-                "Press ESC, choose FINISHED TEST, then reopen ZONES → WITHOUT SOUNDERS.",
-                "Select the same zone again: zero zones are in test and the other zone has stayed unchanged."
+                "Continue from the saved test. If the exercise has restarted, repeat the previous start steps first.",
+                "Check Training Workshop, Zone 0003 is the only row marked IN TEST. Trigger the selected fictional detector. Look for the exclamation mark.",
+                "Press ESC. Select FINISHED TEST, then reopen ZONES and WITHOUT SOUNDERS.",
+                "Read Training Workshop, Zone 0003 again. Check for zero zones in test and a clear Test light. Leave the tick key alone on this row."
               ],
               "sourceIds": [
                 "mxpro5-mx5404-walk-evidence-start",
                 "mxpro5-mx5404-walk-evidence-finish"
               ],
-              "wrongFeedback": "Check the selected zone, saved state and test result. Leaving a menu does not prove restoration; unrelated zones must stay as they were.",
+              "wrongFeedback": "Check the response and reopen Training Workshop, Zone 0003 after finishing. Read the count and the selected row.",
               "simulator": {
                 "id": "mxpro5-service",
                 "exercise": "walk",
@@ -1939,15 +1941,15 @@
               "kind": "question",
               "required": true,
               "prompt": "Which evidence establishes that this test is finished?",
-              "explanation": "FINISHED TEST cancels all zone tests. Reopen the list to verify zero; a real KEEP ZONES IN TEST choice would leave tests active.",
+              "explanation": "FINISHED TEST clears the simulated tests. Reopen the list and check the count. KEEP ZONES IN TEST leaves the tests active.",
               "hint": "Read the current role, exact zone and saved test state before choosing.",
               "guide": [
-                "FINISHED TEST cancels all zone tests. Reopen the list to verify zero; a real KEEP ZONES IN TEST choice would leave tests active."
+                "FINISHED TEST clears the simulated tests. Reopen the list and check the count. KEEP ZONES IN TEST leaves the tests active."
               ],
               "sourceIds": [
                 "mxpro5-mx5404-walk-evidence-finish"
               ],
-              "wrongFeedback": "FINISHED TEST cancels all zone tests. Reopen the list to verify zero; a real KEEP ZONES IN TEST choice would leave tests active.",
+              "wrongFeedback": "FINISHED TEST clears the simulated tests. Reopen the list and check the count. KEEP ZONES IN TEST leaves the tests active.",
               "options": [
                 {
                   "id": "a",
@@ -1965,9 +1967,9 @@
               "correctOptionId": "a",
               "contextTaskId": "mxpro5-mx5404-course-walk-finish",
               "answerFeedback": {
-                "a": "FINISHED TEST cancels all zone tests. Reopen the list to verify zero; a real KEEP ZONES IN TEST choice would leave tests active.",
-                "b": "That choice does not match this exercise. FINISHED TEST cancels all zone tests. Reopen the list to verify zero; a real KEEP ZONES IN TEST choice would leave tests active.",
-                "c": "That choice does not match this exercise. FINISHED TEST cancels all zone tests. Reopen the list to verify zero; a real KEEP ZONES IN TEST choice would leave tests active."
+                "a": "FINISHED TEST clears the simulated tests. Reopen the list and check the count. KEEP ZONES IN TEST leaves the tests active.",
+                "b": "The home screen can appear while a test remains active. Check the saved zone state.",
+                "c": "An old fault record tells you nothing about the test you just finished."
               },
               "followUpId": "mxpro5-mx5404-service-restoration-revisit-read",
               "contextLines": [
@@ -1979,7 +1981,7 @@
               ]
             }
           ],
-          "briefing": "You are on a fictional site. Learn the panel’s test indication, make one detector respond, then leave that same zone out of test. Everything happens here."
+          "briefing": "Find the Workshop by its zone number. Watch for the exclamation mark when the fictional detector responds. After you finish, go back to that same row."
         },
         {
           "id": "history",
@@ -2165,27 +2167,30 @@
           "id": "input-report",
           "title": "Mixed practice: a new location and a device report",
           "phase": "mixed",
-          "summary": "Inspect an input list without entering control or test functions.",
+          "summary": "Check a second zone and verify the saved result before reading a separate report.",
           "tasks": [
             {
               "id": "mxpro5-mx5404-service-mixed-cycle",
               "skill": "mxpro5-mx5404:walk-finish",
               "kind": "practical",
               "required": true,
-              "prompt": "A different location this time: complete and verify a full test of Training Corridor (Zone 0012) only.",
-              "explanation": "This second fixture checks that you can read the target rather than memorise the first row. The selected zone responded and returned to its saved normal state.",
-              "hint": "Choose the Level 2 training role, then TEST → ZONES → WITHOUT SOUNDERS.",
+              "prompt": "Complete a test of Training Corridor, Zone 0012 only. Show that the detector responds and verify the result after finishing.",
+              "explanation": "You matched the response to Training Corridor, Zone 0012 and checked the same zone afterwards. The first zone stayed unchanged.",
+              "hint": "Press MENU. Highlight ENABLE CONTROLS and press the tick key.",
               "guide": [
-                "Choose the Level 2 training role, then TEST → ZONES → WITHOUT SOUNDERS.",
-                "Start only Training Corridor (Zone 0012); trigger its fictional detector and read the ! response.",
-                "Press ESC, choose FINISHED TEST, then reopen ZONES → WITHOUT SOUNDERS.",
-                "Select the same zone again: zero zones are in test and the other zone has stayed unchanged."
+                "Press MENU. Highlight ENABLE CONTROLS and press the tick key.",
+                "Match the practice card. Up and Down change the digit in brackets. Right moves across. Press the tick to confirm.",
+                "From Level 2, use Down and the tick key to open TEST. Select ZONES, then WITHOUT SOUNDERS.",
+                "Move down to 0012, Training Corridor. Press the tick once to start its test.",
+                "Check Training Corridor, Zone 0012 is the only row marked IN TEST. Trigger the selected fictional detector. Look for the exclamation mark.",
+                "Press ESC. Select FINISHED TEST, then reopen ZONES and WITHOUT SOUNDERS.",
+                "Read Training Corridor, Zone 0012 again. Check for zero zones in test and a clear Test light. Leave the tick key alone on this row."
               ],
               "sourceIds": [
                 "mxpro5-mx5404-walk-evidence-start",
                 "mxpro5-mx5404-walk-evidence-finish"
               ],
-              "wrongFeedback": "Check the selected zone, saved state and test result. Leaving a menu does not prove restoration; unrelated zones must stay as they were.",
+              "wrongFeedback": "Check the response and reopen Training Corridor, Zone 0012 after finishing. Read the count and the selected row.",
               "simulator": {
                 "id": "mxpro5-service",
                 "exercise": "walk",
@@ -2437,20 +2442,21 @@
               "skill": "mxpro5-mx5404:spare",
               "kind": "practical",
               "required": true,
-              "prompt": "In the engineer training role, add the fictional spare at Loop 1/address 015 and verify it in the device list.",
-              "explanation": "The local demonstration now records address 015 as a present heat detector. An Auto Learn summary is followed by a device-list check; no live device has been programmed.",
-              "hint": "Choose Level 3 · engineer training role.",
+              "prompt": "Use the engineer practice card to add the fictional spare on Loop 1. Verify address 015 in the device list.",
+              "explanation": "The list shows address 015, a heat detector, and Present. Those details identify the spare more precisely than the total count.",
+              "hint": "Press MENU. Highlight ENABLE CONTROLS and press the tick key.",
               "guide": [
-                "Choose Level 3 · engineer training role.",
-                "Open LOOPS → 1st-Loop. Use Place fictional spare, then AUTO LEARN.",
-                "Read address 015 and choose ACCEPT NEW DEVICE for that single demonstration record.",
-                "Return to VIEW/EDIT and verify 015.0 HEAT · Demo spare is Present."
+                "Press MENU. Highlight ENABLE CONTROLS and press the tick key.",
+                "Match the practice card. Up and Down change the digit in brackets. Right moves across. Press the tick to confirm.",
+                "From Commission Menu 1, open LOOPS and select 1st-Loop. Place the fictional spare on Loop 1.",
+                "Move right to AUTO LEARN. Check address 015, then choose ACCEPT NEW DEVICE for this single sample.",
+                "Press ESC. Open VIEW/EDIT and look for 015.0 HEAT, Demo spare and Present."
               ],
               "sourceIds": [
                 "mx-service-role-38",
                 "mx-service-spare-47"
               ],
-              "wrongFeedback": "Check the selected zone, saved state and test result. Leaving a menu does not prove restoration; unrelated zones must stay as they were.",
+              "wrongFeedback": "Check the new address in the Loop 1 device list after the Auto Learn summary.",
               "simulator": {
                 "id": "mxpro5-service",
                 "exercise": "spare",
@@ -2792,20 +2798,23 @@
           "skill": "mxpro5-mx5404:walk-finish",
           "kind": "practical",
           "required": false,
-          "prompt": "Revisit the restoration skill at Training Corridor (Zone 0012): show the response, finish, and verify the saved state.",
-          "explanation": "This second fixture checks that you can read the target rather than memorise the first row. The selected zone responded and returned to its saved normal state.",
-          "hint": "Choose the Level 2 training role, then TEST → ZONES → WITHOUT SOUNDERS.",
+          "prompt": "Complete a test of Training Corridor, Zone 0012 only. Show that the detector responds and verify the result after finishing.",
+          "explanation": "You matched the response to Training Corridor, Zone 0012 and checked the same zone afterwards. The first zone stayed unchanged.",
+          "hint": "Press MENU. Highlight ENABLE CONTROLS and press the tick key.",
           "guide": [
-            "Choose the Level 2 training role, then TEST → ZONES → WITHOUT SOUNDERS.",
-            "Start only Training Corridor (Zone 0012); trigger its fictional detector and read the ! response.",
-            "Press ESC, choose FINISHED TEST, then reopen ZONES → WITHOUT SOUNDERS.",
-            "Select the same zone again: zero zones are in test and the other zone has stayed unchanged."
+            "Press MENU. Highlight ENABLE CONTROLS and press the tick key.",
+            "Match the practice card. Up and Down change the digit in brackets. Right moves across. Press the tick to confirm.",
+            "From Level 2, use Down and the tick key to open TEST. Select ZONES, then WITHOUT SOUNDERS.",
+            "Move down to 0012, Training Corridor. Press the tick once to start its test.",
+            "Check Training Corridor, Zone 0012 is the only row marked IN TEST. Trigger the selected fictional detector. Look for the exclamation mark.",
+            "Press ESC. Select FINISHED TEST, then reopen ZONES and WITHOUT SOUNDERS.",
+            "Read Training Corridor, Zone 0012 again. Check for zero zones in test and a clear Test light. Leave the tick key alone on this row."
           ],
           "sourceIds": [
             "mxpro5-mx5404-walk-evidence-start",
             "mxpro5-mx5404-walk-evidence-finish"
           ],
-          "wrongFeedback": "Check the selected zone, saved state and test result. Leaving a menu does not prove restoration; unrelated zones must stay as they were.",
+          "wrongFeedback": "Check the response and reopen Training Corridor, Zone 0012 after finishing. Read the count and the selected row.",
           "simulator": {
             "id": "mxpro5-service",
             "exercise": "walk",
@@ -2845,37 +2854,37 @@
           "skill": "mxpro5-mx5404:walk-finish",
           "kind": "question",
           "required": false,
-          "prompt": "After this revisit, what distinguishes an exit from a completed restoration?",
+          "prompt": "Which observation proves the second test has finished?",
           "options": [
             {
               "id": "a",
-              "text": "The first row is always the requested location."
+              "text": "The panel has returned to its menu."
             },
             {
               "id": "b",
-              "text": "The Test light gives the full location and address."
+              "text": "The log contains a cleared fault."
             },
             {
               "id": "c",
-              "text": "The same controls can act on a different selected zone."
+              "text": "Zone 0012 is clear and the test count is zero."
             }
           ],
           "correctOptionId": "c",
-          "explanation": "The panel acts on the selected zone. Read its number and label before saving, and verify that same zone afterward.",
-          "hint": "Read the current role, exact zone and saved test state before choosing.",
+          "explanation": "The selected Corridor row is clear and zero zones are in test.",
+          "hint": "Read the saved result for the second location.",
           "guide": [
-            "The panel acts on the selected zone. Read its number and label before saving, and verify that same zone afterward."
+            "The selected Corridor row is clear and zero zones are in test."
           ],
           "sourceIds": [
             "mxpro5-mx5404-walk-evidence-start",
             "mxpro5-mx5404-walk-evidence-finish"
           ],
-          "wrongFeedback": "The panel acts on the selected zone. Read its number and label before saving, and verify that same zone afterward.",
+          "wrongFeedback": "Read the saved result for the second location.",
           "contextTaskId": "mxpro5-mx5404-service-restoration-revisit",
           "answerFeedback": {
-            "a": "That choice does not match this exercise. The panel acts on the selected zone. Read its number and label before saving, and verify that same zone afterward.",
-            "b": "That choice does not match this exercise. The panel acts on the selected zone. Read its number and label before saving, and verify that same zone afterward.",
-            "c": "The panel acts on the selected zone. Read its number and label before saving, and verify that same zone afterward."
+            "a": "You can return to a menu while a test is still active.",
+            "b": "A cleared fault belongs to a separate record.",
+            "c": "The selected Corridor row is clear and zero zones are in test."
           },
           "contextLines": [
             "0 Zones in Test",
@@ -3149,20 +3158,23 @@
             "required": true,
             "prompt": "Complete the Training Corridor (Zone 0012) test, prove restoration, then find historic entry 0102.",
             "explanation": "You have demonstrated access, correct-zone testing, restoration and a separate historical lookup. The old record is not evidence of today’s test.",
-            "hint": "Choose the Level 2 training role, then TEST → ZONES → WITHOUT SOUNDERS.",
+            "hint": "Press MENU. Highlight ENABLE CONTROLS and press the tick key.",
             "guide": [
-              "Choose the Level 2 training role, then TEST → ZONES → WITHOUT SOUNDERS.",
-              "Start only Training Corridor (Zone 0012); trigger its fictional detector and read the ! response.",
-              "Press ESC, choose FINISHED TEST, then reopen ZONES → WITHOUT SOUNDERS.",
-              "Select the same zone again: zero zones are in test and the other zone has stayed unchanged.",
-              "After proving the test is finished, open VIEW → Next Menu → LOG → ALL EVENTS and select entry 0102."
+              "Press MENU. Highlight ENABLE CONTROLS and press the tick key.",
+              "Match the practice card. Up and Down change the digit in brackets. Right moves across. Press the tick to confirm.",
+              "From Level 2, use Down and the tick key to open TEST. Select ZONES, then WITHOUT SOUNDERS.",
+              "Move down to 0012, Training Corridor. Press the tick once to start its test.",
+              "Check Training Corridor, Zone 0012 is the only row marked IN TEST. Trigger the selected fictional detector. Look for the exclamation mark.",
+              "Press ESC. Select FINISHED TEST, then reopen ZONES and WITHOUT SOUNDERS.",
+              "Read Training Corridor, Zone 0012 again. Check for zero zones in test and a clear Test light. Leave the tick key alone on this row.",
+              "Press ESC twice. Move up to VIEW, then open Next Menu, LOG and ALL EVENTS. Move down to entry 0102."
             ],
             "sourceIds": [
               "mxpro5-mx5404-walk-evidence-start",
               "mxpro5-mx5404-walk-evidence-finish",
               "mx-user-24"
             ],
-            "wrongFeedback": "Check the selected zone, saved state and test result. Leaving a menu does not prove restoration; unrelated zones must stay as they were.",
+            "wrongFeedback": "Check the response and reopen Training Corridor, Zone 0012 after finishing. Read the count and the selected row.",
             "simulator": {
               "id": "mxpro5-service",
               "exercise": "walk-log",
@@ -3254,8 +3266,8 @@
           }
         ]
       },
-      "simulationNotice": "All site names, devices, times, readings and records are fictional. The display is adapted for training. This course provides read-only practice; it cannot operate or change a real panel.",
-      "shortDescription": "Use the actual controls to start, test and restore a fictional zone; then read points and event history.",
+      "simulationNotice": "FINDR uses a fictional panel, practice codes and sample records. The controls affect this exercise only. No real equipment is connected.",
+      "shortDescription": "Use the panel keys to open the menu, test one fictional zone and check it again. Then compare the current display with a saved event.",
       "contentRevision": 2,
       "previousRevisions": [
         {
@@ -4687,7 +4699,7 @@
         "mxpro5",
         "mxpro5-service"
       ],
-      "adaptation": "Exact FINDR MxPro 5 · MX-5404 face and unchanged simulator logic. Fictional role choices replace credential entry. Fixture buttons operate only the local demonstration; no live outputs or equipment are connected.",
+      "adaptation": "Use the MxPro arrow pad and tick key to enter the code shown on the FINDR practice card. The detector and spare controls affect only the simulation.",
       "quizRounds": [
         {
           "id": "mxpro5-mx5404-round-1",
@@ -4918,7 +4930,7 @@
               "skill": "mxpro5-mx5404:role",
               "kind": "question",
               "required": true,
-              "prompt": "What does choosing the training role establish?",
+              "prompt": "What does the FINDR practice code give you?",
               "options": [
                 {
                   "id": "a",
@@ -4935,7 +4947,7 @@
               ],
               "correctOptionId": "b",
               "explanation": "The training role is a local learning aid. Real access permission and site arrangements are separate.",
-              "hint": "Read the current role, exact zone and saved test state before choosing.",
+              "hint": "Think about where the code is recognised.",
               "guide": [
                 "The training role is a local learning aid. Real access permission and site arrangements are separate."
               ],
@@ -9118,7 +9130,7 @@
       "model": "SenTRI ONE · five-key panel",
       "title": "SenTRI ONE · five-key panel",
       "trainerId": "gent-sentri-one",
-      "scope": "SenTRI ONE Operating Instructions 4188-978 Issue 1_04-10. This is not the Gent Nano course. Customer is a fictional supplied practice role; no credentials or setting changes are taught. Service lessons use explicitly labelled local training roles and the documented zone-test controls. Firmware or site-specific behaviour is not inferred.",
+      "scope": "SenTRI ONE five-key panel. Operating Instructions 4188-978 Issue 1_04-10. Access codes are fictional and work only in FINDR. The exercises use a simulated site. Installed layouts and permissions can differ.",
       "durationMinutes": 25,
       "sourceIds": [
         "sentri-user-6",
@@ -9135,24 +9147,25 @@
           "id": "active-faults",
           "title": "Meet the panel: start, test and restore",
           "phase": "meet",
-          "summary": "Use the authorised training role and prove restoration of one fictional zone.",
+          "summary": "Use the practice card to open the menu and prove you have left the right zone out of test.",
           "tasks": [
             {
               "id": "sentri-one-service-role",
               "skill": "sentri-one:role",
               "kind": "practical",
               "required": true,
-              "prompt": "Choose the authorised Customer Level 2 training role.",
-              "explanation": "The role determines which controls are available. This is a clearly labelled simulation choice, not a site credential.",
-              "hint": "Choose the labelled Level 2 training role. No access code is entered.",
+              "prompt": "Open the Level 2 customer menu with the FINDR practice card.",
+              "explanation": "Check that Logs and User appear in the Menu. The code works only in this exercise.",
+              "hint": "At Normal status, press the right-hand Quit key.",
               "guide": [
-                "Choose the labelled Level 2 training role. No access code is entered.",
-                "Read the current role and menu before continuing."
+                "At Normal status, press the right-hand Quit key.",
+                "Match the practice card. Plus and Minus change the digit in brackets. Cycle moves across. Confirm with the left Select key.",
+                "Check that Logs and User appear in the Menu."
               ],
               "sourceIds": [
                 "sentri-service-role-8"
               ],
-              "wrongFeedback": "Check the selected zone, saved state and test result. Leaving a menu does not prove restoration; unrelated zones must stay as they were.",
+              "wrongFeedback": "Compare each digit with the FINDR card, then confirm. Check that Logs and User appear in the Menu.",
               "simulator": {
                 "id": "gent-sentri-one-service",
                 "exercise": "access",
@@ -9176,37 +9189,37 @@
               "skill": "sentri-one:role",
               "kind": "question",
               "required": true,
-              "prompt": "Which role have you selected for the zone test?",
+              "prompt": "Which access level did the practice card open?",
               "options": [
                 {
                   "id": "a",
-                  "text": "Level 1: only viewing is needed."
+                  "text": "Level 1, the initial display."
                 },
                 {
                   "id": "b",
-                  "text": "Level 2: the authorised Customer training role."
+                  "text": "Level 2, the customer menu."
                 },
                 {
                   "id": "c",
-                  "text": "An engineer role makes the site automatically safe."
+                  "text": "Level 3, the engineer menu."
                 }
               ],
               "correctOptionId": "b",
-              "explanation": "The documented zone test requires the applicable authorised Customer Mode at Access Level 2. Role selection does not establish site permission or readiness.",
-              "hint": "Read the current role, exact zone and saved test state before choosing.",
+              "explanation": "The practice code opened the Level 2 customer menu. Access here gives you no permission to operate real equipment.",
+              "hint": "Compare the menu with the starting display.",
               "guide": [
-                "The documented zone test requires the applicable authorised Customer Mode at Access Level 2. Role selection does not establish site permission or readiness."
+                "The practice code opened the Level 2 customer menu. Access here gives you no permission to operate real equipment."
               ],
               "sourceIds": [
                 "sentri-service-role-8",
                 "sentri-one-walk-evidence-start"
               ],
-              "wrongFeedback": "The documented zone test requires the applicable authorised Customer Mode at Access Level 2. Role selection does not establish site permission or readiness.",
+              "wrongFeedback": "Compare the menu with the starting display.",
               "contextTaskId": "sentri-one-service-role",
               "answerFeedback": {
-                "a": "That choice does not match this exercise. The documented zone test requires the applicable authorised Customer Mode at Access Level 2. Role selection does not establish site permission or readiness.",
-                "b": "The documented zone test requires the applicable authorised Customer Mode at Access Level 2. Role selection does not establish site permission or readiness.",
-                "c": "That choice does not match this exercise. The documented zone test requires the applicable authorised Customer Mode at Access Level 2. Role selection does not establish site permission or readiness."
+                "a": "Level 1 was your starting point. Check that Logs and User appear in the Menu.",
+                "b": "The practice code opened the Level 2 customer menu. Access here gives you no permission to operate real equipment.",
+                "c": "You have reached the user menu. Engineering access is a different level."
               },
               "contextLines": [
                 "Menu",
@@ -9223,18 +9236,20 @@
               "kind": "practical",
               "required": true,
               "prompt": "Start a test for Demo Zone 1 only.",
-              "explanation": "Save has placed Zone 1 in test. Reopening the form confirms Test YES; the amber Test light is on.",
-              "hint": "Choose the labelled Level 2 training role. No access code is entered.",
+              "explanation": "Zone 1 still shows Test YES after reopening. The amber Test light is on.",
+              "hint": "At Normal status, press the right-hand Quit key.",
               "guide": [
-                "Choose the labelled Level 2 training role. No access code is entered.",
-                "Choose User → Zones. Confirm Zone 1, move to Test, select YES and Save.",
-                "Reopen Zones to check the saved Test YES state for Zone 1."
+                "At Normal status, press the right-hand Quit key.",
+                "Match the practice card. Plus and Minus change the digit in brackets. Cycle moves across. Confirm with the left Select key.",
+                "Cycle to User and press Select. Cycle to Zones and press Select again.",
+                "Check Zone 1. Cycle twice to Test. Use Plus to set YES, then press the left key marked Save.",
+                "Select Zones again and check that Zone 1 still shows Test YES."
               ],
               "sourceIds": [
                 "sentri-one-walk-evidence-start",
                 "sentri-service-test-led-7"
               ],
-              "wrongFeedback": "Check the selected zone, saved state and test result. Leaving a menu does not prove restoration; unrelated zones must stay as they were.",
+              "wrongFeedback": "Check the zone number and the saved test state. Save the change, then reopen Zone 1 and check Test YES.",
               "simulator": {
                 "id": "gent-sentri-one-service",
                 "exercise": "walk",
@@ -9326,19 +9341,19 @@
               "kind": "practical",
               "required": true,
               "prompt": "Test the fictional detector in Demo Zone 1, finish the test, then prove the same zone is out of test.",
-              "explanation": "The fixture responded and the same zone now has its normal saved state. The other zone stayed unchanged; an exit screen alone would not prove this.",
-              "hint": "Choose the Level 2 Customer training role, then User → Zones.",
+              "explanation": "The detector responded. When you reopened Zone 1, Test still read NO and the Test light was off.",
+              "hint": "Check Zone 1 still shows Test YES. Trigger the fictional detector and check its response.",
               "guide": [
-                "Choose the Level 2 Customer training role, then User → Zones.",
-                "Save Test YES for Zone 1. Reopen that zone and trigger the fictional detector.",
-                "Move to Test, select NO and Save. Reopen Zone 1 to verify Test NO.",
-                "The Test light is off and Zone 2 has not changed."
+                "Continue from the saved test. If the exercise has restarted, repeat the previous start steps first.",
+                "Check Zone 1 still shows Test YES. Trigger the fictional detector and check its response.",
+                "Cycle twice to Test. Press Plus to change YES to NO. Use the left Save key.",
+                "Reopen Zones and verify Zone 1 shows Test NO. The amber Test light should be off."
               ],
               "sourceIds": [
                 "sentri-one-walk-evidence-start",
                 "sentri-one-walk-evidence-finish"
               ],
-              "wrongFeedback": "Check the selected zone, saved state and test result. Leaving a menu does not prove restoration; unrelated zones must stay as they were.",
+              "wrongFeedback": "Check the response and reopen Zone 1 after finishing. Read the saved Test value. Quit discards an edit.",
               "simulator": {
                 "id": "gent-sentri-one-service",
                 "exercise": "walk",
@@ -9381,15 +9396,15 @@
               "kind": "question",
               "required": true,
               "prompt": "Which evidence establishes that this test is finished?",
-              "explanation": "Save applies Test NO. Quit would discard the edit; reopen the same zone to check the saved value.",
+              "explanation": "Save applies Test NO. Quit discards the edit. Reopen the same zone to check the saved value.",
               "hint": "Read the current role, exact zone and saved test state before choosing.",
               "guide": [
-                "Save applies Test NO. Quit would discard the edit; reopen the same zone to check the saved value."
+                "Save applies Test NO. Quit discards the edit. Reopen the same zone to check the saved value."
               ],
               "sourceIds": [
                 "sentri-one-walk-evidence-finish"
               ],
-              "wrongFeedback": "Save applies Test NO. Quit would discard the edit; reopen the same zone to check the saved value.",
+              "wrongFeedback": "Save applies Test NO. Quit discards the edit. Reopen the same zone to check the saved value.",
               "options": [
                 {
                   "id": "a",
@@ -9407,9 +9422,9 @@
               "correctOptionId": "a",
               "contextTaskId": "sentri-one-course-walk-finish",
               "answerFeedback": {
-                "a": "Save applies Test NO. Quit would discard the edit; reopen the same zone to check the saved value.",
-                "b": "That choice does not match this exercise. Save applies Test NO. Quit would discard the edit; reopen the same zone to check the saved value.",
-                "c": "That choice does not match this exercise. Save applies Test NO. Quit would discard the edit; reopen the same zone to check the saved value."
+                "a": "Save applies Test NO. Quit discards the edit. Reopen the same zone to check the saved value.",
+                "b": "The home screen can appear while a test remains active. Check the saved zone state.",
+                "c": "An old fault record tells you nothing about the test you just finished."
               },
               "followUpId": "sentri-one-service-restoration-revisit-read",
               "contextLines": [
@@ -9421,7 +9436,7 @@
               ]
             }
           ],
-          "briefing": "You are on a fictional site. Learn the panel’s test indication, make one detector respond, then leave that same zone out of test. Everything happens here."
+          "briefing": "Watch the label above the left key. It changes from Select to Save. Reopen the same zone to see what the panel remembered."
         },
         {
           "id": "historic-pair",
@@ -9610,27 +9625,30 @@
           "id": "present-vs-past",
           "title": "Mixed practice: a new location and a device report",
           "phase": "mixed",
-          "summary": "Use the normal fixture to check that a past event is not an active condition.",
+          "summary": "Check a second zone and verify the saved result before reading a separate report.",
           "tasks": [
             {
               "id": "sentri-one-service-mixed-cycle",
               "skill": "sentri-one:walk-finish",
               "kind": "practical",
               "required": true,
-              "prompt": "A different location this time: complete and verify a full test of Demo Zone 2 only.",
-              "explanation": "This second fixture checks that you can read the target rather than memorise the first row. The selected zone responded and returned to its saved normal state.",
-              "hint": "Choose the Level 2 Customer training role, then User → Zones.",
+              "prompt": "Complete a test of Zone 2 only. Show that the detector responds and verify the result after finishing.",
+              "explanation": "You matched the response to Zone 2 and checked the same zone afterwards. The first zone stayed unchanged.",
+              "hint": "At Normal status, press the right-hand Quit key.",
               "guide": [
-                "Choose the Level 2 Customer training role, then User → Zones.",
-                "Save Test YES for Zone 2. Reopen that zone and trigger the fictional detector.",
-                "Move to Test, select NO and Save. Reopen Zone 2 to verify Test NO.",
-                "The Test light is off and Zone 1 has not changed."
+                "At Normal status, press the right-hand Quit key.",
+                "Match the practice card. Plus and Minus change the digit in brackets. Cycle moves across. Confirm with the left Select key.",
+                "Cycle to User and press Select. Cycle to Zones and press Select again.",
+                "With Zone highlighted, press Plus to choose Zone 2. Cycle twice to Test. Use Plus to set YES and press Save.",
+                "Reopen Zone 2 with Test YES saved. Trigger the fictional detector and check its response.",
+                "Cycle twice to Test. Press Plus to change YES to NO. Use the left Save key.",
+                "Reopen Zones and verify Zone 2 shows Test NO. The amber Test light should be off."
               ],
               "sourceIds": [
                 "sentri-one-walk-evidence-start",
                 "sentri-one-walk-evidence-finish"
               ],
-              "wrongFeedback": "Check the selected zone, saved state and test result. Leaving a menu does not prove restoration; unrelated zones must stay as they were.",
+              "wrongFeedback": "Check the response and reopen Zone 2 after finishing. Read the saved Test value. Quit discards an edit.",
               "simulator": {
                 "id": "gent-sentri-one-service",
                 "exercise": "walk",
@@ -10148,20 +10166,23 @@
           "skill": "sentri-one:walk-finish",
           "kind": "practical",
           "required": false,
-          "prompt": "Revisit the restoration skill at Demo Zone 2: show the response, finish, and verify the saved state.",
-          "explanation": "This second fixture checks that you can read the target rather than memorise the first row. The selected zone responded and returned to its saved normal state.",
-          "hint": "Choose the Level 2 Customer training role, then User → Zones.",
+          "prompt": "Complete a test of Zone 2 only. Show that the detector responds and verify the result after finishing.",
+          "explanation": "You matched the response to Zone 2 and checked the same zone afterwards. The first zone stayed unchanged.",
+          "hint": "At Normal status, press the right-hand Quit key.",
           "guide": [
-            "Choose the Level 2 Customer training role, then User → Zones.",
-            "Save Test YES for Zone 2. Reopen that zone and trigger the fictional detector.",
-            "Move to Test, select NO and Save. Reopen Zone 2 to verify Test NO.",
-            "The Test light is off and Zone 1 has not changed."
+            "At Normal status, press the right-hand Quit key.",
+            "Match the practice card. Plus and Minus change the digit in brackets. Cycle moves across. Confirm with the left Select key.",
+            "Cycle to User and press Select. Cycle to Zones and press Select again.",
+            "With Zone highlighted, press Plus to choose Zone 2. Cycle twice to Test. Use Plus to set YES and press Save.",
+            "Reopen Zone 2 with Test YES saved. Trigger the fictional detector and check its response.",
+            "Cycle twice to Test. Press Plus to change YES to NO. Use the left Save key.",
+            "Reopen Zones and verify Zone 2 shows Test NO. The amber Test light should be off."
           ],
           "sourceIds": [
             "sentri-one-walk-evidence-start",
             "sentri-one-walk-evidence-finish"
           ],
-          "wrongFeedback": "Check the selected zone, saved state and test result. Leaving a menu does not prove restoration; unrelated zones must stay as they were.",
+          "wrongFeedback": "Check the response and reopen Zone 2 after finishing. Read the saved Test value. Quit discards an edit.",
           "simulator": {
             "id": "gent-sentri-one-service",
             "exercise": "walk",
@@ -10201,37 +10222,37 @@
           "skill": "sentri-one:walk-finish",
           "kind": "question",
           "required": false,
-          "prompt": "After this revisit, what distinguishes an exit from a completed restoration?",
+          "prompt": "Which observation proves the second test has finished?",
           "options": [
             {
               "id": "a",
-              "text": "The first row is always the requested location."
+              "text": "The panel has returned to its menu."
             },
             {
               "id": "b",
-              "text": "The Test light gives the full location and address."
+              "text": "The log contains a cleared fault."
             },
             {
               "id": "c",
-              "text": "The same controls can act on a different selected zone."
+              "text": "Zone 2 still shows Test NO when reopened and the Test light is off."
             }
           ],
           "correctOptionId": "c",
-          "explanation": "The panel acts on the selected zone. Read its number and label before saving, and verify that same zone afterward.",
-          "hint": "Read the current role, exact zone and saved test state before choosing.",
+          "explanation": "Reopening Zone 2 shows the saved Test NO value. The amber Test light is off.",
+          "hint": "Read the saved result for the second location.",
           "guide": [
-            "The panel acts on the selected zone. Read its number and label before saving, and verify that same zone afterward."
+            "Reopening Zone 2 shows the saved Test NO value. The amber Test light is off."
           ],
           "sourceIds": [
             "sentri-one-walk-evidence-start",
             "sentri-one-walk-evidence-finish"
           ],
-          "wrongFeedback": "The panel acts on the selected zone. Read its number and label before saving, and verify that same zone afterward.",
+          "wrongFeedback": "Read the saved result for the second location.",
           "contextTaskId": "sentri-one-service-restoration-revisit",
           "answerFeedback": {
-            "a": "That choice does not match this exercise. The panel acts on the selected zone. Read its number and label before saving, and verify that same zone afterward.",
-            "b": "That choice does not match this exercise. The panel acts on the selected zone. Read its number and label before saving, and verify that same zone afterward.",
-            "c": "The panel acts on the selected zone. Read its number and label before saving, and verify that same zone afterward."
+            "a": "You can return to a menu while a test is still active.",
+            "b": "A cleared fault belongs to a separate record.",
+            "c": "Reopening Zone 2 shows the saved Test NO value. The amber Test light is off."
           },
           "contextLines": [
             "Zone",
@@ -10504,20 +10525,23 @@
             "required": true,
             "prompt": "Complete the Demo Zone 2 test, prove restoration, then find Device 014’s old cleared-fault record.",
             "explanation": "You have demonstrated access, correct-zone testing, restoration and a separate historical lookup. The old record is not evidence of today’s test.",
-            "hint": "Choose the Level 2 Customer training role, then User → Zones.",
+            "hint": "At Normal status, press the right-hand Quit key.",
             "guide": [
-              "Choose the Level 2 Customer training role, then User → Zones.",
-              "Save Test YES for Zone 2. Reopen that zone and trigger the fictional detector.",
-              "Move to Test, select NO and Save. Reopen Zone 2 to verify Test NO.",
-              "The Test light is off and Zone 1 has not changed.",
-              "After proving Test NO, return to Menu → Logs → Historic → View and select the Device 014 cleared record."
+              "At Normal status, press the right-hand Quit key.",
+              "Match the practice card. Plus and Minus change the digit in brackets. Cycle moves across. Confirm with the left Select key.",
+              "Cycle to User and press Select. Cycle to Zones and press Select again.",
+              "With Zone highlighted, press Plus to choose Zone 2. Cycle twice to Test. Use Plus to set YES and press Save.",
+              "Reopen Zone 2 with Test YES saved. Trigger the fictional detector and check its response.",
+              "Cycle twice to Test. Press Plus to change YES to NO. Use the left Save key.",
+              "Reopen Zones and verify Zone 2 shows Test NO. The amber Test light should be off.",
+              "Use Quit and Back to return to Menu. Cycle to Logs, choose Historic and select View. Read the cleared fault for Device 014."
             ],
             "sourceIds": [
               "sentri-one-walk-evidence-start",
               "sentri-one-walk-evidence-finish",
               "sentri-user-19"
             ],
-            "wrongFeedback": "Check the selected zone, saved state and test result. Leaving a menu does not prove restoration; unrelated zones must stay as they were.",
+            "wrongFeedback": "Check the response and reopen Zone 2 after finishing. Read the saved Test value. Quit discards an edit.",
             "simulator": {
               "id": "gent-sentri-one-service",
               "exercise": "walk-log",
@@ -10608,8 +10632,8 @@
           }
         ]
       },
-      "simulationNotice": "All site names, devices, times, readings and records are fictional. The display is adapted for training. This course provides read-only practice; it cannot operate or change a real panel.",
-      "shortDescription": "Use the actual controls to start, test and restore a fictional zone; then read points and event history.",
+      "simulationNotice": "FINDR uses a fictional panel, practice codes and sample records. The controls affect this exercise only. No real equipment is connected.",
+      "shortDescription": "Use the panel keys to open the menu, test one fictional zone and check it again. Then compare the current display with a saved event.",
       "contentRevision": 2,
       "previousRevisions": [
         {
@@ -12049,7 +12073,7 @@
         "gent-sentri-one",
         "gent-sentri-one-service"
       ],
-      "adaptation": "Exact FINDR SenTRI ONE · five-key panel face and unchanged simulator logic. Fictional role choices replace credential entry. Fixture buttons operate only the local demonstration; no live outputs or equipment are connected.",
+      "adaptation": "Use the five SenTRI ONE keys to enter the code shown on the FINDR practice card. The detector control affects only the simulation.",
       "quizRounds": [
         {
           "id": "sentri-one-round-1",
@@ -12280,7 +12304,7 @@
               "skill": "sentri-one:role",
               "kind": "question",
               "required": true,
-              "prompt": "What does choosing the training role establish?",
+              "prompt": "What does the FINDR practice code give you?",
               "options": [
                 {
                   "id": "a",
@@ -12297,7 +12321,7 @@
               ],
               "correctOptionId": "b",
               "explanation": "The training role is a local learning aid. Real access permission and site arrangements are separate.",
-              "hint": "Read the current role, exact zone and saved test state before choosing.",
+              "hint": "Think about where the code is recognised.",
               "guide": [
                 "The training role is a local learning aid. Real access permission and site arrangements are separate."
               ],

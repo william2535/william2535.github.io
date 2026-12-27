@@ -66,9 +66,9 @@
 .ag-general .ag-actions{margin-top:14px;gap:8px}
 .ag-general .ag-actions>*{flex:1 1 auto}
 .ag-general button.ag-primary{color:#131313;background:var(--ag-gold);padding:12px 15px}
-.ag-general .ag-review button:not(.ag-primary){display:grid;justify-content:stretch;text-align:left;gap:5px;width:100%;margin-top:12px}
+.ag-general .ag-review button[data-ag^="page-"]{display:grid;justify-content:stretch;text-align:left;gap:5px;width:100%;margin-top:12px}
 .ag-general .ag-review button b{font-size:14px;color:var(--ag-aqua)}
-.ag-general .ag-review button span{font-size:16px;font-weight:520;line-height:1.42}
+.ag-general .ag-review button[data-ag^="page-"] span{font-size:16px;font-weight:520;line-height:1.42}
 .ag-general .ag-review-link{width:100%;margin-top:12px}
 .ag-general .ag-fine,.ag-general .ag-sources,.ag-general .ag-sources p{font-size:14px;line-height:1.48;color:var(--ag-muted)}
 .ag-general .ag-fine{margin:14px 0 0}
@@ -97,3 +97,25 @@
 .ag-general .ag-step.vap-room .ag-choice legend{width:calc(100% - 46px);margin-inline-start:46px}
 .ag-general .ag-review.vap-room button[data-ag^="page-"]{width:calc(100% - 50px);margin-inline-start:50px}
 .ag-general .vap-script>button.vap-picture-toggle{top:8px;right:10px}
+
+/* The lesson, its standard and the follow-up decision belong together. */
+.ag-general :is(.ag-standard,.ag-award,.ag-test,.ag-item){
+ margin-top:16px;text-align:left;padding:14px;border-radius:14px;border:1px solid #9cefd43b;background:#163234;color:#effffa;line-height:1.44
+}
+.ag-general .ag-standard{border-left:3px solid var(--ag-aqua);padding:11px 13px;background:#10272b}
+.ag-general .ag-standard b,.ag-general .ag-item b{color:var(--ag-aqua);font-size:14px;letter-spacing:.01em}
+.ag-general :is(.ag-standard,.ag-award,.ag-test,.ag-item) p{font-size:15px;line-height:1.44;margin:6px 0 0}
+.ag-general .ag-step .ag-memory{color:#ffdf62;font-weight:700}
+.ag-general .ag-standard button{font-size:13px;background:none;color:var(--ag-aqua);margin-top:8px;padding:6px 12px;min-height:38px}
+.ag-general .ag-review button:not([data-ag]){text-align:center}
+.ag-general :is(.ag-test,.ag-award){background:#132c32}
+.ag-general :is(.ag-test,.ag-award)>button,.ag-general .ag-item button{margin-top:12px;width:100%;justify-content:center}
+.ag-general .ag-exam small,.ag-general .ag-review small,.ag-general .ag-award small{display:block;color:#c0cadd;font-size:14px;line-height:1.45;margin-top:8px}
+.ag-general .ag-award{background:linear-gradient(145deg,#233439,#15252f);border-color:#ffe04e77}
+.ag-general .ag-award b{color:var(--ag-gold);font-size:18px}
+.ag-general .ag-award label{display:grid;gap:6px;margin-top:12px;font-weight:650;font-size:15px}
+.ag-general .ag-award input{width:100%;min-height:45px;border:1px solid #8095aa;background:#101929;color:#fff;padding:10px;border-radius:9px;font:500 16px system-ui}
+.ag-general .ag-award input::placeholder{color:#a3b6cd}
+.ag-general .ag-exam h1{font-size:clamp(19px,4.8vw,24px);line-height:1.32;margin-top:10px}
+.ag-general .ag-item strong{display:block;color:var(--ag-aqua);margin-top:9px}
+.ag-general .ag-item{background:#111c2a}

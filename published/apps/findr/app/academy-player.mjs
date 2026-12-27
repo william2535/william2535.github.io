@@ -155,6 +155,9 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
   return earned;
  }
  function actPanel(key){
+  // A role is an internal replay result of confirming a practice code.
+  // Physical controls cannot send it as a standalone command.
+  if(key?.startsWith('practice-role:'))return;
   const a=lesson(),part=a.stage;
   if(refresher||peek||!['guided','solo'].includes(part))return;
   const plan=model.plans[a.i][part],trace=a[part],before=plan.assess(trace);
@@ -372,6 +375,12 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
    if(!done){
     highlight=independent?'':result.next?.key||'';
     if(!independent&&!onTrack)highlight='';
+    if(highlight.startsWith('practice-role:')){
+     // A valid customer code may have opened the wrong level. Let the
+     // learner close the cabinet, then re-enter through the door.
+     highlight='demo-door';
+     if(panel.role!=='al1')body=practiceHint({...result,next:{key:highlight}},adapter);
+    }
     extra=`<details class="fa-brief" ${independent&&result.group===0?'open':''}><summary>Visit brief</summary><p>${esc(brief)}</p></details>`;
     if(!hintReady(a))extra+=`<small class="ps-tries">A hint appears after ${helpThreshold} unsuccessful tries.</small>`;
     if(autoKey){
@@ -449,7 +458,7 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
   const key=highlight==='display-finish'?'':highlight;
   const panelHTML=renderPanel(panel,{highlight:key,watch:!practice||result?.done||!!autoKey||peek,independent});
   const intro=stage==='intro'||stage==='recap';
-  const old=page.querySelector('.vap-shortcuts[open]'),active=document.activeElement;
+  const active=document.activeElement;
   const activeKey=active?.dataset?.ak,activeCmd=active?.dataset?.fa;
   root.dataset.stage=stage;root.setAttribute("data-recording-unit","module-"+a.i);
   root.classList.toggle('ps-active',forecast!==null);
@@ -472,7 +481,6 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
    </div>
    <div class="fa-foot">${ref(m)}<small data-fa-save>${refresher?'Practice only':problem?'Unsaved':savedThrough===saving?'Saved':'Saving…'}</small></div>${helpHTML}`;
   if(hadDetails)page.querySelector('.fa-source').open=true;
-  if(old&&page.querySelector('.vap-shortcuts')&&activeKey&&!activeKey.startsWith('shortcut:'))page.querySelector('.vap-shortcuts').open=true;
   const mark=page.querySelector('.vap-target'),label=mark?.getAttribute('aria-label');
   // The learner, not the highlighted key, owns the vertical position.
   // Auto-play and key presses never scroll to a new target on every frame.

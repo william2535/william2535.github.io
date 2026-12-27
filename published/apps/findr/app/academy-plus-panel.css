@@ -1,5 +1,5 @@
 @import url("./test-builds/vigilon-plus-fascia.css");
-/* Training controls are intentionally outside the shared hardware fascia. */
+/* The shared cabinet handles access. The bench represents fictional site events. */
 .vap-panel{--vap-gold:#ffe035;position:relative;container-type:inline-size;width:100%;min-width:0;max-width:760px;margin:auto;color:#f2f2f0;font:500 14px/1.25 system-ui,sans-serif;text-align:left;isolation:isolate}
 .vap-panel *,.vap-panel *::before,.vap-panel *::after{box-sizing:border-box}
 .vap-panel .vp-cabinet button{appearance:none;cursor:pointer;touch-action:manipulation}
@@ -7,22 +7,18 @@
 .vap-panel .vp-cabinet .vp-display strong,.vap-panel .vp-cabinet .vp-display p{color:#172206!important;font:inherit}
 .vap-panel .vp-cabinet .vp-display strong{font-weight:800}
 .vap-panel .vp-cabinet{margin:10px auto}
-.vap-panel .vap-roles,.vap-panel .vap-actions,.vap-panel .vap-shortcuts{margin-top:8px}
+.vap-panel .vap-actions{margin-top:8px}
 .vap-panel .vap-state,.vap-panel .vap-actions{display:flex;flex-wrap:wrap;gap:6px}
 .vap-panel .vap-state{color:#e4e1d2;font-size:12px;gap:3px 14px}
 .vap-panel .vap-state:not(:empty){padding:2px 2px 6px}
-.vap-panel .vap-roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .vap-panel .vap-access{display:flex;flex-wrap:wrap;gap:8px 20px;padding:12px;border:1px solid #ffe03559;border-radius:10px;background:#ffe03509;line-height:1.35}
 .vap-panel .vap-access strong,.vap-panel .vap-access small{width:100%}
 .vap-panel .vap-access span{white-space:nowrap}
 .vap-panel .vap-access span[aria-current=true]{color:var(--vap-gold);outline:1px solid currentColor;outline-offset:4px;border-radius:3px}
 .vap-panel .vap-access small{color:#d4d4cf;font-size:13px}
 .vap-panel .vap-access kbd{font:700 1.15em ui-monospace,monospace;letter-spacing:.09em;color:var(--vap-gold)}
-.vap-panel .vap-roles button[data-ak],.vap-panel .vap-actions button[data-ak],.vap-panel .vap-shortcuts summary{appearance:none;min-height:42px;min-width:0;border:1px solid #ffffff35;background:#ffffff09;box-shadow:none;border-radius:8px;padding:7px 8px;color:#e3e3df;font:650 13px/1.2 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;text-align:center}
-.vap-panel .vap-roles button[data-ak][aria-pressed=true]{background:#f2f1ec1a;color:white;border-color:#ffffff79}
+.vap-panel .vap-actions button[data-ak]{appearance:none;min-height:42px;min-width:0;border:1px solid #ffffff35;background:#ffffff09;box-shadow:none;border-radius:8px;padding:7px 8px;color:#e3e3df;font:650 13px/1.2 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;text-align:center}
 .vap-panel .vap-actions button[data-ak]{flex:1 1 116px}
-.vap-panel .vap-shortcuts summary{text-align:left}
-.vap-panel .vap-shortcuts .vap-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .vap-panel button[data-ak].vap-target{color:#111410;background:var(--vap-gold);border-color:#fff2a3;outline:2px solid #ffdb29;outline-offset:1px;box-shadow:0 0 12px #ffda3977;position:relative;z-index:1;opacity:1}
 @media(prefers-reduced-motion:no-preference){.vap-panel button[data-ak].vap-target{animation:vap-cue 1.7s ease-in-out infinite}}
 @keyframes vap-cue{50%{box-shadow:0 0 19px #ffda39aa;outline-color:#ffe03577}}

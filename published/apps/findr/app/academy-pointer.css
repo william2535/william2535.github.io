@@ -40,6 +40,28 @@
 .vap-script{position:relative;isolation:isolate}
 .vap-script:has(>.vap-picture-toggle):not(.vap-room)::before{content:"";display:block;flex:none;height:35px;grid-column:1/-1}
 .vap-script.vap-room::before{grid-column:1/-1}
+/* Reserve one shared row even when the pointer is hidden. Keep the controls
+   stable when labels change and override wide review/navigation buttons. */
+.vap-script{--vap-top:0px;--vap-edge:0px}
+.ag-general .vap-script,.ep-deck.vap-script{--vap-top:8px;--vap-edge:10px}
+.ep-deck.vap-script{--vap-top:9px}
+.vap-script:has(>button.vap-picture-hold):not(.vap-room)::before{height:46px}
+body .vap-script>button:is(.vap-picture-toggle,.vap-picture-hold)[aria-pressed]{
+ position:absolute;top:var(--vap-top,0px);right:var(--vap-edge,0px);z-index:7;
+ display:inline-flex;box-sizing:border-box;align-items:center;justify-content:center;
+ width:88px;min-width:0;height:40px;min-height:40px;padding:4px 6px;margin:0;
+ font:650 12px/1.2 system-ui,sans-serif;letter-spacing:normal;text-transform:none;
+ white-space:nowrap;border-radius:11px;text-align:center;cursor:pointer
+}
+body .vap-script>button.av-hold.vap-picture-hold[data-tutor-hold]{
+ right:calc(var(--vap-edge,0px) + 95px);width:78px;gap:5px;
+ color:#ffe577;background:#282313;border:1px solid #ffda3f70;box-shadow:none;
+ -webkit-text-fill-color:currentColor;appearance:none
+}
+body .vap-script>button.vap-picture-hold[data-tutor-hold]>svg{width:16px;height:14px}
+body .vap-script>button.vap-picture-hold[data-tutor-hold]>span{font:inherit;color:inherit}
+body .vap-script>button.av-hold.vap-picture-hold[aria-pressed=true]{justify-content:flex-start;padding-left:8px}
+body .vap-script>button.av-hold.vap-picture-hold[aria-pressed=true]::after{inset-inline:25px 2px}
 .vap-script>.vap-tutor-pointer{overflow:hidden}
 .vap-script>.vap-tutor-pointer>svg{display:block;width:100%;height:100%;max-width:none;max-height:none;background:transparent;pointer-events:none}
 .vap-script>.vap-tutor-pointer .vap-spot{stroke:#58ffe2}

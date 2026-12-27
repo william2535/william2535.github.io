@@ -47,62 +47,154 @@ function makeAdapter([profileId,title,rootId,leafIds]){
  }
  function wrap(engine,baseline){
   const view=emulatorView(ready(),engine),frame=engine.trail.at(-1);
-  return {engine,nodeId:view.node.id,mode:view.mode,zoneAddress:view.zone?.address||'',zoneStatus:view.zone?.status||'',eventIndex:engine.eventIndex,
+  // A reading must actually be on the LCD. In particular the Orisec status
+  // report already includes ohms, and Texecom Area switches to the zone name.
+  const value=view.zone?.reading;
+  const zoneReading=view.mode==='zones'&&value&&view.screen.lines.some(line=>line.includes(value))?value:'';
+  // A filtered log's first row can be a different event (or an empty list).
+  // The shipped tasks refer to positions within the original report.
+  const eventIndex=view.mode==='log'&&frame?.practiceLogIndex?-1:engine.eventIndex;
+  return {engine,nodeId:view.node.id,mode:view.mode,zoneAddress:view.zone?.address||'',zoneStatus:view.zone?.status||'',zoneReading,eventIndex,
    details:!!engine.details,cursor:frame?.cursor||0,_courseInvariant:baseline??invariant(engine)};
  }
- function safe(value){
-  try{
-   ready();const e=value?.engine;
+ function safeEngine(e,baseline){
    if(!e||e.profileId!==profileId||e.rootId!==rootId||!Array.isArray(e.trail)||e.trail.length<1||e.trail.length>24)return false;
    if(e.editor||e.confirm||e.pendingJump?.length||e.loggedOut||e.walk?.running||e.testFlow||e.armed||e.alarm||e.chime||e.changed)return false;
    if(!e.trail.every(f=>allowed.has(f.id)))return false;
-   const v=emulatorView(model,e);
-   if(!allowed.has(v.node.id)||!['menu','selector','zones','log','status'].includes(v.mode))return false;
-   if(typeof value._courseInvariant!=='string'||invariant(e)!==value._courseInvariant)return false;
+   return typeof baseline==='string'&&invariant(e)===baseline;
+ }
+ const allowedView=n=>allowed.has(n.nodeId)&&['menu','selector','zones','log','status'].includes(n.mode);
+ function safe(value){
+  try{
+   ready();const e=value?.engine;
+   if(!safeEngine(e,value?._courseInvariant))return false;
    // Derived goal fields must describe the actual engine, not an injected completion claim.
    const n=wrap(e,value._courseInvariant);
-   return ['nodeId','mode','zoneAddress','zoneStatus','eventIndex','details','cursor'].every(k=>json(n[k])===json(value[k]));
+   const legacy=value.zoneReading===undefined;
+   return allowedView(n)&&(legacy||n.zoneReading===value.zoneReading)&&
+    value.eventIndex===(legacy?e.eventIndex:n.eventIndex)&&
+    ['nodeId','mode','zoneAddress','zoneStatus','details','cursor'].every(k=>json(n[k])===json(value[k]));
   }catch{return false;}
  }
- function primitive(engine,key){
-  const next=pressEmulatorKey(model,engine,key);
-  const wrapped=wrap(next,invariant(engine));
-  return safe(wrapped)?next:null;
+ // Callers have checked the starting state and the key against the fascia.
+ function primitive(state,key){
+  const engine=pressEmulatorKey(model,state.engine,key);
+  if(!safeEngine(engine,state._courseInvariant))return null;
+  const next=wrap(engine,state._courseInvariant);
+  return allowedView(next)?next:null;
  }
- function select(engine,nodeId){
-  const v=emulatorView(model,engine);
-  if(v.mode!=='menu'||!allowed.has(nodeId)||!v.children.some(n=>n.id===nodeId))return null;
-  let next=engine;const nextKey=v.node.menuNextKey||model.config.navigation?.menuNextKey||'next';
-  for(let i=0;i<=v.children.length;i++){
-   const current=emulatorView(model,next);
-   if(current.selected?.id===nodeId)return primitive(next,'enter');
-   const moved=primitive(next,nextKey);if(!moved)return null;next=moved;
+ const physical=()=>profile.keys.filter(k=>/^[0-9]$/.test(k.id)||['next','previous','left','right','enter','back','details','change','area','reset-key','backspace','star','hash','omit','prog','chime','area-d','logout'].includes(k.id));
+ function candidate(state,key){
+  if(!safe(state)||typeof key!=='string')return null;
+  if(!physical().some(k=>k.id===key))return null;
+  try{return primitive(state,key);}catch{return null;}
+ }
+ function menuKeys(view,id){
+  const index=view.children.findIndex(item=>item.id===id);
+  if(view.mode!=='menu'||!allowed.has(id)||index<0)throw Error('Invalid keypad menu selection: '+id);
+  const forward=view.node.menuNextKey||model.config.navigation?.menuNextKey||'next';
+  const reverse=view.node.menuPreviousKey||model.config.navigation?.menuPreviousKey||'previous';
+  const count=view.children.length,delta=index-view.cursor;
+  const canReverse=physical().some(k=>k.id===reverse);
+  const rewind=canReverse&&(view.node.menuWrap===false?delta<0:(count-delta)%count<(count+delta)%count);
+  return [...Array((count+(rewind?-delta:delta))%count).fill(rewind?reverse:forward),'enter'];
+ }
+ // Expand older lesson scripts only. Neither the rendered controls nor press()
+ // can accept a menu ID. Follow the actual keypad's scroll direction, including
+ // NO / B on Pyronix and the one-way arrow on an Accenta.
+ function expandRoute(initial,keys){
+  if(!safe(initial)||!Array.isArray(keys))throw Error('Invalid starting point for a keypad demonstration.');
+  let state=initial;
+  const route=[],legacy=keys.some(k=>typeof k==='string'&&k.startsWith('select:'));
+  function move(key){
+   const next=candidate(state,key);
+   if(!next||json(comparable(next.engine))===json(comparable(state.engine)))throw Error('Unusable keypad step for '+profileId+': '+key);
+   route.push(key);
+   state=next;
+  }
+  for(const key of keys){
+   if(legacy&&state.zoneReading&&((key==='course-reading'&&profileId==='orisec-cp')||
+     (key==='area'&&profileId==='texecom-premier-elite'&&state.nodeId==='util-zone-status')))continue;
+   if(typeof key!=='string'||!key.startsWith('select:')){move(key);continue;}
+   const id=key.slice(7),view=emulatorView(model,state.engine);
+   for(const step of menuKeys(view,id)){
+    if(step==='enter'&&emulatorView(model,state.engine).selected?.id!==id)throw Error('The keypad did not reach '+id);
+    move(step);
+   }
+  }
+  return route;
+ }
+ // Some saved sessions pin the earlier lesson definition and LCD snapshot.
+ // Reconstruct only derived fields. Never migrate a learner's answers, progress
+ // or raw keypad state. Restrict goal repair to the six shipped old fixtures.
+ const evidence=state=>state.zoneReading===undefined?wrap(state.engine,state._courseInvariant):state;
+ function assessmentConfig(task){
+  const orisec=profileId==='orisec-cp';
+  if(!orisec&&profileId!=='texecom-premier-elite')return;
+  const skill='main-'+profileId+'-resistance';
+  if(task?.kind!=='practical'||task.skill!==skill||task.simulator?.id!=='main:'+profileId)return;
+  const fixture=new Map([
+   [skill+'-practice-do',['open-zone',orisec?'01':'001','active']],
+   [skill+'-review-do',['normal',orisec?'02':'002','secure']],
+   [skill+'-final-do',orisec?['normal','03','secure']:['tamper-zone','001','tamper']]
+  ]).get(task.id);
+  if(!fixture||task.simulator.scenario!==fixture[0])return;
+  const nodeId=orisec?'user-tests-view-zone-status':'util-zone-status';
+  const fields=[{path:'nodeId',eq:nodeId},{path:'mode',eq:'zones'},{path:'zoneAddress',eq:fixture[1]}];
+  if(json(task.simulator.goal)!==json({all:[...fields,{path:'details',eq:true}]}))return;
+  return {...task.simulator,goal:{all:[...fields,{path:'zoneReading',eq:profile.readings[fixture[2]]}]}};
+ }
+ // A detour should teach a way back on the same keypad. Trace menu ancestry
+ // first, then search only the chosen report's rows and display toggles. The
+ // shared hint verifier replays the result against the learner's own state.
+ function hint(initial,config){
+  const conditions=config?.goal?.all;
+  if(!safe(initial)||!Array.isArray(conditions)||!conditions.every(c=>c&&Object.hasOwn(c,'eq')))return null;
+  const target=conditions.find(c=>c.path==='nodeId')?.eq;
+  if(!leafIds.includes(target))return null;
+  const ancestors=new Set([target]);
+  function leadsTo(id,trail=new Set()){
+   if(ancestors.has(id))return true;
+   if(!allowed.has(id)||trail.has(id))return false;
+   if(!model.nodes[id]?.children.some(child=>leadsTo(child,new Set([...trail,id]))))return false;
+   ancestors.add(id);return true;
+  }
+  const route=[],seen=new Set();
+  let s=evidence(initial);
+  while(s.nodeId!==target||s.engine.digits||s.eventIndex===-1){
+   const key=json(comparable(s.engine));
+   if(seen.has(key)||route.length>=100)return null;
+   seen.add(key);
+   const v=emulatorView(model,s.engine);
+   const child=v.mode==='menu'&&!s.engine.digits&&v.children.find(n=>leadsTo(n.id));
+   for(const k of child?menuKeys(v,child.id):['back']){
+    s=candidate(s,k);
+    if(!s)return null;
+    route.push(k);
+   }
+  }
+  const keys=physical().map(k=>k.id).filter(k=>!/^\d$/.test(k)&&k!=='back'&&k!=='logout');
+  seen.add(json(comparable(s.engine)));
+  const queue=[{s,route}];
+  for(let i=0;i<queue.length&&i<64;i++){
+   const item=queue[i];
+   if(conditions.every(c=>item.s[c.path]===c.eq))return {route:item.route};
+   for(const k of keys){
+    const next=primitive(item.s,k);
+    if(!next||next.nodeId!==target||next.eventIndex===-1)continue;
+    const key=json(comparable(next.engine));
+    if(seen.has(key))continue;
+    seen.add(key);
+    queue.push({s:next,route:[...item.route,k]});
+   }
   }
   return null;
  }
- const physical=()=>profile.keys.filter(k=>/^[0-9]$/.test(k.id)||['next','previous','left','right','enter','back','details','change','area','reset-key','backspace','star','hash','omit','prog','chime','area-d','logout'].includes(k.id));
- // The newer CP display already includes resistance. A course-only reading
- // control focuses the visible value without invoking the keypad's counters.
- function resistance(state){
-  if(profileId!=='orisec-cp'||state.nodeId!=='user-tests-view-zone-status')return '';
-  const v=emulatorView(model,state.engine),reading=v.zone?.reading;
-  return /^[0-9.kKΩ]+$/.test(reading)&&/^\d+$/.test(state.zoneAddress)&&v.screen.lines.some(line=>line.includes(reading))?reading:'';
- }
- function candidate(state,key){
-  if(!safe(state)||typeof key!=='string')return null;
-  if(key==='course-reading'&&resistance(state))return {...state.engine,details:!state.details};
-  if(key.startsWith('select:'))return select(state.engine,key.slice(7));
-  if(!physical().some(k=>k.id===key))return null;
-  try{return primitive(state.engine,key);}catch{return null;}
- }
  function controls(state){
   if(!safe(state))throw Error('This saved keypad lesson could not be restored. Restart this practice task.');
-  const v=emulatorView(model,state.engine);
   const actions=physical().map(k=>({id:k.id,label:k.label||k.id,kind:/^[0-9]$/.test(k.id)?'number':'navigation'}));
-  const reading=resistance(state);
-  if(reading)actions.push({id:'course-reading',label:state.details?'Back to zone status':'Read resistance · '+reading,kind:'choice',selected:state.details});
-  if(v.mode==='menu')for(const child of v.children)if(allowed.has(child.id))actions.push({id:'select:'+child.id,label:child.label,kind:'choice',selected:v.selected?.id===child.id});
-  return actions.map(a=>{const next=candidate(state,a.id);return {...a,disabled:!next||json(comparable(next))===json(comparable(state.engine))};});
+  const before=json(comparable(state.engine));
+  return actions.map(a=>{const next=primitive(state,a.id);return {...a,disabled:!next||json(comparable(next.engine))===before};});
  }
  const adapter={id:'main:'+profileId,title,
   async prepare(fetcher=globalThis.fetch){
@@ -122,21 +214,20 @@ function makeAdapter([profileId,title,rootId,leafIds]){
    if(scenario!=='normal')engine=setEmulatorZone(model,engine,profile.zones[0].address,scenario==='open-zone'?'active':'tamper');
    const result=wrap(engine);if(!safe(result))throw Error('This keypad lesson could not be safely prepared.');return result;
   },
-  press(state,key){const next=candidate(state,key);return next?wrap(next,state._courseInvariant):state;},
+  press(state,key){return candidate(state,key)??state;},
   view(state){
    if(!safe(state))throw Error('This saved keypad lesson could not be restored. Restart this practice task.');
    const v=emulatorView(model,state.engine);
-   return {title:v.screen.heading,lines:v.screen.lines,indicators:[],menuChoices:controls(state).filter(a=>a.kind==='choice'),
+   return {title:v.screen.heading,lines:v.screen.lines,indicators:[],menuChoices:[],
     sourceRefs:v.evidence.sourceRefs,sourceEdition:profile.edition,sourceMode:v.evidence.status,
     note:'Fictional, already-authorised read-only practice. No live connection, codes or changes to protection.',
-    adaptation:'Uses the original '+title+' simulator. Course controls are adapted; site records and measurements are fictional.',
+    adaptation:'Uses the original '+title+' simulator keypad. Site records and measurements are fictional.',
     original:v};
   },
   // Reuse the standalone face but route only allowed course keys to the course controller.
   courseFace(state,available,readonly,entryScreen=null){
    const v=emulatorView(model,state.engine),mounted=new Set();
-   const focus=state.details&&resistance(state);
-   const face=(focus?'<p class="training-guided-next">Zone '+state.zoneAddress+' · Resistance '+focus+'</p>':'')+keypadFace(profile,entryScreen||v.screen,state.engine).replace(/ data-practice-action="key" data-key="([a-z0-9-]+)" data-practice-focus="[^"]*"/g,(_,id)=>{
+   const face=keypadFace(profile,entryScreen||v.screen,state.engine).replace(/ data-practice-action="key" data-key="([a-z0-9-]+)" data-practice-focus="[^"]*"/g,(_,id)=>{
     const action=available.find(a=>a.id===id);
     if(!action)return ' disabled';
     mounted.add(id);
@@ -144,7 +235,7 @@ function makeAdapter([profileId,title,rootId,leafIds]){
    }).replace(' tabindex="0" data-practice-keyboard data-practice-focus="keypad"','');
    return {face,mounted};
   },
-  controls,safe,
+  controls,safe,expandRoute,hint,assessmentConfig,evidence,
   key(raw){ready();return practiceKeyboardKey(profile,raw);},
   searchKey(state){return json({...state,engine:comparable(state.engine)});},
   get sources(){ready();return clone(model.map.sources);},

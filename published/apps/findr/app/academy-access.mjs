@@ -14,7 +14,7 @@ const controlNames={
  plus:'+',minus:'−',cycle:'Cycle',quit:'Quit','menu-select':'Menu / Select',ENTER:'Enter',ACCEPT:'Accept',ESCAPE:'Escape',
  LEFT_SOFT:'Left selection',PLUS:'+',MINUS:'−',NEXT:'Next',KEYSWITCH:'Key switch',OPEN_COVER:'Open cover',
  ENGINEER:'SW8',WRITE_ENABLE:'Write Enable',ENABLE:'Key switch','practice-role:al3':'Level 3 · Engineer',
- 'supervisor-demo':'Supervisor practice','others-tab':'Others','view-log':'View Log','role-l2':'Level 2 practice',
+ 'supervisor-demo':'Supervisor practice','others-tab':'Others','view-log':'View Log',
  'view-devices':'View Devices','system-info':'System Info',commissioning:'Commissioning Functions'
 };
 
@@ -78,8 +78,8 @@ function exercise(c){
  }
  if(t.id==='eaton-cf3000')return {...base,panel:t.initialState(),card:'Supervisor → Others → View Log',
   keys:['supervisor-demo','others-tab','view-log'],goal:s=>s.mode==='supervisor'&&s.screen==='log'};
- if(t.id==='kentec-taktis-view-devices')return {...base,panel:t.initialState('l1'),card:'Level 2 → View Devices',
-  keys:['role-l2','view-devices'],goal:s=>s.role==='l2'&&s.screen==='devices'&&s.by==='loop'};
+ if(t.id==='kentec-taktis-view-devices')return {...base,panel:t.initialState(),card:'Level 2 active · View Devices',
+  keys:['view-devices'],goal:s=>s.role==='l2'&&s.screen==='devices'&&s.by==='loop'};
  if(t.id==='simplex-4100es')return {...base,panel:t.initialState(),card:'Menu → System Info',
   keys:['menu','system-info'],goal:s=>s.screen==='info'};
  return null;
@@ -121,13 +121,9 @@ export function createAccessPractice(c){
   const heading=done()?'Check the display':'Step '+(step()+1)+' of '+e.keys.length+' · '+label();
   const controls=done()?[]:[{id:next(),label:label()}];
   const visual=e.render?e.render(current(),controls,done()):renderFireFace(e,current(),controls,done());
-  // Some simulated roles have no physical key (e.g. Taktis). Label those
-  // explicitly as practice choices, never as a manufacturer login prompt.
-  const role=next()==='role-l2'&&!visual.mounted.has(next())
-   ?'<button type="button" class="fa-btn" data-training-key="role-l2">Level 2 practice</button>':'';
   return `<section class="training-panel at-access" aria-label="${esc(c.model)} access exercise">
    <div class="at-practice-card"><small>FINDR practice card</small><strong>${esc(e.card)}</strong>
-    <span role="status">${esc(heading)}</span></div>${role}
+    <span role="status">${esc(heading)}</span></div>
    <div class="training-board-visual ${e.render?'is-keypad':'is-fire'}">${visual.face}</div>
   </section>`;
  }

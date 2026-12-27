@@ -31,7 +31,13 @@ function createAdapter(spec){
  return Object.freeze({id:spec.id,title:spec.title,
   async prepare(fetcher=globalThis.fetch){if(model)return;if(!pending)pending=(async()=>{const response=await fetcher('./data/'+spec.data+'.json');if(!response.ok)throw new Error(spec.title+' simulator resources are unavailable offline. Finish the app download and retry.');model=spec.build(await response.json());})().catch(error=>{pending=null;throw error;});await pending;},
   initial(config={}){if(config.setupActions?.length)throw new Error('Fire courses use a declared fictional scenario, not operational setup commands.');const m=ensure(),panel=spec.initial(m,config);if(!spec.safe(m,panel))throw new Error('Unsupported read-only '+spec.title+' scenario.');return wrap(panel);},
-  press(state,raw){if(!safe(state)||!choices(state).some(c=>c.id===raw&&!c.disabled))return state;return candidate(state,raw)||state;},
+  press(state,raw){
+   // Validate only the key being pressed. Building the complete list again
+   // would simulate every other key once per button on each keypad redraw.
+   if(!safe(state)||!spec.controls(model,state.panel).some(c=>c.id===raw&&!c.disabled))return state;
+   const next=candidate(state,raw);
+   return next&&searchKey(next)!==searchKey(state)?next:state;
+  },
   view(state){if(!safe(state))throw new Error('The saved '+spec.title+' course state is invalid.');return {...spec.render(model,state.panel),adaptation:'Original FINDR engine in an isolated, read-only course session. All site records are fictional.'};},
   fireFace(state){
    if(!safe(state))return '';
@@ -39,6 +45,7 @@ function createAdapter(spec){
    return drawPanel(spec.id,m,p);
   },
   controls:choices,safe,searchKey,key:spec.key,
+  ...(spec.hint?{hint:(s,c)=>spec.hint(ensure(),s,c)}:{}),
   accessExercise(){return accessExercise(spec.id,ensure());},
  });
 }
@@ -118,12 +125,39 @@ const nanoNodes=new Set(['status','main','logs','logs-active','logs-fire','view-
 const xfpNodes=new Set(['root1','root2','fault-events','fire-events','lamps','alarm-counter','event-log','history']);
 const twinNodes=new Set(['root','events','events-fires','events-faults','events-warnings','logs','log-all','log-fire','log-fault','log-panel','panel-details','software']);
 const minervaNodes=new Set(['main','status','status-point','status-point-loop','status-zone','event-log','event-view','view-print','faults']);
-function gentChoices(m,p){const name=gentView(m,p).screen.field?.name;const values=name==='event'?[1,2,3,4].filter(n=>n<=p.history.length):name==='device'?[...new Set(m.fixture.devices.map(d=>d.address))].filter(n=>n<=3):name==='loop'?m.fixture.loops.map(l=>l.id).filter(n=>n<=3):[];return values.map(n=>key(name+':'+n,'Select '+name+' '+n,'choice'));}
 const vigilon=createAdapter({id:'main:gent-vigilon',title:'Gent Vigilon',data:'gent-vigilon',build:buildGentModel,
  initial(m,c){if(!['normal','fault'].includes(c.scenarioId||'normal'))throw Error('Unsupported Vigilon course scenario.');return createGentState(m,{scenarioId:c.scenarioId||'normal',access:2});},
  safe(m,p){return !!p&&(!p.menuOpen||gentNodes.has(p.nodeId))&&!p.dirty&&!p.clockDraft&&!p.displayTestRemainingMs&&!p.manualSounders&&!p.disabledDevices.length&&!p.disabledZones.length&&!p.testZones.length&&!p.printer.lastJob&&!p.printer.feeds&&!p.printer.tests;},
- press(m,p,k){if(gentChoices(m,p).some(c=>c.id===k)){let next=p;const field=k.split(':')[0];for(let count=0;count<8&&next.form[field];count++)next=pressGentKey(m,next,'DELETE');return pressGentKey(m,next,k.slice(-1));}return pressGentKey(m,p,k);},
- controls(m,p){const v=gentView(m,p);return [key('MENU_ON_OFF','Menu On/Off'),...v.softKeys.map(k=>key(k.key,k.label)),...(v.screen.field?[key('1','1','number'),key('2','2','number'),key('3','3','number'),key('DELETE','Delete')]:[]),...gentChoices(m,p)];},
+ press:pressGentKey,
+ controls(m,p){
+  const v=gentView(m,p),name=v.screen.field?.name;
+  return [key('MENU_ON_OFF','Menu On/Off'),...v.softKeys.map(k=>key(k.key,k.label)),
+   ...(name?[...Array.from({length:10},(_,i)=>key(String(i),String(i),'number')),key('DELETE','Delete')]:[])];
+ },
+ // Each hint is checked by the common simulator against the live panel
+ // state. Keep all digits usable without searching every numeric draft.
+ hint(m,s,c){
+  const goal=path=>c.goal?.all?.find(item=>item.path===path)?.eq;
+  const pair=/^Loop (\d+) Device (\d+)$/.exec(goal('panel.display.lines.1')||'');
+  const device=goal('panel.form.device')??pair?.[2],loop=goal('panel.form.loop')??pair?.[1];
+  const route=['MENU_ON_OFF','F3'];
+  if(goal('viewMode')==='active')route.push('F1','F2');
+  else if(goal('viewMode')==='history'){
+   route.push('F2');
+   if(goal('viewIndex'))route.push(...String(goal('viewIndex')+1));
+   route.push('F2');
+  }else if(goal('displayHeading')==='Local panel label')route.push('F4','F2','F4','F2','F2');
+  else if(device&&loop)route.push('F4','F2','F3',...String(device),'F2',...String(loop),'F2');
+  else return null;
+  const panel=s.panel;
+  let example=pressGentKey(m,clone(panel),'MENU_ON_OFF');
+  if(!panel.menuOpen)example=panel;
+  for(let i=0;i<route.length;i++){
+   if(searchKey({panel:example})===searchKey(s))return {route:route.slice(i)};
+   example=pressGentKey(m,example,route[i]);
+  }
+  return panel.menuOpen?{route:['MENU_ON_OFF',...route]}:null;
+ },
  render(m,p){const v=gentView(m,p);return {title:v.screen.heading,lines:v.screen.lines,indicators:ledList(v.leds)};},
  facts(m,p){return {viewMode:p.viewMode,viewIndex:p.viewIndex,displayHeading:p.display?.heading||'',menuOpen:p.menuOpen};},
  key:k=>({m:'MENU_ON_OFF',M:'MENU_ON_OFF',Escape:'MENU_ON_OFF',F1:'F1',F2:'F2',F3:'F3',F4:'F4',Backspace:'DELETE'})[k]||(/^\d$/.test(k)?k:null),

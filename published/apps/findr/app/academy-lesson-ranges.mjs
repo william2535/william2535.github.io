@@ -4,6 +4,21 @@
 const en=new TextEncoder();
 const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
 const fail=()=>Error('The lesson recording is incomplete. Reconnect and try again.');
+// Work in half-open intervals over the original recording. Only the transport
+// uses part-local offsets. Cache keys, clip offsets and hashes stay unchanged.
+export function* recordingParts(baseURL,course,{bytes,sha,partSize},start=0,end=bytes){
+ const size=partSize===undefined?bytes:partSize;
+ if(!Number.isSafeInteger(bytes)||bytes<1||!Number.isSafeInteger(size)||size<1||
+    !Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||start>=end||end>bytes)throw fail();
+ while(start<end){
+  const n=Math.floor(start/size),base=n*size,length=Math.min(size,bytes-base);
+  const suffix=partSize===undefined?'':'.part'+(n+1);
+  const url=new URL(course+suffix+'.bin?v='+sha.slice(0,16),baseURL);
+  const next=Math.min(end,base+length);
+  yield {url,start:start-base,end:next-base,length};
+  start=next;
+ }
+}
 export function makeLessonFetcher(catalog,baseURL,request=fetch){
  const units=new Map(Object.entries(catalog).flatMap(([course,entry])=>Object.entries(entry.units).map(([unit,lesson])=>[lesson.id,{course,entry,unit,lesson}])));
  const send=(url,signal,headers={})=>request(url,{signal,headers,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
@@ -31,12 +46,20 @@ export function makeLessonFetcher(catalog,baseURL,request=fetch){
    if(last&&c.at-last.end<=8192&&c.at+c.bytes-last.start<=512000){last.end=c.at+c.bytes;last.ids.push(i);}
    else ranges.push({start:c.at,end:c.at+c.bytes,ids:[i]});
   }
-  const url=new URL(course+'.bin?v='+data.sourceSha.slice(0,16),baseURL);
+  const source={bytes:data.sourceBytes,sha:data.sourceSha,partSize:entry.partSize};
   for(let at=0;at<ranges.length;at+=4){
    const batch=await Promise.all(ranges.slice(at,at+4).map(async r=>{
-    watch();const response=await send(url,signal,{Range:'bytes='+r.start+'-'+(r.end-1)});
-    if(response.status!==206||response.headers.get('Content-Range')!=='bytes '+r.start+'-'+(r.end-1)+'/'+data.sourceBytes)throw Error('This connection does not support lesson-only downloads. Try another connection or save the full course.');
-    const buf=new Uint8Array(await response.arrayBuffer());if(buf.length!==r.end-r.start)throw fail();
+    const buf=new Uint8Array(r.end-r.start);let offset=0;
+    for(const part of recordingParts(baseURL,course,source,r.start,r.end)){
+     watch();
+     const interval=part.start+'-'+(part.end-1);
+     const response=await send(part.url,signal,{Range:'bytes='+interval});
+     if(response.status!==206||response.headers.get('Content-Range')!=='bytes '+interval+'/'+part.length)throw Error('This connection does not support lesson-only downloads. Try another connection or save the full course.');
+     const piece=new Uint8Array(await response.arrayBuffer());
+     if(piece.length!==part.end-part.start)throw fail();
+     buf.set(piece,offset);offset+=piece.length;
+    }
+    if(offset!==buf.length)throw fail();
     const clips=[];for(const i of r.ids){const c=data.clips[i],b=buf.slice(c.at-r.start,c.at-r.start+c.bytes);if(await digest(b)!==c.sha)throw fail();clips.push(b);}
     return clips;
    }));

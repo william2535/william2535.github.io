@@ -27,9 +27,9 @@
 .ad-watch>small{display:block;font-size:.72rem;color:#bfcae3;margin-top:.55rem}
 @media(max-width:400px){.ad-watch{padding:10px}.ad-watch .ad-buttons button[data-demo]{font-size:.83rem}}
 
-.ad-watch .ad-shortcuts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:5px 5px 13px;overflow-wrap:anywhere}
-.ad-watch .ad-shortcuts small{color:#c7e6ff;font-size:.78rem}
-.ad-watch .ad-shortcuts span{display:inline-block;background:#383e52;color:white;padding:.4rem .6rem;font-size:.82rem;font-weight:680;border-radius:7px}
+.ad-watch .ad-fixture{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:5px 5px 13px;overflow-wrap:anywhere}
+.ad-watch .ad-fixture small{color:#c7e6ff;font-size:.78rem}
+.ad-watch .ad-fixture span{display:inline-block;background:#383e52;color:white;padding:.4rem .6rem;font-size:.82rem;font-weight:680;border-radius:7px}
 /* Interactive practice uses full-size pannable targets. In this inert replay
    the entire cabinet and all key positions must be visible at once. */
 .ad-watch .training-fire-face :is(.xfp-cabinet,.twinflex-cabinet){width:100%;min-width:0}
@@ -42,3 +42,5 @@
 .ad-watch .training-fire-face .gent-zone-numbers span{font-size:8px}
 .ad-watch .training-fire-face .gent-routing-leds>span:not(.gent-led){font-size:5px}
 .ad-watch .training-fire-face button.xfp-physical-key.ad-target:disabled{background:#ffe95044!important;outline-color:#ffe13c!important}
+.ad-watch .ad-route{padding:8px 12px;border:1px solid #82ebd63d;border-radius:10px;color:#bcf9ef;background:#101e26;font:650 14px/1.45 system-ui;overflow-wrap:anywhere}
+.ad-watch .ad-route b{display:block;color:#e7ca62;font-size:12px;margin-bottom:2px}

@@ -128,7 +128,7 @@ export function createLessonTutor({app,paint,board,disabled,onHelp}){
    if(!checkSimulation(task,panel))queueMicrotask(()=>{if(panel&&stage==='guided'&&!pending)void nextHint();});
   }
   const done=checkSimulation(task,panel);
-  const line=done?join('That’s it.',task.explanation):join(showClue?task.hint:'',notice,hint?`Next, choose “${hint.label}”.`:pending||!controller?'':'Try going back one step, or restart the example.');
+  const line=done?join('That’s it.',task.explanation):join(showClue?task.hint:'',notice,hint?(hint.prompt||`Next, choose “${hint.label}”.`):pending||!controller?'':'Try going back one step, or restart the example.');
   const buttons=done?btn('task','Try it on my own →',true):
     btn('undo','‹ Undo')+btn('restart','Start again')+btn('watch','Watch again')+btn('read','Read panel');
   return [pending?'':line,`<div class="at-coach ${done?'at-good':''}" role="status"><strong>${done?'✓ You found it':esc(task.prompt)}</strong>

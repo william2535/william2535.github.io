@@ -68,6 +68,18 @@ const topics={
  extinguisher:[red,stroke('M39 13H26Q16 13 16 25v8',ink,5)+stroke('M39 12H26Q17 12 17 24v8',silver)+
   box(13,29,7,12,ink)+box(35,10,8,9,silver)+stroke('M39 9l14-4m-14 5 15 3',red,3)+box(27,15,24,34,'#c13b42',8)+
   box(27,15,19,33,'#ff514a',8)+box(27,44,24,5,'#38485a')+box(30,22,17,15)+box(31,23,15,4,ink)+stroke('M33 30h10m-10 3h6','#536073',1.5)+dot(32,12,4,ink)+dot(32,12,2,aqua)],
+ callpoint:[red,box(14,6,44,44,'#9b2c38',5)+box(14,4,44,43,'#e73842',5)+box(17,7,38,3,red)+
+  box(20,17,32,23,'#a22233',3)+box(20,17,32,20,white)+dot(36,27,3,ink)+stroke('M23 27h7m-3-3 3 3-3 3m22-3h-7m3-3-3 3 3 3',ink)+
+  dot(50,12,2,amber)+stroke('M30 12h12M9 14l-4-4m4 12H4m59-8 4-4m-4 12h5',white,2.5)],
+ monitor:[blue,box(31,38,10,9,silver)+box(21,46,30,4)+box(6,5,60,37,silver,4)+box(9,8,54,30,ink)+
+  box(12,11,48,21,'#355578')+fill('M12 31l16-11 9 6 8-5 15 10v1H12Z','#597fa1')+dot(17,15,2.5,red)+
+  stroke('M26 19v-4h6m8 0h6v4M26 25v4h6m8 0h6v-4',white)+fill('M34 18l6 4-6 4Z')+stroke('M13 35h46',blue)+dot(24,35,2.5)],
+ bellbox:[aqua,fill('M14 8q22-5 44 0l-3 30-19 11-19-11Z',silver)+fill('M14 7q22-5 44 0l-4 27-18 11-18-11Z')+
+  fill('M20 32h32l-2 5-14 7-14-7Z','#288ac0')+stroke('M26 35h20','#9ceeff',3)+
+  stroke('M25 15h22m-21 5h20m-19 5h18','#455a72',3)+dot(52,11,2,red)+stroke('M9 13q-6 7 0 14m54-14q6 7 0 14',aqua,3)],
+ release:[aqua,box(15,5,39,43,silver,5)+box(14,4,39,42,white,5)+dot(33.5,24,16,'#5c7487')+dot(33.5,24,13,'#108368')+
+  stroke('M26 24h14m-6-6 6 6-6 6',white,3)+stroke('M53 27l5-4m-3 10h7',aqua,2.5)+
+  fill('M47 48 36 34q-3-6 3-5l10 8 5-3 8 6-7 10Z',ink)+fill('M48 47 38 33q-1-3 2-1l9 8 5-3 6 4-6 8Z',amber)],
  standards:[amber,fill('M8 13q10-6 28 1 16-7 28-1v32q-12-5-28 0-18-5-28 0Z',amber)+
   fill('M11 8q15-3 25 3v30q-14-7-25-2Z')+fill('M36 11q10-6 25-3v31q-11-5-25 2Z','#d1dfee')+
   stroke('M36 11v30M17 15l13 2m-13 4 13 2m-13 4 9 1m16-11 13-2m-13 8 13-2m-13 8 9-1','#62738a')+fill('M48 7h7v12l-4-3-3 4Z',red)],
@@ -124,8 +136,12 @@ const rows=items=>'<div class="ac-rows">'+items.join('')+'</div>';
 function contents({practice,tools}){
  return {
   general:rows([
-   link('#training/@general/eml','Emergency lighting (EML)','Read the route, fittings and test record','light'),
-   link('#training/@general/extinguishers','Fire extinguishers','Check labels, access and service evidence','extinguisher')
+   link('#training/@general/eml','Emergency lighting (EML)','BS 5266-1 · Spot a dark step','light'),
+   link('#training/@general/fire','Fire alarms','BS 5839 · Trace a zone mismatch','callpoint'),
+   link('#training/@general/cctv','CCTV','BS EN IEC 62676-4 · Check the recording','monitor'),
+   link('#training/@general/intruder','Intruder alarms','PD 6662 · Follow a signal','bellbox'),
+   link('#training/@general/access','Access control','BS EN 60839 · Check a door release','release'),
+   link('#training/@general/extinguishers','Fire extinguishers','BS 5306 · Inspect a fire point','extinguisher')
   ]),
   standards:link('#training/@standards','British Standards revision','All nine modules and mock assessment','standards')+
    rows(bsTopics.map(([id,label])=>link('#training/@standards/'+id,label,'',id))),

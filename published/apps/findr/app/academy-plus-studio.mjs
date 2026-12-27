@@ -14,7 +14,7 @@ export const predictions=[
    frames:[0,1],area:'brand',title:'A key to the cabinet',
    prompt:'I’m opening the outer door in FINDR. Which part of this view will change?',
    options:['The access level','The supply indication'],correct:0,
-   cue:'Compare the role buttons below the cabinet with the green lamp above the display.',
+   cue:'Compare the access level under the cabinet with the green Power lamp above the display.',
    why:'The controls are now within reach at customer level. The Power lamp stayed on throughout.',
    read:(s,v)=>[['Access','L'+s.role.slice(-1)+' · '+role(s)],['Lights on',lamps(v).join(', ')]]
   },{
@@ -50,7 +50,7 @@ export const predictions=[
    why:'Info stays at the top while F2 changes from Historic to Label. That’s a second page of the same menu.',
    read:(s,v)=>[['Heading',v.title],['F2',v.softKeys[1]]]
   },{
-   frames:[21,22],area:'lcd',title:'A second number',
+   frames:[26,27],area:'lcd',title:'A second number',
    prompt:'Line 2 is in the box. Read the prompt above F2. Which number will the panel ask for next?',
    options:['The loop','The device'],correct:1,
    cue:'The field shows what we’ve entered. The prompt tells us which field comes next.',
@@ -66,7 +66,7 @@ export const predictions=[
    why:'F3 changes to Device. No point has been selected and there’s no draft yet. We’ve only moved between categories.',
    read:(s,v)=>[['F3',v.softKeys[2]],['Draft',s.labelDraft||'None']]
   },{
-   frames:[20,21],area:'lcd',title:'Where did BAY4 go?',
+   frames:[63,64],area:'lcd',title:'Where did BAY4 go?',
    prompt:'I’m accepting the new draft with Enter. Which copy will have changed when the editor closes?',
    options:['The working label only','Both working and saved labels'],correct:0,
    cue:'The editor and the saved copy are separate. Watch the two rows below.',
@@ -114,7 +114,7 @@ export const predictions=[
    why:'The first report concerns the stores sensor. The next is a separate reception disablement. These are two different handover items.',
    read:(s,v)=>[['Type',v.lines[1].split(' ')[0]],['Location',v.lines[2]]]
   },{
-   frames:[18,19],area:'indicators',title:'A name in the directory',
+   frames:[23,24],area:'indicators',title:'A name in the directory',
    prompt:'The stores sensor has lost communication. Can its name still appear when I open the device label?',
    options:['No, the label must disappear','Yes, the label can still appear'],correct:1,
    cue:'Think about where the directory name comes from. Keep the Fault lamp in view.',
@@ -123,14 +123,14 @@ export const predictions=[
   }
  ],[
   {
-   frames:[1,2],area:'lcd',title:'Two entries to account for',
+   frames:[4,5],area:'lcd',title:'Two entries to account for',
    prompt:'In this rehearsal the written handover has two output entries. Will reading the second one reduce the total?',
    options:['Yes, the first one is cleared','No, only the position changes'],correct:1,
    cue:'The first number is where you are. The second is how many entries are in the list.',
    why:'The display changes from the first record to the second. We’re still looking at a two-entry handover.',
    read:(s,v)=>[['Position',v.lines[0]],['Record',v.lines[2].replace(/^Fictional /,'')]]
   },{
-   frames:[13,14],area:'state',title:'Two lines in the job book',
+   frames:[20,21],area:'state',title:'Two lines in the job book',
    prompt:'The loop exercise is about to finish in our rehearsal. What happens to the separate sector record?',
    options:['It stays in the record','It disappears automatically'],correct:0,
    cue:'Compare the loop state and the sector selection as separate parts of the exercise.',
@@ -352,7 +352,7 @@ export function practiceHint(result,adapter){
  if(result.done)return '';
  if(adapter.autoKey(s))return 'The blank screen is part of the check. Watch the lamps and let the display return on its own.';
  if(result.matched<0){
-  if(s.screen==='label-edit')return 'Compare the cursor and any old letters with your job sheet. Clear starts the draft again.';
+  if(s.screen==='label-edit')return 'Compare the cursor and any old letters with your job sheet. Use the arrows and Del to correct it.';
   if(s.field)return 'Check the number against the visit brief. Del removes one digit if you need to correct it.';
   if(s.screen==='history-report')return 'This is the history list. Check whether the visit calls for a past record or something still active.';
   return 'You’re on '+adapter.view(s).title+'. Use Last checkpoint to get back to the last confirmed part of the job, then read the prompt again.';
@@ -369,14 +369,11 @@ export function practiceHint(result,adapter){
   return 'Look for “'+prompt+'” just above '+key.toUpperCase()+'. Read the heading and any number in the box before selecting it.';
  }
  if(key==='enter')return 'Use the separate Enter key on the panel. Check the draft or practice prompt before accepting it.';
- if(key==='label-clear')return 'Use Clear to empty the old draft before typing the agreed name.';
+ if(key==='label-right')return 'Use the right arrow to move to the end of the old name.';
+ if(key==='delete'&&s.screen==='label-edit')return 'Press Del to remove the letter or space before the cursor.';
  if(s.screen==='label-edit')return 'Compare the draft with the exact spelling in your visit brief. Add the next character at the cursor.';
  if(key?.startsWith('digit-'))return 'Read the field name on the display. Match it to the job sheet before entering the next digit on the keypad.';
- if(key?.startsWith('shortcut:')){
-  const title={active:'Active events',zone:'Zone label',device:'Device label',map:'Loop map',edit:'Modify labels',loop:'Loop',control:'Control','zone-test':'Zone test'}[key.slice(9)];
-  return 'Open Shortcuts below the display. Look for '+title+' and check the heading when the page opens.';
- }
- if(key?.startsWith('practice-role:'))return 'Check the practice roles below the cabinet. Choose the level that matches the work in your visit brief.';
+ if(key?.startsWith('practice-role:'))return 'Open the door and use the number keys to enter the practice code for your role. Press Enter.';
  if(key?.startsWith('demo-loop-'))return 'Look in the fictional site controls below the panel. Match the loop to its current state and look for the next progress indication.';
  if(key?.startsWith('demo-strike:'))return 'Look below the panel for a trigger in the selected zone. Compare the On test and Tested lists afterwards.';
  if(key==='demo-authorise-service')return 'Check the fictional scope in the brief. The acknowledgement is in the site controls below the panel.';

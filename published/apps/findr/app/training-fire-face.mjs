@@ -7,7 +7,7 @@ const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;
 function mxScreen(v){
  const body=v.matrix?`<div class="mx-menu" style="--mx-columns:${v.matrix[0].length}">${v.matrix.flatMap((row,r)=>row.map((label,c)=>{
   const selected=r===v.selected[0]&&c===v.selected[1];
-  return label?`<button type="button" data-key="menu:${r}:${c}"${selected?' class="mx-selected" aria-current="true"':''}>${esc(label)}</button>`:'<span></span>';
+  return label?`<span${selected?' class="mx-selected" aria-current="true"':''}>${esc(label)}</span>`:'<span></span>';
  })).join('')}</div>`:v.lines.map(line=>{
   const selected=line.startsWith('[')&&line.endsWith(']');
   return `<p${selected?' class="mx-selected mx-selected-row" aria-current="true"':''}>${esc(selected?line.slice(1,-1):line)}</p>`;
@@ -65,6 +65,22 @@ export function renderFireFace(trainer,snapshot,available,readonly){
   for(const list of root.querySelectorAll('.leds:not(.mx-leds)'))list.remove();
   if(leds)leds.innerHTML=[...indicators.values()].map(x=>`<li class="${x.active?'on':'off'}"><i></i>${esc(x.label)}${x.active&&x.pattern==='flashing'?' (flashing)':''}</li>`).join('');
   if(['gent-sentri-one','gent-sentri-one-service'].includes(trainer.id))for(const [id,label] of [['menu-select',v.legend[0]],['quit',v.legend[1]]])root.querySelector(`[data-key="${id}"]`)?.setAttribute('aria-label',label||id);
+  if(trainer.id==='gent-sentri-one-service'){
+   const editing=Boolean(snapshot.findrNativeAccess),zone=snapshot.screen==='zone-form';
+   const labels=editing?['Minus, decrease digit','Cycle, next digit','Plus, increase digit']:zone?['Minus, change value','Cycle, next field','Plus, change value']:null;
+   if(labels)for(const [i,id] of ['minus','cycle','plus'].entries())root.querySelector(`[data-key="${id}"]`)?.setAttribute('aria-label',labels[i]);
+  }
+  // The simulator's fixture note is separate from its LCD. Show it as
+  // feedback when the stimulus button disappears, without adding a key.
+  const response=trainer.id==='gent-sentri-one-service'&&snapshot.screen==='zone-form'&&snapshot.tested.includes(snapshot.zone)
+   ?'FINDR detector responded in Zone '+snapshot.zone+'.'
+   :trainer.id==='mxpro5-service'&&snapshot.screen==='loopMenu'&&snapshot.wireSpare&&!snapshot.storedSpare
+   ?'FINDR spare fitted to Loop 1. Check the device list after Auto Learn.':'';
+  if(response){
+   const note=document.createElement('p');
+   note.className='mx-cursor-label';note.setAttribute('role','status');note.textContent=response;
+   root.append(note);
+  }
   // The CAST lesson's explicitly fictional role choice lives in the same menu
   // slot as the reference-only Access Level 3 button; never show a PIN prompt.
   if(trainer.id==='c-tec-cast-zfp-service'&&available.some(a=>a.id==='practice-role:al3')){

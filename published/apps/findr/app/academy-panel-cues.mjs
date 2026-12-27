@@ -319,10 +319,7 @@ function watch(root,voice,speech,task){
  const stops=[[key,0]];
  if(after){
   const {el,find}=display(after);
-  if(speech.startsWith('The reading is already')){
-   const read=display(face.querySelector('.apt-press'));
-   stops.unshift([read.el,0]);stops[1][1]='Use the course control';
-  }else if(speech.startsWith('Watch the indicators')){
+  if(speech.startsWith('Watch the indicators')){
    const start=face.querySelector('.apt-press');
    stops.unshift([indicator(start,'power')||display(start).el,0]);stops[1][1]='hold Lamp Test';
    if(el)stops.push([indicator(after,'zone-1-status')||el,'on the training panel']);
@@ -331,7 +328,7 @@ function watch(root,voice,speech,task){
     .find(node=>node?.matches('.on,.flashing'));
    if(active||el)stops.push([active||el,'Keep an eye']);
   }else{
-   const at=speech.search(/ to open |\. (?:Look for |Watch |Notice |Keep an eye )/);
+   const at=speech.search(/ to open |\. (?:Look for |Watch |Notice |Check |Keep an eye )/);
    if(at>=0){
     const words=speech.slice(at).match(/(?: to open |Look for “)(.*?)(?:”)?\.$/)?.[1];
     const label=words&&find(words);
