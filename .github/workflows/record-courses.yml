@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     outputs:
       ready: ${{ steps.inventory.outputs.ready }}
@@ -31,7 +31,7 @@ jobs:
   record:
     needs: check
     if: needs.check.outputs.ready == 'yes'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -59,7 +59,7 @@ jobs:
           retention-days: 1
           if-no-files-found: error
   assemble:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: record
     permissions:
       contents: write
