@@ -13,8 +13,8 @@ INPUT=json.loads(gzip.decompress((BASE/'input.json.gz').read_bytes()))
 PHRASES=INPUT['phrases']; COURSES=INPUT['courses']
 ROOT=Path(os.environ.get('FINDR_PACKS','packs'))
 SHARDS=10
-TARGET=sorted(r["id"] for r in json.loads(Path("quality-report.json").read_text())["flagged"] if r["status"]=="review")
-assert len(TARGET)==1752
+TARGET=sorted(r["id"] for r in json.loads(Path("quality-report-stage2.json").read_text())["flagged"] if r["status"]=="review" and (not r["original"]["critical"] or r["original"]["repeated"] or r["original"]["missing"]>0 or r["original"]["extra"]>0))
+assert len(TARGET)==1158
 REV='3d3d5dee26484f91867d81cb899cfcf72b96be6c'
 ASR_FILES={
  'config.json':'f3bc3821e9fc76a27bae538e11ae5b677dcdd352b4600429ce7951d398569aeb',
@@ -56,6 +56,19 @@ def asr_model():
    subprocess.run(['curl','--proto','=https','-fsSL','--retry','3','--max-time','240','https://huggingface.co/Systran/faster-whisper-base.en/resolve/'+REV+'/'+name,'-o',str(p)],check=True)
   assert sha(p.read_bytes())==digest,name
  return WhisperModel(str(root.resolve()),device='cpu',compute_type='int8',cpu_threads=int(os.environ.get('FINDR_ASR_THREADS','3')))
+def small_asr():
+ from faster_whisper import WhisperModel
+ root=Path(os.environ.get('FINDR_ASR_SMALL','.asr-small'))
+ root.mkdir(exist_ok=True,parents=True)
+ revision='d1d751a5f8271d482d14ca55d9e2deeebbae577f'
+ files={**ASR_FILES,'config.json':'666a9605530ac1f61fa8177f3702b4dacec9966749e42610839fcc32661d5fae','model.bin':'62b2a45b05ee59acb4a5341b33ee35e041395d378d418a18acfe4c9e768ee37a'}
+ for name,digest in files.items():
+  p=root/name
+  if not p.exists() or sha(p.read_bytes())!=digest:
+   subprocess.run(['curl','--proto','=https','-fsSL','--retry','3','--max-time','360','https://huggingface.co/Systran/faster-whisper-small.en/resolve/'+revision+'/'+name,'-o',str(p)],check=True)
+  assert sha(p.read_bytes())==digest,name
+ return WhisperModel(str(root.resolve()),device='cpu',compute_type='int8',cpu_threads=int(os.environ.get('FINDR_ASR_THREADS','3')))
+
 def decode(b):
  # PyAV is already a pinned transcriber dependency. Standard hosted
  # runners do not necessarily have an ffmpeg executable in PATH.
@@ -82,6 +95,7 @@ def number_words(t):
 
 def speech_script(s):
  s=re.sub(r'(?<=\d)\s*[–—]\s*(?=\d)',' to ',s)
+ s=re.sub(r'(?<!\d)(\d+)\.(\d+)(?!\d)',lambda m:number_words(m[1])+' point '+' '.join(ONES[int(c)] for c in m[2]),s)
  # Spell scores out for stable prosody: the previous M3 render omitted
  # "out of" and sometimes the first number between two digit strings.
  s=re.sub(r'\b(\d+)\s+out of\s+(\d+)\s+correct\b',lambda m:number_words(m[1])+' out of '+number_words(m[2])+' correct',s)
@@ -94,6 +108,7 @@ def words(text):
  text=re.sub(r'\b(?:input output|in put out put)\b','io',text)
  text=re.sub(r'\bf\s+(one|two|three|four|[1-4])\b',lambda m:'f'+str(ONES.index(m[1])) if m[1] in ONES else 'f'+m[1],text)
  text=re.sub(r'(?<!\w)(?:c c t v|l c d|l e d|m c p|i o|p s u|e p a|f e s s|s s a i b|b s|e m l|e v c|r c d|p i r|z f p|x f p|n v r|d v r|a r c)(?!\w)',lambda m:m[0].replace(' ',''),text)
+ text=re.sub(r'\bauthorized\b','authorised',text);text=re.sub(r'\btheater\b','theatre',text);text=re.sub(r'\bcolor\b','colour',text);text=re.sub(r'\bcanceled\b','cancelled',text);text=re.sub(r'\bstoreroom\b','store room',text)
  tokens=re.findall(r'[a-z0-9]+',text)
  return ' '.join(number_words(t) if t.isdigit() else t for t in tokens).split()
 def edits(expected,heard):
@@ -125,11 +140,15 @@ def recognise(model,b,expected):
  pcm=decode(b)
  segs,_=model.transcribe(pcm,language='en',beam_size=5,condition_on_previous_text=False,temperature=0,vad_filter=False)
  heard=' '.join(s.text.strip() for s in segs)
- score,missing,extra,changed=edits(expected,heard)
+ compared=heard
+ for m in re.finditer(r'(?<![0-9])(?:[0-9] *){1,2}[:/](?: *[0-9]){1,2}(?:(?:[:/])(?: *[0-9]){1,4})?(?![0-9])',expected):
+  exact=re.sub(r'[^0-9]','',m[0])
+  if len(exact)>=3:compared=re.sub(r'(?<![0-9])'+re.escape(exact)+r'(?![0-9])',m[0],compared,count=1)
+ score,missing,extra,changed=edits(expected,compared)
  count=len(words(expected));duration=len(pcm)/16000
  # Only treat implausibly fast phrases as acoustic risk, not natural pauses.
  fast=count>=3 and duration<count/4.5
- return dict(heard=heard,score=round(score,4),missing=missing,extra=extra,changed=changed,seconds=round(duration,4),fast=fast,critical=critical(expected)==critical(heard),repeated=repeated(expected,heard))
+ return dict(heard=heard,score=round(score,4),missing=missing,extra=extra,changed=changed,seconds=round(duration,4),fast=fast,critical=critical(expected)==critical(compared),repeated=repeated(expected,compared))
 
 def suspect(r):
  return r['score']<.88 or r['fast'] or not r['critical'] or r['missing']>0 or r['extra']>0 or r['repeated']
@@ -159,15 +178,15 @@ def create_speaker():
   s=re.sub(r'\bin Active\b','in, Active',s)
   # Use a more natural pace, a longer denoising pass and retain quiet word
   # boundaries rather than truncating on an amplitude threshold.
-  np.random.seed(192417+i+attempt*7919)
+  np.random.seed(887121+i+attempt*53117)
   # Articulate explicitly separated address digits, but preserve all words
   # and values. Try natural sentence breaks for long multi-sentence cues.
   s=re.sub(r'(?<![0-9])(?:[0-9] +)+[0-9](?![0-9])',lambda m:' '.join(ONES[int(x)] for x in m[0].split()),s)
-  chunks=re.split(r'(?<=[!?]) +|(?<=\.) +(?=[A-Z])',s) if attempt%2 else [s]
+  chunks=re.split(r'(?<=[!?;]) +|(?<=\.) +(?=[A-Z])|(?<=,) +(?![0-9])',s) if attempt%2 else [s]
   audio=[]
   for phrase in chunks:
    if not phrase.strip():continue
-   wave,_=t.synthesize(phrase,style,total_steps=18+(attempt%3)*2,speed=[.97,.94,.90,1.02,.88][attempt],lang='en',silence_duration=.28)
+   wave,_=t.synthesize(phrase,style,total_steps=20+(attempt%3)*3,speed=[.96,.91,.87,1.01,.89][attempt],lang='en',silence_duration=.28)
    audio.append(np.asarray(wave).flatten())
   a=np.concatenate(audio) if audio else np.empty(0)
   if not a.size or not np.isfinite(a).all() or np.max(np.abs(a))<.008:raise ValueError('No speech')
@@ -184,7 +203,7 @@ def create_speaker():
  return expected,render
 
 def run(ids,out):
- _,inv=inspect_packs();model=asr_model()
+ _,inv=inspect_packs();model=small_asr();base_model=asr_model()
  # Use the same text normalisation as the original recorded script.
  legacy=runpy.run_path(str(BASE/'narrate-render.py'),run_name='findr_quality_text')
  def expected(i):
@@ -195,9 +214,9 @@ def run(ids,out):
  with zipfile.ZipFile(out,'w',compression=zipfile.ZIP_STORED) as z:
   for n,i in enumerate(ids):
    goal=expected(i);raw=clip_bytes(inv,i)
-   baseline=recognise(model,raw,goal)
-   row={'id':i,'original':baseline,'status':'matched' if not suspect(baseline) else 'review'}
-   if suspect(baseline):
+   baseline=recognise(model,raw,goal);base_old=recognise(base_model,raw,goal)
+   row={'id':i,'original':baseline,'baseOriginal':base_old,'status':'matched' if not suspect(baseline) and not suspect(base_old) else 'review'}
+   if row['status']=='review':
     row['expected']=goal
     if synth is None:synth=create_speaker()[1]
     candidates=[]
@@ -205,8 +224,10 @@ def run(ids,out):
      try:
       b=synth(i,attempt);r=recognise(model,b,goal)
       candidates.append(r)
-      if accept(baseline,r,goal):
-       z.writestr(f'clips/{i}.mp3',b);row.update(status='retaken',replacement=r,replacementSha=sha(b));break
+      if accept(baseline,r,goal) or (not suspect(baseline) and not suspect(r)):
+       base_new=recognise(base_model,b,goal)
+       if (accept(base_old,base_new,goal) or (not suspect(base_old) and not suspect(base_new))) and (accept(baseline,r,goal) or accept(base_old,base_new,goal)):
+        z.writestr(f'clips/{i}.mp3',b);row.update(status='retaken',replacement=r,baseReplacement=base_new,replacementSha=sha(b));break
      except Exception as exc:
       candidates.append({'error':str(exc)[:200]})
     row['candidates']=candidates
@@ -222,7 +243,7 @@ def assemble(directory):
    for r in json.loads(z.read('report.json')):
     i=r['id'];assert i not in seen;seen.add(i);rows.append(r)
     if r['status']=='retaken':
-     b=z.read(f'clips/{i}.mp3');assert sha(b)==r['replacementSha'] and accept(r['original'],r['replacement'],r['expected']);patches[i]=b
+     b=z.read(f'clips/{i}.mp3');assert sha(b)==r['replacementSha'] and (accept(r['original'],r['replacement'],r['expected']) or not suspect(r['original']) and not suspect(r['replacement'])) and (accept(r['baseOriginal'],r['baseReplacement'],r['expected']) or not suspect(r['baseOriginal']) and not suspect(r['baseReplacement']));patches[i]=b
  assert seen==set(TARGET),('Missing unresolved audit IDs',len(seen))
  result={}
  for course,c in COURSES.items():
@@ -239,7 +260,7 @@ def assemble(directory):
   result[course]={'title':old[course]['title'],'bytes':len(body),'sha':sha(body),'lines':old[course]['lines']}
  (ROOT/'catalog.json').write_text(json.dumps(result,ensure_ascii=False,indent=1)+'\n')
  report={'counts':dict(Counter(r['status'] for r in rows)),'total':len(rows),'coursesChanged':sum(old[k]!=v for k,v in result.items()),'retakenIds':sorted(patches),'flagged':[r for r in rows if r['status']!='matched'],'note':'ASR-assisted review, not human certification. Uncertain original recordings were retained for further review.'}
- Path('quality-report-stage2.json').write_text(json.dumps(report,ensure_ascii=False,indent=1)+'\n')
+ Path('quality-report-stage3.json').write_text(json.dumps(report,ensure_ascii=False,indent=1)+'\n')
  inspect_packs()
  print(json.dumps({k:v for k,v in report.items() if k not in ('flagged','retakenIds')},indent=1))
 
