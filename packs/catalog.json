@@ -7,8 +7,8 @@
  },
  "mxpro5-mx5404": {
   "title": "Advanced MxPro 5 · MX-5404",
-  "bytes": 13154350,
-  "sha": "cf4d9996c79520b4497da6eeb65d88e3260a77b4eef2e695a3c2912d6ae71a19",
+  "bytes": 13164502,
+  "sha": "b2fba0ca02bf3dabb9dff62a9351e8f8cf48a28683c309829b6f00f2af67c5c0",
   "lines": 589
  },
  "cf3000": {
@@ -37,8 +37,8 @@
  },
  "main-galaxy-dimension": {
   "title": "Honeywell Galaxy Dimension · Mk7 LCD",
-  "bytes": 6861634,
-  "sha": "3e4b07736302b3d6a7497ef835f74a6dda909ea1837146d6d1404be0083922d0",
+  "bytes": 6867034,
+  "sha": "56d4cedb017f73751e04865b4a34644ebfe1b4e84e96ff93b52642ae91296b18",
   "lines": 265
  },
  "main-texecom-premier-elite": {
@@ -139,8 +139,8 @@
  },
  "field-cast-zfp-service": {
   "title": "CAST ZFP: Walk Test & Service Workflows",
-  "bytes": 15509018,
-  "sha": "36a6bb9e99ae448d1655c4c3e7d89a34d7fdec50c0f00fe8b62382d42b3b2559",
+  "bytes": 15510314,
+  "sha": "475a1b0b76388d647456a157e1a74a37536a5773f5b4c48d7b95fa5a45cc154e",
   "lines": 644
  },
  "field-gent-vigilon-service": {
@@ -157,8 +157,8 @@
  },
  "field-gent-vigilon-plus-academy": {
   "title": "Gent Vigilon Plus",
-  "bytes": 19991176,
-  "sha": "eb515790c2c58d5cbc848f045608cf455ce20e79762bfb10a0fde71edfd1c3a0",
+  "bytes": 20011048,
+  "sha": "c8a79206a721043b5ec547285a10d53b4dce5d60ddc81b2dc2205313e3e47346",
   "lines": 710
  },
  "general-eml": {
@@ -175,8 +175,8 @@
  },
  "standards": {
   "title": "British Standards revision",
-  "bytes": 16278755,
-  "sha": "13ffaada196ac8f6ac963e4a86e62c3de6e90a513b0de3d80dc56ae4eee7e3f5",
+  "bytes": 16286315,
+  "sha": "68d7fec3875ba9d3a4efc225c626788ea6ab2512a6f59ea01a4bc21246fe5c18",
   "lines": 669
  },
  "bafe": {
@@ -223,8 +223,8 @@
  },
  "epa-fess-practice-intruder": {
   "title": "Intruder and Hold-up Systems",
-  "bytes": 25409673,
-  "sha": "568dcecfb92439c5474ddc8ba7f3d255fd446d01211baaceaeba242b6c77e29a",
+  "bytes": 25423497,
+  "sha": "0df85f9ae1cb3a73ed604fb90fc2b804bfa5af40f1d663760e9c3d985e8b7832",
   "lines": 369
  },
  "epa-fess-practice-combined": {
@@ -235,8 +235,8 @@
  },
  "epa-advanced-fess-health-safety": {
   "title": "Advanced FESS Health & Safety",
-  "bytes": 12620413,
-  "sha": "b4d51c9d4ab59797ac72a9cd73f80ab34baff04397c3098d1afcb4f472add40b",
+  "bytes": 12638126,
+  "sha": "01c77e5231430e8862aa3e3b80972b0297a42bfef7538dddeb7d92394ed6fff4",
   "lines": 286
  }
 }
