@@ -12,7 +12,7 @@
 [data-fascia="pulse"]{--print:repeating-linear-gradient(90deg,var(--face) 0 2px,transparent 2px 6px)}
 [data-fascia="pulse"] .ac-fascia::before{clip-path:polygon(0 46%,6% 36%,10% 45%,14% 18%,18% 42%,23% 28%,29% 46%,32% 37%,50% 41%,64% 12%,75% 43%,79% 30%,84% 39%,88% 22%,92% 40%,98% 35%,100% 45%,100% 56%,94% 61%,89% 79%,84% 56%,78% 65%,74% 60%,60% 76%,31% 54%,26% 62%,22% 69%,18% 58%,14% 82%,9% 55%,6% 62%,0 53%);opacity:.46}
 :root #app .training-page .ac-grid a.training-course-card[data-fascia]{
- background:linear-gradient(165deg,var(--tint),transparent 68%),#0c0f15;
+ background:#000;
  border:1px solid var(--light);border-radius:18px;isolation:isolate;overflow:clip
 }
 :root #app .training-page .ac-grid a.training-course-card[data-fascia]:is(:hover,:focus-visible){
@@ -22,8 +22,7 @@
 :root #app .ac-grid [data-fascia] .ac-overview small{color:var(--face);font-weight:600}
 :root #app .ac-grid [data-fascia] .ac-overview strong{letter-spacing:-.03em;text-wrap:balance}
 :root #app .ac-grid [data-fascia] .ac-fascia{
- background:radial-gradient(ellipse at 54% 105%,var(--light),transparent 72%),
- linear-gradient(110deg,var(--mist),transparent 52%),#0c1019;
+ background:radial-gradient(ellipse 50% 42% at 54% 105%,var(--light),transparent 100%),#000;
  box-shadow:inset 0 0 0 1px #ffffff0d;aspect-ratio:1.76;border-radius:12px
 }
 .ac-fascia.training-cover{display:block;isolation:isolate;position:relative;overflow:clip;border:0;background:none;container-type:size}
@@ -45,11 +44,11 @@
  display:grid;position:relative;isolation:isolate;align-items:center;grid-template-columns:minmax(0,1fr) 39%;gap:0;
  clear:both;padding:clamp(16px,4vw,38px) 0 clamp(16px,4vw,38px) clamp(16px,4vw,38px);
  max-width:100%;margin:0;border:1px solid var(--light);border-radius:26px;overflow:clip;
- background:radial-gradient(ellipse 60% 105% at 96% 70%,var(--tint),transparent 80%),linear-gradient(127deg,#181b23,#0b0c11 72%)
+ background:#000
 }
 #app .ac-panel-hero .ac-fascia{
  min-width:0;max-width:none;aspect-ratio:auto;align-self:stretch;min-height:136px;border-radius:0;
- background:radial-gradient(ellipse closest-side,var(--tint),transparent)
+ background:radial-gradient(ellipse closest-side,var(--mist),transparent),#000
 }
 .ac-panel-hero .ac-fascia::before{mask-image:linear-gradient(90deg,transparent,#000 34%)}
 .ac-panel-hero .ac-fascia::after{display:none}
@@ -61,7 +60,7 @@
 #app .ac-panel-hero .primary{margin:16px 0 0;padding:11px 15px;border:0;background:var(--face);color:#090d13;display:inline-flex;align-items:center;justify-content:center;min-height:45px;max-width:100%;font-size:.91rem;font-weight:750;border-radius:13px;line-height:1.3;white-space:normal;text-decoration:none}
 #app .ac-panel-hero .primary:focus-visible{outline:2px solid white;outline-offset:4px}
 #app .ac-course-meta{margin:10px 0 14px;color:#ccd2df}
-#app .ac-course-meta details{border:1px solid #ffffff21;background:#101318;border-radius:13px;padding:0 13px}
+#app .ac-course-meta details{border:1px solid #ffffff21;background:#000;border-radius:13px;padding:0 13px}
 #app .ac-course-meta summary{min-height:44px;line-height:1.45;padding:11px 0;cursor:pointer;color:var(--face);font-size:.89rem;font-weight:690}
 #app .ac-course-meta summary span{color:#c8cdd7;display:inline-block;font-size:.81rem;font-weight:500;margin-left:6px}
 #app .ac-course-meta details[open]{padding-bottom:12px}
@@ -69,9 +68,9 @@
 #app .ac-course-meta>p{margin:10px 3px}
 #app .ac-course-meta>p b{color:var(--face);margin-right:5px}
 #app .training-page[data-fascia] .training-stage.is-next{border-color:var(--light);box-shadow:inset 3px 0 0 var(--face)}
-#app .training-page[data-fascia] .at-lesson .at-photo{background:radial-gradient(ellipse at 46% 20%,var(--tint),transparent 80%),#17191c;border-color:var(--light)}
+#app .training-page[data-fascia] .at-lesson .at-photo{background:radial-gradient(ellipse 46% 44% at 48% 18%,var(--mist),transparent 100%),#000;border-color:var(--light)}
 #app .training-page[data-fascia] .at-lesson .fa-kicker,#app .training-page[data-fascia] .training-stage.is-next .training-kicker{color:var(--face)}
-#app .training-page[data-fascia] .at-lesson .fa-teaching{border-color:var(--light);background:linear-gradient(125deg,var(--mist),transparent 68%),#151a24}
+#app .training-page[data-fascia] .at-lesson .fa-teaching{border-color:var(--light);background:#000}
 @media(max-width:360px){
  #app .training-page .ac-panel-hero{grid-template-columns:minmax(0,1fr) 35%}
  #app .ac-panel-hero h1{font-size:1.48rem}
@@ -123,3 +122,69 @@
 .ac-unit img[src$="/tyco-minerva-mx.webp"]{--height:82.06cqh;--width:63.41cqw;--x:-49.6%;--y:-50%;clip-path:polygon(1.76% 2.151%,2.96% 1.828%,36% 0.968%,76% 0.645%,96.56% 0.86%,97.44% 1.075%,98.88% 98.602%,98.48% 98.925%,17.68% 99.355%,0.88% 99.247%,0.32% 98.817%)}
 .ac-unit img[src$="/gent-vigilon-4-6-loop.webp"]{--height:83.12cqh;--width:122.53cqw;--x:-42.308%;--y:-49.722%;clip-path:polygon(0.675% 3.556%,0.945% 3.111%,5.533% 2.889%,43.59% 2.111%,80.027% 1%,82.861% 1.222%,83.806% 1.556%,83.941% 2.444%,83.536% 84.556%,83.266% 85.222%,82.591% 85.667%,75.304% 88.556%,67.746% 91.111%,61.404% 92.778%,54.521% 94.444%,46.829% 95.889%,39.946% 96.889%,33.738% 97.444%,25.371% 98.111%,16.599% 98.444%,6.613% 98.222%,5.938% 98%,4.049% 96.222%,4.049% 91.222%,1.08% 87.556%)}
 .ac-unit img[src$="/gent-vigilon-plus.webp"]{--height:83.31cqh;--width:112.67cqw;--x:-50%;--y:-49.944%;clip-path:none}
+
+
+/* OLED course materials. Preserve artwork, fascia patterns and functional
+   panel colours; only paint ordinary training UI surfaces pure black.
+   Accent borders, text, selected states and feedback retain their colours. */
+:root #app .training-page .ac-grid a.training-course-card,
+:root:not([data-text-size$="large"]) #app .training-page .ac-grid a.training-course-card,
+:root #app .training-page .ac-grid a.training-course-card[data-fascia]{
+ background:#000
+}
+#app .training-page .ac-catalogue .ac-panel,
+#app .training-page .ac-catalogue .ac-group:not([aria-expanded=true]),
+#app .training-page .ac-filters :is(#training-course-query,#training-manufacturer-filter),
+#app .training-page .ac-panel .ac-row>.ac-picture,
+#app .training-page .training-stage,
+#app .training-page .training-choose,
+#app .training-page .training-choose button.secondary,
+#app .training-page .training-page-card,
+#app .training-page .training-course-header{
+ background:#000
+}
+#app .training-page .training-stage.is-next{
+ border-color:var(--light,var(--training-gold));
+}
+#app .training-page .at-lesson :is(.at-slide .fa-teaching,.at-coach),
+#app .training-page .at-deck,
+#app .training-page .bs-course .at-deck,
+#app .training-page .at-links .fa-btn,
+#app .training-page .at-toolbar .at-nav .fa-btn,
+#app .fa-academy .fa-teaching,
+#app .fa-academy .fa-hero,
+.fa-academy.fa-focus,
+dialog.at-viewer{
+ background:#000
+}
+/* Keep course-record and recap distinctions through their accent borders.
+   Actual demonstration/diagram surfaces and physical emulator controls
+   are deliberately excluded. */
+#app .training-page .at-recap,
+#app .training-page .at-example{
+ background:#000
+}
+#app .training-page .at-lesson .at-photo{
+ background:radial-gradient(ellipse 46% 44% at 48% 18%,var(--mist,#ffdc3814),transparent 100%),#000
+}
+#app .ag-general :is(.ag-step,.ag-review,.ag-test,.ag-award),
+#app .ag-general .ag-tabs button:not([aria-current]),
+#app .ag-general .ag-choice button:not(.ag-right):not(.ag-miss),
+#app .aj-page :is(.aj-case,.aj-question,.aj-finish),
+#app .training-page .fa-academy .ps-card:not([aria-pressed=true]),
+#app .fa-academy .ps-card:not([aria-pressed=true]){
+ background:#000
+}
+/* Neutral chrome surrounding learning content, not playback logic or
+   simulated indicators, keeps the same OLED finish on every course. */
+body #app .acr-course,
+#app .training-page .findr-achievement,
+#app .fa-academy .findr-achievement,
+#app .training-page .aj-choose details,
+#app .bs-course .bs-panel,
+#app .ep-deck,
+#app .ep-deck .ep-job,
+#app .ep-deck .ep-outcome,
+#app .bs-course .ar-claim{
+ background:#000
+}
