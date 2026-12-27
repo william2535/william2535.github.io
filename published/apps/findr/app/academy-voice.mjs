@@ -1,3 +1,5 @@
+import {bindHold,holdButton} from './academy-hold.mjs';
+import {speechTrack} from './academy-speech-track.mjs';
 import {captureStudyScroll,restoreStudyScroll} from './academy-scroll.mjs';
 import {recordedPlayer,decodeRecordingClips} from './academy-audio-controls.mjs';
 import {loadClock,syntheticClock} from './academy-cue-clock.mjs';
@@ -19,7 +21,21 @@ export function speechText(text){
 }
 export const voiceButton='<button type="button" class="av-open" data-voice="settings" aria-haspopup="dialog">♫ Narrator</button>';
 export function voiceBar(text=''){
- return `<div class="av-bar" data-voice-text="${esc(text)}"><button type="button" data-voice="toggle" aria-pressed="${tutorVoice.on}">${tutorVoice.on?'Voice on':'Read aloud'}</button>${voiceButton}<button type="button" aria-label="Replay tutor" data-voice="replay">↺ Replay</button><div class="av-recording-slot" data-voice-dock data-reserved="${tutorVoice.on&&tutorVoice.recorded}"></div><small class="av-stable-status" data-av-status data-reserved="${tutorVoice.on}" data-recorded="${tutorVoice.recorded}" role="status"></small></div>`;
+ return `<div class="av-bar" data-voice-text="${esc(text)}"><button type="button" data-voice="toggle" aria-pressed="${tutorVoice.on}">${tutorVoice.on?'Voice on':'Read aloud'}</button>${voiceButton}<button type="button" aria-label="Replay tutor" data-voice="replay">↺ Replay</button>${holdButton}<div class="av-recording-slot" data-voice-dock data-reserved="${tutorVoice.on&&tutorVoice.recorded}"></div><small class="av-stable-status" data-av-status data-reserved="${tutorVoice.on}" data-recorded="${tutorVoice.recorded}" role="status"></small></div>`;
+}
+// Bound waiting time on devices that expose no word boundaries. Keep a
+// short answer intact and prefer a full stop or a comma to splitting a clause.
+function phraseEnd(text,start){
+ const words=text.slice(start).matchAll(/\S+/g);
+ let n=0,prior=0;
+ for(const m of words){
+  const end=start+m.index+m[0].length;
+  n++;
+  if(/[.!?][”’"']?$/.test(m[0])&&m[0].length>2)return end;
+  if(n>=5&&/[,;:–—]$/.test(m[0]))prior=end;
+  if(n===14&&end<text.length)return prior||end;
+ }
+ return text.length;
 }
 function createVoice(){
  const engine=createNeuralNarrator(),synth=globalThis.speechSynthesis;
@@ -28,10 +44,31 @@ function createVoice(){
  const valid=id=>NEURAL_VOICES.some(v=>v.id===id);
  let chosen=valid(saved.id)?saved.id:'device',rate=speeds.includes(saved.rate)?saved.rate:1;
  let enabled=false,ready=false,loaded=false,downloading=null,progress=0,dialog=null,redraw=null;
- let message='',status='',serial=0,active=false,speaking=false,context=null,sources=new Set(),sample=null;
+ let message='',status='',serial=0,active=false,speaking=false,context=null,neural=null,sample=null;
  let last='',current='',utterance=null,previewing='',fallback=null;
  // 0.47.48 stored quick:true. It must never override a chosen narrator.
  let player,lastSample,origin,clock=null;
+ let holding=false,releaseHold=()=>{},retimeNeural;
+ const playbackSpeed=()=>holding?Math.min(2,rate+.5):rate;
+ function changeHold(pressed,button){
+  if(holding===pressed)return;
+  holding=pressed;
+  if(pressed){
+   const bar=button.closest('[data-voice-text]');
+   const line=bar?.dataset.voiceText||current;
+   // A tap on an idle lesson can read it once, without switching on
+   // automatic reading. Paused playback must stay paused.
+   if(line&&!active){
+    if(!available()){releaseHold();open();return;}
+    void speak(line,true,bar,false,true);
+    return;
+   }
+  }
+  // Do not save the temporary rate. Recordings and generated speech
+  // retain their own original-sample clocks while held.
+  player?.setRate(playbackSpeed());
+  retimeNeural?.();
+ }
  function positionFor(text){
   if(!last||last!==text)return null;
   if(player){
@@ -84,15 +121,16 @@ function createVoice(){
   value=!!value;if(value===speaking)return; speaking=value;
   if(typeof window!=='undefined'&&typeof window.dispatchEvent==='function'&&typeof CustomEvent!=='undefined')window.dispatchEvent(new CustomEvent('findr-tutor-speaking',{detail:{speaking}}));
  }
- function stop(){
+ function stop(keepHold=false){
+  if(keepHold!==true){holding=false;releaseHold();}
+  retimeNeural=null;
   serial++;last='';clock=null;active=false;setSpeaking(false);
   player?.close();player=null;
   if(lastSample){const leave=lastSample;lastSample=null;leave();}
   fastAction=null;alternate='';clearTimeout(playTimer);interruptResume?.();
   if(utterance){synth?.cancel();utterance=null;}
   if(sample){sample.pause();sample=null;}previewing='';
-  for(const node of sources){node.onended=null;try{node.stop();}catch{}}
-  sources.clear();engine.stop();report();
+  neural?.close();neural=null;engine.stop();report();
  }
  // Only prepare after a narrator action, never from browsing the catalogue.
  function prepare(){
@@ -125,31 +163,51 @@ function createVoice(){
    if(dialog?.open){message='Device voice unavailable. Choose another narrator.';renderDialog();}
   }
   if(!fallback||!globalThis.SpeechSynthesisUtterance){failed();return;}
-  const u=utterance=new SpeechSynthesisUtterance(text);
-  u.voice=fallback;u.lang=fallback.lang;u.rate=rate;
-  const live=()=>ticket===serial&&utterance===u;
-  const guard=ms=>{
-   clearTimeout(playTimer);
-   playTimer=setTimeout(()=>{if(live())failed();},ms);
-  };
   const raw=last,from=Math.max(0,speechText(raw).length-text.length);
-  const offset=syntheticClock(raw,speechText);
-  let boundary=null;
-  u.onboundary=e=>{
-   if(live()&&e.name!=='sentence'&&Number.isInteger(e.charIndex))boundary=e.charIndex;
-  };
-  u.onstart=()=>{if(live()){
-   const began=performance.now();
-   clock=()=>offset(from+(boundary??Math.min(text.length-1,(performance.now()-began)*rate*.014)));
-   setSpeaking(true);guard(Math.max(12000,Math.min(240000,8000+text.length*180/rate)));}};
-  u.onend=u.onerror=e=>{
-   if(!live())return;
-   if(e?.error){failed();return;}
-   clearTimeout(playTimer);utterance=null;active=false;clock=()=>raw.length;setSpeaking(false);
-   if(previewing==='device'){previewing='';previewEnded('device');}
-  };
-  guard(6000);
-  try{synth.speak(u);}catch{failed();}
+  const offset=syntheticClock(raw,speechText),speaker=fallback;
+  // Device voices take their rate at the start of an utterance. Change at
+  // a word boundary, never by estimating which words to discard. Engines
+  // without word events take the new pace at the next natural phrase.
+  function say(start,end){
+   if(ticket!==serial)return;
+   const part=text.slice(start,end),speed=playbackSpeed();
+   const u=utterance=new SpeechSynthesisUtterance(part);
+   u.voice=speaker;u.lang=speaker.lang;u.rate=speed;u.pitch=1;
+   const live=()=>ticket===serial&&utterance===u;
+   const guard=ms=>{
+    clearTimeout(playTimer);
+    playTimer=setTimeout(()=>{if(live())failed();},ms);
+   };
+   let boundary=null;
+   u.onboundary=e=>{
+    const i=e.charIndex;
+    if(!live()||e.name==='sentence'||!Number.isInteger(i)||i<0||i>=part.length)return;
+    boundary=i;
+    if(playbackSpeed()!==speed&&i>0&&/\s/.test(part[i-1])&&/\S/.test(part[i])){
+     utterance=null;
+     synth.cancel();
+     say(start+i,end);
+    }
+   };
+   u.onstart=()=>{
+    if(!live())return;
+    const began=performance.now();
+    clock=()=>offset(from+start+(boundary??Math.min(part.length-1,(performance.now()-began)*speed*.014)));
+    setSpeaking(true);guard(Math.max(12000,Math.min(240000,8000+part.length*180/speed)));
+   };
+   u.onend=u.onerror=e=>{
+    if(!live())return;
+    if(e?.error){failed();return;}
+    clearTimeout(playTimer);utterance=null;
+    const next=end+text.slice(end).match(/^\s*/)[0].length;
+    if(next<text.length){say(next,phraseEnd(text,next));return;}
+    active=false;clock=()=>raw.length;setSpeaking(false);
+    if(previewing==='device'){previewing='';previewEnded('device');}
+   };
+   guard(6000);
+   try{synth.speak(u);}catch{if(live())failed();}
+  }
+  say(0,phraseEnd(text,0));
  }
  // Unlock inside the learner's tap, before the first asynchronous cache
  // read. A slide change invalidates both pending decoding and playing audio.
@@ -199,7 +257,7 @@ function createVoice(){
    const buffer=await decodeRecordingClips(context,clips,()=>ticket===serial);
    if(ticket!==serial||!buffer)return;
    if(!recordingOptions().includes(id)){stop();return;}
-   player=recordedPlayer({context,buffer,rate,unlock,
+   player=recordedPlayer({context,buffer,rate:playbackSpeed(),unlock,
     activity:value=>{if(ticket===serial){active=value;report();}},
     speaking:value=>{if(ticket===serial)setSpeaking(value);},
     failed:()=>{if(ticket===serial)recordingFailed();}
@@ -213,7 +271,7 @@ function createVoice(){
    if(ticket===serial)clearTimeout(playTimer);
   }
  }
- async function speak(text,once=false,bar=null,useAlternative=false){
+ async function speak(text,once=false,bar=null,useAlternative=false,fromHold=false){
   if(!once){
    // Replay is available with automatic reading switched off. Leaving the
    // passage must cancel both a playing source and a pending decode.
@@ -224,7 +282,7 @@ function createVoice(){
   if(last===text)player?.attach(playbackArea());
   if(!text){if(!once&&(active||player))stop();return;}
   if(!once&&(!enabled||last===text||dialog?.open||globalThis.document?.hidden)){if(last===text)report(status);return;}
-  stop();last=text;active=true;
+  stop(fromHold);last=text;active=true;
   const ticket=serial,words=speechText(text);
   refresh();
   if(!useAlternative){
@@ -244,10 +302,10 @@ function createVoice(){
    report(loaded?'Open Narrator to check your voice pack.':'Checking your narrator. Tap Replay when ready.');
    return;
   }
-  let remaining=words,next=0,done=false,failed=false;
+  let remaining=words,done=false,failed=false;
   const offset=syntheticClock(text,speechText),phrases=[];
   clock=()=>{
-   const now=context?.currentTime??0;
+   const now=neural?.position??0;
    for(let i=phrases.length-1;i>=0;i--){
     const {start,end,from,to}=phrases[i];
     if(now<start)continue;
@@ -270,7 +328,7 @@ function createVoice(){
    report(first?'Preparing '+voiceName()+' on this device…':voiceName()+' is preparing the next phrase…');
   }
   function drained(){
-   if(ticket!==serial||sources.size)return;
+   if(ticket!==serial||neural?.active)return;
    setSpeaking(false);clearTimeout(playTimer);
    if(failed){
     active=false;last='';enabled=false;update();
@@ -285,21 +343,28 @@ function createVoice(){
   try{
    await unlock();
    if(ticket!==serial)return;
+   // Synthesis already includes the saved pace. Stretch its PCM only
+   // by the additional temporary factor. Keep queued phrases in order.
+   const track=neural=speechTrack(context,playbackSpeed()/rate,drained);
+   function watchdog(){
+    clearTimeout(playTimer);
+    if(!track.active)return;
+    const seconds=(track.duration-track.position)*rate/playbackSpeed();
+    playTimer=setTimeout(()=>{
+     if(ticket===serial){stop();report('Audio stopped. Tap Replay to try again.');}
+    },Math.ceil((seconds+5)*1000));
+   }
+   retimeNeural=()=>{track.setRate(playbackSpeed()/rate);watchdog();};
    await engine.speak(words,chosen,rate,(samples,hz,rest)=>{
     if(ticket!==serial)return;
     fastAction=null;report();
     const buf=context.createBuffer(1,samples.length,hz);
     buf.copyToChannel(samples,0);
-    const source=context.createBufferSource();source.buffer=buf;source.connect(context.destination);
-    source.onended=()=>{sources.delete(source);drained();};
-    next=Math.max(context.currentTime+.025,next);source.start(next);next+=buf.duration;
-    phrases.push({start:next-buf.duration,end:next,from:words.length-remaining.length,to:words.length-rest.length});
-    sources.add(source);remaining=rest;setSpeaking(true);
-    // Protect automatic slide progression if a browser never emits ended.
-    clearTimeout(playTimer);
-    playTimer=setTimeout(()=>{
-     if(ticket===serial){stop();report('Audio stopped. Tap Replay to try again.');}
-    },Math.ceil((next-context.currentTime+5)*1000));
+    const start=track.duration;
+    track.append(buf,0,.025);
+    phrases.push({start,end:track.duration,from:words.length-remaining.length,to:words.length-rest.length});
+    remaining=rest;setSpeaking(true);
+    watchdog();
    });
    done=true;
    if(ticket===serial){fastAction=null;drained();}
@@ -312,7 +377,7 @@ function createVoice(){
   const wasEnabled=enabled;
   stop();recordingCourse='';enabled=!enabled&&available();update();return wasEnabled||enabled;
  }
- function setSpeed(value){if(speeds.includes(value)&&rate!==value){rate=value;save();if(player){player.setRate(value);return;}stop();prepare();}}
+ function setSpeed(value){if(speeds.includes(value)&&rate!==value){rate=value;save();if(player){player.setRate(playbackSpeed());return;}stop();prepare();}}
  function renderDialog(){
   if(!dialog?.open)return;
   const restore=document.activeElement?.dataset?.av;
@@ -440,6 +505,7 @@ function createVoice(){
   current='';recordingCourse='';origin=null;redraw=null;if(dialog?.open)dialog.close();stop();
  }
  if(typeof document!=='undefined'){
+  releaseHold=bindHold(document,changeHold);
   refresh();
   if(typeof MutationObserver!=='undefined'&&document.body?.querySelectorAll){
    const mounts=new Map();
@@ -480,6 +546,6 @@ function createVoice(){
    if(cmd==='replay'){if(available())speak(text,true,bar);else{origin=bar;current=text;open();}}
   });
  }
- return {stop,leave,speak,positionFor,toggle,setSpeed,available,activate,open,reattach,get on(){return enabled;},get recorded(){return savedAudio();},get speaking(){return speaking;},get busy(){return active||!!dialog?.open;},get speed(){return rate;}};
+ return {stop,leave,speak,positionFor,toggle,setSpeed,available,activate,open,reattach,get on(){return enabled;},get recorded(){return savedAudio();},get speaking(){return speaking;},get busy(){return active||!!dialog?.open;},get speed(){return rate;},get holding(){return holding;},get playbackSpeed(){return playbackSpeed();}};
 }
 export const tutorVoice=createVoice();

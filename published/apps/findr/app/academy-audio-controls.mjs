@@ -1,3 +1,5 @@
+import {speechTrack} from './academy-speech-track.mjs';
+
 // Adjacent clips in a recorded passage end at sentence boundaries. The
 // encoder's padding varies per take. Top up short pauses, retaining all
 // samples, including any very soft consonants either side of the join.
@@ -79,9 +81,13 @@ export function recordedPlayer({context,buffer,rate,unlock,activity,failed,speak
  const pause=root.querySelector('[data-audio=pause]'),clock=root.querySelector('time'),progress=root.querySelector('progress');
  const duration=buffer.duration;
  progress.max=duration;
- let source=null,offset=0,began=0,closed=false,epoch=0,pulse,guard,wantsPlay=false;
+ let source=null,offset=0,closed=false,epoch=0,pulse,guard,wantsPlay=false;
  let wave='',nativeBlocked=false;
- const at=()=>Math.min(duration,source?.pause?Math.max(offset,source.currentTime):offset+(source?(context.currentTime-began)*rate:0));
+ const at=()=>Math.min(duration,!source?offset:source.pause?Math.max(offset,source.currentTime):source.position);
+ function watch(){
+  clearTimeout(guard);
+  guard=setTimeout(()=>{if(!closed&&source)failed();},5000+(duration-at())*1000/rate);
+ }
  const format=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
  function refresh(){
   const position=at(),label=format(position)+' / '+format(duration);
@@ -94,11 +100,11 @@ export function recordedPlayer({context,buffer,rate,unlock,activity,failed,speak
   clearInterval(pulse);clearTimeout(guard);
   const old=source;source=null;speaking(false);
   if(!old)return;
-  old.onended=null;
   if(old.pause){
+   old.onended=null;
    old.onplaying=old.onerror=old.onloadedmetadata=null;
    old.pause();old.removeAttribute('src');old.load();
-  }else{try{old.stop();}catch{}try{old.disconnect();}catch{}}
+  }else old.close();
  }
  function finish(){
   offset=duration;halt();wantsPlay=false;activity(false);refresh();
@@ -117,19 +123,15 @@ export function recordedPlayer({context,buffer,rate,unlock,activity,failed,speak
     }
    }catch{nativeBlocked=true;}
   }
-  const next=source=media||context.createBufferSource();
+  const next=source=media||speechTrack(context,rate,()=>{if(live())finish();});
   const live=()=>!closed&&source===next;
-  next.onended=()=>{if(live())finish();};
-  began=context.currentTime;activity(true);refresh();pulse=setInterval(refresh,250);
-  const watch=()=>{
-   clearTimeout(guard);
-   guard=setTimeout(()=>{if(live())failed();},5000+(duration-offset)*1000/rate);
-  };
+  activity(true);pulse=setInterval(refresh,150);
   if(!media){
-   next.buffer=buffer;next.playbackRate.value=rate;next.connect(context.destination);
-   next.start(0,offset);speaking(true);watch();
+   next.append(buffer,offset);refresh();speaking(true);watch();
    return;
   }
+  refresh();
+  media.onended=()=>{if(live())finish();};
   // Some mobile browsers permit unlocked Web Audio but decline media
   // playback outside a tap. Continue from exactly the same point there.
   const blocked=()=>{
@@ -174,12 +176,18 @@ export function recordedPlayer({context,buffer,rate,unlock,activity,failed,speak
   }
   refresh();
  });
- // Speed changes preserve the current point rather than restarting the
- // slide. Cancel any pending resume before creating the replacement source.
+ // Change speed directly on the active source. A paused player
+ // remembers the new rate without starting or resetting the passage.
  function setRate(value){
   if(closed||!Number.isFinite(value)||value<=0||rate===value)return;
-  const running=wantsPlay;offset=at();halt();wantsPlay=false;rate=value;
-  if(offset>=duration)finish();else if(running)void resume();else refresh();
+  rate=value;
+  if(source){
+   if(source.pause){
+    try{source.playbackRate=value;}catch{source.onerror?.();}
+   }else source.setRate(value);
+   if(source)watch();
+  }
+  refresh();
  }
  function attach(target){
   if(!closed&&target&&target!==root.parentElement)target.append(root);

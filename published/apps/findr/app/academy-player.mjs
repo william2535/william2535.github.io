@@ -15,6 +15,7 @@ const button=(cmd,label,kind='',disabled=false)=>`<button type="button" data-fa=
 const pad=n=>String(n).padStart(2,'0');
 const medal=`<svg class="fa-medal" aria-hidden="true" viewBox="0 0 96 96"><path fill="#ff953b" d="M19 83l12-36 21 9-12 37-8-13zm58 0L65 47l-21 9 12 37 8-13z"/><circle cx="48" cy="38" r="34" fill="#ffda24"/><circle cx="48" cy="38" r="27" stroke="#fff6a6" stroke-width="3" fill="none"/><path d="m34 38 9 9 19-19" stroke="#171001" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 import {tutorVoice as voice} from './academy-voice.mjs';
+import {holdButton} from './academy-hold.mjs';
 export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,initial,save,deck,resume}){
  const model=createCurriculum(course,modules,adapter);
  const root=document.createElement('section');
@@ -115,7 +116,7 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
  const ref=m=>`<details class="fa-source"><summary>How this compares with a real panel</summary><p>${esc(m.source)}</p><p>These examples run locally. Always use the authorised site procedure and the instructions for the fitted model. The optional references below open online.</p>${adapter.sources.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} →</a>`).join('')}</details>`;
  function tools(a){
   return `<nav class="fa-tools">${button('home','‹ Modules','fa-light')}<span class="fa-count">Module ${pad(a.i+1)} / ${pad(modules.length)}</span>
-  <div>${button('narrator','Narrator','fa-live')}${button('voice',voice.on?'Voice on':'Read aloud',voice.on?'fa-live':'fa-light')}
+  ${holdButton}<div>${button('narrator','Narrator','fa-live')}${button('voice',voice.on?'Voice on':'Read aloud',voice.on?'fa-live':'fa-light')}
   <select data-fa-rate aria-label="Reading and demonstration speed">${[0.75,1,1.25,1.5].map(v=>`<option ${voice.speed===v?'selected':''} value="${v}">${v}×</option>`).join('')}</select>
   ${button('focus',focus?'Exit focus':'Focus','fa-light')}</div></nav>
   <div class="av-recording-slot" data-voice-dock data-reserved="${voice.on&&voice.recorded}"></div><small class="av-stable-status" data-av-status data-reserved="${voice.on}" data-recorded="${voice.recorded}" role="status"></small>${audioInfo?`<p class="fa-info" role="status">${esc(audioInfo)}</p>`:''}
