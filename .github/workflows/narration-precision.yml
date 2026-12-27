@@ -1,0 +1,85 @@
+name: FINDR course M3 display and reference check
+on:
+  push:
+    branches: [findr-course-audio-studio57]
+    paths:
+      - 'studio/narrate-precision.py'
+      - 'studio/precision.json'
+      - '.github/workflows/narration-precision.yml'
+permissions:
+  contents: read
+concurrency:
+  group: findr-course-audio-studio57
+  cancel-in-progress: false
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            studio
+            packs
+      - name: Verify current course packs and every original clip
+        run: python3 studio/narrate-precision.py check
+  audit:
+    needs: inventory
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    env:
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+      FINDR_ASR_THREADS: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            studio
+            packs
+      - name: Set up pinned speech and transcription dependencies
+        run: |
+          set -euo pipefail
+          python3 -m venv .venv
+          .venv/bin/pip install -q -r studio/quality-requirements.txt
+      - name: Audit original clips and re-record only improved takes
+        run: .venv/bin/python -u studio/narrate-precision.py ${{ matrix.shard }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: quality-${{ matrix.shard }}
+          path: quality/*.zip
+          retention-days: 2
+          compression-level: 0
+          if-no-files-found: error
+  assemble:
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout: |
+            studio
+            packs
+            lesson-index
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: quality-*
+          merge-multiple: true
+          path: quality
+      - name: Assemble validated replacements for all 40 courses
+        run: |
+          set -euo pipefail
+          python3 studio/narrate-precision.py join
+          git add -- packs lesson-index precision-checks.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Record verified time, display and standards readings in the course and lesson downloads"
+          git push origin HEAD:refs/heads/findr-course-audio-studio57
