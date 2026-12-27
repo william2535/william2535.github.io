@@ -12,7 +12,9 @@ BASE=Path(__file__).resolve().parent
 INPUT=json.loads(gzip.decompress((BASE/'input.json.gz').read_bytes()))
 PHRASES=INPUT['phrases']; COURSES=INPUT['courses']
 ROOT=Path(os.environ.get('FINDR_PACKS','packs'))
-SHARDS=20
+SHARDS=10
+TARGET=sorted(r["id"] for r in json.loads(Path("quality-report.json").read_text())["flagged"] if r["status"]=="review")
+assert len(TARGET)==1752
 REV='3d3d5dee26484f91867d81cb899cfcf72b96be6c'
 ASR_FILES={
  'config.json':'f3bc3821e9fc76a27bae538e11ae5b677dcdd352b4600429ce7951d398569aeb',
@@ -121,7 +123,7 @@ def repeated(expected,heard):
 
 def recognise(model,b,expected):
  pcm=decode(b)
- segs,_=model.transcribe(pcm,language='en',beam_size=2,condition_on_previous_text=False,temperature=0,vad_filter=False)
+ segs,_=model.transcribe(pcm,language='en',beam_size=5,condition_on_previous_text=False,temperature=0,vad_filter=False)
  heard=' '.join(s.text.strip() for s in segs)
  score,missing,extra,changed=edits(expected,heard)
  count=len(words(expected));duration=len(pcm)/16000
@@ -157,9 +159,17 @@ def create_speaker():
   s=re.sub(r'\bin Active\b','in, Active',s)
   # Use a more natural pace, a longer denoising pass and retain quiet word
   # boundaries rather than truncating on an amplitude threshold.
-  np.random.seed(71401+i+attempt*100000)
-  a,_=t.synthesize(s,style,total_steps=12+(attempt%3)*2,speed=[1.04,.98,1.12,.94,1.08][attempt],lang='en',silence_duration=.24)
-  a=np.asarray(a).flatten()
+  np.random.seed(192417+i+attempt*7919)
+  # Articulate explicitly separated address digits, but preserve all words
+  # and values. Try natural sentence breaks for long multi-sentence cues.
+  s=re.sub(r'(?<![0-9])(?:[0-9] +)+[0-9](?![0-9])',lambda m:' '.join(ONES[int(x)] for x in m[0].split()),s)
+  chunks=re.split(r'(?<=[!?]) +|(?<=\.) +(?=[A-Z])',s) if attempt%2 else [s]
+  audio=[]
+  for phrase in chunks:
+   if not phrase.strip():continue
+   wave,_=t.synthesize(phrase,style,total_steps=18+(attempt%3)*2,speed=[.97,.94,.90,1.02,.88][attempt],lang='en',silence_duration=.28)
+   audio.append(np.asarray(wave).flatten())
+  a=np.concatenate(audio) if audio else np.empty(0)
   if not a.size or not np.isfinite(a).all() or np.max(np.abs(a))<.008:raise ValueError('No speech')
   a=np.pad(a,(int(sr*.04),int(sr*.13)))
   # Preserve actual speech; remove only long near-zero end padding, retaining
@@ -213,7 +223,7 @@ def assemble(directory):
     i=r['id'];assert i not in seen;seen.add(i);rows.append(r)
     if r['status']=='retaken':
      b=z.read(f'clips/{i}.mp3');assert sha(b)==r['replacementSha'] and accept(r['original'],r['replacement'],r['expected']);patches[i]=b
- assert seen==set(range(len(PHRASES))),('Missing audit IDs',len(seen))
+ assert seen==set(TARGET),('Missing unresolved audit IDs',len(seen))
  result={}
  for course,c in COURSES.items():
   path=ROOT/(course+'.bin');raw=path.read_bytes();base=4+struct.unpack('<I',raw[:4])[0];h=json.loads(raw[4:base]);ids=sorted({i for seq in c['lines'].values() for i in seq})
@@ -229,7 +239,7 @@ def assemble(directory):
   result[course]={'title':old[course]['title'],'bytes':len(body),'sha':sha(body),'lines':old[course]['lines']}
  (ROOT/'catalog.json').write_text(json.dumps(result,ensure_ascii=False,indent=1)+'\n')
  report={'counts':dict(Counter(r['status'] for r in rows)),'total':len(rows),'coursesChanged':sum(old[k]!=v for k,v in result.items()),'retakenIds':sorted(patches),'flagged':[r for r in rows if r['status']!='matched'],'note':'ASR-assisted review, not human certification. Uncertain original recordings were retained for further review.'}
- Path('quality-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=1)+'\n')
+ Path('quality-report-stage2.json').write_text(json.dumps(report,ensure_ascii=False,indent=1)+'\n')
  inspect_packs()
  print(json.dumps({k:v for k,v in report.items() if k not in ('flagged','retakenIds')},indent=1))
 
@@ -239,4 +249,4 @@ if __name__=='__main__':
  elif a.mode=='join':assemble(a.args[0])
  elif a.mode=='pilot':run(list(map(int,a.args)), 'quality/pilot.zip')
  else:
-  shard=int(a.args[0]);assert 0<=shard<SHARDS;run(range(shard,len(PHRASES),SHARDS),f'quality/{shard}.zip')
+  shard=int(a.args[0]);assert 0<=shard<SHARDS;run(TARGET[shard::SHARDS],f'quality/{shard}.zip')

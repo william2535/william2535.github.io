@@ -22,7 +22,7 @@ jobs:
           sparse-checkout: |
             studio
             packs
-      - name: Verify current course packs and every original clip
+      - name: Verify first-pass course packs and unresolved inventory
         run: python3 studio/narrate-quality.py check
   audit:
     needs: inventory
@@ -30,9 +30,9 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 20
+      max-parallel: 10
       matrix:
-        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+        shard: [0,1,2,3,4,5,6,7,8,9]
     env:
       OPENBLAS_NUM_THREADS: 1
       OMP_NUM_THREADS: 1
@@ -49,7 +49,7 @@ jobs:
           set -euo pipefail
           python3 -m venv .venv
           .venv/bin/pip install -q -r studio/quality-requirements.txt
-      - name: Audit original clips and re-record only improved takes
+      - name: Recheck unresolved clips with stronger decoding and slower same-voice takes
         run: .venv/bin/python -u studio/narrate-quality.py audit ${{ matrix.shard }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -79,6 +79,6 @@ jobs:
         run: |
           set -euo pipefail
           python3 studio/narrate-quality.py join quality
-          git add -- packs quality-report.json
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Audit course speech and package only improved takes"
+          git add -- packs quality-report-stage2.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Second-pass review of unresolved course phrases"
           git push origin HEAD:refs/heads/findr-course-audio-qa-dec27
