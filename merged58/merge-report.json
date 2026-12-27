@@ -1,0 +1,59 @@
+{
+  "retakes": {
+    "426": "8f720b0abd5c4e98291b5fc1b86f8a27154540a06ca7c7bdfa5c0c1862a21189",
+    "877": "5341d415531723073ea69875fda05b847459422694462ca3fedaad98dd7a8063",
+    "2230": "866f8a14fe9ec15ce0ca4b55156ec57abfaa7fd05a01c61e8ae7d098cf65f656",
+    "6324": "4fe1bf8bfb44ef463abb176e94c3e2266a2b438dd9f136be1b9456b3f7a08dac",
+    "7255": "54fcc3e3bbdce48a55489a65769e316e2325da832525805d1300a44d8ef7ab46",
+    "7613": "f14f18e80f7e4cc5a68eb90f4478fa47d6582ed1015185d1d29d86d85ff2fc5d",
+    "8213": "5c134ff4ef0bcd637e8e523f0021572c86213b9589387fc3a406f69ecc55c026",
+    "12040": "e450baee90c179d59c942090a03fd76e437a67fb6a1c6e41a870d83353268b69",
+    "12724": "138bd311906dc6d2b5cee3dc4010f338097fd56ffa25ee3b48235cf0a92842c9"
+  },
+  "courses": {
+    "mxpro5-mx5404": {
+      "oldIndexKeys": 589,
+      "newKeys": 2,
+      "clipCount": 581,
+      "sha": "b2fba0ca02bf3dabb9dff62a9351e8f8cf48a28683c309829b6f00f2af67c5c0"
+    },
+    "main-galaxy-dimension": {
+      "oldIndexKeys": 265,
+      "newKeys": 2,
+      "clipCount": 292,
+      "sha": "56d4cedb017f73751e04865b4a34644ebfe1b4e84e96ff93b52642ae91296b18"
+    },
+    "field-cast-zfp-service": {
+      "oldIndexKeys": 644,
+      "newKeys": 2,
+      "clipCount": 668,
+      "sha": "475a1b0b76388d647456a157e1a74a37536a5773f5b4c48d7b95fa5a45cc154e"
+    },
+    "field-gent-vigilon-plus-academy": {
+      "oldIndexKeys": 710,
+      "newKeys": 4,
+      "clipCount": 894,
+      "sha": "c8a79206a721043b5ec547285a10d53b4dce5d60ddc81b2dc2205313e3e47346"
+    },
+    "standards": {
+      "oldIndexKeys": 669,
+      "newKeys": 0,
+      "clipCount": 440,
+      "sha": "68d7fec3875ba9d3a4efc225c626788ea6ab2512a6f59ea01a4bc21246fe5c18"
+    },
+    "epa-fess-practice-intruder": {
+      "oldIndexKeys": 369,
+      "newKeys": 0,
+      "clipCount": 647,
+      "sha": "0df85f9ae1cb3a73ed604fb90fc2b804bfa5af40f1d663760e9c3d985e8b7832"
+    },
+    "epa-advanced-fess-health-safety": {
+      "oldIndexKeys": 286,
+      "newKeys": 0,
+      "clipCount": 462,
+      "sha": "01c77e5231430e8862aa3e3b80972b0297a42bfef7538dddeb7d92394ed6fff4"
+    }
+  },
+  "base": "3e6f0ba12adbccb5eab8f866cc7de2da996406c8",
+  "third": "588660e7a811e3c9e299639d40399777720f81d4"
+}
