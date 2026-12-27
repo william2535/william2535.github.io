@@ -52,3 +52,21 @@ body .av-playback button[data-audio]{width:auto;max-width:100%;display:inline-fl
  min-height:42px;border-radius:10px;border:1px solid #97ecdf44;background:#213535;color:#bcffed;-webkit-text-fill-color:currentColor;
  font:680 .84rem/1.25 system-ui,sans-serif;text-transform:none;letter-spacing:0;margin:0;padding:6px 9px;touch-action:manipulation}
 body .av-playback button[data-audio=pause]{background:#93e7d5;color:#102222;min-width:72px}
+
+/* Reserve one stable row for playback and a compact status row. A decoded
+   recording arriving or a clock ticking must never move the lesson. */
+body .av-recording-slot{display:block;width:100%;flex:1 0 100%;min-height:58px;box-sizing:border-box;overflow-anchor:none}
+body .av-recording-slot .av-playback{margin:0;min-height:56px;flex-wrap:nowrap}
+body .av-stable-status{display:block!important;min-height:1.4em;max-height:3.2em;overflow:auto;font-size:.8rem;line-height:1.4}
+body .av-bar .av-stable-status:empty{visibility:hidden}
+.fa-academy,.training-page,.ag-course,[data-voice-dock]{overflow-anchor:none}
+@media(max-width:380px){body .av-recording-slot .av-playback{gap:4px;padding:5px 6px}body .av-recording-slot .av-playback button{padding-inline:6px}body .av-recording-slot .av-playback div{min-width:54px}}
+
+body .av-recording-slot[data-reserved=false]:empty{display:none;min-height:0}
+@media(max-width:820px){body .fa-academy select[data-fa-rate],body .av-dialog select,body .acr-course select{font-size:16px!important}}
+
+body .av-stable-status[data-reserved=true]{block-size:3.2em;min-height:3.2em;max-height:3.2em}
+body .av-stable-status[data-reserved=false]:empty{display:none!important}
+.fa-academy[data-steady] .fa-teaching{animation:none!important}
+
+body .av-stable-status[data-recorded=true]{block-size:1.5em;min-height:1.5em;max-height:1.5em}

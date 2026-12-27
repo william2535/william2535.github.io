@@ -1,6 +1,7 @@
 // The shell carries the small index only. A course is installed as one checked
 // response in a separate cache so a shell update never removes saved audio.
 import catalog from './academy-recording-catalog.mjs';
+import {repairedRecordingClip} from './academy-recording-repairs.mjs';
 
 const cacheName='findr-course-speech-v1';
 const pref='findr.academy.recording.';
@@ -59,11 +60,27 @@ export function createRecordingStore(entries,baseURL){
   if(!value&&last?.id===id)last=null;
   notify(id);
  }
- // Read cache keys only. Showing the saved list must never load all the audio.
+ // Recognise a previous revision of this exact course only. Never touch
+ // unrelated cache keys or delete an old pack before its replacement verifies.
+ function revisionsFor(id,requests){
+  const current=new URL(url(id));
+  return requests.filter(r=>{try{
+   const u=new URL(r.url);
+   return u.origin===current.origin&&u.pathname===current.pathname&&/^\?v=[a-f0-9]{16}$/.test(u.search)&&!u.hash;
+  }catch{return false;}});
+ }
  async function savedCourses(){
   if(!globalThis.caches)return [];
-  const present=new Set((await (await storage()).keys()).map(request=>request.url));
-  return courses.filter(c=>present.has(url(c.id))).map(c=>({...c,bytes:entry(c.id).bytes}));
+  const cache=await storage(),keys=await cache.keys(),present=new Set(keys.map(request=>request.url));
+  const list=[];
+  for(const c of courses){
+   if(present.has(url(c.id))){list.push({...c,bytes:entry(c.id).bytes});continue;}
+   const old=revisionsFor(c.id,keys);if(!old.length)continue;
+   let bytes=0;
+   for(const request of old){const response=await cache.match(request.url);bytes+=Number(response?.headers.get('Content-Length'))||0;}
+   list.push({...c,bytes,outdated:true});
+  }
+  return list;
  }
  async function installed(id){
   if(!entry(id)||!globalThis.caches)return false;
@@ -74,13 +91,16 @@ export function createRecordingStore(entries,baseURL){
   const c=entry(id);
   if(!c)return null;
   const job=jobs.get(id);
-  let saved=false;
+  let saved=false,outdated=false;
   if(!job){
-   try{saved=await installed(id);}catch{throw Error('Course storage is unavailable in this browser.');}
+   try{
+    const cache=await storage(),versions=revisionsFor(id,await cache.keys());
+    saved=versions.some(r=>r.url===url(id));outdated=!saved&&versions.length>0;
+   }catch{throw Error('Course storage is unavailable in this browser.');}
    if(saved&&!preference(id))save(id,'on:'+c.sha);
    if(!saved&&selected(id)&&!jobs.has(id))save(id,'');
   }
-  return {title:c.title,bytes:c.bytes,saved,selected:saved&&selected(id),downloading:!!job,received:job?.received||0};
+  return {title:c.title,bytes:c.bytes,saved,outdated,selected:saved&&selected(id),downloading:!!job,received:job?.received||0};
  }
  async function fetchPack(id,job){
   const {signal}=job.controller,c=entry(id);
@@ -114,6 +134,7 @@ export function createRecordingStore(entries,baseURL){
    await cache.put(url(id),new Response(bytes,{headers:{'Content-Type':'application/octet-stream','Content-Length':String(bytes.length)}}));
    if(signal.aborted){await cache.delete(url(id));throw aborted();}
    select(id,true);
+   try{for(const old of revisionsFor(id,await cache.keys()))if(old.url!==url(id))await cache.delete(old.url);}catch{}
   }catch(err){
    if(job.timedOut)throw Error('The connection stalled. Reconnect and try the download again.');
    if(signal.aborted)throw aborted();
@@ -141,7 +162,7 @@ export function createRecordingStore(entries,baseURL){
   if(!entry(id))return;
   await cancel(id);
   const drop=async()=>{
-   await (await storage()).delete(url(id));
+   const cache=await storage();for(const old of revisionsFor(id,await cache.keys()))await cache.delete(old.url);
    if(last?.id===id)last=null;
    save(id,'');notify(id);notify('*');
   };
@@ -164,27 +185,31 @@ export function createRecordingStore(entries,baseURL){
   last={id,promise};
   try{return await promise;}catch(err){if(last?.promise===promise)last=null;throw err;}
  }
- async function passage(id,text){
+ // An independently encoded MP3 is a complete stream, not a fragment of a
+ // longer stream. Keep exact authored order and repetition (e.g. answers)
+ // but do not concatenate separate bitstreams for browser decoding.
+ async function passageClips(id,text){
   if(!selected(id))return null;
   const [saved,key]=await Promise.all([load(id),passageKey(text)]);
   const parts=saved?.index[key];
   if(!parts?.length||!selected(id))return null;
-  // Each slice is complete MPEG audio with the same sample rate. Combining
-  // frames in memory avoids an extra pause, seek or download per sentence.
   const {bytes,offsets,base}=saved;
-  const out=new Uint8Array(parts.reduce((n,i)=>n+offsets[i+1]-offsets[i],0));
-  let p=0;
-  for(const i of parts){
-   const clip=bytes.subarray(base+offsets[i],base+offsets[i+1]);
-   out.set(clip,p);p+=clip.length;
-  }
+  return parts.map(i=>repairedRecordingClip(id,entry(id).sha,i)||bytes.slice(base+offsets[i],base+offsets[i+1]).buffer);
+ }
+ // Compatibility for callers inspecting the encoded stream. Playback uses
+ // passageClips and independently decoded PCM instead.
+ async function passage(id,text){
+  const clips=await passageClips(id,text);
+  if(!clips)return null;
+  const out=new Uint8Array(clips.reduce((n,b)=>n+b.byteLength,0));
+  let p=0;for(const clip of clips){out.set(new Uint8Array(clip),p);p+=clip.byteLength;}
   return out.buffer;
  }
  function prime(id){
   if(!id||id!==last?.id)last=null;
   if(selected(id))void load(id).catch(()=>{});
  }
- return {courses,savedCourses,subscribe,info,select,selected,download,cancel,remove,prime,passage};
+ return {courses,savedCourses,subscribe,info,select,selected,download,cancel,remove,prime,passage,passageClips};
 }
 
 const local=/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(import.meta.url);

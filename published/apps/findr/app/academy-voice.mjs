@@ -1,4 +1,5 @@
-import {recordedPlayer} from './academy-audio-controls.mjs';
+import {captureStudyScroll,restoreStudyScroll} from './academy-scroll.mjs';
+import {recordedPlayer,decodeRecordingClips} from './academy-audio-controls.mjs';
 import {recordings} from './academy-recordings.mjs';
 import {currentRecordingId} from './academy-recording-route.mjs';
 import {mountRecording,mountRecordingLibrary} from './academy-recording-ui.mjs';
@@ -17,7 +18,7 @@ export function speechText(text){
 }
 export const voiceButton='<button type="button" class="av-open" data-voice="settings" aria-haspopup="dialog">♫ Narrator</button>';
 export function voiceBar(text=''){
- return `<div class="av-bar" data-voice-text="${esc(text)}"><button type="button" data-voice="toggle" aria-pressed="${tutorVoice.on}">${tutorVoice.on?'Voice on':'Read aloud'}</button>${voiceButton}<button type="button" aria-label="Replay tutor" data-voice="replay">↺ Replay</button><small data-av-status role="status"></small></div>`;
+ return `<div class="av-bar" data-voice-text="${esc(text)}"><button type="button" data-voice="toggle" aria-pressed="${tutorVoice.on}">${tutorVoice.on?'Voice on':'Read aloud'}</button>${voiceButton}<button type="button" aria-label="Replay tutor" data-voice="replay">↺ Replay</button><div class="av-recording-slot" data-voice-dock data-reserved="${tutorVoice.on&&tutorVoice.recorded}"></div><small class="av-stable-status" data-av-status data-reserved="${tutorVoice.on}" data-recorded="${tutorVoice.recorded}" role="status"></small></div>`;
 }
 function createVoice(){
  const engine=createNeuralNarrator(),synth=globalThis.speechSynthesis;
@@ -44,6 +45,9 @@ function createVoice(){
   status=text;
   if(typeof document==='undefined')return;
   document.querySelectorAll('[data-av-status]').forEach(el=>{
+   const fast=String(!!(fastAction&&fallback));
+   if(el.dataset&&el.dataset.avMessage===status&&el.dataset.avFast===fast)return;
+   if(el.dataset){el.dataset.avMessage=status;el.dataset.avFast=fast;}
    el.textContent=status;
    if(fastAction&&fallback){
     const button=document.createElement('button');
@@ -118,24 +122,26 @@ function createVoice(){
  // Unlock inside the learner's tap, before the first asynchronous cache
  // read. A slide change invalidates both pending decoding and playing audio.
  function playbackArea(){
-  return origin?.isConnected?origin:document.querySelector?.('.fa-academy .fa-tools');
+  return (origin?.isConnected?origin.querySelector('[data-voice-dock]')||origin:null)||document.querySelector?.('.fa-academy [data-voice-dock]');
  }
  function recordingFailed(){
   stop();report('Couldn’t play this recording. Tap Replay or check Course audio in Narrator.');
  }
  async function playSaved(id,text,ticket){
   try{
-   const [bytes]=await Promise.all([recordings.passage(id,text),unlock()]);
+   const [clips]=await Promise.all([recordings.passageClips(id,text),unlock()]);
    if(serial!==ticket)return true;
-   if(!bytes)return false;
-   const buffer=await context.decodeAudioData(bytes);
-   if(ticket!==serial)return true;
+   if(!clips)return false;
+   const buffer=await decodeRecordingClips(context,clips,()=>ticket===serial);
+   if(ticket!==serial||!buffer)return true;
    if(!recordings.selected(id)||currentRecordingId()!==id){stop();return true;}
    player=recordedPlayer({context,buffer,rate,unlock,
     activity:value=>{if(ticket===serial){active=value;report();}},
     failed:()=>{if(ticket===serial)recordingFailed();}
    });
-   player.attach(playbackArea());player.start();
+   const area=playbackArea(),lesson=area?.closest('.fa-academy,.training-page,.ag-course');
+   const position=lesson?captureStudyScroll(lesson,{scroller:lesson.classList.contains('fa-focus')?lesson:null}):null;
+   player.attach(area);player.start();restoreStudyScroll(position,lesson);
    return true;
   }catch{
    if(ticket===serial)recordingFailed();
@@ -227,7 +233,7 @@ function createVoice(){
  function toggle(){
   stop();enabled=!enabled&&available();update();return available();
  }
- function setSpeed(value){if(speeds.includes(value)){rate=value;save();stop();prepare();}}
+ function setSpeed(value){if(speeds.includes(value)&&rate!==value){rate=value;save();if(player){player.setRate(value);return;}stop();prepare();}}
  function renderDialog(){
   if(!dialog?.open)return;
   const restore=document.activeElement?.dataset?.av;
@@ -389,6 +395,6 @@ function createVoice(){
    if(cmd==='replay'){if(available())speak(text,true,bar);else{origin=bar;current=text;open();}}
   });
  }
- return {stop,leave,speak,toggle,setSpeed,available,activate,open,get on(){return enabled;},get busy(){return active||!!dialog?.open;},get speed(){return rate;}};
+ return {stop,leave,speak,toggle,setSpeed,available,activate,open,get on(){return enabled;},get recorded(){return savedAudio();},get busy(){return active||!!dialog?.open;},get speed(){return rate;}};
 }
 export const tutorVoice=createVoice();

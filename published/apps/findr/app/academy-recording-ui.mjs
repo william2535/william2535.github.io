@@ -70,7 +70,7 @@ function mount(root,start,onChange,library,audition){
    for(const item of saved){
     const row=document.createElement('button');
     row.type='button';row.textContent=item.title;
-    const detail=document.createElement('small');detail.textContent=size(item.bytes);
+    const detail=document.createElement('small');detail.textContent=(item.outdated?'Update available · ':'')+(item.bytes?size(item.bytes):'Previous copy');
     row.append(detail);
     row.addEventListener('click',()=>{
      pickerChoices.set(library,item.id);open(item.id);shelf.open=false;
@@ -91,7 +91,7 @@ function mount(root,start,onChange,library,audition){
  }
  function draw(){
   if(closed)return;
-  const saved=!!info?.saved,working=!!info?.downloading||operation==='download';
+  const saved=!!info?.saved,outdated=!!info?.outdated,working=!!info?.downloading||operation==='download';
   const total=bytes(info?.bytes),got=bytes(info?.received);
   const title=info?.title||entry?.title||'';
   const active=document.activeElement;
@@ -100,7 +100,7 @@ function mount(root,start,onChange,library,audition){
   ui.title.hidden=!title;
   ui.size.textContent=total?size(total):'';
   ui.transfer.hidden=!working;
-  if(!saved||working)confirm=false;
+  if((!saved&&!outdated)||working)confirm=false;
   if(!id){
    status('No recordings available.');
   }else if(working){
@@ -125,6 +125,10 @@ function mount(root,start,onChange,library,audition){
    if(error||info.error)status(error||message(info.error),'error');
    else status(info.selected?'Saved offline · Read aloud uses this recording.':'Saved offline · Recording switched off.','saved');
    actions.push('toggle','remove');
+  }else if(outdated){
+   ui.download.textContent='Update recording';
+   status(error||(!online()?'A revised recording is available. Connect to update your previous download.':'A revised recording is available. Update for the latest audio.'),error?'error':'');
+   actions.push(online()?'download':'retry','remove');
   }else if(loading&&!info){
    status('Checking course audio…');
   }else if(!info){
@@ -138,6 +142,7 @@ function mount(root,start,onChange,library,audition){
    status(reason||notice||'Save the whole course for instant, offline playback.',reason?'error':'');
    actions.push('download');
   }
+  if(!outdated)ui.download.innerHTML=arrow+'Download narration';
   if(entry&&audition&&!working&&!confirm&&operation!=='remove'){
    actions.push('preview');
    ui.preview.setAttribute('aria-label',(ui.preview.getAttribute('aria-pressed')==='true'?'Stop preview of ':'Preview ')+title);

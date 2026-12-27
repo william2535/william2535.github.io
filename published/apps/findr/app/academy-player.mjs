@@ -1,3 +1,4 @@
+import {captureStudyScroll,restoreStudyScroll} from './academy-scroll.mjs';
 import {panelRecordingId,recordingSlot} from './academy-recording-route.mjs';
 import {tourButton} from './academy-photo.mjs';
 import {skills,refresherMenu,refresherSummary,decisionAt,turnPage,predict,retryPrediction,renderPrediction,debrief,recovery,
@@ -103,7 +104,7 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
   <div>${button('narrator','Narrator','fa-live')}${button('voice',voice.on?'Voice on':'Read aloud',voice.on?'fa-live':'fa-light')}
   <select data-fa-rate aria-label="Reading and demonstration speed">${[0.75,1,1.25,1.5].map(v=>`<option ${voice.speed===v?'selected':''} value="${v}">${v}×</option>`).join('')}</select>
   ${button('focus',focus?'Exit focus':'Focus','fa-light')}</div></nav>
-  <small data-av-status role="status"></small>${audioInfo?`<p class="fa-info" role="status">${esc(audioInfo)}</p>`:''}
+  <div class="av-recording-slot" data-voice-dock data-reserved="${voice.on&&voice.recorded}"></div><small class="av-stable-status" data-av-status data-reserved="${voice.on}" data-recorded="${voice.recorded}" role="status"></small>${audioInfo?`<p class="fa-info" role="status">${esc(audioInfo)}</p>`:''}
   ${refresher?'<div class="ps-mode">Quick refresher · Ungraded</div>':`<div class="fa-track fa-stages">${Object.entries(stages).map(([id,label],i)=>`<div ${id===a.stage?'aria-current="step"':''}><i><span style="width:${i<=Object.keys(stages).indexOf(a.stage)?100:0}%"></span></i>${label}</div>`).join('')}</div>`}`;
  }
  function schedule(plan,a){
@@ -265,6 +266,8 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
  function draw(silent=false){
   clearTimeout(timer);
   const a=refresher||lesson(),hadDetails=page.querySelector('.fa-source[open]');
+  const keepScroll=!overview&&a&&root.dataset.stage===a.stage&&root.classList.contains('fa-focus')===focus?captureStudyScroll(root,{scroller:focus?root:null}):null;
+  root.toggleAttribute('data-steady',!!keepScroll);
   root.classList.toggle('fa-focus',focus);document.body.classList.toggle('fa-studying',focus);
   root.classList.toggle('fa-index',overview);
   if(overview){
@@ -416,26 +419,11 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
    </div>
    <div class="fa-foot">${ref(m)}<small data-fa-save>${refresher?'Practice only':problem?'Unsaved':savedThrough===saving?'Saved':'Saving…'}</small></div>${helpHTML}`;
   if(hadDetails)page.querySelector('.fa-source').open=true;
-  if(live&&result?.done)top();
   if(old&&page.querySelector('.vap-shortcuts')&&activeKey&&!activeKey.startsWith('shortcut:'))page.querySelector('.vap-shortcuts').open=true;
   const mark=page.querySelector('.vap-target'),label=mark?.getAttribute('aria-label');
-  const help=page.querySelector('.ps-help');
-  const visibleBottom=help?help.getBoundingClientRect().top-9:innerHeight-6;
-  if(autoKey&&root.clientWidth<=820){
-   const check=page.querySelector('.ps-testing'),display=page.querySelector('.vap-lcd');
-   if(display.getBoundingClientRect().bottom>visibleBottom||check.getBoundingClientRect().top<0)
-    check.scrollIntoView({block:'start',behavior:'instant'});
-  }
-  if(focus&&mark&&root.clientWidth<=820){
-   const rect=mark.getBoundingClientRect();
-   if(rect.bottom>visibleBottom||rect.top<0)mark.scrollIntoView({behavior:'instant',block:'nearest'});
-   else if(root.scrollTop&&root.scrollTop+rect.bottom<visibleBottom)root.scrollTop=0;
-  }
-  if(focus&&help&&hintOpen&&!autoKey){
-   const target=mark||page.querySelector('.vap-functions')||page.querySelector('.vap-lcd');
-   const covered=target.getBoundingClientRect().bottom-help.getBoundingClientRect().top+10;
-   if(covered>0)root.scrollTop+=Math.ceil(covered);
-  }
+  // The learner, not the highlighted key, owns the vertical position.
+  // Auto-play and key presses never scroll to a new target on every frame.
+  // Page/stage navigation is the only place that calls top().
   if(key&&page.querySelector('[data-fa-target]'))page.querySelector('[data-fa-target]').textContent=label?'→  '+label:'';
   if(activeKey||activeCmd){
    const next=[...page.querySelectorAll(activeKey?'[data-ak]':'[data-fa]')].find(el=>activeKey?el.dataset.ak===activeKey:el.dataset.fa===activeCmd);
@@ -446,6 +434,7 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
   if(practice&&!result.done)spoken=[body,hint].filter(Boolean).join('. ');
   if(studioSpeech)spoken=studioSpeech;
   if(!silent&&!document.hidden)voice.speak(spoken);
+  restoreStudyScroll(keepScroll,root);
   if(stage==='watch')schedule(demo,a);
  }
  function click(e){

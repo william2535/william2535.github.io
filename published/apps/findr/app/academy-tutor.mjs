@@ -257,7 +257,7 @@ export function createLessonTutor({app,paint,board,disabled,onHelp}){
   if(disabled())return;
   if(stage==='guided'&&hint&&!showClue){
    const el=[...app.querySelectorAll('[data-training-key]:not([disabled])')].find(e=>e.dataset.trainingKey===hint.key);
-   if(el){const d=el.closest('details');if(d)d.open=true;el.classList.add('coach-key');el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});}
+   if(el){const d=el.closest('details');if(d)d.open=true;el.classList.add('coach-key');}
   }
   voice.activate(app);
  }

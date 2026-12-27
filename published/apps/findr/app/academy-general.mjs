@@ -1,3 +1,4 @@
+import {captureStudyScroll,restoreStudyScroll} from './academy-scroll.mjs';
 import {recordingSlot} from './academy-recording-route.mjs';
 // Short, unscored observation exercises. The drawings and job sheets are
 // fictional. No hardware, electrical supply or maintenance record is accessed.
@@ -275,6 +276,7 @@ export function mountGeneral(app,topic){
   try{localStorage.setItem(key,JSON.stringify(state));memoryOnly=false;}catch{memoryOnly=true;}
  }
  function draw(reason=''){
+  const keepScroll=reason!=='page'?captureStudyScroll(root):null;
   if(closed)return;
   const index=state.page,step=course.steps[index],complete=state.done.every(Boolean);
   let speech;
@@ -295,14 +297,12 @@ export function mountGeneral(app,topic){
     <p class="ag-fine">${memoryOnly?'Progress stays on this page because device storage is unavailable.':'Your place is saved on this device.'} ${course.scope}</p>
     ${reading(topic)}`;
   tutorVoice.activate(root);
+  if(keepScroll)restoreStudyScroll(keepScroll,root);
   if(!reason)return;
   const target=root.querySelector(reason==='hint'?'[data-ag="hint"]':reason==='view'?'[data-ag="view-'+view+'"]':reason==='answer'?'.ag-feedback':'h1');
   target?.focus({preventScroll:true});
   if(reason==='page')root.scrollIntoView({behavior:'instant',block:'start'});
-  else if(reason==='answer'||reason==='hint'){
-   const area=root.querySelector('.ag-hint')||target;
-   area?.scrollIntoView({behavior:'instant',block:'nearest'});
-  }
+
  }
  function go(page){
   if(!Number.isInteger(page)||page<0||page>4||page===4&&!state.done.every(Boolean))return;
