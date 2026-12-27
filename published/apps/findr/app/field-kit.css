@@ -35,31 +35,11 @@
 #home-dashboard .home-quick-links>a.secondary{font-size:14px;min-height:46px;gap:8px;color:#f6f6f6;padding:8px;border:1px solid var(--kit-line);border-radius:12px;background:#ffffff09;justify-content:center}
 #home-dashboard .home-quick-links svg{color:var(--accent);flex:none}
 #home-dashboard .home-quick-links .pill{background:#ffffff12;color:inherit;font-variant-numeric:tabular-nums}
-#home-dashboard .home-workspace{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
-#home-dashboard .home-workspace-heading,#home-dashboard .home-controls{margin:0}
-#home-dashboard .home-workspace-heading h2{color:#fff;font-size:22px}
-#home-dashboard .home-controls{grid-column:1/-1}
-#home-dashboard .home-workspace-heading{grid-area:1/1;flex-direction:row;justify-content:flex-start;align-items:center;align-self:start;line-height:44px;height:44px;align-content:center;pointer-events:none}
-#home-dashboard .home-controls{grid-row:1}
-#home-dashboard .home-toolbox-secret>summary{margin-left:auto;height:auto;min-height:44px;padding:0 12px;border:1px solid var(--kit-line);border-radius:12px;background:var(--kit-face)}
-#home-dashboard .home-action-grid,#home-dashboard .home-workspace-note{grid-column:1/-1}
-#home-dashboard .home-action-card,#home-dashboard .home-pack-card,
+#home-dashboard .home-pack-card,
 .manual-library .manual,.manual-library .pack,.manual-library .device-pack-card,
 .emulator-landing .emulator-profile-card,.emulator-landing .emulator-quick-open{
  border:1px solid var(--kit-line);border-radius:16px;box-shadow:var(--kit-edge);background:var(--kit-face)
 }
-#home-dashboard .home-action-card{
- grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"icon copy open";
- align-items:center;gap:12px;min-height:96px;padding:16px
-}
-#home-dashboard .home-action-card>.home-action-open{align-self:center;justify-self:end;border:0;color:#a9a9a9;background:none;width:18px;height:18px}
-#home-dashboard .home-action-card>.home-action-open svg{height:18px;width:18px}
-#home-dashboard .home-action-icon{border-radius:12px;width:40px;height:40px;background:#ffdc3512;border:1px solid #ffdc3524;color:var(--accent)}
-#home-dashboard .home-action-icon svg{width:24px;height:24px}
-#home-dashboard .home-action-copy{gap:4px}
-#home-dashboard .home-action-copy>strong{background:none;color:#fff;line-height:1.3;letter-spacing:-.015em}
-#home-dashboard .home-action-copy>span{color:#c4c4c8;font-size:14px;line-height:1.38}
-#home-dashboard .home-workspace-note{margin-top:0}
 .manual-library .section-head{margin-bottom:14px}
 .manual-library .library-search input,.manual-library #library-section,.emulator-landing #emulator-quick-model{font-size:16px;min-height:50px;border-radius:12px}
 .manual-library .library-filter-panel,.manual-library #library-section{border-radius:12px;background:var(--kit-face)}
@@ -77,7 +57,6 @@
  #home-dashboard .home-intro{padding:18px 14px;border-radius:19px}
  #home-dashboard #home-title{margin-bottom:16px}
  #home-dashboard .home-finder{width:116px;height:80px;top:4px;right:3px}
- #home-dashboard .home-action-card{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"icon open" "copy copy";min-height:122px;padding:14px;gap:11px 6px}
  #home-dashboard .home-quick-links{margin-top:10px;gap:8px}
  #home-dashboard .home-quick-links>a.secondary{padding:6px 3px;gap:5px;font-size:13px}
  #home-dashboard .home-quick-links .pill{padding:1px 5px;min-width:19px}
@@ -89,26 +68,19 @@
 @media(max-width:360px){
  #home-search #home-query::placeholder{font-size:13px}
  #home-dashboard .home-finder{display:none}
- #home-dashboard .home-workspace-heading{grid-area:auto;height:auto}
- #home-dashboard .home-controls{grid-row:auto}
- #home-dashboard .home-toolbox-secret>summary{margin-left:0}
  #home-dashboard .home-quick-links>a.secondary svg{display:none}
- #home-dashboard .home-action-card{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"icon copy open";min-height:90px;gap:10px}
  .emulator-landing .emulator-library-toolbar{grid-template-columns:1fr}
 }
 #home-dashboard :is(a,button,summary),.manual-library :is(a,button,summary),.emulator-landing :is(a,button){touch-action:manipulation}
 #home-dashboard :is(a,button,summary):focus-visible,.manual-library :is(a,button,summary):focus-visible,.emulator-landing :is(a,button):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(hover:hover) and (pointer:fine){
- #home-dashboard .home-action-card:hover,#home-dashboard .home-quick-links a:hover,.manual-library .manual:hover,.emulator-landing .emulator-profile-card:hover{border-color:var(--accent)}
+ #home-dashboard .home-quick-links a:hover,.manual-library .manual:hover,.emulator-landing .emulator-profile-card:hover{border-color:var(--accent)}
 }
 @media(prefers-reduced-motion:no-preference){
- body[data-interface-motion=on] #home-dashboard :is(.home-action-card,.home-quick-links a,#home-search button){transition:transform .16s ease-out,border-color .16s ease}
- body[data-interface-motion=on] #home-dashboard :is(.home-action-card,.home-quick-links a,#home-search button):active{transform:scale(.98)}
+ body[data-interface-motion=on] #home-dashboard :is(.home-quick-links a,#home-search button){transition:transform .16s ease-out,border-color .16s ease}
+ body[data-interface-motion=on] #home-dashboard :is(.home-quick-links a,#home-search button):active{transform:scale(.98)}
 }
 @media(max-width:640px){
  .emulator-page.emulator-landing .emulator-library-toolbar>span{width:auto;max-width:none;justify-self:start}
 }
 :root[data-text-size$="large"] #home-dashboard .home-finder{display:none}
-:root[data-text-size$="large"] #home-dashboard .home-workspace-heading{grid-area:auto;height:auto}
-:root[data-text-size$="large"] #home-dashboard .home-controls{grid-row:auto}
-:root[data-text-size$="large"] #home-dashboard .home-toolbox-secret>summary{margin-left:0}

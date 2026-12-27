@@ -1,7 +1,7 @@
 import {applyLocker} from './xp-locker.mjs?findr_release=relay-works';
 import {createLevelUpScreen} from './level-up-screen.mjs?findr_release=keep-wallet';
 import {clearStaleVirtualContext} from './virtual-sites.mjs?findr_release=no-virtual-sites';
-import {createTrainingController} from './training.mjs?findr_release=0.47.72';
+import {createTrainingController} from './training.mjs?findr_release=0.47.73';
 import {renderHeaderRank} from './training-ranks.mjs?findr_release=relay-bonus';
 import {mountOnlineUsage} from './online-usage-view.mjs';
 import {createInterfaceMotion} from './motion.mjs';
@@ -37,18 +37,18 @@ import {createWiringController} from './wiring-ui.mjs';
 import {createWiringPackController} from './wiring-packs.mjs';
 import {helpBar,panelHintContext} from './onsite.mjs';
 import * as db from './db.mjs';
-import {APP_VERSION, RELEASE_URL, isNewerRelease} from './version.mjs?findr_release=0.47.72';
+import {APP_VERSION, RELEASE_URL, isNewerRelease} from './version.mjs?findr_release=0.47.73';
 import {apiAddressing} from './deployment.mjs';
 import {checkForAppUpdate, describeAppLaunchError} from './app-update.mjs';
 import {createPracticeController} from './practice.mjs';
 import {createMenuMapController} from './menu-map.mjs?findr_release=menu-coverage';
-import {createEmulatorController} from './emulator.mjs?findr_release=0.47.72';
-import {createGentController} from './gent.mjs?findr_release=0.47.72';
-import {createNanoController} from './gent-nano.mjs?findr_release=0.47.72';
-import {createConventionalFireController} from './conventional-fire.mjs?findr_release=0.47.72';
-import {createXfpController} from './xfp.mjs?findr_release=0.47.72';
-import {createTwinflexController} from './twinflex.mjs?findr_release=0.47.72';
-import {createMinervaController} from './minerva-mx.mjs?findr_release=0.47.72';
+import {createEmulatorController} from './emulator.mjs?findr_release=0.47.73';
+import {createGentController} from './gent.mjs?findr_release=0.47.73';
+import {createNanoController} from './gent-nano.mjs?findr_release=0.47.73';
+import {createConventionalFireController} from './conventional-fire.mjs?findr_release=0.47.73';
+import {createXfpController} from './xfp.mjs?findr_release=0.47.73';
+import {createTwinflexController} from './twinflex.mjs?findr_release=0.47.73';
+import {createMinervaController} from './minerva-mx.mjs?findr_release=0.47.73';
 import {manualIdsForPanel,serviceManualsForPanel,serviceManualDelivery,serviceTrainerForPanel} from './fire-service-manuals.mjs';
 import {createDeviceController,matchImportedDocument} from './devices.mjs?findr_release=0.43.22';
 import {CATEGORIES,categoryLabel,imageKind,filterPanels,sortPanels,sortPacks,groupsForPanel,resolvePanelImage} from './catalog.mjs';
@@ -199,31 +199,18 @@ function homePackCard(entry){
   const status=savedCount?`${savedCount} / ${totalCount} PDFs saved${savedCount===totalCount?' · Complete':' · Partial pack'}`:totalCount?'No PDFs saved yet':'Pictures only · No linked PDFs';
   return `<a class="home-pack-card" href="#${esc(key)}">${imagePath?`<img src="${esc(imagePath)}" alt="" loading="lazy">`:icon('book')}<div><small>${kind==='pack'?'PANEL PACK':'DEVICE PACK'} · ${esc(categoryLabel(pack.category))}</small><h3>${esc(pack.title)}</h3><p class="${savedCount?'has-saved':''}">${status}</p></div></a>`;
 }
-// Inline diagrams remain sharp at every text size and need no image request.
-function fieldIcon(tool){
- const paths={
-  helpers:'M5 17H3V4h14v10H9l-4 4v-1Zm3-9h4m8 0h1v11h-3v3l-4-3h-4',
-  'panel-lab':'M6 17a7 7 0 1 1 12 0M2 21h20M4 4l2 2m12 0 2-2M9 14h2l1-4 2 6 1-2h2',
-  emulator:'M2 4h20v16H2zM6 8h7v4H6zm11 0h1m-1 4h1M6 16h2m3 0h2m3 0h2',
-  menus:'M4 3h6v5H4zM14 16h6v5h-6zM7 8v8h4M9 14l2 2-2 2M14 5h6m-4 4h4',
-  'panel-downloads':'M4 3h16v10h-4M8 13H4V3m4 4h8m-4 4v10m-4-4 4 4 4-4',
-  training:'M2 9l10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7',
-  quizzes:'M8 5H5v16h14V5h-3M8 3h8v4H8zM8 14l3 3 5-6',
- };
- return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[tool]}"/></svg>`;
-}
 function renderHome(){
   const {frequent,downloaded}=buildHomePacks(packs,devicePacks,records,saved,packUsage);
   const regular=frequent.slice(0,2),regularKeys=new Set(regular.map(entry=>entry.key));
   const otherDownloaded=downloaded.filter(entry=>!regularKeys.has(entry.key));
   const shortcuts=[
-    ['helpers','Panel Pals','Ask about a fault'],
-    ['panel-lab','Panel Lab','Logic & loop logs'],
-    ['emulator','Emulators','Hands-on practice'],
-    ['menus','Menu maps','Follow a menu path'],
-    ['panel-downloads','Panel downloads','Import a device schedule'],
-    ['training','Training courses','Learn a panel by using it'],
-    ['quizzes','Quizzes','Test your knowledge'],
+    ['helpers','book','Panel Pals','Questions & fault finding'],
+    ['panel-lab','network','Panel Lab','Logic, practice & loop logs'],
+    ['emulator','panel','Emulators','Hints and menus for call-outs'],
+    ['menus','loop','Menu maps','Find a documented route'],
+    ['panel-downloads','device','Panel downloads','Import a device schedule'],
+    ['training','shield','Training courses','Learn a panel by using it'],
+    ['quizzes','shield','Quizzes','A little practice, every day'],
   ];
   app.innerHTML=`<div id="home-dashboard" class="home-dashboard" data-layout="detailed">
   <section class="home-intro" aria-labelledby="home-title">
@@ -245,9 +232,9 @@ function renderHome(){
     <div class="home-quick-links"><a class="secondary" href="#downloads/saved">${icon('download')} Saved PDFs <span class="pill">${saved.size}</span></a><a class="secondary" href="#downloads/packs">${icon('book')} Picture packs</a></div>
   </section>
   <section class="home-workspace" aria-labelledby="home-workspace-title">
-  <div class="home-section-head home-workspace-heading"><h2 id="home-workspace-title">Workspace</h2></div>
+  <div class="home-section-head home-workspace-heading"><h2 id="home-workspace-title">Your workspace</h2><p>Tools for the next call-out.</p></div>
   <div class="home-controls"><details id="home-toolbox" class="home-toolbox home-toolbox-secret"><summary aria-label="Toolbox" title="Toolbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6V4h8v2M3 10h18M9 10v3h6v-3"/><rect x="3" y="6" width="18" height="14" rx="2"/></svg><span class="home-toolbox-label">Toolbox</span></summary><div class="home-toolbox-body">${renderHomeToolbox()}</div></details></div>
-    <div class="home-action-grid">${shortcuts.map(([route,title,description])=>`<a class="home-action-card" href="#${route}"><span class="home-action-icon">${fieldIcon(route)}</span><span class="home-action-copy"><strong>${title}</strong><span>${description}</span></span><span class="home-action-open" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></span></a>`).join('')}</div>
+    <div class="home-action-grid">${shortcuts.map(([route,symbol,title,description])=>`<a class="home-action-card" href="#${route}"><span class="home-action-icon">${icon(symbol)}</span><span class="home-action-copy"><strong>${title}</strong><span>${description}</span></span><span class="home-action-open" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="m8.5 4.5 7.5 7.5-7.5 7.5"/></svg></span></a>`).join('')}</div>
     <div class="home-workspace-note"><span>A pal for each panel. A fresh chat for each job.</span><a href="#helpers/new">Make a pal</a></div>
   </section>
   <section class="home-library" aria-labelledby="home-library-title">
