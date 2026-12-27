@@ -31,9 +31,15 @@ function createVoice(){
  let last='',current='',utterance=null,previewing='',fallback=null;
  // 0.47.48 stored quick:true. It must never override a chosen narrator.
  let player,lastSample,origin;
- let playTimer,interruptResume,fastAction,unmountDialog;
- const activeRecording=()=>recordings.selected(currentLessonRecordingId())?currentLessonRecordingId():currentRecordingId();
- const savedAudio=()=>recordings.selected(activeRecording());
+ let playTimer,interruptResume,fastAction,unmountDialog,alternate='',recordingCourse='';
+ // A full download contains each lesson. Prefer it to continually swapping
+ // cache entries, but use a newly updated lesson before an older course.
+ function recordingOptions(){
+  const ids=[currentRecordingId(),currentLessonRecordingId()].filter(recordings.selected);
+  return ids.sort((a,b)=>Number(recordings.current(b))-Number(recordings.current(a)));
+ }
+ const activeRecording=()=>recordingOptions()[0]||'';
+ const savedAudio=()=>!!activeRecording();
  const voiceName=()=>NEURAL_VOICES.find(v=>v.id===chosen)?.name||'Narrator';
  function save(){try{localStorage.setItem(pref,JSON.stringify({id:chosen,rate}));}catch{}}
  function refresh(){
@@ -46,13 +52,16 @@ function createVoice(){
   status=text;
   if(typeof document==='undefined')return;
   document.querySelectorAll('[data-av-status]').forEach(el=>{
-   const fast=String(!!(fastAction&&fallback));
+   const fast=fastAction?(alternate||(fallback?'device voice':'')):'';
    if(el.dataset&&el.dataset.avMessage===status&&el.dataset.avFast===fast)return;
    if(el.dataset){el.dataset.avMessage=status;el.dataset.avFast=fast;}
+   if(el.style){el.style.removeProperty('block-size');el.style.removeProperty('max-height');}
    el.textContent=status;
-   if(fastAction&&fallback){
+   if(fast){
     const button=document.createElement('button');
-    button.type='button';button.dataset.voice='fast';button.textContent='Use device voice for this passage';
+    button.type='button';button.dataset.voice='fast';
+    button.textContent=alternate?'Read once with '+fast:'Use device voice for this passage';
+    if(alternate&&el.style){el.style.blockSize='auto';el.style.maxHeight='none';}
     el.append(button);
    }
   });
@@ -70,7 +79,7 @@ function createVoice(){
   serial++;last='';active=false;setSpeaking(false);
   player?.close();player=null;
   if(lastSample){const leave=lastSample;lastSample=null;leave();}
-  fastAction=null;clearTimeout(playTimer);interruptResume?.();
+  fastAction=null;alternate='';clearTimeout(playTimer);interruptResume?.();
   if(utterance){synth?.cancel();utterance=null;}
   if(sample){sample.pause();sample=null;}previewing='';
   for(const node of sources){node.onended=null;try{node.stop();}catch{}}
@@ -129,17 +138,46 @@ function createVoice(){
  function playbackArea(){
   return (origin?.isConnected?origin.querySelector('[data-voice-dock]')||origin:null)||document.querySelector?.('.fa-academy [data-voice-dock]');
  }
+ function reattach(){
+  player?.attach(playbackArea());
+  report(status);
+ }
  function recordingFailed(){
   stop();report('Couldn’t play this recording. Tap Replay or check Course audio in Narrator.');
  }
- async function playSaved(id,text,ticket){
+ // A changing display, interrupted download or a new slide in an older pack
+ // must never silently change the voice partway through a course.
+ function offerAlternative(text,ticket,notice){
+  active=false;
+  alternate=valid(chosen)&&ready?voiceName():fallback?'device voice':'';
+  if(alternate)fastAction=()=>{if(ticket===serial)void speak(text,true,origin,true);};
+  report(notice);
+ }
+ async function playSaved(options,text,ticket){
+  async function lookup(){
+   let missing=false;
+   for(const id of options){
+    if(ticket!==serial)break;
+    try{
+     const clips=await recordings.passageClips(id,text);
+     if(clips)return {id,clips};
+    }catch{missing=true;}
+   }
+   return {missing};
+  }
+  // On a failed storage read or decoder stall, release the demonstration
+  // gate and invalidate the ticket before any late samples can arrive.
+  playTimer=setTimeout(()=>{if(ticket===serial)recordingFailed();},20000);
   try{
-   const [clips]=await Promise.all([recordings.passageClips(id,text),unlock()]);
-   if(serial!==ticket)return true;
-   if(!clips)return false;
+   const [{id,clips,missing}]=await Promise.all([lookup(),unlock()]);
+   if(serial!==ticket)return;
+   if(!clips){
+    offerAlternative(text,ticket,missing?'Saved audio unavailable. Check Narrator.':'This passage isn’t in the saved recording.');
+    return;
+   }
    const buffer=await decodeRecordingClips(context,clips,()=>ticket===serial);
-   if(ticket!==serial||!buffer)return true;
-   if(!recordings.selected(id)||activeRecording()!==id){stop();return true;}
+   if(ticket!==serial||!buffer)return;
+   if(!recordingOptions().includes(id)){stop();return;}
    player=recordedPlayer({context,buffer,rate,unlock,
     activity:value=>{if(ticket===serial){active=value;report();}},
     speaking:value=>{if(ticket===serial)setSpeaking(value);},
@@ -148,13 +186,13 @@ function createVoice(){
    const area=playbackArea(),lesson=area?.closest('.fa-academy,.training-page,.ag-course');
    const position=lesson?captureStudyScroll(lesson,{scroller:lesson.classList.contains('fa-focus')?lesson:null}):null;
    player.attach(area);player.start();restoreStudyScroll(position,lesson);
-   return true;
   }catch{
    if(ticket===serial)recordingFailed();
-   return true;
+  }finally{
+   if(ticket===serial)clearTimeout(playTimer);
   }
  }
- async function speak(text,once=false,bar=null){
+ async function speak(text,once=false,bar=null,useAlternative=false){
   if(!once){
    // Replay is available with automatic reading switched off. Leaving the
    // passage must cancel both a playing source and a pending decode.
@@ -168,13 +206,15 @@ function createVoice(){
   stop();last=text;active=true;
   const ticket=serial,words=speechText(text);
   refresh();
-  const course=activeRecording();
-  if(recordings.selected(course)){
-   if(await playSaved(course,text,ticket)||serial!==ticket)return;
-   // Bespoke input or a changing panel reading is not pre-authored.
-   if(chosen==='device'&&!fallback){
-    active=false;last='';
-    report('This live reading is text only. Choose an additional voice in Narrator to hear it.');return;
+  if(!useAlternative){
+   const options=recordingOptions(),course=currentRecordingId();
+   if(options.length){
+    if(enabled)recordingCourse=course;
+    return playSaved(options,text,ticket);
+   }
+   if(course&&recordingCourse===course){
+    offerAlternative(text,ticket,'Save this lesson in Narrator to hear the same voice.');
+    return;
    }
   }
   if(chosen==='device'){device(words,ticket);return;}
@@ -237,7 +277,8 @@ function createVoice(){
   }
  }
  function toggle(){
-  stop();enabled=!enabled&&available();update();return available();
+  const wasEnabled=enabled;
+  stop();recordingCourse='';enabled=!enabled&&available();update();return wasEnabled||enabled;
  }
  function setSpeed(value){if(speeds.includes(value)&&rate!==value){rate=value;save();if(player){player.setRate(value);return;}stop();prepare();}}
  function renderDialog(){
@@ -321,7 +362,7 @@ function createVoice(){
    const course=currentRecordingId();
    if(recordings.selected(course))recordings.select(course,false);
    if(recordings.selected(currentLessonRecordingId()))recordings.select(currentLessonRecordingId(),false);
-   chosen=id;save();
+   recordingCourse='';chosen=id;save();
    if(id==='device'&&ready)engine.destroy();else prepare();
    const name=id==='device'?'Device voice':voiceName();
    message=name+' selected. '+(enabled&&current?'Tap Done to continue.':'Tap Read aloud in a lesson to listen.');
@@ -340,6 +381,7 @@ function createVoice(){
   if(id!==currentRecordingId()&&id!==currentLessonRecordingId())return;
   stop();
   if(selected)recordings.prime(id);
+  else if(!savedAudio())recordingCourse='';
   if(dialog?.open){message='';renderDialog();}
   else update();
  }
@@ -363,7 +405,7 @@ function createVoice(){
   update();if(line)speak(line,false,bar);else if(current){current='';stop();}
  }
  function leave(){
-  current='';origin=null;redraw=null;if(dialog?.open)dialog.close();stop();
+  current='';recordingCourse='';origin=null;redraw=null;if(dialog?.open)dialog.close();stop();
  }
  if(typeof document!=='undefined'){
   refresh();
@@ -406,6 +448,6 @@ function createVoice(){
    if(cmd==='replay'){if(available())speak(text,true,bar);else{origin=bar;current=text;open();}}
   });
  }
- return {stop,leave,speak,toggle,setSpeed,available,activate,open,get on(){return enabled;},get recorded(){return savedAudio();},get speaking(){return speaking;},get busy(){return active||!!dialog?.open;},get speed(){return rate;}};
+ return {stop,leave,speak,toggle,setSpeed,available,activate,open,reattach,get on(){return enabled;},get recorded(){return savedAudio();},get speaking(){return speaking;},get busy(){return active||!!dialog?.open;},get speed(){return rate;}};
 }
 export const tutorVoice=createVoice();

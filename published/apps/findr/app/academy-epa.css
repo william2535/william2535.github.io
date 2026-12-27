@@ -1,3 +1,4 @@
+@import url("./academy-pointer.css");
 .ep-deck{
  background:linear-gradient(145deg,#18213a,#10131f 72%);border:1px solid #384362;
  border-radius:22px;padding:clamp(.85rem,3vw,1.45rem);margin:1rem 0;color:#f5f7ff;

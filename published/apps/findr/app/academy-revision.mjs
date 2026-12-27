@@ -1,3 +1,4 @@
+import {illustrate} from './academy-pointer.mjs';
 import {voiceBar,tutorVoice} from './academy-voice.mjs';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -258,6 +259,10 @@ export function mountRevision(app,unit,scheme,recall,w,focus){
    <div class="at-actions">${btn('back','‹ Back','secondary',index?'':'disabled')}
     ${btn(last?'practice':'next',nextText+' →','primary',checking&&decisions[step]===undefined?'disabled':'')}</div>
    ${index<caseAt?`<div class="ar-jump">${btn('case','Know this? Try the site case')}</div>`:last?`<div class="ar-jump">${btn('restart','Review from the start')}</div>`:''}`;
+  if(!checking&&!last&&picture){
+   const figure=root.querySelector('.ar-evidence');
+   illustrate(root,figure,[...figure.querySelectorAll('b')],tutorVoice,[.72]);
+  }
   if(read)tutorVoice.activate(root);
  }
  root.addEventListener('click',e=>{

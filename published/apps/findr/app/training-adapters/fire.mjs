@@ -5,12 +5,12 @@ import {xfpPanelFace} from '../xfp-face.mjs';
 import {twinflexPanelFace} from '../twinflex-face.mjs';
 import {minervaPanelFace} from '../minerva-mx.mjs';
 /** Isolated course sessions for FINDR's seven original fire-panel engines. */
-import {buildGentModel,createGentState,pressGentKey,gentView} from '../gent-engine.mjs';
-import {buildNanoModel,createNanoState,pressNanoKey,nanoView} from '../gent-nano-engine.mjs';
-import {buildConventionalModel,createConventionalState,pressConventionalKey,releaseConventionalKey,conventionalView} from '../conventional-fire-engine.mjs';
-import {buildXfpModel,createXfpState,pressXfpKey,xfpView} from '../xfp-engine.mjs';
+import {buildGentModel,createGentState,pressGentKey,gentView,findGentRoute} from '../gent-engine.mjs';
+import {buildNanoModel,createNanoState,pressNanoKey,nanoView,findNanoRoute} from '../gent-nano-engine.mjs';
+import {buildConventionalModel,createConventionalState,pressConventionalKey,releaseConventionalKey,conventionalView,setConventionalCover} from '../conventional-fire-engine.mjs';
+import {buildXfpModel,createXfpState,pressXfpKey,xfpView,findXfpRoute} from '../xfp-engine.mjs';
 import {buildTwinflexModel,createTwinflexState,pressTwinflexKey,twinflexView} from '../twinflex-engine.mjs';
-import {buildMinervaModel,createMinervaState,pressMinervaKey,minervaView,minervaMenuEntries} from '../minerva-mx-engine.mjs';
+import {buildMinervaModel,createMinervaState,pressMinervaKey,minervaView,minervaMenuEntries,MINERVA_TRAINING_LOGIN} from '../minerva-mx-engine.mjs';
 const clone=value=>structuredClone(value);
 const key=(id,label,kind='navigation')=>({id,label,kind});
 const lamp=(label,state,color='yellow')=>({label,active:!!state&&state!=='off',color,pattern:/flash/.test(String(state))?'flashing':undefined});
@@ -36,7 +36,14 @@ function createAdapter(spec){
   fireFace(state){
    if(!safe(state))return '';
    const m=ensure(),p=state.panel;
-   switch(spec.id){
+   return drawPanel(spec.id,m,p);
+  },
+  controls:choices,safe,searchKey,key:spec.key,
+  accessExercise(){return accessExercise(spec.id,ensure());},
+ });
+}
+function drawPanel(id,m,p){
+   switch(id){
     case 'main:gent-vigilon':return gentPanelFace(gentView(m,p));
     case 'main:gent-nano':return nanoPanelFace(nanoView(m,p));
     case 'main:ctec-cfp':
@@ -46,9 +53,65 @@ function createAdapter(spec){
     case 'main:minerva-mx':return minervaPanelFace(m,p,{variant:p.variant,key:(id,label=id)=>`<button type="button" class="minerva-key" data-minerva-key="${id}" aria-label="${id}">${label}</button>`});
     default:return '';
    }
-  },
-  controls:choices,safe,searchKey,key:spec.key,
- });
+}
+
+// A fresh, short-lived panel for the role exercise, never the assessed state.
+// Keep these routes separate from the read-only course allowlists above.
+function accessExercise(id,m){
+ let panel,keys,card,press,goal;
+ if(id==='main:gent-vigilon'){
+  panel=createGentState(m);
+  keys=findGentRoute(m,panel,'test-engineer').keys;
+  card='Engineer · '+m.fixture.trainingEngineeringPin;
+  press=pressGentKey;
+  goal=s=>s.nodeId==='test-engineer'&&s.authenticatedLevel===3&&!s.testZones.length;
+ }else if(id==='main:gent-nano'){
+  panel=createNanoState(m);
+  // End at customer access, before the subsequent display test.
+  const route=findNanoRoute(m,panel,'display-test').keys;
+  keys=[];let preview=panel;
+  for(const k of route){
+   keys.push(k);preview=pressNanoKey(m,preview,k);
+   if(preview.authenticatedLevel===2)break;
+  }
+  card='Customer · '+panel.trainingPin;
+  press=pressNanoKey;
+  goal=s=>s.authenticatedLevel===2&&s.accessLevel===2&&!s.displayTestRemainingMs;
+ }else if(id==='main:ctec-xfp'){
+  panel=createXfpState(m);
+  const code=panel.settings.code3;
+  keys=[];let preview=panel;
+  while(preview.menuId!=='root3'&&keys.length<20){
+   const {key}=findXfpRoute(m,preview,'root3');
+   if(!key)break;
+   keys.push(key);preview=pressXfpKey(m,preview,key);
+  }
+  card='Level 3 · '+code+' · 1 Up, 2 Accept, 3 Down, 4 Escape';
+  press=pressXfpKey;
+  goal=s=>s.menuId==='root3'&&s.accessLevel===3&&!s.nvmUnlocked;
+ }else if(id==='main:fike-twinflex'){
+  panel=createTwinflexState(m);
+  keys=[...panel.applied.codes.engineer];
+  card='Engineer · '+keys.join('');
+  press=pressTwinflexKey;
+  goal=s=>s.accessLevel==='3A'&&s.menuOpen&&!s.writeEnabled;
+ }else if(id==='main:minerva-mx'){
+  panel=createMinervaState(m);
+  const login=MINERVA_TRAINING_LOGIN;
+  keys=['ENABLE','F3',...login.id,...login.pin,'F5'];
+  card=login.role+' · ID '+login.id+' · Code '+login.pin;
+  press=pressMinervaKey;
+  goal=s=>s.mode==='menu'&&s.accessRank===login.rank;
+ }else{
+  const cfp=id==='main:ctec-cfp';
+  panel=createConventionalState(m);
+  keys=cfp?['KEYSWITCH','OPEN_COVER','ENGINEER']:['OPEN_COVER','WRITE_ENABLE'];
+  card=cfp?'Key switch → Cover → SW8':'Cover → Write Enable';
+  press=(model,s,k)=>k==='OPEN_COVER'?setConventionalCover(model,s,true):pressConventionalKey(model,s,k);
+  goal=s=>s.coverOpen&&(cfp?s.keyEnabled&&!!s.engineering:s.writeEnabled);
+ }
+ return {id,panel,keys,card,goal,press:(s,k)=>press(m,s,k),fireFace:s=>drawPanel(id,m,s)
+  .replace('data-conventional-action="cover"','data-key="OPEN_COVER"')};
 }
 const gentNodes=new Set(['main','info','info-output','info-more','active','active-card','history','info-label','info-label-more','view-device','view-device-loop','view-zone','view-local']);
 const nanoNodes=new Set(['status','main','logs','logs-active','logs-fire','view-fire','logs-fault','view-fault','logs-historic','view-historic','user','user-loop','loop-map','device-details','loop-status']);

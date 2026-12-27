@@ -1,6 +1,7 @@
 // The shell carries the small index only. A course is installed as one checked
 // response in a separate cache so a shell update never removes saved audio.
 import catalog from './academy-recording-catalog.mjs';
+import previous from './academy-recording-previous.mjs';
 import lessons from './academy-lesson-catalog.mjs';
 import {makeLessonFetcher} from './academy-lesson-ranges.mjs';
 import {repairedRecordingClip} from './academy-recording-repairs.mjs';
@@ -34,13 +35,18 @@ const group=id=>id.startsWith('epa-')?'EPA practice':id.startsWith('general-')?'
  ['standards','bafe','ssaib'].includes(id)?'Standards and schemes':'Panel courses';
 const order=['Panel courses','General courses','Standards and schemes','EPA practice'];
 
-export function createRecordingStore(entries,baseURL,lessonFetcher=null){
+export function createRecordingStore(entries,baseURL,lessonFetcher=null,legacy={}){
  const courses=Object.entries(entries).map(([id,c])=>({id,title:c.title,group:group(id)})).sort((a,b)=>
   order.indexOf(a.group)-order.indexOf(b.group)||a.title.localeCompare(b.title,'en-GB'));
  const jobs=new Map(),listeners=new Map(),memory=new Map();
  let last=null;
  const entry=id=>Object.hasOwn(entries,id)?entries[id]:null;
- const url=id=>new URL(id+'.bin?v='+entry(id).sha.slice(0,16),baseURL).href;
+ const history=new Map();
+ for(const [id,editions] of Object.entries(legacy)){
+  if(entry(id))history.set(id,editions.filter(e=>e.sha!==entry(id).sha));
+ }
+ const prior=(id,choice)=>history.get(id)?.find(e=>choice==='on:'+e.sha||choice==='off:'+e.sha);
+ const url=(id,edition=entry(id))=>new URL(id+'.bin?v='+edition.sha.slice(0,16),baseURL).href;
  const storage=()=>caches.open(cacheName);
  function notify(id){for(const fn of listeners.get(id)||[])fn();}
  function subscribe(id,fn){
@@ -55,11 +61,22 @@ export function createRecordingStore(entries,baseURL,lessonFetcher=null){
   memory.set(id,value);
   try{if(value)localStorage.setItem(pref+id,value);else localStorage.removeItem(pref+id);}catch{}
  }
- function selected(id){return !!entry(id)&&preference(id)==='on:'+entry(id).sha;}
- function select(id,value){
-  if(!entry(id))return;
-  save(id,(value?'on:':'off:')+entry(id).sha);
-  if(!value&&last?.id===id)last=null;
+ // When offline after an app update, retain an enabled earlier recording
+ // only for an exact digest from a known release. The same
+ // passage-key check still applies, so rewritten slides cannot play stale text.
+ function selection(id){
+  const current=entry(id);if(!current)return null;
+  const choice=preference(id);
+  if(choice==='on:'+current.sha)return current;
+  return choice.startsWith('on:')?prior(id,choice)||null:null;
+ }
+ function selected(id){return !!selection(id);}
+ function current(id){return !!entry(id)&&selection(id)===entry(id);}
+ function select(id,value,previousCopy=false){
+  const edition=previousCopy?prior(id,preference(id)):entry(id);
+  if(!edition)return;
+  save(id,(value?'on:':'off:')+edition.sha);
+  if(last?.id===id&&(!value||last.edition!==edition))last=null;
   notify(id);
  }
  // Recognise a previous revision of this exact course only. Never touch
@@ -93,16 +110,27 @@ export function createRecordingStore(entries,baseURL,lessonFetcher=null){
   const c=entry(id);
   if(!c)return null;
   const job=jobs.get(id);
-  let saved=false,outdated=false;
+  let saved=false,outdated=false,playablePrevious=false;
   if(!job){
+   const before=preference(id);let old;
    try{
     const cache=await storage(),versions=revisionsFor(id,await cache.keys());
     saved=versions.some(r=>r.url===url(id));outdated=!saved&&versions.length>0;
+    // The first matching allowlisted digest is the newest copy actually
+    // installed. A recognised preference alone does not prove it is cached.
+    if(outdated)old=history.get(id)?.find(e=>versions.some(r=>r.url===url(id,e)));
+    playablePrevious=!!old;
    }catch{throw Error('Course storage is unavailable in this browser.');}
-   if(saved&&!preference(id))save(id,'on:'+c.sha);
-   if(!saved&&selected(id)&&!jobs.has(id))save(id,'');
+   // A download or explicit switch can finish while cache.keys is pending.
+   if(!jobs.has(id)&&preference(id)===before){
+    const available=saved?c:old;
+    if(available){
+     const next=(!before||selected(id)?'on:':'off:')+available.sha;
+     if(before!==next)save(id,next);
+    }else if(selected(id))save(id,'');
+   }
   }
-  return {title:c.title,bytes:c.bytes,saved,outdated,selected:saved&&selected(id),downloading:!!job,received:job?.received||0};
+  return {title:c.title,bytes:c.bytes,saved,outdated,playablePrevious,selected:(saved||playablePrevious)&&selected(id),downloading:!!job,received:job?.received||0};
  }
  async function fetchPack(id,job){
   const {signal}=job.controller,c=entry(id);
@@ -176,18 +204,20 @@ export function createRecordingStore(entries,baseURL,lessonFetcher=null){
  // Hold only the course being used. Never load neighbouring courses or
  // initiate a network request during playback.
  async function load(id){
-  if(!selected(id))return null;
-  if(last?.id===id)return last.promise;
+  const edition=selection(id);
+  if(!edition)return null;
+  if(last?.id===id&&last.edition===edition)return last.promise;
   const promise=(async()=>{
-   const cache=await storage(),response=await cache.match(url(id));
-   if(!response){save(id,'');notify(id);notify('*');throw invalid();}
-   const bytes=new Uint8Array(await response.arrayBuffer());
-   if(await digest(bytes)!==entry(id).sha){
-    await cache.delete(url(id));save(id,'');notify(id);notify('*');throw invalid();
+   const file=url(id,edition),cache=await storage(),response=await cache.match(file);
+   const bytes=response&&new Uint8Array(await response.arrayBuffer());
+   if(!bytes||await digest(bytes)!==edition.sha){
+    if(bytes)await cache.delete(file);
+    if(selection(id)===edition){save(id,'');notify(id);notify('*');}
+    throw invalid();
    }
-   return parse(bytes,id,entry(id));
+   return {...parse(bytes,id,edition),edition};
   })();
-  last={id,promise};
+  last={id,edition,promise};
   try{return await promise;}catch(err){if(last?.promise===promise)last=null;throw err;}
  }
  // An independently encoded MP3 is a complete stream, not a fragment of a
@@ -197,9 +227,9 @@ export function createRecordingStore(entries,baseURL,lessonFetcher=null){
   if(!selected(id))return null;
   const [saved,key]=await Promise.all([load(id),passageKey(text)]);
   const parts=saved?.index[key];
-  if(!parts?.length||!selected(id))return null;
-  const {bytes,offsets,base}=saved;
-  return parts.map(i=>repairedRecordingClip(id,entry(id).sha,i)||bytes.slice(base+offsets[i],base+offsets[i+1]).buffer);
+  if(!parts?.length||selection(id)!==saved.edition)return null;
+  const {bytes,offsets,base,edition}=saved;
+  return parts.map(i=>repairedRecordingClip(id,edition.sha,i)||bytes.slice(base+offsets[i],base+offsets[i+1]).buffer);
  }
  // Compatibility for callers inspecting the encoded stream. Playback uses
  // passageClips and independently decoded PCM instead.
@@ -214,11 +244,11 @@ export function createRecordingStore(entries,baseURL,lessonFetcher=null){
   if(!id||id!==last?.id)last=null;
   if(selected(id))void load(id).catch(()=>{});
  }
- return {courses,savedCourses,subscribe,info,select,selected,download,cancel,remove,prime,passage,passageClips};
+ return {courses,savedCourses,subscribe,info,select,selected,current,download,cancel,remove,prime,passage,passageClips};
 }
 
 const local=/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(import.meta.url);
 const baseURL=local?new URL('../narration/v1/',import.meta.url):new URL('https://william2535.github.io/apps/findr/narration/v1/');
 const lessonEntries=Object.fromEntries(Object.entries(lessons).flatMap(([course,e])=>Object.entries(e.units).map(([unit,v])=>[v.id,{...v,title:catalog[course].title+' · '+(unit.startsWith('module-')?'Module '+(Number(unit.slice(7))+1):unit.replaceAll('-',' '))}]))); 
-export const recordings=createRecordingStore({...catalog,...lessonEntries},baseURL,makeLessonFetcher(lessons,baseURL));
+export const recordings=createRecordingStore({...catalog,...lessonEntries},baseURL,makeLessonFetcher(lessons,baseURL),previous);
 

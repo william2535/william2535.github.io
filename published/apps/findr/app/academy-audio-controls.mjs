@@ -1,3 +1,22 @@
+// Adjacent clips in a recorded passage end at sentence boundaries. The
+// encoder's padding varies per take. Top up short pauses, retaining all
+// samples, including any very soft consonants either side of the join.
+function sentencePause(left,right){
+ const target=Math.round(left.sampleRate*.28);
+ if(Math.min(left.length,right.length)<left.sampleRate*.1)return 0;
+ function quiet(clip,fromStart){
+  let frames=Math.min(clip.length,target);
+  for(let c=0;c<clip.numberOfChannels;c++){
+   const pcm=clip.getChannelData(c);
+   for(let i=0;i<frames;i++){
+    if(Math.abs(pcm[fromStart?i:pcm.length-1-i])>.002){frames=i;break;}
+   }
+  }
+  return frames;
+ }
+ return Math.max(0,target-quiet(left,false)-quiet(right,true));
+}
+
 // Decode each complete MP3 independently. A passage is assembled in PCM order,
 // so a decoder cannot carry its bit reservoir or metadata into the next clip.
 // Do not trim measured speech: even quiet consonants are part of the recording.
@@ -14,16 +33,42 @@ export async function decodeRecordingClips(context,clips,stillCurrent=()=>true){
  if(decoded.length===1)return decoded[0];
  const rate=decoded[0].sampleRate,channels=decoded[0].numberOfChannels;
  if(decoded.some(b=>b.sampleRate!==rate||b.numberOfChannels!==channels))throw Error('Recording clips use incompatible audio formats.');
- const joined=context.createBuffer(channels,decoded.reduce((n,b)=>n+b.length,0),rate);
+ const gaps=decoded.map((b,i)=>i?sentencePause(decoded[i-1],b):0);
+ const joined=context.createBuffer(channels,decoded.reduce((n,b,i)=>n+b.length+gaps[i],0),rate);
  for(let c=0;c<channels;c++){
   let offset=0;
-  for(const clip of decoded){joined.copyToChannel(clip.getChannelData(c),c,offset);offset+=clip.length;}
+  for(const [i,clip] of decoded.entries()){
+   offset+=gaps[i];
+   joined.copyToChannel(clip.getChannelData(c),c,offset);
+   offset+=clip.length;
+  }
  }
  return joined;
 }
 
-// One decoded passage, one source at a time. The AudioContext clock accounts
-// for playback speed and pauses without accumulating timer drift.
+// AudioBufferSourceNode changes the pitch as well as the speed. For a
+// non-standard rate, let a local media element preserve the narrator's pitch.
+// A single WAV keeps the same decoded samples and pauses in the same order.
+function localWave(buffer){
+ const count=buffer.length,rate=buffer.sampleRate,channels=buffer.numberOfChannels;
+ const size=count*channels*2,bytes=new ArrayBuffer(44+size),data=new DataView(bytes);
+ const label=(at,text)=>{for(let i=0;i<text.length;i++)data.setUint8(at+i,text.charCodeAt(i));};
+ const u16=(at,n)=>data.setUint16(at,n,true),u32=(at,n)=>data.setUint32(at,n,true);
+ label(0,'RIFF');u32(4,36+size);label(8,'WAVEfmt ');u32(16,16);
+ u16(20,1);u16(22,channels);u32(24,rate);u32(28,rate*channels*2);
+ u16(32,channels*2);u16(34,16);label(36,'data');u32(40,size);
+ for(let c=0;c<channels;c++){
+  const samples=buffer.getChannelData(c);
+  for(let i=0;i<count;i++){
+   const value=Math.max(-1,Math.min(1,samples[i]));
+   data.setInt16(44+2*(i*channels+c),Math.round(value*(value<0?32768:32767)),true);
+  }
+ }
+ return URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));
+}
+
+// One decoded passage, one source at a time. Always use the active audio
+// clock for position, including after a pause or a change in speed.
 export function recordedPlayer({context,buffer,rate,unlock,activity,failed,speaking=()=>{}}){
  const root=document.createElement('div');
  root.className='av-playback';
@@ -35,7 +80,8 @@ export function recordedPlayer({context,buffer,rate,unlock,activity,failed,speak
  const duration=buffer.duration;
  progress.max=duration;
  let source=null,offset=0,began=0,closed=false,epoch=0,pulse,guard,wantsPlay=false;
- const at=()=>Math.min(duration,offset+(source?(context.currentTime-began)*rate:0));
+ let wave='',nativeBlocked=false;
+ const at=()=>Math.min(duration,source?.pause?Math.max(offset,source.currentTime):offset+(source?(context.currentTime-began)*rate:0));
  const format=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
  function refresh(){
   const position=at(),label=format(position)+' / '+format(duration);
@@ -47,21 +93,66 @@ export function recordedPlayer({context,buffer,rate,unlock,activity,failed,speak
   ++epoch;speaking(false);
   clearInterval(pulse);clearTimeout(guard);
   const old=source;source=null;
-  if(old){old.onended=null;try{old.stop();}catch{}try{old.disconnect();}catch{}}
+  if(!old)return;
+  old.onended=null;
+  if(old.pause){
+   old.onplaying=old.onerror=old.onloadedmetadata=null;
+   old.pause();old.removeAttribute('src');old.load();
+  }else{try{old.stop();}catch{}try{old.disconnect();}catch{}}
+ }
+ function finish(){
+  halt();wantsPlay=false;offset=duration;activity(false);refresh();
  }
  function start(){
-  if(closed||source||offset>=duration)return;
+  if(closed||source)return;
+  if(offset>=duration){finish();return;}
   wantsPlay=true;
-  const next=context.createBufferSource();
-  next.buffer=buffer;next.playbackRate.value=rate;next.connect(context.destination);
-  next.onended=()=>{
-   if(closed||source!==next)return;
-   halt();wantsPlay=false;offset=duration;activity(false);refresh();
+  let media;
+  if(rate!==1&&!nativeBlocked&&globalThis.Audio&&URL.createObjectURL){
+   try{
+    const audio=new Audio();
+    if('preservesPitch' in audio||'webkitPreservesPitch' in audio){
+     wave||=localWave(buffer);
+     media=audio;
+    }
+   }catch{nativeBlocked=true;}
+  }
+  const next=source=media||context.createBufferSource();
+  const live=()=>!closed&&source===next;
+  next.onended=()=>{if(live())finish();};
+  began=context.currentTime;activity(true);refresh();pulse=setInterval(refresh,250);
+  const watch=()=>{
+   clearTimeout(guard);
+   guard=setTimeout(()=>{if(live())failed();},5000+(duration-offset)*1000/rate);
   };
-  source=next;began=context.currentTime;
-  next.start(0,offset);activity(true);speaking(true);refresh();
-  pulse=setInterval(refresh,250);
-  guard=setTimeout(()=>{if(source===next&&!closed)failed();},5000+(duration-offset)*1000/rate);
+  if(!media){
+   next.buffer=buffer;next.playbackRate.value=rate;next.connect(context.destination);
+   next.start(0,offset);speaking(true);watch();
+   return;
+  }
+  // Some mobile browsers permit unlocked Web Audio but decline media
+  // playback outside a tap. Continue from exactly the same point there.
+  const blocked=()=>{
+   if(!live())return;
+   offset=at();nativeBlocked=true;halt();
+   try{start();}catch{failed();}
+  };
+  guard=setTimeout(blocked,3500);
+  media.onerror=blocked;
+  media.onplaying=()=>{if(live()){watch();speaking(true);}};
+  const play=()=>{
+   if(!live())return;
+   try{
+    if(offset)media.currentTime=offset;
+    if('preservesPitch' in media)media.preservesPitch=true;
+    else media.webkitPreservesPitch=true;
+    media.playbackRate=rate;
+    media.play().catch(blocked);
+   }catch{blocked();}
+  };
+  if(offset)media.onloadedmetadata=play;
+  media.preload='auto';media.src=wave;
+  if(!offset)play();
  }
  async function resume(){
   if(closed)return;
@@ -88,10 +179,10 @@ export function recordedPlayer({context,buffer,rate,unlock,activity,failed,speak
  function setRate(value){
   if(closed||!Number.isFinite(value)||value<=0||rate===value)return;
   const running=wantsPlay;offset=at();halt();wantsPlay=false;rate=value;
-  if(running&&offset<duration)void resume();else refresh();
+  if(offset>=duration)finish();else if(running)void resume();else refresh();
  }
  function attach(target){
   if(!closed&&target&&target!==root.parentElement)target.append(root);
  }
- return {attach,start,setRate,close(){closed=true;wantsPlay=false;halt();root.remove();}};
+ return {attach,start,setRate,close(){closed=true;wantsPlay=false;halt();if(wave)URL.revokeObjectURL(wave);wave='';root.remove();}};
 }

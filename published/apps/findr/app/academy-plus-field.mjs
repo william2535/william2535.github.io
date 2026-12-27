@@ -1,7 +1,9 @@
 // Fictional service exercises. Every setup, demonstration and target runs through
 // trainer.press (or the engine's own shortcut), including the handover below.
 import {routes} from './training-adapters/vigilon-plus-service.mjs';
+import {accessLesson} from './academy-access-lessons.mjs';
 
+const roleLesson = accessLesson('field-gent-vigilon-plus-academy');
 const bench = 'practice-role:al3 demo-scenario:service';
 const handover = routes.isolation.slice(0, routes.isolation.indexOf('demo-isolation-input')).join(' ') + ' menu';
 const acknowledge = ['demo-authorise-service', 'Our fictional plan is agreed. Acknowledge it here in FINDR. This only unlocks the exercise.', 'Acknowledge the agreed training scope.'];
@@ -25,8 +27,8 @@ export const field = [
       setup: 'demo-scenario:service',
       brief: 'First test workshop zone 2. Then run the separate master and sector exercise.',
       steps: [
-        ['demo-door practice-role:al3', 'Open the practice door and choose the Engineer role. Level 3 here is a simulation. A real site needs its own authorisation.'],
-        acknowledge,
+        ['demo-door practice-role:al3', roleLesson.before],
+        [acknowledge[0], roleLesson.after, acknowledge[2]],
         ['menu f4 f4 enter', 'Open Test/Eng, then UserCode. Physical Enter confirms the fictional engineer role. Look for Loop and the next-page key.'],
         ['f4 f2 f4', 'Turn the page and choose Test twice. We want Zone Test. “Active” should be empty before we start.'],
         ['f2 digit-2 f2', 'Choose On for workshop zone 2. Check the number before confirming. The Test lamp comes on.'],

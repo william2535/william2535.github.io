@@ -1,3 +1,4 @@
+import {illustrate} from './academy-pointer.mjs';
 import {captureStudyScroll,restoreStudyScroll} from './academy-scroll.mjs';
 import {recordingSlot} from './academy-recording-route.mjs';
 // Short, unscored observation exercises. The drawings and job sheets are
@@ -297,6 +298,25 @@ export function mountGeneral(app,topic){
     ${complete&&step?button('page-4','Open visit review','class="ag-review-link"'):''}
     <p class="ag-fine">${memoryOnly?'Progress stays on this page because device storage is unavailable.':'Your place is saved on this device.'} ${course.scope}</p>
     ${reading(topic)}`;
+  // Point at the pictured evidence only. Never select an answer.
+  if(step&&index<3&&pick===null&&!hint){
+   const picture=root.querySelector('.ag-teach figure>svg');
+   if(picture){
+    const regions={
+     route:[[251,7,60,23],[133,91,44,30]],
+     modes:[[44,12,72,25],[204,12,72,25]],
+     rating:[[140,24,139,23],[140,57,89,42]],
+     boxes:[[7,8,84,23],[77,44,83,68]]
+    };
+    const parts=regions[step.picture]||[[39,24,71,26],[38,57,244,60]];
+    const targets=parts.map(([x,y,w,h])=>{
+     const box=document.createElementNS('http://www.w3.org/2000/svg','rect');
+     for(const [key,value] of Object.entries({x,y,width:w,height:h,fill:'none'}))box.setAttribute(key,value);
+     picture.append(box);return box;
+    });
+    illustrate(root,picture,targets,tutorVoice,[.39]);
+   }
+  }
   tutorVoice.activate(root);
   if(keepScroll)restoreStudyScroll(keepScroll,root);
   if(!reason)return;

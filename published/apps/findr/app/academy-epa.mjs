@@ -1,3 +1,4 @@
+import {illustrate} from './academy-pointer.mjs';
 import {recordingSlot,currentRecordingId} from './academy-recording-route.mjs';
 import {voiceBar,tutorVoice} from './academy-voice.mjs';
 
@@ -310,6 +311,10 @@ function draw(where=''){
   element.focus({preventScroll:true});
   if(where==='h2')home.scrollIntoView({block:'start'});
   else element.scrollIntoView({block:'nearest'});
+ }
+ if(!touched){
+  const art=home.querySelector('.ep-art');
+  illustrate(home,art,[...art.querySelectorAll('i')],tutorVoice,[.33,.4]);
  }
  tutorVoice.activate(home);
 }

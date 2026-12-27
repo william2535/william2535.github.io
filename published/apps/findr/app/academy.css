@@ -1,3 +1,4 @@
+@import url("./academy-pointer.css");
 @import url('./academy-achievement.css');
 @import url("./academy-voice.css");
 @import url("./academy-tutor.css");
@@ -109,7 +110,7 @@ body.fa-studying > .header,body.fa-studying > footer{visibility:hidden}
 .fa-academy .fa-options button.fa-wrong{color:#ffb38e;background:#ff9b5615;border-color:#fbb68380}
 .fa-academy .fa-storage:not(:empty){position:fixed;bottom:0;left:0;right:0;z-index:8;background:#4e2217;padding:14px;color:white}
 .fa-academy .fa-panel{min-width:0}
-.fa-panel[data-area=brand] .vap-brand,.fa-panel[data-area=lcd] .vap-lcd,.fa-panel[data-area=indicators] .vap-indicators,.fa-panel[data-area=labels] .vap-labels,.fa-panel[data-area=functions] .vap-functions,.fa-panel[data-area=state] .vap-state{
+.fa-panel:not(:has(.vap-tutor-pointer))[data-area=brand] .vap-brand,.fa-panel:not(:has(.vap-tutor-pointer))[data-area=lcd] .vap-lcd,.fa-panel:not(:has(.vap-tutor-pointer))[data-area=indicators] .vap-indicators,.fa-panel:not(:has(.vap-tutor-pointer))[data-area=labels] .vap-labels,.fa-panel:not(:has(.vap-tutor-pointer))[data-area=functions] .vap-functions,.fa-panel:not(:has(.vap-tutor-pointer))[data-area=state] .vap-state{
  outline:2px solid #6fefcb;outline-offset:2px;border-radius:6px;box-shadow:0 0 19px #4dffca2b
 }
 @media(max-width:820px){

@@ -292,7 +292,7 @@ function picture(trainer,step){
 
 const button=(id,text,disabled=false)=>'<button type="button" data-demo="'+id+'" '+(disabled?'disabled':'')+'>'+text+'</button>';
 
-export async function createDemo(task,{signal,state,redraw,busy,speed,narrated,startAt=0}={}){
+export async function createDemo(task,{signal,state,redraw,busy,speaking,speed,narrated,startAt=0}={}){
  if(signal?.aborted||task?.kind!=='practical'||!task.simulator)return null;
  const plan=fromHere(task,state)||await discover(task,state,signal);
  if(!plan?.keys.length||signal?.aborted)return null;
@@ -319,7 +319,7 @@ export async function createDemo(task,{signal,state,redraw,busy,speed,narrated,s
   const line=caption(),gate=teachingCadence({text:line,repeated:line===previousCaption,speed:typeof speed==="function"?speed():speed,narrated:narrated?.()});previousCaption=line;let last=performance.now();
   const tick=()=>{
    if(closed||!playing)return;
-   const now=performance.now(),ready=gate({delta:now-last,busy:!!busy?.(),hidden:!!globalThis.document?.hidden,voiceOn:!!narrated?.()});last=now;
+   const now=performance.now(),ready=gate({delta:now-last,busy:!!busy?.(),speaking:speaking?.(),hidden:!!globalThis.document?.hidden,voiceOn:!!narrated?.()});last=now;
    if(!ready){timer=setTimeout(tick,100);return;}
    index++;
    if(index===end)pause();

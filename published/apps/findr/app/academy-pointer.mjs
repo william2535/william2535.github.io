@@ -1,46 +1,264 @@
-// A non-interactive teacher overlay, anchored to the current real fascia.
-const tutorAvatar='<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="16" fill="#ffde31"/><path fill="#171821" d="M10 20q14-15 28 0v13H10Z"/><rect x="12" y="15" width="24" height="24" rx="16" fill="#171821"/><path stroke="white" stroke-width="3" stroke-linecap="round" d="M19 22v2m10-2v2"/><path stroke="#ffde31" stroke-width="2" stroke-linecap="round" fill="none" d="M13 28q11 14 22 0"/></svg>';
-const areas={brand:'.vap-brand',lcd:'.vp-display',indicators:'.vap-indicators',labels:'.vp-soft-labels',functions:'.vp-function',state:'.vap-state'};
-const visible=el=>{const r=el?.getBoundingClientRect();return r&&r.width>0&&r.height>0;};
-export function pointerTarget(panel,area,caption=''){
- const exact=panel.querySelector('.vap-target');if(visible(exact))return exact;
+// The teaching overlay is a sibling of the simulator, never a replacement key.
+// Each cue names the evidence in a real rendered frame. The last stop remains
+// marked for reading. Missing or hidden controls never get a guessed position.
+const pref='findr.academy.tutor-pointer.v1';
+export function pointerOn(){try{return localStorage.getItem(pref)!=='off';}catch{return true;}}
+export function savePointer(on){try{localStorage.setItem(pref,on?'on':'off');}catch{}}
+const display='.vp-display',labels='.vp-soft-labels',lamps='.vap-indicators';
+const areas={brand:'.vap-brand',lcd:display,indicators:lamps,labels,functions:'.vp-function',state:'.vap-state'};
+const lamp=name=>'[data-plus-lamp="'+name+'"]';
+const line=n=>'[data-plus-lines] p:nth-child('+n+')';
+const soft=n=>labels+' span:nth-child('+n+')';
+const f=n=>'[data-ak="f'+n+'"]';
+const state=n=>'.vap-state span:nth-child('+n+')';
+// An ordered pair means “look here, then compare with this”. Use the visible
+// model line on the LCD, since the outer door only says “Vigilon Plus”.
+export const lessonStops=[
+ [[line(3)], [lamp('Power'),'[data-plus-title]'], [labels,'.vp-function'], [lamps,display]],
+ [[line(1),line(2)], [line(4)], [lamp('Fault'),lamp('Disablement')], [soft(1),soft(2)]],
+ [[labels], [soft(3),f(3)], [line(1)], [line(1)]],
+ [[labels], [soft(1),soft(3)], [line(2)], [line(2),soft(2)]],
+ [[display], [lamp('Test'),state(2)], [state(1),state(2)], [state(1),state(2)]],
+ [[line(1),line(2)], [line(2)], [line(2),line(4)], [line(5)]],
+ [[line(2)], [line(2)], [line(5)], [line(2),line(5)]],
+ [[line(3)], [line(2),line(4)], [line(1)]]
+];
+// Fraction of each narrated explanation at which the second detail is
+// mentioned. The closing cue can revisit the first detail, for example
+// “Spot the green Power light”. Using playback position also follows seeks.
+export const lessonTiming=[
+ [null,[.36,.85],[.55],[.6]],
+ [[.56,.83],null,[.31],[.29]],
+ [null,[.83],null,null],
+ [null,[.72],null,[.36]],
+ [null,[.68],[.31],[.52]],
+ [[.38],null,[.57],null],
+ [null,null,null,[.56]],
+ [null,[.61],null]
+];
+export function teachingIndex(length,breaks,fraction,elapsed,speed=1){
+ if(length<2)return 0;
+ if(fraction===null)return Math.min(length-1,Math.floor(elapsed*speed/3300));
+ if(length===2&&breaks.length===2&&fraction>=breaks[1])return 0;
+ let index=0;
+ while(index+1<length&&fraction>=(breaks[index]??(index+1)/length))index++;
+ return index;
+}
+const visible=el=>{const r=el?.getBoundingClientRect();return !!(r&&r.width>0&&r.height>0);};
+export function pointerTarget(panel,area,caption='',selector=''){
+ const exact=panel.querySelector('.vap-target');
+ if(visible(exact))return exact;
+ const chosen=selector&&panel.querySelector(selector);
+ if(chosen&&visible(chosen))return chosen;
  if(area==='indicators'){
-  const lamps=[...panel.querySelectorAll('[data-plus-lamp]')].sort((a,b)=>b.dataset.plusLamp.length-a.dataset.plusLamp.length);
-  const name=lamps.find(el=>caption.split('\n')[0].toLowerCase().includes(el.dataset.plusLamp.toLowerCase())&&visible(el));
+  const items=[...panel.querySelectorAll('[data-plus-lamp]')].sort((a,b)=>b.dataset.plusLamp.length-a.dataset.plusLamp.length);
+  const name=items.find(el=>caption.split('\n')[0].toLowerCase().includes(el.dataset.plusLamp.toLowerCase())&&visible(el));
   if(name)return name;
  }
- let target=panel.querySelector(areas[area]||'.vp-display');
- return visible(target)?target:panel.querySelector('.vp-display');
+ const target=panel.querySelector(areas[area]||display);
+ return visible(target)?target:panel.querySelector(display);
 }
-export function drawTutorPointer(panel,{area='',caption='',speaking=false,allowed=false}={}){
- if(!panel)return;
- let overlay=panel.querySelector('.vap-tutor-pointer');
- if(!allowed||!speaking){
-  if(overlay)overlay.hidden=true;
-  return;
+
+// A small hard-hat tutor. The face turns towards the subject. The sleeve,
+// glove and pointer pivot at the shoulder, ending outside the target's text.
+const character=`<g class="vap-tutor-avatar" stroke="#111722" stroke-linejoin="round" stroke-width="1.8">
+ <path fill="#1b293b" d="M-19 19v-5Q-18 5-9 4H9q9 3 10 10v5Q1 24-19 19Z"/>
+ <path fill="#ffdb32" d="M-14 7l6-2 5 16-7-1Zm29 0-6-2-5 16 7-1Z"/>
+ <path stroke="#fff5c9" d="m-13 14 7 1m13 0 7-1"/>
+ <rect x="-16" y="-13" width="33" height="25" rx="11" fill="#151d2b" stroke="#fef5c8"/>
+ <path fill="#ffda20" d="M-16-10q0-14 16-14t16 14Z"/>
+ <path fill="#fff6c4" d="M-3-15v-9h6v9" stroke-width="1.4"/>
+ <path d="M-18-12q17-2 36 0v4h-36Z" fill="#ffeb72"/>
+ <g stroke="#fff" stroke-width="3.6" stroke-linecap="round" class="vap-eyes"><path d="M-4-2v2m13-2v2"/></g>
+ <path d="M-1 5q4 4 8 0" stroke="#ffdd30" stroke-linecap="round" fill="none" class="vap-smile"/>
+</g>`;
+export const tutorIcon=`<svg class="fa-tutor" aria-hidden="true" viewBox="-27 -27 54 54">${character}</svg>`;
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+const hits=(x,y,half,b)=>x+half>b.left&&x-half<b.right&&y+half>b.top&&y-half<b.bottom;
+
+// Score free locations around the target. Prefer a short reach which doesn't
+// cross any controls. On a packed keyboard, use the empty strip above it.
+export function pointerPose(w,h,t,blocks){
+ const cx=(t.left+t.right)/2,cy=(t.top+t.bottom)/2;
+ let best=null;
+ for(const size of [48,38]){
+  const half=size/2+3;
+  if(w<2*half||h<2*half)continue;
+  const test=(x,y)=>{
+   x=clamp(x,half,w-half);y=clamp(y,half,h-half);
+   if(hits(x,y,half+8,t)||blocks.some(b=>hits(x,y,half,b)))return;
+   const tx=clamp(x,t.left,t.right),ty=clamp(y,t.top,t.bottom);
+   const dx=tx-x,dy=ty-y,len=Math.hypot(dx,dy);
+   const ux=dx/len,uy=dy/len;
+   let cost=len+(48-size)*2+Math.max(0,y-cy)*.16;
+   if(best&&cost>=best.cost)return;
+   for(let n=half;n<len-4;n+=9){
+    if(blocks.some(b=>hits(x+ux*n,y+uy*n,1,b)))cost+=14;
+    if(best&&cost>=best.cost)return;
+   }
+   best={x,y,size,ux,uy,len,cost,tx:tx-ux*3,ty:ty-uy*3};
+  };
+  for(const gap of [half+17,half+37,half+72,half+126]){
+   for(const y of [cy,t.top-gap,t.bottom+gap]){
+    test(t.left-gap,y);test(t.right+gap,y);
+   }
+   for(const x of [cx,t.left+half,t.right-half]){
+    test(x,t.top-gap);test(x,t.bottom+gap);
+   }
+  }
+  if(!best||best.cost>96){
+   for(let y=half;y<h;y+=18)for(let x=half;x<w;x+=22)test(x,y);
+   test(cx,half);test(cx,h-half);
+  }
+  if(best&&best.cost<80)break;
  }
- const target=pointerTarget(panel,area,caption);
- if(!visible(target)){if(overlay)overlay.hidden=true;return;}
- if(!overlay){
-  overlay=document.createElement('div');overlay.className='vap-tutor-pointer';overlay.setAttribute('aria-hidden','true');
-  overlay.innerHTML='<svg class="vap-tutor-leader" aria-hidden="true"><path/><circle/></svg><div class="vap-tutor-avatar">'+tutorAvatar+'</div>';
-  panel.append(overlay);
+ return best;
+}
+// Break a long leader behind other keys and captions so their text stays
+// readable. Intersect the line with the inset rectangles in parameter space.
+export function leaderPath(x,y,tx,ty,obstacles){
+ const dx=tx-x,dy=ty-y,gaps=[];
+ for(const b of obstacles){
+  let a=0,z=1;
+  for(const [v,d,min,max] of [[x,dx,b.left,b.right],[y,dy,b.top,b.bottom]]){
+   const inset=Math.min(5,(max-min)*.16);
+   if(Math.abs(d)<.001){if(v<min+inset||v>max-inset)z=-1;continue;}
+   const first=(min+inset-v)/d,last=(max-inset-v)/d;
+   a=Math.max(a,Math.min(first,last));z=Math.min(z,Math.max(first,last));
+  }
+  if(a<z)gaps.push([a,z]);
  }
- overlay.hidden=false;
- const r=panel.getBoundingClientRect(),t=target.getBoundingClientRect();
- const tx=t.left-r.left+t.width/2,ty=t.top-r.top+t.height/2;
- // Approach from the opposite edge, so the avatar never covers the button
- // being demonstrated. The leader never receives pointer/focus events.
- const size=36,side=tx<r.width/2?'right':'left';
- const x=side==='right'?r.width-size:0;
- const y=Math.max(0,Math.min(r.height-size,ty-size/2-22));
- const avatar=overlay.querySelector('.vap-tutor-avatar');
- avatar.style.setProperty('--tutor-x',x+'px');avatar.style.setProperty('--tutor-y',y+'px');
- avatar.style.transform=`translate(${x}px,${y}px)`;
- const sx=side==='right'?x:x+size,sy=y+size/2;
- const endX=tx+(side==='right'?Math.min(t.width/2,9):-Math.min(t.width/2,9));
- const svg=overlay.querySelector('svg.vap-tutor-leader');
- svg.setAttribute('viewBox',`0 0 ${r.width} ${r.height}`);
- svg.querySelector('path').setAttribute('d',`M ${sx} ${sy} Q ${(sx+endX)/2} ${sy} ${endX} ${ty}`);
- const circle=svg.querySelector('circle');circle.setAttribute('cx',endX);circle.setAttribute('cy',ty);circle.setAttribute('r','4');
+ let cursor=0,path='';
+ const xy=t=>[x+dx*t,y+dy*t].join(' ');
+ for(const [a,z] of gaps.sort((a,b)=>a[0]-b[0]).concat([[1,1]])){
+  if(a>cursor)path+='M'+xy(cursor)+'L'+xy(a);
+  cursor=Math.max(cursor,z);
+ }
+ return path;
+}
+const obstacle='.vap-picture>figure,.vap-picture>.ep-art,.vap-picture>svg,button,select,summary,input,header,.vp-inert,.vp-display,.vp-zone-strip,.vp-lamp,.vp-bottom,.vap-brand,.vap-state,.vap-access,.training-panel-note,.training-panel-indicators,.training-lcd,.gent-screen,.mx-leds,.mx-printed,.xfp-lamp,.at-practice-card,.training-board-visual [class*="lcd"],.training-board-visual [class*="display"],.training-board-visual [class*="readout"],.training-board-visual [class*="indicator"],.training-board-visual [class*="brand"],.training-board-visual [role="status"],.ad-shortcuts,figcaption,img:not(.xfp-source-fascia),.at-example>*:not(.vap-tutor-pointer)';
+function place(panel,target,overlay){
+ const rect=overlay.getBoundingClientRect(),{width:w,height:h}=rect;
+ if(w<60||h<20)return false;
+ const box=el=>{
+  const b=el.getBoundingClientRect();
+  return {left:b.left-rect.left,right:b.right-rect.left,top:b.top-rect.top,bottom:b.bottom-rect.top};
+ };
+ const t=box(target);
+ if(t.right<=0||t.bottom<=0||t.left>=w||t.top>=h)return false;
+ const obstacles=Array.from(panel.querySelectorAll(obstacle)).filter(el=>el!==target&&!target.contains(el)).map(box)
+  .filter(b=>b.right>b.left&&b.bottom>b.top);
+ const pose=pointerPose(w,h,t,obstacles);
+ if(!pose&&!panel.classList.contains('vap-room')){
+  panel.classList.add('vap-room');return place(panel,target,overlay);
+ }
+ const svg=overlay.firstElementChild;
+ svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ const pad=Math.min(3,(t.bottom-t.top)/6);
+ const x1=Math.max(1,t.left-pad),y1=Math.max(1,t.top-pad);
+ const width=Math.min(w-1,t.right+pad)-x1,height=Math.min(h-1,t.bottom+pad)-y1;
+ const ring=`<rect class="vap-spot" x="${x1}" y="${y1}" width="${width}" height="${height}" rx="${Math.min(8,height/4)}" />`;
+ if(!pose){svg.innerHTML=ring;return true;}
+ const {x,y,size,ux,uy,tx,ty}=pose;
+ const flip=ux<0?-1:1;
+ const vertical=Math.abs(ux)<.66;
+ const side=x<w/2?1:-1;
+ const handSide=vertical?side:flip;
+ const ax=x+handSide*size*(vertical ? .53 : .65);
+ const ay=y+size*(vertical?uy*.45:uy*.48+.12);
+ const handAngle=Math.atan2(ty-ay,tx-ax)*180/Math.PI;
+ const elbow=x+handSide*size*.56;
+ const arm=`<g class="vap-arm">
+   <path d="M${x+handSide*11} ${y+size*.28} Q${elbow} ${y+size*.37} ${ax} ${ay}" fill="none" stroke="#121b28" stroke-width="10"/>
+   <path d="M${x+handSide*11} ${y+size*.28} Q${elbow} ${y+size*.37} ${ax} ${ay}" fill="none" stroke="#ffda29" stroke-width="6"/>
+   <g transform="translate(${ax} ${ay}) rotate(${handAngle})"><path d="M-5-4Q-3-7 1-5h8q4 2 0 4H5Q7 5 1 6h-5Z" stroke="#151922" stroke-width="1.6" fill="#fff9e1"/></g>
+  </g>`;
+ svg.innerHTML=ring+`<g class="vap-guide">
+   <path class="vap-tutor-leader" d="${leaderPath(ax,ay,tx,ty,panel.classList.contains('vap-picture')?[]:obstacles)}" pathLength="1"/>
+   ${arm}
+   <g transform="translate(${x} ${y}) scale(${handSide*size/48} ${size/48}) rotate(${uy*7})">${character}</g>
+   <circle cx="${tx}" cy="${ty}" r="3" fill="#fff49b" stroke="#161719" stroke-width="1.5"/>
+  </g>`;
+ return true;
+}
+
+// Keep the position live through zoom, key tray expansion and rotation. No
+// document listeners or timers outlive the frame that requested a cue.
+export function teachPointer(panel,{area='',caption='',stops=[],target,targets,voice,guided=false,breaks=[]}={}){
+ if(!panel||!pointerOn())return ()=>{};
+ const nodes=targets|| (target?[target]:(stops.length?stops:['']).map(s=>pointerTarget(panel,area,caption,s)));
+ const list=[...new Set(nodes.filter(Boolean))];
+ if(!list.length)return ()=>{};
+ panel.classList.add('vap-present');
+ const overlay=document.createElement('div');
+ overlay.className='vap-tutor-pointer';overlay.setAttribute('aria-hidden','true');
+ overlay.innerHTML='<svg width="100%" height="100%" preserveAspectRatio="none"></svg>';
+ panel.append(overlay);
+ let current=-1,request=0,elapsed=0,last=performance.now(),timer;
+ const repaint=()=>{
+  request=0;
+  const el=list[current];
+  if(!panel.isConnected)return;
+  overlay.style.visibility=visible(el)&&place(panel,el,overlay)?'visible':'hidden';
+ };
+ const refresh=()=>{if(!request)request=requestAnimationFrame(repaint);};
+ const sync=()=>{
+  const now=performance.now(),speaking=!!voice?.speaking;
+  const paused=!!voice?.busy&&!speaking;
+  if(!document.hidden&&!paused)elapsed+=Math.min(350,now-last);
+  last=now;
+  const progress=panel.closest('.fa-academy,.ag-general,.ar-deck,.ep-deck')?.querySelector('.av-playback progress');
+  const fraction=progress&&progress.max>1?progress.value/progress.max:null;
+  const index=teachingIndex(list.length,breaks,fraction,elapsed,voice?.speed||1);
+  overlay.classList.toggle('is-speaking',speaking);
+  overlay.classList.toggle('is-resting',guided&&!speaking&&!paused&&elapsed>=2300);
+  if(index!==current){current=index;repaint();}
+  clearTimeout(timer);
+  if(panel.isConnected&&((list.length>1&&(fraction===null?index<list.length-1:voice?.busy))||(guided&&elapsed<2400)||paused))timer=setTimeout(sync,180);
+ };
+ const observer=typeof ResizeObserver==='function'?new ResizeObserver(refresh):null;
+ observer?.observe(panel);list.forEach(el=>observer?.observe(el));
+ window.addEventListener('resize',refresh);
+ window.addEventListener('findr-tutor-speaking',sync);
+ panel.addEventListener('scroll',refresh,true);
+ panel.addEventListener('toggle',refresh,true);
+ sync();
+ return ()=>{
+  clearTimeout(timer);cancelAnimationFrame(request);observer?.disconnect();
+  window.removeEventListener('resize',refresh);
+  window.removeEventListener('findr-tutor-speaking',sync);
+  panel.removeEventListener('scroll',refresh,true);
+  panel.removeEventListener('toggle',refresh,true);
+  overlay.remove();panel.classList.remove('vap-present','vap-room');
+ };
+}
+
+// Picture lessons have no answer targets. Give the tutor a small space above
+// the picture, outside the illustration and its controls. Switching the view
+// or leaving the course disposes of the same listeners as a panel redraw.
+export function illustrate(root,picture,targets,voice,breaks){
+ if(!picture||!targets.length)return;
+ const host=document.createElement('div');
+ host.className='vap-picture';
+ picture.before(host);host.append(picture);
+ const button=document.createElement('button');
+ button.type='button';button.className='vap-picture-toggle';
+ host.append(button);
+ let clear=()=>{};
+ const paint=()=>{
+  clear();
+  const on=pointerOn();
+  button.setAttribute('aria-pressed',String(on));button.textContent=on?'Hide tutor':'Show tutor';
+  host.classList.toggle('vap-room',on);
+  clear=on?teachPointer(host,{targets,voice,breaks}):()=>{};
+ };
+ button.addEventListener('click',()=>{savePointer(!pointerOn());paint();});
+ paint();
+ const observer=new MutationObserver(()=>{
+  if(host.isConnected&&!root.hidden)return;
+  observer.disconnect();clear();
+ });
+ observer.observe(root,{childList:true,attributes:true,attributeFilter:['hidden']});
+ const parent=root.closest('#app');
+ if(parent&&parent!==root)observer.observe(parent,{childList:true,subtree:true});
 }

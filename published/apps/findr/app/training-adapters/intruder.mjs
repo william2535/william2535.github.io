@@ -133,10 +133,10 @@ function makeAdapter([profileId,title,rootId,leafIds]){
     original:v};
   },
   // Reuse the standalone face but route only allowed course keys to the course controller.
-  courseFace(state,available,readonly){
+  courseFace(state,available,readonly,entryScreen=null){
    const v=emulatorView(model,state.engine),mounted=new Set();
    const focus=state.details&&resistance(state);
-   const face=(focus?'<p class="training-guided-next">Zone '+state.zoneAddress+' · Resistance '+focus+'</p>':'')+keypadFace(profile,v.screen,state.engine).replace(/ data-practice-action="key" data-key="([a-z0-9-]+)" data-practice-focus="[^"]*"/g,(_,id)=>{
+   const face=(focus?'<p class="training-guided-next">Zone '+state.zoneAddress+' · Resistance '+focus+'</p>':'')+keypadFace(profile,entryScreen||v.screen,state.engine).replace(/ data-practice-action="key" data-key="([a-z0-9-]+)" data-practice-focus="[^"]*"/g,(_,id)=>{
     const action=available.find(a=>a.id===id);
     if(!action)return ' disabled';
     mounted.add(id);
@@ -148,6 +148,7 @@ function makeAdapter([profileId,title,rootId,leafIds]){
   key(raw){ready();return practiceKeyboardKey(profile,raw);},
   searchKey(state){return json({...state,engine:comparable(state.engine)});},
   get sources(){ready();return clone(model.map.sources);},
+  get entryProfile(){ready();return {rootId,enter:profile.enterLabel,roots:model.roots.map(({id,label,role})=>({id,label,role}))};},
   get fixture(){ready();return {rootId,zones:clone(profile.zones),events:clone(profile.events),targets:leafIds.map(id=>({id,label:model.nodes[id].label,mode:model.nodes[id].mode,sourceRefs:clone(model.nodes[id].sourceRefs)}))};},
  };
  return Object.freeze(adapter);

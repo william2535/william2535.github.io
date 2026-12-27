@@ -1,3 +1,5 @@
+import {teachPointer,pointerOn,savePointer,tutorIcon} from './academy-pointer.mjs';
+import {courseAccess,createAccessPractice,accessReadout} from './academy-access.mjs';
 import {canAsk,misses,hintDock,threshold} from './academy-practice.mjs';
 import {tourButton} from './academy-photo.mjs';
 import {caseFor} from './academy-cases.mjs';
@@ -39,12 +41,24 @@ export function lessonRecap(c,s){
 // The tutor uses a separate simulation. It cannot mark a pass or modify the
 // assessed panel. Only exposure to a route is recorded by the course store.
 export function createLessonTutor({app,paint,board,disabled,onHelp}){
- let picks=[],position=0,missed=0,showClue=false;
+ let picks=[],position=0,missed=0,showClue=false,access=null,reviewAccess=false;
  let focus=true,showHelp=false,ctx=null,demo=null,controller=null,taskKey='',mark='',panel=null,trace=[],pending=false,hint=null,notice='',stage='task';
  function dispose(){
+  access=null;reviewAccess=false;
   controller?.abort();controller=null;demo?.destroy();demo=null;pending=false;hint=null;notice='';panel=null;trace=[];
  }
- function leave(){document.body.classList.remove('at-studying');app.querySelector('dialog.at-viewer')?.close();dispose();ctx=null;taskKey='';stage='task';voice.leave();}
+ let dismissPointer=()=>{};
+ function point(){
+  dismissPointer();dismissPointer=()=>{};
+  const study=app.querySelector('[data-tutor-page]');
+  if(!study||!pointerOn()||disabled())return;
+  const selectors={brief:'.at-photo figcaption',learn:'.at-example strong',watch:'.ad-face .ad-target',access:'.at-hint-key',guided:'.training-panel .coach-key'};
+  const target=selectors[stage]&&study.querySelector(selectors[stage]);
+  if(!target)return;
+  const host=target.closest('.ad-face,.training-panel,.at-photo,.at-example');
+  dismissPointer=teachPointer(host,{target,voice,guided:stage==='guided'||stage==='access'&&!reviewAccess});
+ }
+ function leave(){dismissPointer();document.body.classList.remove('at-studying');app.querySelector('dialog.at-viewer')?.close();dispose();ctx=null;taskKey='';stage='task';voice.leave();}
  function remember(){
   try{localStorage.setItem(mark,JSON.stringify({key:taskKey,stage,missed,picks:picks.slice(-8),position:demo?.position??position,trace:trace.slice(0,140)}));}catch{}
  }
@@ -74,7 +88,9 @@ export function createLessonTutor({app,paint,board,disabled,onHelp}){
    try{saved=JSON.parse(localStorage.getItem(mark));}catch{}
    if(saved?.key===key&&lesson&&!attempt.passed&&session.phase==='task'){
     if(scene&&Array.isArray(saved.picks))picks=saved.picks.filter(i=>Number.isInteger(i)&&scene.options[i]).slice(-8);
-    if(['task','brief','learn'].includes(saved.stage)||(scene&&saved.stage==='case'))stage=saved.stage;
+    // Never restore a partial code. Re-open this rehearsal from its start.
+    if(saved.stage==='access'&&session.mode==='lesson'&&courseAccess(c))stage='access';
+    else if(['task','brief','learn'].includes(saved.stage)||(scene&&saved.stage==='case'))stage=saved.stage;
     else if(session.mode==='lesson'&&task.kind==='practical'&&attempt.helpLevel>=2&&['watch','guided'].includes(saved.stage)){
      stage=saved.stage;position=saved.position|0;missed=misses(saved.missed);
      if(Array.isArray(saved.trace))trace=saved.trace.filter(k=>typeof k==='string').slice(0,140);
@@ -90,7 +106,7 @@ export function createLessonTutor({app,paint,board,disabled,onHelp}){
   controller=new AbortController();const {signal}=controller;
   pending=true;
   const redraw=()=>{if(!signal.aborted&&stage==='watch'){remember();paint();}};
-  createDemo(ctx.task,{signal,state:initial(),startAt:position,redraw,busy:()=>voice.busy||document.hidden,speed:()=>voice.speed,narrated:()=>voice.on})
+  createDemo(ctx.task,{signal,state:initial(),startAt:position,redraw,busy:()=>voice.busy||document.hidden,speaking:()=>voice.speaking,speed:()=>voice.speed,narrated:()=>voice.on})
    .then(result=>{if(signal.aborted){result?.destroy();return;}demo=result;})
    .catch(()=>{}).finally(()=>{if(!signal.aborted){pending=false;redraw();}});
  }
@@ -115,7 +131,7 @@ export function createLessonTutor({app,paint,board,disabled,onHelp}){
   const line=done?join('That’s it.',task.explanation):join(showClue?task.hint:'',notice,hint?`Next, choose “${hint.label}”.`:pending||!controller?'':'Try going back one step, or restart the example.');
   const buttons=done?btn('task','Try it on my own →',true):
     btn('undo','‹ Undo')+btn('restart','Start again')+btn('watch','Watch again')+btn('read','Read panel');
-  return [line,`<div class="at-coach ${done?'at-good':''}" role="status"><strong>${done?'✓ You found it':esc(task.prompt)}</strong>
+  return [pending?'':line,`<div class="at-coach ${done?'at-good':''}" role="status"><strong>${done?'✓ You found it':esc(task.prompt)}</strong>
    <p>${esc(line||'Finding the next control…')}</p>${done?'<small>Your turn starts from the original display. Try the sequence again without the highlights.</small>':''}
    <div class="at-actions">${buttons}</div></div>${board(task,panel,{locked:done})}${!done&&missed>=threshold?hintDock(btn('clue','Hint')):''}`];
  }
@@ -123,8 +139,22 @@ export function createLessonTutor({app,paint,board,disabled,onHelp}){
   setup(c,session,task,attempt);
   if(stage==='task')return '';
   const {story:t,lesson,scene,bridge}=ctx,final=session.mode==='final',hasDemo=!final&&task.kind==='practical'&&!attempt.review;
+  const entry=session.mode==='lesson'&&courseAccess(c);
   let body='',speech='',n=0;
-  if(stage==='watch'){
+  if(stage==='access'&&entry){
+   n=1;
+   access??=createAccessPractice(c);
+   // Wait for a deliberate read-back so even short routes don't cut off the
+   // instruction. A review never advances or saves the assessed session.
+   speech=reviewAccess?entry.after:entry.before;
+   const buttons=reviewAccess?btn('access','Try again')+btn('learn','Continue lesson →',true):
+    (access.step?btn('access-undo','‹ Undo')+btn('access','Start again'):'')+
+    (access.done?btn('access-check','Check my display →',true):btn('learn','Skip practice'));
+   body=`<div class="at-coach ${reviewAccess?'at-good':''}">
+    <span class="fa-kicker">Guided practice · Unscored</span><strong>${esc(entry.title)}</strong>
+    <p>${esc(speech)}</p></div>${access.html()}
+    <div class="at-actions">${buttons}</div><small class="at-fine">Use the fictional practice card only. The lesson starts with its own panel settings.</small>`;
+  }else if(stage==='watch'){
    n=3;startDemo();
    speech=demo?.narration||(pending?'':task.guide.join('. '));
    body=`<div class="at-coach"><strong>${esc(task.prompt)}</strong></div>${demo?.html()||(pending?'<p role="status">Preparing your demonstration…</p>':`<ol>${task.guide.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>`)}
@@ -148,7 +178,8 @@ export function createLessonTutor({app,paint,board,disabled,onHelp}){
    const title=brief?t.title:'What to look for',copy=brief?t.brief:t.explain;
    const last=brief?t.focus:t.example;
    speech=join(brief?bridge.intro:'',title+'.',copy,last);
-   const buttons=brief?btn('learn','Talk me through it →',true):
+   const first=entry&&lesson.id===c.lessons[0].id;
+   const buttons=brief?(entry?btn('access','Practise access',first):'')+btn('learn','Talk me through it →',!first):
     btn('brief','‹ Back')+(hasDemo?btn('watch',scene?'Go to demo':'Show me →',!scene):btn('task',final?'Begin the check →':'Your turn →',true))+(scene?btn('case','Take the call →',true):'');
    body=`<div class="at-slide"><div class="fa-teaching fa-copy"><span class="fa-kicker">${brief?'Your brief':final?'Before you start':'Tutor notes'}</span>
      <h1>${esc(title)}</h1>${brief&&bridge.intro?`<p class="aj-bridge">${esc(bridge.intro)}</p>`:''}<p>${esc(copy)}</p></div>
@@ -158,7 +189,7 @@ export function createLessonTutor({app,paint,board,disabled,onHelp}){
   }
   return `<section class="fa-academy at-lesson" data-tutor-page="${stage}"><nav class="at-nav"><a href="#training/${esc(c.id)}">‹ Course</a><span class="fa-kicker">${esc(c.model)}</span>${focusButton(focus)}</nav>
    ${final?'<p class="fa-kicker">Final check · independent practice</p>':track(n,!!scene)}
-   <div class="at-heading">${esc(lesson.title)}</div>${voiceBar(speech)}
+   <div class="at-heading">${!final&&stage!=='case'?'<button type="button" class="fa-tutor-toggle" data-tutor="pointer" aria-pressed="'+pointerOn()+'" aria-label="Tutor pointer">'+tutorIcon+'</button>':''}${esc(lesson.title)}</div>${voiceBar(speech)}
    ${body}<footer class="at-nav"><small>Fictional site · Practice only</small>${btn('task','Go straight to task')}</footer></section>`;
  }
  function toolbar(session,task,attempt,feedback,helpText){
@@ -182,6 +213,17 @@ export function createLessonTutor({app,paint,board,disabled,onHelp}){
  }
  async function action(cmd){
   if(!ctx||disabled())return;
+  if(cmd==='access'&&ctx.session.mode==='lesson'&&courseAccess(ctx.c)&&['brief','access'].includes(stage)){
+   go('access');return;
+  }
+  if(stage==='access'&&access){
+   if(cmd==='access-check'&&access.done){
+    reviewAccess=true;paint();top();
+    app.querySelector('.at-readout')?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+    return;
+   }
+   if(cmd==='access-undo'&&!reviewAccess){access.undo();paint();return;}
+  }
   if(stage==='case'&&ctx.scene){
    if(cmd==='reset-case'){picks=[];go('case');return;}
    if(/^card-\d+$/.test(cmd)){
@@ -230,6 +272,15 @@ export function createLessonTutor({app,paint,board,disabled,onHelp}){
   if(['task','brief','learn','case','watch','guided'].includes(cmd))go(cmd);
  }
  function press(key){
+  if(stage==='access'){
+   if(!disabled()&&access?.press(key)){
+    paint();
+    const el=app.querySelector(access.done?'[data-tutor="access-check"]':'.at-hint-key');
+    el?.focus({preventScroll:true});
+    el?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+   }
+   return;
+  }
   if(stage!=='guided'||!panel||disabled()||checkSimulation(ctx.task,panel))return;
   const next=transitionSimulation(ctx.task,panel,key);
   showClue=false;
@@ -247,19 +298,31 @@ export function createLessonTutor({app,paint,board,disabled,onHelp}){
   const target=event.target.closest('[data-demo],[data-tutor]');
   if(!target||!ctx||target.disabled)return;
   event.preventDefault();
+  if(target.dataset.tutor==='pointer'){
+   savePointer(!pointerOn());
+   target.setAttribute('aria-pressed',String(pointerOn()));point();return;
+  }
   if(target.dataset.demo){if(demo){demo.act(target.dataset.demo);remember();paint();}return;}
   void action(target.dataset.tutor);
  }
  app.addEventListener('click',click);
  function afterPaint(){
+  dismissPointer();dismissPointer=()=>{};
   const study=app.querySelector('[data-tutor-page],.at-toolbar');
   document.body.classList.toggle('at-studying',!!study&&focus);
   if(disabled())return;
+  if(stage==='access'&&access?.next){
+   const el=app.querySelector('[data-tutor-page="access"] [data-training-key]:not(:disabled)');
+   if(el)el.classList.add('coach-key','at-hint-key');
+  }else if(stage==='access'&&reviewAccess&&study){
+   accessReadout(study)?.classList.add('at-readout','at-hint-key');
+  }
   if(stage==='guided'&&hint&&!showClue){
    const el=[...app.querySelectorAll('[data-training-key]:not([disabled])')].find(e=>e.dataset.trainingKey===hint.key);
    if(el){const d=el.closest('details');if(d)d.open=true;el.classList.add('coach-key');}
   }
   voice.activate(app);
+  if(ctx?.session.mode==='lesson')point();
  }
  return {present,toolbar,support,leave,afterPaint,press,get showHelp(){return showHelp;},get active(){return stage!=='task';}};
 }

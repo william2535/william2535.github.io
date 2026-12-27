@@ -127,7 +127,12 @@ function mount(root,start,onChange,library,audition){
    actions.push('toggle','remove');
   }else if(outdated){
    ui.download.textContent='Update recording';
-   status(error||(!online()?'A revised recording is available. Connect to update your previous download.':'A revised recording is available. Update for the latest audio.'),error?'error':'');
+   if(info.playablePrevious){
+    ui.toggle.setAttribute('aria-checked',String(!!info.selected));
+    const state=info.selected?'Saved audio plays on matching slides.':'Saved audio is switched off.';
+    status(error||state+(online()?' Update for the latest narration.':' Connect to update.'),error?'error':'saved');
+    actions.push('toggle');
+   }else status(error||(!online()?'A revised recording is available. Connect to update your previous download.':'A revised recording is available. Update for the latest audio.'),error?'error':'');
    actions.push(online()?'download':'retry','remove');
   }else if(loading&&!info){
    status('Checking course audio…');
@@ -218,7 +223,7 @@ function mount(root,start,onChange,library,audition){
   let change;
   try{
    if(cmd==='download'){await recordings.download(key);change=true;}
-   else if(cmd==='toggle'){await recordings.select(key,enable);change=enable;}
+   else if(cmd==='toggle'){await recordings.select(key,enable,info?.playablePrevious);change=enable;}
    else if(cmd==='confirm'){await recordings.remove(key);change=false;}
    else if(cmd==='cancel'){await recordings.cancel(key);if(ticket===sequence)notice='Download cancelled.';}
   }catch(err){

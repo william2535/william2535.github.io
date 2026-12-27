@@ -12,6 +12,12 @@
 .vap-panel .vap-state{color:#e4e1d2;font-size:12px;gap:3px 14px}
 .vap-panel .vap-state:not(:empty){padding:2px 2px 6px}
 .vap-panel .vap-roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.vap-panel .vap-access{display:flex;flex-wrap:wrap;gap:8px 20px;padding:12px;border:1px solid #ffe03559;border-radius:10px;background:#ffe03509;line-height:1.35}
+.vap-panel .vap-access strong,.vap-panel .vap-access small{width:100%}
+.vap-panel .vap-access span{white-space:nowrap}
+.vap-panel .vap-access span[aria-current=true]{color:var(--vap-gold);outline:1px solid currentColor;outline-offset:4px;border-radius:3px}
+.vap-panel .vap-access small{color:#d4d4cf;font-size:13px}
+.vap-panel .vap-access kbd{font:700 1.15em ui-monospace,monospace;letter-spacing:.09em;color:var(--vap-gold)}
 .vap-panel .vap-roles button[data-ak],.vap-panel .vap-actions button[data-ak],.vap-panel .vap-shortcuts summary{appearance:none;min-height:42px;min-width:0;border:1px solid #ffffff35;background:#ffffff09;box-shadow:none;border-radius:8px;padding:7px 8px;color:#e3e3df;font:650 13px/1.2 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;text-align:center}
 .vap-panel .vap-roles button[data-ak][aria-pressed=true]{background:#f2f1ec1a;color:white;border-color:#ffffff79}
 .vap-panel .vap-actions button[data-ak]{flex:1 1 116px}
@@ -20,21 +26,3 @@
 .vap-panel button[data-ak].vap-target{color:#111410;background:var(--vap-gold);border-color:#fff2a3;outline:2px solid #ffdb29;outline-offset:1px;box-shadow:0 0 12px #ffda3977;position:relative;z-index:1;opacity:1}
 @media(prefers-reduced-motion:no-preference){.vap-panel button[data-ak].vap-target{animation:vap-cue 1.7s ease-in-out infinite}}
 @keyframes vap-cue{50%{box-shadow:0 0 19px #ffda39aa;outline-color:#ffe03577}}
-
-/* Narration-synchronised pointer. Its model and leader are out of layout,
-   never receive taps and never reveal an independent task answer. */
-.vap-tutor-pointer{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:visible}
-.vap-tutor-pointer[hidden]{display:none}
-.vap-tutor-leader{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.vap-tutor-leader path{fill:none;stroke:#ffe039;stroke-width:2.3;stroke-linecap:round;stroke-dasharray:5 4;filter:drop-shadow(0 0 2px #000)}
-.vap-tutor-leader circle{fill:#ffe039;stroke:#131411;stroke-width:1.3}
-.vap-tutor-avatar{position:absolute;top:0;left:0;width:36px;height:36px;border-radius:12px;box-shadow:0 2px 12px #0007;transition:transform .3s ease-out}
-.vap-tutor-avatar svg{width:100%;height:100%;display:block}
-.fa-tutor-toggle{padding:0!important;margin:0!important;min-height:0!important;border:0!important;background:none!important;box-shadow:none!important;flex:none;line-height:0;cursor:pointer}
-.fa-tutor-toggle[aria-pressed=false]{opacity:.55}
-@media(prefers-reduced-motion:reduce){.vap-tutor-avatar{transition:none}}
-
-@media(prefers-reduced-motion:no-preference){
- .vap-tutor-pointer:not([hidden]) .vap-tutor-avatar{animation:vap-tutor-arrive .36s ease-out both}
- @keyframes vap-tutor-arrive{from{transform:translate(var(--tutor-x,0),0);opacity:.35}to{transform:translate(var(--tutor-x,0),var(--tutor-y,0));opacity:1}}
-}

@@ -1,6 +1,6 @@
 import {assessmentCard} from './academy-achievement.mjs';
 import {teachingCadence} from './academy-cadence.mjs';
-import {drawTutorPointer} from './academy-pointer.mjs';
+import {teachPointer,pointerOn,savePointer,lessonStops,lessonTiming,tutorIcon as tutor} from './academy-pointer.mjs';
 import {captureStudyScroll,restoreStudyScroll} from './academy-scroll.mjs';
 import {panelRecordingId,recordingSlot} from './academy-recording-route.mjs';
 import {tourButton} from './academy-photo.mjs';
@@ -14,7 +14,6 @@ const stages={intro:'Brief',lesson:'Learn',watch:'Watch',guided:'Together',solo:
 const button=(cmd,label,kind='',disabled=false)=>`<button type="button" data-fa="${cmd}" class="fa-btn ${kind}" ${disabled?'disabled':''}>${label}</button>`;
 const pad=n=>String(n).padStart(2,'0');
 const medal=`<svg class="fa-medal" aria-hidden="true" viewBox="0 0 96 96"><path fill="#ff953b" d="M19 83l12-36 21 9-12 37-8-13zm58 0L65 47l-21 9 12 37 8-13z"/><circle cx="48" cy="38" r="34" fill="#ffda24"/><circle cx="48" cy="38" r="27" stroke="#fff6a6" stroke-width="3" fill="none"/><path d="m34 38 9 9 19-19" stroke="#171001" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const tutor=`<svg class="fa-tutor" aria-hidden="true" viewBox="0 0 48 48"><rect width="48" height="48" rx="16" fill="#ffde31"/><path d="M10 20q14-15 28 0v13H10Z" fill="#171821"/><rect x="12" y="15" width="24" height="21" rx="9" fill="#171821"/><path stroke="white" stroke-width="3" stroke-linecap="round" d="M19 22v2m10-2v2"/><path stroke="#ffde31" fill="none" stroke-width="2" stroke-linecap="round" d="M21 29q3 3 6 0"/><path d="M13 16a11 10 0 0 1 22 0Z" fill="#fff9de"/><path d="M10 16h28M24 7v5" fill="none" stroke="#b77400" stroke-width="3" stroke-linecap="round"/></svg>`;
 import {tutorVoice as voice} from './academy-voice.mjs';
 export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,initial,save,deck,resume}){
  const model=createCurriculum(course,modules,adapter);
@@ -27,19 +26,19 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
  let p=structuredClone(initial),session=()=>model.session(p),lesson=()=>session()?.academy;
  let overview=!resume||!lesson(),focus=!overview,playing=false,timer=0,alive=true,previousCaption='',message='',spoken='',lcd='',reward='',audioInfo='',saving=0,problem='';
  let peek=false,compare=1,review=null,refresher=null;
- let hintOpen=false,displayUntil=0;
- let pointerEnabled=true,pointerArea='',pointerCaption='',pointerAllowed=false;
- try{pointerEnabled=localStorage.getItem('findr.academy.tutor-pointer.v1')!=='off';}catch{}
+ let hintOpen=false,displayUntil=0,entry=null,watchKey=0;
+ let pointerEnabled=pointerOn(),clearPointer=()=>{},cue;
  function updatePointer(){
-  drawTutorPointer(page.querySelector('.vap-panel'),{area:pointerArea,caption:pointerCaption,speaking:voice.speaking,allowed:pointerEnabled&&pointerAllowed&&!document.querySelector('.av-dialog[open]')});
+  clearPointer();
+  clearPointer=pointerEnabled&&cue?teachPointer(page.querySelector('.vap-panel'),cue):()=>{};
  }
  function togglePointer(){
   pointerEnabled=!pointerEnabled;
-  try{localStorage.setItem('findr.academy.tutor-pointer.v1',pointerEnabled?'on':'off');}catch{}
+  savePointer(pointerEnabled);
   const button=page.querySelector('[data-fa="pointer"]');if(button){button.setAttribute('aria-pressed',String(pointerEnabled));button.title=pointerEnabled?'Tutor pointer on':'Tutor pointer off';}
   updatePointer();
  }
- function resetView(){peek=false;compare=1;review=null;hintOpen=false;displayUntil=0;}
+ function resetView(){peek=false;compare=1;review=null;hintOpen=false;displayUntil=0;entry=null;watchKey=0;}
  function saveProgress(earned=false){
   const n=++saving;
   // No mutation of a snapshot after queuing. A failed compare-and-set never
@@ -122,23 +121,27 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
   <div class="av-recording-slot" data-voice-dock data-reserved="${voice.on&&voice.recorded}"></div><small class="av-stable-status" data-av-status data-reserved="${voice.on}" data-recorded="${voice.recorded}" role="status"></small>${audioInfo?`<p class="fa-info" role="status">${esc(audioInfo)}</p>`:''}
   ${refresher?'<div class="ps-mode">Quick refresher · Ungraded</div>':`<div class="fa-track fa-stages">${Object.entries(stages).map(([id,label],i)=>`<div ${id===a.stage?'aria-current="step"':''}><i><span style="width:${i<=Object.keys(stages).indexOf(a.stage)?100:0}%"></span></i>${label}</div>`).join('')}</div>`}`;
  }
- function schedule(plan,a){
+ function schedule(step){
   if(!playing)return;
-  const i=a.cursor,step=plan.steps[i];
-  if(!step){playing=false;return;}
+  if(!step?.key){playing=false;return;}
   const fresh=step.caption!==previousCaption;previousCaption=step.caption;
   const gate=teachingCadence({text:step.caption,repeated:!fresh,minimum:step.key==='display-finish'?4000:900,speed:voice.speed,narrated:voice.on});let last=performance.now();
   const tick=()=>{
    if(!alive||!playing)return;
-   const now=performance.now(),ready=gate({delta:now-last,busy:voice.busy,hidden:document.hidden,voiceOn:voice.on});last=now;
+   const now=performance.now(),ready=gate({delta:now-last,busy:voice.busy,speaking:voice.speaking,hidden:document.hidden,voiceOn:voice.on});last=now;
    if(!ready){timer=setTimeout(tick,100);return;}
    cursor(1);
   };
   timer=setTimeout(tick,100);
  }
  function cursor(delta){
-  const a=lesson(),end=model.plans[a.i].guided.steps.length;
+  const a=lesson(),plan=model.plans[a.i].guided,end=plan.steps.length;
+  const next=watchKey+delta;
+  if(next>=0&&next<adapter.access.watch(plan,a.cursor).length){
+   watchKey=next;draw();return;
+  }
   a.cursor=Math.min(end,Math.max(0,a.cursor+delta));
+  watchKey=delta<0?adapter.access.watch(plan,a.cursor).length-1:0;
   if(a.cursor===end){playing=false;a.seen=true;}
   store();
  }
@@ -156,6 +159,21 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
   const plan=model.plans[a.i][part],trace=a[part],before=plan.assess(trace);
   if(before.done)return;
   hintOpen=false;
+  // Practice digits are a local draft. Never save them or advance a checkpoint
+  // until the shared simulator keypad has accepted a complete fictional code.
+  if(entry){
+   const response=adapter.access.press(entry,key);
+   entry=response.gate;
+   if(entry){
+    if(entry.notice&&trackSetback(a,before,before,'rejected'))saveProgress();
+    draw();return;
+   }
+   if(response.role&&response.role!==before.panel.role)key='practice-role:'+response.role;
+   else if(key!=='demo-door'||before.panel.role==='al1'){draw();return;}
+  }else if(adapter.access){
+   entry=adapter.access.open(before.panel,key);
+   if(entry){message='';draw();return;}
+  }
   const after=plan.assess([...trace,key]),s=after.panel;
   if(adapter.signature(before.panel)===adapter.signature(s)){
    message=s.note||'That control hasn’t changed the panel. Check the prompt above the key.';
@@ -252,18 +270,19 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
   }
   if(cmd==='back'){
    if(part==='lesson'&&turnPage(a,m.lesson.length,-1)){move('lesson');}
-   else if(part==='watch'&&a.cursor>0){stop();cursor(-1);}
+   else if(part==='watch'&&(a.cursor>0||watchKey>0)){playing=false;cursor(-1);}
    else if(part==='watch')move('lesson');
    else if(part==='lesson')move('intro');
    return;
   }
   if(cmd==='watch'){move('watch');return;}
   if(cmd==='play'){if(playing){stop();draw(true);}else{playing=true;draw();}return;}
-  if(cmd==='replay'){stop();a.cursor=0;playing=true;store();return;}
-  if(cmd==='step'){stop();cursor(1);return;}
+  if(cmd==='replay'){stop();a.cursor=0;watchKey=0;playing=true;store();return;}
+  if(cmd==='step'){playing=false;cursor(1);return;}
   if(cmd==='practice'){move(session().index===0?'guided':'solo');return;}
   if(cmd==='undo'||cmd==='anchor'){
    peek=false;hintOpen=false;
+   if(entry){entry=null;draw();return;}
    const keys=a[part],before=plan[part].assess(keys);
    if(cmd==='undo')keys.pop();
    else keys.length=before.anchor;
@@ -282,6 +301,7 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
  }
  function draw(silent=false){
   clearTimeout(timer);
+  clearPointer();clearPointer=()=>{};cue=null;
   const a=refresher||lesson(),hadDetails=page.querySelector('.fa-source[open]');
   const keepScroll=!overview&&a&&root.dataset.stage===a.stage&&root.classList.contains('fa-focus')===focus?captureStudyScroll(root,{scroller:focus?root:null}):null;
   root.toggleAttribute('data-steady',!!keepScroll);
@@ -290,12 +310,12 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
   if(overview){
    root.classList.remove('ps-active');
    delete root.dataset.stage;root.removeAttribute("data-recording-unit");
-   pointerAllowed=false;page.innerHTML=index();return;
+   page.innerHTML=index();return;
   }
   const m=modules[a.i],plans=model.plans[a.i],stage=a.stage,demo=plans.guided;
   const practice=stage==='guided'||stage==='solo',independent=stage==='solo';
   let title='',body='',buttons='',extra='',hint='',area='',badge='',kicker=m.site,slide=m.lesson[a.slide];
-  let panel=demo.initial,highlight='',caption='',result,autoKey;
+  let panel=demo.initial,highlight='',caption='',result,autoKey,watchFrame;
   const forecast=stage==='lesson'&&a.predicting?decisionAt(a,m.lesson.length):stage==='recap'?review:null;
   let studioSpeech='',viewLabel='',helpHTML='',testHTML='';
   if(forecast!==null){
@@ -330,10 +350,11 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
    buttons=button('back','‹ Back')+(a.slide+1===m.lesson.length?button('watch','Show me →','fa-main'):button('slide',decisionAt(a,m.lesson.length)!==null?'What happens next? →':'Next →','fa-main'));
   }else if(stage==='watch'){
    const n=a.cursor,step=demo.steps[n];
-   panel=demo.frames[n];highlight=step?.key||'';area='lcd';
+   watchFrame=adapter.access.watch(demo,n)[watchKey];
+   panel=watchFrame.panel;highlight=watchFrame.key||'';area='lcd';
    kicker='Demonstration  ·  '+Math.min(n+1,demo.steps.length)+' / '+demo.steps.length;
    title=step?m.title:'Ready to take the controls?';
-   body=step?.caption||'You’ve seen the whole sequence. I’ll stay with you while you try it on the same panel.';
+   body=watchFrame.caption||'You’ve seen the whole sequence. I’ll stay with you while you try it on the same panel.';
    buttons=button('back','‹ Back')+button('replay','↻ Replay')+(step?button('play',playing?'Ⅱ Pause':'Play',playing?'fa-main fa-playing':'fa-main')+button('step','Next ›'):button('practice','Practise →','fa-main'));
    if(step)extra=button('practice',session().index===1?'Return to your job':'Try it yourself','fa-inline');
   }else if(practice){
@@ -362,14 +383,28 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
       <span>The screen goes blank while the lamps light. It returns automatically.</span>
       <i aria-hidden="true" style="animation-delay:${left-4000}ms"></i></div>`;
      studioSpeech='Watch the lamps. The screen will return automatically.';
-     timer=setTimeout(()=>{if(alive&&!overview&&lesson().stage===stage)actPanel(autoKey);},left);
+     const finishTest=()=>{
+      if(!alive||overview||lesson()?.stage!==stage)return;
+      if(voice.busy||document.hidden){timer=setTimeout(finishTest,150);return;}
+      actPanel(autoKey);
+     };
+     timer=setTimeout(finishTest,left);
     }
    }else badge=medal;
    buttons=done?button('submit',!a.seen?'Finish watching →':independent?'Quick check →':'Try the next job →','fa-main'):
     button('undo','Undo','',!a[stage].length)+button('anchor','Last checkpoint','',a[stage].length===result.anchor)+
     (independent?'':button('watch','Watch again','fa-light'));
    if(message&&!done)hint=message;
-   const help=!autoKey&&recovery(a,plans.guided,adapter,result,peek);
+   if(entry){
+    const plan=plans[stage];
+    const role=independent?null:plan.frames[plan.targets[result.group]]?.role;
+    const guide=adapter.access.guide(panel,entry,role);
+    panel=guide.panel;
+    body=adapter.access.instruction;
+    highlight=guide.key;
+    buttons=button('undo','Cancel entry');
+   }
+   const help=!entry&&!autoKey&&recovery(a,plans.guided,adapter,result,peek);
    if(help){
     panel=help.panel;
     extra=help.html+extra;
@@ -381,7 +416,7 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
     studioSpeech=[body,hint,help.summary].filter(Boolean).join(' ');
    }else peek=false;
    if(!done&&!peek&&hintReady(a)){
-    const clue=hintOpen?practiceHint(result,adapter):'';
+    const clue=hintOpen?(entry?adapter.access.hint:practiceHint(result,adapter)):'';
     helpHTML=hintControl(a,clue);
     if(clue)studioSpeech=clue;
    }
@@ -450,11 +485,18 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
   if(stage==='watch')spoken=body;
   if(practice&&!result.done)spoken=stage==='solo'&&a.i===modules.length-1?'':[body,hint].filter(Boolean).join('. ');
   if(studioSpeech)spoken=studioSpeech;
-  pointerArea=area||(stage==='intro'?'brand':'lcd');pointerCaption=[caption,body].join('\n');pointerAllowed=['intro','lesson','watch','guided'].includes(stage);
-  if(!silent&&!document.hidden)voice.speak(spoken);
+  // Never preview a prediction answer, independent task or assessment.
+  const teaching=stage==='lesson'&&(forecast===null||viewLabel!=='Watch closely');
+  if(teaching||stage==='intro'||stage==='watch'&&watchFrame?.key||stage==='guided'&&!result.done&&!peek){
+   const stops=teaching&&forecast===null?lessonStops[a.i]?.[a.slide]:
+    stage==='intro'&&a.i===0?['[data-plus-lamp="Power"]']:undefined;
+   const breaks=teaching&&forecast===null?lessonTiming[a.i]?.[a.slide]||[]:[];
+   cue={area:area||'lcd',caption:[caption,body].join('\n'),stops,breaks,voice,guided:stage==='guided'};
+  }
+  if(!silent&&!document.hidden)voice.speak(spoken);else voice.reattach?.();
   updatePointer();
   restoreStudyScroll(keepScroll,root);
-  if(stage==='watch')schedule(demo,a);
+  if(stage==='watch')schedule(watchFrame);
  }
  function click(e){
   const el=e.target.closest('[data-fa],[data-ak]');
@@ -464,18 +506,26 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
  }
  function keyboard(e){
   if(document.querySelector('.av-dialog[open]'))return;
-  if(e.key==='Escape'&&focus){action('focus');return;}
+  if(e.key==='Escape'&&focus&&!entry){action('focus');return;}
   if(document.querySelector(".av-dialog[open]")||overview||refresher||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('select')||!['guided','solo'].includes(lesson()?.stage))return;
-  const k=e.key,cmd=/^[0-9]$/.test(k)?'digit-'+k:/^F[1-4]$/.test(k)?k.toLowerCase():
+  if(entry&&e.key==='Enter'&&e.target.closest('a,button,summary'))return;
+  const k=e.key,cmd=entry?adapter.access.keyboard(k):
+   /^[0-9]$/.test(k)?'digit-'+k:/^F[1-4]$/.test(k)?k.toLowerCase():
    /^[a-zA-Z.+:]$/.test(k)?'letter:'+k.toUpperCase():({Backspace:'delete',ArrowLeft:'label-left',ArrowRight:'label-right'})[k];
   const el=cmd&&[...page.querySelectorAll('button[data-ak]')].find(x=>x.dataset.ak===cmd&&!x.disabled);
-  if(el){e.preventDefault();actPanel(cmd);}
+  if(el){
+   e.preventDefault();
+   // Once someone types, Enter should confirm the draft. The previously
+   // clicked door or digit may otherwise retain focus across all redraws.
+   if(entry&&cmd!=='enter'&&root.contains(e.target))e.target.blur?.();
+   actPanel(cmd);
+  }
  }
  function pause(){if(document.hidden){stop();if(alive)draw();}}
  root.addEventListener('click',click);
  root.addEventListener('change',e=>{if(e.target.matches('[data-fa-rate]')){voice.setSpeed(Number(e.target.value));draw();}});
- document.addEventListener('keydown',keyboard);document.addEventListener('visibilitychange',pause);window.addEventListener('findr-tutor-speaking',updatePointer);window.addEventListener('resize',updatePointer);
+ document.addEventListener('keydown',keyboard);document.addEventListener('visibilitychange',pause);
  draw();
- return {destroy(){alive=false;stop();voice.leave();document.body.classList.remove('fa-studying');
+ return {destroy(){alive=false;clearPointer();stop();voice.leave();document.body.classList.remove('fa-studying');
   document.removeEventListener('visibilitychange',pause);document.removeEventListener('keydown',keyboard);root.remove();}};
 }

@@ -45,6 +45,26 @@ const field=(s,screen,args={})=>move(s,screen,{args:{...s.args,...args}});
 const note=(s,msg)=>({...s,note:msg});
 const values={'input-fault':'input-fault',healthy:'healthy',fire:'fire',fault:'fault',mixed:'mixed',service:'service'};
 const pending=s=>s.onTest.length||s.masterOff||s.sectorOff.length||Object.values(s.loops).some(x=>x!=='complete')||s.response==='active';
+
+// Both front ends keep the keypad draft in memory. Only a confirmed practice
+// role goes into panel state, saved practice or the academy assessment trace.
+export const plusAccess={
+ choices:practiceAccessChoices(roleList).filter(r=>r.id!=='al1'),
+ keyboard:key=>/^\d$/.test(key)?'digit-'+key:({Backspace:'delete',Escape:'menu',Enter:'enter'})[key],
+ open(s,key){
+  if(pending(s))return null;
+  if(key==='demo-door'&&s.role==='al1'||this.choices.some(r=>key==='practice-role:'+r.id&&s.role!==r.id))return newPracticeAccess();
+  return null;
+ },
+ press(gate,key){
+  if(key==='menu'||key==='demo-door')return {gate:null,role:null};
+  const input=key.startsWith('digit-')?key.slice(-1):key==='delete'?'backspace':key;
+  const result=practiceAccessKey(gate,this.choices,input);
+  return result.role?{gate:null,role:result.role}:result;
+ },
+ // An open door reveals the keypad before any role has been granted.
+ preview:(s,gate)=>({...s,role:'al2',entry:gate})
+};
 const serviceReady=s=>s.scenario==='service'&&s.approved&&s.role==='al3';
 const clear=s=>!pending(s);
 const eventRows=(s,kind)=>kind==='history'?historical(s):
@@ -253,6 +273,11 @@ function press(s,k){
 const allLamps=['Fault','Power Fault','System Fault','Delay','Test','Disablement','Fire','Verify','Sounder','Routing active','Routing fault','Power'];
 const fireZones=s=>[...new Set(active(s).filter(e=>e.kind==='FIRE').map(e=>e.device?.zone))];
 function view(s){
+ if(s.entry?.locked){
+  const screen=practiceAccessScreen(s.entry,'Enter');
+  return {...view({...s,entry:null}),title:screen.heading,lines:screen.lines,softKeys:[],
+   note:s.entry.notice||'Type the fictional access code on the panel keyboard.'};
+ }
  const available=soft[s.screen]||[];
  let title='',lines=[];
  const a=active(s);
@@ -371,6 +396,8 @@ const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;
 // this exact fascia and the same reducer; only the event adapter differs.
 // No storage, timer, or document mutation happens here.
 export function plusKeyEnabled(s,id,v=view(s)){
+  if(s.entry?.locked)return /^digit-[0-9]$/.test(id)||['enter','delete','demo-door','menu'].includes(id);
+  if(id==='demo-door'||id.startsWith('practice-role:'))return !pending(s);
   if(id.startsWith('demo-strike:'))return s.role==='al3'&&s.onTest.includes(Number(id.slice(12)))&&!s.tested.includes(Number(id.slice(12)));
   if(id.startsWith('demo-scenario:')||id==='demo-reset')return !pending(s);
   if(['previous','next'].includes(id))return s.screen==='home'&&s.scenario==='fire';
@@ -410,7 +437,7 @@ export function renderPlusFascia(s,{key,single=false}={}){
 }
 export function renderVigilonPlus(content,requestedReport=''){
  let s=trainer.initialState(),timer,access=null;
- const choices=practiceAccessChoices(roleList).filter(r=>r.id!=='al1');
+ const choices=plusAccess.choices;
  try{s=trainer.savedPractice.restore(JSON.parse(localStorage.getItem(trainer.savedPractice.key)||'null'));}catch{}
  if(requestedReport){const r=openReport(trainer,s,requestedReport);if(r)s=r;}else s=press(s,'practice-role:al1');
  const key=(id,text,label=text,extra='')=>'<button type="button" data-plus-key="'+esc(id)+'" aria-label="'+esc(label)+'" '+extra+'>'+esc(text)+'</button>';
@@ -426,12 +453,13 @@ export function renderVigilonPlus(content,requestedReport=''){
   '<section class="scope"><h2>Practise documented menus</h2><p>Choose Customer practice for Info, clock and display test. Choose Engineering practice for zone test or the separate service bench. Unverified engineering branches remain references.</p><p><a class="button" href="../#training/field-gent-vigilon-plus-service">Start engineer & commissioning walkthrough →</a></p><ul>'+trainer.workflows.map(w=>'<li><strong>'+esc(w.label)+'</strong><p>'+esc(w.description)+'</p><button type="button" data-plus-example="'+esc(w.mapNode)+'">Load separate example →</button> · <a href="'+esc(w.sourceUrl||manual+'#page='+w.pdfPage)+'" target="_blank" rel="noopener noreferrer">Source p. '+w.pdfPage+'</a></li>').join('')+'</ul><p>Independent training representation; no manufacturer endorsement or physical-panel validation.</p></section></div>';
  const root=content.querySelector('.vigplus-shell');
  const safeSave=()=>{try{const payload=JSON.stringify(trainer.savedPractice.snapshot(s));if(localStorage.getItem(trainer.savedPractice.key)!==payload)localStorage.setItem(trainer.savedPractice.key,payload);}catch{}};
- const canKey=(id,v)=>access?.locked?(/^[0-9]$|^digit-[0-9]$/.test(id)||['enter','delete','demo-door','menu'].includes(id)):plusKeyEnabled(s,id,v);
+ const shown=()=>access?plusAccess.preview(s,access):s;
+ const canKey=(id,v)=>plusKeyEnabled(shown(),id,v);
  function paint(){
   if(!root.isConnected)return;
-  const v=view(s);
-  root.querySelector('[data-plus-outer]').hidden=s.role!=='al1';
-  root.querySelector('[data-plus-inner]').hidden=s.role==='al1';
+  const panel=shown(),v=view(panel);
+  root.querySelector('[data-plus-outer]').hidden=panel.role!=='al1';
+  root.querySelector('[data-plus-inner]').hidden=panel.role==='al1';
   root.querySelector('[data-plus-model]').value=s.variant;
   root.querySelector('[data-plus-model]').disabled=Boolean(pending(s));
   for(const el of root.querySelectorAll('[data-plus-title]'))el.textContent=v.displayTest?'':v.title;
@@ -441,8 +469,8 @@ export function renderVigilonPlus(content,requestedReport=''){
   for(const el of root.querySelectorAll('[data-plus-zone]'))el.dataset.active=String(v.fireZones.includes(Number(el.dataset.plusZone)));
   for(const el of root.querySelectorAll('[data-plus-key]')){el.disabled=!canKey(el.dataset.plusKey,v);if(el.dataset.plusKey.startsWith('demo-scenario:'))el.setAttribute('aria-pressed',String(el.dataset.plusKey.slice(14)===s.scenario));}
   root.querySelector('[data-plus-note]').textContent=v.note;
-  root.querySelector('[data-plus-path]').textContent='Current: '+v.title+' · '+roleList.find(r=>r.id===s.role).label;
-  root.querySelector('[data-plus-tip]').textContent=plusTip(s);
+  root.querySelector('[data-plus-path]').textContent=access?'Enter a FINDR practice code':'Current: '+v.title+' · '+roleList.find(r=>r.id===s.role).label;
+  root.querySelector('[data-plus-tip]').textContent=access?'Use the fictional codes above the panel. Menu cancels entry.':plusTip(s);
   root.querySelector('[data-plus-edit-tools]').hidden=s.screen!=='label-edit';
   root.querySelectorAll('[data-plus-shortcut]').forEach(b=>{const q=shortcuts.find(x=>x[0]===b.dataset.plusShortcut);b.disabled=s.role==='al1'||q[3]==='al3'&&s.role!=='al3'||q[3]==='service'&&!serviceReady(s)||['label-edit','clock','display-test'].includes(s.screen);});
   root.querySelectorAll('.vp-cabinet [data-plus-key^="f"]').forEach(b=>{const label=v.softKeys[Number(b.dataset.plusKey.slice(1))-1];b.setAttribute('aria-label',b.dataset.plusKey.toUpperCase()+(label?' '+label:''));b.dataset.current=label||'';});
@@ -451,31 +479,50 @@ export function renderVigilonPlus(content,requestedReport=''){
   root.querySelector('[data-plus-service]').hidden=s.scenario!=='service';
   root.querySelector('[data-plus-ledger]').textContent='Master: '+(s.masterOff?'isolated':'normal')+' · Sectors: '+(s.sectorOff.join(', ')||'none')+' · Loop 1: '+s.loops[1]+' · Loop 2: '+s.loops[2]+' · Input: '+s.response+' · '+(s.verified?'Verified restored':'Not verified');
   if(access?.locked){
-   const screen=practiceAccessScreen(access,'Enter');
-   for(const el of root.querySelectorAll('[data-plus-title]'))el.textContent=screen.heading;
-   for(const el of root.querySelectorAll('[data-plus-lines]'))el.innerHTML=screen.lines.map(line=>'<p>'+esc(line)+'</p>').join('');
-   for(const el of root.querySelectorAll('[data-plus-soft]'))el.innerHTML='';
-   root.querySelector('[data-plus-note]').textContent=access.notice||'Type the fictional access code on the panel keyboard.';
    root.querySelector('[data-plus-model]').disabled=true;
    root.querySelectorAll('[data-plus-shortcut],[data-plus-example]').forEach(b=>b.disabled=true);
   }else root.querySelectorAll('[data-plus-example]').forEach(b=>b.disabled=false);
   safeSave();
  }
+ // Opening or closing the door hides the control that owned focus. Keep
+ // keyboard entry scoped to the visible cabinet, including after an error.
+ function focusCabinet(){
+  const cabinet=root.querySelector('.vp-cabinet:not([hidden])');
+  cabinet.tabIndex=-1;
+  cabinet.focus({preventScroll:true});
+ }
  function act(k){
   if(access?.locked){
-   if(k==='demo-door'||k==='menu'){access=null;s=press(s,'practice-role:al1');paint();return;}
-   const r=practiceAccessKey(access,choices,k.startsWith('digit-')?k.slice(-1):k==='delete'?'backspace':k);
-   access=r.gate;if(r.role){s=press(s,'practice-role:'+r.role);access=null;}paint();return;
+   const r=plusAccess.press(access,k);
+   access=r.gate;if(r.role)s=press(s,'practice-role:'+r.role);
+   paint();focusCabinet();return;
   }
-  if(k==='demo-door'&&s.role==='al1'){s=press(s,k);access=newPracticeAccess();paint();return;}
+  if(k==='demo-door'&&s.role==='al1'){access=plusAccess.open(s,k);paint();focusCabinet();return;}
   if(k==='demo-door'&&pending(s)){s=note(s,'Finish the simulated test and restore outstanding conditions before changing practice access.');paint();return;}
   const needsTimer=s.screen!=='display-test';s=press(s,k);paint();
+  if(k==='demo-door')focusCabinet();
   if(needsTimer&&s.screen==='display-test'){clearTimeout(timer);timer=setTimeout(()=>{if(root.isConnected&&s.screen==='display-test'){s=press(s,'display-finish');paint();}},4000);}
  }
  root.addEventListener('click',e=>{const example=e.target.closest('[data-plus-example]');if(example&&!example.disabled){if(pending(s)||['label-edit','clock','display-test'].includes(s.screen)||JSON.stringify(s.labels)!==JSON.stringify(s.savedLabels)||JSON.stringify(s.clock)!==JSON.stringify(s.savedClock)){s=note(s,'Finish or save current fictional practice before loading another example.');paint();return;}const next=openReport(trainer,{...home(s)},example.dataset.plusExample);if(next){s=next;paint();if(s.screen==='display-test'){clearTimeout(timer);timer=setTimeout(()=>{if(root.isConnected&&s.screen==='display-test'){s=press(s,'display-finish');paint();}},4000);}}return;}const shortcut=e.target.closest('[data-plus-shortcut]');if(shortcut&&!shortcut.disabled){s=plusShortcut(s,shortcut.dataset.plusShortcut);paint();return;}const el=e.target.closest('[data-plus-key]');if(el&&!el.disabled)act(el.dataset.plusKey);});
- 
+
  root.querySelector('[data-plus-model]').addEventListener('change',e=>act('demo-model-'+e.target.value));
- root.addEventListener('keydown',e=>{if(!e.target.closest('.vp-cabinet')||e.target.tagName==='SELECT')return;const k=s.screen==='label-edit'&&/^[a-z .:+-]$/i.test(e.key)?'letter:'+e.key.toUpperCase():s.screen==='label-edit'&&e.key==='ArrowLeft'?'label-left':s.screen==='label-edit'&&e.key==='ArrowRight'?'label-right':s.screen==='label-edit'&&e.key==='Enter'?'enter':/^F[1-4]$/.test(e.key)?e.key.toLowerCase():/^\d$/.test(e.key)?'digit-'+e.key:{Escape:'menu',Backspace:'delete',ArrowUp:'previous',ArrowDown:'next'}[e.key];if(k&&canKey(k,view(s))){e.preventDefault();act(k);}});
+ root.addEventListener('keydown',e=>{
+  if(!e.target.closest('.vp-cabinet')||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
+  if(access?.locked){
+   // A keyboard user may also Tab to a single physical control.
+   if(e.key==='Enter'&&e.target.closest('button'))return;
+   const key=plusAccess.keyboard(e.key);
+   if(key){e.preventDefault();act(key);}
+   return;
+  }
+  const editing=s.screen==='label-edit';
+  const k=editing&&/^[a-z .:+-]$/i.test(e.key)?'letter:'+e.key.toUpperCase():
+   editing&&e.key==='ArrowLeft'?'label-left':editing&&e.key==='ArrowRight'?'label-right':
+   e.key==='Enter'&&(editing||!e.target.closest('button'))?'enter':
+   /^F[1-4]$/.test(e.key)?e.key.toLowerCase():/^\d$/.test(e.key)?'digit-'+e.key:
+   {Escape:'menu',Backspace:'delete',ArrowUp:'previous',ArrowDown:'next'}[e.key];
+  if(k&&canKey(k,view(s))){e.preventDefault();act(k);}
+ });
  paint();
  if(s.screen==='display-test')timer=setTimeout(()=>{if(root.isConnected&&s.screen==='display-test'){s=press(s,'display-finish');paint();}},4000);
 }

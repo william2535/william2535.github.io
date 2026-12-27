@@ -1,7 +1,7 @@
 import {foundations} from './academy-plus-foundations.mjs';
 import {field} from './academy-plus-field.mjs';
 import {buildCourse} from './academy-engine.mjs';
-import {trainer,plusShortcut,plusTip} from './test-builds/gent-vigilon-plus.mjs?findr_release=0.47.55';
+import {trainer,plusShortcut,plusTip,plusAccess} from './test-builds/gent-vigilon-plus.mjs?findr_release=0.47.58';
 
 export const legacyId='field-gent-vigilon-plus-service';
 export const modules=[...foundations,...field];
@@ -23,6 +23,43 @@ function signature(s){
 }
 export const plus={
  initial:()=>trainer.initialState(),view:trainer.view,tip:plusTip,signature,
+ access:{
+  ...plusAccess,
+  instruction:'Use the number keys on the panel to enter the practice code for your role. Then press Enter.',
+  hint:'Read the four digits beside your role below the panel. Del takes off one digit. Enter confirms all four.',
+  // The checkpoint, rather than the intermediate door position, tells us
+  // which practice role this demonstration or guided task needs.
+  guide(panel,gate,role){
+   const choice=this.choices.find(c=>c.id===role);
+   const preview=this.preview(panel,gate);
+   if(!choice)return {panel:preview,key:''};
+   const {digits}=gate;
+   const key=!choice.code.startsWith(digits)?'delete':
+    digits===choice.code?'enter':'digit-'+choice.code[digits.length];
+   return {panel:{...preview,accessTarget:role},key};
+  },
+  // Preserve the original lesson cursor, prediction frames and assessment
+  // trace. A single access action can show several physical keys in Watch.
+  watch(plan,n){
+   const panel=plan.frames[n],step=plan.steps[n];
+   const frames=[{...step,panel}];
+   if(!step)return frames;
+   const door=step.key==='demo-door';
+   if(door&&plan.steps[n+1]?.key.startsWith('practice-role:'))return frames;
+   let gate=this.open(panel,step.key);
+   if(!gate)return frames;
+   const role=plan.frames[n+1].role;
+   if(!door)frames.length=0;
+   const caption=door&&step.caption!==plan.steps[n+1]?.caption?this.instruction:step.caption;
+   const choice=this.choices.find(c=>c.id===role);
+   for(let i=0;i<=choice.code.length;i++){
+    const frame=this.guide(panel,gate,role);
+    frames.push({...frame,caption});
+    gate=this.press(gate,frame.key).gate;
+   }
+   return frames;
+  }
+ },
  // Both open practice roles can run the same visual test. Keep L1 distinct
  // so opening and closing the door are still required. No other job changes.
  practiceSignature:(s,exercise)=>signature(s.role==='al3'&&
