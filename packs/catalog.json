@@ -1,0 +1,242 @@
+{
+ "cast-zfp": {
+  "title": "C-TEC CAST ZFP · Z41/CA",
+  "bytes": 8234197,
+  "sha": "051180dee05c90c0b1fb9fdac961bfc5cdaf25977cf388e90302797550b7d737",
+  "lines": 301
+ },
+ "mxpro5-mx5404": {
+  "title": "Advanced MxPro 5 · MX-5404",
+  "bytes": 13538309,
+  "sha": "af80a17b909e399087e06321c7175f2142472f9cda53bb35f88779bf603100f2",
+  "lines": 587
+ },
+ "cf3000": {
+  "title": "Eaton / Cooper CF3000 · UK touchscreen",
+  "bytes": 7388339,
+  "sha": "0c8809ef6475c238932b40e9ef560fe1df29501278429efc8291566b3b575eae",
+  "lines": 269
+ },
+ "simplex-4100es-colour": {
+  "title": "Simplex 4100ES · Color ES Touch Screen",
+  "bytes": 7341714,
+  "sha": "04569c3c99966dd33490633a665dd98bf2a8465b6e270733081ae671be3787d5",
+  "lines": 263
+ },
+ "taktis": {
+  "title": "Kentec Taktis · touchscreen",
+  "bytes": 8019587,
+  "sha": "e2fad010f813d40b5e6e6ee311d45d136a465405ee55e401e1ad690560c9aebc",
+  "lines": 251
+ },
+ "sentri-one": {
+  "title": "Gent SenTRI ONE · five-key panel",
+  "bytes": 11424892,
+  "sha": "e42f3800733f496d0159a15386e0a8598220729d2fa948a9b7f94aaa205d574f",
+  "lines": 493
+ },
+ "main-galaxy-dimension": {
+  "title": "Honeywell Galaxy Dimension · Mk7 LCD",
+  "bytes": 6955282,
+  "sha": "30bb93619fb4f8961d0d4fa9033c4b4e8a248c30cd6ec5c61fa7a859952571cc",
+  "lines": 263
+ },
+ "main-texecom-premier-elite": {
+  "title": "Texecom Premier Elite 48 · LCD",
+  "bytes": 6692773,
+  "sha": "b1cc07e2a4b0ecfc5d01085bdc3aea01f52d1727f5c22e40e39fbe5c6665d1ee",
+  "lines": 272
+ },
+ "main-scantronic-ion": {
+  "title": "Eaton / Scantronic i-on40H+ · installer v6",
+  "bytes": 6575360,
+  "sha": "80aa81e635a2210804212a089570aafa257ce9a830a09425f3f19e2c93e1e0a7",
+  "lines": 265
+ },
+ "main-orisec-cp": {
+  "title": "Orisec CP-25 / CP-50 · LCD",
+  "bytes": 6816774,
+  "sha": "7785029ccc89e4b8671b1c542e158273e6b2ad3f8259c017fca0c5f3eda7ed28",
+  "lines": 257
+ },
+ "main-menvier-mseries": {
+  "title": "Menvier M750 / M800 · M-Series LCD",
+  "bytes": 7233579,
+  "sha": "c3536848d8c836989ebaf20feb7aeefb10244154615fa92b0afedce1f2c3f2d3",
+  "lines": 299
+ },
+ "main-pyronix-enforcer": {
+  "title": "Pyronix Enforcer V11 · LCD",
+  "bytes": 6754575,
+  "sha": "c6635582ceafae05562953f9c08078487f6c7b4cd12988421968149b25849028",
+  "lines": 273
+ },
+ "main-ade-accenta-optima": {
+  "title": "ADE / Honeywell Accenta G4 / Optima · LCD",
+  "bytes": 6922618,
+  "sha": "b0af3e533514cc685e61e6b3cee80f6971381c5c166ed8393baae59a8552334b",
+  "lines": 265
+ },
+ "main-risco-lightsys2": {
+  "title": "RISCO LightSYS2 · UK LCD",
+  "bytes": 6657106,
+  "sha": "4512d547268d799244a20eac49b630aa9c1a151eb2b0640f5dfd7bee91efce9b",
+  "lines": 261
+ },
+ "main-hkc-quantum70": {
+  "title": "HKC Quantum70 · V4 LCD",
+  "bytes": 6571354,
+  "sha": "80ce2d9dce7b9519d786a2d2e333eaad0c7e3b9d10bcca6cd8828324273434d6",
+  "lines": 283
+ },
+ "main-ctec-cfp": {
+  "title": "C-TEC CFP Standard · eight-zone",
+  "bytes": 6929910,
+  "sha": "7d1fd1fd3684be21c432836584972813dc8be74317ae198e221a4ba2d9060594",
+  "lines": 217
+ },
+ "main-kentec-sigma-cp": {
+  "title": "Kentec Sigma CP · K11080M2",
+  "bytes": 6703473,
+  "sha": "9fb4d5322b6737f8df1a67b3c513b58376612d27a17368f4c982002699e097f0",
+  "lines": 218
+ },
+ "main-gent-nano": {
+  "title": "Gent Nano · V3.xx",
+  "bytes": 8445511,
+  "sha": "a9889c1871f7da721850cf134f22d351959a52c22339f4fe605efe4489ca0c55",
+  "lines": 305
+ },
+ "main-ctec-xfp": {
+  "title": "C-TEC XFP502/X · 32-zone Apollo",
+  "bytes": 7035523,
+  "sha": "1401cce49e54f386f875878505ccb431b0716229b38ef8b7d9db2ce709a3f1bc",
+  "lines": 261
+ },
+ "main-fike-twinflex": {
+  "title": "Fike TWINFLEXpro² · eight-zone",
+  "bytes": 7098681,
+  "sha": "656ecb0af00351f73eef378af32667ebf10f7fd9eed7a418f2c7b92b4412ef2b",
+  "lines": 277
+ },
+ "main-minerva-mx": {
+  "title": "Tyco MINERVA MX · firmware 5.0",
+  "bytes": 7662805,
+  "sha": "3851522855d52c10459945976f259935ea6dcb863435ad1c4fe44158009e22d6",
+  "lines": 297
+ },
+ "main-gent-vigilon": {
+  "title": "Gent Vigilon · VIG1-24 / VIG1-72",
+  "bytes": 7341249,
+  "sha": "1860e282c0737802729ff5a5bf7045581b34ddf8f2ae88b1877ace8ad9543e70",
+  "lines": 316
+ },
+ "field-cast-zfp-diagnostics": {
+  "title": "CAST ZFP: Read the Engineering Reports",
+  "bytes": 8465447,
+  "sha": "9953dfc04a669239c3e5096be2b15792587a0d229a35b07dbb48f1c3a7c76aed",
+  "lines": 268
+ },
+ "field-cast-zfp-service": {
+  "title": "CAST ZFP: Walk Test & Service Workflows",
+  "bytes": 15784330,
+  "sha": "e46db7024b8d539c64399d44c08a8923c1e6f5d3ae7eb8ea0e41143c98c30337",
+  "lines": 642
+ },
+ "field-gent-vigilon-service": {
+  "title": "Gent Vigilon: Walk test, logs and device labels",
+  "bytes": 12669567,
+  "sha": "b19aca5ace6da4b95da4329848b6e10b0ec535d468ca32414c9fae62d70f814e",
+  "lines": 518
+ },
+ "field-simplex-color-system-info": {
+  "title": "Simplex 4100ES: Card Status and Revisions",
+  "bytes": 7202977,
+  "sha": "80454bedc854b16d794b44252ba5d16e3647447cfb7dcfdd26cf846d04f2a54f",
+  "lines": 261
+ },
+ "field-gent-vigilon-plus-academy": {
+  "title": "Gent Vigilon Plus",
+  "bytes": 20757145,
+  "sha": "693452874905ecec1f399df7eb14b470cfec287b1e5d25b0ffd6ee5bfad113ce",
+  "lines": 706
+ },
+ "general-eml": {
+  "title": "Emergency lighting (EML)",
+  "bytes": 1562456,
+  "sha": "95cad64adeeea6fcaf210c0c7a87853c0f2e03f8d41b78bd55af114f80b36b75",
+  "lines": 31
+ },
+ "general-extinguishers": {
+  "title": "Portable fire extinguishers",
+  "bytes": 1654013,
+  "sha": "7432c83c1b7af0429900dd8ac39c34e44944329b8c0aa352596e8776eb4162a2",
+  "lines": 31
+ },
+ "standards": {
+  "title": "British Standards revision",
+  "bytes": 16817899,
+  "sha": "65ed3fbe5ab853fe95d4621596332caff76e109a2cdbbf2433b2068a37e933a4",
+  "lines": 669
+ },
+ "bafe": {
+  "title": "BAFE revision",
+  "bytes": 6092490,
+  "sha": "878398cd7b8d5eb86d79466972ffaaa6313a1dd669c2bada0e99d1e58e6a9973",
+  "lines": 336
+ },
+ "ssaib": {
+  "title": "SSAIB revision",
+  "bytes": 5338427,
+  "sha": "db82c730636ee28627459e8f8ac0d1e8424fa094d771d4439ec5d3279cbb19bd",
+  "lines": 335
+ },
+ "epa-fess-practice-access": {
+  "title": "Access Control and Door Entry",
+  "bytes": 7864816,
+  "sha": "792e71803210ef552ca8bcbc4baa5cfe50c52e44fdde96611de44942d60fae6e",
+  "lines": 201
+ },
+ "epa-fess-practice-cctv": {
+  "title": "Video Surveillance Systems",
+  "bytes": 10192476,
+  "sha": "1fe896510680ca27b27fab7b0e3b62bda4e3c767b2cd418b704734b3ea6c0cd7",
+  "lines": 268
+ },
+ "epa-fess-practice-env": {
+  "title": "Environmental Questions",
+  "bytes": 11939046,
+  "sha": "ca95e88b85f75d077f6ad4c17ddcd86067974da44321380e87cc7f0dffc4a691",
+  "lines": 286
+ },
+ "epa-fess-practice-fire": {
+  "title": "BPEC Fire mock",
+  "bytes": 26970734,
+  "sha": "d5ded8229b64f9d430e858525721e41a47f0bb2fa4add6bac0a2a8c63c3d0ff8",
+  "lines": 453
+ },
+ "epa-fess-practice-security": {
+  "title": "BPEC Security mock",
+  "bytes": 26308700,
+  "sha": "23dd97bac141e3647ab35ca901fb4b15bd9c50ced311ada057618f2ed84771a7",
+  "lines": 451
+ },
+ "epa-fess-practice-intruder": {
+  "title": "Intruder and Hold-up Systems",
+  "bytes": 25809711,
+  "sha": "ebc81e4990e9cf1cfb674db02dbc37d44c90f018bab5f734d3372d5e67eafb81",
+  "lines": 369
+ },
+ "epa-fess-practice-combined": {
+  "title": "BPEC Fire and Security mock",
+  "bytes": 25417325,
+  "sha": "874bdd038040b56d23858a3c51ea39d8c5b7e7e863e7e15b9608ea72805bd5bb",
+  "lines": 450
+ },
+ "epa-advanced-fess-health-safety": {
+  "title": "Advanced FESS Health & Safety",
+  "bytes": 13211191,
+  "sha": "2a9d182e743b5018734f87c8ec98838724575a35fea1a5423c2524db0ccfb6dc",
+  "lines": 286
+ }
+}
