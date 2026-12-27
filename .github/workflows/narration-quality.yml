@@ -47,7 +47,6 @@ jobs:
       - name: Set up pinned speech and transcription dependencies
         run: |
           set -euo pipefail
-          command -v ffmpeg
           python3 -m venv .venv
           .venv/bin/pip install -q -r studio/quality-requirements.txt
       - name: Audit original clips and re-record only improved takes

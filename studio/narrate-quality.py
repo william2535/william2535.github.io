@@ -55,8 +55,16 @@ def asr_model():
   assert sha(p.read_bytes())==digest,name
  return WhisperModel(str(root.resolve()),device='cpu',compute_type='int8',cpu_threads=int(os.environ.get('FINDR_ASR_THREADS','3')))
 def decode(b):
- import numpy as np
- pcm=np.frombuffer(subprocess.check_output(['ffmpeg','-v','error','-f','mp3','-i','pipe:0','-f','f32le','-ar','16000','-ac','1','pipe:1'],input=b),dtype=np.float32)
+ # PyAV is already a pinned transcriber dependency. Standard hosted
+ # runners do not necessarily have an ffmpeg executable in PATH.
+ import av,numpy as np
+ samples=[]
+ with av.open(io.BytesIO(b),mode='r',format='mp3') as container:
+  resample=av.AudioResampler(format='fltp',layout='mono',rate=16000)
+  for frame in container.decode(audio=0):
+   samples.extend(f.to_ndarray().reshape(-1) for f in resample.resample(frame))
+  samples.extend(f.to_ndarray().reshape(-1) for f in resample.resample(None))
+ pcm=np.concatenate(samples) if samples else np.empty(0,dtype=np.float32)
  if not 0<len(pcm)<16000*180 or not np.isfinite(pcm).all():raise ValueError('Invalid audio')
  return pcm
 ONES='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split()
