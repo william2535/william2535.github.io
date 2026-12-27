@@ -1,3 +1,4 @@
+import {mountPanelGuides,guideDock} from './panel-guides.mjs';
 import {withNativePracticeAccess,nativeAccessLines} from './native-practice-access.mjs';
 import {openReport,reportFor} from '../main-menu-paths.mjs';
 import {mountMx5MenuFinder,mx5FinderButton} from './mx5-menu-finder.mjs?findr_release=0.46.94';
@@ -2611,6 +2612,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     ${t.beginNativeAccess?`<details class="lab-access-bar native-practice-codes"><summary>FINDR practice codes</summary><p>Training-only codes. Use the physical panel controls to enter them. To change access, return to the normal status screen and press the panel’s Back / Esc key.</p><dl>${t.nativeAccessChoices.map(r=>`<div><dt>${esc(r.label)}</dt><dd><kbd>${r.code}</kbd></dd></div>`).join('')}</dl><small>${t.nativeAccessSpec.digits?'Enter digits directly or use the navigation keys.':'Use the physical +/− or up/down keys to change the selected digit, then Next/right to move.'} Confirm with the actual select key.</small></details>`:t.roles?.length?`<div class="lab-access-bar"><label for="lab-access-role">Practice access mode</label>
       <select id="lab-access-role" data-lab-role>${t.roles.map(role=>`<option value="${esc(role.id)}"${role.id===state.role?' selected':''}>${esc(role.label)} mode</option>`).join('')}</select>
       <small>Switches the practice menus and actions. No real access code required.</small></div>`:''}
+    ${!readback&&!handover&&!thenNow?guideDock:''}
     <div class="player${mx?' mx-player':id3?' id3-player':dx?' dx-player':zp?' zp3-player':st?' sentri-player':mx4?' mx4-player':duo?' duo-player':cpa?' cpa-player':cfp?' cfp-player':haes?' haes-player':cast?' cast-zfp-player':xfp?' xfp-player':pearl?' pearl-player':pr65?' pr65-player':axis?' axis-en-player':twin?' tf-player':id2?' id2-player':p63?' p63-player':d20?' d20-player':p61?' p61-player':xt2?' xt2-player':m690?' m690-player':s98?' s98-player':vr8?' r8p-player vr8-player':r8p?' r8p-player':emin?' emin-player':sl10?' sl10-player':t5?' t5-player':o40?' o40-player':ag4?' ag4-player':air?' ag4-player air-player':co125?' co125-player':(pplus||pnano)?' pax-player':exg?' exgo-player':cf3?' cf3-player':ca104?' care104-player':se105?' se105-player':ax106?' axis106-player':hk107?' hik107-player':ho108?' hoch108-player':sp109?' spc109-player':gf110?' gfe110-player':em111?' ems111-player':fc112?' fc112-player':dh113?' dahua113-player':zt114?' zeta114-player':ap115?' ampac115-player':ai116?' aip116-player':bo117?' bosch117-player':ds118?' sprite118-player':cy119?' cygnus119-player':fl120?' firelite120-player':es121?' est121-player':kf122?' kfp122-player':fm123?' fermax123-player':si124?' siemens124-player':ni126?' nittan126-player':hw127?' hrde127-player':ty128?' tyco128-player':vi129?' videx129-player':ax130?' axis130-player':sv132?' svr132-player':aj133?' ajax133-player':be134?' bell134-player':vp135?' vis135-player':po136?' pot136-player':xt137?' xts137-player':hk138?' hkc138-player':es139?' ess139-player':sk140?' sk140-player':mir141?' mir141-player':ade142?' ade142-player':gw143?' gw143-player':ats144?' ats144-player':iq145?' iq145-player':apex146?' apex146-player':dmp147?' dmp147-player':ultra148?' ultra148-player':ac149?' ac149-player':esp150?' esp150-player':vs151?' vs151-player':lyn152?' lyn152-player':pa153?' pa153-player':cd154?' cd154-player':far155?' far155-player':aba156?' aba156-player':rad157?' rad157-player':nap158?' nap158-player':tds159?' tds159-player':fen160?' fen160-player':acc161?' acc161-player':sal162?' sal162-player':cas163?' cas163-player':nex164?' nex164-player':pac165?' pac165-player':ven166?' ven166-player':eat167?' eat167-player':tak168?' tak168-player':insp169?' insp169-player':''}"><section class="board${mx?' mx-board':''}" aria-label="Practice panel">
       ${mx ? mxproFascia() : id3 ? id3000Fascia() : dx ? morleyFascia() : zp ? zp3Fascia() : st ? sentriFascia() : mx4 ? mx4Fascia() : duo ? duonetFascia() : cpa ? cpaFascia() : cfp ? cfpFascia() : haes ? haesFascia() : cast ? castZfpFascia() : xfp ? castXfpFascia() : pearl ? pearlFascia() : pr65 ? protec6500Fascia() : axis ? axisEnFascia() : twin ? twinflexFascia() : id2 ? id2000Fascia() : p63 ? protec6300Fascia() : d20 ? dimension20Fascia() : p61 ? protec6100Fascia() : xt2 ? xt2ManagerFascia() : m690 ? ts690Fascia() : s98 ? scantronic9930Fascia() : (r8p || vr8) ? veritasR8PlusFascia(vr8) : emin ? euroMiniFascia() : sl10 ? sterlingFascia() : t5 ? ts510Fascia() : o40 ? orisec40kFascia() : (ag4 || air) ? agility4Fascia(air) : co125 ? comelit125Fascia() : pplus ? net2PlusFascia() : pnano ? net2NanoFascia() : exg ? exgoFascia() : cf3 ? cf3000Fascia() : ca104 ? careAssistFascia() : se105 ? simplex105Fascia() : ax106 ? axis106Fascia() : hk107 ? hik107Fascia() : ho108 ? hoch108Fascia() : sp109 ? spc109Fascia() : gf110 ? gfe110Fascia() : em111 ? ems111Fascia() : fc112 ? fc112Fascia() : dh113 ? dahua113Fascia(t) : zt114 ? zeta114Fascia(t) : ap115 ? ampac115Fascia(t) : ai116 ? aip116Fascia(t) : bo117 ? bosch117Fascia(t) : ds118 ? sprite118Fascia(t) : cy119 ? cygnus119Fascia(t) : fl120 ? firelite120Fascia(t) : es121 ? est121Fascia(t) : kf122 ? kfp122Fascia(t) : fm123 ? fermax123Fascia(t) : si124 ? siemens124Fascia(t) : ni126 ? nittan126Fascia(t) : hw127 ? hrde127Fascia(t) : ty128 ? tyco128Fascia(t) : vi129 ? videx129Fascia() : ax130 ? axis130Fascia() : sv132 ? svr132Fascia(t) : aj133 ? ajax133Fascia(t) : be134 ? bell134Fascia() : vp135 ? vis135Fascia() : po136 ? pot136Fascia() : xt137 ? xts137Fascia() : hk138 ? hkc138Fascia() : es139 ? ess139Fascia() : sk140 ? sk140Fascia() : mir141 ? mir141Fascia() : ade142 ? ade142Fascia() : gw143 ? gw143Fascia() : ats144 ? ats144Fascia() : iq145 ? iq145Fascia() : apex146 ? apex146Fascia() : dmp147 ? dmp147Fascia() : ultra148 ? ultra148Fascia() : ac149 ? ac149Fascia() : esp150 ? esp150Fascia() : vs151 ? vs151Fascia() : lyn152 ? lyn152Fascia() : pa153 ? pa153Fascia() : cd154 ? cd154Fascia() : far155 ? far155Fascia() : aba156 ? aba156Fascia() : rad157 ? rad157Fascia() : nap158 ? nap158Fascia() : tds159 ? tds159Fascia() : fen160 ? fen160Fascia() : acc161 ? acc161Fascia() : sal162 ? sal162Fascia() : cas163 ? cas163Fascia() : nex164 ? nex164Fascia() : pac165 ? pac165Fascia() : ven166 ? ven166Fascia() : eat167 ? eat167Fascia() : tak168 ? tak168Fascia() : insp169 ? insp169Fascia() : `${modelPhoto(t).replace('<img','<img class="fascia"')}
       <div class="lcd" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -2840,6 +2842,10 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
   }
 
   if(!atomicPractice){applyReport();if(freshNative&&t.beginNativeAccess)state=t.beginNativeAccess(state);}
+  const guide=mountPanelGuides(content,t,()=>state);
+  // The renderer also probes the reducer to detect disabled controls.
+  // Only actual input events can advance the hint.
+  const panelPress=key=>{guide?.pressed(key);return t.press(state,key);};
   const refreshMx5Search=mx?mountMx5MenuFinder(content,()=>state.role):()=>{};
   const paint = ()=>{
     for(const b of content.querySelectorAll('button[data-native-gate]')){const x=JSON.parse(b.dataset.nativeGate);b.disabled=x.disabled;b.tabIndex=x.tab;if(x.aria===null)b.removeAttribute('aria-disabled');else b.setAttribute('aria-disabled',x.aria);delete b.dataset.nativeGate;}
@@ -3059,8 +3065,9 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       else if(!screen.displayTest&&sentriDisplayTimer){clearTimeout(sentriDisplayTimer);sentriDisplayTimer=0;}
       for (const [key,label] of [['menu-select',screen.legend[0]],['quit',screen.legend[1]]]) {
         const btn=content.querySelector(`[data-key="${key}"]`);
-        btn.setAttribute('aria-label',label||'Inactive soft key');
-        btn.setAttribute('aria-disabled',String(!label));
+        const gateKey=t.beginNativeAccess&&key==='quit'&&['status','reference'].includes(state.screen)&&!state.weekly&&!state.zoneTests?.length;
+        btn.setAttribute('aria-label',label||(gateKey?'Quit · practice access':'Inactive soft key'));
+        btn.setAttribute('aria-disabled',String(!label&&!gateKey));
       }
     }
     if (mx || id3 || dx || zp || st || mx4 || duo || cpa || haes || cast || xfp || pearl || pr65 || axis || twin || id2 || p63 || d20 || p61 || xt2 || m690 || s98 || r8p || vr8 || emin || sl10 || t5 || o40 || ag4 || air || exg || cf3 || ca104 || se105 || ax106 || hk107 || ho108 || sp109 || gf110 || em111 || fc112 || dh113 || zt114 || ap115 || ai116 || bo117) content.querySelector('[data-cursor-label]').textContent = cursorLabel
@@ -3579,7 +3586,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
         }
       }
     }
-
+    guide?.paint();
   };
   if(insp169){
     lcd.addEventListener('change',event=>{
@@ -3691,6 +3698,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     const key = event.target.closest('button');
     if (key?.dataset.key && key.getAttribute('aria-disabled')!=='true') {
       if(atomicPractice&&atomicState!=='ready'&&benchMutation(key.dataset.key))return;
+      guide?.pressed(key.dataset.key);
       if(ty128){
         const retain=key===document.activeElement&&(lcd.contains(key)||key.dataset.key==='demo-main');
         const next=t.press(state,key.dataset.key);
@@ -3851,6 +3859,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
           row.setAttribute('aria-pressed',String(row.dataset.key==='event-'+state.selected));
         }
         lcd.querySelector('[data-key="inspect"]').setAttribute('aria-disabled',String(!state.selected));
+        guide?.paint();
         return;
       }
       paint();
@@ -3863,8 +3872,9 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
         },2000);
       }
     }
-    else if (haes && key?.dataset.haesKey) { state=t.press(state,key.dataset.haesKey);paint(); }
+    else if (haes && key?.dataset.haesKey) { state=panelPress(key.dataset.haesKey);paint(); }
     else if (key?.hasAttribute('data-reset')) {
+      guide?.stop();
       if(readback){
         readbackLog=readbackDevice=null;readbackFeedback='';
         content.querySelector('[data-readback-form]').reset();
@@ -3913,41 +3923,41 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
   if(hw127)content.querySelector('.hrde127-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||(event.key==='Enter'&&event.target.closest('button')))return;
     const key={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Escape:'esc',Enter:'sel'}[event.key];
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(si124)content.querySelector('.siemens124-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
     const key={ArrowUp:'up',ArrowDown:'down',ArrowRight:'right',ArrowLeft:'back',Escape:'back'}[event.key];
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(kf122)content.querySelector('.kfp122-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||(event.key==='Enter'&&event.target.closest('button')))return;
     const key={ArrowUp:'up',ArrowDown:'down',Enter:'press',Escape:'back'}[event.key];
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(es121)content.querySelector('.est121-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||(event.key==='Enter'&&event.target.closest('button')))return;
     const key={ArrowUp:'previous',ArrowDown:'next',Escape:'back',Enter:'enter'}[event.key];
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(fl120)content.querySelector('.firelite120-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||(event.key==='Enter'&&event.target.closest('button')))return;
     const key={Escape:'esc',Enter:'enter',ArrowUp:'up',ArrowDown:'down'}[event.key]||(/^[0-9]$/.test(event.key)?'digit-'+event.key:'');
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(ai116)content.querySelector('.aip116-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
     const key={ArrowUp:'up',ArrowDown:'down',Escape:'cancel'}[event.key]||(/^[0-9]$/.test(event.key)?'digit-'+event.key:'');
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(ap115)content.querySelector('.ampac115-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
     const key=/^[0-9]$/.test(event.key)?'digit-'+event.key:{ArrowLeft:'previous',ArrowRight:'next',Escape:'back'}[event.key];
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(zt114)lcd.addEventListener('keydown',event=>{
     const key={ArrowUp:'up',ArrowDown:'down',Escape:'back'}[event.key];
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(dh113)lcd.addEventListener('change',event=>{
     const field=event.target.dataset.dahua113Field;
@@ -3971,32 +3981,32 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || (event.key==='Enter' && event.target.closest('button'))) return;
     const physical = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Escape:'esc',Enter:'enter',m:'menu'}[event.key]
       || (/^[0-9]$/.test(event.key) ? 'digit-' + event.key : '');
-    if (physical) {event.preventDefault();state=t.press(state,physical);paint();}
+    if (physical) {event.preventDefault();state=panelPress(physical);paint();}
   });
   if(fc112)content.querySelector('.fc112-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||(event.key==='Enter'&&event.target.closest('button')))return;
     const key={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Escape:'escape',Enter:'enter'}[event.key]||(/^[0-9]$/.test(event.key)?'key-'+event.key:'');
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(em111)content.querySelector('.ems111-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||(event.key==='Enter'&&event.target.closest('button')))return;
     const key={ArrowUp:'one',ArrowRight:'two',ArrowDown:'three',ArrowLeft:'four',Escape:'four',Enter:'select'}[event.key];
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(gf110)content.querySelector('.gfe110-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||(event.key==='Enter'&&event.target.closest('button')))return;
     const key={Enter:'enter',Escape:'back'}[event.key];
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(sp109)content.querySelector('.spc109-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||(event.key==='Enter'&&event.target.closest('button')))return;
     const key={ArrowUp:'up',ArrowDown:'down',Enter:'select',Escape:'exit'}[event.key];
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(ho108)content.querySelector('.hoch108-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
     const key={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Escape:'exit'}[event.key];
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(hk107)content.querySelector('.hik107-case').addEventListener('change',event=>{
     const field=event.target.dataset.hik107Field;
@@ -4009,116 +4019,116 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
   if(ca104)content.querySelector('.care104-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||(event.key==='Enter'&&event.target.closest('button')))return;
     const key={ArrowUp:'up',ArrowDown:'down',ArrowRight:'right',Enter:'select'}[event.key];
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(cf3)content.querySelector('.cf3-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey)return;
     const key={ArrowUp:'up',ArrowDown:'down'}[event.key];
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(exg)content.querySelector('.exgo-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey)return;
     const key={ArrowUp:'up',ArrowDown:'down'}[event.key];
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(ag4||air)content.querySelector('.ag4-panda').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||(event.key==='Enter'&&event.target.closest('button')))return;
     const key={ArrowUp:'older',ArrowLeft:'older',ArrowDown:'newer',ArrowRight:'newer',Enter:'enter',Escape:'back'}[event.key];
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(o40)content.querySelector('.o40-cabinet').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||(event.key==='Enter'&&event.target.closest('button')))return;
     const key={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'enter',Escape:'back'}[event.key];
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(t5)content.querySelector('.t5-cabinet').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey)return;
     const key=/^[0-8]$/.test(event.key)?'digit-'+event.key:event.key==='Escape'?'digit-0':'';
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(sl10)content.querySelector('.sl10-shell').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey)return;
     const key={ArrowUp:'up',ArrowDown:'down',Escape:'func'}[event.key];
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(emin)content.querySelector('.emin-shell').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||(event.key==='Enter'&&event.target.closest('button')))return;
     const key={a:'a',b:'b',c:'c',d:'d',enter:'yes',escape:'no'}[event.key.toLowerCase()];
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(r8p||vr8)content.querySelector('.r8p-shell').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey)return;
     const key=/^[0-7]$/.test(event.key)?'digit-'+event.key:event.key==='Escape'?'reset-view':event.key.toLowerCase()==='p'?'prog-test':'';
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(s98)content.querySelector('.s98-shell').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||(event.key==='Enter'&&event.target.closest('button')))return;
     const key={1:'older',3:'newer',5:'five',9:'nine',Escape:'exit-log',Enter:'timestamp'}[event.key];
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(m690)content.querySelector('.m690-shell').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||(event.key==='Enter'&&event.target.closest('button')))return;
     const key={a:'a',b:'b',c:'c',2:'two',9:'nine',enter:'ent',escape:'esc'}[event.key.toLowerCase()];
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(p61)content.querySelector('.p61-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||(event.key==='Enter'&&event.target.closest('button')))return;
     const key={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Escape:'back',Enter:'enter'}[event.key];
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(d20)content.querySelector('.d20-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||(event.key==='Enter'&&event.target.closest('button')))return;
     const key={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'enter',Escape:'back',x:'back',
       0:'zero',1:'one',2:'two',3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight',9:'nine'}[event.key];
     if(['zero','nine'].includes(key)&&!content.querySelector('.d20-case [data-key="'+key+'"][aria-disabled="false"]'))return;
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(p63)content.querySelector('.p63-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||(event.key==='Enter'&&event.target.closest('button')))return;
     const key={ArrowLeft:'previous',ArrowRight:'next',ArrowUp:'previous',ArrowDown:'next',Enter:'select',Escape:'menu',m:'menu'}[event.key];
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(id2)content.querySelector('.id2-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||(event.key==='Enter'&&event.target.closest('button')))return;
     const physical={ArrowUp:'up',ArrowDown:'down',Escape:'back',Enter:'select'}[event.key]
       ||(/^[0-9]$/.test(event.key)?'digit-'+event.key:'');
-    if(physical){event.preventDefault();state=t.press(state,physical);paint();}
+    if(physical){event.preventDefault();state=panelPress(physical);paint();}
   });
   if (id3) content.querySelector('.id3-enclosure').addEventListener('keydown',event=>{
     if (event.altKey||event.ctrlKey||event.metaKey||(event.key==='Enter'&&event.target.closest('button'))) return;
     const physical = {ArrowUp:'older',ArrowDown:'newer',ArrowLeft:'left',ArrowRight:'right',Escape:'back',
       Enter:'select','*':'search-mode'}[event.key]
       || (/^[0-9]$/.test(event.key)?'digit-'+event.key:'');
-    if(physical){event.preventDefault();state=t.press(state,physical);paint();}
+    if(physical){event.preventDefault();state=panelPress(physical);paint();}
   });
   if (dx) content.querySelector('.dx-enclosure').addEventListener('keydown',event=>{
     if (event.altKey||event.ctrlKey||event.metaKey||(event.key==='Enter'&&event.target.closest('button'))) return;
     const physical={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'select',Escape:'back'}[event.key]
       || (/^[0-9]$/.test(event.key)?'digit-'+event.key:'');
-    if(physical){event.preventDefault();state=t.press(state,physical);paint();}
+    if(physical){event.preventDefault();state=panelPress(physical);paint();}
   });
   if (zp) content.querySelector('.zp3-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||(event.key==='Enter'&&event.target.closest('button')))return;
     const physical={ArrowUp:'up',ArrowDown:'down',Enter:'enter',Escape:'back',Home:'home',m:'menu',F1:'f1'}[event.key]
       || (/^[0-9]$/.test(event.key)?'digit-'+event.key:'');
-    if(physical){event.preventDefault();state=t.press(state,physical);paint();}
+    if(physical){event.preventDefault();state=panelPress(physical);paint();}
   });
   if (haes) content.querySelector('.haes-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||(event.key==='Enter'&&event.target.closest('button')))return;
     const key={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Escape:'return',Enter:'enter'}[event.key];
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(pearl)content.querySelector('.pearl-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||(event.key==='Enter'&&event.target.closest('button')))return;
     const key={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Escape:'back',Enter:'select','*':'refresh',
       c:'clear',t:'change-tab',1:'one',2:'two',3:'three'}[event.key]||(/^\d$/.test(event.key)?'digit-'+event.key:'');
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(axis)content.querySelector('.axis-en-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||(event.key==='Enter'&&event.target.closest('button')))return;
     const key={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Escape:'esc',Enter:'enter',m:'menu'}[event.key]
       ||(/^\d$/.test(event.key)?'digit-'+event.key:'');
-    if(key){event.preventDefault();state=t.press(state,key);paint();}
+    if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(practiceSite){
     content.querySelector('[data-site-open]').addEventListener('click',()=>{

@@ -1,0 +1,81 @@
+/* Common to the standalone keypad, fire panel and test-bench pages. */
+body button.fqr-launch[data-quick-guides]{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ min-height:44px;width:auto;max-width:100%;margin:0;padding:10px 15px;
+ background:#ffdf49;color:#161306;border:1px solid #ffeb96;border-radius:13px;
+ font:750 15px/1.2 system-ui,sans-serif;letter-spacing:normal;text-transform:none;
+ box-shadow:0 3px 14px #fbc62410;cursor:pointer;touch-action:manipulation
+}
+body button.fqr-launch[data-quick-guides]:active{background:#ffed93}
+.fqr-launch svg,.fqr-picker label svg{display:block;width:18px;height:18px;flex:none}
+body:has(.fqr-picker[open]){overflow:hidden}
+body dialog.fqr-picker{
+ position:fixed;inset:0;margin:auto;box-sizing:border-box;padding:18px;max-width:none;
+ width:min(520px,calc(100vw - 20px));height:min(675px,88vh);height:min(675px,88dvh);
+ max-height:calc(100dvh - 26px);border:1px solid #ffffff2b;border-radius:22px;
+ background:#14151b;color:#f6f7fa;box-shadow:0 26px 110px #000b;overflow:hidden;
+ text-align:left;font:500 1rem/1.4 system-ui,sans-serif;letter-spacing:normal;color-scheme:dark
+}
+body dialog.fqr-picker[open]{display:flex;flex-direction:column;gap:12px}
+.fqr-picker::backdrop{background:#020307cf}
+body .fqr-picker *{box-sizing:border-box;min-width:0}
+body .fqr-picker header{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ position:static;inset:auto;min-height:0;padding:0;margin:0;
+ background:none;border:none;box-shadow:none;overflow-wrap:anywhere;flex:none
+}
+body .fqr-picker small{font:700 .77rem/1.35 system-ui;color:#84e6ce;letter-spacing:.015em;text-transform:none}
+body .fqr-picker header small{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+body .fqr-picker header h2{color:#fff;font:750 1.5rem/1.22 system-ui;margin:2px 0 0;padding:0;text-transform:none;letter-spacing:-.03em;outline:none}
+body .fqr-picker button{height:auto;min-height:44px;white-space:normal;margin:0;box-shadow:none;cursor:pointer;text-transform:none;letter-spacing:normal}
+body .fqr-picker header button{flex:none;padding:0;width:44px;min-width:44px;height:44px;border-radius:50%;border:1px solid #ffffff26;color:white;background:#292c35;font:400 27px/1 system-ui}
+body .fqr-picker label{display:flex;align-items:center;flex:none;gap:10px;margin:0;padding:0 12px;color:#ffdf49;background:#090a0f;border-radius:13px;border:1px solid #ffffff35}
+body .fqr-picker label:focus-within{border-color:#ffdf49}
+body .fqr-picker input[type=search]{appearance:none;display:block;margin:0;flex:1;padding:12px 0;min-height:46px;font:500 max(16px,1rem)/1.3 system-ui;background:none;color:white;box-shadow:none;border:0;outline:0}
+body .fqr-picker input::placeholder{color:#b4b8c5}
+body .fqr-picker p[role=status]{font:500 .84rem/1.35 system-ui;margin:0;color:#c1c6d1;flex:none}
+body .fqr-picker .fqr-results{min-height:0;overflow:auto;overscroll-behavior:contain;display:block;padding:2px;scroll-padding:4px}
+body .fqr-results button{width:100%;position:relative;display:grid;grid-template-columns:1fr;gap:3px;padding:13px 32px 13px 14px;color:#fff;text-align:left;background:#20232b;border:1px solid #ffffff18;border-radius:13px;font:500 1rem/1.3 system-ui;overflow-wrap:anywhere}
+body .fqr-results button+button{margin-top:8px}
+body .fqr-results button[data-fqr-result]:enabled:after{content:"";position:absolute;right:16px;top:calc(50% - 5px);width:8px;height:8px;transform:rotate(45deg);border:solid #ffdf49;border-width:2px 2px 0 0}
+body .fqr-results button:disabled{opacity:.72;cursor:default}
+body .fqr-results button strong{color:#fff;font:720 1.02rem/1.28 system-ui}
+body .fqr-results button span{font:500 .84rem/1.38 system-ui;color:#c6cbd6}
+body .fqr-results button.fqr-ref small{color:#afcaff}
+body .fqr-results button.fqr-more{padding:10px 12px;text-align:center;color:#ffdf49}
+body .fqr-results button:is(:hover,:focus-visible):enabled{background:#2b3038;border-color:#ffe773}
+body :is(.fqr-launch,.fqr-picker button):focus-visible{outline:2px solid #ffdf49;outline-offset:1px}
+@media(max-height:500px){
+ body dialog.fqr-picker[open]{padding:10px;gap:6px;height:95dvh}
+ body .fqr-picker header small,body .fqr-picker p[role=status]{display:none}
+}
+body .onsite-bar.fqr-bar{
+ display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:stretch;
+ padding:5px 0;background:#090a0d;gap:8px;margin:6px 0 10px
+}
+body .fqr-bar button[data-quick-guides]{padding:10px 6px}
+body .fqr-bar button[data-onsite=catalogue]{
+ padding:8px 5px;width:auto;min-width:0;background:#1a1e24;color:#cde7e2;border-radius:13px;
+ border:1px solid #ffffff25;text-transform:none;font:650 14px/1.25 system-ui;letter-spacing:normal
+}
+
+/* Only a live guide stays pinned. The key ring never intercepts touches. */
+.fqr-dock{display:flex;align-items:center;gap:8px;margin:12px auto;width:100%;min-width:0}
+.fqr-dock[data-state]{position:sticky;top:0;z-index:16;background:#0b0c10;padding:6px 0}
+.fqr-coach:not([hidden]){display:flex;flex:1;align-items:center;gap:5px;border:1px solid #78e5c950;border-radius:13px;background:#102621;color:#ecfffa;text-align:left;padding:7px 5px 7px 12px;min-width:0}
+.fqr-coach>div{min-width:0;flex:1;overflow-wrap:anywhere}
+.fqr-coach small,.fqr-coach strong{display:block;color:#9be9d8;font:650 .78rem/1.35 system-ui}
+.fqr-coach strong{color:#fff;font-size:1rem}
+body .fqr-dock button[data-fqr-stop]{border:0;background:transparent;color:inherit;width:42px;height:44px;font:400 24px/1 system-ui;padding:0}
+body button[data-fqr-next=true]{
+ outline:3px solid #ffdb32!important;outline-offset:2px!important;
+ box-shadow:0 0 0 2px #121415,0 0 0 7px #122228,0 0 18px 6px #ffcf4488!important;
+ scroll-margin:100px 12px 24px
+}
+.fqr-dock[data-state=reference]{position:static;align-items:start;flex-wrap:wrap}
+.fqr-dock[data-state=reference] .fqr-coach{flex-basis:100%}
+.fqr-dock[data-state=reference] strong{font:500 .92rem/1.45 system-ui}
+@media(max-width:600px){
+ body .fqr-dock[data-state]:not([data-state=reference]) button.fqr-launch{font-size:0;gap:0;min-width:44px;padding:8px}
+ .fqr-dock[data-state] .fqr-coach{max-height:30vh;overflow:auto}
+}

@@ -32,6 +32,10 @@ export function withNativePracticeAccess(t){
     if(!role||a.mode==='engineer'&&role.id!=='al3')return {...s,findrNativeAccess:{...a,digits:'0000',typed:'',cursor:0,notice:'Incorrect practice code. Try again.'}};
     if(active(s)||t.roleLocked?.(s))return {...s,findrNativeAccess:{...a,notice:'Finish the active practice test before changing access.'}};
     let base=clean(s);if(base.screen==='commissionPrompt')base=original(base,spec.back);
+    // The DX does not open its menu on selecting the same role twice.
+    // Re-enter only after a successful practice login from the idle display.
+    if(t.id==='morley-dimension-dx'&&base.screen==='normal'&&base.role===role.id&&role.id!=='al1')
+     base=original(base,'practice-role:al1');
     const next=original(base,'practice-role:'+role.id);
     return next.role===role.id?next:{...s,findrNativeAccess:{...a,notice:'This practice role is not available in the current exercise.'}};
    }
@@ -41,7 +45,7 @@ export function withNativePracticeAccess(t){
    return s;
   }
   if(!active(s)&&!t.roleLocked?.(s)){
-   if(k===spec.back&&status(s))return open(s);
+   if(k===spec.back&&(status(s)||t.id==='notifier-pearl'&&s.role==='al3'&&s.screen==='engineer'))return open(s);
    if(k===spec.ok&&s.screen==='commissionPrompt')return open(s,'engineer');
    if(k===spec.ok&&s.screen==='level1'){
     const v=t.view(s);if(v.matrix?.[v.selected?.[0]]?.[v.selected?.[1]]==='ENABLE CONTROLS')return open(s);

@@ -370,8 +370,10 @@ function finish(hint) {
 export function startHints(model,previous,nodeId,options={}) {
   const resolved=resolve(model,previous,nodeId,options);
   if(resolved.error)return {state:previous,hint:{status:'blocked',targetId:nodeId,targetLabel:model.rawById.get(nodeId)?.label||'Menu',message:resolved.error,nextKey:null,nextLabel:null,completedSteps:0,pressesTaken:0,totalSteps:0,remainingSteps:0,event:'none'}};
-  const state=setEmulatorRoot(model,previous,resolved.root.id),{goal,paths}=resolved;
-  model.config.runtime?.prepareHint?.({state,nodeId});
+  // Quick guides start at the actual LCD. Never change roles, discard a draft,
+  // initialise a demo report or leave a menu on behalf of the learner.
+  const state=options.fromCurrent?previous:setEmulatorRoot(model,previous,resolved.root.id),{goal,paths}=resolved;
+  if(!options.fromCurrent)model.config.runtime?.prepareHint?.({state,nodeId});
   const keys=planFrom(model,state,goal,paths);
   let hint={status:'active',targetId:nodeId,targetLabel:resolved.requestedLabel,destinationLabel:model.nodes[goal.nodeId]?.label||resolved.requestedLabel,
     rootId:resolved.root.id,rootLabel:resolved.root.label,activationLabel:hintKeyLabel(model,'enter'),goal,paths,prerequisite:resolved.prerequisite,reference:goal.reference,fallback:resolved.fallback,

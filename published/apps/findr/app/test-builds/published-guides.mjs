@@ -1,0 +1,229 @@
+import {practiceAccessChoices} from '../practice-access.mjs';
+
+// Physical keys only. A guide stops at the named menu, report or selection
+// screen, before applying a setting, starting a zone test or learning devices.
+const walk='walk test walktest zone test detector testing one man silent test';
+const history='history event log past events previous alarms historic records';
+const fault='faults trouble current warnings active faults';
+const clock='clock change set time date daylight savings';
+const disable='disabled points disablements isolations';
+const loop='detector loop devices map point addresses sensors';
+const guide=(id,title,keywords,detail,path,end=id,role='al2')=>({id,title,keywords,detail,path,end,role});
+const plus=[
+ guide('walk','Walk test a zone',walk,'Test/Eng → UserCode → Engineer → Test → Test. Stop at the On / Off choice.','f4 f4 enter f4 f2 f4','test-mode','al3'),
+ guide('history','Read historic events',history,'Info → Historic → event 1 → Enter. Browse the local event log.','f3 f2 digit-1 f2','history-report'),
+ guide('active','View active events',fault+' '+disable,'Info → Active → Enter. Check the current conditions on this panel.','f3 f1 f2','active-report'),
+ guide('device','Read a device label',loop+' device label name','Info → Label → Device. Stop at the address field.','f3 f4 f2 f3','device-entry'),
+ guide('zone','Read a zone label','zone names descriptions text','Info → Label → Zone. Stop at the zone number.','f3 f4 f2 f4 f1','zone-entry'),
+ guide('map','Find the loop map',loop,'Info → UserCode → Loop Map. Choose a loop on the panel.','f3 f4 f4 enter f3','loop-map'),
+ guide('clock','Find Set Clock',clock,'Set Up → UserCode → SetClock. No changes are saved.','f2 f4 enter f1'),
+ guide('labels','Modify labels','edit change names text rename device label','Set Up → UserCode → Modify → Label. Choose a label type.','f2 f4 enter f4 f1 f1','edit-label'),
+ guide('display','Find Display Test','LED lamp display LCD indicator test','Test/Eng → Disp Test. Stop before starting the display check.','f4','test-eng')
+];
+function advanced(five){
+ return [
+  guide('walk','Walk test without sounders',walk,'Test → Zones → Without Sounders. Stop at the zone list.','down enter enter enter','testZones'),
+  guide('history','Find the event log',history,'View → Log. Choose between the event lists and the alarm counter.',five?'enter down down enter down right enter':'enter right right right right enter','logOptions'),
+  guide('faults','Find zones in fault',fault,'View → Faults. Inspect the zones before opening a point.','enter right enter','faultZones'),
+  guide('inputs','View inputs','detectors sensors input status location devices','View → Inputs. Read the zone list for fitted inputs.',five?'enter down right enter':'enter down enter',five?'browseZones':'viewZones'),
+  guide('outputs','View outputs','output sounder circuits relay status','View → Outputs. Inspect the output list without operating anything.',five?'enter down right right enter':'enter down right enter',five?'browseZones':'viewZones'),
+  guide('panel','Read panel circuits','battery power charger voltage supply readings hardware',five?'View → Panel → Local hardware. Read the circuit values.':'View → Panel. Browse the circuit readings.',five?'enter down down enter enter enter':'enter down right right enter',five?'localHardware':'panelReport'),
+  guide('display','Find the display test','LED lamp indicator display LCD buzzer test','Test → Display. Stop on the highlighted option.','down enter right','testMenu'),
+  guide('clock','Find time and date',clock,five?'Tools → Change Time. Stop at the clock fields.':'Commission → Time/Date. Stop at the clock fields.',five?'down right right enter right right enter':'down right enter','clock',five?'al2':'al3'),
+  guide('loop','Read loop 1 devices',loop,'Commission → Loops → 1st Loop → View/Edit. Stop at the list.','enter enter enter','loopList','al3'),
+  ...(five?[
+   guide('disabled','Read disabled inputs',disable,'View → Disabled. Check which inputs are out of service.','enter down enter','disabledBenchView'),
+   guide('software','Find software versions','firmware software version panel about','View → Panel → Software. Select a component.','enter down down enter enter right enter','software'),
+   guide('meter','Open the loop meter','loop 1 meter electrical measurements','Commission → Loops → 1st Loop → Meter. Read the measurements.','enter enter down right enter','loopMeter','al3'),
+   guide('loop-history','Read loop history','loop 1 last activation last test point history','Commission → Loops → 1st Loop → History. Read recent point activity.','enter enter down enter','loopHistory','al3')
+  ]:[
+   guide('network','View the network','network nodes communications network status','View → Network. Inspect the panel network report.','enter down right right right enter','viewReport'),
+   guide('driver','Find loop driver readings','loop 1 voltage load driver current meter','Commission → Loops → 1st Loop → Driver. Read the simulated loop load.','enter enter down enter','driverReport','al3')
+  ])
+ ];
+}
+const morley=[
+ guide('walk','Set up a zone walk test',walk,'Test → Zones → Set-up Zone Tests. Check the zone state before changing it.','two three one','zoneState'),
+ guide('history','Read the event log',history,'View Mode → Log. Start at the most recent record.','five two','log'),
+ guide('faults','View current faults',fault,'View Mode → Faults. Check the current list.','five three','viewFaults'),
+ guide('devices','Read loop devices',loop,'View Mode → Devices. Browse stored addresses.','five one'),
+ guide('disabled','View disabled points',disable,'View Mode → Disabled. Read the stored disablements.','five four'),
+ guide('clock','Find the clock',clock,'Clock → Time or Date. Stop at the choice.','three'),
+ guide('volts','Read voltages','voltage supply battery power','View Mode → More → Voltages. Browse the readings.','five down seven'),
+ guide('version','Check software version','version firmware software revision','View Mode → More → Version. Read the software details.','five down eight'),
+ guide('count','Read alarm count','counter fire total number activations','View Mode → More → Alarm Count.','five down six'),
+ guide('test','Find lamp and LCD tests','LED lamp LCD buzzer display test','Test → LEDs or LCD. Stop at the test choices.','two','testMenu')
+];
+const pearl=[
+ guide('walk','Find a zone walk test',walk,'Start/End Tests → Zones. Stop at the zone list.','two one','test-zones'),
+ guide('history','Read the historic log',history,'View Status → Historic Log. Browse the stored entries.','digit-4 one','log'),
+ guide('status','Find device status',loop+' status analogue','View Status → Device Status. Stop at Select Loop.','digit-4 two','loop'),
+ guide('count','Read the alarm count','counter fire total number activations','View Status → Alarm Count.','digit-4 three'),
+ guide('clock','Find Set Clock',clock,'Set Clock → Enter Time. Stop before editing.','three','clock-time'),
+ guide('display','Find LCD Test','LCD display screen test','Start/End Tests → LCD. Stop before displaying the pattern.','two digit-5','lcd-start'),
+ guide('tests','Find lamp and buzzer tests','LED lamp sound buzzer test','Start/End Tests. Check the LED and buzzer options.','two','test-menu')
+];
+function sentri(s){
+ // Logs remember the last selected list even after returning to the main menu.
+ const cycles=n=>'cycle '.repeat(n);
+ const logs='menu-select '+cycles(s.type==='historic'?1:0)+'menu-select ';
+ const kinds=['fire','fault','disablement','test'];
+ const active=(kind)=>logs+cycles((kinds.indexOf(kind)-kinds.indexOf(s.active)+4)%4)+'menu-select menu-select';
+ const user='cycle menu-select ',loops=user+'cycle cycle cycle menu-select ';
+ return [
+  guide('walk','Find zone walk test',walk,'User → Zones → Test. Check the highlighted field without changing its value.',user+'cycle menu-select cycle cycle','zone-form'),
+  guide('weekly','Find the weekly fire test','weekly fire test call point routine','User → System → Weekly Test. Stop before starting the test.',user+'menu-select cycle cycle menu-select','weekly-menu'),
+  guide('history','Read the event log',history,'Logs → Historic → View. Browse the historic records.','menu-select '+cycles(s.type==='historic'?0:1)+'menu-select menu-select','historic-log'),
+  guide('faults','Read current faults',fault,'Logs → Active → Fault → View.',active('fault'),'fault-log'),
+  guide('disabled','Read current disablements',disable,'Logs → Active → Disablement → View.',active('disablement'),'disablement-log'),
+  guide('fire','Read current fires','fire log current fire alarm','Logs → Active → Fire → View.',active('fire'),'fire-log'),
+  guide('map','Find the loop map',loop,'User → Loop → Loop Map. Browse the installed points.',loops+'menu-select','loop-map'),
+  guide('status','Read loop status','loop status wiring total count installed','User → Loop → Status. Compare device count and wiring state.',loops+'cycle cycle menu-select','loop-status'),
+  guide('firmware','Read firmware versions','version firmware software revision','Engineering → System → Versions → Firmware.','cycle cycle cycle menu-select menu-select menu-select menu-select'),
+  guide('clock','Find the system clock',clock,'Settings → System → System Clock. Stop before editing.','cycle cycle menu-select menu-select menu-select'),
+  guide('display','Find the display test','lamp LED LCD test display','User → System. Stop at Display Test.',user+'menu-select','user-system')
+ ];
+}
+function duonet(s){
+ const engineer=s.role==='engineer',role=engineer?'engineer':'supervisor';
+ const top=engineer?'Engineer':'Supervisor',logs=engineer?'digit-1 enter ':'digit-3 enter ';
+ return [
+  guide('walk','Find Silent Test',walk,top+' → Test Modes → Silent Test. Stop at the practice zone list.',engineer?'digit-5 enter enter':'digit-6 enter enter','silent-'+role,role),
+  guide('history','Read the event log',history,'View Logs → Event Logs → All Events.',logs+'digit-5 enter enter','all',role),
+  guide('faults','Read current faults',fault,'View Logs → Current Faults. Check the present list.',logs+'down enter','active',role),
+  guide('disabled','View current disablements',disable,'View Logs → Current Disablements.',logs+'digit-3 enter','disabled',role),
+  guide('tests','View current tests','zones under test active tests','View Logs → Current Tests.',logs+'digit-4 enter','tests',role),
+  guide('warnings','Read current warnings','warning alerts issues','View Logs → Current Warnings.',logs+'enter','warnings',role),
+  guide('clock','Find time and date',clock,top+' → Set Time & Date. Stop before editing.',engineer?'digit-4 enter':'digit-5 enter','clock',role),
+  guide('find','Find a device',loop+' locate find device','Supervisor → Find Device. Browse the fictional points.','digit-8 enter','locate','supervisor'),
+  guide('schedule','Read day and night settings','day night mode timetable schedule','Supervisor → Day / Night Mode → View Day / Night settings.','digit-7 enter digit-4 enter','schedule','supervisor')
+ ];
+}
+const names=['zero','one','two','three','four','five','six','seven','eight','nine'];
+function digit(id,n){
+ return id==='morley-dimension-dx'||id==='notifier-pearl'&&'123'.includes(n)?names[n]:'digit-'+n;
+}
+function accessKeys(t,s,role){
+ const code=t.nativeAccessChoices.find(c=>c.id===role)?.code;
+ const spec=t.nativeAccessSpec,a=s.findrNativeAccess;
+ if(!code||a.mode==='engineer'&&role!=='al3')return null;
+ const keys=[];
+ if(spec.digits){
+  // A single cursor movement clears a partially typed numeric code.
+  if(!code.startsWith(a.typed))keys.push(spec.next);
+  const rest=keys.length?code:code.slice(a.typed.length);
+  for(const n of rest)keys.push(digit(t.id,n));
+ }else{
+  // MxPro 5 and SenTRI ONE use cursor keys on the practice access screen.
+  for(let i=0;i<code.length;i++){
+   const j=(i+a.cursor)%code.length;
+   const by=(Number(code[j])-Number(a.digits[j])+10)%10;
+   if(i)keys.push(spec.next);
+   for(let k=0;k<Math.min(by,10-by);k++)keys.push(by<=5?spec.up:spec.down);
+  }
+  while(keys.at(-1)===spec.next)keys.pop();
+ }
+ return [...keys,spec.ok];
+}
+function routeStart(t,state,role,root){
+ let s=state;
+ const keys=[],spec=t.nativeAccessSpec;
+ if(!spec)return null;
+ function follow(key){keys.push(key);s=t.press(s,key);}
+ // Use only the panel's own back key to leave other reports. Don't discard
+ // a draft, end an active test or switch the practice fixture.
+ for(let i=0;i<14;i++){
+  if(s.findrNativeAccess){
+   const code=accessKeys(t,s,role);
+   if(!code)return null;
+   for(const k of code)follow(k);
+   if(s.findrNativeAccess||s.role!==role)return null;
+  }
+  if(s.role===role){
+   if(s.screen===root){
+    if(t.id.startsWith('mxpro')&&(s.row||s.column)){follow('esc');follow('menu');}
+    if(t.id==='gent-sentri-one'&&s.menuOption){
+     for(let j=s.menuOption;j<4;j++)follow('cycle');
+    }
+    return s.screen===root?{keys,s}:null;
+   }
+   if(s.screen==='home'&&t.id.startsWith('mxpro')){follow('menu');continue;}
+   if(s.screen==='status'&&t.id==='gent-sentri-one'){follow('menu-select');continue;}
+   if(s.screen==='status'&&t.id==='notifier-pearl'){follow(s.fault?'change-tab':'select');continue;}
+  }
+  if(/clock|label|draft|textEdit|setupDate|learn|testExit|weekly-confirm|display-test/i.test(s.screen||'')||s.pointTest||s.walk?.running)return null;
+  if(s.screen==='zone-form'&&s.testDraft!==s.zoneTests.includes(s.zone))return null;
+  const previous=s;
+  follow(spec.back);
+  if(s===previous)return null;
+ }
+ return null;
+}
+// If the same panel state occurs halfway through a plan, start there
+// instead of asking the user to go back and repeat the same menu choices.
+// Check the entire fixture, not just the screen name or highlighted row.
+const sameState=(a,b)=>a.screen===b.screen&&a.role===b.role&&JSON.stringify(a)===JSON.stringify(b);
+function plusKeys(t,s,route){
+ if(['label-edit','clock','display-test'].includes(s.screen))return null;
+ const keys=[];
+ if(s.entry?.locked||s.role==='al1'||route.role==='al3'&&s.role!=='al3'){
+  if(s.onTest.length||s.masterOff||s.sectorOff.length||s.response==='active'||Object.values(s.loops).some(x=>x!=='complete'))return null;
+  // demo-door is the visible cabinet lock, never an access-level shortcut.
+  if(!s.entry?.locked){
+   if(s.role!=='al1')keys.push('demo-door');
+   keys.push('demo-door');
+  }
+  const code=practiceAccessChoices(t.roles).find(c=>c.id===route.role).code;
+  let entered=s.entry?.digits||'';
+  while(!code.startsWith(entered)){keys.push('delete');entered=entered.slice(0,-1);}
+  keys.push(...[...code.slice(entered.length)].map(n=>digit(t.id,n)),'enter','menu');
+ }else if(s.screen!=='root'){
+  if(s.screen!=='home')keys.push('menu');
+  keys.push('menu');
+ }
+ const plan=[...keys,...route.path.split(' ')];
+ if(s.entry?.locked||keys.includes('demo-door'))return plan;
+ let current=s;
+ for(let i=0;i<plan.length-1;i++){
+  current=t.press(current,plan[i]);
+  if(sameState(current,s))return plan.slice(i+1);
+ }
+ return plan;
+}
+const starts={
+ mxpro4:{al2:'main',al3:'commission1'},mxpro5:{al2:'main',al3:'commission1'},
+ 'gent-sentri-one':{al2:'menu'},'morley-dimension-dx':{al2:'userMenu'},
+ 'notifier-pearl':{al2:'main'},'fike-duonet':{supervisor:'supervisor',engineer:'engineer'}
+};
+const guides={
+ 'gent-vigilon-plus':()=>plus,mxpro4:()=>advanced(false),mxpro5:()=>advanced(true),
+ 'gent-sentri-one':sentri,'morley-dimension-dx':()=>morley,
+ 'notifier-pearl':()=>pearl,'fike-duonet':duonet
+};
+export function publishedGuides(t,state){
+ const rows=guides[t.id]?.(state)||[],roots=new Map(),result=[];
+ for(const route of rows){
+  const {role,path,...info}=route;
+  if(t.id==='gent-vigilon-plus'){
+   const keys=plusKeys(t,state,route);
+   if(keys)result.push({...info,keys});
+   continue;
+  }
+  if(!roots.has(role))roots.set(role,routeStart(t,state,role,starts[t.id][role]));
+  const start=roots.get(role);
+  if(!start)continue;
+  // These reducers are pure. Probe the specific navigation path for this
+  // fixture without dispatching anything or writing a panel state.
+  const keys=start.keys.slice();
+  let s=start.s;
+  for(const key of path.split(' ')){
+   const next=t.press(s,key);
+   if(next===s||next.screen===s.screen&&key.startsWith('digit-')&&next.cursor===s.cursor)continue;
+   if(keys.length&&sameState(s,state))keys.length=0;
+   keys.push(key);
+   s=next;
+  }
+  if(s.screen===route.end&&!s.findrNativeAccess)result.push({...info,keys});
+ }
+ return result;
+}

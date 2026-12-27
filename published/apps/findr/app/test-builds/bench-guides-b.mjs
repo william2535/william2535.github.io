@@ -1,0 +1,152 @@
+// Key IDs on the rendered practice controls, always starting from standby.
+// Scenario-only exercises stay in the written guides, with no synthetic key.
+export const benchB={
+ 'aiphone-gt-dmb-n':[
+  ['Browse the unit list','up','flat directory names search'],
+  ['Find unit 205','digit-2 digit-0 digit-5','flat number workshop directory']
+ ],
+ 'ajax-hub-2-jeweller':[
+  ['Read Hub 2 status','devices hub','devices battery connection power state']
+ ],
+ 'aritech-ats1110a-log':[
+  ['View all events','menu 3 1','history display logs'],
+  ['Inspect the latest event','menu 3 1 enter','log details'],
+  ['Read the previous event','menu 3 1 down','log older']
+ ],
+ 'autocall-4007es-trouble-log':[
+  ['Read the trouble log','menu trouble-log','fault history events'],
+  ['Read the alarm log','menu alarm-log','fire history events'],
+  ['Check software revisions','menu system-info software-revisions','version firmware system info']
+ ],
+ 'axis-a1001':[
+  ['View the door event log','event-log','history access card exit request']
+ ],
+ 'axis-s3008-mk-ii':[
+  ['Open recorded video','playback','playback timeline'],
+  ['Find the next recording','playback next','playback motion clip'],
+  ['Play the motion clip','playback next toggle','video playback']
+ ],
+ 'bell-system-bellagio':[
+  ['Call flat 27','digit-2 digit-7 bell','flat number apartment bell dial'],
+  ['Call reception','reception','concierge']
+ ],
+ 'came-bpt-xts-7ip':[
+  ['Check missed calls','calls','call register history log'],
+  ['Open video recordings','recordings','saved previews'],
+  ['Play the saved call','calls play-sample','video recording preview playback']
+ ],
+ 'entrotec-apex-type23':[
+  ['Call flat 27','2 7 call','dial apartment number'],
+  ['Cancel the call to flat 27','2 7 call cancel','end hang up']
+ ],
+ 'cygnus-smartnet-sn-cie20-a':[
+  ['View current faults','tab-faults','trouble list'],
+  ['Read other events','tab-other','messages'],
+  ['Check the on-test list','tab-on-test','test status']
+ ],
+ 'dahua-nvr2108hs-8p-s3':[
+  ['Search the maintenance log','maintenance log search','event history recorder']
+ ],
+ 'dedicated-micros-digital-sprite-2':[
+  ['Start slow review','play play','video clip recording playback'],
+  ['Step forward one frame','play pause forward','pause recording']
+ ],
+ 'dmp-xr550int-7872-events':[
+  ['Read the latest event','carousel-down events select lst','display events newest log history'],
+  ['Read the oldest event','carousel-down events select frst','display events first log history']
+ ],
+ 'eaton-xdetect-event-log':[
+  ['Open the event log','event-log view-log','history records'],
+  ['Filter for faults','event-log view-log filter-fault','event history fault log'],
+  ['Read system details','data-menu system-details','view data panel cards software']
+ ],
+ 'esser-iq8control-m':[
+  ['Inspect the fire message','f1 f4','status additional information alarm'],
+  ['Inspect the trouble message','down f1 f4','status fault information']
+ ],
+ 'faraday-mpc6000-history':[
+  ['Read event history','m4 m4 m4 m2','event log'],
+  ['Try the simulated lamp test','m4 m4 m4 m1','indicators lights led']
+ ],
+ 'ge-vigilant-vs2-history':[
+  ['Read all event history','menu enter enter enter enter','report event log lcd'],
+  ['View alarm history','menu enter enter down enter enter','fire report log'],
+  ['Read detector maintenance data','menu enter down down enter enter enter','reports dirty detectors']
+ ],
+ 'hikvision-ids7208hqhi-k2-4s':[
+  ['Open playback','playback','date camera timeline'],
+  ['Find the first recording','playback clip-0','sample video playback clip']
+ ],
+ 'hkc-securewave-10270-touch':[
+  ['Read the user log','yes','history events']
+ ],
+ 'honeywell-hrde4x4':[
+  ['Open timeline search','search down sel','choose date'],
+  ['Find the minute timeline','search down sel sel sel','time hour search'],
+  ['Play the first clip','search down sel sel sel sel','playback timeline recording']
+ ],
+ 'qolsys-iq-panel-2-plus-messages':[
+  ['Check alerts and alarms','open-center alerts','fault messages'],
+  ['View provider messages','open-center messages','message centre notices']
+ ],
+ 'radionics-d7024-history':[
+  ['Read recent history','history','event log'],
+  ['Find the earlier trouble','history nine','fault event log history']
+ ],
+ 'samsung-svr960c':[
+  ['Search by thumbnail','search open-thumbnail','channel time interval'],
+  ['Display the sample frames','search open-thumbnail search','thumbnail results'],
+  ['Play the selected clip','search open-thumbnail search enter','thumbnail video playback']
+ ],
+ 'ademco-accord-led-log':[
+  ['Read the zone log','0','activation history events led']
+ ],
+ 'castle-care-tech-1600-log':[
+  ['View the system log','3 0 hash','manager event history'],
+  ['Step into the time and date','3 0 hash 0','log record digits']
+ ],
+ 'cdvi-atrium-a22-events':[
+  ['Open detailed events','events detailed-view','history event log'],
+  ['Inspect the latest event','events detailed-view event-104 inspect','view event details']
+ ],
+ 'comelit-ultra-ut9270-directory':[
+  ['Find names beginning with RO','letter-R letter-O','name directory resident search']
+ ],
+ 'abacus-72-lcd-log':[
+  ['Read event history','3 1','view log'],
+  ['Check the zone description','3 1 1','event log descriptor location'],
+  ['Read the previous event','3 1 yes','older log history']
+ ],
+ 'honeywell-l5000-messages':[
+  ['Open stored messages','messages','message list'],
+  ['Play the first message','messages sample-0 play','recording playback']
+ ],
+ 'lynteck-nexus-8-log':[
+  ['Open the event log','yes','history'],
+  ['Read the next record','yes yes','history events log']
+ ],
+ 'napco-firelink-event-history':[
+  ['View recent panel events','history','event log history latest'],
+  ['Get full event history','history full','complete panel event log']
+ ],
+ 'paradox-esprit-646-troubles':[
+  ['Read trouble memory','tbl','fault history'],
+  ['Show only current troubles','tbl 2nd','active faults battery']
+ ],
+ 'paxton10-video-playback':[
+  ['Find the first motion recording','seek-motion','video timeline playback'],
+  ['Pause the recorded video','seek-motion toggle-play','playback motion'],
+  ['Open the date picker','choose-date','day calendar timeline']
+ ],
+ 'salto-space-cu4000-audit':[
+  ['Open the audit trail','audit-trail','monitoring events log'],
+  ['Find the source filter','audit-trail filter-source','audit trail workshop funnel'],
+  ['Find the operation filter','audit-trail filter-operation','audit trail activity funnel']
+ ],
+ 'tdsi-gardis-archived-events':[
+  ['Retrieve archived events','archive get','history event log get']
+ ],
+ 'ventcroft-firetrax-p8-lamps':[
+  ['Try the simulated lamp test','test-lamps','indicators led lights']
+ ]
+};

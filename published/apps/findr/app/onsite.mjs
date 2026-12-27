@@ -1,3 +1,4 @@
+import {quickGuideButton,searchQuickGuides} from './quick-guides.mjs';
 import {menuMapFamily,menuEntryRoutes,menuSimulationLabel} from './menu-map-registry.mjs';
 import {menuSourceLink} from './menu-map-engine.mjs';
 import {serviceTrainerForPanel} from './fire-service-manuals.mjs';
@@ -16,9 +17,9 @@ export function panelHintContext(panel={},profile=null){
  const bindingNotice=panel.id==='orisec-cp-50-cp-100-cp-200'?'CP-200 is outside this legacy trainer. Installer scope: CP-25/50/100; user lessons: CP-25/50.':profile?.id==='texecom-premier-elite'?'This opens the Premier Elite 48 training fixture. Check the source limits for other pictured Elite models.':service?.scope||'';
  return {bindingNotice,engineId:hintFamilyId(candidate),panelId:panel.id||'',panelName:[panel.brand,panel.model].filter(Boolean).join(' '),manualCount:list(panel.record_ids).length,trainerScope:profile?.scope||'',edition:profile?.edition||''};
 }
-export function helpBar(id,{panelId='',panelName='',manualCount=null,trainerScope='',edition='',bindingNotice=''}={}){
+export function helpBar(id,{quick=false,panelId='',panelName='',manualCount=null,trainerScope='',edition='',bindingNotice=''}={}){
  const family=menuMapFamily(hintFamilyId(id));
- return `<div class="onsite-bar" data-onsite-panel="${esc(family?.id||'')}" data-onsite-panel-id="${esc(panelId)}" data-onsite-panel-name="${esc(panelName||family?.title||'Selected panel')}" data-onsite-scope="${esc(trainerScope)}" data-onsite-edition="${esc(edition)}" data-onsite-binding-notice="${esc(bindingNotice)}" ${manualCount===null?'':`data-onsite-manual-count="${Number(manualCount)||0}"`}><button type="button" data-onsite="hints">💡 HINTS</button><button type="button" data-onsite="find">🔎 FIND A ${family?.mapKind==='controls'?'CONTROL':'MENU'}</button></div>`;
+ return `<div class="onsite-bar${quick?' fqr-bar':''}" data-onsite-panel="${esc(family?.id||'')}" data-onsite-panel-id="${esc(panelId)}" data-onsite-panel-name="${esc(panelName||family?.title||'Selected panel')}" data-onsite-scope="${esc(trainerScope)}" data-onsite-edition="${esc(edition)}" data-onsite-binding-notice="${esc(bindingNotice)}" ${manualCount===null?'':`data-onsite-manual-count="${Number(manualCount)||0}"`}>${quick?quickGuideButton+'<button type="button" data-onsite="catalogue">Menu index</button>':`<button type="button" data-onsite="hints">💡 HINTS</button><button type="button" data-onsite="find">🔎 FIND A ${family?.mapKind==='controls'?'CONTROL':'MENU'}</button>`}</div>`;
 }
 const terms=[
  [/walk test|test detectors?|weekly test/,/walk test|weekly test|zone test/i],
@@ -34,7 +35,9 @@ const terms=[
 export function searchHintRows(rows,query=''){
  const q=String(query).toLowerCase().trim(),alias=terms.find(([pattern])=>pattern.test(q))?.[1];
  if(!q)return rows;
- return rows.filter(row=>{const text=[row.title,row.aliases,row.summary].join(' ').toLowerCase(),shortWords=new Set(text.match(/[a-z0-9]+/g)||[]);return q.split(/\s+/).every(word=>word.length<4?shortWords.has(word)||shortWords.has(word+'s'):text.includes(word))||alias?.test(row.title);});
+ const direct=rows.filter(row=>{const text=[row.title,row.aliases,row.summary].join(' ').toLowerCase(),shortWords=new Set(text.match(/[a-z0-9]+/g)||[]);return q.split(/\s+/).every(word=>word.length<4?shortWords.has(word)||shortWords.has(word+'s'):text.includes(word))||alias?.test(row.title);});
+ if(direct.length)return direct;
+ return searchQuickGuides(rows.map(row=>({title:row.title,keywords:row.aliases,detail:row.summary,row})),q).map(x=>x.row);
 }
 function lessonRows(family,lessons,sources,controls=[]){
  const controlLabels=Object.fromEntries(list(controls).map(key=>[key.id,[key.boardLabel,key.label].filter(Boolean).join(' · ')]));
@@ -110,7 +113,7 @@ globalThis.document?.addEventListener('click',event=>{
  const bar=button.closest('[data-onsite-panel]');if(!bar)return;
  mode=button.dataset.onsite==='find'?'find':'hints';
  context={engineId:hintFamilyId(bar.dataset.onsitePanel),panelId:bar.dataset.onsitePanelId||'',panelName:bar.dataset.onsitePanelName||'Selected panel',manualCount:Number(bar.dataset.onsiteManualCount)||0,trainerScope:bar.dataset.onsiteScope||'',edition:bar.dataset.onsiteEdition||'',bindingNotice:bar.dataset.onsiteBindingNotice||''};
- if(mode==='hints'&&context.engineId){const request=new CustomEvent('findr:request-hints',{bubbles:true,cancelable:true,detail:{engineId:context.engineId}});if(!button.dispatchEvent(request))return;}
+ if(button.dataset.onsite==='hints'&&context.engineId){const request=new CustomEvent('findr:request-hints',{bubbles:true,cancelable:true,detail:{engineId:context.engineId}});if(!button.dispatchEvent(request))return;}
  ensureDialog();const family=menuMapFamily(context.engineId);selected=null;
  dialog.innerHTML=`<header><strong>${mode==='hints'?'HINTS':'MENU / CONTROL FINDER'}</strong><button type="button" data-close>Close</button></header><div class="onsite-context"><small>Selected panel / keypad</small><h2>${esc(context.panelName||family?.title)}</h2>${family&&context.panelName!==family.title?`<p>Trainer: ${esc(family.title)}</p>`:''}${context.bindingNotice?`<p class="onsite-binding-notice">${esc(context.bindingNotice)}</p>`:''}${context.edition?`<p class="small">${esc(context.edition)}</p>`:''}${context.trainerScope?`<details><summary>Trainer model and source limits</summary><p>${esc(context.trainerScope)}</p></details>`:''}</div>${family?`<label>Find an operation<input type="search" placeholder="Try walk test, fault history or level 3" aria-label="Find a hint operation"></label><p class="small">${mode==='hints'?'Choose a task or menu below. Each result keeps its source and model scope.':'References include supported routes and clearly labelled source-only entries.'}</p><p><a href="#menus/${family.id}">Open full ${family.mapKind==='controls'?'control':'menu'} map →</a></p>`:''}<main></main>`;
  dialog.showModal();load();
