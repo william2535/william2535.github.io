@@ -1,7 +1,7 @@
 import {applyLocker} from './xp-locker.mjs?findr_release=relay-works';
 import {createLevelUpScreen} from './level-up-screen.mjs?findr_release=keep-wallet';
 import {clearStaleVirtualContext} from './virtual-sites.mjs?findr_release=no-virtual-sites';
-import {createTrainingController} from './training.mjs?findr_release=0.47.71';
+import {createTrainingController} from './training.mjs?findr_release=0.47.72';
 import {renderHeaderRank} from './training-ranks.mjs?findr_release=relay-bonus';
 import {mountOnlineUsage} from './online-usage-view.mjs';
 import {createInterfaceMotion} from './motion.mjs';
@@ -37,18 +37,18 @@ import {createWiringController} from './wiring-ui.mjs';
 import {createWiringPackController} from './wiring-packs.mjs';
 import {helpBar,panelHintContext} from './onsite.mjs';
 import * as db from './db.mjs';
-import {APP_VERSION, RELEASE_URL, isNewerRelease} from './version.mjs?findr_release=0.47.71';
+import {APP_VERSION, RELEASE_URL, isNewerRelease} from './version.mjs?findr_release=0.47.72';
 import {apiAddressing} from './deployment.mjs';
 import {checkForAppUpdate, describeAppLaunchError} from './app-update.mjs';
 import {createPracticeController} from './practice.mjs';
 import {createMenuMapController} from './menu-map.mjs?findr_release=menu-coverage';
-import {createEmulatorController} from './emulator.mjs?findr_release=0.47.71';
-import {createGentController} from './gent.mjs?findr_release=0.47.71';
-import {createNanoController} from './gent-nano.mjs?findr_release=0.47.71';
-import {createConventionalFireController} from './conventional-fire.mjs?findr_release=0.47.71';
-import {createXfpController} from './xfp.mjs?findr_release=0.47.71';
-import {createTwinflexController} from './twinflex.mjs?findr_release=0.47.71';
-import {createMinervaController} from './minerva-mx.mjs?findr_release=0.47.71';
+import {createEmulatorController} from './emulator.mjs?findr_release=0.47.72';
+import {createGentController} from './gent.mjs?findr_release=0.47.72';
+import {createNanoController} from './gent-nano.mjs?findr_release=0.47.72';
+import {createConventionalFireController} from './conventional-fire.mjs?findr_release=0.47.72';
+import {createXfpController} from './xfp.mjs?findr_release=0.47.72';
+import {createTwinflexController} from './twinflex.mjs?findr_release=0.47.72';
+import {createMinervaController} from './minerva-mx.mjs?findr_release=0.47.72';
 import {manualIdsForPanel,serviceManualsForPanel,serviceManualDelivery,serviceTrainerForPanel} from './fire-service-manuals.mjs';
 import {createDeviceController,matchImportedDocument} from './devices.mjs?findr_release=0.43.22';
 import {CATEGORIES,categoryLabel,imageKind,filterPanels,sortPanels,sortPacks,groupsForPanel,resolvePanelImage} from './catalog.mjs';
@@ -199,30 +199,55 @@ function homePackCard(entry){
   const status=savedCount?`${savedCount} / ${totalCount} PDFs saved${savedCount===totalCount?' · Complete':' · Partial pack'}`:totalCount?'No PDFs saved yet':'Pictures only · No linked PDFs';
   return `<a class="home-pack-card" href="#${esc(key)}">${imagePath?`<img src="${esc(imagePath)}" alt="" loading="lazy">`:icon('book')}<div><small>${kind==='pack'?'PANEL PACK':'DEVICE PACK'} · ${esc(categoryLabel(pack.category))}</small><h3>${esc(pack.title)}</h3><p class="${savedCount?'has-saved':''}">${status}</p></div></a>`;
 }
+// Inline diagrams remain sharp at every text size and need no image request.
+function fieldIcon(tool){
+ const paths={
+  helpers:'M5 17H3V4h14v10H9l-4 4v-1Zm3-9h4m8 0h1v11h-3v3l-4-3h-4',
+  'panel-lab':'M6 17a7 7 0 1 1 12 0M2 21h20M4 4l2 2m12 0 2-2M9 14h2l1-4 2 6 1-2h2',
+  emulator:'M2 4h20v16H2zM6 8h7v4H6zm11 0h1m-1 4h1M6 16h2m3 0h2m3 0h2',
+  menus:'M4 3h6v5H4zM14 16h6v5h-6zM7 8v8h4M9 14l2 2-2 2M14 5h6m-4 4h4',
+  'panel-downloads':'M4 3h16v10h-4M8 13H4V3m4 4h8m-4 4v10m-4-4 4 4 4-4',
+  training:'M2 9l10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7',
+  quizzes:'M8 5H5v16h14V5h-3M8 3h8v4H8zM8 14l3 3 5-6',
+ };
+ return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[tool]}"/></svg>`;
+}
 function renderHome(){
   const {frequent,downloaded}=buildHomePacks(packs,devicePacks,records,saved,packUsage);
   const regular=frequent.slice(0,2),regularKeys=new Set(regular.map(entry=>entry.key));
   const otherDownloaded=downloaded.filter(entry=>!regularKeys.has(entry.key));
   const shortcuts=[
-    ['helpers','book','Panel Pals','Questions & fault finding'],
-    ['panel-lab','network','Panel Lab','Logic, practice & loop logs'],
-    ['emulator','panel','Emulators','Hints and menus for call-outs'],
-    ['menus','loop','Menu maps','Find a documented route'],
-    ['panel-downloads','device','Panel downloads','Import a device schedule'],
-    ['training','shield','Training courses','Learn a panel by using it'],
-    ['quizzes','shield','Quizzes','A little practice, every day'],
+    ['helpers','Panel Pals','Ask about a fault'],
+    ['panel-lab','Panel Lab','Logic & loop logs'],
+    ['emulator','Emulators','Hands-on practice'],
+    ['menus','Menu maps','Follow a menu path'],
+    ['panel-downloads','Panel downloads','Import a device schedule'],
+    ['training','Training courses','Learn a panel by using it'],
+    ['quizzes','Quizzes','Test your knowledge'],
   ];
   app.innerHTML=`<div id="home-dashboard" class="home-dashboard" data-layout="detailed">
   <section class="home-intro" aria-labelledby="home-title">
-    <div class="home-identity"><span class="eyebrow">YOUR FIELD KIT</span><span class="home-free-label">Free browser app</span></div>
-    <h1 id="home-title">Ready for the job.</h1>
-    <p>Your manuals, answers and practice. All in one place.</p>
-    <div class="home-quick-links"><a class="primary" href="#downloads/saved">${icon('download')} Saved PDFs <span class="pill">${saved.size}</span></a><a class="secondary" href="#downloads/packs">${icon('book')} Browse picture packs</a></div>
+    <div class="home-identity"><span class="eyebrow">FIELD KIT</span><span>${allDocuments.length.toLocaleString('en-GB')} documents</span></div>
+    <h1 id="home-title">Find a manual</h1>
+    <svg class="home-finder" viewBox="0 0 160 110" fill="none" stroke="currentColor" aria-hidden="true">
+      <g opacity=".32"><circle cx="86" cy="55" r="49" stroke-dasharray="1 4"/><circle cx="86" cy="55" r="40"/>
+      <path d="M86 1v19m0 70v18M22 55h20m85 0h27M34 28h-9v10m120 33v10h-10"/></g>
+      <g stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6" transform="matrix(1 -.25 .15 1 43 35)">
+        <path fill="#252316" d="M7 0h65l7 7v50H13l-7-7Z"/><path d="M13 57V7h66M7 0l6 7"/>
+        <path fill="#ffda3929" d="M20 15h32v20H20z"/><path d="M25 21h15m-15 5h22m-22 5h7M20 43h6m5 0h6m5 0h6"/>
+        <path stroke-width="3.5" stroke-dasharray="0.2 5.8" d="M59 17h13M59 23h13M59 29h13M59 35h13"/><path d="M20 48h28m15 1h9"/>
+      </g>
+    </svg>
+    <form id="home-search" role="search">
+      ${icon('search')}<input id="home-query" type="search" placeholder="Brand, model or title" aria-label="Search all manual titles, models and brands" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <button type="submit" aria-label="Search full archive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+    </form>
+    <div class="home-quick-links"><a class="secondary" href="#downloads/saved">${icon('download')} Saved PDFs <span class="pill">${saved.size}</span></a><a class="secondary" href="#downloads/packs">${icon('book')} Picture packs</a></div>
   </section>
   <section class="home-workspace" aria-labelledby="home-workspace-title">
-  <div class="home-section-head home-workspace-heading"><h2 id="home-workspace-title">Your workspace</h2><p>Tools for the next call-out.</p></div>
+  <div class="home-section-head home-workspace-heading"><h2 id="home-workspace-title">Workspace</h2></div>
   <div class="home-controls"><details id="home-toolbox" class="home-toolbox home-toolbox-secret"><summary aria-label="Toolbox" title="Toolbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6V4h8v2M3 10h18M9 10v3h6v-3"/><rect x="3" y="6" width="18" height="14" rx="2"/></svg><span class="home-toolbox-label">Toolbox</span></summary><div class="home-toolbox-body">${renderHomeToolbox()}</div></details></div>
-    <div class="home-action-grid">${shortcuts.map(([route,symbol,title,description])=>`<a class="home-action-card" href="#${route}"><span class="home-action-icon">${icon(symbol)}</span><span class="home-action-copy"><strong>${title}</strong><span>${description}</span></span><span class="home-action-open" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="m8.5 4.5 7.5 7.5-7.5 7.5"/></svg></span></a>`).join('')}</div>
+    <div class="home-action-grid">${shortcuts.map(([route,title,description])=>`<a class="home-action-card" href="#${route}"><span class="home-action-icon">${fieldIcon(route)}</span><span class="home-action-copy"><strong>${title}</strong><span>${description}</span></span><span class="home-action-open" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></span></a>`).join('')}</div>
     <div class="home-workspace-note"><span>A pal for each panel. A fresh chat for each job.</span><a href="#helpers/new">Make a pal</a></div>
   </section>
   <section class="home-library" aria-labelledby="home-library-title">
@@ -239,6 +264,10 @@ function renderHome(){
     <details class="home-extra" data-home-extra="install"><summary><strong>Add to Home Screen</strong><span class="home-disclosure-arrow" aria-hidden="true">⌄</span></summary><section class="home-install" aria-labelledby="iphone-install-title"><div><div class="eyebrow">IPHONE / ADD TO HOME SCREEN</div><h2 id="iphone-install-title">Keep FINDR one tap away.</h2><p>Open it like an app, straight from your Home Screen.</p></div><ol class="home-install-steps"><li><strong>Open FINDR in Safari.</strong><span>Use this website on your iPhone.</span></li><li><strong>Tap Share.</strong><span>Look for the square with an upward arrow. If it’s hidden, open Safari’s More (…) menu first.</span></li><li><strong>Choose Add to Home Screen.</strong><span>Scroll through the share options. Leave “Open as Web App” on if shown, then tap Add.</span></li><li><strong>Open the new FINDR icon.</strong><span>Let the offline setup finish while online, then save the manuals you need before heading to site.</span></li></ol><p class="home-install-note">Already added it? Use <strong>Update app</strong> above for new versions — no need to add the icon again.</p></section>
   </details><details class="home-extra" data-home-extra="about"><summary><strong>About / how to use</strong><span class="home-disclosure-arrow" aria-hidden="true">⌄</span></summary><section class="home-about" aria-labelledby="about-findr-title"><div class="eyebrow">ABOUT / HOW TO USE</div><h2 id="about-findr-title">Built for the next call-out.</h2><p>I built FINDR to spend less time hunting for manuals and more time figuring out what’s actually wrong. Free to use, and built as I learn the trade.</p><p>Manufacturer manuals and pictures belong to their respective owners.</p><div class="home-howto"><article><span>01</span><h3>Build your manual kit</h3><p>Open Manuals, choose a panel or device pack and check the exact model and document edition. Save the PDFs you need.</p><a href="#downloads/all">Find a manual</a></article><article><span>02</span><h3>Make a pal</h3><p>Choose the exact system and save its manuals. Ask questions or investigate a fault in one conversation. Start a new conversation for the next job.</p><a href="#helpers">Open Panel Pals</a></article><article><span>03</span><h3>Prepare for no signal</h3><p>Wait for “App ready offline”, check your saved-PDF counts and test in airplane mode. Pictures and catalogue entries alone are not downloaded PDFs.</p>${action('help','Install & offline help','subtle')}</article><article><span>04</span><h3>Look up or practise</h3><p>Use Menu maps to look up a documented route, or Emulators to practise on a fictional panel.</p><div class="inline-actions"><a href="#menus">Menu maps</a><a href="#emulator">Emulators</a></div></article></div><p class="small">Fault findings are possibilities to investigate, not a confirmed diagnosis. Saved files and pack usage stay on this device; browser storage may be cleared. Keep original manuals.</p><small>Powered by <a href="${esc(catalogue.repository)}" target="_blank" rel="noopener">Manual Archives ↗</a> · Catalogue snapshot: ${esc(catalogue.generated)}</small></section></details>
   </section><div id="job-slot"></div></div>`;
+  $('#home-search').onsubmit=e=>{
+    e.preventDefault();
+    selectLibrarySection('all',$('#home-query').value.trim());
+  };
   mountHomeView(app,{notify:toast});renderJob();renderHomeUpdate();
 }
 function renderFaults(){
@@ -278,9 +307,9 @@ function packCard(pack){const ps=sortPanels(pack.panel_ids.map(id=>panels.find(p
 function librarySections(){
   return [['packs','Panel picture packs'],['devices','Device picture packs'],['wiring-packs','Wiring picture packs'],['wiring','All wiring pictures'],['saved','Saved PDFs ('+saved.size+')'],['all','Search full archive']];
 }
-function selectLibrarySection(value){
+function selectLibrarySection(value,query=''){
   if(!librarySections().some(([id])=>id===value))return;
-  downloadTab=value;filter='';brandFilter='';categoryFilter='';wiringScope=null;wiringTargetType='';
+  downloadTab=value;filter=query;brandFilter='';categoryFilter='';wiringScope=null;wiringTargetType='';
   manualContent=value==='wiring'?'wiring':'all';manualOrder=value==='saved'?'recent':'relevance';limit=35;
   manualFiltersOpen=false;packFiltersOpen=false;
   go('#downloads/'+value);

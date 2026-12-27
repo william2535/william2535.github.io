@@ -2517,11 +2517,279 @@ body.cctvWorkspace .busy{z-index:120}
  refresh();document.addEventListener('visibilitychange',refresh);window.addEventListener('pageshow',refresh);
 })();
 </script>
+<style id="zsInstrumentStyle">
+:root{
+ --zs-add:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v16M4 12h16'/%3E%3C/svg%3E");
+ --zs-tray:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12m-5-5 5 5 5-5M4 14v6h16v-6'/%3E%3C/svg%3E");
+ --zs-export:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V3m-5 5 5-5 5 5M4 14v6h16v-6'/%3E%3C/svg%3E");
+ --zs-folder:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7V5h7l3 3h8v11H3ZM3 10h18'/%3E%3C/svg%3E");
+ --zs-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 12 5 5L20 6'/%3E%3C/svg%3E");
+ --zs-fail:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 6 12 12M6 18 18 6'/%3E%3C/svg%3E");
+ --zs-pending:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 6v6l4 2'/%3E%3C/svg%3E");
+ --zs-na:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16'/%3E%3C/svg%3E");
+ --zs-select:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 3 15 8-7 2-2 7ZM13 13l7 7'/%3E%3C/svg%3E");
+ --zs-device:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 9a9 9 0 1 0-11 11M11 7v.3M7 11v.3M17 12v10M12 17h10'/%3E%3C/svg%3E");
+ --zs-cube:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 2 9 5v10l-9 5-9-5V7Zm0 20V12M3 7l9 5 9-5'/%3E%3C/svg%3E");
+ --zs-objects:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 3h7v8H4Zm15 8a4 4 0 1 1 0-8 4 4 0 1 1 0 8ZM3 21l4-7 4 7Zm12-7h6v7h-6Z'/%3E%3C/svg%3E");
+ --zs-undo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10h11a6 6 0 0 1 6 6v3M8 5l-5 5 5 5'/%3E%3C/svg%3E");
+ --zs-redo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 10H10a6 6 0 0 0-6 6v3m12-14 5 5-5 5'/%3E%3C/svg%3E");
+ --zs-delete:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7'/%3E%3C/svg%3E");
+ --zs-more:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11h1v1H4Zm7 0h1v1h-1Zm7 0h1v1h-1Z'/%3E%3C/svg%3E");
+ --zs-grid:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16v16H4ZM4 12h16M12 4v16'/%3E%3C/svg%3E");
+ --zs-zone:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16v16H4ZM4 10l6-6m-6 12L16 4m-10 16L20 6m-8 14 8-8m-2 8 2-2'/%3E%3C/svg%3E");
+ --zs-building:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3h18v18H3ZM12 3v10m0 4v4M3 10h5m4 3h5'/%3E%3C/svg%3E");
+ --zs-layers:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 3 10 5-10 5L2 8ZM2 12l10 5 10-5M2 16l10 5 10-5'/%3E%3C/svg%3E");
+ --zs-tag:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3h9l10 10-9 9L3 12Zm6 5a1 1 0 1 1-2 0 1 1 0 1 1 2 0Z'/%3E%3C/svg%3E");
+ --zs-detail:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 10a7 7 0 1 1 14 0q0 4-7 12-7-8-7-12Zm9 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z'/%3E%3C/svg%3E");
+ --zs-next:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E");
+ --zs-wall:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 18 18 3l3 3L6 21ZM8 13l3 3m2-8 3 3'/%3E%3C/svg%3E");
+ --zs-pen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 18 17 4l3 3L6 21H3Zm11-11 3 3M12 20h9'/%3E%3C/svg%3E");
+ --zs-layoutRect:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5h20v14H2Z'/%3E%3C/svg%3E");
+ --zs-layoutPoly:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3h13l5 8v10H3Z'/%3E%3C/svg%3E");
+ --zs-layoutEllipse:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Z'/%3E%3C/svg%3E");
+ --zs-layoutL:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 3h6v11h10v7H4Z'/%3E%3C/svg%3E");
+ --zs-corridor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 7h20M2 17h20M4 12h2m5 0h2m5 0h2'/%3E%3C/svg%3E");
+ --zs-label:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7V4h14v3m-7-3v16m-4 0h8'/%3E%3C/svg%3E");
+}
+#homeNew::before{--tool-icon:var(--zs-add)}
+#homeImport::before{--tool-icon:var(--zs-tray)}
+#shareBtn::before{--tool-icon:var(--zs-export)}
+#projectMenuBtn::before{--tool-icon:var(--zs-folder)}
+#zsNameTitle::before{--tool-icon:var(--zs-tag)}
+#zsNameOpen::before{--tool-icon:var(--zs-tag)}
+#zsNameRows button[data-device]::before{--tool-icon:var(--zs-next)}
+#zsVisitSheet [data-result=pass]::before{--tool-icon:var(--zs-check)}
+#zsVisitSheet [data-result=fail]::before{--tool-icon:var(--zs-fail)}
+#zsVisitSheet [data-result=not-tested]::before{--tool-icon:var(--zs-pending)}
+#zsVisitSheet [data-result=na]::before{--tool-icon:var(--zs-na)}
+#surveySelect::before{--tool-icon:var(--zs-select)}
+#surveyDevice::before{--tool-icon:var(--zs-device)}
+#zs3dWide::before{--tool-icon:var(--zs-cube)}
+#surveyObjects::before{--tool-icon:var(--zs-objects)}
+#surveyUndo::before{--tool-icon:var(--zs-undo)}
+#surveyRedo::before{--tool-icon:var(--zs-redo)}
+#surveyDelete::before{--tool-icon:var(--zs-delete)}
+#surveyMoreBtn::before{--tool-icon:var(--zs-more)}
+#surveyMove::before{--tool-icon:var(--zs-grid)}
+#zoneMenuBtn::before{--tool-icon:var(--zs-zone)}
+#layoutMenuBtn::before{--tool-icon:var(--zs-building)}
+#objectMenuBtn::before{--tool-icon:var(--zs-objects)}
+#symbolMenuBtn::before{--tool-icon:var(--zs-device)}
+#detailMenuBtn::before{--tool-icon:var(--zs-detail)}
+#undoTop::before{--tool-icon:var(--zs-undo)}
+#redoTop::before{--tool-icon:var(--zs-redo)}
+#deleteTop::before{--tool-icon:var(--zs-delete)}
+#layoutMenu [data-menu-tool=wall]::before{--tool-icon:var(--zs-wall)}
+#layoutMenu [data-menu-tool=pen]::before{--tool-icon:var(--zs-pen)}
+#layoutMenu [data-menu-tool=layoutRect]::before{--tool-icon:var(--zs-layoutRect)}
+#layoutMenu [data-menu-tool=layoutPoly]::before{--tool-icon:var(--zs-layoutPoly)}
+#layoutMenu [data-menu-tool=layoutEllipse]::before{--tool-icon:var(--zs-layoutEllipse)}
+#layoutMenu [data-menu-tool=layoutL]::before{--tool-icon:var(--zs-layoutL)}
+#layoutMenu [data-menu-tool=corridor]::before{--tool-icon:var(--zs-corridor)}
+#layoutMenu [data-menu-tool=label]::before{--tool-icon:var(--zs-label)}
+#homeNew::before,
+#homeImport::before,
+#shareBtn::before,
+#projectMenuBtn::before,
+#zsNameTitle::before,
+#zsNameOpen::before,
+#zsNameRows button[data-device]::before,
+#zsVisitSheet [data-result=pass]::before,
+#zsVisitSheet [data-result=fail]::before,
+#zsVisitSheet [data-result=not-tested]::before,
+#zsVisitSheet [data-result=na]::before,
+#surveySelect::before,
+#surveyDevice::before,
+#zs3dWide::before,
+#surveyObjects::before,
+#surveyUndo::before,
+#surveyRedo::before,
+#surveyDelete::before,
+#surveyMoreBtn::before,
+#surveyMove::before,
+#zoneMenuBtn::before,
+#layoutMenuBtn::before,
+#objectMenuBtn::before,
+#symbolMenuBtn::before,
+#detailMenuBtn::before,
+#undoTop::before,
+#redoTop::before,
+#deleteTop::before,
+#layoutMenu [data-menu-tool=wall]::before,
+#layoutMenu [data-menu-tool=pen]::before,
+#layoutMenu [data-menu-tool=layoutRect]::before,
+#layoutMenu [data-menu-tool=layoutPoly]::before,
+#layoutMenu [data-menu-tool=layoutEllipse]::before,
+#layoutMenu [data-menu-tool=layoutL]::before,
+#layoutMenu [data-menu-tool=corridor]::before,
+#layoutMenu [data-menu-tool=label]::before{
+ content:"";display:inline-block;width:18px;height:18px;margin-right:6px;vertical-align:-4px;flex:none;
+ background-color:currentColor;-webkit-mask:var(--tool-icon) center/contain no-repeat;mask:var(--tool-icon) center/contain no-repeat;
+}
+/* The plan motif is presentational and excluded from all drawing exports. */
+#projectsHome .homeProductHero{background:radial-gradient(ellipse at 83% 8%,#18496970,transparent 67%),linear-gradient(117deg,#102d40,#071623 73%);margin-bottom:20px}
+#projectsHome .zsBlueprint{position:absolute;width:clamp(145px,25%,240px);top:-18px;right:-36px;transform:rotate(-17deg);opacity:.53;color:#81d9ff;pointer-events:none;-webkit-mask-image:linear-gradient(120deg,transparent 10%,black 73%);mask-image:linear-gradient(120deg,transparent 10%,black 73%)}
+#projectsHome .homeBrandRow,#projectsHome .homeStart{position:relative}
+#projectsHome .homeProductHero h1{font-size:clamp(25px,6.8vw,36px);font-weight:850}
+#projectsHome .homeProductHero .creatorLine{color:#b4cedd}
+#projectsHome .homeProductHero .homeMainLogo{filter:drop-shadow(0 6px 16px #00d9ff29)}
+#projectsHome .homeStart .homeActions button{min-height:51px;border-radius:13px;box-shadow:inset 0 1px #fff2,0 6px 15px #0002}
+#projectsHome #homeNew::before{content:"";vertical-align:-4px;margin-right:5px}
+#projectsHome #homeImport{background:#16384e;border-color:#4c7186}
+#projectsHome .homeStart p{margin-top:12px;color:#c0d7e6}
+#projectsHome .homeHeading{margin-bottom:7px}
+#projectsHome #resumeProject{border-radius:10px;min-height:44px}
+#projectsHome .homeSystemPreview{gap:10px}
+#projectsHome .homeSystemTile:not(.isSelected){background:radial-gradient(ellipse at 0 100%,var(--system-glow),transparent 60%),linear-gradient(117deg,#122c3c,#0b1d2a);box-shadow:inset 0 1px #ffffff0d,0 5px 10px #030c1522;border-color:#335369}
+#projectsHome .homeSystemTile{min-height:75px;border-radius:14px;gap:9px;padding:9px}
+#projectsHome .homeSystemTile img{width:40px;height:40px}
+#projectsHome .homeSystemTile small{margin-top:5px}
+#projectsHome .homeSystemTile b{color:#effaff;letter-spacing:-.015em}
+#projectsHome .homeSearch{border-radius:13px;box-shadow:inset 0 2px 6px #0002}
+#projectsHome #projectGrid .projectCard{border-radius:16px;box-shadow:0 9px 24px #02091142}
+#projectsHome .homeUpdateFooter{border:1px solid #27485b;border-radius:16px;padding:16px;background:#0c202efa;box-shadow:inset 0 1px #ffffff09}
+#projectsHome #homeUpdate{border-radius:11px;box-shadow:inset 0 1px #ffffff18;background:#10334a;border-color:#35647e}
+#projectsHome .homeIntro{margin-top:8px}
+#newProjectPanel{border-radius:20px;background:linear-gradient(145deg,#13374c,#071622 65%);box-shadow:inset 0 1px #ffffff19,0 20px 60px #020a11aa}
+#newProjectPanel .newProjectHead h2{font-size:25px}
+#newProjectPanel .newProjectHead p{font-size:13px;line-height:1.5}
+#newProjectPanel button,#newProjectPanel #newProjectName{border-radius:12px}
+#newProjectPanel .newProjectActions{grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr)}
+#newProjectPanel .newProjectActions button{font-size:14px;padding-inline:6px}
+#newProjectPanel [aria-pressed=true]{box-shadow:inset 0 -2px var(--system-accent),0 3px 12px #0002}
+@media(min-width:721px){
+ #projectsHome .zsBlueprint{right:42%;top:50%;width:19%;transform:translateY(-50%) rotate(-18deg);opacity:.33}
+ #projectsHome .homeProductHero{padding:30px 24px;margin-bottom:26px}
+ #projectsHome .homeSystemTile{min-height:88px;gap:12px;padding:10px 14px}
+ #projectsHome .homeSystemTile img{width:46px;height:46px}
+ #projectsHome .homeHeading h2{font-size:25px}
+ #projectsHome .homeSystemPreview{margin-bottom:18px}
+}
+@media(max-width:374px){
+ #projectsHome .homeSystemTile{padding:5px;gap:4px}
+ #projectsHome .homeSystemTile img{width:30px;height:30px}
+ #projectsHome .homeProductHero .homeBrandRow{gap:8px}
+ #projectsHome .zsBlueprint{right:-55px}
+ #projectsHome #homeNew::before,#projectsHome #homeImport::before{margin-right:3px;width:15px;height:15px}
+}
+
+/* Precision controls, retaining the existing system colours and menu order. */
+#drawingWorkspace #topBar{box-shadow:0 3px 12px #00122519}
+#drawingWorkspace #topBar button:not(#headerHomeBtn),#drawingWorkspace #topBar #site,#drawingWorkspace .tools button,#drawingWorkspace #surveyTools button{border-radius:11px}
+#drawingWorkspace #topBar #site{background:#081c2c;color:#f5fbff;box-shadow:inset 0 2px 5px #06142188;font-weight:600}
+#drawingWorkspace #topBar #shareBtn{background:linear-gradient(150deg,#a3eeff,#50d8ff)!important;border-color:#85e0ff;color:#052135!important;box-shadow:inset 0 1px #ffffff66,0 3px 10px #001b2e44}
+#drawingWorkspace #topEssential :is(#undoTop,#redoTop,#deleteTop){font-size:0;min-height:44px;min-width:44px}
+#drawingWorkspace #topEssential :is(#undoTop,#redoTop,#deleteTop)::before{margin:0;width:21px;height:21px;vertical-align:middle}
+#drawingWorkspace #floorBar #saveIndicator{letter-spacing:0;color:#476378;font-weight:650;font-variant-numeric:tabular-nums;background:#ecf2f8;border-color:transparent}
+#drawingWorkspace #floorBar #saveIndicator[data-state=saved]{color:#116343;background:#dff5eb;border-color:#c2e6d9}
+#drawingWorkspace #floorBar #saveIndicator[data-state=saving]{color:#754701;background:#fff3d9}
+#drawingWorkspace #floorBar #saveIndicator[data-state=error]{color:#971a14;background:#ffe5df}
+#drawingWorkspace #floorBar button{border-radius:10px}
+#drawingWorkspace #floorBar #countsMenuBtn{align-items:center;text-align:center;justify-content:center}
+#drawingWorkspace #floorBar #countsMenuBtn::after{display:none}
+#drawingWorkspace .zoomDock{padding:5px;background:#fffffff7;box-shadow:0 6px 20px #1a364e29,0 1px 3px #193b5612;border-radius:16px}
+#drawingWorkspace .zoomDock output{font-variant-numeric:tabular-nums;font-weight:700}
+#drawingWorkspace .zoomDock button{border-radius:11px}
+#drawingWorkspace .zoomDock input,#drawingWorkspace .toolPopup input[type=range]{accent-color:#0c7791}
+#drawingWorkspace .tools button.menuTool::before,#surveyTools button::before{color:#89dfff}
+#drawingWorkspace #surveyTools button.active::before,#drawingWorkspace .tools button.active::before{color:#b4ff70}
+#drawingWorkspace #surveyTools #surveyDevice.active{background:linear-gradient(155deg,#a8faff,#5dd5f8);color:#052940;box-shadow:inset 0 1px #efffff;border-color:#82e6ff}
+#drawingWorkspace #surveyTools #surveyDevice.active::before{color:inherit}
+#drawingWorkspace #surveyTools button::before{display:block;margin:0 auto 4px}
+#drawingWorkspace #surveyTools button{padding-block:6px;line-height:1.15;min-height:56px}
+#drawingWorkspace .toolPopup{box-shadow:0 14px 45px #051f3944,0 2px 8px #0821341a;border-radius:18px}
+#drawingWorkspace .toolPopup h4{letter-spacing:.065em;border-radius:11px}
+#drawingWorkspace .toolPopup button{border-radius:10px}
+#drawingWorkspace #layoutMenu [data-menu-tool]::before{color:#0c718d}
+#drawingWorkspace #layoutMenu [data-menu-tool].active::before{color:#c3ff87}
+#drawingWorkspace #layoutMenu .zsTask:first-of-type [data-menu-tool]{text-align:left;line-height:1.1;font-size:13px;padding-inline:7px}
+#drawingWorkspace #countsMenu #zsNameOpen{background:#0d405a;color:white;width:100%}
+#drawingWorkspace #zoneSide h3{font-weight:800;color:#36546c}
+@media(min-width:721px) and (max-width:1100px){
+ #drawingWorkspace #topMain button{font-size:13px;padding-inline:9px}
+ #drawingWorkspace #topMain .brand small{display:none}
+ #drawingWorkspace #topMain #site{width:115px;flex-basis:115px}
+ #drawingWorkspace.surveyMode #topMain{flex-basis:0}
+ #drawingWorkspace.surveyMode #topEssential{width:auto}
+}
+@media(max-width:720px){
+ #drawingWorkspace:not(.surveyMode) #topMain :is(#shareBtn,#projectMenuBtn)::before{display:none}
+ #drawingWorkspace #floorBar #saveIndicator{font-size:11px;padding:4px 6px}
+ #drawingWorkspace #topMain .brand small{max-width:125px;font-size:0!important}
+ #drawingWorkspace #topMain .brand small::before{content:"BY WILL FLOOD";font-size:8px}
+ #drawingWorkspace #topBar #site{padding:6px 8px;font-size:16px}
+}
+@media(max-width:720px) and (orientation:portrait){
+ #drawingWorkspace:not(.surveyMode) #topMain>.zsBrandLockup{grid-column:1/3}
+ #drawingWorkspace:not(.surveyMode) #topMain>#site{grid-column:3/6}
+}
+@media(max-height:520px){
+ #drawingWorkspace #surveyTools button::before,#drawingWorkspace #topMain button::before{display:none}
+ #drawingWorkspace #surveyTools button{min-height:44px}
+}
+@media(max-width:365px){
+ #drawingWorkspace #topMain .brand{font-size:11px}
+ #drawingWorkspace #layoutMenu .zsTask:first-of-type [data-menu-tool]::before{display:none}
+}
+
+/* Keep every manual name, warning and previous value visible at large type sizes. */
+#zsVisitSheet,#zsNameSheet{padding:18px;width:min(calc(100vw - 24px),556px);border:1px solid #bbcfdc;border-radius:22px;background:linear-gradient(#f2fbff,#fff 124px);box-shadow:0 22px 60px #0215225e}
+#zsVisitSheet::backdrop,#zsNameSheet::backdrop{background:#06172794;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#zsNameSheet .znLine:first-child,#zsVisitSheet .zvTop{padding-bottom:12px;border-bottom:1px solid #dae7ed}
+#zsNameSheet #zsNameTitle{font-size:22px;letter-spacing:-.025em}
+#zsNameSheet #zsNameTitle::before{color:#097493;width:22px;height:22px;vertical-align:-3px;margin-right:8px}
+#zsNameClose,#zsVisitSheet #zvClose{font-size:14px;padding:10px 14px;border-radius:12px;background:#e7eff5;color:#203d55}
+#zsNameSheet :is(input,select),#zsNameEdit :is(input,select),#zsVisitSheet :is(textarea,input:not([type=checkbox])){border-radius:11px;box-shadow:inset 0 2px 4px #0d354506;padding:11px}
+#zsNameSheet #zsNameRows{border:1px solid #d2e0ea;border-radius:14px;background:#f8fbfd}
+#zsNameRows button{position:relative;background:transparent;padding:11px 28px 11px 13px}
+#zsNameRows button[data-device]::before{position:absolute;right:8px;top:50%;margin:-9px 0 0;color:#688295}
+#zsNameRows button:last-child{border:0}
+#zsNameRows button small{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:5px;font-weight:600}
+#zsNameRows button small em{font-style:normal}
+#zsNameRows button small b{font:700 12px/1.4 ui-monospace,monospace;letter-spacing:.04em;padding:2px 7px;border-radius:6px;background:#d9edf6;color:#085266;overflow-wrap:anywhere}
+#zsNameRows [data-device=kept] small b{background:#eae6fc;color:#4d3988}
+#zsNameRows [data-device=review] small b{background:#ffecd3;color:#8b4005}
+#zsNameRows button strong{font-weight:680;letter-spacing:-.01em}
+#zsNameRows p{padding:12px}
+#zsNameRows button:active{background:#daeff8}
+#zsVisitSheet .zvChoices button{border-radius:12px;min-height:52px}
+#zsVisitSheet .zvChoices button[aria-pressed=true]{box-shadow:inset 0 1px #ffffff33,0 3px 8px #152b441a}
+#zsNameSheet #zsNameApply,#zsVisitSheet #zvSave,#zsVisitSheet #zvNext{min-height:48px;border-radius:13px;font-size:16px;font-weight:700;box-shadow:0 3px 10px #08534523}
+#zsNameSheet #zsNameApply:disabled{background:#e4eff1;color:#426579;opacity:1;box-shadow:none}
+#zsNameEdit{background:#edf7fb;border:1px solid #d0e5f1}
+#zsVisitSheet .zvRows strong{padding:4px 7px;border-radius:7px;color:#435872;background:#e6edf3}
+#zsVisitSheet .zvRows [data-outcome=pass]{background:#d8f5e9;color:#035c45}
+#zsVisitSheet .zvRows [data-outcome=fail]{background:#ffe3df;color:#9d211c}
+#zsVisitSheet .zvRows [data-outcome=not-tested]{background:#ffedcf;color:#783d03}
+#zsVisitSheet .zvRows button{background:#f5f9fb;border:1px solid #d8e4ea;padding:12px}
+#drawingWorkspace.zsMaintaining #floorBar #zvProgress{background-image:linear-gradient(90deg,#82f4c1 var(--zv-complete),#426478 0);background-size:100% 4px;background-position:bottom;background-repeat:no-repeat;font-variant-numeric:tabular-nums}
+@media(max-width:355px){#zsVisitSheet,#zsNameSheet{padding:12px}#zsNameTitle::before{display:none}#zsVisitSheet .zvChoices button{font-size:14px}}
+@media(min-width:720px){#zsVisitSheet,#zsNameSheet{padding:24px}}
+@media(hover:hover){
+ #zsNameRows button:hover,#zsVisitSheet .zvRows button:hover{background:#e5f4fb}
+ #projectsHome .homeSystemTile:hover{border-color:var(--system-accent)}
+}
+:is(#projectsHome,#drawingWorkspace,#newProjectPanel,#zsVisitSheet,#zsNameSheet) button{touch-action:manipulation}
+:is(#projectsHome,#drawingWorkspace,#newProjectPanel,#zsVisitSheet,#zsNameSheet) :is(button,input,select,textarea,summary):focus-visible{outline:3px solid #178dcc;outline-offset:-3px}
+:is(#projectsHome,#topBar,#surveyTools,#newProjectPanel) button:focus-visible{outline-color:#a7f5ff}
+@keyframes zsSheetArrival{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduceMotion):not(.zsMotionOff) :is(#zsVisitSheet[open],#zsNameSheet[open]){animation:zsSheetArrival .17s ease-out}
+ body:not(.reduceMotion):not(.zsMotionOff) :is(#surveyTools,#topMain,#projectsHome,#newProjectPanel,#zsVisitSheet,#zsNameSheet,.zoomDock,.toolPopup) button{transition:transform .13s ease,background-color .15s,border-color .15s}
+ body:not(.reduceMotion):not(.zsMotionOff) :is(#surveyTools,#topMain,#projectsHome,#newProjectPanel,#zsVisitSheet,#zsNameSheet,.zoomDock,.toolPopup) button:active:not(:disabled){transform:scale(.969);transition-duration:.06s}
+}
+</style>
 </head>
 <body>
 <div id="zsSplash" role="region" aria-label="Zone Sketch opening animation"><div class="zsSplashInner"><div class="zsSplashStage" aria-hidden="true"><canvas class="zsSplashCanvas"></canvas><div class="zsSplashMain"><img src="assets/startup/main-logo.png" width="1254" height="1254" alt="" fetchpriority="high"></div></div><div class="zsSplashName">ZONE SKETCH</div><div class="zsSplashSub">FIRE · INTRUDER · ACCESS CONTROL · CCTV</div><div class="zsSplashBy">By Will Flood</div></div></div>
 <dialog id="projectDrawings" aria-labelledby="projectDrawingsTitle"><div class="projectDrawingsHead"><h2 id="projectDrawingsTitle">Completed steps</h2><button type="button" id="projectDrawingsClose">Close</button></div><div class="projectDrawingsControls"><label for="projectDrawingsFloor">Floor</label><select id="projectDrawingsFloor"></select></div><p id="projectDrawingsStatus" role="status"></p><div id="projectDrawingsStage"><div id="projectDrawingsPaper" aria-hidden="true" hidden><b>ZONE SKETCH</b><i></i><i></i><i></i><i></i></div><div id="projectDrawingsGrid"></div><section id="projectDrawingPreview" aria-labelledby="projectDrawingTitle"><div class="projectDrawingPreviewHead"><h3 id="projectDrawingTitle">Choose a completed step</h3></div><p id="projectDrawingDetail"></p><div id="projectDrawingCanvas" role="region" tabindex="0" aria-label="Selected drawing"></div><div id="projectDrawingZoomControls" role="group" aria-label="Drawing zoom controls" hidden><button type="button" id="projectDrawingZoomOut" aria-label="Zoom out">−</button><input type="range" id="projectDrawingZoom" min="100" max="500" step="10" value="100" aria-label="Drawing zoom"><button type="button" id="projectDrawingZoomIn" aria-label="Zoom in">+</button><output id="projectDrawingZoomValue" for="projectDrawingZoom">100%</output><button type="button" id="projectDrawingZoomFit">Fit</button></div></section></div></dialog>
-<section id="projectsHome" aria-label="Projects"><div class="homeInner"><div class="homeProductHero brandFx" data-brand-watch><span class="brandSweep" aria-hidden="true"></span><span class="brandOrbit" aria-hidden="true"></span><svg class="zsHeroPerimeterSvg" aria-hidden="true" focusable="false" preserveAspectRatio="none"><defs><linearGradient id="zsHeroTraceGradient" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#73deff"/><stop offset="0.52" stop-color="#c7ff96"/><stop offset="1" stop-color="#9bff3f"/></linearGradient></defs><path class="zsHeroPerimeterTrace zsHeroPerimeterTrailFar" pathLength="100" d=""/><path class="zsHeroPerimeterTrailMid" pathLength="100" d=""/><path class="zsHeroPerimeterTrailNear" pathLength="100" d=""/><path class="zsHeroPerimeterHead" pathLength="100" d=""/></svg><div><div class="homeBrandRow"><img class="homeMainLogo" src="assets/zone-sketch-complete-house-v2.png" alt="Zone Sketch"><div><div class="homeEyebrow">FIRE &amp; SECURITY</div><h1><span>ZONE</span> SKETCH</h1><div class="creatorLine">By <strong>Will Flood</strong> · Beta v0.64</div><div id="zsChristmasGreeting"><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M4 5Q4 1 10 4Q14 1 16 5Q13 8 11 8Q9 12 5 11Q4 8 4 5Z" fill="#8ac69e"/><circle fill="#e56565" cx="4" cy="9" r="2.5"/><circle fill="#e56565" cx="7" cy="11" r="2"/><circle fill="#e56565" cx="3" cy="13" r="1.9"/></svg>Merry Christmas</div></div></div></div>
+<section id="projectsHome" aria-label="Projects"><div class="homeInner"><div class="homeProductHero brandFx" data-brand-watch><svg class="zsBlueprint" aria-hidden="true" focusable="false" viewBox="0 0 200 166" fill="none" stroke="currentColor">
+ <path d="M6 23H194M6 136H194M28 3V157M173 3V157M13 24V136M28 149H173M10 27l6-6m-6 118 6-6m9 19 6-6m139 6 6-6" opacity=".55"/>
+ <path fill="currentColor" fill-opacity=".11" stroke-width="3" d="M76 136H28V23H173V136H98M28 85H56M77 85H96V23M96 85V98M96 119V136M121 85H173M96 85h5"/>
+ <path d="M76 136v-22a22 22 0 0 1 22 22M56 85V64a21 21 0 0 1 21 21m19 34h21a21 21 0 0 0-21-21M121 85V65a20 20 0 0 0-20 20M46 20h30v6H46zM170 38h6v30h-6zM124 133h30v6h-30z"/>
+ <path d="M58 49h83v59H58Z" stroke-dasharray="4 4" opacity=".85"/>
+ <g fill="#b5ff66" stroke="#b5ff66"><circle cx="58" cy="49" r="3"/><circle cx="141" cy="49" r="3"/><circle cx="141" cy="108" r="3"/><circle cx="58" cy="108" r="3"/></g>
+</svg><span class="brandSweep" aria-hidden="true"></span><span class="brandOrbit" aria-hidden="true"></span><svg class="zsHeroPerimeterSvg" aria-hidden="true" focusable="false" preserveAspectRatio="none"><defs><linearGradient id="zsHeroTraceGradient" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#73deff"/><stop offset="0.52" stop-color="#c7ff96"/><stop offset="1" stop-color="#9bff3f"/></linearGradient></defs><path class="zsHeroPerimeterTrace zsHeroPerimeterTrailFar" pathLength="100" d=""/><path class="zsHeroPerimeterTrailMid" pathLength="100" d=""/><path class="zsHeroPerimeterTrailNear" pathLength="100" d=""/><path class="zsHeroPerimeterHead" pathLength="100" d=""/></svg><div><div class="homeBrandRow"><img class="homeMainLogo" src="assets/zone-sketch-complete-house-v2.png" alt="Zone Sketch"><div><div class="homeEyebrow">FIRE &amp; SECURITY</div><h1><span>ZONE</span> SKETCH</h1><div class="creatorLine">By <strong>Will Flood</strong> · Beta v0.64</div><div id="zsChristmasGreeting"><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M4 5Q4 1 10 4Q14 1 16 5Q13 8 11 8Q9 12 5 11Q4 8 4 5Z" fill="#8ac69e"/><circle fill="#e56565" cx="4" cy="9" r="2.5"/><circle fill="#e56565" cx="7" cy="11" r="2"/><circle fill="#e56565" cx="3" cy="13" r="1.9"/></svg>Merry Christmas</div></div></div></div>
  <div class="homeStart">
   <div class="homeActions"><button id="homeNew" class="primary" disabled>New project</button><button id="homeImport" disabled>Import backup</button></div>
   <p>Start a project to draw a floor plan or import a photo or PDF.</p>
@@ -15173,9 +15441,20 @@ const zsNames=(()=>{
    const row=add(fragment,'button','');
    row.type='button';row.disabled=out.conflicts.includes('Duplicate identity');
    const keep=locked||out.meta.manual;
-   add(row,'small',[o.reference||out.ref,locked?'Kept':keep?'Manual':'',out.label.includes(f.name)?'':f.name].filter(Boolean).join(' · '));
+   row.dataset.device=out.conflicts.length?'review':keep?'kept':'auto';
+   const badge=add(row,'small','');
+   add(badge,'b',o.reference||out.ref);
+   const context=[locked?'Kept':keep?'Manual':'',out.label.includes(f.name)?'':f.name].filter(Boolean).join(' · ');
+   if(context)badge.append(document.createTextNode(' '+context));
    if(!keep&&old&&old!==out.label)add(row,'s',old);
-   add(row,'strong',locked?old||o.reference||symbolNames[o.type]:out.label);
+   const title=locked?old||o.reference||symbolNames[o.type]:out.label;
+   const line=add(row,'strong',title);
+   // Visually group the floor with its tag, leaving the generated label intact for assistive technology.
+   if(!keep&&title.startsWith(f.name+' · ')){
+    add(badge,'em',f.name);
+    row.setAttribute('aria-label',[o.reference||out.ref,old!==title?old:'',title,...out.conflicts].filter(Boolean).join(' · '));
+    line.textContent=title.slice(f.name.length+3);
+   }
    if(out.conflicts.length)add(row,'span',out.conflicts.join(' · '));
    row.onclick=async()=>{
     dlg.close();
@@ -15286,6 +15565,7 @@ globalThis.zsVisit = (() => {
    all++;
   }
   progress.textContent=n+' / '+all+' recorded';
+  progress.style.setProperty('--zv-complete',(all?100*n/all:0)+'%');
   progress.title='View devices and visit history';
   progress.setAttribute('aria-label',progress.textContent+' · View devices and visit history');
   setHint(all?'Tap a device to record a check':'Add devices to the plan before recording checks.');
@@ -15391,7 +15671,7 @@ globalThis.zsVisit = (() => {
    for(const {f,o,r} of matches.slice(start,end)){
     const text=o.displayLabel?[o.reference,o.displayLabel].filter(Boolean).join(' · '):[name(o),o.location,f.name].filter(Boolean).join(' · ');
     const b=button(box,null,text,()=>edit(f.id,o));
-    el('strong',label(r),b);
+    el('strong',label(r),b).dataset.outcome=r?.outcome||'unchecked';
    }
    if(!matches.length)el('p',all.length?'No matching devices.':'Add equipment to the plan first.',box);
    summary.textContent=matches.length?(start+1)+'–'+end+' of '+matches.length:'0 devices';

@@ -103,13 +103,20 @@ function actions(el,record){
   (n?'<button type="button" data-dir="site">Export '+(n+1)+' panels</button>':'')+
   (Object.keys(pending()).length?'<button type="button" data-dir="clear">Clear selection</button>':'');
 }
+// Complete point and zone references are exact. Room names can be partial.
+export function matchesLabel(text,query){
+ const normalise=value=>value.toLowerCase().replace(/\bl(\d+)\s*a0*(\d+)\b/g,'l$1a$2').replace(/\bzone\s+(\d+)\b/g,'zone$1');
+ const content=normalise(text), references=content.match(/\b(?:l\d+a\d+|zone\d+)\b/g)||[];
+ return normalise(query.trim()).split(/\s+/).every(word=>/^(?:l\d+a\d+|zone\d+)$/.test(word)?references.includes(word):content.includes(word));
+}
 function body(record,course){
  const cells=record.devices.map(r=>'<li><div><small>'+esc([r.reference,r.zone?'Zone '+r.zone:'',r.status].filter(Boolean).join(' · '))+'</small><strong>'+esc(r.label??r.preview)+'</strong></div><span>'+esc(r.description)+'</span>'+
    (r.label&&r.preview!==r.label?'<small>LCD preview · '+esc(r.preview)+'</small>':'')+
    (r.conflicts.length?'<b>'+esc(r.conflicts.join(' · '))+'</b>':'')+'</li>').join('');
  const areas=record.zones.map(r=>'<li><strong>'+esc('Zone '+r.zone)+'</strong><span>'+esc(r.label||r.description)+'</span>'+(r.label?'<small>LCD preview · '+esc(r.preview)+'</small>':'')+'</li>').join('');
  return '<p>'+esc(record.title)+' · Fictional only</p><small>'+esc(course?'Course example. Standalone changes stay separate.':record.note)+'</small>'+
-  '<div class="fd-list"><ul>'+cells+'</ul>'+(areas&&record.system!=='Intruder'?'<h4>Zones</h4><ul>'+areas+'</ul>':'')+'</div>'+
+  (course?'':'<input type="search" aria-label="Find a point or zone in these labels" placeholder="Find by room, zone or address" autocomplete="off"><small role="status" class="matches"></small>')+
+  '<div class="fd-list" tabindex="0" role="region" aria-label="Panel points and zones"><ul>'+cells+'</ul>'+(areas&&record.system!=='Intruder'?'<h4>Zones</h4><ul>'+areas+'</ul>':'')+'</div>'+
   (course?'':'<div class="fd-actions"></div><small role="status">Add this snapshot, then open another panel in this tab to export both.</small>');
 }
 // Populate the list only on opening. No global click handler on the simulator.
@@ -120,16 +127,53 @@ if(typeof customElements!=='undefined'&&!customElements.get('findr-directory')){
    const attr=this.getAttribute('data-record');if(!attr)return;
    const data=JSON.parse(attr),course=this.hasAttribute('data-course'),id=(course?'course:':'panel:')+data.id;
    const root=this.attachShadow({mode:'open'});
-   root.innerHTML='<style>:host{display:block;margin:10px 0;color:inherit;text-align:left;font:normal 15px/1.42 system-ui;overflow-wrap:anywhere}details{border:1px solid #7997ad66;border-radius:15px;padding:0 14px 4px;background:#8daac20b}summary{cursor:pointer;min-height:46px;line-height:46px;font-weight:650}p,h4{margin:4px 0}small{display:block;opacity:.84;font-size:13px}li div small{color:#61c8b7;font-weight:650}li div{padding-bottom:3px}li strong{font-size:16px}ul{list-style:none;padding:0;margin:0}.fd-list{max-height:min(45vh,480px);overflow:auto;margin:12px 0}li{border-top:1px solid #8ca8c244;padding:9px 2px}strong{display:block;color:inherit;letter-spacing:.02em}b{color:#ef9639}span{font-size:14px}.fd-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button{min-height:44px;border-radius:12px;border:1px solid #819ebb66;background:transparent;color:inherit;padding:9px 13px;cursor:pointer;font:inherit;font-weight:650}button:first-child{background:#91e9cf;color:#102129}</style><details><summary>Site labels · '+(data.devices.length?data.devices.length+(data.devices.length===1?' point':' points'):data.zones.length+' zones')+'</summary><section></section></details>';
+   root.innerHTML=`<style>
+   :host{display:block;margin:12px 0;color:#f7f7f7;text-align:left;font:normal 15px/1.42 system-ui;overflow-wrap:anywhere;--gold:var(--accent,#ffdb32)}
+   details{border:1px solid #ffde443d;border-radius:16px;padding:0 15px;background:linear-gradient(120deg,#191919,#080808 70%);box-shadow:inset 0 1px #ffffff0a}
+   summary{cursor:pointer;min-height:52px;display:flex;align-items:center;gap:10px;font-weight:650;color:var(--gold);list-style:none}
+   summary::-webkit-details-marker{display:none}
+   summary:before{content:"";width:12px;height:16px;border:1.6px solid currentColor;border-radius:3px;background:linear-gradient(currentColor,currentColor) 50% 34%/7px 1px no-repeat,linear-gradient(currentColor,currentColor) 50% 64%/7px 1px no-repeat}
+   summary:after{content:"";height:7px;width:7px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin-left:auto}
+   details[open] summary:after{transform:rotate(225deg)}
+   p,h4{margin:4px 0}p{font-weight:600;font-size:14px}section{padding:0 0 12px}small{display:block;color:#c4c5c8;font-size:13px}
+   li div small{color:var(--gold);font-weight:650;letter-spacing:.03em}li div{padding-bottom:3px}
+   li strong{font-size:16px}ul{list-style:none;padding:0;margin:0}
+   .fd-list{max-height:min(40vh,480px);overflow:auto;-webkit-overflow-scrolling:touch;margin:10px 0;scrollbar-color:#938552 #181818}
+   li{border-top:1px solid #ffffff26;padding:11px 2px}strong{display:block;color:inherit}b{color:#f7ac6a}span{font-size:14px;color:#d7d8da}
+   li>small{margin:6px 0 0;border-radius:5px;color:#f0e5b9;font:13px/1.5 ui-monospace,monospace}
+   .fd-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+   input,button{min-height:44px;border-radius:11px;border:1px solid #ffffff40;background:#181818;color:inherit;padding:9px 12px;font:inherit}
+   input{margin-top:12px;width:100%;box-sizing:border-box;background:#050505;font-size:16px;color-scheme:dark}input::placeholder{color:#afb1b5}
+   button,summary{touch-action:manipulation;cursor:pointer}button{font-weight:650}button:first-child{background:var(--gold);color:#111}
+   :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+   @media(prefers-reduced-motion:no-preference){button:active{transform:scale(.98)}}
+   </style>`+'<details><summary>Site labels · '+(data.devices.length?data.devices.length+(data.devices.length===1?' point':' points'):data.zones.length+' zones')+'</summary><section></section></details>';
    const details=root.querySelector('details'),box=root.querySelector('section');
    const show=()=>{if(!box.childNodes.length)box.innerHTML=body(data,course);if(!course)actions(box.querySelector('.fd-actions'),data);};
    if(openIds.has(id)){details.open=true;show();}
    details.ontoggle=()=>{if(!this.isConnected)return;if(details.open){openIds.add(id);show();}else openIds.delete(id);};
+   // Prevent retargeted keystrokes in the shadow tree from operating simulator controls.
+   root.addEventListener("keydown",event=>event.stopPropagation());
+   box.oninput=e=>{
+    if(e.target.type!=='search')return;
+    const query=e.target.value.trim();
+    const list=box.querySelector('.fd-list');
+    let matches=0;
+    for(const row of list.querySelectorAll('li')){
+     const text=Array.from(row.querySelectorAll('strong,small,span,b'),cell=>cell.textContent).join(' ');
+     row.hidden=!matchesLabel(text,query);
+     if(!row.hidden)matches++;
+    }
+    const zones=list.querySelector('h4');
+    if(zones)zones.hidden=!zones.nextElementSibling.querySelector('li:not([hidden])');
+    list.scrollTop=0;
+    box.querySelector('.matches').textContent=query[0]?matches+(matches===1?' match':' matches'):'';
+   };
    box.onclick=e=>{
     const action=e.target.dataset.dir;if(!action)return;
     const saved=pending();saved[data.id]=data;
     if(action==='export'||action==='site'){download(action==='site'?Object.values(saved):[data]);return;}
-    const status=box.querySelector('[role=status]');
+    const status=box.querySelector('.fd-actions + small');
     try{
      if(action==='include')sessionStorage.setItem(cacheKey,JSON.stringify(saved));else sessionStorage.removeItem(cacheKey);
      status.textContent=action==='include'?'Snapshot added. Open another practice panel in this tab.':'Selection cleared.';
