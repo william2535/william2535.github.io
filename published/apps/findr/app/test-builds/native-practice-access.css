@@ -1,0 +1,10 @@
+.native-practice-codes{display:block;padding:12px;border:1px solid var(--line,#777);border-radius:12px}
+.native-practice-codes summary{cursor:pointer;font-weight:700;color:inherit}
+.native-practice-codes p,.native-practice-codes small{font-size:.85rem}
+.native-practice-codes dl{margin:8px 0}
+.native-practice-codes dl>div{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:5px 0;font-size:.88rem}
+.native-practice-codes dd{margin:0}
+.native-practice-codes kbd{padding:3px 7px;border:1px solid #aaa;border-radius:5px;font-family:monospace}
+.native-practice-screen{display:flex;flex-direction:column;justify-content:center;min-height:100%;text-align:center;gap:4px;overflow-wrap:anywhere}
+.native-practice-screen p{margin:0!important;line-height:1.15}
+.native-practice-screen p:nth-child(3){font-family:monospace;letter-spacing:.14em;font-weight:bold}

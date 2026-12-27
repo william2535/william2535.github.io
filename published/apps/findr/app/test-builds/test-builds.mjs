@@ -1,3 +1,4 @@
+import {withNativePracticeAccess,nativeAccessLines} from './native-practice-access.mjs';
 import {openReport,reportFor} from '../main-menu-paths.mjs';
 import {mountMx5MenuFinder,mx5FinderButton} from './mx5-menu-finder.mjs?findr_release=0.46.94';
 import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../virtual-sites.mjs?findr_release=0.46.93';
@@ -2396,6 +2397,8 @@ function euroMiniScreen(screen){
 
 function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false,requestedReport='') {
   if(t.id==='gent-vigilon-plus'){renderVigilonPlus(content,requestedReport);return;}
+  const nativeAccess=isPublishedPanel(t.id),freshNative=nativeAccess&&!requestedReport&&!virtualSite&&!thenNow&&!handover&&!readback;
+  if(nativeAccess)t=withNativePracticeAccess(t);
   // Resolve once, after restoring this panel's saved inventory. Refreshing
   // the bench later must not replay the navigation over the user's choices.
   let pendingReport=requestedReport;
@@ -2605,7 +2608,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       <h2>${esc(practiceSite.title)}</h2><p>${esc(practiceSite.description)}</p>
       <div class="actions"><button type="button" data-site-open>${esc(practiceSite.openLabel)}</button>
         <button type="button" data-site-change hidden></button><button type="button" data-site-close hidden>Back to training bench</button></div></section>`:''}
-    ${t.roles?.length?`<div class="lab-access-bar"><label for="lab-access-role">Practice access mode</label>
+    ${t.beginNativeAccess?`<details class="lab-access-bar native-practice-codes"><summary>FINDR practice codes</summary><p>Training-only codes. Use the physical panel controls to enter them. To change access, return to the normal status screen and press the panel’s Back / Esc key.</p><dl>${t.nativeAccessChoices.map(r=>`<div><dt>${esc(r.label)}</dt><dd><kbd>${r.code}</kbd></dd></div>`).join('')}</dl><small>${t.nativeAccessSpec.digits?'Enter digits directly or use the navigation keys.':'Use the physical +/− or up/down keys to change the selected digit, then Next/right to move.'} Confirm with the actual select key.</small></details>`:t.roles?.length?`<div class="lab-access-bar"><label for="lab-access-role">Practice access mode</label>
       <select id="lab-access-role" data-lab-role>${t.roles.map(role=>`<option value="${esc(role.id)}"${role.id===state.role?' selected':''}>${esc(role.label)} mode</option>`).join('')}</select>
       <small>Switches the practice menus and actions. No real access code required.</small></div>`:''}
     <div class="player${mx?' mx-player':id3?' id3-player':dx?' dx-player':zp?' zp3-player':st?' sentri-player':mx4?' mx4-player':duo?' duo-player':cpa?' cpa-player':cfp?' cfp-player':haes?' haes-player':cast?' cast-zfp-player':xfp?' xfp-player':pearl?' pearl-player':pr65?' pr65-player':axis?' axis-en-player':twin?' tf-player':id2?' id2-player':p63?' p63-player':d20?' d20-player':p61?' p61-player':xt2?' xt2-player':m690?' m690-player':s98?' s98-player':vr8?' r8p-player vr8-player':r8p?' r8p-player':emin?' emin-player':sl10?' sl10-player':t5?' t5-player':o40?' o40-player':ag4?' ag4-player':air?' ag4-player air-player':co125?' co125-player':(pplus||pnano)?' pax-player':exg?' exgo-player':cf3?' cf3-player':ca104?' care104-player':se105?' se105-player':ax106?' axis106-player':hk107?' hik107-player':ho108?' hoch108-player':sp109?' spc109-player':gf110?' gfe110-player':em111?' ems111-player':fc112?' fc112-player':dh113?' dahua113-player':zt114?' zeta114-player':ap115?' ampac115-player':ai116?' aip116-player':bo117?' bosch117-player':ds118?' sprite118-player':cy119?' cygnus119-player':fl120?' firelite120-player':es121?' est121-player':kf122?' kfp122-player':fm123?' fermax123-player':si124?' siemens124-player':ni126?' nittan126-player':hw127?' hrde127-player':ty128?' tyco128-player':vi129?' videx129-player':ax130?' axis130-player':sv132?' svr132-player':aj133?' ajax133-player':be134?' bell134-player':vp135?' vis135-player':po136?' pot136-player':xt137?' xts137-player':hk138?' hkc138-player':es139?' ess139-player':sk140?' sk140-player':mir141?' mir141-player':ade142?' ade142-player':gw143?' gw143-player':ats144?' ats144-player':iq145?' iq145-player':apex146?' apex146-player':dmp147?' dmp147-player':ultra148?' ultra148-player':ac149?' ac149-player':esp150?' esp150-player':vs151?' vs151-player':lyn152?' lyn152-player':pa153?' pa153-player':cd154?' cd154-player':far155?' far155-player':aba156?' aba156-player':rad157?' rad157-player':nap158?' nap158-player':tds159?' tds159-player':fen160?' fen160-player':acc161?' acc161-player':sal162?' sal162-player':cas163?' cas163-player':nex164?' nex164-player':pac165?' pac165-player':ven166?' ven166-player':eat167?' eat167-player':tak168?' tak168-player':insp169?' insp169-player':''}"><section class="board${mx?' mx-board':''}" aria-label="Practice panel">
@@ -2833,12 +2836,13 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       lastPracticeSave=JSON.stringify(savedPractice.snapshot(state));atomicState='ready';
       state=openSite(selectMx5Site(state));
     }catch{atomicState='unavailable';}
-    if(atomicNote?.isConnected){applyReport();paint();}
+    if(atomicNote?.isConnected){applyReport();if(freshNative&&t.beginNativeAccess)state=t.beginNativeAccess(state);paint();}
   }
 
-  if(!atomicPractice)applyReport();
+  if(!atomicPractice){applyReport();if(freshNative&&t.beginNativeAccess)state=t.beginNativeAccess(state);}
   const refreshMx5Search=mx?mountMx5MenuFinder(content,()=>state.role):()=>{};
   const paint = ()=>{
+    for(const b of content.querySelectorAll('button[data-native-gate]')){const x=JSON.parse(b.dataset.nativeGate);b.disabled=x.disabled;b.tabIndex=x.tab;if(x.aria===null)b.removeAttribute('aria-disabled');else b.setAttribute('aria-disabled',x.aria);delete b.dataset.nativeGate;}
     refreshMx5Search();
     if(atomicPractice&&atomicState==='ready'){
       const payload=savedPractice.snapshot(state),json=JSON.stringify(payload);
@@ -3564,6 +3568,18 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     }
     const guideNote=content.querySelector('[data-screen-note]');
     guideNote.textContent = [(mx||mx4)&&screen.referenceOnly?'Manual reference only.':null,screen.note,flashNote].filter(Boolean).join(' ');
+    if(t.beginNativeAccess){
+      const lines=nativeAccessLines(state,t.nativeAccessSpec);
+      if(lines){
+        lcd.innerHTML='<div class="native-practice-screen">'+lines.map((line,i)=>i===0?'<strong>'+esc(line)+'</strong>':'<p>'+esc(line)+'</p>').join('')+'</div>';
+        guideNote.textContent='This code entry is a FINDR training feature, not a real manufacturer login. Cancel returns to the panel.';
+        for(const b of content.querySelectorAll('.board button[data-key]')){
+          const key=b.dataset.key,ok=t.nativeAccessAllowed(state,key);
+          b.dataset.nativeGate=JSON.stringify({disabled:b.disabled,tab:b.tabIndex,aria:b.getAttribute('aria-disabled')});b.setAttribute('aria-disabled',String(!ok));b.disabled=!ok;b.tabIndex=ok?0:-1;
+        }
+      }
+    }
+
   };
   if(insp169){
     lcd.addEventListener('change',event=>{

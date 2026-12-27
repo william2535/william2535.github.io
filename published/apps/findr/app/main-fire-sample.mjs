@@ -175,7 +175,7 @@ export function withPanelSamples(app,controller,spec){
     const xfpScenarioPicker=xfpReviewed&&/^root[123]$/.test(target)?`<label>Fictional site condition <select data-xfp-scenario>${[['normal','Normal'],['fire','Fire event'],['missing','Missing device'],['earth','Earth fault']].map(([value,label])=>`<option value="${value}" ${value===xfpScenario?'selected':''}>${label}</option>`).join('')}</select></label>`:'';
     const roleButtons=twinflexExplore?twinflexRoles.map(([role,label])=>`<button type="button" class="secondary" data-demo-role="${role}" aria-pressed="${role===demoRole}">${label}</button>`).join(''):'';
     const nanoRoleButtons=nanoExplore?[1,2].map(rank=>`<button type="button" class="secondary" data-nano-role="${rank}" aria-pressed="${rank===nanoRole}">${rank===1?'Normal · Level 1':'Customer · Level 2'}</button>`).join(''):'';
-    const minervaRolePicker=minervaExplore?`<label>Fictional access level <select data-minerva-role>${minervaRoleChoices.map(([rank,label])=>`<option value="${rank}" ${minervaRole===rank?'selected':''}>${label}</option>`).join('')}</select></label><p>A different role starts a fresh sample. Only reviewed local menu functions open.</p>`:'';
+    const minervaRolePicker=minervaExplore?`<details><summary>Read-only sample setup</summary><p>For physical passcode entry, open the full emulator. The role below only changes this separate reference sample.</p><label>Reference sample role <select data-minerva-role>${minervaRoleChoices.map(([rank,label])=>`<option value="${rank}" ${minervaRole===rank?'selected':''}>${label}</option>`).join('')}</select></label><p>A different role starts a fresh sample. Only reviewed local menu functions open.</p></details>`:'';
     const walkPending=id==='xfp'&&target==='walk-test'&&state.nodeId==='engineer'&&state.walkZones.length>0;
     const action=(!finished||walkPending)&&spec.action?.(state);
     const twinflexCue=id==='twinflex'&&!finished?(v.notice|| (state.nodeId==='time-date'?'Editing '+['date (DDMMYY)','time (HHMMSS)'][state.fieldIndex]+' · UP/DOWN selects the field. ENTER confirms; ESC cancels.':state.nodeId==='root'?({'1':'Normal: fictional active fault; view current events only.','2A':'User: current events and local display tests.','2B':'Supervisor: current events, display tests, local clock and logs.','3A':'Engineer review: software and bus readouts plus supervisor menus. Configuration writes are not available in this sample.'}[state.accessLevel]||'Choose a reviewed menu.'):'')) : '';
@@ -184,9 +184,9 @@ export function withPanelSamples(app,controller,spec){
     app.innerHTML=`<section class="${spec.root}" data-panel-sample="${target}"><a class="back" href="${esc(home)}">← Back to map</a>
       <p class="eyebrow">FINDR · FICTIONAL PANEL</p>
       <div class="gent-inline">${variantButtons}<button type="button" class="secondary" data-replay>Replay</button>
-      ${nanoRoleButtons?`<p>Fictional access choice · starts fresh</p><div class="gent-inline">${nanoRoleButtons}</div>`:''}
+      ${nanoRoleButtons?`<details><summary>Set up a separate read-only sample</summary><p>On the full panel, use its physical access keys.</p><div class="gent-inline">${nanoRoleButtons}</div></details>`:''}
       ${minervaRolePicker}${xfpScenarioPicker}
-      ${roleButtons?`<p>Fictional access choice · starts a fresh local sample</p><div class="gent-inline">${roleButtons}</div>`:''}
+      ${roleButtons?`<details><summary>Set up a separate reference sample</summary><p>On the full panel, use its fictional code / enable key.</p><div class="gent-inline">${roleButtons}</div></details>`:''}
       ${walkPending?'<button type="button" class="secondary" data-walk-return>Return to Walk Test</button>':''}
       ${action?`<button type="button" class="secondary" data-sample-action>${esc(action.label)}</button>`:''}</div>
       <p role="status">${esc(status)}</p>${face(model,state,v)}</section>`;

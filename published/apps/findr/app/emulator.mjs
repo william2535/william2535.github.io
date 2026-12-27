@@ -1,3 +1,4 @@
+import {newPracticeAccess,practiceAccessChoices,practiceAccessKey,practiceAccessScreen,reachablePracticeNodes} from './practice-access.mjs';
 import {createTonePreview} from './emulator-preview.mjs';
 import {checkedKeypad} from './main-menu-paths.mjs';
 import {virtualSiteFor} from './virtual-sites.mjs';
@@ -274,6 +275,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
   let resetPrompt = false;
   let hint = null, hintTargetId = '', hintRunId = 0, hintCelebrating = false, hintCelebrationTimer;
   let soundPreferenceChanged = false;
+  let practiceAccess=newPracticeAccess();
   let landingLayout = 'grid', layoutLoad, layoutChanged = false, layoutSaveQueue = Promise.resolve();
   const hintFeedback = createHintFeedback({enabled:true});
 
@@ -425,13 +427,14 @@ export function createEmulatorController({app, profiles, db, toast}) {
     target?.scrollIntoView({block:hint?.status==='active'?'center':'start',behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   }
 
-  function startHintRoute(nodeId,recordId,{scroll=true}={}) {
+  function startHintRoute(nodeId,recordId,{scroll=true,keepAccess=false}={}) {
     const model=currentModel();if(!model)return;
     const state=sessions.get(model.id);
     clearHints();
     let result=startHints(model,state,nodeId,{recordId});
     const preferredZone=demoZones.get(model.id);
     if(!recordId&&result.hint.recordScope==='zone'&&preferredZone) result=startHints(model,state,nodeId,{recordId:preferredZone});
+    if(keepAccess&&result.state.rootId!==state.rootId){toast?.('This guided route needs another fictional access code. Exit to the keypad first.');return;}
     hint=result.hint;
     hintTargetId=nodeId;
     ++hintRunId;
@@ -468,9 +471,14 @@ export function createEmulatorController({app, profiles, db, toast}) {
   }
 
   function handleKey(model,state,key,focus='keypad') {
+    if(practiceAccess.locked&&!isPracticeSite(model)){
+      const r=practiceAccessKey(practiceAccess,practiceAccessChoices(model.roots),key);practiceAccess=r.gate;
+      if(r.role){clearHints();update(setEmulatorRoot(model,state,r.role),'keypad');}else paint(focus);return;
+    }
     let justCompleted=false;
     if(hint?.status==='active')void hintFeedback.unlock();
     const next=pressEmulatorKey(model,state,key);
+    if(next.loggedOut&&!isPracticeSite(model)&&!hint){practiceAccess=newPracticeAccess();update(next,focus);return;}
     const tone=next.editor&&model.nodes[next.editor.nodeId]?.testPreview;
     if(!tone&&state.editor&&model.nodes[state.editor.nodeId]?.testPreview)preview.stop();
     if(tone&&['left','right','enter'].includes(key)&&!hint&&!isPracticeSite(model)){
@@ -752,14 +760,15 @@ export function createEmulatorController({app, profiles, db, toast}) {
     if(!view.node.testPreview||!view.editor)preview.stop();
     scheduleSample(model,state);
     const profile = model.profile, look = lookFor(profile), root = model.roots.find(item => item.id === state.rootId);
-    const screen = view.screen || {heading:'Keypad emulator',lines:['Choose a menu','Press Enter']};
-    app.innerHTML = `<section class="emulator-page" data-emulator-root data-emulator-profile="${esc(model.id)}" data-emulator-display="${compactKeypad?'keypad':'all'}">
+    const locked=practiceAccess.locked&&!isPracticeSite(model);
+    const screen = locked?practiceAccessScreen(practiceAccess,profile.enterLabel):view.screen || {heading:'Keypad emulator',lines:['Choose a menu','Press Enter']};
+    app.innerHTML = `<section class="emulator-page" data-emulator-root data-emulator-profile="${esc(model.id)}" data-emulator-display="${compactKeypad?'keypad':'all'}" data-practice-locked="${locked}">
       <div class="emulator-topline"><a class="back" href="${href()}">← All emulators</a><span class="emulator-save-state">${storageUnavailable ? 'Demo saved in this tab only' : 'Demo settings remembered on this device'}</span></div>
-      <div class="emulator-heading"><div><div class="eyebrow">FREE-USE KEYPAD EMULATOR</div><h1>${esc(shortTitle(profile))}</h1><p>${esc(look.model)} style · ${esc(root?.role || 'Authorised access')} session</p></div><label class="emulator-profile-switch">Keypad<select data-emulator-profile-select data-emulator-focus="profile-select" aria-label="Choose keypad family">${profiles.map(item => `<option value="${esc(item.id)}" ${item.id === profile.id ? 'selected' : ''}>${esc(shortTitle(item))}</option>`).join('')}</select></label></div>
-      <div class="emulator-session-bar"><label for="emulator-access">Access menu<select id="emulator-access" data-emulator-root-select data-emulator-focus="root-select">${model.roots.map(item => `<option value="${esc(item.id)}" ${item.id === state.rootId ? 'selected' : ''}>${esc(item.label)}</option>`).join('')}</select></label><div class="emulator-session-copy"><strong>${esc(root?.edition || 'Manual-based menu')}</strong><span>Authorised access is already granted. Values and events are fictional.</span></div>${isPracticeSite(model)?'':button('reset-prompt',icon('reset')+' Reset demo','emulator-reset-button','data-emulator-focus="reset"')}</div>
+      <div class="emulator-heading"><div><div class="eyebrow">FREE-USE KEYPAD EMULATOR</div><h1>${esc(shortTitle(profile))}</h1><p>${esc(look.model)} style · ${locked?'Awaiting practice code':esc(root?.role || 'Authorised access')+' session'}</p></div><label class="emulator-profile-switch">Keypad<select data-emulator-profile-select data-emulator-focus="profile-select" aria-label="Choose keypad family">${profiles.map(item => `<option value="${esc(item.id)}" ${item.id === profile.id ? 'selected' : ''}>${esc(shortTitle(item))}</option>`).join('')}</select></label></div>
+      <div class="emulator-session-bar"><div class="emulator-session-copy"><strong>${locked?'Enter the code on the keypad':esc(root?.edition || 'Manual-based menu')}</strong><span>${locked?'Use FINDR’s fictional access codes below. Real panel codes and access procedures vary.':'Practice access active. Leave using the keypad to change access; fictional settings are retained.'}</span></div>${!isPracticeSite(model)?`<details class="emulator-practice-codes" data-emulator-details="codes"${opened('codes')}><summary>FINDR practice codes</summary><p>These are invented for this simulation, not real PINs.</p><dl>${practiceAccessChoices(model.roots).map(c=>`<div><dt>${esc(c.label)}</dt><dd><kbd>${c.code}</kbd></dd></div>`).join('')}</dl></details>`:''}${isPracticeSite(model)?'':button('reset-prompt',icon('reset')+' Reset demo','emulator-reset-button','data-emulator-focus="reset"')}</div>
       ${resetPrompt ? `<div class="emulator-reset-confirm" role="alert"><div><strong>Reset this demo panel?</strong><p>This clears this keypad’s fictional settings and events, then starts a fresh session.</p></div><div>${button('confirm-reset','Reset this demo','danger','data-emulator-focus="confirm-reset"')}${button('cancel-reset','Keep my demo','secondary','data-emulator-focus="cancel-reset"')}</div></div>` : ''}
       ${virtualPracticePanel(model)}
-      ${helpBar(model.id,{trainerScope:profile.scope,edition:profile.edition})}<div class="emulator-workspace"><div class="emulator-console"><section class="emulator-keypad-stage ${hint?'has-hints':''}"><div class="emulator-stage-top"><span>${esc(look.short)}</span><span class="emulator-live-label">SIMULATED PANEL</span><button type="button" class="emulator-focus-toggle" data-emulator-action="focus-keypad" data-emulator-focus="focus-keypad" aria-pressed="${compactKeypad}">${compactKeypad?'Show full view':'Focus keypad'}</button></div>${hintPanel(model,state)}${emulatorFace(profile,screen,state,false,view)}<div class="emulator-key-hint">${esc(keypadHint(profile,view))}</div><div class="emulator-feedback" role="status" aria-live="polite" aria-atomic="true">${esc(view.feedback || state.feedback || 'Use the keypad to explore. The display changes as you press its keys.')}</div><details class="emulator-keyboard-help" data-emulator-details="keyboard"${opened('keyboard')}><summary>Keyboard controls</summary><p>${esc(keyboardHelp(profile))}</p></details></section>${reportPanel(state,view)}${searchPanel(model)}${historyPanel(model,state,view)}</div><aside class="emulator-sidebar">${currentScreen(model,state,view)}${isPracticeSite(model)?'':intruderDemoInventoryPanel(model,state)+demoPanel(model,state,view)}${evidence(model,view)}</aside></div>
+      ${helpBar(model.id,{trainerScope:profile.scope,edition:profile.edition})}<div class="emulator-workspace"><div class="emulator-console"><section class="emulator-keypad-stage ${hint?'has-hints':''}"><div class="emulator-stage-top"><span>${esc(look.short)}</span><span class="emulator-live-label">SIMULATED PANEL</span><button type="button" class="emulator-focus-toggle" data-emulator-action="focus-keypad" data-emulator-focus="focus-keypad" aria-pressed="${compactKeypad}">${compactKeypad?'Show full view':'Focus keypad'}</button></div>${hintPanel(model,state)}${emulatorFace(profile,screen,state,false,locked?{}:view)}<div class="emulator-key-hint">${esc(locked?"Type four digits, then press "+profile.enterLabel+". "+profile.backLabel+" clears the entry.":keypadHint(profile,view))}</div><div class="emulator-feedback" role="status" aria-live="polite" aria-atomic="true">${esc(locked?practiceAccess.notice||'Choose a fictional role from Practice codes and use the actual keypad.':view.feedback || state.feedback || 'Use the keypad to explore. The display changes as you press its keys.')}</div><details class="emulator-keyboard-help" data-emulator-details="keyboard"${opened('keyboard')}><summary>Keyboard controls</summary><p>${esc(keyboardHelp(profile))}</p></details></section>${locked?'':reportPanel(state,view)+searchPanel(model)+historyPanel(model,state,view)}</div><aside class="emulator-sidebar">${locked?'':currentScreen(model,state,view)+(isPracticeSite(model)?'':intruderDemoInventoryPanel(model,state)+demoPanel(model,state,view))+evidence(model,view)}</aside></div>
       <p class="emulator-footer-note">${esc(look.recognition)}. This is a manual-based emulator with a fictional site. It does not connect to alarm hardware. Menus with incomplete key behaviour are identified inside the emulator.</p>
     </section>`;
     renderResults();
@@ -772,8 +781,9 @@ export function createEmulatorController({app, profiles, db, toast}) {
     if (!model || !target) return;
     const query = queries.get(model.id) || '';
     if (!query.trim()) {target.innerHTML='';return;}
-    const results = searchMenuMaps([model.map],query,{includeValues:false}).filter(result => model.nodes[result.node.id] && result.node.kind !== 'reference' && model.reachable.includes(result.node.id));
-    target.innerHTML = `<p class="emulator-result-count" role="status">${results.length} matching ${results.length === 1 ? 'menu or field' : 'menus and fields'}</p>${results.length ? `<div class="emulator-search-results">${results.slice(0,12).map(({node,path}) => `<article class="emulator-search-result"><strong>${node.code != null ? `<span>${esc(node.code)}</span> ` : ''}${esc(node.label)}</strong><small>${esc(path.slice(0,-1).map(item => item.label).join(' › '))}</small><div class="emulator-result-actions">${button('open-node',checkedKeypad(model.id,node.id)?'Open on keypad →':'Explore · unverified →','emulator-result-open',`data-node="${esc(node.id)}" data-emulator-focus="result-${esc(node.id)}" aria-label="Open ${esc(node.label)} on keypad"`)}${button('show-hints','SHOW HINTS','emulator-result-hints',`data-node="${esc(node.id)}" data-emulator-focus="hint-${esc(node.id)}" aria-label="SHOW HINTS for ${esc(node.label)}"`)}</div></article>`).join('')}</div>${results.length > 12 ? '<p class="emulator-small">Showing the first 12 results. Add another word to narrow the route.</p>' : ''}` : '<p class="emulator-small">No matching emulator menu. Try the exact label or check the broader Menu reference for reference-only material.</p>'}`;
+    const permitted=reachablePracticeNodes(model,sessions.get(model.id).rootId);
+    const results = searchMenuMaps([model.map],query,{includeValues:false}).filter(result => model.nodes[result.node.id] && result.node.kind !== 'reference' && permitted.has(result.node.id));
+    target.innerHTML = `<p class="emulator-result-count" role="status">${results.length} matching ${results.length === 1 ? 'menu or field' : 'menus and fields'}</p>${results.length ? `<div class="emulator-search-results">${results.slice(0,12).map(({node,path}) => `<article class="emulator-search-result"><strong>${node.code != null ? `<span>${esc(node.code)}</span> ` : ''}${esc(node.label)}</strong><small>${esc(path.slice(0,-1).map(item => item.label).join(' › '))}</small><div class="emulator-result-actions">${button('open-node',checkedKeypad(model.id,node.id)?'Open on keypad →':'Explore · unverified →','emulator-result-open',`data-node="${esc(node.id)}" data-emulator-focus="result-${esc(node.id)}" aria-label="Open ${esc(node.label)} on keypad"`)}${button('show-hints','SHOW HINTS','emulator-result-hints',`data-node="${esc(node.id)}" data-emulator-focus="hint-${esc(node.id)}" aria-label="SHOW HINTS for ${esc(node.label)}"`)}</div></article>`).join('')}</div>${results.length > 12 ? '<p class="emulator-small">Showing the first 12 results. Add another word to narrow the route.</p>' : ''}` : '<p class="emulator-small">No match in this practice access level. Exit the menu on the keypad and enter another fictional code, or check the broader Menu reference.</p>'}`;
   }
 
   async function render(profileId,nodeId,options={}) {
@@ -792,6 +802,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
     app.innerHTML='<section class="emulator-page" data-emulator-root><div class="loading">Opening the keypad emulator…</div></section>';
     try {
       let model = await loadModel(profile);
+      practiceAccess=nodeId?{locked:false,digits:'',notice:''}:newPracticeAccess();
       if (token !== renderToken || !location.hash.startsWith('#emulator')) return;
       rememberProfile(profile.id);
       if(!virtualSiteFor(location,'main')&&isPracticeSite(model)){
@@ -874,12 +885,12 @@ export function createEmulatorController({app, profiles, db, toast}) {
       }
       if(isPracticeSite(model) && ['reset-prompt','confirm-reset','inventory-device','zone-state','pulse-zone'].includes(action))return;
       if (action === 'key') {handleKey(model,state,target.dataset.key,focus || 'keypad');return;}
-      if (action === 'show-hints') {void hintFeedback.unlock();startHintRoute(target.dataset.node);return;}
+      if (action === 'show-hints') {if(!reachablePracticeNodes(model,state.rootId).has(target.dataset.node)){toast?.('Leave this mode and enter the appropriate fictional code on the keypad.');return;}void hintFeedback.unlock();startHintRoute(target.dataset.node,undefined,{keepAccess:true});return;}
       if (action === 'hint-restart') {const targetId=hintTargetId,recordId=hint?.recordId;void hintFeedback.unlock();startHintRoute(targetId,recordId);return;}
       if (action === 'hint-stop') {clearHints();paint('keypad');return;}
       if (action === 'hint-sound') {soundPreferenceChanged=true;hintFeedback.setEnabled(!hintFeedback.isEnabled());if(hintFeedback.isEnabled())void hintFeedback.unlock();if(db?.setSetting)void Promise.resolve(db.setSetting(soundStorageKey,hintFeedback.isEnabled())).catch(()=>{});paint('hint-sound');return;}
       if (action === 'apply-text' && view.editor?.kind === 'text' && view.editor.textMode === 'orisec-picker') {clearHints();update(applyEmulatorEdit(model,state),'keypad');return;}
-      if (action === 'open-node') {clearHints();update(openEmulatorNode(model,state,target.dataset.node),'keypad');scrollToKeypad();return;}
+      if (action === 'open-node') {if(!reachablePracticeNodes(model,state.rootId).has(target.dataset.node)){toast?.('Leave this mode and enter the appropriate fictional code on the keypad.');return;}const next=openEmulatorNode(model,state,target.dataset.node);if(next.rootId!==state.rootId){toast?.('This route needs a different fictional access code.');return;}clearHints();update(next,'keypad');scrollToKeypad();return;}
       if (action === 'phrase') {queries.set(model.id,target.dataset.value || '');const input=app.querySelector('[data-emulator-search]');if(input){input.value=queries.get(model.id);input.focus({preventScroll:true});}renderResults();return;}
       if (action === 'reset-prompt') {resetPrompt=true;paint('cancel-reset');return;}
       if (action === 'cancel-reset') {resetPrompt=false;paint('reset');return;}
@@ -887,7 +898,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
         clearHints();resetPrompt=false;demoZones.delete(model.id);
         const spec=demoInventorySpecs[model.id],freshModel=spec?spec.model(model,null):model;
         models.set(model.id,freshModel);
-        update(createEmulatorState(freshModel,{rootId:state.rootId}),'keypad');return;
+        practiceAccess=newPracticeAccess();update(createEmulatorState(freshModel,{rootId:state.rootId}),'keypad');return;
       }
       if (action === 'inventory-device' && canEditGalaxyDemo(state,Boolean(hint))) {
         const spec=demoInventorySpecs[model.id];
@@ -950,7 +961,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
     const target=event.target;
     if(target.matches('[data-emulator-profile-select]')){clearHints();location.hash=href(target.value);return;}
     const model=currentModel();if(!model)return;
-    if(target.matches('[data-emulator-root-select]')){clearHints();resetPrompt=false;update(setEmulatorRoot(model,sessions.get(model.id),target.value),'root-select');}
+    
     if(target.matches('[data-emulator-hint-record]')){const targetId=hintTargetId;startHintRoute(targetId,target.value);return;}
     if(target.matches('[data-emulator-zone-select]')){demoZones.set(model.id,target.value);paint('zone-select');}
   });

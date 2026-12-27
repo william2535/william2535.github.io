@@ -263,3 +263,13 @@
  .emulator-landing[data-emulator-layout="grid"] .practice-mini-device.practice-device-galaxy{transform:translate(-50%,-50%) scale(.26)}
  .emulator-landing[data-emulator-layout="grid"] .practice-mini-device.practice-device-risco{transform:translate(-50%,-50%) scale(.25)}
 }
+.emulator-practice-codes{flex:1;min-width:0;max-width:350px;border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--text)}
+.emulator-practice-codes summary{min-height:30px;font-weight:700;cursor:pointer;color:var(--accent)}
+.emulator-practice-codes p{font-size:.8rem;margin:8px 0}
+.emulator-practice-codes dl{margin:0;display:grid;gap:6px}
+.emulator-practice-codes dl div{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:.8rem}
+.emulator-practice-codes dd{margin:0}
+.emulator-practice-codes kbd{font:700 .9rem ui-monospace,monospace;display:inline-block;background:#252525;color:#ffda34;padding:4px 7px;border-radius:4px}
+.emulator-page[data-practice-locked="true"] .emulator-sidebar:empty{display:none}
+.emulator-page[data-practice-locked="true"] .emulator-workspace{grid-template-columns:minmax(0,1fr)}
+@media(max-width:640px){.emulator-practice-codes{max-width:none;width:100%}.emulator-session-bar{flex-wrap:wrap}}
