@@ -59,6 +59,12 @@ export function createRecordingStore(entries,baseURL){
   if(!value&&last?.id===id)last=null;
   notify(id);
  }
+ // Read cache keys only. Showing the saved list must never load all the audio.
+ async function savedCourses(){
+  if(!globalThis.caches)return [];
+  const present=new Set((await (await storage()).keys()).map(request=>request.url));
+  return courses.filter(c=>present.has(url(c.id))).map(c=>({...c,bytes:entry(c.id).bytes}));
+ }
  async function installed(id){
   if(!entry(id)||!globalThis.caches)return false;
   const cache=await storage();
@@ -123,7 +129,7 @@ export function createRecordingStore(entries,baseURL){
   jobs.set(id,job);
   const perform=()=>fetchPack(id,job);
   job.promise=(globalThis.navigator?.locks?.request?navigator.locks.request(pref+id,{signal:job.controller.signal},perform):perform())
-    .finally(()=>{jobs.delete(id);notify(id);});
+    .finally(()=>{jobs.delete(id);notify(id);notify('*');});
   notify(id);return job.promise;
  }
  async function cancel(id){
@@ -137,7 +143,7 @@ export function createRecordingStore(entries,baseURL){
   const drop=async()=>{
    await (await storage()).delete(url(id));
    if(last?.id===id)last=null;
-   save(id,'');notify(id);
+   save(id,'');notify(id);notify('*');
   };
   if(globalThis.navigator?.locks?.request)await navigator.locks.request(pref+id,drop);else await drop();
  }
@@ -148,10 +154,10 @@ export function createRecordingStore(entries,baseURL){
   if(last?.id===id)return last.promise;
   const promise=(async()=>{
    const cache=await storage(),response=await cache.match(url(id));
-   if(!response){save(id,'');notify(id);throw invalid();}
+   if(!response){save(id,'');notify(id);notify('*');throw invalid();}
    const bytes=new Uint8Array(await response.arrayBuffer());
    if(await digest(bytes)!==entry(id).sha){
-    await cache.delete(url(id));save(id,'');notify(id);throw invalid();
+    await cache.delete(url(id));save(id,'');notify(id);notify('*');throw invalid();
    }
    return parse(bytes,id,entry(id));
   })();
@@ -178,7 +184,7 @@ export function createRecordingStore(entries,baseURL){
   if(!id||id!==last?.id)last=null;
   if(selected(id))void load(id).catch(()=>{});
  }
- return {courses,subscribe,info,select,selected,download,cancel,remove,prime,passage};
+ return {courses,savedCourses,subscribe,info,select,selected,download,cancel,remove,prime,passage};
 }
 
 const local=/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(import.meta.url);

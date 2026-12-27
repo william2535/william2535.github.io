@@ -1,4 +1,4 @@
-importScripts('./precache.js?findr_release=0.47.50');
+importScripts('./precache.js?findr_release=0.47.51');
 
 const PREFIX = 'findr-shell-';
 const CACHE = PREFIX + self.__BUILD;
@@ -209,7 +209,7 @@ self.addEventListener('fetch', event => {
     // Media elements can probe a few bytes before requesting the rest. Only
     // slice a complete, verified preview. Never store a partial response.
     const range=event.request.headers.get('range');
-    if (!range || !/\/academy-(bf_emma|bm_george)\.mp3$/.test(url.pathname)) return response;
+    if (!range || !/\/academy-(bf_emma|bm_george|course-preview|samples\/[a-z0-9-]+)\.mp3$/.test(url.pathname)) return response;
     const match=/^bytes=(\d*)-(\d*)$/.exec(range);
     if (!match || !(match[1]||match[2])) return response;
     const bytes=await response.arrayBuffer(),size=bytes.byteLength;

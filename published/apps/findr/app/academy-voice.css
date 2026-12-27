@@ -34,8 +34,21 @@ body .av-dialog :is(button[data-av=install],button[data-av=done]){width:100%;bac
 }
 body [data-av-status] button[data-voice=fast]{display:inline-flex;align-items:center;width:auto;min-height:40px;padding:7px 10px;margin:4px 6px;background:#152824;color:#95eed2;border:1px solid #458873;border-radius:10px;cursor:pointer;font:650 13px/1.2 system-ui,sans-serif}
 
-.av-rec-demo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
-.av-rec-demo small{flex:1 1 110px}
 .av-dialog h3{font-size:17px;color:#fff;border-top:1px solid #ffffff22;margin:0;padding:15px 0 0}
 .av-dialog [data-av-course] .acr-course{margin-bottom:9px}
 .av-dialog [data-av-course] .acr-course select{max-width:100%}
+
+body .av-playback{
+ display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px;width:100%;min-width:0;
+ flex:1 0 100%;box-sizing:border-box;background:#122023;border:1px solid #91edd52b;
+ border-radius:13px;padding:6px 8px;margin:3px 0;grid-column:1/-1;
+}
+body .av-playback div{display:grid;min-width:80px;gap:5px;flex:1;padding:0 3px}
+body .av-playback time{font:600 .79rem/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#ceebe6;text-align:center;white-space:nowrap}
+body .av-playback progress{width:100%;min-width:0;height:5px;border:0;border-radius:6px;overflow:hidden;accent-color:#8de7d1;margin:0}
+body .av-playback progress::-webkit-progress-bar{background:#ffffff24}
+body .av-playback progress::-webkit-progress-value{background:#8de7d1}
+body .av-playback button[data-audio]{width:auto;max-width:100%;display:inline-flex;align-items:center;justify-content:center;
+ min-height:42px;border-radius:10px;border:1px solid #97ecdf44;background:#213535;color:#bcffed;-webkit-text-fill-color:currentColor;
+ font:680 .84rem/1.25 system-ui,sans-serif;text-transform:none;letter-spacing:0;margin:0;padding:6px 9px;touch-action:manipulation}
+body .av-playback button[data-audio=pause]{background:#93e7d5;color:#102222;min-width:72px}

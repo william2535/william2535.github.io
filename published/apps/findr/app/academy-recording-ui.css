@@ -68,3 +68,12 @@ body .acr-course :is(button,select)[data-rec]:focus-visible{outline:2px solid #9
  body .acr-course .acr-actions button[data-rec]{font-size:.84rem;padding:8px 9px}
 }
 
+
+body .acr-course button[data-rec=preview]{flex:1 0 auto;background:#1b3335;color:var(--acr-mint);border-color:#84e6d445}
+body .acr-course button[data-rec=preview]::before{content:"";display:block;border:5px solid transparent;border-left:8px solid currentColor;border-right:0}
+body .acr-course button[data-rec=preview][aria-pressed=true]::before{width:9px;height:9px;background:currentColor;border:0;border-radius:1px}
+body .acr-course .acr-shelf{margin:0;border:0;border-top:1px solid var(--acr-border);border-radius:0;padding:0;background:none}
+body .acr-course .acr-shelf summary{font-weight:600;cursor:pointer;padding:12px 0 4px;color:var(--acr-mint);font-size:.85rem}
+body .acr-course .acr-shelf div{max-height:36dvh;overflow:auto;overscroll-behavior:contain}
+body .acr-course .acr-shelf button{width:100%;margin:0;display:flex;align-items:center;text-align:left;justify-content:space-between;gap:6px;min-height:44px;background:none;border:0;border-bottom:1px solid var(--acr-border);border-radius:0;padding:6px 2px;color:#fff;white-space:normal}
+body .acr-course .acr-shelf small{white-space:nowrap;color:var(--acr-muted)}

@@ -1,3 +1,4 @@
+import {recordedPlayer} from './academy-audio-controls.mjs';
 import {recordings} from './academy-recordings.mjs';
 import {currentRecordingId} from './academy-recording-route.mjs';
 import {mountRecording,mountRecordingLibrary} from './academy-recording-ui.mjs';
@@ -28,6 +29,7 @@ function createVoice(){
  let message='',status='',serial=0,active=false,context=null,sources=new Set(),sample=null;
  let last='',current='',utterance=null,previewing='',fallback=null;
  // 0.47.48 stored quick:true. It must never override a chosen narrator.
+ let player,lastSample,origin;
  let playTimer,interruptResume,fastAction,unmountDialog;
  const savedAudio=()=>recordings.selected(currentRecordingId());
  const voiceName=()=>NEURAL_VOICES.find(v=>v.id===chosen)?.name||'Narrator';
@@ -57,6 +59,8 @@ function createVoice(){
  }
  function stop(){
   serial++;last='';active=false;
+  player?.close();player=null;
+  if(lastSample){const leave=lastSample;lastSample=null;leave();}
   fastAction=null;clearTimeout(playTimer);interruptResume?.();
   if(utterance){synth?.cancel();utterance=null;}
   if(sample){sample.pause();sample=null;}previewing='';
@@ -113,6 +117,12 @@ function createVoice(){
  }
  // Unlock inside the learner's tap, before the first asynchronous cache
  // read. A slide change invalidates both pending decoding and playing audio.
+ function playbackArea(){
+  return origin?.isConnected?origin:document.querySelector?.('.fa-academy .fa-tools');
+ }
+ function recordingFailed(){
+  stop();report('Couldn’t play this recording. Tap Replay or check Course audio in Narrator.');
+ }
  async function playSaved(id,text,ticket){
   try{
    const [bytes]=await Promise.all([recordings.passage(id,text),unlock()]);
@@ -121,26 +131,27 @@ function createVoice(){
    const buffer=await context.decodeAudioData(bytes);
    if(ticket!==serial)return true;
    if(!recordings.selected(id)||currentRecordingId()!==id){stop();return true;}
-   const node=context.createBufferSource();
-   node.buffer=buffer;node.playbackRate.value=rate;node.connect(context.destination);
-   node.onended=()=>{
-    sources.delete(node);
-    if(serial!==ticket)return;
-    clearTimeout(playTimer);active=false;report();
-   };
-   sources.add(node);node.start();
-   playTimer=setTimeout(()=>{if(ticket===serial)stop();},Math.ceil((buffer.duration/rate+5)*1000));
+   player=recordedPlayer({context,buffer,rate,unlock,
+    activity:value=>{if(ticket===serial){active=value;report();}},
+    failed:()=>{if(ticket===serial)recordingFailed();}
+   });
+   player.attach(playbackArea());player.start();
    return true;
   }catch{
-   if(ticket!==serial)return true;
-   stop();
-   report('Couldn’t play this recording. Tap Replay or check Course audio in Narrator.');
+   if(ticket===serial)recordingFailed();
    return true;
   }
  }
- async function speak(text,once=false){
-  if(!once)current=text;
-  if(!text){if(!once&&active)stop();return;}
+ async function speak(text,once=false,bar=null){
+  if(!once){
+   // Replay is available with automatic reading switched off. Leaving the
+   // passage must cancel both a playing source and a pending decode.
+   if(!enabled&&last&&last!==text)stop();
+   current=text;
+  }
+  origin=bar;
+  if(last===text)player?.attach(playbackArea());
+  if(!text){if(!once&&(active||player))stop();return;}
   if(!once&&(!enabled||last===text||dialog?.open||globalThis.document?.hidden)){if(last===text)report(status);return;}
   stop();last=text;active=true;
   const ticket=serial,words=speechText(text);
@@ -228,7 +239,6 @@ function createVoice(){
     <button type="button" data-av="use-${id}" aria-pressed="${selected(id)}" ${!canUse?'disabled':''}>${selected(id)?'Selected':'Use'}</button></div>`;
   dialog.innerHTML=`<header><div><small>FINDR ACADEMY</small><h2 id="av-title">Choose a narrator</h2></div><button type="button" aria-label="Close narrator settings" data-av="close">✕</button></header>
    <div data-av-course></div>
-   <div class="av-rec-demo"><button type="button" data-av="preview-course">${previewing==='course'?'Stop':'▶ Preview course voice'}</button><small>Hear a sample before downloading.</small></div>
    <h3>Other voices</h3>
    ${fallback?option('device','Device voice',fallback.name,true):''}
    <p>Emma and George read offline. Your chosen voice stays selected while it prepares. ${course?'Choosing another voice switches off this course’s recording.':'Saved course recordings take priority when switched on.'}</p>
@@ -242,7 +252,7 @@ function createVoice(){
    <details><summary>Voice technology</summary>Course recordings use Supertonic 2, M3. Optional voices use Kokoro 82M · ONNX Runtime Web · phonemizer. Downloaded from Hugging Face and jsDelivr.</details>
    <button type="button" data-av="done">Done</button>`;
   const slot=dialog.querySelector('[data-av-course]');
-  unmountDialog=course?mountRecording(slot,course,audioChanged):mountRecordingLibrary(slot,audioChanged);
+  unmountDialog=course?mountRecording(slot,course,audioChanged,audition):mountRecordingLibrary(slot,audioChanged,audition);
   if(restore)dialog.querySelector(`[data-av="${restore}"]`)?.focus({preventScroll:true});
  }
  async function install(){
@@ -262,9 +272,24 @@ function createVoice(){
  }
  // A sample can end while the learner is choosing a course in the
  // native picker. Keep that element mounted until the selection is made.
+ function audition(id,onEnd){
+  stop();
+  const audio=new Audio(new URL('./academy-samples/'+id+'.mp3',import.meta.url).href);
+  const finish=err=>{
+   if(lastSample!==release)return;
+   lastSample=null;
+   audio.onended=audio.onerror=null;audio.pause();onEnd(err);
+  };
+  const release=()=>{audio.onended=audio.onerror=null;audio.pause();onEnd();};
+  lastSample=release;
+  audio.playbackRate=rate;
+  audio.onended=()=>finish();audio.onerror=()=>finish(true);
+  audio.play().catch(()=>finish(true));
+  return ()=>finish();
+ }
  function previewEnded(id){
   const button=dialog?.querySelector('[data-av="preview-'+id+'"]');
-  if(button)button.textContent=id==='course'?'▶ Preview course voice':'▶ Preview';
+  if(button)button.textContent='▶ Preview';
  }
  async function choose(cmd){
   if(cmd==='done'||cmd==='close'){dialog.close();return;}
@@ -285,8 +310,8 @@ function createVoice(){
    message=name+' selected. '+(enabled&&current?'Tap Done to continue.':'Tap Read aloud in a lesson to listen.');
   }else if(cmd.startsWith('preview-')&&!same){
    if(id==='device'){previewing=id;active=true;device(preview,serial);}
-   else if(id==='course'||valid(id)){
-    const audio=sample=new Audio(new URL(id==='course'?'./academy-course-preview.mp3':'./academy-'+id+'.mp3',import.meta.url).href);
+   else if(valid(id)){
+    const audio=sample=new Audio(new URL('./academy-'+id+'.mp3',import.meta.url).href);
     previewing=id;audio.playbackRate=rate;
     audio.onended=()=>{if(sample===audio){stop();previewEnded(id);}};
     try{await audio.play();}catch{if(sample===audio){stop();message='Preview unavailable. Try again once the app has updated.';}}
@@ -306,22 +331,22 @@ function createVoice(){
   if(!dialog){
    dialog=document.createElement('dialog');dialog.className='av-dialog';dialog.setAttribute('aria-labelledby','av-title');
    document.body.append(dialog);
-   dialog.addEventListener('click',e=>{const b=e.target.closest('button[data-av]');if(b&&!b.disabled)void choose(b.dataset.av);});
+   dialog.addEventListener('click',e=>{const b=e.target.closest('button[data-av]');if(b&&!b.disabled&&!b.dataset.rec)void choose(b.dataset.av);});
    dialog.addEventListener('change',e=>{
     if(e.target.dataset.av==='speed'){setSpeed(Number(e.target.value));renderDialog();}
    });
-   dialog.addEventListener('close',()=>{unmountDialog?.();unmountDialog=null;stop();update();const fn=redraw;redraw=null;if(fn)fn();else if(enabled&&current)speak(current);});
+   dialog.addEventListener('close',()=>{unmountDialog?.();unmountDialog=null;stop();update();const fn=redraw;redraw=null;if(fn)fn();else if(enabled&&current&&origin?.isConnected)speak(current,false,origin);});
   }
   if(!dialog.open)dialog.showModal();
   renderDialog();
  }
  function activate(root){
-  const line=root.querySelector('[data-voice-text]')?.dataset.voiceText||'';
+  const bar=root.querySelector('[data-voice-text]'),line=bar?.dataset.voiceText||'';
   if(line&&savedAudio())recordings.prime(currentRecordingId());
-  update();if(line)speak(line);else if(current){current='';stop();}
+  update();if(line)speak(line,false,bar);else if(current){current='';stop();}
  }
  function leave(){
-  current='';redraw=null;if(dialog?.open)dialog.close();stop();
+  current='';origin=null;redraw=null;if(dialog?.open)dialog.close();stop();
  }
  if(typeof document!=='undefined'){
   refresh();
@@ -333,7 +358,7 @@ function createVoice(){
      if(mounts.has(el))continue;
      const id=el.dataset.recordingCourse;
      if(recordings.selected(id))recordings.prime(id);
-     mounts.set(el,mountRecording(el,id,audioChanged));
+     mounts.set(el,mountRecording(el,id,audioChanged,audition));
     }
    }
    const observer=new MutationObserver(events=>{
@@ -354,11 +379,14 @@ function createVoice(){
   document.addEventListener('click',e=>{
    const cmd=e.target.closest('[data-voice]')?.dataset.voice;
    if(!cmd)return;
-   if(cmd==='settings'){open();return;}
+   const bar=e.target.closest('[data-voice-text]');
+   if(cmd==='settings'){
+    origin=bar;current=bar?.dataset.voiceText||'';open();return;
+   }
    if(cmd==='fast'){fastAction?.();return;}
-   const text=e.target.closest('[data-voice-text]')?.dataset.voiceText||current;
-   if(cmd==='toggle'){if(!toggle()){open();return;}if(enabled)speak(text);}
-   if(cmd==='replay'){if(available())speak(text,true);else open();}
+   const text=bar?.dataset.voiceText||current;
+   if(cmd==='toggle'){if(!toggle()){open();return;}if(enabled)speak(text,false,bar);}
+   if(cmd==='replay'){if(available())speak(text,true,bar);else{origin=bar;current=text;open();}}
   });
  }
  return {stop,leave,speak,toggle,setSpeed,available,activate,open,get on(){return enabled;},get busy(){return active||!!dialog?.open;},get speed(){return rate;}};

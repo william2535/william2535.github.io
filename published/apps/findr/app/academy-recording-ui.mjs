@@ -12,7 +12,7 @@ const button=(key,label,attrs='')=>`<button type="button" data-rec="${key}" ${at
 
 // Narrator previews may redraw the same dialog. Keep its place in the picker.
 const pickerChoices=new WeakMap();
-function mount(root,start,onChange,library){
+function mount(root,start,onChange,library,audition){
  const view=document.createElement('div');
  view.className='acr-course';
  view.setAttribute('role','group');
@@ -28,18 +28,21 @@ function mount(root,start,onChange,library){
   </div>
   <div class="acr-actions">
    ${button('retry','Try again')}
+   <button type="button" data-rec="preview" data-av="preview-course" hidden>Preview</button>
    ${button('download',arrow+'Download narration')}
    ${button('cancel','Cancel download')}
    ${button('toggle','Play saved narration<span aria-hidden="true"></span>','role="switch" aria-checked="false"')}
    ${button('remove','Remove','aria-label="Remove this course audio"')}
    ${button('keep','Keep audio')}
    ${button('confirm','Remove audio')}
-  </div>`;
+  </div>
+  ${library?'<details class="acr-shelf" hidden><summary></summary><div></div></details>':''}`;
  root.replaceChildren(view);
  const ui=Object.fromEntries([...view.querySelectorAll('[data-rec]')].map(el=>[el.dataset.rec,el]));
  const meter=ui.transfer.querySelector('progress');
  const items=recordings.courses||[];
  let id='',entry=null,info=null,unsubscribe,closed=false,confirm=false,error='',operation='',sequence=0;
+ let endSample,leaveShelf;
  let notice='',loading=false;
  if(library){
   const groups=new Map();
@@ -53,6 +56,31 @@ function mount(root,start,onChange,library){
    option.value=course.id;option.textContent=course.title;groups.get(name).append(option);
   }
   ui.course.parentElement.hidden=!items.length;
+  const shelf=view.querySelector('.acr-shelf'),list=shelf.querySelector('div');
+  let revision=0;
+  async function refreshShelf(){
+   const ticket=++revision;
+   let saved;
+   try{saved=await recordings.savedCourses();}catch{return;}
+   if(closed||ticket!==revision)return;
+   shelf.hidden=!saved.length;
+   if(!saved.length)shelf.open=false;
+   shelf.querySelector('summary').textContent='Saved on this device · '+saved.length+' · '+size(saved.reduce((n,r)=>n+r.bytes,0));
+   list.replaceChildren();
+   for(const item of saved){
+    const row=document.createElement('button');
+    row.type='button';row.textContent=item.title;
+    const detail=document.createElement('small');detail.textContent=size(item.bytes);
+    row.append(detail);
+    row.addEventListener('click',()=>{
+     pickerChoices.set(library,item.id);open(item.id);shelf.open=false;
+     ui.course.focus({preventScroll:true});
+    });
+    list.append(row);
+   }
+  }
+  void refreshShelf();
+  leaveShelf=recordings.subscribe('*',refreshShelf);
   ui.course.addEventListener('change',()=>{
    pickerChoices.set(library,ui.course.value);open(ui.course.value);
   });
@@ -110,6 +138,10 @@ function mount(root,start,onChange,library){
    status(reason||notice||'Save the whole course for instant, offline playback.',reason?'error':'');
    actions.push('download');
   }
+  if(entry&&audition&&!working&&!confirm&&operation!=='remove'){
+   actions.push('preview');
+   ui.preview.setAttribute('aria-label',(ui.preview.getAttribute('aria-pressed')==='true'?'Stop preview of ':'Preview ')+title);
+  }
   for(const el of view.querySelectorAll('.acr-actions button')){
    el.hidden=!actions.includes(el.dataset.rec);
    el.disabled=!!operation&&!(operation==='download'&&el===ui.cancel);
@@ -119,7 +151,7 @@ function mount(root,start,onChange,library){
   }
  }
  function open(next){
-  unsubscribe?.();
+  endSample?.();endSample=null;unsubscribe?.();
   id=next||'';entry=items.find(c=>c.id===id);info=null;
   confirm=false;error='';notice='';operation='';sequence++;
   if(library)ui.course.value=id;
@@ -158,6 +190,21 @@ function mount(root,start,onChange,library){
  let request;
  async function act(cmd){
   if(closed||!id)return;
+  if(cmd==='preview'){
+   if(endSample){endSample();return;}
+   error='';draw();
+   ui.preview.textContent='Stop';ui.preview.setAttribute('aria-pressed','true');
+   const key=id;
+   endSample=audition(id,err=>{
+    endSample=null;
+    if(closed||id!==key)return;
+    ui.preview.textContent='Preview';ui.preview.setAttribute('aria-pressed','false');
+    if(err)status('Preview unavailable. Reconnect and try again.','error');
+    else draw();
+   });
+   draw();return;
+  }
+  endSample?.();
   if(cmd==='retry'){error='';notice='';void request();return;}
   if(cmd==='keep'||cmd==='remove'){confirm=cmd==='remove';draw();return;}
   const ticket=++sequence,key=id,enable=!info?.selected;
@@ -186,13 +233,13 @@ function mount(root,start,onChange,library){
   if(confirm&&e.key==='Escape'){e.preventDefault();e.stopPropagation();void act('keep');}
  });
  open(start);
- return ()=>{closed=true;sequence++;unsubscribe?.();view.remove();};
+ return ()=>{closed=true;sequence++;leaveShelf?.();endSample?.();unsubscribe?.();view.remove();};
 }
-export function mountRecording(root,id,onChange){
- return mount(root,id,onChange,false);
+export function mountRecording(root,id,onChange,audition){
+ return mount(root,id,onChange,false,audition);
 }
-export function mountRecordingLibrary(root,onChange){
+export function mountRecordingLibrary(root,onChange,audition){
  const owner=root.closest('dialog')||root;
- return mount(root,pickerChoices.get(owner)||recordings.courses?.[0]?.id,onChange,owner);
+ return mount(root,pickerChoices.get(owner)||recordings.courses?.[0]?.id,onChange,owner,audition);
 }
 
