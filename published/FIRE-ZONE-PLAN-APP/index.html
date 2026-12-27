@@ -16146,10 +16146,12 @@ function orbitPaint(){
  const dot=(p,r,col)=>{c.beginPath();c.arc(...p,r/k,0,Math.PI*2);c.fillStyle=col;c.fill();c.strokeStyle='#fff';c.lineWidth=1/k;c.stroke()};
  for(const part of model.parts||[{local:model,x:0,w,h}])for(const b of part.local.fuelBlocks||[])dot(xy(part.x+b.x*part.w,b.y*part.h),7,loadTypes[b.type].color);
  for(const o of model.devices){
-  const p=xy(o.x,o.y,heightOf(o)),px=W/2+k*(p[0]-view.x-250/view.zoom),py=H/2+k*(p[1]-view.y-150/view.zoom);
+  const fitted=cutDetectorPose(o,model,visualWallHeight);
+  const p=xy(o.x,o.y,fitted?.top??heightOf(o)),px=W/2+k*(p[0]-view.x-250/view.zoom),py=H/2+k*(p[1]-view.y-150/view.zoom);
   if(px<-40||px>W+40||py<-40||py>H+40)continue;
   const kind=fastMarkers&&o.id!==selected?null:equipmentKind(o);
-  if(kind)paintEquipment(c,kind,...p,orbitIconSize(o.id===selected)/k);
+  if(fitted)cutDetectorCanvas(c,fitted,xy,s,k,angle,elevation);
+  else if(kind)paintEquipment(c,kind,...p,orbitIconSize(o.id===selected)/k);
   else dot(p,o.id===selected?6:3,o.color||'#11597b');
  }
  if(isFire()&&fire.origin)dot(xy(fire.origin.x,fire.origin.y),7,'#ff622d');
@@ -26726,6 +26728,89 @@ function cabinetCorners(m,at,eye,angle,mid,focal,w,screen,slope=0){
  return [corner(width/2,height/2),corner(-width/2,height/2),corner(-width/2,-height/2),corner(width/2,-height/2)];
 }
 const overheadKinds=new Set(['smoke','heat','multi','omni','dome','sprinkler','sounderBase']);
+// In the roofless plan, use the actual ceiling-facing detector mesh, not the
+// underside-facing picker icon. This is display-only; surveyed heights,
+// coverage, exports, and the first-person model keep their existing values.
+const cutDetectorKinds=new Set(['smoke','heat','multi','omni','sounderBase',
+ 'zs:smokeSounder','zs:smokeFlash','zs:smokeRemote','zs:heatSounder','zs:heatFlash','zs:heatRemote','zs:base','zs:cap']);
+function cutDetectorPose(o,site,wallH){
+ const kind=equipmentKind(o),m=o.original?.mount;
+ if(!cutDetectorKinds.has(kind)||m&&m.kind!=='ceiling')return null;
+ const part=site.parts?.find(q=>o.x>=q.x&&o.x<=q.x+q.w&&o.y>=0&&o.y<=q.h);
+ const local=part?.local||site,mesh=equipmentMesh(kind);
+ const patch=roofRects(local).find(r=>roofContains(r,o.x-(part?.x||0),o.y));
+ const ceiling=patch?.height??wallH,drop=valid(o.survey3d?.roofDrop,0,12)?o.survey3d.roofDrop:0;
+ const measured=o.survey3d?.basis==='measured'&&valid(o.survey3d.height,.01,60);
+ // A measured mounting height remains the attachment plane; an assumed
+ // height follows the chosen room ceiling (including each floor's roof).
+ const explicit=valid(o.survey3d?.height,.01,60)&&Math.abs(o.survey3d.height-nominalHeight(o))>.005&&!patch;
+ let top=measured||explicit?o.survey3d.height:Math.max(.1,ceiling-drop);
+ const ratio=(v,n)=>valid(v,.001,20)&&n>.001?v/n:1;
+ // The existing model is an illustrative housing. Do not enlarge it by the
+ // size of its plan symbol. Retain explicitly specified housing dimensions.
+ const scale=m?.v===1?[ratio(m.depthM,mesh.front+mesh.back),ratio(m.widthM,mesh.halfWidth*2),ratio(m.bodyHeightM,mesh.top+mesh.bottom)]:[1,1,1];
+ if(measured&&m?.v===1){
+  // The survey stores the centre after converting the chosen height reference.
+  top=m.heightRef==='top'&&valid(m.heightM,.01,60)?m.heightM:o.survey3d.height+(mesh.top+mesh.bottom)*scale[2]/2;
+ }
+ const yaw=(Number(o.rotation)||0)*rad;
+ return {kind,x:o.x,y:o.y,z:top-mesh.top*scale[2],top,ceiling,scale,yaw,tilt:0,id:o.id};
+}
+// Cache only a bounded number of angle/size combinations, shared by every
+// detector of the same housing. The atlas is projected from above and has
+// no drop shadow or upright billboard; its back plate lies on the ceiling.
+const cutDetectorAtlas=new Map();
+function cutDetectorArt(p,az,el){
+ const step=Math.PI/36, a=Math.round(az/step)*step,b=Math.round(el/step)*step,
+  yaw=Math.round(p.yaw/step)*step, key=[p.kind,a,b,yaw,...p.scale].join('/');
+ if(cutDetectorAtlas.has(key))return cutDetectorAtlas.get(key);
+ const sa=Math.sin(a),ca=Math.cos(a),f=Math.sin(b),g=Math.cos(b);
+ const faces=[],P=(x,y,z)=>[x*ca-y*sa,(x*sa+y*ca)*f-z*g,(x*sa+y*ca)*g+z*f];
+ let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+ equipmentFaces({...p,x:0,y:0,z:-equipmentMesh(p.kind).top*p.scale[2],yaw},(rgb,n,poly)=>{
+  if(n[0]*sa*g+n[1]*ca*g+n[2]*f<=.0001)return;
+  const ps=poly.map(q=>P(...q));
+  for(const [x,y] of ps){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y)}
+  const light=.76+.22*n[2]+.10*n[0]-.08*n[1];
+  faces.push({ps,depth:ps.reduce((s,q)=>s+q[2],0)/ps.length,col:'rgb('+rgb.map(v=>Math.min(255,Math.round(v*light))).join(',')+')'});
+ });
+ if(!faces.length)return null;
+ const width=Math.max(.001,right-left),height=Math.max(.001,bottom-top),res=112/Math.max(width,height);
+ const canvas=document.createElement('canvas');canvas.width=Math.ceil(width*res)+4;canvas.height=Math.ceil(height*res)+4;
+ const c=canvas.getContext('2d');c.translate(2-left*res,2-top*res);c.scale(res,res);
+ faces.sort((a,b)=>a.depth-b.depth);
+ for(const {ps,col} of faces){
+  c.beginPath();for(const [x,y] of ps)c.lineTo(x,y);c.closePath();c.fillStyle=col;c.fill();
+  c.strokeStyle=col;c.lineWidth=.55/res;c.stroke();
+ }
+ const art={canvas,url:canvas.toDataURL(),left:left-2/res,top:top-2/res,width:canvas.width/res,height:canvas.height/res};
+ if(cutDetectorAtlas.size>=72)cutDetectorAtlas.delete(cutDetectorAtlas.keys().next().value);
+ cutDetectorAtlas.set(key,art);return art;
+}
+function cutDetectorDrawing(p,project,pixelsPerMetre,pixelScale,az,el){
+ const [x,y]=project(point(p.x,p.y,p.top)),rx=3.3/pixelScale,ry=Math.max(.9,3.3*Math.sin(el))/pixelScale;
+ if(2*equipmentMesh(p.kind).radius*Math.max(p.scale[0],p.scale[1])*pixelsPerMetre*pixelScale<4)return {x,y,flat:true,rx,ry};
+ const art=cutDetectorArt(p,az,el);if(!art)return null;
+ // Small distant detectors become flat plan-view locator marks instead of
+ // huge hanging models. At useful zoom the actual housing becomes visible.
+ const size=art.width*pixelsPerMetre*pixelScale;
+ const enlarge=size<4?0:Math.max(1,Math.min(2,9/size));
+ const factor=pixelsPerMetre*enlarge;
+ return {art,x,y,factor,width:art.width*factor,height:art.height*factor,left:x+art.left*factor,top:y+art.top*factor,flat:!enlarge,rx:3.3/pixelScale,ry:Math.max(.9,3.3*Math.sin(el))/pixelScale};
+}
+function cutDetectorSvg(p,project,s,screenScale,az,el,obj){
+ const v=cutDetectorDrawing(p,project,s,screenScale,az,el);if(!v)return;
+ const g=svg('g',{'data-detector-ceiling':obj.id,'data-ceiling-z':p.top,'pointer-events':'none'});
+ if(v.flat)svg('ellipse',{cx:v.x,cy:v.y,rx:v.rx,ry:v.ry,fill:'#e8edf0',stroke:'#536674','stroke-width':.8/screenScale,'data-device-id':obj.id,'data-device-kind':p.kind},null,g);
+ else svg('image',{href:v.art.url,x:v.left,y:v.top,width:v.width,height:v.height,'data-device-id':obj.id,'data-device-kind':p.kind},null,g);
+ svg('title',{},obj.name||p.kind,g);
+}
+function cutDetectorCanvas(c,p,xy,s,k,az,el){
+ const v=cutDetectorDrawing(p,q=>xy(q.x,q.y,q.z),s,k,az,el);if(!v)return;
+ if(v.flat){c.beginPath();c.ellipse(v.x,v.y,v.rx,v.ry,0,0,Math.PI*2);c.fillStyle='#e8edf0';c.fill();c.strokeStyle='#536674';c.lineWidth=.8/k;c.stroke()}
+ else c.drawImage(v.art.canvas,v.left,v.top,v.width,v.height);
+}
+
 for(const [kind,spec] of zsModelKinds)if(spec.mount==='ceiling')overheadKinds.add(kind);
 function interiorClearance(kind){
  return interiorHalfWall+.004+equipmentMesh(kind).back;
@@ -40127,8 +40212,9 @@ function draw(){
  let activeIcon;
  const showDeviceLabel=planDimensions&&!selectedWall3d&&!model.overview&&!person&&!walkLocked()&&!(isFire()&&fire.run);
  for(const obj of model.devices){
-  const mount=!model.parts&&obj.original?.mount?.v===1&&equipmentKind(obj)?mountedFixture(obj,equipmentKind(obj),model,false):null;
-  const height=mount?.z??heightOf(obj),known=valid(obj.survey3d?.height,.01,60),p=mount||point(obj.x,obj.y,height),[x,y]=project(p),camera=obj.type==='camera',active=obj.id===selected;
+  const fitted=cutDetectorPose(obj,model,wallH);
+  const mount=!fitted&&!model.parts&&obj.original?.mount?.v===1&&equipmentKind(obj)?mountedFixture(obj,equipmentKind(obj),model,false):null;
+  const height=fitted?.top??mount?.z??heightOf(obj),known=valid(obj.survey3d?.height,.01,60),p=mount||point(obj.x,obj.y,height),[x,y]=project(p),camera=obj.type==='camera',active=obj.id===selected;
   if(active&&mount&&!model.approx){
    const m=obj.original.mount,c=Math.cos(mount.yaw),n=Math.sin(mount.yaw),w=m.widthM,l=m.accessM;
    const front=equipmentMesh(mount.kind).front*(mount.scale?.[0]||1);
@@ -40149,11 +40235,11 @@ function draw(){
   const r=kind?orbitIconSize(active)*drawnIconUnits/4.4:restrict(4.9*(obj.scale||1),3.4,7.1)/Math.pow(view.zoom,.84);
   const line=kind?1/screenScale:1/view.zoom;
   if(camera)cameraSupport(obj,project,line);
-  else if(active)shape('polyline',[point(p.x,p.y),p],{stroke:'#325779','stroke-dasharray':known?'none':'3 3','stroke-opacity':'.63','stroke-width':line});
+  else if(active&&!fitted)shape('polyline',[point(p.x,p.y),p],{stroke:'#325779','stroke-dasharray':known?'none':'3 3','stroke-opacity':'.63','stroke-width':line});
   const iconGroup=active&&kind?svg('g',{'data-selected-device':obj.id}):undefined;
   if(active){
    const radius=kind?2.18*r+2*line:r*1.25;
-   svg('circle',{cx:x,cy:y,r:radius,fill:'#f9fdff','fill-opacity':.92,stroke:'#fff','stroke-width':3*line},null,iconGroup);
+   svg('circle',{cx:x,cy:y,r:radius,fill:fitted?'none':'#f9fdff','fill-opacity':.92,stroke:'#fff','stroke-width':3*line},null,iconGroup);
    svg('circle',{cx:x,cy:y,r:radius,fill:'none',stroke:'#076e78','stroke-width':1.55*line},null,iconGroup);
   }
   if(obj.type==='detector'||openingDeviceSpec(obj.glyph))hitCenters.set(obj.id,{x,y,r});
@@ -40168,8 +40254,9 @@ function draw(){
    if(iconGroup)scene.insertBefore(halo,iconGroup);
   }
   let iconNode=iconGroup;
-  const icon=kind?equipmentImage(kind).url:symbolGlyph(obj);
-  if(kind){
+  const icon=fitted?null:kind?equipmentImage(kind).url:symbolGlyph(obj);
+  if(fitted)cutDetectorSvg(fitted,project,s,screenScale,angle,elevation,obj);
+  else if(kind){
    const size=r*4.4;
    const pic=svg('image',{href:icon,x:x-size/2,y:y-size/2,width:size,height:size,'data-device-id':obj.id,'data-device-kind':kind},null,iconGroup);
    if(!active)iconNode=pic;
@@ -40202,11 +40289,12 @@ function draw(){
    svg('title',{},'Drag to tilt the camera up or down',g);
   }
   const marker={x,y,id:obj.id,grip,pitchGrip};
-  if(kind){
+  if(kind&&(!fitted||active)){
    marker.icon={node:iconNode,offset:grip?grip.x-x:0,tilt:pitchGrip?x-pitchGrip.x:0,size:r*4.4};
    marker.iconTap=Math.max(22/screenScale,r*2.2);
    if(active)activeIcon=marker;
   }
+  if(fitted)marker.iconTap=Math.max(22/screenScale,r*2.2);
   markers.push(marker);
  }
  // Keep both handles reachable when several devices share a mounting point.
@@ -41407,7 +41495,7 @@ scene.onpointerdown=e=>{
   const m=p&&closestMarker(p.x,p.y,r);
   if(m){
    const o=model.devices.find(item=>item.id===m.id),ctm=scene.getScreenCTM();
-   if(o&&ctm&&scene._meters){heightDrag={id:o.id,initial:{...o.survey3d},y:e.clientY,height:heightOf(o),mPerPixel:scene._meters/Math.abs(ctm.d)};drag=null;return;}
+   if(o&&ctm&&scene._meters){heightDrag={id:o.id,initial:{...o.survey3d},y:e.clientY,height:o.survey3d?.basis==='measured'?heightOf(o):(cutDetectorPose(o,model,visualWallHeight)?.top??heightOf(o)),mPerPixel:scene._meters/Math.abs(ctm.d)};drag=null;return;}
   }
   drag={x:e.clientX,y:e.clientY,angle,elevation};
  }
