@@ -1,3 +1,4 @@
+import {buildingReplay} from './building-replay.mjs';
 // A short-lived session on the same fascia and engine as the directory panel.
 // Never read a user's lesson, access settings, saved events or custom site.
 import {guidedReports,takeSampleOrigin} from './main-menu-paths.mjs';
@@ -189,7 +190,7 @@ export function withPanelSamples(app,controller,spec){
       ${roleButtons?`<details><summary>Set up a separate reference sample</summary><p>On the full panel, use its fictional code / enable key.</p><div class="gent-inline">${roleButtons}</div></details>`:''}
       ${walkPending?'<button type="button" class="secondary" data-walk-return>Return to Walk Test</button>':''}
       ${action?`<button type="button" class="secondary" data-sample-action>${esc(action.label)}</button>`:''}</div>
-      <p role="status">${esc(status)}</p>${face(model,state,v)}</section>`;
+      <p role="status">${esc(status)}</p>${buildingReplay(id,state)}${face(model,state,v)}</section>`;
     const root=app.querySelector('[data-panel-sample]');
     for(const button of root.querySelectorAll('button')){
      if(button.matches('[data-replay],[data-version],[data-sample-action],[data-walk-return],[data-demo-role],[data-nano-role]'))continue;
