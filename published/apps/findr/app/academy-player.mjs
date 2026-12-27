@@ -468,8 +468,11 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
      ${voice.on?button('repeat','↻ Replay tutor','fa-inline ps-repeat'):''}</div>
     <div class="fa-copy">${badge}<h1>${esc(title)}</h1>
     ${body?`<p role="status">${esc(body)}</p>`:''}
-    ${caption?`<div class="fa-pointer">${intro?'★':'→'} &nbsp;${esc(caption)}</div>`:''}
-    ${key?'<div class="fa-pointer" data-fa-target></div>':''}
+    <div class="fa-cue-row${caption?' fa-pointer':''}">
+     ${caption?`<span>${intro?'★':'→'} &nbsp;${esc(caption)}</span>`:key?'<span class="fa-pointer" data-fa-target></span>':''}
+     ${holdButton}
+    </div>
+    ${key&&caption?'<div class="fa-pointer" data-fa-target></div>':''}
     ${hint?`<div class="fa-hint" role="status">${esc(hint)}</div>`:''}
     ${reward?`<b class="fa-xp">${esc(reward)}</b>`:''}
     ${extra}</div>

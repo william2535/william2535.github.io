@@ -1,21 +1,21 @@
-import {panelEdition,panelArt,themeAttributes,panelIntro} from './academy-panel-covers.mjs?findr_release=0.47.63';
+import {panelEdition,panelArt,themeAttributes,panelIntro} from './academy-panel-covers.mjs?findr_release=0.47.64';
 import {isFixture} from './academy-demo.mjs';
 import {assessmentCard} from './academy-achievement.mjs';
 import {captureStudyScroll,restoreStudyScroll} from './academy-scroll.mjs';
 import {panelRecordingId,recordingSlot} from './academy-recording-route.mjs';
 import {courseLabel,compactHeading,icon,createRail,knowledgeRail} from './academy-catalogue.mjs';
-import {createLessonTutor,lessonRecap} from './academy-tutor.mjs?findr_release=0.47.63';
+import {createLessonTutor,lessonRecap} from './academy-tutor.mjs?findr_release=0.47.64';
 import {canAsk,setbacks,encouragement,threshold,hintDock} from './academy-practice.mjs';
 import {demoHint} from './academy-demo.mjs';
 import {createVisit,refresher} from './academy-visit.mjs';
 import {voiceButton} from './academy-voice.mjs';
-import {academy,legacyId,modules,plus} from './academy-plus.mjs?findr_release=0.47.63';
+import {academy,legacyId,modules,plus} from './academy-plus.mjs?findr_release=0.47.64';
 import {createRelay,renderRelay} from './xp-relay.mjs?findr_release=relay-bonus';
 import {settleRelay} from './xp-relay-engine.mjs?findr_release=relay-bonus';
 import {createWorkshop} from './xp-workshop.mjs';
 import {caseInput,caseExport} from './revision-casework.mjs?findr_release=case-note-export';
-import {createSchemeRevision} from './scheme-revision.mjs?findr_release=0.47.63';
-import {createStandardsCourse} from './british-standards.mjs?findr_release=0.47.63';
+import {createSchemeRevision} from './scheme-revision.mjs?findr_release=0.47.64';
+import {createStandardsCourse} from './british-standards.mjs?findr_release=0.47.64';
 import {CASE_SKINS,drawCaseReward,createCaseCabinet} from './xp-cases.mjs?findr_release=metal-finishes';
 import {mountTargetRoom} from './xp-fps.mjs?findr_release=metal-finishes';
 import {createCargoCabinet} from './xp-cargo.mjs?findr_release=range-and-road';
@@ -1391,7 +1391,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    if(courseId===academy.id){
     if(!c)throw Error('The Vigilon Plus course pack is missing. Finish updating FINDR and try again.');
     if(pending)throw Error('Save your open training changes before starting the academy.');
-    const [{mountAcademy},{renderPanel},credits]=await Promise.all([import('./academy-player.mjs?findr_release=0.47.63'),import('./academy-plus-panel.mjs?findr_release=0.47.63'),refreshQuizCredits()]);
+    const [{mountAcademy},{renderPanel},credits]=await Promise.all([import('./academy-player.mjs?findr_release=0.47.64'),import('./academy-plus-panel.mjs?findr_release=0.47.64'),refreshQuizCredits()]);
     if(token!==epoch)return;
     if(credits)quizCredits=credits;
     academyPlayer=mountAcademy({app,course:c,modules,adapter:plus,renderPanel,initial:progress,save:saveAcademy,
