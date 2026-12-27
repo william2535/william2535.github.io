@@ -1,0 +1,22 @@
+name: Merge verified narration without replacing newer course work
+on:
+  push:
+    branches: [findr-course-audio-qa-dec27]
+    paths: ['studio/merge-final.py', 'studio/merge-plan.json', '.github/workflows/merge-final.yml']
+permissions:
+  contents: write
+jobs:
+  merge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout: |
+            studio
+            packs
+      - run: python3 studio/merge-final.py
+      - run: |
+          git add merged58
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Safely merge nine independently sampled narration fixes into the 0.47.58 course packs"
+          git push origin HEAD:refs/heads/findr-course-audio-qa-dec27
