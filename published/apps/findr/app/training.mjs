@@ -1,22 +1,22 @@
-import {nextUnfinished,retakeDone,recordRetakeStage} from './training-order.mjs';
-import {panelEdition,panelArt,themeAttributes,panelIntro} from './academy-panel-covers.mjs?findr_release=0.47.68';
+import {nextUnfinished,retakeDone,recordRetakeStage,retakeTarget,restartCurrentLesson} from './training-order.mjs?findr_release=0.47.69';
+import {panelEdition,panelArt,themeAttributes,panelIntro} from './academy-panel-covers.mjs?findr_release=0.47.69';
 import {isFixture} from './academy-demo.mjs';
 import {assessmentCard} from './academy-achievement.mjs';
 import {captureStudyScroll,restoreStudyScroll} from './academy-scroll.mjs';
 import {panelRecordingId,recordingSlot} from './academy-recording-route.mjs';
 import {courseLabel,compactHeading,icon,createRail,knowledgeRail} from './academy-catalogue.mjs';
-import {createLessonTutor,lessonRecap} from './academy-tutor.mjs?findr_release=0.47.68';
+import {createLessonTutor,lessonRecap} from './academy-tutor.mjs?findr_release=0.47.69';
 import {canAsk,setbacks,encouragement,threshold,hintDock} from './academy-practice.mjs';
 import {demoHint} from './academy-demo.mjs';
 import {createVisit,refresher} from './academy-visit.mjs';
 import {voiceButton} from './academy-voice.mjs';
-import {academy,legacyId,modules,plus} from './academy-plus.mjs?findr_release=0.47.68';
+import {academy,legacyId,modules,plus} from './academy-plus.mjs?findr_release=0.47.69';
 import {createRelay,renderRelay} from './xp-relay.mjs?findr_release=relay-bonus';
 import {settleRelay} from './xp-relay-engine.mjs?findr_release=relay-bonus';
 import {createWorkshop} from './xp-workshop.mjs';
 import {caseInput,caseExport} from './revision-casework.mjs?findr_release=case-note-export';
-import {createSchemeRevision} from './scheme-revision.mjs?findr_release=0.47.68';
-import {createStandardsCourse} from './british-standards.mjs?findr_release=0.47.68';
+import {createSchemeRevision} from './scheme-revision.mjs?findr_release=0.47.69';
+import {createStandardsCourse} from './british-standards.mjs?findr_release=0.47.69';
 import {CASE_SKINS,drawCaseReward,createCaseCabinet} from './xp-cases.mjs?findr_release=metal-finishes';
 import {mountTargetRoom} from './xp-fps.mjs?findr_release=metal-finishes';
 import {createCargoCabinet} from './xp-cargo.mjs?findr_release=range-and-road';
@@ -1050,8 +1050,8 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  async function startRetake(c,lessonId){
   if(disabled()||!c||c.id===SURPRISE_ID||!courseSummary(progress,c).complete)return;
   const existing=retakeOf(progress,c),run=existing??{token:crypto.randomUUID(),step:0};
-  const stages=retakeStages(c),done=retakeDone(stages,run);
-  const intended=stages.find(l=>(!lessonId||l.id===lessonId)&&!done.has(l.id));if(!intended)return;
+  const intended=retakeTarget(retakeStages(c),state().courses[c.id],run,lessonId);
+  if(!intended)return;
   const current=getSession(state(),c),paused=state().courses[c.id]?.lessonSessions?.[intended.id];
   const resume=(current?.retakeToken===run.token&&current.lessonId===intended.id&&current.phase!=='complete')||(paused?.retakeToken===run.token&&paused.phase!=='complete');
   let next=startLesson(state(),c,intended.id,{restart:!resume});
@@ -1314,7 +1314,11 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   if(action==='start'||action==='choose-lesson'||action==='start-next'||action==='resume-suspended'){const id=target.dataset.lessonId||target.dataset.nextLesson,savedSession=state().courses[c.id]?.lessonSessions?.[id],currentSession=getSession(state(),c),restoring=action==='resume-suspended'||savedSession&&savedSession.phase!=='complete'||currentSession?.lessonId===id&&currentSession.phase!=='complete';guideText='';guideKey='';resetConfirm=false;let next=startLesson(state(),c,id,{restart:!restoring&&lessonSummary(state(),c,id).complete});next=await ensureSnapshot(lockCourseOffer(state(),next,c,courseDeck),c);await commit(next,{destination:`#training/${c.id}/session`});return;}
   if(action==='retry-missed'){guideText='';guideKey='';await commit(await ensureSnapshot(retryMissed(state(),c),c),{destination:`#training/${c.id}/session`});return;}
   if(action==='reset'){resetConfirm=true;paint();return;}if(action==='cancel-reset'){resetConfirm=false;paint();return;}
-  if(action==='confirm-reset'){const s=getSession(state(),c);guideText='';guideKey='';resetConfirm=false;const next=s.mode==='remediation'?retryMissed(state(),c):startLesson(state(),c,s.lessonId,{restart:true});await commit(await ensureSnapshot(next,c));return;}
+  if(action==='confirm-reset'){
+   guideText='';guideKey='';resetConfirm=false;
+   await commit(ensureSnapshot(restartCurrentLesson(state(),c),c));
+   return;
+  }
   const task=currentTask(state(),c),attempt=currentAttempt(state(),c);if(!task)return;
   if(action==='check'||action==='answer'){await commit(recordAttempt(state(),c,{answer:target.dataset.trainingOption,simulatorState:attempt.simulatorState|| (task.kind==='practical'?createSimulation(task):undefined),verify:checkSimulation}),{focusAnswer:action==='answer'?target.dataset.trainingOption:null});return;}
   if(action==='retry'){guideText='';guideKey='';await commit(retryTask(state(),c));return;}
@@ -1403,7 +1407,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    if(courseId===academy.id){
     if(!c)throw Error('The Vigilon Plus course pack is missing. Finish updating FINDR and try again.');
     if(pending)throw Error('Save your open training changes before starting the academy.');
-    const [{mountAcademy},{renderPanel},credits]=await Promise.all([import('./academy-player.mjs?findr_release=0.47.68'),import('./academy-plus-panel.mjs?findr_release=0.47.68'),refreshQuizCredits()]);
+    const [{mountAcademy},{renderPanel},credits]=await Promise.all([import('./academy-player.mjs?findr_release=0.47.69'),import('./academy-plus-panel.mjs?findr_release=0.47.69'),refreshQuizCredits()]);
     if(token!==epoch)return;
     if(credits)quizCredits=credits;
     academyPlayer=mountAcademy({app,course:c,modules,adapter:plus,renderPanel,initial:progress,save:saveAcademy,

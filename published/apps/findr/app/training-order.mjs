@@ -1,3 +1,5 @@
+import {getSession,startLesson,retryMissed} from './training-engine.mjs?findr_release=course-task-xp';
+
 // The order printed in a course is a suggestion. Show unfinished work first
 // after a lesson, even if the learner started with the final check.
 export function nextUnfinished(stages,currentId,complete){
@@ -28,4 +30,31 @@ export function recordRetakeStage(row,stages){
   run.step=done.size;
   run.done=[...done];
  }
+}
+
+// Resume the active attempt first. Switching to a quiz or ordinary practice
+// parks it in lessonSessions, ordered by the most recent suspension last.
+export function retakeTarget(stages,row,run,lessonId){
+ const done=retakeDone(stages,run);
+ const remaining=stages.filter(l=>!done.has(l.id));
+ if(lessonId)return remaining.find(l=>l.id===lessonId)||null;
+ const pending=[row?.session,...Object.values(row?.lessonSessions||{}).reverse()];
+ for(const session of pending){
+  if(!session||session.retakeToken!==run.token||session.phase==='complete')continue;
+  const match=remaining.find(l=>l.id===session.lessonId);
+  if(match)return match;
+ }
+ return remaining[0]||null;
+}
+
+export function restartCurrentLesson(progress,course){
+ const session=getSession(progress,course);
+ if(session.mode==='remediation')return retryMissed(progress,course);
+ const next=startLesson(progress,course,session.lessonId,{restart:true});
+ const row=next.courses[course.id];
+ // Reset only this lesson. Practice and old attempts cannot join a new run.
+ if(row.retake&&session.retakeToken===row.retake.token&&session.phase!=='complete'){
+  row.session.retakeToken=row.retake.token;
+ }
+ return next;
 }
