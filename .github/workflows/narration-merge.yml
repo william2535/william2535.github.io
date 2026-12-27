@@ -1,0 +1,34 @@
+name: Integrate concurrent FINDR narration fixes
+on:
+  push:
+    branches: [findr-course-audio-studio57]
+    paths:
+      - 'studio/merge-review.py'
+      - '.github/workflows/narration-merge.yml'
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout: |
+            studio
+            packs
+            lesson-index
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 24188785e96fc9506ed507184d1c8aee47a43ea7
+          path: review
+          persist-credentials: false
+          sparse-checkout: |
+            packs
+      - name: Restore distinct studio takes and rebuild verified lesson ranges
+        run: |
+          set -euo pipefail
+          python3 studio/merge-review.py
+          git add -- packs lesson-index merged-summary.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Preserve concurrent checked narration and bind all 246 lesson downloads"
+          git push origin HEAD:refs/heads/findr-course-audio-studio57
