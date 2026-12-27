@@ -541,6 +541,12 @@ export function createEmulatorController({app, profiles, db, toast}) {
     '#twinflex':[['#twinflex/sample/root','Choose practice access']],
     '#minerva':[['#minerva/sample/main','Choose practice access'],['#minerva/sample/configuration','Manager configuration']],
   });
+  function gridAccessActions(panel) {
+    const links=nativeAccessLinks[panel.route]||[];
+    const variants=panel.variants||[];
+    if(!links.length&&!variants.length)return '<div class="emulator-grid-access-slot" aria-hidden="true"></div>';
+    return `<details class="emulator-grid-access-slot"><summary>${variants.length?'Variants & access':'Access options'}</summary><div class="emulator-grid-access-links">${variants.map(v=>`<div class="emulator-variant-choice"><a class="primary" href="${esc(v.route)}">${esc(v.label)}</a>${cardTools(v.route,panel.title+' · '+v.label,false)}</div>`).join('')}${links.map(([route,label])=>`<a class="secondary" href="${esc(route)}">${esc(label)}</a>`).join('')}</div></details>`;
+  }
   function nativeAccessActions(panel) {
     const links=nativeAccessLinks[panel.route]||[];
     return links.length?'<div class="inline-actions" aria-label="Fictional access practice">'+links.map(([route,label])=>'<a class="secondary" href="'+esc(route)+'">'+esc(label)+'</a>').join('')+'</div>':'';
@@ -549,7 +555,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
     return `<article class="practice-profile practice-tone-${index} emulator-profile-card emulator-fire-card">
       ${panel.variants?'':cardTools(panel.route,panel.title,!panel.id)}
       <a class="practice-profile-visual" href="${panel.route}" aria-label="Open ${esc(panel.title)} emulator"><span class="practice-visual-caption">FIRE PANEL</span><img class="practice-profile-photo" src="./panels/${panel.image}" alt="${esc(panel.title)} fire alarm control panel" loading="lazy" decoding="async"></a>
-      <div class="practice-profile-body"><span class="practice-overline">${esc(panel.brand)}</span><h2>${esc(panel.title)}</h2><span class="emulator-card-scope">${esc(panel.scope)}</span><p>${esc(panel.description)}</p>${panel.variants?`<div class="emulator-variant-links">${panel.variants.map(variant=>`<div class="emulator-variant-choice"><a class="primary" href="${variant.route}" aria-label="Open ${esc(panel.title)} ${esc(variant.title)} emulator">${esc(variant.label)}</a>${cardTools(variant.route,panel.title+' · '+variant.label)}</div>`).join('')}</div>`:`<a class="primary" href="${panel.route}" aria-label="Open ${esc(panel.title)} emulator"><span class="emulator-open-full">Open emulator</span><span class="emulator-open-short" aria-hidden="true">Open</span>${icon('arrow')}</a>`}${nativeAccessActions(panel)}</div>
+      <div class="practice-profile-body"><span class="practice-overline">${esc(panel.brand)}</span><h2>${esc(panel.title)}</h2><span class="emulator-card-scope">${esc(panel.scope)}</span><p>${esc(panel.description)}</p>${panel.variants?`<div class="emulator-variant-links emulator-list-only">${panel.variants.map(variant=>`<div class="emulator-variant-choice"><a class="primary" href="${variant.route}" aria-label="Open ${esc(panel.title)} ${esc(variant.title)} emulator">${esc(variant.label)}</a>${cardTools(variant.route,panel.title+' · '+variant.label)}</div>`).join('')}</div>`:`<a class="primary" href="${panel.route}" aria-label="Open ${esc(panel.title)} emulator"><span class="emulator-open-full">Open emulator</span><span class="emulator-open-short" aria-hidden="true">Open</span>${icon('arrow')}</a>`}${panel.variants?`<a class="primary emulator-grid-only" href="${esc(panel.route)}" aria-label="Open ${esc(panel.title)} emulator">Open ${icon('arrow')}</a>`:''}${nativeAccessActions(panel)}${gridAccessActions(panel)}</div>
     </article>`;
   }
 

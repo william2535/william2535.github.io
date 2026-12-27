@@ -90,7 +90,7 @@ export function createLessonTutor({app,paint,board,disabled,onHelp}){
   controller=new AbortController();const {signal}=controller;
   pending=true;
   const redraw=()=>{if(!signal.aborted&&stage==='watch'){remember();paint();}};
-  createDemo(ctx.task,{signal,state:initial(),startAt:position,redraw,busy:()=>voice.busy||document.hidden,speed:()=>voice.speed})
+  createDemo(ctx.task,{signal,state:initial(),startAt:position,redraw,busy:()=>voice.busy||document.hidden,speed:()=>voice.speed,narrated:()=>voice.on})
    .then(result=>{if(signal.aborted){result?.destroy();return;}demo=result;})
    .catch(()=>{}).finally(()=>{if(!signal.aborted){pending=false;redraw();}});
  }

@@ -1,7 +1,7 @@
 import {captureStudyScroll,restoreStudyScroll} from './academy-scroll.mjs';
 import {recordedPlayer,decodeRecordingClips} from './academy-audio-controls.mjs';
 import {recordings} from './academy-recordings.mjs';
-import {currentRecordingId} from './academy-recording-route.mjs';
+import {currentRecordingId,currentLessonRecordingId} from './academy-recording-route.mjs';
 import {mountRecording,mountRecordingLibrary} from './academy-recording-ui.mjs';
 import {NEURAL_BYTES, NEURAL_VOICES, createNeuralNarrator} from './academy-neural.mjs';
 
@@ -32,7 +32,8 @@ function createVoice(){
  // 0.47.48 stored quick:true. It must never override a chosen narrator.
  let player,lastSample,origin;
  let playTimer,interruptResume,fastAction,unmountDialog;
- const savedAudio=()=>recordings.selected(currentRecordingId());
+ const activeRecording=()=>recordings.selected(currentLessonRecordingId())?currentLessonRecordingId():currentRecordingId();
+ const savedAudio=()=>recordings.selected(activeRecording());
  const voiceName=()=>NEURAL_VOICES.find(v=>v.id===chosen)?.name||'Narrator';
  function save(){try{localStorage.setItem(pref,JSON.stringify({id:chosen,rate}));}catch{}}
  function refresh(){
@@ -77,7 +78,7 @@ function createVoice(){
  }
  // Only prepare after a narrator action, never from browsing the catalogue.
  function prepare(){
-  if(savedAudio()){recordings.prime(currentRecordingId());return;}
+  if(savedAudio()){recordings.prime(activeRecording());return;}
   if(ready&&valid(chosen)&&!globalThis.document?.hidden)void engine.warm(chosen,speechText(current),rate);
  }
  async function unlock(){
@@ -138,7 +139,7 @@ function createVoice(){
    if(!clips)return false;
    const buffer=await decodeRecordingClips(context,clips,()=>ticket===serial);
    if(ticket!==serial||!buffer)return true;
-   if(!recordings.selected(id)||currentRecordingId()!==id){stop();return true;}
+   if(!recordings.selected(id)||activeRecording()!==id){stop();return true;}
    player=recordedPlayer({context,buffer,rate,unlock,
     activity:value=>{if(ticket===serial){active=value;report();}},
     speaking:value=>{if(ticket===serial)setSpeaking(value);},
@@ -167,7 +168,7 @@ function createVoice(){
   stop();last=text;active=true;
   const ticket=serial,words=speechText(text);
   refresh();
-  const course=currentRecordingId();
+  const course=activeRecording();
   if(recordings.selected(course)){
    if(await playSaved(course,text,ticket)||serial!==ticket)return;
    // Bespoke input or a changing panel reading is not pre-authored.
@@ -243,13 +244,15 @@ function createVoice(){
   if(!dialog?.open)return;
   const restore=document.activeElement?.dataset?.av;
   const course=currentRecordingId();
-  const selected=id=>id===chosen&&!recordings.selected(course);
+  const unit=currentLessonRecordingId(),lessonAvailable=recordings.courses.some(c=>c.id===unit);
+  const selected=id=>id===chosen&&!savedAudio();
   unmountDialog?.();unmountDialog=null;
   const option=(id,name,description,canUse)=>`<div class="av-option ${selected(id)?'selected':''}"><div><strong>${esc(name)}</strong><small>${esc(description)}</small></div>
     <button type="button" data-av="preview-${id}">${previewing===id?'Stop':'▶ Preview'}</button>
     <button type="button" data-av="use-${id}" aria-pressed="${selected(id)}" ${!canUse?'disabled':''}>${selected(id)?'Selected':'Use'}</button></div>`;
   dialog.innerHTML=`<header><div><small>FINDR ACADEMY</small><h2 id="av-title">Choose a narrator</h2></div><button type="button" aria-label="Close narrator settings" data-av="close">✕</button></header>
    <div data-av-course></div>
+   ${lessonAvailable?'<div data-av-unit></div>':''}
    <h3>Other voices</h3>
    ${fallback?option('device','Device voice',fallback.name,true):''}
    <p>Emma and George read offline. Your chosen voice stays selected while it prepares. ${course?'Choosing another voice switches off this course’s recording.':'Saved course recordings take priority when switched on.'}</p>
@@ -263,7 +266,9 @@ function createVoice(){
    <details><summary>Voice technology</summary>Course recordings use Supertonic 2, M3. Optional voices use Kokoro 82M · ONNX Runtime Web · phonemizer. Downloaded from Hugging Face and jsDelivr.</details>
    <button type="button" data-av="done">Done</button>`;
   const slot=dialog.querySelector('[data-av-course]');
-  unmountDialog=course?mountRecording(slot,course,audioChanged,audition):mountRecordingLibrary(slot,audioChanged,audition);
+  const leaveCourse=course?mountRecording(slot,course,audioChanged,audition):mountRecordingLibrary(slot,audioChanged,audition);
+  const leaveLesson=lessonAvailable?mountRecording(dialog.querySelector("[data-av-unit]"),unit,audioChanged):null;
+  unmountDialog=()=>{leaveCourse();leaveLesson?.();};
   if(restore)dialog.querySelector(`[data-av="${restore}"]`)?.focus({preventScroll:true});
  }
  async function install(){
@@ -315,6 +320,7 @@ function createVoice(){
   }else if(cmd.startsWith('use-')&&(id==='device'||(valid(id)&&ready))){
    const course=currentRecordingId();
    if(recordings.selected(course))recordings.select(course,false);
+   if(recordings.selected(currentLessonRecordingId()))recordings.select(currentLessonRecordingId(),false);
    chosen=id;save();
    if(id==='device'&&ready)engine.destroy();else prepare();
    const name=id==='device'?'Device voice':voiceName();
@@ -331,14 +337,14 @@ function createVoice(){
   renderDialog();
  }
  function audioChanged(id,selected){
-  if(id!==currentRecordingId())return;
+  if(id!==currentRecordingId()&&id!==currentLessonRecordingId())return;
   stop();
   if(selected)recordings.prime(id);
   if(dialog?.open){message='';renderDialog();}
   else update();
  }
  function open(callback){
-  stop();refresh();redraw=callback;if(savedAudio())recordings.prime(currentRecordingId());
+  stop();refresh();redraw=callback;if(savedAudio())recordings.prime(activeRecording());
   if(!dialog){
    dialog=document.createElement('dialog');dialog.className='av-dialog';dialog.setAttribute('aria-labelledby','av-title');
    document.body.append(dialog);
@@ -353,7 +359,7 @@ function createVoice(){
  }
  function activate(root){
   const bar=root.querySelector('[data-voice-text]'),line=bar?.dataset.voiceText||'';
-  if(line&&savedAudio())recordings.prime(currentRecordingId());
+  if(line&&savedAudio())recordings.prime(activeRecording());
   update();if(line)speak(line,false,bar);else if(current){current='';stop();}
  }
  function leave(){
@@ -377,7 +383,7 @@ function createVoice(){
      [...event.addedNodes].some(el=>el.nodeType===1&&(el.hasAttribute('data-recording-course')||el.querySelector('[data-recording-course]')))))attach();
    });
    observer.observe(document.body,{subtree:true,childList:true});attach();
-   window.addEventListener('hashchange',()=>{recordings.prime(currentRecordingId());});
+   window.addEventListener('hashchange',()=>{recordings.prime(activeRecording());});
   }
   engine.installed().then(v=>{ready=v;if(!ready)chosen='device';}).catch(()=>{chosen='device';}).finally(()=>{loaded=true;renderDialog();});
   synth?.addEventListener?.('voiceschanged',()=>{

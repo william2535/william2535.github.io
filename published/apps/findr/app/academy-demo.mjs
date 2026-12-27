@@ -1,3 +1,4 @@
+import {teachingCadence} from './academy-cadence.mjs';
 import {
  checkSimulation, controlsFor, createSimulation, findSimulationHint, getSimulator,
  simulationSearchKey, simulationView, transitionSimulation
@@ -291,7 +292,7 @@ function picture(trainer,step){
 
 const button=(id,text,disabled=false)=>'<button type="button" data-demo="'+id+'" '+(disabled?'disabled':'')+'>'+text+'</button>';
 
-export async function createDemo(task,{signal,state,redraw,busy,speed,startAt=0}={}){
+export async function createDemo(task,{signal,state,redraw,busy,speed,narrated,startAt=0}={}){
  if(signal?.aborted||task?.kind!=='practical'||!task.simulator)return null;
  const plan=fromHere(task,state)||await discover(task,state,signal);
  if(!plan?.keys.length||signal?.aborted)return null;
@@ -308,23 +309,24 @@ export async function createDemo(task,{signal,state,redraw,busy,speed,startAt=0}
   }
   return frames[i];
  }
- let index=Math.max(0,Math.min(end,startAt|0)),timer,playing=false,closed=false;
+ let index=Math.max(0,Math.min(end,startAt|0)),timer,playing=false,closed=false,previousCaption="";
  const caption=()=>index===end?takeaway(task):instruction(frame(index),frame(index+1).view,index>0&&plan.keys[index-1]===plan.keys[index]);
  function pause(){clearTimeout(timer);playing=false;}
  function destroy(){closed=true;pause();signal?.removeEventListener('abort',destroy);}
  signal?.addEventListener('abort',destroy,{once:true});
  function schedule(){
   if(!playing||index===end||closed)return;
+  const line=caption(),gate=teachingCadence({text:line,repeated:line===previousCaption,speed:typeof speed==="function"?speed():speed,narrated:narrated?.()});previousCaption=line;let last=performance.now();
   const tick=()=>{
    if(closed||!playing)return;
-   if(globalThis.document?.hidden||busy?.()){timer=setTimeout(tick,250);return;}
+   const now=performance.now(),ready=gate({delta:now-last,busy:!!busy?.(),hidden:!!globalThis.document?.hidden,voiceOn:!!narrated?.()});last=now;
+   if(!ready){timer=setTimeout(tick,100);return;}
    index++;
    if(index===end)pause();
    redraw?.();
    schedule();
   };
-  const rate=Number(typeof speed==='function'?speed():speed)||1;
-  timer=setTimeout(tick,Math.max(2400,caption().split(/\s+/).length*330)/Math.min(2,Math.max(0.5,rate)));
+  timer=setTimeout(tick,100);
  }
  function act(action){
   if(closed)return;

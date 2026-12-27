@@ -225,7 +225,7 @@ const lessons=subject==='health'?[
   example:el.querySelector('.read').textContent.replace(/^On site:\s*/i,''),link:el.querySelector('a')?.href
  }));
 const home=document.createElement('section'),quizAudio=document.createElement('div');
-home.className='ep-deck';
+home.className='ep-deck';quizAudio.setAttribute('data-recording-unit','quiz');
 home.setAttribute('aria-label','Illustrated revision');
 const notes=document.createElement('details');
 notes.className='panel ep-notes';
@@ -252,6 +252,7 @@ const guidance=link=>link?.startsWith('https://')?`<a href="${esc(link)}" target
 const complete=(rec,i)=>rec.checked.at(-1)===reports[subject][i][1]&&rec.decision===pack[i][4];
 
 function draw(where=''){
+ home.setAttribute('data-recording-unit','report-'+index);
  const {title,text,example,link}=lessons[index], [art,question,a,b,correct,why]=pack[index];
  const [brief,bad,...entries]=reports[subject][index],rec=records[index];
  const {checked,decision,round}=rec,choice=checked.at(-1),found=choice===bad;

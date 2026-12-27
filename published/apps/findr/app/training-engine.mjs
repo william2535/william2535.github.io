@@ -218,7 +218,7 @@ export function recordAttempt(progress,course,{answer,simulatorState,verify,now}
     correct=verify(task,copy(snapshot))===true;
   }
   const independent=correct&&item.helpLevel===0;
-  const attempt={at,correct,independent,helpLevel:item.helpLevel,contentRevision:session.contentRevision||1,answer:task.kind==='question'?answer:null};
+  const attempt={at,correct,independent,helpLevel:item.helpLevel,contentRevision:session.contentRevision||1,answer:task.kind==='question'?answer:null,assessmentEvidence:session.mode==='final'?'findr-final-v1':undefined};
   item.attempts.push(attempt);item.passed=correct;item.independent=independent;
   const result=state.results[task.id] ||= {taskId:task.id,skill:task.skill,kind:task.kind,attempts:[],passed:false,independent:false,helped:false};
   result.attempts.push({...attempt,lessonId:session.lessonId,review:item.review});

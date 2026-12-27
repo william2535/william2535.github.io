@@ -1,3 +1,5 @@
+import {assessmentCard} from './academy-achievement.mjs';
+import {teachingCadence} from './academy-cadence.mjs';
 import {drawTutorPointer} from './academy-pointer.mjs';
 import {captureStudyScroll,restoreStudyScroll} from './academy-scroll.mjs';
 import {panelRecordingId,recordingSlot} from './academy-recording-route.mjs';
@@ -98,6 +100,7 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
     <div class="fa-art">${badges?medal:'<img alt="Gent Vigilon Plus training panel" src="./panels/gent-vigilon-plus.webp">'}</div>
    </section>
    ${recordingSlot(panelRecordingId(course))}
+   ${assessmentCard(p,course)}
    ${refresherMenu()}
    <div class="fa-line"><h2>${completed===modules.length?'Course complete':'Your learning plan'}</h2><b>${completed} / ${modules.length} modules</b></div>
    <div class="fa-track" aria-label="${summary.passed} of ${summary.required} objectives achieved">${summary.lessons.map(l=>`<i><span style="width:${100*l.passed/l.total}%"></span></i>`).join('')}</div>
@@ -124,13 +127,14 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
   const i=a.cursor,step=plan.steps[i];
   if(!step){playing=false;return;}
   const fresh=step.caption!==previousCaption;previousCaption=step.caption;
-  const time=step.key==='display-finish'?4000:Math.max(1050,fresh?step.caption.split(/\s+/).length*245:0)/voice.speed;
+  const gate=teachingCadence({text:step.caption,repeated:!fresh,minimum:step.key==='display-finish'?4000:900,speed:voice.speed,narrated:voice.on});let last=performance.now();
   const tick=()=>{
-   if(!alive||!playing||document.hidden)return;
-   if(voice.busy){timer=setTimeout(tick,200);return;}
+   if(!alive||!playing)return;
+   const now=performance.now(),ready=gate({delta:now-last,busy:voice.busy,hidden:document.hidden,voiceOn:voice.on});last=now;
+   if(!ready){timer=setTimeout(tick,100);return;}
    cursor(1);
   };
-  timer=setTimeout(tick,time);
+  timer=setTimeout(tick,100);
  }
  function cursor(delta){
   const a=lesson(),end=model.plans[a.i].guided.steps.length;
@@ -285,7 +289,7 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
   root.classList.toggle('fa-index',overview);
   if(overview){
    root.classList.remove('ps-active');
-   delete root.dataset.stage;
+   delete root.dataset.stage;root.removeAttribute("data-recording-unit");
    pointerAllowed=false;page.innerHTML=index();return;
   }
   const m=modules[a.i],plans=model.plans[a.i],stage=a.stage,demo=plans.guided;
@@ -342,7 +346,7 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
    title=done?(independent?'Job complete':'You’ve got it'):(independent?'Your job sheet':'Let’s do it together');
    const brief=independent?m.solo.brief:m.demo.brief;
    body=done?(a.seen?(independent?'You met every objective on the practice panel. Let’s check what you noticed.':'You’ve done this with me. Now try the same skill on a different job.'):'Finish the demonstration to compare your result before collecting credit.'):
-    independent?result.goal?.objective:onTrack?result.next?.caption:(message?'':adapter.tip(panel));
+    independent?((a.i===modules.length-1&&!done)?brief:result.goal?.objective):onTrack?result.next?.caption:(message?'':adapter.tip(panel));
    if(!done){
     highlight=independent?'':result.next?.key||'';
     if(!independent&&!onTrack)highlight='';
@@ -411,7 +415,7 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
   const intro=stage==='intro'||stage==='recap';
   const old=page.querySelector('.vap-shortcuts[open]'),active=document.activeElement;
   const activeKey=active?.dataset?.ak,activeCmd=active?.dataset?.fa;
-  root.dataset.stage=stage;
+  root.dataset.stage=stage;root.setAttribute("data-recording-unit","module-"+a.i);
   root.classList.toggle('ps-active',forecast!==null);
   page.innerHTML=tools(a)+`<div class="fa-layout">
    <article class="fa-teaching">
@@ -444,7 +448,7 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
   }
   spoken=[title,body,caption,stage==='check'&&!a.answer?m.checks[session().index-2].answers.join('. '):'',hint].filter(Boolean).join('. ');
   if(stage==='watch')spoken=body;
-  if(practice&&!result.done)spoken=[body,hint].filter(Boolean).join('. ');
+  if(practice&&!result.done)spoken=stage==='solo'&&a.i===modules.length-1?'':[body,hint].filter(Boolean).join('. ');
   if(studioSpeech)spoken=studioSpeech;
   pointerArea=area||(stage==='intro'?'brand':'lcd');pointerCaption=[caption,body].join('\n');pointerAllowed=['intro','lesson','watch','guided'].includes(stage);
   if(!silent&&!document.hidden)voice.speak(spoken);

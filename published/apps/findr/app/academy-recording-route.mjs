@@ -56,3 +56,9 @@ export function currentRecordingId(){
  return panel;
 }
 
+
+export function currentLessonRecordingId(){
+ const course=currentRecordingId(),el=Array.from(globalThis.document?.querySelectorAll?.('[data-recording-unit]')||[]).find(e=>!e.closest?.('[hidden]'));
+ const unit=el?.getAttribute?.('data-recording-unit');
+ return course&&unit&&/^[a-z0-9:-]+$/i.test(unit)?course+'--'+unit:'';
+}

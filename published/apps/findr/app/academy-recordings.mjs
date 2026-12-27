@@ -1,6 +1,8 @@
 // The shell carries the small index only. A course is installed as one checked
 // response in a separate cache so a shell update never removes saved audio.
 import catalog from './academy-recording-catalog.mjs';
+import lessons from './academy-lesson-catalog.mjs';
+import {makeLessonFetcher} from './academy-lesson-ranges.mjs';
 import {repairedRecordingClip} from './academy-recording-repairs.mjs';
 
 const cacheName='findr-course-speech-v1';
@@ -32,7 +34,7 @@ const group=id=>id.startsWith('epa-')?'EPA practice':id.startsWith('general-')?'
  ['standards','bafe','ssaib'].includes(id)?'Standards and schemes':'Panel courses';
 const order=['Panel courses','General courses','Standards and schemes','EPA practice'];
 
-export function createRecordingStore(entries,baseURL){
+export function createRecordingStore(entries,baseURL,lessonFetcher=null){
  const courses=Object.entries(entries).map(([id,c])=>({id,title:c.title,group:group(id)})).sort((a,b)=>
   order.indexOf(a.group)-order.indexOf(b.group)||a.title.localeCompare(b.title,'en-GB'));
  const jobs=new Map(),listeners=new Map(),memory=new Map();
@@ -112,8 +114,6 @@ export function createRecordingStore(entries,baseURL){
   const watch=()=>{clearTimeout(timer);timer=setTimeout(()=>{job.timedOut=true;job.controller.abort();},60000);};
   try{
    check(signal);watch();
-   const response=await fetch(url(id),{signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
-   if(!response.ok)throw Error('The course recording isn’t available right now. Check your connection and try again.');
    const bytes=new Uint8Array(c.bytes);
    let previous=0;
    const receive=value=>{
@@ -123,11 +123,16 @@ export function createRecordingStore(entries,baseURL){
     const now=Date.now();
     if(now-previous>=100||job.received===bytes.length){previous=now;notify(id);}
    };
+   if(lessonFetcher&&id.includes('--'))await lessonFetcher(id,{signal,receive,watch});
+   else {
+   const response=await fetch(url(id),{signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+   if(!response.ok)throw Error('The course recording isn’t available right now. Check your connection and try again.');
    if(response.body?.getReader){
     const reader=response.body.getReader();
     try{while(true){const {value,done}=await reader.read();if(done)break;watch();receive(value);}}
     finally{reader.releaseLock();}
    }else receive(new Uint8Array(await response.arrayBuffer()));
+   }
    clearTimeout(timer);check(signal);
    if(job.received!==c.bytes||await digest(bytes)!==c.sha)throw invalid();
    parse(bytes,id,c);check(signal);
@@ -214,5 +219,6 @@ export function createRecordingStore(entries,baseURL){
 
 const local=/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(import.meta.url);
 const baseURL=local?new URL('../narration/v1/',import.meta.url):new URL('https://william2535.github.io/apps/findr/narration/v1/');
-export const recordings=createRecordingStore(catalog,baseURL);
+const lessonEntries=Object.fromEntries(Object.entries(lessons).flatMap(([course,e])=>Object.entries(e.units).map(([unit,v])=>[v.id,{...v,title:catalog[course].title+' · '+(unit.startsWith('module-')?'Module '+(Number(unit.slice(7))+1):unit.replaceAll('-',' '))}]))); 
+export const recordings=createRecordingStore({...catalog,...lessonEntries},baseURL,makeLessonFetcher(lessons,baseURL));
 

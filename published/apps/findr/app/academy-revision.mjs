@@ -196,7 +196,7 @@ export function mountRevision(app,unit,scheme,recall,w,focus){
  if(!intro||!practice)return;
  const notes=document.createElement('details');notes.className='bs-details ar-notes';
  notes.innerHTML='<summary>Full lesson and references</summary>';
- const root=document.createElement('section');root.className='at-deck ar-deck';
+ const root=document.createElement('section');root.className='at-deck ar-deck';root.setAttribute('data-recording-unit',unit.id);
  intro.before(root,notes);
  while(notes.nextElementSibling&&notes.nextElementSibling!==practice)notes.append(notes.nextElementSibling);
  const slides=revisionSlides(unit,scheme,recall,w),key='findr.academy.revision.'+scheme+'.'+unit.id;

@@ -46,7 +46,7 @@ function mount(root,start,onChange,library,audition){
  let notice='',loading=false;
  if(library){
   const groups=new Map();
-  for(const course of items){
+  for(const course of items.filter(c=>!c.id.includes('--'))){
    const name=course.group||'Courses';
    if(!groups.has(name)){
     const group=document.createElement('optgroup');
@@ -118,7 +118,7 @@ function mount(root,start,onChange,library,audition){
   }else if(operation==='remove'){
    status('Removing this recording…');
   }else if(confirm){
-   status('Remove this course’s audio from this device? Your progress won’t change.');
+   status(id.includes('--')?'Remove this lesson’s audio? Your progress won’t change.':'Remove this course’s audio from this device? Your progress won’t change.');
    actions.push('keep','confirm');
   }else if(saved){
    ui.toggle.setAttribute('aria-checked',String(!!info.selected));
@@ -139,11 +139,11 @@ function mount(root,start,onChange,library,audition){
    actions.push('retry');
   }else{
    const reason=error||message(info.error);
-   status(reason||notice||'Save the whole course for instant, offline playback.',reason?'error':'');
+   status(reason||notice||(id.includes('--')?'Save just this lesson for instant offline playback.':'Save the whole course for instant, offline playback.'),reason?'error':'');
    actions.push('download');
   }
   if(!outdated)ui.download.innerHTML=arrow+'Download narration';
-  if(entry&&audition&&!working&&!confirm&&operation!=='remove'){
+  if(entry&&!id.includes('--')&&audition&&!working&&!confirm&&operation!=='remove'){
    actions.push('preview');
    ui.preview.setAttribute('aria-label',(ui.preview.getAttribute('aria-pressed')==='true'?'Stop preview of ':'Preview ')+title);
   }
@@ -157,7 +157,7 @@ function mount(root,start,onChange,library,audition){
  }
  function open(next){
   endSample?.();endSample=null;unsubscribe?.();
-  id=next||'';entry=items.find(c=>c.id===id);info=null;
+  id=next||'';entry=items.find(c=>c.id===id);info=null;view.querySelector('.acr-top b').textContent=id.includes('--')?'Lesson audio':'Course audio';
   confirm=false;error='';notice='';operation='';sequence++;
   if(library)ui.course.value=id;
   if(!id){draw();return;}

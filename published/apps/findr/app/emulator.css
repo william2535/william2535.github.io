@@ -229,3 +229,37 @@
 [data-emulator-display="keypad"]>.emulator-heading,[data-emulator-display="keypad"]>.emulator-session-bar,[data-emulator-display="keypad"]>.emulator-footer-note,[data-emulator-display="keypad"]>.emulator-workspace .emulator-sidebar,[data-emulator-display="keypad"]>.emulator-workspace .emulator-console>:not(.emulator-keypad-stage){display:none}
 [data-emulator-display="keypad"]>.emulator-workspace{display:block}
 [data-emulator-display="keypad"] .emulator-keypad-stage{scroll-margin-top:8px}
+
+/* A real card grid: compact photos, readable titles, one aligned main action.
+   Advanced entry points remain available from an optional grid-only disclosure;
+   the detailed list mode keeps the existing links and presentation unchanged. */
+.emulator-landing[data-emulator-layout="list"] :is(.emulator-grid-only,.emulator-grid-access-slot){display:none!important}
+.emulator-landing[data-emulator-layout="grid"] :is(.emulator-list-only,.practice-profile-body>.inline-actions){display:none!important}
+.emulator-landing[data-emulator-layout="grid"] .practice-profiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+.emulator-landing[data-emulator-layout="grid"] .practice-profile-visual{height:142px;min-height:142px;padding:10px}
+.emulator-landing[data-emulator-layout="grid"] .practice-profile-photo{inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);object-fit:contain}
+.emulator-landing[data-emulator-layout="grid"] .practice-profile-body{padding:12px;display:flex;flex-direction:column;flex:1;gap:0}
+.emulator-landing[data-emulator-layout="grid"] .practice-profile-body h2{font-size:1rem;line-height:1.3;min-height:2.6em;margin:5px 0 10px;overflow-wrap:normal;word-break:normal;hyphens:auto}
+.emulator-landing[data-emulator-layout="grid"] .practice-profile-body>.primary{margin-top:auto;min-height:44px;white-space:normal;justify-content:center;text-align:center;font-size:.85rem;padding:8px}
+.emulator-landing[data-emulator-layout="grid"] .emulator-card-scope{display:none}
+.emulator-landing[data-emulator-layout="grid"] .emulator-grid-access-slot{display:block;min-height:32px;margin-top:5px}
+.emulator-landing[data-emulator-layout="grid"] .emulator-grid-access-slot>summary{display:flex;align-items:center;justify-content:center;gap:5px;text-align:center;cursor:pointer;min-height:32px;color:var(--muted);font-size:.78rem;line-height:1.3;list-style:none}
+.emulator-landing[data-emulator-layout="grid"] .emulator-grid-access-slot>summary::-webkit-details-marker{display:none}
+.emulator-landing[data-emulator-layout="grid"] .emulator-grid-access-slot>summary:after{content:'⌄';color:var(--accent)}
+.emulator-landing[data-emulator-layout="grid"] .emulator-grid-access-slot[open]>summary:after{content:'⌃'}
+.emulator-grid-access-links{display:grid;gap:6px;padding-top:4px}
+.emulator-grid-access-links>a.secondary,.emulator-grid-access-links .primary{max-width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere;text-align:center;padding:8px;font-size:.82rem;justify-content:center}
+.emulator-landing[data-emulator-layout="grid"] .emulator-grid-access-links .emulator-variant-choice{display:flex;align-items:center;gap:5px}
+.emulator-landing[data-emulator-layout="grid"] .emulator-grid-access-links .emulator-variant-choice .primary{flex:1;min-width:0}
+@media(max-width:980px){.emulator-landing[data-emulator-layout="grid"] .practice-profiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){
+ .emulator-landing[data-emulator-layout="grid"] .practice-profiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .emulator-landing[data-emulator-layout="grid"] .practice-profile-visual{height:116px;min-height:116px;padding:7px}
+ .emulator-landing[data-emulator-layout="grid"] .practice-profile-photo{inset:7px;width:calc(100% - 14px);height:calc(100% - 14px)}
+ .emulator-landing[data-emulator-layout="grid"] .practice-profile-body{padding:10px}
+ .emulator-landing[data-emulator-layout="grid"] .practice-profile-body h2{font-size:1rem;line-height:1.25;min-height:2.5em}
+ .emulator-landing[data-emulator-layout="grid"] .practice-mini-holder{height:100px}
+ .emulator-landing[data-emulator-layout="grid"] .practice-mini-device[class*="practice-device-"]{transform:translate(-50%,-50%) scale(.24)}
+ .emulator-landing[data-emulator-layout="grid"] .practice-mini-device.practice-device-galaxy{transform:translate(-50%,-50%) scale(.26)}
+ .emulator-landing[data-emulator-layout="grid"] .practice-mini-device.practice-device-risco{transform:translate(-50%,-50%) scale(.25)}
+}

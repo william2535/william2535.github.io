@@ -279,6 +279,7 @@ export function mountGeneral(app,topic){
   const keepScroll=reason!=='page'?captureStudyScroll(root):null;
   if(closed)return;
   const index=state.page,step=course.steps[index],complete=state.done.every(Boolean);
+  root.setAttribute("data-recording-unit","page-"+index);
   let speech;
   if(!step)speech=['Your visit review.',...course.steps.map(s=>s.tip)].join(' ');
   else if(reason==='hint'&&hint)speech=step.tip;
