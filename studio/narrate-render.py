@@ -7,6 +7,11 @@ catalog=json.loads(gzip.decompress((BASE/'input.json.gz').read_bytes()))
 courses=catalog['courses']
 phrases=catalog['phrases']
 parts=20
+# A second take is useful for short headings and model dropouts. Reuse
+# verified long passages from the previous commit when available.
+plan=BASE/'retakes.json'
+retakes=set(json.loads(plan.read_text())) if plan.exists() else set()
+
 model='supertonic-2'
 revision='75e6727618a02f323c720cba9478152d4bc16ca4'
 files={
@@ -58,13 +63,32 @@ def render(n):
  def say(i):
   s=spoken(phrases[i])
   if re.fullmatch(r'\d+\.?',s):s=s.strip('.')+'.'
-  for attempt in range(3):
-   np.random.seed(i+47+attempt*100000)
-   a,_=t.synthesize(s,style,total_steps=6+attempt,speed=0.98,lang='en',silence_duration=.20)
+  # Uppercase screen labels are words, with abbreviations already spelled out.
+  s=re.sub(r'\b[A-Z]{4,}\b',lambda m:m[0].capitalize(),s)
+  if s=='What does thirteen A mean?':s='What does thirteen, A, mean?'
+  short=len(s)<=40
+  # Short standalone cues can have an overlong duration prediction. Test
+  # audio activity through the entire take and retry at a tighter pace.
+  speeds=[1.25,1.34,1.39,1.18,1.42] if short else [1.08,1.14]
+  if len(s)<=19:speeds=[1.34,1.42,1.28,1.46,1.38]
+  best=None
+  for attempt,speed in enumerate(speeds):
+   np.random.seed(i+47+(attempt+2)*100000)
+   a,_=t.synthesize(s,style,total_steps=8+attempt%3,speed=speed,lang='en',silence_duration=.20)
    a=a.flatten()
    hit=np.flatnonzero(np.abs(a)>.003)
-   if hit.size>100 and np.isfinite(a).all():break
-  else:raise ValueError('No audio at '+str(i)+' '+s[:50])
+   if hit.size<=100 or not np.isfinite(a).all():continue
+   stride=int(sr*.02)
+   frames=np.max(np.abs(a[:len(a)//stride*stride].reshape(-1,stride)),axis=1)
+   active=np.flatnonzero(frames>max(np.max(frames)*.022,.004))
+   if not len(active):continue
+   gap=.02*np.max(np.diff(active),initial=0)
+   density=len(active)/(active[-1]-active[0]+1)
+   penalty=gap+max(0,.78-density)
+   if best is None or best[0]>penalty:best=penalty,a,hit
+   if gap<=(.32 if short else .63) and density>=.65:break
+  if best is None:raise ValueError('No audio at '+str(i)+' '+s[:50])
+  _,a,hit=best
   # Avoid long pre-roll on slides. Preserve the ends of words and a natural pause.
   a=a[max(0,hit[0]-int(.032*sr)):hit[-1]+int(.125*sr)]
   peak=np.max(np.abs(a))
@@ -82,7 +106,7 @@ def render(n):
  Path('segments').mkdir(exist_ok=True)
  with zipfile.ZipFile('segments/'+str(n)+'.zip','w') as pack:
   t0=time.time()
-  for k,i in enumerate(range(n,len(phrases),parts)):
+  for k,i in enumerate(i for i in range(n,len(phrases),parts) if not retakes or i in retakes):
    pack.writestr(str(i),say(i))
    if k%50==0:print(k,'clips',round(time.time()-t0,2),'seconds')
 def join():
@@ -91,14 +115,23 @@ def join():
  allparts=[zipfile.ZipFile('segments/'+str(n)+'.zip') for n in range(parts)]
  total=0
  meta={}
+ previous=json.loads((root/'catalog.json').read_text()) if retakes else {}
  for course,c in courses.items():
   ids=sorted({x for seq in c['lines'].values() for x in seq})
   convert={x:n for n,x in enumerate(ids)}
   index={key:[convert[x] for x in seq] for key,seq in c['lines'].items()}
   stream=bytearray()
   offsets=[0]
-  for x in ids:
-   encoded=allparts[x%parts].read(str(x))
+  if retakes:
+   raw=(root/(course+'.bin')).read_bytes()
+   assert previous[course]['sha']==sha256(raw).hexdigest()
+   base=4+struct.unpack('<I',raw[:4])[0]
+   old=json.loads(raw[4:base])
+   assert old['index']==index and old['id']==course
+   prev=old['offsets']
+  for k,x in enumerate(ids):
+   if not retakes or x in retakes:encoded=allparts[x%parts].read(str(x))
+   else:encoded=raw[base+prev[k]:base+prev[k+1]]
    assert encoded[0]==255 and len(encoded)>450
    stream.extend(encoded);offsets.append(len(stream))
   head=json.dumps(dict(id=course,offsets=offsets,index=index),separators=(',',':')).encode()
