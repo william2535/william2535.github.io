@@ -1,3 +1,4 @@
+import {loadVerifiedKeypadMap} from './keypad-map-cache.mjs';
 import {newPracticeAccess,practiceAccessChoices,practiceAccessKey,practiceAccessScreen,reachablePracticeNodes} from './practice-access.mjs';
 import {createTonePreview} from './emulator-preview.mjs';
 import {checkedKeypad} from './main-menu-paths.mjs';
@@ -370,9 +371,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
     if (models.has(profile.id)) return models.get(profile.id);
     if (!pendingModels.has(profile.id)) {
       pendingModels.set(profile.id, (async () => {
-        const response = await fetch(`./data/menu-maps/${encodeURIComponent(profile.id)}.json`);
-        if (!response.ok) throw new Error(`The ${shortTitle(profile)} emulator data could not load.`);
-        const map = prepareMenuMap(await response.json());
+        const map = prepareMenuMap(await loadVerifiedKeypadMap(profile.id));
         const baseModel = buildEmulatorModel(map, profile);
         await loadSaved();
         const saved = restored[profile.id];
