@@ -90,9 +90,9 @@ export function recordedPlayer({context,buffer,rate,unlock,activity,failed,speak
   pause.textContent=wantsPlay?'Pause':offset>=duration?'Play again':'Resume';
  }
  function halt(){
-  ++epoch;speaking(false);
+  ++epoch;
   clearInterval(pulse);clearTimeout(guard);
-  const old=source;source=null;
+  const old=source;source=null;speaking(false);
   if(!old)return;
   old.onended=null;
   if(old.pause){
@@ -101,7 +101,7 @@ export function recordedPlayer({context,buffer,rate,unlock,activity,failed,speak
   }else{try{old.stop();}catch{}try{old.disconnect();}catch{}}
  }
  function finish(){
-  halt();wantsPlay=false;offset=duration;activity(false);refresh();
+  offset=duration;halt();wantsPlay=false;activity(false);refresh();
  }
  function start(){
   if(closed||source)return;
@@ -184,5 +184,5 @@ export function recordedPlayer({context,buffer,rate,unlock,activity,failed,speak
  function attach(target){
   if(!closed&&target&&target!==root.parentElement)target.append(root);
  }
- return {attach,start,setRate,close(){closed=true;wantsPlay=false;halt();if(wave)URL.revokeObjectURL(wave);wave='';root.remove();}};
+ return {attach,start,setRate,get position(){return at();},get duration(){return duration;},close(){closed=true;wantsPlay=false;halt();if(wave)URL.revokeObjectURL(wave);wave='';root.remove();}};
 }

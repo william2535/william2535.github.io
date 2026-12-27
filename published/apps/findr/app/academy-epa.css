@@ -56,3 +56,14 @@
 .ep-transfer .ep-no:disabled{opacity:1}
 .ep-transfer-result{font-size:1rem;line-height:1.5;color:#cef8ff;scroll-margin:24px}
 .ep-deck .ep-try button:disabled:not(.ep-keep,.ep-yes){opacity:.78}
+
+/* The tutor has a clear place near each drawing or narrated paragraph,
+   away from the learner's independent choices. */
+.ep-deck.vap-room .ep-art{margin-top:56px}
+.ep-deck.vap-room>p,.ep-deck.vap-room :is(.ep-feedback,.ep-transfer-result){margin-inline-start:48px}
+.ep-deck.vap-room :is(.ep-job:not(.ep-transfer),.ep-outcome){padding-inline-start:49px}
+.ep-deck.vap-room .ep-transfer>p{margin-inline-start:34px}
+.ep-deck.vap-room :is(.ep-try,.ep-correct) legend{margin-inline-start:48px;width:calc(100% - 48px)}
+.ep-deck.vap-script>button.vap-picture-toggle{top:9px;right:10px}
+.ep-deck.vap-script>.vap-tutor-pointer .vap-spot{stroke:#ffdf4d}
+#quiz>details.vap-room>p{margin-inline-start:50px}

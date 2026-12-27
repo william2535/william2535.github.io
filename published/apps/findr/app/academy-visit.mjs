@@ -1,4 +1,5 @@
 import {misses,threshold,encouragement,hintDock} from './academy-practice.mjs';
+import {cuePanelVisit,cuePanelReading} from './academy-panel-cues.mjs';
 import {visitReading} from './academy-visit-reading.mjs';
 import {choices,extras} from './academy-visit-data.mjs';
 import {demoHint} from './academy-demo.mjs';
@@ -86,6 +87,7 @@ export function refresher(c){
 }
 
 export function createVisit({app,paint,board,disabled}){
+ let dismissPointer=()=>{};
  let visit=null,panel,keys,picks,failures,help,hint,controller,waiting,note,moveFocus;
  const done=()=>checkSimulation(visit.task,panel);
  const passed=()=>done()&&picks.at(-1)===visit.question.correctOptionId;
@@ -95,7 +97,7 @@ export function createVisit({app,paint,board,disabled}){
  function stop(){
   controller?.abort();controller=null;hint=null;waiting=false;note='';
  }
- function leave(){stop();visit=null;moveFocus=false;}
+ function leave(){dismissPointer();stop();visit=null;moveFocus=false;}
  function apply(key){
   if(done()||!controlsFor(visit.task,panel).some(x=>!x.disabled&&x.id===key))return false;
   const next=transitionSimulation(visit.task,panel,key);
@@ -147,7 +149,10 @@ export function createVisit({app,paint,board,disabled}){
   else if(cmd==='clue'&&!done()){help=true;note=visit.task.hint;moveFocus=true;}
   else if(cmd==='read'){
    const lines=visitReading(visit.task,panel);
-   if(voice.available())voice.speak(lines.join('. '),true);
+   if(voice.available()){
+    dismissPointer();voice.speak(lines.join('. '),true);
+    dismissPointer=cuePanelReading(app.querySelector('.aj-job .training-panel'),voice,lines);
+   }
    else voice.open();
    return;
   }else if(cmd.startsWith('pick-')&&done()&&!passed()){
@@ -192,6 +197,7 @@ export function createVisit({app,paint,board,disabled}){
     <footer class="at-nav"><small>Fictional refresher · No grades or XP</small><a href="#training/${esc(c.id)}">Back to course</a></footer></section>`;
  }
  function afterPaint(){
+  dismissPointer();
   document.body.classList.add('at-studying');
   if(moveFocus){
    const heading=app.querySelector('.aj-page h1');
@@ -203,6 +209,7 @@ export function createVisit({app,paint,board,disabled}){
    if(el){const d=el.closest('details');if(d)d.open=true;el.classList.add('coach-key');el.scrollIntoView({block:'nearest',inline:'nearest'});}
   }
   voice.activate(app);
+  if(!disabled())dismissPointer=cuePanelVisit(app.querySelector('.aj-page'),voice);
  }
  return {render,afterPaint,leave,press,get active(){return !!visit;},get task(){return visit?.task;}};
 }

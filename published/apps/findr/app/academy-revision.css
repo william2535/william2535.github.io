@@ -7,7 +7,7 @@
 .bs-course .ar-job .ar-evidence svg{max-height:125px}
 .bs-course .ar-job p{font-size:1.02rem}
 .bs-course .ar-claim,.bs-course .ar-result{display:grid;gap:8px;background:#202d47;border-radius:15px;padding:15px;text-align:left}
-.bs-course .ar-claim span{font-size:.75rem;text-transform:uppercase;font-weight:800;letter-spacing:.065em;color:#aaceff}
+.bs-course .ar-claim>span{font-size:.75rem;text-transform:uppercase;font-weight:800;letter-spacing:.065em;color:#aaceff}
 .bs-course .ar-claim strong{font-size:clamp(1.06rem,2vw,1.25rem);line-height:1.38;color:#fff}
 .bs-course .ar-deck .ar-judge{display:flex;gap:6px;flex-wrap:wrap;border:0;padding:0;margin:0;min-inline-size:0}
 .bs-course .ar-judge legend{font-weight:700;font-size:1rem;line-height:1.4;padding:0 0 9px;color:#fafcff}
@@ -35,3 +35,8 @@
  .bs-course .ar-deck .ar-judge button{padding:9px 5px;flex:1 1 93px;font-size:14px}
  .bs-course .ar-deck .at-nav .training-kicker{font-size:11px;letter-spacing:0}
 }
+.bs-course .ar-cue-host{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
+/* Illustrated lessons and visits can extend over several phone screens. Keep the
+   tutor beside the current observation, including the final follow-up. */
+.bs-course .ar-cue-host.vap-room:has(.ar-evidence,.ar-result){padding-inline-start:54px}
+@media(min-width:720px){.bs-course .ar-cue-host.vap-room:has(.ar-evidence,.ar-result){padding-inline-end:68px}}

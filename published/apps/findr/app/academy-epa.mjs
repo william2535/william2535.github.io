@@ -1,4 +1,5 @@
-import {illustrate} from './academy-pointer.mjs';
+import {presentCues} from './academy-pointer.mjs';
+import {epaCues,reviewCues} from './academy-illustration-epa.mjs';
 import {recordingSlot,currentRecordingId} from './academy-recording-route.mjs';
 import {voiceBar,tutorVoice} from './academy-voice.mjs';
 
@@ -252,7 +253,9 @@ const button=(cmd,label,kind='',attrs='')=>`<button type="button" class="${kind}
 const guidance=link=>link?.startsWith('https://')?`<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Read the guidance ↗</a>`:'';
 const complete=(rec,i)=>rec.checked.at(-1)===reports[subject][i][1]&&rec.decision===pack[i][4];
 
+let clearCues=()=>{};
 function draw(where=''){
+ clearCues();
  home.setAttribute('data-recording-unit','report-'+index);
  const {title,text,example,link}=lessons[index], [art,question,a,b,correct,why]=pack[index];
  const [brief,bad,...entries]=reports[subject][index],rec=records[index];
@@ -306,15 +309,16 @@ function draw(where=''){
  ${touched?button('reset','Try again'):''}
  ${last?(quiz.hidden?button('return','Start quiz',solved?'primary':''):''):button('next',solved?'Next lesson ›':'Skip to next ›',solved?'primary':'')}</div>
  ${guidance(link)}`;
+ if(home.isConnected){
+  const stops=epaCues(home,speech,{subject,index,path,touched,decided,found,solved,stretch,reveal,feedbackOnly:where==='.ep-transfer-result'});
+  home.querySelectorAll('h2,p,legend,.ep-head,.ep-art,.ep-job strong,.ep-feedback,.ep-outcome strong,.ep-transfer-result,.ep-meter,.ep-recap,.av-bar,[data-recording-course]').forEach(el=>el.setAttribute('data-tutor-obstacle',''));
+  clearCues=presentCues(home,home,tutorVoice,speech,stops,{toggle:true});
+ }
  if(where){
   const element=home.querySelector(where);
   element.focus({preventScroll:true});
   if(where==='h2')home.scrollIntoView({block:'start'});
   else element.scrollIntoView({block:'nearest'});
- }
- if(!touched){
-  const art=home.querySelector('.ep-art');
-  illustrate(home,art,[...art.querySelectorAll('i')],tutorVoice,[.33,.4]);
  }
  tutorVoice.activate(home);
 }
@@ -344,6 +348,7 @@ home.addEventListener('click',e=>{
 
 function showQuestion(){
  if(quiz.hidden)return;
+ clearCues();
  home.hidden=true;notes.hidden=true;quizAudio.hidden=false;
  const question=quiz.querySelector('legend')?.textContent;
  const spoken=question?[question,...[...quiz.querySelectorAll('.choice span')].map(x=>x.textContent)].join('. '):quiz.querySelector('#score')?.textContent;
@@ -354,10 +359,19 @@ quizAudio.addEventListener('click',e=>{
  if(!e.target.closest('.ep-review'))return;
  tutorVoice.stop();home.hidden=false;notes.hidden=false;quizAudio.hidden=true;draw('h2');
 });
+// Only a completed attempt has answer explanations. During a live quiz,
+// the original independent questions and controls are left untouched.
+const reviewPointers=new WeakMap();
 quiz.addEventListener('toggle',e=>{
  const row=e.target;
- if(row.tagName!=='DETAILS'||!row.open)return;
- if(!row.querySelector('.av-bar'))row.insertAdjacentHTML('beforeend',voiceBar([...row.querySelectorAll('summary,p')].map(x=>x.textContent).join('. ')));
+ if(row.tagName!=='DETAILS')return;
+ reviewPointers.get(row)?.();
+ reviewPointers.delete(row);
+ if(!row.open)return;
+ const {speech,stops}=reviewCues(row);
+ if(!row.querySelector('.av-bar'))row.insertAdjacentHTML('beforeend',voiceBar(speech));
+ row.querySelectorAll('p,.av-bar').forEach(el=>el.setAttribute('data-tutor-obstacle',''));
+ reviewPointers.set(row,presentCues(row,row,tutorVoice,speech,stops,{toggle:true}));
  tutorVoice.activate(row);
 },true);
 

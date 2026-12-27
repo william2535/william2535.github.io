@@ -346,6 +346,12 @@ export async function createDemo(task,{signal,state,redraw,busy,speaking,speed,n
   const step=frame(index),{view,label}=step,done=index===end;
   const display=[...new Set([view.title,...view.lines,view.current].filter(Boolean))];
   const photo=step.photo??=picture(trainer,step);
+  // During the spoken result, show the actual post-press frame. The
+  // preview is read-only and carries no next-key highlight. Seeking back
+  // restores the original face without advancing playback or the simulator.
+  const next=!done&&photo?frame(index+1):null;
+  const preview=next&&(next.preview??=picture(trainer,{...next,key:null}));
+  const result=preview?[...new Set([next.view.title,...next.view.lines,next.view.current].filter(Boolean))]:[];
   const before=index?frame(index-1).view:null;
   const prior=before?[before.title,...before.lines,before.current]:[];
   const changed=display.filter(line=>!prior.includes(line));
@@ -357,8 +363,8 @@ export async function createDemo(task,{signal,state,redraw,busy,speaking,speed,n
    <div class="ad-buttons">${button('prev','‹ Back',!index)}${button('play',playing?'Pause':done?'Play again':'Play')}${button(done?'restart':'next',done?'Restart':'Step ›')}</div>
    <progress aria-label="Demonstration" max="${end}" value="${index}"></progress>
    ${before&&changed.length?`<div class="aj-delta"><b>After ${esc(frame(index-1).label)}</b><span>${esc(changed.slice(0,2).join(' · '))}</span></div>`:''}
-   <div class="ad-face" inert aria-hidden="true">${photo}</div>
-   <details class="ad-lines"${!photo||['main:ctec-xfp','main:fike-twinflex'].includes(trainer.id)?' open':''}><summary>Read the display</summary>${display.map(line=>'<div>'+esc(line)+'</div>').join('')}</details>
+   <div class="ad-face" inert aria-hidden="true">${preview?`<div class="apt-frames"><div class="apt-press">${photo}</div><div class="apt-after">${preview}</div></div>`:photo}</div>
+   <details class="ad-lines"${!photo||['main:ctec-xfp','main:fike-twinflex'].includes(trainer.id)?' open':''}><summary>Read the display</summary>${display.map(line=>'<div class="apt-current-line">'+esc(line)+'</div>').join('')}${result.map(line=>'<div class="apt-next-line">'+esc(line)+'</div>').join('')}</details>
    ${log}<small>Fictional exercise · ${esc(trainer.title)} · Adapted controls</small>
   </section>`;
  }

@@ -107,3 +107,30 @@ dialog.at-viewer button{display:block;margin:0 0 8px auto;min-height:44px;width:
 .at-practice-card [role=status]{color:#89ffda;font-size:15px}
 .at-access>.fa-btn{margin-bottom:12px}
 .at-access .xfp-lcd span:first-child{width:max-content}
+
+/* The anchor plane must be the displayed image, including on portrait
+   handsets. The zoom button remains the full width of its original card. */
+.at-lesson .apt-plate{display:block;position:relative;width:fit-content;max-width:100%}
+.at-lesson .at-photo .apt-plate img{width:auto;max-width:min(100%,375px);height:auto;max-height:clamp(145px,30vw,265px)}
+.apt-feature{position:absolute;display:block;width:12px;height:12px;transform:translate(-50%,-50%);pointer-events:none}
+@media(max-width:730px){
+ .at-lesson .at-photo .apt-plate img{max-height:clamp(116px,21vh,195px)}
+}
+/* Stack both real demo frames to hold the panel still as narration moves
+   between the key and the resulting screen. Hidden faces have no events. */
+.apt-frames{display:grid;grid-template-columns:minmax(0,1fr)}
+.apt-frames>div{grid-area:1/1;min-width:0}
+.apt-after{visibility:hidden}
+.apt-frames:has(.apt-after [data-tutor-current]) .apt-press{visibility:hidden}
+.apt-frames:has(.apt-after [data-tutor-current]) .apt-after{visibility:visible}
+.ad-watch:not(:has(.apt-after [data-tutor-current])) .apt-next-line,
+.ad-watch:has(.apt-after [data-tutor-current]) .apt-current-line{display:none}
+/* Keep the tutor next to the sentence on long lessons. The extra space
+   belongs to the teaching cards only, never the live control surface. */
+.at-lesson .at-slide.vap-present :is(.fa-teaching,.at-example),
+.at-lesson .aj-case.vap-present,.aj-page :is(.aj-question,.aj-finish).vap-present{padding-inline-start:58px}
+.at-lesson .at-slide.vap-present .at-photo{padding-top:54px}
+.at-lesson .at-slide.vap-room::before{display:none}
+/* The two XFP lines are as wide as the original desktop display. Size
+   the cue to the visible text while preserving the simulated readout. */
+.training-panel .xfp-lcd>span,.training-panel .twinflex-lcd>span{width:fit-content;max-width:100%}

@@ -1,3 +1,4 @@
+import {presentCues} from './academy-pointer.mjs';
 import {tutorVoice,voiceBar} from './academy-voice.mjs';
 
 // Centres in percentages of the original image (not the surrounding card).
@@ -103,12 +104,46 @@ export function photoLesson(url,model,selected=0){
  const parts=landmarks(url);
  if(!parts.length)return '';
  const index=Math.max(0,Math.min(parts.length-1,selected|0)),[x,y,name,note]=parts[index];
- return `<div class="ap-interactive"><figure class="ap-surface"><img alt="${esc(model)} layout" src="${esc(url)}" draggable="false">
+ return `<div class="ap-interactive"><figure class="ap-surface"><img data-tutor-transparent alt="${esc(model)} layout" src="${esc(url)}" draggable="false">
  ${parts.map(([left,top,label],i)=>`<button type="button" class="ap-dot" data-ap-part="${i}" style="left:${left}%;top:${top}%" aria-label="${i+1}. ${esc(label)}" aria-pressed="${i===index}"><span>${i+1}</span></button>`).join('')}
- </figure><div class="ap-note" aria-live="polite"><div><b>${esc(name)}</b><small>${index+1} / ${parts.length}</small></div>
+ </figure><div class="ap-note" data-tutor-avoid aria-live="polite"><div><b>${esc(name)}</b><small>${index+1} / ${parts.length}</small></div>
  <p>${esc(note)}</p></div>
  <div class="ap-buttons">${parts.map(([, ,label],i)=>`<button type="button" data-ap-part="${i}" aria-pressed="${i===index}">${i+1} · ${esc(label)}</button>`).join('')}</div>
  ${voiceBar(name+'. '+note)}</div>`;
+}
+// Move to a second landmark only when it is explicitly named in this
+// particular note. A simulator-only control is never inferred from a photo.
+const compare={
+ 'ade-accenta-optima-lcd-keypad':{1:[['of the display',0],['two indicators',1]]},
+ 'advanced-mxpro5':{1:[['on the display',0]],2:[['on the display',0]]},
+ 'c-tec-zfp-cast':{1:[['The screen',0]],2:[['the display',0]]},
+ 'c-tec-cfp-standard':{1:[['same label',0]],2:[['the lights',1]]},
+ 'c-tec-xfp-32-zone':{0:[['zone grid',2]],2:[['text window',0],['labelled indication',2]]},
+ 'eaton-cf3000':{1:[['the display',0]]},
+ 'eaton-scantronic-i-on-series':{2:[['and the keypad',0]]},
+ 'fike-twinflexpro2':{1:[['the display',0],['A control',1]]},
+ 'gent-nano':{1:[['below the display',1]],2:[['the keys',1],['text report',0]]},
+ 'gent-sentri-one':{1:[['the display',0],['their prompts',1]]},
+ 'gent-vigilon-4-6-loop':{1:[['the display',0],['each light',1]],2:[['message window',0]]},
+ 'gent-vigilon-plus':{2:[['The display',0],['separate indication',2]],3:[['on the display',0]]},
+ 'hkc-quantum-70':{0:[['the keypad',1],['event wording',0]],2:[['small display',0]]},
+ 'honeywell-galaxy-mk7-keypad':{2:[['the numbers',1]]},
+ 'kentec-sigma-cp':{1:[['the indicators',0],['round buttons',1]],2:[['lit indicator',0]]},
+ 'kentec-taktis':{1:[['the screen above',0]]},
+ 'menvier-m750-m800-m800id':{2:[['display changes',0]]},
+ 'pyronix-enforcer-v11':{0:[['the cover',1],['record wording',0]]},
+ 'simplex-4100es-course-emulator':{2:[['the display',0],['beside the key',2]]},
+ 'simplex-4100es':{1:[['the screen',0]]},
+ 'tyco-minerva-mx':{1:[['the display',0]],2:[['the screen',0]]}
+};
+
+export function cuePhoto(host,url,i,voice){
+ const scene=host.querySelector('.ap-interactive'),dots=scene.querySelectorAll('.ap-dot');
+ const speech=scene.querySelector('[data-voice-text]').dataset.voiceText;
+ const key=url.split('/').at(-1).replace(/\.webp$/,'');
+ const stops=[[dots[i],0]];
+ for(const [words,part] of compare[key]?.[i]||[])stops.push([dots[part],words]);
+ return presentCues(host,scene,voice,speech,stops,{toggle:true});
 }
 export function openPhoto(button){
  const {apUrl:url,apModel:model}=button.dataset;
@@ -119,10 +154,13 @@ export function openPhoto(button){
  document.body.append(dialog);
  dialog.querySelector('header button').onclick=()=>dialog.close();
  function close(){dialog.close();}
+ let dismiss=()=>{};
  function draw(i){
+  dismiss();
   const host=dialog.querySelector('section');
   host.innerHTML=photoLesson(url,model,i);
   tutorVoice.activate(host);
+  dismiss=cuePhoto(host,url,i,tutorVoice);
  }
  dialog.addEventListener('click',e=>{
   const part=e.target.closest('[data-ap-part]');if(!part)return;
@@ -130,7 +168,7 @@ export function openPhoto(button){
   draw(index);dialog.querySelector((onPicture?'.ap-dot':'.ap-buttons button')+'[data-ap-part="'+index+'"]')?.focus({preventScroll:true});
   dialog.querySelector('.ap-note')?.scrollIntoView({block:'nearest'});
  });
- dialog.addEventListener('close',()=>{window.removeEventListener('hashchange',close);dialog.remove();tutorVoice.stop();button.focus({preventScroll:true});});
+ dialog.addEventListener('close',()=>{dismiss();window.removeEventListener('hashchange',close);dialog.remove();tutorVoice.stop();button.focus({preventScroll:true});});
  window.addEventListener('hashchange',close);dialog.showModal();draw(0);
 }
 export function tourButton(url,model,label='Explore the panel'){

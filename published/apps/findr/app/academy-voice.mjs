@@ -1,5 +1,6 @@
 import {captureStudyScroll,restoreStudyScroll} from './academy-scroll.mjs';
 import {recordedPlayer,decodeRecordingClips} from './academy-audio-controls.mjs';
+import {loadClock,syntheticClock} from './academy-cue-clock.mjs';
 import {recordings} from './academy-recordings.mjs';
 import {currentRecordingId,currentLessonRecordingId} from './academy-recording-route.mjs';
 import {mountRecording,mountRecordingLibrary} from './academy-recording-ui.mjs';
@@ -30,7 +31,15 @@ function createVoice(){
  let message='',status='',serial=0,active=false,speaking=false,context=null,sources=new Set(),sample=null;
  let last='',current='',utterance=null,previewing='',fallback=null;
  // 0.47.48 stored quick:true. It must never override a chosen narrator.
- let player,lastSample,origin;
+ let player,lastSample,origin,clock=null;
+ function positionFor(text){
+  if(!last||last!==text)return null;
+  if(player){
+   const position=player.position;
+   return clock?clock(position,player.duration):Math.min(text.length,text.length*position/player.duration);
+  }
+  return clock?clock():active?0:null;
+ }
  let playTimer,interruptResume,fastAction,unmountDialog,alternate='',recordingCourse='';
  // A full download contains each lesson. Prefer it to continually swapping
  // cache entries, but use a newly updated lesson before an older course.
@@ -76,7 +85,7 @@ function createVoice(){
   if(typeof window!=='undefined'&&typeof window.dispatchEvent==='function'&&typeof CustomEvent!=='undefined')window.dispatchEvent(new CustomEvent('findr-tutor-speaking',{detail:{speaking}}));
  }
  function stop(){
-  serial++;last='';active=false;setSpeaking(false);
+  serial++;last='';clock=null;active=false;setSpeaking(false);
   player?.close();player=null;
   if(lastSample){const leave=lastSample;lastSample=null;leave();}
   fastAction=null;alternate='';clearTimeout(playTimer);interruptResume?.();
@@ -123,11 +132,20 @@ function createVoice(){
    clearTimeout(playTimer);
    playTimer=setTimeout(()=>{if(live())failed();},ms);
   };
-  u.onstart=()=>{if(live()){setSpeaking(true);guard(Math.max(12000,Math.min(240000,8000+text.length*180/rate)));}};
+  const raw=last,from=Math.max(0,speechText(raw).length-text.length);
+  const offset=syntheticClock(raw,speechText);
+  let boundary=null;
+  u.onboundary=e=>{
+   if(live()&&e.name!=='sentence'&&Number.isInteger(e.charIndex))boundary=e.charIndex;
+  };
+  u.onstart=()=>{if(live()){
+   const began=performance.now();
+   clock=()=>offset(from+(boundary??Math.min(text.length-1,(performance.now()-began)*rate*.014)));
+   setSpeaking(true);guard(Math.max(12000,Math.min(240000,8000+text.length*180/rate)));}};
   u.onend=u.onerror=e=>{
    if(!live())return;
    if(e?.error){failed();return;}
-   clearTimeout(playTimer);utterance=null;active=false;setSpeaking(false);
+   clearTimeout(playTimer);utterance=null;active=false;clock=()=>raw.length;setSpeaking(false);
    if(previewing==='device'){previewing='';previewEnded('device');}
   };
   guard(6000);
@@ -154,6 +172,9 @@ function createVoice(){
   report(notice);
  }
  async function playSaved(options,text,ticket){
+  // The timing table is a tiny per-course shell resource, available offline.
+  // Load it alongside the samples. Never delay playback if it is unavailable.
+  void loadClock(options[0],text).then(fn=>{if(ticket===serial)clock=fn;});
   async function lookup(){
    let missing=false;
    for(const id of options){
@@ -224,6 +245,16 @@ function createVoice(){
    return;
   }
   let remaining=words,next=0,done=false,failed=false;
+  const offset=syntheticClock(text,speechText),phrases=[];
+  clock=()=>{
+   const now=context?.currentTime??0;
+   for(let i=phrases.length-1;i>=0;i--){
+    const {start,end,from,to}=phrases[i];
+    if(now<start)continue;
+    return offset(from+Math.min(1,(now-start)/(end-start))*(to-from));
+   }
+   return 0;
+  };
   // Only a direct tap can change the speaker, and only for the unread part.
   // Do not replace the preference or force the next passage onto this voice.
   function readOnceOnDevice(){
@@ -262,6 +293,7 @@ function createVoice(){
     const source=context.createBufferSource();source.buffer=buf;source.connect(context.destination);
     source.onended=()=>{sources.delete(source);drained();};
     next=Math.max(context.currentTime+.025,next);source.start(next);next+=buf.duration;
+    phrases.push({start:next-buf.duration,end:next,from:words.length-remaining.length,to:words.length-rest.length});
     sources.add(source);remaining=rest;setSpeaking(true);
     // Protect automatic slide progression if a browser never emits ended.
     clearTimeout(playTimer);
@@ -448,6 +480,6 @@ function createVoice(){
    if(cmd==='replay'){if(available())speak(text,true,bar);else{origin=bar;current=text;open();}}
   });
  }
- return {stop,leave,speak,toggle,setSpeed,available,activate,open,reattach,get on(){return enabled;},get recorded(){return savedAudio();},get speaking(){return speaking;},get busy(){return active||!!dialog?.open;},get speed(){return rate;}};
+ return {stop,leave,speak,positionFor,toggle,setSpeed,available,activate,open,reattach,get on(){return enabled;},get recorded(){return savedAudio();},get speaking(){return speaking;},get busy(){return active||!!dialog?.open;},get speed(){return rate;}};
 }
 export const tutorVoice=createVoice();

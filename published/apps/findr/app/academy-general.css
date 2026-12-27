@@ -89,3 +89,11 @@
 .ag-general .ag-hint{margin-top:10px;text-align:right}
 .ag-general .ag-hint button{width:auto;min-height:40px;padding:6px 16px;color:var(--ag-gold);font-size:14px;border-radius:24px}
 .ag-general .ag-hint p{padding:10px 12px;text-align:left;color:var(--ag-gold);border-left:2px solid currentColor;background:#ffe04e0d}
+.ag-general .ag-feedback p.ag-tip{margin-top:10px;color:var(--ag-aqua)}
+/* Keep the teacher beside the current evidence on a phone. The drawing
+   retains its full width and both compare buttons remain accessible. */
+.ag-general .ag-step.vap-room .ag-teach figure>svg{margin-top:52px}
+.ag-general .ag-step.vap-room :is(.ag-feedback,.ag-hint p){padding-inline-start:54px}
+.ag-general .ag-step.vap-room .ag-choice legend{width:calc(100% - 46px);margin-inline-start:46px}
+.ag-general .ag-review.vap-room button[data-ag^="page-"]{width:calc(100% - 50px);margin-inline-start:50px}
+.ag-general .vap-script>button.vap-picture-toggle{top:8px;right:10px}

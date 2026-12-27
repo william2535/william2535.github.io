@@ -1,4 +1,5 @@
-import {illustrate} from './academy-pointer.mjs';
+import {presentCues} from './academy-pointer.mjs';
+import {generalCues} from './academy-illustration-general.mjs';
 import {captureStudyScroll,restoreStudyScroll} from './academy-scroll.mjs';
 import {recordingSlot} from './academy-recording-route.mjs';
 // Short, unscored observation exercises. The drawings and job sheets are
@@ -163,6 +164,11 @@ const logRows={
  emlNote:[['EL15','Rear step · Short check','Lit · Step edge unclear'],['EL14','Upstairs · Duration test','3 hours observed']],
  extNote:[null,['EX08','Paper store · 14 April','Service recorded']]
 };
+const part=(name,value)=>`<tspan data-ag-part="${name}">${escape(value)}</tspan>`;
+function logLine(text,start,end){
+ const [a,b]=text.split(' · ');
+ return b?part(start,a)+' · '+part(end,b):escape(a);
+}
 function diagram(kind,second){
  const on=second===1;
  let art='';
@@ -181,9 +187,9 @@ function diagram(kind,second){
  }else if(kind==='rating'){
   art=`${cylinder(47,8,'EX08')}<path d="M85 45L128 22M85 77L128 125" stroke="#a1d4da" stroke-dasharray="3 4"/>
    <rect x="128" y="16" width="167" height="115" rx="11" fill="#f6f1dd"/>
-   <g fill="#182c39"><text x="144" y="41" font-size="14" font-weight="700">WATER · 6 L</text>
-   <path d="M144 51h135" stroke="#71838e"/><text x="144" y="91" font-size="37" font-weight="820">13A</text></g>
-   ${on?'<rect x="139" y="58" width="88" height="42" rx="7" fill="none" stroke="#027c68" stroke-width="3"/><text x="144" y="119" fill="#006f58" font-size="14" font-weight="720">Fire rating</text>':'<path d="M144 107h129m-129 7h95" stroke="#9eaaa3" stroke-width="3"/>'}`;
+   <g fill="#182c39"><text x="144" y="41" font-size="14" font-weight="700">WATER · ${part('contents','6 L')}</text>
+   <path d="M144 51h135" stroke="#71838e"/><text x="144" y="91" font-size="37" font-weight="820" data-ag-part="rating">${part('number','13')}${part('letter','A')}</text></g>
+   ${on?'<rect x="139" y="58" width="88" height="42" rx="7" fill="none" stroke="#027c68" stroke-width="3"/><text x="144" y="119" fill="#006f58" font-size="14" font-weight="720" data-ag-part="definition">Fire rating</text>':'<path d="M144 107h129m-129 7h95" stroke="#9eaaa3" stroke-width="3"/>'}`;
  }else if(kind==='boxes'||(kind==='extNote'&&!on)){
   art=`<path d="M0 109H320V148H0Z" fill="#34475e"/>
    ${pill(8,8,82,'Fire point','#be2a31','#ffffff')}${cylinder(100,8,kind==='extNote'?'EX09':'EX08')}
@@ -193,10 +199,11 @@ function diagram(kind,second){
  }else{
   const [asset,heading,note]=logRows[kind][second];
   art=`<rect x="25" y="12" width="270" height="124" rx="12" fill="#f6f3e7"/>
-   ${pill(42,26,66,asset,'#123949','#c0ffe6')}
+   <rect x="42" y="26" width="66" height="24" rx="7" fill="#123949"/>
+   <text data-ag-part="asset" x="75" y="42" text-anchor="middle" fill="#c0ffe6" font-size="13" font-weight="780">${escape(asset.slice(0,-1))}${part('digit',asset.at(-1))}</text>
    <path d="M123 31h111m-111 10h76" stroke="#ced7d8" stroke-width="4"/>
-   <text x="42" y="77" font-size="16" font-weight="780" fill="#212e44">${heading}</text>
-   <text x="42" y="108" font-size="16" font-weight="620" fill="#006354">${note}</text>`;
+   <text x="42" y="77" font-size="16" font-weight="780" fill="#212e44" data-ag-part="heading">${logLine(heading,kind==='service'?'date':'location','work')}</text>
+   <text x="42" y="108" font-size="16" font-weight="620" fill="#006354" data-ag-part="result">${logLine(note,'lit','edge')}</text>`;
  }
  return `<svg aria-hidden="true" focusable="false" viewBox="0 0 320 148" width="320" height="148" font-family="system-ui, sans-serif">${art}</svg>`;
 }
@@ -254,7 +261,7 @@ function lesson(step,state,view,pick,course,hint){
   ${step.answers.map(([label],n)=>button('pick-'+n,`<i aria-hidden="true">${n===pick?(solved?'✓':'?'):n+1}</i><span>${label}</span>`,
    `aria-pressed="${n===pick}" ${solved?'disabled':''} class="${pick===n?(solved?'ag-right':'ag-miss'):''}"`)).join('')}
  </fieldset>
- ${feedback?`<div role="status" tabindex="-1" class="ag-feedback ${solved?'ag-solved':''}"><b>${solved?'That fits':'Have another look'}</b><p>${feedback}</p>${solved?'':'<small>Try another answer when you’re ready.</small>'}</div>`:''}
+ ${feedback?`<div role="status" tabindex="-1" class="ag-feedback ${solved?'ag-solved':''}"><b>${solved?'That fits':'Have another look'}</b><p>${feedback}</p>${solved?`<p class="ag-tip">${step.tip}</p>`:'<small>Try another answer when you’re ready.</small>'}</div>`:''}
  ${!solved&&state.misses[i]>=3?`<div class="ag-hint">
   ${button('hint',hint?'Hide hint':'Hint',`aria-expanded="${hint}"`)}
   ${hint?`<p role="status">${step.tip}</p>`:''}</div>`:''}
@@ -273,12 +280,15 @@ export function mountGeneral(app,topic){
  root.className='ag-general';root.setAttribute('aria-label',course.title);
  app.replaceChildren(root);
  let state=restore(key),view=0,pick=null,hint=false,closed=false,memoryOnly=false;
+ let clearCues=()=>{};
  function save(){
   try{localStorage.setItem(key,JSON.stringify(state));memoryOnly=false;}catch{memoryOnly=true;}
  }
  function draw(reason=''){
   const keepScroll=reason!=='page'?captureStudyScroll(root):null;
   if(closed)return;
+  clearCues();
+  if(reason==='hint'&&!hint&&view===1)reason='view';
   const index=state.page,step=course.steps[index],complete=state.done.every(Boolean);
   root.setAttribute("data-recording-unit","page-"+index);
   let speech;
@@ -298,24 +308,11 @@ export function mountGeneral(app,topic){
     ${complete&&step?button('page-4','Open visit review','class="ag-review-link"'):''}
     <p class="ag-fine">${memoryOnly?'Progress stays on this page because device storage is unavailable.':'Your place is saved on this device.'} ${course.scope}</p>
     ${reading(topic)}`;
-  // Point at the pictured evidence only. Never select an answer.
-  if(step&&index<3&&pick===null&&!hint){
-   const picture=root.querySelector('.ag-teach figure>svg');
-   if(picture){
-    const regions={
-     route:[[251,7,60,23],[133,91,44,30]],
-     modes:[[44,12,72,25],[204,12,72,25]],
-     rating:[[140,24,139,23],[140,57,89,42]],
-     boxes:[[7,8,84,23],[77,44,83,68]]
-    };
-    const parts=regions[step.picture]||[[39,24,71,26],[38,57,244,60]];
-    const targets=parts.map(([x,y,w,h])=>{
-     const box=document.createElementNS('http://www.w3.org/2000/svg','rect');
-     for(const [key,value] of Object.entries({x,y,width:w,height:h,fill:'none'}))box.setAttribute(key,value);
-     picture.append(box);return box;
-    });
-    illustrate(root,picture,targets,tutorVoice,[.39]);
-   }
+  if(root.isConnected){
+   const host=root.querySelector('.ag-step,.ag-review');
+   const stops=generalCues(host,{course,step,view,pick,reason,hint,speech,speakable});
+   host.querySelectorAll('h1,p,legend,.ag-kicker,figure>svg,.ag-feedback b,.ag-feedback small').forEach(el=>el.setAttribute('data-tutor-obstacle',''));
+   clearCues=presentCues(root,host,tutorVoice,speakable(speech),stops,{toggle:true});
   }
   tutorVoice.activate(root);
   if(keepScroll)restoreStudyScroll(keepScroll,root);
@@ -354,5 +351,5 @@ export function mountGeneral(app,topic){
  root.addEventListener('click',act);
  if(state.done[state.page])pick=course.steps[state.page].correct;
  save();draw();
- return ()=>{if(closed)return;closed=true;root.removeEventListener('click',act);tutorVoice.leave();root.remove();};
+ return ()=>{if(closed)return;closed=true;clearCues();root.removeEventListener('click',act);tutorVoice.leave();root.remove();};
 }

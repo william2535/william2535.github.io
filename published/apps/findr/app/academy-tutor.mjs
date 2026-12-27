@@ -1,4 +1,5 @@
-import {teachPointer,pointerOn,savePointer,tutorIcon} from './academy-pointer.mjs';
+import {cuePanelLesson,cuePanelRecap,cuePanelReading,cuePanelTask} from './academy-panel-cues.mjs';
+import {pointerOn,savePointer,tutorIcon} from './academy-pointer.mjs';
 import {courseAccess,createAccessPractice,accessReadout} from './academy-access.mjs';
 import {canAsk,misses,hintDock,threshold} from './academy-practice.mjs';
 import {tourButton} from './academy-photo.mjs';
@@ -13,7 +14,7 @@ import {tutorVoice as voice,voiceBar} from './academy-voice.mjs';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const btn=(id,text,main=false)=>`<button type="button" data-tutor="${id}" class="fa-btn ${main?'fa-main':''}">${text}</button>`;
 const focusButton=focus=>btn('focus',focus?'Exit focus':'Focus');
-const resource=(c,story)=>story.photo?`<figure class="at-photo"><button type="button" class="at-zoom" data-tutor="zoom" aria-label="Enlarge panel image"><img src="${esc(story.photo)}" alt="${esc(c.model)} training reference"><span>⊕ Enlarge</span></button><figcaption>${esc(story.focus)}</figcaption>${tourButton(story.photo,c.model,'Take a closer look')}</figure>`:'';
+const resource=(c,story)=>story.photo?`<figure class="at-photo"><button type="button" class="at-zoom" data-tutor="zoom" aria-label="Enlarge panel image"><b class="apt-plate"><img src="${esc(story.photo)}" alt="${esc(c.model)} training reference"></b><span>⊕ Enlarge</span></button><figcaption>${esc(story.focus)}</figcaption>${tourButton(story.photo,c.model,'Take a closer look')}</figure>`:'';
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const labels=['Brief','Learn','Decide','Watch','Guided','Solo','Check','Recap'];
 const join=(...p)=>p.filter(Boolean).join(' ');
@@ -50,13 +51,12 @@ export function createLessonTutor({app,paint,board,disabled,onHelp}){
  let dismissPointer=()=>{};
  function point(){
   dismissPointer();dismissPointer=()=>{};
+  if(stage==='task'){
+   dismissPointer=cuePanelTask(app,voice);return;
+  }
   const study=app.querySelector('[data-tutor-page]');
   if(!study||!pointerOn()||disabled())return;
-  const selectors={brief:'.at-photo figcaption',learn:'.at-example strong',watch:'.ad-face .ad-target',access:'.at-hint-key',guided:'.training-panel .coach-key'};
-  const target=selectors[stage]&&study.querySelector(selectors[stage]);
-  if(!target)return;
-  const host=target.closest('.ad-face,.training-panel,.at-photo,.at-example');
-  dismissPointer=teachPointer(host,{target,voice,guided:stage==='guided'||stage==='access'&&!reviewAccess});
+  dismissPointer=cuePanelLesson(study,voice,{story:ctx.story,access,reviewAccess,task:ctx.task});
  }
  function leave(){dismissPointer();document.body.classList.remove('at-studying');app.querySelector('dialog.at-viewer')?.close();dispose();ctx=null;taskKey='';stage='task';voice.leave();}
  function remember(){
@@ -170,7 +170,7 @@ export function createLessonTutor({app,paint,board,disabled,onHelp}){
     <span class="fa-kicker">${esc(scene.site)} · Practice call</span>
     <p>${esc(scene.brief)}</p><h1>${esc(scene.question)}</h1>
     <div class="aj-options">${scene.options.map((opt,i)=>`<button type="button" data-tutor="card-${i}" aria-pressed="${i===selected}" class="${picks.includes(i)?i===scene.correct?'aj-right':'aj-miss':''}" ${disabled()||solved?'disabled':''}><i aria-hidden="true">${i===selected?(solved?'✓':'?'):i+1}</i><span><b>${esc(opt.label)}</b><small>${esc(opt.detail)}</small></span></button>`).join('')}</div>
-    <div class="aj-tip ${solved?'aj-correct':''}" role="status">${option?`<strong>${solved?'✓ That fits.':'Look again.'}</strong> ${esc(option.feedback)}${solved?`<p>${esc(scene.takeaway)}</p>`:''}`:''}</div></div>
+    <div class="aj-tip ${solved?'aj-correct':''}" role="status">${option?`<strong>${solved?'✓ That fits.':'Look again.'}</strong> <span class="aj-response">${esc(option.feedback)}</span>${solved?`<p>${esc(scene.takeaway)}</p>`:''}`:''}</div></div>
     <div class="at-actions">${btn('learn','‹ Lesson')}${solved?btn('reset-case','Try again'):''}${hasDemo?btn('watch',solved?'Show me on the panel →':'Skip to demo →',solved):btn('task','Your turn →',true)}</div>
     ${hasDemo?'<small class="at-fine">This decision is unscored. Watching the panel demo counts as help on the next task.</small>':''}`;
   }else{
@@ -189,7 +189,7 @@ export function createLessonTutor({app,paint,board,disabled,onHelp}){
   }
   return `<section class="fa-academy at-lesson" data-tutor-page="${stage}"><nav class="at-nav"><a href="#training/${esc(c.id)}">‹ Course</a><span class="fa-kicker">${esc(c.model)}</span>${focusButton(focus)}</nav>
    ${final?'<p class="fa-kicker">Final check · independent practice</p>':track(n,!!scene)}
-   <div class="at-heading">${!final&&stage!=='case'?'<button type="button" class="fa-tutor-toggle" data-tutor="pointer" aria-pressed="'+pointerOn()+'" aria-label="Tutor pointer">'+tutorIcon+'</button>':''}${esc(lesson.title)}</div>${voiceBar(speech)}
+   <div class="at-heading">${!final?'<button type="button" class="fa-tutor-toggle" data-tutor="pointer" aria-pressed="'+pointerOn()+'" aria-label="Tutor pointer">'+tutorIcon+'</button>':''}${esc(lesson.title)}</div>${voiceBar(speech)}
    ${body}<footer class="at-nav"><small>Fictional site · Practice only</small>${btn('task','Go straight to task')}</footer></section>`;
  }
  function toolbar(session,task,attempt,feedback,helpText){
@@ -249,7 +249,11 @@ export function createLessonTutor({app,paint,board,disabled,onHelp}){
   }
   if(cmd==='read'){
    const snapshot=panel||ctx.attempt.simulatorState||createSimulation(ctx.task),v=simulationView(ctx.task,snapshot);
-   if(voice.available())voice.speak([...new Set([v.title,...v.lines,v.current].filter(Boolean))].join('. '),true);
+   if(voice.available()){
+    const lines=[...new Set([v.title,...v.lines,v.current].filter(Boolean))];
+    dismissPointer();voice.speak(lines.join('. '),true);
+    dismissPointer=cuePanelReading(app.querySelector('.training-panel'),voice,lines);
+   }
    else voice.open();
    return;
   }
@@ -294,6 +298,7 @@ export function createLessonTutor({app,paint,board,disabled,onHelp}){
   else{void nextHint();paint();}
  }
  function click(event){
+  if(ctx?.session.mode==='lesson'&&event.target.closest('.at-lesson [data-voice],.at-toolbar [data-voice]'))point();
   if(ctx&&canAsk(ctx.task,ctx.attempt)&&event.target.closest('[data-training-action=hint],[data-training-action=guide],[data-training-action=solution]'))showHelp=true;
   const target=event.target.closest('[data-demo],[data-tutor]');
   if(!target||!ctx||target.disabled)return;
@@ -318,11 +323,14 @@ export function createLessonTutor({app,paint,board,disabled,onHelp}){
    accessReadout(study)?.classList.add('at-readout','at-hint-key');
   }
   if(stage==='guided'&&hint&&!showClue){
-   const el=[...app.querySelectorAll('[data-training-key]:not([disabled])')].find(e=>e.dataset.trainingKey===hint.key);
+   const el=[...app.querySelectorAll('[data-training-key]:not([disabled])')].find(e=>e.dataset.trainingKey===hint.key)||
+    [...app.querySelectorAll('[data-training-select]:not([disabled])')].find(e=>e.dataset.trainingSelect&&hint.key.startsWith(e.dataset.trainingSelect));
    if(el){const d=el.closest('details');if(d)d.open=true;el.classList.add('coach-key');}
   }
   voice.activate(app);
-  if(ctx?.session.mode==='lesson')point();
+  const recap=app.querySelector('.at-recap');
+  if(recap)dismissPointer=cuePanelRecap(recap,voice);
+  else if(ctx?.session.mode==='lesson')point();
  }
  return {present,toolbar,support,leave,afterPaint,press,get showHelp(){return showHelp;},get active(){return stage!=='task';}};
 }
