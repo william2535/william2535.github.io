@@ -1,21 +1,22 @@
-import {panelEdition,panelArt,themeAttributes,panelIntro} from './academy-panel-covers.mjs?findr_release=0.47.67';
+import {nextUnfinished,retakeDone,recordRetakeStage} from './training-order.mjs';
+import {panelEdition,panelArt,themeAttributes,panelIntro} from './academy-panel-covers.mjs?findr_release=0.47.68';
 import {isFixture} from './academy-demo.mjs';
 import {assessmentCard} from './academy-achievement.mjs';
 import {captureStudyScroll,restoreStudyScroll} from './academy-scroll.mjs';
 import {panelRecordingId,recordingSlot} from './academy-recording-route.mjs';
 import {courseLabel,compactHeading,icon,createRail,knowledgeRail} from './academy-catalogue.mjs';
-import {createLessonTutor,lessonRecap} from './academy-tutor.mjs?findr_release=0.47.67';
+import {createLessonTutor,lessonRecap} from './academy-tutor.mjs?findr_release=0.47.68';
 import {canAsk,setbacks,encouragement,threshold,hintDock} from './academy-practice.mjs';
 import {demoHint} from './academy-demo.mjs';
 import {createVisit,refresher} from './academy-visit.mjs';
 import {voiceButton} from './academy-voice.mjs';
-import {academy,legacyId,modules,plus} from './academy-plus.mjs?findr_release=0.47.67';
+import {academy,legacyId,modules,plus} from './academy-plus.mjs?findr_release=0.47.68';
 import {createRelay,renderRelay} from './xp-relay.mjs?findr_release=relay-bonus';
 import {settleRelay} from './xp-relay-engine.mjs?findr_release=relay-bonus';
 import {createWorkshop} from './xp-workshop.mjs';
 import {caseInput,caseExport} from './revision-casework.mjs?findr_release=case-note-export';
-import {createSchemeRevision} from './scheme-revision.mjs?findr_release=0.47.67';
-import {createStandardsCourse} from './british-standards.mjs?findr_release=0.47.67';
+import {createSchemeRevision} from './scheme-revision.mjs?findr_release=0.47.68';
+import {createStandardsCourse} from './british-standards.mjs?findr_release=0.47.68';
 import {CASE_SKINS,drawCaseReward,createCaseCabinet} from './xp-cases.mjs?findr_release=metal-finishes';
 import {mountTargetRoom} from './xp-fps.mjs?findr_release=metal-finishes';
 import {createCargoCabinet} from './xp-cargo.mjs?findr_release=range-and-road';
@@ -1043,18 +1044,14 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  const retakeStages=c=>[...c.lessons,c.finalCheck].filter(Boolean);
  const retakeOf=(p,c)=>p?.courses?.[c.id]?.version===c.version?p.courses[c.id].retake:null;
  function markRetake(next,c){
-  const row=next.courses?.[c.id],run=retakeOf(next,c),session=row?.session,stages=retakeStages(c);
-  if(!run||!session||session.phase!=='complete'||session.retakeToken!==run.token||session.lessonId!==stages[run.step]?.id)return next;
-  if(run.step===stages.length-1){
-   row.retakes=Math.min(8,(row.retakes??0)+1);
-   delete row.retake;
-  }else run.step++;
+  if(retakeOf(next,c))recordRetakeStage(next.courses[c.id],retakeStages(c));
   return next;
  }
- async function startRetake(c){
+ async function startRetake(c,lessonId){
   if(disabled()||!c||c.id===SURPRISE_ID||!courseSummary(progress,c).complete)return;
   const existing=retakeOf(progress,c),run=existing??{token:crypto.randomUUID(),step:0};
-  const intended=retakeStages(c)[run.step];if(!intended)return;
+  const stages=retakeStages(c),done=retakeDone(stages,run);
+  const intended=stages.find(l=>(!lessonId||l.id===lessonId)&&!done.has(l.id));if(!intended)return;
   const current=getSession(state(),c),paused=state().courses[c.id]?.lessonSessions?.[intended.id];
   const resume=(current?.retakeToken===run.token&&current.lessonId===intended.id&&current.phase!=='complete')||(paused?.retakeToken===run.token&&paused.phase!=='complete');
   let next=startLesson(state(),c,intended.id,{restart:!resume});
@@ -1063,6 +1060,21 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   if(!resume)next.courses[c.id].session.queue.forEach(row=>{row.helpLevel=0;});
   next=ensureSnapshot(next,c);
   await commit(next,{destination:'#training/'+c.id+'/session',focusTask:true});
+ }
+ function chooseLesson(c,retake=false){
+  const stages=retakeStages(c),row=state().courses[c.id],run=retakeOf(state(),c),done=retakeDone(stages,run);
+  if(stages.length<2)return '';
+  const choices=stages.map((l,i)=>{
+   const pending=row?.version===c.version&&(row.session?.lessonId===l.id?row.session:row.lessonSessions?.[l.id]);
+   const resume=pending&&pending.phase!=='complete'&&(!retake||!!run&&pending.retakeToken===run.token);
+   const completed=retake?done.has(l.id):lessonSummary(state(),c,l.id).complete;
+   if(retake&&completed)return '';
+   const status=resume?'Resume':completed?'Practise':'Start';
+   return button(retake?'retake-course':'choose-lesson',
+    '<span>'+esc(l===c.finalCheck?'Final check':'Lesson '+(i+1))+' · '+status+'</span><strong>'+esc(l.title)+'</strong>',
+    'data-lesson-id="'+esc(l.id)+'"');
+  }).join('');
+  return '<details class="training-choose"><summary>'+(retake?'Choose a retake lesson':'Choose a lesson')+'<span>Any order</span></summary><div>'+choices+'</div></details>';
  }
  function outline(c){
   const summary=courseSummary(state(),c),session=getSession(state(),c),lessons=[...c.lessons,c.finalCheck].filter(Boolean);
@@ -1084,7 +1096,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
     ${action?`<p><b>${resumable||parked?'Resume':summary.passed?'Up next':'First lesson'}</b>· ${esc(resumable?session.title:nextLesson.title)}</p>`:''}
    </div>
    ${refresher(c)}`:`<header class="training-course-heading training-course-cover-heading">${courseCover(c)}<div><div class="eyebrow">${esc(c.manufacturer)} / PANEL COURSE</div><h1>${esc(c.includedCourse?c.title:c.model)}</h1>${c.includedCourse?`<p>${esc(c.model)}</p>`:''}<p>${esc(c.scope)}</p>${c.authorSupplied?'<p class="training-author-label">Author-supplied course. Simulator goals are checked automatically; review the cited manuals for technical accuracy.</p>':''}<div class="training-course-mix"><span>${mix}</span>${evidence}</div></div></header>${refresher(c)}${resumable||nextLesson?`<div class="training-resume training-next-step"><div><span class="training-kicker">${resumable?'PICK UP WHERE YOU LEFT OFF':summary.passed?'UP NEXT':'START HERE'}</span><strong>${esc(resumable?session.title:nextLesson.title)}</strong></div>${action}</div>`:''}`;
-  return `${soundControl()}<div class="at-nav"><a class="training-back" href="#training">‹ All courses</a>${voiceButton}</div>${opening}${recordingSlot(panelRecordingId(c))}<div class="training-outcomes"><span><strong>${summary.passed}/${summary.required}</strong> tasks completed</span>${progress&&courseSummary(progress,c).complete?completionBadge(c):''}<span><strong>${summary.independent}</strong> passed independently</span><span><strong>${summary.helped}</strong> completed with help</span>${summary.previousEditionPassed?`<span><strong>${summary.previousEditionPassed}</strong> earlier-edition passes kept</span>`:''}</div>${assessmentCard(state(),c)}${summary.complete?'<section class="training-continue"><h2>Course retakes</h2><p>Start the practical tasks again in order. Your badge and earned XP stay saved.</p>'+button('retake-course',retakeOf(state(),c)?'Resume course retake':'Retake course','',true)+'</section>':''}${renderCoursePriorityPractice(c)}<div class="training-path">${lessons.map((lesson,i)=>{const s=lessonSummary(state(),c,lesson.id),locked=lesson===c.finalCheck&&!c.lessons.every(l=>lessonSummary(state(),c,l.id).complete);return `<article class="training-stage ${nextLesson?.id===lesson.id?'is-next':''}" data-training-stage="${esc(lesson.id)}"><span class="training-stage-marker" aria-hidden="true">${s.complete?'✓':i+1}</span><div><span class="training-kicker">${phases[i]}</span><h2>${esc(lesson.title)}</h2><p>${esc(lesson.summary||lesson.description||'Use the panel, then explain what you found.')}</p><div class="training-stage-reward"><span class="training-stage-status">${esc(taskMix(lesson.tasks))} · ${statusText(s.status)}</span>${lessonRankXP(state(),c,lesson.id,courseDeck)}</div>${lessonPreview(lesson,id=>activityXP(courseTaskXP(progress,c,lesson.id,id,courseDeck),'task'))}${roundButtons(c,lesson.id)}</div>${locked?'<span class="training-locked">Complete the three lessons first</span>':button('start',s.complete?'Practise again':s.passed?'Continue':'Start lesson',`data-lesson-id="${esc(lesson.id)}"`)}</article>`;}).join('')}</div>${(summary.pendingReviews>0||summary.skills.some(s=>s.needsPractice))?`<section class="training-revisit"><h2>A little more practice</h2><p>Revisit just the skills you missed or completed with help.</p>${button('retry-missed','Practise missed skills','',true)}</section>`:''}${renderCourseMenuDrills(c,{open:detail==='review'})}${sources(c.sourceIds)}<p class="training-disclaimer">${esc(c.adaptation||'The controls are adapted for this course. The underlying panel simulation is shared with FINDR’s standalone trainer. Every record is fictional.')}</p>`;
+  return `${soundControl()}<div class="at-nav"><a class="training-back" href="#training">‹ All courses</a>${voiceButton}</div>${opening}${chooseLesson(c)}${recordingSlot(panelRecordingId(c))}<div class="training-outcomes"><span><strong>${summary.passed}/${summary.required}</strong> tasks completed</span>${progress&&courseSummary(progress,c).complete?completionBadge(c):''}<span><strong>${summary.independent}</strong> passed independently</span><span><strong>${summary.helped}</strong> completed with help</span>${summary.previousEditionPassed?`<span><strong>${summary.previousEditionPassed}</strong> earlier-edition passes kept</span>`:''}</div>${assessmentCard(state(),c)}${summary.complete?'<section class="training-continue"><h2>Course retakes</h2><p>Repeat the lessons in any order. Your badge and earned XP stay saved.</p>'+button('retake-course',retakeOf(state(),c)?'Resume course retake':'Retake course','',true)+chooseLesson(c,true)+'</section>':''}${renderCoursePriorityPractice(c)}<div class="training-path">${lessons.map((lesson,i)=>{const s=lessonSummary(state(),c,lesson.id);return `<article class="training-stage ${nextLesson?.id===lesson.id?'is-next':''}" data-training-stage="${esc(lesson.id)}"><span class="training-stage-marker" aria-hidden="true">${s.complete?'✓':i+1}</span><div><span class="training-kicker">${phases[i]}</span><h2>${esc(lesson.title)}</h2><p>${esc(lesson.summary||lesson.description||'Use the panel, then explain what you found.')}</p><div class="training-stage-reward"><span class="training-stage-status">${esc(taskMix(lesson.tasks))} · ${statusText(s.status)}</span>${lessonRankXP(state(),c,lesson.id,courseDeck)}</div>${lessonPreview(lesson,id=>activityXP(courseTaskXP(progress,c,lesson.id,id,courseDeck),'task'))}${roundButtons(c,lesson.id)}</div>${button('start',s.complete?'Practise again':s.passed?'Continue':lesson===c.finalCheck?'Start final check':'Start lesson',`data-lesson-id="${esc(lesson.id)}"`)}</article>`;}).join('')}</div>${(summary.pendingReviews>0||summary.skills.some(s=>s.needsPractice))?`<section class="training-revisit"><h2>A little more practice</h2><p>Revisit just the skills you missed or completed with help.</p>${button('retry-missed','Practise missed skills','',true)}</section>`:''}${renderCourseMenuDrills(c,{open:detail==='review'})}${sources(c.sourceIds)}<p class="training-disclaimer">${esc(c.adaptation||'The controls are adapted for this course. The underlying panel simulation is shared with FINDR’s standalone trainer. Every record is fictional.')}</p>`;
  }
  function board(task,snapshot,{readonly=false,locked=false}={}){
   const v=simulationView(task,snapshot),t=getSimulator(task.simulator.id),controls=controlsFor(task,snapshot);
@@ -1128,7 +1140,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   const paid=quizCredits.rankMeta?.surprisePaid===c.surpriseRound;
   return `<a class="training-back" href="#training">Training courses</a><section class="training-finished"><span class="training-complete-mark" aria-hidden="true">✓</span><h1>Surprise Me complete.</h1><p>You passed all ${c.lessons[0].tasks.length} practical tasks.</p><p role="status" data-surprise-result>${paid?'<strong>+200 XP earned.</strong>':busy?'Saving your reward…':'200 XP ready to claim.'} ${esc(surpriseNotice)}</p>${paid?'<a class="primary" href="#training/@profile/arcade">Spend my XP</a> '+button('start-surprise','Try another Surprise Me'):button('claim-surprise','Claim 200 XP','',true)} <a class="secondary" href="#training">Back to training</a></section>`;
  }
- function finished(c,session){const rankReward=session.mode==='quiz'?activityXP(courseRoundXP(progress,c,session.lessonId),'round'):['lesson','final'].includes(session.mode)?lessonRankXP(progress,c,session.lessonId):'';const parked=getResumableLesson(state(),c),s=courseSummary(state(),c),idx=c.lessons.findIndex(l=>l.id===session.lessonId),next=idx>=0?(c.lessons[idx+1]||(idx===c.lessons.length-1?c.finalCheck:null)):null,passed=session.queue.filter(t=>t.passed),independent=passed.filter(t=>t.independent).length;return `<a class="training-back" href="#training/${esc(c.id)}">Course overview</a><section class="training-finished"><span class="training-complete-mark" aria-hidden="true">✓</span><div class="eyebrow">${esc(c.model)}</div><h1>${esc(session.title)} complete.</h1>${lessonRecap(c,session)}<p>${session.mode==='quiz'?'You checked your understanding. Your required course progress is unchanged.':'You used the panel and explained what you found.'}</p>${rankReward}${progress&&courseSummary(progress,c).complete?completionBadge(c)+assessmentCard(state(),c):''}<div class="training-outcomes"><span><strong>${independent}</strong> passed independently</span><span><strong>${passed.length-independent}</strong> completed with help</span></div>${roundButtons(c,session.lessonId)}${session.mode==='quiz'&&parked?button('resume-suspended','Resume '+esc(parked.title),`data-lesson-id="${esc(parked.lessonId)}"`,true):''}${session.retakeToken&&retakeOf(state(),c)?button('retake-course','Next retake lesson','',true):session.retakeToken?'<p>Course retake complete. See the number in the centre of your badge.</p>'+button('retake-course','Retake course again'):next?button('start','Next: '+esc(next.title),`data-lesson-id="${esc(next.id)}"`,true):'<p>This is a practice record, not a qualification or authorisation to operate a live panel.</p>'}${(s.pendingReviews>0||s.skills.some(x=>x.needsPractice))?button('retry-missed','Practise missed skills'):''}<a class="secondary" href="#training/${esc(c.id)}">View course progress</a></section>`;}
+ function finished(c,session){const rankReward=session.mode==='quiz'?activityXP(courseRoundXP(progress,c,session.lessonId),'round'):['lesson','final'].includes(session.mode)?lessonRankXP(progress,c,session.lessonId):'';const parked=getResumableLesson(state(),c),s=courseSummary(state(),c),next=nextUnfinished(retakeStages(c),session.lessonId,id=>lessonSummary(state(),c,id).complete),passed=session.queue.filter(t=>t.passed),independent=passed.filter(t=>t.independent).length;return `<a class="training-back" href="#training/${esc(c.id)}">Course overview</a><section class="training-finished"><span class="training-complete-mark" aria-hidden="true">✓</span><div class="eyebrow">${esc(c.model)}</div><h1>${esc(session.title)} complete.</h1>${lessonRecap(c,session)}<p>${session.mode==='quiz'?'You checked your understanding. Your required course progress is unchanged.':'You used the panel and explained what you found.'}</p>${rankReward}${progress&&courseSummary(progress,c).complete?completionBadge(c)+assessmentCard(state(),c):''}<div class="training-outcomes"><span><strong>${independent}</strong> passed independently</span><span><strong>${passed.length-independent}</strong> completed with help</span></div>${roundButtons(c,session.lessonId)}${session.mode==='quiz'&&parked?button('resume-suspended','Resume '+esc(parked.title),`data-lesson-id="${esc(parked.lessonId)}"`,true):''}${session.retakeToken&&retakeOf(state(),c)?button('retake-course','Next retake lesson','',true)+chooseLesson(c,true):session.retakeToken?'<p>Course retake complete. See the number in the centre of your badge.</p>'+button('retake-course','Retake course again'):next?button('start','Continue · '+esc(next.title),`data-lesson-id="${esc(next.id)}"`,true):'<p>This is a practice record, not a qualification or authorisation to operate a live panel.</p>'}${(s.pendingReviews>0||s.skills.some(x=>x.needsPractice))?button('retry-missed','Practise missed skills'):''}<a class="secondary" href="#training/${esc(c.id)}">View course progress</a>${session.retakeToken?'':chooseLesson(c)}</section>`;}
  function markGuidedKey(){
   if(!guideKey)return null;
   const board=app.querySelector('.training-panel');if(!board)return null;
@@ -1250,7 +1262,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
  }
  async function handle(action,target){
   if(action.startsWith('trial-')){await runTrial(action.slice(6));return;}
-  if(action==='retake-course'){await startRetake(course());return;}
+  if(action==='retake-course'){await startRetake(course(),target.dataset.lessonId);return;}
   if(action==='start-surprise'){await openSurprise();return;}
   if(action==='start-strict-surprise'){rushSound.prime();await startStrict(Number(target.dataset.count));return;}
   if(action==='surprise-resume'){rushSound.prime();location.hash=surprisePlay;return;}
@@ -1299,7 +1311,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
   }
   if(action==='retry-save'&&pending&&!saveConflict){await commit(pending);return;}
   if(disabled())return;const c=course();if(!c)return;
-  if(action==='start'||action==='start-next'||action==='resume-suspended'){const id=target.dataset.lessonId||target.dataset.nextLesson,savedSession=state().courses[c.id]?.lessonSessions?.[id],currentSession=getSession(state(),c),restoring=action==='resume-suspended'||savedSession&&savedSession.phase!=='complete'||currentSession?.lessonId===id&&currentSession.phase!=='complete';if(id===c.finalCheck?.id&&!restoring&&!c.lessons.every(l=>lessonSummary(state(),c,l.id).complete))return;guideText='';guideKey='';resetConfirm=false;let next=startLesson(state(),c,id,{restart:action!=='resume-suspended'&&lessonSummary(state(),c,id).complete});next=await ensureSnapshot(lockCourseOffer(state(),next,c,courseDeck),c);await commit(next,{destination:`#training/${c.id}/session`});return;}
+  if(action==='start'||action==='choose-lesson'||action==='start-next'||action==='resume-suspended'){const id=target.dataset.lessonId||target.dataset.nextLesson,savedSession=state().courses[c.id]?.lessonSessions?.[id],currentSession=getSession(state(),c),restoring=action==='resume-suspended'||savedSession&&savedSession.phase!=='complete'||currentSession?.lessonId===id&&currentSession.phase!=='complete';guideText='';guideKey='';resetConfirm=false;let next=startLesson(state(),c,id,{restart:!restoring&&lessonSummary(state(),c,id).complete});next=await ensureSnapshot(lockCourseOffer(state(),next,c,courseDeck),c);await commit(next,{destination:`#training/${c.id}/session`});return;}
   if(action==='retry-missed'){guideText='';guideKey='';await commit(await ensureSnapshot(retryMissed(state(),c),c),{destination:`#training/${c.id}/session`});return;}
   if(action==='reset'){resetConfirm=true;paint();return;}if(action==='cancel-reset'){resetConfirm=false;paint();return;}
   if(action==='confirm-reset'){const s=getSession(state(),c);guideText='';guideKey='';resetConfirm=false;const next=s.mode==='remediation'?retryMissed(state(),c):startLesson(state(),c,s.lessonId,{restart:true});await commit(await ensureSnapshot(next,c));return;}
@@ -1391,7 +1403,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    if(courseId===academy.id){
     if(!c)throw Error('The Vigilon Plus course pack is missing. Finish updating FINDR and try again.');
     if(pending)throw Error('Save your open training changes before starting the academy.');
-    const [{mountAcademy},{renderPanel},credits]=await Promise.all([import('./academy-player.mjs?findr_release=0.47.67'),import('./academy-plus-panel.mjs?findr_release=0.47.67'),refreshQuizCredits()]);
+    const [{mountAcademy},{renderPanel},credits]=await Promise.all([import('./academy-player.mjs?findr_release=0.47.68'),import('./academy-plus-panel.mjs?findr_release=0.47.68'),refreshQuizCredits()]);
     if(token!==epoch)return;
     if(credits)quizCredits=credits;
     academyPlayer=mountAcademy({app,course:c,modules,adapter:plus,renderPanel,initial:progress,save:saveAcademy,

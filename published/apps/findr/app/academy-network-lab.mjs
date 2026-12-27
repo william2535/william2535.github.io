@@ -51,7 +51,7 @@ function topology(stage){
   ${item('switch',176,12,'PoE switch','External LAN','<path d="M1 4h21v12H1zM5 8v4M9 8v4M13 8v4M17 8v4"/>')}
   ${item('recorder',176,94,'Recorder',lan+'10','<path d="M1 4h21v12H1zM5 10h6M17 10h1"/>')}
   ${item('wan',12,94,'Router',lost?'WAN down':'WAN up','<path d="M4 12a8 8 0 1 1 16 0M12 4a11 11 0 0 0 0 16M12 4a11 11 0 0 1 0 16M4 12h16M4 12a8 8 0 0 0 16 0"/>',lost?'#ffbe88':'#a9d8ff')}
- </svg><figcaption>${['The camera has a temporary address. Choose Manual, enter the yard address and match the mask and gateway to the plan.','Camera saved. Channel 1 is in use. Add the yard on channel 2 and record around the clock.','14:00 · Internet service lost. The camera, switch and recorder still have power.'][stage]}</figcaption></figure>`;
+ </svg><figcaption>${['The camera has a temporary address. Choose Manual, enter the yard address and match the mask and gateway to the plan.','The yard camera uses 192.168.40.21. Channel 1 is in use. Add the yard on channel 2 and record around the clock.','14:00 · Internet service lost. The camera, switch and recorder still have power.'][stage]}</figcaption></figure>`;
 }
 
 const address=(key,name,value='')=>`<label data-net-part="${key}">${name}
@@ -109,10 +109,13 @@ const localPlayback=`<svg class="an-playback" viewBox="0 0 256 124" aria-hidden=
  <rect class="an-timeline" x="8" y="110" width="240" height="5" rx="2" fill="#93f5d8"/>
 </svg>`;
 
-export function mountNetworkLab(host,{onComplete=()=>{},onExit=()=>{},onStage=()=>{}}={}){
+export function mountNetworkLab(host,{completed=[],onProgress=()=>{},onComplete=()=>{},onExit=()=>{},onStage=()=>{}}={}){
+ const done=tasks.map((_,i)=>completed[i]===true);
  function show(stage){
   const task=tasks[stage];
-  host.innerHTML=`<article class="ag-step an-lab">
+  host.innerHTML=`<details class="ag-map"><summary>Choose a task <span>${done.filter(Boolean).length} / ${tasks.length} complete</span></summary>
+   <nav aria-label="Camera setup tasks">${tasks.map(({title},i)=>`<button type="button" data-ag="stage-${i}" ${stage===i?'aria-current="step"':''}><small>${done[i]?'✓ ':''}${i+1}</small>${title}</button>`).join('')}</nav>
+  </details><article class="ag-step an-lab">
    <span class="ag-kicker">Practice · ${stage+1} of 3 · Simulation</span>
    <h1 tabindex="-1">${task.title}</h1>
    <form autocomplete="off" novalidate>
@@ -122,9 +125,16 @@ export function mountNetworkLab(host,{onComplete=()=>{},onExit=()=>{},onStage=()
     <div class="an-buttons"><button type="submit">${task.action}</button>
      <button type="button" data-leave>Leave practice</button></div>
    </form></article>`;
+  const picker=host.querySelector('.ag-map');
+  const status=picker.querySelector('summary span');
+  const stages=picker.querySelectorAll('button');
+  stages.forEach((button,i)=>button.onclick=()=>{
+   if(i===stage){picker.open=false;return;}
+   show(i);
+  });
   const form=host.querySelector('form'),field=key=>form.elements.namedItem(key);
   const feedback=form.querySelector('.an-result'),next=form.querySelector('[type=submit]'),exit=form.querySelector('[data-leave]');
-  let solved=false;
+  let solved=false,nextStage=-1;
   const observed={};
   exit.onclick=()=>onExit();
   function clear(){
@@ -162,8 +172,8 @@ export function mountNetworkLab(host,{onComplete=()=>{},onExit=()=>{},onStage=()
   form.onsubmit=event=>{
    event.preventDefault();
    if(solved){
-    if(stage===2)return onExit();
-    return show(stage+1);
+    if(nextStage<0)return onExit();
+    return show(nextStage);
    }
    clear();
    const values=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]));
@@ -177,12 +187,18 @@ export function mountNetworkLab(host,{onComplete=()=>{},onExit=()=>{},onStage=()
     feedback.classList.add('an-pass');
     feedback.textContent='✓ '+task.success;
     form.querySelectorAll('input,select,[data-proof]').forEach(el=>el.disabled=true);
-    next.textContent=stage===2?'Back to review':'Next · '+tasks[stage+1].title;
-    exit.hidden=stage===2;
+    done[stage]=true;
+    stages[stage].querySelector('small').textContent='✓ '+(stage+1);
+    status.textContent=done.filter(Boolean).length+' / '+tasks.length+' complete';
+    nextStage=done.findIndex((value,i)=>!value&&i>stage);
+    if(nextStage<0)nextStage=done.indexOf(false);
+    next.textContent=nextStage<0?'Back to course':'Next · '+tasks[nextStage].title;
+    exit.hidden=nextStage<0;
+    onProgress([...done]);
    }
    feedback.focus({preventScroll:true});
    feedback.scrollIntoView({block:'nearest'});
-   if(solved&&stage===2)onComplete();
+   if(solved&&nextStage<0)onComplete();
   };
   onStage(stage);
   if(stage){
@@ -191,5 +207,5 @@ export function mountNetworkLab(host,{onComplete=()=>{},onExit=()=>{},onStage=()
    heading?.scrollIntoView({block:'start'});
   }
  }
- show(0);
+ show(Math.max(0,done.indexOf(false)));
 }

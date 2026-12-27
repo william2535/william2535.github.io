@@ -1,4 +1,4 @@
-import {courseSummary} from './training-engine.mjs';
+import {courseSummary,courseBadgeUnlockedAt} from './training-engine.mjs';
 // A completion badge is encouragement, not evidence of qualification.
 // The independent assessment record is earned only from a single complete
 // final session in the current content revision, not imported XP or scores.
@@ -16,7 +16,10 @@ export function assessmentRecord(progress,course){
  const pass=evaluated.find(r=>r.practical===practical.length&&r.knowledge===knowledge.length);
  const latest=evaluated.at(-1)||null;
  const valid=summary.complete&&required.length>0&&practical.length>0&&knowledge.length>0&&!!pass;
- return {title:course.title||course.model||course.id,courseId:course.id,version:course.version,revision,complete:summary.complete,passed:summary.passed,total:summary.required,knowledgeTotal:knowledge.length,practicalTotal:practical.length,verified:valid,result:valid?pass:latest,status:valid?'independent':summary.complete?'completed':'in-progress'};
+ // An early assessment does not backdate an award to before course completion.
+ const unlocked=valid?courseBadgeUnlockedAt(progress,course):null;
+ const result=valid&&unlocked>new Date(pass.date).getTime()?{...pass,date:new Date(unlocked).toISOString()}:valid?pass:latest;
+ return {title:course.title||course.model||course.id,courseId:course.id,version:course.version,revision,complete:summary.complete,passed:summary.passed,total:summary.required,knowledgeTotal:knowledge.length,practicalTotal:practical.length,verified:valid,result,status:valid?'independent':summary.complete?'completed':'in-progress'};
 }
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=d=>{try{return new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(d));}catch{return 'Date unavailable';}};
@@ -24,7 +27,7 @@ export function assessmentCard(progress,course){
  const r=assessmentRecord(progress,course);if(!r)return '';
  const possible=r.practicalTotal>0&&r.knowledgeTotal>0;
  const title=r.verified?'Independent simulated assessment passed':r.complete?'Course completed':'Working towards your achievement';
- const detail=!possible?'This course currently provides a learning record. A combined practical and knowledge final assessment is needed before an independent achievement can be offered.':r.verified?'Every scored final objective succeeded independently on the first attempt in one completed assessment.':r.complete?'Your learning badge is earned. Complete a fresh final assessment without hints, with every scored objective correct first time, to earn the independent simulation record.':'Finish every required lesson, then complete the final simulated assessment without hints or incorrect scored attempts.';
+ const detail=!possible?'This course currently provides a learning record. A combined practical and knowledge final assessment is needed before an independent achievement can be offered.':r.verified?'Every scored final objective succeeded independently on the first attempt in one completed assessment.':r.complete?'Your learning badge is earned. Complete a fresh final assessment without hints, with every scored objective correct first time, to earn the independent simulation record.':'Finish the required lessons in any order and pass the simulated assessment without hints or incorrect scored attempts.';
  return `<section class="findr-achievement ${r.verified?'findr-achievement-earned':''}" aria-label="FINDR achievement"><div class="findr-achievement-mark" aria-hidden="true">${r.verified?'✓':'◇'}</div><div><small>FINDR ACADEMY · SIMULATION</small><h3>${title}</h3><p>${esc(detail)}</p><p>${r.passed} / ${r.total} course objectives · Final: ${r.practicalTotal} practical, ${r.knowledgeTotal} knowledge</p>${r.result?`<p>Recorded final attempt: ${r.result.practical}/${r.practicalTotal} practical and ${r.result.knowledge}/${r.knowledgeTotal} knowledge independently first time.</p>`:''}${r.verified?`<p>Earned ${esc(date(r.result.date))} · Course revision ${r.revision}</p><a class="findr-achievement-download" download="FINDR-${esc(r.courseId)}-achievement.html" href="${certificateLink(r)}">Save printable achievement record ↓</a>`:''}<small>Personal, locally generated training evidence. Not accredited, manufacturer-approved, independently verified or authority to operate a live system.</small></div></section>`;
 }
 function certificateLink(r){

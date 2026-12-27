@@ -88,7 +88,7 @@ function restore(key,count){
   const state=JSON.parse(localStorage.getItem(key));
   const valid=items=>Array.isArray(items)&&items.length===count&&items.every(n=>typeof n==='boolean');
   if(valid(state?.done)&&valid(state?.revisit)&&Number.isInteger(state.page)&&state.page>=0&&state.page<=count&&
-    (state.page<count||state.done.every(Boolean))){
+    (state.page<count||state.done.every(Boolean)||state.preview===true)){
    if(!Array.isArray(state.misses)||state.misses.length!==count||!state.misses.every(n=>Number.isInteger(n)&&n>=0&&n<=3))state.misses=empty(count).misses;
    return state;
   }
@@ -116,15 +116,26 @@ function chapters(course,state,network){
   '<h2>'+heading+'</h2>'+buttons.slice(i*5,i===groups.length-1?buttons.length:i*5+5).join('')).join('')}
   ${button('lab',(state.labPassed?'✓ ':'')+'Practise camera setup')}</nav></details>`;
 }
+// A practice run never grants credit. A scored check still needs every
+// lesson, including the practical tasks, regardless of the order taken.
+function ready(course,state){
+ return state.done.every(Boolean)&&(!course.questionsPerSkill||state.labPassed===true);
+}
 function review(course,state,check){
+ const scored=ready(course,state);
+ const missing=state.done.filter(done=>!done).length;
+ const pending=[missing&&missing+' unfinished '+(missing===1?'lesson':'lessons'),course.questionsPerSkill&&!state.labPassed&&'camera setup'].filter(Boolean).join(' and ');
  return `<article class="ag-review"><span class="ag-kicker">Visit review</span><h1 tabindex="-1">What you can take away</h1>
   <p>Think back to ${course.site}. Could you describe the visit to someone who wasn’t there?</p>
   ${check.certificate()}
-  ${course.questionsPerSkill?button('lab','✓ Camera setup · Practise again'):''}
-  <div class="ag-test"><b>Five new decisions</b><p>Get all five right in one check to earn a FINDR certificate of completion. You can review your answers and try again.</p>
-   ${button('check',check.earned?'Repeat knowledge check':'Start knowledge check →','class="ag-primary"')}</div>
-  ${course.steps.map((step,i)=>button('page-'+i,`<b>${step.tab} · ${state.revisit[i]?'Worth another look':'Review'}</b><span>${step.tip}</span><small>${step.reference}</small>`)).join('')}
-  <div class="ag-actions">${button('replay','↺ Replay course','class="ag-primary"')}<a href="#training">All training</a></div></article>`;
+  ${course.questionsPerSkill?button('lab',state.labPassed?'✓ Camera setup · Practise again':'Practise camera setup','class="ag-review-link"'):''}
+  <div class="ag-test"><b>Five new decisions</b>
+   ${scored?`<p>Get all five right in one check to earn a FINDR certificate of completion. You can review your answers and try again.</p>
+    ${button('check',check.earned?'Repeat knowledge check':'Start knowledge check →','class="ag-primary"')}`:
+    `<p>Practise now in any order. For a scored check, complete the ${pending} first.</p>
+    ${button('practice','Practise the knowledge check →','class="ag-primary"')}`}</div>
+  ${course.steps.map((step,i)=>button('page-'+i,`<b>${step.tab} · ${!state.done[i]?'Unfinished':state.revisit[i]?'Worth another look':'Review'}</b><span>${step.tip}</span><small>${step.reference}</small>`)).join('')}
+  <div class="ag-actions">${scored?button('replay','↺ Replay course','class="ag-primary"'):''}<a href="#training">All training</a></div></article>`;
 }
 function lesson(step,state,view,pick,course,hint){
  const i=state.page;
@@ -176,6 +187,12 @@ export function mountGeneral(app,topic){
  root.className='ag-general';root.setAttribute('aria-label',course.title);
  app.replaceChildren(root);
  let state=restore(key,count),view=0,pick=null,hint=false,closed=false,memoryOnly=false;
+ if(network){
+  // Preserve the single pass flag from versions with a sequential lab.
+  if(!Array.isArray(state.labDone)||state.labDone.length!==networkPrompts.length||!state.labDone.every(v=>typeof v==='boolean'))
+   state.labDone=networkPrompts.map(()=>state.labPassed===true);
+  state.labPassed=state.labDone.every(Boolean);
+ }
  let clearCues=()=>{};
  function save(){
   try{localStorage.setItem(key,JSON.stringify(state));memoryOnly=false;}catch{memoryOnly=true;}
@@ -187,6 +204,8 @@ export function mountGeneral(app,topic){
    <div data-lab-voice></div><div data-lab-body></div>`;
   const host=root.querySelector('[data-lab-body]');
   mountNetworkLab(host,{
+   completed:state.labDone,
+   onProgress(done){state.labDone=done;state.labPassed=done.every(Boolean);save();},
    onStage(index){
     clearCues();
     const {speech,cues}=networkPrompts[index],article=host.querySelector('.an-lab');
@@ -197,8 +216,7 @@ export function mountGeneral(app,topic){
     tutorVoice.activate(root);
     root.scrollIntoView({behavior:'instant',block:'start'});
    },
-   onComplete(){state.labPassed=true;save();},
-   onExit(){go(state.labPassed&&state.done.every(Boolean)?count:Math.min(state.page,count-1));}
+   onExit(){go(ready(course,state)?count:state.page,true);}
   });
  }
  function draw(reason=''){
@@ -207,7 +225,6 @@ export function mountGeneral(app,topic){
   clearCues();
   if(reason==='hint'&&!hint&&view===1)reason='view';
   const index=state.page,step=course.steps[index],complete=state.done.every(Boolean);
-  if(network&&index===count&&state.labPassed!==true)return lab();
   if(check.active){
    const exam=check.page();
    root.setAttribute('data-recording-unit','check');
@@ -229,13 +246,13 @@ export function mountGeneral(app,topic){
    const ids=['general-'+topic,'general-'+topic+'--page-'+index].filter(recordings.selected);
    if(!ids.length||ids.some(recordings.current))speech+=' '+standardReading(step);
   }
-  root.innerHTML=`<div class="ag-top"><a href="#training">‹ All training</a><span>${check.earned?'✓ Certificate earned':network?count+' lessons · Practical · Check':'4 stages · 5 questions'}</span></div>
+  root.innerHTML=`<div class="ag-top"><a href="#training">‹ All training</a>
+     ${step?button(ready(course,state)?'page-'+count:'review',check.earned?'Review &amp; certificate':'Review &amp; check'):'<span>Course review</span>'}</div>
     <div class="ag-heading"><b>${course.title}</b><span>${course.site} · Fictional visit</span></div>
     ${index===0?recordingSlot('general-'+topic):''}
     ${chapters(course,state,network)}
     ${voiceBar(speakable(speech))}
     ${step?lesson(step,state,view,pick,course,hint):review(course,state,check)}
-    ${complete&&step?button('page-'+count,network&&!state.labPassed?'Set up the camera':check.earned?'Review and certificate':'Open visit review','class="ag-review-link"'):''}
     ${check.earned&&step&&!complete?check.certificate():''}
     <p class="ag-fine">${memoryOnly?'Progress stays on this page because device storage is unavailable.':'Your place is saved on this device.'} ${course.scope}</p>
     ${reading(topic)}`;
@@ -253,9 +270,9 @@ export function mountGeneral(app,topic){
   if(reason==='page')root.scrollIntoView({behavior:'instant',block:'start'});
 
  }
- function go(page){
-  if(!Number.isInteger(page)||page<0||page>count||page===count&&!state.done.every(Boolean))return;
-  check.close();state.page=page;hint=false;
+ function go(page,preview=false){
+  if(!Number.isInteger(page)||page<0||page>count||page===count&&!preview&&!ready(course,state))return;
+  check.close();state.page=page;state.preview=page===count&&!ready(course,state);hint=false;
   view=0;pick=state.done[page]?course.steps[page].correct:null;
   save();draw('page');
  }
@@ -264,17 +281,20 @@ export function mountGeneral(app,topic){
   if(closed||!b||b.disabled||!root.contains(b))return;
   const [cmd,n]=b.dataset.ag.split('-'),v=Number(n),i=state.page,step=course.steps[i];
   if(network&&cmd==='lab'&&!check.active)return lab();
+  if(cmd==='review'&&!check.active)return go(count,true);
   if(cmd==='page')return go(v);
   if(cmd==='pdf')return check.savePDF(root);
-  if(cmd==='check'&&i===count&&(!network||state.labPassed===true)&&state.done.every(Boolean)&&(!check.active||check.index===5)){
-   check.start();draw('page');return;
+  if(i===count&&(!check.active||check.index===5)&&(cmd==='practice'||cmd==='check')){
+   const practice=!ready(course,state);
+   if(practice!==(cmd==='practice'))return;
+   check.start({practice});draw('page');return;
   }
   if(check.active){
-   if(cmd==='exit')return go(count);
+   if(cmd==='exit')return go(count,true);
    if(cmd==='answer'&&v===check.index&&check.answer(Number(b.dataset.ag.split('-')[2])))draw('page');
    return;
   }
-  if(cmd==='replay'&&i===count){state=empty(count);return go(0);}
+  if(cmd==='replay'&&i===count&&ready(course,state)){state=empty(count);return go(0);}
   if(!step)return;
   if(cmd==='standard'){draw('standard');if(!tutorVoice.on)root.querySelector('[data-voice=replay]')?.click();return;}
   if(cmd==='view'&&(v===0||v===1)){view=v;draw('view');return;}
@@ -286,7 +306,7 @@ export function mountGeneral(app,topic){
   }
   if(cmd==='again'){state.misses[i]=0;state.done[i]=false;return go(i);}
   if(cmd==='next'&&state.done[i]){
-   if(state.done.every(Boolean))return go(count);
+   if(state.done.every(Boolean))return ready(course,state)?go(count):lab();
    return go(i+1<count&&!state.done[i+1]?i+1:state.done.indexOf(false));
   }
  }

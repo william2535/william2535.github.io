@@ -209,3 +209,13 @@
 @keyframes surprise-mark{from{stroke-dashoffset:70}to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){.surprise-tick path{animation:none}}
 .surprise-failed{border-color:#833e36}
+
+/* A compact set of direct routes above the full lesson descriptions. */
+.training-page details.training-choose{margin:12px auto;width:100%;max-width:100%;border:1px solid #ffffff24;background:#14151b;border-radius:16px;text-align:left;overflow:hidden}
+.training-page .training-choose summary{cursor:pointer;min-height:48px;padding:14px 16px;color:#ffe042;font:750 1rem/1.35 system-ui}
+.training-choose summary span{float:right;color:#9be9d8;font:650 .85rem/1.6 system-ui}
+.training-choose>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:8px;padding:0 10px 10px}
+.training-page .training-choose button.secondary{display:grid;width:100%;justify-content:start;align-content:center;gap:4px;padding:12px 14px;min-height:58px;background:#20232b;border:1px solid #ffffff20;color:#fff;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.training-choose button span{font-size:.77rem;color:#91e7d0}
+.training-choose button strong{font-size:.98rem;line-height:1.28}
+.training-choose button:is(:hover,:focus-visible){outline:2px solid #ffdf36;outline-offset:-2px}

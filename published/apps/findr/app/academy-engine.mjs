@@ -1,6 +1,6 @@
 // Presentation and practice share a single route. A route describes examples,
 // never a list of permitted keys. Progress depends on observable panel states.
-import {startLesson,recordAttempt,recordHelp,nextTask,retryTask,currentTask,lessonSummary} from './training-engine.mjs';
+import {startLesson,recordAttempt,recordHelp,nextTask,retryTask,currentTask,courseSummary} from './training-engine.mjs';
 
 export function buildCourse(meta, modules){
  const lessons=modules.map((m,i)=>{
@@ -59,9 +59,26 @@ export function createCurriculum(course,modules,adapter){
  const plans=modules.map(m=>({guided:compileExercise(m.demo,adapter),solo:compileExercise(m.solo,adapter)}));
  const row=p=>p.courses[course.id];
  const session=p=>row(p)?.session;
- const allowed=(p,i)=>i>=0&&i<lessons.length&&lessons.slice(0,i).every(l=>lessonSummary(p,course,l.id).complete);
+ // Navigation is independent of credit. Each module still has to pass
+ // its own demonstration, practicals and questions before it counts.
+ const allowed=(_,i)=>Number.isInteger(i)&&i>=0&&i<lessons.length;
+ function learningPlan(p){
+  const summary=courseSummary(p,course),state=row(p);
+  const resume=new Set();
+  if(state?.version===course.version){
+   // The active attempt comes first, then the most recently parked work.
+   for(const attempt of [state.session,...Object.values(state.lessonSessions||{}).reverse()]){
+    const i=attempt?.academy?.i;
+    if(allowed(p,i)&&attempt.lessonId===lessons[i].id&&attempt.phase!=='complete')resume.add(i);
+   }
+  }
+  const unfinished=summary.lessons.findIndex(l=>!l.complete);
+  const paused=[...resume].find(i=>!summary.lessons[i].complete);
+  const next=paused??(unfinished<0?lessons.length-1:unfinished);
+  return {summary,resume,next};
+ }
  const open=(p,i)=>{
-  if(!allowed(p,i))throw Error('Complete the earlier practicals first.');
+  if(!allowed(p,i))throw Error('Choose a module in this course.');
   const next=startLesson(p,course,lessons[i].id);
   session(next).academy??={i,stage:'intro',slide:0,cursor:0,seen:false,guided:[],solo:[]};
   return next;
@@ -84,5 +101,5 @@ export function createCurriculum(course,modules,adapter){
   }
   return nextTask(next,course);
  }
- return {plans,lessons,allowed,open,session,assessTask};
+ return {plans,lessons,allowed,learningPlan,open,session,assessTask};
 }

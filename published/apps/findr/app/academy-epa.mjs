@@ -234,7 +234,7 @@ notes.className='panel ep-notes';
 notes.innerHTML='<summary>Full lessons and guidance</summary>';
 const key='findr.academy.epa.reports.v1.'+subject;
 const blank=()=>({checked:[],decision:-1,round:0});
-let index=0,records=lessons.map(blank),challenge=-1;
+let index=0,records=lessons.map(blank),challenge=-1,briefOnly=false;
 try{
  const saved=JSON.parse(localStorage.getItem(key));
  if([0,1,2].includes(saved?.challenge))challenge=saved.challenge;
@@ -256,7 +256,7 @@ const complete=(rec,i)=>rec.checked.at(-1)===reports[subject][i][1]&&rec.decisio
 let clearCues=()=>{};
 function draw(where=''){
  clearCues();
- home.setAttribute('data-recording-unit','report-'+index);
+ home.setAttribute('data-recording-unit','report-'+(briefOnly?lessons.length-1:index));
  const {title,text,example,link}=lessons[index], [art,question,a,b,correct,why]=pack[index];
  const [brief,bad,...entries]=reports[subject][index],rec=records[index];
  const {checked,decision,round}=rec,choice=checked.at(-1),found=choice===bad;
@@ -280,16 +280,21 @@ function draw(where=''){
  const gaps=records.flatMap((r,i)=>complete(r,i)?[]:[i]);
  const [transfer,answer,...options]=bridge[subject];
  const reveal=challenge!==-1,feedbackText=reveal?join(challenge===answer?'You’ve got it.':'Let’s compare.',options[challenge][1],challenge===answer?'':options[answer][1]):'';
- const stretch=last&&solved&&!gaps.length;
- if(stretch)speech=where==='.ep-transfer-result'?feedbackText:join(speech,'Try this without the notes.',transfer,...options.map(x=>x[0]),feedbackText);
+ const stretch=briefOnly||(last&&solved&&!gaps.length);
+ if(stretch)speech=where==='.ep-transfer-result'?feedbackText:join(briefOnly?'':speech,'Try this without the notes.',transfer,...options.map(x=>x[0]),feedbackText);
  const finalCase=stretch?`<section class="ep-job ep-transfer" tabindex="-1"><strong>Fresh brief · Your turn</strong><p>${esc(transfer)}</p>
  ${options.map(([label],i)=>button('stretch-'+i,label,reveal&&i===answer?'ep-yes':challenge===i?'ep-no':'',`aria-pressed="${challenge===i}" ${reveal?'disabled':''}`)).join('')}
  ${reveal?`<div role="status" class="ep-transfer-result" tabindex="-1">${esc(feedbackText)}</div>${button('repeat','Revisit this brief')}`:''}</section>`:'';
  const recap=last&&solved?`<div class="ep-recap"><strong>${gaps.length?'Finish your review':'✓ Every report checked'}</strong>
    <p>${gaps.length?'Come back to these reports when you’re ready.':'Can you explain each correction without looking at the example?'}</p>
    ${records.map((r,i)=>button('open-'+i,(complete(r,i)?'✓ ':'Review · ')+lessons[i].title)).join('')}</div>`:'';
- home.innerHTML=`<div class="ep-head"><span>Lesson ${index+1} / ${lessons.length}</span>
- ${quiz.hidden?'':button('return','Back to attempt')}</div>
+ const menu=`<div class="ep-head"><span>${briefOnly?'Practice':'Lesson '+(index+1)+' / '+lessons.length}</span>
+ ${button('return',quiz.hidden?'Start quiz':'Back to attempt')}</div>
+ <details><summary>Choose a lesson</summary><nav class="ep-recap" aria-label="Revision activities">
+ ${lessons.map((lesson,i)=>button('open-'+i,(complete(records[i],i)?'✓ ':'')+(i+1)+' · '+lesson.title,'',!briefOnly&&index===i?'aria-current="step"':'')).join('')}
+ ${button('brief','Fresh brief · Your turn','',briefOnly?'aria-current="step"':'')}</nav></details>`;
+ home.innerHTML=menu+(briefOnly?`<h2 tabindex="-1">Fresh brief</h2>${voiceBar(speech)}${finalCase}
+  <div class="ep-foot">${button('open-'+index,'Back to lesson '+(index+1))}</div>`:`
  <h2 tabindex="-1">${esc(title)}</h2>
  <div class="ep-art">${nodes}</div><p>${esc(text)}</p>
  ${voiceBar(speech)}
@@ -308,10 +313,16 @@ function draw(where=''){
  <div class="ep-foot">${button('back','‹ Back','',index?'':'disabled')}
  ${touched?button('reset','Try again'):''}
  ${last?(quiz.hidden?button('return','Start quiz',solved?'primary':''):''):button('next',solved?'Next lesson ›':'Skip to next ›',solved?'primary':'')}</div>
- ${guidance(link)}`;
+ ${guidance(link)}`);
  if(home.isConnected){
-  const stops=epaCues(home,speech,{subject,index,path,touched,decided,found,solved,stretch,reveal,feedbackOnly:where==='.ep-transfer-result'});
-  home.querySelectorAll('h2,p,legend,.ep-head,.ep-art,.ep-job strong,.ep-feedback,.ep-outcome strong,.ep-transfer-result,.ep-meter,.ep-recap,.av-bar,[data-recording-course]').forEach(el=>el.setAttribute('data-tutor-obstacle',''));
+  const feedbackOnly=where==='.ep-transfer-result';
+  let stops;
+  if(briefOnly){
+   // The brief stands on its own. Point to the prompt, never a possible answer.
+   stops=feedbackOnly?[]:[[home.querySelector('.ep-transfer strong'),0],[home.querySelector('.ep-transfer p'),speech.indexOf(transfer)],[null,speech.indexOf(transfer)+transfer.length]];
+   if(reveal)stops.push([home.querySelector('.ep-transfer-result'),speech.lastIndexOf(feedbackText)]);
+  }else stops=epaCues(home,speech,{subject,index,path,touched,decided,found,solved,stretch,reveal,feedbackOnly});
+  home.querySelectorAll('h2,p,legend,.ep-head,summary,.ep-art,.ep-job strong,.ep-feedback,.ep-outcome strong,.ep-transfer-result,.ep-meter,.ep-recap,.av-bar,[data-recording-course]').forEach(el=>el.setAttribute('data-tutor-obstacle',''));
   clearCues=presentCues(home,home,tutorVoice,speech,stops,{toggle:true});
  }
  if(where){
@@ -334,9 +345,10 @@ home.addEventListener('click',e=>{
  const rec=records[index],bad=reports[subject][index][1];
  let focus='h2';
  if(key==='next'||key==='back')index=Math.max(0,Math.min(index+(key==='next'?1:-1),lessons.length-1));
- else if(/^open-\d+$/.test(key)&&lessons[Number(key.slice(5))])index=Number(key.slice(5));
+ else if(/^open-\d+$/.test(key)&&lessons[Number(key.slice(5))]){briefOnly=false;index=Number(key.slice(5));}
+ else if(key==='brief')briefOnly=true;
  else if(key==='reset'){records[index]={...blank(),round:rec.round+1};challenge=-1;}
- else if(/^stretch-[012]$/.test(key)&&challenge===-1&&records.every(complete)){challenge=Number(key.at(-1));focus='.ep-transfer-result';}
+ else if(/^stretch-[012]$/.test(key)&&challenge===-1&&(briefOnly||records.every(complete))){challenge=Number(key.at(-1));focus='.ep-transfer-result';}
  else if(key==='repeat'){challenge=-1;focus='.ep-transfer';}
  else if(/^[012]$/.test(key)&&!rec.checked.includes(Number(key))&&!rec.checked.includes(bad)){
   rec.checked.push(Number(key));focus='.ep-feedback';

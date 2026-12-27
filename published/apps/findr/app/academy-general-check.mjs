@@ -23,14 +23,14 @@ export function createGeneralCheck(course,topic){
  const key='findr.general.pass.'+topic;
  let pass=null,run=null,stored=true;
  try{const r=JSON.parse(localStorage.getItem(key));if(checkPass(course,r,topic))pass=r;}catch{}
- function start(){
+ function start({practice=false}={}){
   // Longer courses offer several new scenarios per skill. Sample every skill on each attempt.
   const list=Array.from({length:5},(_,i)=>{
    const id=course.questionsPerSkill?course.questionsPerSkill*i+randomIndex(course.questionsPerSkill):i;
    return {q:course.exam[id],id,i,order:orders[randomIndex(orders.length)]};
   });
   for(let i=list.length-1;i>0;i--){const j=randomIndex(i+1);[list[i],list[j]]=[list[j],list[i]];}
-  run={list,at:0,picks:[],score:0};
+  run={list,at:0,picks:[],score:0,practice};
  }
  function answer(value){
   if(!run||!Number.isInteger(value)||value<0||value>2)return false;
@@ -38,7 +38,7 @@ export function createGeneralCheck(course,topic){
   if(!item)return false;
   run.picks[item.i]=item.order[value];
   if(run.picks[item.i]===item.q.correct)run.score++;
-  if(++run.at===run.list.length&&run.score===run.list.length&&!pass){
+  if(++run.at===run.list.length&&run.score===run.list.length&&!run.practice&&!pass){
    const serial=Array.from(crypto.getRandomValues(new Uint8Array(4)),x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
    const picks=[...run.picks];
    if(course.questionsPerSkill)for(const {i,id} of run.list)picks[i]={id,value:run.picks[i]};
@@ -75,11 +75,11 @@ export function createGeneralCheck(course,topic){
   }catch{status.textContent='Could not make the PDF. Please try again on this device.';}
  }
  function page(){
-  const current=run.list[run.at];
+  const current=run.list[run.at],label=run.practice?'Practice check':'Knowledge check';
   if(current){
    const {q,order}=current;
    return {speech:examReading(q,order),html:`<article class="ag-step ag-exam">
-    <span class="ag-kicker">Knowledge check · ${run.at+1} of 5</span>
+    <span class="ag-kicker">${label} · ${run.at+1} of 5</span>
     <h1 tabindex="-1">${esc(q.ask)}</h1>
     <fieldset class="ag-choice" aria-label="Choose one answer">${order.map((v,i)=>btn('answer-'+run.at+'-'+i,'<i>'+(i+1)+'</i><span>'+esc(q.choices[v])+'</span>')).join('')}</fieldset>
     <small>Each choice counts. Feedback follows the last question.</small>
@@ -95,11 +95,12 @@ export function createGeneralCheck(course,topic){
     <small>${esc(course.steps[q.step].reference)}</small>
     ${correct?'':btn('page-'+q.step,'Revisit this lesson')}</section>`;
   }).join('');
-  return {speech:endReading[+passed],html:`<article class="ag-step ag-exam">
-   <span class="ag-kicker">Knowledge check · ${run.score} / 5</span>
-   <h1 tabindex="-1">${passed?'You’ve completed the course':'What would you change?'}</h1>
-   ${passed?certificate():'<p>Review the points you missed. Aim for 5 out of 5 in one check.</p>'}
-   <div class="ag-actions">${btn('exit','Visit review')}${btn('check','Try a fresh check',!passed)}</div>
+  const message='This was a practice check. Finish the course tasks and score five out of five in the knowledge check to earn your certificate.';
+  return {speech:run.practice?`${run.score} out of five. ${message}`:endReading[+passed],html:`<article class="ag-step ag-exam">
+   <span class="ag-kicker">${label} · ${run.score} / 5</span>
+   <h1 tabindex="-1">${run.practice?'Practice results':passed?'You’ve completed the course':'What would you change?'}</h1>
+   ${run.practice?'<p>'+message+'</p>':passed?certificate():'<p>Review the points you missed. Aim for 5 out of 5 in one check.</p>'}
+   <div class="ag-actions">${btn('exit','Visit review')}${btn(run.practice?'practice':'check','Try a fresh check',!passed)}</div>
    ${answers}<div class="ag-actions">${btn('exit','Visit review')}<a href="#training">All training</a></div></article>`};
  }
  return {start,answer,page,savePDF,certificate,close(){run=null;},get active(){return !!run;},get index(){return run?.at;},get earned(){return !!pass;}};

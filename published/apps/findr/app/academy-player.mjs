@@ -7,7 +7,7 @@ import {tourButton} from './academy-photo.mjs';
 import {skills,refresherMenu,refresherSummary,decisionAt,turnPage,predict,retryPrediction,renderPrediction,debrief,recovery,
  helpThreshold,hintReady,trackSetback,practiceHint,hintControl} from './academy-plus-studio.mjs';
 import {createCurriculum} from './academy-engine.mjs';
-import {currentTask,courseSummary,courseBadgeUnlockedAt,recordHelp} from './training-engine.mjs';
+import {currentTask,courseBadgeUnlockedAt,recordHelp} from './training-engine.mjs';
 import {courseTaskXP,lockCourseOffer,courseOffer} from './training-ranks.mjs';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stages={intro:'Brief',lesson:'Learn',watch:'Watch',guided:'Together',solo:'Your turn',check:'Check',recap:'Recap'};
@@ -83,10 +83,12 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
   refresher=null;
   stop();resetView();message=reward='';overview=true;focus=false;draw();top();
  }
+ function nextModule({resume,next}){
+  return button('open-'+next,(resume.has(next)?'Resume':'Start')+' module '+(next+1)+' &nbsp; →','fa-main');
+ }
  function index(){
-  const summary=courseSummary(p,course),completed=summary.lessons.filter(l=>l.complete).length;
-  const current=lesson(),unfinished=current&&session().phase!=='complete';
-  const next=unfinished?current.i:Math.min(completed,modules.length-1);
+  const plan=model.learningPlan(p),{summary,resume,next}=plan;
+  const completed=summary.lessons.filter(l=>l.complete).length;
   const badges=courseBadgeUnlockedAt(p,course)!==null;
   spoken=course.title+'. '+course.scope;
   return `<nav class="fa-tools"><a href="#training">‹ All courses</a>${button('narrator','♫ Narrator','fa-live')}</nav>
@@ -94,7 +96,7 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
     <div><div class="fa-kicker">Gent · Engineer &amp; commissioning</div>
      <h1>Vigilon <em>Plus</em></h1>
      <p>Take the panel one job at a time. Watch me first, try it together, then take the lead on a new visit.</p>
-     ${button('open-'+next,badges?'Revisit the assessment':(unfinished?'Resume':'Start')+' module '+(next+1)+' &nbsp; →','fa-main')}
+     ${badges?button('open-'+next,'Revisit the assessment','fa-main'):nextModule(plan)}
      ${tourButton('./panels/gent-vigilon-plus.webp','Gent Vigilon Plus')}
     </div>
     <div class="fa-art">${badges?medal:'<img alt="Gent Vigilon Plus training panel" src="./panels/gent-vigilon-plus.webp">'}</div>
@@ -105,12 +107,13 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
    <div class="fa-line"><h2>${completed===modules.length?'Course complete':'Your learning plan'}</h2><b>${completed} / ${modules.length} modules</b></div>
    <div class="fa-track" aria-label="${summary.passed} of ${summary.required} objectives achieved">${summary.lessons.map(l=>`<i><span style="width:${100*l.passed/l.total}%"></span></i>`).join('')}</div>
    <div class="fa-list">${modules.map((m,i)=>{
-    const l=summary.lessons[i],available=model.allowed(p,i);
-    return `<button type="button" class="fa-row ${l.complete?'fa-passed':available?'fa-ready':''}" data-fa="open-${i}" ${available?'':'disabled'}>
+    const l=summary.lessons[i];
+    const action=resume.has(i)?'Resume ›':l.complete?'Review':l.passed?l.passed+' / '+l.total+' ›':'Start ›';
+    return `<button type="button" class="fa-row ${l.complete?'fa-passed':'fa-ready'}" data-fa="open-${i}">
      <span>${l.complete?'✓':pad(i+1)}</span><div><b>${esc(m.title)}</b><small>${esc(m.site)}</small></div>
-     <strong>${l.complete?'Review':available?l.passed?l.passed+' / '+l.total+' ›':'Start ›':'<svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M4 8V5a4 4 0 0 1 8 0v3"/></svg>'}</strong></button>`;
+     <strong>${action}</strong></button>`;
    }).join('')}</div>
-   <p class="fa-note">Complete each module to open the next one. Your place is saved on this device. Fictional exercises only. No real codes, equipment or commissioning sign-off.</p>
+   <p class="fa-note">Choose modules in any order. Your place in each one is saved on this device. Complete all eight to earn your badge. Fictional exercises only. No real codes, equipment or commissioning sign-off.</p>
    ${p.courses[legacyId]?`<a class="fa-original" href="#training/${legacyId}/original">Open your previous walkthrough and history →</a>`:''}`;
  }
  const ref=m=>`<details class="fa-source"><summary>How this compares with a real panel</summary><p>${esc(m.source)}</p><p>These examples run locally. Always use the authorised site procedure and the instructions for the fitted model. The optional references below open online.</p>${adapter.sources.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} →</a>`).join('')}</details>`;
@@ -441,14 +444,14 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
   }else{
    const complete=courseBadgeUnlockedAt(p,course)!==null,last=a.i===modules.length-1;
    const earned=courseOffer(p,course,deck)[session().lessonId];
-   kicker=last&&complete?'Panel badge earned':'Module '+pad(a.i+1)+' complete';
+   kicker=complete?'Panel badge earned':'Module '+pad(a.i+1)+' complete';
    title=last?'You’ve completed the visit':m.title;body=m.recap;badge=medal;
    panel=plans.solo.assess(a.solo).panel;
    caption='✓  '+m.objective;
    const summary=debrief(session(),m);
    extra=`<div class="fa-result">✓ Guided practical &nbsp; ✓ ${session().queue[1]?.independent?'Independent job':'Job with help'} &nbsp; ✓ Knowledge check${earned?' · '+earned+' XP':''}</div>`+summary.html;
    studioSpeech=[body,summary.advice].join(' ');
-   buttons=last?button('home','Review modules')+'<a class="fa-btn fa-main" href="#training/@profile">See your badge →</a>':button('home','Modules')+button('open-'+(a.i+1),'Next module →','fa-main');
+   buttons=complete?button('home','Review modules')+'<a class="fa-btn fa-main" href="#training/@profile">See your badge →</a>':button('home','Modules')+nextModule(model.learningPlan(p));
   }
   const v=adapter.view(panel),lamps=v.indicators.filter(x=>x.active).map(x=>x.label);
   if(!autoKey)displayUntil=0;
