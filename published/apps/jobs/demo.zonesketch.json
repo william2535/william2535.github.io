@@ -2199,7 +2199,7 @@
         "type": "routeSeal",
         "scope": "survey",
         "reference": "FS-002",
-        "x": 0.61,
+        "x": 0.615,
         "y": 0.54,
         "displayLabel": "FS-002 \u00b7 Dispatch",
         "jobsAsset": {
@@ -4458,7 +4458,7 @@
               "type": "routeSeal",
               "scope": "survey",
               "reference": "FS-002",
-              "x": 0.61,
+              "x": 0.615,
               "y": 0.54,
               "displayLabel": "FS-002 \u00b7 Dispatch",
               "jobsAsset": {
