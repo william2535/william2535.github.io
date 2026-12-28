@@ -7,8 +7,9 @@ import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../v
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.28-menu-coverage';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
+import {renderProtec,protecTrainers} from './protec-legacy.mjs?findr_release=0.47.75';
 import {renderVigilonPlus} from './gent-vigilon-plus.mjs?findr_release=0.47.74';
-import {trainers} from './registry.mjs?findr_release=0.47.28-menu-coverage';
+import {trainers} from './registry.mjs?findr_release=0.47.75';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -2398,6 +2399,7 @@ function euroMiniScreen(screen){
 }
 
 function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false,requestedReport='') {
+  if(protecTrainers.some(p=>p.id===t.id)){renderProtec(content,t);return;}
   if(t.id==='gent-vigilon-plus'){renderVigilonPlus(content,requestedReport);return;}
   const nativeAccess=isPublishedPanel(t.id),freshNative=nativeAccess&&!requestedReport&&!virtualSite&&!thenNow&&!handover&&!readback;
   if(nativeAccess)t=withNativePracticeAccess(t);
