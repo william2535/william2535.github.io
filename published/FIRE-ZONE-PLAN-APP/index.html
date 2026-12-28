@@ -4885,7 +4885,7 @@ body.cctvWorkspace .busy{z-index:120}
    <input type="range" id="rfRange" aria-label="Adjust roof height in metres" min="2" max="12" step="0.05">
    <div class="rfRow"><button data-rf="2.4">2.4 m</button><button data-rf="3">3 m</button><button data-rf="4">4 m</button><button data-rf="6">6 m</button></div>
    <button id="rfReset">Reset selected roof</button>
-   <p class="rfMeta">Drag the gold handle up or down, or type a height from 2 to 12 m. Select several rooms to set them together.</p>
+   <p class="rfMeta">Set height from the floor to the roof, or drag the gold handle. In Multiple mode, tap or drag across rooms to select them together.</p>
    <p class="rfMeta">These heights shape the 3D view. Fire calculations and measured device heights stay unchanged.</p>
   </div>
  </div>
@@ -43502,7 +43502,7 @@ function roofMarkSaved(project,u){
  for(const r of roofRects(model)){
   if(!r.id)continue;
   const pts=roofCorners(r,r.height).map(p=>project(p));
-  svg('polygon',{points:pts.map(p=>p.join(',')).join(' '),fill:'#27bca1','fill-opacity':.21,stroke:'#188271','stroke-width':.85/u,'stroke-opacity':.75,'data-roof-height':r.height},null,layer);
+  svg('polygon',{points:pts.map(p=>p.join(',')).join(' '),fill:'#27bca1','fill-opacity':r.id==='floor'?.065:.21,stroke:'#188271','stroke-width':.85/u,'stroke-opacity':.75,'data-roof-height':r.height},null,layer);
   if(!indexed.has(r.id)||roofArea(indexed.get(r.id))<roofArea(r))indexed.set(r.id,r);
  }
  for(const r of [...indexed.values()].slice(0,36)){
@@ -43517,7 +43517,7 @@ const roofCorners=(r,z)=>[point(r.x1,r.y1,z),point(r.x2,r.y1,z),point(r.x2,r.y2,
  const dlg=$('zsRoofDialog'),get=k=>$('rf'+k),cv=get('Canvas'),ctx=cv.getContext('2d');
  const bind=makeTouchAction(dlg), tap=(k,f)=>bind(get(k),f);
  let site,groups,sel,active,multi,history,ahead,drawArea,corner,box,grab,viewTop,azimuth,zoom,off,hover,topHeight,texture,pending,edited;
- let project,ground,objects,grip,pxPerM,pinch,frame=0;
+ let project,ground,objects,grip,pxPerM,pinch,frame=0,selectBox=null,draftCache=null;
  const fingers=new Map(),isSelected=g=>sel.has(g.id);
  const whole=()=>({x1:0,y1:0,x2:site.w,y2:site.h});
  const say=v=>{if(get('Hint').textContent!==v)get('Hint').textContent=v;};
@@ -43555,7 +43555,7 @@ const roofCorners=(r,z)=>[point(r.x1,r.y1,z),point(r.x2,r.y1,z),point(r.x2,r.y2,
  function fit(){zoom=1;off={x:0,y:0};azimuth=-.46;topHeight=Math.max(3.4,...groups.map(g=>g.height));paint();}
  function hint(){
   say(drawArea?(corner?'Choose the opposite corner.':'Drag over the area or tap two opposite corners.'):
-    active==='floor'&&groups.length===1&&groups[0].saved?'One height for this floor. Undo to restore separate roofs.':multi?'Tap rooms to add or remove them. Set a height for the group.':
+    active==='floor'&&groups.length===1&&groups[0].saved?'One height for the building. The floor stays in place.':multi?'Tap rooms to toggle or drag a box to add several. Pinch to zoom.':
     !sel.size?'Tap a roof to lift it or choose Draw area.':
     viewTop?'Choose a roof, then set its height. Tap 3D to lift it.':
     (zoom>1.05?'Drag the handle to lift, or drag elsewhere to pan.':'Drag the gold handle to lift. Drag elsewhere to rotate.'));
@@ -43613,7 +43613,7 @@ const roofCorners=(r,z)=>[point(r.x1,r.y1,z),point(r.x2,r.y1,z),point(r.x2,r.y2,
  }
  function addBox(r,all=false){
   if(r.x2-r.x1<.1||r.y2-r.y1<.1){say('Choose a larger area. Tap the first corner again.');return;}
-  const height=all?roofBase:groups.find(g=>g.rects.some(q=>roofContains(q,(r.x1+r.x2)/2,(r.y1+r.y2)/2)))?.height||roofBase;
+  const height=all?(groups.length&&groups.every(g=>g.height===groups[0].height)?groups[0].height:groups.find(g=>g.id===active)?.height??roofBase):groups.find(g=>g.rects.some(q=>roofContains(q,(r.x1+r.x2)/2,(r.y1+r.y2)/2)))?.height||roofBase;
   checkpoint();
   const id=all?'floor':uid(),name=all?'Whole floor':'Area '+(groups.filter(g=>g.name.startsWith('Area ')).length+1);
   if(!all)groups=groups.map(g=>({...g,rects:roofSubtract(g.rects,[r])})).filter(g=>g.rects.length);
@@ -43677,20 +43677,47 @@ const roofCorners=(r,z)=>[point(r.x1,r.y1,z),point(r.x2,r.y1,z),point(r.x2,r.y2,
   c.beginPath();for(let x=-w/2;x<w/2;x+=gap){c.moveTo(x,-h/2);c.lineTo(x,h/2);}
   for(let y=-h/2;y<h/2;y+=gap){c.moveTo(-w/2,y);c.lineTo(w/2,y);}
   c.strokeStyle='#425d6a35';c.lineWidth=1/scale;c.stroke();c.restore();
-  for(const [a,b] of site.allWalls||site.walls||[])path([project(a),project(b)],null,'#465f70',2.4,false);
-  for(const o of site.devices||[]){const p=project(o);c.fillStyle='#455e72';c.beginPath();c.arc(p.x,p.y,2.4,0,7);c.fill();}
+  // Ground plan and structure are distinct. The temporary model is built from
+  // draft roof selections only; never mutate survey geometry or measured height.
+  if(!draftCache||draftCache.groups!==groups){
+   const draftRoof=groups.flatMap(g=>g.rects.map(t=>({x1:t.x1/w,y1:t.y1/h,x2:t.x2/w,y2:t.y2/h,height:g.height,id:g.id})));
+   draftCache={groups,site:{...site,walls:site.allWalls||site.walls||[],roofAreas:draftRoof,_roofWallList:null}};
+  }
+  const draft=draftCache.site;
+  const roofAt=o=>roofHeightAt(draft,o.x,o.y);
+  const depth=p=>p.x*sn+p.y*cs;
+  const walls=roofWalls(draft).slice().sort((a,b)=>depth(a[0])+depth(a[1])-depth(b[0])-depth(b[1]));
+  let maxWallHeight=0;
+  for(const pair of walls){
+   const [a,b]=pair,z=roofWallRise.get(pair)??roofBase;maxWallHeight=Math.max(maxWallHeight,z);
+   const footA=project(a,0),footB=project(b,0);
+   if(!viewTop)path([footA,footB,project(b,z),project(a,z)],'#a5c1cfc5','#5a7d8b',1);
+   path([footA,footB],null,'#465f70',1.7,false);
+   if(!viewTop)path([project(a,z),project(b,z)],null,'#d8edf3',1.1,false);
+  }
+  
+  for(const o of site.devices||[]){
+   const kind=equipmentKind(o),measured=o.survey3d?.basis==='measured',ceiling=o.original?.mount?o.original.mount.kind==='ceiling':overheadKinds.has(kind);
+   const z=ceiling&&!measured?Math.max(.1,roofAt(o)-equipmentMesh(kind).top-(valid(o.survey3d?.roofDrop,0,12)?o.survey3d.roofDrop:0)):measured?o.survey3d.height:nominalHeight(o);
+   const p=project(o,viewTop?0:z),foot=project(o,0);
+   if(!viewTop&&z>.1)path([foot,p],null,'#51788980',.85,false);
+   c.fillStyle=ceiling?'#14786c':'#455e72';c.strokeStyle='#f1fafb';c.lineWidth=1;
+   c.beginPath();c.arc(p.x,p.y,2.8,0,Math.PI*2);c.fill();c.stroke();
+  }
+  cv.dataset.floorZ='0';cv.dataset.wallCount=String(walls.length);
+  cv.dataset.wallHeight=String(maxWallHeight);
+  cv.dataset.roofHeight=String(Math.max(roofBase,...groups.map(g=>g.height)));
   objects=[];grip=null;
   const ordered=groups.flatMap(g=>g.rects.map(t=>({g,t,dep:(t.x1+t.x2)*sn+(t.y1+t.y2)*cs}))).sort((a,b)=>a.dep-b.dep);
   for(const {g,t} of ordered){
    const selected=isSelected(g)&&!drawArea,z=g.height;
    const a=corners(t,0),b=corners(t,z);
-   if(!viewTop){
-    for(let j=0;j<4;j++){
-     const k=(j+1)%4;
-     if(b[j].x>b[k].x)path([a[j],a[k],b[k],b[j]],selected?'#168b7f78':'#779aae91',selected?'#66edd5a8':'#c2d7e588',.7);
-    }
+   // A roof is not a displaced floor. The plan remains at z=0 and actual
+   // walls span up to the roof. Dashed corners clarify height even without walls.
+   if(!viewTop&&selected){
+    c.setLineDash([4,4]);for(let j=0;j<4;j++)path([a[j],b[j]],null,'#3da7a1a0',.9,false);c.setLineDash([]);
    }
-   path(b,selected?'#64edc6c4':hover===g.id?'#c9fdf4bf':g.saved?'#91d5e4a6':'#d3e8f0a6',selected?'#95ffe1':'#dcf2ff',selected?2.5:1.1);
+   path(b,selected?'#64edc628':hover===g.id?'#c9fdf445':g.saved?'#91d5e430':'#d3e8f021',selected?'#95ffe1':'#dcf2ff',selected?2.5:1.1);
    objects.push({g,t,z});
   }
   const labels=[];
@@ -43730,6 +43757,7 @@ const roofCorners=(r,z)=>[point(r.x1,r.y1,z),point(r.x2,r.y1,z),point(r.x2,r.y2,
   for(const v of labels)objects.push(v);
   if(box){c.setLineDash([6,4]);path(corners(box,0),'#00af8360','#005f59',2);c.setLineDash([]);}
   if(corner){const p=project(corner);c.fillStyle='#ffb648';c.beginPath();c.arc(p.x,p.y,6,0,7);c.fill();}
+  if(selectBox){const r=selectBox;c.fillStyle='#52e2b340';c.strokeStyle='#7effd7';c.lineWidth=2;c.setLineDash([5,3]);c.fillRect(r.x1,r.y1,r.x2-r.x1,r.y2-r.y1);c.strokeRect(r.x1,r.y1,r.x2-r.x1,r.y2-r.y1);c.setLineDash([]);}
  }
  function hit(p){
   for(let i=objects.length-1;i>=0;i--){
@@ -43740,6 +43768,17 @@ const roofCorners=(r,z)=>[point(r.x1,r.y1,z),point(r.x2,r.y1,z),point(r.x2,r.y2,
   const q=ground(p);return groups.find(g=>g.rects.some(r=>roofContains(r,q.x,q.y)));
  }
  function local(e){const b=cv.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top};}
+ // SAT overlap: projected roof quadrilateral versus the drag-selection box.
+ function dragSelect(r){
+  const clip=[{x:r.x1,y:r.y1},{x:r.x2,y:r.y1},{x:r.x2,y:r.y2},{x:r.x1,y:r.y2}];
+  const intersects=(a,b)=>{
+   const axes=[{x:1,y:0},{x:0,y:1}];for(let i=0;i<a.length;i++){const p=a[i],q=a[(i+1)%a.length];axes.push({x:q.y-p.y,y:p.x-q.x});}
+   return axes.every(v=>{const range=q=>q.map(p=>p.x*v.x+p.y*v.y);const x=range(a),y=range(b);return Math.max(...x)>=Math.min(...y)-.01&&Math.max(...y)>=Math.min(...x)-.01;});
+  };
+  let last=null;
+  for(const g of groups)if(g.rects.some(t=>intersects(roofCorners(t,g.height).map(p=>project(p)),clip))){sel.add(g.id);last=g.id;}
+  if(last)active=last;sync();if(!last)say('No roof crossed. Drag across the roof surfaces or switch to Plan.');
+ }
  const bounded=p=>{const q=ground(p);return {x:restrict(q.x,0,site.w),y:restrict(q.y,0,site.h)};};
  const bounds=(a,b)=>({x1:Math.min(a.x,b.x),y1:Math.min(a.y,b.y),x2:Math.max(a.x,b.x),y2:Math.max(a.y,b.y)});
  function two(){
@@ -43752,7 +43791,7 @@ const roofCorners=(r,z)=>[point(r.x1,r.y1,z),point(r.x2,r.y1,z),point(r.x2,r.y2,
   if(fingers.size===2){
    // Cancel the single-finger preview before switching to a pinch.
    if(grab?.lift){groups=grab.initial.groups;edited=grab.initial.edited;}
-   box=null;grab=null;pinch={...two(),zoom,off};sync();return;
+   box=selectBox=null;grab=null;pinch={...two(),zoom,off};sync();return;
   }
   if(fingers.size>2)return;
   const lift=grip&&Math.hypot(grip.x-p.x,grip.y-p.y)<26;
@@ -43775,6 +43814,7 @@ const roofCorners=(r,z)=>[point(r.x1,r.y1,z),point(r.x2,r.y1,z),point(r.x2,r.y2,
    const ht=restrict(Math.round((grab.base-dy/Math.max(13,pxPerM))*20)/20,2,12);
    alter(ht,{remember:false,live:true});say(heightStr(ht)+' · Release to set height');
   }else if(drawArea){box=bounds(corner||grab.start,bounded(p));paint();}
+  else if(multi){selectBox=bounds(grab.p,p);say('Release to add roofs to your selection');paint();}
   else if(viewTop||zoom>1.05){off={x:grab.off.x+dx,y:grab.off.y+dy};paint();}
   else{azimuth=orbitYaw(grab.azimuth,dx);paint();}
  };
@@ -43785,7 +43825,7 @@ const roofCorners=(r,z)=>[point(r.x1,r.y1,z),point(r.x2,r.y1,z),point(r.x2,r.y2,
   const a=grab;grab=null;
   if(abort){
    if(a.lift){groups=a.initial.groups;edited=a.initial.edited;}
-   box=null;sync();return;
+   box=selectBox=null;sync();return;
   }
   if(a.lift){
    if(a.move&&groups!==a.initial.groups){checkpoint(a.initial);topHeight=Math.max(...groups.map(g=>g.height),3.4);}
@@ -43795,6 +43835,7 @@ const roofCorners=(r,z)=>[point(r.x1,r.y1,z),point(r.x2,r.y1,z),point(r.x2,r.y2,
    if(!a.move&&!corner){corner=a.start;hint();paint();return;}
    const rect=bounds(corner||a.start,bounded(local(e)));corner=box=null;paint();addBox(rect);return;
   }
+  if(multi&&a.move){const r=bounds(a.p,local(e));selectBox=null;dragSelect(r);return;}
   if(!a.move){if(a.pick)choose(a.pick.id);else say('No roof here. Use Draw area to make one.');}
  }
  cv.onpointerup=e=>end(e,false);cv.onpointercancel=cv.onlostpointercapture=e=>end(e,true);
@@ -43804,8 +43845,8 @@ const roofCorners=(r,z)=>[point(r.x1,r.y1,z),point(r.x2,r.y1,z),point(r.x2,r.y2,
  tap('Undo',()=>restore(history,ahead));tap('Redo',()=>restore(ahead,history));
  tap('Down',()=>alter(-.1,{relative:true}));tap('Up',()=>alter(.1,{relative:true}));
  tap('Draw',switchDraw);tap('Room',()=>{multi=false;drawArea=false;corner=box=null;sel.clear();active=null;sync();get('List').focus({preventScroll:true});});
- tap('All',()=>{addBox(whole(),true);say('Whole floor selected. Undo to restore separate roofs.');});
- tap('Multi',()=>{drawArea=false;corner=box=null;multi=!multi;if(!multi&&active)choose(active,false);else sync();});
+ tap('All',()=>{if(active==='floor'&&groups.length===1&&groups[0].saved)return;addBox(whole(),true);say('Whole floor selected. Building rises from the fixed floor.');});
+ tap('Multi',()=>{drawArea=false;corner=box=selectBox=null;multi=!multi;if(!multi&&active)choose(active,false);else sync();});
  tap('Reset',()=>alter(roofBase,{reset:true}));
  get('Cancel').onclick=()=>dlg.close();get('Save').onclick=save;
  get('List').onchange=e=>choose(e.target.value);
@@ -43821,7 +43862,7 @@ const roofCorners=(r,z)=>[point(r.x1,r.y1,z),point(r.x2,r.y1,z),point(r.x2,r.y2,
   e.stopPropagation();
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&e.target!==get('Value')){e.preventDefault();get(e.shiftKey?'Redo':'Undo').click();}
  };
- dlg.onclose=()=>{texture=null;fingers.clear();objects=[];grab=pinch=grip=ground=null;groups=history=ahead=[];site=null;};
+ dlg.onclose=()=>{texture=null;fingers.clear();objects=[];grab=pinch=grip=ground=selectBox=null;groups=history=ahead=[];draftCache=null;site=null;};
  el('RoofShow').onchange=()=>draw();
  el('Roofs').onclick=openRoof;
  $('zsRoofLaunch').onclick=()=>{
