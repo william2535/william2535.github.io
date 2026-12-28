@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "version": "1.8.19",
-  "buildId": "55bf5b736532a7ab7f75",
-  "cacheId": "50cf9b5e99f7f3db2202",
-  "cacheName": "jobs-v3-50cf9b5e99f7f3db2202",
+  "version": "1.8.20",
+  "buildId": "d072ba2a8d6ef5a2a9f1",
+  "cacheId": "d34fccddac4e08e5563e",
+  "cacheName": "jobs-v3-d34fccddac4e08e5563e",
   "files": [
     {
       "path": "appearance-init.js",
@@ -26,23 +26,23 @@
       "bytes": 201041
     },
     {
-      "path": "assets/index-C0B5-ES7.js",
-      "sha256": "e20c260e27b63059d8555c2f193871add775066962b8575832d126b20414f5b5",
-      "bytes": 2471147
+      "path": "assets/index-BvbFIhkf.css",
+      "sha256": "7a9b81357e9032d98d671f252f59fc3cd1707cd74c777cacb85239998d14fe65",
+      "bytes": 463267
     },
     {
-      "path": "assets/index-D_muvYmA.css",
-      "sha256": "78af83a1cda32f1b538ac888994c5c89c14d53d9f7f3cc519aac695a711bfb05",
-      "bytes": 463170
+      "path": "assets/index-C-a2X3qC.js",
+      "sha256": "272fb32e48d9f6329472b601536b9d15b3daed2736fa7362a7c49392a9431aba",
+      "bytes": 2471184
     },
     {
-      "path": "assets/index.es-DlqPq3pi.js",
-      "sha256": "a5c30c9c688092f3c4556443dc7848c20e24dbd88f5ad56c980691b785f3d364",
+      "path": "assets/index.es-B_pOJln2.js",
+      "sha256": "12a3a672dd223683ddf3fbd84ab9743f8ec0b8464a4ca71a706f045556a73f16",
       "bytes": 159128
     },
     {
-      "path": "assets/office-practice-D1YPK7Pu.js",
-      "sha256": "52f32f49a370a4cad0d5edd92db1e7b91ed8fc10143658477220d80fc39e22d0",
+      "path": "assets/office-practice-CUV6O2eg.js",
+      "sha256": "9ae441986e42897fbd3227303b8711e0941cbc177d55422f3af70e3f8b754686",
       "bytes": 14318
     },
     {
@@ -51,8 +51,8 @@
       "bytes": 31200
     },
     {
-      "path": "assets/toolbox-COlXvjXU.js",
-      "sha256": "de70f9ff1a9bdfe779973ea59c30430c1b2ff7711a0b1e45f098be35d80cc973",
+      "path": "assets/toolbox-CmelX4qw.js",
+      "sha256": "45ec0882749db2b021e6d6fbbbed47beea503b150edd2a078aad174ce7b57e46",
       "bytes": 403487
     },
     {
@@ -87,7 +87,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "f1da6304427131d12f4adbc4482b1d5958efc11d84720c1ae14f6a1bbf17a3c1",
+      "sha256": "f27810e9a43283072b77bfd90ee26d5a4e5a41399769616c41d649dde81c0e4e",
       "bytes": 5990
     },
     {
