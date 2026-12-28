@@ -43883,6 +43883,16 @@ const zsBuildingStack=(()=>{
  #zsStackTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 12px;border-bottom:1px solid #274350}
  #zsStackTools label{display:flex;align-items:center;gap:5px;font:600 12px system-ui;color:#bde0e1}
  #zsStackTools select{max-width:180px;-webkit-appearance:none;appearance:none;background:#122c38 linear-gradient(45deg,transparent 50%,#8fe3c6 50%) calc(100% - 12px) center / 5px 5px no-repeat;padding-right:23px;color:#def4f4}#zsStackGap{width:90px;max-width:24vw}
+ #zsStackWorkspace{display:flex;flex:1;min-height:180px;min-width:0;overflow:hidden}
+ #zsStackSidebar{width:220px;flex:none;display:flex;flex-direction:column;gap:7px;overflow:auto;background:#091a24;border-right:1px solid #274350;padding:12px 10px}
+ #zsStackSidebar h3{margin:3px 0;color:#a9c9d4;text-transform:uppercase;letter-spacing:.07em;font:700 11px system-ui}
+ #zsStackSidebar button{display:flex;align-items:center;gap:8px;text-align:left;width:100%;min-height:44px;padding:8px;color:#daeaf0;line-height:1.2;overflow-wrap:anywhere}
+ #zsStackSidebar button[aria-pressed="true"]{background:#174152;color:#ecffff;border-color:var(--focus-ink,#8fe3c6);box-shadow:inset 3px 0 var(--focus-ink,#8fe3c6)}
+ #zsStackSidebar .zsStackSwatch{width:11px;height:11px;border-radius:3px;flex:none;background:var(--focus-ink);border:1px solid #ffffff44}
+ #zsStackSidebar .zsStackZones{display:grid;gap:5px;padding-left:8px;margin-bottom:2px}
+ #zsStackSidebar .zsStackZones button{min-height:37px;font-size:12px}
+ #zsStackSidebar .zsStackZoneHint{font-size:11px;color:#8eb1bf;margin:1px 0 5px;line-height:1.4}
+ @media(max-width:650px){#zsStackWorkspace{flex-direction:column}#zsStackSidebar{width:100%;max-height:124px;border-right:0;border-bottom:1px solid #274350;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:6px;padding:7px;overflow:auto}#zsStackSidebar h3{display:none}#zsStackSidebar button{width:100%;min-width:0;min-height:36px;white-space:normal}#zsStackSidebar .zsStackZones{grid-column:1/-1;padding:0;display:flex;gap:5px;overflow-x:auto;flex-wrap:nowrap}#zsStackSidebar .zsStackZones button{width:auto;flex:none;white-space:nowrap}#zsStackSidebar .zsStackZoneHint{display:none}}
  #zsStackStage{position:relative;flex:1;min-height:180px;background:radial-gradient(ellipse at 50% 30%,#183540,#06121c 68%);overflow:hidden}
  #zsStackCanvas{width:100%;height:100%;display:block;touch-action:none;outline-offset:-3px}
  #zsStackStage .zsStackLegend{position:absolute;top:9px;left:10px;pointer-events:none;font-size:11px;line-height:1.35;background:#091925dc;padding:7px 10px;border:1px solid #375565;border-radius:8px;color:#cadce4}
@@ -43897,11 +43907,11 @@ const zsBuildingStack=(()=>{
  <label><input id="zsStackRoutes" type="checkbox" checked> Cables</label>
  <label id="zsStackVoidRow" hidden>Ceiling <select id="zsStackVoids" aria-label="Ceiling void visibility"><option value="combined">Combined</option><option value="normal">Occupied space</option><option value="void">Void only</option></select></label>
  </div>
- <div id="zsStackStage"><canvas id="zsStackCanvas" role="img" aria-label="Rotatable stacked floor drawing · tap a floor to isolate" tabindex="0"></canvas><div class="zsStackLegend">■ floor plans &nbsp; ○ devices<br><span style="color:#e8bb59">━</span> cable routes <span id="zsStackVoidLegend" hidden><br><span style="color:#6fe1d6">▱</span> ceiling void</span></div></div>
- <p id="zsStackStatus" role="status">Loading floor drawings…</p><footer><span>Drag to rotate · pinch to zoom · tap a floor to isolate</span><button type="button" id="zsStackFit">Fit view</button></footer>`;
+ <div id="zsStackWorkspace"><aside id="zsStackSidebar" aria-label="Floor and zone focus"></aside><div id="zsStackStage"><canvas id="zsStackCanvas" role="img" aria-label="Rotatable stacked floor drawing · tap a floor to focus" tabindex="0"></canvas><div class="zsStackLegend">■ floor plans &nbsp; ○ devices<br><span style="color:#e8bb59">━</span> cable routes <span id="zsStackVoidLegend" hidden><br><span style="color:#6fe1d6">▱</span> ceiling void</span></div></div></div>
+ <p id="zsStackStatus" role="status">Loading floor drawings…</p><footer><span>Drag to rotate · pinch to zoom · tap a floor to focus</span><button type="button" id="zsStackFit">Fit view</button></footer>`;
  document.body.append(pane);
  const by=id=>pane.querySelector('#zsStack'+id),canvas=by('Canvas'),ctx=canvas.getContext('2d'),status=by('Status');
- let floors=[],epoch=0,frame=0,az=-.65,tilt=.68,zoom=1,panX=0,panY=0,slabs=[],pointers=new Map(),gesture=null,storedRevision=null,loading=false;
+ let floors=[],epoch=0,frame=0,az=-.65,tilt=.68,zoom=1,panX=0,panY=0,slabs=[],pointers=new Map(),gesture=null,storedRevision=null,loading=false,focusFloor="",focusZone="";
  const floorColours=['#83c8c7','#a1c7ef','#c9b4e8','#edc691','#72caa9','#d79aa9'];
  const canOpen=()=>{const fs=state.floors||[];return fs.length>=2||Array.isArray(state.ceilingVoids)&&state.ceilingVoids.length>0||fs.some(f=>Array.isArray(f.data?.ceilingVoids)&&f.data.ceilingVoids.length>0)};
  const safe=(n,a,b)=>Number.isFinite(n)&&n>=a&&n<=b;
@@ -43942,6 +43952,36 @@ const zsBuildingStack=(()=>{
   }
   return records;
  }
+ function zoneRows(data,site){
+  const shapes=(data.shapes||[]).filter(s=>s.zone&&recordState(s)!=='removed'&&Array.isArray(s.points)&&s.points.length>=3&&s.points.every(p=>safe(p.x,0,1)&&safe(p.y,0,1)));
+  const rows=[];
+  for(const z of (data.zones||[]).slice(0,300)){
+   const polys=shapes.filter(s=>s.zone===z.id).map(s=>s.points.map(p=>({x:p.x*site.w,y:p.y*site.h,z:.025})));
+   const colour=/^#[0-9a-f]{6}$/i.test(z.color||'')?z.color:'#8fe3c6';
+   if(polys.length)rows.push({id:String(z.id),name:[z.number?'Zone '+z.number:'',z.name].filter(Boolean).join(' · ')||'Zone',colour,polys});
+  }
+  return rows;
+ }
+ function insideZone(p,zone){
+  return zone.polys.some(poly=>{let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)inside=!inside}return inside});
+ }
+ function sidebar(){
+  const side=by('Sidebar');side.replaceChildren();
+  const h=document.createElement('h3');h.textContent='Floors & zones';side.append(h);
+  const button=(label,colour,pressed,action)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(pressed));b.style.setProperty('--focus-ink',colour);const sw=document.createElement('span');sw.className='zsStackSwatch';sw.setAttribute('aria-hidden','true');b.append(sw,document.createTextNode(label));b.onclick=action;return b};
+  const choose=(f,z='')=>{focusFloor=f;focusZone=z;by('Floor').value='';sidebar();request()};
+  let mobileZones=null;side.append(button('All floors','#8fe3c6',!focusFloor&&!by('Floor').value,()=>choose('')));
+  for(const f of [...floors].reverse()){
+   const col=floorColours[floors.indexOf(f)%floorColours.length],selected=focusFloor===f.id||by('Floor').value===f.id;
+   side.append(button(f.name,col,selected,()=>choose(f.id)));
+   if(selected&&f.zones.length){
+    const group=document.createElement('div');group.className='zsStackZones';
+    for(const z of f.zones)group.append(button(z.name,z.colour,focusFloor===f.id&&focusZone===z.id,()=>choose(f.id,z.id)));
+    if(matchMedia('(max-width:650px)').matches)mobileZones=group;else side.append(group);
+   }else if(selected){const hint=document.createElement('p');hint.className='zsStackZoneHint';hint.textContent='No drawn zones on this floor';side.append(hint)}
+  }
+  if(mobileZones)side.append(mobileZones);
+ }
  function voidAreas(data,site){
   if(!Array.isArray(data.ceilingVoids))return [];
   return data.ceilingVoids.slice(0,1000).flatMap(o=>{
@@ -43980,7 +44020,7 @@ const zsBuildingStack=(()=>{
  }
  async function load(){
   const requestId=++epoch,projectId=currentProject,revision=editRevision,activeId=state.activeFloor;
-  floors=[];loading=true;slabs=[];status.textContent='Loading current floor drawings…';
+  floors=[];focusFloor=focusZone='';sidebar();loading=true;slabs=[];status.textContent='Loading current floor drawings…';
   by('Floor').replaceChildren(new Option('All floors',''));by('VoidRow').hidden=true;by('VoidRow').style.display='none';by('VoidLegend').hidden=true;
   keyMap.clear();textureCache.clear();request();
   try{
@@ -44008,14 +44048,14 @@ const zsBuildingStack=(()=>{
     const fixtures=local.devices.map(o=>({o,...elevationOf(o)}));
     const ceiling=Math.max(visualWallHeight,...walls.map(v=>v.z),...local.roofAreas.map(o=>o.height),...areas.map(o=>o.top),...fixtures.map(v=>v.z+.12),...routes.rows.flatMap(r=>r.points.map(p=>p.z)));
     const pitch=Math.max(2.4,ceiling)+.25;
-    parts.push({local,floor,areas,routes,walls,fixtures,pitch});
+    parts.push({local,floor,areas,routes,walls,fixtures,pitch,zones:zoneRows(data,local)});
    }
    if(requestId!==epoch||!pane.open)return;
    const aligned=align(parts);floors=parts.map((p,i)=>({...p,...aligned[i]}));storedRevision=revision;
    for(const p of floors)by('Floor').append(new Option(p.name,p.id));
    const hasVoids=floors.some(p=>p.areas.length);by('VoidRow').hidden=!hasVoids;by('VoidRow').style.display=hasVoids?'flex':'none';by('VoidLegend').hidden=!hasVoids;
    by('Voids').value='combined';by('Floor').value='';by('Gap').parentElement.style.display=floors.length>1?'flex':'none';by('Flush').parentElement.style.display=floors.length>1?'block':'none';
-   loading=false;request();
+   loading=false;sidebar();request();
   }catch(e){if(requestId===epoch){loading=false;floors=[];status.textContent=e.message||'Could not open stacked floors.';request();}}
  }
  function pointsRect(x1,y1,x2,y2,z){return [{x:x1,y:y1,z},{x:x2,y:y1,z},{x:x2,y:y2,z},{x:x1,y:y2,z}]}
@@ -44040,15 +44080,16 @@ const zsBuildingStack=(()=>{
   }
   function line(pts,f,colour,width=1,dashed=false){ctx.beginPath();pts.forEach((v,i)=>{const q=P(v,f);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)});ctx.lineWidth=width;ctx.strokeStyle=colour;ctx.setLineDash(dashed?[4,3]:[]);ctx.stroke();ctx.setLineDash([])}
   let deviceCount=0,routeCount=0,voidCount=0;
-  const translucent=!active&&gap<1;
+  const translucent=!active&&gap<1;const selected=floors.find(f=>f.id===focusFloor);const zone=selected?.zones.find(z=>z.id===focusZone);
   const labelPositions=[];
-  for(const f of vis){
+  for(const f of (selected&&!active?[...vis.filter(f=>f!==selected),selected]:vis)){
+   const ghost=!!selected&&f!==selected,zoneFocus=!!zone&&f===selected;ctx.save();ctx.globalAlpha=ghost?.18:zoneFocus?.46:1;
    const idx=floors.indexOf(f),col=floorColours[idx%floorColours.length],site=f.local,corners=pointsRect(0,0,site.w,site.h,0);
    for(let j=0;j<4;j++){const a=corners[j],b=corners[(j+1)%4];polygon([a,b,{...b,z:-.14},{...a,z:-.14}],f,'#55768899','#a1bdca55',.7);}
-   const q=polygon(corners,f,translucent?'#cfe7ed32':'#e3edf0',col,1.2);
+   const q=polygon(corners,f,translucent&&!selected?'#cfe7ed32':ghost?'#9dc5db55':col+'35',col,1.6);
    const im=texture(site.background,textureCache);
    if(im?.complete&&im.naturalWidth){
-    const [a,b,,d]=q;ctx.save();ctx.globalAlpha=translucent?.18:.85;
+    const [a,b,,d]=q;ctx.save();ctx.globalAlpha*=translucent&&!selected?.18:ghost?.35:.85;
     ctx.transform((b.x-a.x)/im.naturalWidth,(b.y-a.y)/im.naturalWidth,(d.x-a.x)/im.naturalHeight,(d.y-a.y)/im.naturalHeight,a.x,a.y);ctx.drawImage(im,0,0);ctx.restore();
    }
    slabs.push({id:f.id,polygon:q});
@@ -44077,26 +44118,35 @@ const zsBuildingStack=(()=>{
     if(voidMode==='normal'&&r.void||voidMode==='void'&&!r.void)continue;
     routeCount++;line(r.points,f,r.colour,Math.max(.85,Math.min(2.3,s*.055)),r.assumed);
    }
+   if(f.zones.length){
+    ctx.save();ctx.globalAlpha=ghost?.10:zoneFocus?1:.55;
+    for(const z of f.zones){
+     if(zoneFocus&&z!==zone)continue;
+     for(const poly of z.polys)polygon(poly,f,z.colour+(zoneFocus?'63':'19'),z.colour,zoneFocus?2.5:1);
+    }
+    ctx.restore();
+   }
    for(const item of [...f.fixtures].sort((a,b)=>depth(a.o)-depth(b.o))){
     if(voidMode==='normal'&&item.void||voidMode==='void'&&!item.void)continue;
     deviceCount++;
-    const {o,z}=item,at=P({...o,z},f),foot=P({...o,z:0},f),r=Math.max(2.7,Math.min(5.3,s*.12)),ink=typeof o.color==='string'?o.color:'#1c5266';
+    const {o,z}=item;ctx.globalAlpha=ghost?.18:zoneFocus?(insideZone(o,zone)?1:.17):1;const at=P({...o,z},f),foot=P({...o,z:0},f),r=Math.max(2.7,Math.min(5.3,s*.12)),ink=typeof o.color==='string'?o.color:'#1c5266';
     if(z>.1&&s>8){ctx.strokeStyle=ink+'99';ctx.lineWidth=.65;ctx.beginPath();ctx.moveTo(foot.x,foot.y);ctx.lineTo(at.x,at.y);ctx.stroke();}
     ctx.fillStyle=item.void?'#d6fff4':'#f6fbff';ctx.strokeStyle=item.void?'#058f85':ink;ctx.lineWidth=1.5;
     ctx.beginPath();ctx.arc(at.x,at.y,r,0,Math.PI*2);ctx.fill();ctx.stroke();
     if(s>12){const url=symbolGlyph(o),im=texture(url,keyMap);if(im?.complete&&im.naturalWidth){const side=r*3;ctx.drawImage(im,at.x-side/2,at.y-side/2,side,side);}}
    }
    // Label each storey at the front edge rather than inside the wall faces.
-   const front=q.reduce((a,b)=>b.y>a.y?b:a);labelPositions.push({x:front.x,y:front.y+14,name:f.name,col,idx});
+   const front=q.reduce((a,b)=>b.y>a.y?b:a);labelPositions.push({x:front.x,y:front.y+14,name:f.name,col,idx,ghost});ctx.restore();
   }
   ctx.font='600 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';for(const entry of labelPositions){
    const tw=Math.min(W-16,ctx.measureText(entry.name).width+18),x=Math.max(tw/2+5,Math.min(W-tw/2-5,entry.x)),y=Math.max(9,Math.min(H-10,entry.y));
-   ctx.fillStyle='#09212b';ctx.strokeStyle=entry.col;ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x-tw/2,y-9,tw,18,6);ctx.fill();ctx.stroke();
+   ctx.globalAlpha=entry.ghost?.45:1;ctx.fillStyle='#09212b';ctx.strokeStyle=entry.col;ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x-tw/2,y-9,tw,18,6);ctx.fill();ctx.stroke();
    ctx.fillStyle='#dcf4ef';ctx.fillText(entry.name,x,y,tw-6);
   }
+  ctx.globalAlpha=1;canvas.dataset.focusFloor=focusFloor;canvas.dataset.focusZone=focusZone;canvas.dataset.ghostFloors=String(selected?vis.filter(f=>f!==selected).length:0);canvas.dataset.focusZoneDevices=String(zone?selected.fixtures.filter(v=>insideZone(v.o,zone)&&(voidMode==='combined'||(voidMode==='void')===v.void)).length:0);
   canvas.dataset.visualGap=String(gap);canvas.dataset.floorCount=String(vis.length);canvas.dataset.deviceCount=String(deviceCount);canvas.dataset.routeCount=String(routeCount);canvas.dataset.voidCount=String(voidCount);canvas.dataset.voidHeights=vis.flatMap(f=>f.fixtures.filter(item=>item.void&&voidMode!=='normal').map(item=>item.z)).join(',');
   const uncertain=vis.some(f=>f.local.approx||/assumed|check on site/.test(f.alignment));
-  const details=vis.map(f=>f.name+': '+f.alignment+(f.local.approx?' (unscaled)':''));status.textContent=vis.length+' floor'+(vis.length===1?'':'s')+' · '+deviceCount+' devices · '+routeCount+' routes · '+(floors.length===1?'Single-storey preview. ':uncertain?'Alignment is illustrative. ':'Stair alignment checked. ')+details.join(' | ')+'. Storey spacing uses wall/ceiling clearances and is illustrative; no floor or cable data is changed.'+(vis.some(f=>f.routes.warning)?' Some circuit previews unavailable.':'');
+  const details=vis.map(f=>f.name+': '+f.alignment+(f.local.approx?' (unscaled)':''));status.textContent=(selected?'Focus: '+selected.name+(zone?' · '+zone.name+' · '+canvas.dataset.focusZoneDevices+' devices in drawn area':'')+' · Other floors ghosted. ':'')+vis.length+' floor'+(vis.length===1?'':'s')+' · '+deviceCount+' devices · '+routeCount+' routes · '+(floors.length===1?'Single-storey preview. ':uncertain?'Alignment is illustrative. ':'Stair alignment checked. ')+details.join(' | ')+'. Storey spacing uses wall/ceiling clearances and is illustrative; no floor or cable data is changed.'+(vis.some(f=>f.routes.warning)?' Some circuit previews unavailable.':'');
  }
  function reset(){az=-.65;tilt=.68;zoom=1;panX=panY=0;request()}
  function changeGap(value){by('Gap').value=String(value);by('GapValue').textContent=Number(value).toFixed(value%1?2:0)+' m';by('Flush').setAttribute('aria-pressed',String(value===0));by('Explode').setAttribute('aria-pressed',String(value>0));request()}
@@ -44116,7 +44166,7 @@ const zsBuildingStack=(()=>{
   if(!pointers.has(e.pointerId))return;const before=pointers.size,g=gesture;pointers.delete(e.pointerId);
   if(before===1&&g&&!g.moved&&e.type==='pointerup'){
    const r=canvas.getBoundingClientRect(),id=hitSlab(e.clientX-r.left,e.clientY-r.top);
-   if(id&&id!==by('Floor').value){by('Floor').value=id;reset();}
+   if(id&&id!==by('Floor').value){focusFloor=id;focusZone='';by('Floor').value='';sidebar();request();}
   }
   const c=center(pointers);gesture=c?{...c,az,tilt,zoom,panX,panY,moved:true}:null;
  }
@@ -44124,7 +44174,7 @@ const zsBuildingStack=(()=>{
  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=restrict(zoom*Math.exp(-e.deltaY*.0017),.45,4);request()},{passive:false});
  canvas.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-'].includes(e.key))return;e.preventDefault();if(e.key==='ArrowLeft')az-=.13;if(e.key==='ArrowRight')az+=.13;if(e.key==='ArrowUp')tilt=restrict(tilt+.08,.22,1.25);if(e.key==='ArrowDown')tilt=restrict(tilt-.08,.22,1.25);if(e.key==='+')zoom=restrict(zoom*1.2,.45,4);if(e.key==='-')zoom=restrict(zoom/1.2,.45,4);request()});
  by('Close').onclick=()=>pane.close();by('Fit').onclick=reset;by('Flush').onclick=()=>changeGap(0);by('Explode').onclick=()=>changeGap(12);
- by('Gap').oninput=()=>changeGap(Number(by('Gap').value));by('Floor').onchange=reset;by('Routes').onchange=by('Voids').onchange=request;
+ by('Gap').oninput=()=>changeGap(Number(by('Gap').value));by('Floor').onchange=()=>{focusFloor=focusZone='';sidebar();reset()};by('Routes').onchange=by('Voids').onchange=request;
  if(typeof ResizeObserver==='function')new ResizeObserver(request).observe(by('Stage'));
  pane.addEventListener('close',()=>{epoch++;loading=false;floors=[];slabs=[];pointers.clear();gesture=null;textureCache.clear();keyMap.clear();cancelAnimationFrame(frame);frame=0;if(launch.getClientRects().length)launch.focus({preventScroll:true})});
  d.addEventListener('close',()=>{if(pane.open)pane.close()});
