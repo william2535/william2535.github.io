@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "version": "1.8.6",
-  "buildId": "ec396ed08f44848598a2",
-  "cacheId": "b5a3abc7240a64b0c1a5",
-  "cacheName": "jobs-v3-b5a3abc7240a64b0c1a5",
+  "version": "1.8.7",
+  "buildId": "b3ec16a4ba0d1be27395",
+  "cacheId": "662311a24f92a23e739d",
+  "cacheName": "jobs-v3-662311a24f92a23e739d",
   "files": [
     {
       "path": "appearance-init.js",
@@ -26,23 +26,23 @@
       "bytes": 201041
     },
     {
-      "path": "assets/index-Cqs6bi4F.js",
-      "sha256": "dfed83f596542b28f5e38412316c935d6f441ca52a8a99ab664060b583e65dbc",
-      "bytes": 2348067
-    },
-    {
       "path": "assets/index-CsYwAZkc.css",
       "sha256": "3b140e3434cceba16b9691367b10b434c82807b3efc83b06b4a1ca37c7eb3916",
       "bytes": 416789
     },
     {
-      "path": "assets/index.es-iIMVrXIG.js",
-      "sha256": "fa7c3edd5ea982f569a44d503baa12c85fec5668087d05143bce157e1b2213f5",
+      "path": "assets/index-vSacVr7U.js",
+      "sha256": "2b8c59cf1c1ebc9c19b77362bfb720d0e35cf12df66b55dff30f4c759f161544",
+      "bytes": 2351717
+    },
+    {
+      "path": "assets/index.es-jcZOn3Br.js",
+      "sha256": "704f602153fb727b553e57d6f1f6888c54271072d65207d65488e8b14f1eb997",
       "bytes": 159128
     },
     {
-      "path": "assets/office-practice-BqvTguRQ.js",
-      "sha256": "491c62c32938bf46bfd5f0256b6b60682a671d1984d5eeb65086a1a7e41d1f6a",
+      "path": "assets/office-practice-BQlf0aXo.js",
+      "sha256": "48489fdb2eaf02deb46fa99a561ac48fd6e79b89db796faeda19f7291d0e39e0",
       "bytes": 14318
     },
     {
@@ -51,14 +51,14 @@
       "bytes": 31200
     },
     {
-      "path": "assets/toolbox-2siJR7dy.js",
-      "sha256": "2dfd83dc3b04cacf19a44f9a758a2c920d5714fdf34ba1e64c4a79edb9b424c0",
+      "path": "assets/toolbox-DyMz1PQU.js",
+      "sha256": "6907bfba8df80849505183e1c957924651ca9548a2eb9a123301ebc36d1cd689",
       "bytes": 403487
     },
     {
       "path": "demo.zonesketch.json",
-      "sha256": "1e099c81220ba94a5ffeb41c49bc348b07efdf2b4654c72517f8d5ad9ea66e8e",
-      "bytes": 105340
+      "sha256": "0b2c1c1f6fdbeed4aa549702122d950c8afa3ff41a1a82b50b1b5e719d666e62",
+      "bytes": 191903
     },
     {
       "path": "findr-logo.png",
@@ -87,7 +87,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "12aaa4723cf5d8e90481492715df5ed35f3b3ada5171e0b0676b2278c71c50dd",
+      "sha256": "f062291fc6be82e86dc81e05c9fb443242494010f4657b27c50be5402b607307",
       "bytes": 5990
     },
     {
