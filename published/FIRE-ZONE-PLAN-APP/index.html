@@ -43875,7 +43875,7 @@ function zsJoinedBuildingRenderer(glCanvas){
  let gl,program,available=false,buffers=[],geometryCount=0,modelFloorCount=0;
  const hex=(v,fallback='#a9b8c1')=>{v=/^#[a-f0-9]{6}$/i.test(v||'')?v:fallback;return [1,3,5].map(k=>parseInt(v.slice(k,k+2),16)/255)};
  try{
-  gl=glCanvas.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:true});
+  gl=glCanvas.getContext('webgl',{antialias:false,alpha:false,preserveDrawingBuffer:false,powerPreference:'high-performance'});
   if(!gl)return null;
   const shader=(type,src)=>{const a=gl.createShader(type);gl.shaderSource(a,src);gl.compileShader(a);if(!gl.getShaderParameter(a,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(a));return a};
   program=gl.createProgram();
@@ -44004,14 +44004,19 @@ function zsJoinedBuildingRenderer(glCanvas){
     }
     // Existing model furniture catalogue, not generic markers.
     for(const b of site.fuelBlocks||[]){
-     const x=b.x*site.w,y=b.y*site.h,out=bin('furniture',zoneAt(f.zones,{x,y}));
+     const x=b.x*site.w,y=b.y*site.h,zone=zoneAt(f.zones,{x,y}),out=bin('furniture',zone);
+     const proxy=bin('motion:furniture',zone),spec=loadTypes[b.type];
      furnitureParts(b,(dx,dy,z,w,d,h,col)=>solid(out,x+dx,y+dy,z,w,d,h,col));
+     const [w,d,h]=itemSize(b);solid(proxy,x,y,(b.level||0)*.5+h/2,w,d,h,spec.color||'#9c7651');
     }
     for(const item of equipmentList(site,true,clear)){
      const original=site.devices.find(o=>o.id===item.id),rec=f.fixtures.find(v=>v.o.id===item.id);
      if(rec?.void)item.z=rec.z;
      const zone=zoneAt(f.zones,original||item),out=bin(rec?.void?'voidDevice':'device',zone);
-     equipmentFaces(item,(rgb,n,poly)=>addPoly(out,poly,rgb.map(v=>v/255),n));
+     const bounds=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
+     equipmentFaces(item,(rgb,n,poly)=>{addPoly(out,poly,rgb.map(v=>v/255),n);for(const v of poly)for(let k=0;k<3;k++){bounds[k]=Math.min(bounds[k],v[k]);bounds[k+3]=Math.max(bounds[k+3],v[k])}});
+     if(bounds.every(Number.isFinite)){const [a,b,c,d,e,g]=bounds;solid(bin(rec?.void?'motion:voidDevice':'motion:device',zone),(a+d)/2,(b+e)/2,(c+g)/2,Math.max(.02,d-a),Math.max(.02,e-b),Math.max(.02,g-c),original?.color||'#dbe6e9')}
+
     }
     // Preserve explicit saved cable and pipe route coordinates.
     for(const r of f.routes.rows)for(let i=1;i<r.points.length;i++){
@@ -44050,7 +44055,7 @@ function zsJoinedBuildingRenderer(glCanvas){
  }
  function draw(p){
   if(!available||!buffers.length||gl.isContextLost())return false;
-  const {W,H,D,s,co,si,fo,up,xmin,xmax,ymin,ymax,panX,panY,vis,active,selected,zone,wire,voidMode,exterior}=p;
+  const {W,H,D,s,co,si,fo,up,xmin,xmax,ymin,ymax,panX,panY,vis,active,selected,zone,wire,voidMode,exterior,moving}=p;
   if(glCanvas.width!==Math.round(W*D)||glCanvas.height!==Math.round(H*D)){glCanvas.width=Math.round(W*D);glCanvas.height=Math.round(H*D)}
   gl.viewport(0,0,glCanvas.width,glCanvas.height);gl.clearColor(.034,.078,.11,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.useProgram(program);gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(col);
@@ -44062,20 +44067,24 @@ function zsJoinedBuildingRenderer(glCanvas){
   for(const b of buffers){
    if(!vis.includes(b.f))continue;
    const ghost=selected&&b.f!==selected,focused=zone&&b.f===selected;
-   const isVoid=b.kind==='voidRoute'||b.kind==='voidDevice'||b.kind==='voidArea';
-   if((b.kind==='route'||b.kind==='voidRoute')&&!wire)continue;
-   if(voidMode==='normal'&&isVoid||voidMode==='void'&&!isVoid&&!['slab','floor','zone'].includes(b.kind))continue;
-   if(b.kind==='zone'&&(!focused||b.zone!==zone.id))continue;
-   if(b.kind==='roof'&&(!exterior||selected||voidMode==='void'))continue;
-   if(b.kind==='ceiling'&&(!exterior||selected||voidMode==='void'))continue;
-   if(b.kind==='voidArea'&&voidMode==='normal')continue;
-   let alpha=ghost?(['slab','floor','ceiling','roof'].includes(b.kind)?.035:.055):1;
-   if(b.kind==='glass')alpha*=.40;
-   if(b.kind==='voidArea')alpha*=.12;
-   if(b.kind==='zone')alpha=.72;
-   if(!exterior&&!ghost&&b.kind==='wall')alpha*=selected?.28:.62;
-   if(focused&&['furniture','device','voidDevice'].includes(b.kind)&&b.zone!==zone.id)alpha*=.18;
-   if(focused&&['slab','floor','wall','route','voidRoute','stair','trim','door'].includes(b.kind))alpha*=.52;
+   const motion=b.kind.startsWith('motion:'),kind=motion?b.kind.slice(7):b.kind;
+   const detail=['furniture','device','voidDevice'].includes(kind);
+   if(detail&&!!motion!==!!moving)continue;
+   if(moving&&exterior&&!selected&&!active&&['furniture','device','voidDevice','route','voidRoute','stair'].includes(kind))continue;
+   const isVoid=kind==='voidRoute'||kind==='voidDevice'||kind==='voidArea';
+   if((kind==='route'||kind==='voidRoute')&&!wire)continue;
+   if(voidMode==='normal'&&isVoid||voidMode==='void'&&!isVoid&&!['slab','floor','zone'].includes(kind))continue;
+   if(kind==='zone'&&(!focused||b.zone!==zone.id))continue;
+   if(kind==='roof'&&(!exterior||selected||voidMode==='void'))continue;
+   if(kind==='ceiling'&&(!exterior||selected||voidMode==='void'))continue;
+   if(kind==='voidArea'&&voidMode==='normal')continue;
+   let alpha=ghost?(['slab','floor','ceiling','roof'].includes(kind)?.035:.055):1;
+   if(kind==='glass')alpha*=.40;
+   if(kind==='voidArea')alpha*=.12;
+   if(kind==='zone')alpha=.72;
+   if(!exterior&&!ghost&&kind==='wall')alpha*=selected?.28:.62;
+   if(focused&&['furniture','device','voidDevice'].includes(kind)&&b.zone!==zone.id)alpha*=.18;
+   if(focused&&['slab','floor','wall','route','voidRoute','stair','trim','door'].includes(kind))alpha*=.52;
    drawList.push({b,alpha});
   }
   // All opaque depth-tested first, then blended storeys, cutaway walls
@@ -44083,7 +44092,7 @@ function zsJoinedBuildingRenderer(glCanvas){
   const drawOne=({b,alpha})=>{gl.bindBuffer(gl.ARRAY_BUFFER,b.buffer);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.uniform3f(uniforms.offset,b.f.dx,b.f.dy,active?0:b.f.base);gl.uniform1f(uniforms.opacity,alpha);gl.drawArrays(gl.TRIANGLES,0,b.count)};
   gl.depthMask(true);for(const v of drawList.filter(v=>v.alpha>=.999))drawOne(v);
   gl.depthMask(false);for(const v of drawList.filter(v=>v.alpha<.999).sort((a,b)=>Number(a.b.f===selected)-Number(b.b.f===selected)||a.b.f.base-b.b.f.base||Number(a.b.kind==='zone')-Number(b.b.kind==='zone')))drawOne(v);gl.depthMask(true);
-  glCanvas.dataset.drawCalls=String(drawList.length);glCanvas.dataset.mode=exterior?'exterior':'cutaway';return true;
+  glCanvas.dataset.drawCalls=String(drawList.length);glCanvas.dataset.drawTriangles=String(drawList.reduce((n,r)=>n+r.b.count/3,0));glCanvas.dataset.moving=String(!!moving);glCanvas.dataset.mode=exterior?'exterior':'cutaway';return true;
  }
  glCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();available=false});
  return {prepare,draw,release};
@@ -44130,10 +44139,10 @@ const zsBuildingStack=(()=>{
  <label id="zsStackVoidRow" hidden>Ceiling <select id="zsStackVoids" aria-label="Ceiling void visibility"><option value="combined">Combined</option><option value="normal">Occupied space</option><option value="void">Void only</option></select></label>
  </div>
  <div id="zsStackWorkspace"><aside id="zsStackSidebar" aria-label="Floor and zone focus"></aside><div id="zsStackStage"><canvas id="zsStackMesh" aria-hidden="true"></canvas><canvas id="zsStackCanvas" role="img" aria-label="Rotatable assembled building · tap a floor to focus" tabindex="0"></canvas><div class="zsStackLegend">■ 3D structure &nbsp; ○ fitted devices<br><span style="color:#e8bb59">━</span> cable routes <span id="zsStackVoidLegend" hidden><br><span style="color:#6fe1d6">▱</span> ceiling void</span></div></div></div>
- <p id="zsStackStatus" role="status">Loading floor drawings…</p><footer><span>Drag to rotate · pinch to zoom · tap a floor to focus</span><button type="button" id="zsStackFit">Fit view</button></footer>`;
+ <p id="zsStackStatus" role="status">Loading floor drawings…</p><footer><span>One finger rotates · two fingers pan or pinch · tap to focus</span><button type="button" id="zsStackFit">Fit view</button></footer>`;
  document.body.append(pane);
  const by=id=>pane.querySelector('#zsStack'+id),canvas=by('Canvas'),ctx=canvas.getContext('2d'),status=by('Status');
- let floors=[],epoch=0,frame=0,az=-.65,tilt=.68,zoom=1,panX=0,panY=0,slabs=[],pointers=new Map(),gesture=null,storedRevision=null,loading=false,focusFloor="",focusZone="",exterior=true,joined=null,meshReady=false;
+ let floors=[],epoch=0,frame=0,az=-.61,tilt=defaultViewElevation,zoom=1,panX=0,panY=0,slabs=[],pointers=new Map(),gesture=null,storedRevision=null,loading=false,focusFloor="",focusZone="",exterior=true,joined=null,meshReady=false,usedGesture=false,gestureBlocked=false,wheelTimer=0,wheelMoving=false;
  const shell=value=>{exterior=!!value;by('Shell').textContent=exterior?'Exterior':'Cutaway';by('Shell').setAttribute('aria-pressed',String(exterior));request()};
  const floorColours=['#83c8c7','#a1c7ef','#c9b4e8','#edc691','#72caa9','#d79aa9'];
  const canOpen=()=>{const fs=state.floors||[];return fs.length>=2||Array.isArray(state.ceilingVoids)&&state.ceilingVoids.length>0||fs.some(f=>Array.isArray(f.data?.ceilingVoids)&&f.data.ceilingVoids.length>0)};
@@ -44284,7 +44293,8 @@ const zsBuildingStack=(()=>{
  }
  function pointsRect(x1,y1,x2,y2,z){return [{x:x1,y:y1,z},{x:x2,y:y1,z},{x:x2,y:y2,z},{x:x1,y:y2,z}]}
  function paint(){
-  const rect=canvas.getBoundingClientRect(),W=Math.max(1,rect.width),H=Math.max(1,rect.height),D=Math.min(window.devicePixelRatio||1,2);
+  const rect=canvas.getBoundingClientRect(),W=Math.max(1,rect.width),H=Math.max(1,rect.height),moving=fastMove&&(usedGesture&&pointers.size>0||wheelMoving);
+  const D=moving?Math.min(1,Math.sqrt(360000/Math.max(1,W*H))):Math.min(window.devicePixelRatio||1,1.5,Math.sqrt(1250000/Math.max(1,W*H)));
   if(canvas.width!==Math.round(W*D)||canvas.height!==Math.round(H*D)){canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);}
   ctx.setTransform(D,0,0,D,0,0);ctx.clearRect(0,0,W,H);slabs=[];
   if(!floors.length)return;
@@ -44306,7 +44316,7 @@ const zsBuildingStack=(()=>{
   let deviceCount=0,routeCount=0,voidCount=0;
   const translucent=!active&&gap<1;const selected=floors.find(f=>f.id===focusFloor);const zone=selected?.zones.find(z=>z.id===focusZone);
   const labelPositions=[];
-  const usingMesh=meshReady&&joined.draw({W,H,D,s,co,si,fo,up,xmin,xmax,ymin,ymax,panX,panY,vis,active,selected,zone,wire,voidMode,exterior});
+  const usingMesh=meshReady&&joined.draw({W,H,D,s,co,si,fo,up,xmin,xmax,ymin,ymax,panX,panY,vis,active,selected,zone,wire,voidMode,exterior,moving});
   by('Mesh').dataset.ready=String(!!usingMesh);canvas.dataset.renderMode=usingMesh?'mesh':'drawing-fallback';
   if(usingMesh){
    for(const f of vis){
@@ -44378,12 +44388,12 @@ const zsBuildingStack=(()=>{
    ctx.globalAlpha=entry.ghost?.45:1;ctx.fillStyle='#09212b';ctx.strokeStyle=entry.col;ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x-tw/2,y-9,tw,18,6);ctx.fill();ctx.stroke();
    ctx.fillStyle='#dcf4ef';ctx.fillText(entry.name,x,y,tw-6);
   }
-  ctx.globalAlpha=1;canvas.dataset.focusFloor=focusFloor;canvas.dataset.focusZone=focusZone;canvas.dataset.ghostFloors=String(selected?vis.filter(f=>f!==selected).length:0);canvas.dataset.focusZoneDevices=String(zone?selected.fixtures.filter(v=>insideZone(v.o,zone)&&(voidMode==='combined'||(voidMode==='void')===v.void)).length:0);
+  ctx.globalAlpha=1;canvas.dataset.yaw=String(az);canvas.dataset.tilt=String(tilt);canvas.dataset.zoom=String(zoom);canvas.dataset.panX=String(panX);canvas.dataset.panY=String(panY);canvas.dataset.focusFloor=focusFloor;canvas.dataset.focusZone=focusZone;canvas.dataset.ghostFloors=String(selected?vis.filter(f=>f!==selected).length:0);canvas.dataset.focusZoneDevices=String(zone?selected.fixtures.filter(v=>insideZone(v.o,zone)&&(voidMode==='combined'||(voidMode==='void')===v.void)).length:0);
   canvas.dataset.visualGap=String(gap);canvas.dataset.floorCount=String(vis.length);canvas.dataset.deviceCount=String(deviceCount);canvas.dataset.routeCount=String(routeCount);canvas.dataset.voidCount=String(voidCount);canvas.dataset.voidHeights=vis.flatMap(f=>f.fixtures.filter(item=>item.void&&voidMode!=='normal').map(item=>item.z)).join(',');
   const uncertain=vis.some(f=>f.local.approx||/assumed|check on site/.test(f.alignment));
-  const details=vis.map(f=>f.name+': '+f.alignment+(f.local.approx?' (unscaled)':''));status.textContent=(usingMesh?'3D mesh · ':'Drawing fallback (3D unavailable) · ')+(selected?'Focus: '+selected.name+(zone?' · '+zone.name+' · '+canvas.dataset.focusZoneDevices+' devices in drawn area':'')+' · Other floors ghosted. ':'')+vis.length+' floor'+(vis.length===1?'':'s')+' · '+deviceCount+' devices · '+routeCount+' routes · '+(floors.length===1?'Single-storey preview. ':uncertain?'Alignment is illustrative. ':'Stair alignment checked. ')+details.join(' | ')+'. Storeys use drawn walls and ceilings. Alignment, slab/roof thickness and stair flights are illustrative. No drawing data changed.'+(vis.some(f=>f.routes.warning)?' Some circuit previews unavailable.':'')+(vis.some(f=>f.routes.rows.some(r=>r.review)||f.fixtures.some(v=>v.review))?' · Void placement needs review; recorded geometry retained.':'');
+  const details=vis.map(f=>f.name+': '+f.alignment+(f.local.approx?' (unscaled)':''));const message=(usingMesh?'3D mesh · ':'Drawing fallback (3D unavailable) · ')+(selected?'Focus: '+selected.name+(zone?' · '+zone.name+' · '+canvas.dataset.focusZoneDevices+' devices in drawn area':'')+' · Other floors ghosted. ':'')+vis.length+' floor'+(vis.length===1?'':'s')+' · '+deviceCount+' devices · '+routeCount+' routes · '+(floors.length===1?'Single-storey preview. ':uncertain?'Alignment is illustrative. ':'Stair alignment checked. ')+details.join(' | ')+'. Storeys use drawn walls and ceilings. Alignment, slab/roof thickness and stair flights are illustrative. No drawing data changed.'+(vis.some(f=>f.routes.warning)?' Some circuit previews unavailable.':'')+(vis.some(f=>f.routes.rows.some(r=>r.review)||f.fixtures.some(v=>v.review))?' · Void placement needs review; recorded geometry retained.':'');if(status.textContent!==message)status.textContent=message;
  }
- function reset(){az=-.65;tilt=.68;zoom=1;panX=panY=0;request()}
+ function reset(){az=-.61;tilt=defaultViewElevation;zoom=1;panX=panY=0;request()}
  function changeGap(value){by('Gap').value=String(value);by('GapValue').textContent=Number(value).toFixed(value%1?2:0)+' m';by('Flush').setAttribute('aria-pressed',String(value===0));by('Explode').setAttribute('aria-pressed',String(value>0));request()}
  function hitSlab(x,y){
   for(const p of [...slabs].reverse()){
@@ -44393,25 +44403,74 @@ const zsBuildingStack=(()=>{
   }return '';
  }
  function center(p){const a=[...p.values()];return a.length===2?{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[1].x-a[0].x,a[1].y-a[0].y)}:a[0]||null}
- canvas.addEventListener('pointerdown',e=>{if(!floors.length||e.button!==0)return;canvas.setPointerCapture(e.pointerId);const p={x:e.clientX,y:e.clientY};pointers.set(e.pointerId,p);const c=center(pointers);gesture={x:c.x,y:c.y,d:c.d||0,az,tilt,zoom,panX,panY,moved:pointers.size>1};});
- canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId)||!gesture)return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const c=center(pointers),dx=c.x-gesture.x,dy=c.y-gesture.y;if(Math.hypot(dx,dy)>5)gesture.moved=true;
-  if(pointers.size===1){az=gesture.az+dx*.008;tilt=restrict(gesture.tilt-dy*.005,.22,1.25);}
-  else{gesture.moved=true;zoom=restrict(gesture.zoom*c.d/Math.max(10,gesture.d),.45,4);panX=gesture.panX+dx;panY=gesture.panY+dy}request();});
- function end(e){
-  if(!pointers.has(e.pointerId))return;const before=pointers.size,g=gesture;pointers.delete(e.pointerId);
-  if(before===1&&g&&!g.moved&&e.type==='pointerup'){
-   const r=canvas.getBoundingClientRect(),id=hitSlab(e.clientX-r.left,e.clientY-r.top);
-   if(id&&id!==by('Floor').value){focusFloor=id;focusZone='';shell(false);by('Floor').value='';sidebar();request();}
+ function clampPan(){
+  const r=canvas.getBoundingClientRect(),mx=r.width*((zoom-1)/2+.24),my=r.height*((zoom-1)/2+.36);
+  panX=restrict(panX,-mx,mx);panY=restrict(panY,-my,my);
+ }
+ function startGesture(){
+  const c=center(pointers),r=canvas.getBoundingClientRect();
+  gesture=c?{x:c.x,y:c.y,d:Math.max(1,c.d||1),az,tilt,zoom,panX,panY,originX:r.left+r.width/2,originY:r.top+r.height/2,scaling:false}:null;
+ }
+ function cancelPointers(){
+  for(const id of pointers.keys())try{canvas.releasePointerCapture(id)}catch(_){}
+  pointers.clear();gesture=null;gestureBlocked=false;usedGesture=false;request();
+ }
+ canvas.addEventListener('pointerdown',e=>{
+  if(!floors.length||e.button!==0||pointers.size>=2)return;
+  if(e.isPrimary&&pointers.size&&!pointers.has(e.pointerId))cancelPointers();
+  if(!pointers.size){usedGesture=false;gestureBlocked=false}
+  try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});startGesture();
+  if(pointers.size===2)usedGesture=true;
+ });
+ function updateStackGesture(){
+  if(!gesture||gestureBlocked)return;
+  const c=center(pointers);if(!c)return;
+  const dx=c.x-gesture.x,dy=c.y-gesture.y;
+  if(pointers.size===1){
+   if(!usedGesture&&Math.hypot(dx,dy)<=5)return;
+   usedGesture=true;az=orbitYaw(gesture.az,dx);tilt=restrict(gesture.tilt+dy*.007,14*rad,77*rad);
+  }else if(pointers.size===2){
+   const travel=Math.hypot(dx,dy),spread=Math.abs(c.d-gesture.d);
+   if(!gesture.scaling)gesture.scaling=spread>=Math.max(9,gesture.d*.08,travel*.62);
+   zoom=restrict(gesture.scaling?gesture.zoom*c.d/gesture.d:gesture.zoom,1,6);
+   const ratio=zoom/gesture.zoom;
+   panX=c.x-gesture.originX-(gesture.x-gesture.originX-gesture.panX)*ratio;
+   panY=c.y-gesture.originY-(gesture.y-gesture.originY-gesture.panY)*ratio;
+   clampPan();
   }
-  const c=center(pointers);gesture=c?{...c,az,tilt,zoom,panX,panY,moved:true}:null;
+  request();
+ }
+ canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});updateStackGesture()});
+ function end(e){
+  if(!pointers.has(e.pointerId))return;
+  const wasTap=e.type==='pointerup'&&!usedGesture&&!gestureBlocked&&pointers.size===1&&gesture&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)<=5;
+  if(e.type==='pointerup'&&usedGesture&&!gestureBlocked){pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});updateStackGesture()}
+  pointers.delete(e.pointerId);
+  if(wasTap){
+   const r=canvas.getBoundingClientRect(),id=hitSlab(e.clientX-r.left,e.clientY-r.top);
+   if(id&&id!==by('Floor').value){focusFloor=id;focusZone='';shell(false);by('Floor').value='';sidebar();}
+  }
+  // Match main 3D: lifting one finger after a pinch never starts an orbit.
+  // Restore detail only once the whole gesture has finished.
+  gesture=null;gestureBlocked=pointers.size>0;
+  if(!pointers.size)usedGesture=false;
+  request();
  }
  for(const k of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(k,end);
- canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=restrict(zoom*Math.exp(-e.deltaY*.0017),.45,4);request()},{passive:false});
- canvas.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-'].includes(e.key))return;e.preventDefault();if(e.key==='ArrowLeft')az-=.13;if(e.key==='ArrowRight')az+=.13;if(e.key==='ArrowUp')tilt=restrict(tilt+.08,.22,1.25);if(e.key==='ArrowDown')tilt=restrict(tilt-.08,.22,1.25);if(e.key==='+')zoom=restrict(zoom*1.2,.45,4);if(e.key==='-')zoom=restrict(zoom/1.2,.45,4);request()});
+ window.addEventListener('blur',()=>{if(pane.open)cancelPointers()});
+ canvas.addEventListener('wheel',e=>{
+  e.preventDefault();if(!floors.length)return;
+  const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left-rect.width/2,y=e.clientY-rect.top-rect.height/2,old=zoom;
+  zoom=restrict(zoom*Math.exp(-e.deltaY*.0017),1,6);
+  panX=x-(x-panX)*zoom/old;panY=y-(y-panY)*zoom/old;clampPan();
+  wheelMoving=true;clearTimeout(wheelTimer);wheelTimer=setTimeout(()=>{wheelMoving=false;request()},120);request();
+ },{passive:false});
+ canvas.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-'].includes(e.key))return;e.preventDefault();if(e.key==='ArrowLeft')az-=.24;if(e.key==='ArrowRight')az+=.24;if(e.key==='ArrowUp')tilt=restrict(tilt+.08,14*rad,77*rad);if(e.key==='ArrowDown')tilt=restrict(tilt-.08,14*rad,77*rad);if(e.key==='+')zoom=restrict(zoom*1.2,1,6);if(e.key==='-')zoom=restrict(zoom/1.2,1,6);clampPan();request()});
  by('Close').onclick=()=>pane.close();by('Fit').onclick=reset;by('Flush').onclick=()=>{changeGap(0);if(!focusFloor)shell(true)};by('Explode').onclick=()=>{changeGap(12);shell(false)};by('Shell').onclick=()=>{if(!exterior){focusFloor=focusZone='';by('Floor').value='';sidebar()}shell(!exterior)};
  by('Gap').oninput=()=>changeGap(Number(by('Gap').value));by('Floor').onchange=()=>{focusFloor=focusZone='';if(by('Floor').value)shell(false);sidebar();reset()};by('Routes').onchange=request;by('Voids').onchange=()=>{if(by('Voids').value==='void')shell(false);request()};
  if(typeof ResizeObserver==='function')new ResizeObserver(request).observe(by('Stage'));
- pane.addEventListener('close',()=>{epoch++;loading=false;floors=[];slabs=[];meshReady=false;joined?.release();by('Mesh').dataset.ready='false';pointers.clear();gesture=null;textureCache.clear();keyMap.clear();cancelAnimationFrame(frame);frame=0;if(launch.getClientRects().length)launch.focus({preventScroll:true})});
+ pane.addEventListener('close',()=>{epoch++;loading=false;floors=[];slabs=[];meshReady=false;joined?.release();by('Mesh').dataset.ready='false';pointers.clear();gesture=null;usedGesture=gestureBlocked=wheelMoving=false;clearTimeout(wheelTimer);textureCache.clear();keyMap.clear();cancelAnimationFrame(frame);frame=0;if(launch.getClientRects().length)launch.focus({preventScroll:true})});
  d.addEventListener('close',()=>{if(pane.open)pane.close()});
  launch.onclick=()=>{
   if(model?.demo||!currentProject||!canOpen())return;
