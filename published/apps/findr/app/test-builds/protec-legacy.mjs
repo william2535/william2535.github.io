@@ -100,7 +100,7 @@ export function press(s,key){
    return {...s,lamps:s.lamps>=max?0:s.lamps+1,message:s.lamps>=max?'Lamp preview complete; prior indicators restored.':'Accelerated visual lamp preview.'};
  }
  if(key==='accept'||key==='mute'){
-   if(c.model!=='6400'&&!s.access)return {...s,message:'Enter the fictional FINDR practice code first.'};
+   if(c.model==='3504'&&!s.access)return {...s,message:'Enter the fictional FINDR practice code first.'};
    return {...s,ack:true,message:'Fictional buzzer acknowledged; the underlying indication stays visible.'};
  }
  if(['sound','silence','reset'].includes(key)){
@@ -133,7 +133,7 @@ function conventionalIndicators(s){
  if(c.model==='3504')all=all.filter(x=>x.id!=='mcp');
  const lit=new Set(['power',...(s.access?['access']:[])]);
  const flash=new Set();
- if(isFire(s)){lit.add('general-fire');lit.add('fire-2');flash.add('fire-2');if(s.scene==='mcp'&&c.model==='3308')lit.add('mcp');}
+ if(isFire(s)){lit.add('general-fire');lit.add('fire-2');if(c.model!=='3308'||!s.ack)flash.add('fire-2');if(s.scene==='mcp'&&c.model==='3308')lit.add('mcp');}
  if(s.scene==='fault'){lit.add('fault');lit.add('zone-3');flash.add('zone-3');}
  if(s.scene==='supply'){lit.add('fault');lit.add('power-fault');}
  if(s.scene==='test'){lit.add('test');lit.add('zone-1');}
@@ -160,7 +160,7 @@ export function view(s){
  return {title:lines[0],lines,options,selected,indicators:[{id:'power',label:'Power',color:'green',active:true},{id:'fire',label:'Fire',color:'red',active:isFire(s)},{id:'fault',label:'Fault',color:'amber',active:isFault(s)},{id:'disabled',label:'Disablement',color:'amber',active:s.scene==='disabled'}],note:s.message||'Fictional DCN. Report navigation only; unsupported system-control options are clearly marked.'};
 }
 export const protecTrainers=Object.freeze(Object.entries(config).map(([id,c])=>({
- id,title:c.title,category:'Fire',packId:'protec-fire',fascia:'protec-experimental-legacy',illustration:id+'-training.svg',image:id+'-training.svg',scope:c.scope,source:{title:c.edition,url:c.source},
+ id,menuMapId:id,title:c.title,category:'Fire',packId:'protec-fire',fascia:'protec-experimental-legacy',illustration:id+'-training.svg',image:id+'-training.svg',scope:c.scope,source:{title:c.edition,url:c.source},
  controls:keys(c.model).map(k=>({id:k,label:k})),
  workflows:c.workflows.map(([label,pdfPage,description])=>({label,pdfPage,description,sourceUrl:c.model==='3504'?c.source+'?page='+pdfPage:c.source+'#page='+pdfPage})),
  initialState:()=>initialState(id),press,view,
@@ -184,7 +184,7 @@ function face6400(s,v){
 export function renderProtec(content,t){
  let state=initialState(t.id),timer;
  const c=config[t.id], docs=t.workflows.map(w=>'<li><strong>'+esc(w.label)+'</strong><p>'+esc(w.description)+'</p><a href="'+esc(w.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Manual p. '+w.pdfPage+'</a></li>').join('');
- content.innerHTML='<div class="nav"><a class="button" href="#builds">← All test builds</a><a class="button" href="../#pack/protec-fire">Open manual pack</a></div><p class="eyebrow">EXPERIMENTAL · FIRE · OFFLINE PRACTICE</p><h1>'+esc(t.title)+'</h1><p class="intro">'+esc(t.scope)+'</p><div class="prx-trainer"><div class="prx-panel" aria-label="Interactive fictional panel"></div><div class="prx-instructions"><p class="eyebrow">FINDR ONLY · FICTIONAL ACCESS</p><p>Practice code <kbd>'+esc(c.code)+'</kbd> (not a real panel code). '+(c.model==='6400'?'Use the display options, choose security code, then open Display Events.':'Use the numbered fascia keys. The simulated code unlocks only the visual lamp check and acknowledgement.')+'</p><p class="prx-feedback" role="status" aria-live="polite"></p></div><div class="demo"><p class="eyebrow">FINDR SCENARIOS · NO CONNECTION TO REAL EQUIPMENT</p><div class="prx-scenarios">'+examplesFor(t.id).map(k=>'<button type="button" data-prx-key="scenario:'+k+'">'+esc(({normal:'Normal',detector:c.model==='6400'?'Multiple active fires':'Detector fire',mcp:'Manual call point',fault:'Zone / device fault',supply:'Supply fault',test:'Test indication',disabled:'Existing disablement'})[k])+'</button>').join('')+'</div></div></div><section class="scope"><h2>Practice and evidence</h2><p>Experimental front-panel illustration. No hardware, actual codes or outputs; configuration and other unverified functions are not simulated. Always use current manufacturer instructions and authorised procedures on site.</p><ol class="source-list">'+docs+'</ol><p><a href="'+esc(c.source)+'" target="_blank" rel="noopener noreferrer">'+esc(c.edition)+'</a></p></section>';
+ content.innerHTML='<div class="nav"><a class="button" href="#builds">← All test builds</a><a class="button" href="../#pack/protec-fire">Open manual pack</a><a class="button" href="../#menus/'+esc(t.id)+'">Menu map →</a></div><p class="eyebrow">EXPERIMENTAL · FIRE · OFFLINE PRACTICE</p><h1>'+esc(t.title)+'</h1><p class="intro">'+esc(t.scope)+'</p><div class="prx-trainer"><div class="prx-panel" aria-label="Interactive fictional panel"></div><div class="prx-instructions"><p class="eyebrow">FINDR ONLY · FICTIONAL ACCESS</p><p>Practice code <kbd>'+esc(c.code)+'</kbd> (not a real panel code). '+(c.model==='6400'?'Use the display options, choose security code, then open Display Events.':c.model==='3308'?'Mute Buzzer works in general-user practice. Enter the fictional code on the number keys for the visual lamp check.':'Use the numbered fascia keys. The fictional code unlocks the visual lamp check and sample acknowledgement.')+'</p><p class="prx-feedback" role="status" aria-live="polite"></p></div><div class="demo"><p class="eyebrow">FINDR SCENARIOS · NO CONNECTION TO REAL EQUIPMENT</p><div class="prx-scenarios">'+examplesFor(t.id).map(k=>'<button type="button" data-prx-key="scenario:'+k+'">'+esc(({normal:'Normal',detector:c.model==='6400'?'Multiple active fires':'Detector fire',mcp:'Manual call point',fault:'Zone / device fault',supply:'Supply fault',test:'Test indication',disabled:'Existing disablement'})[k])+'</button>').join('')+'</div></div></div><section class="scope"><h2>Practice and evidence</h2><p>Experimental front-panel illustration. No hardware, actual codes or outputs; configuration and other unverified functions are not simulated. Always use current manufacturer instructions and authorised procedures on site.</p><ol class="source-list">'+docs+'</ol><p><a href="'+esc(c.source)+'" target="_blank" rel="noopener noreferrer">'+esc(c.edition)+'</a></p></section>';
  const panel=content.querySelector('.prx-panel'),feedback=content.querySelector('.prx-feedback');
  function paint(focusKey){
    const v=view(state);panel.innerHTML=c.model==='3308'?face3300(state,v):c.model==='3504'?face3504(state,v):face6400(state,v);

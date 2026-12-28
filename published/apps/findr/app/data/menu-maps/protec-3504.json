@@ -1,0 +1,1099 @@
+{
+  "schemaVersion": 1,
+  "profileId": "protec-3504",
+  "title": "Protec 3500 · 3504",
+  "baseline": "N93-585-83 Issue 2 AB · N93-586-84 Issue 04 AB",
+  "scope": "Four-zone conventional 3504 family. Grouping follows its paired LEDs and manufacturer 3500 user and engineer documentation, rather than inventing LCD screens. The original fascia illustration is family-based; 3502/3508 variants are not represented.",
+  "panelModels": [
+    "Protec 3504",
+    "Protec 3500 series (4-zone)"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "user",
+      "title": "3500 User Manual",
+      "publisher": "Protec Fire Detection",
+      "edition": "N 93-585-83 Issue 2 AB (2015)",
+      "url": "https://www.manualslib.com/manual/1440224/Protec-3500.html",
+      "totalPdfPages": 25,
+      "pageNumbering": "One-based printed page; archived manufacturer edition.",
+      "pageQuery": true
+    },
+    {
+      "id": "install",
+      "title": "3500 Installation and Commissioning Manual",
+      "publisher": "Protec Fire Detection",
+      "edition": "N93-586-84 Issue 04 AB (2015)",
+      "url": "https://www.luckinslive.com/data/e7a0a23d-2185-401e-be6f-07393db4d29b/7c34ad1e-078b-434b-b11d-c98e77658c2e.PDF",
+      "totalPdfPages": 32,
+      "pageNumbering": "One-based printed page; archived manufacturer edition."
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "LED-based conventional fascia, not an LCD menu hierarchy. The headings group related controls and source-documented options. Manual section numbers are not key codes.",
+    "examples": [],
+    "caveats": [
+      "Training credentials are fictional and not listed as manufacturer codes.",
+      "Configuration and output changes are references only; no live control or real access procedure is provided."
+    ]
+  },
+  "navigation": [
+    {
+      "keys": "Numbered navigation keys",
+      "action": "In FINDR only, use the clearly marked fictional code, then the supported visual lamp preview."
+    },
+    {
+      "keys": "Mute Buzzer",
+      "action": "Acknowledge a sample status in fictional Level 2 without clearing its underlying fault."
+    },
+    {
+      "keys": "Return key",
+      "action": "Leave the fictional access context."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "access",
+      "parentId": null,
+      "label": "Access levels and physical controls",
+      "kind": "menu",
+      "order": 1,
+      "summary": "General and authorised user levels; installation manual separately identifies engineer and cover-removed access.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Source reference grouping, not a separate panel screen",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 8,
+          "printedPage": "8"
+        }
+      ]
+    },
+    {
+      "id": "level1",
+      "parentId": "access",
+      "label": "Access Level 1 · General user",
+      "kind": "status",
+      "order": 2,
+      "summary": "Read the sample panel state; no access code is required to recognise indicators.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "General user · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 8,
+          "printedPage": "8"
+        }
+      ]
+    },
+    {
+      "id": "level2",
+      "parentId": "access",
+      "label": "Access Level 2 · Authorised user",
+      "kind": "status",
+      "order": 3,
+      "summary": "FINDR-only credential enables the visual lamp test and sample acknowledgement.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional authorised access",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 8,
+          "printedPage": "8"
+        }
+      ]
+    },
+    {
+      "id": "level3",
+      "parentId": "access",
+      "label": "Access Level 3 · Engineer controls",
+      "kind": "reference",
+      "order": 4,
+      "summary": "Installation edition describes engineer-authorised programming topics. No actual credentials or state-changing key sequences.",
+      "aliases": [
+        "engineer menu",
+        "commissioning"
+      ],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · no live operation",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "level4",
+      "parentId": "access",
+      "label": "Access Level 4 · cover removed",
+      "kind": "reference",
+      "order": 5,
+      "summary": "Hardware-link configuration reference; does not correspond to an interactive menu in the trainer.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · no live operation",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "mute",
+      "parentId": "access",
+      "label": "Mute Buzzer / accept",
+      "kind": "command",
+      "order": 6,
+      "summary": "Acknowledge the example buzzer only after entering hypothetical FINDR Level 2. The fault remains indicated.",
+      "aliases": [
+        "buzzer mute",
+        "accept fault"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Fictional Level 2",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "sound",
+      "parentId": "access",
+      "label": "Sound Alarms",
+      "kind": "command",
+      "order": 7,
+      "summary": "Recognise the physical control; external outputs and real reset are not simulated.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · no live operation",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 9,
+          "printedPage": "9"
+        }
+      ]
+    },
+    {
+      "id": "silence",
+      "parentId": "access",
+      "label": "Silence Alarms",
+      "kind": "command",
+      "order": 8,
+      "summary": "Recognise the physical control; external outputs and real reset are not simulated.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · no live operation",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 9,
+          "printedPage": "9"
+        }
+      ]
+    },
+    {
+      "id": "reset",
+      "parentId": "access",
+      "label": "Reset Panel",
+      "kind": "command",
+      "order": 9,
+      "summary": "Recognise the physical control; external outputs and real reset are not simulated.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · no live operation",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 9,
+          "printedPage": "9"
+        }
+      ]
+    },
+    {
+      "id": "status",
+      "parentId": null,
+      "label": "Paired zone and common status lamps",
+      "kind": "menu",
+      "order": 10,
+      "summary": "Read the general indication and its associated paired zone lamp together.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Source reference grouping, not a separate panel screen",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 9,
+          "printedPage": "9"
+        }
+      ]
+    },
+    {
+      "id": "general-fire",
+      "parentId": "status",
+      "label": "General Fire",
+      "kind": "status",
+      "order": 11,
+      "summary": "Common fire indicator in the synthetic alarm sample.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "General user · recognition practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "zone-fire",
+      "parentId": "status",
+      "label": "Zone fire indication",
+      "kind": "status",
+      "order": 12,
+      "summary": "Red zone lamp; the sample zone identifies the alarm location.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "General user · recognition practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "zone-fault",
+      "parentId": "status",
+      "label": "Zone fault indication",
+      "kind": "status",
+      "order": 13,
+      "summary": "Flashing yellow zone lamp accompanied by the common fault indicator.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "General user · recognition practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "general-fault",
+      "parentId": "status",
+      "label": "General Fault",
+      "kind": "status",
+      "order": 14,
+      "summary": "Common warning which remains after simulated acknowledgement.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "General user · recognition practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "system-fault",
+      "parentId": "status",
+      "label": "System Fault",
+      "kind": "status",
+      "order": 15,
+      "summary": "Separate latched system indicator in the manual; detailed clearing is not simulated.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented status reference",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "alarm-fault",
+      "parentId": "status",
+      "label": "Alarm Fault",
+      "kind": "status",
+      "order": 16,
+      "summary": "Monitored alarm circuit fault indication.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented status reference",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "supply-fault",
+      "parentId": "status",
+      "label": "Power Fault / supply fault",
+      "kind": "status",
+      "order": 17,
+      "summary": "Example supply fault and common Fault lamps.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "General user · recognition practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "aux-fault",
+      "parentId": "status",
+      "label": "Aux Supply Fault",
+      "kind": "status",
+      "order": 18,
+      "summary": "Auxiliary supply fault indicator; no physical electrical diagnosis.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented status reference",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "zone-disabled",
+      "parentId": "status",
+      "label": "Zone disablement status",
+      "kind": "status",
+      "order": 19,
+      "summary": "Already-disabled sample zone illuminates a steady yellow lamp and common Disablement.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "General user · recognition practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "alarm-disabled",
+      "parentId": "status",
+      "label": "Alarms Disabled",
+      "kind": "status",
+      "order": 20,
+      "summary": "Documented output status, not an output action.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented status reference",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "zone-test",
+      "parentId": "status",
+      "label": "General Test / zone test status",
+      "kind": "status",
+      "order": 21,
+      "summary": "An already-in-test synthetic zone with steady yellow zone indicator and common Test.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "General user · recognition practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "power",
+      "parentId": "status",
+      "label": "Power",
+      "kind": "status",
+      "order": 22,
+      "summary": "Green power indication in the normal example.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "General user · recognition practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "outputs-delayed",
+      "parentId": "status",
+      "label": "Outputs Delayed",
+      "kind": "status",
+      "order": 23,
+      "summary": "Configured delay indicator; timing and output logic not simulated.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented status reference",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "access-indicator",
+      "parentId": "status",
+      "label": "Access Level indicator",
+      "kind": "status",
+      "order": 24,
+      "summary": "Steady indicator in simulated Level 2; actual engineer-access behaviour not implemented.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "General user · recognition practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "alarm-response",
+      "parentId": null,
+      "label": "Alarm response references",
+      "kind": "menu",
+      "order": 25,
+      "summary": "The 3500 distinguishes detection source in its behaviour but the trainer only shows the example zone alarm.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Source reference grouping, not a separate panel screen",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 12,
+          "printedPage": "12"
+        }
+      ]
+    },
+    {
+      "id": "automatic",
+      "parentId": "alarm-response",
+      "label": "Automatic detector activation",
+      "kind": "reference",
+      "order": 26,
+      "summary": "Reference for programmed response to detection.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · no live operation",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 12,
+          "printedPage": "12"
+        }
+      ]
+    },
+    {
+      "id": "manual",
+      "parentId": "alarm-response",
+      "label": "Manual call point activation",
+      "kind": "reference",
+      "order": 27,
+      "summary": "Source describes differences in output response; the sample does not claim to reproduce cause-and-effect timing.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · no live operation",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 12,
+          "printedPage": "12"
+        }
+      ]
+    },
+    {
+      "id": "coincidence",
+      "parentId": "alarm-response",
+      "label": "Coincidence activation",
+      "kind": "reference",
+      "order": 28,
+      "summary": "Programme-dependent response reference.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · no live operation",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 12,
+          "printedPage": "12"
+        }
+      ]
+    },
+    {
+      "id": "new-zone",
+      "parentId": "alarm-response",
+      "label": "New zone in alarm",
+      "kind": "reference",
+      "order": 29,
+      "summary": "Documented response to an additional zone, not simulated as an output sequence.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · no live operation",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 12,
+          "printedPage": "12"
+        }
+      ]
+    },
+    {
+      "id": "delays",
+      "parentId": "alarm-response",
+      "label": "System delays",
+      "kind": "reference",
+      "order": 30,
+      "summary": "Configuration-dependent timing reference.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · no live operation",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 12,
+          "printedPage": "12"
+        }
+      ]
+    },
+    {
+      "id": "user-options",
+      "parentId": null,
+      "label": "Level 2 user options",
+      "kind": "menu",
+      "order": 31,
+      "summary": "Documented panel option topics. Only lamp preview and recognition are simulated.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Source reference grouping, not a separate panel screen",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 14,
+          "printedPage": "14"
+        }
+      ]
+    },
+    {
+      "id": "zone-alarm-program",
+      "parentId": "user-options",
+      "label": "Zone and alarm circuit disablements",
+      "kind": "setting",
+      "order": 32,
+      "summary": "Configuration topic; no executable route for disabling detection or alarms.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Authorised user · reference-only",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 14,
+          "printedPage": "14"
+        }
+      ]
+    },
+    {
+      "id": "weekly-test",
+      "parentId": "user-options",
+      "label": "Weekly test mode",
+      "kind": "setting",
+      "order": 33,
+      "summary": "Documented test option. The simulator only shows an existing test indication.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Authorised user · reference-only",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 14,
+          "printedPage": "14"
+        }
+      ]
+    },
+    {
+      "id": "clear-system-fault",
+      "parentId": "user-options",
+      "label": "Clear system faults",
+      "kind": "command",
+      "order": 34,
+      "summary": "Documented action; not a simulated live reset or fault repair.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Authorised user · reference-only",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 15,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "lamp-test",
+      "parentId": "user-options",
+      "label": "Testing indicators and internal buzzer",
+      "kind": "command",
+      "order": 35,
+      "summary": "FINDR-only simultaneous visual lamp preview; prior indication returns without changing any field equipment.",
+      "aliases": [
+        "lamp test",
+        "indicator test",
+        "display test"
+      ],
+      "simulationStatus": "implemented",
+      "access": "FINDR-only Level 2",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 15,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "commissioning",
+      "parentId": null,
+      "label": "Engineer commissioning reference",
+      "kind": "menu",
+      "order": 36,
+      "summary": "Installation documentation contains settings that require authorisation and verification; this is a reference index.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Source reference grouping, not a separate panel screen",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "internal-buzzer-setting",
+      "parentId": "commissioning",
+      "label": "Internal buzzer configuration",
+      "kind": "setting",
+      "order": 37,
+      "summary": "Documented engineer configuration topic.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Engineer / cover-removed · reference-only",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "alarm-activation-type",
+      "parentId": "commissioning",
+      "label": "Alarm activation type",
+      "kind": "setting",
+      "order": 38,
+      "summary": "Pulsed/continuous output behaviour reference, not performed.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Engineer / cover-removed · reference-only",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "non-latching",
+      "parentId": "commissioning",
+      "label": "Non-latching zone operation",
+      "kind": "setting",
+      "order": 39,
+      "summary": "Zone latching reference.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Engineer / cover-removed · reference-only",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "zone-test-program",
+      "parentId": "commissioning",
+      "label": "Programming zones into test mode",
+      "kind": "setting",
+      "order": 40,
+      "summary": "Engineer test selection reference.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Engineer / cover-removed · reference-only",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "delayed-output",
+      "parentId": "commissioning",
+      "label": "Alarm output activation delay",
+      "kind": "setting",
+      "order": 41,
+      "summary": "Configuration-dependent delay reference.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Engineer / cover-removed · reference-only",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "double-knock",
+      "parentId": "commissioning",
+      "label": "Coincidence (double knock) zones",
+      "kind": "setting",
+      "order": 42,
+      "summary": "Zone relationship topic.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Engineer / cover-removed · reference-only",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 24,
+          "printedPage": "24"
+        }
+      ]
+    },
+    {
+      "id": "contact-state",
+      "parentId": "commissioning",
+      "label": "Volt-free contact normal state",
+      "kind": "setting",
+      "order": 43,
+      "summary": "Hardware configuration reference.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Engineer / cover-removed · reference-only",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 25,
+          "printedPage": "25"
+        }
+      ]
+    },
+    {
+      "id": "trigger-source",
+      "parentId": "commissioning",
+      "label": "Alarm output trigger source",
+      "kind": "setting",
+      "order": 44,
+      "summary": "Configured output response reference.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Engineer / cover-removed · reference-only",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 25,
+          "printedPage": "25"
+        }
+      ]
+    },
+    {
+      "id": "eol",
+      "parentId": "commissioning",
+      "label": "Detection circuit end-of-line type",
+      "kind": "setting",
+      "order": 45,
+      "summary": "Circuit type reference.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Engineer / cover-removed · reference-only",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 25,
+          "printedPage": "25"
+        }
+      ]
+    },
+    {
+      "id": "optional-controller",
+      "parentId": null,
+      "label": "Optional fire brigade controller",
+      "kind": "menu",
+      "order": 46,
+      "summary": "Separate accessory, not the 3504 main fascia in FINDR.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Source reference grouping, not a separate panel screen",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "optional-buzzer",
+      "parentId": "optional-controller",
+      "label": "Buzzer control",
+      "kind": "reference",
+      "order": 47,
+      "summary": "Accessory control reference.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · no live operation",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "optional-silence",
+      "parentId": "optional-controller",
+      "label": "Alarm silence control",
+      "kind": "reference",
+      "order": 48,
+      "summary": "Accessory control reference.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · no live operation",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "optional-reset",
+      "parentId": "optional-controller",
+      "label": "Reset control",
+      "kind": "reference",
+      "order": 49,
+      "summary": "Accessory control reference.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · no live operation",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "optional-disable",
+      "parentId": "optional-controller",
+      "label": "Disable control",
+      "kind": "reference",
+      "order": 50,
+      "summary": "Accessory control reference only, no live operation.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · no live operation",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "records",
+      "parentId": null,
+      "label": "Setup and event records",
+      "kind": "menu",
+      "order": 51,
+      "summary": "Paper or site-specific records, not digital history menus.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Source reference grouping, not a separate panel screen",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "setup-record",
+      "parentId": "records",
+      "label": "System setup record",
+      "kind": "reference",
+      "order": 52,
+      "summary": "Record commissioned settings.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · no live operation",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "event-log",
+      "parentId": "records",
+      "label": "Fire and fault event log",
+      "kind": "reference",
+      "order": 53,
+      "summary": "Documented site record form, not an on-panel historic menu.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · no live operation",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "zone-chart",
+      "parentId": "records",
+      "label": "Zone chart",
+      "kind": "reference",
+      "order": 54,
+      "summary": "Reference for zone location descriptions.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · no live operation",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 24,
+          "printedPage": "24"
+        }
+      ]
+    },
+    {
+      "id": "routine-tests",
+      "parentId": "records",
+      "label": "Routine checks and testing",
+      "kind": "reference",
+      "order": 55,
+      "summary": "Routine inspection reference; no compliance or certification claim.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · no live operation",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 7,
+          "printedPage": "7"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Edition-pinned control and menu reference. 13 supported fictional practice destinations; everything else is explicitly reference-only, conditional or a source conflict.",
+    "mappedAreas": [
+      "Four-zone access and paired indications",
+      "Fictional visual lamp preview and acknowledgement",
+      "User options and engineer setup reference",
+      "Optional brigade controller and records"
+    ],
+    "excludedAreas": [
+      "Real access codes",
+      "Live-output, zone and hardware programming sequences",
+      "Other variants, physical hardware and formal certification"
+    ],
+    "confidence": "Manufacturer-authored source pages checked. No claim of hardware testing, complete firmware parity, live authorization or compliance."
+  },
+  "gaps": [
+    {
+      "id": "engineer-gap",
+      "title": "Confirm 3504 engineering indications",
+      "priority": "high",
+      "question": "Confirm 3504 engineering indications",
+      "reason": "Engineer and cover-removed functions are indexed but not interactive.",
+      "neededEvidence": "Authorised training bench display/LED evidence by exact firmware and model, no credentials.",
+      "affectedNodeIds": [
+        "level3",
+        "level4",
+        "commissioning"
+      ]
+    },
+    {
+      "id": "fascia-gap",
+      "title": "Confirm four-zone enclosure markings",
+      "priority": "high",
+      "question": "Confirm four-zone enclosure markings",
+      "reason": "Official 3504 product page photo depicts a 3508 fascia; documentation establishes the 3504 four-zone variant but exact face markings remain subject to verification.",
+      "neededEvidence": "Public or authorised photo of a genuine 3504 fascia.",
+      "affectedNodeIds": [
+        "status"
+      ]
+    }
+  ]
+}

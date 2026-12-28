@@ -35,6 +35,9 @@ const TEST_LAB_MAPS = Object.freeze([
  {id:'morley-dx-connexion',title:'Morley-IAS DX ConneXion',build:'morley-dx-connexion'},
  {id:'morley-dimension-dx',title:'Morley-IAS Dimension DX · DX1e-20S',build:'morley-dimension-dx'},
  {id:'protec-6500',title:'Protec Algo-Tec 6500',build:'protec-6500'},
+ {id:'protec-3300',title:'Protec 3300 · 3308',build:'protec-3300',mapKind:'controls'},
+ {id:'protec-3504',title:'Protec 3500 · 3504',build:'protec-3504',mapKind:'controls'},
+ {id:'protec-6400',title:'Protec Algo-Tec 6400 · DCN',build:'protec-6400'},
  {id:'gent-sentri-one',title:'Gent SenTRI ONE',build:'gent-sentri-one'},
  {id:'notifier-id3000',title:'NOTIFIER ID3000',build:'notifier-id3000'},
  {id:'fireclass-fc501',title:'FireClass FC501',build:'fireclass-fc501'},
@@ -118,7 +121,7 @@ const TEST_LAB_MAPS = Object.freeze([
  {id:'paradox-esprit-646-troubles',title:'Paradox Esprit 646',build:'paradox-esprit-646-troubles',category:'security'},
  {id:'salto-space-cu4000-audit',title:'Salto Space (CU4000)',build:'salto-space-cu4000-audit',category:'access'},
  {id:'acre-vanderbilt-spc-comfort-keypad',title:'Vanderbilt SPC Comfort · SPCK620 / SPCK623',build:'acre-vanderbilt-spc-comfort-keypad',category:'security'}
-].map(({id,title,build,category='fire'})=>Object.freeze({id,title,kind:isPublishedPanel(build)?'published-panel':'test-lab',category,mapKind:'menu',route:'./test-builds/index.html#build/'+build})));
+].map(({id,title,build,category='fire',mapKind='menu'})=>Object.freeze({id,title,kind:isPublishedPanel(build)?'published-panel':'test-lab',category,mapKind,route:'./test-builds/index.html#build/'+build})));
 export const MENU_MAP_PUBLISHED=Object.freeze(TEST_LAB_MAPS.filter(map=>map.kind==='published-panel'));
 export const MENU_MAP_EXPERIMENTAL=Object.freeze(TEST_LAB_MAPS.filter(map=>map.kind==='test-lab'));
 export const MENU_MAP_CATALOGUE=Object.freeze([...MENU_MAP_FAMILIES,...MENU_MAP_PUBLISHED,...MENU_MAP_EXPERIMENTAL]);

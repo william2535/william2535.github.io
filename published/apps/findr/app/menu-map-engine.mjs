@@ -1,6 +1,6 @@
 import {reportFor,mainStatus} from './main-menu-paths.mjs';
 // Pure lookup and integrity helpers for the source-pinned menu references.
-import {menuMapFamily,menuSimulationLabel} from './menu-map-registry.mjs';
+import {menuMapFamily,menuSimulationLabel} from './menu-map-registry.mjs?findr_release=0.47.76';
 export function menuSourceLink(source,ref){
   try{
     const url=new URL(source.url);

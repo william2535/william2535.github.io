@@ -7,9 +7,9 @@ import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../v
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
 import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.28-menu-coverage';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {renderProtec,protecTrainers} from './protec-legacy.mjs?findr_release=0.47.75';
+import {renderProtec,protecTrainers} from './protec-legacy.mjs?findr_release=0.47.76';
 import {renderVigilonPlus} from './gent-vigilon-plus.mjs?findr_release=0.47.74';
-import {trainers} from './registry.mjs?findr_release=0.47.75';
+import {trainers} from './registry.mjs?findr_release=0.47.76';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');

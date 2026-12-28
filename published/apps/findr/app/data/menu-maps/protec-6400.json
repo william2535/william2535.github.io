@@ -1,0 +1,2125 @@
+{
+  "schemaVersion": 1,
+  "profileId": "protec-6400",
+  "title": "Protec Algo-Tec 6400 · DCN",
+  "baseline": "93-310-10 Issue 5 · September 2010",
+  "scope": "Display and Control Node (DCN) of the legacy 6400 system. Exact menu labels sourced from the 86-page Issue 5 operating manual, including the flowchart and individual screens. The older 72-page Issue 4 (2002) differs and is not the baseline. LPN and repeat panel topics are clearly separate hardware reference sections, not additional playable models.",
+  "panelModels": [
+    "Protec Algo-Tec 6400 DCN"
+  ],
+  "keypadModels": [],
+  "sources": [
+    {
+      "id": "user",
+      "title": "6400 Operating Manual",
+      "publisher": "Protec Fire Detection",
+      "edition": "93-310-10 Issue 5 (September 2010)",
+      "url": "https://www.firequeen.co.uk/wp-content/uploads/2021/10/Protec-6400-Operating-Manual.pdf",
+      "totalPdfPages": 86,
+      "pageNumbering": "One-based printed page; archived manufacturer edition."
+    }
+  ],
+  "numbering": {
+    "style": "labelled",
+    "explanation": "Numbers shown are local menu choices only, not access codes or a continuous shortcut. Issue 5 shows the standard Main Menu and a separate privileged option; the emulator implements a limited subset.",
+    "examples": [
+      {
+        "code": "2",
+        "meaning": "Display Events within the fictional Main Menu"
+      },
+      {
+        "code": "1 / 2",
+        "meaning": "Past Fire / Past Fault reports within Display Events"
+      }
+    ],
+    "caveats": [
+      "The printed Issue 5 flowchart (p72) omits conditional Advanced Options shown on p17.",
+      "The 2017 date on a third-party listing is not firmware or manual issue evidence; do not substitute the 72-page Issue 4.",
+      "The map is a documentation index, not a live operational or commissioning guide. No real security codes or procedures are included."
+    ]
+  },
+  "navigation": [
+    {
+      "keys": "Up / Down",
+      "action": "Navigate the fictional status-option selection or numbered report choices."
+    },
+    {
+      "keys": "Left / Right",
+      "action": "Browse example current events; historic records move older/newer in the sample."
+    },
+    {
+      "keys": "Enter",
+      "action": "Select the example readout or input the fictional practice code."
+    },
+    {
+      "keys": "Esc",
+      "action": "Return from the selected fictional report or cancel practice access."
+    },
+    {
+      "keys": "Number pad",
+      "action": "Select the supported report choices in the fictional main menu; unsupported options remain references."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "dcn-status",
+      "parentId": null,
+      "label": "DCN front panel & status display",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Normal status and synthetic event queues; physical cabinet controls are documented separately.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional read-only practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 6,
+          "printedPage": "6"
+        }
+      ]
+    },
+    {
+      "id": "normal",
+      "parentId": "dcn-status",
+      "label": "Normal display",
+      "kind": "status",
+      "order": 2,
+      "summary": "Read the synthetic normal state. The actual commissioned logo or clock can vary.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional read-only practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 7,
+          "printedPage": "7"
+        }
+      ]
+    },
+    {
+      "id": "active-fires",
+      "parentId": "dcn-status",
+      "label": "Current fires / alarms",
+      "kind": "status",
+      "order": 3,
+      "summary": "Displays example node, loop, address, zone, device description and time.",
+      "aliases": [
+        "active alarm",
+        "fire event",
+        "what triggered alarm"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Fictional read-only practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 8,
+          "printedPage": "8"
+        }
+      ]
+    },
+    {
+      "id": "multiple-fires",
+      "parentId": "active-fires",
+      "label": "Multiple devices in alarm",
+      "kind": "status",
+      "order": 4,
+      "summary": "Compare two sample alarm locations using the fictional record selection.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional read-only practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 9,
+          "printedPage": "9"
+        }
+      ]
+    },
+    {
+      "id": "general-alarm",
+      "parentId": "dcn-status",
+      "label": "General alarm",
+      "kind": "reference",
+      "order": 5,
+      "summary": "Site-specific general alarm context; not an additional live operating mode.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 9,
+          "printedPage": "9"
+        }
+      ]
+    },
+    {
+      "id": "fault-status",
+      "parentId": "dcn-status",
+      "label": "Current fault events",
+      "kind": "status",
+      "order": 6,
+      "summary": "Example common fault state and record count.",
+      "aliases": [
+        "active faults",
+        "faults to view"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Fictional read-only practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "fault-detail",
+      "parentId": "fault-status",
+      "label": "View current fault event details",
+      "kind": "status",
+      "order": 7,
+      "summary": "Browse the sample fault list and read its location/description and date; acceptance does not rectify a fault.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional read-only practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 12,
+          "printedPage": "12"
+        }
+      ]
+    },
+    {
+      "id": "disable-status",
+      "parentId": "dcn-status",
+      "label": "Current disablements",
+      "kind": "status",
+      "order": 8,
+      "summary": "Shows an already-existing example disablement; no disablement is applied.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional read-only practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "disable-details",
+      "parentId": "disable-status",
+      "label": "View disablement details",
+      "kind": "status",
+      "order": 9,
+      "summary": "Open the synthetic record to recognise an existing disabled status.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional read-only practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 14,
+          "printedPage": "14"
+        }
+      ]
+    },
+    {
+      "id": "accept",
+      "parentId": "dcn-status",
+      "label": "Accept / buzzer acknowledgement",
+      "kind": "command",
+      "order": 10,
+      "summary": "Acknowledge a simulated event without changing the source event or external outputs.",
+      "aliases": [
+        "mute buzzer",
+        "acknowledge"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Fictional read-only practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 12,
+          "printedPage": "12"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 8,
+          "printedPage": "8"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 14,
+          "printedPage": "14"
+        }
+      ]
+    },
+    {
+      "id": "print-fire",
+      "parentId": "dcn-status",
+      "label": "Print fire events",
+      "kind": "command",
+      "order": 11,
+      "summary": "Local printer topic outside simulation.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "silence",
+      "parentId": "dcn-status",
+      "label": "Silence fire events",
+      "kind": "command",
+      "order": 12,
+      "summary": "External alarm-output control; recognised only.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "sound",
+      "parentId": "dcn-status",
+      "label": "Sound alarms",
+      "kind": "command",
+      "order": 13,
+      "summary": "Physical evacuation control; not simulated.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "reset",
+      "parentId": "dcn-status",
+      "label": "Reset fire events",
+      "kind": "command",
+      "order": 14,
+      "summary": "Fire reset control; not simulated.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "status-options",
+      "parentId": "dcn-status",
+      "label": "Status options / selection",
+      "kind": "menu",
+      "order": 15,
+      "summary": "Sample status selection includes faults, existing disablements and the FINDR code-entry route.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional read-only practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "security-code",
+      "parentId": "status-options",
+      "label": "Security code entry (FINDR only)",
+      "kind": "selection",
+      "order": 16,
+      "summary": "Only the fictional trainer credential is accepted; no live or manufacturer access codes are copied.",
+      "aliases": [
+        "user access"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Fictional read-only practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "main",
+      "parentId": null,
+      "label": "Main Menu",
+      "kind": "menu",
+      "order": 17,
+      "summary": "Issue 5 standard menu root. Only Display Events and return are supported in the existing experimental engine.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional read-only practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ]
+    },
+    {
+      "id": "main-exit",
+      "parentId": "main",
+      "label": "Exit from Main Menu",
+      "kind": "command",
+      "order": 18,
+      "summary": "Return to sample normal/status display.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional read-only practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ],
+      "code": "0"
+    },
+    {
+      "id": "time-date",
+      "parentId": "main",
+      "label": "Set time / date",
+      "kind": "menu",
+      "order": 19,
+      "summary": "Documented setting group; no clock changes implemented.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented option group · not simulated",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 18,
+          "printedPage": "18"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 72,
+          "printedPage": "72"
+        }
+      ],
+      "code": "1"
+    },
+    {
+      "id": "time-return",
+      "parentId": "time-date",
+      "label": "Return to Main Menu",
+      "kind": "reference",
+      "order": 20,
+      "summary": "Documented submenu exit.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ],
+      "code": "0"
+    },
+    {
+      "id": "set-date",
+      "parentId": "time-date",
+      "label": "Set date",
+      "kind": "setting",
+      "order": 21,
+      "summary": "Calendar field reference only.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ],
+      "code": "1"
+    },
+    {
+      "id": "set-time",
+      "parentId": "time-date",
+      "label": "Set time",
+      "kind": "setting",
+      "order": 22,
+      "summary": "Clock field reference only.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 21,
+          "printedPage": "21"
+        }
+      ],
+      "code": "2"
+    },
+    {
+      "id": "display-events",
+      "parentId": "main",
+      "label": "Display Events",
+      "kind": "menu",
+      "order": 23,
+      "summary": "Separate fictional historic fire and fault categories; the example fire count is not a real system count.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional read-only practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 22,
+          "printedPage": "22"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 72,
+          "printedPage": "72"
+        }
+      ],
+      "code": "2"
+    },
+    {
+      "id": "events-return",
+      "parentId": "display-events",
+      "label": "Return to Main Menu",
+      "kind": "command",
+      "order": 24,
+      "summary": "Returns from the sample historical display menu.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional read-only practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ],
+      "code": "0"
+    },
+    {
+      "id": "past-fires",
+      "parentId": "display-events",
+      "label": "Display Past Fires / Alarms",
+      "kind": "status",
+      "order": 25,
+      "summary": "Inspect the most recent example then earlier records, including node, loop, address, zone and location.",
+      "aliases": [
+        "event history",
+        "historic fire",
+        "alarm log"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Fictional read-only practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ],
+      "code": "1"
+    },
+    {
+      "id": "past-faults",
+      "parentId": "display-events",
+      "label": "Display Past Faults",
+      "kind": "status",
+      "order": 26,
+      "summary": "Inspect the separate sample fault-history queue. A historic fault record is not proof of a current issue.",
+      "aliases": [
+        "fault history",
+        "historic log",
+        "event log"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Fictional read-only practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 24,
+          "printedPage": "24"
+        }
+      ],
+      "code": "2"
+    },
+    {
+      "id": "fire-count",
+      "parentId": "display-events",
+      "label": "Fire alarm count",
+      "kind": "status",
+      "order": 27,
+      "summary": "A static fictional fire count appears in the menu; not a live count.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional read-only practice",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "printer",
+      "parentId": "main",
+      "label": "Printer Menu",
+      "kind": "menu",
+      "order": 28,
+      "summary": "Documented local printing options; the emulator has no printer or physical output.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented option group · not simulated",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 25,
+          "printedPage": "25"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 72,
+          "printedPage": "72"
+        }
+      ],
+      "code": "3"
+    },
+    {
+      "id": "printer-return",
+      "parentId": "printer",
+      "label": "Return to Main Menu",
+      "kind": "reference",
+      "order": 29,
+      "summary": "Documented submenu exit.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 25,
+          "printedPage": "25"
+        }
+      ],
+      "code": "0"
+    },
+    {
+      "id": "print-faults",
+      "parentId": "printer",
+      "label": "Print current faults",
+      "kind": "command",
+      "order": 30,
+      "summary": "Print reference for existing active faults.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 26,
+          "printedPage": "26"
+        }
+      ],
+      "code": "1"
+    },
+    {
+      "id": "print-disablements",
+      "parentId": "printer",
+      "label": "Print current disablements",
+      "kind": "command",
+      "order": 31,
+      "summary": "Print reference for existing disablements.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 27,
+          "printedPage": "27"
+        }
+      ],
+      "code": "2"
+    },
+    {
+      "id": "print-past",
+      "parentId": "printer",
+      "label": "Print past events",
+      "kind": "menu",
+      "order": 32,
+      "summary": "Historic printer-category menu.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented option group · not simulated",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 28,
+          "printedPage": "28"
+        }
+      ],
+      "code": "3"
+    },
+    {
+      "id": "print-past-return",
+      "parentId": "print-past",
+      "label": "Return to previous menu",
+      "kind": "reference",
+      "order": 33,
+      "summary": "Documented submenu exit.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 28,
+          "printedPage": "28"
+        }
+      ],
+      "code": "0"
+    },
+    {
+      "id": "print-past-fires",
+      "parentId": "print-past",
+      "label": "Print past fires / alarms",
+      "kind": "command",
+      "order": 34,
+      "summary": "Documented historic print category; printer operation not implemented.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 29,
+          "printedPage": "29"
+        }
+      ],
+      "code": "1"
+    },
+    {
+      "id": "print-past-faults",
+      "parentId": "print-past",
+      "label": "Print past faults",
+      "kind": "command",
+      "order": 35,
+      "summary": "Documented historic print category; printer operation not implemented.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 29,
+          "printedPage": "29"
+        }
+      ],
+      "code": "2"
+    },
+    {
+      "id": "print-past-disablements",
+      "parentId": "print-past",
+      "label": "Print past disablements",
+      "kind": "command",
+      "order": 36,
+      "summary": "Documented historic print category; printer operation not implemented.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 30,
+          "printedPage": "30"
+        }
+      ],
+      "code": "3"
+    },
+    {
+      "id": "print-past-other",
+      "parentId": "print-past",
+      "label": "Print past other events",
+      "kind": "command",
+      "order": 37,
+      "summary": "Documented historic print category; printer operation not implemented.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 30,
+          "printedPage": "30"
+        }
+      ],
+      "code": "4"
+    },
+    {
+      "id": "print-analogue",
+      "parentId": "printer",
+      "label": "Print analogue values",
+      "kind": "command",
+      "order": 38,
+      "summary": "Documented analogue reading report.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 31,
+          "printedPage": "31"
+        }
+      ],
+      "code": "4"
+    },
+    {
+      "id": "print-address",
+      "parentId": "printer",
+      "label": "Print address S/N",
+      "kind": "command",
+      "order": 39,
+      "summary": "Serial-number report for applicable loop devices.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 32,
+          "printedPage": "32"
+        }
+      ],
+      "code": "5",
+      "conditions": [
+        "6000-series loops only, per the source."
+      ]
+    },
+    {
+      "id": "print-high",
+      "parentId": "printer",
+      "label": "Print high analogue values",
+      "kind": "command",
+      "order": 40,
+      "summary": "Documented high-reading report.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 33,
+          "printedPage": "33"
+        }
+      ],
+      "code": "6"
+    },
+    {
+      "id": "cancel-print",
+      "parentId": "printer",
+      "label": "Cancel printing",
+      "kind": "command",
+      "order": 41,
+      "summary": "Printer cancel reference; no print activity simulated.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 33,
+          "printedPage": "33"
+        }
+      ],
+      "code": "7"
+    },
+    {
+      "id": "disablement-menu",
+      "parentId": "main",
+      "label": "Disablement Menu",
+      "kind": "menu",
+      "order": 42,
+      "summary": "Different device, zone and output configuration topics. Map only; the trainer does not change protection.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented option group · not simulated",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 34,
+          "printedPage": "34"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 72,
+          "printedPage": "72"
+        }
+      ],
+      "code": "4"
+    },
+    {
+      "id": "disable-return",
+      "parentId": "disablement-menu",
+      "label": "Return to Main Menu",
+      "kind": "reference",
+      "order": 43,
+      "summary": "Documented exit.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 34,
+          "printedPage": "34"
+        }
+      ]
+    },
+    {
+      "id": "device-normalise",
+      "parentId": "disablement-menu",
+      "label": "Device disable / normalise",
+      "kind": "setting",
+      "order": 44,
+      "summary": "Device-specific configuration topic. Does not turn a device off in FINDR.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 35,
+          "printedPage": "35"
+        }
+      ]
+    },
+    {
+      "id": "disable-to-view",
+      "parentId": "disablement-menu",
+      "label": "Disablements to view",
+      "kind": "status",
+      "order": 45,
+      "summary": "Documented status-view branch. The implemented status-option view is separate; this menu branch is not connected to it.",
+      "aliases": [
+        "current disablements"
+      ],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 39,
+          "printedPage": "39"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 34,
+          "printedPage": "34"
+        }
+      ]
+    },
+    {
+      "id": "zone-normalise",
+      "parentId": "disablement-menu",
+      "label": "Zone disable / normalise",
+      "kind": "setting",
+      "order": 46,
+      "summary": "Zone-level configuration topic; distinct from a device option.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 41,
+          "printedPage": "41"
+        }
+      ]
+    },
+    {
+      "id": "output-disable",
+      "parentId": "disablement-menu",
+      "label": "Output disablement menu",
+      "kind": "menu",
+      "order": 47,
+      "summary": "Reference to the documented output groups; no real or virtual disable/enable operation.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented option group · not simulated",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 43,
+          "printedPage": "43"
+        }
+      ]
+    },
+    {
+      "id": "output-return",
+      "parentId": "output-disable",
+      "label": "Return to Disablement Menu",
+      "kind": "reference",
+      "order": 48,
+      "summary": "Documented submenu exit.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 43,
+          "printedPage": "43"
+        }
+      ]
+    },
+    {
+      "id": "fire-link",
+      "parentId": "output-disable",
+      "label": "Fire link status / configuration",
+      "kind": "setting",
+      "order": 49,
+      "summary": "Output-group reference; no instructions for modifying it are provided.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 43,
+          "printedPage": "43"
+        }
+      ]
+    },
+    {
+      "id": "fault-link",
+      "parentId": "output-disable",
+      "label": "Fault link status / configuration",
+      "kind": "setting",
+      "order": 50,
+      "summary": "Output-group reference; no instructions for modifying it are provided.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 44,
+          "printedPage": "44"
+        }
+      ]
+    },
+    {
+      "id": "alarm-output",
+      "parentId": "output-disable",
+      "label": "Alarm output group",
+      "kind": "setting",
+      "order": 51,
+      "summary": "Output-group reference; no instructions for modifying it are provided.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 45,
+          "printedPage": "45"
+        }
+      ]
+    },
+    {
+      "id": "control-output",
+      "parentId": "output-disable",
+      "label": "Control output group",
+      "kind": "setting",
+      "order": 52,
+      "summary": "Output-group reference; no instructions for modifying it are provided.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 46,
+          "printedPage": "46"
+        }
+      ]
+    },
+    {
+      "id": "address-disable",
+      "parentId": "disablement-menu",
+      "label": "Change to address disable",
+      "kind": "setting",
+      "order": 53,
+      "summary": "Documentation identifies a separate address-level option; not executed or guided.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 47,
+          "printedPage": "47"
+        }
+      ]
+    },
+    {
+      "id": "test-options",
+      "parentId": "main",
+      "label": "Test Options",
+      "kind": "menu",
+      "order": 54,
+      "summary": "Documented lamp, analogue reading, walk test and RVAV categories. These are not yet interactive on this model.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented option group · not simulated",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 48,
+          "printedPage": "48"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 72,
+          "printedPage": "72"
+        }
+      ],
+      "code": "5"
+    },
+    {
+      "id": "test-return",
+      "parentId": "test-options",
+      "label": "Return to Main Menu",
+      "kind": "reference",
+      "order": 55,
+      "summary": "Documented submenu exit.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 48,
+          "printedPage": "48"
+        }
+      ],
+      "code": "0"
+    },
+    {
+      "id": "lamp-test",
+      "parentId": "test-options",
+      "label": "Lamp / Buzzer Test",
+      "kind": "command",
+      "order": 56,
+      "summary": "Documented local DCN indicator test; the 6400 preview has no lamp-test route yet.",
+      "aliases": [
+        "display test",
+        "indicator test",
+        "lamp check"
+      ],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 48,
+          "printedPage": "48"
+        }
+      ],
+      "code": "1"
+    },
+    {
+      "id": "analogue-view",
+      "parentId": "test-options",
+      "label": "View analogue values",
+      "kind": "status",
+      "order": 57,
+      "summary": "Readout topic for a selected loop device; current version does not simulate the analogue report.",
+      "aliases": [
+        "device status",
+        "sensor values",
+        "device reading"
+      ],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 49,
+          "printedPage": "49"
+        }
+      ],
+      "code": "2"
+    },
+    {
+      "id": "software-versions",
+      "parentId": "test-options",
+      "label": "Monitor / operating software versions",
+      "kind": "status",
+      "order": 58,
+      "summary": "Test Options page displays separate monitor and operating versions; no verified software report in the current trainer.",
+      "aliases": [
+        "firmware version",
+        "software version"
+      ],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 48,
+          "printedPage": "48"
+        }
+      ]
+    },
+    {
+      "id": "walk-test",
+      "parentId": "test-options",
+      "label": "Walk Test Menu",
+      "kind": "menu",
+      "order": 59,
+      "summary": "Documented zone and global test branches; test effects and restoration are not implemented.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented option group · not simulated",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 51,
+          "printedPage": "51"
+        }
+      ],
+      "code": "3"
+    },
+    {
+      "id": "walk-return",
+      "parentId": "walk-test",
+      "label": "Return to Test Options Menu",
+      "kind": "reference",
+      "order": 60,
+      "summary": "Documented submenu exit.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 51,
+          "printedPage": "51"
+        }
+      ]
+    },
+    {
+      "id": "walk-zone",
+      "parentId": "walk-test",
+      "label": "Select Walk Test Zone",
+      "kind": "setting",
+      "order": 61,
+      "summary": "Zone test configuration reference, without live procedure.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 52,
+          "printedPage": "52"
+        }
+      ]
+    },
+    {
+      "id": "global-walk",
+      "parentId": "walk-test",
+      "label": "Global Walk Test",
+      "kind": "setting",
+      "order": 62,
+      "summary": "Optional commissioning-dependent global test entry.",
+      "aliases": [],
+      "simulationStatus": "conditional",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 51,
+          "printedPage": "51"
+        }
+      ],
+      "conditions": [
+        "Only present if the global test option is configured."
+      ]
+    },
+    {
+      "id": "walk-delay",
+      "parentId": "walk-test",
+      "label": "Configured test delay",
+      "kind": "status",
+      "order": 63,
+      "summary": "The illustrated example displays a configured timing value; no simulation or recommended timing provided.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 51,
+          "printedPage": "51"
+        }
+      ]
+    },
+    {
+      "id": "rvav",
+      "parentId": "test-options",
+      "label": "RVAV · Remote Visual Address Verification",
+      "kind": "menu",
+      "order": 64,
+      "summary": "Documented address-verification group for applicable loop series.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented option group · not simulated",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 54,
+          "printedPage": "54"
+        }
+      ],
+      "code": "4",
+      "conditions": [
+        "6000-series loops only."
+      ]
+    },
+    {
+      "id": "rvav-return",
+      "parentId": "rvav",
+      "label": "Return to Test Options",
+      "kind": "reference",
+      "order": 65,
+      "summary": "Documented submenu exit.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 54,
+          "printedPage": "54"
+        }
+      ],
+      "code": "0"
+    },
+    {
+      "id": "rvav-single",
+      "parentId": "rvav",
+      "label": "RVAV Single",
+      "kind": "reference",
+      "order": 66,
+      "summary": "Single-device address identification reference.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 54,
+          "printedPage": "54"
+        }
+      ],
+      "code": "1",
+      "conditions": [
+        "6000-series loop."
+      ]
+    },
+    {
+      "id": "rvav-description",
+      "parentId": "rvav-single",
+      "label": "Loop selection / address description",
+      "kind": "status",
+      "order": 67,
+      "summary": "Documentation identifies loop status and address-verification context; no actual hardware LED operation.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 56,
+          "printedPage": "56"
+        }
+      ]
+    },
+    {
+      "id": "text-editor",
+      "parentId": "main",
+      "label": "Text Editor Menu",
+      "kind": "menu",
+      "order": 68,
+      "summary": "View/edit wording is access-dependent; no labels can be written in the current trainer.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented option group · not simulated",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 57,
+          "printedPage": "57"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 72,
+          "printedPage": "72"
+        }
+      ],
+      "code": "6"
+    },
+    {
+      "id": "text-return",
+      "parentId": "text-editor",
+      "label": "Return to Main Menu",
+      "kind": "reference",
+      "order": 69,
+      "summary": "Documented submenu exit.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 57,
+          "printedPage": "57"
+        }
+      ],
+      "code": "0"
+    },
+    {
+      "id": "view-device-text",
+      "parentId": "text-editor",
+      "label": "View loop device text",
+      "kind": "status",
+      "order": 70,
+      "summary": "Standard user option is a readout; not yet implemented.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 57,
+          "printedPage": "57"
+        }
+      ],
+      "code": "1"
+    },
+    {
+      "id": "edit-device-text",
+      "parentId": "text-editor",
+      "label": "Edit loop device text",
+      "kind": "setting",
+      "order": 71,
+      "summary": "The source differentiates authorised exchange access from standard view access.",
+      "aliases": [],
+      "simulationStatus": "conditional",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 58,
+          "printedPage": "58"
+        }
+      ],
+      "conditions": [
+        "Actual editor availability depends on authorised role."
+      ]
+    },
+    {
+      "id": "clear-system",
+      "parentId": "main",
+      "label": "Clear system fault",
+      "kind": "command",
+      "order": 72,
+      "summary": "System-fault clearing reference; no live action or reset is simulated.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 61,
+          "printedPage": "61"
+        }
+      ],
+      "code": "7"
+    },
+    {
+      "id": "advanced",
+      "parentId": "main",
+      "label": "Advanced Options",
+      "kind": "menu",
+      "order": 73,
+      "summary": "Privileged branch shown in the individual screen but not in the standard p72 flowchart.",
+      "aliases": [],
+      "simulationStatus": "conditional",
+      "access": "Documented option group · not simulated",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 62,
+          "printedPage": "62"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ],
+      "code": "8",
+      "conditions": [
+        "Displayed only for applicable authorised master/exchange role."
+      ]
+    },
+    {
+      "id": "advanced-return",
+      "parentId": "advanced",
+      "label": "Return to Main Menu",
+      "kind": "reference",
+      "order": 74,
+      "summary": "Documented submenu exit.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 62,
+          "printedPage": "62"
+        }
+      ]
+    },
+    {
+      "id": "exchange-devices",
+      "parentId": "advanced",
+      "label": "Exchange Devices",
+      "kind": "setting",
+      "order": 75,
+      "summary": "Documented device exchange topic; not simulated.",
+      "aliases": [],
+      "simulationStatus": "conditional",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 63,
+          "printedPage": "63"
+        }
+      ],
+      "conditions": [
+        "Applicable trained/authorised role and compatible loop series."
+      ]
+    },
+    {
+      "id": "user-access-management",
+      "parentId": "advanced",
+      "label": "Access Codes (role management reference)",
+      "kind": "reference",
+      "order": 76,
+      "summary": "The source documents role-management capabilities. No credential values, changes or procedures are copied.",
+      "aliases": [],
+      "simulationStatus": "conditional",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 68,
+          "printedPage": "68"
+        }
+      ],
+      "conditions": [
+        "Privileged role only."
+      ]
+    },
+    {
+      "id": "references",
+      "parentId": null,
+      "label": "Network and equipment references",
+      "kind": "menu",
+      "order": 77,
+      "summary": "Related network hardware and source appendix; not additional screens on the DCN.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented option group · not simulated",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 5,
+          "printedPage": "5"
+        }
+      ]
+    },
+    {
+      "id": "network-overview",
+      "parentId": "references",
+      "label": "Network overview",
+      "kind": "reference",
+      "order": 78,
+      "summary": "DCN and node architecture.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 5,
+          "printedPage": "5"
+        }
+      ]
+    },
+    {
+      "id": "lpn",
+      "parentId": "references",
+      "label": "Loop Processing Node (LPN)",
+      "kind": "reference",
+      "order": 79,
+      "summary": "Distinct cabinet type; not the DCN emulator.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 6,
+          "printedPage": "6"
+        }
+      ]
+    },
+    {
+      "id": "analogue-6000",
+      "parentId": "references",
+      "label": "6000-series analogue thresholds",
+      "kind": "reference",
+      "order": 80,
+      "summary": "Series-specific documentation reference; exact values are not reproduced.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 70,
+          "printedPage": "70"
+        }
+      ]
+    },
+    {
+      "id": "digital-6000",
+      "parentId": "references",
+      "label": "6000-series digital thresholds",
+      "kind": "reference",
+      "order": 81,
+      "summary": "Series-specific documentation reference; exact values are not reproduced.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 70,
+          "printedPage": "70"
+        }
+      ]
+    },
+    {
+      "id": "series-5000",
+      "parentId": "references",
+      "label": "5000-series thresholds",
+      "kind": "reference",
+      "order": 82,
+      "summary": "Series-specific documentation reference; exact values are not reproduced.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 71,
+          "printedPage": "71"
+        }
+      ]
+    },
+    {
+      "id": "series-4000",
+      "parentId": "references",
+      "label": "4000-series thresholds",
+      "kind": "reference",
+      "order": 83,
+      "summary": "Series-specific documentation reference; exact values are not reproduced.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 71,
+          "printedPage": "71"
+        }
+      ]
+    },
+    {
+      "id": "flowchart",
+      "parentId": "references",
+      "label": "Operating menu flowchart",
+      "kind": "reference",
+      "order": 84,
+      "summary": "Source overview of standard menu branches; the conditional advanced branch is described separately.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 72,
+          "printedPage": "72"
+        }
+      ]
+    },
+    {
+      "id": "repeat",
+      "parentId": null,
+      "label": "Network repeat panel (separate RDN / LCD variant)",
+      "kind": "menu",
+      "order": 85,
+      "summary": "Different display/controls; intentionally not mapped as playable DCN.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented option group · not simulated",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 73,
+          "printedPage": "73"
+        }
+      ]
+    },
+    {
+      "id": "repeat-network",
+      "parentId": "repeat",
+      "label": "Network LCD panel",
+      "kind": "reference",
+      "order": 86,
+      "summary": "Separate hardware with no network controls.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 73,
+          "printedPage": "73"
+        }
+      ]
+    },
+    {
+      "id": "repeat-rdn",
+      "parentId": "repeat",
+      "label": "RDN repeat panel",
+      "kind": "reference",
+      "order": 87,
+      "summary": "Network-control variant.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 73,
+          "printedPage": "73"
+        }
+      ]
+    },
+    {
+      "id": "repeat-display",
+      "parentId": "repeat",
+      "label": "Repeat display and function buttons",
+      "kind": "reference",
+      "order": 88,
+      "summary": "Display reference for the separate repeater.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 74,
+          "printedPage": "74"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 75,
+          "printedPage": "75"
+        }
+      ]
+    },
+    {
+      "id": "repeat-options",
+      "parentId": "repeat",
+      "label": "RDN / network repeat menu options",
+      "kind": "menu",
+      "order": 89,
+      "summary": "Actual repeat menu is not the DCN menu.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented option group · not simulated",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 76,
+          "printedPage": "76"
+        }
+      ]
+    },
+    {
+      "id": "repeat-fire",
+      "parentId": "repeat-options",
+      "label": "View current fires / alarms",
+      "kind": "reference",
+      "order": 90,
+      "summary": "Current/multiple fire events. No repeater operation is simulated.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 77,
+          "printedPage": "77"
+        }
+      ]
+    },
+    {
+      "id": "repeat-faults",
+      "parentId": "repeat-options",
+      "label": "View current faults",
+      "kind": "reference",
+      "order": 91,
+      "summary": "Current fault records. No repeater operation is simulated.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 81,
+          "printedPage": "81"
+        }
+      ]
+    },
+    {
+      "id": "repeat-disable",
+      "parentId": "repeat-options",
+      "label": "View current disablements",
+      "kind": "reference",
+      "order": 92,
+      "summary": "Existing disablement records. No repeater operation is simulated.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 82,
+          "printedPage": "82"
+        }
+      ]
+    },
+    {
+      "id": "repeat-print-fire",
+      "parentId": "repeat-options",
+      "label": "Print current fires / alarms",
+      "kind": "reference",
+      "order": 93,
+      "summary": "Configured RDN-only printing. No repeater operation is simulated.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 83,
+          "printedPage": "83"
+        }
+      ]
+    },
+    {
+      "id": "repeat-print-fault",
+      "parentId": "repeat-options",
+      "label": "Print current faults",
+      "kind": "reference",
+      "order": 94,
+      "summary": "Configured RDN-only printing. No repeater operation is simulated.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 83,
+          "printedPage": "83"
+        }
+      ]
+    },
+    {
+      "id": "repeat-print-disable",
+      "parentId": "repeat-options",
+      "label": "Print current disablements",
+      "kind": "reference",
+      "order": 95,
+      "summary": "Configured RDN-only printing. No repeater operation is simulated.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 83,
+          "printedPage": "83"
+        }
+      ]
+    },
+    {
+      "id": "repeat-lamp",
+      "parentId": "repeat-options",
+      "label": "Lamptest",
+      "kind": "reference",
+      "order": 96,
+      "summary": "Local repeater lamp preview reference. No repeater operation is simulated.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 84,
+          "printedPage": "84"
+        }
+      ]
+    },
+    {
+      "id": "repeat-abort",
+      "parentId": "repeat-options",
+      "label": "Abort printout",
+      "kind": "reference",
+      "order": 97,
+      "summary": "Printer abort reference. No repeater operation is simulated.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 84,
+          "printedPage": "84"
+        }
+      ]
+    },
+    {
+      "id": "repeat-silence",
+      "parentId": "repeat-options",
+      "label": "Silencing fire events",
+      "kind": "reference",
+      "order": 98,
+      "summary": "Output-control reference. No repeater operation is simulated.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 79,
+          "printedPage": "79"
+        }
+      ]
+    },
+    {
+      "id": "repeat-reset",
+      "parentId": "repeat-options",
+      "label": "Resetting a fire event",
+      "kind": "reference",
+      "order": 99,
+      "summary": "Output-control reference. No repeater operation is simulated.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 80,
+          "printedPage": "80"
+        }
+      ]
+    },
+    {
+      "id": "loop-repeat",
+      "parentId": null,
+      "label": "Loop repeat panel (separate hardware)",
+      "kind": "menu",
+      "order": 100,
+      "summary": "Loop-powered LCD status device, not the 6400 DCN.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented option group · not simulated",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 85,
+          "printedPage": "85"
+        }
+      ]
+    },
+    {
+      "id": "loop-normal",
+      "parentId": "loop-repeat",
+      "label": "Normal display",
+      "kind": "reference",
+      "order": 101,
+      "summary": "Separate loop repeater display reference.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 85,
+          "printedPage": "85"
+        }
+      ]
+    },
+    {
+      "id": "loop-fault",
+      "parentId": "loop-repeat",
+      "label": "Fault display",
+      "kind": "reference",
+      "order": 102,
+      "summary": "Separate loop repeater display reference.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 86,
+          "printedPage": "86"
+        }
+      ]
+    },
+    {
+      "id": "loop-fire",
+      "parentId": "loop-repeat",
+      "label": "Fire display",
+      "kind": "reference",
+      "order": 103,
+      "summary": "Separate loop repeater display reference.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference · not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 86,
+          "printedPage": "86"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "strategy": "Edition-pinned control and menu reference. 18 supported fictional practice destinations; everything else is explicitly reference-only, conditional or a source conflict.",
+    "mappedAreas": [
+      "DCN status and current event readouts",
+      "Main Menu and Display Events (historical fire and fault examples)",
+      "Reference-only time/date, printer, disablement, test, text and advanced branches",
+      "Distinct network and loop repeater reference sections"
+    ],
+    "excludedAreas": [
+      "Actual access codes and real hardware/programming operations",
+      "Executable output, disablement, test, printer and exchange routines",
+      "Issue 4 firmware parity or distinct repeater simulation"
+    ],
+    "confidence": "Manufacturer-authored source pages checked. No claim of hardware testing, complete firmware parity, live authorization or compliance."
+  },
+  "gaps": [
+    {
+      "id": "issue-gap",
+      "title": "Confirm manual issue against installed firmware",
+      "priority": "high",
+      "question": "Confirm manual issue against installed firmware",
+      "reason": "Issue 5 and Issue 4 are separate editions, not interchangeable.",
+      "neededEvidence": "Exact model, DCN firmware and edition-compatible authorised screen evidence.",
+      "affectedNodeIds": [
+        "main",
+        "advanced",
+        "flowchart"
+      ]
+    },
+    {
+      "id": "practice-gap",
+      "title": "Fill remaining DCN readout and configuration gaps",
+      "priority": "high",
+      "question": "Fill remaining DCN readout and configuration gaps",
+      "reason": "Printer, analogue, lamp test, walk-test and other documented menus are not implemented.",
+      "neededEvidence": "Source-confirmed simulated readouts, harmless bench fixtures and restoration tests before enabling practice.",
+      "affectedNodeIds": [
+        "printer",
+        "test-options",
+        "disablement-menu",
+        "text-editor",
+        "advanced"
+      ]
+    },
+    {
+      "id": "repeat-gap",
+      "title": "Keep repeaters separate from DCN",
+      "priority": "high",
+      "question": "Keep repeaters separate from DCN",
+      "reason": "Repeat display and access differ depending on fitted RDN vs LCD equipment.",
+      "neededEvidence": "Exact repeat panel model and its documented permissions.",
+      "affectedNodeIds": [
+        "repeat",
+        "loop-repeat"
+      ]
+    }
+  ]
+}
