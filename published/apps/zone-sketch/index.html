@@ -44209,10 +44209,19 @@ const zsBuildingStack=(()=>{
  #zsStackSidebar{width:220px;flex:none;display:flex;flex-direction:column;gap:7px;overflow:auto;background:#091a24;border-right:1px solid #274350;padding:12px 10px}
  #zsStackSidebar h3{margin:3px 0;color:#a9c9d4;text-transform:uppercase;letter-spacing:.07em;font:700 11px system-ui}
  #zsStackSidebar button{display:flex;align-items:center;gap:8px;text-align:left;width:100%;min-height:44px;padding:8px;color:#daeaf0;line-height:1.2;overflow-wrap:anywhere}
- #zsStackSidebar button[aria-pressed="true"]{background:#174152;color:#ecffff;border-color:var(--focus-ink,#8fe3c6);box-shadow:inset 3px 0 var(--focus-ink,#8fe3c6)}
+ #zsStackSidebar button{position:relative;isolation:isolate;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:transform .22s cubic-bezier(.2,.8,.2,1),background-color .22s,border-color .22s,box-shadow .22s,opacity .22s}
+ #zsStackSidebar button[aria-pressed="true"]{background:#174152;color:#ecffff;border-color:var(--focus-ink,#8fe3c6);box-shadow:inset 3px 0 var(--focus-ink,#8fe3c6),0 1px 6px #0005}
+ #zsStackSidebar[data-focused="true"]>button[aria-pressed="false"]{opacity:.72}
+ #zsStackSidebar[data-pressing="true"] button:not(.zsStackPress){opacity:.56}
+ #zsStackSidebar button.zsStackPress{z-index:2;opacity:1!important;transform:scale(.97);border-color:var(--focus-ink,#8fe3c6);box-shadow:inset 0 0 0 1px var(--focus-ink,#8fe3c6),0 0 12px #8fe3c62b}
+ #zsStackSidebar button.zsStackPicked{z-index:1;opacity:1;animation:zsStackPicked .42s cubic-bezier(.2,.8,.25,1) both}
+ #zsStackSidebar button:focus-visible{outline:2px solid var(--focus-ink,#8fe3c6);outline-offset:2px}
+ @keyframes zsStackPicked{0%{transform:scale(.97);box-shadow:inset 0 0 0 2px var(--focus-ink,#8fe3c6),0 0 16px #83c8c75c}55%{transform:scale(1.015);box-shadow:inset 3px 0 var(--focus-ink,#8fe3c6),0 0 8px #83c8c733}100%{transform:scale(1);box-shadow:inset 3px 0 var(--focus-ink,#8fe3c6),0 1px 6px #0005}}
+ @media(prefers-reduced-motion:reduce){#zsStackSidebar button{transition:none!important;animation:none!important;transform:none!important}}
+
  #zsStackSidebar .zsStackSwatch{width:11px;height:11px;border-radius:3px;flex:none;background:var(--focus-ink);border:1px solid #ffffff44}
  #zsStackSidebar .zsStackZones{display:grid;gap:5px;padding-left:8px;margin-bottom:2px}
- #zsStackSidebar .zsStackZones button{min-height:37px;font-size:12px}
+ #zsStackSidebar .zsStackZones button{min-height:37px;font-size:12px;touch-action:pan-x pan-y}
  #zsStackSidebar .zsStackZoneHint{font-size:11px;color:#8eb1bf;margin:1px 0 5px;line-height:1.4}
  @media(max-width:650px){#zsStackWorkspace{flex-direction:column}#zsStackSidebar{width:100%;max-height:124px;border-right:0;border-bottom:1px solid #274350;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:6px;padding:7px;overflow:auto}#zsStackSidebar h3{display:none}#zsStackSidebar button{width:100%;min-width:0;min-height:36px;white-space:normal}#zsStackSidebar .zsStackZones{grid-column:1/-1;padding:0;display:flex;gap:5px;overflow-x:auto;flex-wrap:nowrap}#zsStackSidebar .zsStackZones button{width:auto;flex:none;white-space:nowrap}#zsStackSidebar .zsStackZoneHint{display:none}}
  #zsStackStage{position:relative;flex:1;min-height:180px;background:radial-gradient(ellipse at 50% 30%,#183540,#06121c 68%);overflow:hidden}
@@ -44331,23 +44340,43 @@ const zsBuildingStack=(()=>{
  function insideZone(p,zone){
   return zone.polys.some(poly=>{let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)inside=!inside}return inside});
  }
+ let selectorPress=null;
+ function clearSelectorPress(){
+  if(selectorPress)selectorPress.button.classList.remove('zsStackPress');
+  selectorPress=null;by('Sidebar').dataset.pressing='false';
+ }
+ function markSelector(f,z){
+  const side=by('Sidebar'),button=[...side.querySelectorAll('button[data-floor]')].find(b=>b.dataset.floor===f&&b.dataset.zone===z);
+  if(!button)return;button.classList.add('zsStackPicked');button.addEventListener('animationend',()=>button.classList.remove('zsStackPicked'),{once:true});
+  const r=button.getBoundingClientRect(),q=side.getBoundingClientRect();
+  if(r.top<q.top||r.bottom>q.bottom)side.scrollBy({top:r.top<q.top?r.top-q.top-6:r.bottom-q.bottom+6,behavior:reduced()?'instant':'smooth'});
+ }
+ function chooseStackFloor(f,z='',fromKeyboard=false){
+  clearSelectorPress();focusFloor=f;focusZone=z;pendingCentre=!!f&&zoom>1.5;if(f)shell(false);by('Floor').value='';sidebar();markSelector(f,z);
+  if(fromKeyboard){const b=[...by('Sidebar').querySelectorAll('button[data-floor]')].find(b=>b.dataset.floor===f&&b.dataset.zone===z);b?.focus({preventScroll:true})}request();
+ }
  function sidebar(){
-  const side=by('Sidebar');side.replaceChildren();
+  const side=by('Sidebar'),scrollTop=side.scrollTop;clearSelectorPress();side.replaceChildren();side.dataset.focused=String(!!(focusFloor||by('Floor').value));
   const h=document.createElement('h3');h.textContent='Floors & zones';side.append(h);
-  const button=(label,colour,pressed,action)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(pressed));b.style.setProperty('--focus-ink',colour);const sw=document.createElement('span');sw.className='zsStackSwatch';sw.setAttribute('aria-hidden','true');b.append(sw,document.createTextNode(label));b.onclick=action;return b};
-  const choose=(f,z='')=>{focusFloor=f;focusZone=z;pendingCentre=!!f&&zoom>1.5;if(f)shell(false);by('Floor').value='';sidebar();request()};
-  let mobileZones=null;side.append(button('All floors','#8fe3c6',!focusFloor&&!by('Floor').value,()=>choose('')));
+  const button=(label,colour,pressed,f,z='')=>{const b=document.createElement('button');b.type='button';b.dataset.floor=f;b.dataset.zone=z;b.setAttribute('aria-pressed',String(pressed));b.style.setProperty('--focus-ink',colour);const sw=document.createElement('span');sw.className='zsStackSwatch';sw.setAttribute('aria-hidden','true');b.append(sw,document.createTextNode(label));b.onclick=e=>chooseStackFloor(f,z,e.detail===0);return b};
+  let mobileZones=null;side.append(button('All floors','#8fe3c6',!focusFloor&&!by('Floor').value,''));
   for(const f of [...floors].reverse()){
    const col=floorColours[floors.indexOf(f)%floorColours.length],selected=focusFloor===f.id||by('Floor').value===f.id;
-   side.append(button(f.name,col,selected,()=>choose(f.id)));
+   side.append(button(f.name,col,selected,f.id));
    if(selected&&f.zones.length){
     const group=document.createElement('div');group.className='zsStackZones';
-    for(const z of f.zones)group.append(button(z.name,z.colour,focusFloor===f.id&&focusZone===z.id,()=>choose(f.id,z.id)));
+    for(const z of f.zones)group.append(button(z.name,z.colour,focusFloor===f.id&&focusZone===z.id,f.id,z.id));
     if(matchMedia('(max-width:650px)').matches)mobileZones=group;else side.append(group);
    }else if(selected){const hint=document.createElement('p');hint.className='zsStackZoneHint';hint.textContent='No drawn zones on this floor';side.append(hint)}
   }
-  if(mobileZones)side.append(mobileZones);
+  if(mobileZones)side.append(mobileZones);side.scrollTop=scrollTop;
  }
+ const selectorSide=by('Sidebar');
+ selectorSide.addEventListener('pointerdown',e=>{const button=e.target.closest('button[data-floor]');if(!button||e.button!==0||!e.isPrimary)return;clearSelectorPress();selectorPress={button,id:e.pointerId,x:e.clientX,y:e.clientY};button.classList.add('zsStackPress');selectorSide.dataset.pressing='true'},{passive:true});
+ selectorSide.addEventListener('pointermove',e=>{const p=selectorPress;if(p&&e.pointerId===p.id&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>10)clearSelectorPress()},{passive:true});
+ for(const evt of ['pointerup','pointercancel','pointerleave','lostpointercapture'])selectorSide.addEventListener(evt,e=>{if(selectorPress?.id===e.pointerId)clearSelectorPress()},{passive:true});
+ selectorSide.addEventListener('contextmenu',e=>{if(e.target.closest('button[data-floor]'))e.preventDefault()});
+
  function voidAreas(data,site){
   if(!Array.isArray(data.ceilingVoids))return [];
   return data.ceilingVoids.slice(0,1000).flatMap(o=>{
@@ -44599,7 +44628,7 @@ const zsBuildingStack=(()=>{
   pointers.delete(e.pointerId);
   if(wasTap){
    const r=canvas.getBoundingClientRect(),id=hitSlab(e.clientX-r.left,e.clientY-r.top);
-   if(id&&id!==by('Floor').value){focusFloor=id;focusZone='';shell(false);by('Floor').value='';sidebar();}
+   if(id&&id!==by('Floor').value)chooseStackFloor(id);
   }
   // Match main 3D: lifting one finger after a pinch never starts an orbit.
   // Restore detail only once the whole gesture has finished.
