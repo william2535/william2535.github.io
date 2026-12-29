@@ -43957,12 +43957,12 @@ function zsJoinedBuildingRenderer(glCanvas){
   const shader=(type,src)=>{const a=gl.createShader(type);gl.shaderSource(a,src);gl.compileShader(a);if(!gl.getShaderParameter(a,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(a));return a};
   program=gl.createProgram();
   const vert=shader(gl.VERTEX_SHADER,`
-   attribute vec3 aPos;attribute vec3 aColor;uniform vec3 offset;uniform vec2 turn;uniform vec2 pitch;uniform vec2 center;uniform vec2 screen;uniform vec2 pan;uniform float scale;uniform float zmax;uniform float rise;uniform float blueprintTint;varying vec3 ink;
+   attribute vec3 aPos;attribute vec3 aColor;uniform vec3 offset;uniform vec2 turn;uniform vec2 pitch;uniform vec2 center;uniform vec2 screen;uniform vec2 pan;uniform float scale;uniform float zmax;uniform float rise;uniform float blueprintTint;uniform vec3 outlineColor;uniform float outlineMix;varying vec3 ink;
    void main(){vec3 p=vec3(aPos.xy,aPos.z*rise)+offset;float d=dot(p.xy,vec2(turn.y,turn.x));float x=p.x*turn.x-p.y*turn.y;float y=d*pitch.x-p.z*pitch.y;
     float depth=-(d*pitch.y+p.z*pitch.x)/zmax;
     gl_Position=vec4((x-center.x)*scale*2./screen.x+pan.x*2./screen.x,-(y-center.y)*scale*2./screen.y-pan.y*2./screen.y,depth,1.);
     float luminance=dot(aColor,vec3(.25,.50,.25));
-    ink=mix(aColor,vec3(.11,.56,.73)*(.55+.65*luminance),blueprintTint);
+    ink=mix(mix(aColor,vec3(.11,.56,.73)*(.55+.65*luminance),blueprintTint),outlineColor,outlineMix);
    }`);
   const frag=shader(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 ink;uniform float opacity;void main(){gl_FragColor=vec4(ink,opacity);}`);
   gl.attachShader(program,vert);gl.attachShader(program,frag);gl.linkProgram(program);
@@ -43970,7 +43970,7 @@ function zsJoinedBuildingRenderer(glCanvas){
   gl.deleteShader(vert);gl.deleteShader(frag);gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);available=true;
  }catch(e){console.warn('Joined building WebGL unavailable',e);return null}
  const pos=gl.getAttribLocation(program,'aPos'),col=gl.getAttribLocation(program,'aColor');
- const uniforms=Object.fromEntries(['offset','turn','pitch','center','screen','pan','scale','zmax','opacity','rise','blueprintTint'].map(k=>[k,gl.getUniformLocation(program,k)]));
+ const uniforms=Object.fromEntries(['offset','turn','pitch','center','screen','pan','scale','zmax','opacity','rise','blueprintTint','outlineColor','outlineMix'].map(k=>[k,gl.getUniformLocation(program,k)]));
  function release(){for(const b of buffers)gl.deleteBuffer(b.buffer);buffers=[];geometryCount=0;modelFloorCount=0}
  const shade=(rgb,n)=>{const len=Math.hypot(...n)||1,s=.72+.20*n[2]/len-.11*n[0]/len+.09*n[1]/len;return rgb.map(v=>Math.min(1,v*s+.045))};
  function addPoly(out,coords,rgb,normal=null){
@@ -44154,8 +44154,8 @@ function zsJoinedBuildingRenderer(glCanvas){
    if(!vis.includes(b.f))continue;
    const ghost=selected&&b.f!==selected,focused=zone&&b.f===selected;
    const motion=b.kind.startsWith('motion:'),kind=motion?b.kind.slice(7):b.kind;
-   const detail=['furniture','device','voidDevice'].includes(kind),edge=kind.startsWith('blueprint');
-   if(edge&&(!blueprint||voidMode==='void'||(kind==='blueprintRoofEdge'&&(!exterior||selected))))continue;
+   const detail=['furniture','device','voidDevice'].includes(kind),edge=kind.startsWith('blueprint'),highlight=edge&&(b.f===selected||!!active&&b.f.id===active);
+   if(edge&&((!blueprint&&!highlight)||voidMode==='void'||(kind==='blueprintRoofEdge'&&(!exterior||selected))))continue;
    if(detail&&!!motion!==!!moving)continue;
    if(moving&&exterior&&!selected&&!active&&!blueprint&&['furniture','device','voidDevice','route','voidRoute','stair'].includes(kind))continue;
    const isVoid=kind==='voidRoute'||kind==='voidDevice'||kind==='voidArea';
@@ -44176,15 +44176,15 @@ function zsJoinedBuildingRenderer(glCanvas){
    if(focused&&['slab','floor','wall','route','voidRoute','stair','trim','door'].includes(kind))alpha*=.52;
    const structure=['slab','floor','ceiling','roof','wall','trim','door','stair','glass','localCeiling'].includes(kind);
    if(structure){const translucency=kind==='slab'?.42:kind==='wall'?.22:kind==='floor'?.20:kind==='roof'?.13:.32;alpha*=1-blueprint*(1-translucency);}
-   if(edge)alpha*=blueprint*.88;
-   drawList.push({b,alpha,tint:structure?blueprint:0,edge});
+   if(edge)alpha*=Math.max(blueprint*.88,highlight?.95:0);
+   drawList.push({b,alpha,tint:structure?blueprint:0,edge,highlight});
   }
   // All opaque depth-tested first, then blended storeys, cutaway walls
   // and glass. Actual equipment geometry is never replaced by icons.
-  const drawOne=({b,alpha,tint,edge})=>{gl.bindBuffer(gl.ARRAY_BUFFER,b.buffer);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.uniform3f(uniforms.offset,b.f.dx,b.f.dy,active?0:b.f.base);gl.uniform1f(uniforms.opacity,alpha);gl.uniform1f(uniforms.blueprintTint,tint);gl.drawArrays(edge?gl.LINES:gl.TRIANGLES,0,b.count)};
+  const drawOne=({b,alpha,tint,edge,highlight})=>{gl.bindBuffer(gl.ARRAY_BUFFER,b.buffer);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.uniform3f(uniforms.offset,b.f.dx,b.f.dy,active?0:b.f.base);gl.uniform1f(uniforms.opacity,alpha);gl.uniform1f(uniforms.blueprintTint,tint);gl.uniform1f(uniforms.outlineMix,highlight?1:0);gl.uniform3fv(uniforms.outlineColor,hex(b.f.outlineColour,'#a1dff6'));gl.drawArrays(edge?gl.LINES:gl.TRIANGLES,0,b.count)};
   gl.depthMask(true);for(const v of drawList.filter(v=>v.alpha>=.999))drawOne(v);
   gl.depthMask(false);for(const v of drawList.filter(v=>v.alpha<.999&&!v.edge).sort((a,b)=>Number(a.b.f===selected)-Number(b.b.f===selected)||a.b.f.base-b.b.f.base||Number(a.b.kind==='zone')-Number(b.b.kind==='zone')))drawOne(v);for(const v of drawList.filter(v=>v.edge))drawOne(v);gl.depthMask(true);
-  glCanvas.dataset.drawCalls=String(drawList.length);glCanvas.dataset.drawTriangles=String(drawList.reduce((n,r)=>n+(r.edge?0:r.b.count/3),0));glCanvas.dataset.moving=String(!!moving);glCanvas.dataset.mode=exterior?'exterior':'cutaway';glCanvas.dataset.blueprint=String(blueprint);glCanvas.dataset.rise=String(rise);glCanvas.dataset.outlineSegments=String(drawList.filter(v=>v.edge).reduce((n,v)=>n+v.b.count/2,0));return true;
+  glCanvas.dataset.drawCalls=String(drawList.length);glCanvas.dataset.drawTriangles=String(drawList.reduce((n,r)=>n+(r.edge?0:r.b.count/3),0));glCanvas.dataset.moving=String(!!moving);glCanvas.dataset.mode=exterior?'exterior':'cutaway';glCanvas.dataset.blueprint=String(blueprint);glCanvas.dataset.rise=String(rise);glCanvas.dataset.outlineSegments=String(drawList.filter(v=>v.edge).reduce((n,v)=>n+v.b.count/2,0));glCanvas.dataset.focusOutlineSegments=String(drawList.filter(v=>v.highlight).reduce((n,v)=>n+v.b.count/2,0));return true;
  }
  glCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();available=false});
  return {prepare,draw,release};
@@ -44221,6 +44221,8 @@ const zsBuildingStack=(()=>{
  #zsStackStage .zsStackLegend{position:absolute;top:9px;left:10px;pointer-events:none;font-size:11px;line-height:1.35;background:#091925dc;padding:7px 10px;border:1px solid #375565;border-radius:8px;color:#cadce4}
  #zsStackStatus{margin:0;padding:8px 14px;font-size:12px;line-height:1.35;color:#b4d2db;background:#0b202b;border-top:1px solid #274350;max-height:92px;overflow:auto}
  #zsBuildingStack footer{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;color:#a6b9c3;font:11px system-ui;gap:8px}
+ #zsStackZoomTools{display:flex;align-items:center;gap:4px;flex:none}#zsStackZoomTools button{min-width:36px;padding:6px 9px}#zsStackZoomTools output{min-width:44px;text-align:center;font:700 12px system-ui;color:#d7f7f2;font-variant-numeric:tabular-nums}#zsStackZoomTools button:disabled{opacity:.45}#zsStackZoomTools #zsStackFit{white-space:nowrap}
+ @media(max-width:360px){#zsBuildingStack footer{gap:5px;padding:5px 7px}#zsStackZoomTools{gap:3px}#zsStackZoomTools button{min-width:32px;padding:5px 7px}#zsStackZoomTools output{min-width:38px;font-size:11px}}
  @media(max-width:540px){#zsBuildingStack{width:calc(100vw - 8px);height:calc(100dvh - 8px);border-radius:13px}#zsBuildingStack header{padding:10px 12px}#zsBuildingStack h2{font-size:17px}#zsStackTools{padding:7px 10px;gap:6px}#zsBuildingStack button,#zsBuildingStack select{font-size:12px;padding:6px 8px;min-height:36px}#zsStackStatus{padding:6px 10px;font-size:11px}}
  </style>
  <header><div><small>Zone Sketch · 3D building</small><h2 id="zsStackTitle">3D building</h2></div><button type="button" id="zsStackClose">Done</button></header>
@@ -44231,7 +44233,7 @@ const zsBuildingStack=(()=>{
  <label id="zsStackVoidRow" hidden>Ceiling <select id="zsStackVoids" aria-label="Ceiling void visibility"><option value="combined">Combined</option><option value="normal">Occupied space</option><option value="void">Void only</option></select></label>
  </div>
  <div id="zsStackWorkspace"><aside id="zsStackSidebar" aria-label="Floor and zone focus"></aside><div id="zsStackStage"><canvas id="zsStackMesh" aria-hidden="true"></canvas><canvas id="zsStackCanvas" role="img" aria-label="Rotatable assembled building · tap a floor to focus" tabindex="0"></canvas><div class="zsStackLegend">■ 3D structure &nbsp; ○ fitted devices<br><span style="color:#e8bb59">━</span> cable routes <span id="zsStackVoidLegend" hidden><br><span style="color:#6fe1d6">▱</span> ceiling void</span></div></div></div>
- <p id="zsStackStatus" role="status">Loading floor drawings…</p><footer><span>One finger rotates · two fingers pan or pinch · tap to focus</span><button type="button" id="zsStackFit">Fit view</button></footer>`;
+ <p id="zsStackStatus" role="status">Loading floor drawings…</p><footer><span>Rotate · pinch / pan · tap floor</span><div id="zsStackZoomTools" role="group" aria-label="Building zoom"><button type="button" id="zsStackZoomOut" aria-label="Zoom out of building">−</button><output id="zsStackZoomValue" aria-label="Building zoom">100%</output><button type="button" id="zsStackZoomIn" aria-label="Zoom into building">+</button><button type="button" id="zsStackFit">Fit view</button></div></footer>`;
  document.body.append(pane);
  const by=id=>pane.querySelector('#zsStack'+id),canvas=by('Canvas'),ctx=canvas.getContext('2d'),status=by('Status');
  let floors=[],epoch=0,frame=0,az=-.61,tilt=defaultViewElevation,zoom=1,panX=0,panY=0,slabs=[],pointers=new Map(),gesture=null,storedRevision=null,loading=false,focusFloor="",focusZone="",exterior=true,joined=null,meshReady=false,usedGesture=false,gestureBlocked=false,wheelTimer=0,wheelMoving=false;
@@ -44239,7 +44241,7 @@ const zsBuildingStack=(()=>{
  // changed. Interruptible tweens always start from the current visible value.
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  const smooth=t=>t*t*(3-2*t);
- const motion={rise:1,gap:0,blueprint:0,focus:1},tweens={};let blueprintOn=false,lastFocus='';
+ const motion={rise:1,gap:0,blueprint:0,focus:1},tweens={};let blueprintOn=false,lastFocus='';const maxStackZoom=32;let cameraMove=null,lastFit=null,pendingCentre=false;
  function sample(t=performance.now(),present=true){
   let running=false;for(const key of Object.keys(tweens)){const v=tweens[key];
    // Start the clock on the first drawable frame: slow devices don't skip
@@ -44258,6 +44260,23 @@ const zsBuildingStack=(()=>{
   }
   for(const f of floors)f.viewGhost=(f.dimFrom||0)+((f.dimTo||0)-(f.dimFrom||0))*motion.focus;
  }
+ function sampleCamera(){
+  if(!cameraMove)return false;const now=performance.now(),t=cameraMove;if(t.start===null)t.start=now;
+  const u=reduced()?1:Math.max(0,Math.min(1,(now-t.start)/270)),k=smooth(u);
+  zoom=t.from.zoom+(t.to.zoom-t.from.zoom)*k;panX=t.from.panX+(t.to.panX-t.from.panX)*k;panY=t.from.panY+(t.to.panY-t.from.panY)*k;
+  if(u===1){cameraMove=null;return false}return true;
+ }
+ function moveCamera(target){
+  if(!target)return;if(reduced()){cameraMove=null;({zoom,panX,panY}=target);request();return;}
+  cameraMove={from:{zoom,panX,panY},to:target,start:null};request();
+ }
+ function focusCamera(fit){
+  if(!lastFit?.target)return;const {target,baseScale,xmid,ymid,W,H}=lastFit;
+  const z=fit?restrict(Math.min(Math.max(1,W-56)/Math.max(.01,target.xmax-target.xmin),Math.max(1,H-72)/Math.max(.01,target.ymax-target.ymin))/baseScale,1,maxStackZoom):zoom;
+  const scale=baseScale*z,cx=(target.xmin+target.xmax)/2,cy=(target.ymin+target.ymax)/2;
+  moveCamera({zoom:z,panX:restrict(-(cx-xmid)*scale,-W*((z-1)/2+.24),W*((z-1)/2+.24)),panY:restrict(-(cy-ymid)*scale,-H*((z-1)/2+.36),H*((z-1)/2+.36))});
+ }
+ function zoomBy(factor){cameraMove=null;const old=zoom;zoom=restrict(zoom*factor,1,maxStackZoom);panX*=zoom/old;panY*=zoom/old;clampPan();request()}
  const shell=value=>{exterior=!!value;by('Shell').textContent=exterior?'Exterior':'Cutaway';by('Shell').setAttribute('aria-pressed',String(exterior));request()};
  const floorColours=['#83c8c7','#a1c7ef','#c9b4e8','#edc691','#72caa9','#d79aa9'];
  const canOpen=()=>{const fs=state.floors||[];return fs.length>=2||Array.isArray(state.ceilingVoids)&&state.ceilingVoids.length>0||fs.some(f=>Array.isArray(f.data?.ceilingVoids)&&f.data.ceilingVoids.length>0)};
@@ -44316,7 +44335,7 @@ const zsBuildingStack=(()=>{
   const side=by('Sidebar');side.replaceChildren();
   const h=document.createElement('h3');h.textContent='Floors & zones';side.append(h);
   const button=(label,colour,pressed,action)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(pressed));b.style.setProperty('--focus-ink',colour);const sw=document.createElement('span');sw.className='zsStackSwatch';sw.setAttribute('aria-hidden','true');b.append(sw,document.createTextNode(label));b.onclick=action;return b};
-  const choose=(f,z='')=>{focusFloor=f;focusZone=z;if(f)shell(false);by('Floor').value='';sidebar();request()};
+  const choose=(f,z='')=>{focusFloor=f;focusZone=z;pendingCentre=!!f&&zoom>1.5;if(f)shell(false);by('Floor').value='';sidebar();request()};
   let mobileZones=null;side.append(button('All floors','#8fe3c6',!focusFloor&&!by('Floor').value,()=>choose('')));
   for(const f of [...floors].reverse()){
    const col=floorColours[floors.indexOf(f)%floorColours.length],selected=focusFloor===f.id||by('Floor').value===f.id;
@@ -44398,7 +44417,7 @@ const zsBuildingStack=(()=>{
     parts.push({local,floor,areas,routes,walls,fixtures,pitch,zones:zoneRows(data,local)});
    }
    if(requestId!==epoch||!pane.open)return;
-   const aligned=align(parts);floors=parts.map((p,i)=>({...p,...aligned[i]}));storedRevision=revision;
+   const aligned=align(parts);floors=parts.map((p,i)=>({...p,...aligned[i],outlineColour:floorColours[i%floorColours.length]}));storedRevision=revision;
    joined=joined||zsJoinedBuildingRenderer(by('Mesh'));meshReady=!!joined?.prepare(floors);by('Mesh').dataset.ready='false';by('Shell').hidden=!meshReady;by('Blueprint').hidden=!meshReady;
    for(const p of floors)by('Floor').append(new Option(p.name,p.id));
    const hasVoids=floors.some(p=>p.areas.length);by('VoidRow').hidden=!hasVoids;by('VoidRow').style.display=hasVoids?'flex':'none';by('VoidLegend').hidden=!hasVoids;
@@ -44408,7 +44427,7 @@ const zsBuildingStack=(()=>{
  }
  function pointsRect(x1,y1,x2,y2,z){return [{x:x1,y:y1,z},{x:x2,y:y1,z},{x:x2,y:y2,z},{x:x1,y:y2,z}]}
  function paint(){
-  let animating=sample();updateFocus();animating=sample()||animating;const rise=motion.rise,blueprintMix=motion.blueprint;const rect=canvas.getBoundingClientRect(),W=Math.max(1,rect.width),H=Math.max(1,rect.height),moving=fastMove&&(usedGesture&&pointers.size>0||wheelMoving||animating);
+  let animating=sample();updateFocus();animating=sample()||animating;animating=sampleCamera()||animating;const rise=motion.rise,blueprintMix=motion.blueprint;const rect=canvas.getBoundingClientRect(),W=Math.max(1,rect.width),H=Math.max(1,rect.height),moving=fastMove&&(usedGesture&&pointers.size>0||wheelMoving||animating);
   const D=moving?Math.min(1,Math.sqrt(360000/Math.max(1,W*H))):Math.min(window.devicePixelRatio||1,1.5,Math.sqrt(1250000/Math.max(1,W*H)));
   if(canvas.width!==Math.round(W*D)||canvas.height!==Math.round(H*D)){canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);}
   ctx.setTransform(D,0,0,D,0,0);ctx.clearRect(0,0,W,H);slabs=[];
@@ -44421,7 +44440,11 @@ const zsBuildingStack=(()=>{
   for(const f of vis)for(const z of [-.25,f.pitch])for(const p of pointsRect(f.meshBounds?.x1??0,f.meshBounds?.y1??0,f.meshBounds?.x2??f.local.w,f.meshBounds?.y2??f.local.h,z)){
    const q=raw(p,f);xmin=Math.min(xmin,q.x);xmax=Math.max(xmax,q.x);ymin=Math.min(ymin,q.y);ymax=Math.max(ymax,q.y);
   }
-  const s=Math.min(Math.max(1,W-56)/Math.max(.01,xmax-xmin),Math.max(1,H-72)/Math.max(.01,ymax-ymin))*zoom;
+  const baseScale=Math.min(Math.max(1,W-56)/Math.max(.01,xmax-xmin),Math.max(1,H-72)/Math.max(.01,ymax-ymin)),s=baseScale*zoom;
+  const selectedFit=vis.find(f=>f.id===(focusFloor||active));let target=null;
+  if(selectedFit){const b=selectedFit.meshBounds||{x1:0,y1:0,x2:selectedFit.local.w,y2:selectedFit.local.h};const zoneFit=selectedFit.zones.find(z=>z.id===focusZone);const list=zoneFit?zoneFit.polys.flatMap(poly=>poly.flatMap(p=>[{...p,z:0},{...p,z:selectedFit.pitch}])):[-0.25,selectedFit.pitch].flatMap(z=>pointsRect(b.x1,b.y1,b.x2,b.y2,z));const q=list.map(p=>raw(p,selectedFit));if(q.length)target={xmin:Math.min(...q.map(p=>p.x)),xmax:Math.max(...q.map(p=>p.x)),ymin:Math.min(...q.map(p=>p.y)),ymax:Math.max(...q.map(p=>p.y))};}
+  lastFit={target,baseScale,xmid:(xmin+xmax)/2,ymid:(ymin+ymax)/2,W,H};if(pendingCentre){pendingCentre=false;if(target)focusCamera(false);}
+  by('Fit').textContent=target?'Fit floor':'Fit view';by('ZoomValue').textContent=Math.round(zoom*100)+'%';by('ZoomOut').disabled=zoom<=1.00001;by('ZoomIn').disabled=zoom>=maxStackZoom-.00001;
   const P=(p,f)=>{const q=raw(p,f);return{x:W/2+(q.x-(xmin+xmax)/2)*s+panX,y:H/2+(q.y-(ymin+ymax)/2)*s+panY}};
   function polygon(pts,f,fill,stroke,width=1){
    const q=pts.map(v=>P(v,f));ctx.beginPath();q.forEach((v,i)=>i?ctx.lineTo(v.x,v.y):ctx.moveTo(v.x,v.y));ctx.closePath();
@@ -44440,7 +44463,7 @@ const zsBuildingStack=(()=>{
     deviceCount+=f.fixtures.filter(v=>voidMode==='combined'||(voidMode==='void')===v.void).length;
     routeCount+=wire?f.routes.rows.filter(v=>voidMode==='combined'||(voidMode==='void')===v.void).length:0;
     voidCount+=voidMode==='normal'?0:f.areas.length;
-    const front=q.reduce((a,b)=>b.y>a.y?b:a);labelPositions.push({x:front.x,y:front.y+14,name:f.name,col,idx,ghost:!!selected&&f!==selected});
+    const front=q.reduce((a,b)=>b.y>a.y?b:a);labelPositions.push({x:front.x,y:front.y+14,name:f.name,col,idx,ghost:!!selected&&f!==selected,highlight:f===selected||!!active&&f.id===active});
    }
   }else for(const f of (selected&&!active?[...vis.filter(f=>f!==selected),selected]:vis)){
    const ghost=!!selected&&f!==selected,zoneFocus=!!zone&&f===selected;ctx.save();ctx.globalAlpha=ghost?.18:zoneFocus?.46:1;
@@ -44496,7 +44519,7 @@ const zsBuildingStack=(()=>{
     if(s>12){const url=symbolGlyph(o),im=texture(url,keyMap);if(im?.complete&&im.naturalWidth){const side=r*3;ctx.drawImage(im,at.x-side/2,at.y-side/2,side,side);}}
    }
    // Label each storey at the front edge rather than inside the wall faces.
-   const front=q.reduce((a,b)=>b.y>a.y?b:a);labelPositions.push({x:front.x,y:front.y+14,name:f.name,col,idx,ghost});ctx.restore();
+   const front=q.reduce((a,b)=>b.y>a.y?b:a);labelPositions.push({x:front.x,y:front.y+14,name:f.name,col,idx,ghost,highlight:f===selected||!!active&&f.id===active});ctx.restore();
   }
   let markerCount=0;
   if(usingMesh&&blueprintMix>.01){
@@ -44512,15 +44535,15 @@ const zsBuildingStack=(()=>{
   ctx.globalAlpha=1;canvas.dataset.blueprintMarkers=String(markerCount);
   ctx.font='600 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';for(const entry of labelPositions){
    const tw=Math.min(W-16,ctx.measureText(entry.name).width+18),x=Math.max(tw/2+5,Math.min(W-tw/2-5,entry.x)),y=Math.max(9,Math.min(H-10,entry.y));
-   ctx.globalAlpha=entry.ghost?.45:1;ctx.fillStyle='#09212b';ctx.strokeStyle=entry.col;ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x-tw/2,y-9,tw,18,6);ctx.fill();ctx.stroke();
-   ctx.fillStyle='#dcf4ef';ctx.fillText(entry.name,x,y,tw-6);
+   ctx.globalAlpha=entry.ghost?.45:1;ctx.fillStyle=entry.highlight?entry.col:'#09212b';ctx.strokeStyle=entry.col;ctx.lineWidth=entry.highlight?2:1;ctx.beginPath();ctx.roundRect(x-tw/2,y-9,tw,18,6);ctx.fill();ctx.stroke();
+   ctx.fillStyle=entry.highlight?'#061c25':'#dcf4ef';ctx.fillText(entry.name,x,y,tw-6);
   }
   ctx.globalAlpha=1;canvas.dataset.yaw=String(az);canvas.dataset.tilt=String(tilt);canvas.dataset.zoom=String(zoom);canvas.dataset.panX=String(panX);canvas.dataset.panY=String(panY);canvas.dataset.focusFloor=focusFloor;canvas.dataset.focusZone=focusZone;canvas.dataset.ghostFloors=String(selected?vis.filter(f=>f!==selected).length:0);canvas.dataset.focusZoneDevices=String(zone?selected.fixtures.filter(v=>insideZone(v.o,zone)&&(voidMode==='combined'||(voidMode==='void')===v.void)).length:0);
   canvas.dataset.visualGap=String(Number(by('Gap').value)||0);canvas.dataset.renderedGap=String(gap);canvas.dataset.rise=String(rise);canvas.dataset.animating=String(animating);canvas.dataset.blueprint=String(blueprintMix);canvas.dataset.focusBlend=String(motion.focus);canvas.dataset.floorCount=String(vis.length);canvas.dataset.deviceCount=String(deviceCount);canvas.dataset.routeCount=String(routeCount);canvas.dataset.voidCount=String(voidCount);canvas.dataset.voidHeights=vis.flatMap(f=>f.fixtures.filter(item=>item.void&&voidMode!=='normal').map(item=>item.z)).join(',');
   const uncertain=vis.some(f=>f.local.approx||/assumed|check on site/.test(f.alignment));
   const details=vis.map(f=>f.name+': '+f.alignment+(f.local.approx?' (unscaled)':''));const message=(usingMesh?'3D mesh · ':'Drawing fallback (3D unavailable) · ')+(selected?'Focus: '+selected.name+(zone?' · '+zone.name+' · '+canvas.dataset.focusZoneDevices+' devices in drawn area':'')+' · Other floors ghosted. ':'')+vis.length+' floor'+(vis.length===1?'':'s')+' · '+deviceCount+' devices · '+routeCount+' routes · '+(floors.length===1?'Single-storey preview. ':uncertain?'Alignment is illustrative. ':'Stair alignment checked. ')+details.join(' | ')+'. Storeys use drawn walls and local ceilings. Exterior roof/slab geometry, alignment and stair flights are illustrative, not measured structure. Cutaway shows recorded ceiling regions in translucent colour. No drawing data changed.'+(vis.some(f=>f.routes.warning)?' Some circuit previews unavailable.':'')+(vis.some(f=>f.routes.rows.some(r=>r.review)||f.fixtures.some(v=>v.review))?' · Void placement needs review; recorded geometry retained.':'');if(status.textContent!==message)status.textContent=message;if(animating)request();
  }
- function reset(){az=-.61;tilt=defaultViewElevation;zoom=1;panX=panY=0;request()}
+ function reset(){cameraMove=null;pendingCentre=false;az=-.61;tilt=defaultViewElevation;zoom=1;panX=panY=0;request()}
  function changeGap(value,immediate=false){animate('gap',value,420,immediate);by('Gap').value=String(value);by('GapValue').textContent=Number(value).toFixed(value%1?2:0)+' m';by('Flush').setAttribute('aria-pressed',String(value===0));by('Explode').setAttribute('aria-pressed',String(value>0));request()}
  function hitSlab(x,y){
   for(const p of [...slabs].reverse()){
@@ -44542,7 +44565,7 @@ const zsBuildingStack=(()=>{
   for(const id of pointers.keys())try{canvas.releasePointerCapture(id)}catch(_){}
   pointers.clear();gesture=null;gestureBlocked=false;usedGesture=false;request();
  }
- canvas.addEventListener('pointerdown',e=>{
+ canvas.addEventListener('pointerdown',e=>{cameraMove=null;pendingCentre=false;
   if(!floors.length||e.button!==0||pointers.size>=2)return;
   if(e.isPrimary&&pointers.size&&!pointers.has(e.pointerId))cancelPointers();
   if(!pointers.size){usedGesture=false;gestureBlocked=false}
@@ -44560,7 +44583,7 @@ const zsBuildingStack=(()=>{
   }else if(pointers.size===2){
    const travel=Math.hypot(dx,dy),spread=Math.abs(c.d-gesture.d);
    if(!gesture.scaling)gesture.scaling=spread>=Math.max(9,gesture.d*.08,travel*.62);
-   zoom=restrict(gesture.scaling?gesture.zoom*c.d/gesture.d:gesture.zoom,1,6);
+   zoom=restrict(gesture.scaling?gesture.zoom*c.d/gesture.d:gesture.zoom,1,maxStackZoom);
    const ratio=zoom/gesture.zoom;
    panX=c.x-gesture.originX-(gesture.x-gesture.originX-gesture.panX)*ratio;
    panY=c.y-gesture.originY-(gesture.y-gesture.originY-gesture.panY)*ratio;
@@ -44587,17 +44610,17 @@ const zsBuildingStack=(()=>{
  for(const k of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(k,end);
  window.addEventListener('blur',()=>{if(pane.open)cancelPointers()});
  canvas.addEventListener('wheel',e=>{
-  e.preventDefault();if(!floors.length)return;
+  e.preventDefault();if(!floors.length)return;cameraMove=null;pendingCentre=false;
   const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left-rect.width/2,y=e.clientY-rect.top-rect.height/2,old=zoom;
-  zoom=restrict(zoom*Math.exp(-e.deltaY*.0017),1,6);
+  zoom=restrict(zoom*Math.exp(-e.deltaY*.0017),1,maxStackZoom);
   panX=x-(x-panX)*zoom/old;panY=y-(y-panY)*zoom/old;clampPan();
   wheelMoving=true;clearTimeout(wheelTimer);wheelTimer=setTimeout(()=>{wheelMoving=false;request()},120);request();
  },{passive:false});
- canvas.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-'].includes(e.key))return;e.preventDefault();if(e.key==='ArrowLeft')az-=.24;if(e.key==='ArrowRight')az+=.24;if(e.key==='ArrowUp')tilt=restrict(tilt+.08,14*rad,77*rad);if(e.key==='ArrowDown')tilt=restrict(tilt-.08,14*rad,77*rad);if(e.key==='+')zoom=restrict(zoom*1.2,1,6);if(e.key==='-')zoom=restrict(zoom/1.2,1,6);clampPan();request()});
- by('Close').onclick=()=>pane.close();by('Fit').onclick=reset;by('Flush').onclick=()=>{changeGap(0);if(!focusFloor)shell(true)};by('Explode').onclick=()=>{changeGap(12);shell(false)};by('Shell').onclick=()=>{if(!exterior){focusFloor=focusZone='';by('Floor').value='';sidebar()}shell(!exterior)};
+ canvas.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-'].includes(e.key))return;e.preventDefault();cameraMove=null;pendingCentre=false;if(e.key==='ArrowLeft')az-=.24;if(e.key==='ArrowRight')az+=.24;if(e.key==='ArrowUp')tilt=restrict(tilt+.08,14*rad,77*rad);if(e.key==='ArrowDown')tilt=restrict(tilt-.08,14*rad,77*rad);if(e.key==='+')zoomBy(1.2);if(e.key==='-')zoomBy(1/1.2);clampPan();request()});
+ by('Close').onclick=()=>pane.close();by('Fit').onclick=()=>{if(lastFit?.target)focusCamera(true);else reset()};by('ZoomIn').onclick=()=>zoomBy(1.35);by('ZoomOut').onclick=()=>zoomBy(1/1.35);by('Flush').onclick=()=>{changeGap(0);if(!focusFloor)shell(true)};by('Explode').onclick=()=>{changeGap(12);shell(false)};by('Shell').onclick=()=>{if(!exterior){focusFloor=focusZone='';by('Floor').value='';sidebar()}shell(!exterior)};
  by('Blueprint').onclick=()=>blueprint(!blueprintOn);by('Gap').oninput=()=>changeGap(Number(by('Gap').value),true);by('Floor').onchange=()=>{focusFloor=focusZone='';if(by('Floor').value)shell(false);sidebar();reset()};by('Routes').onchange=request;by('Voids').onchange=()=>{if(by('Voids').value==='void')shell(false);request()};
  if(typeof ResizeObserver==='function')new ResizeObserver(request).observe(by('Stage'));
- pane.addEventListener('close',()=>{for(const k of Object.keys(tweens))delete tweens[k];motion.rise=1;motion.gap=0;motion.blueprint=0;motion.focus=1;lastFocus='';blueprintOn=false;epoch++;loading=false;floors=[];slabs=[];meshReady=false;joined?.release();by('Mesh').dataset.ready='false';pointers.clear();gesture=null;usedGesture=gestureBlocked=wheelMoving=false;clearTimeout(wheelTimer);textureCache.clear();keyMap.clear();cancelAnimationFrame(frame);frame=0;if(launch.getClientRects().length)launch.focus({preventScroll:true})});
+ pane.addEventListener('close',()=>{for(const k of Object.keys(tweens))delete tweens[k];motion.rise=1;motion.gap=0;motion.blueprint=0;motion.focus=1;lastFocus='';blueprintOn=false;cameraMove=null;lastFit=null;pendingCentre=false;epoch++;loading=false;floors=[];slabs=[];meshReady=false;joined?.release();by('Mesh').dataset.ready='false';pointers.clear();gesture=null;usedGesture=gestureBlocked=wheelMoving=false;clearTimeout(wheelTimer);textureCache.clear();keyMap.clear();cancelAnimationFrame(frame);frame=0;if(launch.getClientRects().length)launch.focus({preventScroll:true})});
  d.addEventListener('close',()=>{if(pane.open)pane.close()});
  launch.onclick=()=>{
   if(model?.demo||!currentProject||!canOpen())return;
