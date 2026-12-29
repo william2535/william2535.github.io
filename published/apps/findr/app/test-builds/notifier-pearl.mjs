@@ -24,6 +24,9 @@ const visibleFires=s=>s.role!=='al2'?[activeFireRecords[0],activeFireRecords.at(
 const fireReadout=s=>Boolean(s.fire&&(s.screen==='status'||s.screen.startsWith('fire-')));
 const activeFaults=s=>!s.fault?[]:s.multiFault?multiFaults:multiFaults.slice(0,1);
 const zonesInFault=s=>[...new Set(activeFaults(s).map(f=>f.zone))];
+// 997-670-000-2 pp6,7,12: general-user readout exposes only first/latest.
+const visibleFaults=s=>{const rows=activeFaults(s);return s.role==='al1'&&rows.length>1?[rows[0],rows.at(-1)]:rows;};
+const visibleFaultZones=s=>[...new Set(visibleFaults(s).map(f=>f.zone))];
 const eventsFor = state => state.fault ? [...sampleEvents,...(state.multiFault?multiFaults.slice(1):[])] : sampleEvents.slice(0,-1);
 const faultReadout=s=>s.screen==='status'&&s.fault||s.screen.startsWith('fault-');
 
@@ -117,6 +120,33 @@ const validDate=value=>{
   return date.getUTCDate()===day&&date.getUTCMonth()===month-1;
 };
 const move=(n,k,max)=>Math.max(0,Math.min(max,n+(k==='down'?1:-1)));
+function pressFault(state,key){
+    const readOnlySelect=key==='select'||state.role==='al2'&&key==='refresh';
+    const rows=visibleFaults(state), zoneIds=visibleFaultZones(state);
+    if(state.screen==='status'){
+      if(key==='up'||key==='down')return {...state,faultChoice:move(state.faultChoice,key,1)};
+      if(readOnlySelect)return {...state,screen:state.faultChoice?'fault-zones':'fault-list',faultIndex:0,faultZoneIndex:0};
+      return state;
+    }
+    if(state.screen==='fault-list'){
+      if(key==='back')return {...state,screen:'status',faultChoice:0};
+      if(key==='up'||key==='down')return {...state,faultIndex:move(state.faultIndex,key,rows.length-1)};
+      if(readOnlySelect)return {...state,screen:'fault-detail',faultReturn:'fault-list'};
+    }
+    if(state.screen==='fault-zones'){
+      if(key==='back')return {...state,screen:'status',faultChoice:1};
+      if(key==='up'||key==='down')return {...state,faultZoneIndex:move(state.faultZoneIndex,key,zoneIds.length-1)};
+      if(readOnlySelect)return {...state,screen:'fault-zone-detail',faultIndex:rows.findIndex(f=>f.zone===zoneIds[state.faultZoneIndex])};
+    }
+    if(state.screen==='fault-zone-detail'){
+      if(key==='back')return {...state,screen:'fault-zones'};
+      const indices=rows.map((f,i)=>f.zone===zoneIds[state.faultZoneIndex]?i:-1).filter(i=>i>=0);
+      if(key==='up'||key==='down')return {...state,faultIndex:indices[move(indices.indexOf(state.faultIndex),key,indices.length-1)]};
+      if(readOnlySelect)return {...state,screen:'fault-detail',faultReturn:'fault-zone-detail'};
+    }
+    if(state.screen==='fault-detail'&&key==='back')return {...state,screen:state.faultReturn};
+    return state;
+}
 function press(state,key) {
   if(state.screen==='help'){
     if(key==='help'||key==='back'){const {helpReturn,...prior}=state;return {...prior,screen:helpReturn};}
@@ -170,6 +200,7 @@ function press(state,key) {
     }
   }
   if(state.role==='al3')return pressEngineer(state,key);
+  if(state.role==='al1'&&faultReadout(state))return pressFault(state,key);
   if(state.role!=='al2')return state;
   if(key==='open-main')return {...state,screen:'main',choiceMain:0};
   if(key==='open-view')return {...state,screen:'view',choice:0,viewReturn:'status'};
@@ -182,32 +213,7 @@ function press(state,key) {
     if(screen==='test-tab'||!active.length)return {...state,screen:'status'};
     return {...state,screen:'test-tab',tabReturn:screen,testZone:active.includes(state.zone)?state.zone:active[0]};
   }
-  if(faultReadout(state)){
-    const rows=activeFaults(state), zoneIds=zonesInFault(state);
-    if(screen==='status'){
-      if(key==='up'||key==='down')return {...state,faultChoice:move(state.faultChoice,key,1)};
-      if(entered)return {...state,screen:state.faultChoice?'fault-zones':'fault-list',faultIndex:0,faultZoneIndex:0};
-      return state;
-    }
-    if(screen==='fault-list'){
-      if(key==='back')return {...state,screen:'status',faultChoice:0};
-      if(key==='up'||key==='down')return {...state,faultIndex:move(state.faultIndex,key,rows.length-1)};
-      if(entered)return {...state,screen:'fault-detail',faultReturn:'fault-list'};
-    }
-    if(screen==='fault-zones'){
-      if(key==='back')return {...state,screen:'status',faultChoice:1};
-      if(key==='up'||key==='down')return {...state,faultZoneIndex:move(state.faultZoneIndex,key,zoneIds.length-1)};
-      if(entered)return {...state,screen:'fault-zone-detail',faultIndex:rows.findIndex(f=>f.zone===zoneIds[state.faultZoneIndex])};
-    }
-    if(screen==='fault-zone-detail'){
-      if(key==='back')return {...state,screen:'fault-zones'};
-      const indices=rows.map((f,i)=>f.zone===zoneIds[state.faultZoneIndex]?i:-1).filter(i=>i>=0);
-      if(key==='up'||key==='down')return {...state,faultIndex:indices[move(indices.indexOf(state.faultIndex),key,indices.length-1)]};
-      if(entered)return {...state,screen:'fault-detail',faultReturn:'fault-zone-detail'};
-    }
-    if(screen==='fault-detail'&&key==='back')return {...state,screen:state.faultReturn};
-    if(key!=='change-tab'||!active.length)return state;
-  }
+  if(faultReadout(state))return pressFault(state,key);
   if(screen==='clock-time'||screen==='clock-date'){
     const time=screen==='clock-time', width=time?4:6;
     if(digit!==undefined&&state.clockInput.length<width)return {...state,clockInput:state.clockInput+digit,clockError:false};
@@ -391,17 +397,18 @@ function renderView(state) {
       note:'Fictional values only. * refreshes sample values; × returns to address selection.'};
   }
   if(faultReadout(state)){
-    const rows=activeFaults(state), zoneIds=zonesInFault(state), row=rows[state.faultIndex]||rows[0];
+    const allRows=activeFaults(state), rows=visibleFaults(state), zoneIds=visibleFaultZones(state), row=rows[state.faultIndex]||rows[0];
     const tab='FAULT';
     const base={indicators,tab,activeFault:true,activeTest:active.length>0,menuAvailable:state.role==='al2'};
-    if(screen==='fault-list')return {...base,title:'Current faults',lines:rows.map(f=>f.name+' · Zone '+f.zone),selectedRow:state.faultIndex,note:'Fictional event list. Select a row to inspect its location.'};
-    if(screen==='fault-zones')return {...base,title:'Zones in fault',lines:zoneIds.map(z=>'Zone '+z+' · '+rows.filter(f=>f.zone===z).length+' fault(s)'),selectedRow:state.faultZoneIndex,note:'Select a zone to inspect its fictional records.'};
+    if(screen==='fault-list')return {...base,title:'Current faults',lines:rows.map(f=>f.name+' · Zone '+f.zone),selectedRow:state.faultIndex,note:state.role==='al1'?'First/latest fictional fault records only. Select a row to inspect its location.':'Fictional event list. Select a row to inspect its location.'};
+    if(screen==='fault-zones')return {...base,title:'Zones in fault',lines:zoneIds.map(z=>'Zone '+z+' · '+rows.filter(f=>f.zone===z).length+' fault(s)'),selectedRow:state.faultZoneIndex,note:state.role==='al1'?'Zones represented by first/latest fictional records only.':'Select a zone to inspect its fictional records.'};
     if(screen==='fault-zone-detail'){
       const zone=zoneIds[state.faultZoneIndex], filtered=rows.filter(f=>f.zone===zone);
-      return {...base,title:'Zone '+zone+' faults',lines:filtered.map(f=>f.name+' · '+f.device),selectedRow:filtered.indexOf(row),note:'Only records from the selected fictional zone.'};
+      return {...base,title:'Zone '+zone+' faults',lines:filtered.map(f=>f.name+' · '+f.device),selectedRow:filtered.indexOf(row),note:state.role==='al1'?'First/latest fictional records in the selected zone only.':'Only records from the selected fictional zone.'};
     }
     if(screen==='fault-detail')return {...base,title:'Fault detail',lines:[row.stamp,row.name,'Zone '+row.zone+' · '+row.location,row.device],note:'Fictional record. Back returns to the same list and selection.'};
-    const summary=rows.length+' fault(s) · '+zoneIds.length+' zone(s) · '+new Set(rows.filter(f=>f.wiringLoop).map(f=>f.wiringLoop)).size+' wiring loop(s)';
+    const summary=allRows.length+' fault(s) · '+zonesInFault(state).length+' zone(s) · '+new Set(allRows.filter(f=>f.wiringLoop).map(f=>f.wiringLoop)).size+' wiring loop(s)';
+    if(state.role==='al1')return {...base,title:'Fault summary',lines:[summary,'Every fault','Zones in fault'],selectedRow:state.faultChoice+1,note:'Level 1: read the first/latest fictional fault records only. The full list is available in the separate simulated User role.'};
     if(state.role!=='al2')return {...base,title:'Fault summary',lines:[summary,rows[0].name+' · Zone '+rows[0].zone,rows.at(-1).name+' · Zone '+rows.at(-1).zone],note:'Level 1 status summary. Select the separate simulated User role to practise full list navigation.'};
     return {...base,title:'Fault summary',lines:[summary,'Every fault','Zones in fault'],selectedRow:state.faultChoice+1,note:'Select a fictional view option. Change Tabs cycles the fictional fault, menu and available test tabs.'};
   }

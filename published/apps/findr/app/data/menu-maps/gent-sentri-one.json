@@ -41,14 +41,24 @@
       "kind": "menu",
       "order": 1,
       "simulationStatus": "implemented",
-      "summary": "Choose an included read-only menu in offline Customer practice.",
-      "access": "Fictional Customer practice",
+      "summary": "General user can open supported read-only Logs. Simulated Customer has additional menus.",
+      "access": "Fictional General user (read-only Logs) or Customer (broader menus)",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
           "pdfPage": 19,
           "printedPage": "19"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 8,
+          "printedPage": "8"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "9"
         }
       ]
     },
@@ -60,13 +70,23 @@
       "order": 2,
       "simulationStatus": "implemented",
       "summary": "Choose current conditions or previous records.",
-      "access": "Fictional Customer practice",
+      "access": "Fictional General user or Customer · view only",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
           "pdfPage": 19,
           "printedPage": "19"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 8,
+          "printedPage": "8"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "9"
         }
       ]
     },
@@ -78,7 +98,7 @@
       "order": 3,
       "simulationStatus": "implemented",
       "summary": "Browse the dated fictional event history.",
-      "access": "Fictional Customer practice",
+      "access": "Fictional General user or Customer · view only",
       "aliases": [
         "event log",
         "view event log",
@@ -89,6 +109,16 @@
           "sourceId": "manual",
           "pdfPage": 19,
           "printedPage": "19"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 8,
+          "printedPage": "8"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "9"
         }
       ]
     },
@@ -100,7 +130,7 @@
       "order": 4,
       "simulationStatus": "implemented",
       "summary": "Select View and use plus or minus to browse example records.",
-      "access": "Fictional Customer practice",
+      "access": "Fictional General user or Customer · view only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -136,13 +166,23 @@
       "order": 6,
       "simulationStatus": "implemented",
       "summary": "Choose which active condition list to read.",
-      "access": "Fictional Customer practice",
+      "access": "Fictional General user or Customer · view only",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
           "pdfPage": 20,
           "printedPage": "20"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 8,
+          "printedPage": "8"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "9"
         }
       ]
     },
@@ -154,7 +194,7 @@
       "order": 7,
       "simulationStatus": "implemented",
       "summary": "Reads a preloaded fictional current fire record, not the history.",
-      "access": "Fictional Customer practice",
+      "access": "Fictional General user or Customer · view only",
       "aliases": [
         "active fire events"
       ],
@@ -174,7 +214,7 @@
       "order": 8,
       "simulationStatus": "implemented",
       "summary": "Reads a preloaded fictional current fire record, not the history.",
-      "access": "Fictional Customer practice",
+      "access": "Fictional General user or Customer · view only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -192,7 +232,7 @@
       "order": 9,
       "simulationStatus": "implemented",
       "summary": "Reads currently present fictional device faults.",
-      "access": "Fictional Customer practice",
+      "access": "Fictional General user or Customer · view only",
       "aliases": [
         "active fault events"
       ],
@@ -212,7 +252,7 @@
       "order": 10,
       "simulationStatus": "implemented",
       "summary": "Reads currently present fictional device faults.",
-      "access": "Fictional Customer practice",
+      "access": "Fictional General user or Customer · view only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -230,7 +270,7 @@
       "order": 11,
       "simulationStatus": "implemented",
       "summary": "Reads preloaded fictional conditions only; it doesn’t change protection.",
-      "access": "Fictional Customer practice",
+      "access": "Fictional General user or Customer · view only",
       "aliases": [
         "active disablement events"
       ],
@@ -250,7 +290,7 @@
       "order": 12,
       "simulationStatus": "implemented",
       "summary": "Reads preloaded fictional conditions only; it doesn’t change protection.",
-      "access": "Fictional Customer practice",
+      "access": "Fictional General user or Customer · view only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -649,7 +689,7 @@
       "order": 33,
       "simulationStatus": "implemented",
       "summary": "Active test events, distinct from the historical log.",
-      "access": "Fictional Customer practice only",
+      "access": "Fictional General user or Customer · view only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -667,7 +707,7 @@
       "order": 34,
       "simulationStatus": "implemented",
       "summary": "Review current fictional zones in test; work is not added to the historic log.",
-      "access": "Fictional Customer practice only",
+      "access": "Fictional General user or Customer · view only",
       "aliases": [],
       "sourceRefs": [
         {

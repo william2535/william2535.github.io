@@ -31,6 +31,8 @@ const roles=[
   {id:'al1',label:'Level 1 · General user'},{id:'al2',label:'Level 2 · Customer'},{id:'al3',label:'Level 3 · Engineer (reference only)'},{id:'al4',label:'Level 4 · Maintenance (reference only)'},
 ];
 const options=['Logs','User','Settings','Engineering'];
+// 4188-978 Issue 1, pp8–9, 19–20: expose supported read-only general-user logs.
+const menuOptions=s=>s.role==='al1'?['Logs']:options;
 const userOptions=['System','Zones','Alarms','Loop'];
 const systemOptions=['Display Test','Day Night Mode','Weekly Test'];
 // Issue 1 pp.22–25 and 27: Customer mode read-only routes.
@@ -184,7 +186,8 @@ function press(state,key) {
     }
   }
   if (key==='menu-select') {
-    if (state.screen==='status'&&state.role==='al2') return {...state,screen:'menu',cursor:0,menuOption:0};
+    if (state.screen==='status'&&['al1','al2'].includes(state.role)) return {...state,screen:'menu',cursor:0,menuOption:0};
+    if(state.screen==='menu'&&state.role==='al1')return {...state,screen:'logs',menuOption:0};
     if (state.screen==='menu'&&state.role==='al2'){
       if(state.menuOption===0)return {...state,screen:'logs'};
       if(state.menuOption===1)return {...state,screen:'user',userOption:0};
@@ -226,7 +229,7 @@ function press(state,key) {
       return {...openReport(state,backTargets[state.screen]),reportPick:parents[state.screen]||0};
     }
   }
-  if(key==='cycle'&&state.screen==='menu')return {...state,menuOption:(state.menuOption+1)%options.length};
+  if(key==='cycle'&&state.screen==='menu')return menuOptions(state).length===1?state:{...state,menuOption:(state.menuOption+1)%menuOptions(state).length};
   if(key==='cycle'&&state.screen==='user-system')return {...state,systemOption:(state.systemOption+1)%systemOptions.length};
   if(key==='cycle'&&state.screen==='user')return {...state,userOption:(state.userOption+1)%userOptions.length};
   if (key==='cycle' && state.screen==='logs') {
@@ -259,7 +262,7 @@ function view(state) {
     {label:'Common Fire',active:state.sampleActive==='fire',color:'red'},
     ...(state.sampleActive==='disablement'?[{label:'Disablement',active:true,color:'amber'}]:[]),
   ];
-  const legend = state.screen==='display-test'||state.role==='al3'||state.role==='al4'?['','']:state.screen==='status' ? [state.role==='al2'?'Menu':'',''] : ['zone-form','clock'].includes(state.screen)?['Save','Quit']:isLog(state.screen) ? ['','Quit'] : reportReadouts.has(state.screen)?['','Back']:['Select','Back'];
+  const legend = state.screen==='display-test'||state.role==='al3'||state.role==='al4'?['','']:state.screen==='status' ? [['al1','al2'].includes(state.role)?'Menu':'',''] : ['zone-form','clock'].includes(state.screen)?['Save','Quit']:isLog(state.screen) ? ['','Quit'] : reportReadouts.has(state.screen)?['','Back']:['Select','Back'];
   const frame = (title,lines,note) => {
     const selected = lines.findIndex(line=>line.startsWith('▶ '));
     return {title,lines:lines.map(line=>line.replace(/^▶ /,'')),note:state.inventoryNotice||note,indicators,legend,clockLabel:mainClock(state.clock),
@@ -308,7 +311,7 @@ function view(state) {
       return frame('Site Data Version Details',['Version Number: 003 (demo)','Last Updated: 02-12-2026 (demo)'],
         'Fictional revision/date readout only. No upload, edit or site data retrieval is simulated.');
     case 'menu':
-      return frame('Menu',options.map((label,i)=>(i===state.menuOption?'▶ ':'')+label),'In Customer practice, use Cycle and Select to open Logs, User, Settings or Engineering version readouts.');
+      return frame('Menu',menuOptions(state).map((label,i)=>(i===state.menuOption?'▶ ':'')+label),state.role==='al1'?'In General user practice, Select opens the supported read-only Logs. Other menus require separate Customer practice.':'In Customer practice, use Cycle and Select to open Logs, User, Settings or Engineering version readouts.');
     case 'user':
       return frame('User',userOptions.map((label,i)=>(i===state.userOption?'▶ ':'')+label),'Cycle between System, Zones, Alarms and Loop, then Select. Alarm and loop reports are read only.');
     case 'user-system':

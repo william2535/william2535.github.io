@@ -91,13 +91,15 @@ function sentri(s){
  const kinds=['fire','fault','disablement','test'];
  const active=(kind)=>logs+cycles((kinds.indexOf(kind)-kinds.indexOf(s.active)+4)%4)+'menu-select menu-select';
  const user='cycle menu-select ',loops=user+'cycle cycle cycle menu-select ';
+ const general=s.role==='al1'&&!s.findrNativeAccess, logRole=general?'al1':'al2';
  return [
   guide('walk','Find zone walk test',walk,'User → Zones → Test. Check the highlighted field without changing its value.',user+'cycle menu-select cycle cycle','zone-form'),
   guide('weekly','Find the weekly fire test','weekly fire test call point routine','User → System → Weekly Test. Stop before starting the test.',user+'menu-select cycle cycle menu-select','weekly-menu'),
-  guide('history','Read the event log',history,'Logs → Historic → View. Browse the historic records.','menu-select '+cycles(s.type==='historic'?0:1)+'menu-select menu-select','historic-log'),
-  guide('faults','Read current faults',fault,'Logs → Active → Fault → View.',active('fault'),'fault-log'),
-  guide('disabled','Read current disablements',disable,'Logs → Active → Disablement → View.',active('disablement'),'disablement-log'),
-  guide('fire','Read current fires','fire log current fire alarm','Logs → Active → Fire → View.',active('fire'),'fire-log'),
+  guide('history','Read the event log',history,'Logs → Historic → View. Browse the historic records.','menu-select '+cycles(s.type==='historic'?0:1)+'menu-select menu-select','historic-log',logRole),
+  guide('faults','Read current faults',fault,'Logs → Active → Fault → View.',active('fault'),'fault-log',logRole),
+  guide('disabled','Read current disablements',disable,'Logs → Active → Disablement → View.',active('disablement'),'disablement-log',logRole),
+  guide('fire','Read current fires','fire log current fire alarm','Logs → Active → Fire → View.',active('fire'),'fire-log',logRole),
+  ...(general?[guide('test-log','Read the active test log','test log active recorded zones','Logs → Active → Test → View. Read existing test records only.',active('test'),'test-log','al1')]:[]),
   guide('map','Find the loop map',loop,'User → Loop → Loop Map. Browse the installed points.',loops+'menu-select','loop-map'),
   guide('status','Read loop status','loop status wiring total count installed','User → Loop → Status. Compare device count and wiring state.',loops+'cycle cycle menu-select','loop-status'),
   guide('firmware','Read firmware versions','version firmware software revision','Engineering → System → Versions → Firmware.','cycle cycle cycle menu-select menu-select menu-select menu-select'),
@@ -225,7 +227,7 @@ function plusKeys(t,s,route){
 }
 const starts={
  mxpro4:{al2:'main',al3:'commission1'},mxpro5:{al2:'main',al3:'commission1'},
- 'gent-sentri-one':{al2:'menu'},'morley-dimension-dx':{al2:'userMenu'},
+ 'gent-sentri-one':{al1:'menu',al2:'menu'},'morley-dimension-dx':{al2:'userMenu'},
  'notifier-pearl':{al2:'main'},'fike-duonet':{supervisor:'supervisor',engineer:'engineer'}
 };
 const guides={
@@ -242,11 +244,11 @@ function pearlCurrentGuides(t,state){
   ['fire-devices','Browse fictional fire devices','fire list fire event devices','fire-list'],
   ['fire-zones','Browse zones in fire','fire zone list first latest','fire-zones'],
   ['fire-device-detail','Inspect a fictional fire device','fire detail device record location','fire-detail'],
- ]:state.role==='al2'?[
+ ]:[
   ['fault-devices','Browse fictional current faults','faults trouble event list','fault-list'],
   ['fault-zones','Browse zones in fault','fault zones affected','fault-zones'],
   ['fault-device-detail','Inspect a fictional fault record','fault detail location device','fault-detail'],
- ]:[];
+ ];
  const keys=state.fire?['select','show-more-zones','back','change-tab','up','down']:['select','back','change-tab','up','down'];
  const out=[];
  for(const [id,title,keywords,end] of targets){

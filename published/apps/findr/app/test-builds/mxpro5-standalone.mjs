@@ -504,7 +504,7 @@ function press(previous, key) {
       return previous;
     }
     if(fireRecords(state).length&&key==='right')return startCondition(state,'fire','home');
-    if (key === 'right') return {...state,screen:'faultZones',faultReturn:'home',faultIndex:0};
+    if (key === 'right' && faults.length) return {...state,screen:'faultZones',faultReturn:'home',faultIndex:0};
     return state;
   }
   const digit = /^digit-([0-9])$/.exec(key)?.[1];
@@ -833,9 +833,12 @@ function view(state) {
   if(screen==='softwareDetails')return output('Software',state.softwareCard==='PANEL'?['PROGRAM ID     MX5000-050-04','CHECKSUM       TRAINING EXAMPLE']:
     state.softwareCard==='DISPLAY'?['ADRS  CARD TYPE     VERSION  BUILD','1     Display card  SAMPLE   00']:
     state.softwareCard==='LOOP CARDS'?['ADRS  CARD TYPE     VERSION','1–4   Loop card     SAMPLE']:['ADRS  CARD TYPE     VERSION','NO DEVICES'], 'Software identification format only; values and fitted options are illustrative.');
-  if (screen === 'faultZones') return output('Zones in Fault', [
+  if (screen === 'faultZones') {
+    const n=faultZoneRows(faults).length;
+    return output(n+(n===1?' Zone in Fault':' Zones in Fault'), [
     'ZONE   LOCATION', ...(!faults.length?['No active faults']:[]), ...faultZoneRows(faults).map((item,index)=>cursor(index===state.faultIndex,`${item.zone}   ${item.location}`)), ...(state.entry?['# '+state.entry]:[]),
-  ], 'Use ↑ or ↓ to highlight a zone, then → to see its point.');
+  ], n?'Use ↑ or ↓ to highlight a zone, then → to see its point.':'No current faults. ESC returns.');
+  }
   if (screen === 'faultInputs') return output(`Faults in Zone ${fault.zone}`, [
     'ADDRESS   DEVICE TEXT', ...listWindow(pointsInFault,state.faultPoint??0,(p,i)=>cursor((state.faultPoint??0)===i,`L${p.loop} A${p.address} · ${p.device} · ${p.fault}`)), 'More >',
   ], 'Use ↑ / ↓ to choose a point, → for details, or ESC to return.');

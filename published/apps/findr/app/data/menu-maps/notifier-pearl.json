@@ -581,13 +581,18 @@
       "kind": "status",
       "order": 28,
       "simulationStatus": "implemented",
-      "summary": "Read independent counts for fictional individual faults, affected zones and wiring loops. Choose either list in the simulated User role.",
-      "access": "Fictional User practice",
+      "summary": "Read totals for all fictional faults, affected zones and wiring loops. General user can browse first/latest; simulated User can browse all records.",
+      "access": "Fictional General user · first/latest; fictional User · all records",
       "aliases": [
         "fault summary",
         "loop in fault"
       ],
       "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 6,
+          "printedPage": "1-3"
+        },
         {
           "sourceId": "manual",
           "pdfPage": 7,
@@ -607,13 +612,18 @@
       "kind": "status",
       "order": 29,
       "simulationStatus": "implemented",
-      "summary": "Inspect a fictional fault record including time, type, affected zone, location and device; return to the selected row.",
-      "access": "Fictional User practice",
+      "summary": "Select a displayed fictional fault to inspect time, type, zone, location and device. General user is limited to first/latest; Back preserves selection.",
+      "access": "Fictional General user · first/latest; fictional User · all records",
       "aliases": [
         "fault device location",
         "fault type"
       ],
       "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 6,
+          "printedPage": "1-3"
+        },
         {
           "sourceId": "manual",
           "pdfPage": 12,
@@ -1467,10 +1477,15 @@
       "kind": "status",
       "order": 290,
       "simulationStatus": "implemented",
-      "summary": "Scroll fictional individual fault entries and select one to inspect.",
-      "access": "Fictional User practice",
+      "summary": "Browse fictional fault records then select a visible record. General user sees first/latest; simulated User sees all.",
+      "access": "Fictional General user · first/latest; fictional User · all records",
       "aliases": [],
       "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 6,
+          "printedPage": "1-3"
+        },
         {
           "sourceId": "manual",
           "pdfPage": 7,
@@ -1490,10 +1505,15 @@
       "kind": "status",
       "order": 291,
       "simulationStatus": "implemented",
-      "summary": "Browse distinct affected zones with a count per zone.",
-      "access": "Fictional User practice",
+      "summary": "Browse zones represented in the available fictional fault list. Total affected zone count at summary is independent of the role limit.",
+      "access": "Fictional General user · first/latest; fictional User · all records",
       "aliases": [],
       "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 6,
+          "printedPage": "1-3"
+        },
         {
           "sourceId": "manual",
           "pdfPage": 7,
@@ -1513,10 +1533,15 @@
       "kind": "status",
       "order": 292,
       "simulationStatus": "implemented",
-      "summary": "Inspect only fictional records belonging to the selected zone.",
-      "access": "Fictional User practice",
+      "summary": "Inspect displayed fictional records in the selected zone; General user is limited to first/latest.",
+      "access": "Fictional General user · first/latest; fictional User · all records",
       "aliases": [],
       "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 6,
+          "printedPage": "1-3"
+        },
         {
           "sourceId": "manual",
           "pdfPage": 7,
