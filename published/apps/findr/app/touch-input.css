@@ -3,3 +3,31 @@
 :where(*) {
   touch-action: manipulation;
 }
+
+/* Touch-first app chrome: a press, scroll or drag must never turn into
+   accidental text selection. Desktop text selection is unchanged. The
+   editable and intentionally copyable surfaces below still act like text. */
+@media (pointer: coarse) {
+  :where(html, body, body *) {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  :where(input, textarea, [contenteditable]:not([contenteditable="false"]),
+    [contenteditable]:not([contenteditable="false"]) *,
+    pre, pre *, code, code *, [data-selectable], [data-selectable] *,
+    .diagnostic-transcript, .diagnostic-transcript *,
+    .helper-message-text, .helper-message-text *,
+    .terminal-text, .terminal-text *, .textLayer, .textLayer *,
+    .wiring-source-details, .wiring-source-details *) {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+  /* Controls within a transcript or copyable reference are still controls. */
+  :where(button, button *, [role="button"], [role="button"] *, summary, summary *) {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}

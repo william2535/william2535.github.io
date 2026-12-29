@@ -1,16 +1,16 @@
 import {nextUnfinished,retakeDone,recordRetakeStage,retakeTarget,restartCurrentLesson} from './training-order.mjs?findr_release=0.47.69';
 import {panelEdition,panelArt,themeAttributes,panelIntro} from './academy-panel-covers.mjs?findr_release=0.47.69';
-import {isFixture} from './academy-demo.mjs?findr_release=0.47.79';
+import {isFixture} from './academy-demo.mjs?findr_release=0.47.80';
 import {assessmentCard} from './academy-achievement.mjs';
 import {captureStudyScroll,restoreStudyScroll} from './academy-scroll.mjs';
 import {panelRecordingId,recordingSlot} from './academy-recording-route.mjs';
 import {courseLabel,compactHeading,icon,createRail,knowledgeRail} from './academy-catalogue.mjs';
-import {createLessonTutor,lessonRecap} from './academy-tutor.mjs?findr_release=0.47.79';
+import {createLessonTutor,lessonRecap} from './academy-tutor.mjs?findr_release=0.47.80';
 import {canAsk,setbacks,encouragement,threshold,hintDock} from './academy-practice.mjs';
-import {demoHint} from './academy-demo.mjs?findr_release=0.47.79';
-import {createVisit,refresher} from './academy-visit.mjs?findr_release=0.47.79';
+import {demoHint} from './academy-demo.mjs?findr_release=0.47.80';
+import {createVisit,refresher} from './academy-visit.mjs?findr_release=0.47.80';
 import {voiceButton} from './academy-voice.mjs';
-import {academy,legacyId,modules,plus} from './academy-plus.mjs?findr_release=0.47.79';
+import {academy,legacyId,modules,plus} from './academy-plus.mjs?findr_release=0.47.80';
 import {createRelay,renderRelay} from './xp-relay.mjs?findr_release=relay-bonus';
 import {settleRelay} from './xp-relay-engine.mjs?findr_release=relay-bonus';
 import {createWorkshop} from './xp-workshop.mjs';
@@ -33,14 +33,14 @@ import {renderXpArcade,createXpArcadeController,ARCADE_STAKE,slotResult,settleAr
 import {setting as readRankSetting,openDB as openRankDB} from './db.mjs';
 import {FESS_STORE_KEY,validateFessStore,emptyFessStore} from './fess-mock-engine.mjs?findr_release=first-shot';
 import {renderFieldRank,renderXpGuide,lessonRankXP,courseTaskXP,courseRoundXP,fieldRank,fieldRankTitle,courseRankXP,renderXpRosette,quizRankIds,paperRankIds,revisionRankCredits,rotateOffers,courseOfferRows,courseFire,lockCourseOffer,backupCourseAwards,restoreCourseAwards,quickMockRankIds,savedRevisionXP,rankCycle,validRankCycle,romanPrestige,MAX_FIELD_LEVEL,MAX_ACCEPTED_RANK,isPrestigeReady,legacyArcadeEarned,bonusLevelAward,settleLevelWallet,rankAfter,prestigeXpTarget} from './training-ranks.mjs?findr_release=relay-bonus';
-import {createCoach,explain} from './training-coach.mjs?findr_release=0.47.79';
+import {createCoach,explain} from './training-coach.mjs?findr_release=0.47.80';
 import {renderCourseMenuDrills,renderCoursePriorityPractice,prepareCourseMenuMap} from './training-menu-map.mjs';
 import {createTrainingFeedback} from './training-feedback.mjs';
-import {renderFireFace,applyTrainingFaceZoom} from './training-fire-face.mjs?findr_release=0.47.79';
+import {renderFireFace,applyTrainingFaceZoom} from './training-fire-face.mjs?findr_release=0.47.80';
 import {createProgress,validateProgress,pauseRestoredClocks,courseBadgeUnlockedAt,rankCoursePasses,mergeRankCoursePasses,validateCourse,startLesson,getSession,currentTask,currentAttempt,saveSimulatorState,recordAttempt,recordHelp,retryTask,nextTask,retryMissed,courseSummary,lessonSummary,getSessionCourse,getQuizRounds,startQuizRound,setSessionClock,clockStatus,getResumableLesson,checkpointRunningClocks} from './training-engine.mjs?findr_release=course-task-xp';
-import {createCourseLibrary,readCoursePack,courseSimulatorIds,COURSE_LIBRARY_KEY,validateTrainingPack,coursePackURL} from './training-catalogue.mjs?findr_release=0.47.79';
+import {createCourseLibrary,readCoursePack,courseSimulatorIds,COURSE_LIBRARY_KEY,validateTrainingPack,coursePackURL} from './training-catalogue.mjs?findr_release=0.47.80';
 import {createTrainingStore,TRAINING_STORAGE_KEY} from './training-store.mjs?findr_release=training-write-guard';
-import {getSimulator,createSimulation,transitionSimulation,simulationView,controlsFor,checkSimulation,simulatorKey,prepareTrainingSimulators} from './training-simulator.mjs?findr_release=0.47.79';
+import {getSimulator,createSimulation,transitionSimulation,simulationView,controlsFor,checkSimulation,simulatorKey,prepareTrainingSimulators} from './training-simulator.mjs?findr_release=0.47.80';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Stable, pseudo-random colour per course ID; a device or reload never rerolls it.
@@ -1407,7 +1407,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    if(courseId===academy.id){
     if(!c)throw Error('The Vigilon Plus course pack is missing. Finish updating FINDR and try again.');
     if(pending)throw Error('Save your open training changes before starting the academy.');
-    const [{mountAcademy},{renderPanel},credits]=await Promise.all([import('./academy-player.mjs?findr_release=0.47.69'),import('./academy-plus-panel.mjs?findr_release=0.47.79'),refreshQuizCredits()]);
+    const [{mountAcademy},{renderPanel},credits]=await Promise.all([import('./academy-player.mjs?findr_release=0.47.69'),import('./academy-plus-panel.mjs?findr_release=0.47.80'),refreshQuizCredits()]);
     if(token!==epoch)return;
     if(credits)quizCredits=credits;
     academyPlayer=mountAcademy({app,course:c,modules,adapter:plus,renderPanel,initial:progress,save:saveAcademy,

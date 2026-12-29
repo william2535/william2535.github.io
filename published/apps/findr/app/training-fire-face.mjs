@@ -1,7 +1,7 @@
 import {
  mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,
  simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen,
-} from './test-builds/panel-faces.mjs?findr_release=0.47.79';
+} from './test-builds/panel-faces.mjs?findr_release=0.47.80';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function mxScreen(v){
