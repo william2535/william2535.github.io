@@ -3,7 +3,7 @@
   "profileId": "protec-6400",
   "title": "Protec Algo-Tec 6400 · DCN",
   "baseline": "93-310-10 Issue 5 · September 2010",
-  "scope": "Display and Control Node (DCN) of the legacy 6400 system. Exact menu labels sourced from the 86-page Issue 5 operating manual, including the flowchart and individual screens. The older 72-page Issue 4 (2002) differs and is not the baseline. LPN and repeat panel topics are clearly separate hardware reference sections, not additional playable models.",
+  "scope": "Display and Control Node (DCN) of the legacy 6400 system. Exact menu labels sourced from the 86-page Issue 5 operating manual, including the flowchart and individual screens. The older 72-page Issue 4 (2002) differs and is not the baseline. The three-key Network LCD repeat display has a separate fictional read-only companion within the DCN trainer; RDN/LPN and other repeat hardware remain references, not additional playable main models.",
   "panelModels": [
     "Protec Algo-Tec 6400 DCN"
   ],
@@ -377,7 +377,7 @@
       "label": "Main Menu",
       "kind": "menu",
       "order": 17,
-      "summary": "Issue 5 standard menu root. Only Display Events and return are supported in the existing experimental engine.",
+      "summary": "Standard user menu; Display Events plus read-only Disablement, Test and Text menus are playable. Privileged Advanced Options are not displayed.",
       "aliases": [],
       "simulationStatus": "implemented",
       "access": "Fictional read-only practice",
@@ -414,10 +414,10 @@
       "label": "Set time / date",
       "kind": "menu",
       "order": 19,
-      "summary": "Documented setting group; no clock changes implemented.",
+      "summary": "Fictional session clock only. Numerical date/time field prompts, valid input, Enter and Esc cancellation; no host clock, network or hardware updates.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented option group · not simulated",
+      "simulationStatus": "implemented",
+      "access": "FINDR fictional User practice",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -457,10 +457,10 @@
       "label": "Set date",
       "kind": "setting",
       "order": 21,
-      "summary": "Calendar field reference only.",
+      "summary": "Fictional session clock only. Numerical date/time field prompts, valid input, Enter and Esc cancellation; no host clock, network or hardware updates.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "FINDR fictional User practice",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -476,10 +476,10 @@
       "label": "Set time",
       "kind": "setting",
       "order": 22,
-      "summary": "Clock field reference only.",
+      "summary": "Fictional session clock only. Numerical date/time field prompts, valid input, Enter and Esc cancellation; no host clock, network or hardware updates.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "FINDR fictional User practice",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -602,10 +602,10 @@
       "label": "Printer Menu",
       "kind": "menu",
       "order": 28,
-      "summary": "Documented local printing options; the emulator has no printer or physical output.",
+      "summary": "Local synthetic report menu/preview based on the archived Issue 5 labels and report headings. No printer, print job, actual data, export or device action.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented option group · not simulated",
+      "simulationStatus": "implemented",
+      "access": "Fictional preview only",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -643,12 +643,12 @@
       "id": "print-faults",
       "parentId": "printer",
       "label": "Print current faults",
-      "kind": "command",
+      "kind": "status",
       "order": 30,
-      "summary": "Print reference for existing active faults.",
+      "summary": "Local synthetic report menu/preview based on the archived Issue 5 labels and report headings. No printer, print job, actual data, export or device action.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Fictional preview only",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -662,12 +662,12 @@
       "id": "print-disablements",
       "parentId": "printer",
       "label": "Print current disablements",
-      "kind": "command",
+      "kind": "status",
       "order": 31,
-      "summary": "Print reference for existing disablements.",
+      "summary": "Local synthetic report menu/preview based on the archived Issue 5 labels and report headings. No printer, print job, actual data, export or device action.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Fictional preview only",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -683,10 +683,10 @@
       "label": "Print past events",
       "kind": "menu",
       "order": 32,
-      "summary": "Historic printer-category menu.",
+      "summary": "Local synthetic report menu/preview based on the archived Issue 5 labels and report headings. No printer, print job, actual data, export or device action.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented option group · not simulated",
+      "simulationStatus": "implemented",
+      "access": "Fictional preview only",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -719,12 +719,12 @@
       "id": "print-past-fires",
       "parentId": "print-past",
       "label": "Print past fires / alarms",
-      "kind": "command",
+      "kind": "status",
       "order": 34,
-      "summary": "Documented historic print category; printer operation not implemented.",
+      "summary": "Local synthetic report menu/preview based on the archived Issue 5 labels and report headings. No printer, print job, actual data, export or device action.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Fictional preview only",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -738,12 +738,12 @@
       "id": "print-past-faults",
       "parentId": "print-past",
       "label": "Print past faults",
-      "kind": "command",
+      "kind": "status",
       "order": 35,
-      "summary": "Documented historic print category; printer operation not implemented.",
+      "summary": "Local synthetic report menu/preview based on the archived Issue 5 labels and report headings. No printer, print job, actual data, export or device action.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Fictional preview only",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -757,12 +757,12 @@
       "id": "print-past-disablements",
       "parentId": "print-past",
       "label": "Print past disablements",
-      "kind": "command",
+      "kind": "status",
       "order": 36,
-      "summary": "Documented historic print category; printer operation not implemented.",
+      "summary": "Local synthetic report menu/preview based on the archived Issue 5 labels and report headings. No printer, print job, actual data, export or device action.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Fictional preview only",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -776,12 +776,12 @@
       "id": "print-past-other",
       "parentId": "print-past",
       "label": "Print past other events",
-      "kind": "command",
+      "kind": "status",
       "order": 37,
-      "summary": "Documented historic print category; printer operation not implemented.",
+      "summary": "Local synthetic report menu/preview based on the archived Issue 5 labels and report headings. No printer, print job, actual data, export or device action.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Fictional preview only",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -795,12 +795,12 @@
       "id": "print-analogue",
       "parentId": "printer",
       "label": "Print analogue values",
-      "kind": "command",
+      "kind": "status",
       "order": 38,
-      "summary": "Documented analogue reading report.",
+      "summary": "Select a fictional loop and browse synthetic address, type and analogue-value presentation; not live readings or a diagnostic or print action.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Fictional preview only",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -814,12 +814,12 @@
       "id": "print-address",
       "parentId": "printer",
       "label": "Print address S/N",
-      "kind": "command",
+      "kind": "status",
       "order": 39,
-      "summary": "Serial-number report for applicable loop devices.",
+      "summary": "Read-only synthetic address/serial preview limited to one designated fictional 6000-series loop. Other fields marked unspecified; no actual serial numbers, printer or device action.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Fictional compatible loop only",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -876,10 +876,10 @@
       "label": "Disablement Menu",
       "kind": "menu",
       "order": 42,
-      "summary": "Different device, zone and output configuration topics. Map only; the trainer does not change protection.",
+      "summary": "Open the documented menu; only viewing an existing fictional disablement is playable.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented option group · not simulated",
+      "simulationStatus": "implemented",
+      "access": "Fictional practice · no equipment connection",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -898,12 +898,12 @@
       "id": "disable-return",
       "parentId": "disablement-menu",
       "label": "Return to Main Menu",
-      "kind": "reference",
+      "kind": "command",
       "order": 43,
-      "summary": "Documented exit.",
+      "summary": "Return to Main Menu without changing any sample configuration.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Fictional practice · no equipment connection",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -936,12 +936,12 @@
       "label": "Disablements to view",
       "kind": "status",
       "order": 45,
-      "summary": "Documented status-view branch. The implemented status-option view is separate; this menu branch is not connected to it.",
+      "summary": "View the existing fictional record when present; all normalisation and mutation are blocked.",
       "aliases": [
         "current disablements"
       ],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Fictional practice · no equipment connection",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -1015,7 +1015,7 @@
       "label": "Fire link status / configuration",
       "kind": "setting",
       "order": 49,
-      "summary": "Output-group reference; no instructions for modifying it are provided.",
+      "summary": "Archived operational control is reference-only because it is an immediate toggle, not a read-only menu. FINDR offers a separate existing fictional status scenario recognising the common plus dedicated fire-link disabled indication; no link actuation.",
       "aliases": [],
       "simulationStatus": "reference-only",
       "access": "Documented reference · not interactive",
@@ -1033,7 +1033,7 @@
       "label": "Fault link status / configuration",
       "kind": "setting",
       "order": 50,
-      "summary": "Output-group reference; no instructions for modifying it are provided.",
+      "summary": "Archived operational control is reference-only because it is an immediate toggle. FINDR offers a separate existing fictional status scenario recognising the common disablement indication; no link actuation.",
       "aliases": [],
       "simulationStatus": "reference-only",
       "access": "Documented reference · not interactive",
@@ -1105,10 +1105,10 @@
       "label": "Test Options",
       "kind": "menu",
       "order": 54,
-      "summary": "Documented lamp, analogue reading, walk test and RVAV categories. These are not yet interactive on this model.",
+      "summary": "Open local indicator and analogue report practice; walk test and RVAV remain reference-only.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented option group · not simulated",
+      "simulationStatus": "implemented",
+      "access": "Fictional practice · no equipment connection",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -1127,12 +1127,12 @@
       "id": "test-return",
       "parentId": "test-options",
       "label": "Return to Main Menu",
-      "kind": "reference",
+      "kind": "command",
       "order": 55,
-      "summary": "Documented submenu exit.",
+      "summary": "Return to Main Menu without changing the scenario.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Fictional practice · no equipment connection",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -1145,17 +1145,17 @@
     {
       "id": "lamp-test",
       "parentId": "test-options",
-      "label": "Lamp / Buzzer Test",
+      "label": "Lamp Test (local DCN LEDs and LCD)",
       "kind": "command",
       "order": 56,
-      "summary": "Documented local DCN indicator test; the 6400 preview has no lamp-test route yet.",
+      "summary": "Accelerated local display and indicator preview restores the same menu and sample state.",
       "aliases": [
         "display test",
         "indicator test",
         "lamp check"
       ],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Fictional practice · no equipment connection",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -1171,19 +1171,24 @@
       "label": "View analogue values",
       "kind": "status",
       "order": 57,
-      "summary": "Readout topic for a selected loop device; current version does not simulate the analogue report.",
+      "summary": "Select a synthetic loop and page through up to eight fictional device readings; no threshold inference or live diagnosis.",
       "aliases": [
         "device status",
         "sensor values",
         "device reading"
       ],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Fictional practice · no equipment connection",
       "sourceRefs": [
         {
           "sourceId": "user",
           "pdfPage": 49,
           "printedPage": "49"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 50,
+          "printedPage": "50"
         }
       ],
       "code": "2"
@@ -1194,13 +1199,13 @@
       "label": "Monitor / operating software versions",
       "kind": "status",
       "order": 58,
-      "summary": "Test Options page displays separate monitor and operating versions; no verified software report in the current trainer.",
+      "summary": "Monitor and operating version fields are displayed in the test menu with fictional placeholders.",
       "aliases": [
         "firmware version",
         "software version"
       ],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Fictional practice · no equipment connection",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -1215,10 +1220,10 @@
       "label": "Walk Test Menu",
       "kind": "menu",
       "order": 59,
-      "summary": "Documented zone and global test branches; test effects and restoration are not implemented.",
+      "summary": "Archived numbered Walk Test menu is a read-only recognition preview. Select Walk Test Zone opens an inert prompt; optional global label and actual test control are not executed.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented option group · not simulated",
+      "simulationStatus": "implemented",
+      "access": "Fictional read-only screen recognition",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -1252,7 +1257,7 @@
       "label": "Select Walk Test Zone",
       "kind": "setting",
       "order": 61,
-      "summary": "Zone test configuration reference, without live procedure.",
+      "summary": "Archived zone prompt may be recognised, but numeric entry, confirmation, disabling and test-mode operation are blocked.",
       "aliases": [],
       "simulationStatus": "reference-only",
       "access": "Documented reference · not interactive",
@@ -1270,7 +1275,7 @@
       "label": "Global Walk Test",
       "kind": "setting",
       "order": 62,
-      "summary": "Optional commissioning-dependent global test entry.",
+      "summary": "Optional configured global label can be recognised in a separate fixture; operational action remains blocked.",
       "aliases": [],
       "simulationStatus": "conditional",
       "access": "Documented reference · not interactive",
@@ -1291,10 +1296,10 @@
       "label": "Configured test delay",
       "kind": "status",
       "order": 63,
-      "summary": "The illustrated example displays a configured timing value; no simulation or recommended timing provided.",
+      "summary": "Recognise the archived fixed Configuration Delay field with explicitly unspecified synthetic value. No delay is set, timed or recommended.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Fictional read-only screen recognition",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -1309,10 +1314,10 @@
       "label": "RVAV · Remote Visual Address Verification",
       "kind": "menu",
       "order": 64,
-      "summary": "Documented address-verification group for applicable loop series.",
+      "summary": "Read-only archived RVAV menu and eligible fictional loop selection; no real RVAV operation or LED flash.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented option group · not simulated",
+      "simulationStatus": "implemented",
+      "access": "Fictional read-only screen recognition",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -1348,17 +1353,22 @@
       "id": "rvav-single",
       "parentId": "rvav",
       "label": "RVAV Single",
-      "kind": "reference",
+      "kind": "status",
       "order": 66,
-      "summary": "Single-device address identification reference.",
+      "summary": "Browse one fictional 6000-series eligible loop and its assigned address list. Enter on an address is blocked; no detection state changes.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Fictional read-only screen recognition",
       "sourceRefs": [
         {
           "sourceId": "user",
           "pdfPage": 54,
           "printedPage": "54"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 55,
+          "printedPage": "55"
         }
       ],
       "code": "1",
@@ -1390,10 +1400,10 @@
       "label": "Text Editor Menu",
       "kind": "menu",
       "order": 68,
-      "summary": "View/edit wording is access-dependent; no labels can be written in the current trainer.",
+      "summary": "Standard-user view-only menu; privileged editing is blocked.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented option group · not simulated",
+      "simulationStatus": "implemented",
+      "access": "Fictional practice · no equipment connection",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -1412,12 +1422,12 @@
       "id": "text-return",
       "parentId": "text-editor",
       "label": "Return to Main Menu",
-      "kind": "reference",
+      "kind": "command",
       "order": 69,
-      "summary": "Documented submenu exit.",
+      "summary": "Return to Main Menu without editing device text.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Fictional practice · no equipment connection",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -1433,15 +1443,20 @@
       "label": "View loop device text",
       "kind": "status",
       "order": 70,
-      "summary": "Standard user option is a readout; not yet implemented.",
+      "summary": "Choose a synthetic loop and browse existing fictional location labels; editing and saving are blocked.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Fictional practice · no equipment connection",
       "sourceRefs": [
         {
           "sourceId": "user",
           "pdfPage": 57,
           "printedPage": "57"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 58,
+          "printedPage": "58"
         }
       ],
       "code": "1"
@@ -1723,7 +1738,7 @@
       "label": "Network repeat panel (separate RDN / LCD variant)",
       "kind": "menu",
       "order": 85,
-      "summary": "Different display/controls; intentionally not mapped as playable DCN.",
+      "summary": "Separate hardware family; only the three-key Network LCD has a fictional read-only companion. RDN and loop repeater remain references.",
       "aliases": [],
       "simulationStatus": "reference-only",
       "access": "Documented option group · not simulated",
@@ -1739,12 +1754,12 @@
       "id": "repeat-network",
       "parentId": "repeat",
       "label": "Network LCD panel",
-      "kind": "reference",
+      "kind": "menu",
       "order": 86,
-      "summary": "Separate hardware with no network controls.",
+      "summary": "Separate three-key Network LCD display preview within the 6400 trainer; no RDN controls.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Separate fictional Network LCD companion · read-only",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -1775,12 +1790,12 @@
       "id": "repeat-display",
       "parentId": "repeat",
       "label": "Repeat display and function buttons",
-      "kind": "reference",
+      "kind": "menu",
       "order": 88,
-      "summary": "Display reference for the separate repeater.",
+      "summary": "Two separate LCD readouts and four status lamps; open the Network LCD repeat display companion below the DCN.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Separate fictional Network LCD companion · read-only",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -1800,10 +1815,10 @@
       "label": "RDN / network repeat menu options",
       "kind": "menu",
       "order": 89,
-      "summary": "Actual repeat menu is not the DCN menu.",
+      "summary": "Distinct three-key LCD menu; fixture visibility controls whether fault and disablement reports appear. Printer-only RDN routes are references.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented option group · not simulated",
+      "simulationStatus": "implemented",
+      "access": "Separate fictional Network LCD companion · read-only",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -1816,17 +1831,22 @@
       "id": "repeat-fire",
       "parentId": "repeat-options",
       "label": "View current fires / alarms",
-      "kind": "reference",
+      "kind": "status",
       "order": 90,
-      "summary": "Current/multiple fire events. No repeater operation is simulated.",
+      "summary": "Browse supplied multiple fictional fires, location text, alarm text and detail; no reset or outputs.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Separate fictional Network LCD companion · read-only",
       "sourceRefs": [
         {
           "sourceId": "user",
           "pdfPage": 77,
           "printedPage": "77"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 78,
+          "printedPage": "78"
         }
       ]
     },
@@ -1834,12 +1854,12 @@
       "id": "repeat-faults",
       "parentId": "repeat-options",
       "label": "View current faults",
-      "kind": "reference",
+      "kind": "status",
       "order": 91,
-      "summary": "Current fault records. No repeater operation is simulated.",
+      "summary": "Browse existing fictional faults and location or detail only if the example fault display is enabled.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Separate fictional Network LCD companion · read-only",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -1852,12 +1872,12 @@
       "id": "repeat-disable",
       "parentId": "repeat-options",
       "label": "View current disablements",
-      "kind": "reference",
+      "kind": "status",
       "order": 92,
-      "summary": "Existing disablement records. No repeater operation is simulated.",
+      "summary": "Browse supplied existing fictional disablement description/location/detail only if enabled in the example.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Separate fictional Network LCD companion · read-only",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -1924,12 +1944,12 @@
       "id": "repeat-lamp",
       "parentId": "repeat-options",
       "label": "Lamptest",
-      "kind": "reference",
+      "kind": "status",
       "order": 96,
-      "summary": "Local repeater lamp preview reference. No repeater operation is simulated.",
+      "summary": "Brief fictional local LED and LCD check; return to prior menu and restore existing indications.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented reference · not interactive",
+      "simulationStatus": "implemented",
+      "access": "Separate fictional Network LCD companion · read-only",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -2063,20 +2083,46 @@
           "printedPage": "86"
         }
       ]
+    },
+    {
+      "id": "walk-event-preview",
+      "parentId": "walk-test",
+      "label": "Recorded fictional test-fire display",
+      "kind": "status",
+      "order": 104,
+      "summary": "Separate recorded synthetic panel readout based on p53 test fire display; no test activation, timed output, or hardware action. Read only and return.",
+      "aliases": [
+        "test fire indication",
+        "test fire record"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Separate fictional read-only snapshot",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 53,
+          "printedPage": "53"
+        }
+      ]
     }
   ],
   "coverage": {
-    "strategy": "Edition-pinned control and menu reference. 18 supported fictional practice destinations; everything else is explicitly reference-only, conditional or a source conflict.",
+    "strategy": "Edition-pinned control and menu reference. 54 supported fictional practice destinations; remaining nodes explicitly reference-only or conditional.",
     "mappedAreas": [
       "DCN status and current event readouts",
       "Main Menu and Display Events (historical fire and fault examples)",
       "Reference-only time/date, printer, disablement, test, text and advanced branches",
-      "Distinct network and loop repeater reference sections"
+      "Distinct RDN and loop repeater reference sections; separate three-key network LCD companion",
+      "Fictional loop analogue graphs, software placeholder fields, local DCN lamp preview, existing disablement status and view-only location text.",
+      "Pre-existing fictional fire-link and fault-link status recognition from pp43–44, distinct indication only",
+      "Source-specific numerical date/time menu and local session clock",
+      "Separate three-key Network LCD repeat display recognition, conditional read-only current reports and local visual check (pp73–78,81–82,84)",
+      "Archived Walk Test menu and configuration-delay recognition, separate fictional test-fire screen, RVAV eligible-loop/address list recognition, with actual test/RVAV operation blocked (pp51–55)."
     ],
     "excludedAreas": [
       "Actual access codes and real hardware/programming operations",
-      "Executable output, disablement, test, printer and exchange routines",
-      "Issue 4 firmware parity or distinct repeater simulation"
+      "Executable output, disablement, walk test, printer and exchange routines",
+      "Issue 4 firmware parity or RDN / loop repeater simulation"
     ],
     "confidence": "Manufacturer-authored source pages checked. No claim of hardware testing, complete firmware parity, live authorization or compliance."
   },
@@ -2099,13 +2145,13 @@
       "title": "Fill remaining DCN readout and configuration gaps",
       "priority": "high",
       "question": "Fill remaining DCN readout and configuration gaps",
-      "reason": "Printer, analogue, lamp test, walk-test and other documented menus are not implemented.",
+      "reason": "Read-only analogue, lamp, device text and local printer previews are simulated. Walk Test and RVAV menu recognition is available; actual test, RVAV, output control and configuration remain reference-only.",
       "neededEvidence": "Source-confirmed simulated readouts, harmless bench fixtures and restoration tests before enabling practice.",
       "affectedNodeIds": [
         "printer",
-        "test-options",
-        "disablement-menu",
-        "text-editor",
+        "walk-test",
+        "rvav",
+        "output-disable",
         "advanced"
       ]
     },
@@ -2114,7 +2160,7 @@
       "title": "Keep repeaters separate from DCN",
       "priority": "high",
       "question": "Keep repeaters separate from DCN",
-      "reason": "Repeat display and access differ depending on fitted RDN vs LCD equipment.",
+      "reason": "Three-key Network LCD supported as a separate fictional preview. RDN network controls and loop repeater remain references.",
       "neededEvidence": "Exact repeat panel model and its documented permissions.",
       "affectedNodeIds": [
         "repeat",

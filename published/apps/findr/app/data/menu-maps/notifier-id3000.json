@@ -22,6 +22,14 @@
       "publisher": "NOTIFIER by Honeywell",
       "edition": "NOTIFIER ID3000 Series Panel Configuration Manual · 997-506-000-3 Issue 3",
       "url": "https://www.notifier.nl/docs/notifierfiresystems/nl/m/997-506-000-3%20ID3000%20Configuration.pdf"
+    },
+    {
+      "id": "official",
+      "title": "NOTIFIER ID3000 Operating Manual UK Issue 3 (manufacturer mirror)",
+      "publisher": "NOTIFIER / Honeywell",
+      "edition": "997-505-000-3 Issue 3 October 2007",
+      "url": "https://www.notifier.nl/docs/notifierfiresystems/nl/m/997-505-000-3%20ID3000%20Operating%20manual.pdf",
+      "totalPdfPages": 65
     }
   ],
   "numbering": {
@@ -321,15 +329,20 @@
       "id": "reprint",
       "parentId": "event-log",
       "label": "History reprint",
-      "kind": "reference",
+      "kind": "status",
       "order": 16,
-      "simulationStatus": "reference-only",
-      "summary": "Recognition only; the trainer has no printer.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Select existing event start/end and review a local paper preview. No printing, export, or transmission.",
+      "access": "Optional recorded fictional preview only",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
+          "pdfPage": 59,
+          "printedPage": "54"
+        },
+        {
+          "sourceId": "official",
           "pdfPage": 59,
           "printedPage": "54"
         }
@@ -431,13 +444,18 @@
       "label": "Status: Normal",
       "kind": "status",
       "order": 22,
-      "simulationStatus": "reference-only",
-      "summary": "Panel normal display and status context.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Existing normal status readout; no real alarm status is queried.",
+      "access": "Recorded fictional display practice only",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "18"
+        },
+        {
+          "sourceId": "official",
           "pdfPage": 23,
           "printedPage": "18"
         }
@@ -447,15 +465,20 @@
       "id": "general-events",
       "parentId": null,
       "label": "Active event tabs",
-      "kind": "menu",
+      "kind": "status",
       "order": 23,
-      "simulationStatus": "reference-only",
-      "summary": "Current conditions appear in their own tabs. These are not past events in the event log.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Actual recorded event tabs in documented priority order, changed using the fascia Change Tabs control.",
+      "access": "Recorded fictional display practice only",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "19"
+        },
+        {
+          "sourceId": "official",
           "pdfPage": 24,
           "printedPage": "19"
         }
@@ -467,13 +490,18 @@
       "label": "FIRE tab",
       "kind": "status",
       "order": 24,
-      "simulationStatus": "reference-only",
-      "summary": "Current fire indications and associated zones or devices.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Recorded multi-zone FIRE tab; native zone and point browsing, existing summary only.",
+      "access": "Recorded fictional display practice only",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
+          "pdfPage": 27,
+          "printedPage": "22"
+        },
+        {
+          "sourceId": "official",
           "pdfPage": 27,
           "printedPage": "22"
         }
@@ -485,15 +513,25 @@
       "label": "First fire indication",
       "kind": "status",
       "order": 25,
-      "simulationStatus": "reference-only",
-      "summary": "The first active fire is distinguished from other events on the display.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "First/latest and intermediate zone summary, separate counts of devices and zones, native Zones in Alarm key.",
+      "access": "Recorded fictional display practice only",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
           "pdfPage": 27,
           "printedPage": "22"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "23"
+        },
+        {
+          "sourceId": "official",
+          "pdfPage": 28,
+          "printedPage": "23"
         }
       ]
     },
@@ -503,13 +541,18 @@
       "label": "PRE-ALARM tab",
       "kind": "status",
       "order": 26,
-      "simulationStatus": "reference-only",
-      "summary": "Current pre-alarm indications, distinct from confirmed fire conditions.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Recorded PRE-ALARM tab with multiple zones and points; native arrows read records only.",
+      "access": "Recorded fictional display practice only",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "23"
+        },
+        {
+          "sourceId": "official",
           "pdfPage": 28,
           "printedPage": "23"
         }
@@ -521,13 +564,18 @@
       "label": "Technical alarm display",
       "kind": "status",
       "order": 27,
-      "simulationStatus": "reference-only",
-      "summary": "Technical alarm classification for configured points.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Recorded Technical Alarm tab and distinct indicator, no common Fire or zone indicator.",
+      "access": "Recorded fictional display practice only",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "23"
+        },
+        {
+          "sourceId": "official",
           "pdfPage": 28,
           "printedPage": "23"
         }
@@ -539,13 +587,18 @@
       "label": "DISABLE tab",
       "kind": "status",
       "order": 28,
-      "simulationStatus": "reference-only",
-      "summary": "Current disablement indications; a readout, not a change function.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Recorded full/partial input and output zone status with exact device and zone counts, native point browsing. No enabling/disabling.",
+      "access": "Recorded fictional status only",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
+          "pdfPage": 30,
+          "printedPage": "25"
+        },
+        {
+          "sourceId": "official",
           "pdfPage": 30,
           "printedPage": "25"
         }
@@ -557,13 +610,18 @@
       "label": "TEST tab",
       "kind": "status",
       "order": 29,
-      "simulationStatus": "reference-only",
-      "summary": "Current test indications, independent of historical events.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Recorded multi-zone test summary with tested/not-tested point lists and device detail, no test actions.",
+      "access": "Recorded fictional status only",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
+          "pdfPage": 31,
+          "printedPage": "26"
+        },
+        {
+          "sourceId": "official",
           "pdfPage": 31,
           "printedPage": "26"
         }
@@ -575,13 +633,18 @@
       "label": "Evacuate event display",
       "kind": "status",
       "order": 30,
-      "simulationStatus": "reference-only",
-      "summary": "Recognise the evacuation event indication.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Separate recorded evacuation display recognition, not the physical control or output.",
+      "access": "Recorded fictional status only",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
+          "pdfPage": 32,
+          "printedPage": "27"
+        },
+        {
+          "sourceId": "official",
           "pdfPage": 32,
           "printedPage": "27"
         }
@@ -593,13 +656,18 @@
       "label": "Auxiliary event display",
       "kind": "status",
       "order": 31,
-      "simulationStatus": "reference-only",
-      "summary": "Configuration-dependent auxiliary event indication.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Separate recorded non-alarm auxiliary and indication event list, chronological browse only.",
+      "access": "Recorded fictional status only",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
+          "pdfPage": 32,
+          "printedPage": "27"
+        },
+        {
+          "sourceId": "official",
           "pdfPage": 32,
           "printedPage": "27"
         }
@@ -611,15 +679,25 @@
       "label": "Walk test indications",
       "kind": "status",
       "order": 32,
-      "simulationStatus": "reference-only",
-      "summary": "Recognise the current zone-test display and panel indicators.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Recorded test status distinguishes tested and not tested point evidence from ongoing zone state.",
+      "access": "Recorded fictional status only",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
           "pdfPage": 37,
           "printedPage": "32"
+        },
+        {
+          "sourceId": "official",
+          "pdfPage": 31,
+          "printedPage": "26"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 31,
+          "printedPage": "26"
         }
       ]
     },
@@ -755,15 +833,25 @@
       "label": "Disablement indications",
       "kind": "status",
       "order": 40,
-      "simulationStatus": "reference-only",
-      "summary": "Panel indication reflects current disablements.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Recorded unavailable-zone example shows the dedicated Disablement and matching existing sounder-status lamp; no changes.",
+      "access": "Recorded fictional status only",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
           "pdfPage": 42,
           "printedPage": "37"
+        },
+        {
+          "sourceId": "official",
+          "pdfPage": 31,
+          "printedPage": "26"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 31,
+          "printedPage": "26"
         }
       ]
     },
@@ -1169,13 +1257,18 @@
       "label": "Analog Graphical Display",
       "kind": "status",
       "order": 63,
-      "simulationStatus": "reference-only",
-      "summary": "Trend display for sampled sensor data, distinct from the event history.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "View already prerecorded synthetic sample graph only; no recording or hardware.",
+      "access": "Optional recorded fictional preview only",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
+          "pdfPage": 56,
+          "printedPage": "51"
+        },
+        {
+          "sourceId": "official",
           "pdfPage": 56,
           "printedPage": "51"
         }
@@ -1187,13 +1280,18 @@
       "label": "Graph scale and units",
       "kind": "status",
       "order": 64,
-      "simulationStatus": "reference-only",
-      "summary": "Sensor signal over time; graph appearance is model and data dependent.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Native scan and zoom of fixed stored fictional sample data; no threshold or configuration change.",
+      "access": "Optional recorded fictional preview only",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
+          "pdfPage": 56,
+          "printedPage": "51"
+        },
+        {
+          "sourceId": "official",
           "pdfPage": 56,
           "printedPage": "51"
         }
@@ -1598,6 +1696,82 @@
           "printedPage": "49"
         }
       ]
+    },
+    {
+      "id": "fault-zone-event",
+      "parentId": "general-events",
+      "label": "Faults by zone and event",
+      "kind": "status",
+      "order": 86,
+      "simulationStatus": "implemented",
+      "summary": "Recorded multiple fault zones versus chronological events, detail pages; no diagnosis or repair.",
+      "access": "Recorded fictional readout only",
+      "aliases": [
+        "faults by zone and event"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "official",
+          "pdfPage": 29,
+          "printedPage": "24"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": "24"
+        }
+      ]
+    },
+    {
+      "id": "active-auto-test",
+      "parentId": "general-events",
+      "label": "Recorded automatic test status",
+      "kind": "status",
+      "order": 87,
+      "simulationStatus": "implemented",
+      "summary": "Archived automatic-test status screen only; never starts a test.",
+      "access": "Recorded fictional readout only",
+      "aliases": [
+        "recorded automatic test status"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "official",
+          "pdfPage": 32,
+          "printedPage": "27"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 32,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "device-stored-log",
+      "parentId": "device-data",
+      "label": "Stored analogue sample readout",
+      "kind": "status",
+      "order": 88,
+      "simulationStatus": "implemented",
+      "summary": "Optional original 480 prerecorded fictional sensor samples. Read existing data log count only; no setup, capture, or logging changes.",
+      "access": "Fictional recorded preview only",
+      "aliases": [
+        "stored data history",
+        "pre-recorded samples"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "official",
+          "pdfPage": 56,
+          "printedPage": "51"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 56,
+          "printedPage": "51"
+        }
+      ]
     }
   ],
   "coverage": {
@@ -1610,7 +1784,10 @@
       "Active event tabs and normal status",
       "Operator Test and Disable/Enable categories",
       "Printer control, clock and language",
-      "Manual Learn on one fictional spare; Accept, Leave Unchanged, Delete"
+      "Manual Learn on one fictional spare; Accept, Leave Unchanged, Delete",
+      "Actual recorded multi-zone FIRE, pre-alarm and Technical Alarm displays, distinct priority tabs and native zone/point browsing",
+      "Recorded native fault zone/event details, full/partial disablement counts, multi-zone test status and independent automatic test, evacuation and auxiliary displays",
+      "Static prerecorded analogue graph with native scan/zoom; optional local historical range proof preview; no actual logging or printing"
     ],
     "excludedAreas": [
       "Real authentication, protective actions, external tools and undocumented commissioning-level submenus"

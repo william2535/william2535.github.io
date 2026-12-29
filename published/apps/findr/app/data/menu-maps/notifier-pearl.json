@@ -202,7 +202,7 @@
       "kind": "reference",
       "order": 9,
       "simulationStatus": "implemented",
-      "summary": "Open a silent demo sequence of selected system status indicators. No external outputs operate.",
+      "summary": "Local steady visual sample of all 14 non-Power system lamps and both optional zone banks. Not the real automated flashing / key-backlight sequence.",
       "access": "Fictional User practice",
       "aliases": [],
       "sourceRefs": [
@@ -456,9 +456,9 @@
       "label": "Panel LCD status",
       "kind": "status",
       "order": 23,
-      "simulationStatus": "reference-only",
+      "simulationStatus": "implemented",
       "summary": "The LCD is the primary event display. Its appearance changes from the quiet screen when an event is present.",
-      "access": "Manual reference · display recognition only",
+      "access": "Fictional display recognition and navigation",
       "aliases": [
         "primary status indicator",
         "home screen"
@@ -523,9 +523,9 @@
       "label": "Fire tab",
       "kind": "status",
       "order": 26,
-      "simulationStatus": "reference-only",
-      "summary": "Shows a fire event summary and the reported zone or device. This is a display-identification reference, not an emergency procedure.",
-      "access": "Manual reference · display recognition only",
+      "simulationStatus": "implemented",
+      "summary": "Read-only fictional fire summary and documented FIRE tab device/zone views; no actual alarm actions. Level 1 limited to first/latest records; Level 2 browses full example.",
+      "access": "Fictional role-aware practice",
       "aliases": [
         "fire summary",
         "fire event"
@@ -549,9 +549,9 @@
       "label": "Fire zone summary",
       "kind": "status",
       "order": 27,
-      "simulationStatus": "reference-only",
-      "summary": "The summary distinguishes the first and most recent zones in alarm and identifies the first device.",
-      "access": "Manual reference · display recognition only",
+      "simulationStatus": "implemented",
+      "summary": "First/latest fictional zones with times and first device; Show More Zones and tick view routes open fictional records only.",
+      "access": "Fictional role-aware practice",
       "aliases": [
         "first and latest zone",
         "first device in alarm"
@@ -561,6 +561,16 @@
           "sourceId": "manual",
           "pdfPage": 10,
           "printedPage": "2-1"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 6,
+          "printedPage": "1-3"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 8,
+          "printedPage": "1-5"
         }
       ]
     },
@@ -617,9 +627,9 @@
       "label": "Change Tabs control",
       "kind": "status",
       "order": 30,
-      "simulationStatus": "reference-only",
+      "simulationStatus": "implemented",
       "summary": "Identifies the front-panel control for moving between displayed tabs. Tab availability depends on current panel state.",
-      "access": "Manual reference · display recognition only",
+      "access": "Fictional display recognition and navigation",
       "aliases": [
         "change tab button"
       ],
@@ -637,9 +647,9 @@
       "label": "Front-panel status LEDs",
       "kind": "status",
       "order": 31,
-      "simulationStatus": "reference-only",
-      "summary": "Fascia indicators supplement the LCD. A zone indication bank is optional, so do not assume it is fitted.",
-      "access": "Manual reference · display recognition only",
+      "simulationStatus": "implemented",
+      "summary": "The local visual LED test steps through 14 system lamps (Power stays on) and two optional zone banks. No physical output or rapid flashes are reproduced.",
+      "access": "Fictional display recognition and navigation",
       "aliases": [
         "panel indicator lamps",
         "led meanings"
@@ -658,9 +668,9 @@
       "label": "FIRE LED",
       "kind": "status",
       "order": 32,
-      "simulationStatus": "reference-only",
-      "summary": "Red indicator for a fire condition.",
-      "access": "Manual reference · display recognition only",
+      "simulationStatus": "implemented",
+      "summary": "General red indication and optional affected-zone fire strip for existing fictional active-fire fixture only.",
+      "access": "Fictional display recognition",
       "aliases": [
         "fire light"
       ],
@@ -1044,9 +1054,9 @@
       "label": "Grey LCD check",
       "kind": "status",
       "order": 51,
-      "simulationStatus": "reference-only",
+      "simulationStatus": "implemented",
       "summary": "The first visual stage is shown as a grey field before the alternating pixel display.",
-      "access": "Manual reference · display recognition only",
+      "access": "Fictional display recognition and navigation",
       "aliases": [
         "grey lcd",
         "gray lcd screen"
@@ -1516,6 +1526,28 @@
           "sourceId": "manual",
           "pdfPage": 12,
           "printedPage": "2-3"
+        }
+      ]
+    },
+    {
+      "id": "context-help",
+      "parentId": "lcd-status",
+      "label": "Information key · context help",
+      "kind": "status",
+      "order": 75,
+      "simulationStatus": "implemented",
+      "summary": "Press the physical information key on supported fictional screens; return to the same displayed record or menu. Explanatory text is FINDR original guidance, not exact manufacturer text.",
+      "access": "Fictional display recognition and navigation",
+      "aliases": [
+        "information button",
+        "context sensitive help",
+        "i key"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 5,
+          "printedPage": "1-2"
         }
       ]
     }

@@ -1352,9 +1352,9 @@
       "label": "Print",
       "kind": "menu",
       "order": 72,
-      "simulationStatus": "reference-only",
-      "summary": "Optional printer reporting categories; not a live connection in FINDR.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Optional printer reporting categories; not a live connection in FINDR. The training-only optional printer sample opens actual read-only menu/range choices and local paper previews; no actual printing or hardware operation. Disabled-output condition not simulated.",
+      "access": "Optional fictional printer fixture · local report preview only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -1386,11 +1386,11 @@
       "id": "operator-print-inputs",
       "parentId": "operator-print",
       "label": "Inputs",
-      "kind": "reference",
+      "kind": "status",
       "order": 74,
-      "simulationStatus": "reference-only",
-      "summary": "Input status print category.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Input status print category. The training-only optional printer sample opens actual read-only menu/range choices and local paper previews; no actual printing or hardware operation. Disabled-output condition not simulated.",
+      "access": "Optional fictional printer fixture · local report preview only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -1404,11 +1404,11 @@
       "id": "operator-print-outputs",
       "parentId": "operator-print",
       "label": "Outputs",
-      "kind": "reference",
+      "kind": "status",
       "order": 75,
-      "simulationStatus": "reference-only",
-      "summary": "Output status print category.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Output status print category. The training-only optional printer sample opens actual read-only menu/range choices and local paper previews; no actual printing or hardware operation. Disabled-output condition not simulated.",
+      "access": "Optional fictional printer fixture · local report preview only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -1422,11 +1422,11 @@
       "id": "operator-print-faults",
       "parentId": "operator-print",
       "label": "Faults",
-      "kind": "reference",
+      "kind": "status",
       "order": 76,
-      "simulationStatus": "reference-only",
-      "summary": "Current fault print category.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Current fault print category. The training-only optional printer sample opens actual read-only menu/range choices and local paper previews; no actual printing or hardware operation. Disabled-output condition not simulated.",
+      "access": "Optional fictional printer fixture · local report preview only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -1440,11 +1440,11 @@
       "id": "operator-print-disabled",
       "parentId": "operator-print",
       "label": "Disabled",
-      "kind": "reference",
+      "kind": "status",
       "order": 77,
-      "simulationStatus": "reference-only",
-      "summary": "Disablement status print category.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Disablement status print category. The training-only optional printer sample opens actual read-only menu/range choices and local paper previews; no actual printing or hardware operation. Disabled-output condition not simulated.",
+      "access": "Optional fictional printer fixture · local report preview only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -1458,11 +1458,11 @@
       "id": "operator-print-log",
       "parentId": "operator-print",
       "label": "Log",
-      "kind": "reference",
+      "kind": "status",
       "order": 78,
-      "simulationStatus": "reference-only",
-      "summary": "Event-history print category, distinct from the active condition screen.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Event-history print category, distinct from the active condition screen. The training-only optional printer sample opens actual read-only menu/range choices and local paper previews; no actual printing or hardware operation. Disabled-output condition not simulated.",
+      "access": "Optional fictional printer fixture · local report preview only",
       "aliases": [],
       "sourceRefs": [
         {

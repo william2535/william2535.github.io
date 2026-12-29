@@ -20,7 +20,12 @@ const plus=[
  guide('labels','Modify labels','edit change names text rename device label','Set Up → UserCode → Modify → Label. Choose a label type.','f2 f4 enter f4 f1 f1','edit-label'),
  guide('display','Find Display Test','LED lamp display LCD indicator test','Test/Eng → Disp Test. Stop before starting the display check.','f4','test-eng')
 ];
-function advanced(five){
+function advanced(five,s){
+ // Archived 680-166 pp36–38 (MxPro5 Tools) vs 680-015-10A pp18,34–36
+ // (MxPro4 direct Print). Only expose a paper guide when the user has
+ // already selected our optional local fixture; no scenario key in guide.
+ const paper=five?'down right right enter right enter ':'right down enter ';
+ const hasPaper=s.printerFitted&&!s.onTest.length&&!s.pointTest&&!s.archive&&s.site!=='library'&&!s.conditionSample;
  return [
   guide('walk','Walk test without sounders',walk,'Test → Zones → Without Sounders. Stop at the zone list.','down enter enter enter','testZones'),
   guide('history','Find the event log',history,'View → Log. Choose between the event lists and the alarm counter.',five?'enter down down enter down right enter':'enter right right right right enter','logOptions'),
@@ -31,6 +36,17 @@ function advanced(five){
   guide('display','Find the display test','LED lamp indicator display LCD buzzer test','Test → Display. Stop on the highlighted option.','down enter right','testMenu'),
   guide('clock','Find time and date',clock,five?'Tools → Change Time. Stop at the clock fields.':'Commission → Time/Date. Stop at the clock fields.',five?'down right right enter right right enter':'down right enter','clock',five?'al2':'al3'),
   guide('loop','Read loop 1 devices',loop,'Commission → Loops → 1st Loop → View/Edit. Stop at the list.','enter enter enter','loopList','al3'),
+  ...(hasPaper?[
+   guide('paper-menu','Find the optional local Print Menu','print printer paper report','Browse the already-selected fictional local printer menu. No physical printer. ',paper.trim(),'printMenu'),
+   guide('paper-inputs','Read a local input paper preview','print inputs detectors zones input report','Inspect the existing fictional input records in the default shown zone range. Local paper only.',paper+'enter right','printPreview'),
+   guide('paper-outputs','Read a local output paper preview','print outputs recorded output report','Inspect the existing fictional output records, without operating any device.',paper+'right enter right','printPreview'),
+   guide('paper-faults','Read a local fault paper preview','print faults current fault report','Inspect the current fictional fault records if present. No fault is changed.',paper+'right right enter right','printPreview'),
+   guide('paper-disabled','Read an existing disabled-input paper preview','print disabled inputs record report','Inspect only pre-existing fictional disabled inputs, if available.',paper+'right right right enter right','printPreview'),
+   ...(!five&&s.statusExample==='disabled'?[guide('paper-disabled-outputs','Read existing disabled-output paper preview','print disabled outputs recorded report','Review the existing input group, then its separate preloaded output group. No outputs are operated.',paper+'right right right enter right enter right','printPreview')]:[]),
+   guide('paper-history','Read all local history paper preview','print history event log report','Read existing fictional history. No printing.',paper+'down enter enter','printPreview'),
+   guide('paper-fire-log','Read local fire history preview','print fire history event log','Read fictional fire-only history. No printing.',paper+'down enter down enter','printPreview'),
+   guide('paper-counter','Read display-only alarm counter from Print','print alarm counter historical total','Choose the historical count; it is displayed only, never printed.',paper+'down enter down down enter','printCounter'),
+  ]:[]),
   ...(five?[
    guide('disabled','Read disabled inputs',disable,'View → Disabled. Check which inputs are out of service.','enter down enter','disabledBenchView'),
    guide('software','Find software versions','firmware software version panel about','View → Panel → Software. Select a component.','enter down down enter enter right enter','software'),
@@ -61,7 +77,12 @@ const pearl=[
  guide('count','Read the alarm count','counter fire total number activations','View Status → Alarm Count.','digit-4 three'),
  guide('clock','Find Set Clock',clock,'Set Clock → Enter Time. Stop before editing.','three','clock-time'),
  guide('display','Find LCD Test','LCD display screen test','Start/End Tests → LCD. Stop before displaying the pattern.','two digit-5','lcd-start'),
- guide('tests','Find lamp and buzzer tests','LED lamp sound buzzer test','Start/End Tests. Check the LED and buzzer options.','two','test-menu')
+ guide('tests','Find lamp and buzzer tests','LED lamp sound buzzer test','Start/End Tests. Check the LED and buzzer options.','two','test-menu'),
+ guide('historic-record','Read the selected historic event','history event detail time zone address','View Status → Historic Log → selected event details.','digit-4 one select','detail'),
+ guide('opal-record','Read fictional OPAL sensor data','opal sensor detector processed raw analogue readings','View Status → Device Status → sample Loop 2 Sensor 20.','digit-4 two two one two digit-0 select','device'),
+ guide('clip-record','Read fictional CLIP module data','clip module pulse width monitor readings','View Status → Device Status → sample Loop 1 Module 52.','digit-4 two one two digit-5 two select','device'),
+ guide('visual-lcd','Preview the local LCD pixel field','grey visual pixel display lcd field','Inspect the fictional alternating pixels. This checks no physical display.','two digit-5 select','lcd-pattern'),
+ guide('information','Open context-sensitive information','information help context i key','Use the physical information key to see original local guidance for the menu.','help','help')
 ];
 function sentri(s){
  // Logs remember the last selected list even after returning to the main menu.
@@ -96,7 +117,19 @@ function duonet(s){
   guide('warnings','Read current warnings','warning alerts issues','View Logs → Current Warnings.',logs+'enter','warnings',role),
   guide('clock','Find time and date',clock,top+' → Set Time & Date. Stop before editing.',engineer?'digit-4 enter':'digit-5 enter','clock',role),
   guide('find','Find a device',loop+' locate find device','Supervisor → Find Device. Browse the fictional points.','digit-8 enter','locate','supervisor'),
-  guide('schedule','Read day and night settings','day night mode timetable schedule','Supervisor → Day / Night Mode → View Day / Night settings.','digit-7 enter digit-4 enter','schedule','supervisor')
+  guide('schedule','Read day and night settings','day night mode timetable schedule','Supervisor → Day / Night Mode → View Day / Night settings.','digit-7 enter digit-4 enter','schedule','supervisor'),
+  guide('local-point','Find local history by loop and device','local event history loop device address','View Logs → Event Logs → By Loop No – Device No. Stop at the fictional point list.',logs+'digit-5 enter digit-4 enter','local-point',role),
+  guide('local-date','Find local history by date','local event history dates','View Logs → Event Logs → By Date. Stop at the fictional date list.',logs+'digit-5 enter digit-5 enter','local-date',role),
+  guide('device-types','Find local event history by device type','local event device type detector module call point','View Logs → Event Logs → By Device Type. Stop at the device category list.',logs+'digit-5 enter digit-3 enter','device-types',role),
+  guide('network','Find network event filters','network panel history remote events','View Logs → Event Logs → Network Events. Stop at the filters.',logs+'digit-5 enter digit-6 enter','network',role),
+  guide('net-all','Read all fictional network events','network event log all remote records','Network Events → All Events. Read only the fictional record list.',logs+'digit-5 enter digit-6 enter enter','net-all',role),
+  guide('net-type','Find network history by event type','network history event type fire fault','Network Events → By Event Type. Stop at the selection list.',logs+'digit-5 enter digit-6 enter digit-2 enter','net-type',role),
+  guide('net-panel','Find network history by panel','network history panel remote','Network Events → By Panel. Stop at the fictional panel list.',logs+'digit-5 enter digit-6 enter digit-3 enter','net-panel',role),
+  guide('net-date','Find network history by date','network history remote date','Network Events → By Date. Stop at the fictional dates.',logs+'digit-5 enter digit-6 enter digit-4 enter','net-date',role),
+  ...(engineer?[
+   guide('programmed-report','Read fictional programmed point count','engineer programmed devices loop total count','Engineer Controls → View / Edit Attributes → View No. of Devices Programmed. Read only.', 'digit-7 enter digit-2 enter digit-6 enter','programmed-report','engineer'),
+   guide('initialised-report','Read fictional last-initialised point count','engineer last init devices loop count','Engineer Controls → View / Edit Attributes → View No. of Devices in Last Init. Read only.','digit-7 enter digit-2 enter digit-7 enter','initialised-report','engineer'),
+  ]:[])
  ];
 }
 const names=['zero','one','two','three','four','five','six','seven','eight','nine'];
@@ -149,9 +182,9 @@ function routeStart(t,state,role,root){
    }
    if(s.screen==='home'&&t.id.startsWith('mxpro')){follow('menu');continue;}
    if(s.screen==='status'&&t.id==='gent-sentri-one'){follow('menu-select');continue;}
-   if(s.screen==='status'&&t.id==='notifier-pearl'){follow(s.fault?'change-tab':'select');continue;}
+   if(s.screen==='status'&&t.id==='notifier-pearl'){follow(s.fault||s.fire?'change-tab':'select');continue;}
   }
-  if(/clock|label|draft|textEdit|setupDate|learn|testExit|weekly-confirm|display-test/i.test(s.screen||'')||s.pointTest||s.walk?.running)return null;
+  if(/clock|label|draft|textEdit|setupDate|learn|testExit|weekly-confirm|display-test/i.test(s.screen||'')||s.pointTest||s.walk?.running||s.screen==='printRange'&&s.printDigits)return null;
   if(s.screen==='zone-form'&&s.testDraft!==s.zoneTests.includes(s.zone))return null;
   const previous=s;
   follow(spec.back);
@@ -196,12 +229,47 @@ const starts={
  'notifier-pearl':{al2:'main'},'fike-duonet':{supervisor:'supervisor',engineer:'engineer'}
 };
 const guides={
- 'gent-vigilon-plus':()=>plus,mxpro4:()=>advanced(false),mxpro5:()=>advanced(true),
+ 'gent-vigilon-plus':()=>plus,mxpro4:s=>advanced(false,s),mxpro5:s=>advanced(true,s),
  'gent-sentri-one':sentri,'morley-dimension-dx':()=>morley,
  'notifier-pearl':()=>pearl,'fike-duonet':duonet
 };
+// Active Pearl readouts (997-670-000-2 pp6–8,10,12). Work with the
+// already-selected fictional event and role. No change to inventory, tests,
+// alarm state or credentials: search only actual navigation control paths.
+function pearlCurrentGuides(t,state){
+ if(t.id!=='notifier-pearl'||state.findrNativeAccess||state.role==='al3'||!state.fire&&!state.fault)return [];
+ const targets=state.fire?[
+  ['fire-devices','Browse fictional fire devices','fire list fire event devices','fire-list'],
+  ['fire-zones','Browse zones in fire','fire zone list first latest','fire-zones'],
+  ['fire-device-detail','Inspect a fictional fire device','fire detail device record location','fire-detail'],
+ ]:state.role==='al2'?[
+  ['fault-devices','Browse fictional current faults','faults trouble event list','fault-list'],
+  ['fault-zones','Browse zones in fault','fault zones affected','fault-zones'],
+  ['fault-device-detail','Inspect a fictional fault record','fault detail location device','fault-detail'],
+ ]:[];
+ const keys=state.fire?['select','show-more-zones','back','change-tab','up','down']:['select','back','change-tab','up','down'];
+ const out=[];
+ for(const [id,title,keywords,end] of targets){
+  if(state.screen===end)continue;
+  const queue=[{s:state,keys:[]}],seen=new Set([JSON.stringify(state)]);
+  while(queue.length){
+   const current=queue.shift();
+   if(current.s.screen===end){out.push({id,title,keywords,detail:'Use only the highlighted fascia keys to browse the existing fictional event. No controls or instruments are operated.',end,keys:current.keys});break;}
+   if(current.keys.length>=7)continue;
+   for(const k of keys){
+    // Do not enter a code gate, alter role, or navigate unrelated menus.
+    if(current.s.screen==='status'&&k==='back')continue;
+    const next=t.press(current.s,k);
+    if(next===current.s||next.findrNativeAccess||next.role!==state.role||next.fire!==state.fire||next.fault!==state.fault)continue;
+    if(!['status','main','help'].includes(next.screen)&&!next.screen.startsWith(state.fire?'fire-':'fault-'))continue;
+    const sig=JSON.stringify(next);if(seen.has(sig))continue;seen.add(sig);queue.push({s:next,keys:[...current.keys,k]});
+   }
+  }
+ }
+ return out;
+}
 export function publishedGuides(t,state){
- const rows=guides[t.id]?.(state)||[],roots=new Map(),result=[];
+ const rows=guides[t.id]?.(state)||[],roots=new Map(),result=pearlCurrentGuides(t,state);
  for(const route of rows){
   const {role,path,...info}=route;
   if(t.id==='gent-vigilon-plus'){
@@ -218,7 +286,7 @@ export function publishedGuides(t,state){
   let s=start.s;
   for(const key of path.split(' ')){
    const next=t.press(s,key);
-   if(next===s||next.screen===s.screen&&key.startsWith('digit-')&&next.cursor===s.cursor)continue;
+   if(next===s||next.screen===s.screen&&key.startsWith('digit-')&&next.cursor===s.cursor&&!(t.id==='notifier-pearl'&&s.screen==='address'&&s.digits!==next.digits))continue;
    if(keys.length&&sameState(s,state))keys.length=0;
    keys.push(key);
    s=next;

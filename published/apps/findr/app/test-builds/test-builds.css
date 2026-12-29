@@ -3031,3 +3031,92 @@ button.iq145-tab{cursor:pointer;touch-action:manipulation}
 .gfe110-queue [data-key="review-fire"]:is([data-queue-status="pending"],[data-queue-status="reviewed"])::before{background:#c7353d}
 .gfe110-queue [data-queue-status="pending"]::before{outline:1px dotted currentColor;outline-offset:2px}
 
+
+/* Protec 6500 archived grouped detector display, adapted to narrow training screen. */
+.pr65-algo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr));gap:4px;padding:3px}
+.pr65-algo table{border-collapse:collapse;width:100%;table-layout:auto;font-variant-numeric:tabular-nums;color:#102b42}
+.pr65-algo caption{text-align:left;font-weight:bold;padding:2px;background:#38728d;color:white}
+.pr65-algo th,.pr65-algo td{padding:2px;border:1px solid #77a1b4;text-align:right;white-space:nowrap}
+.pr65-algo th:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere}
+@container(max-width:345px){.pr65-algo{grid-template-columns:minmax(0,1fr)}}
+
+.pr65-lcd-sample{min-height:7em;margin:2px;border:1px solid #597386}.pr65-lcd-sample[data-stage=black]{background:#000}.pr65-lcd-sample[data-stage=white]{background:#fff}
+
+.pr65-fire-list{display:grid;gap:3px;padding:3px}.pr65-fire-list .pr65-fire-row{display:grid;grid-template-columns:minmax(0,4em) minmax(0,1fr);gap:3px;text-align:left;border:1px solid #77a0b0;background:#b6ddef;color:#102b42}
+.pr65-fire-row strong,.pr65-fire-detail strong{background:#b72d27;color:white;padding:2px;display:inline-block}
+.pr65-fire-row>div{min-width:0;overflow-wrap:anywhere}.pr65-fire-detail{text-align:center;min-width:0;overflow-wrap:anywhere}
+.pr65-fire-list>p{margin:2px}.pr65-fire-detail p{margin:3px}
+
+.pr65-lamps [data-pr65-lamp='General Fire'][data-active=true] i{background:#fc3737;box-shadow:0 0 4px #e63a3a}@container(max-width:345px){.pr65-lamps span[data-pr65-lamp='General Fire']{display:flex}}
+
+.pearl-zone-band [data-active=true] i{background:#ff221c;box-shadow:0 0 4px #fc2316}.pearl-tab-keys button:disabled{opacity:.55}
+
+.pearl-lamps [data-active=true][data-color=red] i{background:#eb201f;border-color:#972018;box-shadow:0 0 4px #f32b29}
+
+.pr65-fault-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(3.5em,auto);gap:3px;padding:3px}
+.pr65-fault-list{display:grid;gap:2px;min-width:0}.pr65-fault-list small{color:#e4f5ff}.pr65-fault-list .pr65-fault-row{display:grid;grid-template-columns:2em minmax(0,1fr);text-align:left;gap:3px;background:#b6ddef;color:#102b42}.pr65-fault-row>div{min-width:0;overflow-wrap:anywhere}.pr65-fault-nav{display:grid;gap:3px;align-content:space-between}.pr65-fault-nav span{color:#c0d4dd;text-align:center;border:1px solid #567e9b;padding:3px 1px}.pr65-fault-nav button{font-size:1.15em}
+
+.p63-face [data-p63-lamp][data-active=true][data-color=red]{background:#ff4e45;box-shadow:0 0 5px #fd4139}
+
+.protec-clock-fields{white-space:pre-wrap}
+
+.pr65-state-wrap{display:grid;gap:3px;padding:3px}.pr65-device-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}.pr65-device-grid .pr65-device-tile{background:#b6ddef;color:#16324b;min-width:0;display:grid;justify-items:center;gap:2px;font-size:inherit;overflow-wrap:anywhere}.pr65-device-tile small{font-size:.78em;line-height:1.05}.pr65-device-tile i,.pr65-device-legend i{border:.22em solid #49677b;border-radius:50%;width:1.7em;height:1.7em;display:grid;place-items:center;line-height:1;font-style:normal;color:#27485f}.pr65-state-wrap i[data-state=active]{border-color:#c42a32}.pr65-state-wrap i[data-state=disabled]{border-color:#224eb9}.pr65-state-wrap i[data-state=fault]{border-color:#d6ad05}.pr65-state-wrap i[data-state=missed]{border-color:transparent;color:#a77a00;font-weight:900;font-size:1.2em}.pr65-state-wrap i[data-state=prealarm]{border-color:#df8b11}.pr65-device-legend{display:grid;gap:3px;padding:4px;background:#b6ddef;color:#16324b}.pr65-device-legend span{display:flex;align-items:center;gap:3px;text-align:left}.pr65-detail-nav{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:2px}.pr65-access-preview{display:grid;gap:4px;padding:4px}.pr65-code-placeholder,.pr65-code-grid span{padding:4px;text-align:center;background:#b6ddef;color:#254a63}.pr65-code-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}.pr65-code-grid span{opacity:.75}
+
+.pr65-paper-preview{background:#fffdf3;color:#203a4c;padding:5px;margin:4px;min-width:0;overflow-wrap:anywhere;font:inherit;line-height:1.28;box-shadow:0 1px 4px #1c3956}.pr65-paper-preview>b,.pr65-paper-preview>small{display:block;text-align:center}.pr65-paper-preview p{margin:3px 0;border-top:1px dashed #b4c3cd;padding-top:2px}.pr65-paper-preview p>b{color:#335d7a}
+
+.p63-paper-preview{background:#fffdf2;color:#203b33;padding:4px;min-width:0;overflow-wrap:anywhere}.p63-paper-preview>b{display:block;text-align:center}.p63-paper-preview p{border-top:1px dashed #bac5be;padding:2px 0}
+
+/* Source-backed 6500 History date keypad; retains accessible native alternative. */
+.pr65-types>small,.pr65-native-date{grid-column:1/-1;padding:2px;min-width:0;overflow-wrap:anywhere}
+.pr65-native-date summary{cursor:pointer}
+.pr65-native-date input{width:100%;max-width:100%;box-sizing:border-box}
+.pr65-date-modal{display:grid;gap:4px;margin:4px;padding:4px;border:2px solid #347da3;background:#c9e5f3;color:#112b40;min-width:0;text-align:center}
+.pr65-date-modal>p{margin:2px;color:#912529}
+.pr65-date-fields,.pr65-date-keypad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.pr65-date-keypad{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pr65-lcd .pr65-date-keypad button,.pr65-lcd .pr65-date-fields button{min-height:32px}
+@container(max-width:345px){.pr65-lamps span[data-active=true]{display:flex!important}}
+.pr65-menu.pr65-selection-list{grid-template-columns:minmax(0,1fr);gap:2px;padding:2px}
+.pr65-selection-list button{text-align:left;border-radius:2px;padding:5px;min-height:34px}
+
+/* Duonet V3 documented LCD information windows; FINDR labels are original. */
+.duo-active-window{min-height:4.5rem}.duo-prompt-window,.duo-network-window{border-top:1px solid #43575b;min-height:.9rem;margin-top:.19rem;padding-top:.14rem;font-size:.73em;overflow-wrap:anywhere}
+
+.duo-printer-preview:not([hidden]){display:grid;gap:.4rem;border:1px solid #53646d;background:#172326;padding:.7rem;border-radius:.5rem;color:#eef7fb}.duo-printer-lamp{font-size:.8rem}.duo-printer-lamp:before{content:"";display:inline-block;width:.6rem;height:.6rem;border:1px solid #79868a;border-radius:50%;margin-right:.4rem;background:#465258}.duo-printer-lamp[data-flashing=true]:before{background:#f8d444;outline:1px solid #f8d444;outline-offset:3px}.duo-printer-paper{background:#f6f3e8;color:#202a2c;padding:.5rem;font:.76rem/1.35 ui-monospace,monospace;overflow-wrap:anywhere}.duo-printer-paper p{margin:.3rem 0;border-bottom:1px dashed #aab4b3;padding-bottom:.3rem}
+
+/* The exact four-column Print Menu fits the compact Advanced LCD without splitting labels. */
+.mx-menu[data-mx-print-grid]{font-size:clamp(7px,1.4vw,12px);gap:3px 1px}.mx-menu[data-mx-print-grid] span{white-space:nowrap;overflow-wrap:normal;padding:1px 0;min-width:0}.mx-menu[data-mx-print-grid] span:nth-child(7){grid-column:span 2}.mx-menu[data-mx-print-grid] span:nth-child(8){display:none}
+
+.mx4-matrix[data-mx-print-grid]{font-size:clamp(9px,2.1vw,13px);gap:3px 1px}.mx4-matrix[data-mx-print-grid] span{white-space:nowrap;overflow-wrap:normal;padding:1px 0;min-width:0}.mx4-matrix[data-mx-print-grid] span:nth-child(7){grid-column:span 2}.mx4-matrix[data-mx-print-grid] span:nth-child(8){display:none}
+
+/* DXc1 recorded supply-fault LCD: unlit, but legible sampled display. */
+.dx-lcd.dx-backlight-off{background:#b2bab9;color:#152121;border-color:#626f6e}
+.dx-lcd.dx-backlight-off strong{border-color:#697877}
+
+.dx-lcd{position:relative}.dx-no-event-overlay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:.45rem;background:#eaf1fa;color:#162248;border:1px solid #162248;text-align:center;box-shadow:0 2px 8px #101b39aa;max-width:85%;font-weight:700}
+
+/* CAST Z41/CA recorded event cards, matched to the Rev3 user touchscreen. */
+.cast-zfp-event-cards{display:grid;gap:3px}
+.cast-zfp-event-cards .cast-event-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;justify-items:start;text-align:left;gap:2px;padding:4px 5px;border-radius:2px;border:1px solid #8eccf0;background:#074f86;color:#fff;overflow-wrap:anywhere;min-width:0}
+.cast-zfp-event-cards p{margin:0;grid-column:1/-1;line-height:1.18}
+.cast-zfp-event-cards .cast-event-fire{background:#db481e;color:#fff;border-color:#ffb39b}
+.cast-zfp-event-cards .cast-event-fault{background:#e9ce43;color:#1f1a05;border-color:#ffe88a}
+.cast-zfp-event-cards .cast-event-card.cast-chosen{text-decoration:none;outline:2px solid #fff;outline-offset:-2px}
+
+.cast-zfp-clean-preview{grid-row:1/-1;display:grid;gap:7px;align-content:center;text-align:center;min-height:150px;padding:8px;color:#f5faff;background:#163969}
+.cast-zfp-clean-progress{height:4px;margin:4px;background:#85c7ef;transform-origin:left;animation:cast-clean-countdown 4s linear forwards}
+@keyframes cast-clean-countdown{to{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.cast-zfp-clean-progress{animation:none}}
+.cast-zfp-screen .cast-zfp-records>button{display:grid;grid-template-columns:1fr auto;justify-items:start;text-align:left;gap:2px;padding:4px;background:#074f86;color:#fff;font:inherit}
+.cast-zfp-paper{background:#fff8e6;color:#1d2930;padding:7px 9px;border:1px solid #d2be95;font:clamp(7px,2.2cqw,11px)/1.24 ui-monospace,monospace;max-height:12rem;overflow:auto}
+.cast-zfp-paper p{margin:0;padding:4px 0;border-bottom:1px dashed #8a806f}
+
+.id3-event-tablist{display:flex;gap:1px;flex-wrap:wrap}
+.id3-event-tablist b{border:1px solid #6c781a;padding:1px 3px;font-weight:500}
+.id3-event-tablist b[aria-current=true]{background:#161a04;color:#fff;border-top-color:transparent}
+.id3-fire-pinned{border-bottom:1px solid #6c781a;padding:2px}
+.id3-printed .id3-tab-key:disabled{opacity:.72;cursor:default}
+
+.id3-stored-graph{width:100%;height:auto;min-height:34px;border-bottom:1px solid #697514}
+.id3-history-paper{background:#fff8e7;color:#20281a;padding:6px;border:1px solid #9a885f;overflow:auto;max-height:10rem;font:clamp(8px,2vw,12px)/1.25 ui-monospace,monospace}
+.id3-history-paper p{color:#20281a;border-bottom:1px dashed #9a885f;padding:3px 0;margin:0}

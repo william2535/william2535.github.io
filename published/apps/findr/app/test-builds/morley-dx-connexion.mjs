@@ -9,7 +9,14 @@ const archivedEvents = [
   {time:'09:52',name:'Device level fault cleared',location:'Demo store · Zone 2'},
   {time:'09:20',name:'Device level fault',location:'Demo store · Zone 2'},
 ];
-const eventLog = state => state.fault ? [
+const recordedFire=[
+ {time:'10:11',zone:1,zoneText:'Demo entrance',device:'OPT · L1 A008',location:'Demo east lobby'},
+ {time:'10:14',zone:3,zoneText:'Demo workshop',device:'MLT · L1 A021',location:'Demo workshop'},
+];
+const supplyExamples=['NO MAINS SUPPLY','BATTERY LOW','BATTERY DISCHARGED','BATTERY MISSING','CHARGER FAILURE'];
+const supplyActive=s=>Number.isInteger(s.supplyExample);
+const faultCount=s=>s.fault?2:supplyActive(s)?1:0;
+const eventLog = state => state.fireExample?[...recordedFire].reverse().map(f=>({...f,name:'Fictional fire record'})).concat(archivedEvents):supplyActive(state)?[{time:'11:24',name:supplyExamples[state.supplyExample],location:'Demo panel · Power supply'},...archivedEvents]:state.fault ? [
   ...[...demoFaults].reverse().map(fault=>({...fault,name:'Device level fault'})),
   ...archivedEvents,
 ] : archivedEvents;
@@ -35,7 +42,7 @@ const controlAvailable=(s,key)=>key==='demo-detector'?s.screen==='zone-test'&&s.
   key==='demo-spare'?s.role==='al3'&&s.screen==='loop-menu':true;
 const actions = ['1: Run Test','2: Set Clock','3: Disable/Enable','4: View','5: Detection Mode','6: Pattern Delays','7: Commission (L3)'];
 const viewMenu = ['1: Devices','2: Log','3: Faults','4: Disabled','5: Service Info','6: Alarm Count','7: Voltages','8: System Info'];
-const statusMenu = (fault, count)=>['1: Fires (0)','2: Faults ('+(fault?2:0)+')','3: Disabled (0)','4: In Test ('+count+')','5: Actions'];
+const statusMenu = s=>['1: Fires ('+(s.fireExample?recordedFire.length:0)+')','2: Faults ('+faultCount(s)+')','3: Disabled ('+(s.disabledExample?1:0)+')','4: In Test ('+s.testedZones.length+')','5: Actions'];
 const arrow = new Set(['up','down','left','right']);
 const num = key => key==='two'?2:key==='three'?3:/^digit-[0-9]$/.test(key)?+key.slice(-1):null;
 
@@ -45,7 +52,7 @@ function initialState(role='al2') {
 }
 
 function gridFor(state) {
-  if (state.screen==='panel-menu') return [statusMenu(state.fault,state.testedZones.length),'statusIndex','Status menu'];
+  if (state.screen==='panel-menu') return [statusMenu(state),'statusIndex','Status menu'];
   if (state.screen==='actions') return [actions,'actionsIndex','Actions'];
   if(state.screen==='run-test')return [tests,'choice','Run Test'];
   if(state.screen==='commission')return [commission,'choice','Commission'];
@@ -63,13 +70,26 @@ const toView = state => ({...state,screen:'view',choice:state.viewIndex,referenc
 
 function press(state,key) {
   const role=roles.find(r=>key==='practice-role:'+r.id);
+  if(role&&state.fireExample&&state.role!==role.id)return {...state,role:role.id,screen:'panel-menu',statusIndex:0,reference:false,overlay:false};
   if(role&&state.role!==role.id)return {...state,role:role.id,screen:role.id==='al3'?'commission':role.id==='al2'?'actions':'panel-menu',choice:0,actionsIndex:0,statusIndex:0,reference:false};
   if(!controlAvailable(state,key))return state;
   if(key==='demo-spare')return {...state,spareOnLoop:!state.spareOnLoop,learnNotice:''};
   if (key==='demo-normal') return {...initialState(state.role),learned:state.learned,spareOnLoop:state.spareOnLoop,testedZones:state.testedZones};
   if (key==='demo-fault') return {...initialState(state.role),learned:state.learned,spareOnLoop:state.spareOnLoop,testedZones:state.testedZones,fault:true,cursor:demoFaults.length-1};
+  // Outside-fascia, prerecorded recognition examples; no panel action.
+  if(key==='demo-supply-fault'||key==='demo-disabled'||key==='demo-recorded-fire'){
+    if(state.testedZones.length||['learn-confirm','zone-test','test-leds','test-lcd'].includes(state.screen))return state;
+    return {...initialState(state.role),learned:state.learned,spareOnLoop:state.spareOnLoop,testedZones:state.testedZones,
+      ...(key==='demo-disabled'?{disabledExample:true}:key==='demo-recorded-fire'?{fireExample:true,cursor:recordedFire.length-1}:{supplyExample:supplyActive(state)?(state.supplyExample+1)%supplyExamples.length:0})};
+  }
   if (key==='open-view') return {...state,screen:'view',fromView:'status',choice:0,reference:false};
   const screen=state.screen,n=num(key);
+  if(state.overlay)return key==='back'?{...state,overlay:false}:state;
+  if(state.fireExample&&['status','fires'].includes(screen)){
+    if(key==='up'||key==='down')return {...state,cursor:Math.max(0,Math.min(recordedFire.length-1,state.cursor+(key==='up'?-1:1)))};
+    if(key==='back'||screen==='status'&&key==='select')return {...state,screen:'panel-menu',statusIndex:0};
+    return state;
+  }
   if(screen==='test-leds'||screen==='test-lcd'){
     const end=screen==='test-leds'?lampLabels.length:3;
     if(key==='back'||(key==='select'&&state.cursor+1>=end))
@@ -108,19 +128,21 @@ function press(state,key) {
     if(['learn-confirm','learn-summary','edit-devices'].includes(screen))return {...state,screen:'loop-menu',choice:screen==='edit-devices'?0:1};
     if(screen==='loop-menu')return {...state,screen:'commission',choice:1};
     if(screen==='commission')return {...state,role:'al1',screen:'panel-menu',statusIndex:0};
+    if(screen==='disabled-points'||screen==='disabled'&&state.disabledFrom==='panel-menu')return {...state,screen:'panel-menu',statusIndex:2,cursor:0};
     if(screen==='zone-view')return {...state,screen:'panel-menu',statusIndex:3};
     if (screen==='device') return {...state,screen:'devices'};
     if (detailSources.includes(screen)) return screen==='faults'&&state.faultFrom==='panel-menu'
       ? {...state,screen:'panel-menu'} : toView(state);
-    if (screen==='view') return {...state,screen:state.fromView,cursor:state.fault?demoFaults.length-1:0,reference:false};
+    if (screen==='view') return {...state,screen:state.fromView,cursor:state.fireExample?recordedFire.length-1:state.fault?demoFaults.length-1:0,reference:false};
     if (screen==='actions') return {...state,screen:'panel-menu',reference:false};
-    if (screen==='panel-menu') return {...state,screen:'status',cursor:state.fault?demoFaults.length-1:0,reference:false};
-    if (screen==='status'&&state.fault) return {...state,screen:'panel-menu'};
+    if (screen==='panel-menu') return {...state,screen:'status',cursor:state.fireExample?recordedFire.length-1:state.fault?demoFaults.length-1:0,reference:false};
+    if (screen==='status'&&faultCount(state)) return {...state,screen:'panel-menu'};
     return state;
   }
   if (screen==='status' && (!state.fault || !['up','down'].includes(key))) {
     return n!==null||arrow.has(key)||key==='select'?{...state,screen:'panel-menu'}:state;
   }
+  if(screen==='disabled'&&state.disabledExample&&state.disabledFrom==='panel-menu'&&key==='select')return {...state,screen:'disabled-points',cursor:0};
   if (screen==='devices'&&key==='select') return {...state,screen:'device'};
   if (screen==='devices'&&(key==='right'||key==='left')) {
     // Only one fictional page is populated in this DXc1 snapshot.
@@ -136,6 +158,8 @@ function press(state,key) {
     const choice=n!==null?(n===0&&screen==='commission'?9:n-1):i;
     if ((n===null&&key!=='select')||choice<0||choice>=labels.length) return state;
     const s={...state,[field]:choice,reference:false};
+    if(screen==='panel-menu'&&choice===0)return state.fireExample?{...s,screen:'fires',cursor:0}:{...s,overlay:true};
+    if(screen==='actions'&&state.fireExample&&choice!==3)return {...s,reference:true};
     if(screen==='panel-menu'&&choice===3)return {...s,screen:'zone-view'};
     if(screen==='panel-menu'&&choice===4&&state.role==='al1')return {...s,reference:true};
     if(screen==='actions'&&choice===0&&state.role!=='al1')return {...s,screen:'run-test',choice:0};
@@ -146,23 +170,24 @@ function press(state,key) {
     if(screen==='run-test'&&[0,1].includes(choice)&&state.role!=='al1')return {...s,screen:choice===0?'test-leds':'test-lcd',cursor:0};
     if(screen==='run-test'&&choice===3&&state.role!=='al1')return {...s,screen:'zone-test',testFirst:1,testLast:1,testField:0,testPick:state.testedZones.length?1:0,struck:false};
     if (screen==='panel-menu'&&choice===4) return {...s,screen:'actions',actionsIndex:0};
+    if (screen==='panel-menu'&&choice===2) return {...s,screen:'disabled',cursor:0,disabledFrom:'panel-menu'};
     if (screen==='panel-menu'&&choice===1) return {...s,screen:'faults',cursor:0,faultFrom:'panel-menu'};
     if (screen==='actions'&&choice===3) return {...s,screen:'view',fromView:'actions',choice:0};
     if (screen==='view'){
       const destination={0:'devices',1:'log',2:'faults',3:'disabled',5:'alarm-count',6:'voltages',7:'system-info'}[choice];
-      if(destination) return {...s,screen:destination,cursor:0,voltageStart:0,viewIndex:choice,faultFrom:'view'};
+      if(destination) return {...s,screen:destination,cursor:0,voltageStart:0,viewIndex:choice,faultFrom:'view',disabledFrom:'view'};
     }
     return {...s,reference:true};
   }
   if (key!=='up'&&key!=='down') return state;
-  const length=screen==='edit-devices'?units.length+1:screen==='devices'?unitList(state).length:screen==='log'?eventLog(state).length:
+  const length=screen==='disabled-points'?unitList(state).filter(d=>d.zone===3).length:screen==='edit-devices'?units.length+1:screen==='devices'?unitList(state).length:screen==='log'?eventLog(state).length:
     ['status','faults'].includes(screen)&&state.fault?demoFaults.length:0;
   if(!length) return state;
   return {...state,cursor:Math.max(0,Math.min(length-1,state.cursor+(key==='up'?-1:1)))};
 }
 
 function view(state) {
-  const indicators=lampLabels.map(label=>({label,active:label==='Power'||label==='Fault'&&state.fault||label==='Test'&&state.testedZones.length>0,
+  const indicators=lampLabels.map(label=>({label,active:label==='Power'||label==='Fire'&&state.fireExample===true||label==='Fault'&&faultCount(state)>0||label==='Supply fault'&&supplyActive(state)||label==='Disablement'&&state.disabledExample===true||label==='Test'&&state.testedZones.length>0,
     color:label==='Power'?'green':label==='Fire'?'red':'yellow'}));
   if(state.screen==='test-leds'){
     const label=lampLabels[state.cursor];
@@ -208,7 +233,7 @@ function view(state) {
   if(grid){
     const [labels,field,title]=grid, matrix=[];
     for(let i=0;i<labels.length;i+=2)matrix.push(labels.slice(i,i+2));
-    return {title,indicators,lines:labels,matrix,selected:[Math.floor(state[field]/2),state[field]%2],
+    return {title,indicators,lines:labels,matrix,...(state.overlay?{overlay:'No fires present'}:{}),selected:[Math.floor(state[field]/2),state[field]%2],
       note:state.screen==='loop-menu'?[state.learnNotice,
         'Demo S024: '+(state.spareOnLoop?'staged present':'staged absent')+' · '+(state.learned?'stored':'not stored')+'.',
         'Toggle the demo spare outside the keypad, then use Learn to apply or Edit Devices to verify.'].filter(Boolean).join(' '):
@@ -230,14 +255,34 @@ function view(state) {
     return {title:'Event Log',indicators,lines:[position+'   20-Nov '+entry.time,entry.name,entry.location],
       current:'Entry '+position,note:'Entry 001 is the newest. ▲/▼ review the sample entries. Exit returns to View.'};
   }
-  if(state.screen==='alarm-count') return {title:'Alarm Count',indicators,lines:['Current Alarm Count: 0'],
+  if(state.screen==='alarm-count') return {title:'Alarm Count',indicators,lines:['Current Alarm Count: '+(state.fireExample?1:0)],
     note:'A fictional count of entries into alarm. It cannot be reset in this trainer.'};
+  if(state.screen==='disabled-points'){
+    const list=unitList(state).filter(d=>d.zone===3),rows=list.map(d=>'L1 A'+d.code.slice(1)+' '+d.type+' '+d.label);
+    return {title:'Disabled in Zone 3 · '+(state.cursor+1)+'/'+list.length,indicators,lines:rows,selectedRow:state.cursor,
+      note:'Pre-recorded disabled point list only. Exit returns to the Status menu.'};
+  }
+  if(state.screen==='disabled'&&state.disabledExample){
+    const fromStatus=state.disabledFrom==='panel-menu';
+    return {title:'Disabled · 1/1',indicators,lines:fromStatus?['FULL Zone 3 Demo workshop']:['Zone 03 · Demo workshop','DISABLE FULL ZONE'],
+      selectedRow:fromStatus?0:undefined,note:fromStatus?'Existing fictional full-zone record; OK displays its points. No condition changes.':'Existing fictional zone record only. Exit returns to View.'};
+  }
   if(state.screen==='disabled') return {title:'Disabled',indicators,lines:['No disablements in this scenario'],
     note:'This is a read-only status display; nothing is disabled or enabled.'};
+  if(state.fireExample&&['status','fires'].includes(state.screen)){
+    const first=recordedFire[0],latest=recordedFire[recordedFire.length-1],r=recordedFire[state.cursor]||first;
+    return {title:'Fire alarm · #Zones 2',indicators,lines:[
+      'First Fire Zone '+first.zone+' '+first.time,'Latest Fire Zone '+latest.zone+' '+latest.time,
+      'Fire '+(state.cursor+1)+'/'+recordedFire.length+' at '+r.time,'Zone '+r.zone+' · '+r.zoneText,r.device+' · '+r.location],
+      selectedRow:2,note:'Prerecorded fictional alarm view. Up/Down browses points; Back returns to Status. No real alarm or output action.'};
+  }
+  if(supplyActive(state)&&['status','faults'].includes(state.screen))return {title:state.screen==='faults'?'View Faults':'Fault summary',indicators,
+    lines:['Fault 1/1 · 11:24',supplyExamples[state.supplyExample],'Demo panel · Power supply'],
+    current:'Fault 1/1',note:'Recorded example with LCD backlight off and both fault indicators lit. Not a real diagnosis; no equipment is read.'};
   if(!state.fault){
     if(state.screen==='faults') return {title:'View Faults',indicators,lines:['No faults present'],
       note:'Exit returns to the previous menu.'};
-    return {title:'Status Normal',indicators,lines:['Morley-IAS · DX ConneXion','Training panel   20-Nov 11:30'],
+    return {title:'Status Normal',indicators,lines:['Morley-IAS · DX ConneXion','Training panel   20-Nov 11:30',...(state.disabledExample?['The system has disablements present.']:[])],
       note:'Open the status menu with a direction key, OK or a digit. The display and date are fictional.'};
   }
   const fault=demoFaults[state.cursor],position=(state.cursor+1)+'/'+demoFaults.length;
@@ -248,6 +293,28 @@ function view(state) {
       'The latest active fault appears first. ▲/▼ scrolls; Exit opens the status menu.'};
 }
 
+// Real native key paths, anchored to the existing fictional role and fixture.
+function guideRoutes(s){
+ const op=s.role!=='al1',f=s.fireExample;
+ const viewPath='select digit-5 digit-4';
+ return [
+  op&&!f?['Find the zone walk test','select digit-5 digit-1 digit-4','run test zones detector','zone-test']:null,
+  op&&!f?['Run the LED test','select digit-5 digit-1 digit-1','lights lamps indicators','test-leds']:null,
+  ['Check for active faults','select two','status faults trouble','faults'],
+  f?['Read first recorded fire point','select digit-1','fire zone first latest','fires']:['Check for no active fires','select digit-1','status no fires overlay','panel-menu'],
+  f?['Browse the latest recorded fire point','select digit-1 down','fire device alarm latest','fires']:null,
+  s.disabledExample?['Inspect existing disabled zone points','select three select','disabled zone points device','disabled-points']:['Check existing disablement status','select three','disabled status','disabled'],
+  op?['Read the fictional event log',viewPath+' two','history event log','log']:null,
+  op?['Read a fictional device record',viewPath+' digit-1 select','device address loop status','device']:null,
+  op?['Read existing disablement report',viewPath+' digit-4','disabled view report','disabled']:null,
+  op?['Read fictional alarm count',viewPath+' digit-6','alarm count total','alarm-count']:null,
+  op?['Read fictional voltages',viewPath+' digit-7','voltage analogue supply counts','voltages']:null,
+  op?['Read fictional system information',viewPath+' digit-8','system info panel serial version','system-info']:null,
+ ];
+}
+const guideInitialState=s=>({...initialState(s.role),learned:s.learned,spareOnLoop:s.spareOnLoop,testedZones:s.testedZones,
+ ...(s.fireExample?{fireExample:true,cursor:recordedFire.length-1}:supplyActive(s)?{supplyExample:s.supplyExample}:s.fault?{fault:true,cursor:demoFaults.length-1}:s.disabledExample?{disabledExample:true}:{})});
+const guidePosition=s=>[s.fireExample,s.supplyExample,s.disabledExample,s.fault,s.testedZones,s.statusIndex,s.actionsIndex,s.fromView,s.viewIndex,s.faultFrom,s.disabledFrom,s.overlay||false];
 export const trainer = {
   id:'morley-dx-connexion',menuMapId:'morley-dx-connexion',title:'Morley-IAS DX ConneXion',category:'Fire',
   scope:'DXc1 single loop · manual Rev. 03, software v1.18 or later · interactive roles, read-only reports, fictional spare and zone test',
@@ -258,7 +325,7 @@ export const trainer = {
     title:'Morley-IAS DX ConneXion User Manual · 996-202-600-3 Rev. 03',
     url:'https://www.plpfire.co.uk/wp-content/uploads/2019/12/Morley-IAS-DX-ConneXion-Fire-Control-Panel-User-Guide.pdf',
   },
-  roles,controlAvailable,
+  roles,controlAvailable,guideRoutes,guideInitialState,guidePosition,
   controls:[
     {id:'demo-detector',label:'Trigger the demo detector',demo:true},
     {id:'demo-spare',label:'Toggle demo spare S024 (stage fit or removal)',demo:true},
@@ -268,6 +335,9 @@ export const trainer = {
     ...[0,1,4,5,6,7,8,9].map(n=>({id:'digit-'+n,label:String(n)})),
     {id:'open-view',label:'Open sample View menu',demo:true},
     {id:'demo-fault',label:'Load two sample faults',demo:true},
+    {id:'demo-supply-fault',label:'Compare recorded supply faults (next example)',demo:true},
+    {id:'demo-recorded-fire',label:'Load recorded two-zone fire example',demo:true},
+    {id:'demo-disabled',label:'Load existing disabled-zone example',demo:true},
     {id:'demo-normal',label:'Load normal scenario',demo:true},
   ],
   workflows:[
@@ -277,6 +347,9 @@ export const trainer = {
     {mapNode:'lcd-test',label:'Check the LCD character patterns',description:'Choose Run Test → LCD. Use OK to compare static character samples; Back returns to the test menu. The demo never flashes.',pdfPage:19},
     {mapNode:'voltages',label:'Distinguish voltage, analogue counts and wiring resistance',description:'Open View → Voltages. Start at DC Volts, then scroll down to the earth, sounder and monitored input counts. Compare Battery Volts with Battery Wiring (mΩ). These samples are not service limits.',pdfPage:28},
     {mapNode:'system-info',label:'Locate the panel identity readout',description:'View → System Info shows synthetic identifiers; it does not query a real panel.',pdfPage:28},
+    {mapNode:'fire-zones',label:'Read first and latest fire zones',description:'Use the separate prerecorded alarm sample. Browse the existing points, then return to Status to inspect the fire count. Nothing is triggered or changed.',pdfPage:12},
+    {mapNode:'supply-detail',label:'Recognise a recorded supply fault',description:'Use the separate FINDR recorded-status button to compare the five named fictional power faults. Both lamps and unlit backlight distinguish this sample; review the existing record, without any real diagnostic or repair.',pdfPage:15},
+    {mapNode:'disabled-overview',label:'Inspect a recorded unavailable zone',description:'Use the separate FINDR prerecorded example, then read the Status disabled overview and its point list. Exit returns to the menu; no ability to change the condition.',pdfPage:14},
     {label:'Recognise Power and Fault indicators',description:'Compare the green Power lamp and yellow Fault lamp in fictional states.',pdfPage:7},
     {label:'Read the latest fault',description:'Load two sample faults. The latest appears first on the status display; use the arrows to review the other fault.',pdfPage:13},
     {label:'Navigate the physical menu',description:'Open Status, then 5: Actions → 4: View. This fictional trainer starts with operator permission and skips any access prompt.',pdfPage:18},
@@ -286,5 +359,5 @@ export const trainer = {
     {mapNode:'log',label:'Browse the Event Log',description:'Open the sample View menu and select 2: Log. Entry 001 is the most recent event.',pdfPage:26},
     {mapNode:'faults',label:'Review active faults',description:'Select 3: Faults in the sample View menu. Review current faults or see that no faults are present in the normal scenario.',pdfPage:26},
   ],
-  initialState,press,view,
+  initialState,press,view:s=>({...view(s),lcdBacklight:!supplyActive(s)}),
 };

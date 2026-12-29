@@ -3,7 +3,7 @@ import {fireAdapters} from './training-adapters/fire.mjs';
 import {castService} from './training-adapters/cast-service.mjs';
 import {gentService} from './training-adapters/gent-service.mjs';
 import {mxproService} from './training-adapters/mxpro-service.mjs';
-import {vigilonPlusService} from './training-adapters/vigilon-plus-service.mjs';
+import {vigilonPlusService} from './training-adapters/vigilon-plus-service.mjs?findr_release=0.47.78';
 import {sentriService} from './training-adapters/sentri-service.mjs';
 /** Course-only adapter. The original simulators are imported unchanged and have no persistence here. */
 import {trainer as cast} from './test-builds/c-tec-cast-zfp.mjs';

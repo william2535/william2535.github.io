@@ -116,6 +116,8 @@ const menus = {
   testExit:[['FINISHED TEST'],['KEEP ZONES IN TEST']],
   // Level 2 panel screen, manual pp. 17–18. Non-training branches are recognition only.
   main: [['VIEW','DISABLE','ENABLE'],['TEST','PRINT','COMMISSION'],[null,'STATUS',null]],
+  printMenu:[['INPUTS','OUTPUTS','FAULTS','DISABLED'],['LOG','FEED-PAPER','SETUP PRINTER',null]],
+  printLog:[['ALL EVENTS'],['FIRE EVENTS ONLY'],['ALARM COUNTER']],
   // The MxPro 4's entire VIEW menu fits on one two-row screen (PDF p. 19).
   viewMenu: [['FIRES','FAULTS','ALARMS','DISABLED','LOG'],['INPUTS','OUTPUTS','PANEL','NETWORK','LOGIC']],
   logOptions: [['ALL EVENTS'],['FIRE EVENTS ONLY'],['ALARM COUNTER']],
@@ -132,8 +134,30 @@ const scrollKeys = ['up','down'];
 const bound = (value, max) => Math.max(0, Math.min(value, max));
 const numbered = value => String(value).padStart(4,'0');
 
+// Independent Mx-4200 680-015-10A pp18,34–36: actual direct Print
+// menu. Paper records use this model's separate fictional fixtures.
+const printerAllowed=s=>s.role==='al2'&&!s.archive&&!s.onTest.length&&['home','main','printMenu'].includes(s.screen);
+const printedPoints=s=>deviceRoster(s).map(p=>({zone:p.zone,text:p.device,loop:p.loop,address:p.address+'.0',state:s.statusExample==='disabled'&&disabledInputRecords.some(q=>q.disabled&&q.loop===p.loop&&q.address===p.address)?'Disabled':p.fault,value:'Fictional sample'}));
+const printRows=(s,kind)=>{
+ if(kind==='INPUTS')return printedPoints(s);
+ if(kind==='OUTPUTS')return outputSamples.map(([zone,address,state,type,text,loop])=>({zone,text,loop,address,state:s.statusExample==='disabled'&&disabledOutputRecords.some(q=>q.disabled&&q.loop===loop&&q.address===address)?'Disabled':state,value:'Fictional sample'}));
+ if(kind==='FAULTS')return activeFaults(s).map(p=>({zone:p.zone,text:p.device,loop:p.loop,address:p.address+'.0',state:p.fault,value:'Fictional sample'}));
+ if(s.statusExample!=='disabled')return [];
+ return (kind==='DISABLED-INPUTS'?disabledInputRecords:disabledOutputRecords).filter(p=>p.disabled)
+   .map(p=>({zone:p.zone,text:p.device,loop:p.loop,address:p.address+(kind==='DISABLED-INPUTS'?'.0':''),state:'Disabled',value:'Fictional sample'}));
+};
+const printRangeStart=(s,kind)=>{
+ const rows=printRows(s,kind);
+ if(!rows.length)return {...s,feedback:'No matching fictional records in this condition.'};
+ const zones=rows.map(r=>Number(r.zone));
+ return {...s,screen:'printRange',printKind:kind,printRange:[Math.min(...zones),Math.max(...zones)],printField:0,printDigits:''};
+};
+const printTitle=s=>s.printKind==='FAULTS'?zonesInFault(s).length+' Zones in Fault':s.printKind.startsWith('DISABLED-')?new Set(printRows(s,s.printKind).map(r=>r.zone)).size+' Zone(s) with '+(s.printKind.endsWith('INPUTS')?'Inputs':'Outputs')+' Disabled':s.printKind;
+const paperPreview=(s,rows,caption)=>({...s,screen:'printPreview',paperRows:rows,paperTitle:caption,printDigits:''});
+const printBack=s=>selectMenu({...s,printDigits:'',paperRows:[],paperTitle:''},'printMenu',s.row,s.column);
+
 function initialState(role='al2') {
-  return {role,onTest:[],tested:[],testParent:'main',benchInventory:readBenchInventory(),screen:'home',row:0,column:0,faultIndex:0,faultPoint:0,faultReturn:'home',eventIndex:0,fireOnly:false,feedback:'',clock:baseClock,loop:1,reportIndex:0,pointIndex:0,pointPage:0};
+  return {role,printerFitted:false,onTest:[],tested:[],testParent:'main',benchInventory:readBenchInventory(),screen:'home',row:0,column:0,faultIndex:0,faultPoint:0,faultReturn:'home',eventIndex:0,fireOnly:false,feedback:'',clock:baseClock,loop:1,reportIndex:0,pointIndex:0,pointPage:0};
 }
 
 function movePointer(grid, state, key) {
@@ -155,6 +179,37 @@ const canChangeSpare=s=>!s.statusExample&&s.onTest.length===0&&['home','main','l
 function press(previous, key) {
   const state = previous.feedback ? {...previous,feedback:''} : previous;
   const {screen} = state;
+  if(key==='demo-printer-option'){
+    if(!printerAllowed(state))return previous;
+    return {...state,printerFitted:!state.printerFitted,feedback:state.printerFitted?'Optional printer sample removed.':'Optional fictional printer sample loaded.',screen:screen==='printMenu'?'main':screen,row:screen==='printMenu'?1:state.row,column:screen==='printMenu'?1:state.column};
+  }
+  if(screen==='printRange'){
+    if(key==='esc')return printBack(state);
+    if(key==='up'||key==='down')return {...state,printField:key==='down'?1:0,printDigits:''};
+    const digit=/^digit-([0-9])$/.exec(key)?.[1];
+    if(digit!==undefined){const text=(state.printDigits+digit).slice(0,4),range=[...state.printRange];range[state.printField]=Number(text);return {...state,printRange:range,printDigits:text};}
+    if(key==='right'){
+      const [first,last]=state.printRange;
+      if(first<1||last<first||last>9999)return {...state,feedback:'Choose a valid fictional zone range. First must not exceed Last.'};
+      const rows=printRows(state,state.printKind).filter(r=>Number(r.zone)>=first&&Number(r.zone)<=last).map(r=>[r.zone+' · Loop '+r.loop+' A'+r.address,r.text,r.state+' · '+r.value]);
+      return paperPreview(state,rows,printTitle(state)+' · Zones '+first+'–'+last);
+    }
+    return previous;
+  }
+  if(screen==='printPreview'){
+    if(key==='esc')return printBack(state);
+    if(key==='enter'&&state.printKind==='DISABLED-INPUTS'&&printRows(state,'DISABLED-OUTPUTS').length)return printRangeStart({...state,paperRows:[],paperTitle:''},'DISABLED-OUTPUTS');
+    if(key==='enter')return printBack(state);
+    return previous;
+  }
+  if(screen==='printCounter')return key==='esc'||key==='enter'?printBack(state):previous;
+  if(screen==='printLog'){
+    if(key==='esc')return selectMenu(state,'printMenu',1,0);
+    if(key!=='enter')return movePointer(menus.printLog,state,key);
+    if(state.row===2)return {...state,screen:'printCounter',row:1,column:0};
+    const rows=listEntries({...state,fireOnly:state.row===1}).map(r=>[r.date+' '+r.time,r.type,r.location.device+' · Zone '+r.location.zone]);
+    return paperPreview({...state,row:1,column:0,printKind:'LOG'},rows,state.row===1?'FIRE EVENTS ONLY':'ALL EVENTS');
+  }
   if(screen==='commissionPrompt'){
     if(key==='esc')return selectMenu({...state,commissionReturn:null},state.commissionReturn.screen,state.commissionReturn.row,state.commissionReturn.column);
     if(key==='enter'&&state.role==='al2'&&!state.onTest.length){
@@ -309,6 +364,7 @@ function press(previous, key) {
     }
   }
   if (key === 'esc') {
+    if(screen==='printMenu')return selectMenu(state,'main',1,1);
     if(screen==='testExit')return {...state,screen:'testZones'};
     if(screen==='testSounders')return selectMenu(state,'testMenu');
     if(screen==='testMenu')return selectMenu(state,state.testParent,1,state.testParent==='main'?0:1);
@@ -375,6 +431,13 @@ function press(previous, key) {
       const result=first.fitted?chosen?'Accepted · recorded':'Rejected · not recorded':chosen?'Deleted · removed from inventory':'Kept · still recorded as missing';
       return selectMenu({...state,scan,benchInventory,learnResult:result},!scan.length?'learnSummary':scan[0].fitted?'learnNew':'learnMissing');
     }
+    if(screen==='main'&&selected==='PRINT')return state.printerFitted&&printerAllowed(state)?selectMenu(state,'printMenu'):{...state,feedback:'Load the optional fictional printer sample first. No printer is connected.'};
+    if(screen==='printMenu'){
+      if(['INPUTS','OUTPUTS','FAULTS'].includes(selected))return printRangeStart(state,selected);
+      if(selected==='DISABLED')return printRangeStart(state,printRows(state,'DISABLED-INPUTS').length?'DISABLED-INPUTS':'DISABLED-OUTPUTS');
+      if(selected==='LOG')return selectMenu(state,'printLog');
+      return {...state,feedback:'Reference only. No paper feed, printer setting or actual printing is simulated.'};
+    }
     if(screen==='main'&&selected==='TEST'&&state.statusExample)return {...state,feedback:'Return to the normal demo bench before starting a fictional test.'};
     if(screen==='main'&&selected==='TEST')return selectMenu({...state,testParent:screen},'testMenu');
     if(screen==='testMenu'&&selected==='DISPLAY')return {...selectMenu(state,'displayTest'),displayKey:null};
@@ -424,6 +487,10 @@ const cursor = (flag,label) => flag ? `[${label}]` : label;
 function view(state) {
   const {screen} = state;
   const output = (title,lines,note) => ({title,lines,indicators:indicators.map(i=>i.label==='Test'?{...i,active:state.onTest.length>0}:i.label==='Fault'?{...i,active:activeFaults(state).length>0}:i.label==='Fire'?{...i,active:state.statusExample==='fire'}:['Disable','Sounder disabled'].includes(i.label)?{...i,active:state.statusExample==='disabled'}:i),note:state.feedback || note});
+  if(screen==='printRange')return output(printTitle(state),state.printRange.map((n,i)=>'First Last'.split(' ')[i]+' Zone : '+n).map((line,i)=>cursor(i===state.printField,line)).concat(['→ Local paper preview']),'FINDR optional printer sample. The documented range fields are local; no actual print or operation.');
+  if(screen==='printPreview')return {...output('Local paper preview',['FINDR · Preview ready',state.printKind==='DISABLED-INPUTS'?'✓ Next group · ESC Cancel':'✓ / ESC · Print Menu'],'Read the separate local paper sample. No printer or device is operated.'),mxPaper:{title:state.paperTitle,rows:state.paperRows}};
+  if(screen==='printCounter')return output('View Alarm Counter',['0000000002'],'Counter is displayed only; no fictional paper output. ✓ / ESC returns.');
+
   if(screen==='commissionPrompt')return output('FINDR · Level 3 practice',['Start fictional engineer mode?','✓ Confirm   ESC Cancel','No real access code requested.'],'Training-only confirmation. Your fictional panel inventory and saved clock are retained.');
   if(screen==='displayTest')return {
     ...output('LCD & KEY TEST',[state.displayKey===null?'Press an arrow, ✓ or a digit.':'KEY: '+state.displayKey,'Indicator and display check'],
@@ -561,16 +628,16 @@ function view(state) {
     'Devices recorded = '+loopRoster(state).length,
   ],'Only the simulated bench inventory changes. ESC returns.');
   if (menus[screen]) {
-    const names = {main:'Level 2 Menu',viewMenu:'View Menu',logOptions:'View Log',level1:'Controls Disabled · Level 1',
+    const names = {printMenu:'Print Menu',printLog:'Print Log',main:'Level 2 Menu',viewMenu:'View Menu',logOptions:'View Log',level1:'Controls Disabled · Level 1',
       commission1:'Commission Menu 1',commission2:'Commission Menu 2',loopSelect:'Select Loop',loopMenu:'Loop '+state.loop,
       learnNew:'Address '+padded(state.scan?.[0]?.address??0)+' · New device',learnMissing:'Address '+padded(state.scan?.[0]?.address??0)+' · Device missing',testMenu:'Test Menu',testSounders:'Test Zones',testExit:'End zone test'};
     const lines = menus[screen].map((row,r) => row.map((label,c) =>
       label ? cursor(r === state.row && c === state.column,label) : '').join('   ').trim());
     const note = screen==='loopMenu'?'Fit simulated devices below, then use AUTO LEARN. Name enrolled devices from the VIEW/EDIT Device Text column.' : screen === 'logOptions' ? 'Choose a log or the counter with ↑ or ↓, then ✓.'
-      : screen === 'main' ? 'Use the arrows and ✓. VIEW and TEST → ZONES are playable; other branches are for recognition.'
+      : screen === 'main' ? 'Use the arrows and ✓. VIEW, TEST and optional Print practice are playable; other branches remain reference only.'
       : 'Use the arrow pad to choose and ✓ to confirm a playable practice path. Other choices are reference only.';
     return {...output(names[screen],lines,note),matrix:menus[screen],selected:[state.row,state.column],
-      current:menus[screen][state.row][state.column],meta:screen==='logOptions'?'':'User 1 Node 1'};
+      current:menus[screen][state.row][state.column],referenceOnly:screen==='printMenu'&&['FEED-PAPER','SETUP PRINTER'].includes(menus[screen][state.row][state.column]),meta:screen==='logOptions'?'':'User 1 Node 1'};
   }
   if (screen === 'faultZones') return {...output('Zones in Fault', [
     'ZONE   LOCATION', ...zonesInFault(state).map((item,index)=>cursor(index===state.faultIndex,`${item.zone}   ${item.location}`)),
@@ -625,11 +692,12 @@ export const trainer = {
     title:'Advanced Electronics MxPro 4 user manual 680-015-10A',
     url:'https://vitalsystemservices.co.uk/wp-content/uploads/2023/06/MxPro4-User-Manual.pdf',
   },
-  roles,practiceSite,controlAvailable:(s,key)=>s.archive?false:Object.hasOwn(exampleKeys,key)?exampleControl(s):key==='demo-add-spare'?canChangeSpare(s):
+  roles,practiceSite,controlAvailable:(s,key)=>key==='demo-printer-option'?printerAllowed(s):s.archive?false:Object.hasOwn(exampleKeys,key)?exampleControl(s):key==='demo-add-spare'?canChangeSpare(s):
     key==='demo-display-idle'?s.screen==='displayTest':key==='sample-detector'?s.screen==='testZones'&&s.onTest.includes(s.testRow):true,
   sources:[{title:'Advanced MxPro 4 commissioning manual · 680-014-13',url:'https://resources.prairieskyconsulting.com/dorm-03/doc/subFIRE/680-014-13%20MxPro4%20Installation.pdf'}],
   controls:[
     {id:'demo-add-spare',label:'Fit demo device',demo:true},
+    {id:'demo-printer-option',label:'Toggle optional fictional printer sample',demo:true},
     {id:'demo-fire-example',label:'Load sample fire events',demo:true},
     {id:'demo-disable-example',label:'Load sample disablements',demo:true},
     {id:'demo-alarm-example',label:'Load sample pre-alarm',demo:true},
@@ -640,6 +708,12 @@ export const trainer = {
     {id:'left',label:'←'}, {id:'right',label:'→'}, {id:'enter',label:'✓'}, {id:'esc',label:'ESC'},
   ],
   workflows:[
+    {mapNode:'operator-print',label:'Open the Mx-4200 optional local Print Menu',description:'With the optional fictional printer sample loaded, use Level 2 PRINT directly. Feed and setup are not supported. No actual printer is accessed.',pdfPage:34},
+    {mapNode:'operator-print-inputs',label:'Review local input records by zone range',description:'Use the documented range fields to choose fictional points and inspect the separate paper preview.',pdfPage:34},
+    {mapNode:'operator-print-outputs',label:'Review local output records by zone range',description:'Read existing fictional output labels and their recorded example state. Nothing is operated.',pdfPage:35},
+    {mapNode:'operator-print-faults',label:'Review fictional active fault records',description:'The current scenario determines whether fault rows exist. Filter existing records only.',pdfPage:35},
+    {mapNode:'operator-print-disabled',label:'Review recorded input then output disablement groups',description:'Load the independent fictional disablement example, then browse the existing input and output paper groups. No action is taken on outputs or devices.',pdfPage:36},
+    {mapNode:'operator-print-log',label:'Read local event history or fires only',description:'Compare fictional log paper previews and the display-only historical counter.',pdfPage:36},
     {mapNode:'general-fire-detail',label:'Compare first and latest fictional fire events',description:'Load the fire example; browse the zones and select a device list. The first and most recent fire remain identified.',pdfPage:12},
     {mapNode:'general-disabled-input',label:'Inspect partial and full input disablement examples',description:'Load the disablement example, browse the zones, full location and point list. Status values are preloaded and cannot be altered.',pdfPage:15},
     {mapNode:'general-disabled-output',label:'Distinguish disabled inputs and outputs',description:'From the fictional input zone list, escape to its separate output report. Compare enabled and disabled examples without operating controls.',pdfPage:16},

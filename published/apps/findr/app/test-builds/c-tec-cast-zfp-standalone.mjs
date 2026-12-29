@@ -16,6 +16,20 @@ const active={
   disables:[{kind:'Zone disabled (sample already loaded)',zone:'Zone 3 · Demo store'}],
   tests:[{kind:'Zone in test (sample already loaded)',zone:'Zone 2 · Demo workshop'}],
 };
+const multiFire=[
+ {kind:'Smoke detector',time:'11:20',zone:'Zone 1 · Demo reception',point:'Panel 1 · Loop 1 · Address 017',zoneId:1},
+ {kind:'Heat detector',time:'11:22',zone:'Zone 1 · Demo reception',point:'Panel 1 · Loop 1 · Address 024',zoneId:1},
+ {kind:'Manual call point',time:'11:25',zone:'Zone 2 · Demo workshop',point:'Panel 1 · Loop 1 · Address 018',zoneId:2},
+];
+const multiDisable=[
+ {kind:'Full zone disabled · recorded',time:'11:10',zone:'Zone 1 · Demo reception',point:'Panel 1 · Zone 1'},
+ {kind:'Device disabled · recorded',time:'11:12',zone:'Zone 2 · Demo workshop',point:'Panel 1 · Loop 1 · Address 018'},
+];
+const multiTest=[
+ {kind:'Zone in test · recorded',time:'11:10',zone:'Zone 1 · Demo reception',point:'Panel 1 · Zone 1'},
+ {kind:'Zone in test · recorded',time:'11:12',zone:'Zone 2 · Demo workshop',point:'Panel 1 · Zone 2'},
+];
+const recordedSets={ 'multi-fire':multiFire,'multi-disable':multiDisable,'multi-test':multiTest };
 const scene={ 'demo-normal':'none','demo-fault':'faults','demo-fire':'alarm','demo-disable':'disables','demo-test':'tests' };
 const roles=[{id:'al1',label:'Level 1 · General user'},{id:'al2',label:'Level 2 · Authorised user'},{id:'al3',label:'Level 3 · Engineer'}];
 const zones=[{id:1,name:'Demo reception',device:'Demo reception smoke detector'},{id:2,name:'Demo workshop',device:'Demo workshop call point'}];
@@ -44,22 +58,32 @@ const validClockDate=s=>{
   return d.getUTCDate()===day&&d.getUTCMonth()===month-1;
 };
 const validClockTime=s=>/^\d{6}$/.test(s)&&s.match(/../g).every((val,i)=>Number(val)<(i?60:24));
-const initialState=(level=1)=>({screen:'status',scenario:'none',cursor:0,clock:originalClock,presentation:settingsDefault(),level,role:'al'+level,from:'',selected:'',lamps:false,onTest:[],tested:[],testSessionStarted:false,observerOrigin:null,hasSpare:false,findNew:false,loopPicked:false,deviceOrigin:"engineering",deviceNotice:""});
+const initialState=(level=1)=>({screen:'status',scenario:'none',cursor:0,clock:originalClock,presentation:settingsDefault(),level,role:'al'+level,from:'',selected:'',lamps:false,onTest:[],tested:[],testSessionStarted:false,observerOrigin:null,hasSpare:false,findNew:false,loopPicked:false,deviceOrigin:"engineering",deviceNotice:"",printerFitted:false,supervisoryExample:false});
 const menuFor=level=>'menu'+level;
 const controlAvailable=(s,key)=>{
+  if(s.screen==='clean-display')return key==='clean-expired';
+  if(key==='demo-printer-fitted'||key==='demo-supervisory')return !s.observerOrigin&&!s.onTest.length&&
+    !['text-keyboard','number-keyboard','set-clock','confirm-find','confirm-find-again','delete-spare'].includes(s.screen)&&
+    (key==='demo-printer-fitted'||s.level===2);
+
   if(key==='observe-test-session')return s.level===3&&s.testSessionStarted&&!s.observerOrigin;
   if(key==='return-test-engineer')return !!s.observerOrigin;
   if(s.observerOrigin)return false;
   return key==='open-al2'?s.level===1:key==='exit-al2'?s.level===2:true;
 };
 const change=(s,screen,extra)=>({...s,screen,cursor:0,lamps:false,...extra});
-const rows=s=>active[s.scenario]||[];
+const rows=s=>recordedSets[s.recordedExample]||active[s.scenario]||[];
+const fireGroups=s=>rows(s).reduce((groups,r)=>{const found=groups.find(g=>g.zone===r.zone);if(found)found.points.push(r);else groups.push({zone:r.zone,points:[r]});return groups;},[]);
+const firePoints=s=>fireGroups(s)[s.fireGroup??s.cursor]?.points||[];
+const currentEventRows=s=>s.screen==='alarm'?fireGroups(s):s.screen==='fire-detail'?firePoints(s):rows(s);
+const recordWindow=(rows,index)=>rows.slice(Math.max(0,Math.min(index,rows.length-2)),Math.max(0,Math.min(index,rows.length-2))+2);
+const indexedCard=(r,i,total,selected,id=null,theme='normal')=>({id,index:i,total,selected,theme,zone:r.zone,point:r.point||'',kind:r.kind,time:r.time||''});
 const logs=s=>s.screen==='alarm-log'?archive.filter(r=>r.kind==='Fire'):
   [...(s.scenario==='faults'?faultRows.map(r=>({kind:'Fault',time:r.time,message:r.kind+' · '+r.zone})):[]),...archive];
 const logScreen=s=>['event-log','alarm-log'].includes(s);
 const select=(id,label,reference=false)=>({id,label,reference});
 const al1=[select('reference-al2','Access Level 2',true),select('reference-al3','Access Level 3',true),select('lamp-test','Lamps Test'),
-  select('counter','View Alarm Counter'),select('reference-clean','Clean the Display',true)];
+  select('counter','View Alarm Counter'),select('clean-display','Clean the Display')];
 const al2=[select('reference-al3','Access Level 3',true),select('display-log','Display Event Log'),select('reference-disable','Disablement Functions',true),
   select('counter','Alarm Counter'),select('set-clock','Set Time/Date'),select('reference-code','Change AL2 Code',true)];
 const logMenu=[select('event-log','Show Event Log'),select('alarm-log','Show Alarm Log')];
@@ -80,7 +104,7 @@ const engineering=[select('device-manager','Device Manager'),select('psu-status'
   select('walk-test','Walk Test'),select('clear-tests','Clear All Tests'),
   select('loop-status',readOnlyReports['loop-status'].label),select('system-details',readOnlyReports['system-details'].label),
   select('contamination','Contamination Check'),select('panel-notes','Panel Notes')];
-const options=s=>s.screen==='menu1'?al1:s.screen==='menu2'?al2:s.screen==='menu3'?al3:
+const options=s=>s.screen==='menu1'?al1:s.screen==='menu2'?[...al2,...(s.supervisoryExample?[select('show-supervisory','Show Supervisory')]:[])]:s.screen==='menu3'?al3:
   s.screen==='engineering'?engineering:s.screen==='log-menu'?logMenu:
   s.screen==='commissioning'?[select('auto-address','Auto Address'),select('edit-zone-name','Edit Zone Name'),select('lcd-dimming','LCD Auto-Dimming')]:
   s.screen==='contamination'?[select('threshold-field','Threshold · '+s.threshold+'%'),select('threshold-minus','Decrease threshold'),select('threshold-plus','Increase threshold'),{...select('contam-loop',s.contamLoop?'☑ Loop 1':'☐ Loop 1'),pressed:s.contamLoop}, {...select('contam-go','GO!'),disabled:!s.contamLoop}]:
@@ -102,8 +126,18 @@ const options=s=>s.screen==='menu1'?al1:s.screen==='menu2'?al2:s.screen==='menu3
   s.screen==='address-spare'?[select('device-data','Show Device Data'),select('device-history','Read Data History'),select('edit-delete','Edit/Del Device')]:
   s.screen==='edit-delete'?[select('delete-spare','Remove demo detector')]:
   s.screen==='delete-spare'?[select('delete-no','Cancel · Keep demo detector'),select('delete-yes','Confirm removal in simulator')]:[];
-const startRole=(s,level,screen)=>change(initialState(level),screen,{scenario:s.scenario,hasSpare:s.hasSpare,clock:s.clock||originalClock,presentation:settingsFor(s)});
+const startRole=(s,level,screen)=>change(initialState(level),screen,{scenario:s.scenario,hasSpare:s.hasSpare,clock:s.clock||originalClock,presentation:settingsFor(s),printerFitted:s.printerFitted,supervisoryExample:s.supervisoryExample,...(s.recordedExample?{recordedExample:s.recordedExample}:{})});
 function press(s,key){
+  if(s.screen==='clean-display')return key==='clean-expired'?change(s,'menu1',{selected:'clean-display'}):s;
+  if(key==='demo-printer-fitted'||key==='demo-supervisory'){
+    if(!controlAvailable(s,key))return s;
+    if(key==='demo-printer-fitted'){
+      return s.screen==='paper-preview'?change(s,s.paperFilter,{cursor:s.paperCursor,printerFitted:false}):{...s,printerFitted:!s.printerFitted};
+    }
+    const enabled=!s.supervisoryExample;
+    return !enabled&&s.screen==='show-supervisory'?change(s,'menu2',{supervisoryExample:false,selected:''}):{...s,supervisoryExample:enabled};
+  }
+
   // This is a FINDR observer handover, not a real access-code transition.
   // An ordinary role/scenario selection still starts an independent exercise.
   if(key==='observe-test-session'&&controlAvailable(s,key))
@@ -121,7 +155,12 @@ function press(s,key){
   }
   const role=roles.findIndex(r=>key==='practice-role:'+r.id)+1;
   if(role)return role===s.level?s:startRole(s,role,menuFor(role));
-  if(Object.hasOwn(scene,key))return {...initialState(s.level),scenario:scene[key],hasSpare:s.hasSpare,clock:s.clock||originalClock,presentation:settingsFor(s)};
+  if(['demo-multi-fire','demo-multi-disable','demo-multi-test'].includes(key)){
+    if(s.onTest.length||['text-keyboard','number-keyboard','set-clock','confirm-find','confirm-find-again','delete-spare'].includes(s.screen))return s;
+    const recordedExample=key.slice(5),scenario={'multi-fire':'alarm','multi-disable':'disables','multi-test':'tests'}[recordedExample];
+    return {...initialState(s.level),scenario,recordedExample,hasSpare:s.hasSpare,clock:s.clock||originalClock,presentation:settingsFor(s),printerFitted:s.printerFitted,supervisoryExample:s.supervisoryExample};
+  }
+  if(Object.hasOwn(scene,key))return {...initialState(s.level),scenario:scene[key],hasSpare:s.hasSpare,clock:s.clock||originalClock,presentation:settingsFor(s),printerFitted:s.printerFitted,supervisoryExample:s.supervisoryExample};
   if(key==='open-al2'&&s.level===1)return startRole(s,2,'menu2');
   if(key==='open-log'&&s.level===2)return change(s,'log-menu',{selected:'',from:'menu2'});
   if(s.screen==='set-clock'){
@@ -159,7 +198,10 @@ function press(s,key){
   if(key==='lamp-expired'&&s.screen==='versions'&&s.lamps)return {...s,lamps:false};
   if(key===s.scenario&&Object.hasOwn(active,key))return change(s,key,{selected:'',from:''});
   if(key==='back'){
-    if(['fault-detail','fire-detail'].includes(s.screen))return {...s,screen:s.scenario,selected:''};
+    if(s.screen==='paper-preview')return change(s,s.paperFilter,{cursor:s.paperCursor,selected:''});
+    if(s.screen==='show-supervisory')return change(s,'menu2',{selected:'show-supervisory'});
+    if(s.screen==='fire-detail')return {...s,screen:'alarm',cursor:s.fireGroup??0,fireGroup:undefined,selected:''};
+    if(s.screen==='fault-detail')return {...s,screen:'faults',selected:''};
     if(logScreen(s.screen))return change(s,'log-menu',{selected:s.screen});
     if(s.screen==='log-menu')return change(s,s.level===3?'menu3':'menu2',{selected:s.level===3?'engineering-event':'display-log'});
     if(s.screen==='counter')return change(s,s.from,{selected:'counter'});
@@ -185,10 +227,21 @@ function press(s,key){
     if(s.screen==='versions')return change(s,'menu1',{selected:'lamp-test'});
     return change(s,'status',{selected:''});
   }
-  if(key==='fault-detail'&&s.screen==='faults')return {...s,screen:'fault-detail'};
-  if(key==='fire-detail'&&s.screen==='alarm')return {...s,screen:'fire-detail'};
+  if(logScreen(s.screen)&&s.level>=2&&s.printerFitted&&/^paper-row-\d+$/.test(key)){
+    const row=Number(key.slice(10));if(row<0||row>=logs(s).length)return s;
+    return change(s,'paper-preview',{paperFilter:s.screen,paperCursor:s.cursor});
+  }
+  if(s.screen==='faults'&&(key==='fault-detail'||/^fault-record-\d+$/.test(key))){
+    const cursor=key==='fault-detail'?s.cursor:Number(key.slice(13));if(cursor<0||cursor>=rows(s).length)return s;
+    return {...s,screen:'fault-detail',cursor};
+  }
+  if(s.screen==='alarm'&&(key==='fire-detail'||/^fire-zone-\d+$/.test(key))){
+    const group=key==='fire-detail'?s.cursor:Number(key.slice(10));if(group<0||group>=fireGroups(s).length)return s;
+    return {...s,screen:'fire-detail',fireGroup:group,cursor:0};
+  }
   const choice=options(s).find(o=>o.id===key);
   if(choice){
+    if(s.recordedExample==='multi-fire'&&['walk-test','clear-tests','commissioning','set-clock','panel-notes','edit-delete'].includes(key))return s;
     if(choice.disabled)return s;
     if(key==='contamination')return change(s,key,{threshold:30,contamLoop:false});
     if(key==='contam-loop')return {...s,contamLoop:!s.contamLoop,selected:key};
@@ -241,13 +294,14 @@ function press(s,key){
     if(choice.reference)return {...s,selected:key};
     if(key==='clear-tests')return s.onTest.length?change(s,'engineering',{onTest:[],tested:[],selected:'clear-tests'}):s;
     if(key==='set-clock')return change(s,key,{clockDraft:{...(s.clock||originalClock)},clockField:'time',clockReplace:true,clockMessage:''});
+    if(key==='clean-display')return change(s,'clean-display',{selected:''});
     if(key==='lamp-test')return change(s,'versions',{lamps:true});
     if(key==='counter')return change(s,'counter',{from:s.screen});
     if(key==='display-log'||key==='engineering-event')return change(s,'log-menu',{from:s.screen,selected:''});
     return change(s,key,{selected:''});
   }
   if(key==='up'||key==='down'){
-    const limit=s.screen==='device-history'?(pointHistory[currentPoint(s)?.id]||[]).length:logScreen(s.screen)?logs(s).length:s.screen===s.scenario?rows(s).length:0;
+    const limit=s.screen==='device-history'?(pointHistory[currentPoint(s)?.id]||[]).length:logScreen(s.screen)?logs(s).length:s.screen===s.scenario||s.screen==='fire-detail'?currentEventRows(s).length:0;
     if(limit)return {...s,cursor:Math.max(0,Math.min(limit-1,s.cursor+(key==='up'?-1:1)))};
   }
   return s;
@@ -261,6 +315,14 @@ function view(s){
   ].map(([label,color,on,flashing])=>({label,color,active:s.lamps||on,...(!s.lamps&&flashing&&on?{pattern:'flashing'}:{})}));
   const render=(title,lines,extra)=>({title,lines,indicators:lamps,screen:s.screen,scenario:s.scenario,count:rows(s).length,
     level:s.level,observerMode:!!s.observerOrigin,activeTestCount:s.onTest.length,activeAlarmCount:s.observerOrigin?0:s.tested.length,note:'Fictional training panel. No connection to real equipment.',...extra});
+  if(s.screen==='clean-display')return render('Clean the Display',['Touchscreen locked · local practice','Real archived panel: approximately 100 seconds','FINDR preview: 4 seconds, then automatic return.'],{cleanDisplay:true,note:'Accelerated on-screen recognition only. No equipment controls, outputs or physical procedure.'});
+  if(s.screen==='show-supervisory')return render('Show Supervisory',['Emergency lighting · recorded signal','Class change · recorded signal'],{note:'These two original fictional non-fire, non-fault events are visible only with the optional recorded fixture. No supervisory control or programming.'});
+  if(s.screen==='paper-preview'){
+    const list=logs({...s,screen:s.paperFilter});
+    return render(s.paperFilter==='alarm-log'?'Alarm Log · local paper preview':'Event Log · local paper preview',
+      list.map(r=>r.time+' · '+r.kind+' · '+r.message),{paperRows:list,paperTitle:s.paperFilter==='alarm-log'?'ALARM LOG':'EVENT LOG',
+        note:'Optional fictional fitted printer, paper-preview only. All entries in the selected log filter; nothing is sent to a printer. Back returns to the original selected row.'});
+  }
   if(Object.hasOwn(readOnlyReports,s.screen)){
     const report=readOnlyReports[s.screen];
     return render(report.title,[...report.lines],{note:report.note});
@@ -344,7 +406,7 @@ function view(s){
     'number-keyboard':s.numberParent==='contamination'?'Enter Threshold':'Enter Seconds',
     commissioning:'Commissioning Functions','auto-address':'Auto Address','confirm-find':'Find New Devices','confirm-find-again':'Find New Devices · Confirm',
     'device-manager':'Device Manager','show-loop':'Loop 1 · Devices','address-spare':'019 · Demo spare heat detector','edit-delete':'Edit/Del Device','delete-spare':'Remove demo detector'}[s.screen],
-    menu.map(o=>o.label),{menu:menu.map(o=>o.id==='clear-tests'?{...o,disabled:!s.onTest.length}:o),current:menu.find(o=>o.id===s.selected)?.label||'',selected:s.selected,
+    menu.map(o=>o.label),{menu:menu.map(o=>s.recordedExample==='multi-fire'&&['walk-test','clear-tests','commissioning','set-clock','panel-notes','edit-delete'].includes(o.id)?{...o,disabled:true}:o.id==='clear-tests'?{...o,disabled:!s.onTest.length}:o),current:menu.find(o=>o.id===s.selected)?.label||'',selected:s.selected,
       headerLines:s.screen==='panel-notes'?[settingsFor(s).panelNotes||'No demo comments']:
         s.screen==='text-keyboard'?[s.textDraft||'Empty draft']:
         s.screen==='number-keyboard'?[s.numberDraft||'–']:null,
@@ -358,24 +420,73 @@ function view(s){
   if(logScreen(s.screen)){
     const list=logs(s), r=list[s.cursor], shown=list.slice(s.cursor,s.cursor+2);
     return render((s.screen==='alarm-log'?'Alarm Log':'Event Log')+' · '+(s.cursor+1)+' / '+list.length,
-      [r.time+' · '+r.kind,r.message],{records:shown,position:s.cursor,total:list.length,current:r.time+' · '+r.kind,
+      [r.time+' · '+r.kind,r.message],{records:shown,position:s.cursor,total:list.length,current:r.time+' · '+r.kind,logPreviewAvailable:s.level>=2&&s.printerFitted,
         note:'Newest first. Up and Down browse records without printing or clearing.'});
   }
-  const list=rows(s), r=list[s.cursor], count=(s.cursor+1)+' / '+list.length;
-  if(['fault-detail','fire-detail'].includes(s.screen))return render((s.screen==='fault-detail'?'Fault detail':'Fire detail')+' · '+count,
-    [r.zone,r.point,r.kind+' · '+r.time],{current:r.zone});
-  const title={faults:'Faults',alarm:'Alarms',disables:'Disablements',tests:'Tests'}[s.screen];
-  return render(title+' · '+count,[r.zone,r.kind+(r.time?' · '+r.time:'')],{current:r.zone,
-    entryAction:s.screen==='faults'?'fault-detail':s.screen==='alarm'?'fire-detail':null});
+  const list=rows(s);
+  if(s.screen==='alarm'){
+    const groups=fireGroups(s),g=groups[s.cursor]||groups[0],r=g.points[0],total=groups.length;
+    const cards=recordWindow(groups,s.cursor).map(group=>{
+      const i=groups.indexOf(group),card=indexedCard(group.points[0],i,total,i===s.cursor,i===s.cursor?'fire-detail':'fire-zone-'+i,'fire');
+      return {...card,tag:total===1?'First Zone':i===0?'First Zone':i===total-1?'Latest Zone':'Zone '+(i+1),pointCount:group.points.length};
+    });
+    return render(total+' Zone'+(total===1?'':'s')+' in Alarm', [r.zone,r.kind+' · '+r.time],
+      {current:r.zone,entryAction:'fire-detail',eventCards:cards,note:'Recorded fire-zone summary. Tap a zone card to inspect its fictional point alarms.'});
+  }
+  if(s.screen==='fire-detail'){
+    const points=firePoints(s),r=points[s.cursor]||points[0];
+    return render('Fire detail · '+(s.cursor+1)+' / '+points.length,[r.zone,r.point,r.kind+' · '+r.time],
+      {current:r.zone,eventCards:recordWindow(points,s.cursor).map(p=>indexedCard(p,points.indexOf(p),points.length,p===r,null,'fire')),
+       note:'Recorded active points in this zone. Arrows browse the sample records; Back returns to the same zone card.'});
+  }
+  const r=list[s.cursor],count=(s.cursor+1)+' / '+list.length;
+  if(s.screen==='fault-detail')return render('Fault detail · '+count,[r.zone,r.point,r.kind+' · '+r.time],{current:r.zone});
+  const title={faults:'Faults',disables:'Disablements',tests:'Tests'}[s.screen];
+  return render(title+' · '+count,[r.zone,r.kind+(r.time?' · '+r.time:'')],{current:r.zone,entryAction:s.screen==='faults'?'fault-detail':null,
+    eventCards:recordWindow(list,s.cursor).map(p=>{
+      const i=list.indexOf(p);return indexedCard(p,i,list.length,p===r,s.screen==='faults'?(p===r?'fault-detail':'fault-record-'+i):null,s.screen==='faults'?'fault':'normal');
+    }),note:s.screen==='faults'?'Recorded fault list. Tap a card for its fictional point detail.':'Recorded status list only. No cancellation or device state change is available.'});
 }
 
+// Native touchscreen guides derive from the current fictional access level and
+// fixture, without setting any scenario, role, output, or hardware state.
+function guideRoutes(s){
+ const al1=s.level===1,al2=s.level===2,al3=s.level===3,fire=s.scenario==='alarm',multi=s.recordedExample==='multi-fire';
+ if(s.observerOrigin||s.onTest.length||['clean-display','text-keyboard','number-keyboard','set-clock','confirm-find','confirm-find-again','delete-spare'].includes(s.screen))return [];
+ const logPath=al2?'menu display-log':al3?'menu engineering-event':null;
+ return [
+  al1?['Test the indicator lamps','menu lamp-test','lights LEDs display firmware versions','versions']:null,
+  al1?['Read the alarm counter','menu counter','alarms total count','counter']:null,
+  al1?['Recognise the temporary touchscreen lock','menu clean-display','clean display touch lock','clean-display']:null,
+  s.scenario==='faults'?['Read first recorded fault detail','faults fault-detail','fault record address','fault-detail']:null,
+  s.scenario==='faults'?['Read second recorded fault detail','faults fault-record-1','second fault record address','fault-detail']:null,
+  fire?['Read first recorded fire zone','alarm fire-detail','fire zone point detail','fire-detail']:null,
+  multi?['Read second point of first fire zone','alarm fire-detail down','fire point zone detector','fire-detail']:null,
+  multi?['Read latest recorded fire zone','alarm fire-zone-1','last latest zone fire point','fire-detail']:null,
+  s.scenario==='disables'?['Read existing disablements','disables','disabled unavailable records','disables']:null,
+  s.scenario==='tests'?['Read existing recorded tests','tests','test zone current records','tests']:null,
+  logPath?['Read fictional event log',logPath+' event-log','mixed history events fault','event-log']:null,
+  logPath?['Read fictional alarm log',logPath+' alarm-log','alarm history filter','alarm-log']:null,
+  al2&&s.supervisoryExample?['Read recorded supervisory events','menu show-supervisory','supervisory class change non fire fault','show-supervisory']:null,
+  logPath&&s.printerFitted?['Preview fictional event log on paper',logPath+' event-log paper-row-0','printer paper event log preview','paper-preview']:null,
+  logPath&&s.printerFitted?['Preview fictional alarm log on paper',logPath+' alarm-log paper-row-0','printer paper alarm log preview','paper-preview']:null,
+  al3?['Read fictional PSU status','menu engineering psu-status','supply standby battery status','psu-status']:null,
+  al3?['Read fictional loop status','menu engineering loop-status','loop isolator status voltage','loop-status']:null,
+  al3?['Read fictional system details','menu engineering system-details','system panel software version','system-details']:null,
+  al3?['Read stored device data','menu engineering device-manager show-loop address-1 device-data','loop address detector point details','device-data']:null,
+  al3?['Read one device history','menu engineering device-manager show-loop address-1 device-history','history stored point events','device-history']:null,
+ ];
+}
+const guideInitialState=s=>({...initialState(s.level),scenario:s.scenario,hasSpare:s.hasSpare,presentation:settingsFor(s),clock:s.clock,
+ printerFitted:s.printerFitted,supervisoryExample:s.supervisoryExample,...(s.recordedExample?{recordedExample:s.recordedExample}:{})});
+const guidePosition=s=>[s.scenario,s.recordedExample,s.fireGroup,s.paperFilter,s.paperCursor,s.printerFitted,s.supervisoryExample,s.deviceChoice,s.deviceOrigin,s.from,s.onTest,s.tested,s.observerOrigin];
 export const trainer={
   id:'c-tec-cast-zfp',title:'C-TEC CAST ZFP',category:'Fire',menuMapId:'cast-zfp',fascia:'cast-zfp',
   scope:'Standard cabinet with Z41/CA CAST touchscreen (DFU5030050 Rev 3). Practise three access levels, read-only reports and a fictional engineer walk test and device changes. Not Apollo ZFP or CAST XFP.',
   searchVariant:{code:'Z41/CA',excludes:['Z41']},
   image:'c-tec-zfp-cast.webp',packId:'c-tec-fire',
   source:{title:'C-TEC CAST ZFP User Manual & Log Book · DFU5030050 Rev 3',url:source},
-  roles,controlAvailable,roleLocked:s=>!!s.observerOrigin,
+  roles,controlAvailable,guideRoutes,guideInitialState,guidePosition,roleLocked:s=>!!s.observerOrigin||s.screen==='clean-display',
   sources:[
     {title:'C-TEC CAST ZFP Engineer Manual · DFU5030000 Rev 5, AL3 map',url:'https://c-tec.com/download?wpdmdl=12958#page=3'},
     {title:'C-TEC Technical · Find New Devices (CAST ZFP)',url:'https://c-techelp.zendesk.com/hc/en-gb/articles/6082372831135-Find-new-device-function-on-a-ZFP-CAST-panel'},
@@ -387,7 +498,12 @@ export const trainer={
   controls:[
     ...['faults','fault-detail','up','down','back','event-log','alarm-log','menu','lamp-test','counter','display-log','alarm','fire-detail','disables','tests'].map(id=>({id,label:id})),
     {id:'demo-fault',label:'Load two device faults',demo:true},{id:'demo-normal',label:'Load normal scenario',demo:true},
-    {id:'demo-fire',label:'Load a sample fire',demo:true},{id:'demo-disable',label:'Load a recorded disablement',demo:true},
+    {id:'demo-fire',label:'Load a sample fire',demo:true},
+    {id:'demo-printer-fitted',label:'Toggle fictional fitted printer',demo:true},
+    {id:'demo-supervisory',label:'Toggle recorded supervisory events (AL2)',demo:true},
+    {id:'demo-multi-fire',label:'Compare multi-zone fire records',demo:true},
+    {id:'demo-multi-disable',label:'Compare recorded disablements',demo:true},
+    {id:'demo-multi-test',label:'Compare recorded tests',demo:true},{id:'demo-disable',label:'Load a recorded disablement',demo:true},
     {id:'demo-test',label:'Load a recorded test',demo:true},{id:'observe-test-session',label:'View same exercise as operator',demo:true},{id:'return-test-engineer',label:'Return to engineer exercise',demo:true},{id:'open-al2',label:'Open read-only AL2 demo',demo:true},
     {id:'exit-al2',label:'Exit AL2 demo',demo:true},
   ],
@@ -401,6 +517,13 @@ export const trainer={
     {mapNode:'dm-edit-delete',label:'Remove the demo spare and reuse its slot',description:'On Loop 1 select the fitted fictional spare at 019, then Edit/Del Device. FINDR supplies its own Cancel and Confirm controls. Confirm only changes the demo spare; verify 019 is vacant, then practise Find New Devices again if you want.',pdfPage:36,sourceUrl:'https://c-tec.com/download?wpdmdl=12958#page=36'},
     {mapNode:'device-data',label:'Read a sample device data record',description:'In fictional engineering practice, open Device Manager, choose Loop 1 and select a fitted example device. Show Device Data opens its address and type. Debug details are not simulated.',pdfPage:39,sourceUrl:'https://c-tec.com/download?wpdmdl=12958#page=39'},
     {label:'Identify the CAST touchscreen',description:'Compare the four event buttons and the lower navigation bar with the standard-panel fascia.',pdfPage:7},
+    {mapNode:'al1-clean-display',label:'Recognise the temporary touchscreen lock',description:'In general-user practice, Menu → Clean the Display opens a short accelerated local preview. Four seconds in FINDR represent the documented approximate 100-second control lock, without affecting any equipment.',pdfPage:15},
+    {mapNode:'al2-supervisory',label:'Read existing non-alarm supervisory events',description:'In the selected fictional AL2 role, load the optional recorded supervisory sample. Show Supervisory is available only with that fixture and no control is simulated.',pdfPage:22},
+    {mapNode:'event-print',label:'Preview the selected log as local paper',description:'Load the optional fictional fitted printer in the standalone trainer, open either authorised or engineer log, select a record. The local paper preview contains the entire selected log filter; Back returns to the original row.',pdfPage:54,sourceUrl:'https://c-tec.com/download?wpdmdl=12958#page=54'},
+    {mapNode:'al1-fire-zones',label:'Compare first/latest fictional fire zones',description:'Load the separate recorded multi-zone example and tap Alarms. Open either zone card and browse only its point records. Back restores the chosen zone; no alarm action.',pdfPage:10},
+    {mapNode:'al1-fault-zones',label:'Browse multiple recorded fault cards',description:'Open the fault list in the fictional example. Read the count and select either card to see its corresponding point record.',pdfPage:11},
+    {mapNode:'al1-disabled-zones',label:'Compare existing disablement records',description:'Load the separate existing disablement sample and read both cards; no controls to change or cancel them.',pdfPage:11},
+    {mapNode:'al1-tested-zones',label:'Compare existing test records',description:'Load the separate recorded tests example and inspect both entries. No test is started, changed or ended.',pdfPage:12},
     {mapNode:'fault-detail',label:'Read an active fire or fault',description:'Load an example, open its top tab and tap the selected card for the sample loop and address. Back preserves the selection.',pdfPage:11},
     {label:'Recognise existing disablements and tests',description:'Load either snapshot. Its top tab turns yellow and shows the count. No change or cancellation is simulated.',pdfPage:12},
     {mapNode:'al2-set-time',label:'Set the local demo date and time',description:'In AL2 practice, open Set Time/Date. Enter a sample 24-hour time and date on the keypad, and choose whether the fictional DST box is ticked. Save or use Back to discard edits. The demo does not change your device or historical log.',pdfPage:22},

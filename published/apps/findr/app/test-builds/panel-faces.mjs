@@ -74,6 +74,7 @@ export function castZfpFascia(){
 }
 
 export function castZfpScreen(screen){
+  if(screen.cleanDisplay)return `<div class="cast-zfp-clean-preview" role="status"><strong class="cast-zfp-title" tabindex="-1">Clean the Display</strong><span>Touchscreen locked · fictional preview</span><small>4-second local demonstration</small><span class="cast-zfp-clean-progress" aria-hidden="true"></span></div>`;
   const key=(id,label,classes='',attrs='')=>`<button type="button" data-key="${id}" class="${classes}" ${attrs}>${esc(label)}</button>`;
   const tabs=[['alarm','Alarms'],['faults','Faults'],['disables','Disablements'],['tests','Tests']];
   const currentTab=id=>[id,id==='faults'?'fault-detail':id==='alarm'?'fire-detail':'__',...(id==='tests'?['walk-results','observer-tests']:id==='alarm'?['walk-alarms']:[])].includes(screen.screen);
@@ -85,8 +86,16 @@ export function castZfpScreen(screen){
   }).join('');
   const lines=screen.menu?`<div class="cast-zfp-menu cast-zfp-${screen.screen}">${screen.menu.map(o=>key(o.id,o.label,
     o.id===screen.selected?'cast-chosen':'',(o.id===screen.selected?'aria-current="true" ':'')+(o.disabled?'disabled ':'')+(typeof o.pressed==='boolean'?'aria-pressed="'+o.pressed+'"':''))).join('')}</div>`
-    :screen.records?`<div class="cast-zfp-records">${screen.records.map((r,i)=>`<div${i===0?' class="cast-chosen" aria-current="true"':''}>
-      <strong>${esc(r.kind)} · ${esc(r.time)}</strong><span>${screen.position+i+1} / ${screen.total}</span><p>${esc(r.message)}</p></div>`).join('')}</div>`
+    :screen.eventCards?`<div class="cast-zfp-event-cards">${screen.eventCards.map(card=>{
+      const cls='cast-event-card cast-event-'+card.theme+(card.selected?' cast-chosen':'');
+      const content=`<strong>${esc(card.zone)}</strong><span>${esc(card.tag||((card.index+1)+' / '+card.total))}</span><p>${esc(card.point||'Panel 1 · Demo record')}</p><p>${esc(card.kind+(card.time?' · '+card.time:''))}${card.pointCount>1?' · '+card.pointCount+' points':''}</p>`;
+      return card.id?`<button type="button" data-key="${esc(card.id)}" class="${cls}" ${card.selected?'aria-current="true"':''}>${content}</button>`:`<div class="${cls}" ${card.selected?'aria-current="true"':''}>${content}</div>`;
+    }).join('')}</div>`
+    :screen.paperRows?`<div class="cast-zfp-paper" aria-label="Fictional local paper preview"><strong>${esc(screen.paperTitle)} · DEMO ONLY</strong>${screen.paperRows.map(r=>`<p>${esc(r.time)} · ${esc(r.kind)}<br>${esc(r.message)}</p>`).join('')}<small>Nothing was printed</small></div>`
+    :screen.records?`<div class="cast-zfp-records">${screen.records.map((r,i)=>{
+      const content=`<strong>${esc(r.kind)} · ${esc(r.time)}</strong><span>${screen.position+i+1} / ${screen.total}</span><p>${esc(r.message)}</p>`;
+      return screen.logPreviewAvailable?`<button type="button" data-key="paper-row-${screen.position+i}" ${i===0?' class="cast-chosen" aria-current="true"':''}>${content}</button>`:`<div${i===0?' class="cast-chosen" aria-current="true"':''}>${content}</div>`;
+    }).join('')}</div>`
     :screen.entryAction?key(screen.entryAction,screen.lines.join(' · '),'cast-zfp-card cast-chosen','aria-current="true"')
     :`<div class="cast-zfp-lines">${screen.lines.map((line,i)=>`<p${i===0&&screen.current?' class="cast-chosen" aria-current="true"':''}>${esc(line)}</p>`).join('')}${screen.reportAction?key(screen.reportAction.id,screen.reportAction.label,screen.reportAction.selected?'cast-chosen':'',screen.reportAction.selected?'aria-current="true"':''):''}</div>`;
   return `<div class="cast-zfp-topline" role="group" aria-label="System event tabs">${tabBtns}${key('up','▲','cast-arrow','aria-label="Scroll up"')}</div>

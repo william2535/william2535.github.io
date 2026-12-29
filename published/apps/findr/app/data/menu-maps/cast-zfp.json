@@ -476,8 +476,8 @@
       "kind": "menu",
       "order": 22,
       "simulationStatus": "reference-only",
-      "summary": "Read system status and active condition lists. Some entries are conditional on current events.",
-      "access": "User reference",
+      "summary": "Historical reference label, not established by the exact CAST ZFP Rev3 menu structure (p2/13). The documented current-status event tabs and specific AL2 menus are indexed separately; no practice route inferred.",
+      "access": "Unconfirmed for this CAST touchscreen edition · reference only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -494,8 +494,8 @@
       "kind": "status",
       "order": 23,
       "simulationStatus": "reference-only",
-      "summary": "Zone overview, separate from active event lists.",
-      "access": "User reference",
+      "summary": "Historical reference label, not established by the exact CAST ZFP Rev3 menu structure (p2/13). The documented current-status event tabs and specific AL2 menus are indexed separately; no practice route inferred.",
+      "access": "Unconfirmed for this CAST touchscreen edition · reference only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -507,73 +507,73 @@
     },
     {
       "id": "al1-fire-zones",
-      "parentId": "al1-display",
-      "label": "Display Zones in Fire",
+      "parentId": "active",
+      "label": "Alarms – first/latest zone cards",
       "kind": "status",
       "order": 24,
-      "simulationStatus": "reference-only",
-      "summary": "Zones with current fire indications.",
-      "access": "User reference",
+      "simulationStatus": "implemented",
+      "summary": "Tap a prerecorded alarm zone card to browse its own active points; arrows browse the existing records. No alarm operation.",
+      "access": "Read-only fictional status",
       "aliases": [],
       "sourceRefs": [
         {
-          "sourceId": "manual",
-          "pdfPage": 2,
-          "printedPage": "2"
+          "sourceId": "user",
+          "pdfPage": 10,
+          "printedPage": "10"
         }
       ]
     },
     {
       "id": "al1-fault-zones",
-      "parentId": "al1-display",
-      "label": "Display Zones in Fault",
+      "parentId": "active",
+      "label": "Faults – multiple fault cards",
       "kind": "status",
       "order": 25,
-      "simulationStatus": "reference-only",
-      "summary": "Zones with current fault indications.",
-      "access": "User reference",
+      "simulationStatus": "implemented",
+      "summary": "Browse more than one existing fictional fault card and inspect the chosen record.",
+      "access": "Read-only fictional status",
       "aliases": [],
       "sourceRefs": [
         {
-          "sourceId": "manual",
-          "pdfPage": 2,
-          "printedPage": "2"
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "11"
         }
       ]
     },
     {
       "id": "al1-disabled-zones",
-      "parentId": "al1-display",
-      "label": "Display Zones Disabled",
+      "parentId": "active",
+      "label": "Disablements – existing record cards",
       "kind": "status",
       "order": 26,
-      "simulationStatus": "reference-only",
-      "summary": "Zones with a disablement indication.",
-      "access": "User reference",
+      "simulationStatus": "implemented",
+      "summary": "Inspect multiple existing disablement records only. No cancellation or state change available.",
+      "access": "Read-only fictional status",
       "aliases": [],
       "sourceRefs": [
         {
-          "sourceId": "manual",
-          "pdfPage": 2,
-          "printedPage": "2"
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "11"
         }
       ]
     },
     {
       "id": "al1-tested-zones",
-      "parentId": "al1-display",
-      "label": "Display Zones in Test",
+      "parentId": "active",
+      "label": "Tests – existing record cards",
       "kind": "status",
       "order": 27,
-      "simulationStatus": "reference-only",
-      "summary": "Zones currently in test.",
-      "access": "User reference",
+      "simulationStatus": "implemented",
+      "summary": "Inspect multiple prerecorded current tests separately from the engineer practice test session.",
+      "access": "Read-only fictional status",
       "aliases": [],
       "sourceRefs": [
         {
-          "sourceId": "manual",
-          "pdfPage": 2,
-          "printedPage": "2"
+          "sourceId": "user",
+          "pdfPage": 12,
+          "printedPage": "12"
         }
       ]
     },
@@ -584,8 +584,8 @@
       "kind": "status",
       "order": 28,
       "simulationStatus": "reference-only",
-      "summary": "Historic event reference, distinct from active event lists.",
-      "access": "User reference",
+      "summary": "Historical reference label, not established by the exact CAST ZFP Rev3 menu structure (p2/13). The documented current-status event tabs and specific AL2 menus are indexed separately; no practice route inferred.",
+      "access": "Unconfirmed for this CAST touchscreen edition · reference only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -605,8 +605,8 @@
       "kind": "status",
       "order": 29,
       "simulationStatus": "reference-only",
-      "summary": "Shows the active delay indication when applicable.",
-      "access": "User reference",
+      "summary": "Historical reference label, not established by the exact CAST ZFP Rev3 menu structure (p2/13). The documented current-status event tabs and specific AL2 menus are indexed separately; no practice route inferred.",
+      "access": "Unconfirmed for this CAST touchscreen edition · reference only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -623,8 +623,8 @@
       "kind": "menu",
       "order": 30,
       "simulationStatus": "reference-only",
-      "summary": "General-user alternate options shown in the menu tree.",
-      "access": "User reference",
+      "summary": "Historical reference label, not established by the exact CAST ZFP Rev3 menu structure (p2/13). The documented current-status event tabs and specific AL2 menus are indexed separately; no practice route inferred.",
+      "access": "Unconfirmed for this CAST touchscreen edition · reference only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -645,8 +645,8 @@
       "kind": "reference",
       "order": 31,
       "simulationStatus": "reference-only",
-      "summary": "Optional printer output label.",
-      "access": "User reference",
+      "summary": "Historical reference label, not established by the exact CAST ZFP Rev3 menu structure (p2/13). The documented current-status event tabs and specific AL2 menus are indexed separately; no practice route inferred.",
+      "access": "Unconfirmed for this CAST touchscreen edition · reference only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -662,9 +662,9 @@
       "label": "Access Level 2",
       "kind": "menu",
       "order": 32,
-      "simulationStatus": "reference-only",
-      "summary": "Authorised operator menu. Options depend on installed configuration and the current state.",
-      "access": "User reference",
+      "simulationStatus": "implemented",
+      "summary": "Existing fictional authorised-user menu; no real access credentials are collected.",
+      "access": "Fictional practice role only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -748,19 +748,19 @@
     },
     {
       "id": "al2-supervisory",
-      "parentId": "al2-enable",
-      "label": "Supervisory Functions",
-      "kind": "reference",
+      "parentId": "al2",
+      "label": "Show Supervisory",
+      "kind": "status",
       "order": 37,
-      "simulationStatus": "reference-only",
-      "summary": "Supervisory category.",
-      "access": "User reference",
+      "simulationStatus": "implemented",
+      "summary": "Conditional read-only non-fire, non-fault supervisory record display. No programming or controls.",
+      "access": "Fictional authorised-user record only",
       "aliases": [],
       "sourceRefs": [
         {
-          "sourceId": "manual",
-          "pdfPage": 2,
-          "printedPage": "2"
+          "sourceId": "user",
+          "pdfPage": 22,
+          "printedPage": "22"
         }
       ]
     },
@@ -825,8 +825,8 @@
       "kind": "menu",
       "order": 41,
       "simulationStatus": "reference-only",
-      "summary": "Authorised display family; shares current condition lists with the general menu.",
-      "access": "User reference",
+      "summary": "Historical reference label, not established by the exact CAST ZFP Rev3 menu structure (p2/13). The documented current-status event tabs and specific AL2 menus are indexed separately; no practice route inferred.",
+      "access": "Unconfirmed for this CAST touchscreen edition · reference only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -846,8 +846,8 @@
       "kind": "menu",
       "order": 42,
       "simulationStatus": "reference-only",
-      "summary": "Authorised controls and settings categorised separately from status.",
-      "access": "User reference",
+      "summary": "Historical reference label, not established by the exact CAST ZFP Rev3 menu structure (p2/13). The documented current-status event tabs and specific AL2 menus are indexed separately; no practice route inferred.",
+      "access": "Unconfirmed for this CAST touchscreen edition · reference only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -994,8 +994,8 @@
       "kind": "reference",
       "order": 50,
       "simulationStatus": "reference-only",
-      "summary": "Optional printer output label.",
-      "access": "User reference",
+      "summary": "The exact CAST source shows an optional Paper Feed label, not this historical Print Event History menu. AL2 log-row paper preview is indexed separately under event-print. No feed or printer control is provided.",
+      "access": "Historical label, unconfirmed for CAST Rev3 · reference only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -1942,18 +1942,23 @@
     {
       "id": "event-print",
       "parentId": "event-log-functions",
-      "label": "Print event or alarm log",
-      "kind": "reference",
+      "label": "Local paper preview from event/alarm log",
+      "kind": "status",
       "order": 101,
-      "simulationStatus": "reference-only",
-      "summary": "Optional printer action category.",
-      "access": "Commissioning reference",
+      "simulationStatus": "implemented",
+      "summary": "Select a record of the chosen event or alarm log to preview that filter on paper. No real printing, hardware, feed or memory change.",
+      "access": "Optional fictional fitted printer, local preview only",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
           "pdfPage": 54,
           "printedPage": "54"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 18,
+          "printedPage": "18"
         }
       ]
     },
@@ -2170,6 +2175,27 @@
           "printedPage": "48"
         }
       ]
+    },
+    {
+      "id": "al1-clean-display",
+      "parentId": "public-menu",
+      "label": "Clean the Display",
+      "kind": "status",
+      "order": 113,
+      "simulationStatus": "implemented",
+      "summary": "Recognise the documented temporary touchscreen lock via a short, local, accelerated preview; automatic return and no equipment action.",
+      "access": "Fictional recognition only",
+      "aliases": [
+        "clean touchscreen",
+        "temporary touch lock"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 15,
+          "printedPage": "15"
+        }
+      ]
     }
   ],
   "coverage": {
@@ -2189,7 +2215,9 @@
       "Engineering Functions and Commissioning Functions",
       "Engineer event log and disablement categories",
       "Standalone silent lamps check and local AL2 demo clock",
-      "Offline spare-only Find New Devices, fitted/vacant loop confirmation, and simulator-only removal; baseline records protected"
+      "Offline spare-only Find New Devices, fitted/vacant loop confirmation, and simulator-only removal; baseline records protected",
+      "Exact Rev3 touchscreen current-event cards: first/latest fire zones and per-zone point list, multiple fault, disablement and test entries; unsupported historical menu labels remain reference-only",
+      "AL1 temporary display lock recognition, optional AL2 supervisory readout, optional local paper previews from AL2 and AL3 logs"
     ],
     "excludedAreas": [
       "Real credentials, live operating steps, site-specific output values and external PC configuration."

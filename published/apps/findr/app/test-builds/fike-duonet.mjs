@@ -120,6 +120,29 @@ const demoControls={
   'duo-test-9':s=>walkScreen(s)&&s.activeZones.includes(9)&&!s.testedZones.includes(9),
   'duo-finish-walk':s=>hasWalk(s),
 };
+// Issue 5 pp19–20: recorded comparison samples, not underlying
+// state control. The technical-alarm sample intentionally has no LCD event.
+const readoutSamples=[
+ ['Processor / checksum condition',['Pre-recorded panel system fault.'],['FAULT','SYSTEM FAULT'],['SYSTEM FAULT']],
+ ['Earth fault',['Pre-recorded earth-related fault.'],['FAULT','EARTH FAULT'],['EARTH FAULT']],
+ ['Loop-associated fault',['Pre-recorded loop/device fault.'],['FAULT','LOOP'],['LOOP']],
+ ['Loop-associated disablement',['Existing recorded disablement concerning a loop.'],['DISABLED','LOOP'],[]],
+ ['Sounder-related fault',['Pre-recorded monitored sounder fault.'],['FAULT','SOUNDER'],['SOUNDER']],
+ ['Sounder-associated disablement',['Existing recorded sounder-related disablement.'],['DISABLED','SOUNDER'],[]],
+ ['Fire output fault',['Pre-recorded monitored output fault.'],['FAULT','FIRE OUTPUT'],['FIRE OUTPUT']],
+ ['Fire output disablement',['Existing recorded output disablement.'],['DISABLED','FIRE OUTPUT'],[]],
+ ['Zone-associated disablement',['Existing recorded zone-related disablement.'],['DISABLED','ZONE'],[]],
+ ['Fault output fault',['Pre-recorded monitored fault-output condition.'],['FAULT','FAULT OUTPUT'],['FAULT OUTPUT']],
+ ['Fault output disablement',['Existing recorded fault-output disablement.'],['DISABLED','FAULT OUTPUT'],[]],
+ ['Day mode indication',['Pre-existing Day indication; no configuration is changed.'],['DAY'],[]],
+ ['Routine service indication',['Recorded service interval reached.'],['ROUTINE SERVICE'],[]],
+ ['Technical alarm indication',[],['TECH ALARM'],[]],
+ ['Confirmation indication',['Recorded confirmation condition.'],['CONFIRMATION'],[]],
+ ['Delay indication',['Recorded delay condition.'],['DELAY'],[]],
+ ['Alarm indication: flashing',['Recorded alarm indicator state.'],['ALARMS'],['ALARMS']],
+ ['Alarm indication: steady',['Recorded alarm indicator state.'],['ALARMS'],[]],
+ ['Buzzer silenced indication',['Recorded buzzer indicator state.'],['BUZZER SILENCED'],[]],
+];
 const initialState=()=>({role:'normal',scene:'normal',cursor:0,screen:null,feedback:'',spare:false,chosenZones:[],activeZones:[],testedZones:[],walkEvents:[],walkComplete:false,benchLoop:1,benchRows:[],stopped:[],initialised:{},clock:[...clockInitial],clockDraft:null,clockField:0});
 const duoBenchAction=k=>/^demo-duo-(loop-[12]|fit|unfit-[12]-[0-9]{1,3})$/.test(k);
 const benchAllowed=(s,k)=>{
@@ -167,6 +190,24 @@ const records=state=>state.dispatch?dispatchRows(state.dispatch.report,state.scr
   Object.hasOwn(sampleEvents,state.screen)?sampleEvents[state.screen]:state.screen==='active'?(activeFaults[state.scene]||[]):state.screen==='fires'?[events[1]]:
   state.screen==='faults'?[events[0],events[2]]:state.screen==='all'?[...state.walkEvents,...events,...sampleEvents['user-actions'],...sampleEvents['panel-events']]:events;
 function press(state,key){
+  if(state.screen==='printer-preview'){
+    if(key==='esc'){const {printerReturn,printerSample,...base}=state;return {...base,screen:printerReturn};}
+    if(key==='demo-duo-paperout'||key==='demo-duo-paperready'){
+      const sample=key==='demo-duo-paperout'?'out':'ready';
+      return sample===state.printerSample?state:{...state,printerSample:sample};
+    }
+    return state;
+  }
+  if(key==='demo-duo-printer')return state.dispatch||hasWalk(state)||['clock','recognition'].includes(state.screen)?state:{...state,screen:'printer-preview',printerReturn:state.screen,printerSample:'ready'};
+  if(state.screen==='recognition'){
+    if(key==='esc'){const {recognitionReturn,recognitionIndex,...base}=state;return {...base,screen:recognitionReturn};}
+    if(key==='up'||key==='down'){
+      const i=Math.max(0,Math.min(readoutSamples.length-1,state.recognitionIndex+(key==='down'?1:-1)));
+      return i===state.recognitionIndex?state:{...state,recognitionIndex:i};
+    }
+    return state;
+  }
+  if(key==='demo-readout-recognition')return state.dispatch||hasWalk(state)||state.screen==='clock'?state:{...state,screen:'recognition',recognitionReturn:state.screen,recognitionIndex:0};
   if(duoBenchAction(key))return applyDuoBench(state,key);
   if(state.dispatch){
     if(Object.hasOwn(demoControls,key)||sceneKeys.has(key))return state;
@@ -261,7 +302,19 @@ function scenario(state){
       return status('Normal indications',['POWER steady green.','This shows panel power is present from mains or standby batteries.'],['POWER']);
   }
 }
-function view(state){
+function renderView(state){
+  if(state.screen==='printer-preview'){
+    const v=renderView({...state,screen:state.printerReturn});
+    return {...v,printerPreview:{paperOut:state.printerSample==='out',rows:state.printerSample==='out'?[]:[events[2],events[1],events[0]]},
+      note:'FINDR optional factory-fitted printer sample. Local events only, with a fictional configured event selection. The separate printer lamp indicates simulated paper-out. Neither a panel setting nor a real printer is accessed. Esc returns.'};
+  }
+  if(state.screen==='recognition'){
+    const [sample,lines,active,flashing]=readoutSamples[state.recognitionIndex];
+    return {title:lines.length?sample:'Normal indications',lines:lines.length?lines:['DUONET · fictional normal display'],
+      indicators:displayLamps.filter(([label])=>!label.startsWith('Zone ')).map(([label,color])=>({label,color,active:label==='POWER'||active.includes(label)||label==='CONTROLS ENABLED'&&state.role!=='normal',...(flashing.includes(label)||label==='CONTROLS ENABLED'&&state.role==='supervisor'?{pattern:'flashing'}:{})})),
+      recognition:{index:state.recognitionIndex+1,total:readoutSamples.length,label:sample},accessLabel:{normal:'NORM',user:'USER',supervisor:'SUPR',engineer:'ENG'}[state.role],
+      note:'FINDR recorded status sample '+(state.recognitionIndex+1)+'/'+readoutSamples.length+' · '+sample+'. Not an operation or actual diagnosis. '+(lines.length?'Compare the steady or marked flashing lamps.':'The technical alarm lamp is represented without an LCD event.')+' Up/Down browse samples; Esc returns exactly to your previous screen.'};
+  }
 
   const site=state.dispatch?.report;
   const base=site?(site.fault?status('Dispatch · current fault',[dispatchPoints[0]+' · Loading door detector','Simulated detector fault'],['POWER','FAULT','LOOP'],['LOOP']):
@@ -335,6 +388,11 @@ function view(state){
     [(emptyReports[state.screen]||'No matching records')+' in this sample.'],indicators,accessLabel,
     note:'Use ↑ / ↓ to browse fictional records. Esc returns to the selected menu option.'};
 }
+function view(state){
+ const v=renderView(state),normal=state.role==='normal',recognition=state.screen==='recognition',visible=state.screen==='printer-preview'?state.printerReturn:state.screen;
+ return {...v,windowInfo:{clock:clockText(state.clock),prompt:recognition?'↑ / ↓ recorded status sample · Esc return':normal?'FINDR fictional panel · local practice only':Number.isInteger(v.selectedRow)?'↑ / ↓ highlight · Enter select · Esc back':'↑ / ↓ review · Esc return',
+   network:visible?.startsWith('net-')||visible?.startsWith('result:net-')?'FINDR · network history example':''}};
+}
 function syncDispatch(state,value){
   if(!state.dispatch)return state;
   const journal=dispatchSnapshot(value),report=dispatchReport(journal);
@@ -359,7 +417,7 @@ export const trainer={
   image:'fike-duonet.webp',packId:'fike-fire',
   source:{title:'Fike Duonet Control Panel User Guide · 26-0810 Issue 5',url},
   practiceSite,
-  controlAvailable:(s,key)=>s.dispatch?key==='supervisor-demo':duoBenchAction(key)?benchAllowed(s,key):!Object.hasOwn(demoControls,key)||Boolean(demoControls[key](s)),
+  controlAvailable:(s,key)=>key==='demo-duo-printer'?!s.dispatch&&!hasWalk(s)&&!['clock','recognition','printer-preview'].includes(s.screen):key==='demo-duo-paperout'?s.screen==='printer-preview'&&s.printerSample==='ready':key==='demo-duo-paperready'?s.screen==='printer-preview'&&s.printerSample==='out':key==='demo-readout-recognition'?!s.dispatch&&!hasWalk(s)&&!['clock','recognition','printer-preview'].includes(s.screen):s.dispatch?key==='supervisor-demo':duoBenchAction(key)?benchAllowed(s,key):!Object.hasOwn(demoControls,key)||Boolean(demoControls[key](s)),
   controls:[
     {id:'up',label:'↑ Up'}, {id:'down',label:'↓ Down'}, {id:'left',label:'← Left'}, {id:'right',label:'→ Right'}, {id:'enter',label:'Enter'}, {id:'esc',label:'Esc'},
     ...Array.from({length:9},(_,i)=>({id:'digit-'+(i+1),label:String(i+1)})),
@@ -376,6 +434,10 @@ export const trainer={
     {id:'duo-finish-walk',label:'Finish FINDR silent test',demo:true},
     {id:'supervisor-demo',label:'Open Supervisor demo',demo:true},
     {id:'report-sample',label:'Load sample status reports',demo:true},
+    {id:'demo-readout-recognition',label:'Compare recorded system indications',demo:true},
+    {id:'demo-duo-printer',label:'Open optional factory printer sample',demo:true},
+    {id:'demo-duo-paperout',label:'Compare recorded paper-out indicator',demo:true},
+    {id:'demo-duo-paperready',label:'Return to printed local record sample',demo:true},
     {id:'normal',label:'Show normal status',demo:true},
     {id:'zone-fire',label:'Show zone fire indication',demo:true},
     {id:'loop-fault',label:'Show loop fault',demo:true},
@@ -395,6 +457,10 @@ export const trainer={
     {mapNode:'set-clock',label:'Adjust a fictional panel clock',description:'Select and adjust fields, save or cancel. The manual documents the clock function, not the editor layout; this editor is labelled FINDR.',pdfPage:16},
     {mapNode:'silent-test',label:'Run a fictional Silent Test',description:'Open Test Modes → Silent Test and use the FINDR-labelled controls below the panel to select, start, trigger and finish. Add the optional Zone 9 demo detector to practise with two zones. Look for active zones in Current Tests and recorded activations in All Events. The exercise models the documented result, not the exact panel picker, finish sequence or delay.',pdfPage:16},
     {mapNode:'by-device-type',label:'Filter sample history by device type',description:'Under Supervisor → View Logs → Event Logs, choose By Device Type. Select a category and read the fictional sample or the empty result. Escape returns to the selected category.',pdfPage:14},
+    {mapNode:'printer-readout',label:'Review an optional factory-fitted printer sample',description:'Open the separate FINDR factory-printer sample. The illustrative paper lists pre-existing local events only; compare the recorded paper-out lamp and return with Esc. No physical printer, printing, feed or installation is performed.',pdfPage:18},
+    {mapNode:'screen-windows',label:'Identify the four LCD display areas',description:'The control-panel header, active display, prompt and network areas are separated on the FINDR fascia. Demo prompt and network history labels are original training text.',pdfPage:8},
+    {mapNode:'processor-message',label:'Recognise the recorded system-fault indication',description:'Open Compare recorded system indications. Use Up/Down to compare pre-existing fictional status samples and Esc to restore your exact screen; no equipment condition is changed.',pdfPage:19},
+    {mapNode:'system-leds',label:'Compare steady and flashing status indicators',description:'Browse the independent prerecorded status samples with Up/Down. Inspect the lamp states without operating any controls. The technical-alarm sample has no LCD event.',pdfPage:20},
     {label:'Identify the Duonet front panel',description:'Find the display, general and numbered zone indications, and direction controls on the Duonet fascia.',pdfPage:8},
     {label:'Read a sample zone fire indication',description:'Compare the steady general fire lamp and the flashing numbered red zone lamp.',pdfPage:19},
     {label:'Recognise a sample loop or device fault',description:'Find the blinking loop indicator alongside general fault.',pdfPage:19},

@@ -1,15 +1,15 @@
 import {register} from "../practice-labels.mjs";
-import {mountPanelGuides,guideDock} from './panel-guides.mjs';
+import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.78';
 import {withNativePracticeAccess,nativeAccessLines} from './native-practice-access.mjs';
 import {openReport,reportFor} from '../main-menu-paths.mjs';
 import {mountMx5MenuFinder,mx5FinderButton} from './mx5-menu-finder.mjs?findr_release=0.46.94';
 import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../virtual-sites.mjs?findr_release=0.46.93';
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
-import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.28-menu-coverage';
+import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.78';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {renderProtec,protecTrainers} from './protec-legacy.mjs?findr_release=0.47.76';
-import {renderVigilonPlus} from './gent-vigilon-plus.mjs?findr_release=0.47.74';
-import {trainers} from './registry.mjs?findr_release=0.47.76';
+import {renderProtec,protecTrainers} from './protec-legacy.mjs?findr_release=0.47.78';
+import {renderVigilonPlus} from './gent-vigilon-plus.mjs?findr_release=0.47.78';
+import {trainers} from './registry.mjs?findr_release=0.47.78';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -130,8 +130,9 @@ function id3000Fascia() {
     <div class="id3-nav" role="group" aria-label="Direction and star keys">
       ${key('older','▲','Up: previous row or event')}${key('left','◀︎','Left')}${key('search-mode','*','Star')}${key('right','▶︎','Right')}${key('newer','▼','Down: next row or event')}
     </div>
-    <div class="id3-printed" aria-label="Fascia controls; only Change Tabs is interactive">${printed.map((label,i)=>`
+    <div class="id3-printed" aria-label="Fascia controls; Change Tabs and recorded Zones in Alarm are interactive">${printed.map((label,i)=>`
       <div>${i===8 ? `<button class="id3-tab-key" type="button" data-key="change-tabs"><span>CHANGE TABS</span><b aria-hidden="true"></b></button>`
+        : i===9 ? `<button class="id3-tab-key" type="button" data-key="zones-in-alarm"><span>ZONES IN ALARM</span><b aria-hidden="true"></b></button>`
         : `<span aria-hidden="true">${label||'&nbsp;'}</span><b aria-hidden="true"></b>`}</div>`).join('')}
     </div>
     <div class="id3-digits" role="group" aria-label="Numeric keypad">
@@ -144,14 +145,20 @@ function id3000Fascia() {
 }
 function id3000Screen(screen) {
   const selected=' class="id3-selected" aria-current="true"';
-  const rows=screen.rows ? `<div class="id3-rows">${screen.rows.map((row,i)=>
+  const rows=screen.graph ? (()=>{
+    const values=screen.graph.values,points=values.map((v,i)=>(i/(values.length-1)*240).toFixed(2)+','+(65-v*.75).toFixed(2));
+    return `<svg class="id3-stored-graph" viewBox="0 0 240 68" role="img" aria-label="Fictional prerecorded analogue graph, not live data"><path d="M0 65 L${points.join(' L')} L240 65 Z" fill="#202207"/><path d="M0 12 H240" stroke="#202207" stroke-width="1.1"/><path d="M0 22 H240" stroke="#202207" stroke-dasharray="2 2"/></svg>${screen.lines.map(line=>`<p>${esc(line)}</p>`).join('')}`;
+  })() : screen.paperRows ? `<div class="id3-history-paper" aria-label="Local fictional paper preview"><strong>DEMO ONLY · No print</strong>${screen.paperRows.map(r=>`<p>${esc(String(r.number).padStart(5,'0'))} · ${esc(r.day)} ${esc(r.time)}<br>${esc(r.text)}<br>${esc(r.location)}</p>`).join('')}</div>`
+    : screen.rows ? `<div class="id3-rows">${screen.rows.map((row,i)=>
     `<p${i===screen.selectedRow?selected:''}>${esc(row)}</p>`).join('') || '<p>No demo devices in this zone</p>'}
     ${screen.extra?'<p class="id3-extra">'+esc(screen.extra)+'</p>':''}
     ${screen.moreAbove||screen.moreBelow?`<small aria-label="More menu options">${screen.moreAbove?'▲':''}${screen.moreBelow?' ▼':''}</small>`:''}</div>`
     : screen.fields ? `<div class="id3-fields">${screen.fields.map((field,i)=>`<span${i===screen.selectedField?selected:''}>${esc(field)}</span>`).join('')}</div>
       ${screen.lines.slice(1).map(line=>`<p>${esc(line)}</p>`).join('')}`
     : screen.lines.map(line=>`<p>${esc(line)}</p>`).join('');
-  return `<strong>${esc(screen.title)}</strong>${rows}<div class="id3-tab"><b>${esc(screen.footer)}</b><span>${esc(screen.clockText||"18-Nov · 16:12")}</span></div>`;
+  const headers=screen.pinnedFire?.length?`<div class="id3-fire-pinned">${screen.pinnedFire.map(line=>`<p>${esc(line)}</p>`).join('')}</div>`:'';
+  const footer=screen.eventTabs?`<div class="id3-tab"><div class="id3-event-tablist">${screen.eventTabs.map(tab=>`<b ${tab.selected?'aria-current="true"':''}>${esc(tab.label)}</b>`).join('')}</div><span>${esc(screen.clockText)}</span></div>`:`<div class="id3-tab"><b>${esc(screen.footer)}</b><span>${esc(screen.clockText||"18-Nov · 16:12")}</span></div>`;
+  return `${headers}<strong>${esc(screen.title)}</strong>${rows}${footer}`;
 }
 function morleyFascia(){
   const key=(id,label,aria=label)=>`<button type="button" data-key="${id}" aria-label="${aria}">${label}</button>`;
@@ -195,7 +202,7 @@ function morleyMenuMap(t){
 function morleyRows(screen){
   const selected=' class="dx-selected" aria-current="true"';
   if(screen.matrix) return `<div class="dx-menu">${screen.matrix.flatMap((row,r)=>row.map((value,c)=>
-    `<span${r===screen.selected[0]&&c===screen.selected[1]?selected:''}>${esc(value)}</span>`)).join('')}</div>`;
+    `<span${r===screen.selected[0]&&c===screen.selected[1]?selected:''}>${esc(value)}</span>`)).join('')}</div>`+(screen.overlay?`<span class="dx-no-event-overlay">${esc(screen.overlay)}</span>`:'');
   return screen.lines.map((value,i)=>`<p${i===screen.selectedRow||(i===0&&screen.current)?selected:''}>${esc(value)}</p>`).join('');
 }
 function zp3Fascia(){
@@ -283,7 +290,7 @@ function mx4Fascia(){
 function mx4Display(screen){
   const selection=' class="mx4-highlight" aria-current="true"';
   const rows=screen.matrix
-    ? `<div class="mx4-matrix" style="--mx4-cols:${screen.matrix[0].length}">${screen.matrix.flatMap((row,r)=>row.map((cell,c)=>
+    ? `<div class="mx4-matrix"${screen.title==='Print Menu'?' data-mx-print-grid':''} style="--mx4-cols:${screen.matrix[0].length}">${screen.matrix.flatMap((row,r)=>row.map((cell,c)=>
         `<span${r===screen.selected[0]&&c===screen.selected[1]?selection:''}>${esc(cell||'')}</span>`)).join('')}</div>`
     : screen.lines.map(line=>{
       const selected=line.startsWith('[')&&line.endsWith(']');
@@ -336,9 +343,12 @@ function duonetFascia(){
 function duonetScreen(screen){
   if(screen.displayTest)return '<div class="duo-display-test"><strong>Test Display</strong><p>LCD test · all fascia lamps on</p><p>Esc returns · silent demo</p></div>';
   const menu=Number.isInteger(screen.selectedRow);
-  return `<div class="duo-lcd-top"><span>V3.00 · PANEL 01</span><span>${esc(screen.accessLabel||'NORM')}</span></div>
-    <strong>${esc(screen.title)}</strong><div class="duo-lcd-rows">
-    ${screen.lines.map((line,i)=>`<p${menu&&i===screen.selectedRow?' class="duo-selected" aria-current="true"':''}>${esc(line)}</p>`).join('')}</div>`;
+  const info=screen.windowInfo;
+  return `<div class="duo-lcd-top" aria-label="Control Panel Information Window"><span>V3.00 · PANEL 01${info?' · '+esc(info.clock):''}</span><span>${esc(screen.accessLabel||'NORM')}</span></div>
+    <div class="duo-active-window" aria-label="Active Information Window"><strong>${esc(screen.title)}</strong><div class="duo-lcd-rows">
+    ${screen.lines.map((line,i)=>`<p${menu&&i===screen.selectedRow?' class="duo-selected" aria-current="true"':''}>${esc(line)}</p>`).join('')}</div></div>
+    ${info?`<div class="duo-prompt-window" aria-label="Prompt Window">${esc(info.prompt)}</div><div class="duo-network-window" aria-label="Network Information Window">${esc(info.network)}</div>`:''}
+    `;
 }
 function duonetMap(){
   return `<details class="mx-map" open><summary>Duonet V3 menu map</summary><ul class="mx-tree">
@@ -525,7 +535,7 @@ function pearlFascia(){
   return `<div class="pearl-case" aria-label="Interactive NOTIFIER Pearl two-loop fascia">
     <div class="pearl-face">
       <div class="pearl-display">
-        <div class="pearl-tab-keys"><span aria-hidden="true">⇲</span>${key('change-tab','⇄','Change Tabs')}</div>
+        <div class="pearl-tab-keys">${key('show-more-zones','⇲','Show More Zones in Fire')}${key('change-tab','⇄','Change Tabs')}</div>
         <div class="lcd pearl-lcd" role="status" aria-live="polite"></div>
         <div class="pearl-soft" aria-hidden="true"><span>○</span><span>○</span><span>○</span><span>○</span></div>
       </div>
@@ -533,15 +543,15 @@ function pearlFascia(){
         <div class="pearl-arrows" role="group" aria-label="Navigation keys">
           ${key('up','↑','Up')}${key('left','‹','Left')}${key('refresh','*','Refresh')}${key('right','›','Right')}${key('down','↓','Down')}
         </div>
-        <div class="pearl-accept">${key('select','✓','Accept')}<span title="For recognition only">i</span>${key('back','×','Back')}</div>
+        <div class="pearl-accept">${key('select','✓','Accept')}${key('help','i','Information / context help')}${key('back','×','Back')}</div>
         <div class="pearl-digits" role="group" aria-label="Numeric keypad">
           ${Array.from({length:9},(_,i)=>key(['one','two','three'][i]||'digit-'+(i+1),i+1,String(i+1))).join('')}
           <span title="For recognition only">⇧</span>${key('digit-0','0','0')}${key('clear','C','Clear')}
         </div>
       </div>
       <div class="pearl-actions" aria-hidden="true">${['Mute buzzer','Extend delay','End delay','Silence alarms','Sound alarms','Reset','Fire output','Fire protection','Disable alarms'].map(x=>`<span>${x}</span>`).join('')}</div>
-      <div class="pearl-zone-band" aria-label="Optional fire-zone strip, not active in this fault training example">
-        ${Array.from({length:64},(_,i)=>`<span aria-hidden="true"><i></i>${i+1}</span>`).join('')}
+      <div class="pearl-zone-band" aria-label="Optional fictional fire-zone strip">
+        ${Array.from({length:64},(_,i)=>`<span data-pearl-zone="${i+1}" aria-hidden="true"><i></i>${i+1}</span>`).join('')}
       </div>
       <div class="pearl-lamps" aria-hidden="true">${['Fire','Fault','Disable','Test','Pre-alarm','System Fault','Delay Active','Alarm Fault/Disabled',
         'Fire Protection Active','Fire Protection Fault/Disabled','Fire Output Active','Fire Output Fault/Disabled','Power','Technical Alarm','Day Mode'].map(label=>
@@ -558,10 +568,10 @@ function pearlScreen(screen){
   }
   return `<strong>${esc(screen.title)}</strong><div class="pearl-screen-rows">${screen.lines.map((row,i)=>
     `<p${screen.selectedRow===i?' aria-current="true" class="pearl-chosen"':''}>${esc(row.replace(/^▶ /,''))}</p>`).join('')}</div>
-    <div class="pearl-screen-foot"><div class="pearl-screen-tabs">${screen.menuAvailable===false&&screen.activeFault?'':`<span${screen.tab==='TEST'||screen.tab==='FAULT'?'':' class="pearl-tab-current"'}>MENU</span>`}${screen.activeFault?`<span${screen.tab==='FAULT'?' class="pearl-tab-current"':''}>FAULT</span>`:''}${screen.activeTest?`<span${screen.tab==='TEST'?' class="pearl-tab-current"':''}>TEST</span>`:''}</div><span>DEMO</span></div>`;
+    <div class="pearl-screen-foot"><div class="pearl-screen-tabs">${screen.menuAvailable===false&&(screen.activeFault||screen.activeFire)?'':`<span${screen.tab==='TEST'||screen.tab==='FAULT'||screen.tab==='FIRE'?'':' class="pearl-tab-current"'}>MENU</span>`}${screen.activeFire?`<span${screen.tab==='FIRE'?' class="pearl-tab-current"':''}>FIRE</span>`:''}${screen.activeFault?`<span${screen.tab==='FAULT'?' class="pearl-tab-current"':''}>FAULT</span>`:''}${screen.activeTest?`<span${screen.tab==='TEST'?' class="pearl-tab-current"':''}>TEST</span>`:''}</div><span>DEMO</span></div>`;
 }
 function protec6500Fascia(){
-  const lamps=['Power','Alarms Disabled','Power Fault','Outputs Delayed','Alarm Routing Operated','Alarm Routing Disabled','Alarm Routing Fault',
+  const lamps=['Power','General Fire','Alarms Disabled','Power Fault','Outputs Delayed','Alarm Routing Operated','Alarm Routing Disabled','Alarm Routing Fault',
     'System Fault','Alarm Fault','Aux Supply Fault','Network Fault','Fire Protection Operated','Fire Protection Disabled','Fire Protection Fault'];
   return `<div class="pr65-case" aria-label="Interactive Protec Algo-Tec 6500 cabinet">
     <div class="pr65-face">
@@ -572,20 +582,34 @@ function protec6500Fascia(){
 }
 function protec6500Screen(screen){
   const key=(id,label,chosen=false,blocked=false)=>`<button type="button" data-key="${id}"${blocked?' disabled':''}${chosen?' class="pr65-chosen" aria-current="true"':''}>${esc(label)}</button>`;
-  const fault=screen.indicators.some(item=>item.active);
-  const logMenu=screen.menu?`<div class="pr65-menu"${screen.modal?' inert':''}>${screen.menu.map(([id,label,blocked])=>key(id,label,id===screen.selected,blocked)).join('')}</div>`:'';
+  const fault=screen.faultCount>0, faultCount=screen.faultCount||0, other=screen.otherCount||0, disabled=screen.disabledCount||0, tests=screen.testCount||0, fires=screen.fireCount||0;
+  const logMenu=screen.menu?`<div class="pr65-menu${screen.selectionList?' pr65-selection-list':''}"${screen.modal?' inert':''}>${screen.menu.map(([id,label,blocked])=>key(id,label,id===screen.selected,blocked)).join('')}</div>`:'';
   const lines=`<div class="pr65-lines">${screen.lines.map(line=>`<p>${esc(line)}</p>`).join('')}</div>`;
-  const main=screen.showLines?`${screen.lines.length?lines:''}${screen.menu.length?logMenu:''}`:screen.modal?`${logMenu}<div class="pr65-pop" role="group" aria-label="Historic alarm count"><b>Historic Alarm Count</b><p>${esc(screen.lines[0])}</p>${key('ok','OK')}</div>`
-    :logMenu||(screen.title==='Select log type'?`<div class="pr65-types"><div>${screen.lines.map((label,i)=>key('type-'+i,label,i===screen.selectedRow)).join('')}</div>
-      <div class="pr65-filters">${key('up','↑')}${key('today','Today')}${key('down','↓')}</div>
-      <label>Date <input type="datetime-local" data-pr65-date value="${esc(screen.from||'')}" aria-label="Filter from date and time"></label></div>`
+  const algo=screen.algoData?'<div class="pr65-algo">'+[['current','Current Data'],['last','Last Activated Data']].map(([id,label])=>
+    `<table><caption>${label}</caption><thead><tr><th scope="col">Channel</th>${['T1','T2','T3','Thist'].map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>
+      ${screen.algoData.map(row=>`<tr><th scope="row">${esc(row.channel)}</th>${row[id].map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`).join('')+'</div>':'';
+  const colourSample=screen.lampStage&&screen.lampStage!=='intro'?'<div class="pr65-lcd-sample" data-stage="'+screen.lampStage+'" aria-label="'+screen.lampStage+' LCD colour sample"></div>':'';
+  const fireRows=(screen.fireRows||[]).map(e=>`<button type="button" class="pr65-fire-row" data-key="${esc(e.key)}"><span>${esc(e.label)}</span><div><strong>FIRE IN ZONE ${esc(e.zone)}</strong><br>Panel ${esc(e.panel)} · Loop ${esc(e.loop)} · Address ${esc(e.address)}<br>${esc(e.location)}<br>${esc(e.time)}</div></button>`).join('');
+  const fireDetail=screen.fireEvent?`<div class="pr65-fire-detail"><strong>FIRE IN ZONE ${esc(screen.fireEvent.zone)}</strong><p>Panel ${esc(screen.fireEvent.panel)} · Loop ${esc(screen.fireEvent.loop)} · Address ${esc(screen.fireEvent.address)}</p><p>${esc(screen.fireEvent.time)} · Demo</p><p>Device: ${esc(screen.fireEvent.type)}</p><p>${esc(screen.fireEvent.location)}</p><p>${esc(screen.fireEvent.alarm)}</p></div>`:'';
+  const fireContent=screen.fireView?'<div class="pr65-fire-list">'+fireRows+fireDetail+(screen.fireView==='summary'?'<p>Total zones in fire: '+fires+'</p>'+key('current-fire-list','View All Fires'):'')+'</div>':'';
+  const faultContent=screen.faultView==='list'?'<div class="pr65-fault-grid"><div class="pr65-fault-list"><small>Record '+(screen.faultSelection+1)+' of '+faultCount+'</small>'+screen.faultRows.map(e=>'<button type="button" class="pr65-fault-row'+(e.selected?' pr65-chosen':'')+'" data-key="'+esc(e.key)+'"><span>'+esc(e.number)+'</span><div><b>'+esc(e.label)+'</b><br>'+esc(e.location)+'<br>'+esc(e.time)+' · Demo</div></button>').join('')+'</div><div class="pr65-fault-nav">'+key('fault-up','↑')+'<span>Keypad</span><span>Print</span>'+key('fault-down','↓')+'</div></div>':'';
+  const stateColour={'Recorded fire event':'active','Recorded disablement':'disabled','Device missed reply':'missed','Device fault':'fault'};
+  const tileGrid=screen.deviceTiles?'<div class="pr65-state-wrap"><div class="pr65-device-grid">'+screen.deviceTiles.map(d=>'<button class="pr65-device-tile" type="button" data-key="'+esc(d.key)+'"'+(screen.deviceHelp?' disabled':'')+' aria-label="'+esc('Address '+d.id+' · '+d.type+' · '+d.state)+'"><i data-state="'+esc(stateColour[d.state]||'normal')+'" aria-hidden="true">'+(d.state==='Device missed reply'?'!':d.type.includes('Manual')?'□':d.type.includes('Heat')?'◉':'◎')+'</i><b>'+esc(d.id)+'</b><small>'+esc(d.state)+'</small></button>').join('')+'</div>'+key('device-help','Help',false,screen.deviceHelp)+(screen.deviceHelp?'<div class="pr65-device-legend" role="group" aria-label="Device State Help">'+[['active','Device Active'],['disabled','Device Disabled'],['prealarm','Device Pre-Alarm · not currently supported'],['missed','Device Missed Reply'],['fault','Device Fault']].map(([kind,label])=>'<span><i data-state="'+kind+'">'+(kind==='missed'?'!':'')+'</i>'+esc(label)+'</span>').join('')+key('ok','OK')+'</div>':'')+'</div>':'';
+  const deviceNavigation=screen.deviceDetailNav?'<div class="pr65-detail-nav">'+key('previous-device','←')+'<span>'+screen.deviceDetailNav.index+' of '+screen.deviceDetailNav.total+'</span>'+key('next-device','→')+'</div>':'';
+  const recognitionKeys=screen.accessPreview?'<div class="pr65-access-preview"><div class="pr65-code-placeholder">Recognition only</div><div class="pr65-code-grid">'+['1','2','3','4','5','6','7','8','9','Delete','0','Enter'].map(x=>'<span>'+x+'</span>').join('')+'</div>'+key('service-info','Service Info')+'</div>':'';
+  const paper=screen.paperPreview?'<div class="pr65-paper-preview"><b>LOCAL PAPER PREVIEW</b><small>'+esc(screen.paperMeta)+'</small>'+screen.lines.map((line,i)=>'<p><b>'+String(i+1).padStart(3,'0')+'</b> '+esc(line)+'</p>').join('')+'</div>':'';
+  const dateDialog=screen.historyDate?'<div class="pr65-date-modal" role="dialog" aria-label="Enter Date and Time" aria-modal="true"><b>Enter Date and Time</b><div class="pr65-date-fields">'+screen.historyDate.fields.map((f,i)=>'<button type="button" data-key="date-field-'+i+'" aria-label="'+esc(f.name+' '+f.value)+'"'+(i===screen.historyDate.active?' class="pr65-chosen" aria-current="true"':'')+'>'+esc(f.value)+'</button>').join('')+'</div><div class="pr65-date-keypad">'+Array.from({length:9},(_,i)=>key('date-digit-'+(i+1),String(i+1))).join('')+key('date-cancel','Cancel')+key('date-digit-0','0')+key('date-enter','Enter')+'</div>'+(screen.historyDate.error?'<p role="alert">'+esc(screen.historyDate.error)+'</p>':'')+'</div>':'';
+  const main=screen.paperPreview?paper:screen.accessPreview?recognitionKeys:screen.deviceTiles?tileGrid:screen.faultView?faultContent:screen.fireView?fireContent:screen.showLines?`${deviceNavigation}${screen.lines.length?lines:''}${screen.menu.length?logMenu:''}${algo}${colourSample}`:screen.modal?`${logMenu}<div class="pr65-pop" role="group" aria-label="Historic alarm count"><b>Historic Alarm Count</b><p>${esc(screen.lines[0])}</p>${key('ok','OK')}</div>`
+    :logMenu||(screen.title==='Select log type'?`<div class="pr65-types"${screen.historyDate?' inert':''}><div>${screen.lines.map((label,i)=>key('type-'+i,label,i===screen.selectedRow)).join('')}</div>
+      <div class="pr65-filters">${key('up','↑')}${key('date','Date')}${key('today','Today')}${key('down','↓')}</div>
+      <small>View from ${esc(screen.from||'most recent')}</small><details class="pr65-native-date"><summary>Accessible date input</summary><label>Date <input type="datetime-local" data-pr65-date value="${esc(screen.from||'')}" aria-label="Filter from date and time"></label></details></div>${dateDialog}`
       :lines);
-  return `<div class="pr65-status"><span>Status: ${fault?'Fault':'Normal'}</span><span>${esc(screen.demoClock||"06/12/26")} · Demo</span></div>
-    <div class="pr65-tabs" aria-label="System event indicators"><span>0 Fires</span>${fault?key('fault-summary','1 Fault'): '<span>0 Faults</span>'}
-      <span>0 Disabled</span><span>0 Tests</span><span>0 Other</span></div>
+  return `<div class="pr65-status"><span>Status: ${fires?'Fire':fault?'Fault':disabled?'Disablement':tests?'Test':'Normal'}</span><span>${esc(screen.demoClock||"06/12/26")} · Demo</span></div>
+    <div class="pr65-tabs" aria-label="System event indicators">${fires?'<span>'+fires+' Fires</span>':'<span>0 Fires</span>'}${fault?key('fault-summary',faultCount+(faultCount===1?' Fault':' Faults')): '<span>0 Faults</span>'}
+      ${disabled?key('disabled-summary',disabled+' Disabled'):'<span>0 Disabled</span>'}${tests?key('current-test-summary',tests+' Test'):'<span>0 Tests</span>'}${other?key('other-summary',other+' Other'):'<span>0 Other</span>'}</div>
     <div class="pr65-body"><strong tabindex="-1" role="status" aria-live="polite">${esc(screen.title)}</strong>${main}</div>
     <div class="pr65-nav"><span>Sound Alarms</span><span>Silence</span><span>Reset</span>${key('exit','Exit')}
-      ${screen.title==='Select log type'?key('accept','Accept'):'<span>Accept</span>'}</div>`;
+      ${screen.title==='Select log type'&&!screen.historyDate||screen.lampStage?key('accept','Accept'):'<span>Accept</span>'}</div>`;
 }
 function axisEnFascia(){
   const lamp=name=>`<span data-axis-lamp="${name}"><i></i>${name.toUpperCase()}</span>`;
@@ -708,6 +732,8 @@ function protec6300Fascia(){
 }
 function protec6300Screen(screen){
   const title=`<span class="p63-screen-title">${esc(screen.title)}</span>`;
+  if(screen.paperPreview)return title+'<div class="p63-paper-preview"><b>LOCAL PAPER PREVIEW</b>'+screen.lines.map(line=>'<p>'+esc(line)+'</p>').join('')+'</div>';
+  if(screen.clockParts)return title+'<p class="protec-clock-fields">'+screen.clockParts.map(e=>'<span'+(e.selected?' aria-current="true"':'')+'>'+esc(e.text)+'</span>').join('')+'</p>';
   if(screen.displayRows) return title+screen.displayRows.map(row=>`<div class="p63-lcd-row${row.length===10?' p63-reading':''}">${row.map(cell=>`<span${cell.id===screen.field?' aria-current="true"':''}>${esc(cell.text)}</span>`).join('')}</div>`).join('');
   return title+screen.lines.map((line,i)=>`<p${screen.selectedRow===i?' aria-current="true"':''}>${esc(line)}</p>`).join('');
 }
@@ -780,6 +806,7 @@ function protec6100Fascia(){
   </div><ul class="leds" role="list" aria-label="Simulated indicators"></ul>`;
 }
 function protec6100Screen(screen){
+  if(screen.clockParts)return '<span class="p61-screen-title">'+esc(screen.title)+'</span><p class="protec-clock-fields">'+screen.clockParts.map(e=>'<span'+(e.selected?' aria-current="true"':'')+'>'+esc(e.text)+'</span>').join('')+'</p>';
   return `<span class="p61-screen-title">${esc(screen.title)}</span>`+screen.lines.map((line,i)=>`<p${screen.selectedRow===i?' aria-current="true"':''}>${esc(line)}</p>`).join('');
 }
 
@@ -2629,6 +2656,8 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       ${["gent-sentri-one","notifier-pearl","fike-duonet"].includes(t.id)?`<p class="eyebrow">Demo devices</p><div class="demo" role="group" aria-label="Demo devices">${buttons(true,true)}</div>`:''}
       ${mx || mx4 || id3 || dx || zp || st || duo || cpa || cfp || haes || cast || xfp || pearl || pr65 || axis || twin || id2 || p63 || d20 || p61 || xt2 || m690 || s98 || r8p || vr8 || emin || sl10 || t5 || o40 || ag4 || air || pplus || pnano || exg || cf3 || ca104 || se105 || ho108 || sp109 || gf110 || em111 || fc112 || fl120 || vi129 ? `${mx?'':'<p class="eyebrow">FINDR SCENARIO CONTROLS</p>'}<div class="demo${mx?' mx5-quick-actions':''}">${buttons(true)}${mx&&!virtualSite?mx5FinderButton:''}</div>` : ''}
       <p class="note" data-screen-note></p>
+      ${duo?'<section class="duo-printer-preview" data-duo-printer-preview hidden aria-label="Optional fictional factory-fitted printer"></section>':''}
+      ${mx||mx4?'<section class="duo-printer-preview" data-mx-paper hidden aria-label="MxPro fictional local paper preview"></section>':''}
       ${t.benchRoster?`<section data-bench-roster aria-label="Fitted and enrolled demo devices">
         <h2>Demo devices</h2><p>${esc(t.benchHint||'Fit below, then enrol and name on the keypad. Only this fictional bench changes.')}</p>
         ${atomicPractice?'<p role="status" data-atomic-note></p><button type="button" data-atomic-reload hidden>Reload saved practice</button>':''}
@@ -2703,7 +2732,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       ${p61 ? `<details class="mx-map" open><summary>Protec 6100 menu map and evidence</summary><ul class="mx-tree">
         <li><b>User → Zone Options:</b> choose one fictional zone, highlight Testing and change it on or off. Disabled stays read-only.</li>
         <li><b>Engineer → Program Address Data:</b> use Snum to allocate or deallocate the one logged demo spare. Confirm the demo save. Other addresses and loop scanning are recognition only.</li>
-        <li><b>View-only options:</b> browse faults, disablement status, alarm count and the two logs.</li>
+        <li><b>View-only options:</b> browse faults, disablement status, alarm count and the two logs. Standard menu Test Indications previews the lights. Engineer practice has five local loop data pages, three diagnostic reports and panel-details placeholders; counter resets remain blocked.</li>
         <li><b>Fire overview:</b> view the first and latest zone and use Enter to browse the sample addresses.</li>
         <li><a href="https://www.protec.co.uk/wp-content/uploads/2025/05/The-6100-Addressable-Solution.pdf#page=21" target="_blank" rel="noopener noreferrer">UK fascia showcase</a> and <a href="https://www.youtube.com/watch?v=5RPgIRPHxSE" target="_blank" rel="noopener noreferrer">Bosch Polska bench demo</a> confirm appearance. Issue 5 defines the UK user menu; the demo does not simulate codes or system controls.</li>
       </ul></details>` : ''}
@@ -2715,7 +2744,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       </ul></details>` : ''}
       ${p63 ? `<details class="mx-map" open><summary>Protec 6300 Rev 6 menu map and evidence</summary><ul class="mx-tree">
         <li><b>User → Advanced Options → Walk Test:</b> choose a demo zone using Next/Previous, then select with the centre key. Reopen Walk Test and select OFF to clear it. The FINDR fixture can show or hide this option.</li>
-        <li><b>High Security:</b> same-type exchange is documented separately, but standalone add/remove is unverified for this 6300. No engineer codes or exchange actions are reproduced.</li>
+        <li><b>Lamp Test:</b> preview the local indications and two-line LCD. The User menu can also browse two existing fictional disablement records without making changes.</li><li><b>High Security:</b> same-type exchange is documented separately, but standalone add/remove is unverified for this 6300. No engineer codes or exchange actions are reproduced.</li>
         <li><b>Menu → Advanced Options → Display Event Log.</b> Leave counter reset at No, choose the view, then browse the newest-first list.</li>
         <li><b>Read Analogue Data</b> moves through loop, block of eight addresses, channel and time average. <b>View Text</b> alternates loop and address.</li>
         <li>The centre square is labelled Silence Alarms on this variant. It only selects read-only screens here.</li>
@@ -2824,7 +2853,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     state=t.press(state,'practice-role:'+event.target.value);
     paint();
   });
-  let axis130Timer=0, xts137Timer=0, zp3LampTimer=0, far155LampTimer=0;
+  let axis130Timer=0, xts137Timer=0, zp3LampTimer=0, far155LampTimer=0,protecLampTimer=0,protecFireIdle=0,id3FireIdle=0;
   const lynAudio=lyn152?content.querySelector('.lyn152-audio'):null;
   let lynTrack=-1;
   let abaTimeout, rad157Clock;
@@ -2917,7 +2946,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       cursorLabel = row.replace(/\s+/g,' ').trim();
       return `<p class="mx-selected mx-selected-row" aria-current="true">${esc(row)}</p>`;
     }).join('');
-    const matrix = mx && screen.matrix ? `<div class="mx-menu" style="--mx-columns:${screen.matrix[0].length}">${screen.matrix.flatMap((row,r)=>row.map((label,c)=>
+    const matrix = mx && screen.matrix ? `<div class="mx-menu"${screen.title==='Print Menu'?' data-mx-print-grid':''} style="--mx-columns:${screen.matrix[0].length}">${screen.matrix.flatMap((row,r)=>row.map((label,c)=>
       `<span${r===screen.selected[0]&&c===screen.selected[1]?' class="mx-selected" aria-current="true"':''}>${esc(label || '')}</span>`)).join('')}</div>` : textRows;
     const focusXt2=xt2 && lcd.contains(document.activeElement)?{key:document.activeElement.dataset.key,filter:document.activeElement.dataset.xt2Filter}:null;
     const focusedCastKey=(cast||pr65)&&lcd.contains(document.activeElement)?document.activeElement.dataset.key:null;
@@ -3017,6 +3046,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       content.querySelector('[data-taktis-hint]').textContent=both?'Compare what was logged with what is displayed now. Avoid guessing why they differ.':caseHint(screen);
     }
     lcd.innerHTML = insp169 ? insp169Screen(screen) : tak168 ? tak168Screen(screen) : eat167 ? eat167Screen(screen) : ven166 ? ven166Screen(screen) : pac165 ? pac165Screen(screen) : nex164 ? nex164Screen(screen) : cas163 ? cas163Screen(screen) : sal162 ? sal162Screen(screen) : acc161 ? acc161Screen(screen) : fen160 ? fen160Screen(screen) : tds159 ? tds159Screen(screen) : nap158 ? nap158Screen(screen) : rad157 ? rad157Screen(screen) : aba156 ? aba156Screen(screen) : far155 ? far155Screen(screen) : cd154 ? cd154Screen(screen) : pa153 ? pa153Screen(screen) : lyn152 ? lyn152Screen(screen) : vs151 ? vs151Screen(screen) : esp150 ? esp150Screen(screen) : ac149 ? ac149Screen(screen) : ultra148 ? ultra148Screen(screen) : dmp147 ? dmp147Screen(screen) : apex146 ? apex146Screen(screen) : iq145 ? iq145Screen(screen) : ats144 ? ats144Screen(screen) : gw143 ? gw143Screen(screen) : ade142 ? ade142Screen(screen) : mir141 ? mir141Screen(screen) : sk140 ? sk140Screen(screen) : es139 ? ess139Screen(screen) : hk138 ? hkc138Screen(screen) : xt137 ? xts137Screen(screen) : po136 ? pot136Screen(screen) : vp135 ? vis135Screen(screen) : be134 ? bell134Screen(screen) : aj133 ? ajax133Screen(screen) : sv132 ? svr132Screen(screen) : ax130 ? axis130Screen(screen) : vi129 ? videx129Screen(screen) : ty128 ? tyco128Screen(screen) : hw127 ? hrde127Screen(state,screen) : ni126 ? nittan126Screen(state,screen) : si124 ? siemens124Screen(state,screen) : fm123 ? fermax123Screen(state,screen) : kf122 ? kfp122Screen(state,screen) : es121 ? est121Screen(screen) : fl120 ? firelite120Screen(state,screen) : cy119 ? cygnus119Screen(state,screen) : ds118 ? sprite118Screen(screen) : bo117 ? bosch117Screen(state,screen) : ai116 ? aip116Screen(state,screen) : ap115 ? ampac115Screen(state,screen) : zt114 ? zeta114Screen(state,screen) : dh113 ? dahua113Screen(state,screen) : fc112 ? fc112Screen(screen) : em111 ? ems111Screen(screen) : gf110 ? gfe110Screen(screen) : sp109 ? spc109Screen(screen,state) : ho108 ? hoch108Screen(screen) : hk107 ? hik107Screen(state,screen) : ax106 ? axis106Screen(state,screen) : se105 ? simplex105Screen(screen) : ca104 ? careAssistScreen(screen) : cf3 ? cf3000Screen(state,screen,{standalone:true}) : exg ? exgoScreen(screen) : (pplus||pnano) ? net2EventsScreen(state,screen) : co125 ? comelit125Screen(state,screen) : (ag4 || air) ? agility4Screen(screen) : o40 ? orisec40kScreen(screen) : sl10 ? sterlingScreen(screen) : emin ? euroMiniScreen(screen) : (r8p || vr8 || t5) ? veritasR8PlusScreen(screen) : s98 ? scantronic9930Screen(screen) : m690 ? ts690Screen(state,screen) : xt2 ? xt2ManagerScreen(state,screen) : p61 ? protec6100Screen(screen) : d20 ? dimension20Screen(screen) : p63 ? protec6300Screen(screen) : id2 ? id2000Screen(screen) : twin ? twinflexScreen(screen) : axis ? axisEnScreen(screen) : pr65 ? protec6500Screen(screen) : pearl ? pearlScreen({...screen,activeFault:state.fault,menuAvailable:state.role==='al2'}) : xfp ? castXfpScreen(screen) : cast ? castZfpScreen(screen) : id3 ? id3000Screen(screen) : zp ? zp3Screen(screen) : st ? sentriScreen(screen) : mx4 ? mx4Display(screen) : duo ? duonetScreen(screen) : haes ? haesScreen(screen) : `<strong>${esc(screen.title)}</strong>${dx?morleyRows(screen):cpa?screen.lines.map((line,i)=>`<p${i===0&&screen.current?' aria-current="true"':''}>${esc(line)}</p>`).join(''):matrix}`;
+    if(dx) lcd.classList.toggle('dx-backlight-off',screen.lcdBacklight===false);
     if(ac149&&acFocus){
       const candidate=[...lcd.querySelectorAll('[data-key]')].find(el=>el.dataset.key===(screen.returnKey||acFocus)&&el.getAttribute('aria-disabled')!=='true');
       (candidate||lcd.querySelector('[data-ac149-heading]'))?.focus({preventScroll:true});
@@ -3038,6 +3068,14 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
         ['psu-status','loop-status','system-details'].includes(screen.selected)?screen.selected:focusedCastKey;
       (Array.from(lcd.querySelectorAll('[data-key]')).find(el=>el.dataset.key===restore)||
         lcd.querySelector('.cast-zfp-title, .pr65-body > strong')).focus({preventScroll:true});
+    }
+    if(id3){
+      const z=content.querySelector('.id3-printed [data-key="zones-in-alarm"]');if(z)z.disabled=!t.controlAvailable(state,'zones-in-alarm');
+      if(id3FireIdle){clearTimeout(id3FireIdle);id3FireIdle=0;}
+      if(screen.fireIdle)id3FireIdle=setTimeout(()=>{
+        id3FireIdle=0;if(!lcd.isConnected)return;
+        state=t.press(state,'recorded-fire-idle');paint();
+      },20000);
     }
     if (id3) cursorLabel = screen.fields ? screen.fieldLabel + ' ' + screen.fields[screen.selectedField]
       : screen.rows?.[screen.selectedRow] || '';
@@ -3211,8 +3249,8 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     }
     if(p61) for(const lamp of content.querySelectorAll('[data-p61-lamp]')){
       const item=indicators.find(item=>item.label===lamp.dataset.p61Lamp);
-      lamp.dataset.active=String(Boolean(item?.active));
-      lamp.dataset.flashing=String(item?.pattern==='flashing');
+      lamp.dataset.active=String(Boolean(screen.lampPreview||item?.active));
+      lamp.dataset.flashing=String(!screen.lampPreview&&item?.pattern==='flashing');
       if(item?.color)lamp.dataset.color=item.color;
     }
     if(d20){
@@ -3226,7 +3264,16 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       }
     }
     if(p63) for(const lamp of content.querySelectorAll('[data-p63-lamp]')){
-      lamp.dataset.active=String(Boolean(indicators.find(item=>item.label===lamp.dataset.p63Lamp)?.active));
+      const item=indicators.find(item=>item.label===lamp.dataset.p63Lamp);
+      lamp.dataset.active=String(Boolean(screen.lampPreview||item?.active));
+      lamp.dataset.color=item?.color|| (lamp.dataset.p63Lamp==='Fire'?'red':lamp.dataset.p63Lamp==='Power On'?'green':'amber');
+    }
+    if(p61||p63){
+      if(screen.lampPreview&&!protecLampTimer)protecLampTimer=setTimeout(()=>{
+        protecLampTimer=0;if(!lcd.isConnected)return;
+        state=t.press(state,'tick-lamp');paint();
+      },p61?5000:1500);
+      else if(!screen.lampPreview&&protecLampTimer){clearTimeout(protecLampTimer);protecLampTimer=0;}
     }
     if(id2) for(const lamp of content.querySelectorAll('[data-id2-lamp]')){
       lamp.dataset.active=String(Boolean(indicators.find(item=>item.label===lamp.dataset.id2Lamp)?.active));
@@ -3246,6 +3293,11 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       }
     }
     if(pr65){
+      if(protecFireIdle){clearTimeout(protecFireIdle);protecFireIdle=0;}
+      if(screen.fireIdle)protecFireIdle=setTimeout(()=>{
+        protecFireIdle=0;if(!lcd.isConnected)return;
+        state=t.press(state,'fire-idle-timeout');paint();
+      },30000);
       for(const lamp of content.querySelectorAll('[data-pr65-lamp]')){
         const item=indicators.find(x=>x.label===lamp.dataset.pr65Lamp);
         lamp.dataset.active=String(lamp.dataset.pr65Lamp==='Power'||Boolean(item?.active));
@@ -3253,6 +3305,9 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       }
     }
     if(pearl){
+      const help=content.querySelector('.pearl-case [data-key="help"]');if(help)help.disabled=!t.controlAvailable(state,'help');
+      const moreZones=content.querySelector('.pearl-case [data-key="show-more-zones"]');if(moreZones)moreZones.disabled=!t.controlAvailable(state,'show-more-zones');
+      for(const zone of content.querySelectorAll('[data-pearl-zone]'))zone.dataset.active=String((screen.fireZones||[]).includes(zone.dataset.pearlZone));
       const bank=new Map(indicators.map(item=>[item.label,item]));
       for(const lamp of content.querySelectorAll('[data-pearl-lamp]')){
         const item=bank.get(lamp.dataset.pearlLamp);
@@ -3323,6 +3378,11 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       }
     }
     if(duo){
+      const printer=content.querySelector('[data-duo-printer-preview]');
+      if(printer){
+        printer.hidden=!screen.printerPreview;
+        printer.innerHTML=screen.printerPreview?`<b>Optional factory-fitted printer · FINDR sample</b><span class="duo-printer-lamp" data-flashing="${screen.printerPreview.paperOut}" role="status">${screen.printerPreview.paperOut?'Status · flashing (paper out)':'Sample printed local records'}</span><div class="duo-printer-paper">${screen.printerPreview.paperOut?'No paper output in this prerecorded sample.':screen.printerPreview.rows.map(row=>`<p>${row.map(esc).join('<br>')}</p>`).join('')}</div><small>No actual print or hardware control.</small>`:'';
+      }
       const bank=new Map(indicators.map(item=>[item.label,item]));
       for(const lamp of content.querySelectorAll('[data-duo-lamp]')){
         const item=bank.get(lamp.dataset.duoLamp);
@@ -3580,6 +3640,10 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       for(const item of front.querySelectorAll('[data-key^="volume-"]'))item.setAttribute('aria-pressed',String(item.dataset.key==='volume-'+screen.volume));
       for(const item of front.querySelectorAll('[data-key^="brightness-"]'))item.setAttribute('aria-disabled',String(!screen.picture));
       content.querySelector('[data-key="demo-call"]').setAttribute('aria-disabled',String(screen.picture||screen.lifted));
+    }
+    if(mx||mx4){
+      const paper=content.querySelector('[data-mx-paper]');
+      if(paper){paper.hidden=!screen.mxPaper;paper.innerHTML=screen.mxPaper?`<b>FINDR local paper preview · ${esc(screen.mxPaper.title)}</b><div class="duo-printer-paper">${screen.mxPaper.rows.length?screen.mxPaper.rows.map(row=>'<p>'+row.map(esc).join('<br>')+'</p>').join(''):'No matching fictional records.'}</div><small>No real printer, output or hardware action.</small>`:'';}
     }
     const guideNote=content.querySelector('[data-screen-note]');
     guideNote.textContent = [(mx||mx4)&&screen.referenceOnly?'Manual reference only.':null,screen.note,flashNote].filter(Boolean).join(' ');
@@ -3871,6 +3935,14 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
         return;
       }
       paint();
+      if(cast&&key.dataset.key==='clean-display'&&state.screen==='clean-display'){
+        clearTimeout(lampTimeout);
+        lampTimeout=setTimeout(()=>{
+          if(!lcd.isConnected)return;
+          state=t.press(state,'clean-expired');
+          paint();
+        },4000);
+      }
       if((cast&&key.dataset.key==='lamp-test'&&state.lamps)||(xfp&&key.dataset.key==='accept'&&state.screen==='lamps')){
         clearTimeout(lampTimeout);
         lampTimeout=setTimeout(()=>{

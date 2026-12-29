@@ -948,9 +948,9 @@
       "label": "POWER FAULT",
       "kind": "status",
       "order": 45,
-      "simulationStatus": "reference-only",
-      "summary": "Flashing yellow denotes a mains-power fault; steady yellow denotes a battery fault.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Flashing yellow denotes a mains-power fault; steady yellow denotes a battery fault. Compare the recorded read-only examples in the original TWINFLEXpro training panel.",
+      "access": "Fictional practice only",
       "aliases": [
         "mains fault"
       ],
@@ -968,9 +968,9 @@
       "label": "EARTH FAULT",
       "kind": "status",
       "order": 46,
-      "simulationStatus": "reference-only",
-      "summary": "Flashing yellow indicates an earth fault.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Flashing yellow indicates an earth fault. Compare the recorded read-only examples in the original TWINFLEXpro training panel.",
+      "access": "Fictional practice only",
       "aliases": [
         "earth leakage"
       ],
@@ -1176,9 +1176,9 @@
       "label": "Mains supply fault",
       "kind": "status",
       "order": 56,
-      "simulationStatus": "reference-only",
-      "summary": "The manual ties a flashing Power Fault lamp to mains supply loss. The Power lamp can still show that standby supply is present.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "The manual ties a flashing Power Fault lamp to mains supply loss. The Power lamp can still show that standby supply is present. Compare the recorded read-only examples in the original TWINFLEXpro training panel.",
+      "access": "Fictional practice only",
       "aliases": [
         "mains supply failed",
         "power failure",
@@ -1203,9 +1203,9 @@
       "label": "Battery fault readout",
       "kind": "status",
       "order": 57,
-      "simulationStatus": "reference-only",
-      "summary": "The report example describes low battery voltage and no applicable numbered zone. A steady Power Fault lamp identifies a battery fault.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "The report example describes low battery voltage and no applicable numbered zone. A steady Power Fault lamp identifies a battery fault. Compare the recorded read-only examples in the original TWINFLEXpro training panel.",
+      "access": "Fictional practice only",
       "aliases": [
         "battery low voltage",
         "standby fault"

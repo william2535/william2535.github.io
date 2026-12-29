@@ -27,6 +27,7 @@ const commissioningReferences={
  commission3:new Set(['OUTPUT-GROUPS']),
  loopMenu:new Set(['CALIBRATE','SCOPE']),
  testMenu:new Set(['BUZZER','PRINTER','OUTPUTS']),
+ printMenu:new Set(['FEED-PAPER','SETUP PRINTER']),
 };
 const clockBase=['1420','021226'];
 const loopRecords=[
@@ -74,6 +75,8 @@ const testZones=fixtures.map(f=>[f.zone,f.location,f.device]);
 const menus = {
   level1:[['ENABLE CONTROLS','VIEW'],['LED-TEST','STATUS']],
   tools:[['COMMISSION','PRINT','CHANGE TIME']],
+  printMenu:[['INPUTS','OUTPUTS','FAULTS','DISABLED'],['LOG','FEED-PAPER','SETUP PRINTER',null]],
+  printLog:[['ALL EVENTS'],['FIRE EVENTS ONLY'],['ALARM COUNTER']],
   displayOptions:[['ADJUST CONTRAST']],
   commission1:[['LOOPS','ZONES','EXIT'],['VIEW','DISABLE','ENABLE'],[null,'Next Menu',null]],
   commission2:[['TIME/DATE','PC-CONFIG','PASSWORDS'],['EN54-13','SETUP','DISPLAY'],[null,'Next Menu',null]],
@@ -113,7 +116,7 @@ const listEntries=state=>{
  return state.fireOnly?all.filter(item=>item.type==='FIRE ALARM'):all;
 };
 const scrollKeys = ['up','down'];
-const viewNames = {disableMenu:'Disable',enableMenu:'Enable',tools:'Tools',displayOptions:'Display Options',level1:'Controls Disabled · Level 1',commission1:'Commission Menu 1',commission2:'Commission Menu 2',commission3:'Commission Menu 3',loopSelect:'Select Loop',loopMenu:'Loop 1',learnNew:'New device',learnMissing:'Device missing',
+const viewNames = {printMenu:'Print Menu',printLog:'Print Log',disableMenu:'Disable',enableMenu:'Enable',tools:'Tools',displayOptions:'Display Options',level1:'Controls Disabled · Level 1',commission1:'Commission Menu 1',commission2:'Commission Menu 2',commission3:'Commission Menu 3',loopSelect:'Select Loop',loopMenu:'Loop 1',learnNew:'New device',learnMissing:'Device missing',
   testMenu:'Test Menu',testSounders:'Test Zones',testExit:'End zone test',main:'Level 2 Menu',view1:'View Menu 1',view2:'View Menu 2',logOptions:'View Log',panelInfo:'Panel Information',software:'Software'};
 const listViews = {
   INPUTS: {title:'Inputs',page:21,rows:[
@@ -176,11 +179,34 @@ const statusSignals = {
 const bound = (value, max) => Math.max(0, Math.min(value, max));
 const numbered = value => String(value).padStart(4,'0');
 
+// 680-166 Rev04 pp36–38. Read-only, local paper output based on this
+// existing fictional inventory. Not connected to any printer or network.
+const printerAllowed=s=>s.role==='al2'&&s.site==='bench'&&!s.conditionSample&&!s.onTest.length&&!s.pointTest&&['home','main','tools','printMenu'].includes(s.screen);
+const printedPoints=s=>loopRecords.flatMap((_,loop)=>storedPoints({...s,loop}).map(p=>{
+ const fault=activeFaults(s).find(f=>+f.loop===loop+1&&+f.address===+p.addr);
+ return {zone:p.zone,text:p.text,loop:String(loop+1),address:p.addr,state:p.bench?.disabled?'Disabled':fault?'Fault':'Normal',value:String(p.value)+' · sample'};
+}));
+const printRows=(s,kind)=>{
+ if(kind==='INPUTS')return printedPoints(s);
+ if(kind==='OUTPUTS')return listViews.OUTPUTS.rows.map(([zone,state,location,text],i)=>({zone,text,loop:String(i+1),address:'050.0',state,value:'Sample unavailable'}));
+ if(kind==='FAULTS')return activeFaults(s).map(f=>({zone:f.zone,text:f.device,loop:f.loop,address:f.address,state:f.fault,value:'Sample unavailable'}));
+ if(kind==='DISABLED')return printedPoints(s).filter(p=>p.state==='Disabled');
+ return [];
+};
+const printRangeStart=(s,kind)=>{
+ const rows=printRows(s,kind);
+ if(!rows.length)return {...s,feedback:'No matching fictional records in this condition.'};
+ const zones=rows.map(r=>Number(r.zone));
+ return {...s,screen:'printRange',printKind:kind,printRange:[Math.min(...zones),Math.max(...zones)],printField:0,printDigits:''};
+};
+const printTitle=s=>s.printKind==='FAULTS'?groupZones(printRows(s,'FAULTS')).length+' Zones in Fault':s.printKind==='DISABLED'?groupZones(printRows(s,'DISABLED')).length+' Zone(s) with Inputs Disabled':s.printKind;
+const localPaper=(s,rows,caption)=>({...s,screen:'printPreview',paperRows:rows,paperTitle:caption,printDigits:''});
+const printBack=s=>selectMenu({...s,printDigits:'',paperRows:[],paperTitle:''},'printMenu',s.row,s.column);
 const demoControls=new Set(['demo-add-spare','demo-remove-spare']);
 const demoScreens=new Set(['home','main','level1','commission1','loopMenu','loopList']);
 const canChangeSpare=s=>!s.conditionSample&&s.site!=='library'&&demoScreens.has(s.screen)&&!s.onTest.length&&!s.pointTest;
 function initialState(role='al2') {
-  return {role,site:'bench',conditionSample:null,mixedRow:0,libraryMissing:false,libraryLog:[],benchInventory:readBenchInventory(),loop:0,pointPage:0,pointIndex:0,zoneLabels:['TRAINING WORKSHOP','TRAINING CORRIDOR','TRAINING LOBBY'],contrast:5,clock:[...clockBase],onTest:[],struck:[],testParent:'main',screen:'home',row:0,column:0,faultIndex:0,faultPoint:0,faultReturn:'home',eventIndex:0,fireOnly:false, entry:'', feedback:''};
+  return {role,site:'bench',printerFitted:false,conditionSample:null,mixedRow:0,libraryMissing:false,libraryLog:[],benchInventory:readBenchInventory(),loop:0,pointPage:0,pointIndex:0,zoneLabels:['TRAINING WORKSHOP','TRAINING CORRIDOR','TRAINING LOBBY'],contrast:5,clock:[...clockBase],onTest:[],struck:[],testParent:'main',screen:'home',row:0,column:0,faultIndex:0,faultPoint:0,faultReturn:'home',eventIndex:0,fireOnly:false, entry:'', feedback:''};
 }
 
 function movePointer(grid, state, key) {
@@ -200,6 +226,34 @@ function movePointer(grid, state, key) {
 function press(previous, key) {
   const state = previous.feedback ? {...previous,feedback:''} : previous;
   const {screen} = state;
+  if(key==='demo-printer-option'){
+    if(!printerAllowed(state))return previous;
+    return {...state,printerFitted:!state.printerFitted,feedback:state.printerFitted?'Optional printer sample removed.':'Optional fictional printer sample loaded.',screen:screen==='printMenu'?'tools':screen,row:screen==='printMenu'?0:state.row,column:screen==='printMenu'?1:state.column};
+  }
+  if(screen==='printRange'){
+    if(key==='esc')return printBack(state);
+    if(key==='up'||key==='down')return {...state,printField:key==='down'?1:0,printDigits:''};
+    const digit=/^digit-([0-9])$/.exec(key)?.[1];
+    if(digit!==undefined){const text=(state.printDigits+digit).slice(0,4),range=[...state.printRange];range[state.printField]=Number(text);return {...state,printRange:range,printDigits:text};}
+    if(key==='right'){
+      const [first,last]=state.printRange;
+      if(first<1||last<first||last>9999)return {...state,feedback:'Choose a valid fictional zone range. First must not exceed Last.'};
+      const rows=printRows(state,state.printKind).filter(r=>Number(r.zone)>=first&&Number(r.zone)<=last).map(r=>[r.zone+' · Loop '+r.loop+' A'+r.address,r.text,r.state+' · '+r.value]);
+      return localPaper(state,rows,state.printKind+' · Zones '+first+'–'+last);
+    }
+    return previous;
+  }
+  if(screen==='printPreview'||screen==='printCounter'){
+    if(key==='esc'||key==='enter')return printBack(state);
+    return previous;
+  }
+  if(screen==='printLog'){
+    if(key==='esc')return selectMenu(state,'printMenu',1,0);
+    if(key!=='enter')return movePointer(menus.printLog,state,key);
+    if(state.row===2)return {...state,screen:'printCounter',row:1,column:0};
+    const rows=listEntries({...state,fireOnly:state.row===1}).map(r=>[r.date+' '+r.time,r.type,r.location.device+' · Zone '+r.location.zone]);
+    return localPaper({...state,row:1,column:0},rows,state.row===1?'FIRE EVENTS ONLY':'ALL EVENTS');
+  }
   if(screen==='commissionPrompt'){
     if(key==='esc')return selectMenu({...state,commissionReturn:null},state.commissionReturn.screen,state.commissionReturn.row,state.commissionReturn.column);
     if(key==='enter'&&state.role==='al2'&&!state.onTest.length&&!state.pointTest){
@@ -416,6 +470,7 @@ function press(previous, key) {
   }
   if (key === 'esc') {
     if(screen==='tools')return selectMenu(state,'main',1,2);
+    if(screen==='printMenu')return selectMenu(state,'tools',0,1);
     if(screen==='displayOptions')return selectMenu(state,'commission2',1,2);
     if(screen==='loopMenu')return selectMenu(state,'loopSelect',0,state.loop);
     if (screen==='testExit')return {...state,screen:'testZones'};
@@ -491,6 +546,12 @@ function press(previous, key) {
     if(screen==='commission2'&&selected==='Next Menu')return selectMenu(state,'commission3');
     if(screen==='commission3'&&selected==='Next Menu')return selectMenu(state,'commission1');
     if(screen==='main'&&selected==='TOOLS')return selectMenu(state,'tools');
+    if(screen==='tools'&&selected==='PRINT')return state.printerFitted&&printerAllowed(state)?selectMenu(state,'printMenu'):{...state,feedback:'Load the optional fictional printer sample first. No printer is connected.'};
+    if(screen==='printMenu'){
+      if(['INPUTS','OUTPUTS','FAULTS','DISABLED'].includes(selected))return printRangeStart(state,selected);
+      if(selected==='LOG')return selectMenu(state,'printLog');
+      return {...state,feedback:'Reference only. No paper feed, printer settings or real printing are simulated.'};
+    }
     if((screen==='tools'&&selected==='CHANGE TIME')||(screen==='commission2'&&selected==='TIME/DATE'))
       return {...state,screen:'clock',clockFrom:screen,clockField:0,draftDigits:''};
     if(screen==='commission2'&&selected==='SETUP')return {...state,screen:'setup',index:0};
@@ -594,6 +655,12 @@ function view(state) {
   const faults=activeFaults(state);
   const output = (title,lines,note,extra={}) => ({title,lines,indicators:indicators.map(i=>i.label==='Test'?{...i,active:state.onTest.length>0||Boolean(state.pointTest)}:
     i.label==='Disable'?{...i,active:disabledBench(state).length>0}:i.label==='Fire'?{...i,active:fireRecords(state).length>0}:i.label==='Fault'?{...i,active:faults.length>0}:i),note:state.feedback || note,lcdContrast:state.contrast,...extra});
+  if(screen==='printRange'){
+    const fields=state.printRange.map((n,i)=>cursor(i===state.printField,(i?'Last Zone : ':'First Zone : ')+n));
+    return output(printTitle(state),[...fields,'→ Local paper preview'],'FINDR optional fictional printer. The documented range fields are local; no real report is transmitted.');
+  }
+  if(screen==='printPreview')return output('Local paper preview',['FINDR · Preview ready','✓ / ESC · Print Menu'],'The sample report is displayed beside the panel, not printed. No alarm or equipment control.',{mxPaper:{title:state.paperTitle,rows:state.paperRows}});
+  if(screen==='printCounter')return output('View Alarm Counter',['0000000002'],'The counter is displayed only and is not part of the fictional paper output. ✓ / ESC returns to Print Menu.');
   if(screen==='commissionPrompt')return output('FINDR · Level 3 practice',['Start fictional engineer mode?','✓ Confirm   ESC Cancel','No real access code requested.'],'Training-only confirmation. Your fictional panel inventory and saved clock are retained.');
   if(screen==='displayTest')return output('LCD & KEY TEST',[
     state.displayKey===null?'Press an arrow, ✓ or a digit.':'KEY: '+state.displayKey,
@@ -808,7 +875,7 @@ export const trainer = {
   id:'mxpro5',menuMapId:'advanced-mxpro5', title:'Advanced MxPro 5 · MX-5404', category:'Fire', packId:'advanced-fire',
   scope:'UK MX-5404 fascia, Levels 1–3, and fictional zone tests and loop records. Fit simulated devices below the panel and enrol them from the keypad. No real equipment is connected.',
   fascia:'mxpro5',
-  roles,controlAvailable:(s,key)=>Object.hasOwn(snapshotKeys,key)?sampleControl(s)&&(key!=='demo-condition-return'||Boolean(s.conditionSample)):key==='more-alarms'?moreAvailable(s):key==='demo-library'?!s.conditionSample&&s.site!=='library'&&!s.onTest.length&&!s.pointTest:
+  roles,controlAvailable:(s,key)=>key==='demo-printer-option'?printerAllowed(s):Object.hasOwn(snapshotKeys,key)?sampleControl(s)&&(key!=='demo-condition-return'||Boolean(s.conditionSample)):key==='more-alarms'?moreAvailable(s):key==='demo-library'?!s.conditionSample&&s.site!=='library'&&!s.onTest.length&&!s.pointTest:
     key==='demo-bench'?s.site==='library'&&!s.onTest.length&&!s.pointTest:
     key==='demo-library-fault'||key==='demo-library-restore'?s.site==='library'&&!s.onTest.length&&!s.pointTest&&(s.libraryMissing===(key==='demo-library-restore')):
     key==='demo-remove-spare'?false:demoControls.has(key)?canChangeSpare(s):key==='demo-display-idle'?s.screen==='displayTest':key==='sample-detector'?(s.screen==='testZones'&&s.onTest.includes(s.testRow)):key==='demo-loop-spare'?false:true,
@@ -831,6 +898,7 @@ export const trainer = {
     {id:'demo-fire-multi',label:'Load multiple fictional fire events',demo:true},
     {id:'demo-mixed-status',label:'Load mixed non-fire conditions',demo:true},
     {id:'demo-condition-return',label:'Return to fault bench',demo:true},
+    {id:'demo-printer-option',label:'Toggle optional fictional printer sample',demo:true},
     {id:'demo-library',label:'Open Library practice site',demo:true},
     {id:'demo-bench',label:'Return to training bench',demo:true},
     {id:'demo-library-fault',label:'Simulate missing Library detector',demo:true},
@@ -863,6 +931,12 @@ export const trainer = {
     {mapNode:'commission-demo-accept',label:'Add a fictional spare',description:'In the Engineer practice role open Loops → 1st-Loop. Fit the fictional spare with the demo control, compare in AUTO LEARN, and Accept or Reject. Check the records under VIEW/EDIT.',pdfPage:46,sourceUrl:'https://www.srsalertfire.ie/uploads/FCpZ1eWk/680-165-05MxPro5ProductManual.pdf#page=46'},
     {mapNode:'commission-demo-delete',label:'Remove a fictional spare',description:'After accepting the spare, remove it with the Loop 1 demo control and compare under AUTO LEARN. Keep leaves the missing record; Delete removes only that fictional record. Verify with VIEW/EDIT.',pdfPage:46,sourceUrl:'https://www.srsalertfire.ie/uploads/FCpZ1eWk/680-165-05MxPro5ProductManual.pdf#page=46'},
 
+    {mapNode:'operator-print',label:'Open the optional fictional Print Menu',description:'With the optional FINDR printer sample selected, visit Tools → Print and browse the documented menu. No printer is connected; feed and setup remain reference only.',pdfPage:36},
+    {mapNode:'operator-print-inputs',label:'Review local input and output paper previews',description:'Select an existing fictional zone range and inspect the local generated record list. Nothing is sent to a printer or connected device.',pdfPage:37},
+    {mapNode:'operator-print-outputs',label:'Review local output record preview',description:'Inspect existing fictional output labels and the sample range in a local preview. No output or device is operated.',pdfPage:37},
+    {mapNode:'operator-print-faults',label:'Review local fault record preview',description:'The current recorded condition determines the sample available; choose a range and compare the fictional records. No fault is cleared or altered.',pdfPage:37},
+    {mapNode:'operator-print-disabled',label:'Review existing disabled input record preview',description:'The existing fictional disabled input inventory determines whether rows are available. Disabled-output actuation is not simulated.',pdfPage:38},
+    {mapNode:'operator-print-log',label:'Review local historic event or fire-only paper previews',description:'Choose existing fictional historic records or the display-only alarm counter. Local visual output only.',pdfPage:38},
     {mapNode:'operator-test-display',label:'Check the LCD, indicators and keys',description:'In Authorised User mode, open TEST → DISPLAY. Try an arrow, ✓, or a digit and check the echo. ESC restores the Test Menu; the idle demo returns to the normal display.',pdfPage:34},
     {mapNode:'faults',label:'View current faults',description:'Open VIEW, choose FAULTS and advance from the zone list to a fictional point.',pdfPage:20},
     {mapNode:'all-events',label:'View all events',description:'Open LOG on View Menu 2 and scroll from the newest record to earlier records.',pdfPage:24},

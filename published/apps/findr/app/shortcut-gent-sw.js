@@ -1,4 +1,4 @@
-importScripts('./shortcut-gent-precache.js');
+importScripts('./shortcut-gent-precache.js?findr_release=0.47.78');
 
 const PREFIX = 'findr-shortcut-gent-';
 const CACHE = PREFIX + self.__BUILD;

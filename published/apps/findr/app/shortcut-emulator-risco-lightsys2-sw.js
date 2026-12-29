@@ -1,4 +1,4 @@
-importScripts('./shortcut-emulator-risco-lightsys2-precache.js');
+importScripts('./shortcut-emulator-risco-lightsys2-precache.js?findr_release=0.47.78');
 
 const PREFIX = 'findr-shortcut-emulator-risco-lightsys2-';
 const CACHE = PREFIX + self.__BUILD;

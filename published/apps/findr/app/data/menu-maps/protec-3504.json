@@ -318,10 +318,10 @@
       "label": "System Fault",
       "kind": "status",
       "order": 15,
-      "summary": "Separate latched system indicator in the manual; detailed clearing is not simulated.",
+      "summary": "Read the matching fictional status indication. No real equipment, diagnostics, clearing or configuration action is performed.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented status reference",
+      "simulationStatus": "implemented",
+      "access": "Fictional practice · no equipment connection",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -336,10 +336,10 @@
       "label": "Alarm Fault",
       "kind": "status",
       "order": 16,
-      "summary": "Monitored alarm circuit fault indication.",
+      "summary": "Read the matching fictional status indication. No real equipment, diagnostics, clearing or configuration action is performed.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented status reference",
+      "simulationStatus": "implemented",
+      "access": "Fictional practice · no equipment connection",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -372,10 +372,10 @@
       "label": "Aux Supply Fault",
       "kind": "status",
       "order": 18,
-      "summary": "Auxiliary supply fault indicator; no physical electrical diagnosis.",
+      "summary": "Read the matching fictional status indication. No real equipment, diagnostics, clearing or configuration action is performed.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented status reference",
+      "simulationStatus": "implemented",
+      "access": "Fictional practice · no equipment connection",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -408,10 +408,10 @@
       "label": "Alarms Disabled",
       "kind": "status",
       "order": 20,
-      "summary": "Documented output status, not an output action.",
+      "summary": "Documented output status, not an output action. Select the separate pre-existing status snapshot in the trainer.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented status reference",
+      "simulationStatus": "implemented",
+      "access": "Fictional status recognition",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -462,10 +462,10 @@
       "label": "Outputs Delayed",
       "kind": "status",
       "order": 23,
-      "summary": "Configured delay indicator; timing and output logic not simulated.",
+      "summary": "Configured delay indicator; timing and output logic not simulated. Select the separate pre-existing status snapshot in the trainer.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented status reference",
+      "simulationStatus": "implemented",
+      "access": "Fictional status recognition",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -878,12 +878,12 @@
       "id": "optional-controller",
       "parentId": null,
       "label": "Optional fire brigade controller",
-      "kind": "menu",
+      "kind": "status",
       "order": 46,
-      "summary": "Separate accessory, not the 3504 main fascia in FINDR.",
+      "summary": "Distinct optional 3500 family accessory from archived p13 Fig14.0, Australian-marked variant not assumed fitted to UK 3504. Two read-only fictional operated-lamp snapshots; all control buttons inert.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Source reference grouping, not a separate panel screen",
+      "simulationStatus": "implemented",
+      "access": "Local read-only illustration · no actual control",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -1056,12 +1056,15 @@
     }
   ],
   "coverage": {
-    "strategy": "Edition-pinned control and menu reference. 13 supported fictional practice destinations; everything else is explicitly reference-only, conditional or a source conflict.",
+    "strategy": "Edition-pinned control and menu reference. 19 supported fictional practice destinations; remaining nodes explicitly reference-only or conditional.",
     "mappedAreas": [
       "Four-zone access and paired indications",
       "Fictional visual lamp preview and acknowledgement",
       "User options and engineer setup reference",
-      "Optional brigade controller and records"
+      "Optional brigade controller and records",
+      "Additional model-specific fault snapshots and non-clearing acknowledgement.",
+      "Independent read-only status/diagnostic snapshots; no live engineering access or configuration.",
+      "Optional separately illustrated 3500 family fire brigade controller recognition, with inert controls and two existing operated-lamp examples, no UK fitted-variant claim."
     ],
     "excludedAreas": [
       "Real access codes",

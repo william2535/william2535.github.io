@@ -14,6 +14,14 @@ const multiFaults=[
   {stamp:'20-Nov 10:18',name:'Point fault',zone:'4',location:'Demo workshop',device:'Sample detector B'},
   {stamp:'20-Nov 10:21',name:'Loop wiring fault',zone:'2',location:'Demo office',device:'Sample loop 1',wiringLoop:1},
 ];
+const activeFireRecords=[
+ {stamp:'20-Nov 11:02',time:'11:02',zone:'2',location:'Demo office',device:'Fictional optical detector',address:'Loop 2 · S20'},
+ {stamp:'20-Nov 11:03',time:'11:03',zone:'2',location:'Demo office east',device:'Fictional optical detector',address:'Loop 2 · S22'},
+ {stamp:'20-Nov 11:05',time:'11:05',zone:'4',location:'Demo workshop',device:'Fictional manual call point',address:'Loop 1 · M52'},
+];
+const fireZones=[...new Set(activeFireRecords.map(f=>f.zone))];
+const visibleFires=s=>s.role!=='al2'?[activeFireRecords[0],activeFireRecords.at(-1)]:activeFireRecords;
+const fireReadout=s=>Boolean(s.fire&&(s.screen==='status'||s.screen.startsWith('fire-')));
 const activeFaults=s=>!s.fault?[]:s.multiFault?multiFaults:multiFaults.slice(0,1);
 const zonesInFault=s=>[...new Set(activeFaults(s).map(f=>f.zone))];
 const eventsFor = state => state.fault ? [...sampleEvents,...(state.multiFault?multiFaults.slice(1):[])] : sampleEvents.slice(0,-1);
@@ -27,16 +35,33 @@ const testMenu=['1: Zones','2: Auto High Test','3: Alarm Devices','4: LEDs','5: 
 const zones=['Demo office','Demo workshop'];
 // Selected system indicators from 997-670-000-2 §5.2.4. This reduced-motion trainer
 // steps through a subset; it does not reproduce backlight, rapid flashes or outputs.
-const ledSamples=['Fire','Fault','Pre-alarm','Test','System Fault','Technical Alarm','Day Mode'];
-const initialState=(role='al2')=>({role,benchRows:[],benchLoop:1,engCursor:0,tests:{},zone:1,testZone:1,choiceMain:0,choiceTest:0,tabReturn:'test-zones',screen:'status',fault:false,multiFault:false,faultChoice:0,faultIndex:0,faultZoneIndex:0,faultReturn:'fault-list',viewReturn:'status',cursor:0,choice:0,loop:1,device:'Sensor',digits:'',sample:0,more:false,spare:false,time:'1100',date:'201126',clockInput:'',clockError:false});
+// 997-670-000-2 PDF pp9,26. Steady, manually advanced visual sample,
+// distinct from the real automatically flashing test. No output controls.
+const ledSamples=['Fire','Fault','Disable','Test','Pre-alarm','System Fault','Delay Active','Alarm Fault/Disabled','Fire Protection Active','Fire Protection Fault/Disabled','Fire Output Active','Fire Output Fault/Disabled','Technical Alarm','Day Mode','Zone fire LEDs 1–32','Zone fire LEDs 33–64'];
+const redLamps=new Set(['Fire','Fire Protection Active','Fire Output Active']);
+const helpText={
+ status:['The LCD is the main status display.','Compare event summary and indicator lights.'],
+ main:['Use the arrows to highlight an available menu.','The numeric keys select the matching listed option.'],
+ view:['Choose an available fictional system readout.','Back returns to the preceding screen.'],
+ log:['Read the selected time-stamped event.','The tick key opens its record; Back returns.'],
+ device:['Read this fictional loop address.','Refresh samples; arrows browse the displayed data.'],
+ 'test-menu':['Choose an available visual training check.','The exercise does not operate physical equipment.'],
+ 'test-zones':['This is a fictional zone-check exercise.','Review the displayed zone and its recorded state.'],
+ 'test-tab':['Review tested and untested sample records.','Use Change Tabs to return to the menu.'],
+ 'fire-list':['Review displayed fictional fire records.','Available rows follow your selected practice role.'],
+ 'fire-zones':['The list groups recorded fires by zone.','The optional zone lamps support the LCD.'],
+ 'fault-list':['Review displayed fictional fault records.','Select for details; Back preserves the list position.'],
+ 'fault-zones':['The list groups displayed faults by zone.','Fault indication is on the general lamp and LCD.'],
+};
+const initialState=(role='al2')=>({role,benchRows:[],benchLoop:1,engCursor:0,tests:{},zone:1,testZone:1,choiceMain:0,choiceTest:0,tabReturn:'test-zones',screen:'status',fire:false,fireIndex:0,fireZoneIndex:0,fireReturn:'fire-list',fault:false,multiFault:false,faultChoice:0,faultIndex:0,faultZoneIndex:0,faultReturn:'fault-list',viewReturn:'status',cursor:0,choice:0,loop:1,device:'Sensor',digits:'',sample:0,more:false,spare:false,time:'1100',date:'201126',clockInput:'',clockError:false});
 const spareAddress=21;
 const demoDeviceKey=key=>key==='demo-add-spare'||key==='demo-remove-spare';
-const canChangeSpare=(s,key)=>!Object.keys(s.tests).length&&s.spare!==(key==='demo-add-spare');
+const canChangeSpare=(s,key)=>!s.fire&&!Object.keys(s.tests).length&&s.spare!==(key==='demo-add-spare');
 const configManual='https://www.notifier.es/documentacion/notifier/manuales/997-671-007-3_Configuration_PT.pdf';
 const getBench=s=>readPearlBench(s.benchRows,s.spare);
 const benchAction=k=>/^demo-pearl-(?:loop-[12]|fit-(?:sensor|module)|unfit-[12]-[SM][0-9]{1,3})$/.test(k);
 const benchAvailable=(s,k)=>{
- if(Object.keys(s.tests).length)return false;
+ if(s.fire||Object.keys(s.tests).length)return false;
  const rows=getBench(s);
  if(k.startsWith('demo-pearl-loop-'))return true;
  if(k.startsWith('demo-pearl-fit-'))return JSON.stringify(rows)!==JSON.stringify(fitPearlBench(rows,s.benchLoop,k.endsWith('sensor')?'Sensor':'Module'));
@@ -93,8 +118,14 @@ const validDate=value=>{
 };
 const move=(n,k,max)=>Math.max(0,Math.min(max,n+(k==='down'?1:-1)));
 function press(state,key) {
+  if(state.screen==='help'){
+    if(key==='help'||key==='back'){const {helpReturn,...prior}=state;return {...prior,screen:helpReturn};}
+    return state;
+  }
+  if(key==='help'&&state.role!=='al3'&&helpText[state.screen])
+    return {...state,screen:'help',helpReturn:state.screen};
   const role=roles.find(r=>key==='practice-role:'+r.id);
-  if(role&&role.id!==state.role) return {...state,role:role.id,screen:role.id==='al2'?'main':role.id==='al3'?'engineer':'status',choiceMain:0,engCursor:0,engNotice:''};
+  if(role&&role.id!==state.role) return {...state,role:role.id,screen:role.id==='al3'?'engineer':state.fire?'status':role.id==='al2'?'main':'status',choiceMain:0,engCursor:0,engNotice:''};
   if(benchAction(key)){
     if(!benchAvailable(state,key))return state;
     if(key.startsWith('demo-pearl-loop-'))return {...state,benchLoop:Number(key.at(-1))};
@@ -108,7 +139,36 @@ function press(state,key) {
     const added=key==='demo-add-spare';
     return {...state,spare:added,benchRows:readPearlBench([...getBench(state).filter(p=>p.id!=='2-S21'),...(added?[{loop:2,type:'Sensor',address:21,fitted:true,learned:true}]:[])]),sample:0,more:false};
   }
-  if(['demo-normal','demo-fault','demo-multi-fault'].includes(key))return {...initialState(state.role),tests:state.tests,spare:state.spare,benchRows:state.benchRows,benchLoop:state.benchLoop,time:state.time,date:state.date,fault:key!=='demo-normal',multiFault:key==='demo-multi-fault'};
+  if(['demo-normal','demo-fault','demo-multi-fault','demo-fire'].includes(key))return {...initialState(state.role),tests:state.tests,spare:state.spare,benchRows:state.benchRows,benchLoop:state.benchLoop,time:state.time,date:state.date,fire:key==='demo-fire',fault:key==='demo-fault'||key==='demo-multi-fault',multiFault:key==='demo-multi-fault'};
+  if(state.fire){
+    if(key==='change-tab'&&state.role==='al2'){
+      if(fireReadout(state))return {...state,screen:'main',choiceMain:0};
+      return {...state,screen:'status'};
+    }
+    if(fireReadout(state)){
+      const screen=state.screen,rows=visibleFires(state),entered=key==='select';
+      if(key==='show-more-zones')return {...state,screen:screen==='fire-zones'?'status':'fire-zones',fireZoneIndex:0};
+      if(key==='back')return {...state,screen:screen==='fire-detail'?state.fireReturn:screen==='fire-zone-detail'?'fire-zones':'status'};
+      if(screen==='status'&&entered)return {...state,screen:'fire-list',fireIndex:0};
+      if(screen==='fire-list'){
+        if(state.role==='al2'&&(key==='up'||key==='down'))return {...state,fireIndex:move(state.fireIndex,key,rows.length-1)};
+        if(entered)return {...state,screen:'fire-detail',fireReturn:'fire-list'};
+      }
+      if(screen==='fire-zones'){
+        if(state.role==='al2'&&(key==='up'||key==='down'))return {...state,fireZoneIndex:move(state.fireZoneIndex,key,fireZones.length-1)};
+        if(entered)return {...state,screen:'fire-zone-detail',fireIndex:rows.findIndex(r=>r.zone===fireZones[state.fireZoneIndex])};
+      }
+      if(screen==='fire-zone-detail'){
+        const filtered=rows.map((r,i)=>({r,i})).filter(a=>a.r.zone===fireZones[state.fireZoneIndex]);
+        if(state.role==='al2'&&(key==='up'||key==='down')){
+          const i=move(Math.max(0,filtered.findIndex(a=>a.i===state.fireIndex)),key,filtered.length-1);
+          return {...state,fireIndex:filtered[i].i};
+        }
+        if(entered)return {...state,screen:'fire-detail',fireReturn:'fire-zone-detail'};
+      }
+      return state;
+    }
+  }
   if(state.role==='al3')return pressEngineer(state,key);
   if(state.role!=='al2')return state;
   if(key==='open-main')return {...state,screen:'main',choiceMain:0};
@@ -236,22 +296,39 @@ function press(state,key) {
   return state;
 }
 
-function view(state) {
+function renderView(state) {
   const active=Object.keys(state.tests).map(Number);
   const tab=state.screen==='test-tab'?'TEST':'MENU';
   const indicators = [
     {label:'Test',active:active.length>0,color:'yellow'},
     {label:'Power',active:true,color:'green'},
     {label:'Fault',active:state.fault,color:'yellow',pattern:'flashing'},
-    {label:'Fire',active:false,color:'red'},
+    {label:'Fire',active:state.fire,color:'red'},
     {label:'Pre-alarm',active:false},
   ];
   const screen=state.screen;
+  if(screen==='help'){
+    const prior=renderView({...state,screen:state.helpReturn});
+    return {...prior,title:'Information · '+prior.title,lines:[...helpText[state.helpReturn],'i / × · return'],selectedRow:undefined,current:undefined,note:'FINDR context-sensitive practice guidance, not verbatim manufacturer help text. Your selected record and role are unchanged.'};
+  }
+  if(fireReadout(state)){
+    const rows=visibleFires(state),first=activeFireRecords[0],last=activeFireRecords.at(-1),r=rows[state.fireIndex]||rows[0];
+    const base={indicators,tab:'FIRE',menuAvailable:state.role==='al2',activeTest:active.length>0};
+    if(screen==='fire-list')return {...base,title:'Devices in FIRE',lines:rows.map(f=>f.device+' · Zone '+f.zone),selectedRow:state.fireIndex,note:state.role!=='al2'?'First/latest event recognition only; additional hidden records are not available.':'Fictional device list. Select a row to inspect the same record.'};
+    if(screen==='fire-zones')return {...base,title:'Zones in FIRE',lines:fireZones.map(z=>'Zone '+z+(state.role==='al2'?' · '+rows.filter(f=>f.zone===z).length+' records':'')),selectedRow:state.fireZoneIndex,note:'Fictional zone view; Level 2 can browse all records. × is the local trainer return.'};
+    if(screen==='fire-zone-detail'){
+      const z=fireZones[state.fireZoneIndex],filtered=rows.filter(f=>f.zone===z);
+      return {...base,title:'Zone '+z+' · FIRE',lines:filtered.map(f=>f.device+' · '+f.location),selectedRow:filtered.indexOf(r),note:'Read-only fictional records for this zone.'};
+    }
+    if(screen==='fire-detail')return {...base,title:'Fire device detail',lines:[r.device,'Zone '+r.zone+' · '+r.location,r.address,r.stamp],note:'Fictional record only. Back returns to the same list and selection.'};
+    return {...base,title:'Fire summary',lines:[fireZones.length+' ZONES · First Zone '+first.zone+' '+first.time+' · Latest Zone '+last.zone+' '+last.time,'First Zone in FIRE: Zone '+first.zone,'First Device in FIRE: '+first.device,'Show More Zones · Zones in FIRE','✓ · Devices in FIRE'],note:'Pre-existing fictional fire condition. Read-only summary and view keys; no outputs, reset, silence or buzzer activity.'};
+  }
   if(screen==='led-test'){
     const name=ledSamples[state.ledStep];
-    return {title:'LED Test',indicators:[{label:'Power',active:true,color:'green'},...ledSamples.map(label=>({label,active:label===name,color:label==='Fire'?'red':'yellow'}))],
+    return {title:'LED Test',indicators:[{label:'Power',active:true,color:'green'},...ledSamples.map(label=>({label,active:label===name,color:redLamps.has(label)?'red':'yellow'}))],
       lines:[name,'Sample indicator '+(state.ledStep+1)+' of '+ledSamples.length],
-      note:'Press ✓ to advance or × to stop. The real panel flashes indicators in sequence; this quiet visual demo uses steady lights. Power remains on and is not tested.'};
+      ...(state.ledStep>=14?{fireZones:Array.from({length:32},(_,i)=>String(i+1+(state.ledStep===15?32:0)))}:{}),
+      note:'Press ✓ to advance or × to stop. The real panel flashes indicators and keys in sequence; this quiet visual sample uses steady lamps and optional zone banks only. Power stays on.'};
   }
   if(screen==='clock-time'||screen==='clock-date'){
     const time=screen==='clock-time', separator=time?':':'/', width=time?4:6;
@@ -358,6 +435,11 @@ function view(state) {
   };
 }
 
+function view(state){
+ const v=renderView(state);
+ return state.fire?{...v,activeFire:true,fireZones}:v;
+}
+
 // 997-670-000-2 p32. A saved bench may occupy the normal unconfigured
 // example. Check that inventory once, then use the real adjacent keys.
 function resolveReport(id,state,title){
@@ -389,9 +471,11 @@ export const trainer = {
     url:'https://www.plpfire.co.uk/wp-content/uploads/2019/12/Notifier-Pearl-Fire-Control-Panel-User-Manual.pdf',
   },
   roles,
-  controlAvailable:(s,key)=>benchAction(key)?benchAvailable(s,key):demoDeviceKey(key)?canChangeSpare(s,key):key==='demo-pearl-detector'?s.screen==='test-tab'&&!s.tests[s.testZone]:key==='change-tab'?s.role==='al2'&&(s.fault||Object.keys(s.tests).length>0):key==='open-view'?s.role==='al2':true,
+  controlAvailable:(s,key)=>benchAction(key)?benchAvailable(s,key):demoDeviceKey(key)?canChangeSpare(s,key):key==='demo-pearl-detector'?s.screen==='test-tab'&&!s.tests[s.testZone]:key==='help'?s.screen==='help'||s.role!=='al3'&&Boolean(helpText[s.screen]):key==='show-more-zones'?fireReadout(s):key==='change-tab'?s.role==='al2'&&(s.fire||s.fault||Object.keys(s.tests).length>0):key==='open-view'?s.role==='al2':true,
   controls:[
     {id:'change-tab',label:'Change Tabs'},
+    {id:'help',label:'Information / context help'},
+    {id:'show-more-zones',label:'Show More Zones in Fire'},
     {id:'demo-pearl-detector',label:'Trigger this fictional detector',demo:true},
     {id:'up',label:'▲ Up'},
     {id:'down',label:'▼ Down'},
@@ -405,19 +489,26 @@ export const trainer = {
     {id:'demo-pearl-loop-2',label:'Target Loop 2',demo:true},
     {id:'demo-pearl-fit-sensor',label:'Fit demo OPAL detector',demo:true},
     {id:'demo-pearl-fit-module',label:'Fit demo OPAL module',demo:true},
+    {id:'demo-fire',label:'Load fictional active fire events',demo:true},
     {id:'demo-fault',label:'Simulate point fault',demo:true},
     {id:'demo-multi-fault',label:'Load multiple fictional faults',demo:true},
     {id:'demo-normal',label:'Load normal scenario',demo:true},
   ],
   workflows:[
+    {mapNode:'context-help',label:'Open and close context-sensitive information',description:'The physical i key opens local guidance for the currently visible supported display. Press i or × to return to the same fictional record. Wording is FINDR guidance, not a transcript of panel help.',pdfPage:5},
+    {mapNode:'display-tab-navigation',label:'Change between visible status and menu tabs',description:'In the fictional User role, load a fire or fault record, or an active fictional test; use the physical Change Tabs key to browse only the available displayed tabs.',pdfPage:8},
+    {mapNode:'status-leds',label:'Recognise all system indicators and optional zone banks',description:'The silent visual LED training sequence displays each system lamp in its fascia order, skips Power, and samples both optional fire-zone banks. No physical equipment, output or flashing is reproduced.',pdfPage:9},
+    {mapNode:'lcd-grey-screen',label:'Inspect the alternating pixel field',description:'Use the existing fictional LCD visual check to see the first grey alternating pixel field; Down inverts the pixels and Back cancels.',pdfPage:27},
+    {mapNode:'fire-tab',label:'Recognise the FIRE tab and first/latest zone events',description:'Choose the fictional fire scenario. Inspect first/latest zone and first-device summary. Use Show More Zones and the tick key to view the documented read-only lists. Level 1 shows only first/latest records; Level 2 permits full fictional browsing. No operation or alarm control.',pdfPage:10},
+    {mapNode:'fire-zone-summary',label:'Read fictional devices and zones in fire',description:'Use the physical left-side Show More Zones key or tick to view the sample list; select a fictional record to inspect location and address and return. No actual device or fire system is connected.',pdfPage:6},
     {mapNode:'pearl-auto-learn',label:'Learn fictional OPAL points',description:'The simulated Engineer workflow separates loop choice, scan type and whether missing points are removed. Compare the results for each loop.',pdfPage:18,sourceUrl:configManual+'#page=18'},
     {mapNode:'clock',label:'Set the fictional clock and date',description:'In User mode open Set Clock. Edit the time, then date using the keypad. The change is local to the simulator and does not rewrite historic events.',pdfPage:29},
     {mapNode:'buzzer',label:'Start and stop the silent buzzer check',description:'Start/End Tests → Buzzer shows a visual indicator for the rapid pulse. Back cancels. No sounder, physical buzzer or output is connected.',pdfPage:28},
     {mapNode:'device-status',label:'Check the add/remove result on the panel',description:'Fit fictional points, use the simulated Auto Learn workflow, then check their chosen loop, type and address in Device Status.',pdfPage:31},
     {mapNode:'zones',label:'Start, review and end a fictional zone walk test',description:'Choose User mode. Select 2 Start/End Tests, then 1 Zones. Choose a demo zone, press ✓ and use Change Tabs to see TEST. Return to MENU and press ✓ on the same zone to end it. Repeat separately for any other active zone.',pdfPage:23},
-    {mapNode:'leds',label:'Inspect the fascia indicator sequence',description:'Open Start/End Tests → LEDs. Press ✓ through the sample lamps or × to return. Power stays steady and is not among the lamps being tested; no outputs or buzzer operate.',pdfPage:26},
+    {mapNode:'leds',label:'Inspect the fascia indicator sequence',description:'Open Start/End Tests → LEDs. Press ✓ through the sample system lamps and optional zone banks or × to return. Power stays steady; no outputs or buzzer operate.',pdfPage:26},
     {mapNode:'lcd',label:'Compare both LCD test patterns',description:'Open Start/End Tests → LCD. Select starts the first fictional checker pattern; Down inverts it and Back returns to the Test Menu.',pdfPage:27},
-    {label:'Recognise the normal display',description:'Compare the normal status LCD and the front-panel indicators.',pdfPage:6},
+    {mapNode:'lcd-status',label:'Recognise the normal display',description:'Compare the normal status LCD and the front-panel indicators.',pdfPage:6},
     {label:'Read the fault summary',description:'Load a fictional point fault and compare the general Fault lamp with the affected zone shown on the LCD.',pdfPage:7},
     {mapNode:'historic-log',label:'Browse the historic log',description:'Open the sample View Status Menu, then use 1 or ✓ and scroll through the records.',pdfPage:30},
     {mapNode:'device-status',label:'Read a sample device',description:'View Status → 2 Device Status. Choose Loop 2, Sensors, address 20. Press * to refresh or Down for more details. Loop 1, Module 52 demonstrates CLIP.',pdfPage:31},

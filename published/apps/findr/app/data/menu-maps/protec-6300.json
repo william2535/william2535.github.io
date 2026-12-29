@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "profileId": "protec-6300",
   "title": "Protec Algo-Tec 6300",
-  "baseline": "93-518-18 · Issue 3 Rev 6",
-  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "baseline": "93-518-18 \u00b7 Issue 3 Rev 6",
+  "scope": "Algo-Tec 6300 software 4.54, 93-518-18 Issue 3 Rev 6. User fixture with no fitted printer; optional Walk Test explicitly configured. Earlier differently labelled fascia and 6500 retrofit not represented.",
   "panelModels": [
     "Protec Algo-Tec 6300"
   ],
@@ -13,7 +13,7 @@
       "id": "manual",
       "title": "Protec Algo-Tec 6300 operating documentation",
       "publisher": "Protec",
-      "edition": "93-518-18 · Issue 3 Rev 6",
+      "edition": "93-518-18 \u00b7 Issue 3 Rev 6",
       "url": "https://www.firequeen.co.uk/wp-content/uploads/2021/10/Protec-6300-User-Manual.pdf",
       "totalPdfPages": 28
     }
@@ -48,11 +48,17 @@
       "summary": "Open the User practice menu.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "User · offline practice",
+      "access": "User \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 14
+          "pdfPage": 8,
+          "printedPage": "8"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "9"
         }
       ]
     },
@@ -65,11 +71,12 @@
       "summary": "Open the documented Advanced Options branch.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "User · offline practice",
+      "access": "User \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 14
+          "pdfPage": 14,
+          "printedPage": "14"
         }
       ]
     },
@@ -85,11 +92,12 @@
         "event log"
       ],
       "simulationStatus": "implemented",
-      "access": "User · offline practice",
+      "access": "User \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 21
+          "pdfPage": 21,
+          "printedPage": "21"
         }
       ]
     },
@@ -102,11 +110,12 @@
       "summary": "Inspect fictional analogue values by loop, address block and channel.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "User · offline practice",
+      "access": "User \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 22
+          "pdfPage": 22,
+          "printedPage": "22"
         }
       ]
     },
@@ -122,11 +131,12 @@
         "address text"
       ],
       "simulationStatus": "implemented",
-      "access": "User · offline practice",
+      "access": "User \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 22
+          "pdfPage": 22,
+          "printedPage": "22"
         }
       ]
     },
@@ -139,32 +149,705 @@
       "summary": "Start and finish a silent fictional zone walk test only in the configured practice scenario.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "User · offline practice",
+      "access": "User \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 23
+          "pdfPage": 23,
+          "printedPage": "23"
         }
       ],
       "conditions": [
         "Only shown when configured for this panel; select the configured FINDR practice scenario."
       ]
+    },
+    {
+      "id": "normal",
+      "parentId": null,
+      "label": "System normal / status display",
+      "kind": "status",
+      "order": 7,
+      "summary": "Read the fictional site banner, date and current demo status.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 6,
+          "printedPage": "6"
+        }
+      ]
+    },
+    {
+      "id": "faults",
+      "parentId": "main",
+      "label": "View Faults",
+      "kind": "status",
+      "order": 8,
+      "summary": "Browse fictional active fault records without changing them.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "9"
+        }
+      ]
+    },
+    {
+      "id": "print-pending",
+      "parentId": "main",
+      "label": "Print Pending Events",
+      "kind": "status",
+      "order": 9,
+      "summary": "Only present if a printer is fitted and there are pending events; not simulated. Optional FINDR-only local preview; no printer, threshold diagnosis, pending-state updates or hardware actions.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Optional fictional printer fixture",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "9"
+        }
+      ],
+      "conditions": [
+        "Optional fitted printer and unprinted events."
+      ]
+    },
+    {
+      "id": "disablements",
+      "parentId": "main",
+      "label": "View Disablements",
+      "kind": "status",
+      "order": 10,
+      "summary": "Read existing fictional disablements or an empty list; no isolation or normalization is available.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "9"
+        }
+      ]
+    },
+    {
+      "id": "clock",
+      "parentId": "main",
+      "label": "Set Up Time",
+      "kind": "menu",
+      "order": 11,
+      "summary": "Session-only fictional date/time editor. Saved training time appears in normal display; historical records, host time, hardware and network unchanged.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional User practice only",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "clear-fault",
+      "parentId": "main",
+      "label": "Clear System Fault / Change",
+      "kind": "command",
+      "order": 12,
+      "summary": "Manufacturer-documented menu label; not simulated in this build.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": "13"
+        }
+      ]
+    },
+    {
+      "id": "isolation",
+      "parentId": "main",
+      "label": "Isolation Menus",
+      "kind": "menu",
+      "order": 13,
+      "summary": "Fictional read-only menu recognition and conditional existing-record views only. All changes and optional live controls unavailable.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional read-only practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 8,
+          "printedPage": "8"
+        }
+      ]
+    },
+    {
+      "id": "isolate-address",
+      "parentId": "isolation",
+      "label": "Isolate Address",
+      "kind": "command",
+      "order": 14,
+      "summary": "Manufacturer-documented menu label; not simulated in this build.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "view-isolated-address",
+      "parentId": "isolation",
+      "label": "View Addresses Isolated",
+      "kind": "status",
+      "order": 15,
+      "summary": "Conditional fictional existing-address viewer, opens only when an address record is present, browse and return. No changes.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional read-only practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
+    },
+    {
+      "id": "isolate-zone",
+      "parentId": "isolation",
+      "label": "Isolate Zone",
+      "kind": "command",
+      "order": 16,
+      "summary": "Manufacturer-documented menu label; not simulated in this build.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 11,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "view-isolated-zone",
+      "parentId": "isolation",
+      "label": "View Zones Isolated",
+      "kind": "status",
+      "order": 17,
+      "summary": "Conditional fictional existing-zone viewer, opens only when a zone record is present, browse and return. No changes.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional read-only practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 11,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "output-delay",
+      "parentId": "isolation",
+      "label": "Output Delay(s)",
+      "kind": "command",
+      "order": 18,
+      "summary": "Manufacturer-documented menu label; not simulated in this build.",
+      "aliases": [],
+      "simulationStatus": "conditional",
+      "access": "Documented reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 11,
+          "printedPage": "11"
+        }
+      ],
+      "conditions": [
+        "Shown only if delays are configured."
+      ]
+    },
+    {
+      "id": "normalise",
+      "parentId": "isolation",
+      "label": "Normalise Disablements",
+      "kind": "command",
+      "order": 19,
+      "summary": "Manufacturer-documented menu label; not simulated in this build.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 12,
+          "printedPage": "12"
+        }
+      ]
+    },
+    {
+      "id": "fire-link",
+      "parentId": "isolation",
+      "label": "Fire Link Disablement",
+      "kind": "command",
+      "order": 20,
+      "summary": "Manufacturer-documented menu label; not simulated in this build.",
+      "aliases": [],
+      "simulationStatus": "conditional",
+      "access": "Documented reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 12,
+          "printedPage": "12"
+        }
+      ],
+      "conditions": [
+        "Unavailable where the facility is provided by a keyswitch."
+      ]
+    },
+    {
+      "id": "printer",
+      "parentId": "advanced",
+      "label": "Printer Menus",
+      "kind": "menu",
+      "order": 21,
+      "summary": "This sample is configured without a printer. Optional FINDR-only local preview; no printer, threshold diagnosis, pending-state updates or hardware actions.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Optional fictional printer fixture",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 14,
+          "printedPage": "14"
+        }
+      ],
+      "conditions": [
+        "Printer installed and commissioned."
+      ]
+    },
+    {
+      "id": "print-analogue",
+      "parentId": "printer",
+      "label": "Analogue Values",
+      "kind": "status",
+      "order": 22,
+      "summary": "Manufacturer-documented menu label; not simulated in this build. Optional FINDR-only local preview; no printer, threshold diagnosis, pending-state updates or hardware actions.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Optional fictional printer fixture",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 15,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "print-limits",
+      "parentId": "printer",
+      "label": "Analogue Values Outside Limits",
+      "kind": "status",
+      "order": 23,
+      "summary": "Manufacturer-documented menu label; not simulated in this build. Optional FINDR-only local preview; no printer, threshold diagnosis, pending-state updates or hardware actions.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Optional fictional printer fixture",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "print-events",
+      "parentId": "printer",
+      "label": "Event Log",
+      "kind": "status",
+      "order": 24,
+      "summary": "Manufacturer-documented menu label; not simulated in this build. Optional FINDR-only local preview; no printer, threshold diagnosis, pending-state updates or hardware actions.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Optional fictional printer fixture",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ]
+    },
+    {
+      "id": "print-active",
+      "parentId": "printer",
+      "label": "Active Events",
+      "kind": "status",
+      "order": 25,
+      "summary": "Manufacturer-documented menu label; not simulated in this build. Optional FINDR-only local preview; no printer, threshold diagnosis, pending-state updates or hardware actions.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Optional fictional printer fixture",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "17"
+        }
+      ]
+    },
+    {
+      "id": "print-devices",
+      "parentId": "printer",
+      "label": "Device Data",
+      "kind": "status",
+      "order": 26,
+      "summary": "Manufacturer-documented menu label; not simulated in this build. Optional FINDR-only local preview; no printer, threshold diagnosis, pending-state updates or hardware actions.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Optional fictional printer fixture",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "print-matrix",
+      "parentId": "printer",
+      "label": "Program Matrix",
+      "kind": "command",
+      "order": 27,
+      "summary": "Manufacturer-documented menu label; not simulated in this build.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "print-delay",
+      "parentId": "printer",
+      "label": "Delay Data",
+      "kind": "command",
+      "order": 28,
+      "summary": "Manufacturer-documented menu label; not simulated in this build.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "abort-print",
+      "parentId": "printer",
+      "label": "Abort Printout",
+      "kind": "command",
+      "order": 29,
+      "summary": "Manufacturer-documented menu label; not simulated in this build.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "count",
+      "parentId": "history",
+      "label": "Event counts \u00b7 No reset",
+      "kind": "status",
+      "order": 30,
+      "summary": "The sample counter remains unchanged; only the No path is active.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 21,
+          "printedPage": "21"
+        }
+      ]
+    },
+    {
+      "id": "history-filter",
+      "parentId": "history",
+      "label": "Event view selection",
+      "kind": "selection",
+      "order": 31,
+      "summary": "Choose All Events or Faults Only in the configured fictional active-fault view.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 21,
+          "printedPage": "21"
+        }
+      ]
+    },
+    {
+      "id": "history-detail",
+      "parentId": "history",
+      "label": "Address or location detail",
+      "kind": "status",
+      "order": 32,
+      "summary": "Switch between existing synthetic event address and location.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 21,
+          "printedPage": "21"
+        }
+      ]
+    },
+    {
+      "id": "analogue-fields",
+      "parentId": "analogue",
+      "label": "Loop / address block / channel / time average",
+      "kind": "selection",
+      "order": 33,
+      "summary": "Browse four supported fictional fields.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "text-fields",
+      "parentId": "view-text",
+      "label": "Loop and address text selection",
+      "kind": "selection",
+      "order": 34,
+      "summary": "Select and browse stored fictional location labels.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "exchange",
+      "parentId": "advanced",
+      "label": "Exchange Devices",
+      "kind": "command",
+      "order": 35,
+      "summary": "Manufacturer-documented menu label; not simulated in this build.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "24"
+        }
+      ]
+    },
+    {
+      "id": "rvav",
+      "parentId": "advanced",
+      "label": "RVAV",
+      "kind": "command",
+      "order": 36,
+      "summary": "Manufacturer-documented menu label; not simulated in this build.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 14,
+          "printedPage": "14"
+        }
+      ]
+    },
+    {
+      "id": "disable-outputs",
+      "parentId": "advanced",
+      "label": "Disable Outputs",
+      "kind": "command",
+      "order": 37,
+      "summary": "Manufacturer-documented menu label; not simulated in this build.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "lamp-test",
+      "parentId": "advanced",
+      "label": "Lamp Test",
+      "kind": "command",
+      "order": 38,
+      "summary": "Silent two-phase local LCD and indicator preview; returns automatically.",
+      "aliases": [
+        "indicator test",
+        "display test"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "walk-off",
+      "parentId": "walk-test",
+      "label": "OFF / return from fictional walk test",
+      "kind": "command",
+      "order": 39,
+      "summary": "Existing fictional test status clears on OFF; no actual output or equipment interaction.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "high",
+      "parentId": "advanced",
+      "label": "Enter High Security",
+      "kind": "menu",
+      "order": 40,
+      "summary": "Role marked as engineer reference only; no access-code or exchange actions.",
+      "aliases": [],
+      "simulationStatus": "conditional",
+      "access": "Documented reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 14,
+          "printedPage": "14"
+        }
+      ],
+      "conditions": [
+        "Servicing engineer context only."
+      ]
+    },
+    {
+      "id": "active-fire-display",
+      "parentId": "normal",
+      "label": "Active fire status display",
+      "kind": "status",
+      "order": 41,
+      "summary": "Read-only fictitious pre-existing fire record numbering, zone, loop, address and location text; separate FINDR examples, not real control. Actual fire status returns after leaving read-only menus. Source p6 and p9.",
+      "aliases": [
+        "fire display",
+        "current fire",
+        "fire event location"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Fictional status recognition, User menu support",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 6,
+          "printedPage": "6"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "9"
+        }
+      ]
     }
   ],
   "coverage": {
-    "strategy": "Index only the routes supported and confirmed for this model.",
+    "strategy": "Map the documented 4.54 main/advanced/isolation/printer structure, while implementing only verified fictional practice paths.",
     "mappedAreas": [
-      "Main Menu",
-      "Advanced Options",
-      "Display Event Log",
-      "Read Analogue Data",
-      "View Text",
-      "Walk Test"
+      "User main status and read-only view branches",
+      "Advanced history/analogue/text, local visual test and configured fictional walk test",
+      "Active fire records and read-only return to recorded fire display",
+      "Source-specific session-only fictional clock and date editor",
+      "Optional printer and pending fixture; local current, event, analogue and device reports"
     ],
     "excludedAreas": [
-      "Unverified variants and functions outside this fictional practice scope."
+      "Live access codes, physical device exchange, output changes and isolation, real printing",
+      "Earlier keypad variants and 6500 upgrade firmware"
     ],
-    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+    "confidence": "Archived manufacturer source and offline transition tests. Hardware validation not claimed."
   },
-  "gaps": []
+  "gaps": [
+    {
+      "id": "hardware",
+      "title": "Verify exact 4.54 panel display and optional controls",
+      "priority": "high",
+      "question": "Which options are installed/configured on the photographed unit?",
+      "reason": "Manual includes printer, delays and conditional walkthrough options.",
+      "neededEvidence": "Exact authorised panel or bench screen recording with model/firmware and optional configuration.",
+      "affectedNodeIds": [
+        "printer",
+        "isolation",
+        "walk-test",
+        "high"
+      ]
+    }
+  ]
 }

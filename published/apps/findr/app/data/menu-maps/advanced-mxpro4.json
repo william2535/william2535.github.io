@@ -1997,15 +1997,20 @@
       "label": "Print",
       "kind": "menu",
       "order": 108,
-      "simulationStatus": "reference-only",
-      "summary": "Optional main-menu printer options.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Optional main-menu printer options. Actual documented direct Print menu and local report recognition; no real printer or hardware operation.",
+      "access": "Optional fictional printer fixture · local report preview only",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "operator",
           "pdfPage": 34,
           "printedPage": "34"
+        },
+        {
+          "sourceId": "operator",
+          "pdfPage": 18,
+          "printedPage": "18"
         }
       ]
     },
@@ -2013,11 +2018,11 @@
       "id": "operator-print-inputs",
       "parentId": "operator-print",
       "label": "Inputs",
-      "kind": "reference",
+      "kind": "status",
       "order": 109,
-      "simulationStatus": "reference-only",
-      "summary": "Input status report.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Input status report. Actual documented direct Print menu and local report recognition; no real printer or hardware operation.",
+      "access": "Optional fictional printer fixture · local report preview only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -2031,11 +2036,11 @@
       "id": "operator-print-outputs",
       "parentId": "operator-print",
       "label": "Outputs",
-      "kind": "reference",
+      "kind": "status",
       "order": 110,
-      "simulationStatus": "reference-only",
-      "summary": "Output status report.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Output status report. Actual documented direct Print menu and local report recognition; no real printer or hardware operation.",
+      "access": "Optional fictional printer fixture · local report preview only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -2049,11 +2054,11 @@
       "id": "operator-print-faults",
       "parentId": "operator-print",
       "label": "Faults",
-      "kind": "reference",
+      "kind": "status",
       "order": 111,
-      "simulationStatus": "reference-only",
-      "summary": "Fault status report.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Fault status report. Actual documented direct Print menu and local report recognition; no real printer or hardware operation.",
+      "access": "Optional fictional printer fixture · local report preview only",
       "aliases": [],
       "sourceRefs": [
         {
@@ -2067,17 +2072,22 @@
       "id": "operator-print-disabled",
       "parentId": "operator-print",
       "label": "Disabled",
-      "kind": "reference",
+      "kind": "status",
       "order": 112,
-      "simulationStatus": "reference-only",
-      "summary": "Disablement report.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Disablement report. Actual documented direct Print menu and local report recognition; no real printer or hardware operation.",
+      "access": "Optional fictional printer fixture · local report preview only",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "operator",
           "pdfPage": 35,
           "printedPage": "35"
+        },
+        {
+          "sourceId": "operator",
+          "pdfPage": 36,
+          "printedPage": "36"
         }
       ]
     },
@@ -2085,11 +2095,11 @@
       "id": "operator-print-log",
       "parentId": "operator-print",
       "label": "Log",
-      "kind": "reference",
+      "kind": "status",
       "order": 113,
-      "simulationStatus": "reference-only",
-      "summary": "Event-log report category.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Event-log report category. Actual documented direct Print menu and local report recognition; no real printer or hardware operation.",
+      "access": "Optional fictional printer fixture · local report preview only",
       "aliases": [],
       "sourceRefs": [
         {

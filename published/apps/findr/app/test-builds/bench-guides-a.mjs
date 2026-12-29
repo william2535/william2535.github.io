@@ -77,7 +77,7 @@ export const benchA={
   ['Open the walk test','digit-2','zones circuits test']
  ],
  'protec-6300':[
-  ['Find the walk test','menu previous previous select previous previous select','advanced options test zones'],
+  ['Find the walk test','menu previous previous select previous select','advanced options test zones'],
   ['Read the event log','menu previous previous select select select select','events history faults'],
   ['Read analogue values','menu previous previous select next select','data loop device address']
  ],

@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "profileId": "protec-6100",
   "title": "Protec Algo-Tec 6100",
-  "baseline": "N93-571-87 · Issue 5",
-  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "baseline": "N93-571-87 Issue 5 (2019) \u00b7 N93-572-88 Issue 12 (2020)",
+  "scope": "UK single-loop 6100. User and fictional engineer routes from distinct archived manufacturer editions. Not current firmware parity.",
   "panelModels": [
     "Protec Algo-Tec 6100"
   ],
@@ -13,9 +13,18 @@
       "id": "manual",
       "title": "Protec Algo-Tec 6100 operating documentation",
       "publisher": "Protec",
-      "edition": "N93-571-87 · Issue 5",
+      "edition": "N93-571-87 \u00b7 Issue 5",
       "url": "https://www.manualslib.com/manual/1853879/Protec-6100.html",
       "totalPdfPages": 34,
+      "pageQuery": true
+    },
+    {
+      "id": "install",
+      "title": "6100 Installation and Commissioning Manual",
+      "publisher": "Protec Fire Detection plc",
+      "edition": "N93-572-88 Issue 12 NH (2020)",
+      "url": "https://www.manualslib.com/manual/1947399/Protec-6100.html",
+      "totalPdfPages": 52,
       "pageQuery": true
     }
   ],
@@ -46,14 +55,15 @@
       "label": "User menu",
       "kind": "menu",
       "order": 1,
-      "summary": "Browse the supported choices in the local demonstration.",
+      "summary": "Open the standard fictional authorised user menu and cycle choices with the physical navigation controls.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Authorised user · offline practice",
+      "access": "Authorised user \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 17
+          "pdfPage": 17,
+          "printedPage": "17"
         }
       ]
     },
@@ -66,11 +76,12 @@
       "summary": "Open the fictional zone selection.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Authorised user · offline practice",
+      "access": "Authorised user \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 20
+          "pdfPage": 20,
+          "printedPage": "20"
         }
       ]
     },
@@ -83,62 +94,814 @@
       "summary": "Start or clear a silent fictional walk test for the selected practice zone.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Authorised user · offline practice",
+      "access": "Authorised user \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 20
+          "pdfPage": 20,
+          "printedPage": "20"
         }
       ]
     },
     {
       "id": "fire-log",
-      "parentId": null,
+      "parentId": "user-menu",
       "label": "Fire Event Log",
       "kind": "status",
       "order": 4,
-      "summary": "Use the FINDR sample shortcut to browse historical fire examples.",
+      "summary": "Open the existing fictional history from the panel User menu; records are read-only.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Authorised user · offline practice",
+      "access": "Authorised user \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 22
+          "pdfPage": 22,
+          "printedPage": "22"
         }
       ]
     },
     {
       "id": "general-log",
-      "parentId": null,
+      "parentId": "user-menu",
       "label": "General Event Log",
       "kind": "status",
       "order": 5,
-      "summary": "Use the FINDR sample shortcut to browse fictional general events.",
+      "summary": "Open the existing fictional history from the panel User menu; records are read-only.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Authorised user · offline practice",
+      "access": "Authorised user \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 23
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "status",
+      "parentId": null,
+      "label": "System normal / condition display",
+      "kind": "status",
+      "order": 6,
+      "summary": "Read the fictional panel condition, with no connection or output changes.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 15,
+          "printedPage": "15"
+        }
+      ]
+    },
+    {
+      "id": "fire-detail",
+      "parentId": "status",
+      "label": "Fire device detail",
+      "kind": "status",
+      "order": 7,
+      "summary": "Browse the two fictional fire devices without commanding the panel.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 16,
+          "printedPage": "16"
+        }
+      ]
+    },
+    {
+      "id": "faults",
+      "parentId": "user-menu",
+      "label": "View Faults",
+      "kind": "status",
+      "order": 8,
+      "summary": "Open sample fault records, browse and rotate the time/location/zone text.",
+      "aliases": [
+        "current faults"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "disablements",
+      "parentId": "user-menu",
+      "label": "View Disablements",
+      "kind": "status",
+      "order": 9,
+      "summary": "Open existing sample disablements, including an empty view; changes remain blocked.",
+      "aliases": [
+        "current disablements"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "clear-fault",
+      "parentId": "user-menu",
+      "label": "Clear System Faults",
+      "kind": "command",
+      "order": 10,
+      "summary": "Documented clearing route remains unimplemented.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "lamp-test",
+      "parentId": "user-menu",
+      "label": "Test Indications",
+      "kind": "command",
+      "order": 11,
+      "summary": "Fictional five-second silent visual indicator and LCD check returns to the same menu.",
+      "aliases": [
+        "lamp test",
+        "display test"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "disabled-zone",
+      "parentId": "zone-options",
+      "label": "Disabled",
+      "kind": "setting",
+      "order": 12,
+      "summary": "The existing fictional walk-test fixture does not permit changing Disabled.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": "20"
+        }
+      ]
+    },
+    {
+      "id": "disable-options",
+      "parentId": "user-menu",
+      "label": "Disable Options",
+      "kind": "menu",
+      "order": 13,
+      "summary": "Manufacturer-documented menu label; not simulated in this build.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Documented reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 21,
+          "printedPage": "21"
+        }
+      ]
+    },
+    {
+      "id": "clock",
+      "parentId": "user-menu",
+      "label": "Set Date and Time",
+      "kind": "menu",
+      "order": 14,
+      "summary": "Session-only fictional date/time editor. Saved training time appears in normal display; historical records, host time, hardware and network unchanged.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional User practice only",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 21,
+          "printedPage": "21"
+        }
+      ]
+    },
+    {
+      "id": "alarm-count",
+      "parentId": "user-menu",
+      "label": "View Alarm Count",
+      "kind": "status",
+      "order": 15,
+      "summary": "Inspect the fictional total; count never resets.",
+      "aliases": [
+        "alarm counter"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 22,
+          "printedPage": "22"
+        }
+      ]
+    },
+    {
+      "id": "exit-menu",
+      "parentId": "user-menu",
+      "label": "Exit Menu",
+      "kind": "command",
+      "order": 16,
+      "summary": "Return to the example condition without changing its records.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "engineer-menu",
+      "parentId": null,
+      "label": "Engineer menu (Access Level 3)",
+      "kind": "menu",
+      "order": 17,
+      "summary": "Fictional role selector opens the documented engineer menu; no real access code is accepted.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 29,
+          "printedPage": "29"
+        }
+      ]
+    },
+    {
+      "id": "log-loop",
+      "parentId": "engineer-menu",
+      "label": "Log Loop Devices",
+      "kind": "command",
+      "order": 18,
+      "summary": "Manufacturer-documented menu label; not simulated in this build.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Engineer reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 31,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "program-address",
+      "parentId": "engineer-menu",
+      "label": "Program Address Data",
+      "kind": "menu",
+      "order": 19,
+      "summary": "Existing fictional spare allocation and guarded confirmation; no change to other addresses or equipment.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional Engineer role only",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 32,
+          "printedPage": "32"
+        },
+        {
+          "sourceId": "install",
+          "pdfPage": 33,
+          "printedPage": "33"
+        }
+      ]
+    },
+    {
+      "id": "exchange",
+      "parentId": "engineer-menu",
+      "label": "Exchange Devices",
+      "kind": "command",
+      "order": 20,
+      "summary": "Manufacturer-documented menu label; not simulated in this build.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Engineer reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 34,
+          "printedPage": "34"
+        }
+      ]
+    },
+    {
+      "id": "disable-device",
+      "parentId": "engineer-menu",
+      "label": "Disable a device",
+      "kind": "command",
+      "order": 21,
+      "summary": "Manufacturer-documented menu label; not simulated in this build.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Engineer reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 35,
+          "printedPage": "35"
+        }
+      ]
+    },
+    {
+      "id": "rvav",
+      "parentId": "engineer-menu",
+      "label": "Device RVAV",
+      "kind": "command",
+      "order": 22,
+      "summary": "Manufacturer-documented menu label; not simulated in this build.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Engineer reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 36,
+          "printedPage": "36"
+        }
+      ]
+    },
+    {
+      "id": "edit-device-text",
+      "parentId": "engineer-menu",
+      "label": "Edit Device Text",
+      "kind": "command",
+      "order": 23,
+      "summary": "Manufacturer-documented menu label; not simulated in this build.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Engineer reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 37,
+          "printedPage": "37"
+        }
+      ]
+    },
+    {
+      "id": "edit-zone-text",
+      "parentId": "engineer-menu",
+      "label": "Edit Zone Text",
+      "kind": "command",
+      "order": 24,
+      "summary": "Manufacturer-documented menu label; not simulated in this build.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Engineer reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 37,
+          "printedPage": "37"
+        }
+      ]
+    },
+    {
+      "id": "clear-fire-log",
+      "parentId": "engineer-menu",
+      "label": "Clear Fire Event Log",
+      "kind": "command",
+      "order": 25,
+      "summary": "Manufacturer-documented menu label; not simulated in this build.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Engineer reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 38,
+          "printedPage": "38"
+        }
+      ]
+    },
+    {
+      "id": "clear-general-log",
+      "parentId": "engineer-menu",
+      "label": "Clear General Event Log",
+      "kind": "command",
+      "order": 26,
+      "summary": "Manufacturer-documented menu label; not simulated in this build.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Engineer reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 38,
+          "printedPage": "38"
+        }
+      ]
+    },
+    {
+      "id": "device-data",
+      "parentId": "engineer-menu",
+      "label": "Display Loop Device Data",
+      "kind": "menu",
+      "order": 27,
+      "summary": "Two synthetic addresses; five read-only report pages. Counter resets blocked.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional Engineer role only",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 39,
+          "printedPage": "39"
+        },
+        {
+          "sourceId": "install",
+          "pdfPage": 40,
+          "printedPage": "40"
+        }
+      ]
+    },
+    {
+      "id": "diagnostic-data",
+      "parentId": "engineer-menu",
+      "label": "Display Diagnostic Data",
+      "kind": "menu",
+      "order": 28,
+      "summary": "Three synthetic field reports; no real diagnosis and no reset of counters.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional Engineer role only",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 41,
+          "printedPage": "41"
+        }
+      ]
+    },
+    {
+      "id": "panel-details",
+      "parentId": "engineer-menu",
+      "label": "Display Panel Details",
+      "kind": "status",
+      "order": 29,
+      "summary": "Read the synthetic software, serial and site-file fields.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional Engineer role only",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 42,
+          "printedPage": "42"
+        }
+      ]
+    },
+    {
+      "id": "usb",
+      "parentId": "engineer-menu",
+      "label": "Connect to PC Using USB",
+      "kind": "command",
+      "order": 30,
+      "summary": "Manufacturer-documented menu label; not simulated in this build.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Engineer reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 43,
+          "printedPage": "43"
+        }
+      ]
+    },
+    {
+      "id": "restart",
+      "parentId": "engineer-menu",
+      "label": "Restart System",
+      "kind": "command",
+      "order": 31,
+      "summary": "Manufacturer-documented menu label; not simulated in this build.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Engineer reference \u00b7 not interactive",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 43,
+          "printedPage": "43"
+        }
+      ]
+    },
+    {
+      "id": "device-state",
+      "parentId": "device-data",
+      "label": "Device identity and state",
+      "kind": "status",
+      "order": 32,
+      "summary": "Read-only fictional report fields; no hardware or counter/configuration changes.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 39,
+          "printedPage": "39"
+        }
+      ]
+    },
+    {
+      "id": "device-analogue",
+      "parentId": "device-data",
+      "label": "Current and time-averaged sample channel values",
+      "kind": "status",
+      "order": 33,
+      "summary": "Read-only fictional report fields; no hardware or counter/configuration changes.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 39,
+          "printedPage": "39"
+        }
+      ]
+    },
+    {
+      "id": "device-missed",
+      "parentId": "device-data",
+      "label": "Missed scans and device setup readout",
+      "kind": "status",
+      "order": 34,
+      "summary": "Read-only fictional report fields; no hardware or counter/configuration changes.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 39,
+          "printedPage": "39"
+        }
+      ]
+    },
+    {
+      "id": "device-program",
+      "parentId": "device-data",
+      "label": "Input/output group and volume readout",
+      "kind": "status",
+      "order": 35,
+      "summary": "Read-only fictional report fields; no hardware or counter/configuration changes.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 40,
+          "printedPage": "40"
+        }
+      ]
+    },
+    {
+      "id": "device-sensitivity",
+      "parentId": "device-data",
+      "label": "Day/night sensitivity and class readout",
+      "kind": "status",
+      "order": 36,
+      "summary": "Read-only fictional report fields; no hardware or counter/configuration changes.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 40,
+          "printedPage": "40"
+        }
+      ]
+    },
+    {
+      "id": "psu-data",
+      "parentId": "diagnostic-data",
+      "label": "Power supply data",
+      "kind": "status",
+      "order": 37,
+      "summary": "Display fictional report fields without resetting values.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 41,
+          "printedPage": "41"
+        }
+      ]
+    },
+    {
+      "id": "aux-data",
+      "parentId": "diagnostic-data",
+      "label": "Auxiliary data",
+      "kind": "status",
+      "order": 38,
+      "summary": "Display fictional report fields without resetting values.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 41,
+          "printedPage": "41"
+        }
+      ]
+    },
+    {
+      "id": "loop-data",
+      "parentId": "diagnostic-data",
+      "label": "Loop data",
+      "kind": "status",
+      "order": 39,
+      "summary": "Display fictional report fields without resetting values.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 41,
+          "printedPage": "41"
+        }
+      ]
+    },
+    {
+      "id": "save-address",
+      "parentId": "program-address",
+      "label": "Confirm fictional spare update",
+      "kind": "command",
+      "order": 40,
+      "summary": "Existing guard displays a confirmation for one synthetic spare only.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Fictional offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 33,
+          "printedPage": "33"
+        }
+      ]
+    },
+    {
+      "id": "startup-fault-recognition",
+      "parentId": "status",
+      "label": "Startup fault recognition",
+      "kind": "status",
+      "order": 41,
+      "simulationStatus": "implemented",
+      "summary": "Read separate existing fictional panel reset and battery fault records, including logical panel-level indicators. No reset or clearing.",
+      "access": "Fictional read-only practice",
+      "aliases": [
+        "startup faults"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 44,
+          "printedPage": "44"
+        },
+        {
+          "sourceId": "install",
+          "pdfPage": 50,
+          "printedPage": "50"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 12,
+          "printedPage": "12"
+        }
+      ]
+    },
+    {
+      "id": "loop-discovery-preview",
+      "parentId": "engineer-menu",
+      "label": "Fictional loop discovery preview",
+      "kind": "status",
+      "order": 42,
+      "simulationStatus": "implemented",
+      "summary": "Independent manual-step preview of documented logging and mapping display stages, synthetic success/failure and counts, no actual operation. Real Log Loop Devices command remains reference-only.",
+      "access": "Fictional Engineer read-only preview",
+      "aliases": [
+        "mapping stage",
+        "logging stage"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 30,
+          "printedPage": "30"
+        },
+        {
+          "sourceId": "install",
+          "pdfPage": 31,
+          "printedPage": "31"
+        }
+      ]
+    },
+    {
+      "id": "configured-point-review",
+      "parentId": "program-address",
+      "label": "Configured point review",
+      "kind": "status",
+      "order": 43,
+      "simulationStatus": "implemented",
+      "summary": "Read-only fictional address/serial and device parameter label pages. Committed sample spare appears in device-data report; declined or cancelled edits do not alter it. Only the pre-existing demo spare allocation can change.",
+      "access": "Fictional Engineer practice",
+      "aliases": [
+        "address data review",
+        "configured points"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "install",
+          "pdfPage": 32,
+          "printedPage": "32"
+        },
+        {
+          "sourceId": "install",
+          "pdfPage": 33,
+          "printedPage": "33"
+        },
+        {
+          "sourceId": "install",
+          "pdfPage": 39,
+          "printedPage": "39"
         }
       ]
     }
   ],
   "coverage": {
-    "strategy": "Index only the routes supported and confirmed for this model.",
+    "strategy": "Index documented user and engineer menu labels for these editions; status nodes marked implemented only when accessible in the offline trainer.",
     "mappedAreas": [
-      "User menu",
-      "Zone Options",
-      "Testing",
-      "Fire Event Log",
-      "General Event Log"
+      "Standard user menu, current records, history, counts, lamp preview and silent fictional zone test",
+      "Engineer branch, one existing fictional training spare and three newly implemented read-only engineer reports",
+      "Source-specific session-only fictional clock and date editor"
     ],
     "excludedAreas": [
-      "Unverified variants and functions outside this fictional practice scope."
+      "Live access codes, USB connection, equipment output/disablement, log/counter clearing, real panel programming",
+      "Current firmware equivalence and hardware validation"
     ],
-    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+    "confidence": "Edition-pinned manufacturer evidence, tested fictional routes only."
   },
-  "gaps": []
+  "gaps": [
+    {
+      "id": "firmware",
+      "title": "Confirm current V1.27 menu parity",
+      "priority": "high",
+      "question": "Does commissioned firmware match these exact archived menu labels?",
+      "reason": "Current firmware is newer than archived example.",
+      "neededEvidence": "Authorised current firmware manual or exact read-only training bench evidence.",
+      "affectedNodeIds": [
+        "engineer-menu",
+        "panel-details",
+        "device-data"
+      ]
+    }
+  ]
 }

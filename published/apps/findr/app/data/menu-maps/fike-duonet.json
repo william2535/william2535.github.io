@@ -857,11 +857,11 @@
       "id": "screen-windows",
       "parentId": "panel-readouts",
       "label": "LCD information areas",
-      "kind": "reference",
+      "kind": "status",
       "order": 43,
-      "simulationStatus": "reference-only",
-      "summary": "The front-panel illustration labels four distinct regions. The map describes them without assuming that all fields are populated on every installation.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "The front-panel illustration labels four distinct regions. The map describes them without assuming that all fields are populated on every installation. Local recorded readout sample or visible LCD area; not a menu or actual diagnostic procedure.",
+      "access": "FINDR local display recognition only, no operations",
       "aliases": [
         "LCD",
         "screen layout"
@@ -880,9 +880,9 @@
       "label": "Control Panel Information Window",
       "kind": "status",
       "order": 44,
-      "simulationStatus": "reference-only",
-      "summary": "The example top area shows the version, panel label, clock and Normal role indication.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "The example top area shows the version, panel label, clock and Normal role indication. Local recorded readout sample or visible LCD area; not a menu or actual diagnostic procedure.",
+      "access": "FINDR local display recognition only, no operations",
       "aliases": [
         "panel identity",
         "version display",
@@ -902,9 +902,9 @@
       "label": "Active Information Window",
       "kind": "status",
       "order": 45,
-      "simulationStatus": "reference-only",
-      "summary": "The central area shows the sample title in normal operation; a fire readout can show the location and alarm type.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "The central area shows the sample title in normal operation; a fire readout can show the location and alarm type. Local recorded readout sample or visible LCD area; not a menu or actual diagnostic procedure.",
+      "access": "FINDR local display recognition only, no operations",
       "aliases": [
         "main display",
         "active message"
@@ -928,9 +928,9 @@
       "label": "Prompt Window",
       "kind": "status",
       "order": 46,
-      "simulationStatus": "reference-only",
-      "summary": "The illustrated prompt area provides contextual display text; no control instructions are reproduced.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "The illustrated prompt area provides contextual display text; no control instructions are reproduced. Local recorded readout sample or visible LCD area; not a menu or actual diagnostic procedure.",
+      "access": "FINDR local display recognition only, no operations",
       "aliases": [
         "screen prompt"
       ],
@@ -948,9 +948,9 @@
       "label": "Network Information Window",
       "kind": "status",
       "order": 47,
-      "simulationStatus": "reference-only",
-      "summary": "A separately labelled area for network information is shown in the fascia; its exact messages and timings are not reconstructed.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "A separately labelled area for network information is shown in the fascia; its exact messages and timings are not reconstructed. Local recorded readout sample or visible LCD area; not a menu or actual diagnostic procedure.",
+      "access": "FINDR local display recognition only, no operations",
       "aliases": [
         "panel network display"
       ],
@@ -1048,9 +1048,9 @@
       "label": "System fault indication",
       "kind": "status",
       "order": 51,
-      "simulationStatus": "reference-only",
-      "summary": "The System Fault lamp points to a panel fault, such as a processor or checksum fault. Treat it as an observed status, not a diagnosis or reset instruction.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "The System Fault lamp points to a panel fault, such as a processor or checksum fault. Treat it as an observed status, not a diagnosis or reset instruction. Local recorded readout sample or visible LCD area; not a menu or actual diagnostic procedure.",
+      "access": "FINDR local display recognition only, no operations",
       "aliases": [
         "panel system fault"
       ],
@@ -1071,11 +1071,11 @@
       "id": "system-leds",
       "parentId": "panel-readouts",
       "label": "System indication LEDs",
-      "kind": "reference",
+      "kind": "status",
       "order": 52,
-      "simulationStatus": "reference-only",
-      "summary": "The separate system indicator bank describes the type or context of an observed condition.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "The separate system indicator bank describes the type or context of an observed condition. Local recorded readout sample or visible LCD area; not a menu or actual diagnostic procedure.",
+      "access": "FINDR local display recognition only, no operations",
       "aliases": [
         "system indication",
         "fault LEDs"
@@ -1104,9 +1104,9 @@
       "label": "SYSTEM FAULT",
       "kind": "status",
       "order": 53,
-      "simulationStatus": "reference-only",
-      "summary": "Yellow flashing is documented for a processor or checksum fault.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Yellow flashing is documented for a processor or checksum fault. Local recorded readout sample or visible LCD area; not a menu or actual diagnostic procedure.",
+      "access": "FINDR local display recognition only, no operations",
       "aliases": [
         "processor fault",
         "checksum"
@@ -1147,9 +1147,9 @@
       "label": "EARTH FAULT",
       "kind": "status",
       "order": 55,
-      "simulationStatus": "reference-only",
-      "summary": "Yellow flashing indicates an earth-fault condition.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Yellow flashing indicates an earth-fault condition. Local recorded readout sample or visible LCD area; not a menu or actual diagnostic procedure.",
+      "access": "FINDR local display recognition only, no operations",
       "aliases": [
         "earth leakage",
         "ground fault"
@@ -1168,9 +1168,9 @@
       "label": "LOOP",
       "kind": "status",
       "order": 56,
-      "simulationStatus": "reference-only",
-      "summary": "Yellow flashing indicates a loop or addressable-device fault. The guide distinguishes it from a steady indication associated with an existing restriction.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Yellow flashing indicates a loop or addressable-device fault. The guide distinguishes it from a steady indication associated with an existing restriction. Local recorded readout sample or visible LCD area; not a menu or actual diagnostic procedure.",
+      "access": "FINDR local display recognition only, no operations",
       "aliases": [
         "loop fault",
         "device fault"
@@ -1189,9 +1189,9 @@
       "label": "SOUNDER",
       "kind": "status",
       "order": 57,
-      "simulationStatus": "reference-only",
-      "summary": "Yellow flashing is the recorded indicator for a fault on a monitored sounder circuit or addressable sounder.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Yellow flashing is the recorded indicator for a fault on a monitored sounder circuit or addressable sounder. Local recorded readout sample or visible LCD area; not a menu or actual diagnostic procedure.",
+      "access": "FINDR local display recognition only, no operations",
       "aliases": [
         "sounder fault",
         "sounder circuit fault"
@@ -1210,9 +1210,9 @@
       "label": "FIRE OUTPUT",
       "kind": "status",
       "order": 58,
-      "simulationStatus": "reference-only",
-      "summary": "Yellow flashing can indicate a monitored fire-output circuit or addressable-output fault.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Yellow flashing can indicate a monitored fire-output circuit or addressable-output fault. Local recorded readout sample or visible LCD area; not a menu or actual diagnostic procedure.",
+      "access": "FINDR local display recognition only, no operations",
       "aliases": [
         "fire relay fault",
         "fire output fault"
@@ -1231,9 +1231,9 @@
       "label": "ZONE",
       "kind": "status",
       "order": 59,
-      "simulationStatus": "reference-only",
-      "summary": "Steady yellow is an existing zone or device restriction indication; this is different from the numbered red zone alarm lamps.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Steady yellow is an existing zone or device restriction indication; this is different from the numbered red zone alarm lamps. Local recorded readout sample or visible LCD area; not a menu or actual diagnostic procedure.",
+      "access": "FINDR local display recognition only, no operations",
       "aliases": [
         "zone indication",
         "yellow zone"
@@ -1252,9 +1252,9 @@
       "label": "FAULT OUTPUT",
       "kind": "status",
       "order": 60,
-      "simulationStatus": "reference-only",
-      "summary": "Yellow flashing denotes a fault on a monitored fault output.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Yellow flashing denotes a fault on a monitored fault output. Local recorded readout sample or visible LCD area; not a menu or actual diagnostic procedure.",
+      "access": "FINDR local display recognition only, no operations",
       "aliases": [
         "fault output fault"
       ],
@@ -1272,9 +1272,9 @@
       "label": "DAY",
       "kind": "status",
       "order": 61,
-      "simulationStatus": "reference-only",
-      "summary": "Steady yellow indicates that the panel is in Day mode. The lamp alone does not identify how that state was reached.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Steady yellow indicates that the panel is in Day mode. The lamp alone does not identify how that state was reached. Local recorded readout sample or visible LCD area; not a menu or actual diagnostic procedure.",
+      "access": "FINDR local display recognition only, no operations",
       "aliases": [
         "day-night indicator",
         "day status"
@@ -1293,9 +1293,9 @@
       "label": "ROUTINE SERVICE",
       "kind": "status",
       "order": 62,
-      "simulationStatus": "reference-only",
-      "summary": "Steady yellow indicates that the programmed service interval has expired and a routine service is due.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Steady yellow indicates that the programmed service interval has expired and a routine service is due. Local recorded readout sample or visible LCD area; not a menu or actual diagnostic procedure.",
+      "access": "FINDR local display recognition only, no operations",
       "aliases": [
         "service due",
         "service lamp"
@@ -1314,9 +1314,9 @@
       "label": "TECHNICAL ALARM",
       "kind": "status",
       "order": 63,
-      "simulationStatus": "reference-only",
-      "summary": "Steady yellow denotes a technical alarm indication. The guide says a technical alarm does not produce a corresponding display message.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Steady yellow denotes a technical alarm indication. The guide says a technical alarm does not produce a corresponding display message. Local recorded readout sample or visible LCD area; not a menu or actual diagnostic procedure.",
+      "access": "FINDR local display recognition only, no operations",
       "aliases": [
         "tech alarm",
         "auxiliary alarm"
@@ -1335,9 +1335,9 @@
       "label": "CONFIRMATION",
       "kind": "status",
       "order": 64,
-      "simulationStatus": "reference-only",
-      "summary": "Steady yellow denotes an alarm-confirmation state.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Steady yellow denotes an alarm-confirmation state. Local recorded readout sample or visible LCD area; not a menu or actual diagnostic procedure.",
+      "access": "FINDR local display recognition only, no operations",
       "aliases": [
         "confirmation lamp"
       ],
@@ -1355,9 +1355,9 @@
       "label": "DELAY",
       "kind": "status",
       "order": 65,
-      "simulationStatus": "reference-only",
-      "summary": "Steady yellow identifies an event currently using a programmed delay; no setting or override behavior is mapped.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Steady yellow identifies an event currently using a programmed delay; no setting or override behavior is mapped. Local recorded readout sample or visible LCD area; not a menu or actual diagnostic procedure.",
+      "access": "FINDR local display recognition only, no operations",
       "aliases": [
         "delay indicator"
       ],
@@ -1375,9 +1375,9 @@
       "label": "ALARMS",
       "kind": "status",
       "order": 66,
-      "simulationStatus": "reference-only",
-      "summary": "The manual distinguishes a flashing activation indication from a steady indication after an already-silenced alarm.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "The manual distinguishes a flashing activation indication from a steady indication after an already-silenced alarm. Local recorded readout sample or visible LCD area; not a menu or actual diagnostic procedure.",
+      "access": "FINDR local display recognition only, no operations",
       "aliases": [
         "sounder status",
         "alarm indicator"
@@ -1396,9 +1396,9 @@
       "label": "BUZZER SILENCED",
       "kind": "status",
       "order": 67,
-      "simulationStatus": "reference-only",
-      "summary": "Steady yellow indicates the panel's buzzer-silenced status. This is a recognition label only.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Steady yellow indicates the panel's buzzer-silenced status. This is a recognition label only. Local recorded readout sample or visible LCD area; not a menu or actual diagnostic procedure.",
+      "access": "FINDR local display recognition only, no operations",
       "aliases": [
         "buzzer indicator"
       ],
@@ -1678,11 +1678,11 @@
       "id": "printer-readout",
       "parentId": null,
       "label": "Optional printer status",
-      "kind": "reference",
+      "kind": "status",
       "order": 78,
-      "simulationStatus": "reference-only",
-      "summary": "Factory-fitted option only. Local printed entries can include fire, fault or panel events, depending on the installation.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Factory-fitted option only. Local printed entries can include fire, fault or panel events, depending on the installation. Local companion preview of existing records or paper-out indicator; no actual printer or hardware operation.",
+      "access": "Optional fictional factory-fitted companion · display only",
       "aliases": [
         "printer",
         "print log"
@@ -1701,9 +1701,9 @@
       "label": "Printer paper-out indication",
       "kind": "status",
       "order": 79,
-      "simulationStatus": "reference-only",
-      "summary": "The optional printer's own Status lamp flashes repeatedly when paper has run out. This is a passive status reference.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "The optional printer's own Status lamp flashes repeatedly when paper has run out. This is a passive status reference. Local companion preview of existing records or paper-out indicator; no actual printer or hardware operation.",
+      "access": "Optional fictional factory-fitted companion · display only",
       "aliases": [
         "paper out",
         "printer light"

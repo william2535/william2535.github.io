@@ -42,10 +42,17 @@ const records=[
 const initial=()=>({role:'normal',onTest:[],tested:[],zoneEntry:'',clock:initialClock,scenario:'normal',screen:'home',mode:'NORM',cursor:0,note:''});
 const show=(s,screen,cursor=0)=>({...s,screen,cursor,note:''});
 const alarm=s=>['callpoint','detector'].includes(s.scenario);
-const isFault=s=>['zone-fault','supply-fault'].includes(s.scenario);
+const faultRows={
+  'zone-fault':[['Z03: Demo store','Device missing']],
+  'supply-fault':[['Z00: NA','Mains supply fault']],
+  'battery-fault':[['Z00: NA','Batt – Low Vtg']],
+  'earth-fault':[['Z00: NA','Earth fault (sample record)']],
+  'recorded-faults':[['Z00: NA','Batt – Low Vtg'],['Z00: NA','Earth fault (sample record)']],
+};
+const isFault=s=>Object.hasOwn(faultRows,s.scenario);
 function recent(s){
   if(s.screen==='fires')return alarm(s)?[['Z03: Demo store',s.scenario==='detector'?'Heat/Smoke':'Manual call point']]:[];
-  if(s.screen==='faults')return isFault(s)?[s.scenario==='zone-fault'?['Z03: Demo store','Device missing']:['Z00: NA','Mains supply fault']]:[];
+  if(s.screen==='faults')return faultRows[s.scenario]||[];
   return [];
 }
 const history=s=>records.filter(r=>s.screen==='all'||r[0]===s.screen);
@@ -153,6 +160,9 @@ const scenarios = {
     active: ['POWER', 'FAULT', 'ZONE — fault'],
     lines: ['General FAULT yellow steady.', 'The separate yellow ZONE fault indicator flashes. The red numbered zone alarm lamp does not indicate this fault.'],
   },
+  'battery-fault': {title:'Recorded battery fault',active:['POWER','FAULT','POWER FAULT'],lines:['General FAULT yellow steady.', 'POWER FAULT yellow steady: a recorded battery fault.', 'Fictional status only.']},
+  'earth-fault': {title:'Recorded earth fault',active:['POWER','FAULT','EARTH FAULT'],lines:['General FAULT yellow steady.', 'EARTH FAULT yellow flashing: recorded fault indication.', 'Fictional status only.']},
+  'recorded-faults': {title:'Two recorded faults',active:['POWER','FAULT','POWER FAULT','EARTH FAULT'],lines:['POWER FAULT yellow steady; EARTH FAULT yellow flashing.', 'Two fictional records are available in Current Faults.']},
   'supply-fault': {
     title: 'Example: mains supply fault',
     active: ['POWER', 'FAULT', 'POWER FAULT'],
@@ -169,6 +179,7 @@ export const trainer = {
   image: 'fike-twinflexpro.webp',
   packId: 'fike-fire',
   source: {title:'Fike TWINFLEXpro Control Panel User Guide · 26-1028 Issue 3',url:manual},
+  sources:[{title:'Original TWINFLEXpro Issue 3 V2.00+ manual, visual and current fault examples',url:'https://www.plpfire.co.uk/wp-content/uploads/2019/12/Fike-TwinflexPro-Fire-Control-Panel-User-Guide.pdf'}],
   roles,controlAvailable,
   controls: [
     {id:'digit-0',label:'0'},
@@ -182,6 +193,9 @@ export const trainer = {
     {id:'callpoint',label:'Show call point alarm',demo:true},
     {id:'zone-fault',label:'Show zone fault',demo:true},
     {id:'supply-fault',label:'Show mains supply fault',demo:true},
+    {id:'battery-fault',label:'Show recorded battery fault',demo:true},
+    {id:'earth-fault',label:'Show recorded earth fault',demo:true},
+    {id:'recorded-faults',label:'Compare two recorded faults',demo:true},
   ],
   workflows: [
     {mapNode:'user-lcd-check',label:'Check the display and fascia lamps',description:'In User or Supervisor practice open Test Modes → Test Cntrls & Disp. Select Test LCD Display or Test LEDs. Enter or Esc returns without affecting the sample scenario.',pdfPage:18},
@@ -203,7 +217,7 @@ export const trainer = {
     const indicators=(ledTest?fullLampBank:lamps).map(label=>({label,active:ledTest||scene.active.includes(label)||(label==='TEST'&&(lcdTest||state.onTest.length>0)),
       color:label==='FIRE'||zoneBank.includes(label)?'red':label==='POWER'?'green':'yellow',
       ...(!ledTest&&((label===zone&&state.scenario==='callpoint')||(label==='ZONE — fault'&&state.scenario==='zone-fault')||
-      (label==='POWER FAULT'&&state.scenario==='supply-fault'))?{pattern:'flashing'}:{})}));
+      (label==='POWER FAULT'&&state.scenario==='supply-fault')||(label==='EARTH FAULT'&&['earth-fault','recorded-faults'].includes(state.scenario)))?{pattern:'flashing'}:{})}));
     if(state.mode!=='NORM')indicators.push({label:'Controls Enabled',active:true,color:'yellow',...(!ledTest&&state.mode!=='USER'?{pattern:'flashing'}:{})});
     const view=(title,lines,more)=>({title,lines,indicators,mode:state.mode,
       note:state.note||'Fictional training only. No live equipment or access codes.',...more});
@@ -228,7 +242,7 @@ export const trainer = {
     if(state.screen==='home')return view(scene.title,!state.clock||state.clock===initialClock?scene.lines:[...scene.lines,'Demo clock: '+dateLabel(state.clock.date)+' '+timeLabel(state.clock.time)]);
     if(parent[state.screen]?.[0]==='active'){
       const items=recent(state),r=items[state.cursor];
-      return view(titles[state.screen],r?[(state.screen==='faults'?'FAULT':'FIRE')+' 001 OF 001',...r]:['No current entries in this sample.']);
+      return view(titles[state.screen],r?[(state.screen==='faults'?'FAULT':'FIRE')+' '+String(state.cursor+1).padStart(3,'0')+' OF '+String(items.length).padStart(3,'0'),...r]:['No current entries in this sample.']);
     }
     const list=history(state),r=list[state.cursor];
     const pad=n=>String(n).padStart(3,'0');

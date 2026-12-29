@@ -1,11 +1,11 @@
 // A guided access rehearsal on a fresh copy of the simulator. No assessment
 // actions, XP, persisted digits, edits or links to a standalone panel session.
 import {accessLesson} from './academy-access-lessons.mjs';
-import {getSimulator} from './training-simulator.mjs';
-import {renderFireFace} from './training-fire-face.mjs';
+import {getSimulator} from './training-simulator.mjs?findr_release=0.47.78';
+import {renderFireFace} from './training-fire-face.mjs?findr_release=0.47.78';
 import {practiceAccessChoices,newPracticeAccess,practiceAccessKey,practiceAccessScreen} from './practice-access.mjs';
 import {withNativePracticeAccess,nativeAccessLines} from './test-builds/native-practice-access.mjs';
-import {trainer as mx} from './test-builds/mxpro5-standalone.mjs';
+import {trainer as mx} from './test-builds/mxpro5-standalone.mjs?findr_release=0.47.78';
 import {trainer as sentri} from './test-builds/gent-sentri-one-standalone.mjs';
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

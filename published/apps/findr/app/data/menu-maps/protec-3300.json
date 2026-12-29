@@ -408,10 +408,10 @@
       "label": "Output Delay",
       "kind": "status",
       "order": 19,
-      "summary": "The indicator identifies an already configured delay. The simulator does not configure or alter delays.",
+      "summary": "The indicator identifies an already configured delay. The simulator does not configure or alter delays. Select the separate pre-existing status snapshot in the trainer.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented status reference",
+      "simulationStatus": "implemented",
+      "access": "Fictional status recognition",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -426,15 +426,20 @@
       "label": "Fire Link Operated",
       "kind": "status",
       "order": 20,
-      "summary": "Documented output status lamp; no output operation simulated.",
+      "summary": "Separate prerecorded fictional fire-link-operated lamp alongside existing fire status. No real link operation or remote receipt claim.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented status reference",
+      "simulationStatus": "implemented",
+      "access": "Separate fictional status recognition",
       "sourceRefs": [
         {
           "sourceId": "user",
           "pdfPage": 10,
           "printedPage": "10"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 14,
+          "printedPage": "14"
         }
       ]
     },
@@ -480,10 +485,10 @@
       "label": "System Fault",
       "kind": "status",
       "order": 23,
-      "summary": "Separate status for a system-level fault; diagnosis is not simulated.",
+      "summary": "Read the matching fictional status indication. No real equipment, diagnostics, clearing or configuration action is performed.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented status reference",
+      "simulationStatus": "implemented",
+      "access": "Fictional practice · no equipment connection",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -498,10 +503,10 @@
       "label": "Alarm Fault",
       "kind": "status",
       "order": 24,
-      "summary": "Specific circuit fault indication distinct from a detector-zone fault.",
+      "summary": "Read the matching fictional status indication. No real equipment, diagnostics, clearing or configuration action is performed.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented status reference",
+      "simulationStatus": "implemented",
+      "access": "Fictional practice · no equipment connection",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -516,10 +521,10 @@
       "label": "Fire Link Fault",
       "kind": "status",
       "order": 25,
-      "summary": "Separate monitored-link fault indication.",
+      "summary": "Read the matching fictional status indication. No real equipment, diagnostics, clearing or configuration action is performed.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented status reference",
+      "simulationStatus": "implemented",
+      "access": "Fictional practice · no equipment connection",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -534,10 +539,10 @@
       "label": "Aux 24V Fault",
       "kind": "status",
       "order": 26,
-      "summary": "Auxiliary supply fault indication.",
+      "summary": "Read the matching fictional status indication. No real equipment, diagnostics, clearing or configuration action is performed.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented status reference",
+      "simulationStatus": "implemented",
+      "access": "Fictional practice · no equipment connection",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -552,10 +557,10 @@
       "label": "Repeat Panel Fault",
       "kind": "status",
       "order": 27,
-      "summary": "Remote indication equipment or associated communication fault.",
+      "summary": "Read the matching fictional status indication. No real equipment, diagnostics, clearing or configuration action is performed.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented status reference",
+      "simulationStatus": "implemented",
+      "access": "Fictional practice · no equipment connection",
       "sourceRefs": [
         {
           "sourceId": "user",
@@ -570,15 +575,20 @@
       "label": "Alarms Silenced",
       "kind": "status",
       "order": 28,
-      "summary": "Indication identifies already-silenced alarm outputs; no output action simulated.",
+      "summary": "Separate prerecorded accepted fire and already-silenced alarms; current fire stays visible, mute does not operate alarms.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented status reference",
+      "simulationStatus": "implemented",
+      "access": "Separate fictional status recognition",
       "sourceRefs": [
         {
           "sourceId": "user",
           "pdfPage": 10,
           "printedPage": "10"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 14,
+          "printedPage": "14"
         }
       ]
     },
@@ -588,15 +598,20 @@
       "label": "Alarm Outputs Disabled indication",
       "kind": "status",
       "order": 29,
-      "summary": "Existing status indication only, distinct from zone disablement.",
+      "summary": "Existing status indication only, distinct from zone disablement. Select the separate pre-existing status snapshot in the trainer.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented status reference",
+      "simulationStatus": "implemented",
+      "access": "Fictional status recognition",
       "sourceRefs": [
         {
           "sourceId": "user",
           "pdfPage": 15,
           "printedPage": "15"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 17,
+          "printedPage": "17"
         }
       ]
     },
@@ -606,15 +621,20 @@
       "label": "Fire Link Disabled indication",
       "kind": "status",
       "order": 30,
-      "summary": "Existing link status indication only.",
+      "summary": "Existing link status indication only. Select the separate pre-existing status snapshot in the trainer.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented status reference",
+      "simulationStatus": "implemented",
+      "access": "Fictional status recognition",
       "sourceRefs": [
         {
           "sourceId": "user",
           "pdfPage": 15,
           "printedPage": "15"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 18,
+          "printedPage": "18"
         }
       ]
     },
@@ -624,15 +644,20 @@
       "label": "Delay Disablement indication",
       "kind": "status",
       "order": 31,
-      "summary": "Reference to delay configuration status only.",
+      "summary": "Fictional recorded delay override example recognises Output Delay extinguished; indication alone does not prove configuration. No actual change or timing.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Documented status reference",
+      "simulationStatus": "implemented",
+      "access": "Separate fictional status recognition",
       "sourceRefs": [
         {
           "sourceId": "user",
           "pdfPage": 15,
           "printedPage": "15"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 17,
+          "printedPage": "17"
         }
       ]
     },
@@ -1049,10 +1074,10 @@
       "label": "Software version display",
       "kind": "status",
       "order": 54,
-      "summary": "Readout topic. Actual version display not simulated.",
+      "summary": "FINDR-only synthetic visual diagnostic example. Read-only row pattern; physical engineer access and configuration are not simulated.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Engineer · reference-only",
+      "simulationStatus": "implemented",
+      "access": "Standalone visual practice preview (not physical engineer access)",
       "sourceRefs": [
         {
           "sourceId": "install",
@@ -1067,10 +1092,10 @@
       "label": "Detector zone fault details",
       "kind": "status",
       "order": 55,
-      "summary": "Additional diagnostic detail for a conventional detection circuit.",
+      "summary": "FINDR-only synthetic visual diagnostic example. Read-only row pattern; physical engineer access and configuration are not simulated.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Engineer · reference-only",
+      "simulationStatus": "implemented",
+      "access": "Standalone visual practice preview (not physical engineer access)",
       "sourceRefs": [
         {
           "sourceId": "install",
@@ -1085,10 +1110,10 @@
       "label": "Alarm fault details",
       "kind": "status",
       "order": 56,
-      "summary": "Detailed output fault diagnostic topic.",
+      "summary": "FINDR-only synthetic visual diagnostic example. Read-only row pattern; physical engineer access and configuration are not simulated.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Engineer · reference-only",
+      "simulationStatus": "implemented",
+      "access": "Standalone visual practice preview (not physical engineer access)",
       "sourceRefs": [
         {
           "sourceId": "install",
@@ -1103,10 +1128,10 @@
       "label": "System fault details",
       "kind": "status",
       "order": 57,
-      "summary": "System-level diagnostic reference.",
+      "summary": "FINDR-only synthetic visual diagnostic example. Read-only row pattern; physical engineer access and configuration are not simulated.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Engineer · reference-only",
+      "simulationStatus": "implemented",
+      "access": "Standalone visual practice preview (not physical engineer access)",
       "sourceRefs": [
         {
           "sourceId": "install",
@@ -1121,10 +1146,10 @@
       "label": "Power supply fault details",
       "kind": "status",
       "order": 58,
-      "summary": "Supply diagnostic reference.",
+      "summary": "FINDR-only synthetic visual diagnostic example. Read-only row pattern; physical engineer access and configuration are not simulated.",
       "aliases": [],
-      "simulationStatus": "reference-only",
-      "access": "Engineer · reference-only",
+      "simulationStatus": "implemented",
+      "access": "Standalone visual practice preview (not physical engineer access)",
       "sourceRefs": [
         {
           "sourceId": "install",
@@ -1225,12 +1250,15 @@
     }
   ],
   "coverage": {
-    "strategy": "Edition-pinned control and menu reference. 15 supported fictional practice destinations; everything else is explicitly reference-only, conditional or a source conflict.",
+    "strategy": "Edition-pinned control and menu reference. 31 supported fictional practice destinations; remaining nodes explicitly reference-only or conditional.",
     "mappedAreas": [
       "Access and basic fascia indications",
       "Fault and fire sample interpretation",
       "Visual lamp check and simulated acknowledgement",
-      "Authorised user, engineering and diagnostic reference sections"
+      "Authorised user, engineering and diagnostic reference sections",
+      "Additional model-specific fault snapshots and non-clearing acknowledgement.",
+      "Independent read-only status/diagnostic snapshots; no live engineering access or configuration.",
+      "Separate existing fictional fire-link operated, alarms silenced and recorded delay override indicators (pp10,14,15,17)."
     ],
     "excludedAreas": [
       "Real credentials and live control sequences",

@@ -64,9 +64,9 @@
       "label": "Fire indicator",
       "kind": "status",
       "order": 2,
-      "simulationStatus": "reference-only",
+      "simulationStatus": "implemented",
       "summary": "Indicates a fire alarm condition. The LCD provides location details.",
-      "access": "Manual reference · display recognition only",
+      "access": "Fictional recorded status practice only",
       "aliases": [
         "fire light"
       ],
@@ -144,9 +144,9 @@
       "label": "Supply Fault indicator",
       "kind": "status",
       "order": 6,
-      "simulationStatus": "reference-only",
+      "simulationStatus": "implemented",
       "summary": "Identifies a power supply fault category. Its detailed display identifies the fault more specifically.",
-      "access": "Manual reference · display recognition only",
+      "access": "Fictional recorded status practice only",
       "aliases": [
         "supply fault led"
       ],
@@ -184,9 +184,9 @@
       "label": "Disablement indicator",
       "kind": "status",
       "order": 8,
-      "simulationStatus": "reference-only",
+      "simulationStatus": "implemented",
       "summary": "Indicates a disablement condition; this entry only identifies an existing status.",
-      "access": "Manual reference · display recognition only",
+      "access": "Fictional recorded status practice only",
       "aliases": [
         "disablement led"
       ],
@@ -286,9 +286,9 @@
       "label": "Fire zone alarm display",
       "kind": "status",
       "order": 13,
-      "simulationStatus": "reference-only",
+      "simulationStatus": "implemented",
       "summary": "Distinguish fire zone information from a device detail or panel-wide count.",
-      "access": "Manual reference · display recognition only",
+      "access": "Fictional recorded status practice only",
       "aliases": [
         "zone fire alarms",
         "alarm zone list"
@@ -349,9 +349,9 @@
       "label": "Disabled overview",
       "kind": "status",
       "order": 16,
-      "simulationStatus": "reference-only",
+      "simulationStatus": "implemented",
       "summary": "Shows an existing condition involving unavailable items, not a means of changing it.",
-      "access": "Manual reference · display recognition only",
+      "access": "Fictional recorded status practice only",
       "aliases": [
         "status disabled count"
       ],
@@ -369,9 +369,9 @@
       "label": "Power supply fault display",
       "kind": "status",
       "order": 17,
-      "simulationStatus": "reference-only",
+      "simulationStatus": "implemented",
       "summary": "Power supply events have distinct displays; use the report wording to distinguish the categories.",
-      "access": "Manual reference · display recognition only",
+      "access": "Fictional recorded status practice only",
       "aliases": [
         "battery fault display",
         "power supply fault"
@@ -1360,7 +1360,9 @@
       "Voltages",
       "System Info",
       "Commission labels",
-      "Ordinary Commission Loop Learn and Edit Devices, limited to a single reversible fictional spare with read-only confirmation"
+      "Ordinary Commission Loop Learn and Edit Devices, limited to a single reversible fictional spare with read-only confirmation",
+      "Prerecorded DXc1 supply faults with unlit LCD; Level 1 disabled zone and point-list and Level 2 read-only report",
+      "Recorded two-zone fire summary and individual point browsing; no-event advisory"
     ],
     "excludedAreas": [
       "Credentials, electrical checks, protective control and programming procedures; activating tests, changing outputs or settings."
