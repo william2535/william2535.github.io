@@ -43922,6 +43922,32 @@ el('Demo').onclick=()=>{open(true);threeDrawer(isFire()?'Drill':null);};el('Back
 // Read-only visual building assembly using the SAME furnitureParts,
 // equipmentList and equipmentFaces as the existing 3D designer.
 // Local floor model data and simulation coordinates are never changed.
+// Split the drawn footprint at explicit roof boundaries. Storey pitch is
+// deliberately independent: the floor above and matched stairs stay aligned.
+// Recorded voids describe an interior ceiling, not a surveyed exterior roof.
+function zsStackCeilingPatches(site,footprint,voids,clear,defaultWall){
+ const roofs=roofMetric(site,site.roofAreas||[]),localDefault=roofs.length?defaultWall:clear;
+ let patches=footprint.map(r=>({...r,ceiling:localDefault,roof:localDefault,recorded:false,voidCeiling:false}));
+ const limit=5000;
+ function overlay(rect,apply){
+  const next=[];
+  for(const r of patches){
+   const x1=Math.max(r.x1,rect.x1),y1=Math.max(r.y1,rect.y1),x2=Math.min(r.x2,rect.x2),y2=Math.min(r.y2,rect.y2);
+   if(x2<=x1+1e-7||y2<=y1+1e-7){next.push(r);continue;}
+   next.push(...roofCut(r,rect),apply({...r,x1,y1,x2,y2}));
+   if(next.length>limit)throw Error('Too many local ceiling regions for the stacked view');
+  }
+  patches=next;
+ }
+ for(const r of roofs)overlay(r,p=>({...p,ceiling:r.height,roof:r.height,recorded:true}));
+ // A local roof record lower than a measured void top cannot establish the
+ // exterior structure. Retain the old illustrative envelope for that entire
+ // roof patch (not a tiny invented protrusion above the void rectangle).
+ for(const p of patches)if(voids.some(v=>v.top>p.roof+1e-7&&v.x1<p.x2-1e-7&&v.x2>p.x1+1e-7&&v.y1<p.y2-1e-7&&v.y2>p.y1+1e-7))p.roof=clear;
+ for(const v of voids)overlay(v,p=>({...p,ceiling:v.bottom,recorded:true,voidCeiling:true}));
+ return patches;
+}
+
 function zsJoinedBuildingRenderer(glCanvas){
  let gl,program,available=false,buffers=[],geometryCount=0,modelFloorCount=0;
  const hex=(v,fallback='#a9b8c1')=>{v=/^#[a-f0-9]{6}$/i.test(v||'')?v:fallback;return [1,3,5].map(k=>parseInt(v.slice(k,k+2),16)/255)};
@@ -44013,12 +44039,15 @@ function zsJoinedBuildingRenderer(glCanvas){
      solid(bin('slab'),x,y,-thickness/2,w,d,thickness,['#83c8c7','#a1c7ef','#c9b4e8','#edc691','#72caa9','#d79aa9'][index%6]);
      solid(bin('floor'),x,y,.006,w,d,.012,'#e4e0d4');
     }
-    // Highest visible storey roof closes the building in Exterior mode;
-    // intermediate slabs are shared with the floor above, not separated plates.
-    for(const r of footprint){
+    // Local heights belong to the drawn region, not the maximum storey height.
+    // A void's suspended ceiling is a separate interior preview; keep its
+    // exterior cap illustrative and never move the common upper-floor datum.
+    const ceilingPatches=zsStackCeilingPatches(site,footprint,f.areas,clear,visualWallHeight);
+    for(const r of ceilingPatches){
      const x=(r.x1+r.x2)/2,y=(r.y1+r.y2)/2,w=r.x2-r.x1,d=r.y2-r.y1;
-     if(!upper)solid(bin('roof'),x,y,clear+thickness/2,w,d,thickness,'#7d929d');
-     else solid(bin('ceiling'),x,y,clear-.025,w,d,.05,'#d9ddd7');
+     if(!upper)solid(bin('roof'),x,y,r.roof+thickness/2,w,d,thickness,'#7d929d');
+     else solid(bin('ceiling'),x,y,r.ceiling-.025,w,d,.05,'#d9ddd7');
+     if(r.recorded)solid(bin('localCeiling'),x,y,r.ceiling-.012,w,d,.024,r.voidCeiling?'#53c9bf':'#9dc6d1');
     }
     // Physical wall solids, split around actually recorded door/window openings.
     const openingRows=[...(site.doors||[]).map(q=>({...q,type:'door'})),...(site.fireWindows?.length?site.fireWindows:site.siteWindows||[]).map(q=>({...q,type:'window'})),...(site.siteShutters||[]).filter(q=>q.a&&q.b).map(q=>({...q,type:'shutter'}))];
@@ -44128,10 +44157,12 @@ function zsJoinedBuildingRenderer(glCanvas){
    if(kind==='zone'&&(!focused||b.zone!==zone.id))continue;
    if(kind==='roof'&&(!exterior||selected||voidMode==='void'))continue;
    if(kind==='ceiling'&&(!exterior||selected||voidMode==='void'))continue;
+   if(kind==='localCeiling'&&(exterior||voidMode==='void'))continue;
    if(kind==='voidArea'&&voidMode==='normal')continue;
    let alpha=ghost?(['slab','floor','ceiling','roof'].includes(kind)?.035:.055):1;
    if(kind==='glass')alpha*=.40;
    if(kind==='voidArea')alpha*=.12;
+   if(kind==='localCeiling')alpha*=.16;
    if(kind==='zone')alpha=.72;
    if(!exterior&&!ghost&&kind==='wall')alpha*=selected?.28:.62;
    if(focused&&['furniture','device','voidDevice'].includes(kind)&&b.zone!==zone.id)alpha*=.18;
@@ -44442,7 +44473,7 @@ const zsBuildingStack=(()=>{
   ctx.globalAlpha=1;canvas.dataset.yaw=String(az);canvas.dataset.tilt=String(tilt);canvas.dataset.zoom=String(zoom);canvas.dataset.panX=String(panX);canvas.dataset.panY=String(panY);canvas.dataset.focusFloor=focusFloor;canvas.dataset.focusZone=focusZone;canvas.dataset.ghostFloors=String(selected?vis.filter(f=>f!==selected).length:0);canvas.dataset.focusZoneDevices=String(zone?selected.fixtures.filter(v=>insideZone(v.o,zone)&&(voidMode==='combined'||(voidMode==='void')===v.void)).length:0);
   canvas.dataset.visualGap=String(gap);canvas.dataset.floorCount=String(vis.length);canvas.dataset.deviceCount=String(deviceCount);canvas.dataset.routeCount=String(routeCount);canvas.dataset.voidCount=String(voidCount);canvas.dataset.voidHeights=vis.flatMap(f=>f.fixtures.filter(item=>item.void&&voidMode!=='normal').map(item=>item.z)).join(',');
   const uncertain=vis.some(f=>f.local.approx||/assumed|check on site/.test(f.alignment));
-  const details=vis.map(f=>f.name+': '+f.alignment+(f.local.approx?' (unscaled)':''));const message=(usingMesh?'3D mesh · ':'Drawing fallback (3D unavailable) · ')+(selected?'Focus: '+selected.name+(zone?' · '+zone.name+' · '+canvas.dataset.focusZoneDevices+' devices in drawn area':'')+' · Other floors ghosted. ':'')+vis.length+' floor'+(vis.length===1?'':'s')+' · '+deviceCount+' devices · '+routeCount+' routes · '+(floors.length===1?'Single-storey preview. ':uncertain?'Alignment is illustrative. ':'Stair alignment checked. ')+details.join(' | ')+'. Storeys use drawn walls and ceilings. Alignment, slab/roof thickness and stair flights are illustrative. No drawing data changed.'+(vis.some(f=>f.routes.warning)?' Some circuit previews unavailable.':'')+(vis.some(f=>f.routes.rows.some(r=>r.review)||f.fixtures.some(v=>v.review))?' · Void placement needs review; recorded geometry retained.':'');if(status.textContent!==message)status.textContent=message;
+  const details=vis.map(f=>f.name+': '+f.alignment+(f.local.approx?' (unscaled)':''));const message=(usingMesh?'3D mesh · ':'Drawing fallback (3D unavailable) · ')+(selected?'Focus: '+selected.name+(zone?' · '+zone.name+' · '+canvas.dataset.focusZoneDevices+' devices in drawn area':'')+' · Other floors ghosted. ':'')+vis.length+' floor'+(vis.length===1?'':'s')+' · '+deviceCount+' devices · '+routeCount+' routes · '+(floors.length===1?'Single-storey preview. ':uncertain?'Alignment is illustrative. ':'Stair alignment checked. ')+details.join(' | ')+'. Storeys use drawn walls and local ceilings. Exterior roof/slab geometry, alignment and stair flights are illustrative, not measured structure. Cutaway shows recorded ceiling regions in translucent colour. No drawing data changed.'+(vis.some(f=>f.routes.warning)?' Some circuit previews unavailable.':'')+(vis.some(f=>f.routes.rows.some(r=>r.review)||f.fixtures.some(v=>v.review))?' · Void placement needs review; recorded geometry retained.':'');if(status.textContent!==message)status.textContent=message;
  }
  function reset(){az=-.61;tilt=defaultViewElevation;zoom=1;panX=panY=0;request()}
  function changeGap(value){by('Gap').value=String(value);by('GapValue').textContent=Number(value).toFixed(value%1?2:0)+' m';by('Flush').setAttribute('aria-pressed',String(value===0));by('Explode').setAttribute('aria-pressed',String(value>0));request()}
