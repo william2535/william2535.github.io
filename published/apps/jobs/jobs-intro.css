@@ -21,3 +21,13 @@
 #jobs-startup [data-intro-skip]:focus-visible{opacity:1;outline:2px solid #429dff;outline-offset:2px;color:#fff}
 .jobs-intro-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){#jobs-startup{transition:none}}
+
+/* Separate stationary logo reveal: image playback speed can vary by browser. */
+.jobs-field-pulse-stage > img{position:absolute;inset:0;transition:opacity .16s ease}
+.jobs-field-pulse-stage [data-jobs-field-final]{opacity:0}
+#jobs-startup.is-logo-hold [data-jobs-field-pulse]{opacity:0}
+#jobs-startup.is-logo-hold [data-jobs-field-final]{opacity:1}
+.jobs-pulse-fallback{display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:18px;background:#000}
+.jobs-field-pulse-stage .jobs-pulse-fallback img{width:clamp(80px,22vh,170px);height:auto;object-fit:contain}
+.jobs-pulse-fallback strong{font-size:clamp(36px,6vh,68px);font-weight:750}
+#jobs-startup.is-logo-hold.logo-fallback .jobs-pulse-fallback{display:flex}

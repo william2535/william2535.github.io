@@ -5,7 +5,8 @@
   const app = document.getElementById('app');
   const skip = intro?.querySelector('[data-intro-skip]');
   const animation = intro?.querySelector('[data-jobs-field-pulse]');
-  if (!intro || !app || !skip || !animation) return;
+  const finalFrame = intro?.querySelector('[data-jobs-field-final]');
+  if (!intro || !app || !skip || !animation || !finalFrame) return;
   if (new URLSearchParams(location.search).get('demo') === 'zone-sketch') return;
   const status = value => { intro.dataset.introStatus = value; };
   status('controller-loaded');
@@ -162,11 +163,22 @@
     }
     // The approved silent animation is a local WebP, not a streaming video. It
     // works with the offline cache and does not depend on autoplay or audio policy.
-    const beginPlayback = () => {
+    let playbackStarted = false;
+    function showFinalLogo() {
       if (state !== 'visible') return;
+      // Always switch to the separate preloaded, static final frame; Safari
+      // may not advance animated image frames in lockstep with JS timers.
+      if (!finalFrame.complete || finalFrame.naturalWidth === 0) intro.classList.add('logo-fallback');
+      intro.classList.add('is-logo-hold');
+      status('logo-hold');
+      autoTimer = setTimeout(() => dismiss(), 1400);
+    }
+    const beginPlayback = () => {
+      if (state !== 'visible' || playbackStarted) return;
+      playbackStarted = true;
       clearTimeout(autoTimer);
       status('animation-playing');
-      autoTimer = setTimeout(() => dismiss(), 4800);
+      autoTimer = setTimeout(showFinalLogo, 3900);
     };
     listen(animation, 'load', beginPlayback, { once:true });
     listen(animation, 'error', () => dismiss({ immediate:true }), { once:true });
