@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "version": "1.8.55",
-  "buildId": "17a6af4667dfc8e7718e",
-  "cacheId": "8b7e010b2be117479457",
-  "cacheName": "jobs-v3-8b7e010b2be117479457",
+  "version": "1.8.56",
+  "buildId": "e64c36efa8e3940eecb7",
+  "cacheId": "496f93715c44ac77e61b",
+  "cacheName": "jobs-v3-496f93715c44ac77e61b",
   "files": [
     {
       "path": "appearance-init.js",
@@ -41,8 +41,8 @@
       "bytes": 201041
     },
     {
-      "path": "assets/index.es-DNbrJBVz.js",
-      "sha256": "90f78c1e3dfa20153a49b7d4fc91912ecc1a77f6bccdba7e718e4fec26d8ac6a",
+      "path": "assets/index.es-1nyN7dzq.js",
+      "sha256": "56c97a4bfe4fad419da4ff09bdd75e3fde486ca681bb3c62bae46276002eadd1",
       "bytes": 159162
     },
     {
@@ -61,8 +61,8 @@
       "bytes": 557754
     },
     {
-      "path": "assets/main-BsZ2gxmz.js",
-      "sha256": "70445ecedcd244880d1953c2e0938030881826dea6a5a5ad5a9c405cdf85f8e0",
+      "path": "assets/main-CfWKKudA.js",
+      "sha256": "f981b40fd30331254289320ba75a050841b671013575f43fbee556a2d110b617",
       "bytes": 2975474
     },
     {
@@ -71,8 +71,8 @@
       "bytes": 431202
     },
     {
-      "path": "assets/office-practice-qFsGKGoK.js",
-      "sha256": "231bc155bdab5e481661467fee48df48946bc7acde045ad1cc2c5c22a1fd14fa",
+      "path": "assets/office-practice-CzYKABtx.js",
+      "sha256": "8aa54cfcbe9641991927b88f4d69539ccedb7109023b868172c01eb631ece7cb",
       "bytes": 14352
     },
     {
@@ -116,8 +116,8 @@
       "bytes": 404848
     },
     {
-      "path": "assets/toolbox-rX_pqROz.js",
-      "sha256": "2c92335b42b4d316833193f079396bd7cfa6c9e413b8727c775fc4ade228f9f4",
+      "path": "assets/toolbox-xYtY1v-U.js",
+      "sha256": "c2fbf793bd848109c8cfe4921f614584cc245b9019e9937b30b9e94a60bc8cf3",
       "bytes": 403521
     },
     {
@@ -397,8 +397,8 @@
     },
     {
       "path": "index.html",
-      "sha256": "e578e9b7fa99d4975c8f34f434a4ad238ca8c89ee7d66c6752766ecdd1966c06",
-      "bytes": 3778
+      "sha256": "59cba3bfc1c306e62b623378834e57c42074e3d05e0c2e561815ecc35605e51a",
+      "bytes": 3458
     },
     {
       "path": "jobs-about-banner.png",
@@ -411,24 +411,14 @@
       "bytes": 1511759
     },
     {
-      "path": "jobs-field-pulse-final.webp",
-      "sha256": "21e0931ecfb17820454ccf3fdd75cc49bd3c88bf63b58cf697272ffa83cf0115",
-      "bytes": 13522
-    },
-    {
-      "path": "jobs-field-pulse.webp",
-      "sha256": "6e3cd0888873da26f1cd1c9fdc134af574aa7cc7a598beda091cd501f09432b4",
-      "bytes": 456044
-    },
-    {
       "path": "jobs-intro.css",
-      "sha256": "b4f2bfbf88318b35dabfb6101e9b20c872f6e875276d9e75123a5ef96fd62198",
-      "bytes": 2484
+      "sha256": "1351631dfa29c461c0427007c3d457b2f04bfd1986e1a9c7c0f2cd6097491b69",
+      "bytes": 2413
     },
     {
       "path": "jobs-intro.js",
-      "sha256": "501db830f7574abb1d5dbe234f3faac02568286bf79146bc8dab159542fc9951",
-      "bytes": 8647
+      "sha256": "a351b188f380f8b96a4117827b76df81baa5497152ff45f8a3e2c7e36d91ed13",
+      "bytes": 25295
     },
     {
       "path": "jobs-logo.webp",
