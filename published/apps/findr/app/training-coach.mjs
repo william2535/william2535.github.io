@@ -1,4 +1,4 @@
-import {createSimulation,controlsFor,transitionSimulation,prepareTrainingSimulators,simulatorKey,checkSimulation,findSimulationHint} from './training-simulator.mjs?findr_release=0.47.84';
+import {createSimulation,controlsFor,transitionSimulation,prepareTrainingSimulators,simulatorKey,checkSimulation,findSimulationHint} from './training-simulator.mjs?findr_release=0.47.85';
 
 const examples=[
  [/walk|start|closeout|finish|restore/, 'A walk test lets you check one area at a time.', 'You’re practising in the lobby. If the screen says “Lobby • Test”, you’re still in the exercise. Look for the change in status when you finish.'],

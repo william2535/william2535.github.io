@@ -1,9 +1,9 @@
 import {misses,threshold,encouragement,hintDock} from './academy-practice.mjs';
 import {cuePanelVisit,cuePanelReading} from './academy-panel-cues.mjs';
-import {visitReading} from './academy-visit-reading.mjs?findr_release=0.47.84';
+import {visitReading} from './academy-visit-reading.mjs?findr_release=0.47.85';
 import {choices,extras} from './academy-visit-data.mjs';
-import {demoHint} from './academy-demo.mjs?findr_release=0.47.84';
-import {getSimulator,checkSimulation,controlsFor,createSimulation,simulationView,transitionSimulation} from './training-simulator.mjs?findr_release=0.47.84';
+import {demoHint} from './academy-demo.mjs?findr_release=0.47.85';
+import {getSimulator,checkSimulation,controlsFor,createSimulation,simulationView,transitionSimulation} from './training-simulator.mjs?findr_release=0.47.85';
 import {tutorVoice as voice,voiceBar} from './academy-voice.mjs';
 import {storyFor} from './academy-stories.mjs';
 import {tourButton} from './academy-photo.mjs';

@@ -333,7 +333,12 @@ export function openReport(trainer,state,id){
  const [path,title]=entry;
  const result=path.split(' ').reduce((s,key)=>trainer.press(s,key),state);
  if(trainer.resolveReport)return trainer.resolveReport(id,result,title);
- return trainer.view(result).title.startsWith(title)?result:null;
+ const actual=trainer.view(result).title;
+ // MxPro 5's existing operator fault report has a count-dependent heading.
+ // Match only the actual fault-zone screen, including zero/one/many zones.
+ if(trainer.menuMapId==='advanced-mxpro5'&&id==='faults')
+  return result.screen==='faultZones'&&/^\d+ Zones? in Fault$/.test(actual)?result:null;
+ return actual.startsWith(title)?result:null;
 }
 
 // Each group is exercised with the model's own key mapping. Entries with
