@@ -1,4 +1,4 @@
-import {trainer} from '../test-builds/gent-vigilon-plus.mjs?findr_release=0.47.86';
+import {trainer} from '../test-builds/gent-vigilon-plus.mjs?findr_release=0.47.87';
 const id='gent-vigilon-plus-service',same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const zone='menu f4 f4 enter f4 f2 f4 f2 digit-1 f2 demo-strike:1 f1 digit-1 f2 menu';
 const masterOff='menu f1 f4 enter f2 f4 f4 f2 f2';

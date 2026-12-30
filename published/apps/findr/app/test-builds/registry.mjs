@@ -1,36 +1,36 @@
 // A build is listed here only after its manual, image scope and interactive tests pass.
-import {trainer as mxpro} from './mxpro5-standalone.mjs?findr_release=0.47.86';
-import {trainer as id3000} from './notifier-id3000.mjs?findr_release=0.47.86';
+import {trainer as mxpro} from './mxpro5-standalone.mjs?findr_release=0.47.87';
+import {trainer as id3000} from './notifier-id3000.mjs?findr_release=0.47.87';
 import {trainer as veritas} from './veritas-r8.mjs?findr_release=0.47.0';
 import {trainer as menvier} from './menvier-ts510.mjs?findr_release=0.47.2';
 import {trainer as euroMini} from './pyronix-euro-mini.mjs?findr_release=0.47.2';
 import {trainer as id2000} from './notifier-id2000.mjs?findr_release=0.46.97';
 import {trainer as i9851} from './scantronic-9851.mjs?findr_release=0.47.2';
-import {trainer as mxpro4} from './mxpro4-standalone.mjs?findr_release=0.47.86';
+import {trainer as mxpro4} from './mxpro4-standalone.mjs?findr_release=0.47.87';
 import {trainer as kentec} from './kentec-sigma-cpa.mjs?findr_release=0.46.98';
-import {trainer as fike} from './fike-twinflexpro.mjs?findr_release=0.47.86';
+import {trainer as fike} from './fike-twinflexpro.mjs?findr_release=0.47.87';
 import {trainer as cfpAlarmSense} from './c-tec-cfp-alarmsense.mjs?findr_release=0.46.97';
 import {trainer as ts690} from './menvier-ts690.mjs?findr_release=0.47.2';
-import {trainer as pearl} from './notifier-pearl.mjs?findr_release=0.47.86';
+import {trainer as pearl} from './notifier-pearl.mjs?findr_release=0.47.87';
 import {trainer as veritasPlus} from './veritas-r8-plus.mjs?findr_release=0.47.0';
 import {trainer as esprit} from './haes-esprit.mjs?findr_release=0.46.16-emulator-practice';
 import {trainer as exgo} from './advanced-exgo.mjs?findr_release=0.47.3';
-import {trainer as morleyDxc} from './morley-dx-connexion.mjs?findr_release=0.47.86';
-import {trainer as protec6100} from './protec-6100.mjs?findr_release=0.47.86';
-import {trainer as protec6300} from './protec-6300.mjs?findr_release=0.47.86';
+import {trainer as morleyDxc} from './morley-dx-connexion.mjs?findr_release=0.47.87';
+import {trainer as protec6100} from './protec-6100.mjs?findr_release=0.47.87';
+import {trainer as protec6300} from './protec-6300.mjs?findr_release=0.47.87';
 import {trainer as agility4} from './risco-agility-4.mjs?findr_release=0.47.2';
 import {trainer as axisEn} from './advanced-axis-en.mjs?findr_release=0.46.21';
 import {trainer as sterling10} from './pyronix-sterling-10.mjs?findr_release=0.47.2';
-import {trainer as duonet} from './fike-duonet.mjs?findr_release=0.47.86';
+import {trainer as duonet} from './fike-duonet.mjs?findr_release=0.47.87';
 import {trainer as sentriOne} from './gent-sentri-one-standalone.mjs?findr_release=0.46.84';
 import {trainer as orisecWcp40k} from './orisec-wcp40k.mjs?findr_release=0.47.6';
 import {trainer as net2Plus} from './paxton-net2-plus.mjs?findr_release=0.47.6';
 import {trainer as morleyDimension} from './morley-dimension-dx.mjs?findr_release=0.46.90';
-import {trainer as protec6500} from './protec-6500.mjs?findr_release=0.47.86';
+import {trainer as protec6500} from './protec-6500.mjs?findr_release=0.47.87';
 import {trainer as comelit125} from './comelit-ipnvr125a.mjs?findr_release=0.47.4';
 import {trainer as lightsysAir} from './risco-lightsys-air.mjs?findr_release=0.47.2';
 import {trainer as adventXt2} from './tynetec-advent-xt2-manager.mjs?findr_release=0.46.99';
-import {trainer as castZfp} from './c-tec-cast-zfp-standalone.mjs?findr_release=0.47.86';
+import {trainer as castZfp} from './c-tec-cast-zfp-standalone.mjs?findr_release=0.47.87';
 import {trainer as net2Nano} from './paxton-net2-nano.mjs?findr_release=0.47.0';
 import {trainer as zitonZp3} from './ziton-zp3.mjs?findr_release=0.46.17-cabinet-practice';
 
@@ -166,7 +166,7 @@ import {trainer as tak168} from './kentec-taktis-view-devices-standalone.mjs?fin
 
 import {trainer as insp169} from './notifier-inspire-e10-history.mjs?findr_release=0.47.9-inspire-address';
 
-import {trainer as vigilonPlus} from './gent-vigilon-plus.mjs?findr_release=0.47.86';
-import {protecTrainers} from './protec-legacy.mjs?findr_release=0.47.86';
+import {trainer as vigilonPlus} from './gent-vigilon-plus.mjs?findr_release=0.47.87';
+import {protecTrainers} from './protec-legacy.mjs?findr_release=0.47.87';
 export const trainers = Object.freeze([...protecTrainers,vigilonPlus,insp169,tak168,eat167,ven166,pac165,nex164,cas163,sal162,acc161,fen160,tds159,nap158,rad157,aba156,far155,cd154,pa153,lyn152,vs151,esp150,ac149,ultra148,dmp147,apex146,iq145,ats144,gw143,ade142,mir141,sk140,es139,hk138,xt137,po136,vp135,be134,aj133,sv132,ax130,vi129,ty128,hw127,ni126,si124,fm123,kf122,es121,fl120,cy119,ds118,bo117,ai116,ap115,zt114,dh113,fc112,ems111,junior110,spc109,hoch108,hik107,axis106,simplex105,careAssist,cf3000,mxpro,id3000,veritas,menvier,euroMini,id2000,i9851,mxpro4,kentec,fike,cfpAlarmSense,ts690,pearl,veritasPlus,esprit,exgo,morleyDxc,protec6100,protec6300,agility4,axisEn,sterling10,duonet,sentriOne,orisecWcp40k,net2Plus,morleyDimension,protec6500,comelit125,lightsysAir,adventXt2,castZfp,castXfp,net2Nano,zitonZp3].sort((a,b) =>
   b.workflows.length-a.workflows.length || a.title.localeCompare(b.title,'en-GB')));

@@ -43,7 +43,12 @@ function createVoice(){
  try{saved=JSON.parse(localStorage.getItem(pref))||{};}catch{}
  const valid=id=>NEURAL_VOICES.some(v=>v.id===id);
  let chosen=valid(saved.id)?saved.id:'device',rate=speeds.includes(saved.rate)?saved.rate:1;
- let enabled=false,ready=false,loaded=false,downloading=null,progress=0,dialog=null,redraw=null;
+ // Keep the explicit reading choice across course routes and reloads. A
+ // selected downloaded recording also counts as enabled on the learner's
+ // next trusted course tap unless they explicitly muted it. Never start
+ // sound just because a course page loaded or auto-download finished.
+ let readingChoice=typeof saved.enabled==='boolean'?saved.enabled:null;
+ let enabled=readingChoice===true,armed=false,ready=false,loaded=false,downloading=null,progress=0,dialog=null,redraw=null;
  let message='',status='',serial=0,active=false,speaking=false,context=null,neural=null,sample=null;
  let last='',current='',utterance=null,previewing='',fallback=null;
  // 0.47.48 stored quick:true. It must never override a chosen narrator.
@@ -87,7 +92,33 @@ function createVoice(){
  const activeRecording=()=>recordingOptions()[0]||'';
  const savedAudio=()=>!!activeRecording();
  const voiceName=()=>NEURAL_VOICES.find(v=>v.id===chosen)?.name||'Narrator';
- function save(){try{localStorage.setItem(pref,JSON.stringify({id:chosen,rate}));}catch{}}
+ function save(){try{localStorage.setItem(pref,JSON.stringify({id:chosen,rate,...(readingChoice===null?{}:{enabled:readingChoice})}));}catch{}}
+ function setReading(on){
+  enabled=!!on;readingChoice=enabled;save();update();
+ }
+ // WebKit and in-app browsers require an actual user gesture. Resume the
+ // same AudioContext synchronously on the course tap, before a renderer,
+ // IndexedDB read, or lesson download awaits. No audio is played here.
+ function armReading(){
+  armed=true;
+  if(!savedAudio()&&!recordings.pending(currentRecordingId())&&chosen==='device')return;
+  try{
+   const AudioContext=globalThis.AudioContext||globalThis.webkitAudioContext;
+   if(!AudioContext)return;
+   if(!context||context.state==='closed')context=new AudioContext();
+   if(context.state!=='running')Promise.resolve(context.resume()).catch(()=>{});
+  }catch{}
+ }
+ function courseGesture(event){
+  if(!event.isTrusted||globalThis.document?.hidden)return;
+  const button=event.target?.closest?.('button,a,[role=button]');
+  if(!button||button.disabled||(button.tagName==='A'&&!button.getAttribute('href')?.startsWith('#training/'))||!button.closest?.('[data-recording-panel],[data-recording-unit],.fa-academy,.training-page,.ag-course,.ar-deck,.ep-deck'))return;
+  // The narrator and media controls own their own interaction. In
+  // particular don't turn the voice on before the learner taps Read aloud.
+  if(button.closest('[data-voice],[data-av],[data-rec],[data-audio],.av-dialog,[data-fa="voice"],[data-fa="narrator"],[data-fa="repeat"],[data-fa="read-panel"],.fa-tutor-toggle,[data-tutor-hold]'))return;
+  if(!enabled&&readingChoice===null&&savedAudio())setReading(true);
+  if(enabled)armReading();
+ }
  function refresh(){
   const voices=(synth?.getVoices?.()||[]).filter(v=>v.localService===true&&/^en([-_]|$)/i.test(v.lang));
   fallback=voices.find(v=>/^en[-_]gb/i.test(v.lang)&&/enhanced|premium|natural/i.test(v.name))
@@ -114,7 +145,10 @@ function createVoice(){
  }
  function update(){
   if(typeof document==='undefined')return;
-  document.querySelectorAll('[data-voice=toggle]').forEach(b=>{b.setAttribute('aria-pressed',String(enabled));b.textContent=enabled?'Voice on':'Read aloud';});
+  document.querySelectorAll('[data-voice=toggle],[data-fa=voice]').forEach(b=>{
+   b.setAttribute('aria-pressed',String(enabled));b.textContent=enabled?'Voice on':'Read aloud';
+   if(b.dataset?.fa==='voice'){b.classList?.toggle('fa-live',enabled);b.classList?.toggle('fa-light',!enabled);}
+  });
   report(status);
  }
  function setSpeaking(value){
@@ -159,7 +193,7 @@ function createVoice(){
  function device(text,ticket){
   refresh();
   function failed(){
-   stop();enabled=false;update();report('Choose another narrator or install an English device voice.');
+   stop();update();report('Choose another narrator or install an English device voice.');
    if(dialog?.open){message='Device voice unavailable. Choose another narrator.';renderDialog();}
   }
   if(!fallback||!globalThis.SpeechSynthesisUtterance){failed();return;}
@@ -281,7 +315,7 @@ function createVoice(){
   origin=bar;
   if(last===text)player?.attach(playbackArea());
   if(!text){if(!once&&(active||player))stop();return;}
-  if(!once&&(!enabled||last===text||dialog?.open||globalThis.document?.hidden)){if(last===text)report(status);return;}
+  if(!once&&(!enabled||!armed||last===text||dialog?.open||globalThis.document?.hidden)){if(last===text)report(status);return;}
   stop(fromHold);last=text;active=true;
   const ticket=serial,words=speechText(text);
   refresh();
@@ -346,7 +380,7 @@ function createVoice(){
    if(ticket!==serial||neural?.active)return;
    setSpeaking(false);clearTimeout(playTimer);
    if(failed){
-    active=false;last='';enabled=false;update();
+    active=false;last='';update();
     fastAction=remaining?readOnceOnDevice:null;
     report(voiceName()+' couldn’t finish. Tap Replay to try again.');
     return;
@@ -390,7 +424,10 @@ function createVoice(){
  }
  function toggle(){
   const wasEnabled=enabled;
-  stop();recordingCourse='';enabled=!enabled&&available();update();return wasEnabled||enabled;
+  stop();recordingCourse='';
+  if(wasEnabled){setReading(false);return true;}
+  if(!available()){update();return false;}
+  setReading(true);armReading();return true;
  }
  function setSpeed(value){if(speeds.includes(value)&&rate!==value){rate=value;save();if(player){player.setRate(playbackSpeed());return;}stop();prepare();}}
  function renderDialog(){
@@ -463,7 +500,7 @@ function createVoice(){
   if(button)button.textContent='▶ Preview';
  }
  async function choose(cmd){
-  if(cmd==='done'||cmd==='close'){dialog.close();return;}
+  if(cmd==='done'||cmd==='close'){if(enabled)armReading();dialog.close();return;}
   if(cmd==='cancel'){downloading?.abort();return;}
   if(cmd==='install')return install();
   if(cmd==='speed')return;
@@ -477,10 +514,10 @@ function createVoice(){
    void recordings.cancel(course);
    recordings.select(course,false);
    if(recordings.selected(currentLessonRecordingId()))recordings.select(currentLessonRecordingId(),false);
-   recordingCourse='';chosen=id;save();
+   recordingCourse='';chosen=id;setReading(true);armReading();
    if(id==='device'&&ready)engine.destroy();else prepare();
    const name=id==='device'?'Device voice':voiceName();
-   message=name+' selected. '+(enabled&&current?'Tap Done to continue.':'Tap Read aloud in a lesson to listen.');
+   message=name+' selected. Tap Done to continue.';
   }else if(cmd.startsWith('preview-')&&!same){
    if(id==='device'){previewing=id;active=true;device(preview,serial);}
    else if(valid(id)){
@@ -495,8 +532,8 @@ function createVoice(){
  function audioChanged(id,selected){
   if(id!==currentRecordingId()&&id!==currentLessonRecordingId())return;
   stop();
-  if(selected)recordings.prime(id);
-  else if(!savedAudio())recordingCourse='';
+  if(selected){recordings.prime(id);setReading(true);armReading();}
+  else if(!savedAudio()){recordingCourse='';setReading(false);}
   if(dialog?.open){message='';renderDialog();}
   else update();
  }
@@ -573,6 +610,7 @@ function createVoice(){
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();if(ready)engine.destroy();renderDialog();}});
   window.addEventListener('pagehide',leave);
+  document.addEventListener('click',courseGesture,true);
   document.addEventListener('click',e=>{
    const cmd=e.target.closest('[data-voice]')?.dataset.voice;
    if(!cmd)return;
