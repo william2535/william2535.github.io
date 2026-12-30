@@ -21,7 +21,8 @@ export const lessonStops=[
  [[labels], [soft(1),soft(3)], [line(2)], [line(2),soft(2)]],
  [[display], [lamp('Test'),state(2)], [state(1),state(2)], [state(1),state(2)]],
  [[line(1),line(2)], [line(2)], [line(2),line(4)], [line(5)]],
- [[line(2)], [line(2)], [line(5)], [line(2),line(5)]],
+ // Recorded samples show the demo location on row five and the event wording on row six.
+ [[line(2)], [line(2)], [line(6)], [line(2),line(6)]],
  [[line(3)], [line(2),line(4)], [line(1)]]
 ];
 // Fraction of each narrated explanation at which the second detail is

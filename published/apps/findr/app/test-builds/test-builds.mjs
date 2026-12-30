@@ -1,15 +1,15 @@
 import {register} from "../practice-labels.mjs";
-import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.82';
+import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.83';
 import {withNativePracticeAccess,nativeAccessLines} from './native-practice-access.mjs';
 import {openReport,reportFor} from '../main-menu-paths.mjs';
 import {mountMx5MenuFinder,mx5FinderButton} from './mx5-menu-finder.mjs?findr_release=0.46.94';
 import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../virtual-sites.mjs?findr_release=0.46.93';
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
-import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.82';
+import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.83';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {renderProtec,protecTrainers} from './protec-legacy.mjs?findr_release=0.47.82';
-import {renderVigilonPlus} from './gent-vigilon-plus.mjs?findr_release=0.47.82';
-import {trainers} from './registry.mjs?findr_release=0.47.82';
+import {renderProtec,protecTrainers} from './protec-legacy.mjs?findr_release=0.47.83';
+import {renderVigilonPlus} from './gent-vigilon-plus.mjs?findr_release=0.47.83';
+import {trainers} from './registry.mjs?findr_release=0.47.83';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
