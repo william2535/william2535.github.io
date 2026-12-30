@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "version": "1.8.49",
-  "buildId": "968cd5aaae964e9a7f6a",
-  "cacheId": "e155692af32f43b26bcb",
-  "cacheName": "jobs-v3-e155692af32f43b26bcb",
+  "version": "1.8.50",
+  "buildId": "8bb3baa14b01ec409bc2",
+  "cacheId": "5ccd3b1a37f54f822fa1",
+  "cacheName": "jobs-v3-5ccd3b1a37f54f822fa1",
   "files": [
     {
       "path": "appearance-init.js",
@@ -16,9 +16,9 @@
       "bytes": 1408095
     },
     {
-      "path": "assets/_virtual_jobs-zone-editor-BG7oIeaf.js",
-      "sha256": "8c7564217a889330a52184594c81bbb79ad608ca16520c728448a6c7bf8822e9",
-      "bytes": 1228287
+      "path": "assets/_virtual_jobs-zone-editor-DtYzU6Td.js",
+      "sha256": "f2bafe45b7e1f9af909fa9f5235e001692cf5bd1c1a1eed38a19cefbb2a5e2f1",
+      "bytes": 1236840
     },
     {
       "path": "assets/ade-accenta-optima-BFm3h85n.json",
@@ -41,8 +41,8 @@
       "bytes": 201041
     },
     {
-      "path": "assets/index.es-B7HyxDwp.js",
-      "sha256": "41b30f6c4f772b2dd96414314be22c7691aa9075530a9bc9bbf34b36a2fea562",
+      "path": "assets/index.es-IZiBUQxp.js",
+      "sha256": "0e73610ca4fdc0d44eb13d20ec3a075433b376b3f9de3eccf4164cab441192e8",
       "bytes": 159162
     },
     {
@@ -56,14 +56,14 @@
       "bytes": 357902
     },
     {
-      "path": "assets/main-C-JoGp8G.js",
-      "sha256": "c09605ccef7a5e7a05676cb1baeda07f22f40e5170f46724ea6632c27aebfa2d",
-      "bytes": 2948191
+      "path": "assets/main-BElpCtVb.css",
+      "sha256": "5a9f31505115051bdf353aab26a1d86b3b14fcc8d04db573bb2a1c56d064bf28",
+      "bytes": 557754
     },
     {
-      "path": "assets/main-DyhaFSOe.css",
-      "sha256": "38a71ac1222392d15680ab0f1ca912cdf7ed86d3c9cba274e67840fb45b2c967",
-      "bytes": 553393
+      "path": "assets/main-DglOE8nv.js",
+      "sha256": "8f0262662e395b170e8c3347932a15288a3e378bae0b442ad7478a92c50ae829",
+      "bytes": 2975061
     },
     {
       "path": "assets/menvier-mseries-CyoqipPJ.json",
@@ -71,8 +71,8 @@
       "bytes": 431202
     },
     {
-      "path": "assets/office-practice-Dlm-VC71.js",
-      "sha256": "875919ebfa83ed43da0569dc785bfc7c140178db1e4a73064848148bd9a41476",
+      "path": "assets/office-practice-Ci1rJ8pr.js",
+      "sha256": "11a5b0d9bdda0247c689d81875068fbaaf387cfcbaef088ae749db4267ede2c7",
       "bytes": 14352
     },
     {
@@ -116,8 +116,8 @@
       "bytes": 404848
     },
     {
-      "path": "assets/toolbox-DBV00byb.js",
-      "sha256": "76660cb9b71889afdeabc06d2addf7649b9f5f43ff8f202f9bf0d2117b4e5290",
+      "path": "assets/toolbox-Dp0n1uaT.js",
+      "sha256": "1555ca881451f2e49e570f33feb9610cd582339be16387efbc587cb7d246af34",
       "bytes": 403521
     },
     {
@@ -397,7 +397,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "2e7c70aa311f592b8bb2a395531701bae10b671501f947a703a63bb878bc591b",
+      "sha256": "0d1a59d92bc53fa1a199edcd176d8ae449b29bfb3e6106081c937e5920e8cf3d",
       "bytes": 6154
     },
     {
