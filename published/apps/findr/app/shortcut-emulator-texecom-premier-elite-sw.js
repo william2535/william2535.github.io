@@ -1,4 +1,4 @@
-importScripts('./shortcut-emulator-texecom-premier-elite-precache.js?findr_release=0.47.85');
+importScripts('./shortcut-emulator-texecom-premier-elite-precache.js?findr_release=0.47.86');
 
 const PREFIX = 'findr-shortcut-emulator-texecom-premier-elite-';
 const CACHE = PREFIX + self.__BUILD;

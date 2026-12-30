@@ -1,4 +1,4 @@
-importScripts('./shortcut-fire-panel-c-tec-cfp-standard-precache.js?findr_release=0.47.85');
+importScripts('./shortcut-fire-panel-c-tec-cfp-standard-precache.js?findr_release=0.47.86');
 
 const PREFIX = 'findr-shortcut-fire-panel-c-tec-cfp-standard-';
 const CACHE = PREFIX + self.__BUILD;

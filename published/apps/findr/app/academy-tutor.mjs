@@ -1,14 +1,14 @@
 import {cuePanelLesson,cuePanelRecap,cuePanelReading,cuePanelTask} from './academy-panel-cues.mjs';
 import {pointerOn,savePointer,tutorIcon} from './academy-pointer.mjs';
-import {courseAccess,createAccessPractice,accessReadout} from './academy-access.mjs?findr_release=0.47.85';
+import {courseAccess,createAccessPractice,accessReadout} from './academy-access.mjs?findr_release=0.47.86';
 import {canAsk,misses,hintDock,threshold} from './academy-practice.mjs';
 import {tourButton} from './academy-photo.mjs';
 import {caseFor} from './academy-cases.mjs';
 import {bridgeFor} from './academy-bridges.mjs';
-import {visitLaunch} from './academy-visit.mjs?findr_release=0.47.85';
+import {visitLaunch} from './academy-visit.mjs?findr_release=0.47.86';
 import {storyFor} from './academy-stories.mjs';
-import {createDemo,demoHint} from './academy-demo.mjs?findr_release=0.47.85';
-import {createSimulation,checkSimulation,simulationView,transitionSimulation} from './training-simulator.mjs?findr_release=0.47.85';
+import {createDemo,demoHint} from './academy-demo.mjs?findr_release=0.47.86';
+import {createSimulation,checkSimulation,simulationView,transitionSimulation} from './training-simulator.mjs?findr_release=0.47.86';
 import {tutorVoice as voice,voiceBar} from './academy-voice.mjs';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

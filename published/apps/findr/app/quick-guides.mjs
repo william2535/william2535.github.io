@@ -11,11 +11,12 @@ function clean(text){
   .replace(/\b(walkthrough|walk through|walking) test\b/g,'walk test')
   .replace(/\bwalk[\s-]*test(ing|s)?\b/g,'walk test')
   .replace(/\b(one man|one person|single person|single engineer) test/g,'walk test')
-  .replace(/\bleds?\b/g,'lamp').replace(/\b(logs?|history|historic|historical|events?)\b/g,'log')
+  .replace(/\bleds?\b/g,'lamp').replace(/\b(?:visual )?lamp check\b/g,'lamp test')
+  .replace(/\bpast (?=faults?\b|fires?\b|alarms?\b|events?\b|records?\b|disablements?\b)/g,'log ')
+  .replace(/\b(logs?|history|historic|historical|events?)\b/g,'log')
   .replace(/\b(time|clock)\b/g,'clock').replace(/\b(diagnostics|diagnostic)\b/g,'diagnostic')
   .replace(/\b(detectors?|sensors?)\b/g,'detector').replace(/\b(tests?|testing)\b/g,'test')
   .replace(/\b(zones?|areas?|faults?|alarms?|devices?|lamps?|users?|inputs?|outputs?|sounders?|circuits?)\b/g,v=>v.replace(/s$/,''))
-  .replace(/\b(log (?:of )?fault|fault log)\b/g,'log')
   .replace(/[^a-z0-9]+/g,' ').trim();
 }
 // Keep literal words for partial input such as "hist" alongside the log alias.
@@ -24,12 +25,13 @@ function index(item){
  const name=clean(item.title),tags=clean(item.keywords),extra=clean(item.detail);
  return {item,name:' '+name+' '+raw(item.title)+' ',tags:' '+tags+' '+raw(item.keywords)+' ',extra:' '+extra+' '+raw(item.detail)+' '};
 }
-function ranked(rows,query){
+function ranked(rows,query,allowFallback=true){
  const q=clean(query);
  if(!q)return rows.map(r=>r.item);
  const parts=q.split(' '),probe=[...new Set(parts.filter(t=>!filler.has(t)))];
  const terms=probe.length?probe:parts;
  const phrase=' '+terms.join(' ');
+ const wantsPaper=terms.some(t=>['print','printer','paper','preview'].includes(t));
  const matches=[];
  for(const {item,name,tags,extra} of rows){
   let score=0,miss=0;
@@ -46,10 +48,25 @@ function ranked(rows,query){
   if(miss)continue;
   if(name.includes(phrase))score+=30;
   if(tags.includes(phrase))score+=16;
-  if(terms.length===1&&terms[0]==='log'&&/\b(logs?|history|historic|historical)\b/i.test(item.title))score+=16;
+  if(terms.length===1&&terms[0]==='log'&&/\b(logs?|history|historic|historical)\b/i.test(item.title)){
+   score+=16;
+   // A broad event-history query should prefer the all-events reader over a
+   // specific fire/fault/category history when that general reader exists.
+   if(!/\b(?:fire|faults?|disablements?|disabled|alarms?|tampers?|warnings?|tests?|network|device|loop|point|date|panel|access|mandatory|chime)\b/i.test(item.title))score+=36;
+  }
+  // A dedicated on-screen reader should outrank paper previews unless the
+  // query explicitly asks for the printer. Keep previews available below it.
+  if(!wantsPaper&&/\b(?:paper|printer|print)\b/i.test(item.title))score-=65;
   if(item.reference)score-=60;
   if(item.disabled)score-=80;
   matches.push({item,score});
+ }
+ // Some models have only a general event log. Preserve that fallback when
+ // no dedicated fault-log match exists, but never substitute a fire-only or
+ // disablement-only report for a fault history query.
+ if(!matches.length&&allowFallback&&terms.length===2&&terms.includes('fault')&&terms.includes('log')){
+  const generic=rows.filter(({name,tags})=>!(/\b(?:fire|fault|disablement|disabled|alarm|tamper|warning|test|paper|printer|print)\b/.test(name))&&/\blog\b/.test(name+tags));
+  return ranked(generic,'log',false);
  }
  return matches.sort((a,b)=>b.score-a.score).map(r=>r.item);
 }

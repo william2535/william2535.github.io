@@ -1,6 +1,6 @@
 import {buildingReplay} from '../building-replay.mjs';
 import {directory,register} from "../practice-labels.mjs";
-import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.85';
+import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.86';
 import {practiceAccessChoices,newPracticeAccess,practiceAccessKey,practiceAccessScreen} from '../practice-access.mjs';
 // Independent Vigilon Plus operator trainer. All records are invented; no hardware API.
 // Honeywell 4188-1098 issue 3_03-19, pp.7,11,15,20-24,29-31; Plus training slide 103.

@@ -1,6 +1,6 @@
 import {conditionalGuides} from './bench-conditional.mjs';
 import {conditionalB} from './bench-conditional-b.mjs';
-import {benchA} from './bench-guides-a.mjs?findr_release=0.47.85';
+import {benchA} from './bench-guides-a.mjs?findr_release=0.47.86';
 import {benchB} from './bench-guides-b.mjs';
 
 const routes={...benchA,...benchB};
