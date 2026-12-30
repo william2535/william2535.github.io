@@ -83,6 +83,7 @@ export const reports={
   'status-multiple':['practice-role:al1 demo-mixed-status','Level 1 · Multiple conditions','home'],
   'status-alarm':['practice-role:al1 demo-mixed-status right','1 Zone in Alarm','home'],
   'status-supervisory':['practice-role:al1 demo-mixed-status down right','1 Zone in Supervisory','home'],
+  'status-fault':['practice-role:al1 demo-mixed-status down down right','2 Zones in Fault','home'],
   'operator-main':['menu','Level 2 Menu','home'],
   'operator-test':[testMenu,'Test Menu','main'],
   fires:[mx4+' enter','View Menu 1','main'],

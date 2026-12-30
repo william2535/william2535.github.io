@@ -1,6 +1,6 @@
 // Fictional service exercises. Every setup, demonstration and target runs through
 // trainer.press, including the handover below.
-import {routes} from './training-adapters/vigilon-plus-service.mjs?findr_release=0.47.83';
+import {routes} from './training-adapters/vigilon-plus-service.mjs?findr_release=0.47.84';
 import {accessLesson} from './academy-access-lessons.mjs';
 
 const roleLesson = accessLesson('field-gent-vigilon-plus-academy');

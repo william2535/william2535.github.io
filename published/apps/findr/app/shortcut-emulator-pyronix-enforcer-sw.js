@@ -1,4 +1,4 @@
-importScripts('./shortcut-emulator-pyronix-enforcer-precache.js?findr_release=0.47.83');
+importScripts('./shortcut-emulator-pyronix-enforcer-precache.js?findr_release=0.47.84');
 
 const PREFIX = 'findr-shortcut-emulator-pyronix-enforcer-';
 const CACHE = PREFIX + self.__BUILD;

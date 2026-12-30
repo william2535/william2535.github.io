@@ -818,8 +818,8 @@
       "label": "Fault condition",
       "kind": "status",
       "order": 43,
-      "simulationStatus": "reference-only",
-      "summary": "Recognise active faults and the associated point or circuit readout.",
+      "simulationStatus": "implemented",
+      "summary": "Read the fictional active fault zone list, choose a sample point and inspect its read-only detail. The isolated mixed-condition snapshot does not change saved practice records.",
       "access": "Operator reference",
       "aliases": [],
       "sourceRefs": [
