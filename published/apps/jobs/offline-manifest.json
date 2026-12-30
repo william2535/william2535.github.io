@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "version": "1.8.43",
-  "buildId": "2218021eda99f7e460a6",
-  "cacheId": "ea0a4174a1a141bf6c4d",
-  "cacheName": "jobs-v3-ea0a4174a1a141bf6c4d",
+  "version": "1.8.44",
+  "buildId": "2d3c2a6ff0cc2909ff0d",
+  "cacheId": "c32f9ce7875a79158f7b",
+  "cacheName": "jobs-v3-c32f9ce7875a79158f7b",
   "files": [
     {
       "path": "appearance-init.js",
@@ -41,8 +41,8 @@
       "bytes": 201041
     },
     {
-      "path": "assets/index.es-DaWWN3nP.js",
-      "sha256": "1d6febdfb04dd387b2a9e4519b6f903d8a52f93d95ee7904e59ca563c638913f",
+      "path": "assets/index.es-DIbeZXP_.js",
+      "sha256": "e5f400d8f23a654525c62326593a182d4502bfd96dd49df08acb2216a433047e",
       "bytes": 159162
     },
     {
@@ -56,14 +56,14 @@
       "bytes": 357659
     },
     {
-      "path": "assets/main-BYoPGDvG.js",
-      "sha256": "5ec66db08a1d1b32382387e9d97d47cbe07c11072cb0eec03170bdc80f1fd324",
-      "bytes": 2946875
-    },
-    {
       "path": "assets/main-Cer87sqr.css",
       "sha256": "d674bf80b94c3079fb74a4009da14fc89444e90fbb8284e25df68e7fde016f0a",
       "bytes": 553766
+    },
+    {
+      "path": "assets/main-Cim-lBrt.js",
+      "sha256": "3c1c3700e80d354c4840a5559d9b407bee8cf7ffedc29888011a8e1e47368a14",
+      "bytes": 2946875
     },
     {
       "path": "assets/menvier-mseries-CyoqipPJ.json",
@@ -71,8 +71,8 @@
       "bytes": 431202
     },
     {
-      "path": "assets/office-practice-Df7m1zkZ.js",
-      "sha256": "e643651a448b207692ed3b940a7930830f506162b1660587cfae9cca13d9a80c",
+      "path": "assets/office-practice-skhLOQhT.js",
+      "sha256": "e3047bed72e6263419d53ce35b5e61143c2c5cf0fc2a9b87f1986e1f90c5287b",
       "bytes": 14352
     },
     {
@@ -116,8 +116,8 @@
       "bytes": 404848
     },
     {
-      "path": "assets/toolbox-n6AgmPko.js",
-      "sha256": "42e37f218054718daf7fb0acda276b6a49cf361cd919d7cc595a308b38108b09",
+      "path": "assets/toolbox-CYXJNxC0.js",
+      "sha256": "91f6208f9f5272f2b4e66bc283d1fdc150554def4796c45043812bc32ca3fec8",
       "bytes": 403521
     },
     {
@@ -367,7 +367,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "f7390501afbf6b04ed2d1fec65c65d396ce768af81e8ad43a54d009f0ab67083",
+      "sha256": "7771f741283ef25a768790ba608a66ad6e5f27407dbb888040e7007cfa2dd01c",
       "bytes": 6154
     },
     {
@@ -426,6 +426,41 @@
       "bytes": 393
     },
     {
+      "path": "panels/c-tec-cfp-standard.webp",
+      "sha256": "12b5fbc25f066a1c5c5d246f2d9f55b1a62e004657db9500c7a4e938a26a44f3",
+      "bytes": 26120
+    },
+    {
+      "path": "panels/c-tec-xfp-16-zone.webp",
+      "sha256": "79a0b8d170154ef2c0201fae0c70bdda5f6aa1eb0f129ae07c82313aaea9fab8",
+      "bytes": 25704
+    },
+    {
+      "path": "panels/c-tec-xfp-32-zone.webp",
+      "sha256": "69e8ef74d594ab740c5b6f33ac5dc021d652caf52109ce2df682e1365a90b12f",
+      "bytes": 30782
+    },
+    {
+      "path": "panels/fike-twinflexpro2.webp",
+      "sha256": "783aee2a8875d36988cd290e5918c9b00b0ec149835560486aa7f10fe5408b6a",
+      "bytes": 17436
+    },
+    {
+      "path": "panels/kentec-sigma-cp.webp",
+      "sha256": "e5aca2695f7d28224f86c19665d9ae439093b709b60d2301a9aeaff92821bf2e",
+      "bytes": 22082
+    },
+    {
+      "path": "panels/tyco-minerva-mx.webp",
+      "sha256": "ae0d07de6be12880bace36b51f7a75ab6e9aae5b717929931d72c1f3d8cc9235",
+      "bytes": 68268
+    },
+    {
+      "path": "panels/tyco-minerva-mx2.webp",
+      "sha256": "6e978a711b7037b1b36788ef93bab0d5247e6074739440eea453757988f027c8",
+      "bytes": 48404
+    },
+    {
       "path": "pdf-runtime-NOTICE.txt",
       "sha256": "b34e487ff2a7bc61939f72fb5e4b41c70f3a17e12ddff71df4cc933cbb82f553",
       "bytes": 84628
@@ -439,6 +474,26 @@
       "path": "sample-showcase.webp",
       "sha256": "aa29a4ed71524743754109b85dbdaae94170bcdf227f84582f1e835f9e5ee406",
       "bytes": 53272
+    },
+    {
+      "path": "trainer-assets/twinflex-pro2-front-source.png",
+      "sha256": "de2df2b75716e417eb590e05652f7690d511b0e094f7c966a7b6adb6f34997e0",
+      "bytes": 229558
+    },
+    {
+      "path": "trainer-assets/xfp-16-fascia.png",
+      "sha256": "235e27a34f0629536a7cebbc99ed52a703389a10fe4f3671650f363cdab342a1",
+      "bytes": 103493
+    },
+    {
+      "path": "trainer-assets/xfp-32-fascia.png",
+      "sha256": "4d584516b981ff4cc39ebd3ce34416cbb63e4ea1d189a108caff8c39104e07e8",
+      "bytes": 86033
+    },
+    {
+      "path": "trainer-assets/xfp-32-instructions.png",
+      "sha256": "70de36eaeb35e5e55762a8fecf04d8eb8cc9ca029d50c04998227b173464919c",
+      "bytes": 55008
     },
     {
       "path": "zone-sketch-logo.png",
