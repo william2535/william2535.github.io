@@ -349,7 +349,7 @@ function decorate(model,hint,state) {
   if(hint.status==='active') {
     const keyLabel=hintKeyLabel(model,nextKey);
     if(f.selectorPending) {
-      const record=(state.records[f.selectorPending]||[]).find(r=>r.id===hint.goal.recordId);
+      const record=view.records.find(r=>r.id===recordFor(model,state,f.selectorPending,hint.goal));
       message='Press '+keyLabel+' to choose '+(record?record.id+' · '+(f.selectorPending==='zone'?state.zoneNames[record.id]||record.label:record.label):'the demo '+f.selectorPending)+'.';
     } else if(/^\d$/.test(nextKey))message='Press '+keyLabel+' to enter the documented option number.';
     else if(nextKey==='back')message='Press '+keyLabel+' to '+(navigation(model).questionMenus&&base(model,state).mode==='menu'&&!state.editor&&!f.selectorPending?'move to the next question towards ':'return towards ')+hint.targetLabel+'.';

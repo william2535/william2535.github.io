@@ -1,4 +1,4 @@
-importScripts('./shortcut-emulator-galaxy-dimension-precache.js?findr_release=0.47.80');
+importScripts('./shortcut-emulator-galaxy-dimension-precache.js?findr_release=0.47.81');
 
 const PREFIX = 'findr-shortcut-emulator-galaxy-dimension-';
 const CACHE = PREFIX + self.__BUILD;

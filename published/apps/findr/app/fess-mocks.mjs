@@ -1,4 +1,4 @@
-import {createCourseLibrary} from './training-catalogue.mjs?findr_release=0.47.80';
+import {createCourseLibrary} from './training-catalogue.mjs?findr_release=0.47.81';
 import {createTrainingStore} from './training-store.mjs';
 import {quizRankIds,quizCompletionIds,perfectQuiz,paperRankIds,paperRankPass,revisionRankCredits,revisionRankXP,fieldRank,fieldRankTitle,renderXpRosette,rotateOffers,rankBucketIds,savedRevisionXP,captureRevisionAwards,nextCreditQuiz,registerRevisionReplay,rankCycle,rankAfter,settleLevelWallet,validOffer,FULL_PAPER_XP} from './training-ranks.mjs?findr_release=foundry-glasshouse';
 import {setting,setSetting,compareAndSetSetting} from './db.mjs';

@@ -2,8 +2,8 @@ import {teachingCadence} from './academy-cadence.mjs';
 import {
  checkSimulation, controlsFor, createSimulation, findSimulationHint, getSimulator,
  simulationSearchKey, simulationView, transitionSimulation
-} from './training-simulator.mjs?findr_release=0.47.80';
-import {applyTrainingFaceZoom, renderFireFace} from './training-fire-face.mjs?findr_release=0.47.80';
+} from './training-simulator.mjs?findr_release=0.47.81';
+import {applyTrainingFaceZoom, renderFireFace} from './training-fire-face.mjs?findr_release=0.47.81';
 
 // Legal control IDs from the course adapters. Avoid a fresh graph search on
 // every tap, especially on a phone. No saved screens or solved states here.

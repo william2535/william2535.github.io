@@ -1,7 +1,7 @@
-import {academy,legacyId} from './academy-plus.mjs?findr_release=0.47.80';
+import {academy,legacyId} from './academy-plus.mjs?findr_release=0.47.81';
 import * as db from './db.mjs';
 import {validateCourse,getQuizRounds} from './training-engine.mjs';
-import {trainingSimulatorIds,prepareTrainingSimulators,createSimulation,checkSimulation,findSimulationHint} from './training-simulator.mjs?findr_release=0.47.80';
+import {trainingSimulatorIds,prepareTrainingSimulators,createSimulation,checkSimulation,findSimulationHint} from './training-simulator.mjs?findr_release=0.47.81';
 
 export const COURSE_LIBRARY_KEY='findr-training-course-library:v1';
 export const COURSE_PACK_MAX_BYTES=2*1024*1024;
