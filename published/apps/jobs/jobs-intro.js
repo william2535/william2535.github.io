@@ -4,7 +4,8 @@
   const intro = document.getElementById('jobs-startup');
   const app = document.getElementById('app');
   const skip = intro?.querySelector('[data-intro-skip]');
-  if (!intro || !app || !skip) return;
+  const animation = intro?.querySelector('[data-jobs-field-pulse]');
+  if (!intro || !app || !skip || !animation) return;
   if (new URLSearchParams(location.search).get('demo') === 'zone-sketch') return;
   const status = value => { intro.dataset.introStatus = value; };
   status('controller-loaded');
@@ -61,6 +62,7 @@
     removers.splice(0).forEach(remove => remove());
     const focusWasInside = intro.contains(document.activeElement);
     intro.hidden = true;
+    animation.removeAttribute('src');
     app.inert = previousInert;
     if (previousAriaHidden === null) app.removeAttribute('aria-hidden');
     else app.setAttribute('aria-hidden', previousAriaHidden);
@@ -158,7 +160,20 @@
       reducedMotion.addListener(motionChanged);
       removers.push(() => reducedMotion.removeListener(motionChanged));
     }
-    autoTimer = setTimeout(() => dismiss(), 3200);
+    // The approved silent animation is a local WebP, not a streaming video. It
+    // works with the offline cache and does not depend on autoplay or audio policy.
+    const beginPlayback = () => {
+      if (state !== 'visible') return;
+      clearTimeout(autoTimer);
+      status('animation-playing');
+      autoTimer = setTimeout(() => dismiss(), 4800);
+    };
+    listen(animation, 'load', beginPlayback, { once:true });
+    listen(animation, 'error', () => dismiss({ immediate:true }), { once:true });
+    // If a network or image decoder is unavailable, never block a saved job.
+    autoTimer = setTimeout(() => dismiss({ immediate:true }), 1500);
+    animation.src = './jobs-field-pulse.webp';
+    if (animation.complete && animation.naturalWidth > 0) beginPlayback();
   } catch (error) {
     status('controller-error: ' + error.message);
     // The independent controller's failure path also restores the workspace.
