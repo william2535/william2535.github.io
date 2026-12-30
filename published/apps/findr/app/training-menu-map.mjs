@@ -12,7 +12,7 @@ export function coursePanelMenu(course){
 }
 export function courseLinksForMap(profile,node=null){
  if(!menuMapFamily(profile))return [];
- return Object.entries(COURSE_MENU_BINDINGS).filter(([,c])=>PANEL_MENU_DRILLS[c.trainerId]?.mapId===profile&&(!node||PANEL_MENU_DRILLS[c.trainerId].cards.some(d=>d.node===node)))
+ return Object.entries(COURSE_MENU_BINDINGS).filter(([,c])=>!c.canonicalId&&PANEL_MENU_DRILLS[c.trainerId]?.mapId===profile&&(!node||PANEL_MENU_DRILLS[c.trainerId].cards.some(d=>d.node===node)))
   .map(([id,c])=>({href:'#training/'+encodeURIComponent(id),label:c.label}));
 }
 const installedMaps=new Map();

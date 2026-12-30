@@ -1,4 +1,4 @@
-import {checkSimulation,simulationView} from './training-simulator.mjs?findr_release=0.47.81';
+import {checkSimulation,simulationView} from './training-simulator.mjs?findr_release=0.47.82';
 
 // Read the selected display, never a course answer or an unrelated fixture
 // record. The same lines feed the text summary and the optional narrator.

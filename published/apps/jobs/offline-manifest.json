@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "version": "1.8.44",
-  "buildId": "2d3c2a6ff0cc2909ff0d",
-  "cacheId": "c32f9ce7875a79158f7b",
-  "cacheName": "jobs-v3-c32f9ce7875a79158f7b",
+  "version": "1.8.45",
+  "buildId": "5e8bdf8b2d0970ec3414",
+  "cacheId": "aa6773e1042c3d4477fb",
+  "cacheName": "jobs-v3-aa6773e1042c3d4477fb",
   "files": [
     {
       "path": "appearance-init.js",
@@ -41,19 +41,19 @@
       "bytes": 201041
     },
     {
-      "path": "assets/index.es-DIbeZXP_.js",
-      "sha256": "e5f400d8f23a654525c62326593a182d4502bfd96dd49df08acb2216a433047e",
+      "path": "assets/index.es-BfODJkzC.js",
+      "sha256": "a4f917b81f613fa1e2f5fb9f31809e7ef81e4b66b68eda3e1d829890eee1ba90",
       "bytes": 159162
     },
     {
-      "path": "assets/keypadPractice-C601keVY.js",
-      "sha256": "2ee9b9faa1dce9ba0fd067843ee21813c2774795f164fdd4d5377a9154d41605",
-      "bytes": 1524279
+      "path": "assets/keypadPractice-CdGkKCFj.css",
+      "sha256": "06579edc913097c2672fc8a6c4b38b5ac756789e530606ae6628c83baacc98d9",
+      "bytes": 357902
     },
     {
-      "path": "assets/keypadPractice-CW6CH0Qo.css",
-      "sha256": "e6a4397d10749d51a20f9c2715a08b1ea2734607294a833dc8d692e759ca3b13",
-      "bytes": 357659
+      "path": "assets/keypadPractice-kTkn277g.js",
+      "sha256": "07c9cba9f8810250c1af9a698c8d010a18c0407b3aca786d5ef27d4e0af84151",
+      "bytes": 1526228
     },
     {
       "path": "assets/main-Cer87sqr.css",
@@ -61,9 +61,9 @@
       "bytes": 553766
     },
     {
-      "path": "assets/main-Cim-lBrt.js",
-      "sha256": "3c1c3700e80d354c4840a5559d9b407bee8cf7ffedc29888011a8e1e47368a14",
-      "bytes": 2946875
+      "path": "assets/main-CqQwUJqk.js",
+      "sha256": "f82c173a563d6c0dde2d1ac40ee50d8628e8263130ca1ca1644c3c174bdbec7e",
+      "bytes": 2947299
     },
     {
       "path": "assets/menvier-mseries-CyoqipPJ.json",
@@ -71,8 +71,8 @@
       "bytes": 431202
     },
     {
-      "path": "assets/office-practice-skhLOQhT.js",
-      "sha256": "e3047bed72e6263419d53ce35b5e61143c2c5cf0fc2a9b87f1986e1f90c5287b",
+      "path": "assets/office-practice-DFMpRU2f.js",
+      "sha256": "aaba36c42a505b28a57f4caf2966ccabf65f961e7d565acad1eac3de3c68f680",
       "bytes": 14352
     },
     {
@@ -116,8 +116,8 @@
       "bytes": 404848
     },
     {
-      "path": "assets/toolbox-CYXJNxC0.js",
-      "sha256": "91f6208f9f5272f2b4e66bc283d1fdc150554def4796c45043812bc32ca3fec8",
+      "path": "assets/toolbox-sjeeLNXG.js",
+      "sha256": "6ccf05f9b4fe9f44d120cd374c05927d536b63d18509fcdf1c84cc7d64f1d7f8",
       "bytes": 403521
     },
     {
@@ -146,9 +146,39 @@
       "bytes": 147749
     },
     {
+      "path": "data/menu-maps/c-tec-cfp-standard.json",
+      "sha256": "26b24a882eed2e6de9a2da08814365c484388789fbd1e2fd995f34a0f917d46d",
+      "bytes": 51478
+    },
+    {
+      "path": "data/menu-maps/gent-nano.json",
+      "sha256": "33ac95254579b0a170a7ab606f1a123f6a9b595caeb94b1e7dba24be6f8a3ab6",
+      "bytes": 194412
+    },
+    {
       "path": "data/menu-maps/gent-vigilon.json",
       "sha256": "a7b2ff357f13971d34c995a82717a0b6455917bc74f7fde8239e9d31832ee47a",
       "bytes": 341374
+    },
+    {
+      "path": "data/menu-maps/kentec-sigma-cp.json",
+      "sha256": "f099bbcd833bb7162358eec6ce74aad8f9eead6ee79edc4c6ea86dd3314e7f0a",
+      "bytes": 143710
+    },
+    {
+      "path": "data/menu-maps/minerva.json",
+      "sha256": "437967a80e1cc9c4ff2a8bbb91252fe7e598effbf3f44234c3a7f12b9c43b351",
+      "bytes": 95762
+    },
+    {
+      "path": "data/menu-maps/twinflex.json",
+      "sha256": "b8527b58561ed6f538a23e2600fed2ebac3f0bc1f766676ceb8e9c6a16474fc7",
+      "bytes": 83239
+    },
+    {
+      "path": "data/menu-maps/xfp.json",
+      "sha256": "ff71b3a7a6cecd9dafd4641e90a25f7499e1401c9bbce5cc3522d685c26804f2",
+      "bytes": 55555
     },
     {
       "path": "data/minerva-mx.json",
@@ -367,7 +397,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "7771f741283ef25a768790ba608a66ad6e5f27407dbb888040e7007cfa2dd01c",
+      "sha256": "f581c91e5bf361ad5fab6bbff92aa575876fd0ec568734a57dbe670066cc62f3",
       "bytes": 6154
     },
     {
@@ -417,7 +447,7 @@
     },
     {
       "path": "keypad-practice.html",
-      "sha256": "d5093f16d381452509438e93ca48eced8b50ef6d9d026229fcde33c803fc9ccf",
+      "sha256": "4cb0aa38c63879bf90c6c76edd4fc0d4233c299970aac986668c489dedcce649",
       "bytes": 971
     },
     {

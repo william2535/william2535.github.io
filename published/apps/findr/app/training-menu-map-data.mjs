@@ -345,6 +345,21 @@ export const PANEL_MENU_DRILLS={
       }
     ]
   },
+  "gent-vigilon-plus-service": {
+    "mapId": "gent-vigilon-plus",
+    "cards": [
+      {
+        "node": "active-report",
+        "prompt": "Which report is intended for conditions still present in this fictional panel?",
+        "answer": "Active events report shows the current practice conditions; a historic record does not establish that an issue is still active."
+      },
+      {
+        "node": "history-report",
+        "prompt": "Which report is intended for events recorded earlier?",
+        "answer": "Historic events report shows the recorded sample history. Compare it with Active events before drawing a conclusion about the present state."
+      }
+    ]
+  },
   "gent-vigilon-service": {
     "mapId": "gent-vigilon",
     "cards": [
@@ -457,6 +472,15 @@ export const COURSE_MENU_BINDINGS={
   "field-cast-zfp-service": {
     "trainerId": "c-tec-cast-zfp-service",
     "label": "CAST ZFP: Walk Test & Service Workflows"
+  },
+  "field-gent-vigilon-plus-service": {
+    "trainerId": "gent-vigilon-plus-service",
+    "label": "Gent Vigilon Plus: Engineer & commissioning walkthrough",
+    "canonicalId": "field-gent-vigilon-plus-academy"
+  },
+  "field-gent-vigilon-plus-academy": {
+    "trainerId": "gent-vigilon-plus-service",
+    "label": "Gent Vigilon Plus · Interactive academy"
   },
   "field-gent-vigilon-service": {
     "trainerId": "gent-vigilon-service",

@@ -16,7 +16,7 @@ const pad=n=>String(n).padStart(2,'0');
 const medal=`<svg class="fa-medal" aria-hidden="true" viewBox="0 0 96 96"><path fill="#ff953b" d="M19 83l12-36 21 9-12 37-8-13zm58 0L65 47l-21 9 12 37 8-13z"/><circle cx="48" cy="38" r="34" fill="#ffda24"/><circle cx="48" cy="38" r="27" stroke="#fff6a6" stroke-width="3" fill="none"/><path d="m34 38 9 9 19-19" stroke="#171001" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 import {tutorVoice as voice} from './academy-voice.mjs';
 import {holdButton} from './academy-hold.mjs';
-export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,initial,save,deck,resume}){
+export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,initial,save,deck,resume,menuRecall=''}){
  const model=createCurriculum(course,modules,adapter);
  const root=document.createElement('section');
  root.className='fa-academy';root.setAttribute('aria-label',course.title);
@@ -104,6 +104,7 @@ export function mountAcademy({app,course,legacyId,modules,adapter,renderPanel,in
    ${recordingSlot(panelRecordingId(course))}
    ${assessmentCard(p,course)}
    ${refresherMenu()}
+   ${menuRecall}
    <div class="fa-line"><h2>${completed===modules.length?'Course complete':'Your learning plan'}</h2><b>${completed} / ${modules.length} modules</b></div>
    <div class="fa-track" aria-label="${summary.passed} of ${summary.required} objectives achieved">${summary.lessons.map(l=>`<i><span style="width:${100*l.passed/l.total}%"></span></i>`).join('')}</div>
    <div class="fa-list">${modules.map((m,i)=>{
