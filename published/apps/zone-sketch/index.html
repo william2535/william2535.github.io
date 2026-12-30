@@ -44715,7 +44715,7 @@ function zsJoinedBuildingRenderer(glCanvas){
   try{if(initialise()&&floors)prepare(floors)}
   catch(e){available=false;console.warn('Joined building graphics recovery unavailable',e)}
  });
- return {prepare,draw,release};
+ return {prepare,draw,release,ready:()=>available&&prepared&&!gl.isContextLost()};
 }
 
 const zsBuildingStack=(()=>{
@@ -45385,19 +45385,23 @@ const zsBuildingStack=(()=>{
   if(!exterior){
    focusFloor=focusZone='';by('Floor').value='';
    if(by('Voids').value==='void')by('Voids').value='combined';
-   sidebar();moveCamera({zoom:1,panX:0,panY:0});
+   sidebar();markSelector('','');moveCamera({zoom:1,panX:0,panY:0});
   }
   shell(!exterior);
  };
  by('Blueprint').onclick=()=>blueprint(!blueprintOn);by('Gap').oninput=()=>{
   changeGap(Number(by('Gap').value),true);if(Number(by('Gap').value)>0)shell(false);
- };by('Floor').onchange=()=>{focusFloor=focusZone='';if(by('Floor').value)shell(false);sidebar();reset()};by('Routes').onchange=request;by('Voids').onchange=()=>{if(by('Voids').value==='void')shell(false);request()};
- by('Mesh').addEventListener('webglcontextlost',request);
+ };by('Floor').onchange=()=>{focusFloor=focusZone='';if(by('Floor').value)shell(false);sidebar();markSelector(by('Floor').value,'');reset()};by('Routes').onchange=request;by('Voids').onchange=()=>{if(by('Voids').value==='void')shell(false);request()};
+ by('Mesh').addEventListener('webglcontextlost',()=>{meshReady=false;request()});
  by('Mesh').addEventListener('webglcontextrestored',()=>{
-  if(!meshReady&&joined&&floors.length&&pane.open){
-   meshReady=!!joined.prepare(floors);by('Shell').hidden=by('Blueprint').hidden=!meshReady;
-  }
-  request();
+  // The renderer registers its own listener lazily. Wait until all
+  // restoration listeners have run before reading the current GPU state.
+  requestAnimationFrame(()=>{
+   if(!joined||!floors.length||!pane.open)return;
+   meshReady=joined.ready();
+   by('Shell').hidden=by('Blueprint').hidden=!meshReady;
+   request();
+  });
  });
  if(typeof ResizeObserver==='function')new ResizeObserver(()=>{
   if(!pane.open)return;
