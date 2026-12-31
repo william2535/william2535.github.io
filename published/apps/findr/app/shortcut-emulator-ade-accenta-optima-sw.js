@@ -1,4 +1,4 @@
-importScripts('./shortcut-emulator-ade-accenta-optima-precache.js?findr_release=0.47.89');
+importScripts('./shortcut-emulator-ade-accenta-optima-precache.js?findr_release=0.47.90');
 
 const PREFIX = 'findr-shortcut-emulator-ade-accenta-optima-';
 const CACHE = PREFIX + self.__BUILD;

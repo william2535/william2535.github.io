@@ -10,7 +10,7 @@ import {trainer as mxpro4} from './mxpro4-standalone.mjs?findr_release=0.47.87';
 import {trainer as kentec} from './kentec-sigma-cpa.mjs?findr_release=0.46.98';
 import {trainer as fike} from './fike-twinflexpro.mjs?findr_release=0.47.87';
 import {trainer as cfpAlarmSense} from './c-tec-cfp-alarmsense.mjs?findr_release=0.46.97';
-import {trainer as ts690} from './menvier-ts690.mjs?findr_release=0.47.2';
+import {trainer as ts690} from './menvier-ts690.mjs?findr_release=0.47.90';
 import {trainer as pearl} from './notifier-pearl.mjs?findr_release=0.47.87';
 import {trainer as veritasPlus} from './veritas-r8-plus.mjs?findr_release=0.47.0';
 import {trainer as esprit} from './haes-esprit.mjs?findr_release=0.46.16-emulator-practice';
@@ -58,7 +58,7 @@ import {trainer as fc112} from './fireclass-fc501.mjs?findr_release=0.47.7-fc501
 
 import {trainer as dh113} from './dahua-nvr2108hs-8p-s3.mjs?findr_release=0.47.4';
 
-import {trainer as zt114} from './zeta-smartconnect-smart10-64.mjs?findr_release=0.47.7-exact-variants';
+import {trainer as zt114} from './zeta-smartconnect-smart10-64.mjs?findr_release=0.47.90';
 
 import {trainer as ap115} from './ampac-firefinder-plus-en54.mjs?findr_release=0.47.7-ampac-logs';
 
@@ -80,7 +80,7 @@ import {trainer as fm123} from './fermax-duox-veo-xs-9448.mjs?findr_release=0.47
 
 import {trainer as si124} from './siemens-fc361-za.mjs?findr_release=0.47.7-siemens-status';
 
-import {trainer as ni126} from './nittan-evolution-1.mjs?findr_release=0.47.7-nittan-zones';
+import {trainer as ni126} from './nittan-evolution-1.mjs?findr_release=0.47.90';
 
 import {trainer as hw127} from './honeywell-hrde4x4.mjs?findr_release=0.47.89';
 
@@ -102,7 +102,7 @@ import {trainer as po136} from './potter-pfc-6006.mjs?findr_release=0.47.7-potte
 
 import {trainer as xt137} from './came-bpt-xts-7ip.mjs?findr_release=0.47.1';
 
-import {trainer as hk138} from './hkc-securewave-10270-touch.mjs?findr_release=0.47.0';
+import {trainer as hk138} from './hkc-securewave-10270-touch.mjs?findr_release=0.47.90';
 
 import {trainer as es139} from './esser-iq8control-m.mjs?findr_release=0.47.89';
 

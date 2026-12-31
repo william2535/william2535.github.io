@@ -1,4 +1,4 @@
-importScripts('./shortcut-fire-panel-kentec-sigma-cp-precache.js?findr_release=0.47.89');
+importScripts('./shortcut-fire-panel-kentec-sigma-cp-precache.js?findr_release=0.47.90');
 
 const PREFIX = 'findr-shortcut-fire-panel-kentec-sigma-cp-';
 const CACHE = PREFIX + self.__BUILD;

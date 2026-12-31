@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "profileId": "zeta-smartconnect-smart10-64",
   "title": "Zeta Smart Connect Multiloop 10",
-  "baseline": "GLT-261-7-13 · Issue 000",
+  "baseline": "GLT-261-7-13 \u00b7 Issue 000",
   "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only. This trainer covers the non-printer SMART10/64, not the SMART10/P/64 printer model.",
   "panelModels": [
-    "Zeta Smart Connect Multiloop 10 · SMART10/64"
+    "Zeta Smart Connect Multiloop 10 \u00b7 SMART10/64"
   ],
   "keypadModels": [],
   "sources": [
@@ -13,7 +13,7 @@
       "id": "manual",
       "title": "Zeta Smart Connect Multiloop 10 operating documentation",
       "publisher": "Zeta",
-      "edition": "GLT-261-7-13 · Issue 000",
+      "edition": "GLT-261-7-13 \u00b7 Issue 000",
       "url": "https://www.zetaalarmsystems.com/wp-content/uploads/2024/04/Smart_Connect_Multiloop_-_User_Manual_000.pdf",
       "totalPdfPages": 42
     }
@@ -48,11 +48,12 @@
       "summary": "Choose the User practice role.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "User · offline practice",
+      "access": "User \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 17
+          "pdfPage": 17,
+          "printedPage": 17
         }
       ]
     },
@@ -69,11 +70,12 @@
         "historical log"
       ],
       "simulationStatus": "implemented",
-      "access": "User · offline practice",
+      "access": "User \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 17
+          "pdfPage": 17,
+          "printedPage": 17
         }
       ]
     },
@@ -90,11 +92,12 @@
         "magenta event"
       ],
       "simulationStatus": "implemented",
-      "access": "User · offline practice",
+      "access": "User \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 17
+          "pdfPage": 17,
+          "printedPage": 17
         }
       ]
     },
@@ -107,11 +110,12 @@
       "summary": "Recognise a historical test entry and its sample address and zone.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "User · offline practice",
+      "access": "User \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 18
+          "pdfPage": 18,
+          "printedPage": 18
         }
       ]
     },
@@ -124,11 +128,12 @@
       "summary": "Recognise a technical alarm in the sample history.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "User · offline practice",
+      "access": "User \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 18
+          "pdfPage": 18,
+          "printedPage": 18
         }
       ]
     },
@@ -141,11 +146,12 @@
       "summary": "Recognise an alarm-verification event in the sample history.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "User · offline practice",
+      "access": "User \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 18
+          "pdfPage": 18,
+          "printedPage": 18
         }
       ]
     },
@@ -161,11 +167,12 @@
         "fault history"
       ],
       "simulationStatus": "implemented",
-      "access": "User · offline practice",
+      "access": "User \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 17
+          "pdfPage": 17,
+          "printedPage": 17
         }
       ]
     },
@@ -175,17 +182,311 @@
       "label": "Alarm event record",
       "kind": "status",
       "order": 8,
-      "summary": "Find the red alarm row in sample history and read the selected event’s point and zone.",
+      "summary": "Find the red alarm row in sample history and read the selected event\u2019s point and zone.",
       "aliases": [
         "red log entry",
         "fire alarm history"
       ],
       "simulationStatus": "implemented",
-      "access": "User · offline practice",
+      "access": "User \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 17
+          "pdfPage": 17,
+          "printedPage": 17
+        }
+      ]
+    },
+    {
+      "id": "zones",
+      "parentId": "user-menu",
+      "label": "Zone",
+      "kind": "menu",
+      "order": 9,
+      "summary": "View the local example zone reports.",
+      "aliases": [
+        "zone information"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": 29
+        }
+      ]
+    },
+    {
+      "id": "zone-explorer",
+      "parentId": "zones",
+      "label": "Zone Explorer",
+      "kind": "status",
+      "order": 10,
+      "summary": "Browse sample zone labels and device quantities.",
+      "aliases": [
+        "zone count"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": 29
+        }
+      ]
+    },
+    {
+      "id": "zone-edit",
+      "parentId": "zones",
+      "label": "Zone Edit",
+      "kind": "status",
+      "order": 11,
+      "summary": "View the same sample zone mode; editing not implemented.",
+      "aliases": [
+        "zone status"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": 29
+        }
+      ]
+    },
+    {
+      "id": "devices",
+      "parentId": "user-menu",
+      "label": "Devices",
+      "kind": "menu",
+      "order": 12,
+      "summary": "Open fictional device inventory reports.",
+      "aliases": [
+        "device inventory"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": 29
+        }
+      ]
+    },
+    {
+      "id": "device-basic",
+      "parentId": "devices",
+      "label": "Basic",
+      "kind": "status",
+      "order": 13,
+      "summary": "View sample addresses, types, labels and assignment fields.",
+      "aliases": [
+        "device details",
+        "device address"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": 29
+        }
+      ]
+    },
+    {
+      "id": "device-realtime",
+      "parentId": "devices",
+      "label": "Real Time",
+      "kind": "status",
+      "order": 14,
+      "summary": "Browse illustrative sample analogue values; no thresholds.",
+      "aliases": [
+        "analogue value",
+        "analogue readings"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": 29
+        }
+      ]
+    },
+    {
+      "id": "local-io",
+      "parentId": "user-menu",
+      "label": "Local I/O",
+      "kind": "menu",
+      "order": 15,
+      "summary": "View local sample report tabs; no equipment commands.",
+      "aliases": [
+        "local inputs outputs"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": 29
+        }
+      ]
+    },
+    {
+      "id": "zone-class-b",
+      "parentId": "local-io",
+      "label": "Zone Class B",
+      "kind": "status",
+      "order": 16,
+      "summary": "Read immutable example zone report fields.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": 29
+        }
+      ]
+    },
+    {
+      "id": "input-class-b",
+      "parentId": "local-io",
+      "label": "Input Class B",
+      "kind": "status",
+      "order": 17,
+      "summary": "Read immutable example input report fields.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": 29
+        }
+      ]
+    },
+    {
+      "id": "relay",
+      "parentId": "local-io",
+      "label": "Relay",
+      "kind": "status",
+      "order": 18,
+      "summary": "Read immutable fictional relay report fields.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": 29
+        }
+      ]
+    },
+    {
+      "id": "sounder-class-b",
+      "parentId": "local-io",
+      "label": "Sounder Class B",
+      "kind": "status",
+      "order": 19,
+      "summary": "Read immutable fictional sounder report fields.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": 29
+        }
+      ]
+    },
+    {
+      "id": "alarm-group",
+      "parentId": "user-menu",
+      "label": "Alarm Group",
+      "kind": "menu",
+      "order": 20,
+      "summary": "Open immutable fictional alarm group status tabs.",
+      "aliases": [
+        "group status"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": 29
+        }
+      ]
+    },
+    {
+      "id": "group-global",
+      "parentId": "alarm-group",
+      "label": "Global Mode",
+      "kind": "status",
+      "order": 21,
+      "summary": "Read sample global status fields; no changes.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "User \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": 29
+        }
+      ]
+    },
+    {
+      "id": "group-mode",
+      "parentId": "alarm-group",
+      "label": "A. Grp Mode",
+      "kind": "status",
+      "order": 22,
+      "summary": "Browse sample group labels and status.",
+      "aliases": [
+        "alarm group mode"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": 29
+        }
+      ]
+    },
+    {
+      "id": "lcd-led",
+      "parentId": "user-menu",
+      "label": "LCD/LED",
+      "kind": "status",
+      "order": 23,
+      "summary": "Silent cabinet lamp illustration, not equipment testing.",
+      "aliases": [
+        "visual indicator preview",
+        "indicator lamp"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": 29
         }
       ]
     }
@@ -200,12 +501,33 @@
       "Technical alarm record",
       "Alarm verification record",
       "Fault event record",
-      "Alarm event record"
+      "Alarm event record",
+      "Zone",
+      "Zone Explorer",
+      "Zone Edit",
+      "Devices",
+      "Basic",
+      "Real Time",
+      "Local I/O",
+      "Zone Class B",
+      "Input Class B",
+      "Relay",
+      "Sounder Class B",
+      "Alarm Group",
+      "Global Mode",
+      "A. Grp Mode",
+      "LCD/LED"
     ],
     "excludedAreas": [
-      "Unverified variants and functions outside this fictional practice scope."
+      "Equipment control, delay toggles, enable/disable, real test initiation, programming, credentials, and unverified printer variant."
     ],
     "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
   },
-  "gaps": []
+  "gaps": [
+    {
+      "question": "What remains outside this practice?",
+      "reason": "Equipment controls and unsupported hardware variants are not simulated.",
+      "neededEvidence": "Exact variant documentation and a safe isolated simulation scope."
+    }
+  ]
 }

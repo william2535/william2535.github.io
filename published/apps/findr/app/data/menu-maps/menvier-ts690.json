@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "profileId": "menvier-ts690",
-  "title": "Menvier TS690 · Networker LCD",
-  "baseline": "33:2199:00 · Issue 02",
+  "title": "Menvier TS690 \u00b7 Networker LCD",
+  "baseline": "33:2199:00 \u00b7 Issue 02",
   "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
   "panelModels": [
-    "Menvier TS690 · Networker LCD"
+    "Menvier TS690 \u00b7 Networker LCD"
   ],
   "keypadModels": [],
   "sources": [
     {
       "id": "manual",
-      "title": "Menvier TS690 · Networker LCD operating documentation",
+      "title": "Menvier TS690 \u00b7 Networker LCD operating documentation",
       "publisher": "Menvier",
-      "edition": "33:2199:00 · Issue 02",
+      "edition": "33:2199:00 \u00b7 Issue 02",
       "url": "https://www.eaglesecuritysolutions.co.uk/user-manual/menvier-ts690-operators-guide.pdf",
       "totalPdfPages": 48
     }
@@ -48,11 +48,12 @@
       "summary": "Open the Master practice menu.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Master user · offline practice",
+      "access": "Master user \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 35
+          "pdfPage": 35,
+          "printedPage": 35
         }
       ]
     },
@@ -67,11 +68,12 @@
         "event history"
       ],
       "simulationStatus": "implemented",
-      "access": "Master user · offline practice",
+      "access": "Master user \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 35
+          "pdfPage": 35,
+          "printedPage": 35
         }
       ]
     },
@@ -84,11 +86,12 @@
       "summary": "Inspect the circuit description of an example alarm on the LCD variant.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Master user · offline practice",
+      "access": "Master user \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 35
+          "pdfPage": 35,
+          "printedPage": 35
         }
       ]
     },
@@ -101,11 +104,12 @@
       "summary": "Use Standard or Master practice to trigger fictional circuits.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Standard or Master · offline practice",
+      "access": "Standard or Master \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 15
+          "pdfPage": 15,
+          "printedPage": 15
         }
       ]
     },
@@ -118,11 +122,54 @@
       "summary": "End the fictional test and review the circuits that reported detection.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Standard or Master · offline practice",
+      "access": "Standard or Master \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 15
+          "pdfPage": 15,
+          "printedPage": 15
+        }
+      ]
+    },
+    {
+      "id": "view-circuits",
+      "parentId": "user-menu-two",
+      "label": "View Circuits",
+      "kind": "status",
+      "order": 6,
+      "summary": "Master User Menu 2 option 1: browse the status of up to 14 fictional circuits with A/C or a circuit number. ESC returns.",
+      "aliases": [
+        "circuit status",
+        "inputs"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Master user \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 25,
+          "printedPage": 25
+        }
+      ]
+    },
+    {
+      "id": "print-system-log",
+      "parentId": "user-menu-two",
+      "label": "Print System Log",
+      "kind": "status",
+      "order": 7,
+      "summary": "Master User Menu 2 option 7: choose a fictional record count and confirm for an entirely local preview. No printer connection.",
+      "aliases": [
+        "print log",
+        "history report"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Master user \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32,
+          "printedPage": 32
         }
       ]
     }
@@ -134,7 +181,9 @@
       "View Log",
       "Circuit text",
       "Walk Test",
-      "Review walk test"
+      "Review walk test",
+      "View Circuits",
+      "Print System Log"
     ],
     "excludedAreas": [
       "Unverified variants and functions outside this fictional practice scope."

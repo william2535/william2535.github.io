@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "profileId": "hkc-securewave-10270-touch",
-  "title": "HKC SecureWave SW-10270 · Touch keypad",
-  "baseline": "SW-10270 User Manual · October 2025 · UK & Ireland",
+  "title": "HKC SecureWave SW-10270 \u00b7 Touch keypad",
+  "baseline": "SW-10270 User Manual \u00b7 October 2025 \u00b7 UK & Ireland",
   "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
   "panelModels": [
-    "HKC SecureWave SW-10270 · Touch keypad"
+    "HKC SecureWave SW-10270 \u00b7 Touch keypad"
   ],
   "keypadModels": [],
   "sources": [
     {
       "id": "manual",
-      "title": "HKC SecureWave SW-10270 · Touch keypad operating documentation",
+      "title": "HKC SecureWave SW-10270 \u00b7 Touch keypad operating documentation",
       "publisher": "HKC",
-      "edition": "SW-10270 User Manual · October 2025 · UK & Ireland",
+      "edition": "SW-10270 User Manual \u00b7 October 2025 \u00b7 UK & Ireland",
       "url": "https://www.hkcsecurity.com/gb/en/documents/alarm-user-/SW-10270%20User%20Manual.pdf",
       "totalPdfPages": 16
     }
@@ -27,7 +27,7 @@
   "navigation": [
     {
       "keys": "# NEXT / * PREV",
-      "action": "Browse the supported options or sample records."
+      "action": "Browse supported menu labels. Older/Newer below keypad are FINDR sample-log controls."
     },
     {
       "keys": "REC YES",
@@ -48,11 +48,12 @@
       "summary": "In the User practice role, open and read recent fictional events. Installer-enabled User Menu is assumed.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "User · offline practice",
+      "access": "User \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 11
+          "pdfPage": 11,
+          "printedPage": 11
         }
       ]
     },
@@ -65,11 +66,12 @@
       "summary": "Choose the local Manager role. The real menu requires permission.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Manager · offline practice",
+      "access": "Manager \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 12
+          "pdfPage": 12,
+          "printedPage": 12
         }
       ]
     },
@@ -82,11 +84,33 @@
       "summary": "Open the fictional fuller history from the Manager practice menu. No engineer sign-in is simulated.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Manager · offline practice",
+      "access": "Manager \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 12
+          "pdfPage": 12,
+          "printedPage": 12
+        }
+      ]
+    },
+    {
+      "id": "walk-test",
+      "parentId": null,
+      "label": "Walk Test ?",
+      "kind": "command",
+      "order": 4,
+      "summary": "From the User practice menu, # NEXT reaches Walk Test, REC YES opens it and local sample-zone buttons display the fictional number and description. PLAY QUIT exits.",
+      "aliases": [
+        "zone test",
+        "walk test"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 11,
+          "printedPage": 11
         }
       ]
     }
@@ -96,7 +120,8 @@
     "mappedAreas": [
       "View User Log ?",
       "Manager Menu",
-      "View Eng. Log ?"
+      "View Eng. Log ?",
+      "Walk Test ?"
     ],
     "excludedAreas": [
       "Unverified variants and functions outside this fictional practice scope."

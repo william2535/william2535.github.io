@@ -1,5 +1,5 @@
 import {register} from "../practice-labels.mjs";
-import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.89';
+import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.90';
 import {withNativePracticeAccess,nativeAccessLines} from './native-practice-access.mjs';
 import {openReport,reportFor} from '../main-menu-paths.mjs';
 import {mountMx5MenuFinder,mx5FinderButton} from './mx5-menu-finder.mjs?findr_release=0.46.94';
@@ -9,7 +9,7 @@ import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simple
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
 import {renderProtec,protecTrainers} from './protec-legacy.mjs?findr_release=0.47.87';
 import {renderVigilonPlus} from './gent-vigilon-plus.mjs?findr_release=0.47.87';
-import {trainers} from './registry.mjs?findr_release=0.47.89';
+import {trainers} from './registry.mjs?findr_release=0.47.90';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -901,15 +901,15 @@ function ts690Fascia(){
     </div></div>
     <div class="m690-base"><i class="m690-screw" aria-hidden="true"></i><span class="m690-mark">MENVIER<br><b>Networker</b></span><i class="m690-screw" aria-hidden="true"></i>
       <div class="m690-grid" id="m690-keys" role="group" aria-label="Legacy A B C D keypad">
-        ${key('a','A')}${key('inert-1','1',true)}${key('two','2')}${key('inert-3','3',true)}
-        ${key('b','B')}${key('inert-4','4',true)}${key('inert-5','5',true)}${key('inert-6','6',true)}
-        ${key('c','C')}${key('inert-7','7',true)}${key('inert-8','8',true)}${key('nine','9')}
-        ${key('inert-d','D',true)}${key('ent','ENT')}${key('inert-0','0',true)}${key('esc','ESC')}
+        ${key('a','A')}${key('one','1')}${key('two','2')}${key('three','3')}
+        ${key('b','B')}${key('four','4')}${key('five','5')}${key('six','6')}
+        ${key('c','C')}${key('seven','7')}${key('eight','8')}${key('nine','9')}
+        ${key('inert-d','D',true)}${key('ent','ENT')}${key('zero','0')}${key('esc','ESC')}
       </div>
       <div class="m690-closed" hidden aria-hidden="true"><b>MENVIER SECURITY</b></div>
     </div>
     <div class="m690-lid"><button type="button" data-key="cover" aria-controls="m690-keys" aria-expanded="true">Close keypad cover</button></div>
-  </div><ul class="leds" role="list" aria-label="Simulated indicators"></ul>`;
+  </div><section class="note" data-m690-paper hidden aria-label="Fictional print preview"></section><ul class="leds" role="list" aria-label="Simulated indicators"></ul>`;
 }
 function ts690Screen(state,screen){
   return `<p${screen.current&&!['menu','menu-one'].includes(state.screen)?' aria-current="true"':''}>${esc(screen.title)}</p>
@@ -1562,10 +1562,13 @@ function hkc138Fascia(){
  </div>
  <div class="hkc138-browse" role="group" aria-label="FINDR sample history controls" hidden>
   ${key('newer','Newer sample','Newer sample')}${key('older','Older sample','Older sample')}
+ </div>
+ <div class="hkc138-browse hkc138-walk" role="group" aria-label="FINDR sample walk test controls" hidden>
+  ${key('demo-zone-1','Trigger demo reception')}${key('demo-zone-2','Trigger demo office')}
  </div><ul class="leds" hidden></ul></div>`;
 }
 function hkc138Screen(s){
- return `<strong aria-current="true">${esc(s.title)}</strong>${s.inLog?`<small>${esc(s.lines[1])} · ${s.row+1}/${s.max}</small>`:''}`;
+ return `<strong aria-current="true">${esc(s.title)}</strong>${s.inLog?`<small>${esc(s.lines[1])} · ${s.row+1}/${s.max}</small>`:s.inWalk?`<small>${esc(s.lines[1])}</small>`:''}`;
 }
 
 function xts137Fascia(){
@@ -1834,7 +1837,7 @@ function hrde127Screen(s,v){
 function nittan126Fascia(t){
  return `<div class="nittan126-case"><div class="nittan126-inset">
  <div class="nittan126-brand"><strong>NITTAN</strong><span>evolution 1</span></div>
- <div class="nittan126-zones" aria-hidden="true">${Array.from({length:12},(_,i)=>`<span><i></i>${i+1}</span>`).join('')}</div>
+ <div class="nittan126-zones" aria-label="16 illustrated zone indications">${Array.from({length:16},(_,i)=>`<span><i aria-hidden="true"></i>${i+1}</span>`).join('')}</div>
  <div class="lcd nittan126-lcd" aria-label="Nittan Evolution 1 practice touchscreen"></div>
  <div class="nittan126-note"><i aria-hidden="true"></i>Offline sample records</div></div>
  <div class="nittan126-photo">${modelPhoto(t)}</div></div><ul class="leds" aria-hidden="true" hidden></ul>`;
@@ -1842,11 +1845,24 @@ function nittan126Fascia(t){
 function nittan126Screen(s,v){
  const k=(id,l,attrs='')=>`<button type="button" data-key="${id}" ${attrs}>${esc(l)}</button>`;
  const head=`<header><strong tabindex="-1" data-nittan126-heading>${esc(v.title)}</strong><span>${s.role==='user'?'Level 2b practice':'Observer'}</span></header>`;
+ const tab=(id,label,is)=>k(id,label,`aria-pressed="${Boolean(is)}"`);
+ const fields=rows=>`<dl class="findr-touch-readout">${rows.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(String(value))}</dd></div>`).join('')}</dl>`;
+ const nav=(prev,next,index,count,label)=>`<div class="nittan126-nav">${k('back','Back')}${k(prev,'‹ Previous '+label,index===0?'disabled':'')}<span class="findr-touch-position">${index+1}/${count}</span>${k(next,'Next '+label+' ›',index===count-1?'disabled':'')}</div>`;
  if(s.page==='idle')return head+`<p>${esc(v.lines[0])}</p>`;
- if(s.page==='user')return head+`<div class="nittan126-menu">${k('zones','Zones')}${k('log','Log')}</div>`;
- if(s.page==='zones')return head+`<div class="nittan126-menu" role="group" aria-label="Zone information views">${k('zone-mode','Zone Mode',s.tab==='mode'?'aria-pressed="true"':'aria-pressed="false"')}${k('zone-dev','Zone Dev',s.tab==='devices'?'aria-pressed="true"':'aria-pressed="false"')}</div>
- <p>Zone ${v.zone.number}: ${esc(v.zone.label)}</p><p aria-live="polite">${s.tab==='mode'?'Mode: '+esc(v.zone.mode):'Devices: '+v.zone.count}</p>
- <div class="nittan126-nav">${k('back','Back')}${k('zone-previous','Previous zone',s.zone===0?'disabled':'')}${k('zone-next','Next zone',s.zone===v.zoneCount-1?'disabled':'')}</div>`;
+ if(s.page==='user'){
+  const tiles=[['zones','Zones','◉','blue'],['point','Point','◎','cyan'],['log','Log','▤','slate'],['local-io','Local I/O','↕','navy'],['lcd-led','LCD/LED','✦','amber']];
+  return head+`<div class="findr-touch-icons nittan126-icons">${tiles.map(([id,label,glyph,color])=>`<button type="button" data-key="${id}"><span aria-hidden="true" data-colour="${color}">${glyph}</span>${esc(label)}</button>`).join('')}<span class="findr-touch-reference"><i aria-hidden="true">◷</i>Delays<small>Reference only</small></span></div><div class="nittan126-nav">${k('back','Back')}</div>`;
+ }
+ if(s.page==='zones')return head+`<div class="nittan126-menu" role="group" aria-label="Zone information views">${tab('zone-mode','Zone Mode',s.tab==='mode')}${tab('zone-dev','Zone Dev',s.tab==='devices')}</div>`+
+ fields([['Zone',v.zone.number],['Text',v.zone.label],[s.tab==='mode'?'Mode':'Devices',s.tab==='mode'?v.zone.mode:v.zone.count]])+nav('zone-previous','zone-next',s.zone,v.zoneCount,'zone');
+ if(s.page==='point'){
+  const d=v.point;
+  return head+`<div class="nittan126-menu" role="group" aria-label="Point information views">${tab('point-basic','Basic',s.tab==='basic')}${tab('point-realtime','Real Time',s.tab==='realtime')}</div>`+
+  fields([['Address',d.address],['Device type',d.type],['Text',d.label],...(s.tab==='basic'?[['Zone',d.zone],['Mode',d.mode]]:[['Analogue value (sample)',d.reading??'Not available']])])+nav('point-previous','point-next',s.point,v.pointCount,'point');
+ }
+ if(s.page==='local-io')return head+`<div class="nittan126-menu" role="group" aria-label="Local I/O report tabs">${v.localTabs.map(x=>tab('io-'+x.id,x.label,s.tab===x.id)).join('')}</div>`+
+ fields([['Text',v.local.record],['Zone',v.local.zone],['Status','Enabled · sample']])+`<div class="nittan126-nav">${k('back','Back')}</div>`;
+ if(s.page==='indicators')return head+`<section class="findr-touch-indicator-preview"><strong>Visual indicator preview</strong><p>Illustrative cabinet lamps only. No audible or equipment operation.</p></section><div class="nittan126-nav">${k('back','Back')}</div>`;
  return head+`<div class="nittan126-events" role="list" aria-label="Sample history">${v.list.map((r,i)=>`<article data-kind="${esc(r.category)}" role="listitem"${i===s.selected?' aria-current="true"':''}><b>${esc(r.id)}</b><div><strong>${esc(r.time)} · ${esc(r.category==='test'?'test history':r.category)}</strong><p>${esc(r.label)}</p><small>${esc(r.site)}</small></div></article>`).join('')}</div><div class="nittan126-nav">${k('back','Back')}${k('up','↑ Previous',s.selected===0?'disabled':'')}${k('down','↓ Next',s.selected===v.list.length-1?'disabled':'')}</div>`;
 }
 
@@ -2036,9 +2052,30 @@ function zeta114Fascia(t){
 }
 function zeta114Screen(s,v){
   const title=`<header><strong tabindex="-1" data-zeta114-heading>${esc(v.title)}</strong><span>Practice screen</span></header>`;
-  const k=(id,label,off=false)=>`<button type="button" data-key="${id}"${off?' disabled':''}>${esc(label)}</button>`;
+  const k=(id,label,off=false,attrs='')=>`<button type="button" data-key="${id}"${off?' disabled':''} ${attrs}>${esc(label)}</button>`;
+  const tab=(id,label,is)=>k(id,label,false,`aria-pressed="${Boolean(is)}"`);
+  const fields=rows=>`<dl class="findr-touch-readout">${rows.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(String(value))}</dd></div>`).join('')}</dl>`;
+  const nav=(prev,next,count,label)=>`<div class="zeta114-nav">${k('back','Back')}${k(prev,'‹ Previous '+label,s.row===0)}<span class="findr-touch-position">${s.row+1}/${count}</span>${k(next,'Next '+label+' ›',s.row===count-1)}</div>`;
   if(s.page==='standby')return title+`<p>FINDR sample history</p>${s.role==='user'?k('practice-user','User menu'):'<small>Select User mode above to open the sample menu.</small>'}`;
-  if(s.page==='user')return title+`<div class="zeta114-icons">${['Zone','Devices','Log','Local I/O','Indicators','Delays','Alarm Group'].map((x,i)=>i===2?`<button type="button" data-key="log" aria-current="true"><span aria-hidden="true">▤</span>Log</button>`:`<div aria-hidden="true"><span>◇</span>${x}</div>`).join('')}</div><div class="zeta114-nav">${k('back','Back')}</div>`;
+  if(s.page==='user'){
+   const tiles=[['zones','Zone','▦','pink'],['devices','Devices','◎','cyan'],['log','Log','▤','slate'],['local-io','Local I/O','↕','orange'],['lcd-led','LCD/LED','✦','amber'],['alarm-group','Alarm Group','▧','teal']];
+   return title+`<div class="findr-touch-icons zeta114-icons">${tiles.slice(0,5).map(([id,label,glyph,color])=>`<button type="button" data-key="${id}"><span aria-hidden="true" data-colour="${color}">${glyph}</span>${esc(label)}</button>`).join('')}<span class="findr-touch-reference"><i aria-hidden="true">◷</i>Delays<small>Reference only</small></span>${tiles.slice(5).map(([id,label,glyph,color])=>`<button type="button" data-key="${id}"><span aria-hidden="true" data-colour="${color}">${glyph}</span>${esc(label)}</button>`).join('')}</div><div class="zeta114-nav">${k('back','Back')}</div>`;
+  }
+  if(s.page==='zones')return title+`<div class="zeta114-nav" role="group" aria-label="Zone tabs">${tab('zone-explorer','Zone Explorer',s.tab==='explorer')}${tab('zone-edit','Zone Edit (read-only)',s.tab==='edit')}</div>`+
+   fields([['Zone',v.zone.number],['Text label',v.zone.label],['Devices',v.zone.count],...(s.tab==='edit'?[['Mode',v.zone.mode]]:[])])+nav('zone-previous','zone-next',v.count,'zone');
+  if(s.page==='devices'){
+   const d=v.device;
+   return title+`<div class="zeta114-nav" role="group" aria-label="Device tabs">${tab('device-basic','Basic',s.tab==='basic')}${tab('device-realtime','Real Time',s.tab==='realtime')}</div>`+
+    fields([['Address',d.address],['Device type',d.type],['Text label',d.label],...(s.tab==='basic'?[['Zone',d.zone],['Alarm group',d.group],['Mode',d.mode]]:[['Analogue value (sample)',d.value??'Not available']])])+nav('device-previous','device-next',v.count,'device');
+  }
+  if(s.page==='local-io'){
+   const tabSelected=v.tabs.find(x=>x.id===s.tab),d=v.io;
+   return title+`<div class="zeta114-nav" role="group" aria-label="Local I/O tabs">${v.tabs.map(t=>tab('io-'+t.id,t.label,s.tab===t.id)).join('')}</div>`+
+    fields([['Record',d.number],['Text label',d.label],[['relay','sounder-class-b'].includes(s.tab)?'Alarm group':'Zone',d.allocation],['Type',d.type],['Status',d.mode]])+nav('io-previous','io-next',v.count,'record');
+  }
+  if(s.page==='alarm-group')return title+`<div class="zeta114-nav" role="group" aria-label="Alarm group tabs">${tab('group-global','Global Mode',s.tab==='global')}${tab('group-mode','A. Grp Mode',s.tab==='group')}</div>`+
+   (s.tab==='global'?fields([['Relay status','Enabled · sample'],['Sounder status','Enabled · sample']])+`<div class="zeta114-nav">${k('back','Back')}</div>`:fields([['Group',v.group.number],['Text label',v.group.label],['Status',v.group.mode]])+nav('group-previous','group-next',v.count,'group'));
+  if(s.page==='indicators')return title+`<section class="findr-touch-indicator-preview"><strong>Visual indicator preview</strong><p>Silent illustrated cabinet lamps. No equipment test or output.</p></section><div class="zeta114-nav">${k('back','Back')}</div>`;
   if(s.details)return title+`<article class="zeta114-detail"><b>${esc(v.entry.label)}</b><p>${esc(v.entry.detail)}</p></article><div class="zeta114-nav">${k('back','Back')}</div>`;
   return title+`<div class="zeta114-events">${v.visible.map(r=>`<article data-type="${esc(r.type)}"${r.number===v.entry.number?' aria-current="true"':''}><b>${esc(r.number)}</b><div><strong>${esc(r.at)} · ${esc(r.type)}</strong><p>${esc(r.label)}</p>${r.number===v.entry.number&&r.detail?`<small>${esc(r.detail)}</small>`:String()}${r.expand?k('operation-details:'+esc(r.number),'More information'):''}</div></article>`).join('')}</div><div class="zeta114-nav">${k('back','Back')}${k('up','↑ Previous',s.selected===0)}${k('down','↓ Next',v.atEnd)}</div>`;
 }
@@ -2738,6 +2775,8 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       ${m690 ? `<details class="mx-map" open><summary>Legacy TS690 Networker LCD menu map and evidence</summary><ul class="mx-tree">
         <li><b>Standard or Master → User Menu 1 → 2:</b> use the two fictional circuit buttons, then ESC to finish the walk and ENT to review in circuit-number order. ESC exits the review.</li>
         <li><b>Master only:</b> ENT from User Menu 1 opens the read-only User Menu 2 subexercise.</li>
+        <li><b>User Menu 2 → 1:</b> View Circuits with A/C or a two-digit circuit number. ESC three times returns.</li>
+        <li><b>User Menu 2 → 7:</b> enter a sample count and ENT for a local-only fictional print preview.</li>
         <li><b>Open read-only User Menu 2 → 9:</b> shows newest-first sample history. A/C browse, B reveals a fictional circuit label, ESC three times returns.</li>
         <li><b>AC OFF:</b> the green lamp uses a static ring to indicate the physical flash. The red Function lamp’s installation-specific setting is not assumed.</li>
         <li>The <a href="https://www.youtube.com/watch?v=KX5E4CctmMU" target="_blank" rel="noopener noreferrer">TS690 field clip</a> shows a related icon-key remote, not the lettered LCD shown on page 5. No access sequence, arming or setup is reproduced.</li>
@@ -3151,6 +3190,8 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     if(bo117)content.querySelector('.bosch117-lamps').dataset.preview=String(Boolean(screen.lampTest));
     if(fl120)content.querySelector('[data-firelite120-trouble]').dataset.active=String(state.fault);
     if(fc112)content.querySelector('[data-fc112-fault]').dataset.active=String(state.scenario==='fault');
+    if(zt114)content.querySelector('.zeta114-cabinet').dataset.indicatorPreview=String(state.page==='indicators');
+    if(ni126)content.querySelector('.nittan126-case').dataset.indicatorPreview=String(state.page==='indicators');
     if(em111){
       content.querySelector('[data-ems111-fault]').dataset.active=String(state.sample);
       for(const key of ['fire','info'])content.querySelector('[data-ems111-'+key+']').dataset.active=String(state.activeEvents);
@@ -3263,6 +3304,15 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       cover.setAttribute('aria-expanded',String(state.coverOpen));
       content.querySelector('.m690-grid').hidden=!state.coverOpen;
       content.querySelector('.m690-closed').hidden=state.coverOpen;
+      for(const button of content.querySelectorAll('.m690-grid [data-key]')){
+        const available=!button.dataset.key.startsWith('inert-')&&t.controlAvailable(state,button.dataset.key);
+        button.setAttribute('aria-disabled',String(!available));
+        button.tabIndex=available?0:-1;
+      }
+      const paper=content.querySelector('[data-m690-paper]');
+      paper.hidden=!state.printPreview.length;
+      paper.innerHTML=state.printPreview.length?`<strong>FINDR-only system log print preview</strong><p>Sample records · no connected printer</p><ul>${state.printPreview.map(row=>`<li>${esc(row.time)} · ${esc(row.label)}</li>`).join('')}</ul>`:'';
+
       for(const lamp of content.querySelectorAll('[data-m690-lamp]')){
         const item=indicators.find(item=>item.label===lamp.dataset.m690Lamp);
         lamp.dataset.active=String(Boolean(item?.active));
@@ -3604,6 +3654,9 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     }
     if(hk138){
       content.querySelector('.hkc138-browse').hidden=!screen.inLog;
+      content.querySelector('.hkc138-walk').hidden=!screen.inWalk;
+      for(const button of content.querySelectorAll('.hkc138-walk [data-key]'))button.setAttribute('aria-pressed',String(screen.tested.includes(Number(button.dataset.key.slice(-1)))));
+
       content.querySelector('.hkc138-browse [data-key="older"]').setAttribute('aria-disabled',String(screen.row>=screen.max-1));
       content.querySelector('.hkc138-browse [data-key="newer"]').setAttribute('aria-disabled',String(screen.row===0));
     }
@@ -4170,7 +4223,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
   });
   if(m690)content.querySelector('.m690-shell').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||(event.key==='Enter'&&event.target.closest('button')))return;
-    const key={a:'a',b:'b',c:'c',2:'two',9:'nine',enter:'ent',escape:'esc'}[event.key.toLowerCase()];
+    const key={a:'a',b:'b',c:'c',0:'zero',1:'one',2:'two',3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight',9:'nine',enter:'ent',escape:'esc'}[event.key.toLowerCase()];
     if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(p61)content.querySelector('.p61-case').addEventListener('keydown',event=>{

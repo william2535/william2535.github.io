@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "profileId": "nittan-evolution-1",
   "title": "Nittan Evolution 1",
-  "baseline": "NEU-229-7-1 · Issue 8 · July 2024",
+  "baseline": "NEU-229-7-1 \u00b7 Issue 8 \u00b7 July 2024",
   "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
   "panelModels": [
     "Nittan Evolution 1"
@@ -13,7 +13,7 @@
       "id": "manual",
       "title": "Nittan Evolution 1 operating documentation",
       "publisher": "Nittan",
-      "edition": "NEU-229-7-1 · Issue 8 · July 2024",
+      "edition": "NEU-229-7-1 \u00b7 Issue 8 \u00b7 July 2024",
       "url": "https://nittan.co.uk/products/wp-content/uploads/2024/07/Nittan-Evolution-1-Install-Manual-Iss8_web.pdf",
       "scope": "Issue 8 baseline verified from the indexed manufacturer pages; the direct UK PDF currently returns 404. Use the manufacturer Issue 4 link for the matching User menu and Event Logs sections."
     },
@@ -21,9 +21,18 @@
       "id": "manufacturer-issue4",
       "title": "Nittan Evolution 1 installation manual",
       "publisher": "Nittan",
-      "edition": "NEU-229-7-1 · Issue 4",
+      "edition": "NEU-229-7-1 \u00b7 Issue 4",
       "url": "https://www.nittan.com/english/cms/wp-content/uploads/products/files/alarm/manuals/Evo1_Installation_Manual_Iss_4.pdf",
-      "scope": "Working official reference for the same User menu layout and Event Logs."
+      "scope": "Official Issue 4 reference indexed by search; exact pagination checked against the manufacturer-produced mirrored edition.",
+      "totalPdfPages": 78
+    },
+    {
+      "id": "manufacturer-issue4-mirror",
+      "title": "Nittan Evolution 1 installation manual (manufacturer PDF, FireQueen mirror)",
+      "publisher": "Nittan",
+      "edition": "NEU-229-7-1 \u00b7 Issue 4 \u00b7 23 May 2016",
+      "url": "https://www.firequeen.co.uk/wp-content/uploads/2021/10/Nittan-Evo1_Installation_Manual_Iss_4.pdf",
+      "totalPdfPages": 78
     }
   ],
   "numbering": {
@@ -56,15 +65,22 @@
       "summary": "Choose the Full user practice role.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Full user (Level 2b) · offline practice",
+      "access": "Full user (Level 2b) \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manufacturer-issue4",
-          "pdfPage": 52
+          "pdfPage": 52,
+          "printedPage": 52
         },
         {
           "sourceId": "manual",
-          "pdfPage": 54
+          "pdfPage": 54,
+          "printedPage": 54
+        },
+        {
+          "sourceId": "manufacturer-issue4-mirror",
+          "pdfPage": 52,
+          "printedPage": 52
         }
       ]
     },
@@ -77,15 +93,22 @@
       "summary": "Read the fictional event list.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Full user (Level 2b) · offline practice",
+      "access": "Full user (Level 2b) \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manufacturer-issue4",
-          "pdfPage": 52
+          "pdfPage": 52,
+          "printedPage": 52
         },
         {
           "sourceId": "manual",
-          "pdfPage": 54
+          "pdfPage": 54,
+          "printedPage": 54
+        },
+        {
+          "sourceId": "manufacturer-issue4-mirror",
+          "pdfPage": 52,
+          "printedPage": 52
         }
       ]
     },
@@ -98,15 +121,22 @@
       "summary": "Compare alarm, fault and test examples. User practice leaves history unchanged.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Full user (Level 2b) · offline practice",
+      "access": "Full user (Level 2b) \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manufacturer-issue4",
-          "pdfPage": 74
+          "pdfPage": 74,
+          "printedPage": 74
         },
         {
           "sourceId": "manual",
-          "pdfPage": 77
+          "pdfPage": 77,
+          "printedPage": 77
+        },
+        {
+          "sourceId": "manufacturer-issue4-mirror",
+          "pdfPage": 74,
+          "printedPage": 74
         }
       ]
     },
@@ -121,15 +151,22 @@
         "view zones"
       ],
       "simulationStatus": "implemented",
-      "access": "Full user (Level 2b) · offline practice",
+      "access": "Full user (Level 2b) \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manufacturer-issue4",
-          "pdfPage": 52
+          "pdfPage": 52,
+          "printedPage": 52
         },
         {
           "sourceId": "manual",
-          "pdfPage": 54
+          "pdfPage": 54,
+          "printedPage": 54
+        },
+        {
+          "sourceId": "manufacturer-issue4-mirror",
+          "pdfPage": 52,
+          "printedPage": 52
         }
       ]
     },
@@ -139,21 +176,28 @@
       "label": "Zone Mode",
       "kind": "status",
       "order": 5,
-      "summary": "Read a sample zone’s text label and mode. Editing is unavailable.",
+      "summary": "Read a sample zone\u2019s text label and mode. Editing is unavailable.",
       "aliases": [
         "zone label",
         "zone status"
       ],
       "simulationStatus": "implemented",
-      "access": "Full user (Level 2b) · offline practice",
+      "access": "Full user (Level 2b) \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manufacturer-issue4",
-          "pdfPage": 52
+          "pdfPage": 52,
+          "printedPage": 52
         },
         {
           "sourceId": "manual",
-          "pdfPage": 54
+          "pdfPage": 54,
+          "printedPage": 54
+        },
+        {
+          "sourceId": "manufacturer-issue4-mirror",
+          "pdfPage": 52,
+          "printedPage": 52
         }
       ]
     },
@@ -169,15 +213,286 @@
         "zone device count"
       ],
       "simulationStatus": "implemented",
-      "access": "Full user (Level 2b) · offline practice",
+      "access": "Full user (Level 2b) \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manufacturer-issue4",
-          "pdfPage": 52
+          "pdfPage": 52,
+          "printedPage": 52
         },
         {
           "sourceId": "manual",
-          "pdfPage": 54
+          "pdfPage": 54,
+          "printedPage": 54
+        },
+        {
+          "sourceId": "manufacturer-issue4-mirror",
+          "pdfPage": 52,
+          "printedPage": 52
+        }
+      ]
+    },
+    {
+      "id": "point",
+      "parentId": "user-menu",
+      "label": "Point",
+      "kind": "menu",
+      "order": 7,
+      "summary": "Open local sample point information.",
+      "aliases": [
+        "device reports"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Full user (Level 2b) \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54,
+          "printedPage": 54
+        },
+        {
+          "sourceId": "manufacturer-issue4",
+          "pdfPage": 52,
+          "printedPage": 52
+        },
+        {
+          "sourceId": "manufacturer-issue4-mirror",
+          "pdfPage": 52,
+          "printedPage": 52
+        }
+      ]
+    },
+    {
+      "id": "point-basic",
+      "parentId": "point",
+      "label": "Basic",
+      "kind": "status",
+      "order": 8,
+      "summary": "Browse fictional address, type, text and assignment fields.",
+      "aliases": [
+        "point details",
+        "device address"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Full user (Level 2b) \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54,
+          "printedPage": 54
+        },
+        {
+          "sourceId": "manufacturer-issue4",
+          "pdfPage": 52,
+          "printedPage": 52
+        },
+        {
+          "sourceId": "manufacturer-issue4-mirror",
+          "pdfPage": 52,
+          "printedPage": 52
+        }
+      ]
+    },
+    {
+      "id": "point-realtime",
+      "parentId": "point",
+      "label": "Real Time",
+      "kind": "status",
+      "order": 9,
+      "summary": "Read illustrative raw analogue values; not thresholds.",
+      "aliases": [
+        "analogue readings"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Full user (Level 2b) \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54,
+          "printedPage": 54
+        },
+        {
+          "sourceId": "manufacturer-issue4",
+          "pdfPage": 52,
+          "printedPage": 52
+        },
+        {
+          "sourceId": "manufacturer-issue4-mirror",
+          "pdfPage": 52,
+          "printedPage": 52
+        }
+      ]
+    },
+    {
+      "id": "local-io",
+      "parentId": "user-menu",
+      "label": "Local I/O",
+      "kind": "menu",
+      "order": 10,
+      "summary": "Open the four read-only sample status views.",
+      "aliases": [
+        "local inputs outputs"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Full user (Level 2b) \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54,
+          "printedPage": 54
+        },
+        {
+          "sourceId": "manufacturer-issue4",
+          "pdfPage": 52,
+          "printedPage": 52
+        },
+        {
+          "sourceId": "manufacturer-issue4-mirror",
+          "pdfPage": 52,
+          "printedPage": 52
+        }
+      ]
+    },
+    {
+      "id": "input-1",
+      "parentId": "local-io",
+      "label": "Input 1",
+      "kind": "status",
+      "order": 11,
+      "summary": "Read sample label, assigned zone and status.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Full user (Level 2b) \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54,
+          "printedPage": 54
+        },
+        {
+          "sourceId": "manufacturer-issue4",
+          "pdfPage": 52,
+          "printedPage": 52
+        },
+        {
+          "sourceId": "manufacturer-issue4-mirror",
+          "pdfPage": 52,
+          "printedPage": 52
+        }
+      ]
+    },
+    {
+      "id": "input-2",
+      "parentId": "local-io",
+      "label": "Input 2",
+      "kind": "status",
+      "order": 12,
+      "summary": "Read sample label, assigned zone and status.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Full user (Level 2b) \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54,
+          "printedPage": 54
+        },
+        {
+          "sourceId": "manufacturer-issue4",
+          "pdfPage": 52,
+          "printedPage": 52
+        },
+        {
+          "sourceId": "manufacturer-issue4-mirror",
+          "pdfPage": 52,
+          "printedPage": 52
+        }
+      ]
+    },
+    {
+      "id": "sounder-1",
+      "parentId": "local-io",
+      "label": "Sounder 1",
+      "kind": "status",
+      "order": 13,
+      "summary": "Read sample label, assigned zone and status.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Full user (Level 2b) \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54,
+          "printedPage": 54
+        },
+        {
+          "sourceId": "manufacturer-issue4",
+          "pdfPage": 52,
+          "printedPage": 52
+        },
+        {
+          "sourceId": "manufacturer-issue4-mirror",
+          "pdfPage": 52,
+          "printedPage": 52
+        }
+      ]
+    },
+    {
+      "id": "sounder-2",
+      "parentId": "local-io",
+      "label": "Sounder 2",
+      "kind": "status",
+      "order": 14,
+      "summary": "Read sample label, assigned zone and status.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Full user (Level 2b) \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54,
+          "printedPage": 54
+        },
+        {
+          "sourceId": "manufacturer-issue4",
+          "pdfPage": 52,
+          "printedPage": 52
+        },
+        {
+          "sourceId": "manufacturer-issue4-mirror",
+          "pdfPage": 52,
+          "printedPage": 52
+        }
+      ]
+    },
+    {
+      "id": "lcd-led",
+      "parentId": "user-menu",
+      "label": "LCD/LED",
+      "kind": "status",
+      "order": 15,
+      "summary": "Silent cabinet-indicator illustration only.",
+      "aliases": [
+        "visual indicator preview",
+        "indicator lamp"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Full user (Level 2b) \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 54,
+          "printedPage": 54
+        },
+        {
+          "sourceId": "manufacturer-issue4",
+          "pdfPage": 52,
+          "printedPage": 52
+        },
+        {
+          "sourceId": "manufacturer-issue4-mirror",
+          "pdfPage": 52,
+          "printedPage": 52
         }
       ]
     }
@@ -190,12 +505,27 @@
       "Event details",
       "Zones",
       "Zone Mode",
-      "Zone Dev"
+      "Zone Dev",
+      "Point",
+      "Basic",
+      "Real Time",
+      "Local I/O",
+      "Input 1",
+      "Input 2",
+      "Sounder 1",
+      "Sounder 2",
+      "LCD/LED"
     ],
     "excludedAreas": [
-      "Unverified variants and functions outside this fictional practice scope."
+      "Real panel commands, delay toggles, enable/disable, real test initiation, engineer programming, credentials, and unrelated variants."
     ],
     "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
   },
-  "gaps": []
+  "gaps": [
+    {
+      "question": "What remains outside this practice?",
+      "reason": "Equipment controls, configuration and live test actions are not included.",
+      "neededEvidence": "Exact firmware documentation and a safe isolated simulation scope."
+    }
+  ]
 }
