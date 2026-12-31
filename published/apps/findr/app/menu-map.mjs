@@ -23,7 +23,7 @@ export function createMenuMapController({app,profiles,toast}) {
     if(loaded.has(id))return loaded.get(id);
     if(loading.has(id))return loading.get(id);
     const promise=(async()=>{
-      const r=await fetch('./data/menu-maps/'+encodeURIComponent(id)+'.json?findr_release=0.47.90');
+      const r=await fetch('./data/menu-maps/'+encodeURIComponent(id)+'.json?findr_release=0.47.91');
       if(!r.ok)throw Error('Reference unavailable for '+(byFamily.get(id)?.title||id)+'.');
       const raw=await r.json();
       if(raw.profileId!==id)throw Error('Unexpected model reference.');

@@ -1,7 +1,7 @@
 {
   "profileId": "fireclass-fc501",
   "title": "FireClass FC501",
-  "baseline": "FireClass FC501 Addressable Fire Control Panels User Manual · 120.615.011, 9.0",
+  "baseline": "FireClass FC501 Addressable Fire Control Panels User Manual \u00b7 120.615.011, 9.0",
   "scope": "FC501-L/H/HK common Level 1 Analyze reports. Example sub-loop data, no output changes or real equipment.",
   "panelModels": [
     "FC501-L",
@@ -12,9 +12,9 @@
   "sources": [
     {
       "id": "manual",
-      "title": "FireClass FC501 Addressable Fire Control Panels User Manual · 120.615.011, 9.0",
+      "title": "FireClass FC501 Addressable Fire Control Panels User Manual \u00b7 120.615.011, 9.0",
       "publisher": "FireClass / Johnson Controls",
-      "edition": "FireClass FC501 Addressable Fire Control Panels User Manual · 120.615.011, 9.0",
+      "edition": "FireClass FC501 Addressable Fire Control Panels User Manual \u00b7 120.615.011, 9.0",
       "url": "https://www.acornfiresecurity.com/index.php?filename=Fireclass%2FFC501+User+Guide_compressed.pdf&route=extension%2Fmodule%2Fdocument%2Fdownload",
       "totalPdfPages": 40
     }
@@ -146,17 +146,22 @@
       "id": "zones",
       "parentId": "analyze",
       "label": "SW zone",
-      "kind": "reference",
+      "kind": "status",
       "order": 6,
-      "simulationStatus": "reference-only",
-      "summary": "Documented Level 1 report label. This version does not reproduce its interaction.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Browse all 32 example software zone statuses with Left/Right.",
+      "access": "Fictional read-only practice",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
           "pdfPage": 17,
           "printedPage": "17"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": "20"
         }
       ],
       "code": "3"
@@ -165,17 +170,22 @@
       "id": "outputs",
       "parentId": "analyze",
       "label": "Output",
-      "kind": "reference",
+      "kind": "status",
       "order": 7,
-      "simulationStatus": "reference-only",
-      "summary": "Documented Level 1 report label. This version does not reproduce its interaction.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Read the compact fictional SC/OC status.",
+      "access": "Fictional read-only practice",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
           "pdfPage": 17,
           "printedPage": "17"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": "20"
         }
       ],
       "code": "4"
@@ -184,17 +194,22 @@
       "id": "network",
       "parentId": "analyze",
       "label": "Network",
-      "kind": "reference",
+      "kind": "status",
       "order": 8,
-      "simulationStatus": "reference-only",
-      "summary": "Documented Level 1 report label. This version does not reproduce its interaction.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Read fictional repeater and MFI status.",
+      "access": "Fictional read-only practice",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
           "pdfPage": 17,
           "printedPage": "17"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 21,
+          "printedPage": "21"
         }
       ],
       "code": "5"
@@ -203,17 +218,22 @@
       "id": "communicator",
       "parentId": "analyze",
       "label": "Communic.",
-      "kind": "reference",
+      "kind": "status",
       "order": 9,
-      "simulationStatus": "reference-only",
-      "summary": "Documented Level 1 report label. This version does not reproduce its interaction.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Read fictional communicator status, firmware and a reserved IP example.",
+      "access": "Fictional read-only practice",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
           "pdfPage": 17,
           "printedPage": "17"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 21,
+          "printedPage": "21"
         }
       ],
       "code": "6"
@@ -222,17 +242,22 @@
       "id": "options",
       "parentId": "analyze",
       "label": "Options",
-      "kind": "reference",
+      "kind": "status",
       "order": 10,
-      "simulationStatus": "reference-only",
-      "summary": "Documented Level 1 report label. This version does not reproduce its interaction.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "View the example operating mode only.",
+      "access": "Fictional read-only practice",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
           "pdfPage": 17,
           "printedPage": "17"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 21,
+          "printedPage": "21"
         }
       ],
       "code": "7"
@@ -468,38 +493,223 @@
         }
       ],
       "code": "0"
+    },
+    {
+      "id": "view-lists",
+      "parentId": null,
+      "label": "View lists",
+      "kind": "menu",
+      "order": 23,
+      "simulationStatus": "implemented",
+      "summary": "Read selected fictional status lists.",
+      "access": "Fictional read-only practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 9,
+          "printedPage": "9"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ],
+      "code": "2"
+    },
+    {
+      "id": "view-disabled-zones",
+      "parentId": "view-lists",
+      "label": "Dis. Zones",
+      "kind": "status",
+      "order": 24,
+      "simulationStatus": "implemented",
+      "summary": "Read only the current fictional list; no changes permitted.",
+      "access": "Fictional read-only practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "24"
+        }
+      ],
+      "code": "1"
+    },
+    {
+      "id": "view-disabled-devices",
+      "parentId": "view-lists",
+      "label": "Dis. Dev.",
+      "kind": "status",
+      "order": 25,
+      "simulationStatus": "implemented",
+      "summary": "Read only the current fictional list; no changes permitted.",
+      "access": "Fictional read-only practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "24"
+        }
+      ],
+      "code": "2"
+    },
+    {
+      "id": "view-disabled-parts",
+      "parentId": "view-lists",
+      "label": "Dis. Part",
+      "kind": "status",
+      "order": 26,
+      "simulationStatus": "implemented",
+      "summary": "Read only the current fictional list; no changes permitted.",
+      "access": "Fictional read-only practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "24"
+        }
+      ],
+      "code": "3"
+    },
+    {
+      "id": "view-walk-test",
+      "parentId": "view-lists",
+      "label": "Walk Test",
+      "kind": "status",
+      "order": 27,
+      "simulationStatus": "implemented",
+      "summary": "Read only the current fictional list; no changes permitted.",
+      "access": "Fictional read-only practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "24"
+        }
+      ],
+      "code": "4"
+    },
+    {
+      "id": "view-current-faults",
+      "parentId": "view-lists",
+      "label": "Faults",
+      "kind": "status",
+      "order": 28,
+      "simulationStatus": "implemented",
+      "summary": "Read only the current fictional list; no changes permitted.",
+      "access": "Fictional read-only practice",
+      "aliases": [
+        "active faults"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "24"
+        }
+      ],
+      "code": "5"
+    },
+    {
+      "id": "view-warnings",
+      "parentId": "view-lists",
+      "label": "Warnings",
+      "kind": "status",
+      "order": 29,
+      "simulationStatus": "implemented",
+      "summary": "Read only the current fictional list; no changes permitted.",
+      "access": "Fictional read-only practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "24"
+        }
+      ],
+      "code": "6"
+    },
+    {
+      "id": "view-devices-in-test",
+      "parentId": "view-lists",
+      "label": "Dev. in test",
+      "kind": "status",
+      "order": 30,
+      "simulationStatus": "implemented",
+      "summary": "Read only the current fictional list; no changes permitted.",
+      "access": "Fictional read-only practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 24,
+          "printedPage": "24"
+        }
+      ],
+      "code": "7"
     }
   ],
   "coverage": {
-    "strategy": "Map safe Level 1 reports, with correctly marked reference-only branches.",
+    "strategy": "Exact-model Level 1 Analyze and View lists reports with bounded fictional navigation.",
     "mappedAreas": [
       "Analyze",
       "Loop",
       "Event log",
       "Firmware",
-      "Panel"
+      "Panel",
+      "Device",
+      "SW zone",
+      "Outputs",
+      "Network",
+      "Communicator",
+      "Options",
+      "View lists"
     ],
     "excludedAreas": [
-      "Live controls and unsupported reports."
+      "Live controls, configuration changes, and changing protection states."
     ],
     "confidence": "Manufacturer 9.0 guide and simulated behaviour. No hardware verification.",
     "hardwareVerified": false
   },
-  "gaps": [
-    {
-      "id": "other-reports",
-      "title": "Other Level 1 readouts",
-      "question": "Which can be reproduced with complete matching evidence?",
-      "reason": "Their labels are documented but interaction is not implemented.",
-      "neededEvidence": "Exact-model display fields and safe sample flows.",
-      "affectedNodeIds": [
-        "devices",
-        "zones",
-        "outputs",
-        "network",
-        "communicator",
-        "options"
-      ]
-    }
-  ]
+  "gaps": []
 }

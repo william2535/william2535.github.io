@@ -1,7 +1,7 @@
 {
   "profileId": "eaton-cf3000",
   "title": "Eaton / Cooper CF3000",
-  "baseline": "CF3000 Installation and Operation Manual · 25-14682-C, December 2019",
+  "baseline": "CF3000 Installation and Operation Manual \u00b7 25-14682-C, December 2019",
   "scope": "CF3000 touchscreen. The log and all active event lists are fictional and read-only; the demo role is not a real login.",
   "panelModels": [
     "CF3000 UK touchscreen"
@@ -10,9 +10,9 @@
   "sources": [
     {
       "id": "manual",
-      "title": "CF3000 Installation and Operation Manual · 25-14682-C, December 2019",
+      "title": "CF3000 Installation and Operation Manual \u00b7 25-14682-C, December 2019",
       "publisher": "Eaton",
-      "edition": "CF3000 Installation and Operation Manual · 25-14682-C, December 2019",
+      "edition": "CF3000 Installation and Operation Manual \u00b7 25-14682-C, December 2019",
       "url": "https://www.eaton.com/content/dam/eaton/products/safety-security-emergency-communications/fire/addressable/cf3000-panel/en/eaton-fire-addressable-control-panel-cf3000-manual-25-14682-en.pdf"
     }
   ],
@@ -25,7 +25,7 @@
   "navigation": [
     {
       "keys": "Supervisor practice",
-      "action": "Choose the trainer’s fictional role. Others → View Log opens the sample history."
+      "action": "Choose the trainer\u2019s fictional role. Others \u2192 View Log opens the sample history."
     },
     {
       "keys": "Exit",
@@ -165,7 +165,7 @@
       "kind": "status",
       "order": 7,
       "simulationStatus": "implemented",
-      "summary": "Read current fictional fire conditions. Use the touchscreen arrows to move between sample events. View Log → Show Fires is history, not this live-status list.",
+      "summary": "Read current fictional fire conditions. Use the touchscreen arrows to move between sample events. View Log \u2192 Show Fires is history, not this live-status list.",
       "access": "Fictional practice only",
       "aliases": [
         "active fires",
@@ -188,7 +188,7 @@
       "order": 8,
       "simulationStatus": "implemented",
       "summary": "In Supervisor practice, open Disabled / Test to view sample category counts and details. No change or test actions are available.",
-      "access": "Supervisor · fictional practice only",
+      "access": "Supervisor \u00b7 fictional practice only",
       "aliases": [
         "disabled devices",
         "what is isolated",
@@ -360,6 +360,191 @@
           "printedPage": "78"
         }
       ]
+    },
+    {
+      "id": "print",
+      "parentId": "others",
+      "label": "Print",
+      "kind": "menu",
+      "order": 17,
+      "simulationStatus": "implemented",
+      "summary": "Select a local-only sample preview; nothing is sent to a printer.",
+      "access": "Fictional read-only practice",
+      "aliases": [
+        "print report"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 76,
+          "printedPage": "76"
+        }
+      ]
+    },
+    {
+      "id": "print-all",
+      "parentId": "print",
+      "label": "Print All Log Records",
+      "kind": "status",
+      "order": 18,
+      "simulationStatus": "implemented",
+      "summary": "Preview fictional records only; no printer connection.",
+      "access": "Fictional read-only practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 76,
+          "printedPage": "76"
+        }
+      ]
+    },
+    {
+      "id": "print-fire",
+      "parentId": "print",
+      "label": "Print Fire Log",
+      "kind": "status",
+      "order": 19,
+      "simulationStatus": "implemented",
+      "summary": "Preview fictional records only; no printer connection.",
+      "access": "Fictional read-only practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 76,
+          "printedPage": "76"
+        }
+      ]
+    },
+    {
+      "id": "print-recent",
+      "parentId": "print",
+      "label": "Print Last 10 Log Records",
+      "kind": "status",
+      "order": 20,
+      "simulationStatus": "implemented",
+      "summary": "Preview fictional records only; no printer connection.",
+      "access": "Fictional read-only practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 76,
+          "printedPage": "76"
+        }
+      ]
+    },
+    {
+      "id": "print-fault",
+      "parentId": "print",
+      "label": "Print Fault Log",
+      "kind": "status",
+      "order": 21,
+      "simulationStatus": "implemented",
+      "summary": "Preview fictional records only; no printer connection.",
+      "access": "Fictional read-only practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 76,
+          "printedPage": "76"
+        }
+      ]
+    },
+    {
+      "id": "print-disabled",
+      "parentId": "print",
+      "label": "Print Disablements",
+      "kind": "status",
+      "order": 22,
+      "simulationStatus": "implemented",
+      "summary": "Preview fictional records only; no printer connection.",
+      "access": "Fictional read-only practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 76,
+          "printedPage": "76"
+        }
+      ]
+    },
+    {
+      "id": "print-test",
+      "parentId": "print",
+      "label": "Print Test Log",
+      "kind": "status",
+      "order": 23,
+      "simulationStatus": "implemented",
+      "summary": "Preview fictional records only; no printer connection.",
+      "access": "Fictional read-only practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 76,
+          "printedPage": "76"
+        }
+      ]
+    },
+    {
+      "id": "print-current-fault",
+      "parentId": "print",
+      "label": "Print Current Faults",
+      "kind": "status",
+      "order": 24,
+      "simulationStatus": "implemented",
+      "summary": "Preview fictional records only; no printer connection.",
+      "access": "Fictional read-only practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 76,
+          "printedPage": "76"
+        }
+      ]
+    },
+    {
+      "id": "print-current-fire",
+      "parentId": "print",
+      "label": "Print Current Fires",
+      "kind": "status",
+      "order": 25,
+      "simulationStatus": "implemented",
+      "summary": "Preview fictional records only; no printer connection.",
+      "access": "Fictional read-only practice",
+      "aliases": [],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 76,
+          "printedPage": "76"
+        }
+      ]
+    },
+    {
+      "id": "lamp-preview",
+      "parentId": "others",
+      "label": "Lamp Test",
+      "kind": "status",
+      "order": 26,
+      "simulationStatus": "implemented",
+      "summary": "Silent illustrative indicator display only; no equipment test.",
+      "access": "Fictional read-only practice",
+      "aliases": [
+        "lamp test",
+        "LED preview"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 76,
+          "printedPage": "76"
+        }
+      ]
     }
   ],
   "coverage": {
@@ -373,10 +558,12 @@
       "Individual log filters",
       "Log ordering",
       "Active Fires",
-      "Disabled / Test status"
+      "Disabled / Test status",
+      "Local print previews",
+      "Silent visual indicator preview"
     ],
     "excludedAreas": [
-      "Changing protections, running tests and sending outputs are not simulated."
+      "Changing protections, actual equipment tests, printing and sending outputs are not simulated."
     ],
     "confidence": "Manufacturer guide checked against the offline simulator. No physical panel verification.",
     "hardwareVerified": false

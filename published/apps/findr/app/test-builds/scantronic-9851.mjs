@@ -17,7 +17,7 @@ const controls = Object.freeze([
   {id:'nine',label:'9 · Walk Test'},
   {id:'demo-scan-zone2',label:'Trigger fictional zone 2',demo:true},
   {id:'demo-scan-zone5',label:'Trigger fictional zone 5',demo:true},
-  Object.freeze({id: 'five', label: '5 · View log (demo menu)'}),
+  Object.freeze({id: 'five', label: '5 · View log'}),
   Object.freeze({id: 'older', label: '1'}),
   Object.freeze({id: 'newer', label: '3'}),
   Object.freeze({id: 'timestamp', label: '✓'}),
@@ -26,10 +26,11 @@ const controls = Object.freeze([
   Object.freeze({id: 'demo-open-log', label: 'Open demo event log', demo: true}),
   Object.freeze({id: 'demo-mains-fail', label: 'Show demo mains fault', demo: true}),
   Object.freeze({id: 'demo-mains-restored', label: 'Restore demo mains', demo: true}),
+  {id:'demo-comms-fault',label:'Show fictional communication fault',demo:true},{id:'demo-comms-restored',label:'Restore fictional communication status',demo:true},
 ]);
 
 const initialState = (role='user') => ({
-  role,testZone:0,tested:[],mains: 'present', page: 'status', index: 0, showTime: false,
+  role,testZone:0,tested:[],commsFault:false,mains: 'present', page: 'status', index: 0, showTime: false,
   step: 0, log: [event('System Startup', 0)],
 });
 
@@ -46,6 +47,7 @@ function press(state, key) {
   const role=roles.find(r=>key==='practice-role:'+r.id);
   if(role&&role.id!==state.role)return {...state,role:role.id,page:role.id==='engineer'?'engineer':'status',testZone:0,tested:[]};
   if(!controlAvailable(state,key))return state;
+  if(key==='five'&&authorised(state)&&['status','menu'].includes(state.page))return {...state,page:'log',index:0,showTime:false};
   if(state.page==='walk'){
     if(key==='timestamp')return {...state,page:'status',testZone:0,tested:[]};
     if(key==='demo-scan-zone2'||key==='demo-scan-zone5'){
@@ -56,6 +58,12 @@ function press(state, key) {
   }
   if(key==='nine'&&authorised(state)&&['status','menu'].includes(state.page))return {...state,page:'walk',testZone:0,tested:[]};
 
+  if(['demo-comms-fault','demo-comms-restored'].includes(key)){
+    const commsFault=key==='demo-comms-fault';
+    if(commsFault===state.commsFault)return state;
+    const step=state.step+1;
+    return {...state,commsFault,step,page:'status',index:0,showTime:false,log:[event(commsFault?'Tel Line Fault':'Tel Line Rstr',step),...state.log].slice(0,250)};
+  }
   switch (key) {
     case 'demo-menu':
       return {...state, page: 'menu', index: 0, showTime: false};
@@ -92,13 +100,13 @@ function view(state) {
   const faulted = state.mains === 'interrupted';
   const indicators = [
     {label: faulted ? 'Mains indicator (slow flash)' : 'Mains indicator (steady)', active: true},
-    {label: 'Service indicator', active: faulted},
-    {label:'Line fault indicator',active:false},
+    {label: 'Service indicator', active: faulted||state.commsFault},
+    {label:'Line fault indicator',active:state.commsFault},
   ];
   if(state.role==='engineer')return {title:'Engineer · recognition',lines:['No installer operation is simulated.'],lcd:'ENGINEER',current:'',indicators,
     note:'Use an authorised User role to practise ordinary fictional detectors.'};
   if(state.page==='walk'){
-    const label=state.testZone?'H: Zone '+String(state.testZone).padStart(2,'0'):'Walk Test';
+    const label=state.testZone?'A: Zone '+String(state.testZone).padStart(2,'0'):'Walk Test';
     return {title:'Fictional Walk Test',lines:[label],current:label,lcd:label,indicators,
       note:'Use the training inputs for ordinary fictional detectors. ✓ ends this test at any time.'};
   }
@@ -121,11 +129,11 @@ function view(state) {
 
   return {
     title: 'Demo 9930 display',
-    lines: faulted
+    lines: state.commsFault?['Plugby line fail','Service and line fault indicators are illuminated. Fictional communications fault.']:faulted
       ? ['MAINS Fail', 'The service lamp is lit. The mains lamp flashes slowly while this snapshot represents battery operation.']
       : ['Mains present in this scenario.', 'The mains indicator is steady and the service indicator is off.'],
-    indicators,lcd:faulted?'MAINS Fail':format.format(new Date(startTime+state.step*120000)).replace(', ', ' '),
-    current:faulted?'MAINS Fail':'',
+    indicators,lcd:state.commsFault?'Plugby line fail':faulted?'MAINS Fail':format.format(new Date(startTime+state.step*120000)).replace(', ', ' '),
+    current:state.commsFault?'Plugby line fail':faulted?'MAINS Fail':'',
     note: 'This is a training snapshot, not a live LCD. The pictured 9930 keypad is shared with other panels; this exercise uses the 9851 guide only.',
   };
 }
@@ -153,7 +161,7 @@ export const trainer = Object.freeze({
     }),
     Object.freeze({
       label: 'Read older and newer entries',
-      description: 'Open the demo event log, then use the supported keypad keys to move between entries.',
+      description: 'Choose the authorised practice role and press 5 on the keypad, then use the supported keypad keys to move between entries.',
       pdfPage: 28,
     }),
     Object.freeze({
@@ -166,7 +174,14 @@ export const trainer = Object.freeze({
       description: 'Show a demo mains fault, restore demo mains, then find both entries in the demo event log.',
       pdfPage: 29,
     }),
+    {label:'Recognise a communication fault',description:'Compare the fictional communication-fault and restored snapshots. Read their sample records through key 5. No real communication device is connected.',pdfPage:11},
   ]),
+  guideInitialState:s=>({...s,page:'status',index:0,showTime:false,testZone:0,tested:[]}),
+  guideRoutes:s=>authorised(s)?[
+    ['Read the event log','five','history events log'],
+    ['View the event date and time','five timestamp','event timestamp date time'],
+    ['Open the walk test','nine','walk test detector zones'],
+  ]:[],
   initialState,
   press,
   view,

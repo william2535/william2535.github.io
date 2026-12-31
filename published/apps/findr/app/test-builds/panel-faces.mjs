@@ -148,22 +148,24 @@ export function cf3000Screen(state,screen,{standalone=false}={}){
   const key=(id,label,selected=false)=>`<button type="button" data-key="${esc(id)}"${selected?' aria-current="true"':''}>${esc(label)}</button>`;
   const status=state.screen==='status', log=state.screen==='log', others=state.screen==='others';
   const supervisor=state.mode==='supervisor';
+  const printing=standalone&&state.screen==='print',lamp=standalone&&state.screen==='lamp';
   const disabled=standalone&&state.screen==='disabled';
-  const rows=screen.rows.map(row=>`<li>${key('row-'+row.id,`${row.time} · ${log?row.type+' · ':''}${row.point}`,screen.selected?.id===row.id)}</li>`).join('');
+  const rows=screen.rows.map(row=>`<li>${key('row-'+row.id,`${row.time||'Sample'} · ${(log||printing)&&row.type?row.type+' · ':''}${row.point}`,screen.selected?.id===row.id)}</li>`).join('');
   return `<div class="cf3-header">
+    ${printing||lamp?'<span>Supervisor practice</span>':`
     ${!log?key('supervisor-demo',supervisor?'Return to Public':'Supervisor practice',supervisor):''}
     ${log&&state.logEntry==='view-log'?'<span>Supervisor practice</span>':''}
     ${!log?key('status-tab','Status',status):''}${standalone?(log?`<span>Fires ${screen.fireCount}</span>`:key('fires-tab','Fires '+screen.fireCount,state.screen==='fires')):'<span>Fire 0</span>'}${log?`<span>Pre Alarm ${screen.preCount}</span>`:key('pre-alarm-tab','Pre Alarm '+screen.preCount,state.screen==='pre-alarm')}
     ${log?`<span>Faults ${screen.total}</span>`:key('faults-tab','Faults '+screen.total,state.screen==='faults')}
     ${supervisor&&!log?key('others-tab','Others',others):''}
-    ${standalone&&supervisor&&!log?key('disabled-tab','Disabled / Test',disabled):''}
+     ${standalone&&supervisor&&!log?key('disabled-tab','Disabled / Test',disabled):''}`}
   </div>
   <div class="cf3-window"><div class="cf3-main">
     <strong>${esc(screen.title)}</strong>
-    ${others?`<div class="cf3-filters">${key('view-log','View Log')}</div>`:''}
+    ${others?`<div class="cf3-filters">${standalone?key('print-menu','Print'):''}${key('view-log','View Log')}${standalone?key('lamp-menu','Lamp Test'):''}</div>`:''}
     ${log?`<div class="cf3-filters" role="group" aria-label="Event log order and exit">${key('newest','Newest',state.newest)}${key('oldest','Oldest',!state.newest)}${key('exit-log','Exit')}</div>
       <div class="cf3-filters" role="group" aria-label="Event log filters">${screen.logFilters.map(([id,label])=>key(id,label,state.filter===id)).join('')}</div>`:''}
-    ${disabled?`<div class="cf3-filters" role="group" aria-label="Disabled counts">${screen.disabledCounts.map(({id,label,count})=>key('disabled-'+id,label+': '+count,state.disabledCategory===id)).join('')}</div>
+    ${printing?`<div class="cf3-filters" role="group" aria-label="Sample print report selection">${state.printChoice?key('print-back','Back to reports')+key('exit-print','Exit'):screen.printChoices.map(([id,label])=>key('print-'+id,label)).join('')+key('exit-print','Exit')}</div><p>${esc(screen.lines[0])}</p>${state.printChoice?(rows?`<ul class="cf3-rows">${rows}</ul>`:'<p>No sample records.</p>')+ (screen.selected?`<p>${esc(screen.selected.detail)}</p>`:''):''}`:lamp?`<div role="status"><p>${esc(screen.lines[0])}</p><p>Training illustration only</p></div><div class="cf3-filters">${!screen.lampPreview?key('lamp-preview','Preview lights'):''}${key('lamp-exit','Exit')}</div>`:disabled?`<div class="cf3-filters"  role="group" aria-label="Disabled counts">${screen.disabledCounts.map(({id,label,count})=>key('disabled-'+id,label+': '+count,state.disabledCategory===id)).join('')}</div>
       <div class="cf3-status-lines" role="status">${screen.lines.map(line=>`<p>${esc(line)}</p>`).join('')}</div>
       ${state.disabledCategory?key('disabled-back','Back to counts'):''}`:status||others?`<div class="cf3-status-lines">${screen.lines.map(line=>`<p>${esc(line)}</p>`).join('')}</div>`:
       `${rows?`<ul class="cf3-rows" aria-label="Read-only event list">${rows}</ul>`:`<p>${esc(screen.lines[0])}</p>`}

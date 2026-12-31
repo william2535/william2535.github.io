@@ -21,8 +21,18 @@ export const logFilters=Object.freeze([
 ].map(Object.freeze));
 const disabledCategories=Object.freeze([['zone','Zone'],['addresses','Addresses'],['io','I/O']].map(Object.freeze));
 const sampleDisabled=Object.freeze([{id:'sample-address',zone:6,point:'Demo workshop',detail:'Loop 1 · Address 014 · Smoke detector'}].map(Object.freeze));
-const init=()=>({disabledCategory:null,scenario:'normal',mode:'public',screen:'status',index:0,filter:'all',newest:true,returnScreen:null,returnIndex:0,logEntry:null});
+const printChoices=Object.freeze([
+ ['all','Print All Log Records'],['fire','Print Fire Log'],['recent','Print Last 10 Log Records'],['fault','Print Fault Log'],['disabled','Print Disablements'],['test','Print Test Log'],['current-fault','Print Current Faults'],['current-fire','Print Current Fires']
+].map(Object.freeze));
+const init=()=>({printChoice:null,lampPreview:false,disabledCategory:null,scenario:'normal',mode:'public',screen:'status',index:0,filter:'all',newest:true,returnScreen:null,returnIndex:0,logEntry:null});
 function visible(state){
+  if(state.screen==='print'&&state.printChoice){
+    const choice=state.printChoice;
+    if(choice==='current-fire')return state.scenario==='fires'?fires:[];
+    if(choice==='current-fault')return state.scenario==='faults'?faults:[];
+    if(choice==='disabled')return state.scenario==='disabled'?sampleDisabled:[];
+    return ['all','recent'].includes(choice)?log:log.filter(row=>row.type.toLowerCase()===choice);
+  }
   if(state.screen==='fires')return state.scenario==='fires'?fires:[];
   if(state.screen==='pre-alarm')return state.scenario==='pre-alarm'?preAlarms:[];
   if(state.screen==='faults')return state.scenario==='faults'?faults:[];
@@ -32,13 +42,26 @@ function visible(state){
 }
 function press(state,key){
   if(['healthy','show-faults','show-pre-alarm','show-fires','show-disabled'].includes(key))return {...init(),mode:state.mode,scenario:({healthy:'normal','show-faults':'faults','show-pre-alarm':'pre-alarm','show-fires':'fires','show-disabled':'disabled'})[key]};
-  if(state.screen==='log'){
+  if(state.screen==='print'){
+    if(key==='exit-print')return {...state,screen:'others',printChoice:null,index:0};
+    if(key==='print-back')return {...state,printChoice:null,index:0};
+    const choice=printChoices.find(([id])=>key==='print-'+id);
+    if(choice)return {...state,printChoice:choice[0],index:0};
+  }else if(state.screen==='lamp'){
+    if(key==='lamp-exit')return {...state,screen:'others',lampPreview:false};
+    if(key==='lamp-preview')return {...state,lampPreview:true};
+    return state;
+  }else if(state.screen==='log'){
     if(key==='exit-log')return {...state,screen:state.returnScreen,index:state.returnIndex,returnScreen:null,returnIndex:0,logEntry:null};
     if(key==='newest'||key==='oldest')return {...state,newest:key==='newest',index:0};
     if(logFilters.some(([id])=>id===key))return {...state,filter:key,index:0};
   }else{
     if(key==='open-log'||(key==='view-log'&&state.mode==='supervisor'&&state.screen==='others')){
       return {...state,screen:'log',index:0,filter:'all',newest:true,returnScreen:state.screen,returnIndex:state.index,logEntry:key};
+    }
+    if(state.mode==='supervisor'&&state.screen==='others'){
+      if(key==='print-menu')return {...state,screen:'print',printChoice:null,index:0};
+      if(key==='lamp-menu')return {...state,screen:'lamp',lampPreview:false,index:0};
     }
     if(key==='supervisor-demo')return {...state,screen:'status',mode:state.mode==='supervisor'?'public':'supervisor',index:0};
     if(key==='disabled-tab'&&state.mode==='supervisor')return {...state,screen:'disabled',disabledCategory:null,index:0};
@@ -53,7 +76,7 @@ function press(state,key){
     if(key==='faults-tab')return {...state,screen:'faults',index:0};
     if(key==='status-tab')return {...state,screen:'status',index:0};
   }
-  if(!['log','faults','pre-alarm','fires'].includes(state.screen))return state;
+  if(!['log','faults','pre-alarm','fires','print'].includes(state.screen))return state;
   const rows=visible(state);
   const index=key==='up'||key==='down'?Math.max(0,Math.min(rows.length-1,state.index+(key==='up'?-1:1))):
     typeof key==='string'&&key.startsWith('row-')?rows.findIndex(row=>row.id===key.slice(4)):-1;
@@ -65,12 +88,12 @@ function view(state){
   const disabledRows=state.scenario==='disabled'&&state.disabledCategory==='addresses'?sampleDisabled:[];
   const category=disabledCounts.find(row=>row.id===state.disabledCategory);
   const disabledLines=category?(disabledRows.length?disabledRows.map(row=>row.point+' · Zone '+row.zone+' · '+row.detail):['No sample entries in '+category.label+'.']):['Choose a category to view its sample entries.'];
-  const title=state.screen==='disabled'?'View Disabled':state.screen==='log'?'View Log':state.screen==='others'?'Others':state.screen==='fires'?'Fires':state.screen==='faults'?'Faults':state.screen==='pre-alarm'?'Pre Alarm':fireCount?'Active fire summary':active?'Active fault summary':preCount?'Active pre-alarm summary':state.scenario==='disabled'?'Sample disabled address':'System Healthy';
-  const lines=state.screen==='disabled'?disabledLines:state.screen==='status'?(fireCount?['First event: '+fires[0].point,'Last event: '+fires.at(-1).point]:active?['First event: '+faults[0].point,'Last event: '+faults.at(-1).point]:preCount?['First event: '+preAlarms[0].point,'Last event: '+preAlarms[0].point]:[state.scenario==='disabled'?'1 sample disabled address':'0 active faults']):
-    state.screen==='others'?['Other functions are reference only in this trainer.']:selected?[selected.detail]:
+  const title=state.screen==='print'?'Print · preview':state.screen==='lamp'?'Lamp Test · visual preview':state.screen==='disabled'?'View Disabled':state.screen==='log'?'View Log':state.screen==='others'?'Others':state.screen==='fires'?'Fires':state.screen==='faults'?'Faults':state.screen==='pre-alarm'?'Pre Alarm':fireCount?'Active fire summary':active?'Active fault summary':preCount?'Active pre-alarm summary':state.scenario==='disabled'?'Sample disabled address':'System Healthy';
+  const lines=state.screen==='print'?[state.printChoice?printChoices.find(([id])=>id===state.printChoice)?.[1]+' · '+rows.length+' sample records':'Choose a fictional report to preview.']:state.screen==='lamp'?[state.lampPreview?'Sample indicators illuminated.':'Silent demonstration; no equipment test.']:state.screen==='disabled'?disabledLines:state.screen==='status'?(fireCount?['First event: '+fires[0].point,'Last event: '+fires.at(-1).point]:active?['First event: '+faults[0].point,'Last event: '+faults.at(-1).point]:preCount?['First event: '+preAlarms[0].point,'Last event: '+preAlarms[0].point]:[state.scenario==='disabled'?'1 sample disabled address':'0 active faults']):
+    state.screen==='others'?['Read-only reports and silent visual preview.']:selected?[selected.detail]:
     [state.screen==='log'?'No sample events in this filter.':state.screen==='fires'?'No active sample fires':state.screen==='pre-alarm'?'No sample pre-alarms':'No sample faults'];
   return {
-    title,lines,rows,selected,active,preCount,fireCount,disabledCounts,fireZones:fireCount?fires.map(row=>row.zone):[],total:active?faults.length:0,
+    title,lines,rows,selected,printChoices,lampPreview:state.screen==='lamp'&&state.lampPreview,active,preCount,fireCount,disabledCounts,fireZones:fireCount?fires.map(row=>row.zone):[],total:active?faults.length:0,
     logFilters,
     current:selected?`${selected.time} · ${selected.point} · ${selected.detail}`:'',
     indicators:[{label:'Power On',active:true,color:'green'},{label:'General Fault',active,color:'amber'},{label:'Fire',active:fireCount>0,color:'red'}],
@@ -96,7 +119,22 @@ export const trainer=Object.freeze({
     {id:'newest',label:'Newest'},{id:'oldest',label:'Oldest'},
     ...logFilters.map(([id,label])=>({id,label})),
   ].map(Object.freeze)),
+  guideInitialState:s=>({...init(),mode:s.mode,scenario:s.scenario}),
+  guidePosition:s=>[s.screen,s.index,s.filter,s.disabledCategory,s.printChoice,s.lampPreview],
+  guideRoutes:s=>[
+    ['Check fault status','faults-tab','faults warnings active'],['View pre-alarms','pre-alarm-tab','pre alarm status'],['Check the fire list','fires-tab','fires alarms status'],
+    ...(s.mode==='supervisor'?[
+      ['View event log','others-tab view-log','history log'],
+      ['Filter historical faults','others-tab view-log fault','fault log history'],
+      ['Preview historical print report','others-tab print-menu print-fault','print report fault history'],
+      ['Preview current fault report','others-tab print-menu print-current-fault','print current active faults'],
+      ['View disabled status','disabled-tab disabled-addresses','status disabled address'],
+      ['Visual indicator preview','others-tab lamp-menu lamp-preview','lamp LED visual preview']
+    ]:[])
+  ],
   workflows:Object.freeze([
+    {mapNode:'print',label:'Preview a sample print report',description:'Compare current sample faults with older log entries using the Print menu. This local preview never sends anything to a printer.',pdfPage:76},
+    {mapNode:'lamp-preview',label:'Preview the panel indicators',description:'Open the silent visual illustration of the lamp display. Exit restores the original scenario; no equipment is tested.',pdfPage:76},
     {mapNode:'disabled-test',label:'Read the Disabled / Test status tab',description:'Load a sample disabled address. On the touchscreen choose Supervisor practice, then Disabled / Test. Compare the Addresses and Zone lists. Opening the view does not change device status or run a test.',pdfPage:74},
     {mapNode:'active-fires',label:'Read current fires, not the history',description:'Load two fictional fires, touch Fires and use the touchscreen arrows to compare zones. Show Fires in View Log is a separate historical filter.',pdfPage:68},
     {mapNode:'pre-alarm',label:'Read a pre-alarm without changing the history',description:'Load a fictional pre-alarm and open its touchscreen counter. The detail is separate from historical events. Return to Status when done.',pdfPage:68},

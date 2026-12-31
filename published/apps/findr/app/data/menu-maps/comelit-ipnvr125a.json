@@ -52,7 +52,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 33
+          "pdfPage": 33,
+          "printedPage": "33"
         }
       ]
     },
@@ -71,7 +72,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 33
+          "pdfPage": 33,
+          "printedPage": "33"
         }
       ]
     },
@@ -88,7 +90,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 33
+          "pdfPage": 33,
+          "printedPage": "33"
         }
       ]
     },
@@ -105,7 +108,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 33
+          "pdfPage": 33,
+          "printedPage": "33"
         }
       ]
     },
@@ -122,7 +126,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 33
+          "pdfPage": 33,
+          "printedPage": "33"
         }
       ]
     },
@@ -139,7 +144,13 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 33
+          "pdfPage": 33,
+          "printedPage": "33"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 34,
+          "printedPage": "34"
         }
       ]
     },
@@ -156,7 +167,132 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 34
+          "pdfPage": 34,
+          "printedPage": "34"
+        }
+      ]
+    },
+    {
+      "id": "playback",
+      "parentId": null,
+      "label": "Video Playback",
+      "kind": "menu",
+      "order": 8,
+      "summary": "Choose channels and date in the synthetic local playback window.",
+      "aliases": [
+        "recorded video",
+        "playback"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 37,
+          "printedPage": "37"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "38"
+        }
+      ]
+    },
+    {
+      "id": "playback-channel",
+      "parentId": "playback",
+      "label": "Channel Select",
+      "kind": "selection",
+      "order": 9,
+      "summary": "Choose any of three fictional channels.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 37,
+          "printedPage": "37"
+        }
+      ]
+    },
+    {
+      "id": "playback-date",
+      "parentId": "playback",
+      "label": "Date Select",
+      "kind": "selection",
+      "order": 10,
+      "summary": "Select a fixture date and review generated segments.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 37,
+          "printedPage": "37"
+        }
+      ]
+    },
+    {
+      "id": "playback-transport",
+      "parentId": "playback",
+      "label": "Play / Pause / Stop",
+      "kind": "command",
+      "order": 11,
+      "summary": "Start, pause or stop the generated playback timeline.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 37,
+          "printedPage": "37"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "38"
+        }
+      ]
+    },
+    {
+      "id": "playback-speed",
+      "parentId": "playback",
+      "label": "Slow / Fast / Frame Play",
+      "kind": "command",
+      "order": 12,
+      "summary": "Adjust simulated playback speed or step through generated images.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "38"
+        }
+      ]
+    },
+    {
+      "id": "alarm",
+      "parentId": null,
+      "label": "Alarm",
+      "kind": "status",
+      "order": 13,
+      "summary": "Read fictional alarm timestamps and channel or port labels without changing an alarm.",
+      "aliases": [
+        "alarm list",
+        "alarm information"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 40,
+          "printedPage": "40"
         }
       ]
     }
@@ -170,10 +306,16 @@
       "Sub Type",
       "From / To",
       "Stream Info",
-      "HDD Setting"
+      "HDD Setting",
+      "Video Playback",
+      "Channel Select",
+      "Date Select",
+      "Play / Pause / Stop",
+      "Slow / Fast / Frame Play",
+      "Alarm"
     ],
     "excludedAreas": [
-      "Unverified variants and functions outside this fictional practice scope."
+      "Real cameras and recordings, playback export/backup/snapshot, alarm clearing or disablement, system configuration, permissions, networking, unverified variants."
     ],
     "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
   },

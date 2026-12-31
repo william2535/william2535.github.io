@@ -2,10 +2,10 @@
 import {trainer as mxpro} from './mxpro5-standalone.mjs?findr_release=0.47.87';
 import {trainer as id3000} from './notifier-id3000.mjs?findr_release=0.47.87';
 import {trainer as veritas} from './veritas-r8.mjs?findr_release=0.47.0';
-import {trainer as menvier} from './menvier-ts510.mjs?findr_release=0.47.2';
+import {trainer as menvier} from './menvier-ts510.mjs?findr_release=0.47.91';
 import {trainer as euroMini} from './pyronix-euro-mini.mjs?findr_release=0.47.2';
 import {trainer as id2000} from './notifier-id2000.mjs?findr_release=0.46.97';
-import {trainer as i9851} from './scantronic-9851.mjs?findr_release=0.47.2';
+import {trainer as i9851} from './scantronic-9851.mjs?findr_release=0.47.91';
 import {trainer as mxpro4} from './mxpro4-standalone.mjs?findr_release=0.47.87';
 import {trainer as kentec} from './kentec-sigma-cpa.mjs?findr_release=0.46.98';
 import {trainer as fike} from './fike-twinflexpro.mjs?findr_release=0.47.87';
@@ -18,7 +18,7 @@ import {trainer as exgo} from './advanced-exgo.mjs?findr_release=0.47.3';
 import {trainer as morleyDxc} from './morley-dx-connexion.mjs?findr_release=0.47.87';
 import {trainer as protec6100} from './protec-6100.mjs?findr_release=0.47.87';
 import {trainer as protec6300} from './protec-6300.mjs?findr_release=0.47.87';
-import {trainer as agility4} from './risco-agility-4.mjs?findr_release=0.47.2';
+import {trainer as agility4} from './risco-agility-4.mjs?findr_release=0.47.91';
 import {trainer as axisEn} from './advanced-axis-en.mjs?findr_release=0.46.21';
 import {trainer as sterling10} from './pyronix-sterling-10.mjs?findr_release=0.47.2';
 import {trainer as duonet} from './fike-duonet.mjs?findr_release=0.47.87';
@@ -27,7 +27,7 @@ import {trainer as orisecWcp40k} from './orisec-wcp40k.mjs?findr_release=0.47.6'
 import {trainer as net2Plus} from './paxton-net2-plus.mjs?findr_release=0.47.6';
 import {trainer as morleyDimension} from './morley-dimension-dx.mjs?findr_release=0.46.90';
 import {trainer as protec6500} from './protec-6500.mjs?findr_release=0.47.87';
-import {trainer as comelit125} from './comelit-ipnvr125a.mjs?findr_release=0.47.4';
+import {trainer as comelit125} from './comelit-ipnvr125a.mjs?findr_release=0.47.91';
 import {trainer as lightsysAir} from './risco-lightsys-air.mjs?findr_release=0.47.2';
 import {trainer as adventXt2} from './tynetec-advent-xt2-manager.mjs?findr_release=0.46.99';
 import {trainer as castZfp} from './c-tec-cast-zfp-standalone.mjs?findr_release=0.47.87';
@@ -36,7 +36,7 @@ import {trainer as zitonZp3} from './ziton-zp3.mjs?findr_release=0.46.17-cabinet
 
 import {trainer as castXfp} from './c-tec-cast-xfp.mjs?findr_release=0.46.19';
 
-import {trainer as cf3000} from './eaton-cf3000.mjs?findr_release=0.47.7-cf3000-status';
+import {trainer as cf3000} from './eaton-cf3000.mjs?findr_release=0.47.91';
 
 import {trainer as careAssist} from './tunstall-careassist.mjs?findr_release=0.47.7-careassist';
 
@@ -54,7 +54,7 @@ import {trainer as junior110} from './global-fire-junior-v4.mjs?findr_release=0.
 
 import {trainer as ems111} from './ems-smartcell-control-panel.mjs?findr_release=0.47.89';
 
-import {trainer as fc112} from './fireclass-fc501.mjs?findr_release=0.47.7-fc501-devices';
+import {trainer as fc112} from './fireclass-fc501.mjs?findr_release=0.47.91';
 
 import {trainer as dh113} from './dahua-nvr2108hs-8p-s3.mjs?findr_release=0.47.4';
 
@@ -66,7 +66,7 @@ import {trainer as ai116} from './aiphone-gt-dmb-n.mjs?findr_release=0.47.1';
 
 import {trainer as bo117} from './bosch-avenar-panel-8000.mjs?findr_release=0.46.23';
 
-import {trainer as ds118} from './dedicated-micros-digital-sprite-2.mjs?findr_release=0.47.4';
+import {trainer as ds118} from './dedicated-micros-digital-sprite-2.mjs?findr_release=0.47.91';
 
 import {trainer as cy119} from './cygnus-smartnet-sn-cie20-a.mjs?findr_release=0.47.1';
 

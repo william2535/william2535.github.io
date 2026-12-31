@@ -1,4 +1,4 @@
-importScripts('./shortcut-emulator-hkc-quantum70-precache.js?findr_release=0.47.90');
+importScripts('./shortcut-emulator-hkc-quantum70-precache.js?findr_release=0.47.91');
 
 const PREFIX = 'findr-shortcut-emulator-hkc-quantum70-';
 const CACHE = PREFIX + self.__BUILD;

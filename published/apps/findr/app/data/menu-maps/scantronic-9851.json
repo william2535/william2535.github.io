@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "profileId": "scantronic-9851",
-  "title": "Scantronic 9851 · 9930 LCD keypad",
-  "baseline": "496694 · Issue 1",
+  "title": "Scantronic 9851 \u00b7 9930 LCD keypad",
+  "baseline": "496694 \u00b7 Issue 1",
   "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
   "panelModels": [
-    "Scantronic 9851 · 9930 LCD keypad"
+    "Scantronic 9851 \u00b7 9930 LCD keypad"
   ],
   "keypadModels": [],
   "sources": [
     {
       "id": "manual",
-      "title": "Scantronic 9851 · 9930 LCD keypad operating documentation",
+      "title": "Scantronic 9851 \u00b7 9930 LCD keypad operating documentation",
       "publisher": "Scantronic",
-      "edition": "496694 · Issue 1",
+      "edition": "496694 \u00b7 Issue 1",
       "url": "https://eaglesecuritysolutions.co.uk/user-manual/scantronic-9851-user-guide.pdf",
       "totalPdfPages": 32
     }
@@ -45,14 +45,15 @@
       "label": "System log",
       "kind": "status",
       "order": 1,
-      "summary": "Open the read-only exercise and browse the most recent fictional entry first.",
+      "summary": "From the pre-authorised practice role, physical key 5 opens the newest fictional record; 1/3 browse and \u00d7 returns.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Authorised user · offline practice",
+      "access": "Authorised user \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 27
+          "pdfPage": 27,
+          "printedPage": 27
         }
       ]
     },
@@ -65,11 +66,12 @@
       "summary": "Show the date and time for the selected sample event.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Authorised user · offline practice",
+      "access": "Authorised user \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 27
+          "pdfPage": 28,
+          "printedPage": 28
         }
       ]
     },
@@ -82,11 +84,12 @@
       "summary": "Test ordinary simulated detector zones and see their zone number on the LCD.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Authorised user · offline practice",
+      "access": "Authorised user \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 31
+          "pdfPage": 31,
+          "printedPage": 31
         }
       ]
     },
@@ -99,11 +102,33 @@
       "summary": "Stop the fictional test and return to the status display.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Authorised user · offline practice",
+      "access": "Authorised user \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 31
+          "pdfPage": 31,
+          "printedPage": 31
+        }
+      ]
+    },
+    {
+      "id": "communication-fault",
+      "parentId": null,
+      "label": "Communication fault indication",
+      "kind": "status",
+      "order": 5,
+      "summary": "Compare a local fictional communication problem and restoration with the physical service and line indicators. Read associated sample history.",
+      "aliases": [
+        "line fault",
+        "communications history"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 11,
+          "printedPage": 11
         }
       ]
     }
@@ -114,7 +139,8 @@
       "System log",
       "Event date and time",
       "Walk Test",
-      "Finish walk test"
+      "Finish walk test",
+      "Communication fault indication"
     ],
     "excludedAreas": [
       "Unverified variants and functions outside this fictional practice scope."

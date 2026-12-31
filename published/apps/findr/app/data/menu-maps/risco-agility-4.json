@@ -1,20 +1,21 @@
 {
   "schemaVersion": 1,
   "profileId": "risco-agility-4",
-  "title": "RISCO Agility 4 · Panda (RW132V)",
-  "baseline": "5IN2864 · UK · September 2019",
+  "title": "RISCO Agility 4 \u00b7 Panda (RW132V)",
+  "baseline": "5IN2864 \u00b7 UK \u00b7 September 2019",
   "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
   "panelModels": [
-    "RISCO Agility 4 · Panda (RW132V)"
+    "RISCO Agility 4 \u00b7 Panda (RW132V)"
   ],
   "keypadModels": [],
   "sources": [
     {
       "id": "manual",
-      "title": "RISCO Agility 4 · Panda (RW132V) operating documentation",
+      "title": "RISCO Agility 4 \u00b7 Panda (RW132V) operating documentation",
       "publisher": "RISCO",
-      "edition": "5IN2864 · UK · September 2019",
-      "url": "https://www.aurumalarms.co.uk/storage/files/shares/support/Agility%204%20User%20Manual.pdf"
+      "edition": "5IN2864 \u00b7 UK \u00b7 September 2019",
+      "url": "https://www.aurumalarms.co.uk/storage/files/shares/support/Agility%204%20User%20Manual.pdf",
+      "totalPdfPages": 52
     }
   ],
   "numbering": {
@@ -44,14 +45,15 @@
       "label": "Event Log",
       "kind": "status",
       "order": 1,
-      "summary": "Read time-stamped fictional events on the Panda keypad.",
+      "summary": "Use the physical gear/back key from authorised practice, scroll to Event Log, and confirm to browse fictional events.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Authorised user · offline practice",
+      "access": "Authorised user \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 26
+          "pdfPage": 26,
+          "printedPage": 26
         }
       ]
     },
@@ -61,14 +63,15 @@
       "label": "Activities",
       "kind": "menu",
       "order": 2,
-      "summary": "Open the sample Activities menu.",
+      "summary": "Open the Activities subset using the physical gear/back and OK keys from the authorised practice role.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Authorised user · offline practice",
+      "access": "Authorised user \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 32
+          "pdfPage": 32,
+          "printedPage": 32
         }
       ]
     },
@@ -81,11 +84,34 @@
       "summary": "Select Start Walk Test and trigger a fictional detector. End FINDR exercise is a simulator-only control.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Authorised user · offline practice",
+      "access": "Authorised user \u00b7 offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 32
+          "pdfPage": 32,
+          "printedPage": 32
+        }
+      ]
+    },
+    {
+      "id": "system-status",
+      "parentId": null,
+      "label": "System Status",
+      "kind": "status",
+      "order": 4,
+      "summary": "From authorised practice role use the Panda status/previous key for the local display. Gear or 0 returns.",
+      "aliases": [
+        "ready",
+        "fault status",
+        "read status"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Authorised user \u00b7 offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 13,
+          "printedPage": 13
         }
       ]
     }
@@ -95,7 +121,8 @@
     "mappedAreas": [
       "Event Log",
       "Activities",
-      "Walk Test"
+      "Walk Test",
+      "System Status"
     ],
     "excludedAreas": [
       "Unverified variants and functions outside this fictional practice scope."

@@ -15,7 +15,8 @@
       "publisher": "Dedicated Micros",
       "edition": "16-way Operator Card",
       "url": "https://securexsecurity.co.uk/wp-content/uploads/2023/06/dedicated-micros-ds2-operating-instruction.pdf",
-      "totalPdfPages": 2
+      "totalPdfPages": 2,
+      "pageNumbering": "PDF sheet 1 contains the unnumbered operator card."
     }
   ],
   "numbering": {
@@ -36,6 +37,10 @@
     {
       "keys": "Mode",
       "action": "Return from the current menu."
+    },
+    {
+      "keys": "Event and cursor keys",
+      "action": "Read and filter the fictional event list; Play opens the selected example."
     }
   ],
   "nodes": [
@@ -52,7 +57,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 1
+          "pdfPage": 1,
+          "printedPage": "Unnumbered operator card, sheet 1"
         }
       ]
     },
@@ -69,7 +75,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 1
+          "pdfPage": 1,
+          "printedPage": "Unnumbered operator card, sheet 1"
         }
       ]
     },
@@ -86,7 +93,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 1
+          "pdfPage": 1,
+          "printedPage": "Unnumbered operator card, sheet 1"
         }
       ]
     },
@@ -103,7 +111,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 1
+          "pdfPage": 1,
+          "printedPage": "Unnumbered operator card, sheet 1"
         }
       ]
     },
@@ -120,7 +129,142 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 1
+          "pdfPage": 1,
+          "printedPage": "Unnumbered operator card, sheet 1"
+        }
+      ]
+    },
+    {
+      "id": "goto",
+      "parentId": "play",
+      "label": "Goto time",
+      "kind": "menu",
+      "order": 6,
+      "summary": "Choose a sample timestamp and play its generated frame.",
+      "aliases": [
+        "go to",
+        "time search"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 1,
+          "printedPage": "Unnumbered operator card, sheet 1"
+        }
+      ]
+    },
+    {
+      "id": "event",
+      "parentId": null,
+      "label": "Event Log",
+      "kind": "menu",
+      "order": 7,
+      "summary": "Open fictional tagged recording entries and view one generated example.",
+      "aliases": [
+        "activity log",
+        "alarm history"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 1,
+          "printedPage": "Unnumbered operator card, sheet 1"
+        }
+      ]
+    },
+    {
+      "id": "event-select",
+      "parentId": "event",
+      "label": "Select event",
+      "kind": "selection",
+      "order": 8,
+      "summary": "Select a sample entry with arrows or page through the sample list; Play opens the chosen generated frame.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 1,
+          "printedPage": "Unnumbered operator card, sheet 1"
+        }
+      ]
+    },
+    {
+      "id": "event-filter",
+      "parentId": "event",
+      "label": "Event Filter",
+      "kind": "menu",
+      "order": 9,
+      "summary": "Press Event again to choose the fictional search criteria and apply them.",
+      "aliases": [
+        "filter events"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 1,
+          "printedPage": "Unnumbered operator card, sheet 1"
+        }
+      ]
+    },
+    {
+      "id": "event-type",
+      "parentId": "event-filter",
+      "label": "Event type",
+      "kind": "selection",
+      "order": 10,
+      "summary": "Choose All, Alarm, System or VMD to limit the built-in sample records.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 1,
+          "printedPage": "Unnumbered operator card, sheet 1"
+        }
+      ]
+    },
+    {
+      "id": "event-from-to",
+      "parentId": "event-filter",
+      "label": "Filter from / to",
+      "kind": "selection",
+      "order": 11,
+      "summary": "Bound the fictional event window or choose Time now (demo).",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 1,
+          "printedPage": "Unnumbered operator card, sheet 1"
+        }
+      ]
+    },
+    {
+      "id": "camera-selection",
+      "parentId": "event-filter",
+      "label": "Camera Select",
+      "kind": "selection",
+      "order": 12,
+      "summary": "Toggle one of four fixture channels to include it in the sample query.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 1,
+          "printedPage": "Unnumbered operator card, sheet 1"
         }
       ]
     }
@@ -132,10 +276,17 @@
       "Review Mode",
       "Pause",
       "Frame advance / rewind",
-      "Mode"
+      "Mode",
+      "Goto time",
+      "Event Log",
+      "Select event",
+      "Event Filter",
+      "Event type",
+      "Filter from / to",
+      "Camera Select"
     ],
     "excludedAreas": [
-      "Unverified variants and functions outside this fictional practice scope."
+      "Activity Data grid, Copy, export, recording and connected cameras; only fictional Event Log queries and sample-time playback are offered."
     ],
     "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
   },

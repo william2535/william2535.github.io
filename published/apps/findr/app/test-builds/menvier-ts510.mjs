@@ -37,9 +37,9 @@ const scenarios = {
   },
 };
 
-const roles=[{id:'open',label:'Unset display'},{id:'user1',label:'User 1'},{id:'user2',label:'User 2'},{id:'engineer',label:'Engineer · recognition'}];
-const initial=(role='user1')=>({role,scenario:'normal',history:false,slot:null,walk:false,detector:0,completed:false});
-const controlAvailable=(s,k)=>k==='demo-history'?s.role==='user1':/^demo-ts510-z[1-5]$/.test(k)?s.walk&&s.role==='user1':true;
+const roles=[{id:'open',label:'Unset display'},{id:'user1',label:'User 1'},{id:'user2',label:'User 2'},{id:'engineer',label:'Engineer · history practice'}];
+const initial=(role='user1')=>({role,scenario:'normal',history:false,slot:null,historyPrefix:false,walk:false,detector:0,completed:false});
+const controlAvailable=(s,k)=>k==='demo-history'?['user1','engineer'].includes(s.role):/^demo-ts510-z[1-5]$/.test(k)?s.walk&&s.role==='user1':true;
 
 export const trainer = {
   id: 'menvier-ts510',menuMapId:'menvier-ts510',
@@ -64,11 +64,17 @@ export const trainer = {
   workflows: [
     {label:'Walk-test a fictional zone',description:'Choose User 1. Press 2 for Walk Test, trigger a fictional zone and watch its indicator. Press 0 (End) to return to Unset.',pdfPage:9},
     { label: 'Identify the TS510 front-panel indicators', description: 'Compare the five zone lights and five status labels with the assembly drawing. The archive image covers both models; confirm the real panel label separately.', pdfPage: 2 },
-    { label: 'Find the newest and oldest record', description: 'Open the sample history. Press 8 for the latest or 1 for the oldest entry. Press 0 to return to the status snapshot.', pdfPage: 8 },
+    { label: 'Find the newest and oldest record', description: 'Choose Engineer history practice and open the read-only sample using the supported physical keys. Press 8 for the latest or 1 for the oldest entry. Press 0 to return to the status snapshot.', pdfPage: 8 },
     { label: 'Recognise the mains-loss indication', description: 'Compare the normal state with the fictional mains-loss example and find the POWER light.', pdfPage: 10 },
     { label: 'Recognise the monitored-line indication', description: 'Find CALL ENGR in the fictional monitored-line example, and distinguish it from the other status indicators.', pdfPage: 10 },
     { label: 'Recognise a possible zone tamper indication', description: 'Find TAMPER and the example zone indicator. The manual allows a tamper indication without a zone light.', pdfPage: 10 },
   ],
+  guideInitialState:s=>initial(s.role),
+  guidePosition:s=>[s.role,s.history,s.historyPrefix,s.slot,s.walk,s.completed].join(':'),
+  guideRoutes:s=>s.role==='engineer'?[
+    ['Read the newest sample event','digit-6 digit-8 digit-8','history event log newest'],
+    ['Read the oldest sample event','digit-6 digit-8 digit-1','history oldest event log'],
+  ]:s.role==='user1'?[['Open the walk test','digit-2','test detectors zones']]:[],
   initialState: initial,
   press(state, key) {
     const role=roles.find(r=>key==='practice-role:'+r.id);
@@ -79,9 +85,15 @@ export const trainer = {
       if(/^demo-ts510-z[1-5]$/.test(key))return {...state,detector:+key.slice(-1)};
       return state;
     }
+    if(state.role==='engineer'&&!state.history){
+      if(key==='digit-6')return {...state,historyPrefix:true};
+      if(key==='digit-8'&&state.historyPrefix)return {...state,history:true,slot:null,historyPrefix:false};
+      if(key==='digit-0'&&state.historyPrefix)return {...state,historyPrefix:false};
+      if(typeof key==='string'&&key.startsWith('digit-'))return state;
+    }
     if(!state.history&&state.role==='user1'&&key==='digit-2')return {...state,walk:true,detector:0,completed:false};
 
-    if (key==='demo-history') return {...state,history:true,slot:null};
+    if (key==='demo-history') return {...state,history:true,slot:null,historyPrefix:false};
     if (Object.hasOwn(scenarios,key)) return {...initial(state.role),scenario:key};
     if (!state.history) return state;
     if (key==='digit-0') return {...state,history:false,slot:null};
@@ -89,8 +101,8 @@ export const trainer = {
     return match ? {...state,slot:Number(match[1])} : state;
   },
   view(state) {
-    if(state.role==='engineer'&&state.scenario==='normal')return {title:'Engineer · recognition',lines:['CALL ENGR in documented Engineer mode'],current:'Engineer status only',
-      indicators:indications.map(label=>({label,active:label==='POWER'||label==='CALL ENGR'})),note:'Fictional indicator recognition only; no panel configuration is accessible.'};
+    if(state.role==='engineer'&&!state.history&&state.scenario==='normal')return {title:'Engineer · history practice',lines:[state.historyPrefix?'History selection pending · 8 opens fictional history':'CALL ENGR in documented Engineer mode'],current:state.historyPrefix?'History selection':'Engineer status only',
+      indicators:indications.map(label=>({label,active:label==='POWER'||label==='CALL ENGR'})),note:'Fictional pre-authorised history practice only; no panel configuration is accessible.'};
     if(state.walk||state.completed)return {title:state.walk?'FINDR · Walk Test':'FINDR · Unset',
       lines:[state.detector?'Zone '+state.detector+' lit after the fictional trigger':state.walk?'Choose a fictional trigger; press 0 (End) to clear.':'Walk test completed. UNSET lit.'],
       current:state.detector?'Zone '+state.detector:state.walk?'Walk Test':'UNSET',

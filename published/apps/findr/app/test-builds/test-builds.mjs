@@ -1,15 +1,15 @@
 import {register} from "../practice-labels.mjs";
-import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.90';
+import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.91';
 import {withNativePracticeAccess,nativeAccessLines} from './native-practice-access.mjs';
 import {openReport,reportFor} from '../main-menu-paths.mjs';
 import {mountMx5MenuFinder,mx5FinderButton} from './mx5-menu-finder.mjs?findr_release=0.46.94';
 import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../virtual-sites.mjs?findr_release=0.46.93';
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
-import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.87';
+import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.91';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
 import {renderProtec,protecTrainers} from './protec-legacy.mjs?findr_release=0.47.87';
 import {renderVigilonPlus} from './gent-vigilon-plus.mjs?findr_release=0.47.87';
-import {trainers} from './registry.mjs?findr_release=0.47.90';
+import {trainers} from './registry.mjs?findr_release=0.47.91';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -1961,7 +1961,8 @@ function sprite118Fascia(t){
  const k=(id,g,n)=>`<button type="button" data-key="${id}" aria-label="${n}">${g}</button>`;
  return `<div class="sprite118-case"><div class="sprite118-monitor"><div class="lcd sprite118-lcd" aria-label="Dedicated Micros practice monitor"></div></div>
  <div class="sprite118-rack"><div class="sprite118-brand"><strong>Dedicated Micros</strong><span>Digital Sprite 2 · 16 way</span></div>
- <div class="sprite118-transport"><span aria-hidden="true">EVENT</span><span aria-hidden="true">COPY</span>${k('pause','Ⅱ','Pause')}${k('rewind','◀◀','Rewind / previous frame')}${k('play','▶','Play / Review')}${k('forward','▶▶','Fast forward / next frame')}${k('mode','MODE','Mode · leave playback')}</div>
+ <div class="sprite118-transport">${k('event','EVENT','Event log / filter')}<span aria-hidden="true">COPY</span>${k('pause','Ⅱ','Pause')}${k('rewind','◀◀','Rewind / previous frame')}${k('play','▶','Play / Review')}${k('forward','▶▶','Fast forward / next frame')}${k('mode','MODE','Mode · leave playback')}${k('goto','GOTO','Goto time · accessible hold Play equivalent')}</div>
+ <div class="sprite118-transport" aria-label="Cursor keys">${k('left','◀','Left')}${k('down','▼','Down')}${k('up','▲','Up')}${k('right','▶','Right')}</div>
  <div class="sprite118-channels" aria-hidden="true">${Array.from({length:16},(_,i)=>`<i>${i+1}</i>`).join('')}</div>
  <div class="sprite118-photo">${modelPhoto(t)}</div></div></div><ul class="leds" aria-hidden="true" hidden></ul>`;
 }
@@ -1971,7 +1972,8 @@ function sprite118Screen(v){
  <path fill="#234052" d="M0 0h160v70H0z"/><path fill="#365767" d="M0 45h160v25H0z"/><path fill="#81aab6" d="M22 14h28v19H22zm41 2h29v18H63zm43-2h31v18h-31z"/>
  <path stroke="#608593" d="M0 60h160"/><rect x="${x}" y="47" width="11" height="9" rx="2" fill="#ffda6e"/>
  </svg>`:'';
- return `<header><strong>${esc(v.title)}</strong><span id="sprite118-label">Offline demo</span></header>${preview}${v.lines.map((l,i)=>`<p${i===0&&v.preview?' class="sprite118-counter"':''}>${esc(l)}</p>`).join('')}`;
+ return `<header><strong>${esc(v.title)}</strong><span id="sprite118-label">Offline demo</span></header>${v.mode==='event-list'?'<small>'+esc(v.date)+' · '+v.count+' matching sample events</small>':''}${preview}${v.lines.map((l,i)=>`<p${i===v.selected?' aria-current="true" style="background:#385469;color:#fff;padding:.35rem;border-radius:.25rem"':i===0&&v.preview?' class="sprite118-counter"':''}>${esc(l)}</p>`).join('')}
+ ${v.mode==='event-list'?'<small>Up / Down select · Rewind / Fast forward page · Play opens selected sample · Event filters</small>':v.mode==='event-filter'?`<small>${esc(v.date)} · Event Log search type. Left / Right choose field; Up / Down change the sample value.</small><div class="sprite118-transport" aria-label="Sample camera filter">${[1,2,3,4].map(n=>`<button type="button" data-key="camera-${n}" aria-pressed="${v.cameras.includes(n)}" style="min-height:44px">CH${n} ${v.cameras.includes(n)?'✓':'—'}</button>`).join('')}<button data-key="time-now" type="button" style="min-height:44px">Time now (demo)</button></div><small>Tap Event to apply the sample filter.</small>`:''}`;
 }
 
 function bosch117Fascia(t){
@@ -2341,11 +2343,24 @@ function comelit125Fascia(){
 function comelit125Screen(state,screen){
   const panes=[['device-log','Device Log'],['stream','Stream Info.'],['storage','HDD Setting']];
   if(state.role==='admin')panes.push(['channels','IP Channel Setting']);
-  const nav=panes.map(([id,label])=>`<button type="button" data-key="${id}"${state.screen===id?' aria-current="page"':''}>${label}</button>`).join('');
+  const nav=[['overview','Back / Main menu'],['playback','Playback'],['alarms','Alarm'],...panes].map(([id,label])=>`<button type="button" data-key="${id}"${state.screen===id?' aria-current="page"':''}>${label}</button>`).join('');
   const select=(id,options,value)=>`<select data-co125-field="${id}">${options.map(([key,label])=>`<option value="${key}"${key===value?' selected':''}>${label}</option>`).join('')}</select>`;
   const dt=id=>`<input type="datetime-local" data-co125-field="${id}" value="${esc(state[id])}">`;
   const ch=screen.channelEditor;
-  const results=ch?`<div class="co125-readout"><h3>Channel menu</h3>
+  const playbackButton=(id,label,attrs='')=>`<button type="button" data-key="${id}" style="min-height:44px" ${attrs}>${esc(label)}</button>`;
+  const demoPicture=(id,frame)=>`<svg viewBox="0 0 140 68" role="img" aria-label="Generated sample preview for channel ${id}" style="width:100%;display:block"><rect width="140" height="68" fill="#293943"/><path d="M0 54 46 36 140 40v28H0z" fill="#61767e"/><rect x="14" y="8" width="44" height="34" fill="#9bb3b8"/><rect x="70" y="12" width="34" height="30" fill="#85979b"/><rect x="${12+(Math.floor(frame)*4+id*8)%94}" y="48" width="16" height="10" rx="2" fill="#f3ce75"/></svg>`;
+  const wrap='display:flex;flex-wrap:wrap;gap:.3rem;align-items:center';
+  const results=state.screen==='playback'?`<div class="co125-readout">
+    <h3>Channel Select</h3><div style="${wrap}">${playbackButton('playback-all','All',`aria-pressed="${state.playbackChannels.length===screen.sampleChannels.length}"`)}
+    ${screen.sampleChannels.map(c=>playbackButton('playback-channel:'+c.id,'CH '+c.id+(state.playbackChannels.includes(c.id)?' ✓':''),`aria-pressed="${state.playbackChannels.includes(c.id)}"`)).join('')}</div>
+    <h3>Date Select</h3><div style="${wrap}">${screen.sampleDays.map(d=>playbackButton('playback-day:'+d,d,`aria-pressed="${state.playbackDay===d}"`)).join('')}${playbackButton('playback-search','Search')}</div>
+    <p role="status">${screen.clips.length?screen.segments.length+' fictional recorded segments':'Choose a sample channel'}</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:.3rem">${screen.clips.map(c=>`<div style="border:1px solid #748493;border-radius:.3rem;padding:.2rem;min-width:0"><strong>${esc(c.label)}</strong>${c.clip?demoPicture(c.id,state.playbackFrame):'<p>No sample recording at this time</p>'}</div>`).join('')}</div>
+    <p>${esc(screen.playbackTime)} · ${state.speed}× · ${state.playing?'Playing':'Paused'}</p>
+    <div style="${wrap}">${playbackButton('playback-toggle',state.playing?'Pause':'Play',screen.segments.length?'':'disabled')}${playbackButton('playback-stop','Stop')}${playbackButton('playback-slow','Slow')}${playbackButton('playback-fast','Fast')}${playbackButton('playback-step','Frame Play',screen.segments.length?'':'disabled')}</div>
+    <h3>Sample timeline</h3><div style="${wrap}">${screen.markers.map(m=>playbackButton('playback-seek:'+m.frame,(m.recorded?'● ':'○ ')+m.at.slice(-2),`aria-label="${m.at} · ${m.recorded?'sample recording':'no recording'}"`+(screen.segments.length?'':' disabled'))).join('')}</div><small>● Available sample · ○ Empty slot; generated preview only.</small></div>`
+    :state.screen==='alarms'?`<div class="co125-results" role="region" aria-label="Fictional Alarm information" tabindex="0"><table><thead><tr><th>From</th><th>To</th><th>Event Type</th><th>Channel or Port</th></tr></thead><tbody>${screen.alarmRows.map(r=>`<tr><td>${esc(r.from)}</td><td>${esc(r.to)}</td><td>${esc(r.type)}</td><td>${r.channel}</td></tr>`).join('')}</tbody></table></div><p>Read-only sample alarm information.</p>`
+    :ch?`<div class="co125-readout"><h3>Channel menu</h3>
     <button type="button" data-key="ipc-channel-select" aria-pressed="${ch.channelSelected}"${ch.camera?'':' disabled'}>CH 3 · ${ch.camera?'Fictional workshop camera':'Empty'}</button>
     <button type="button" data-key="ipc-delete"${ch.camera&&ch.channelSelected?'':' disabled'}>Delete</button>
     <h3>Search menu</h3><button type="button" data-key="ipc-search">Search</button>
@@ -2364,7 +2379,7 @@ function comelit125Screen(state,screen){
       <tbody>${screen.rows.map(row=>`<tr${state.row===row.id?' aria-current="true"':''}><td><button type="button" data-key="row=${row.id}" aria-label="Select ${esc(row.sub)} at ${row.time.slice(11)}">${row.time.replace('T',' ')}</button></td><td>${esc(row.type)}</td><td>${esc(row.sub)}</td><td>${row.channel??'—'}</td><td>—</td></tr>`).join('')}</tbody>
     </table></div><p class="co125-selection" role="status">${esc(screen.current)}</p>`
     : `<div class="co125-readout">${screen.lines.map(line=>`<p>${esc(line)}</p>`).join('')}</div>`;
-  return `<div class="co125-toolbar"><b>System</b><span>IPNVR125A · sample data</span></div><div class="co125-grid">
+  return `<div class="co125-toolbar"><b>${state.screen==='playback'||state.screen==='alarms'?"Main menu":"System"}</b><span>IPNVR125A · sample data</span></div><div class="co125-grid">
     <nav aria-label="System views">${nav}</nav><section aria-label="${esc(screen.title)}"><h2>${esc(screen.title)}</h2>${results}</section></div>`;
 }
 
@@ -2385,7 +2400,7 @@ function agility4Fascia(air=false){
         ${off('part','⌂','Part set')}${key('older','↰','Previous log or menu item')}${off('lock','▣','Set')}
         ${off('aux-a','✩','Auxiliary A')}${key('newer','↳','Next log or menu item')}${off('aux-b','✩','Auxiliary B')}
         ${[1,2,3,4,5,6,7,8,9].map(n=>off('digit-'+n,''+n)).join('')}
-        ${key('back','⚙︎↩︎','Gear: back')}${off('digit-0','0')}${key('enter','OK','OK: open selected view')}
+        ${key('back','⚙︎↩︎','Gear: back')}${air?off('digit-0','0'):key('zero','0','0: back')}${key('enter','OK','OK: open selected view')}
       </div>
     </div>
   </div><ul class="leds" role="list" aria-label="Agility main cabinet indicator states"></ul>`;
@@ -3189,7 +3204,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     }
     if(bo117)content.querySelector('.bosch117-lamps').dataset.preview=String(Boolean(screen.lampTest));
     if(fl120)content.querySelector('[data-firelite120-trouble]').dataset.active=String(state.fault);
-    if(fc112)content.querySelector('[data-fc112-fault]').dataset.active=String(state.scenario==='fault');
+    if(fc112){content.querySelector('[data-fc112-fault]').dataset.active=String(state.scenario==='fault');lcd.style.filter='brightness('+[0.85,0.93,1,1.07,1.15][state.brightness??2]+')';}
     if(zt114)content.querySelector('.zeta114-cabinet').dataset.indicatorPreview=String(state.page==='indicators');
     if(ni126)content.querySelector('.nittan126-case').dataset.indicatorPreview=String(state.page==='indicators');
     if(em111){
@@ -3208,10 +3223,10 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       }
       for(const lamp of content.querySelectorAll('[data-cf3-lamp]')){
         const item=indicators.find(i=>i.label===lamp.dataset.cf3Lamp);
-        lamp.dataset.active=String(Boolean(item?.active));
+        lamp.dataset.active=String(Boolean(screen.lampPreview||item?.active));
       }
       for(const zone of content.querySelectorAll('[data-cf3-zone]'))
-        zone.dataset.mark=String((screen.active&&['4','7'].includes(zone.dataset.cf3Zone))||screen.fireZones.includes(Number(zone.dataset.cf3Zone)));
+        zone.dataset.mark=String(screen.lampPreview||(screen.active&&['4','7'].includes(zone.dataset.cf3Zone))||screen.fireZones.includes(Number(zone.dataset.cf3Zone)));
 
     }
     if(exg)for(const lamp of content.querySelectorAll('[data-exgo-lamp]')){
@@ -3254,8 +3269,8 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
         lamp.dataset.active=String(Boolean(item?.active));
         lamp.dataset.flashing=String(item?.pattern==='flashing');
       }
-      content.querySelector('.t5-cabinet').dataset.unset=String(!state.history);
-      content.querySelector('.t5-cabinet').dataset.fn=String(state.history);
+      content.querySelector('.t5-cabinet').dataset.unset=String(!state.history&&!state.historyPrefix&&state.role!=='engineer');
+      content.querySelector('.t5-cabinet').dataset.fn=String(state.history||state.historyPrefix);
     }
     if(sl10){
       const cover=content.querySelector('.sl10-lid button');
@@ -3296,7 +3311,8 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     if(s98){
       const mains=content.querySelector('[data-s98-lamp="mains"]');
       mains.dataset.active='true'; mains.dataset.flashing=String(state.mains==='interrupted');
-      content.querySelector('[data-s98-lamp="service"]').dataset.active=String(state.mains==='interrupted');
+      content.querySelector('[data-s98-lamp="service"]').dataset.active=String(state.mains==='interrupted'||state.commsFault);
+      if(t.id==='scantronic-9851')content.querySelector('[data-s98-lamp="line"]').dataset.active=String(Boolean(state.commsFault));
     }
     if(m690){
       const cover=content.querySelector('[data-key="cover"]');
@@ -3841,6 +3857,14 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       if(next!==state){state=next;paint();}
     },750);
   }
+  if(co125){
+    const playbackClock=setInterval(()=>{
+      if(!lcd.isConnected){clearInterval(playbackClock);return;}
+      if(document.hidden||state.screen!=='playback'||!state.playing)return;
+      const next=t.press(state,'playback-tick');
+      if(next!==state){state=next;paint();}
+    },750);
+  }
   content.querySelector('.board').addEventListener('click',event=>{
     const key = event.target.closest('button');
     if (key?.dataset.key && key.getAttribute('aria-disabled')!=='true') {
@@ -4188,7 +4212,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
   });
   if(ag4||air)content.querySelector('.ag4-panda').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||(event.key==='Enter'&&event.target.closest('button')))return;
-    const key={ArrowUp:'older',ArrowLeft:'older',ArrowDown:'newer',ArrowRight:'newer',Enter:'enter',Escape:'back'}[event.key];
+    const key={ArrowUp:'older',ArrowLeft:'older',ArrowDown:'newer',ArrowRight:'newer',Enter:'enter',Escape:'back',...(ag4?{'0':'zero'}:{})}[event.key];
     if(key){event.preventDefault();state=panelPress(key);paint();}
   });
   if(o40)content.querySelector('.o40-cabinet').addEventListener('keydown',event=>{
