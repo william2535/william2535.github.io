@@ -496,3 +496,22 @@ html[data-st-app] button.st-pill[data-together] .st-num:empty { display: none; }
   button.st-pill[data-together],
   #st-announcement[role=status] { display: none !important; }
 }
+
+/* Compact team controls keep the main pairing actions in thumb reach. */
+#site-together details.st-email { margin: -5px 0 5px; border: 0; }
+#site-together button.st-crew { justify-content: flex-start; gap: 12px; text-align: left; margin: 2px 0 12px; }
+#site-together button.st-crew span { flex: 1; min-width: 0; }
+#site-together button.st-crew small { margin: 2px 0 0; }
+#site-together button.st-crew b { font: 500 26px/1 system-ui; }
+#site-together .st-person { display: flex; align-items: center; gap: 11px; min-height: 68px; padding: 7px 0; border-bottom: 1px solid var(--stui-line); }
+#site-together .st-person > div { flex: 1; min-width: 0; }
+#site-together .st-person small { margin: 1px 0; }
+#site-together .st-person button { flex: none; width: auto; min-height: 44px; font-size: 14px; }
+#site-together .st-list { margin: 6px 0 14px; }
+#site-together .st-avatar { flex: none; display: grid; place-items: center; width: 38px; height: 38px; background: var(--stui-soft); border-radius: 50%; color: var(--stui-action); font: 700 13px/1 system-ui; }
+#site-together #st-body { font-family: inherit; line-height: 1.45; }
+#site-together #st-pass { margin-bottom: 0; }
+#site-together #st-file { font-size: 14px; }
+#site-together .st-files { margin-top: 10px; }
+#site-together .st-files > :only-child { grid-column: 1 / -1; }
+#site-together .st-person button.st-flat { padding-inline: 3px; }
