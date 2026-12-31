@@ -243,6 +243,7 @@ const MiB = 1024 * 1024, MAX = 64 * MiB, CHUNK = 16 * 1024;
 const SDP_LIMIT = 24576, CODE_LIMIT = 32768, LABEL = 'site-link-v1';
 const utf8 = new TextEncoder(), text = bytes => new TextDecoder('utf-8', {fatal:true}).decode(bytes);
 const error = message => new Error(message);
+const unavailable = () => Object.assign(error('No local network address was available. Join the same Wi-Fi or hotspot and allow local network access if asked.'),{code:'NO_LOCAL_ADDRESS'});
 const invalid = () => error('That pairing code is incomplete or invalid. Scan it again or paste the full code.');
 const retry = 'The link closed. Pair the devices again.';
 const tooLarge = 'The transfer exceeds 64 MiB. Use the file export instead.';
@@ -349,7 +350,7 @@ function checkSDP(sdp,ours){
     if(++count>32)throw invalid();
     return true;
   });
-  if(!count)throw error('No local network address was available. Join the same Wi-Fi or hotspot, allow local network access and try again.');
+  if(!count)throw unavailable();
   // A remote default address must never introduce a peer outside this LAN.
   return selected.map(l=>l.startsWith('c=')?'c=IN IP4 0.0.0.0':l).join('\r\n')+'\r\n';
 }
@@ -451,25 +452,65 @@ function create({onState=()=>{},onMessage,onError=()=>{}}={}){
     const pc=new RTCPeerConnection({iceServers:[],iceCandidatePoolSize:0});
     const s=live={pc,abort:new AbortController(),dc:null,incoming:null,jobs:[],queued:0};
     pc.ondatachannel=e=>attach(s,e.channel);
-    pc.onconnectionstatechange=()=>{
+    pc.onconnectionstatechange=pc.oniceconnectionstatechange=()=>{
       if(s!==live)return;
-      if(['failed','closed'].includes(pc.connectionState))finish(s,'No direct connection. Check the Wi-Fi or hotspot and pair again.');
-      else if(pc.connectionState==='disconnected'){
-        // Give the browser a brief chance to recover from a Wi-Fi handover.
-        expire(s,12000,retry);change('disconnected');
-      }else if(pc.connectionState==='connected')connected(s);
+      const states=[pc.connectionState,pc.iceConnectionState];
+      if(states.some(x=>x==='failed'||x==='closed'))finish(s,'No direct connection. Keep both apps open on the same Wi-Fi. If guest Wi-Fi blocks devices, try a hotspot or exchange a file.');
+      else if(states.includes('disconnected')){
+        // Retain the same channel and receipts during a brief Wi-Fi handover.
+        if(state==='connected'){expire(s,12000,retry);change('reconnecting');}
+      }else if(pc.connectionState==='connected'||(!pc.connectionState&&['connected','completed'].includes(pc.iceConnectionState)))connected(s);
     };
-    pc.oniceconnectionstatechange=()=>{if(pc.iceConnectionState==='failed')finish(s,'The local connection failed. Check the Wi-Fi or hotspot and pair again.');};
     expire(s,180000,'Pairing expired. Start again.');
     change('pairing');
     return s;
   }
   async function localCode(s,description){
     ensure(s);
-    await s.pc.setLocalDescription(description);
-    await wait(s,s.pc,'icegatheringstatechange',()=>s.pc.iceGatheringState==='complete',12000,'Network discovery timed out. Check local network access and try again.');
+    // WebKit may deliver addresses via events before the SDP is updated.
+    // Gather from both sources for this single data channel. Stop listening
+    // before exposing the code. Keep only validated local UDP endpoints.
+    const pc=s.pc, found=new Map();
+    const collect=line=>{
+      if(!/^a=candidate:/i.test(line)||/[\r\n]/.test(line)||!validCandidate(line))return;
+      const fields=line.split(/ +/);
+      const key=fields[4].toLowerCase()+' '+fields[5];
+      if(found.size<32&&!found.has(key))found.set(key,line);
+    };
+    await new Promise((resolve,reject)=>{
+      let settled=false,grace;
+      const done=err=>{
+        if(settled)return;
+        settled=true;
+        clearTimeout(limit);clearTimeout(grace);
+        s.abort.signal.removeEventListener('abort',cancel);
+        pc.removeEventListener('icecandidate',candidate);
+        pc.removeEventListener('icegatheringstatechange',gather);
+        err?reject(err):resolve();
+      };
+      const cancel=()=>done(error(retry));
+      let set=false,ended=false;
+      const gather=()=>{
+        if(set&&(ended||pc.iceGatheringState==='complete')&&!grace)
+          grace=setTimeout(()=>done(),100);
+      };
+      const candidate=e=>{
+        if(!e.candidate){ended=true;gather();return;}
+        if(e.candidate.candidate)collect('a='+e.candidate.candidate);
+      };
+      const limit=setTimeout(()=>done(set?null:unavailable()),12000);
+      s.abort.signal.addEventListener('abort',cancel,{once:true});
+      pc.addEventListener('icecandidate',candidate);
+      pc.addEventListener('icegatheringstatechange',gather);
+      pc.setLocalDescription(description).then(()=>{set=true;gather();},done);
+    });
     ensure(s);
-    const code=await encodeSignal(description.type,s.id,s.until,s.pc.localDescription.sdp);
+    const lines=pc.localDescription.sdp.trim().split(/\r?\n/);
+    lines.forEach(collect);
+    const body=lines.filter(l=>!/^a=(?:candidate:|end-of-candidates$)/i.test(l));
+    if(!found.size)throw unavailable();
+    const sdp=[...body,...found.values(),'a=end-of-candidates',''].join('\r\n');
+    const code=await encodeSignal(description.type,s.id,s.until,sdp);
     ensure(s);return code;
   }
   async function offer(){

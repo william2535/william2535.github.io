@@ -5,6 +5,8 @@ let app,sheet,session,savedRef='',message='',phase='home',camera,scanFrame,notic
 // Each verified channel has its own receipts and delivery queue. Only
 // the host forwards merged updates. Incoming writes run one at a time.
 const links=new Set();
+const appleMobile=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+const recovering=s=>s?.link?.state==='reconnecting';
 let writes=Promise.resolve();
 const attached=s=>links.has(s);
 const peers=()=>Array.from(links).filter(live);
@@ -89,12 +91,12 @@ function report(e,s){
 function refresh(){
  if(!app)return;
  const v=info(),s=session;
- if(peers().some(p=>p.started&&!p.receiving&&v.id!==p.id)){disconnect('Site changed. Pair again to share this copy.');return}
+ if([...links].some(p=>p.started&&!p.receiving&&v.id!==p.id)){disconnect('Site changed. Pair again to share this copy.');return}
  const connected=peers(),active=connected.length>0,j=journal(v);
  const n=(+v.conflicts||0)+(+v.pending||0)+(unsent(v,j)?Math.max(1,j.peers.filter(p=>!acknowledged(v,p)).length):0);
  const who=connected.length>1?connected[0].peer.ref+' +'+(connected.length-1):active?connected[0].peer.ref:v.ref;
- const friendly=active?(who||'Joined'):s?'Pairing':v.id?'Offline':'Work together';
- const label='Work together'+(active?' · Connected to '+who:s?' · Pairing':v.id?' · Disconnected':'')+(n?' · '+n+' pending':'');
+ const friendly=active?(who||'Joined'):recovering(s)?'Reconnecting':s?'Pairing':v.id?'Offline':'Work together';
+ const label='Work together'+(active?' · Connected to '+who:recovering(s)?' · Reconnecting':s?' · Pairing':v.id?' · Disconnected':'')+(n?' · '+n+' pending':'');
  for(const el of document.querySelectorAll('[data-together]')){
   el.classList.add('st-pill');el.classList.toggle('is-live',!!active);
   if(el.getAttribute('aria-label')===label&&el.firstElementChild?.tagName.toLowerCase()==='svg')continue;
@@ -264,8 +266,15 @@ function createSession(invite,ref){
   onError:text=>{if(attached(s))report(text,s);else if(!session)report(text)},
   onState:async state=>{
    if(!attached(s))return;
+   if(state==='disconnected'&&s.negotiating)return;
+   if(state==='reconnecting'){if(s===session&&phase!=='live')render();refresh();return}
    if(state==='disconnected'){drop(s,(s.peer?.ref?s.peer.ref+' disconnected. ':'Disconnected. ')+'Changes stay on this device. Reconnect to exchange updates.');return}
    if(state==='connected'){
+    if(s.code){
+     if(s.started){post(s,'retry');queueSend(s,true)}
+     if(s===session&&phase!=='live')render();
+     refresh();return;
+    }
     try{
      const code=await s.link.checkCode();if(s!==session)return;
      s.code=code;phase='verify';stopScan();render();refresh();
@@ -280,6 +289,7 @@ const primary=(id,text,icon)=>btn(id,text,'st-primary',icon);
 const p=t=>'<p>'+esc(t)+'</p>';
 function stateLabel(){
  const s=session,v=info();
+ if(recovering(s))return 'Reconnecting · changes saved here';
  if(live(s)&&peers().length>1)return 'Connected to '+peers().map(p=>p.peer.ref).join(', ');
  if(live(s))return (s.busy?'Sending to ':s.receiving?'Receiving from ':'Connected to ')+s.peer.ref;
  if(s)return s.checked?'Checking connection':'Pairing nearby';
@@ -288,7 +298,7 @@ function stateLabel(){
 function codePanel(value){
  const svg=window.SiteLink.qr(value);
  return (svg?'<div class="st-qr" aria-label="Pairing QR code">'+svg+'</div>':'')+
- '<details '+(svg?'':'open')+'><summary>Copy pairing text instead</summary><textarea readonly data-st-code aria-label="Pairing text">'+esc(value)+'</textarea>'+btn('copy','Copy pairing text')+'</details>';
+ '<details '+(svg?'':'open')+'><summary>Copy pairing text instead</summary><textarea readonly data-st-code aria-label="Pairing text">'+esc(value)+'</textarea>'+btn('copy','Copy pairing text')+(navigator.share?btn('share-code','Share pairing text'):'')+'</details>';
 }
 function render(){
  if(!sheet?.open)return;
@@ -298,32 +308,39 @@ function render(){
  const files=btn('files',jobs?'Exchange a checks file':'Exchange a project file','st-flat');
  const review=v.conflicts?primary('review','Review '+v.conflicts+(v.conflicts===1?' conflict':' conflicts')):'';
  const card=(a,b)=>'<div class="st-card"><strong>'+esc(a)+'</strong><small>'+esc(b)+'</small></div>';
- const history=j.peers.map(q=>card(q.ref+(peers().some(p=>p.peer.actor===q.actor)?' · Connected':' · Offline')+
+ const history=j.peers.map(q=>card(q.ref+(peers().some(p=>p.peer.actor===q.actor)?' · Connected':[...links].some(p=>recovering(p)&&p.peer?.actor===q.actor)?' · Reconnecting':' · Offline')+
   (v.host?(q.final?' · Final return received':' · Final return unknown'):''),
   (acknowledged(v,q)&&q.sent?'Saved on their device '+time(q.sent):'Latest changes unconfirmed')+' · '+(q.received?'Received '+time(q.received):'Waiting for their first update')+
   (q.returned?' · Your final update was received':''))).join('');
+ const cameraNote='<small>On iPhone, Connect briefly uses the camera to prepare the local connection. No audio or video is shared.</small>';
  if(phase==='home'){
   const canInvite=(jobs?v.host:!!v.title)&&(!v.id||v.host);
   const capable=window.RTCPeerConnection&&window.SiteLink&&window.isSecureContext&&crypto.subtle;
   body=review+(v.id&&unsent(v,j)?card('Waiting for a receipt','Your latest edits are saved here. Reconnect or exchange a file.'):'')+
    (canInvite?p(v.title):p('Join a colleague’s '+noun+' or open a saved '+noun+' to invite someone.'))+
    '<label for="st-ref">Your engineer reference</label><input id="st-ref" name="engineer" maxlength="64" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="e.g. WF-01" value="'+esc(v.ref||savedRef)+'">'+
-   (capable?(canInvite?primary('invite','Connect a colleague',people)+btn('join','Join a colleague','',qrIcon):primary('join','Join a colleague',qrIcon))+
+   (capable?(canInvite?primary('invite','Connect a colleague',people)+(appleMobile?cameraNote+btn('manual-invite','Connect without camera','st-flat'):'')+btn('join','Join a colleague','',qrIcon):primary('join','Join a colleague',qrIcon))+
      '<small>Use the same Wi-Fi or hotspot. Keep both apps open. The host shares saved updates with all connected colleagues. '+esc(contents)+'</small>':
      p('This browser can’t pair directly here. Share a file to work offline.'))+
    files+(jobs?'<small>Files share checks and evidence only. Connect directly for the plan.</small>':'')+
    history+(v.id?btn('review','Review work and handover','st-flat'):'');
+ }else if(phase==='network'){
+  title='Check the connection';
+  body=p('Keep both phones in this app on the same Wi-Fi. Guest networks can block nearby devices. Try a hotspot if needed.')+
+   p('Safari can use the camera briefly to find a local address. Video stays on this phone.')+
+   primary('retry-camera','Retry with camera',qrIcon)+btn('retry-network','Retry without camera')+
+   (!s.invite?btn('rescan','Scan a new invitation','st-flat'):'');
  }else if(phase==='busy'){
   title='Getting ready';body=p('Preparing a private connection on this network…');
  }else if(phase==='offer'||phase==='answer'){
   const invite=phase==='offer';
   title=invite?'Scan to join':'Show your reply';
   body=p(invite?'On the other device, open Work together and tap Join a colleague. Scan this code there.':'Have the inviting engineer scan this reply on their device. Keep this screen open.')+
-   codePanel(s.signal)+(invite?primary('reply','Scan their reply',qrIcon):'')+p('The code contains temporary connection details only.');
+   codePanel(s.signal)+(invite?primary('reply','Scan their reply',qrIcon):'')+p('Private pairing code · valid for up to 3 minutes. Keep both apps open.');
  }else if(phase==='scan'){
   title=s.invite?'Scan their reply':'Scan the invitation';
-  body='<video muted playsinline autoplay hidden></video>'+p('Point the camera at the code on the other screen. You can also paste the pairing text.')+
-   primary('camera','Use camera',qrIcon)+'<label for="st-paste">Pairing text</label><textarea id="st-paste" autocomplete="off" spellcheck="false" placeholder="Paste here"></textarea>'+btn('apply','Use pairing text')+
+  body='<video muted playsinline autoplay hidden></video>'+p('Scan inside this app. Centre the whole code from the other screen in the camera view.')+
+   primary('camera','Use camera',qrIcon)+btn('photo','Choose a QR photo')+'<input type="file" accept="image/png,image/jpeg,image/webp,image/heic,image/heif" hidden data-st-photo aria-label="QR photo"><label for="st-paste">Pairing text</label><textarea id="st-paste" autocomplete="off" spellcheck="false" placeholder="Paste here"></textarea>'+btn('apply','Use pairing text')+
    (s.invite?btn('show','Show my code','st-flat'):'');
  }else if(phase==='verify'){
   title='Do the codes match?';
@@ -337,41 +354,68 @@ function render(){
    history+p('Only saved edits are shared. Each device keeps a copy. Confirm any work done after the last return.')+
    primary('done',jobs?'Back to the visit':'Back to the plan')+btn('sync','Sync now')+
    (s.started&&!v.host?btn('final','Send final update'):'')+(v.host?btn('review','Review work and handover'):'')+
-   (v.host&&s.peer.actor?btn('add','Connect another colleague','',people):'');
+   (v.host&&s.peer.actor?btn('add','Connect another colleague','',people)+(appleMobile?cameraNote+btn('manual-add','Connect without camera','st-flat'):''):'');
  }else{
   title='Connecting';body=p(s.checked?'Waiting for the other engineer to confirm.':'Keep both devices open on the same network.');
  }
- if(s&&phase!=='verify')body+=btn('stop',phase==='live'?(links.size>1?'Disconnect everyone':'Disconnect'):'Cancel pairing','st-flat');
+ if(recovering(s)){
+  title='Reconnecting';
+  body=p('Keep both apps open on the same Wi-Fi. Changes stay on this device while we try to reconnect.')+
+   (phase==='live'?primary('done',jobs?'Back to the visit':'Back to the plan'):'');
+ }
+ if(s&&(phase!=='verify'||recovering(s)))body+=btn('stop',phase==='live'?(links.size>1?'Disconnect everyone':'Disconnect'):'Cancel pairing','st-flat');
  if(s&&message&&links.size===1)body+=files;
  const scroll=sheet.scrollTop;
  sheet.innerHTML='<div class="st-wrap"><div class="st-handle"></div><header><h2 id="st-title">'+title+'</h2><button class="st-icon" type="button" data-st="close" aria-label="Close">'+closeIcon+'</button></header><div role="status" class="st-state '+(live(s)?'is-live':'')+'">'+esc(stateLabel())+'</div><div role="alert">'+esc(message)+'</div>'+body+'</div>';
  sheet.scrollTop=phase==='live'?scroll:0;
 }
-let cameraRun=0,operation=0;
+let cameraRun=0,operation=0,frameDeadline;
+function pauseScan(){
+ cameraRun++;cancelAnimationFrame(scanFrame);clearTimeout(frameDeadline);
+ const video=sheet?.querySelector('video');
+ if(video){video.pause();video.srcObject=null;video.hidden=true}
+}
 function stopScan(){
- cameraRun++;cancelAnimationFrame(scanFrame);
+ pauseScan();
  camera?.getTracks().forEach(t=>t.stop());camera=null;
 }
-async function scan(){
+async function startCamera(){
  stopScan();
- const run=cameraRun,s=session;
+ const run=cameraRun;
+ const stream=await navigator.mediaDevices.getUserMedia({
+  video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}},audio:false
+ });
+ if(run!==cameraRun){stream.getTracks().forEach(t=>t.stop());return}
+ camera=stream;
+ return stream;
+}
+const cameraHelp='Camera unavailable. Allow camera access in browser settings or choose a QR photo, paste the pairing text or exchange a file.';
+async function scan(){
+ const pending=startCamera(),run=cameraRun,s=session;
  try{
-  assert(navigator.mediaDevices?.getUserMedia);
-  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-  if(run!==cameraRun){stream.getTracks().forEach(t=>t.stop());return}
-  camera=stream;
+  const stream=await pending;
+  if(!stream||run!==cameraRun)return;
   const video=sheet.querySelector('video');
-  video.hidden=false;video.srcObject=stream;video.muted=true;
+  video.muted=true;video.playsInline=true;video.hidden=false;video.srcObject=stream;
+  const button=sheet.querySelector('[data-st=camera]');
+  button.textContent='Stop camera';button.dataset.st='stop-camera';
+  const fail=()=>{if(run===cameraRun){stopScan();report(cameraHelp,s)}};
+  frameDeadline=setTimeout(fail,8000);
+  stream.getVideoTracks()[0]?.addEventListener('ended',fail,{once:true});
   await video.play();
+  if(run!==cameraRun)return;
   const c=document.createElement('canvas'),ctx=c.getContext('2d',{willReadFrequently:true});
   let last=0;
   function tick(t){
    if(run!==cameraRun)return;
-   if(t-last>175&&video.videoWidth){
+   if(t-last>175&&video.readyState>=2&&video.videoWidth&&video.videoHeight){
+    clearTimeout(frameDeadline);
     last=t;
     const size=Math.min(video.videoWidth,video.videoHeight);
-    c.width=c.height=Math.min(size,780);
-    ctx.drawImage(video,(video.videoWidth-size)/2,(video.videoHeight-size)/2,size,size,0,0,c.width,c.height);
+    c.width=c.height=Math.min(size,1000);
+    try{
+     ctx.drawImage(video,(video.videoWidth-size)/2,(video.videoHeight-size)/2,size,size,0,0,c.width,c.height);
+    }catch{fail();return}
     const code=window.SiteLink.scan(c);
     if(code){apply(s,code).catch(e=>report(e,s));return}
    }
@@ -379,38 +423,85 @@ async function scan(){
   }
   scanFrame=requestAnimationFrame(tick);
  }catch{
-  if(run===cameraRun){stopScan();report('Camera unavailable. Paste the pairing text or use a file.',s)}
+  if(run===cameraRun){stopScan();report(cameraHelp,s)}
+ }
+}
+async function photo(file){
+ stopScan();
+ const s=session,run=cameraRun;
+ assert(file.size<=16*1024*1024&&/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type),'Choose a photo or screenshot up to 16 MB.');
+ const image=new Image(),url=URL.createObjectURL(file);
+ try{
+  image.src=url;
+  try{await image.decode()}catch{throw Error('Could not open this photo. Try a PNG screenshot.')}
+  if(run!==cameraRun||s!==session||phase!=='scan')return;
+  const w=image.naturalWidth,h=image.naturalHeight;
+  assert(w&&h&&w*h<=50000000,'Try a smaller screenshot of the code.');
+  const scale=Math.min(1,1600/Math.max(w,h));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+  canvas.getContext('2d',{willReadFrequently:true}).drawImage(image,0,0,canvas.width,canvas.height);
+  const code=window.SiteLink.scan(canvas);
+  canvas.width=canvas.height=0;
+  assert(code,'No code found. Crop the photo around the whole QR code and try again.');
+  await apply(s,code);
+ }finally{URL.revokeObjectURL(url)}
+}
+// Keep a camera the user selected active during local discovery on Safari.
+// This is never added to the peer. Release it before showing either QR.
+async function prepareCode(s,value='',withCamera=false){
+ s.negotiating=true;
+ s.retryValue=value;
+ phase='busy';message='';render();
+ try{
+  if(withCamera){
+   const request=startCamera(),run=cameraRun;
+   try{await request}catch{/* Camera denied. Try private discovery without it. */}
+   if(s!==session)return;
+   if(run!==cameraRun)throw Error('Pairing interrupted. Try again.');
+  }
+  s.signal=await (s.invite?s.link.offer():s.link.answer(value));
+  if(s!==session||s.code)return;
+  phase=s.invite?'offer':'answer';
+  s.retryValue='';
+ }catch(e){
+  if(s!==session)return;
+  if(e.code==='NO_LOCAL_ADDRESS'){
+   phase='network';
+   message=errorText(e);
+  }else if(!s.invite){
+   phase='scan';message=errorText(e);
+  }else{drop(s,errorText(e));return}
+ }finally{
+  s.negotiating=false;
+  if(s===session){stopScan();render();refresh()}
  }
 }
 async function apply(s,value){
- stopScan();message='';
  const code=String(value).trim();
- assert(code,'Scan or paste the pairing text first.');
- phase='waiting';render();
- try{
-  if(s.invite)await s.link.accept(code);
-  else{
-   s.signal=await s.link.answer(code);
-   if(s===session&&!s.code){phase='answer';render()}
-  }
- }catch(e){
-  if(session===s)phase='scan';
-  throw e;
- }
+ if(!code){stopScan();throw Error('Scan or paste the pairing text first.')}
+ message='';
+ if(!s.invite){pauseScan();return prepareCode(s,code)}
+ stopScan();phase='waiting';render();
+ try{await s.link.accept(code)}
+ catch(e){if(session===s){phase='scan';report(e,s)}}
 }
 async function act(id){
  const s=session;
  if(id==='close'||id==='done')return close();
  if(id==='stop')return phase==='live'?disconnect():drop(s);
- if(id==='add'){
+ if(id==='add'||id==='manual-add'){
   const v=current(s);
   assert(v.host&&s.peer.actor&&live(s));
-  message='';phase='busy';render();
-  const next=createSession(true,v.ref);
-  try{
-   next.signal=await next.link.offer();
-   if(next===session){phase='offer';render();refresh()}
-  }catch(e){drop(next,errorText(e))}
+  return prepareCode(createSession(true,v.ref),'',appleMobile&&id==='add');
+ }
+ if(id==='retry-camera'||id==='retry-network')return prepareCode(s,s.retryValue,id==='retry-camera');
+ if(id==='rescan'){message='';phase='scan';render();return}
+ if(id==='stop-camera'){stopScan();render();return}
+ if(id==='photo'){stopScan();render();sheet.querySelector('[data-st-photo]').click();return}
+ if(id==='share-code'){
+  try{await navigator.share({text:s.signal})}
+  catch(e){if(e.name!=='AbortError')report('Copy the pairing text and send it privately.',s)}
   return;
  }
  if(id==='sync'){message='';retry();return}
@@ -438,8 +529,8 @@ async function act(id){
   assert(s.peer&&!s.invite&&!s.ready);
   s.ready=true;phase='live';refresh();post(s,'accept',{id:s.id});return;
  }
- if(id!=='invite'&&id!=='join')return;
- const invite=id==='invite',ref=sheet.querySelector('#st-ref').value.trim();
+ if(!['invite','manual-invite','join'].includes(id))return;
+ const invite=id!=='join',ref=sheet.querySelector('#st-ref').value.trim();
  assert(safeRef(ref),'Enter your engineer reference, for example WF-01.');
  savedRef=ref;message='';phase='busy';render();
  const op=++operation;
@@ -449,9 +540,8 @@ async function act(id){
   const v=info();
   if(invite)assert(v.host&&validId(v.id)&&validId(v.actor),'Invite a colleague from the original saved copy.');
   const next=createSession(invite,ref);
-  if(invite)next.signal=await next.link.offer();
-  if(next!==session)return;
-  phase=invite?'offer':'scan';render();refresh();
+  if(invite)return prepareCode(next,'',appleMobile&&id==='invite');
+  phase='scan';render();refresh();
  }catch(e){if(op===operation)disconnect(errorText(e))}
 }
 function close(){
@@ -464,6 +554,9 @@ function open(){
   sheet=document.createElement('dialog');sheet.id='site-together';sheet.setAttribute('aria-labelledby','st-title');
   document.body.append(sheet);
   sheet.addEventListener('cancel',e=>{e.preventDefault();close()});
+  sheet.addEventListener('change',e=>{
+   if(e.target.matches('[data-st-photo]')&&e.target.files[0])photo(e.target.files[0]).catch(e=>report(e));
+  });
   sheet.addEventListener('click',e=>{
    const button=e.target.closest('[data-st]');
    if(button){e.preventDefault();act(button.dataset.st).catch(e=>report(e))}
@@ -493,7 +586,10 @@ function bind(adapter){
  });
  watch.observe(document.body,{childList:true,subtree:true});
  document.addEventListener('visibilitychange',()=>{
-  if(document.hidden)stopScan();else{refresh();if(peers().length)retry()}
+  if(document.hidden){
+   stopScan();
+   if(phase==='scan'&&sheet?.querySelector('[data-st=stop-camera]'))render();
+  }else{refresh();if(peers().length)retry()}
  });
  window.addEventListener('pagehide',()=>{if(session)disconnect()});
  queueMicrotask(refresh);
