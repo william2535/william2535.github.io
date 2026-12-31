@@ -152,7 +152,7 @@ function press(state,key) {
   const role=roles.find(r=>key==='practice-role:'+r.id);
   if(role&&role.id!==state.role)return {...state,role:role.id,screen:role.id==='al2'?'menu':role.id==='al1'?'status':'reference',menuOption:0,clockDraft:null,clockError:false};
   if (['demo-normal','demo-fault','demo-fire','demo-disablement','demo-day-snapshot'].includes(key))
-    return {...initialState(state.role),fault:key==='demo-fault',dayExample:key==='demo-day-snapshot',sampleActive:key==='demo-fire'?'fire':key==='demo-disablement'?'disablement':null,zoneTests:state.zoneTests,tested:state.tested,clock:state.clock,demoSpare:state.demoSpare,benchRows:state.benchRows,weekly:state.weekly,weeklyTested:state.weeklyTested};
+    return {...initialState(state.role),fault:key==='demo-fault',dayExample:key==='demo-day-snapshot',...(key==='demo-fire'||key==='demo-disablement'?{sampleActive:key.slice(5)}:{}),zoneTests:state.zoneTests,tested:state.tested,clock:state.clock,demoSpare:state.demoSpare,benchRows:state.benchRows,weekly:state.weekly,weeklyTested:state.weeklyTested};
   if(referenceRole(state.role)||!controlAvailable(state,key))return state;
   if(state.screen==='display-test')return key==='sentri-display-finished'?{...state,screen:'status',cursor:0}:state;
   if(state.screen==='clock'&&state.role==='al2'){

@@ -44,7 +44,7 @@ function press(state,key) {
   const role=roles.find(r=>key==='practice-role:'+r.id);
   if(role&&role.id!==state.role)return {...state,role:role.id,screen:role.id==='al2'?'menu':role.id==='al1'?'status':'reference',menuOption:0};
   if (['demo-normal','demo-fault','demo-fire','demo-disablement'].includes(key))
-    return {...initialState(state.role),fault:key==='demo-fault',sampleActive:key==='demo-fire'?'fire':key==='demo-disablement'?'disablement':null,zoneTests:state.zoneTests,tested:state.tested};
+    return {...initialState(state.role),fault:key==='demo-fault',...(key==='demo-fire'||key==='demo-disablement'?{sampleActive:key.slice(5)}:{}),zoneTests:state.zoneTests,tested:state.tested};
   if(!controlAvailable(state,key))return state;
   if(state.screen==='zone-form'&&state.role==='al2'){
     if(key==='demo-sentri-detector')return {...state,tested:[...state.tested,state.zone]};

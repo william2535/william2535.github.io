@@ -105,7 +105,8 @@ const activeFaults={
 };
 // FINDR-only practice controls; not a reconstruction of the physical zone picker.
 const walkZoneNames={7:'Demo office',9:'Demo workshop'};
-const walkScreen=s=>s.screen?.startsWith('silent-');
+const walkRole=s=>s.role==='supervisor'||s.role==='engineer';
+const walkScreen=s=>walkRole(s)&&s.screen==='silent-'+s.role;
 const demoPoint=zone=>zone===7?'Loop 1 · Device 9':'Loop 2 · Device 4';
 const hasWalk=s=>s.activeZones.length>0;
 const testStatus=(s,zone)=>s.testedZones.includes(zone)?'Tested':'Not yet tested';
@@ -118,7 +119,7 @@ const demoControls={
   'duo-start-walk':s=>walkScreen(s)&&!hasWalk(s)&&s.chosenZones.length>0,
   'duo-test-7':s=>walkScreen(s)&&s.activeZones.includes(7)&&!s.testedZones.includes(7),
   'duo-test-9':s=>walkScreen(s)&&s.activeZones.includes(9)&&!s.testedZones.includes(9),
-  'duo-finish-walk':s=>hasWalk(s),
+  'duo-finish-walk':s=>hasWalk(s)&&walkRole(s)&&(walkScreen(s)||s.screen==='tests'),
 };
 // Issue 5 pp19–20: recorded comparison samples, not underlying
 // state control. The technical-alarm sample intentionally has no LCD event.
@@ -228,13 +229,19 @@ function press(state,key){
     }
     if(key==='duo-start-walk')return {...state,activeZones:[...state.chosenZones],testedZones:[],walkComplete:false,feedback:'',
       walkEvents:addRecord(state,['FINDR test selected','Silent test · Zones '+state.chosenZones.join(', ')])};
-    if(key==='duo-finish-walk')return {...state,activeZones:[],chosenZones:[],cursor:0,walkComplete:true,feedback:'FINDR silent walk test finished.'};
+    if(key==='duo-finish-walk'){
+      const missed=state.activeZones.filter(z=>!state.testedZones.includes(z));
+      const summary=state.testedZones.length+' of '+state.activeZones.length+' tested'+(missed.length?' · Untested: '+missed.join(', '):'');
+      return {...state,activeZones:[],chosenZones:[],cursor:0,walkComplete:true,feedback:'FINDR silent test finished. '+summary,
+        walkEvents:addRecord(state,['FINDR test finished',summary])};
+    }
     const zone=+key.at(-1);
     return {...state,testedZones:[...state.testedZones,zone],
       walkEvents:addRecord(state,['FINDR test activation','Zone '+zone+' · '+demoPoint(zone)])};
   }
   const role=roles.find(r=>key==='practice-role:'+r.id);
   if(role)return {...state,role:role.id,cursor:0,screen:role.id==='normal'?null:role.id,clockDraft:null,feedback:''};
+  if(sceneKeys.has(key)&&hasWalk(state))return state;
   if(sceneKeys.has(key))return {...initialState(),scene:key,spare:state.spare,walkEvents:state.walkEvents,benchRows:state.benchRows,benchLoop:state.benchLoop,stopped:state.stopped,initialised:state.initialised,clock:state.clock};
   if(key==='supervisor-demo')return {...state,scene:state.scene==='event-log'?'normal':state.scene,role:'supervisor',screen:'supervisor',cursor:0,feedback:''};
   const screen=state.screen, menu=menuFor(state);
@@ -250,6 +257,11 @@ function press(state,key){
     if(key==='esc')return {...state,screen:'supervisor',cursor:7,feedback:'FINDR locator ended.'};
     if(key==='up'||key==='down')return {...state,cursor:Math.max(0,Math.min(state.cursor+(key==='down'?1:-1),locateFixtures.length-1))};
     return state;
+  }
+  // Native access cannot be reopened during a test. Keep the supervising
+  // menu available when Esc would otherwise strand an active exercise.
+  if(key==='esc'&&hasWalk(state)&&walkRole(state)&&screen===state.role){
+    return {...state,cursor:state.role==='engineer'?4:5,feedback:'Silent test active. Open Test Modes → Silent Test to continue or finish before leaving.'};
   }
   if(key==='esc'&&(screen||state.scene==='event-log')){
     const [parent,cursor]=screen?.startsWith('device-type-')?['device-types',Number(screen.slice(12))]:screen?.startsWith('result:')?[resultParts(screen)[1],Number(resultParts(screen)[2])]:(state.role==='engineer'&&screen==='logs'?['engineer',0]:state.role==='engineer'&&screen==='day-night'?['engineer',5]:parents[screen])||[null,0];
@@ -373,7 +385,7 @@ function renderView(state){
     const choices=state.spare?[7,9]:[7];
     return {title:'FINDR · Silent Test practice',indicators,accessLabel,
       lines:active?state.activeZones.map(zone=>'Zone '+zone+' · '+testStatus(state,zone)):
-        state.walkComplete?['Practice finished · TEST cleared',state.testedZones.length+' zone(s) tested']:
+        state.walkComplete?[state.scene==='report-sample'?'Practice finished · sample tests remain':'Practice finished · TEST cleared',state.walkEvents[0][1]]:
           choices.map(zone=>'Zone '+zone+' · '+(state.chosenZones.includes(zone)?'Selected':'Not selected')),
       note:state.feedback||(active?'Trigger a demo detector below. Each activation is logged without an alarm or sound. This exercise skips the physical reset delay.':
         'Use the labelled FINDR controls below to select zones and start. This is not the exact panel’s zone picker or finish sequence.')};
@@ -386,10 +398,14 @@ function renderView(state){
   const entries=records(state);
   return {title:state.screen.startsWith('device-type-')?deviceTypes[Number(state.screen.slice(12))]:state.screen.startsWith('result:')?(state.dispatch&&state.screen.startsWith('result:local-point:')?dispatchPoints[Number(resultParts(state.screen)[2])]:resultLabel(...resultParts(state.screen).slice(1))):titles[state.screen],lines:entries.length?['Entry '+(state.cursor+1)+' of '+entries.length,...entries[state.cursor]]:
     [(emptyReports[state.screen]||'No matching records')+' in this sample.'],indicators,accessLabel,
-    note:'Use ↑ / ↓ to browse fictional records. Esc returns to the selected menu option.'};
+    note:state.screen==='tests'&&state.feedback?state.feedback:'Use ↑ / ↓ to browse fictional records. Esc returns to the selected menu option.'};
 }
 function view(state){
  const v=renderView(state),normal=state.role==='normal',recognition=state.screen==='recognition',visible=state.screen==='printer-preview'?state.printerReturn:state.screen;
+ if(hasWalk(state)&&!walkScreen(state)&&!state.feedback){
+   if(state.screen==='tests')v.note='Use ↑ / ↓ to review zones. Finish here or in Silent Test.';
+   else if(!state.screen||state.screen===state.role)v.note='Silent test active. Return to Supervisor or Engineer → Test Modes → Silent Test to continue or finish.';
+ }
  return {...v,windowInfo:{clock:clockText(state.clock),prompt:recognition?'↑ / ↓ recorded status sample · Esc return':normal?'FINDR fictional panel · local practice only':Number.isInteger(v.selectedRow)?'↑ / ↓ highlight · Enter select · Esc back':'↑ / ↓ review · Esc return',
    network:visible?.startsWith('net-')||visible?.startsWith('result:net-')?'FINDR · network history example':''}};
 }
@@ -417,7 +433,7 @@ export const trainer={
   image:'fike-duonet.webp',packId:'fike-fire',
   source:{title:'Fike Duonet Control Panel User Guide · 26-0810 Issue 5',url},
   practiceSite,
-  controlAvailable:(s,key)=>key==='demo-duo-printer'?!s.dispatch&&!hasWalk(s)&&!['clock','recognition','printer-preview'].includes(s.screen):key==='demo-duo-paperout'?s.screen==='printer-preview'&&s.printerSample==='ready':key==='demo-duo-paperready'?s.screen==='printer-preview'&&s.printerSample==='out':key==='demo-readout-recognition'?!s.dispatch&&!hasWalk(s)&&!['clock','recognition','printer-preview'].includes(s.screen):s.dispatch?key==='supervisor-demo':duoBenchAction(key)?benchAllowed(s,key):!Object.hasOwn(demoControls,key)||Boolean(demoControls[key](s)),
+  controlAvailable:(s,key)=>sceneKeys.has(key)?!s.dispatch&&!hasWalk(s):key==='demo-duo-printer'?!s.dispatch&&!hasWalk(s)&&!['clock','recognition','printer-preview'].includes(s.screen):key==='demo-duo-paperout'?s.screen==='printer-preview'&&s.printerSample==='ready':key==='demo-duo-paperready'?s.screen==='printer-preview'&&s.printerSample==='out':key==='demo-readout-recognition'?!s.dispatch&&!hasWalk(s)&&!['clock','recognition','printer-preview'].includes(s.screen):s.dispatch?key==='supervisor-demo':duoBenchAction(key)?benchAllowed(s,key):!Object.hasOwn(demoControls,key)||Boolean(demoControls[key](s)),
   controls:[
     {id:'up',label:'↑ Up'}, {id:'down',label:'↓ Down'}, {id:'left',label:'← Left'}, {id:'right',label:'→ Right'}, {id:'enter',label:'Enter'}, {id:'esc',label:'Esc'},
     ...Array.from({length:9},(_,i)=>({id:'digit-'+(i+1),label:String(i+1)})),
@@ -455,7 +471,7 @@ export const trainer={
     {mapNode:'view-logs',label:'Browse all four current logs',description:'Load the sample reports and open Supervisor → View Logs. Warnings, Faults, Disablements and Tests each have their own read-only list. The Tests list also shows active FINDR silent test zones without starting a test.',pdfPage:15},
     {mapNode:'find-device',label:'Locate a fictional detector',description:'Browse the three fictional points and see the simulated locator indication. Escape ends the preview; no outputs or sound are operated.',pdfPage:17},
     {mapNode:'set-clock',label:'Adjust a fictional panel clock',description:'Select and adjust fields, save or cancel. The manual documents the clock function, not the editor layout; this editor is labelled FINDR.',pdfPage:16},
-    {mapNode:'silent-test',label:'Run a fictional Silent Test',description:'Open Test Modes → Silent Test and use the FINDR-labelled controls below the panel to select, start, trigger and finish. Add the optional Zone 9 demo detector to practise with two zones. Look for active zones in Current Tests and recorded activations in All Events. The exercise models the documented result, not the exact panel picker, finish sequence or delay.',pdfPage:16},
+    {mapNode:'silent-test',label:'Run a fictional Silent Test',description:'Open Test Modes → Silent Test and use the FINDR-labelled controls below the panel to select, start, trigger and finish. Add the optional Zone 9 demo detector to practise with two zones. Review active zones in Current Tests. Finish there or in Silent Test. All Events records activations and any untested zones. The exercise models the documented result, not the exact panel picker, finish sequence or delay.',pdfPage:16},
     {mapNode:'by-device-type',label:'Filter sample history by device type',description:'Under Supervisor → View Logs → Event Logs, choose By Device Type. Select a category and read the fictional sample or the empty result. Escape returns to the selected category.',pdfPage:14},
     {mapNode:'printer-readout',label:'Review an optional factory-fitted printer sample',description:'Open the separate FINDR factory-printer sample. The illustrative paper lists pre-existing local events only; compare the recorded paper-out lamp and return with Esc. No physical printer, printing, feed or installation is performed.',pdfPage:18},
     {mapNode:'screen-windows',label:'Identify the four LCD display areas',description:'The control-panel header, active display, prompt and network areas are separated on the FINDR fascia. Demo prompt and network history labels are original training text.',pdfPage:8},

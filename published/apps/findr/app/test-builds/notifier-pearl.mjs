@@ -170,6 +170,9 @@ function press(state,key) {
     return {...state,spare:added,benchRows:readPearlBench([...getBench(state).filter(p=>p.id!=='2-S21'),...(added?[{loop:2,type:'Sensor',address:21,fitted:true,learned:true}]:[])]),sample:0,more:false};
   }
   if(['demo-normal','demo-fault','demo-multi-fault','demo-fire'].includes(key))return {...initialState(state.role),tests:state.tests,spare:state.spare,benchRows:state.benchRows,benchLoop:state.benchLoop,time:state.time,date:state.date,fire:key==='demo-fire',fault:key==='demo-fault'||key==='demo-multi-fault',multiFault:key==='demo-multi-fault'};
+  // The visual LED exercise owns the display until completion or Back.
+  // A background fault or fire must not redirect the exercise into another tab.
+  if(state.screen==='led-test'&&['change-tab','open-main','open-view'].includes(key))return state;
   if(state.fire){
     if(key==='change-tab'&&state.role==='al2'){
       if(fireReadout(state))return {...state,screen:'main',choiceMain:0};
@@ -444,7 +447,9 @@ function renderView(state) {
 
 function view(state){
  const v=renderView(state);
- return state.fire?{...v,activeFire:true,fireZones}:v;
+ // The LED exercise uses the two complete optional banks, then restores
+ // the actual fictional event zones on exit.
+ return state.fire&&state.screen!=='led-test'?{...v,activeFire:true,fireZones}:v;
 }
 
 // 997-670-000-2 p32. A saved bench may occupy the normal unconfigured
@@ -478,7 +483,7 @@ export const trainer = {
     url:'https://www.plpfire.co.uk/wp-content/uploads/2019/12/Notifier-Pearl-Fire-Control-Panel-User-Manual.pdf',
   },
   roles,
-  controlAvailable:(s,key)=>benchAction(key)?benchAvailable(s,key):demoDeviceKey(key)?canChangeSpare(s,key):key==='demo-pearl-detector'?s.screen==='test-tab'&&!s.tests[s.testZone]:key==='help'?s.screen==='help'||s.role!=='al3'&&Boolean(helpText[s.screen]):key==='show-more-zones'?fireReadout(s):key==='change-tab'?s.role==='al2'&&(s.fire||s.fault||Object.keys(s.tests).length>0):key==='open-view'?s.role==='al2':true,
+  controlAvailable:(s,key)=>benchAction(key)?benchAvailable(s,key):demoDeviceKey(key)?canChangeSpare(s,key):key==='demo-pearl-detector'?s.screen==='test-tab'&&!s.tests[s.testZone]:key==='help'?s.screen==='help'||s.role!=='al3'&&Boolean(helpText[s.screen]):key==='show-more-zones'?fireReadout(s):key==='change-tab'?s.screen!=='led-test'&&s.role==='al2'&&(s.fire||s.fault||Object.keys(s.tests).length>0):key==='open-view'?s.screen!=='led-test'&&s.role==='al2':true,
   controls:[
     {id:'change-tab',label:'Change Tabs'},
     {id:'help',label:'Information / context help'},
@@ -516,7 +521,7 @@ export const trainer = {
     {mapNode:'leds',label:'Inspect the fascia indicator sequence',description:'Open Start/End Tests → LEDs. Press ✓ through the sample system lamps and optional zone banks or × to return. Power stays steady; no outputs or buzzer operate.',pdfPage:26},
     {mapNode:'lcd',label:'Compare both LCD test patterns',description:'Open Start/End Tests → LCD. Select starts the first fictional checker pattern; Down inverts it and Back returns to the Test Menu.',pdfPage:27},
     {mapNode:'lcd-status',label:'Recognise the normal display',description:'Compare the normal status LCD and the front-panel indicators.',pdfPage:6},
-    {label:'Read the fault summary',description:'Load a fictional point fault and compare the general Fault lamp with the affected zone shown on the LCD.',pdfPage:7},
+    {label:'Read the fault summary',description:'Load a fictional point fault. Choose Every fault or Zones in fault to find the affected zone on the LCD and compare it with the general Fault lamp.',pdfPage:7},
     {mapNode:'historic-log',label:'Browse the historic log',description:'Open the sample View Status Menu, then use 1 or ✓ and scroll through the records.',pdfPage:30},
     {mapNode:'device-status',label:'Read a sample device',description:'View Status → 2 Device Status. Choose Loop 2, Sensors, address 20. Press * to refresh or Down for more details. Loop 1, Module 52 demonstrates CLIP.',pdfPage:31},
     {mapNode:'alarm-count',label:'Read the installed alarm count',description:'View Status → 3 Alarm Count shows the fictional installation total. No clearing is simulated.',pdfPage:33},

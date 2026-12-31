@@ -26,8 +26,12 @@
   },
   "navigation": [
     {
+      "keys": "Up / Down",
+      "action": "Select a supported Main Menu item or scroll through the history list."
+    },
+    {
       "keys": "Left / Right",
-      "action": "Browse the supported options or sample records."
+      "action": "Move between individual events in the history."
     },
     {
       "keys": "Enter",
@@ -45,14 +49,20 @@
       "label": "Main Menu",
       "kind": "menu",
       "order": 1,
-      "summary": "Enter opens the Main Menu.",
+      "summary": "Press Enter, then use Up or Down and Enter to choose View History or System Tools. The numbered shortcuts also work.",
       "aliases": [],
       "simulationStatus": "implemented",
       "access": "Operator · offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 70
+          "pdfPage": 23,
+          "printedPage": "4-17"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 26,
+          "printedPage": "4-20"
         }
       ]
     },
@@ -72,7 +82,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 70
+          "pdfPage": 70,
+          "printedPage": "7-64"
         }
       ],
       "code": "1",
@@ -91,7 +102,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 26
+          "pdfPage": 26,
+          "printedPage": "4-20"
         }
       ],
       "code": "5",
@@ -114,7 +126,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 26
+          "pdfPage": 26,
+          "printedPage": "4-20"
         }
       ],
       "code": "6",

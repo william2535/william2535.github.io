@@ -1,15 +1,15 @@
 import {register} from "../practice-labels.mjs";
-import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.93';
+import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.94';
 import {withNativePracticeAccess,nativeAccessLines} from './native-practice-access.mjs';
 import {openReport,reportFor} from '../main-menu-paths.mjs';
 import {mountMx5MenuFinder,mx5FinderButton} from './mx5-menu-finder.mjs?findr_release=0.46.94';
 import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../virtual-sites.mjs?findr_release=0.46.93';
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
-import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.93';
+import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.94';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
 import {renderProtec,protecTrainers} from './protec-legacy.mjs?findr_release=0.47.92';
-import {renderVigilonPlus} from './gent-vigilon-plus.mjs?findr_release=0.47.93';
-import {trainers} from './registry.mjs?findr_release=0.47.93';
+import {renderVigilonPlus} from './gent-vigilon-plus.mjs?findr_release=0.47.94';
+import {trainers} from './registry.mjs?findr_release=0.47.94';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -1619,7 +1619,7 @@ function pot136Fascia(){
  </div><ul class="leds" hidden></ul></div>`;
 }
 function pot136Screen(s){
- if(s.screen==='access')return '<strong>System Tools access</strong><button type="button" data-key="practice-tools" class="pot136-practice">Use practice access</button>';
+ if(s.screen==='access')return `<strong>${esc(s.lines[0])}</strong><button type="button" data-key="practice-tools" class="pot136-practice" aria-label="Use practice access">${esc(s.lines[1])}</button>`;
  if(s.screen==='lamps')return '<span class="pot136-sr">Simulated lamp test</span><strong aria-hidden="true">'+esc(s.lines[0])+'</strong><small aria-hidden="true">'+esc(s.lines[1])+'</small>';
  return `<strong${s.screen==='event'?' aria-current="true"':''}>${esc(s.lines[0])}</strong><small${s.screen==='menu'||s.screen==='list'?' aria-current="true"':''}>${esc(s.lines[1])}</small>`;
 }
@@ -3442,6 +3442,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     }
     if(pearl){
       const help=content.querySelector('.pearl-case [data-key="help"]');if(help)help.disabled=!t.controlAvailable(state,'help');
+      const tabs=content.querySelector('.pearl-case [data-key="change-tab"]');if(tabs)tabs.disabled=!t.controlAvailable(state,'change-tab');
       const moreZones=content.querySelector('.pearl-case [data-key="show-more-zones"]');if(moreZones)moreZones.disabled=!t.controlAvailable(state,'show-more-zones');
       for(const zone of content.querySelectorAll('[data-pearl-zone]'))zone.dataset.active=String((screen.fireZones||[]).includes(zone.dataset.pearlZone));
       const bank=new Map(indicators.map(item=>[item.label,item]));

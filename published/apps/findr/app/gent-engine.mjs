@@ -426,6 +426,13 @@ function safeTarget(model, state, clear = false) {
   return matches.length === 1 ? matches[0] : null;
 }
 
+function validSafeSelection(model,state,effect) {
+  if (effect === 'safe-check-device') return /^\d{1,3}$/.test(state.form.safeDevice || '') &&
+    Number(state.form.safeDevice) >= 1 && Number(state.form.safeDevice) <= 255;
+  return effect === 'safe-check-loop' && model.fixture.loops.some(l=>l.id===Number(state.form.safeLoop)) &&
+    Boolean(safeTarget(model,state) || safeTarget(model,state,true));
+}
+
 function applyEffect(model, state, name, args = {}, key = '') {
   if (!name) return true;
   if (['zone-test-on', 'zone-test-off'].includes(name) && state.authenticatedLevel !== 3) {
@@ -439,12 +446,10 @@ function applyEffect(model, state, name, args = {}, key = '') {
       state.message = 'Entry cancelled. No SAFE address was changed.';
       return true;
     }
-    if (name === 'safe-check-device') return /^[0-9]{1,3}$/.test(state.form.safeDevice || '') &&
-      Number(state.form.safeDevice) >= 1 && Number(state.form.safeDevice) <= 255 ||
-      reject(state,key,'Enter the practice device address.','invalid-target');
-    if (name === 'safe-check-loop') return model.fixture.loops.some(l=>l.id===Number(state.form.safeLoop)) &&
-      (safeTarget(model,state) || safeTarget(model,state,true)) ? true :
-      reject(state,key,'No matching practice device on that loop.','invalid-target');
+    if (name === 'safe-check-device' || name === 'safe-check-loop') {
+      return validSafeSelection(model,state,name) || reject(state,key,
+        name === 'safe-check-device' ? 'Enter the practice device address.' : 'No matching practice device on that loop.','invalid-target');
+    }
     const raw = state.form.safeAddress;
     if (!/^[0-9]{1,3}$/.test(raw || '') || Number(raw)>255) return reject(state,key,'Enter a SAFE address from 0 to 255.','invalid-target');
     const value = Number(raw), device = safeTarget(model,state,value===0);
@@ -1198,7 +1203,11 @@ export function findGentRoute(model, state, targetId) {
     if (node.confidence === 'reference') continue;
     for (const button of softKeys(node)) {
       const effect = typeof button.action === 'string' ? button.action : button.action?.type;
-      if (!button.to || button.to === 'status' || button.enabled === false || (effect && effect !== 'reference')) continue;
+      // A SAFE field check accepts an existing draft only on its own screen.
+      // Never infer missing selections or route through the address commit.
+      const validated = !item.keys.length && state.authenticatedLevel === 3 &&
+        validSafeSelection(model,state,effect);
+      if (!button.to || button.to === 'status' || button.enabled === false || (effect && effect !== 'reference' && !validated)) continue;
       const to = button.to === 'info' && item.id !== 'info-output' && model.nodes['info-output'] && model.fixture.printerFitted && state.printer.enabled ? 'info-output' : button.to;
       if (nodeAccess(model.nodes[to]) > item.auth) continue;
       queue.push({id: to, auth: item.auth, keys: [...item.keys, button.key], ids: [...item.ids, to]});

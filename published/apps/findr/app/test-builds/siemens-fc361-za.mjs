@@ -53,7 +53,7 @@ function view(s){
  }
  if(s.page==='show'){
   const e=entries[s.index];
-  return report('Rec. '+String(s.index+1).padStart(3,'0')+' of 003',[e.status,e.site,e.time]);
+  return {...report('Rec. '+String(s.index+1).padStart(3,'0')+' of 003',[e.status,e.site,e.time]),current:e.status};
  }
  return menu(labels[s.page],[s.page==='memory'?'1 - Event log':'1 - Show log'],0);
 }
@@ -65,7 +65,7 @@ export const trainer={
  controls:[{id:'menu',label:'Menu'},{id:'right',label:'Right · select'},{id:'up',label:'Previous entry'},{id:'down',label:'Next entry'},{id:'back',label:'Back'}],
  workflows:[
  {label:'Tell pending faults from history',description:'In Level 1 Observer, open Menu → System status → Faults. Up and Down browse pending examples. The cleared corridor trouble is only in the Level 2 history.',pdfPage:72,sourceUrl:pdf+'#page=72'},
- {label:'Read the fictional alarm counter',description:'In either practice role, select Query alarm counter from the main menu. It is a total, not a list of pending alarms. Nothing resets it.',pdfPage:73,sourceUrl:pdf+'#page=73'},
+ {label:'Read the fictional alarm counter',description:'In either practice role, select Query alarm counter from the main menu. It is a total, not a list of pending alarms. Nothing resets it.',pdfPage:74,sourceUrl:pdf+'#page=74'},
  {label:'Read fictional Event memory using the Level 2 practice mode',description:'With Level 2 practice selected, press Menu then use Right to confirm Event memory, Event log, and Show log. Scroll using the Up and Down keys.',pdfPage:81,sourceUrl:pdf+'#page=81'},
  {label:'Leave the read-only practice role',description:'Returning to Observer closes the sample log. No role sets or requests a code.',pdfPage:82,sourceUrl:pdf+'#page=82'},
  ],

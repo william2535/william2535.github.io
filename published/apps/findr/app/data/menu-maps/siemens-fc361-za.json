@@ -45,23 +45,80 @@
       "label": "Main menu",
       "kind": "menu",
       "order": 1,
-      "summary": "Open the Level 2 practice menu.",
+      "summary": "Open System status or Query alarm counter. Event memory is available in Level 2 practice.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Level 2 · offline practice",
+      "access": "Level 1 Observer and Level 2 · offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 81
+          "pdfPage": 72,
+          "printedPage": "72"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 74,
+          "printedPage": "74"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 81,
+          "printedPage": "81"
         }
       ]
+    },
+    {
+      "id": "status",
+      "parentId": "main",
+      "label": "System status",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Select a category with the arrows, then press Right to see pending events.",
+      "aliases": [
+        "pending events",
+        "current status"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Level 1 Observer and Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 72,
+          "printedPage": "72"
+        }
+      ],
+      "code": "1",
+      "codeType": "local"
+    },
+    {
+      "id": "faults",
+      "parentId": "status",
+      "label": "Faults",
+      "kind": "status",
+      "order": 3,
+      "summary": "Browse the two pending sample faults with Up and Down. The cleared example remains in Event memory.",
+      "aliases": [
+        "current faults",
+        "pending faults"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Level 1 Observer and Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 72,
+          "printedPage": "72"
+        }
+      ],
+      "code": "2",
+      "codeType": "local"
     },
     {
       "id": "memory",
       "parentId": "main",
       "label": "Event memory",
       "kind": "menu",
-      "order": 2,
+      "order": 4,
       "summary": "Open the event-memory branch.",
       "aliases": [],
       "simulationStatus": "implemented",
@@ -69,7 +126,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 81
+          "pdfPage": 81,
+          "printedPage": "81"
         }
       ],
       "code": "3",
@@ -80,7 +138,7 @@
       "parentId": "memory",
       "label": "Event log",
       "kind": "menu",
-      "order": 3,
+      "order": 5,
       "summary": "Open the event-log submenu.",
       "aliases": [],
       "simulationStatus": "implemented",
@@ -88,7 +146,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 81
+          "pdfPage": 81,
+          "printedPage": "81"
         }
       ],
       "code": "1",
@@ -99,18 +158,47 @@
       "parentId": "log",
       "label": "Show log",
       "kind": "status",
-      "order": 4,
-      "summary": "Browse date-stamped fictional records. The plus/minus signs distinguish incoming and restored events.",
+      "order": 6,
+      "summary": "Browse the fictional history in time order. The symbols distinguish incoming and restored events.",
       "aliases": [],
       "simulationStatus": "implemented",
       "access": "Level 2 · offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 82
+          "pdfPage": 81,
+          "printedPage": "81"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 82,
+          "printedPage": "82"
         }
       ],
       "code": "1",
+      "codeType": "local"
+    },
+    {
+      "id": "counter",
+      "parentId": "main",
+      "label": "Query alarm counter",
+      "kind": "status",
+      "order": 7,
+      "summary": "Read the total count of past alarms. This total is independent of pending alarms.",
+      "aliases": [
+        "alarm total",
+        "alarm count"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Level 1 Observer and Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 74,
+          "printedPage": "74"
+        }
+      ],
+      "code": "8",
       "codeType": "local"
     }
   ],
@@ -118,9 +206,12 @@
     "strategy": "Index only the routes supported and confirmed for this model.",
     "mappedAreas": [
       "Main menu",
+      "System status",
+      "Faults",
       "Event memory",
       "Event log",
-      "Show log"
+      "Show log",
+      "Query alarm counter"
     ],
     "excludedAreas": [
       "Unverified variants and functions outside this fictional practice scope."

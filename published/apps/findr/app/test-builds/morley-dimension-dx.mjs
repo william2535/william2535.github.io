@@ -134,21 +134,25 @@ function press(state,key) {
       }
       return {...go(state,target,index),zoneLabels:{...state.zoneLabels,[index]:state.textDraft.trimEnd()}};
     }
-    if(key==='left'||key==='right')return {...state,textCursor:(state.textCursor+(key==='left'?19:1))%20,lastTextKey:null};
+    if(key==='left'||key==='right')return {...state,suggestedText:false,textCursor:(state.textCursor+(key==='left'?19:1))%20,lastTextKey:null};
     const choices=textKeys[numKeys.indexOf(key)];
     if(!choices)return state;
     const now=Date.now();
     const same=key===state.lastTextKey&&now-state.textAt<2000;
     const pos=same?state.textCursor:state.lastTextKey?(state.textCursor+state.textSpan)%20:state.textCursor;
     const pick=same?(state.textPick+1)%choices.length:0,token=choices[pick].slice(0,20-pos);
-    let draft=state.textDraft;
+    let draft=state.suggestedText?' '.repeat(20):state.textDraft;
     if(same&&token.length<state.textSpan)draft=draft.slice(0,pos)+''.padEnd(state.textSpan,' ')+draft.slice(pos+state.textSpan);
-    return {...state,textCursor:pos,lastTextKey:key,textPick:pick,textAt:now,textSpan:token.length,
+    return {...state,suggestedText:false,textCursor:pos,lastTextKey:key,textPick:pick,textAt:now,textSpan:token.length,
       textDraft:draft.slice(0,pos)+token+draft.slice(pos+token.length)};
   }
   if((screen==='zoneText'||screen==='deviceText')&&(key==='left'||key==='right')){
     const type=screen==='zoneText'?'zone':'device';
-    return {...go(state,type==='zone'?'zoneTextEdit':'deviceTextEdit',index),textDraft:labelFor(state,type).padEnd(20,' '),textCursor:0,lastTextKey:null};
+    // Only the generated bench name is replaceable. A saved label (even
+    // a deliberately blank one) always opens for in-place cursor editing.
+    const address=type==='device'&&index>=deviceSamples.length?Number(readDevice(state)[0]):null;
+    const suggestedText=address!==null&&state.benchLabels[address]===undefined&&(address!==20||state.deviceLabels[3]===undefined);
+    return {...go(state,type==='zone'?'zoneTextEdit':'deviceTextEdit',index),suggestedText,textDraft:labelFor(state,type).padEnd(20,' '),textCursor:0,lastTextKey:null};
   }
   if(screen==='editDevices'&&index<stored(state).length&&(key==='left'||key==='right'))return go(state,'deviceText',index);
   if(screen==='deviceText'&&(key==='back'||key==='enter'))return go(state,'editDevices',index);
@@ -376,7 +380,7 @@ function view(state) {
     const cursor=' '.repeat(state.textCursor)+'^';
     return {...display(screen==='zoneTextEdit'?'Edit Zone Text':'Edit Device Location Text',
       ['['+state.textDraft+']',' '+cursor,'2–9 A–Z · 0 Words · ←/→ Move · ✓ Done · X Cancel'],
-      'Fictional text only, up to 20 characters. Tap a number again to cycle its letters.'),numericKeys:['zero','nine']};
+      state.suggestedText?'Type to replace the suggested name or use arrows to edit it.':'Fictional text only, up to 20 characters. Tap a number again to cycle its letters.'),numericKeys:['zero','nine']};
   }
   if(screen==='learnConfirm'){
     const r=learnMorleyBench(getBench(state));

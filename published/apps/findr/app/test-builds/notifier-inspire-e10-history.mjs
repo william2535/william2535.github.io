@@ -67,8 +67,9 @@ function press(s,key){
 }
 function view(s){
  const title={home:'SAFE',menu:'Menu',history:'Event History',system:'System Information',loop:'Loop '+s.loop,device:'Device details'}[s.screen];
- const loopDevices=devices.filter(d=>d.loop===s.loop);
- return {...s,title,lines:[title],categories,rows:matching(s),addressChoices:devices,loopDevices,device:loopDevices.find(d=>d.address===s.address),
+ const allowed=s.role==='l2';
+ const loopDevices=allowed?devices.filter(d=>d.loop===s.loop):[];
+ return {...s,title,lines:[title],categories,rows:allowed?matching(s):[],addressChoices:allowed?devices:[],loopDevices,device:loopDevices.find(d=>d.address===s.address),
   note:'Practice Level 2 opens sample history and system information without signing into anything. All events and addresses are fictional; no equipment is connected.'};
 }
 export const trainer={

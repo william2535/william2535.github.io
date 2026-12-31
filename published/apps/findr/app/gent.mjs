@@ -11,7 +11,7 @@ import {
   buildGentModel, createGentState, pressGentKey, setGentDeviceInput, setGentFault,
   setGentAccess, loadGentScenario, setGentZoneTest, tickGent, gentView,
   restoreGentState, leaveGent, findGentRoute, evaluateGentConditions,
-} from './gent-engine.mjs';
+} from './gent-engine.mjs?findr_release=0.47.94';
 import {readVigilonBench,fitVigilonBench,allocateVigilonBench,vigilonBenchSource,withVigilonBenchAllocation,vigilonAllocationRefs} from './vigilon-bench-inventory.mjs';
 import {createHintFeedback} from './emulator-feedback.mjs';
 
@@ -314,7 +314,7 @@ export function createGentController({app,db,toast}) {
     if(run?.done){const restoreId=({'gent-disable-device':'gent-enable-device','gent-disable-zone':'gent-enable-zone'})[lesson.id];return `<section class="gent-card gent-coach"><div class="gent-completed"><div class="gent-completed-mark" aria-hidden="true">✓</div><div class="eyebrow">LESSON COMPLETE</div><h2>${esc(lesson.title)}</h2><p>You worked through every step and reached the lesson’s final state.</p>${v.status.disablementCount?`<div class="gent-callout">${v.status.disablementCount} simulated disablement${v.status.disablementCount===1?' is':'s are'} still active. Restore protection explicitly; Reset does not do this.</div>`:''}<p>${esc(lesson.restoreInstruction||'Keep checking the indications before moving on.')}</p><div class="gent-inline">${restoreId?button('start-lesson','Learn the matching re-enable route →','primary gent-compact',`data-id="${restoreId}"`):''}${button('restart-lesson','Try again','secondary gent-compact')}<a class="secondary gent-compact" href="#gent/learn">Choose next lesson →</a></div></div>${refs(lesson.sourceRefs)}</section>`;}
     if(lesson&&step)return `<section class="gent-card gent-coach" aria-label="GENT lesson coach"><div class="gent-step-count"><span>GUIDED LESSON</span><span>${run.index+1} / ${lesson.steps.length}</span></div><progress max="${lesson.steps.length}" value="${run.index}" aria-label="Lesson progress"></progress><div class="gent-step-number">${esc(lesson.title)}</div><h2 class="gent-step-title">${esc(step.title)}</h2><p>${esc(step.explanation)}</p><p class="gent-outcome"><strong>Look for:</strong> ${esc(step.expected)}</p>${hint.recovery?`<div class="gent-callout">${esc(hint.message)} Your completed steps are kept.</div>`:''}${step.action?button('lesson-action',lessonActionLabel(step.action),'primary gent-compact'):''}${hint.openDoor?button('door','Open demo door','primary gent-compact'):''}<div class="gent-inline" style="margin-top:16px">${button('hints',hints?'Hints on':'SHOW HINTS','secondary gent-compact',`aria-pressed="${hints}"`)}${button('sound',feedback.isEnabled()?'Sound on':'Sound off','secondary gent-compact',`aria-pressed="${feedback.isEnabled()}"`)}</div>${step.commonMistake?`<details class="gent-details"><summary>Common mistake to avoid</summary><p>${esc(step.commonMistake)}</p></details>`:''}<details class="gent-details"><summary>All steps in this lesson</summary><ol class="gent-step-list">${lesson.steps.map((s,i)=>`<li class="${i<run.index?'done':i===run.index?'current':''}">${esc(s.title)}</li>`).join('')}</ol></details>${refs(step.sourceRefs||lesson.sourceRefs)}<div class="gent-inline" style="margin-top:17px">${button('restart-lesson','Restart lesson','subtle gent-compact')}${button('stop-lesson','Free practice','subtle gent-compact')}</div></section>`;
     if(routeRun){const done=routeRun.done;return `<section class="gent-card gent-coach"><div class="eyebrow">${done?'MENU REACHED':'SHOW HINTS'}</div><h2>${esc(titleOf(nodeFor(routeRun.targetId)))}</h2><p>${done?'You pressed the route yourself. Read the screen and check its fields before committing an action.':'The highlight follows a supported navigation route from your current screen. You press every key yourself.'}</p>${done?'<div class="gent-completed-mark" aria-hidden="true">✓</div>':`<p>${esc(hint.message)}</p>`}<div class="gent-inline">${button('hints',hints?'Hints on':'SHOW HINTS','secondary gent-compact')}${button('sound',feedback.isEnabled()?'Sound on':'Sound off','secondary gent-compact')}${button('stop-lesson','Finish route','subtle gent-compact')}</div>${refs(nodeFor(routeRun.targetId)?.sourceRefs)}</section>`;}
-    return `<section class="gent-card"><div class="eyebrow">YOUR OWN PRACTICE PANEL</div><h2>Start with a guided lesson.</h2><p>Learn a complete task with a highlighted next key, an explanation at each step and checks against what the panel actually did.</p><a class="primary gent-compact" href="#gent/learn">Explore ${lessonsData.lessons.length} lessons →</a><div class="gent-practice-code">FINDR customer practice code: <code>${esc(data.fixture?.trainingPin||'2468')}</code><br>Walk-test engineering practice code: <code>${esc(data.fixture?.trainingEngineeringPin||'3917')}</code><br>Both are made up for this emulator. They are not manufacturer or site codes.</div><details class="gent-details"><summary>Keyboard shortcuts</summary><p>Use letters and numbers to type. Enter accepts a PIN or label; use the displayed F1–F4 prompt for numeric selections. Esc toggles Menu On/Off. The on-screen controls show the actual panel labels.</p></details></section>`;
+    return `<section class="gent-card"><div class="eyebrow">YOUR OWN PRACTICE PANEL</div><h2>Start with a guided lesson.</h2><p>Learn a complete task with a highlighted next key, an explanation at each step and checks against what the panel actually did.</p><a class="primary gent-compact" href="#gent/learn">Explore ${lessonsData.lessons.length} lessons →</a><div class="gent-practice-code">FINDR customer practice code: <code>${esc(data.fixture?.trainingPin||'2468')}</code><br>Engineering practice for Test/Eng or Set Up (SAFE) <code>${esc(data.fixture?.trainingEngineeringPin||'3917')}</code><br>Both are made up for this emulator. They are not manufacturer or site codes.</div><details class="gent-details"><summary>Keyboard shortcuts</summary><p>Use letters and numbers to type. Enter accepts a PIN or label; use the displayed F1–F4 prompt for numeric selections. Esc toggles Menu On/Off. The on-screen controls show the actual panel labels.</p></details></section>`;
   }
 
   const guidedActive=()=>Boolean(run&&!run.done||routeRun&&!routeRun.done);
@@ -433,7 +433,8 @@ export function createGentController({app,db,toast}) {
     const items=gentSearch(mapItems(),mapQuery);
     return `${matchingWalkLessons(mapQuery)}<p class="gent-note" role="status">${items.length} matching entries · select SHOW HINTS to press the navigation route yourself</p><div class="gent-map-results">${items.slice(0,mapLimit).map(item=>{
       const node=item.emulatorNodeId?nodeFor(item.emulatorNodeId):null;
-      const routable=node&&!node.referenceOnly&&node.kind!=='reference'&&(!['reference','conditional','conflict'].includes(item.status));
+      const routable=node&&node.confidence==='verified'&&!node.referenceOnly&&node.kind!=='reference'&&item.status==='implemented'&&
+        findGentRoute(model,{...state,accessLevel:2},node.id).found;
       return `<article class="gent-map-node">${item.status&&item.status!=='implemented'?`<span class="gent-reference-tag">${esc(item.status==='conflict'?'Source conflict':item.status==='conditional'?'Conditional reference':'Reference only')}</span>`:''}<div class="gent-map-path">${esc(asArray(item.route||item.path).join(' › '))}${item.accessLevel?' · Access '+esc(item.accessLevel):''}</div><h3>${esc(titleOf(item))}</h3><p>${esc(item.note||item.description||item.summary||'Open the source pages for the model-specific details.')}</p>${refs(item.sourceRefs)}${routable?`<div class="gent-inline">${button('open-node','Open on panel','secondary',`data-id="${esc(node.id)}"`)}${button('hint-node','SHOW HINTS','primary',`data-id="${esc(node.id)}"`)}</div>`:''}</article>`;
     }).join('')}</div>${items.length>mapLimit?`<div style="margin-top:20px">${button('more-map','Show more entries','secondary')}</div>`:''}${items.length?'':'<div class="gent-empty">No documented match. Try the exact display wording or a shorter phrase.</div>'}`;
   }
@@ -556,8 +557,13 @@ export function createGentController({app,db,toast}) {
   });
   function routeTo(id,guided,keepDoor=false) {
     const preview=state.accessLevel<2?{...state,accessLevel:2}:state;
-    const route=findGentRoute(model,preview,id);
-    if(!route.found){toast?.(route.reason||'A verified key route is not available for this entry.');return;}
+    const node=model.nodes[id];
+    const route=node?.confidence==='verified'&&!node.referenceOnly&&node.kind!=='reference'&&findGentRoute(model,preview,id);
+    if(!route?.found){
+      toast?.(route?.reason||'A verified key route is not available for this entry.');
+      if(location.hash.startsWith('#gent/guided/'))navigatePanel();
+      return;
+    }
     cancelRun();
     if(!keepDoor)state=setGentAccess(model,state,2);
     if(guided){hints=true;routeRun={id:uid(),targetId:id,total:route.keys.length,bestRemaining:route.keys.length,progress:0,done:route.keys.length===0};feedback.start(routeRun.id);}
@@ -651,9 +657,7 @@ export function createGentController({app,db,toast}) {
     if(kind==='learn'){lessonQuery=event.target.value;app.querySelector('#gent-lesson-results').innerHTML=lessonResults();}
     if(kind==='help'){helpQuery=event.target.value;app.querySelector('#gent-help-results').innerHTML=helpResults();}
     if(kind==='map'){mapQuery=event.target.value;mapLimit=30;app.querySelector('#gent-map-results').innerHTML=mapResults();}
-  });
-  app.addEventListener('input',event=>{
-    if(!visible||section!=='keypad-map'||!keypadMap||event.target.id!=='vigilon-map-search')return;
+    if(section!=='keypad-map'||!keypadMap||event.target.id!=='vigilon-map-search')return;
     keypadQuery=event.target.value;
     app.querySelector('[data-vigilon-map-matches]').innerHTML=keypadHintResults();
   });
