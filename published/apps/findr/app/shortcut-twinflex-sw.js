@@ -1,4 +1,4 @@
-importScripts('./shortcut-twinflex-precache.js?findr_release=0.47.98');
+importScripts('./shortcut-twinflex-precache.js?findr_release=0.47.99');
 
 const PREFIX = 'findr-shortcut-twinflex-';
 const CACHE = PREFIX + self.__BUILD;
