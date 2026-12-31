@@ -3,21 +3,16 @@ import {buildingReplay} from './building-replay.mjs';
 // Never read a user's lesson, access settings, saved events or custom site.
 import {guidedReports,takeSampleOrigin} from './main-menu-paths.mjs';
 import {xfpMenuItems} from './xfp-engine.mjs';
-import {minervaPath,minervaAccessRank} from './minerva-mx-engine.mjs';
+import {minervaRequiredRank,prepareMinervaSample} from './minerva-mx-engine.mjs';
 
-const scenarios={'zone-test-off':'zone-test','fire-events':'fire','fault-events':'missing','view-disablement':'zone-disabled','logs-disablement':'zone-disabled','view-fire':'fire','view-fault':'fault',
+const xfpCommission=new Set('network comms-mode panel-number loop-learn find-new assign day-night dst sounder-mode earth'.split(' '));
+const scenarios={'loop-learn':'new-device','find-new':'new-device','zone-test-off':'zone-test','fire-events':'fire','fault-events':'missing','view-disablement':'zone-disabled','logs-disablement':'zone-disabled','view-fire':'fire','view-fault':'fault',
  'events-disables':'disabled-zone','events-fires':'fire','events-faults':'zone-fault',accept:'fault',faults:'fault','event-filter':'fault'};
 const minervaRoleChoices=Array.from({length:9},(_,i)=>[i+1,i<7?'Operator '+(i+1):'Manager '+(i-6)]);
-function minervaReviewRank(model,target){
- const level=n=>minervaAccessRank(n?.accessLevel??n?.minAccess??n?.minLevel??1);
- const path=minervaPath(model,target);
- return Math.max(1,level(model.nodes[target]),...(path||[]).flatMap(step=>[level(model.nodes[step.to]),level(model.menus[step.from]?.entries?.find(e=>e.target===step.to))]));
-}
 // Existing source-reviewed engineer menu roots that are not counted as new
 // main map entries. Access is a labelled fictional session, never a PIN.
 const engineerEntry={
  'gent-vigilon':new Set(['test-engineer','safe-setup-first']),
- minerva:new Set(['configuration']),
 };
 const gentEngineerMenus=new Set(['test-engineer','test-engineer-more','test-engineer-tests','safe-setup-first','safe-setup-more','safe-setup-group','safe-device-menu','safe-device-more']);
 const approvedSample=(id,target)=>Object.hasOwn(guidedReports,id)&&(guidedReports[id].split(' ').includes(target)||engineerEntry[id]?.has(target));
@@ -33,9 +28,17 @@ export function sampleStart(id,target,m,{create,route,press},{demoRole,minervaRo
    ['events-warnings','tests','test-controls','test-lcd','test-leds','test-buzzer','test-keyboard'].includes(target)?'2A':'2B');
   if(target==='root')s.menuOpen=true;
  }
- if(id==='minerva')Object.assign(s,{enabled:true,accessRank:target==='main'&&minervaRoleChoices.some(([r])=>r===minervaRole)?minervaRole:minervaReviewRank(m,target)});
+ if(id==='minerva'){
+  const rank=target==='main'&&minervaRoleChoices.some(([r])=>r===minervaRole)?minervaRole:minervaRequiredRank(m,target);
+  if(!Number.isInteger(rank)||rank>9)return null;
+  s=prepareMinervaSample(m,s,target);
+  Object.assign(s,{enabled:true,accessRank:rank});
+ }
  if(id==='xfp'){
   s.accessLevel=m.nodesById[target].minLevel||1;
+  // Only this disposable commissioning fixture has the cover open and memory link fitted.
+  if(xfpCommission.has(target))Object.assign(s,{coverOpen:true,nvmUnlocked:true,
+   networkCard:['network','comms-mode','panel-number'].includes(target)});
   if(target==='root2'){s.history=[...s.history,{sequence:0,text:'Fictional inspection completed'},{sequence:0,text:'Fictional system review opened'}];}
   if(target==='disabled-events')s.disabled.zones=[1];
   if(target==='test-events')s.walkZones=[1];
@@ -76,7 +79,7 @@ const allowed={
  'gent-nano':/^(LEFT_SOFT|RIGHT_SOFT|NEXT|PLUS|MINUS|UP|DOWN|LEFT|RIGHT)$/,
  xfp:/^(MENU|ACCEPT|UP|DOWN|ESCAPE|MORE)$/,
  twinflex:/^(ESC|ENTER|UP|DOWN|LEFT|RIGHT|HASH|[0-9])$/,
- minerva:/^(F[1-5]|[0-9]|UP|DOWN)$/,
+ minerva:/^(F[1-5]|[0-9]|UP|DOWN|ENABLE)$/,
 };
 // The root Info sample stays inside read-only operator menu pages. Returning to
 // the main menu requires the real Menu On/Off key; no protected access flow.
@@ -84,7 +87,7 @@ const gentInfoScreens=new Set(['main','info','info-more','info-label','info-labe
  'history','active','active-card','info-events','diag-fault','diag-fault-card',
  'diag-disable','diag-disable-card','diag-warning','diag-warning-card',
  'view-device','view-device-loop','view-io','view-io-device','view-io-loop','view-zone','view-local']);
-const extraScreens={'gent-nano':['weekly-running','main','status'],'gent-vigilon':['diag-events-more','diag-events-test','view-device-loop','view-io-device','view-io-loop']};
+const extraScreens={'gent-nano':['weekly-running','main','status','settings','settings-system','user-alarms'],'gent-vigilon':['diag-events-more','diag-events-test','view-device-loop','view-io-device','view-io-loop']};
 const keyAttrs=['data-key','data-xfp-key','data-twinflex-key','data-minerva-key'];
 const readKey=el=>keyAttrs.map(k=>el.getAttribute(k)).find(Boolean);
 
@@ -133,12 +136,14 @@ export function withPanelSamples(app,controller,spec){
    const gentInfo=id==='gent-vigilon'&&target==='info';
    const gentEngineer=id==='gent-vigilon'&&engineerEntry[id].has(target);
    const nanoExplore=id==='gent-nano'&&target==='user';
-   const nanoReviewed=id==='gent-nano'&&['user','user-system','weekly-menu','user-loop','engineering','engineering-system','versions'].includes(target);
+   const nanoReviewed=id==='gent-nano'&&['clock','sectors','zones','other-alarms','day-night','loop-repair','user','user-system','weekly-menu','user-loop','engineering','engineering-system','versions'].includes(target);
    const minervaExplore=id==='minerva'&&target==='main';
-   const minervaReviewed=id==='minerva'&&['main','service','maintenance','configuration'].includes(target);
+   const minervaReviewed=id==='minerva';
    const xfpDisable=id==='xfp'&&target.startsWith('disable')&&target!=='disabled-events';
-   const xfpReviewed=id==='xfp'&&['root1','root2','root3','commissioning','engineer'].includes(target);
+   const xfpBench=id==='xfp'&&xfpCommission.has(target);
+   const xfpReviewed=xfpBench||id==='xfp'&&['root1','root2','root3','commissioning','engineer'].includes(target);
    const xfpSafe=new Set(['root1','root2','root3','commissioning','engineer','fire-events','fault-events','disabled-events','test-events','lamps','alarm-counter','event-log','history','fitted','database','versions','psu','current']);
+   if(xfpBench)for(const menu of xfpCommission)xfpSafe.add(menu);
    const twinflexExplore=id==='twinflex'&&target==='root';
    const twinflexReviewed=id==='twinflex'&&['root','panel-details','peripheral','pb-config','enable-disable','disable-remote','disable-sounders','disable-delays','disable-zone'].includes(target);
    function restart(version,role=demoRole,rank=minervaRole,level=nanoRole){
@@ -146,6 +151,7 @@ export function withPanelSamples(app,controller,spec){
     model=build(structuredClone(sourceData),{variant,standaloneDemo:true});
     state=sampleStart(id,target,model,spec,{demoRole,minervaRole,nanoRole,xfpScenario});
     if(!state)return unavailable();
+    if(nanoReviewed&&target==='loop-repair')state=spec.fault(model,state,'loop-open',true);
     draw();
    }
    function take(next){
@@ -161,6 +167,10 @@ export function withPanelSamples(app,controller,spec){
     }
     if(nanoReviewed&&!valid.has(next.nodeId)){
      notice='This option is outside the reviewed Nano sample.';draw();return;
+    }
+    if(minervaReviewed&&next.mode==='home'&&next.enabled&&state.pendingTexts.length&&!next.pendingTexts.length){
+     // A deliberate Restart returns to the same sample to verify applied text.
+     state=next;finished=false;draw();return;
     }
     if(minervaReviewed&&next.nodeId&&!valid.has(next.nodeId)){
      notice='This option is not included in the reviewed fictional menus.';draw();return;
@@ -195,9 +205,21 @@ export function withPanelSamples(app,controller,spec){
     const xfpScenarioPicker=xfpReviewed&&/^root[123]$/.test(target)?`<label>Fictional site condition <select data-xfp-scenario>${[['normal','Normal'],['fire','Fire event'],['missing','Missing device'],['earth','Earth fault']].map(([value,label])=>`<option value="${value}" ${value===xfpScenario?'selected':''}>${label}</option>`).join('')}</select></label>`:'';
     const roleButtons=twinflexExplore?twinflexRoles.map(([role,label])=>`<button type="button" class="secondary" data-demo-role="${role}" aria-pressed="${role===demoRole}">${label}</button>`).join(''):'';
     const nanoRoleButtons=nanoExplore?[1,2].map(rank=>`<button type="button" class="secondary" data-nano-role="${rank}" aria-pressed="${rank===nanoRole}">${rank===1?'Normal · Level 1':'Customer · Level 2'}</button>`).join(''):'';
-    const minervaRolePicker=minervaExplore?`<details><summary>Read-only sample setup</summary><p>For physical passcode entry, open the full emulator. The role below only changes this separate reference sample.</p><label>Reference sample role <select data-minerva-role>${minervaRoleChoices.map(([rank,label])=>`<option value="${rank}" ${minervaRole===rank?'selected':''}>${label}</option>`).join('')}</select></label><p>A different role starts a fresh sample. Only reviewed local menu functions open.</p></details>`:'';
+    const minervaRolePicker=minervaExplore?`<details><summary>Fictional sample role</summary><p>For physical passcode entry, open the full emulator. The role below only changes this separate reference sample.</p><label>Reference sample role <select data-minerva-role>${minervaRoleChoices.map(([rank,label])=>`<option value="${rank}" ${minervaRole===rank?'selected':''}>${label}</option>`).join('')}</select></label><p>A different role starts a fresh sample. Only reviewed local menu functions open.</p></details>`:'';
     const walkPending=id==='xfp'&&target==='walk-test'&&state.nodeId==='engineer'&&state.walkZones.length>0;
     const action=(!finished||walkPending)&&spec.action?.(state);
+    const nanoCycle=nanoReviewed&&Object.values(state.testCycles)[0];
+    const loopFault=nanoReviewed&&state.faults['loop-open'];
+    const nanoPoints=nanoReviewed&&state.accessLevel===2?model.fixture.devices.filter(d=>
+      (state.weeklyTest||state.testZones.includes(d.zone))&&['sensor','mcp'].includes(d.type)
+      &&!state.disabledZones.includes(d.zone)&&!state.disabledDevices.includes(d.id)):[];
+    const nanoCue=nanoReviewed?[
+     nanoCycle?(nanoCycle.phase==='sound'?'Test active · '+nanoCycle.device:'Silenced · waiting for automatic reset'):
+       state.lastEvent?.type==='test-reset'?'Test reset · '+state.lastEvent.device:state.message,
+     loopFault?(loopFault.physicalActive!==false?'Open circuit present. Restore the fictional wiring first.':'Cause restored. Select Repair on the panel to clear the indication.'):'',
+     state.nodeId==='zones'?'Next selects the field. Plus or minus changes the draft. Save applies this zone.':'',
+     state.testZones.length?'Zones on test '+state.testZones.join(', '):'',
+    ].filter(Boolean).join(' · '):'';
     const cycle=gentWalk&&Object.values(state.testCycles)[0];
     const testPoints=gentWalk?model.fixture.devices.filter(d=>state.testZones.includes(d.zone)&&['sensor','mcp'].includes(d.type)):[];
     const gentCue=gentWalk?[
@@ -209,7 +231,14 @@ export function withPanelSamples(app,controller,spec){
      id==='gent-vigilon'&&target==='clock'?(state.message||'Fictional clock · adjust the draft and press F4 to apply within this exercise.'):'';
 
     const twinflexCue=id==='twinflex'&&!finished?(v.notice|| (state.nodeId==='enable-disable'?'Use 1–4 and ENTER to select a function. ESC returns to review current events and logs.':state.nodeId.startsWith('disable-')?'Fictional panel only. Select a zone if requested, then 1 to disable or 2 to enable. ENTER applies. ESC returns.':state.nodeId==='time-date'?'Editing '+['date (DDMMYY)','time (HHMMSS)'][state.fieldIndex]+' · UP/DOWN selects the field. ENTER confirms; ESC cancels.':state.nodeId==='root'?({'1':'Normal: fictional active fault; view current events only.','2A':'User: current events and local display tests.','2B':'Supervisor: current events, zone tests, enable and disable, local clock and logs.','3A':'Engineer review: software and bus readouts plus supervisor menus. Configuration writes are not available in this sample.'}[state.accessLevel]||'Choose a reviewed menu.'):'')) : '';
-    const status=notice||gentCue||(xfpDisable?'Fictional level 2. Confirm changes with Accept. Escape returns to the menu to review or restore disablements. '+(state.message||''):id==='xfp'&&target==='blink'?'Demo circuit · select a loop and direction, then advance the LEDs. Escape stops the sweep.':id==='xfp'&&target==='monitor'?'Demo readings only. Escape restores the previous point status.':id==='xfp'&&target==='time-date'?state.message||'Set the fictional clock using Up, Down and Accept.':gentEngineer?(finished?'Returned to normal practice display. Replay or return to the main panel.':'Fictional Level 3 engineering · browse the documented Set Up/Test/Eng menus; unreviewed actions remain reference only.'):'')||(id==='gent-nano'&&target==='engineering'?'Customer-mode Engineering readouts. Level 3/4 commissioning remains reference only.':'')||(minervaReviewed&&target==='configuration'?'Fictional Customer Manager 1 configuration menu: recognition only. Changes and restarts are not available in this sample.':'')||(xfpReviewed?'Fictional access level '+state.accessLevel+' · use the panel Menu, arrows, Accept and Escape. Only reviewed read-only branches open.':'')||(gentInfo?'Explore Active, Historic, Events and Labels. Use Menu On/Off to exit; then reopen Info. Other branches are not enabled in this read-only sample.':'')||twinflexCue||(!finished&&id==='minerva'&&v.notice)||(walkPending?(state.testPulse?'Fictional detector recorded. Test pulse active.':'Zones in test · '+state.walkZones.join(', ')):finished?'Returned from the sample. Replay or return to the map.':'Only keys for this sample are active. Practice progress stays unchanged.');
+    const xfpCue=xfpBench?[
+     'Isolated level 3 · '+(state.nvmUnlocked?'demo memory link fitted':'memory locked'),
+     state.networkCard?'Demo network card fitted':'',
+     state.nodeId==='loop-learn'&&state.editor?.stage===2?'Escape runs Learn and preserves labels. Accept opens the erase confirmation.':'',
+     state.nodeId==='find-new'&&state.editor?.stage===2?'Accept chooses this device. Escape rejects it.':'',
+     state.message,
+    ].filter(Boolean).join(' · '):'';
+    const status=notice||xfpCue||nanoCue||gentCue||(xfpDisable?'Fictional level 2. Confirm changes with Accept. Escape returns to the menu to review or restore disablements. '+(state.message||''):id==='xfp'&&target==='blink'?'Demo circuit · select a loop and direction, then advance the LEDs. Escape stops the sweep.':id==='xfp'&&target==='monitor'?'Demo readings only. Escape restores the previous point status.':id==='xfp'&&target==='time-date'?state.message||'Set the fictional clock using Up, Down and Accept.':gentEngineer?(finished?'Returned to normal practice display. Replay or return to the main panel.':'Fictional Level 3 engineering · browse the documented Set Up/Test/Eng menus; unreviewed actions remain reference only.'):'')||(id==='gent-nano'&&target==='engineering'?'Customer-mode Engineering readouts. Level 3/4 commissioning remains reference only.':'')||(minervaReviewed&&(v.notice||state.pendingTexts.length&&'Pending text only. 9 Restart applies it from Configuration. Key OFF discards it.'||finished&&'This fictional session has ended. Replay opens a fresh sample.'||v.node?.hint))||(xfpReviewed?'Fictional access level '+state.accessLevel+' · use the panel Menu, arrows, Accept and Escape. Only reviewed read-only branches open.':'')||(gentInfo?'Explore Active, Historic, Events and Labels. Use Menu On/Off to exit; then reopen Info. Other branches are not enabled in this read-only sample.':'')||twinflexCue||(walkPending?(state.testPulse?'Fictional detector recorded. Test pulse active.':'Zones in test · '+state.walkZones.join(', ')):finished?'Returned from the sample. Replay or return to the map.':'Only keys for this sample are active. Practice progress stays unchanged.');
     const old=app.querySelector('[data-panel-sample]'),scroll=old?.querySelector('[class*="-viewport"],[class*="-panel-scroll"]')?.scrollLeft||0;
     app.innerHTML=`<section class="${spec.root}" data-panel-sample="${target}"><a class="back" href="${esc(home)}">← Back to map</a>
       <p class="eyebrow">FINDR · FICTIONAL PANEL</p>
@@ -217,6 +246,9 @@ export function withPanelSamples(app,controller,spec){
       ${nanoRoleButtons?`<details><summary>Set up a separate read-only sample</summary><p>On the full panel, use its physical access keys.</p><div class="gent-inline">${nanoRoleButtons}</div></details>`:''}
       ${minervaRolePicker}${xfpScenarioPicker}
       ${roleButtons?`<details><summary>Set up a separate reference sample</summary><p>On the full panel, use its fictional code / enable key.</p><div class="gent-inline">${roleButtons}</div></details>`:''}
+      ${xfpBench?`<button type="button" class="secondary" data-xfp-link>${state.nvmUnlocked?'Relock demo memory':'Fit demo memory link'}</button>`:''}
+      ${loopFault&&loopFault.physicalActive!==false?'<button type="button" class="secondary" data-nano-wiring>Restore fictional wiring</button>':''}
+      ${nanoPoints.map(d=>`<button type="button" class="secondary" data-nano-point="${esc(d.id)}" ${nanoCycle?'disabled':''}>Test ${esc(d.zone+' · '+d.label)}</button>`).join('')}
       ${gentWalk&&!state.menuOpen?'<button type="button" class="secondary" data-resume-test>Return to fictional Test/Eng</button>':''}
       ${testPoints.map(d=>`<button type="button" class="secondary" data-zone-point="${esc(d.id)}" ${cycle?'disabled':''}>${state.inputs[d.id]==='fire'?'Restore':'Trigger'} ${esc(d.zone+' · '+d.label)}</button>`).join('')}
       ${walkPending?'<button type="button" class="secondary" data-walk-return>Return to Walk Test</button>':''}
@@ -224,7 +256,7 @@ export function withPanelSamples(app,controller,spec){
       <p role="status">${esc(status)}</p>${buildingReplay(id,state)}${face(model,state,v)}</section>`;
     const root=app.querySelector('[data-panel-sample]');
     for(const button of root.querySelectorAll('button')){
-     if(button.matches('[data-zone-point],[data-resume-test],[data-replay],[data-version],[data-sample-action],[data-walk-return],[data-demo-role],[data-nano-role]'))continue;
+     if(button.matches('[data-xfp-link],[data-nano-wiring],[data-nano-point],[data-zone-point],[data-resume-test],[data-replay],[data-version],[data-sample-action],[data-walk-return],[data-demo-role],[data-nano-role]'))continue;
      const key=readKey(button);
      if(finished||!key||!allowed[id].test(key)||(id==='xfp'&&key==='MENU'&&!xfpReviewed))button.disabled=true;
     }
@@ -245,6 +277,13 @@ export function withPanelSamples(app,controller,spec){
      if(nanoExplore&&['1','2'].includes(button.dataset.nanoRole))return restart(variant,demoRole,minervaRole,Number(button.dataset.nanoRole));
      if(twinflexExplore&&twinflexRoles.some(([role])=>role===button.dataset.demoRole))return restart(variant,button.dataset.demoRole);
      notice='';
+     if(xfpBench&&button.hasAttribute('data-xfp-link'))return take(spec.memory(model,state,!state.nvmUnlocked));
+     if(loopFault&&button.hasAttribute('data-nano-wiring'))return take(spec.fault(model,state,'loop-open',false));
+     if(nanoReviewed&&!nanoCycle&&nanoPoints.some(d=>d.id===button.dataset.nanoPoint)){
+      // A momentary stimulus restores the input while the panel runs the full test cycle.
+      const point=button.dataset.nanoPoint;
+      return take(spec.point(model,spec.point(model,state,point,'fire'),point,'normal'));
+     }
      if(gentWalk&&button.hasAttribute('data-resume-test')&&!state.menuOpen){
       // Reopen the same isolated practice role. No draft or test is committed.
       return take({...state,authenticatedLevel:3,nodeId:'test-engineer',menuOpen:true,trail:['main','test-engineer'],form:{},message:''});
@@ -268,7 +307,7 @@ export function withPanelSamples(app,controller,spec){
      // goes through the same reducer as the directory panel.
      take(next);
     });
-    const duration=cycle?.remainingMs||state.displayTestRemainingMs||(state.mode==='lamps'?2000:0);
+    const duration=(nanoCycle?5000:0)||cycle?.remainingMs||state.displayTestRemainingMs||(state.mode==='lamps'?2000:0);
     if(!duration||(finished&&!gentWalk&&!gentDisplay)){clearTimeout(timer);timer=null;}
     else if(!timer&&spec.expire)timer=setTimeout(()=>{timer=null;if(live())take(spec.expire(model,state,duration));},duration);
    }

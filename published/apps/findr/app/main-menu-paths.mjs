@@ -1,3 +1,4 @@
+import {ionReportIds} from "./scantronic-demo-devices.mjs";
 // Standalone entry points. Keys come only from this file, never from a URL.
 // All starts are local, already-authorised practice contexts. The map owns
 // edition, model, role and page citations. The tests replay each named path.
@@ -16,6 +17,8 @@ const dxTest='practice-role:al2 two', volts=dx+' down seven';
 const pearlTest='practice-role:al2 open-main two',lcd=pearlTest+' digit-5', opal=pearl+' two two one two digit-0 select';
 const duo='supervisor-demo digit-3 enter', events=duo+' digit-5 enter', types=events+' digit-2 enter';
 const deviceTypes=events+' digit-3 enter', network=events+' digit-6 enter';
+const dxEngineer='practice-role:al3', dxLoop=dxEngineer+' three', dxLearn=dxLoop+' two';
+const pearlZones=pearlTest+' one select', pearlTab=pearlZones+' change-tab';
 export const reports={
  'gent-vigilon-plus':{
   "modify":["practice-role:al2 menu f2 f4 enter f4 f1", "Modify", "home", "menu"],
@@ -226,6 +229,19 @@ export const reports={
   'test-log-view':[active+' cycle cycle cycle menu-select menu-select','Test Log','menu'],
  },
  'morley-dimension-dx':{
+  status:['practice-role:al1','Normal display','normal'],
+  commission:[dxEngineer,'Commission','normal'],
+  setup:[dxEngineer+' one','Setup','commission'],
+  loop:[dxLoop,'Loop','commission'],
+  'edit-devices':[dxLoop+' one','Edit Devices','loopMenu'],
+  learn:[dxLearn,'Loop · Learn Devices?','loopMenu'],
+  'learn-summary':[dxLearn+' nine','LEARN','loopMenu'],
+  'learn-modules':[dxLearn+' nine down','Learn Details · Modules','loopMenu'],
+  'learn-sensors':[dxLearn+' nine up','Learn Details · Sensors','loopMenu'],
+  'normal-exit':[dxEngineer+' five','Level 2 menu','normal'],
+  'zones-label':[dxEngineer+' four','Zone Text','commission'],
+  'edit-device-text':[dxLoop+' one right right','Edit Device Location Text','deviceText'],
+  'edit-zone-text':[dxEngineer+' four right','Edit Zone Text','zoneText'],
   'fault-zone':['demo-fault','Zone fault','summary'],
   'disabled-summary':['demo-disabled nine','Disablement summary','summary'],
   'disabled-panel':['demo-disabled nine right','Panel disablements','summary'],
@@ -256,6 +272,17 @@ export const reports={
   version:[dx+' down eight','Version','viewMore'],
  },
  'notifier-pearl':{
+  'zone-test-status':[pearlTab,'Zone 1','test-zones','change-tab'],
+  clock:['practice-role:al2 open-main three','Enter Time','clock-date'],
+  'fire-tab':['practice-role:al1 demo-fire','Fire summary','status'],
+  'fire-zone-summary':['practice-role:al2 demo-fire show-more-zones','Zones in FIRE','status'],
+  'display-tab-navigation':['practice-role:al2 demo-multi-fault change-tab','Main Menu','status','change-tab'],
+  'zone-display-test-states':[pearlZones,'Test Zone','test-menu'],
+  'zone-walk-test-finish-display':[pearlTab+' demo-pearl-detector change-tab select','Test Zone','test-menu'],
+  'multi-zone-test-display':[pearlZones+' two select change-tab','Zone 2','test-zones','change-tab'],
+  'device-walk-test-result':[pearlTab+' demo-pearl-detector-b','Zone 1','test-zones','change-tab'],
+  'lcd-grey-screen':[lcd+' select','LCD Test','test-menu'],
+  'context-help':['practice-role:al2 open-main help','Information · Main Menu','main'],
   'normal-status':['practice-role:al1 demo-normal','Status Normal','status'],
   'fault-tab':['practice-role:al2 demo-multi-fault','Fault summary','status'],
   'fault-list':['practice-role:al2 demo-multi-fault select','Current faults','status'],
@@ -514,6 +541,7 @@ export const keypadRoutes={
 // These report screens are replayed in tests/keypad-diagnostics.test.mjs.
 // Their positions and test switches are not extra menu destinations.
 export const keypadDiagnostics={
+ 'scantronic-ion':{hardware:ionReportIds.join(' ')},
  'menvier-mseries':{print:'m-e2.8.2 m-e2.8.4 m-u2.9.2 m-u2.9.4'},
  'galaxy-dimension':{doors:'galaxy-25 galaxy-25.1 galaxy-25.2 galaxy-25.3 galaxy-25.4'},
  'texecom-premier-elite':{network:'util-rkp util-exp'},
@@ -526,10 +554,10 @@ export const checkedKeypad=(id,node)=>checked.get(id)?.has(node)===true;
 // These routes use existing standalone hint engines, never a course.
 export const guidedReports={
  'gent-vigilon':'info history active info-events info-status-reference diag-fault diag-disable diag-warning diag-histfire diag-test diag-card-status view-zone view-device view-io view-local view-map test-eng zone-test-mode zone-test-on zone-test-off clock printer',
- 'gent-nano':'user user-system weekly-menu user-loop engineering engineering-system versions logs-active logs-disablement view-disablement firmware site-data view-fire view-fault view-test view-historic logs logs-fire logs-fault logs-test logs-historic display-test weekly-start-stop loop-map device-details channels loop-status',
- xfp:'root1 root2 root3 commissioning engineer fire-events fault-events disabled-events fitted test-events lamps alarm-counter history versions psu event-log database current test-device test-outputs test-sounders test-relays walk-test monitor blink disablements disable-zones disable-devices disable-sounders disable-relays disable-outputs disable-fault disable-delays time-date',
+ 'gent-nano':'day-night zones sectors other-alarms loop-repair clock user user-system weekly-menu user-loop engineering engineering-system versions logs-active logs-disablement view-disablement firmware site-data view-fire view-fault view-test view-historic logs logs-fire logs-fault logs-test logs-historic display-test weekly-start-stop loop-map device-details channels loop-status',
+ xfp:'network comms-mode panel-number loop-learn find-new assign day-night dst sounder-mode earth root1 root2 root3 commissioning engineer fire-events fault-events disabled-events fitted test-events lamps alarm-counter history versions psu event-log database current test-device test-outputs test-sounders test-relays walk-test monitor blink disablements disable-zones disable-devices disable-sounders disable-relays disable-outputs disable-fault disable-delays time-date',
  twinflex:'root panel-details peripheral pb-config time-date events-fires events-faults events-disables pb-baud pb-rate events-warnings test-lcd test-leds test-buzzer log-all log-fire log-fault log-panel software events tests test-controls test-keyboard test-zones test-zone-silent test-zone-audible test-zone-system logs enable-disable disable-remote disable-sounders disable-delays disable-zone',
- minerva:'main service maintenance event-view versions accept lamp-test faults loop-counters status status-point status-input status-point-loop status-input-loop status-output status-output-loop status-point-rbus status-point-local status-input-rbus status-input-local status-output-rbus status-output-local status-zone event-log event-filter view-print point-values loop-details loop-scan walk-test alarm-count battery project',
+ minerva:'main status status-point status-input status-output isolate isolate-point isolate-input isolate-output time event-log view-print service maintenance configuration change-text accept status-point-loop status-point-rbus status-point-local status-input-loop status-input-rbus status-input-local status-output-loop status-output-rbus status-output-local status-zone isolate-point-loop isolate-point-rbus isolate-point-local isolate-input-loop isolate-input-rbus isolate-input-local isolate-output-loop isolate-output-rbus isolate-output-local isolate-zone-detectors isolate-zone-callpoints isolate-zone-alarm-inputs isolate-zone-sounders isolate-zone-controls isolate-zone-extinguish isolate-all-extinguish isolate-all-fault-signalling isolate-all-alarm-signalling isolate-all-sounders time-set time-season event-view event-print event-filter isolated-points untested point-values faults loop-counters loop-details loop-scan walk-test alarm-count maintenance-request battery project versions menu-points text-point text-zone text-sector text-panel text-info lamp-test',
 };
 const faultSamples={
  'indications-fire':'fire-zone-1','indications-power':'normal','indications-fault':'zone-fault',
@@ -565,7 +593,15 @@ export const labGuidePaths={
  'ajax-hub-2-jeweller':{hub:'devices hub'},
  'bosch-avenar-8000':{history:'diagnostics history all','module-status':'diagnostics modules by-number slot-1 module-status',passport:'diagnostics passport'},
  'advanced-axis-en':{'operator-walk':'menu down enter enter','operator-view':'menu enter'},
- 'notifier-id2000':{events:'select select down select','alarm-count':'digit-5',sensor:'digit-2 digit-0 digit-0 digit-0 select up select select'},
+ 'protec-6300':{
+  'walk-test':'menu previous previous select previous select',
+  'history-detail':'menu previous previous select select select select',
+  analogue:'menu previous previous select next select',
+  faults:'menu select',disablements:'menu next select',clock:'menu next next select',
+  'view-text':'menu previous previous select next next select',
+  'isolate-address':'menu previous select select','isolate-zone':'menu previous select next select',
+ },
+ 'notifier-id2000':{'set-clock':'digit-3','test-zone':'digit-0 digit-0','lamp-test':'digit-0 digit-2',events:'select select down select','alarm-count':'digit-5',sensor:'digit-2 digit-0 digit-0 digit-0 select up select select'},
  'eaton-xdetect-event-log':{'view-log':'event-log view-log','filter-fault':'event-log view-log filter-fault','filter-test':'event-log view-log filter-test','system-details':'data-menu system-details',weekly:'tests weekly confirm','led-test':'tests led-test confirm'},
  'fireclass-fc501':{
   'view-walk-test':'key-2 key-4','view-devices-in-test':'key-2 key-7','view-current-faults':'key-2 key-5',

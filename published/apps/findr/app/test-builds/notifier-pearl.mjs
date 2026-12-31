@@ -36,6 +36,16 @@ const roles=[{id:'al1',label:'Level 1 · General user'},{id:'al2',label:'Level 2
 const mainMenu=['1: Disable/Enable','2: Start/End Tests','3: Set Clock','4: View Status','5: Commission Tab'];
 const testMenu=['1: Zones','2: Auto High Test','3: Alarm Devices','4: LEDs','5: LCD','6: Buzzer'];
 const zones=['Demo office','Demo workshop'];
+// 997-670-000-2 §§5.2.1–5.2.1.2. The sample field inputs are separate from the Auto Learn bench.
+const walkPoints=[
+  {id:'demo-pearl-detector',name:'Detector A'},
+  {id:'demo-pearl-detector-b',name:'Detector B'},
+  {id:'demo-pearl-call-point',name:'Call point'},
+];
+function canTrigger(s,key){
+  return s.role==='al2'&&s.screen==='test-tab'&&!s.fire&&Object.hasOwn(s.tests,s.testZone)
+    &&!s.pointHits?.[s.testZone]?.includes(key);
+}
 // Selected system indicators from 997-670-000-2 §5.2.4. This reduced-motion trainer
 // steps through a subset; it does not reproduce backlight, rapid flashes or outputs.
 // 997-670-000-2 PDF pp9,26. Steady, manually advanced visual sample,
@@ -56,7 +66,7 @@ const helpText={
  'fault-list':['Review displayed fictional fault records.','Select for details; Back preserves the list position.'],
  'fault-zones':['The list groups displayed faults by zone.','Fault indication is on the general lamp and LCD.'],
 };
-const initialState=(role='al2')=>({role,benchRows:[],benchLoop:1,engCursor:0,tests:{},zone:1,testZone:1,choiceMain:0,choiceTest:0,tabReturn:'test-zones',screen:'status',fire:false,fireIndex:0,fireZoneIndex:0,fireReturn:'fire-list',fault:false,multiFault:false,faultChoice:0,faultIndex:0,faultZoneIndex:0,faultReturn:'fault-list',viewReturn:'status',cursor:0,choice:0,loop:1,device:'Sensor',digits:'',sample:0,more:false,spare:false,time:'1100',date:'201126',clockInput:'',clockError:false});
+const initialState=(role='al2')=>({role,benchRows:[],benchLoop:1,engCursor:0,tests:{},pointHits:{},zone:1,testZone:1,choiceMain:0,choiceTest:0,tabReturn:'test-zones',screen:'status',fire:false,fireIndex:0,fireZoneIndex:0,fireReturn:'fire-list',fault:false,multiFault:false,faultChoice:0,faultIndex:0,faultZoneIndex:0,faultReturn:'fault-list',viewReturn:'status',cursor:0,choice:0,loop:1,device:'Sensor',digits:'',sample:0,more:false,spare:false,time:'1100',date:'201126',clockInput:'',clockError:false});
 const spareAddress=21;
 const demoDeviceKey=key=>key==='demo-add-spare'||key==='demo-remove-spare';
 const canChangeSpare=(s,key)=>!s.fire&&!Object.keys(s.tests).length&&s.spare!==(key==='demo-add-spare');
@@ -169,7 +179,7 @@ function press(state,key) {
     const added=key==='demo-add-spare';
     return {...state,spare:added,benchRows:readPearlBench([...getBench(state).filter(p=>p.id!=='2-S21'),...(added?[{loop:2,type:'Sensor',address:21,fitted:true,learned:true}]:[])]),sample:0,more:false};
   }
-  if(['demo-normal','demo-fault','demo-multi-fault','demo-fire'].includes(key))return {...initialState(state.role),tests:state.tests,spare:state.spare,benchRows:state.benchRows,benchLoop:state.benchLoop,time:state.time,date:state.date,fire:key==='demo-fire',fault:key==='demo-fault'||key==='demo-multi-fault',multiFault:key==='demo-multi-fault'};
+  if(['demo-normal','demo-fault','demo-multi-fault','demo-fire'].includes(key))return {...initialState(state.role),tests:state.tests,pointHits:state.pointHits,spare:state.spare,benchRows:state.benchRows,benchLoop:state.benchLoop,time:state.time,date:state.date,fire:key==='demo-fire',fault:key==='demo-fault'||key==='demo-multi-fault',multiFault:key==='demo-multi-fault'};
   // The visual LED exercise owns the display until completion or Back.
   // A background fault or fire must not redirect the exercise into another tab.
   if(state.screen==='led-test'&&['change-tab','open-main','open-view'].includes(key))return state;
@@ -242,7 +252,10 @@ function press(state,key) {
   }
   if(screen==='test-tab'){
     if(key==='left'||key==='right')return {...state,testZone:active[(active.indexOf(state.testZone)+active.length+(key==='right'?1:-1))%active.length]};
-    if(key==='demo-pearl-detector'&&!state.tests[state.testZone])return {...state,tests:{...state.tests,[state.testZone]:true}};
+    if(walkPoints.some(p=>p.id===key)&&canTrigger(state,key)){
+      const zone=state.testZone,hits=[...(state.pointHits?.[zone]||[]),key];
+      return {...state,tests:{...state.tests,[zone]:true},pointHits:{...state.pointHits,[zone]:hits}};
+    }
     return state;
   }
   if(screen==='status'&&entered)return {...state,screen:'main',choiceMain:0};
@@ -268,7 +281,9 @@ function press(state,key) {
       const tests={...state.tests};
       if(state.zone in tests)delete tests[state.zone];
       else tests[state.zone]=false;
-      return {...state,tests};
+      const pointHits={...state.pointHits};
+      delete pointHits[state.zone];
+      return {...state,tests,pointHits};
     }
     return state;
   }
@@ -372,10 +387,12 @@ function renderView(state) {
       note:'Choose a fictional zone and press ✓ to start or end its test. Use Change Tabs to view simulated device results.'};
   }
   if(screen==='test-tab'){
-    const zone=state.testZone, tested=state.tests[zone];
+    const zone=state.testZone,hits=state.pointHits?.[zone]||[];
     return {title:`Zone ${zone} (${active.indexOf(zone)+1} of ${active.length})`,indicators,
-      lines:[`Tested: ${tested?1:0} / Not Tested: ${tested?0:1}`,`Demo detector · ${tested?'TESTED':'NOT TESTED'}`],selectedRow:1,tab,activeTest:true,
-      note:'Use Left/Right for other zones. Change Tabs returns to MENU, where each zone test is ended separately.'};
+      lines:[`Tested: ${hits.length} / Not Tested: ${walkPoints.length-hits.length}`,
+        ...walkPoints.map(p=>p.name+' · '+(hits.includes(p.id)?'TESTED':'NOT TESTED'))],
+      selectedRow:hits.length?walkPoints.findIndex(p=>p.id===hits.at(-1))+1:1,tab,activeTest:true,
+      note:zones[zone-1]+' · Trigger each sample point below. Left/Right changes zone. Return to MENU with Change Tabs to end each test.'};
   }
   if(screen==='view')return {title:'View Status Menu',indicators,lines:viewMenu,selectedRow:state.choice,current:viewMenu[state.choice],
     note:'Press 1, 2 or 3, or use Up/Down and ✓. × returns to panel status.'};
@@ -483,12 +500,12 @@ export const trainer = {
     url:'https://www.plpfire.co.uk/wp-content/uploads/2019/12/Notifier-Pearl-Fire-Control-Panel-User-Manual.pdf',
   },
   roles,
-  controlAvailable:(s,key)=>benchAction(key)?benchAvailable(s,key):demoDeviceKey(key)?canChangeSpare(s,key):key==='demo-pearl-detector'?s.screen==='test-tab'&&!s.tests[s.testZone]:key==='help'?s.screen==='help'||s.role!=='al3'&&Boolean(helpText[s.screen]):key==='show-more-zones'?fireReadout(s):key==='change-tab'?s.screen!=='led-test'&&s.role==='al2'&&(s.fire||s.fault||Object.keys(s.tests).length>0):key==='open-view'?s.screen!=='led-test'&&s.role==='al2':true,
+  controlAvailable:(s,key)=>benchAction(key)?benchAvailable(s,key):demoDeviceKey(key)?canChangeSpare(s,key):walkPoints.some(p=>p.id===key)?canTrigger(s,key):key==='help'?s.screen==='help'||s.role!=='al3'&&Boolean(helpText[s.screen]):key==='show-more-zones'?fireReadout(s):key==='change-tab'?s.screen!=='led-test'&&s.role==='al2'&&(s.fire||s.fault||Object.keys(s.tests).length>0):key==='open-view'?s.screen!=='led-test'&&s.role==='al2':true,
   controls:[
     {id:'change-tab',label:'Change Tabs'},
     {id:'help',label:'Information / context help'},
     {id:'show-more-zones',label:'Show More Zones in Fire'},
-    {id:'demo-pearl-detector',label:'Trigger this fictional detector',demo:true},
+    ...walkPoints.map(({id,name})=>({id,label:'Trigger '+name,demo:true})),
     {id:'up',label:'▲ Up'},
     {id:'down',label:'▼ Down'},
     {id:'select',label:'✓ Select'},

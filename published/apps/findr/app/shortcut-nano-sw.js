@@ -1,4 +1,4 @@
-importScripts('./shortcut-nano-precache.js?findr_release=0.47.96');
+importScripts('./shortcut-nano-precache.js?findr_release=0.47.97');
 
 const PREFIX = 'findr-shortcut-nano-';
 const CACHE = PREFIX + self.__BUILD;

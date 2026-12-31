@@ -2,7 +2,7 @@
   "profileId": "morley-dimension-dx",
   "title": "Morley-IAS Dimension DX · DX1e-20S",
   "baseline": "Dimension User Manual 996-148-000-5 Rev 5 and Product Manual 996-147-000-4 Rev 4",
-  "scope": "Original one-loop DX1e-20S, not DX ConneXion. Fictional offline sample reports, display and clock checks, and one spare. No credentials or real equipment.",
+  "scope": "Original one-loop DX1e-20S, not DX ConneXion. Fictional offline sample reports, display and clock checks, and staged heat detectors, optical detectors and call points. No credentials or real equipment.",
   "panelModels": [
     "Morley-IAS Dimension DX1e-20S"
   ],
@@ -733,7 +733,7 @@
       "kind": "status",
       "order": 37,
       "simulationStatus": "implemented",
-      "summary": "Browse the stored fictional loop records, verify the spare and edit location text only.",
+      "summary": "Browse the stored fictional loop records, verify learned devices and edit location text only.",
       "access": "Fictional practice only",
       "aliases": [
         "verify stored loop"
@@ -753,7 +753,7 @@
       "kind": "menu",
       "order": 38,
       "simulationStatus": "implemented",
-      "summary": "Apply or cancel the separately staged fictional spare; existing baseline records cannot change.",
+      "summary": "Apply or cancel the staged changes to the sample loop. The three baseline devices remain in place.",
       "access": "Fictional practice only",
       "aliases": [
         "add a device",
@@ -1061,7 +1061,7 @@
       "Status and fault drilldown",
       "Level 2 visual checks / Clock / View reports",
       "Commission date format and read-only Loop verification",
-      "Single fictional spare Learn and readout totals",
+      "Learn and readout totals for staged optical detectors, heat detectors and call points",
       "20-zone and stored-device location labels, including fictional keypad text entry",
       "Pre-existing fictional disablement counts, panel and zone grouping, partial zone points and status history"
     ],

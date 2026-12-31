@@ -709,6 +709,8 @@ button.cfp-key:focus-visible{outline:2px solid #fff1ab;outline-offset:1px}
 .id2-zone-numbers div{display:grid;justify-items:center;align-items:center;gap:1px;color:#f3f5f4;font:700 clamp(6px,1.45cqi,10px)/1 ui-monospace,monospace}
 .id2-face [data-id2-lamp]{display:inline-block;background:#959d9b;border:1px solid #293131;border-radius:50%;width:clamp(4px,1.6cqi,10px);aspect-ratio:1;flex:none}
 .id2-face [data-id2-lamp][data-active=true]{background:#ffe44a;box-shadow:0 0 5px #ffe44a}.id2-face [data-id2-lamp][data-active=true][data-color=green]{background:#71ff75;box-shadow:0 0 5px #71ff75}
+.id2-face [data-id2-lamp][data-active=true][data-color=red]{background:#ff4e40;box-shadow:0 0 5px #ff4936}
+.id2-arrows button:disabled{opacity:.65;cursor:default}
 .id2-status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding-top:5px}
 .id2-status div{display:grid;align-content:start;gap:2px}.id2-status span{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px}
 .id2-status b{padding:1px 2px;overflow-wrap:anywhere}

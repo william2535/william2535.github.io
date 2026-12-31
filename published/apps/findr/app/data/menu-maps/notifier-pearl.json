@@ -1004,7 +1004,7 @@
       "kind": "status",
       "order": 48,
       "simulationStatus": "implemented",
-      "summary": "The per-point result is shown with the device icon and is different from the zone test state.",
+      "summary": "Check each point separately. The practice TEST tab lists two detectors and one call point in each sample zone.",
       "access": "Fictional User practice",
       "aliases": [
         "walk test device status"

@@ -24,7 +24,9 @@ const commissionOptions=[['1','Setup'],['2','Local-Outputs'],['3','Loop(s)'],['4
 const commissionMore=[['6','Access'],['7','Advanced']];
 const loopOptions=[['1','Edit Devices'],['2','Learn']];
 const spareKeys=['demo-add-spare','demo-remove-spare'];
-const benchAction=k=>k==='demo-fit-detector'||/^morley-unfit-[0-9]{1,3}$/.test(k);
+const fitTypes={'demo-fit-detector':'OPT','demo-fit-heat':'TMP','demo-fit-mcp':'MCP'};
+const typeNames={OPT:'Optical detector',TMP:'Heat detector',MCP:'Manual call point'};
+const benchAction=k=>Object.hasOwn(fitTypes,k)||/^morley-unfit-[0-9]{1,3}$/.test(k);
 const canChangeSpare=s=>!s.onTest.length&&['normal','summary','userMenu','commission','loopMenu','editDevices','devices'].includes(s.screen);
 const isText=s=>s.screen==='deviceTextEdit'||s.screen==='zoneTextEdit';
 const textKeys=[
@@ -77,25 +79,26 @@ function syncRows(state,rows){
  }
  return s;
 }
-const stored=s=>[...deviceSamples,...getBench(s).filter(p=>p.learned).map(p=>[padded(p.address,3),'OPT','030%'])];
+const stored=s=>[...deviceSamples,...getBench(s).filter(p=>p.learned).map(p=>[padded(p.address,3),p.type||'OPT',p.type==='MCP'?'Normal':p.type==='TMP'?'026%':'030%'])];
 const editableRows=s=>{const rows=stored(s);return s.learned?rows:[...rows,['020','VAC','—']];};
 const activeRows=s=>s.screen==='devices'?stored(s):editableRows(s);
 const readDevice=s=>activeRows(s)[s.index]||activeRows(s)[0];
+const pointName=(type,address)=>type==='MCP'?'MCP L1A'+address:type==='TMP'?'HEAT L1A'+address:benchName(1,address);
 const labelFor=(s,type)=>{
   if(type==='zone')return s.zoneLabels[s.index]??(['DEMO WORKSHOP','DEMO WEST LOBBY','','DEMO EAST CORRIDOR'][s.index]||'');
   const id=readDevice(s)[0],baseline=deviceSamples.findIndex(row=>row[0]===id);
   if(baseline>=0)return s.deviceLabels[baseline]??['DEMO WORKSHOP','DEMO STORES DOOR','DEMO OFFICE DOOR'][baseline];
-  return s.benchLabels[Number(id)]??(id==='020'?s.deviceLabels[3]:null)??benchName(1,Number(id));
+  return s.benchLabels[Number(id)]??(id==='020'?s.deviceLabels[3]:null)??pointName(readDevice(s)[1],Number(id));
 };
 const clearSpareLabel=s=>Object.fromEntries(Object.entries(s.deviceLabels).filter(([key])=>Number(key)!==deviceSamples.length));
 function benchAvailable(s,key){
  if(!canChangeSpare(s))return false;
  const rows=getBench(s);
- return key==='demo-fit-detector'?JSON.stringify(rows)!==JSON.stringify(fitMorleyBench(rows)):rows.some(p=>p.fitted&&p.address===Number(key.slice(13)));
+ return Object.hasOwn(fitTypes,key)?JSON.stringify(rows)!==JSON.stringify(fitMorleyBench(rows,fitTypes[key])):rows.some(p=>p.fitted&&p.address===Number(key.slice(13)));
 }
 const benchRoster=s=>getBench(s).map(p=>({
  id:String(p.address),address:'L1A'+padded(p.address,3),
- name:s.benchLabels[p.address]??(p.address===20?s.deviceLabels[3]:null)??benchName(1,p.address),
+ name:s.benchLabels[p.address]??(p.address===20?s.deviceLabels[3]:null)??pointName(p.type,p.address),
  status:p.fitted?(p.learned?'Learned':'Unknown Device · waiting for Learn'):'Missing device · waiting for Learn',
  canRemove:p.fitted&&canChangeSpare(s),removeKey:'morley-unfit-'+p.address,
 }));
@@ -112,14 +115,14 @@ function press(state,key) {
   if(!controlAvailable(state,key))return state;
   if(benchAction(key)){
     const rows=getBench(state);
-    const fitted=key==='demo-fit-detector';
-    const changed=fitted?fitMorleyBench(rows):readMorleyBench(rows.map(p=>p.address===Number(key.slice(13))?{...p,fitted:false}:p));
-    return {...syncRows(state,changed),deviceNotice:fitted?'FINDR fitted a demo detector on Loop 1.':'FINDR unfitted a demo detector on Loop 1.'};
+    const fitted=fitTypes[key];
+    const changed=fitted?fitMorleyBench(rows,fitted):readMorleyBench(rows.map(p=>p.address===Number(key.slice(13))?{...p,fitted:false}:p));
+    return {...syncRows(state,changed),deviceNotice:fitted?typeNames[fitted]+' fitted on Loop 1. Use Learn to update stored devices.':'FINDR removed a demo point on Loop 1.'};
   }
   if(spareKeys.includes(key)){
     const added=key==='demo-add-spare';
     const changed=state.learned!==added;
-    const rows=[...getBench(state).filter(p=>p.address!==20),...(added?[{address:20,fitted:true,learned:true}]:[])];
+    const rows=[...getBench(state).filter(p=>p.address!==20),...(added?[{...getBench(state).find(p=>p.address===20),address:20,fitted:true,learned:true}]:[])];
     return {...syncRows(state,readMorleyBench(rows)),index:screen==='devices'?Math.min(index,stored(state).length-1):index,
       deviceNotice:'Demo detector 020 '+(changed?(added?'added to':'removed from'):(added?'already in':'already absent from'))+' Loop 1.'};
   }
@@ -159,7 +162,7 @@ function press(state,key) {
   if(screen==='zoneText'&&(key==='up'||key==='down'))return go(state,'zoneText',(index+(key==='up'?19:1))%20);
   if(key==='demo-spare'){
     const rows=getBench(state),old=rows.find(p=>p.address===20);
-    const next=readMorleyBench([...rows.filter(p=>p!==old),{address:20,fitted:!old?.fitted,learned:old?.learned===true}]);
+    const next=readMorleyBench([...rows.filter(p=>p!==old),{...old,address:20,fitted:!old?.fitted,learned:old?.learned===true}]);
     return {...syncRows(state,next),learnNotice:''};
   }
   if(screen==='learnConfirm'&&state.role==='al3'&&key==='nine'){
@@ -390,9 +393,10 @@ function view(state) {
   if(screen==='learnSummary')return display('LEARN',['Added:'+padded(state.added,3)+' Removed:'+padded(state.removed,3),'Changed:000','↑/↓ Details · X Exit'],
     'Original baseline records are unchanged. Open details to compare the total.');
   if(screen==='learnDetails'){
-    const n=stored(state).length;
+    const rows=stored(state),n=rows.length;
+    const count=type=>padded(rows.filter(row=>row[1]===type).length,2);
     return display('Learn Details · '+(index===0?'Modules':'Sensors'),['[Loop1] TOTAL '+n,
-      index===0?'MCP 00 · MON 00 · SDR 00 · RLY 00':'ION 00 · OPT '+padded(n,2)+' · TMP 00 · MLT 00',
+      index===0?'MCP '+count('MCP')+' · MON 00 · SDR 00 · RLY 00':'ION 00 · OPT '+count('OPT')+' · TMP '+count('TMP')+' · MLT 00',
       '↑/↓ More · X Exit'],'Fictional aggregate counts; Edit Devices verifies the individual stored record.');
   }
 
@@ -402,8 +406,8 @@ function view(state) {
     'Press 6, 7 or 8 to view sample data. Up or Down switches back to page one.',0,'View page 2 of 2'),options:pageTwo,page:2};
   if (screen==='devices'){
     const [id,type,level]=readDevice(state);
-    return display('View Devices',[`[L1 Sensor ${id}] Type ${type}  Level ${level}`,labelFor(state,'device')+' · X:Exit'],
-      'This is a one-loop panel, so there is no loop prompt. Up/Down browses sample points.',0,'Loop 1 sensor '+id);
+    return display('View Devices',[`[L1 ${type==='MCP'?'Module':'Sensor'} ${id}] Type ${type}  Level ${level}`,labelFor(state,'device')+' · X:Exit'],
+      'This is a one-loop panel, so there is no loop prompt. Up/Down browses sample points.',0,'Loop 1 '+(type==='MCP'?'module ':'sensor ')+id);
   }
   if(screen==='disabled'&&state.disabledSample){
     const r=disabledRecords[index];
@@ -456,6 +460,8 @@ export const trainer = {
     {id:'enter',label:'✓'},{id:'nine',label:'9'},{id:'zero',label:'0'},
     {id:'demo-detector',label:'Trigger selected demo detector',demo:true},
     {id:'demo-fit-detector',label:'Fit demo detector · Loop 1',demo:true},
+    {id:'demo-fit-heat',label:'Fit heat detector · Loop 1',demo:true},
+    {id:'demo-fit-mcp',label:'Fit call point · Loop 1',demo:true},
     {id:'up',label:'↑'},{id:'down',label:'↓'},{id:'left',label:'←'},{id:'right',label:'→'},
     {id:'back',label:'X'},{id:'five',label:'5'},{id:'two',label:'2'},{id:'three',label:'3'},
     ...[['one',1],['four',4],['six',6],['seven',7],['eight',8]].map(([id,label])=>({id,label:String(label)})),
@@ -481,10 +487,15 @@ export const trainer = {
     {label:'Read newest-first event history',description:'Entry 001 is newest. Use the arrow keys to compare records; X returns to View.',pdfPage:39},
   ],
   initialState,press,view,benchRoster,
-  labelDirectory:s=>directory('morley-dimension-dx',stored(s).map(([address],index)=>({
-    id:address,address,loop:1,zone:[1,2,4][index]||4,type:'Optical detector',label:labelFor({...s,index,screen:'devices'},'device')
+  resolveReport(id,result,title){
+    // Map navigation must never accept pending changes to the saved site.
+    if(['learn-summary','learn-modules','learn-sensors'].includes(id)&&(result.added||result.removed))return null;
+    return view(result).title.startsWith(title)?result:null;
+  },
+  labelDirectory:s=>directory('morley-dimension-dx',stored(s).map(([address,type],index)=>({
+    id:address,address,loop:1,zone:[1,2,4][index]||4,type:typeNames[type],label:labelFor({...s,index,screen:'devices'},'device')
   })),{title:'Morley Dimension DX',limit:20,note:'Applied point and zone text. Use the simulated Commission menu to edit.',zones:Array.from({length:20},(_,index)=>({id:index+1,label:labelFor({...s,index},'zone')}))}),
-  benchHint:'Fit or unfit detectors below. In the simulated Engineer menu, use Loop(s) → Learn to apply the staged changes. Edit Devices shows the learned points and supports location text.',
+  benchHint:'Fit or unfit sample detectors and call points below. In the simulated Engineer menu, use Loop(s) → Learn to apply the staged changes. Edit Devices shows the learned points and supports location text.',
   savedPractice:{
     key:'findr-morley-dimension-apollo-bench-v1',atomic:true,
     benchMutation:(key,state)=>benchAction(key)||key==='nine'&&state.screen==='learnConfirm'||key==='enter'&&isText(state),

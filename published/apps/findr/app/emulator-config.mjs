@@ -1,3 +1,4 @@
+import {configureIonReports,ionSampleKey,ionSampleZone,ionSampleScreen} from './scantronic-demo-devices.mjs';
 // Behaviour overlays for the source-pinned menu atlases. These are local training
 // fixtures, not downloaded panel settings or manufacturer's factory defaults.
 // Every override retains the atlas node's source references. Additional bounds
@@ -345,7 +346,8 @@ export function getEmulatorConfig(map, profile) {
     put('i-walk-partitions',{mode:'walk',include:true,selector:'area',walkMembers:{1:['001','002','010'],2:['003']},finishKey:'enter'});
     put('i-walk-expanders',{mode:'walk',include:true,selector:'module',walkMembers:{1:['002'],2:['003']},finishKey:'enter'});
     put('u-test-walk-test',{mode:'walk',finishKey:'enter'});
-    flag('i-walk-chime');
+    choice('i-walk-chime',children('i-walk-chime').map(n=>({id:n.id,label:n.label,value:n.label})),{defaultValue:'Once',evidenceNote:'The demo starts with a single chime per zone. On repeats with every activation. Off silences walk feedback.'});
+    configureIonReports(put,records);
     // i-on40H+ 6.0.xx. These fictional banks carry no signalling functions.
     // 13368866 pp106–107,111. Use the all-devices variant for grouped tests.
     for(const n of nodes.filter(n=>n.parentId==='i-test-sirens-sounders'||n.parentId==='i-test-outputs')){
@@ -447,7 +449,7 @@ export function getEmulatorConfig(map, profile) {
     put('tests-test-bell-strobe',{mode:'outputs',outputs:['Bell','Strobe','Speaker','User Outputs','Bell Back Light'],toggleKeys:['left','right']});
     put('user-tests-test-bell-strobe',{mode:'outputs',outputs:['Bell','Strobe','Speaker','User Outputs','Bell Back Light'],toggleKeys:['left','right']});
     for(const id of ['tests-walk-test-zones','user-tests-walk-test-zones'])put(id,{mode:'walk',finishKey:'back'});
-    for(const id of ['tests-view-zone-status','user-tests-view-zone-status'])put(id,{mode:'zones',numericSelection:false,showResistance:true,nameToggleKeys:['left','right'],evidenceNote:'Up/down selects zones. Direct numeric selection is unverified in this manual and is disabled.'});
+    for(const id of ['tests-view-zone-status','user-tests-view-zone-status'])put(id,{mode:'zones',numericSelection:false,showResistance:true});
     for(const n of nodes.filter(n=>/^logs-view-|^user-logs-view-/.test(n.id)))put(n.id,{mode:'log',detailsKey:'right',filter:n.id.includes('mandatory')?'mandatory':n.id.includes('chime')?'chime':null});
     // INS008 p69 (installer) and INS023 p25 (CP-25/50 user) list the
     // same eight filters. A filter is a position on the log, never a submenu.
@@ -544,7 +546,14 @@ const texecomTests={
 // the v6 installer test banks and never control anything outside FINDR.
 const ionLamps=['Desk lamp','Hall lamp'];
 const ionTests={
+  onZone:ionSampleZone,
   onActivate({node,state}){
+    if(node.ionWalk&&state.walk.running){
+      state.walk.allowed=state.walk.allowed.filter(id=>state.zoneTypes[id]!=='Not Used');
+      if(!state.walk.allowed.length){
+        state.walk.running=false;state.feedback='No active demo zones assigned to this test.';
+      }
+    }
     if(node.id!=='user-v7-outputs-on-off')return;
     for(const name of ionLamps)state.outputStates[name]=state.runtimeState.lamps?.[name]===true;
   },
@@ -552,6 +561,7 @@ const ionTests={
     if(saved.runtimeState?.lamps)state.runtimeState.lamps=Object.fromEntries(ionLamps.map(name=>[name,saved.runtimeState.lamps[name]===true]));
   },
   onKey({state,node,frame:f,key,helpers}){
+    if(ionSampleKey(state,node,f,key))return true;
     if(node.id==='user-v7-outputs-on-off'&&['left','right'].includes(key)){
       const name=ionLamps[f.cursor];
       state.outputStates[name]=!state.runtimeState.lamps?.[name];
@@ -570,7 +580,8 @@ const ionTests={
     }
     return true;
   },
-  screen({node,state,frame:f}){
+  screen({model,node,state,frame:f}){
+    if(node.ionSample||node.ionWalk)return ionSampleScreen(model,state,node,f);
     if(node.id==='user-v7-outputs-on-off'){
       const name=ionLamps[f.cursor];
       return {lines:['O/P PAN>0'+(f.cursor+1)+' W',name+(state.runtimeState.lamps?.[name]?' On':' Off')],note:node.evidenceNote};

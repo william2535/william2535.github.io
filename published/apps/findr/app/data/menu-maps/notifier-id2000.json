@@ -36,6 +36,10 @@
     {
       "keys": "Back",
       "action": "Return from the current menu."
+    },
+    {
+      "keys": "Left / Right",
+      "action": "Select a date or time field under Set Clock."
     }
   ],
   "nodes": [
@@ -201,7 +205,7 @@
       "label": "Test",
       "kind": "menu",
       "order": 9,
-      "summary": "Open the training zone-test branch.",
+      "summary": "Choose a local zone test or a silent lamp test. A configured example also offers automatic sensor testing.",
       "aliases": [],
       "simulationStatus": "implemented",
       "access": "Level 2 · offline practice",
@@ -465,9 +469,9 @@
       "label": "Printer Control",
       "kind": "menu",
       "order": 23,
-      "summary": "Recognition only: the label is documented but no printer configuration is simulated.",
+      "summary": "Control the sample report queue. No physical printing or event history changes.",
       "aliases": [],
-      "simulationStatus": "reference-only",
+      "simulationStatus": "implemented",
       "access": "Level 2 · fictional fitted printer",
       "sourceRefs": [
         {
@@ -477,6 +481,136 @@
         }
       ],
       "code": "2",
+      "codeType": "local"
+    },
+    {
+      "id": "printer-normal",
+      "parentId": "printer-control",
+      "label": "Normal",
+      "kind": "selection",
+      "order": 24,
+      "summary": "View local reports immediately or review previously held rows.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · fictional fitted printer",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 40,
+          "printedPage": "37"
+        }
+      ],
+      "code": "0",
+      "codeType": "local"
+    },
+    {
+      "id": "printer-hold",
+      "parentId": "printer-control",
+      "label": "Hold",
+      "kind": "selection",
+      "order": 25,
+      "summary": "Store fictional device and event report rows for later local review.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · fictional fitted printer",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 40,
+          "printedPage": "37"
+        }
+      ],
+      "code": "1",
+      "codeType": "local"
+    },
+    {
+      "id": "printer-disable",
+      "parentId": "printer-control",
+      "label": "Disable",
+      "kind": "selection",
+      "order": 26,
+      "summary": "Discard print data while retaining the archived sample events and device readings.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · fictional fitted printer",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 40,
+          "printedPage": "37"
+        }
+      ],
+      "code": "2",
+      "codeType": "local"
+    },
+    {
+      "id": "set-clock",
+      "parentId": "top",
+      "label": "Set Clock",
+      "kind": "menu",
+      "order": 27,
+      "summary": "Adjust the sample clock from seconds with the four arrows. Confirm to save or cancel to discard the draft.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 41,
+          "printedPage": "38"
+        }
+      ],
+      "code": "3",
+      "codeType": "local"
+    },
+    {
+      "id": "lamp-test",
+      "parentId": "test",
+      "label": "Lamps",
+      "kind": "command",
+      "order": 28,
+      "summary": "Watch a silent sequence of lamp rows, sample sign-on text and LCD bars.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 16,
+          "printedPage": "13"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "14"
+        }
+      ],
+      "code": "2",
+      "codeType": "local"
+    },
+    {
+      "id": "sensor-automatic-test",
+      "parentId": "test",
+      "label": "Automatic test NOW",
+      "kind": "command",
+      "order": 29,
+      "summary": "Confirm or cancel the configured daily or weekly exercise. A walk test cancels a running example in this configuration.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 17,
+          "printedPage": "14"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "20"
+        }
+      ],
+      "code": "3",
       "codeType": "local"
     }
   ],

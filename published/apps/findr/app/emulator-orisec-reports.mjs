@@ -82,16 +82,73 @@ function restoreChimes(state,saved){
   return saved.runtimeState.chimeLog.slice(0,50).filter(e=>e&&typeof e.label==='string')
     .map(e=>({label:text(e.label),zone:text(e.zone),details:text(e.details),time:text(e.time)}));
 }
+// INS008 pp64–65, INS023 pp34,36. A fixed Monday clock separates
+// lifetime activity from weekly counters. Resets affect one zone only.
+const attributes='program-zone-programming-zone-attributes';
+const recordsActivity=(state,id)=>state.values[attributes+'|zone|'+id+'|']?.[attributes+'-record-activity']!==false;
+const modeNames=['Status','Reset count','Reset Day','Reset All'];
+const walkModes=['Always chime','New devices chime','Silent','Chime only zone'];
+const total=(s,id)=>s.runtimeState.activity?.[id]?.total??demoCounts(s,id).reduce((a,b)=>a+b,0);
+function countKey(state,f,key){
+  if(key==='left'||key==='right'){
+    f.reset=((f.reset||0)+(key==='right'?1:3))%4;return true;
+  }
+  if(key!=='enter'){if(key==='next'||key==='previous')f.reset=0;return false;}
+  const id=f.context.zone;
+  if(!id||!f.reset||!recordsActivity(state,id))return true;
+  const counts=f.reset===1?[...demoCounts(state,id)]:Array(7).fill(0);
+  const keep=f.reset===2?total(state,id):0;
+  (state.runtimeState.activity??={})[id]={counts,total:keep,last:state.runtimeState.activity?.[id]?.last||'Demo last activity'};
+  state.feedback=modeNames[f.reset]+' · zone '+id+' only.';
+  f.reset=0;
+  return true;
+}
+function walkKey(state,f,key){
+  if(key==='left'||key==='right'){
+    f.sound=((f.sound||0)+(key==='right'?1:3))%4;f.partial='';
+  }else if(f.sound===3&&/^\d$/.test(key)){
+    f.partial=(f.partial||'')+key;
+    if(f.partial.length===2){
+      if(state.walk.allowed.includes(f.partial))f.only=f.partial;
+      else state.feedback='Choose a fitted two-digit zone. The previous choice is unchanged.';
+      f.partial='';
+    }
+  }else if(key==='next'||key==='previous'){
+    const n=state.walk.hits.length;
+    if(n)f.cursor=(f.cursor+(key==='next'?1:n-1))%n;
+  }else return false;
+  return true;
+}
+function walkScreen(state,f,model){
+  const {hits,allowed}=state.walk,id=hits[f.cursor];
+  const mode=walkModes[f.sound||0]+(f.sound===3?' '+(f.partial?f.partial+'_':f.only||'__'):'');
+  return {lines:[hits.length+' tested · '+(allowed.length-hits.length)+' left',
+    id?'Zone '+id+' · '+model.profile.statusLabels[state.zoneStates[id]]:'Waiting for input',
+    id?state.zoneNames[id]:'',mode],note:'FINDR ◀ / ▶ chime mode · ▲ / ▼ results'+(f.sound===3?' · Enter zone digits':'')+' · Back ends'};
+}
 export const orisecReports={
-  onZone({state,address,status,old}){
-    if(status==='active'&&old!=='active'){const counts=[...demoCounts(state,address)];counts[0]=Math.min(9999,counts[0]+1);(state.runtimeState.activity??={})[address]={counts,last:'Demo Mon · just now'};}
+  onZone({state,address,status,old,previous}){
+    if(status==='active'&&old!=='active'){
+      if(recordsActivity(state,address)){
+        const counts=[...demoCounts(state,address)],next=Math.min(99999,total(state,address)+1);
+        counts[0]=Math.min(9999,counts[0]+1);
+        (state.runtimeState.activity??={})[address]={counts,total:next,last:'Demo Mon · just now'};
+      }
+      const f=state.trail.at(-1);
+      if(state.walk.running&&state.walk.hits.includes(address)){
+        f.cursor=state.walk.hits.indexOf(address);
+        if(!f.sound||(f.sound===1&&!previous.walk.hits.includes(address))||(f.sound===3&&f.only===address&&!f.partial)){
+          state.chimeCount=1;state.feedback+=' · Chime';
+        }
+      }
+    }
     const event=state.events[0];
     if(event?.simulated&&event.zone===address){
       event.category=status==='tamper'?'tampers':status==='secure'?'restore':state.alarm?'alarms':'';
       const area=Object.keys(state.zoneAreas[address]||{}).find(a=>state.zoneAreas[address][a]);
       if(area)event.details+=' · Area '+area;
       // A chime setting change alone is not a zone that chimed (INS008 p69).
-      if(state.chime&&!state.armed&&status==='active'){
+      if(state.chime&&!state.armed&&!state.walk.running&&status==='active'&&old!=='active'){
         const chime={label:'Zone '+address+' Chimed',zone:address,details:state.zoneNames[address],time:event.time};
         state.runtimeState.chimeLog=[chime,...orisecChimes(state)].slice(0,50);
         state.events.unshift({...event,...chime,id:'chime-'+event.id,category:'',logs:['chime']});
@@ -105,11 +162,12 @@ export const orisecReports={
     const known=new Set(state.records.zone.map(z=>z.id));
     state.runtimeState.chimeLog=restoreChimes(state,saved);
     state.runtimeState.recentZones=[...new Set((Array.isArray(saved.runtimeState?.recentZones)?saved.runtimeState.recentZones:[]).filter(z=>known.has(z)))];
-    const activity={};for(const id of known){const item=saved.runtimeState?.activity?.[id];if(item&&Array.isArray(item.counts)&&item.counts.length===7&&item.counts.every(v=>Number.isInteger(v)&&v>=0&&v<=9999))activity[id]={counts:[...item.counts],last:'Demo Mon · earlier session'};}
+    const activity={};for(const id of known){const item=saved.runtimeState?.activity?.[id];if(item&&Array.isArray(item.counts)&&item.counts.length===7&&item.counts.every(v=>Number.isInteger(v)&&v>=0&&v<=9999))activity[id]={counts:[...item.counts],total:Number.isInteger(item.total)&&item.total>=0&&item.total<=99999?item.total:item.counts.reduce((a,b)=>a+b,0),last:'Demo Mon · earlier session'};}
     state.runtimeState.activity=activity;
   },
   onKey({state,frame,node,key}){
-    if(counting(node)&&['left','right','enter'].includes(key)){state.feedback='Read-only demo counters. Reset functions are not enabled.';return true;}
+    if(counting(node))return countKey(state,frame,key);
+    if(node.mode==='walk'&&state.walk.running)return walkKey(state,frame,key);
     if(node.modulePages){
       if(key==='left'||key==='right'){frame.period=((frame.period||0)+4+(key==='right'?1:-1))%4;frame.cursor=0;return true;}
       if(key==='next'||key==='previous'){const count=(pageFor(frame).details?.length||0)+1;frame.cursor=((frame.cursor||0)+count+(key==='next'?1:-1))%count;return true;}
@@ -128,7 +186,15 @@ export const orisecReports={
     return true;
   },
   screen({state,frame,node,view,model}){
-    if(counting(node)&&view.zone){const z=view.zone,counts=demoCounts(state,z.address),record=model.profile.zones.find(x=>x.address===z.address),reading=record?.wireless?'Wireless':z.reading||'Demo';return {lines:[z.address+' '+z.name,model.profile.statusLabels?.[z.status]+' · '+reading+' · '+counts.reduce((a,b)=>a+b,0),'M T W T F S S: '+counts.join(' '),state.runtimeState.activity?.[z.address]?.last||'Demo last activity · Status'],note:'Fictional activity recording enabled in this practice fixture; Mon increments on a simulated activation. Actual sites require separate verification.'};}
+    if(node.mode==='walk'&&state.walk.running)return walkScreen(state,frame,model);
+    if(counting(node)&&view.zone){
+      const z=view.zone,id=z.address,enabled=recordsActivity(state,id);
+      const reading=model.profile.zones.find(x=>x.address===id)?.wireless?'Wireless':z.reading||'Demo';
+      return {lines:[id+' '+z.name,model.profile.statusLabels?.[z.status]+' · '+reading+(enabled?' · '+total(state,id):''),
+        enabled?'M T W T F S S: '+demoCounts(state,id).join(' '):'Record Activity off',
+        enabled?(state.runtimeState.activity?.[id]?.last||'Demo last activity')+' · '+modeNames[frame.reset||0]:'Status'],
+        note:enabled?'▲ / ▼ zones · ◀ / ▶ mode · Enter resets the displayed zone only':'Activity paused for this zone · ▲ / ▼ browse'};
+    }
     if(node.modulePages){const page=pageFor(frame),detail=page.details?.[(frame.cursor||0)-1];return {lines:[...(detail?['Fitted · demo only',...detail]:page.lines),page.name],note:'Fictional module snapshot. Left / right changes module; up / down browses available details. No network connection.'};}
     if(!node.inactivePeriods)return null;
     const zones=inactive(state,frame,node),id=zones[frame.cursor%zones.length]?.id;
@@ -138,6 +204,11 @@ export const orisecReports={
   },
 };
 export function addOrisecReports(put,periods) {
+  put(attributes,{defaultValue:{[attributes+'-record-activity']:true}});
+  for(const prefix of ['tests-','user-tests-']){
+    put(prefix+'view-zone-status',{keypadNote:true,evidenceNote:'This bench records activity on a fixed Monday. Reset All clears both counters on this zone. No alarm or other zone is reset.'});
+    put(prefix+'walk-test-zones',{keypadNote:true,evidenceNote:'FINDR uses left and right for the four chime modes. Enter two digits to choose a single zone. Chime feedback is local to this test.'});
+  }
   for (const [id, group] of Object.entries(ORISEC_REPORT_BINDINGS)){
     if(group==='inactive'){
       put(id,{mode:'status',inactivePeriods:periods.map(p=>({...p,id:id.startsWith('user-')?'user-'+p.id:p.id}))});

@@ -52,7 +52,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 15
+          "pdfPage": 15,
+          "printedPage": "15"
         }
       ]
     },
@@ -69,7 +70,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 15
+          "pdfPage": 15,
+          "printedPage": "15"
         }
       ]
     }

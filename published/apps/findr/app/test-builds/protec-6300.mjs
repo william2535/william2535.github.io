@@ -15,7 +15,47 @@ const disabledRecords=[{type:'Address disablement',zone:'03',loop:'01',address:'
 const isolationRecords=[...disabledRecords,
  {type:'Address disablement',zone:'05',loop:'01',address:'025',location:'Sample corridor'},
  {type:'Zone disablement',zone:'09',loop:'02',address:'048',location:'Demo stockroom'}];
-const currentDisabled=s=>!s.disabled?[]:s.isolationFixture?isolationRecords:disabledRecords;
+const currentDisabled=s=>s.isolationRows??(!s.disabled?[]:s.isolationFixture?isolationRecords:disabledRecords);
+// Rev 6 §§3.1–3.6. Keep address and zone records independent, even at the same location.
+// Limit this exercise to a few fictional points, including both preloaded address records.
+const isolationLoops=[
+  [{loop:'01',address:'001',zone:'01',location:'Training reception'},
+   {loop:'01',address:'002',zone:'01',location:'Sample plant lobby'},isolationRecords[0],isolationRecords[2]],
+  [{loop:'02',address:'001',zone:'06',location:'Demo stairwell'},
+   {loop:'02',address:'002',zone:'07',location:'Demo office'},
+   {loop:'02',address:'044',zone:'08',location:'Demo stairwell'}]
+];
+const isolationScreens={'Isolate Address':'edit-address','Isolate Zone':'edit-zone','Normalise Disablements':'normalise'};
+const canEdit=s=>!s.fire&&!s.walkZone;
+const editRecord=s=>s.screen==='edit-zone'
+  ?{type:'Zone disablement',zone:pad(s.index+1)}
+  :{...isolationLoops[s.loop][s.index],type:'Address disablement'};
+function matchesRecord(s){
+  const item=editRecord(s);
+  return currentDisabled(s).findIndex(r=>r.type===item.type&&(s.screen==='edit-zone'
+    ?r.zone===item.zone:r.loop===item.loop&&r.address===item.address));
+}
+const updateRows=(s,rows)=>({...s,isolationRows:rows,disabled:rows.length>0});
+function returnToIsolations(s){
+  const label=Object.keys(isolationScreens).find(k=>isolationScreens[k]===s.screen);
+  return {...withScreen(s,'isolation',isolationOptions(s).indexOf(label)),field:0,confirmAll:false};
+}
+function editIsolation(s,key){
+  if(key==='menu')return returnToIsolations(s);
+  if(!canEdit(s))return s;
+  if(s.screen==='normalise'){
+    if(key==='select')return returnToIsolations(s.confirmAll?updateRows(s,[]):s);
+    return {...s,confirmAll:!s.confirmAll};
+  }
+  const zone=s.screen==='edit-zone',last=zone?1:2,step=key==='next'?1:-1;
+  if(key==='select')return s.field===last?s:{...s,field:s.field+1};
+  if(s.field===last){
+    const rows=currentDisabled(s),found=matchesRecord(s);
+    return updateRows(s,found<0?[...rows,editRecord(s)]:rows.filter((_,i)=>i!==found));
+  }
+  if(!zone&&s.field===0)return {...s,loop:cycle(s.loop,step,isolationLoops.length),index:0};
+  return {...s,index:cycle(s.index,step,zone?9:isolationLoops[s.loop].length)};
+}
 const isolatedAddressRows=s=>currentDisabled(s).filter(r=>r.type==='Address disablement');
 const isolatedZoneRows=s=>currentDisabled(s).filter(r=>r.type==='Zone disablement');
 const isolationOptions=s=>['Isolate Address',...(isolatedAddressRows(s).length?['View Addresses Isolated']:[]),'Isolate Zone',...(isolatedZoneRows(s).length?['View Zones Isolated']:[]),'Normalise Disablements'];
@@ -51,6 +91,9 @@ function paperRows(s){
  if(s.printKind==='Event Log')return history.filter(e=>(s.printEventType===0||(s.printEventType===1?e.type==='Previous fire event':e.type==='Device fault'))&&eventDate(e)>=reportDate(s.printDate)).map(e=>e.timestamp+' · '+e.type+' · '+address(e));
  if(s.printKind==='Active Events')return [...(s.fault?faults.map(e=>e.type+' · '+address(e)):[]),...(s.fire?fireExamples.map(e=>'Recorded fire · '+address(e)):[])];
  if(s.printKind==='Device Data')return printerRowsDemo.map(r=>'LOOP '+r.loop+' · ADDR '+String(r.address).padStart(3,'0')+' · SERNUM DEMO-'+r.loop+'-'+r.address+' · ZN '+r.zone+' · TYPE '+r.type+' · groups/settings not inferred');
+ // Rev 6 §§6.1.6–7. Only a small illustrative extract, with no inferred output behaviour.
+ if(s.printKind==='Program Matrix')return ['PROGRAM MATRIX DATA · SAMPLE','TIMEOUT · INPUT · OUTPUT GROUPS 01 02 03 04','00:00 · 01 · C – P –','00:00 · 02 · – C – P'];
+ if(s.printKind==='Delay Data')return ['PROGRAM DELAY DATA · SAMPLE','INPUT · OUTPUT GROUPS 01 02 03 04','01 · 00:00 00:00 00:00 00:00','02 · 00:00 00:00 00:00 00:00'];
  if(s.printKind==='Print Pending Events')return history.slice(0,2).map(e=>e.timestamp+' · '+e.type+' · '+address(e));
  return [];
 }
@@ -67,7 +110,8 @@ const bumpClock=(c,field,delta)=>{
  const n={...c,[field]:((c[field]-lo+delta+hi-lo+1)%(hi-lo+1))+lo};
  n.day=Math.min(n.day,limit(n.year,n.month));return n;
 };
-const initialState = (role='user') => ({role,walkSetup:true,walkZone:0,walkPick:0,walkTested:false,screen:'normal', index:0, location:false, fault:false,disabled:false,clock:defaultClock,printerFitted:false,printerPending:false });
+const initialState = (role='user') => ({role,walkSetup:true,walkZone:0,walkPick:0,walkTested:false,screen:'normal', index:0, field:0,location:false, fault:false,disabled:false,clock:defaultClock,printerFitted:false,printerPending:false });
+const homeDisplay=s=>({...initialState(s.role),walkSetup:s.walkSetup,printerFitted:s.printerFitted,printerPending:s.printerPending,walkZone:s.walkZone,walkTested:s.walkTested,clock:s.clock,fault:s.fault,disabled:s.disabled,isolationRows:s.isolationRows,...(s.isolationFixture?{isolationFixture:s.isolationFixture}:{}),...(s.fire?{fire:s.fire,fireIndex:s.fireIndex}:{})});
 const pathToLabel=(items,label)=>{
  const index=items.indexOf(label);if(index<0)return null;
  const back=items.length-index;
@@ -96,7 +140,12 @@ function guideRoutes(s){
   task('Preview sample device information',printPath('Device Data',['select']),'local printer device serial report preview','paper-preview'),
   task('Preview sample analogue range',printPath('Analogue Values',['select','select','select']),'local printer analogue range loop report preview','paper-preview'),
   task('Find the fictional clock editor',!s.fire&&!s.walkZone?mainPath('Set Up Time'):null,'time date display','clock-edit'),
-  task('Read device location text',route('View Text'),'location name device text read-only','text')
+  task('Read device location text',route('View Text'),'location name device text read-only','text'),
+  task('Find the sample address editor',canEdit(s)&&isoPath('Isolate Address'),'isolate address loop device','edit-address'),
+  task('Find the sample zone editor',canEdit(s)&&isoPath('Isolate Zone'),'isolate zone','edit-zone'),
+  task('Review the normalise prompt',canEdit(s)&&s.disabled&&isoPath('Normalise Disablements'),'restore normalise isolated zones addresses','normalise'),
+  task('Preview the sample program matrix',printPath('Program Matrix',['select']),'local printer report input output groups','paper-preview'),
+  task('Preview sample delay data',printPath('Delay Data',['select']),'local printer delay report groups','paper-preview')
  ];
 }
 
@@ -131,6 +180,7 @@ function press(state, key) {
   if (key==='demo-log') return {...resetScenario(),screen:'log',fault:true,direct:true};
   if (!['menu','select',...navigationKeys].includes(key)) return state;
   const {screen,index} = state;
+  if(Object.values(isolationScreens).includes(screen))return editIsolation(state,key);
   if(screen==='clock-edit'){
     if(key==='menu'){
       const {clockDraft,clockField,...rest}=state;
@@ -142,7 +192,7 @@ function press(state, key) {
   if(key==='menu'){
     if(screen==='normal') return withScreen(state,'main');
     if(screen==='faults'&&state.direct) return resetScenario();
-    if(screen==='main') return withScreen(state,'normal');
+    if(screen==='main') return homeDisplay(state);
     if(screen==='advanced') return withScreen(state,'main',mainFor(state).indexOf('Advanced Options'));
     if(screen==='isolation')return withScreen(state,'main',mainFor(state).indexOf('Isolation Menus'));
     if(screen==='isolated-addresses'||screen==='isolated-zones')return withScreen(state,'isolation',isolationOptions(state).indexOf(screen==='isolated-addresses'?'View Addresses Isolated':'View Zones Isolated'));
@@ -156,7 +206,7 @@ function press(state, key) {
   if(screen==='printer'){
     if(key!=='select')return withScreen(state,'printer',cycle(index,step,printerItems.length));
     const kind=printerItems[index];
-    if(['Program Matrix','Delay Data','Abort Printout'].includes(kind))return state;
+    if(kind==='Abort Printout')return state;
     return {...withScreen(state,'printer-setup'),printKind:kind,printField:0,printLoop:1,printStart:1,printEnd:17,printDetector:0,printAbove:true,printValue:50,printEventType:0,printDate:{...printerDateDefault},printMessage:''};
   }
   if(screen==='printer-setup'){
@@ -192,6 +242,8 @@ function press(state, key) {
   if(screen==='isolation'){
     const items=isolationOptions(state);
     if(key!=='select')return withScreen(state,screen,cycle(index,step,items.length));
+    const edit=isolationScreens[items[index]];
+    if(edit&&canEdit(state))return {...withScreen(state,edit),field:0,loop:0,confirmAll:false};
     if(items[index]==='View Addresses Isolated')return withScreen(state,'isolated-addresses');
     if(items[index]==='View Zones Isolated')return withScreen(state,'isolated-zones');
     return state;
@@ -249,21 +301,34 @@ function view(state) {
     const status=state.walkZone&&state.walkPick===state.walkZone?'NOW IN WALK TEST':!state.walkPick&&state.walkZone?'OFF clears the active demo':state.walkZone?'A different zone is in test':'USE ACCEPT TO START';
     return {...base,title:'Walk Test',lines:[row,status],current:row,selectedRow:0,note:state.walkTested?'Fictional detector tested. Choose OFF to end the exercise.':'Next/Previous sets the choice. The centre key selects it. Menu returns without ending the practice test.'};
   }
+  if(screen==='normalise'){
+    const answer=state.confirmAll?'YES':'NO';
+    return {...base,title:'Normalise Disablements',lines:['NORMALISE ISOLATED ZONES/ADDRESSES',answer],current:answer,selectedRow:1,
+      note:'Next/Previous changes the answer. Select confirms. YES clears all sample address and zone records. Menu cancels.'};
+  }
+  if(screen==='edit-address'||screen==='edit-zone'){
+    const e=editRecord(state),zone=screen==='edit-zone',status=matchesRecord(state)<0?'NORMAL':'ISOLATED';
+    const fields=zone?['ZONE '+e.zone,status]:['LOOP '+e.loop,'ADDRESS '+e.address,status];
+    const displayRows=[fields.map((text,id)=>({text,id})),[{text:zone?'':e.location}]];
+    return {...base,title:zone?'Isolate Zone':'Isolate Address',lines:[fields.join(' '),e.location||''],displayRows,
+      field:state.field,current:fields[state.field],
+      note:'Select advances the cursor. Next/Previous changes the highlighted field immediately. Menu returns with the fictional status saved. The sample has two loops and nine zones.'};
+  }
   if(screen==='isolation'){
     const item=isolationOptions(state)[index]+'?';
-    return {...base,title:'Isolation Menus',lines:[item,'Fictional current status views only'],current:item,selectedRow:0,
-      note:'Read-only address and zone viewers appear only when matching example records exist. Isolation, normalisation, link and output controls are unavailable; this fixture has no optional delay menu.'};
+    return {...base,title:'Isolation Menus',lines:[item,canEdit(state)?'Sample address and zone records':'View only during this exercise'],current:item,selectedRow:0,
+      note:'The viewers appear when matching records exist. Edit the fictional records from a normal exercise. Link and output controls are unavailable.'};
   }
   if(screen==='isolated-addresses'||screen==='isolated-zones'){
     const isAddress=screen==='isolated-addresses',r=(isAddress?isolatedAddressRows(state):isolatedZoneRows(state))[index];
     return {...base,title:isAddress?'View addresses isolated':'View zones isolated',
       lines:[isAddress?'ADDRESS ISOLATED :-':'ZONE ISOLATED :-',isAddress?'LOOP '+r.loop+' ADDRESS '+r.address:'ZONE '+r.zone],selectedRow:1,
-      note:'Pre-existing fictional record. Next/Previous browses the read-only list; Menu returns to the same selected menu option. No changes.'};
+      note:'Next/Previous browses the current sample records. Menu returns to the same option. This list is read-only.'};
   }
   if(screen==='printer'){
     const label=printerItems[index]+'?';
     return {...base,title:'Printer Menus',lines:[label,'Local preview only'],current:label,selectedRow:0,
-      note:'Optional fitted fictional printer, archived p14. Program Matrix, Delay Data and Abort Printout remain reference-only. No real printing or configuration.'};
+      note:'Optional fitted fictional printer, archived p14. The matrix and delay reports are sample extracts. Abort Printout stays unavailable. No real printing or configuration.'};
   }
   if(screen==='printer-setup'){
     const kind=state.printKind,field=state.printField;
@@ -277,7 +342,7 @@ function view(state) {
     }else if(kind==='Event Log'){
      lines=['PRINT :-',reportTypes[state.printEventType]+' ONWARD FROM '+dateParts(state.printDate).join('/')];
      current=['Event category','Day','Month','Year'][field];
-    }else lines=[kind==='Active Events'?'PRINT ALL ACTIVE EVENTS':'PRINT DEVICE DATA','Select for local preview'];
+    }else lines=[({'Active Events':'PRINT ALL ACTIVE EVENTS','Device Data':'PRINT DEVICE DATA','Program Matrix':'PRINT MATRIX DATA','Delay Data':'DELAY DATA'})[kind],'Select for local preview'];
     return {...base,title:kind,lines:state.printMessage?[...lines,state.printMessage]:[...lines,current],current,
       note:'Archived menu labels with a fictional local preview. Next/Previous selects the sample field and Select advances. Numbers are invented, not diagnostic thresholds. Menu returns; no hardware or printer.'};
   }
@@ -304,7 +369,7 @@ function view(state) {
   }
   if(screen==='disablements'){
     const entry=currentDisabled(state)[index]||null;
-    return {...base,title:'View disablements',lines:entry?['DIS '+pad(index+1)+' of '+pad(currentDisabled(state).length),entry.type+' · '+address(entry)]:['VIEW DISABLEMENTS','No disablements in this scenario'],selectedRow:1,current:entry?address(entry):'No disablements',note:'Read-only fictional records. Next/Previous browse; nothing can be isolated here.'};
+    return {...base,title:'View disablements',lines:entry?['DIS '+pad(index+1)+' of '+pad(currentDisabled(state).length),entry.type+' · '+(entry.loop?address(entry):'Zone '+entry.zone)]:['VIEW DISABLEMENTS','No disablements in this scenario'],selectedRow:1,current:entry?address(entry):'No disablements',note:'Read-only fictional records. Next/Previous browse; nothing can be isolated here.'};
   }
   if(screen==='count'||screen==='filter'){
     const label=screen==='count'?'RESET EVENT COUNTS? NO':state.filter?'FAULTS ONLY':'ALL EVENTS';
@@ -334,7 +399,7 @@ function view(state) {
     return {...base,title:'View text',lines:displayRows.map(row=>row.map(c=>c.text).join(' ')),displayRows,field:state.field,
       current:state.field?'Address '+pad(state.point+1):'Loop '+pad(state.loop+1),note:'Select alternates between loop and address. Next and Previous change the highlighted field.'};
   }
-  return {...base,title:'Normal display',lines:[state.fault?'FAULT · 09:00:00 04/12/26':state.disabled?'DISABLEMENT · DEMO':'SYSTEM NORMAL · '+timeParts(state.clock).join(':')+' '+dateParts(state.clock).join('/'),
+  return {...base,title:'Normal display',lines:[state.fault?'FAULT · 09:00:00 04/12/26':'SYSTEM NORMAL · '+timeParts(state.clock).join(':')+' '+dateParts(state.clock).join('/'),
     state.fault?'DEMO DEVICE FAULT'+(state.printerFitted&&state.printerPending?' · PRINT':''):state.disabled?pad(isolatedAddressRows(state).length)+' ADDR ISOLATED · '+pad(isolatedZoneRows(state).length)+' ZONES ISOLATED':'FINDR TRAINING SITE'+(state.printerFitted&&state.printerPending?' · PRINT':'')],note:state.role==='normal'?'Status only. Choose User mode for practice menus.':state.walkSetup?'Press Menu to enter the fictional user menu. Walk Test is configured in this demo.':'This fictional site does not show Walk Test; use the FINDR scenario control to switch fixture.'};
 }
 
@@ -347,8 +412,8 @@ export const trainer = {
   image: 'protec-6300.webp',
   packId: 'protec-fire',
   source: { title: 'Protec Algo-Tec 6300 Operating Manual · 93-518-18 Issue 3 Rev 6', url },
-  roles,controlAvailable:controlsAllowed,guideRoutes,guideInitialState:s=>({...initialState(s.role),walkSetup:s.walkSetup,printerFitted:s.printerFitted,printerPending:s.printerPending,walkZone:s.walkZone,walkTested:s.walkTested,clock:s.clock,fault:s.fault,disabled:s.disabled,...(s.isolationFixture?{isolationFixture:s.isolationFixture}:{}),...(s.fire?{fire:s.fire,fireIndex:s.fireIndex}:{})}),
-  guidePosition:s=>[s.fault,s.disabled,s.isolationFixture,s.fire,s.fireIndex,s.walkSetup,s.walkZone,s.walkTested,s.walkPick,s.printerFitted,s.printerPending,s.printKind,s.printField,s.clockField,s.location,s.filter,s.direct],
+  roles,controlAvailable:controlsAllowed,guideRoutes,guideInitialState:homeDisplay,
+  guidePosition:s=>[s.fault,s.disabled,s.isolationFixture,s.isolationRows,s.fire,s.fireIndex,s.walkSetup,s.walkZone,s.walkTested,s.walkPick,s.printerFitted,s.printerPending,s.printKind,s.printField,s.clockField,s.location,s.filter,s.direct],
   controls: [
     {id:'demo-printer-option',label:'Switch fictional printer fitted / unavailable',demo:true},
     {id:'demo-printer-pending',label:'Switch fictional pending / no pending events',demo:true},
@@ -368,12 +433,17 @@ export const trainer = {
     { id: 'demo-log', label: 'Open sample event log', demo: true },
   ],
   workflows: [
+    {label:'Change one sample address',description:'Open Isolation Menus and choose Isolate Address. Use Next/Previous to pick a loop, then Select to reach the address. Select again for the status. Next/Previous toggles it immediately. Menu returns with the change saved for this example.',pdfPage:10},
+    {label:'Change a sample zone and review it',description:'Choose Isolate Zone. Next/Previous chooses one of nine zones. Select reaches the status and Next/Previous changes it. Menu returns. Review the zone list and counts on the normal screen.',pdfPage:11},
+    {label:'Restore the sample addresses and zones',description:'Choose Normalise Disablements. Review the default NO. Next/Previous changes the choice and Select confirms. Only YES clears all local isolation records. Returning to a different FINDR example reloads its records.',pdfPage:12},
+    {label:'Read the program matrix extract',description:'Fit the example printer and open Program Matrix under Printer Menus. Select to compare fictional input rows and output columns. Menu returns to the report list.',pdfPage:19},
+    {label:'Check delay data by group',description:'With the fictional printer, choose Delay Data and Select again to view an extract for the same groups. This sample site has no programmed delays.',pdfPage:20},
     {label:'Explore optional fictional printer reports',description:'Enable the fictional printer fixture. Printer Menus now appears in Advanced Options; pending events appear only in the separate pending fixture. Select documented report categories and local previews; no actual print, file, threshold or matrix changes. Hidden printer fixture preserves the original main menu.',pdfPage:14},
 
     {label:'Set the fictional session clock',description:'In User mode, open Set Up Time. Select cycles through hours, minutes, seconds, day, month and year. Next/Previous changes the highlighted demo field, and Menu saves it only in this session. No networked panel or host clock is changed.',pdfPage:13},
 
     {label:'Recognise active fire records',description:'Compare the fictional event number, zone, loop, address and location text on the source-backed two-line display. A third record has no programmed location text. The separate FINDR example controls compare records without claiming a physical browse sequence. Returning from existing read-only menus preserves the recorded fire display.',pdfPage:6},
-    {label:'Compare existing isolated-address and isolated-zone reports',description:'Load the fictional records example. The local read-only report options are conditional on existing records, as described in the archived guide. Inspect the listed addresses/zones and return. No isolation or normalisation is available.',pdfPage:10},
+    {label:'Compare existing isolated-address and isolated-zone reports',description:'Load the fictional records example. The local read-only report options are conditional on existing records, as described in the archived guide. Inspect the listed addresses/zones and return. The viewers are read-only.',pdfPage:10},
     {label:'Practise a walk test on a configured fictional site',description:'In User mode, find Walk Test in Advanced Options. Use Next and Previous to choose a demo zone and use the centre Silence Alarms key as menu select. Select OFF to leave the test. Some site configurations hide this menu.',pdfPage:23},
 
     { label: 'Recognise the normal screen', description: 'Identify the panel state, time and date and a fictional site banner.', pdfPage: 6 },

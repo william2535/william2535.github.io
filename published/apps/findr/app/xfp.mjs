@@ -4,7 +4,7 @@ import {bindFireGuides} from './fire-quick-guides.mjs';
 import {withPanelSamples} from './main-fire-sample.mjs';
 import {virtualSiteFor} from './virtual-sites.mjs';
 import {xfpBenchRows,freeXfpAddress,fitXfpBench,unfitXfpBench} from './xfp-bench-devices.mjs';
-import {xfpTestPoints,buildXfpModel,createXfpState,restoreXfpState,pressXfpKey,setXfpInput,loadXfpScenario,xfpView,nextXfpHint,findXfpRoute,xfpMenuItems,leaveXfp} from './xfp-engine.mjs?findr_release=0.47.96';
+import {xfpTestPoints,buildXfpModel,createXfpState,restoreXfpState,pressXfpKey,setXfpInput,loadXfpScenario,xfpView,nextXfpHint,findXfpRoute,xfpMenuItems,leaveXfp} from './xfp-engine.mjs?findr_release=0.47.97';
 import {xfpCollege,xfpCollegeStorageKey,makeXfpCollege,collegeTransitions,recordCollegeInput} from './xfp-apollo-practice-site.mjs';
 import {xfpPanelFace} from './xfp-face.mjs';
 import {createHintFeedback} from './emulator-feedback.mjs';
@@ -268,6 +268,7 @@ export function createXfpController({app,db,toast=()=>{},showManuals=()=>{},show
     id:'xfp',create:createXfpState,route:findXfpRoute,
     press:pressXfpKey,view:xfpView,
     root:'xfp-root conventional-root',build:buildXfpModel,face:(m,s,v)=>xfpPanelFace(m,v),
+    memory:(m,s,enabled)=>setXfpInput(m,s,{type:'nvm',enabled}),
     expire:(m,s)=>setXfpInput(m,s,{type:'end-lamp-test'}),
     action:s=>s.activeTest?.kind==='blink'?{
       label:'Next LED step',run:(m,s)=>setXfpInput(m,s,{type:'sweep-step'})

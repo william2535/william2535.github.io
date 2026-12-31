@@ -420,7 +420,8 @@ export function createNanoController({app,db,toast}) {
     id:'gent-nano',create:createNanoState,route:findNanoRoute,
     press:pressNanoKey,view:nanoView,
     root:'gent-root nano-root',fit:fitPanel,build:buildNanoModel,
-    expire:(m,s)=>tickNano(m,s,8000),
+    point:setNanoDeviceInput,fault:setNanoFault,
+    expire:(m,s,duration)=>tickNano(m,s,duration),
     face:(m,s,v)=>`<div class="nano-panel-scroll"><div class="nano-panel-stage">${nanoPanelFace(v)}</div></div>`
   });
 }

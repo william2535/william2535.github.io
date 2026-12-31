@@ -16,8 +16,43 @@ const hh = n => String(n).padStart(2,'0');
 const eventTime = event => event.day*24*60+event.hour*60+event.minute;
 const log = state => state.fault ? events : events.slice(0,-1);
 
+// Issue 4 §4.11. Local display clock only. The archived training period stays fixed.
+const clockFields=['day','month','year','hour','minute','second'];
+const monthNames='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+const sampleClock=Object.freeze({day:20,month:11,year:2026,hour:12,minute:0,second:0});
+const displayClock=c=>[hh(c.day),monthNames[c.month-1],hh(c.year%100),hh(c.hour),hh(c.minute),hh(c.second)];
+function adjustClock(c,field,delta){
+  const lastDay=d=>new Date(Date.UTC(d.year,d.month,0)).getUTCDate();
+  const [min,max]=({day:[1,lastDay(c)],month:[1,12],year:[2000,2099],hour:[0,23],minute:[0,59],second:[0,59]})[field];
+  const value=c[field]+delta;
+  const result={...c,[field]:value<min?max:value>max?min:value};
+  result.day=Math.min(lastDay(result),result.day);
+  return result;
+}
+function clockKey(s,key){
+  if(key==='back')return statusAgain(s);
+  if(key==='select')return {...statusAgain(s),clock:s.clockDraft};
+  if(key==='left'||key==='right')return {...s,clockField:cap(s.clockField+(key==='left'?-1:1),clockFields.length-1)};
+  if(key==='up'||key==='down')return {...s,clockDraft:adjustClock(s.clockDraft,clockFields[s.clockField],key==='up'?1:-1)};
+  return s;
+}
+const startClock=s=>({...s,screen:'clock',clockField:clockFields.length-1,clockDraft:{...s.clock}});
+const intervals=['Off','Daily','Weekly'];
+const printModes=['Normal','Hold','Disable'];
+// The order within this nine-row sequence is illustrative for the 16-zone UK face.
+const lampRows=[
+  Array.from({length:6},(_,i)=>'Control '+i),
+  ['Fire',...Array.from({length:16},(_,i)=>'Zone '+(i+1)+' fire')],
+  ['Fault',...Array.from({length:16},(_,i)=>'Zone '+(i+1)+' fault / disable / test')],
+  ['Disablement','Pre-Alarm','Remote Output Disabled'],['Test','Sounders Disabled','Remote Output Fault'],
+  ['Earth Fault','Sounder Fault','Remote Output Operated'],['Power Supply Fault','Delay Active'],
+  ['System Fault','Day Mode'],['Power']
+];
 const roles=[{id:'al1',label:'Level 1 · General user'},{id:'al2',label:'Level 2 · User'},{id:'al3',label:'Level 3 · Engineer'}];
-const controlAvailable=(s,key)=>key==='demo-detector'?s.screen==='walk-active'&&s.walkZone>0:
+const controlAvailable=(s,key)=>key==='demo-auto-schedule'?s.role==='al2'&&!s.walkZone&&!s.autoRunning:
+  key==='demo-auto-finish'?s.role==='al2'&&s.autoRunning:
+  key==='left'||key==='right'?s.screen==='clock':
+  key==='demo-detector'?s.screen==='walk-active'&&s.walkZone>0:
   key==='demo-printer-fitted'?s.role==='al2'&&!s.walkZone:
   s.role==='al1'?!['open-menu','open-log'].includes(key):true;
 const choices = {
@@ -27,6 +62,8 @@ const choices = {
   devices:[['0','Display'],['1','Full Printer Dump']],
   type:[['0','Sensor'],['1','Module']],
 };
+const optionsFor=s=>s.screen==='test'&&s.schedule&&s.role==='al2'
+  ?[...choices.test,['3',intervals[s.schedule]+' automatic test NOW']]:choices[s.screen];
 const samples = {
   Sensor:[{id:3,zone:1,type:'Smoke',location:'Demo reception',value:24},{id:12,zone:2,type:'Heat',location:'Demo office',value:31}],
   Module:[{id:8,zone:2,type:'Monitor',location:'Demo office',value:19},{id:21,zone:4,type:'Monitor',location:'Demo workshop',value:23}],
@@ -37,31 +74,65 @@ const reportRows = state => (samples[state.kind]||[])
   .filter(p=>!state.threshold||p.value>state.threshold)
   .map(p=>({...p,recordStatus:state.fault&&state.kind==='Module'&&p.id===21?'Point fault (recorded)':p.id===12?'DISABLED (archived sample)':'Normal'}))
   .filter(p=>!state.disabledOnly||p.recordStatus.startsWith('DISABLED'));
-const paperPreview = state => ({...state,screen:'device-paper',paperCursor:0,input:''});
+// §4.10.4. Hold keeps copies of sample rows. Disable discards print data only.
+// A release is a FINDR preview with no printer, file, or change to archived history.
+function offerPaper(state){
+  if(!state.printerMode)return state;
+  const event=state.screen==='event-paper';
+  const rows=event?eventPaperRows(state):reportRows(state);
+  const held=state.printerMode===1?[...state.held,...rows.map(row=>({row,kind:event?'Event':state.kind}))]:[];
+  return {...state,screen:'paper-notice',returnToEvent:event,held};
+}
+const paperPreview = state => offerPaper({...state,screen:'device-paper',paperCursor:0,input:''});
 const historyPreview = (state,end) => {
   const records=log(state).map((event,i)=>({...event,sequence:96+i}));
   const list=records.slice(state.paperStart).filter(event=>eventTime(event)<end);
   if(!list.length)return {...state,screen:'paper-end-time',paperNotice:'Choose a time after the first selected event.'};
-  return {...state,screen:'event-paper',paperCursor:0,paperEnd:end,paperNotice:''};
+  return offerPaper({...state,screen:'event-paper',paperCursor:0,paperEnd:end,paperNotice:''});
 };
 const eventPaperRows = state => log(state).map((event,i)=>({...event,sequence:96+i}))
   .slice(state.paperStart).filter(event=>eventTime(event)<state.paperEnd);
 const cancelPaper = state => ({...state,screen:'log',cursor:state.paperStart,paperNotice:'',searchChanged:false});
-const statusAgain = state => ({...initialState(state.role),fault:state.fault,walkZone:state.walkZone,walkTested:state.walkTested,printerFitted:state.printerFitted});
+const statusAgain = s => ({...initialState(s.role),fault:s.fault,walkZone:s.walkZone,walkTested:s.walkTested,
+  printerFitted:s.printerFitted,printerMode:s.printerMode,held:s.held,clock:s.clock,schedule:s.schedule,autoRunning:s.autoRunning});
 function initialState(role='al2') {
-  return {role,walkZone:0,walkPick:0,walkTested:false,screen:'status',fault:false,cursor:0,day:today,hour:hourNow,printerFitted:false,reportMode:null,input:''};
+  return {role,walkZone:0,walkPick:0,walkTested:false,screen:'status',fault:false,cursor:0,day:today,hour:hourNow,printerFitted:false,printerMode:0,held:[],clock:sampleClock,schedule:0,autoRunning:false,reportMode:null,input:''};
 }
 
 function press(state,key) {
   const role=roles.find(r=>key==='practice-role:'+r.id);
   if(role&&role.id!==state.role)return {...state,role:role.id,screen:role.id==='al1'?'status':role.id==='al2'?'menu':'service-ref',pick:role.id==='al2'?0:2,reportMode:null};
   if(!controlAvailable(state,key))return state;
-  if(key==='demo-normal'||key==='demo-fault')return {...initialState(state.role),fault:key==='demo-fault',walkZone:state.walkZone,walkTested:state.walkTested,printerFitted:state.printerFitted};
-  if(key==='demo-printer-fitted')return {...statusAgain(state),printerFitted:!state.printerFitted};
+  if(key==='demo-normal'||key==='demo-fault')return {...statusAgain(state),fault:key==='demo-fault'};
+  if(key==='demo-auto-schedule')return {...statusAgain(state),schedule:(state.schedule+1)%intervals.length};
+  if(key==='demo-auto-finish')return {...statusAgain(state),autoRunning:false};
+  if(key==='demo-printer-fitted')return {...statusAgain(state),printerFitted:!state.printerFitted,printerMode:0,held:[]};
+  if(state.screen==='lamp-test'){
+    if(key==='tick-lamp')return state.frame===lampRows.length-1?statusAgain(state):{...state,frame:state.frame+1};
+    return state;
+  }
+  if(state.screen==='clock')return clockKey(state,key);
   if (key === 'open-menu') return {...state,screen:'menu',pick:2,reportMode:null};
   const digit = /^digit-([0-9])$/.exec(key)?.[1];
   if(state.screen==='status'&&state.role==='al1')return state;
   if(state.screen==='service-ref'&&key==='back')return {...state,role:'al2',screen:'menu',pick:2};
+  if(state.screen==='auto-confirm'){
+    if(key==='back')return {...state,screen:'test',pick:3};
+    if(key==='select')return {...statusAgain(state),autoRunning:true};
+    return state;
+  }
+  if(state.screen==='printer-control'){
+    if(key==='back')return {...state,screen:'display',pick:2};
+    if(!['0','1','2'].includes(digit))return state;
+    const mode=Number(digit);
+    if(mode===0&&state.held.length)return {...statusAgain(state),screen:'held-paper',released:state.held,held:[],printerMode:0,paperCursor:0};
+    return {...statusAgain(state),printerMode:mode,held:mode===1?state.held:[]};
+  }
+  if(state.screen==='paper-notice')return key==='back'?(state.returnToEvent?cancelPaper(state):statusAgain(state)):state;
+  if(state.screen==='held-paper'){
+    if(key==='back')return statusAgain(state);
+    return key==='up'||key==='down'?{...state,paperCursor:cap(state.paperCursor+(key==='up'?1:-1),state.released.length-1)}:state;
+  }
   if(state.screen==='walk-entry'){
     if(digit)return {...state,input:(state.input+digit).slice(0,2)};
     if(key==='back')return {...state,screen:'test',pick:0};
@@ -70,7 +141,7 @@ function press(state,key) {
   }
   if(state.screen==='walk-confirm'){
     if(key==='back')return {...state,screen:'walk-entry'};
-    if(key==='select')return {...state,screen:'walk-active',walkZone:state.walkPick,walkTested:false};
+    if(key==='select')return {...state,screen:'walk-active',walkZone:state.walkPick,walkTested:false,autoRunning:false};
   }
   if(state.screen==='walk-active'){
     if(key==='back')return {...state,screen:'menu',pick:0};
@@ -79,13 +150,19 @@ function press(state,key) {
   }
   if(state.screen==='walk-cancel'){
     if(key==='back')return {...state,screen:'walk-active'};
-    if(key==='select')return {...state,screen:'status',walkZone:0,walkTested:false};
+    if(key==='select')return {...statusAgain(state),walkZone:0,walkTested:false};
   }
-  const options=choices[state.screen];
+  const options=optionsFor(state);
   if (options) {
     if(key==='up'||key==='down') return {...state,pick:cap((state.pick||0)+(key==='up'?-1:1),options.length-1)};
     const selected=digit ?? (key==='select'?options[state.pick||0][0]:null);
     if(key==='back') return state.screen==='menu'?statusAgain(state):{...state,screen:({test:'menu',display:'menu',devices:'display',type:'devices'})[state.screen],pick:({display:2})[state.screen]||0};
+    if(state.role==='al2'){
+      if(state.screen==='menu'&&selected==='3')return startClock(state);
+      if(state.screen==='test'&&selected==='2')return {...state,screen:'lamp-test',frame:0};
+      if(state.screen==='test'&&selected==='3'&&state.schedule&&!state.autoRunning&&!state.walkZone)return {...state,screen:'auto-confirm'};
+      if(state.screen==='display'&&selected==='2'&&state.printerFitted)return {...state,screen:'printer-control'};
+    }
     const next=({menu:{0:'test',2:'display',5:'counter'},test:{0:state.walkZone?'walk-cancel':'walk-entry'},display:{0:'devices',1:'log'},devices:{0:'type',...(state.printerFitted&&state.role==='al2'?{1:'type'}:{})},type:{0:'zone',1:'zone'}})[state.screen][selected];
     if(next) return {...state,screen:next,pick:0,cursor:next==='log'?log(state).length-1:0,input:'',
       kind:state.screen==='type'?(selected==='0'?'Sensor':'Module'):state.kind,
@@ -94,6 +171,8 @@ function press(state,key) {
     const index=options.findIndex(([id])=>id===selected);
     return index<0?state:{...state,pick:index};
   }
+  if(state.screen==='status'&&state.role==='al2'&&digit==='0')return {...state,screen:'test',pick:0};
+  if(state.screen==='status'&&state.role==='al2'&&digit==='3')return startClock(state);
   if(state.screen==='status'&&digit==='2') return {...state,screen:'display',pick:0,reportMode:null};
   if(state.screen==='status'&&digit==='5') return {...state,screen:'counter'};
   if(state.screen==='status'&&(key==='select'||key==='back')) return {...state,screen:'menu',pick:2};
@@ -211,6 +290,37 @@ function view(state) {
     {label:'Test',active:state.walkZone>0,color:'amber'},
   ];
 
+  if(state.screen==='lamp-test'){
+    const width=10,step=state.frame<=4?state.frame:state.frame-4,count=Math.floor(width*step/4);
+    const outer=state.frame<=4?'█':' ',inner=state.frame<=4?' ':'█';
+    const bar=outer.repeat(count)+inner.repeat((width-count)*2)+outer.repeat(count);
+    return {title:'Lamp and display test',lampFrame:state.frame,indicators:lampRows[state.frame].map(label=>({label,active:true,color:label==='Power'?'green':/fire/i.test(label)?'red':'amber'})),
+      lines:state.frame?[bar,bar]:['NOTIFIER ID2000','Panel DEMO · Loop PCB DEMO'],
+      note:'Silent visual exercise. Rows and LCD bars advance automatically. Timing, row order and version text are illustrative.'};
+  }
+  if(state.screen==='auto-confirm')return {title:'Automatic sensor test',indicators,
+    lines:[intervals[state.schedule]+' automatic test NOW','Confirm (✓/X)?'],selectedRow:1,current:'Confirm or cancel the sample test',
+    note:'Silent example. A confirmed zone walk test cancels the automatic test in this configuration.'};
+  if(state.screen==='clock'){
+    const parts=displayClock(state.clockDraft),current=clockFields[state.clockField];
+    return {title:'Set Clock',indicators,clockParts:parts,clockField:state.clockField,current:current+' · '+parts[state.clockField],
+      lines:['SETTING CLOCK',parts.slice(0,3).join('-')+' '+parts.slice(3).join(':')],
+      note:'Left/Right selects a field. Up/Down changes it. ✓ saves the sample display and × discards edits. The historical log keeps its own dates. No running time or host clock changes.'};
+  }
+  if(state.screen==='printer-control')return {title:'Printer Control',indicators,
+    lines:['0=Normal/1=Hold/2=Disable',printModes[state.printerMode]+' · '+state.held.length+' rows held'],selectedRow:1,current:printModes[state.printerMode],
+    note:'0 releases held rows into a local preview. 1 keeps report rows in memory. 2 discards print data. × cancels. Sample events and devices stay intact.'};
+  if(state.screen==='paper-notice')return {title:'Local printer',indicators,
+    lines:[state.printerMode===1?'HOLD · '+state.held.length+' rows in memory':'DISABLED · Print data discarded','× to return'],
+    note:'FINDR report status only. Use Printer Control to change the sample mode. No hardware or files.'};
+  if(state.screen==='held-paper'){
+    const {kind,row}=state.released[state.paperCursor];
+    return {title:'Released reports · local preview',indicators,
+      lines:[kind==='Event'?'#'+row.sequence+' '+demoDays[row.day]+' '+hh(row.hour)+':'+hh(row.minute):kind+' '+row.id+' · Zone '+row.zone,
+        kind==='Event'?row.description+' · '+row.location:row.location+' · '+row.value+'% · '+row.recordStatus],
+      current:'Released row '+(state.paperCursor+1)+'/'+state.released.length,
+      note:'Up/Down reviews held data in report order. × returns to status. Nothing is sent or printed.'};
+  }
   const walkViews={
     'service-ref':['Engineer access',['Configuration is recognition only. Choose User to practise the walk test.']],
     'walk-entry':['TEST MODE',['Enter ZONE no.: '+state.input,'✓ to select']],
@@ -221,11 +331,12 @@ function view(state) {
   if(walkViews[state.screen]){const [title,lines]=walkViews[state.screen];return {title,lines:[title,lines.join(" · ")],indicators,selectedRow:1,current:lines[0],
     note:state.screen==='walk-active'?'To end: ×, 0 Test, 0 Zone, ✓ confirm. This is an offline, silent exercise.':'Demo only. No safety outputs or equipment are operated.'};}
   if(choices[state.screen]){
-    const group=choices[state.screen];
+    const group=optionsFor(state);
     const selected=group[state.pick||0];
     return {title:({menu:'Top-level key list',test:'TEST',display:'Log/Display',devices:'Devices',type:'Display device type'})[state.screen],
       indicators,choices:group,pick:state.pick||0,current:selected.join(' = '),
-      lines:group.map(pair=>pair.join('=')),note:'Number keys open the documented read-only choices. Arrows and the highlight are FINDR training aids. '+(state.printerFitted&&state.role==='al2'?'Fitted-printer reports open a local paper preview. Printer control and other unsupported operations are recognition only.':'Full Printer Dump requires the fictional fitted printer; other unsupported options are recognition only.')};
+      lines:group.map(pair=>pair.join('=')),note:state.screen==='test'?'Use 0 for a zone test and 2 for a visual lamp test. The automatic test needs a configured daily or weekly example and no test in progress. Output is recognition only.':
+        'Use the numbered choices. The menu highlight is a FINDR aid. '+(state.printerFitted&&state.role==='al2'?'Sample printer mode is '+printModes[state.printerMode]+'.':'Printer options need the fictional fitted printer.')};
   }
   if(state.screen==='report-threshold')return {
     title:'Select report value threshold',indicators,lines:['Print ONLY if value above (%)?',state.input||'0'],
@@ -258,28 +369,6 @@ function view(state) {
   }
   if(state.screen==='counter') return {title:'Alarm Count',indicators,lines:['ALARM COUNT','3 · fictional installation'],selectedRow:1,current:'Fictional alarm count: 3',note:'Read-only count. No reset or changes are available.'};
   if(state.screen==='zone') return {title:'Choose zone',indicators,lines:['Choose from ZONE no. (0 = ALL)?',state.input||'0'],selectedRow:1,current:'Zone '+(state.input||'0 (all)'),note:'Enter a fictional zone or press ✓ for all zones.'};
-  // Section 4.10.2, physical PDF pp.37–38: read-only local paper preview,
-  // never a printer job or a change to a device's existing record.
-  if(state.screen==='report-threshold'){
-    if(key==='back')return statusAgain(state);
-    if(digit)return {...state,input:(state.input+digit).slice(0,3)};
-    if(key==='select'){
-      const threshold=Number(state.input);
-      return threshold?paperPreview({...state,threshold}):{...state,screen:'report-disabled-filter',threshold:0,input:''};
-    }
-    return state;
-  }
-  if(state.screen==='report-disabled-filter'){
-    if(key==='back')return statusAgain(state);
-    if(digit==='0'||digit==='1')return paperPreview({...state,disabledOnly:digit==='1'});
-    return state;
-  }
-  if(state.screen==='device-paper'||state.screen==='event-paper'){
-    if(key==='back')return state.screen==='event-paper'?cancelPaper(state):statusAgain(state);
-    const length=state.screen==='device-paper'?reportRows(state).length:eventPaperRows(state).length;
-    if((key==='up'||key==='down')&&length)return {...state,paperCursor:cap(state.paperCursor+(key==='up'?1:-1),length-1)};
-    return state;
-  }
   if(['point','location','reading'].includes(state.screen)){
     const list=points(state);
     const p=list[state.cursor];
@@ -290,12 +379,13 @@ function view(state) {
       selectedRow:1,current:detail,note:'Fictional values only. Use arrows or enter a sample device number. ✓ selects then opens its reading. Logging and LED pulsing are not simulated.'};
   }
   if (state.screen === 'status') {
+    const parts=displayClock(state.clock);
+    const stamp=parts.slice(0,3).join('-')+' '+parts.slice(3).join(':');
     return {
       title:'Panel status', indicators,
-      lines:state.fault
-        ? ['STATUS: FAULT   20-Nov 12:00','Point fault · Demo workshop']
-        : ['STATUS: NORMAL   20-Nov 12:00','NOTIFIER ID2000 · Demo panel'],
-      note:state.fault
+      lines:['STATUS: '+(state.fault?'FAULT':'NORMAL')+'   '+stamp,state.autoRunning?intervals[state.schedule]+' automatic test in progress':state.fault?'Point fault · Demo workshop':'NOTIFIER ID2000 · Demo panel'],
+      current:[state.printerFitted?'Sample printer '+printModes[state.printerMode]+' · '+state.held.length+' held':'',state.schedule?intervals[state.schedule]+' test configured':''].filter(Boolean).join(' · '),
+      note:state.autoRunning?'Use the FINDR finish control to simulate elapsed test time. A confirmed zone test also ends this sample.':state.fault
         ? 'The sample shows the amber fault and affected zone indications. The simulator does not reproduce flashing or buzzer timing.'
         : 'Compare the Power and Fault indicators using the separate FINDR scenario buttons.',
     };
@@ -331,7 +421,7 @@ export const trainer = {
   id:'notifier-id2000',menuMapId:'notifier-id2000',
   title:'NOTIFIER ID2000',
   category:'Fire',
-  scope:'ID2000 Series · Issue 4 operating manual · UK fascia · read-only reports and optional local paper previews · authorised fictional zone walk test',
+  scope:'ID2000 Series · Issue 4 operating manual · UK fascia · read-only reports and optional local paper previews · sample clock and silent zone, sensor and lamp tests',
   fascia:'id2000',
   image:'notifier-id2000.webp',
   packId:'notifier-fire',
@@ -350,9 +440,17 @@ export const trainer = {
     {id:'demo-fault',label:'Simulate point fault',demo:true},
     {id:'demo-normal',label:'Load normal scenario',demo:true},
     {id:'open-menu',label:'Open top-level demo',demo:true},
-    {id:'demo-printer-fitted',label:'Toggle fictional fitted printer',demo:true},
+    {id:'demo-printer-fitted',label:'Toggle fictional fitted printer and reset its queue',demo:true},
+    {id:'demo-auto-schedule',label:'Switch automatic test example · Off / Daily / Weekly',demo:true},
+    {id:'demo-auto-finish',label:'Finish fictional automatic test',demo:true},
+    {id:'left',label:'◂ Previous clock field'},
+    {id:'right',label:'▸ Next clock field'},
   ],
   workflows:[
+    {label:'Practise the visual lamp test',description:'Choose 0 Test then tap 2 Lamps. Watch the silent row sequence, sample sign-on and LCD bars return to status. The factory long press is outside this exercise.',pdfPage:16},
+    {label:'Start a sample automatic sensor test',description:'Switch the FINDR example to Daily or Weekly. Choose 0 Test then 3, and confirm or cancel. Finish the sample using the separate FINDR control. In this configuration a confirmed walk test cancels an automatic test.',pdfPage:23},
+    {label:'Hold and release a local report',description:'Fit the fictional printer. Under 2 Log/Display choose 2 Printer Control and 1 Hold. Prepare a device or event report. Return to Printer Control and choose 0 Normal to review held rows. 2 Disable discards print data only.',pdfPage:40},
+    {label:'Set the sample clock',description:'Select 3 Set Clock. Start at seconds. Use Left/Right for a field and Up/Down for the value. Confirm to save this display, or cancel to recover the previous setting.',pdfPage:41},
     {label:'Recognise status indicators',description:'Compare power and fault indicators on an ID2000 panel.',pdfPage:6},
     {label:'Read the fault display',description:'Load a fictional fault and compare the panel and zone indicators with the text display.',pdfPage:9},
     {label:'Scroll historical events',description:'Open the fictional event log via the FINDR shortcut, then step through events with the panel arrows.',pdfPage:39},
@@ -363,15 +461,20 @@ export const trainer = {
     {label:'Preview device data by zone or value',description:'With the fictional fitted printer, select the documented read-only Full Printer Dump branch. Review the resulting local sample records and cancel to return to status.',pdfPage:37},
     {label:'Preview a recorded event range',description:'With the fictional fitted printer, locate the first recorded event. Confirm unchanged search date/time to start a local reprint preview; select an end time after the desired last record. Original event sequence numbers stay intact.',pdfPage:40},
   ],
-  guideInitialState:s=>({...initialState(s.role),printerFitted:s.printerFitted,fault:s.fault}),
+  guideInitialState:statusAgain,
   guidePosition:s=>s.screen==='status'?[s.printerFitted]:[s.printerFitted,s.reportMode,s.kind,s.zone,s.day,s.hour,s.searchChanged,s.paperStart,s.paperCursor],
   guideRoutes:s=>s.role!=='al2'?[]:[
     ['Read the event log','select select down select','log display events history','log'],
     ['Find the sensor display','select select select select select select down','devices sensor display zones','point'],
     ['Read the alarm count','digit-5','alarms count total','counter'],
     ['Read the sensor value','digit-2 digit-0 digit-0 digit-0 select up select select','analogue value sensor reading','reading'],
-    s.printerFitted&&['Preview device data','digit-2 digit-0 digit-1 digit-0 select select digit-0','printer dump sensor data report','device-paper'],
-    s.printerFitted&&['Preview the newest recorded event','digit-2 digit-1 select select select select select select','reprint log paper history report','event-paper'],
+    !s.printerMode&&s.printerFitted&&['Preview device data','digit-2 digit-0 digit-1 digit-0 select select digit-0','printer dump sensor data report','device-paper'],
+    !s.printerMode&&s.printerFitted&&['Preview the newest recorded event','digit-2 digit-1 select select select select select select','reprint log paper history report','event-paper'],
+    ['Find the clock editor','digit-3','set clock time date seconds','clock'],
+    ['Find the zone test prompt','digit-0 digit-0','walk zone test',s.walkZone?'walk-cancel':'walk-entry'],
+    ['Run the visual lamp test','digit-0 digit-2','LED lamps display test','lamp-test'],
+    s.printerFitted&&['Find printer control','digit-2 digit-2','normal hold disable printer','printer-control'],
+    s.schedule&&!s.walkZone&&!s.autoRunning&&['Review the automatic test prompt','digit-0 digit-3','daily weekly sensor test now','auto-confirm'],
   ],
   initialState,press,view,
 };

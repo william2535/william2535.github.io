@@ -1,3 +1,4 @@
+import {APP_VERSION} from './version.mjs?findr_release=0.47.97';
 import {verifiedPath,mainStatus,rememberSampleOrigin,labGuidePaths} from './main-menu-paths.mjs';
 import {renderMapTrainingLinks} from './training-menu-map.mjs';
 import {prepareMenuMap,searchMenuMaps,menuBreadcrumbs,menuChildren,menuNodeKind,menuCodeLabel,menuReferenceText,menuSourceLink} from './menu-map-engine.mjs?findr_release=0.47.76';
@@ -23,7 +24,7 @@ export function createMenuMapController({app,profiles,toast}) {
     if(loaded.has(id))return loaded.get(id);
     if(loading.has(id))return loading.get(id);
     const promise=(async()=>{
-      const r=await fetch('./data/menu-maps/'+encodeURIComponent(id)+'.json?findr_release=0.47.96');
+      const r=await fetch('./data/menu-maps/'+encodeURIComponent(id)+'.json?findr_release='+APP_VERSION);
       if(!r.ok)throw Error('Reference unavailable for '+(byFamily.get(id)?.title||id)+'.');
       const raw=await r.json();
       if(raw.profileId!==id)throw Error('Unexpected model reference.');

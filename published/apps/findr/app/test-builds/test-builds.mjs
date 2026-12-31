@@ -1,15 +1,15 @@
 import {register} from "../practice-labels.mjs";
-import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.96';
+import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.97';
 import {withNativePracticeAccess,nativeAccessLines} from './native-practice-access.mjs';
 import {openReport,reportFor,labGuidePath} from '../main-menu-paths.mjs';
 import {mountMx5MenuFinder,mx5FinderButton} from './mx5-menu-finder.mjs?findr_release=0.46.94';
 import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../virtual-sites.mjs?findr_release=0.46.93';
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
-import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.96';
+import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.97';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
 import {renderProtec,protecTrainers} from './protec-legacy.mjs?findr_release=0.47.92';
 import {renderVigilonPlus} from './gent-vigilon-plus.mjs?findr_release=0.47.94';
-import {trainers} from './registry.mjs?findr_release=0.47.96';
+import {trainers} from './registry.mjs?findr_release=0.47.97';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -691,7 +691,7 @@ function id2000Fascia() {
           </div>
         </div>
         <div class="id2-keys"><div class="id2-arrows" aria-label="Navigation keys">
-          ${k('up','▲','Up')}${k('left','◂','Left',true)}${k('lock','⛨','Configuration lock, recognition only',true)}${k('right','▸','Right',true)}${k('down','▼','Down')}
+          ${k('up','▲','Up')}${k('left','◂','Previous clock field')}${k('lock','⛨','Configuration lock, recognition only',true)}${k('right','▸','Next clock field')}${k('down','▼','Down')}
         </div><div class="id2-digits" aria-label="Numeric keypad">
           ${[7,8,9,4,5,6,1,2,3].map(n=>k('digit-'+n,n,String(n))).join('')}${k('select','✓','Confirm')}${k('digit-0','0')}${k('back','✗','Cancel')}
         </div></div>
@@ -706,6 +706,8 @@ function id2000Fascia() {
 }
 
 function id2000Screen(screen) {
+  if(screen.clockParts)return '<p>SETTING CLOCK</p><p>'+screen.clockParts.map((v,i)=>'<span'+(i===screen.clockField?' aria-current="true"':'')+'>'+esc(v)+'</span>'+['-','-',' ',':',':',''][i]).join('')+'</p>';
+  if(screen.lampFrame>0)return screen.lines.map(line=>'<p>'+esc(line).replaceAll(' ','&nbsp;')+'</p>').join('');
   if(screen.choices) return `<div class="id2-options">${screen.choices.map(([n,label],i)=>`<span${i===screen.pick?' aria-current="true"':''}>${n}=${esc(label)}</span>`).join('')}</div>`;
   if(screen.field) return `<p>${esc(screen.lines[0])}</p><p><span${screen.field==='date'?' aria-current="true"':''}>${esc(screen.day)}</span> <span${screen.field==='time'?' aria-current="true"':''}>${esc(screen.time)}</span></p>`;
   return screen.lines.map((line,i)=>`<p${screen.selectedRow===i?' aria-current="true"':''}>${esc(line)}${i===1&&screen.lines.length===3?' · '+esc(screen.lines[2]):''}</p>`).slice(0,2).join('');
@@ -2657,6 +2659,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       oscillator.onended=()=>{oscillator.disconnect();volume.disconnect();};
     }catch{} // visual test remains available if browser audio is disabled
   }
+  let id2LampTimer=0;
   let state = t.initialState(), lampTimeout, fermax123Timeout, sentriDisplayTimer;
   const savedPractice=t.savedPractice, practiceSite=virtualSite?t.practiceSite:null;
   let localPracticeSite=practiceSite?.snapshot();
@@ -2934,7 +2937,8 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
         <li><b>Lamp Test:</b> preview the local indications and two-line LCD. The User menu can also browse two existing fictional disablement records without making changes.</li><li><b>High Security:</b> same-type exchange is documented separately, but standalone add/remove is unverified for this 6300. No engineer codes or exchange actions are reproduced.</li>
         <li><b>Menu → Advanced Options → Display Event Log.</b> Leave counter reset at No, choose the view, then browse the newest-first list.</li>
         <li><b>Read Analogue Data</b> moves through loop, block of eight addresses, channel and time average. <b>View Text</b> alternates loop and address.</li>
-        <li>The centre square is labelled Silence Alarms on this variant. It only selects read-only screens here.</li>
+        <li><b>Isolation Menus.</b> The centre Silence Alarms key selects the next field. Use Next/Previous to change a sample address or zone. Check the conditional lists and banner. Normalise asks for confirmation before clearing the sample records.</li>
+        <li><b>Printer Menus.</b> Fit the example printer for local reports, including program matrix and delay extracts.</li>
         <li><a href="https://www.lboro.ac.uk/services/health-safety/documents/fire-alarm-panel/protec6300/" target="_blank" rel="noopener noreferrer">Installed-panel photos</a> and <a href="https://www.youtube.com/watch?v=nmRDnLCwa8A" target="_blank" rel="noopener noreferrer">6300 field footage</a> corroborate the layout. The operating manual defines selections and screens.</li>
       </ul></details>` : ''}
       ${id2 ? `<details class="mx-map" open><summary>ID2000 menu map and evidence</summary><ul class="mx-tree">
@@ -2942,7 +2946,10 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
         <li><b>2 Log/Display → 1 Events.</b> Browse fictional history with arrows. ✓ selects date, then time. With the fictional fitted printer, unchanged date/time opens the local event-range preview. It preserves original event sequence numbers and Cancel returns to the selected event.</li>
         <li><b>2 Log/Display → 0 Devices → 0 Display.</b> Select Sensor or Module and a sample zone. Select a device to display its sample percentage.</li>
         <li><b>2 Log/Display → 0 Devices → 1 Full Printer Dump.</b> With the fictional fitted printer, choose Sensor or Module and a zone or value filter; read the resulting paper preview with arrows. No actual printer, device changes or export.</li>
-        <li><b>5 Alarm Count.</b> Fictional count. Printer Control and all other unsupported numbered functions remain recognition only.</li>
+        <li><b>0 Test → 2 Lamps.</b> Watch the silent lamp rows and display bars. For 3 Automatic test NOW, first choose the Daily or Weekly FINDR example.</li>
+        <li><b>2 Log/Display → 2 Printer Control.</b> Choose Hold to keep report data in the sample queue. Normal releases the rows. Disable discards the print data only.</li>
+        <li><b>3 Set Clock.</b> Use Left/Right to move from seconds. Up/Down changes the sample value. Confirm saves the display. Cancel restores it.</li>
+        <li><b>5 Alarm Count.</b> Read the fictional count.</li>
         <li><a href="https://www.notifier.es/documentacion/notifier/manualesobs/MIDT180.pdf#page=1" target="_blank" rel="noopener noreferrer">Manufacturer ID2000 cabinet photograph</a>. UK labels and navigation use the Issue 4 manual. ID2002 field test footage does not verify this menu.</li>
       </ul></details>` : ''}
       ${twin ? `<details class="mx-map" open><summary>Original TWINFLEXpro menu map and evidence</summary><ul class="mx-tree">
@@ -3527,8 +3534,15 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       },p61?5000:1500);
       else if(!screen.lampPreview&&protecLampTimer){clearTimeout(protecLampTimer);protecLampTimer=0;}
     }
-    if(id2) for(const lamp of content.querySelectorAll('[data-id2-lamp]')){
-      lamp.dataset.active=String(Boolean(indicators.find(item=>item.label===lamp.dataset.id2Lamp)?.active));
+    if(id2){
+      for(const lamp of content.querySelectorAll('[data-id2-lamp]'))
+        lamp.dataset.active=String(Boolean(indicators.find(item=>item.label===lamp.dataset.id2Lamp)?.active));
+      for(const key of ['left','right'])content.querySelector('.id2-arrows [data-key="'+key+'"]').disabled=state.screen!=='clock';
+      if(screen.lampFrame!==undefined&&!id2LampTimer)id2LampTimer=setTimeout(()=>{
+        id2LampTimer=0;if(!lcd.isConnected)return;
+        state=t.press(state,'tick-lamp');paint();
+      },screen.lampFrame===0?1000:450);
+      else if(screen.lampFrame===undefined&&id2LampTimer){clearTimeout(id2LampTimer);id2LampTimer=0;}
     }
     if(twin){
       for(const lamp of content.querySelectorAll('[data-tf-lamp]')){
@@ -4459,7 +4473,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
   });
   if(id2)content.querySelector('.id2-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||(event.key==='Enter'&&event.target.closest('button')))return;
-    const physical={ArrowUp:'up',ArrowDown:'down',Escape:'back',Enter:'select'}[event.key]
+    const physical={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Escape:'back',Enter:'select'}[event.key]
       ||(/^[0-9]$/.test(event.key)?'digit-'+event.key:'');
     if(physical){event.preventDefault();state=panelPress(physical);paint();}
   });
