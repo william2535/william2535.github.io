@@ -6,7 +6,7 @@
     const skip = intro?.querySelector('[data-intro-skip]');
     const stage = intro?.querySelector('.jobs-drawing');
     if (!intro || !app || !skip || !stage) return;
-    if (location.hash.startsWith('#quote=')) return;
+    if (location.hash.startsWith('#quote=') || location.hash.startsWith('#jobs-nearby=') || document.documentElement.dataset.jobsNearby) return;
     if (new URLSearchParams(location.search).get('demo') === 'zone-sketch') return;
     const status = value => { intro.dataset.introStatus = value; };
     status('controller-loaded');

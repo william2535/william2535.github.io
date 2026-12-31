@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "version": "1.8.67",
-  "buildId": "df8472c740c519048602",
-  "cacheId": "5d10b47249bc71a09169",
-  "cacheName": "jobs-v3-5d10b47249bc71a09169",
+  "version": "1.8.68",
+  "buildId": "bb4abc3302f842f2dd7e",
+  "cacheId": "51d9f4b3ae8c654ceec1",
+  "cacheName": "jobs-v3-51d9f4b3ae8c654ceec1",
   "files": [
     {
       "path": "appearance-init.js",
@@ -41,8 +41,8 @@
       "bytes": 201041
     },
     {
-      "path": "assets/index.es-cSYpNh6M.js",
-      "sha256": "af05586f03bedc853a3beacd4359530c163297a73dfad2f4d8a42f61fb2c05c9",
+      "path": "assets/index.es-B9npPAkf.js",
+      "sha256": "e13572fba7c630c79598ec24f8dbf9eb2461cb334b893cf9a6314b93a44cd6fb",
       "bytes": 159162
     },
     {
@@ -56,14 +56,14 @@
       "bytes": 357902
     },
     {
-      "path": "assets/main-BLCpLnOH.css",
-      "sha256": "c0079d27b89931325f24212c9bb690961185b853a8e209e0f09a3459ac1748c1",
-      "bytes": 625839
+      "path": "assets/main-7otsUHzc.css",
+      "sha256": "cfec4adc619099634a16655f15f2544f00b7e5481da984aa3f35fb6dbcd688a5",
+      "bytes": 626830
     },
     {
-      "path": "assets/main-DqGmjPot.js",
-      "sha256": "209a9351b67ba1cbb17f3ce4d31e205a4722332a5dc811807108dfe251fcd871",
-      "bytes": 3350081
+      "path": "assets/main-B0ssQQle.js",
+      "sha256": "9c2efec0607427ad78206ceb98f4966801d37cac6eaecade04d2b2c9f599547c",
+      "bytes": 3360573
     },
     {
       "path": "assets/menvier-mseries-CyoqipPJ.json",
@@ -71,8 +71,8 @@
       "bytes": 431202
     },
     {
-      "path": "assets/office-practice-CZxsrAFi.js",
-      "sha256": "46a34481e61ce66b65eb1e373a1fa4af6b9484bf9b83aa5e9fc8cb0592ca1320",
+      "path": "assets/office-practice-DC34yvY9.js",
+      "sha256": "ef5ecbe6a40691dd63c902916d18712b9e6108c1643430de2b74c2ec1351d97b",
       "bytes": 14352
     },
     {
@@ -116,8 +116,8 @@
       "bytes": 404848
     },
     {
-      "path": "assets/toolbox-DUAFN7Ua.js",
-      "sha256": "9b556a8f4d81c75cb996b8ada9de98d8c9f30e2c6c77fa475d36704ffdb5b1e1",
+      "path": "assets/toolbox-lqXs7o-X.js",
+      "sha256": "a4842ff853c0c580e993ad50997e242e6a1214d85ec4779201d2c4f7dc4c3ea0",
       "bytes": 403521
     },
     {
@@ -397,7 +397,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "ca2e8b2fe0be0e6b7037f27c51fdebacf1c1361c6bb74247c8aa2e2195a25330",
+      "sha256": "35c2f1f1509d5652a642d27416f3b5c92506436c89f1baae96242418d7a29e09",
       "bytes": 3458
     },
     {
@@ -417,8 +417,8 @@
     },
     {
       "path": "jobs-intro.js",
-      "sha256": "a351b188f380f8b96a4117827b76df81baa5497152ff45f8a3e2c7e36d91ed13",
-      "bytes": 25295
+      "sha256": "c9534c99db4e0325364c7bbb586005a6a08519b259d0d7466f36ff079ff42e3a",
+      "bytes": 25387
     },
     {
       "path": "jobs-logo.webp",
