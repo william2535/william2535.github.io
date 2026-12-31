@@ -52,7 +52,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 11
+          "pdfPage": 11,
+          "printedPage": "8"
         }
       ]
     },
@@ -69,7 +70,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 32
+          "pdfPage": 32,
+          "printedPage": "29"
         }
       ],
       "code": "2",
@@ -88,7 +90,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 39
+          "pdfPage": 39,
+          "printedPage": "36"
         }
       ],
       "code": "1",
@@ -107,7 +110,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 39
+          "pdfPage": 39,
+          "printedPage": "36"
         }
       ]
     },
@@ -124,7 +128,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 33
+          "pdfPage": 33,
+          "printedPage": "30"
         }
       ],
       "code": "0",
@@ -143,7 +148,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 33
+          "pdfPage": 33,
+          "printedPage": "30"
         }
       ],
       "code": "0",
@@ -162,7 +168,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 33
+          "pdfPage": 33,
+          "printedPage": "30"
         }
       ],
       "code": "0",
@@ -181,7 +188,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 33
+          "pdfPage": 33,
+          "printedPage": "30"
         }
       ],
       "code": "1",
@@ -200,7 +208,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 17
+          "pdfPage": 17,
+          "printedPage": "14"
         }
       ],
       "code": "0",
@@ -219,7 +228,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 19
+          "pdfPage": 19,
+          "printedPage": "16"
         }
       ],
       "code": "0",
@@ -238,9 +248,236 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 20
+          "pdfPage": 20,
+          "printedPage": "17"
         }
       ]
+    },
+    {
+      "id": "full-printer-dump",
+      "parentId": "devices",
+      "label": "Full Printer Dump",
+      "kind": "menu",
+      "order": 12,
+      "summary": "Optional fitted-printer fixture opens a local read-only paper preview, not a real printer job.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · fictional fitted printer",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 37,
+          "printedPage": "34"
+        }
+      ],
+      "code": "1",
+      "codeType": "local"
+    },
+    {
+      "id": "print-sensors",
+      "parentId": "full-printer-dump",
+      "label": "Sensor report",
+      "kind": "selection",
+      "order": 13,
+      "summary": "Choose only the existing fictional sensor records.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · fictional fitted printer",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 37,
+          "printedPage": "34"
+        }
+      ],
+      "code": "0",
+      "codeType": "local"
+    },
+    {
+      "id": "print-modules",
+      "parentId": "full-printer-dump",
+      "label": "Module report",
+      "kind": "selection",
+      "order": 14,
+      "summary": "Choose only existing fictional module records.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · fictional fitted printer",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 37,
+          "printedPage": "34"
+        }
+      ],
+      "code": "1",
+      "codeType": "local"
+    },
+    {
+      "id": "print-zone",
+      "parentId": "full-printer-dump",
+      "label": "Zone selection",
+      "kind": "selection",
+      "order": 15,
+      "summary": "Preview one sample zone or all zones; value threshold is available only for all zones.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · fictional fitted printer",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 37,
+          "printedPage": "34"
+        }
+      ]
+    },
+    {
+      "id": "print-threshold",
+      "parentId": "print-zone",
+      "label": "Print only if value above (%)",
+      "kind": "selection",
+      "order": 16,
+      "summary": "All-zones local report filter; no detector values are changed.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · fictional fitted printer",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 37,
+          "printedPage": "34"
+        }
+      ]
+    },
+    {
+      "id": "print-archived-status",
+      "parentId": "print-threshold",
+      "label": "Recorded-status filter",
+      "kind": "selection",
+      "order": 17,
+      "summary": "For all values only, browse all sample rows or archived disabled-status rows. No state changes.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · fictional fitted printer",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "35"
+        }
+      ]
+    },
+    {
+      "id": "device-preview",
+      "parentId": "full-printer-dump",
+      "label": "Device data paper preview",
+      "kind": "status",
+      "order": 18,
+      "summary": "Browse the resulting fictional records with arrows; Cancel returns to panel status.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · fictional fitted printer",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "35"
+        }
+      ]
+    },
+    {
+      "id": "event-reprint-confirm",
+      "parentId": "events",
+      "label": "Re-print log from this point",
+      "kind": "selection",
+      "order": 19,
+      "summary": "With the printer fixture fitted, unchanged search date/time offers a read-only preview from the selected event.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · fictional fitted printer",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 40,
+          "printedPage": "37"
+        }
+      ]
+    },
+    {
+      "id": "event-reprint-end",
+      "parentId": "event-reprint-confirm",
+      "label": "Re-print log up to when",
+      "kind": "selection",
+      "order": 20,
+      "summary": "Choose an end date and hour after the final desired event.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · fictional fitted printer",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 40,
+          "printedPage": "37"
+        }
+      ]
+    },
+    {
+      "id": "event-preview",
+      "parentId": "event-reprint-end",
+      "label": "Event range paper preview",
+      "kind": "status",
+      "order": 21,
+      "summary": "Browse selected archived records with retained sequence numbers; Cancel returns to the original event.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · fictional fitted printer",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 40,
+          "printedPage": "37"
+        }
+      ]
+    },
+    {
+      "id": "alarm-count",
+      "parentId": "top",
+      "label": "Alarm Count",
+      "kind": "status",
+      "order": 22,
+      "summary": "Read the fictional total only; no reset or alteration.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 11,
+          "printedPage": "8"
+        }
+      ],
+      "code": "5",
+      "codeType": "local"
+    },
+    {
+      "id": "printer-control",
+      "parentId": "log-display",
+      "label": "Printer Control",
+      "kind": "menu",
+      "order": 23,
+      "summary": "Recognition only: the label is documented but no printer configuration is simulated.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Level 2 · fictional fitted printer",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 40,
+          "printedPage": "37"
+        }
+      ],
+      "code": "2",
+      "codeType": "local"
     }
   ],
   "coverage": {
@@ -256,12 +493,25 @@
       "Module",
       "Test",
       "Zone",
-      "Cancel test mode"
+      "Cancel test mode",
+      "Full Printer Dump",
+      "Sensor report",
+      "Module report",
+      "Zone selection",
+      "Print only if value above (%)",
+      "Recorded-status filter",
+      "Device data paper preview",
+      "Re-print log from this point",
+      "Re-print log up to when",
+      "Event range paper preview",
+      "Alarm Count",
+      "Printer Control"
     ],
     "excludedAreas": [
-      "Unverified variants and functions outside this fictional practice scope."
+      "Unverified variants and functions outside this fictional practice scope.",
+      "Physical printing, live device logging, printer configuration, output actions, real credentials and changes to installations."
     ],
-    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+    "confidence": "Issue 4 physical PDF pp.11, 32–34 and 37–40 verified; synthetic local read-only reports. No hardware test."
   },
   "gaps": []
 }

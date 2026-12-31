@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "profileId": "hikvision-ids7208hqhi-k2-4s",
   "title": "Hikvision iDS-7208HQHI-K2/4S",
-  "baseline": "UD25801B · V4.28.000 §4.2.2",
-  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "baseline": "UD25801B · V4.28.000 §§4.2.2, 4.2.4",
+  "scope": "Exact model, local Normal Playback and Custom Search in the offline trainer. Generated samples only.",
   "panelModels": [
     "Hikvision iDS-7208HQHI-K2/4S"
   ],
@@ -13,8 +13,15 @@
       "id": "manual",
       "title": "Hikvision iDS-7208HQHI-K2/4S operating documentation",
       "publisher": "Hikvision",
-      "edition": "UD25801B · V4.28.000 §4.2.2",
+      "edition": "UD25801B · V4.28.000 §§4.2.2, 4.2.4",
       "url": "https://www.hikvision.com/content/dam/hikvision/products/S000000001/S000000132/S000000133/S000000134/OFR000180/M000005750/User_Manual/UD25801B_Baseline_User-Manual-of-Turbo-HD-Digital-Video-Recorder_V4.28.000_20211012.pdf"
+    },
+    {
+      "id": "manual-copy",
+      "title": "Hikvision UD25801B manufacturer manual (archived copy)",
+      "publisher": "Hikvision",
+      "edition": "V4.28.000 · 12 Oct 2021",
+      "url": "https://www.security-systems.nl/wp-content/uploads/downloads/UD25801B_Baseline_User-Manual-of-Turbo-HD-Digital-Video-Recorder_V4.28.000_20211012-%281%29_manuals.pdf"
     }
   ],
   "numbering": {
@@ -26,15 +33,23 @@
   "navigation": [
     {
       "keys": "Playback, camera list and calendar",
-      "action": "Browse the supported options or sample records."
+      "action": "Choose one or several fictional cameras and a sample date."
     },
     {
       "keys": "Tap a marked sample time",
-      "action": "Open the supported option."
+      "action": "Move the shared playhead to a sample recording."
     },
     {
-      "keys": "Local demo home",
-      "action": "Return from the current menu."
+      "keys": "Playback toolbar",
+      "action": "Play or pause the drawings, change training speed or step at a sample second."
+    },
+    {
+      "keys": "Custom Search → Search",
+      "action": "Filter fictional recording files by time and event type; select a returned file."
+    },
+    {
+      "keys": "Back",
+      "action": "Return from file playback to results, results to conditions, conditions to normal playback."
     }
   ],
   "nodes": [
@@ -52,7 +67,7 @@
       "access": "Operator · offline practice",
       "sourceRefs": [
         {
-          "sourceId": "manual",
+          "sourceId": "manual-copy",
           "pdfPage": 64
         }
       ]
@@ -69,7 +84,7 @@
       "access": "Operator · offline practice",
       "sourceRefs": [
         {
-          "sourceId": "manual",
+          "sourceId": "manual-copy",
           "pdfPage": 64
         }
       ]
@@ -80,13 +95,13 @@
       "label": "Camera",
       "kind": "selection",
       "order": 3,
-      "summary": "Select a sample channel and see which times have recordings.",
+      "summary": "Select the main and optional additional cameras; all preview panes share the same playback time.",
       "aliases": [],
       "simulationStatus": "implemented",
       "access": "Operator · offline practice",
       "sourceRefs": [
         {
-          "sourceId": "manual",
+          "sourceId": "manual-copy",
           "pdfPage": 64
         }
       ]
@@ -97,14 +112,118 @@
       "label": "Playback timeline",
       "kind": "selection",
       "order": 4,
-      "summary": "Tap the sample timeline to compare marked recordings and gaps.",
+      "summary": "Seek on the practice timebar; recorded ranges are shown for all selected sample cameras and gaps contain no generated frames.",
       "aliases": [],
       "simulationStatus": "implemented",
       "access": "Operator · offline practice",
       "sourceRefs": [
         {
-          "sourceId": "manual",
+          "sourceId": "manual-copy",
           "pdfPage": 64
+        }
+      ]
+    },
+    {
+      "id": "toolbar",
+      "parentId": "playback",
+      "label": "Playback toolbar",
+      "kind": "menu",
+      "order": 5,
+      "summary": "Play or pause synthetic preview, change speed in a 1×–8× training subset, or step the demo playhead by a sample second.",
+      "aliases": [
+        "play pause",
+        "playback speed"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual-copy",
+          "pdfPage": 64
+        }
+      ]
+    },
+    {
+      "id": "play-pause",
+      "parentId": "toolbar",
+      "label": "Play / Pause",
+      "kind": "action",
+      "order": 6,
+      "summary": "Start or pause the synthetic drawings in recorded time; playback stops at a gap.",
+      "aliases": [
+        "play",
+        "pause"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual-copy",
+          "pdfPage": 64
+        }
+      ]
+    },
+    {
+      "id": "custom-search",
+      "parentId": "playback",
+      "label": "Custom Search",
+      "kind": "menu",
+      "order": 7,
+      "summary": "Filter sample recording records by time and event type for the selected date and cameras.",
+      "aliases": [
+        "custom search",
+        "search recording"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual-copy",
+          "pdfPage": 65
+        },
+        {
+          "sourceId": "manual-copy",
+          "pdfPage": 66
+        }
+      ]
+    },
+    {
+      "id": "custom-results",
+      "parentId": "custom-search",
+      "label": "Custom Searched Video Files",
+      "kind": "selection",
+      "order": 8,
+      "summary": "Show matching fictional files; select a returned row to open a sample playback view, or return to the conditions.",
+      "aliases": [
+        "search results",
+        "recording file"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual-copy",
+          "pdfPage": 66
+        }
+      ]
+    },
+    {
+      "id": "custom-result-playback",
+      "parentId": "custom-results",
+      "label": "Play selected file",
+      "kind": "action",
+      "order": 9,
+      "summary": "Preview the selected fictional file at its known sample start. Back preserves the returned result list.",
+      "aliases": [
+        "play result",
+        "video file"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual-copy",
+          "pdfPage": 66
         }
       ]
     }
@@ -115,12 +234,20 @@
       "Playback",
       "Date",
       "Camera",
-      "Playback timeline"
+      "Playback timeline",
+      "Playback toolbar",
+      "Play / Pause",
+      "Custom Search",
+      "Custom Searched Video Files",
+      "Play selected file"
     ],
     "excludedAreas": [
-      "Unverified variants and functions outside this fictional practice scope."
+      "Smart detection, tag editing, sub-periods, log and external files, stream configuration, recording controls, export, live connectivity and other firmware are not simulated.",
+      "Normal playback speed beyond the small training subset is not represented."
     ],
-    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+    "confidence": "Manufacturer UD25801B model list and manual screenshots checked in archived copy; no actual DVR or hardware test."
   },
-  "gaps": []
+  "gaps": [
+    "Smart/important playback, tag editing, sub-periods, log-file playback and external files are outside this verified training scope."
+  ]
 }

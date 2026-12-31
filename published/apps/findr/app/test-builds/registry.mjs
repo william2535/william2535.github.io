@@ -4,7 +4,7 @@ import {trainer as id3000} from './notifier-id3000.mjs?findr_release=0.47.87';
 import {trainer as veritas} from './veritas-r8.mjs?findr_release=0.47.0';
 import {trainer as menvier} from './menvier-ts510.mjs?findr_release=0.47.91';
 import {trainer as euroMini} from './pyronix-euro-mini.mjs?findr_release=0.47.2';
-import {trainer as id2000} from './notifier-id2000.mjs?findr_release=0.46.97';
+import {trainer as id2000} from './notifier-id2000.mjs?findr_release=0.47.95';
 import {trainer as i9851} from './scantronic-9851.mjs?findr_release=0.47.93';
 import {trainer as mxpro4} from './mxpro4-standalone.mjs?findr_release=0.47.93';
 import {trainer as kentec} from './kentec-sigma-cpa.mjs?findr_release=0.46.98';
@@ -44,7 +44,7 @@ import {trainer as simplex105} from './simplex-4100es.mjs?findr_release=0.43.173
 
 import {trainer as axis106} from './axis-a1001.mjs?findr_release=0.47.0';
 
-import {trainer as hik107} from './hikvision-ids7208hqhi-k2-4s.mjs?findr_release=0.47.4';
+import {trainer as hik107} from './hikvision-ids7208hqhi-k2-4s.mjs?findr_release=0.47.95';
 
 import {trainer as hoch108} from './hochiki-firenet-plus.mjs?findr_release=0.47.89';
 

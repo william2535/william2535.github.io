@@ -86,7 +86,12 @@ export const benchB={
  ],
  'hikvision-ids7208hqhi-k2-4s':[
   ['Open playback','playback','date camera timeline'],
-  ['Find the first recording','playback clip-0','sample video playback clip']
+  ['Find the first recording','playback clip-0','sample video playback clip'],
+  ['Compare two camera views','playback toggle-channel:2 clip-0','simultaneous multi camera playback'],
+  ['Start sample playback','playback clip-0 toggle-play','play pause recording toolbar'],
+  ['Change playback speed','playback clip-0 faster','faster slow playback speed toolbar'],
+  ['Search for a video file','playback custom-search search result:1-0','custom search time file results recording'],
+  ['Return to the search results','playback custom-search search result:1-0 back','back return custom search results']
  ],
  'hkc-securewave-10270-touch':[
   ['Read the user log','yes','history events']

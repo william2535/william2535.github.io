@@ -1,15 +1,15 @@
 import {register} from "../practice-labels.mjs";
-import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.94';
+import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.95';
 import {withNativePracticeAccess,nativeAccessLines} from './native-practice-access.mjs';
 import {openReport,reportFor} from '../main-menu-paths.mjs';
 import {mountMx5MenuFinder,mx5FinderButton} from './mx5-menu-finder.mjs?findr_release=0.46.94';
 import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../virtual-sites.mjs?findr_release=0.46.93';
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
-import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.94';
+import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.95';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
 import {renderProtec,protecTrainers} from './protec-legacy.mjs?findr_release=0.47.92';
 import {renderVigilonPlus} from './gent-vigilon-plus.mjs?findr_release=0.47.94';
-import {trainers} from './registry.mjs?findr_release=0.47.94';
+import {trainers} from './registry.mjs?findr_release=0.47.95';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -2217,15 +2217,30 @@ function hik107Fascia(){
   </div><ul class="leds" role="list" aria-label="Simulated indicators" hidden></ul>`;
 }
 function hik107Screen(state,s){
-  const btn=(key,label,selected=false)=>`<button type="button" data-key="${key}"${selected?' aria-current="true"':''}>${esc(label)}</button>`;
-  const nav=`<nav aria-label="DVR views">${btn('home','Local DVR demo',state.page==='home')}${btn('playback','Playback',state.page==='playback')}</nav>`;
+  const btn=(key,label,selected=false,disabled=false)=>`<button type="button" data-key="${esc(key)}"${selected?' aria-current="true"':''}${disabled?' disabled':''}>${esc(label)}</button>`;
+  const nav=`<nav aria-label="DVR views">${btn('home','Local DVR demo',state.page==='home')}${btn('playback','Playback',state.page==='playback')}${state.page!=='home'?btn('back','Back'):''}</nav>`;
   if(state.page==='home')return nav+`<section class="hik107-standby"><h2>Local DVR demo</h2><p>Open Playback to browse synthetic examples.</p></section>`;
-  const select=(key,values,label)=>`<label>${esc(label)}<select data-hik107-field="${key}">${values.map(([id,name])=>`<option value="${esc(id)}"${state[key]===id?' selected':''}>${esc(name)}</option>`).join('')}</select></label>`;
-  const pose=15+((state.minute*13)%68);
-  const shade={1:'#263951',2:'#264752',3:'#34405f'}[state.channel]||'#263951';
-  const ranges=s.segments.map(r=>`<i style="inset-inline-start:${(r.start-600)*100/60}%;width:${(r.stop-r.start)*100/60}%"></i>`).join('');
-  const frame=s.hasFrame?`<svg viewBox="0 0 160 82" aria-hidden="true"><path fill="${shade}" d="M0 0h160v82H0z"/><path fill="#41556d" d="M72 26h34v32H72z"/><path fill="#34455c" d="m0 76 72-22h34l54 22v6H0z"/><path fill="#182b46" d="m0 0 72 26v28L0 76zm160 0-54 26v28l54 22z"/><path fill="#617080" d="M${pose} 60h15v9h-15z"/></svg><span>Synthetic preview frame</span>`:'<span>No sample recording at this time</span>';
-  return nav+`<section class="hik107-playback"><h2>Playback</h2><div class="hik107-pickers">${select('channel',s.channels,'Camera')}${select('day',s.days,'Date')}</div><div class="hik107-preview" role="status">${frame}<time>${esc(s.at)}</time></div><div class="hik107-timeline"><label>Practice timeline <input type="range" min="600" max="660" step="1" value="${state.minute}" aria-valuetext="${esc(s.at)}" data-hik107-field="minute"></label><div class="hik107-timebar" aria-hidden="true">${ranges}</div><div aria-label="Fictional recording ranges">${s.segments.map((r,i)=>btn('clip-'+i,r.label,state.minute>=r.start&&state.minute<=r.stop)).join('')||'<small>No sample recordings for this date and camera.</small>'}</div></div></section>`;
+  const select=(key,values,label,value)=>`<label>${esc(label)}<select data-hik107-field="${key}">${values.map(([id,name])=>`<option value="${esc(id)}"${String(value)===String(id)?' selected':''}>${esc(name)}</option>`).join('')}</select></label>`;
+  const picker=`<div class="hik107-pickers">${select('channel',s.channels,'Camera',state.channel)}${select('day',s.days,'Date',state.day)}<div class="hik107-extra"><b>Also play</b><div role="group" aria-label="Additional sample cameras">${s.channels.filter(([id])=>id!==state.channel).map(([id])=>`<button type="button" data-key="toggle-channel:${esc(id)}" aria-pressed="${state.extra.includes(id)}">CH${esc(id)}</button>`).join('')}</div></div></div>`;
+  const times=Array.from({length:13},(_,i)=>{const m=600+5*i;return [m,String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')];});
+  const timeLabel=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+  if(state.page==='custom-search')return nav+`<section class="hik107-search"><h2>Custom Search</h2>${picker}<div class="hik107-pickers hik107-criteria">${select('filter-from',times,'Time from',s.filter.from)}${select('filter-to',times,'Time to',s.filter.to)}${select('filter-event',s.types,'Event Type',s.filter.event)}<p>File Status: All (sample records)</p></div><div class="hik107-toolbar">${btn('empty-conditions','Empty Conditions')}${btn('search','Search')}</div></section>`;
+  if(state.page==='search-results')return nav+`<section class="hik107-results"><h2>Custom Searched Video Files</h2><p role="status">${esc(s.searchError||s.lines[0])}</p><div class="hik107-result-grid">${s.searchRows.map(row=>btn('result:'+row.id,'▶ CH'+row.channel+' · '+timeLabel(row.start)+' – '+timeLabel(row.stop)+(row.type==='all'?'':row.type==='motion'?' · Motion example':' · Alarm example'))).join('')||'<p>No matching sample recording.</p>'}</div></section>`;
+  const frameFor=c=>{
+    const pose=15+((state.minute*13+state.second*3+Number(c.id)*9)%68);
+    const shade={1:'#263951',2:'#264752',3:'#34405f'}[c.id]||'#263951';
+    const frame=c.hasFrame?`<svg viewBox="0 0 160 82" aria-hidden="true"><path fill="${shade}" d="M0 0h160v82H0z"/><path fill="#41556d" d="M72 26h34v32H72z"/><path fill="#34455c" d="m0 76 72-22h34l54 22v6H0z"/><path fill="#182b46" d="m0 0 72 26v28L0 76zm160 0-54 26v28l54 22z"/><path fill="#617080" d="M${pose} 60h15v9h-15z"/></svg><span>Synthetic preview frame</span>`:'<span>No sample recording at this time</span>';
+    return `<figure class="hik107-preview" data-hik-channel="${esc(c.id)}" data-hik-recorded="${c.hasFrame}"><figcaption>${esc(c.label)}</figcaption>${frame}<time>${esc(s.time)}</time></figure>`;
+  };
+  const toolbar=`<div class="hik107-toolbar" role="group" aria-label="Playback controls">${btn('step-back','‹ 1s')}${btn('toggle-play',s.playing?'Pause':'Play',s.playing,!s.hasFrame)}${btn('step-forward','1s ›')}${btn('slower','Slower',false,s.speed===1)}<output>${esc(s.speed)}×</output>${btn('faster','Faster',false,s.speed===8)}</div>`;
+  const preview=`<div class="hik107-previews${s.cameraViews.length>1?' multi':''}" aria-label="Generated sample camera views">${s.cameraViews.map(frameFor).join('')}</div>`;
+  if(state.page==='result-playback')return nav+`<section class="hik107-result-player"><h2>Playback · Search result</h2>${preview}<p>Sample file: CH${esc(s.selectedResult?.channel||'')} · ${esc(timeLabel(s.selectedResult?.start||600))} – ${esc(timeLabel(s.selectedResult?.stop||600))}</p>${toolbar}</section>`;
+  const tickRanges=s.segments.map(r=>`<i style="inset-inline-start:${(r.start-600)*100/60}%;width:${(r.stop-r.start)*100/60}%"></i>`).join('');
+  const groups=s.selected.map(id=>{
+    const ranges=s.allRanges.filter(r=>r.id===id);
+    return `<div class="hik107-range-row"><b>CH${esc(id)}</b><div class="hik107-timebar" aria-hidden="true">${id===state.channel?tickRanges:ranges.map(r=>`<i style="inset-inline-start:${(r.start-600)*100/60}%;width:${(r.stop-r.start)*100/60}%"></i>`).join('')}</div><div>${ranges.map((r,i)=>btn(id===state.channel?'clip-'+i:r.key,r.label,state.minute>=r.start&&state.minute<=r.stop)).join('')||'<small>No sample recordings for this date and camera.</small>'}</div></div>`;
+  }).join('');
+  return nav+`<section class="hik107-playback"><h2>Playback · Normal</h2>${picker}${preview}<div class="hik107-timeline"><label>Practice timeline <input type="range" min="600" max="660" step="1" value="${state.minute}" aria-valuetext="${esc(s.time)}" data-hik107-field="minute"></label>${groups}${toolbar}${btn('custom-search','Custom Search')}</div></section>`;
 }
 
 function axis106Fascia(){
@@ -2850,9 +2865,10 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       </ul></details>` : ''}
       ${id2 ? `<details class="mx-map" open><summary>ID2000 menu map and evidence</summary><ul class="mx-tree">
         <li><b>User → 0 Test → 0 Zone.</b> Enter the fictional zone and confirm. To end, press ×, then 0 Test → 0 Zone and confirm CANCEL TEST MODE. Engineer device enrolment/removal is not verified for this model.</li>
-        <li><b>2 Log/Display → 1 Events.</b> Browse fictional history with arrows. ✓ selects date, then time.</li>
+        <li><b>2 Log/Display → 1 Events.</b> Browse fictional history with arrows. ✓ selects date, then time. With the fictional fitted printer, unchanged date/time opens the local event-range preview. It preserves original event sequence numbers and Cancel returns to the selected event.</li>
         <li><b>2 Log/Display → 0 Devices → 0 Display.</b> Select Sensor or Module and a sample zone. Select a device to display its sample percentage.</li>
-        <li><b>5 Alarm Count.</b> Fictional count. All other numbered top-level functions are labels for recognition only.</li>
+        <li><b>2 Log/Display → 0 Devices → 1 Full Printer Dump.</b> With the fictional fitted printer, choose Sensor or Module and a zone or value filter; read the resulting paper preview with arrows. No actual printer, device changes or export.</li>
+        <li><b>5 Alarm Count.</b> Fictional count. Printer Control and all other unsupported numbered functions remain recognition only.</li>
         <li><a href="https://www.notifier.es/documentacion/notifier/manualesobs/MIDT180.pdf#page=1" target="_blank" rel="noopener noreferrer">Manufacturer ID2000 cabinet photograph</a>. UK labels and navigation use the Issue 4 manual. ID2002 field test footage does not verify this menu.</li>
       </ul></details>` : ''}
       ${twin ? `<details class="mx-map" open><summary>Original TWINFLEXpro menu map and evidence</summary><ul class="mx-tree">
@@ -4248,7 +4264,16 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
   if(hk107)content.querySelector('.hik107-case').addEventListener('change',event=>{
     const field=event.target.dataset.hik107Field;
     if(field==='day'||field==='channel'||field==='minute'){state=t.press(state,'pick-'+field+':'+event.target.value);paint();}
+    else if(['filter-from','filter-to','filter-event'].includes(field)){state=t.press(state,field+':'+event.target.value);paint();}
   });
+  if(hk107){
+    const hikClock=setInterval(()=>{
+      if(!lcd.isConnected){clearInterval(hikClock);return;}
+      if(document.hidden||!state.playing)return;
+      const next=t.press(state,'playback-tick');
+      if(next!==state){state=next;paint();}
+    },1000);
+  }
   if(ax106)content.querySelector('.axis106-case').addEventListener('change',event=>{
     const field=event.target.dataset.axis106Field;
     if(field==='door'||field==='topic'){state=t.press(state,'filter-'+field+':'+event.target.value);paint();}

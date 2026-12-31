@@ -1,4 +1,4 @@
-import {APP_VERSION,isNewerRelease} from './version.mjs?findr_release=0.47.94';
+import {APP_VERSION,isNewerRelease} from './version.mjs?findr_release=0.47.95';
 import {APP_BASE_PATH} from './deployment-config.mjs';
 
 // Chromium can allow an outgoing worker five minutes to finish its requests.
