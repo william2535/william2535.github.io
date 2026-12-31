@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>Zone Sketch by Will Flood v0.76 — Fire &amp; Security Field Workspace</title>
-<meta name="app-version" content="0.75">
+<title>Zone Sketch by Will Flood v0.77 — Fire &amp; Security Field Workspace</title>
+<meta name="app-version" content="0.77">
 <meta name="theme-color" content="#10263d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -321,7 +321,7 @@ body.reduceMotion *,body.reduceMotion *::before,body.reduceMotion *::after{anima
 #projectsHome .creatorLine{color:#9db9cc;font-size:10px;line-height:1.5}
 #projectsHome .creatorLine strong{color:#e7f5ff}
 #projectsHome .homeHeroBadge{border:1px solid #396348;border-radius:8px;background:linear-gradient(135deg,#9bff3f0a,#06111d);padding:20px;backdrop-filter:none}
-#projectsHome .homeHeroBadge:before{content:'BETA · v0.76';background:#9bff3f16;border:1px solid #9bff3f55;border-radius:4px;color:var(--home-lime);padding:6px 9px;font:700 10px ui-monospace,SFMono-Regular,Consolas,monospace}
+#projectsHome .homeHeroBadge:before{content:'BETA · v0.77';background:#9bff3f16;border:1px solid #9bff3f55;border-radius:4px;color:var(--home-lime);padding:6px 9px;font:700 10px ui-monospace,SFMono-Regular,Consolas,monospace}
 #projectsHome .homeHeroBadge strong{font-size:15px;margin-top:3px;color:#e7f5ff}
 #projectsHome .homeHeroBadge small{color:#b5cbd7;font-size:12px;line-height:1.7}
 #projectsHome .workflowTrack{gap:8px;margin-top:22px}
@@ -3720,20 +3720,83 @@ dialog[data-task-rail=folded] .zsTaskRailFold::before{content:'Tools';font-size:
 #cbOpeningsBody{padding:15px 18px 22px;display:grid;gap:10px}#cbOpeningsBody p{margin:0;line-height:1.4}.cbOpeningsHint{font-size:13px;color:#526b7a}.cbOpeningCounts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.cbOpeningCount{border:1px solid #d7e2ea;background:white;border-radius:12px;padding:7px;text-align:center}.cbOpeningCount strong{display:block;font-size:18px}.cbOpeningCount small{font-size:10px;white-space:normal}.cbOpeningRow{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:10px;text-align:left;background:white;color:#15334a;border:1px solid #d4e2eb;border-radius:12px;touch-action:manipulation}.cbOpeningDot{display:grid;place-items:center;width:31px;height:31px;flex:none;border:2px solid currentColor;border-radius:50%;font-size:18px;font-weight:800}.cbOpeningRow.planned .cbOpeningDot,.cbOpeningCount.planned{color:#28628d}.cbOpeningRow.open .cbOpeningDot,.cbOpeningCount.open{color:#a15b15}.cbOpeningRow.stopped .cbOpeningDot,.cbOpeningCount.stopped{color:#227351}.cbOpeningRow.review .cbOpeningDot,.cbOpeningCount.review{color:#9e552a}.cbOpeningRow .cbOpeningText{min-width:0;flex:1;display:grid;gap:2px}.cbOpeningText strong{font-size:14px}.cbOpeningText small{font-size:12px;color:#587386;overflow-wrap:anywhere}.cbOpeningArrow{font-size:20px;color:#638196}.cbOpeningBadge{border:1px solid #bdd4df;border-radius:11px;padding:10px;font-weight:800}.cbOpeningBadge.planned{color:#28628d;background:#e7f1fa}.cbOpeningBadge.open,.cbOpeningBadge.review{color:#875222;background:#fff2d9}.cbOpeningBadge.stopped{color:#21634e;background:#dff1e6}.cbOpeningForm{display:grid;gap:9px}.cbOpeningForm label{display:grid;gap:5px;font-size:12px;font-weight:700}.cbOpeningForm input:not([type=checkbox]),.cbOpeningForm textarea{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #c7d6de;border-radius:10px;background:white;color:#1a354a;font:16px system-ui}.cbOpeningConfirm{display:flex!important;align-items:center;gap:10px!important;background:#edf5f3;padding:10px;border-radius:10px}.cbOpeningConfirm input{width:20px;height:20px;flex:none}.cbOpeningPrimary,.cbOpeningSecondary,.cbOpeningBack{border:1px solid #b8ced6;border-radius:10px;min-height:44px;background:#fff;color:#24516a;font-weight:800}.cbOpeningPrimary{background:#1f735d;color:#fff;border-color:#1f735d}.cbOpeningBack{text-align:left;padding:0 10px}.cbOpeningError{color:#a3352c;font-weight:700}.cbOpeningError:empty{display:none}.cbOpeningHistory{font-size:12px;color:#4b6677;overflow-wrap:anywhere}.cbOpeningHistory p{margin:6px 0!important}
 @media(max-width:520px){#cbOpeningsBody{padding:12px}#cbOpeningsDialog{width:95vw;max-height:86dvh}.cbOpeningCounts{gap:4px}#circuitBuilder .cbOpeningBar{gap:5px}#circuitBuilder .cbOpeningBar button{font-size:12px;min-height:38px;padding:7px 9px}}
 
-</style><style id="zsSharedStyle">#zsSharePanel{color-scheme:light;box-sizing:border-box;width:min(calc(100% - 24px),560px);max-height:88dvh;padding:16px;margin:auto;border:1px solid #b7c8d2;border-radius:22px;background:#fff;color:#183044;overflow:auto;box-shadow:0 20px 80px #0a20386b;overscroll-behavior:contain}
-#zsSharePanel::backdrop{background:#142534a9;backdrop-filter:blur(4px)}
-#zsSharePanel header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}#zsSharePanel h2{margin:0;font-size:22px}#zsSharePanel h3{font-size:16px;margin:0 0 6px}
-#zsSharePanel input:not([type=file]),#zsSharePanel textarea,#zsSharePanel button{box-sizing:border-box;max-width:100%;font:inherit}
-#zsSharePanel label{display:block;font-size:13px;font-weight:700}#zsShareRef,#zsSharePanel textarea{width:100%;display:block;background:#f4f8fa;color:inherit;border:1px solid #b5c7d3;border-radius:9px;padding:10px;margin:6px 0;overflow-wrap:anywhere;min-height:44px}#zsSharePanel button{border-radius:10px;min-height:44px;margin:4px 5px 4px 0;border:1px solid #b8c9d2;color:#1b4355;background:#f4f8fa;padding:8px 11px}
-#zsSharePanel .zsSharePrimary{background:#145945;color:#fff;border-color:#145945}
-#zsSharePanel p{font-size:13px;line-height:1.4;margin:6px 0;overflow-wrap:anywhere}#zsSharePanel small{display:block;opacity:.8;font-size:12px;overflow-wrap:anywhere}
-.zsShareSection,.zsShareIncoming,.zsSharedHistory{padding:12px;margin-top:10px;border:1px solid #cbd8dd;border-radius:14px}.zsShareIncoming{border:2px solid #b58228;background:#fff7df}
-.zsSharedVersion,.zsSharedEvent{margin:8px 0;border:1px solid #ccd9e0;border-radius:10px;padding:9px;overflow-wrap:anywhere}.zsSharedHistory article{padding:10px 0;border-bottom:1px solid #d4e0e4}
-.zsSharedVersion pre{max-height:210px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}.zsSharedPhotos{display:flex;gap:6px;flex-wrap:wrap}.zsSharedPhotos img{max-width:120px;max-height:100px;object-fit:contain}
-.zsShareQr canvas{display:block;width:min(100%,290px);height:auto;margin:6px auto;background:white;image-rendering:pixelated}.zsShareMatch{display:block;border:2px dashed #145945;padding:12px;border-radius:12px;letter-spacing:.06em;text-align:center}.zsShareError{font-size:13px;color:#9b3224;overflow-wrap:anywhere}#zsShareMessage{font-size:13px;color:#285a4b;overflow-wrap:anywhere}.zsShareCodeInput video{width:100%;max-height:230px;background:#132534;border-radius:12px}
-#zsShareBar{min-height:38px;padding:8px 12px;border-radius:10px;border:1px solid #a9c8bf;background:#e2f1eb;color:#174d3b;font-size:12px;font-weight:750}#zsShareBar.zsNeedsReview{background:#fff2cd;color:#77500d;border-color:#bd8e38}#zsShareBar[hidden]{display:none!important}
-#zsShareHome{width:100%;min-height:42px;margin-top:8px;background:#1d473b;color:white;border:1px solid #527a6b;border-radius:12px;font-weight:700}#zsShareRecords{min-height:44px}
-body.dark #zsSharePanel,body[data-theme=dark] #zsSharePanel{color-scheme:dark;background:#0d1820;color:#e7f4f5;border-color:#46616a}body.dark #zsSharePanel input,body.dark #zsSharePanel textarea,body.dark #zsSharePanel button:not(.zsSharePrimary){background:#1e333b;color:#e7f4f5}
+</style><style id="zsSharedStyle">
+#zsSharePanel {
+ --paper:#fff;--ink:#152e27;--sub:#476259;--line:#cbdcd5;--tint:#f1f7f4;--brand:#0f6549;--on:#fff;--warn:#904316;
+ color-scheme:light;box-sizing:border-box;width:min(100%,590px);max-height:90vh;max-height:90dvh;
+ padding:0 max(16px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+ margin:auto auto 0;border:1px solid var(--line);border-bottom:none;border-radius:24px 24px 0 0;
+ background:var(--paper);color:var(--ink);overflow:auto;overscroll-behavior:contain;
+ font:15px/1.46 system-ui,sans-serif;box-shadow:0 20px 80px #0a20385e;overflow-wrap:anywhere
+}
+@media(prefers-color-scheme:dark){
+ #zsSharePanel{color-scheme:dark;--paper:#000;--ink:#f4faf7;--sub:#aec3b9;--line:#263c34;--tint:#0b1914;--brand:#7fe7bd;--on:#03291e;--warn:#ffcc97}
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduceMotion) #zsSharePanel[open]{animation:zsShareEnter .21s ease-out}
+ @keyframes zsShareEnter{from{opacity:.3;transform:translateY(22px)}}
+}
+#zsSharePanel::backdrop{background:rgba(2,13,10,.54);backdrop-filter:blur(4px)}
+#zsSharePanel header{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;background:var(--paper);padding:18px 0 6px;z-index:2}
+#zsShareGrip{position:absolute;inset:0 0 auto;height:24px;touch-action:none;cursor:grab}
+#zsShareGrip::before{content:"";display:block;background:var(--line);width:40px;height:5px;border-radius:4px;margin:8px auto}
+#zsSharePanel h2,#zsSharePanel h3{color:var(--ink);font-size:21px;line-height:1.18;letter-spacing:-.025em;margin:0}
+#zsSharePanel h3{font-size:17px}
+#zsSharePanel p{margin:6px 0 10px;font-size:14px}
+#zsSharePanel small,#zsShareIntro{display:block;font-size:13px;color:var(--sub)}
+#zsSharePanel label{display:block;font-size:13px;font-weight:650}
+#zsSharePanel button,#zsShareRef{border-radius:13px;box-sizing:border-box;font:650 14px system-ui;max-width:100%;margin:4px 0;min-height:44px;padding:9px 14px;background:var(--tint);color:var(--ink);border:1px solid var(--line);white-space:normal;overflow-wrap:anywhere}
+#zsSharePanel button{width:100%}
+#zsSharePanel #zsShareClose{width:auto}
+#zsShareRef{width:100%;font-size:16px}
+#zsSharePanel .zsSharePrimary{background:var(--brand);color:var(--on);border-color:var(--brand)}
+#zsSharePanel :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+#zsSharePanel summary{cursor:pointer;padding:12px 0;min-height:44px;font-size:14px;font-weight:650}
+#zsSharePanel pre{white-space:pre-wrap;max-height:210px;overflow:auto;font-size:12px;overflow-wrap:anywhere}
+#zsSharePanel .zsShareError{color:var(--warn)}
+#zsShareMessage:not(:empty){padding:10px 12px;font-size:14px;color:var(--ink);background:var(--tint);border-radius:12px}
+.zsShareSection,.zsShareIncoming,.zsSharedHistory,.zsSharedHistory article,.zsSharedEvent{padding:14px 0;border-top:1px solid var(--line);margin-top:12px}
+.zsCompareCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:8px}
+.zsSharedVersion{min-width:0;margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--tint)}
+.zsSharedVersion.zsChosen{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.zsCompareState{display:block;color:var(--brand);font-size:16px;margin-bottom:6px}
+.zsCompareCards .zsSharedVersion:not(:first-child) .zsCompareState{color:var(--warn)}
+.zsComparePlan{display:block;width:100%;max-height:180px;margin:10px 0 4px;object-fit:contain;background:var(--tint);border-radius:14px}
+.zsSharedPhotos img{display:block;width:100%;max-height:180px;object-fit:contain;border-radius:10px}
+#zsShareBar.zsNeedsReview{background:#fff2cd;color:#77500d;border-color:#bd8e38}
+#zsShareBar[hidden]{display:none!important}
+#zsShareHome,#zsShareRecords{width:100%;min-height:44px;border-radius:14px;font-weight:700}
+#zsShareHome{margin-top:8px;background:#1d473b;color:white;border:1px solid #527a6b}
+#drawingWorkspace #zsTogether{flex:none;max-width:100px;min-height:40px;padding-inline:8px;gap:4px}
+#drawingWorkspace #zsTogether[data-compact]{padding-inline:0}
+#drawingWorkspace #zsTogether[aria-label="Work together"] .st-word{white-space:normal;font:650 12px/1.05 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#drawingWorkspace #zsTogether .st-light{left:22px}
+#drawingWorkspace #zsTogether[data-compact] .st-light{left:25px}
+#cbOpeningsDialog,#cbOpeningsDialog button,#cbOpeningsDialog input,#cbOpeningsDialog textarea,#zsSharePanel,#zsSharePanel button,#zsShareRef{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#zsSharePanel{max-width:100%;scroll-padding-top:80px}
+#zsSharePanel .zsCompareCards{grid-template-columns:repeat(auto-fit,minmax(min(148px,100%),1fr))}
+#zsSharePanel .zsCompareCards .zsSharedVersion{padding:10px;display:flex;flex-direction:column}
+#zsSharePanel .zsCompareCards .zsSharedVersion>button{margin-top:auto;background:var(--paper);color:var(--brand);padding:8px}
+#zsSharePanel .zsCompareCards .zsSharedVersion>button:focus{outline:2px solid var(--brand)}
+#zsSharePanel .zsCompareCards details{margin-bottom:8px}
+#zsSharePanel .zsCompareCards small{font-size:12px}
+#zsSharePanel .zsCompareCards .zsCompareState{font-size:15px}
+#zsSharePanel .zsCompareCards summary{font-size:13px}
+#zsSharePanel .zsComparePlan{max-height:145px}
+#zsSharePanel .zsCompareDecision:not(:empty){margin-top:10px;background:var(--paper);padding:8px 0}
+@media(min-width:600px){#zsSharePanel{margin:auto;border-radius:24px;border-bottom:1px solid var(--line)}}
+@media(max-width:355px){#zsSharePanel{padding-inline:10px}#zsSharePanel .zsCompareCards{grid-template-columns:repeat(auto-fit,minmax(min(136px,100%),1fr))}}
+#drawingWorkspace.surveyMode #floorBar #saveIndicator{max-width:66px}
+@media(max-width:720px){
+ #drawingWorkspace.zoneHeader #topBar #topMain{--pill:90px}
+ #drawingWorkspace.zoneHeader #topBar #topMain #zsTogether{grid-area:1/1/2/6;justify-self:end;width:var(--pill);margin-right:119px}
+ #drawingWorkspace.zoneHeader #topBar #topMain #floorMenuBtn{grid-area:1/1/2/6;margin:0 0 0 47px;width:calc(100% - 172px - var(--pill));justify-self:start}
+ #drawingWorkspace.zoneHeader #topBar #topMain #saveIndicator{grid-area:1/1/2/6;justify-self:end;margin:0 96px 0 0}
+ #drawingWorkspace.surveyMode #floorBar #saveIndicator{max-width:42px;padding:0;margin:0 0 0 auto}
+ #drawingWorkspace.surveyMode #floorBar #saveIndicator[data-state=saved]{font-size:0}
+ #drawingWorkspace.surveyMode #floorBar #saveIndicator[data-state=saved]::before{content:'✓';font-size:15px}
+}
+@media(max-width:369px){#drawingWorkspace.zoneHeader #topBar #topMain{--pill:42px}}
 </style>
 </head>
 <body>
@@ -3745,7 +3808,7 @@ body.dark #zsSharePanel,body[data-theme=dark] #zsSharePanel{color-scheme:dark;ba
  <path d="M76 136v-22a22 22 0 0 1 22 22M56 85V64a21 21 0 0 1 21 21m19 34h21a21 21 0 0 0-21-21M121 85V65a20 20 0 0 0-20 20M46 20h30v6H46zM170 38h6v30h-6zM124 133h30v6h-30z"/>
  <path d="M58 49h83v59H58Z" stroke-dasharray="4 4" opacity=".85"/>
  <g fill="#b5ff66" stroke="#b5ff66"><circle cx="58" cy="49" r="3"/><circle cx="141" cy="49" r="3"/><circle cx="141" cy="108" r="3"/><circle cx="58" cy="108" r="3"/></g>
-</svg><span class="brandSweep" aria-hidden="true"></span><span class="brandOrbit" aria-hidden="true"></span><svg class="zsHeroPerimeterSvg" aria-hidden="true" focusable="false" preserveAspectRatio="none"><defs><linearGradient id="zsHeroTraceGradient" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#73deff"/><stop offset="0.52" stop-color="#c7ff96"/><stop offset="1" stop-color="#9bff3f"/></linearGradient></defs><path class="zsHeroPerimeterTrace zsHeroPerimeterTrailFar" pathLength="100" d=""/><path class="zsHeroPerimeterTrailMid" pathLength="100" d=""/><path class="zsHeroPerimeterTrailNear" pathLength="100" d=""/><path class="zsHeroPerimeterHead" pathLength="100" d=""/></svg><div><div class="homeBrandRow"><img class="homeMainLogo" src="assets/zone-sketch-complete-house-v2.png" alt="Zone Sketch"><div><div class="homeEyebrow">FIRE &amp; SECURITY</div><h1><span>ZONE</span> SKETCH</h1><div class="creatorLine">By <strong>Will Flood</strong> · Beta v0.76</div></div></div></div>
+</svg><span class="brandSweep" aria-hidden="true"></span><span class="brandOrbit" aria-hidden="true"></span><svg class="zsHeroPerimeterSvg" aria-hidden="true" focusable="false" preserveAspectRatio="none"><defs><linearGradient id="zsHeroTraceGradient" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#73deff"/><stop offset="0.52" stop-color="#c7ff96"/><stop offset="1" stop-color="#9bff3f"/></linearGradient></defs><path class="zsHeroPerimeterTrace zsHeroPerimeterTrailFar" pathLength="100" d=""/><path class="zsHeroPerimeterTrailMid" pathLength="100" d=""/><path class="zsHeroPerimeterTrailNear" pathLength="100" d=""/><path class="zsHeroPerimeterHead" pathLength="100" d=""/></svg><div><div class="homeBrandRow"><img class="homeMainLogo" src="assets/zone-sketch-complete-house-v2.png" alt="Zone Sketch"><div><div class="homeEyebrow">FIRE &amp; SECURITY</div><h1><span>ZONE</span> SKETCH</h1><div class="creatorLine">By <strong>Will Flood</strong> · Beta v0.77</div></div></div></div>
  <div class="homeStart">
   <div class="homeActions"><button id="homeNew" class="primary" disabled>New project</button><button id="homeImport" disabled>Import backup</button></div><button id="zsShareHome" type="button">Join a shared project</button>
   <p>Start a project to draw a floor plan or import a photo or PDF.</p>
@@ -3789,8 +3852,8 @@ body.dark #zsSharePanel,body[data-theme=dark] #zsSharePanel{color-scheme:dark;ba
 <dialog id="cbOpeningsDialog" aria-labelledby="cbOpeningsTitle"><header><div><small id="cbOpeningsFloor"></small><strong id="cbOpeningsTitle">Wall openings</strong></div><button id="cbOpeningsClose" type="button">Done</button></header><div id="cbOpeningsBody"></div></dialog>
 <nav id="cctvWorkspaceTabs" role="tablist" aria-label="CCTV workspace" hidden><button type="button" role="tab" id="cctvTab-plan" aria-controls="drawingWorkspace" data-cctv-stage="plan" aria-selected="true">Building Plan</button><button type="button" role="tab" id="cctvTab-survey" aria-controls="drawingWorkspace" data-cctv-stage="survey" aria-selected="false">Site Survey</button><button type="button" role="tab" id="cctvTab-network" aria-controls="zsNetWorkspace" data-cctv-stage="network" aria-selected="false">Network Designer</button><button type="button" role="tab" id="cctvTab-asfit" aria-controls="circuitBuilder" data-cctv-stage="asfit" aria-selected="false">As-Fit</button></nav>
 <div class="app" id="drawingWorkspace">
-<header class="top" id="topBar"><div class="topMain" id="topMain"><div class="zsBrandLockup"><button type="button" id="headerHomeBtn" class="zsHeaderHomeBtn" aria-label="Home / Projects" title="Home / Projects"><span class="zsHeaderHomeShine" aria-hidden="true"></span><img src="assets/zone-sketch-complete-house-v2.png" alt="" aria-hidden="true"></button><div class="brand">ZONE SKETCH<small>BY WILL FLOOD · PLAN / ZONE MAKER · BETA v0.76</small></div></div><input id="site" placeholder="Site / building name" aria-label="Site name"><div class="spacer"></div><button id="surveyModeBtn" aria-pressed="false">Survey & Design</button><button id="systemToolsBtn" hidden>System tools</button><button id="circuitModeBtn">As-fit mode</button><button id="projectMenuBtn" aria-haspopup="true">Project ▾</button><button id="settingsMenuBtn" aria-haspopup="true">Grid ▾</button><button id="importBtn">Import plan</button><button id="newBtn">New project</button><button id="blankBtn">Clear this floor</button><button id="locksMenuBtn">Locks</button><button id="layersMenuBtn">Layers</button><button id="countsMenuBtn">Devices · 0</button><button id="gridBtn">Grid off</button><button id="snapGridBtn">Snap off</button><button id="buildModeBtn" class="toggleItem active" aria-pressed="true" title="Build mode ON keeps zone placement and moving separate"><span>Build mode</span><span>ON · Separate</span></button><label class="wallControl" title="Grid spacing on the plan">Grid <input id="gridSize" type="range" min="2" max="250" step="1" value="100"><output id="gridSizeValue">100</output></label><label class="wallControl" title="Building wall line thickness">Wall <input id="wallSize" type="range" min="0.75" max="5" step="0.25" value="3"><output id="wallSizeValue">3.00</output></label><button class="primary" id="shareBtn">Export</button></div><div class="topEssential" id="topEssential"><button id="moveModeTop" title="When on, the canvas only pans/zooms and cannot edit">Move OFF</button><button type="button" class="iconBtn" id="planTouchLock" aria-label="Unlock Survey-style touch" aria-pressed="true" title="Unlock Survey-style touch"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10V7a4 4 0 0 1 8 0v3"/><rect x="5" y="10" width="14" height="11" rx="2"/><circle cx="12" cy="15" r="1"/><path d="M12 16v2"/></svg></button><button class="iconBtn" id="deleteTop" data-tool="erase" aria-label="Delete" title="Delete">⌫</button><button class="iconBtn" id="undoTop" aria-label="Undo" title="Undo">↶</button><button class="iconBtn" id="redoTop" aria-label="Redo" title="Redo">↷</button><button class="iconBtn" id="topCollapseBtn" aria-label="Close menu" title="Close menu">Close ▲</button></div></header><button id="zonesPanelBtn" hidden aria-hidden="true"></button>
-<div class="backgroundBar" id="floorBar"><button id="floorMenuBtn" class="menuTool">Floor · Ground floor</button><select id="floorSelect" aria-label="Current floor" hidden></select><small class="draftBadge">PLAN / ZONE MAKER</small><span id="saveIndicator" class="saveIndicator" role="status">Ready</span></div>
+<header class="top" id="topBar"><div class="topMain" id="topMain"><div class="zsBrandLockup"><button type="button" id="headerHomeBtn" class="zsHeaderHomeBtn" aria-label="Home / Projects" title="Home / Projects"><span class="zsHeaderHomeShine" aria-hidden="true"></span><img src="assets/zone-sketch-complete-house-v2.png" alt="" aria-hidden="true"></button><div class="brand">ZONE SKETCH<small>BY WILL FLOOD · PLAN / ZONE MAKER · BETA v0.77</small></div></div><input id="site" placeholder="Site / building name" aria-label="Site name"><div class="spacer"></div><button id="surveyModeBtn" aria-pressed="false">Survey & Design</button><button id="systemToolsBtn" hidden>System tools</button><button id="circuitModeBtn">As-fit mode</button><button id="projectMenuBtn" aria-haspopup="true">Project ▾</button><button id="settingsMenuBtn" aria-haspopup="true">Grid ▾</button><button id="importBtn">Import plan</button><button id="newBtn">New project</button><button id="blankBtn">Clear this floor</button><button id="locksMenuBtn">Locks</button><button id="layersMenuBtn">Layers</button><button id="countsMenuBtn">Devices · 0</button><button id="gridBtn">Grid off</button><button id="snapGridBtn">Snap off</button><button id="buildModeBtn" class="toggleItem active" aria-pressed="true" title="Build mode ON keeps zone placement and moving separate"><span>Build mode</span><span>ON · Separate</span></button><label class="wallControl" title="Grid spacing on the plan">Grid <input id="gridSize" type="range" min="2" max="250" step="1" value="100"><output id="gridSizeValue">100</output></label><label class="wallControl" title="Building wall line thickness">Wall <input id="wallSize" type="range" min="0.75" max="5" step="0.25" value="3"><output id="wallSizeValue">3.00</output></label><button class="primary" id="shareBtn">Export</button></div><div class="topEssential" id="topEssential"><button id="moveModeTop" title="When on, the canvas only pans/zooms and cannot edit">Move OFF</button><button type="button" class="iconBtn" id="planTouchLock" aria-label="Unlock Survey-style touch" aria-pressed="true" title="Unlock Survey-style touch"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10V7a4 4 0 0 1 8 0v3"/><rect x="5" y="10" width="14" height="11" rx="2"/><circle cx="12" cy="15" r="1"/><path d="M12 16v2"/></svg></button><button class="iconBtn" id="deleteTop" data-tool="erase" aria-label="Delete" title="Delete">⌫</button><button class="iconBtn" id="undoTop" aria-label="Undo" title="Undo">↶</button><button class="iconBtn" id="redoTop" aria-label="Redo" title="Redo">↷</button><button class="iconBtn" id="topCollapseBtn" aria-label="Close menu" title="Close menu">Close ▲</button></div></header><button id="zonesPanelBtn" hidden aria-hidden="true"></button>
+<div class="backgroundBar" id="floorBar"><button id="floorMenuBtn" class="menuTool">Floor · Ground floor</button><select id="floorSelect" aria-label="Current floor" hidden></select><small class="draftBadge">PLAN / ZONE MAKER</small><button type="button" id="zsTogether" data-together aria-label="Work together">Team</button><span id="saveIndicator" class="saveIndicator" role="status">Ready</span></div>
 <div class="modal" id="floorModal"><div class="box"><h2>Add floor</h2><label>Floor name</label><div id="floorPresets" class="floorPresetList"></div><select id="floorPreset" hidden><option>Ground floor</option><option>First floor</option><option>Second floor</option><option>Third floor</option><option>Fourth floor</option><option>Basement</option><option>Mezzanine</option><option>Custom</option></select><input id="floorName" aria-label="Custom floor name" placeholder="e.g. West wing" maxlength="40" hidden><label for="floorCopy"><input id="floorCopy" type="checkbox" style="width:auto"> Copy current building layout</label><p class="small">New floors keep the zone key. Draw areas separately on each floor. Copy layout also carries over a valid scale.</p><div class="row"><button id="cancelFloor">Cancel</button><button id="saveFloor" class="primary">Add floor</button></div></div></div>
 <div class="backgroundBar" id="backgroundBar" hidden><label for="opacity">Picture opacity <input id="opacity" type="range" min="0" max="100" value="100"><output id="opacityValue">100%</output></label><button id="togglePicture">Hide picture</button><button id="cleanupPicture" class="planEdit">Clean up</button><button id="straightenPicture" class="planEdit">Perspective</button><small id="backgroundHelp">Opacity also applies to the exported PNG.</small></div>
 <div class="selectionBar" id="selectionBar" hidden><strong id="selectionText">0 items selected</strong><button class="primary" id="groupSelected">Make group</button><button id="ungroupSelected">Ungroup</button><button id="duplicateSelected">Duplicate</button><button id="rotateSelected">Rotate 90°</button><button id="mirrorSelected">Mirror ↔</button><button id="propertiesSelected">Properties</button><button type="button" id="intruderSelectedCoverage" hidden>Set coverage</button><button id="deleteSelected">Delete selected</button><button id="clearSelection">Clear selection</button><small>Select a room/group to move it. Drag a blue camera grip to shape the outline freely; the other corner stays put.</small></div>
@@ -3944,7 +4007,7 @@ body.dark #zsSharePanel,body[data-theme=dark] #zsSharePanel{color-scheme:dark;ba
         <div id="batchDeviceRows"></div><span id="batchEmpty" role="status" hidden></span><p id="batchDeviceError" role="alert"></p><div class="batchActions"><button id="batchDeviceCancel" type="button">Cancel</button><button id="batchDeviceAdd" class="primary" type="submit" disabled>Add devices</button></div></form></div></div>
 <div id="recordModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="recordTitle"><div class="box recordBox"><div class="row"><h2 id="recordTitle">Maps &amp; As-Fits</h2><button id="recordClose">Close</button></div><button id="zsShareRecords" type="button">Work together</button><p>Record what you found, fitted or checked onsite. Issuing a snapshot does not verify its items or certify compliance.</p><fieldset><legend>Plan filter &amp; legend</legend><label class="recordCheck" id="recordSurveyBadgesRow" hidden><input type="checkbox" id="recordSurveyBadges">Show status badges on Fire survey drawing</label><div id="recordFilters"></div><small>Filters affect the working view only. Exports and issued copies include all items.</small></fieldset><label>Engineer / issuer name<input id="recordActor" maxlength="48" autocomplete="name"></label><label>Item on current floor<select id="recordItem"></select></label><p id="recordIdentity"></p><label>Record state<select id="recordState"></select></label><label>Item record note<textarea id="recordItemNote" maxlength="1500" rows="2"></textarea></label><label class="recordCheck"><input id="recordConfirm" type="checkbox"> I checked this item and its recorded position / route onsite.</label><button id="recordSave" class="primary">Save item state</button><hr><h3>Revision &amp; issue</h3><label>Revision<input id="recordRevision" maxlength="32" placeholder="e.g. A01"></label><label>Revision / issue note<textarea id="recordNote" maxlength="1500" rows="3" placeholder="Describe changes, unverified items and any limitations"></textarea></label><p>Issued snapshots keep every floor, item state, route and photo at this moment. Proposed, removed and unverified items remain explicitly labelled.</p><div class="row"><button id="recordAddRevision">Save revision note</button><button id="recordIssue">Issue As-Fit snapshot</button><button id="recordCsv">Working records CSV</button></div><p id="recordMessage" role="status" aria-live="polite"></p><h3>Issued snapshots</h3><div id="recordIssues"></div><details><summary>Revision history (latest 60; full history in CSV / backup)</summary><div id="recordHistory"></div></details></div></div>
 <div id="detailsModal" class="modal"><div class="box"><h2>Drawing details</h2><label>Drawing reference<input id="drawingRef" maxlength="32" placeholder="e.g. SCH-001"></label><label>Revision<input id="revision" maxlength="12" placeholder="e.g. A"></label><label>Surveyed by<input id="surveyedBy" maxlength="48"></label><label>Survey date<input id="surveyDate" type="date"></label><div class="row"><button id="detailsCancel">Cancel</button><button id="detailsSave" class="primary">Save</button></div></div></div>
-<div id="appSettingsModal" class="modal" role="dialog" aria-modal="true" aria-label="App settings"><div class="box appSettingsBox"><div class="settingsHeader"><div class="settingsMark">ZS</div><div><h2>App settings</h2><p>Field experience and accessibility</p></div></div><div class="settingsList"><button id="appSoundSetting" class="appSettingRow"><span><strong>App sounds</strong><small>Survey placement ASMR + As-fit mode chimes</small></span><span id="appSoundValue" class="settingValue">ON</span></button><button id="appHapticsSetting" class="appSettingRow"><span><strong>Haptics</strong><small>Completion vibration on supported devices</small></span><span id="appHapticsValue" class="settingValue">ON</span></button><button id="appMotionSetting" class="appSettingRow"><span><strong>Reduced motion</strong><small>Minimise celebration and interface animation</small></span><span id="appMotionValue" class="settingValue">OFF</span></button><button id="appZoneExt" class="appSettingRow" type="button" aria-pressed="false" hidden><span><strong>Show extinguishers on customer zone plans</strong><small>Show portable units on every floor, including the customer preview, PDF and PNG. Place and edit in Survey.</small></span><span id="appZoneExtValue" class="settingValue">OFF</span></button><button id="appCableWallMarks" class="appSettingRow" type="button" aria-pressed="false"><span><strong>Cable wall crossings</strong><small>Mark drawn cable penetrations on this project and its As-Fit exports</small></span><span id="appCableWallMarksValue" class="settingValue">OFF</span></button><div class="appSettingRow static"><span><strong>Autosave</strong><small>Project changes are saved locally as you work</small></span><span class="settingValue">ALWAYS ON</span></div></div><details class="keybindSection" id="intruderPackSection"><summary>Intruder detector pack</summary><p>Download manufacturer angle and range presets for supported PIR and dual-tech detectors. Applying one is optional.</p><div class="row" style="justify-content:flex-start"><button type="button" id="intruderPackDownload">Download detector pack</button><button type="button" id="intruderPackRemove" hidden>Remove detector pack</button></div><p id="intruderPackStatus" role="status"></p></details><details class="keybindSection" id="cameraPackSection"><summary>CCTV camera pack</summary><p>Download manufacturer angle and resolution presets for supported camera and lens combinations. Your editable defaults and saved cameras stay unchanged.</p><div class="row" style="justify-content:flex-start"><button type="button" id="cameraPackDownload">Download camera pack</button><button type="button" id="cameraPackRemove" hidden>Remove pack</button></div><p id="cameraPackStatus" role="status"></p></details><details class="keybindSection" id="keybindSection"><summary>Keyboard shortcuts</summary><p>For a keyboard on desktop or tablet. Custom keys work in the drawing workspace, never while typing or in a dialog. Ctrl/⌘ Z, Ctrl/⌘ Shift Z and Ctrl/⌘ Y remain Undo/Redo; Escape cancels.</p><label><input id="keybindEnabled" type="checkbox"> Enable custom shortcuts</label><div id="keybindRows"></div><p id="keybindStatus" class="keybindStatus" role="status"></p><button type="button" id="keybindReset">Restore default keys</button><p>Saved on this browser/device, independently of project backups.</p></details><div class="settingsFooter"><span>ZONE SKETCH · <b>v0.76</b> · DESIGNED &amp; BUILT BY <b>WILL FLOOD</b></span><button id="appSettingsClose" class="primary">Done</button></div></div></div>
+<div id="appSettingsModal" class="modal" role="dialog" aria-modal="true" aria-label="App settings"><div class="box appSettingsBox"><div class="settingsHeader"><div class="settingsMark">ZS</div><div><h2>App settings</h2><p>Field experience and accessibility</p></div></div><div class="settingsList"><button id="appSoundSetting" class="appSettingRow"><span><strong>App sounds</strong><small>Survey placement ASMR + As-fit mode chimes</small></span><span id="appSoundValue" class="settingValue">ON</span></button><button id="appHapticsSetting" class="appSettingRow"><span><strong>Haptics</strong><small>Completion vibration on supported devices</small></span><span id="appHapticsValue" class="settingValue">ON</span></button><button id="appMotionSetting" class="appSettingRow"><span><strong>Reduced motion</strong><small>Minimise celebration and interface animation</small></span><span id="appMotionValue" class="settingValue">OFF</span></button><button id="appZoneExt" class="appSettingRow" type="button" aria-pressed="false" hidden><span><strong>Show extinguishers on customer zone plans</strong><small>Show portable units on every floor, including the customer preview, PDF and PNG. Place and edit in Survey.</small></span><span id="appZoneExtValue" class="settingValue">OFF</span></button><button id="appCableWallMarks" class="appSettingRow" type="button" aria-pressed="false"><span><strong>Cable wall crossings</strong><small>Mark drawn cable penetrations on this project and its As-Fit exports</small></span><span id="appCableWallMarksValue" class="settingValue">OFF</span></button><div class="appSettingRow static"><span><strong>Autosave</strong><small>Project changes are saved locally as you work</small></span><span class="settingValue">ALWAYS ON</span></div></div><details class="keybindSection" id="intruderPackSection"><summary>Intruder detector pack</summary><p>Download manufacturer angle and range presets for supported PIR and dual-tech detectors. Applying one is optional.</p><div class="row" style="justify-content:flex-start"><button type="button" id="intruderPackDownload">Download detector pack</button><button type="button" id="intruderPackRemove" hidden>Remove detector pack</button></div><p id="intruderPackStatus" role="status"></p></details><details class="keybindSection" id="cameraPackSection"><summary>CCTV camera pack</summary><p>Download manufacturer angle and resolution presets for supported camera and lens combinations. Your editable defaults and saved cameras stay unchanged.</p><div class="row" style="justify-content:flex-start"><button type="button" id="cameraPackDownload">Download camera pack</button><button type="button" id="cameraPackRemove" hidden>Remove pack</button></div><p id="cameraPackStatus" role="status"></p></details><details class="keybindSection" id="keybindSection"><summary>Keyboard shortcuts</summary><p>For a keyboard on desktop or tablet. Custom keys work in the drawing workspace, never while typing or in a dialog. Ctrl/⌘ Z, Ctrl/⌘ Shift Z and Ctrl/⌘ Y remain Undo/Redo; Escape cancels.</p><label><input id="keybindEnabled" type="checkbox"> Enable custom shortcuts</label><div id="keybindRows"></div><p id="keybindStatus" class="keybindStatus" role="status"></p><button type="button" id="keybindReset">Restore default keys</button><p>Saved on this browser/device, independently of project backups.</p></details><div class="settingsFooter"><span>ZONE SKETCH · <b>v0.77</b> · DESIGNED &amp; BUILT BY <b>WILL FLOOD</b></span><button id="appSettingsClose" class="primary">Done</button></div></div></div>
 <div id="appNoticeModal" class="modal uiNoticeModal" role="dialog" aria-modal="true" aria-label="Message"><div class="box uiNoticeBox"><div class="uiNoticeIcon">i</div><h2 id="appNoticeTitle">Ready</h2><p id="appNoticeText"></p><div class="row"><button id="appNoticeClose" class="primary">OK</button></div></div></div>
 <div id="uiToastStack" class="uiToastStack" aria-live="polite" aria-atomic="true"></div>
 <input id="projectFile" type="file" accept=".json,application/json" hidden><div id="busyOverlay" class="busy" role="status" hidden></div>
@@ -7110,7 +7173,14 @@ dialog#zs3dDialog #zs3dTopDock .zs3dChrome :is(#zs3dFind,#zs3dFirstTab,#zs3dObje
   </button></div>
  </section>
 </dialog>
-<dialog id="zsSharePanel" aria-labelledby="zsShareTitle"><header><h2 id="zsShareTitle">Work together</h2><button id="zsShareClose" type="button">Close</button></header><p>Exchange editable shared project files without requiring an account or Bluetooth. Each phone saves its own working copy; review received changes and disagreements before issuing a record.</p><label for="zsShareRef">Your engineer reference</label><input id="zsShareRef" maxlength="64" placeholder="e.g. WF-01"><div id="zsShareMessage" role="status" aria-live="polite"></div><div id="zsShareContent"></div></dialog>
+<dialog id="zsSharePanel" aria-labelledby="zsShareTitle">
+ <header><div id="zsShareGrip" aria-hidden="true"></div><h2 id="zsShareTitle">Work together</h2><button id="zsShareClose" type="button">Close</button></header>
+ <p id="zsShareIntro"></p>
+ <div id="zsShareIdentity"><label for="zsShareRef">Your engineer reference</label><input id="zsShareRef" maxlength="64" placeholder="e.g. WF-01"></div>
+ <div id="zsShareMessage" role="status" aria-live="polite"></div><div id="zsShareContent"></div></dialog>
+<link rel="stylesheet" href="vendor/site-together.css">
+<script src="vendor/site-link.js"></script>
+<script src="vendor/site-together.js"></script>
 <script src="vendor/pdf.min.js"></script>
 <script>
 (()=>{'use strict';
@@ -8595,7 +8665,7 @@ function planModeLabel(project=state){return isAdditionalWork(project)?'Building
 function surveyModeLabel(project=state){return isAdditionalWork(project)?'Add devices':'Survey & Design'}
 function syncAdditionalWorkUi(){const additional=isAdditionalWork();if(!additional&&tool==='existingCable'){tool='wall';drawing=null;poly=[];selection=[]}document.body.classList.toggle('additionalWork',additional);if(additional&&zoneTools.has(tool)){tool='wall';drawing=null;poly=[];selection=[]}if(additional){selected=null;state.activeZoneId=null}const circuitButton=$('circuitModeBtn');
  circuitButton.title=additional?'Circuit builder':state.systemType==='cctv'?'Network Designer':'As-Fit mode';
- circuitButton.textContent=surveyMode||fireZoneProject()?(additional?'Circuits':state.systemType==='cctv'?'Network':'As-Fit'):circuitButton.title;$('cctvAsFitMenu').hidden=state.systemType!=='cctv';document.querySelector('.brand small').textContent='BY WILL FLOOD · '+(additional?'BUILDING LAYOUT':'PLAN / ZONE MAKER')+' · BETA v0.76';$('buildModeBtn').title=additional?'Building layout tools':'Build mode ON keeps zone placement and moving separate'}
+ circuitButton.textContent=surveyMode||fireZoneProject()?(additional?'Circuits':state.systemType==='cctv'?'Network':'As-Fit'):circuitButton.title;$('cctvAsFitMenu').hidden=state.systemType!=='cctv';document.querySelector('.brand small').textContent='BY WILL FLOOD · '+(additional?'BUILDING LAYOUT':'PLAN / ZONE MAKER')+' · BETA v0.77';$('buildModeBtn').title=additional?'Building layout tools':'Build mode ON keeps zone placement and moving separate'}
 function syncPlanTerminology(){
  const labels=[['#zoneSide h3','Zones'],['#zoneSide .help','Zone contains Box, Outline and Fill area. Building layout contains walls, boxes, outlines, circular rooms and room labels. Doors, double doors, windows, shutters and stairs are under Objects.'],['#sideZoneCreate','＋ Zone'],['#zoneMenu h4','Zone'],['#zoneCreate','＋ Create zone'],['#modal label:first-of-type','Zone number'],['#modal p.small','The zone number and description stay in the zone index/key rather than covering the drawing.'],['#deleteZone','Delete zone'],['#saveZone','Save zone'],['#exportAllFloors','Zone plan PDF'],['#exportMenu h4:first-of-type','Zone plan'],['#planExportHint','Zone plan export includes the coloured zones, zone legend and zone-plan symbols only.'],['#surveyExportHint','Site survey export removes the zone colours and shows surveyed devices with device counts.'],['#floorModal p.small',state.systemType==='fire'?'New floors keep the zone key. Draw areas separately on each floor. Copy layout also carries over a valid scale.':'Copies the building layout and any valid scale calibration onto a blank plan. Zones, devices, notes and the photo stay on the original floor.'],['#cleanupModal p.small','These controls only change the imported background. Your walls, zones and symbols stay sharp.']];
  for(const [selector,text] of labels){const el=document.querySelector(selector);if(el)el.textContent=planTerm(text)}
@@ -10084,6 +10154,7 @@ if(tool==='group'||tool==='select'||tool==='stairs'&&selectedStair()||(!surveyMo
 if(!globalThis.zsFireAssets?.independent()&&cableWallCrossings.enabled(state))cableWallCrossings.paint(ctx,state,map,state,{live:true,lines:true});
 globalThis.zsCeilingVoids?.paint(ctx,map,state,{live:true});
 if(includeCoverageCheck)globalThis.zsProtection?.paint(ctx,map);
+if(includeCoverageCheck)globalThis.zsShared?.paint(ctx,map);
 if(includeCoverageCheck&&state.layers.symbols!==false)globalThis.zsVisit?.paint?.(ctx,map);
 }
 function renderZoneMenu(){const box=$('zoneMenuList');if(!box)return;box.textContent='';if(isAdditionalWork())return;if(!state.zones.length){const e=document.createElement('div');e.className='zoneEmpty';e.textContent=planTerm('No zones yet — create one first.');box.append(e);return}for(const z of state.zones){const b=document.createElement('button');b.className='zoneChoice'+(z.id===selected?' active':'');const sw=document.createElement('i');sw.className='swatch';sw.style.background=z.color;const t=document.createElement('span');t.textContent=planTerm('Zone ')+z.number+(z.name?' — '+z.name:'');b.append(sw,t);b.onclick=()=>{selected=z.id;renderZones();draw();closeToolMenus()};box.append(b)}}
@@ -10297,7 +10368,7 @@ else drawing=null};
 $('pinPhotoFile').onchange=async e=>{const f=e.target.files?.[0];e.target.value='';const at=pendingPhotoPin;pendingPhotoPin=null;if(!f||!at)return;if(at.floorId!==state.activeFloor){alert('Return to the original floor to add this photo.');return}if(!f.type.startsWith('image/')){alert('Choose a photo or image.');return}try{const raw=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)}),source=await loadDataImage(raw),max=720,scale=Math.min(1,max/Math.max(source.width,source.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(source.width*scale));c.height=Math.max(1,Math.round(source.height*scale));c.getContext('2d').drawImage(source,0,0,c.width,c.height);const fallback=f.name.replace(/\.[^.]+$/,'').slice(0,60),caption=(prompt('Photo note for the office:',fallback)||fallback).trim().slice(0,80);if(at.floorId!==state.activeFloor){alert('Floor changed. Please add the photo again.');return}push();state.pins.push({id:uid(),x:at.x,y:at.y,kind:'photo',text:caption||'Site photo',image:c.toDataURL('image/jpeg',.7),scale:1,group:null});changed();setHint('Photo pinned to the plan');setTimeout(hint,900)}catch(err){alert('Could not add that photo. Try a JPG or PNG.')}};
 
 canvas.onpointercancel=e=>{pointers.delete(e.pointerId);pinchIds.delete(e.pointerId);drawing=null;gesture=null;draw()};
-function restore(next){scalePick=null;scaleDraft=null;scaleMeasureResult=null;next={...next,sharedProject:state.sharedProject??next.sharedProject,sharedProjectRole:state.sharedProjectRole??next.sharedProjectRole,maintenanceLog:state.maintenanceLog??next.maintenanceLog,projectPack:state.projectPack??next.projectPack,issuedAsFits:[...new Map([...(next.issuedAsFits||[]),...(state.issuedAsFits||[])].map(i=>[i.id,i])).values()],revisions:[...new Map([...(next.revisions||[]),...(state.revisions||[])].map(r=>[r.id,r])).values()]};imageRequest++;state={...fresh(),...next,doors:next.doors||[],windows:next.windows||[],shutters:next.shutters||[],stairs:next.stairs||[],labels:next.labels||[],symbols:next.symbols||[],pins:next.pins||[]};ensureUiState();ensureIds();ensureFloors();renderFloors();selection=[];poly=[];drawing=null;selected=state.zones.find(z=>z.id===selected)?.id||state.zones[0]?.id||null;$('site').value=state.site||'';if(state.image!==img?.src){if(state.image)setImage(state.image,false);else img=null}changed()}
+function restore(next){scalePick=null;scaleDraft=null;scaleMeasureResult=null;next={...next,sharedProject:state.sharedProject??next.sharedProject,sharedProjectRole:state.sharedProjectRole??next.sharedProjectRole,sharedHostActor:state.sharedHostActor??next.sharedHostActor,sharedLayoutRevision:state.sharedLayoutRevision??next.sharedLayoutRevision,maintenanceLog:state.maintenanceLog??next.maintenanceLog,projectPack:state.projectPack??next.projectPack,issuedAsFits:[...new Map([...(next.issuedAsFits||[]),...(state.issuedAsFits||[])].map(i=>[i.id,i])).values()],revisions:[...new Map([...(next.revisions||[]),...(state.revisions||[])].map(r=>[r.id,r])).values()]};imageRequest++;state={...fresh(),...next,doors:next.doors||[],windows:next.windows||[],shutters:next.shutters||[],stairs:next.stairs||[],labels:next.labels||[],symbols:next.symbols||[],pins:next.pins||[]};ensureUiState();ensureIds();ensureFloors();renderFloors();selection=[];poly=[];drawing=null;selected=state.zones.find(z=>z.id===selected)?.id||state.zones[0]?.id||null;$('site').value=state.site||'';if(state.image!==img?.src){if(state.image)setImage(state.image,false);else img=null}changed()}
 function doUndo(){if(surveyRun)return stepSurveyRun(false);if(!undo.length)return;redo.push(clone());restore(undo.pop())}function doRedo(){if(surveyRun)return stepSurveyRun(true);if(!redo.length)return;undo.push(clone());restore(redo.pop())}$('undo').onclick=doUndo;$('undoTop').onclick=doUndo;$('redo').onclick=doRedo;$('redoTop').onclick=doRedo;$('zoomIn').onclick=()=>zoomAtCentre(zoom*1.3);$('zoomOut').onclick=()=>zoomAtCentre(zoom/1.3);$('fit').onclick=()=>{zoom=1;pan={x:0,y:0};draw()};
 
 function syncZoomControls(){
@@ -10714,7 +10785,7 @@ async function activateProject(id,next,version=id===currentProject?openVersion:n
   throw error;
  }finally{restoringProject=false}
 }
-function hideProjects(){$('projectsHome').hidden=true;document.querySelector('.app').inert=false;cctvSyncWorkspaceTabs();if(state.systemType==='cctv'&&['network','asfit'].includes(cctvStage))cctvNavigate(cctvStage);draw();(state.systemType==='cctv'?document.querySelector('#cctvWorkspaceTabs [aria-selected="true"]'):$('surveyModeBtn'))?.focus()}
+function hideProjects(){$('projectsHome').hidden=true;globalThis.zsShared?.navigation();document.querySelector('.app').inert=false;cctvSyncWorkspaceTabs();if(state.systemType==='cctv'&&['network','asfit'].includes(cctvStage))cctvNavigate(cctvStage);draw();(state.systemType==='cctv'?document.querySelector('#cctvWorkspaceTabs [aria-selected="true"]'):$('surveyModeBtn'))?.focus()}
 async function updateAppNow(){
  const button=$('homeUpdate'),label=$('homeUpdateLabel'),status=$('homeUpdateStatus'),home=document.querySelector('#projectsHome .homeInner');
  if(projectBusy||!projectsReady||button.disabled)return;
@@ -10742,7 +10813,7 @@ async function updateAppNow(){
  }
 }
 $('homeUpdate').onclick=updateAppNow;
-async function openProjects(){if(!await saveBeforeLeaving())return;globalThis.zsCoverageGaps?.close();if(state.systemType==='cctv')cctvPauseWorkspace();closeToolMenus();$('projectsHome').hidden=false;cctvSyncWorkspaceTabs();document.querySelector('.app').inert=true;$('projectSearch').value='';await renderProjects();$('homeNew').focus()}
+async function openProjects(){if(!await saveBeforeLeaving())return;globalThis.zsCoverageGaps?.close();if(state.systemType==='cctv')cctvPauseWorkspace();closeToolMenus();$('projectsHome').hidden=false;globalThis.zsShared?.navigation();cctvSyncWorkspaceTabs();document.querySelector('.app').inert=true;$('projectSearch').value='';await renderProjects();$('homeNew').focus()}
 let newProjectSystem='fire',newProjectWorkType='fresh',newProjectSourceId=null,newProjectSubmitting=false,newProjectReturnFocus=null,homeSystemFilter='all',projectRenderRequest=0;
 function syncHomeSystemFilter(){document.querySelectorAll('.homeSystemTile').forEach(tile=>{const selected=tile.dataset.system===homeSystemFilter;tile.classList.toggle('isSelected',selected);tile.setAttribute('aria-pressed',String(selected))});$('homeShowAll').setAttribute('aria-pressed',String(homeSystemFilter==='all'));$('homeShowAll').classList.toggle('active',homeSystemFilter==='all')}
 async function setHomeSystemFilter(key){if(!projectsReady)return;homeSystemFilter=key==='all'?'all':systemFor(key).key;if(key==='all')$('projectSearch').value='';syncHomeSystemFilter();try{await renderProjects()}catch(e){console.error(e);$('homeMessage').textContent='Could not load saved projects. Please try again.'}}
@@ -12303,6 +12374,7 @@ const cbWallOpenings=(()=>{
   const form=node('form','','cbOpeningForm');
   function field(name,label,value,max=180){const l=node('label',label),input=node(name==='note'?'textarea':'input');input.name=name;input.value=value||'';input.maxLength=max;if(name==='note')input.rows=3;l.append(input);form.append(l);return input}
   const by=field('by','Recorded by',globalThis.zsShared?.author()||state.meta?.surveyedBy||rec?.stoppedBy||rec?.openedBy||'');
+  by.readOnly=!!globalThis.zsShared?.author();
   const loc=field('location','Location / opening reference',rec?.location||'');
   const evidence=field('evidence','Evidence / photo reference (optional)',rec?.evidence||'',300);
   const note=field('note','Notes (optional)',rec?.note||'',1000);
@@ -12412,6 +12484,7 @@ const zoneToolbar=(()=>{
    if(!surveyMode){floor.removeAttribute('data-site');floor.title='Switch or manage floors'}
    $('layersMenu').querySelector('h4').textContent='Layers · view only';
   }
+  $('saveIndicator').before($('zsTogether'));
  };
 })();
 function updatePlanLayers(counts){
@@ -12694,12 +12767,12 @@ function recordNormalise(project){project.revisions=Array.isArray(project.revisi
 function recordResetBaseline(){syncFloor();recordNormalise(state);for(const key of floorKeys)if(Object.hasOwn(activeFloor().data,key))state[key]=recordCopy(activeFloor().data[key]);recordBaseline=new Map(recordEntries().map(e=>[e.key,recordFingerprint(e)]));recordFilter=new Set(Object.keys(RECORD_STATES));document.querySelectorAll('[data-record-filter]').forEach(el=>el.checked=true);recordUpdateLegend();}
 function recordAudit(){globalThis.zsProtection?.sync();zsNames.update();syncFloor();const at=new Date().toISOString(),by=globalThis.zsShared?.author()||state.meta?.surveyedBy?.trim()||'';state.revisions??=[];const entries=recordEntries(),liveItems=new Map();for(const e of entries){const fingerprint=recordFingerprint(e),previous=recordBaseline.get(e.key);e.item.recordState??={state:'notRecorded'};if(previous!==fingerprint){const r=e.item.recordState;r.updatedAt=at;r.updatedBy=by;if(r.state==='verified'&&r.verifiedFingerprint!==fingerprint){r.state='installed';r.reviewNote='Changed since verification; check onsite again.';delete r.verifiedBy;delete r.verifiedAt;delete r.verifiedFingerprint;}state.revisions.push({id:uid(),at,by,kind:previous===undefined?'create':'edit',floorId:e.floorId,itemId:e.item.id,itemKind:e.kind,note:(previous===undefined?'Item added':'Item edited')+(r.reviewNote?' · '+r.reviewNote:'')});}recordBaseline.set(e.key,fingerprint);if(e.floorId===state.activeFloor){if(!liveItems.has(e.kind))liveItems.set(e.kind,new Map((state[e.kind]||[]).map(item=>[item.id,item])));const live=liveItems.get(e.kind).get(e.item.id);if(live)live.recordState=recordCopy(e.item.recordState)}}const keys=new Set(entries.map(e=>e.key));for(const key of recordBaseline.keys())if(!keys.has(key)){state.revisions.push({id:uid(),at,by,kind:'delete',itemKey:key,note:'Deleted from working plan; issued snapshots retained.'});recordBaseline.delete(key)}recordUpdateLegend();}
 function recordSet(entry,status,by,note,confirmed){if(!Object.hasOwn(RECORD_STATES,status))throw Error('Choose a record state.');by=by.trim();note=note.trim();if(status==='verified'&&(!by||!confirmed))throw Error('Enter your name and confirm that you checked this item onsite.');if(status==='verified'&&entry.kind==='circuits'&&(!entry.item.complete||entry.item.editDraft))throw Error('Finish the circuit route before recording onsite verification.');push();const at=new Date().toISOString(),old=recordState(entry.item),next={...entry.item.recordState,state:status,updatedAt:at,updatedBy:by,note};delete next.reviewNote;delete next.verifiedBy;delete next.verifiedAt;delete next.verifiedFingerprint;if(status==='verified')Object.assign(next,{verifiedBy:by,verifiedAt:at,verifiedFingerprint:recordFingerprint(entry)});entry.item.recordState=next;if(entry.floorId===state.activeFloor){const item=state[entry.kind].find(o=>o.id===entry.item.id);if(item)item.recordState=recordCopy(next)}state.meta={...state.meta,surveyedBy:by};state.revisions??=[];state.revisions.push({id:uid(),at,by,kind:'state',floorId:entry.floorId,itemKind:entry.kind,itemId:entry.item.id,from:old,to:status,note});changed();}
-function recordRows(project=state){const rows=[['Record states · all items (view filters do not affect exports)'],['Floor ID','Floor','Kind','Item ID','Reference / name','State','Changed by','Changed at','Verified by','Verified at','Notes','Source ID','Target ID','Geometry / route','Photo attached','Device label','Room','Zone name']];for(const e of recordEntries(project)){const o=e.item,r=o.recordState||{};rows.push([e.floorId,e.floor,e.kind,o.id,o.reference||o.systemData?.name||o.name||o.text||'',RECORD_STATES[recordState(o)].label,r.updatedBy||'',r.updatedAt||'',r.verifiedBy||'',r.verifiedAt||'',[o.text,o.systemData?.notes,o.metadata?.notes,r.note,r.reviewNote].filter(Boolean).join(' · '),o.sourceId||'',o.targetId||'',JSON.stringify(o.route||o.legs||(o.a?[o.a,o.b]:Number.isFinite(o.x)?{x:o.x,y:o.y}:null)),o.image?'Yes (image retained in editable backup and drawing)':'',o.displayLabel||'',o.labelRoom||'',o.labelZone||'']);}rows.push([],['Revision history'],['Revision','Date','By','Kind','Floor ID','Item ID','From','To','Note']);for(const r of project.revisions||[])rows.push([r.revision||'',r.at,r.by||'',r.kind,r.floorId||'',r.itemId||r.itemKey||'',r.from||'',r.to||'',r.note||'']);for(const row of globalThis.zsMounts?.rows(project)||[])rows.push(row);for(const row of globalThis.zsProtection?.rows(project)||[])rows.push(row);
+function recordRows(project=state){const rows=[['Record states · all items (view filters do not affect exports)'],['Floor ID','Floor','Kind','Item ID','Reference / name','State','Changed by','Changed at','Verified by','Verified at','Notes','Source ID','Target ID','Geometry / route','Photo attached','Device label','Room','Zone name']];for(const e of recordEntries(project)){const o=e.item,r=o.recordState||{};rows.push([e.floorId,e.floor,e.kind,o.id,o.reference||o.systemData?.name||o.name||o.text||'',RECORD_STATES[recordState(o)].label,r.updatedBy||'',r.updatedAt||'',r.verifiedBy||'',r.verifiedAt||'',[o.text,o.systemData?.notes,o.metadata?.notes,r.note,r.reviewNote].filter(Boolean).join(' · '),o.sourceId||'',o.targetId||'',JSON.stringify(o.route||o.legs||(o.a?[o.a,o.b]:Number.isFinite(o.x)?{x:o.x,y:o.y}:null)),o.image||o.photos?.length?'Yes (image retained in editable backup and drawing)':'',o.displayLabel||'',o.labelRoom||'',o.labelZone||'']);}rows.push([],['Revision history'],['Revision','Date','By','Kind','Floor ID','Item ID','From','To','Note']);for(const r of project.revisions||[])rows.push([r.revision||'',r.at,r.by||'',r.kind,r.floorId||'',r.itemId||r.itemKey||'',r.from||'',r.to||'',r.note||'']);for(const row of globalThis.zsMounts?.rows(project)||[])rows.push(row);for(const row of globalThis.zsProtection?.rows(project)||[])rows.push(row);
  rows.push([],['Wall openings · recorded site observations (not certification)'],['Floor ID','Floor','Opening ref','X (plan coordinate)','Y (plan coordinate)','Current record','Drawing review','Opening recorded by','Opened at','Fire stopping recorded by','Fire stopping recorded at','Location','Evidence reference','Notes','History']);
  for(const f of project.floors||[]){const d=project===state&&f.id===state.activeFloor?state:floorView(f);if(!d.cableWallOpenings?.length)continue;const openings=cableWallCrossings.openings(d,project);for(const r of openings.filter(r=>r.record)){const o=r.record;rows.push([f.id,f.name,o.ref,o.x,o.y,o.status==='stopped'?'Fire stopping recorded':'Opening recorded',r.review?'Review changed or missing route':'Matches drawn location',o.openedBy,o.openedAt,o.stoppedBy||'',o.stoppedAt||'',o.location||'',o.evidence||'',o.note||'',JSON.stringify(o.history||[])])}}
  return rows;}
 async function recordCsv(project=state,name='working-records'){const csv='\ufeff'+[...recordRows(project),...(project.systemType==='access'?accessScheduleRows(project):[]),...(project.systemType==='security'?securityScheduleRows(project):[])].map(row=>row.map(value=>{let v=String(value??'');if(/^[\s]*[=+@\-]/.test(v))v="'"+v;return '"'+v.replaceAll('"','""')+'"'}).join(',')).join('\r\n');await shareBlob(new Blob([csv],{type:'text/csv;charset=utf-8'}),filenameBase()+'-'+name+'.csv');}
-function recordIssue(revision,note,by){globalThis.zsShared?.guardIssue();if(surveyRun?.points.length)throw Error('Finish or cancel the open route before issuing.');if(accessRouteDraft)throw Error('Save or cancel the open cable route before issuing.');revision=revision.trim();note=note.trim();by=by.trim();if(!revision||!note||!by)throw Error('Enter a revision, issue note and issuer name.');if((state.issuedAsFits||[]).some(i=>i.revision.toLowerCase()===revision.toLowerCase()))throw Error('That issued revision already exists. Use a new revision.');recordAudit();syncFloor();const controllerReviews=cbSecurityProjectRouteReviews();if(controllerReviews.length)throw Error(controllerReviews[0]);if(recordEntries().some(e=>e.kind==='circuits'&&e.item.editDraft))throw Error('Finish or discard open circuit edits before issuing.');const at=new Date().toISOString(),project=recordCopy(state);delete project.sharedProject;delete project.sharedProjectRole;delete project.issuedAsFits;const baseline=project.projectPack?.approvedDesign;delete project.projectPack;if(baseline)project.projectPack={version:1,approvedDesign:baseline};project.meta={...project.meta,revision};project.revisions.push({id:uid(),at,by,kind:'issue',revision,note});const counts=Object.fromEntries(Object.keys(RECORD_STATES).map(k=>[k,recordEntries(project).filter(e=>recordState(e.item)===k).length]));const issue={id:uid(),revision,note,by,at,counts,project};state.issuedAsFits??=[];if(new Blob([JSON.stringify({...state,issuedAsFits:[...state.issuedAsFits,issue]})]).size>30*1024*1024)throw Error('This snapshot would exceed the backup size limit. Export a backup and reduce photo sizes before issuing.');state.issuedAsFits.push(issue);state.revisions??=[];state.revisions.push({id:uid(),at,by,kind:'issue',revision,note});persist();return issue;}
+function recordIssue(revision,note,by){globalThis.zsShared?.guardIssue();if(surveyRun?.points.length)throw Error('Finish or cancel the open route before issuing.');if(accessRouteDraft)throw Error('Save or cancel the open cable route before issuing.');revision=revision.trim();note=note.trim();by=by.trim();if(!revision||!note||!by)throw Error('Enter a revision, issue note and issuer name.');if((state.issuedAsFits||[]).some(i=>i.revision.toLowerCase()===revision.toLowerCase()))throw Error('That issued revision already exists. Use a new revision.');recordAudit();syncFloor();const controllerReviews=cbSecurityProjectRouteReviews();if(controllerReviews.length)throw Error(controllerReviews[0]);if(recordEntries().some(e=>e.kind==='circuits'&&e.item.editDraft))throw Error('Finish or discard open circuit edits before issuing.');const at=new Date().toISOString(),project=recordCopy(state);delete project.sharedProject;delete project.sharedProjectRole;delete project.sharedHostActor;delete project.sharedLayoutRevision;delete project.issuedAsFits;const baseline=project.projectPack?.approvedDesign;delete project.projectPack;if(baseline)project.projectPack={version:1,approvedDesign:baseline};project.meta={...project.meta,revision};project.revisions.push({id:uid(),at,by,kind:'issue',revision,note});const counts=Object.fromEntries(Object.keys(RECORD_STATES).map(k=>[k,recordEntries(project).filter(e=>recordState(e.item)===k).length]));const issue={id:uid(),revision,note,by,at,counts,project};state.issuedAsFits??=[];if(new Blob([JSON.stringify({...state,issuedAsFits:[...state.issuedAsFits,issue]})]).size>30*1024*1024)throw Error('This snapshot would exceed the backup size limit. Export a backup and reduce photo sizes before issuing.');state.issuedAsFits.push(issue);state.revisions??=[];state.revisions.push({id:uid(),at,by,kind:'issue',revision,note});persist();return issue;}
 function recordValidate(project,depth=0){if(depth>1)throw Error('Nested issued records are not supported');if(depth===0&&project.issuedAsFits?.some(i=>i?.project?.issuedAsFits?.length))throw Error('Nested issued records are not supported');if(project.revisions!==undefined&&(!Array.isArray(project.revisions)||project.revisions.some(r=>!r||typeof r.note!=='string'||typeof r.at!=='string')))throw Error('Invalid revision history');if(project.issuedAsFits!==undefined){if(!Array.isArray(project.issuedAsFits))throw Error('Invalid issued records');const ids=new Set();for(const issue of project.issuedAsFits){if(!issue||typeof issue.id!=='string'||ids.has(issue.id)||!['revision','note','by','at'].every(k=>typeof issue[k]==='string')||!issue.project||issue.project.issuedAsFits?.length)throw Error('Invalid issued snapshot');ids.add(issue.id);validateProject({format:'ZoneSketchByWill',version:1,project:issue.project},true);recordValidate(issue.project,depth+1)}}for(const e of recordEntries(project)){const r=e.item.recordState;if(r!==undefined&&(!r||typeof r!=='object'||Array.isArray(r)||Object.entries(r).some(([k,v])=>typeof v!=='string')))throw Error('Invalid item record');}}
 function recordPoint(e){const o=e.item;if(Number.isFinite(o.x)&&Number.isFinite(o.y))return o;if(o.a&&o.b)return{x:(o.a.x+o.b.x)/2,y:(o.a.y+o.b.y)/2};if(e.kind==='connections'){const p=connectionPath(o,e.data);return p?.[Math.floor(p.length/2)]}if(e.kind==='circuits'){const leg=o.legs?.[0];return leg?.points?.length?cbBoardToPlan(leg.points[Math.floor(leg.points.length/2)],o.bounds):null}return null;}
 function recordDraw(c,data,map,mode=null,project=state,filter=false){c.save();for(const kind of RECORD_KINDS)for(const item of data[kind]||[]){if(project.systemType==='cctv'&&mode==='plan'&&kind==='connections')continue;if(kind==='circuits'&&(item.cctvLinkId||systemFor(project.systemType).key==='fire'&&mode==='survey'))continue;if((filter&&(!recordVisible(item)||['symbols','existingCables'].includes(kind)&&globalThis.zsCeilingVoids?.visible(item,data)===false))||recordState(item)==='notRecorded')continue;if(kind==='symbols'&&(mode&&symbolScope(item)!==mode||mode!=='plan'&&project===state&&project.systemType==='fire'&&!zsFireAssets.visible(item.type)))continue;if(mode!=='plan'&&project===state&&zsFireAssets.independent()&&['circuits','existingCables','connections'].includes(kind))continue;if(filter){const layer=refLayer({type:kind});if(layer&&state.layers?.[layer]===false)continue;}const p=recordPoint({item,kind,data});if(!p)continue;const q=map(p),style=RECORD_STATES[recordState(item)];c.fillStyle='#fff';c.strokeStyle=style.color;c.lineWidth=1.5;c.setLineDash(recordState(item)==='proposed'?[3,2]:[]);c.fillRect(q.x+9,q.y-20,19,18);c.strokeRect(q.x+9,q.y-20,19,18);c.setLineDash([]);c.fillStyle=style.color;c.font='bold 11px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(style.mark,q.x+18.5,q.y-11);}c.restore();}
@@ -12718,7 +12791,7 @@ function recordUpdateLegend(){
  $('recordSurveyBadgesRow').hidden=!fireSurveyBadgeOption();
  option.checked=state.layers?.fireSurveyBadges===true;
 }
-function recordOpen(key=''){closeToolMenus();closeProperties();recordAudit();$('recordActor').value=globalThis.zsShared?.author()||state.meta?.surveyedBy||'';$('recordRevision').value=state.meta?.revision||'';$('recordNote').value='';$('recordMessage').textContent='';recordRenderList(key);recordRenderHistory();$('recordModal').classList.add('open');$('recordItem').focus();}
+function recordOpen(key=''){closeToolMenus();closeProperties();recordAudit();$('recordActor').value=globalThis.zsShared?.author()||state.meta?.surveyedBy||'';$('recordActor').readOnly=!!globalThis.zsShared?.author();$('recordRevision').value=state.meta?.revision||'';$('recordNote').value='';$('recordMessage').textContent=state.sharedProject?globalThis.zsShared.status():'';recordRenderList(key);recordRenderHistory();$('recordModal').classList.add('open');$('recordItem').focus();}
 function recordRenderList(key=''){syncFloor();const select=$('recordItem'),old=key||select.value;select.replaceChildren();for(const e of recordEntries().filter(e=>(e.kind!=='symbols'||zsFireAssets.visible(e.item.type))&&(!e.floorId||e.floorId===state.activeFloor))){const o=document.createElement('option');o.value=e.key;o.textContent=e.kind+' · '+(e.item.reference||e.item.systemData?.name||e.item.name||e.item.text||e.item.id).slice(0,65)+' · '+RECORD_STATES[recordState(e.item)].label;select.append(o)}if([...select.options].some(o=>o.value===old))select.value=old;recordShowItem();}
 function recordSelected(){return recordEntries().find(e=>e.key===$('recordItem').value)}
 function recordShowItem(){const e=recordSelected(),r=e?.item.recordState||{};$('recordState').value=recordState(e?.item);$('recordItemNote').value=r.note||'';$('recordConfirm').checked=false;$('recordSave').disabled=!e;$('recordIdentity').textContent=e?'ID: '+e.item.id+' · Floor: '+(e.floorId||'Project')+' · '+(r.verifiedAt?'Verified '+r.verifiedAt+' by '+r.verifiedBy:r.updatedAt?'Changed '+r.updatedAt+' by '+(r.updatedBy||'Not recorded'):'No onsite verification recorded')+(r.reviewNote?' · '+r.reviewNote:''):'No devices, doors, routes or notes on this floor yet.';}
@@ -12733,7 +12806,13 @@ $('mapsAsFit').onclick=()=>recordOpen();$('propRecord').onclick=()=>recordOpen(s
 for(const [value,s] of Object.entries(RECORD_STATES)){const o=document.createElement('option');o.value=value;o.textContent=s.label;$('recordState').append(o);const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=true;input.dataset.recordFilter=value;input.onchange=()=>{input.checked?recordFilter.add(value):recordFilter.delete(value);selection=selection.filter(r=>recordVisible(getObj(r)));syncSelectionBar();recordUpdateLegend();draw()};label.append(input,document.createTextNode(s.mark+' '+s.label));$('recordFilters').append(label)}
 $('recordSave').onclick=()=>{try{const e=recordSelected();if(!e)return;recordSet(e,$('recordState').value,$('recordActor').value,$('recordItemNote').value,$('recordConfirm').checked);recordRenderList(e.key);recordRenderHistory();$('recordMessage').textContent='Record saved.'}catch(e){$('recordMessage').textContent=e.message}};
 $('recordAddRevision').onclick=()=>{const note=$('recordNote').value.trim();if(!note){$('recordMessage').textContent='Enter a revision note.';return}push();state.meta={...state.meta,revision:$('recordRevision').value.trim(),surveyedBy:$('recordActor').value.trim()};state.revisions??=[];state.revisions.push({id:uid(),kind:'revision',revision:state.meta.revision,note,at:new Date().toISOString(),by:state.meta.surveyedBy});changed();recordRenderHistory();$('recordMessage').textContent='Revision note saved.'};
-$('recordIssue').onclick=async()=>{try{const issue=recordIssue($('recordRevision').value,$('recordNote').value,$('recordActor').value);const saved=await saveNow();recordRenderHistory();$('recordMessage').textContent=saved?'Issued revision '+issue.revision+' saved. Working plan remains editable.':'Snapshot exists in memory but saving failed. Export Issued JSON now.'}catch(e){$('recordMessage').textContent=e.message}};
+$('recordIssue').onclick=async()=>{try{
+ if(state.sharedProject){
+  if(!await saveNow())throw Error('Save the working project on this device before issuing.');
+  globalThis.zsShared.guardIssue();
+  if(!confirm(globalThis.zsShared.status()+'\n\nIssue only the changes saved on this device?'))return;
+ }
+ const issue=recordIssue($('recordRevision').value,$('recordNote').value,$('recordActor').value);const saved=await saveNow();recordRenderHistory();$('recordMessage').textContent=saved?'Issued revision '+issue.revision+' saved. Working plan remains editable.':'Snapshot exists in memory but saving failed. Export Issued JSON now.'}catch(e){$('recordMessage').textContent=e.message}};
 $('recordCsv').onclick=()=>busy('Preparing records…',()=>{recordAudit();syncFloor();return recordCsv()});
 // End Maps and As-Fits Stage 1.
 
@@ -14333,7 +14412,7 @@ function helpView(){
  const task=field(body,'What were you trying to do?',undefined,{multi:true,max:1000}), details=field(body,'What happened or would help?',undefined,{multi:true,max:2000});
  action(body,'Share feedback draft',async()=>{
   if(!task.value.trim()||!details.value.trim())throw Error('Fill in both feedback fields first.');
-  const version=document.body.dataset.version||document.querySelector('meta[name="app-version"]')?.content||'0.67';
+  const version=document.body.dataset.version||document.querySelector('meta[name="app-version"]')?.content||'0.77';
   const mode=surveyMode?'Survey':'Drawing',system=systemFor(state.systemType).name;
   const content=[kind.value==='feature'?'Feature request':'Problem report','Zone Sketch '+version,mode+' · '+system,'Trying to do: '+task.value.trim(),'Notes: '+details.value.trim()].join('\n');
   await shareBlob(new Blob([content],{type:'text/plain'}),'zone-sketch-'+kind.value+'.txt');
@@ -18493,6 +18572,14 @@ globalThis.zsVisit = (() => {
   stop();
   const project=recordCopy(state);
   delete project.projectPack;
+  // Jobs imports a snapshot. Keep the audit and host role with the original drawing.
+  if(project.sharedProject){
+   if(project.sharedProject.entries?.some(e=>e.versions?.length>1)){
+    uiNotice('Review shared records','Resolve the disputed records on the original drawing before sending this plan to Jobs.');return;
+   }
+   delete project.sharedProject;delete project.sharedProjectRole;
+   delete project.sharedHostActor;delete project.sharedLayoutRevision;
+  }
   // A visit snapshot is useful to view in Zone Sketch but must not travel
   // back as evidence, or change the drawing fingerprint with every visit.
   if(project.jobsVisit)delete project.jobsVisit.assets;
@@ -18985,6 +19072,7 @@ const zsProtection=globalThis.zsProtection=(()=>{
   field('location','Location',null,p.location||o.labelRoom||'');field('product','Product reference');field('evidence','Evidence or report reference');
   field('outcome','Inspection outcome',['Review','Defect','Inspected','Not accessed']);
   field('observation','Condition, defects and actions');
+  if(globalThis.zsShared?.author())field('checkedBy','Engineer reference',null,globalThis.zsShared.author()).readOnly=true;
   field('checkedOn','Inspection date','date',p.checkedOn||new Date().toLocaleDateString('sv-SE'));
   const pics=(o.photos||[]).slice(),photos=elem(form,'div');let busy=false;
   function render(){
@@ -19041,7 +19129,7 @@ const zsProtection=globalThis.zsProtection=(()=>{
   }
   if(p.history?.length){
    const details=elem(desk,'details');elem(details,'summary','Previous checks · '+p.history.length);
-   for(const h of p.history.slice().reverse())note([h.checkedOn,h.outcome,h.observation,h.product,h.evidence].filter(Boolean).join(' · '),details);
+   for(const h of p.history.slice().reverse())note([h.checkedOn,h.checkedBy,h.outcome,h.observation,h.product,h.evidence].filter(Boolean).join(' · '),details);
   }
  }
  function award(title){
@@ -19192,9 +19280,9 @@ const zsProtection=globalThis.zsProtection=(()=>{
   for(const f of project.floors)for(const o of f.data.symbols||[]){
    if(!protects(o)&&!o.protection)continue;
    const p=o.protection||{};
-   out.push([f.name,f.id,o.id,o.reference,symbolNames[o.type],p.location,p.outcome||'Review',p.checkedOn,p.service,p.system,p.boundaryId,p.detached?'Detached':p.changed?'Changed':'',p.product,p.dimensions,p.substrate,p.evidence,p.observation,p.serviceDue,p.signage,p.access,p.closing,p.seals,p.hardware,p.drive,p.mount,p.shaft,links(o).join(' / '),o.photos?.length||0]);
+   out.push([f.name,f.id,o.id,o.reference,symbolNames[o.type],p.location,p.outcome||'Review',p.checkedOn,p.service,p.system,p.boundaryId,p.detached?'Detached':p.changed?'Changed':'',p.product,p.dimensions,p.substrate,p.evidence,p.observation,p.serviceDue,p.signage,p.access,p.closing,p.seals,p.hardware,p.drive,p.mount,p.shaft,links(o).join(' / '),o.photos?.length||0,p.checkedBy||'']);
   }
-  return out.length?[[],['Fire protection · inspection entries only, no automatic compliance decision'],['Floor','Floor ID','Asset ID','Tag','Type','Location','Outcome','Checked','Service','System','Boundary ID','Review','Product','Dimensions','Substrate','Evidence','Observation','Due','Signage','Access','Closer','Seals','Hardware','Drive','Orientation','Riser tag','Pipe links','Photos in backup'],...out]:[];
+  return out.length?[[],['Fire protection · inspection entries only, no automatic compliance decision'],['Floor','Floor ID','Asset ID','Tag','Type','Location','Outcome','Checked','Service','System','Boundary ID','Review','Product','Dimensions','Substrate','Evidence','Observation','Due','Signage','Access','Closer','Seals','Hardware','Drive','Orientation','Riser tag','Pipe links','Photos in backup','Engineer reference'],...out]:[];
  }
  return {rows,validate,buildingNetwork,paint,stamp,tools,sync,clear,menu,inspect3d:inspect,inspect,sitePlan,newSite,startReplay,network,review,button,note,elem,grid,sound,consume:()=>{const v=practice;practice='';trigger.textContent=more.textContent=wide.textContent='Fire systems';return v}};
 })();
@@ -49602,7 +49690,7 @@ const zsSharedCore=(()=>{
  const KINDS=['symbols','cableWallOpenings','circuits','connections','existingCables','cableJoints','pins','notes'];
  const LAYOUT=['walls','doors','windows','shutters','stairs','labels','zones','shapes','ceilingVoids','roofAreas','fuelBlocks','drillAreas','image','scaleCalibration','additionalSetup','asd','coverageAreas','coverageSettings'];
  const maxBytes=24*1024*1024,maxEntries=12000,maxBranches=8,maxActors=32,maxHistory=5000;
- const copy=x=>JSON.parse(JSON.stringify(x)), err=s=>{throw Error(s)};
+ const copy=typeof copyProjectData==='function'?copyProjectData:x=>JSON.parse(JSON.stringify(x)), err=s=>{throw Error(s)};
  const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
  const isId=x=>typeof x==='string'&&x.length>0&&x.length<=160&&!/[\x00-\x1f]/.test(x);
  const isActor=x=>typeof x==='string'&&/^[0-9a-f-]{36}$/.test(x);
@@ -49613,30 +49701,91 @@ const zsSharedCore=(()=>{
  const equal=(a,b)=>canonical(a)===canonical(b), key=(f,k,id)=>JSON.stringify([f,k,id]);
  function parseKey(k){let p;try{p=JSON.parse(k)}catch{}if(!Array.isArray(p)||p.length!==3||!isId(p[0])||!KINDS.includes(p[1])||!isId(p[2])||key(...p)!==k)err('Invalid shared record identity.');return p}
  function rows(p){const out=new Map;if(!object(p)||!Array.isArray(p.floors)||!p.floors.length||p.floors.length>100)err('Invalid shared floor list.');const fids=new Set;for(const f of p.floors){if(!isId(f.id)||fids.has(f.id)||!object(f.data))err('Invalid shared floor.');fids.add(f.id);for(const k of KINDS){const list=f.data[k]||[];if(!Array.isArray(list))err('Invalid '+k+' records.');for(const item of list){if(!object(item)||!isId(item.id))err('Shared records need stable IDs.');const n=key(f.id,k,item.id);if(out.has(n))err('Duplicate shared record ID.');out.set(n,copy(item));if(out.size>maxEntries)err('Shared project exceeds the supported record limit.')}}}return out}
- function layout(p){return canonical({system:p.systemType,workType:p.fireWorkType||'fresh',floorPlan:(p.floors||[]).map(f=>({id:f.id,name:f.name,data:Object.fromEntries(LAYOUT.map(k=>[k,f.data?.[k]??null]))})).sort((a,b)=>a.id.localeCompare(b.id)),systemConfig:p.systemConfig||{}})}
+ function layout(p){return canonical({system:p.systemType,workType:p.fireWorkType||'fresh',floorPlan:(p.floors||[]).map(f=>({id:f.id,name:f.name,alignedWith:f.fireAlignedParentFloor||null,data:Object.fromEntries(LAYOUT.map(k=>[k,f.data?.[k]??null]))})),systemConfig:p.systemConfig||{}})}
+ // Compact equality hint for receipts only. Full layout and version checks
+ // below still decide whether a merge is allowed. Ignore local viewport,
+ // selection and ordering of independently received history.
+ function fingerprint(text){
+  let x=2166136261,y=5381;
+  for(let i=0;i<text.length;i++){x=Math.imul(x^text.charCodeAt(i),16777619);y=Math.imul(y,33)^text.charCodeAt(i)}
+  return (x>>>0).toString(36)+'-'+(y>>>0).toString(36);
+ }
+ function versionToken(m,layoutKey){
+  const records=m.entries.map(e=>[e.key,e.versions.map(v=>ck(v.clock)).sort()]).sort(([a],[b])=>a<b?-1:a>b?1:0);
+  return layoutKey+'/'+fingerprint(JSON.stringify([m.id,records,m.history.map(h=>h.id).sort()]));
+ }
  function clock(c){if(!object(c)||Object.keys(c).length<1||Object.keys(c).length>maxActors||Object.entries(c).some(([k,n])=>!isActor(k)||!Number.isSafeInteger(n)||n<1||n>1000000))err('Invalid shared record version.');return Object.fromEntries(Object.entries(c))}
  const ck=c=>canonical(c), dominates=(a,b)=>Object.keys(b).every(k=>(a[k]||0)>=b[k])&&Object.keys(a).some(k=>a[k]>(b[k]||0));
  function nextClock(versions,actor){let c={};for(const v of versions)for(const [a,n] of Object.entries(v.clock))c[a]=Math.max(c[a]||0,n);c[actor]=(c[actor]||0)+1;return clock(c)}
  function safeJson(x,depth=0){if(depth>80)err('Shared record nesting is too deep.');if(Array.isArray(x)){for(const v of x)safeJson(v,depth+1)}else if(object(x)){for(const k of Object.keys(x)){if(['__proto__','prototype','constructor'].includes(k))err('Unsafe shared record field.');safeJson(x[k],depth+1)}}}
- function ver(v,k){const id=parseKey(k)[2];if(!object(v)||!isActor(v.actor)||!safeRef(v.reference)||!['baseline','created','changed','deleted','resolved'].includes(v.action)||!Number.isFinite(Date.parse(v.at))||typeof v.at!=='string'||v.at.length>64||!(v.value===null||object(v.value)&&v.value.id===id))err('Invalid attributed shared record.');const c=clock(v.clock);if(!own(c,v.actor))err('Missing shared author clock.');return {clock:c,actor:v.actor,reference:v.reference,at:v.at,action:v.action,value:copy(v.value)}}
+ // Alternatives and retained evidence can contain photos outside the active
+ // drawing. Validate those as carefully as the copy chosen for display.
+ function checkMedia(x){
+  if(!x)return;
+  const image=v=>typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(v);
+  if(x.image&&!image(x.image))err('Invalid shared image.');
+  if(x.photos===undefined)return;
+  if(!Array.isArray(x.photos)||x.photos.length>6)err('Invalid shared photos.');
+  const ids=new Set;
+  for(const p of x.photos){
+   if(!p||!isId(p.id)||ids.has(p.id)||typeof p.caption!=='string'||p.caption.length>160||typeof p.createdAt!=='string'||!image(p.image)||p.image.length>4000000||p.thumb!=null&&(!image(p.thumb)||p.thumb.length>130000))err('Invalid shared photo.');
+   ids.add(p.id);
+  }
+ }
+ function ver(v,k){const id=parseKey(k)[2];if(!object(v)||!isActor(v.actor)||!safeRef(v.reference)||!['baseline','created','changed','deleted','resolved'].includes(v.action)||!Number.isFinite(Date.parse(v.at))||typeof v.at!=='string'||v.at.length>64||!(v.value===null||object(v.value)&&v.value.id===id))err('Invalid attributed shared record.');checkMedia(v.value);const c=clock(v.clock);if(!own(c,v.actor))err('Missing shared author clock.');return {clock:c,actor:v.actor,reference:v.reference,at:v.at,action:v.action,value:copy(v.value)}}
  function clean(vs,k){if(!Array.isArray(vs)||vs.length<1||vs.length>maxBranches*2)err('Too many competing versions; keep both editable backups.');const unique=new Map;for(const raw of vs){const v=ver(raw,k),id=ck(v.clock),prev=unique.get(id);if(prev&&!equal(v,prev))err('Same version has different data; no changes applied.');unique.set(id,v)}const all=[...unique.values()],live=all.filter(v=>!all.some(b=>dominates(b.clock,v.clock)));if(live.length>maxBranches)err('Too many conflicting records; keep both backups.');return live.sort((a,b)=>ck(a.clock).localeCompare(ck(b.clock)))}
  function entry(e){if(!object(e)||typeof e.key!=='string'||typeof e.selected!=='string')err('Invalid shared entry.');const k=e.key,versions=clean(e.versions,k);if(!versions.some(v=>ck(v.clock)===e.selected))err('Missing selected shared version.');return {key:k,selected:e.selected,versions}}
  const selected=e=>e.versions.find(v=>ck(v.clock)===e.selected);
- function meta(m,p){if(!object(m)||m.version!==1||!isActor(m.id)||!Array.isArray(m.entries)||m.entries.length>maxEntries||!Array.isArray(m.history)||m.history.length>maxHistory)err('Invalid shared project history.');const data=rows(p),es=new Map,fs=new Set(p.floors.map(f=>f.id));for(const raw of m.entries){const e=entry(raw);if(es.has(e.key)||!fs.has(parseKey(e.key)[0]))err('Duplicate or missing shared floor record.');if(!equal(selected(e).value,data.get(e.key)??null))err('Shared record does not match its saved project.');es.set(e.key,e)}for(const k of data.keys())if(!es.has(k))err('Untracked shared record.');const histories=new Map;for(const h of m.history){if(!object(h)||!isActor(h.id)||!isActor(h.actor)||!safeRef(h.reference)||typeof h.at!=='string'||!Number.isFinite(Date.parse(h.at))||!['created','changed','deleted','resolved'].includes(h.action)||typeof h.key!=='string'||typeof h.version!=='string')err('Invalid shared change history.');parseKey(h.key);if(h.alternatives!==undefined){if(h.action!=='resolved'||!Array.isArray(h.alternatives)||h.alternatives.length>maxBranches)err('Invalid conflict history.');for(const a of h.alternatives)ver(a,h.key)}const prev=histories.get(h.id);if(prev&&!equal(prev,h))err('Invalid shared history ID.');histories.set(h.id,copy(h))}return {version:1,id:m.id,entries:[...es.values()],history:[...histories.values()]}}
+ function meta(m,p){if(!object(m)||m.version!==1||!isActor(m.id)||!Array.isArray(m.entries)||m.entries.length>maxEntries||!Array.isArray(m.history)||m.history.length>maxHistory)err('Invalid shared project history.');const data=rows(p),es=new Map,fs=new Set(p.floors.map(f=>f.id));for(const raw of m.entries){const e=entry(raw);if(es.has(e.key)||!fs.has(parseKey(e.key)[0]))err('Duplicate or missing shared floor record.');if(!equal(selected(e).value,data.get(e.key)??null))err('Shared record does not match its saved project.');es.set(e.key,e)}for(const k of data.keys())if(!es.has(k))err('Untracked shared record.');const histories=new Map;for(const h of m.history){if(!object(h)||!isActor(h.id)||!isActor(h.actor)||!safeRef(h.reference)||typeof h.at!=='string'||!Number.isFinite(Date.parse(h.at))||!['created','changed','deleted','resolved'].includes(h.action)||typeof h.key!=='string'||typeof h.version!=='string')err('Invalid shared change history.');parseKey(h.key);
+ if(h.move!==undefined&&(!Array.isArray(h.move)||h.move.length!==4||!h.move.every(Number.isFinite)))err('Invalid position history.');
+ if(h.previous!==undefined)ver(h.previous,h.key);if(h.alternatives!==undefined){if(h.action!=='resolved'||!Array.isArray(h.alternatives)||h.alternatives.length>maxBranches)err('Invalid conflict history.');for(const a of h.alternatives)ver(a,h.key)}const prev=histories.get(h.id);if(prev&&!equal(prev,h))err('Invalid shared history ID.');histories.set(h.id,copy(h))}return {version:1,id:m.id,entries:[...es.values()],history:[...histories.values()]}}
  function newVersion(value,actor,reference,parents=[],action='baseline'){if(!isActor(actor)||!safeRef(reference))err('Choose your engineer reference first.');return {clock:nextClock(parents,actor),actor,reference,at:new Date().toISOString(),action,value:copy(value)}}
- function append(m,k,v,action,alts){if(m.history.length>=maxHistory)err('Shared history limit reached; export the project and agree a fresh working copy.');const h={id:crypto.randomUUID(),key:k,actor:v.actor,reference:v.reference,at:v.at,action,version:ck(v.clock)};if(alts)h.alternatives=copy(alts);m.history.push(h)}
+ function append(m,k,v,action,alts,previous){if(m.history.length>=maxHistory)err('Shared history limit reached; export the project and agree a fresh working copy.');const h={id:crypto.randomUUID(),key:k,actor:v.actor,reference:v.reference,at:v.at,action,version:ck(v.clock)};if(alts)h.alternatives=copy(alts);
+ // Retain superseded evidence once, not on every move of a photographed device.
+ const before=previous?.value,after=v.value;
+ if(before&&after&&(before.x!==after.x||before.y!==after.y)){
+  const move=[before.x,before.y,after.x,after.y];
+  if(move.every(Number.isFinite))h.move=move;
+ }
+ if(before&&(!after||(before.photos||[]).some(p=>!(after?.photos||[]).some(q=>equal(p,q)))||
+   before.image&&before.image!==after?.image||before.evidence&&before.evidence!==after?.evidence||
+   before.note&&before.note!==after?.note||before.recordState?.note&&before.recordState.note!==after?.recordState?.note))h.previous=copy(previous);
+ m.history.push(h)}
  function start(p,actor,reference){const m={version:1,id:crypto.randomUUID(),entries:[],history:[]};for(const [k,value] of rows(p)){const v=newVersion(value,actor,reference);m.entries.push({key:k,selected:ck(v.clock),versions:[v]})}return m}
- function capture(p,actor,reference){const old=p.sharedProject;if(!old)return null;if(!object(old)||old.version!==1||!isActor(old.id)||!Array.isArray(old.entries)||old.entries.length>maxEntries||!Array.isArray(old.history)||old.history.length>maxHistory)err('Shared project metadata needs review.');const data=rows(p),m={version:1,id:old.id,entries:old.entries.map(entry),history:copy(old.history)},es=new Map(m.entries.map(e=>[e.key,e]));if(es.size!==m.entries.length)err('Duplicate shared record.');const floors=new Set(p.floors.map(f=>f.id));if(m.entries.some(e=>!floors.has(parseKey(e.key)[0])))err('A shared floor was removed. Export separate copies to review the layout.');let changed=false;for(const k of new Set([...data.keys(),...es.keys()])){const e=es.get(k),value=data.get(k)??null,previous=e&&selected(e);if(previous&&equal(value,previous.value))continue;if(!previous&&value===null)continue;const action=value===null?'deleted':previous?'changed':'created',v=newVersion(value,actor,reference,previous?[previous]:[],action);if(e){e.versions=clean([...e.versions,v],k);e.selected=ck(v.clock)}else{if(m.entries.length>=maxEntries)err('Shared record limit reached.');m.entries.push({key:k,selected:ck(v.clock),versions:[v]})}append(m,k,v,action);changed=true}return changed?m:old}
+ function capture(p,actor,reference){const old=p.sharedProject;if(!old)return null;if(!object(old)||old.version!==1||!isActor(old.id)||!Array.isArray(old.entries)||old.entries.length>maxEntries||!Array.isArray(old.history)||old.history.length>maxHistory)err('Shared project metadata needs review.');const data=rows(p),m={version:1,id:old.id,entries:old.entries.map(entry),history:copy(old.history)},es=new Map(m.entries.map(e=>[e.key,e]));if(es.size!==m.entries.length)err('Duplicate shared record.');const floors=new Set(p.floors.map(f=>f.id));if(m.entries.some(e=>!floors.has(parseKey(e.key)[0])))err('A shared floor was removed. Export separate copies to review the layout.');let changed=false;for(const k of new Set([...data.keys(),...es.keys()])){const e=es.get(k),value=data.get(k)??null,previous=e&&selected(e);if(previous&&equal(value,previous.value))continue;if(!previous&&value===null)continue;const action=value===null?'deleted':previous?'changed':'created',v=newVersion(value,actor,reference,previous?[previous]:[],action);if(e){e.versions=clean([...e.versions,v],k);e.selected=ck(v.clock)}else{if(m.entries.length>=maxEntries)err('Shared record limit reached.');m.entries.push({key:k,selected:ck(v.clock),versions:[v]})}append(m,k,v,action,null,previous);changed=true}return changed?m:old}
  function write(p,k,v){const [fid,kind,id]=parseKey(k),f=p.floors.find(f=>f.id===fid);if(!f)err('The shared floor is missing.');const a=f.data[kind]??=[];const at=a.findIndex(x=>x.id===id);if(v===null){if(at>=0)a.splice(at,1)}else if(at>=0)a[at]=copy(v);else a.push(copy(v));f.data.asFit=null}
  function checkOpeningDuplicates(p){for(const f of p.floors){const seen=new Set,refs=new Set;for(const o of f.data.cableWallOpenings||[]){const s=o.signature?o.signature+'@'+o.x+','+o.y:'';if(s&&seen.has(s)||o.ref&&refs.has(o.ref))err('Two separately created wall-opening records have the same reference or crossing. Keep both backups and review the openings before merging.');if(s)seen.add(s);if(o.ref)refs.add(o.ref)}}}
- function strip(p){const next=copy(p);delete next.projectPack;delete next.maintenanceLog;delete next.issuedAsFits;delete next.revisions;delete next.sharedProjectRole;return next}
+ function strip(p){const next=copy(p);delete next.projectPack;delete next.maintenanceLog;delete next.issuedAsFits;delete next.revisions;delete next.sharedProjectRole;delete next.sharedLayoutRevision;delete next.sharedHostActor;
+ delete next.jobsVisit;
+ for(const floor of next.floors||[]){
+  if(!floor?.data)continue;
+  for(const name of ['jobsVisit','maintenanceLog','projectPack','issuedAsFits','revisions','sharedProject','sharedProjectRole','sharedHostActor'])delete floor.data[name];
+ }
+ // The active drawing is a cache of the selected floor. Sending it twice
+ // wastes the attachment budget and lets two copies disagree on import.
+ for(const k of KINDS)delete next[k];
+ delete next.asFit;delete next.image;
+ return next}
  function wire(p){const m=meta(p.sharedProject,p);const project=strip(p);project.sharedProject=m;const obj={format:'ZoneSketchSharedProject',version:1,project};if(new TextEncoder().encode(JSON.stringify(obj)).length>maxBytes)err('Shared project exceeds 24 MiB. Export ordinary editable backups.');return obj}
  function input(w){safeJson(w);if(!object(w)||w.format!=='ZoneSketchSharedProject'||w.version!==1||!object(w.project)||new TextEncoder().encode(JSON.stringify(w)).length>maxBytes)err('Not a supported shared project file.');const p=strip(w.project);p.sharedProject=meta(p.sharedProject,p);checkOpeningDuplicates(p);return p}
  function merge(local,incoming){const a=meta(local.sharedProject,local),b=meta(incoming.sharedProject,incoming);if(a.id!==b.id)err('These are different shared projects. Join the original project first.');if(layout(local)!==layout(incoming))err('Floor layout, wall geometry or system setup changed. Keep both copies and review them before sharing installation records again.');const p=copy(local),es=new Map(a.entries.map(e=>[e.key,e]));let count=0;for(const q of b.entries){const e=es.get(q.key),versions=clean([...(e?.versions||[]),...q.versions],q.key),chosen=versions.find(v=>ck(v.clock)===e?.selected)||versions.find(v=>ck(v.clock)===q.selected)||versions[0],out={key:q.key,selected:ck(chosen.clock),versions};if(!e||!equal(e,out)){if(!e||!equal(selected(e).value,chosen.value)){write(p,q.key,chosen.value);count++}es.set(q.key,out)}}
- const byId=new Map(a.history.map(h=>[h.id,h]));for(const h of b.history){if(byId.has(h.id)&&!equal(byId.get(h.id),h))err('Shared history disagrees. No changes applied.');byId.set(h.id,h)}if(es.size>maxEntries||byId.size>maxHistory)err('Shared project limit reached; keep both copies.');p.sharedProject={version:1,id:a.id,entries:[...es.values()],history:[...byId.values()]};checkOpeningDuplicates(p);return {project:p,count,conflicts:p.sharedProject.entries.filter(e=>e.versions.length>1).length}}
- function resolve(p,k,version,actor,reference){const next=copy(p),m=meta(next.sharedProject,next),e=m.entries.find(e=>e.key===k);if(!e||e.versions.length<2)err('Review the latest record first.');const chosen=e.versions.find(v=>ck(v.clock)===version);if(!chosen)err('The competing version changed.');const v=newVersion(chosen.value,actor,reference,e.versions,'resolved');append(m,k,v,'resolved',e.versions);e.selected=ck(v.clock);e.versions=[v];write(next,k,v.value);next.sharedProject=m;checkOpeningDuplicates(next);return next}
- function assertReadyToIssue(p){if(!p.sharedProject)return;if(p.sharedProjectRole==='guest')err('This is a shared working copy. Return the changes to the host for final issue.');const m=meta(p.sharedProject,p);if(m.entries.some(e=>e.versions.length>1))err('Review the conflicting records before issuing an As-Fit.')}
- return {KINDS,maxBytes,canonical,equal,key,parseKey,rows,layout,meta,start,capture,wire,input,merge,resolve,selected,clockKey:ck,reference:ref,validReference:safeRef,assertReadyToIssue};
+ const byId=new Map(a.history.map(h=>[h.id,h]));
+ // Only this device can record new resolutions on the host's working copy.
+ // Reject packets that invent an approval or collapse two known branches.
+ if(local.sharedProjectRole==='host'){
+  if(b.history.some(h=>h.action==='resolved'&&!byId.has(h.id)))err('An unrecognised resolution needs host review. Keep both copies.');
+  const originals=new Set(a.entries.map(e=>e.key));
+  for(const incoming of b.entries)if(!originals.has(incoming.key)&&incoming.versions.some(v=>v.action==='resolved'))err('Only the original host can resolve competing records.');
+  for(const old of a.entries){
+   const merged=es.get(old.key);
+   if(merged.versions.some(v=>v.action==='resolved'&&!old.versions.some(known=>equal(known,v))||
+      old.versions.filter(parent=>dominates(v.clock,parent.clock)).length>1))err('Only the host can resolve competing records.');
+  }
+ }
+ for(const h of b.history){if(byId.has(h.id)&&!equal(byId.get(h.id),h))err('Shared history disagrees. No changes applied.');byId.set(h.id,h)}if(es.size>maxEntries||byId.size>maxHistory)err('Shared project limit reached; keep both copies.');p.sharedProject={version:1,id:a.id,entries:[...es.values()],history:[...byId.values()]};checkOpeningDuplicates(p);return {project:p,count,conflicts:p.sharedProject.entries.filter(e=>e.versions.length>1).length}}
+ function resolve(p,k,version,actor,reference){if(p.sharedProjectRole!=='host')err('Only the host can resolve a shared record.');const next=copy(p),m=meta(next.sharedProject,next),e=m.entries.find(e=>e.key===k);if(!e||e.versions.length<2)err('Review the latest record first.');const chosen=e.versions.find(v=>ck(v.clock)===version);if(!chosen)err('The competing version changed.');const v=newVersion(chosen.value,actor,reference,e.versions,'resolved');append(m,k,v,'resolved',e.versions);e.selected=ck(v.clock);e.versions=[v];write(next,k,v.value);next.sharedProject=m;checkOpeningDuplicates(next);return next}
+ function assertReadyToIssue(p){if(!p.sharedProject)return;if(p.sharedProjectRole!=='host')err('This is a shared working copy. Return the changes to the host for final issue.');const m=meta(p.sharedProject,p);if(m.entries.some(e=>e.versions.length>1))err('Review the conflicting records before issuing an As-Fit.')}
+ return {KINDS,maxBytes,canonical,equal,key,parseKey,rows,layout,versionToken,fingerprint,meta,start,capture,wire,input,merge,resolve,selected,clockKey:ck,reference:ref,validReference:safeRef,assertReadyToIssue};
 })();
 
 /* Local project collaboration bridge. Uses existing IndexedDB project transactions. */
@@ -49646,64 +49795,421 @@ globalThis.zsShared=(()=>{
  try{identity=JSON.parse(localStorage.getItem(identityKey)||'{}')||{};if(typeof identity.actor==='string'&&/^[0-9a-f-]{36}$/.test(identity.actor))actor=identity.actor}catch{}
  function saveIdentity(reference,sharedId){if(!C.validReference(reference))throw Error('Choose a name or engineer reference (max. 64 characters).');actor??=crypto.randomUUID();identity={...identity,actor,reference};if(sharedId)identity[sharedId]=reference;localStorage.setItem(identityKey,JSON.stringify(identity));return reference}
  const localRef=()=>state.sharedProject&&C.reference(identity[state.sharedProject.id]||''),active=()=>!!state.sharedProject;
- function capture(){if(!active())return;const who=localRef();if(!actor||!who){lastError='Choose your engineer reference before sharing these changes.';return}try{state.sharedProject=C.capture(state,actor,who);lastError=''}catch(e){lastError=e.message||'Shared tracking paused; your local drawing still saves.'}badge()}
- function guardIssue(){if(!active())return;if(state.sharedProjectRole==='guest')C.assertReadyToIssue(state);syncFloor();capture();if(lastError)throw Error('Shared tracking needs review before issuing: '+lastError);C.assertReadyToIssue(state);if(pending?.project?.sharedProject?.id===state.sharedProject.id)throw Error('Review the incoming shared changes before issuing an As-Fit.')}
+ const link=globalThis.SiteTogether;
+ let joinRef='',lastLayout=null,localChanges=false,receiving=false,retryTimer=0,flash=[],timer=0,flashStart=0;
+ const onDrawing=()=>!!currentProject&&$('projectsHome').hidden;
+ const host=()=>active()&&state.sharedProjectRole==='host';
+ const status=()=>host()?(link?.status()||'Only the changes saved here can be included. Colleagues may have outstanding work.'):'Working copy · Return your changes to the host for final issue.';
+ function capture(){
+  if(!active())return;
+  const who=localRef();
+  if(!actor||!who){lastError='Choose your engineer reference before sharing these changes.';return}
+  try{
+   const old=state.sharedProject,next=C.capture(state,actor,who),layout=C.layout(state);
+   if(next!==old)localChanges=true;
+   if(lastLayout!==null&&layout!==lastLayout){state.sharedLayoutRevision=uid();localChanges=true}
+   state.sharedProject=next;lastLayout=layout;lastError='';
+  }catch(e){lastError=e.message||'Shared tracking paused. Your local drawing still saves.'}
+  badge();
+ }
+ function guardIssue(){
+  if(!active())return;
+  if(!host())C.assertReadyToIssue(state);
+  syncFloor();capture();
+  if(lastError)throw Error('Shared tracking needs review before issuing. '+lastError);
+  C.assertReadyToIssue(state);
+  if(receiving||joinRef||pending?.project?.sharedProject?.id===state.sharedProject.id)throw Error('Review the incoming shared changes before issuing an As-Fit.');
+ }
+ const conflicts=()=>state.sharedProject?.entries?.filter(e=>e.versions?.length>1)||[];
+ function badge(){
+  const count=(pending?1:0)+conflicts().length;
+  $('zsShareProject').textContent=$('zsShareRecords').textContent=count?'Work together · Review '+count:'Work together';
+  const bar=$('zsShareBar');
+  bar.hidden=!active()&&!pending;
+  bar.textContent=pending?'Review incoming file':lastError?'Check shared records':'History & review';
+  bar.classList.toggle('zsNeedsReview',!!count||!!lastError);
+ }
+ function navigation(){
+  if(!receiving&&!onDrawing()&&!joinRef)link?.disconnect();
+  badge();link?.refresh();
+ }
+ function projectChanged(){
+  clearTimeout(timer);flash=[];lastError='';localChanges=false;
+  lastLayout=active()?C.layout(state):null;
+  if(!receiving){joinRef='';link?.disconnect()}
+  badge();
+ }
+ function afterSave(){
+  const send=localChanges&&!lastError;
+  if(send)localChanges=false;
+  badge();link?.refresh();
+  if(send)link?.changed();
+ }
+ // A peer update advances the combined token but leaves the local revision intact.
+ let tokenProject,tokenLayout,layoutKey,combinedToken;
+ function get(){
+  const drawing=onDrawing()&&!joinRef,shared=drawing?state.sharedProject:null;
+  const history=shared?.history||[],mine=history.filter(h=>h.actor===actor);
+  const revision=shared&&state.sharedLayoutRevision||'';
+  const layout=shared?lastLayout??C.layout(state):null;
+  if(tokenLayout!==layout||tokenProject!==shared){
+   if(tokenLayout!==layout)layoutKey=layout?C.fingerprint(layout):'';
+   combinedToken=shared?C.versionToken(shared,layoutKey):'';
+   tokenLayout=layout;tokenProject=shared;
+  }
+  return {id:shared?.id||'',ref:joinRef||(drawing&&localRef())||identity.reference||'',actor,
+   title:drawing?state.site:'',host:!!shared&&host(),pending:Number(!!pending)+Number(!!lastError),
+   conflicts:shared?conflicts().length:0,rev:mine.length||revision?[revision,mine.length,mine.at(-1)?.id||''].join('/'):'0',
+   versionToken:combinedToken||''};
+ }
  const node=(tag,text='',cls='')=>{const n=document.createElement(tag);n.className=cls;if(text)n.textContent=text;return n};
  const btn=(text,fn,cls='')=>{const b=node('button',text,cls);b.type='button';b.onclick=()=>run(fn);return b};
  const panel=$('zsSharePanel'),content=$('zsShareContent'),msg=$('zsShareMessage'),label=$('zsShareRef');
  function say(s){msg.textContent=s||''}
- function badge(){const n=state.sharedProject?.entries?.filter(e=>e.versions?.length>1).length||0,count=(pending?1:0)+n,t=count?'Work together · Review '+count:'Work together';$('zsShareProject').textContent=t;$('zsShareRecords').textContent=t;const status=$('zsShareBar');status.hidden=!active()&&!pending;status.textContent=active()?((localRef()||'Reference needed')+' · '+(pending?'Changes waiting':n?n+' conflicts':'Saved shared project')):'Shared invitation waiting';status.classList.toggle('zsNeedsReview',!!count||!!lastError)}
- async function run(fn){if(busyWork)return;busyWork=true;try{await fn();badge()}catch(e){say(e?.message||'Could not finish. Your drawing is unchanged.');badge()}finally{busyWork=false}}
- function close(){if(panel.open)panel.close();badge()}
+ async function run(fn){if(busyWork||receiving)return;busyWork=true;try{await fn();badge()}catch(e){say(e?.message||'Could not finish. Your drawing is unchanged.');badge()}finally{busyWork=false;link?.refresh()}}
+ function close(){if(panel.open)panel.close();badge();link?.refresh()}
  $('zsShareClose').onclick=close;
- function open(which){if(!projectsReady){uiToast('Local projects are loading. Try again.','warn');return}closeToolMenus();mode=which;label.value=C.reference(identity[state.sharedProject?.id]||identity.reference||'');if(!panel.open)panel.showModal();render()}
- $('zsShareProject').onclick=()=>open('host');$('zsShareRecords').onclick=()=>open('host');$('zsShareHome').onclick=()=>open('join');$('zsShareBar').onclick=()=>open(active()?'host':'join');
- function chooseRef(sharedId=state.sharedProject?.id){const who=C.reference(label.value);if(who!==label.value.trim()||!C.validReference(who))throw Error('Enter your engineer reference first.');saveIdentity(who,sharedId);label.value=who;return who}
- function snapshot(){if(!active())throw Error('Enable sharing for this project first.');if(lastError)throw Error(lastError);return C.wire(state)}
+ let dragStart=null;
+ const grip=$('zsShareGrip');
+ grip.onpointerdown=e=>{dragStart=e.clientY;grip.setPointerCapture(e.pointerId)};
+ grip.onpointermove=e=>{if(dragStart!==null)panel.style.transform='translateY('+Math.max(0,e.clientY-dragStart)+'px)'};
+ grip.onpointerup=e=>{if(dragStart!==null&&e.clientY-dragStart>72)close();grip.onpointercancel()};
+ grip.onpointercancel=()=>{dragStart=null;panel.style.transform=''};
+ function open(which,ref){
+  if(!projectsReady){uiToast('Local projects are loading. Try again.','warn');return}
+  closeToolMenus();mode=which;
+  label.value=C.reference(ref||localRef()||identity.reference||'');
+  if(!panel.open)panel.showModal();
+  say('');render();panel.scrollTop=0;
+ }
+ function connect(){
+  closeToolMenus();
+  if($('recordModal').classList.contains('open'))$('recordClose').click();
+  if(link)link.open();else open(onDrawing()?'host':'join');
+ }
+ $('zsShareProject').onclick=$('zsShareRecords').onclick=$('zsShareHome').onclick=connect;
+ if(!link)$('zsTogether').onclick=connect;
+ $('zsShareBar').onclick=()=>open(pending?'host':'review');
+ function chooseRef(sharedId=state.sharedProject?.id){
+  const who=label.value.trim();
+  if(!C.validReference(who))throw Error('Enter your engineer reference first.');
+  return label.value=saveIdentity(who,sharedId);
+ }
  async function ensureSaved(){if(!currentProject||!await saveBeforeLeaving())throw Error('Save the current drawing locally before sharing.')}
- async function start(){const who=chooseRef();await ensureSaved();if(!active()){syncFloor();state.sharedProject=C.start(state,actor,who);state.sharedProjectRole='host';saveIdentity(who,state.sharedProject.id)}else{chooseRef();capture()}persist();if(!await saveNow())throw Error('Could not save the sharing identity locally.');render();say('Shared working project saved on this device.')}
- async function fileExport(){chooseRef();await ensureSaved();const w=snapshot();await shareBlob(new Blob([JSON.stringify(w)],{type:'application/json'}),filenameBase()+'-Zone-Sketch.shared-project.json');say('Editable shared working project exported. It includes site layout, device and observation evidence; send only to the engineer you intend.')}
- function incoming(raw){const p=C.input(raw);const checked=validateProject({format:'ZoneSketchByWill',version:1,project:recordCopy(p)});C.meta(checked.sharedProject,checked);pending={project:p};badge();if(panel.open){render();say('Incoming project ready for review. Nothing changed on your device.')}else uiToast('Shared drawing changes waiting for review','info')}
- async function fileRead(file){if(!file)return;if(file.size>C.maxBytes)throw Error('Shared project file exceeds 24 MiB.');incoming(JSON.parse(await file.text()))}
+ async function prepare(ref,how){
+  if(!projectsReady||projectBusy||receiving)throw Error('Wait for the current project to finish opening.');
+  if(how==='join'){joinRef=saveIdentity(ref);return}
+  if(active()&&how==='host')await findLocal(state.sharedProject.id);
+  if(!onDrawing())throw Error('Open a drawing to start working together.');
+  joinRef='';
+  const who=saveIdentity(ref,state.sharedProject?.id);
+  await ensureSaved();
+  if(!active()){
+   syncFloor();
+   const m=C.start(state,actor,who);
+   saveIdentity(who,m.id);
+   state.sharedProject=m;state.sharedProjectRole='host';lastLayout=C.layout(state);
+  }else capture();
+  persist();
+  if(!await saveNow())throw Error('Could not save your engineer reference locally.');
+  if(lastError)throw Error(lastError);
+  navigation();
+ }
+ async function start(){await prepare(label.value,'host');render();say('Shared working project saved on this device.')}
+ async function packet(){
+  if(!onDrawing()||!active()||joinRef)throw Error('Open the shared project before sending changes.');
+  await ensureSaved();
+  if(lastError)throw Error(lastError);
+  return C.wire(state);
+ }
+ async function fileExport(){
+  chooseRef();const w=await packet();
+  await shareBlob(new Blob([JSON.stringify(w)],{type:'application/json'}),filenameBase()+'-Zone-Sketch.shared-project.json');
+  say('Shared file prepared. Confirm receipt with your colleague. It includes plans, observations and device photos.');
+ }
+ function checkedInput(raw){
+  const p=validateNext(C.input(raw));C.meta(p.sharedProject,p);return p;
+ }
+ async function fileRead(file){
+  if(!file)return;
+  if(file.size>C.maxBytes)throw Error('Shared project file exceeds 24 MiB.');
+  const project=checkedInput(JSON.parse(await file.text()));
+  pending={project};render();say('Ready to review. Your saved project is unchanged.');
+ }
  function readFile(){const file=node('input');file.type='file';file.accept='.json,application/json';file.onchange=()=>run(()=>fileRead(file.files?.[0]));file.click()}
- function restoreActive(next){const f=next.floors.find(f=>f.id===next.activeFloor)||next.floors[0];next.activeFloor=f.id;const defaults=fresh();for(const key of floorKeys){delete next[key];if(key in defaults)next[key]=recordCopy(defaults[key]);if(f.data[key]!==undefined)next[key]=recordCopy(f.data[key])}next.cableWallMarks=(next.cableWallMarks===true)||next.floors.some(f=>(f.data.cableWallOpenings||[]).length);return next}
+ function restoreActive(next){const f=next.floors.find(f=>f.id===next.activeFloor);if(!f)throw Error('The active floor is missing.');const defaults=fresh();for(const key of floorKeys){delete next[key];if(key in defaults)next[key]=recordCopy(defaults[key]);if(f.data[key]!==undefined)next[key]=recordCopy(f.data[key])}next.cableWallMarks=(next.cableWallMarks===true)||next.floors.some(f=>(f.data.cableWallOpenings||[]).length);return next}
  function validateNext(next){return validateProject({format:'ZoneSketchByWill',version:1,project:restoreActive(next)})}
- function addNativeHistory(next,oldIds){next.revisions??=[];for(const h of next.sharedProject.history){if(oldIds.has(h.id)||next.revisions.some(r=>r.id===h.id))continue;const [floorId,kind,itemId]=C.parseKey(h.key);next.revisions.push({id:h.id,at:h.at,by:h.reference,kind:'shared-'+h.action,floorId,itemId,itemKind:kind,note:'Shared change · '+h.reference+' · '+h.action});}}
- async function commit(next){const id=currentProject,expected=openVersion;next=validateNext(next); // Validate every selected value before writing a new local revision.
- // Native validation can invalidate a previously verified device after geometry changes.
- // Treat that safe downgrade as a local review change, never as remote verification.
- const nativeMeta=C.capture(next,actor,localRef());if(nativeMeta)next.sharedProject=nativeMeta;
- const row={id,site:next.site||'Untitled survey',systemType:next.systemType,updatedAt:Date.now(),writeId:uid(),floorCount:next.floors.length,thumbnail:'',project:recordCopy(next)};
- if(id!==currentProject||!await updateProject(id,expected,store=>{putProject(store,row);store.put(row.project,'state');store.put(id,'activeProject')}))throw Error('The local project changed elsewhere. No peer changes were applied.');
- await activateProject(id,row.project,projectVersion(row));hideProjects();badge();
+ function addNativeHistory(next,oldIds){
+  next.revisions??=[];
+  const prior=new Set(next.revisions.map(r=>r.id)),entries=new Map(next.sharedProject.entries.map(e=>[e.key,e]));
+  for(const h of next.sharedProject.history){
+   if(oldIds.has(h.id)||prior.has(h.id))continue;
+   const [floorId,kind,itemId]=C.parseKey(h.key);
+   const version=entries.get(h.key)?.versions.find(v=>C.clockKey(v.clock)===h.version);
+   next.revisions.push({id:h.id,at:h.at,by:h.reference,kind:'shared-'+h.action,floorId,itemId,itemKind:kind,
+    note:'Shared change · '+h.reference+' · '+eventAction(h)+(version?' · '+display(version,kind):'')});
+  }
+ }
+ // A live merge must not reset the user's floor, pan, zoom or survey tools.
+ // The geometry already matched. Only swap records after the conditional write.
+ async function commit(next,id=currentProject,expected=openVersion){
+  const same=id===currentProject;
+  next=validateNext(next);
+  const prior=next.sharedProject;
+  next.sharedProject=C.capture(next,actor,identity[prior.id]);
+  C.meta(next.sharedProject,next);
+  const row={id,site:next.site||'Untitled survey',systemType:next.systemType,updatedAt:Date.now(),writeId:uid(),floorCount:next.floors.length,thumbnail:'',project:recordCopy(next)};
+  const app=$('drawingWorkspace'),wasInert=app.inert;
+  app.inert=true;
+  try{
+   if(!await updateProject(id,expected,store=>{putProject(store,row);store.put(row.project,'state');store.put(id,'activeProject')}))throw Error('The local project changed elsewhere. No peer changes were applied.');
+   if(!same)await activateProject(id,row.project,projectVersion(row));
+   else{
+    state=next;openVersion=projectVersion(row);editRevision++;
+    // Full-site undo snapshots predate the incoming change and cannot safely
+    // be replayed over it. Retain the active selection wherever it still exists.
+    undo=[];redo=[];selection=selection.filter(r=>getObj(r));
+    const filters=recordFilter;
+    recordResetBaseline();recordFilter=filters;
+    for(const el of document.querySelectorAll('[data-record-filter]'))el.checked=filters.has(el.dataset.recordFilter);
+    if(typeof cbInvalidateSymbolIndex==='function')cbInvalidateSymbolIndex();
+    renderDeviceCounts();syncSelectionBar();recordUpdateLegend();updateButtons();saveStatus('Saved locally');
+    if(!$('circuitBuilder').hidden){
+     if(cbScreen==='home')cbRenderLanding();
+     if(cbScreen==='asfit')cbDrawAsFitPreview();
+    }
+    draw();
+   }
+  }finally{app.inert=wasInert}
+  if(next.sharedProject!==prior)link?.changed();
+ }
+ function highlight(entries){
+  clearTimeout(timer);
+  flash=entries.filter(e=>C.parseKey(e.key)[0]===state.activeFloor);
+  if(!flash.length)return;
+  flashStart=performance.now();draw();
+  timer=setTimeout(()=>{flash=[];draw()},2600);
+ }
+ function paint(ctx,map){
+  if(!flash.length)return;
+  const age=performance.now()-flashStart;
+  const still=document.body.classList.contains('reduceMotion')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pulse=still||age>520?0:Math.sin(age*Math.PI/520);
+  if(!still&&age<520)requestAnimationFrame(draw);
+  ctx.save();
+  for(const e of flash){
+   const [floor,kind]=C.parseKey(e.key),item=C.selected(e).value;
+   if(floor!==state.activeFloor||!item||!Number.isFinite(item.x)||!Number.isFinite(item.y))continue;
+   if(kind==='symbols'&&(globalThis.zsCeilingVoids?.visible(item,state)===false||state.layers.symbols===false||!recordVisible(item)||symbolScope(item)!==(surveyMode?'survey':'plan')||surveyMode&&!zsFireAssets.visible(item.type)))continue;
+   const p=map(item);
+   ctx.beginPath();ctx.arc(p.x,p.y,20+pulse*4,0,2*Math.PI);
+   ctx.lineWidth=5;ctx.strokeStyle='#ffffffdb';ctx.stroke();
+   ctx.lineWidth=3;ctx.strokeStyle=e.versions.length>1?'#b0620f':'#069364';ctx.stroke();
+  }
+  ctx.restore();
+ }
+ function editing(){
+  return panel.open||projectBusy||restoringProject||drawing||gesture||poly.length||pointers.size||surveyRun?.points.length||accessRouteDraft||
+   globalThis.zsPipes?.editing?.()||globalThis.zsVisit?.active||!$('busyOverlay').hidden||
+   !$('circuitBuilder').hidden&&!['home','asfit'].includes(cbScreen)||
+   document.querySelector('.modal.open, dialog[open]:not(#site-together), #zs3dDialog[open], #zsBuildingStack[open], #cbOpeningsDialog[open], #wire3[open], #walk4[open], #zsRoofDialog[open]')||
+   document.activeElement?.matches('#drawingWorkspace :is(input,textarea,[contenteditable])');
+ }
+ async function waitForEditor(){
+  for(let n=0;n<10&&editing();n++)await new Promise(done=>setTimeout(done,125));
+  if(!editing())return;
+  clearInterval(retryTimer);
+  retryTimer=setInterval(()=>{
+   if(!editing()){clearInterval(retryTimer);link?.retry()}
+  },650);
+  throw Error('Finish the edit or close the 3D view to receive changes.');
  }
  async function findLocal(id){const cards=await projectList();const matches=[];for(const card of cards){if(card.sharedProjectId===id)matches.push(card.id);else if(!card.sharedProjectId){const row=await projectRead('project:'+card.id);if(row?.project?.sharedProject?.id===id)matches.push(card.id)}}if(matches.length>1)throw Error('Several local copies of this shared project exist. Open the intended copy before merging.');return matches[0]||null}
- async function accept(){if(!pending)return;const p=pending.project,who=chooseRef(p.sharedProject.id);if(currentProject&&!await saveBeforeLeaving())throw Error('Save your open project first.');
- let id=state.sharedProject?.id===p.sharedProject.id?currentProject:await findLocal(p.sharedProject.id);
- if(id&&id!==currentProject){const row=await projectRead('project:'+id);if(!row?.project)throw Error('The existing shared copy is missing.');await activateProject(id,row.project,projectVersion(row))}
- if(id){syncFloor();capture();if(lastError)throw Error(lastError);const oldIds=new Set(state.sharedProject.history.map(h=>h.id)),m=C.merge(state,p);const next=m.project;addNativeHistory(next,oldIds);await commit(next);pending=null;say(m.count+' working record changes merged · '+m.conflicts+' conflicts to review.');}
- else{const next=recordCopy(p);next.sharedProjectRole='guest';next.meta={...next.meta,surveyedBy:who};next.revisions=[];addNativeHistory(next,new Set);const checked=validateNext(next);C.meta(checked.sharedProject,checked);await createSavedProject(checked);hideProjects();pending=null;say('Shared working copy joined. The original site stays with the host.')}
- mode='host';render();badge()
+ async function apply(p,who,joining,peer){
+  const sharedId=p.sharedProject.id;
+  const id=joining?await findLocal(sharedId):currentProject;
+  if(currentProject&&(!await saveNow()||projectDirty))throw Error('Save your current project before merging.');
+  if(receiving&&editing())await waitForEditor();
+  if(projectDirty)throw Error('The drawing was edited during transfer. Sync again when it is saved.');
+  if(!id){
+   if(!joining)throw Error('Join this project before receiving changes.');
+   saveIdentity(who,sharedId);
+   p=recordCopy(p);p.sharedProjectRole='guest';
+   if(peer?.host)p.sharedHostActor=peer.actor;
+   p.meta={...p.meta,surveyedBy:who};p.revisions=[];
+   addNativeHistory(p,new Set);
+   await createSavedProject(p);
+   return 'Shared working copy saved. Return your updates to the host.';
+  }
+  const same=id===currentProject;
+  const row=same?null:await projectRead('project:'+id);
+  if(!same&&!row?.project)throw Error('The saved shared drawing is missing.');
+  const stored=same?state:row.project;
+  if(peer&&((stored.sharedProjectRole==='host')===peer.host))throw Error('This device already has a copy with the same role. Pair an original with its working copy.');
+  if(peer?.host&&stored.sharedHostActor&&stored.sharedHostActor!==peer.actor)throw Error('This is a different host. Reconnect to the original shared drawing.');
+  if(same){
+   if(!active()||state.sharedProject.id!==sharedId)throw Error('These are different shared projects. No changes applied.');
+   if(joining)saveIdentity(who,sharedId);
+   syncFloor();capture();
+   if(lastError)throw Error(lastError);
+  }
+  const local=same?state:row.project;
+  const oldIds=new Set(local.sharedProject.history.map(h=>h.id)),oldEntries=new Map(local.sharedProject.entries.map(e=>[e.key,e]));
+  const merged=C.merge(local,p),next=merged.project;
+  const pinHost=peer?.host&&!local.sharedHostActor;
+  if(pinHost)next.sharedHostActor=peer.actor;
+  const changed=next.sharedProject.entries.filter(e=>!C.equal(e,oldEntries.get(e.key)));
+  if(!same)saveIdentity(who,sharedId);
+  if(!same||pinHost||changed.length||oldIds.size!==next.sharedProject.history.length){
+   addNativeHistory(next,oldIds);
+   await commit(next,id,same?openVersion:projectVersion(row));
+   highlight(changed);
+  }
+  return merged.count+' working record changes saved · '+merged.conflicts+' conflicts.';
  }
- function display(v,kind){if(v.value===null)return 'Record removed';const x=v.value;const info=[x.reference||x.ref||x.displayLabel||x.type||x.name||x.id];if(kind==='cableWallOpenings'){info.push(x.status==='stopped'?'Fire stopping recorded (observation only)':'Opening recorded / review');if(x.location)info.push(x.location);if(x.evidence)info.push('Evidence '+x.evidence);if(x.stoppedBy)info.push('Recorded by '+x.stoppedBy)}if(Number.isFinite(x.x)&&Number.isFinite(x.y))info.push('Plan '+x.x.toFixed(4)+', '+x.y.toFixed(4));if(x.recordState?.state)info.push('State '+x.recordState.state);if(x.note)info.push(x.note);if(x.recordState?.note)info.push(x.recordState.note);if(x.photos?.length)info.push(x.photos.length+' attached photos');if(x.legs?.length)info.push(x.legs.length+' route legs');return info.join(' · ')}
- const engineer=v=>v.reference+' · '+v.actor.slice(0,8);
- function detail(v,kind){const box=node('div','','zsSharedVersion');box.append(node('strong',engineer(v)),node('small',(v.action==='baseline'?'Initial copy captured · ':v.action+' · ')+new Date(v.at).toLocaleString()),node('p',display(v,kind)));if((v.value?.photos||[]).length){const pics=node('div','','zsSharedPhotos');for(const photo of v.value.photos){const src=photo.image||photo.dataUrl||photo.data;if(typeof src==='string'&&/^data:image\/(png|jpeg|webp);base64,/.test(src)){const im=node('img');im.src=src;im.alt='Recorded device photo';pics.append(im)}}if(pics.childElementCount)box.append(pics)}
- const raw=node('details');raw.append(node('summary','Full recorded fields'));const json=JSON.stringify(v.value,(k,x)=>typeof x==='string'&&(/^data:image\//.test(x)||x.length>1000)?'[attached data retained]':x,2);const pre=node('pre',json);raw.append(pre);box.append(raw);return box}
- async function resolve(key,version){chooseRef();await ensureSaved();syncFloor();capture();if(lastError)throw Error(lastError);const oldIds=new Set(state.sharedProject.history.map(h=>h.id)),next=C.resolve(state,key,version,actor,localRef());addNativeHistory(next,oldIds);await commit(next);render();say('Chosen record saved; earlier alternatives retained in history.')}
- function showHistory(){const section=node('section','','zsSharedHistory');const es=state.sharedProject?.entries||[],conflicts=es.filter(e=>e.versions.length>1);section.append(node('h3',conflicts.length+' conflicting records'));
- for(const e of conflicts){const [fid,kind,id]=C.parseKey(e.key),box=node('article');box.append(node('strong',(state.floors.find(f=>f.id===fid)?.name||fid)+' · '+kind+' · '+id));for(const v of e.versions){const card=detail(v,kind);card.append(btn('Use this version',()=>resolve(e.key,C.clockKey(v.clock)),'zsSharePrimary'));box.append(card)}section.append(box)}
- const list=node('details');const history=[...(state.sharedProject?.history||[])].reverse();list.append(node('summary','Change history · '+history.length));let hi=0;const showHistoryPage=()=>{moreHistory.remove();for(const h of history.slice(hi,hi+120)){const [,kind,id]=C.parseKey(h.key),box=node('div','','zsSharedEvent');box.append(node('strong',engineer(h)+' · '+h.action),node('small',new Date(h.at).toLocaleString()+' · '+kind+' · '+id));if(h.alternatives){const d=node('details');d.append(node('summary','Retained competing inputs'));for(const a of h.alternatives)d.append(detail(a,kind));box.append(d)}list.append(box)}hi+=120;if(hi<history.length)list.append(moreHistory)};const moreHistory=btn('Show more changes',showHistoryPage);showHistoryPage();section.append(list);
- const recordList=node('details');recordList.append(node('summary','Latest contributors · '+es.length+' records'));let ri=0;const showRecordsPage=()=>{moreRecords.remove();for(const e of es.slice(ri,ri+100)){const [,kind]=C.parseKey(e.key),v=C.selected(e);recordList.append(node('p',display(v,kind)+' — '+(v.action==='baseline'?'Baseline captured by ':'')+engineer(v)+' · '+new Date(v.at).toLocaleString()))}ri+=100;if(ri<es.length)recordList.append(moreRecords)};const moreRecords=btn('Show more contributors',showRecordsPage);showRecordsPage();section.append(recordList);return section}
- function render(){if(!panel.open||rendering)return;rendering=true;try{content.replaceChildren();
- const section=node('div','','zsShareSection');if(mode==='host'&&currentProject){section.append(node('h3',state.site||'Current project'),node('p',active()?'Changes are attributed to your engineer reference. Layout or system changes require a separate review before merging.':'Start a shared working copy of the current drawing. Joining engineers can edit installation records, device locations and opening observations.'));if(active())section.append(btn('Save engineer reference',start),btn('Export shared project file',fileExport));else section.append(btn('Enable sharing',start,'zsSharePrimary'))}
- section.append(btn('Import shared project file',readFile,'zsSharePrimary'));if(mode==='host')section.append(btn('Join another project',()=>{mode='join';render()}));else if(currentProject)section.append(btn('Share this project',()=>{mode='host';render()}));section.append(node('p','Direct phone pairing is not available in this build. Exchange a shared project file, then review and merge the received changes.'));
- content.append(section);
+ async function receive(raw,peer){
+  if(!peer?.id||typeof peer.host!=='boolean'||!C.validReference(peer.ref)||!/^[0-9a-f-]{36}$/.test(peer.actor)||joinRef&&!peer.host||peer.id!==raw?.project?.sharedProject?.id||peer.actor===actor)throw Error('The sender or shared project does not match this connection.');
+  if(receiving||busyWork)throw Error('Finish the review before receiving more changes.');
+  const joining=!!joinRef,who=joinRef||localRef();
+  if(!who||!joining&&get().id!==peer.id)throw Error('Open the agreed shared drawing before receiving changes.');
+  receiving=true;
+  try{
+   const p=checkedInput(raw);
+   await waitForEditor();
+   if(joining?joinRef!==who:get().id!==peer.id)throw Error('The current project changed. Reconnect to receive this update.');
+   await apply(p,who,joining,peer);
+   joinRef='';
+   if(joining)hideProjects();
+   badge();
+  }finally{receiving=false}
+ }
+ async function accept(){
+  if(!pending)return;
+  const p=pending.project,who=label.value.trim();
+  if(!C.validReference(who))throw Error('Enter your engineer reference first.');
+  if(!active()||state.sharedProject.id!==p.sharedProject.id)link?.disconnect();
+  joinRef='';
+  say(await apply(p,who,true));pending=null;
+  hideProjects();mode='review';render();badge();
+ }
+ function display(v,kind){if(v.value===null)return 'Record removed';const x=v.value;const info=[x.reference||x.ref||x.displayLabel||x.type||x.name||x.id];if(kind==='cableWallOpenings'){info.push(x.status==='stopped'?'Fire stopping recorded (observation only)':'Opening recorded / review');if(x.location)info.push(x.location);if(x.evidence)info.push('Evidence '+x.evidence);if(x.stoppedBy)info.push('Recorded by '+x.stoppedBy)}if(Number.isFinite(x.x)&&Number.isFinite(x.y))info.push('Across '+Math.round(x.x*100)+'%, down '+Math.round(x.y*100)+'%');if(recordState(x)!=='notRecorded')info.push(RECORD_STATES[recordState(x)].label);if(x.note)info.push(x.note);if(x.recordState?.note)info.push(x.recordState.note);
+ if(x.protection){const p=x.protection;info.push(...[p.location,p.outcome,p.system,p.product,p.evidence,p.observation].filter(Boolean))}
+ if(x.photos?.length)info.push(x.photos.length+' attached photos');if(x.legs?.length)info.push(x.legs.length+' route legs');return info.join(' · ')}
+ const engineer=v=>v.reference;
+ const eventDate=at=>new Date(at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ const eventAction=h=>{
+  if(!h.move)return h.action;
+  const [x,y,u,v]=h.move.map(n=>(n*100).toFixed(1)+'%');
+  return 'Moved from '+x+', '+y+' to '+u+', '+v;
+ };
+ const recordKind=kind=>({symbols:'Device',cableWallOpenings:'Wall opening',circuits:'Circuit',connections:'Connection',existingCables:'Cable',cableJoints:'Joint',pins:'Pin',notes:'Note'})[kind]||kind;
+ function detail(v,kind){const box=node('div','','zsSharedVersion');box.append(node('strong',engineer(v)),node('small',(v.action==='baseline'?'Initial copy captured · ':v.action+' · ')+eventDate(v.at)),node('p',display(v,kind)));if((v.value?.photos||[]).length){const pics=node('div','','zsSharedPhotos');for(const photo of v.value.photos){const src=photo.image||photo.dataUrl||photo.data;if(typeof src==='string'&&/^data:image\/(png|jpeg|webp);base64,/.test(src)){const im=node('img');im.loading='lazy';im.src=src;im.alt=photo.caption||'Recorded device photo';pics.append(im);if(photo.caption)pics.append(node('small',photo.caption))}}if(pics.childElementCount)box.append(pics)}
+ const raw=node('details');raw.append(node('summary','Record details'),node('small','Engineer ID '+v.actor+' · '+eventDate(v.at)));const json=JSON.stringify(v.value,(k,x)=>typeof x==='string'&&(/^data:image\//.test(x)||x.length>1000)?'[attached data retained]':x,2);const pre=node('pre',json);raw.append(pre);box.append(raw);return box}
+ function outcome(v,kind){
+  const x=v.value;
+  if(!x)return 'Removed';
+  if(kind==='cableWallOpenings')return x.status==='stopped'?'Fire stopping observed':'Open · Review';
+  if(x.protection?.outcome)return x.protection.outcome;
+  if(recordState(x)==='notRecorded'&&Number.isFinite(x.x)&&Number.isFinite(x.y))return 'Plan position';
+  return RECORD_STATES[recordState(x)].label;
+ }
+ function locationPreview(floor,entry){
+  if(!entry.versions.some(v=>Number.isFinite(v.value?.x)&&Number.isFinite(v.value?.y)))return null;
+  const canvas=node('canvas','','zsComparePlan');canvas.width=700;canvas.height=320;
+  canvas.setAttribute('aria-label','Plan position of each record. Coordinates are given with each version.');
+  const ctx=canvas.getContext('2d'),at=p=>[22+656*p.x,20+280*p.y];
+  ctx.strokeStyle='#92a8ac';ctx.lineWidth=2;
+  for(const wall of floor?.data.walls||[]){
+   ctx.beginPath();for(const p of wall.points)ctx.lineTo(...at(p));ctx.stroke();
+  }
+  ctx.font='bold 21px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+  entry.versions.forEach((v,i)=>{
+   if(!Number.isFinite(v.value?.x)||!Number.isFinite(v.value?.y))return;
+   const [x,y]=at(v.value);
+   ctx.beginPath();ctx.arc(x,y,18,0,Math.PI*2);ctx.fillStyle=i?'#875213':'#106349';ctx.fill();
+   ctx.strokeStyle='white';ctx.stroke();ctx.fillStyle='white';ctx.fillText(String(i+1),x,y);
+  });
+  return canvas;
+ }
+ async function resolve(entry,version){
+  if(!host())throw Error('The host must resolve this conflict.');
+  chooseRef();await ensureSaved();syncFloor();capture();
+  if(lastError)throw Error(lastError);
+  if(!C.equal(entry,state.sharedProject.entries.find(e=>e.key===entry.key)))throw Error('This record changed. Review the latest versions first.');
+  const oldIds=new Set(state.sharedProject.history.map(h=>h.id)),next=C.resolve(state,entry.key,version,actor,localRef());
+  addNativeHistory(next,oldIds);await commit(next);
+  link?.changed();render();say('Decision saved. The original versions are in change history.');
+ }
+ function comparison(e,history){
+  const [fid,kind,id]=C.parseKey(e.key),box=node('article'),floor=state.floors.find(f=>f.id===fid);
+  const item=e.versions.find(v=>v.value)?.value,reference=item?.reference||item?.ref||item?.name||item?.type||id;
+  box.append(node('h3',reference),node('small',(floor?.name||fid)+' · '+recordKind(kind)));
+  const map=locationPreview(floor,e);
+  if(map)box.append(map);
+  const cards=node('div','','zsCompareCards'),decision=node('div','','zsCompareDecision');
+  e.versions.forEach((v,i)=>{
+   const card=detail(v,kind);
+   card.prepend(node('b',(i+1)+' · '+outcome(v,kind),'zsCompareState'));
+   if(host())card.append(btn('Choose '+v.reference,()=>{
+    for(const n of cards.children)n.classList.toggle('zsChosen',n===card);
+    decision.replaceChildren(node('p','Keep '+v.reference+' · '+outcome(v,kind)+'? Both originals stay in history.'),
+     btn('Confirm decision',()=>resolve(e,C.clockKey(v.clock)),'zsSharePrimary'));
+    decision.querySelector('button').focus();
+   }));
+   cards.append(card);
+  });
+  const timeline=node('details');timeline.append(node('summary','Record history'));
+  for(const h of history.filter(h=>h.key===e.key))timeline.append(node('p',engineer(h)+' · '+eventAction(h)+' · '+eventDate(h.at)));
+  box.append(cards,decision,timeline);return box;
+ }
+ function showHistory(){
+  const section=node('section','','zsSharedHistory'),es=state.sharedProject?.entries||[],items=conflicts();
+  const history=[...(state.sharedProject?.history||[])].reverse();
+  section.append(node('h3',items.length?items.length+' to review':'No conflicting records'));
+  if(items.length){
+   section.append(node('p',host()?'Compare each record before choosing which one to keep.':'The host will review these versions. Both remain saved on this device.'));
+   let shown=0;
+   const more=btn('Show more conflicts',page);
+   function page(){
+    more.remove();
+    for(const e of items.slice(shown,shown+8))section.append(comparison(e,history));
+    shown+=8;if(shown<items.length)section.append(more);
+   }
+   page();
+  }
+ const list=node('details');list.append(node('summary','Change history · '+history.length));let hi=0;const showHistoryPage=()=>{moreHistory.remove();for(const h of history.slice(hi,hi+120)){const [,kind,id]=C.parseKey(h.key),box=node('div','','zsSharedEvent');box.append(node('strong',engineer(h)+' · '+eventAction(h)),node('small',eventDate(h.at)+' · '+recordKind(kind)+' · '+id));if(h.previous){const d=node('details');d.append(node('summary','Earlier evidence'),detail(h.previous,kind));box.append(d)}if(h.alternatives){const d=node('details');d.append(node('summary','Retained competing inputs'));for(const a of h.alternatives)d.append(detail(a,kind));box.append(d)}list.append(box)}hi+=120;if(hi<history.length)list.append(moreHistory)};const moreHistory=btn('Show more changes',showHistoryPage);showHistoryPage();section.append(list);
+ const recordList=node('details');recordList.append(node('summary','Latest contributors · '+es.length+' records'));let ri=0;const showRecordsPage=()=>{moreRecords.remove();for(const e of es.slice(ri,ri+100)){const [,kind]=C.parseKey(e.key),v=C.selected(e);recordList.append(node('p',display(v,kind)+' — '+(v.action==='baseline'?'Baseline captured by ':'')+engineer(v)+' · '+eventDate(v.at)))}ri+=100;if(ri<es.length)recordList.append(moreRecords)};const moreRecords=btn('Show more contributors',showRecordsPage);showRecordsPage();section.append(recordList);return section}
+ function render(){
+  if(!panel.open||rendering)return;
+  rendering=true;
+  try{
+   const review=mode==='review';
+   $('zsShareTitle').textContent=review?'Review changes':'Share by file';
+   $('zsShareIntro').textContent=review?(state.site+' · '+(host()?'Host':'Working copy')):'Share editable floor plans, device photos and observations with a trusted colleague. Each phone keeps its own copy.';
+   $('zsShareIdentity').hidden=review&&!!localRef();
+   content.replaceChildren();
+   if(!review){
+    const section=node('div','','zsShareSection');
+    if(mode==='host'&&onDrawing()){
+     section.append(node('h3',state.site||'Current project'),node('p',active()?'Recorded changes carry your engineer reference. Compare layout or system changes separately.':'Start a working copy of this drawing to share installation records, device positions and openings.'));
+     if(active())section.append(btn('Save engineer reference',start),btn('Export shared project file',fileExport));
+     else section.append(btn('Enable sharing',start,'zsSharePrimary'));
+    }
+    if(!pending)section.append(btn('Import shared project file',readFile,'zsSharePrimary'));
+    content.append(section);
+   }
  if(pending){const p=pending.project,b=node('section','','zsShareIncoming');b.append(node('h3','Review incoming project'),node('p',p.site+' · '+p.floors.length+' floors · '+p.sharedProject.entries.length+' tracked records'));if(active()&&state.sharedProject.id===p.sharedProject.id){try{syncFloor();const view=C.merge(state,p);b.append(node('p',view.count+' working records to change · '+view.conflicts+' conflicts. Conflicting alternatives will remain in review.'))}catch(e){b.append(node('p',e.message))}}b.append(btn('Accept / merge on this device',accept,'zsSharePrimary'),btn('Discard incoming copy',()=>{pending=null;render();badge()}));content.append(b)}
- if(active())content.append(showHistory());if(lastError)content.append(node('p',lastError,'zsShareError'));
+ if(onDrawing()&&active())content.append(showHistory());if(lastError)content.append(node('p',lastError,'zsShareError'));
  }finally{rendering=false}}
- function afterSave(){badge()}
- function projectChanged(){lastError='';badge()}
- return {capture,afterSave,guardIssue,projectChanged,author:()=>active()?localRef():''}
+ function files(ref){joinRef='';open(onDrawing()?'host':'join',ref)}
+ function review(){open('review')}
+ const pill=$('zsTogether');
+ const fit=()=>pill.toggleAttribute('data-compact',innerWidth<370||innerWidth<950&&innerWidth>720);
+ fit();window.addEventListener('resize',fit);
+ function cancelJoin(){joinRef='';clearInterval(retryTimer)}
+ link?.bind({kind:'zone',get,prepare,packet,receive,files,review,cancelJoin});
+ return {capture,afterSave,guardIssue,projectChanged,navigation,paint,status,author:()=>active()?localRef():''}
+
 })();
 
 
@@ -49873,7 +50379,7 @@ function zsCreateHouseMorph(canvas,main,board){
  const current=async()=>{
   const reg=await timeout(navigator.serviceWorker.ready,60000);
   const info=await send(reg.active,'zs-status');
-  status.textContent=info.ready?'Ready offline · v0.76 · '+info.build.slice(0,8):'Offline files incomplete. Reconnect and update.';
+  status.textContent=info.ready?'Ready offline · v0.77 · '+info.build.slice(0,8):'Offline files incomplete. Reconnect and update.';
   if(reg.waiting)status.textContent+=' · Update available';
  };
  async function start(){

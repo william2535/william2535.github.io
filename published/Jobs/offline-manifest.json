@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "version": "1.8.60",
-  "buildId": "86b258aa2383786055ed",
-  "cacheId": "0a80db2546b501b01bb7",
-  "cacheName": "jobs-v3-0a80db2546b501b01bb7",
+  "version": "1.8.61",
+  "buildId": "b040550df7e4982843f5",
+  "cacheId": "65e324307440995dbce9",
+  "cacheName": "jobs-v3-65e324307440995dbce9",
   "files": [
     {
       "path": "appearance-init.js",
@@ -41,14 +41,9 @@
       "bytes": 201041
     },
     {
-      "path": "assets/index.es-CMrd0mM3.js",
-      "sha256": "9e7278d75e1eda284060883a44fa063a3502947eed94b6827d81734992e934d6",
+      "path": "assets/index.es-8upfv1Xs.js",
+      "sha256": "d82fccfc6ba6955208f0c822113fbb119af3042b0c943fb711d503a826ef1346",
       "bytes": 159162
-    },
-    {
-      "path": "assets/jsqr-DFpq85RZ.js",
-      "sha256": "97df1612fd27912b69b61d6484e7dd1fa62a48fa51daa322db4ed617974d24fc",
-      "bytes": 130120
     },
     {
       "path": "assets/keypadPractice-BDkUlSVn.js",
@@ -61,14 +56,14 @@
       "bytes": 357902
     },
     {
-      "path": "assets/main-Bf6eZwPO.js",
-      "sha256": "5adfee1f80e78ed4350ed75b161768c1c5501781550f6b2d1ac2bbcac88ad6ec",
-      "bytes": 3029869
+      "path": "assets/main-CnjCOx5J.js",
+      "sha256": "1e665c0ff4fbb8bed129dbf9b1d5889d452bd195c27030944f79b9e311e50218",
+      "bytes": 3216124
     },
     {
-      "path": "assets/main-Cwa0EAvf.css",
-      "sha256": "c24efd1013c88340c28154d733529607ff5fb4886d9d43ae0af895fbe20a629d",
-      "bytes": 562137
+      "path": "assets/main-DXsBdZya.css",
+      "sha256": "abc0a077c73ee44f0f0ebdcad684beeda1ebda6da99726e3e024446d31cb677d",
+      "bytes": 575666
     },
     {
       "path": "assets/menvier-mseries-CyoqipPJ.json",
@@ -76,8 +71,8 @@
       "bytes": 431202
     },
     {
-      "path": "assets/office-practice-FOHU9Tu_.js",
-      "sha256": "6fbf5b089e1665df4c1a4eaee275047589a497ad24449721aa0860203ffdcf76",
+      "path": "assets/office-practice-CU1wlsv8.js",
+      "sha256": "272cfb886293351cdaabcf91ebe3d7bce73c302f20c3f02d9169b4979f113445",
       "bytes": 14352
     },
     {
@@ -94,11 +89,6 @@
       "path": "assets/pyronix-enforcer-DCAV1M-1.json",
       "sha256": "983726a0462371ebcab8c0fbd324e7f308ed76b70d2d9b788e56326da295d3c2",
       "bytes": 471246
-    },
-    {
-      "path": "assets/qrcode-Da3pyjId.js",
-      "sha256": "fba4bd8bc6344a4e3c8a5359e7c68c6fce08afa2b2392fe881c81e61f48fd964",
-      "bytes": 21145
     },
     {
       "path": "assets/quick-guides-BQHAhfKa.js",
@@ -126,8 +116,8 @@
       "bytes": 404848
     },
     {
-      "path": "assets/toolbox-Bd9wPIM7.js",
-      "sha256": "1bd9826a209aaa4776eea1f6c75d104fece1acdd6203c03d935f780ffd066878",
+      "path": "assets/toolbox-DSZHBbXn.js",
+      "sha256": "2f15d128265180e6b61f1bf99b9b3e29009c83d6fef74ab79746352a14ce79f7",
       "bytes": 403521
     },
     {
@@ -407,7 +397,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "6c880ad9431820aed4ce0725d0d310ca47f8bc1ccde91ad279b7f59a87bfe452",
+      "sha256": "9bcf77390f43d9250b6677291ff2dccc1ed1219e1bea02ae8f37d259f47a2451",
       "bytes": 3458
     },
     {
