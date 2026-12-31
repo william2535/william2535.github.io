@@ -52,7 +52,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 41
+          "pdfPage": 41,
+          "printedPage": 41
         }
       ]
     },
@@ -69,7 +70,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 41
+          "pdfPage": 41,
+          "printedPage": 41
         }
       ]
     },
@@ -86,7 +88,120 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 41
+          "pdfPage": 41,
+          "printedPage": 41
+        }
+      ]
+    },
+    {
+      "id": "user",
+      "parentId": "filters",
+      "label": "User",
+      "kind": "selection",
+      "order": 4,
+      "summary": "Apply a sample user to narrow card presentations. Unattributed exit requests no longer match.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 41,
+          "printedPage": 41
+        }
+      ]
+    },
+    {
+      "id": "period",
+      "parentId": "filters",
+      "label": "Date and time",
+      "kind": "selection",
+      "order": 5,
+      "summary": "Pick two times on the fixed sample day and apply an inclusive interval. An invalid interval retains the previous results.",
+      "aliases": [
+        "from",
+        "to",
+        "time span"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 41,
+          "printedPage": 41
+        }
+      ]
+    },
+    {
+      "id": "alarm-log",
+      "parentId": null,
+      "label": "Alarm Log",
+      "kind": "menu",
+      "order": 6,
+      "summary": "Inspect the separate list of outstanding alarms on a fictional standalone controller.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 42,
+          "printedPage": 42
+        }
+      ]
+    },
+    {
+      "id": "alarm-details",
+      "parentId": "alarm-log",
+      "label": "Alarm details",
+      "kind": "status",
+      "order": 7,
+      "summary": "Expand a sample alarm to review the door, recorded condition and fictional cause.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 42,
+          "printedPage": 42
+        }
+      ]
+    },
+    {
+      "id": "acknowledge",
+      "parentId": "alarm-log",
+      "label": "Acknowledge",
+      "kind": "command",
+      "order": 8,
+      "summary": "Remove one reviewed alarm from the sample queue. The separate Event Log is unchanged.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 42,
+          "printedPage": 42
+        }
+      ]
+    },
+    {
+      "id": "acknowledge-all",
+      "parentId": "alarm-log",
+      "label": "Acknowledge all alarms",
+      "kind": "command",
+      "order": 9,
+      "summary": "Clear the remaining fictional alarms in this session, then verify the empty list.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 42,
+          "printedPage": 42
         }
       ]
     }
@@ -96,10 +211,16 @@
     "mappedAreas": [
       "Event Log",
       "Event log filters",
-      "Event details"
+      "Event details",
+      "User",
+      "Date and time",
+      "Alarm Log",
+      "Alarm details",
+      "Acknowledge",
+      "Acknowledge all alarms"
     ],
     "excludedAreas": [
-      "Unverified variants and functions outside this fictional practice scope."
+      "No cluster, Source selector, door controls, exports, configuration or live data. Time options are bounded to the sample day."
     ],
     "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
   },

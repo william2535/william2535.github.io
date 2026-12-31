@@ -18,6 +18,17 @@ export function applyGalaxyExtras(map, overrides) {
   const groupFlags = (id,page,extra={}) => put(id,{mode:'flags',choices:[1,2,3,4].map(n=>({id:'group-'+n,code:String(n),label:'Group '+n,value:n})),evidenceNote:'The fictional site uses four groups. Larger Dimension panels use additional blocks. Group choice and conditional set-status modifiers are separate from this membership editor.',...extra},page);
   const clock = (id,page) => text(id,4,page,{format:'time',textMode:'digits'});
 
+  put('galaxy-21',{keypadNote:true,evidenceNote:'Wired zones only. Press # for resistance and RIO voltage, then # for a fortnight of fictional maximum and minimum readings.'});
+  put('galaxy-22',{evidenceNote:'B moves backwards and A forwards. The log wraps at either end. FINDR displays the boundary in the feedback line.'});
+  // IE1-0063 pp6-19–20. The access history is a separate ring from 22.
+  for(const [i,scope] of ['','user','reader',''].entries()){
+    put('galaxy-25.'+(i+1),{
+      mode:'status',doorHistory:true,keypadNote:true,...(scope?{scope,selector:scope,returnToSelector:true}:{}),
+      aliases:['access log','door events','rejected card',['all readers','by user','by reader','by date'][i]],
+      evidenceNote:'Fictional GD-48 with access enabled and two readers. The user and reader selectors and date confirmation use FINDR practice controls. No reader hardware or card data.',
+    },94);
+  }
+
   // 23 is a scrolling information display, not fourteen successive submenus.
   const systemValues = ['4 demo groups','A1–A4 Unset · demo','GD-48 demo','FINDR simulation','1 demo RIO','4 demo users','2 demo keypads','1 demo module','Virtual printer','2 demo readers','2 demo DCMs','None','FINDR TRAINING','Manual baseline'];
   const systemFields = children('galaxy-23');
@@ -157,9 +168,83 @@ const historyRows=(model,state,node)=>{
   return rows;
 };
 export const extraKeypad={label:'Keypad 3',value:'97%'},extraReceiver={label:'RF RIO 102',value:'98% 13.6V V1'};
+
+// Newest first. Dates and outcomes belong only to this training site.
+const doorEvents=[
+  ['291026','10:00','002','11','Reject Grp Set'],
+  ['291026','09:25','001','12',''],
+  ['281026','16:12','003','11','Illegal Time'],
+  ['281026','12:10','002','12',''],
+  ['271026','08:55','001','11',''],
+].map(([day,time,user,reader,reason])=>({day,time,user,reader,reason}));
+const doorsFor=f=>doorEvents.filter(e=>
+  (!f.context.user||e.user===f.context.user)&&(!f.context.reader||e.reader===f.context.reader));
+const dateText=d=>d.padEnd(6,'_').match(/../g).join('/');
+function doorKey(state,f,key){
+  if(key==='back')return false;
+  const rows=doorsFor(f);
+  if(f.id==='galaxy-25.4'&&!f.dateFound){
+    if(/^\d$/.test(key))f.dateDigits=((f.dateDigits||'')+key).slice(0,6);
+    if(key==='backspace')f.dateDigits=(f.dateDigits||'').slice(0,-1);
+    if(key==='enter'){
+      const value=f.dateDigits||'';
+      const d=Number(value.slice(0,2)),m=Number(value.slice(2,4)),y=2000+Number(value.slice(4));
+      const valid=value.length===6&&m>=1&&m<=12&&d>=1&&d<=new Date(Date.UTC(y,m,0)).getUTCDate();
+      const index=rows.findIndex(e=>e.day===value);
+      if(index<0){
+        state.feedback=valid?'No entries for this date. Try 27–29 October 2026.':'Enter a valid six-digit date, DDMMYY.';
+        f.dateDigits='';
+      }else{f.cursor=index;f.dateFound=true;}
+    }
+    return true;
+  }
+  if(key==='details'&&rows[f.cursor])state.details=!state.details;
+  if(key==='next'||key==='previous'){
+    state.details=false;
+    f.cursor=Math.max(0,Math.min(rows.length-1,f.cursor+(key==='previous'?1:-1)));
+  }
+  return true;
+}
+function doorScreen(state,f){
+  if(f.id==='galaxy-25.4'&&!f.dateFound)return {lines:['Date DD/MM/YY',dateText(f.dateDigits||'')],note:'Try 27–29 October 2026. Press ent to jump to that day in the demo log.'};
+  const rows=doorsFor(f),event=rows[f.cursor];
+  if(!event)return {lines:['Access Doors','No Entries'],note:'No matching demo events. Press esc to return to selection.'};
+  const reader=state.records.reader.find(r=>r.id===event.reader);
+  const summary=[event.time+' '+dateText(event.day),'USER '+event.user+(event.reason?' Rejct':' Valid')];
+  return {lines:state.details?['M'+event.reader+' Grp A1',event.reason||reader.label]:summary,
+    note:'Demo '+(f.cursor+1)+'/'+rows.length+' · M'+event.reader+' '+reader.label+' · B older · A newer · # details · esc returns.'};
+}
+
+// Separate, synthetic archived days. Do not present these as readings from
+// a wireless detector or as a measurement of a circuit under test now.
+const historyDay=i=>String(28-i).padStart(2,'0')+' OCT';
+const dailyRange=(address,day)=>{
+  const delta=(Number(address)+day*3)%11;
+  return '+'+(1010+delta)+'Ω  -'+(990-delta)+'Ω';
+};
 export const galaxyReports={
   onKey({model,state,node,key,frame:f}){
-    const id=node.id;
+    const id=node.behaviorId||node.id;
+    if(node.doorHistory)return doorKey(state,f,key);
+    if(id==='galaxy-22'&&(key==='previous'||key==='next')){
+      const size=state.events.length;
+      if(!size)return true;
+      const target=state.eventIndex+(key==='previous'?1:-1);
+      state.eventIndex=(target+size)%size;
+      state.details=false;
+      if(target<0||target>=size)state.feedback=target<0?'END · wrapped to oldest event.':'START · wrapped to newest event.';
+      return true;
+    }
+    if(id==='galaxy-21'){
+      if(f.historyDay!=null){
+        if(key==='details'){delete f.historyDay;state.details=false;}
+        if(key==='next'||key==='previous')f.historyDay=Math.max(0,Math.min(13,f.historyDay+(key==='previous'?1:-1)));
+        return key!=='back';
+      }
+      if(key==='details'&&state.details&&!state.digits&&model.profile.zones.some(z=>z.address===f.context.zone&&!z.wireless)){
+        f.historyDay=0;state.details=false;return true;
+      }
+    }
     if(id===comms){
       const mux=f.cursor>=3;
       if(key==='back'){
@@ -210,7 +295,14 @@ export const galaxyReports={
     return false;
   },
   screen({model,state,node,frame:f}){
-    const id=node.id,show=(...lines)=>({lines,note:node.evidenceNote});
+    const id=node.behaviorId||node.id,show=(...lines)=>({lines,note:node.evidenceNote});
+    if(node.doorHistory)return doorScreen(state,f);
+    if(id==='galaxy-21'&&f.historyDay!=null)return {
+      lines:[f.context.zone+' '+historyDay(f.historyDay),dailyRange(f.context.zone,f.historyDay)],
+      note:'Fictional daily high (+) and low (−) · B older · A newer · # returns to zone state.',
+    };
+    if(id==='galaxy-21'&&model.profile.zones.some(z=>z.address===f.context.zone&&!z.wireless))
+      return {note:state.details?'Fictional resistance and RIO supply. Press # for daily highs and lows.':'A / B zones · # resistance · # again for daily highs and lows.'};
     if(id==='galaxy-32'){
       const output=node.outputs[f.cursor];
       return show(node.label,f.invalid?'Not fitted':f.partial?f.partial+'_':'0'+(f.cursor+1)+' '+output+(state.outputStates[output]?' ON':' OFF'));

@@ -7,7 +7,7 @@ import {fitTwinflexBench,readTwinflexBench,validTwinflexZone,twinflexZoneCapacit
 import {helpBar} from './onsite.mjs';
 import {createHintFeedback} from './emulator-feedback.mjs';
 import {twinflexPanelFace} from './twinflex-face.mjs';
-import {buildTwinflexModel,createTwinflexState,pressTwinflexKey,setTwinflexCover,setTwinflexInput,advanceTwinflexTime,loadTwinflexScenario,twinflexView,restoreTwinflexState,findTwinflexRoute} from './twinflex-engine.mjs?findr_release=0.46.64';
+import {buildTwinflexModel,createTwinflexState,pressTwinflexKey,setTwinflexCover,setTwinflexInput,advanceTwinflexTime,loadTwinflexScenario,twinflexView,restoreTwinflexState,findTwinflexRoute} from './twinflex-engine.mjs?findr_release=0.47.96';
 import {twinflexStudio,twinflexStudioStorageKey,makeTwinflexStudio,restrictStudioMenus,studioTransitions,recordStudioInput} from './twinflex-practice-site.mjs';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=value=>JSON.parse(JSON.stringify(value));
@@ -261,7 +261,12 @@ export function createTwinflexController({app,db,toast,showManuals,showFamilyMan
     press:pressTwinflexKey,view:twinflexView,
     root:'twinflex-trainer',build:buildTwinflexModel,face:(m,s,v)=>twinflexPanelFace(m,v),
     action:s=>{
-      const i=s.testZones.findIndex(Boolean);
+      if(s.nodeId==='disable-zone'&&s.phase==='edit'&&s.zoneDisabled[s.zone-1]&&s.applied['zone-power'][s.zone-1]==='ON'){
+        const active=Boolean(s.inputs[s.zone-1].alarm);
+        return {label:(active?'Clear':'Trigger')+' fictional input · zone '+s.zone,
+          run:(m,s)=>setTwinflexInput(m,s,s.zone,'alarm',active?false:'smoke')};
+      }
+      const i=s.testZones.findIndex((mode,i)=>mode&&!s.zoneDisabled[i]&&s.applied['zone-power'][i]==='ON');
       if(i<0)return null;
       return s.testUntil[i]?{label:'Advance five seconds',run:(m,s)=>advanceTwinflexTime(m,s,5)}:
         {label:'Trigger fictional zone '+(i+1),run:(m,s)=>setTwinflexInput(m,s,i+1,'alarm','smoke')};

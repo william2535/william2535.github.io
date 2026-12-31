@@ -460,6 +460,7 @@ function runtimeHelpers(model,state){
     executeAction:node=>executeAction(model,state,node),
     selectRecord:(scope,node,digits)=>selectRecordDigits(model,state,scope,node,digits),
     toggleOmit:node=>toggleOmit(model,state,node),
+    logEntries:()=>eventsFor(state,currentNode(model,state)),
     addEvent:(label,details='',zone='')=>addEvent(state,label,details,zone),
     recordHistory:(event,detail={})=>recordHistory(state,event,detail),
     valueFor:node=>valueFor(model,state,node),storeValue:(node,value)=>storeFieldValue(model,state,node,value),
@@ -871,7 +872,8 @@ export function restoreEmulatorState(model,saved){
   }
   for(const key of ['armed','alarm','chime','changed'])state[key]=saved[key]===true;
   state.armingMode=state.armed?saved.armingMode==='Part set'?'Part set':'Full set':'Unset';
-  if(Array.isArray(saved.events))state.events=saved.events.slice(0,state.eventCapacity||150).filter(e=>e&&typeof e.label==='string').map(e=>({id:clean(e.id).slice(0,100),label:clean(e.label).slice(0,120),time:clean(e.time).slice(0,40),details:clean(e.details).slice(0,240),zone:clean(e.zone).slice(0,120),category:clean(e.category).slice(0,40),logs:Array.isArray(e.logs)?e.logs.filter(x=>typeof x==='string').slice(0,5):[],fixture:e.fixture===true,simulated:e.simulated===true}));
+  if(Array.isArray(saved.events))state.events=saved.events.slice(0,state.eventCapacity||150).filter(e=>e&&typeof e.label==='string').map(e=>({id:clean(e.id).slice(0,100),label:clean(e.label).slice(0,120),time:clean(e.time).slice(0,40),details:clean(e.details).slice(0,240),zone:clean(e.zone).slice(0,120),category:clean(e.category).slice(0,40),logs:Array.isArray(e.logs)?e.logs.filter(x=>typeof x==='string').slice(0,5):[],fixture:e.fixture===true,simulated:e.simulated===true,
+    ...(model.id==='texecom-premier-elite'&&typeof e.areas==='string'&&/^[A-D]{1,4}$/.test(e.areas)?{areas:e.areas}:{})}));
   // A saved Galaxy results list remains readable. It must never restart a test
   // or retain hits from removed demo equipment.
   if(model.id==='galaxy-dimension'&&Array.isArray(saved.walk?.hits)){
@@ -978,7 +980,7 @@ export function emulatorView(model,state){
     panel:{armed:state.armed,armingMode:state.armingMode,alarm:state.alarm,chime:state.chime},changes:changesFor(model,state),lastReport:state.lastReport||null,
     evidence:{status:node.mode==='info'?'reference-only':node.evidenceNote?'simulation':'documented',sourceRefs,conditions,notes},stats:model.stats};
   if(!state.loggedOut&&!state.confirm&&!f.selectorPending){
-    const screen=model.config.runtime?.screen?.({model,state,node,base,frame:f,view,readField:id=>valueFor(model,state,model.nodes[id])});
+    const screen=model.config.runtime?.screen?.({model,state,node,base,frame:f,view,readField:id=>valueFor(model,state,model.nodes[id]),logEntries:()=>eventsFor(state,node)});
     if(screen)view.screen={heading:clean(screen.heading??view.screen.heading),lines:(screen.lines||view.screen.lines).map(clean),note:clean(screen.note??view.screen.note)};
   }
   return view;

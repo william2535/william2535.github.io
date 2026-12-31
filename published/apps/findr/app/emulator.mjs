@@ -9,7 +9,7 @@ import {PUBLISHED_PANELS,isPublishedPanel} from './published-panel-emulators.mjs
 import {MENU_MAP_CATALOGUE} from './menu-map-registry.mjs?findr_release=0.47.6';
 import {helpBar} from './onsite.mjs';
 import {RELEASE_BASE_URL} from './deployment-config.mjs';
-import {APP_VERSION} from './version.mjs?findr_release=0.47.95';
+import {APP_VERSION} from './version.mjs?findr_release=0.47.96';
 import {customSeedLink,mountCustomEmulators} from './custom-emulators.mjs?findr_release=0.47.9-creator-tools';
 import {GALAXY_DEMO_PROFILE,galaxyDemoInventory,canEditGalaxyDemo,changeGalaxyDemoInventory,galaxyDemoModel} from './galaxy-demo-devices.mjs';
 import {shopStorageKey,shopSnapshot,setShopStatus,paintShopSnapshot,texecomShopModel} from './texecom-practice-site.mjs';
@@ -46,7 +46,7 @@ const demoInventorySpecs={
   },
   [PYRONIX_DEMO_PROFILE]:{
     field:'pyronixInventory',board:'FICTIONAL ENFORCER V11.40f BENCH',inventory:pyronixInventory,model:pyronixDemoModel,change:pyronixChange,
-    rows:pyronixRows,blocked:()=>false,radioAddress:'05',
+    rows:pyronixRows,blocked:()=>false,radioAddress:'05',zoneByDevice:{single:'06'},
     note:'The PIR and wireless keypads use the built-in radio. The LCDRKP-WE option represents a V11.40f-compatible bench; it is not a claim about earlier V11 firmware.',
   },
   [MENVIER_DEMO_PROFILE]:{
@@ -72,7 +72,7 @@ const demoInventorySpecs={
   },
   [TEXECOM_DEMO_PROFILE]:{
     field:'texecomInventory',board:'FICTIONAL PREMIER ELITE 48',inventory:texecomDemoInventory,model:texecomDemoModel,change:changeTexecomDemoInventory,
-    rows:texecomRows,blocked:missingTexecomDependency,radioAddress:'009',
+    rows:texecomRows,blocked:missingTexecomDependency,radioAddress:'009',zoneByDevice:{wired:'025'},
     note:'This demo uses panel firmware 2.11.x or later. Fit the 32XP-W first for either wireless device, then remove both wireless devices before removing the expander.',
   },
 };
@@ -80,7 +80,7 @@ import {
   buildEmulatorModel, createEmulatorState, pressEmulatorKey, openEmulatorNode,
   setEmulatorZone, setEmulatorRoot, restoreEmulatorState, emulatorView,
   setEmulatorText, applyEmulatorEdit, leaveEmulator as pauseEmulator,
-} from './emulator-engine.mjs?findr_release=0.47.94';
+} from './emulator-engine.mjs?findr_release=0.47.96';
 import {keypadFace, lookFor, practiceKeyboardKey} from './practice.mjs';
 import {prepareMenuMap, searchMenuMaps, menuBreadcrumbs} from './menu-map-engine.mjs';
 import {openQuickGuides} from './quick-guides.mjs';
@@ -126,7 +126,7 @@ const experimentalLab = './test-builds/index.html';
 let experimentalCatalogue;
 function getExperimentalCatalogue() {
   if (!experimentalCatalogue) {
-    const registry = new URL('./test-builds/registry.mjs?findr_release=0.47.95', import.meta.url);
+    const registry = new URL('./test-builds/registry.mjs?findr_release=0.47.96', import.meta.url);
     registry.searchParams.set('findr_release', APP_VERSION);
     experimentalCatalogue = import(registry.href).then(({trainers}) => trainers.filter(trainer=>!isPublishedPanel(trainer.id))).catch(error => {
       experimentalCatalogue = undefined;
@@ -216,6 +216,7 @@ function emulatorFace(profile, screen, state = {}, miniature = false, view = {})
 }
 
 function keypadHint(profile, view) {
+  if(view.node?.keypadNote&&view.mode!=='selector'&&view.screen?.note)return view.screen.note;
   if (view.node?.id==='py-test-battery'&&view.mode==='action'||view.node?.radioSamples&&view.mode==='status')return view.screen.note;
   if (view.node?.practiceLogFilters?.length) return '← / → filters events · ↑ / ↓ browses events · Back returns';
   if (view.editor?.textMode === 'galaxy-picker') return view.editor.characterMode===2?view.screen.note:'A / B choose a character · ent adds · * erases · # cycles case and words · esc saves';

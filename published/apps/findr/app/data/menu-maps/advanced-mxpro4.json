@@ -2,7 +2,7 @@
   "profileId": "advanced-mxpro4",
   "title": "Advanced MxPro 4 · Mx-4200",
   "baseline": "MxPro 4 680-015-10A and 680-014 Rev 13 · Mx4200-023 onwards",
-  "scope": "Exact Mx-4200 family, not MxPro 5 or Axis EN. Verified standalone reports, numeric event lookup, reversible sample clock, and existing test/spare practice. Unsupported branches remain reference only; nothing connects to a live panel.",
+  "scope": "Mx-4200 offline practice with bench reports, zone locations, demo clock, spare detectors and individual detector tests. Other branches are marked as reference only.",
   "panelModels": [
     "Mx-4200"
   ],
@@ -406,13 +406,18 @@
     {
       "id": "commission-loop-test",
       "parentId": "commission-loop-view",
-      "label": "Device Testing",
-      "kind": "reference",
+      "label": "Test This Device",
+      "kind": "status",
       "order": 21,
-      "simulationStatus": "reference-only",
-      "summary": "Device-level test category; no testing procedure included.",
-      "access": "Commissioning reference",
-      "aliases": [],
+      "simulationStatus": "implemented",
+      "summary": "Confirm a fitted, enrolled demo detector check. Follow the simulated reading and Test indicator to Fire Test, then scroll or exit to cancel.",
+      "access": "Level 3 · Fictional bench only",
+      "aliases": [
+        "detector test",
+        "device testing",
+        "chamber response",
+        "fire test"
+      ],
       "sourceRefs": [
         {
           "sourceId": "engineer",
@@ -557,14 +562,29 @@
       "kind": "status",
       "order": 29,
       "simulationStatus": "implemented",
-      "summary": "Browse the commissioned sample zones and their text without editing.",
+      "summary": "Select a demo zone by number or scroll. Save or cancel its location text and compare the current bench reports with the original log.",
       "access": "Fictional practice only",
-      "aliases": [],
+      "aliases": [
+        "edit zone text",
+        "zone location",
+        "rename zone",
+        "find zone number"
+      ],
       "sourceRefs": [
         {
           "sourceId": "engineer",
           "pdfPage": 37,
           "printedPage": "37"
+        },
+        {
+          "sourceId": "engineer",
+          "pdfPage": 38,
+          "printedPage": "38"
+        },
+        {
+          "sourceId": "engineer",
+          "pdfPage": 29,
+          "printedPage": "29"
         }
       ]
     },
@@ -2388,7 +2408,7 @@
       "kind": "status",
       "order": 128,
       "simulationStatus": "implemented",
-      "summary": "Select a listed fictional address using digits and confirm. No device settings are edited.",
+      "summary": "Select a stored fictional detector by number and inspect its test prompt. Missing detectors cannot respond.",
       "access": "Fictional standalone practice",
       "aliases": [],
       "sourceRefs": [

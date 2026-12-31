@@ -11,7 +11,7 @@ const communications={
 };
 const voltages={panel:'13.7',zem:'13.5',output:'13.6',keypad:'13.2',reader:'13.1'};
 const radio={
-  'input-signal':['92%','85%','78%','81%','74%'], 'input-battery':['Good','Good','Replace','Good','Good'],
+  'input-signal':['92%','85%','78%','81%','74%','21%'], 'input-battery':['Good','Good','Replace','Good','Good','Good'],
   'bell-signal':['85%','73%'], 'bell-battery':['Good','Replace'],
   'station-signal':['85%','72%','79%'],'station-battery':['Good','Replace','Good'],
 };
@@ -65,12 +65,30 @@ export function enforcerReports(config){
     if(n.radioSamples)n.sourceRefs=[34,35].map(pdfPage=>({sourceId:'prog',pdfPage,printedPage:String(pdfPage)}));
   }
   o['py-diag-volts-keypad'].recordIds=['1','3'];
-  for(const key of ['channel','channel-reason','frequency-status','first-sf']){
+  // SAP 102028847-02 pp35–36. Menu questions already exist in the atlas.
+  // Give the frequency readouts a shared model, without fabricating the
+  // reason for a channel switch or a firmware-specific sequence.
+  // The guide says NO exits the frequency display. Use separate FINDR
+  // arrows for optional field inspection, not a series of NO questions.
+  Object.assign(o['py-diag-frequency'],{menuNextKey:'right',menuPreviousKey:'left'});
+  for(const key of ['frequency','channel','frequency-status','first-sf']){
     const n=o['py-diag-'+key];
-    n.evidenceNote='Reference only. The V11 guide identifies the fields. V11.40f key order and the reason text are unverified.';
-    n.mode='info';
-    if(key==='channel-reason')n.displayLines=['Channel Reason','Unverified'];
-    else n.displayLines=[n.displayLines[0],n.displayLines[1].replace(/(FINDR )?DEMO/,'REF')];
+    n.frequencyReport=true;
+    n.keypadNote=true;
+    n.aliases=['single frequency','dual frequency','first SF','SF/DF','radio diagnostics'];
+    n.sourceRefs=[{sourceId:'prog',pdfPage:36,printedPage:'36'}];
+    n.evidenceNote='The V11 guide defines these fields. Their question order is illustrative. Add or remove the single-frequency contact to change the demo readings.';
+  }
+  Object.assign(o['py-diag-channel-reason'],{
+    mode:'info',displayLines:['Channel Reason','Unverified'],
+    evidenceNote:'Reference only. A reason string and channel change event for this firmware have not been verified.',
+  });
+  for(const id of ['py-log-panel','pm-log-panel','py-log-access','pm-log-access']){
+    const n=o[id];
+    if(id.endsWith('-panel'))n.filter='panel';
+    n.keypadNote=true;
+    n.sourceRefs=[{sourceId:'prog',pdfPage:31,printedPage:'31'}];
+    n.evidenceNote='Panel events and access activity use separate demo histories. C shows available detail. A returns to the summary.';
   }
   const load='py-test-battery';
   Object.assign(o[load],{
@@ -92,7 +110,21 @@ export function enforcerReports(config){
       if(frame.id!==load||!frame.loadMs||!(ms>0)||!Number.isFinite(ms))return state;
       return {...state,trail:[...state.trail.slice(0,-1),{...frame,loadMs:Math.max(0,frame.loadMs-ms)}]};
     },
-    onKey({node,base,key,helpers}){
+    onKey({node,base,key,helpers,state}){
+      if(node.mode==='log'){
+        if(key==='area-d'||key==='previous')state.details=false;
+        if(key==='cancel'){
+          const entries=helpers.logEntries(),event=entries[state.eventIndex];
+          if(event?.details||state.zoneNames[event?.zone])state.details=true;
+          else{
+            state.details=false;
+            // "Next event" follows the B (newer) direction on p30.
+            if(state.eventIndex>0){state.eventIndex--;state.feedback='No extra information. Showing the next event.';}
+            else state.feedback='No extra information or newer event.';
+          }
+          return true;
+        }
+      }
       if(base.id!==load)return false;
       if(key==='back')helpers.back();
       return true;
@@ -105,7 +137,20 @@ export function enforcerReports(config){
       delete state.runtimeState.reportModule;
       if(!node&&state.trail.at(-1)?.id===load)state.trail.pop();
     },
-    screen({node,view,base,frame}){
+    screen({model,node,view,base,frame}){
+      if(node.mode==='log')return {note:'D older · B newer · C details · A summary · NO exits.'};
+      if(node.frequencyReport){
+        const first=model.profile.zones.find(z=>z.singleFrequency);
+        const mode=first?'SF':'DF';
+        const note='Fictional '+mode+' system · NO returns · Field order is illustrative.';
+        if(node.id==='py-diag-frequency')return {
+          lines:['Ch 01 · '+mode+(first?' · 06':''),view.selected.label],
+          note:'NO exits · FINDR detail controls use ◀ / ▶ and YES. Fit input 06 to try SF.',
+        };
+        if(node.id==='py-diag-channel')return {lines:['Channel','01 · DEMO'],note};
+        if(node.id==='py-diag-first-sf')return {lines:['First SF Device',first?'Input '+first.address:'All Devices DF'],note};
+        return {lines:['SF/DF Status',first?'SF · Single':'DF · Dual'],note};
+      }
       if(node.testPreview&&view.editor)
         return {note:'◀ / ▶ synthetic sound preview · NO exits · No setting is stored.'};
       if(base.id===load)return {
@@ -123,7 +168,7 @@ export function enforcerReports(config){
         const sample=node.radioSamples[Number(view.record?.id)-1];
         // The guide overlaps category endpoints. Use only unambiguous samples.
         const percent=Number.parseInt(sample,10);
-        const quality=percent>80?'3 Excellent':percent>30&&percent<80?'2 Good':'';
+        const quality=percent>80?'3 Excellent':percent>30&&percent<80?'2 Good':percent>10&&percent<30?'1 Weak':'';
         return {lines:[node.displayLines[0],(view.record?.id||'')+' '+(sample||'No sample')+' · DEMO'],
           note:(quality?quality+' · ':'')+'Fictional completed scan. NO returns to device selection. NO again returns to Wireless Devices.'};
       }

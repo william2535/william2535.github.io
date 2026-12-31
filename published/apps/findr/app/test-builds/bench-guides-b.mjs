@@ -19,7 +19,8 @@ export const benchB={
   ['Check software revisions','menu system-info software-revisions','version firmware system info']
  ],
  'axis-a1001':[
-  ['View the door event log','event-log','history access card exit request']
+  ['View the door event log','event-log','history access card exit request user date time filters'],
+  ['Open the alarm log','alarm-log','acknowledge pending alarms door state']
  ],
  'axis-s3008-mk-ii':[
   ['Open recorded video','playback','playback timeline'],
@@ -65,11 +66,6 @@ export const benchB={
  'dmp-xr550int-7872-events':[
   ['Read the latest event','carousel-down events select lst','display events newest log history'],
   ['Read the oldest event','carousel-down events select frst','display events first log history']
- ],
- 'eaton-xdetect-event-log':[
-  ['Open the event log','event-log view-log','history records'],
-  ['Filter for faults','event-log view-log filter-fault','event history fault log'],
-  ['Read system details','data-menu system-details','view data panel cards software']
  ],
  'esser-iq8control-m':[
   ['Inspect the fire message','f1 f4','status additional information alarm'],
@@ -170,7 +166,9 @@ export const benchB={
  'salto-space-cu4000-audit':[
   ['Open the audit trail','audit-trail','monitoring events log'],
   ['Find the source filter','audit-trail filter-source','audit trail workshop funnel'],
-  ['Find the operation filter','audit-trail filter-operation','audit trail activity funnel']
+  ['Find the operation filter','audit-trail filter-operation','audit trail activity funnel'],
+  ['Build an advanced search','audit-trail advanced','audit trail saved filters name who where what'],
+  ['Compare time periods','audit-trail advanced edit-when','when start end date time advanced audit']
  ],
  'tdsi-gardis-archived-events':[
   ['Retrieve archived events','archive get','history event log get']

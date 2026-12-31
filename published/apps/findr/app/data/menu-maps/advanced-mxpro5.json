@@ -1906,7 +1906,7 @@
       "kind": "status",
       "order": 101,
       "simulationStatus": "implemented",
-      "summary": "Inspect read-only, per-point sample activation, test, disable/enable and creation fields.",
+      "summary": "Browse the last activation example and compare the creation, test, disable and enable times recorded separately for each enrolled bench detector.",
       "access": "Fictional standalone practice",
       "aliases": [
         "point history",
@@ -1919,6 +1919,11 @@
           "sourceId": "engineer",
           "pdfPage": 47,
           "printedPage": "47"
+        },
+        {
+          "sourceId": "engineer",
+          "pdfPage": 48,
+          "printedPage": "48"
         }
       ]
     },
@@ -1969,7 +1974,7 @@
       "kind": "status",
       "order": 104,
       "simulationStatus": "implemented",
-      "summary": "Browse three fictional zones. Edit a demo location label, save locally or cancel. No real panel changes.",
+      "summary": "Find a bench zone by number, change its location text, then confirm the new name in View → Inputs. Historic events stay unchanged.",
       "access": "Fictional standalone practice",
       "aliases": [
         "edit zone text",
@@ -1981,6 +1986,11 @@
           "sourceId": "engineer",
           "pdfPage": 49,
           "printedPage": "49"
+        },
+        {
+          "sourceId": "engineer",
+          "pdfPage": 39,
+          "printedPage": "39"
         }
       ]
     },
@@ -2702,11 +2712,12 @@
       "kind": "status",
       "order": 141,
       "simulationStatus": "implemented",
-      "summary": "Confirm or cancel the fictional detector check. Scrolling or leaving the list ends the check. No outputs are operated.",
+      "summary": "Watch a simulated detector reading rise to Fire Test. Scroll or exit to end the check and inspect the last test in History. No outputs are operated.",
       "access": "Fictional standalone practice",
       "aliases": [
         "detector test",
-        "fire test"
+        "fire test",
+        "chamber response"
       ],
       "sourceRefs": [
         {

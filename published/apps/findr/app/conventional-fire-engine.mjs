@@ -183,6 +183,8 @@ export function createConventionalState(model,{scenarioId='normal'}={}){
 }
 // Disposable map previews are separate from saved training scenarios.
 export function createConventionalIndicatorSample(model,scenarioId){
+ if(isCFP(model)&&scenarioId==='access-sample')return pressConventionalKey(model,createConventionalState(model),'KEYSWITCH');
+ if(scenarioId==='test-zone-sample')return {...createConventionalState(model),testZones:[model.zones[0].id]};
  if(isCFP(model)&&scenarioId==='repeater-fault-sample'){
   return setConventionalInput(model,createConventionalState(model),{type:'repeater-fault',repeater:1,active:true});
  }
@@ -319,7 +321,10 @@ function indicatorState(model,s,id){
   if(id==='system-fault'&&s.sigmaDiagnostics?.cpuLatched)return 'flashing';
   if(['delay','output-delays'].includes(id))return s.sigmaConfig?.delaysEnabled?'on':'off';
  }
- const fireState=fire?(!isCFP(model)?'on':s.soundersRequested?'flashing':'on'):'off',faultState=fault?(isCFP(model)?'flashing':'on'):'off';
+ // CFP DFU7001020 Rev 2 p8. A newly reporting zone flashes General
+ // Fire even when sounder resound on a second zone was not programmed.
+ const unsilenced=s.soundersRequested||s.fireZones.some(id=>!s.silencedZones.includes(id));
+ const fireState=fire?(!isCFP(model)?'on':unsilenced?'flashing':'on'):'off',faultState=fault?(isCFP(model)?'flashing':'on'):'off';
  const map={power:'on','supply-present':'on','power-on':'on',fire:fireState,'general-fire':fireState,'general-fault':faultState,fault:faultState,'power-fault':s.faults.power?'flashing':'off','power-supply-fault':s.faults.power?'flashing':'off',accessed:authorised(s)?'on':s.codeBuffer?'flashing':'off','controls-enabled':accessed(s)?'on':'off','general-disablement':select?'flashing':s.disabledZones.length||s.disabledOutputs.length||(isCFP(model)&&hasConfiguredDelays(s)&&s.settings.delaysEnabled)?'on':'off',disablement:s.disabledZones.length||s.disabledOutputs.length?'on':'off',test:s.testZones.length?(isCFP(model)&&testRunning(s)?'flashing':'on'):'off','test-mode':s.testZones.length?'on':'off','test-mode-on':s.testZones.length?'on':'off','sounder-status':s.disabledOutputs.includes('sounders')?'on':s.faults.sounder?'flashing':'off','sounder-fault':s.disabledOutputs.includes('sounders')?'on':s.faults.sounder?'flashing':'off','sounder-fault-disablement':s.disabledOutputs.includes('sounders')?'on':s.faults.sounder?'flashing':'off','fault-output-status':s.disabledOutputs.includes('fault')?'on':'off','remote-output-status':s.disabledOutputs.includes('remote')?'on':'off','auxiliary-output-status':s.disabledOutputs.includes('auxiliary')?'on':'off','remote-output':isCFP(model)&&cfpOutput(s,'remote')?'on':'off','output-delays':isCFP(model)&&hasConfiguredDelays(s)&&s.settings.delaysEnabled?(delaysRunning(s)?'flashing':'on'):'off','delay':isCFP(model)&&hasConfiguredDelays(s)&&s.settings.delaysEnabled?(delaysRunning(s)?'flashing':'on'):'off','system-fault':isCFP(model)&&s.diagnostics.systemFaults.length?'flashing':'off','repeater-fault':isCFP(model)&&s.diagnostics.repeaters.length?'flashing':'off','buzzer-silenced':s.buzzerSilenced?'on':'off','alarm-fault-warning-silenced':s.buzzerSilenced?'on':'off'};
  if(select){const option=selectedOption(model,s),matching={fault:'fault-output-status',remote:'remote-output-status',sounders:'sounder-status',auxiliary:'auxiliary-output-status',delays:'output-delays'};if(matching[option]===id)return 'flashing';if(Object.values(matching).includes(id))return disabled(s,Object.keys(matching).find(k=>matching[k]===id))?'on':'off';}
  return map[id]||'off';

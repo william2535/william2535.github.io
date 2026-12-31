@@ -2,6 +2,7 @@
 // fixtures, not downloaded panel settings or manufacturer's factory defaults.
 // Every override retains the atlas node's source references. Additional bounds
 // below were checked against those same manuals, at the pages noted inline.
+import {addTexecomReports,texecomReports} from './texecom-demo-devices.mjs';
 import {addOrisecReports,orisecReports} from './emulator-orisec-reports.mjs';
 import {applyGalaxyExtras,galaxyReports} from './emulator-galaxy-extra.mjs';
 import {getMenvierConfig} from './emulator-menvier.mjs';
@@ -54,6 +55,7 @@ export function getEmulatorConfig(map, profile) {
 
   if (map.profileId === 'galaxy-dimension') {
     demoModel = 'Galaxy Dimension GD-48 · Mk7';
+    records.reader=[{id:'11',label:'Reception'},{id:'12',label:'Goods in'}];
     records.trigger=children('galaxy-56.triggers').map(n=>({id:String(n.code),label:n.label}));
     roots = [
       {id:'galaxy-engineer-full',label:'Engineer · Full Menu',role:'Engineer',edition:'IE1-0063 Rev 1.0',nodeIds:['galaxy-10','galaxy-20','galaxy-30','galaxy-40','galaxy-50','galaxy-60','galaxy-70']},
@@ -184,10 +186,10 @@ export function getEmulatorConfig(map, profile) {
     for(const n of children('outputs').filter(n=>n.id.startsWith('output-bank-'))) selector(n.id,'output',{children:outputFields,evidenceNote:'The bank selects an output record, then the shared output fields apply. The field chooser is simplified; function values retain the source codes.'});
     for(const n of children('output-editor')) if(n.kind==='setting') put(n.id,{include:true,changeKey:'change'});
     flags('output-attributes',{changeKey:'change'});
-    put('util-zone-status',{mode:'zones',circuitReadout:true,detailsKey:'area',numericSelection:true,showResistance:true,diagnosticOmitKey:'omit',diagnosticOmit:true,evidenceNote:'Omit here temporarily disables the selected diagnostic zone, including its tamper. Leaving this diagnostic view reinstates it; it does not change the user omission list.'});
+    put('util-zone-status',{mode:'zones',circuitReadout:true,detailsKey:'area',numericSelection:true,showResistance:true,diagnosticOmitKey:'omit',diagnosticOmit:true});
     put('arm-status',{mode:'zones',numericSelection:true,showResistance:false});
     for (const id of ['util-log-1','util-log-2','util-log-3','um-log']) put(id,{mode:'log',filter:id==='util-log-2'?'alarm':id==='util-log-3'?'mandatory':null,detailsKey:'details'});
-    put('util-walk',{mode:'walk',walkArea:true,finishKey:'back',selector:'area',evidenceNote:'The area selector uses fictional areas. Activate demo inputs to register the walk-test hits.'});
+    put('util-walk',{mode:'walk',walkArea:true,finishKey:'back',selector:'area'});
     put('um-walk',{mode:'walk',walkArea:true,finishKey:'back',selector:'area'});
     for(const parent of ['util-bell','um-tests']){
       const user=parent==='um-tests';
@@ -204,6 +206,7 @@ export function getEmulatorConfig(map, profile) {
     put('util-system-1',{mode:'status',displayLines:['Sys Voltage >13.7','Sys Current >0689'],docSystemReturn:true,evidenceNote:'Illustrative manual example only, not a measurement. YES returns to the System Tests option in Engineer Utils.'});
     put('util-system-2',{mode:'status',displayLines:['Batt Voltage 13.5','Charge ON (demo)'],evidenceNote:'Fictional battery/charger reading. Exact battery LCD text and values are not verified.'});
     put('util-system-4',{mode:'status',displayLines:['Version DEMO','Serial: fictional'],evidenceNote:'Software version and serial number are documented; FINDR does not expose a real serial or firmware value.'});
+    addTexecomReports(put);
     put('util-system-3',{mode:'outputs',outputs:['Bell','Strobe','Speaker'],toggleKeys:['enter']});
     put('arm-omit',{mode:'omit',toggleKeys:['omit'],finishKey:'back',numericSelection:true});
     put('arm-omit24',{mode:'omit',toggleKeys:['omit'],finishKey:'back',numericSelection:true,evidenceNote:'Only fictional eligible zones appear. This does not reproduce a real site’s24-hour permission configuration.'});
@@ -494,7 +497,10 @@ export function getEmulatorConfig(map, profile) {
 // single continuous screen. The local indicators clear together on exit.
 const digiLamps=Array.from({length:8},(_,i)=>'Digi '+(i+1));
 const texecomTests={
-  onKey({node,state,frame:f,key,helpers}){
+  ...texecomReports,
+  onKey(args){
+    const {node,state,frame:f,key,helpers}=args;
+    if(texecomReports.onKey(args))return true;
     if(node.docSystemReturn&&key==='enter'){
       helpers.back();helpers.back();return true;
     }
@@ -521,8 +527,9 @@ const texecomTests={
     }else if(key==='enter')lights[row.name]=!lights[row.name];
     return true;
   },
-  screen({node,state,frame:f}){
-    if(!node.testSelection)return;
+  screen(args){
+    const {node,state,frame:f}=args;
+    if(!node.testSelection)return texecomReports.screen(args);
     const row=node.statusRows[f.cursor],lights=state.outputStates;
     const note='Fictional indicators only. No sound, transmission or hold-off. Exit clears the test.';
     if(row.unavailable)return {lines:[row.label,'Reference only'],note};

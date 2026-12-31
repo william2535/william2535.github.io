@@ -47,11 +47,12 @@
       "summary": "Open the Event Log branch in Level 2 practice.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Level 2 · offline practice",
+      "access": "Level 2 or 3 · offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 197
+          "pdfPage": 197,
+          "printedPage": 197
         }
       ]
     },
@@ -66,11 +67,12 @@
         "event history"
       ],
       "simulationStatus": "implemented",
-      "access": "Level 2 · offline practice",
+      "access": "Level 2 or 3 · offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 198
+          "pdfPage": 198,
+          "printedPage": 198
         }
       ]
     },
@@ -83,11 +85,12 @@
       "summary": "View historical sample fire events.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Level 2 · offline practice",
+      "access": "Level 2 or 3 · offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 198
+          "pdfPage": 198,
+          "printedPage": 198
         }
       ]
     },
@@ -100,11 +103,12 @@
       "summary": "View historical sample fault events.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Level 2 · offline practice",
+      "access": "Level 2 or 3 · offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 198
+          "pdfPage": 198,
+          "printedPage": 198
         }
       ]
     },
@@ -117,11 +121,12 @@
       "summary": "View historical sample test events.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Level 2 · offline practice",
+      "access": "Level 2 or 3 · offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 198
+          "pdfPage": 198,
+          "printedPage": 198
         }
       ]
     },
@@ -134,11 +139,12 @@
       "summary": "Read past sample records; this does not disable anything.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Level 2 · offline practice",
+      "access": "Level 2 or 3 · offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 198
+          "pdfPage": 198,
+          "printedPage": 198
         }
       ]
     },
@@ -151,11 +157,12 @@
       "summary": "Select a sample date to narrow the history.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Level 2 · offline practice",
+      "access": "Level 2 or 3 · offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 198
+          "pdfPage": 198,
+          "printedPage": 198
         }
       ]
     },
@@ -168,11 +175,12 @@
       "summary": "Browse all fictional events across categories.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Level 2 · offline practice",
+      "access": "Level 2 or 3 · offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 198
+          "pdfPage": 198,
+          "printedPage": 198
         }
       ]
     },
@@ -187,7 +195,7 @@
         "view panel data"
       ],
       "simulationStatus": "implemented",
-      "access": "Level 2 · offline practice",
+      "access": "Level 2 or 3 · offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
@@ -210,12 +218,226 @@
         "module version"
       ],
       "simulationStatus": "implemented",
-      "access": "Level 2 · offline practice",
+      "access": "Level 2 or 3 · offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
           "pdfPage": 151,
           "printedPage": 151
+        }
+      ]
+    },
+    {
+      "id": "tests",
+      "parentId": null,
+      "label": "Tests",
+      "kind": "menu",
+      "order": 11,
+      "summary": "Level 2 includes lamps and Weekly Test. Select Level 3 in the practice selector for engineer tests.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 or 3 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 160,
+          "printedPage": 160
+        }
+      ]
+    },
+    {
+      "id": "led-test",
+      "parentId": "tests",
+      "label": "Panel LED Test",
+      "kind": "command",
+      "order": 12,
+      "summary": "Confirm to illuminate the sample indicators. After completion or confirmed cancellation previous indicators return.",
+      "aliases": [
+        "lamps",
+        "indicators"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Level 2 or 3 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 159,
+          "printedPage": 159
+        }
+      ]
+    },
+    {
+      "id": "weekly",
+      "parentId": "tests",
+      "label": "Weekly Test",
+      "kind": "command",
+      "order": 13,
+      "summary": "Confirm the prompt. Trigger an input on the separate fictional bench and watch the three-second zone and output indications.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 or 3 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 162,
+          "printedPage": 162
+        }
+      ]
+    },
+    {
+      "id": "weekly-totals",
+      "parentId": "weekly",
+      "label": "Current test details",
+      "kind": "status",
+      "order": 14,
+      "summary": "Use the test icon in the upper bar to review each zone’s running count. Back restores the waiting screen.",
+      "aliases": [
+        "activations"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Level 2 or 3 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 163,
+          "printedPage": 163
+        }
+      ]
+    },
+    {
+      "id": "weekly-exit",
+      "parentId": "weekly",
+      "label": "Exit Weekly Test",
+      "kind": "command",
+      "order": 15,
+      "summary": "Cancel on the waiting screen and confirm to simulate reset. Completed test records remain in the session log.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 or 3 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 163,
+          "printedPage": 163
+        }
+      ]
+    },
+    {
+      "id": "walk",
+      "parentId": "tests",
+      "label": "Walk Test",
+      "kind": "command",
+      "order": 16,
+      "summary": "Use Level 3 and confirm the walk test. Try both simulated inputs and compare their zone counts.",
+      "aliases": [
+        "walktest"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Level 3 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 165,
+          "printedPage": 165
+        }
+      ]
+    },
+    {
+      "id": "walk-totals",
+      "parentId": "walk",
+      "label": "Current test details",
+      "kind": "status",
+      "order": 17,
+      "summary": "Check the upper test icon to see the two zone counts, then go Back to the waiting screen.",
+      "aliases": [
+        "activations"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Level 3 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 166,
+          "printedPage": 166
+        }
+      ]
+    },
+    {
+      "id": "walk-exit",
+      "parentId": "walk",
+      "label": "Exit Walk Test",
+      "kind": "command",
+      "order": 18,
+      "summary": "Cancel and confirm the simulated reset. The test start, activations and end can be reviewed under Event Log.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 3 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 167,
+          "printedPage": 167
+        }
+      ]
+    },
+    {
+      "id": "analogue",
+      "parentId": "tests",
+      "label": "Loop Analogue Values",
+      "kind": "menu",
+      "order": 19,
+      "summary": "Choose a sample loop from the engineer Tests menu.",
+      "aliases": [
+        "analog values",
+        "point diagnostics"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Level 3 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 174,
+          "printedPage": 174
+        }
+      ]
+    },
+    {
+      "id": "address",
+      "parentId": "analogue",
+      "label": "Select Address",
+      "kind": "selection",
+      "order": 20,
+      "summary": "Choose one of the two fictional points on the selected loop.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 3 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 175,
+          "printedPage": 175
+        }
+      ]
+    },
+    {
+      "id": "reading",
+      "parentId": "address",
+      "label": "Loop analogue readings",
+      "kind": "status",
+      "order": 21,
+      "summary": "Compare invented point readings, minima, maxima and a sample trace. Use Back to change point or loop.",
+      "aliases": [
+        "min max",
+        "current",
+        "point values"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Level 3 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 176,
+          "printedPage": 176
         }
       ]
     }
@@ -232,10 +454,21 @@
       "Filter By Date",
       "No Filter",
       "View Data",
-      "System Details"
+      "System Details",
+      "Tests",
+      "Panel LED Test",
+      "Weekly Test",
+      "Current test details",
+      "Exit Weekly Test",
+      "Walk Test",
+      "Current test details",
+      "Exit Walk Test",
+      "Loop Analogue Values",
+      "Select Address",
+      "Loop analogue readings"
     ],
     "excludedAreas": [
-      "Unverified variants and functions outside this fictional practice scope."
+      "Test Zone, PSU Monitor, Loop Oscilloscope and unverified settings. The demo uses sample values, a shortened lamp display and visual buzzer cues."
     ],
     "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
   },

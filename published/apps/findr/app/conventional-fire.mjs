@@ -1,6 +1,6 @@
 import {register,nativeDirectory} from "./practice-labels.mjs";
 import {bindFireGuides} from './fire-quick-guides.mjs';
-import {indicatorSamples,conventionalOperations} from './main-menu-paths.mjs';
+import {indicatorSamples,conventionalOperations,conventionalControlKeys} from './main-menu-paths.mjs';
 import {virtualSiteFor} from './virtual-sites.mjs';
 import {cfpBenchPolicy,sigmaBenchPolicy,fitConventionalBench,readConventionalBench} from './conventional-bench-inventory.mjs';
 import {
@@ -249,37 +249,97 @@ export function createConventionalFireController({app,db,toast=()=>{},showManual
   // Map-only snapshot, isolated from the training bench and its save queue.
   let preview=null;
   const faultExamples=['zone-fault','sounder-fault','power-fault'];
-  function showIndication(id,fault='zone-fault'){
+  const lampExamples=['normal','zone-fault','fire-zone-1'];
+  function showIndication(id,example){
     const samples=indicatorSamples[profileId],operations=conventionalOperations[profileId];
     if(!samples||!Object.hasOwn(samples,id)&&!Object.hasOwn(operations||{},id))return false;
     const operation=Object.hasOwn(operations||{},id)?operations[id]:null;
-    const lampKey=operation&&operation!=='BUZZER'?operation:null;
-    const scenarioId=lampKey?'normal':operation?fault:samples[id];
-    const sample=createConventionalIndicatorSample(model,scenarioId);
-    // The CFP example starts with controls available. This sample is
-    // discarded on exit and has no connection to the saved training bench.
-    if(lampKey==='TOGGLE')sample.keyEnabled=true;
-    preview={id,operation,lampKey,scenarioId,sample:id==='indications-buzzer-silenced'?pressConventionalKey(model,sample,'BUZZER'):sample};
+    const lampKey=['TOGGLE','LAMP_TEST'].includes(operation)?operation:null;
+    const scenarioId=lampKey?(lampExamples.includes(example)?example:'normal'):
+      operation==='BUZZER'?(faultExamples.includes(example)?example:'zone-fault'):
+      operation==='ALARM'?'fire-zone-1':operation?'normal':samples[id];
+    let sample=createConventionalIndicatorSample(model,scenarioId);
+    if(lampKey==='TOGGLE'||operation==='ZONE_TEST')sample=pressConventionalKey(model,sample,'KEYSWITCH');
+    // The manual names t but does not specify the full Sigma MODE cycle.
+    if(operation==='ZONE_TEST')sample=selectConventionalMode(model,sample,'t');
+    if(id==='indications-buzzer-silenced')sample=pressConventionalKey(model,sample,'BUZZER');
+    preview={id,operation,lampKey,scenarioId,sample};
     section='indication';
     draw();
     return true;
   }
+
+  // Every panel action passes through the same reducer as free practice.
+  // Only these disposable exercises limit the set of usable fascia keys.
+  function previewKeys(v){
+    const {operation,lampKey,sample}=preview;
+    if(lampKey)return [lampKey];
+    if(operation==='ACCESS')return ['KEYSWITCH'];
+    if(operation==='ALARM')return ['KEYSWITCH',...(v.buzzerActive?['BUZZER']:[]),
+      ...(v.accessEnabled&&v.status.fire?['SOUNDERS','RESET']:[])];
+    if(operation==='ZONE_TEST')return sample.fireZones.length?[]:['SELECT','ENTER'];
+    return v.buzzerActive?['BUZZER']:[];
+  }
+
+  function exerciseMarkup(v){
+    const {sample,operation}=preview;
+    if(operation==='ACCESS')return {
+      title:'Access key',hint:'KEYSWITCH',feature:'access',
+      status:'Level '+v.accessLevel+' · Controls '+(v.accessEnabled?'enabled':'locked'),
+      note:'Turn the simulated key and watch the access level change. Turn it back to finish.'
+    };
+    if(operation==='ALARM'){
+      const zones=v.zones.slice(0,2),responding=zones.some(z=>z.input==='alarm');
+      const controls=zones.map((z,i)=>button('preview-input',(z.input==='alarm'?'Restore':'Trigger')+' Z'+(i+1)+' detector',
+        'secondary','data-zone="'+esc(z.id)+'"')).join('');
+      const note=!v.status.fire?'Panel clear. Trigger a demo detector to practise again.':
+        !v.accessEnabled?'The local buzzer and alarm sounders are separate. Turn the practice key to try the other controls.':
+        responding?'An active input can bring the alarm back after reset. Try a second zone and compare the lamps.':
+        'All detector inputs are clear. The panel still shows the latched fire until reset.';
+      const lamps=zones.map((z,i)=>'Z'+(i+1)+' '+(z.fireState==='on'?'steady':z.fireState)+' ('+(z.input==='alarm'?'triggered':'clear')+')');
+      const outputs=familyOf(model)==='cfp'?[['Remote',v.outputs.remote],['Auxiliary',v.outputs.auxiliary]]:
+        [['Fire relay',v.outputs.fireRelay],['Local fire relay',v.outputs.localFireRelay]];
+      return {title:'Alarm and reset',feature:'alarm',controls,note,
+        hint:!v.accessEnabled?'KEYSWITCH':v.soundersActive?'SOUNDERS':!responding&&v.status.fire?'RESET':null,
+        status:'Level '+v.accessLevel+' · Buzzer '+(v.buzzerActive?'active':'quiet')+' · Sounders '+(v.soundersActive?'active':'quiet'),
+        detail:lamps.join(' · ')+'<br>'+outputs.map(([name,on])=>name+' '+(on?'on':'off')).join(' · ')};
+    }
+    if(operation==='ZONE_TEST'){
+      const selected=sample.sigmaZone,active=sample.testZones.includes(selected),alarm=sample.inputs[selected].alarm;
+      const pending=sample.fireZones.includes(selected);
+      return {title:'Zone test',feature:'zone-test',hint:pending?null:'ENTER',
+        status:'Test zones · '+(sample.testZones.join(', ')||'None')+' · Selected '+selected+(alarm?' · Detector active':pending?' · Awaiting auto reset':''),
+        controls:!active?'':pending&&!alarm?button('preview-test-reset','Advance to automatic reset'):
+          button('preview-input',(alarm?'Restore ':'Trigger ')+selected+' detector','secondary','data-zone="'+esc(selected)+'"'),
+        note:pending?'Restore the fictional detector, then advance the simulated reset. The selected zone stays in test.':
+          'This exercise starts at the documented t display. Select moves between zones. Enter toggles the test on the selected zone.'};
+    }
+    return null;
+  }
+
   function indicationMarkup(){
     const {id,sample,operation,lampKey}=preview,v=conventionalView(model,sample);
     const lamp=v.leds.find(l=>l.id===id.slice('indications-'.length));
     const active=v.leds.filter(l=>l.state!=='off').map(l=>esc(l.label)+' ('+esc(l.state)+')');
-    const allowed=lampKey||(v.buzzerActive?'BUZZER':'');
-    const keys=v.keys.map(k=>({...k,enabled:k.id===allowed}));
-    const face=conventionalPanelFace(model,{...v,keys},{frontOnly:true,zoom:faceZoom,hintKey:allowed});
-    const title=lampKey?'Lamp test':operation?'Fault response':lamp.label;
-    const controls=operation==='BUZZER'?faultExamples.map(fault=>
-      button('preview-fault',fault.replace('-',' '),'secondary','data-fault="'+fault+'" aria-pressed="'+(preview.scenarioId===fault)+'"')).join(''):'';
-    return `<section class="conventional-card" data-indication="${esc(id)}" data-enabled="${allowed}">
+    const allowed=previewKeys(v),exercise=exerciseMarkup(v);
+    const keys=v.keys.map(k=>({...k,enabled:allowed.includes(k.id)}));
+    const face=conventionalPanelFace(model,{...v,keys},{frontOnly:true,zoom:faceZoom,hintKey:exercise?exercise.hint:allowed[0]});
+    const title=exercise?.title||(lampKey?'Lamp test':operation?'Fault response':lamp.label);
+    const choices=operation==='BUZZER'?faultExamples:lampKey?lampExamples:[];
+    const controls=exercise?.controls||choices.map(fault=>
+      button('preview-fault',fault==='fire-zone-1'?'Zone 1 fire':fault.replace('-',' '),'secondary','data-fault="'+fault+'" aria-pressed="'+(preview.scenarioId===fault)+'"')).join('');
+    const status=exercise?.status||(sample.lampTest?'Lamp test active · All lamps on · Buzzer active':
+      (lampKey?'Lamp test ready · ':'')+active.join(' · ')+' · Buzzer '+(v.buzzerActive?'active':'quiet'));
+    const note=exercise?.note||(id==='indications-repeater-fault'?'The fictional repeater has a communication fault. The Repeater Fault and General Fault lamps keep flashing when you mute the buzzer.':
+      lampKey?'Choose a starting condition. Hold the highlighted key to light the indicators. Release to return to that condition.':
+      v.buzzerActive?'Mute the local buzzer to see which indications remain.':'Compare the lit indicators on this fictional panel.');
+    const evidence=exercise?model.features.find(f=>f.id===exercise.feature):lamp||v.keys.find(k=>k.id===operation);
+    return `<section class="conventional-card" data-indication="${esc(id)}" data-enabled="${allowed.join(' ')}">
       <h2>${esc(title)} · fictional panel</h2>
-      <p role="status">${lampKey?(sample.lampTest?'Lamp test active':'Lamp test ready'):active.join(' · ')} · Buzzer ${v.buzzerActive?'active':'quiet'}</p>
+      <p role="status">${status}${exercise?.detail?'<br>'+exercise.detail:''}</p>
       <div class="conventional-inline">${controls}${button('preview-reset','Replay sample')}<a class="secondary" href="#menus/${profileId}/${id}">Back to map</a></div>
-      <p>${id==='indications-repeater-fault'?'This fictional CFP Standard has a fitted repeater with a communication fault. The flashing Repeater Fault and General Fault lamps remain after acknowledging the local buzzer.':lampKey?'Hold the highlighted key to light the indicators. Release to finish.':'The local buzzer can be muted while the fault or alarm stays visible.'} Your practice panel is unchanged.</p>
-      ${face}<div class="conventional-refs">${refs(lamp?.sourceRefs||v.keys.find(k=>k.id===operation)?.sourceRefs)}</div></section>`;
+      <p id="conventional-next-cue">${esc(note)} Your practice panel is unchanged.</p>
+      ${face}${exercise&&v.lastAction?.kind==='key'?'<p>'+esc(v.message)+'</p>':''}<div class="conventional-refs">${refs(evidence?.sourceRefs)}</div></section>`;
   }
   function startPreviewLamp(event){
     if(!preview?.lampKey||preview.held||!isActive()||event.repeat)return;
@@ -310,9 +370,9 @@ export function createConventionalFireController({app,db,toast=()=>{},showManual
   function panelMarkup(demoOpen){const raw=view(),v=siteBench?{...raw,keys:raw.keys.map(key=>({...key,enabled:key.enabled&&siteKeys.has(key.id)}))}:raw,next=hint(),statusText=v.message||state.message||v.status?.message||'Use the documented indicators and controls.';return `${hallMarkup()}${annexMarkup()}${siteBench?'':calloutIntro()}<div class="conventional-workspace${familyOf(model)==='sigma'?' sigma-workspace':''}"><div class="conventional-console"><div class="conventional-panel-toolbar"><span>Fictional training panel</span>${button('sound',feedback.isEnabled()?'Sound on':'Sound off','subtle')}</div>${run?.menu?`<div class="conventional-mobile-cue" role="status"><small>${esc(run.menu.title)}</small><p>${esc(next.message)}</p>${button('stop','End hints','secondary')}</div>`:run&&!run.done?`<div class="conventional-mobile-cue"><small>STEP ${run.index+1} / ${lesson().steps.length}</small><p>${esc(next?.message||step()?.instruction||'')}</p>${familyOf(model)==='sigma'?lessonActionMarkup():''}</div>`:''}${conventionalPanelFace(model,v,{hintKey:locatedControl||next?.key||next?.nextKey,holdMs:next?.holdMs||step()?.holdMs,zoom:faceZoom,frontOnly:Boolean(siteBench),hintCover:step()?.expectedCover,hintInput:step()?.expectedDelayMinutes!==undefined?{type:'delay-setting'}:step()?.expectedInput})}${siteBench?'':register(nativeDirectory(profileId,model,state,demoRows))}${siteBench?'':demoDevicesMarkup(demoOpen)}<div class="conventional-simulation-status"><strong>FINDR simulation status</strong><p role="status">${esc(statusText)}</p><div class="conventional-refs">${refs(v.sourceRefs||model.sourceRefs)}</div></div>${siteBench?'':engineeringMarkup(v)+modeChooserMarkup(v)+scenariosMarkup(v)}</div><aside>${siteBench?'':coachMarkup()}<section class="conventional-card"><h3>Source and scope</h3><p>${esc(model.scope||'Operator controls for this exact training profile.')}</p><div class="conventional-inline">${button('manuals','Panel manuals','secondary')}${sources().some(source=>source.catalogueHashVerified===false)?'<small>Check the saved/downloaded edition against the checked source.</small>':''}<a class="subtle" href="${href(profileId,'sources')}">Verified controls &amp; limits</a></div></section></aside></div>`;}
   function draw(){if(!isActive())return;const oldViewport=app.querySelector('.cfp-viewport, .sigma-viewport'),oldScroll=oldViewport?.scrollLeft||0,hadLarge=(oldViewport?.classList?.contains('cfp-zoom-large')||oldViewport?.classList?.contains('sigma-zoom-large')),focusKey=document.activeElement?.dataset?.key,demoOpen=app.querySelector('.conventional-demo-devices')?.open===true&&app.querySelector('.conventional-root')?.dataset?.profile===profileId;app.innerHTML=`<section class="conventional-root" data-profile="${esc(profileId)}"><div class="conventional-top"><a class="back" href="#emulator">← Emulators</a><span id="conventional-save-status" role="status"></span>${saveError&&!siteBench?button('retry-save','Retry save','secondary'):''}</div><header class="conventional-heading"><div><div class="eyebrow">FINDR / CONVENTIONAL FIRE TRAINING</div><h1>${esc(model.title||model.name)}</h1><p>${esc(model.subtitle||model.scope||'Documented operator controls on a fictional site.')}</p></div><span class="conventional-badge">SIMULATION ONLY</span></header><nav class="conventional-tabs" aria-label="Trainer sections">${[['panel','Panel'],...(familyOf(model)==='sigma'?[['callouts','Call-outs']]:[]),['learn','Learn'],['sources','Sources & scope']].map(([id,label])=>`<a href="${href(profileId,id==='panel'?'':id)}" ${section===id?'aria-current="page"':''}>${label}</a>`).join('')}<small>${Object.keys(completed).filter(id=>lessons().some(item=>item.id===id)).length} / ${lessons().length} lessons completed</small></nav>${helpBar(profileId,{quick:section==='panel'&&!preview&&!siteBench,trainerScope:model.scope})}${preview?indicationMarkup():section==='learn'?lessonCards():section==='callouts'?calloutCards():section==='sources'?sourceDetails():panelMarkup(demoOpen)}</section>`;status();
     if(preview)for(const key of app.querySelectorAll('[data-indication] [data-key]')){
-      key.disabled=key.dataset.key!==key.closest('[data-indication]').dataset.enabled;
+      key.disabled=!key.closest('[data-indication]').dataset.enabled.split(' ').includes(key.dataset.key);
     }
-    if(faceZoom==='large'){const viewport=app.querySelector('.cfp-viewport, .sigma-viewport'),target=viewport?.querySelector('.conventional-key-hint')||(!hadLarge?viewport?.querySelector('[data-key]'):null);if(viewport){viewport.scrollLeft=oldScroll;if(target){const box=target.getBoundingClientRect(),frame=viewport.getBoundingClientRect();if(box.left<frame.left||box.right>frame.right)viewport.scrollLeft+=box.left-frame.left-(frame.width-box.width)/2;}}}if(focusKey&&section==='panel')app.querySelector('[data-key="'+focusKey+'"]')?.focus?.({preventScroll:true});}
+    if(faceZoom==='large'){const viewport=app.querySelector('.cfp-viewport, .sigma-viewport'),target=viewport?.querySelector('.conventional-key-hint')||(!hadLarge?viewport?.querySelector('[data-key]'):null);if(viewport){viewport.scrollLeft=oldScroll;if(target){const box=target.getBoundingClientRect(),frame=viewport.getBoundingClientRect();if(box.left<frame.left||box.right>frame.right)viewport.scrollLeft+=box.left-frame.left-(frame.width-box.width)/2;}}}if(focusKey&&(section==='panel'||preview))app.querySelector('[data-key="'+focusKey+'"]')?.focus?.({preventScroll:true});}
 
   async function render(id,nextSection='panel',detail=''){const stamp=++renderToken;visible=true;try{await loadData();if(!id)id=profiles()[0].id;if(!await loadProfile(decodeURIComponent(id),stamp))return;if(stamp!==renderToken||!visible)return;locatedControl='';
     preview=null;pressed=null;lastPhysical=null;
@@ -322,25 +382,36 @@ export function createConventionalFireController({app,db,toast=()=>{},showManual
       toast('No verified indicator for that model. Opening the panel.');
     }
     if(nextSection==='control'){
-      const target=detail==='front-controls-buzzer'?'BUZZER':
-        profileId==='c-tec-cfp-standard'&&detail==='front-controls-toggle'?'TOGGLE':
-        profileId==='kentec-sigma-cp'&&detail==='front-controls-lamp-test'?'LAMP_TEST':'';
+      const controls=conventionalControlKeys[profileId];
+      const target=controls&&Object.hasOwn(controls,detail)?controls[detail]:null;
       if(target){
         closeSite();cancelRun();locatedControl=target;section='panel';draw();
         const key=app.querySelector('[data-key="'+target+'"]');
         key?.scrollIntoView?.({block:'center',inline:'center'});
-        toast(target==='BUZZER'?'Highlighted the local buzzer control.':'Highlighted lamp test. Hold on the authorised demo panel, release to finish.');
+        toast('Highlighted '+model.physicalKeys.find(k=>k.id===target).label+' on the practice panel.');
         return;
       }
     }
     section=knownSections.includes(nextSection)?nextSection:'panel';if(section!=='panel')closeSite();if(nextSection==='coach'&&detail){startLesson(decodeURIComponent(detail));return;}draw();}catch(error){if(stamp===renderToken&&visible)app.innerHTML=`<div class="empty"><h2>Panel trainer could not open.</h2><p>${esc(error.message)}</p>${saveError&&model?button('retry-save','Retry saved progress','primary'):button('retry','Try again','primary')}<a class="secondary" href="#emulator">All emulators</a></div>`;}}
   async function handle(action,target){if(action==='retry'){await render(profileId);return;}if(!model||!visible)return;
     if(preview){
-      if(action==='preview-reset')showIndication(preview.id,preview.scenarioId);
-      if(action==='preview-fault'&&preview.operation==='BUZZER'&&faultExamples.includes(target.dataset.fault))showIndication(preview.id,target.dataset.fault);
-      if(action==='key'&&target.dataset.key==='BUZZER'&&isActive()){
-        preview.sample=pressConventionalKey(model,preview.sample,'BUZZER');draw();
-      }
+      if(!isActive())return;
+      if(action==='preview-reset')return showIndication(preview.id,preview.scenarioId);
+      if(action==='preview-fault'&&(preview.operation==='BUZZER'?faultExamples:preview.lampKey?lampExamples:[]).includes(target.dataset.fault))
+        return showIndication(preview.id,target.dataset.fault);
+      const {operation,sample}=preview;
+      if(action==='key'&&!preview.lampKey&&previewKeys(conventionalView(model,sample)).includes(target.dataset.key)){
+        preview.sample=pressConventionalKey(model,sample,target.dataset.key);
+      }else if(action==='preview-input'){
+        const zoneId=target.dataset.zone;
+        const usable=operation==='ALARM'?model.zones.slice(0,2).some(z=>z.id===zoneId):
+          operation==='ZONE_TEST'&&zoneId===sample.sigmaZone&&sample.testZones.includes(zoneId);
+        if(!usable)return;
+        preview.sample=setConventionalInput(model,sample,{zoneId,state:sample.inputs[zoneId].alarm?'normal':'alarm'});
+      }else if(action==='preview-test-reset'&&operation==='ZONE_TEST'){
+        preview.sample=advanceConventionalTest(model,sample);
+      }else return;
+      draw();
       return;
     }
     if(action==='site-open'){openSite();return;}

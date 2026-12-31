@@ -1,15 +1,20 @@
+import {advanceDetector,detectorNote,detectorReading,restoredZones,zoneKey,zoneScreen} from './mx-commissioning.mjs';
 import {directory} from "../practice-labels.mjs";
 import {benchDeviceStatus,benchDifferences,fitBenchDevice,mx4DeviceKey,readBenchInventory,reconcileBench,removeBenchHardware,renameBenchDevice} from './mx4-bench-devices.mjs';
 import {openMx5Label,pressMx5Label,settleMx5Label} from './mx5-label-entry.mjs';
 /*
  * FINDR offline fictional trainer. Based on Advanced MxPro 4 user manual 680-015-10A,
- * PDF pages 7–10, 14, 18–19, 22 and 31–32; 680-014-13 pp. 28–37. No live panel or access-control interface.
+ * PDF pages 7–10, 14, 18–19, 22 and 31–32; 680-014-13 pp. 28–38. No live panel or access-control interface.
  */
 import {mx4SiteKey,mx4Snapshot,changeMx4Status,mx4SiteReport} from './mxpro4-practice-site.mjs';
 const fixtures = [
   {zone:'0008', location:'TRAINING ANNEX', device:'Practice office detector', type:'SMOKE', loop:'1', address:'012', fault:'DEVICE MISSING'},
   {zone:'0021', location:'TRAINING LANDING', device:'Upper landing detector', type:'HEAT', loop:'2', address:'026', fault:'DEVICE MISSING'},
 ];
+const zoneNumbers=fixtures.map(p=>p.zone);
+const defaultZones=fixtures.map(p=>p.location);
+const zoneName=(s,zone,fallback)=>s.statusExample?fallback:s.zoneLabels[zoneNumbers.indexOf(zone)]??fallback;
+const located=(s,p)=>({...p,location:zoneName(s,p.zone,p.location)});
 const history = [
   {entry:44, time:'15:20:11', date:'02/12/26', location:fixtures[0], type:'DEVICE MISSING'},
   {entry:43, time:'14:58:42', date:'02/12/26', location:fixtures[1], type:'DEVICE MISSING'},
@@ -29,10 +34,10 @@ const padded=n=>String(n).padStart(3,'0');
 const deviceRows=s=>s.benchInventory.devices;
 const asPoint=r=>({...fixtures[r.loop-1],address:padded(r.address),device:r.name||'Device '+r.id,type:'SMOKE',row:r,
   fault:r.learned?(r.fitted?'NORMAL':'DEVICE MISSING'):'UNKNOWN DEVICE'});
-const deviceRoster=s=>s.archive?s.archive.report.devices:[...(s.statusExample?fixtures.map(p=>({...p,fault:'NORMAL'})):fixtures),...deviceRows(s).filter(p=>p.learned).map(asPoint)]
+const deviceRoster=s=>s.archive?s.archive.report.devices:[...(s.statusExample?fixtures.map(p=>({...p,fault:'NORMAL'})):fixtures),...deviceRows(s).filter(p=>p.learned).map(asPoint)].map(p=>located(s,p))
   .sort((a,b)=>a.loop.localeCompare(b.loop)||a.address.localeCompare(b.address));
 const zoneIds=s=>deviceRoster(s).filter((p,i,rows)=>rows.findIndex(q=>q.zone===p.zone)===i).map(f=>f.zone);
-const activeFaults=s=>s.archive?s.archive.report.faults:[...deviceRows(s).filter(p=>p.fitted!==p.learned).map(asPoint),...(s.statusExample?[]:fixtures)];
+const activeFaults=s=>s.archive?s.archive.report.faults:[...deviceRows(s).filter(p=>p.fitted!==p.learned).map(asPoint),...(s.statusExample?[]:fixtures)].map(p=>located(s,p));
 const zonesInFault=s=>activeFaults(s).filter((r,i,rows)=>rows.findIndex(p=>p.zone===r.zone)===i);
 const zoneFaults=s=>activeFaults(s).filter(p=>p.zone===zonesInFault(s)[s.faultIndex]?.zone);
 const byZone=s=>deviceRoster(s).filter(p=>p.zone===zoneIds(s)[s.reportIndex]);
@@ -157,7 +162,7 @@ const paperPreview=(s,rows,caption)=>({...s,screen:'printPreview',paperRows:rows
 const printBack=s=>selectMenu({...s,printDigits:'',paperRows:[],paperTitle:''},'printMenu',s.row,s.column);
 
 function initialState(role='al2') {
-  return {role,printerFitted:false,onTest:[],tested:[],testParent:'main',benchInventory:readBenchInventory(),screen:'home',row:0,column:0,faultIndex:0,faultPoint:0,faultReturn:'home',eventIndex:0,fireOnly:false,feedback:'',clock:baseClock,loop:1,reportIndex:0,pointIndex:0,pointPage:0};
+  return {role,zoneLabels:[...defaultZones],entry:'',pointTest:null,printerFitted:false,onTest:[],tested:[],testParent:'main',benchInventory:readBenchInventory(),screen:'home',row:0,column:0,faultIndex:0,faultPoint:0,faultReturn:'home',eventIndex:0,fireOnly:false,feedback:'',clock:baseClock,loop:1,reportIndex:0,pointIndex:0,pointPage:0};
 }
 
 function movePointer(grid, state, key) {
@@ -175,7 +180,7 @@ function movePointer(grid, state, key) {
 }
 
 const benchKeys=['demo-add-spare','demo-remove-spare'];
-const canChangeSpare=s=>!s.statusExample&&s.onTest.length===0&&['home','main','level1','commission1','loopMenu','loopList'].includes(s.screen);
+const canChangeSpare=s=>!s.pointTest&&!s.statusExample&&s.onTest.length===0&&['home','main','level1','commission1','loopMenu','loopList'].includes(s.screen);
 function press(previous, key) {
   const state = previous.feedback ? {...previous,feedback:''} : previous;
   const {screen} = state;
@@ -270,7 +275,7 @@ function press(previous, key) {
     return next;
   }
   const role=roles.find(r=>key==='practice-role:'+r.id);
-  if(role)return role.id===state.role?state:selectMenu({...initialState(role.id),benchInventory:state.benchInventory,clock:state.clock,statusExample:state.statusExample},root({role:role.id}));
+  if(role)return role.id===state.role?state:selectMenu({...initialState(role.id),benchInventory:state.benchInventory,clock:state.clock,zoneLabels:state.zoneLabels,statusExample:state.statusExample},root({role:role.id}));
   if(screen==='displayTest'){
     if(key==='esc')return selectMenu(state,'testMenu',0,1);
     if(key==='demo-display-idle')return selectMenu(state,'home');
@@ -303,21 +308,36 @@ function press(previous, key) {
     }
     return state;
   }
+  if(screen==='loopPointConfirm'){
+    if(key==='esc')return {...state,screen:'loopList'};
+    const p=loopRoster(state)[state.reportIndex];
+    if(key==='enter'&&p?.row?.fitted&&p.row.learned&&state.role==='al3'&&!state.statusExample&&!state.onTest.length)
+      return {...state,screen:'loopList',pointTest:{address:p.address,phase:0}};
+    return state;
+  }
   if(screen==='loopList'){
     const list=loopRoster(state);
+    if(scrollKeys.includes(key))return selections({...state,pointTest:null,addressDraft:''},list,key==='up'?-1:1);
+    if(key==='esc'){
+      if(state.addressDraft)return {...state,addressDraft:''};
+      return selectMenu({...state,pointTest:null},'loopMenu');
+    }
+    if(state.pointTest)return state;
     const digit=/^digit-([0-9])$/.exec(key)?.[1];
-    if(digit!==undefined)return {...state,addressDraft:((state.addressDraft||'')+digit).slice(-3)};
-    if(key==='enter'&&state.addressDraft){
-      const address=state.addressDraft.padStart(3,'0');
-      const index=list.findIndex(point=>point.address===address);
-      return index<0?{...state,addressDraft:'',feedback:'Address '+address+' is not in this demo loop.'}:
-        {...state,addressDraft:'',reportIndex:index,feedback:'Showing demo loop address '+address+'.'};
+    if(digit!==undefined)return {...state,addressDraft:((state.addressDraft||'')+digit).slice(0,4)};
+    if(key==='enter'&&(state.addressDraft||state.pointPage===0)){
+      const draft=state.addressDraft;
+      const index=draft?list.findIndex(p=>draft.length===4?p.address+'0'===draft:p.address===draft.padStart(3,'0')):state.reportIndex;
+      if(index<0)return {...state,addressDraft:'',feedback:'Address not in this demo loop.'};
+      const selected={...state,reportIndex:index,addressDraft:'',pointPage:0};
+      if(state.role!=='al3'||state.statusExample||state.onTest.length||!list[index]?.row?.fitted)
+        return {...selected,feedback:'Select an enrolled, fitted detector on the demo bench. Missing points cannot respond.'};
+      return {...selected,screen:'loopPointConfirm'};
     }
     if(key==='enter'&&state.pointPage===1&&list[state.reportIndex]?.row){
       const row=list[state.reportIndex].row;
       return {...state,screen:'namePoint',labelDevice:row.id,labelDraft:openMx5Label(row.name,row.suggested)};
     }
-    if(scrollKeys.includes(key))return selections({...state,addressDraft:''},list,key==='up'?-1:1);
     if(key==='left'||key==='right')return {...state,addressDraft:'',pointPage:bound(state.pointPage+(key==='right'?1:-1),3)};
   }
   if(screen==='commissionSetup'){
@@ -336,7 +356,7 @@ function press(previous, key) {
     if(scrollKeys.includes(key))return selections(state,fixtures,key==='up'?-1:1);
     if(key==='enter')return {...state,feedback:'Output grouping, cause, delay, mode and wait are reference-only; no changes are simulated.'};
   }
-  if(screen==='commissionZones'&&scrollKeys.includes(key))return selections(state,fixtures,key==='up'?-1:1);
+  if(screen==='commissionZones'||screen==='zoneEdit')return zoneKey(state,key,zoneNumbers,'commissionZones','reportIndex');
   if(screen==='viewZones'){
     const z=reportZones(state);
     if(scrollKeys.includes(key))return selections(state,z,key==='up'?-1:1);
@@ -378,9 +398,7 @@ function press(previous, key) {
     if(screen==='commissionReference')return state.referenceItem==='CALIBRATE'?selectMenu(state,'loopMenu',0,2):
       selectMenu(state,'commission2',0,state.referenceItem==='PASSWORDS'?0:2);
     if(screen==='driverReport')return selectMenu(state,'loopMenu',1,1);
-    if(screen==='commissionZones')return selectMenu(state,'commission1',0,1);
     if(screen==='loopMenu')return selectMenu(state,'loopSelect',0,state.loop-1);
-    if(screen==='loopList')return selectMenu(state,'loopMenu',0,0);
     if(screen==='learnSummary'||screen==='learnMissing'||screen==='learnNew')return selectMenu(state,'loopMenu');
     if (screen === 'faultDetail') return {...state,screen:'faultInputs'};
     if (screen === 'faultInputs') return {...state,screen:'faultZones'};
@@ -404,7 +422,7 @@ function press(previous, key) {
       return {...state,screen:'commissionPrompt',commissionReturn:{screen,row:state.row,column:state.column}};
     }
     if(selected==='STATUS')return selectMenu(state,'home');
-    if(selected==='EXIT'&&screen==='commission1')return selectMenu({...initialState(),benchInventory:state.benchInventory,clock:state.clock,statusExample:state.statusExample},'main');
+    if(selected==='EXIT'&&screen==='commission1')return selectMenu({...initialState(),benchInventory:state.benchInventory,clock:state.clock,zoneLabels:state.zoneLabels,statusExample:state.statusExample},'main');
     if(screen==='commission1'&&selected==='Next Menu')return selectMenu(state,'commission2');
     if(screen==='commission2'&&selected==='Next Menu')return selectMenu(state,'commission1');
     if(screen==='commission1'&&selected==='LOOPS')return selectMenu(state,'loopSelect');
@@ -413,7 +431,9 @@ function press(previous, key) {
     if(screen==='commission2'&&selected==='SETUP')return {...state,screen:'commissionSetup',reportIndex:0};
     if(screen==='commission2'&&selected==='PANEL')return {...state,screen:'commissionPanel',reportIndex:0,pointPage:0};
     if((screen==='commission2'||screen==='loopMenu')&&Object.hasOwn(commissionReference,selected))return {...state,screen:'commissionReference',referenceItem:selected};
-    if(screen==='commission1'&&selected==='ZONES')return {...state,screen:'commissionZones',reportIndex:0};
+    if(screen==='commission1'&&selected==='ZONES')return state.statusExample
+      ?{...state,feedback:'Return to the fault bench to edit zone locations.'}
+      :{...state,screen:'commissionZones',reportIndex:0,entry:''};
     if(screen==='commission1'&&selected==='TIME/DATE')return {...state,screen:'clock',clockField:0,clockDraft:{...state.clock},replaceClock:true};
     if(screen==='loopMenu'&&selected==='DRIVER')return {...state,screen:'driverReport'};
     if(screen==='loopMenu'&&selected==='VIEW/EDIT')return {...state,screen:'loopList',reportIndex:0,pointPage:0,addressDraft:''};
@@ -486,7 +506,7 @@ const cursor = (flag,label) => flag ? `[${label}]` : label;
 
 function view(state) {
   const {screen} = state;
-  const output = (title,lines,note) => ({title,lines,indicators:indicators.map(i=>i.label==='Test'?{...i,active:state.onTest.length>0}:i.label==='Fault'?{...i,active:activeFaults(state).length>0}:i.label==='Fire'?{...i,active:state.statusExample==='fire'}:['Disable','Sounder disabled'].includes(i.label)?{...i,active:state.statusExample==='disabled'}:i),note:state.feedback || note});
+  const output = (title,lines,note) => ({title,lines,indicators:indicators.map(i=>i.label==='Test'?{...i,active:state.onTest.length>0||!!state.pointTest}:i.label==='Fault'?{...i,active:activeFaults(state).length>0}:i.label==='Fire'?{...i,active:state.statusExample==='fire'}:['Disable','Sounder disabled'].includes(i.label)?{...i,active:state.statusExample==='disabled'}:i),note:state.feedback || note});
   if(screen==='printRange')return output(printTitle(state),state.printRange.map((n,i)=>'First Last'.split(' ')[i]+' Zone : '+n).map((line,i)=>cursor(i===state.printField,line)).concat(['→ Local paper preview']),'FINDR optional printer sample. The documented range fields are local; no actual print or operation.');
   if(screen==='printPreview')return {...output('Local paper preview',['FINDR · Preview ready',state.printKind==='DISABLED-INPUTS'?'✓ Next group · ESC Cancel':'✓ / ESC · Print Menu'],'Read the separate local paper sample. No printer or device is operated.'),mxPaper:{title:state.paperTitle,rows:state.paperRows}};
   if(screen==='printCounter')return output('View Alarm Counter',['0000000002'],'Counter is displayed only; no fictional paper output. ✓ / ESC returns.');
@@ -512,7 +532,7 @@ function view(state) {
     `[${zonesInFault(state).length} Zones in Fault   More >]`,
   ], 'This is a fictional panel. Press Menu for the selected role or use → for the faults summary.'),current:zonesInFault(state).length+' zones in fault · More'};
   if(screen==='testZones')return {...output(state.onTest.length+' Zones in Test',[
-    'ZONE  TEST STATE  LOCATION',...fixtures.map((f,i)=>cursor(i===state.testRow,f.zone+'  '+(state.onTest.includes(i)?'IN TEST':'—')+(state.tested.includes(i)?' !':'')+'  '+f.location)),
+    'ZONE  TEST STATE  LOCATION',...fixtures.map((f,i)=>cursor(i===state.testRow,f.zone+'  '+(state.onTest.includes(i)?'IN TEST':'—')+(state.tested.includes(i)?' !':'')+'  '+zoneName(state,f.zone,f.location))),
   ],'Highlight a fictional zone and use ✓ to toggle. Trigger the demo detector, then ESC → FINISHED TEST.'),current:'Zone '+fixtures[state.testRow].zone};
   const rowReport=(title,header,rows,selected,note)=>({...output(title,[header,...rows.map((line,i)=>cursor(i===selected,line))],note),current:rows[selected]});
   if(screen.startsWith('condition')){
@@ -537,10 +557,16 @@ function view(state) {
     return {...output('Device Text',['>'+b.slice(0,a.index)+'['+b[a.index]+']'+b.slice(a.index+1)+'<','KEY IN THE REQUIRED TEXT'],
       a.suggested?'Type to replace the suggested name or use arrows to edit it. Tick saves. Esc cancels.':'Number keys or ↑/↓ choose characters. ←/→ moves. Tick saves. Esc cancels.'),numericEntry:true};
   }
+  if(screen==='loopPointConfirm'){
+    const p=loopRoster(state)[state.reportIndex];
+    return output('Test This Device',[p.address+'.0 · '+p.type,p.device,'✓ Confirm · ESC Cancel'],
+      'Simulate this detector only. No outputs or equipment are connected.');
+  }
   if(screen==='loopList'){
     const list=loopRoster(state);
     const rawFields=[
-      p=>p.fault+'  '+p.type+'  '+(p.type==='HEAT'?'23':'31'),
+      p=>state.pointTest?.address===p.address?p.type+'  '+detectorReading(state.pointTest,31):
+        p.fault+'  '+p.type+'  '+(p.fault==='DEVICE MISSING'?'—':p.type==='HEAT'?'23':'31'),
       p=>p.zone+'  '+p.device,
       ()=> 'ACTION / SENSITIVITY / O/P · reference only',
       p=>p.address==='012'?'XP95 (demo)':p.address==='026'?'Disco (demo)':'— (demo)',
@@ -549,11 +575,11 @@ function view(state) {
     const offset=Math.max(0,Math.min(state.reportIndex-1,rows.length-4));
     const report=rowReport('Loop '+state.loop+' Devices',['ADDRESS  STATE  TYPE  VALUE','ADDRESS  ZONE  DEVICE TEXT',
       'ADDRESS  ACTION  SENSITIVITY  O/P','ADDRESS  ADDITIONAL INFO'][state.pointPage],rows.slice(offset,offset+4),state.reportIndex-offset,
-      state.pointPage===1?'On Device Text, highlight an enrolled example and press ✓ to name it.':
-      'Scroll or type an address and press ✓. Left / right changes readout columns.');
+      state.pointTest?detectorNote:state.pointPage===1?'On Device Text, highlight an enrolled example and press ✓ to name it.':
+      'Type an address or scroll. Press ✓ on a fitted demo detector for its test. ← / → changes columns.');
     if(rows.length>4)report.lines.push('↓ '+(state.reportIndex+1)+' / '+rows.length);
     if(state.addressDraft)report.lines.push('ADDRESS: '+state.addressDraft);
-    return {...report,numericEntry:true};
+    return {...report,numericEntry:!state.pointTest};
   }
   if(screen==='commissionSetup'){
     const offset=Math.max(0,Math.min(state.reportIndex-1,setupRows.length-4));
@@ -579,8 +605,7 @@ function view(state) {
     const [title,label,note]=commissionReference[state.referenceItem];
     return {...output(title,[label,'Manual reference only'],note),referenceOnly:true};
   }
-  if(screen==='commissionZones')return rowReport('Commission Zones','ZONE  LOCATION',fixtures.map(p=>p.zone+'  '+p.location),state.reportIndex,
-    'Read-only example of the commissioned zone list; no text changes are available.');
+  if(screen==='commissionZones'||screen==='zoneEdit')return zoneScreen(state,output,zoneNumbers,state.reportIndex);
   if(screen==='driverReport')return output('Loop '+state.loop+' Driver',['OUTPUT VOLTAGE · '+(state.loop===1?'27.5 V':'27.1 V'),
     'INPUT VOLTAGE · '+(state.loop===1?'26.3 V':'26.2 V'),'LOOP LOAD · '+(state.loop===1?'41 mA':'33 mA')],
     'Fictional readings only. No active scan, calibration or hardware testing is offered.');
@@ -602,13 +627,13 @@ function view(state) {
       'This intermediate screen shows the full location. → lists inputs and ESC or ← returns.');
   }
   if(screen==='viewZones')return rowReport(state.report==='INPUTS'?'Zones with Inputs':'Zones with Outputs','ZONE  MODE  LOCATION',
-    reportZones(state).map(id=>id+'  ENABLED  '+(state.report==='INPUTS'?deviceRoster(state).find(p=>p.zone===id).location:outputSamples.find(p=>p[0]===id)[6])),state.reportIndex,'Use ↑/↓ and → to open the selected fictional zone. ESC returns.');
+    reportZones(state).map(id=>id+'  ENABLED  '+(state.report==='INPUTS'?deviceRoster(state).find(p=>p.zone===id).location:zoneName(state,id,outputSamples.find(p=>p[0]===id)[6]))),state.reportIndex,'Use ↑/↓ and → to open the selected fictional zone. ESC returns.');
   if(screen==='viewPoints'||screen==='viewPointDetail'){
     const input=state.report==='INPUTS',zoneId=reportZones(state)[state.reportIndex];
     const items=input?byZone(state):outputSamples.filter(v=>v[0]===zoneId),p=items[state.pointIndex];
     const title=(input?'Inputs':'Outputs')+' in Zone '+zoneId;
     if(screen==='viewPointDetail'){
-      const lines=input?[p.device,'STATE '+p.fault,'TYPE '+p.type+' · VALUE '+(state.archive&&p.fault==='DEVICE MISSING'?'—':p.type==='HEAT'?'23':'31'),'NODE 1 · LOOP '+p.loop+' · ADDRESS '+p.address]:
+      const lines=input?[p.device,'STATE '+p.fault,'TYPE '+p.type+' · VALUE '+(p.fault==='DEVICE MISSING'?'—':p.type==='HEAT'?'23':'31'),'NODE 1 · LOOP '+p.loop+' · ADDRESS '+p.address]:
         [p[4],'STATE '+p[2],'TYPE '+p[3],'ADDRESS '+p[1]];
       return output('View '+(input?'Input':'Output')+' detail',lines,'Read-only fictional point. No control actions are available. ESC or ← returns.');
     }
@@ -619,7 +644,7 @@ function view(state) {
   if(screen==='viewReport'){
     if(state.report==='NETWORK')return rowReport('Network','NODE  STATUS',networkNodes,state.reportIndex,
       'Fictional status snapshot. No discovery, diagnostic scan or clearing is available.');
-    const tested=fixtures.filter((_,i)=>state.tested.includes(i));
+    const tested=fixtures.filter((_,i)=>state.tested.includes(i)).map(p=>located(state,p));
     return output('View Alarms',tested.length?tested.map(p=>p.zone+'  '+p.location):['No active alarm conditions in this snapshot'],
       'Only preloaded sample conditions or existing fictional detector-test results are shown. ESC retains the View selection.');
   }
@@ -684,7 +709,7 @@ const practiceSite={
 };
 export const trainer = {
   id:'mxpro4',menuMapId:'advanced-mxpro4', title:'Advanced MxPro 4 · Mx-4200', category:'Fire', packId:'advanced-fire',
-  scope:'Interactive Mx-4200 front, matched to manual 680-015-10A (Mx4200-023 onward). Offline read-only reports, local demo clock, fictional spare records, and a silent simulated walk test. No system controls, codes or live equipment.',
+  scope:'Interactive Mx-4200 front, matched to manual 680-015-10A (Mx4200-023 onward). Offline reports, zone text, demo clock, fictional spare records, individual detector and silent walk tests. No system controls, codes or live equipment.',
   fascia:'mxpro4',
   video:{title:'MX4200 panel overview by FireSafetyTech17',url:'https://www.youtube.com/watch?v=HQ_GsZN_ByQ&t=16s'},
   image:'advanced-mxpro-4.webp',
@@ -708,6 +733,8 @@ export const trainer = {
     {id:'left',label:'←'}, {id:'right',label:'→'}, {id:'enter',label:'✓'}, {id:'esc',label:'ESC'},
   ],
   workflows:[
+    {mapNode:'commission-loop-test',label:'Test an enrolled demo detector',description:'In Engineer practice, fit a detector and accept it in Auto Learn. Open View/Edit, select its address and confirm Test This Device. Watch the simulated value rise. Scroll or exit to end the check.',pdfPage:35,sourceUrl:engineerPdf+'#page=35'},
+    {mapNode:'commission-zones',label:'Change a demo zone location',description:'Open Zones and select a number in use. Edit and save the location, then compare View → Inputs with the unchanged historical log.',pdfPage:38,sourceUrl:engineerPdf+'#page=38'},
     {mapNode:'operator-print',label:'Open the Mx-4200 optional local Print Menu',description:'With the optional fictional printer sample loaded, use Level 2 PRINT directly. Feed and setup are not supported. No actual printer is accessed.',pdfPage:34},
     {mapNode:'operator-print-inputs',label:'Review local input records by zone range',description:'Use the documented range fields to choose fictional points and inspect the separate paper preview.',pdfPage:34},
     {mapNode:'operator-print-outputs',label:'Review local output records by zone range',description:'Read existing fictional output labels and their recorded example state. Nothing is operated.',pdfPage:35},
@@ -742,8 +769,11 @@ export const trainer = {
   ],
   labelDirectory:s=>directory('mxpro4',deviceRoster(s).map(d=>({id:d.row?'bench-'+d.row.id:'base-'+d.loop+'-'+d.address,loop:d.loop,address:d.address,zone:d.zone,type:d.type,room:d.location,label:d.device})),{title:'Advanced MxPro 4',limit:26,note:'Learned devices. Use the panel text controls to edit bench points.'}),
   benchRoster:s=>s.archive?null:deviceRows(s).map(p=>({id:p.id,name:p.name,address:mx4DeviceKey(p.loop,p.address),status:benchDeviceStatus(p),canRemove:p.fitted&&canChangeSpare(s)})),
-  savedPractice:{key:'findr-mxpro4-bench-devices-v1',snapshot:s=>s.archive?.bench.benchInventory??s.benchInventory,
-    restore:raw=>({...initialState(),benchInventory:readBenchInventory(raw)})},
+  savedPractice:{key:'findr-mxpro4-bench-devices-v1',snapshot:s=>{
+      const bench=s.archive?.bench??s;
+      return {...bench.benchInventory,zoneLabels:bench.zoneLabels};
+    },
+    restore:raw=>({...initialState(),benchInventory:readBenchInventory(raw),zoneLabels:restoredZones(defaultZones,raw?.zoneLabels)})},
   reset:s=>s.archive?practiceSite.close(s):initialState(),
-  initialState, press, view,
+  initialState, press, view,advanceDetector,
 };

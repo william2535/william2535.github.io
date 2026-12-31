@@ -128,6 +128,182 @@
           "anchor": "filtering-audit-trail-data"
         }
       ]
+    },
+    {
+      "id": "date",
+      "parentId": "audit",
+      "label": "Date/Time",
+      "kind": "selection",
+      "order": 6,
+      "summary": "Search a custom date range, including records older than the initial seven dates.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "section": "Filtering audit trail data",
+          "anchor": "filtering-audit-trail-data"
+        }
+      ]
+    },
+    {
+      "id": "person",
+      "parentId": "audit",
+      "label": "Cardholder/Operator",
+      "kind": "selection",
+      "order": 7,
+      "summary": "Look up an invented person by text.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "section": "Filtering audit trail data",
+          "anchor": "filtering-audit-trail-data"
+        }
+      ]
+    },
+    {
+      "id": "advanced",
+      "parentId": "audit",
+      "label": "Advanced filtering",
+      "kind": "menu",
+      "order": 8,
+      "summary": "Name a draft, set its description and choose criteria before applying it to the fictional audit trail.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "section": "Advanced filtering",
+          "anchor": "advanced-filtering"
+        }
+      ]
+    },
+    {
+      "id": "who",
+      "parentId": "advanced",
+      "label": "Who",
+      "kind": "selection",
+      "order": 9,
+      "summary": "Add sample people or select Any and accept the changes.",
+      "aliases": [
+        "cardholder",
+        "operator"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "section": "Advanced filtering",
+          "anchor": "advanced-filtering"
+        }
+      ]
+    },
+    {
+      "id": "where",
+      "parentId": "advanced",
+      "label": "Where",
+      "kind": "selection",
+      "order": 10,
+      "summary": "Select one or more fictional access points or devices and accept the changes.",
+      "aliases": [
+        "door",
+        "access points"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "section": "Advanced filtering",
+          "anchor": "advanced-filtering"
+        }
+      ]
+    },
+    {
+      "id": "what",
+      "parentId": "advanced",
+      "label": "What",
+      "kind": "selection",
+      "order": 11,
+      "summary": "Choose one or more event operations and accept the selection.",
+      "aliases": [
+        "access denied",
+        "operation"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "section": "Advanced filtering",
+          "anchor": "advanced-filtering"
+        }
+      ]
+    },
+    {
+      "id": "when",
+      "parentId": "advanced",
+      "label": "When",
+      "kind": "selection",
+      "order": 12,
+      "summary": "Edit dates and daily start and end times. Add up to four periods in this sample.",
+      "aliases": [
+        "periods",
+        "date time"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "section": "Advanced filtering",
+          "anchor": "advanced-filtering"
+        }
+      ]
+    },
+    {
+      "id": "save",
+      "parentId": "advanced",
+      "label": "Save filter",
+      "kind": "command",
+      "order": 13,
+      "summary": "Keep a copy in the current practice session and recall it using the saved list.",
+      "aliases": [
+        "saved filter"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "section": "Advanced filtering",
+          "anchor": "advanced-filtering"
+        }
+      ]
+    },
+    {
+      "id": "apply",
+      "parentId": "advanced",
+      "label": "Apply Filter",
+      "kind": "command",
+      "order": 14,
+      "summary": "View results with the filter name. Open the name to make changes or clear to resume basic filtering.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "section": "Advanced filtering",
+          "anchor": "advanced-filtering"
+        }
+      ]
     }
   ],
   "coverage": {
@@ -137,10 +313,19 @@
       "Audit trail",
       "Source filter",
       "Operation filter",
-      "Remove a filter"
+      "Remove a filter",
+      "Date/Time",
+      "Cardholder/Operator",
+      "Advanced filtering",
+      "Who",
+      "Where",
+      "What",
+      "When",
+      "Save filter",
+      "Apply Filter"
     ],
     "excludedAreas": [
-      "Unverified variants and functions outside this fictional practice scope."
+      "No licensed partitions, access level groups, live controller actions, purge or export. The sample editor uses touch selections and session-only saved filters."
     ],
     "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
   },

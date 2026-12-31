@@ -1,4 +1,4 @@
-import {verifiedPath,mainStatus,rememberSampleOrigin} from './main-menu-paths.mjs';
+import {verifiedPath,mainStatus,rememberSampleOrigin,labGuidePaths} from './main-menu-paths.mjs';
 import {renderMapTrainingLinks} from './training-menu-map.mjs';
 import {prepareMenuMap,searchMenuMaps,menuBreadcrumbs,menuChildren,menuNodeKind,menuCodeLabel,menuReferenceText,menuSourceLink} from './menu-map-engine.mjs?findr_release=0.47.76';
 import {MENU_MAP_CATALOGUE,menuMapFamily,menuMapType,menuEntryRoutes,menuSimulationLabel} from './menu-map-registry.mjs?findr_release=0.47.76';
@@ -23,7 +23,7 @@ export function createMenuMapController({app,profiles,toast}) {
     if(loaded.has(id))return loaded.get(id);
     if(loading.has(id))return loading.get(id);
     const promise=(async()=>{
-      const r=await fetch('./data/menu-maps/'+encodeURIComponent(id)+'.json?findr_release=0.47.95');
+      const r=await fetch('./data/menu-maps/'+encodeURIComponent(id)+'.json?findr_release=0.47.96');
       if(!r.ok)throw Error('Reference unavailable for '+(byFamily.get(id)?.title||id)+'.');
       const raw=await r.json();
       if(raw.profileId!==id)throw Error('Unexpected model reference.');
@@ -91,7 +91,8 @@ export function createMenuMapController({app,profiles,toast}) {
     const distinctPractice=routes.practice&&routes.practice!==routes.hints;
     const priorActions=`${distinctPractice?`<a class="primary" href="${esc(routes.practice)}">${family?.kind==='keypad'?(node.kind==='reference'?'Open emulator reference':'Open on keypad'):family?.kind==='published-panel'?'Open emulator':family?.kind==='test-lab'?(family.category==='security'?'Open experimental keypad':family.category==='access'?'Open access-control trainer':'Open experimental emulator'):'Practise linked lesson'} →</a>`:''}${routes.hints?`<a class="${distinctPractice?'secondary':'primary'} menu-show-hints" href="${esc(routes.hints)}" title="Follow the highlighted physical controls yourself">SHOW HINTS</a>`:''}`;
     const launch=verifiedPath(family,node);
-    const routeActions=family?.kind==='test-lab'?priorActions:
+    const routeActions=family?.kind==='test-lab'?
+      (launch?`<a class="primary" data-standalone-path href="${esc(launch)}">Follow panel keys →</a><a class="secondary" href="${esc(family.route)}">Open experimental panel</a>`:priorActions):
       launch?`<a class="primary" data-standalone-path href="${esc(launch)}">${launch.includes('/sample/')?'Open on panel':launch.includes('/indication/')?'View fictional indication':family.kind==='conventional'?'Find control on panel':family.kind==='keypad'?'Open on keypad' :'Open on panel'} →</a>${launch.includes('/sample/')?`<a class="secondary" href="${esc(node.hintsRoute)}">Follow key hints</a>`:''}`:
       routes.hints?.includes('/coach/')||routes.practice?.includes('/coach/')?`<a class="secondary" href="${esc(routes.hints||routes.practice)}">Related training</a>`:
       `<a class="secondary" href="${esc(family.route)}">Open panel home</a>`;
@@ -102,7 +103,7 @@ export function createMenuMapController({app,profiles,toast}) {
     const target=app.querySelector('[data-menu-results]');if(!target)return;
     const token=++searchToken;
     if(!query.trim()&&!playableOnly){target.innerHTML='';return;}
-    const scoped=profileFilter?[profileFilter]:catalogue.filter(f=>!playableOnly||f.kind!=='test-lab').map(f=>f.id);
+    const scoped=profileFilter?[profileFilter]:catalogue.filter(f=>!playableOnly||f.kind!=='test-lab'||Object.hasOwn(labGuidePaths,f.id)).map(f=>f.id);
     if(scoped.some(id=>!loaded.has(id)))target.innerHTML='<p class="menu-results-caption" role="status">Searching references…</p>';
     const all=await searchScope(scoped);
     if(token!==searchToken||!target.isConnected)return;

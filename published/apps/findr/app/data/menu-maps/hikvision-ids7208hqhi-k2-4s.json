@@ -21,7 +21,8 @@
       "title": "Hikvision UD25801B manufacturer manual (archived copy)",
       "publisher": "Hikvision",
       "edition": "V4.28.000 · 12 Oct 2021",
-      "url": "https://www.security-systems.nl/wp-content/uploads/downloads/UD25801B_Baseline_User-Manual-of-Turbo-HD-Digital-Video-Recorder_V4.28.000_20211012-%281%29_manuals.pdf"
+      "url": "https://www.security-systems.nl/wp-content/uploads/downloads/UD25801B_Baseline_User-Manual-of-Turbo-HD-Digital-Video-Recorder_V4.28.000_20211012-%281%29_manuals.pdf",
+      "totalPdfPages": 165
     }
   ],
   "numbering": {
@@ -68,7 +69,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual-copy",
-          "pdfPage": 64
+          "pdfPage": 64,
+          "printedPage": 44
         }
       ]
     },
@@ -85,7 +87,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual-copy",
-          "pdfPage": 64
+          "pdfPage": 64,
+          "printedPage": 44
         }
       ]
     },
@@ -102,7 +105,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual-copy",
-          "pdfPage": 64
+          "pdfPage": 64,
+          "printedPage": 44
         }
       ]
     },
@@ -119,7 +123,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual-copy",
-          "pdfPage": 64
+          "pdfPage": 64,
+          "printedPage": 44
         }
       ]
     },
@@ -139,7 +144,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual-copy",
-          "pdfPage": 64
+          "pdfPage": 64,
+          "printedPage": 44
         }
       ]
     },
@@ -147,7 +153,7 @@
       "id": "play-pause",
       "parentId": "toolbar",
       "label": "Play / Pause",
-      "kind": "action",
+      "kind": "command",
       "order": 6,
       "summary": "Start or pause the synthetic drawings in recorded time; playback stops at a gap.",
       "aliases": [
@@ -159,7 +165,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual-copy",
-          "pdfPage": 64
+          "pdfPage": 64,
+          "printedPage": 44
         }
       ]
     },
@@ -179,11 +186,13 @@
       "sourceRefs": [
         {
           "sourceId": "manual-copy",
-          "pdfPage": 65
+          "pdfPage": 65,
+          "printedPage": 45
         },
         {
           "sourceId": "manual-copy",
-          "pdfPage": 66
+          "pdfPage": 66,
+          "printedPage": 46
         }
       ]
     },
@@ -203,7 +212,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual-copy",
-          "pdfPage": 66
+          "pdfPage": 66,
+          "printedPage": 46
         }
       ]
     },
@@ -211,7 +221,7 @@
       "id": "custom-result-playback",
       "parentId": "custom-results",
       "label": "Play selected file",
-      "kind": "action",
+      "kind": "command",
       "order": 9,
       "summary": "Preview the selected fictional file at its known sample start. Back preserves the returned result list.",
       "aliases": [
@@ -223,7 +233,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual-copy",
-          "pdfPage": 66
+          "pdfPage": 66,
+          "printedPage": 46
         }
       ]
     }

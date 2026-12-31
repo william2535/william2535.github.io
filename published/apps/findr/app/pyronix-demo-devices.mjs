@@ -7,6 +7,7 @@ export const pyronixRows=Object.freeze([
   ['radio','KX10DP-WE wireless PIR','Onboard radio · demo input 05'],
   ['led','LEDRKP-WE wireless keypad','Radio arming station · demo allocation 2'],
   ['lcd','LCDRKP-WE wireless keypad','Radio LCD · demo allocation 3 · V11.40f'],
+  ['single','Single-frequency demo contact','Input 06 · changes SF/DF diagnostics'],
 ]);
 export function pyronixInventory(saved){
   return Object.fromEntries(pyronixRows.map(([key])=>[key,saved?.[key]===true]));
@@ -20,6 +21,7 @@ export function pyronixDemoModel(model,saved){
   const inv=pyronixInventory(saved),zones=model.profile.zones.filter(z=>!z.findrPyDemo);
   if(inv.radio&&!zones.some(z=>z.address===RF_ZONE))
     zones.push({address:RF_ZONE,name:'DEMO KX10DP-WE',type:'Intruder',areas:['A'],omitEnabled:true,wireless:true,findrPyDemo:true});
+  if(inv.single)zones.push({address:'06',name:'SF CONTACT',type:'Intruder',areas:['A'],omitEnabled:true,wireless:true,findrPyDemo:true,singleFrequency:true});
   zones.sort((a,b)=>Number(a.address)-Number(b.address));
   const records={...model.config.records};
   // This profile carries an explicit record list which takes precedence over profile.zones.
@@ -32,7 +34,7 @@ export function pyronixDemoModel(model,saved){
   const nodes={...model.nodes};
   for(const id of ['py-diag-wireless-inputs','py-diag-input-signal','py-diag-input-battery','py-wireless-inputs-learn','py-wireless-inputs-delete-one']){
     const n=nodes[id];if(n){
-      const allowed=['01','02','03','04',...(inv.radio?[RF_ZONE]:[])];
+      const allowed=['01','02','03','04',...(inv.radio?[RF_ZONE]:[]),...(inv.single?['06']:[])];
       nodes[id]={...n,recordIds:allowed,selectorRecordIds:allowed};
     }
   }

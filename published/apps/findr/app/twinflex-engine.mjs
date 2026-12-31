@@ -15,7 +15,17 @@ function defaults(model) {
   out['zone-mode']='CP/SM/HT';out['confirmation-delay']='1';out['weekly-enabled']='OFF';out.resound='AUTO';out['weekly-time']='1000';
   return out;
 }
-function event(state,type,text){state.events.unshift({id:++state.eventSequence,seconds:state.seconds,type,text});state.events=state.events.slice(0,500);}
+// 26-1028 Rev 5 p23. Store the panel time at occurrence, independent of the host.
+function timestamp(clock){
+  return clock.date.replace(/(..)(..)(..)/,'$1/$2/$3')+' '+clock.time.replace(/(..)(..)(..)/,'$1:$2:$3');
+}
+function tickClock(clock,delta){
+  const [day,month,year,hour,minute,second]=(clock.date+clock.time).match(/../g).map(Number);
+  const d=new Date(Date.UTC(2000+year,month-1,day,hour,minute,second+delta));
+  const pad=x=>String(x).padStart(2,'0');
+  return {date:pad(d.getUTCDate())+pad(d.getUTCMonth()+1)+pad(d.getUTCFullYear()%100),time:pad(d.getUTCHours())+pad(d.getUTCMinutes())+pad(d.getUTCSeconds())};
+}
+function event(state,type,text){state.events.unshift({id:++state.eventSequence,seconds:state.seconds,stamp:timestamp(state.clock),type,text});state.events=state.events.slice(0,500);}
 export function createTwinflexState(model,{scenarioId='normal'}={}) {
   const configured=defaults(model);
   const state={version:1,accessLevel:'1',keyEnabled:false,coverOpen:false,writeEnabled:false,menuOpen:false,nodeId:'root',selection:0,buffer:'',pin:'',phase:'menu',zone:1,draft:null,notice:'',configured,applied:clone(configured),pendingReset:false,zoneDisabled:Array(8).fill(false),testZones:Array(8).fill(null),inputs:Array.from({length:8},()=>({alarm:null,fault:false})),latched:Array(8).fill(false),testUntil:Array(8).fill(0),confirmationStart:Array(8).fill(null),confirmationChecks:Array(8).fill(0),alarmStart:Array(8).fill(null),clock:{date:'021126',time:'090000'},fields:[],fieldIndex:0,fieldFresh:true,soundersDisabled:false,remoteDisabled:false,resound:'AUTO',engineerBuzzer:'ON',silenced:false,buzzerSilenced:false,evacuate:false,seconds:0,eventSequence:0,events:[],diagnostic:null,keyboardEsc:0,scenarioId};
@@ -44,10 +54,17 @@ export function loadTwinflexScenario(model,input,id){
 }
 export function setTwinflexCover(model,input,open){const s=clone(input);s.coverOpen=Boolean(open);s.notice=open?'Right-hand cover removed in this simulation. Access has not changed.':'Right-hand cover refitted. Write Enable switch position is retained.';return s;}
 export function setTwinflexInput(model,input,zone,kind,value=true){
-  const s=clone(input),i=Number(zone)-1;if(i<0||i>7)return s;
+  const s=clone(input),i=Number(zone)-1;if(!Number.isInteger(i)||i<0||i>7)return s;
+  s.notice='';
   if(kind==='fault'){s.inputs[i].fault=Boolean(value);event(s,'fault',`Zone ${i+1} fictional EOL fault ${value?'applied':'cleared'}`);}
   else if(kind==='alarm'){
     s.inputs[i].alarm=value===false||value==='clear'?null:['smoke','heat','mcp'].includes(value)?value:'smoke';
+    // Rev 5 p22 distinguishes a disabled input from a powered-down circuit.
+    if(s.inputs[i].alarm&&s.zoneDisabled[i]&&s.applied['zone-power'][i]==='ON'){
+      s.notice=`Zone ${i+1} disabled. Input recorded in Panel Event Logs. No alarm outputs triggered.`;
+      event(s,'panel',`Zone ${i+1} disabled · ${s.inputs[i].alarm} input`);
+    }
+    if(!s.inputs[i].alarm&&s.zoneDisabled[i])s.notice=`Zone ${i+1} sample input cleared. The zone remains disabled.`;
     if(s.inputs[i].alarm&&activeInput(s,i)){
       if(s.testZones[i])s.testUntil[i]=s.seconds+5;
       else if(s.applied.resound==='AUTO')s.silenced=false;
@@ -56,7 +73,24 @@ export function setTwinflexInput(model,input,zone,kind,value=true){
   }
   refresh(s);return s;
 }
-export function advanceTwinflexTime(model,input,seconds=5){const s=clone(input);s.seconds+=Math.max(0,Math.min(300,Number(seconds)||0));for(let i=0;i<8;i++)if(s.testUntil[i]&&s.seconds>=s.testUntil[i]){s.inputs[i].alarm=null;s.testUntil[i]=0;event(s,'panel',`Zone ${i+1} walk-test device reset after approximately five simulated seconds`);}refresh(s);return s;}
+export function advanceTwinflexTime(model,input,seconds=5){
+  const s=clone(input),end=s.seconds+Math.max(0,Math.min(300,Number(seconds)||0));
+  const advance=next=>{
+    s.clock=tickClock(s.clock,Math.floor(next)-Math.floor(s.seconds));
+    s.seconds=next;
+  };
+  // A large time jump can span several distinct walk-test resets.
+  for(const until of [...new Set(s.testUntil)].filter(t=>t>0&&t<=end).sort((a,b)=>a-b)){
+    advance(Math.max(s.seconds,until));
+    s.testUntil.forEach((t,i)=>{
+      if(t!==until)return;
+      s.inputs[i].alarm=null;s.testUntil[i]=0;
+      event(s,'panel',`Zone ${i+1} walk-test device reset after approximately five simulated seconds`);
+    });
+  }
+  advance(end);
+  refresh(s);return s;
+}
 const accessible=(s,n)=>ranks[s.accessLevel]>=ranks[n.access]&&(!n.maxAccess||ranks[s.accessLevel]<=ranks[n.maxAccess]);
 function children(model,state){return (model.children.get(state.nodeId)||[]).filter(n=>accessible(state,n));}
 function enterNode(model,s,id){const n=model.nodes.get(id);if(!n)return;if(!accessible(s,n)){s.notice=`Requires access ${n.access}. Exit to Normal before entering the appropriate practice code.`;return;}s.nodeId=id;s.buffer='';s.selection=0;s.diagnostic=null;s.zone=1;s.draft=null;
@@ -68,7 +102,7 @@ function enterNode(model,s,id){const n=model.nodes.get(id);if(!n)return;if(!acce
   else if(n.options?.length){s.phase='edit';s.draft=currentValue(s,n);}
   else{s.phase='diagnostic';s.diagnostic=n.command;s.keyboardEsc=0;}
 }
-function currentValue(s,n){if(n.requiresWrite)return n.zoneSelect?s.configured[n.field][s.zone-1]:s.configured[n.field];if(n.command==='zone-test')return s.testZones[s.zone-1]?'END':'START';if(n.field==='zoneDisabled')return s.zoneDisabled[s.zone-1]?'DISABLE':'ENABLE';if(['remoteDisabled','soundersDisabled','delaysDisabled'].includes(n.field))return s[n.field]?'DISABLE':'ENABLE';return s[n.field]||n.options[0];}
+function currentValue(s,n){if(n.requiresWrite)return n.zoneSelect?s.configured[n.field][s.zone-1]:s.configured[n.field];if(n.command==='zone-test')return (s.zone===0?s.testZones.every(Boolean):s.testZones[s.zone-1])?'END':'START';if(n.field==='zoneDisabled')return s.zoneDisabled[s.zone-1]?'DISABLE':'ENABLE';if(['remoteDisabled','soundersDisabled','delaysDisabled'].includes(n.field))return s[n.field]?'DISABLE':'ENABLE';return s[n.field]||n.options[0];}
 function commit(model,s,n){
   if(n.writeGuard&&(s.accessLevel!=='3B'||!s.writeEnabled)){s.notice='Write protected. This Engineer-only option requires access 3B.';return;}
   if(n.requiresWrite){
@@ -76,7 +110,13 @@ function commit(model,s,n){
     if(n.zoneSelect)s.configured[n.field][s.zone-1]=s.draft;else s.configured[n.field]=s.draft;
     s.pendingReset=JSON.stringify(s.configured)!==JSON.stringify(s.applied);s.notice='Configuration stored. RESET SYSTEM is required before changed settings take effect.';event(s,'panel',`${n.title}${n.zoneSelect?' zone '+s.zone:''} stored: ${s.draft}; reset required`);
   }else if(n.command==='zone-test'){
-    const zones=s.zone===0?[0,1,2,3,4,5,6,7]:[s.zone-1];for(const i of zones)s.testZones[i]=s.draft==='START'?n.testMode:null;
+    const zones=s.zone===0?[0,1,2,3,4,5,6,7]:[s.zone-1];for(const i of zones){
+      // An early END must not convert a simulated test pulse into a real latch.
+      if(s.testUntil[i]&&(s.draft==='END'||s.testZones[i]!==n.testMode)){
+        s.testUntil[i]=0;s.inputs[i].alarm=null;
+      }
+      s.testZones[i]=s.draft==='START'?n.testMode:null;
+    }
     s.notice=`${s.draft==='START'?'Started':'Ended'} ${n.testMode} test ${s.zone===0?'on all zones':'on zone '+s.zone}.`;event(s,'panel',s.notice);
   }else if(n.command==='operation'){
     if(n.field==='zoneDisabled')s.zoneDisabled[s.zone-1]=s.draft==='DISABLE';
@@ -164,7 +204,12 @@ export function pressTwinflexKey(model,input,key){
   return s;
 }
 function statusEntries(model,s,node){
-  const list=node.viewType==='log'?s.events.filter(e=>node.logType==='all'||e.type===node.logType).map(e=>e.text):node.viewType==='fires'?s.latched.flatMap((v,i)=>v?[`Zone ${i+1} ${model.data.fixture.zoneNames[i]}`]:[]):node.viewType==='faults'?s.inputs.flatMap((v,i)=>v.fault&&activeInput(s,i)?[`Zone ${i+1} EOL missing`]:[]):node.viewType==='disables'?s.zoneDisabled.flatMap((v,i)=>v?[`Zone ${i+1} inputs disabled`]:[]):node.viewType==='warnings'?s.confirmationStart.flatMap((v,i)=>v!==null?[`Zone ${i+1} confirmation`]:[]):[];
+  const list=node.viewType==='log'?s.events.filter(e=>node.logType==='all'||e.type===node.logType):node.viewType==='fires'?s.latched.flatMap((v,i)=>v||s.testUntil[i]?[`Zone ${i+1} ${model.data.fixture.zoneNames[i]}`]:[]):node.viewType==='faults'?s.inputs.flatMap((v,i)=>v.fault&&activeInput(s,i)?[`Zone ${i+1} EOL missing`]:[]):node.viewType==='disables'?s.zoneDisabled.flatMap((v,i)=>v?[`Zone ${i+1} inputs disabled`]:[]):node.viewType==='warnings'?s.confirmationStart.flatMap((v,i)=>v!==null?[`Zone ${i+1} confirmation`]:[]):[];
+  if(node.viewType==='disables'){
+    if(s.remoteDisabled)list.push('REMOTE FIRE');
+    if(s.soundersDisabled)list.push('ALL SOUNDERS');
+    if(s.delaysDisabled)list.push('DELAYS');
+  }
   if(node.viewType==='faults'&&s.writeEnabled&&!engineer(s))list.unshift('System Fault: Write Enable');
   return list;
 }
@@ -174,24 +219,39 @@ function statusLines(model,s,node){
   const list=statusEntries(model,s,node);
   return list.length?[list[Math.min(s.selection,list.length-1)],`${Math.min(s.selection+1,list.length)} of ${list.length} · UP/DOWN`]:['No events in this view'];
 }
+function eventDisplay(model,s,n){
+  const list=statusEntries(model,s,n),i=Math.min(s.selection,list.length-1);
+  if(i<0)return [n.title,'No events in this view','ESC returns'];
+  const pad=x=>String(x).padStart(3,'0');
+  if(n.viewType!=='log'){
+    const kind=n.viewType==='fires'?'FIRE':'FAULT';
+    return [`${kind} ${pad(i+1)} OF ${pad(list.length)}`,list[i],'UP/DOWN · ESC returns'];
+  }
+  const e=list[i],text=e.text.replace(' walk-test device reset after approximately five simulated seconds',' test device reset');
+  const split=text.length>24?text.lastIndexOf(' ',24):-1;
+  const detail=split>0?[text.slice(0,split),text.slice(split+1,split+25)]:[e.type.toUpperCase(),text.slice(0,24)];
+  return [`EVT ${pad(list.length-i)} OF ${pad(list.length)}`,...detail,e.stamp||'Time unavailable'];
+}
 export function twinflexView(model,s){
   const n=model.nodes.get(s.nodeId)||model.nodes.get('root'),level=({'1':'NORM','2A':'USER','2B':'SUPR','3A':'ENGR','3B':'ENGR'})[s.accessLevel];
   const date=s.clock.date.replace(/(..)(..)(..)/,'$1/$2/$3'),time=s.clock.time.replace(/(..)(..)(..)/,'$1:$2:$3');
   let lines=[`${date} ${time.slice(0,5)} ${level}`];
-  if(!s.menuOpen)lines.push(s.pin?'ENTER ACCESS CODE':model.data.fixture.practiceSiteId==='findr-twinflex-studio-v1'?model.data.fixture.label:'FINDR PRACTICE SITE',s.pin?'•'.repeat(s.pin.length):s.latched.some(Boolean)?'FIRE — check zone LEDs':s.writeEnabled&&!engineer(s)?'SYSTEM FAULT':s.inputs.some((input,i)=>input.fault&&activeInput(s,i))?'FAULT — view events':'SYSTEM NORMAL',s.pin?'Code accepted on 4th digit':s.writeEnabled&&!engineer(s)?'WRITE ENABLE ON':'ENTER: current events');
+  if(!s.menuOpen)lines.push(s.pin?'ENTER ACCESS CODE':model.data.fixture.practiceSiteId==='findr-twinflex-studio-v1'?model.data.fixture.label:'FINDR PRACTICE SITE',s.pin?'•'.repeat(s.pin.length):s.latched.some(Boolean)||s.testUntil.some(Boolean)?'FIRE — check zone LEDs':s.writeEnabled&&!engineer(s)?'SYSTEM FAULT':s.inputs.some((input,i)=>input.fault&&activeInput(s,i))?'FAULT — view events':'SYSTEM NORMAL',s.pin?'Code accepted on 4th digit':s.writeEnabled&&!engineer(s)?'WRITE ENABLE ON':'ENTER: current events');
   else if(s.phase==='menu'){const list=children(model,s);lines.push(n.title,...list.slice(s.selection,s.selection+1).map(c=>`${c.code}. ${c.title}`),s.buffer?`Option: ${s.buffer} ENTER`:'UP/DOWN + ENTER · ESC');}
   else if(s.phase==='zone')lines.push(n.title,`ENTER ZONE: ${s.buffer||'00'}`,'Press ENTER · ESC cancels');
   else if(s.phase==='edit')lines.push(`${n.title}${n.zoneSelect?' '+String(s.zone).padStart(2,'0'):''}`,String(s.draft),n.requiresWrite?'ENTER stores · RESET applies':'ENTER confirms · ESC cancels');
   else if(s.phase==='reference')lines.push(n.title,n.options?.join(' / ')||'','Press ESC Key');
   else if(s.phase==='fields')lines=n.editor==='code'?['EXISTING CODE:'+s.fields[0],'NEW CODE: '+s.fields[1],'CONFIRM CODE: '+s.fields[2],'Press ENTER Key']:n.editor==='time'?[lines[0],'WEEKLY TEST TIMER','TIME: '+s.fields[0].replace(/(..)(..)/,'$1:$2'),'Press ENTER Key']: [lines[0],'DATE: '+s.fields[0].replace(/(..)(..)(..)/,'$1/$2/$3'),'TIME: '+s.fields[1].replace(/(..)(..)(..)/,'$1:$2:$3'),'Press ENTER Key'];
+  else if(s.phase==='status'&&['log','faults','fires'].includes(n.viewType))lines=eventDisplay(model,s,n);
   else if(s.phase==='status')lines.push(n.title,...statusLines(model,s,n));
   else lines.push(n.title,s.diagnostic==='test-lcd'?'████████████████████':s.diagnostic==='test-keyboard'?s.notice||'Press each physical key':'TRAINING TEST ACTIVE',s.diagnostic==='test-keyboard'?'ESC twice to exit':'ESC returns');
+  const logText=s.menuOpen&&n.viewType==='log'?statusEntries(model,s,n):[];
   const outputReady=(field,zone=null)=>s.latched.some((active,i)=>active&&(s.delaysDisabled||instantInput(s,i)||s.applied[field]==='INSTANT'||(Array.isArray(s.applied[field])&&s.applied[field][zone]==='INSTANT')||(zone===i&&s.applied['origin-delay']==='INSTANT')||s.seconds-(s.alarmStart[i]??s.seconds)>=Number(s.applied['delay-time'])*60));
   const zones=s.inputs.map((input,i)=>({id:i+1,name:model.data.fixture.zoneNames[i],fire:s.latched[i]||Boolean(s.testUntil[i]),fault:input.fault&&activeInput(s,i),disabled:s.zoneDisabled[i]||s.applied['zone-power'][i]==='OFF',test:Boolean(s.testZones[i]),power:s.applied['zone-power'][i],sounder:!s.soundersDisabled&&!s.silenced&&s.applied['zone-power'][i]==='ON'&&(s.evacuate||outputReady('zone-delay',i)||Boolean(s.testUntil[i]&&['audible','system'].includes(s.testZones[i])))}));
-  const writeReminder=s.writeEnabled&&!engineer(s),fire=zones.some(z=>z.fire),fault=zones.some(z=>z.fault)||writeReminder,disabled=zones.some(z=>z.disabled)||s.soundersDisabled||s.remoteDisabled;
-  const leds={fire,fault,systemFault:writeReminder,disabled,test:zones.some(z=>z.test)||Boolean(s.diagnostic),power:true,access:s.accessLevel==='1'?false:s.accessLevel==='2A'?true:s.accessLevel==='2B'?'slow-flash':'fast-flash',delay:Number(s.applied['delay-time'])>0,sounderFault:false,sounderDisabled:s.soundersDisabled,remoteDisabled:s.remoteDisabled,alarms:zones.some(z=>z.sounder)?'flash':s.silenced?'on':false,buzzerSilenced:s.buzzerSilenced};
+  const writeReminder=s.writeEnabled&&!engineer(s),fire=zones.some(z=>z.fire),fault=zones.some(z=>z.fault)||writeReminder,disabled=zones.some(z=>z.disabled)||s.soundersDisabled||s.remoteDisabled||Boolean(s.delaysDisabled);
+  const leds={fire,fault,systemFault:writeReminder,disabled,test:zones.some(z=>z.test)||Boolean(s.diagnostic),power:true,access:s.accessLevel==='1'?false:s.accessLevel==='2A'?true:s.accessLevel==='2B'?'slow-flash':'fast-flash',delay:!s.delaysDisabled&&Number(s.applied['delay-time'])>0&&s.latched.some(Boolean)&&(!outputReady('fire-delay')||zones.some((z,i)=>z.power==='ON'&&!outputReady('zone-delay',i))),sounderFault:false,sounderDisabled:s.soundersDisabled,remoteDisabled:s.remoteDisabled,alarms:zones.some(z=>z.sounder)?'flash':s.silenced?'on':false,buzzerSilenced:s.buzzerSilenced};
   if(s.diagnostic==='test-leds')for(const key of Object.keys(leds))leds[key]=true;
-  return {lcdLines:lines.slice(0,4),accessLevel:s.accessLevel,coverOpen:s.coverOpen,keyEnabled:s.keyEnabled,keypadOpen:true,writeEnabled:s.writeEnabled,controlsEnabled:ranks[s.accessLevel]>=1,leds,zones,node:n,phase:s.phase,fieldIndex:s.fieldIndex,pendingReset:s.pendingReset,notice:s.notice,writeReminder,buzzer:s.diagnostic==='test-buzzer'||(!s.buzzerSilenced&&s.engineerBuzzer!=='OFF'&&(fire||fault||s.evacuate||s.confirmationStart.some(v=>v!==null))),faultRelay:!fault,fireRelay:!s.remoteDisabled&&outputReady('fire-delay'),summary:{fires:zones.filter(z=>z.fire).length,faults:zones.filter(z=>z.fault).length+(writeReminder?1:0),disabled:zones.filter(z=>z.disabled).length,tests:zones.filter(z=>z.test).length}};
+  return {lcdLines:lines.slice(0,4),accessLevel:s.accessLevel,coverOpen:s.coverOpen,keyEnabled:s.keyEnabled,keypadOpen:true,writeEnabled:s.writeEnabled,controlsEnabled:ranks[s.accessLevel]>=1,leds,zones,node:n,phase:s.phase,fieldIndex:s.fieldIndex,pendingReset:s.pendingReset,notice:logText.length?logText[Math.min(s.selection,logText.length-1)].text:s.notice,writeReminder,buzzer:s.diagnostic==='test-buzzer'||(!s.buzzerSilenced&&s.engineerBuzzer!=='OFF'&&(fire||fault||s.evacuate||s.confirmationStart.some(v=>v!==null))),faultRelay:!fault,fireRelay:!s.remoteDisabled&&outputReady('fire-delay'),summary:{fires:zones.filter(z=>z.fire).length,faults:zones.filter(z=>z.fault).length+(writeReminder?1:0),disabled:zones.filter(z=>z.disabled).length,tests:zones.filter(z=>z.test).length}};
 }
 export function restoreTwinflexState(model,saved){
   const base=createTwinflexState(model);if(saved?.version!==1)return base;

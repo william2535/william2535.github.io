@@ -81,6 +81,13 @@ export const reports={
   "test-zone-off":["practice-role:al3 menu f4 f4 enter f4 f2 f4 f2 digit-1 f2 f1", "Zone Test Off", "home", "menu"],
  },
  'advanced-mxpro5':{
+  'commission-loops':['practice-role:al3 enter','Select Loop','commission1'],
+  'commission-loop-view':['practice-role:al3 enter enter enter','Loop 1 Devices','loopMenu'],
+  'commission-zones':['practice-role:al3 right enter','Commission Zones','commission1'],
+  'commission-history':['practice-role:al3 enter enter down enter','History Lp 1','loopMenu'],
+  'commission-meter':['practice-role:al3 enter enter down right enter','Meter · Loop 1','loopMenu'],
+  'commission-setup':['practice-role:al3 down down enter right down enter','Setup','commission2'],
+  'commission-panel':['practice-role:al3 down down enter down down enter right right enter','Panel · Internal Circuits','commission3'],
   'status-fire':['practice-role:al1 demo-fire-multi','Level 1 · Fire alarm','home'],
   'status-fire-zone-list':['practice-role:al1 demo-fire-multi more-alarms','2 Zones in Fire','home'],
   'status-fire-point-list':['practice-role:al1 demo-fire-multi more-alarms more-alarms right','Fires in Zone 0012','conditionZones'],
@@ -131,6 +138,12 @@ export const reports={
   counter:[log5+' down down enter','View Alarm Counter','view2'],
  },
  'advanced-mxpro4':{
+  'commission-loops':['practice-role:al3 enter','Select Loop','commission1'],
+  'commission-loop-view':['practice-role:al3 enter enter enter','Loop 1 Devices','loopMenu'],
+  'commission-zones':['practice-role:al3 right enter','Commission Zones','commission1'],
+  'commission-driver':['practice-role:al3 enter enter down enter','Loop 1 Driver','loopMenu'],
+  'commission-setup':['practice-role:al3 down down enter down enter','Setup','commission2'],
+  'commission-panel':['practice-role:al3 down down enter right enter','Commission Panel','commission2'],
   'general-fire':['practice-role:al1 demo-fire-example','Level 1 · Fire alarm','home'],
   'general-fire-detail':['practice-role:al1 demo-fire-example right right','Fires in Zone','conditionZones'],
   'general-disabled':['practice-role:al1 demo-disable-example','Level 1 · Disablement','home'],
@@ -498,37 +511,83 @@ export const keypadRoutes={
   wifi:'py-comms-wifi-signal pm-wifi-signal',
  },
 };
-export const keypadIds=id=>[keypadChecks[id],readouts[id],keypadRoutes[id]].flatMap(part=>Object.values(part||{})).flatMap(group=>group.split(' '));
+// These report screens are replayed in tests/keypad-diagnostics.test.mjs.
+// Their positions and test switches are not extra menu destinations.
+export const keypadDiagnostics={
+ 'menvier-mseries':{print:'m-e2.8.2 m-e2.8.4 m-u2.9.2 m-u2.9.4'},
+ 'galaxy-dimension':{doors:'galaxy-25 galaxy-25.1 galaxy-25.2 galaxy-25.3 galaxy-25.4'},
+ 'texecom-premier-elite':{network:'util-rkp util-exp'},
+ 'pyronix-enforcer':{radio:'py-diag-frequency py-diag-channel py-diag-frequency-status py-diag-first-sf'},
+};
+export const keypadIds=id=>[keypadChecks[id],readouts[id],keypadRoutes[id],keypadDiagnostics[id]].flatMap(part=>Object.values(part||{})).flatMap(group=>group.split(' '));
 const checked=new Map(Object.keys(keypadChecks).map(id=>[id,new Set(keypadIds(id))]));
 export const checkedKeypad=(id,node)=>checked.get(id)?.has(node)===true;
 
 // These routes use existing standalone hint engines, never a course.
 export const guidedReports={
- 'gent-vigilon':'info history active info-events info-status-reference diag-fault diag-disable diag-warning diag-histfire diag-test diag-card-status view-zone view-device view-io view-local view-map',
+ 'gent-vigilon':'info history active info-events info-status-reference diag-fault diag-disable diag-warning diag-histfire diag-test diag-card-status view-zone view-device view-io view-local view-map test-eng zone-test-mode zone-test-on zone-test-off clock printer',
  'gent-nano':'user user-system weekly-menu user-loop engineering engineering-system versions logs-active logs-disablement view-disablement firmware site-data view-fire view-fault view-test view-historic logs logs-fire logs-fault logs-test logs-historic display-test weekly-start-stop loop-map device-details channels loop-status',
- xfp:'root1 root2 root3 commissioning engineer fire-events fault-events disabled-events fitted test-events lamps alarm-counter history versions psu event-log database current test-device test-outputs test-sounders test-relays walk-test',
- twinflex:'root panel-details peripheral pb-config time-date events-fires events-faults events-disables pb-baud pb-rate events-warnings test-lcd test-leds test-buzzer log-all log-fire log-fault log-panel software events tests test-controls test-keyboard test-zones test-zone-silent test-zone-audible test-zone-system logs',
+ xfp:'root1 root2 root3 commissioning engineer fire-events fault-events disabled-events fitted test-events lamps alarm-counter history versions psu event-log database current test-device test-outputs test-sounders test-relays walk-test monitor blink disablements disable-zones disable-devices disable-sounders disable-relays disable-outputs disable-fault disable-delays time-date',
+ twinflex:'root panel-details peripheral pb-config time-date events-fires events-faults events-disables pb-baud pb-rate events-warnings test-lcd test-leds test-buzzer log-all log-fire log-fault log-panel software events tests test-controls test-keyboard test-zones test-zone-silent test-zone-audible test-zone-system logs enable-disable disable-remote disable-sounders disable-delays disable-zone',
  minerva:'main service maintenance event-view versions accept lamp-test faults loop-counters status status-point status-input status-point-loop status-input-loop status-output status-output-loop status-point-rbus status-point-local status-input-rbus status-input-local status-output-rbus status-output-local status-zone event-log event-filter view-print point-values loop-details loop-scan walk-test alarm-count battery project',
 };
 const faultSamples={
  'indications-fire':'fire-zone-1','indications-power':'normal','indications-fault':'zone-fault',
  'indications-power-fault':'power-fault','indications-sounder-fault':'sounder-fault',
+ 'indications-test':'test-zone-sample',
 };
 export const indicatorSamples={
- 'c-tec-cfp-standard':{...faultSamples,'indications-remote-output':'fire-zone-1','indications-repeater-fault':'repeater-fault-sample'},
- 'kentec-sigma-cp':{...faultSamples,'indications-buzzer-silenced':'zone-fault'},
+ 'c-tec-cfp-standard':{...faultSamples,'indications-accessed':'access-sample','indications-general-disablement':'disabled-zone','indications-remote-output':'fire-zone-1','indications-repeater-fault':'repeater-fault-sample'},
+ 'kentec-sigma-cp':{...faultSamples,'indications-disablement':'disabled-zone','indications-buzzer-silenced':'zone-fault'},
 };
 export const conventionalOperations={
- 'c-tec-cfp-standard':{'operations-lamp-test':'TOGGLE','operations-fault':'BUZZER'},
- 'kentec-sigma-cp':{'operations-lamps':'LAMP_TEST','operations-fault':'BUZZER'},
+ 'c-tec-cfp-standard':{'operations-lamp-test':'TOGGLE','operations-fault':'BUZZER','operations-alarm':'ALARM','operations-access':'ACCESS'},
+ 'kentec-sigma-cp':{'operations-zone-test':'ZONE_TEST','operations-lamps':'LAMP_TEST','operations-fault':'BUZZER','operations-alarm':'ALARM','operations-access':'ACCESS'},
 };
-export const frontControls={
- 'c-tec-cfp-standard':['front-controls-buzzer','front-controls-toggle'],
- 'kentec-sigma-cp':['front-controls-buzzer','front-controls-lamp-test'],
+const sharedControls={
+ 'front-controls-buzzer':'BUZZER','front-controls-keyswitch':'KEYSWITCH',
+ 'front-controls-sounders':'SOUNDERS','front-controls-reset':'RESET',
 };
+export const conventionalControlKeys={
+ 'c-tec-cfp-standard':{...sharedControls,'front-controls-toggle':'TOGGLE'},
+ 'kentec-sigma-cp':{...sharedControls,'front-controls-lamp-test':'LAMP_TEST'},
+};
+export const frontControls=Object.fromEntries(Object.entries(conventionalControlKeys).map(([id,keys])=>[id,Object.keys(keys)]));
+// Each experimental shortcut names an exact guide on this model's fresh
+// standalone screen. Never infer a guide from a similar label or list index.
+// The tests replay these paths on the matching model and its rendered controls.
+export const labGuidePaths={
+ 'axis-a1001':{'event-log':'event-log','alarm-log':'alarm-log'},
+ 'salto-space-cu4000-audit':{audit:'audit-trail',source:'audit-trail filter-source',operation:'audit-trail filter-operation',advanced:'audit-trail advanced',when:'audit-trail advanced edit-when'},
+ 'cdvi-atrium-a22-events':{detailed:'events detailed-view',details:'events detailed-view event-104 inspect'},
+ 'mircom-fx-2000-ds':{trouble:'trouble-queue',alarm:'alarm-queue',supervisory:'sup-queue'},
+ 'potter-pfc-6006':{history:'enter one down'},
+ 'ajax-hub-2-jeweller':{hub:'devices hub'},
+ 'bosch-avenar-8000':{history:'diagnostics history all','module-status':'diagnostics modules by-number slot-1 module-status',passport:'diagnostics passport'},
+ 'advanced-axis-en':{'operator-walk':'menu down enter enter','operator-view':'menu enter'},
+ 'notifier-id2000':{events:'select select down select','alarm-count':'digit-5',sensor:'digit-2 digit-0 digit-0 digit-0 select up select select'},
+ 'eaton-xdetect-event-log':{'view-log':'event-log view-log','filter-fault':'event-log view-log filter-fault','filter-test':'event-log view-log filter-test','system-details':'data-menu system-details',weekly:'tests weekly confirm','led-test':'tests led-test confirm'},
+ 'fireclass-fc501':{
+  'view-walk-test':'key-2 key-4','view-devices-in-test':'key-2 key-7','view-current-faults':'key-2 key-5',
+  devices:'key-1 key-2 enter enter',log:'key-3',firmware:'key-1 key-9',zones:'key-1 key-3',outputs:'key-1 key-4',
+  network:'key-1 key-5',communicator:'key-1 key-6',options:'key-1 key-7',loop:'key-1 key-1',panel:'key-1 key-0',faults:'key-3 key-5'
+ },
+ 'dahua-nvr2108hs-8p-s3':{
+  search:'maintenance log search',details:'maintenance log search row-d4 details',disk:'maintenance system-info disk',
+  record:'maintenance system-info record',bps:'maintenance system-info bps',version:'maintenance system-info version',
+  playback:'playback',calendar:'playback channel-2 date-15','record-type':'playback record-type-all record-type-motion'
+ },
+ 'hikvision-ids7208hqhi-k2-4s':{playback:'playback',timeline:'playback clip-0',camera:'playback toggle-channel:2 clip-0','play-pause':'playback clip-0 toggle-play',toolbar:'playback clip-0 faster','custom-result-playback':'playback custom-search search result:1-0','custom-results':'playback custom-search search result:1-0 back'},
+ 'axis-s3008-mk-ii':{playback:'playback',timeline:'playback next','recording-controls':'playback next toggle',cameras:'cameras camera-office','stream-details':'cameras camera-office context stream-details',calendar:'cameras camera-office playback date-15'},
+};
+export function labGuidePath(model,node){
+ if(!Object.hasOwn(labGuidePaths,model)||!Object.hasOwn(labGuidePaths[model],node))return null;
+ return labGuidePaths[model][node];
+}
 export function verifiedPath(family,node){
  if(!family||!node?.sourceRefs?.length||(node.simulationStatus&&node.simulationStatus!=='implemented'))return null;
  const {id,route}=family;
+ if(family.kind==='test-lab')return node.simulationStatus==='implemented'&&labGuidePath(id,node.id)?route+'/guide/'+node.id:null;
  // Conventional maps describe the physical fascia as references. Only
  // explicitly exercised controls may link through to the highlighted key.
  if(Object.hasOwn(indicatorSamples[id]||{},node.id)&&node.simulationStatus==='implemented')return route+'/indication/'+node.id;
@@ -541,11 +600,14 @@ export function verifiedPath(family,node){
  if(node.kind==='reference'&&!boundReference)return null;
  if(checkedKeypad(id,node.id))return route+'/'+encodeURIComponent(node.id);
  if(reportFor(id,node.id))return route+'/menu/'+node.id;
+ // Two indexed references lead to the same Zone Test selection.
+ if(id==='gent-vigilon'&&node.id==='path-test-eng-test-test-6d04dff4')return null;
  const target=node.hintsRoute?.split('/').at(-1);
  return guidedReports[id]?.split(' ').includes(target)&&node.hintsRoute===route+'/guided/'+target?route+'/sample/'+target:null;
 }
 export function mainStatus(family,node){
- if(!family||family.kind==='test-lab')return '';
+ if(!family)return '';
+ if(family.kind==='test-lab')return verifiedPath(family,node)?'Playable · experimental guide':'';
  if(verifiedPath(family,node))return 'Playable · fictional panel';
  if(node.simulationStatus==='conflict')return 'Source conflict';
  if(node.simulationStatus==='version-limited')return 'Other version reference';

@@ -3232,3 +3232,52 @@ button.iq145-tab{cursor:pointer;touch-action:manipulation}
 .hik107-search .hik107-criteria p{font-size:.75rem;align-self:center}
 @container (min-width:420px){.hik107-extra{color:#202d3c}.hik107-search .hik107-pickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container (max-width:310px){.hik107-previews.multi,.hik107-result-grid{grid-template-columns:1fr}}
+
+/* xDetect demonstration inputs are separate from the touchscreen. */
+.eat167-cab{container-type:inline-size}
+.eat167-ui{font-size:clamp(.68rem,2.5cqw,.87rem)}
+.eat167-ui button,.eat167-top select,.eat167-date select{min-height:2.6rem}
+.eat167-ui .eat167-toolbar button{min-height:2.3rem;padding:0 .7rem}
+.eat167-tests{grid-template-columns:repeat(auto-fit,minmax(min(5rem,100%),1fr))}
+.eat167-test{text-align:center;padding:.75rem .4rem}
+.eat167-test>div{display:flex;justify-content:center;gap:1rem;margin:.65rem 0 0}
+.eat167-test button{min-width:4.5rem}
+.eat167-test small,.eat167-read small{display:block;margin-top:.25rem;font-size:1em}
+.eat167-top button{display:flex;gap:.35rem;padding-inline:.45rem;background:#ffe080;color:#12273a}
+.eat167-lamps,.eat167-inputs:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;padding:.4rem .15rem;color:#182328;font:700 .68rem/1.25 system-ui}
+.eat167-lamps span:before{content:"";display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:#444;margin-right:.15rem}
+.eat167-lamps .on:before{background:#ffe059;box-shadow:0 0 4px #b78316}
+.eat167-lamps .on:first-child:before{background:#44ef71}
+.eat167-lamps .on:is(:nth-child(2),:nth-child(n+5)):before{background:#f43030}
+.eat167-inputs b{width:100%;text-align:center}
+.eat167-inputs button{min-height:2.75rem;padding:.45rem;background:#113455;border-radius:.4rem;color:white;border:1px solid #1a4260;font:inherit;cursor:pointer}
+.eat167-inputs button:disabled{opacity:.68}
+.eat167-output:not(:empty),.eat167-banner{background:#ffedaa;color:#253144;padding:.35rem;text-align:center;font:750 .75rem/1.3 system-ui}
+.eat167-read{padding:.5rem;line-height:1.5}
+.eat167-read svg{display:block;width:100%;max-height:9rem;background:#eaf5fd}
+.eat167-ui .eat167-result th{white-space:normal}
+.eat167-ui .eat167-result table[aria-label="Test activations"]{grid-column:1/-1}
+@container (max-width:325px){.eat167-menu:not(.eat167-tests){grid-template-columns:repeat(3,minmax(0,1fr))}}
+.axis106-tabs{flex-wrap:wrap}
+.axis106-tabs button,.axis106-filters select,.axis106-log button{min-height:2.65rem;font-size:.78rem}
+.axis106-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+.axis106-log [data-key^="acknowledge"]{display:block;margin:.45rem 0 0;padding:.45rem;background:#223e53;color:#fff;border:1px solid #182733;border-radius:.26rem;font-weight:bold}
+.axis106-log .axis106-error{color:#8f2116;font-size:.8rem}
+@container (max-width:285px){.axis106-filters{grid-template-columns:1fr}}
+.sal162-ui .sal162-work{font-size:clamp(.75rem,1.8vw,.92rem)}
+.sal162-ui .sal162-work button,.sal162-dialog :is(select,input){min-height:2.65rem;overflow-wrap:anywhere;max-width:100%}
+.sal162-ui .sal162-work [data-key="apply-filter"],.sal162-picks button[aria-pressed="true"]{background:#08695e;color:white}
+.sal162-groups>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.4rem;margin:.25rem 0;padding:.3rem;background:#fff;overflow-wrap:anywhere}
+.sal162-picks{display:grid;gap:.2rem}
+.sal162-message{color:#174972}
+.sal162-ui fieldset.sal162-dialog{min-inline-size:0;margin:.3rem 0}
+.sal162-dialog input{font-size:1rem}
+.eat167-ui select,.axis106-filters select,.sal162-ui :is(select,input){color-scheme:light}
+.axis106-case .axis106-app{font-family:system-ui,sans-serif}
+.axis106-filters label{min-width:0}
+@container (max-width:355px){.axis106-filters{grid-template-columns:1fr}}
+.eat167-ui .eat167-result th:nth-child(3){width:15%}
+.eat167-ui .eat167-result table[aria-label="Sample records"]{font-variant-numeric:tabular-nums}
+.eat167-ui .eat167-result table[aria-label="Sample records"] th:nth-child(1){width:17%}
+.eat167-ui .eat167-result table[aria-label="Sample records"] th:nth-child(2){width:20%}
+.eat167-ui .eat167-result table[aria-label="Sample records"] th:nth-child(4){width:18%}

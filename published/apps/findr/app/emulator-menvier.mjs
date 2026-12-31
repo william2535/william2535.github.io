@@ -24,6 +24,76 @@ const handsets=[
 // Engineer 496966 issue 5 p84 has a separate clock example.
 const chimeWards='m-u1.5',chimeZones='m-u2.5';
 const zoneChime=(state,id)=>state.values[chimeZones+'|zone|'+id+'|']||'Disabled';
+// 496966 issue 5 pp116–118, Manager 11821957 pp36–38.
+// Positions count within the selected log, with the newest event at 0001.
+const eventTypes=[
+  ['Alarms',/^(alarm \d|zone \d+ alarm)/i],
+  ['24 hour alarms',/^24 (hour|hr) alarm/i],
+  ['Fire alarms',/^fire alarm/i],
+  ['PA alarms',/^pa alarm/i],
+  ['Zone tampers',/^(zone \d+ tamper|tamper \d|zone tamper)/i],
+  ['User codes',/^user code/i],
+  ['Set wards',/^(set wards|full set|part set)/i],
+  ['Unset wards',/^unset/i],
+  ['Entry',/^entry/i],
+];
+const four=n=>String(n).padStart(4,'0');
+function logControls(node,state,f,key,events){
+  if(key==='back'){
+    if(!f.jump)return false;
+    delete f.jump;delete f.entry;
+    return true;
+  }
+  if(!events.length){state.feedback='The selected practice log is empty.';return true;}
+  if(!node.logPrint&&!f.jump){
+    if(!/^\d$/.test(key))return false;
+    if(key==='0'){f.jump=true;f.entry=four(state.eventIndex+1);return true;}
+    const [name,match]=eventTypes[Number(key)-1];
+    const hit=events.findIndex((e,i)=>i>state.eventIndex&&match.test(e.label));
+    if(hit<0)state.feedback='No earlier match for '+name.toLowerCase()+'.';
+    else{state.eventIndex=hit;state.details=false;state.feedback=name+' · '+four(hit+1);}
+    return true;
+  }
+  const offset=f.jump||!!f.quantity;
+  const limit=events.length-(f.quantity||1)+1;
+  const number=Number(f.entry||1);
+  if(/^\d$/.test(key))f.entry=(!f.entry||f.entry.length===4?'':f.entry)+key;
+  else if(key==='next'||key==='previous'){
+    f.entry=four(Math.min(limit,Math.max(offset?1:0,number+(key==='previous'?1:-1))));
+  }else if(key==='enter'){
+    if(number>limit||(!number&&offset)){
+      f.entry='0001';state.feedback='Choose '+(offset?'1':'0')+' to '+limit+' for this sample.';
+    }else if(f.jump){
+      state.eventIndex=number-1;state.details=false;delete f.jump;delete f.entry;
+    }else if(number===0){
+      state.feedback='Local report request cancelled.';f.entry='0001';
+    }else if(!offset){
+      f.quantity=number;f.entry='0001';
+    }else{
+      const rows=events.slice(number-1,number-1+f.quantity);
+      state.lastReport={title:node.label,text:[
+        'FINDR · fictional Menvier M800 · '+node.label,
+        'Training only · events '+number+'–'+(number+rows.length-1),'',
+        ...rows.map((event,i)=>[four(number+i),event.time,event.label,event.details].filter(Boolean).join(' | ')),
+      ].join('\n')};
+      state.feedback='Local log extract ready below the keypad.';
+      delete f.quantity;delete f.entry;
+    }
+  }
+  return true;
+}
+function logDisplay(node,state,f,events){
+  if(!events.length)return {lines:['No demo events',node.label],note:'ESC returns to the log options.'};
+  if(node.logPrint||f.jump){
+    const offset=f.jump||!!f.quantity;
+    const limit=events.length-(f.quantity||1)+1;
+    return {lines:[offset?'With offset of:-':'How many events?',(f.entry||'0001').padEnd(4,'_')],
+      note:(offset?'1':'0')+'–'+limit+' · Digits or ▲ / ▼ · ENT confirms · ESC cancels'};
+  }
+  const event=events[state.eventIndex];
+  return {lines:[event.label,state.details?event.details||state.zoneNames[event.zone]||'No detail':event.time],
+    note:four(state.eventIndex+1)+' · ▲ older · ▼ newer · Toggle text · 1–9 type · 0 offset'};
+}
 const menvierRuntime={
   onZone({state,address,status,old}){
     if(state.armed||state.walk.running||old!=='secure'||status!=='active')return;
@@ -36,6 +106,7 @@ const menvierRuntime={
   },
   onKey({node,state,frame:f,key,helpers}){
     const id=node.id;
+    if(node.logPrint||node.logSeek)return logControls(node,state,f,key,helpers.logEntries());
     if(node.demoClock&&state.editor){
       if(key==='back'){helpers.back();return true;}
       if(key==='enter'){
@@ -140,7 +211,8 @@ const menvierRuntime={
     }
     return false;
   },
-  screen({node,state,frame:f}){
+  screen({node,state,frame:f,logEntries}){
+    if(node.logPrint||node.logSeek)return logDisplay(node,state,f,logEntries());
     const id=node.id,on=state.outputStates;
     if(node.demoClock&&state.editor){
       const time=node.format==='time',text=String(state.editor.draft).padEnd(time?4:6,'-');
@@ -248,6 +320,15 @@ export function getMenvierConfig(map, profile) {
     put(id, {evidenceNote:[overrides[id]?.evidenceNote, gap.reason].filter(Boolean).join(' ')});
   }
 
+  for(const prefix of ['m-e2.8','m-u2.9']){
+    const engineer=prefix==='m-e2.8';
+    put(prefix+'.1',{keypadNote:true,logSeek:true,
+      sourceRefs:engineer?[{sourceId:'eng5',printedPage:'117',pdfPage:119}]:[],
+      evidenceNote:'Seek an older example. '+eventTypes.map(([name],i)=>(i+1)+' '+name).join(' · ')+'. For offset 0, use ENT to confirm a position counted from the newest event.'});
+    put(prefix+'.3',{evidenceNote:'Access events only. The starting bench has no access entries.'});
+    for(const digit of [2,4])put(prefix+'.'+digit,{mode:'status',filter:digit===2?'system':'access',keypadNote:true,logPrint:true,
+      evidenceNote:'Choose the count and first position for a local extract of the selected log. Position 1 is the newest. Zero events cancels the request. Online printing and printer hardware are outside the demo.'});
+  }
   const roots = [
     {id:'m-engineer', label:'M750 / M800 engineer · 2006', role:'Engineer', edition:'496966 Issue 5 (2006)', commitOnExit:true, nodeIds:['m-e1', 'm-e2']},
     {id:'m-manager', label:'M800 manager · 2010', role:'Manager', edition:'11821957 (2010) · M800 only', commitOnExit:false, nodeIds:['m-u1', 'm-u2']},

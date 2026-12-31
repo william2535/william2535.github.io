@@ -684,7 +684,8 @@ export function createGentController({app,db,toast}) {
   async function flush(){if(state)await save();await saveChain;}
   return withPanelSamples(app,{render,leave,flush},{
     id:'gent-vigilon',create:createGentState,route:findGentRoute,
-    press:pressGentKey,view:gentView,
+    press:pressGentKey,view:gentView,point:setGentDeviceInput,
+    expire:(m,s,duration)=>tickGent(m,s,duration),
     root:'gent-root',fit:fitPanel,
     build:(raw,options)=>buildGentModel(withGentStandaloneReports(raw),options),
     face:(m,s,v)=>`<div class="gent-panel-scroll"><div class="gent-panel-stage">${gentPanelFace(v)}</div></div>`

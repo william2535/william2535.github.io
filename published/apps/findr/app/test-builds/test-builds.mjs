@@ -1,15 +1,15 @@
 import {register} from "../practice-labels.mjs";
-import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.95';
+import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.96';
 import {withNativePracticeAccess,nativeAccessLines} from './native-practice-access.mjs';
-import {openReport,reportFor} from '../main-menu-paths.mjs';
+import {openReport,reportFor,labGuidePath} from '../main-menu-paths.mjs';
 import {mountMx5MenuFinder,mx5FinderButton} from './mx5-menu-finder.mjs?findr_release=0.46.94';
 import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../virtual-sites.mjs?findr_release=0.46.93';
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
-import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.95';
+import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.96';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
 import {renderProtec,protecTrainers} from './protec-legacy.mjs?findr_release=0.47.92';
 import {renderVigilonPlus} from './gent-vigilon-plus.mjs?findr_release=0.47.94';
-import {trainers} from './registry.mjs?findr_release=0.47.95';
+import {trainers} from './registry.mjs?findr_release=0.47.96';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -109,7 +109,7 @@ async function renderPacks(version) {
 }
 
 function mxproMap() {
-  return `<details class="mx-map" open><summary>Level 2 menu map</summary><p>In <b>TEST → ZONES</b>, choose with or without visual sounder indications. Toggle a demo zone, then trigger and restore its detector. <b>ESC → KEEP ZONES IN TEST</b> lets you browse with the Test light on. Reopen the test and use <b>ESC → FINISHED TEST</b> to clear it. Level 3 can enrol multiple fitted demo devices in <b>LOOPS → AUTO LEARN</b>, name them in <b>VIEW/EDIT</b> and change a fictional input using <b>DISABLE / ENABLE → ZONE/INPUTS</b>. Nothing connects to real equipment.</p>
+  return `<details class="mx-map" open><summary>MxPro 5 menu map</summary><p>In <b>TEST → ZONES</b>, choose with or without visual sounder indications. Toggle a demo zone, then trigger and restore its detector. <b>ESC → KEEP ZONES IN TEST</b> lets you browse with the Test light on. Reopen the test and use <b>ESC → FINISHED TEST</b> to clear it. Level 3 can enrol multiple fitted demo devices in <b>LOOPS → AUTO LEARN</b>, name them in <b>VIEW/EDIT</b> and change a fictional input using <b>DISABLE / ENABLE → ZONE/INPUTS</b>. Nothing connects to real equipment.</p>
     <ul class="mx-tree">
       <li><b>VIEW</b><ul>
         <li><b>View Menu 1</b>: Fires, Faults, Alarms, Disabled, Inputs, Outputs, Next Menu.</li>
@@ -117,6 +117,8 @@ function mxproMap() {
         <li><b>Panel</b>: Local Hardware · Software (Panel, Display, Loop Cards, Network, PSU, Peripheral, Printer) · Network Hardware.</li>
         <li><b>Log</b>: All Events · Fire Events Only · Alarm Counter.</li>
       </ul></li>
+      <li><b>Level 3 → ZONES</b> edits a bench location. Check the change under VIEW → INPUTS.</li>
+      <li><b>Level 3 → LOOPS → VIEW/EDIT</b> lets you test a detector on Loop 3 or an enrolled bench device. Wait for Fire Test, then scroll or exit. Look up the test time in <b>LOOPS → HISTORY</b>.</li>
       <li><b>TEST</b>: fictional zone and display practice. <b>STATUS</b>: normal demo display. Other choices have model- and role-specific limits; no action reaches hardware.</li>
     </ul><p class="note">The source manual is linked above. This is a training panel. All data are fictional, and button presses never go to hardware.</p>
   </details>`;
@@ -303,7 +305,9 @@ function mx4Map(t){
     <small>The panel shown in the video preview is the fascia reference. The manual defines the menu routes.</small></p>
     <details class="mx-map" open><summary>Mx-4200 menu map</summary><ul class="mx-tree">
       <li><b>Level 2 TEST → ZONES → WITHOUT SOUNDERS</b> starts a demo zone test. ESC → FINISHED TEST clears it.</li>
-      <li><b>Level 3 → LOOPS → AUTO LEARN</b> accepts or deletes the single fictional spare. The separate <a href="https://resources.prairieskyconsulting.com/dorm-03/doc/subFIRE/680-014-13%20MxPro4%20Installation.pdf#page=36">MxPro 4 commissioning manual</a> documents the menu. No bulk or live control actions.</li>
+      <li><b>Level 3 → LOOPS → AUTO LEARN</b> compares fitted demo detectors with stored records. Accept one or more new detectors. See the <a href="https://resources.prairieskyconsulting.com/dorm-03/doc/subFIRE/680-014-13%20MxPro4%20Installation.pdf#page=36">MxPro 4 commissioning manual</a>.</li>
+      <li><b>LOOPS → VIEW/EDIT</b> lets you check one enrolled detector. Watch the reading rise to Fire Test. Scroll or exit to finish.</li>
+      <li><b>Level 3 → ZONES</b> lets you edit a location on the fictional bench. Check your change under VIEW → INPUTS.</li>
       <li><b>Menu → VIEW → FAULTS</b> opens the zone list; press → for inputs and again for point details.</li>
       <li><b>Menu → VIEW → LOG</b> opens the all-events, fire-only and alarm-counter choices. Press Esc to return to LOG in View Menu.</li>
       <li><b>Level 2 VIEW</b> also opens Inputs, Outputs, Panel and Network sample reports. Inputs steps through the zone location and point to the device report.</li>
@@ -1018,14 +1022,43 @@ function insp169Items(s){
 
 
 function eat167Fascia(){
- return '<div class="eat167-cab"><div class="eat167-bezel"><div class="lcd" aria-label="Eaton xDetect touchscreen"></div></div><div class="eat167-grille" aria-hidden="true"></div><i class="eat167-lock" aria-hidden="true"></i><b class="eat167-logo">EATON</b><ul class="leds" hidden></ul></div>';
+ return '<div class="eat167-cab"><div class="eat167-bezel"><div class="lcd" aria-label="Eaton xDetect touchscreen"></div></div><div class="eat167-lamps" aria-label="Sample indicators"></div><div class="eat167-output" role="status"></div><div class="eat167-inputs" hidden><b>FINDR · Simulate an input</b><button type="button" data-key="signal-1">Zone 1 · Lobby</button><button type="button" data-key="signal-2">Zone 2 · Stores</button></div><div class="eat167-grille" aria-hidden="true"></div><i class="eat167-lock" aria-hidden="true"></i><b class="eat167-logo">EATON</b><ul class="leds" hidden></ul></div>';
 }
 function eat167Screen(s){
  const btn=(id,l,g,disabled=false)=>`<button type="button" data-key="${id}" aria-label="${esc(l)}" aria-disabled="${disabled}"><i aria-hidden="true">${g}</i><span>${esc(l)}</span></button>`;
- const slot=(l,g)=>`<span class="eat167-inert" aria-hidden="true"><i>${g}</i>${esc(l)}</span>`;
+ const slot=(l,g)=>`<span class="eat167-inert" aria-hidden="true"><i>${g}</i>${esc(l).replace('/','/<wbr>')}</span>`;
  const row=(r)=>`<tr><td><time datetime="${r[0]}">${r[0].slice(8)}/${r[0].slice(5,7)}/26</time></td><td>${r[1]}</td><td>1</td><td>${esc(r[4])}</td><td>${esc(r[3])}</td></tr>`;
- const content=s.screen==='main'? `<div class="eat167-menu">${['Reset','Evacuate','Silence/Resound','Enable/Disable'].map((l,i)=>slot(l,['↻','!','◖','⊘'][i])).join('')}${btn('data-menu','View Data','≡',s.role!=='l2')}
- ${btn('event-log','Event Log','☷',s.role!=='l2')}${['Settings','Tests','Computer','Commissioning'].map((l,i)=>slot(l,['⚙','✓','▤','◇'][i])).join('')}</div>${s.role==='l1'?'<p class="eat167-lockmsg">Reports and Event Log need Level 2 practice.</p>':''}`
+ const testScreen=()=>{
+  const menu=items=>`<div class="eat167-menu eat167-tests">${items.join('')}</div>`;
+  const choices=(prefix,label)=>menu([1,2].map(i=>btn(prefix+'-'+i,label+' '+i,i)));
+  const prompt=text=>`<div class="eat167-test"><strong>${text}</strong><div>${btn('cancel','Cancel','×')}${btn('confirm','Confirm','✓')}</div></div>`;
+  switch(s.screen){
+   case 'tests':return menu([btn('led-test','Panel LED Test','☼'),btn('weekly','Weekly Test','✓'),...(s.role==='l3'?
+    [btn('walk','Walk Test','✓'),slot('Test Zone','–'),slot('PSU Monitor','–'),btn('analogue','Loop Analogue Values','∿'),slot('Loop Oscilloscope','–')]:[])]);
+   case 'test-start':return prompt('Perform a '+s.title+'?');
+   case 'test-exit':return prompt('Exit '+s.title+'?'+(s.led?'':'<small> The practice panel will reset.</small>'));
+   case 'testing':return `<div class="eat167-test"><strong>${s.led?'Performing a Panel LED Test':'Awaiting Alarm Signal'}</strong><div>${btn('cancel','Cancel','×')}</div></div>`;
+   case 'totals':{
+    const start=s.history.find(r=>r[3].endsWith(' started'));
+    return `<div class="eat167-result"><table aria-label="Test activations"><thead><tr><th>Date</th><th>Time</th><th>Zone</th><th>Total activations</th></tr></thead><tbody>
+      ${s.counts.map((count,i)=>`<tr><td>${start?.[0]||'—'}</td><td>${start?.[1]||'—'}</td><td>${i+1}</td><td>${count}</td></tr>`).join('')}</tbody></table></div>`;
+   }
+   case 'loops':return choices('loop','Loop');
+   case 'addresses':return choices('address','Address');
+   case 'reading':{
+    const d=s.reading;
+    const points=d.values.map((value,i)=>`${i*40},${100-value*.4}`).join(' ');
+    return `<section class="eat167-read"><b>Panel 1 · Loop ${s.loop} · Address ${s.address} · ${esc(d.type)}</b>
+     <div>Current ${d.current} · Min ${d.min} · Max ${d.max}</div>
+     <svg viewBox="0 0 240 100" role="img" aria-label="Sample 3 minute trace from 0 to 250. Values ${d.values.join(', ')}">
+      <path d="M0 76H240M0 80H240M0 99.6H240" fill="none" stroke="#b37032" stroke-dasharray="3 2"/>
+      <polyline points="${points}" stroke="#06598c" fill="none" stroke-width="2"/>
+     </svg><small>Sample 3 min · 0–250 · Alarm ≥60 · Pre alarm 50 · Fault ≤1</small></section>`;
+   }
+  }
+ };
+ const content=testScreen()??(s.screen==='main'? `<div class="eat167-menu">${['Reset','Evacuate','Silence/Resound','Enable/Disable'].map((l,i)=>slot(l,['↻','!','◖','⊘'][i])).join('')}${btn('data-menu','View Data','≡',s.role==='l1')}
+ ${btn('event-log','Event Log','☷',s.role==='l1')}${slot('Settings','⚙')}${btn('tests','Tests','✓',s.role==='l1')}${slot('Computer','▤')}${slot('Commissioning','◇')}</div>${s.role==='l1'?'<p class="eat167-lockmsg">Choose Level 2 for reports or Level 3 for a walk test.</p>':''}`
  :s.screen==='data-menu'?`<div class="eat167-menu">${btn('system-details','System Details','▦')}</div>`
  :s.screen==='system-details'?`<div class="eat167-result eat167-cards"><div><b>Cards · Sample panel</b><div class="eat167-card-scroll" tabindex="0" role="region" aria-label="Card versions, scroll for more columns"><table aria-label="Sample card versions"><thead><tr>${['Card','Physical address','Firmware','Hardware','Network version','Network address','Bootloader'].map(l=>`<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>${s.cards.map(r=>`<tr><th scope="row">${esc(r[0])}</th>${r.slice(1).map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></div>`
  :s.screen==='event-menu'?`<div class="eat167-menu">${btn('view-log','View Event Log','☷')}${slot('Other options unavailable','–')}</div>`
@@ -1033,9 +1066,22 @@ function eat167Screen(s){
  :s.screen==='date'?`<div class="eat167-date"><label>Sample date <select data-eat167-date>${s.dates.map(d=>`<option${d===s.date?' selected':''}>${d}</option>`).join('')}</select></label>${btn('apply-date','Show results','›')}</div>`
  :`<div class="eat167-result"><div><b aria-current="true">View Event Log · Page ${s.index+1} / ${s.pages}</b><table aria-label="Sample records">
  <thead><tr>${['Date','Time','Panel','Module','Details'].map(l=>`<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>${s.records.map(row).join('')}</tbody></table></div>
- <div class="eat167-arrows">${btn('up','Previous page','⇈',s.index===0)}${btn('down','Next page','⇊',s.index+1===s.pages)}</div></div>`;
- return `<div class="eat167-ui"><div class="eat167-top"><b>xDetect · Panel 1</b><label>Practice access <select data-eat167-role><option value="l1"${s.role==='l1'?' selected':''}>Level 1</option><option value="l2"${s.role==='l2'?' selected':''}>Level 2</option></select></label></div>
- <h3>${esc(s.title)}</h3>${content}<div class="eat167-toolbar">${btn('back','Back','←',s.screen==='main')}<span>Offline practice • sample panel</span></div></div>`;
+ <div class="eat167-arrows">${btn('up','Previous page','⇈',s.index===0)}${btn('down','Next page','⇊',s.index+1===s.pages)}</div></div>`);
+ return `<div class="eat167-ui"><div class="eat167-top"><b>xDetect · Panel 1</b>
+ ${s.screen==='testing'&&!s.led?btn('test-details','Current test details','☷'):''}
+ <label>Practice access <select data-eat167-role${s.active?' disabled':''}>${[1,2,3].map(n=>`<option value="l${n}"${s.role==='l'+n?' selected':''}>Level ${n}${n===3?' · Engineer':''}</option>`).join('')}</select></label></div>
+ <h3>${esc(s.title)}</h3>${s.reset?'<div class="eat167-banner" role="status">Practice reset complete · Test recorded</div>':''}
+ ${content}<div class="eat167-toolbar">${btn('back','Back','←',['main','testing'].includes(s.screen))}<span>Offline practice • sample panel</span></div></div>`;
+}
+function eat167Effects(board,s){
+ const lamps=['Power','Fire','Fault','Test','Zone 1','Zone 2'];
+ const indicators=lamps.map((lamp,i)=>`<span class="${s.led||i===0||i===3&&s.active||s.feedback&&i===3+s.feedback?'on':''}">${lamp}</span>`).join('');
+ board.querySelector('.eat167-lamps').innerHTML=indicators;
+ const inputs=board.querySelector('.eat167-inputs');
+ inputs.hidden=!s.active||s.led;
+ for(const button of inputs.querySelectorAll('button'))button.disabled=s.screen!=='testing'||Boolean(s.feedback);
+ board.querySelector('.eat167-output').textContent=s.led?'Buzzer active':s.active?
+  s.feedback?'Zone '+s.feedback+' · Sounders and beacons in both zones':'Test active · Buzzer pulsing':'';
 }
 
 function ven166Fascia(){
@@ -1108,6 +1154,30 @@ function cas163Screen(s){
 function sal162Fascia(){
  return '<div class="sal162-shell"><div class="lcd" aria-label="Salto Space practice console"></div><ul class="leds" hidden></ul></div>';
 }
+function sal162Advanced(s,button){
+ const f=s.filter;
+ const input=(field,title,value,type='text')=>`<label>${title}<input data-sal162-field="${field}" type="${type}" value="${esc(value)}" maxlength="${field==='description'?90:45}" autocomplete="off"></label>`;
+ const names={who:'Who',where:'Where',what:'What',when:'When'};
+ const message=`<p class="sal162-message" role="status">${esc(s.message)}</p>`;
+ const key=(id,label)=>button(id,label,label);
+ if(s.dialog){
+  const field=s.dialog;
+  const picker=field==='when'?
+   s.picks.map((p,i)=>`<fieldset class="sal162-dialog"><legend>Period ${i+1}</legend>
+    ${input(i+'-from','From',p.from,'date')}${input(i+'-to','To',p.to,'date')}
+    ${input(i+'-start','Start',p.start,'time')}${input(i+'-end','End',p.end,'time')}
+    ${s.picks.length>1?key('remove-period-'+i,'Remove period'):''}</fieldset>`).join('')+(s.picks.length<4?key('add-period','Add period'):''):
+   `<div class="sal162-picks">${button('any','Any','Any','aria-pressed="'+!s.picks.length+'"')}
+   ${s.choices[field].map((choice,i)=>button('pick-'+i,esc(choice),choice,'aria-pressed="'+s.picks.includes(choice)+'"')).join('')}</div>`;
+  return `<h3>${names[field]} · Add/Delete</h3>${picker}${message}${key('accept','Accept')} ${key('cancel','Cancel')}`;
+ }
+ const summary=field=>field==='when'?f.when.map(p=>p.from+' to '+p.to+' · '+p.start+'–'+p.end).join(', '):f[field].join(', ')||'Any';
+ return `<h3>Advanced filtering</h3><div class="sal162-dialog">
+  <label>Saved filters<select data-sal162-field="saved"><option value="">New filter</option>${s.saved.map((item,i)=>`<option value="${i}"${item===f?' selected':''}>${esc(item.name)}</option>`).join('')}</select></label>
+  ${input('name','Name',f.name)}${input('description','Description',f.description)}</div>
+  <div class="sal162-groups">${Object.entries(names).map(([field,title])=>`<div><b>${title}</b><span>${esc(summary(field))}</span>${button('edit-'+field,'Add/Delete',title+' · Add/Delete')}</div>`).join('')}</div>
+  ${message}${key('apply-filter','Apply Filter')} ${key('save-filter','Save')} ${key('cancel','Cancel')}`;
+}
 function sal162Screen(s){
  const labels={date:'Date/Time',operation:'Operation',source:'Source',person:'Cardholder/Operator'};
  const wrapLabel=label=>esc(label).replace('/','/<wbr>');
@@ -1120,11 +1190,13 @@ function sal162Screen(s){
  const displayRow=(row)=>`<tr><td><time datetime="${row[0]}T${row[1]}">${row[0]} · ${row[1]}</time></td>${row.slice(2).map(cell=>`<td>${esc(cell||'—')}</td>`).join('')}</tr>`;
  return `<div class="sal162-ui"><div class="sal162-head"><b>salto <span>space</span></b><small>FINDR offline practice</small></div>
  <div class="sal162-nav"><span>Access points</span><span>Cardholders</span><span>Keys</span><b aria-current="true">Monitoring</b><span>Tools</span><span>System</span></div>
- <div class="sal162-work">${s.screen==='monitoring'?`<h3>Monitoring</h3><p>Choose the sample Audit trail to review fictional events.</p>${button('audit-trail','Audit trail','Audit trail')}`:
+ <div class="sal162-work">${s.screen==='advanced'?sal162Advanced(s,button):s.screen==='monitoring'?`<h3>Monitoring</h3><p>Choose the sample Audit trail to review fictional events.</p>${button('audit-trail','Audit trail','Audit trail')}`:
  `<h3 aria-current="page">Audit trail</h3>
+ ${s.active?`<div class="sal162-chips">${button('advanced',esc(s.active.name),'Edit '+s.active.name)}${button('clear-advanced','×','Clear advanced filter')}</div>`:`
+ ${s.editing?'':button('advanced','Advanced filtering','Advanced filtering')}
  <div class="sal162-chips"><span>Date/Time · ${esc(f.from)} to ${esc(f.to)}</span>${fields.slice(1).filter(name=>f[name]).map(name=>button('remove-'+name,esc(labels[name]+': '+f[name])+' ×','Remove '+labels[name]+' filter')).join('')}</div>
  <div class="sal162-funnels">${fields.map(name=>button('filter-'+name,icon+'<span>'+wrapLabel(labels[name])+'</span>','Filter '+labels[name],`aria-expanded="${String(s.editing===name)}"`)).join('')}</div>
- ${section?`<div class="sal162-dialog" aria-label="${esc(labels[s.editing])} filter">${section}${button('search','Search','Search')}${button('cancel','Cancel','Cancel')}<p class="sal162-error" role="alert" hidden>From must come before or match To.</p></div>`:''}
+ ${section?`<div class="sal162-dialog" aria-label="${esc(labels[s.editing])} filter">${section}${button('search','Search','Search')}${button('cancel','Cancel','Cancel')}<p class="sal162-error" role="alert" hidden>Enter valid dates in order.</p></div>`:''}`}
  <p class="sal162-count" role="status">${s.rows.length} sample event${s.rows.length===1?'':'s'}</p>
  <div class="sal162-scroll" tabindex="0" aria-label="Sample audit events"><table><thead><tr>${Object.values(labels).map(label=>`<th scope="col">${wrapLabel(label)}</th>`).join('')}</tr></thead><tbody>${s.rows.length?s.rows.map(displayRow).join(''):'<tr><td colspan="4">No matching sample events</td></tr>'}</tbody></table></div>`}
  </div></div>`;
@@ -2254,15 +2326,17 @@ function axis106Fascia(){
 }
 function axis106Screen(state,s){
   const k=(id,name,on)=>`<button type="button" data-key="${id}"${on?' aria-current="page"':''}>${esc(name)}</button>`;
-  const nav=`<nav class="axis106-tabs" aria-label="Entry Manager views">${k('overview','Overview',state.page==='overview')}${k('event-log','Event Log',state.page==='event-log')}</nav>`;
+  const alarm=state.page==='alarm-log';
+  const nav=`<nav class="axis106-tabs" aria-label="Entry Manager views">${k('overview','Overview',state.page==='overview')}${k('event-log','Event Log',state.page==='event-log')}${k('alarm-log','Alarm Log',alarm)}</nav>`;
   if(state.page==='overview')return nav+`<section class="axis106-overview"><h2>${esc(s.title)}</h2><dl><dt>Controller</dt><dd>Demo A1001</dd><dt>Mode</dt><dd>Offline training fixture</dd></dl></section>`;
   const option=(field,values,title)=>`<label>${esc(title)}<select data-axis106-field="${field}">${values.map(([id,name])=>`<option value="${esc(id)}"${state.draft[field]===id?' selected':''}>${esc(name)}</option>`).join('')}</select></label>`;
-  const rows=s.rows.map(r=>`<li><button type="button" class="axis106-row" data-key="event-${esc(r.id)}" aria-expanded="${s.selected===r.id}"${s.selected===r.id?' aria-current="true"':''}><time>${esc(r.time)}</time><span>${esc(r.doorName)}</span><strong>${esc(r.topicName)}</strong><i aria-hidden="true">${s.selected===r.id?'−':'+'}</i></button>${s.selected===r.id?`<p class="axis106-detail">${esc(r.detail)}</p>`:''}</li>`).join('');
-  return nav+`<section class="axis106-log"><h2>${esc(s.title)}</h2><div class="axis106-filters">${option('door',s.doors,'Door & floor')}${option('topic',s.topics,'Topic')}${k('apply','Apply filters')}</div><p class="axis106-tally" role="status">${s.rows.length} sample events</p>${rows?`<ul class="axis106-events">${rows}</ul>`:'<p>No matching sample events</p>'}</section>`;
+  const rows=s.rows.map(r=>`<li><button type="button" class="axis106-row" data-key="${alarm?'alarm':'event'}-${esc(r.id)}" aria-expanded="${s.selected===r.id}"${s.selected===r.id?' aria-current="true"':''}><time>${esc(r.time)}</time><span>${esc(r.doorName)}</span><strong>${esc(r.topicName)}</strong><i aria-hidden="true">${s.selected===r.id?'−':'+'}</i></button>${s.selected===r.id?`<div class="axis106-detail">${esc(r.detail)} ${esc(r.userName)}${alarm?k('acknowledge','Acknowledge'):''}</div>`:''}</li>`).join('');
+  return nav+`<section class="axis106-log"><h2>${esc(s.title)} · 4 Dec 2026</h2>
+   ${alarm?'':`<div class="axis106-filters">${option('door',s.doors,'Door & floor')}${option('topic',s.topics,'Topic')}${option('user',s.users,'User')}${option('from',s.times,'From')}${option('to',s.times,'To')}${k('apply','Apply filters')}</div>`}
+   ${state.invalid?'<p class="axis106-error" role="alert">From must be no later than To. Previous results shown.</p>':''}
+   <p class="axis106-tally" role="status">${s.rows.length} sample ${alarm?'alarm':'event'}${s.rows.length===1?'':'s'}</p>
+   ${rows?`<ul class="axis106-events">${rows}</ul>${alarm?k('acknowledge-all','Acknowledge all alarms'):''}`:`<p>${esc(s.lines[0])}</p>`}</section>`;
 }
-
-
-
 
 function careAssistFascia() {
   const key=(id,text,name)=>`<button type="button" class="care104-key care104-${id}" data-key="${id}" aria-label="${esc(name)}">${text}</button>`;
@@ -2536,7 +2610,7 @@ function euroMiniScreen(screen){
   return screen.display.map((line,i)=>`<p${screen.selectedRow===i?' aria-current="true"':''}>${esc(line)}</p>`).join('');
 }
 
-function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false,requestedReport='') {
+function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false,requestedReport='',requestedGuide='') {
   if(protecTrainers.some(p=>p.id===t.id)){renderProtec(content,t);return;}
   if(t.id==='gent-vigilon-plus'){renderVigilonPlus(content,requestedReport);return;}
   const nativeAccess=isPublishedPanel(t.id),freshNative=nativeAccess&&!requestedReport&&!virtualSite&&!thenNow&&!handover&&!readback;
@@ -2610,7 +2684,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     if(t.id==='mxpro5'){
       // Each route edits only its own records, even with both pages open.
       const current=savedPractice.snapshot(savedPractice.restore(JSON.parse(localStorage.getItem(savedPractice.key)||'null')));
-      payload=virtualSite?{...current,missing:payload.missing,log:payload.log}:{...current,benchInventory:payload.benchInventory};
+      payload=virtualSite?{...current,missing:payload.missing,log:payload.log}:{...current,benchInventory:payload.benchInventory,pointHistory:payload.pointHistory,zoneLabels:payload.zoneLabels};
     }
     localStorage.setItem(savedPractice.key,JSON.stringify(payload));
   }
@@ -2968,6 +3042,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     state=t.press(state,'practice-role:'+event.target.value);
     paint();
   });
+  let mxDetectorTimer=0, mxDetectorStep=null;
   let axis130Timer=0, dahua113Timer=0, xts137Timer=0, zp3LampTimer=0, far155LampTimer=0,protecLampTimer=0,protecFireIdle=0,id3FireIdle=0;
   const lynAudio=lyn152?content.querySelector('.lyn152-audio'):null;
   let lynTrack=-1;
@@ -2994,6 +3069,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
   // Only actual input events can advance the hint.
   const panelPress=key=>{guide?.pressed(key);return t.press(state,key);};
   const refreshMx5Search=mx?mountMx5MenuFinder(content,()=>state.role):()=>{};
+  let eatTimer=0,eatTimerKey='';
   const paint = ()=>{
     for(const b of content.querySelectorAll('button[data-native-gate]')){const x=JSON.parse(b.dataset.nativeGate);b.disabled=x.disabled;b.tabIndex=x.tab;if(x.aria===null)b.removeAttribute('aria-disabled');else b.setAttribute('aria-disabled',x.aria);delete b.dataset.nativeGate;}
     refreshMx5Search();
@@ -3011,6 +3087,20 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       try{const payload=savedPractice.snapshot(state),json=JSON.stringify(payload);if(json!==lastPracticeSave){saveLocalPractice(payload);lastPracticeSave=json;}}catch{}
     }
     const screen = t.view(state);
+    if(eat167){
+      eat167Effects(content,screen);
+      // Repainting a status or confirmation page must not restart the pulse.
+      const expiry=screen.led?'led-end':screen.feedback?'feedback-end':'';
+      if(expiry!==eatTimerKey){
+        clearTimeout(eatTimer);eatTimerKey=expiry;
+        if(expiry)eatTimer=setTimeout(()=>{
+          if(!lcd.isConnected)return;
+          const focus=lcd.contains(document.activeElement)?document.activeElement.dataset.key:null;
+          state=t.press(state,expiry);paint();
+          if(focus)Array.from(lcd.querySelectorAll('[data-key]')).find(el=>el.dataset.key===focus)?.focus({preventScroll:true});
+        },expiry==='led-end'?4500:3000);
+      }
+    }
     const role = content.querySelector('[data-lab-role]');
     if(role){role.value=state.role;role.disabled=!!(practiceSite?.active(state)||t.roleLocked?.(state));}
     if(practiceSite){
@@ -3205,6 +3295,18 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       button.title={inactive:'No queued sample',pending:'Unread samples',reviewed:'All samples reviewed; events remain active'}[status];
     }
     if (mx || mx4) {
+      // Repaint only the active simulated response. A scroll, exit or
+      // replacement test invalidates the old step, even at the same address.
+      if(mxDetectorStep!==state.pointTest){
+        clearTimeout(mxDetectorTimer);
+        mxDetectorStep=state.pointTest;
+        const step=mxDetectorStep;
+        if(step&&step.phase<2&&t.advanceDetector)mxDetectorTimer=setTimeout(()=>{
+          if(!lcd.isConnected||state.pointTest!==step)return;
+          state=t.advanceDetector(state);
+          paint();
+        },1500);
+      }
       const value=Number.isFinite(screen.lcdContrast)?Math.max(0,Math.min(10,screen.lcdContrast)):null;
       lcd.style.filter=screen.lcdInverted?'invert(1)':value!==null&&value!==5?'contrast('+(0.75+value*0.05).toFixed(2)+')':'';
     }
@@ -3858,7 +3960,9 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
   if(sal162){
     const sync = event=>{
       const field=event.target.dataset.sal162Field;
+      if(field==='saved'&&event.type==='input')return;
       if(field)state=t.press(state,'set',{field,value:event.target.value});
+      if(field==='saved')paint();
     };
     lcd.addEventListener('input',sync);
     lcd.addEventListener('change',sync);
@@ -4015,7 +4119,10 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
           return;
         }
         paint();
-        const focus=action.startsWith('filter-')?lcd.querySelector('[data-sal162-field]'):
+        const focus=state.screen==='advanced'?
+          Array.from(lcd.querySelectorAll('[data-key]')).find(el=>el.dataset.key===action)||
+          lcd.querySelector('[data-sal162-field="name"],[data-sal162-field]:not(select),[data-key="any"]'):
+          action.startsWith('filter-')?lcd.querySelector('[data-sal162-field]'):
           action==='audit-trail'?lcd.querySelector('[data-key="filter-date"]'):
           state.screen==='audit'?lcd.querySelector('[data-key="filter-'+(before.editing||action.replace('remove-',''))+'"]'):null;
         focus?.focus({preventScroll:true});
@@ -4276,7 +4383,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
   }
   if(ax106)content.querySelector('.axis106-case').addEventListener('change',event=>{
     const field=event.target.dataset.axis106Field;
-    if(field==='door'||field==='topic'){state=t.press(state,'filter-'+field+':'+event.target.value);paint();}
+    if(field){state=t.press(state,'filter-'+field+':'+event.target.value);paint();}
   });
   if(ca104)content.querySelector('.care104-case').addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||(event.key==='Enter'&&event.target.closest('button')))return;
@@ -4477,6 +4584,13 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     catch {input.value=text;input.focus();input.select();copied.textContent='Select and copy the test note from the box.';}
   });
   paint();
+  if(requestedGuide){
+    const back=document.createElement('a');
+    back.href='../index.html#menus/'+encodeURIComponent(t.menuMapId)+'/'+encodeURIComponent(requestedGuide);
+    back.className='secondary';back.textContent='Back to map';back.dataset.guideBack='';
+    content.querySelector('.fqr-dock')?.before(back);
+    guide?.followPath(labGuidePath(t.menuMapId,requestedGuide));
+  }
   if(atomicPractice){atomicReload.addEventListener('click',()=>{atomicQueue.then(loadAtomicPractice);});loadAtomicPractice();}
 }
 function route() {
@@ -4490,12 +4604,14 @@ function route() {
   const readback=hash==='#practice/inspire-readback';
   const buildHash=readback?'#build/notifier-inspire-e10-history':thenNow?'#build/kentec-taktis-view-devices':hash==='#build/advanced-mxpro5'?'#build/mxpro5':hash;
   const match=/^#build\/([a-z0-9-]+)\/menu\/([a-z0-9-]+)$/.exec(buildHash);
+  const guided=/^#build\/([a-z0-9-]+)\/guide\/([a-z0-9-]+)$/.exec(buildHash);
   const t=buildHash.startsWith('#build/') && trainers.find(t=>buildHash==='#build/'+t.id||
+    (guided&&guided[1]===t.id&&!isPublishedPanel(t.id)&&labGuidePath(t.menuMapId,guided[2]))||
     (match&&match[1]===t.id&&isPublishedPanel(t.id)&&reportFor(t.menuMapId,match[2])));
   const published=Boolean(t && isPublishedPanel(t.id));
   document.querySelector('[data-trainer-section]').textContent=published?'EMULATORS':'TEST LAB';
   document.title=t?'FINDR · '+t.title:'FINDR · Manual-based test builds';
-  if (t) renderTrainer(t,(thenNow||readback||match)?false:virtualSite,thenNow,handover,readback,match?.[2]);
+  if (t) renderTrainer(t,(thenNow||readback||match||guided)?false:virtualSite,thenNow,handover,readback,match?.[2],guided?.[2]);
   else if (hash==='#packs') void renderPacks(version);
   else renderBuilds();
 }
