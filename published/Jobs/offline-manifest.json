@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "version": "1.8.59",
-  "buildId": "5d64fbb55571472171a9",
-  "cacheId": "8979fc396a3f0e484956",
-  "cacheName": "jobs-v3-8979fc396a3f0e484956",
+  "version": "1.8.60",
+  "buildId": "86b258aa2383786055ed",
+  "cacheId": "0a80db2546b501b01bb7",
+  "cacheName": "jobs-v3-0a80db2546b501b01bb7",
   "files": [
     {
       "path": "appearance-init.js",
@@ -41,8 +41,8 @@
       "bytes": 201041
     },
     {
-      "path": "assets/index.es-B6WgAju2.js",
-      "sha256": "18be39c6791b7f92fcf65d24ca1ec098d779b71ad941c495b2fc33951a436262",
+      "path": "assets/index.es-CMrd0mM3.js",
+      "sha256": "9e7278d75e1eda284060883a44fa063a3502947eed94b6827d81734992e934d6",
       "bytes": 159162
     },
     {
@@ -61,14 +61,14 @@
       "bytes": 357902
     },
     {
+      "path": "assets/main-Bf6eZwPO.js",
+      "sha256": "5adfee1f80e78ed4350ed75b161768c1c5501781550f6b2d1ac2bbcac88ad6ec",
+      "bytes": 3029869
+    },
+    {
       "path": "assets/main-Cwa0EAvf.css",
       "sha256": "c24efd1013c88340c28154d733529607ff5fb4886d9d43ae0af895fbe20a629d",
       "bytes": 562137
-    },
-    {
-      "path": "assets/main-tThZCSza.js",
-      "sha256": "b84b8142bb206f836fd2b35b882d94aacae84b515d4c3a76af3115ebd6af7749",
-      "bytes": 3029830
     },
     {
       "path": "assets/menvier-mseries-CyoqipPJ.json",
@@ -76,8 +76,8 @@
       "bytes": 431202
     },
     {
-      "path": "assets/office-practice-D64MEjkT.js",
-      "sha256": "8f8611258f9be5d15ceb39bc4792dd9ade29033146f0c6bc86c89230df5fc103",
+      "path": "assets/office-practice-FOHU9Tu_.js",
+      "sha256": "6fbf5b089e1665df4c1a4eaee275047589a497ad24449721aa0860203ffdcf76",
       "bytes": 14352
     },
     {
@@ -126,8 +126,8 @@
       "bytes": 404848
     },
     {
-      "path": "assets/toolbox-BrXGz5G1.js",
-      "sha256": "d31b9065289f8e68074b996b3cd0f71825e269fcf2e2e1f65320159e438415c7",
+      "path": "assets/toolbox-Bd9wPIM7.js",
+      "sha256": "1bd9826a209aaa4776eea1f6c75d104fece1acdd6203c03d935f780ffd066878",
       "bytes": 403521
     },
     {
@@ -407,7 +407,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "cd7e5d5126c779ec2e40024a93a76c2dedcebfd8f19806f330d2e2a3bd1e8174",
+      "sha256": "6c880ad9431820aed4ce0725d0d310ca47f8bc1ccde91ad279b7f59a87bfe452",
       "bytes": 3458
     },
     {
