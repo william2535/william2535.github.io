@@ -53,9 +53,9 @@
       "label": "Fire condition display",
       "kind": "status",
       "order": 2,
-      "simulationStatus": "reference-only",
-      "summary": "The fire indication is supported by zone and event details on the display.",
-      "access": "Manual reference · display recognition only",
+      "simulationStatus": "implemented",
+      "summary": "Choose a one- or two-zone fictional fire fixture to read the first/latest locations; corresponding LEDs pulse.",
+      "access": "Fictional read-only emulator practice",
       "aliases": [
         "fire event display",
         "alarm screen"
@@ -74,9 +74,9 @@
       "label": "Fault condition display",
       "kind": "status",
       "order": 3,
-      "simulationStatus": "reference-only",
-      "summary": "The general fault indication and displayed details help distinguish a fault event from an alarm.",
-      "access": "Manual reference · display recognition only",
+      "simulationStatus": "implemented",
+      "summary": "Choose the fictional fault fixture to read and scroll the two faults without clearing them.",
+      "access": "Fictional read-only emulator practice",
       "aliases": [
         "fault screen",
         "trouble indication"
@@ -367,9 +367,9 @@
       "label": "Alarm",
       "kind": "status",
       "order": 17,
-      "simulationStatus": "reference-only",
-      "summary": "Shows detected fire alarms in the current-events view.",
-      "access": "Manual reference · display recognition only",
+      "simulationStatus": "implemented",
+      "summary": "Sample alarm report uses the selected one- or two-zone scenario; Return or Enter goes to Main Menu.",
+      "access": "Fictional read-only emulator practice",
       "aliases": [
         "alarm event report",
         "active alarm list"
@@ -409,9 +409,9 @@
       "label": "Disable",
       "kind": "status",
       "order": 19,
-      "simulationStatus": "reference-only",
-      "summary": "Shows existing unavailable items. This is a readout, not a means to change any protection.",
-      "access": "Manual reference · display recognition only",
+      "simulationStatus": "implemented",
+      "summary": "Read the empty fictional disablement report (no change controls); Return or Enter goes to Main Menu.",
+      "access": "Fictional read-only emulator practice",
       "aliases": [
         "existing disabled items",
         "disablement report"
@@ -451,9 +451,9 @@
       "label": "Other",
       "kind": "status",
       "order": 21,
-      "simulationStatus": "reference-only",
-      "summary": "Shows events outside the ordinary fire alarm and fault categories, including non-fire events.",
-      "access": "Manual reference · display recognition only",
+      "simulationStatus": "implemented",
+      "summary": "Read the non-fire sample fixture or empty report; Return or Enter goes to Main Menu.",
+      "access": "Fictional read-only emulator practice",
       "aliases": [
         "non fire event report",
         "other events"
@@ -472,9 +472,9 @@
       "label": "Current event category totals",
       "kind": "status",
       "order": 22,
-      "simulationStatus": "reference-only",
-      "summary": "The header groups event counts by alarm, fault, disablement, test and other.",
-      "access": "Manual reference · display recognition only",
+      "simulationStatus": "implemented",
+      "summary": "All five report headers reflect current scenario/event counts in the sample, not the historic log.",
+      "access": "Fictional read-only emulator practice",
       "aliases": [
         "A F D T O",
         "event category count"
@@ -557,9 +557,9 @@
       "label": "Device",
       "kind": "status",
       "order": 26,
-      "simulationStatus": "reference-only",
-      "summary": "The report identifies the selected point by loop, device, type and subtype. Available fields depend on the unit.",
-      "access": "Manual reference · display recognition only",
+      "simulationStatus": "implemented",
+      "summary": "Select the fitted loop and sample point; the unfitted loop is shown separately. Enter reads sample condition fields; Return goes to Status.",
+      "access": "Fictional read-only emulator practice",
       "aliases": [
         "point status",
         "detector status",
@@ -600,9 +600,9 @@
       "label": "Device condition fields",
       "kind": "status",
       "order": 28,
-      "simulationStatus": "reference-only",
-      "summary": "The readout provides condition fields appropriate to the reported point, separate from its identity.",
-      "access": "Manual reference · display recognition only",
+      "simulationStatus": "implemented",
+      "summary": "Read local fictional point condition fields, including alarm, fault and response. Protocol numeric type/subtype, day and unobserved power are not inferred.",
+      "access": "Fictional read-only emulator practice",
       "aliases": [
         "point condition",
         "device alarm status"
@@ -621,9 +621,9 @@
       "label": "PSU Card",
       "kind": "status",
       "order": 29,
-      "simulationStatus": "reference-only",
-      "summary": "Shows board supply and auxiliary status information; distinct from the battery readout.",
-      "access": "Manual reference · display recognition only",
+      "simulationStatus": "implemented",
+      "summary": "Read representative system supply and auxiliary supply groups. The exact firmware captions are not documented.",
+      "access": "Fictional read-only emulator practice",
       "aliases": [
         "power supply status",
         "psu status"
@@ -1078,13 +1078,26 @@
       "Versions",
       "History",
       "Counter",
-      "Config recognition"
+      "Config recognition",
+      "All five current reports and four status destinations represented locally; point condition preview"
     ],
     "excludedAreas": [
       "Access procedures and credentials; suppression, sounder or relay operation; changes, resets, commissioning and wiring."
     ],
-    "confidence": "Haes exact model-family manual; no physical-panel verification.",
+    "confidence": "Exact Issue 1.2 printed pages 68–75 underpin native report keys; fictional data and representative PSU captions. No physical-panel verification.",
     "hardwareVerified": false
   },
-  "gaps": []
+  "gaps": [
+    {
+      "id": "device-numeric-identity",
+      "title": "Protocol type/subtype and field formats",
+      "question": "What are the exact numeric device type/sub-type codes for the supported sample points, and the PSU field captions?",
+      "reason": "Manual refers to a type table but useful numeric mapping and precise PSU display captions were not verified.",
+      "neededEvidence": "Manufacturer point-type table and exact PSU screen evidence.",
+      "affectedNodeIds": [
+        "device-identification",
+        "status-psu-card"
+      ]
+    }
+  ]
 }

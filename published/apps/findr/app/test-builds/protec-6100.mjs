@@ -37,7 +37,7 @@ const bumpClock=(c,field,delta)=>{
 };
 const initialState=(role='al2')=>({role,screen:'normal',cursor:0,condition:'normal',zone:1,field:0,testZone:0,tested:false,allocated:false,detail:0,clock:defaultClock});
 const preserve=(s,n)=>({...n,testZone:s.testZone,tested:s.tested,allocated:s.allocated,clock:s.clock});
-const controlsAllowed=(s,k)=>k==='demo-clock-cancel'?s.screen==='clock-edit':['preview-loop-success','preview-loop-failed'].includes(k)?s.role==='al3'&&!s.testZone&&s.screen!=='loop-preview':k==='preview-next'||k==='preview-exit'?s.screen==='loop-preview':k==='demo-protec61-detector'?Boolean(s.testZone&&!s.tested):k==='up'||k==='down'?['clock-edit','zone-options','program-address','address-save','faults','disablements','device-data','diagnostic-data'].includes(s.screen):['demo-menu','demo-empty','fire-log','general-log'].includes(k)?s.role!=='al1':true;
+const controlsAllowed=(s,k)=>k==='demo-clock-cancel'?s.screen==='clock-edit':['preview-loop-success','preview-loop-failed'].includes(k)?s.role==='al3'&&!s.testZone&&s.screen!=='loop-preview':k==='preview-next'||k==='preview-exit'?s.screen==='loop-preview':k==='demo-protec61-detector'?Boolean(s.testZone&&!s.tested):k==='up'||k==='down'?['clock-edit','zone-options','program-address','address-save','faults','disablements','device-data','diagnostic-data','fire-details'].includes(s.screen):['demo-menu','demo-empty','fire-log','general-log'].includes(k)?s.role!=='al1':true;
 const scenarios=new Set(['normal','fire','zone-fault','startup-faults','disabled',...Object.keys(logs)]);
 const go=(state,screen,cursor=0)=>({...state,screen,cursor});
 const wrap=(n,length)=>(n+length)%length;
@@ -60,10 +60,12 @@ const deviceRecords=s=>s.allocated?[loopDeviceRecords[0],spareRecord,loopDeviceR
 const reviewAddresses=['001','005','022'];
 const reviewPoint=s=>reviewAddresses[s.reviewAddress??1];
 const diagScreens=[['PSU DATA','Chg volts  DEMO','Batt volts DEMO','Sample fields only'],['AUXILIARY DATA','Aux 24v  DEMO','Firelink DEMO','Alarm    DEMO'],['LOOP DATA','Lp ol val   DEMO','Missed scans 00004','Seen scans   00100']];
-const liveFire=[['Address 018 optical','Zone 2','12/11/26 15:42:00'],['Address 024 optical','Zone 7','12/11/26 15:44:01']];
+const liveFire=[['Address 018 optical','Zone 2','12/11/26 15:42:00','Demo office zone','Sample office optical'],['Address 024 optical','Zone 7','12/11/26 15:44:01','Demo stair zone','Sample stair optical']];
 const reportEntries=(s,screen)=>s.empty?[]:screen==='faults'?faultRecordsFor(s):screen==='disablements'&&s.condition==='disabled'?liveDisabled:screen==='general-log'&&s.condition==='startup-faults'?[...startupFault].reverse():logs[screen]||[];
 const titles={'fire-log':'View fire event log','general-log':'View general event log',faults:'View Faults',disablements:'View Disablements',count:'View Alarm Count','fire-details':'Fire detail'};
 function press(state,key) {
+  // Issue 5 p16: the native detail view returns to the alarm overview after inactivity.
+  if(key==='fire-idle-timeout')return state.screen==='fire-details'?{...go(state,'fire'),detail:0}:state;
   if(state.screen==='loop-preview'){
     if(key==='preview-next')return {...state,previewStage:Math.min(state.previewStage+1,4)};
     if(key==='preview-exit'||key==='back'){const {previewReturn,previewStage,previewFailed,...rest}=state;return {...rest,screen:previewReturn};}
@@ -143,10 +145,12 @@ function press(state,key) {
     if(move||key==='back'||key==='up'||key==='down')return go(state,'program-address');
     return state;
   }
-  if(screen==='fire'&&key==='enter')return go(state,'fire-details');
+  if(screen==='fire'&&key==='enter')return {...go(state,'fire-details'),detail:0};
   if(screen==='fire-details'){
-    if(!move)return go(state,'fire');
-    return go(state,screen,wrap(cursor+dir,liveFire.length));
+    if(key==='enter'||key==='back')return {...go(state,'fire'),detail:0};
+    if(key==='up'||key==='down')return {...state,detail:wrap(state.detail+(key==='up'?1:-1),3)};
+    if(move)return go(state,screen,wrap(cursor+dir,liveFire.length));
+    return state;
   }
   if(!Object.hasOwn(titles,screen))return state;
   if(!move)return state.direct===false?go(state,'menu'):preserve(state,initialState(state.role));
@@ -214,9 +218,10 @@ function view(state) {
   if(screen==='count')return display(titles[screen],['View alarm count',state.empty?'0 alarms':'5 alarms'],
     'This is a fictional counter. Enter returns to the selected menu item; it never resets the count.',1,state.empty?'0 alarms':'5 alarms');
   if(screen==='fire-details'){
-    const [address,zone,time]=liveFire[cursor];
-    return display(titles[screen],['Fire '+(cursor+1)+' of '+liveFire.length,address,zone,time],
-      'Browse the two fictional devices with left/right. Enter or Escape returns to the overview.',1,address);
+    const [address,zone,time,zoneText,deviceText]=liveFire[cursor];
+    const detail=[time,zoneText,deviceText][state.detail];
+    return {...display(titles[screen],['Fire '+(cursor+1)+' of '+liveFire.length,address,zone,detail],
+      'Left/Right browses the two fictional devices. Up/Down rotates zone text, address text and date/time. Enter or Escape returns; the overview also returns after 30 seconds without panel interaction.',3,address+' · '+detail),fireIdle:true};
   }
   if(Object.hasOwn(titles,screen)){
     const entries=reportEntries(state,screen);
@@ -265,6 +270,9 @@ function guideRoutes(s){
   engineer?item('Read fictional panel details','panel-details','firmware software version serial'):null,
   engineer?item('Review a configured loop address','program-address','existing assigned point address identity read-only',['left']):null,
   s.condition==='fire'?['Read current fire detail','enter','active fire address first latest','fire-details']:null,
+  s.condition==='fire'?['Read current fire zone text','enter up','active fire zone location detail','fire-details']:null,
+  s.condition==='fire'?['Read current fire device text','enter up up','active fire address device text detail','fire-details']:null,
+  user?item('Find the local visual indication test','lamp-preview','lamp test LEDs display visual check'):null,
  ];
 }
 function guideInitialState(s){
@@ -308,7 +316,7 @@ export const trainer={
     {label:'Allocate or deallocate the logged training spare',description:'In Engineer mode open Program Address Data, then change Snum for the one fictional spare and confirm the demo save. No other addresses or live configuration are editable.',pdfPage:32,sourceUrl:'https://www.manualslib.com/manual/1947399/Protec-6100.html?page=32'},
 
     {label:'Identify the 6100 fascia',description:'Locate the LCD, general indicators and the first sixteen numbered zone indicators on the 6100 illustration.',pdfPage:10,sourceUrl:url+'?page=10'},
-    {label:'Read the normal and fire displays',description:'Contrast the normal display with first and latest fire zones and the total zone count.',pdfPage:16,sourceUrl:url+'?page=16'},
+    {label:'Read the normal and fire displays',description:'Contrast the normal display with first and latest fire zones and the total zone count. Browse two sample fire devices, rotate the zone text, address text and time fields using native arrows; the overview returns after 30 seconds without panel interaction.',pdfPage:16,sourceUrl:url+'?page=16'},
     {label:'Distinguish a zone fault from a fire',description:'Compare the separate general indicator and numbered zone colours in the two fictional conditions.',pdfPage:11,sourceUrl:url+'?page=11'},
     {label:'Navigate the horizontal user menu',description:'Open the read-only user menu and move the highlighted choice with the left or right key. Enter opens supported views.',pdfPage:17,sourceUrl:url+'?page=17'},
     {label:'Browse the fictional fire log',description:'Open from the FINDR shortcut. The latest fire is shown first; compare the address and timestamp when scrolling.',pdfPage:22,sourceUrl:url+'?page=22'},

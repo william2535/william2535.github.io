@@ -163,8 +163,13 @@
       "label": "Fire device detail",
       "kind": "status",
       "order": 7,
-      "summary": "Browse the two fictional fire devices without commanding the panel.",
-      "aliases": [],
+      "summary": "Browse two fictional fire devices; Up/Down rotates zone text, device text and date/time. The overview returns after 30 seconds of inactivity. No alarm commands.",
+      "aliases": [
+        "current fire details",
+        "fire zone text",
+        "fire device text",
+        "fire time"
+      ],
       "simulationStatus": "implemented",
       "access": "Fictional offline practice",
       "sourceRefs": [

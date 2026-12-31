@@ -24,7 +24,10 @@ export const benchB={
  'axis-s3008-mk-ii':[
   ['Open recorded video','playback','playback timeline'],
   ['Find the next recording','playback next','playback motion clip'],
-  ['Play the motion clip','playback next toggle','video playback']
+  ['Play the motion clip','playback next toggle','video playback'],
+  ['Choose Workshop camera','cameras camera-office','camera browse video operation'],
+  ['Read Workshop stream details','cameras camera-office context stream-details','codec resolution protocol audio diagnostics'],
+  ['Read Workshop recordings on 15 September','cameras camera-office playback date-15','recording calendar other camera date']
  ],
  'bell-system-bellagio':[
   ['Call flat 27','digit-2 digit-7 bell','flat number apartment bell dial'],
@@ -45,7 +48,15 @@ export const benchB={
   ['Check the on-test list','tab-on-test','test status']
  ],
  'dahua-nvr2108hs-8p-s3':[
-  ['Search the maintenance log','maintenance log search','event history recorder']
+  ['Search the maintenance log','maintenance log search','event history recorder'],
+  ['Read a maintenance log entry','maintenance log search row-d4 details','log entry details'],
+  ['Read disk information','maintenance system-info disk','HDD status health free space storage'],
+  ['Read recording information','maintenance system-info record','record time period start end'],
+  ['Read video bitrate','maintenance system-info bps','video stream resolution bitrate information'],
+  ['Read version information','maintenance system-info version','firmware version'],
+  ['Open playback','playback','recordings calendar time bar'],
+  ['Choose Workshop on 15 September','playback channel-2 date-15','camera channel calendar recordings'],
+  ['Filter for motion recordings','playback record-type-all record-type-motion','motion detection playback search filter']
  ],
  'dedicated-micros-digital-sprite-2':[
   ['Start slow review','play play','video clip recording playback'],

@@ -1053,6 +1053,28 @@
           "printedPage": "7"
         }
       ]
+    },
+    {
+      "id": "successive-faults",
+      "parentId": "status",
+      "label": "Successive local sample fault events",
+      "kind": "status",
+      "order": 56,
+      "summary": "A distinct second fictional circuit fault follows the acknowledged zone fault. Both remain visible and the local visual buzzer returns.",
+      "aliases": [
+        "new fault",
+        "second fault",
+        "buzzer"
+      ],
+      "simulationStatus": "implemented",
+      "access": "FINDR Level 2 · fictional event fixture",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 10,
+          "printedPage": "10"
+        }
+      ]
     }
   ],
   "coverage": {

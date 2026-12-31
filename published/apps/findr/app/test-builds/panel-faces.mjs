@@ -174,7 +174,11 @@ export function cf3000Screen(state,screen,{standalone=false}={}){
 }
 
 export function tak168Fascia(){
- return '<div class="tak168-case"><div class="tak168-bezel"><div class="tak168-side left" aria-hidden="true"></div><div class="lcd" aria-label="Kentec Taktis touchscreen"></div><div class="tak168-side right" aria-hidden="true"></div></div><i class="tak168-lock" aria-hidden="true"></i><div class="tak168-bank" aria-hidden="true"></div><b class="tak168-logo">Kentec Taktis</b><ul class="leds" hidden></ul></div>';
+ const bank=(side,labels)=>`<div class="tak168-side ${side}" aria-hidden="true">${labels.map(([id,label])=>`<span data-tak-led="${id}" title="${label}"><i></i></span>`).join('')}</div>`;
+ const left=bank('left',[['fire','Fire'],['fault','General Fault'],['system','System Fault'],['disable','General Disablement'],['protect','Fire Protection Activated'],['protect-fault','Fire Protection Fault']]);
+ const right=bank('right',[['routing','Fire Routing On'],['routing-fault','Fire Routing Fault / Disabled'],['test','Test Mode On'],['delays','Delays Active'],['sounder','Sounder Fault / Disabled'],['power','Power On']]);
+ return `<div class="tak168-case"><div class="tak168-bezel">${left}<div class="lcd" aria-label="Kentec Taktis touchscreen"></div>${right}</div><i class="tak168-lock" aria-hidden="true"></i><div class="tak168-bank" aria-hidden="true"></div><b class="tak168-logo">Kentec Taktis</b><ul class="leds" hidden></ul></div>
+ <div class="tak168-scenarios" role="group" aria-label="FINDR scenario controls"><p class="eyebrow">FINDR SCENARIO CONTROLS · SIMULATED</p><div class="tak168-toolbar"><button type="button" data-key="demo-taktis-normal">Load normal sample</button><button type="button" data-key="demo-taktis-fire">Load current fire sample</button></div></div>`;
 }
 
 export function tak168Screen(s){
@@ -183,13 +187,19 @@ export function tak168Screen(s){
  const step=(field,direction)=>`<button type="button" data-key="clock:${field}:${direction}" aria-label="${direction==='up'?'Increase':'Decrease'} ${field}">${direction==='up'?'▲':'▼'}</button>`;
  const d=s.detail;
  const e=s.eventDetail;
- const menu=(id,label)=>k(id,label,null,s.role==='l1');
+const menu=(id,label)=>k(id,label,null,s.role==='l1'&&id!=='system-info');
  const fields=pairs=>`<dl>${pairs.map(([name,value])=>`<div><dt>${esc(name)}</dt><dd>${esc(String(value))}</dd></div>`).join('')}</dl>`;
- return `<div class="tak168-ui"${s.presentationDemo?` style="filter:brightness(${Number(s.effectiveBrightness)}%)"`:''}><div class="tak168-tabs"><span>Fire</span><span>Faults</span><span>Other Events</span><b aria-current="page">User Controls</b></div>
+ return `<div class="tak168-ui" data-condition="${esc(s.scenario||'normal')}" data-visual="${esc(s.visualTest||'none')}"${s.presentationDemo?` style="filter:brightness(${Number(s.effectiveBrightness)}%)"`:''}><div class="tak168-tabs"><span${s.currentFire?' class="tak168-active-fire"':''}>${s.currentFire?'1 Zone in Fire':'Fire'}</span><span>Faults</span><span>Other Events</span><b${s.screen==='controls'?' aria-current="page"':''}>User Controls</b></div>
  <div class="tak168-work"><h3${s.screen!=='controls'?' aria-current="page"':''}>${esc(s.title)}</h3>
- ${s.screen==='controls'?`<div class="tak168-toolbar">${menu('system-info','System Information')}${menu('event-log','View Event Log')}${menu('view-devices','View Devices')}${s.clockFields?menu('set-date-time','Set Date & Time'):''}${s.presentationDemo?k('panel-tests','Panel Tests')+menu('gui-settings','GUI Settings'):''}</div>
+ ${s.statusLamps?`<p class="tak168-status" role="status">${esc(s.statusLamps.join(' · '))} · Fictional</p>`:''}
+ ${s.screen==='standby'?`<section class="tak168-normal"><p>Demo clock: ${esc(s.clockText)}</p><p>No active alarms or faults in this sample.</p>${k('touch-start','Touch Screen To Start')}</section>`
+ :s.screen==='status'?`<p>No active alarms or faults in this sample.</p><div class="tak168-toolbar">${k('user-controls','User Controls')}${k('back','Back')}</div>`
+ :s.screen==='active'?`<section class="tak168-active-event"><strong>Fire Zone ${s.currentFire.zone}</strong><p>${esc(s.currentFire.zoneName)}</p><p>${esc(s.currentFire.location)}</p>${k('active-more','More Details · 1 Location')}</section><div class="tak168-toolbar">${k('user-controls','User Controls')}</div><p>Read-only fictional active report; not the stored event log.</p>`
+ :s.screen==='active-detail'?`<section class="tak168-active-event" role="status"><strong>${esc(s.currentFire.location)}</strong>${fields([['Zone',s.currentFire.zone],['Location',s.currentFire.zoneName],['Loop',s.currentFire.loop],['Address',s.currentFire.address],['Type',s.currentFire.type],['Status','Fire · sample active']])}</section><div class="tak168-toolbar">${k('back','Back')}</div>`
+ :s.screen==='controls'?`<div class="tak168-toolbar">${menu('system-info','System Information')}${s.clockFields?menu('set-date-time','Set Date & Time'):''}${menu('event-log','View Event Log')}${menu('view-devices','View Devices')}${s.presentationDemo?k('panel-tests','Panel Tests')+menu('gui-settings','GUI Settings'):''}</div>
  ${s.clockFields?`<p role="status">Demo clock: ${esc(s.clockText)}${s.clockNotice?' · '+esc(s.clockNotice):''}</p>`:''}
- ${s.role==='l1'?'<p>Panel Tests is available in this Level 1 practice view. Other training menus require Level 2.</p>':''}`
+ ${s.role==='l1'?'<p>System Information and the local Panel Tests preview are available in No User Group. Other training menus require Level 2.</p>':''}
+ ${s.presentationDemo?`<div class="tak168-toolbar">${k('back','Back')}${s.role==='l2'?k('logout','Logout'):''}</div>`:''}`
  :s.screen==='panel-tests'?`<div class="tak168-toolbar">${k('visual:leds','Silent LED preview',s.visualTest==='leds')+k('visual:buzzer','Lamp & buzzer preview',s.visualTest==='buzzer')}${k('visual:lcd','LCD preview',s.visualTest==='lcd')}${k('visual:stop','Stop preview',null,s.visualTest==='none')}</div>
  <div class="tak168-detail" role="status"><strong>Training preview</strong>${s.lampPreview.length?`<p>Demo lamps lit (not live conditions)${s.visualTest==='buzzer'?' · Brief browser tone, if audio is available':''}</p><ul>${s.lampPreview.map(name=>`<li><span aria-hidden="true">●</span> ${esc(name)}</li>`).join('')}</ul>`:s.lcdPreview.length?`<div aria-label="LCD sample characters">${s.lcdPreview.map(row=>`<p><code>${esc(row)}</code></p>`).join('')}</div>`:'<p>Choose a preview. Only the lamp and buzzer option plays sound; nothing connects to a panel.</p>'}</div><div class="tak168-toolbar">${k('back','Back')}</div>`
  :s.screen==='gui'?`<div class="tak168-detail"><strong>Screen brightness</strong><div class="tak168-toolbar">${k('keypress-preview',s.keypressPreview?'Demo keypress tone: on':'Demo keypress tone: off',s.keypressPreview)}${k('brightness:auto','Automatic',s.brightnessMode==='auto')}${k('brightness:manual','Manual',s.brightnessMode==='manual')}</div>

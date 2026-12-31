@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "profileId": "dahua-nvr2108hs-8p-s3",
   "title": "Dahua NVR2108HS-8P-S3",
-  "baseline": "Network Video Recorder User Manual V2.4.2 §5.12.1",
-  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "baseline": "Network Video Recorder User Manual V2.4.2 §§5.6.2, 5.6.3, 5.12.1–5.12.2",
+  "scope": "Exact NVR2108HS-8P-S3 V2.4.2 local GUI. Fictional immutable log, read-only System Info and single-channel sample playback.",
   "panelModels": [
     "Dahua NVR2108HS-8P-S3"
   ],
@@ -13,29 +13,32 @@
       "id": "manual",
       "title": "Dahua NVR2108HS-8P-S3 operating documentation",
       "publisher": "Dahua",
-      "edition": "Network Video Recorder User Manual V2.4.2 §5.12.1",
-      "url": "https://www.manual.cr/dahua-technology/nvr2108hs-8p-s3/manual",
-      "pageQuery": true
+      "edition": "Network Video Recorder User Manual V2.4.2 §§5.6.2, 5.6.3, 5.12.1–5.12.2",
+      "url": "https://materialfile.dahuasecurity.com/uploads/cpq/61577/user_manual/Dahua_Network_Video_Recorder_User_Manual_V2.4.2.pdf",
+      "totalPdfPages": 487
     }
   ],
   "numbering": {
     "style": "labelled",
     "explanation": "Follow the documented menu labels and key actions.",
     "examples": [],
-    "caveats": []
+    "caveats": [
+      "Printed pages are 16 lower than PDF sheets in V2.4.2 (e.g. printed p. 180/PDF 196).",
+      "Single-channel sample mode and short time bar are FINDR adaptations."
+    ]
   },
   "navigation": [
     {
-      "keys": "Main Menu → Maintenance",
-      "action": "Browse the supported options or sample records."
+      "keys": "Main Menu → Maintenance → Log",
+      "action": "Search fictional events; Details and Previous/Next inspect results."
     },
     {
-      "keys": "Tap Log or Details",
-      "action": "Open the supported option."
+      "keys": "Maintenance → System Info",
+      "action": "Open Version, Disk, Record or BPS; Back returns to System Info."
     },
     {
-      "keys": "Close details",
-      "action": "Return from the current menu."
+      "keys": "Main Menu → Playback",
+      "action": "Select date/channel, choose record type and tap a sample time-bar segment. Back returns to Main Menu."
     }
   ],
   "nodes": [
@@ -52,7 +55,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 410
+          "pdfPage": 410,
+          "printedPage": "394"
         }
       ]
     },
@@ -72,7 +76,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 410
+          "pdfPage": 410,
+          "printedPage": "394"
         }
       ]
     },
@@ -89,7 +94,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 410
+          "pdfPage": 410,
+          "printedPage": "394"
         }
       ]
     },
@@ -106,7 +112,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 410
+          "pdfPage": 410,
+          "printedPage": "394"
         }
       ]
     },
@@ -123,7 +130,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 410
+          "pdfPage": 410,
+          "printedPage": "394"
         }
       ]
     },
@@ -140,7 +148,274 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 410
+          "pdfPage": 410,
+          "printedPage": "394"
+        }
+      ]
+    },
+    {
+      "id": "system-info",
+      "parentId": "maintenance",
+      "label": "System Info",
+      "kind": "menu",
+      "order": 7,
+      "summary": "Read fictional recorder reports.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised operator · offline fictional practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 411,
+          "printedPage": "395"
+        }
+      ]
+    },
+    {
+      "id": "version",
+      "parentId": "system-info",
+      "label": "Version",
+      "kind": "status",
+      "order": 1,
+      "summary": "Read the model and illustrative firmware information.",
+      "aliases": [
+        "firmware"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Authorised operator · offline fictional practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 411,
+          "printedPage": "395"
+        }
+      ]
+    },
+    {
+      "id": "disk",
+      "parentId": "system-info",
+      "label": "Disk",
+      "kind": "status",
+      "order": 2,
+      "summary": "Read sample disk presence, total/free capacity and health.",
+      "aliases": [
+        "disk status",
+        "storage health"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Authorised operator · offline fictional practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 411,
+          "printedPage": "395"
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "parentId": "system-info",
+      "label": "Record",
+      "kind": "status",
+      "order": 3,
+      "summary": "Read the sample start and end of the stored period.",
+      "aliases": [
+        "recording information"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Authorised operator · offline fictional practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 212,
+          "printedPage": "196"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 411,
+          "printedPage": "395"
+        }
+      ]
+    },
+    {
+      "id": "bps",
+      "parentId": "system-info",
+      "label": "BPS",
+      "kind": "status",
+      "order": 4,
+      "summary": "Read fictional per-channel resolution and video bitrate on this eight-channel recorder.",
+      "aliases": [
+        "bitrate"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Authorised operator · offline fictional practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 412,
+          "printedPage": "396"
+        }
+      ]
+    },
+    {
+      "id": "playback",
+      "parentId": null,
+      "label": "Playback",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Open local disk Record in single-channel practice.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised operator · offline fictional practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 192,
+          "printedPage": "176"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 193,
+          "printedPage": "177"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 195,
+          "printedPage": "179"
+        }
+      ]
+    },
+    {
+      "id": "calendar",
+      "parentId": "playback",
+      "label": "Calendar",
+      "kind": "selection",
+      "order": 1,
+      "summary": "Choose one of two imaginary September dates.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised operator · offline fictional practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 194,
+          "printedPage": "178"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 196,
+          "printedPage": "180"
+        }
+      ]
+    },
+    {
+      "id": "channel",
+      "parentId": "playback",
+      "label": "Camera Name",
+      "kind": "selection",
+      "order": 2,
+      "summary": "Choose one of 8 channels; two contain example films.",
+      "aliases": [
+        "camera",
+        "channel"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Authorised operator · offline fictional practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 194,
+          "printedPage": "178"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 196,
+          "printedPage": "180"
+        }
+      ]
+    },
+    {
+      "id": "record-type",
+      "parentId": "playback",
+      "label": "Record type",
+      "kind": "selection",
+      "order": 3,
+      "summary": "Toggle All, General, Alarm and Motion to filter fictional clips.",
+      "aliases": [
+        "filter",
+        "motion search"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Authorised operator · offline fictional practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 194,
+          "printedPage": "178"
+        }
+      ]
+    },
+    {
+      "id": "time-bar",
+      "parentId": "playback",
+      "label": "Time bar",
+      "kind": "selection",
+      "order": 4,
+      "summary": "Tap a coloured segment to play from that point; grey gaps contain no sample.",
+      "aliases": [
+        "timeline",
+        "seek"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Authorised operator · offline fictional practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 194,
+          "printedPage": "178"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 196,
+          "printedPage": "180"
+        }
+      ]
+    },
+    {
+      "id": "transport",
+      "parentId": "playback",
+      "label": "Playback controls",
+      "kind": "command",
+      "order": 5,
+      "summary": "Play/pause, stop, slow, fast and paused-frame review of generated scenes.",
+      "aliases": [
+        "frame review"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Authorised operator · offline fictional practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 196,
+          "printedPage": "180"
+        }
+      ]
+    },
+    {
+      "id": "file-list",
+      "parentId": "playback",
+      "label": "File List",
+      "kind": "reference",
+      "order": 6,
+      "summary": "File list is documented, but not part of this limited time-bar practice.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Authorised operator · offline fictional practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 210,
+          "printedPage": "194"
         }
       ]
     }
@@ -148,17 +423,16 @@
   "coverage": {
     "strategy": "Index only the routes supported and confirmed for this model.",
     "mappedAreas": [
-      "Maintenance",
-      "Log",
-      "Type",
-      "Time period",
-      "Search",
-      "Details"
+      "Maintenance Log",
+      "System Info Version/Disk/Record/BPS",
+      "Playback Calendar, Camera Name, Record type, Time bar and controls"
     ],
     "excludedAreas": [
-      "Unverified variants and functions outside this fictional practice scope."
+      "No video export, physical devices, credentials, configuration changes, clearing logs, recording control, AI, cloud, multichannel playback or external sources."
     ],
     "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
   },
-  "gaps": []
+  "gaps": [
+    "File List referenced only. Other device-specific options require additional validation."
+  ]
 }

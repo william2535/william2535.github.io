@@ -13,6 +13,40 @@ export function conditionalGuides(t,s){
  const {role,page,screen}=s;
  switch(t.id){
   case 'haes-esprit':{
+   const reportPrefix=page==='main'?move(s.selected,2,'left','right')+'enter ':page==='report'?'':null;
+   const eventsPrefix=reportPrefix!==null?reportPrefix+move(page==='report'?s.selected:0,0)+'enter ':page==='events'?'':null;
+   const statusPrefix=reportPrefix!==null?reportPrefix+move(page==='report'?s.selected:0,1)+'enter ':page==='reportStatus'?'':null;
+   if(eventsPrefix!==null){
+    const row=page==='events'?s.selected:0;
+    for(const [index,id,title,keywords] of [
+      [0,'alarm','Read current alarms','alarm fire current events zones'],
+      [1,'fault','Read current faults','fault log active faults current'],
+      [2,'disable','Read the current disablement report','disabled items status report'],
+      [3,'test-report','Read the current test report','tested zones current test'],
+      [4,'other','Read other current events','other non fire event report']
+    ])add(id,title,eventsPrefix+move(row,index)+'enter',keywords);
+   }
+   if(statusPrefix!==null){
+    const row=page==='reportStatus'?s.selected:0;
+    add('loop-status','Read loop status',statusPrefix+move(row,0)+'enter','loop report');
+    add('device-status','Find Device Status',statusPrefix+move(row,1)+'enter','device point detector report');
+    add('psu-status','Read the PSU card report',statusPrefix+move(row,2)+'enter','power supply status auxiliary');
+    add('battery-status','Read the battery report',statusPrefix+move(row,3)+'enter','battery volts temperature');
+   }
+   if(reportPrefix!==null){
+    const at=page==='report'?s.selected:0;
+    add('versions-report','Read panel versions',reportPrefix+move(at,2)+'enter','firmware version');
+    add('history-report','Read event history',reportPrefix+move(at,3)+'enter','log history recorded events timestamp');
+    add('counter-report','Read the alarm count',reportPrefix+move(at,4)+'enter','historical counter count alarm');
+   }
+   if(page==='reportDevice'){
+    if(s.deviceLoop===1)add('fitted-loop','Select the fitted sample loop','left','loop inventory device');
+    if(s.deviceLoop===0)add('device-condition','Read the selected point condition','enter','device fault status no response');
+   }
+   if(['reportAlarm','reportFault','reportDisable','reportTest','reportOther'].includes(page))
+    add('return-main','Return to Main Menu','return','back exit report');
+   if(['reportDevice','deviceCondition','reportPsu','reportBattery','reportLoop'].includes(page))
+    add('return-status','Return to Report Status','return','back exit status report');
    if(role!=='al2'||s.reportOnly)break;
    const pre=page==='main'?move(s.selected,0,'left','right')+'enter ':page==='user'?'':null;
    const test=pre!==null?pre+move(page==='user'?s.selected:0,1,'left','right')+'enter ':page==='test'?'':null;

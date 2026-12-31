@@ -8,6 +8,9 @@ const source6400='https://www.firequeen.co.uk/wp-content/uploads/2021/10/Protec-
 const config = Object.freeze({
  'protec-3300':{model:'3308',title:'Protec 3300 · 3308',zones:8,code:'42321',lampKey:'1',source:source3300,edition:'3300 User Manual · N93-531-79 Issue 0 (2007)',fascia:'Eight-zone conventional · separate control and number buttons',scope:'Eight-zone 3308 illustrated fascia. Recognise fire, MCP, fault and test indications; compare distinct simulated alarm, auxiliary, fire-link and repeater faults; practise a visual lamp check and acknowledgement.',workflows:[
  ['Recognise normal and zone fire',10,'Compare the green supply indicator with the fire and zone LEDs in an example.'],
+ ['Successive fictional zone fires',14,'Acknowledge the first sample fire, introduce a second fictional zone fire, and compare the previously acknowledged steady zone with the new flashing zone. No alarm output is operated.'],
+ ['Successive fictional faults',12,'Acknowledge a zone fault, introduce a separate sample alarm-circuit fault and note that the local buzzer indication returns. The first fault remains visible.'],
+ ['Remote fire indication recognition',11,'An existing example shows General Fire without a local zone fire indicator; no remote input or system is controlled.'],
  ['Compare manual call point and detector indications',11,'The MCP fire lamp distinguishes the sample manual activation.'],
  ['Recognise zone or supply fault',12,'Compare a flashing zone fault and a power supply fault; the fault remains after acknowledgement.'],
  ['Recognise test and disablement status',10,'Compare the supplied example snapshots without changing a live configuration.'],
@@ -18,6 +21,7 @@ const config = Object.freeze({
  ['Visual lamp check',11,'Use the fictional training access code and the numbered lamp-check button. Each row lights in order in the accelerated preview.']]},
  'protec-3504':{model:'3504',title:'Protec 3500 · 3504',zones:4,code:'314242',lampKey:'3',source:source3500,edition:'3500 User Manual · N 93-585-83 Issue 2 AB (2015)',fascia:'Four-zone conventional · family-based enclosure illustration',scope:'Four-zone 3504, based on the 3500 family enclosure and 3504 specification. Explore paired zone LEDs, separate alarm/system/auxiliary fault examples and the visual lamp check; exact four-zone cabinet markings may vary.',workflows:[
  ['Read paired fire and fault indicators',9,'Compare normal, a fictional fire and a fictional zone fault.'],
+ ['Successive fictional faults',10,'After acknowledging the sample zone fault, introduce a separate synthetic alarm-circuit fault; both indicators remain and the visual buzzer cadence returns.'],
  ['Recognise power and auxiliary supply faults',10,'The fault summary remains distinct from the specific fault indicator.'],
  ['Distinguish a yellow test or disablement indicator',11,'The same zone lamp has a different meaning depending on the general status indicator.'],
  ['Distinct alarm and system faults',10,'Compare separately identified fault examples; system-fault clearing is not simulated.'],
@@ -49,7 +53,7 @@ const keys = (model)=> model==='6400'
  ? ['enter','esc','up','down','left','right','accept','sound','silence','reset',...Array.from({length:10},(_,i)=>String(i))]
  : ['1','2','3','4','enter','mute','sound','silence','reset'];
 const examples=['normal','detector','mcp','fault','supply','test','disabled','alarm-fault','system-fault','aux-fault','alarms-disabled','programmed-delay'];
-const examplesFor=id=>id==='protec-6400'?['normal','detector','fault','disabled','fire-link-disabled','fault-link-disabled']:id==='protec-3300'?[...examples,'fire-link-fault','repeat-fault','fire-link-disabled','fire-link-operated','alarms-silenced','delay-overridden']:examples;
+const examplesFor=id=>id==='protec-6400'?['normal','detector','fault','disabled','fire-link-disabled','fault-link-disabled']:id==='protec-3300'?[...examples,'remote-fire','fire-link-fault','repeat-fault','fire-link-disabled','fire-link-operated','alarms-silenced','delay-overridden']:examples;
 const activeFire=[{node:1,loop:2,address:17,zone:3,type:'OPT SMOKE',place:'Demo office',time:'09:41:06'},{node:2,loop:1,address:34,zone:6,type:'MCP',place:'Demo stair lobby',time:'09:43:12'}];
 const activeFault=[{node:1,loop:2,address:23,zone:4,type:'DEVICE NO REPLY',place:'Demo loading bay',time:'10:10:21'},{node:2,loop:1,address:7,zone:1,type:'DEVICE FAULT',place:'Demo reception',time:'10:11:42'}];
 const historicFire=[{...activeFire[1],time:'Yesterday 14:04'},{...activeFire[0],time:'Previous visit 08:21'}];
@@ -85,7 +89,7 @@ const diagnostics3308=[
  {title:'Power supply diagnostic',page:36,selected:'power-fault',row1:[3,5],row2:[],note:'Fictional battery-related and mains-to-charger status positions. No electrical readings or repair steps.'}
 ];
 const diagnostic=s=>s.id==='protec-3300'&&Number.isInteger(s.diagnosticPreview)?diagnostics3308[s.diagnosticPreview]:null;
-function sceneStatus(s){return s.scene==='normal'?'NORMAL':s.scene==='detector'||s.scene==='mcp'||s.scene==='fire-link-operated'||s.scene==='alarms-silenced'?'FIRE':s.scene==='fault'||s.scene==='supply'||s.scene.endsWith('-fault')?'FAULT':s.scene==='test'?'TEST':(s.scene==='programmed-delay'||s.scene==='delay-overridden')?'STATUS':'DISABLEMENT';}
+function sceneStatus(s){return s.scene==='normal'?'NORMAL':s.scene==='detector'||s.scene==='mcp'||s.scene==='fire-link-operated'||s.scene==='alarms-silenced'||s.scene==='remote-fire'?'FIRE':s.scene==='fault'||s.scene==='supply'||s.scene.endsWith('-fault')?'FAULT':s.scene==='test'?'TEST':(s.scene==='programmed-delay'||s.scene==='delay-overridden')?'STATUS':'DISABLEMENT';}
 const isFire=s=>sceneStatus(s)==='FIRE';
 const isFault=s=>sceneStatus(s)==='FAULT';
 const disabledRecord=s=>({
@@ -286,6 +290,12 @@ export function press(s,key){
    return s;
  }
  if(key==='preview-diagnostics'&&c.model==='3308'&&!s.lamps)return {...s,diagnosticPreview:0};
+ // The next-event buttons are FINDR fixture transitions, not manufacturer controls.
+ // Preserve previously accepted events and re-arm the visual local-buzzer indication.
+ if(c.model==='3308'&&key==='fixture-next-fire'&&!s.lamps&&s.scene==='detector'&&s.ack&&!s.additionalFire)
+   return {...s,ack:false,additionalFire:true,message:'New fictional fire in zone 4; the previously accepted zone 2 remains visible.'};
+ if(c.model!=='6400'&&key==='fixture-next-fault'&&!s.lamps&&s.scene==='fault'&&s.ack&&!s.additionalFault)
+   return {...s,ack:false,additionalFault:true,message:'New fictional alarm-circuit fault. The earlier zone fault remains; the example buzzer returns.'};
  if(key==='tick'){
    if(!s.lamps)return s;
    if(c.model==='6400'){
@@ -334,8 +344,15 @@ function conventionalIndicators(s){
  }
  const lit=new Set(['power',...(s.access?['access']:[])]);
  const flash=new Set();
- if(isFire(s)){lit.add('general-fire');lit.add('fire-2');if(c.model!=='3308'||!s.ack)flash.add('fire-2');if(s.scene==='mcp'&&c.model==='3308')lit.add('mcp');}
- if(s.scene==='fault'){lit.add('fault');lit.add('zone-3');flash.add('zone-3');}
+ if(isFire(s)){
+   lit.add('general-fire');
+   if(s.scene!=='remote-fire'){
+     lit.add('fire-2');if(c.model!=='3308'||!s.ack&&!s.additionalFire)flash.add('fire-2');
+     if(s.additionalFire){lit.add('fire-4');if(!s.ack)flash.add('fire-4');}
+   }
+   if(s.scene==='mcp'&&c.model==='3308')lit.add('mcp');
+ }
+ if(s.scene==='fault'){lit.add('fault');lit.add('zone-3');flash.add('zone-3');if(s.additionalFault){lit.add('alarm-fault');if(c.model==='3308'&&!s.ack)flash.add('alarm-fault');}}
  if(s.scene==='supply'){lit.add('fault');lit.add('power-fault');if(c.model==='3308'&&!s.ack)flash.add('power-fault');}
  const specificFault={'alarm-fault':'alarm-fault','system-fault':'system','aux-fault':'aux','fire-link-fault':'fire-link-fault','repeat-fault':'repeat'}[s.scene];
  if(specificFault){lit.add('fault');lit.add(specificFault);if(c.model==='3308'&&!s.ack)flash.add(specificFault);}
@@ -355,7 +372,9 @@ export function view(s){
    const d=diagnostic(s);
    if(d)return {title:'Fictional diagnostic · '+d.title,lines:[d.title,'Training example '+(s.diagnosticPreview+1)+' of '+diagnostics3308.length],indicators:conventionalIndicators(s),note:d.note+' · Installer manual p. '+d.page+'. Not a live panel state.'};
    const title=s.lamps?'Visual lamp test':status==='NORMAL'?'Normal':'Sample '+status.toLowerCase();
-   return {title,...(c.model==='3504'?{controllerOperated:Boolean(s.controllerOperated)}:{}),lines:[title,s.lamps?'Row '+s.lamps:'Training only; inspect indicators'],indicators:conventionalIndicators(s),note:s.message||({'alarms-disabled':'Existing fictional alarm disablement indication; no output setting is changed.','programmed-delay':'A preconfigured delay is indicated. No timer, configuration or activation is simulated.','fire-link-disabled':'Existing fictional link disablement indication; no link setting is changed.','fire-link-operated':'Pre-recorded fictional fire and fitted fire-link operated indication. It does not prove remote receipt. No output is operated.','alarms-silenced':'Pre-recorded accepted fire and alarms-silenced indication. The fire remains present. Mute Buzzer does not operate alarm outputs.','delay-overridden':'Pre-recorded delay-override example with Output Delay off; the lamp alone cannot distinguish an override from no configured delay. Nothing is configured or timed.'}[s.scene])||(s.scene==='mcp'&&c.model==='3504'?'This model shows a zone fire; the source of activation is a fictional scenario label.':'All values are fictional. Indicators do not establish actual equipment condition.')};
+   // Text-only cadence represents the documented local buzzer without emitting sound.
+   const buzzer=s.lamps?'Visual lamp-test sample':(isFire(s)||isFault(s))&&s.ack?'Acknowledged · condition retained':isFire(s)?'Fast pulse (visual only)':isFault(s)?'Slow pulse (visual only)':'Quiet';
+   return {title,buzzer,...(c.model==='3504'?{controllerOperated:Boolean(s.controllerOperated)}:{}),lines:[title,s.lamps?'Row '+s.lamps:'Training only; inspect indicators'],indicators:conventionalIndicators(s),note:s.message||({'remote-fire':'Existing fictional remote fire indication; no local zone is shown and no equipment is connected.','alarms-disabled':'Existing fictional alarm disablement indication; no output setting is changed.','programmed-delay':'A preconfigured delay is indicated. No timer, configuration or activation is simulated.','fire-link-disabled':'Existing fictional link disablement indication; no link setting is changed.','fire-link-operated':'Pre-recorded fictional fire and fitted fire-link operated indication. It does not prove remote receipt. No output is operated.','alarms-silenced':'Pre-recorded accepted fire and alarms-silenced indication. The fire remains present. Mute Buzzer does not operate alarm outputs.','delay-overridden':'Pre-recorded delay-override example with Output Delay off; the lamp alone cannot distinguish an override from no configured delay. Nothing is configured or timed.'}[s.scene])||(s.scene==='mcp'&&c.model==='3504'?'This model shows a zone fire; the source of activation is a fictional scenario label.':'All values are fictional. Indicators do not establish actual equipment condition.')};
  }
  let lines=[],options=null,selected=s.choice,graph=null;
  const head='SYSTEM STATUS : '+status;
@@ -508,7 +527,8 @@ export function legacyQuickGuides(state){
   ...(isFault(state)&&!state.ack?[legacyTask('ack-fault','Acknowledge fictional buzzer','fault buzzer acknowledge','Local buzzer acknowledgement only; the fault remains.','none',['accept'],s=>s.ack)]:[]),
  ]:[
   legacyTask('lamp','Find visual lamp check','lamp led visual check','Use the numbered fascia keys and FINDR-only training access to run the local visual check.','access',[c.lampKey],s=>s.lamps>0),
-  ...(isFault(state)&&!state.ack?[legacyTask('ack-fault','Acknowledge fictional buzzer','fault buzzer acknowledge','Local buzzer acknowledgement only; the fault remains.',c.model==='3504'?'access':'none',['mute'],s=>s.ack)]:[]),
+  ...(isFault(state)&&!state.ack?[legacyTask('ack-fault','Acknowledge fictional buzzer','fault buzzer acknowledge','Local buzzer acknowledgement only; all existing sample faults remain.',c.model==='3504'?'access':'none',['mute'],s=>s.ack)]:[]),
+  ...(c.model==='3308'&&isFire(state)&&!state.ack?[legacyTask('ack-fire','Acknowledge fictional fire indication','fire alarm buzzer accept acknowledgement','Local buzzer acknowledgement only. The existing fire-zone LEDs become steady; alarm outputs are not operated.','none',['mute'],s=>s.ack)]:[]),
   ...(state.access?[legacyTask('return-user','Return to general-user practice','exit access return normal user','Return to the general-user training state, keeping the existing fictional condition.','none',[c.model==='3308'?'4':'enter'],s=>!s.access)]:[])
  ];
  return tasks.flatMap(task=>{
@@ -582,7 +602,7 @@ function face6400(s,v){
 export function renderProtec(content,t){
  let state=initialState(t.id),timer;
  const c=config[t.id], docs=t.workflows.map(w=>'<li><strong>'+esc(w.label)+'</strong><p>'+esc(w.description)+'</p><a href="'+esc(w.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Manual p. '+w.pdfPage+'</a></li>').join('');
- content.innerHTML='<div class="nav"><a class="button" href="#builds">← All test builds</a><a class="button" href="../#pack/protec-fire">Open manual pack</a><a class="button" href="../#menus/'+esc(t.id)+'">Menu map →</a></div><p class="eyebrow">EXPERIMENTAL · FIRE · OFFLINE PRACTICE</p><h1>'+esc(t.title)+'</h1><p class="intro">'+esc(t.scope)+'</p><div class="prx-trainer"><section class="fqr-dock prx-guide" aria-label="Panel guidance">'+quickGuideButton+'<div class="fqr-coach" hidden><div aria-live="polite" aria-atomic="true"><small></small><strong></strong></div><button type="button" data-fqr-stop aria-label="End guide">×</button></div></section><div class="prx-panel" aria-label="Interactive fictional panel"></div><div class="prx-instructions"><p class="eyebrow">FINDR ONLY · FICTIONAL ACCESS</p><p>Practice code <kbd>'+esc(c.code)+'</kbd> (not a real panel code). '+(c.model==='6400'?'Use the display options, choose security code, then explore the available report menus. Configuration remains blocked.':c.model==='3308'?'Mute Buzzer works in general-user practice. Enter the fictional code on the number keys for the visual lamp check.':'Use the numbered fascia keys. The fictional code unlocks the visual lamp check and sample acknowledgement.')+'</p><p class="prx-feedback" role="status" aria-live="polite"></p></div><div class="demo"><p class="eyebrow">FINDR SCENARIOS · NO CONNECTION TO REAL EQUIPMENT</p><div class="prx-scenarios">'+examplesFor(t.id).map(k=>'<button type="button" data-prx-key="scenario:'+k+'">'+esc(({normal:'Normal',detector:c.model==='6400'?'Multiple active fires':'Detector fire',mcp:'Manual call point',fault:'Zone / device fault',supply:'Supply fault',test:'Test indication',disabled:'Existing disablement','fire-link-disabled':'Existing fire-link status','fault-link-disabled':'Existing fault-link status','alarm-fault':'Alarm circuit fault','system-fault':'System fault','aux-fault':'Auxiliary supply fault','fire-link-fault':'Fire link fault','repeat-fault':'Repeat panel fault','alarms-disabled':'Existing alarms disabled','programmed-delay':'Existing programmed delay','fire-link-operated':'Existing fire-link operated','alarms-silenced':'Existing alarms silenced','delay-overridden':'Existing delay override record'})[k])+'</button>').join('')+'</div></div></div><section class="scope"><h2>Practice and evidence</h2><p>Experimental front-panel illustration. No hardware, actual codes or outputs; configuration and other unverified functions are not simulated. Always use current manufacturer instructions and authorised procedures on site.</p><ol class="source-list">'+docs+'</ol><p><a href="'+esc(c.source)+'" target="_blank" rel="noopener noreferrer">'+esc(c.edition)+'</a></p></section>';
+ content.innerHTML='<div class="nav"><a class="button" href="#builds">← All test builds</a><a class="button" href="../#pack/protec-fire">Open manual pack</a><a class="button" href="../#menus/'+esc(t.id)+'">Menu map →</a></div><p class="eyebrow">EXPERIMENTAL · FIRE · OFFLINE PRACTICE</p><h1>'+esc(t.title)+'</h1><p class="intro">'+esc(t.scope)+'</p><div class="prx-trainer"><section class="fqr-dock prx-guide" aria-label="Panel guidance">'+quickGuideButton+'<div class="fqr-coach" hidden><div aria-live="polite" aria-atomic="true"><small></small><strong></strong></div><button type="button" data-fqr-stop aria-label="End guide">×</button></div></section><div class="prx-panel" aria-label="Interactive fictional panel"></div><div class="prx-instructions"><p class="eyebrow">FINDR ONLY · FICTIONAL ACCESS</p><p>Practice code <kbd>'+esc(c.code)+'</kbd> (not a real panel code). '+(c.model==='6400'?'Use the display options, choose security code, then explore the available report menus. Configuration remains blocked.':c.model==='3308'?'Mute Buzzer works in general-user practice. Enter the fictional code on the number keys for the visual lamp check.':'Use the numbered fascia keys. The fictional code unlocks the visual lamp check and sample acknowledgement.')+'</p><p class="prx-feedback" role="status" aria-live="polite"></p></div><div class="demo"><p class="eyebrow">FINDR SCENARIOS · NO CONNECTION TO REAL EQUIPMENT</p><div class="prx-scenarios">'+examplesFor(t.id).map(k=>'<button type="button" data-prx-key="scenario:'+k+'">'+esc(({normal:'Normal',detector:c.model==='6400'?'Multiple active fires':'Detector fire',mcp:'Manual call point',fault:'Zone / device fault',supply:'Supply fault',test:'Test indication',disabled:'Existing disablement','fire-link-disabled':'Existing fire-link status','fault-link-disabled':'Existing fault-link status','alarm-fault':'Alarm circuit fault','system-fault':'System fault','aux-fault':'Auxiliary supply fault','fire-link-fault':'Fire link fault','repeat-fault':'Repeat panel fault','alarms-disabled':'Existing alarms disabled','programmed-delay':'Existing programmed delay','fire-link-operated':'Existing fire-link operated','alarms-silenced':'Existing alarms silenced','remote-fire':'Existing remote fire indication','delay-overridden':'Existing delay override record'})[k])+'</button>').join('')+'</div></div></div><section class="scope"><h2>Practice and evidence</h2><p>Experimental front-panel illustration. No hardware, actual codes or outputs; configuration and other unverified functions are not simulated. Always use current manufacturer instructions and authorised procedures on site.</p><ol class="source-list">'+docs+'</ol><p><a href="'+esc(c.source)+'" target="_blank" rel="noopener noreferrer">'+esc(c.edition)+'</a></p></section>';
  const panel=content.querySelector('.prx-panel'),feedback=content.querySelector('.prx-feedback');
  const dock=content.querySelector('.prx-guide'),coach=dock.querySelector('.fqr-coach'),opener=dock.querySelector('[data-quick-guides]');
  let guide=null,guideStep=0;
@@ -608,6 +628,12 @@ export function renderProtec(content,t){
   openQuickGuides({opener,title:t.title,items,placeholder:'Search lamp, event log, fault or device',notice:routes.length?'Choose a task and press each highlighted fascia key. No actual system is operated.':'Written guidance only from this current display.'});
  });
  dock.querySelector('[data-fqr-stop]').addEventListener('click',stopGuide);
+
+ if(c.model!=='6400'){
+   const events=document.createElement('section');events.className='demo prx-successive';
+   events.innerHTML='<p class="eyebrow">FINDR · LOCAL BUZZER AND SUCCESSIVE EVENTS</p><p class="prx-buzzer" role="status"></p><p class="prx-successive-note"></p><div class="prx-scenarios">'+(c.model==='3308'?'<button type="button" data-prx-key="fixture-next-fire">Introduce next sample fire</button>':'')+'<button type="button" data-prx-key="fixture-next-fault">Introduce next sample fault</button></div><p>These are fictional event fixtures, not panel controls or a native event log. The sound is represented visually. Choose another scenario to start fresh.</p>';
+   content.querySelector('.prx-instructions').after(events);
+ }
 
  if(c.model==='3308'){
    const section=document.createElement('div');section.className='demo prx-diagnostic';
@@ -653,6 +679,14 @@ export function renderProtec(content,t){
  function paint(focusKey){
    const v=view(state);panel.innerHTML=c.model==='3308'?face3300(state,v):c.model==='3504'?face3504(state,v):face6400(state,v);
    feedback.textContent=v.title+' · '+(state.ack&&!diagnostic(state)?'Example buzzer acknowledged. ':'')+v.note;
+   if(c.model!=='6400'){
+     const section=content.querySelector('.prx-successive'),safe=!state.lamps&&!diagnostic(state);
+     section.querySelector('.prx-buzzer').textContent='Local buzzer · '+(diagnostic(state)?'Diagnostic snapshot only':v.buzzer);
+     const fire=section.querySelector('[data-prx-key="fixture-next-fire"]');
+     if(fire)fire.disabled=!(safe&&state.scene==='detector'&&state.ack&&!state.additionalFire);
+     section.querySelector('[data-prx-key="fixture-next-fault"]').disabled=!(safe&&state.scene==='fault'&&state.ack&&!state.additionalFault);
+     section.querySelector('.prx-successive-note').textContent=state.additionalFire?'Zone 2 was acknowledged before zone 4 entered the sample.':state.additionalFault?'Zone 3 fault remains, alongside the fictional alarm-circuit fault.':'Select a zone fault'+(c.model==='3308'?' or detector fire':'')+' and acknowledge the sample before introducing a second event.';
+   }
    if(c.model==='3308'){
      const d=diagnostic(state);
      content.querySelectorAll('.prx-diagnostic button').forEach(b=>{b.hidden=b.dataset.prxKey==='preview-diagnostics'?Boolean(d):!d;});

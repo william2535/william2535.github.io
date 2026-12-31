@@ -493,9 +493,9 @@
       "label": "Fire System Normal",
       "kind": "status",
       "order": 25,
-      "simulationStatus": "reference-only",
-      "summary": "General display when there are no active indications requiring attention.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Load the fictional normal display and touch to start; the Power On lamp remains steady. User Controls opens with the practice role retained.",
+      "access": "Fictional read-only emulator practice",
       "aliases": [],
       "sourceRefs": [
         {
@@ -511,9 +511,9 @@
       "label": "Left Indicators",
       "kind": "status",
       "order": 26,
-      "simulationStatus": "reference-only",
-      "summary": "Recognise the fascia fire, fault, disablement and system indicators alongside the touchscreen.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Recognise the left fascia bank and red Fire pulse for the local sample. Panel Tests previews all six left lamps without touching equipment.",
+      "access": "Fictional read-only emulator practice",
       "aliases": [],
       "sourceRefs": [
         {
@@ -529,9 +529,9 @@
       "label": "Right Indicators",
       "kind": "status",
       "order": 27,
-      "simulationStatus": "reference-only",
-      "summary": "Recognise routing, test and power indicators according to installed options.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Recognise the right fascia bank; the green Power On indicator is steady. Panel Tests previews all six right lamps locally.",
+      "access": "Fictional read-only emulator practice",
       "aliases": [],
       "sourceRefs": [
         {
@@ -547,9 +547,9 @@
       "label": "No User Group",
       "kind": "status",
       "order": 28,
-      "simulationStatus": "reference-only",
-      "summary": "Status of the unauthorised viewing context.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "No User Group permits read-only System Information and harmless Panel Tests in the trainer. Other supported menus retain their practice-role gate.",
+      "access": "Fictional read-only emulator practice",
       "aliases": [],
       "sourceRefs": [
         {
@@ -583,9 +583,9 @@
       "label": "Fire condition",
       "kind": "menu",
       "order": 30,
-      "simulationStatus": "reference-only",
-      "summary": "Alarm display with distinct indication and control areas. This is not the historic log.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Load a single fictional current fire and read the zone/location. More Details opens a representative point identity view; Back preserves the active indication. No alarm operation is provided.",
+      "access": "Fictional read-only emulator practice",
       "aliases": [],
       "sourceRefs": [
         {
@@ -673,9 +673,9 @@
       "label": "Logout",
       "kind": "reference",
       "order": 35,
-      "simulationStatus": "reference-only",
-      "summary": "Label for leaving the authorised view.",
-      "access": "Operator reference",
+      "simulationStatus": "implemented",
+      "summary": "Logout from simulated Level 2 User Controls returns to the No User Group view without changing the sample alarm or history.",
+      "access": "Fictional read-only emulator practice",
       "aliases": [],
       "sourceRefs": [
         {
@@ -1279,12 +1279,13 @@
       "Disablement categories and test status",
       "Clock, interface settings and panel test categories",
       "Set Date & Time · temporary local practice",
-      "Panel Tests and GUI brightness · temporary local visual practice"
+      "Panel Tests and GUI brightness · temporary local visual practice",
+      "Normal/current fire display, location details, local indicator bank and No User Group information/logout"
     ],
     "excludedAreas": [
       "Live operations, credentials, external configuration tools and installation-specific I/O settings."
     ],
-    "confidence": "Manufacturer manuals and simulator verified. No physical-panel verification.",
+    "confidence": "Operation manual Rev.01 printed 1–2, 4–6 and 11 supports the normal/fire screens, role label, More Details and indicators. The detailed point layout is representative; no physical-panel verification.",
     "hardwareVerified": false
   },
   "gaps": [
@@ -1296,6 +1297,16 @@
       "neededEvidence": "Exact-version screenshots or manual details.",
       "affectedNodeIds": [
         "event-options"
+      ]
+    },
+    {
+      "id": "current-fire-detail-fields",
+      "title": "Exact current fire detail screen",
+      "question": "Which precise field captions and positions appear after More Details on this firmware?",
+      "reason": "Rev.01 shows the current fire location and More Details control but not the resulting detail form. The trainer uses a representative point identity record.",
+      "neededEvidence": "Manufacturer screenshot for the exact firmware detail screen.",
+      "affectedNodeIds": [
+        "fire-condition"
       ]
     }
   ]

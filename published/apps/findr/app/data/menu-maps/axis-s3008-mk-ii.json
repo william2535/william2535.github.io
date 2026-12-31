@@ -3,7 +3,7 @@
   "profileId": "axis-s3008-mk-ii",
   "title": "AXIS S3008 Mk II · Camera Station Edge",
   "baseline": "T10074276 · Camera Station Edge User Manual, 2510",
-  "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
+  "scope": "AXIS S3008 Mk II Camera Station Edge web app, fictional authorised operator. Generated sample scenes and diagnostics only.",
   "panelModels": [
     "AXIS S3008 Mk II · Camera Station Edge"
   ],
@@ -22,37 +22,129 @@
     "style": "labelled",
     "explanation": "Follow the documented menu labels and key actions.",
     "examples": [],
-    "caveats": []
+    "caveats": [
+      "Fixed day/time selections and local generated scenes are FINDR adaptations.",
+      "The source distinguishes Operator playback from Viewer live-only access (p. 8)."
+    ]
   },
   "navigation": [
     {
-      "keys": "Timeline / recording navigation",
-      "action": "Browse the supported options or sample records."
+      "keys": "Video operation → Cameras",
+      "action": "Select a fictional camera in the resource list."
     },
     {
-      "keys": "Playback controls",
-      "action": "Open the supported option."
+      "keys": "Camera context menu → Stream details",
+      "action": "Read the illustrative diagnostic fields; close returns to that camera."
     },
     {
-      "keys": "Video operation",
-      "action": "Return from the current menu."
+      "keys": "Go to playback → date → timeline/transport",
+      "action": "Review the selected camera’s generated recordings; overview returns to Video operation."
     }
   ],
   "nodes": [
+    {
+      "id": "video-operation",
+      "parentId": null,
+      "label": "Video operation",
+      "kind": "menu",
+      "order": 1,
+      "summary": "Preselected fictional camera preview (no live video).",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised operator · offline fictional practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 25,
+          "printedPage": "25"
+        }
+      ]
+    },
+    {
+      "id": "cameras",
+      "parentId": "video-operation",
+      "label": "Cameras",
+      "kind": "selection",
+      "order": 1,
+      "summary": "Select Loading bay or Workshop, each with a distinct scene and timeline.",
+      "aliases": [
+        "camera list"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Authorised operator · offline fictional practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 25,
+          "printedPage": "25"
+        }
+      ]
+    },
+    {
+      "id": "context-menu",
+      "parentId": "video-operation",
+      "label": "Camera context menu",
+      "kind": "menu",
+      "order": 2,
+      "summary": "Open the context menu in the sample camera view.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Authorised operator · offline fictional practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": "29"
+        }
+      ]
+    },
+    {
+      "id": "stream-details",
+      "parentId": "context-menu",
+      "label": "Stream details",
+      "kind": "status",
+      "order": 1,
+      "summary": "View the selected fictional codec, resolution, transport and audio fields; close returns to camera.",
+      "aliases": [
+        "codec",
+        "resolution",
+        "stream diagnostics"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Authorised operator · offline fictional practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 28,
+          "printedPage": "28"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 29,
+          "printedPage": "29"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 30,
+          "printedPage": "30"
+        }
+      ]
+    },
     {
       "id": "playback",
       "parentId": null,
       "label": "Playback",
       "kind": "menu",
-      "order": 1,
+      "order": 2,
       "summary": "Use Camera Station Edge, not the recorder’s front panel. The trainer uses generated sample footage.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Viewer · offline practice",
+      "access": "Authorised operator · offline fictional practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 32
+          "pdfPage": 32,
+          "printedPage": "32"
         }
       ]
     },
@@ -65,11 +157,12 @@
       "summary": "Compare the continuous and motion colours and a sample period without a recording.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Viewer · offline practice",
+      "access": "Authorised operator · offline fictional practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 32
+          "pdfPage": 32,
+          "printedPage": "32"
         }
       ]
     },
@@ -82,11 +175,50 @@
       "summary": "Review the next recording, then pause and step through the sample.",
       "aliases": [],
       "simulationStatus": "implemented",
-      "access": "Viewer · offline practice",
+      "access": "Authorised operator · offline fictional practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 32
+          "pdfPage": 32,
+          "printedPage": "32"
+        }
+      ]
+    },
+    {
+      "id": "calendar",
+      "parentId": "playback",
+      "label": "Calendar date",
+      "kind": "selection",
+      "order": 4,
+      "summary": "Choose 14 or 15 September from the two fixture dates; availability differs by camera.",
+      "aliases": [
+        "date"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Authorised operator · offline fictional practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32,
+          "printedPage": "32"
+        }
+      ]
+    },
+    {
+      "id": "split-view-playback",
+      "parentId": "playback",
+      "label": "Synced split views",
+      "kind": "reference",
+      "order": 5,
+      "summary": "Multi-camera synced playback is documented but not represented in this single-camera practice.",
+      "aliases": [],
+      "simulationStatus": "reference-only",
+      "access": "Authorised operator · offline fictional practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 32,
+          "printedPage": "32"
         }
       ]
     }
@@ -94,14 +226,20 @@
   "coverage": {
     "strategy": "Index only the routes supported and confirmed for this model.",
     "mappedAreas": [
+      "Video operation",
+      "Cameras",
+      "Stream details",
       "Playback",
+      "Calendar date",
       "Recording timeline",
       "Recording controls"
     ],
     "excludedAreas": [
-      "Unverified variants and functions outside this fictional practice scope."
+      "Real live video, cloud, account or device management, access control, exports, synced split views and other unsupported features."
     ],
     "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
   },
-  "gaps": []
+  "gaps": [
+    "Synced split views (p. 32) reference only; cloud playback and device management not simulated."
+  ]
 }

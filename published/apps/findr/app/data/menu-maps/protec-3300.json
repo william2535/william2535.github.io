@@ -264,7 +264,7 @@
       "label": "General Fire",
       "kind": "status",
       "order": 11,
-      "summary": "Common fire lamp together with a zone fire indicator.",
+      "summary": "Common fire lamp can accompany a local zone indication or a separate pre-recorded remote fire example without a local zone.",
       "aliases": [],
       "simulationStatus": "implemented",
       "access": "General user · recognition practice",
@@ -1245,6 +1245,76 @@
           "sourceId": "user",
           "pdfPage": 23,
           "printedPage": "23"
+        }
+      ]
+    },
+    {
+      "id": "successive-fires",
+      "parentId": "indications",
+      "label": "Successive local sample fire events",
+      "kind": "status",
+      "order": 64,
+      "summary": "The first sample zone fire remains steady after acceptance; a distinct second fictional zone flashes and the visual buzzer returns. Local simulated acknowledgment only.",
+      "aliases": [
+        "new zone alarm",
+        "second fire",
+        "buzzer"
+      ],
+      "simulationStatus": "implemented",
+      "access": "General user · fictional event fixture",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "11"
+        },
+        {
+          "sourceId": "user",
+          "pdfPage": 14,
+          "printedPage": "14"
+        }
+      ]
+    },
+    {
+      "id": "remote-fire",
+      "parentId": "indications",
+      "label": "Remote fire indication recognition",
+      "kind": "status",
+      "order": 65,
+      "summary": "General Fire may be present without a local zone indication. A pre-recorded sample represents this; no remote input or outputs are operated.",
+      "aliases": [
+        "remote alarm",
+        "general fire no zone"
+      ],
+      "simulationStatus": "implemented",
+      "access": "General user · fictional recognition",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 11,
+          "printedPage": "11"
+        }
+      ]
+    },
+    {
+      "id": "successive-faults",
+      "parentId": "indications",
+      "label": "Successive local sample fault events",
+      "kind": "status",
+      "order": 66,
+      "summary": "A separate fictional circuit fault appears after the first zone fault is acknowledged. The zone fault remains flashing, the new fault is visible and the local visual buzzer returns.",
+      "aliases": [
+        "new fault",
+        "second fault",
+        "buzzer"
+      ],
+      "simulationStatus": "implemented",
+      "access": "General user · fictional event fixture",
+      "sourceRefs": [
+        {
+          "sourceId": "user",
+          "pdfPage": 12,
+          "printedPage": "12"
         }
       ]
     }

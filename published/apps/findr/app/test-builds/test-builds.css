@@ -414,6 +414,13 @@ button.cfp-key:focus-visible{outline:2px solid #fff1ab;outline-offset:1px}
 .haes-icon-row>div{display:grid;justify-items:center;align-items:center;box-sizing:border-box;padding:2px 3px;border:1px solid transparent}
 .haes-icon-row svg{width:1.3em;height:1.3em;fill:currentColor}
 .haes-lcd .haes-selected{background:#132b58;color:#fff;border:1px solid #fff;outline:1px solid #132b58;border-radius:2px;font-weight:bold}
+/* Keep the real-style fascia while mirroring the tiny LCD at readable size. */
+.haes-readable{width:min(100%,40rem);box-sizing:border-box;margin:.65rem auto;padding:.55rem;border:1px solid #274c79;border-radius:7px;background:#101e31;color:#eef4ff}
+.haes-readable>p{margin:0 0 .4rem;font-size:.7rem;color:#acc7ec}
+.haes-readable [data-haes-readable]>strong{display:block;background:#dceaff;color:#172b4e;border-radius:3px;padding:.25rem .4rem}
+.haes-readable [data-haes-readable]>div{padding:.35rem;line-height:1.35;font-size:.85rem;overflow-wrap:anywhere}
+.haes-readable .haes-selected{background:#426eb2;color:#fff;border:1px solid #e4eeff;border-radius:3px;font-weight:700}
+
 .haes-controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;text-align:center;align-items:start}
 .haes-controls>span,.haes-controls>div{display:grid;justify-items:center;gap:2px;min-width:0;overflow-wrap:anywhere}
 .haes-controls i,.haes-controls button,.haes-nav button{display:grid;place-content:center;min-height:0;aspect-ratio:1;width:100%;
@@ -2914,6 +2921,34 @@ button.iq145-tab{cursor:pointer;touch-action:manipulation}
 .tak168-lock{display:block;margin:.27rem auto;width:.48rem;height:.48rem;border:2px solid #52615a;background:#bbc1b8;border-radius:50%}
 .tak168-bank{width:63%;height:clamp(18px,6.5vw,43px);margin:auto;border:2px solid #506466;border-radius:4px;background:radial-gradient(#9ba7a5 20%,#2e3939 28%) 0 0/7px 7px}
 .tak168-logo{display:block;margin:.3rem 0 0;text-align:center;color:#21302d;font:850 clamp(.52rem,1.66vw,.84rem)/1 system-ui}
+/* Taktis: native-style 6+6 visual indicator bank. Text status is available on
+   the simulated touchscreen; tiny fascia dots are decorative on phones. */
+.tak168-side{display:grid;grid-template-rows:repeat(6,minmax(0,1fr));gap:2px;padding:2px;background:#aab5b2;align-items:stretch}
+.tak168-side>span{display:grid;place-items:center;min-height:7px;border:1px solid #50666a;background:#c2cbcc;border-radius:2px}
+.tak168-side i{display:block;width:clamp(3px,1.3vw,9px);aspect-ratio:1;border-radius:50%;background:#414c50;border:1px solid #293c40}
+.tak168-case:has(.tak168-ui[data-condition]) [data-tak-led="power"] i{background:#42de64;box-shadow:0 0 4px #2acf52}
+.tak168-case:has(.tak168-ui[data-condition="fire"]) [data-tak-led="fire"] i{background:#ff4b44;box-shadow:0 0 5px #e64b44;animation:tak168-lamp-pulse 1.1s steps(2,jump-none) infinite}
+.tak168-case:has(.tak168-ui:is([data-visual="leds"],[data-visual="buzzer"])) .tak168-side i{animation:none;background:#eab734;box-shadow:0 0 4px #eab734}
+.tak168-case:has(.tak168-ui:is([data-visual="leds"],[data-visual="buzzer"])) :is([data-tak-led="fire"],[data-tak-led="protect"],[data-tak-led="routing"]) i{background:#ff4b44;box-shadow:0 0 4px #e64b44}
+.tak168-case:has(.tak168-ui:is([data-visual="leds"],[data-visual="buzzer"])) [data-tak-led="power"] i{background:#42de64;box-shadow:0 0 4px #2acf52}
+@keyframes tak168-lamp-pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.tak168-case:has(.tak168-ui[data-condition="fire"]) [data-tak-led="fire"] i{animation:none}}
+.tak168-status{font-size:clamp(.62rem,1.6vw,.85rem);color:#344b57;overflow-wrap:anywhere}
+.tak168-active-event{background:#ffe2e1;border:2px solid #b42d32;border-radius:4px;padding:.4em;color:#5e2121;margin:.3rem 0;overflow-wrap:anywhere}
+.tak168-active-event button{background:#a92b30;color:#fff;border-color:#6c2024}
+.tak168-tabs .tak168-active-fire{background:linear-gradient(#efb9b8,#b73238);color:#fff;font-weight:800}
+.tak168-normal{padding:.35rem;color:#fff;background:linear-gradient(150deg,#4077ba,#174c84);border-radius:4px}
+.tak168-normal button{width:100%;margin-block:.4rem}
+.tak168-scenarios{margin:.65rem auto;width:min(100%,40rem)}
+/* A touch target and type scale that remain usable on narrow phones. */
+.tak168-ui{font-size:clamp(.75rem,2.7vw,.9rem)}
+.tak168-work button,.tak168-event button{min-height:40px}
+.tak168-bottom select{min-height:32px}
+.tak168-active-event dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;margin:.45rem 0}
+.tak168-active-event dt{color:#733333}
+.tak168-active-event dd{margin:0;overflow-wrap:anywhere}
+
+
 
 /* Notifier INSPIRE E10 portrait touchscreen in grey housing. */
 .insp169-box{box-sizing:border-box;width:min(100%,32rem);margin:auto;padding:clamp(.55rem,2vw,1.1rem);border:2px solid #737c7e;border-right-color:#3a4144;border-bottom-color:#414c51;border-radius:6px;background:linear-gradient(115deg,#999d9b,#6b7377);box-shadow:0 8px 21px #0008}
@@ -3146,3 +3181,30 @@ button.iq145-tab{cursor:pointer;touch-action:manipulation}
 .zeta114-cabinet[data-indicator-preview=true] .zeta114-ledbank i{background:#e6b255;color:#251a05;border-color:#ffe2a2}
 .nittan126-case[data-indicator-preview=true] .nittan126-zones i{background:#e24d44;box-shadow:0 0 3px #e24d44}
 .findr-touch-indicator-preview{border:1px solid #b4c9cb;background:#f2fbfb;padding:.65rem;margin:0;color:#193d43}
+
+/* S3008 Mk II Camera Station Edge and Dahua 8-channel local practice extensions. */
+.axis130-camera-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:5px 6px;border-bottom:1px solid #3c4650}
+.axis130-details{padding:9px;display:grid;gap:8px;background:#27343e;border-bottom:1px solid #536272;min-width:0}
+.axis130-details dl,.dahua113-report{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px 8px;margin:0;align-items:start}
+.axis130-details dd,.dahua113-report dd{margin:0;overflow-wrap:anywhere;text-align:right;font-weight:700}
+.axis130-details dt,.dahua113-report dt{color:#c8d2dc;overflow-wrap:anywhere}
+.axis130-case button:disabled{opacity:.55;cursor:default}
+.axis130-nav span{min-width:0;overflow-wrap:anywhere}
+.dahua113-report,.dahua113-bps{padding:.55rem;background:#252a32;border:1px solid #45526a;border-radius:.3rem;font-size:.78rem}
+.dahua113-bps div{display:grid;grid-template-columns:2rem minmax(0,1fr) minmax(0,.8fr);gap:.35rem;padding:.4rem .15rem;border-bottom:1px solid #394454;overflow-wrap:anywhere}
+.dahua113-bps div:last-child{border-bottom:none}
+.dahua113-source,.dahua113-playstatus{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem;padding:.35rem;background:#303945;border-radius:.25rem;font-size:.73rem}
+.dahua113-source small{color:#c4cedc}
+.dahua113-preview{position:relative;display:grid;place-items:center;aspect-ratio:16/9;min-width:0;overflow:hidden;background:#0b1116;border:1px solid #45526a}
+.dahua113-preview svg{position:absolute;inset:0;width:100%;height:100%}
+.dahua113-preview span{z-index:1;max-width:90%;text-align:center;border-radius:.25rem;background:#101820d9;color:#fff;padding:.3rem .5rem;font-size:.75rem}
+.dahua113-transport,.dahua113-playfilters,.dahua113-pbselect{display:grid;gap:.3rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+.dahua113-transport button,.dahua113-playfilters button,.dahua113-pbselect button{min-width:0;padding:.25rem;font-size:.76rem;overflow-wrap:anywhere}
+.dahua113-pbselect strong{grid-column:1/-1;font-size:.72rem;color:#d1dbea}
+.dahua113-timebar{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:1px}
+.dahua113-timebar button{min-width:0;padding:0;font-size:.62rem;border-radius:2px}
+.dahua113-timebar .general,.dahua113-playfilters .general[aria-pressed=true]{background:#236844}
+.dahua113-timebar .alarm,.dahua113-playfilters .alarm[aria-pressed=true]{background:#9e333c}
+.dahua113-timebar .motion,.dahua113-playfilters .motion[aria-pressed=true]{background:#8b6617;color:#fff}
+.dahua113-timebar .gap{background:repeating-linear-gradient(-45deg,#35404d,#35404d 3px,#242b33 3px,#242b33 6px)}
+.dahua113-playfilters button[aria-pressed=true],.dahua113-pbselect button[aria-pressed=true],.dahua113-timebar button[aria-current=true]{border-color:#82c8ff;box-shadow:inset 0 0 0 1px #82c8ff}

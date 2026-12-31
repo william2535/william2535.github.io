@@ -1,15 +1,15 @@
 import {register} from "../practice-labels.mjs";
-import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.91';
+import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.92';
 import {withNativePracticeAccess,nativeAccessLines} from './native-practice-access.mjs';
 import {openReport,reportFor} from '../main-menu-paths.mjs';
 import {mountMx5MenuFinder,mx5FinderButton} from './mx5-menu-finder.mjs?findr_release=0.46.94';
 import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../virtual-sites.mjs?findr_release=0.46.93';
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
-import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.91';
+import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.92';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {renderProtec,protecTrainers} from './protec-legacy.mjs?findr_release=0.47.87';
+import {renderProtec,protecTrainers} from './protec-legacy.mjs?findr_release=0.47.92';
 import {renderVigilonPlus} from './gent-vigilon-plus.mjs?findr_release=0.47.87';
-import {trainers} from './registry.mjs?findr_release=0.47.91';
+import {trainers} from './registry.mjs?findr_release=0.47.92';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -449,7 +449,7 @@ function haesFascia(){
       </div></div>
       <span class="haes-brand">HAES</span>
     </div>
-  </div><ul class="leds" role="list" aria-label="Simulated indicator states"></ul>`;
+  </div><div class="haes-readable" aria-hidden="true"><p>Display · enlarged for practice</p><div data-haes-readable></div></div><ul class="leds" role="list" aria-label="Simulated indicator states"></ul>`;
 }
 function haesScreen(screen){
   const icon={
@@ -1739,9 +1739,9 @@ function axis130Fascia(){
 function axis130Screen(s){
   const key=(id,label,aria=label,attrs='')=>`<button type="button" data-key="${id}" aria-label="${esc(aria)}" ${attrs}>${label}</button>`;
   const playback=s.screen==='playback';
-  const empty=s.day==='15'?'aria-disabled="true"':'';
+  const empty=!s.segments.length?'disabled':'';
   const selected=(v)=>`aria-pressed="${v}"`;
-  const scene=!playback||s.clip?`<svg class="axis130-scene" viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  const scene=(!playback||s.clip)&&s.camera==='office'?`<svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="180" fill="#adafae"/><path d="M0 92H400V180H0Z" fill="#697778"/><path d="M0 0L75 38v77L0 145Z" fill="#879ca4"/><rect x="189" y="21" width="170" height="87" fill="#3d535e"/><path d="M205 29v78m50-78v78m50-78v78" stroke="#8aabae" stroke-width="4"/><rect x="42" y="66" width="125" height="35" rx="3" fill="#b68d62"/><path d="M50 99v29m110-29v29" stroke="#46555d" stroke-width="6"/>${s.clip?.type==='Motion'?`<g transform="translate(${Math.round((s.time-10)*35)} 0)"><rect x="65" y="112" width="43" height="28" rx="3" fill="#a88655"/><circle cx="74" cy="141" r="4" fill="#303236"/><circle cx="100" cy="141" r="4" fill="#303236"/></g>`:''}</svg>`:!playback||s.clip?`<svg class="axis130-scene" viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <rect width="400" height="180" fill="#9cbbc9"/><path d="M0 62l95-40H250v158H0z" fill="#aab2b4"/><path d="M0 149l205-36 195 32v35H0z" fill="#68787c"/>
     <path d="M22 57v78M92 27v97M114 24v95" stroke="#808e94" stroke-width="4"/><rect x="150" y="45" width="83" height="98" fill="#48545b"/>
     <path d="M157 56h68m-68 11h68m-68 11h68m-68 11h68m-68 11h68" stroke="#72838d" stroke-width="3"/>
@@ -1753,16 +1753,20 @@ function axis130Screen(s){
     const clip=s.segments.find(c=>x>=c.from&&x<c.to);
     const type=clip?.type||'No recording';
     const active=Math.floor(s.time/2)*2===x;
-    return key('seek-'+x,String(x).padStart(2,'0'),`Second ${x}: ${type}`,`class="axis130-seek ${clip?clip.type.toLowerCase():'gap'}" ${active?'aria-current="true"':''} ${s.day==='15'?'aria-disabled="true"':''}`);
+    return key('seek-'+x,String(x).padStart(2,'0'),`Second ${x}: ${type}`,`class="axis130-seek ${clip?clip.type.toLowerCase():'gap'}" ${active?'aria-current="true"':''} ${!s.segments.length?'disabled':''}`);
   }).join('');
   return `<div class="axis130-top"><strong>AXIS Camera Station Edge</strong><span>FINDR DEMO</span></div>
-   <div class="axis130-nav"><span>Video operation</span>${playback?key('overview','Back to overview'):key('playback','Go to playback')}</div>
+   <div class="axis130-nav"><span>Video operation · ${esc(s.cameraInfo.name)}</span>${playback?key('overview','Back to overview'):key('playback','Go to playback')}</div>
+   ${!playback?`<div class="axis130-nav">${key('cameras','Cameras','Cameras',`aria-expanded="${s.cameraListOpen}"`)}${key('context','⋯','Camera context menu',`aria-expanded="${s.context}"`)}</div>
+   ${s.cameraListOpen?`<div class="axis130-camera-list" aria-label="Sample cameras">${s.cameras.map(c=>key('camera-'+c.id,esc(c.name),c.name,selected(c.id===s.camera))).join('')}</div>`:''}
+   ${s.context?`<div class="axis130-nav">${key('stream-details','Stream details')}</div>`:''}`:''}
+   ${!playback&&s.details?`<div class="axis130-details" aria-label="Fictional stream details"><strong>Stream details · ${esc(s.cameraInfo.name)}</strong><dl>${[['Codec',s.cameraInfo.codec],['Resolution',s.cameraInfo.resolution],['Transport protocol',s.cameraInfo.protocol],['Audio',s.cameraInfo.audio]].map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><small>Fictional values · no live stream</small>${key('close-stream-details','Close')}</div>`:''}
    ${playback?`<div class="axis130-date" role="group" aria-label="Recording date"><small>September</small>${key('date-14','14','14 September',selected(s.day==='14'))}${key('date-15','15','15 September',selected(s.day==='15'))}</div>`:''}
-   <div class="axis130-video">${scene}<div class="axis130-scene-name">${s.clip&&playback?esc(s.clip.title):!playback?'Sample loading bay':s.day==='15'?'No sample recordings':'No recording at this time'}</div></div>
+   <div class="axis130-video">${scene}<div class="axis130-scene-name">${s.clip&&playback?esc(s.clip.title):!playback?'Illustrated '+esc(s.cameraInfo.name):!s.segments.length?'No sample recordings':'No recording at this time'}</div></div>
    ${playback?`<div class="axis130-playstatus"><span><i aria-hidden="true"></i>${esc(s.title)}</span><time>${s.timeLabel}</time></div>
      <div class="axis130-transport" role="group" aria-label="Playback controls">
        ${key('previous','‹‹','Jump to previous recording',empty)}${key('step-back','−0.5','Skip 0.5 seconds backward',empty)}
-       ${key('toggle',s.playing?'Pause':'Play',s.playing?'Pause recording':'Play recording',s.day==='15'?'aria-disabled="true"':'')}${key('step-forward','+0.5','Skip 0.5 seconds forward',empty)}${key('next','››','Jump to next recording',empty)}
+       ${key('toggle',s.playing?'Pause':'Play',s.playing?'Pause recording':'Play recording',!s.segments.length?'disabled':'')}${key('step-forward','+0.5','Skip 0.5 seconds forward',empty)}${key('next','››','Jump to next recording',empty)}
      </div>
      <div class="axis130-track" role="group" aria-label="Sample recording timeline">${timeline}</div>
      <div class="axis130-legend"><span><i class="continuous"></i>Continuous</span><span><i class="motion"></i>Motion</span><span><i class="gap"></i>No recording</span></div>
@@ -2088,13 +2092,35 @@ function dahua113Fascia(t){
 function dahua113Screen(s,v){
   const b=(k,l,attrs='')=>`<button type="button" data-key="${k}" ${attrs}>${esc(l)}</button>`;
   const head=`<header><strong tabindex="-1" data-dahua113-heading>${esc(v.title)}</strong><small>Offline training</small></header>`;
-  if(s.page==='home')return head+`<div class="dahua113-nav">${b('maintenance','Maintenance')}</div>`;
-  if(s.page==='maintenance')return head+`<div class="dahua113-nav">${b('home','Main Menu')}${b('log','Log')}</div>`;
+  if(s.page==='home')return head+`<div class="dahua113-nav">${b('maintenance','Maintenance')}${b('playback','Playback')}</div>`;
+  if(s.page==='maintenance')return head+`<div class="dahua113-nav">${b('home','Main Menu')}${b('log','Log')}${b('system-info','System Info')}</div>`;
+  const returnNav=`<div class="dahua113-nav">${b('back','Back')}${b('home','Main Menu')}</div>`;
+  if(s.page==='system-info')return head+returnNav+`<div class="dahua113-nav">${[['version','Version'],['disk','Disk'],['record','Record'],['bps','BPS']].map(([key,label])=>b(key,label)).join('')}</div>`;
+  if(v.report){
+    if(s.page==='bps')return head+returnNav+`<div class="dahua113-bps" role="table" aria-label="Fictional video bitrates"><div role="row"><b>CH</b><b>Resolution</b><b>Video kb/s</b></div>${v.report.map(row=>`<div role="row">${row.map(value=>`<span role="cell">${esc(value)}</span>`).join('')}</div>`).join('')}</div><small>Generated values only, no connected cameras.</small>`;
+    return head+returnNav+`<dl class="dahua113-report">${v.report.map(([name,value])=>`<dt>${esc(name)}</dt><dd>${esc(value)}</dd>`).join('')}</dl><small>Fictional read-only information.</small>`;
+  }
+  if(s.page==='playback'){
+    const has=s.started&&v.clip, scene=has?`<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="170" fill="#8caaaf"/><path d="M0 55L90 18H267V170H0Z" fill="#a0a8a8"/><path d="M0 135L200 102L400 130V170H0Z" fill="#657474"/><rect x="140" y="48" width="99" height="87" fill="${s.channel===1?'#49555c':'#858166'}"/><path d="M150 59h80m-80 11h80m-80 11h80m-80 11h80m-80 11h80" stroke="#bcc6c5" stroke-width="3"/>${v.clip.type!=='general'?`<g transform="translate(${Math.round((s.time-v.clip.from)*40)} 0)"><rect x="77" y="115" width="38" height="26" fill="#d4ad63"/><circle cx="85" cy="146" r="4" fill="#222"/><circle cx="108" cy="146" r="4" fill="#222"/></g>`:''}</svg>`:'';
+    const timeBar=Array.from({length:8},(_,i)=>i*2).map(x=>{
+      const clip=v.segments.find(r=>x>=r.from&&x<r.to);
+      return b('seek-'+x,String(x).padStart(2,'0'),`class="dahua113-seek ${clip?clip.type:'gap'}" aria-label="Second ${x}: ${clip?clip.type:'no recording'}" ${Math.floor(s.time/2)*2===x?'aria-current="true"':''}`);
+    }).join('');
+    const disabled=!v.segments.length?'disabled':'';
+    return head+returnNav+`<div class="dahua113-source">From R/W Disk · Record <small>Local fictional sample</small></div>
+      <div class="dahua113-preview">${scene}<span>${has?esc(v.clip.title):s.started?esc(v.lines[0]):v.segments.length?'Select a coloured segment':'No matching sample recordings'}</span></div>
+      <div class="dahua113-playstatus"><span>${esc(v.status)} · CH ${s.channel}</span><time>${esc(v.timeLabel)}</time><span>${s.speed}×</span></div>
+      <div class="dahua113-transport" aria-label="Playback controls">${b('toggle',s.playing?'Pause':'Play',disabled)}${b('stop','Stop')}${b('frame-prev','‹ Frame',s.playing||!s.started||!v.clip?'disabled':'')}${b('frame-next','Frame ›',s.playing||!s.started||!v.clip?'disabled':'')}${b('slow','Slow',disabled)}${b('fast','Fast',disabled)}</div>
+      <div class="dahua113-timebar" aria-label="Sample time bar">${timeBar}</div>
+      <div class="dahua113-playfilters" role="group" aria-label="Record type">${b('record-type-all','All',`aria-pressed="${s.filters.length===v.recordTypes.length}"`)}${v.recordTypes.map(([id,label])=>b('record-type-'+id,label,`aria-pressed="${s.filters.includes(id)}" class="${id}"`)).join('')}</div>
+      <div class="dahua113-pbselect" aria-label="Calendar"><strong>September · sample days</strong>${['14','15'].map(day=>b('date-'+day,day+' Sep',`aria-pressed="${s.day===day}"`)).join('')}</div>
+      <div class="dahua113-pbselect" aria-label="Camera Name"><strong>Camera Name · single-channel practice</strong>${v.channels.map(c=>b('channel-'+c.id,'D'+c.id+' '+c.label,`aria-pressed="${s.channel===c.id}"`)).join('')}</div><small>Grey gaps have no sample. 4 fps illustrated preview.</small>`;
+  }
   const select=(f,pairs)=>`<label>${f==='type'?'Type':'Period'}<select aria-label="${f==='type'?'Type':'Period'}" data-dahua113-field="${f}">${pairs.map(([id,label])=>`<option value="${id}" ${s.draft[f]===id?'selected':''}>${esc(label)}</option>`).join('')}</select></label>`;
   const results=v.rows.length?`<div class="dahua113-rows" role="group" aria-label="Log results"><div class="dahua113-columns" aria-hidden="true"><span>#</span><span>Time</span><span>Type</span></div>${v.rows.map((r,i)=>`<button type="button" data-key="row-${r.id}" aria-pressed="${s.selected===r.id}" ${s.selected===r.id?'aria-current="true"':''}><span>${i+1}</span><span>${esc(r.at)}</span><span>${esc(r.typeName)}</span></button>`).join('')}</div>`:`<p role="status">${esc(v.lines[0])}</p>`;
   const index=v.rows.findIndex(r=>r.id===s.selected);
   const details=s.detail&&v.focus?`<section class="dahua113-details" aria-label="Log details"><strong>Log details</strong><p>${esc(v.focus.at)} · ${esc(v.focus.typeName)}</p><p>${esc(v.focus.what)}</p><div class="dahua113-nav">${b('previous','Previous',index<=0?'disabled':'')}${b('next','Next',index===v.rows.length-1?'disabled':'')}${b('close-details','Close details')}</div></section>`:'';
-  return head+`<div class="dahua113-nav">${b('home','Main Menu')}</div><div class="dahua113-filters">${select('type',v.types)}${select('period',v.periods)}${b('search','Search')}</div>${results}<div class="dahua113-nav">${b('details','Details',v.focus?'':'disabled')}</div>${details}`;
+  return head+returnNav+`<div class="dahua113-filters">${select('type',v.types)}${select('period',v.periods)}${b('search','Search')}</div>${results}<div class="dahua113-nav">${b('details','Details',v.focus?'':'disabled')}</div>${details}`;
 }
 
 function fc112Fascia(){
@@ -2805,7 +2831,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
         <li><b>User → Zone Options:</b> choose one fictional zone, highlight Testing and change it on or off. Disabled stays read-only.</li>
         <li><b>Engineer → Program Address Data:</b> use Snum to allocate or deallocate the one logged demo spare. Confirm the demo save. Other addresses and loop scanning are recognition only.</li>
         <li><b>View-only options:</b> browse faults, disablement status, alarm count and the two logs. Standard menu Test Indications previews the lights. Engineer practice has five local loop data pages, three diagnostic reports and panel-details placeholders; counter resets remain blocked.</li>
-        <li><b>Fire overview:</b> view the first and latest zone and use Enter to browse the sample addresses.</li>
+        <li><b>Fire overview:</b> view first/latest zones. Enter opens current details; Left/Right browses devices, Up/Down rotates zone, device text and time. The overview returns after 30 seconds without panel interaction.</li>
         <li><a href="https://www.protec.co.uk/wp-content/uploads/2025/05/The-6100-Addressable-Solution.pdf#page=21" target="_blank" rel="noopener noreferrer">UK fascia showcase</a> and <a href="https://www.youtube.com/watch?v=5RPgIRPHxSE" target="_blank" rel="noopener noreferrer">Bosch Polska bench demo</a> confirm appearance. Issue 5 defines the UK user menu; the demo does not simulate codes or system controls.</li>
       </ul></details>` : ''}
       ${d20 ? `<details class="mx-map" open><summary>Dimension DX1e-20S menu map and evidence</summary><ul class="mx-tree"><li><b>Level 2 → 2: Test → 3: Zones.</b> Set up the fictional zone with arrows and ✓. To clear, select Stop All Zone Tests and confirm with ✓.</li>
@@ -2887,8 +2913,9 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
         <li><b>Engineer → Config Panel → Learn:</b> recognition only, because the documented function is a whole-panel learn. Individual add/remove is not implemented.</li>
         <li><a href="https://www.youtube.com/watch?v=uRo3Rklrun0" target="_blank" rel="noopener noreferrer">Haes Esprit addressable training video</a> is supplementary to the exact Apollo Issue 1.2 manual.</li>
         <li><b>Open report demo → Report → History</b> shows fictional records. Up and Down move the highlight. Enter shows the selected timestamp.</li>
-        <li><b>Report → Events → Fault</b> shows the current sample fault count and entries.</li>
-        <li><b>Report → Versions</b> and <b>Report → Counter</b> show sample readings only. Other labels are for recognition.</li>
+        <li><b>Report → Events:</b> read all five current category reports and their sample totals. Return or Enter takes you to Main Menu.</li>
+        <li><b>Report → Status:</b> read Loop, Device, PSU Card and Battery. Select a fictional device and Enter to compare condition fields. Return takes you to Status. Exact protocol type/subtype numbers and PSU screen captions remain unverified.</li>
+        <li><b>Report → Versions</b> and <b>Report → Counter</b> show sample readings only. Configuration and optional routing remain recognition-only.</li>
         <li>This demo opens the menu directly. It never enables controls or requests access codes.</li>
       </ul></details>` : ''}
       ${cfp ? `<p><a href="${esc(t.product.url)}" target="_blank" rel="noopener noreferrer">${esc(t.product.title)}</a><br>
@@ -2925,7 +2952,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     state=t.press(state,'practice-role:'+event.target.value);
     paint();
   });
-  let axis130Timer=0, xts137Timer=0, zp3LampTimer=0, far155LampTimer=0,protecLampTimer=0,protecFireIdle=0,id3FireIdle=0;
+  let axis130Timer=0, dahua113Timer=0, xts137Timer=0, zp3LampTimer=0, far155LampTimer=0,protecLampTimer=0,protecFireIdle=0,id3FireIdle=0;
   const lynAudio=lyn152?content.querySelector('.lyn152-audio'):null;
   let lynTrack=-1;
   let abaTimeout, rad157Clock;
@@ -3380,12 +3407,14 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
         lamp.dataset.active=String(Boolean(item?.active));
       }
     }
-    if(pr65){
+    if(pr65||p61){
       if(protecFireIdle){clearTimeout(protecFireIdle);protecFireIdle=0;}
       if(screen.fireIdle)protecFireIdle=setTimeout(()=>{
         protecFireIdle=0;if(!lcd.isConnected)return;
         state=t.press(state,'fire-idle-timeout');paint();
       },30000);
+    }
+    if(pr65){
       for(const lamp of content.querySelectorAll('[data-pr65-lamp]')){
         const item=indicators.find(x=>x.label===lamp.dataset.pr65Lamp);
         lamp.dataset.active=String(lamp.dataset.pr65Lamp==='Power'||Boolean(item?.active));
@@ -3424,6 +3453,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       for(const spare of content.querySelectorAll('.cast-spare'))spare.dataset.active=String(state.lamps);
     }
     if(haes){
+      content.querySelector('[data-haes-readable]').innerHTML=haesScreen(screen);
       const bank=new Map(indicators.map(item=>[item.label,item]));
       for(const lamp of content.querySelectorAll('[data-haes-lamp]')){
         const item=bank.get(lamp.dataset.haesLamp);
@@ -3707,6 +3737,14 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     if(sv132Focus){
       const active=Array.from(lcd.querySelectorAll('[data-key]')).find(el=>el.dataset.key===sv132Focus)||content.querySelector('.svr132-pad [data-key="enter"]');
       active?.focus({preventScroll:true});
+    }
+    if(dh113){
+      if(!screen.playing){clearTimeout(dahua113Timer);dahua113Timer=0;}
+      else if(!dahua113Timer)dahua113Timer=setTimeout(()=>{
+        dahua113Timer=0;
+        if(!lcd.isConnected||!state.playing)return;
+        state=t.press(state,'tick');paint();
+      },500);
     }
     if(ax130){
       if(ax130Focus){
