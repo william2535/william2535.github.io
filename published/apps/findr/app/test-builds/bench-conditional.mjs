@@ -73,10 +73,29 @@ export function conditionalGuides(t,s){
   case 'c-tec-cfp-alarmsense':
    if(role==='al2'&&s.accessed&&!s.testing&&!s.programming)add('lamp','Test the indicator lamps','lamp-test','lamp test LEDs lights');
    break;
-  case 'hochiki-firenet-plus':
-   if(page==='level-two-ready'||page==='level-two-menu')add('device','View device readings',page==='level-two-ready'?'right down right':move(s.pick,1)+'right','detector status address');
-   if(page==='main'&&role==='three')add('log','Find the event log filters',move(s.pick,2)+'right right','history view events');
+  case 'hochiki-firenet-plus':{
+   if(role==='two'){
+    const at=page==='level-two-ready'?0:page==='level-two-menu'?s.pick:page==='devices'?1:page==='clock'?3:null;
+    const prefix=page==='level-two-ready'?'right ':['devices','clock'].includes(page)?'left ':'';
+    if(at!==null&&page!=='devices')add('device','View device readings',prefix+move(at,1)+'right','detector status address');
+    if(at!==null&&page!=='clock')add('clock','Inspect sample clock fields',prefix+move(at,3)+'right','system date time clock');
+    if(page==='devices'&&s.index<3)add('device-next','Read the next sample device','down','device readings');
+    if(page==='clock'&&s.index<5)add('clock-next','Read the next clock field','down','date time');
+   }
+   if(role==='three'){
+    let prefix=null,at=0;
+    if(page==='main')prefix=move(s.pick,2)+'right right ';
+    if(page==='log')prefix=move(s.pick,0)+'right ';
+    if(page==='types'){prefix='';at=s.pick;}
+    if(page==='records'){prefix='left ';at=s.type;}
+    if(prefix!==null){
+     if(page==='main'||page==='log')add('log','Find the event log filters',prefix,'history view events');
+     const filters=[[0,'fire','Read fire history'],[1,'prealarm','Read pre-alarm history'],[2,'trouble','Read trouble history'],[4,'other','Read other events'],[5,'all','Read all event history']];
+     for(const [i,id,title] of filters)if(page!=='records'||s.type!==i)add('history-'+id,title,prefix+move(at,i)+'right',id+' event log history');
+    }
+   }
    break;
+  }
   case 'pyronix-euro-mini':{
    if(!s.coverOpen||!['standard','manager'].includes(role))break;
    const skips=['manager-menu','change-code','review-log','walk-menu'].indexOf(screen);

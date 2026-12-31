@@ -45,14 +45,15 @@
       "label": "Display logs",
       "kind": "menu",
       "order": 1,
-      "summary": "Open the documented log menu in the already-authorized practice.",
+      "summary": "Open the documented log menu in the already-authorized practice; choose any of its six filters.",
       "aliases": [],
       "simulationStatus": "implemented",
       "access": "User · offline practice",
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 3
+          "pdfPage": 3,
+          "printedPage": "Unnumbered (PDF page 3)"
         }
       ]
     },
@@ -69,7 +70,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 3
+          "pdfPage": 3,
+          "printedPage": "Unnumbered (PDF page 3)"
         }
       ]
     },
@@ -86,7 +88,113 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 3
+          "pdfPage": 3,
+          "printedPage": "Unnumbered (PDF page 3)"
+        }
+      ]
+    },
+    {
+      "id": "mandatory",
+      "parentId": "display-logs",
+      "label": "Mandatory",
+      "kind": "selection",
+      "order": 4,
+      "summary": "Browse fictional records in the Mandatory category; no live log access or alteration.",
+      "aliases": [
+        "Mandatory logs",
+        "Mandatory history"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 3,
+          "printedPage": "Unnumbered (PDF page 3)"
+        }
+      ]
+    },
+    {
+      "id": "non-mandatory",
+      "parentId": "display-logs",
+      "label": "Non mandatory",
+      "kind": "selection",
+      "order": 5,
+      "summary": "Browse fictional records in the Non mandatory category; no live log access or alteration.",
+      "aliases": [
+        "Non mandatory logs",
+        "Non mandatory history"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 3,
+          "printedPage": "Unnumbered (PDF page 3)"
+        }
+      ]
+    },
+    {
+      "id": "installer",
+      "parentId": "display-logs",
+      "label": "Installer",
+      "kind": "selection",
+      "order": 6,
+      "summary": "Browse fictional records in the Installer category; no live log access or alteration.",
+      "aliases": [
+        "Installer logs",
+        "Installer history"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 3,
+          "printedPage": "Unnumbered (PDF page 3)"
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "parentId": "display-logs",
+      "label": "Access",
+      "kind": "selection",
+      "order": 7,
+      "summary": "Browse fictional records in the Access category; no live log access or alteration.",
+      "aliases": [
+        "Access logs",
+        "Access history"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 3,
+          "printedPage": "Unnumbered (PDF page 3)"
+        }
+      ]
+    },
+    {
+      "id": "dialer",
+      "parentId": "display-logs",
+      "label": "Dialer",
+      "kind": "selection",
+      "order": 8,
+      "summary": "Browse fictional records in the Dialer category; no live log access or alteration.",
+      "aliases": [
+        "Dialer logs",
+        "Dialer history"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 3,
+          "printedPage": "Unnumbered (PDF page 3)"
         }
       ]
     }
@@ -96,12 +204,17 @@
     "mappedAreas": [
       "Display logs",
       "All",
-      "Event details"
+      "Event details",
+      "Mandatory",
+      "Non mandatory",
+      "Installer",
+      "Access",
+      "Dialer"
     ],
     "excludedAreas": [
       "Unverified variants and functions outside this fictional practice scope."
     ],
-    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+    "confidence": "Manufacturer 466-2526 (EN) Rev C, PDF page 3, confirms the filter labels and read-only navigation. Sample records and classification are fictional, no hardware test."
   },
   "gaps": []
 }

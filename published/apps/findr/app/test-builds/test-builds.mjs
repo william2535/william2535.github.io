@@ -1,5 +1,5 @@
 import {register} from "../practice-labels.mjs";
-import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.87';
+import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.89';
 import {withNativePracticeAccess,nativeAccessLines} from './native-practice-access.mjs';
 import {openReport,reportFor} from '../main-menu-paths.mjs';
 import {mountMx5MenuFinder,mx5FinderButton} from './mx5-menu-finder.mjs?findr_release=0.46.94';
@@ -9,7 +9,7 @@ import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simple
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
 import {renderProtec,protecTrainers} from './protec-legacy.mjs?findr_release=0.47.87';
 import {renderVigilonPlus} from './gent-vigilon-plus.mjs?findr_release=0.47.87';
-import {trainers} from './registry.mjs?findr_release=0.47.87';
+import {trainers} from './registry.mjs?findr_release=0.47.89';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -1430,7 +1430,7 @@ function ats144Fascia(){
     <div class="ats144-dpad">${k('up','▲','Up')}${k('left','‹','Left · back')}<i aria-hidden="true"></i>${k('right','›','Right · select')}${k('down','▼','Down')}</div>
     <div><span aria-hidden="true">?</span><span aria-hidden="true">F</span>${k('clear','X','X · Clear')}</div>
    </div>
-   <div class="ats144-numeric">${[1,2,3,4,5,6,7,8,9].map(n=>n===1?k('1','1','1 · All logs'):n===3?k('3','3','3 · Display logs'):`<span aria-hidden="true">${n}</span>`).join('')}
+   <div class="ats144-numeric">${[1,2,3,4,5,6,7,8,9].map(n=>n<=6?k(String(n),String(n),n===1?'1 · All logs':n===3?'3 · Display logs / Non mandatory':String(n)):`<span aria-hidden="true">${n}</span>`).join('')}
     ${k('menu','✱ Menu','Star / Menu')}<span aria-hidden="true">0</span>${k('enter','Enter','Enter · details or select')}
    </div>
    <div class="ats144-areas" aria-hidden="true">${Array.from({length:16},(_,i)=>`<span>${i+1}</span>`).join('')}</div>
@@ -1530,7 +1530,7 @@ function ess139Fascia(){
     <div class="ess139-lamps"><span class="fire">Fire</span><span>Pre-Alarm</span><span class="trouble">Trouble</span><span>Disconnection</span></div>
     <div class="ess139-bezel"><div class="lcd" role="status" aria-label="IQ8Control sample overview display"></div></div>
     <div class="ess139-soft">${key('f1','F1','F1')}${'<span aria-hidden="true">F2</span><span aria-hidden="true">F3</span>'}${key('f4','F4','F4')}</div>
-    <div class="ess139-nav">${key('up','▴','Cursor up')}<span aria-hidden="true">‹</span><span aria-hidden="true">›</span>${key('down','▾','Cursor down')}</div>
+    <div class="ess139-nav">${key('up','▴','Cursor up')}${key('left','‹','Cursor left')}${key('right','›','Cursor right')}${key('down','▾','Cursor down')}</div>
     <div class="ess139-numbers" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i>${(i+1)%10}</i>`).join('')}</div>
    </div>
   </div><div class="ess139-lower"><span>ESSER <small>IQ8Control M</small></span></div>
@@ -1538,13 +1538,14 @@ function ess139Fascia(){
  </div>`;
 }
 function ess139Screen(s){
- const over=s.screen==='overview';
- const bar=[over?'Status':'Overview','Service','Time func.',over?'Alarm counter':'Info'];
+ const over=s.screen==='overview',counter=s.screen==='counter',info=s.screen==='info';
+ const bar=[over||info?'Status':'Overview','','',s.canCounter?'Alarm counter':s.canInfo?'Info':''];
  return `<div class="ess139-lcd">
-  <header><strong>${esc(s.title)}</strong><span>${over?'10:45':s.item.time}</span></header>
-  ${over?`<ul aria-label="Sample current messages">${s.data.map((d,i)=>`<li${i===s.row?' aria-current="true"':''}><b>${esc(d.type)}</b><span>1 message</span></li>`).join('')}</ul>`:
-  `<div class="ess139-detail"><strong>${esc(s.item.ref)}</strong><span>${esc(s.screen==='info'?s.item.info:s.item.label)}</span></div>`}
-  <div class="ess139-tabs">${bar.map((label,i)=>`<span${i===0||(i===3&&!over)?' class="active"':''}>${label}</span>`).join('')}</div>
+  <header><strong>${esc(s.title)}</strong><span>${over||counter?'10:45':esc(s.item.time)}</span></header>
+  ${over?`<ul aria-label="Sample current messages">${s.categories.map((d,i)=>`<li${i===s.row?' aria-current="true"':''}><b>${esc(d.type)}</b><span>${d.count} message${d.count===1?'':'s'}</span></li>`).join('')}</ul>`:
+  counter?`<ul aria-label="Sample cumulative alarm counts">${s.counts.map(row=>`<li><b>${esc(row.label)}: ${row.local}</b><span>Sum: ${row.total}</span></li>`).join('')}</ul>`:
+  `<div class="ess139-detail"><strong>${esc(s.item.ref)}</strong><span>${esc(info?s.item.info:s.item.label)}</span>${!info&&s.messageCount>1?`<small>${s.message+1}/${s.messageCount} · use cursor</small>`:''}</div>`}
+  <div class="ess139-tabs">${bar.map((label,i)=>`<span${i===0||(i===3&&label)?' class="active"':''}>${esc(label)}</span>`).join('')}</div>
  </div>`;
 }
 
@@ -1632,12 +1633,14 @@ function vis135Fascia(){
   <div class="vis135-scenarios" role="group" aria-label="FINDR sample scenarios">
    <button type="button" data-key="demo-normal" aria-pressed="true">Normal sample</button>
    <button type="button" data-key="demo-trouble" aria-pressed="false">Trouble sample</button>
+   <button type="button" data-key="demo-memory" aria-pressed="false">Memory sample</button>
+   <button type="button" data-key="demo-combined" aria-pressed="false">Memory + trouble</button>
   </div>
   <ul class="leds vis135-sr" aria-label="Simulated panel indicators"></ul>
  </div>`;
 }
 function vis135Screen(s){
- return `<strong${s.issue?' aria-current="true"':''}>${esc(s.title)}</strong>${s.issue?`<small>${esc(s.issue.name)}</small>`:''}`;
+ return `<strong${s.issue?' aria-current="true"':''}>${esc(s.title)}</strong>${s.lines[1]?`<small>${esc(s.lines[1])}</small>`:''}`;
 }
 
 function bell134Fascia(){
@@ -1701,9 +1704,21 @@ function svr132Screen(s){
     return `<svg viewBox="0 0 100 50" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="100" height="50" fill="${channel===1?'#9cabb6':'#b9b797'}"/><path d="M0 10l23-7h55v45H0z" fill="#878e8b"/><path d="M0 38l63-13 37 11v14H0z" fill="#6c787e"/><rect x="37" y="9" width="20" height="25" fill="#46565e"/><path d="M9 13v21m12-28v26" stroke="#717d82" stroke-width="2"/><rect x="${x}" y="35" width="10" height="6" rx="1" fill="#dcc78b"/><path d="M0 47H100" stroke="#9eacac" stroke-width="1"/></svg>`;
   };
   if(s.screen==='monitor')return box('Sample monitor',`<div class="svr132-picture">${picture(0,1)}<strong>Sample Channel 1</strong></div><small>Press SEARCH on the recorder.</small>`);
-  if(s.screen==='search')return box('Search',`<div class="svr132-menu">${s.searchTiles.map((tile,i)=>i===3?
-   `<button type="button" data-key="open-thumbnail"${i===s.row?' aria-current="true"':''}>${tile}</button>`:
-   `<div${i===s.row?' aria-current="true"':''}>${tile}<span>Reference</span></div>`).join('')}</div>`);
+  if(s.screen==='search')return box('Search',`<div class="svr132-menu">${s.searchTiles.map((tile,i)=>`<button type="button" data-key="open-${tile.toLowerCase()}"${i===s.row?' aria-current="true"':''}>${esc(tile)}</button>`).join('')}</div>`);
+  if(s.screen==='time'||s.screen==='event'){
+    const readonly=(label,value)=>`<div><strong>${label}</strong><span class="svr132-value"><b>${esc(value)}</b></span></div>`;
+    return box(s.title,`<div class="svr132-fields">${readonly('Start-REC Time',s.recordingStart)}${readonly('End-REC Time',s.recordingEnd)}
+    ${s.viewFields.map(([label,values],i)=>`<div${s.row===i?' aria-current="true"':''}><strong>${label}</strong><span class="svr132-value">${values.map((v,j)=>`<b${s.edited&&s.row===i&&s.part===j?' data-active="true"':''}>${esc(v)}</b>`).join(' ')}${s.row===i&&s.edited?'<i>Edit</i>':''}</span></div>`).join('')}</div><small>Sample dates 10–11 Sep 2026. Use Play / Enter to edit a field, then arrows. Press Search to run the sample query.</small>`);
+  }
+  if(s.screen==='event-results')return box('Event results',`<div class="svr132-menu">${s.eventResults.length?s.eventResults.map((r,i)=>`<button type="button" data-key="event-row-${i}"${i===s.eventRow?' aria-current="true"':''}>${esc(r.label)}</button>`).join(''):'<div>No matching sample events</div>'}</div><small>Choose a record or press ESC to return to filters.</small>`);
+  if(s.screen==='calendar')return box('Calendar',`<div class="svr132-menu"><div>September 2026 · demo calendar</div>${[10,11].map(day=>`<button type="button" data-key="calendar-day:${day}"${day===s.searchDay?' aria-current="true"':''}>${day} Sep <span>Sample records available</span></button>`).join('')}</div><small>Choose a demo date to see its hourly recording status.</small>`);
+  if(s.screen==='calendar-hour'||s.screen==='calendar-minute'){
+    const minute=s.screen==='calendar-minute';
+    return box(s.title,`<div class="svr132-fields"><div><strong>${s.searchDay} Sep 2026${minute?' · '+String(s.searchHour).padStart(2,'0')+':00':''}</strong><span>Aggregate sample status</span></div></div>
+    <div class="svr132-frames" style="grid-template-columns:repeat(6,minmax(0,1fr))" aria-label="${minute?'Minute':'Hour'} recording status">${s.calendarCells.map(c=>`<button type="button" data-key="calendar-${minute?'minute':'hour'}:${c.value}" aria-label="${minute?'Minute':'Hour'} ${c.label} · ${c.recorded?'sample recording':'no recording'}"${c.value===(minute?s.searchMin:s.searchHour)?' aria-current="true"':''}><span style="color:${c.recorded?'#62e0dc':'#a7b4c3'}">${c.recorded?'●':'○'} ${c.label}</span></button>`).join('')}</div>
+    ${minute?'':`<div class="svr132-menu"><button type="button" data-key="calendar-minutes">Minute status for selected hour</button></div>`}<small>● Sample recording · ○ No recording. ${minute?'Select a minute for playback.':'Tap an hour to inspect its minutes; Play / Enter plays the first example in the selected hour.'}</small>`);
+  }
+  if(s.screen==='search-clip')return box(s.title,`<div class="svr132-fields"><div>${esc(s.playbackLabel||'No recording at the selected sample time')}</div></div>${s.hasFrame?`<div class="svr132-picture">${picture(s.playback.minute,s.playback.channel)}<strong>Generated preview frame</strong></div>`:'<small>No generated frame available.</small>'}<small>ESC returns to the previous search screen.</small>`);
   if(s.screen==='thumbnail')return box('Thumbnail',`<div class="svr132-fields">
    ${['Channel','Start Time','Interval','Search'].map((label,i)=>{
      const fields=i===1?s.fieldValues[1].map((f,j)=>`<b${s.row===i&&s.part===j?' data-active="true"':''}>${f}</b>`).join('<span>:</span>'):i===3?'':`<b>${s.fieldValues[i]}</b>`;
@@ -1810,10 +1825,10 @@ function hrde127Fascia(t){
 function hrde127Screen(s,v){
  const head=`<header><strong>${esc(v.title)}</strong><span>OFFLINE DEMO</span></header>`;
  const image=`<svg viewBox="0 0 170 94" role="img" aria-label="Generated test image"><path fill="#253d4f" d="M0 0h170v94H0z"/><path fill="#465d63" d="M0 65h170v29H0z"/><path d="M15 15h42v32H15zm49 4h44v30H64zm52 2h37v29h-37z" fill="#829ba7"/><path d="M81 34h21v47H81z" fill="#bba971"/></svg>`;
- if(s.page==='home')return head+`<p>Press SEARCH for the fictional timeline.</p>${image}`;
+ if(s.page==='home')return head+`<p>Press SEARCH for fictional playback and logs.</p>${image}`;
  if(s.page==='playback')return head+`<p>${esc(v.day)} · ${esc(v.time)} · Channel ${esc(v.channel)}</p>${v.hasClip?image:'<p>No generated frame at this time.</p>'}`;
  const list=`<div class="hrde127-list${v.markers.length?' hrde127-timeline':''}">${v.lines.map((l,i)=>`<span${i===v.index?' aria-current="true"':''}${v.markers[i]?' data-recorded="true"':''}>${esc(l)}</span>`).join('')}</div>`;
- return head+`${s.page==='hour'||s.page==='minute'?`<p>${esc(v.day)} · ${esc(v.time)} · Channel ${esc(v.channel)}</p>`:''}${list}${v.markers.length?'<small>Red underline means sample recording</small>':''}`;
+ return head+`${s.page==='hour'||s.page==='minute'?`<p>${esc(v.day)} · ${esc(v.time)} · Channel ${esc(v.channel)}</p>`:''}${list}${v.markers.length?'<small>Red underline means sample recording</small>':''}${v.hint?`<small>${esc(v.hint)}</small>`:''}`;
 }
 
 function nittan126Fascia(t){
@@ -2062,11 +2077,11 @@ function fc112Screen(s){
 
 function ems111Fascia(){
   const k=(id,glyph,name)=>`<button type="button" data-key="${id}" aria-label="${esc(name)}">${glyph}</button>`;
-  const bank=label=>`<div class="ems111-bank" aria-label="${esc(label)}"><b>${esc(label)}</b><div>${Array.from({length:16},(_,i)=>`<span><i aria-hidden="true"></i>${i+1}</span>`).join('')}</div></div>`;
+  const bank=(label,id)=>`<div class="ems111-bank" aria-label="${esc(label)}"><b>${esc(label)}</b><div>${Array.from({length:16},(_,i)=>`<span><i aria-hidden="true" data-ems111-zone="${id}-${i+1}"></i>${i+1}</span>`).join('')}</div></div>`;
   return `<div class="ems111-case" tabindex="0" aria-label="EMS SmartCell wireless fire control panel"><div class="ems111-face">
     <div class="ems111-wordmark">SmartCell</div>
-    ${bank('Fire zones')}${bank('Information zones')}
-    <div class="ems111-readout"><div class="ems111-indicators" aria-label="Current status indications"><span><i class="ems111-power"></i>Power</span><span><i data-ems111-fault data-active="false"></i>General fault</span><span><i></i>In test</span></div>
+    ${bank('Fire zones','fire')}${bank('Information zones','info')}
+    <div class="ems111-readout"><div class="ems111-indicators" aria-label="Current status indications"><span><i class="ems111-power"></i>Power</span><span><i data-ems111-fault data-active="false"></i>General fault</span><span><i data-ems111-fire data-active="false"></i>Fire</span><span><i data-ems111-info data-active="false"></i>Alert</span><span><i></i>In test</span></div>
       <div class="lcd ems111-lcd" role="status" aria-live="polite" aria-atomic="true"></div></div>
     <div class="ems111-bottom"><div class="ems111-inert" aria-label="Live panel controls are inactive"><i></i><i></i><i></i><small>Reference only</small></div>
     <div class="ems111-nav" role="group" aria-label="SmartCell numbered navigation">
@@ -2074,7 +2089,10 @@ function ems111Fascia(){
     </div></div><b class="ems111-brand">EMS</b></div></div><ul class="leds" role="list" aria-label="Simulated indicators" hidden></ul>`;
 }
 function ems111Screen(s){
-  return `<strong>${esc(s.title)}</strong>${s.lines.map((line,i)=>`<p${i===s.selectedRow?' aria-current="true"':''}>${esc(line)}</p>`).join('')}`;
+  const start=s.lines.length>4&&Number.isInteger(s.selectedRow)?Math.max(0,Math.min(s.selectedRow-1,s.lines.length-4)):0;
+  const shown=s.lines.slice(start,start+4);
+  const position=Number.isInteger(s.recordCount)&&s.recordCount>1?` · ${s.recordIndex+1}/${s.recordCount}`:'';
+  return `<strong>${esc(s.title+position)}</strong>${shown.map((line,i)=>`<p${i+start===s.selectedRow?' aria-current="true"':''}>${esc(line)}</p>`).join('')}`;
 }
 
 function gfe110Fascia(){
@@ -3133,7 +3151,11 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     if(bo117)content.querySelector('.bosch117-lamps').dataset.preview=String(Boolean(screen.lampTest));
     if(fl120)content.querySelector('[data-firelite120-trouble]').dataset.active=String(state.fault);
     if(fc112)content.querySelector('[data-fc112-fault]').dataset.active=String(state.scenario==='fault');
-    if(em111)content.querySelector('[data-ems111-fault]').dataset.active=String(state.sample);
+    if(em111){
+      content.querySelector('[data-ems111-fault]').dataset.active=String(state.sample);
+      for(const key of ['fire','info'])content.querySelector('[data-ems111-'+key+']').dataset.active=String(state.activeEvents);
+      for(const lamp of content.querySelectorAll('[data-ems111-zone]'))lamp.dataset.active=String(Boolean(state.activeEvents&&['fire-1','info-5'].includes(lamp.dataset.ems111Zone)));
+    }
     const indicators=screen.indicators || [];
     if(cf3){
       const list=lcd.querySelector('.cf3-rows');
@@ -3532,8 +3554,8 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     if(ats144){
       const front=content.querySelector('.ats144-case');
       const isMenu=['main','filters'].includes(screen.screen);
-      const selectable=(screen.screen==='main'&&screen.row===1)||(screen.screen==='filters'&&screen.row===0);
-      for(const [key,enabled] of Object.entries({menu:screen.screen==='idle','3':screen.screen==='main','1':screen.screen==='filters',up:isMenu||screen.screen==='history',down:isMenu||screen.screen==='history',right:selectable,enter:selectable||screen.screen==='history',left:screen.screen!=='idle',clear:screen.screen!=='idle'})){
+      const selectable=(screen.screen==='main'&&screen.row===1)||screen.screen==='filters';
+      for(const [key,enabled] of Object.entries({menu:screen.screen==='idle','3':screen.screen==='main'||screen.screen==='filters','1':screen.screen==='filters','2':screen.screen==='filters','4':screen.screen==='filters','5':screen.screen==='filters','6':screen.screen==='filters',up:isMenu||screen.screen==='history',down:isMenu||screen.screen==='history',right:selectable||screen.screen==='history',enter:selectable||screen.screen==='history',left:screen.screen!=='idle',clear:screen.screen!=='idle'})){
         front.querySelector('[data-key="'+key+'"]').setAttribute('aria-disabled',String(!enabled));
       }
     }
@@ -3574,10 +3596,11 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     }
     if(es139){
       const front=content.querySelector('.ess139-case');
-      front.querySelector('[data-key="f1"]').setAttribute('aria-label',screen.screen==='overview'?'F1 Status':'F1 Overview');
-      front.querySelector('[data-key="f4"]').setAttribute('aria-label',screen.screen==='overview'?'F4 Alarm counter (reference only)':'F4 Info');
-      front.querySelector('[data-key="f4"]').setAttribute('aria-disabled',String(screen.screen!=='detail'));
-      for(const key of ['up','down'])front.querySelector('[data-key="'+key+'"]').setAttribute('aria-disabled',String(screen.screen!=='overview'));
+      front.querySelector('[data-key="f1"]').setAttribute('aria-label',screen.screen==='overview'||screen.screen==='info'?'F1 Status':'F1 Overview');
+      front.querySelector('[data-key="f4"]').setAttribute('aria-label',screen.canCounter?'F4 Alarm counter':screen.canInfo?'F4 Info':'F4 unavailable');
+      front.querySelector('[data-key="f4"]').setAttribute('aria-disabled',String(!screen.canCounter&&!screen.canInfo));
+      for(const key of ['up','down'])front.querySelector('[data-key="'+key+'"]').setAttribute('aria-disabled',String(!['overview','detail'].includes(screen.screen)));
+      for(const key of ['left','right'])front.querySelector('[data-key="'+key+'"]').setAttribute('aria-disabled',String(screen.screen!=='detail'||(key==='left'?screen.message===0:screen.message>=screen.messageCount-1)));
     }
     if(hk138){
       content.querySelector('.hkc138-browse').hidden=!screen.inLog;
@@ -3601,8 +3624,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       const front=content.querySelector('.vis135-case');
       const lamps=new Map(screen.indicators.map(lamp=>[lamp.label,lamp.active]));
       for(const lamp of front.querySelectorAll('[data-vis135-lamp]'))lamp.dataset.vis135On=String(lamps.get(lamp.dataset.vis135Lamp));
-      front.querySelector('[data-key="demo-normal"]').setAttribute('aria-pressed',String(!screen.active));
-      front.querySelector('[data-key="demo-trouble"]').setAttribute('aria-pressed',String(screen.active));
+      for(const fixture of ['normal','trouble','memory','combined'])front.querySelector('[data-key="demo-'+fixture+'"]').setAttribute('aria-pressed',String(screen.fixture===fixture));
     }
     if(aj133){
       const scenario=content.querySelector('.ajax133-scenarios');

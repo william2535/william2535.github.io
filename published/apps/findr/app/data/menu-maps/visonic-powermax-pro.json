@@ -14,7 +14,8 @@
       "title": "Visonic PowerMax Pro operating documentation",
       "publisher": "Visonic / Johnson Controls",
       "edition": "D-302542 · Partition II User Guide",
-      "url": "https://docs.johnsoncontrols.com/visonic/api/khub/documents/_PbOIWrwBGz6MSci6Io65w/content"
+      "url": "https://docs.johnsoncontrols.com/visonic/api/khub/documents/_PbOIWrwBGz6MSci6Io65w/content",
+      "totalPdfPages": 46
     }
   ],
   "numbering": {
@@ -50,7 +51,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 19
+          "pdfPage": 19,
+          "printedPage": 18
         }
       ]
     },
@@ -67,7 +69,52 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 20
+          "pdfPage": 20,
+          "printedPage": 19
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "parentId": null,
+      "label": "Reviewing stored memory",
+      "kind": "status",
+      "order": 3,
+      "summary": "Choose a fictional memory-only sample and read stored events with i OK. No current trouble is implied.",
+      "aliases": [
+        "alarm memory",
+        "stored events",
+        "historical events"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": 18
+        }
+      ]
+    },
+    {
+      "id": "combined",
+      "parentId": null,
+      "label": "Memory and trouble review",
+      "kind": "status",
+      "order": 4,
+      "summary": "Choose a mixed sample to inspect memory first, then current trouble; the records remain unchanged.",
+      "aliases": [
+        "memory and trouble",
+        "active versus historical",
+        "read status"
+      ],
+      "simulationStatus": "implemented",
+      "access": "User · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": 19
         }
       ]
     }
@@ -76,12 +123,14 @@
     "strategy": "Index only the routes supported and confirmed for this model.",
     "mappedAreas": [
       "Trouble indication",
-      "Reviewing trouble information"
+      "Reviewing trouble information",
+      "Reviewing stored memory",
+      "Memory and trouble review"
     ],
     "excludedAreas": [
       "Unverified variants and functions outside this fictional practice scope."
     ],
-    "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
+    "confidence": "Manufacturer D-302542 PDF pages 19–20 confirm memory/status/trouble review and order. Fictional records only; no hardware test."
   },
   "gaps": []
 }

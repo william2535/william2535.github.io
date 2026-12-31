@@ -1,6 +1,6 @@
 // FireNET Plus 1127, V1.075. Read-only fictional device readouts and event log. No panel access mechanism.
 const manual='https://www.hochikiamerica.com/img/product/description/FireNET_Plus_Install_Manual_V1.075.pdf';
-const roles=Object.freeze([{id:'one',label:'Level 1 · Status'},{id:'two',label:'Level 2 · View devices'},{id:'three',label:'Level 3 · Read-only logs'}]);
+const roles=Object.freeze([{id:'one',label:'Level 1 · Status'},{id:'two',label:'Level 2 · View devices and clock'},{id:'three',label:'Level 3 · Read-only logs'}]);
 const main=['Edit Configuration','Set Times','View Print Event Log','Print Configuration','System Disablements','Loop Data Test'];
 const levelTwo=['Disablements','View Devices','Test Zones','Set System Time','Sensor Maintenance Early Warning','Access Level 3'];
 const devices=Object.freeze([
@@ -9,6 +9,7 @@ const devices=Object.freeze([
   {address:'L1 A044',type:'Input module',zone:'03',location:'Demo west office',reading:'Input: On'},
   {address:'L1 A060',type:'Output module',zone:'04',location:'Demo loading bay',reading:'Output: Activated'},
 ].map(Object.freeze));
+const clockFields=Object.freeze(['Year · 2026','Month · December','Day · 03','Hour · 14','Minute · 35','Daylight Savings · Off']);
 const arrows=new Set(['up','down','left','right']);
 const log=['View Event Log','Print Event Log','Clear Event Log','View Archived Event Log','Clear Archived Event Log'];
 const types=['Fire','Pre-Alarm','Trouble','Disablements','Other Events','All Events'];
@@ -29,14 +30,16 @@ function press(s,k){
   if(role)return init(role.id);
   if(s.role==='two'){
     if(s.page==='level-two-ready')return arrows.has(k)?{...s,page:'level-two-menu',pick:0}:s;
-    if(k==='left'||k==='exit')return s.page==='devices'?{...s,page:'level-two-menu',pick:1,note:''}:{...s,page:'level-two-ready',pick:0,note:''};
+    if(k==='left'||k==='exit')return ['devices','clock'].includes(s.page)?{...s,page:'level-two-menu',pick:s.page==='devices'?1:3,note:''}:{...s,page:'level-two-ready',pick:0,note:''};
     if(k==='up'||k==='down'){
       const delta=k==='up'?-1:1;
-      return s.page==='devices'?{...s,index:clamp(s.index+delta,devices.length)}:{...s,pick:clamp(s.pick+delta,levelTwo.length),note:''};
+      return s.page==='devices'?{...s,index:clamp(s.index+delta,devices.length)}:s.page==='clock'?{...s,index:clamp(s.index+delta,clockFields.length),note:''}:{...s,pick:clamp(s.pick+delta,levelTwo.length),note:''};
     }
     if(k==='right'&&s.page==='level-two-menu')return s.pick===1?
-      {...s,page:'devices',index:0,note:''}:
-      {...s,note:'Reference label only. This practice role only opens View Devices.'};
+      {...s,page:'devices',index:0,note:''}:s.pick===3?
+      {...s,page:'clock',index:0,note:''}:
+      {...s,note:'Reference only. This role opens View Devices and a read-only clock sample.'};
+    if(k==='right'&&s.page==='clock')return {...s,note:'FINDR read-only clock sample. Editing is not simulated.'};
     return s;
   }
   if(s.role!=='three')return s;
@@ -69,6 +72,7 @@ function view(s){
     const d=devices[s.index];
     return {title:'View Devices · Sample',lines:[d.address+' · Zone '+d.zone,d.type,d.location,d.reading,(s.index+1)+' of '+devices.length],note:'Use Up and Down to browse fictional devices, or Left to go back. These examples are not alarm or servicing thresholds.'};
   }
+  if(s.page==='clock')return {title:'Set System Time · Read-only sample',lines:clockFields,selectedRow:s.index,current:clockFields[s.index],note:s.note||'Fictional clock fields. Compare date, time and daylight savings without changing them.'};
   if(s.page==='records'){
     const available=selectedRecords(s),r=available[s.index];
     return {title:'View '+types[s.type]+' Events',lines:r?[r.title,r.point,r.at,r.detail,(s.index+1)+' of '+available.length]:['No matching fictional events'],current:r?.detail||'',note};
@@ -81,13 +85,15 @@ export const trainer={
   id:'hochiki-firenet-plus',menuMapId:'hochiki-firenet-plus',title:'Hochiki FireNET Plus 1127',category:'Fire',packId:'hochiki-fire',
   image:'hochiki-firenet-plus.webp',fascia:'hochiki-firenet-plus-lcd',
   source:{title:'Hochiki FireNET Plus Installation and Operation Manual · V1.075',url:manual},
-  scope:'FireNET Plus 1127 front, not FireNET 4127 or UK/EN Latitude. Browse fictional loop devices in Level 2 and event history in Level 3. Both roles are read-only practice.',
+  scope:'FireNET Plus 1127 front, not FireNET 4127 or UK/EN Latitude. Browse fictional loop devices and clock fields in Level 2, and filtered event history in Level 3. Both roles are read-only practice.',
   roles,controls:[{id:'demo-normal',label:'Show normal sample',demo:true},{id:'demo-trouble',label:'Show sample trouble',demo:true},{id:'up',label:'Up'},{id:'down',label:'Down'},{id:'right',label:'Right / select'},{id:'left',label:'Left / back'},{id:'exit',label:'Exit'}],
   workflows:[
     {label:'Recognise the 1127 front',description:'Identify the display and direction keys. Each trainer role is a local example, not a way to enter access on a real panel.',pdfPage:23},
     {label:'Open Level 2 practice',description:'Pick Level 2 and press an arrow to open the menu. Highlight View Devices, then press Right.',pdfPage:93},
     {label:'Read sample loop devices',description:'Browse the fictional smoke and heat values and input and output states with Up and Down. Nothing is controlled or changed.',pdfPage:95},
+    {label:'Inspect the sample clock fields',description:'In the Level 2 practice role, browse the Set System Time field display. The sample is read-only; no date or time can be edited.',pdfPage:95,mapNode:'view-clock'},
     {label:'View fictional Trouble events',description:'Choose the read-only Level 3 role, then open View Print Event Log → View Event Log → Trouble. The training menus leave all write operations inactive.',pdfPage:123},
+    {label:'Compare event history categories',description:'Choose separate fire, pre-alarm, trouble, other event or all-event histories in the fictional Level 3 record set.',pdfPage:123},
     {label:'Review individual sample records',description:'Scroll with Up and Down in the sample history. No panel data is captured or changed.',pdfPage:124},
   ],
   initialState:init,press,view,

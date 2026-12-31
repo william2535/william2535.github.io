@@ -15,7 +15,8 @@
       "publisher": "Honeywell",
       "edition": "900.0399 · Rev 3.01",
       "url": "https://www.ukwatchsecurity.co.uk/engineer-manuals/Manuals/Honeywell%20HRDE4X4%20DVR.pdf",
-      "totalPdfPages": 80
+      "totalPdfPages": 80,
+      "pageNumbering": "PDF pages are one-based; printed page is PDF page minus 10."
     }
   ],
   "numbering": {
@@ -52,7 +53,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 37
+          "pdfPage": 37,
+          "printedPage": "27"
         }
       ]
     },
@@ -69,7 +71,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 38
+          "pdfPage": 38,
+          "printedPage": "28"
         }
       ]
     },
@@ -86,7 +89,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 38
+          "pdfPage": 38,
+          "printedPage": "28"
         }
       ]
     },
@@ -103,7 +107,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 38
+          "pdfPage": 38,
+          "printedPage": "28"
         }
       ]
     },
@@ -120,7 +125,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 39
+          "pdfPage": 39,
+          "printedPage": "29"
         }
       ]
     },
@@ -137,7 +143,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 39
+          "pdfPage": 39,
+          "printedPage": "29"
         }
       ]
     },
@@ -154,7 +161,205 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 39
+          "pdfPage": 39,
+          "printedPage": "29"
+        }
+      ]
+    },
+    {
+      "id": "event",
+      "parentId": "search",
+      "label": "Event Search",
+      "kind": "menu",
+      "order": 8,
+      "summary": "Filter fictional saved recordings by date, channel and recording type.",
+      "aliases": [
+        "event recordings",
+        "event playback"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 37,
+          "printedPage": "27"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "28"
+        }
+      ]
+    },
+    {
+      "id": "event-date",
+      "parentId": "event",
+      "label": "Event date",
+      "kind": "selection",
+      "order": 9,
+      "summary": "Select a sample day.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 37,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "event-channel",
+      "parentId": "event",
+      "label": "Event channel",
+      "kind": "selection",
+      "order": 10,
+      "summary": "Choose All or one of four demo channels.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 37,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "event-type",
+      "parentId": "event",
+      "label": "Recording type",
+      "kind": "selection",
+      "order": 11,
+      "summary": "Filter sample recordings by Motion, Sensor, Manual, Continuous or All.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 37,
+          "printedPage": "27"
+        }
+      ]
+    },
+    {
+      "id": "event-list",
+      "parentId": "event",
+      "label": "Event Search List",
+      "kind": "status",
+      "order": 12,
+      "summary": "Read the filtered list of fictional records; select one for generated playback.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 38,
+          "printedPage": "28"
+        }
+      ]
+    },
+    {
+      "id": "go-to",
+      "parentId": "search",
+      "label": "Go To",
+      "kind": "menu",
+      "order": 13,
+      "summary": "Select a sample date and time and open a generated frame if present.",
+      "aliases": [
+        "time search"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 39,
+          "printedPage": "29"
+        }
+      ]
+    },
+    {
+      "id": "go-first",
+      "parentId": "search",
+      "label": "Go First",
+      "kind": "command",
+      "order": 14,
+      "summary": "Read the oldest fictional sample recording.",
+      "aliases": [
+        "oldest recording"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 40,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "go-last",
+      "parentId": "search",
+      "label": "Go Last",
+      "kind": "command",
+      "order": 15,
+      "summary": "Read the newest fictional sample recording.",
+      "aliases": [
+        "newest recording"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 40,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "log",
+      "parentId": "search",
+      "label": "Log List",
+      "kind": "menu",
+      "order": 16,
+      "summary": "Choose a demo day and read its fictional system log.",
+      "aliases": [
+        "log",
+        "system history"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 40,
+          "printedPage": "30"
+        }
+      ]
+    },
+    {
+      "id": "log-date",
+      "parentId": "log",
+      "label": "Log date",
+      "kind": "selection",
+      "order": 17,
+      "summary": "Select the sample date and open its read-only list.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 40,
+          "printedPage": "30"
         }
       ]
     }
@@ -168,10 +373,20 @@
       "24-hour timeline",
       "Channel",
       "60-minute timeline",
-      "Playback"
+      "Playback",
+      "Event Search",
+      "Event date",
+      "Event channel",
+      "Recording type",
+      "Event Search List",
+      "Go To",
+      "Go First",
+      "Go Last",
+      "Log List",
+      "Log date"
     ],
     "excludedAreas": [
-      "Unverified variants and functions outside this fictional practice scope."
+      "Archive, export, actual recordings, remote access, recorder configuration, unverified variants."
     ],
     "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
   },

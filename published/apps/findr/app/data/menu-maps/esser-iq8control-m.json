@@ -26,8 +26,8 @@
   },
   "navigation": [
     {
-      "keys": "Cursor up / down",
-      "action": "Browse the supported options or sample records."
+      "keys": "Cursor up / down; left / right in Status",
+      "action": "Browse priorities and same-priority sample messages."
     },
     {
       "keys": "Softkeys",
@@ -52,7 +52,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 38
+          "pdfPage": 38,
+          "printedPage": 38
         }
       ]
     },
@@ -69,7 +70,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 38
+          "pdfPage": 38,
+          "printedPage": 38
         }
       ]
     },
@@ -86,7 +88,50 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 38
+          "pdfPage": 27,
+          "printedPage": 27
+        }
+      ]
+    },
+    {
+      "id": "same-priority-messages",
+      "parentId": "status",
+      "label": "Current messages of equal priority",
+      "kind": "status",
+      "order": 4,
+      "summary": "Browse the fictional same-priority entries in Status.",
+      "aliases": [
+        "more current messages",
+        "same priority"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 25,
+          "printedPage": 25
+        }
+      ]
+    },
+    {
+      "id": "alarm-counter",
+      "parentId": "overview",
+      "label": "Alarm counter",
+      "kind": "status",
+      "order": 5,
+      "summary": "Compare immutable fictional panel-local and network-total cumulative fire and technical alarm counts; not an active report.",
+      "aliases": [
+        "cumulative alarm counts",
+        "alarm totals"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 41,
+          "printedPage": 41
         }
       ]
     }
@@ -96,10 +141,12 @@
     "mappedAreas": [
       "Overview",
       "Status",
-      "Info"
+      "Info",
+      "Current messages of equal priority",
+      "Alarm counter"
     ],
     "excludedAreas": [
-      "Unverified variants and functions outside this fictional practice scope."
+      "Real panel access, commands, programming, counter reset, and functions outside this fictional scope."
     ],
     "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
   },

@@ -46,13 +46,13 @@ import {trainer as axis106} from './axis-a1001.mjs?findr_release=0.47.0';
 
 import {trainer as hik107} from './hikvision-ids7208hqhi-k2-4s.mjs?findr_release=0.47.4';
 
-import {trainer as hoch108} from './hochiki-firenet-plus.mjs?findr_release=0.47.7-hochiki-devices';
+import {trainer as hoch108} from './hochiki-firenet-plus.mjs?findr_release=0.47.89';
 
 import {trainer as spc109} from './acre-vanderbilt-spc-comfort-keypad.mjs?findr_release=0.43.109';
 
 import {trainer as junior110} from './global-fire-junior-v4.mjs?findr_release=0.47.12-junior-queues';
 
-import {trainer as ems111} from './ems-smartcell-control-panel.mjs?findr_release=0.46.98';
+import {trainer as ems111} from './ems-smartcell-control-panel.mjs?findr_release=0.47.89';
 
 import {trainer as fc112} from './fireclass-fc501.mjs?findr_release=0.47.7-fc501-devices';
 
@@ -82,7 +82,7 @@ import {trainer as si124} from './siemens-fc361-za.mjs?findr_release=0.47.7-siem
 
 import {trainer as ni126} from './nittan-evolution-1.mjs?findr_release=0.47.7-nittan-zones';
 
-import {trainer as hw127} from './honeywell-hrde4x4.mjs?findr_release=0.47.4';
+import {trainer as hw127} from './honeywell-hrde4x4.mjs?findr_release=0.47.89';
 
 import {trainer as ty128} from './tyco-minerva-mzx125.mjs?findr_release=0.47.11-mzx125-log';
 
@@ -90,13 +90,13 @@ import {trainer as vi129} from './videx-6256.mjs?findr_release=0.47.1';
 
 import {trainer as ax130} from './axis-s3008-mk-ii.mjs?findr_release=0.47.1';
 
-import {trainer as sv132} from './samsung-svr960c.mjs?findr_release=0.47.4';
+import {trainer as sv132} from './samsung-svr960c.mjs?findr_release=0.47.89';
 
 import {trainer as aj133} from './ajax-hub-2-jeweller.mjs?findr_release=0.47.6';
 
 import {trainer as be134} from './bell-system-bellagio.mjs?findr_release=0.47.4';
 
-import {trainer as vp135} from './visonic-powermax-pro.mjs?findr_release=0.47.5';
+import {trainer as vp135} from './visonic-powermax-pro.mjs?findr_release=0.47.89';
 
 import {trainer as po136} from './potter-pfc-6006.mjs?findr_release=0.47.7-potter-lamps';
 
@@ -104,7 +104,7 @@ import {trainer as xt137} from './came-bpt-xts-7ip.mjs?findr_release=0.47.1';
 
 import {trainer as hk138} from './hkc-securewave-10270-touch.mjs?findr_release=0.47.0';
 
-import {trainer as es139} from './esser-iq8control-m.mjs?findr_release=0.47.3';
+import {trainer as es139} from './esser-iq8control-m.mjs?findr_release=0.47.89';
 
 import {trainer as sk140} from './silent-knight-6808-legacy.mjs?findr_release=0.47.7-sk6808-info';
 
@@ -114,7 +114,7 @@ import {trainer as ade142} from './ade-accenta-gen4-lcd.mjs?findr_release=0.47.2
 
 import {trainer as gw143} from './gamewell-fci-7100-log.mjs?findr_release=0.47.7-gamewell-clock';
 
-import {trainer as ats144} from './aritech-ats1110a-log.mjs?findr_release=0.47.5';
+import {trainer as ats144} from './aritech-ats1110a-log.mjs?findr_release=0.47.89';
 
 import {trainer as iq145} from './qolsys-iq-panel-2-plus-messages.mjs?findr_release=0.47.5';
 

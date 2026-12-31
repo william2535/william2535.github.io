@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "profileId": "samsung-svr960c",
   "title": "Samsung Techwin SVR-960C",
-  "baseline": "SVR Series User Manual §5.2.4",
+  "baseline": "SVR Series v2.4.1 User Manual §5.2",
   "scope": "Exact-model, manual-backed navigation in the existing offline emulator. Sample state only.",
   "panelModels": [
     "Samsung Techwin SVR-960C"
@@ -13,9 +13,10 @@
       "id": "manual",
       "title": "Samsung Techwin SVR-960C operating documentation",
       "publisher": "Samsung Techwin",
-      "edition": "SVR Series User Manual §5.2.4",
+      "edition": "SVR Series v2.4.1 User Manual §5.2",
       "url": "https://download.masterbc.co.rs/static/documents/1499_3.pdf",
-      "totalPdfPages": 137
+      "totalPdfPages": 137,
+      "pageNumbering": "PDF pages are one-based; printed page is PDF page minus 1."
     }
   ],
   "numbering": {
@@ -54,7 +55,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 48
+          "pdfPage": 48,
+          "printedPage": "47"
         }
       ]
     },
@@ -71,7 +73,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 49
+          "pdfPage": 49,
+          "printedPage": "48"
         }
       ]
     },
@@ -88,7 +91,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 49
+          "pdfPage": 49,
+          "printedPage": "48"
         }
       ]
     },
@@ -105,7 +109,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 49
+          "pdfPage": 49,
+          "printedPage": "48"
         }
       ]
     },
@@ -122,7 +127,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 49
+          "pdfPage": 49,
+          "printedPage": "48"
         }
       ]
     },
@@ -139,7 +145,248 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 49
+          "pdfPage": 49,
+          "printedPage": "48"
+        }
+      ]
+    },
+    {
+      "id": "time",
+      "parentId": null,
+      "label": "Time Search",
+      "kind": "menu",
+      "order": 7,
+      "summary": "Compare recording bounds and enter a sample time.",
+      "aliases": [
+        "time",
+        "specific time"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 46,
+          "printedPage": "45"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 47,
+          "printedPage": "46"
+        }
+      ]
+    },
+    {
+      "id": "time-edit",
+      "parentId": "time",
+      "label": "Search Time",
+      "kind": "selection",
+      "order": 8,
+      "summary": "Choose the fictional date, hour and minute.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 46,
+          "printedPage": "45"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 47,
+          "printedPage": "46"
+        }
+      ]
+    },
+    {
+      "id": "time-play",
+      "parentId": "time",
+      "label": "Search",
+      "kind": "command",
+      "order": 9,
+      "summary": "Display a fictional frame at the selected time if available.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 47,
+          "printedPage": "46"
+        }
+      ]
+    },
+    {
+      "id": "calendar",
+      "parentId": null,
+      "label": "Calendar Search",
+      "kind": "menu",
+      "order": 10,
+      "summary": "Choose a sample date and inspect hourly and minute recording availability.",
+      "aliases": [
+        "calendar",
+        "recording status"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 47,
+          "printedPage": "46"
+        }
+      ]
+    },
+    {
+      "id": "calendar-date",
+      "parentId": "calendar",
+      "label": "Date",
+      "kind": "selection",
+      "order": 11,
+      "summary": "Choose one of the two fixture dates.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 47,
+          "printedPage": "46"
+        }
+      ]
+    },
+    {
+      "id": "calendar-hour",
+      "parentId": "calendar",
+      "label": "Time",
+      "kind": "selection",
+      "order": 12,
+      "summary": "Inspect the selected day for available sample hours.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 47,
+          "printedPage": "46"
+        }
+      ]
+    },
+    {
+      "id": "calendar-minute",
+      "parentId": "calendar-hour",
+      "label": "Minute",
+      "kind": "selection",
+      "order": 13,
+      "summary": "Inspect minute status and select a recorded example.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 47,
+          "printedPage": "46"
+        }
+      ]
+    },
+    {
+      "id": "event",
+      "parentId": null,
+      "label": "Event Search",
+      "kind": "menu",
+      "order": 14,
+      "summary": "Read sample events selected by date bounds, channel and type.",
+      "aliases": [
+        "event list",
+        "event records"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 47,
+          "printedPage": "46"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 48,
+          "printedPage": "47"
+        }
+      ]
+    },
+    {
+      "id": "event-range",
+      "parentId": "event",
+      "label": "Search Start / End Time",
+      "kind": "selection",
+      "order": 15,
+      "summary": "Choose a bounded sample date and time range.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 48,
+          "printedPage": "47"
+        }
+      ]
+    },
+    {
+      "id": "event-channel",
+      "parentId": "event",
+      "label": "Event Channel",
+      "kind": "selection",
+      "order": 16,
+      "summary": "Choose All or a channel from CH1 to CH9; only CH1 and CH2 contain fixture data.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 48,
+          "printedPage": "47"
+        }
+      ]
+    },
+    {
+      "id": "event-type",
+      "parentId": "event",
+      "label": "Event Type",
+      "kind": "selection",
+      "order": 17,
+      "summary": "Choose All, Motion, Video loss or Text.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 48,
+          "printedPage": "47"
+        }
+      ]
+    },
+    {
+      "id": "event-results",
+      "parentId": "event",
+      "label": "Event results",
+      "kind": "status",
+      "order": 18,
+      "summary": "Read matching fictional rows, select one to view generated playback where available.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Operator · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 48,
+          "printedPage": "47"
         }
       ]
     }
@@ -152,10 +399,22 @@
       "Start Time",
       "Interval",
       "View Video",
-      "Select Video"
+      "Select Video",
+      "Time Search",
+      "Search Time",
+      "Search",
+      "Calendar Search",
+      "Date",
+      "Time",
+      "Minute",
+      "Event Search",
+      "Search Start / End Time",
+      "Event Channel",
+      "Event Type",
+      "Event results"
     ],
     "excludedAreas": [
-      "Unverified variants and functions outside this fictional practice scope."
+      "Actual recordings, copy/export, recorder setup, permissions and security configuration, remote access, unverified variants."
     ],
     "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
   },

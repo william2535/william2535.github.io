@@ -3120,3 +3120,12 @@ button.iq145-tab{cursor:pointer;touch-action:manipulation}
 .id3-stored-graph{width:100%;height:auto;min-height:34px;border-bottom:1px solid #697514}
 .id3-history-paper{background:#fff8e7;color:#20281a;padding:6px;border:1px solid #9a885f;overflow:auto;max-height:10rem;font:clamp(8px,2vw,12px)/1.25 ui-monospace,monospace}
 .id3-history-paper p{color:#20281a;border-bottom:1px dashed #9a885f;padding:3px 0;margin:0}
+
+/* SmartCell fixture indications: separate red fire and blue information banks. */
+.ems111-case [data-ems111-fire][data-active="true"],
+.ems111-case [data-ems111-zone^="fire-"][data-active="true"]{background:#ed4c4c;border-color:#ffd2cf}
+.ems111-case [data-ems111-info][data-active="true"],
+.ems111-case [data-ems111-zone^="info-"][data-active="true"]{background:#329be2;border-color:#c0eaff}
+.ess139-nav [data-key="left"]{grid-column:1;grid-row:2}
+.ess139-nav [data-key="right"]{grid-column:3;grid-row:2}
+.ess139-nav [data-key="down"]{grid-column:2;grid-row:3}

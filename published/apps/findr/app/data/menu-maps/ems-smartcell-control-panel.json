@@ -52,7 +52,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 18
+          "pdfPage": 18,
+          "printedPage": 18
         }
       ]
     },
@@ -69,7 +70,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 17
+          "pdfPage": 17,
+          "printedPage": 17
         }
       ]
     },
@@ -86,7 +88,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 19
+          "pdfPage": 19,
+          "printedPage": 19
         }
       ]
     },
@@ -103,7 +106,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 19
+          "pdfPage": 19,
+          "printedPage": 19
         }
       ]
     },
@@ -120,7 +124,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 19
+          "pdfPage": 19,
+          "printedPage": 19
         }
       ]
     },
@@ -137,7 +142,147 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 19
+          "pdfPage": 19,
+          "printedPage": 19
+        }
+      ]
+    },
+    {
+      "id": "fire-alarms",
+      "parentId": "system-status",
+      "label": "Fire Alarms",
+      "kind": "status",
+      "order": 7,
+      "summary": "Browse the current fictional fire-alarm device report.",
+      "aliases": [
+        "current fire alarms"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": 19
+        }
+      ]
+    },
+    {
+      "id": "fire-zones",
+      "parentId": "system-status",
+      "label": "Fire Zones",
+      "kind": "status",
+      "order": 8,
+      "summary": "Read the current sample zones in alarm, separately from device events.",
+      "aliases": [
+        "current fire zones"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": 19
+        }
+      ]
+    },
+    {
+      "id": "information",
+      "parentId": "system-status",
+      "label": "Information",
+      "kind": "status",
+      "order": 9,
+      "summary": "View current fictional information alerts.",
+      "aliases": [
+        "current information alerts"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": 19
+        }
+      ]
+    },
+    {
+      "id": "faults",
+      "parentId": "system-status",
+      "label": "Faults",
+      "kind": "status",
+      "order": 10,
+      "summary": "Read active sample fault records, not historical faults.",
+      "aliases": [
+        "current faults",
+        "active faults"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": 19
+        }
+      ]
+    },
+    {
+      "id": "in-disablement",
+      "parentId": "system-status",
+      "label": "In Disablement",
+      "kind": "status",
+      "order": 11,
+      "summary": "Read the empty current sample status report; no equipment control.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": 19
+        }
+      ]
+    },
+    {
+      "id": "zones-in-test",
+      "parentId": "system-status",
+      "label": "Zones In Test",
+      "kind": "status",
+      "order": 12,
+      "summary": "Read the empty current sample status report; no test operation.",
+      "aliases": [],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": 19
+        }
+      ]
+    },
+    {
+      "id": "total-devices",
+      "parentId": "system-status",
+      "label": "Total Devices",
+      "kind": "status",
+      "order": 13,
+      "summary": "Browse the four fictional device records in ascending address order and read their sample status.",
+      "aliases": [
+        "devices",
+        "device status",
+        "device inventory"
+      ],
+      "simulationStatus": "implemented",
+      "access": "Level 2 · offline practice",
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 20,
+          "printedPage": 20
         }
       ]
     }
@@ -150,10 +295,17 @@
       "Fire only",
       "Info only",
       "Fault only",
-      "All events"
+      "All events",
+      "Fire Alarms",
+      "Fire Zones",
+      "Information",
+      "Faults",
+      "In Disablement",
+      "Zones In Test",
+      "Total Devices"
     ],
     "excludedAreas": [
-      "Unverified variants and functions outside this fictional practice scope."
+      "All equipment commands, access codes, configuration, alarm resetting, test initiation and unverified variants."
     ],
     "confidence": "Manufacturer documentation checked at the cited pages; no hardware test."
   },

@@ -83,7 +83,13 @@ export const benchB={
  'honeywell-hrde4x4':[
   ['Open timeline search','search down sel','choose date'],
   ['Find the minute timeline','search down sel sel sel','time hour search'],
-  ['Play the first clip','search down sel sel sel sel','playback timeline recording']
+  ['Play the first clip','search down sel sel sel sel','playback timeline recording'],
+  ['Find sample event recordings','search sel sel sel sel','event search recording filter'],
+  ['Play the first matching sample event','search sel sel sel sel sel','event playback'],
+  ['Open Go To time selection','search down down sel','go to date time'],
+  ['View the earliest sample clip','search down down down sel','go first oldest recording'],
+  ['View the latest sample clip','search down down down down sel','go last newest recording'],
+  ['Read the sample system log','search down down down down down sel sel','log list recorder history']
  ],
  'qolsys-iq-panel-2-plus-messages':[
   ['Check alerts and alarms','open-center alerts','fault messages'],
@@ -96,7 +102,14 @@ export const benchB={
  'samsung-svr960c':[
   ['Search by thumbnail','search open-thumbnail','channel time interval'],
   ['Display the sample frames','search open-thumbnail search','thumbnail results'],
-  ['Play the selected clip','search open-thumbnail search enter','thumbnail video playback']
+  ['Play the selected clip','search open-thumbnail search enter','thumbnail video playback'],
+  ['Open Time search','search open-time','date time playback'],
+  ['Play the sample at selected time','search open-time search','time search sample playback'],
+  ['Open Calendar search','search open-calendar','calendar date hour'],
+  ['Play first sample in selected hour','search open-calendar enter enter','calendar hour recording'],
+  ['Open Event search','search open-event','event date channel type'],
+  ['View sample event results','search open-event search','event log results'],
+  ['Play the selected sample event','search open-event search enter','event playback']
  ],
  'ademco-accord-led-log':[
   ['Read the zone log','0','activation history events led']
