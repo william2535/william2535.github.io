@@ -123,6 +123,8 @@ function duonet(s){
  const engineer=s.role==='engineer',role=engineer?'engineer':'supervisor';
  const top=engineer?'Engineer':'Supervisor',logs=engineer?'digit-1 enter ':'digit-3 enter ';
  return [
+  guide('walk-local','Find Local Audible Test',walk+' local audible',top+' → Test Modes → Local Audible Test.',(engineer?'digit-5':'digit-6')+' enter digit-2 enter','local-'+role,role),
+  guide('walk-system','Find System Test',walk+' system alarm delay',top+' → Test Modes → System Test.',(engineer?'digit-5':'digit-6')+' enter digit-3 enter','system-'+role,role),
   guide('walk','Find Silent Test',walk,top+' → Test Modes → Silent Test. Stop at the practice zone list.',engineer?'digit-5 enter enter':'digit-6 enter enter','silent-'+role,role),
   guide('history','Read the event log',history,'View Logs → Event Logs → All Events.',logs+'digit-5 enter enter','all',role),
   guide('faults','Read current faults',fault,'View Logs → Current Faults. Check the present list.',logs+'down enter','active',role),

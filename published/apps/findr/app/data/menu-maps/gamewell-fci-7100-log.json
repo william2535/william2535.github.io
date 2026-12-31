@@ -52,7 +52,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 51
+          "pdfPage": 51,
+          "printedPage": "51"
         }
       ]
     },
@@ -69,7 +70,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 51
+          "pdfPage": 51,
+          "printedPage": "51"
         }
       ],
       "code": "6",
@@ -88,7 +90,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 63
+          "pdfPage": 63,
+          "printedPage": "63"
         }
       ],
       "code": "1",
@@ -107,7 +110,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 63
+          "pdfPage": 63,
+          "printedPage": "63"
         }
       ],
       "code": "7",
@@ -128,7 +132,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 61
+          "pdfPage": 61,
+          "printedPage": "61"
         }
       ],
       "code": "4",
@@ -150,7 +155,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 61
+          "pdfPage": 61,
+          "printedPage": "61"
         }
       ],
       "code": "3",
@@ -172,7 +178,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 61
+          "pdfPage": 61,
+          "printedPage": "61"
         }
       ],
       "code": "4",

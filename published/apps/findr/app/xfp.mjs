@@ -4,7 +4,7 @@ import {bindFireGuides} from './fire-quick-guides.mjs';
 import {withPanelSamples} from './main-fire-sample.mjs';
 import {virtualSiteFor} from './virtual-sites.mjs';
 import {xfpBenchRows,freeXfpAddress,fitXfpBench,unfitXfpBench} from './xfp-bench-devices.mjs';
-import {xfpTestPoints,buildXfpModel,createXfpState,restoreXfpState,pressXfpKey,setXfpInput,loadXfpScenario,xfpView,nextXfpHint,findXfpRoute,xfpMenuItems,leaveXfp} from './xfp-engine.mjs?findr_release=0.47.97';
+import {xfpTestPoints,buildXfpModel,createXfpState,restoreXfpState,pressXfpKey,setXfpInput,loadXfpScenario,xfpView,nextXfpHint,findXfpRoute,xfpMenuItems,leaveXfp} from './xfp-engine.mjs?findr_release=0.47.98';
 import {xfpCollege,xfpCollegeStorageKey,makeXfpCollege,collegeTransitions,recordCollegeInput} from './xfp-apollo-practice-site.mjs';
 import {xfpPanelFace} from './xfp-face.mjs';
 import {createHintFeedback} from './emulator-feedback.mjs';

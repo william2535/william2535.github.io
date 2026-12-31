@@ -1,4 +1,4 @@
-importScripts('./shortcut-minerva-variant-mx-precache.js?findr_release=0.47.97');
+importScripts('./shortcut-minerva-variant-mx-precache.js?findr_release=0.47.98');
 
 const PREFIX = 'findr-shortcut-minerva-variant-mx-';
 const CACHE = PREFIX + self.__BUILD;

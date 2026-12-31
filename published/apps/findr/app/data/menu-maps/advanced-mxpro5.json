@@ -1336,7 +1336,7 @@
       "kind": "menu",
       "order": 71,
       "simulationStatus": "implemented",
-      "summary": "Tools shows Commission, Print and Change Time; only the local training clock is interactive here.",
+      "summary": "Review Commission, open the optional fictional print sample or change the local practice clock.",
       "access": "Fictional standalone practice",
       "aliases": [
         "change time menu"
@@ -1798,7 +1798,7 @@
       "kind": "menu",
       "order": 95,
       "simulationStatus": "implemented",
-      "summary": "Compare fitted and enrolled devices on the selected fictional loop. Accept new points or keep/delete missing records, individually or as a group.",
+      "summary": "Compare fitted and enrolled detectors on the selected fictional bench loop. Review individual or bulk decisions for new and missing records.",
       "access": "Fictional standalone practice",
       "aliases": [],
       "sourceRefs": [
@@ -2159,8 +2159,8 @@
       "kind": "menu",
       "order": 113,
       "simulationStatus": "implemented",
-      "summary": "Browse the documented setup rows. Selected demo identity/service/configuration fields open readouts; operational settings stay references.",
-      "access": "Read-only fictional standalone practice",
+      "summary": "Review the setup list and edit a fictional service contact or appointment. Protocol and checksum fields are read-only.",
+      "access": "Level 3 · fictional bench session",
       "aliases": [
         "commission setup",
         "setup options"
@@ -2220,8 +2220,8 @@
       "kind": "setting",
       "order": 116,
       "simulationStatus": "implemented",
-      "summary": "Read the demo service contact field. No calls or edits are available.",
-      "access": "Read-only fictional standalone practice",
+      "summary": "Enter fictional contact text with the keypad and save or cancel. No telephone call, real site record or external storage is involved.",
+      "access": "Level 3 · fictional bench session",
       "aliases": [
         "service contact"
       ],
@@ -2240,11 +2240,13 @@
       "kind": "setting",
       "order": 117,
       "simulationStatus": "implemented",
-      "summary": "Open the example Next Service Due time and date; scheduling controls are inactive.",
-      "access": "Read-only fictional standalone practice",
+      "summary": "Practise editing a service time and date. Compare the Service Due panel fault with existing detector faults and book a later appointment.",
+      "access": "Level 3 · fictional bench session",
       "aliases": [
         "next service due",
-        "service schedule"
+        "service schedule",
+        "service due fault",
+        "service reminder"
       ],
       "sourceRefs": [
         {
@@ -2870,7 +2872,7 @@
       "Level 3 Loops, Zones, View, Setup, Panel and Output Groups",
       "Event log and diagnostics",
       "Four demo loop lists, point History, Meter, zone text, clock and LCD contrast",
-      "Read-only Setup service fields, protocol/checksum, Additional Info and Commission Panel internal circuit register",
+      "Fictional service contact and date, read-only protocol/checksum, Additional Info and Commission Panel internal circuit register",
       "Numeric loop-point selection, fictional detector check and single/bulk Auto Learn outcomes"
     ],
     "excludedAreas": [

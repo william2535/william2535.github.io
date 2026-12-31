@@ -1,7 +1,7 @@
 import {conditionalGuides} from './bench-conditional.mjs?findr_release=0.47.92';
 import {conditionalB} from './bench-conditional-b.mjs';
 import {benchA} from './bench-guides-a.mjs?findr_release=0.47.87';
-import {benchB} from './bench-guides-b.mjs?findr_release=0.47.97';
+import {benchB} from './bench-guides-b.mjs?findr_release=0.47.98';
 
 const routes={...benchA,...benchB};
 // Match the screen and cursor, not the contents of the user's practice site.

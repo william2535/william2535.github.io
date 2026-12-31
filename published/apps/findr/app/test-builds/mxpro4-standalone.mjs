@@ -1,4 +1,5 @@
-import {advanceDetector,detectorNote,detectorReading,restoredZones,zoneKey,zoneScreen} from './mx-commissioning.mjs';
+import {initialService,openService,serviceKey,serviceScreen,serviceSchedule,serviceBanner,serviceFault,checkServiceClock,
+  advanceDetector,detectorNote,detectorReading,restoredZones,zoneKey,zoneScreen} from './mx-commissioning.mjs';
 import {directory} from "../practice-labels.mjs";
 import {benchDeviceStatus,benchDifferences,fitBenchDevice,mx4DeviceKey,readBenchInventory,reconcileBench,removeBenchHardware,renameBenchDevice} from './mx4-bench-devices.mjs';
 import {openMx5Label,pressMx5Label,settleMx5Label} from './mx5-label-entry.mjs';
@@ -162,7 +163,7 @@ const paperPreview=(s,rows,caption)=>({...s,screen:'printPreview',paperRows:rows
 const printBack=s=>selectMenu({...s,printDigits:'',paperRows:[],paperTitle:''},'printMenu',s.row,s.column);
 
 function initialState(role='al2') {
-  return {role,zoneLabels:[...defaultZones],entry:'',pointTest:null,printerFitted:false,onTest:[],tested:[],testParent:'main',benchInventory:readBenchInventory(),screen:'home',row:0,column:0,faultIndex:0,faultPoint:0,faultReturn:'home',eventIndex:0,fireOnly:false,feedback:'',clock:baseClock,loop:1,reportIndex:0,pointIndex:0,pointPage:0};
+  return {role,service:initialService(4),zoneLabels:[...defaultZones],entry:'',pointTest:null,printerFitted:false,onTest:[],tested:[],testParent:'main',benchInventory:readBenchInventory(),screen:'home',row:0,column:0,faultIndex:0,faultPoint:0,faultReturn:'home',eventIndex:0,fireOnly:false,feedback:'',clock:baseClock,loop:1,reportIndex:0,pointIndex:0,pointPage:0};
 }
 
 function movePointer(grid, state, key) {
@@ -275,7 +276,8 @@ function press(previous, key) {
     return next;
   }
   const role=roles.find(r=>key==='practice-role:'+r.id);
-  if(role)return role.id===state.role?state:selectMenu({...initialState(role.id),benchInventory:state.benchInventory,clock:state.clock,zoneLabels:state.zoneLabels,statusExample:state.statusExample},root({role:role.id}));
+  if(role)return role.id===state.role?state:selectMenu({...initialState(role.id),benchInventory:state.benchInventory,clock:state.clock,service:state.service,zoneLabels:state.zoneLabels,statusExample:state.statusExample},root({role:role.id}));
+  if(screen==='setupService'||screen==='setupDue')return serviceKey(state,key,'commissionSetup');
   if(screen==='displayTest'){
     if(key==='esc')return selectMenu(state,'testMenu',0,1);
     if(key==='demo-display-idle')return selectMenu(state,'home');
@@ -304,7 +306,7 @@ function press(previous, key) {
       const other=field==='time'?'date':'time';
       const otherValid=other==='time'?validTime(state.clockDraft.time):validDate(state.clockDraft.date);
       if(!otherValid)return {...state,feedback:'Complete or cancel the other field before saving.'};
-      return {...state,clock:{...state.clockDraft},replaceClock:true,feedback:'Demo clock saved. Event history is unchanged.'};
+      return checkServiceClock({...state,clock:{...state.clockDraft},replaceClock:true,feedback:'Demo clock saved. Event history is unchanged.'});
     }
     return state;
   }
@@ -344,7 +346,9 @@ function press(previous, key) {
     if(scrollKeys.includes(key))return selections(state,setupRows,key==='up'?-1:1);
     const chosen=setupRows[state.reportIndex][0];
     if(key==='right'&&['PROGRAM ID','CONFIG DATA'].includes(chosen))return {...state,screen:'setupChecksum'};
-    if(key==='enter')return {...state,feedback:'This Setup list is read-only; no settings are changed.'};
+    if(key==='enter'&&chosen==='SERVICE NUMBER')return openService(state,'setupService');
+    if(key==='enter'&&chosen==='SERVICE DUE DATE')return openService(state,'setupDue');
+    if(key==='enter')return {...state,feedback:'This row is read-only.'};
   }
   if(screen==='setupChecksum'&&(key==='left'||key==='esc'))return {...state,screen:'commissionSetup'};
   if(screen==='commissionPanel'){
@@ -422,7 +426,7 @@ function press(previous, key) {
       return {...state,screen:'commissionPrompt',commissionReturn:{screen,row:state.row,column:state.column}};
     }
     if(selected==='STATUS')return selectMenu(state,'home');
-    if(selected==='EXIT'&&screen==='commission1')return selectMenu({...initialState(),benchInventory:state.benchInventory,clock:state.clock,zoneLabels:state.zoneLabels,statusExample:state.statusExample},'main');
+    if(selected==='EXIT'&&screen==='commission1')return selectMenu({...initialState(),benchInventory:state.benchInventory,clock:state.clock,service:state.service,zoneLabels:state.zoneLabels,statusExample:state.statusExample},'main');
     if(screen==='commission1'&&selected==='Next Menu')return selectMenu(state,'commission2');
     if(screen==='commission2'&&selected==='Next Menu')return selectMenu(state,'commission1');
     if(screen==='commission1'&&selected==='LOOPS')return selectMenu(state,'loopSelect');
@@ -506,9 +510,10 @@ const cursor = (flag,label) => flag ? `[${label}]` : label;
 
 function view(state) {
   const {screen} = state;
-  const output = (title,lines,note) => ({title,lines,indicators:indicators.map(i=>i.label==='Test'?{...i,active:state.onTest.length>0||!!state.pointTest}:i.label==='Fault'?{...i,active:activeFaults(state).length>0}:i.label==='Fire'?{...i,active:state.statusExample==='fire'}:['Disable','Sounder disabled'].includes(i.label)?{...i,active:state.statusExample==='disabled'}:i),note:state.feedback || note});
-  if(screen==='printRange')return output(printTitle(state),state.printRange.map((n,i)=>'First Last'.split(' ')[i]+' Zone : '+n).map((line,i)=>cursor(i===state.printField,line)).concat(['→ Local paper preview']),'FINDR optional printer sample. The documented range fields are local; no actual print or operation.');
+  const output = (title,lines,note) => ({title,lines,indicators:indicators.map(i=>i.label==='Test'?{...i,active:state.onTest.length>0||!!state.pointTest}:i.label==='Fault'?{...i,active:activeFaults(state).length>0||serviceFault(state)}:i.label==='Fire'?{...i,active:state.statusExample==='fire'}:['Disable','Sounder disabled'].includes(i.label)?{...i,active:state.statusExample==='disabled'}:i),note:state.feedback || note});
+  if(screen==='printRange')return {...output(printTitle(state),state.printRange.map((n,i)=>'First Last'.split(' ')[i]+' Zone : '+n).map((line,i)=>cursor(i===state.printField,line)).concat(['→ Local paper preview']),'FINDR optional printer sample. Use ↑ / ↓ and digits to set the range, then → to preview.'),numericEntry:true};
   if(screen==='printPreview')return {...output('Local paper preview',['FINDR · Preview ready',state.printKind==='DISABLED-INPUTS'?'✓ Next group · ESC Cancel':'✓ / ESC · Print Menu'],'Read the separate local paper sample. No printer or device is operated.'),mxPaper:{title:state.paperTitle,rows:state.paperRows}};
+  if(screen==='setupService'||screen==='setupDue')return serviceScreen(state,output);
   if(screen==='printCounter')return output('View Alarm Counter',['0000000002'],'Counter is displayed only; no fictional paper output. ✓ / ESC returns.');
 
   if(screen==='commissionPrompt')return output('FINDR · Level 3 practice',['Start fictional engineer mode?','✓ Confirm   ESC Cancel','No real access code requested.'],'Training-only confirmation. Your fictional panel inventory and saved clock are retained.');
@@ -527,8 +532,10 @@ function view(state) {
   }
   if(screen==='home'&&state.archive&&!faults.length)return output('Archive · Level 2',['SYSTEM NORMAL','Fictional Archive'], 'Only simulated devices and events are shown.');
   if (screen === 'home') return {...output('Level '+state.role.slice(2)+' · Training display', [
+    ...serviceBanner(state),
     `ZONE ${faults[0].zone}   ${faults[0].fault}`,
-    faults[0].location, faults[0].device.toUpperCase(),...(state.clock!==baseClock?['DEMO '+clockLabel(state.clock)]:[]),
+    faults[0].location, faults[0].device.toUpperCase(),
+    ...(!state.archive&&state.service.contact?['SERVICE '+state.service.contact]:[]),...(state.clock!==baseClock?['DEMO '+clockLabel(state.clock)]:[]),
     `[${zonesInFault(state).length} Zones in Fault   More >]`,
   ], 'This is a fictional panel. Press Menu for the selected role or use → for the faults summary.'),current:zonesInFault(state).length+' zones in fault · More'};
   if(screen==='testZones')return {...output(state.onTest.length+' Zones in Test',[
@@ -583,9 +590,13 @@ function view(state) {
   }
   if(screen==='commissionSetup'){
     const offset=Math.max(0,Math.min(state.reportIndex-1,setupRows.length-4));
-    return rowReport('Setup','READ-ONLY FIXTURE',setupRows.slice(offset,offset+4).map(([label,value])=>label+' : '+value),
+    return rowReport('Setup','FICTIONAL BENCH',setupRows.slice(offset,offset+4).map(([label,value])=>{
+      if(label==='SERVICE NUMBER')value=state.service.contact||'Not entered';
+      if(label==='SERVICE DUE DATE')value=serviceSchedule(state)+' (demo)'+(serviceFault(state)?' · DUE':'');
+      return label+' : '+value;
+    }),
       state.reportIndex-offset,
-      '↑/↓ scrolls. Right opens the checksum readout only for Program ID or Config Data. No edits, erasure or protocol changes.');
+      '↑ / ↓ scrolls. ✓ edits the fictional service contact or appointment. → shows the Program ID or Config Data checksum.');
   }
   if(screen==='setupChecksum'){
     const program=setupRows[state.reportIndex][0]==='PROGRAM ID';
@@ -665,7 +676,7 @@ function view(state) {
       current:menus[screen][state.row][state.column],referenceOnly:screen==='printMenu'&&['FEED-PAPER','SETUP PRINTER'].includes(menus[screen][state.row][state.column]),meta:screen==='logOptions'?'':'User 1 Node 1'};
   }
   if (screen === 'faultZones') return {...output('Zones in Fault', [
-    'ZONE   LOCATION', ...zonesInFault(state).map((item,index)=>cursor(index===state.faultIndex,`${item.zone}   ${item.location}`)),
+    ...serviceBanner(state),'ZONE   LOCATION', ...zonesInFault(state).map((item,index)=>cursor(index===state.faultIndex,`${item.zone}   ${item.location}`)),
   ], 'Use ↑ or ↓ to highlight a zone, then → to see its point.'), current:'Zone '+zonesInFault(state)[state.faultIndex]?.zone};
   if (screen === 'faultInputs') return {...output(`Faults in Zone ${fault.zone}`, [
     'LP   ADRS   STATE', ...zoneFaults(state).map((p,i)=>cursor(i===state.faultPoint,`${p.loop}   ${p.address}.0   ${p.fault}`)), 'More >',
@@ -756,6 +767,8 @@ export const trainer = {
     {mapNode:'operator-view-network',label:'Read fictional network status',description:'Open VIEW → NETWORK. Browse the preloaded node list; Clear and additional diagnostics are unavailable.',pdfPage:22},
     {mapNode:'commission-loop-view',label:'Compare the two loop inventories',description:'In Engineer practice use LOOPS → 1st-Loop or 2nd-Loop → VIEW/EDIT. Read state/type/value and use right for zone/device text. No settings can be changed.',pdfPage:31,sourceUrl:engineerPdf+'#page=31'},
     {mapNode:'commission-driver',label:'Read each fictional loop driver',description:'In Engineer practice select a loop and DRIVER. Compare its sample input/output voltage and load without scanning it.',pdfPage:37,sourceUrl:engineerPdf+'#page=37'},
+    {mapNode:'commission-setup-service',label:'Edit the fictional service contact',description:'Use the keypad text editor to enter a practice label. Return to Setup to check the change. Use fictional data only.',pdfPage:44,sourceUrl:engineerPdf},
+    {mapNode:'commission-setup-due',label:'Exercise a service reminder',description:'Set a practice appointment and advance the demo clock. Compare Service Due with the unchanged detector faults, then try booking a future date.',pdfPage:45,sourceUrl:engineerPdf},
     {mapNode:'commission-time',label:'Set the offline demo clock',description:'In Engineer practice select TIME/DATE. Use up/down and number keys, then tick to save or ESC to discard. Only the current example changes.',pdfPage:42,sourceUrl:engineerPdf+'#page=42'},
     {mapNode:'commission-demo-accept',label:'Add a fictional spare',description:'In the Engineer practice role open Loops → 1st-Loop. Fit multiple fictional devices below the panel, compare in AUTO LEARN, and accept or reject. Check the records under VIEW/EDIT.',pdfPage:37,sourceUrl:'https://resources.prairieskyconsulting.com/dorm-03/doc/subFIRE/680-014-13%20MxPro4%20Installation.pdf#page=37'},
     {mapNode:'commission-demo-delete',label:'Remove a fictional spare',description:'After accepting the spare, unfit its row below the panel and compare under AUTO LEARN. Keep leaves the missing record; Delete removes only that fictional record. Verify with VIEW/EDIT.',pdfPage:36,sourceUrl:'https://resources.prairieskyconsulting.com/dorm-03/doc/subFIRE/680-014-13%20MxPro4%20Installation.pdf#page=36'},

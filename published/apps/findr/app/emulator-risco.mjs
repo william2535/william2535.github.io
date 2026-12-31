@@ -31,6 +31,67 @@ function validateClockDraft(state) {
   return true;
 }
 
+// Installer 5IN2048 G pp222–223. Field selection and all readings are
+// FINDR conventions. There is no connection to hardware or to a network.
+const diagnosticGroups={
+  'r-s-diag-main':['1144','1145'],
+  'r-s-diag-ip':['1139','1140','1141'],
+  'r-s-diag-gsm':['1136','1137','1138'],
+};
+const networkSample={
+  '1136':['GSM signal','RSSI 3 of 5'],
+  '1137':['GSM software','DEMO 0.03'],
+  '1138':['IMEI','DEMO · withheld'],
+  '1139':['IP Address','192.0.2.10 (demo)'],
+  '1140':['IP software','DEMO 0.02'],
+  '1141':['MAC Address','02:00:00:00:00:10'],
+  '1144':['Standby battery','12.7 V demo'],
+  '1145':['System Version','DEMO 0.01'],
+};
+function addDiagnostics(put){
+  for(const [group,fields] of Object.entries(diagnosticGroups)){
+    const children=fields.map(key=>group+'-'+key);
+    put(group,{mode:'menu',children,evidenceNote:'Use arrows and OK to inspect simulated readings. Exact display sequence is illustrative.'});
+    for(const id of children)put(id,{mode:'status',include:true,verifiedReport:true,diagnosticGroup:group.split('-').at(-1),keypadNote:true,
+      evidenceNote:'Sample readings from the fictional panel. The IP and GSM reports require their demo modules. No real equipment identifiers or service tests.'});
+  }
+  const sound='r-e2.1.2.4.3';
+  put(sound,{evidenceNote:'For a chime exercise, choose Door Chime on a demo input. In the UK user session enable Chime under Keypad Sound. Only an unset partition and a fresh activation give chime feedback.'});
+  for(const id of ['r-u-keypad-chime','r-u-partition-chime'])put(id,{bind:id==='r-u-keypad-chime'?'chime':undefined,
+    evidenceNote:'Fictional partition 1. Partition Chime applies to both fitted wired keypads. Keypad Chime affects the main keypad. Use a zone with At Disarm set to Door Chime.'});
+}
+function saveChime({node,state,helpers}){
+  if(!state.editor||node.id!=='r-u-partition-chime')return false;
+  if(helpers.saveEditor()){
+    // This is an all-keypads command. A later local override on keypad 1
+    // leaves the second keypad at the last partition setting.
+    const key='r-u-keypad-chime|system||';
+    state.chime=state.values['r-u-partition-chime|system||']===true;
+    state.values[key]=state.chime;
+    state.committedValues[key]=state.chime;
+  }
+  return true;
+}
+function diagnosticScreen(model,state,node,frame){
+  const group=node.diagnosticGroup,inv=model.config.riscoDevices;
+  if(group){
+    if(group!=='main'&&!(inv?.[group]??(group==='ip')))return {
+      lines:[group==='ip'?'IP module':'GSM module','Not fitted'],note:'Fit the demo module to read this field.'};
+    return {lines:networkSample[node.id.split('-').at(-1)],note:'Fictional snapshot · Menu returns'};
+  }
+  if(node.id==='r-s-diag-keypad'){
+    const row=node.statusRows?.[frame.cursor];
+    if(row)return {lines:[row.label,frame.loadMs?'Indicators on':'DEMO v0.04'],note:'Fictional RP432 · arrows choose keypad · brief visual indicator test only.'};
+  }
+  if(node.id==='r-s-diag-wireless-1142'||node.id==='r-s-diag-wireless-1143'){
+    const row=node.statusRows?.[frame.cursor];
+    if(!row?.device)return;
+    const updated=row.device==='09'&&state.runtimeState.transmissions>0;
+    const value=updated?(node.id.endsWith('1142')?'Signal '+(state.runtimeState.transmissions%2?8:7)+' > 4':'Battery OK')+' #'+state.runtimeState.transmissions:row.value;
+    return {lines:[row.label,value],note:(updated?'Updated on activation. ':'Last demo transmission. ')+(node.statusRows.length>1?'Arrows change device. ':'')+'Fictional readings only.'};
+  }
+}
+
 export function getRiscoConfig(map, profile) {
   const overrides = {};
   for (const node of map.nodes) {
@@ -42,6 +103,7 @@ export function getRiscoConfig(map, profile) {
     }
   }
   const put = (id,value) => {overrides[id]={...overrides[id],...value};};
+  addDiagnostics(put);
   for (const id of ['r-u-alarm-memory','r-s-alarm']) put(id,{filter:'alarm',detailsKey:'none'});
   for (const id of ['r-u-log','r-s-log']) put(id,{detailsKey:'none',logNextKey:'next',logPreviousKey:'previous'});
   put('r-s-resistance',{resistanceAlways:true,showResistance:true,detailsKey:'enter'});
@@ -62,7 +124,13 @@ export function getRiscoConfig(map, profile) {
   }
 
   const runtime = {
-    onActivate({state,node}) {
+    advance(state,ms){
+      const f=state.trail.at(-1);
+      if(f.id!=='r-s-diag-keypad'||!f.loadMs||!Number.isFinite(ms)||ms<=0)return state;
+      return {...state,trail:[...state.trail.slice(0,-1),{...f,loadMs:Math.max(0,f.loadMs-ms)}]};
+    },
+    onActivate({state,node,frame}) {
+      if(node.id==='r-s-diag-keypad')frame.loadMs=1100;
       if (omitIds.has(node.id)) {
         const r=omissionMemory(state);
         state.draftOmissions = copy(node.id==='r-u-omit-permanent'?r.riscoPermanent:r.riscoOneTime);
@@ -74,7 +142,8 @@ export function getRiscoConfig(map, profile) {
       }
     },
     onKey({model,state,key,node,base,frame,helpers}) {
-      if(key==='enter'&&validateClockDraft(state))return true;
+      if(key==='enter'&&(validateClockDraft(state)||saveChime({node,state,helpers})))return true;
+      if(node.id==='r-s-diag-keypad'&&['next','previous'].includes(key)&&node.statusRows?.length>1)frame.loadMs=1100;
       if(state.editor?.kind==='flags' && node.digitSelectOnly && /^\d$/.test(key)) {
         state.digits=(state.digits+key).slice(0,2);
         const candidates=node.choices.filter(choice=>String(choice.code).startsWith(state.digits));
@@ -138,14 +207,21 @@ export function getRiscoConfig(map, profile) {
       }
       return false;
     },
-    onApplyEdit({state}) { return validateClockDraft(state); },
-    onZone({state,address,status}){
-      if(address==='09'&&status==='active')state.runtimeState.radioUpdated=true;
+    onApplyEdit(ctx) { return validateClockDraft(ctx.state)||saveChime(ctx); },
+    onZone({model,state,address,status,old}){
+      if(status!=='active'||old==='active')return;
+      if(address==='09')state.runtimeState.transmissions=(state.runtimeState.transmissions||0)%999+1;
+      if(state.armed||state.walk.running||state.omittedZones[address]||state.zoneTypes[address]==='Not Used')return;
+      if(state.values['r-e2.1.2.4.3|zone|'+address+'|']!=='Door Chime')return;
+      const local=state.chime,second=model.config.riscoDevices?.keypad&&state.values['r-u-partition-chime|system||'];
+      if(local||second){
+        state.chimeCount=3;
+        state.feedback+=' · Chime ×3 · '+(local&&second?'keypads 01 + 02':local?'keypad 01':'keypad 02');
+      }
     },
     screen({model,state,node,frame,view,readField}) {
-      if(['r-s-diag-wireless-1142','r-s-diag-wireless-1143'].includes(node.id)&&state.runtimeState.radioUpdated&&node.statusRows?.[0]?.label.startsWith('Zone 09')){
-        return {note:'Updated by the last simulated zone activation. No radio connection.'};
-      }
+      const report=diagnosticScreen(model,state,node,frame);
+      if(report)return report;
       if(node.id==='r-s-installer-info')return {lines:['Installer',readField('r-e1.7.1')||'No demo name'],note:'Service name from this fictional panel. No calls are made.'};
       if(['r-u-ip','r-s-ip'].includes(node.id))return {lines:['IP Address',node.ipFitted===false?'No IP module':'192.0.2.10 (demo)'],note:'Only the fictional IP module has an address. No network connection.'};
       if(state.editor) return null;
@@ -188,7 +264,7 @@ export function getRiscoConfig(map, profile) {
       };
       return labels[node.id]?{lines:labels[node.id],note:fixtureNotice}:null;
     },
-    stop({state}) { delete state.runtimeState?.riscoVoltage; },
+    stop({state}) { delete state.runtimeState?.riscoVoltage; delete state.trail.at(-1).loadMs; },
     restore({state,saved}) {
       const r=omissionMemory(state);
       for(const field of ['riscoPermanent','riscoOneTime','riscoRecall']) {

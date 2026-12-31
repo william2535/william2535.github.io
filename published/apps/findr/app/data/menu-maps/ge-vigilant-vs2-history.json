@@ -14,6 +14,7 @@
       "title": "GE Vigilant VS2 operating documentation",
       "publisher": "GE Security",
       "edition": "3101113 · Rev 4.0",
+      "totalPdfPages": 284,
       "url": "https://cdn.thefirepanel.com/docs/edwards-est/Edwards%20-%20Vigilant%20Vs1%20Vs2%20Technical%20Referance%20Manual.pdf"
     }
   ],
@@ -51,7 +52,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 180
+          "pdfPage": 180,
+          "printedPage": 168
         }
       ]
     },
@@ -71,7 +73,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 181
+          "pdfPage": 181,
+          "printedPage": 169
         }
       ]
     },
@@ -88,7 +91,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 181
+          "pdfPage": 181,
+          "printedPage": 169
         }
       ]
     },
@@ -105,7 +109,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 181
+          "pdfPage": 181,
+          "printedPage": 169
         }
       ]
     },
@@ -122,7 +127,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 180
+          "pdfPage": 180,
+          "printedPage": 168
         }
       ]
     },

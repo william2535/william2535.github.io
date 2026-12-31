@@ -52,7 +52,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 115
+          "pdfPage": 115,
+          "printedPage": "115"
         }
       ]
     },
@@ -69,7 +70,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 116
+          "pdfPage": 116,
+          "printedPage": "116"
         }
       ],
       "code": "3",
@@ -88,7 +90,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 119
+          "pdfPage": 119,
+          "printedPage": "119"
         }
       ],
       "code": "8",
@@ -110,7 +113,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 119
+          "pdfPage": 119,
+          "printedPage": "119"
         }
       ],
       "code": "1",
@@ -133,7 +137,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 119
+          "pdfPage": 119,
+          "printedPage": "119"
         }
       ],
       "code": "5",

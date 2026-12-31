@@ -14,16 +14,25 @@ const minervaRoleChoices=Array.from({length:9},(_,i)=>[i+1,i<7?'Operator '+(i+1)
 const engineerEntry={
  'gent-vigilon':new Set(['test-engineer','safe-setup-first']),
 };
+const gentCustomerTargets=new Set('enable-device disable-device enable-zone disable-zone edit-device edit-io edit-zone edit-local edit-custom save'.split(' '));
+const gentSafeScreens=new Set('main setup safe-setup-first safe-setup-more safe-setup-group safe-device-menu safe-device-more safe-select-device safe-select-loop safe-pick-command safe-enter-address'.split(' '));
+// The fictional role belongs only to the disposable map exercise. The full
+// simulator still handles its own practice credential and saved sessions.
+function gentSampleRole(s,branch,engineering=false){
+ const nodeId=engineering?'safe-setup-first':branch+'-user';
+ return {...s,authenticatedLevel:engineering?3:2,nodeId,menuOpen:true,trail:['main',branch,nodeId],form:{},cursor:0,viewMode:null,message:''};
+}
 const gentEngineerMenus=new Set(['test-engineer','test-engineer-more','test-engineer-tests','safe-setup-first','safe-setup-more','safe-setup-group','safe-device-menu','safe-device-more']);
 const approvedSample=(id,target)=>Object.hasOwn(guidedReports,id)&&(guidedReports[id].split(' ').includes(target)||engineerEntry[id]?.has(target));
 const twinflexRoles=[['1','Normal (1)'],['2A','User (2A)'],['2B','Supervisor (2B)'],['3A','Engineer (3A)']];
 export function sampleStart(id,target,m,{create,route,press},{demoRole,minervaRole,nanoRole,xfpScenario='normal'}={}){
  if(!approvedSample(id,target))return null;
  const role=id==='twinflex'&&target==='root'?(twinflexRoles.some(([r])=>r===demoRole)?demoRole:'2B'):null;
- let s=create(m,{scenarioId:role==='1'||id==='twinflex'&&target==='events'?'zone-fault':scenarios[target]||(id==='xfp'&&['root1','root2','root3'].includes(target)&&['normal','fire','missing','earth'].includes(xfpScenario)?xfpScenario:'normal'),...(id==='gent-nano'?{deviceDisablementLevel:3}:{})});
+ const gentRestore=id==='gent-vigilon'&&(target==='enable-device'?'disabled-device':target==='enable-zone'?'disabled-zone':null);
+ let s=create(m,{scenarioId:role==='1'||id==='twinflex'&&target==='events'?'zone-fault':gentRestore||scenarios[target]||(id==='xfp'&&['root1','root2','root3'].includes(target)&&['normal','fire','missing','earth'].includes(xfpScenario)?xfpScenario:'normal'),...(id==='gent-nano'?{deviceDisablementLevel:3}:{})});
  // Synthetic roles are local to the sample. No code entry or saved session changes.
  if(id==='twinflex'){
-  s.accessLevel=role||(['software','pb-baud','pb-rate','panel-details','peripheral','pb-config'].includes(target)?'3A':
+  s.accessLevel=role||(['software','pb-baud','pb-rate','panel-details','peripheral','pb-config','activate-outputs','activate-fire-relay','activate-fault-relay','activate-monitored-1','activate-monitored-2','test-inputs','test-input-prog-1','test-input-prog-2','test-input-monitored'].includes(target)?'3A':
    ['events','events-fires','events-faults','events-disables'].includes(target)?'1':
    ['events-warnings','tests','test-controls','test-lcd','test-leds','test-buzzer','test-keyboard'].includes(target)?'2A':'2B');
   if(target==='root')s.menuOpen=true;
@@ -47,6 +56,11 @@ export function sampleStart(id,target,m,{create,route,press},{demoRole,minervaRo
  if(id==='gent-vigilon'&&target.startsWith('zone-test-')){
   Object.assign(s,{authenticatedLevel:3,nodeId:'test-engineer',menuOpen:true,trail:['main','test-engineer'],form:{}});
  }
+ if(id==='gent-vigilon'&&gentCustomerTargets.has(target)){
+  if(target==='save'){s.labels.local='RIVERSIDE DEMO PANEL';s.dirty=true;}
+  s=gentSampleRole(s,/^(enable|disable)-/.test(target)?'control':'setup');
+ }
+ if(id==='gent-vigilon'&&target==='safe-select-device')s=gentSampleRole(s,'setup',true);
  if(id==='gent-vigilon'&&target==='clock'){
   Object.assign(s,{authenticatedLevel:2,nodeId:'setup-user',menuOpen:true,trail:['main','setup','setup-user'],form:{}});
  }
@@ -87,6 +101,7 @@ const gentInfoScreens=new Set(['main','info','info-more','info-label','info-labe
  'history','active','active-card','info-events','diag-fault','diag-fault-card',
  'diag-disable','diag-disable-card','diag-warning','diag-warning-card',
  'view-device','view-device-loop','view-io','view-io-device','view-io-loop','view-zone','view-local']);
+const gentCustomerScreens=new Set([...gentCustomerTargets,...'main control control-user enable disable enable-more disable-more enable-device-loop disable-device-loop setup setup-user setup-more modify modify-label modify-label-more edit-device-loop edit-device-label edit-zone-label edit-local-label edit-custom-label edit-io-device edit-io-loop edit-io-label'.split(' '),...gentInfoScreens]);
 const extraScreens={'gent-nano':['weekly-running','main','status','settings','settings-system','user-alarms'],'gent-vigilon':['diag-events-more','diag-events-test','view-device-loop','view-io-device','view-io-loop']};
 const keyAttrs=['data-key','data-xfp-key','data-twinflex-key','data-minerva-key'];
 const readKey=el=>keyAttrs.map(k=>el.getAttribute(k)).find(Boolean);
@@ -131,6 +146,11 @@ export function withPanelSamples(app,controller,spec){
    }
    let model,state,variant,finished=false,notice='',demoRole='2B',minervaRole=1,nanoRole=2,xfpScenario='normal';
    const gentWalk=id==='gent-vigilon'&&target.startsWith('zone-test-');
+   const gentCustomer=id==='gent-vigilon'&&gentCustomerTargets.has(target);
+   const gentSafe=id==='gent-vigilon'&&target==='safe-select-device';
+   const allowedKey=key=>allowed[id].test(key)||gentCustomer&&(
+     ['RESET','SILENCE_ALARMS','CANCEL_BUZZER'].includes(key)||
+     model.nodes[state.nodeId]?.field?.kind==='text'&&/^(INSERT|SHIFT|LEFT|RIGHT|SPACE|[A-Z.;-])$/.test(key));
    const gentPrinter=id==='gent-vigilon'&&target==='printer';
    const gentDisplay=id==='gent-vigilon'&&target==='test-eng';
    const gentInfo=id==='gent-vigilon'&&target==='info';
@@ -145,7 +165,7 @@ export function withPanelSamples(app,controller,spec){
    const xfpSafe=new Set(['root1','root2','root3','commissioning','engineer','fire-events','fault-events','disabled-events','test-events','lamps','alarm-counter','event-log','history','fitted','database','versions','psu','current']);
    if(xfpBench)for(const menu of xfpCommission)xfpSafe.add(menu);
    const twinflexExplore=id==='twinflex'&&target==='root';
-   const twinflexReviewed=id==='twinflex'&&['root','panel-details','peripheral','pb-config','enable-disable','disable-remote','disable-sounders','disable-delays','disable-zone'].includes(target);
+   const twinflexReviewed=id==='twinflex'&&['root','panel-details','peripheral','pb-config','enable-disable','disable-remote','disable-sounders','disable-delays','disable-zone','activate-outputs','activate-fire-relay','activate-fault-relay','activate-monitored-1','activate-monitored-2','test-inputs','test-input-prog-1','test-input-prog-2','test-input-monitored'].includes(target);
    function restart(version,role=demoRole,rank=minervaRole,level=nanoRole){
     clearTimeout(timer);timer=null;notice='';finished=false;variant=version;demoRole=role;minervaRole=rank;nanoRole=level;
     model=build(structuredClone(sourceData),{variant,standaloneDemo:true});
@@ -174,6 +194,16 @@ export function withPanelSamples(app,controller,spec){
     }
     if(minervaReviewed&&next.nodeId&&!valid.has(next.nodeId)){
      notice='This option is not included in the reviewed fictional menus.';draw();return;
+    }
+    if(gentCustomer||gentSafe){
+     if(next.nodeId==='setup-pin'||gentCustomer&&next.nodeId==='control-pin'){
+      next=gentSampleRole(next,next.nodeId.split('-')[0],gentSafe);
+     }
+     if(next.menuOpen&&!(gentSafe?gentSafeScreens:gentCustomerScreens).has(next.nodeId)){
+      notice=gentSafe?'This exercise covers Set Up and SAFE addresses only.':'This sample covers sensing, zones, labels, Save and Info. Choose another branch.';
+      draw();return;
+     }
+     state=next;draw();return;
     }
     if(gentPrinter&&next.menuOpen&&!['main','control','printer','printer-confirm'].includes(next.nodeId)){
      notice='This printer exercise stays in Control and Printer.';draw();return;
@@ -221,8 +251,25 @@ export function withPanelSamples(app,controller,spec){
      state.testZones.length?'Zones on test '+state.testZones.join(', '):'',
     ].filter(Boolean).join(' · '):'';
     const cycle=gentWalk&&Object.values(state.testCycles)[0];
-    const testPoints=gentWalk?model.fixture.devices.filter(d=>state.testZones.includes(d.zone)&&['sensor','mcp'].includes(d.type)):[];
-    const gentCue=gentWalk?[
+    const testPoints=gentCustomer?model.fixture.devices.filter(d=>d.type==='sensor'):gentWalk?model.fixture.devices.filter(d=>state.testZones.includes(d.zone)&&['sensor','mcp'].includes(d.type)):[];
+    const gentCue=gentSafe?[
+     'Fictional engineer · UserCode selects the practice role',
+     state.message,
+     Object.entries(state.safeAddresses).map(([key,value])=>key+' → SAFE '+value).join(', ')||'No SAFE addresses stored',
+     state.nodeId==='safe-select-device'?'Try device 3 on loop 1. Choose an unused address, such as 23.':'',
+     !state.menuOpen?'Menu → Set Up → UserCode to revisit this loop. Replay clears all practice addresses.':'',
+    ].filter(Boolean).join(' · '):gentCustomer?[
+     'Fictional customer · UserCode selects the practice role',
+     state.message,
+     state.disabledZones.length||state.disabledDevices.length?'Disabled '+[...state.disabledZones,...state.disabledDevices].join(', '):'No disablements',
+     state.dirty?'Unsaved label · Menu → Set Up → UserCode → <etc> → Save. Reset discards unsaved labels.':'No pending edits',
+     state.nodeId==='save'?'Local label '+state.labels.local+' · F2 saves to simulated memory.':'',
+     model.nodes[state.nodeId]?.field?.kind==='text'?'Use the panel keyboard and Enter to accept the label.':'',
+     state.nodeId?.startsWith('edit-io')?'I/O lines 1–4 · device 4 on loop 1':'',
+     /^(enable|disable)-device/.test(state.nodeId)?'Try sensor 1 on loop 1.':'',
+     /^(enable|disable)-zone/.test(state.nodeId)?'Try zone 2 with the office sensor.':'',
+     !state.menuOpen?'Menu opens the same site. Replay starts again.':'',
+    ].filter(Boolean).join(' · '):gentWalk?[
      'Fictional engineer · '+(state.testZones.length?'Zones on test '+state.testZones.join(', '):'No zones on test'),
      cycle?'Five-second test cycle · '+cycle.device:state.message,
      state.nodeId==='zone-test-mode'?'F2 On or F1 Off':state.nodeId?.startsWith('zone-test-')?'Enter zone 1–3 and press F2. F4 quits the menu.':'',
@@ -230,7 +277,7 @@ export function withPanelSamples(app,controller,spec){
      gentDisplay?(state.displayTestRemainingMs?'Display test active':'F1 tests the display for four seconds.'):
      id==='gent-vigilon'&&target==='clock'?(state.message||'Fictional clock · adjust the draft and press F4 to apply within this exercise.'):'';
 
-    const twinflexCue=id==='twinflex'&&!finished?(v.notice|| (state.nodeId==='enable-disable'?'Use 1–4 and ENTER to select a function. ESC returns to review current events and logs.':state.nodeId.startsWith('disable-')?'Fictional panel only. Select a zone if requested, then 1 to disable or 2 to enable. ENTER applies. ESC returns.':state.nodeId==='time-date'?'Editing '+['date (DDMMYY)','time (HHMMSS)'][state.fieldIndex]+' · UP/DOWN selects the field. ENTER confirms; ESC cancels.':state.nodeId==='root'?({'1':'Normal: fictional active fault; view current events only.','2A':'User: current events and local display tests.','2B':'Supervisor: current events, zone tests, enable and disable, local clock and logs.','3A':'Engineer review: software and bus readouts plus supervisor menus. Configuration writes are not available in this sample.'}[state.accessLevel]||'Choose a reviewed menu.'):'')) : '';
+    const twinflexCue=id==='twinflex'&&!finished?(v.notice|| (state.diagnostic==='test-output'?'Test the selected sample output with 1 or 2. ESC restores normal operation.':state.diagnostic==='test-input'?'Use the fictional input control to check line 3. ENTER ends the test.':state.nodeId==='enable-disable'?'Use 1–4 and ENTER to select a function. ESC returns to review current events and logs.':state.nodeId.startsWith('disable-')?'Fictional panel only. Select a zone if requested, then 1 to disable or 2 to enable. ENTER applies. ESC returns.':state.nodeId==='time-date'?'Editing '+['date (DDMMYY)','time (HHMMSS)'][state.fieldIndex]+' · UP/DOWN selects the field. ENTER confirms; ESC cancels.':state.nodeId==='root'?({'1':'Normal: fictional active fault; view current events only.','2A':'User: current events and local display tests.','2B':'Supervisor: current events, zone tests, enable and disable, local clock and logs.','3A':'Engineer practice includes input and output tests, software and bus readouts and supervisor menus. Configuration writes are not available in this sample.'}[state.accessLevel]||'Choose a reviewed menu.'):'')) : '';
     const xfpCue=xfpBench?[
      'Isolated level 3 · '+(state.nvmUnlocked?'demo memory link fitted':'memory locked'),
      state.networkCard?'Demo network card fitted':'',
@@ -258,7 +305,7 @@ export function withPanelSamples(app,controller,spec){
     for(const button of root.querySelectorAll('button')){
      if(button.matches('[data-xfp-link],[data-nano-wiring],[data-nano-point],[data-zone-point],[data-resume-test],[data-replay],[data-version],[data-sample-action],[data-walk-return],[data-demo-role],[data-nano-role]'))continue;
      const key=readKey(button);
-     if(finished||!key||!allowed[id].test(key)||(id==='xfp'&&key==='MENU'&&!xfpReviewed))button.disabled=true;
+     if(finished||!key||!allowedKey(key)||(id==='xfp'&&key==='MENU'&&!xfpReviewed))button.disabled=true;
     }
     spec.fit?.();
     const viewport=root.querySelector('[class*="-viewport"],[class*="-panel-scroll"]');
@@ -288,7 +335,7 @@ export function withPanelSamples(app,controller,spec){
       // Reopen the same isolated practice role. No draft or test is committed.
       return take({...state,authenticatedLevel:3,nodeId:'test-engineer',menuOpen:true,trail:['main','test-engineer'],form:{},message:''});
      }
-     if(gentWalk&&!cycle&&button.hasAttribute('data-zone-point')){
+     if((gentCustomer||gentWalk)&&!cycle&&button.hasAttribute('data-zone-point')){
       const d=testPoints.find(d=>d.id===button.dataset.zonePoint);
       if(d)return take(spec.point(model,state,d.id,state.inputs[d.id]==='fire'?'normal':'fire'));
      }
@@ -300,7 +347,7 @@ export function withPanelSamples(app,controller,spec){
      }
      if(finished)return;
      const key=readKey(button);
-     if(!key||!allowed[id].test(key))return;
+     if(!key||!allowedKey(key))return;
      if(xfpReviewed&&key==='ACCEPT'&&state.mode==='menu'&&!xfpSafe.has(xfpMenuItems(model,state)[state.selection])){notice='This branch is outside the reviewed read-only practice. Choose another menu.';draw();return;}
      const next=press(model,state,key);
      // A display test has its own timeout. The exit key on other screens

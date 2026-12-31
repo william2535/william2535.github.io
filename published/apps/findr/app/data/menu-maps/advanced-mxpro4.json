@@ -433,7 +433,7 @@
       "kind": "menu",
       "order": 22,
       "simulationStatus": "implemented",
-      "summary": "Compare the single fictional detector against the stored demo inventory. Only this spare can change.",
+      "summary": "Compare fitted and enrolled detectors on the selected fictional bench loop. Review individual or bulk decisions for new and missing records.",
       "access": "Fictional standalone practice",
       "aliases": [],
       "sourceRefs": [
@@ -886,8 +886,8 @@
       "kind": "menu",
       "order": 46,
       "simulationStatus": "implemented",
-      "summary": "Browse a mixture of example readouts and clearly labelled inactive settings. Program ID and Config Data checksums are read-only.",
-      "access": "Fictional practice only",
+      "summary": "Review the setup list and edit a fictional service contact or appointment. Protocol and checksum fields are read-only.",
+      "access": "Level 3 · fictional bench session",
       "aliases": [],
       "sourceRefs": [
         {
@@ -937,11 +937,11 @@
       "id": "commission-setup-service",
       "parentId": "commission-setup",
       "label": "Service Number",
-      "kind": "status",
+      "kind": "setting",
       "order": 49,
       "simulationStatus": "implemented",
-      "summary": "Read the fictional contact placeholder; never contains personal or site details, and cannot be changed.",
-      "access": "Fictional practice only",
+      "summary": "Enter fictional contact text with the keypad and save or cancel. No telephone call, real site record or external storage is involved.",
+      "access": "Level 3 · fictional bench session",
       "aliases": [],
       "sourceRefs": [
         {
@@ -955,12 +955,17 @@
       "id": "commission-setup-due",
       "parentId": "commission-setup",
       "label": "Service Due Date",
-      "kind": "status",
+      "kind": "setting",
       "order": 50,
       "simulationStatus": "implemented",
-      "summary": "Read the sample due date only. No due-fault clearing or date change is offered.",
-      "access": "Fictional practice only",
-      "aliases": [],
+      "summary": "Practise editing a service time and date. Compare the Service Due panel fault with existing detector faults and book a later appointment.",
+      "access": "Level 3 · fictional bench session",
+      "aliases": [
+        "next service due",
+        "service schedule",
+        "service due fault",
+        "service reminder"
+      ],
       "sourceRefs": [
         {
           "sourceId": "engineer",
@@ -2536,7 +2541,7 @@
       "Commissioning Loops, Zones, Outputs, Setup and Panel",
       "Safe operator View reports and numeric event jump",
       "Engineer loop inventory and driver readouts, commissioned zone list and demo clock",
-      "Commission Setup Program ID / configuration checksums, passive dated/status fields",
+      "Commission Setup Program ID / configuration checksums, fictional service contact and appointment editor",
       "Commission Panel read-only internal circuits and Loop Additional Info",
       "Reference-only Commission Outputs, credentials, PC-Link, calibration and protection"
     ],

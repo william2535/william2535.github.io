@@ -299,7 +299,7 @@ function requestedGoal(model,nodeId) {
       if(match)return {nodeId:sourceParent.id,choiceId:match.id,label:raw.label,reference:false};
     }
   }
-  return {nodeId:node?.id||nodeId,label:raw?.label||node.label,reference:node?.mode==='info'||raw?.kind==='reference'||node?.displayLines?.includes('Not available'),beforeActivation:node?.outputsOnEnter===true};
+  return {nodeId:node?.id||nodeId,label:raw?.label||node.label,reference:node?.mode==='info'||(raw?.kind==='reference'&&!node?.verifiedReport)||node?.displayLines?.includes('Not available'),beforeActivation:node?.outputsOnEnter===true};
 }
 function resolve(model,state,nodeId,options) {
   const requested=requestedGoal(model,nodeId);if(requested.error)return requested;

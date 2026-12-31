@@ -9,7 +9,7 @@ import {PUBLISHED_PANELS,isPublishedPanel} from './published-panel-emulators.mjs
 import {MENU_MAP_CATALOGUE} from './menu-map-registry.mjs?findr_release=0.47.6';
 import {helpBar} from './onsite.mjs';
 import {RELEASE_BASE_URL} from './deployment-config.mjs';
-import {APP_VERSION} from './version.mjs?findr_release=0.47.97';
+import {APP_VERSION} from './version.mjs?findr_release=0.47.98';
 import {customSeedLink,mountCustomEmulators} from './custom-emulators.mjs?findr_release=0.47.9-creator-tools';
 import {GALAXY_DEMO_PROFILE,galaxyDemoInventory,canEditGalaxyDemo,changeGalaxyDemoInventory,galaxyDemoModel} from './galaxy-demo-devices.mjs';
 import {shopStorageKey,shopSnapshot,setShopStatus,paintShopSnapshot,texecomShopModel} from './texecom-practice-site.mjs';
@@ -80,7 +80,7 @@ import {
   buildEmulatorModel, createEmulatorState, pressEmulatorKey, openEmulatorNode,
   setEmulatorZone, setEmulatorRoot, restoreEmulatorState, emulatorView,
   setEmulatorText, applyEmulatorEdit, leaveEmulator as pauseEmulator,
-} from './emulator-engine.mjs?findr_release=0.47.97';
+} from './emulator-engine.mjs?findr_release=0.47.98';
 import {keypadFace, lookFor, practiceKeyboardKey} from './practice.mjs';
 import {prepareMenuMap, searchMenuMaps, menuBreadcrumbs} from './menu-map-engine.mjs';
 import {openQuickGuides} from './quick-guides.mjs';
@@ -126,7 +126,7 @@ const experimentalLab = './test-builds/index.html';
 let experimentalCatalogue;
 function getExperimentalCatalogue() {
   if (!experimentalCatalogue) {
-    const registry = new URL('./test-builds/registry.mjs?findr_release=0.47.97', import.meta.url);
+    const registry = new URL('./test-builds/registry.mjs?findr_release=0.47.98', import.meta.url);
     registry.searchParams.set('findr_release', APP_VERSION);
     experimentalCatalogue = import(registry.href).then(({trainers}) => trainers.filter(trainer=>!isPublishedPanel(trainer.id))).catch(error => {
       experimentalCatalogue = undefined;
@@ -265,7 +265,8 @@ export function createEmulatorController({app, profiles, db, toast}) {
       if(token!==renderToken||hash!==location.hash||model!==currentModel()||
          sessions.get(model.id)!==state||!isVisible())return;
       const result=advance(state,ms);
-      if(result!==state){sessions.set(model.id,result);paint('keypad');}
+      // An automatic sequence can schedule a new interval on the following screen.
+      if(result!==state){sampleDeadline=0;sessions.set(model.id,result);paint('keypad');}
     },Math.max(0,sampleDeadline-Date.now()));
   }
   const recentKey = 'findr-emulator-recents-v1';

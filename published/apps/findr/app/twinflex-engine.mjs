@@ -28,7 +28,7 @@ function tickClock(clock,delta){
 function event(state,type,text){state.events.unshift({id:++state.eventSequence,seconds:state.seconds,stamp:timestamp(state.clock),type,text});state.events=state.events.slice(0,500);}
 export function createTwinflexState(model,{scenarioId='normal'}={}) {
   const configured=defaults(model);
-  const state={version:1,accessLevel:'1',keyEnabled:false,coverOpen:false,writeEnabled:false,menuOpen:false,nodeId:'root',selection:0,buffer:'',pin:'',phase:'menu',zone:1,draft:null,notice:'',configured,applied:clone(configured),pendingReset:false,zoneDisabled:Array(8).fill(false),testZones:Array(8).fill(null),inputs:Array.from({length:8},()=>({alarm:null,fault:false})),latched:Array(8).fill(false),testUntil:Array(8).fill(0),confirmationStart:Array(8).fill(null),confirmationChecks:Array(8).fill(0),alarmStart:Array(8).fill(null),clock:{date:'021126',time:'090000'},fields:[],fieldIndex:0,fieldFresh:true,soundersDisabled:false,remoteDisabled:false,resound:'AUTO',engineerBuzzer:'ON',silenced:false,buzzerSilenced:false,evacuate:false,seconds:0,eventSequence:0,events:[],diagnostic:null,keyboardEsc:0,scenarioId};
+  const state={version:1,accessLevel:'1',keyEnabled:false,coverOpen:false,writeEnabled:false,menuOpen:false,nodeId:'root',selection:0,buffer:'',pin:'',phase:'menu',zone:1,draft:null,notice:'',configured,applied:clone(configured),pendingReset:false,zoneDisabled:Array(8).fill(false),testZones:Array(8).fill(null),inputs:Array.from({length:8},()=>({alarm:null,fault:false})),latched:Array(8).fill(false),testUntil:Array(8).fill(0),confirmationStart:Array(8).fill(null),confirmationChecks:Array(8).fill(0),alarmStart:Array(8).fill(null),clock:{date:'021126',time:'090000'},fields:[],fieldIndex:0,fieldFresh:true,soundersDisabled:false,remoteDisabled:false,resound:'AUTO',engineerBuzzer:'ON',silenced:false,buzzerSilenced:false,evacuate:false,seconds:0,eventSequence:0,events:[],ioValue:null,diagnostic:null,keyboardEsc:0,scenarioId};
   event(state,'panel','Fictional training panel started');
   return loadTwinflexScenario(model,state,scenarioId);
 }
@@ -93,7 +93,7 @@ export function advanceTwinflexTime(model,input,seconds=5){
 }
 const accessible=(s,n)=>ranks[s.accessLevel]>=ranks[n.access]&&(!n.maxAccess||ranks[s.accessLevel]<=ranks[n.maxAccess]);
 function children(model,state){return (model.children.get(state.nodeId)||[]).filter(n=>accessible(state,n));}
-function enterNode(model,s,id){const n=model.nodes.get(id);if(!n)return;if(!accessible(s,n)){s.notice=`Requires access ${n.access}. Exit to Normal before entering the appropriate practice code.`;return;}s.nodeId=id;s.buffer='';s.selection=0;s.diagnostic=null;s.zone=1;s.draft=null;
+function enterNode(model,s,id){const n=model.nodes.get(id);if(!n)return;if(!accessible(s,n)){s.notice=`Requires access ${n.access}. Exit to Normal before entering the appropriate practice code.`;return;}s.nodeId=id;s.buffer='';s.selection=0;s.diagnostic=null;s.ioValue=null;s.zone=1;s.draft=null;
   if(n.editor){s.phase='fields';s.fieldIndex=0;s.fieldFresh=true;s.fields=n.editor==='code'?[s.configured.codes[n.codeRole],'','']:n.editor==='time'?[s.configured[n.field]]:[s.clock.date,s.clock.time];}
   else if(n.simulationStatus==='reference-only')s.phase='reference';
   else if(n.kind==='menu')s.phase='menu';
@@ -101,6 +101,15 @@ function enterNode(model,s,id){const n=model.nodes.get(id);if(!n)return;if(!acce
   else if(n.zoneSelect)s.phase='zone';
   else if(n.options?.length){s.phase='edit';s.draft=currentValue(s,n);}
   else{s.phase='diagnostic';s.diagnostic=n.command;s.keyboardEsc=0;}
+}
+// Fike 26-0959 Rev 18 pp38–39. A trial is local to the selected test screen.
+// The two monitored outputs are unassigned in this training fixture.
+function ioTest(s){
+  return s.menuOpen&&engineer(s)&&s.phase==='diagnostic'&&['test-output','test-input'].includes(s.diagnostic);
+}
+export function setTwinflexTestInput(model,input,active){
+  if(!ioTest(input)||model.nodes.get(input.nodeId)?.command!=='test-input')return input;
+  return {...input,ioValue:Boolean(active),notice:active?'Sample input activated. ENTER ends the test.':'Sample signal released. ENTER ends the test.'};
 }
 function currentValue(s,n){if(n.requiresWrite)return n.zoneSelect?s.configured[n.field][s.zone-1]:s.configured[n.field];if(n.command==='zone-test')return (s.zone===0?s.testZones.every(Boolean):s.testZones[s.zone-1])?'END':'START';if(n.field==='zoneDisabled')return s.zoneDisabled[s.zone-1]?'DISABLE':'ENABLE';if(['remoteDisabled','soundersDisabled','delaysDisabled'].includes(n.field))return s[n.field]?'DISABLE':'ENABLE';return s[n.field]||n.options[0];}
 function commit(model,s,n){
@@ -135,10 +144,25 @@ export function pressTwinflexKey(model,input,key){
     s.notice=s.writeEnabled?(engineer(s)?'Write Enable ON: Engineer 3B. Confirmed configuration still needs RESET.':'Write Enable ON outside Engineer: System Fault reminder. No other panel operation is inhibited.'):'Write Enable OFF. Programming is protected.';return s;
   }
   if(key==='ENABLE_KEY'){if(s.keyEnabled){exitAccess(s);}else if(s.accessLevel==='1'){s.keyEnabled=true;s.accessLevel='2A';s.menuOpen=true;enterNode(model,s,'root');}else s.notice='Access is already enabled by code. Exit to Normal before using the Enable Controls key.';return s;}
+  if(ioTest(s)){
+    const n=model.nodes.get(s.nodeId);
+    if(key==='ESC'||(n.command==='test-input'&&key==='ENTER')){
+      enterNode(model,s,n.parentId);
+      s.selection=children(model,s).findIndex(child=>child.id===n.id);
+      s.notice=n.command==='test-output'?'Output test ended. The sample output follows normal operation.':'Input test ended. The sample signal has cleared.';
+      return s;
+    }
+    if(n.command==='test-output'&&['1','2'].includes(key)){
+      s.ioValue=key==='1';
+      s.notice=n.title+' test '+(s.ioValue?'ON':'OFF')+'. ESC restores normal operation.';
+      return s;
+    }
+  }
   if(s.diagnostic==='test-keyboard'){
     if(key==='ESC'){if(++s.keyboardEsc===2)enterNode(model,s,'test-controls');}else{s.keyboardEsc=0;s.notice=`${key} key pressed`;}
     return s;
   }
+  if(key==='RESET'&&ioTest(s))s.ioValue=null;
   if(['SILENCE_ALARMS','RESET','SOUND_ALARMS','SILENCE_BUZZER'].includes(key)){
     if(ranks[s.accessLevel]<1){s.notice='Enable controls at access 2 before using this control.';return s;}
     if(key==='SILENCE_ALARMS'){s.silenced=true;s.evacuate=false;s.notice='Alarm sounders silenced. Fire indications and internal buzzer remain.';}
@@ -250,8 +274,22 @@ export function twinflexView(model,s){
   const zones=s.inputs.map((input,i)=>({id:i+1,name:model.data.fixture.zoneNames[i],fire:s.latched[i]||Boolean(s.testUntil[i]),fault:input.fault&&activeInput(s,i),disabled:s.zoneDisabled[i]||s.applied['zone-power'][i]==='OFF',test:Boolean(s.testZones[i]),power:s.applied['zone-power'][i],sounder:!s.soundersDisabled&&!s.silenced&&s.applied['zone-power'][i]==='ON'&&(s.evacuate||outputReady('zone-delay',i)||Boolean(s.testUntil[i]&&['audible','system'].includes(s.testZones[i])))}));
   const writeReminder=s.writeEnabled&&!engineer(s),fire=zones.some(z=>z.fire),fault=zones.some(z=>z.fault)||writeReminder,disabled=zones.some(z=>z.disabled)||s.soundersDisabled||s.remoteDisabled||Boolean(s.delaysDisabled);
   const leds={fire,fault,systemFault:writeReminder,disabled,test:zones.some(z=>z.test)||Boolean(s.diagnostic),power:true,access:s.accessLevel==='1'?false:s.accessLevel==='2A'?true:s.accessLevel==='2B'?'slow-flash':'fast-flash',delay:!s.delaysDisabled&&Number(s.applied['delay-time'])>0&&s.latched.some(Boolean)&&(!outputReady('fire-delay')||zones.some((z,i)=>z.power==='ON'&&!outputReady('zone-delay',i))),sounderFault:false,sounderDisabled:s.soundersDisabled,remoteDisabled:s.remoteDisabled,alarms:zones.some(z=>z.sounder)?'flash':s.silenced?'on':false,buzzerSilenced:s.buzzerSilenced};
+  const test=ioTest(s);
+  const output=(id,normal)=>test&&s.nodeId===id&&s.ioValue!==null?s.ioValue:normal;
+  const outputs={
+    'activate-fire-relay':output('activate-fire-relay',!s.remoteDisabled&&outputReady('fire-delay')),
+    'activate-fault-relay':output('activate-fault-relay',!fault),
+    'activate-monitored-1':output('activate-monitored-1',false),
+    'activate-monitored-2':output('activate-monitored-2',false)
+  };
+  if(test){
+    const title=n.title.toUpperCase();
+    lines=n.command==='test-output'
+      ?[lines[0],title+': '+(outputs[n.id]?'ON':'OFF'),'1.ON  2.OFF','ESC ends test']
+      :[lines[0],title+' TESTING',s.ioValue?'INPUT ACTIVATED':'Waiting for input','Press ENTER Key'];
+  }
   if(s.diagnostic==='test-leds')for(const key of Object.keys(leds))leds[key]=true;
-  return {lcdLines:lines.slice(0,4),accessLevel:s.accessLevel,coverOpen:s.coverOpen,keyEnabled:s.keyEnabled,keypadOpen:true,writeEnabled:s.writeEnabled,controlsEnabled:ranks[s.accessLevel]>=1,leds,zones,node:n,phase:s.phase,fieldIndex:s.fieldIndex,pendingReset:s.pendingReset,notice:logText.length?logText[Math.min(s.selection,logText.length-1)].text:s.notice,writeReminder,buzzer:s.diagnostic==='test-buzzer'||(!s.buzzerSilenced&&s.engineerBuzzer!=='OFF'&&(fire||fault||s.evacuate||s.confirmationStart.some(v=>v!==null))),faultRelay:!fault,fireRelay:!s.remoteDisabled&&outputReady('fire-delay'),summary:{fires:zones.filter(z=>z.fire).length,faults:zones.filter(z=>z.fault).length+(writeReminder?1:0),disabled:zones.filter(z=>z.disabled).length,tests:zones.filter(z=>z.test).length}};
+  return {lcdLines:lines.slice(0,4),accessLevel:s.accessLevel,coverOpen:s.coverOpen,keyEnabled:s.keyEnabled,keypadOpen:true,writeEnabled:s.writeEnabled,controlsEnabled:ranks[s.accessLevel]>=1,leds,zones,node:n,phase:s.phase,fieldIndex:s.fieldIndex,pendingReset:s.pendingReset,notice:logText.length?logText[Math.min(s.selection,logText.length-1)].text:s.notice,writeReminder,buzzer:s.diagnostic==='test-buzzer'||(!s.buzzerSilenced&&s.engineerBuzzer!=='OFF'&&(fire||fault||s.evacuate||s.confirmationStart.some(v=>v!==null))),outputs,faultRelay:outputs['activate-fault-relay'],fireRelay:outputs['activate-fire-relay'],summary:{fires:zones.filter(z=>z.fire).length,faults:zones.filter(z=>z.fault).length+(writeReminder?1:0),disabled:zones.filter(z=>z.disabled).length,tests:zones.filter(z=>z.test).length}};
 }
 export function restoreTwinflexState(model,saved){
   const base=createTwinflexState(model);if(saved?.version!==1)return base;
@@ -270,6 +308,9 @@ export function restoreTwinflexState(model,saved){
   if(['MANUAL','AUTO'].includes(saved.resound))s.resound=saved.resound;
   if(engineer(s)&&['ON','OFF'].includes(saved.engineerBuzzer))s.engineerBuzzer=saved.engineerBuzzer;
   if(model.nodes.has(saved.nodeId)&&accessible(s,model.nodes.get(saved.nodeId))){enterNode(model,s,saved.nodeId);if(['menu','zone','edit','fields','status','reference','diagnostic'].includes(saved.phase))s.phase=saved.phase;if(Number.isInteger(saved.zone)&&saved.zone>=0&&saved.zone<=8)s.zone=saved.zone;const node=model.nodes.get(s.nodeId);if(node.options?.includes(saved.draft))s.draft=saved.draft;if(typeof saved.buffer==='string'&&/^\d{0,2}$/.test(saved.buffer))s.buffer=saved.buffer;if(Number.isInteger(saved.selection)&&saved.selection>=0)s.selection=saved.selection;if(node.editor&&Array.isArray(saved.fields)&&saved.fields.length===(node.editor==='code'?3:node.editor==='time'?1:2)&&saved.fields.every(v=>typeof v==='string'&&/^\d{0,6}$/.test(v)))s.fields=clone(saved.fields);if(Number.isInteger(saved.fieldIndex)&&saved.fieldIndex>=0&&saved.fieldIndex<s.fields.length)s.fieldIndex=saved.fieldIndex;}
+  if(ioTest(s)&&typeof saved.ioValue==='boolean')s.ioValue=saved.ioValue;
+  // Older saves may contain the former reference-only screen.
+  if(s.phase==='reference'&&['test-input','test-output'].includes(s.diagnostic))s.phase='diagnostic';
   s.events=Array.isArray(saved.events)?saved.events.filter(e=>e&&typeof e.text==='string'&&['panel','fire','fault'].includes(e.type)).slice(0,500):s.events;
   s.pendingReset=JSON.stringify(s.configured)!==JSON.stringify(s.applied);s.notice='Saved fictional practice restored on this device.';return s;
 }

@@ -2,7 +2,7 @@
   "profileId": "fike-duonet",
   "title": "Fike Duonet V3",
   "baseline": "Fike Duonet Control Panel User Guide · 26-0810 Issue 5, V3 menus",
-  "scope": "Original Fike Duonet V3 main panel only; fictional Supervisor reports and FINDR silent walk-test practice plus manual-reference screen areas, status meanings, and documented read-only branches. Not Quadnet, a repeater, or an earlier menu-version claim. No live operations.",
+  "scope": "Original Fike Duonet V3 main panel only; fictional Supervisor reports and FINDR silent, local audible and system test practice plus manual-reference screen areas, status meanings, and documented read-only branches. Not Quadnet, a repeater, or an earlier menu-version claim. No live operations.",
   "panelModels": [
     "Fike Duonet V3"
   ],
@@ -142,7 +142,7 @@
       "kind": "status",
       "order": 6,
       "simulationStatus": "implemented",
-      "summary": "Inspect active FINDR silent-test zones or the separate sample report; this menu does not start tests.",
+      "summary": "Inspect active sample test zones, compare tested and untested devices and finish the exercise.",
       "access": "Fictional Supervisor practice",
       "aliases": [],
       "sourceRefs": [
@@ -603,7 +603,7 @@
       "kind": "menu",
       "order": 31,
       "simulationStatus": "implemented",
-      "summary": "Open the documented Test Modes menu. Silent Test links to explicitly labelled FINDR practice.",
+      "summary": "Choose Silent, Local Audible or System Test. Outcomes use visual indications only.",
       "access": "Fictional Supervisor practice",
       "aliases": [],
       "sourceRefs": [
@@ -644,17 +644,27 @@
       "id": "local-test",
       "parentId": "test-modes",
       "label": "Local Audible Test",
-      "kind": "reference",
+      "kind": "menu",
       "order": 33,
-      "simulationStatus": "reference-only",
-      "summary": "Menu recognition only; no equipment operation is represented.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Select fictional zones and observe the device LED and local sounder indication until the five-second reset. No audio or panel fire.",
+      "access": "Fictional Supervisor or Engineer practice",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
           "pdfPage": 14,
           "printedPage": "14"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 16,
+          "printedPage": "16"
+        },
+        {
+          "sourceId": "engineering",
+          "pdfPage": 41,
+          "printedPage": "41"
         }
       ]
     },
@@ -662,17 +672,27 @@
       "id": "system-test",
       "parentId": "test-modes",
       "label": "System Test",
-      "kind": "reference",
+      "kind": "menu",
       "order": 34,
-      "simulationStatus": "reference-only",
-      "summary": "Menu recognition only; no equipment operation is represented.",
-      "access": "Manual reference only",
+      "simulationStatus": "implemented",
+      "summary": "Test all sample zones. Observe the alarm and assigned sounders until the ten-second reset. Compare the delayed response example.",
+      "access": "Fictional Supervisor or Engineer practice",
       "aliases": [],
       "sourceRefs": [
         {
           "sourceId": "manual",
           "pdfPage": 14,
           "printedPage": "14"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 16,
+          "printedPage": "16"
+        },
+        {
+          "sourceId": "engineering",
+          "pdfPage": 41,
+          "printedPage": "41"
         }
       ]
     },
@@ -1937,7 +1957,7 @@
       "Read-only Day/Night schedule listing and optional printer status",
       "Event-buffer and paper logbook distinctions",
       "Reversible silent screen and fascia lamp test",
-      "Silent Test zone selection, active state and sample event results",
+      "Silent, local audible and system exercises with sample detectors, timed resets and recorded coverage",
       "Engineer role read-only status/history, display test, fictional clock editor and Day/Night schedule",
       "Separate programmed, present and last-initialisation demo inventory counts"
     ],

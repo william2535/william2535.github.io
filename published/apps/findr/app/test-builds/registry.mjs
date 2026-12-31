@@ -1,31 +1,31 @@
 // A build is listed here only after its manual, image scope and interactive tests pass.
-import {trainer as mxpro} from './mxpro5-standalone.mjs?findr_release=0.47.97';
+import {trainer as mxpro} from './mxpro5-standalone.mjs?findr_release=0.47.98';
 import {trainer as id3000} from './notifier-id3000.mjs?findr_release=0.47.87';
 import {trainer as veritas} from './veritas-r8.mjs?findr_release=0.47.0';
 import {trainer as menvier} from './menvier-ts510.mjs?findr_release=0.47.91';
 import {trainer as euroMini} from './pyronix-euro-mini.mjs?findr_release=0.47.2';
-import {trainer as id2000} from './notifier-id2000.mjs?findr_release=0.47.97';
+import {trainer as id2000} from './notifier-id2000.mjs?findr_release=0.47.98';
 import {trainer as i9851} from './scantronic-9851.mjs?findr_release=0.47.93';
-import {trainer as mxpro4} from './mxpro4-standalone.mjs?findr_release=0.47.97';
+import {trainer as mxpro4} from './mxpro4-standalone.mjs?findr_release=0.47.98';
 import {trainer as kentec} from './kentec-sigma-cpa.mjs?findr_release=0.46.98';
 import {trainer as fike} from './fike-twinflexpro.mjs?findr_release=0.47.87';
 import {trainer as cfpAlarmSense} from './c-tec-cfp-alarmsense.mjs?findr_release=0.46.97';
 import {trainer as ts690} from './menvier-ts690.mjs?findr_release=0.47.90';
-import {trainer as pearl} from './notifier-pearl.mjs?findr_release=0.47.97';
+import {trainer as pearl} from './notifier-pearl.mjs?findr_release=0.47.98';
 import {trainer as veritasPlus} from './veritas-r8-plus.mjs?findr_release=0.47.0';
 import {trainer as esprit} from './haes-esprit.mjs?findr_release=0.47.92';
 import {trainer as exgo} from './advanced-exgo.mjs?findr_release=0.47.3';
 import {trainer as morleyDxc} from './morley-dx-connexion.mjs?findr_release=0.47.87';
 import {trainer as protec6100} from './protec-6100.mjs?findr_release=0.47.92';
-import {trainer as protec6300} from './protec-6300.mjs?findr_release=0.47.97';
+import {trainer as protec6300} from './protec-6300.mjs?findr_release=0.47.98';
 import {trainer as agility4} from './risco-agility-4.mjs?findr_release=0.47.91';
 import {trainer as axisEn} from './advanced-axis-en.mjs?findr_release=0.46.21';
 import {trainer as sterling10} from './pyronix-sterling-10.mjs?findr_release=0.47.2';
-import {trainer as duonet} from './fike-duonet.mjs?findr_release=0.47.94';
+import {trainer as duonet} from './fike-duonet.mjs?findr_release=0.47.98';
 import {trainer as sentriOne} from './gent-sentri-one-standalone.mjs?findr_release=0.47.94';
 import {trainer as orisecWcp40k} from './orisec-wcp40k.mjs?findr_release=0.47.6';
 import {trainer as net2Plus} from './paxton-net2-plus.mjs?findr_release=0.47.6';
-import {trainer as morleyDimension} from './morley-dimension-dx.mjs?findr_release=0.47.97';
+import {trainer as morleyDimension} from './morley-dimension-dx.mjs?findr_release=0.47.98';
 import {trainer as protec6500} from './protec-6500.mjs?findr_release=0.47.87';
 import {trainer as comelit125} from './comelit-ipnvr125a.mjs?findr_release=0.47.91';
 import {trainer as lightsysAir} from './risco-lightsys-air.mjs?findr_release=0.47.2';
@@ -42,9 +42,9 @@ import {trainer as careAssist} from './tunstall-careassist.mjs?findr_release=0.4
 
 import {trainer as simplex105} from './simplex-4100es.mjs?findr_release=0.43.173-menu-map-simplex-deep-1';
 
-import {trainer as axis106} from './axis-a1001.mjs?findr_release=0.47.97';
+import {trainer as axis106} from './axis-a1001.mjs?findr_release=0.47.98';
 
-import {trainer as hik107} from './hikvision-ids7208hqhi-k2-4s.mjs?findr_release=0.47.97';
+import {trainer as hik107} from './hikvision-ids7208hqhi-k2-4s.mjs?findr_release=0.47.98';
 
 import {trainer as hoch108} from './hochiki-firenet-plus.mjs?findr_release=0.47.89';
 
@@ -150,7 +150,7 @@ import {trainer as fen160} from './fenwalnet-8000-ml-versions.mjs?findr_release=
 
 import {trainer as acc161} from './ademco-accord-led-log.mjs?findr_release=0.47.5';
 
-import {trainer as sal162} from './salto-space-cu4000-audit.mjs?findr_release=0.47.97';
+import {trainer as sal162} from './salto-space-cu4000-audit.mjs?findr_release=0.47.98';
 
 import {trainer as cas163} from './castle-care-tech-1600-log.mjs?findr_release=0.47.5';
 
@@ -160,7 +160,7 @@ import {trainer as pac165} from './pac-511-dci-indicators.mjs?findr_release=0.47
 
 import {trainer as ven166} from './ventcroft-firetrax-p8-lamps.mjs?findr_release=0.47.3';
 
-import {trainer as eat167} from './eaton-xdetect-event-log.mjs?findr_release=0.47.97';
+import {trainer as eat167} from './eaton-xdetect-event-log.mjs?findr_release=0.47.98';
 
 import {trainer as tak168} from './kentec-taktis-view-devices-standalone.mjs?findr_release=0.47.92';
 

@@ -1,6 +1,6 @@
 // HKC Quantum70, V4.0+ installation manual 310118_1.
 // The separate authorised inhibit prompt uses the official 160811_1 user guide.
-// No SW1070/10270 assumptions, credentials, hardware transport or timers.
+// No SW1070/10270 assumptions, credentials, hardware transport or panel timing.
 const copy = value => JSON.parse(JSON.stringify(value));
 const numbered = (count, label, width=1) => Array.from({length:count}, (_,i) => ({id:String(i+1).padStart(width,'0'),label:`${label} ${i+1}`}));
 const wrap = (value,size) => size ? (value % size + size) % size : 0;
@@ -74,6 +74,7 @@ function doArm({model,state,node,helpers}) {
     }
     state.feedback='Fictional panel unset; inhibition for the setting period has been removed.';
   } else if(state.armed) {
+    clearUnlatchedChime(state);
     if(node.setMode)state.armingMode=node.setMode;
     state.feedback=state.armingMode+' in the fictional panel. Exit timing is condensed; no alarm is connected.';
     if(node.leavesEngineer){
@@ -86,10 +87,44 @@ function doArm({model,state,node,helpers}) {
   }
 }
 
+// Quantum70 310118_1 pp49,65. Training intervals are illustrative.
+// Only the LCD and onscreen indicators run. No generated siren or strobe.
+const bellStages=[
+  ['Buzzer + LEDs','Internal check',1400],
+  ['Internal siren','Demo sounder',1400],
+  ['Go outside','External next',2000],
+  ['External siren','Strobe indicator',1400],
+  ['Test complete','QUIT returns',0],
+];
+function advanceBell(state,ms){
+  const f=state.trail.at(-1);
+  if(!f.loadMs||!Number.isFinite(ms)||ms<=0||!Number.isInteger(f.bellStep))return state;
+  let {bellStep,loadMs}=f;
+  while(ms>=loadMs&&loadMs>0){
+    ms-=loadMs;
+    loadMs=bellStages[++bellStep][2];
+  }
+  return {...state,trail:[...state.trail.slice(0,-1),{...f,bellStep,loadMs:Math.max(0,loadMs-ms)}]};
+}
+function clearUnlatchedChime(state){
+  if(state.armed&&state.values['h-e8.6.6|system||']!==true)state.chime=false;
+}
+function chimeSelected(model,state,address){
+  const option=model.nodes['h-e3.3'].choices.find(c=>c.id==='h-e3.3-v7');
+  return option?.allowedTypes?.includes(state.zoneTypes[address])&&state.values['h-e3.3|zone|'+address+'|']?.[option.id]===true;
+}
+
 const runtime = {
+  advance(state,ms){
+    const f=state.trail.at(-1);
+    if(f.id==='h-e1.3.3'&&f.loadMs&&Number.isFinite(ms)&&ms>0)
+      return {...state,trail:[...state.trail.slice(0,-1),{...f,loadMs:Math.max(0,f.loadMs-ms)}]};
+    return advanceBell(state,ms);
+  },
   onApplyEdit(context) {return runtime.onKey({...context,key:'enter'});},
   onActivate({model,state,node,frame,helpers}) {
     const memo=local(state);
+    if(node.bellSample){frame.bellStep=0;frame.loadMs=bellStages[0][2];}
     if(['yes-no','yes-cycle'].includes(node.interaction))state.editor=null;
     if(node.interaction==='yes-no-flags')seedFlags(node,state,frame);
     if(node.interaction==='code-verify')delete memo.code;
@@ -101,6 +136,7 @@ const runtime = {
   },
   onKey(context) {
     const {model,state,key,node,frame,helpers}=context,memo=local(state);
+    if(node.bellSample&&key!=='back')return true;
     if(node.id==='h-e1.3.8.2'&&key!=='back'){
       if(key==='enter'||key==='change')memo.batterySample=key==='enter';
       return true;
@@ -221,7 +257,7 @@ const runtime = {
         for(const zone of selected) {
           if(!state.omittedZones[zone]){state.omittedZones[zone]=true;helpers.recordHistory('omission',{zone,value:true});helpers.addEvent('Zone inhibited',state.zoneNames[zone],zone);}
         }
-        helpers.executeAction({action:'arm'});flow.phase='set';flow.selected=selected;flow.pending=false;state.digits='';
+        helpers.executeAction({action:'arm'});clearUnlatchedChime(state);flow.phase='set';flow.selected=selected;flow.pending=false;state.digits='';
         state.feedback='Fictional Full Set'+(selected.length?' with '+selected.join(', ')+' inhibited':'')+'. Inhibition ends when this panel is unset.';return true;
       }
       state.feedback='After authorisation: * zone [* zone …] YES. # and NO have no verified function in this inhibit sequence.';return true;
@@ -230,6 +266,18 @@ const runtime = {
   },
   screen({model,state,node,frame,view}) {
     const memo=state.runtimeState?.hkc || {};
+    if(node.bellSample){
+      const step=frame.bellStep;
+      const [title,detail]=bellStages[step]||['Stopped','QUIT returns'];
+      return {lines:[title,detail],note:'Silent demo · '+(frame.loadMs?'automatic stage '+(step+1)+' of 4 · QUIT stops':'QUIT returns')};
+    }
+    if(node.id==='h-e1.3.3'&&state.walk.running){
+      const id=frame.lastZone;
+      return {lines:[frame.loadMs?'Buzzer + sounder':state.walk.hits.length+' of '+state.walk.allowed.length+' tested',
+        id?id+' '+(state.zoneStates[id]==='secure'?'Restored':state.zoneStates[id]==='tamper'?'Tamper':'Open'):'Awaiting input'],
+        note:(id?state.zoneNames[id]+' · ':'')+'Open or tamper gives a two-second visual sample · QUIT stops'};
+    }
+    if(node.id==='h-u-chime')return {lines:['Chime '+(state.chime?'On':'Off'),'YES changes it'],note:node.evidenceNote};
     if(node.id==='h-e1.1'){
       const zones=model.profile.zones;
       const blocks=[...new Set(zones.flatMap(z=>z.areas||[]))];
@@ -283,13 +331,23 @@ const runtime = {
     return null;
   },
   stop({state,node}) {
+    const f=state.trail.at(-1);
+    delete f.bellStep;delete f.loadMs;
     const memo=state.runtimeState?.hkc;if(!memo)return;
     if(!node||node.id==='h-e1.3.8.2')delete memo.batterySample;
     if(!node||memo.inhibit?.nodeId===node.id)delete memo.inhibit;
     if(!node||memo.code?.nodeId===node.id)delete memo.code;
   },
-  onZone({model,state}) {
+  onZone({model,state,address,status,old}) {
     const frame=state.trail.at(-1),node=model.nodes[frame?.id];
+    if(status!==old&&state.walk.running&&node?.id==='h-e1.3.3'&&state.walk.allowed.includes(address)){
+      frame.lastZone=address;
+      if(status==='active'||status==='tamper')frame.loadMs=2000;
+    }
+    if(state.chime&&!state.armed&&!state.walk.running&&status==='active'&&old!==status&&chimeSelected(model,state,address)){
+      state.chimeCount=1;
+      state.feedback+=state.values['h-e8.6.7|system||']?' · Chime + internal bell indicator':' · Chime';
+    }
     if(node&&['open-zones','open-tampers'].includes(node.interaction)) {
       const list=diagnosticInputs(state,node);
       if(!list.some(record=>record.id===frame.context?.zone))frame.context.zone=list[0]?.id || null;
@@ -324,6 +382,12 @@ export function getHkcConfig(map,profile) {
     {label:'Demo current',value:'+85 mA'},
   ],evidenceNote:note};
   overrides['h-e1.3.8.2']={mode:'status',include:true,evidenceNote:note};
+  for(const id of ['h-e1.3.9','h-u-bell']){
+    overrides[id]={...overrides[id],mode:'status',verifiedReport:true,bellSample:true,keypadNote:true,
+      evidenceNote:'Silent automatic sequence in documented order. Demo durations and the transition after the outside prompt are illustrative. QUIT ends the preview.'};
+  }
+  overrides['h-e1.3.3'].keypadNote=true;
+  overrides['h-u-chime'].evidenceNote='Only Alarm and Ent/Exit demo zones with Chime enabled sound on opening while unset. Latch Chime retains the setting across arming.';
   // Alias choices need their real target's reviewed values and hooks too.
   for(const node of map.nodes)if(node.simulation?.aliasTarget) {
     const target=overrides[node.simulation.aliasTarget];
@@ -353,6 +417,6 @@ export function getHkcConfig(map,profile) {
     navigation:{menuNextKey:'next',menuPreviousKey:'previous',recordNextKey:'next',recordPreviousKey:'previous',choiceNextKey:'next',choicePreviousKey:'previous',directNumericMenus:true,exitEditorToParent:true},
     notes:[fixtureNotice,'Installer manual310118_1 defines this V4 Quantum70 tree. The separate official2011 user guide supplies the authorised inhibit procedure; exact V4 prompt timing remains a visible gap.',
       'Local engineer quick digits descend immediately: 3 then1 opens Zone Names. User/Manager lists are unnumbered. Arming Options1/10/11 is scroll-only.',
-      'Output Menu7 is Not Applicable. RF Echo/SABB tests use documented YES on/off; automatic Bell Test timing is a reference.',
+      'Output Menu7 is Not Applicable. RF Echo/SABB tests use documented YES on/off; Bell Test uses a silent automatic sequence with fictional timing.',
       'Text helpers, numeric-range limits, conditional hardware procedures and source conflicts are labelled at their screens. No SecureWave1070/10270 menus are inferred.'],fixtureNotice};
 }

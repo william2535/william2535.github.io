@@ -52,7 +52,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 6
+          "pdfPage": 6,
+          "printedPage": "6"
         }
       ]
     },
@@ -69,7 +70,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 7
+          "pdfPage": 7,
+          "printedPage": "7"
         }
       ]
     },
@@ -86,7 +88,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 7
+          "pdfPage": 7,
+          "printedPage": "7"
         }
       ],
       "code": "06",
@@ -105,7 +108,8 @@
       "sourceRefs": [
         {
           "sourceId": "manual",
-          "pdfPage": 7
+          "pdfPage": 7,
+          "printedPage": "7"
         }
       ]
     }

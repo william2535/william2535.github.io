@@ -5,7 +5,7 @@ import {withPanelSamples} from './main-fire-sample.mjs';
 import {virtualSiteFor} from './virtual-sites.mjs';
 import {helpBar} from './onsite.mjs';
 import {createHintFeedback} from './emulator-feedback.mjs';
-import {MINERVA_STORE_KEY,MINERVA_TRAINING_LOGIN,MINERVA_TRAINING_USERS,canChangeMinervaDemo,changeMinervaBench,carryMinervaBench,minervaBenchView,buildMinervaModel,createMinervaState,restoreMinervaState,pressMinervaKey,setMinervaInput,setMinervaText,minervaView,minervaHint,minervaPath,minervaMenuEntries} from './minerva-mx-engine.mjs?findr_release=0.47.97';
+import {MINERVA_STORE_KEY,MINERVA_TRAINING_LOGIN,MINERVA_TRAINING_USERS,canChangeMinervaDemo,changeMinervaBench,carryMinervaBench,minervaBenchView,buildMinervaModel,createMinervaState,restoreMinervaState,pressMinervaKey,setMinervaInput,setMinervaText,minervaView,minervaHint,minervaPath,minervaMenuEntries} from './minerva-mx-engine.mjs?findr_release=0.47.98';
 import {minervaGallery,galleryStorageKey,makeMinervaGallery,gallerySeed,galleryTransitions,recordGalleryInput} from './minerva-practice-site.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(action,label,attrs='',style='secondary')=>`<button type="button" class="${style}" data-minerva-action="${action}" ${attrs}>${label}</button>`;

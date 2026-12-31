@@ -3,6 +3,10 @@ import {ionReportIds} from "./scantronic-demo-devices.mjs";
 // All starts are local, already-authorised practice contexts. The map owns
 // edition, model, role and page citations. The tests replay each named path.
 const mx4='menu enter', mx5='menu enter down down enter';
+const advancedCommission='practice-role:al3', advancedPage2=advancedCommission+' down down enter';
+const setup4=advancedPage2+' down enter',setup5=advancedPage2+' right down enter';
+const print4='demo-printer-option menu down right enter',tools5='menu down right right enter';
+const print5='demo-printer-option '+tools5+' right enter';
 const log4=mx4+' right right right right enter', log5=mx5+' down right enter';
 const panel5=mx5+' enter', software5=panel5+' right enter', hardware5=panel5+' enter';
 const testMenu='menu down enter',testList=testMenu+' enter enter';
@@ -84,6 +88,26 @@ export const reports={
   "test-zone-off":["practice-role:al3 menu f4 f4 enter f4 f2 f4 f2 digit-1 f2 f1", "Zone Test Off", "home", "menu"],
  },
  'advanced-mxpro5':{
+  'operator-tools':[tools5,'Tools','main'],
+  'operator-clock':[tools5+' right right enter','Set Time/Date','tools'],
+  'operator-print':[print5,'Print Menu','tools'],
+  'operator-print-inputs':[print5+' enter','INPUTS','printMenu'],
+  'operator-print-outputs':[print5+' right enter','OUTPUTS','printMenu'],
+  'operator-print-faults':[print5+' right right enter','2 Zones in Fault','printMenu'],
+  'operator-print-log':[print5+' down enter','Print Log','printMenu'],
+  'commission-root':[advancedCommission,'Commission Menu 1','home'],
+  'commission-view':[advancedCommission+' down enter','View Menu 1','commission1'],
+  'commission-time':[advancedPage2+' enter','Set Time/Date','commission2'],
+  'commission-setup-network':[setup5+' enter','Setup · Network','setup'],
+  'commission-setup-zone':[setup5+' down enter','Setup · Panel Zone','setup'],
+  'commission-setup-service':[setup5+' down down enter','Setup · Service Number','setup'],
+  'commission-setup-due':[setup5+' down down down enter','Next Service Due','setup'],
+  'commission-setup-config':[setup5+' down'.repeat(8)+' enter','Setup · Config Data','setup'],
+  'commission-display':[advancedPage2+' right right down enter enter','Adjust Contrast','displayOptions'],
+  'commission-test':[advancedPage2+' down down enter right enter','Test Menu','commission3'],
+  'commission-loop-zone':[advancedCommission+' enter enter enter right','Loop 1 Devices','loopMenu'],
+  'commission-loop-more':[advancedCommission+' enter enter enter right right','Loop 1 Devices','loopMenu'],
+  'commission-loop-test':[advancedCommission+' enter right right enter enter digit-0 digit-2 digit-0 enter','Test This Device','loopList'],
   'commission-loops':['practice-role:al3 enter','Select Loop','commission1'],
   'commission-loop-view':['practice-role:al3 enter enter enter','Loop 1 Devices','loopMenu'],
   'commission-zones':['practice-role:al3 right enter','Commission Zones','commission1'],
@@ -141,6 +165,21 @@ export const reports={
   counter:[log5+' down down enter','View Alarm Counter','view2'],
  },
  'advanced-mxpro4':{
+  'operator-print':[print4,'Print Menu','main'],
+  'operator-print-inputs':[print4+' enter','INPUTS','printMenu'],
+  'operator-print-outputs':[print4+' right enter','OUTPUTS','printMenu'],
+  'operator-print-faults':[print4+' right right enter','2 Zones in Fault','printMenu'],
+  'operator-print-disabled':['demo-disable-example '+print4+' right right right enter','2 Zone(s) with Inputs Disabled','printMenu'],
+  'operator-print-log':[print4+' down enter','Print Log','printMenu'],
+  'commission-root':[advancedCommission,'Commission Menu 1','home'],
+  'commission-view':[advancedCommission+' down right right enter','View Menu','commission1'],
+  'commission-time':[advancedCommission+' down right enter','SET TIME/DATE','commission1'],
+  'commission-setup-service':[setup4+' down'.repeat(3)+' enter','Setup · Service Number','commissionSetup'],
+  'commission-setup-due':[setup4+' down'.repeat(4)+' enter','Next Service Due','commissionSetup'],
+  'commission-program-checksum':[setup4+' down'.repeat(11)+' right','Program ID · Checksum','commissionSetup'],
+  'commission-config-checksum':[setup4+' down'.repeat(12)+' right','Config Data · Checksum','commissionSetup'],
+  'commission-loop-zone':[advancedCommission+' enter enter enter right','Loop 1 Devices','loopMenu'],
+  'commission-loop-extra':[advancedCommission+' enter enter enter right right right','Loop 1 Devices','loopMenu'],
   'commission-loops':['practice-role:al3 enter','Select Loop','commission1'],
   'commission-loop-view':['practice-role:al3 enter enter enter','Loop 1 Devices','loopMenu'],
   'commission-zones':['practice-role:al3 right enter','Commission Zones','commission1'],
@@ -337,6 +376,8 @@ export const reports={
   'find-device':['supervisor-demo digit-8 enter','Find Device','supervisor'],
   'test-modes':['supervisor-demo digit-6 enter','Test Modes','supervisor'],
   'silent-test':['supervisor-demo digit-6 enter digit-1 enter','FINDR · Silent Test practice','supervisor-tests'],
+  'local-test':['supervisor-demo digit-6 enter digit-2 enter','FINDR · Local Audible Test practice','supervisor-tests'],
+  'system-test':['supervisor-demo digit-6 enter digit-3 enter','FINDR · System Test practice','supervisor-tests'],
   'day-night-view-group':['supervisor-demo digit-7 enter','Day / Night Mode','supervisor'],
   'view-day-night-settings':['supervisor-demo digit-7 enter digit-4 enter','View Day / Night settings','day-night'],
   'view-logs':[duo,'View Logs','supervisor'],
@@ -541,6 +582,11 @@ export const keypadRoutes={
 // These report screens are replayed in tests/keypad-diagnostics.test.mjs.
 // Their positions and test switches are not extra menu destinations.
 export const keypadDiagnostics={
+ 'risco-lightsys2':{
+  system:'r-s-diagnostics r-s-diag-main r-s-diag-ip r-s-diag-gsm r-s-diag-keypad',
+  readings:'r-s-diag-main-1144 r-s-diag-main-1145 r-s-diag-ip-1139 r-s-diag-ip-1140 r-s-diag-ip-1141 r-s-diag-gsm-1136 r-s-diag-gsm-1137 r-s-diag-gsm-1138',
+  controls:'r-u-chime r-u-keypad-chime r-u-partition-chime r-e2.1.2.4.3'},
+ 'hkc-quantum70':{bells:'h-e1.3.9 h-u-bell',controls:'h-u-chime h-e8.6.6 h-e8.6.7 h-e3.3'},
  'scantronic-ion':{hardware:ionReportIds.join(' ')},
  'menvier-mseries':{print:'m-e2.8.2 m-e2.8.4 m-u2.9.2 m-u2.9.4'},
  'galaxy-dimension':{doors:'galaxy-25 galaxy-25.1 galaxy-25.2 galaxy-25.3 galaxy-25.4'},
@@ -553,10 +599,10 @@ export const checkedKeypad=(id,node)=>checked.get(id)?.has(node)===true;
 
 // These routes use existing standalone hint engines, never a course.
 export const guidedReports={
- 'gent-vigilon':'info history active info-events info-status-reference diag-fault diag-disable diag-warning diag-histfire diag-test diag-card-status view-zone view-device view-io view-local view-map test-eng zone-test-mode zone-test-on zone-test-off clock printer',
+ 'gent-vigilon':'safe-select-device enable-device disable-device enable-zone disable-zone edit-device edit-io edit-zone edit-local edit-custom save info history active info-events info-status-reference diag-fault diag-disable diag-warning diag-histfire diag-test diag-card-status view-zone view-device view-io view-local view-map test-eng zone-test-mode zone-test-on zone-test-off clock printer',
  'gent-nano':'day-night zones sectors other-alarms loop-repair clock user user-system weekly-menu user-loop engineering engineering-system versions logs-active logs-disablement view-disablement firmware site-data view-fire view-fault view-test view-historic logs logs-fire logs-fault logs-test logs-historic display-test weekly-start-stop loop-map device-details channels loop-status',
  xfp:'network comms-mode panel-number loop-learn find-new assign day-night dst sounder-mode earth root1 root2 root3 commissioning engineer fire-events fault-events disabled-events fitted test-events lamps alarm-counter history versions psu event-log database current test-device test-outputs test-sounders test-relays walk-test monitor blink disablements disable-zones disable-devices disable-sounders disable-relays disable-outputs disable-fault disable-delays time-date',
- twinflex:'root panel-details peripheral pb-config time-date events-fires events-faults events-disables pb-baud pb-rate events-warnings test-lcd test-leds test-buzzer log-all log-fire log-fault log-panel software events tests test-controls test-keyboard test-zones test-zone-silent test-zone-audible test-zone-system logs enable-disable disable-remote disable-sounders disable-delays disable-zone',
+ twinflex:'root panel-details peripheral pb-config time-date events-fires events-faults events-disables pb-baud pb-rate events-warnings test-lcd test-leds test-buzzer log-all log-fire log-fault log-panel software events tests test-controls test-keyboard test-zones test-zone-silent test-zone-audible test-zone-system logs enable-disable disable-remote disable-sounders disable-delays disable-zone activate-outputs activate-fire-relay activate-fault-relay activate-monitored-1 activate-monitored-2 test-inputs test-input-prog-1 test-input-prog-2 test-input-monitored',
  minerva:'main status status-point status-input status-output isolate isolate-point isolate-input isolate-output time event-log view-print service maintenance configuration change-text accept status-point-loop status-point-rbus status-point-local status-input-loop status-input-rbus status-input-local status-output-loop status-output-rbus status-output-local status-zone isolate-point-loop isolate-point-rbus isolate-point-local isolate-input-loop isolate-input-rbus isolate-input-local isolate-output-loop isolate-output-rbus isolate-output-local isolate-zone-detectors isolate-zone-callpoints isolate-zone-alarm-inputs isolate-zone-sounders isolate-zone-controls isolate-zone-extinguish isolate-all-extinguish isolate-all-fault-signalling isolate-all-alarm-signalling isolate-all-sounders time-set time-season event-view event-print event-filter isolated-points untested point-values faults loop-counters loop-details loop-scan walk-test alarm-count maintenance-request battery project versions menu-points text-point text-zone text-sector text-panel text-info lamp-test',
 };
 const faultSamples={
@@ -585,6 +631,64 @@ export const frontControls=Object.fromEntries(Object.entries(conventionalControl
 // standalone screen. Never infer a guide from a similar label or list index.
 // The tests replay these paths on the matching model and its rendered controls.
 export const labGuidePaths={
+ 'cast-zfp':{'lamps': 'menu lamp-test', 'alarm-counter': 'menu counter'},
+ 'simplex-4100es':{'ip-info': 'menu system-info ip-info', 'ip-gateway': 'menu system-info ip-gateway', 'software-revisions': 'menu system-info software-revisions'},
+ 'eaton-cf3000':{'faults': 'faults-tab', 'pre-alarm': 'pre-alarm-tab', 'active-fires': 'fires-tab'},
+ 'fire-lite-es-200x':{'zones-installed': 'enter digit-1 digit-2 digit-1', 'timers': 'enter digit-1 down digit-2'},
+ 'kentec-taktis':{'device-details': 'view-devices sel-101 more', 'event-log': 'event-log', 'panel-tests': 'panel-tests', 'board-firmware': 'system-info more-info', 'alarm-counter': 'system-info more-info more-info', 'event-detail': 'event-log event-kind:Fault event-detail:e1'},
+ 'ziton-zp3':{'archives': 'menu digit-1 digit-2 digit-3', 'point-status': 'menu digit-1 digit-2 digit-1', 'version': 'menu digit-1 digit-2 digit-2'},
+ 'morley-dx-connexion':{'zone-test': 'select digit-5 digit-1 digit-4', 'led-test': 'select digit-5 digit-1 digit-1', 'faults': 'select two', 'disabled-overview': 'select three', 'log': 'select digit-5 digit-4 two', 'device-detail': 'select digit-5 digit-4 digit-1 select', 'disabled': 'select digit-5 digit-4 digit-4', 'alarm-count': 'select digit-5 digit-4 digit-6', 'voltages': 'select digit-5 digit-4 digit-7', 'system-info': 'select digit-5 digit-4 digit-8'},
+ 'protec-6500':{'history-faults': 'main-menu main-history types type-2 today accept', 'history-date': 'main-menu main-history types date', 'all-fires': 'main-menu main-history all-fires', 'all-non-fires': 'main-menu main-history all-non-fires', 'device-detail': 'main-menu main-system device-detail card-1 loop-1 device-001', 'algo-data': 'main-menu main-system device-detail card-1 loop-1 device-021 algo-data', 'panel-summary': 'main-menu main-system panel-summary', 'firmware-report': 'main-menu main-settings software-versions software-panel-1', 'service-info': 'access-preview service-info'},
+ 'notifier-id3000':{'walk': 'change-tabs digit-1 digit-1', 'event-log': 'change-tabs digit-3 digit-3', 'lamp': 'change-tabs digit-1 digit-3', 'alarm-count': 'change-tabs digit-5', 'device-list': 'change-tabs digit-3 digit-1 digit-1 select right'},
+ 'c-tec-cast-xfp':{'lamps': 'menu down down accept', 'count': 'menu down down down accept'},
+ 'notifier-inspire-e10-history':{'event-detail': 'menu event-history filter-fault event-706', 'loop-module': 'menu system-information loop-module'},
+ 'ampac-firefinder-plus-en54':{'fault': 'digit-1', 'alarm': 'digit-0', 'system': 'digit-3'},
+ 'radionics-d7024-history':{'history': 'history'},
+ 'kentec-sigma-cpa':{'lamp-test': 'lamp-test'},
+ 'tynetec-advent-xt2-manager':{'event-log': 'event-log'},
+ 'autocall-4007es-trouble-log':{'trouble-log': 'menu trouble-log'},
+ 'gamewell-fci-7100-log':{'display-log': 'menu 6 1', 'info': 'menu 7'},
+ 'hkc-securewave-10270-touch':{'user-log': 'yes', 'walk-test': 'next yes'},
+ 'paxton10-video-playback':{'timeline': 'seek-motion', 'playback': 'seek-motion toggle-play'},
+ 'aiphone-gt-dmb-n':{'unit-list': 'up', 'number-lookup': 'digit-2 digit-0 digit-5'},
+ 'videx-6256':{'call-tone': 'volume-high volume-medium'},
+ 'came-bpt-xts-7ip':{'call-register': 'calls', 'video-recording': 'recordings', 'preview': 'calls play-sample'},
+ 'silent-knight-6808-legacy':{'event-history': 'enter 3', 'about-panel': 'enter 8 1', 'ethernet-info': 'enter 8 5'},
+ 'edwards-est3-3-lcd':{'details': 'next details'},
+ 'cygnus-smartnet-sn-cie20-a':{'faults': 'tab-faults', 'other-events': 'tab-other', 'on-test': 'tab-on-test'},
+ 'scantronic-9851':{'log': 'five', 'timestamp': 'five timestamp', 'walk-test': 'nine'},
+ 'menvier-ts510':{'walk-test': 'digit-2'},
+ 'menvier-ts690':{'walk-test': 'ent two', 'view-circuits': 'ent ent one', 'view-log': 'ent ent nine', 'print-system-log': 'ent ent seven zero zero two ent'},
+ 'pyronix-sterling-10':{'walk-test': 'func down func'},
+ 'ade-accenta-gen4-lcd':{'lcd-log': 'prog chime 1'},
+ 'risco-agility-4':{'system-status': 'older', 'event-log': 'back newer enter', 'walk-test': 'back enter enter enter'},
+ 'protec-6100':{'zone-options': 'enter right right right right enter down down', 'general-log': 'enter left left enter', 'faults': 'enter enter', 'disablements': 'enter right enter', 'fire-log': 'enter left left left enter', 'alarm-count': 'enter left left left left enter', 'clock': 'enter left left left left left enter', 'lamp-test': 'enter right right right enter'},
+ 'esser-iq8control-m':{'info': 'f1 f4', 'same-priority-messages': 'down f1 right'},
+ 'kilsen-kfp-af2':{'faults': 'f1 down down press', 'alarms': 'f1 press', 'conditions': 'f1 down down down press'},
+ 'siemens-fc361-za':{'faults': 'menu right down right', 'counter': 'menu down right'},
+ 'ge-vigilant-vs2-history':{'all': 'menu enter enter enter enter', 'alarm': 'menu enter enter down enter enter', 'all-devices': 'menu enter down down enter enter enter'},
+ 'faraday-mpc6000-history':{'history': 'm4 m4 m4 m2', 'lamp-test': 'm4 m4 m4 m1'},
+ 'fenwalnet-8000-ml-versions':{'cpu': '7 1', 'battery-charge': '6 3'},
+ 'ventcroft-firetrax-p8-lamps':{'lamp-test': 'test-lamps'},
+ 'napco-firelink-event-history':{'history': 'history', 'full': 'history full'},
+ 'comelit-ipnvr125a':{'device-log': 'device-log', 'stream': 'stream', 'hdd': 'storage'},
+ 'dedicated-micros-digital-sprite-2':{'review': 'play play', 'frame': 'play pause forward'},
+ 'honeywell-hrde4x4':{'timeline': 'search down sel', 'minute': 'search down sel sel sel', 'preview': 'search down sel sel sel sel', 'event-list': 'search sel sel sel sel', 'go-to': 'search down down sel', 'go-first': 'search down down down sel', 'go-last': 'search down down down down sel', 'log': 'search down down down down down sel sel'},
+ 'samsung-svr960c':{'thumbnail': 'search open-thumbnail', 'results': 'search open-thumbnail search', 'select': 'search open-thumbnail search enter', 'time': 'search open-time', 'time-play': 'search open-time search', 'calendar': 'search open-calendar', 'event': 'search open-event', 'event-results': 'search open-event search'},
+ 'entrotec-apex-type23':{'call': '2 7 call', 'cancel': '2 7 call cancel'},
+ 'bell-system-bellagio':{'call': 'digit-2 digit-7 bell', 'reception': 'reception'},
+ 'comelit-ultra-ut9270-directory':{'results': 'letter-R letter-O'},
+ 'aritech-ats1110a-log':{'all': 'menu 3 1', 'record': 'menu 3 1 enter', 'mandatory': 'menu 3 2', 'non-mandatory': 'menu 3 3', 'installer': 'menu 3 4', 'access': 'menu 3 5', 'dialer': 'menu 3 6'},
+ 'dmp-xr550int-7872-events':{'last': 'carousel-down events select lst', 'first': 'carousel-down events select frst'},
+ 'qolsys-iq-panel-2-plus-messages':{'alerts': 'open-center alerts', 'messages': 'open-center messages'},
+ 'ademco-accord-led-log':{'log': '0'},
+ 'castle-care-tech-1600-log':{'log': '3 0 hash', 'time-date': '3 0 hash 0'},
+ 'abacus-72-lcd-log':{'log': '3 1', 'view': '3 1 yes'},
+ 'honeywell-l5000-messages':{'message': 'messages', 'play': 'messages sample-0 play'},
+ 'tdsi-gardis-archived-events':{'get': 'archive get'},
+ 'tyco-minerva-mzx125':{'scroll': 'up', 'category': 'f5'},
+ 'lynteck-nexus-8-log':{'log': 'yes'},
+ 'paradox-esprit-646-troubles':{'tbl': 'tbl', 'current': 'tbl 2nd'},
  'axis-a1001':{'event-log':'event-log','alarm-log':'alarm-log'},
  'salto-space-cu4000-audit':{audit:'audit-trail',source:'audit-trail filter-source',operation:'audit-trail filter-operation',advanced:'audit-trail advanced',when:'audit-trail advanced edit-when'},
  'cdvi-atrium-a22-events':{detailed:'events detailed-view',details:'events detailed-view event-104 inspect'},
@@ -631,11 +735,13 @@ export function verifiedPath(family,node){
  if(frontControls[id]?.includes(node.id)&&node.simulationStatus==='implemented')return route+'/control/'+node.id;
  // The two documented factory Quick Menu slots are aliases to real readers.
  const boundReference=id==='galaxy-dimension'&&['galaxy-quick.3','galaxy-quick.4'].includes(node.id)
-   ||id==='hkc-quantum70'&&node.id==='h-e1.3.8.2'
-   ||id==='risco-lightsys2'&&readouts[id].rWireless.split(' ').includes(node.id);
+   ||id==='hkc-quantum70'&&(node.id==='h-e1.3.8.2'||keypadDiagnostics[id].bells.split(' ').includes(node.id))
+   ||id==='risco-lightsys2'&&(readouts[id].rWireless.split(' ').includes(node.id)||keypadDiagnostics[id].readings.split(' ').includes(node.id));
  if(node.kind==='reference'&&!boundReference)return null;
  if(checkedKeypad(id,node.id))return route+'/'+encodeURIComponent(node.id);
  if(reportFor(id,node.id))return route+'/menu/'+node.id;
+ // Reuse the existing coach's documented device selection, without launching a lesson.
+ if(id==='gent-vigilon'&&node.id==='path-set-up-set-up-device-safe-105a696a'&&node.hintsRoute==='#gent/coach/gent-safe-address')return route+'/sample/safe-select-device';
  // Two indexed references lead to the same Zone Test selection.
  if(id==='gent-vigilon'&&node.id==='path-test-eng-test-test-6d04dff4')return null;
  const target=node.hintsRoute?.split('/').at(-1);

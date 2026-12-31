@@ -1,15 +1,15 @@
 import {register} from "../practice-labels.mjs";
-import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.97';
+import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.98';
 import {withNativePracticeAccess,nativeAccessLines} from './native-practice-access.mjs';
 import {openReport,reportFor,labGuidePath} from '../main-menu-paths.mjs';
 import {mountMx5MenuFinder,mx5FinderButton} from './mx5-menu-finder.mjs?findr_release=0.46.94';
 import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../virtual-sites.mjs?findr_release=0.46.93';
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
-import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.97';
+import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.98';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
 import {renderProtec,protecTrainers} from './protec-legacy.mjs?findr_release=0.47.92';
 import {renderVigilonPlus} from './gent-vigilon-plus.mjs?findr_release=0.47.94';
-import {trainers} from './registry.mjs?findr_release=0.47.97';
+import {trainers} from './registry.mjs?findr_release=0.47.98';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -359,7 +359,7 @@ function duonetMap(){
     <li>Load the fictional status reports and open the <b>Supervisor demo → 3. View Logs</b>. Browse Warnings, Faults, Disablements and Tests. Load a fault example to populate Current Faults.</li>
     <li><b>3. View Logs → 5. Event Logs</b> shows the log filters. Browse All Events, the four event-type groups or the seven device-type groups.</li>
     <li>Arrows move the highlight. Number keys highlight the numbered choice; Enter opens it. Esc returns.</li>
-    <li>The role selector changes the read-only menus. Silent Test is a reference only; its zone picker and finish are not simulated.</li>
+    <li>Use Supervisor → 6 or Engineer → 5 for Test Modes. Select Silent or Local Audible for individual sample zones, or System for the whole sample. Trigger a detector and inspect the visual response. Finish from the test or Current Tests.</li>
   </ul></details>`;
 }
 function cpaFascia(){
@@ -2659,6 +2659,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       oscillator.onended=()=>{oscillator.disconnect();volume.disconnect();};
     }catch{} // visual test remains available if browser audio is disabled
   }
+  const duoPulseTimers=new Map();
   let id2LampTimer=0;
   let state = t.initialState(), lampTimeout, fermax123Timeout, sentriDisplayTimer;
   const savedPractice=t.savedPractice, practiceSite=virtualSite?t.practiceSite:null;
@@ -3648,6 +3649,19 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       }
     }
     if(duo){
+      // Timers belong to individual fictional points. Repainting, browsing
+      // logs or ending a test must never restart a pulse or clear a newer one.
+      for(const zone of [7,9]){
+        const pulse=state.walkPulses?.[zone],prior=duoPulseTimers.get(zone);
+        if(prior?.pulse===pulse)continue;
+        if(prior){clearTimeout(prior.timer);duoPulseTimers.delete(zone);}
+        if(!pulse)continue;
+        const timer=setTimeout(()=>{
+          if(!lcd.isConnected||state.walkPulses?.[zone]!==pulse)return;
+          state=t.press(state,'tick-duo-'+zone);paint();
+        },pulse.seconds*1000);
+        duoPulseTimers.set(zone,{timer,pulse});
+      }
       const printer=content.querySelector('[data-duo-printer-preview]');
       if(printer){
         printer.hidden=!screen.printerPreview;

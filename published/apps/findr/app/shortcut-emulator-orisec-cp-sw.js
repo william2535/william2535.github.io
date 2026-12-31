@@ -1,4 +1,4 @@
-importScripts('./shortcut-emulator-orisec-cp-precache.js?findr_release=0.47.97');
+importScripts('./shortcut-emulator-orisec-cp-precache.js?findr_release=0.47.98');
 
 const PREFIX = 'findr-shortcut-emulator-orisec-cp-';
 const CACHE = PREFIX + self.__BUILD;
