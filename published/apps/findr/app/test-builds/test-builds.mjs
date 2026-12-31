@@ -1,15 +1,15 @@
 import {register} from "../practice-labels.mjs";
-import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.92';
+import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.93';
 import {withNativePracticeAccess,nativeAccessLines} from './native-practice-access.mjs';
 import {openReport,reportFor} from '../main-menu-paths.mjs';
 import {mountMx5MenuFinder,mx5FinderButton} from './mx5-menu-finder.mjs?findr_release=0.46.94';
 import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../virtual-sites.mjs?findr_release=0.46.93';
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
-import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.92';
+import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.93';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
 import {renderProtec,protecTrainers} from './protec-legacy.mjs?findr_release=0.47.92';
-import {renderVigilonPlus} from './gent-vigilon-plus.mjs?findr_release=0.47.87';
-import {trainers} from './registry.mjs?findr_release=0.47.92';
+import {renderVigilonPlus} from './gent-vigilon-plus.mjs?findr_release=0.47.93';
+import {trainers} from './registry.mjs?findr_release=0.47.93';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -109,7 +109,7 @@ async function renderPacks(version) {
 }
 
 function mxproMap() {
-  return `<details class="mx-map" open><summary>Level 2 menu map</summary><p>In the Test Lab selector, Level 2 can practise <b>TEST → ZONES → WITHOUT SOUNDERS</b>. Toggle a demo zone, trigger its fixture, then press <b>ESC → FINISHED TEST</b>. Level 3 can enrol multiple fitted demo devices in <b>LOOPS → AUTO LEARN</b>, name them in <b>VIEW/EDIT</b> and change a fictional input using <b>DISABLE / ENABLE → ZONE/INPUTS</b>. Nothing connects to real equipment.</p>
+  return `<details class="mx-map" open><summary>Level 2 menu map</summary><p>In <b>TEST → ZONES</b>, choose with or without visual sounder indications. Toggle a demo zone, then trigger and restore its detector. <b>ESC → KEEP ZONES IN TEST</b> lets you browse with the Test light on. Reopen the test and use <b>ESC → FINISHED TEST</b> to clear it. Level 3 can enrol multiple fitted demo devices in <b>LOOPS → AUTO LEARN</b>, name them in <b>VIEW/EDIT</b> and change a fictional input using <b>DISABLE / ENABLE → ZONE/INPUTS</b>. Nothing connects to real equipment.</p>
     <ul class="mx-tree">
       <li><b>VIEW</b><ul>
         <li><b>View Menu 1</b>: Fires, Faults, Alarms, Disabled, Inputs, Outputs, Next Menu.</li>
@@ -2130,7 +2130,7 @@ function fc112Fascia(){
     <div class="fc112-face">
       <div class="lcd fc112-lcd" role="status" aria-live="polite" aria-atomic="true"></div>
       <div class="fc112-inert" aria-label="Other panel controls are inactive">${'<i aria-hidden="true"></i>'.repeat(8)}</div>
-      <div class="fc112-panel"><div class="fc112-legend" aria-label="Status indicators"><span><i class="fc112-power"></i>Power</span><span><i data-fc112-fault data-active="false"></i>Fault</span><span><i></i>Warning</span><span><i></i>Alarm</span></div>
+      <div class="fc112-panel"><div class="fc112-legend" aria-label="Status indicators"><span><i class="fc112-power"></i>Power</span><span><i data-fc112-fault data-active="false"></i>Fault</span><span><i data-fc112-test data-active="false"></i>Test</span><span><i></i>Warning</span><span><i></i>Alarm</span></div>
       <div class="fc112-num" role="group" aria-label="Number keys">${digits}${k('key-0',0,'Key 0',' class="fc112-zero"')}</div>
       <div class="fc112-nav" role="group" aria-label="Panel navigation">${k('up','↑','Up')}${k('left','←','Left')}${k('right','→','Right')}${k('down','↓','Down')}${k('escape','Esc','Escape')}${k('enter','↵','Enter')}</div></div>
     </div><div class="fc112-mark"><b>FireClass</b><span>FC501</span></div>
@@ -2955,7 +2955,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
   let axis130Timer=0, dahua113Timer=0, xts137Timer=0, zp3LampTimer=0, far155LampTimer=0,protecLampTimer=0,protecFireIdle=0,id3FireIdle=0;
   const lynAudio=lyn152?content.querySelector('.lyn152-audio'):null;
   let lynTrack=-1;
-  let abaTimeout, rad157Clock;
+  let abaTimeout, rad157Clock, walkCycle, weeklyExpiry;
   const lcd = content.querySelector('.lcd'), leds = content.querySelector('.leds');
   const atomicNote=content.querySelector('[data-atomic-note]'),atomicReload=content.querySelector('[data-atomic-reload]');
   const benchMutation=key=>savedPractice?.benchMutation?.(key,state)??/^demo-(add-spare|remove-spare|fit-optical|fit-heat|apply-staged|unfit-\d+)$/.test(key);
@@ -3231,7 +3231,9 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     }
     if(bo117)content.querySelector('.bosch117-lamps').dataset.preview=String(Boolean(screen.lampTest));
     if(fl120)content.querySelector('[data-firelite120-trouble]').dataset.active=String(state.fault);
-    if(fc112){content.querySelector('[data-fc112-fault]').dataset.active=String(state.scenario==='fault');lcd.style.filter='brightness('+[0.85,0.93,1,1.07,1.15][state.brightness??2]+')';}
+    if(fc112){
+      content.querySelector('[data-fc112-test]').dataset.active=String(state.scenario==='walk');
+      content.querySelector('[data-fc112-fault]').dataset.active=String(state.scenario==='fault');lcd.style.filter='brightness('+[0.85,0.93,1,1.07,1.15][state.brightness??2]+')';}
     if(zt114)content.querySelector('.zeta114-cabinet').dataset.indicatorPreview=String(state.page==='indicators');
     if(ni126)content.querySelector('.nittan126-case').dataset.indicatorPreview=String(state.page==='indicators');
     if(em111){
@@ -3241,6 +3243,14 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     }
     const indicators=screen.indicators || [];
     if(cf3){
+      clearTimeout(weeklyExpiry);
+      if(state.weeklyDeadline!=null){
+        weeklyExpiry=setTimeout(()=>{
+          if(!lcd.isConnected)return;
+          state=t.press(state,'weekly-timeout');
+          paint();
+        },Math.max(0,state.weeklyDeadline-Date.now()));
+      }
       const list=lcd.querySelector('.cf3-rows');
       const row=list?.querySelector('[aria-current="true"]');
       if(row){
@@ -3253,7 +3263,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
         lamp.dataset.active=String(Boolean(screen.lampPreview||item?.active));
       }
       for(const zone of content.querySelectorAll('[data-cf3-zone]'))
-        zone.dataset.mark=String(screen.lampPreview||(screen.active&&['4','7'].includes(zone.dataset.cf3Zone))||screen.fireZones.includes(Number(zone.dataset.cf3Zone)));
+        zone.dataset.mark=String(screen.lampPreview||(screen.active&&['4','7'].includes(zone.dataset.cf3Zone))||screen.testZone===Number(zone.dataset.cf3Zone)||screen.fireZones.includes(Number(zone.dataset.cf3Zone)));
 
     }
     if(exg)for(const lamp of content.querySelectorAll('[data-exgo-lamp]')){
@@ -3336,6 +3346,15 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
       content.querySelector('#vr8-keys').hidden=state.coverClosed;
     }
     if(s98){
+      clearTimeout(walkCycle);
+      if(t.id==='scantronic-9851'&&state.page==='walk'&&state.tested.length>1){
+        // UI dwell time for this trainer. Start a new cycle after each trigger.
+        walkCycle=setTimeout(()=>{
+          if(!lcd.isConnected)return;
+          state=t.press(state,'walk-cycle');
+          paint();
+        },2000);
+      }
       const mains=content.querySelector('[data-s98-lamp="mains"]');
       mains.dataset.active='true'; mains.dataset.flashing=String(state.mains==='interrupted');
       content.querySelector('[data-s98-lamp="service"]').dataset.active=String(state.mains==='interrupted'||state.commsFault);

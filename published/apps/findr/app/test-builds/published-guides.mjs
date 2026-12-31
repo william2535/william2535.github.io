@@ -9,6 +9,12 @@ const clock='clock change set time date daylight savings';
 const disable='disabled points disablements isolations';
 const loop='detector loop devices map point addresses sensors';
 const guide=(id,title,keywords,detail,path,end=id,role='al2')=>({id,title,keywords,detail,path,end,role});
+const plusControls=[
+ guide('disable-sensing','Disable sensing',disable+' sensor device','Control → UserCode → Disable → Sensing. Stop at the device number.','f1 f4 enter f2 f1','control-device'),
+ guide('enable-sensing','Enable sensing','restore sensor device point','Control → UserCode → Enable → Sensing. Select the same point and loop.','f1 f4 enter f1 f1','control-device'),
+ guide('disable-zone','Disable a zone',disable+' zone','Control → UserCode → Disable → <etc> → Zone. Stop at the zone number.','f1 f4 enter f2 f4 f2','control-zone'),
+ guide('enable-zone','Enable a zone','restore zone isolation','Control → UserCode → Enable → <etc> → Zone. Check for individual points afterwards.','f1 f4 enter f1 f4 f2','control-zone')
+];
 const plus=[
  guide('walk','Walk test a zone',walk,'Test/Eng → UserCode → Engineer → Test → Test. Stop at the On / Off choice.','f4 f4 enter f4 f2 f4','test-mode','al3'),
  guide('history','Read historic events',history,'Info → Historic → event 1 → Enter. Browse the local event log.','f3 f2 digit-1 f2','history-report'),
@@ -27,7 +33,13 @@ function advanced(five,s){
  const paper=five?'down right right enter right enter ':'right down enter ';
  const hasPaper=s.printerFitted&&!s.onTest.length&&!s.pointTest&&!s.archive&&s.site!=='library'&&!s.conditionSample;
  return [
-  guide('walk','Walk test without sounders',walk,'Test → Zones → Without Sounders. Stop at the zone list.','down enter enter enter','testZones'),
+  ...(five&&s.onTest.length?[
+   guide('walk','Resume the zone test',walk+' keep finish restore sounders','Return to Test → Zones. Confirm the current sounder mode to review the active test. ESC offers Finish or Keep.',
+     s.role==='al3'?'down down enter down down enter right enter enter enter':'down enter enter enter','testZones',s.role)
+  ]:[
+   guide('walk','Walk test without sounders',walk,'Test → Zones → Without Sounders. Stop at the zone list.','down enter enter enter','testZones'),
+   ...(five?[guide('walk-sounders','Walk test with sounders','walk test with sounders bells','Test → Zones → With Sounders. Stop at the zone list. Sounder indications are visual only.','down enter enter down enter','testZones')]:[])
+  ]),
   guide('history','Find the event log',history,'View → Log. Choose between the event lists and the alarm counter.',five?'enter down down enter down right enter':'enter right right right right enter','logOptions'),
   guide('faults','Find zones in fault',fault,'View → Faults. Inspect the zones before opening a point.','enter right enter','faultZones'),
   guide('inputs','View inputs','detectors sensors input status location devices','View → Inputs. Read the zone list for fitted inputs.',five?'enter down right enter':'enter down enter',five?'browseZones':'viewZones'),
@@ -231,7 +243,7 @@ const starts={
  'notifier-pearl':{al2:'main'},'fike-duonet':{supervisor:'supervisor',engineer:'engineer'}
 };
 const guides={
- 'gent-vigilon-plus':()=>plus,mxpro4:s=>advanced(false,s),mxpro5:s=>advanced(true,s),
+ 'gent-vigilon-plus':s=>s.scenario==='healthy'?[...plus,...plusControls]:plus,mxpro4:s=>advanced(false,s),mxpro5:s=>advanced(true,s),
  'gent-sentri-one':sentri,'morley-dimension-dx':()=>morley,
  'notifier-pearl':()=>pearl,'fike-duonet':duonet
 };

@@ -2,7 +2,7 @@
   "profileId": "gent-vigilon-plus",
   "title": "Gent Vigilon Plus · VIGPLUS-24/72",
   "baseline": "Honeywell 4188-1098 Issue 3_03-19, Vigilon Plus operating instructions",
-  "scope": "Modern black VIGPLUS-24/72 family, local two-loop fictional fixture. Operator controls and fictional engineering zone test, master/sector selection and loop stop/allocation/restoration; not full firmware parity. No actual credentials or equipment. Different from classic VIG1-24/72. Documented fictional label modification and separate local save; current-state shortcut navigation.",
+  "scope": "Modern black VIGPLUS-24/72 family, local two-loop fictional fixture. Individual customer zone and sensing controls, operator reports and fictional engineering zone test, master/sector selection and loop stop/allocation/restoration; not full firmware parity. No actual credentials or equipment. Different from classic VIG1-24/72. Documented fictional label modification and separate local save; current-state shortcut navigation.",
   "panelModels": [
     "VIGPLUS-24",
     "VIGPLUS-72"
@@ -663,12 +663,22 @@
       "kind": "menu",
       "order": 31,
       "simulationStatus": "implemented",
-      "summary": "Fictional service selection; no live equipment. Exact modern firmware positions are not physically verified.",
-      "access": "Fictional engineering practice",
+      "summary": "Choose customer sensing and zone controls on the Healthy site or use the separate fictional engineering bench for outputs.",
+      "access": "Fictional customer or engineering practice",
       "aliases": [
         "Control"
       ],
       "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 25,
+          "printedPage": "25"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 26,
+          "printedPage": "26"
+        },
         {
           "sourceId": "plus-training",
           "pdfPage": 102,
@@ -1270,6 +1280,148 @@
           "printedPage": "22"
         }
       ]
+    },
+    {
+      "id": "control-customer",
+      "parentId": "control",
+      "label": "Control · Customer",
+      "kind": "menu",
+      "order": 59,
+      "simulationStatus": "implemented",
+      "summary": "Use the existing practice role on the simulated Healthy site. Choose Enable or Disable.",
+      "access": "Fictional customer practice",
+      "aliases": [
+        "UserCode"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 25,
+          "printedPage": "25"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 26,
+          "printedPage": "26"
+        }
+      ]
+    },
+    {
+      "id": "control-sensing-disable",
+      "parentId": "control-customer",
+      "label": "Disable sensing",
+      "kind": "setting",
+      "order": 60,
+      "simulationStatus": "implemented",
+      "summary": "Choose one fitted device and its loop. The final F2 confirmation records a local disablement. Manual call points can only be selected individually.",
+      "access": "Fictional customer practice",
+      "aliases": [
+        "Disable detector",
+        "Disable device"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 25,
+          "printedPage": "25"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "18"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "control-sensing-enable",
+      "parentId": "control-customer",
+      "label": "Enable sensing",
+      "kind": "setting",
+      "order": 61,
+      "simulationStatus": "implemented",
+      "summary": "Choose the same device and loop to restore an individual point. Zone selections remain independent.",
+      "access": "Fictional customer practice",
+      "aliases": [
+        "Enable detector",
+        "Enable device"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 25,
+          "printedPage": "25"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "18"
+        }
+      ]
+    },
+    {
+      "id": "control-zone-disable",
+      "parentId": "control-customer",
+      "label": "Disable zone",
+      "kind": "setting",
+      "order": 62,
+      "simulationStatus": "implemented",
+      "summary": "Select one fitted zone and confirm. Check the disablement count and local events.",
+      "access": "Fictional customer practice",
+      "aliases": [
+        "Zone disablement"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 26,
+          "printedPage": "26"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "18"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 19,
+          "printedPage": "19"
+        }
+      ]
+    },
+    {
+      "id": "control-zone-enable",
+      "parentId": "control-customer",
+      "label": "Enable zone",
+      "kind": "setting",
+      "order": 63,
+      "simulationStatus": "implemented",
+      "summary": "Restore one zone. Check for remaining individual point disablements in Active events.",
+      "access": "Fictional customer practice",
+      "aliases": [
+        "Zone restoration"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual",
+          "pdfPage": 26,
+          "printedPage": "26"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 18,
+          "printedPage": "18"
+        },
+        {
+          "sourceId": "manual",
+          "pdfPage": 23,
+          "printedPage": "23"
+        }
+      ]
     }
   ],
   "coverage": {
@@ -1282,7 +1434,8 @@
       "Fictional master and sector isolation/restore",
       "Loop Stop and Allocate, Started versus Complete",
       "Set Up > Modify > Label: Device, IO Line, Zone, Local and Custom",
-      "Accepted label drafts versus separate Save"
+      "Accepted label drafts versus separate Save",
+      "Control > UserCode > Enable / Disable > Sensing or Zone, including local events and restoration"
     ],
     "excludedAreas": [
       "Full Plus commissioning configuration, credentials, unmodelled control outputs and unverified firmware branches",

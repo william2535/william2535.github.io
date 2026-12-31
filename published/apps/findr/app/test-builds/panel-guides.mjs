@@ -1,5 +1,5 @@
 import {quickGuideButton,openQuickGuides} from '../quick-guides.mjs';
-import {publishedGuides} from './published-guides.mjs?findr_release=0.47.87';
+import {publishedGuides} from './published-guides.mjs?findr_release=0.47.93';
 import {benchGuides} from './bench-guides.mjs?findr_release=0.47.92';
 
 export const guideDock='<section class="fqr-dock" aria-label="Panel guidance">'+quickGuideButton+

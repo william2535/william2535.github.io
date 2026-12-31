@@ -2,7 +2,7 @@
   "profileId": "eaton-cf3000",
   "title": "Eaton / Cooper CF3000",
   "baseline": "CF3000 Installation and Operation Manual \u00b7 25-14682-C, December 2019",
-  "scope": "CF3000 touchscreen. The log and all active event lists are fictional and read-only; the demo role is not a real login.",
+  "scope": "UK CF3000 touchscreen with fictional reports, weekly test and loop checks. Simulated supervisor access only.",
   "panelModels": [
     "CF3000 UK touchscreen"
   ],
@@ -14,6 +14,13 @@
       "publisher": "Eaton",
       "edition": "CF3000 Installation and Operation Manual \u00b7 25-14682-C, December 2019",
       "url": "https://www.eaton.com/content/dam/eaton/products/safety-security-emergency-communications/fire/addressable/cf3000-panel/en/eaton-fire-addressable-control-panel-cf3000-manual-25-14682-en.pdf"
+    },
+    {
+      "id": "manual-a",
+      "title": "CF3000 Installation and Operation Manual \u00b7 25-14682-A, July 2019",
+      "publisher": "Eaton",
+      "edition": "25-14682-A, July 2019",
+      "url": "https://www.cooperyanginalarm.com/wp-content/uploads/2020/07/Cooper-Yang%C4%B1n-cf3000-Kullan%C4%B1m-K%C4%B1lavuzu.pdf"
     }
   ],
   "numbering": {
@@ -543,6 +550,66 @@
           "sourceId": "manual",
           "pdfPage": 76,
           "printedPage": "76"
+        }
+      ]
+    },
+    {
+      "id": "weekly-test",
+      "parentId": "others",
+      "label": "Weekly Test",
+      "kind": "command",
+      "order": 27,
+      "simulationStatus": "implemented",
+      "summary": "Confirm or cancel the simulated weekly test, register a workshop call point and reset.",
+      "access": "Supervisor practice",
+      "aliases": [
+        "weekly test"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual-a",
+          "pdfPage": 77,
+          "printedPage": "77"
+        }
+      ]
+    },
+    {
+      "id": "config-menu",
+      "parentId": "others",
+      "label": "Check Config.",
+      "kind": "menu",
+      "order": 28,
+      "simulationStatus": "implemented",
+      "summary": "Select the fictional loop configuration check or exit.",
+      "access": "Supervisor practice",
+      "aliases": [
+        "check config."
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual-a",
+          "pdfPage": 79,
+          "printedPage": "79"
+        }
+      ]
+    },
+    {
+      "id": "check-auto",
+      "parentId": "config-menu",
+      "label": "Check Auto Config",
+      "kind": "command",
+      "order": 29,
+      "simulationStatus": "implemented",
+      "summary": "Confirm a read-only comparison with the fictional loop inventory.",
+      "access": "Supervisor practice",
+      "aliases": [
+        "check auto config"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "manual-a",
+          "pdfPage": 79,
+          "printedPage": "79"
         }
       ]
     }

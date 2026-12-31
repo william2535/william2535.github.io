@@ -1,7 +1,9 @@
 // A local, stateful panel emulator. It has no panel transport or live commands.
 // Documented menu structure and explicit behavior adapters are deliberately separate.
+import {galaxyWordKey,galaxyWordScreen} from './emulator-galaxy-extra.mjs';
+import {orisecChimes} from './emulator-orisec-reports.mjs';
 import {getEmulatorConfig} from './emulator-config.mjs';
-import {activateExtendedTest,handleExtendedTestKey,extendedTestScreen,updateExtendedWalk} from './emulator-test-flow.mjs';
+import {activateExtendedTest,handleExtendedTestKey,extendedTestScreen,updateExtendedWalk,doubleKnockPrompt} from './emulator-test-flow.mjs';
 
 const clone = value => JSON.parse(JSON.stringify(value));
 const own = (object,key) => Object.prototype.hasOwnProperty.call(object || {},key);
@@ -162,7 +164,7 @@ const logFilters=node=>node.practiceLogFilters||node.eventFilters;
 const practiceLogFilter=(state,node)=>logFilters(node)?.[frame(state).practiceLogIndex??0];
 function eventsFor(state,node){
   const filter=practiceLogFilter(state,node)?.[0];
-  if(node.chimeLayout)return state.events.filter(e=>e.logs?.includes('chime')||/\bchimed\b/i.test(e.label)).slice(0,50);
+  if(node.chimeLayout)return orisecChimes(state);
   if(node.orisecHistory&&node.filter==='mandatory'){
     const records=state.events.filter(e=>e.logs?.includes('mandatory')||e.category==='mandatory'||e.fixture&&['alarm','tamper'].includes(e.id));
     return !filter||filter==='all'?records:records.filter(e=>(e.category||node.fixtureCategories[e.id])===filter);
@@ -587,12 +589,12 @@ function pressEditor(model,state,key){
     const galaxyPicker=node.textMode==='galaxy-picker';
     if(key==='back'&&galaxyPicker){saveEditor(model,state);return;}
     if(key==='back'){state.editor=null;state.feedback='FINDR discarded the unconfirmed text draft. Use Apply text to store a helper edit; exact save/exit behavior still needs keypad verification.';return;}
-    if(key==='details'&&galaxyPicker){editor.characterMode=(editor.characterMode+1)%3;editor.charIndex=0;if(editor.characterMode===2)state.feedback='The manual’s built-in word library is not reproduced. Press # again for the FINDR character strip.';return;}
+    if(key==='details'&&galaxyPicker){editor.characterMode=(editor.characterMode+1)%3;editor.charIndex=0;editor.wordDigits='';return;}
+    if(galaxyPicker&&editor.characterMode===2)return galaxyWordKey(state,node,key);
     if(key==='backspace'||key==='star'&&galaxyPicker){editor.draft=String(editor.draft||'').slice(0,-1);editor.dirty=true;return;}
     const chars=pickerCharacters(node,editor),scroll=galaxyPicker?['next','previous']:['right','left'];
     if(scroll.includes(key)){editor.charIndex=wrap(editor.charIndex+(key===scroll[0]?1:-1),chars.length);return;}
     if(key==='enter'){
-      if(!chars){state.feedback='Word-library selection is not yet reproduced.';return;}
       editor.draft=(String(editor.draft||'')+chars[editor.charIndex]).slice(0,node.maxLength||120);editor.dirty=true;return;
     }
     state.feedback='Use '+(galaxyPicker?'A / B':'left / right')+' to select a character, then Enter to add it. The character strip is a FINDR editing aid.';return;
@@ -845,7 +847,8 @@ export function setEmulatorZone(model,previous,address,status){
   if(!customWalk&&state.walk.running&&state.walk.allowed.includes(address)&&status==='active'&&!state.walk.hits.includes(address))state.walk.hits.push(address);
   if(state.armed&&status!=='secure'&&!state.omittedZones[address]&&!state.diagnosticOmissions[address]){state.alarm=true;addEvent(state,status==='tamper'?'Tamper alarm':'Intruder alarm',state.zoneNames[address],address);}
   else addEvent(state,status==='secure'?'Zone restored':status==='tamper'?'Zone tamper':'Zone active',state.zoneNames[address],address);
-  state.feedback=state.zoneNames[address]+': '+status+(state.walk.hits.length>previousHits?' · registered in walk test':customWalk&&state.walk.running&&status==='active'&&state.walk.allowed.includes(address)?' · restore this input to complete its test':'')+'.';
+  const prompt=customWalk&&doubleKnockPrompt(state,address);
+  state.feedback=prompt?state.zoneNames[address]+' · '+prompt:state.zoneNames[address]+': '+status+(state.walk.hits.length>previousHits?' · registered in walk test':customWalk&&state.walk.running&&status==='active'&&state.walk.allowed.includes(address)?' · restore this input to complete its test':'')+'.';
   model.config.runtime?.onZone?.({model,state,address,status,old,previous});return state;
 }
 
@@ -899,9 +902,11 @@ export function emulatorView(model,state){
     else if(e.kind==='choice'){const c=editNode.choices[e.choiceIndex];lines=[editNode.label,c?(c.code!=null?c.code+' ':'')+c.label:'No documented choices'];}
     else lines=[editNode.label,String(e.draft??'')||'_'];
     note=(editNode.saveKey==='back'?model.profile.backLabel:model.profile.enterLabel)+' accepts this simulated edit.'+(editNode.mode==='text'&&!['digits','telephone'].includes(editNode.textMode)?' Use the text-entry helper; character-key sequences are not reproduced.':'');
-    if(['galaxy-picker','orisec-picker'].includes(editNode.textMode)){
+    if(editNode.textMode==='galaxy-picker'&&e.characterMode===2){
+      ({lines,note}=galaxyWordScreen(e));
+    }else if(['galaxy-picker','orisec-picker'].includes(editNode.textMode)){
       const chars=pickerCharacters(editNode,e),character=chars[e.charIndex];
-      lines=[String(e.draft||'_'),character?'['+(character===' '?'space':character)+'] Enter adds':'Word library: gap'];
+      lines=[String(e.draft||'_'),'['+(character===' '?'space':character)+'] Enter adds'];
       note='FINDR character strip · '+(editNode.textMode==='galaxy-picker'?'A/B selects, ent adds, * erases, # changes mode, esc saves.':'Left/right selects; Enter adds. Apply text stores the helper edit; the panel’s exact save/exit sequence needs verification.');
     }
   }
@@ -932,7 +937,7 @@ export function emulatorView(model,state){
     const number='-'+String(state.eventIndex+1).padStart(2,'0');
     if(!event)lines=['No chime events','','',''];
     else if(node.chimeLayout==='user')lines=['',event.label,event.details||event.zone,number];
-    else lines=[event.label,state.zoneNames[event.zone]||event.zone||'',event.time,number];
+    else lines=[event.label,event.zone||'',event.time,number];
     note='Up / down browses the latest 50 fictional zone chimes.';
   }
   else if(node.mode==='log' && logFilters(node)?.length){

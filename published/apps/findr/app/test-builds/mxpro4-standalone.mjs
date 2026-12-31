@@ -315,7 +315,7 @@ function press(previous, key) {
     }
     if(key==='enter'&&state.pointPage===1&&list[state.reportIndex]?.row){
       const row=list[state.reportIndex].row;
-      return {...state,screen:'namePoint',labelDevice:row.id,labelDraft:openMx5Label(row.name)};
+      return {...state,screen:'namePoint',labelDevice:row.id,labelDraft:openMx5Label(row.name,row.suggested)};
     }
     if(scrollKeys.includes(key))return selections({...state,addressDraft:''},list,key==='up'?-1:1);
     if(key==='left'||key==='right')return {...state,addressDraft:'',pointPage:bound(state.pointPage+(key==='right'?1:-1),3)};
@@ -535,7 +535,7 @@ function view(state) {
   if(screen==='namePoint'){
     const a=settleMx5Label(state.labelDraft),b=a.text.padEnd(a.index+1,' ');
     return {...output('Device Text',['>'+b.slice(0,a.index)+'['+b[a.index]+']'+b.slice(a.index+1)+'<','KEY IN THE REQUIRED TEXT'],
-      'Number keys or ↑/↓ choose characters; ←/→ moves. Tick saves; Esc cancels.'),numericEntry:true};
+      a.suggested?'Type to replace the suggested name or use arrows to edit it. Tick saves. Esc cancels.':'Number keys or ↑/↓ choose characters. ←/→ moves. Tick saves. Esc cancels.'),numericEntry:true};
   }
   if(screen==='loopList'){
     const list=loopRoster(state);

@@ -70,6 +70,18 @@ function inactive(state,frame,node) {
   return state.records.zone.filter(z=>state.zoneStates[z.id]==='secure'&&
     !state.runtimeState.recentZones?.includes(z.id)&&fixtureAge[z.id]>period.minutes);
 }
+// INS008 p69. The last 50 chimes have their own retention window: heavy
+// activity in the general history must not displace them. Older saves only
+// have the general history. Use each event's original zone and text.
+export function orisecChimes(state){
+  return state.runtimeState?.chimeLog ?? state.events.filter(e=>e.logs?.includes('chime')||/\bchimed\b/i.test(e.label)).slice(0,50);
+}
+function restoreChimes(state,saved){
+  if(!Array.isArray(saved.runtimeState?.chimeLog))return orisecChimes(state);
+  const text=value=>typeof value==='string'?value.replace(/[\x00-\x1f]/g,'').slice(0,120):'';
+  return saved.runtimeState.chimeLog.slice(0,50).filter(e=>e&&typeof e.label==='string')
+    .map(e=>({label:text(e.label),zone:text(e.zone),details:text(e.details),time:text(e.time)}));
+}
 export const orisecReports={
   onZone({state,address,status,old}){
     if(status==='active'&&old!=='active'){const counts=[...demoCounts(state,address)];counts[0]=Math.min(9999,counts[0]+1);(state.runtimeState.activity??={})[address]={counts,last:'Demo Mon · just now'};}
@@ -80,7 +92,9 @@ export const orisecReports={
       if(area)event.details+=' · Area '+area;
       // A chime setting change alone is not a zone that chimed (INS008 p69).
       if(state.chime&&!state.armed&&status==='active'){
-        state.events.unshift({...event,id:'chime-'+event.id,category:'',logs:['chime'],label:'Zone '+address+' Chimed',details:state.zoneNames[address]});
+        const chime={label:'Zone '+address+' Chimed',zone:address,details:state.zoneNames[address],time:event.time};
+        state.runtimeState.chimeLog=[chime,...orisecChimes(state)].slice(0,50);
+        state.events.unshift({...event,...chime,id:'chime-'+event.id,category:'',logs:['chime']});
         state.events.length=Math.min(state.events.length,state.eventCapacity);
       }
     }
@@ -89,6 +103,7 @@ export const orisecReports={
   },
   restore({state,saved}){
     const known=new Set(state.records.zone.map(z=>z.id));
+    state.runtimeState.chimeLog=restoreChimes(state,saved);
     state.runtimeState.recentZones=[...new Set((Array.isArray(saved.runtimeState?.recentZones)?saved.runtimeState.recentZones:[]).filter(z=>known.has(z)))];
     const activity={};for(const id of known){const item=saved.runtimeState?.activity?.[id];if(item&&Array.isArray(item.counts)&&item.counts.length===7&&item.counts.every(v=>Number.isInteger(v)&&v>=0&&v<=9999))activity[id]={counts:[...item.counts],last:'Demo Mon · earlier session'};}
     state.runtimeState.activity=activity;

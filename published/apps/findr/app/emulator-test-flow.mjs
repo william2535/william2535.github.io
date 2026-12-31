@@ -26,7 +26,7 @@ function zonesInAreas(model,state,node,areas) {
 function stop(state,flow) {
   if(flow.kind==='walk')state.walk.running=false;
   else for(const output of Object.keys(state.outputStates || {}))state.outputStates[output]=false;
-  flow.phase='stopped';flow.activated=[];state.digits='';
+  flow.phase='stopped';flow.activated=[];delete flow.doubleKnock;state.digits='';
   state.feedback=flow.kind==='walk' ? 'Walk test stopped. '+state.walk.hits.length+' fictional inputs completed.' : 'The fictional output test is stopped.';
   return {handled:true,exit:true};
 }
@@ -48,6 +48,14 @@ export function activateExtendedTest(model,state,node,frame) {
     const availableAreas=unique(Object.values(node.keyChoiceCodes || {logout:'A',previous:'B',cancel:'C','area-d':'D'}).map(String));
     state.testFlow={nodeId:node.id,kind:'walk',phase:node.areaSelection?'areas':'individual',areas:unique(node.initialAreas || ['A']).filter(area=>availableAreas.includes(area)),availableAreas,requireRestore:node.requireRestore===true,activated:[]};
     state.walk={running:false,hits:[],selected:[],allowed:[],view:0};
+    // SAP 102028847-02 pp31, 46, 53. Read the effective per-input attribute
+    // and global timer once per test. No partial knock survives re-entry.
+    if(model.id==='pyronix-enforcer'){
+      const inputs=zoneRecords(model,state,node).map(record=>record.id)
+        .filter(id=>state.values['py-input-double-knock|zone|'+id+'|']==='Yes');
+      const seconds=state.values['py-timer-double-knock|system||']??model.nodes['py-timer-double-knock'].defaultValue;
+      if(inputs.length)state.testFlow.doubleKnock={inputs,seconds,first:{}};
+    }
     state.feedback=node.areaSelection?'FINDR fixture: area '+(state.testFlow.areas.join(', ') || 'none')+' selected.':'Choose a fictional input for this walk test.';
   } else if(node.outputFunctions) {
     state.testFlow={nodeId:node.id,kind:'output-functions',phase:'select',functionCode:'',functionLabel:''};
@@ -122,12 +130,42 @@ export function handleExtendedTestKey(model,state,node,key,frame) {
   state.feedback='Press '+labelForKey(model,node.finishKey || 'back')+' to leave this walk test.';return handled();
 }
 
+// Only rising edges separated by a valid restore count. The time limit applies
+// to the second trigger. Its subsequent restore may arrive after the deadline.
+function registerKnock(knock,address,before,after){
+  if(after==='tamper'||before==='tamper')delete knock.first[address];
+  if(before!=='secure'||after!=='active'||knock.seconds===0)return false;
+  const now=Date.now(),elapsed=now-knock.first[address];
+  if(elapsed>=0&&elapsed<knock.seconds*1000){
+    delete knock.first[address];
+    return true;
+  }
+  knock.first[address]=now;
+  return false;
+}
+
+export function doubleKnockPrompt(state,address){
+  const flow=state.testFlow,knock=flow?.doubleKnock;
+  if(!knock?.inputs.includes(address)||!state.walk.running||!state.walk.allowed.includes(address)||state.walk.hits.includes(address))return '';
+  if(!knock.seconds)return 'Double knock is set to 0 s. Choose a positive interval to practise this test.';
+  if(flow.activated.includes(address))return 'Both triggers received. Restore the input to complete its test.';
+  const active=state.zoneStates[address]!=='secure',elapsed=Date.now()-knock.first[address];
+  if(elapsed>=0&&elapsed<knock.seconds*1000){
+    return (active?'Restore, then trigger':'Trigger')+' again within '+knock.seconds+' s of the first trigger.';
+  }
+  return (Number.isFinite(elapsed)?'Window expired. ':'')+(active?'Restore the input. ':'')+'Double knock requires two triggers within '+knock.seconds+' s, restoring after each.';
+}
+
 /** Returns true when the custom walk owns counting, including completed tests. */
 export function updateExtendedWalk(state,address,before,after) {
   const flow=state.testFlow;
   if(flow?.kind!=='walk' || state.trail?.length && state.trail.at(-1).id!==flow.nodeId)return false;
   if(flow.phase!=='running' || !state.walk.running)return true;
   if(!state.walk.allowed.includes(address) || state.walk.hits.includes(address) || before===after)return true;
+  if(flow.doubleKnock?.inputs.includes(address)){
+    const second=registerKnock(flow.doubleKnock,address,before,after);
+    if(after==='active'&&!second)return true;
+  }
   if(after==='active') {
     if(!flow.requireRestore)state.walk.hits.push(address);
     else if(!flow.activated.includes(address))flow.activated.push(address);
@@ -153,7 +191,9 @@ export function extendedTestScreen(model,state,node,frame) {
     const records=zoneRecords(model,state,node),selected=records[wrap(frame.cursor,records.length)],id=state.digits || selected?.id || '--';
     return {lines:['Walk Test Input','['+id+']'+(state.walk.selected.includes(selected?.id)&&!state.digits?' selected':'')],note:node.individualStartOnEnter?'Use the separate arrows; YES starts this one input.':'Input number or arrows, YES to select each, then NO to start. '+state.walk.selected.length+' confirmed.'};
   }
-  if(flow.phase==='complete')return {lines:['Walk Test Completed',state.walk.hits.length+' inputs tested'],note:'Each selected fictional input was activated'+(flow.requireRestore?' and restored':'')+'. NO exits.'};
+  if(flow.phase==='complete')return {lines:['Walk Test Completed',state.walk.hits.length+(state.walk.hits.length===1?' input tested':' inputs tested')],note:'Each selected fictional input was activated'+(flow.requireRestore?' and restored':'')+'. NO exits.'};
   const remaining=state.walk.allowed.filter(id=>!state.walk.hits.includes(id)),id=remaining[wrap(frame.cursor,remaining.length)];
-  return {lines:[flow.phase==='stopped'?'Walk Test Stopped':'Walk Test Inputs',id?'Input '+id:state.walk.hits.length+' inputs tested'],note:flow.requireRestore?'Activate and restore each displayed fictional input. The rolling display and wireless wake-up delay are condensed.':'Activate each displayed fictional input. NO exits.'};
+  const prompt=doubleKnockPrompt(state,id);
+  if(prompt)return {lines:['Walk Test Inputs','Input '+id+' · 2x'],note:prompt};
+  return {lines:[flow.phase==='stopped'?'Walk Test Stopped':'Walk Test Inputs',id?'Input '+id:state.walk.hits.length+(state.walk.hits.length===1?' input tested':' inputs tested')],note:flow.requireRestore?'Activate and restore each displayed fictional input. The rolling display and wireless wake-up delay are condensed.':'Activate each displayed fictional input. NO exits.'};
 }

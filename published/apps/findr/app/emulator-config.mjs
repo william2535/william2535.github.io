@@ -81,11 +81,11 @@ export function getEmulatorConfig(map, profile) {
     // Instance selectors are mandatory before a record's fields.
     for (const [id,scope] of [['galaxy-52','zone'],['galaxy-53','output'],['galaxy-42.1','user'],['galaxy-58','keypad'],['galaxy-54','link'],['galaxy-65.1','schedule'],['galaxy-65.3','group'],['galaxy-45.2.1','schedule'],['galaxy-69.2.2','module'],['galaxy-69.3.1','module']]) selector(id,scope);
     put('galaxy-52.1',{bind:'zoneType'});
-    text('galaxy-52.2',16,{bind:'zoneName',textMode:'galaxy-picker',saveKey:'back',cancelKey:'none',evidenceNote:'Descriptor: A/B selects characters, ent adds, # changes character mode, * erases, esc stores. The manual’s word library is not yet reproduced.'});
+    text('galaxy-52.2',16,{bind:'zoneName',textMode:'galaxy-picker',saveKey:'back',cancelKey:'none',evidenceNote:'A/B selects, ent adds, * erases and esc saves. Press # twice for practice words from IE1-0063, Appendix A.'});
     flag('galaxy-52.4',{bind:'zoneOmitEnabled'});
     flag('galaxy-52.3',{bind:'zoneChime'});
     flag('galaxy-52.5');
-    text('galaxy-53.5',12,{textMode:'galaxy-picker',saveKey:'back',cancelKey:'none',evidenceNote:'The standard Galaxy text picker is used; the built-in word library is not yet reproduced.'});
+    text('galaxy-53.5',12,{textMode:'galaxy-picker',saveKey:'back',cancelKey:'none',evidenceNote:'The Galaxy text picker includes a selection of practice words from IE1-0063, Appendix A.'});
     text('galaxy-42.1.3',6,{textMode:'galaxy-picker',saveKey:'back',cancelKey:'none',evidenceNote:'User-name field supports six characters in this baseline.'});
     text('galaxy-42.1.1',6,{minLength:4,textMode:'digits',evidenceNote:'Only fictional codes are stored. The minimum can be changed by 51.66; this demo uses four digits.'});
     clock('galaxy-41.time','time'); clock('galaxy-41.date','date-short');

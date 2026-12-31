@@ -19,12 +19,23 @@ const row=s=>points[s.loop][s.point];
 const nearest=(rows,n)=>rows.reduce((best,d,i)=>Math.abs(d.address-n)<Math.abs(rows[best].address-n)?i:best,0);
 const listNames=['DIS. Zones','Dis. Dev.','Dis. Part','Walk Test','Faults','Warnings','Dev. in test'];
 const zoneNames={2:'Demo lobby',5:'Demo store',7:'Demo landing'};
-const listItems=s=>s.list===4&&s.scenario==='fault'?['L1 · 010 · Demo store smoke','Demo panel · sample supply fault']:[];
+// FC501 manual v9.0, tables 24–25 and p.27. A Level 1 observer can
+// read a prepared walk test. No Level 2 changes are made by the observer.
+const walkZones=[2,7];
+const inTest=(s,zone)=>s.scenario==='walk'&&walkZones.includes(zone);
+function listItems(s,list=s.list){
+  if(list===4&&s.scenario==='fault')return ['L1 · 010 · Demo store smoke','Demo panel · sample supply fault'];
+  if(s.scenario!=='walk')return [];
+  if(list===3)return walkZones.map(n=>'Zone '+n+' · '+zoneNames[n]);
+  if(list===6)return points.flatMap((loop,i)=>loop.filter(d=>inTest(s,d.zone))
+    .map(d=>'L'+(i+1)+' · '+address(d.address)+' · '+d.label+' · Z'+d.zone));
+  return [];
+}
 const init=()=>({screen:'main',logParent:null,filter:0,index:0,field:0,scenario:'normal',zone:1,list:0,brightness:2});
 const entries=s=>s.filter===0?sample:sample.filter(x=>x.kind===types[s.filter]);
 const bound=(n,max)=>Math.min(Math.max(n,0),Math.max(max-1,0));
 function press(s,k){
-  if(k==='demo-normal'||k==='demo-fault')return {...init(),scenario:k==='demo-fault'?'fault':'normal'};
+  if(['demo-normal','demo-fault','demo-walk'].includes(k))return {...init(),scenario:k.slice(5)};
   if(k==='escape'){
     if(s.screen==='main')return s;
     if(s.screen==='device-info')return {...s,screen:'device-select'};
@@ -81,19 +92,19 @@ function press(s,k){
 }
 function view(s){
   const note='Offline historical practice. Event types describe fictional recorded entries and never switch on a panel, output or test.';
-  if(s.screen==='main')return {title:'FC501 · Main screen',lines:[s.scenario==='fault'?'Fictional fault shown':'System normal','Access level 1','1 · Analyze','2 · View lists','3 · View event log'],brightness:s.brightness,note};
+  if(s.screen==='main')return {title:'FC501 · Main screen',lines:[s.scenario==='fault'?'Fictional fault shown':s.scenario==='walk'?'Walk test · 2 zones':'System normal','Access level 1','1 · Analyze','2 · View lists','3 · View event log'],brightness:s.brightness,note};
   if(s.screen==='analyze')return {title:'Level 1 · ANALYZE',lines:['1 Loop · 2 Device','3 SW zone · 4 Output','5 Network · 6 Communic.','7 Options · 8 Log','9 FW ver. · 0 Panel'],note};
   if(s.screen==='zones'){
     const zoneStatus=i=>zoneNames[i]?(s.scenario==='fault'&&i===5?'F':'_'):':';
     const selected=zoneStatus(s.zone);
     const grid=Array.from({length:4},(_,r)=>Array.from({length:8},(_,c)=>zoneStatus(r*8+c+1)).join(' '));
-    return {title:'Level 1 · SW zone '+s.zone,lines:[...grid,zoneNames[s.zone]||'Unassigned',selected==='F'?'FAULT':selected==='_'?'ST-BY':'UNUSED'],note:'Left / Right selects a software zone. Status letters show fictional conditions only.'};
+    return {title:'Level 1 · SW zone '+s.zone,lines:[...grid,zoneNames[s.zone]||'Unassigned',inTest(s,s.zone)?'WALK TEST':selected==='F'?'FAULT':selected==='_'?'ST-BY':'UNUSED'],note:'Left / Right selects a software zone. Status letters show fictional conditions only.'};
   }
   if(s.screen==='outputs')return {title:'Level 1 · Outputs',lines:['SC: __  __','OC: __  __','__ = Standby (sample)'],note:'Read-only compact example. No outputs can be controlled.'};
   if(s.screen==='network')return {title:'Level 1 · Network',lines:['Repeaters 1–4: OK! — — —','MFI 1–4: — — — —','OK! = Working · — = Not enrolled'],note};
   if(s.screen==='communicator')return {title:'Level 1 · Communic.',lines:['Type: IP (illustrative)','Status: demonstration only','FW: DEMO · IP: 192.0.2.1'],note:'Reserved example IP; nothing connects to a network.'};
   if(s.screen==='options')return {title:'Level 1 · Options',lines:['Operating mode','DAY (sample)'],note:'View only. No operating mode can be altered.'};
-  if(s.screen==='lists')return {title:'Level 1 · View lists',lines:listNames.map((name,i)=>String(i+1)+' · '+name+(i===4&&s.scenario==='fault'?' (2)':'')),note:'Choose a list. Only fictional records are displayed.'};
+  if(s.screen==='lists')return {title:'Level 1 · View lists',lines:listNames.map((name,i)=>String(i+1)+' · '+name+(listItems(s,i).length?' ('+listItems(s,i).length+')':'')),note:'Choose a list. Only fictional records are displayed.'};
   if(s.screen==='list'){
     const rows=listItems(s);
     return {title:'Level 1 · '+listNames[s.list],lines:[(rows.length?s.index+1:0)+' / '+rows.length,rows[s.index]||'No sample entries'],note:'Up / Down browses records. Esc returns to lists. Read-only; no panel commands.'};
@@ -121,7 +132,7 @@ function view(s){
     const d=row(s), fault=s.scenario==='fault'&&s.loop===0&&d.address===10;
     return {title:d.label,lines:[
       'L'+(s.loop+1)+':'+address(d.address)+' · Zone '+d.zone,
-      fault?'FAULT':'WORKING',
+      fault?'FAULT':inTest(s,d.zone)?'IN TEST':'WORKING',
       fault?'Readings unavailable':'S · Analogue '+d.smoke+'% (demo)'
     ],note:'Left/Right reads the next or previous point. Esc returns to address selection. Readings are fictional and are only shown for working devices.'};
   }
@@ -140,14 +151,18 @@ export const trainer={
     ...Array.from({length:10},(_,i)=>({id:'key-'+i,label:'Key '+i})),
     {id:'up',label:'Up'},{id:'down',label:'Down'},{id:'left',label:'Left'},{id:'right',label:'Right'},{id:'escape',label:'Escape'},{id:'enter',label:'Enter'},
     {id:'demo-normal',label:'Show normal sample',demo:true},{id:'demo-fault',label:'Show fictional fault',demo:true},
+    {id:'demo-walk',label:'Load sample walk test',demo:true},
   ],
   guideInitialState:s=>({...init(),scenario:s.scenario}),
   guidePosition:s=>[s.screen,s.loop||0,s.point||0,s.zone||1,s.list||0,s.filter||0,s.index||0,s.field||0],
   guideRoutes:()=>[
+    ['View zones in walk test','key-2 key-4','zones in test walk mode'],
+    ['View devices in test','key-2 key-7','detectors in test walk mode'],
     ['Read a detector value','key-1 key-2 enter enter','device analyse loop 1 analogue'],['Read the event log','key-3','events faults history'],['Find firmware versions','key-1 key-9','FW software version'],
     ['View software zones','key-1 key-3','zone status map'],['View outputs report','key-1 key-4','output status'],['View network devices','key-1 key-5','repeater mfi network status'],['View communicator status','key-1 key-6','communicator IP status'],['View operating mode','key-1 key-7','options day night'],['View active faults list','key-2 key-5','current active fault list'],['View loop report','key-1 key-1','loop counts'],['View panel information','key-1 key-0','panel information'],['View historical faults','key-3 key-5','fault log history']
   ],
   workflows:[
+    {mapNode:'view-walk-test',label:'Compare zones and devices in test',description:'Load the example walk test. Open View lists, then 4 for zones or 7 for devices. Up shows the next record, Down the previous one. Esc returns to the list menu.',pdfPage:23},
     {mapNode:'zones',label:'Read software zone status',description:'Browse the compact zone display with Left and Right. Fault and healthy samples use the same fictional inventory; Escape returns to Analyze.',pdfPage:20},
     {mapNode:'outputs',label:'Read the outputs report',description:'View compact sample output status and return with Escape. No output can be operated.',pdfPage:20},
     {mapNode:'network',label:'Read network devices',description:'Compare fictional repeater and MFI inventory status. Nothing connects to a network.',pdfPage:21},

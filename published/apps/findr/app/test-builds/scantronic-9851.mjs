@@ -1,4 +1,4 @@
-// Scantronic 9851 User Guide 496694 Issue 1, PDF pp. 4, 6, 10, 27–29.
+// Scantronic 9851 User Guide 496694 Issue 1, PDF pp. 4, 6, 10, 27–31.
 // Fictional keypad practice only. No codes, arming, installer changes or real outputs.
 const startTime = Date.UTC(2026, 11, 2, 9, 0);
 const format = new Intl.DateTimeFormat('en-GB', {
@@ -50,6 +50,10 @@ function press(state, key) {
   if(key==='five'&&authorised(state)&&['status','menu'].includes(state.page))return {...state,page:'log',index:0,showTime:false};
   if(state.page==='walk'){
     if(key==='timestamp')return {...state,page:'status',testZone:0,tested:[]};
+    if(key==='walk-cycle'&&state.tested.length>1){
+      const next=(state.tested.indexOf(state.testZone)+1)%state.tested.length;
+      return {...state,testZone:state.tested[next]};
+    }
     if(key==='demo-scan-zone2'||key==='demo-scan-zone5'){
       const testZone=+key.slice(-1);
       return {...state,testZone,tested:[...new Set([...state.tested,testZone])]};
@@ -108,7 +112,7 @@ function view(state) {
   if(state.page==='walk'){
     const label=state.testZone?'A: Zone '+String(state.testZone).padStart(2,'0'):'Walk Test';
     return {title:'Fictional Walk Test',lines:[label],current:label,lcd:label,indicators,
-      note:'Use the training inputs for ordinary fictional detectors. ✓ ends this test at any time.'};
+      note:state.tested.length>1?'The LCD cycles through the triggered zones. ✓ ends the test.':'Trigger either fictional detector. ✓ ends the test at any time.'};
   }
   if(state.page==='menu')return {title:'Read-only log exercise',lines:['5: Read event log'],
     current:'5: Read event log',lcd:'5: Read event log',indicators,note:'FINDR opens this practice menu directly. 5 opens the sample log; 9 opens the fictional walk test. No access code is needed for a practice role.'};
@@ -152,7 +156,7 @@ export const trainer = Object.freeze({
   }),
   roles,controlAvailable,controls,
   workflows: Object.freeze([
-    Object.freeze({label:'Walk-test ordinary fictional zones',description:'Choose an authorised user role and press 9. Trigger one of the fictional detectors; the LCD reports its zone. Press ✓ to stop, including before a detector is triggered.',pdfPage:31}),
+    Object.freeze({label:'Walk-test ordinary fictional zones',description:'Choose an authorised user role and press 9. Trigger both fictional detectors. The LCD shows each zone in turn. Press ✓ to stop, including before a detector is triggered.',pdfPage:31}),
     Object.freeze({label:'Identify the 9930 LCD keypad',description:'Locate the grille, the three indicators and the 16-character display.',pdfPage:4}),
     Object.freeze({
       label: 'Recognise a mains fault',

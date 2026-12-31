@@ -72,6 +72,12 @@ const history = [
 const roles=[{id:'al1',label:'Level 1 · General user'},{id:'al2',label:'Level 2 · Authorised user'},{id:'al3',label:'Level 3 · Engineer'}];
 const root=s=>s.role==='al1'?'level1':s.role==='al3'?'commission1':'main';
 const testZones=fixtures.map(f=>[f.zone,f.location,f.device]);
+// 680-166 §3.13.1. This bench models one local sounder per test zone.
+// The sounder indication follows the input, independently of the Test LED.
+const testSounding=(s,zone)=>s.withSounders&&s.struck.some(i=>testZones[i][0]===zone);
+const detectorAction=s=>s.screen==='testZones'&&s.role!=='al1'&&s.onTest.includes(s.testRow)
+  ?s.struck.includes(s.testRow)?'demo-restore-detector':'sample-detector':null;
+const detectorKeys=new Set(['sample-detector','demo-restore-detector']);
 const menus = {
   level1:[['ENABLE CONTROLS','VIEW'],['LED-TEST','STATUS']],
   tools:[['COMMISSION','PRINT','CHANGE TIME']],
@@ -206,7 +212,7 @@ const demoControls=new Set(['demo-add-spare','demo-remove-spare']);
 const demoScreens=new Set(['home','main','level1','commission1','loopMenu','loopList']);
 const canChangeSpare=s=>!s.conditionSample&&s.site!=='library'&&demoScreens.has(s.screen)&&!s.onTest.length&&!s.pointTest;
 function initialState(role='al2') {
-  return {role,site:'bench',printerFitted:false,conditionSample:null,mixedRow:0,libraryMissing:false,libraryLog:[],benchInventory:readBenchInventory(),loop:0,pointPage:0,pointIndex:0,zoneLabels:['TRAINING WORKSHOP','TRAINING CORRIDOR','TRAINING LOBBY'],contrast:5,clock:[...clockBase],onTest:[],struck:[],testParent:'main',screen:'home',row:0,column:0,faultIndex:0,faultPoint:0,faultReturn:'home',eventIndex:0,fireOnly:false, entry:'', feedback:''};
+  return {role,site:'bench',printerFitted:false,conditionSample:null,mixedRow:0,libraryMissing:false,libraryLog:[],benchInventory:readBenchInventory(),loop:0,pointPage:0,pointIndex:0,zoneLabels:['TRAINING WORKSHOP','TRAINING CORRIDOR','TRAINING LOBBY'],contrast:5,clock:[...clockBase],onTest:[],struck:[],withSounders:false,testParent:'main',screen:'home',row:0,column:0,faultIndex:0,faultPoint:0,faultReturn:'home',eventIndex:0,fireOnly:false, entry:'', feedback:''};
 }
 
 function movePointer(grid, state, key) {
@@ -335,7 +341,7 @@ function press(previous, key) {
   }
   if(screen==='loopList'&&key==='enter'&&state.pointPage===1&&!state.pointEntry&&state.site==='bench'&&state.role==='al3'){
     const point=storedPoints(state)[state.pointIndex];
-    return point?.bench?{...state,screen:'benchLabel',labelDevice:point.bench.id,labelDraft:openMx5Label(point.bench.name)}:
+    return point?.bench?{...state,screen:'benchLabel',labelDevice:point.bench.id,labelDraft:openMx5Label(point.bench.name,point.bench.suggested)}:
       {...state,feedback:'Select an enrolled demo device to edit its text.'};
   }
   if(key==='demo-library'||key==='demo-bench'){
@@ -457,15 +463,15 @@ function press(previous, key) {
   }
   if(screen==='loopMeter'&&key==='esc')return selectMenu(state,'loopMenu',1,1);
   if(screen==='testZones'&&state.role!=='al1'){
-    if(key==='esc')return selectMenu(state,state.onTest.length?'testExit':'testMenu');
+    if(key==='esc')return state.onTest.length?selectMenu(state,'testExit'):selectMenu({...state,withSounders:false},'testMenu');
     if(scrollKeys.includes(key))return {...state,testRow:bound(state.testRow+(key==='up'?-1:1),testZones.length-1)};
     if(key==='enter'){
       const active=state.onTest.includes(state.testRow);
       return {...state,onTest:active?state.onTest.filter(i=>i!==state.testRow):[...state.onTest,state.testRow],
         struck:state.struck.filter(i=>i!==state.testRow)};
     }
-    if(key==='sample-detector'&&state.onTest.includes(state.testRow)&&!state.struck.includes(state.testRow))
-      return {...state,struck:[...state.struck,state.testRow]};
+    if(detectorKeys.has(key)&&key===detectorAction(state))
+      return {...state,struck:key==='sample-detector'?[...state.struck,state.testRow]:state.struck.filter(i=>i!==state.testRow)};
     return state;
   }
   if (key === 'esc') {
@@ -538,10 +544,10 @@ function press(previous, key) {
     if(selected==='ENABLE CONTROLS'&&screen==='level1')return {...state,feedback:'Choose an authorised practice role above to change access. No code entry.'};
     if((screen==='main'||screen==='commission3')&&selected==='TEST')return selectMenu({...state,testParent:screen},'testMenu');
     if(screen==='testMenu'&&selected==='DISPLAY')return {...selectMenu(state,'displayTest'),displayKey:null};
-    if(screen==='testMenu'&&selected==='ZONES')return selectMenu(state,'testSounders');
-    if(screen==='testSounders'&&selected==='WITHOUT SOUNDERS')return {...state,screen:'testZones',testRow:0};
-    if(screen==='testExit'&&selected==='FINISHED TEST')return selectMenu({...state,onTest:[],struck:[]},'testMenu');
-    if(screen==='testExit'&&selected==='KEEP ZONES IN TEST')return {...state,feedback:'For this practice exercise select FINISHED TEST to clear the demo test.'};
+    if(screen==='testMenu'&&selected==='ZONES')return selectMenu(state,'testSounders',state.withSounders?1:0);
+    if(screen==='testSounders')return {...state,screen:'testZones',withSounders:selected==='WITH SOUNDERS',testRow:state.onTest.length?state.testRow:0};
+    if(screen==='testExit'&&selected==='FINISHED TEST')return selectMenu({...state,onTest:[],struck:[],withSounders:false},'testMenu');
+    if(screen==='testExit'&&selected==='KEEP ZONES IN TEST')return selectMenu(state,'home');
     if(screen==='commission1'&&selected==='Next Menu')return selectMenu(state,'commission2');
     if(screen==='commission2'&&selected==='Next Menu')return selectMenu(state,'commission3');
     if(screen==='commission3'&&selected==='Next Menu')return selectMenu(state,'commission1');
@@ -699,12 +705,13 @@ function view(state) {
     `ZONE ${faults[0].zone}   ${faults[0].fault}`,
     faults[0].location, faults[0].device.toUpperCase(),
     `${new Set(faults.map(p=>p.zone)).size} Zones in Fault   More >`,
-  ], 'Fictional panel. Press Menu for the current role or → for the faults summary.');
-  if(screen==='testZones')return output(state.onTest.length+' Zones in Test',[
+  ], state.onTest.length?'Test remains active. Open TEST → ZONES again to review or finish it.':'Fictional panel. Press Menu for the current role or → for the faults summary.');
+  if(screen==='testZones')return output(state.onTest.length+(state.onTest.length===1?' Zone in Test':' Zones in Test'),[
     'ZONE    TEST STATE    LOCATION',...testZones.map(([zone,name],i)=>cursor(i===state.testRow,
       zone+'  '+(state.onTest.includes(i)?'IN TEST':'—')+(state.struck.includes(i)?' !':'')+'   '+name)),
     ...(state.struck.includes(state.testRow)?['Fixture detected: '+testZones[state.testRow][2]]:[]),
-  ],'Use ↑/↓ and ✓ to toggle a fictional zone on test. Trigger its demo detector below, then ESC → FINISHED TEST.');
+    state.withSounders?(state.struck.length?'Demo sounders ON · '+state.struck.map(i=>testZones[i][0]).join(', '):'Demo sounders ready'):'WITHOUT SOUNDERS',
+  ],'↑/↓ selects a zone. ✓ toggles its test. Trigger or restore the demo detector below. ESC offers Finish or Keep. Sounders are visual only.');
   if(screen==='clock'){
     const lines=state.clock.map((value,i)=>{
       const preview=state.clockField===i&&state.draftDigits?state.draftDigits.padEnd(i?6:4,'-'):value;
@@ -766,7 +773,7 @@ function view(state) {
   if(screen==='benchLabel'){
     const draft=settleMx5Label(state.labelDraft),text=draft.text.padEnd(draft.index+1,' ');
     return output('Device Text',['>'+text.slice(0,draft.index)+'['+text[draft.index]+']'+text.slice(draft.index+1)+'<','KEY IN THE REQUIRED TEXT'],
-      'Use the number keys or ↑ / ↓ to choose characters. ← / → moves the cursor. ✓ saves; ESC cancels.');
+      draft.suggested?'Type to replace the suggested name or use arrows to edit it. ✓ saves. ESC cancels.':'Use number keys or ↑ / ↓ to choose characters. ← / → moves the cursor. ✓ saves. ESC cancels.');
   }
   if(screen==='loopList'){
     const points=storedPoints(state);
@@ -817,7 +824,7 @@ function view(state) {
     if(screen==='browsePoint')return output(`${mode.title} in Zone ${zone}`,[
       'MLD   MODE      DEVICE TEXT', `/${state.site==='library'&&state.browse==='INPUTS'?servicePoint.address:'1'}   ${status}   ${point}`,
     ],state.browse==='INPUTS'?'Use ← or ESC to return to zones.':'Use → for point information.');
-    return output(`${mode.title} in Zone ${zone}`,[point,type,state.browse==='OUTPUTS'?'STATE: OFF':'Sample device warning'], 'This is a read-only display. ← or ESC returns.');
+    return output(`${mode.title} in Zone ${zone}`,[point,type,state.browse==='OUTPUTS'?(testSounding(state,zone)?'STATE: ON · DEMO TEST':'STATE: OFF'):'Sample device warning'], 'This is a read-only display. ← or ESC returns.');
   }
   if(screen==='localHardware'||screen==='networkCircuits') {
     const first=Math.min(state.index,localCircuits.length-4);
@@ -881,7 +888,7 @@ export const trainer = {
   roles,controlAvailable:(s,key)=>key==='demo-printer-option'?printerAllowed(s):Object.hasOwn(snapshotKeys,key)?sampleControl(s)&&(key!=='demo-condition-return'||Boolean(s.conditionSample)):key==='more-alarms'?moreAvailable(s):key==='demo-library'?!s.conditionSample&&s.site!=='library'&&!s.onTest.length&&!s.pointTest:
     key==='demo-bench'?s.site==='library'&&!s.onTest.length&&!s.pointTest:
     key==='demo-library-fault'||key==='demo-library-restore'?s.site==='library'&&!s.onTest.length&&!s.pointTest&&(s.libraryMissing===(key==='demo-library-restore')):
-    key==='demo-remove-spare'?false:demoControls.has(key)?canChangeSpare(s):key==='demo-display-idle'?s.screen==='displayTest':key==='sample-detector'?(s.screen==='testZones'&&s.onTest.includes(s.testRow)):key==='demo-loop-spare'?false:true,
+    key==='demo-remove-spare'?false:demoControls.has(key)?canChangeSpare(s):key==='demo-display-idle'?s.screen==='displayTest':detectorKeys.has(key)?key===detectorAction(s):key==='demo-loop-spare'?false:true,
   image:'advanced-mxpro5.webp',
   source:{
     title:'Advanced Electronics MxPro 5 user manual 680-166, Rev 04',
@@ -911,6 +918,7 @@ export const trainer = {
     {id:'demo-display-idle',label:'Simulate one minute idle',demo:true},
     {id:'demo-loop-spare',label:'Fit demo device on this loop',demo:true},
     {id:'sample-detector',label:'Trigger selected demo detector',demo:true},
+    {id:'demo-restore-detector',label:'Restore selected demo detector',demo:true},
     ...Array.from({length:10},(_,i)=>({id:'digit-'+i,label:String(i)})),
   ],
   workflows:[
@@ -950,7 +958,8 @@ export const trainer = {
     {mapNode:'panel',label:'View panel and software information',description:'Open PANEL on View Menu 2 to read LOCAL-HARDWARE, NETWORK-HARDWARE or SOFTWARE.',pdfPage:22},
     {mapNode:'local-hardware',label:'Read local panel circuits',description:'Open VIEW → Next Menu → PANEL → LOCAL-HARDWARE. Scroll through fictional circuit readings. Current is in mA, voltage in V and temperature in °C. These are not target values.',pdfPage:23},
     {label:'Browse warning and network status',description:'Use View Menu 2 to inspect a fictional drift warning or the synthetic node list.',pdfPage:25},
-    {label:'Start and finish a fictional zone test',description:'Choose Level 2, then TEST → ZONES → WITHOUT SOUNDERS. Highlight a demo zone and press ✓, trigger a fixture, then press ESC and choose FINISHED TEST.',pdfPage:33},
+    {mapNode:'zone-test',label:'Test a fictional zone',description:'Choose TEST → ZONES with or without simulated sounders. Use ✓ to put a zone in test. Trigger and restore its demo detector. Sounder activity is shown visually.',pdfPage:33},
+    {mapNode:'finish-zone-test',label:'Leave or finish a zone test',description:'ESC → KEEP ZONES IN TEST leaves the Test light on while you browse. Return to TEST → ZONES, confirm the sounder option and choose ESC → FINISHED TEST to clear all test indications.',pdfPage:34},
     {label:'Read the alarm counter',description:'View a fictional historical count without changing anything on the panel.',pdfPage:25},
   ],
   labelDirectory:s=>directory('mxpro5',loopRecords.flatMap((_,loop)=>storedPoints({...s,loop}).map(d=>({id:d.bench?'bench-'+d.bench.id:'base-'+loop+'-'+d.addr,loop:loop+1,address:d.addr.split('.')[0],zone:d.zone,type:d.type,label:d.text}))),{title:'Advanced MxPro 5',limit:26,note:'Learned devices. Use the panel text controls to edit bench points.'}),

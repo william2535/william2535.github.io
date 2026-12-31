@@ -723,11 +723,13 @@
       "kind": "status",
       "order": 38,
       "simulationStatus": "implemented",
-      "summary": "In the simulator, put one demo zone on test, then check that its fixture responds. This exercise does not run sounders.",
+      "summary": "Choose a silent test or With Sounders. Put demo zones in test and trigger or restore their detectors. Sounder activity is visual only.",
       "access": "Offline training fixture",
       "aliases": [
         "test a zone",
-        "zone walk test"
+        "zone walk test",
+        "with sounders",
+        "without sounders"
       ],
       "sourceRefs": [
         {
@@ -744,11 +746,12 @@
       "kind": "status",
       "order": 39,
       "simulationStatus": "implemented",
-      "summary": "Finish the simulated test and verify that the test count returns to zero.",
+      "summary": "Keep Zones in Test returns to the normal display with the Test light on. Reopen the test and choose Finished Test to clear all test indications.",
       "access": "Offline training fixture",
       "aliases": [
         "stop walk test",
-        "restore normal after test"
+        "restore normal after test",
+        "keep zones in test"
       ],
       "sourceRefs": [
         {
@@ -2565,7 +2568,7 @@
       "kind": "status",
       "order": 135,
       "simulationStatus": "implemented",
-      "summary": "The engineering Test menu opens silent zone practice and the LCD/key display check only.",
+      "summary": "The engineering Test menu includes zone practice with or without visual sounder indications and the LCD/key display check.",
       "access": "Fictional standalone practice",
       "aliases": [
         "engineering test menu"

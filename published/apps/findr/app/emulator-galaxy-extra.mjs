@@ -234,3 +234,56 @@ export const galaxyReports={
     state.runtimeState.baseline={minute:b.minute,zones,keypad:b.keypad===true,receiver:b.receiver===true};
   },
 };
+
+// GD-48 Mk7, IE1-0063 Rev 1.0 p6-72 and Appendix A pp A-1–A-3.
+// A practice subset with the original three-digit references. Never remap an
+// unsupported reference to its position in this shorter list.
+const descriptorWords=[
+  ['001','ABOVE'],['002','ACCESS'],['023','BACK'],['037','BEDROOM'],
+  ['095','CONTACT'],['098','CORRIDOR'],['113','DETECTOR'],['122','DOOR'],
+  ['147','ENTRY'],['151','EXIT'],['182','FRONT'],['184','GARAGE'],
+  ['204','HALL'],['238','KITCHEN'],['258','LOBBY'],['304','OFFICE'],
+  ['338','PIR'],['369','REAR'],['370','RECEPTION'],['387','ROOM'],
+  ['439','STAIRS'],['446','STORE'],['524','WINDOW'],['538','ZOO'],
+];
+const wordHelp='A / B browse '+descriptorWords.length+' practice words or enter a 3-digit reference · ent adds · * erases · # changes mode · esc saves';
+
+export function galaxyWordScreen(editor){
+  const ref=editor.wordDigits;
+  const row=ref?(ref.length<3?ref.padEnd(3,'_')+' Reference':ref+' Unavailable'):descriptorWords[editor.charIndex].join(' ');
+  return {lines:[editor.draft||'_',row],note:wordHelp};
+}
+
+export function galaxyWordKey(state,node,key){
+  const e=state.editor,ref=e.wordDigits;
+  if(/^\d$/.test(key)){
+    e.wordDigits=(ref?.length===3?'':ref||'')+key;
+    if(e.wordDigits.length===3){
+      const index=descriptorWords.findIndex(([code])=>code===e.wordDigits);
+      if(index<0)state.feedback='This reference is outside the practice set. Use A / B to browse or enter another reference.';
+      else {e.charIndex=index;e.wordDigits='';}
+    }
+    return;
+  }
+  if(key==='next'||key==='previous'){
+    const count=descriptorWords.length;
+    e.wordDigits='';e.charIndex=(e.charIndex+count+(key==='next'?1:-1))%count;
+    return;
+  }
+  if(key==='star'||key==='backspace'){
+    if(ref)e.wordDigits=ref.slice(0,-1);
+    else {e.draft=e.draft.slice(0,-1);e.dirty=true;}
+    return;
+  }
+  if(key==='enter'){
+    if(ref){state.feedback='Choose a complete practice reference before pressing ent.';return;}
+    const word=descriptorWords[e.charIndex][1];
+    if(e.draft.length+word.length>node.maxLength){
+      state.feedback='The whole word must fit. '+(node.maxLength-e.draft.length)+' characters left.';
+      return;
+    }
+    e.draft+=word;e.dirty=true;
+    return;
+  }
+  state.feedback=wordHelp;
+}

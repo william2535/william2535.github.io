@@ -1234,7 +1234,7 @@ button.cfp-key:focus-visible{outline:2px solid #fff1ab;outline-offset:1px}
 .cf3-general span{display:flex;align-items:center;gap:2px}
 .cf3-general i{width:clamp(4px,1.7cqi,8px);height:5px;background:#697472;border-radius:1px}
 .cf3-general i[data-active=true][data-cf3-lamp="Power On"]{background:#69db71}
-.cf3-general i[data-active=true][data-cf3-lamp="General Fault"]{background:#ffcb5a}
+.cf3-general i[data-active=true][data-cf3-lamp="System Test"],.cf3-general i[data-active=true][data-cf3-lamp="General Fault"]{background:#ffcb5a}
 .cf3-zones{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1px;margin-top:.2rem}
 .cf3-zones i{display:block;text-align:center;color:#c7cfd1;background:#383d3f;font-style:normal}
 .cf3-zones i[data-mark=true]{color:#261c04;background:#e7ba46}

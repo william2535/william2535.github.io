@@ -133,10 +133,10 @@ export function cf3000Fascia(){
       <div class="cf3-brand">EATON <span>COOPER</span></div>
       <div class="cf3-fascia">
         <div class="cf3-ledbank" aria-hidden="true">
-          <div class="cf3-general">${['Power On','Fire','General Fault'].map(label=>`<span><i data-cf3-lamp="${label}"></i>${label}</span>`).join('')}</div>
+          <div class="cf3-general">${['Power On','Fire','General Fault','System Test'].map(label=>`<span><i data-cf3-lamp="${label}"></i>${label}</span>`).join('')}</div>
           <b>Zones</b><div class="cf3-zones">${zones}</div>
         </div>
-        <div class="lcd cf3-lcd" aria-label="CF3000 read-only touchscreen"></div>
+        <div class="lcd cf3-lcd" aria-label="CF3000 simulated touchscreen"></div>
       </div>
       <footer>CF3000 <span>INTELLIGENT ADDRESSABLE</span></footer>
     </div>
@@ -150,6 +150,9 @@ export function cf3000Screen(state,screen,{standalone=false}={}){
   const supervisor=state.mode==='supervisor';
   const printing=standalone&&state.screen==='print',lamp=standalone&&state.screen==='lamp';
   const disabled=standalone&&state.screen==='disabled';
+  if(standalone&&supervisor&&screen.dialogKeys)return `<div class="cf3-header"><span>Supervisor practice</span></div>
+    <div class="cf3-main"><strong>${esc(screen.title)}</strong><p role="status">${esc(screen.lines[0])}</p>
+    <div class="cf3-filters">${screen.dialogKeys.map(([id,label])=>key(id,label)).join('')}</div></div>`;
   const rows=screen.rows.map(row=>`<li>${key('row-'+row.id,`${row.time||'Sample'} · ${(log||printing)&&row.type?row.type+' · ':''}${row.point}`,screen.selected?.id===row.id)}</li>`).join('');
   return `<div class="cf3-header">
     ${printing||lamp?'<span>Supervisor practice</span>':`
@@ -162,7 +165,7 @@ export function cf3000Screen(state,screen,{standalone=false}={}){
   </div>
   <div class="cf3-window"><div class="cf3-main">
     <strong>${esc(screen.title)}</strong>
-    ${others?`<div class="cf3-filters">${standalone?key('print-menu','Print'):''}${key('view-log','View Log')}${standalone?key('lamp-menu','Lamp Test'):''}</div>`:''}
+    ${others?`<div class="cf3-filters">${standalone?key('weekly-menu','Weekly Test')+key('print-menu','Print'):''}${key('view-log','View Log')}${standalone?key('lamp-menu','Lamp Test')+key('config-menu','Check Config.'):''}</div>`:''}
     ${log?`<div class="cf3-filters" role="group" aria-label="Event log order and exit">${key('newest','Newest',state.newest)}${key('oldest','Oldest',!state.newest)}${key('exit-log','Exit')}</div>
       <div class="cf3-filters" role="group" aria-label="Event log filters">${screen.logFilters.map(([id,label])=>key(id,label,state.filter===id)).join('')}</div>`:''}
     ${printing?`<div class="cf3-filters" role="group" aria-label="Sample print report selection">${state.printChoice?key('print-back','Back to reports')+key('exit-print','Exit'):screen.printChoices.map(([id,label])=>key('print-'+id,label)).join('')+key('exit-print','Exit')}</div><p>${esc(screen.lines[0])}</p>${state.printChoice?(rows?`<ul class="cf3-rows">${rows}</ul>`:'<p>No sample records.</p>')+ (screen.selected?`<p>${esc(screen.selected.detail)}</p>`:''):''}`:lamp?`<div role="status"><p>${esc(screen.lines[0])}</p><p>Training illustration only</p></div><div class="cf3-filters">${!screen.lampPreview?key('lamp-preview','Preview lights'):''}${key('lamp-exit','Exit')}</div>`:disabled?`<div class="cf3-filters"  role="group" aria-label="Disabled counts">${screen.disabledCounts.map(({id,label,count})=>key('disabled-'+id,label+': '+count,state.disabledCategory===id)).join('')}</div>

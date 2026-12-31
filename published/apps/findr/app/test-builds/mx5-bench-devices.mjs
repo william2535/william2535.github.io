@@ -17,7 +17,7 @@ export function readBenchInventory(raw,legacy=null){
   if(keys.has(k)||ids.has(r.id))return false;
   keys.add(k);ids.add(r.id);return true;
  }).map(r=>({id:r.id,loop:r.loop,address:r.address,fitted:r.fitted===true,learned:r.learned===true,
-  name:r.learned===true?normaliseName(r.name):'',disabled:r.learned===true&&r.disabled===true}))
+  name:r.learned===true?normaliseName(r.name):'',suggested:r.learned===true&&r.suggested===true,disabled:r.learned===true&&r.disabled===true}))
   .filter(r=>r.fitted||r.learned).sort((a,b)=>a.id-b.id);
  const floor=(devices.at(-1)?.id??0)+1;
  const nextId=Number.isSafeInteger(raw?.nextId)&&raw.nextId>=floor?raw.nextId:floor;
@@ -47,12 +47,12 @@ export function reconcileBench(value,ids,learned){
  const s=readBenchInventory(value),picked=new Set(ids);
  return {...s,devices:s.devices.flatMap(r=>{
   if(!picked.has(r.id)||r.fitted!==learned||r.fitted===r.learned)return [r];
-  return learned?[{...r,learned:true,name:benchName(r.loop,r.address,'Workshop smoke',26)}]:[];
+  return learned?[{...r,learned:true,suggested:true,name:benchName(r.loop,r.address,'Workshop smoke',26)}]:[];
  })};
 }
 export function renameBenchDevice(value,id,label){
  const s=readBenchInventory(value),name=normaliseName(label);
- return {...s,devices:s.devices.map(r=>r.id===id&&r.learned?{...r,name}:r)};
+ return {...s,devices:s.devices.map(r=>r.id===id&&r.learned?{...r,name,suggested:false}:r)};
 }
 export function disableBenchDevice(value,id,disabled){
  const s=readBenchInventory(value);

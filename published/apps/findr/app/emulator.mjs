@@ -9,7 +9,7 @@ import {PUBLISHED_PANELS,isPublishedPanel} from './published-panel-emulators.mjs
 import {MENU_MAP_CATALOGUE} from './menu-map-registry.mjs?findr_release=0.47.6';
 import {helpBar} from './onsite.mjs';
 import {RELEASE_BASE_URL} from './deployment-config.mjs';
-import {APP_VERSION} from './version.mjs?findr_release=0.47.92';
+import {APP_VERSION} from './version.mjs?findr_release=0.47.93';
 import {customSeedLink,mountCustomEmulators} from './custom-emulators.mjs?findr_release=0.47.9-creator-tools';
 import {GALAXY_DEMO_PROFILE,galaxyDemoInventory,canEditGalaxyDemo,changeGalaxyDemoInventory,galaxyDemoModel} from './galaxy-demo-devices.mjs';
 import {shopStorageKey,shopSnapshot,setShopStatus,paintShopSnapshot,texecomShopModel} from './texecom-practice-site.mjs';
@@ -80,7 +80,7 @@ import {
   buildEmulatorModel, createEmulatorState, pressEmulatorKey, openEmulatorNode,
   setEmulatorZone, setEmulatorRoot, restoreEmulatorState, emulatorView,
   setEmulatorText, applyEmulatorEdit, leaveEmulator as pauseEmulator,
-} from './emulator-engine.mjs?findr_release=0.46.68';
+} from './emulator-engine.mjs?findr_release=0.47.93';
 import {keypadFace, lookFor, practiceKeyboardKey} from './practice.mjs';
 import {prepareMenuMap, searchMenuMaps, menuBreadcrumbs} from './menu-map-engine.mjs';
 import {openQuickGuides} from './quick-guides.mjs';
@@ -126,7 +126,7 @@ const experimentalLab = './test-builds/index.html';
 let experimentalCatalogue;
 function getExperimentalCatalogue() {
   if (!experimentalCatalogue) {
-    const registry = new URL('./test-builds/registry.mjs?findr_release=0.47.92', import.meta.url);
+    const registry = new URL('./test-builds/registry.mjs?findr_release=0.47.93', import.meta.url);
     registry.searchParams.set('findr_release', APP_VERSION);
     experimentalCatalogue = import(registry.href).then(({trainers}) => trainers.filter(trainer=>!isPublishedPanel(trainer.id))).catch(error => {
       experimentalCatalogue = undefined;
@@ -197,7 +197,13 @@ function emulatorFace(profile, screen, state = {}, miniature = false, view = {})
     names.back = profile.backLabel + (view.editor.textMode === 'galaxy-picker' ? ': save this text edit' : ': discard this unconfirmed helper edit');
     if (view.editor.textMode === 'galaxy-picker') {
       names.star = 'Star: erase the last character';
-      names.details = 'Hash: switch character mode';
+      names.details = 'Hash: switch between upper case, lower case and practice words';
+      if(view.editor.characterMode===2){
+        names.enter='Enter: add the selected word to the text draft';
+        names.next='A: next practice word';
+        names.previous='B: previous practice word';
+        names.star='Star: erase a reference digit or the last character';
+      }
     }
   }
   const visualProfile={...profile,keys:profile.keys.map(key=>({...key,ariaLabel:names[key.id] || key.ariaLabel}))};
@@ -212,10 +218,11 @@ function emulatorFace(profile, screen, state = {}, miniature = false, view = {})
 function keypadHint(profile, view) {
   if (view.node?.id==='py-test-battery'&&view.mode==='action'||view.node?.radioSamples&&view.mode==='status')return view.screen.note;
   if (view.node?.practiceLogFilters?.length) return '← / → filters events · ↑ / ↓ browses events · Back returns';
-  if (view.editor?.textMode === 'galaxy-picker') return 'A / B choose a character · ent adds · * erases · # changes mode · esc saves';
+  if (view.editor?.textMode === 'galaxy-picker') return view.editor.characterMode===2?view.screen.note:'A / B choose a character · ent adds · * erases · # cycles case and words · esc saves';
   if (view.editor?.textMode === 'orisec-picker') return '← / → choose a character · Enter adds · Apply text saves the FINDR draft · Back discards it';
   if (view.editor || view.mode === 'fields') return view.screen?.note || '';
   if(profile.id==='menvier-mseries')return '↑ / ↓ scroll · ENT selects · ESC returns · Toggle changes an option';
+  if(profile.id==='pyronix-enforcer'&&view.mode==='walk')return view.screen.note;
   if(profile.id==='pyronix-enforcer')return 'NO / B browse questions · YES selects · ◀ / ▶ choose records and values';
   if(profile.id==='ade-accenta-optima')return '▲ moves forward · SET selects · RESET returns · CHIME, OMIT and PROG follow the current screen';
   if(profile.id==='risco-lightsys2')return '↑ / ↓ scroll · green Unset / OK accepts · Menu returns · Full Set / Part Set change supported options';
