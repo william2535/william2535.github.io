@@ -76,3 +76,36 @@
 @media (prefers-reduced-motion: reduce) {
   #jobs-startup { transition: none; }
 }
+
+/* One-day New Year greeting: decorative only, never a second loading step. */
+.jobs-newyear-greeting {
+  position: absolute;
+  z-index: 1;
+  top: max(10px, calc(env(safe-area-inset-top) + 8px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(200px, 50vw);
+  aspect-ratio: 3/1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: #000;
+  color: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.jobs-newyear-greeting img { width: 100%; height: 100%; object-fit: contain; }
+.jobs-newyear-greeting.is-static {
+  position: fixed;
+  z-index: 9999;
+  width: 164px;
+  top: max(12px, calc(env(safe-area-inset-top) + 10px));
+  border: 1px solid #3588ed;
+  font: 700 13px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  text-align: center;
+  box-shadow: 0 4px 16px #0004;
+}
+.jobs-newyear-greeting.is-static strong { color: #63bafc; font-size: 20px; }
+@media (max-height: 540px) and (orientation: landscape) {
+  #jobs-startup .jobs-newyear-greeting { left: auto; right: max(12px, env(safe-area-inset-right)); transform: none; width: min(170px, 23vw); }
+}

@@ -1,6 +1,6 @@
 {
-  "findr": "0.47.99",
-  "jobs": "1.8.69-56b533f2c79e743b0c51",
-  "zoneSketch": "stack-0585960d7ddb9ce4",
+  "findr": "0.47.100",
+  "jobs": "1.8.70-8fc23d3d6dcd08305253",
+  "zoneSketch": "stack-837ad2bbb948cd81",
   "delivery": "browser-build-only"
 }

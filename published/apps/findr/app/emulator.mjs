@@ -9,7 +9,7 @@ import {PUBLISHED_PANELS,isPublishedPanel} from './published-panel-emulators.mjs
 import {MENU_MAP_CATALOGUE} from './menu-map-registry.mjs?findr_release=0.47.6';
 import {helpBar} from './onsite.mjs';
 import {RELEASE_BASE_URL} from './deployment-config.mjs';
-import {APP_VERSION} from './version.mjs?findr_release=0.47.99';
+import {APP_VERSION} from './version.mjs?findr_release=0.47.100';
 import {customSeedLink,mountCustomEmulators} from './custom-emulators.mjs?findr_release=0.47.9-creator-tools';
 import {GALAXY_DEMO_PROFILE,galaxyDemoInventory,canEditGalaxyDemo,changeGalaxyDemoInventory,galaxyDemoModel} from './galaxy-demo-devices.mjs';
 import {shopStorageKey,shopSnapshot,setShopStatus,paintShopSnapshot,texecomShopModel} from './texecom-practice-site.mjs';

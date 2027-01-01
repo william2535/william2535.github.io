@@ -1,5 +1,29 @@
 /* A short, local brand introduction. This must never gate opening saved work. */
 (() => {
+  // The seasonal decoration is local, optional and automatically expires.
+  const newYear2027 = () => {
+    const date = new Date();
+    return date.getFullYear() === 2027 && date.getMonth() === 0 && date.getDate() === 1;
+  };
+
+  function addNewYear(parent, staticOnly = false) {
+    if (!newYear2027()) return null;
+    const greeting = document.createElement('div');
+    greeting.className = 'jobs-newyear-greeting' + (staticOnly ? ' is-static' : '');
+    if (staticOnly) {
+      greeting.setAttribute('role', 'status');
+      greeting.innerHTML = '<span>Happy New Year<br><strong>2027</strong></span>';
+    } else {
+      const picture = document.createElement('img');
+      picture.src = new URL('./jobs-newyear-2027.gif', document.baseURI).href;
+      picture.alt = 'Happy New Year 2027';
+      picture.addEventListener('error', () => greeting.remove(), { once: true });
+      greeting.append(picture);
+    }
+    parent.append(greeting);
+    return greeting;
+  }
+
   function start(startTime) {
     const intro = document.getElementById('jobs-startup');
     const app = document.getElementById('app');
@@ -22,12 +46,22 @@
       // With restricted storage or an unsupported browser, open the workspace.
       return;
     }
-    if (reducedMotion.matches) { status('reduced-motion'); return; }
+    if (reducedMotion.matches) {
+      status('reduced-motion');
+      // Respect the preference and retain immediate workspace access.
+      const greeting = sessionStorage.getItem('jobs-newyear-static-seen-2027') !== '1' ? addNewYear(document.body, true) : null;
+      if (greeting) {
+        sessionStorage.setItem('jobs-newyear-static-seen-2027', '1');
+        setTimeout(() => greeting.remove(), 3200);
+      }
+      return;
+    }
 
     const previousFocus = document.activeElement;
     const previousInert = app.inert;
     const previousAriaHidden = app.getAttribute('aria-hidden');
     const removers = [];
+    let greeting;
     let autoTimer;
     let frame;
     let exitTimer;
@@ -66,6 +100,7 @@
       intro.hidden = true;
       cancelAnimationFrame(frame);
       stage.replaceChildren();
+      greeting?.remove();
       app.inert = previousInert;
       if (previousAriaHidden === null) app.removeAttribute('aria-hidden');
       else app.setAttribute('aria-hidden', previousAriaHidden);
@@ -103,6 +138,7 @@
       app.setAttribute('aria-hidden', 'true');
       state = 'visible';
       status('visible');
+      greeting = addNewYear(intro);
 
       listen(intro, 'click', event => {
         event.preventDefault();

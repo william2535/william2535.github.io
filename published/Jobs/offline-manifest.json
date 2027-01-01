@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "version": "1.8.69",
-  "buildId": "56b533f2c79e743b0c51",
-  "cacheId": "1267805962f38b8ed925",
-  "cacheName": "jobs-v3-1267805962f38b8ed925",
+  "version": "1.8.70",
+  "buildId": "8fc23d3d6dcd08305253",
+  "cacheId": "5789eb25c84cae8d6ef0",
+  "cacheName": "jobs-v3-5789eb25c84cae8d6ef0",
   "files": [
     {
       "path": "appearance-init.js",
@@ -41,8 +41,8 @@
       "bytes": 201041
     },
     {
-      "path": "assets/index.es-C0_y9VgQ.js",
-      "sha256": "6e6f79d138097184427018807048382ac8a24d95943583ad7650c569a5c0dd33",
+      "path": "assets/index.es-R5gZO7B5.js",
+      "sha256": "aa9a2e57e4afdd3d862c731326067b8d1ffd3711a47d2a792d51a4fbf7f66e2d",
       "bytes": 159162
     },
     {
@@ -61,8 +61,8 @@
       "bytes": 626830
     },
     {
-      "path": "assets/main-DDeyAShY.js",
-      "sha256": "b333492e9f29fbb503765c917e7fe2bac0f5fa78222cfc7f8a5c1ce31954799a",
+      "path": "assets/main-DRZ_qC6m.js",
+      "sha256": "338d4bd0c3ab1458dfed2cc7245ec0431e037ad3c873346819d7d214a697b8a5",
       "bytes": 3366507
     },
     {
@@ -71,8 +71,8 @@
       "bytes": 431202
     },
     {
-      "path": "assets/office-practice-D-_mGe9v.js",
-      "sha256": "1ab7fa017aadc71c8576b129243017294ae43ba68eda31dcae6b2938c4bd73af",
+      "path": "assets/office-practice-BmbkbzG6.js",
+      "sha256": "3e536bf7e35e02016f42e0eb4687ad5952f1bda1b28ac3b0cd4fd213d530254c",
       "bytes": 14352
     },
     {
@@ -116,8 +116,8 @@
       "bytes": 404848
     },
     {
-      "path": "assets/toolbox-BiyM8ZzJ.js",
-      "sha256": "1537968cbf96c98feeb5df24ddb9638e43b6beaa6cff2ea482f4172352c377bf",
+      "path": "assets/toolbox-BSLwWd4v.js",
+      "sha256": "a5109ba8f9c070c2703b6e24136896849ea1c2ea1b2e95a41975d2fc1536982f",
       "bytes": 403521
     },
     {
@@ -397,7 +397,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "2551c09d8acffbd323dbf0ce937b01dfe034784ec1a77cd334b0944818347b6c",
+      "sha256": "a989797a7100e030d27836fa9a7a191a169c6c5f16afb5c61f813113f8191001",
       "bytes": 3458
     },
     {
@@ -412,18 +412,23 @@
     },
     {
       "path": "jobs-intro.css",
-      "sha256": "1351631dfa29c461c0427007c3d457b2f04bfd1986e1a9c7c0f2cd6097491b69",
-      "bytes": 2413
+      "sha256": "2e066086664aac3d2cec2341d3fd849d82d3b55c525548af280e8c9a175d64fe",
+      "bytes": 3514
     },
     {
       "path": "jobs-intro.js",
-      "sha256": "c9534c99db4e0325364c7bbb586005a6a08519b259d0d7466f36ff079ff42e3a",
-      "bytes": 25387
+      "sha256": "7d9526b89430a5ac1082790a56ac677af7210b29cb36e03ffd557eedda1b242c",
+      "bytes": 26804
     },
     {
       "path": "jobs-logo.webp",
       "sha256": "27a7354c9b529f23ab9bbe9092201e8ecce83b2df9c5866da4f5fae863135d8a",
       "bytes": 10586
+    },
+    {
+      "path": "jobs-newyear-2027.gif",
+      "sha256": "a25661714738a53120a652881f84f4b0bf3cba7e397a176e054530611254af40",
+      "bytes": 151919
     },
     {
       "path": "jobs-share-banner.png",
