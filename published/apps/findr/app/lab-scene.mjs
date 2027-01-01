@@ -4,6 +4,7 @@ import * as s4 from './lab-s4.mjs';
 import * as xp from './lab-xp95.mjs';
 import * as series from './lab-series65.mjs';
 import {view3D} from './lab-gl.mjs';
+import {tester,projectCup} from './lab-smoke.mjs';
 import {pairId,pointsFor,cfpKit,linkEnds} from './lab-zone.mjs';
 // This exercise uses the brown and blue detector pair. Keep fire LEDs independent.
 export const leads=[
@@ -194,7 +195,7 @@ export function makeScene(canvas,kit=cfpKit){
       if(!full){routed(b,a,line,true);continue}
       const last=loc.get(count),panel=loc.get(0);
       const dim=focus>=0&&line!==focus;
-      if(zone.heads.has(count)&&zone.removed!==count&&!(animation?.i===count&&animation.t<.55))a=[last.x+12+line*9,last.y+38,6];
+      if(zone.heads.has(count)&&zone.removed!==count&&!(animation?.kind==='head'&&animation.i===count&&animation.t<.55))a=[last.x+12+line*9,last.y+38,6];
       if(test)b=[panel.x-35+line*10,panel.y+48,5];
       const key='return/'+JSON.stringify([a,b,vertical,line,dim]);
       gl.mesh(key,m=>{
@@ -211,7 +212,7 @@ export function makeScene(canvas,kit=cfpKit){
      if(full&&(fitting||test)){
       // Only replace a lead end by its entry point once its terminal is covered.
       const covered=k=>k===0?test:
-        zone.heads.has(k)&&zone.removed!==k&&!(animation?.i===k&&animation.t<.55);
+        zone.heads.has(k)&&zone.removed!==k&&!(animation?.kind==='head'&&animation.i===k&&animation.t<.55);
       const left=loc.get(j),right=loc.get(j+1);
       const both=covered(j)&&covered(j+1);
       if(covered(j))a=!j&&vertical?[left.x-(line?13:26),left.y+(topEntry?74:51),3]:
@@ -268,7 +269,23 @@ export function makeScene(canvas,kit=cfpKit){
    }
   }
   const close=animation?.close||0;
-  const {project,scale}=gl.draw(items,{width:width/view.zoom,height:height/view.zoom,x:cx+view.dx,y:cy+view.dy,yaw:view.yaw,pitch:view.pitch+close*(fitting?.18:0)});
+  let yaw=view.yaw,pitch=view.pitch+close*(fitting?.18:0),tool;
+  const smoking=animation?.kind==='smoke';
+  if(smoking){
+   // Swing under the simulated ceiling to keep the selected head, cup
+   // and shaft in shot. Retreat before returning to the whole circuit.
+   const {x,y}=loc.get(animation.i);
+   cx+=(x-12-cx)*close;cy+=(y+166-cy)*close;
+   width+=(188-width)*close;height+=(269-height)*close;
+   yaw+=(-.17-yaw)*close;pitch+=(-1.03-pitch)*close;
+   if(animation.lift){
+    gl.mesh('tester',tester);
+    tool=put('tester',x,y,420*(1-animation.lift));
+   }
+  }
+  const result=gl.draw(items,{width:width/view.zoom,height:height/view.zoom,x:cx+view.dx,y:cy+view.dy,yaw,pitch});
+  if(!result)return;
+  const {project,scale}=result;
   for(const [i,o] of loc){
    if(!full){
     for(const [key,[x,y,z]] of Object.entries(pins(i))){
@@ -277,13 +294,14 @@ export function makeScene(canvas,kit=cfpKit){
      targets.push({id:pairId(p),p,x:u,y:v,r:clamp(scale*(i?4.25:6),8,28)});
     }
    }else if(state.inspection!=='panel'&&(!fitting||!animation||animation.close<.18||animation.i===i)){
+    if(smoking&&animation.i!==i)continue;
     const [x,y]=project([o.x,o.y,i?20:12]);
     const [tx,ty]=project([o.x,o.y+(i?kit.gent?70:63:topEntry?91:76),0]);
     const title=i?'Base '+i:kit.short;
-    tags.push({i,x,y,tx,ty,title,r:scale*(i?46:61)});
+    tags.push({i,x,y,tx,ty:smoking?ty+(22-ty)*close:ty,title,r:scale*(i?46:61)});
    }
   }
-  return {targets,tags,scale};
+  return {targets,tags,scale,cup:tool&&projectCup(project,scale,tool,kit.gent)};
  }
  return {render,dispose:gl.dispose};
 }

@@ -1,4 +1,5 @@
 import {makeScene,leads} from './lab-scene.mjs';
+import {alarmAt,poleFrame,smokeLayer} from './lab-smoke.mjs';
 import {trainingZone,linkEnds,terminal,pointName,pairId,trainerKit} from './lab-zone.mjs';
 const icons={
  mark:'M4 3v6m6-6v6M2 9h10v2a4 4 0 0 1-4 4v1a4 4 0 0 0 8 0V9a3 3 0 1 1 6 0v3',
@@ -83,6 +84,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  try{renderer=makeScene(canvas,kit)}catch(err){
   console.error(err);root.innerHTML='<h2>Wiring Lab</h2><p>The 3D board could not start. Try reloading or use the drawings.</p><a href="#downloads/wiring">View wiring pictures</a>';return ()=>{};
  }
+ const vapour=smokeLayer(stage,kit.gent);
  let geo,gesture,raf,disposed=false,blinkTimer;
  function mode(key,leg=state.leg){
   state.mode=key;state.zone.clear();state.leg=leg;state.view=camera(key);
@@ -100,6 +102,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  function paint(){
   if(disposed)return;
   geo=renderer.render(state);if(!geo)return;
+  vapour(geo.cup,state.animation?.t,!!state.zone.fire);
   const {zone:z,mode:m,leg,focus,tip}=state;
   const ref=(focus>=0||tip)&&['wire','eol'].includes(m)?expected(focus>=0?focus:z.links[leg]?.[0]?1:0):[];
   const linked=new Map();
@@ -114,7 +117,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    return `<button type="button" class="lpin ${selected||hinted?'lhot':''}" data-port="${id}" aria-label="${pointName(p,kit)}${p[1].endsWith('2')&&!(loop&&!kit.gent&&p[1]==='com2')?' · second screw':''}" style="left:${x}px;top:${y}px;width:${d}px;height:${d}px;--lc:${tint||'transparent'}"></button>`;
   }).join('')+geo.tags.map(({i,x,y,tx,ty,r})=>{
    const head=i&&z.heads.has(i)&&z.removed!==i;
-   const eligible=i&&((m==='heads'&&!head)||(m==='test'&&(!z.removed||i===z.removed)&&!z.fire));
+   const eligible=i&&((m==='heads'&&!head)||(m==='test'&&!state.animation&&(!z.removed||i===z.removed)&&!z.fire));
    const tag=i?(m==='test'||m==='setup'?'SD '+num(i):'Base '+i):kit.short+(loop?' · L1':' · Z1');
    const checked=i&&((m==='test'&&z.tested.has(i))||(m==='heads'&&head));
    const style=i&&z.fire===i?'lfire':i&&z.removed===i?'lfault':checked?'lok':'';
@@ -151,19 +154,21 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   if(m==='eol'&&sigma)return info('Fit the LCMU',tip||guided?'Select L1 OUT for pink (+), then a free L2 screw for black (−).':'Choose the pink (+) terminal first, then the black (−) terminal.');
   if(m==='eol')return info('Fit the EOL capacitor',tip||guided?'Select L1 OUT and the free L2 screw.':'Choose two terminals on the last base.');
   if(m==='heads')return info('Fit the optical heads','Tap each empty base to seat and turn the head.');
+  if(state.animation?.kind==='smoke'&&!z.fire)return info('Testing SD '+num(state.animation.i),'Applying smoke with the test pole.');
   if(loop&&z.fire)return info('Fire · Loop 1','Optical detector '+num(z.fire)+' is in alarm.');
   if(loop&&z.removed)return info('Missing head · Loop 1','Refit optical detector '+num(z.removed)+'.');
-  if(z.fire)return info('Fire · Zone 1','The panel shows the zone. The lit head identifies the detector.');
+  if(z.fire)return info('Fire · Zone 1','The panel shows the zone. SD '+num(z.fire)+' is lit.');
   if(z.removed)return info('Fault · Zone 1','A head is missing. Tap the empty base to refit it.');
 
   if(state.action==='remove')return info('Check head removal','Tap a head to simulate removal and watch the '+kit.short+'.');
   if(z.cleared)return info('Practice complete','All detectors tested and head removal checked.',true);
   if(z.tested.size===z.count)return info('Smoke tests complete','Remove a head to check the fault indication.',true);
-  return info(loop?'Normal · Loop 1':'Normal · Zone 1','Select a detector to simulate smoke and check the panel.',true);
+  return info(loop?'Normal · Loop 1':'Normal · Zone 1','Tap a detector to raise the smoke pole.',true);
  }
  function update(){
   const {zone:z,mode:m,leg,focus,showAll,guided,inspection}=state;
   const setup=m==='setup',study=m==='study',wire=m==='wire',cap=m==='eol',heads=m==='heads',test=m==='test';
+  const applying=state.animation?.kind==='smoke'&&!z.fire;
   const n=z.count,step=loop&&wire&&leg===n?3:['setup','study','wire','eol','heads','test'].indexOf(m);
   const stageName=wire?subtitle(leg)+'  →  '+subtitle(loop&&leg===n?0:leg+1):cap?'Base '+n+' · End of line':heads?'Seat the heads':test?loop?'Test the loop':'Test the zone':study?'Circuit overview':'Build your circuit';
   const steps=['Kit','Drawing','Wire',loop?'Return':'EOL','Heads','Test'];
@@ -172,7 +177,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   const f=feedback(),colourKeys=study||wire;
   const caption=setup?'TRAINER KIT':test?'PANEL RESPONSE':cap?'COMPONENT':heads?'DETECTORS':'WIRE INDEX';
   const go=setup?next('View circuit'):study?next('Start wiring'):wire?next(loop&&leg===n?'Fit heads':leg===n-1?loop?'Return to panel':'End of line':'Next base',!z.done(leg)):cap?next('Fit heads',!z.eol):heads?next(loop?'Test loop':'Test zone',z.heads.size!==n):
-   z.fire?btn('reset','Reset simulation','lgo'):z.removed?btn('refit','Refit head','lgo'):btn('remove',state.action==='remove'?'Smoke test':'Remove a head','lgo');
+   applying?btn('cancel-test','Cancel test','lsub'):z.fire?btn('reset','Reset simulation','lgo'):z.removed?btn('refit','Refit head','lgo'):btn('remove',state.action==='remove'?'Smoke test':'Remove a head','lgo');
   let controls='';
   if(setup){
    controls=`<div class="lkit">${icon('panel')}<div><b>${kit.title}</b><small>${kit.model} · ${loop?'Loop 1':'Zone 1'}</small></div></div>
@@ -188,7 +193,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
     `<div class="lkit"><i class="lcap">EOL</i><div><b>Zone capacitor</b><small>Supplied with the CFP</small></div></div>`;
   }else if(heads){
    controls=`<div class="lkit">${icon('smoke')}<div><b>${detector}</b><small>Optical smoke detector</small></div></div><div class="lpieces">${Array.from({length:n},(_,i)=>btn('seat'+(i+1),z.heads.has(i+1)?'✓ '+(i+1):'+ '+(i+1),z.heads.has(i+1)?'lplaced':'',z.heads.has(i+1))).join('')}</div>`;
-  }else controls=`<div class="lpanel ${z.fire?'lfire':z.removed?'lfault':'lok'}"><i></i>${z.fire?'FIRE':z.removed?'GENERAL FAULT':sigma?'POWER ON':'SUPPLY PRESENT'}</div>${btn('inspect',inspection==='panel'?'Show detectors':'Inspect panel','lsub')}`;
+  }else controls=`<div class="lpanel ${z.fire?'lfire':z.removed?'lfault':'lok'}"><i></i>${z.fire?'FIRE':z.removed?'GENERAL FAULT':sigma?'POWER ON':'SUPPLY PRESENT'}</div>${btn('inspect',inspection==='panel'?'Show detectors':'Inspect panel','lsub',applying)}`;
   const status=wire?z.linked+' / '+(z.links.length*2):test?z.tested.size+' / '+n+' tested':heads?z.heads.size+' / '+n:cap?(z.eol?'1 / 1':'0 / 1'):'';
   $('.lside').innerHTML=`<div class="ltitle"><span class="llabel">${caption}</span><b>${status}</b></div><div class="lcontrols">${controls}</div>
    <div class="lmessage ${f.ok===false?'lbad':z.fire?'lfire':z.removed?'lfault':f.ok?'lok':''}" role="status"><b>${f.title}</b><span>${f.detail}</span></div>
@@ -202,14 +207,28 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   paint();
  }
  function animate(kind,i,reverse=false){
-  const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:kind==='cap'?410:970;
+  const smoke=kind==='smoke';
+  const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:smoke?2580:kind==='cap'?410:970;
   const start=performance.now();
   let previous=-1;
   function frame(){
    if(disposed)return;
    const f=duration?clamp((performance.now()-start)/duration,0,1):1;
    if(previous===f){raf=requestAnimationFrame(frame);return}
+   const first=previous<0;
    previous=f;
+   if(smoke){
+    // No credit until the smoke has reached the detector. With reduced
+    // motion the same simulation completes in a single frame.
+    const held=state.animation?.lift===1;
+    const alarm=!state.zone.fire&&f>=alarmAt&&state.zone.simulate('smoke',i);
+    state.animation=f<1?poleFrame(i,f):null;
+    if(first||alarm||f===1)update();
+    else if(held&&geo?.cup&&state.animation.lift===1)vapour(geo.cup,f,!!state.zone.fire);
+    else paint();
+    if(f<1)raf=requestAnimationFrame(frame);
+    return;
+   }
    const t=reverse?1-f:f;
    const close=kind==='head'?Math.min(1,f*4,(1-f)*4):0;
    state.animation=f<1?{kind,i,t,close:close*close*(3-2*close)}:null;
@@ -238,11 +257,14 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   }
   if(m!=='test')return;
   const action=z.removed?'refit':state.action;
+  if(action==='smoke'){
+   if(z.fire||!z.heads.has(i))return;
+   state.feedback=null;state.inspection='all';state.view=camera(m);
+   return animate('smoke',i);
+  }
   if(!z.simulate(action,i))return;
   state.feedback=null;state.blink=true;state.inspection='all';state.view=camera(m);
-  if(action==='refit'||action==='remove'){
-   state.action='smoke';animate('head',i,action==='remove');
-  }else update();
+  state.action='smoke';animate('head',i,action==='remove');
  }
  function proceed(){
   const {mode:m,leg:j,zone:z}=state;
@@ -253,7 +275,14 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   else if(m==='heads'&&z.heads.size===z.count)mode('test');
  }
  function click(e){
-  const el=e.target.closest('button,[data-head]');if(!el||el.disabled||state.animation)return;
+  const el=e.target.closest('button,[data-head]');if(!el||el.disabled)return;
+  if(state.animation){
+   const k=el.dataset.lab;
+   if(state.animation.kind!=='smoke')return;
+   if(k==='leave'){location.hash='#home';return}
+   if(k!=='cancel-test'&&k!=='reset'&&k!=='inspect')return;
+   cancelAnimationFrame(raf);state.animation=null;
+  }
   if(el.dataset.port&&e.detail===0)return pick(geo.targets.find(q=>q.id===el.dataset.port).p);
   if(el.dataset.head&&e.detail===0)return seat(Number(el.dataset.head));
   const k=el.dataset.lab;
@@ -359,10 +388,10 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   }
  };
  stage.onpointercancel=()=>{gesture=null;line.removeAttribute('d');fingers.clear()};
- stage.onwheel=e=>{e.preventDefault();zoomBy(e.deltaY<0?1.13:1/1.13);paint()};
+ stage.onwheel=e=>{e.preventDefault();if(state.animation)return;zoomBy(e.deltaY<0?1.13:1/1.13);paint()};
  root.addEventListener('click',click);
  const resize=new ResizeObserver(paint);resize.observe(stage);
  blinkTimer=setInterval(()=>{if(state.zone.removed&&!state.animation){state.blink=!state.blink;paint()}},540);
  update();
- return ()=>{disposed=true;clearInterval(blinkTimer);cancelAnimationFrame(raf);resize.disconnect();root.removeEventListener('click',click);renderer.dispose()};
+ return ()=>{disposed=true;clearInterval(blinkTimer);cancelAnimationFrame(raf);vapour(null);resize.disconnect();root.removeEventListener('click',click);renderer.dispose()};
 }

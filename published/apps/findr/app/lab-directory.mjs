@@ -3,12 +3,14 @@ import devices from './wiring-devices.mjs';
 import {dedicatedModels} from './wiring-model-ids.mjs';
 const modelIds=new Set([...dedicatedModels,...Object.keys(devices)]);
 import {families} from './lab-families.mjs';
+import {mountIntruder} from './lab-security-ui.mjs';
+import {securityKits} from './lab-security-models.mjs';
 import {mountWiringLab} from './lab-ui.mjs';
 const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const byId=id=>families.find(f=>f.id===id);
 const home='#wiring-lab/panels';
 const route=f=>'#wiring-lab/'+f.id;
-const caption=f=>f.kit?'3D circuit':f.accessories?'Device practice':Object.values(f.pages).flat().some(k=>modelIds.has(k))?'3D terminals':Object.keys(f.pages).length?'Drawing practice':'Panel checks';
+const caption=f=>securityKits[f.id]?'PIR / DT · Keypad':f.kit?'3D circuit':f.accessories?'Device practice':Object.values(f.pages).flat().some(k=>modelIds.has(k))?'3D terminals':Object.keys(f.pages).length?'Drawing practice':'Panel checks';
 const link=(url,title,cls='')=>`<a class="ldir-link ${cls}" href="${esc(url)}">${esc(title)}<span aria-hidden="true">→</span></a>`;
 const shell=(title,sub,body,back='#emulator')=>`<section class="ldir"><div class="ldir-head"><a href="${back}">← ${back===home?'All panels':'Emulators'}</a><span>FINDR &nbsp; / &nbsp; WIRING LAB</span></div><div class="ldir-inner"><h1>${esc(title)}</h1><p>${esc(sub)}</p>${body}</div></section>`;
 const group=(title,rows)=>`<h2>${title}</h2><div class="ldir-grid">${rows.join('')}</div>`;
@@ -33,13 +35,13 @@ function picker(root){
  const input=root.querySelector('.ldir-filter input');
  function show(){
   const q=input.value.trim().toLowerCase();
-  const list=families.filter(f=>[f.id,f.name,caption(f),f.kit||'',f.kit==='series65'?'Apollo Series 65':f.kit==='xp95'?'Apollo':f.kit==='s4'?'S-Quad S4-715':''].join(' ').toLowerCase().includes(q));
-  root.querySelector('.ldir-results').innerHTML=['circuit','fire','security'].map(type=>{
+  const list=families.filter(f=>[f.id,f.name,caption(f),securityKits[f.id]?'Intruder PIR DT keypad dual technology '+securityKits[f.id].name:'',f.kit||'',f.kit==='series65'?'Apollo Series 65':f.kit==='xp95'?'Apollo':f.kit==='s4'?'S-Quad S4-715':''].join(' ').toLowerCase().includes(q));
+  root.querySelector('.ldir-results').innerHTML=['circuit','security','fire'].map(type=>{
    const rank=f=>f.kit?0:Object.keys(f.pages).length?1:f.accessories?2:3;
    const subset=list.filter(f=>type==='circuit'?f.kit:!f.kit&&f.type===type).sort((a,b)=>rank(a)-rank(b));
    if(!subset.length)return '';
-   return group(type==='circuit'?'3D circuits':type==='fire'?'More fire panels':'Intruder keypads',subset.map(f=>
-    `<a class="ldir-item${f.kit?' ldir-kit':''}" data-kit="${f.id}" href="${route(f)}">${f.kit?'<img src="./lab-'+f.id+'.webp" alt="">':''}<small>${f.kit==='series65'?'Series 65 · Zone':f.kit==='xp95'?'XP95 · Loop':f.kit==='s4'?'S-Quad · Loop':f.kit==='sen'?'SEN-715 · Loop':caption(f)}</small><b>${esc(f.name)}</b><i>→</i></a>`));
+   return group(type==='circuit'?'Fire circuits':type==='fire'?'More fire panels':'Intruder circuits',subset.map(f=>
+    `<a class="ldir-item${f.kit||securityKits[f.id]?' ldir-kit':''}" data-kit="${f.id}" href="${route(f)}">${f.kit||securityKits[f.id]?'<img src="./lab-'+f.id+'.webp" alt="">':''}<small>${f.kit==='series65'?'Series 65 · Zone':f.kit==='xp95'?'XP95 · Loop':f.kit==='s4'?'S-Quad · Loop':f.kit==='sen'?'SEN-715 · Loop':caption(f)}</small><b>${esc(securityKits[f.id]?.name||f.name)}</b><i>→</i></a>`));
   }).join('')||'<p>No matching panels.</p>';
  }
  input.oninput=show;show();return ()=>{input.oninput=null};
@@ -55,8 +57,10 @@ function panelPage(root,f,variant,entries){
  const selection=f.variants&&!useVariant;
  const rows=circuitsFor(f,useVariant?variant:'',entries);
  const extras=(f.accessories||[]).map(id=>entries.find(e=>e.id===id&&e.reviewStatus==='reviewed')).filter(Boolean);
+ const security=securityKits[f.id];
  const body=selection?group('Choose the cabinet',Object.entries(f.variants).map(([k,label])=>link(route(f)+'/'+k,label))):
   [
+   security?group('3D circuit',[link(route(f),'Wire '+security.name,'ldir-go')]):'',
    rows.length?group('Practise the wiring',rows.map(drawCard)):'',
    extras.length?group(f.heading,extras.map(drawCard)):'',
    f.scope?`<p>${esc(f.scope)}</p>`:'',
@@ -64,13 +68,14 @@ function panelPage(root,f,variant,entries){
    useVariant?link(route(f),'Change variant'):'',
    '<p>Panel controls use a separate simulated site. Completing a drawing will not change the emulator.</p>'
   ].join('');
- root.innerHTML=shell(f.name+suffix,selection?'Choose the model shown on your panel.':extras.length?'These activities cover device terminals. Any other panels in the drawings are separate examples. The full panel layout is awaiting verification.':rows.length?'Choose a drawing to trace the wires or practise the marked connections.':'The terminal layout for this model is awaiting verification. You can practise the panel checks below.',body,home);
+ root.innerHTML=shell(f.name+suffix,security?'Practise a two-detector circuit or open the separate keypad emulator. The reference drawings below can include other models.':selection?'Choose the model shown on your panel.':extras.length?'These activities cover device terminals. Any other panels in the drawings are separate examples. The full panel layout is awaiting verification.':rows.length?'Choose a drawing to trace the wires or practise the marked connections.':'The terminal layout for this model is awaiting verification. You can practise the panel checks below.',body,home);
  return ()=>{};
 }
 export function enterFamily(root,id,variant,entries){
  if(id==='maps')return drawings(root,entries);
  if(id==='panels'||(id&&!byId(id)))return picker(root);
  const f=byId(id||'c-tec-cfp-standard');
+ if(securityKits[f.id]&&variant!=='drawings')return mountIntruder(root,securityKits[f.id],f);
  const xfp=f.id==='xfp';
  const ref=variant?.endsWith('-drawings');
  const choice=ref?variant.slice(0,-9):variant;

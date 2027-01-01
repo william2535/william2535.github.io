@@ -1,0 +1,77 @@
+.wirelab.ilab{box-sizing:border-box;-webkit-touch-callout:none}
+.ilab .iboard{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}
+.ilab .lstage{flex:1;min-height:200px}
+.ilab .itray:not([hidden]),.ilab .islots,.ilab .ilive,.ilab .iwires{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ilab .itray:not([hidden]){display:flex;overflow-x:auto;flex:none;scroll-snap-type:x proximity;padding:1px}
+.ilab .ipick{flex:1 0 142px;scroll-snap-align:start;border:1px solid #354551;background:#151d25;justify-content:flex-start;gap:12px;padding:8px;border-radius:14px}
+.ilab .ipick img{width:59px;height:59px;border-radius:9px}
+.ilab .ipick small{display:block;font-size:12px;color:#bdc9d5;font-weight:490;margin-top:2px}
+.ilab .ipick b{display:block;font-size:17px}
+.ilab .ipick svg{margin-left:auto;color:var(--gold);margin-right:8px}
+.ilab :is(.iwires,.ilive,.islots) button{padding:8px 5px;gap:5px;font-size:13px}
+.ilab button[aria-pressed=true],.ilab .ichoice{border-color:var(--gold);background:#302c1c;color:var(--gold)}
+.ilab .iwires i{width:9px;height:9px;border-radius:50%;background:var(--wire);flex:none}
+.ilab :is(.iwires,.ilive) svg{width:14px;color:var(--green);stroke-width:3}
+.ilab .itarget,.ilab .ianchor{position:absolute;transform:translate(-50%,-50%);border-radius:16px;min-height:0;touch-action:manipulation}
+.ilab .itarget.iempty{background:#ffffff06;border:2px dashed #8c9aa6;color:#aebbcb}
+.ilab .itarget.iselected{border:2px dashed var(--gold);background:#ffdc3610;color:var(--gold)}
+.ilab .itarget svg{width:28px;height:28px}
+.ilab .ianchor{border:2px solid var(--gold);box-shadow:0 0 0 2px #12190080,0 0 8px 2px #ffdc3666;border-radius:50%}
+.ilab .ltag.lok{background:#10332b;color:var(--green)}
+.ilab .ltag.lfault{background:#3a2510;color:#ffb350}
+.ilab .ipulse{position:absolute;transform:translate(-50%,-50%);pointer-events:none;animation:lab-detect 1.3s both}
+.ilab .ipulse svg{width:100%;height:100%;filter:drop-shadow(0 2px 3px #111)}
+.ilab .ipulse g{animation:lab-walk 1.15s linear}
+.ilab .lfoot{flex-wrap:wrap}
+@keyframes lab-detect{0%,100%{opacity:0}20%,77%{opacity:1}}
+@keyframes lab-walk{from{transform:translateX(-36px)}to{transform:translateX(36px)}}
+@media(hover:hover){.ilab .ipick:hover,.ilab .itarget:hover{border:1px solid var(--gold)}}
+@media(max-width:760px){
+ .ilab .lwrap{min-height:584px}
+ .ilab .iboard{flex:1;gap:7px}
+ .ilab .ipick{padding:5px;gap:6px}
+ .ilab .ipick img{width:44px;height:44px}
+ .ilab .ipick b{font-size:15px}.ilab .ipick small{font-size:11px}
+ .ilab .ipick svg{width:16px;margin-right:2px}
+ .ilab .lpanel{padding:9px 12px}
+ .ilab .iwires{gap:5px}
+ .ilab :is(.iwires,.islots) button{padding:4px;min-height:35px}
+ .ilab .lfoot{gap:4px}
+ .wirelab.ilab .lfoot .lsub{padding:5px 8px;font-size:12px;gap:4px}
+ .ilab .lhead .lsq{padding:0}
+ .ilab .lsteps>div:first-child{min-width:0}
+ .ilab .lpath{flex:none}
+ .ilab .lsteps .llabel{display:block;letter-spacing:.66px}
+}
+@media(max-width:369px){
+ .ilab .ipick svg{display:none}.ilab .ipick small{font-size:10px}
+ .wirelab.ilab .lfoot .lsub{font-size:11px;padding-inline:5px}
+}
+@media(max-height:620px) and (min-width:761px){
+ .ilab .ipick img{width:34px;height:34px}
+ .ilab .iboard{gap:5px}.ilab .ipick{padding:4px 12px}
+ .ilab .lstage{min-height:140px}
+}
+/* Keep the labels and wire ends above the floating camera controls. */
+.ilab .lstage canvas{height:calc(100% - 43px)}
+.ilab[data-step=wire] .lmessage{min-height:58px}
+.ilab .lpin:not(.lhot){border-color:var(--lc)}
+@media(max-width:760px){
+ .ilab .lstage canvas{height:calc(100% - 37px)}
+ .ilab[data-step=wire] .lmessage{min-height:56px}
+}
+@media(max-width:760px) and (max-height:710px){
+ .ilab .lwrap{min-height:515px}
+ .ilab .lhead{min-height:42px;padding:3px 8px}
+ .ilab .lhead :is(.lsq,.lsub){min-height:34px}
+ .ilab .lsteps{padding:5px 0}
+ .ilab .lside{gap:5px;padding:7px}
+ .ilab .lfoot{min-height:41px;padding:2px 0}
+ .ilab[data-step=setup] .ltag{display:none}
+ .ilab .iwires button{font-size:11px;gap:3px;min-height:30px}
+ .ilab .iwires i{height:7px;width:7px}
+ .ilab .lmessage span{display:none}
+ .ilab[data-step=wire] .lmessage{min-height:36px}
+ .ilab .lmessage b{font-size:13px}
+ .ilab .lstage{min-height:165px}
+}
