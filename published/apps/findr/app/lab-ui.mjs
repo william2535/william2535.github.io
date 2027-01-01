@@ -4,7 +4,7 @@ import {boardSound} from './lab-sound.mjs';
 import {firePreview,confirmPlacement,placementSound} from './lab-preview.mjs';
 import {coreControls,busyMark,usedBy,lens} from './lab-core-ui.mjs';
 import {boardTasks,taskTitle} from './lab-task.mjs';
-import {boardGestures,gestureHint,boardZoom,boardOptions} from './lab-gestures.mjs';
+import {cameraLock,quickLock,fastTap,boardGestures,gestureHint,boardZoom,boardOptions} from './lab-gestures.mjs';
 import {buildController,routeControls,boardLayer,workModes} from './lab-install.mjs';
 import {panelChooser,diagramHeader} from './lab-chooser.mjs';
 import {coverMotion} from './lab-cover.mjs';
@@ -123,7 +123,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
      <canvas aria-label="3D trainer board"></canvas><div class="ltargets"></div>
      <svg class="ldrag" aria-hidden="true"><path/></svg>
      <div class="lcamera lcover">${btn('lid','Remove cover','lsub')}${btn('panel-view','Panel view','lsub')}</div>
-     <div class="lcamera">${btn('pair',lens,'lsq lpair',false,'aria-label="Magnify cable terminals" hidden')}${tool('minus','minus','Zoom out')}${tool('plus','plus','Zoom in')}${tool('fit','fit','Fit view')}</div>
+     <div class="lcamera">${btn('pair',lens,'lsq lpair',false,'aria-label="Magnify cable terminals" hidden')}${tool('minus','minus','Zoom out')}${tool('plus','plus','Zoom in')}${tool('fit','fit','Fit view')}</div>${quickLock}
     </div>
      <div class="lftray" hidden></div>
     </div>
@@ -138,14 +138,17 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   console.error(err);root.innerHTML='<h2>Wiring Lab</h2><p>The 3D board could not start. Try reloading or use the drawings.</p><a href="#downloads/wiring">View wiring pictures</a>';return ()=>{};
  }
  dialog.insertAdjacentHTML('beforeend',`<h3>Moving the board</h3>
-  <p>${gestureHint()}. The view stays flat when fitting cables and connecting terminals.</p>
+  <p>${gestureHint()}. In Quick wire, close the padlock to hold the angle and slide with one finger. Drag from a screw to wire it.</p>
   <h3>${mcpName(kit)}</h3>
   <p>Manual call point · ${keyName(kit)}. Match the incoming and outgoing pair. The terminal view is simplified for practice. ${loop?'The address is preset.':'This example uses a resistor-equipped call point before the final diode base.'} Press the face to test, release the element with its key, then reset the simulation.</p>
   ${mcpSource(kit)}`);
  const vapour=smokeLayer(stage,kit.gent);
  let geo,raf,disposed=false,blinkTimer;
  const wrap=$('.wirelab'),lidButton=$('[data-lab=lid]'),detailButton=$('[data-lab=panel-view]');
- const flat=()=>flatStages.has(state.mode)&&state.inspection!=='panel'&&!state.showAll&&!state.fullBoard;
+ const lock=$('[data-camera-lock]');
+ stage.querySelectorAll('.lcamera:not(.lcover) button').forEach(fastTap);
+ lock.onclick=()=>{tasks.stop();gestures.toggleLock()};
+ const flat=()=>flatStages.has(state.mode)&&(state.wood||!['wire','eol'].includes(state.mode))&&state.inspection!=='panel'&&!state.showAll&&!state.fullBoard;
  const fx=state.fx=boardSound(wrap);
  const controller=buildController(state,()=>geo,mode,update,animate);
  const tasks=boardTasks(stage,()=>state.view,paint);
@@ -244,6 +247,8 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   // The progress view uses the same zone, with covers lifted. It never
   // asks the example for missing wires or consumes a selected screw.
   const shown=state.fullBoard?{...state,mode:'progress',focus:-1,inspection:'all',lidOpen:1}:state;
+  lock.hidden=state.wood||flat()||!!state.animation;
+  if(!lock.hidden)cameraLock(lock,state.view);
   geo=renderer.render(shown);if(!geo)return;
   vapour(geo.cup,state.animation?.t,!!state.zone.fire);
   const {zone:z,mode:m,leg,focus}=shown;
@@ -599,7 +604,11 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    }
    return update();
   }
-  if(k==='pair'&&!state.wood)return zoomQuick(stage.querySelector('canvas'),geo,tasks,z.first);
+  if(k==='pair'&&!state.wood){
+   // Bring the screws back into reach even after spinning the model over.
+   if(state.view.pitch||state.view.yaw){state.view.pitch=state.view.yaw=0;paint()}
+   return zoomQuick(stage.querySelector('canvas'),geo,tasks,z.first);
+  }
   if(state.wood&&m==='detail'&&(k==='pair'||k==='focus-task'))return geo.zoomPair?.();
   if((k==='pair'||k==='focus-task'&&['terminate','wire'].includes(m))&&state.wood&&state.job?.ready){
    if(m==='strip'){controller.command('next');update()}
@@ -699,7 +708,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  const line=$('.ldrag path');
  const gestures=boardGestures(stage,{
   camera:()=>state.view,draw:paint,enabled:()=>!!geo&&(!state.animation||state.wood),flat:()=>!!state.animation||flat(),speed:.011,
-  minZoom:()=>state.wood?.45:1,maxZoom:()=>state.wood?boardZoom:14,
+  minZoom:()=>state.wood?.45:flat()?1:.4,maxZoom:()=>state.wood?boardZoom:14,
   begin(e,x,y){
    if(state.fullBoard)return {review:true};
    if(state.animation)return {locked:true};

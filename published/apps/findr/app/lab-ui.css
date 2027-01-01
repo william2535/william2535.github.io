@@ -803,14 +803,17 @@ body:has(.wirelab){overflow:hidden}
 .pfboard[data-focused] [data-free=reset]{color:#abfff7;border-color:#5dada6}
 
 /* The lock has a small visible face and a larger transparent tap area. */
-.pfboard .lstage .pfactions button[data-free=lock]{
- position:absolute;left:39px;top:-2px;width:41px;height:42px;
+.wirelab .lstage .lquicklock{inset:2px auto auto 2px;z-index:3}
+.wirelab .lquicklock button[hidden]{display:none}
+.pfboard .lstage .pfactions button[data-free=lock]{position:absolute;left:39px;top:-2px}
+.pfboard .lstage .pfactions button[data-free=lock],.wirelab .lstage .lquicklock button{
+ width:41px;height:42px;
  border:0;box-shadow:none;background:transparent;color:#d8dfe4;
  -webkit-tap-highlight-color:transparent
 }
 .pfboard .pfactions:has(.pfgo:not([hidden])) [data-free=lock]{margin-top:44px}
-.pfboard .pfactions [data-free=lock] svg{
+.wirelab [data-camera-lock] svg{
  width:27px;height:27px;padding:5px;border-radius:9px;
  border:1px solid #65717c80;background:#10161cce;stroke-width:2.1
 }
-.pfboard .pfactions [data-free=lock][aria-pressed=true] svg{color:#ffe580;background:#2d2818ed;border-color:#cead54}
+.wirelab [data-camera-lock][aria-pressed=true] svg{color:#ffe580;background:#2d2818ed;border-color:#cead54}

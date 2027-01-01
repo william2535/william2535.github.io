@@ -56,7 +56,9 @@ export function terminalLens(wrap,stage,{icon,start,read,apply,strip}){
     const [u,v]=corners[0],x=clamp(u,28,w-28),y=clamp(v-36,28,h-28);
     // Prefer the timber above the cabinet. Avoid the grid, supply and
     // loose wires even if the top left corner is already off screen.
-    const spots=[[x,y],[x,y+54],[x+52,y],[x-52,y],[28,78],[w/2,28],[28,h-28],[w-28,h-28]];
+    // On a short screen, use the narrow gap just below the padlock
+    // before falling back onto the case itself.
+    const spots=[[x,y],[x,Math.max(y,74)],[x,y+54],[x+52,y],[x-52,y],[28,78],[w/2,28],[28,h-28],[w-28,h-28]];
     const clear=([a,b])=>a>=26&&b>=26&&a<=w-26&&b<=h-26&&
      !(a<114&&b<74)&&!(a>w-132&&b<74)&&!(a>w-85&&b<118)&&
      !occupied.some(([l,t])=>Math.hypot(a-l,b-t)<47)&&

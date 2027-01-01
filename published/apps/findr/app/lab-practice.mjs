@@ -2,7 +2,7 @@ import {terminalLens} from './lab-lens.mjs';
 import {testMenu} from './lab-test-menu.mjs';
 import {panelConsole,preparePanel} from './lab-console.mjs';
 import {boardControls} from './lab-surface.mjs';
-import {boardGestures,boardZoom,holdScale} from './lab-gestures.mjs';
+import {boardGestures,boardZoom,holdScale,cameraLock,fastTap} from './lab-gestures.mjs';
 import {boardTasks} from './lab-task.mjs';
 import {boardSound} from './lab-sound.mjs';
 import {placementSound} from './lab-preview.mjs';
@@ -15,8 +15,6 @@ import {boxNames,names,findItem,findRun,used,dims,fits,freshBoard,trouble,vacant
 
 import {bare,partName,baseIcon,inspect,powerPanel,eolTargets,eolMenu} from './lab-free-controls.mjs';
 const icons={
- lock:'M5 10h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1ZM7 10V7a5 5 0 0 1 10 0v3M12 14v3',
- unlock:'M5 10h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1ZM7 10V7a5 5 0 0 1 9.9-1M12 14v3',
  hand:'M8 12V5a1.5 1.5 0 0 1 3 0v6V3a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7c-3 0-5-1-7-4l-3-5a1.7 1.7 0 0 1 2.6-2L8 14Z',
  power:'M12 2v9m-5-6a9 9 0 1 0 10 0',
  check:'M4 13l5 5L20 6',
@@ -162,7 +160,7 @@ export function practiceBoard(owner,kit,alarm,leave){
  <div class="lstage"><canvas data-board="wood" aria-label="Free practice board"></canvas><div class="ltargets"></div>
  <div class="lcamera pfactions">
   ${btn('place',icon('check')+'<span>Place</span>','','pfgo')}
-  ${key('grid','Grid')}${key('lock','Lock board movement')}
+  ${key('grid','Grid')}${btn('lock','','Lock angle to slide with one finger','pfkey')}
   ${key('hand','Use panel on board')}<span class="pflevel" hidden></span>
  </div>
  <div class="lcamera pfstart">${btn('power',icon('power')+'<span>Power on</span>','','pfswitch')}${btn('show-panel',icon('zoom')+'Panel','Zoom to powered panel','pfpanel')}${btn('eol','EOL','End of line','pfterm')}</div>
@@ -178,7 +176,7 @@ export function practiceBoard(owner,kit,alarm,leave){
  <p>Tap Box to choose the entries. Drag the preview into position and tap Place at the top left. The grid icon turns the guide lines on or off.</p>
  <p>To fit a device, choose it while previewing a box or select a fitted box first. Drag a fitted part to move it. Lift off keeps the back box and cable runs in place so you can fit a different device.</p>
  <p>In Cable, drag between glands or tap bends along the way. Tap any cable in Clips to add or remove a fixing. In Wire, select a cable, strip the ends, then drag each core to a terminal. Tap an end of the cable in the toolbar to see its terminals. Tap a ticked core to disconnect just that end.</p>
- <p>Double-tap to focus and lock the view. The padlock beside Grid locks or unlocks movement at any zoom. Zooming out or tapping Fit whole board also releases the lock. With power on, tap a detector to test it. Tap the hand to work on the live panel. Drag empty space with one finger to spin and tilt. In View, drag anywhere. Pinch to zoom and slide with two fingers. Tap Fit whole board to return to the front. On desktop, use the wheel and Shift + drag.</p>
+ <p>Double-tap to focus and lock the view. Tap the padlock or zoom out to release focus. With the padlock open, drag to spin and tilt. Close it to hold the angle and slide the board with one finger. With power on, tap a detector to test it. Tap the hand to work on the live panel. Drag on empty space, or anywhere in View. Pinch to zoom and slide with two fingers. Tap Fit whole board to return to the front. On desktop, use the wheel and Shift + drag.</p>
  <p>On a phone, drag or tap the small bar between Undo and Zoom to hide or restore the tools.</p>
  <p>${alarm?'':'Choose Base for an empty detector base. Use Fit head or Remove head to change it without disturbing the wiring. '}${conventional?'Tap EOL to fit or remove a component at a detector or call point. ':''}In Wire, tap the magnifying glass above a panel to see the terminals and cable cores together. Select a core and tap a screw, or drag it there. Power on starts a simulation with a virtual supply and checks the circuits you built. Unused zones are assumed healthy. Tap Panel controls or the powered cabinet to use its keys. Practice access lists the training codes and access method. Use Test device to trigger an alarm and the panel to silence and reset it. Power off to edit.</p>
  <p>Training simulation only. It cannot verify a real installation.</p>
@@ -249,14 +247,8 @@ export function practiceBoard(owner,kit,alarm,leave){
   holdScale(s.view,canvas,width,height,maxZoom(),.4);
   geo=scene.render(s);
   if(!geo)return;
-  const locked=!!s.view.focusLock;
-  const lock=el('lock');
-  if(lock.getAttribute('aria-pressed')!==String(locked)){
-   wrap.toggleAttribute('data-focused',locked);
-   lock.setAttribute('aria-pressed',String(locked));
-   lock.title=locked?'Unlock board movement':'Lock board movement';
-   lock.innerHTML=icon(locked?'lock':'unlock');
-  }
+  wrap.toggleAttribute('data-focused',!!s.view.focusLock);
+  cameraLock(el('lock'),s.view);
   const {objects,scale,pins,loose,runs,project}=geo;
   consoles?.position(geo,hand,!s.animation&&!s.view.yaw&&!s.view.pitch);
   lens.position(!s.animation&&s.tool==='wire'&&!s.drag&&facing()?geo:null,canvas);
@@ -446,7 +438,7 @@ export function practiceBoard(owner,kit,alarm,leave){
    }else tray=label('No cables fitted');
   }
   if(tool==='orbit'){
-   tray=label('Inspect in 3D','Drag to spin · Pinch to zoom')+btn('front','Front view');
+   tray=label('Inspect in 3D','Lock to slide · Pinch to zoom')+btn('front','Front view');
    line=label('Practice board',b.landscape?'Landscape':'Portrait');
   }
   $('.pftray').innerHTML=tray;
@@ -525,7 +517,7 @@ export function practiceBoard(owner,kit,alarm,leave){
    const z=hitDepth(p);
    if(z>depth){item=p;depth=z}
   }
-  if(s.power||s.tool==='orbit'||(s.view.focusLock&&s.tool==='fit'&&!s.preview))return {item};
+  if(s.power||s.tool==='orbit'||((s.view.focusLock||s.view.panOnly)&&s.tool==='fit'&&!s.preview))return {item};
   if(s.tool==='fit'){
    const p=s.preview||item;
    if(!p)return {};
@@ -570,7 +562,7 @@ export function practiceBoard(owner,kit,alarm,leave){
  }
  function focusPart(o){
   if(!o)return;
-  tasks.stop();s.view.focusLock=o.id;s.view.yaw=s.view.pitch=0;
+  tasks.stop();s.view.panOnly=false;s.view.focusLock=o.id;s.view.yaw=s.view.pitch=0;
   s.selected=o.id;chosen=null;
   if(s.tool==='orbit')s.tool='fit';
   refresh();
@@ -582,11 +574,12 @@ export function practiceBoard(owner,kit,alarm,leave){
   tell('');hand=o.id;
   focusPart(o);
  }
- function finish(g,x,y){
+ function finish(g,x,y,now){
   if(g.inspect)return;
   const item=g.item&&findItem(s.board,g.item.id);
   if(!g.moved&&!g.core&&item&&!s.preview&&!s.route&&s.tool!=='cable'&&!(s.tool==='wire'&&chosen)){
-   const now=performance.now(),last=previousTap;
+   // Compare touch times even when the last render held up event delivery.
+   const last=previousTap;
    previousTap={id:item.id,time:now,x,y};
    clearTimeout(pendingTap);
    if(last&&now-last.time<360&&last.id===item.id&&Math.hypot(last.x-x,last.y-y)<26){
@@ -883,30 +876,13 @@ export function practiceBoard(owner,kit,alarm,leave){
   refresh();
  }
 
- // A fast drag can suppress the browser's next synthetic click. Recognise
- // a short tap on these fixed buttons even immediately after a spin or move.
- // Leave keyboard, mouse, long drags and multi-finger gestures alone.
- for(const button of [el('reset'),placeButton,$('.pflens [data-lens-close]')]){
-  let down=null;
-  button.addEventListener('touchstart',e=>{
-   down=e.touches.length===1?e.touches[0]:null;
-  },{passive:true});
-  button.addEventListener('touchcancel',()=>{down=null});
-  button.addEventListener('touchend',e=>{
-   const start=down,end=e.changedTouches[0];
-   down=null;
-   if(!start||e.touches.length||end?.identifier!==start.identifier||button.disabled||button.hidden)return;
-   if(Math.hypot(end.clientX-start.clientX,end.clientY-start.clientY)>8||!e.cancelable)return;
-   e.preventDefault();
-   button.click();
-  },{passive:false});
- }
+ for(const button of [el('reset'),el('lock'),el('minus'),el('plus'),el('zoom'),placeButton,$('.pflens [data-lens-close]')])fastTap(button);
  const hints={
   fit:'Move the preview, turn the box, then tap Place.',
   cable:'Drag from a blue entry to another. Tap the board to add bends.',
   clip:'Tap a straight section of cable to fit a clip.',
   wire:'Select a cable, strip both ends and drag each tip to a screw.',
-  orbit:'Drag to spin. Use two fingers to move and zoom.'
+  orbit:'Drag to spin. Lock the angle to slide. Pinch to zoom.'
  };
  wrap.addEventListener('click',e=>{
   const k=e.target.closest('[data-free]')?.dataset.free;
@@ -918,8 +894,7 @@ export function practiceBoard(owner,kit,alarm,leave){
   if(k==='example'||k==='quick')return leave(k);
   if(k==='lock'){
    tasks.stop();
-   s.view.focusLock=s.view.focusLock?null:true;
-   draw();return;
+   return gestures.toggleLock();
   }
   if(k==='grid'){
    s.grid=!s.grid;shade('grid',s.grid);draw();return;

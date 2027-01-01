@@ -6,7 +6,7 @@ import {routeControls,boardLayer,workModes} from './lab-install.mjs';
 import {boardControls,isWood} from './lab-surface.mjs';
 import {coreControls,busyMark,lens} from './lab-core-ui.mjs';
 import {boardTasks,taskTitle} from './lab-task.mjs';
-import {boardGestures,gestureHint,boardZoom,boardOptions} from './lab-gestures.mjs';
+import {cameraLock,quickLock,fastTap,boardGestures,gestureHint,boardZoom,boardOptions} from './lab-gestures.mjs';
 import {circuit,addr,deviceLabels,detectors,names,colours} from './lab-intruder-circuit.mjs';
 import {makeSecurityScene} from './lab-security-scene.mjs';
 import {actionLabel} from './lab-intruder-devices.mjs';
@@ -52,7 +52,7 @@ export function mountIntruder(root,kit,family){
       <canvas aria-label="3D ${kit.name} exercise"></canvas><div class="ltargets"></div>
       <svg class="ldrag" aria-hidden="true"><path/></svg>
       <div class="icabinet">${button('lid','Remove cover')}${button('panel','Panel view')}</div>
-      <div class="lcamera">${button('pair',lens,'lsq lpair',false,'aria-label="Magnify cable terminals" hidden')}${tool('minus','Zoom out')}${tool('plus','Zoom in')}${tool('fit','Fit view')}</div>
+      <div class="lcamera">${button('pair',lens,'lsq lpair',false,'aria-label="Magnify cable terminals" hidden')}${tool('minus','Zoom out')}${tool('plus','Zoom in')}${tool('fit','Fit view')}</div>${quickLock}
      </div>
      <div class="itray" aria-label="Choose detector"></div>
     </div>
@@ -64,7 +64,7 @@ export function mountIntruder(root,kit,family){
    <p>${kit.note}</p>
    <a href="${kit.url}" target="_blank" rel="noopener">${kit.source} ↗</a>
    <h3>About this exercise</h3>
-   <p>${gestureHint()}. The view stays flat while you fit and wire cables.</p>
+   <p>${gestureHint()}. In Quick wire, close the padlock to hold the angle and slide with one finger. Drag from a screw to wire it.</p>
    <p>Pick a detector for each position. Use the labelled screw terminals in the close-up. Tap one end then the other, or drag a lead across. Switch on Hints to reveal the connections and select a conductor to highlight its screws.</p>
    <p>The PIR senses infrared movement. The DT exercise checks infrared and microwave together. Complete the walk test, then open and refit both covers.</p>
    <p>Isolated practice only. Cabinet detail, detector connections, keypad backplates, cable colours and test displays are illustrative. Resistors and device addresses are preset. Power installation and commissioning are outside this exercise.</p>
@@ -85,7 +85,10 @@ export function mountIntruder(root,kit,family){
  boardOptions(stage,rig,()=>{rig.job=null;view=camera('setup');inspection='';update()});
  rig.wood=isWood(wrap);
  let chosen=rig.wood?-1:0;
- const flat=()=>!overview&&!inspection&&(rig.active||z.stage==='wire');
+ const lock=$('[data-camera-lock]');
+ stage.querySelectorAll('.lcamera:not(.lcover) button').forEach(fastTap);
+ lock.onclick=()=>{tasks.stop();gestures.toggleLock()};
+ const flat=()=>!overview&&!inspection&&(rig.active||rig.wood&&z.stage==='wire');
  const installed=i=>i<0?rig.panel:i===2?rig.keypad:!!z.devices[i];
  const placing=()=>!study&&z.stage==='setup'&&!rig.active;
  const diagram=()=>!!study||(!rig.wood&&!!overview);
@@ -149,6 +152,8 @@ export function mountIntruder(root,kit,family){
  }
  function draw(){
   if(disposed)return;
+  lock.hidden=rig.wood||flat()||!!rig.animation||!!animation;
+  if(!lock.hidden)cameraLock(lock,view);
   geo=scene.render({z,rig,view,study,overview,inspection,animation,lidOpen,detectorOpen});
   if(!geo)return;
   if(!geo.facing){
@@ -385,7 +390,11 @@ export function mountIntruder(root,kit,family){
   if(action==='place-item'&&rig.preview)action='add-'+rig.preview.type;
   stage.querySelector('.ipulse')?.remove();
   if((rig.animation||rig.wood&&animation?.kind==='mount')&&!['plus','minus','fit'].includes(action))return;
-  if(action==='pair'&&!rig.wood)return zoomQuick(stage.querySelector('canvas'),geo,tasks,z.first);
+  if(action==='pair'&&!rig.wood){
+   // Bring the screws back into reach even after spinning the model over.
+   if(view.pitch||view.yaw){view.pitch=view.yaw=0;draw()}
+   return zoomQuick(stage.querySelector('canvas'),geo,tasks,z.first);
+  }
   if((action==='pair'||action==='focus-task'&&['terminate','wire'].includes(rig.mode||z.stage))&&rig.wood&&rig.job?.ready){
    if(rig.mode==='strip'){controller.command('next');update()}
    if(rig.mode==='terminate'){controller.command('next');update()}
@@ -545,7 +554,7 @@ export function mountIntruder(root,kit,family){
  }
  const gestures=boardGestures(stage,{
   camera:()=>view,draw,enabled:()=>!!geo,flat:()=>!!rig.animation||flat(),
-  minZoom:()=>rig.wood?.45:1,maxZoom:()=>rig.wood?boardZoom:14,
+  minZoom:()=>rig.wood?.45:.4,maxZoom:()=>rig.wood?boardZoom:14,
   begin(e,x,y){
    if(rig.animation)return {locked:true};
    const action=e.target.closest('button[data-board]')?.dataset.board;
