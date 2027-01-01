@@ -1191,7 +1191,7 @@ export function createTrainingController({app,fetcher=globalThis.fetch,store=cre
    const ids=new Set(items.map(x=>x.id));
    return (file[key]??[]).filter(id=>ids.has(id));
   };
-  const quizzes=copyIDs('quizzes',quizBank.quizzes??[]),mocks=copyIDs('mocks',quizBank.mocks??[]),papers=copyIDs('papers',quizBank.papers??[]);
+  const quizzes=copyIDs('quizzes',[...(quizBank.quizzes??[]),...(quizBank.callouts??[])]),mocks=copyIDs('mocks',quizBank.mocks??[]),papers=copyIDs('papers',quizBank.papers??[]);
   const rankAwards={};
   for(const [kind,ids]of [['quiz',quizzes],['mock',mocks],['paper',papers]])rankAwards[kind]=Object.fromEntries(ids.map(id=>[id,savedRevisionXP({rankAwards:file.awards},kind,id)]));
   return {training:merged.progress,revision:{...emptyFessStore(),rankMeta:rankCycle(file.version===3?file:null),rankQuizCredits:quizzes,rankMockCredits:mocks,rankPaperCredits:papers,rankAwards},

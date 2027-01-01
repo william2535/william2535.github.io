@@ -9271,5 +9271,1315 @@
     "checkedAt": "2026-11-12",
     "edition": "Highfield FESS EPA Kit v5.0 / ST0189 v1.2",
     "description": "Unofficial FINDR practice uses 60 questions and a user-requested 60-minute timer. The cited current Highfield EPA kit specifies 60 questions in 75 minutes. Confirm the standard version and assessment plan for your enrolled cohort with your provider. These mixed-subject papers are not official exam papers, a reproduction of Highfield’s assessment blueprint, or a prediction of an EPA grade."
-  }
+  },
+  "callouts": [
+    {
+      "id": "callout-mill",
+      "section": "Fire",
+      "title": "The 06:10 fault",
+      "description": "A textile mill reports a fire alarm fault that clears before the engineer arrives.",
+      "questionIds": [
+        "callout-mill-1",
+        "callout-mill-2",
+        "callout-mill-3"
+      ],
+      "questions": [
+        {
+          "id": "callout-mill-1",
+          "topic": "On arrival",
+          "question": "The display is clear. What would help you identify the point involved?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Photograph only the clear display",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "Use the last device on the service sheet",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "Compare the event log with the shift diary",
+              "explanation": "The log preserves the event type, point and time. The shift diary gives you an independent timeline."
+            },
+            {
+              "id": "d",
+              "text": "Ask which detector looks oldest",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "c",
+          "explanation": "The log preserves the event type, point and time. The shift diary gives you an independent timeline.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        },
+        {
+          "id": "callout-mill-2",
+          "topic": "New evidence",
+          "question": "Three days show the same point at 06:10. The extraction plant starts at 06:10. What have you established?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A repeatable link worth investigating",
+              "explanation": "Timing gives you a lead. Check the recorded event type and gather evidence before blaming the plant."
+            },
+            {
+              "id": "b",
+              "text": "Proof of a defective detector",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "Proof the fan caused the fault",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "Confirmation that it was a fire signal",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Timing gives you a lead. Check the recorded event type and gather evidence before blaming the plant.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        },
+        {
+          "id": "callout-mill-3",
+          "topic": "Handover",
+          "question": "The next start-up is tomorrow. What belongs in the handover?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A completed repair against the fan",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "A confirmed detector failure",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "A note that the site is permanently clear",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "Point details, event times and who will attend the next start-up",
+              "explanation": "A clear panel now leaves the intermittent issue unresolved. Give the site contact a specific follow-up."
+            }
+          ],
+          "correctOptionId": "d",
+          "explanation": "A clear panel now leaves the intermittent issue unresolved. Give the site contact a specific follow-up.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "callout-annex",
+      "section": "Fire",
+      "title": "Two rooms called Store",
+      "description": "A school’s panel and the caretaker appear to be describing different buildings.",
+      "questionIds": [
+        "callout-annex-1",
+        "callout-annex-2",
+        "callout-annex-3"
+      ],
+      "questions": [
+        {
+          "id": "callout-annex-1",
+          "topic": "On arrival",
+          "question": "The log says Store. There is one in each block. Which detail should you use first?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The nearest room called Store",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "Panel, loop and address against the current device schedule",
+              "explanation": "Room labels can repeat. The device identifiers let you trace the actual record."
+            },
+            {
+              "id": "c",
+              "text": "The first Store on an old drawing",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "The room with the newest detector",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "b",
+          "explanation": "Room labels can repeat. The device identifiers let you trace the actual record.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        },
+        {
+          "id": "callout-annex-2",
+          "topic": "New evidence",
+          "question": "The schedule says east block but the current plan says west. What next?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Assume the latest file is correct",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "Rename both rooms in the panel immediately",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "Use the caretaker’s guess as proof",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "Reconcile the point with an authorised on-site identification check",
+              "explanation": "Conflicting records need independent identification before anyone changes labels."
+            }
+          ],
+          "correctOptionId": "d",
+          "explanation": "Conflicting records need independent identification before anyone changes labels.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        },
+        {
+          "id": "callout-annex-3",
+          "topic": "Handover",
+          "question": "The point is confirmed in the west block. What makes the follow-up useful?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Delete the old schedule with no record",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "Record only the word Store",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "Record the verified location and flag the conflicting schedule for controlled correction",
+              "explanation": "A location discrepancy can delay the next response. Keep the evidence and identify the affected document."
+            },
+            {
+              "id": "d",
+              "text": "Report a failed detector",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "c",
+          "explanation": "A location discrepancy can delay the next response. Keep the evidence and identify the affected document.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "callout-workshop",
+      "section": "Fire",
+      "title": "The missing test record",
+      "description": "A workshop says its weekly test never appeared in the monitoring report.",
+      "questionIds": [
+        "callout-workshop-1",
+        "callout-workshop-2",
+        "callout-workshop-3"
+      ],
+      "questions": [
+        {
+          "id": "callout-workshop-1",
+          "topic": "On arrival",
+          "question": "The report is a blank one-hour extract. What should you request?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Panel and monitoring records covering the agreed test period",
+              "explanation": "Establish what each system recorded and which time interval was searched."
+            },
+            {
+              "id": "b",
+              "text": "The battery installation date",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "A list of detector types",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "A replacement transmitter quote",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Establish what each system recorded and which time interval was searched.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        },
+        {
+          "id": "callout-workshop-2",
+          "topic": "New evidence",
+          "question": "The panel shows 09:04 local time. The receiver shows 08:04 UTC. The site clock was UTC+1. What does that tell you?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The receiver logged an hour late",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "The timestamps represent the same instant",
+              "explanation": "Subtract one hour from the stated local time to compare in UTC."
+            },
+            {
+              "id": "c",
+              "text": "The panel definitely lost its clock",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "The signal took 60 minutes",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "b",
+          "explanation": "Subtract one hour from the stated local time to compare in UTC.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        },
+        {
+          "id": "callout-workshop-3",
+          "topic": "Handover",
+          "question": "Which evidence would link the receiver entry to this particular test?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A similar time on another account",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "Any entry from the same installer",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "Matching account, event type and agreed test window",
+              "explanation": "The time match is useful but the account and event must match too."
+            },
+            {
+              "id": "d",
+              "text": "A clear panel at lunchtime",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "c",
+          "explanation": "The time match is useful but the account and event must match too.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "callout-bakery",
+      "section": "Intruder",
+      "title": "Last one out",
+      "description": "A bakery reports a setting problem after the evening clean.",
+      "questionIds": [
+        "callout-bakery-1",
+        "callout-bakery-2",
+        "callout-bakery-3"
+      ],
+      "questions": [
+        {
+          "id": "callout-bakery-1",
+          "topic": "On arrival",
+          "question": "The manager says the alarm went off. What should you clarify first?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The age of the external sounder",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "The colour of the keypad",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "Who last serviced the front door",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "Whether the log shows a failed set or an alarm after setting",
+              "explanation": "A set that never completed and an alarm after setting have different event sequences."
+            }
+          ],
+          "correctOptionId": "d",
+          "explanation": "A set that never completed and an alarm after setting have different event sequences.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        },
+        {
+          "id": "callout-bakery-2",
+          "topic": "New evidence",
+          "question": "The log shows Set failed and Rear Lobby open. What is the best next evidence?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Assume a code was rejected",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "Treat it as a confirmed break-in",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "Compare the recorded point with its physical state during an authorised check",
+              "explanation": "An open input identifies the place to investigate. It does not identify a failed component."
+            },
+            {
+              "id": "d",
+              "text": "Order a new keypad",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "c",
+          "explanation": "An open input identifies the place to investigate. It does not identify a failed component.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        },
+        {
+          "id": "callout-bakery-3",
+          "topic": "Handover",
+          "question": "The input changes normally on three checks. What do you report?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A permanent repair",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "The original failure and the checks that did not reproduce it",
+              "explanation": "A successful repeat check cannot explain the original fault on its own."
+            },
+            {
+              "id": "c",
+              "text": "A confirmed faulty contact",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "A user error with no supporting evidence",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "b",
+          "explanation": "A successful repeat check cannot explain the original fault on its own.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "callout-depot",
+      "section": "Intruder",
+      "title": "The double event",
+      "description": "A distribution depot has two apparently identical activations in its incident report.",
+      "questionIds": [
+        "callout-depot-1",
+        "callout-depot-2",
+        "callout-depot-3"
+      ],
+      "questions": [
+        {
+          "id": "callout-depot-1",
+          "topic": "On arrival",
+          "question": "The rows have the same zone label. What distinguishes a duplicate export from separate events?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Count the printed rows",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "Compare original event identifiers and timestamps",
+              "explanation": "A report can repeat a row. Original event identifiers provide a stronger comparison."
+            },
+            {
+              "id": "c",
+              "text": "Assume the zone fired twice",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "Count how many people received the report",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "b",
+          "explanation": "A report can repeat a row. Original event identifiers provide a stronger comparison.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        },
+        {
+          "id": "callout-depot-2",
+          "topic": "New evidence",
+          "question": "The extract shows activation, restore, activation, each with a different ID. How many activations?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Two",
+              "explanation": "The restore separates two activations. A restore is a state change of its own."
+            },
+            {
+              "id": "b",
+              "text": "One",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "Three",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "None",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "The restore separates two activations. A restore is a state change of its own.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        },
+        {
+          "id": "callout-depot-3",
+          "topic": "Handover",
+          "question": "What is the clearest incident note?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Two confirmed intrusions",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "A single continuous activation",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "Both activations, the intervening restore and their timestamps",
+              "explanation": "The records establish an input sequence. They cannot establish an intrusion or repair by themselves."
+            },
+            {
+              "id": "d",
+              "text": "A replacement sensor fitted",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "c",
+          "explanation": "The records establish an input sequence. They cannot establish an intrusion or repair by themselves.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "callout-studio",
+      "section": "Intruder",
+      "title": "Monday morning battery warning",
+      "description": "A studio receives a low-battery message after the weekend.",
+      "questionIds": [
+        "callout-studio-1",
+        "callout-studio-2",
+        "callout-studio-3"
+      ],
+      "questions": [
+        {
+          "id": "callout-studio-1",
+          "topic": "On arrival",
+          "question": "The app says Battery low. Which record should you obtain before choosing a part?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The keypad model alone",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "The number of installed detectors",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "The last mains bill",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "The full event with the originating device or supply",
+              "explanation": "A generic alert could refer to different supplies or devices."
+            }
+          ],
+          "correctOptionId": "d",
+          "explanation": "A generic alert could refer to different supplies or devices.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        },
+        {
+          "id": "callout-studio-2",
+          "topic": "New evidence",
+          "question": "The full event identifies wireless point 14. Which detail matters for the job sheet?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The panel enclosure colour",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "Point 14’s model and verified location",
+              "explanation": "The device identity and location let the next engineer match the correct service information."
+            },
+            {
+              "id": "c",
+              "text": "The number of user codes",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "The nearest keypad address",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "b",
+          "explanation": "The device identity and location let the next engineer match the correct service information.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        },
+        {
+          "id": "callout-studio-3",
+          "topic": "Handover",
+          "question": "The warning clears after authorised service. Which evidence best supports closure?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The action taken, point status and a successful functional check",
+              "explanation": "Match the post-service check to the same device that generated the report."
+            },
+            {
+              "id": "b",
+              "text": "A photograph of the packaging alone",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "An acknowledgement before service",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "A screenshot of a different device",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Match the post-service check to the same device that generated the report.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "callout-quay",
+      "section": "CCTV",
+      "title": "The missing delivery",
+      "description": "A warehouse can see live pictures but cannot find a delivery on playback.",
+      "questionIds": [
+        "callout-quay-1",
+        "callout-quay-2",
+        "callout-quay-3"
+      ],
+      "questions": [
+        {
+          "id": "callout-quay-1",
+          "topic": "On arrival",
+          "question": "The delivery note says 14:10. What should be checked before calling it lost footage?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Camera identity, recorder clock and search interval",
+              "explanation": "A good live image does not establish which channel or time was searched."
+            },
+            {
+              "id": "b",
+              "text": "The monitor brand",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "Whether the live view is sharp",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "How many vans arrived today",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A good live image does not establish which channel or time was searched.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        },
+        {
+          "id": "callout-quay-2",
+          "topic": "New evidence",
+          "question": "The recorder runs 12 minutes slow. Which recorder time corresponds to 14:10 on site?",
+          "options": [
+            {
+              "id": "a",
+              "text": "14:22",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "14:12",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "13:48",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "13:58",
+              "explanation": "A slow clock shows an earlier time. Subtract twelve minutes from the site time."
+            }
+          ],
+          "correctOptionId": "d",
+          "explanation": "A slow clock shows an earlier time. Subtract twelve minutes from the site time.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        },
+        {
+          "id": "callout-quay-3",
+          "topic": "Handover",
+          "question": "An authorised reviewer locates the delivery. What should accompany their reference?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Only the corrected time with no explanation",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "Channel, displayed time and measured clock difference",
+              "explanation": "Recording both time bases helps the next reviewer find the same footage."
+            },
+            {
+              "id": "c",
+              "text": "A claim the camera stopped recording",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "An unrelated live image",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "b",
+          "explanation": "Recording both time bases helps the next reviewer find the same footage.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "callout-hotel",
+      "section": "CCTV",
+      "title": "Live view looks fine",
+      "description": "A hotel’s reception camera looks clear live but blocky on recorded playback.",
+      "questionIds": [
+        "callout-hotel-1",
+        "callout-hotel-2",
+        "callout-hotel-3"
+      ],
+      "questions": [
+        {
+          "id": "callout-hotel-1",
+          "topic": "On arrival",
+          "question": "What is the fairest comparison?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Compare the lobby live feed to the car park recording",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "Compare two different monitors at different zoom levels",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "Compare the same camera, scene and display size across live and recorded views",
+              "explanation": "Control the scene and viewing conditions so that differences have meaning."
+            },
+            {
+              "id": "d",
+              "text": "Compare the camera model names",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "c",
+          "explanation": "Control the scene and viewing conditions so that differences have meaning.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        },
+        {
+          "id": "callout-hotel-2",
+          "topic": "New evidence",
+          "question": "The original recording is sharp locally. Only the remote preview is blocky. Which path deserves attention?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Remote viewing and the selected playback stream",
+              "explanation": "A sharp local original narrows the problem to how the remote copy is delivered or displayed."
+            },
+            {
+              "id": "b",
+              "text": "The camera lens alone",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "The local recording schedule",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "The camera mounting bracket",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A sharp local original narrows the problem to how the remote copy is delivered or displayed.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        },
+        {
+          "id": "callout-hotel-3",
+          "topic": "Handover",
+          "question": "The remote preview now looks sharp. How should you check the result?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Check only the local monitor",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "Check a different remote camera",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "Confirm that the camera has power",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "Repeat playback from the affected client using the same recorded interval",
+              "explanation": "Retesting the original complaint on the same client provides a meaningful comparison."
+            }
+          ],
+          "correctOptionId": "d",
+          "explanation": "Retesting the original complaint on the same client provides a meaningful comparison.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "callout-clinic",
+      "section": "Access control",
+      "title": "Green light, closed door",
+      "description": "A clinic reports that a valid staff pass gets a green light but the door stays shut.",
+      "questionIds": [
+        "callout-clinic-1",
+        "callout-clinic-2",
+        "callout-clinic-3"
+      ],
+      "questions": [
+        {
+          "id": "callout-clinic-1",
+          "topic": "On arrival",
+          "question": "Which record separates a denied credential from a door that failed to open?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The date the pass was printed",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "The controller decision for that reader at the reported time",
+              "explanation": "The controller records what it decided. The LED alone cannot confirm physical movement."
+            },
+            {
+              "id": "c",
+              "text": "A photograph of the green LED",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "The number of staff on shift",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "b",
+          "explanation": "The controller records what it decided. The LED alone cannot confirm physical movement.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        },
+        {
+          "id": "callout-clinic-2",
+          "topic": "New evidence",
+          "question": "The event says Access granted. There is no Door open event. What is established?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The door definitely opened",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "The credential was rejected",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "Permission was granted but opening is unconfirmed",
+              "explanation": "Granting permission and detecting movement are separate observations."
+            },
+            {
+              "id": "d",
+              "text": "The lock is definitely broken",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "c",
+          "explanation": "Granting permission and detecting movement are separate observations.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        },
+        {
+          "id": "callout-clinic-3",
+          "topic": "Handover",
+          "question": "An authorised witnessed check shows the door opens but the status stays Closed. What should the report prioritise?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Order new passes for all staff",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "Report that no one can enter",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "Mark the status indication as proven",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "Investigate the door status indication and record the observed mismatch",
+              "explanation": "The witnessed movement contradicts the reported state. Record both for the follow-up."
+            }
+          ],
+          "correctOptionId": "d",
+          "explanation": "The witnessed movement contradicts the reported state. Record both for the follow-up.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "callout-library",
+      "section": "Access control",
+      "title": "Yesterday’s events",
+      "description": "A library’s central activity list stops at 16:20, yet local staff report normal use.",
+      "questionIds": [
+        "callout-library-1",
+        "callout-library-2",
+        "callout-library-3"
+      ],
+      "questions": [
+        {
+          "id": "callout-library-1",
+          "topic": "On arrival",
+          "question": "What is the quickest way to establish how widespread the gap is?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Compare the last event times across controllers",
+              "explanation": "A shared cut-off suggests a different investigation from a gap at one controller."
+            },
+            {
+              "id": "b",
+              "text": "Count all credentials",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "Check the print quality of the passes",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "Read last month’s visitor numbers",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A shared cut-off suggests a different investigation from a gap at one controller.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        },
+        {
+          "id": "callout-library-2",
+          "topic": "New evidence",
+          "question": "Only the annex controller is stale. Its local report contains later events. Where is the gap?",
+          "options": [
+            {
+              "id": "a",
+              "text": "All readers stopped accepting passes",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "No one used the annex",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "The building closed at 16:20",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "Between local event capture and the central activity list",
+              "explanation": "Later local records show that event capture continued at the annex."
+            }
+          ],
+          "correctOptionId": "d",
+          "explanation": "Later local records show that event capture continued at the annex.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        },
+        {
+          "id": "callout-library-3",
+          "topic": "Handover",
+          "question": "After synchronisation, what would demonstrate recovery?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Check that the server desktop opens",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "Count how many doors are fitted",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "Match the missing event IDs and verify a fresh authorised event appears centrally",
+              "explanation": "Backfill and ongoing delivery are separate checks. A central list can recover one without the other."
+            },
+            {
+              "id": "d",
+              "text": "Check a different controller only",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "c",
+          "explanation": "Backfill and ongoing delivery are separate checks. A central list can recover one without the other.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "callout-theatre",
+      "section": "Emergency lighting",
+      "title": "The green indicator",
+      "description": "A theatre’s asset register says a fitting passed its duration test. A contractor remembers only a short check.",
+      "questionIds": [
+        "callout-theatre-1",
+        "callout-theatre-2",
+        "callout-theatre-3"
+      ],
+      "questions": [
+        {
+          "id": "callout-theatre-1",
+          "topic": "On arrival",
+          "question": "What would show which test was performed?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A green indicator today",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "A purchase receipt",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "The fitting ID, test type, start and finish times and result",
+              "explanation": "A present indication cannot establish a past test interval."
+            },
+            {
+              "id": "d",
+              "text": "The room name alone",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "c",
+          "explanation": "A present indication cannot establish a past test interval.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        },
+        {
+          "id": "callout-theatre-2",
+          "topic": "New evidence",
+          "question": "The log shows a 40-second functional check. The site requested a three-hour duration check. What can you conclude?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The fitting lasted three hours",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "The recorded check does not demonstrate the requested duration",
+              "explanation": "The evidence covers a brief functional check. The longer performance remains unknown."
+            },
+            {
+              "id": "c",
+              "text": "The battery definitely failed",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "The result proves a three-hour pass",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "b",
+          "explanation": "The evidence covers a brief functional check. The longer performance remains unknown.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        },
+        {
+          "id": "callout-theatre-3",
+          "topic": "Handover",
+          "question": "What is the appropriate handover?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Retain the functional result and flag the duration check for planned follow-up",
+              "explanation": "Keep the observed result and identify exactly what remains outstanding."
+            },
+            {
+              "id": "b",
+              "text": "Replace the start time with an earlier one",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "Record a duration failure without a test",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "Remove the fitting from the register",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Keep the observed result and identify exactly what remains outstanding.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "callout-arcade",
+      "section": "Emergency lighting",
+      "title": "Two labels, one fitting",
+      "description": "A shopping arcade has two emergency light records both labelled EL-17.",
+      "questionIds": [
+        "callout-arcade-1",
+        "callout-arcade-2",
+        "callout-arcade-3"
+      ],
+      "questions": [
+        {
+          "id": "callout-arcade-1",
+          "topic": "On arrival",
+          "question": "Which details help resolve the duplicate?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The order of rows in the spreadsheet",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "The last engineer’s initials alone",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "The colour of the report cover",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "Floor, precise location and physical asset identifiers",
+              "explanation": "Independent identifiers let you connect each record to a particular fitting."
+            }
+          ],
+          "correctOptionId": "d",
+          "explanation": "Independent identifiers let you connect each record to a particular fitting.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        },
+        {
+          "id": "callout-arcade-2",
+          "topic": "New evidence",
+          "question": "The two records are for different floors. Only the ground floor has a signed result. What can be credited?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Only the verified ground-floor fitting",
+              "explanation": "A shared label does not transfer a test result between assets."
+            },
+            {
+              "id": "b",
+              "text": "Both fittings because their labels match",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "c",
+              "text": "Only the upper-floor fitting",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "Neither fitting can ever be traced",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A shared label does not transfer a test result between assets.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        },
+        {
+          "id": "callout-arcade-3",
+          "topic": "Handover",
+          "question": "What should happen to the records?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Merge the rows and discard one location",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "b",
+              "text": "Retain the original references, assign unique IDs through the site process and flag the unverified fitting",
+              "explanation": "A traceable cross-reference preserves history while preventing another ambiguous result."
+            },
+            {
+              "id": "c",
+              "text": "Copy the result to both floors",
+              "explanation": "Compare this with the evidence in the job brief."
+            },
+            {
+              "id": "d",
+              "text": "Remove the unsigned asset entirely",
+              "explanation": "Compare this with the evidence in the job brief."
+            }
+          ],
+          "correctOptionId": "b",
+          "explanation": "A traceable cross-reference preserves history while preventing another ambiguous result.",
+          "sourceIds": [
+            "findr-job"
+          ]
+        }
+      ]
+    }
+  ]
 }

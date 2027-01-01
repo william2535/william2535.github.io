@@ -19,7 +19,7 @@ export function quizCompletionIds(state,bank){
  return [...new Set([...(Array.isArray(state?.rankQuizDone)?state.rankQuizDone:[]),...quizRankIds(state,bank),...(state?.runs??[]).filter(completeQuiz).map(r=>r.mockId)].filter(id=>allowed.has(id)))];
 }
 export function quizRankIds(state,bank) {
-  const allowed=new Set((bank?.quizzes||[]).map(q=>q.id));
+  const allowed=new Set([...(bank?.quizzes||[]),...(bank?.callouts||[])].map(q=>q.id));
   const ledger=Array.isArray(state?.rankQuizCredits)?state.rankQuizCredits:[];
   const runs=Array.isArray(state?.runs)?state.runs:[];
   return [...new Set([...ledger,...runs.filter(r=>completeQuiz(r)&&(!r.firstShot||perfectQuiz(r))).map(r=>r.mockId)].filter(id=>allowed.has(id)))];
