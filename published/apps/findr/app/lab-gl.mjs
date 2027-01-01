@@ -1,0 +1,192 @@
+import {geometry,labelAtlas} from './lab-mesh.mjs';
+const vert=`#version 300 es
+precision highp float;
+layout(location=0) in vec3 pos;
+layout(location=1) in vec3 norm;
+layout(location=2) in vec3 tint;
+uniform vec4 model;
+uniform vec2 rot;
+uniform vec4 cam;
+uniform vec4 viewport;
+uniform vec4 light;
+uniform bool shadowPass;
+out vec3 c,n,p,shadow;
+out vec2 local;
+void main(){
+ mat2 turn=mat2(rot.x,rot.y,-rot.y,rot.x);
+ local=pos.xy;
+ p=model.xyz+vec3(turn*pos.xy,pos.z)*model.w;
+ c=tint;
+ n=vec3(turn*norm.xy,norm.z);
+ shadow=vec3((p.xy-light.xy+p.z*vec2(.34,.49))*light.zw,.5-p.z/700.);
+ if(shadowPass){gl_Position=vec4(shadow*2.-vec3(0.,0.,1.),1.);return;}
+ vec3 q=p-vec3(viewport.xy,0.);
+ vec2 xz=mat2(cam.x,-cam.y,cam.y,cam.x)*q.xz;
+ vec2 yz=mat2(cam.z,cam.w,-cam.w,cam.z)*vec2(q.y,xz.y);
+ gl_Position=vec4(xz.x*viewport.z,-yz.x*viewport.w,-yz.y/640.,1.);
+}`;
+const frag=`#version 300 es
+precision highp float;
+precision highp sampler2DShadow;
+in vec3 c,n,p,shadow;
+in vec2 local;
+uniform vec4 clipBox;
+uniform bool shadowPass;
+uniform float material;
+uniform sampler2D labels;
+uniform sampler2DShadow depthMap;
+uniform vec4 cam;
+uniform float texel;
+out vec4 outColour;
+float occlusion(vec3 sc,float bias){
+ vec2 uv=sc.xy+.5;
+ if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.))))return 1.;
+ float v=0.;
+ for(int x=-1;x<=1;++x) for(int y=-1;y<=1;++y)
+ v+=texture(depthMap,vec3(uv+vec2(x,y)*texel*1.17,sc.z-bias));
+ return v/9.;
+}
+void main(){
+ if(any(lessThan(local,clipBox.xy))||any(greaterThan(local,clipBox.zw)))discard;
+ if(shadowPass){outColour=vec4(1.);return;}
+ if(c.z<0.){
+  vec4 a=texture(labels,c.xy);
+  if(a.a<.055)discard;
+  outColour=a;return;
+ }
+ vec3 N=normalize(n);
+ vec3 V=vec3(-cam.y*cam.z,cam.w,cam.x*cam.z);
+ if(dot(N,V)<0.)N=-N;
+ vec3 L=normalize(vec3(-.34,-.49,1.));
+ float lambert=max(0.,dot(N,L));
+ float s=occlusion(shadow,.00038+.00048*(1.-lambert));
+ if(material<0.){
+   vec2 g=abs(fract(p.xy/10.+.5)-.5)*10.;
+   vec2 fw=max(fwidth(p.xy),vec2(.005));
+   float line=1.-smoothstep(.0,.9,min(g.x/fw.x,g.y/fw.y));
+   float dotty=1.-smoothstep(.005,.71,length(g/fw));
+   float vignette=smoothstep(35.,490.,length(p.xy));
+   vec3 bg=mix(vec3(.094,.131,.158),vec3(.036,.052,.065),vignette);
+   bg+=vec3(.5,.72,.9)*(.040*line+.12*dotty);
+   outColour=vec4(bg*mix(.40,1.,s),1.);return;
+ }
+ vec3 H=normalize(V+L);
+ float spec=pow(max(0.,dot(N,H)),32.);
+ float rim=pow(max(0.,1.-dot(N,V)),3.);
+ float fill=max(0.,dot(N,normalize(vec3(.68,.44,.46))));
+ float specFactor=1.-smoothstep(.3,.92,c.r+c.g+c.b);
+ float lum=.515+.408*lambert*s+.16*fill;
+ vec3 value=c*lum+vec3(.95,.99,1.)*(spec*s*(.058+.12*specFactor)+rim*.115);
+ value+=vec3(.01,.022,.037)*fill;
+ if(material>0.)value=mix(value,c*1.23,material);
+ outColour=vec4(value,1.);
+}`;
+
+export function view3D(canvas){
+ const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,preserveDrawingBuffer:true});
+ if(!gl)throw Error('3D needs WebGL 2. Try an updated browser with graphics acceleration.');
+ const program=gl.createProgram();
+ for(const [kind,code] of [[gl.VERTEX_SHADER,vert],[gl.FRAGMENT_SHADER,frag]]){
+  const s=gl.createShader(kind);gl.shaderSource(s,code);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+  gl.attachShader(program,s);gl.deleteShader(s);
+ }
+ gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ gl.useProgram(program);
+ const uni=Object.fromEntries('cam clipBox model viewport light rot labels depthMap shadowPass material texel'.split(' ').map(k=>[k,gl.getUniformLocation(program,k)]));
+ const shadow=gl.createTexture(),fbo=gl.createFramebuffer(),size=1536;
+ const bind=t=>gl.bindTexture(gl.TEXTURE_2D,t);
+ function texture(t,mode=gl.LINEAR){
+  bind(t);
+  for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mode);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ }
+ texture(shadow);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,size,size,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
+ gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,shadow,0);
+ gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
+ if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Shadow buffer unavailable');
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ const dummy=gl.createTexture();texture(dummy);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));
+ gl.uniform1i(uni.labels,0);gl.uniform1i(uni.depthMap,1);gl.uniform1f(uni.texel,1/size);
+ gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+ gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+ const parts=new Map();
+ function buffer(data){
+  const vao=gl.createVertexArray(),buf=gl.createBuffer();gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+  for(let i=0;i<3;i++){
+   gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,36,12*i);
+  }
+  return {vao,buf,length:data.length/9};
+ }
+ function mesh(key,build){
+  if(parts.has(key))return key;
+  const {data,labels}=geometry(build),part=buffer(data);
+  const atlas=labelAtlas(labels);
+  if(atlas){
+   part.print=buffer(atlas.data);
+   part.texture=gl.createTexture();texture(part.texture,gl.LINEAR_MIPMAP_LINEAR);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas.canvas);
+   gl.generateMipmap(gl.TEXTURE_2D);
+  }
+  parts.set(key,part);return key;
+ }
+ mesh('floor',m=>m.box(0,0,-3,4000,3000,2,'#252934'));
+ let lastLight='';
+ const full=[-4000,-4000,4000,4000];
+ function emit(part){gl.bindVertexArray(part.vao);gl.drawArrays(gl.TRIANGLES,0,part.length)}
+ function draw(items,cam){
+  const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+  const d=Math.min(devicePixelRatio||1,2.5),W=Math.round(w*d),H=Math.round(h*d);
+  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+  const {yaw=0,pitch=.4,x=0,y=0,width,height}=cam;
+  const scale=Math.min(w/width,h/height),cs=Math.cos(yaw),sn=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const span=Math.max(width,height)*1.25;
+  gl.uniform4f(uni.cam,cs,sn,cp,sp);gl.uniform4f(uni.viewport,x,y,2*scale/w,2*scale/h);
+  gl.uniform4f(uni.light,x,y,1/span,1/span);
+  function scene(shadowPass){
+   gl.uniform1i(uni.shadowPass,shadowPass?1:0);
+   for(const item of shadowPass?items:[{key:'floor',finish:-1},...items]){
+    const {key,x=0,y=0,z=0,scale=1,angle=0,clip=full,finish=0}=item;
+    const part=parts.get(key);
+    if(!part)throw Error('Unknown part '+key);
+    gl.uniform4f(uni.model,x,y,z,scale);gl.uniform2f(uni.rot,Math.cos(angle),Math.sin(angle));
+    gl.uniform4fv(uni.clipBox,clip);gl.uniform1f(uni.material,finish);
+    emit(part);
+    if(!shadowPass&&part.print){
+     gl.enable(gl.BLEND);bind(part.texture);emit(part.print);gl.disable(gl.BLEND);
+    }
+   }
+  }
+  const lightKey=JSON.stringify([items,x,y,span]);
+  if(lightKey!==lastLight){
+   gl.activeTexture(gl.TEXTURE1);bind(null);gl.activeTexture(gl.TEXTURE0);bind(dummy);
+   gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.viewport(0,0,size,size);
+   gl.clear(gl.DEPTH_BUFFER_BIT);scene(true);
+   gl.bindFramebuffer(gl.FRAMEBUFFER,null);lastLight=lightKey;
+  }
+  gl.activeTexture(gl.TEXTURE1);bind(shadow);gl.activeTexture(gl.TEXTURE0);bind(dummy);
+  gl.viewport(0,0,W,H);gl.clearColor(.04,.05,.06,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  scene(false);
+  gl.bindVertexArray(null);
+  function project([X,Y,Z=0]){
+   X-=x;Y-=y;
+   return [w/2+scale*(X*cs+Z*sn),h/2+scale*(Y*cp+sp*(sn*X-cs*Z))];
+  }
+  return {project,scale};
+ }
+ function dispose(){
+  for(const part of parts.values()){
+   for(const p of [part,part.print])if(p){gl.deleteBuffer(p.buf);gl.deleteVertexArray(p.vao)}
+   if(part.texture)gl.deleteTexture(part.texture);
+  }
+  parts.clear();gl.deleteFramebuffer(fbo);gl.deleteTexture(shadow);gl.deleteTexture(dummy);gl.deleteProgram(program);
+ }
+ return {mesh,draw,dispose};
+}

@@ -1,0 +1,110 @@
+body:has(.wirelab){overflow:hidden}
+.wirelab{--gold:#ffdc36;--quiet:#a9b4c0;--edge:#303942;--green:#62e6b0;position:fixed;inset:0;z-index:9998;isolation:isolate;
+ height:100dvh;background:#080b0f;color:#f7f8fb;user-select:none;-webkit-user-select:none;
+ display:flex;flex-direction:column;text-align:left;letter-spacing:normal;line-height:1.3;overflow:auto;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);font:500 15px/1.35 system-ui,-apple-system,sans-serif}
+.wirelab *{box-sizing:border-box}
+.wirelab button,.wirelab a,.wirelab h1,.wirelab small{all:unset;box-sizing:border-box}
+.wirelab button,.wirelab a{display:inline-flex;align-items:center;justify-content:center;gap:8px;color:inherit;font-size:14px;line-height:1.25;cursor:pointer;
+ font-weight:680;touch-action:manipulation;min-height:42px;border-radius:10px;transition:background .14s}
+.wirelab button:disabled{opacity:.48;cursor:default}
+.wirelab button:focus-visible,.wirelab a:focus-visible{outline:3px solid var(--gold);outline-offset:-2px}
+.wirelab svg{display:block;width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.wirelab .lhead,.wirelab .lsteps,.wirelab .lpath,.wirelab .lfoot,.wirelab .lkit,.wirelab .lcount,.wirelab .ltitle,.wirelab .lpieces,.lref header{display:flex;align-items:center;gap:10px}
+.wirelab .lhead{min-height:60px;flex-shrink:0;border-bottom:1px solid #222a33;padding:6px 2.1vw;background:#0d1116}
+.wirelab .lhead a{font-size:20px;color:var(--gold);letter-spacing:-.8px;font-weight:950;padding-right:9px}
+.wirelab .lhead a svg{width:26px;height:26px;stroke-width:2.4}
+.wirelab .lhead b{font-size:18px;border-left:1px solid var(--edge);padding-left:18px;letter-spacing:-.4px}
+.wirelab .lhead small,.wirelab .llabel{font:750 11px/1.3 system-ui,sans-serif;letter-spacing:1.52px;color:var(--gold)}
+.wirelab .lhead small{letter-spacing:1.2px;color:#abb6c0;margin-right:12px}
+.wirelab .lspacer{flex:1}
+.wirelab .lsub,.wirelab .lsq,.wirelab .lpieces button{border:1px solid #35404a;background:#1b232b;padding:8px 14px}
+.wirelab .lsq{padding:0;width:40px;min-height:40px;flex:none;font-size:19px}
+.wirelab .lwrap{margin:0 auto;padding:0 2.1vw;display:flex;flex-direction:column;width:100%;max-width:1760px;flex:1;min-height:490px}
+.wirelab .lsteps{justify-content:space-between;padding:clamp(12px,2.6vh,28px) 2px}
+.wirelab .lsteps h1{display:block;font-size:clamp(23px,2.25vw,35px);font-weight:760;letter-spacing:-.9px;margin-top:4px;line-height:1.1}
+.wirelab .lpath{gap:clamp(10px,1.5vw,26px);font-size:13px;font-weight:620;color:#8795a2}
+.wirelab .lpath span{display:flex;align-items:center;gap:6px}
+.wirelab .lpath i,.wirelab .lkey i{border-radius:50%;width:25px;height:25px;border:1px solid #414d54;display:grid;place-items:center;font:700 12px system-ui}
+.wirelab .lpath .lcurrent{color:var(--gold)}
+.wirelab .lcurrent i{background:var(--gold);color:#181609;border-color:var(--gold)}
+.wirelab .ldone i{color:var(--green);background:#0c2d29;border-color:#25423d}
+.wirelab .ldone svg{width:15px;height:15px;stroke-width:2.4}
+.wirelab .lbody{display:grid;grid-template-columns:minmax(0,1fr) clamp(295px,27vw,394px);gap:16px;flex:1;min-height:0}
+.wirelab .lstage,.wirelab .lside{position:relative;border:1px solid #343f48;border-radius:18px;overflow:hidden;isolation:isolate;background:#11171d}
+.wirelab .lstage{cursor:grab;touch-action:none;-webkit-touch-callout:none}
+.wirelab .lstage:active{cursor:grabbing}
+.wirelab .lstage canvas,.wirelab .ltargets,.wirelab .ldrag{display:block;position:absolute;inset:0;width:100%;height:100%;max-height:none;overflow:hidden;touch-action:none}
+.wirelab .lstage .ldrag{pointer-events:none;stroke:var(--gold);stroke-dasharray:8 7;stroke-width:4;filter:drop-shadow(0 1px 2px #000)}
+.wirelab .lcamera{position:absolute;right:12px;bottom:12px;display:flex;gap:5px}
+.wirelab .lcamera button{background:#10171eee;min-height:36px;width:36px}
+.wirelab .lpin,.wirelab .lheadbtn,.wirelab .ltag{position:absolute;transform:translate(-50%,-50%);border-radius:50%;min-height:0;border:2px solid var(--lc,transparent);touch-action:none}
+.wirelab .lpin.lhot{box-shadow:0 0 0 2px #070d0e,0 0 0 4px var(--lc),0 0 16px 5px var(--lc)}
+.wirelab .ltag{border-radius:7px;padding:4px 8px;white-space:nowrap;background:#141d26e8;color:#e0e6ed;font-size:12px;font-weight:730;border:1px solid #344551;pointer-events:none}
+.wirelab .ltag[data-head]{pointer-events:auto;color:var(--gold);cursor:pointer}
+.wirelab .lside{display:flex;flex-direction:column;padding:clamp(14px,1.65vw,24px);gap:14px;overflow-y:auto}
+.wirelab .ltitle,.wirelab .lcount,.lref header{justify-content:space-between}
+.wirelab .ltitle b{color:#c7d0da;font-size:13px}
+.wirelab .lkit,.wirelab .lkey{gap:12px}
+.wirelab .lkit svg{color:#acbac8;width:25px;height:25px}
+.wirelab .lkit div,.wirelab .lkey span{min-width:0;flex:1}
+.wirelab .lkit small,.wirelab .lkey small{display:block;margin-top:3px;font-size:13px;font-weight:480;color:#bac7d0}
+.wirelab .lcontrols{display:grid;gap:12px}
+.wirelab .lkit,.wirelab .lcount{padding:6px 0}
+.wirelab .lcount{border-top:1px solid var(--edge);padding-top:12px}
+.wirelab .lcount b{margin-right:auto;font-size:14px}
+.wirelab .lcount strong{font-size:20px;min-width:20px;text-align:center}
+.wirelab .lkey{padding:14px 12px;justify-content:start;text-align:left;border:1px solid #394552;background:#1a222b}
+.wirelab .lkey i{border:3px solid var(--line);color:white;font-size:18px;width:29px;height:29px;flex:none}
+.wirelab .lkey svg{color:var(--green)}
+.wirelab .lkey.lon{border-color:#ffdc36;background:#2d2b1f}
+.wirelab .lcap{background:#ffd451;color:#422f0a;font:bold 11px/1 system-ui;padding:6px 8px;border-radius:3px;border-bottom:4px solid #976a19}
+.wirelab .lpieces button{flex:1;min-width:0;padding:6px}
+.wirelab .lplaced{color:var(--green)}
+.wirelab .lmessage{margin-top:auto;background:#1b232b;border-radius:10px;padding:13px;line-height:1.45}
+.wirelab .lmessage b{display:block;font-size:16px;letter-spacing:-.22px}
+.wirelab .lmessage span{display:block;margin-top:4px;font-size:14px;color:#c1ced7}
+.wirelab .lpanel{padding:16px;font-size:14px;font-weight:820;letter-spacing:.5px;display:flex;align-items:center;gap:10px;border-radius:10px}
+.wirelab .lpanel i{display:inline-block;width:11px;height:11px;border-radius:50%;background:currentColor;box-shadow:0 0 11px currentColor}
+.wirelab .lbad,.wirelab .lfire{color:#ff867d;background:#341c20}
+.wirelab .lfault{color:#ffce69;background:#352915}
+.wirelab .lok{color:var(--green);background:#102d29}
+.wirelab .lgo{background:var(--gold);color:#111309;min-height:49px;font-size:16px;font-weight:780;padding:8px 16px;letter-spacing:-.22px}
+.wirelab .lgo:disabled{background:#303944;color:#aec0d0;opacity:.72}
+.wirelab .lfoot{min-height:68px;flex-shrink:0;gap:8px;padding:10px 0}
+.wirelab .linstruction{color:var(--quiet);font-size:13px}
+.wirelab .lref{background:#111820;border:1px solid #354451;color:#e6eef6;border-radius:16px;padding:22px;width:min(540px,94vw);max-height:90dvh;overflow:auto;user-select:text}
+.wirelab .lref::backdrop{background:#05070ce6}
+.wirelab .lref img{max-width:100%;border-radius:10px}
+.wirelab .lref p{color:#c2cdd6;font-size:14px}
+.wirelab .lref a{color:var(--gold)}
+@media(hover:hover){.wirelab :is(.lsub,.lsq,.lkey):hover{background:#29333c}.wirelab .lgo:hover:not(:disabled){background:#ffe56f}.wirelab .lpin:hover{border-color:#ffc95f}}
+@media(max-height:640px) and (min-width:761px){
+ .wirelab .lwrap{min-height:0}.wirelab .lhead{min-height:44px;padding:2px 2vw}.wirelab .lsteps{padding:7px 0}
+ .wirelab .lfoot{min-height:46px;padding:5px 0}.wirelab .lsub,.wirelab .lsq{min-height:34px}
+ .wirelab .lside{gap:8px;padding:12px}.wirelab .lcontrols{gap:7px}.wirelab .lmessage{padding:8px}
+ .wirelab .lkit,.wirelab .lcount{padding:2px 0}.wirelab .lgo{min-height:40px}
+ .wirelab .lkey{padding:8px}.wirelab .lsteps h1{font-size:20px}
+}
+@media(max-width:970px){.wirelab .lpath{font-size:0;gap:3px}.wirelab .lpath .lcurrent{font-size:13px}.wirelab .lhead small{display:none}}
+@media(max-width:760px) {
+ .wirelab .lhead{min-height:50px;padding:4px 12px}.wirelab .lhead a{font-size:17px;padding:0}.wirelab .lhead b{font-size:16px;padding-left:9px}
+ .wirelab .lhead a svg{width:19px}.wirelab .lhead .lsub span,.wirelab .linstruction{display:none}
+ .wirelab .lhead .lsub{padding:6px 10px}.wirelab .lwrap{padding:0 9px;min-height:675px}
+ .wirelab .lsteps{padding:9px 3px;gap:0}.wirelab .lsteps h1{font-size:18px;margin-top:2px}
+ .wirelab .lsteps .llabel,.wirelab .llabel{font-size:10px;letter-spacing:1px}
+ .wirelab .lpath span:not(.lcurrent){display:none}.wirelab .lpath .lcurrent{font-size:12px}
+ .wirelab .lbody{display:flex;flex-direction:column;gap:8px}
+ .wirelab .lstage{flex:1;min-height:240px}.wirelab .lside{flex:none;gap:8px;padding:10px 12px}
+ .wirelab .lcontrols{gap:8px}.wirelab .lkit{padding:0 0 1px}.wirelab .lkit b,.wirelab .lcount b{font-size:14px}
+ .wirelab .lkit small,.wirelab .lkey small{font-size:11px;margin:1px 0 0}
+ .wirelab .lcount{padding:5px 0 0}.wirelab .lmessage{padding:8px 10px}
+ .wirelab .lmessage b{font-size:14px}.wirelab .lmessage span{font-size:12px;margin-top:2px}
+ .wirelab .lfoot{min-height:49px;padding:6px 0;gap:5px}.wirelab .lfoot .lsub{font-size:12px;padding:5px 9px;min-height:36px}
+ .wirelab .lgo{min-height:40px;font-size:15px}.wirelab .lcontrols:has(.lkey){grid-template-columns:1fr 1fr}
+ .wirelab .lkey{padding:9px 7px;font-size:12px;gap:5px}.wirelab .lkey i{width:21px;height:21px;border-width:2px;font-size:15px}
+ .wirelab .lkey svg{width:13px}
+ .wirelab .ltag{font-size:10px;padding:3px 5px}.wirelab .lcamera{bottom:6px;right:6px;gap:3px}
+ .wirelab .lcamera button{width:32px;min-height:32px}
+ .wirelab[data-step=setup] .lmessage{display:none}
+}

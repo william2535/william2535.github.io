@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wiring Lab · FINDR</title>
+  <meta name="description" content="Practise a conventional detector zone in 3D with a C-TEC CFP panel and Apollo Series 65 optical detectors.">
+  <meta name="theme-color" content="#080b0f">
+  <link rel="stylesheet" href="./lab-ui.css">
+  <style>
+    body { margin:0; background:#080b0f; color:#ffffff; font:16px system-ui,sans-serif }
+    .wirelab { box-sizing:border-box }
+    main > p { margin:2em }
+    a { color:#ffdc36 }
+  </style>
+</head>
+<body>
+  <main><p>Opening Wiring Lab… <a href="./#wiring-lab">Open in FINDR</a></p></main>
+  <script type="module">
+    import {mountWiringLab} from './lab-ui.mjs';
+    const root=document.querySelector('main');
+    const dispose=mountWiringLab(root);
+    function navigate(){
+      if(location.hash==='#home'||location.hash==='#downloads/wiring'){
+        dispose();
+        location.replace('./'+location.hash);
+      }
+    }
+    addEventListener('hashchange',navigate);
+    navigate();
+  </script>
+</body>
+</html>

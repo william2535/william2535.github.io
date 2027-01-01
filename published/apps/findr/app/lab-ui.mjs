@@ -1,0 +1,328 @@
+import {makeScene,leads} from './lab-scene.mjs';
+import {trainingZone,pointsFor,terminal,pointName,pairId} from './lab-zone.mjs';
+const icons={
+ mark:'M4 3v6m6-6v6M2 9h10v2a4 4 0 0 1-4 4v1a4 4 0 0 0 8 0V9a3 3 0 1 1 6 0v3',
+ fit:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',next:'M4 12h16m-7-7 7 7-7 7',
+ back:'M20 12H4m7-7-7 7 7 7',undo:'M9 5 3 11l6 6M3 11h12a6 6 0 0 1 6 6v1',
+ plus:'M4 12h16m-8-8v16',minus:'M4 12h16',close:'M6 6l12 12M6 18 18 6',
+ tick:'M4 12l5 5L20 6',book:'M12 6v15M2 4c4-2 7-1 10 2 3-3 6-4 10-2v15c-4-2-7-1-10 2Z',
+ panel:'M3 4h18v16H3zM6 10h12M7 14h1m4 0h5',
+ smoke:'M2 14l1-3h18l1 3v2H2zM5 11l2-5h10l2 5M10 9v2m4-2v2M6 19h12'
+};
+const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
+const btn=(id,label,cls='',off=false,attrs='')=>`<button type="button" data-lab="${id}" class="${cls}" ${off?'disabled':''} ${attrs}>${label}</button>`;
+const tool=(id,k,label)=>btn(id,icon(k),'lsq',false,`aria-label="${label}" title="${label}"`);
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const colour=leads.map(lead=>lead.index);
+const camera=mode=>({yaw:mode==='setup'?-.13:0,pitch:['setup','heads','test'].includes(mode)?.48:.26,zoom:1,dx:0,dy:0});
+const subtitle=n=>n?'Base '+n:'CFP · Zone 1';
+const next=(label,disabled=false)=>btn('next',label+icon('next'),'lgo',disabled);
+const info=(title,detail,ok=null)=>({title,detail,ok});
+const num=n=>String(n).padStart(2,'0');
+const technical=`<dialog class="lref">
+ <header><b>Drawing reference</b>${tool('close','close','Close reference')}</header>
+ <p>Isolated practice for one conventional detector zone. Only the zone pair and end-of-line component are modelled. The practice leads are brown (+) and blue (−). Check polarity from terminal markings.</p>
+ <h3>C-TEC CFP Standard</h3><p>DFU7004010 · Figures 4 and 11 · Detector circuit and control board</p>
+ <img src="./wiring/c-tec-4b1267f3fefc-p7-cfp-standard-detector-zone-wiring.webp" alt="CFP detector circuit drawing"/>
+ <a href="https://c-tec.com/download?wpdmdl=13537" target="_blank" rel="noopener">CFP manual ↗</a>
+ <h3>Apollo Series 65</h3>
+ <p>45681-201 diode base · 39117-266 Issue 2 · Monitored detector circuit</p>
+ <p>Positive passes through L1 IN and L1 OUT. The two L2 screws share the negative connection. The final capacitor spans L1 OUT and L2.</p>
+ <a href="https://www.doriscctv.co.uk/downloads/Series%2065%20Diode%20Mounting%20Base%20Installation%20Guide.PDF" target="_blank" rel="noopener">Apollo wiring sheet ↗</a>
+ <p>This training example does not establish system approval. Check device compatibility and current manufacturer instructions. Screens, power supplies, sounders and commissioning are outside its scope.</p></dialog>`;
+export function mountWiringLab(root){
+ const state={zone:trainingZone(3),mode:'setup',leg:0,focus:-1,showAll:false,view:camera('setup'),animation:null,
+  inspection:'all',blink:true,feedback:null,action:'smoke',guided:true,tip:false};
+ root.innerHTML=`<section class="wirelab" aria-label="Wiring Lab">
+  <header class="lhead"><a href="#home" aria-label="Back to FINDR">${icon('mark')}FINDR</a><b>Wiring Lab</b>
+   <div class="lspacer"></div><small>TRAINING ONLY</small>
+   ${btn('docs',icon('book')+'<span>Reference</span>','lsub',false,'aria-label="Drawing reference"')}
+   ${tool('leave','close','Leave Wiring Lab')}</header>
+  <div class="lwrap">
+   <div class="lsteps"></div>
+   <div class="lbody">
+    <div class="lstage">
+     <canvas aria-label="3D trainer board"></canvas><div class="ltargets"></div>
+     <svg class="ldrag" aria-hidden="true"><path/></svg>
+     <div class="lcamera">${tool('minus','minus','Zoom out')}${tool('plus','plus','Zoom in')}${tool('fit','fit','Fit view')}</div>
+    </div>
+    <div class="lside"></div>
+   </div>
+   <div class="lfoot"></div>
+  </div>${technical}
+ </section>`;
+ const $=q=>root.querySelector(q),canvas=$('canvas'),stage=$('.lstage'),targets=$('.ltargets'),dialog=$('dialog');
+ let renderer;
+ try{renderer=makeScene(canvas)}catch(err){
+  console.error(err);root.innerHTML='<h2>Wiring Lab</h2><p>3D needs WebGL 2. Check browser graphics support or use the original drawings.</p><a href="#downloads/wiring">View wiring pictures</a>';return ()=>{};
+ }
+ let geo,gesture,raf,disposed=false,blinkTimer;
+ function mode(key,leg=state.leg){
+  state.mode=key;state.zone.clear();state.leg=leg;state.view=camera(key);
+  Object.assign(state,{focus:-1,tip:false,feedback:null,inspection:'all',showAll:false,action:'smoke',blink:true});
+ }
+ function expected(line){
+  const z=state.zone;
+  if(state.mode==='wire'&&z.links[state.leg][line])return z.links[state.leg][line];
+  if(state.mode==='eol'&&z.eol)return z.eol;
+  const ref=state.mode==='eol'?[[z.count,'out'],[z.count,'com']]:pointsFor(state.leg,line);
+  return ref.map(([i,k])=>i&&z.used([i,k])&&['com','in','out'].includes(k)&&!z.used([i,k+'2'])?[i,k+'2']:[i,k]);
+ }
+ function paint(){
+  if(disposed)return;
+  geo=renderer.render(state);if(!geo)return;
+  const {zone:z,mode:m,leg,focus,tip}=state;
+  const ref=(focus>=0||tip)&&['wire','eol'].includes(m)?expected(focus>=0?focus:z.links[leg]?.[0]?1:0):[];
+  const linked=new Map();
+  z.links.forEach(pair=>pair.forEach((pts,i)=>pts?.forEach(p=>linked.set(pairId(p),colour[i]))));
+  z.eol?.forEach(p=>linked.set(pairId(p),'#ffcd48'));
+  const active=document.activeElement?.dataset.port;
+  targets.innerHTML=geo.targets.map(({id,p,x,y,r})=>{
+   const selected=z.first&&id===pairId(z.first);
+   const hinted=ref.some(q=>pairId(q)===id);
+   const tint=selected?'#ffe447':linked.get(id)||(hinted?(m==='eol'?'#ffdc50':colour[focus>=0?focus:z.links[leg]?.[0]?1:0]):'');
+   const d=r*2;
+   return `<button type="button" class="lpin ${selected||hinted?'lhot':''}" data-port="${id}" aria-label="${pointName(p)}${p[1].endsWith('2')?' · second screw':''}" style="left:${x}px;top:${y}px;width:${d}px;height:${d}px;--lc:${tint||'transparent'}"></button>`;
+  }).join('')+geo.tags.map(({i,x,y,tx,ty,r})=>{
+   const head=i&&z.heads.has(i)&&z.removed!==i;
+   const eligible=i&&((m==='heads'&&!head)||(m==='test'&&(!z.removed||i===z.removed)&&!z.fire));
+   const tag=i?(m==='test'||m==='setup'?'SD '+num(i):'Base '+i):'CFP · Z1';
+   const checked=i&&((m==='test'&&z.tested.has(i))||(m==='heads'&&head));
+   const style=i&&z.fire===i?'lfire':i&&z.removed===i?'lfault':checked?'lok':'';
+   const text=eligible&&m==='heads'?'＋ '+tag:tag;
+   const button=eligible?`<button type="button" data-head="${i}" aria-label="${m==='heads'?'Fit':z.removed?'Refit':state.action==='smoke'?'Test':'Remove'} head ${i}" class="lheadbtn" style="top:${y}px;left:${x}px;width:${2*r}px;height:${2*r}px"></button>`:'';
+   return button+`<span class="ltag ${style}" ${eligible?'data-head="'+i+'"':''} style="left:${tx}px;top:${ty}px">${checked?'✓ ':''}${text}</span>`;
+  }).join('');
+  if(active)targets.querySelector('[data-port="'+active+'"]')?.focus({preventScroll:true});
+ }
+ function feedback(){
+  const {zone:z,mode:m,leg,focus,guided,showAll,tip}=state;
+  if(showAll)return info('Your circuit so far',z.linked+' of '+z.count*2+' leads connected. Return to the close-up to carry on.');
+  if(state.feedback)return state.feedback;
+  if(m==='setup')return info('One conventional zone','Connect each base, fit the end of line and test the finished circuit.');
+  if(m==='study')return focus===1?info('Negative return','The blue lead connects to the shared L2 terminal on each base.'):
+   focus===0?info('Positive feed','Follow the brown lead from L1 IN to L1 OUT on each base.'):
+   info('Follow the zone','Tap a colour to trace its path. The capacitor sits on the last base.');
+  if(m==='wire'){
+   if(z.done(leg))return info('Pair complete','Both leads match this section of the drawing.',true);
+   if(guided||tip||focus>=0){
+    const line=focus>=0?focus:z.links[leg][0]?1:0;
+    const [a,b]=expected(line);
+    return info(terminal(a[1])+'  →  '+terminal(b[1]),line?'Use a free L2 screw for the negative lead.':'Tap both screws or drag between them.');
+   }
+   return info('Connect the two leads','Tap a screw on each side or drag between them.');
+  }
+  if(m==='eol')return info('Fit the EOL capacitor',tip||guided?'Select L1 OUT and the free L2 screw.':'Choose two terminals on the last base.');
+  if(m==='heads')return info('Fit the optical heads','Tap each empty base to seat and turn the head.');
+  if(z.fire)return info('Fire · Zone 1','The panel shows the zone. The lit head identifies the detector.');
+  if(z.removed)return info('Fault · Zone 1','A head is missing. Tap the empty base to refit it.');
+
+  if(state.action==='remove')return info('Check head removal','Tap a head to simulate removal and watch the CFP.');
+  if(z.cleared)return info('Practice complete','All detectors tested and head removal checked.',true);
+  if(z.tested.size===z.count)return info('Smoke tests complete','Remove a head to check the fault indication.',true);
+  return info('Normal · Zone 1','Select a detector to simulate smoke and check the panel.',true);
+ }
+ function update(){
+  const {zone:z,mode:m,leg,focus,showAll,guided,inspection}=state;
+  const setup=m==='setup',study=m==='study',wire=m==='wire',cap=m==='eol',heads=m==='heads',test=m==='test';
+  const n=z.count,step=['setup','study','wire','eol','heads','test'].indexOf(m);
+  const stageName=wire?subtitle(leg)+'  →  '+subtitle(leg+1):cap?'Base '+n+' · End of line':heads?'Seat the heads':test?'Test the zone':study?'Circuit overview':'Build your circuit';
+  const steps=['Kit','Drawing','Wire','EOL','Heads','Test'];
+  $('.lsteps').innerHTML=`<div><span class="llabel">${setup?'CONVENTIONAL FIRE':wire?'SECTION '+num(leg+1)+' / '+num(n):'APOLLO SERIES 65'}</span><h1>${stageName}</h1></div>
+   <div class="lpath">${steps.map((label,j)=>`<span class="${j===step?'lcurrent':j<step?'ldone':''}"><i>${j<step?icon('tick'):j+1}</i>${label}</span>`).join('')}</div>`;
+  const f=feedback(),colourKeys=study||wire;
+  const caption=setup?'TRAINER KIT':test?'PANEL RESPONSE':cap?'COMPONENT':heads?'DETECTORS':'WIRE INDEX';
+  const go=setup?next('View circuit'):study?next('Start wiring'):wire?next(leg===n-1?'End of line':'Next base',!z.done(leg)):cap?next('Fit heads',!z.eol):heads?next('Test zone',z.heads.size!==n):
+   z.fire?btn('reset','Reset simulation','lgo'):z.removed?btn('refit','Refit head','lgo'):btn('remove',state.action==='remove'?'Smoke test':'Remove a head','lgo');
+  let controls='';
+  if(setup){
+   controls=`<div class="lkit">${icon('panel')}<div><b>C-TEC CFP Standard</b><small>8-zone panel · Zone 1</small></div></div>
+    <div class="lkit">${icon('smoke')}<div><b>Apollo Series 65</b><small>Optical · 45681-201 diode bases</small></div></div>
+    <div class="lcount"><b>Smoke detectors</b>${btn('less','−','lsq',n===1,'aria-label="Remove detector"')}<strong>${n}</strong>${btn('more','+','lsq',n===4,'aria-label="Add detector"')}</div>`;
+  }else if(colourKeys){
+   controls=[0,1].map(i=>{
+    const desc=study?(i?'Panel −  →  L2':'Panel +  →  L1 IN'):(guided||focus===i||z.links[leg][i])?pointsFor(leg,i).map(p=>terminal(p[1])).join('  →  '):'Tap for a hint';
+    return btn('line'+i,`<i style="--line:${colour[i]}">${i?'−':'+'}</i><span><b>${i?'Negative return':'Positive feed'}</b><small>${leads[i].name} · ${desc}</small></span>${wire&&z.links[leg][i]?icon('tick'):''}`,'lkey '+(focus===i?'lon':''),false,`aria-pressed="${focus===i}"`);
+   }).join('');
+  }else if(cap){
+   controls=`<div class="lkit"><i class="lcap">EOL</i><div><b>Zone capacitor</b><small>Supplied with the CFP</small></div></div>`;
+  }else if(heads){
+   controls=`<div class="lkit">${icon('smoke')}<div><b>Apollo Series 65</b><small>Optical smoke detector</small></div></div><div class="lpieces">${Array.from({length:n},(_,i)=>btn('seat'+(i+1),z.heads.has(i+1)?'✓ '+(i+1):'+ '+(i+1),z.heads.has(i+1)?'lplaced':'',z.heads.has(i+1))).join('')}</div>`;
+  }else controls=`<div class="lpanel ${z.fire?'lfire':z.removed?'lfault':'lok'}"><i></i>${z.fire?'FIRE':z.removed?'GENERAL FAULT':'SUPPLY PRESENT'}</div>${btn('inspect',inspection==='panel'?'Show detectors':'Inspect panel','lsub')}`;
+  const status=wire?z.linked+' / '+(n*2):test?z.tested.size+' / '+n+' tested':heads?z.heads.size+' / '+n:cap?(z.eol?'1 / 1':'0 / 1'):'';
+  $('.lside').innerHTML=`<div class="ltitle"><span class="llabel">${caption}</span><b>${status}</b></div><div class="lcontrols">${controls}</div>
+   <div class="lmessage ${f.ok===false?'lbad':z.fire?'lfire':z.removed?'lfault':f.ok?'lok':''}" role="status"><b>${f.title}</b><span>${f.detail}</span></div>
+   ${showAll?btn('overview','Back to terminals','lgo'):go}`;
+  const reset=btn('restart','New circuit','lsub');
+  $('.lfoot').innerHTML=`${setup||study?btn('guided',guided?'✓ Guided':'Try alone','lsub',false,'aria-pressed="'+guided+'"'):wire||cap||heads?btn('undo',icon('undo')+' Undo','lsub',!z.canUndo):reset}
+   ${wire||cap?btn('hint','Hint','lsub',showAll||(wire?z.done(leg):!!z.eol))+btn('overview',showAll?'Close-up':'Whole zone','lsub'):study?btn('kit','Edit kit','lsub'):''}
+   <span class="lspacer"></span><span class="linstruction">${setup?'Drag to rotate · Pinch to zoom':study?'Brown + · Blue − · Detector pair only':test?'Simulated indications':'Training only · '+z.misses+' '+(z.misses===1?'retry':'retries')}</span>
+   ${wire||cap||heads?reset:''}`;
+  $('.wirelab').dataset.step=m;
+  paint();
+ }
+ function animate(kind,i,reverse=false){
+  const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:kind==='cap'?410:970;
+  const start=performance.now();
+  let previous=-1;
+  function frame(){
+   if(disposed)return;
+   const f=duration?clamp((performance.now()-start)/duration,0,1):1;
+   if(previous===f){raf=requestAnimationFrame(frame);return}
+   previous=f;
+   const t=reverse?1-f:f;
+   const close=kind==='head'?Math.min(1,f*4,(1-f)*4):0;
+   state.animation=f<1?{kind,i,t,close:close*close*(3-2*close)}:null;
+   if(f<1){paint();raf=requestAnimationFrame(frame)}else update();
+  }
+  frame();
+ }
+ function pick(p){
+  if(state.animation||state.showAll)return;
+  const {zone:z,leg,mode:m}=state;
+  if(m!=='wire'&&m!=='eol')return;
+  if(m==='wire'&&z.done(leg)||m==='eol'&&z.eol)return;
+  state.feedback=z.pick(leg,p);state.tip=false;
+  if(state.feedback.ok!==null)state.focus=-1;
+  if(state.feedback.ok&&z.eol)animate('cap',leg);
+  else update();
+ }
+ function seat(i){
+  if(state.animation)return;
+  const {zone:z,mode:m}=state;
+  if(m==='heads'){
+   if(z.heads.has(i))return;
+   state.feedback=z.fit(i);
+   if(state.feedback.ok)animate('head',i);
+   return;
+  }
+  if(m!=='test')return;
+  const action=z.removed?'refit':state.action;
+  if(!z.simulate(action,i))return;
+  state.feedback=null;state.blink=true;state.inspection='all';state.view=camera(m);
+  if(action==='refit'||action==='remove'){
+   state.action='smoke';animate('head',i,action==='remove');
+  }else update();
+ }
+ function proceed(){
+  const {mode:m,leg:j,zone:z}=state;
+  if(m==='setup')mode('study',0);
+  else if(m==='study')mode('wire',0);
+  else if(m==='wire'&&z.done(j))mode(j===z.count-1?'eol':'wire',j+1);
+  else if(m==='eol'&&z.eol)mode('heads');
+  else if(m==='heads'&&z.heads.size===z.count)mode('test');
+ }
+ function click(e){
+  const el=e.target.closest('button,[data-head]');if(!el||el.disabled||state.animation)return;
+  if(el.dataset.port&&e.detail===0)return pick(geo.targets.find(q=>q.id===el.dataset.port).p);
+  if(el.dataset.head&&e.detail===0)return seat(Number(el.dataset.head));
+  const k=el.dataset.lab;
+  if(!k)return;
+  const {zone:z,leg:j,mode:m}=state;
+  if(k==='leave'){location.hash='#home';return}
+  if(k==='docs'){dialog.showModal();return}
+  if(k==='close'){dialog.close();return}
+  if(k==='next')proceed();
+  if(k==='more'||k==='less')state.zone=trainingZone(z.count+(k==='more'?1:-1));
+  if(k==='guided')state.guided=!state.guided;
+  if(k==='kit'||k==='restart'){
+   if(k==='restart'&&!state.confirm){
+    state.confirm=true;$('.lref').insertAdjacentHTML('afterend',`<dialog class="lref lconfirm"><h3>Start a new circuit?</h3><p>This clears the current practice board.</p><header>${btn('cancel','Keep going','lsub')}${btn('confirm','Clear board','lgo')}</header></dialog>`);
+    const d=$('.lconfirm');d.onclose=()=>{state.confirm=false;d.remove()};d.showModal();return;
+   }
+   mode('setup',0);
+  }
+  if(k==='cancel'||k==='confirm'){
+   $('.lconfirm').close();if(k==='cancel')return;
+   state.zone=trainingZone(z.count);mode('setup',0);
+  }
+  if(k==='fit')state.view=camera(m);
+  if(k==='plus'||k==='minus')zoomBy(k==='plus'?1.28:1/1.28);
+  if(k==='overview'){
+   state.showAll=!state.showAll;state.view=camera(m);z.clear();state.feedback=null;
+  }
+  if(k==='hint'){state.tip=true;state.feedback=null;state.focus=-1}
+  if(k.startsWith('line')){
+   const i=Number(k.at(-1));state.focus=state.focus===i?-1:i;state.tip=false;
+   state.feedback=null;z.clear();
+  }
+  if(k==='undo'){
+   const item=z.undo();state.feedback=null;state.focus=-1;state.tip=false;state.showAll=false;
+   if(item?.leg!=null)mode('wire',item.leg);
+   if(item?.eol)mode('eol',z.count);
+   if(item?.head)mode('heads');
+  }
+  if(k.startsWith('seat'))return seat(Number(k.slice(4)));
+  if(k==='inspect'){
+   state.inspection=state.inspection==='all'?'panel':'all';state.view=camera(m);
+  }
+  if(k==='refit')return seat(z.removed);
+  if(k==='reset'){z.simulate('reset',z.fire);state.inspection='all';state.view=camera(m)}
+  if(k==='remove'){state.action=state.action==='smoke'?'remove':'smoke';state.inspection='all';state.view=camera(m)}
+  update();
+ }
+ function zoomBy(delta){
+  const v=state.view;
+  v.zoom=clamp(v.zoom*delta,1,3.35);if(v.zoom===1)v.dx=v.dy=0;
+ }
+ const pointer=e=>{const r=stage.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+ function nearest(x,y){
+  return geo.targets.map(q=>({q,d:Math.hypot(q.x-x,q.y-y)})).filter(q=>q.d<=Math.max(14,q.q.r*1.4)).sort((a,b)=>a.d-b.d)[0]?.q;
+ }
+ const line=$('.ldrag path'),fingers=new Map();
+ const span=()=>{const [[x,y],[u,v]]=[...fingers.values()];return Math.hypot(u-x,v-y)||1};
+ stage.onpointerdown=e=>{
+  if(!geo||state.animation||e.target.closest('.lcamera')||e.button!==0)return;
+  const [x,y]=pointer(e);fingers.set(e.pointerId,[x,y]);
+  stage.setPointerCapture(e.pointerId);
+  if(fingers.size>=2){gesture={pinch:span(),zoom:state.view.zoom};line.removeAttribute('d');return}
+  const id=Number(e.target.closest('[data-head]')?.dataset.head)||0;
+  gesture={x,y,from:nearest(x,y),id,v:{...state.view}};
+ };
+ stage.onpointermove=e=>{
+  if(!gesture||!fingers.has(e.pointerId))return;
+  const [x,y]=pointer(e);fingers.set(e.pointerId,[x,y]);
+  if(gesture.pinch){
+   if(fingers.size===2){state.view.zoom=clamp(gesture.zoom*span()/gesture.pinch,1,3.35);paint()}
+   return;
+  }
+  const {from,v}=gesture,dx=x-gesture.x,dy=y-gesture.y;
+  if(!gesture.moved&&Math.hypot(dx,dy)<6)return;
+  gesture.moved=true;
+  if(from){
+   const k=from.p[1];
+   const conductor=/^(plus|twoPlus|in2?|out2?)$/.test(k)?0:/^(minus|twoMinus|com2?)$/.test(k)?1:-1;
+   line.style.stroke=state.mode==='wire'&&conductor>=0?colour[conductor]:'';
+   const end=nearest(x,y);
+   line.setAttribute('d',`M${from.x} ${from.y} Q${(from.x+x)/2} ${(from.y+y)/2+25} ${end?.x??x} ${end?.y??y}`);return;
+  }
+  if(v.zoom>1.01){
+   state.view.dx=v.dx-dx/geo.scale;state.view.dy=v.dy-dy/geo.scale;
+  }else{
+   state.view.yaw=clamp(v.yaw+dx*.004,-.5,.5);
+   state.view.pitch=clamp(v.pitch-dy*.005,0,.88);
+  }
+  paint();
+ };
+ stage.onpointerup=e=>{
+  if(!fingers.delete(e.pointerId)||!gesture)return;
+  const g=gesture;if(!fingers.size)gesture=null;
+  line.removeAttribute('d');if(g.pinch||state.animation)return;
+  if(g.moved&&g.from){
+   const end=nearest(...pointer(e));
+   if(!end||end.id===g.from.id)return;
+   const {zone:z,leg}=state;z.clear();
+   const res=z.pick(leg,g.from.p);
+   if(z.first)pick(end.p);else{state.feedback=res;update()}
+  }else if(!g.moved){
+   if(g.from)pick(g.from.p);else if(g.id)seat(g.id);
+  }
+ };
+ stage.onpointercancel=()=>{gesture=null;line.removeAttribute('d');fingers.clear()};
+ stage.onwheel=e=>{e.preventDefault();zoomBy(e.deltaY<0?1.13:1/1.13);paint()};
+ root.addEventListener('click',click);
+ const resize=new ResizeObserver(paint);resize.observe(stage);
+ blinkTimer=setInterval(()=>{if(state.zone.removed&&!state.animation){state.blink=!state.blink;paint()}},540);
+ update();
+ return ()=>{disposed=true;clearInterval(blinkTimer);cancelAnimationFrame(raf);resize.disconnect();root.removeEventListener('click',click);renderer.dispose()};
+}
