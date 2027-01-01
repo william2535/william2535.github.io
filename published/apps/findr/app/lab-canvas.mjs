@@ -1,5 +1,6 @@
 // Small software renderer for devices without WebGL 2. The same 3D parts,
 // terminal projections, depth ordering and pointer targets work in either mode.
+import {woodTexture,boardSpan,isWood} from './lab-surface.mjs';
 import {geometry} from './lab-mesh.mjs';
 
 export function canvas3D(canvas){
@@ -12,7 +13,8 @@ export function canvas3D(canvas){
  function draw(items,view){
   const w=view.displayWidth??canvas.clientWidth,h=view.displayHeight??canvas.clientHeight;
   if(!w||!h)return;
-  const {x=0,y=0,width,height,yaw=0,pitch=.4}=view;
+  const wood=isWood(canvas);
+  const {x=0,y=0,width,height,yaw=0,pitch=.4}=wood&&!view.allowTilt?{...view,yaw:0,pitch:0}:view;
   const scale=Math.min(w/width,h/height);
   // Bound work and memory on phones. Supersample smaller boards for fine labels.
   const d=Math.min(2,Math.sqrt(1140000/(w*h))),s=scale*d;
@@ -47,7 +49,8 @@ export function canvas3D(canvas){
      corners[q+2]=b*sp+z*cp;
      const normal=v[p+3]*ct-v[p+5]*st;
      const nx=normal*co-v[p+4]*si,ny=normal*si+v[p+4]*co,nz=v[p+3]*st+v[p+5]*ct;
-     const light=Math.max(0,nz*.865-.31*nx-.405*ny);
+     const raw=nz*.865-.31*nx-.405*ny;
+     const light=cs*cp<0?Math.abs(raw):Math.max(0,raw);
      const reflection=Math.max(0,nz*.968-.15*nx-.2*ny);
      corners[q+3]=.58+.435*light+.08*Math.pow(reflection,18)+finish*.15;
      corners[q+4]=v[p];corners[q+5]=v[p+1];corners[q+6]=c;
@@ -77,7 +80,7 @@ export function canvas3D(canvas){
      }
     }
    }
-   for(const l of labels){
+   if(cs*cp>.07)for(const l of labels){
     if(l.x<left||l.x>right||l.y<top||l.y>bottom||l.h*k*s<2)continue;
     const u=l.x*ct-l.z*st,h=oz+k*(l.x*st+l.z*ct);
     const a=X+k*(u*co-l.y*si),b=Y+k*(u*si+l.y*co),z=cs*h-sn*a;
@@ -87,11 +90,28 @@ export function canvas3D(canvas){
   const off=Math.ceil(d*7),offset=off*(2*W+1);
   for(let j=0;j<depth.length-offset;j++)if(depth[j]>-1e6&&j%W+off<W)shadow[j+offset]=1;
   const grid=Math.max(15,Math.round(29*d));
+  const surface=wood?woodTexture():null;
+  const unit=wood?surface.size/boardSpan:0;
+  const back=cs*cp<=0;
+  // Invert the camera transform on the z=-1 mounting plane. The grain
+  // moves with the workpiece, including during scripted test animations.
+  const step=1/(s*cs),slope=sn*sp/cp;
+  const start=(sn-W*.5/s)/cs;
   for(let j=0;j<H;j++){
    for(let i=0;i<W;i++){
     const l=j*W+i;
     if(depth[l]>-1e6)continue;
-    const shade=(i%grid===0||j%grid===0?5:0)-(shadow[l]?12:0);
+    if(wood&&!back){
+     const dx=start+i*step;
+     const X=x+dx,Y=y+((j-H*.5)/s-sp*cs)/cp-dx*slope;
+     const k=(Math.floor(unit*X)&(surface.size-1))+(Math.floor(unit*Y)&(surface.size-1))*surface.size;
+     const dim=(shadow[l]?.55:1)*(1-.14*Math.min(1,(X*X+Y*Y)/300000));
+     const q=k*4,a=l*4;
+     B[a]=surface.pixels[q]*dim;B[a+1]=surface.pixels[q+1]*dim;
+     B[a+2]=surface.pixels[q+2]*dim;B[a+3]=255;
+     continue;
+    }
+    const shade=back?-5:(i%grid===0||j%grid===0?5:0)-(shadow[l]?12:0);
     B[l*4]=22+shade;B[l*4+1]=30+shade;B[l*4+2]=38+shade;B[l*4+3]=255;
    }
   }

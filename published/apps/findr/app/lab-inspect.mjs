@@ -1,3 +1,4 @@
+import {boardControls,dragPans,isWood,panDelta} from './lab-surface.mjs';
 import {mx,mx2} from './lab-minerva-inspect.mjs';
 import {duonet,twinflex} from './lab-fike-inspect.mjs';
 import {pearl,morley} from './lab-inspect-models.mjs';
@@ -10,9 +11,10 @@ export function inspectCabinet(root,model){
  root.innerHTML=`<canvas aria-label="3D cabinet"></canvas>
   <div><button data-cover="lid">Remove cover</button>
   <button data-cover="minus" aria-label="Zoom out">−</button><button data-cover="plus" aria-label="Zoom in">+</button><button data-cover="fit">Fit view</button></div>
-  <p>Illustrative interior · Drag to rotate or pan when zoomed.<br><a href="${url}" target="_blank" rel="noopener">${source} ↗</a></p>`;
+  <p>Illustrative interior · <span data-instruction></span><br><a href="${url}" target="_blank" rel="noopener">${source} ↗</a></p>`;
  const canvas=root.querySelector('canvas'),button=root.querySelector('[data-cover=lid]');
  const gl=view3D(canvas);
+ const releaseBoard=boardControls(root);
  gl.mesh('back',model.panel);gl.mesh('cover',model.lid);
  const home=()=>({yaw:-.14,pitch:.32,x:0,y:-12,zoom:1});
  let cam=home(),open=0,gesture,scale;
@@ -49,15 +51,21 @@ export function inspectCabinet(root,model){
  canvas.onpointermove=e=>{
   if(!gesture||gesture.id!==e.pointerId)return;
   const {x,y,start}=gesture,dx=e.clientX-x,dy=e.clientY-y;
-  if(cam.zoom>1){
-   cam.x=clamp(start.x-dx/scale,-width/2,width/2);
-   cam.y=clamp(start.y-dy/scale,-height/2,height/2);
+  if(dragPans(root)){
+   const [u,v]=panDelta(root,start,dx,dy,scale);
+   cam.x=clamp(start.x-u,-width/2,width/2);
+   cam.y=clamp(start.y-v,-height/2,height/2);
   }else{
-   cam.yaw=clamp(start.yaw+dx*.005,-.63,.63);cam.pitch=clamp(start.pitch-dy*.005,0,1);
+   cam.yaw=start.yaw+dx*.008;cam.pitch=start.pitch-dy*.008;
   }
   draw();
  };
  canvas.onlostpointercapture=()=>{gesture=null};
- const resize=new ResizeObserver(draw);resize.observe(canvas);draw();
- return ()=>{lid.dispose();resize.disconnect();root.onclick=null;gl.dispose()};
+ function boardChange(){
+  root.querySelector('[data-instruction]').textContent=isWood(root)?'Drag to pan the board.':'Drag to rotate 360°. Use the arrows to pan.';
+  draw();
+ }
+ root.addEventListener('boardchange',boardChange);
+ const resize=new ResizeObserver(draw);resize.observe(canvas);boardChange();
+ return ()=>{root.removeEventListener('boardchange',boardChange);releaseBoard();lid.dispose();resize.disconnect();root.onclick=null;gl.dispose()};
 }

@@ -1,3 +1,4 @@
+import {woodTexture,boardSpan,isWood} from './lab-surface.mjs';
 import {canvas3D} from './lab-canvas.mjs';
 import {geometry,labelAtlas} from './lab-mesh.mjs';
 const vert=`#version 300 es
@@ -40,6 +41,7 @@ uniform vec4 clipBox;
 uniform bool shadowPass;
 uniform float material;
 uniform sampler2D labels;
+uniform sampler2D board;
 uniform sampler2DShadow depthMap;
 uniform vec4 cam;
 uniform float texel;
@@ -54,6 +56,7 @@ float occlusion(vec3 sc,float bias){
 }
 void main(){
  if(any(lessThan(local,clipBox.xy))||any(greaterThan(local,clipBox.zw)))discard;
+ if(clipBox.x>-3999.&&p.z < -1.)discard;
  if(shadowPass){outColour=vec4(1.);return;}
  if(c.z<0.){
   vec4 a=texture(labels,c.xy);
@@ -65,7 +68,12 @@ void main(){
  if(dot(N,V)<0.)N=-N;
  vec3 L=normalize(vec3(-.34,-.49,1.));
  float lambert=max(0.,dot(N,L));
- float s=occlusion(shadow,.00038+.00048*(1.-lambert));
+ float s=cam.x*cam.z>0.?occlusion(shadow,.00038+.00048*(1.-lambert)):1.;
+ if(material < -1.5){
+   vec3 wood=texture(board,p.xy/${boardSpan}.0).rgb;
+   float vignette=smoothstep(95.,610.,length(p.xy));
+   outColour=vec4(wood*(1.-.14*vignette)*mix(.46,1.,s),1.);return;
+ }
  if(material<0.){
    vec2 g=abs(fract(p.xy/10.+.5)-.5)*10.;
    vec2 fw=max(fwidth(p.xy),vec2(.005));
@@ -100,7 +108,7 @@ export function view3D(canvas){
  gl.linkProgram(program);
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);
- const uni=Object.fromEntries('cam clipBox model viewport light rot labels depthMap shadowPass material texel'.split(' ').map(k=>[k,gl.getUniformLocation(program,k)]));
+ const uni=Object.fromEntries('cam clipBox model viewport light rot labels depthMap shadowPass material texel board'.split(' ').map(k=>[k,gl.getUniformLocation(program,k)]));
  const shadow=gl.createTexture(),fbo=gl.createFramebuffer(),size=1536;
  const bind=t=>gl.bindTexture(gl.TEXTURE_2D,t);
  function texture(t,mode=gl.LINEAR){
@@ -120,6 +128,19 @@ export function view3D(canvas){
  const dummy=gl.createTexture();texture(dummy);
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));
  gl.uniform1i(uni.labels,0);gl.uniform1i(uni.depthMap,1);gl.uniform1f(uni.texel,1/size);
+ // The material texture is independent of both label atlases and shadows.
+ let board;
+ function bindBoard(){
+  if(board)return;
+  const {size:side,pixels}=woodTexture();
+  gl.activeTexture(gl.TEXTURE2);
+  board=gl.createTexture();texture(board,gl.LINEAR_MIPMAP_LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,side,side,0,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+  for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.REPEAT);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.uniform1i(uni.board,2);
+  gl.activeTexture(gl.TEXTURE0);
+ }
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
  gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
  const parts=new Map();
@@ -151,21 +172,24 @@ export function view3D(canvas){
   const w=cam.displayWidth??canvas.clientWidth,h=cam.displayHeight??canvas.clientHeight;if(!w||!h)return;
   const d=Math.min(devicePixelRatio||1,2.5),W=Math.round(w*d),H=Math.round(h*d);
   if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
-  const {yaw=0,pitch=.4,x=0,y=0,width,height}=cam;
+  const wood=isWood(canvas);
+  if(wood)bindBoard();
+  const {yaw=0,pitch=.4,x=0,y=0,width,height}=wood&&!cam.allowTilt?{...cam,yaw:0,pitch:0}:cam;
   const scale=Math.min(w/width,h/height),cs=Math.cos(yaw),sn=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
   const span=Math.max(width,height)*1.25;
   gl.uniform4f(uni.cam,cs,sn,cp,sp);gl.uniform4f(uni.viewport,x,y,2*scale/w,2*scale/h);
   gl.uniform4f(uni.light,x,y,1/span,1/span);
   function scene(shadowPass){
    gl.uniform1i(uni.shadowPass,shadowPass?1:0);
-   for(const item of shadowPass?items:[{key:'floor',finish:-1},...items]){
+   // Viewed from behind, the dark workspace has no opaque floor.
+   for(const item of shadowPass||cs*cp<=0?items:[{key:'floor',finish:wood?-2:-1},...items]){
     const {key,x=0,y=0,z=0,scale=1,angle=0,tilt=0,clip=full,finish=0}=item;
     const part=parts.get(key);
     if(!part)throw Error('Unknown part '+key);
     gl.uniform4f(uni.model,x,y,z,scale);gl.uniform4f(uni.rot,Math.cos(angle),Math.sin(angle),Math.cos(tilt),Math.sin(tilt));
     gl.uniform4fv(uni.clipBox,clip);gl.uniform1f(uni.material,finish);
     emit(part);
-    if(!shadowPass&&part.print){
+    if(!shadowPass&&cs*cp>.07&&part.print){
      gl.enable(gl.BLEND);bind(part.texture);emit(part.print);gl.disable(gl.BLEND);
     }
    }
@@ -178,7 +202,7 @@ export function view3D(canvas){
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);lastLight=lightKey;
   }
   gl.activeTexture(gl.TEXTURE1);bind(shadow);gl.activeTexture(gl.TEXTURE0);bind(dummy);
-  gl.viewport(0,0,W,H);gl.clearColor(.04,.05,.06,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.viewport(0,0,W,H);gl.clearColor(.068,.095,.112,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   scene(false);
   gl.bindVertexArray(null);
   function project([X,Y,Z=0]){
@@ -192,6 +216,7 @@ export function view3D(canvas){
    for(const p of [part,part.print])if(p){gl.deleteBuffer(p.buf);gl.deleteVertexArray(p.vao)}
    if(part.texture)gl.deleteTexture(part.texture);
   }
+  if(board)gl.deleteTexture(board);
   parts.clear();gl.deleteFramebuffer(fbo);gl.deleteTexture(shadow);gl.deleteTexture(dummy);gl.deleteProgram(program);
  }
  return {mesh,draw,dispose};

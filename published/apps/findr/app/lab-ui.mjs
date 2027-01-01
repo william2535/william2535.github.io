@@ -1,3 +1,5 @@
+import {boardControls,isWood,dragPans,panDelta} from './lab-surface.mjs';
+import {buildController,routeControls,boardLayer,workModes} from './lab-install.mjs';
 import {panelChooser} from './lab-chooser.mjs';
 import {coverMotion} from './lab-cover.mjs';
 import {keyName,mcpName,mcpSource,keys,matchingKey} from './lab-mcp-info.mjs';
@@ -18,7 +20,7 @@ const btn=(id,label,cls='',off=false,attrs='')=>`<button type="button" data-lab=
 const tool=(id,k,label)=>btn(id,icon(k),'lsq',false,`aria-label="${label}" title="${label}"`);
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const colour=leads.map(lead=>lead.index);
-const camera=mode=>({yaw:mode==='setup'?-.13:0,pitch:['setup','heads','test'].includes(mode)?.48:.26,zoom:1,dx:0,dy:0});
+const camera=mode=>({yaw:mode==='setup'?-.075:0,pitch:['setup','place','heads','test'].includes(mode)?.34:.16,zoom:1,dx:0,dy:0});
 const next=(label,disabled=false)=>btn('next',label+icon('next'),'lgo',disabled);
 const info=(title,detail,ok=null)=>({title,detail,ok});
 const num=n=>String(n).padStart(2,'0');
@@ -65,14 +67,16 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  const newZone=devices=>trainingZone(devices.length,kit,devices.indexOf('mcp')+1);
  const example=()=>['mcp','smoke','smoke'];
  const devices=example();
- const state={zone:newZone(devices),devices,selected:1,lidOpen:0,mode:'setup',leg:0,focus:-1,showAll:false,view:camera('setup'),animation:null,
+ const state={kit,covers:new Map(),selectedRun:-1,panel:true,job:null,mounts:null,cursor:null,zone:newZone(devices),devices,selected:0,lidOpen:0,mode:'setup',leg:0,focus:-1,showAll:false,view:camera('setup'),animation:null,
   inspection:'all',blink:true,feedback:null,action:'smoke',guided:true,tip:false};
  const canPlace=i=>state.devices.length>1&&(loop||i!==state.devices.length);
  function place(action){
   const a=state.devices;
   let i=state.selected;
-  if(action==='clear'){a.fill('');i=1}
-  if(action==='example'){a.splice(0,a.length,...example());i=1}
+  const before=a.slice();
+  if(action==='clear'){a.fill('');i=0;state.panel=false}
+  if(action==='add-panel'){state.panel=true;i=Math.max(1,a.indexOf('')+1)}
+  if(action==='example'){state.panel=true;a.splice(0,a.length,...example());i=1}
   if(action==='less'&&a.length>1){
    a.pop();i=Math.min(a.length,i);
    if(!canPlace(a.length)&&a.at(-1)==='mcp')a[a.length-1]='smoke';
@@ -80,6 +84,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   if(action==='more'&&a.length<4){a.push('smoke');i=a.length}
   if(action.startsWith('slot'))i=Number(action.slice(4));
   if(action==='add-smoke'||action==='add-mcp'){
+   if(i===0)i=Math.max(1,a.indexOf('')+1);
    if(action==='add-mcp'){
     if(!canPlace(i))return;
     const old=a.indexOf('mcp');
@@ -89,6 +94,12 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    const next=a.indexOf('');
    i=next<0?i%a.length+1:next+1;
   }
+  before.forEach((device,j)=>{
+   if(device!==a[j]||action==='example'){
+    lifts.get(j+1)?.dispose();lifts.delete(j+1);state.covers.delete(j+1);
+   }
+  });
+  state.job=state.mounts=null;
   state.selected=i;state.zone=newZone(a);state.inspection='all';state.feedback=null;
  }
  root.innerHTML=`<section class="wirelab" aria-label="Wiring Lab">
@@ -124,17 +135,74 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  const vapour=smokeLayer(stage,kit.gent);
  let geo,gesture,raf,disposed=false,blinkTimer;
  const wrap=$('.wirelab'),lidButton=$('[data-lab=lid]'),detailButton=$('[data-lab=panel-view]');
+ const controller=buildController(state,()=>geo,mode,update,animate);
+ const surface=boardControls(wrap);
+ state.wood=isWood(wrap);
+ function changeBoard(){
+  state.wood=isWood(wrap);
+  state.view=camera(state.mode);
+  if(state.animation&&state.resume){
+   cancelAnimationFrame(raf);state.animation=null;
+  }
+  if(state.animation?.kind==='strip'||state.animation?.kind==='zoom'){
+   cancelAnimationFrame(raf);state.animation=null;
+  }
+  // A change of surface can pause first fix, even in the middle of
+  // drawing a run. Keep the same circuit and all completed connections.
+  if(!state.wood&&['fix','clips','strip'].includes(state.mode)){
+   state.resume={key:state.mode,run:state.selectedRun};
+   controller.resumeWiring();
+  }else if(state.wood&&state.resume){
+   state.afterFix={key:state.mode,leg:state.leg};
+   controller.stage(state.resume.key);
+   state.selectedRun=state.resume.run;
+   state.resume=null;
+  }else if(state.wood&&!state.job&&state.mode==='terminate'&&!state.zone.linked){
+   controller.startInstall();
+  }
+  update();
+ }
+ wrap.addEventListener('boardchange',changeBoard);
+ const lifts=new Map();
+ function resetCovers(){
+  for(const lift of lifts.values())lift.dispose();
+  lifts.clear();state.covers.clear();
+ }
+ function selectedDevice(){
+  return state.inspection==='all'&&['setup','place'].includes(state.mode)?state.selected:0;
+ }
+ function coverLabel(){
+  const i=selectedDevice(),t=i?lifts.get(i)?.open:lid.open;
+  lidButton.textContent=t?'Refit cover':'Remove cover';
+  lidButton.disabled=i?!state.devices[i-1]:!state.panel;
+  lidButton.title=(t?'Refit ':'Remove ')+(i?(i===state.zone.mcp?'call point ':'detector ')+num(i):kit.short)+' cover';
+  wrap.dataset.coverTarget=String(i);
+ }
+ function toggleCover(){
+  const i=selectedDevice();
+  if(!i)return lid.set(!lid.open,true);
+  if(!state.devices[i-1])return;
+  if(!lifts.has(i))lifts.set(i,coverMotion(value=>{
+   state.covers.set(i,value);coverLabel();paint();
+  }));
+  const lift=lifts.get(i);
+  lift.set(!lift.open,true);
+ }
  const lid=coverMotion(value=>{
   state.lidOpen=value;
   wrap.dataset.lid=value===Number(lid.open)?lid.open?'open':'closed':lid.open?'opening':'closing';
-  lidButton.textContent=lid.open?'Refit cover':'Remove cover';
+  coverLabel();
   if(geo)paint();
  });
  wrap.dataset.lid='closed';
  function mode(key,leg=state.leg){
+  if(key!=='setup'&&key!=='place')resetCovers();
+  if(key==='setup')state.selected=0;
   state.mode=key;state.zone.clear();state.leg=leg;state.view=camera(key);
   Object.assign(state,{focus:-1,tip:false,feedback:null,inspection:'all',showAll:false,action:'smoke',blink:true});
-  lid.set(key!=='setup'&&key!=='test');
+  state.cursor=null;state.selectedRun=-1;
+  if(key==='setup'||key==='place'){state.job=state.mounts=state.resume=state.afterFix=null}
+  lid.set(!['setup','place','test'].includes(key));
  }
  function expected(line){
   const z=state.zone;
@@ -152,36 +220,44 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   const {zone:z,mode:m,leg,focus,tip}=state;
   const ref=(focus>=0||tip)&&['wire','eol'].includes(m)?expected(focus>=0?focus:z.links[leg]?.[0]?1:0):[];
   const linked=new Map();
+  if(m==='detail')for(const line of [0,1]){
+   const pair=linkEnds(kit,z.count,leg,line,z.mcp);
+   if(line&&leg)pair[0][1]='com2';
+   pair.forEach(p=>linked.set(pairId(p),colour[line]));
+  }
   z.links.forEach(pair=>pair.forEach((pts,i)=>pts?.forEach(p=>linked.set(pairId(p),colour[i]))));
   z.eol?.forEach((p,i)=>linked.set(pairId(p),sigma?(i?'#b4bfcd':'#ed98b8'):'#ffcd48'));
   const active=document.activeElement?.dataset.port;
-  targets.innerHTML=geo.targets.map(({id,p,x,y,r})=>{
+  targets.innerHTML=(m==='detail'?[]:geo.targets).map(({id,p,x,y,r})=>{
    const selected=z.first&&id===pairId(z.first);
    const hinted=ref.some((q,i)=>pairId(q)===id&&(!sigma||m!=='eol'||i===Number(!!z.first)));
    const tint=selected?'#ffe447':linked.get(id)||(hinted?(m==='eol'?'#ffdc50':colour[focus>=0?focus:z.links[leg]?.[0]?1:0]):'');
    const d=r*2;
    return `<button type="button" class="lpin ${selected||hinted?'lhot':''}" data-port="${id}" aria-label="${pointName(p,kit,z.mcp)}${p[0]!==z.mcp&&p[1].endsWith('2')&&!(loop&&!kit.gent&&p[1]==='com2')?' · second screw':''}" style="left:${x}px;top:${y}px;width:${d}px;height:${d}px;--lc:${tint||'transparent'}"></button>`;
-  }).join('')+geo.tags.map(({i,x,y,tx,ty,r})=>{
-   const call=i&&i===z.mcp,setup=m==='setup',head=i&&z.heads.has(i)&&z.removed!==i;
-   const eligible=i&&(setup||(m==='heads'&&!head)||(m==='test'&&!state.animation&&(!z.removed||i===z.removed)&&!z.fire&&(!call||state.action==='smoke')));
-   const empty=setup&&i&&!state.devices[i-1],selected=setup&&i===state.selected;
-   const tag=!i?kit.short+(loop?' · L1':' · Z1'):empty?'Point '+i:call?'MCP '+num(i):m==='test'||setup?'SD '+num(i):'Base '+i;
+  }).join('')+geo.tags.map(({i,x,y,tx,ty,r,w,h})=>{
+   const call=i&&i===z.mcp,placing=m==='place',head=i&&z.heads.has(i)&&z.removed!==i;
+   const eligible=placing||m==='setup'||i&&((m==='heads'&&!head)||(m==='test'&&!state.animation&&(!z.removed||i===z.removed)&&!z.fire&&(!call||state.action==='smoke')));
+   const empty=placing&&(i?!state.devices[i-1]:!state.panel),selected=(placing||m==='setup')&&i===state.selected;
+   const tag=!i?kit.short+(loop?' · L1':' · Z1'):empty?'Point '+i:call?'MCP '+num(i):'SD '+num(i);
    const checked=i&&((m==='test'&&z.tested.has(i))||(m==='heads'&&head));
    const style=i&&z.fire===i?'lfire':i&&z.removed===i?'lfault':checked?'lok':selected?'lfchoice':'';
    const text=eligible&&m==='heads'?'＋ '+tag:tag;
-   const attr=setup?'data-lab="slot'+i+'"':'data-head="'+i+'"';
-   const label=setup?'Select point '+i:m==='heads'?'Fit '+(call?'call point':'head')+' '+i:call?'Press call point '+i:(z.removed?'Refit':state.action==='smoke'?'Test':'Remove')+' head '+i;
-   const d=2*r*(setup?1.1:1);
-   const button=eligible?`<button type="button" ${attr} aria-label="${label}" class="lheadbtn${selected?' lfselected':''}${empty?' lfempty':''}" style="top:${y}px;left:${x}px;width:${d}px;height:${d}px">${empty?icon('plus'):''}</button>`:'';
-   return button+`<span class="ltag ${style}" ${eligible&&!setup?attr:''} style="left:${tx}px;top:${ty}px">${checked?'✓ ':''}${text}</span>`;
-  }).join('');
+   const attr=placing||m==='setup'?'data-lab="slot'+i+'"':'data-head="'+i+'"';
+   const label=placing||m==='setup'?i?'Select point '+i:'Select panel location':m==='heads'?'Fit '+(call?'call point':'head')+' '+i:call?'Press call point '+i:(z.removed?'Refit':state.action==='smoke'?'Test':'Remove')+' head '+i;
+   const d=2*r;
+   const button=eligible?`<button type="button" ${attr} aria-label="${label}" class="lheadbtn${selected?' lfselected':''}${empty?' lfempty':''}" style="top:${y}px;left:${x}px;width:${placing||m==='setup'?w:d}px;height:${placing||m==='setup'?h:d}px">${empty?icon('plus'):''}</button>`:'';
+   return button+`<span class="ltag ${style}" ${eligible&&!placing&&m!=='setup'?attr:''} style="left:${tx}px;top:${ty}px">${checked?'✓ ':''}${text}</span>`;
+  }).join('')+boardLayer(state,geo);
   if(active)targets.querySelector('[data-port="'+active+'"]')?.focus({preventScroll:true});
  }
  function feedback(){
   const {zone:z,mode:m,leg,focus,guided,showAll,tip}=state;
   if(showAll)return info('Your circuit so far',z.linked+' of '+z.links.length*2+' leads connected. Return to the close-up to carry on.');
   if(state.feedback)return state.feedback;
-  if(m==='setup')return info('Select a point, then a device',!canPlace(state.selected)?'The last base holds the end of line. Choose a smoke detector here.':'Tap a fitted device to swap it or clear the board and build your own.');
+  if(m==='setup')return info('Explore the finished circuit','Tap a numbered cable to see its terminals. Switch to wood for first fix and clipping.');
+  if(m==='detail')return info('Section '+(leg+1)+' · Worked example','Choose brown or blue to follow its path. Return to the full circuit to select another section.');
+  if(m==='place'&&!state.panel&&!state.selected)return info('Place the panel first','Choose the panel in the tray, then add a device at each numbered position.');
+  if(m==='place')return info('Select a point, then a device',!canPlace(state.selected)?'The last base holds the end of line. Choose a smoke detector here.':'Tap a fitted device to swap it or clear the board and build your own.');
   if(z.mcp&&m==='study')return info(focus===1?(kit.gent?'Loop 0V':'Negative return'):focus===0?(loop?'Loop line':'Positive feed'):loop?'Follow Loop 1':'Follow the zone','Trace the pair through the call point and smoke bases'+(loop?' back to the panel.':'. The '+(sigma?'LCMU':'capacitor')+' sits on the final base.'));
   if(kit.gent&&m==='study')return focus===1?info('Loop 0V','Trace both C3 screws on each base.'):
    focus===0?info('Loop line','Start at L1, follow IN4 and OUT5, then return to L2.'):
@@ -221,38 +297,46 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  }
  function update(){
   const {zone:z,mode:m,leg,focus,showAll,guided,inspection}=state;
-  const setup=m==='setup',study=m==='study',wire=m==='wire',cap=m==='eol',heads=m==='heads',test=m==='test';
+  const setup=m==='setup',placing=m==='place',detail=m==='detail',study=m==='study'||detail,work=workModes.includes(m),wire=m==='wire',cap=m==='eol',heads=m==='heads',test=m==='test';
   const applying=state.animation?.kind==='smoke'&&!z.fire;
   const n=z.count,selected=state.selected,placed=state.devices.filter(Boolean).length;
-  const hasLid=setup||study||test||heads||showAll;
+  const install=setup||work||m==='study'?routeControls(state,btn):null;
+  coverLabel();
+  const hasLid=setup||placing&&(state.panel||placed>0)||m==='study'||work||test||heads||showAll;
   wrap.classList.toggle('lfcover',hasLid);
   $('.lcover').hidden=!hasLid||!!state.animation;
-  detailButton.hidden=!setup;
+  detailButton.hidden=!(setup||placing&&state.panel);
   detailButton.textContent=inspection==='panel'?'Full view':'Panel view';
-  const step=loop&&wire&&leg===n?3:['setup','study','wire','eol','heads','test'].indexOf(m);
-  const stageName=wire?subtitle(leg)+'  →  '+subtitle(loop&&leg===n?0:leg+1):cap?'Base '+n+' · End of line':heads?z.mcp?'Fit the devices':'Seat the heads':test?loop?'Test the loop':'Test the zone':study?'Circuit overview':'Build your circuit';
-  const steps=['Kit','Drawing','Wire',loop?'Return':'EOL','Heads','Test'];
+  const steps=[['place','Place'],...(state.wood?[['fix','Route'],['clips','Clips'],['strip','Strip']]:[]),['wire','Wire'],...(!loop?[['eol','EOL']]:[]),['heads','Fit'],['test','Test']];
+  const step=steps.findIndex(([key])=>key===(m==='terminate'?'wire':m));
+  const installTitle=work?install.title:'';
+  const stageName=placing?'Place the panel & devices':work?installTitle:wire||detail?subtitle(leg)+'  →  '+subtitle(loop&&leg===n?0:leg+1):cap?'Base '+n+' · End of line':heads?z.mcp?'Fit the devices':'Seat the heads':test?loop?'Test the loop':'Test the zone':study?'Circuit overview':'Build your circuit';
+
   $('.lsteps').innerHTML=setup?panelChooser:`<div><span class="llabel">${setup?loop?'ADDRESSABLE FIRE':'CONVENTIONAL FIRE':wire?'SECTION '+num(leg+1)+' / '+num(z.links.length):detector.toUpperCase()}</span><h1>${stageName}</h1></div>
-   <div class="lpath">${steps.map((label,j)=>`<span class="${j===step?'lcurrent':j<step?'ldone':''}"><i>${j<step?icon('tick'):j+1}</i>${label}</span>`).join('')}</div>`;
-  const f=feedback(),colourKeys=study||wire;
-  const caption=setup?kit.title:test?'PANEL RESPONSE':cap?'COMPONENT':heads?'DETECTORS':'WIRE INDEX';
-  const go=setup?next('View circuit',placed!==n):study?next('Start wiring'):wire?next(loop&&leg===n?'Fit heads':leg===n-1?loop?'Return to panel':'End of line':'Next base',!z.done(leg)):cap?next('Fit heads',!z.eol):heads?next(loop?'Test loop':'Test zone',z.heads.size!==n):
+   <div class="lpath">${study?'':steps.map(([,label],j)=>`<span class="${j===step?'lcurrent':j<step?'ldone':''}"><i>${j<step?icon('tick'):j+1}</i>${label}</span>`).join('')}</div>`;
+  const f=work?install.f:feedback(),colourKeys=study||wire;
+  const caption=setup||placing?kit.title:work?'CABLE SECTIONS':test?'PANEL RESPONSE':cap?'COMPONENT':heads?'DETECTORS':'WIRE INDEX';
+  const go=setup?next(state.wood?'Place devices':'Start wiring'):placing?next(state.wood?'First fix':'Start wiring',!state.panel||placed!==n):work?install.go:study?next('Back to circuit'):wire?next(z.links.every((_,i)=>z.done(i))?loop?'Fit devices':'End of line':'Next section',!z.done(leg)):cap?next('Fit heads',!z.eol):heads?next(loop?'Test loop':'Test zone',z.heads.size!==n):
    applying?btn('cancel-test','Cancel test','lsub'):z.operated?btn('reset',state.animation?.kind==='key'?'Restoring call point…':'Reset panel','lgo',true):z.fire?btn('reset',z.fire===z.mcp?'Reset panel':'Reset simulation','lgo'):z.removed?btn('refit','Refit head','lgo'):btn('remove',state.action==='remove'?'Smoke test':'Remove a head','lgo');
   const tray=$('.lftray');
   const choosingKey=test&&z.operated&&!state.animation;
-  tray.hidden=!setup&&!choosingKey;
+  tray.hidden=!placing&&!choosingKey;
   tray.classList.toggle('lfkeys',!!choosingKey);
-  const tile=(id,art,name,detail,off=false)=>btn('add-'+id,`<img src="./lab-${art}.webp" alt=""><span><b>${name}</b><small>${detail}</small></span>${icon('plus')}`,'lfpick',off,`aria-pressed="${state.devices[selected-1]===id}"`);
-  tray.innerHTML=setup?tile('smoke',kit.sen?'sen':kit.gent?'s4':loop?'xp95':'series65','Smoke',detector)+
+  const tile=(id,art,name,detail,off=false)=>btn('add-'+id,`<img src="./lab-${art}.webp" alt=""><span><b>${name}</b><small>${detail}</small></span>${icon('plus')}`,'lfpick',off,`aria-pressed="${id==='panel'?state.panel:state.devices[selected-1]===id}"`);
+  tray.innerHTML=placing?tile('panel',kit.xfp?'xfp':id,'Panel',kit.short)+tile('smoke',kit.sen?'sen':kit.gent?'s4':loop?'xp95':'series65','Smoke',detector)+
    tile('mcp',kit.gent?'mcp-gent':loop?'mcp-apollo':'mcp-zone','Call point',canPlace(selected)?mcpName(kit):'Last base · EOL',!canPlace(selected)):'';
   if(choosingKey)tray.innerHTML=keys.map(key=>btn('key-'+key.id,`<img src="./lab-key-${key.id}.webp" alt=""><span><b>${key.name}</b><small>${key.key}</small></span>`,'lfpick',false,'aria-label="Use '+key.name+' reset key"')).join('');
   let controls='';
   if(setup){
-   controls=`<div class="lfslots">${state.devices.map((device,i)=>btn('slot'+(i+1),(i+1)+' · '+(!device?'Empty':device==='mcp'?'MCP':'Smoke'),'lsub',false,'aria-pressed="'+(i+1===selected)+'"')).join('')}</div>
-    <div class="lcount"><b>Points</b>${btn('less','−','lsq',n===1,'aria-label="Remove point"')}<strong>${n}</strong>${btn('more','+','lsq',n===4,'aria-label="Add point"')}${placed?btn('clear','Clear','lsub'):btn('example','Example','lsub')}</div>`;
+   controls=`<div class="lfexplain">Tap a section to see its terminals</div>${install.nav}
+     <div class="lfactions">${btn('study','See all wiring','lsub')}${btn('custom',state.wood?'Use this layout':'Place devices','lsub')}</div>`;
+  }else if(placing){
+   controls=`<div class="lfslots">${state.devices.map((device,i)=>btn('slot'+(i+1),(i+1)+' · '+(!device?'Empty':device==='mcp'?'MCP':'Smoke'),'lsub',false,'aria-pressed="'+(i+1===selected)+'"')).join('')}</div>`;
+  }else if(work){
+   controls=install.nav;
   }else if(colourKeys){
    controls=[0,1].map(i=>{
-    const desc=study&&(loop||z.mcp)?linkEnds(kit,z.count,0,i,z.mcp).map(terminal).join(' → '):study?(i?'Panel −  →  L2':'Panel +  →  L1 IN'):(guided||focus===i||z.links[leg][i])?linkEnds(kit,z.count,leg,i,z.mcp).map(terminal).join('  →  '):'Tap for a hint';
+    const desc=study&&(detail||loop||z.mcp)?linkEnds(kit,z.count,detail?leg:0,i,z.mcp).map(terminal).join(' → '):study?(i?'Panel −  →  L2':'Panel +  →  L1 IN'):(guided||focus===i||z.links[leg][i])?linkEnds(kit,z.count,leg,i,z.mcp).map(terminal).join('  →  '):'Tap for a hint';
     return btn('line'+i,`<i style="--line:${colour[i]}">${kit.gent?(i?'0':'L'):i?'−':'+'}</i><span><b>${kit.gent?(i?'Loop 0V':'Loop line'):loop?(i?'Loop negative':'Loop positive'):i?'Negative return':'Positive feed'}</b><small>${leads[i].name} · ${desc}</small></span>${wire&&z.links[leg][i]?icon('tick'):''}`,'lkey '+(focus===i?'lon':''),false,`aria-pressed="${focus===i}"`);
    }).join('');
   }else if(cap){
@@ -261,21 +345,29 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   }else if(heads){
    controls=`<div class="lkit">${icon('smoke')}<div><b>${detector}</b><small>${z.mcp?'Optical heads & call point':'Optical smoke detector'}</small></div></div><div class="lpieces">${Array.from({length:n},(_,i)=>btn('seat'+(i+1),(z.heads.has(i+1)?'✓ ':'+ ')+(i+1===z.mcp?'MCP':i+1),z.heads.has(i+1)?'lplaced':'',z.heads.has(i+1))).join('')}</div>`;
   }else controls=`<div class="lpanel ${z.fire?'lfire':z.removed?'lfault':'lok'}"><i></i>${z.fire?'FIRE':z.removed?'GENERAL FAULT':sigma?'POWER ON':'SUPPLY PRESENT'}</div>${btn('inspect',inspection==='panel'?'Show detectors':'Inspect panel','lsub',applying)}`;
-  const status=setup?'Place at '+selected:wire?z.linked+' / '+(z.links.length*2):test?z.tested.size+' / '+n+' tested':heads?z.heads.size+' / '+n:cap?(z.eol?'1 / 1':'0 / 1'):'';
+  const status=setup?'Example':placing?selected?'Place at '+selected:'Place panel':work?install.status:wire?z.linked+' / '+(z.links.length*2):test?z.tested.size+' / '+n+' tested':heads?z.heads.size+' / '+n:cap?(z.eol?'1 / 1':'0 / 1'):'';
   $('.lside').innerHTML=`<div class="ltitle"><span class="llabel">${caption}</span><b>${status}</b></div><div class="lcontrols">${controls}</div>
    <div class="lmessage ${f.ok===false?'lbad':z.fire?'lfire':z.removed?'lfault':f.ok?'lok':''}" role="status"><b>${f.title}</b><span>${f.detail}</span></div>
    ${showAll?btn('overview','Back to terminals','lgo'):go}`;
   const reset=btn('restart','New circuit','lsub');
   $('.lfoot').innerHTML=`${setup||study?btn('guided',guided?'✓ Guided':'Try alone','lsub',false,'aria-pressed="'+guided+'"'):wire||cap||heads?btn('undo',icon('undo')+' Undo','lsub',!z.canUndo):reset}
    ${wire||cap?btn('hint','Hint','lsub',showAll||(wire?z.done(leg):!!z.eol))+btn('overview',showAll?'Close-up':loop?'Whole loop':'Whole zone','lsub'):study?btn('kit','Edit kit','lsub'):''}
-   <span class="lspacer"></span><span class="linstruction">${setup?'Drag to rotate · Pinch to zoom':study?kit.gent?'Brown line · Blue 0V · Detector pair only':'Brown + · Blue − · Detector pair only':test?'Simulated indications':'Training only · '+z.misses+' '+(z.misses===1?'retry':'retries')}</span>
+   <span class="lspacer"></span><span class="linstruction">${setup?state.wood?'Drag to pan · Pinch to zoom':'Drag to rotate · Pinch to zoom':study?kit.gent?'Brown line · Blue 0V · Detector pair only':'Brown + · Blue − · Detector pair only':test?'Simulated indications':'Training only · '+z.misses+' '+(z.misses===1?'retry':'retries')}</span>
    ${wire||cap||heads?reset:''}`;
-  $('.wirelab').dataset.step=m;
+  if(work)$('.lfoot').innerHTML=install.foot;
+  if(placing){
+   $('.lfoot').innerHTML=btn('back','Back','lsub')+btn('guided',guided?'✓ Guided':'Try alone','lsub',false,'aria-pressed="'+guided+'"')+
+    '<span class="lspacer"></span><div class="lcount"><b>Points</b>'+btn('less','−','lsq',n===1,'aria-label="Remove point"')+'<strong>'+n+'</strong>'+btn('more','+','lsq',n===4,'aria-label="Add point"')+
+    (placed||state.panel?btn('clear','Clear','lsub'):btn('example','Example','lsub'))+'</div>';
+  }
+  if(study)$('.lfoot').innerHTML=btn('back','Full circuit','lsub')+(detail?btn('study','See all wiring','lsub'):'');
+  if(setup)$('.lfoot').insertAdjacentHTML('beforeend','<span class="lfmode">'+(state.wood?'Wood · First fix':'Black · 360°')+'</span>');
+  wrap.dataset.step=m;
   paint();
  }
  function animate(kind,i,reverse=false){
   const smoke=kind==='smoke';
-  const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:smoke?2580:kind==='key'?2660:kind==='press'?1250:kind==='cap'?410:970;
+  const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:kind==='strip'?2250:kind==='zoom'?280:smoke?2580:kind==='key'?2660:kind==='press'?1250:kind==='cap'?410:970;
   const start=performance.now();
   let previous=-1;
   function frame(){
@@ -293,6 +385,13 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
     if(first||alarm||f===1)update();
     else if(held&&geo?.cup&&state.animation.lift===1)vapour(geo.cup,f,!!state.zone.fire);
     else paint();
+    if(f<1)raf=requestAnimationFrame(frame);
+    return;
+   }
+   if(kind==='strip'||kind==='zoom'){
+    state.animation=f<1?{kind,i,t:f,...(kind==='zoom'?state.zoomPoint:{})}:null;
+    if(f===1)controller.finished(kind,i);
+    if(first||f===1)update();else paint();
     if(f<1)raf=requestAnimationFrame(frame);
     return;
    }
@@ -338,9 +437,17 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  }
  function proceed(){
   const {mode:m,leg:j,zone:z}=state;
-  if(m==='setup')mode('study',0);
-  else if(m==='study')mode('wire',0);
-  else if(m==='wire'&&z.done(j))mode(loop?(j===z.count?'heads':'wire'):j===z.count-1?'eol':'wire',j+1);
+  if(m==='setup'){
+   if(state.wood){place('clear');mode('place',0)}
+   else controller.stage('terminate');
+  }else if(m==='place'){
+   if(state.wood)controller.startInstall();
+   else controller.stage('terminate');
+  }else if(m==='detail'||m==='study')mode('setup',0);
+  else if(m==='wire'&&z.done(j)){
+   if(z.links.every((_,i)=>z.done(i)))mode(loop?'heads':'eol',z.count);
+   else controller.stage('terminate');
+  }
   else if(m==='eol'&&z.eol)mode('heads');
   else if(m==='heads'&&z.heads.size===z.count)mode('test');
  }
@@ -353,6 +460,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    if(k!=='cancel-test'&&k!=='reset'&&k!=='inspect')return;
    cancelAnimationFrame(raf);state.animation=null;
   }
+  if(el.dataset.board&&e.detail===0)return controller.hit(el.dataset.board);
   if(el.dataset.port&&e.detail===0)return pick(geo.targets.find(q=>q.id===el.dataset.port).p);
   if(el.dataset.head&&e.detail===0)return seat(Number(el.dataset.head));
   const k=el.dataset.lab;
@@ -361,7 +469,7 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   if(k==='leave'){location.hash='#home';return}
   if(k==='docs'){dialog.showModal();return}
   if(k==='close'){dialog.close();return}
-  if(k==='lid'){lid.set(!lid.open,true);return}
+  if(k==='lid'){toggleCover();return}
   if(k.startsWith('key-')&&z.operated){
    const expected=matchingKey(kit);
    if(k!=='key-'+expected.id){
@@ -370,8 +478,18 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    }
    state.feedback=null;state.inspection='all';state.view=camera(m);return animate('key',z.mcp);
   }
+  if(k.startsWith('section-')||workModes.includes(m)&&['next','draw','strip','undo','guides','cancel-route','unroute','routes','back-clips','edit-layout'].includes(k)&&!(m==='terminate'&&k==='undo')){
+   controller.command(k);update();return;
+  }
+  if(k==='study')mode('study',0);
+  if(k==='custom'){
+   if(state.wood)controller.startInstall();
+   else{place('clear');mode('place',0)}
+  }
+  if(k==='back'){place('example');mode('setup',0)}
   if(k==='next')proceed();
-  if(m==='setup'&&(k.startsWith('slot')||k.startsWith('add-')||['more','less','clear','example'].includes(k)))place(k);
+  if(m==='setup'&&k.startsWith('slot')){state.selected=Number(k.slice(4));state.inspection='all'}
+  if(m==='place'&&(k.startsWith('slot')||k.startsWith('add-')||['more','less','clear','example'].includes(k)))place(k);
   if(k==='guided')state.guided=!state.guided;
   if(k==='kit'||k==='restart'){
    if(k==='restart'&&!state.confirm){
@@ -382,10 +500,11 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   }
   if(k==='cancel'||k==='confirm'){
    $('.lconfirm').close();if(k==='cancel')return;
-   state.zone=newZone(state.devices);mode('setup',0);
+   place('example');mode('setup',0);
   }
   if(k==='fit')state.view=camera(m);
   if(k==='plus'||k==='minus')zoomBy(k==='plus'?1.28:1/1.28);
+  if(k==='overview'&&m==='wire'){controller.stage('terminate');update();return}
   if(k==='overview'){
    state.showAll=!state.showAll;state.view=camera(m);z.clear();state.feedback=null;
   }
@@ -420,15 +539,22 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
  const line=$('.ldrag path'),fingers=new Map();
  const span=()=>{const [[x,y],[u,v]]=[...fingers.values()];return Math.hypot(u-x,v-y)||1};
  stage.onpointerdown=e=>{
-  if(!geo||state.animation||e.target.closest('.lcamera,[data-lab^=slot]')||e.button!==0)return;
+  if(!geo||state.animation||e.target.closest('.lcamera')||e.button!==0)return;
   const [x,y]=pointer(e);fingers.set(e.pointerId,[x,y]);
   stage.setPointerCapture(e.pointerId);
   if(fingers.size>=2){gesture={pinch:span(),zoom:state.view.zoom};line.removeAttribute('d');return}
   const id=Number(e.target.closest('[data-head]')?.dataset.head)||0;
-  gesture={x,y,from:nearest(x,y),id,v:{...state.view}};
+  const action=e.target.closest('[data-board]')?.dataset.board;
+  const slot=e.target.closest('[data-lab^=slot]')?.dataset.lab;
+  gesture={x,y,from:nearest(x,y),action,slot,id,v:{...state.view}};
  };
  stage.onpointermove=e=>{
-  if(!gesture||!fingers.has(e.pointerId))return;
+  if(!gesture||!fingers.has(e.pointerId)){
+   if(!gesture&&state.mode==='fix'&&state.job.draft&&e.pointerType==='mouse'){
+    state.cursor=controller.point(...pointer(e));paint();
+   }
+   return;
+  }
   const [x,y]=pointer(e);fingers.set(e.pointerId,[x,y]);
   if(gesture.pinch){
    if(fingers.size===2){state.view.zoom=clamp(gesture.zoom*span()/gesture.pinch,1,3.35);paint()}
@@ -437,6 +563,11 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   const {from,v}=gesture,dx=x-gesture.x,dy=y-gesture.y;
   if(!gesture.moved&&Math.hypot(dx,dy)<6)return;
   gesture.moved=true;
+  if(state.mode==='fix'&&(gesture.action?.startsWith('socket')||state.job.draft)){
+   if(!state.job.draft)controller.hit(gesture.action);
+   gesture.drawing=true;
+   state.cursor=controller.point(x,y);paint();return;
+  }
   if(from){
    const k=from.p[1];
    const conductor=/^(plus|backPlus|twoPlus|in2?|out2?)$/.test(k)?0:/^(minus|backMinus|twoMinus|com2?)$/.test(k)?1:-1;
@@ -444,11 +575,12 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    const end=nearest(x,y);
    line.setAttribute('d',`M${from.x} ${from.y} Q${(from.x+x)/2} ${(from.y+y)/2+25} ${end?.x??x} ${end?.y??y}`);return;
   }
-  if(v.zoom>1.01){
-   state.view.dx=v.dx-dx/geo.scale;state.view.dy=v.dy-dy/geo.scale;
+  if(dragPans(wrap)){
+   const [du,dv]=panDelta(wrap,v,dx,dy,geo.scale);
+   state.view.dx=v.dx-du;state.view.dy=v.dy-dv;
   }else{
-   state.view.yaw=clamp(v.yaw+dx*.004,-.5,.5);
-   state.view.pitch=clamp(v.pitch-dy*.005,0,.88);
+   state.view.yaw=v.yaw+dx*.011;
+   state.view.pitch=v.pitch-dy*.011;
   }
   paint();
  };
@@ -456,6 +588,15 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
   if(!fingers.delete(e.pointerId)||!gesture)return;
   const g=gesture;if(!fingers.size)gesture=null;
   line.removeAttribute('d');if(g.pinch||state.animation)return;
+  if(g.drawing){
+   const [x,y]=pointer(e);
+   if(!state.job?.draft)return;
+   const {index,reverse}=state.job.draft;
+   const endpoint=state.job.board.legs[index][reverse?'from':'to'];
+   const [u,v]=geo.project([...endpoint,4]);
+   controller.hit(Math.hypot(x-u,y-v)<29?'socket-'+index+'-'+Number(!reverse):null,x,y);
+   return;
+  }
   if(g.moved&&g.from){
    const end=nearest(...pointer(e));
    if(!end||end.id===g.from.id)return;
@@ -463,14 +604,20 @@ export function mountWiringLab(root,id='c-tec-cfp-standard'){
    const res=z.pick(leg,g.from.p);
    if(z.first)pick(end.p);else{state.feedback=res;update()}
   }else if(!g.moved){
-   if(g.from)pick(g.from.p);else if(g.id)seat(g.id);
+   if(g.slot){
+    if(state.mode==='place')place(g.slot);
+    else if(state.mode==='setup')state.selected=Number(g.slot.slice(4));
+    update();
+   }else if(g.from)pick(g.from.p);else if(g.id)seat(g.id);
+   else controller.hit(g.action,...pointer(e));
   }
  };
- stage.onpointercancel=()=>{gesture=null;line.removeAttribute('d');fingers.clear()};
+ stage.onpointercancel=()=>{gesture=null;state.cursor=null;line.removeAttribute('d');fingers.clear()};
+ stage.onpointerleave=()=>{if(!gesture&&state.cursor){state.cursor=null;paint()}};
  stage.onwheel=e=>{e.preventDefault();if(state.animation)return;zoomBy(e.deltaY<0?1.13:1/1.13);paint()};
  root.addEventListener('click',click);
  const resize=new ResizeObserver(paint);resize.observe(stage);
  blinkTimer=setInterval(()=>{if(state.zone.removed&&!state.animation){state.blink=!state.blink;paint()}},540);
  update();
- return ()=>{disposed=true;lid.dispose();clearInterval(blinkTimer);cancelAnimationFrame(raf);vapour(null);resize.disconnect();root.removeEventListener('click',click);renderer.dispose()};
+ return ()=>{disposed=true;wrap.removeEventListener('boardchange',changeBoard);surface();resetCovers();lid.dispose();clearInterval(blinkTimer);cancelAnimationFrame(raf);vapour(null);resize.disconnect();root.removeEventListener('click',click);renderer.dispose()};
 }

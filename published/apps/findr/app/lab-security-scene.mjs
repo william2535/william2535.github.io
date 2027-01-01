@@ -25,7 +25,7 @@ export function makeSecurityScene(canvas,kit){
  const gl=view3D(canvas),id=kit.id;
  gl.mesh('board',kit.panel);gl.mesh('lid',m=>kit.lid(m,'normal'));
  const pinsFor=type=>type==='keypad'?keypadPins(id):devicePins[type];
- function render({z,view,overview,inspection,animation,lidOpen=z.stage==='wire'?1:0}){
+ function render({z,view,overview,inspection,animation,lidOpen=z.stage==='wire'?1:0,detectorOpen=[]}){
   const {stage,leg,devices,links}=z;
   const items=[],ports=[],spares=[],targets=[],anchors=[];
   function put(key,x=0,y=0,scale=1,props={}){
@@ -56,6 +56,15 @@ export function makeSecurityScene(canvas,kit){
    if(!opened||a?.kind==='cover'){
     const face=t+':'+status;
     gl.mesh(face,m=>cover(m,t,status,id));
+    if(setup&&detectorOpen[i]){
+     // Use the cabinet's lift and tilt, carrying the detached face
+     // outwards so the selected device is uncovered first.
+     const side=portrait&&!i?1:-1;
+     const place=(key,u,v,z,k,rot)=>put(key,x+(u-x)*side,v,k,
+      {z,angle:side*rot.angle,tilt:side*rot.tilt});
+     placeLid(place,face,obj,66,110,detectorOpen[i]);
+     return obj;
+    }
     const away=a?.kind==='cover'?(opened?a.t:1-a.t):0;
     if(away<1)put(face,x+(i?1:-1)*away*88,y+12*away,sc*(1-away*.75),
      {z:props.z+away*68,angle:props.angle+away*.5});

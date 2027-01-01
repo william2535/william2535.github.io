@@ -1,14 +1,18 @@
 import {placeLid} from './lab-cover.mjs';
-import {mcpPinsFor,mcpBase,mcpFront,mcpTail,mcpKey,placeKey,mcpTrim,placeTrim} from './lab-mcp.mjs';
+import {mcpPinsFor,mcpBase,mcpFront,mcpKey,placeKey,mcpTrim,placeTrim} from './lab-mcp.mjs';
 import * as cfp from './lab-cfp.mjs';
 import * as sigma from './lab-sigma.mjs';
 import * as s4 from './lab-s4.mjs';
 import * as xp from './lab-xp95.mjs';
 import * as series from './lab-series65.mjs';
-import {curve,run,tail,panelLead} from './lab-routing.mjs';
+import {curve} from './lab-routing.mjs';
+import {layout} from './lab-first-fix.mjs';
+import {guides} from './lab-fixings.mjs';
+import {addSheath,stripDetail} from './lab-sheath.mjs';
+import {frontLead,pairPath} from './lab-dress.mjs';
 import {view3D} from './lab-gl.mjs';
 import {tester,projectCup} from './lab-smoke.mjs';
-import {pairId,pointsFor,cfpKit,linkEnds} from './lab-zone.mjs';
+import {pairId,cfpKit,linkEnds} from './lab-zone.mjs';
 // This exercise uses the brown and blue detector pair. Keep fire LEDs independent.
 export const leads=[
  {name:'Brown',mesh:'#ac6535',index:'#ce8b57'},
@@ -55,57 +59,58 @@ export function makeScene(canvas,kit=cfpKit){
  function render(state){
   const {zone,mode,leg,focus,view,animation,showAll,blink}=state;
   const {count,mcp}=zone;
-  const preview=mode==='setup',study=mode==='study',fitting=mode==='heads',test=mode==='test';
+  const preview=mode==='setup',placing=mode==='place',study=mode==='study'||mode==='detail',fitting=mode==='heads',test=mode==='test';
   const open=state.lidOpen??(preview||test?0:1);
   const closed=open<.5;
-  const full=showAll||study||preview||test||fitting;
+  const full=showAll||!['wire','eol','detail'].includes(mode);
+  const example=preview||study;
+  const fixed=state.wood&&state.job;
+  const draw=mode==='fix';
+  const board=fixed?.board||layout(kit,count,canvas.clientHeight>canvas.clientWidth*.68,mcp);
+  const paths=example||!fixed?board.legs.map(l=>l.path):fixed?.paths||[];
+  const section=state.selectedRun;
+  const tagsVisible=state.inspection!=='panel';
   const returning=loop&&leg===count;
   const cap=mode==='eol'&&!full;
   const items=[],loc=new Map(),targets=[],tags=[];
   const put=(key,x,y,z=0,scale=1,more={})=>{const item={key,x,y,z,scale,...more};items.push(item);return item};
   const addBase=(i,x,y)=>{
-   if(preview&&!state.devices[i-1]){loc.set(i,{x,y});return}
+   if(placing&&!state.devices[i-1]){loc.set(i,{x,y});return}
    if(i===mcp){loc.set(i,put('mcp-base',x,y));return}
    if(loop&&!kit.gent)gl.mesh('address'+i,m=>base(m,i));
    loc.set(i,put(loop&&!kit.gent?'address'+i:'base',x,y));
   };
-  let width,height,cx=0,cy=-4;
+  let terminalBox,width,height,cx=0,cy=-4;
   const vertical=canvas.clientHeight>canvas.clientWidth*.96;
   if(full){
-   const dx=126;
-   const rack=dx*count;
-   const total=208+rack;
-   const px=vertical?0:102-total/2;
-   const py=vertical?-81:0;
-   loc.set(0,put('panel',px,py,0,.5));
-   const w=loop&&!kit.xfp?(kit.gent?190:220):380,h=topEntry?305:235;
-   placeLid(put,zone.fire?'fire':zone.removed&&blink?'fault':'normal',loc.get(0),w,h,open);
-   for(let i=1;i<=count;i++)addBase(i,vertical?(i-(count+1)*.5)*dx:(208-total/2)+(i-.5)*dx,vertical?72:0);
-   width=vertical?Math.max(282,rack+7):total+12;height=vertical?(topEntry?353:322):(topEntry?215:196);
+   const {x:px,y:py,w,h}=board.devices[0];
+   if(placing&&!state.panel)loc.set(0,{x:px,y:py});
+   else{
+    loc.set(0,put('panel',px,py,0,.5));
+    placeLid(put,zone.fire?'fire':zone.removed&&blink?'fault':'normal',loc.get(0),w*2,h*2,open);
+   }
+   for(let i=1;i<=count;i++)addBase(i,board.devices[i].x,board.devices[i].y);
+   width=board.width;height=board.height;cy=-5;
    if(state.inspection==='panel'){
     width=loop&&!kit.xfp?179:248;height=topEntry?184:164;cx=px;cy=py-9;
    }else if(fitting&&animation?.kind==='head'&&animation.close){
     const o=loc.get(animation.i);const f=animation.close;
     cx=(o.x+8)*f;cy+=f*(o.y-22);width+=(226-width)*f;height+=(174-height)*f;
    }
-   if(loop&&!preview&&state.inspection!=='panel'){
-    const f=1-(fitting?animation?.close||0:0);
-    height+=f*(vertical?85:45);width+=f*(vertical?86:5);cy+=f*(vertical?12:4);
-   }
   }else if(cap){
    addBase(count,0,0);width=150;height=126;cy=-4;
   }else{
-   const x=vertical?0:kit.gent?-70:-66,y=vertical?(kit.gent?-68:-62):0;
-   width=vertical?kit.gent?145:133:kit.gent?278:261;height=vertical?(kit.gent?299:loop?281:245):(kit.gent?163:loop?150:126);
+   const x=vertical?0:-93,y=vertical?-93:0;
+   width=vertical?151:332;height=vertical?332:153;
    if(leg===0||returning){
     const frame=blockView||{scale:2.72,x:68,y:66,z:-54,clip:[-84.2,-83.3,-51.8,-48.9]};
     const {scale,clip}=frame;
-    put('plinth',x,y);
+    terminalBox=put('plinth',x,y);
     loc.set(0,put('panel',x+frame.x*scale,y+frame.y*scale,frame.z,scale,{clip}));
    }else addBase(leg,x,y);
    addBase(returning?count:leg+1,-x,-y);
   }
-  const covered=i=>i===0?closed:zone.heads.has(i)&&zone.removed!==i&&
+  const covered=i=>i===0?closed:preview?(state.covers.get(i)||0)<.5:zone.heads.has(i)&&zone.removed!==i&&
     !(animation?.kind==='head'&&animation.i===i&&animation.t<.55);
   function cable(path,line,tip=false){
    const dim=focus>=0&&line!==focus;
@@ -117,45 +122,55 @@ export function makeScene(canvas,kit=cfpKit){
    });
    put(key,0,0,0,1,{finish:dim?.04:.17});
   }
-  function land(p,line){
-   const i=p[0];
+  function attach(p,line,entry,reverse){
+   const [i,k]=p;
    if(full&&covered(i))return;
-   cable(i&&i===mcp?mcpTail(loc.get(i),p[1],kit):tail(wirePoint(p,loc,full),loc.get(i),!i,topEntry,full),line,true);
+   const box=loc.get(i),call=i!==0&&i===mcp;
+   let pin;
+   if(call){
+    const [x,y,z]=callPins[k];
+    pin=[box.x+x,box.y+y+7,z-2];
+   }else pin=wirePoint(p,loc,full);
+   const path=frontLead({pin,box:!full&&i===0?terminalBox:box,entry,line,panel:i===0,call,top:topEntry,full,reverse});
+   cable(path.reverse(),line,true);
   }
-  if(!preview){
-   for(const [i,o] of loc)if(i&&i!==mcp&&(!full||!covered(i))&&
-    (study||zone.links[i-1].some(Boolean)||zone.links[i]?.some(Boolean)))put('entry',o.x,o.y);
+  if(!cap&&!placing){
    for(let j=0;j<zone.links.length;j++){
     if(!full&&j!==leg)continue;
+    const start=j,end=j===count?0:j+1;
+    let path=paths[j];
+    if(!full){
+     const a=loc.get(start),b=loc.get(end);
+     const edge=(o,d,i)=>{
+      if(!i)o=terminalBox;
+      const radius=!i?48:i===mcp?48:kit.gent?59:50;
+      return [o.x+(vertical?0:radius*d),o.y+(vertical?radius*d:0)];
+     };
+     const d=j===count?-1:1;
+     path=[edge(a,d,start),edge(b,-d,end)];
+    }
+    if(!path)continue;
+    const active=section===j;
+    if(state.wood)addSheath(gl,put,path,{
+     selected:full&&active&&tagsVisible,
+     dim:full&&section>=0&&!active,
+     clips:full&&state.wood?(example?guides(path):state.mounts?.clips[j]):[],
+     strip:!full||!fixed||example||fixed?.stripped[j]?1:0
+    });
+    if(full&&fixed&&!fixed.stripped[j])continue;
     for(const line of [0,1]){
      const pair=linkEnds(kit,count,j,line,mcp);
      if(j&&line)pair[0][1]='com2';
-     const ref=zone.links[j][line]||(study?pair:null);
+     const ref=zone.links[j][line]||(example?pair:null);
+     if(!state.wood&&(ref||full))cable(pairPath(path,line),line);
      if(!ref)continue;
-     const [a,b]=ref.map(p=>loc.get(p[0]));
-     if(!full&&(!j||j===count)){
-      // The return view keeps the panel on the same side as the feed.
-      const [panel,base]=j?[ref[1],ref[0]]:ref;
-      const start=wirePoint(panel,loc);
-      const other=terminals[j?(line?'backPlus':'backMinus'):(line?'plus':'minus')];
-      const left=terminals[panel[1]][0]<other[0];
-      cable(panelLead(start,loc.get(base[0]),left,vertical,topEntry),line,true);
-      land(base,line);
-      continue;
-     }
-     cable(run(a,b,line,{vertical,full,first:j===0,back:j===count,count}),line);
-     for(const p of ref)land(p,line);
+     attach(ref[0],line,path[0],false);
+     attach(ref[1],line,path.at(-1),true);
     }
    }
-  }
-  // Show the incoming pair from the previous station in a close-up.
-  if(!full&&leg>0){
-   const o=loc.get(leg),d=returning?1:-1;
-   const from={x:o.x+(vertical?0:d*117),y:o.y+(vertical?d*116:0)};
-   for(const line of [0,1]){
-    const ref=zone.links[leg-1][line];if(!ref)continue;
-    cable(run(from,o,line,{vertical}),line);
-    land(ref[1],line);
+   if(draw&&fixed?.draft){
+    const path=fixed.preview(state.cursor);
+    if(path)addSheath(gl,put,path,{preview:true});
    }
   }
   if(!loop&&(cap||full)&&(zone.eol||study)&&!preview){
@@ -172,20 +187,27 @@ export function makeScene(canvas,kit=cfpKit){
    });
    put(key,o.x,o.y,lift);put('end',x,y,5+lift);
   }
-  if(full&&(preview||test||fitting)){
+  if(full&&(preview||test||fitting||placing)){
    for(let i=1;i<=count;i++){
     const {x,y}=loc.get(i),anim=animation?.kind==='head'&&animation.i===i;
-    if(preview||zone.heads.has(i)&&zone.removed!==i||anim){
+    const off=preview||placing?state.covers.get(i)||0:0;
+    if(off>=1)continue;
+    if(preview||placing||zone.heads.has(i)&&zone.removed!==i||anim){
      const t=anim?animation.t:1;
      const lift=clamp(1-t/.7,0,1),turn=clamp(1-(t-.64)/.36,0,1);
-     if(preview&&!state.devices[i-1])continue;
+     if(placing&&!state.devices[i-1])continue;
      if(i===mcp){
       const keyed=animation?.kind==='key';
       const pressed=animation?.kind==='press';
       const active=zone.operated&&(!keyed||animation.t<.60)&&(!pressed||animation.t>=.38);
-      const front=put(active?'mcp-active':'mcp-ready',x+lift*15,y-lift*18,lift*65,1,{angle:-.08*lift});
+      const front=off?placeLid(put,'mcp-ready',loc.get(i),96,96,off):put(active?'mcp-active':'mcp-ready',x+lift*15,y-lift*18,lift*65,1,{angle:-.08*lift});
       placeTrim(put,front,kit,keyed?animation.t:0);
       if(keyed)placeKey(put,loc.get(i),kit,animation.t);
+      continue;
+     }
+     if(off){
+      const face=placeLid(put,'head',loc.get(i),105,105,off);
+      face.angle-=.53*Math.max(0,1-off*3);
       continue;
      }
      put(zone.fire===i?'active':'head',x+lift*45,y-lift*18,lift*66,1,{angle:-.53*turn});
@@ -213,12 +235,25 @@ export function makeScene(canvas,kit=cfpKit){
     tool=put('tester',x,y,420*(1-animation.lift));
    }
   }
+  if(animation?.kind==='strip'){
+   const parts=[],insert=(key,x,y,z=0,scale=1,extra={})=>parts.push({key,x,y,z,scale,...extra});
+   stripDetail(gl,insert,animation.t);
+   const detail=gl.draw(parts,{width:200,height:108,x:0,y:0,pitch:.24,yaw:0});
+   return detail&&{...detail,targets:[],tags:[],runs:[],detail:true};
+  }
+  if(animation?.kind==='zoom'){
+   const a=animation.t,f=a*a*(3-2*a);
+   width*=1-.56*f;height*=1-.56*f;
+   cx+=(animation.x-cx)*f;cy+=(animation.y-cy)*f;
+  }
   const visible=state.inspection==='panel'?items.filter(o=>['panel','normal','fault','fire'].includes(o.key)):items;
-  const result=gl.draw(visible,{width:width/view.zoom,height:height/view.zoom,x:cx+view.dx,y:cy+view.dy,yaw,pitch});
+  const result=gl.draw(visible,{width:width/view.zoom,height:height/view.zoom,x:cx+view.dx,y:cy+view.dy,yaw,pitch,allowTilt:smoking});
   if(!result)return;
   const {project,scale}=result;
-  for(const [i,o] of loc){
+  const facing=smoking||state.wood||Math.cos(yaw)*Math.cos(pitch)>.16;
+  if(facing&&animation?.kind!=='zoom')for(const [i,o] of loc){
    if(!full){
+    if(mode==='detail')continue;
     for(const [key,[x,y,z]] of Object.entries(!i?terminals:i===mcp?callPins:seriesPins)){
      const [u,v]=project([o.x+x*o.scale,o.y+y*o.scale,o.z+z*o.scale]);
      const p=[i,key];
@@ -227,12 +262,14 @@ export function makeScene(canvas,kit=cfpKit){
    }else if(state.inspection!=='panel'&&(!fitting||!animation||animation.close<.18||animation.i===i)){
     if(smoking&&animation.i!==i||['key','press'].includes(animation?.kind))continue;
     const [x,y]=project([o.x,o.y,i?i===mcp?26:20:12]);
-    const [tx,ty]=project([o.x,o.y+(i?kit.gent?70:63:topEntry?91:76),0]);
+    const box=board.devices[i];
+    const [tx,ty]=project([o.x,o.y+(i?box.h/2+23:-box.h/2-21),0]);
     const title=i?'Base '+i:kit.short;
-    tags.push({i,x,y,tx,ty:smoking?ty+(22-ty)*close:ty,title,r:scale*(i?46:61)});
+    tags.push({i,x,y,tx,ty:smoking?ty+(22-ty)*close:ty,title,r:scale*(i?46:61),w:box.w*scale,h:box.h*scale});
    }
   }
-  return {targets,tags,scale,cup:tool&&projectCup(project,scale,tool,kit.gent)};
+  const runs=full&&tagsVisible&&facing?paths.map(path=>path?.map(([x,y])=>project([x,y,4]))):[];
+  return {targets,tags,scale,board,project,runs,facing,cup:tool&&projectCup(project,scale,tool,kit.gent)};
  }
  return {render,dispose:gl.dispose};
 }

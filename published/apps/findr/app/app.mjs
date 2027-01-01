@@ -189,7 +189,7 @@ async function enterLab(id,variant){
  const epoch=++labEpoch;
  app.innerHTML='<p>Opening Wiring Lab…</p>';
  try{
-  const {enterFamily}=await import('./lab-directory.mjs?findr_release=wiring-covers');
+  const {enterFamily}=await import('./lab-directory.mjs?findr_release=wiring-board');
   if(epoch===labEpoch)labCleanup=enterFamily(app,id,variant,wiringData.entries);
  }catch(e){
   console.error(e);

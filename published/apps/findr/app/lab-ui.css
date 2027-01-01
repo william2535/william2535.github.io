@@ -1,3 +1,4 @@
+@import url('./lab-surface.css');
 body:has(.wirelab){overflow:hidden}
 .wirelab{--gold:#ffdc36;--quiet:#a9b4c0;--edge:#303942;--green:#62e6b0;position:fixed;inset:0;z-index:9998;isolation:isolate;
  height:100dvh;background:#080b0f;color:#f7f8fb;user-select:none;-webkit-user-select:none;
@@ -196,3 +197,65 @@ body:has(.wirelab){overflow:hidden}
  .wirelab:has(.lfboard) .lfoot{min-height:41px;padding:2px 0}
  .wirelab .lfboard .ltag{font-size:9px;padding:2px 4px}
 }
+
+/* Installation views. Tags stay in screen space as the model spins. */
+.wirelab .lmark,.wirelab .lbend{
+ position:absolute;transform:translate(-50%,-50%);touch-action:none;
+ border-radius:50%;width:25px;height:25px;min-height:0;
+ font:800 13px/1 system-ui;color:var(--gold);background:#151a20;
+ border:1.5px solid #eac943;box-shadow:0 2px 5px #070a0ebb
+}
+.wirelab .lmark:before{content:'';position:absolute;inset:-5px;border-radius:50%}
+.wirelab .lmark.ldone{color:var(--green);border-color:var(--green)}
+.wirelab .lsocket{width:29px;height:29px;border-color:white;color:white}
+.wirelab .lmark:is(.lactive,.lstart){color:#211900;background:var(--gold);border:2px solid #221d0a;box-shadow:0 0 0 2px var(--gold)}
+.wirelab .lmark.lstart{background:var(--green);box-shadow:0 0 0 2px var(--green)}
+.wirelab .lguide{background:#101820c9;border:1.5px dashed #fff;color:white;font-size:19px;width:23px;height:23px}
+.wirelab .lfixed{box-shadow:none;background:none;border:0}
+.wirelab .lbend{width:9px;height:9px;background:#ffdc36;border-color:#392714;pointer-events:none}
+.wirelab .lfexplain,.wirelab .lfmode{font-size:13px;color:var(--quiet);font-weight:550}
+.wirelab .lfactions,.wirelab .lcsections{display:flex;gap:6px}
+.wirelab .lfactions button,.wirelab .lcsections button{flex:1;min-width:0;padding:6px 2px;font-size:13px}
+.wirelab .lcsections i{font:800 13px/1 system-ui;color:var(--gold)}
+.wirelab .lcsections button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#302c1c}
+.wirelab .lcsections:has(span){flex-wrap:wrap}
+.wirelab .lcsections:has(span) button{flex:1 0 46%;font-size:12px;gap:6px}
+.wirelab .lcsections:has(span) i{background:var(--gold);color:#151516;display:grid;place-items:center;border-radius:50%;width:19px;height:19px;font-size:11px}
+.wirelab .lfoot .lcount{border:0;padding:0;gap:6px}
+.wirelab .lfoot .lcount b{font-size:13px;color:#c2ccd7}
+.wirelab .lfoot .lcount strong{min-width:14px;font-size:15px;color:var(--gold)}
+.wirelab .lfoot .lcount .lsq{width:34px;min-height:34px;font-size:16px}
+.wirelab .lfoot .lcount .lsub{min-height:34px;font-size:12px;padding:4px 8px}
+.wirelab .lfboard .lheadbtn{touch-action:none}
+@media(max-width:1100px){
+ .wirelab .lftray:not(.lfkeys) .lfpick svg{display:none}
+ .wirelab:has(.lfboard) .lpath{font-size:0;gap:5px}
+ .wirelab:has(.lfboard) .lpath .lcurrent{font-size:13px}
+}
+@media(max-width:760px){
+ .wirelab .lfmode{font-size:12px;white-space:nowrap}
+ .wirelab .lcsections:has(span){flex-wrap:nowrap;gap:4px}
+ .wirelab .lcsections:has(span) button{flex:1;gap:4px;font-size:11px}
+ .wirelab .lcsections:has(span) i{flex:none;width:16px;height:16px}
+ .wirelab .lcsections:has(button:nth-child(4)) span{display:none}
+ .wirelab .lfactions button,.wirelab .lcsections button{min-height:35px}
+ .wirelab .lftray:not(.lfkeys) .lfpick{gap:4px;padding:4px}
+ .wirelab .lftray:not(.lfkeys) .lfpick img{width:35px;height:35px}
+ .wirelab .lftray:not(.lfkeys) .lfpick small{display:none}
+ .wirelab .lftray:not(.lfkeys) .lfpick b{font-size:12px}
+ .wirelab:has(.lfboard) .lfoot .lcount{gap:4px}
+ .wirelab[data-step=place] .lfboard+.lside .llabel{letter-spacing:0;font-size:13px}
+ .wirelab[data-step=place] .lfoot .lsub{padding-inline:7px}
+ .wirelab .lmark{width:22px;height:22px;font-size:12px}
+ .wirelab .lguide{font-size:17px}
+ .wirelab .lsocket{width:25px;height:25px}
+}
+@media(max-width:385px){
+ .wirelab .lcsections:has(button:nth-child(3)) span{display:none}
+ .wirelab .lftray:not(.lfkeys) .lfpick img{width:29px;height:29px}
+ .wirelab .lftray:not(.lfkeys) .lfpick b{font-size:11px}
+ .wirelab[data-step=place] .lfoot .lsub{font-size:11px;padding-inline:5px}
+ .wirelab .lfoot .lcount .lsq{width:30px}
+ .wirelab .lfoot .lcount b{font-size:11px}
+}
+

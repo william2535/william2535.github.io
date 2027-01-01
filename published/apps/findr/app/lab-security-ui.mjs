@@ -1,3 +1,4 @@
+import {boardControls,dragPans,isWood,panDelta} from './lab-surface.mjs';
 import {circuit,addr,deviceLabels,detectors,names,colours} from './lab-intruder-circuit.mjs';
 import {makeSecurityScene} from './lab-security-scene.mjs';
 import {actionLabel} from './lab-intruder-devices.mjs';
@@ -63,24 +64,44 @@ export function mountIntruder(root,kit,family){
  </section>`;
  const $=s=>root.querySelector(s),wrap=$('.ilab'),stage=$('.lstage'),targets=$('.ltargets');
  const scene=makeSecurityScene($('canvas'),kit);
+ const releaseBoard=boardControls(wrap);
  const lidButton=$('[data-sec=lid]'),panelButton=$('[data-sec=panel]');
- // Cabinet inspection is independent of the detector tamper exercise.
+ // Free inspection is independent of the scored tamper exercise. A
+ // detector stays open while looking at its neighbour or the cabinet.
  const lid=coverMotion(value=>{
   lidOpen=value;
   cabinetControls();
   draw();
  });
+ const detectorOpen=[0,0];
+ const covers=detectorOpen.map((_,i)=>coverMotion(value=>{
+  detectorOpen[i]=value;
+  cabinetControls();
+  draw();
+ }));
+ const coverIndex=()=>z.stage==='setup'&&!inspection&&z.devices[selected]?selected:-1;
+ function seatCover(i){
+  if(covers[i].open||detectorOpen[i])covers[i].set(false);
+ }
  function cabinetControls(){
   const detail=inspection==='panel';
+  const i=coverIndex(),active=covers[i]||lid;
+  const amount=i<0?lidOpen:detectorOpen[i];
+  const action=active.open?'Refit':'Remove';
   lidButton.hidden=!(detail||overview||z.stage==='setup'||(z.stage==='wire'&&radio(z.leg)));
-  lidButton.textContent=lid.open?'Refit cover':'Remove cover';
+  lidButton.textContent=action+(i<0?'':' '+names[z.devices[i]])+' cover';
+  lidButton.title=action+' cover · '+(i<0?kit.name:deviceName(i));
   panelButton.textContent=detail?(overview?'Full circuit':z.stage==='setup'?'All devices':'Back'):'Panel view';
-  wrap.dataset.lid=lidOpen===Number(lid.open)?(lid.open?'open':'closed'):(lid.open?'opening':'closing');
+  wrap.dataset.coverTarget=i<0?'panel':'slot'+i;
+  wrap.dataset.lid=amount===Number(active.open)?(active.open?'open':'closed'):(active.open?'opening':'closing');
  }
  function draw(){
   if(disposed)return;
-  geo=scene.render({z,view,overview,inspection,animation,lidOpen});
+  geo=scene.render({z,view,overview,inspection,animation,lidOpen,detectorOpen});
   if(!geo)return;
+  if(!isWood(wrap)&&Math.cos(view.yaw)*Math.cos(view.pitch)<.1){
+   geo.ports=[];geo.spares=[];geo.targets=[];geo.anchors=[];
+  }
   const {scale}=geo,active=document.activeElement?.dataset.port;
   const ports=geo.ports.map(({side,i,x,y})=>{
    const pins=kit.pins[z.leg];
@@ -131,7 +152,12 @@ export function mountIntruder(root,kit,family){
    body=row('Fit to '+zone(selected),n+' / 2')+'<div class="islots">'+[0,1].map(i=>
     button('slot'+i,zone(i)+' · '+(names[z.devices[i]]||'Empty'),'lsub',false,pressed(i===selected))).join('')+'</div>'+
     msg('Two detectors and a keypad','Choose a PIR or DT for each zone. Select a fitted detector to swap it.')+next('Start wiring',n<2);
-   foot='<b class="llabel">'+kit.name+'</b><span class="lspacer"></span><a class="lsub" href="#wiring-lab/'+kit.id+'/drawings">References</a>';
+   foot='<b class="llabel">'+kit.name+'</b><div class="ipoints" role="group" aria-label="Detector position">Point'+
+    button('point-prev',svg('minus'),'lsq',selected===0,'aria-label="Previous detector position"')+
+    '<output aria-label="Selected position">'+(selected+1)+'</output>'+
+    button('point-next',svg('plus'),'lsq',selected===1,'aria-label="Next detector position"')+'</div>'+
+    button('clear','Clear','lsub',!n,'title="Clear detectors"')+
+    '<a class="lsub" href="#wiring-lab/'+kit.id+'/drawings">References</a>';
   }else if(wiring){
    const pins=kit.pins[leg],here=links[leg],done=z.wired(leg);
    if(wireless){
@@ -179,6 +205,7 @@ export function mountIntruder(root,kit,family){
   $('.lfoot').innerHTML=foot;
   if(phase!==lidPhase){
    lidPhase=phase;
+   seatCover(0);seatCover(1);
    lid.set(wiring);
   }else{
    cabinetControls();
@@ -217,9 +244,17 @@ export function mountIntruder(root,kit,family){
   stage.querySelector('.ipulse')?.remove();
   if(action==='docs')return $('dialog').showModal();
   if(action==='close')return $('dialog').close();
-  if(action==='lid')return lid.set(!lid.open,true);
+  if(action==='lid'){
+   const active=covers[coverIndex()]||lid;
+   return active.set(!active.open,true);
+  }
+  if(action==='point-prev')action='slot0';
+  if(action==='point-next')action='slot1';
+  // Keep the two kit inputs fixed. Clearing a wired setup needs the same
+  // confirmation as Restart, since it also removes the connections.
+  if(action==='clear')action=z.links.some(leg=>leg.length)?'reset':'confirm';
   if(animation){cancelAnimationFrame(frame);animation=null}
-  if(action==='confirm'){z=circuit(kit);selected=0;$('.irebuild').close();restore()}
+  if(action==='confirm'){z=circuit(kit);selected=0;seatCover(0);seatCover(1);$('.irebuild').close();restore()}
   if(action==='reset')return $('.irebuild').showModal();
   if(action==='cancel')return $('.irebuild').close();
   if(action==='next'&&z.next())restore();
@@ -231,8 +266,9 @@ export function mountIntruder(root,kit,family){
   if(action==='overview'){inspection='';overview=!overview;view=camera(overview?'setup':z.stage);z.clear();hint=-1;feedback=null}
   if(action.startsWith('slot')){selected=Number(action.at(-1));restore()}
   if(action.startsWith('add-')){
-   const i=selected;
-   if(z.fit(i,action.slice(4))){
+   const i=selected,type=action.slice(4);
+   if(z.devices[i]!==type)seatCover(i);
+   if(z.fit(i,type)){
     if(!z.devices[1-i])selected=1-i;
     restore();animate('mount',i);
    }
@@ -301,11 +337,13 @@ export function mountIntruder(root,kit,family){
    const dest=near(x,y);line.style.stroke=colours[from.i]||'#ffdc36';
    line.setAttribute('d','M'+from.x+' '+from.y+' Q'+(from.x+x)/2+' '+((from.y+y)/2+20)+' '+(dest?.x??x)+' '+(dest?.y??y));return;
   }
-  if(v.zoom>1){
-   view.dx=v.dx-dx/geo.scale;view.dy=v.dy-dy/geo.scale;
+  if(dragPans(wrap)){
+   const [u,w]=panDelta(wrap,v,dx,dy,geo.scale);
+   const max=Math.max(stage.clientWidth,stage.clientHeight)*v.zoom/(geo.scale*2);
+   view.dx=clamp(v.dx-u,-max,max);view.dy=clamp(v.dy-w,-max,max);
   }else{
-   view.yaw=clamp(v.yaw+dx*.004,-.5,.5);
-   view.pitch=clamp(v.pitch-dy*.005,0,.83);
+   view.yaw=v.yaw+dx*.008;
+   view.pitch=v.pitch-dy*.008;
   }
   draw();
  };
@@ -324,6 +362,7 @@ export function mountIntruder(root,kit,family){
  stage.onpointercancel=()=>{gesture=null;line.removeAttribute('d');fingers.clear()};
  stage.onwheel=e=>{e.preventDefault();zoom(view.zoom*(e.deltaY<0?1.13:1/1.13));draw()};
  const resize=new ResizeObserver(draw);
+ wrap.addEventListener('boardchange',draw);
  root.addEventListener('click',click);resize.observe(stage);update();
- return ()=>{disposed=true;resize.disconnect();cancelAnimationFrame(frame);lid.dispose();root.removeEventListener('click',click);scene.dispose()};
+ return ()=>{disposed=true;wrap.removeEventListener('boardchange',draw);releaseBoard();resize.disconnect();cancelAnimationFrame(frame);lid.dispose();for(const cover of covers)cover.dispose();root.removeEventListener('click',click);scene.dispose()};
 }
