@@ -3,14 +3,15 @@ import {nightCSS} from './rw-night.mjs';
 import {loopCSS} from './rw-loop.mjs';
 import {relayIcon,relayMarquee,reelMotionCSS} from './xp-relay-art.mjs';
 import {menuFor,advanceWalkPanel,BONUS_SCENARIOS} from './xp-walk-bonus.mjs?findr_release=relay-works';
+import {relayCollector,collectRelayTool} from './xp-relay-collector.mjs';
 import {createRelaySound} from './xp-relay-sound.mjs';
-import {STAKE,SERVICE_XP,FREE_SPINS,SYMBOLS,WEIGHTS,LINES,evaluate,payTable,oldRound,oldRules,replayGame,GAMES} from './xp-relay-engine.mjs?findr_release=relay-bonus';
+import {STAKE,SERVICE_XP,FREE_SPINS,SYMBOLS,WEIGHTS,CURRENT_WEIGHTS,LOGO,TOOL,BAG_CAP,BONUS_ODDS,LINES,evaluate,payTable,oldRound,oldRules,replayGame,GAMES} from './xp-relay-engine.mjs?findr_release=relay-collector';
 
 const colours=['#ffe375','#63e2fe','#ff8ab8','#9ff794','#f2a1ff','#ffaf56','#70ffe1','#a4adff','#fc7564',
  '#abfa44','#67bfff','#ff686f','#ffa645','#a3fff2','#db93ff','#fdf379','#22ecd6','#aad3ff','#ff7fd3','#86ef97','#e3b3ff'];
 const fmt=n=>n.toLocaleString('en-GB');
 const initial=[0,2,4,1,3,0,4,5,2,3,0,1,2,1,4];
-const icons=SYMBOLS.map(id=>'<span class="rw-cell" role="img" aria-label="'+id+'">'+relayIcon(id)+'</span>');
+const icons=SYMBOLS.map(id=>'<span class="rw-cell" role="img" aria-label="'+(id==='logo'?'FINDR logo':id)+'">'+(id==='logo'?'<img class="rw-logo" src="./icons/icon-192.png" alt="">':relayIcon(id))+'</span>');
 const button=(key,label,props='')=>'<button type="button" data-rw="'+key+'" '+props+'>'+label+'</button>';
 const read=key=>{try{return localStorage.getItem('findr:relay:'+key)==='1'}catch{return false}};
 const reduced=()=>read('reduce')||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -19,28 +20,28 @@ const points=(line,length=5)=>LINES[line-1].slice(0,length).map((row,i)=>(i*60+3
 function trace(line,length,animate=false){
  return '<svg aria-hidden="true" class="rw-line '+(animate?'is-tracing':'')+'" viewBox="0 0 300 180" preserveAspectRatio="none"><polyline pathLength="1" points="'+points(line,length)+'" stroke="'+colours[line-1]+'"/></svg>';
 }
-function table(old){
+function table(old,legacy){
+ const odds=legacy?WEIGHTS:CURRENT_WEIGHTS,denom=legacy?19:38;
  const count=old?9:LINES.length;
  return '<details class="rw-table"><summary>Paytable · '+count+' fixed lines</summary><p>Start at reel 1, left to right. Only the longest unbroken run of 3, 4 or 5 identical symbols pays per line. Lines may share symbols. A regular spin costs '+STAKE+' XP in total. Free spins cost 0 XP and use the same symbols, chances and line awards.</p>'+
  '<div class="rw-paths">'+LINES.slice(0,count).map((_,i)=>button('path', 'L'+(i+1)+'<svg viewBox="0 0 300 180" aria-hidden="true">'+Array.from({length:15},(_,n)=>'<circle cx="'+(30+60*Math.floor(n/3))+'" cy="'+(30+60*(n%3))+'" r="10" fill="#817e70"/>').join('')+'<polyline fill="none" stroke-width="13" points="'+points(i+1)+'" stroke="'+colours[i]+'"/></svg>','data-line="'+(i+1)+'" aria-label="Show line '+(i+1)+'"')).join('')+'</div><output data-path-info>Tap a line to inspect its route.</output>'+
- '<table><caption>XP per line · chance per cell</caption><thead><tr><th>Symbol</th><th>Odds</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>'+payTable(old).map((row,i)=>'<tr><th>'+icons[i]+SYMBOLS[i]+'</th><td>'+WEIGHTS[i]+'/19</td>'+row.map(n=>'<td>'+n+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+
- '<p>'+icons[5]+' Tools (1/19) don’t pay on lines. Three or more anywhere (4.12% of spins) open '+(old?'a Panel Service Call':'your chosen bonus or a random game if none is selected')+'. Solve it for '+SERVICE_XP+' XP and '+FREE_SPINS+' free spins. Bonuses during reward spins can earn another '+SERVICE_XP+' XP, with no extra spins. A wrong answer or exit earns no extra XP. Any unused free spins stay on this cabinet. Each of the 15 cells is drawn independently.</p></details>';
+ '<table><caption>XP per line · chance per cell</caption><thead><tr><th>Symbol</th><th>Odds</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>'+payTable(old).map((row,i)=>'<tr><th>'+icons[i]+SYMBOLS[i]+'</th><td>'+odds[i]+'/'+denom+'</td>'+row.map(n=>'<td>'+n+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+
+ '<p>'+(legacy?icons[TOOL]+' Existing reward round keeps the original tool trigger (4.12% of spins).':icons[LOGO]+' Three or more FINDR logos anywhere ('+(BONUS_ODDS*100).toFixed(2)+'% of spins) reveal a random bonus. '+icons[TOOL]+' Every collected tool banks 1 XP, up to '+BAG_CAP+' XP; three logos pay out the toolbag. Neither symbol pays on lines.')+' Solve the bonus for '+SERVICE_XP+' XP and '+FREE_SPINS+' free spins. Free spins automatically run 1.75× faster, with a pause control; only earned free spins run automatically. Bonuses during reward spins can earn another '+SERVICE_XP+' XP, with no extra spins. A wrong answer or exit earns no extra bonus XP. Each of the 15 cells is drawn independently.</p></details>';
 }
 function result(receipt){
  if(!receipt)return '<strong>Ready for shift</strong>Match 3 or more from the left on any line.';
  const {wins,paid}=evaluate(receipt.grid,oldRules(receipt));
- if(receipt.status==='open')return '<strong>'+bonusName(receipt)+' in progress</strong>'+(receipt.freeSpin?'Reward spin':STAKE+' XP spent')+' · '+paid+' XP from lines';
- const extra=receipt.status==='solved'?SERVICE_XP:0,total=paid+extra,net=total-(receipt.freeSpin?0:STAKE);
+ if(receipt.status==='open')return '<strong>'+bonusName(receipt)+' in progress</strong>'+(receipt.freeSpin?'Reward spin':STAKE+' XP spent')+' · '+paid+' XP from lines'+(receipt.bagPaid?' · '+receipt.bagPaid+' XP toolbag paid':'');
+ const extra=receipt.status==='solved'?SERVICE_XP:0,total=paid+extra+(receipt.bagPaid??0),net=total-(receipt.freeSpin?0:STAKE);
  const name=bonusName(receipt);
  const service={solved:name+' solved · +'+SERVICE_XP+' XP'+(receipt.freeSpins===FREE_SPINS?' · '+FREE_SPINS+' free spins':''),missed:name+' missed · +0 XP',exited:name+' exited · +0 XP',open:name+' in progress',none:''}[receipt.status];
- return '<strong class="'+(net>0?'rw-positive':'')+'">'+(wins.length?wins.length+' line'+(wins.length===1?'':'s')+' · ':'')+total+' XP paid · '+(receipt.freeSpin?'Free spin':net<0?'Net loss '+(-net)+' XP':net===0?'Break even':'Net +'+net+' XP')+'</strong>'+service+
+ return '<strong class="'+(net>0?'rw-positive':'')+'">'+(wins.length?wins.length+' line'+(wins.length===1?'':'s')+' · ':'')+total+' XP paid · '+(receipt.freeSpin?'Free spin':net<0?'Net loss '+(-net)+' XP':net===0?'Break even':'Net +'+net+' XP')+'</strong>'+service+(receipt.bagPaid?' · '+receipt.bagPaid+' XP from toolbag':'')+
  (wins.length?'<div class="rw-receipt">'+wins.map(w=>button('inspect','L'+w.line+' · '+SYMBOLS[w.id]+' ×'+w.length+' · '+w.xp+' XP','style="border-color:'+colours[w.line-1]+'" data-line="'+w.line+'"')).join('')+'</div>':'');
 }
 function servicePanel(receipt,state={screen:'home',cursor:0}){
  const menu=menuFor(state.screen,receipt.call);
  return '<section class="rw-panel"><small>PRACTICE PANEL · +'+SERVICE_XP+' XP'+(receipt.freeSpin?'':' + '+FREE_SPINS+' FREE SPINS')+'</small><h2>Panel Service Call</h2><p>'+BONUS_SCENARIOS[receipt.call][1]+'</p><div role="status" class="rw-lcd"><b>'+menu.title+'</b>'+menu.items.map((s,i)=>'<span class="'+(i===state.cursor?'focus':'')+'">'+(i===state.cursor?'› ':'')+s+'</span>').join('')+'</div><div class="rw-keys">'+button('back','Home')+button('up','▲','aria-label="Up"')+button('down','▼','aria-label="Down"')+button('enter','Enter')+'</div><p>Open View status, find the record, then select your answer. One attempt.</p>'+button('exit','End call · no bonus')+'</section>';
 }
-const roster={...GAMES,panel:{title:'Service Call',badge:relayIcon('panel'),brief:'Use the practice panel keys to find the right status record.'}};
 const bonusName=r=>GAMES[r.call]?.title??'Panel Service Call';
 const hints={
  toast:'Practise reading the event type and location in a fire panel log.',
@@ -48,22 +49,6 @@ const hints={
  loop:'Try tracing the location of a loop fault in a panel course.',
  panel:'Practise finding the difference between active faults and historic events.'
 };
-function preference(){
- try{
-  const key=localStorage.getItem('findr:relay:pick');
-  if(Object.hasOwn(roster,key))return key;
- }catch{}
-}
-function menuNote(pick){
- return pick?roster[pick].brief+' Tap again for random.':'Land 3 tools for a random bonus or pick one above. Win '+SERVICE_XP+' XP and '+FREE_SPINS+' reward spins from a paid spin.';
-}
-function bonusDeck(pick){
- return `<section class="rw-deck" aria-label="Choose a bonus game">
-  <div class="rw-deck-label"><span>${relayIcon('service')} 3+ TOOLS</span><b>CHOOSE BONUS</b></div>
-  <div class="rw-crew">${Object.entries(roster).map(([id,g])=>button('pick',g.badge+'<span>'+g.title+'</span>',
-   'data-pick="'+id+'" aria-pressed="'+(id===pick)+'"')).join('')}</div>
-  <p aria-live="polite" data-rw-note>${menuNote(pick)}</p></section>`;
-}
 function panel(receipt,state){
  const game=GAMES[receipt.call];
  if(!game)return servicePanel(receipt,state);
@@ -81,7 +66,7 @@ function lessonLink(receipt){
 }
 function dispatchArt(r){
  const lights=Array.from({length:16},(_,i)=>`<path d="M${i*26} 77v-${14+i*27%39}h24V77" fill="${i%2?'#21465f':'#283d5d'}"/><path d="M${i*26+6} 70v-${8+i*27%39}m10 7V70" stroke="#ffc264" stroke-width="4" stroke-dasharray="3 5"/>`).join('');
- return `<div class="rw-deploy" aria-hidden="true"><small>TOOLS ONLINE</small>
+ return `<div class="rw-deploy" aria-hidden="true"><small>BONUS UNLOCKED</small>
   <strong>${bonusName(r)}</strong><svg viewBox="0 0 400 116">
    <g class="rw-sky">${lights}</g>
    <path d="M0 78H400" stroke="#78d9ed" stroke-width="2"/><path d="M0 103H400" stroke="#ffe5ac" stroke-width="4" stroke-dasharray="36 21"/>
@@ -103,8 +88,8 @@ function dispatchArt(r){
    </g>
   </svg></div>`;
 }
-function gridHtml(grid){
- return Array.from({length:5},(_,i)=>'<div class="rw-reel"><div>'+grid.slice(i*3,i*3+3).map(n=>icons[n]).join('')+'</div></div>').join('');
+function gridHtml(grid,legacy=false){
+ return Array.from({length:5},(_,i)=>'<div class="rw-reel"><div>'+grid.slice(i*3,i*3+3).map(n=>icons[legacy&&n===LOGO?TOOL:n]).join('')+'</div></div>').join('');
 }
 
 function strip(receipt){
@@ -118,12 +103,13 @@ export function renderRelay(balance,receipt){
  const call=receipt?.status==='open',free=receipt?.freeSpins>0;
  const round=free||!!receipt?.freeSpin,cost=free?0:STAKE;
  const label=free?'FREE SPIN':'SPIN';
+ const legacy=!!receipt&&receipt.version!==3&&(free||call);
  return '<section class="rw-machine'+(round?' rw-round':'')+(reduced()?' rw-reduced':'')+'" aria-label="Relay Works"><style>'+reelMotionCSS+toastCSS+nightCSS+loopCSS+'</style><div class="rw-marquee">'+relayMarquee()+'</div><div class="rw-strip">'+strip(receipt)+'</div>'+
- (call?panel(receipt):'<div class="rw-grid">'+gridHtml(receipt?.grid||initial)+'</div>')+
- '<div class="rw-console"><div><small>BALANCE</small><b data-rw-balance>'+fmt(balance)+' XP</b></div>'+
+ (call?panel(receipt):'<div class="rw-grid">'+gridHtml(receipt?.grid||initial,!!receipt&&receipt.version!==3)+'</div>')+
+ relayCollector(receipt?.bag??0)+'<div class="rw-console"><div><small>BALANCE</small><b data-rw-balance>'+fmt(balance)+' XP</b></div>'+
  (call?'':'<div><small>NEXT SPIN</small><b>'+cost+' XP</b></div>'+button('spin',label,balance<cost?'disabled':free?'class="rw-free"':''))+'</div>'+
  (balance<cost&&!call?'<p>'+STAKE+' XP required. <a href="#training">Earn XP on a course</a></p>':'')+
- '<div role="status" class="rw-result">'+result(receipt)+'</div>'+lessonLink(receipt)+(!call&&!oldRound(receipt)?bonusDeck(preference()):'')+'<div class="rw-switches">'+pref('mute',read('mute'))+pref('reduce',reduced())+'</div>'+table(oldRound(receipt))+'<p class="rw-fine">Only XP earned in FINDR. No cash value, purchases of XP, transfers or cash-outs.</p></section>';
+ '<div role="status" class="rw-result">'+result(receipt)+'</div>'+lessonLink(receipt)+(free&&!call?button('auto','Pause free spins','aria-pressed="true"'):'')+'<div class="rw-switches">'+pref('mute',read('mute'))+pref('reduce',reduced())+'</div>'+table(oldRound(receipt),legacy)+'<p class="rw-fine">Only XP earned in FINDR. No cash value, purchases of XP, transfers or cash-outs.</p></section>';
 }
 
 // The whole light show sits inside the glass. It never owns wallet state.
@@ -145,10 +131,16 @@ function celebration(kind,title,amount,caption,symbol){
 }
 
 export function createRelay({app,transaction,current}){
- let job,blockedUntil=0,panelState,keys=[];
+ let job,blockedUntil=0,panelState,keys=[],autoTimer=null,autoPaused=false;
+ const autoControl=()=>{const root=app.querySelector('.rw-machine'),b=root?.querySelector('[data-rw=auto]');if(b){b.textContent=autoPaused?'Resume free spins':'Pause free spins';b.setAttribute('aria-pressed',String(!autoPaused));}};
+ function clearAuto(){if(autoTimer!==null)clearTimeout(autoTimer);autoTimer=null;}
+ function autostart(){clearAuto();autoControl();const r=current();if(autoPaused||job||document.hidden||!r?.freeSpins||r.status==='open'||!app.querySelector('.rw-machine'))return;
+  autoTimer=setTimeout(()=>{autoTimer=null;const latest=current(),root=app.querySelector('.rw-machine');if(!autoPaused&&!job&&!document.hidden&&root?.isConnected&&latest?.freeSpins>0&&latest.status!=='open')void run(root,{type:'spin',id:latest.id});},Math.max(420,blockedUntil-performance.now()+10));}
+ function visibility(){if(document.hidden)clearAuto();else autostart();}
+ document.addEventListener('visibilitychange',visibility);
  const audio=createRelaySound(()=>read('mute'));
  function reset(){panelState={screen:'home',cursor:0};keys=[];}
- function leave(){job?.abort();job=null;audio.dispose();blockedUntil=0;reset();}
+ function leave(){clearAuto();autoPaused=false;job?.abort();job=null;audio.dispose();blockedUntil=0;reset();}
  reset();
  function drawLine(grid,line,count,animate){
   grid.querySelector('.rw-line')?.remove();
@@ -160,9 +152,10 @@ export function createRelay({app,transaction,current}){
   const present=()=>root.isConnected&&job===task;
   const playing=()=>present()&&!signal.aborted&&!document.hidden;
   const motion=()=>playing()&&!reduced();
+  let speed=1,success=false;
   const pause=ms=>new Promise(done=>{
    if(!motion())return done();
-   const timer=setTimeout(end,ms);
+   const timer=setTimeout(end,ms/speed);
    function end(){clearTimeout(timer);signal.removeEventListener('abort',end);done();}
    signal.addEventListener('abort',end,{once:true});
   });
@@ -174,6 +167,7 @@ export function createRelay({app,transaction,current}){
   audio.play(spin?'spin':command.type==='play'?current().call:'key');
   try{
    const {receipt,balance}=await transaction(command);
+   success=true;speed=receipt.freeSpin?1.75:1;
    if(!present())return;
    const {wins,paid}=evaluate(receipt.grid,oldRules(receipt));
    const net=paid-(receipt.freeSpin?0:STAKE);
@@ -183,17 +177,17 @@ export function createRelay({app,transaction,current}){
     spin.disabled=false;spin.dataset.rw='skip';spin.textContent='Skip';
     status.textContent=receipt.freeSpin?'Free spin · 0 XP':'Reading reels…';
     const grid=root.querySelector('.rw-grid');
-    grid.innerHTML=gridHtml(receipt.grid);
+    grid.innerHTML=gridHtml(receipt.grid,receipt.version!==3);
     const reels=[...grid.children];
     for(const [i,reel] of reels.entries()){
      const track=reel.firstElementChild;
-     // A full strip of all six symbols rolls ahead of the saved result.
+     // A full strip of all seven symbols rolls ahead of the saved result.
      const strip=document.createElement('div');
      strip.style.display='contents';
      strip.innerHTML=Array.from({length:9},(_,j)=>icons[(i+j)%icons.length]).join('');
      track.prepend(strip);
      track.classList.add('rw-running');
-     track.style.animationDuration=(.29+i*.017)+'s';
+     track.style.animationDuration=((.29+i*.017)/speed)+'s';
     }
     for(const [i,reel] of reels.entries()){
      await pause(i?175:380);
@@ -214,10 +208,14 @@ export function createRelay({app,transaction,current}){
       drawLine(grid,w.line,w.length,true);
       await pause(500);
      }
+     if(receipt.version===3&&motion()){
+      const tools=cells.filter((_,i)=>receipt.grid[i]===TOOL);
+      if(tools.length){status.textContent=tools.length+' tool'+(tools.length===1?'':'s')+' collected';for(const cell of tools){if(!motion())break;await collectRelayTool(root,cell,speed,signal);audio.play('key');}}
+     }
      if(open&&motion()){
       grid.querySelector('.rw-line')?.remove();
       highlight(i=>receipt.grid[i]===5);
-      status.textContent=bonusName(receipt)+' · '+receipt.grid.filter(n=>n===5).length+' tools';
+      status.textContent=bonusName(receipt)+' · '+receipt.grid.filter(n=>n===LOGO).length+(receipt.version===3?' FINDR logos':' tools');
       grid.classList.add('rw-call');
       audio.play('call');
       await pause(520);
@@ -284,12 +282,12 @@ export function createRelay({app,transaction,current}){
    }
   }catch(e){
    if(!present())return;
-   status.textContent=e.message;
+   success=false;status.textContent=e.message;
    if(spin){spin.disabled=false;spin.dataset.rw='spin';spin.textContent=previousLabel;}
    reset();
    if(root.querySelector('.rw-panel'))root.querySelector('.rw-panel').outerHTML=panel(current());
   }finally{
-   if(task===job){job=null;blockedUntil=performance.now()+360;}
+   if(task===job){job=null;blockedUntil=performance.now()+360;if(success)autostart();else{clearAuto();autoPaused=true;autoControl();}}
   }
  }
  function handle(e){
@@ -309,18 +307,8 @@ export function createRelay({app,transaction,current}){
    b.outerHTML=pref(action,action==='mute'?read(action):reduced());return true;
   }
   if(action==='skip'){job?.abort();audio.stop();return true;}
+  if(action==='auto'){autoPaused=!autoPaused;autoControl();if(autoPaused)clearAuto();else autostart();return true;}
   if(job)return true;
-  if(action==='pick'){
-   const pick=b.getAttribute('aria-pressed')==='true'?undefined:b.dataset.pick;
-   if(pick&&!Object.hasOwn(roster,pick))return true;
-   try{
-    if(pick)localStorage.setItem('findr:relay:pick',pick);
-    else localStorage.removeItem('findr:relay:pick');
-   }catch{}
-   for(const choice of root.querySelectorAll('[data-rw=pick]'))choice.setAttribute('aria-pressed',String(choice.dataset.pick===pick));
-   root.querySelector('[data-rw-note]').textContent=menuNote(pick);
-   audio.unlock();audio.play('key');return true;
-  }
   if(action==='path'||action==='inspect'){
    const line=Number(b.dataset.line);
    const count=action==='path'?5:evaluate(receipt.grid,oldRules(receipt)).wins.find(w=>w.line===line).length;
@@ -337,7 +325,7 @@ export function createRelay({app,transaction,current}){
    return true;
   }
   const id=receipt?.id??0;
-  if(action==='spin')void run(root,{type:action,id,pick:root.querySelector('[data-rw=pick][aria-pressed=true]')?.dataset.pick});
+  if(action==='spin'){clearAuto();void run(root,{type:action,id});}
   else if(action==='exit')void run(root,{type:action,id});
   else if(action==='play'&&receipt?.status==='open'&&GAMES[receipt.call])void run(root,{type:action,id,key:b.dataset.pick});
   else if(receipt?.status==='open'&&!GAMES[receipt.call]){
@@ -352,5 +340,5 @@ export function createRelay({app,transaction,current}){
   }
   return true;
  }
- return {handle,leave,busy:()=>!!job};
+ return {handle,leave,autostart,busy:()=>!!job};
 }

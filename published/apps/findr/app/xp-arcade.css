@@ -300,3 +300,11 @@
  .rw-machine .rw-strip i:not(.rw-lamp){width:23px}
  .rw-machine .rw-console{flex-wrap:wrap}
 }
+
+/* Same compact smoke-pole engineer as Classic, permanent and never hides the reels. */
+.rw-machine .findr-sack{margin:8px 0 0;justify-content:center;text-align:left;gap:12px;border-color:#665e46;background:linear-gradient(135deg,#171c22,#0a0b0c)}
+.rw-machine .findr-sack__engineer{width:clamp(45px,12vw,62px)}
+.rw-machine .findr-sack strong{font-size:clamp(14px,4vw,20px)}
+.rw-machine .findr-sack small{color:#d4c49d}
+.rw-machine .rw-logo{width:min(80%,55px);height:auto;max-height:80%;object-fit:contain;border-radius:11px;filter:drop-shadow(0 0 5px #ffcf5290)}
+.rw-machine [data-rw=auto]{margin:6px 0;display:inline-flex;align-items:center;justify-content:center;min-width:145px}
