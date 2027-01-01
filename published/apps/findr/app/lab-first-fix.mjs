@@ -144,7 +144,8 @@ export function trace(board,index,waypoints=[]){
  if(!leg||!Array.isArray(waypoints))return null;
  const {from,to,path}=leg;
  if(!waypoints.length)return path;
- const start=stub(board,from,path[1],leg.dirs),end=stub(board,to,path.at(-2),leg.dirs);
+ const start=leg.stubs?.[0]||stub(board,from,path[1],leg.dirs);
+ const end=leg.stubs?.[1]||stub(board,to,path.at(-2),leg.dirs);
  const stops=[start];
  for(const p of waypoints){
   if(!Array.isArray(p)||!clear(board,p))return null;

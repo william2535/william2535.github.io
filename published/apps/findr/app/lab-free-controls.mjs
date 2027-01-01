@@ -1,16 +1,19 @@
 import {zoneNumber} from './lab-program.mjs';
 import {findItem,names} from './lab-free-board.mjs';
+import {sounding} from './lab-sounder.mjs';
+export {sounding};
 import {checkPower} from './lab-free-power.mjs';
 import {checkNetwork} from './lab-free-network.mjs';
 
 export const bare=o=>o?.type==='smoke'&&o.head===false;
-export const partName=o=>bare(o)?'Base':o.sensor==='heat'?'Heat':names[o.type];
+export const partName=o=>o.type==='sounder'?'Sounder':bare(o)?'Base':o.sensor==='heat'?'Heat':names[o.type];
+export const sounderIcon='<svg class="pfbase" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#cf2029" stroke="#fa6251"/><circle cx="24" cy="24" r="17" fill="#59151e"/><g fill="none" stroke="#ff5147" stroke-width="1.6"><path d="M7 24h34M24 7v34M12 12l24 24M12 36l24-24"/><circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="11"/><circle cx="24" cy="24" r="7"/></g><circle cx="24" cy="24" r="4" fill="#dc2931"/></svg>';
 export const baseIcon='<svg class="pfbase" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#dddeda" stroke="#848c91"/><circle cx="24" cy="24" r="17" fill="#8b9295" stroke="#fcfdfc" stroke-width="3"/><circle cx="24" cy="24" r="9" fill="#656c6f" stroke="#c2c8ca"/><path d="M12 26h9m6-4h9" stroke="#eff0ef" stroke-width="4" stroke-linecap="round"/>'+[32,137,226,314].map(a=>'<g transform="rotate('+a+' 24 24)"><rect x="17" y="3" width="14" height="7" rx="2" fill="#aaaeb0" stroke="#616872"/><path d="M19 6.5h4m-2-2v4m4-2h4m-2-2v4" stroke="#262b2e" stroke-width="1.7"/></g>').join('')+'</svg>';
 export function inspect(board,kit,alarm,pins){
  const report=alarm||kit.loop?checkNetwork(board,kit,{alarm,pins}):checkPower(board,kit);
  const tests=report.zones.flatMap(z=>(z.testable??(z.ok?z.devices:[])).filter(id=>{
   const o=findItem(board,id);
-  return o&&!bare(o)&&!['panel','box','keypad'].includes(o.type);
+  return o&&!bare(o)&&!['panel','box','keypad','sounder'].includes(o.type);
  }).map(id=>({id,zone:kit.loop?zoneNumber(findItem(board,id)):z.zone,panel:z.id})));
  return {...report,tests,booting:true,index:0,test:0,alarmId:null};
 }
@@ -24,12 +27,13 @@ function description(board,test){
 const zoneName=z=>z?/^[0-9]+$/.test(z)?'Zone '+z:String(z):'Board';
 export function powerPanel(p,board,alarm,button){
  const {faults,tests,booting,index,alarmId}=p,issue=faults[index],tripped=tests.find(t=>t.id===alarmId);
+ const manual=p.manualOutputs?.length>0;
  const section=issue&&p.zones.find(z=>z.zone===issue.zone&&(z.id===issue.id||z.devices.includes(issue.id)));
  const faultText=section?description(board,{panel:section.id,zone:section.zone}):zoneName(issue?.zone);
  const status=booting?'Starting up…':tripped?(alarm?'Intruder alarm':'Fire')+' · '+description(board,tripped):
-  issue?faultText+' fault':tests.length?'System normal':'Supply present';
+  issue?faultText+' fault':manual?'Sounders active':tests.length||p.outputs?.some(c=>c.ok&&c.devices.length)?'System normal':'Supply present';
  const mode=booting?'starting':tripped?'alarm':issue?'fault':'normal';
- const tag=booting?'Lamp test':tripped?(p.silenced?'Silenced':'Alarm latched'):issue?(index+1)+' of '+faults.length:tests.length+' available';
+ const tag=booting?'Lamp test':tripped?(p.silenced?'Silenced':'Alarm latched'):issue?(index+1)+' of '+faults.length:manual?'Manual':tests.length?tests.length+' available':p.outputs?.length?'Outputs':'0 available';
  let html='<header><i></i><b>'+escape(status)+'</b><span>'+tag+'</span></header>';
  if(booting)return {mode,html:html+'<div class="pfboot"><i></i></div>'};
  if(tripped){
@@ -42,7 +46,7 @@ export function powerPanel(p,board,alarm,button){
    html+=button('repair','Edit board');
    if(faults.length>1)html+=button('next-fault','Next fault');
    html+='</section>';
-  }else if(!tests.length)html+='<p>Panel on · No devices to test</p>';
+  }else if(!tests.length&&!p.outputs?.length)html+='<p>Panel on · No devices to test</p>';
   if(tests.length){
    html+='<section><select aria-label="Device to test">'+tests.map((t,i)=>{
     const obj=findItem(board,t.id);
@@ -50,29 +54,40 @@ export function powerPanel(p,board,alarm,button){
    }).join('')+'</select>'+button('test','Test device','','pfgo')+'</section>';
   }
  }
+ if(p.outputs?.length){
+  const ids=board.objects.filter(o=>o.type==='sounder').map(o=>o.id);
+  const active=ids.filter(id=>sounding(p,id)).length;
+  const ready=p.outputs.filter(c=>c.ok).reduce((n,c)=>n+c.devices.length,0);
+  if(ids.length)html+='<p>Sounders · '+(active?active+' of '+ids.length+' sounding':ready+' of '+ids.length+' connected')+'</p>';
+ }
  html+='<section class="pcopen">'+(tripped?button('operate',alarm?'Use keypad':'Use panel'):button('program','Zones &amp; programming'))+
   button('controls',alarm?'Full keypad':'Full controls')+'</section>';
  return {mode,html};
 }
-export const eolTargets=b=>b.objects.filter(o=>['smoke','mcp'].includes(o.type));
+export const eolTargets=b=>b.objects.filter(o=>['smoke','mcp','sounder'].includes(o.type));
 export function eolMenu(dialog,board,kit,focus,button){
  const choices=eolTargets(board),target=choices.find(o=>o.id===focus)||choices.at(-1);
  dialog.innerHTML='<header><b>End of line</b>'+button('cancel-eol','×','Cancel end of line','pfkey')+'</header>'+
   '<label>Device<select name="device">'+choices.map(o=>option(o.id,part(o)+(o.eol?' · EOL':''),o===target)).join('')+'</select></label>'+
-  '<label>Component<select name="kind">'+option('capacitor','Capacitor')+option('active','LCMU · Active')+'</select></label>'+
+  '<label>Component<select name="kind"></select></label>'+
   '<div class="pfleads"></div><p></p><footer>'+button('remove-eol','Remove')+button('fit-eol','Fit EOL','','pfgo')+'</footer>';
  const field=k=>dialog.querySelector('[name="'+k+'"]');
  const current=()=>findItem(board,+field('device').value);
  function show(reset){
   const device=current(),old=device.eol;
-  if(reset)field('kind').value=old?.kind||(kit.activeEol?'active':'capacitor');
+  const output=device.type==='sounder';
+  if(reset){
+   field('kind').innerHTML=output?option('resistor','Sounder · EOL resistor'):
+    option('capacitor','Capacitor')+option('active','LCMU · Active');
+   field('kind').value=output?'resistor':old?.kind||(kit.activeEol?'active':'capacitor');
+  }
   const active=field('kind').value==='active';
-  const pins=device.type==='mcp'?{in:'+ IN',com:'− IN',out:'+ OUT',com2:'− OUT'}:
+  const pins=device.type!=='smoke'?{in:'+ IN',com:'− IN',out:'+ OUT',com2:'− OUT'}:
    {in:'L1 IN',in2:'L1 IN · 2',out:'L1 OUT',out2:'L1 OUT · 2',com:'L2',com2:'L2 · 2'};
   const lead=(name,title,defaultPin)=>'<label>'+title+'<select name="'+name+'">'+
    Object.entries(pins).map(([key,label])=>option(key,label,key===(old?.[name]||defaultPin))).join('')+'</select></label>';
   dialog.querySelector('.pfleads').innerHTML=lead('a',active?'Pink +':'Lead 1','out')+lead('b',active?'Black −':'Lead 2','com2');
-  dialog.querySelector('p').textContent=(kit.activeEol?'Sigma CP · LCMU':'CFP · Capacitor')+' on the final device in this exercise.';
+  dialog.querySelector('p').textContent=output?'Fit one EOL resistor on the final sounder in this exercise.':(kit.activeEol?'Sigma CP · LCMU':'CFP · Capacitor')+' on the final device in this exercise.';
   dialog.querySelector('[data-free=remove-eol]').hidden=!old;
   dialog.querySelector('[data-free=fit-eol]').textContent=old?'Update EOL':'Fit EOL';
  }

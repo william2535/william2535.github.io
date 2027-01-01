@@ -103,7 +103,7 @@ export function makeScene(canvas,kit=cfpKit){
   const example=preview||study;
   const fixed=state.wood&&state.job;
   const draw=mode==='fix';
-  const diagram=!state.wood&&(mode==='progress'||mode==='terminate'||state.quick&&mode==='study');
+  const diagram=!state.wood&&(mode==='progress'||mode==='terminate'||test||fitting||state.quick&&mode==='study');
   const verticalLayout=state.wood?!state.landscape:diagram||canvas.clientHeight>canvas.clientWidth*.68;
   const board=fixed?.board||layout(kit,count,verticalLayout,mcp,diagram);
   const paths=example||!fixed?board.legs.map(l=>l.path):fixed?.paths||[];

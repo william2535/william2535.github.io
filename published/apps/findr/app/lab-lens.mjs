@@ -22,6 +22,7 @@ const centre=el=>{
 };
 const colourNames={'#ad6331':'Brown','#1396e8':'Blue','#d93033':'Red','#262838':'Black',
  '#f5c423':'Yellow','#17b677':'Green','#268ee0':'Blue','#edeee2':'White'};
+const coreName=c=>colourNames[c.color]||'Core '+(c.line+1);
 
 export function terminalLens(wrap,stage,{icon,start,read,apply,strip}){
  const dock=document.createElement('div');
@@ -36,14 +37,25 @@ export function terminalLens(wrap,stage,{icon,start,read,apply,strip}){
    <button type="button" data-lens-next aria-label="Next terminals"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></nav>
   <div class="plwork"><div class="plstrip"></div><div class="plcores"></div><svg class="plleads" aria-hidden="true"></svg></div>
   <div class="plcable"><select aria-label="Magnified cable"></select><span></span><button type="button" data-lens-remove>Disconnect</button></div>
-  <div class="plnote" role="status"></div>`;
+  <div class="plnote"><span role="status"></span><button type="button" data-lens-reveal hidden>Show screw</button></div>`;
  wrap.append(dialog);
  const $=q=>dialog.querySelector(q),rack=$('.plstrip'),cores=$('.plcores'),wires=$('.plleads');
- const jumper=$('nav select'),cables=$('.plcable select'),note=$('.plnote');
+ const jumper=$('nav select'),cables=$('.plcable select'),note=$('.plnote span'),reveal=$('[data-lens-reveal]');
  const markers=new Map();
- let owner,pages,page,run,ends=[],active,drag;
+ let owner,pages,page,run,ends=[],active,drag,guide;
  const end=()=>ends.find(c=>c.id===active);
- const pinFor=c=>pages.flatMap(g=>g.pins).find(p=>p.id===c.pin);
+ const pinFor=id=>pages.flatMap(g=>g.pins).find(p=>p.id===id);
+ const pageOf=id=>id==null?-1:pages.findIndex(g=>g.pins.some(p=>p.id===id));
+ const hint=c=>guide?.route?.blocked?null:guide?.ends.get(c?.id);
+ const suggestedPin=c=>{
+  const h=hint(c);
+  return !h||h.status==='correct'?c?.pin:h.pin??h.targets?.[0];
+ };
+ function nextCore(){
+  const suggested=!guide?.route?.blocked&&ends.find(c=>c.id===guide?.next);
+  return suggested||ends.find(c=>hint(c)?.status==='wrong')||
+   ends.find(c=>c.pin==null&&(!guide||hint(c)?.pin!=null));
+ }
  const pinButton=id=>[...rack.children].find(n=>n.dataset.lensPin===id);
  function position(geo,canvas){
   const shown=new Set(),occupied=[];
@@ -91,15 +103,25 @@ export function terminalLens(wrap,stage,{icon,start,read,apply,strip}){
   $('header b').textContent='Panel '+id+' · Terminals';
   jumper.innerHTML=pages.map((g,i)=>'<option value="'+i+'">'+esc(groupName(g,i))+'</option>').join('');
   dialog.showModal();
-  render();
+  render({follow:true});
   dialog.scrollTop=0;
  }
- function render(message=''){
+ function render({message='',follow=false,placed}={}){
   const data=read(owner);
+  guide=data.hints?data.guide:null;
+  dialog.toggleAttribute('data-guided',!!guide);
   if(!data.runs.some(r=>r.id===run))run=data.runs[0]?.id;
   const cable=data.runs.find(r=>r.id===run);
   ends=data.ends.filter(c=>c.run===run);
-  if(!end())active=ends.find(c=>c.pin==null)?.id??ends[0]?.id;
+  // Keep a mislanded conductor selected so the apprentice can correct it.
+  // Page arrows and the bank picker always win over automatic navigation.
+  if(placed&&hint(placed)?.status!=='wrong'){
+   const next=nextCore();
+   if(next){active=next.id;follow=true}
+  }
+  if(!end())active=nextCore()?.id??ends[0]?.id;
+  const suggested=follow&&hint(end())?pageOf(suggestedPin(end())):-1;
+  if(suggested>=0)page=suggested;
   jumper.value=String(page);
   $('[data-lens-prev]').disabled=!page;
   $('[data-lens-next]').disabled=page===pages.length-1;
@@ -111,22 +133,60 @@ export function terminalLens(wrap,stage,{icon,start,read,apply,strip}){
   }).join('');
   cores.innerHTML=!cable?'<small>Route a cable to this panel first.</small>':!cable.stripped?
    '<button type="button" data-lens-strip>Strip ends</button>':ends.map(c=>{
-    const label=c.pin==null?'Loose':caption(pinFor(c));
-    const name=colourNames[c.color]||'Core '+(c.line+1);
+    const label=c.pin==null?'Loose':caption(pinFor(c.pin)??{label:String(c.pin)});
+    const name=coreName(c),status=hint(c)?.status;
+    const state=status==='wrong'?'Check':status==='correct'?'Correct':status==='pending'?'Pending':'';
     return '<button type="button" data-lens-core="'+esc(c.id)+'" aria-label="'+name+' · core '+(c.line+1)+' · '+esc(label)+
-     '" style="--lead:'+c.color+'"><i></i><strong>'+name+'</strong><small>'+esc(label)+'</small></button>';
+     (state?' · '+state:'')+'"'+(status?' data-lens-state="'+esc(status)+'"':'')+
+     ' style="--lead:'+c.color+'"><i></i><strong>'+name+'</strong><small>'+esc(label)+'</small></button>';
    }).join('');
   cables.innerHTML=data.runs.map(r=>'<option value="'+r.id+'">Cable '+r.number+'</option>').join('');
   cables.value=String(run);cables.hidden=!cable;cables.disabled=data.runs.length===1;
-  $('.plcable span').textContent=cable?.stripped?ends.filter(c=>c.pin!=null).length+' / '+ends.length+' fitted':'';
-  highlight(message);
+  const wrong=ends.filter(c=>hint(c)?.status==='wrong').length;
+  const verified=ends.filter(c=>hint(c)?.status==='correct').length;
+  $('.plcable span').textContent=!cable?.stripped?'':wrong?wrong+' to check':
+   guide?.ready&&verified?verified+' checked':ends.filter(c=>c.pin!=null).length+' / '+ends.length+' fitted';
+  highlight(guide&&cable&&!cable.stripped?'Strip cable '+cable.number+' to expose its cores.':message);
+ }
+ function instruction(c,h){
+  if(!h)return guide?.route?.blocked?guide.message:'';
+  const terminal=h.label||pinFor(suggestedPin(c))?.label;
+  const lead=[coreName(c),h.role].filter(Boolean).join(' · ');
+  if(!terminal)return guide.message||lead;
+  if(drag?.moved)return lead+' → '+terminal;
+  if(h.status==='correct')return lead+' · '+(pinFor(c.pin)?.label||terminal)+' matches';
+  if(h.status==='pending'&&c.pin!=null){
+   const next=guide.ends.get(guide.next);
+   if(next?.label&&next.part){
+    const where=next.owner===owner?'Cable '+next.number+' · '+next.role:next.part;
+    return 'Next · '+where+' · '+next.colour+' → '+next.label;
+   }
+   return guide.message||lead+' · Checks pending';
+  }
+  return (h.status==='wrong'?'Move ':'')+lead+' → '+terminal;
  }
  function highlight(message){
-  const selected=end();
+  const selected=end(),h=hint(selected),preferred=suggestedPin(selected);
   for(const b of cores.querySelectorAll('[data-lens-core]'))b.setAttribute('aria-pressed',String(b.dataset.lensCore===active));
-  for(const b of rack.children)b.classList.toggle('plfitted',selected?.pin===b.dataset.lensPin);
+  for(const b of rack.children){
+   const landed=!drag?.moved&&selected?.pin===b.dataset.lensPin;
+   b.classList.toggle('plfitted',landed);
+   const suggested=h&&preferred===b.dataset.lensPin&&!landed;
+   b.toggleAttribute('data-lens-target',!!suggested);
+   b.toggleAttribute('data-lens-avoid',!!(drag?.moved&&h?.targets?.length&&
+    b.classList.contains('plover')&&!h.targets.includes(b.dataset.lensPin)));
+   if(landed&&h)b.dataset.lensState=h.status;
+   else delete b.dataset.lensState;
+  }
   $('[data-lens-remove]').hidden=selected?.pin==null;
-  note.textContent=message||(!selected?'Inspect the terminal labels.':selected.pin!=null?
+  const group=h?pageOf(preferred):-1;
+  const show=group>=0&&group!==page;
+  const next=h?.status==='pending'&&guide.ends.get(guide.next);
+  const change=next?.owner===owner&&next.run!==run;
+  reveal.hidden=!show&&!change;
+  reveal.textContent=show?'Show screw':'Next cable';
+  reveal.value=show?'':change?String(next.run):'';
+  note.textContent=instruction(selected,h)||message||(!selected?'Inspect the terminal labels.':selected.pin!=null?
    'Tap a screw to move this core or disconnect it.':'Drag a core or tap a screw to connect.');
   drawLeads();
  }
@@ -149,24 +209,21 @@ export function terminalLens(wrap,stage,{icon,start,read,apply,strip}){
  }
  function choose(id){
   active=id;
-  const pin=end()?.pin;
-  const index=pin==null?-1:pages.findIndex(g=>g.pins.some(p=>p.id===pin));
+  const index=pageOf(suggestedPin(end()));
   if(index>=0&&index!==page){page=index;render()}else highlight();
  }
  function attach(pin){
   const c=end();
   if(!c||pin?.id===c.pin){
-   note.textContent=pin?pin.label+(c?' · Already connected':''):'Choose a core first.';
+   highlight(pin?pin.label+(c?' · Already connected':''):'Choose a core first.');
    return;
   }
   if(!apply(c,pin,pages[page].bank))return;
-  const other=ends.find(e=>e.id!==c.id&&e.pin==null);
-  active=pin&&other?other.id:c.id;
-  render((colourNames[c.color]||'Core '+(c.line+1))+(pin?' connected to '+pin.label:' disconnected')+'.');
+  render({placed:pin&&c,message:coreName(c)+(pin?' connected to '+pin.label:' disconnected')+'.'});
  }
  function jump(i){page=clamp(i,0,pages.length-1);render()}
  jumper.onchange=()=>jump(Number(jumper.value));
- cables.onchange=()=>{run=Number(cables.value);active=null;render()};
+ cables.onchange=()=>{run=Number(cables.value);active=null;render({follow:true})};
  dialog.onclick=e=>{
   e.stopPropagation();
   const target=e.target.closest('button');
@@ -179,6 +236,10 @@ export function terminalLens(wrap,stage,{icon,start,read,apply,strip}){
   if(d.lensClose!=null)dialog.close();
   if(d.lensPrev!=null)jump(page-1);
   if(d.lensNext!=null)jump(page+1);
+  if(d.lensReveal!=null){
+   if(reveal.value){run=Number(reveal.value);active=null;render({follow:true})}
+   else jump(pageOf(suggestedPin(end())));
+  }
   if(d.lensCore!=null)choose(d.lensCore);
   if(d.lensPin!=null)attach(pages[page].pins.find(p=>p.id===d.lensPin));
   if(d.lensRemove!=null)attach(null);

@@ -1,0 +1,25 @@
+.pfboard dialog.pffitting{color:#f6f8fb;background:#10161d;border:1px solid #36424c;border-radius:20px;margin:auto;padding:16px;width:min(94vw,396px);max-height:90dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 20px 80px #0009}
+.pfboard .pffitting::backdrop{background:#020508b8;backdrop-filter:blur(4px)}
+.pfboard .pffitting :is(.pfftitle,.pffnumbers){display:flex;gap:10px;justify-content:space-between;align-items:center}
+.pfboard .pfftitle h3{font-size:21px;letter-spacing:-.4px;margin:4px 0 0}
+.pfboard .pfftitle small{font-size:12px;color:#ffdb36;font-weight:700}
+.pfboard .pffitting button{appearance:none;display:flex;align-items:center;justify-content:center;gap:8px;color:#f6f8fb;border:1px solid #394550;background:#1b252f;border-radius:12px;font:inherit;font-size:14px;font-weight:650;min-height:44px;padding:6px 11px;cursor:pointer;touch-action:manipulation}
+.pfboard .pffitting button:active{filter:brightness(1.4)}
+.pfboard .pffitting svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pfboard .pffactions{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:16px 0}
+.pfboard .pffactions button{justify-content:flex-start;text-align:left}
+.pfboard .pffactions :is(svg,.next){color:#ffdd43}
+.pfboard .pffactions .next{background:#302a13;border-color:#836d29}
+.pfboard .pffitting form{border-block:1px solid #313c45;padding:14px 0;display:grid;gap:10px}
+.pfboard .pffitting label{display:grid;gap:5px;min-width:0;color:#c7d1dc;font-size:12px;font-weight:650}
+.pfboard .pffitting input{min-width:0;width:100%;box-sizing:border-box;background:#080e15;border:1px solid #394552;border-radius:10px;color:#fff;font:inherit;font-size:16px;padding:9px 11px;user-select:text;-webkit-user-select:text}
+.pfboard .pffitting input:focus{outline:2px solid #eec645}
+.pfboard .pffitting form button{background:#ffdc36;color:#161403;border:0}
+.pfboard .pffitting small:empty{display:none}
+.pfboard .pffitting :is([role=alert],.pffremove){color:#ffaaa4;font-size:13px}
+.pfboard .pffremove button{width:100%;color:inherit;background:none;border:0;padding-top:12px}
+.pfboard .pffremove [data-fit=delete]{background:#481e21;padding:8px}
+@media(max-width:350px){.pfboard .pffitting .pffactions button{padding:5px;font-size:12px;gap:5px}}
+.pfboard .pfdesk .pftray:has([data-free=pick-sounder]) button{min-width:50px;flex:1 0 50px;white-space:normal;line-height:1.1}
+.pfboard .pfdesk .pftray:has([data-free=pick-sounder]){overflow-x:auto;scrollbar-width:thin;scroll-snap-type:x proximity}
+.pfboard .pfdesk .pftray:has([data-free=pick-sounder]) button{scroll-snap-align:start}

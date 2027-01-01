@@ -72,12 +72,12 @@ export function cableStroke(board,prefix,leg){
   const bends=inOrder(turns(raw,3,18)).map(i=>raw[i]);
   return [...prefix,...bends,tip];
  }
- function release(target,destination,complete,slots,route){
-  const end=complete?destination:snap(board,target);
+ function release(target,destination,complete,slots,route,gridSnap){
+  const end=complete?destination:gridSnap?gridSnap(target):snap(board,target);
   if(!end||!complete&&(!slots||distance(origin,end)<1))return null;
   const raw=[...samples,end];
-  const candidates=turns(raw,10,slots-(complete?0:1));
-  const turnsByIndex=new Map(candidates.map(i=>[i,snapTurn(board,raw[i],leg)]));
+  const candidates=turns(raw,gridSnap?18:10,slots-(complete?0:1));
+  const turnsByIndex=new Map(candidates.map(i=>[i,gridSnap?gridSnap(raw[i]):snapTurn(board,raw[i],leg)]));
   // The original tap points are part of the prefix. Only discard turns
   // from this stroke, least significant first, if a bend would fold back
   // or send the cable on a long detour to miss a device.
@@ -88,7 +88,7 @@ export function cableStroke(board,prefix,leg){
     const p=turnsByIndex.get(i);
     if(!p)continue;
     const prev=bends.at(-1)||origin;
-    const q=align(board,prev,p,end,bends.length>0);
+    const q=gridSnap?p:align(board,prev,p,end,bends.length>0);
     if(distance(prev,q)>=12&&distance(end,q)>=12)bends.push(q);
    }
    if(!complete)bends.push(end);

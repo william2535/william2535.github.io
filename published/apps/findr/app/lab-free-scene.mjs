@@ -1,3 +1,4 @@
+import {fixingMarks} from './lab-fitting.mjs';
 import {view3D} from './lab-gl.mjs';
 import {testView,testerLayer} from './lab-test-effects.mjs';
 import {freeModels} from './lab-free-models.mjs';
@@ -38,6 +39,7 @@ export function freeScene(canvas,kit,alarm){
   const {board:b,tool,preview,view,animation:a,power}=s;
   const sheet=dims(b),items=[],pins=[],allPins=[],ports=[],loose=[],landed=[],seen=[],paths=[];
   const put=(key,x,y,z=0,scale=1,extra={})=>items.push({key,x,y,z,scale,...extra});
+  fixingMarks(gl,put,b);
   const drive=a?.kind==='drive';
   let driver;
   const exposed=new Set();

@@ -1,0 +1,78 @@
+// Bridge a completed guided circuit to the same volatile panel session
+// as the free board. The zone keeps ownership of alarms and test credit.
+import {panelConsole} from './lab-console.mjs';
+import {programBoard,zoneCount} from './lab-program.mjs';
+
+export function quickPanel(wrap,kit,id,z,update){
+ const panel={id:0,type:'panel',zoneNames:{}};
+ const devices=Array.from({length:z.count},(_,i)=>({type:i+1===z.mcp?'mcp':'smoke',
+  id:i+1,address:i+1,head:true,zone:1}));
+ const board={objects:[panel,...devices],runs:[]};
+ const circuit={id:0,zone:kit.loop?'Loop 1':'1',connected:true,ok:true,devices:devices.map(d=>d.id)};
+ const power={zones:[circuit],tests:[],faults:[],alarmId:null,silenced:false};
+ let snapshot,noticeTimer;
+ const stage=wrap.querySelector('.lstage');
+ const button=document.createElement('button');
+ button.type='button';button.className='lglass lsq lcamera';
+ button.setAttribute('aria-label','Magnify panel controls');
+ button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></svg>';
+ const note=document.createElement('div');
+ note.className='lqnotice';note.setAttribute('role','status');note.hidden=true;
+ stage.append(button,note);
+ function notice(msg){
+  note.textContent=msg;note.hidden=false;clearTimeout(noticeTimer);
+  noticeTimer=setTimeout(()=>note.hidden=true,2400);
+ }
+ function read(){
+  power.alarmId=z.fire||null;
+  if(!z.fire)power.silenced=false;
+  for(const d of devices)d.head=d.id!==z.removed;
+  circuit.ok=circuit.connected=!z.removed;
+  power.tests=devices.filter(d=>d.head).map(d=>({panel:0,id:d.id,zone:d.zone}));
+  power.faults=z.removed?[{id:z.removed,zone:devices[z.removed-1].zone,code:'head',message:'Detector '+z.removed+' · Head removed'}]:[];
+ }
+ function program(o,patch){
+  const next=programBoard(board,0,patch,kit.loop?circuit:null,Array.from({length:zoneCount(kit)},(_,i)=>String(i+1)));
+  next.objects.forEach((item,i)=>Object.assign(board.objects[i],item));
+  snapshot=null;read();
+  return true;
+ }
+ function command(action){
+  if(action==='output')return;
+  if(action==='reset'){
+   if(z.operated){
+    notice('Restore the call point with its key first.');
+    power.alarmId=null;control.sync();
+   }else z.simulate('reset',z.fire);
+  }
+  power.silenced=action==='silence';
+  snapshot=null;update();
+ }
+ read();
+ const control=panelConsole(wrap,{board,kit,id,alarm:false,power,title:kit.title,command,notice,program,inline:true});
+ button.onclick=()=>control.open(panel);
+ wrap.dataset.quickConsole='fire';
+ return {
+  disabled:i=>control.disabled(panel.id,devices[i-1]?.zone,i),
+  position(geo,state){
+   const value=[z.removed,z.fire,z.operated].join('-');
+   if(snapshot!==value){snapshot=value;read();control.sync()}
+   const {animation,lidOpen,fullBoard}=state;
+   const show=!animation&&!fullBoard&&!lidOpen;
+   const p=geo.board.devices[0];
+   const zFace=48*(p.scale??.5),scale=geo.scale,w=p.w*scale,h=p.h*scale;
+   const [u,v]=geo.project([p.x,p.y,zFace]);
+   const [x,y]=geo.project([p.x+p.w,p.y,zFace]);
+   const [r,t]=geo.project([p.x,p.y+p.h,zFace]);
+   const axes=[(x-u)/w,(y-v)/w,(r-u)/h,(t-v)/h];
+   control.position({objects:[{id:0,u,v,w,h,axes}],scale:1},0,show&&geo.facing);
+   button.hidden=!show;
+   const dx=Math.abs(x-u)/2,dy=Math.abs(t-v)/2;
+   button.style.left=Math.max(5,Math.min(stage.clientWidth-39,u+dx+4))+'px';
+   button.style.top=Math.max(5,Math.min(stage.clientHeight-85,v-dy+Math.sign(x-u)*(y-v)/2))+'px';
+  },
+  dispose(){
+   clearTimeout(noticeTimer);control.dispose();button.remove();note.remove();delete wrap.dataset.quickConsole;
+  }
+ };
+}

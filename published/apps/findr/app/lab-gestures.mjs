@@ -12,6 +12,18 @@ export function reframe(view,start,rect,x,y,zoom){
 // Retain the current scale at manual magnification when the next set
 // of controls changes the available height of the board.
 export const boardZoom=32;
+
+// A Quick Wire section and the assembled layout have different origins.
+// Keep the input camera alive for the whole pinch, including the frame
+// where we cross between them. A small dead band prevents oscillation.
+export function circuitView(view,enabled){
+ const show=!!enabled&&view.zoom<(view.circuit?.90:.80);
+ if(show!==!!view.circuit){
+  view.circuit=show;
+  view.dx=view.dy=0;
+ }
+ return show?{...view,zoom:Math.min(1,view.zoom*1.18)}:null;
+}
 // Board dimensions are independent of viewport, rotation and lens.
 export function rectBoard(board,s){
  if(board.sheet)return board.sheet;
@@ -60,9 +72,12 @@ export const gestureHint=()=>matchMedia('(pointer:coarse)').matches
  ?'One finger to rotate · Two to move · Pinch to zoom'
  :'Drag to rotate · Shift + drag to move · Scroll to zoom';
 
-// An explicit lock holds the angle for one-finger slides. Double-tapping
-// a component holds both angle and position until the user leaves focus.
-export function cameraLock(button,view){
+// The two practice modes share a lab, but replace their cameras on fit,
+// review, power-up and section changes. Only the padlock changes the user's
+// one-finger preference. Double-tap focus temporarily holds position too.
+const manualLocks=new WeakSet();
+export function cameraLock(button,view,lab){
+ if(lab)view.panOnly=manualLocks.has(lab);
  const mode=view.focusLock?'focus':view.panOnly?'pan':'spin';
  if(button.dataset.cameraLock===mode)return;
  button.dataset.cameraLock=mode;
@@ -126,7 +141,8 @@ export function boardGestures(stage,{camera,draw,enabled,flat=()=>false,speed=.0
    two.scaling=true;
    const z=bound(two.zoom*p.d/two.d);
    reframe(two.view,{...two,x:0,y:0},rect,0,0,z);
-   if(z<two.zoom*.98){
+   // A small change of finger spacing during a slide is not a zoom-out.
+   if(z<two.zoom*.90){
     two.view.focusLock=null;
     two={...two.view,...p,view:two.view,scaling:true};
    }
@@ -134,7 +150,9 @@ export function boardGestures(stage,{camera,draw,enabled,flat=()=>false,speed=.0
   }
   if(Math.abs(p.d-two.d)>=Math.max(3,two.d*.018,travel*.35))two.scaling=true;
   reframe(two.view,two,rect,p.x,p.y,two.scaling?bound(two.zoom*p.d/two.d):two.zoom);
+  const was=!!two.view.circuit;
   draw();
+  if(was!==!!two.view.circuit)two={...two.view,...p,view:two.view,scaling:true};
  }
  function clear(){
   cancelAnimationFrame(frame);frame=0;
@@ -224,10 +242,14 @@ export function boardGestures(stage,{camera,draw,enabled,flat=()=>false,speed=.0
   lostpointercapture:e=>{if(e.target===stage)end(e)},wheel:scroll};
  for(const [type,fn] of Object.entries(events))stage.addEventListener(type,fn,{passive:false});
  window.addEventListener('blur',clear);
- function toggleLock(){
+ function toggleLock(lab){
   clear();
   const view=camera();
   view.panOnly=!view.focusLock&&!view.panOnly;
+  if(lab){
+   if(view.panOnly)manualLocks.add(lab);
+   else manualLocks.delete(lab);
+  }
   view.focusLock=null;
   draw();
  }

@@ -1,3 +1,6 @@
+@import url('./lab-fitting.css');
+@import url('./lab-hints.css');
+@import url('./lab-hint-lens.css');
 @import url('./lab-program.css');
 @import url('./lab-test-menu.css');
 @import url('./lab-surface.css');
@@ -652,34 +655,34 @@ body:has(.wirelab){overflow:hidden}
 /* The face has its own styles so each emulator retains its physical controls. */
 .pfboard .pftest section>span{color:#d4dde5;font-size:13px}
 .pfboard .pftest section.pcopen .pfgo{font-size:14px;min-height:42px}
-.pfboard .pftest:has(.pcopen) section:not(.pcopen) .pfgo{background:#24332b;color:#abf0bf;border-color:#476052}
-.pfboard dialog.pfconsole{
+:is(.pfboard,.wirelab[data-quick-console]) .pftest:has(.pcopen) section:not(.pcopen) .pfgo{background:#24332b;color:#abf0bf;border-color:#476052}
+:is(.pfboard,.wirelab[data-quick-console]) dialog.pfconsole{
  position:fixed;inset:0;width:min(920px,100vw);max-width:none;height:min(940px,100dvh);max-height:100dvh;
  margin:auto;border:1px solid var(--edge);border-radius:18px;background:#080b0f;color:white;
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
  overflow:hidden;overscroll-behavior:contain;box-shadow:0 18px 90px #000a
 }
-.pfboard .pfconsole[open]{display:flex;flex-direction:column}
-.pfboard .pfconsole::backdrop{background:#000c}
-.pfboard .pcbar,.pfboard .pcline{display:flex;align-items:center;gap:10px}
-.pfboard .pcbar{padding:8px 12px;border-bottom:1px solid #2b343e}
-.pfboard .pcbar b{font-size:15px;flex:1;min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
-.pfboard .pclevel{font-size:12px;color:var(--gold);max-width:36%;line-height:1.25;font-weight:710}
-.pfboard .pcbar .lsub{color:var(--gold);padding:0 13px;min-height:38px}
-.pfboard .pcbody{overflow:auto;min-height:0;overscroll-behavior:contain;flex:1;padding:0 10px 22px;scrollbar-width:thin}
-.pfboard .pcline{font-size:14px;--light:#7de8b0;min-height:38px;padding:4px}
-.pfboard .pfconsole[data-state=fault] .pcline{--light:#ffc551}
-.pfboard .pfconsole[data-state=alarm] .pcline{--light:#ff7878}
-.pfboard .pcline strong{color:var(--light);overflow-wrap:anywhere}
-.pfboard .pcline i{width:8px;height:8px;border-radius:50%;background:var(--light);box-shadow:0 0 8px var(--light)}
-.pfboard .pcline small{font-size:12px;color:#b8c6d3;margin-left:auto}
-.pfboard .pcguide{margin-bottom:12px;border:1px solid #343e49;background:#121920;border-radius:12px;overflow:hidden}
-.pfboard .pcguide summary{font-size:13px;color:var(--gold);font-weight:700;padding:10px 12px;cursor:pointer;touch-action:manipulation}
-.pfboard .pcguide p,.pfboard .pcwait{margin:0;padding:2px 12px 14px;white-space:pre-line;font-size:13px;color:#e0e6ef;line-height:1.52}
-.pfboard .pcwait{padding-block:28px;text-align:center}
-.pfboard .pfconsole [hidden]{display:none!important}
-@media(max-width:920px),(max-height:750px){.pfboard dialog.pfconsole{border-radius:0;border:0}}
-@media(max-height:490px){.pfboard .pcbar{padding-block:3px}.pfboard .pcbody{padding-inline:8px}}
+:is(.pfboard,.wirelab[data-quick-console]) .pfconsole[open]{display:flex;flex-direction:column}
+:is(.pfboard,.wirelab[data-quick-console]) .pfconsole::backdrop{background:#000c}
+:is(.pfboard,.wirelab[data-quick-console]) .pcbar,:is(.pfboard,.wirelab[data-quick-console]) .pcline{display:flex;align-items:center;gap:10px}
+:is(.pfboard,.wirelab[data-quick-console]) .pcbar{padding:8px 12px;border-bottom:1px solid #2b343e}
+:is(.pfboard,.wirelab[data-quick-console]) .pcbar b{font-size:15px;flex:1;min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+:is(.pfboard,.wirelab[data-quick-console]) .pclevel{font-size:12px;color:var(--gold);max-width:36%;line-height:1.25;font-weight:710}
+:is(.pfboard,.wirelab[data-quick-console]) .pcbar .lsub{color:var(--gold);padding:0 13px;min-height:38px}
+:is(.pfboard,.wirelab[data-quick-console]) .pcbody{overflow:auto;min-height:0;overscroll-behavior:contain;flex:1;padding:0 10px 22px;scrollbar-width:thin}
+:is(.pfboard,.wirelab[data-quick-console]) .pcline{font-size:14px;--light:#7de8b0;min-height:38px;padding:4px}
+:is(.pfboard,.wirelab[data-quick-console]) .pfconsole[data-state=fault] .pcline{--light:#ffc551}
+:is(.pfboard,.wirelab[data-quick-console]) .pfconsole[data-state=alarm] .pcline{--light:#ff7878}
+:is(.pfboard,.wirelab[data-quick-console]) .pcline strong{color:var(--light);overflow-wrap:anywhere}
+:is(.pfboard,.wirelab[data-quick-console]) .pcline i{width:8px;height:8px;border-radius:50%;background:var(--light);box-shadow:0 0 8px var(--light)}
+:is(.pfboard,.wirelab[data-quick-console]) .pcline small{font-size:12px;color:#b8c6d3;margin-left:auto}
+:is(.pfboard,.wirelab[data-quick-console]) .pcguide{margin-bottom:12px;border:1px solid #343e49;background:#121920;border-radius:12px;overflow:hidden}
+:is(.pfboard,.wirelab[data-quick-console]) .pcguide summary{font-size:13px;color:var(--gold);font-weight:700;padding:10px 12px;cursor:pointer;touch-action:manipulation}
+:is(.pfboard,.wirelab[data-quick-console]) .pcguide p,:is(.pfboard,.wirelab[data-quick-console]) .pcwait{margin:0;padding:2px 12px 14px;white-space:pre-line;font-size:13px;color:#e0e6ef;line-height:1.52}
+:is(.pfboard,.wirelab[data-quick-console]) .pcwait{padding-block:28px;text-align:center}
+:is(.pfboard,.wirelab[data-quick-console]) .pfconsole [hidden]{display:none!important}
+@media(max-width:920px),(max-height:750px){:is(.pfboard,.wirelab[data-quick-console]) dialog.pfconsole{border-radius:0;border:0}}
+@media(max-height:490px){:is(.pfboard,.wirelab[data-quick-console]) .pcbar{padding-block:3px}:is(.pfboard,.wirelab[data-quick-console]) .pcbody{padding-inline:8px}}
 
 /* Panel magnifier. The handle follows the upper left corner of each cabinet. */
 .pfboard .lstage .pflenses{inset:0 0 46px;pointer-events:none;display:block;z-index:2}
@@ -775,17 +778,17 @@ body:has(.wirelab){overflow:hidden}
 }
 
 .pfboard .pflenses button,.pfboard .pflens button{-webkit-tap-highlight-color:transparent}
-.pfboard .lstage .pcdeck{pointer-events:none;position:absolute;inset:0 0 46px;overflow:hidden}
-.pfboard .pcdeck .pcskin{position:absolute;width:720px;display:block;transform-origin:0 0;right:auto;bottom:auto;pointer-events:none}
-.pfboard .pcdeck .pcunit{
+:is(.pfboard,.wirelab[data-quick-console]) .lstage .pcdeck{pointer-events:none;position:absolute;inset:0 0 46px;overflow:hidden}
+:is(.pfboard,.wirelab[data-quick-console]) .pcdeck .pcskin{position:absolute;width:720px;display:block;transform-origin:0 0;right:auto;bottom:auto;pointer-events:none}
+:is(.pfboard,.wirelab[data-quick-console]) .pcdeck .pcunit{
  position:absolute;display:block;inset:94px 4px 6px;max-width:680px;margin:auto;
  border-radius:15px;pointer-events:auto;overflow:auto;overscroll-behavior:contain;
  background:#070c10f7;padding:6px 8px;touch-action:pan-x pan-y;overflow-anchor:none;
  scrollbar-width:thin;cursor:auto
 }
-.pfboard .pcdeck:has(.pcunit:not([hidden])){z-index:1}
-.pfboard .lstage:has(.pcunit:not([hidden])) .pfmessage{z-index:2}
-.pfboard .pcdeck [hidden]{display:none!important}
+:is(.pfboard,.wirelab[data-quick-console]) .pcdeck:has(.pcunit:not([hidden])){z-index:1}
+:is(.pfboard,.wirelab[data-quick-console]) .lstage:has(.pcunit:not([hidden])) .pfmessage{z-index:2}
+:is(.pfboard,.wirelab[data-quick-console]) .pcdeck [hidden]{display:none!important}
 .pfboard .pflevel{color:var(--gold);font:700 12px system-ui;white-space:nowrap;border-radius:8px;background:#111820ef;padding:5px 7px;box-shadow:0 1px 4px #0005}
 .pfboard .pfactions:has(.pflevel:not([hidden])){z-index:4}
 .pfboard .pfactions:has(.pflevel:not([hidden])) .pflevel{position:absolute;top:49px;left:45px;max-width:116px;overflow:hidden;text-overflow:ellipsis}
@@ -807,10 +810,10 @@ body:has(.wirelab){overflow:hidden}
  .pfboard .pfdesk .pftray:has([data-free=pick-heat]) img{height:32px}
  .pfboard .pfdesk .pftray [data-free=pick-mcp]{white-space:normal;line-height:1.05;text-align:center}
 }
-.pfboard .pcdeck .pchand{position:absolute;pointer-events:none;transform:translate(-10px,-4px);filter:drop-shadow(0 2px 3px #0006);animation:pcpress .37s ease-out forwards}
-.pfboard .pcdeck .pchand svg{width:32px;height:36px;fill:#fff6e5;stroke:#15191d;stroke-width:1.6}
+:is(.pfboard,.wirelab[data-quick-console]) .pcdeck .pchand{position:absolute;pointer-events:none;transform:translate(-10px,-4px);filter:drop-shadow(0 2px 3px #0006);animation:pcpress .37s ease-out forwards}
+:is(.pfboard,.wirelab[data-quick-console]) .pcdeck .pchand svg{width:32px;height:36px;fill:#fff6e5;stroke:#15191d;stroke-width:1.6}
 @keyframes pcpress{0%{opacity:.9;transform:translate(-10px,-4px) scale(.85)}45%{opacity:1}100%{opacity:0;transform:translate(-6px,4px)}}
-@media(prefers-reduced-motion:reduce){.pfboard .pcdeck .pchand{display:none}}
+@media(prefers-reduced-motion:reduce){:is(.pfboard,.wirelab[data-quick-console]) .pcdeck .pchand{display:none}}
 .pfboard[data-focused] .lstage{cursor:default}
 .pfboard[data-focused] [data-free=reset]{color:#abfff7;border-color:#5dada6}
 
@@ -829,3 +832,11 @@ body:has(.wirelab){overflow:hidden}
  border:1px solid #65717c80;background:#10161cce;stroke-width:2.1
 }
 .wirelab [data-camera-lock][aria-pressed=true] svg{color:#ffe580;background:#2d2818ed;border-color:#cead54}
+.wirelab[data-quick-console] .lstage .pcdeck{inset:0;z-index:1}
+.wirelab[data-quick-console] .lstage .pcdeck .pcskin{display:block;position:absolute;width:720px;max-width:none;transform-origin:0 0;pointer-events:none;right:auto;bottom:auto}
+.wirelab[data-quick-console] .lstage .pcdeck .pcskin[hidden]{display:none!important}
+.wirelab[data-quick-console] .lstage>.lcamera{z-index:3}
+.wirelab .lstage button.lglass{position:absolute;display:grid;place-items:center;right:auto;bottom:auto;gap:0;min-height:32px;width:32px;height:32px;border-radius:50%;padding:6px;background:#141a20ee;box-shadow:0 2px 8px #0006;border:1px solid #967d24;color:var(--gold);touch-action:manipulation}
+.wirelab .lglass svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.wirelab .lglass[hidden],.wirelab .lqnotice[hidden]{display:none!important}
+.wirelab .lqnotice{pointer-events:none;position:absolute;bottom:52px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;z-index:4;color:#ffdf54;background:#11161cfa;box-shadow:0 3px 14px #0009;padding:6px 10px;border-radius:9px;text-align:center;font-size:13px}

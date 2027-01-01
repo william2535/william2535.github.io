@@ -1,0 +1,33 @@
+.pfboard .pfguide{display:flex;align-items:center;gap:5px;padding:7px 8px;border:1px solid #665723;border-radius:12px;background:#211f15}
+.pfboard .pfguide>div{flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px;line-height:1.35}
+.pfboard .pfguide b,.pfboard .pfpath section>small{display:block;color:#ffdf59;font-size:11px;letter-spacing:.03em}
+.pfboard .pfguide .lsub,.pfboard .pfpath header .lsub,.pfboard .pfpath .pfpathfoot .lsub{min-height:36px;padding:4px 9px;font-size:12px;color:#ffdf59;border-color:#6f6238;background:#332d19}
+.pfboard .pfguide[data-state=wrong]{background:#281c1d;border-color:#764344}
+.pfboard .pfguide[data-state=wrong] b,.pfboard .pfpath [data-state=wrong] small{color:#ff9b92}
+.pfboard .pfguide[data-state=correct]{background:#132724;border-color:#376452}
+.pfboard .pfguide[data-state=correct] b,.pfboard .pfpath [data-state=correct] small{color:#96ebbc}
+.pfboard .pfguide[hidden]{display:none}
+.pfboard .pfends .pfwrong{background:#331d1d;color:#ffa39a;border-color:#b05952}
+.pfboard .pfends .pfwrong svg{width:13px;height:13px}
+.pfboard .pfends .pfpending{border-color:#546474;background:#1b232d;color:#c4ccd6}
+.pfboard .pfends .pfpending svg{width:13px;height:13px}
+.pfboard .pfends .pfnext{box-shadow:inset 0 0 0 1px #ffdc36;border-color:#ffdc36}
+.pfboard .pfmark.pfgoal{outline:2px solid #ffdc36;outline-offset:3px;box-shadow:0 0 0 2px #191811,0 0 0 6px #282318bb}
+.pfboard .pfmark.pfmiss{outline:2px solid #ff665c;outline-offset:2px;box-shadow:0 0 0 5px #471516bb}
+.pfboard .pfmark.pfroute{outline:2px solid #ffe36d;outline-offset:3px;background:#ffdc36;box-shadow:0 0 0 6px #201e17bb}
+.pfboard .pfhintlead{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.pfboard .pfhintlead path{stroke:#ffe266;stroke-width:2.25;stroke-dasharray:5 5;stroke-linecap:round;fill:none;filter:drop-shadow(0 1px 1px #111)}
+.pfboard dialog.pfpath{margin:auto;background:#0f151d;box-shadow:0 20px 60px #0009;border:1px solid #3d4855;color:white;border-radius:18px;width:min(94vw,425px);max-height:88dvh;overflow:hidden;padding:0}
+.pfboard .pfpath[open]{display:flex;flex-direction:column}
+.pfboard .pfpath::backdrop{background:#02060bc4}
+.pfboard .pfpath header,.pfboard .pfpath .pfpathfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 15px}
+.pfboard .pfpath header{font-size:18px;border-bottom:1px solid #34404a}
+.pfboard .pfpath .pfpathfoot{font-size:13px;color:#f9e79f;background:#211f15}
+.pfboard .pfpath .pfpathfoot button{flex:none}
+.pfboard .pfpath>div:not(.pfpathfoot){overflow:auto;overscroll-behavior:contain;padding:0 15px}
+.pfboard .pfpath section{padding:12px 0;border-bottom:1px solid #303940}
+.pfboard .pfpath h3{font-size:15px;margin:3px 0 8px}
+.pfboard .pfpath section button{display:grid;grid-template-columns:48px 1fr auto;gap:6px;width:100%;padding:7px 10px;margin-top:5px;font-size:13px}
+.pfboard .pfpath section button strong{color:#e8aa77}
+.pfboard .pfpath section button+button strong{color:#62c2ff}
+.pfboard .pfpath section button small{font-size:11px;color:#bbc8d3}

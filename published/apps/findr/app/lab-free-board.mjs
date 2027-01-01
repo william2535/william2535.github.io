@@ -1,6 +1,7 @@
 import {portsFor} from './lab-galv.mjs';
 import {freeRoute} from './lab-free-route.mjs';
 import {clipSet} from './lab-fixings.mjs';
+import {gridStep} from './lab-surface.mjs';
 
 export const boxNames={stop:'Stop end',through:'Through',u:'U box',tee:'T box',corner:'Corner'};
 export const names={panel:'Panel',box:'Box',smoke:'Smoke',mcp:'Call point',pir:'PIR',dt:'DT',keypad:'Keypad'};
@@ -29,6 +30,20 @@ export function outlets(o){
 export function obstacles(b){
  return {...dims(b),glands:sockets(b),devices:b.objects.map(o=>({x:o.x,y:o.y,w:o.type==='panel'?o.w:Math.min(108,o.w),h:o.type==='panel'?o.h:Math.min(108,o.h)}))};
 }
+// Hit the full gland, including its projecting body when zoomed in. Measure
+// in screen space so a tilt, spin or change of scale doesn't move the target.
+export function pickGland(ports,project,x,y,radius=23){
+ let hit,best=radius;
+ for(const p of ports){
+  const [dx,dy]=direction[p.dir];
+  const [a,b]=project([p.x-22*dx,p.y-22*dy,p.z??10]);
+  const u=a-p.u,v=b-p.v;
+  const t=Math.max(0,Math.min(1,((x-p.u)*u+(y-p.v)*v)/(u*u+v*v||1)));
+  const distance=Math.hypot(x-p.u-u*t,y-p.v-v*t);
+  if(distance<best){best=distance;hit=p}
+ }
+ return hit;
+}
 function bounds(o){
  return o.type==='panel'?{w:o.w/2+28,h:o.h/2+28}:{w:Math.max(o.w/2,62),h:Math.max(o.h/2,62)};
 }
@@ -55,7 +70,31 @@ export function fits(b){
  const {width,height}=dims(b);
  return b.objects.every(o=>!trouble(b,o))&&b.runs.every(r=>r.path.every(([x,y])=>Math.abs(x)+10<=width/2&&Math.abs(y)+10<=height/2));
 }
-export function vacant(b,o,[x,y]){
+// Reserve the straight approach and edge clearance for each exposed gland
+// (18 + 12). A box with no entry on one side can still sit close to that edge.
+function gridLimits(b,o){
+ const {width,height}=dims(b),{w,h}=bounds(o);
+ const edge=[height/2-h-12,width/2-w-12,height/2-h-12,width/2-w-12];
+ for(const {dir,x,y} of outlets({...o,x:0,y:0})){
+  const room=dir%2?width/2-Math.abs(x):height/2-Math.abs(y);
+  edge[dir]=Math.min(edge[dir],room-30);
+ }
+ return edge.map(v=>Math.max(0,Math.floor(v/gridStep)));
+}
+export function vacant(b,o,[x,y],grid=false){
+ if(grid){
+  // Search all usable grid intersections, even on a zoomed or enlarged
+  // sheet. A spiral with a fixed radius can miss a free row near the edge.
+  const [top,right,bottom,left]=gridLimits(b,o);
+  let best,nearest=Infinity;
+  for(let i=-top;i<=bottom;i++)for(let j=-left;j<=right;j++){
+   const u=j*gridStep,v=i*gridStep,d=(u-x)**2+(v-y)**2;
+   if(d>=nearest)continue;
+   const part={...o,x:u,y:v};
+   if(!trouble(b,part)){best=part;nearest=d}
+  }
+  return best||snapped(b,o,[x,y],0,true);
+ }
  for(let ring=0;ring<34;ring++){
   for(let i=0;i<=ring*8;i++){
    const t=ring?i*Math.PI/(ring*4):0;
@@ -65,7 +104,12 @@ export function vacant(b,o,[x,y]){
  }
  return {...o,x,y};
 }
-export function snapped(b,o,[x,y],tolerance){
+export function snapped(b,o,[x,y],tolerance,grid=false){
+ if(grid){
+  const [top,right,bottom,left]=gridLimits(b,o);
+  const snap=(v,lo,hi)=>Math.max(-lo,Math.min(hi,Math.round(v/gridStep)))*gridStep||0;
+  return {...o,x:snap(x,left,right),y:snap(y,top,bottom)};
+ }
  const snap=(v,k)=>{
   let value=Math.round(v/5)*5,nearest=tolerance;
   for(const p of b.objects){
@@ -77,7 +121,7 @@ export function snapped(b,o,[x,y],tolerance){
  };
  return {...o,x:snap(x,'x'),y:snap(y,'y')};
 }
-export function mount(b,o){
+export function mount(b,o,grid=false){
  if(trouble(b,o))return null;
  const old=findItem(b,o.id);
  const next={...b,objects:old?b.objects.map(p=>p===old?o:p):[...b.objects,o],serial:Math.max(b.serial,o.id)};
@@ -90,12 +134,19 @@ export function mount(b,o){
   if(!touches(r,o.id)){runs.push(r);continue}
   const a=ports.get(r.a),z=ports.get(r.b);
   if(!a||!z)return null;
-  const plan=obstacles(next),route=freeRoute(plan,a);
-  for(const point of r.path.slice(1,-1))route.bend(point);
-  const path=route.finish(z)||freeRoute(plan,a).finish(z);
+  const plan=obstacles(next),route=freeRoute(plan,a,grid);
+  // Keep a corner on the gland's axis when a fitting is moved. Panel
+  // entries can be half a grid step from the nearest timber mark.
+  const bends=r.path.slice(1,-1).map(p=>p.slice());
+  if(grid&&bends.length){
+   bends[0][a.dir%2]=a.dir%2?a.y:a.x;
+   bends.at(-1)[z.dir%2]=z.dir%2?z.y:z.x;
+  }
+  for(const point of bends)route.bend(point,grid);
+  const path=route.finish(z)||freeRoute(plan,a,grid).finish(z);
   if(!path)return null;
   const fix=clipSet([path]);
-  for(const clip of r.clips)fix.toggle(0,clip,false);
+  for(const clip of r.clips)fix.toggle(0,clip,false,grid?gridStep:0,false);
   runs.push({...r,path,clips:fix.clips[0]});
  }
  return {...next,runs};
@@ -108,10 +159,10 @@ export function addRun(b,a,z,path,count){
 export function changeRun(b,id,patch){
  return {...b,runs:b.runs.map(r=>r.id===id?{...r,...patch}:r)};
 }
-export function toggleClip(b,id,pos){
+export function toggleClip(b,id,pos,grid=false){
  const run=findRun(b,id),fix=clipSet([run.path]);
  fix.clips[0]=run.clips;
- return fix.toggle(0,pos,false)?changeRun(b,id,{clips:fix.clips[0]}):null;
+ return fix.toggle(0,pos,false,grid?gridStep:0)?changeRun(b,id,{clips:fix.clips[0]}):null;
 }
 export function removeItem(b,id){
  return {...b,objects:b.objects.filter(o=>o.id!==id),runs:b.runs.filter(r=>!touches(r,id))};

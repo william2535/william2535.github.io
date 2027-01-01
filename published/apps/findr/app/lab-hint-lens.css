@@ -1,0 +1,23 @@
+/* A screw can be occupied without being the right termination. */
+.pfboard .pflens .plstrip .plfitted span{outline:2px solid #c1d1de;outline-offset:-2px}
+.pfboard .pflens .plstrip [data-lens-state=correct] span{outline-color:#79fcd2}
+.pfboard .pflens .plstrip [data-lens-state=wrong] span{outline-color:#ff8580}
+.pfboard .pflens .plstrip [data-lens-target] span{
+ outline:3px solid var(--gold);outline-offset:-3px;box-shadow:0 0 8px #ffe34466
+}
+.pfboard .pflens .plstrip [data-lens-target] strong{color:#ffea79}
+.pfboard .pflens .plstrip button:is(.plover,:active) span{outline:3px solid var(--gold);outline-offset:-3px}
+.pfboard .pflens .plstrip button[data-lens-avoid] span{outline-color:#ff8580;background:#502727}
+.pfboard .pflens .plcores [data-lens-state=correct] small{color:#8cebbd}
+.pfboard .pflens .plcores [data-lens-state=wrong] small{color:#ff9d96}
+.pfboard dialog.pflens .plcable select{flex:1}
+.pfboard dialog.pflens .plcable span{flex:none;white-space:nowrap}
+.pfboard .pflens[data-guided] .plnote{
+ display:flex;align-items:center;gap:8px;min-height:46px;
+ color:#f4f7fb;font-weight:650;line-height:1.35
+}
+.pfboard .pflens .plnote span{flex:1;min-width:0;overflow-wrap:anywhere}
+.pfboard .pflens .plnote button{
+ flex:none;min-height:36px;padding-inline:9px;background:#302b17;
+ border:1px solid #8a7936;color:var(--gold);font-size:12px
+}

@@ -2,6 +2,7 @@
 import {buildConventionalModel,createConventionalState,conventionalView,pressConventionalKey,
  releaseConventionalKey,setConventionalInput,setConventionalCover,setConventionalDelay,
  selectConventionalMode,advanceConventionalTime,advanceConventionalTest} from './conventional-fire-engine.mjs';
+import {sounderFault} from './lab-sounder.mjs';
 import {cfpStandardFace} from './cfp-standard-face.mjs';
 import {sigmaCPFace} from './sigma-cp-face.mjs';
 
@@ -16,6 +17,7 @@ const message=(key,ok,text)=>({key,ok,message:text,kind:'practice',sourceRefs:[]
 export function conventionalSession(model,board,emit){
  const cfp=model.id==='c-tec-cfp-standard';
  let state=createConventionalState(model),alarm=null,reported=false,inputs=new Map(),heldZone=null;
+ let hasOutputs=false,manual=false,outputFaults=[];
  const view=()=>conventionalView(model,state);
  const disabled=zone=>state.disabledZones.includes(zoneId(zone));
  const level=()=>'Level '+view().accessLevel;
@@ -24,9 +26,25 @@ export function conventionalSession(model,board,emit){
  function sync(signal){
   const tripped=signal.alarmId;
   const alarmZone=signal.alarmZone??signal.tests?.find(t=>t.id===tripped)?.zone;
+  // The Quick Wire reset button clears the simulated stimulus outside
+  // the fascia. Keep the current access, settings and wiring faults. A
+  // reset issued by the panel itself already cleared alarm in notify().
+  if(tripped==null&&alarm!=null){
+   if(heldZone&&inputs.has(heldZone))apply(inputs.get(heldZone));
+   heldZone=null;
+   Object.assign(state,{fireZones:[],silencedZones:[],evacuation:false,
+    pendingDelays:{},soundersRequested:false,buzzerSilenced:false});
+   if(cfp)Object.assign(state,{testStartedAt:{},manualOverride:false,overrideDelays:false});
+   else Object.assign(state,{pendingNonLatch:{},sigmaManualSound:false,sigmaLocalRelayRequested:false});
+   state.lastAction=message('',true,'Simulation reset');
+  }
   const fresh=tripped!=null&&alarm!==tripped;
   alarm=tripped??null;
   reported=!!signal.silenced;
+  hasOutputs=!!signal.outputs?.some(c=>c.ok&&c.devices.length);
+  outputFaults=[...new Set((signal.faults||[]).filter(sounderFault).map(f=>f.zone||'Sounder'))];
+  if(Boolean(state.faults.sounder)!==Boolean(outputFaults.length))
+   apply({type:'fault',fault:'sounder',active:outputFaults.length>0});
   const faults=new Map();
   for(const f of signal.faults||[]){
    const z=zoneId(f.zone);
@@ -58,9 +76,16 @@ export function conventionalSession(model,board,emit){
     state.buzzerSilenced=true;
    }
   }
+  // A fire takes over a manually operated circuit. Subsequent silence
+  // and reset then follow the same latch as any detector test.
+  if(fresh&&manual){manual=false;emit('output',false)}
  }
  function notify(reset=false){
-  if(alarm===null)return;
+  if(alarm===null){
+   const active=hasOutputs&&sounders();
+   if(active!==manual){manual=active;emit('output',active)}
+   return;
+  }
   if(reset&&!state.fireZones.length){
    alarm=heldZone=null;reported=false;emit('reset');return;
   }
@@ -102,6 +127,7 @@ export function conventionalSession(model,board,emit){
   notify(key==='RESET');
  }
  return {view,sync,press,disabled,level,sounders,releaseDevice,heldZone:()=>heldZone,
+  outputFaults:()=>outputFaults,
   release(key){state=releaseConventionalKey(model,state,key)},
   cover(open){state=setConventionalCover(model,state,open)},
   delay(minutes){state=setConventionalDelay(model,state,minutes)},
@@ -142,7 +168,8 @@ export async function createConsole({root,id,kit,board,signal,emit,css,panel:cab
    v.selection?'Selected · '+v.selection.option:
    v.mode?modes[v.mode]+' · '+v.display:
    v.status.fire?'Alarm · '+v.zones.filter(z=>z.fire).map(zoneText).join(', '):
-   v.status.fault?'Fault · '+v.zones.filter(z=>z.fault).map(zoneText).join(', '):
+   v.status.fault?'Fault · '+[...v.zones.filter(z=>z.fault).map(zoneText),...panel.outputFaults()].join(', '):
+   v.soundersActive?'Sounders active':
    v.status.disablement?'Disablement active':v.status.test?'Zone test active':'Supply present';
   const text=!v.lastAction.key&&['input','initial'].includes(v.lastAction.kind)?
    (panel.heldZone()?'Release the device to finish this test.':

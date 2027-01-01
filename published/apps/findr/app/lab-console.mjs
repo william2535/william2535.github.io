@@ -19,7 +19,9 @@ export function panelSignal(board,power,panel){
  }
  for(const id of reachable)for(const to of net.get(id)||[])if(!panels.some(o=>o.id===to))reachable.add(to);
  const faults=power.faults.filter(f=>panels.length===1||reachable.has(f.id)||zones.some(z=>z.devices.includes(f.id)));
- return {zones,tests,faults,alarmId:alarm?.id??null,alarmZone:alarm?.zone??null,silenced:!!alarm&&power.silenced};
+ const signal={zones,tests,faults,alarmId:alarm?.id??null,alarmZone:alarm?.zone??null,silenced:!!alarm&&power.silenced};
+ if(power.outputs)signal.outputs=power.outputs.filter(c=>c.id===panel.id);
+ return signal;
 }
 
 async function engine(id,alarm){
@@ -49,6 +51,9 @@ function face(mount){
   :host([data-mounted]) .lc-conventional :is(.cfp-viewport,.sigma-viewport){border-radius:0;overflow:hidden;scrollbar-width:none}
   :host([data-mounted]) .lc-conventional :is(.cfp-cabinet,.sigma-cabinet){min-width:0!important;width:100%!important}
   :host([data-mounted]) .lc-conventional button:enabled{pointer-events:auto;cursor:pointer}
+  :host(.pcinline) :is(.wbench-note,.la-pad,.la-status,.la-actions:not(:has([data-key=DOOR]))){display:none!important}
+  :host(.pcinline) .vp-cabinet{margin-block:0}
+  :host(.pcinline) button:enabled{pointer-events:auto}
   :host(.pcunit) .la-face{overscroll-behavior-x:auto}
   :host(.pcunit) .la-face:not(.la-zoom){overflow:visible}
   :host([data-mounted]) button:active{filter:brightness(1.45)}
@@ -130,7 +135,7 @@ function unitZoom(host,root){
  }};
 }
 
-export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice,program}){
+export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice,program,inline=false}){
  const dialog=document.createElement('dialog');
  dialog.className='pfconsole';dialog.setAttribute('aria-label','Panel controls');
  dialog.innerHTML=`<div class="pcbar">
@@ -146,7 +151,7 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
  const $=q=>dialog.querySelector(q);
  const sessions=new Map();
  const stage=wrap.querySelector('.lstage'),deck=document.createElement('div');
- const direct=!alarm&&!kit.loop;
+ const direct=!alarm&&!kit.loop,placed=direct||inline;
  deck.className='pcdeck';
  stage.insertBefore(deck,stage.querySelector('.ltargets'));
  const panels=board.objects.filter(o=>o.type==='panel');
@@ -160,16 +165,28 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
    const item=geo.objects.find(p=>p.id===panel.id);
    const width=item&&item.w*geo.scale;
    const armed=hand===panel.id,wasHidden=host.hidden;
-   host.hidden=!api||!flat||power.booting||!item||(!direct&&!armed);
+   host.hidden=!api||!flat||power.booting||!item||(!placed&&!armed);
    if(host.hidden)continue;
    host.inert=!armed;
-   if(!direct){
+   if(!placed){
     if(wasHidden)entry.zoom.show();
     continue;
    }
    const height=item.h*geo.scale;
-   Object.assign(host.style,{left:(item.u-width/2)+'px',top:(item.v-height/2)+'px',
-    transform:'scale('+width/720+','+height/(720*(kit.activeEol?.805:.64))+')'});
+   const natural=direct?720*(kit.activeEol?.805:.64):Math.max(1,host.offsetHeight);
+   // Some emulator cases are narrower than the centred 720px workspace.
+   // Fit the actual case over the 3D lid, including after opening its door.
+   const cabinet=inline&&!direct&&!alarm&&host.shadowRoot.querySelector('.vp-cabinet:not([hidden]),.sentri-case,.nano-case,.mx-enclosure,.mx4-cabinet');
+   const faceWidth=cabinet?.offsetWidth||720;
+   const sx=width/faceWidth,sy=height/natural;
+   if(item.axes){
+    // Project onto the same plane as the lid. Buttons stay aligned during
+    // rotation and keep the same session when the panel faces away.
+    const [a,b,c,d]=item.axes;
+    Object.assign(host.style,{left:item.u+'px',top:item.v+'px',
+     transform:'matrix('+[a*sx,b*sx,c*sy,d*sy,0,0].join(',')+') translate(-50%,-50%)'});
+   }else Object.assign(host.style,{left:(item.u-width/2)+'px',top:(item.v-height/2)+'px',
+    transform:'scale('+sx+','+sy+')'});
   }
   const text=wrap.querySelector('.pflevel');
   if(text){
@@ -180,7 +197,7 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
  }
  function dock(entry){
   entry.host.hidden=true;
-  entry.host.className=direct?'pcskin lcamera':'pcunit lcamera';
+  entry.host.className=direct?'pcskin lcamera':inline?'pcskin pcinline lcamera':'pcunit lcamera';
   entry.host.dataset.mounted=entry.panel.id;
   deck.append(entry.host);
   if(last)position(last.geo,last.hand,last.flat);
@@ -213,7 +230,13 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
   const found=sessions.get(panel.id);
   if(found)return found;
   const {host,root,css}=face(deck);
-  const entry={host,panel,zoom:direct?null:unitZoom(host,root)};
+  const entry={host,panel,zoom:placed?null:unitZoom(host,root)};
+  if(inline&&!direct){
+   entry.resize=new ResizeObserver(()=>{
+    if(!disposed&&last&&host.parentNode===deck&&!host.hidden)position(last.geo,last.hand,last.flat);
+   });
+   entry.resize.observe(host);
+  }
   sessions.set(panel.id,entry);
   dock(entry);
   host.addEventListener('click',e=>{
@@ -238,6 +261,7 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
     if(last)position(last.geo,last.hand,last.flat);
     return status();
    }
+   if(action==='output'&&entry.api)return command('output',panel.id,payload);
    if(!entry.api||!panelSignal(board,power,panel).alarmId)return;
    if(['silence','resound','reset'].includes(action))command(action);
   };
@@ -255,7 +279,7 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
    }catch(error){
     if(disposed)return;
     console.error('Panel controls could not load',error);
-    entry.api?.dispose();sessions.delete(panel.id);host.remove();
+    entry.resize?.disconnect();entry.api?.dispose();sessions.delete(panel.id);host.remove();
     if(entry===current){
      current=null;$('.pcwait').hidden=false;
      $('.pcwait').textContent='Controls unavailable. Reopen the panel to retry or update FINDR online.';
@@ -289,7 +313,7 @@ export function panelConsole(wrap,{board,kit,id,alarm,power,title,command,notice
   sounders:panel=>sessions.get(panel)?.api?.sounders?.(),
   dispose(){
    disposed=true;
-   for(const {api} of sessions.values())api?.dispose();
+   for(const {api,resize} of sessions.values()){resize?.disconnect();api?.dispose()}
    if(dialog.open)dialog.close();
    dialog.remove();deck.remove();sessions.clear();current=null;
   }};

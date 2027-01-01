@@ -197,7 +197,7 @@ export function makeSecurityScene(canvas,kit){
    }
    return obj;
   }
-  let width,height,cy=0,slab,focus;
+  let width,height,cy=0,slab,focus,keypad;
   const runs=[];
   const portrait=wood?!rig.landscape:canvas.clientHeight>canvas.clientWidth*.91;
   const setup=stage==='setup',wiring=stage==='wire',rf=wiring&&!kit.pins[leg].length;
@@ -375,13 +375,13 @@ export function makeSecurityScene(canvas,kit){
     }
    }
   }else if(!overview&&stage==='ready'){
-   fit(2,0,0,1);width=162;height=143;cy=-6;
-   anchors.push({action:'next',point:actionPin(id),r:8.5});
+   keypad=fit(2,0,0,1);width=keypadWidth(id)+32;height=137;cy=-6;
   }else if(!setup&&!wiring&&!overview){
    const positions=portrait?[[ -53,72],[53,72],[0,-76]]:[[-126,0],[126,0],[0,0]];
    width=portrait?229:358;height=portrait?310:175;
    for(const [i,[x,y]] of positions.entries()){
     const obj=fit(i,x,y,i===2&&portrait?1.13:1,z.open===i);
+    if(i===2)keypad=obj;
     if(i<2){
      targets.push({i,obj});
      if(kit.pins[i].length){
@@ -436,6 +436,16 @@ export function makeSecurityScene(canvas,kit){
   const {project,scale}=result;
   const pos=point=>{const [x,y]=project(point);return {x,y}};
   const facing=Math.cos(view.yaw)*Math.cos(view.pitch)>.16&&!install;
+  // Orthographic projection keeps the two vertical edges parallel. Retain
+  // the height difference between corners as well, so the live keys follow
+  // the plastic shell during a simultaneous turn and tilt.
+  let pad;
+  if(keypad&&facing){
+   const corner=sign=>project(world(keypad,[sign*(keypadWidth(id)/2+.4),sign*56.4,24]));
+   const [l,t]=corner(-1),[r,b]=corner(1);
+   const h=112.8*scale*keypad.scale*Math.cos(view.pitch);
+   pad={u:(l+r)/2,v:(t+b)/2,w:r-l,h,shear:b-t-h};
+  }
   if(wood){
    for(const {i,obj,box,casting} of targets){
     const depth=casting?22:(i<0?46:i===2?26:34)*obj.scale;
@@ -469,7 +479,7 @@ export function makeSecurityScene(canvas,kit){
    }
   }
   const port=({point,radius,...p})=>({...p,...pos(point),r:radius&&radius*scale});
-  return {scale,portrait,facing,project,focus,frames,terminals,runs:runs.map(path=>path?.map(([x,y])=>project([x,y,4]))),spares:spares.map(pos),
+  return {scale,portrait,facing,project,focus,pad,frames,terminals,runs:runs.map(path=>path?.map(([x,y])=>project([x,y,4]))),spares:spares.map(pos),
    ports:ports.map(port),allPorts:allPorts.map(port),loose,
    targets:focus?[]:targets.map(({i,obj:o,box})=>({i,...pos(world(o,[0,0,17])),
     tag:pos(box?[o.x,o.y+(i<0?-1:1)*(box.h/2+22),o.z]:world(o,[0,71,0])),

@@ -11,14 +11,14 @@ const label=o=>(names[o.type]||'Device')+' '+o.id;
 
 // A cable may have been drawn in either direction. Each of its two cores
 // must join the right pair of contacts irrespective of insulation colour.
-function loopPair(o,kit,out){
+export function loopPair(o,kit,out){
  if(o.type==='panel')return out?[['plus'],['minus']]:[['backPlus'],['backMinus']];
  const pair=out?[['out'],['com2']]:[['in'],['com']];
  if(o.type!=='smoke')return pair;
  if(kit.gent){
   if(out)pair[0].push('out2');
-  pair[1]=['com','com2'];
- }else pair[0]=['in','out'];
+  pair[1]=out?['com2','com']:['com','com2'];
+ }else pair[0]=out?['out','in']:['in','out'];
  return pair;
 }
 function loops(board,kit,panels,fault){
@@ -58,6 +58,20 @@ function loops(board,kit,panels,fault){
   }
   next.set(a.id,b);prev.set(b.id,a);
  }
+ // As in Quick Wire, two screws on the same terminal strip are
+ // equivalent electrically, but each clamp takes one simulated core.
+ const clamps=new Set();
+ for(const r of board.runs)for(const side of [0,1]){
+  const o=objects.get(end(r,side));
+  if(o?.type!=='smoke')continue;
+  const [a,b]=[pin(r,side,0),pin(r,side,1)];
+  if(!a||!b||a===b)continue;
+  for(const key of [a,b]){
+   const k=o.id+':'+key;
+   if(clamps.has(k)&&!bad.has(o.id))fail(o,'clamp','Two cores on the same screw');
+   clamps.add(k);
+  }
+ }
  const zones=panels.map(panel=>{
   const devices=[],fitted=[],addresses=new Set();
   let p=next.get(panel.id),ok=!bad.has(panel.id);
@@ -88,7 +102,7 @@ function loops(board,kit,panels,fault){
 // The sandbox exposes more inputs than the first two guided examples.
 // Build the extra pairs from the repeating banks on the actual kit mesh.
 // Use the registered contact positions for AUX, first inputs and keypad.
-function inputBank(kit,panel,pins){
+export function inputBank(kit,panel,pins=[]){
  const cached=panelContacts(kit);
  const contacts=cached.length?cached:pins.filter(p=>p.owner===panel.id).map(p=>({
   ...p,point:[(p.x-panel.x)*kit.width/260,(p.y-panel.y)*kit.width/260]

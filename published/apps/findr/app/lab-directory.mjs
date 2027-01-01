@@ -105,7 +105,7 @@ export function enterFamily(root,id,variant,entries){
   if(wrap.dataset.step==='setup'){
    if(Object.keys(f.pages).length)foot.prepend(diagrams);
   }
-  if(wrap.dataset.step==='test')foot.prepend(action);
+  if(wrap.dataset.step==='test'&&wrap.dataset.board==='wood')foot.prepend(action);
  }
  const update=new MutationObserver(refresh);
  update.observe(wrap,{attributes:true,attributeFilter:['data-step']});refresh();

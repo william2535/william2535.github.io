@@ -31,10 +31,10 @@ export function clipSet(paths){
  function commit(i,after){
   edits.push([i,clips[i]]);clips[i]=after;
  }
- function toggle(i,position,snapOn=true){
+ function toggle(i,position,snapOn=true,grid=0,remove=true){
   if(!paths[i])return false;
   const current=clips[i];
-  const found=current.findIndex(c=>dist(c,position)<11);
+  const found=remove?current.findIndex(c=>dist(c,position)<11):-1;
   if(found!==-1){
    commit(i,current.filter((_,idx)=>idx!==found));return true;
   }
@@ -43,10 +43,30 @@ export function clipSet(paths){
    const s=((position.x-x)*dx+(position.y-y)*dy)/len;
    const c=at(Math.max(pad,Math.min(len-pad,s)));
    const d=dist(position,c);
-   if(d<nearest){nearest=d;candidate=c}
+   if(d>=nearest)continue;
+   nearest=d;candidate=c;
+   if(grid){
+    // Pick the straight before snapping, or a neighbouring run can steal
+    // a tap near a corner. Keep the clip on the actual cable centreline,
+    // including stems that line up with an off-grid gland.
+    const horizontal=Math.abs(dx)>=Math.abs(dy),delta=horizontal?dx:dy;
+    const origin=horizontal?x:y,a=origin+pad*delta/len,b=origin+delta-pad*delta/len;
+    const lo=Math.ceil(Math.min(a,b)/grid),hi=Math.floor(Math.max(a,b)/grid);
+    if(lo<=hi){
+     const index=Math.round((horizontal?c.x:c.y)/grid);
+     const target=Math.max(lo,Math.min(hi,index))*grid;
+     candidate=at((target-origin)*len/delta);
+    }
+   }
   }
   if(!candidate)return false;
   if(snapOn)candidate=guides(paths[i]).find(c=>dist(c,candidate)<12)||candidate;
+  if(grid&&remove){
+   // A second tap at the same screen location can be almost half a
+   // cell away from the attached clip after the first tap snapped.
+   const same=current.findIndex(c=>dist(c,candidate)<.01);
+   if(same!==-1){commit(i,current.filter((_,idx)=>idx!==same));return true}
+  }
   if(current.some(c=>dist(c,candidate)<15))return false;
   commit(i,[...current,candidate]);return true;
  }
