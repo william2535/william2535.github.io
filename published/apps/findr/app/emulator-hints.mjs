@@ -1,7 +1,7 @@
 // Key-by-key route guidance over the same state engine as the physical controls.
 // Candidate presses are simulated on clones; the returned plan never executes
 // them in the live panel. Navigation stops before a setting save or command.
-import {emulatorView, pressEmulatorKey, setEmulatorRoot, frameNode} from './emulator-engine.mjs';
+import {emulatorView, pressEmulatorKey, setEmulatorRoot, frameNode} from './emulator-engine.mjs?findr_release=0.47.103';
 
 const cache = new WeakMap();
 const frame = state => state.trail.at(-1);
@@ -53,6 +53,7 @@ function safeRun(model,start,keys) {
     if(!physical(model,key))return null;
     const next=pressEmulatorKey(model,state,key);
     if(changedFields.some(field=>!same(next[field],state[field])))return null;
+    if(model.id==='texecom-premier-elite'&&!same(next.runtimeState.timerChimes,state.runtimeState.timerChimes))return null;
     // Entering some tests starts an output immediately. Guidance may select
     // their question, and may stop a test after a wrong press, but never start it.
     if(Object.entries(next.outputStates||{}).some(([name,on])=>on===true&&state.outputStates?.[name]!==true))return null;

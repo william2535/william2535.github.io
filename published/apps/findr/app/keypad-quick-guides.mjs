@@ -1,6 +1,27 @@
 import {checkedKeypad} from './main-menu-paths.mjs?findr_release=0.47.102';
 import {practiceAccessChoices} from './practice-access.mjs';
-import {hintKeyLabel} from './emulator-hints.mjs';
+import {hintKeyLabel} from './emulator-hints.mjs?findr_release=0.47.103';
+
+// Premier Elite programming is available in the emulator without changing the reference catalogue.
+const eliteProgramming = new Set([
+  'util-date', 'um-date', 'util-time', 'um-time',
+  'global-text-7', 'zone-attrib2', 'global-timers-18', 'zone-areas',
+  'util-print', 'um-print', 'arm-counts', 'arm-activity',
+  'util-soak', 'area-time-arm', 'area-time-arm-1', 'area-time-arm-2',
+  'global-control-timers', 'um-timers', 'global-holidays', 'um-holidays',
+  'users-7', 'um-users-7', 'um-override', 'um-chime',
+  'arm-chime', 'zone-chime', 'util-location', 'global-text-4',
+  'util-volumes', 'um-volumes', 'keypad-volume', 'expander-volume',
+  'control-a-on-time', 'control-a-on-days', 'control-a-off-time', 'control-a-off-days',
+  'control-b-on-time', 'control-b-on-days', 'control-b-off-time', 'control-b-off-days',
+  'um-timer-a-on-time', 'um-timer-a-on-days', 'um-timer-a-off-time', 'um-timer-a-off-days',
+  'um-timer-b-on-time', 'um-timer-b-on-days', 'um-timer-b-off-time', 'um-timer-b-off-days',
+  'util-volumes-1', 'util-volumes-2', 'util-volumes-3', 'um-volumes-1',
+  'um-volumes-2', 'um-volumes-3',
+]);
+export function checkedEmulatorKey(modelId, nodeId){
+  return checkedKeypad(modelId,nodeId) || (modelId==='texecom-premier-elite' && eliteProgramming.has(nodeId));
+}
 
 // Only follow real submenu edges. A choice leading to a conditional branch
 // would require writing a setting first. Keep those in the full reference.
@@ -8,7 +29,7 @@ const browsable=new Set(['menu','walk','log','zones','walk-results']);
 function searchable(model,node){
   return !node.hintRouteUnverified && !['reference','selection'].includes(node.kind) &&
     node.mode!=='info' && !node.displayLines?.includes('Not available') &&
-    (browsable.has(node.mode)||checkedKeypad(model.id,node.id));
+    (browsable.has(node.mode)||checkedEmulatorKey(model.id,node.id));
 }
 function topic(node){
   if(node.mode==='walk')return [0,'Walk test','walktest walking test detector pir sensor zones inputs'];
@@ -37,7 +58,7 @@ export function keypadQuickGuides(model,activeRoot,run){
         const title=task==='Event log'&&/^(event|lcd|display log|view log|all events|panel log)$/i.test(label)?task:
           task&&!label.toLowerCase().includes(task.toLowerCase())?task+' · '+label:label;
         const path=parents.slice(-2).join(' › ');
-        const detail=[role.label,path,disabled?'Exit this role on the keypad first.':''].filter(Boolean).join(' · ');
+        const detail=[role.label,path,disabled?'Exit this role on the keypad first.':node.guideStep].filter(Boolean).join(' · ');
         const words=[terms,label,role.label,...parents,node.code,node.address,...(Array.isArray(node.aliases)?node.aliases:[])];
         const first=!disabled&&priority<6&&!featured.has(priority);
         if(first)featured.add(priority);

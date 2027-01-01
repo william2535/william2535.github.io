@@ -133,3 +133,22 @@
 :is(.cast-device-bench,.prx-device-bench) .practice-photo img{object-fit:contain;width:100%;height:100%}
 :is(.cast-device-bench,.prx-device-bench) .practice-photo i{position:absolute;top:6px;right:6px;border-radius:50%;width:11px;height:11px;border:1px solid #596167;background:#a7afb6}
 :is(.cast-device-bench,.prx-device-bench) [data-lit=true] i{background:#fe1d12;border-color:#a01000;box-shadow:0 0 4px 2px #ff6358,0 0 14px #e33}
+.cast-service{display:flow-root;min-width:0;overflow-wrap:anywhere}
+.cast-service .practice-photo{float:left;width:76px;height:76px;margin-right:12px}
+.cast-service button[data-key]{font-size:.84rem;min-height:44px;margin:3px 5px 3px 0;background:#273b4b;color:#fff;border:1px solid #517284;border-radius:9px;padding:.5rem .65rem}
+.cast-service[data-lit=true] .practice-photo i{background:#ff1a22;box-shadow:0 0 6px #ff3516}
+.cast-service[data-poll=true] .practice-photo:after{content:"";position:absolute;top:6px;left:6px;width:11px;height:11px;background:#04c875;border-radius:50%;border:1px solid #036446}
+/* Session-only 6400 service bench */
+.prx-equipment{border:1px solid #54737d;border-radius:.65rem;padding:.8rem;margin:.65rem 0;background:#152b35;color:#ebf7fa;overflow-wrap:anywhere}
+.prx-equipment p{margin:.35rem 0;line-height:1.35;font-size:.91rem}
+.prx-equipment .prx-scenarios{margin-top:.5rem}
+.prx-point-readback{display:flow-root;padding:.55rem 0 0}
+.prx-point-readback span{float:left;position:relative;width:76px;height:76px;margin-right:.8rem;background:#fff;border-radius:.4rem;overflow:hidden}
+.prx-point-readback img{display:block;width:100%;height:100%;object-fit:contain}
+.prx-point-readback i{position:absolute;left:60%;top:55%;width:10px;height:10px;background:#571f1e;border-radius:50%;border:1px solid #492928}
+.prx-point-readback[data-lit="true"] i{background:#ff2018;box-shadow:0 0 6px 3px #ff5345,0 0 16px 6px #f3462f;outline:1px solid white}
+.prx-paper{max-width:26rem;margin:.7rem auto .2rem;padding:.85rem;border-bottom:3px dashed #adada0;color:#26342f;background:#fffeee;font-family:monospace}
+.prx-6400-keys .prx-edit-keys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-column:1/-1;grid-row:2;opacity:1;gap:4px}
+.prx-6400-keys:has(.prx-edit-keys){grid-template-columns:1fr 1.3fr 1.3fr}
+.prx-6400-keys .prx-edit-keys button{padding:0;min-width:0;min-height:38px;font-size:.8rem;border-radius:.5rem}
+.prx-edit-keys [data-prx-key="space"]{grid-column:span 2}

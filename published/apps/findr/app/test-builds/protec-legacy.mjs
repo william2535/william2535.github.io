@@ -30,7 +30,7 @@ const config = Object.freeze({
  ['Recognise optional fire brigade controller',13,'Separate illustrated optional 3500 family controller shown in archived Fig14.0. Compare the operated indicator off/on as two existing snapshots; all controls are inert, and fitted UK 3504 hardware is not inferred.'],
  ['Visual lamp check',15,'Use the fictional practice access code; check the simultaneous lamp preview.'],
  ['Accept a fictional fault',10,'Acknowledge the simulated buzzer without removing the underlying fault.']]},
- 'protec-6400':{model:'6400',title:'Protec Algo-Tec 6400 · DCN',source:source6400,edition:'6400 Operating Manual · 93-310-10 Issue 5',code:'726491',fascia:'Legacy DCN · blue LCD, QWERTY and number pad',scope:'Legacy 6400 display/control node. Trigger the practice detector or call point, manage alarms and review the fire history. Practise a single-zone walk test and compare simulated activations inside and outside the zone.',workflows:[
+ 'protec-6400':{model:'6400',title:'Protec Algo-Tec 6400 · DCN',source:source6400,edition:'6400 Operating Manual · 93-310-10 Issue 5',code:'726491',fascia:'Legacy DCN · blue LCD, QWERTY and number pad',scope:'Legacy 6400 display/control node. Trigger the practice detector or call point, manage alarms and review the fire history. Practise a single-zone walk test. Compare high readings with the loop report, count detector flashes or choose the Exchange role to rename and replace a detector.',workflows:[
  ['Set the fictional date and time',18,'Explore the older DCN numerical date/time menus and edit the training-session clock only. Use Esc to discard a draft; no network or host clock is changed.'],
  ['Normal display recognition',7,'Read the fictional normal status screen.'],
  ['Scroll multiple active fire events',9,'Use left/right to compare two fictional device locations and zones.'],
@@ -42,13 +42,21 @@ const config = Object.freeze({
  ['Open the display events submenu',22,'Use a FINDR-only practice code and the supported number-pad route.'],
  ['Browse past fire records',23,'Compare the most recent historic record with an earlier one.'],
  ['Browse past fault records',24,'Inspect older fictional faults and return to the report menu.'],
- ['Local DCN lamp test and software fields',48,'Fictional local display test returns to the same read-only test menu. Version strings are placeholders, not firmware claims.'],
+ ['Local DCN lamp test and software fields',48,'Fictional local display test returns to the same test menu. Version strings are placeholders, not firmware claims.'],
  ['Test one fictional zone',52,'Select and confirm one zone. Re-select its number to finish. Other zones keep their normal simulated fire response.'],
  ['Compare test and alarm responses',53,'Trigger the selected point and check the configured interval. Compare a different zone. The display and outputs are entirely fictional.'],
  ['Recover from an out-of-zone alarm',11,'A simulated cause left active produces another alarm after reset. An unrelated fault remains visible throughout.'],
- ['Recognise RVAV',54,'Read an eligible fictional 6000-series loop and address. No device operation.'],
+ ['Read high analogue samples',33,'Load a high reading, compare the first loop graph with the high analogue report, then compare the second loop. Option 7 cancels a local report.'],
+ ['Count RVAV flashes',56,'Select a sample 6000-series point. Count the tens and units on the fictional LED. A long flash means zero. Esc ends the visual check.'],
+ ['Edit a device description',59,'Choose Exchange practice. Use the text editor, select the point, type the name and press Enter to stage it. Esc opens the save prompt.'],
+ ['Commit or discard edits',60,'Save all staged descriptions together or discard them. Reopen the text report to verify.'],
+ ['Clear a latched system indicator',61,'Load the standalone system fault fixture. Menu option 7 clears its latch but keeps any other device faults visible.'],
+ ['Open Advanced Options',62,'The Exchange role adds the Advanced Options branch for the sample 6000 series loop.'],
+ ['Replace the reception detector',63,'Within Exchange Devices, remove the example optical point and fit its replacement. Check the local LED.'],
+ ['Check the serial numbers',65,'Compare the missing address with the detected serial number and confirm the fictional assignment.'],
+ ['Verify the exchange',67,'Compare the updated serial report, the analogue reading and a walk test of zone 3.'],
  ['Read analogue data by loop',49,'Choose a synthetic loop and page through eight device values at a time; no diagnostic thresholds are inferred.'],
- ['Read device location text',57,'Use the standard-user text viewer to inspect sample locations. Editing and saving are unavailable.'],
+ ['Read device location text',57,'Use the standard-user text viewer to inspect sample locations. Choose Exchange practice for local edits.'],
  ['Preview fictional loop address/analogue reports',31,'The local printer preview supports both synthetic loop selections; serial report is limited to a designated fictional 6000-series fixture. No real readings, thresholds, serial identifiers or print jobs.'],
  ['Read fictional printer-report previews',25,'Explore the archived menu and current or past event report previews on this local trainer. No printer, job, file or export is created.'],
  ['Recognise existing fictional fire/fault link status',43,'Compare separate supplied status examples. The fire-link example includes its documented dedicated disabled indicator; fault-link example shows the common disablement indication. Both are read-only, and actual output control is unavailable.'],
@@ -83,7 +91,7 @@ function clockExit6400(s,save){
  const {clockMode,clockDraft,clockField,clockBuffer,...rest}=s;
  return {...rest,clock:save?clockDraft:s.clock,screen:'clock-menu',message:save?'Fictional session clock saved. No device or network updated.':'Draft discarded; demo clock unchanged.'};
 }
-export function initialState(id){if(!config[id])throw Error('Unknown Protec trainer');return {id,scene:'normal',access:false,entry:'',screen:'status',choice:0,index:0,loop:0,returnScreen:'options',ack:false,silenced:false,causeCleared:false,lamps:0,message:'',...(id==='protec-6400'?{clock:clockDefault6400,walkGlobalFixture:false,walkExpanded:false,walkDelay:5,walkZone:0,walkDraft:'',walkPending:0,walkSeconds:0,walkEvents:[],walkAlarm:null,alarms:[],alarmHistory:[],alarmCount:0,manualSound:false}:{})};}
+export function initialState(id){if(!config[id])throw Error('Unknown Protec trainer');return {id,scene:'normal',access:false,entry:'',screen:'status',choice:0,index:0,loop:0,returnScreen:'options',ack:false,silenced:false,causeCleared:false,lamps:0,message:'',...(id==='protec-6400'?{...dcnDefaults(),clock:clockDefault6400,walkGlobalFixture:false,walkExpanded:false,walkDelay:5,walkZone:0,walkDraft:'',walkPending:0,walkSeconds:0,walkEvents:[],walkAlarm:null,alarms:[],alarmHistory:[],alarmCount:0,manualSound:false}:{})};}
 const params=s=>config[s.id];
 // Separate FINDR-only display examples, never the physical diagnostic access route.
 // 3300 Installation Manual 93-530-70 Issue 0 pp32–36. All fixture values are invented.
@@ -136,7 +144,7 @@ function dcnOutput(s,key){
  return {...next,ack:!!s.priorAck,message:'No remaining fires. Check the event history.'};
 }
 
-const isFault=s=>sceneStatus(s)==='FAULT';
+const isFault=s=>s.id==='protec-6400'?faultList(s).length>0:sceneStatus(s)==='FAULT';
 const disabledRecord=s=>({
  disabled:{node:1,loop:1,address:9,zone:1,type:'Existing demo device disablement',place:'Demo store',time:'Demo current visit'},
  'fire-link-disabled':{type:'Existing demo fire-link disablement',place:'Fictional network status only',time:'Demo current visit'},
@@ -144,7 +152,7 @@ const disabledRecord=s=>({
 }[s.scene]||null);
 const nav=(value,length)=>((value%length)+length)%length;
 const constrain=(value,length)=>Math.min(length-1,Math.max(0,value));
-function menuItems(s){return [disabledRecord(s)?'1 DISABLEMENT TO VIEW':'NO DISABLEMENTS TO VIEW',isFault(s)?'2 FAULTS TO VIEW':'NO FAULTS','ENTER SECURITY CODE'];}
+function menuItems(s){return [disabledRecord(s)?'1 DISABLEMENT TO VIEW':'NO DISABLEMENTS TO VIEW',isFault(s)?faultCount(s):'NO FAULTS','ENTER SECURITY CODE'];}
 const mainItems=['0 EXIT FROM MAIN MENU','1 SET DATE/TIME','2 DISPLAY EVENTS','3 PRINTER MENU','4 DISABLEMENT MENU','5 TEST OPTIONS','6 TEXT EDITOR MENU','7 CLEAR SYSTEM FAULT'];
 const displayItems=['0 RETURN TO MAIN MENU','1 DISPLAY PAST FIRES/ALARMS','2 DISPLAY PAST FAULTS'];
 const testItems=['0 RETURN TO MAIN MENU','1 LAMP TEST','2 VIEW ANALOGUE VALUES','3 WALK TEST MENU','4 RVAV'];
@@ -152,18 +160,212 @@ const printerItems=['0 RETURN TO MAIN MENU','1 CURRENT FAULTS','2 CURRENT DISABL
 const printerPastItems=['0 RETURN TO PREVIOUS MENU','1 PRINT PAST FIRES/ALARMS','2 PRINT PAST FAULTS','3 PRINT PAST DISABLEMENTS','4 PRINT PAST OTHER EVENTS'];
 const printerLabels={'current-faults':'LIST OF CURRENT FAULTS','current-disablements':'LIST OF CURRENT DISABLEMENTS','past-fires':'LIST OF PAST FIRE / ALARM EVENTS','past-faults':'LIST OF PAST FAULT EVENTS','past-disablements':'LIST OF PAST DISABLEMENTS','past-other':'LIST OF PAST OTHER EVENTS'};
 const printerRecords=(s)=>({
- 'current-faults':isFault(s)?activeFault:[],
+ 'current-faults':faultList(s),
  'current-disablements':disabledRecord(s)?[disabledRecord(s)]:[],
- 'past-fires':pastFires(s),'past-faults':historicFault,
+ 'past-fires':pastFires(s),'past-faults':pastFaults(s),
  'past-disablements':[{node:1,loop:1,address:9,zone:1,type:'Historic demo disablement',place:'Demo store',time:'Previous visit 10:32'}],
- 'past-other':[{type:'Fictional historical status entry',place:'Demo panel',time:'Previous visit 11:02'}],
+ 'past-other':[...s.serviceLog,{type:'Fictional historical status entry',place:'Demo panel',time:'Previous visit 11:02'}],
 }[s.printerReport]||[]);
 const textItems=['0 RETURN TO MAIN MENU','1 VIEW LOOP DEVICE TEXT'];
 function disableItems(s){return ['0 RETURN TO MAIN MENU','1 DEVICE DISABLE / NORMALISE',disabledRecord(s)?'2 1 DISABLEMENT TO VIEW':'2 NO DISABLEMENTS TO VIEW','3 ZONE DISABLE / NORMALISE','4 OUTPUT DISABLEMENT MENU','5 CHANGE TO ADDRESS DISABLE'];}
 const loopFixtures=[{node:1,loop:1,name:'Demo reception loop',devices:Array.from({length:16},(_,i)=>({address:i+1,type:i%4===0?'MCP':i%4===1?'OPT':i%4===2?'HEA':'O/H',name:i===0?'Reception entrance':i===1?'Reception smoke':'Demo reception point '+(i+1),values:[12+i%7,17+i%5]}))},{node:2,loop:1,name:'Demo stair loop',devices:Array.from({length:8},(_,i)=>({address:i+1,type:i%2?'OPT':'MCP',name:'Demo stair point '+(i+1),values:[9+i%5,14+i%6]}))}];
 const loopItems=loopFixtures.map(x=>'NODE '+x.node+' LOOP '+x.loop+' · '+x.devices.length+' DEVICES');
 const submenuItems=s=>s.screen==='test-menu'?testItems:s.screen==='text-menu'?textItems:s.screen==='disable-menu'?disableItems(s):s.screen==='printer-menu'?printerItems:s.screen==='printer-past'?printerPastItems:null;
-const textDevices=s=>loopFixtures[s.loop].devices;
+// Issue 5 pp. 33, 54–67. The service point is node 1, loop 1, address 2.
+// Identity belongs to the detector. Text and the zone belong to its position.
+const dcnDefaults=()=>({exchangeRole:false,textLabels:{},textDrafts:{},systemLatch:false,highSample:false,
+    fit:'original',renewals:0,serviceLog:[],eventHistory:[],paper:null,writeStep:0});
+const mainOptions=s=>s.exchangeRole?[...mainItems,'8 ADVANCED OPTIONS']:mainItems;
+const currentSerial=s=>'DEMO-'+String(2+100*s.renewals).padStart(3,'0');
+const incomingSerial=s=>'DEMO-'+String(102+100*s.renewals).padStart(3,'0');
+const onBench=(loop,address)=>loop===0&&address===2;
+function loopData(s,loop=s.loop){
+ return loopFixtures[loop].devices.map(d=>{
+   const place=loop+'-'+d.address,main=onBench(loop,d.address);
+   const baseline=d.type==='MCP'?85:d.type==='HEA'?37:22+d.address%7;
+   const value=main?(s.fit!=='original'?0:s.highSample?148:s.renewals?21:26):baseline;
+   return {...d,name:s.textLabels[place]||d.name,values:[value,d.type==='O/H'?39:baseline],
+     serial:main?currentSerial(s):'DEMO-'+String(d.address).padStart(3,'0'),high:main&&s.highSample&&s.fit==='original'};
+ });
+}
+const servicePoint=s=>loopData(s,0)[1];
+const stageTime=s=>date6400(s.clock)+' '+time6400(s.clock);
+function serviceRecord(s,type,system=false){
+ return {node:1,loop:system?0:1,address:system?0:2,zone:system?0:3,type,
+    place:system?'Display control node':servicePoint(s).name,time:stageTime(s)};
+}
+function serviceNote(s,type,system=false,history=true){
+ const record=serviceRecord(s,type,system);
+ return {...s,ack:history?false:s.ack,message:type,serviceLog:[record,...s.serviceLog].slice(0,40),
+   eventHistory:history?[record,...s.eventHistory].slice(0,40):s.eventHistory};
+}
+const faultList=s=>[
+ ...(s.scene==='fault'?activeFault:[]),
+ ...(s.systemLatch?[s.eventHistory.find(r=>r.type==='System fault latched')||serviceRecord(s,'System fault latched',true)]:[]),
+ ...(s.fit!=='original'?[serviceRecord(s,'Missing detector · '+currentSerial(s))]:
+   s.highSample?[serviceRecord(s,'High analogue · 148')]:[])
+];
+const faultCount=s=>faultList(s).length+' FAULT'+(faultList(s).length===1?'':'S')+' TO VIEW';
+const pastFaults=s=>[...s.eventHistory,...historicFault];
+const servicePage=s=>s.screen.startsWith('exchange-')||['advanced','text-compose','text-confirm','text-writing','rvav-active'].includes(s.screen);
+const writing=s=>s.screen==='exchange-writing'||s.screen==='text-writing';
+const dcnTimer=s=>writing(s)||s.screen==='rvav-active'||s.paper?.running;
+// One step represents half a second. Always include tens and units, even for 05.
+function ledPattern(address){
+ const steps=[];
+ for(const [i,d] of [...String(address).padStart(2,'0')].entries()){
+   const digit=Number(d);
+   for(let n=0;n<Math.max(1,digit);n++){
+    steps.push({lit:true,digit,index:i,pulse:n+1});
+    if(!digit)steps.push({...steps.at(-1)});
+    if(n<digit-1)steps.push({lit:false,digit,index:i,pulse:n+1});
+   }
+   for(let n=0;n<(digit?3:2);n++)steps.push({lit:false,digit,index:i,pulse:digit||1});
+ }
+ return steps;
+}
+function dcnTick(s){
+ let next=s;
+ if(s.paper?.running){
+   const done=s.paper.done+1;
+   next={...s,paper:{...s.paper,done,running:done<s.paper.total}};
+ }
+ if(s.screen==='rvav-active'){
+   const size=ledPattern(s.choice+1).length;
+   return {...next,flashStep:(s.flashStep+1)%size};
+ }
+ if(!writing(s))return next;
+ if(s.writeStep<3)return {...next,writeStep:s.writeStep+1};
+ if(s.screen==='text-writing')return {...next,screen:'text-menu',choice:1,textLabels:{...s.textLabels,...s.textDrafts},textDrafts:{},message:'Location text saved on this training site.'};
+ return serviceNote({...next,screen:'advanced',choice:1,fit:'original',renewals:s.renewals+1,highSample:false},
+  'Exchange saved · '+incomingSerial(s)+' · Check zone 3 in Walk Test.',false,false);
+}
+const dcnMove=(s,screen,choice=0,message='')=>({...s,screen,choice,message});
+const mayService=s=>!s.walkZone&&!isFire(s)&&!s.manualSound&&!s.lamps;
+const draftKey=s=>s.loop+'-'+(s.choice+1);
+const pointName=s=>s.textDrafts[draftKey(s)]??textDevices(s)[s.choice].name;
+function dcnServicePress(s,k){
+ if(k==='service-step')return dcnTick(s);
+ if(writing(s))return s;
+ if(mayService(s)&&['status','main','printer-menu','analogue-report'].includes(s.screen)){
+   if(k==='fixture-high'&&s.fit==='original')return serviceNote({...s,highSample:!s.highSample},s.highSample?'Analogue sample restored':'High analogue · 148',false,!s.highSample);
+   if(k==='fixture-system'&&!s.systemLatch)return serviceNote({...s,systemLatch:true},'System fault latched',true);
+   if(k==='fixture-role'&&['status','main'].includes(s.screen)&&s.fit==='original')return {...s,exchangeRole:!s.exchangeRole,choice:0,message:s.exchangeRole?'Standard practice':'Exchange practice · fictional site only'};
+ }
+ if(s.screen==='rvav-active')return k==='esc'?dcnMove(s,'rvav-addresses',s.choice):s;
+ if(s.screen==='text-report'&&s.exchangeRole&&mayService(s)){
+   if(k==='enter'){
+     const draft=pointName(s);
+     return {...s,screen:'text-compose',draft,cursor:draft.length,message:''};
+   }
+   if((k==='esc'||k==='0')&&Object.keys(s.textDrafts).length)return dcnMove(s,'text-confirm');
+ }
+ if(s.screen==='text-compose'){
+   if(k==='esc')return dcnMove(s,'text-report',s.choice,'Current edit discarded.');
+   if(k==='enter'){
+     const text=s.draft.trim();
+     if(!text)return {...s,message:'Enter some location text.'};
+     return {...dcnMove(s,'text-report',s.choice,'Staged · Esc to review all edits.'),textDrafts:{...s.textDrafts,[draftKey(s)]:text}};
+   }
+   if(['left','right','up','down'].includes(k))return {...s,cursor:Math.max(0,Math.min(s.draft.length,s.cursor+({left:-1,right:1,up:-20,down:20})[k]))};
+   if(k==='delete'&&s.cursor)return {...s,draft:s.draft.slice(0,s.cursor-1)+s.draft.slice(s.cursor),cursor:s.cursor-1,message:''};
+   if(k==='clear-text')return {...s,cursor:0,draft:'',message:''};
+   const ch=k==='space'?' ':/^letter-[A-Z]$/.test(k)?k.at(-1):/^\d$/.test(k)?k:'';
+   if(!ch)return s;
+   if(s.draft.length>=60)return {...s,message:'60 characters in this sample. Delete to make space.'};
+   return {...s,draft:s.draft.slice(0,s.cursor)+ch+s.draft.slice(s.cursor),cursor:s.cursor+1,message:''};
+ }
+ if(s.screen==='text-confirm'){
+   if(k==='esc')return {...dcnMove(s,'text-menu',1,'All staged edits discarded.'),textDrafts:{}};
+   if(k==='enter')return {...dcnMove(s,'text-writing'),writeStep:0};
+   return s;
+ }
+ if(s.screen==='advanced'){
+   if(k==='up'||k==='down')return {...s,choice:1-s.choice};
+   if(k==='0'||k==='esc'||k==='enter'&&!s.choice)return dcnMove(s,'main',8);
+   if(k==='1'||k==='enter')return dcnMove(s,'exchange-start');
+   return s;
+ }
+ if(s.screen==='exchange-start'){
+   if(k==='fixture-remove'&&s.fit==='original')return serviceNote({...s,fit:'removed'},'Detector removed · '+currentSerial(s));
+   if(k==='fixture-new'&&s.fit==='removed')return {...s,fit:'new',message:'New detector found · '+incomingSerial(s)};
+   if(k==='fixture-refit'&&s.fit!=='original')return serviceNote({...s,fit:'original'},'Original detector refitted',false,false);
+   if(k==='enter')return s.fit==='new'?dcnMove(s,'exchange-loop'):{...s,message:'A matching replacement has not been detected yet.'};
+   if(k==='esc')return dcnMove(s,'advanced',1);
+   return s;
+ }
+ if(s.screen.startsWith('exchange-')){
+   const steps=['exchange-start','exchange-loop','exchange-warning','exchange-address','exchange-serial','exchange-review','exchange-confirm','exchange-writing'];
+   const i=steps.indexOf(s.screen);
+   if(k==='esc')return dcnMove(s,'exchange-start',0,'Not committed. Check the physical sample on the bench.');
+   if(k==='enter')return {...dcnMove(s,steps[i+1]),writeStep:0};
+   return s;
+ }
+ return null;
+}
+function serviceLcd(s){
+ const d=servicePoint(s);
+ const list=(title,options)=>({lines:[title],options});
+ const lines=(...lines)=>({lines});
+ switch(s.screen){
+  case 'advanced':return list('ADVANCED OPTIONS',['0 RETURN TO MAIN MENU','1 EXCHANGE DEVICES']);
+  case 'exchange-start':return lines('EXCHANGE DEVICES','N1 L1 A002 · '+d.name,'OLD · '+currentSerial(s),
+    s.fit==='original'?'WAITING FOR EXCHANGE':s.fit==='removed'?'MISSING · A002':'NEW · '+incomingSerial(s),'ENTER · CHECK LOOP   ESC · EXIT');
+  case 'exchange-loop':return list('SELECT LOOP',[loopItems[0]]);
+  case 'exchange-warning':return lines('CHECK LOCATION','A WRONG MATCH CAN REPORT','THE WRONG FIRE LOCATION','ENTER · REVIEW   ESC · CANCEL');
+  case 'exchange-address':return list('MISSING ADDRESS',['002 · OPT · '+d.name]);
+  case 'exchange-serial':return list('NEW SERIAL NUMBER',[incomingSerial(s)+' · OPT']);
+  case 'exchange-review':return lines('CHECK EXCHANGE','N1 L1 A002 · OPT',d.name,currentSerial(s)+' → '+incomingSerial(s),'ENTER · CONFIRM   ESC · CANCEL');
+  case 'exchange-confirm':return lines('SAVE EXCHANGE?','002 · '+incomingSerial(s),'ENTER · SAVE   ESC · CANCEL');
+  case 'exchange-writing':case 'text-writing':return lines('SAVING TO DEMO MEMORY',s.writeStep*25+'%');
+  case 'text-compose':{
+   const body=s.draft.slice(0,s.cursor)+'▏'+s.draft.slice(s.cursor);
+   return lines('EDIT DEVICE TEXT · '+(s.choice+1),...(body.match(/.{1,20}/g)||[]),'ENTER · STAGE   ESC · DISCARD');
+  }
+  case 'text-confirm':return lines('SAVE LOCATION TEXT?',Object.keys(s.textDrafts).length+' DEVICE(S) CHANGED','ENTER · SAVE ALL   ESC · DISCARD');
+  case 'rvav-active':{
+   const f=textDevices(s)[s.choice],step=ledPattern(f.address)[s.flashStep];
+   return lines('RVAV SINGLE · '+String(f.address).padStart(2,'0'),f.name,
+      (step.index?'UNITS':'TENS')+' · '+(step.digit?step.pulse+' OF '+step.digit:'0 · LONG FLASH'),
+      'FIRE LED · '+(step.lit?'ON':'OFF'),'DEMO POINT IN TEST · ESC STOPS');
+  }
+ }
+}
+function highPaper(s){
+ const rows=loopData(s,s.choice).filter(d=>d.high).map(d=>'A'+String(d.address).padStart(3,'0')+' '+d.type+' · '+d.values[0]+' · '+d.name);
+ return {...s,screen:'printer-menu',choice:6,paper:{rows,node:s.choice+1,done:0,total:6+rows.length*2,running:true,cancelled:false},message:'Local high analogue report started. Select 7 to cancel.'};
+}
+function dcnEquipment(s){
+ const btn=(k,label)=>'<button type="button" data-prx-key="'+k+'">'+esc(label)+'</button>';
+ let out='';
+ if(mayService(s)&&['status','main','printer-menu','analogue-report'].includes(s.screen)){
+   out+='<div class="prx-scenarios">'+
+    (['status','main'].includes(s.screen)&&s.fit==='original'?btn('fixture-role',s.exchangeRole?'Use standard role':'Use Exchange role'):'')+
+    (s.fit==='original'?btn('fixture-high',s.highSample?'Restore A002 sample':'Load high reading · A002'):'')+
+    (!s.systemLatch?btn('fixture-system','Load latched system fault'):'')+'</div>';
+   if(['status','main'].includes(s.screen))out+='<p>'+(s.exchangeRole?'Exchange role · 6 edits location text. 8 opens Advanced Options.':'Standard role · View device text. Exchange practice adds local edits and detector replacement.')+'</p>';
+ }
+ if(s.screen==='exchange-start'){
+   out+='<div class="prx-scenarios">'+(s.fit==='original'?btn('fixture-remove','Remove optical A002'):(s.fit==='removed'?btn('fixture-new','Fit replacement '+incomingSerial(s)):'')+btn('fixture-refit','Restore original'))+'</div>';
+ }
+ if(['rvav-active','exchange-start','analogue-report'].includes(s.screen)){
+   const rvav=s.screen==='rvav-active',d=rvav?textDevices(s)[s.choice]:servicePoint(s);
+   const lit=rvav?ledPattern(d.address)[s.flashStep].lit:s.fit==='new';
+   const image={MCP:'6000-mcp',HEA:'6000plus-ht','O/H':'6000plus-ophtco',OPT:'6000plus-op'}[d.type];
+   if(s.screen!=='analogue-report'||!s.loop&&!s.index)out+='<div class="prx-point-readback" data-lit="'+lit+'">'+
+    '<span><img src="../devices/protec-'+image+'.webp" alt="Example '+esc(d.type)+'"><i></i></span><strong>'+esc(d.name)+'</strong>'+
+    '<p>N1 L1 A'+String(d.address).padStart(3,'0')+' · '+esc(s.fit==='new'&&!rvav?incomingSerial(s):d.serial)+'</p><p>'+
+    (rvav?'Count the LED flashes. A long flash represents zero.':s.fit==='removed'?'No detector fitted':s.fit==='new'?'New detector detected':'Reading · '+d.values[0])+'</p></div>';
+ }
+ if(s.paper&&s.screen==='printer-menu'){
+   const p=s.paper;
+   out+='<div class="prx-paper"><b>High analogue values · N'+p.node+' L1</b><p>'+
+     (p.cancelled?'Cancelled':p.running?'Preparing preview… select 7 to cancel.':'Local preview complete')+'</p>'+
+     (!p.running&&!p.cancelled?(p.rows.length?p.rows.map(line=>'<p>'+esc(line)+'</p>').join(''):'<p>No high values on this sample loop.</p>'):'')+'</div>';
+ }
+ return out?'<section class="prx-equipment"><strong>Fictional service bench</strong>'+out+'</section>':'';
+}
+const textDevices=s=>loopData(s);
 // Operating Manual 93-310-10 Issue 5, pp.51–53. These are isolated training fixtures.
 // The current zone is independent of the menu. Returning from a menu never ends a test.
 const walkLimit=s=>s.walkExpanded?800:100;
@@ -178,7 +380,9 @@ function activateWalkPoint(s,zone){
  if(!s.walkZone||s.walkAlarm||!['walk-menu','walk-fire'].includes(s.screen))return s;
  const inside=zone===s.walkZone;
  if(inside&&s.walkSeconds)return s;
- const point={...walkPoint(zone),time:date6400(s.clock)+' '+time6400(s.clock),inside};
+ if(zone===3&&s.fit!=='original')return {...s,message:'Address 002 is missing. Complete the exchange or refit the original.'};
+ const original=walkPoint(zone);
+ const point={...original,place:zone===3?servicePoint(s).name:zone===6?loopData(s,1)[1].name:original.place,time:date6400(s.clock)+' '+time6400(s.clock),inside};
  const next={...s,walkEvents:[point,...s.walkEvents].slice(0,20),message:'',walkSeconds:0};
  if(inside)return {...next,screen:'walk-fire',walkSeconds:s.walkDelay};
  return rememberFire({...next,screen:'walk-alarm',walkAlarm:point,walkAck:s.ack,ack:false,silenced:false,causeCleared:false},[point]);
@@ -238,13 +442,17 @@ function pressTestRecognition6400(s,k){
  if(s.screen==='rvav-loops'){
   if(k==='esc'||k==='0')return exit('rvav-menu',1);
   if(k==='up'||k==='down')return {...s,choice:nav(s.choice+(k==='down'?1:-1),rvavLoopOptions.length),message:''};
-  if(k==='enter')return s.choice===0?{...exit('rvav-addresses',0),loop:0}:{...s,message:'Only a designated fictional 6000-series loop is supported by this read-only preview.'};
+  if(k==='enter')return s.choice===0?{...exit('rvav-addresses',0),loop:0}:{...s,message:'Only a designated fictional 6000-series loop supports the LED exercise.'};
   return s;
  }
  if(s.screen==='rvav-addresses'){
   if(k==='esc'||k==='0')return exit('rvav-loops',0);
   if(k==='up'||k==='down')return {...s,choice:nav(s.choice+(k==='down'?1:-1),textDevices(s).length),message:''};
-  if(k==='enter')return {...s,message:'Recognition only. RVAV can prevent real fire detection; this trainer never issues it or flashes a device.'};
+  if(k==='enter'){
+    if(s.walkZone)return {...s,message:'Finish Walk Test before starting RVAV.'};
+    if(s.choice===1&&s.fit!=='original')return {...s,message:'No reply from the programmed detector at 002.'};
+    return {...s,screen:'rvav-active',flashStep:0,message:'Count the simulated flashes on the device below. Esc ends the check.'};
+  }
   return s;
  }
  return s;
@@ -254,6 +462,8 @@ function submenuChoice(s,n){
  if(s.screen==='printer-menu'&&n===0)return {...s,screen:'main',choice:3,message:''};
  if(s.screen==='printer-menu'){
   if(n===3)return {...s,screen:'printer-past',choice:0,message:''};
+  if(n===6)return {...s,screen:'printer-loops',choice:0,index:0,printerMode:'high',message:''};
+  if(n===7)return s.paper?.running?{...s,choice:7,paper:{...s.paper,running:false,cancelled:true},message:'Local preview cancelled.'}:{...s,message:'No local preview is running.'};
   if(n===4||n===5)return {...s,screen:'printer-loops',choice:0,index:0,printerMode:n===4?'analogue':'serial',message:''};
   if(n===1||n===2)return {...s,screen:'printer-preview',printerReport:n===1?'current-faults':'current-disablements',choice:n,index:0,printerReturn:'main',message:''};
   return {...s,message:'No printer attached. This option is reference-only in the local trainer.'};
@@ -281,13 +491,17 @@ function select6400(s){
  if(s.screen==='main')return mainChoice(s,s.choice);
  if(s.screen==='display')return displayChoice(s,s.choice);
  if(submenuItems(s))return submenuChoice(s,s.choice);
- if(s.screen==='printer-loops')return {...s,screen:'printer-loop-preview',loop:s.choice,index:0,message:''};
+ if(s.screen==='printer-loops')return s.printerMode==='high'?highPaper(s):{...s,screen:'printer-loop-preview',loop:s.choice,index:0,message:''};
  if(['analogue-loops','text-loops'].includes(s.screen))return {...s,screen:s.screen==='analogue-loops'?'analogue-report':'text-report',loop:s.choice,choice:0,index:0,message:''};
  if(s.screen==='text-report')return {...s,message:'Location text is view-only with standard fictional user access.'};
  if(s.screen==='disable-report')return {...s,message:'Existing sample status only; changes and normalisation are not simulated.'};
  return s;
 }
-function mainChoice(s,n){if(n===0)return {...s,screen:'status',access:false,choice:0};if(n===1)return isFire(s)?{...s,message:'Date/time editing is unavailable in this active-fire fixture.'}:{...s,screen:'clock-menu',choice:0,message:''};if(n===2)return {...s,screen:'display',choice:0,message:''};if(n===3)return {...s,screen:'printer-menu',choice:0,message:''};if(n===4)return {...s,screen:'disable-menu',choice:0,message:''};if(n===5)return {...s,screen:'test-menu',choice:0,message:''};if(n===6)return {...s,screen:'text-menu',choice:0,message:''};return {...s,message:'This route is documented but not playable in this experimental build.'};}
+function mainChoice(s,n){
+ if(n===8&&s.exchangeRole&&mayService(s))return dcnMove(s,'advanced');
+ if(n===8&&!s.exchangeRole)return {...s,message:'Choose the fictional Exchange role at the service bench for Advanced Options.'};
+ if(n===7)return s.systemLatch?serviceNote({...s,systemLatch:false},'System fault latch cleared',true,false):{...s,message:'No latched system fault.'};
+ if(n===0)return {...s,screen:'status',access:false,choice:0};if(n===1)return isFire(s)?{...s,message:'Date/time editing is unavailable in this active-fire fixture.'}:{...s,screen:'clock-menu',choice:0,message:''};if(n===2)return {...s,screen:'display',choice:0,message:''};if(n===3)return {...s,screen:'printer-menu',choice:0,message:''};if(n===4)return {...s,screen:'disable-menu',choice:0,message:''};if(n===5)return {...s,screen:'test-menu',choice:0,message:''};if(n===6)return {...s,screen:'text-menu',choice:0,message:''};return {...s,message:'This route is documented but not playable in this experimental build.'};}
 function displayChoice(s,n){if(n===0)return {...s,screen:'main',choice:2};if(n===1||n===2)return {...s,screen:n===1?'past-fires':'past-faults',index:0,message:''};return s;}
 function press6400(s,k){
  if(['walk-menu','walk-zone-preview','walk-event-preview','rvav-menu','rvav-loops','rvav-addresses'].includes(s.screen))return pressTestRecognition6400(s,k);
@@ -315,7 +529,7 @@ function press6400(s,k){
  }
 
  if(k==='esc'||(k==='0'&&!['code','main','display','test-menu','text-menu','disable-menu','printer-menu','printer-past'].includes(s.screen))){
-   if(s.screen==='printer-loop-preview'||s.screen==='printer-loops')return {...s,screen:'printer-menu',choice:s.printerMode==='serial'?5:4,index:0,message:''};
+   if(s.screen==='printer-loop-preview'||s.screen==='printer-loops')return {...s,screen:'printer-menu',choice:s.printerMode==='serial'?5:s.printerMode==='high'?6:4,index:0,message:''};
    if(s.screen==='printer-preview')return {...s,screen:s.printerReturn,choice:s.printerReturn==='main'?3:s.choice,index:0,message:''};
    if(s.screen==='lamp-preview')return {...s,screen:'test-menu',choice:1,lamps:0,message:'Visual check cancelled; prior indicators restored.'};
    if(s.screen==='analogue-loops'||s.screen==='analogue-report')return {...s,screen:'test-menu',choice:2,index:0,message:''};
@@ -339,7 +553,7 @@ function press6400(s,k){
    return s;
  }
  if(['options','main','display','analogue-loops','text-loops','printer-loops'].includes(s.screen)||submenuItems(s)){
-   let len=s.screen==='options'?3:s.screen==='main'?mainItems.length:s.screen==='display'?displayItems.length:submenuItems(s)?.length||(s.screen==='printer-loops'&&s.printerMode==='serial'?1:loopItems.length);
+   let len=s.screen==='options'?3:s.screen==='main'?mainOptions(s).length:s.screen==='display'?displayItems.length:submenuItems(s)?.length||(s.screen==='printer-loops'&&s.printerMode==='serial'?1:loopItems.length);
    if(k==='up'||k==='down')return {...s,choice:nav(s.choice+(k==='down'?1:-1),len),message:''};
    if(k==='enter')return select6400(s);
    if(s.screen==='main'&&/^\d$/.test(k))return mainChoice(s,Number(k));
@@ -353,19 +567,21 @@ function press6400(s,k){
  if(['disable-report','text-report'].includes(s.screen)&&k==='enter')return select6400(s);
  if(['faults','past-fires','past-faults'].includes(s.screen)&&['left','right'].includes(k)){
    let current=s.screen==='faults', delta=(k==='right'?1:-1)*(current?1:-1);
-   return {...s,index:current?nav(s.index+delta,activeFault.length):constrain(s.index+delta,s.screen==='past-fires'?pastFires(s).length:historicFault.length)};
+   return {...s,index:current?nav(s.index+delta,faultList(s).length):constrain(s.index+delta,s.screen==='past-fires'?pastFires(s).length:pastFaults(s).length)};
  }
  return s;
 }
 export function press(s,key){
  const c=params(s);
+ if(c.model==='6400'&&writing(s))return key==='service-step'?dcnTick(s):s;
  if(key.startsWith('scenario:')){
    const scene=key.slice(9);
-   return examplesFor(s.id).includes(scene)?{...initialState(s.id),scene,...(scene==='alarms-silenced'?{ack:true}:{}),...(c.model==='6400'?{clock:s.clock,walkGlobalFixture:s.walkGlobalFixture,walkExpanded:s.walkExpanded,walkDelay:s.walkDelay}:{})}:s;
+   return examplesFor(s.id).includes(scene)?{...initialState(s.id),scene,...(scene==='alarms-silenced'?{ack:true}:{}),...(c.model==='6400'?{clock:s.clock,textLabels:s.textLabels,renewals:s.renewals,exchangeRole:s.exchangeRole,walkGlobalFixture:s.walkGlobalFixture,walkExpanded:s.walkExpanded,walkDelay:s.walkDelay}:{})}:s;
  }
- 
+
  if(c.model==='3504'&&['preview-controller-off','preview-controller-operated'].includes(key))return {...s,controllerOperated:key==='preview-controller-operated'};
  if(c.model==='6400'){
+   const handled=dcnServicePress(s,key);if(handled)return handled;
    if(s.walkAlarm)return walkAlarmPress(s,key);
    if(/^fixture-(trigger|clear)-[01]$/.test(key))return dcnPoint(s,key);
    if(['sound','silence','reset'].includes(key)&&(s.alarms.length||s.manualSound||key==='sound'&&s.scene==='normal'&&dcnBenchOpen(s)))return dcnOutput(s,key);
@@ -479,13 +695,15 @@ export function view(s){
    return {title,buzzer,...(c.model==='3504'?{controllerOperated:Boolean(s.controllerOperated)}:{}),lines:[title,s.lamps?'Row '+s.lamps:'Training only; inspect indicators'],indicators:conventionalIndicators(s),note:s.message||({'remote-fire':'Existing fictional remote fire indication; no local zone is shown and no equipment is connected.','alarms-disabled':'Existing fictional alarm disablement indication; no output setting is changed.','programmed-delay':'A preconfigured delay is indicated. No timer, configuration or activation is simulated.','fire-link-disabled':'Existing fictional link disablement indication; no link setting is changed.','fire-link-operated':'Pre-recorded fictional fire and fitted fire-link operated indication. It does not prove remote receipt. No output is operated.','alarms-silenced':'Pre-recorded accepted fire and alarms-silenced indication. The fire remains present. Mute Buzzer does not operate alarm outputs.','delay-overridden':'Pre-recorded delay-override example with Output Delay off; the lamp alone cannot distinguish an override from no configured delay. Nothing is configured or timed.'}[s.scene])||(s.scene==='mcp'&&c.model==='3504'?'This model shows a zone fire; the source of activation is a fictional scenario label.':'All values are fictional. Indicators do not establish actual equipment condition.')};
  }
  let lines=[],options=null,selected=s.choice,graph=null;
- const head='SYSTEM STATUS : '+(isFire(s)?'FIRE':status);
- if(s.manualSound)lines=['ALARMS ON','MANUAL SOUND ALARMS','SILENCE TO FINISH'];
+ const head='SYSTEM STATUS : '+(isFire(s)?'FIRE':isFault(s)?'FAULT':status);
+ const service=servicePage(s)?serviceLcd(s):null;
+ if(service){lines=service.lines;options=service.options||null;}
+ else if(s.manualSound)lines=['ALARMS ON','MANUAL SOUND ALARMS','SILENCE TO FINISH'];
  else if(s.screen==='status')lines=isFire(s)?[head,...eventLines(fireRows(s)[s.index],'FIRE',s.index,fireRows(s).length),
-  ...(s.alarms.length?[s.silenced?'ALARMS SILENCED':'ALARMS ON']:[]),...(fireRows(s).length>1?['← → TO VIEW MORE']:[]),'ENTER FOR OPTIONS']:[head,'DEMO SITE · '+date6400(s.clock)+' '+time6400(s.clock),isFault(s)?'2 FAULTS TO VIEW':disabledRecord(s)?'1 DISABLEMENT TO VIEW':'NO ACTIVE EVENTS','ENTER FOR OPTIONS'];
+  ...(s.alarms.length?[s.silenced?'ALARMS SILENCED':'ALARMS ON']:[]),...(fireRows(s).length>1?['← → TO VIEW MORE']:[]),'ENTER FOR OPTIONS']:[head,'DEMO SITE · '+date6400(s.clock)+' '+time6400(s.clock),isFault(s)?faultCount(s):disabledRecord(s)?'1 DISABLEMENT TO VIEW':'NO ACTIVE EVENTS','ENTER FOR OPTIONS'];
  else if(s.screen==='options'){lines=[head];options=menuItems(s);}
  else if(s.screen==='code')lines=[head,'SECURITY CODE','X'.repeat(s.entry.length)||'·','ESC TO CANCEL'];
- else if(s.screen==='main'){lines=['MAIN MENU'];options=mainItems;}
+ else if(s.screen==='main'){lines=[s.exchangeRole?'MAIN MENU · EXCHANGE':'MAIN MENU'];options=mainOptions(s);}
  else if(s.screen==='clock-menu'){lines=['SET DATE AND TIME',date6400(s.clock)+' '+time6400(s.clock),'DEMO CLOCK ONLY'];options=clockMenu6400;}
  else if(s.screen==='clock-edit'){
   const f=clockFields6400[s.clockMode][s.clockField],label=({month:'MONTH',day:'DATE',year:'YEAR',hour:'HOURS',minute:'MINUTES'})[f];
@@ -494,14 +712,14 @@ export function view(s){
  }
 
  else if(s.screen==='display'){lines=['DISPLAY EVENTS','FIRE ALARM COUNT = '+(2+s.alarmCount)];options=displayItems;}
- else if(s.screen==='printer-menu'){lines=['PRINTER MENU','LOCAL PREVIEW ONLY'];options=printerItems;}
+ else if(s.screen==='printer-menu'){lines=['PRINTER MENU',s.paper?.running?'HIGH ANALOGUE · '+Math.floor(s.paper.done/s.paper.total*100)+'%':'LOCAL PREVIEW ONLY'];options=printerItems;}
  else if(s.screen==='printer-past'){lines=['PAST EVENTS','LOCAL PREVIEW ONLY'];options=printerPastItems;}
  else if(s.screen==='printer-loops'){lines=['SELECT LOOP','FICTIONAL REPORT PREVIEW'];options=s.printerMode==='serial'?[loopItems[0]+' · DEMO 6000 SERIES']:loopItems;}
  else if(s.screen==='printer-loop-preview'){
-  const l=loopFixtures[s.loop],d=l.devices[s.index],serial=s.printerMode==='serial';
+  const l=loopFixtures[s.loop],d=textDevices(s)[s.index],serial=s.printerMode==='serial';
   lines=[serial?'LIST OF DEVICE SERIAL NUMBERS':'LIST OF ANALOGUE VALUES','FICTIONAL PREVIEW · NO PRINTER','NODE '+l.node+' LOOP '+l.loop,
     'ADDRESS '+d.address+' · TYPE '+d.type,
-    ...(serial?['SER · DEMO-'+String(d.address).padStart(3,'0'),'ISO / VER · NOT SPECIFIED','SNS / DNSNS · NOT SPECIFIED']:['VALUE · '+d.values[0]+' (SYNTHETIC)']),
+    ...(serial?['SER · '+d.serial,'ISO / VER · NOT SPECIFIED','SNS / DNSNS · NOT SPECIFIED']:['VALUE · '+d.values[0]+' (SYNTHETIC)']),
     'RECORD '+(s.index+1)+' OF '+l.devices.length,'← → VIEW · ESC EXIT'];
  }
  else if(s.screen==='printer-preview'){
@@ -521,30 +739,31 @@ export function view(s){
  }
  else if(s.screen==='walk-zone-preview'){lines=s.walkPending?['WALK TEST','PRESS ENTER TO TEST ZONE '+s.walkPending,'ESC TO EXIT']:['WALK TEST','ENTER ZONE NUMBER',s.walkDraft+'_','ZONE 1 TO '+walkLimit(s),s.walkZone?'SELECT '+s.walkZone+' AGAIN TO END':'← CORRECT · ESC TO RETURN'];}
  else if(s.screen==='walk-event-preview'){lines=['TEST FIRE IN ZONE 03','NODE 1 LOOP 1 ADDRESS 2 · OPT','DEMO DATE / TIME','Demo reception smoke','1 FICTIONAL DEVICE IN ALARM','Recorded display · no actual test or output','ENTER OR ESC TO RETURN'];}
- else if(s.screen==='rvav-menu'){lines=['RVAV','RECOGNITION ONLY'];options=rvavMenu6400;}
+ else if(s.screen==='rvav-menu'){lines=['RVAV','LOCAL LED PRACTICE'];options=rvavMenu6400;}
  else if(s.screen==='rvav-loops'){lines=['SELECT LOOP','FICTIONAL SERIES ELIGIBILITY'];options=rvavLoopOptions;}
- else if(s.screen==='rvav-addresses'){const l=loopFixtures[s.loop];lines=['SELECT ADDRESS','NODE '+l.node+' LOOP '+l.loop+' · DEMO 6000'];const start=Math.floor(s.choice/6)*6;lines.push('ADDRESS '+(s.choice+1)+' OF '+l.devices.length);options=l.devices.slice(start,start+6).map(d=>d.name+' · '+d.address);selected=s.choice-start;}
+ else if(s.screen==='rvav-addresses'){const l=loopFixtures[s.loop];lines=['SELECT ADDRESS','NODE '+l.node+' LOOP '+l.loop+' · DEMO 6000'];const start=Math.floor(s.choice/6)*6;lines.push('ADDRESS '+(s.choice+1)+' OF '+l.devices.length);options=textDevices(s).slice(start,start+6).map(d=>d.name+' · '+d.address);selected=s.choice-start;}
 
  else if(s.screen==='disable-menu'){lines=['DISABLEMENT MENU'];options=disableItems(s);}
- else if(s.screen==='text-menu'){lines=['TEXT EDITOR MENU','STANDARD USER · VIEW ONLY'];options=textItems;}
+ else if(s.screen==='text-menu'){lines=['TEXT EDITOR MENU',s.exchangeRole?'EXCHANGE · LOCAL EDITS':'STANDARD USER · VIEW ONLY'];options=s.exchangeRole?[textItems[0],'1 EDIT LOOP DEVICE TEXT']:textItems;}
  else if(s.screen==='lamp-preview'){lines=s.lamps===3?[' ']:['LOCAL DCN LAMP TEST','SIMULATED DISPLAY CHECK'];}
  else if(['analogue-loops','text-loops'].includes(s.screen)){lines=['SELECT LOOP'];options=loopItems;}
- else if(s.screen==='analogue-report'){const l=loopFixtures[s.loop];lines=['ANALOGUE VALUES · DEMO','NODE '+l.node+' LOOP '+l.loop+' · PAGE '+(s.index+1)+'/'+Math.ceil(l.devices.length/8)];graph=l.devices.slice(s.index*8,s.index*8+8);}
- else if(s.screen==='text-report'){const l=loopFixtures[s.loop],d=l.devices[s.choice];lines=['VIEW LOOP DEVICE TEXT','NODE '+l.node+' LOOP '+l.loop,'ADDRESS '+d.address+' '+d.type,d.name,'↑ ↓ BROWSE · ESC EXIT'];}
- else if(s.screen==='faults')lines=[head,...eventLines(activeFault[s.index],'FAULT',s.index,2),'ESC TO EXIT OR ← → TO VIEW MORE'];
+ else if(s.screen==='analogue-report'){const l=loopFixtures[s.loop];lines=['ANALOGUE VALUES · DEMO','NODE '+l.node+' LOOP '+l.loop+' · PAGE '+(s.index+1)+'/'+Math.ceil(l.devices.length/8)];graph=textDevices(s).slice(s.index*8,s.index*8+8);}
+ else if(s.screen==='text-report'){const l=loopFixtures[s.loop],d=textDevices(s)[s.choice];lines=[s.exchangeRole?'EDIT LOOP DEVICE TEXT':'VIEW LOOP DEVICE TEXT','NODE '+l.node+' LOOP '+l.loop,'ADDRESS '+d.address+' '+d.type,pointName(s),s.exchangeRole?'↑ ↓ SELECT · ENTER EDIT · ESC EXIT':'↑ ↓ BROWSE · ESC EXIT'];}
+ else if(s.screen==='faults')lines=[head,...eventLines(faultList(s)[s.index],'FAULT',s.index,faultList(s).length),'ESC TO EXIT OR ← → TO VIEW MORE'];
  else if(s.screen==='disable-report'){
   const d=disabledRecord(s);
   lines=[head,'1 SAMPLE DISABLEMENT',d?.type||'No record',d?.node?'DEMO STORE · ZONE 1':d?.place||'','Existing fictional status only','ESC TO EXIT'];
  }
- else {const fire=s.screen==='past-fires',events=fire?pastFires(s):historicFault;lines=['HISTORIC '+(fire?'FIRE':'FAULT'),...eventLines(events[s.index],'LOG',s.index,events.length),'← OLDER · → NEWER · ESC'];}
+ else {const fire=s.screen==='past-fires',events=fire?pastFires(s):pastFaults(s);lines=['HISTORIC '+(fire?'FIRE':'FAULT'),...eventLines(events[s.index],'LOG',s.index,events.length),'← OLDER · → NEWER · ESC'];}
  if(s.walkZone&&!s.screen.startsWith('walk-')&&s.screen!=='lamp-preview')lines.push('ZONE '+s.walkZone+' IN WALK TEST');
- if(isFault(s)&&(s.alarms.length&&s.screen==='status'||['walk-menu','walk-fire','walk-alarm'].includes(s.screen)))lines.push('2 FAULTS TO VIEW');
+ if(isFault(s)&&(s.alarms.length&&s.screen==='status'||['walk-menu','walk-fire','walk-alarm'].includes(s.screen)))lines.push(faultCount(s));
  const lamps=s.screen==='lamp-preview';
  const indicators=[{id:'power',label:'Power',color:'green',active:true},{id:'fire',label:'Fire',color:'red',active:isFire(s)||s.screen==='walk-fire'},{id:'fault',label:'Fault',color:'amber',active:isFault(s)},{id:'disabled',label:'Disablement',color:'amber',active:Boolean(disabledRecord(s))},{id:'fire-link-disabled',label:'Fire Link Disabled',color:'amber',active:s.scene==='fire-link-disabled'}].map((i,j)=>({...i,active:lamps?s.lamps===1||s.lamps===2&&j<2||s.lamps===4&&j>=2:i.active}));
+ if(s.systemLatch)indicators.push({id:'system-fault',label:'System Fault',color:'amber',active:true});
  if(s.alarms.length||s.walkAlarm||s.manualSound||s.walkSeconds)indicators.push(
    {id:'alarms-on',label:'Alarms On',color:'red',active:panelSound(s)},
    {id:'alarms-silenced',label:'Alarms Silenced',color:'amber',active:s.silenced});
- return {title:lines[0].trim()||'Local lamp test',lines,options,selected,graph,indicators,soundersActive:panelSound(s),buzzerActive:panelBuzzer(s),note:s.message||(s.screen==='walk-menu'?'Option 1 selects a zone. Re-enter the active zone to end its test. The global option is for recognition only.':s.screen==='rvav-addresses'?'Recognition only. Enter cannot issue physical RVAV; device detection state remains unchanged.':graph?'Fictional sample values and simplified two-column graph only. No threshold or diagnosis is inferred. ← → browse; Esc returns.':'Fictional DCN. Report navigation only; unsupported system-control options are clearly marked.')};
+ return {title:lines[0].trim()||'Local lamp test',lines,options,selected,graph,indicators,soundersActive:panelSound(s),buzzerActive:panelBuzzer(s),note:s.message||(s.screen==='walk-menu'?'Option 1 selects a zone. Re-enter the active zone to end its test. The global option is for recognition only.':s.screen==='rvav-addresses'?'Select a device and press Enter for a local flash count. Esc stops the check.':graph?'Fictional sample values and simplified two-column graph only. No threshold or diagnosis is inferred. ← → browse; Esc returns.':'Fictional DCN. Changes last for this session only.')};
 }
 
 // Issue 5 pp73–78,81–82,84: distinct three-key LCD repeat display.
@@ -622,10 +841,15 @@ const legacyRoutes6400=[
  legacyTask('past-fault','Read historic fault records','fault history event log','Display Events → Past Faults. Browse fictional records.','main',['2','2'],s=>s.screen==='past-faults'),
  legacyTask('analogue','Find fictional loop analogue values','analogue detector loop readings','Test Options → View Analogue Values → first fictional loop. Read only.','main',['5','2','enter'],s=>s.screen==='analogue-report'),
  legacyTask('lamp','Find local visual lamp check','lamp led display visual check','Test Options → Lamp Test. Quiet local visual demonstration only.','main',['5','1'],s=>s.screen==='lamp-preview'&&s.lamps>0),
+ legacyTask('walk-menu','Open the walk test menu','walk test select','Choose a zone to test.','main',['5','3'],s=>s.screen==='walk-menu'),
  legacyTask('walk-start','Start a walk test in zone 6','walk test start zone 6','Confirm the zone, then use a fictional detector. Re-enter zone 6 to end the test.','main',['5','3','1','6','enter','enter'],s=>s.screen==='walk-menu'&&s.walkZone===6),
  legacyTask('walk-prompt','Select a walk test zone','walk test zone prompt','Test Options → Walk Test Menu → zone prompt. Enter a number and confirm.','main',['5','3','1'],s=>s.screen==='walk-zone-preview'),
- legacyTask('rvav-list','Inspect RVAV address recognition list','rvav address loop point recognition','Test Options → RVAV Single → designated fictional 6000-series loop. Stop before any address operation.','main',['5','4','1','enter'],s=>s.screen==='rvav-addresses'),
- legacyTask('text','Read fictional device location text','device text label location loop','Text Editor Menu → View Loop Device Text → first fictional loop. Editing blocked.','main',['6','1','enter'],s=>s.screen==='text-report'),
+ legacyTask('rvav-signal','Count the LED flashes at address 02','rvav flashes remote address visual check','Open the sample optical detector. Esc stops the flash count.','main',['5','4','1','enter','down','enter'],s=>s.screen==='rvav-active'&&s.choice===1),
+ legacyTask('print-high','Check high analogue values','printer high readings list','Choose the first loop. The local report may be empty.','main',['3','6','enter'],s=>s.screen==='printer-menu'&&s.paper?.running),
+ legacyTask('exchange-start','Open the detector exchange bench','advanced exchange 6000 replace serial','In Exchange practice only. Stop at the illustrated replacement bench.','main',['8','1'],s=>s.screen==='exchange-start'),
+ legacyTask('edit-point','Open the location editor for address 002','text edit label address','Open a draft in Exchange practice. Nothing has been saved.','main',['6','1','enter','down','enter'],s=>s.screen==='text-compose'),
+ legacyTask('rvav-list','Inspect RVAV address recognition list','rvav address loop point recognition','Open the sample address list. Choose an address to practise counting LED flashes.','main',['5','4','1','enter'],s=>s.screen==='rvav-addresses'),
+ legacyTask('text','Read fictional device location text','device text label location loop','Text Editor Menu → View Loop Device Text → first fictional loop. Standard access is read only.','main',['6','1','enter'],s=>s.screen==='text-report'),
  legacyTask('print-current-fault','Preview current fault paper record','printer print current fault','Printer Menu → Current Faults. Local paper preview; nothing is printed.','main',['3','1'],s=>s.screen==='printer-preview'&&s.printerReport==='current-faults'),
  legacyTask('print-past-fire','Preview past fire paper records','printer print past fire history','Printer Menu → Past Events → Past Fires/Alarms. Local paper example only.','main',['3','3','1'],s=>s.screen==='printer-preview'&&s.printerReport==='past-fires'),
  legacyTask('print-past-fault','Preview past fault paper records','printer print past fault history','Printer Menu → Past Events → Past Faults. Local paper example only.','main',['3','3','2'],s=>s.screen==='printer-preview'&&s.printerReport==='past-faults'),
@@ -639,6 +863,7 @@ const legacyRoutes6400=[
 ];
 export function legacyQuickGuides(state){
  const c=params(state);
+ if(c.model==='6400'&&(servicePage(state)||Object.keys(state.textDrafts).length))return [];
  if(state.manualSound||state.walkPending||state.walkSeconds||state.walkAlarm||state.walkDraft&&!state.walkZone)return [];
  if(state.lamps||diagnostic(state)||state.screen==='clock-edit')return [];
  // Keep the end-test route available if the trainee leaves the menu with a test running.
@@ -746,10 +971,16 @@ function face3504(s,v){
  const get=id=>v.indicators.find(i=>i.id===id), z=Array.from({length:4},(_,i)=>i+1), row=ids=>ids.map(x=>lamp(get(x))).join('');
  return '<div class="prx-case prx-3504"><div class="prx-3504-face"><header class="prx-plate"><strong>3504</strong><small>Fire Alarm Control Panel</small></header><div class="prx-general">'+row(['general-fire','fault','disable','test'])+'</div><div class="prx-zones">'+z.map(n=>'<div>'+lamp(get('zone-'+n),true)+lamp(get('fire-'+n),true)+'<b>'+n+'</b></div>').join('')+'</div><div class="prx-3504-controls"><div>'+controls(s,params(s),[['reset','Reset Panel'],['silence','Silence Alarms']])+'</div><div class="prx-navpad">'+pin('1','▲ 1')+pin('2','◀︎ 2')+pin('enter','↵')+pin('3','3 ▶︎')+pin('4','▼ 4')+'</div><div>'+controls(s,params(s),[['sound','Sound Alarms'],['mute','Mute Buzzer']])+'</div></div><div class="prx-status-grid">'+row(['power','system','alarms-disabled','alarm-fault','aux','power-fault','delay','access'])+'</div></div><div class="prx-case-footer"><strong>Protec</strong><span aria-hidden="true">◉</span></div></div>';
 }
+function dcnKeyboard(s){
+ const active=s.screen==='text-compose';
+ const letters=Array.from('QWERTYUIOPASDFGHJKLZXCVBNM').map(x=>active?pin('letter-'+x,x):'<span>'+x+'</span>').join('');
+ return '<div class="prx-qwerty'+(active?' prx-edit-keys':'')+'" aria-label="Location text keyboard">'+letters+
+   (active?pin('space','Space')+pin('delete','⌫')+pin('clear-text','Clear'):'')+'</div>';
+}
 function face6400(s,v){
- const graph=v.graph?'<div class="prx-analogue-graph" aria-label="Synthetic analogue values">'+v.graph.map(d=>'<div class="prx-analogue-device" title="'+esc('Fictional values '+d.values.join(' / '))+'"><div class="prx-analogue-bars">'+d.values.map(n=>'<span style="height:'+Math.min(100,n*4)+'%" aria-label="'+esc('Sample '+n)+'"></span>').join('')+'</div><b>'+d.address+'</b><small>'+esc(d.type)+'</small></div>').join('')+'</div>':'';
+ const graph=v.graph?'<div class="prx-analogue-graph" aria-label="Synthetic analogue values">'+v.graph.map(d=>'<div class="prx-analogue-device" title="'+esc('Fictional values '+d.values.join(' / '))+'"><div class="prx-analogue-bars">'+d.values.map(n=>'<span style="height:'+Math.min(100,n*100/170)+'%" aria-label="'+esc('Sample '+n)+'"></span>').join('')+'</div><b>'+d.address+'</b><small>'+esc(d.type)+' '+d.values[0]+'</small></div>').join('')+'</div>':'';
  const options=v.options?'<div class="prx-menu">'+v.options.map((x,i)=>'<div '+(i===v.selected?'class="prx-selected" aria-current="true"':'')+'>'+esc(x)+'</div>').join('')+'</div>':'';
- return '<div class="prx-case prx-6400"><div class="prx-6400-top"><div class="prx-6400-lamps">'+v.indicators.map(i=>lamp(i)).join('')+'</div><div class="prx-lcd" aria-label="Fictional 6400 display" role="status" aria-live="polite">'+v.lines.map(l=>'<div>'+esc(l)+'</div>').join('')+options+graph+'</div></div><div class="prx-6400-keys"><div class="prx-6400-actions">'+controls(s,params(s),[['sound','Sound Alarms'],['silence','Silence'],['accept','Accept'],['reset','Reset']])+'</div><div class="prx-qwerty" aria-label="Illustrated QWERTY keys, not simulated">'+Array.from('QWERTYUIOPASDFGHJKLZXCVBNM').map(x=>'<span>'+x+'</span>').join('')+'</div><div class="prx-6400-nav">'+controls(s,params(s),[['up','↑'],['left','←'],['enter','Enter'],['right','→'],['down','↓'],['esc','Esc']])+'</div><div class="prx-num">'+['7','8','9','4','5','6','1','2','3','0'].map(k=>pin(k,k)).join('')+'</div></div><div class="prx-case-footer"><strong>Protec · Algo-Tec 6400</strong><span aria-hidden="true">◉</span></div></div>';
+ return '<div class="prx-case prx-6400"><div class="prx-6400-top"><div class="prx-6400-lamps">'+v.indicators.map(i=>lamp(i)).join('')+'</div><div class="prx-lcd" aria-label="Fictional 6400 display" role="status" aria-live="polite">'+v.lines.map(l=>'<div>'+esc(l)+'</div>').join('')+options+graph+'</div></div><div class="prx-6400-keys"><div class="prx-6400-actions">'+controls(s,params(s),[['sound','Sound Alarms'],['silence','Silence'],['accept','Accept'],['reset','Reset']])+'</div>'+dcnKeyboard(s)+'<div class="prx-6400-nav">'+controls(s,params(s),[['up','↑'],['left','←'],['enter','Enter'],['right','→'],['down','↓'],['esc','Esc']])+'</div><div class="prx-num">'+['7','8','9','4','5','6','1','2','3','0'].map(k=>pin(k,k)).join('')+'</div></div><div class="prx-case-footer"><strong>Protec · Algo-Tec 6400</strong><span aria-hidden="true">◉</span></div></div>';
 }
 export function renderProtec(content,t){
  let state=initialState(t.id),timer;
@@ -838,7 +1069,7 @@ export function renderProtec(content,t){
  function paint(focusKey){
    const v=view(state);panel.innerHTML=c.model==='3308'?face3300(state,v):c.model==='3504'?face3504(state,v):face6400(state,v);
    if(c.model==='6400'){
-     const mount=content.querySelector('.prx-device-mount'),html=protecDeviceBench(state);
+     const mount=content.querySelector('.prx-device-mount'),html=protecDeviceBench(state)+dcnEquipment(state);
      if(mount.lastView!==html){mount.innerHTML=html;mount.lastView=html;}
      content.dispatchEvent(new CustomEvent('findr:panel-output',{bubbles:true,detail:{soundersActive:!!v.soundersActive,buzzerActive:!!v.buzzerActive}}));
    }
@@ -885,8 +1116,14 @@ export function renderProtec(content,t){
    if(focusKey)panel.querySelector('[data-prx-key="'+CSS.escape(focusKey)+'"]')?.focus({preventScroll:true});
    paintGuide(Boolean(focusKey));
  }
- let walkTimer;
+ let walkTimer,serviceTimer;
  function schedule(){
+   if(c.model==='6400'&&dcnTimer(state)&&!serviceTimer)serviceTimer=setTimeout(()=>{
+     serviceTimer=undefined;
+     if(!panel.isConnected||!dcnTimer(state))return;
+     state=press(state,'service-step');paint();schedule();
+   },500);
+   if(c.model==='6400'&&!dcnTimer(state)){clearTimeout(serviceTimer);serviceTimer=undefined;}
    if(state.walkSeconds&&!walkTimer)walkTimer=setTimeout(()=>{
      walkTimer=undefined;
      if(!panel.isConnected||!state.walkSeconds)return;
@@ -908,6 +1145,11 @@ export function renderProtec(content,t){
  }
  const trainer=content.querySelector('.prx-trainer');
  trainer.addEventListener('click',e=>{const k=e.target.closest('[data-prx-key]')?.dataset.prxKey;if(k)operate(k);});
- trainer.addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&['Enter',' '].includes(e.key))return;const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Escape:'esc',Enter:'enter'},k=map[e.key]||(/^[0-9]$/.test(e.key)?e.key:null);if(k&&keys(c.model).includes(k)){e.preventDefault();operate(k);}});
+ trainer.addEventListener('keydown',e=>{
+   if(state.screen==='text-compose'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
+    const value=/^[a-z]$/i.test(e.key)?'letter-'+e.key.toUpperCase():({Backspace:'delete',' ':'space'})[e.key];
+    if(value){e.preventDefault();operate(value);return;}
+   }
+   if(e.target.tagName==='BUTTON'&&['Enter',' '].includes(e.key))return;const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Escape:'esc',Enter:'enter'},k=map[e.key]||(/^[0-9]$/.test(e.key)?e.key:null);if(k&&keys(c.model).includes(k)){e.preventDefault();operate(k);}});
  paint();
 }

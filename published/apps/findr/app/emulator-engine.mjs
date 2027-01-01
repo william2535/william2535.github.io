@@ -1,10 +1,10 @@
 // A local, stateful panel emulator. It has no panel transport or live commands.
 // Documented menu structure and explicit behavior adapters are deliberately separate.
-import {texecomBusFault} from './texecom-demo-devices.mjs';
+import {texecomBusFault} from './texecom-demo-devices.mjs?findr_release=0.47.103';
 import {ionTransmitter,ionTransmission} from './scantronic-demo-devices.mjs?findr_release=0.47.102';
 import {galaxyWordKey,galaxyWordScreen,changeGalaxySupply,galaxySupply} from './emulator-galaxy-extra.mjs?findr_release=0.47.101';
 import {orisecChimes} from './emulator-orisec-reports.mjs';
-import {getEmulatorConfig} from './emulator-config.mjs?findr_release=0.47.101';
+import {getEmulatorConfig} from './emulator-config.mjs?findr_release=0.47.103';
 import {activateExtendedTest,handleExtendedTestKey,extendedTestScreen,updateExtendedWalk,doubleKnockPrompt} from './emulator-test-flow.mjs';
 
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -251,6 +251,7 @@ function moveSequence(model,state,direction=1) {
 function activate(model,state,node){
   const f=frame(state);state.digits='';state.editor=null;state.details=false;state.eventIndex=0;
   if(node.selector&&!f.selectorDone){f.selectorPending=node.selector;f.cursor=0;return;}
+  if(node.initialContext)Object.assign(f.context,node.initialContext);
   if(node.sequentialFields){
     if(node.sequenceFor){
       const fields=node.sequenceFor({model,state,frame:f,node,helpers:runtimeHelpers(model,state)});
@@ -893,10 +894,13 @@ export function setEmulatorZone(model,previous,address,status){
   if(old===status)return state;
   const previousHits=state.walk.hits.length,customWalk=updateExtendedWalk(state,address,old,status);
   if(!customWalk&&state.walk.running&&state.walk.allowed.includes(address)&&status==='active'&&!state.walk.hits.includes(address))state.walk.hits.push(address);
-  if(state.armed&&status!=='secure'&&!state.omittedZones[address]&&!state.diagnosticOmissions[address]){state.alarm=true;addEvent(state,status==='tamper'?'Tamper alarm':'Intruder alarm',state.zoneNames[address],address);}
+  const onSoak=status==='active'&&model.config.runtime?.soakActive?.(state,address);
+  if(onSoak)addEvent(state,'Soak test failed',state.zoneNames[address],address);
+  else if(state.armed&&status!=='secure'&&!state.omittedZones[address]&&!state.diagnosticOmissions[address]){state.alarm=true;addEvent(state,status==='tamper'?'Tamper alarm':'Intruder alarm',state.zoneNames[address],address);}
   else addEvent(state,status==='secure'?'Zone restored':status==='tamper'?'Zone tamper':'Zone active',state.zoneNames[address],address);
   const prompt=customWalk&&doubleKnockPrompt(state,address);
   state.feedback=prompt?state.zoneNames[address]+' · '+prompt:state.zoneNames[address]+': '+status+(state.walk.hits.length>previousHits?' · registered in walk test':customWalk&&state.walk.running&&status==='active'&&state.walk.allowed.includes(address)?' · restore this input to complete its test':'')+'.';
+  if(onSoak)state.feedback=state.zoneNames[address]+' · Soak test failed. See the event log.';
   model.config.runtime?.onZone?.({model,state,address,status,old,previous});return state;
 }
 

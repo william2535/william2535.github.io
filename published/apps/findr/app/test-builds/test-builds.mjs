@@ -1,5 +1,5 @@
 import {mountPhonePanel} from '../panel-feedback.mjs?findr_release=0.47.102';
-import {castDeviceBench} from './c-tec-cast-zfp-standalone.mjs?findr_release=0.47.102';
+import {castDeviceBench} from './c-tec-cast-zfp-standalone.mjs?findr_release=0.47.103';
 import {register} from "../practice-labels.mjs";
 import {mountPanelGuides,guideDock} from './panel-guides.mjs?findr_release=0.47.101';
 import {withNativePracticeAccess,nativeAccessLines} from './native-practice-access.mjs';
@@ -7,11 +7,11 @@ import {openReport,reportFor,labGuidePath} from '../main-menu-paths.mjs?findr_re
 import {mountMx5MenuFinder,mx5FinderButton} from './mx5-menu-finder.mjs?findr_release=0.46.94';
 import {mountVirtualContext,bindVirtualExit,clearStaleVirtualContext} from '../virtual-sites.mjs?findr_release=0.46.93';
 import {setting as getBenchSetting,compareAndSetSetting as saveBenchSetting} from '../db.mjs?findr_release=0.46.84';
-import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.102';
+import {mxproFascia,sentriFascia,sentriScreen,castZfpFascia,castZfpScreen,simplex105Fascia,simplex105Screen,cf3000Fascia,cf3000Screen,tak168Fascia,tak168Screen} from './panel-faces.mjs?findr_release=0.47.103';
 import {isPublishedPanel} from '../published-panel-emulators.mjs';
-import {renderProtec,protecTrainers} from './protec-legacy.mjs?findr_release=0.47.102';
+import {renderProtec,protecTrainers} from './protec-legacy.mjs?findr_release=0.47.103';
 import {renderVigilonPlus} from './gent-vigilon-plus.mjs?findr_release=0.47.94';
-import {trainers} from './registry.mjs?findr_release=0.47.102';
+import {trainers} from './registry.mjs?findr_release=0.47.103';
 import {trainerSearchIndex, matchesTrainer} from './lib/trainer-search.mjs?findr_release=0.47.7-exact-variants';
 
 const content = document.querySelector('#content');
@@ -2240,11 +2240,11 @@ function ems111Screen(s){
 function fieldFascia(t,renderKey){
   const flex=t.id==='galaxy-flex-v3',radio=t.id==='ems-firecell-radio-hub-rev3',zx=t.id==='morley-ias-zx5se';
   const zones=Array.from({length:zx?80:16},(_,i)=>`<i data-lamp-zone="${i+1}">${i+1}</i>`).join('');
-  const syncro=t.id==='kentec-syncro-as';
-  const separate=k=>syncro&&['resound','silence','mute','lamp','reset','fires'].includes(k.id);
+  const syncro=t.id==='kentec-syncro-as',go=t.id==='advanced-go',neo=t.id==='dsc-powerseries-neo-hs2032';
+  const separate=k=>go?['resound','mute','reset','silence','evacuate'].includes(k.id):syncro&&['resound','silence','mute','lamp','reset','fires'].includes(k.id);
   const hardware=t.controls.filter(k=>!k.demo&&!k.hiddenShortcut);
-  const name=flex?'Galaxy Flex':radio?'FireCell':zx?'MORLEY • IAS':'Kentec';
-  const model=flex?'V3 · FX050':radio?'EMS   /   RADIO HUB  V3':zx?'ZX5Se':'Syncro AS';
+  const name=neo?'DSC':go?'Advanced':flex?'Galaxy Flex':radio?'FireCell':zx?'MORLEY • IAS':'Kentec';
+  const model=neo?'PowerSeries Neo · HS2LCD':go?'Go':flex?'V3 · FX050':radio?'EMS   /   RADIO HUB  V3':zx?'ZX5Se':'Syncro AS';
   const photo=flex?'../panels/honeywell-galaxy-mk7-keypad.webp':radio?'../devices/'+t.deviceImage:'../panels/'+t.image;
   return `<div class="cabinet">
     <header><strong>${name}</strong><span>${model}</span></header>
@@ -2252,12 +2252,13 @@ function fieldFascia(t,renderKey){
       <div class="lcd" role="status" aria-live="polite" aria-atomic="true"></div>
       <ul class="leds" aria-label="Simulated indicators"></ul>
       <div class="keys" role="group" aria-label="Panel controls">${hardware.filter(k=>!separate(k)).map(renderKey).join('')}</div>
-      ${flex||radio?'':`<div class="zone-bank" aria-hidden="true">${zones}</div>`}
+      ${flex||radio||neo?'':`<div class="zone-bank" aria-hidden="true">${zones}</div>`}
     </div>
+    ${go?'<div class="go-actions">'+hardware.filter(separate).map(renderKey).join('')+'</div>':''}
     ${syncro?'<div class="syncro-operation">'+hardware.filter(separate).map(renderKey).join('')+'</div>':''}
     ${radio?'<small>ROTARY CONTROL  ·  PUSH TO SELECT</small>':''}
   </div>
-  <details class="field-reference"><summary>Identify the hardware</summary><img src="${esc(photo)}" alt="${esc(t.title)} – reference view"><p>Practice layout with supported controls. ${radio?'The rotary control is inside the hub.':''}</p></details>`;
+  <details class="field-reference"><summary>Identify the hardware</summary><img src="${esc(photo)}" alt="${esc(t.title)} – reference view"><p>Practice layout with supported controls. ${neo?'Illustrated keypad. ':''}${radio?'The rotary control is inside the hub.':''}</p></details>`;
 }
 function gfe110Fascia(){
   const zones=Array.from({length:16},(_,i)=>`<i><span></span>${i+1}</i>`).join('');
@@ -2823,13 +2824,13 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     source.hash = 'page=' + w.pdfPage;
     return `<a href="${esc(source.href)}" target="_blank" rel="noopener noreferrer">Manual PDF p. ${w.pdfPage}</a>`;
   };
-  const fieldPanel=['kentec-syncro-as','morley-ias-zx5se','galaxy-flex-v3','ems-firecell-radio-hub-rev3'].includes(t.id);
+  const fieldPanel=['advanced-go','dsc-powerseries-neo-hs2032','kentec-syncro-as','morley-ias-zx5se','galaxy-flex-v3','ems-firecell-radio-hub-rev3'].includes(t.id);
   const keyLabels = {'↑':'Up','↓':'Down','←':'Left','→':'Right','✓':'Select'};
   const groupDeviceKey=k=>["gent-sentri-one","notifier-pearl","fike-duonet"].includes(t.id)&&(['demo-add-spare','demo-remove-spare'].includes(k.id)||(t.id==='fike-duonet'&&k.id.startsWith('demo-duo-')));
   const renderKey=k=>
     `<button type="button" data-key="${esc(k.id)}" aria-label="${esc(keyLabels[k.label] || k.label)}">${esc(k.label)}</button>`;
   const buttons = (demo,deviceGroup=false) => t.controls.filter(k=>Boolean(k.demo)===demo&&!k.hiddenShortcut&&groupDeviceKey(k)===deviceGroup).map(renderKey).join('');
-  content.innerHTML = `<div class="nav"><a class="button" href="${isPublishedPanel(t.id)?'../#emulator':'#builds'}">← ${isPublishedPanel(t.id)?'All emulators':'All test builds'}</a><a class="button" href="${packPath(t.packId)}">Open manual pack</a></div>
+  content.innerHTML = `<div class="nav"><a class="button" href="${isPublishedPanel(t.id)?'../#emulator':'#builds'}">← ${isPublishedPanel(t.id)?'All emulators':'All test builds'}</a>${!t.packId?'<a class="button" href="'+esc(t.source.url)+'" target="_blank" rel="noopener noreferrer">Open user manual</a>':'<a class="button" href="'+packPath(t.packId)+'">Open manual pack</a>'}</div>
     <p class="eyebrow">OFFLINE TRAINING · ${esc(t.category.toUpperCase())}</p><h1>${esc(t.title)}</h1>
     ${readback?`<section class="scope taktis-case" aria-labelledby="readback-title">
       <p class="eyebrow">SHORT PRACTICE · FICTIONAL SITE</p><h2 id="readback-title">Which 023?</h2>
@@ -3206,6 +3207,7 @@ function renderTrainer(t,virtualSite,thenNow=false,handover=false,readback=false
     }
     let cursorLabel = mx && screen.matrix ? screen.matrix[screen.selected[0]][screen.selected[1]] : '';
     if(fieldPanel){
+      if(t.id==='advanced-go')lcd.classList.toggle('go-reverse',state.screen==='display');
       const bench=content.querySelector('[data-bench-readout]');
       bench.hidden=!screen.benchTitle;
       bench.innerHTML=bench.hidden?'':'<strong>'+esc(screen.benchTitle)+'</strong>'+(screen.benchLines||[]).map(line=>'<p>'+esc(line)+'</p>').join('');

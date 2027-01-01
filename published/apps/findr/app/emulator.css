@@ -326,3 +326,8 @@
 .field-sensor.pir::after {display:none}
 .field-bench select {width:100%;min-width:0;min-height:44px;font-size:16px}
 .field-taps:has(> :nth-child(4)) {display:grid;grid-template-columns:1fr 1fr}
+.elite-calendar label,.elite-day-row{display:flex;align-items:center;gap:.75rem;font-size:13px}
+.elite-calendar input[type=date]{flex:1;min-width:0;width:100%;min-height:44px;font-size:16px;padding:.35rem .5rem}
+.elite-day-row{border-top:1px solid #314756;padding-top:.5rem;line-height:1.42;overflow-wrap:anywhere}
+.elite-day-row b{color:#a3f1cc;font-size:12px;flex:none}
+.elite-day-row small{display:block}

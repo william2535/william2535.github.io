@@ -2,21 +2,21 @@ import {mountPhonePanel} from './panel-feedback.mjs?findr_release=0.47.102';
 import {keypadDirectory,register} from "./practice-labels.mjs";
 import {loadVerifiedKeypadMap} from './keypad-map-cache.mjs';
 import {newPracticeAccess,practiceAccessChoices,practiceAccessKey,practiceAccessScreen,reachablePracticeNodes} from './practice-access.mjs';
-import {createTonePreview} from './emulator-preview.mjs';
-import {checkedKeypad} from './main-menu-paths.mjs?findr_release=0.47.102';
+import {eliteDay,elitePreviewDate} from './texecom-programming.mjs?findr_release=0.47.103';
+import {createTonePreview} from './emulator-preview.mjs?findr_release=0.47.103';
 import {virtualSiteFor} from './virtual-sites.mjs';
 import {caretakerStorageKey,caretakerSnapshot,setCaretakerStatus,paintCaretakerSnapshot,hkcCaretakerModel} from './hkc-practice-site.mjs';
 import {PUBLISHED_PANELS,isPublishedPanel} from './published-panel-emulators.mjs';
 import {MENU_MAP_CATALOGUE} from './menu-map-registry.mjs?findr_release=0.47.101';
 import {helpBar} from './onsite.mjs';
 import {RELEASE_BASE_URL} from './deployment-config.mjs';
-import {APP_VERSION} from './version.mjs?findr_release=0.47.102';
+import {APP_VERSION} from './version.mjs?findr_release=0.47.103';
 import {customSeedLink,mountCustomEmulators} from './custom-emulators.mjs?findr_release=0.47.9-creator-tools';
 import {galaxySupply} from './emulator-galaxy-extra.mjs?findr_release=0.47.101';
 import {GALAXY_DEMO_PROFILE,galaxyDemoInventory,canEditGalaxyDemo,changeGalaxyDemoInventory,galaxyDemoModel} from './galaxy-demo-devices.mjs?findr_release=0.47.101';
 import {shopStorageKey,shopSnapshot,setShopStatus,paintShopSnapshot,texecomShopModel} from './texecom-practice-site.mjs';
 import {outpostStorageKey,outpostSnapshot,setOutpostStatus,paintOutpostSnapshot,galaxyOutpostModel} from './galaxy-practice-site.mjs';
-import {TEXECOM_DEMO_PROFILE,texecomRows,texecomDemoInventory,missingTexecomDependency,changeTexecomDemoInventory,texecomDemoModel} from './texecom-demo-devices.mjs?findr_release=0.47.101';
+import {TEXECOM_DEMO_PROFILE,texecomRows,texecomDemoInventory,missingTexecomDependency,changeTexecomDemoInventory,texecomDemoModel} from './texecom-demo-devices.mjs?findr_release=0.47.103';
 import {workshopStorageKey,workshopSnapshot,setWorkshopStatus,paintWorkshopSnapshot,scantronicWorkshopModel} from './scantronic-practice-site.mjs';
 import {ionTransmitter,SCANTRONIC_DEMO_PROFILE,scantronicRows,scantronicDemoInventory,changeScantronicDemoInventory,scantronicDemoModel} from './scantronic-demo-devices.mjs?findr_release=0.47.102';
 import {rehearsalStorageKey,rehearsalSnapshot,setRehearsalStatus,paintRehearsalSnapshot,orisecRehearsalModel} from './orisec-practice-site.mjs';
@@ -82,12 +82,12 @@ import {
   buildEmulatorModel, createEmulatorState, pressEmulatorKey, openEmulatorNode,
   applyFieldCondition, setEmulatorZone, setEmulatorRoot, restoreEmulatorState, emulatorView,
   setEmulatorText, applyEmulatorEdit, leaveEmulator as pauseEmulator,
-} from './emulator-engine.mjs?findr_release=0.47.102';
+} from './emulator-engine.mjs?findr_release=0.47.103';
 import {keypadFace, lookFor, practiceKeyboardKey} from './practice.mjs';
 import {prepareMenuMap, searchMenuMaps, menuBreadcrumbs} from './menu-map-engine.mjs?findr_release=0.47.102';
 import {openQuickGuides} from './quick-guides.mjs';
-import {keypadQuickGuides,keypadAccessHint} from './keypad-quick-guides.mjs?findr_release=0.47.102';
-import {startHints, advanceHints} from './emulator-hints.mjs';
+import {checkedEmulatorKey,keypadQuickGuides,keypadAccessHint} from './keypad-quick-guides.mjs?findr_release=0.47.103';
+import {startHints, advanceHints} from './emulator-hints.mjs?findr_release=0.47.103';
 import {createHintFeedback} from './emulator-feedback.mjs';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -128,7 +128,7 @@ const experimentalLab = './test-builds/index.html';
 let experimentalCatalogue;
 function getExperimentalCatalogue() {
   if (!experimentalCatalogue) {
-    const registry = new URL('./test-builds/registry.mjs?findr_release=0.47.102', import.meta.url);
+    const registry = new URL('./test-builds/registry.mjs?findr_release=0.47.103', import.meta.url);
     registry.searchParams.set('findr_release', APP_VERSION);
     experimentalCatalogue = import(registry.href).then(({trainers}) => trainers.filter(trainer=>!isPublishedPanel(trainer.id))).catch(error => {
       experimentalCatalogue = undefined;
@@ -258,6 +258,8 @@ export const virtualCallouts=Object.freeze([
   ['protec-6400','Protec 6400','Zone 6 needs a retest','Start a single-zone walk test for zone 6. Trigger the sample, check its event and wait for it to reset. Select zone 6 again to end the test and check the test light.'],
   ['global-fire-junior-v4','GFE JUNIOR V4','Which points are actually on test?','Start the test bench. Check detector readings and put zone 02 on test. Trigger it and review the Test queue. Reset the demo and check the test has ended.'],
   ['galaxy-flex-v3','Galaxy Flex V3','The stores PIR keeps dropping out','Compare the warnings and RF strength for 1002. Restore the demo radio link. Walk-test the stores PIR, finish the test and check the log.'],
+  ['advanced-go','Advanced Go','Battery fault after a service','Simulate a low battery in Devices. Compare the live fault with Local hardware. Restore the battery and use All events to check the order of the two entries.'],
+  ['dsc-powerseries-neo-hs2032','DSC PowerSeries Neo HS2032','The stores detector needs attention','Read the trouble family and the affected zone on the keypad. Restore the Stores PIR on the demo site and check the trouble list again before a walk test.'],
   ['texecom-premier-elite','Texecom Premier Elite 48','A keypad goes missing','Choose Lose keypad 2. Check the missing address and network errors. Clear the count and check the fault is still present. Restore the keypad and confirm the complete list.','util-confirm'],
   ['galaxy-dimension','Galaxy Dimension GD-48','Standby time falls short','Add load and check the warning. Fit the weak demo battery, run the load test and compare the result after replacement. Remove the extra load and check standby again.','galaxy-61.1.4.display2'],
   ['scantronic-ion','Scantronic i-on40H+','Good reception now, weak overnight','Fit the demo PIR. Send a weak signal followed by a strong one. Compare the latest and minimum values. Clear just this record and retest with a strong signal.','i-test-signal-strengths-detectors'],
@@ -266,6 +268,7 @@ export const shuffleCallout=(index,random=Math.random)=>(index+1+Math.floor(rand
 
 export function createEmulatorController({app, profiles, db, toast}) {
   const models = new Map(), pendingModels = new Map(), sessions = new Map();
+  let eliteDate='';
   const queries = new Map(), demoZones = new Map(), expanded = new Map();
   let visibleProfile = null, renderToken = 0, restored = {}, savedLoad;
   let compactKeypad = false, failedLaunch = null;
@@ -589,6 +592,11 @@ export function createEmulatorController({app, profiles, db, toast}) {
         },2200);
       }
     }
+    if(model.id===TEXECOM_DEMO_PROFILE&&!hint&&!isPracticeSite(model)){
+      const level=next.trail.at(-1)?.audition;
+      if(level&&!preview.play('Exit',1,level))next.feedback='Audio unavailable. The level is shown on the keypad.';
+      if(key==='enter'&&['util-date','um-date'].includes(state.trail.at(-1)?.id))eliteDate='';
+    }
     const networkSaved=model.id===TEXECOM_DEMO_PROFILE&&state.trail.at(-1)?.id==='util-confirm'
       &&state.trail.at(-1).cursor===1&&key==='enter'&&next.chimeCount===1;
     update(next,justCompleted?'hint-restart':focus);
@@ -688,11 +696,16 @@ export function createEmulatorController({app, profiles, db, toast}) {
     const field=app.querySelector('#emulator-quick-model'), result=app.querySelector('[data-emulator-quick-results]');
     const categories={fire:'Fire',security:'Intruder',access:'Access control',cctv:'CCTV',warden:'Warden call'};
     const normal=value=>String(value).toLowerCase().replace(/[^a-z0-9]/g,'');
-    const ranks=MENU_MAP_CATALOGUE.map(f=>({f,title:normal(f.title),key:normal(f.id),route:normal(f.route)}));
+    // Model search also opens standalone trainers that have no Menu Maps entry.
+    const trainersOnly=[
+      {id:'advanced-go',title:'Advanced Go',category:'fire'},
+      {id:'dsc-powerseries-neo-hs2032',title:'DSC PowerSeries Neo HS2032 · HS2LCD',category:'security'},
+    ].map(t=>({...t,route:experimentalLab+'#build/'+t.id}));
+    const ranks=[...MENU_MAP_CATALOGUE,...trainersOnly].map(f=>({f,title:normal(f.title),key:normal(f.id),route:normal(f.route)}));
     const update=()=>{
       const q=normal(field.value);if(!q){result.innerHTML='';return;}
       const hits=ranks.filter(x=>x.title.includes(q)||x.key.includes(q)||x.route.includes(q)).sort((a,b)=>Number(b.title.startsWith(q)||b.key===q)-Number(a.title.startsWith(q)||a.key===q));
-      result.innerHTML=hits.length?`<p class="menu-results-caption" role="status">${hits.length} matching ${hits.length===1?'model':'models'}${hits.length>20?' · Showing the first 20':''}</p><ul class="menu-model-list">${hits.slice(0,20).map(({f})=>`<li><a href="${esc(f.route)}"><strong>${esc(f.title)}</strong><small>${esc(categories[f.category]||f.category)} · Open emulator</small></a><a href="#menus/${encodeURIComponent(f.id)}" aria-label="${esc(f.title)} menu map">Map →</a></li>`).join('')}</ul>`:'<p class="menu-results-caption" role="status">No matching emulator. Try a shorter model name.</p>';
+      result.innerHTML=hits.length?`<p class="menu-results-caption" role="status">${hits.length} matching ${hits.length===1?'model':'models'}${hits.length>20?' · Showing the first 20':''}</p><ul class="menu-model-list">${hits.slice(0,20).map(({f})=>`<li><a href="${esc(f.route)}"><strong>${esc(f.title)}</strong><small>${esc(categories[f.category]||f.category)} · Open emulator</small></a>${f.mapKind?`<a href="#menus/${encodeURIComponent(f.id)}" aria-label="${esc(f.title)} menu map">Map →</a>`:''}</li>`).join('')}</ul>`:'<p class="menu-results-caption" role="status">No matching emulator. Try a shorter model name.</p>';
     };
     field.addEventListener('input',update);
     field.addEventListener('keydown',e=>{if(e.key==='Enter'){const first=result.querySelector('a');if(first){e.preventDefault();first.click();}}});
@@ -777,9 +790,26 @@ export function createEmulatorController({app, profiles, db, toast}) {
     }
     return [];
   }
+  function timerPreview(state,view){
+    const date=eliteDate||elitePreviewDate(state),day=eliteDay(state,date);
+    if(!day)return '';
+    const rows=day.rows.filter(row=>!view.node.txTimer||view.context.schedule===row.id);
+    return '<section class="field-bench elite-calendar" aria-label="Saved timer preview" data-elite-preview>'+
+      '<div class="field-caption"><strong>Saved schedule</strong><span>'+day.weekday+(day.holiday?' · Holiday':'')+'</span></div>'+
+      '<label>Try a date <input type="date" min="2000-01-01" max="2099-12-31" data-elite-date data-emulator-focus="elite-date" value="'+esc(date)+'"></label>'+
+      rows.map(row=>{
+        const changes=row.edges.map(item=>item.slot.toUpperCase()+' '+item.time+' '+(item.edge==='on'?'On':'Off')+
+          (!item.enabled?' (holiday skip)':item.chime?' *':''));
+        const links=[row.arm.length?'Arm '+row.arm.join(''):'',row.disarm.length?'Disarm '+row.disarm.join(''):'',
+          row.locks.length?'Time lock '+row.locks.join(', '):'',row.on?'Manual On':''].filter(Boolean);
+        return '<div class="elite-day-row"><b>T'+row.id+'</b><span>'+esc(changes.join(' · ')||'No change')+
+          (links.length?'<small>'+esc(links.join(' · '))+'</small>':'')+'</span></div>';
+      }).join('')+'<small>Confirmed times only. * marks a chime. This preview leaves the clock, areas and user access unchanged.</small></section>';
+  }
   function diagnosticPanel(model,state,view){
     if(![TEXECOM_DEMO_PROFILE,GALAXY_DEMO_PROFILE,SCANTRONIC_DEMO_PROFILE].includes(model.id)||
         practiceAccess.locked||isPracticeSite(model)||state.loggedOut||state.confirm||hint?.status==='active')return '';
+    if(model.id===TEXECOM_DEMO_PROFILE&&(view.node.txTimer||view.node.txHoliday||view.node.txAssignment||view.node.txLock||view.node.id==='um-override'))return timerPreview(state,view);
     const actions=diagnosticActions(model,state,view),id=view.node.id;
     let title,status,warning,art,picker='',controls=[];
     if(actions.length){
@@ -811,7 +841,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
           model.config.ionDevices.radio&&!state.runtimeState.radioLoss?.[id]&&state.zoneStates['010']==='secure'){
         controls.unshift(['field-pulse','Walk past PIR','data-field-zone="010"']);
       }
-    }else if(view.mode==='zones'||state.walk.running){
+    }else if(view.mode==='zones'||state.walk.running||model.id===TEXECOM_DEMO_PROFILE&&id==='um-chime'){
       const address=state.walk.running?demoAddress(model,view):view.zone?.address;
       if(!address||!Object.hasOwn(state.zoneStates,address))return '';
       const zone=model.profile.zones.find(z=>z.address===address);
@@ -980,7 +1010,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
     if (!query.trim()) {target.innerHTML='';return;}
     const permitted=reachablePracticeNodes(model,sessions.get(model.id).rootId);
     const results = searchMenuMaps([model.map],query,{includeValues:false}).filter(result => model.nodes[result.node.id] && result.node.kind !== 'reference' && permitted.has(result.node.id));
-    target.innerHTML = `<p class="emulator-result-count" role="status">${results.length} matching ${results.length === 1 ? 'menu or field' : 'menus and fields'}</p>${results.length ? `<div class="emulator-search-results">${results.slice(0,12).map(({node,path}) => `<article class="emulator-search-result"><strong>${node.code != null ? `<span>${esc(node.code)}</span> ` : ''}${esc(node.label)}</strong><small>${esc(path.slice(0,-1).map(item => item.label).join(' › '))}</small><div class="emulator-result-actions">${button('open-node',checkedKeypad(model.id,node.id)?'Open on keypad →':'Explore · unverified →','emulator-result-open',`data-node="${esc(node.id)}" data-emulator-focus="result-${esc(node.id)}" aria-label="Open ${esc(node.label)} on keypad"`)}${button('show-hints','SHOW HINTS','emulator-result-hints',`data-node="${esc(node.id)}" data-emulator-focus="hint-${esc(node.id)}" aria-label="SHOW HINTS for ${esc(node.label)}"`)}</div></article>`).join('')}</div>${results.length > 12 ? '<p class="emulator-small">Showing the first 12 results. Add another word to narrow the route.</p>' : ''}` : '<p class="emulator-small">No match in this practice access level. Exit the menu on the keypad and enter another fictional code, or check the broader Menu reference.</p>'}`;
+    target.innerHTML = `<p class="emulator-result-count" role="status">${results.length} matching ${results.length === 1 ? 'menu or field' : 'menus and fields'}</p>${results.length ? `<div class="emulator-search-results">${results.slice(0,12).map(({node,path}) => `<article class="emulator-search-result"><strong>${node.code != null ? `<span>${esc(node.code)}</span> ` : ''}${esc(node.label)}</strong><small>${esc(path.slice(0,-1).map(item => item.label).join(' › '))}</small><div class="emulator-result-actions">${button('open-node',checkedEmulatorKey(model.id,node.id)?'Open on keypad →':'Explore · unverified →','emulator-result-open',`data-node="${esc(node.id)}" data-emulator-focus="result-${esc(node.id)}" aria-label="Open ${esc(node.label)} on keypad"`)}${button('show-hints','SHOW HINTS','emulator-result-hints',`data-node="${esc(node.id)}" data-emulator-focus="hint-${esc(node.id)}" aria-label="SHOW HINTS for ${esc(node.label)}"`)}</div></article>`).join('')}</div>${results.length > 12 ? '<p class="emulator-small">Showing the first 12 results. Add another word to narrow the route.</p>' : ''}` : '<p class="emulator-small">No match in this practice access level. Exit the menu on the keypad and enter another fictional code, or check the broader Menu reference.</p>'}`;
   }
 
   async function render(profileId,nodeId,options={}) {
@@ -1113,7 +1143,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
       if (action === 'reset-prompt') {resetPrompt=true;paint('cancel-reset');return;}
       if (action === 'cancel-reset') {resetPrompt=false;paint('reset');return;}
       if (action === 'confirm-reset') {
-        clearHints();resetPrompt=false;demoZones.delete(model.id);
+        clearHints();resetPrompt=false;demoZones.delete(model.id);eliteDate='';
         const spec=demoInventorySpecs[model.id],freshModel=spec?spec.model(model,null):model;
         models.set(model.id,freshModel);
         const fresh=createEmulatorState(freshModel,{rootId:state.rootId});
@@ -1172,7 +1202,7 @@ export function createEmulatorController({app, profiles, db, toast}) {
           if(chimeCount)next.feedback=feedback+' · restored';
         }
         update(next,focus);
-        if(chimeCount&&!hint&&!isPracticeSite(model))preview.play('Chime',chimeCount);
+        if(chimeCount&&!hint&&!isPracticeSite(model))preview.play('Chime',chimeCount,model.id===TEXECOM_DEMO_PROFILE?next.values['keypad-volume|keypad|1|']??4:8);
         return;
       }
     } catch(error) {toast?.(error.message || 'That emulator action could not be completed.');}
@@ -1194,6 +1224,9 @@ export function createEmulatorController({app, profiles, db, toast}) {
     const model=currentModel();if(!model)return;
     
     if(target.matches('[data-emulator-hint-record]')){const targetId=hintTargetId;startHintRoute(targetId,target.value);return;}
+    if(target.matches('[data-elite-date]')&&model.id===TEXECOM_DEMO_PROFILE){
+      eliteDate=target.value;paint('elite-date');return;
+    }
     if(target.matches('[data-field-pick]')){demoZones.set(model.id,target.value);paint('field-pick');return;}
     if(target.matches('[data-emulator-zone-select]')){demoZones.set(model.id,target.value);paint('zone-select');}
   });

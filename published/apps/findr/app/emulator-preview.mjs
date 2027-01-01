@@ -20,7 +20,7 @@ export function createTonePreview(){
    release(voice);
   }
  }
- function play(label,repeat=1){
+ function play(label,repeat=1,level=8){
   stop();
   if(label==='No Sound')return true;
   if(!Object.hasOwn(cues,label))return false;
@@ -35,7 +35,7 @@ export function createTonePreview(){
     voice.onended=()=>release(voice);
     voice.frequency.value=hz;
     gain.gain.setValueAtTime(0,t);
-    gain.gain.linearRampToValueAtTime(0.035,t+0.009);
+    gain.gain.linearRampToValueAtTime(0.035*(Number.isInteger(level)?Math.max(1,Math.min(8,level))/8:1),t+0.009);
     gain.gain.linearRampToValueAtTime(0,t+0.096);
     voice.connect(gain);gain.connect(context.destination);
     voice.start(t);voice.stop(t+0.1);

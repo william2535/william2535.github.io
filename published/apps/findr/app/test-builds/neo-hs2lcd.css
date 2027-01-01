@@ -1,0 +1,79 @@
+/* Standalone alphanumeric panel. The field controls live outside the case. */
+[data-model=dsc-powerseries-neo-hs2032] .cabinet {
+ max-width:360px;padding:5% 6% 7%;border-radius:16px 16px 25px 25px;
+ background:linear-gradient(110deg,#c7cacc,#f9faf9 18%,#f2f3f2 80%,#ccd0d2);
+ box-shadow:inset 0 3px 3px #fff9,inset 0 -6px 8px #92989a88,0 5px 9px #0009;
+}
+[data-model=dsc-powerseries-neo-hs2032] .cabinet header {padding:0 2px 10px;color:#263341}
+[data-model=dsc-powerseries-neo-hs2032] .cabinet header strong {font:italic 900 1.35rem/1 Arial,sans-serif;letter-spacing:-.075em;color:#315778}
+[data-model=dsc-powerseries-neo-hs2032] .cabinet header span {font-size:.75rem}
+[data-model=dsc-powerseries-neo-hs2032] .control-plate {
+ display:grid;grid-template-areas:"lamps" "display" "keys";grid-template-columns:minmax(0,1fr);
+ padding:0;background:none;box-shadow:none;
+}
+[data-model=dsc-powerseries-neo-hs2032] .leds {justify-content:space-around;margin:0 0 8px;gap:5px 3px}
+[data-model=dsc-powerseries-neo-hs2032] .leds li {font-size:clamp(.63rem,3.5cqi,.76rem)}
+[data-model=dsc-powerseries-neo-hs2032] .leds li[data-active=true][data-color=red] b {background:#ee3030}
+[data-model=dsc-powerseries-neo-hs2032] .leds li[data-active=true][data-color=amber] b {background:#ffbc19;border-color:#a56012}
+[data-model=dsc-powerseries-neo-hs2032] .lcd {
+ min-height:4.25em;border:6px solid #384651;border-radius:7px;padding:.46em .58em;
+ background:linear-gradient(140deg,#ecf7ff,#b9daef);color:#162b3b;
+ box-shadow:inset 2px 3px 7px #2849616e,0 3px 1px white;
+ font:650 clamp(.9rem,5.7cqi,1.28rem)/1.4 ui-monospace,monospace;
+ filter:brightness(var(--neo-light,1)) contrast(var(--neo-contrast,1));
+}
+[data-model=dsc-powerseries-neo-hs2032] .lcd strong {display:none}
+[data-model=dsc-powerseries-neo-hs2032]:has([data-light="0"]) {--neo-light:.72}
+[data-model=dsc-powerseries-neo-hs2032]:has([data-light="1"]) {--neo-light:.85}
+[data-model=dsc-powerseries-neo-hs2032]:has([data-light="3"]) {--neo-light:1.1}
+[data-model=dsc-powerseries-neo-hs2032]:has([data-contrast="0"]) {--neo-contrast:.68}
+[data-model=dsc-powerseries-neo-hs2032]:has([data-contrast="1"]) {--neo-contrast:.84}
+[data-model=dsc-powerseries-neo-hs2032]:has([data-contrast="3"]) {--neo-contrast:1.2}
+[data-model=dsc-powerseries-neo-hs2032] .keys {
+ grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:13px auto 0;width:min(100%,260px);
+}
+[data-model=dsc-powerseries-neo-hs2032] .keys button {
+ grid-column:span 2;min-height:45px;border-radius:8px 8px 12px 12px;
+ background:linear-gradient(#fff,#e0e5e9);border:1px solid #99a1ab;
+ box-shadow:0 2px 2px #393e4659,inset 0 -2px 2px #cad1d7;
+ font-size:1.26rem;font-weight:600;color:#22343d;
+}
+[data-model=dsc-powerseries-neo-hs2032] .keys button:is([data-key=next],[data-key=prev]) {
+ grid-column:span 3;background:#d3dce2;font-size:1rem;
+}
+[data-model=dsc-powerseries-neo-hs2032] .keys button:active {box-shadow:inset 0 3px 3px #5556}
+[data-model=dsc-powerseries-neo-hs2032] .control-plate::after {
+ content:"";grid-column:1;justify-self:center;margin-top:1.1rem;width:42%;height:5px;
+ border-radius:6px;background:#318af3;box-shadow:0 0 5px #7acaf9;
+}
+@keyframes neo-flag {0%,48%{opacity:1}49%,99%{opacity:.28}}
+@media(prefers-reduced-motion:no-preference){
+ [data-model=dsc-powerseries-neo-hs2032]:has(.neo-controls:not([data-depth="0"])) .leds li:nth-child(3)[data-active=true] b {animation:neo-flag 1s ease 1}
+ [data-model=dsc-powerseries-neo-hs2032]:has(.neo-controls[data-depth="2"]) .leds li:nth-child(3)[data-active=true] b {animation-name:neo-twice;animation-iteration-count:2}
+ [data-model=dsc-powerseries-neo-hs2032]:has(.neo-controls[data-depth="3"]) .leds li:nth-child(3)[data-active=true] b {animation-name:neo-three;animation-iteration-count:3}
+ @keyframes neo-twice {50%{opacity:.22}}
+ @keyframes neo-three {50%{opacity:.22}}
+}
+.neo-controls {margin:1rem 0;color:#edf4fb;background:#111b24;padding:.7rem;border-radius:12px;border:1px solid #384551;font-size:.86rem;line-height:1.38;overflow-wrap:anywhere}
+.neo-top,.neo-call {display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.neo-top span,.neo-controls small {display:block;color:#b6c9d8;font-size:.78rem;font-weight:500}
+.neo-zones,.neo-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:.65rem}
+.neo-controls button {min-width:0;min-height:44px;border:1px solid #465563;border-radius:8px;background:#1b2935;color:#eef6ff;font-size:.8rem;padding:.45rem;touch-action:manipulation}
+.neo-zones button {gap:.3rem;text-align:left;justify-content:flex-start}
+.neo-zones svg {width:38px;flex:none}
+.neo-zones em {font-size:.78rem;font-style:normal;color:#9ed4ff}
+.neo-zones [data-blocked=true] small {color:#ffbb86}
+.neo-controls [aria-pressed=true] {background:#273b49;border-color:#ffda68;box-shadow:0 0 0 1px inset #ffda68}
+.neo-controls .neo-library {width:100%;margin-top:.6rem;color:#ffdf84}
+.neo-controls button:active {background:#334857}
+.neo-controls button:disabled {opacity:.68}
+.neo-desk,.neo-late {margin-top:.8rem;background:#19232d;border-radius:8px;padding:.65rem}
+.neo-desk .neo-top {padding-bottom:.55rem}
+.neo-call {min-height:53px;border-top:1px solid #394752;padding:.4rem 0}
+.neo-call button {color:#9ce5c6;border-color:#487368}
+.neo-controls p {margin:.55rem 0 0}
+.neo-grid button {flex-direction:column;line-height:1.2}
+@container(max-width:320px) {
+ .neo-zones button {flex-direction:column;text-align:center}
+ .neo-controls {padding:.5rem}
+}

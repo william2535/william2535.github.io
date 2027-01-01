@@ -74,7 +74,7 @@ export function castZfpFascia(){
 }
 
 export function castZfpScreen(screen){
-  if(screen.scanProgress)return `<div class="cast-zfp-content" style="grid-row:1 / -1;text-align:center" role="status"><strong class="cast-zfp-title" tabindex="-1">Find Loop Break</strong><p>${esc(screen.lines[0])}</p><progress value="${screen.scanProgress}" max="100" aria-label="Fictional scan progress"></progress><p>${esc(screen.lines[1])}</p></div>`;
+  if(screen.scanProgress)return `<div class="cast-zfp-content" style="grid-row:1 / -1;text-align:center" role="status"><strong class="cast-zfp-title" tabindex="-1">${esc(screen.title)}</strong><p>${esc(screen.lines[0])}</p><progress value="${screen.scanProgress}" max="100" aria-label="Fictional scan progress"></progress><p>${esc(screen.lines[1])}</p></div>`;
   if(screen.cleanDisplay)return `<div class="cast-zfp-clean-preview" role="status"><strong class="cast-zfp-title" tabindex="-1">Clean the Display</strong><span>Touchscreen locked · fictional preview</span><small>4-second local demonstration</small><span class="cast-zfp-clean-progress" aria-hidden="true"></span></div>`;
   const key=(id,label,classes='',attrs='')=>`<button type="button" data-key="${id}" class="${classes}" ${attrs}>${esc(label)}</button>`;
   const tabs=[['alarm','Alarms'],['faults','Faults'],['disables','Disablements'],['tests','Tests']];

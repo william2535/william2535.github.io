@@ -38,7 +38,207 @@ const fixtures=[
   {id:2,zone:2,address:'018',type:'Manual call point',device:zones[1].device},
   {id:3,zone:1,address:'019',type:'Heat detector',device:'Demo spare heat detector'},
 ];
-const inventory=s=>fixtures.filter(f=>f.id!==3||s.hasSpare);
+// DFU5030000 Rev 5 §§8.5.1, 8.6.1–5. Stable physical identities are independent
+// of editable names and addresses. Only the practice heat detector can be moved.
+const newSite=()=>({names:{},groups:{},renewals:{},history:{},spareAddress:'019',pending:'',issue:''});
+const inventory=s=>fixtures.filter(f=>f.id!==3||s.hasSpare).map(f=>({...f,
+  device:s.site.names[f.id]||f.device,address:f.id===3?s.site.spareAddress:f.address}));
+const stock=s=>({hasSpare:s.hasSpare,site:{...s.site,pending:'',issue:''}});
+const serviceMenus={'verify-loop':'Verify Loop','fix-address':'Fix Address Faults','loop-learn':'Loop Learn'};
+const namesMenus={'edit-input-name':['All Input Devices','Class Change','Alert'],'edit-output-name':['All Output Devices','Relay 1','Relay 2']};
+const groupTitle=k=>k==='edit-input-name'?'Edit Input Group Name':'Edit Output Group Name';
+const groupText=(s,k,i)=>s.site.groups[k+'-'+i]||namesMenus[k][i];
+const pointInfo=s=>s.deviceChoice==='address-3'?'address-spare':'address-info';
+const identity=(s,f)=>'D'+f.id+'-'+String(1070+f.id*121+(s.site.renewals[f.id]||0)).padStart(4,'0');
+const typeCodes=['CA416','CA470','CA402'];
+const percentage=(s,f)=>s.site.renewals[f.id]?2:f.id===3?12:42;
+const pointRecords=(s,f)=>[...(s.site.history[f.id]||[]),...pointHistory[f.id]];
+const serviceLocked=s=>!!s.onTest.length||liveFire(s)||s.scenario!=='none'&&!s.site.issue;
+const working=s=>s.screen==='service-progress';
+const sampling=s=>s.screen==='read-live-data'||s.screen==='intensive-poll';
+const serviceTick=s=>working(s)||sampling(s)||!!s.ledTime;
+const ledLine=(s,f)=>s.ledTime&&s.ledDevice===f.id
+  ?[s.redLed?'Fire LED':'',s.pollLed?'Polling LED':''].filter(Boolean).join(' + '):'';
+function pointOptions(s){
+ const items=[select('device-data','Show Device Data'),select('device-history','Read Data History'),
+    select('read-config','Read Device Config'),select('read-live-data','Read Live Data'),select('intensive-poll','Intensive Poll'),
+    select('device-outputs','Device Outputs'),select('edit-device-name','Edit Device Name'),select('replace-device','Replace Device')];
+ if(s.deviceChoice==='address-3')items.push(select('change-address','Change Address'),select('edit-delete','Edit/Del Device'));
+ return items.map(o=>({...o,disabled:!['device-data','device-history','read-config'].includes(o.id)&&serviceLocked(s)}));
+}
+function rememberPoint(s,f,kind,message){
+ const next=logBench(s,kind,message);
+ const previous=s.site.history[f.id]||[];
+ return {...next,site:{...s.site,history:{...s.site.history,[f.id]:[next.sessionLog[0],...previous].slice(0,30)}}};
+}
+function enterWork(s,operation){
+ return change(s,'service-progress',{operation,serviceStep:0,selected:'',deviceNotice:'',ledTime:0});
+}
+function completeWork(s){
+ const {operation,site}=s;
+ if(operation==='replace-device'){
+   const f=currentPoint(s),renewals={...site.renewals,[f.id]:(site.renewals[f.id]||0)+1};
+   const next=change(s,pointInfo(s),{site:{...site,renewals},selected:'read-config',ledTime:0,deviceNotice:'Replaced · check the UID and data history.'});
+   return rememberPoint(next,f,'System','A'+f.address+' replaced · '+identity(s,f)+' → '+identity(next,f));
+ }
+ const duplicate=site.pending==='duplicate',newPoint=site.pending==='ready';
+ const enroll=operation==='fix-address'&&duplicate||operation==='loop-learn'&&newPoint;
+ const issue=enroll?'':duplicate?'Double address 017':newPoint?'Unrecognised device 019':'';
+ const next=change(s,'service-result',{scenario:issue?'faults':'none',muted:false,site:{...site,issue,pending:enroll?'':site.pending,spareAddress:enroll?'019':site.spareAddress},
+  hasSpare:s.hasSpare||enroll,selected:'',deviceOrigin:'commissioning',managerFrom:operation});
+ const note=issue?issue+' · Stored list unchanged':enroll?duplicate?'Duplicate moved to 019':'Pre-addressed 019 learned':'No configuration faults found';
+ const checked=logBench({...next,deviceNotice:note},issue?'Fault':'System',serviceMenus[operation]+' · '+note);
+ return operation==='loop-learn'&&!issue?change(checked,'device-manager',{selected:'show-loop'}):checked;
+}
+function serviceClock(s){
+ if(working(s))return s.serviceStep>=2?completeWork(s):{...s,serviceStep:s.serviceStep+1};
+ let next=s.ledTime?{...s,ledTime:s.ledTime-1,...(s.ledTime===1?{redLed:false,pollLed:false}:{})}:s;
+ if(s.screen==='read-live-data')return {...next,sampleFrame:(s.sampleFrame+1)%6};
+ if(s.screen==='intensive-poll'){
+   const missed=s.dropReplies?2:0;
+   return {...next,good:s.good+8-missed,bad:s.bad+missed};
+ }
+ return next;
+}
+function serviceChoices(s){
+ const f=currentPoint(s);
+ if(serviceMenus[s.screen])return [
+   {...select('scan-select-loop',(s.scanLoop?'☑ ':'☐ ')+'Loop 1'),pressed:s.scanLoop},
+   {...select('scan-start','GO!'),disabled:!s.scanLoop}];
+ if(namesMenus[s.screen])return namesMenus[s.screen].map((_,i)=>select('name-group-'+i,(i+1)+' · '+groupText(s,s.screen,i)));
+ switch(s.screen){
+  case 'intensive-poll':return [select('device-outputs',f.address+' · '+f.device)];
+  case 'device-outputs':return [['fire-led','Fire LED',s.redLed],['poll-led','Polling LED',s.pollLed]].map(([id,label,on])=>({
+    ...select(id,label+' · '+(on&&s.ledDevice===f.id?'ON':'OFF')),pressed:!!on&&s.ledDevice===f.id}));
+  case 'change-address':return ['017','018','019','020'].map(address=>{
+    const row=inventory(s).find(d=>d.address===address);
+    return {...select('move-'+address,address+' · '+(row?row.device:'No device fitted')),disabled:!!row};
+  });
+  case 'confirm-address':return [select('move-no','Cancel'),select('move-yes','✓ Confirm')];
+  default:return [];
+ }
+}
+function serviceInput(s,key){
+ if(s.level!==3||s.observerOrigin)return null;
+ const f=currentPoint(s);
+ if(key==='back'){
+  if(serviceMenus[s.screen]||namesMenus[s.screen])return change(s,'commissioning',{selected:s.screen});
+  if(s.screen==='service-result')return change(s,'commissioning',{selected:s.operation});
+  if(s.screen==='confirm-address')return change(s,'change-address',{selected:'move-'+s.nextAddress});
+  if(s.screen==='device-outputs'&&s.outputFrom==='intensive-poll')return change(s,'intensive-poll',{selected:'device-outputs'});
+  if(['read-live-data','intensive-poll','device-outputs','read-config','replace-device','change-address'].includes(s.screen))
+    return change(s,pointInfo(s),{selected:s.screen,deviceNotice:'',stimulus:false,dropReplies:false});
+ }
+ if(key==='bench-intermittent'&&s.screen==='intensive-poll')return {...s,dropReplies:!s.dropReplies};
+ if(key==='bench-stimulus'&&s.screen==='read-live-data')return {...s,stimulus:!s.stimulus};
+ if(s.screen==='replace-device'&&['bench-swap','bench-mismatch'].includes(key)){
+   if(key==='bench-mismatch')return {...s,deviceNotice:'Different type · original device retained.'};
+   return enterWork(s,'replace-device');
+ }
+ if((serviceMenus[s.screen]||s.screen==='commissioning')&&!s.hasSpare&&!serviceLocked(s)&&
+    ['bench-duplicate','bench-ready','bench-unfit'].includes(key)){
+    const pending=key==='bench-unfit'?'':key.slice(6);
+    return {...s,site:{...s.site,pending},deviceNotice:'Ready to check Loop 1.'};
+ }
+ if(key==='text-save'&&s.screen==='text-keyboard'&&(s.editorParent==='edit-device-name'||namesMenus[s.editorParent])){
+   const name=s.textDraft.trim();
+   if(!name)return {...s,editorNotice:'Enter a name before saving.'};
+   if(s.editorParent==='edit-device-name'){
+    const site={...s.site,names:{...s.site.names,[f.id]:name}};
+    return rememberPoint(change(s,pointInfo(s),{site,selected:s.editorParent,deviceNotice:'Name saved to the practice site.'}),f,'System','A'+f.address+' renamed · '+name);
+   }
+   const groupKey=s.editorParent+'-'+s.groupNumber;
+   return change(s,s.editorParent,{selected:'name-group-'+s.groupNumber,site:{...s.site,groups:{...s.site.groups,[groupKey]:name}}});
+ }
+ if(key==='back'&&s.screen==='text-keyboard'){
+   if(s.editorParent==='edit-device-name')return change(s,pointInfo(s),{selected:s.editorParent,deviceNotice:'Edit cancelled.'});
+   if(namesMenus[s.editorParent])return change(s,s.editorParent,{selected:'name-group-'+s.groupNumber});
+ }
+ return null;
+}
+function serviceChoice(s,key){
+ const f=currentPoint(s);
+ if(serviceMenus[key])return change(s,key,{scanLoop:false,selected:'',deviceNotice:''});
+ if(namesMenus[key])return change(s,key,{selected:''});
+ if(key.startsWith('name-group-')){
+   const i=Number(key.at(-1));
+   return change(s,'text-keyboard',{editorParent:s.screen,groupNumber:i,textDraft:groupText(s,s.screen,i),editorNotice:''});
+ }
+ if(key==='edit-device-name')return change(s,'text-keyboard',{editorParent:key,textDraft:f.device,editorNotice:''});
+ if(key==='scan-select-loop')return {...s,scanLoop:!s.scanLoop,selected:key};
+ if(key==='scan-start')return enterWork(s,s.screen);
+ if(key==='intensive-poll')return change(s,key,{good:0,bad:0,dropReplies:false,selected:''});
+ if(key==='read-live-data')return change(s,key,{stimulus:false,sampleFrame:0,selected:''});
+ if(key==='device-outputs')return change(s,key,{outputFrom:s.screen,selected:''});
+ if(key==='fire-led'||key==='poll-led'){
+  const same=s.ledDevice===f.id&&!!s.ledTime;
+  const redLed=key==='fire-led'?!(same&&s.redLed):!!(same&&s.redLed);
+  const pollLed=key==='poll-led'?!(same&&s.pollLed):!!(same&&s.pollLed);
+  return {...s,selected:key,ledDevice:f.id,redLed,pollLed,ledTime:redLed||pollLed?12:0};
+ }
+ if(key==='replace-device'||key==='change-address')return change(s,key,{selected:'',deviceNotice:''});
+ if(key==='move-no')return change(s,'change-address',{selected:'move-'+s.nextAddress});
+ if(key==='move-yes'){
+   if(!s.hasSpare||!['019','020'].includes(s.nextAddress)||inventory(s).some(d=>d.address===s.nextAddress))return s;
+   const site={...s.site,spareAddress:s.nextAddress};
+   return rememberPoint(change(s,'show-loop',{site,selected:'address-3',deviceNotice:'Verify the new address and name.'}),
+     f,'System','Heat detector · '+f.address+' → '+s.nextAddress);
+ }
+ if(/^move-\d{3}$/.test(key))return change(s,'confirm-address',{nextAddress:key.slice(5),selected:''});
+ return null;
+}
+function serviceScreen(s,render){
+ const f=currentPoint(s),menu=serviceChoices(s);
+ const show=(title,lines,note='')=>render(title,lines,{...(menu.length?{menu,headerLines:lines,selected:s.selected}:{}),note});
+ if(serviceMenus[s.screen])return show(serviceMenus[s.screen],['Loop 1 · '+inventory(s).length+' stored points'],
+   s.screen==='loop-learn'?'Only pre-addressed devices can be learned.':'Select Loop 1 and start the fictional scan.');
+ if(namesMenus[s.screen])return show(groupTitle(s.screen),['Select a group to edit'],'The example names are local to this practice site.');
+ switch(s.screen){
+  case 'service-progress':return render(serviceMenus[s.operation]||'Replace Device',
+    [s.operation==='replace-device'?pointLabel(f):'Loop 1 · Checking points',s.serviceStep===2?'Synchronising…':'Reading device identities…'],
+    {scanProgress:25*(s.serviceStep+1),note:'Accelerated training sequence. No hardware connection.'});
+  case 'service-result':return show(serviceMenus[s.operation],[s.deviceNotice,'Stored points · '+inventory(s).length],
+    'Back returns to Commissioning Functions. Use Device Manager to check the updated records.');
+  case 'read-config':return show('Read Device Config',[pointLabel(f),'UID · '+identity(s,f),'Type · '+typeCodes[f.id-1],'Firmware · Demo '+(s.site.renewals[f.id]?2:1)],
+     'Fictional identity and revision. Compare before and after replacing a sample device.');
+  case 'read-live-data':{
+   const noise=[0,1,0,-1,1,0][s.sampleFrame];
+   const value=f.id===2?s.stimulus?'Operated':'Normal':f.id===1?'Optical · '+((s.stimulus?91:13)+noise):'Heat · '+((s.stimulus?62:21)+noise)+' °C';
+   return show('Read Live Data',[pointLabel(f),value,...(f.id===2?[]:['Contamination · '+percentage(s,f)+'%']),'Reporting suspended · DEMO'],
+      'This bench temporarily isolates the reading. Use the stimulus below. Back ends the test. The values are fictional.');
+  }
+  case 'intensive-poll':return show('Intensive Poll',['Good / Bad · '+s.good+' / '+s.bad,'Reporting suspended · DEMO'],
+      'Select the device description for its outputs. Compare the reply count before and after injecting a lost response.');
+  case 'device-outputs':return show('Device Outputs',[pointLabel(f),ledLine(s,f)?'Returns to normal in '+s.ledTime+' s':'No active test LEDs'],
+      'The LEDs belong to this sample device. A 12-second training timer returns them to normal, including after Back.');
+  case 'replace-device':return show('Replace Device',[pointLabel(f),typeCodes[f.id-1]+' · '+identity(s,f),s.deviceNotice||'Waiting for replacement…'],
+      'Fit a matching sample from the bench. The original label and address stay with the new device.');
+  case 'change-address':return show('Change Address',['Current · '+f.address+' · LED on'],'Choose a vacant sample address.');
+  case 'confirm-address':return show('Confirm Address',[f.device,f.address+' → '+s.nextAddress],'Only the fictional spare can be moved.');
+  default:return null;
+ }
+}
+const safeBench=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;');
+function serviceBench(s){
+ if(s.level!==3||s.observerOrigin)return '';
+ const button=(key,label)=>`<button type="button" data-key="${key}">${label}</button>`;
+ if(!s.hasSpare&&!serviceLocked(s)&&(serviceMenus[s.screen]||s.screen==='commissioning'||s.screen==='service-result')){
+   return `<section class="cast-device-bench cast-service"><strong>Practice cable · Loop 1</strong><p>${s.site.pending==='duplicate'?'Heat detector shares 017 with the smoke detector.':s.site.pending==='ready'?'Heat detector at 019 · ready for Loop Learn.':'017 smoke · 018 call point · no spare fitted.'}</p>
+    ${s.screen==='service-result'?'':button('bench-duplicate','Fit duplicate 017')+button('bench-ready','Fit at 019')+button('bench-unfit','Remove spare')}</section>`;
+ }
+ const f=currentPoint(s);
+ if(!f||!['address-info','address-spare','replace-device','intensive-poll','read-live-data','read-config','device-outputs','change-address','confirm-address'].includes(s.screen))return '';
+ const red=s.screen==='change-address'||s.screen==='confirm-address'||s.ledDevice===f.id&&s.ledTime&&s.redLed;
+ const poll=s.ledDevice===f.id&&s.ledTime&&s.pollLed;
+ const tools=s.screen==='read-live-data'?button('bench-stimulus',s.stimulus?'Clear stimulus':castActions[f.id-1][0]):
+  s.screen==='intensive-poll'?button('bench-intermittent',s.dropReplies?'Restore replies':'Simulate missed replies'):
+  s.screen==='replace-device'?button('bench-swap','Fit matching '+typeCodes[f.id-1])+button('bench-mismatch','Try a different type'):'';
+ return `<section class="cast-device-bench cast-service" data-lit="${!!red}" data-poll="${!!poll}">
+  <span class="practice-photo"><img alt="${f.type}" src="../devices/c-tec-${castPhotos[f.id-1]}.webp"><i></i></span>
+  <strong>${safeBench(f.device)}</strong><p>${pointLabel(f)} · ${identity(s,f)}</p>
+  <p>${ledLine(s,f)||'Fire and polling LEDs off'}</p>${tools}</section>`;
+}
+
 // The two extra cable markers correspond to the recorded workshop and reception
 // points. The walk-test and spare exercises retain their own selectable fixtures.
 // Physical routing is independent of the address order in Device Manager.
@@ -46,7 +246,7 @@ const cableMarkers=[
   {address:'008',device:'Workshop detector'},
   {address:'023',device:'Reception detector'},
 ];
-const cable=s=>[...cableMarkers,...(s.hasSpare?[2,1,3]:[2,1]).map(id=>fixtures.find(f=>f.id===id))];
+const cable=s=>[...cableMarkers,...(s.hasSpare?[2,1,3]:[2,1]).map(id=>inventory(s).find(f=>f.id===id))];
 // DFU5030050 pp. 7–11, DFU5030000 pp. 40–41. The bench holds a physical
 // stimulus separately from the panel latch and the points already tested.
 const liveFire=s=>s.fires.length>0;
@@ -67,13 +267,13 @@ function benchPoint(s,f,clearing=false,momentary=false){
   const heldNext=momentary?s.held:[...s.held,f.id];
   if(s.onTest.includes(f.zone)){
     const tested=[...new Set([...s.tested,f.id])];
-    return logBench({...s,held:heldNext,tested,pulses:{...s.pulses,[f.id]:3}},'Test',pointLabel(f)+' · Test LED only');
+    return rememberPoint({...s,held:heldNext,tested,pulses:{...s.pulses,[f.id]:3}},f,'Test',pointLabel(f)+' · Test LED only');
   }
   const fire={id:f.id,kind:f.type,time:panelTime(s),zone:'Zone '+f.zone+' · '+zoneLabel(s,zones[f.zone-1]),
-    point:'Panel 1 · Loop 1 · Address '+f.address,zoneId:f.zone};
+    point:'Panel 1 · Loop 1 · Address '+f.address+' · '+f.device,zoneId:f.zone};
   const fires=s.fires.some(r=>r.id===f.id)?s.fires:[...s.fires,fire];
-  return logBench(change(s,'alarm',{fires,held:heldNext,muted:false,quiet:false,scenario:'alarm',fireGroup:undefined}),
-    'Fire',pointLabel(f)+' · '+f.type);
+  return rememberPoint(change(s,'alarm',{fires,ledTime:0,held:heldNext,muted:false,quiet:false,scenario:'alarm',fireGroup:undefined}),
+    f,'Fire',pointLabel(f)+' · '+f.device);
 }
 function resetFire(s){
   if(!canOperate(s))return s;
@@ -87,11 +287,11 @@ function resetFire(s){
 const castPhotos=['ca416','ca470-call-point','ca402'];
 const castActions=[['Apply smoke','Clear smoke'],['Press call point','Reset call point'],['Apply heat','Remove heat']];
 export function castDeviceBench(s){
-  if(!canUsePoints(s))return '';
+  if(!canUsePoints(s))return serviceBench(s);
   const buttons=inventory(s).map(f=>{
     const held=s.held.includes(f.id),alarm=s.fires.some(row=>row.id===f.id),test=s.onTest.includes(f.zone);
-    const led=alarm||s.pulses[f.id]>0;
-    const state=alarm?(held?'Fire · active':'Fire · latched'):test?(led?'Test LED on':held?'Test · active':s.tested.includes(f.id)?'Tested':'On test'):'Normal';
+    const led=alarm||s.pulses[f.id]>0||!!(s.ledTime&&s.redLed&&s.ledDevice===f.id);
+    const state=alarm?(held?'Fire · active':'Fire · latched'):test?(led?'Test LED on':held?'Test · active':s.tested.includes(f.id)?'Tested':'On test'):ledLine(s,f)||'Normal';
     return `<button type="button" data-key="${held?'clear':'trigger'}-point-${f.id}" data-lit="${!!led}">
       <span class="practice-photo"><img src="../devices/c-tec-${castPhotos[f.id-1]}.webp" alt="${f.type}"><i></i></span>
       <small>${pointLabel(f)}</small><b>${castActions[f.id-1][Number(held)]}</b><span>${state}</span></button>`;
@@ -114,7 +314,7 @@ function injectLoopFault(s,key){
   const withDeviceFaults=s.loopFault?.withDeviceFaults??(s.scenario==='faults');
   const loopFault={kind,pair,withDeviceFaults,latched:true,repaired:false,identified:false,
     log:[{kind:'Fault',time:'11:30',message:'Loop 1 · '+kind}]};
-  return {...initialState(3),screen:'menu3',scenario:'faults',loopFault,hasSpare:s.hasSpare,
+  return {...initialState(3),screen:'menu3',scenario:'faults',loopFault,...stock(s),
     clock:s.clock,presentation:settingsFor(s),printerFitted:s.printerFitted,supervisoryExample:s.supervisoryExample};
 }
 function loopEvent(s,update,kind,message){
@@ -124,6 +324,7 @@ function loopEvent(s,update,kind,message){
   return {...before,...update,log};
 }
 function tick(s){
+  if(serviceTick(s))s=serviceClock(s);
   if(!scanActive(s)){
     if(!Object.keys(s.pulses).length)return s;
     return {...s,pulses:Object.fromEntries(Object.entries(s.pulses).filter(([,n])=>n>1).map(([id,n])=>[id,n-1]))};
@@ -151,10 +352,10 @@ const validClockDate=s=>{
   return d.getUTCDate()===day&&d.getUTCMonth()===month-1;
 };
 const validClockTime=s=>/^\d{6}$/.test(s)&&s.match(/../g).every((val,i)=>Number(val)<(i?60:24));
-const initialState=(level=1)=>({fires:[],held:[],pulses:{},quiet:false,muted:false,sessionLog:[],fireCount:0,benchNote:'',screen:'status',scenario:'none',cursor:0,clock:originalClock,presentation:settingsDefault(),level,role:'al'+level,from:'',selected:'',lamps:false,onTest:[],tested:[],testSessionStarted:false,observerOrigin:null,hasSpare:false,findNew:false,loopPicked:false,deviceOrigin:"engineering",deviceNotice:"",printerFitted:false,supervisoryExample:false});
+const initialState=(level=1)=>({site:newSite(),ledTime:0,fires:[],held:[],pulses:{},quiet:false,muted:false,sessionLog:[],fireCount:0,benchNote:'',screen:'status',scenario:'none',cursor:0,clock:originalClock,presentation:settingsDefault(),level,role:'al'+level,from:'',selected:'',lamps:false,onTest:[],tested:[],testSessionStarted:false,observerOrigin:null,hasSpare:false,findNew:false,loopPicked:false,deviceOrigin:"engineering",deviceNotice:"",printerFitted:false,supervisoryExample:false});
 const menuFor=level=>'menu'+level;
 const controlAvailable=(s,key)=>{
-  if(scanActive(s))return false;
+  if(scanActive(s)||working(s))return false;
   if(s.screen==='clean-display')return key==='clean-expired';
   if(key==='reset')return liveFire(s)?canOperate(s):resetAvailable(s);
   if(key==='mute')return !s.observerOrigin&&buzzerOn(s);
@@ -174,7 +375,7 @@ const controlAvailable=(s,key)=>{
   return key==='open-al2'?s.level===1:key==='exit-al2'?s.level===2:true;
 };
 const change=(s,screen,extra)=>({...s,screen,cursor:0,lamps:false,...extra});
-const rows=s=>liveFire(s)?s.fires:loopLocked(s)?[{kind:s.loopFault.kind,time:'11:30',zone:'Loop 1 · '+(s.loopFault.repaired?'Repaired · Latched':'Fault active'),
+const rows=s=>liveFire(s)?s.fires:s.site.issue?[{kind:s.site.issue,zone:'Loop 1 · Configuration',point:'Compare the fitted spare with the stored address list.',time:panelTime(s)}]:loopLocked(s)?[{kind:s.loopFault.kind,time:'11:30',zone:'Loop 1 · '+(s.loopFault.repaired?'Repaired · Latched':'Fault active'),
   point:s.loopFault.identified?'Last scan · '+s.loopFault.pair.join(' + '):'Panel 1 · Addressable loop'},
   ...(s.loopFault.withDeviceFaults?faultRows:[]) ]:
   recordedSets[s.recordedExample]||active[s.scenario]||[];
@@ -185,7 +386,7 @@ const recordWindow=(rows,index)=>rows.slice(Math.max(0,Math.min(index,rows.lengt
 const indexedCard=(r,i,total,selected,id=null,theme='normal')=>({id,index:i,total,selected,theme,zone:r.zone,point:r.point||'',kind:r.kind,time:r.time||''});
 const logs=s=>s.screen==='alarm-log'?[...s.sessionLog,...archive].filter(r=>r.kind==='Fire'):
   [...s.sessionLog,...(s.loopFault?.log||[]),
-    ...((s.loopFault?.withDeviceFaults??(s.scenario==='faults'))?faultRows.map(r=>({kind:'Fault',time:r.time,message:r.kind+' · '+r.zone})):[]),...archive];
+    ...((s.loopFault?.withDeviceFaults??(s.scenario==='faults'))&&!s.site.issue?faultRows.map(r=>({kind:'Fault',time:r.time,message:r.kind+' · '+r.zone})):[]),...archive];
 const logScreen=s=>['event-log','alarm-log'].includes(s);
 const select=(id,label,reference=false)=>({id,label,reference});
 const al1=[select('reference-al2','Access Level 2',true),select('reference-al3','Access Level 3',true),select('lamp-test','Lamps Test'),
@@ -214,7 +415,9 @@ const options=s=>s.screen==='menu1'?al1:s.screen==='menu2'?[...al2,...(s.supervi
   s.screen==='engineering'?engineering.map(o=>({...o,disabled:o.id==='clear-tests'?!s.onTest.length:o.id==='find-loop-break'&&!!s.onTest.length})):s.screen==='log-menu'?logMenu:
   s.screen==='find-loop-break'?[{...select('break-loop-1',(s.breakPicked?'☑ ':'☐ ')+'Loop 1'),pressed:s.breakPicked},
     {...select('break-go','GO!'),disabled:!s.breakPicked}]:
-  s.screen==='commissioning'?[select('auto-address','Auto Address'),select('edit-zone-name','Edit Zone Name'),select('lcd-dimming','LCD Auto-Dimming')]:
+  s.screen==='commissioning'?[select('device-manager','Device Manager'),select('auto-address','Auto Address'),
+    ...Object.entries(serviceMenus).map(([key,label])=>select(key,label)),
+    ...Object.keys(namesMenus).map(key=>select(key,groupTitle(key))),select('edit-zone-name','Edit Zone Name'),select('lcd-dimming','LCD Auto-Dimming')]:
   s.screen==='contamination'?[select('threshold-field','Threshold · '+s.threshold+'%'),select('threshold-minus','Decrease threshold'),select('threshold-plus','Increase threshold'),{...select('contam-loop',s.contamLoop?'☑ Loop 1':'☐ Loop 1'),pressed:s.contamLoop}, {...select('contam-go','GO!'),disabled:!s.contamLoop}]:
   s.screen==='lcd-dimming'?[select('dim-field-0','Dim after · '+s.dimDraft[0]+' secs'),select('dim-field-1','Off after a further · '+s.dimDraft[1]+' secs'),select('dim-minus','Decrease seconds'),select('dim-plus','Increase seconds'),select('dim-save','Save demo setting')]:
   s.screen==='panel-notes'?[select('text-edit','Comments')]:
@@ -227,19 +430,22 @@ const options=s=>s.screen==='menu1'?al1:s.screen==='menu2'?[...al2,...(s.supervi
     {...select('confirm-find','GO!'),disabled:!s.findNew||!s.loopPicked||s.hasSpare}]:
   ['confirm-find','confirm-find-again'].includes(s.screen)?[select('find-no','✕ Cancel'),select('find-yes','✓ Confirm')]:
   s.screen==='device-manager'?[select('show-loop','Loop 1')]:
-  s.screen==='show-loop'?[...inventory(s).map(f=>select('address-'+f.id,f.address+' · '+f.device)),
-    ...(s.hasSpare?[]:[{...select('vacant-spare','019 · No device fitted (demo spare slot)'),disabled:true}]),
-    {...select('empty-address','020 · No device fitted'),disabled:true}]:
-  s.screen==='address-info'?[select('device-data','Show Device Data'),select('device-history','Read Data History')]:
-  s.screen==='address-spare'?[select('device-data','Show Device Data'),select('device-history','Read Data History'),select('edit-delete','Edit/Del Device')]:
+  s.screen==='show-loop'?['017','018','019','020'].map(address=>{
+    const f=inventory(s).find(f=>f.address===address);
+    return f?select('address-'+f.id,address+' · '+f.device):{...select(address==='019'?'vacant-spare':'empty-address',address+' · No device fitted'+(address==='019'?' (demo spare slot)':'')),disabled:true};
+  }):
+  ['address-info','address-spare'].includes(s.screen)?pointOptions(s):
   s.screen==='edit-delete'?[select('delete-spare','Remove demo detector')]:
-  s.screen==='delete-spare'?[select('delete-no','Cancel · Keep demo detector'),select('delete-yes','Confirm removal in simulator')]:[];
-const startRole=(s,level,screen)=>change(initialState(level),screen,{fires:s.fires,quiet:s.quiet,muted:s.muted,sessionLog:s.sessionLog,fireCount:s.fireCount,
+  s.screen==='delete-spare'?[select('delete-no','Cancel · Keep demo detector'),select('delete-yes','Confirm removal in simulator')]:serviceChoices(s);
+const startRole=(s,level,screen)=>change(initialState(level),screen,{site:s.site,fires:s.fires,quiet:s.quiet,muted:s.muted,sessionLog:s.sessionLog,fireCount:s.fireCount,
   ...(liveFire(s)?{held:s.held,screen:'alarm',onTest:s.onTest,tested:s.tested}:{}),scenario:s.scenario,loopFault:s.loopFault,hasSpare:s.hasSpare,clock:s.clock||originalClock,presentation:settingsFor(s),printerFitted:s.printerFitted,supervisoryExample:s.supervisoryExample,...(s.recordedExample?{recordedExample:s.recordedExample}:{})});
-const restrictedChoice=(s,key)=>((s.recordedExample==='multi-fire'||liveFire(s))&&['walk-test','clear-tests','commissioning','set-clock','panel-notes','edit-delete','find-loop-break'].includes(key))||
+const restrictedChoice=(s,key)=>(!!s.onTest.length&&key==='commissioning')||
+  (serviceLocked(s)&&(serviceMenus[key]||namesMenus[key]))||
+  (key==='auto-address'&&!!(s.site.issue||s.site.pending))||((s.recordedExample==='multi-fire'||liveFire(s))&&['walk-test','clear-tests','commissioning','set-clock','panel-notes','edit-delete','find-loop-break'].includes(key))||
   (loopLocked(s)&&['commissioning','edit-delete','walk-test'].includes(key));
 function press(s,key){
-  if(scanActive(s))return s;
+  if(scanActive(s)||working(s))return s;
+  const service=serviceInput(s,key);if(service)return service;
   if(s.screen==='clean-display')return key==='clean-expired'?change(s,'menu1',{selected:'clean-display'}):s;
   if(key==='mute')return controlAvailable(s,key)?logBench({...s,muted:true},'System','Panel buzzer muted'):s;
   if(key==='silence'||key==='resound')return controlAvailable(s,key)?
@@ -289,9 +495,9 @@ function press(s,key){
   if(['demo-multi-fire','demo-multi-disable','demo-multi-test'].includes(key)){
     if(s.onTest.length||['text-keyboard','number-keyboard','set-clock','confirm-find','confirm-find-again','delete-spare'].includes(s.screen))return s;
     const recordedExample=key.slice(5),scenario={'multi-fire':'alarm','multi-disable':'disables','multi-test':'tests'}[recordedExample];
-    return {...initialState(s.level),scenario,recordedExample,hasSpare:s.hasSpare,clock:s.clock||originalClock,presentation:settingsFor(s),printerFitted:s.printerFitted,supervisoryExample:s.supervisoryExample};
+    return {...initialState(s.level),scenario,recordedExample,...stock(s),clock:s.clock||originalClock,presentation:settingsFor(s),printerFitted:s.printerFitted,supervisoryExample:s.supervisoryExample};
   }
-  if(Object.hasOwn(scene,key))return {...initialState(s.level),scenario:scene[key],hasSpare:s.hasSpare,clock:s.clock||originalClock,presentation:settingsFor(s),printerFitted:s.printerFitted,supervisoryExample:s.supervisoryExample};
+  if(Object.hasOwn(scene,key))return {...initialState(s.level),scenario:scene[key],...stock(s),clock:s.clock||originalClock,presentation:settingsFor(s),printerFitted:s.printerFitted,supervisoryExample:s.supervisoryExample};
   if(key==='open-al2'&&s.level===1)return startRole(s,2,'menu2');
   if(key==='open-log'&&s.level===2)return change(s,'log-menu',{selected:'',from:'menu2'});
   if(s.screen==='set-clock'){
@@ -350,12 +556,12 @@ function press(s,key){
     if(s.screen==='commissioning')return change(s,'menu3',{selected:'commissioning'});
     if(s.screen==='auto-address')return change(s,'commissioning',{selected:'auto-address'});
     if(['confirm-find','confirm-find-again'].includes(s.screen))return change(s,'auto-address',{selected:'confirm-find',deviceNotice:'Find New Devices cancelled; the loop list is unchanged.'});
-    if(s.screen==='device-manager')return change(s,s.deviceOrigin,{selected:s.deviceOrigin==='commissioning'?'auto-address':'device-manager',deviceNotice:''});
+    if(s.screen==='device-manager')return change(s,s.deviceOrigin,{selected:s.managerFrom||'device-manager',deviceNotice:''});
     if(s.screen==='show-loop')return change(s,'device-manager',{selected:'show-loop'});
     if(s.screen==='device-data')return change(s,s.deviceChoice==='address-3'?'address-spare':'address-info',{selected:'device-data'});
     if(s.screen==='address-info'||s.screen==='address-spare')return change(s,'show-loop',{selected:s.deviceChoice});
     if(s.screen==='edit-delete')return change(s,'address-spare',{selected:'edit-delete'});
-    if(s.screen==='delete-spare')return change(s,'edit-delete',{selected:'delete-spare',deviceNotice:'Removal cancelled; 019 remains fitted.'});
+    if(s.screen==='delete-spare')return change(s,'edit-delete',{selected:'delete-spare',deviceNotice:'Removal cancelled. The spare is still fitted.'});
     if(Object.hasOwn(readOnlyReports,s.screen))return change(s,'engineering',{selected:s.screen});
     if(s.screen==='engineering')return change(s,'menu3',{selected:'engineering'});
     if(s.screen==='versions')return change(s,'menu1',{selected:'lamp-test'});
@@ -376,6 +582,7 @@ function press(s,key){
   const choice=options(s).find(o=>o.id===key);
   if(choice){
     if(choice.disabled||restrictedChoice(s,key))return s;
+    const result=serviceChoice(s,key);if(result)return result;
     if(key==='find-loop-break')return change(s,key,{breakPicked:false,selected:''});
     if(key==='break-loop-1')return {...s,breakPicked:!s.breakPicked,selected:key};
     if(key==='break-go')return change(s,'break-scanning',{scanStep:0,selected:''});
@@ -390,7 +597,7 @@ function press(s,key){
       textDraft:s.screen==='panel-notes'?settingsFor(s).panelNotes:zoneLabel(s,zones.find(z=>z.id===s.nameZone)),editorNotice:''});
     if(s.screen==='text-keyboard'&&(key.startsWith('char-')||key==='text-space'||key==='text-delete')){
       const char=key==='text-space'?' ':key.slice(-1);
-      return {...s,textDraft:key==='text-delete'?s.textDraft.slice(0,-1):(s.textDraft+char).slice(0,s.editorParent==='panel-notes'?60:24)};
+      return {...s,textDraft:key==='text-delete'?s.textDraft.slice(0,-1):(s.textDraft+char).slice(0,s.editorParent==='panel-notes'||s.editorParent==='edit-device-name'?60:24)};
     }
     if(key==='text-save'){
       const text=s.textDraft.trim();
@@ -416,16 +623,18 @@ function press(s,key){
     if(key==='pick-loop')return {...s,loopPicked:!s.loopPicked,selected:key};
     if(key==='find-no')return change(s,'auto-address',{selected:'confirm-find',deviceNotice:'Find New Devices cancelled; the loop list is unchanged.'});
     if(key==='find-yes')return s.screen==='confirm-find'?change(s,'confirm-find-again'):
-      change(s,'device-manager',{hasSpare:true,deviceOrigin:'commissioning',selected:'show-loop',deviceNotice:'Fictional detector fitted at 019. Open Loop 1 to verify; 017 and 018 are unchanged.'});
+      change(s,'device-manager',{hasSpare:true,deviceOrigin:'commissioning',managerFrom:'auto-address',selected:'show-loop',deviceNotice:'Fictional detector fitted at 019. Open Loop 1 to verify; 017 and 018 are unchanged.'});
     if(key==='show-loop')return change(s,'show-loop',{selected:s.hasSpare&&s.deviceOrigin==='commissioning'?'address-3':s.selected==='vacant-spare'?'vacant-spare':''});
-    if(key==='device-manager')return change(s,key,{deviceOrigin:'engineering',deviceNotice:'',selected:'show-loop'});
-    if(s.screen==='show-loop'&&key.startsWith('address-'))return change(s,key==='address-3'?'address-spare':'address-info',{deviceChoice:key});
+    if(key==='device-manager')return change(s,key,{deviceOrigin:s.screen,managerFrom:key,deviceNotice:'',selected:'show-loop'});
+    if(s.screen==='show-loop'&&key.startsWith('address-'))return change(s,key==='address-3'?'address-spare':'address-info',{deviceChoice:key,deviceNotice:'',selected:''});
     if(key==='edit-delete')return change(s,key,{selected:'delete-spare',deviceNotice:''});
-    if(key==='delete-no')return change(s,'edit-delete',{selected:'delete-spare',deviceNotice:'Removal cancelled; 019 remains fitted.'});
+    if(key==='delete-no')return change(s,'edit-delete',{selected:'delete-spare',deviceNotice:'Removal cancelled. The spare is still fitted.'});
     if(key==='delete-yes'){
       if(!s.hasSpare||s.deviceChoice!=='address-3')return s;
-      return change(s,'show-loop',{hasSpare:false,tested:s.tested.filter(id=>id!==3),selected:'vacant-spare',
-        deviceNotice:'Loop 1 shows 019 vacant. Fictional devices 017 and 018 remain fitted; the spare can be found again.'});
+      const site={...s.site,spareAddress:'019',names:{...s.site.names},renewals:{...s.site.renewals},history:{...s.site.history}};
+      delete site.names[3];delete site.renewals[3];delete site.history[3];
+      return change(s,'show-loop',{site,ledTime:0,hasSpare:false,tested:s.tested.filter(id=>id!==3),selected:'vacant-spare',
+        deviceNotice:'Loop 1 shows the spare slot vacant. Fictional devices 017 and 018 remain fitted; the spare can be found again.'});
     }
     if(choice.reference)return {...s,selected:key};
     if(key==='clear-tests'&&s.held.length)return {...s,benchNote:'Clear the active test devices first.'};
@@ -438,7 +647,7 @@ function press(s,key){
     return change(s,key,{selected:''});
   }
   if(key==='up'||key==='down'){
-    const limit=s.screen==='device-history'?(pointHistory[currentPoint(s)?.id]||[]).length:logScreen(s.screen)?logs(s).length:s.screen===s.scenario||s.screen==='fire-detail'?currentEventRows(s).length:0;
+    const limit=s.screen==='device-history'?pointRecords(s,currentPoint(s)).length:logScreen(s.screen)?logs(s).length:s.screen===s.scenario||s.screen==='fire-detail'?currentEventRows(s).length:0;
     if(limit)return {...s,cursor:Math.max(0,Math.min(limit-1,s.cursor+(key==='up'?-1:1)))};
   }
   return s;
@@ -461,6 +670,7 @@ function view(s){
       list.map(r=>r.time+' · '+r.kind+' · '+r.message),{paperRows:list,paperTitle:s.paperFilter==='alarm-log'?'ALARM LOG':'EVENT LOG',
         note:'Optional fictional fitted printer, paper-preview only. All entries in the selected log filter; nothing is sent to a printer. Back returns to the original selected row.'});
   }
+  const branch=serviceScreen(s,render);if(branch)return branch;
   if(scanActive(s))return render('Find Loop Break',['Loop 1 · Initialising both ends',s.scanStep?'Checking return path…':'Checking outward path…'],
     {scanProgress:s.scanStep?75:25,note:'Accelerated fictional scan. Wait for the result.'});
   if(s.screen==='break-result'){
@@ -514,31 +724,31 @@ function view(s){
       note:'These are fictional test activations, not evidence of a real fire or a completed commissioning record. Back returns to your exercise.'});
   }
   if(s.screen==='device-history'){
-    const device=currentPoint(s), list=pointHistory[device.id];
+    const device=currentPoint(s), list=pointRecords(s,device);
     return render('Read Data History · '+device.address,list.length?[list[s.cursor].message]:['No sample history recorded for this device.'],
       {records:list.length?[list[s.cursor]]:null,position:s.cursor,total:list.length,note:'Up and Down browse only the selected fictional device’s stored events.'});
   }
   if(s.screen==='contamination-result'){
-    const sample=[{address:'017',percent:42},{address:'019',percent:12}].filter(p=>p.address==='017'||s.hasSpare);
+    const sample=inventory(s).filter(f=>f.id!==2).map(f=>({address:f.address,percent:percentage(s,f)}));
     const hits=sample.filter(pd=>pd.percent>s.threshold);
     return render('Contamination Check · Results',hits.length?hits.map(r=>'Loop 1 · '+r.address+' · '+r.percent+'%'):['No demo detectors above '+s.threshold+'%.'],
-      {note:'Fixed fictional readings, filtered by '+s.threshold+'%. No equipment was measured and this is not an acceptance limit.'});
+      {note:'Current fictional readings, filtered by '+s.threshold+'%. No equipment was measured and this is not an acceptance limit.'});
   }
-  if(s.screen==='address-info'||s.screen==='device-data'){
+  if(['address-info','address-spare','device-data'].includes(s.screen)){
     const f=inventory(s).find(f=>'address-'+f.id===s.deviceChoice);
     if(s.screen==='device-data')return render('Show Device Data',['Loop 1 · Address '+f.address,'Device type · '+f.type,
-      'Debug data · not simulated'],{note:'Read-only fictional device record. No live data or changes.'});
+      f.device,'UID · '+identity(s,f),'Zone '+f.zone+' · '+zoneLabel(s,zones[f.zone-1])],{note:'Read-only fictional device record. No live data or changes.'});
     const menu=options(s);
     return render('Loop device',[f.address+' · '+f.device,'Loop 1 · Detection zone '+f.zone,f.type,'Fitted device · Sample record'],
-      {menu,headerLines:[f.address+' · '+f.device,'Loop 1 · Detection zone '+f.zone,f.type],selected:s.selected});
+      {menu,headerLines:[f.address+' · '+f.device,'Loop 1 · Detection zone '+f.zone,f.type],selected:s.selected,note:s.deviceNotice||'Select the point record, a diagnostic test or a local edit.'});
   }
   const deviceNotes={
-    'auto-address':s.hasSpare?'019 is already fitted. Remove only the demo spare before practising Find New Devices again.':s.deviceNotice||'Choose Loop 1 and Find New Devices. This exercise finds only the fictional spare at 019; existing records cannot be overwritten.',
+    'auto-address':s.hasSpare?'The spare is already fitted. Remove only the demo spare before practising Find New Devices again.':s.deviceNotice||'Choose Loop 1 and Find New Devices. This exercise finds only the fictional spare at 019; existing records cannot be overwritten.',
     'confirm-find':'Confirm finding new devices on fictional Loop 1.',
     'confirm-find-again':'Confirm adding the new demo fixture while preserving existing fictional records.',
     'device-manager':s.deviceNotice||'Choose the fictional loop to check its device records.',
     'show-loop':s.deviceNotice||'Select a fitted sample device to identify it. Empty addresses have no record to open.',
-    'edit-delete':s.deviceNotice||'Only the practice spare at 019 can be removed.',
+    'edit-delete':s.deviceNotice||'Only the practice spare can be removed.',
     'delete-spare':'FINDR-only confirmation: remove the demo heat detector at 019 or keep it. 017 and 018 will not change.',
   };
   const clock=s.clock||originalClock;
@@ -557,10 +767,10 @@ function view(s){
   const menu=options(s);
   if(menu.length)return render({menu1:'Access Level 1',menu2:'Access Level 2',menu3:'Access Level 3',engineering:'Engineering Functions','find-loop-break':'Find Loop Break', 'log-menu':s.level===3?'Event Log Functions':'Event Log',
     contamination:'Contamination Check','lcd-dimming':'LCD Auto-Dimming','panel-notes':'Panel Notes',
-    'edit-zone-name':'Edit Zone Name','text-keyboard':s.editorParent==='panel-notes'?'Edit Comments':'Enter Zone Name',
+    'edit-zone-name':'Edit Zone Name','text-keyboard':s.editorParent==='panel-notes'?'Edit Comments':s.editorParent==='edit-device-name'?'Edit Device Name':namesMenus[s.editorParent]?groupTitle(s.editorParent):'Enter Zone Name',
     'number-keyboard':s.numberParent==='contamination'?'Enter Threshold':'Enter Seconds',
     commissioning:'Commissioning Functions','auto-address':'Auto Address','confirm-find':'Find New Devices','confirm-find-again':'Find New Devices · Confirm',
-    'device-manager':'Device Manager','show-loop':'Loop 1 · Devices','address-spare':'019 · Demo spare heat detector','edit-delete':'Edit/Del Device','delete-spare':'Remove demo detector'}[s.screen],
+    'device-manager':'Device Manager','show-loop':'Loop 1 · Devices','edit-delete':'Edit/Del Device','delete-spare':'Remove demo detector'}[s.screen],
     menu.map(o=>o.label),{menu:menu.map(o=>restrictedChoice(s,o.id)?{...o,disabled:true}:o),current:menu.find(o=>o.id===s.selected)?.label||'',selected:s.selected,
       headerLines:s.screen==='find-loop-break'?['Select a loop to check both ends.']:
         s.screen==='engineering'&&s.selected==='clear-tests'&&!s.onTest.length?['Active exercise tests cleared.']:
@@ -614,6 +824,23 @@ function view(s){
 
 // Native touchscreen guides derive from the current fictional access level and
 // fixture, without setting any scenario, role, output, or hardware state.
+const devicePath='engineering device-manager show-loop';
+const deviceRoutes=[
+ ['device-manager','Open Device Manager','engineering device-manager','device-manager'],
+ ['stored-point','View the loop inventory',devicePath,'show-loop'],
+ ['dm-live-data','Read detector values',devicePath+' address-1 read-live-data','read-live-data'],
+ ['dm-poll','Count good and missed polls',devicePath+' address-1 intensive-poll','intensive-poll'],
+ ['dm-outputs','Find the device LED tests',devicePath+' address-1 device-outputs','device-outputs'],
+ ['dm-read-config','Read the detector identity',devicePath+' address-1 read-config','read-config'],
+ ['dm-name','Open the device name editor',devicePath+' address-1 edit-device-name','text-keyboard'],
+ ['dm-replace','Start a detector replacement',devicePath+' address-1 replace-device','replace-device'],
+ ['commission-manager','Find Device Manager in Commissioning','commissioning device-manager','device-manager'],
+ ['commission-verify','Compare the fitted loop with the records','commissioning verify-loop','verify-loop'],
+ ['commission-fix-address','Find the duplicate address check','commissioning fix-address','fix-address'],
+ ['commission-learn','Find the pre-addressed loop scan','commissioning loop-learn','loop-learn'],
+ ['commission-input','Find the input group names','commissioning edit-input-name','edit-input-name'],
+ ['commission-output','Find the output group names','commissioning edit-output-name','edit-output-name']
+];
 function guideRoutes(s){
  const al1=s.level===1,al2=s.level===2,al3=s.level===3,fire=s.scenario==='alarm',multi=s.recordedExample==='multi-fire';
  if(liveFire(s)||s.observerOrigin||s.onTest.length||['clean-display','text-keyboard','number-keyboard','set-clock','confirm-find','confirm-find-again','delete-spare'].includes(s.screen))return [];
@@ -634,6 +861,8 @@ function guideRoutes(s){
   al2&&s.supervisoryExample?['Read recorded supervisory events','menu show-supervisory','supervisory class change non fire fault','show-supervisory']:null,
   logPath&&s.printerFitted?['Preview fictional event log on paper',logPath+' event-log paper-row-0','printer paper event log preview','paper-preview']:null,
   logPath&&s.printerFitted?['Preview fictional alarm log on paper',logPath+' alarm-log paper-row-0','printer paper alarm log preview','paper-preview']:null,
+  ...deviceRoutes.map(([id,title,path,end])=>al3&&!serviceLocked(s)?[title,'menu '+path,id+' '+path,end]:null),
+  al3&&s.hasSpare&&!serviceLocked(s)?['Find a vacant address for the heat detector','menu '+devicePath+' address-3 change-address','change address','change-address']:null,
   al3?['Read fictional PSU status','menu engineering psu-status','supply standby battery status','psu-status']:null,
   al3?['Read fictional loop status','menu engineering loop-status','loop isolator status voltage','loop-status']:null,
   al3?['Read fictional system details','menu engineering system-details','system panel software version','system-details']:null,
@@ -643,7 +872,7 @@ function guideRoutes(s){
   al3&&!multi&&!loopLocked(s)?['Open the walk test','menu engineering walk-test','zone tests walk test','walk-test']:null,
  ];
 }
-const guideInitialState=s=>({...initialState(s.level),scenario:s.scenario,loopFault:s.loopFault,hasSpare:s.hasSpare,presentation:settingsFor(s),clock:s.clock,
+const guideInitialState=s=>({...initialState(s.level),site:s.site,scenario:s.scenario,loopFault:s.loopFault,hasSpare:s.hasSpare,presentation:settingsFor(s),clock:s.clock,
  printerFitted:s.printerFitted,supervisoryExample:s.supervisoryExample,...(s.recordedExample?{recordedExample:s.recordedExample}:{})});
 const guidePosition=s=>[s.scenario,s.recordedExample,s.fireGroup,s.paperFilter,s.paperCursor,s.printerFitted,s.supervisoryExample,s.deviceChoice,s.deviceOrigin,s.from,s.onTest,s.tested,s.observerOrigin];
 // Only an explicit guide opened from the menu map includes a training role
@@ -662,7 +891,7 @@ export const trainer={
   searchVariant:{code:'Z41/CA',excludes:['Z41']},
   image:'c-tec-zfp-cast.webp',packId:'c-tec-fire',
   source:{title:'C-TEC CAST ZFP User Manual & Log Book · DFU5030050 Rev 3',url:source},
-  roles,controlAvailable,guideRoutes,guideInitialState,guidePosition,menuGuides,tickActive:s=>scanActive(s)||!!Object.keys(s.pulses).length,tick,roleLocked:s=>!!s.observerOrigin||s.screen==='clean-display'||scanActive(s)||liveFire(s)&&s.onTest.length>0,
+  roles,controlAvailable,guideRoutes,guideInitialState,guidePosition,menuGuides,tickActive:s=>serviceTick(s)||scanActive(s)||!!Object.keys(s.pulses).length,tick,roleLocked:s=>working(s)||!!s.observerOrigin||s.screen==='clean-display'||scanActive(s)||liveFire(s)&&s.onTest.length>0,
   sources:[
     {title:'C-TEC CAST ZFP Engineer Manual · DFU5030000 Rev 5, AL3 map',url:'https://c-tec.com/download?wpdmdl=12958#page=3'},
     {title:'C-TEC Technical · Find New Devices (CAST ZFP)',url:'https://c-techelp.zendesk.com/hc/en-gb/articles/6082372831135-Find-new-device-function-on-a-ZFP-CAST-panel'},
@@ -688,6 +917,20 @@ export const trainer={
     {id:'exit-al2',label:'Exit AL2 demo',demo:true},
   ],
   workflows:[
+    ...[
+      ['dm-live-data','Compare sensor responses',35,'Try the stimulus below the panel, read the value, then remove the stimulus. The isolated sample generates no panel alarm.'],
+      ['dm-poll','Identify intermittent replies',36,'Introduce missed replies during Intensive Poll. Restore replies and watch the good count increase while the bad count holds.'],
+      ['dm-outputs','Test device indicators',36,'Toggle the fire and polling LEDs on a selected sample. Return to the point and check the lights before they expire.'],
+      ['dm-read-config','Identify the original detector',37,'Note the UID and type. Read the record again after replacing a detector.'],
+      ['dm-name','Rename a device',37,'Type a new name and save it. Compare the device list, data and event history.'],
+      ['dm-replace','Replace and check a detector',38,'Compare the UID and contamination before and after fitting a matching practice detector.'],
+      ['dm-address','Move the spare detector',38,'After learning the heat detector, select its address and choose an empty destination. Confirm and verify it in Loop 1.'],
+      ['commission-verify','Locate an address fault',49,'Fit a duplicate at 017 below the Commissioning menu. Verify Loop lists the fault without changing the stored list.'],
+      ['commission-fix-address','Clear an address conflict',49,'Use Fix Address Faults on the selected loop, then inspect the new address in Device Manager.'],
+      ['commission-learn','Learn the pre-addressed spare',50,'Fit the unlisted heat detector at 019. Compare Verify Loop with Loop Learn and confirm the new entry.'],
+      ['commission-input','Edit input group names',51,'Select a group, save a description and check it again.'],
+      ['commission-output','Edit output group names',52,'Rename a sample group without changing any output behaviour.']
+    ].map(([mapNode,label,pdfPage,description])=>({mapNode,label,description,pdfPage,sourceUrl:'https://c-tec.com/download?wpdmdl=12958#page='+pdfPage})),
     {mapNode:'al2-silence',label:'Investigate a detector alarm',description:'Activate a practice device and open the zone. Compare Mute with Level 2 Silence. Clear the cause and reset, then review the event log.',pdfPage:10},
     {mapNode:'eng-loop-break',label:'Locate and repair a loop fault',description:'Load an open or short circuit. Choose Engineering Functions → Find Loop Break, select Loop 1 and tap GO! Compare the two red indicators with the cable order. Repair the fictional cable and reset. The event log retains the sequence.',pdfPage:42,sourceUrl:'https://c-tec.com/download?wpdmdl=12958#page=42'},
     {mapNode:'al2-reset',label:'Check why a fault remains latched',description:'Compare a reset before and after the simulated repair. Reset clears the repaired loop fault and leaves independent device faults visible.',pdfPage:43,sourceUrl:'https://c-tec.com/download?wpdmdl=12958#page=43'},

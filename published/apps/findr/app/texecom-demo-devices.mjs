@@ -1,3 +1,4 @@
+import {restoreEliteProgramming,zoneChime,registerActivity,eliteSoak} from './texecom-programming.mjs?findr_release=0.47.103';
 // Synthetic Premier Elite 48 bench: INS176-9 plus a documented compatible
 // Ricochet add-on, not a claim about every panel's installed firmware.
 export const TEXECOM_DEMO_PROFILE='texecom-premier-elite';
@@ -270,6 +271,7 @@ function walkScreen(state,f){
 }
 
 export const texecomReports={
+  soakActive:eliteSoak,
   onActivate({model,state,node,frame:f}){
     if(node.moduleReport)f.address=node.moduleReport==='exp'&&model.config.texecomInventory?.wired?'3':'1';
     if(node.walkArea&&state.armed){
@@ -280,6 +282,7 @@ export const texecomReports={
   onZone({state,address,status,previous}){
     if(status!=='active')return;
     const f=state.trail.at(-1);
+    registerActivity(state,address);
     const today=state.runtimeState.today??=[];
     if(!today.includes(address))today.push(address);
     if(state.armed||state.diagnosticOmissions[address])return;
@@ -290,16 +293,21 @@ export const texecomReports={
        (f.id==='util-exp'&&f.testZones&&address==='025')){
       state.chimeCount=1;
       state.feedback+=' · Chime';
+    }else{
+      const count=zoneChime(state,address);
+      if(count){state.chimeCount=count;state.feedback+=' · Chime '+count;}
     }
   },
   restore({model,state,saved}){
     restoreNetwork(model,state,saved);
+    restoreEliteProgramming(state,saved);
     if(Array.isArray(saved.runtimeState?.today))
       state.runtimeState.today=Object.keys(state.zoneStates).filter(id=>saved.runtimeState.today.includes(id));
   },
   stop({state}){
     const f=state.trail.at(-1);
     delete f.chimes;delete f.testZones;delete state.chimeCount;
+    for(const transient of ['input','bits','bell','level','audition','pick','lookup'])delete f[transient];
     if(f.id==='util-confirm'&&f.cursor===1)f.cursor=0;
   },
   onKey({node,state,frame:f,key,helpers,model}){

@@ -3,7 +3,8 @@ import {restoreIonSignals,configureIonReports,ionSampleKey,ionSampleZone,ionSamp
 // fixtures, not downloaded panel settings or manufacturer's factory defaults.
 // Every override retains the atlas node's source references. Additional bounds
 // below were checked against those same manuals, at the pages noted inline.
-import {addTexecomReports,texecomReports} from './texecom-demo-devices.mjs?findr_release=0.47.101';
+import {configureEliteProgramming,eliteKey,eliteScreen} from './texecom-programming.mjs?findr_release=0.47.103';
+import {addTexecomReports,texecomReports} from './texecom-demo-devices.mjs?findr_release=0.47.103';
 import {addOrisecReports,orisecReports} from './emulator-orisec-reports.mjs';
 import {applyGalaxyExtras,galaxyReports} from './emulator-galaxy-extra.mjs?findr_release=0.47.101';
 import {getMenvierConfig} from './emulator-menvier.mjs';
@@ -163,10 +164,8 @@ export function getEmulatorConfig(map, profile) {
     flag('zone-remote',{changeKey:'change'});
     number('zone-group',0,4,'',{changeKey:'change',evidenceNote:'The fictional panel uses Premier Elite48 capacity:four zone groups. INS176-9 p53 lists different capacities for24/88/168/640.'});
     for(const id of ['keypads','expanders','users','um-users']) selector(id,id==='users'||id==='um-users'?'user':id==='keypads'?'keypad':'module',{sequentialFields:true});
-    for(const id of ['area-timers','area-arming','area-text','area-time-arm']) selector(id,'area',{sequentialFields:true});
+    for(const id of ['area-timers','area-arming','area-text']) selector(id,'area',{sequentialFields:true});
     for(const id of ['area-arming','area-suite-mode'])choice(id,children(id).filter(n=>n.kind==='selection').map(n=>({id:n.id,label:n.label,code:n.code,value:n.label})),{selector:id==='area-arming'?'area':'schedule',scope:id==='area-arming'?'area':'schedule'});
-    selector('global-control-timers','schedule');
-    selector('um-timers','schedule');
     put('area-timers',{previousFieldKey:'reset-key'});
     put('global-timers',{mode:'menu',sequentialFields:true,scrollFields:true,previousFieldKey:'reset-key'});
     eachChild('area-timers',{mode:'number',min:0,max:999,changeKey:'digits',scope:'area',sourceRefs:[{sourceId:'install',printedPage:'54',pdfPage:54}],evidenceNote:'INS176-9 p54:000–999; timer units depend on the named field.'},n=>n.kind==='setting');
@@ -215,9 +214,9 @@ export function getEmulatorConfig(map, profile) {
     action('arm-arm','arm');action('arm-part','part-arm');action('arm-silent','arm');
     action('arm-disarm','unset');action('arm-cancel','unset');
     action('arm-exit','logout');action('um-exit','logout');
-    action('arm-chime','chime');
     for(const id of ['util-time','um-time'])clock(id,'time');
     for(const id of ['util-date','um-date'])clock(id,'date-short');
+    configureEliteProgramming({put,children,records});
     for(const n of children('partarms')) put(n.id,{mode:'flags',selector:'zone',scope:'zone',choices:[{id:n.id,label:'Included in '+n.label,value:n.id}],changeKey:'change'});
     for(const n of children('um-part')) put(n.id,{mode:'flags',selector:'zone',scope:'zone',choices:[{id:n.id,label:'Included in '+n.label,value:n.id}],changeKey:'change'});
   }
@@ -502,7 +501,7 @@ const texecomTests={
   ...texecomReports,
   onKey(args){
     const {node,state,frame:f,key,helpers}=args;
-    if(texecomReports.onKey(args))return true;
+    if(eliteKey(args)||texecomReports.onKey(args))return true;
     if(node.docSystemReturn&&key==='enter'){
       helpers.back();helpers.back();return true;
     }
@@ -531,7 +530,7 @@ const texecomTests={
   },
   screen(args){
     const {node,state,frame:f}=args;
-    if(!node.testSelection)return texecomReports.screen(args);
+    if(!node.testSelection)return eliteScreen(args)||texecomReports.screen(args);
     const row=node.statusRows[f.cursor],lights=state.outputStates;
     const note='Fictional indicators only. No sound, transmission or hold-off. Exit clears the test.';
     if(row.unavailable)return {lines:[row.label,'Reference only'],note};
