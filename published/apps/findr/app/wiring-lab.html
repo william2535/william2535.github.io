@@ -17,7 +17,7 @@
 <body>
   <main><p>Opening Wiring Lab… <a href="./#wiring-lab">Open in FINDR</a></p></main>
   <script type="module">
-    import {mountWiringLab} from './lab-ui.mjs';
+    import {mountWiringLab} from './lab-ui.mjs?renderer=2';
     const root=document.querySelector('main');
     const dispose=mountWiringLab(root);
     function navigate(){

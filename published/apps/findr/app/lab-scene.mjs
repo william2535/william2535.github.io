@@ -1,6 +1,6 @@
 import {panel,lid,cfpPins} from './lab-cfp.mjs';
 import {base,head,seriesPins} from './lab-series65.mjs';
-import {view3D} from './lab-gl.mjs';
+import {view3D} from './lab-gl.mjs?renderer=2';
 import {pairId,pointsFor,group} from './lab-zone.mjs';
 // This exercise uses the brown and blue detector pair. Keep fire LEDs independent.
 export const leads=[

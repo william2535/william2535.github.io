@@ -1,3 +1,4 @@
+import {canvas3D} from './lab-canvas.mjs';
 import {geometry,labelAtlas} from './lab-mesh.mjs';
 const vert=`#version 300 es
 precision highp float;
@@ -84,7 +85,7 @@ void main(){
 
 export function view3D(canvas){
  const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,preserveDrawingBuffer:true});
- if(!gl)throw Error('3D needs WebGL 2. Try an updated browser with graphics acceleration.');
+ if(!gl)return canvas3D(canvas);
  const program=gl.createProgram();
  for(const [kind,code] of [[gl.VERTEX_SHADER,vert],[gl.FRAGMENT_SHADER,frag]]){
   const s=gl.createShader(kind);gl.shaderSource(s,code);gl.compileShader(s);

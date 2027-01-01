@@ -1,4 +1,4 @@
-import {makeScene,leads} from './lab-scene.mjs';
+import {makeScene,leads} from './lab-scene.mjs?renderer=2';
 import {trainingZone,pointsFor,terminal,pointName,pairId} from './lab-zone.mjs';
 const icons={
  mark:'M4 3v6m6-6v6M2 9h10v2a4 4 0 0 1-4 4v1a4 4 0 0 0 8 0V9a3 3 0 1 1 6 0v3',
@@ -54,7 +54,7 @@ export function mountWiringLab(root){
  const $=q=>root.querySelector(q),canvas=$('canvas'),stage=$('.lstage'),targets=$('.ltargets'),dialog=$('dialog');
  let renderer;
  try{renderer=makeScene(canvas)}catch(err){
-  console.error(err);root.innerHTML='<h2>Wiring Lab</h2><p>3D needs WebGL 2. Check browser graphics support or use the original drawings.</p><a href="#downloads/wiring">View wiring pictures</a>';return ()=>{};
+  console.error(err);root.innerHTML='<h2>Wiring Lab</h2><p>Unable to initialise the 3D board. Try reloading or use the original drawings.</p><a href="#downloads/wiring">View wiring pictures</a>';return ()=>{};
  }
  let geo,gesture,raf,disposed=false,blinkTimer;
  function mode(key,leg=state.leg){
