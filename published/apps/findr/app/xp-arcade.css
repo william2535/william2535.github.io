@@ -308,3 +308,21 @@
 .rw-machine .findr-sack small{color:#d4c49d}
 .rw-machine .rw-logo{width:min(80%,55px);height:auto;max-height:80%;object-fit:contain;border-radius:11px;filter:drop-shadow(0 0 5px #ffcf5290)}
 .rw-machine [data-rw=auto]{margin:6px 0;display:inline-flex;align-items:center;justify-content:center;min-width:145px}
+
+/* Relay's five-reel adaptation of Classic's real camera focus. The visible
+   aligned logos and rolling reel stay bright; the surrounding glass dims. */
+.rw-machine.rw-focus-active{overflow:hidden}
+.rw-grid{transition:transform .38s ease-out,box-shadow .22s ease}
+.rw-grid[data-focus-level]{transform-origin:var(--rw-focus-x,50%) 50%;box-shadow:0 0 0 3px #120d01,0 0 0 4px #ffdf82,0 0 20px #fbc84065}
+.rw-grid[data-focus-level] .rw-reel{opacity:.50;transition:opacity .23s ease}
+.rw-grid[data-focus-level] .rw-reel.rw-focus-reel,.rw-grid[data-focus-level] .rw-reel.rw-focus-landed{opacity:1}
+.rw-grid[data-focus-level] .rw-focus-reel{z-index:3;box-shadow:inset 0 0 0 2px #ffed9b,inset 0 0 22px #ffd86e35,0 0 14px #ffcd4680}
+.rw-grid[data-focus-level] .rw-focus-logo{box-shadow:inset 0 0 0 2px #ffe87a,inset 0 0 17px #fbc34357;background:#59472144}
+@media(prefers-reduced-motion:no-preference){
+ .rw-grid[data-focus-level="1"]{transform:scale(1.045);animation:relay-focus-thrum .21s ease-in-out infinite alternate}
+ .rw-grid[data-focus-level="2"]{transform:scale(1.075);animation:relay-focus-thrum .17s ease-in-out infinite alternate}
+ .rw-grid[data-focus-level="3"]{transform:scale(1.105);animation:relay-focus-thrum-strong .14s ease-in-out infinite alternate}
+ @keyframes relay-focus-thrum{from{translate:-.8px 0}to{translate:.8px .4px}}
+ @keyframes relay-focus-thrum-strong{from{translate:-1.2px -.55px}to{translate:1.2px .55px}}
+}
+.rw-reduced .rw-grid[data-focus-level]{transform:none;animation:none}

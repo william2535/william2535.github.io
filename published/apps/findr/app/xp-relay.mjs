@@ -4,8 +4,8 @@ import {loopCSS} from './rw-loop.mjs';
 import {relayIcon,relayMarquee,reelMotionCSS} from './xp-relay-art.mjs';
 import {menuFor,advanceWalkPanel,BONUS_SCENARIOS} from './xp-walk-bonus.mjs?findr_release=relay-works';
 import {relayCollector,collectRelayTool} from './xp-relay-collector.mjs';
-import {createRelaySound} from './xp-relay-sound.mjs';
-import {STAKE,SERVICE_XP,FREE_SPINS,SYMBOLS,WEIGHTS,CURRENT_WEIGHTS,LOGO,TOOL,BAG_CAP,BONUS_ODDS,SCATTER_ODDS,logoRun,reelDelay,LINES,evaluate,payTable,oldRound,oldRules,replayGame,GAMES} from './xp-relay-engine.mjs?findr_release=relay-four-logos';
+import {createRelaySound} from './xp-relay-sound.mjs?findr_release=relay-classic-focus';
+import {STAKE,SERVICE_XP,FREE_SPINS,SYMBOLS,WEIGHTS,CURRENT_WEIGHTS,LOGO,TOOL,BAG_CAP,BONUS_ODDS,SCATTER_ODDS,logoRun,logoFocus,LINES,evaluate,payTable,oldRound,oldRules,replayGame,GAMES} from './xp-relay-engine.mjs?findr_release=relay-classic-focus';
 
 const colours=['#ffe375','#63e2fe','#ff8ab8','#9ff794','#f2a1ff','#ffaf56','#70ffe1','#a4adff','#fc7564',
  '#abfa44','#67bfff','#ff686f','#ffa645','#a3fff2','#db93ff','#fdf379','#22ecd6','#aad3ff','#ff7fd3','#86ef97','#e3b3ff'];
@@ -26,7 +26,7 @@ function table(old,rule){
  return '<details class="rw-table"><summary>Paytable · '+count+' fixed lines</summary><p>Start at reel 1, left to right. Only the longest unbroken run of 3, 4 or 5 identical symbols pays per line. Lines may share symbols. A regular spin costs '+STAKE+' XP in total. Free spins cost 0 XP and use the same symbols, chances and line awards.</p>'+
  '<div class="rw-paths">'+LINES.slice(0,count).map((_,i)=>button('path', 'L'+(i+1)+'<svg viewBox="0 0 300 180" aria-hidden="true">'+Array.from({length:15},(_,n)=>'<circle cx="'+(30+60*Math.floor(n/3))+'" cy="'+(30+60*(n%3))+'" r="10" fill="#817e70"/>').join('')+'<polyline fill="none" stroke-width="13" points="'+points(i+1)+'" stroke="'+colours[i]+'"/></svg>','data-line="'+(i+1)+'" aria-label="Show line '+(i+1)+'"')).join('')+'</div><output data-path-info>Tap a line to inspect its route.</output>'+
  '<table><caption>XP per line · base symbol weight</caption><thead><tr><th>Symbol</th><th>Odds</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>'+payTable(old).map((row,i)=>'<tr><th>'+icons[i]+SYMBOLS[i]+'</th><td>'+odds[i]+'/'+denom+'</td>'+row.map(n=>'<td>'+n+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+
- '<p>'+(legacy?icons[TOOL]+' Existing reward round keeps the original tool trigger (4.12% of spins).':rule===3?icons[LOGO]+' Existing round keeps its three-logo scatter rule ('+(SCATTER_ODDS*100).toFixed(2)+'%).':icons[LOGO]+' Four consecutive FINDR logos on the same horizontal row reveal a random bonus. A separate linked draw gives a fixed '+(BONUS_ODDS*100).toFixed(2)+'% chance per spin (65 in 10,000); on other spins a four-logo run cannot land. The base symbol weights above apply to unreserved cells. ')+(!legacy?icons[TOOL]+' Each collected tool banks 1 XP, up to '+BAG_CAP+' XP; a qualifying logo bonus pays out the toolbag. Neither symbol pays on ordinary lines.':'')+' Solve the bonus for '+SERVICE_XP+' XP and '+FREE_SPINS+' free spins. Free spins run automatically 1.75× faster, with pause. Only earned free spins run automatically. Bonuses during reward spins can earn another '+SERVICE_XP+' XP, with no extra spins. A wrong answer or exit earns no extra bonus XP. Reel speed never changes the result.</p></details>';
+ '<p>'+(legacy?icons[TOOL]+' Existing reward round keeps the original tool trigger (4.12% of spins).':rule===3?icons[LOGO]+' Existing round keeps its three-logo scatter rule ('+(SCATTER_ODDS*100).toFixed(2)+'%).':icons[LOGO]+' Four consecutive FINDR logos on the same horizontal row reveal a random bonus. A separate linked draw gives a fixed '+(BONUS_ODDS*100).toFixed(2)+'% chance per spin (65 in 10,000); on other spins a four-logo run cannot land. The base symbol weights above apply to unreserved cells. ')+(!legacy?icons[TOOL]+' Each collected tool banks 1 XP, up to '+BAG_CAP+' XP; a qualifying logo bonus pays out the toolbag. Neither symbol pays on ordinary lines.':'')+' Solve the bonus for '+SERVICE_XP+' XP and '+FREE_SPINS+' free spins. Free spins run automatically 1.75× faster, with pause. Only earned free spins run automatically. Bonuses during reward spins can earn another '+SERVICE_XP+' XP, with no extra spins. A wrong answer or exit earns no extra bonus XP. Camera focus and reel timing are visual only; they never change the result.</p></details>';
 }
 function result(receipt){
  if(!receipt)return '<strong>Ready for shift</strong>Match 3 or more from the left on any line.';
@@ -189,16 +189,42 @@ export function createRelay({app,transaction,current}){
      track.classList.add('rw-running');
      track.style.animationDuration=((.29+i*.017)/speed)+'s';
     }
-    for(const [i,reel] of reels.entries()){
-     const extra=reelDelay(receipt.grid,i,receipt.version);
-     if(extra)reel.firstElementChild.style.animationDuration=((.43+i*.017)/speed)+'s';
-     await pause((i?175:380)+extra);
-     if(!motion())break;
-     const track=reel.firstElementChild;
-     track.classList.remove('rw-running');track.firstElementChild.remove();
-     track.classList.add('rw-land');
-     audio.play('land',i);
-    }
+    // Classic's focus treatment: gold outline on the rolling reel, dim
+    // surrounding reels, camera push-in and a short state-driven tone.
+    const clearFocus=()=>{
+     delete grid.dataset.focusLevel;delete grid.dataset.focusReel;
+     grid.style.removeProperty('--rw-focus-x');
+     root.classList.remove('rw-focus-active');
+     for(const reel of reels)reel.classList.remove('rw-focus-reel','rw-focus-landed');
+     grid.querySelectorAll('.rw-focus-logo').forEach(cell=>cell.classList.remove('rw-focus-logo'));
+     audio.stopFocus();
+    };
+    try{
+     for(const [i,reel] of reels.entries()){
+      const f=logoFocus(receipt.grid,i,receipt.version);
+      clearFocus();
+      if(f.level&&motion()){
+       root.classList.add('rw-focus-active');
+       grid.dataset.focusLevel=String(f.level);grid.dataset.focusReel=String(i);
+       grid.style.setProperty('--rw-focus-x',(i*20+10)+'%');
+       reel.classList.add('rw-focus-reel');
+       for(let c=i-f.run;c<i;c++){
+        reels[c].classList.add('rw-focus-landed');
+        reels[c].querySelectorAll('.rw-cell')[f.row]?.classList.add('rw-focus-logo');
+       }
+       reel.firstElementChild.style.animationDuration=((.47+f.level*.12+i*.017)/speed)+'s';
+       status.textContent=f.run>=4?'Four FINDR logos aligned':f.run===1?'FINDR logo landed':f.run+' FINDR logos aligned';
+       audio.play('focus',f.level);
+      }
+      await pause((i?175:380)+f.delay);
+      if(!motion())break;
+      audio.stopFocus();
+      const track=reel.firstElementChild;
+      track.classList.remove('rw-running');track.firstElementChild.remove();
+      track.classList.add('rw-land');
+      audio.play('land',i);
+     }
+    }finally{clearFocus();}
     if(motion()){
      const cells=[...grid.querySelectorAll('.rw-cell')];
      const highlight=predicate=>cells.forEach((c,i)=>c.classList.toggle('rw-hit',predicate(i)));

@@ -2,6 +2,19 @@
 // so even the full fanfare needs just one source and no timers or downloads.
 const RATE=24000, TAU=2*Math.PI;
 function synth(context,event,index){
+ // The same low-pitched thrum as Classic's reel-focus cue. This is an
+ // original cabinet sound effect, not a soundtrack.
+ if(event==='focus'){
+  const hz=[[44,70],[52,85],[61,100]][index-1];
+  if(!hz)return null;
+  const ms=[950,1350,1850][index-1],n=Math.round(ms*RATE/1000);
+  const buffer=context.createBuffer(2,n,RATE),l=buffer.getChannelData(0),r=buffer.getChannelData(1);
+  for(let k=0;k<n;k++){
+   const t=k/RATE,env=Math.min(1,k/(RATE*.11),(n-k)/(RATE*.12)),level=[.033,.041,.048][index-1];
+   const v=level*env*(Math.sin(TAU*hz[0]*t)+.43*Math.sin(TAU*hz[1]*t));
+   l[k]=v;r[k]=v;
+  }return buffer;
+ }
  const notes=[];
  // Start and length in ms, semitones from D4, level, pan and pitch drop.
  const note=(at,key,ms,level=.1,pan=0,drop=0)=>notes.push({at,key,ms,level,pan,drop});
@@ -22,10 +35,22 @@ function synth(context,event,index){
    note(0,-10,115,.12,.2*index-.4,1.5);
    note(7,[0,2,4,7,9][index],92,.06,.2*index-.4,.13);
    break;
-  case 'call':
-   note(0,-5,380,.115);
-   phrase([7,14,11,16],115,375);
+  case 'call': {
+   // Classic's original bonus arpeggio, expanded into a clear, stereo
+   // unlock cue with a low impact and a bright resolved bell tail.
+   // It is emitted only for a settled bonus, never on a miss.
+   const hz=[196,247,294,392,494],key=f=>12*Math.log2(f/293.665);
+   note(0,-19,360,.105,0,1.4);
+   hz.forEach((f,i)=>{
+    note(65+i*115,key(f),240,.105,i%2?.32:-.32);
+    note(65+i*115,key(f*1.5),185,.037,i%2?-.3:.3);
+   });
+   note(630,key(392),630,.054,-.35);
+   note(630,key(494),630,.062,0);
+   note(630,key(587.33),665,.050,.35);
+   note(670,key(784),590,.034,-.25);
    break;
+  }
   case 'win':
    note(0,-12,380,.126);
    phrase([[],[4,7,12],[4,7,14,16,19],[0,7,12,16,14,19,24]][index],95,300+80*index);
@@ -60,10 +85,16 @@ function synth(context,event,index){
 }
 
 export function createRelaySound(muted=()=>false){
- let context,waking;
+ let context,waking,focusSource;
  const buffers=new Map(),playing=new Set();
+ function stopFocus(){
+  if(!focusSource)return;
+  const source=focusSource;focusSource=null;source.onended=null;
+  try{source.stop();source.disconnect();}catch{}
+  playing.delete(source);
+ }
  function stop(){
-  waking=null;
+  waking=null;stopFocus();
   for(const source of playing){
    source.onended=null;
    try{source.stop();source.disconnect();}catch{}
@@ -113,7 +144,9 @@ export function createRelaySound(muted=()=>false){
   try{
    if(event==='land'&&(!Number.isInteger(index)||index<0||index>4))return;
    if(event==='win'&&![1,2,3].includes(index))return;
-   if(event!=='land'&&event!=='win')index=0;
+   if(event==='focus'&&![1,2,3].includes(index))return;
+   if(event!=='land'&&event!=='win'&&event!=='focus')index=0;
+   if(event==='focus')stopFocus();
    if(event==='spin'||playing.size>=5)stop();
    const key=event+':'+index;
    const buffer=buffers.get(key)||synth(context,event,index);
@@ -122,9 +155,9 @@ export function createRelaySound(muted=()=>false){
    const source=context.createBufferSource();
    source.buffer=buffer;
    source.connect(context.destination);
-   source.onended=()=>{playing.delete(source);source.disconnect();};
-   source.start();playing.add(source);
+   source.onended=()=>{if(focusSource===source)focusSource=null;playing.delete(source);source.disconnect();};
+   source.start();playing.add(source);if(event==='focus')focusSource=source;
   }catch{} // An unavailable output must never block the cabinet.
  }
- return {unlock,play,stop,dispose};
+ return {unlock,play,stop,stopFocus,dispose};
 }

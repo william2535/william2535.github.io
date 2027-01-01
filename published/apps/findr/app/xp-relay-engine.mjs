@@ -20,10 +20,25 @@ export function logoRun(grid){
  }
  return [];
 }
-export function reelDelay(grid,i,version){
- // A visible logo on the preceding reel earns a brief, purely cosmetic slower stop.
- return version===4&&i>0&&grid.slice((i-1)*3,i*3).includes(LOGO)?240:0;
+// Presentation uses only already-landed columns. It cannot change the draw,
+// hint at a hidden outcome, or keep a bonus round running after its free spins.
+export function logoFocus(grid,i,version){
+ if(version!==4||i<=0||i>=5)return {level:0,row:-1,run:0,delay:0};
+ let best=0,row=-1;
+ for(let r=0;r<3;r++){
+  let count=0;
+  for(let c=i-1;c>=0&&grid[c*3+r]===LOGO;c--)count++;
+  if(count>best){best=count;row=r;}
+ }
+ if(!best)return {level:0,row:-1,run:0,delay:0};
+ // Once alignment is impossible or already complete, use the short
+ // cosmetic focus rather than drawing out a finished result.
+ if(best>=4||best+5-i<4)return {level:1,row,run:best,delay:240};
+ const level=Math.min(3,best);
+ return {level,row,run:best,delay:[0,650,1050,1550][level]};
 }
+export function reelDelay(grid,i,version){return logoFocus(grid,i,version).delay;}
+
 export const WEIGHTS=[4,4,4,3,3,1];
 // Keep the original awards for any existing receipt and outstanding free spins.
 export const PAYS=[[4,14,47],[6,16,58],[7,21,69],[10,30,107],[15,45,161]];
